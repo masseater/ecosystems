@@ -1,9 +1,9 @@
 import { PACKAGE_JSON_FILE, runtimeDependencyNames } from "@r_masseater/zelo";
 import type { PackageJson } from "@r_masseater/zelo";
 import { decodePackageJson } from "@r_masseater/zelo/npm";
-import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
-import { entryNameOf } from "#/entities/package/index.ts";
+import { STACK_CATALOG, entryNameOf } from "#/entities/package/index.ts";
 import type { PackedWorkspace } from "#/entities/package/index.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
@@ -92,3 +92,11 @@ export const bundleScopeOf = ({ manifest, workspace }: Scoped): BundleScope => (
   declared: runtimeDependencyNames(manifest),
   bundled: workspace.alwaysBundle,
 });
+
+export const stackPackagesOf = ({ devDependencies }: PackageJson): readonly string[] =>
+  pipe(
+    Option.fromUndefinedOr(devDependencies),
+    Option.map(Rec.filter((specifier) => specifier === STACK_CATALOG)),
+    Option.map(Rec.keys),
+    Option.getOrElse((): readonly string[] => []),
+  );

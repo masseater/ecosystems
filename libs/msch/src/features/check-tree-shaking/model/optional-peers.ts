@@ -6,6 +6,7 @@ import { isBinEntry } from "#/entities/package/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";
 
+import { stackPackagesOf } from "./manifest.ts";
 import type { Used } from "./usage.ts";
 
 const RULE: RuleName = "optional-peer";
@@ -52,6 +53,13 @@ const problemFor = (located: Located, name: string, importers: readonly Used[]):
   message: `${name} is imported only from ${labelsOf(importers)}, so installing the other entries must not require it. Move it to peerDependencies, mark it optional in peerDependenciesMeta and keep it in devDependencies.`,
 });
 
+const requiredPeerAdvice = (fromStack: boolean): string => {
+  if (fromStack) {
+    return "Make it a required peer by removing it from peerDependenciesMeta; it comes from the stack catalog, so every project that installs this package already has it.";
+  }
+  return "Make it a required peer by removing it from peerDependenciesMeta when every project that installs this package already has it, or move it to dependencies, which count toward msch.publish.installSize.";
+};
+
 const librariesIn = (used: readonly Used[]): readonly Used[] =>
   pipe(
     used,
@@ -89,6 +97,7 @@ export const optionalPeerProblems = ({ located, manifest, used }: Peering): read
 
 export const requiredPeerProblems = ({ located, manifest, used }: Peering): readonly Problem[] => {
   const libraries = librariesIn(used);
+  const stack = stackPackagesOf(manifest);
   return pipe(
     optionalPeerNames(manifest),
     Arr.flatMap((name) => {
@@ -112,7 +121,7 @@ export const requiredPeerProblems = ({ located, manifest, used }: Peering): read
           file: located.file,
           ...positionIn(located, PEER_META_KEY, name),
           rule: REQUIRED_RULE,
-          message: `${name} is an optional peer, but ${labelsOf(importers)} import it at startup, so installing the package without it breaks them. Move it to dependencies.`,
+          message: `${name} is an optional peer, but ${labelsOf(importers)} import it at startup, so installing the package without it breaks them. ${requiredPeerAdvice(Arr.contains(stack, name))}`,
         },
       ];
     }),

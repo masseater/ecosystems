@@ -1,4 +1,5 @@
 export { readManifest } from "./model/dependencies.ts";
+export { STACK_CATALOG } from "./model/stack-catalog.ts";
 export { entryNameOf, isBinEntry, publicEntriesOf } from "./model/public-entries.ts";
 export type { EntryManifest, PublicEntry } from "./model/public-entries.ts";
 export { PackEntry, entriesOf, packedWorkspaces, publishedWorkspaces } from "./model/published.ts";
