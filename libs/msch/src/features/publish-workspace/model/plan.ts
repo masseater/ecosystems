@@ -194,6 +194,16 @@ export const planOf = Effect.fn("publish.plan")(function* planOf(directory: stri
   } satisfies Plan;
 });
 
+const untaggedCurrent = Effect.fn("publish.untaggedCurrent")(function* untaggedCurrent(
+  directory: string,
+  manifest: Manifest,
+) {
+  if (!isVersioned(manifest)) {
+    return false;
+  }
+  return !(yield* tagged(tagOf({ directory, ...manifest })));
+});
+
 const pending = Effect.fn("publish.pending")(function* pending(
   graph: readonly (typeof Task.Type)[],
   directory: string,
@@ -204,7 +214,7 @@ const pending = Effect.fn("publish.pending")(function* pending(
     [
       unpublished(directory, manifest),
       needsRelease(directory, manifest, builds),
-      Effect.map(allTagged(directory, manifest), (done) => !done),
+      untaggedCurrent(directory, manifest),
     ],
     { concurrency: "unbounded" },
   );
