@@ -3,7 +3,6 @@ import { Array as Arr, Effect, pipe } from "effect";
 
 import { problemInFile } from "#/shared/lib/problem.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { nodeServicesLayer } from "#/shared/lib/repository-files.ts";
 
 const SETUP_RULE: RuleName = "ci-setup";
 const REF_RULE: RuleName = "ci-template-ref";
@@ -17,7 +16,7 @@ const refProblem = problemInFile(REF_RULE);
 
 /** @internal */
 export const checkCiDrift = Effect.fn("checkCiDrift")(function* checkCiDrift(root: string) {
-  const drifts = yield* findCiDrift(root).pipe(Effect.provide(nodeServicesLayer));
+  const drifts = yield* findCiDrift(root);
   return pipe(
     drifts,
     Arr.map(({ file, reason }): Problem => {

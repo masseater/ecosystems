@@ -1,9 +1,9 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, Layer, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import { sortProblems } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { RepositoryFiles, nodeServicesLayer } from "#/shared/lib/repository-files.ts";
 import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { checkCiDrift } from "./ci-drift.ts";
@@ -19,20 +19,17 @@ const HAND_WRITTEN = lines([
   "      - run: vp run verify",
 ]);
 
-const labelled = (root: string) =>
-  Effect.gen(function* labelled() {
-    const repositoryFiles = yield* RepositoryFiles;
-    const problems = yield* checkCiDrift(root);
-    return pipe(
-      sortProblems(problems),
-      Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.rule}`),
-    );
-  });
-
 const flagsAJobThatRunsVpWithoutTheSharedSetup = Effect.gen(
   function* flagsAJobThatRunsVpWithoutTheSharedSetup() {
+    const repositoryFiles = yield* RepositoryFiles;
     const root = yield* gitRepositoryWith({ ".github/workflows/verify.yml": HAND_WRITTEN });
-    expect(yield* labelled(root)).toStrictEqual([
+    const problems = yield* checkCiDrift(root);
+    expect(
+      pipe(
+        sortProblems(problems),
+        Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.rule}`),
+      ),
+    ).toStrictEqual([
       ".github/workflows/cache.yml ci-setup",
       ".github/workflows/verify.yml ci-setup",
     ]);
@@ -49,11 +46,12 @@ const ignoresARepositoryWhereNoJobRunsVp = Effect.gen(
         "      - run: echo hello",
       ]),
     });
-    expect(yield* labelled(root)).toStrictEqual([]);
+    const problems = yield* checkCiDrift(root);
+    expect(problems).toStrictEqual([]);
   },
 );
 
-layer(fixtureLayer)("ci drift", (it) => {
+layer(Layer.mergeAll(fixtureLayer, nodeServicesLayer))("ci drift", (it) => {
   it.effect(
     "flags a job that runs vp without the shared setup",
     () => flagsAJobThatRunsVpWithoutTheSharedSetup,
