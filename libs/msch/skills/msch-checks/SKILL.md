@@ -41,13 +41,13 @@ For a met condition, remove the entry and its patch file and run verify. If veri
 
 A Markdown link whose destination is `github:<owner>/<repo>[/<path>][#<symbol>]` or `npm:<package>[@<version>]` points at a source. The version is an exact version or a dist-tag, not a range. The `docs/source-reference` rule of the y8 markdown check reports a destination in a form that cannot be looked up. A link to a path of a branch on github.com (`https://github.com/<owner>/<repo>/blob/<branch>/<path>`) is checked as the same kind of pointer, so a README can keep a link that readers can click.
 
-Run `vp exec msch-refs` at the repository root to look each target up on GitHub and npm. It reports a repository that moved or was archived, a path or symbol that is gone, a package or version that is not published and a deprecated version, and exits with 1 when it finds one or cannot check one. `--json` prints the results as JSON. The root `daily` task runs it, and a private repository needs `GH_TOKEN` to be readable.
+Run `vp exec msch-refs` at the repository root to look each target up on GitHub and npm. It reports a repository that moved or was archived, a path or symbol that is gone, a package or version that is not published and a deprecated version, and exits with 1 when it finds one or cannot check one. `--json` prints the results as JSON. The root `daily` task runs it, and a private repository needs a token to be readable. The daily task reads `GITHUB_APP_TOKEN`, which the credentials action writes to `GITHUB_ENV`, and falls back to `GH_TOKEN`, which a workflow sets to `github.token`. `github.token` reads only the repository the workflow runs in and public ones.
 
 ## Versions of published packages
 
 `unbumped-package` reports a published workspace that changed since the base (`origin/main`, or `VPA_BASE`) while its version is not above the version of the base and of `origin/main`. Two pull requests that claim the same version both look fine alone, and the second one is never published. Test files, fixtures, `AGENTS.md`, `CLAUDE.md` and `CHANGELOG.md` do not count as a change. Bump the version above the one `origin/main` holds.
 
-`msch-published` runs in `verify`. It reports a `workspace:` dependency whose version is on `origin/main` but not on npm, and a `@r_masseater/*` or `@masseater.dev/*` dependency range that no published version satisfies. A sibling workspace that this change bumps is skipped, because it is published first. A lookup that fails reports nothing.
+`msch-published` runs in `verify`. It reports a `@r_masseater/*` or `@masseater.dev/*` dependency range that neither npm nor a sibling workspace satisfies. A sibling version that satisfies the range is being published by the push that brought it to main, so it is reported only when it is still off npm two hours after its `package.json` was last committed, which means its publish run failed. A sibling workspace that this change bumps is skipped, because it is published first. A lookup that fails reports nothing.
 
 ## Git hooks
 
