@@ -929,9 +929,6 @@ importers:
       '@r_masseater/fu4':
         specifier: workspace:*
         version: link:../fu4
-      '@r_masseater/h56m':
-        specifier: workspace:*
-        version: link:../h56m
       '@r_masseater/oxlint-plugin-decision':
         specifier: workspace:*
         version: link:../oxlint-plugin-decision
@@ -941,9 +938,6 @@ importers:
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
-      '@r_masseater/vite-plus-adopt':
-        specifier: 'catalog:'
-        version: 0.16.0(d0514f249d036c080169aeaba24f8209)
       '@r_masseater/wism':
         specifier: workspace:*
         version: link:../wism
@@ -1020,9 +1014,15 @@ importers:
       '@r_masseater/github-workflow':
         specifier: workspace:*
         version: link:../github-workflow
+      '@r_masseater/h56m':
+        specifier: workspace:*
+        version: link:../h56m
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../node-main
+      '@r_masseater/vite-plus-adopt':
+        specifier: 'catalog:'
+        version: 0.16.0(d0514f249d036c080169aeaba24f8209)
       '@r_masseater/vitest-otlp':
         specifier: workspace:*
         version: link:../vitest-otlp
@@ -1382,9 +1382,6 @@ importers:
       '@pnpm/workspace.workspace-manifest-reader':
         specifier: 'catalog:'
         version: 1100.3.4
-      '@r_masseater/h56m':
-        specifier: workspace:*
-        version: link:../h56m
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../node-main
@@ -1425,6 +1422,9 @@ importers:
       '@masseater.dev/path-kit':
         specifier: workspace:*
         version: link:../path-kit
+      '@r_masseater/h56m':
+        specifier: workspace:*
+        version: link:../h56m
       '@size-limit/file':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
