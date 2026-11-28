@@ -28,36 +28,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: github.event_name != 'schedule'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/pnpm/v12
-          key: pnpm-metadata-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pnpm-metadata-
       - uses: $/.github/actions/setup
         with:
           session-path: "true"
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
-      - if: github.event_name != 'schedule'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/msch
-          key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-          restore-keys: msch-
-      - uses: masseater/typescript-template/.github/actions/verify@0aec18eb421e6fb6160d7342470e2a24fe61069a
+      - uses: masseater/typescript-template/.github/actions/verify@0c875bdcad460fa54749c05a901bd75c7a8de020
         timeout-minutes: 30
         with:
           github-token: ${{ github.token }}
           full-history: "true"
       - if: always()
         uses: $/.github/actions/telemetry-files
-      - if: always()
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/msch
-          key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
 
   compat-plan:
     runs-on: ubuntu-latest
@@ -120,6 +103,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@0aec18eb421e6fb6160d7342470e2a24fe61069a
+      - uses: masseater/typescript-template/.github/actions/ci-telemetry@0c875bdcad460fa54749c05a901bd75c7a8de020
         with:
           github-token: ${{ github.token }}
