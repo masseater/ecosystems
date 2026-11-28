@@ -1,4 +1,4 @@
-import { outputOf, succeeds, writeOutputs } from "@r_masseater/github-workflow";
+import { mustSucceed, outputOf, succeeds, writeOutputs } from "@r_masseater/github-workflow";
 import type { VersionedPackageJson } from "@r_masseater/zelo";
 import { readVersionedPackageJson } from "@r_masseater/zelo/npm";
 import {
@@ -19,6 +19,8 @@ import { buildsOf, checksOf, nativeTargetsOf } from "./platforms.ts";
 import { tagged, untaggedVersions } from "./tags.ts";
 
 const HOOK = "release:publish";
+const WORKFLOW = "publish.yml";
+const PLAN_CONCURRENCY = 4;
 const NONE = 0;
 const TRAILING_SLASH = /\/$/u;
 
@@ -119,16 +121,22 @@ const keepWhen =
       Arr.filter(() => kept),
     );
 
+const unpublished = Effect.fn("publish.unpublished")(function* unpublished(
+  directory: string,
+  manifest: VersionedPackageJson,
+) {
+  if (!goesToNpm(manifest)) {
+    return false;
+  }
+  return !(yield* onNpm({ directory, ...manifest }));
+});
+
 const needsNpm = Effect.fn("publish.needsNpm")(function* needsNpm(
   directory: string,
   manifest: VersionedPackageJson,
   workspaces: readonly string[],
 ) {
-  if (!goesToNpm(manifest)) {
-    return false;
-  }
-  const published = yield* onNpm({ directory, ...manifest });
-  if (published) {
+  if (!(yield* unpublished(directory, manifest))) {
     return false;
   }
   yield* requirePublishedDependencies({ manifest, workspaces });
@@ -184,6 +192,59 @@ export const planOf = Effect.fn("publish.plan")(function* planOf(directory: stri
     release,
     hook: release && Arr.contains(tasks, HOOK),
   } satisfies Plan;
+});
+
+const pending = Effect.fn("publish.pending")(function* pending(
+  graph: readonly (typeof Task.Type)[],
+  directory: string,
+) {
+  const manifest = yield* readVersionedPackageJson(directory);
+  const builds = buildsOf(tasksIn(graph, directory));
+  const needed = yield* Effect.all(
+    [
+      unpublished(directory, manifest),
+      needsRelease(directory, manifest, builds),
+      Effect.map(allTagged(directory, manifest), (done) => !done),
+    ],
+    { concurrency: "unbounded" },
+  );
+  return pipe(needed, Arr.contains(true));
+});
+
+/** @internal */
+export const dispatchPending = Effect.fn("publish.dispatchPending")(function* dispatchPending(
+  ref: string,
+) {
+  const repository = yield* Config.String("GITHUB_REPOSITORY");
+  const graph = yield* graphTasks;
+  const directories = yield* Effect.filter(
+    workspacesOf(graph),
+    (directory) => pending(graph, directory),
+    { concurrency: PLAN_CONCURRENCY },
+  );
+  yield* Effect.forEach(
+    directories,
+    (directory) =>
+      Effect.logInfo(`publishing ${directory}`).pipe(
+        Effect.andThen(
+          mustSucceed({
+            command: "gh",
+            args: [
+              "workflow",
+              "run",
+              WORKFLOW,
+              "--repo",
+              repository,
+              "--ref",
+              ref,
+              "-f",
+              `workspace=${directory}`,
+            ],
+          }),
+        ),
+      ),
+    { concurrency: 1, discard: true },
+  );
 });
 
 /** @internal */
