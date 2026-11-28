@@ -9,6 +9,7 @@
     "directory": "libs/lint-host"
   },
   "type": "module",
+  "sideEffects": false,
   "imports": {
     "#/*": "./src/*"
   },
