@@ -45,7 +45,7 @@ runMainWith({ serviceName: "my-tool", services: Layer.empty })(Effect.void);
 
 `services` is built once and merged with the Node services, so the program can use everything it provides.
 
-Pass `onFailure` to `runMainWith` to write the failure report yourself. The runtime then stops reporting on its own, so `onFailure` must print everything the owner needs to see.
+A failure prints one line, `<service name>: <message>`, and exits with code 1. Give a usage error or an unreadable input a message that tells the user what to do, because the line is all they see. An error that already printed its own report sets `[Runtime.errorReported]` to `false`, so nothing more is printed for it.
 
 ## Stop a child with its parent
 

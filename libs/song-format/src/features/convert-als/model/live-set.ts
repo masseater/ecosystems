@@ -247,7 +247,7 @@ const gunzip = (bytes: Uint8Array): Effect.Effect<string, UnreadableAls> =>
       new Response(
         new Blob([Uint8Array.from(bytes)]).stream().pipeThrough(new DecompressionStream("gzip")),
       ).text(),
-    catch: (cause) => UnreadableAls.make({ message: `Not a gzipped Live Set: ${String(cause)}` }),
+    catch: () => UnreadableAls.make({ message: "The file is not a gzipped Live Set (.als)" }),
   });
 
 export type AlsDocument = typeof DocumentSchema.Type;

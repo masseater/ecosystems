@@ -55,6 +55,7 @@ catalog:
   "@tanstack/intent": 0.5.6
   "@types/hast": 3.0.5
   remark-gfm: 4.0.1
+  rolldown: 1.3.4
   "@types/mdast": 4.0.4
   unified: 11.0.5
   "@yarnpkg/parsers": 3.1.0

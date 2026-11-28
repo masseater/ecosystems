@@ -33,7 +33,7 @@ export class IncompatiblePackage extends taggedError<
 
 /** @internal */
 export interface CompatCase {
-  readonly label: "floor" | "latest";
+  readonly label: "floor" | "latest" | "npx";
   readonly node: string;
   readonly peers: Readonly<Record<string, string>>;
 }
@@ -101,9 +101,11 @@ export const viteAliasOf = (vitePlusManifest: string): Option.Option<string> =>
 
 const casesOf = (manifest: VersionedPackageJson, floor: string): readonly CompatCase[] => {
   const declared = withoutViteOfVitePlus(manifest.peerDependencies ?? {});
+  const latest = `^${String(semver.major(floor))}`;
   return [
     { label: "floor", node: floorOf(floor), peers: floorPeers(declared) },
-    { label: "latest", node: `^${String(semver.major(floor))}`, peers: declared },
+    { label: "latest", node: latest, peers: declared },
+    { label: "npx", node: latest, peers: {} },
   ];
 };
 

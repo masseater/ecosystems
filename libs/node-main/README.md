@@ -32,19 +32,23 @@ import { Effect, Layer } from "effect";
 runMainWith({ serviceName: "my-tool", services: Layer.empty })(Effect.void);
 ```
 
-## Report failures yourself
+## Failures
 
-By default a failed program is reported by Effect's runtime. Pass `onFailure` to write the report yourself. The runtime then stays silent, and `onFailure` runs once for every failure cause.
+A failed program prints one line to standard error for each failure, `<service name>: <message>`, with no stack trace, and exits with code 1. A defect keeps its error name, as in `my-tool: TypeError: x is not a function`. An error that has already told the user what went wrong sets `[Runtime.errorReported]` to `false`, and nothing more is printed for it.
 
 ```ts
-import { runMainWith } from "@r_masseater/node-main";
-import { Cause, Console, Effect, Layer } from "effect";
+import { runMain } from "@r_masseater/node-main";
+import { Effect, Runtime, Schema } from "effect";
 
-runMainWith({
-  serviceName: "my-tool",
-  services: Layer.empty,
-  onFailure: (cause) => Console.error(Cause.pretty(cause)),
-})(Effect.fail("boom"));
+class UsageError extends Schema.TaggedError<UsageError>()("UsageError", {
+  message: Schema.String,
+}) {}
+
+class AlreadyPrinted extends Schema.TaggedError<AlreadyPrinted>()("AlreadyPrinted", {}) {
+  readonly [Runtime.errorReported] = false;
+}
+
+runMain("my-tool")(Effect.fail(UsageError.make({ message: "usage: my-tool <file>" })));
 ```
 
 ## Stop with the parent
