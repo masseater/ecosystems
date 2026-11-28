@@ -243,11 +243,8 @@ pub fn finish_directives(
     files: Vec<FinishInput>,
     options: FinishOptions,
 ) -> Result<Vec<FinishOutput>> {
-    let linter = Linter::new(
-        Map::new(),
-        options.inline_config.unwrap_or(true),
-    )
-    .reporting_unused_directives(options.report_unused_directives.unwrap_or(false));
+    let linter = Linter::new(Map::new(), options.inline_config.unwrap_or(true))
+        .reporting_unused_directives(options.report_unused_directives.unwrap_or(false));
     files
         .into_iter()
         .map(|input| finish_one(&linter, input))

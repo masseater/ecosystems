@@ -106,11 +106,7 @@ impl Linter {
 
     #[must_use]
     pub fn with_cache(mut self, directory: &std::path::Path) -> Self {
-        self.cache = Some(ResultCache::new(
-            directory,
-            &self.config,
-            self.inline,
-        ));
+        self.cache = Some(ResultCache::new(directory, &self.config, self.inline));
         self
     }
 
@@ -187,19 +183,17 @@ impl Linter {
     }
 
     #[must_use]
-    pub fn finish(
-        &self,
-        raw: &str,
-        used: &[(usize, usize)],
-        findings: &[External],
-    ) -> Finished {
+    pub fn finish(&self, raw: &str, used: &[(usize, usize)], findings: &[External]) -> Finished {
         let source = Source::new(raw);
         let ranges = config::ranges_of(&source, &self.names, self.rules.len(), self.inline);
         let mut used: HashSet<(usize, usize)> = used.iter().copied().collect();
         let suppressed = findings
             .iter()
             .map(|finding| {
-                let Some(line) = finding.line.checked_sub(1).filter(|&l| l < source.line_count())
+                let Some(line) = finding
+                    .line
+                    .checked_sub(1)
+                    .filter(|&l| l < source.line_count())
                 else {
                     return false;
                 };
@@ -240,8 +234,9 @@ impl Linter {
         } else {
             let checked = self.check(&source, &tree);
             if let Some(cache) = &self.cache {
-                info_span!("y8.cache.store")
-                    .in_scope(|| cache.store(path, raw, &checked.diagnostics, &checked.used));
+                info_span!("y8.cache.store").in_scope(|| {
+                    cache.store(path, raw, &checked.diagnostics, checked.used.as_deref());
+                });
             }
             (
                 checked

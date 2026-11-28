@@ -25,6 +25,8 @@ struct Stored {
     warning: bool,
 }
 
+pub type Loaded = (Vec<Diagnostic>, Option<Vec<(usize, usize)>>);
+
 pub struct ResultCache {
     directory: PathBuf,
     salt: blake3::Hash,
@@ -32,11 +34,7 @@ pub struct ResultCache {
 
 impl ResultCache {
     #[must_use]
-    pub fn new(
-        directory: &Path,
-        config: &Map<String, Value>,
-        inline: bool,
-    ) -> Self {
+    pub fn new(directory: &Path, config: &Map<String, Value>, inline: bool) -> Self {
         let mut hasher = blake3::Hasher::new();
         hasher.update(BUILD.as_bytes());
         hasher.update(&[u8::from(inline)]);
@@ -56,12 +54,7 @@ impl ResultCache {
             .join(format!("{}.json", hasher.finalize().to_hex()))
     }
 
-    pub fn load(
-        &self,
-        path: &str,
-        raw: &str,
-        rules: &[&'static dyn Rule],
-    ) -> Option<(Vec<Diagnostic>, Option<Vec<(usize, usize)>>)> {
+    pub fn load(&self, path: &str, raw: &str, rules: &[&'static dyn Rule]) -> Option<Loaded> {
         let text = std::fs::read(self.file_of(path, raw)).ok()?;
         let stored: File = serde_json::from_slice(&text).ok()?;
         let diagnostics = stored
@@ -92,7 +85,7 @@ impl ResultCache {
         path: &str,
         raw: &str,
         found: &[(usize, Diagnostic)],
-        used: &Option<Vec<(usize, usize)>>,
+        used: Option<&[(usize, usize)]>,
     ) {
         let found: Vec<Stored> = found
             .iter()
@@ -107,7 +100,7 @@ impl ResultCache {
             .collect();
         let stored = File {
             found,
-            used: used.clone(),
+            used: used.map(<[_]>::to_vec),
         };
         let Ok(text) = serde_json::to_vec(&stored) else {
             return;
