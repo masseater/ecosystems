@@ -10,7 +10,7 @@ use napi_telemetry as telemetry;
 #[napi(object)]
 pub struct ParsedFile {
     pub path: String,
-    pub source: Buffer,
+    pub source: Option<Buffer>,
 }
 
 #[napi(object)]
@@ -38,8 +38,11 @@ pub fn parse_paths(
                 info_span!(parent: &parent, "fu4.parse_file", "code.file.path" = path.as_str())
                     .entered();
             match std::fs::read_to_string(base.join(&path)) {
-                Ok(text) => Ok(Some((path, encode_document(&text)))),
+                Ok(text) => Ok(Some((path, Some(encode_document(&text))))),
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+                Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
+                    Ok(Some((path, None)))
+                }
                 Err(error) => Err(napi::Error::from_reason(format!("{path}: {error}"))),
             }
         })
@@ -49,7 +52,7 @@ pub fn parse_paths(
         .flatten()
         .map(|(path, bytes)| ParsedFile {
             path,
-            source: bytes.into(),
+            source: bytes.map(Into::into),
         })
         .collect())
 }

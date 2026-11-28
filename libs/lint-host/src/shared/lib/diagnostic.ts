@@ -28,3 +28,23 @@ export const formatDiagnostic = (diagnostic: Reportable): string => {
   );
   return `${diagnostic.path}:${String(diagnostic.line)}${column} ${diagnostic.severity} ${diagnostic.rule} ${diagnostic.message}${diagnosticDetail(diagnostic)}`;
 };
+
+export interface NotUtf8 {
+  readonly path: string;
+  readonly line: number;
+  readonly column: number;
+  readonly rule: string;
+  readonly message: string;
+  readonly severity: "error";
+}
+
+export const notUtf8 =
+  (tool: string) =>
+  (path: string): NotUtf8 => ({
+    path,
+    line: 1,
+    column: 1,
+    rule: "utf8",
+    message: `The file is not valid UTF-8, so ${tool} cannot read it`,
+    severity: "error",
+  });
