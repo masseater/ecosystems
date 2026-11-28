@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
+    "@r_masseater/node-main": "workspace:*",
     "@yarnpkg/parsers": "catalog:",
     "effect": "catalog:stack"
   },

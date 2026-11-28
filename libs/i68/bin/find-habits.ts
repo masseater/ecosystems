@@ -1,6 +1,5 @@
-import { runMain } from "@effect/platform-node/NodeRuntime";
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import manifest from "@r_masseater/i68/package.json" with { type: "json" };
+import { runMain } from "@r_masseater/node-main";
 import { alsToFumx } from "@r_masseater/song-format/convert-als";
 import { Console, Effect, FileSystem, Path, Schema, String as Str } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -96,4 +95,4 @@ const command = Command.make(
     }),
 );
 
-runMain(Command.run(command, { version: manifest.version }).pipe(Effect.provide(nodeServices)));
+runMain("find-habits")(Command.run(command, { version: manifest.version }));

@@ -602,6 +602,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../libs/node-main
       '@yarnpkg/parsers':
         specifier: 'catalog:'
         version: 3.1.0
@@ -618,6 +621,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
     devDependencies:
       '@masseater.dev/lint-host':
         specifier: workspace:*
@@ -697,6 +703,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
@@ -734,6 +743,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
       '@r_masseater/song-format':
         specifier: workspace:*
         version: link:../song-format
@@ -835,10 +847,13 @@ importers:
 
   libs/lint-host:
     dependencies:
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
+    devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
-    devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(vitest@5.1.1)
@@ -1281,6 +1296,9 @@ importers:
       '@myriaddreamin/typst-ts-node-compiler':
         specifier: 'catalog:'
         version: 0.7.0
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
@@ -1479,6 +1497,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
     devDependencies:
       '@masseater.dev/lint-host':
         specifier: workspace:*
@@ -1507,6 +1528,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.1.5(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main':
+        specifier: workspace:*
+        version: link:../node-main
       minimatch:
         specifier: 'catalog:'
         version: 11.0.9

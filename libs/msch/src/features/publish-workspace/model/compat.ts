@@ -27,11 +27,14 @@ import type { Tarballs } from "./compat-workspace.ts";
 const MANIFEST_FILE = "package.json";
 const INSTALL_FLAGS = ["--no-audit", "--no-fund"];
 
-const LOAD_FAILURE = String.raw`/ERR_(MODULE_NOT_FOUND|PACKAGE_|INVALID_PACKAGE|UNKNOWN_FILE|UNSUPPORTED_DIR|REQUIRE_ESM)|SyntaxError/u`;
+const CRASH = String.raw`/ERR_(MODULE_NOT_FOUND|PACKAGE_|INVALID_PACKAGE|UNKNOWN_FILE|UNSUPPORTED_DIR|REQUIRE_ESM)|SyntaxError|
+s+ats.+:d+:d+/u`;
+
+const BIN_ARGUMENTS: readonly (readonly string[])[] = [["--help"], ["--compat-unknown-flag"]];
 
 const IMPORT_ONLY = "await import(process.argv[1])";
 
-const SPAWN_CHECKED = `import { spawnSync } from "node:child_process"; const { stderr } = spawnSync(process.execPath, process.argv.slice(1), { encoding: "utf8", stdio: ["ignore", "ignore", "pipe"], timeout: 60000 }); if (${LOAD_FAILURE}.test(stderr)) { process.stderr.write(stderr); process.exit(1); }`;
+const SPAWN_CHECKED = `import { spawnSync } from "node:child_process"; const { stderr } = spawnSync(process.execPath, process.argv.slice(1), { encoding: "utf8", stdio: ["ignore", "ignore", "pipe"], timeout: 60000 }); if (${CRASH}.test(stderr)) { process.stderr.write(stderr); process.exit(1); }`;
 
 const Versions = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
 const ConsumerJson = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown));
@@ -67,13 +70,12 @@ const installedNode = Effect.fn("compat.node")(function* installedNode(
 interface Consumer {
   readonly peers: Readonly<Record<string, string>>;
   readonly tarballs: Tarballs;
-  readonly viteOfVitePlus: boolean;
 }
 
 const consumerJson = Effect.fn("compat.json")(function* consumerJson({
   peers,
   tarballs,
-}: Omit<Consumer, "viteOfVitePlus">) {
+}: Consumer) {
   return yield* Schema.encodeEffect(ConsumerJson)({
     private: true,
     type: "module",
@@ -122,7 +124,7 @@ const installedConsumer = Effect.fn("compat.consumer")(function* installedConsum
     args: ["install", "--ignore-scripts", ...INSTALL_FLAGS],
     cwd: directory,
   });
-  if (consumer.viteOfVitePlus && Rec.has(consumer.peers, VITE_PLUS)) {
+  if (Rec.has(consumer.peers, VITE_PLUS)) {
     yield* withViteOfVitePlus(directory);
   }
   return directory;
@@ -141,29 +143,46 @@ const loadsCleanly = ({ runtime, consumer, args }: Started): ReturnType<typeof m
     cwd: consumer,
   });
 
-const smoke = Effect.fn("compat.smoke")(function* smoke(
-  manifest: CompatManifest,
-  runtime: string,
-  consumer: string,
-) {
+interface Smoke {
+  readonly manifest: CompatManifest;
+  readonly compat: CompatCase;
+  readonly runtime: string;
+  readonly consumer: string;
+}
+
+const importsOf = (manifest: CompatManifest, compat: CompatCase): readonly string[] => {
+  if (compat.label === "npx") {
+    return [];
+  }
+  return smokeTargetsOf(manifest).imports;
+};
+
+const smoke = Effect.fn("compat.smoke")(function* smoke({
+  manifest,
+  compat,
+  runtime,
+  consumer,
+}: Smoke) {
   const path = yield* Path.Path;
-  const { imports, bins } = smokeTargetsOf(manifest);
   const importer = ["--input-type=module", "-e", IMPORT_ONLY];
+  const runs = pipe(
+    smokeTargetsOf(manifest).bins,
+    Arr.flatMap((file) =>
+      pipe(
+        BIN_ARGUMENTS,
+        Arr.map((args) => [path.join(consumer, "node_modules", manifest.name, file), ...args]),
+      ),
+    ),
+  );
   yield* Effect.forEach(
-    imports,
+    importsOf(manifest, compat),
     (specifier) => loadsCleanly({ runtime, consumer, args: [...importer, specifier] }),
     { concurrency: 1, discard: true },
   );
-  yield* Effect.forEach(
-    bins,
-    (file) =>
-      loadsCleanly({
-        runtime,
-        consumer,
-        args: [path.join(consumer, "node_modules", manifest.name, file), "--help"],
-      }),
-    { concurrency: 1, discard: true },
-  );
+  yield* Effect.forEach(runs, (args) => loadsCleanly({ runtime, consumer, args }), {
+    concurrency: 1,
+    discard: true,
+  });
 });
 
 interface Run {
@@ -177,11 +196,7 @@ const runCase = Effect.fn("compat.case")(function* runCase({ manifest, tarballs,
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped();
   const runtime = yield* installedNode(path.join(root, "runtime"), compat.node);
-  const consumer = yield* installedConsumer(root, {
-    peers: compat.peers,
-    tarballs,
-    viteOfVitePlus: compat.viteOfVitePlus,
-  });
+  const consumer = yield* installedConsumer(root, { peers: compat.peers, tarballs });
   const peers = pipe(
     Rec.toEntries(compat.peers),
     Arr.map(([name, range]) => `${name}@${range}`),
@@ -190,7 +205,7 @@ const runCase = Effect.fn("compat.case")(function* runCase({ manifest, tarballs,
   yield* Console.log(
     `${manifest.name} ${compat.label}: Node.js ${runtime.version}, peers ${peers}`,
   );
-  yield* smoke(manifest, runtime.binary, consumer);
+  yield* smoke({ manifest, compat, runtime: runtime.binary, consumer });
 }, Effect.scoped);
 
 /** @internal */

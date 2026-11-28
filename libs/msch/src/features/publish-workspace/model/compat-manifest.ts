@@ -72,10 +72,9 @@ export type CompatManifest = typeof CompatManifestJson.Type;
 
 /** @internal */
 export interface CompatCase {
-  readonly label: "floor" | "latest" | "plain";
+  readonly label: "floor" | "latest" | "npx";
   readonly node: string;
   readonly peers: Readonly<Record<string, string>>;
-  readonly viteOfVitePlus: boolean;
 }
 
 /** @internal */
@@ -140,13 +139,12 @@ export const viteAliasOf = (vitePlusManifest: string): Option.Option<string> =>
   );
 
 const casesOf = (manifest: CompatManifest, floor: string): readonly CompatCase[] => {
-  const peers = manifest.peerDependencies ?? {};
-  const declared = withoutViteOfVitePlus(peers);
+  const declared = withoutViteOfVitePlus(manifest.peerDependencies ?? {});
   const latest = `^${String(semver.major(floor))}`;
   return [
-    { label: "floor", node: floorOf(floor), peers: floorPeers(declared), viteOfVitePlus: true },
-    { label: "latest", node: latest, peers: declared, viteOfVitePlus: true },
-    { label: "plain", node: latest, peers, viteOfVitePlus: false },
+    { label: "floor", node: floorOf(floor), peers: floorPeers(declared) },
+    { label: "latest", node: latest, peers: declared },
+    { label: "npx", node: latest, peers: {} },
   ];
 };
 

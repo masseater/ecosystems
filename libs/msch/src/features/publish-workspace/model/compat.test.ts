@@ -26,7 +26,6 @@ describe("compat cases", () => {
       label: "floor",
       node: "~26.0.0",
       peers: { effect: "~4.1.0", "vite-plus": "~1.5.0" },
-      viteOfVitePlus: true,
     });
   });
 
@@ -38,7 +37,6 @@ describe("compat cases", () => {
       label: "latest",
       node: "^26",
       peers: { effect: "^4.1.2" },
-      viteOfVitePlus: true,
     });
   });
 
@@ -50,13 +48,12 @@ describe("compat cases", () => {
       label: "floor",
       node: "~26.0.0",
       peers: {},
-      viteOfVitePlus: true,
     });
   });
 });
 
 describe("compat cases with a vite peer", () => {
-  test("a vite peer is left to the vite that vite-plus brings in, as vite-plus-adopt does, and is also installed as npm resolves it, as npx does", () => {
+  test("a vite peer is left to the vite that vite-plus brings in, as vite-plus-adopt does, and npx installs the package alone, so npm resolves vite itself", () => {
     expect(
       compatCasesOf(
         manifest({
@@ -65,14 +62,9 @@ describe("compat cases with a vite peer", () => {
         }),
       ),
     ).toStrictEqual([
-      { label: "floor", node: "~26.0.0", peers: { "vite-plus": "~1.8.0" }, viteOfVitePlus: true },
-      { label: "latest", node: "^26", peers: { "vite-plus": "^1.8.0" }, viteOfVitePlus: true },
-      {
-        label: "plain",
-        node: "^26",
-        peers: { vite: "*", "vite-plus": "^1.8.0" },
-        viteOfVitePlus: false,
-      },
+      { label: "floor", node: "~26.0.0", peers: { "vite-plus": "~1.8.0" } },
+      { label: "latest", node: "^26", peers: { "vite-plus": "^1.8.0" } },
+      { label: "npx", node: "^26", peers: {} },
     ]);
   });
 
@@ -84,7 +76,6 @@ describe("compat cases with a vite peer", () => {
       label: "latest",
       node: "^26",
       peers: { vite: "^8.0.0" },
-      viteOfVitePlus: true,
     });
   });
 });
