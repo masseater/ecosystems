@@ -26,6 +26,7 @@ describe("compat cases", () => {
       label: "floor",
       node: "~26.0.0",
       peers: { effect: "~4.1.0", "vite-plus": "~1.5.0" },
+      viteOfVitePlus: true,
     });
   });
 
@@ -37,6 +38,7 @@ describe("compat cases", () => {
       label: "latest",
       node: "^26",
       peers: { effect: "^4.1.2" },
+      viteOfVitePlus: true,
     });
   });
 
@@ -44,12 +46,17 @@ describe("compat cases", () => {
     const [floor] = compatCasesOf(
       manifest({ engines: { node: ">=26" }, peerDependencies: { odd: "workspace:^" } }),
     );
-    expect(floor).toStrictEqual({ label: "floor", node: "~26.0.0", peers: {} });
+    expect(floor).toStrictEqual({
+      label: "floor",
+      node: "~26.0.0",
+      peers: {},
+      viteOfVitePlus: true,
+    });
   });
 });
 
 describe("compat cases with a vite peer", () => {
-  test("a vite peer is left to the vite that vite-plus brings in, as in a repository set up by vite-plus-adopt", () => {
+  test("a vite peer is left to the vite that vite-plus brings in, as vite-plus-adopt does, and is also installed as npm resolves it, as npx does", () => {
     expect(
       compatCasesOf(
         manifest({
@@ -58,8 +65,14 @@ describe("compat cases with a vite peer", () => {
         }),
       ),
     ).toStrictEqual([
-      { label: "floor", node: "~26.0.0", peers: { "vite-plus": "~1.8.0" } },
-      { label: "latest", node: "^26", peers: { "vite-plus": "^1.8.0" } },
+      { label: "floor", node: "~26.0.0", peers: { "vite-plus": "~1.8.0" }, viteOfVitePlus: true },
+      { label: "latest", node: "^26", peers: { "vite-plus": "^1.8.0" }, viteOfVitePlus: true },
+      {
+        label: "plain",
+        node: "^26",
+        peers: { vite: "*", "vite-plus": "^1.8.0" },
+        viteOfVitePlus: false,
+      },
     ]);
   });
 
@@ -67,7 +80,12 @@ describe("compat cases with a vite peer", () => {
     const [, latest] = compatCasesOf(
       manifest({ engines: { node: ">=26.0.0" }, peerDependencies: { vite: "^8.0.0" } }),
     );
-    expect(latest).toStrictEqual({ label: "latest", node: "^26", peers: { vite: "^8.0.0" } });
+    expect(latest).toStrictEqual({
+      label: "latest",
+      node: "^26",
+      peers: { vite: "^8.0.0" },
+      viteOfVitePlus: true,
+    });
   });
 });
 

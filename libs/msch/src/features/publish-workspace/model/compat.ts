@@ -67,12 +67,13 @@ const installedNode = Effect.fn("compat.node")(function* installedNode(
 interface Consumer {
   readonly peers: Readonly<Record<string, string>>;
   readonly tarballs: Tarballs;
+  readonly viteOfVitePlus: boolean;
 }
 
 const consumerJson = Effect.fn("compat.json")(function* consumerJson({
   peers,
   tarballs,
-}: Consumer) {
+}: Omit<Consumer, "viteOfVitePlus">) {
   return yield* Schema.encodeEffect(ConsumerJson)({
     private: true,
     type: "module",
@@ -121,7 +122,7 @@ const installedConsumer = Effect.fn("compat.consumer")(function* installedConsum
     args: ["install", "--ignore-scripts", ...INSTALL_FLAGS],
     cwd: directory,
   });
-  if (Rec.has(consumer.peers, VITE_PLUS)) {
+  if (consumer.viteOfVitePlus && Rec.has(consumer.peers, VITE_PLUS)) {
     yield* withViteOfVitePlus(directory);
   }
   return directory;
@@ -176,7 +177,11 @@ const runCase = Effect.fn("compat.case")(function* runCase({ manifest, tarballs,
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped();
   const runtime = yield* installedNode(path.join(root, "runtime"), compat.node);
-  const consumer = yield* installedConsumer(root, { peers: compat.peers, tarballs });
+  const consumer = yield* installedConsumer(root, {
+    peers: compat.peers,
+    tarballs,
+    viteOfVitePlus: compat.viteOfVitePlus,
+  });
   const peers = pipe(
     Rec.toEntries(compat.peers),
     Arr.map(([name, range]) => `${name}@${range}`),
