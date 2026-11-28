@@ -27,53 +27,38 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/pnpm/v12
-          key: pnpm-metadata-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: pnpm-metadata-
-      - id: pnpm-metadata-before
-        run: echo "files=$(find ~/.cache/pnpm/v12 -type f 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
       - uses: $/.github/actions/setup
         with:
           session-path: "true"
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/msch
-          key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-          restore-keys: msch-
-      - uses: masseater/typescript-template/.github/actions/verify@0aec18eb421e6fb6160d7342470e2a24fe61069a
+      - uses: masseater/typescript-template/.github/actions/verify@0c875bdcad460fa54749c05a901bd75c7a8de020
         with:
           github-token: ${{ github.token }}
           full-history: "true"
           share: "false"
       - if: always()
         uses: $/.github/actions/telemetry-files
-      - if: always()
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.cache/msch
-          key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
-      - id: pnpm-metadata-after
-        if: always()
-        run: echo "files=$(find ~/.cache/pnpm/v12 -type f 2>/dev/null | wc -l)" >> "$GITHUB_OUTPUT"
-      - if: always() && steps.pnpm-metadata-after.outputs.files != steps.pnpm-metadata-before.outputs.files
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/pnpm/v12
-          key: pnpm-metadata-${{ github.run_id }}-${{ github.run_attempt }}
 
   ci-telemetry:
-    needs: [cache]
+    needs: [cache, caches]
     if: always()
     runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@0aec18eb421e6fb6160d7342470e2a24fe61069a
+      - uses: masseater/typescript-template/.github/actions/ci-telemetry@0c875bdcad460fa54749c05a901bd75c7a8de020
         with:
           github-token: ${{ github.token }}
+
+  caches:
+    needs: [cache]
+    if: always() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      actions: write
+      contents: read
+    uses: masseater/typescript-template/.github/workflows/maintain-caches.yml@0c875bdcad460fa54749c05a901bd75c7a8de020
+    secrets:
+      TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
