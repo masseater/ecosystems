@@ -276,7 +276,7 @@ export default defineConfig({
     alias: shims,
     deps: {
       alwaysBundle: [/^(?!effect(?:\/|$)|typescript\/)/u],
-      neverBundle: [/^(?:effect(?:\/|$)|typescript\/)/u],
+      neverBundle: [/^(?:effect(?:\/|$)|tsrs\/)/u],
     },
     dts: { generator: "oxc" },
     publint: { strict: true },

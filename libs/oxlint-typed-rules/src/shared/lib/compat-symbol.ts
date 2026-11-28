@@ -1,6 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
-import type { Node } from "typescript/ast";
-import type { NodeHandle, Project, Symbol as NativeSymbol, SymbolFlags } from "typescript/sync";
+import type { Node } from "tsrs/ast";
+import type { NodeHandle, Project, Symbol as NativeSymbol, SymbolFlags } from "tsrs/sync";
 
 const resolveAll = (project: Project, handles: readonly NodeHandle[]): readonly Node[] =>
   pipe(

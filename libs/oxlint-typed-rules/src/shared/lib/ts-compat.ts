@@ -1,6 +1,6 @@
 import { Array as Arr, Function, Option, Predicate } from "effect";
-import { NodeFlags, SyntaxKind } from "typescript/ast";
-import type { Node } from "typescript/ast";
+import { NodeFlags, SyntaxKind } from "tsrs/ast";
+import type { Node } from "tsrs/ast";
 import {
   isArrayBindingPattern,
   isArrowFunction,
@@ -48,8 +48,8 @@ import {
   isUnionTypeNode,
   isVariableDeclaration,
   isVariableStatement,
-} from "typescript/ast/is";
-import { JsxEmit, SymbolFlags, TypeFlags } from "typescript/sync";
+} from "tsrs/ast/is";
+import { JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";
 
 const FUNCTION_LIKE_KINDS: ReadonlySet<SyntaxKind> = new Set([
   SyntaxKind.FunctionDeclaration,
@@ -184,6 +184,6 @@ export {
   isUnionTypeNode,
   isVariableDeclaration,
   isVariableStatement,
-} from "typescript/ast/is";
-export { NodeFlags, SyntaxKind } from "typescript/ast";
-export { JsxEmit, SymbolFlags, TypeFlags } from "typescript/sync";
+} from "tsrs/ast/is";
+export { NodeFlags, SyntaxKind } from "tsrs/ast";
+export { JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";

@@ -146,7 +146,9 @@ const tempoFrom =
       Option.getOrElse((): readonly Point[] => []),
     );
 
-export const tempoEnvelopeOf = tempoFrom(({ events }) => pointsOf(events));
+export const tempoEnvelopeOf: From<LiveSet, readonly Point[]> = tempoFrom(({ events }) =>
+  pointsOf(events),
+);
 
 const manualPointsOf = tempoFrom(({ manual }) =>
   pipe(

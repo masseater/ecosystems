@@ -10,9 +10,9 @@ import {
 } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { OtlpSerialization, OtlpTracer } from "effect/observability";
-import { createFileSystemLayer } from "typescript/fs";
-import { API } from "typescript/sync";
-import type { Project, Snapshot } from "typescript/sync";
+import { createFileSystemLayer } from "tsrs/fs";
+import { API } from "tsrs/sync";
+import type { Project, Snapshot } from "tsrs/sync";
 
 import { internProgram } from "./compat.ts";
 import type { CompatProgram } from "./compat.ts";
