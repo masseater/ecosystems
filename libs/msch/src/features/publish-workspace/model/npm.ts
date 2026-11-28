@@ -1,7 +1,7 @@
 import { mustSucceed } from "@r_masseater/github-workflow";
-import type { VersionedPackageJson } from "@r_masseater/zelo";
-import { readVersionedPackageJson, updatePackageJson } from "@r_masseater/zelo/npm";
-import type { PackageJsonUnreadable } from "@r_masseater/zelo/npm";
+import type { VersionedPackageJson } from "@r_masseater/kestrion";
+import { readVersionedPackageJson, updatePackageJson } from "@r_masseater/kestrion/npm";
+import type { PackageJsonUnreadable } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Console, Effect, Option, Predicate, Record as Rec, pipe } from "effect";
 
 import { brokerCredential } from "./broker.ts";

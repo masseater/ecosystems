@@ -169,6 +169,8 @@ permissions:
     skills: true
   "@r_masseater/i68":
     skills: true
+  "@r_masseater/kestrion":
+    skills: true
   "@r_masseater/mapped-import":
     skills: true
   "@r_masseater/msch":
@@ -190,8 +192,6 @@ permissions:
   "@r_masseater/wism":
     skills: true
   "@r_masseater/y8":
-    skills: true
-  "@r_masseater/zelo":
     skills: true
   fallow:
     skills: true

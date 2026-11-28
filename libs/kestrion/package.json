@@ -1,5 +1,5 @@
 {
-  "name": "@r_masseater/zelo",
+  "name": "@r_masseater/kestrion",
   "version": "0.1.0",
   "description": "Ports the Node.js package ecosystem to Effect: the package.json Schema and its helpers, and Effect wrappers over the official npm, pnpm and Node.js readers.",
   "keywords": [
@@ -10,7 +10,7 @@
     "pnpm",
     "tanstack-intent"
   ],
-  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/zelo#readme",
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/kestrion#readme",
   "bugs": {
     "url": "https://github.com/masseater/ecosystems/issues"
   },
@@ -18,7 +18,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/masseater/ecosystems.git",
-    "directory": "libs/zelo"
+    "directory": "libs/kestrion"
   },
   "files": [
     "LICENSE",

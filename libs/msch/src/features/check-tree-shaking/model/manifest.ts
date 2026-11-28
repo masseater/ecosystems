@@ -1,6 +1,6 @@
-import { PACKAGE_JSON_FILE, runtimeDependencyNames } from "@r_masseater/zelo";
-import type { PackageJson } from "@r_masseater/zelo";
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { PACKAGE_JSON_FILE, runtimeDependencyNames } from "@r_masseater/kestrion";
+import type { PackageJson } from "@r_masseater/kestrion";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
 import { STACK_CATALOG, entryNameOf } from "#/entities/package/index.ts";

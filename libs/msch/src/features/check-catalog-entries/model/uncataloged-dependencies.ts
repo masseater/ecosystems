@@ -1,4 +1,4 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
+import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
 import { manifestSpecifiers, manifestPattern, offsetIn } from "#/entities/package/index.ts";

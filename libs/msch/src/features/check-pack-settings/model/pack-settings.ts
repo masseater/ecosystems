@@ -1,4 +1,4 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
+import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { resolveConfigFromFile } from "vite-plus";
 

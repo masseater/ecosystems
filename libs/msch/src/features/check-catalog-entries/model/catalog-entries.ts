@@ -1,7 +1,7 @@
-import { DEPENDENCY_SECTIONS } from "@r_masseater/zelo";
-import type { PackageJson } from "@r_masseater/zelo";
-import { decodePackageJson } from "@r_masseater/zelo/npm";
-import { lockedPackageIds } from "@r_masseater/zelo/pnpm";
+import { DEPENDENCY_SECTIONS } from "@r_masseater/kestrion";
+import type { PackageJson } from "@r_masseater/kestrion";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
+import { lockedPackageIds } from "@r_masseater/kestrion/pnpm";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
 import { fieldsOf, namedCatalogsOf } from "#/entities/package/index.ts";

@@ -1,4 +1,4 @@
-import { lockedPackageIds, updateWorkspaceManifest } from "@r_masseater/zelo/pnpm";
+import { lockedPackageIds, updateWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 import {
   Array as Arr,
   Effect,

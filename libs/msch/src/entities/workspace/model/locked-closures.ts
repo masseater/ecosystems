@@ -1,5 +1,5 @@
-import { depPathsOf, readWantedLockfile } from "@r_masseater/zelo/pnpm";
-import type { ResolvedDependencies } from "@r_masseater/zelo/pnpm";
+import { depPathsOf, readWantedLockfile } from "@r_masseater/kestrion/pnpm";
+import type { ResolvedDependencies } from "@r_masseater/kestrion/pnpm";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { reachable } from "#/shared/lib/reachable.ts";

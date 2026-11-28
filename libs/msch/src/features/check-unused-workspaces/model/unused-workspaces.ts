@@ -1,6 +1,6 @@
 import { isInside } from "@masseater.dev/path-kit";
-import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
 
 import {

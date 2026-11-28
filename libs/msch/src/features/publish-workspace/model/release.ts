@@ -1,6 +1,6 @@
 import { mustSucceed, succeeds, writeOutputs } from "@r_masseater/github-workflow";
-import type { VersionedPackageJson } from "@r_masseater/zelo";
-import { readVersionedPackageJson } from "@r_masseater/zelo/npm";
+import type { VersionedPackageJson } from "@r_masseater/kestrion";
+import { readVersionedPackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Config, Effect, FileSystem, Option, Order, Path, pipe } from "effect";
 
 import { goesToNpm, isRoot, isVersioned, releaseName, tagOf } from "./manifest.ts";

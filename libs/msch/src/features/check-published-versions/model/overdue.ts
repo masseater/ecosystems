@@ -1,4 +1,4 @@
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 import { Clock, Effect, Option, pipe } from "effect";
 
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";

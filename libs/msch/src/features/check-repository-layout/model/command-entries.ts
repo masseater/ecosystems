@@ -1,6 +1,6 @@
-import { PACKAGE_JSON_FILE, targetsIn } from "@r_masseater/zelo";
-import type { PackageJson } from "@r_masseater/zelo";
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { PACKAGE_JSON_FILE, targetsIn } from "@r_masseater/kestrion";
+import type { PackageJson } from "@r_masseater/kestrion";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import {

@@ -14,6 +14,6 @@ describe("findPackageJson", () => {
   });
 
   it("returns none for a package that is not installed", () => {
-    expect(Option.isNone(findPackageJson("zelo-missing-package", import.meta.url))).toBe(true);
+    expect(Option.isNone(findPackageJson("kestrion-missing-package", import.meta.url))).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
-import { ROOT_SUBPATH, exportEntriesOf, importSpecifierOf } from "@r_masseater/zelo";
-import type { VersionedPackageJson } from "@r_masseater/zelo";
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { ROOT_SUBPATH, exportEntriesOf, importSpecifierOf } from "@r_masseater/kestrion";
+import type { VersionedPackageJson } from "@r_masseater/kestrion";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 import {
   Array as Arr,
   Option,

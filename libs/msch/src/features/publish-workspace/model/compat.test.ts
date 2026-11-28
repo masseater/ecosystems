@@ -1,4 +1,4 @@
-import type { VersionedPackageJson } from "@r_masseater/zelo";
+import type { VersionedPackageJson } from "@r_masseater/kestrion";
 import { Option } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 

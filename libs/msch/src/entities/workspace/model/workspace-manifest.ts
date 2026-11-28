@@ -1,5 +1,5 @@
-import { readWorkspaceManifest } from "@r_masseater/zelo/pnpm";
-import type { WorkspaceManifest } from "@r_masseater/zelo/pnpm";
+import { readWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
+import type { WorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 import { Effect, Option } from "effect";
 
 /** @internal */

@@ -1,5 +1,5 @@
-import type { PackageJson } from "@r_masseater/zelo";
-import { readPackageJson } from "@r_masseater/zelo/npm";
+import type { PackageJson } from "@r_masseater/kestrion";
+import { readPackageJson } from "@r_masseater/kestrion/npm";
 import {
   Array as Arr,
   Effect,

@@ -1,4 +1,4 @@
-import { decodeVersionedPackageJson } from "@r_masseater/zelo/npm";
+import { decodeVersionedPackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import semver from "semver";
 

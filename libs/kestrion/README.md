@@ -1,28 +1,28 @@
-# @r_masseater/zelo
+# @r_masseater/kestrion
 
 Ports the Node.js package ecosystem to Effect: the package.json Schema and its helpers, and Effect wrappers over the official npm, pnpm and Node.js readers.
 
-It does not parse anything itself. npm's `@npmcli/package-json` reads and writes package.json, the `@pnpm/*` packages read pnpm's files, and `node:module` finds installed packages. zelo turns their results into Effect values, their failures into tagged errors and a missing file into `Option`.
+It does not parse anything itself. npm's `@npmcli/package-json` reads and writes package.json, the `@pnpm/*` packages read pnpm's files, and `node:module` finds installed packages. kestrion turns their results into Effect values, their failures into tagged errors and a missing file into `Option`.
 
 It requires Node.js 26 or later. `effect` is a peer dependency. Each upstream package is an optional peer dependency of the entry that uses it, so you install only the readers you call.
 
 ```sh
-vp add @r_masseater/zelo effect
+vp add @r_masseater/kestrion effect
 ```
 
-| Entry                    | Upstream               | Install with it                                 |
-| ------------------------ | ---------------------- | ----------------------------------------------- |
-| `@r_masseater/zelo`      | none                   | nothing                                         |
-| `@r_masseater/zelo/npm`  | `@npmcli/package-json` | `@npmcli/package-json`                          |
-| `@r_masseater/zelo/pnpm` | `@pnpm/*` readers      | the `@pnpm/*` package of each function you call |
-| `@r_masseater/zelo/node` | `node:module`          | nothing                                         |
+| Entry                        | Upstream               | Install with it                                 |
+| ---------------------------- | ---------------------- | ----------------------------------------------- |
+| `@r_masseater/kestrion`      | none                   | nothing                                         |
+| `@r_masseater/kestrion/npm`  | `@npmcli/package-json` | `@npmcli/package-json`                          |
+| `@r_masseater/kestrion/pnpm` | `@pnpm/*` readers      | the `@pnpm/*` package of each function you call |
+| `@r_masseater/kestrion/node` | `node:module`          | nothing                                         |
 
 ## Describe a package.json
 
 The main entry holds `PackageJsonSchema`, its type `PackageJson`, and the helpers that read its fields. Every field is optional, so any manifest decodes and your code states which fields it needs. `VersionedPackageJsonSchema` also requires `name` and `version`.
 
 ```ts
-import { binEntriesOf, exportEntriesOf, namesIn, optionalPeerNames } from "@r_masseater/zelo";
+import { binEntriesOf, exportEntriesOf, namesIn, optionalPeerNames } from "@r_masseater/kestrion";
 ```
 
 - `namesIn(manifest, sections)` lists the names declared in the dependency sections you pick. `runtimeDependencyNames` takes `dependencies`, `peerDependencies` and `optionalDependencies`.
@@ -33,7 +33,7 @@ import { binEntriesOf, exportEntriesOf, namesIn, optionalPeerNames } from "@r_ma
 ## Read and write with npm
 
 ```ts
-import { decodePackageJson, readPackageJson, updatePackageJson } from "@r_masseater/zelo/npm";
+import { decodePackageJson, readPackageJson, updatePackageJson } from "@r_masseater/kestrion/npm";
 import { Effect } from "effect";
 
 const name = readPackageJson("libs/a").pipe(Effect.map((manifest) => manifest.name));
@@ -47,7 +47,7 @@ const added = updatePackageJson("libs/a", { optionalDependencies: { b: "1.0.0" }
 ## Read pnpm
 
 ```ts
-import { lockedGraph, readWorkspaceManifest } from "@r_masseater/zelo/pnpm";
+import { lockedGraph, readWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 ```
 
 - `readWorkspaceManifest(root)` reads `pnpm-workspace.yaml`, and `updateWorkspaceManifest(root, fields)` writes fields back.
@@ -59,7 +59,7 @@ Each call fails with `PnpmUnreadable`, which carries the root and the reason.
 ## Find an installed package
 
 ```ts
-import { findPackageJson } from "@r_masseater/zelo/node";
+import { findPackageJson } from "@r_masseater/kestrion/node";
 
 const file = findPackageJson("effect", import.meta.url);
 ```
@@ -68,4 +68,4 @@ const file = findPackageJson("effect", import.meta.url);
 
 ## Agent skills
 
-The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/zelo": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
+The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/kestrion": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

@@ -7,7 +7,7 @@ description: >
   lockedGraph, findWorkspaceProjects and findPackageJson.
 metadata:
   type: core
-  library: "@r_masseater/zelo"
+  library: "@r_masseater/kestrion"
 sources:
   - src/app/**
   - src/entities/**
@@ -17,12 +17,12 @@ sources:
 
 # read-node-ecosystem
 
-`@r_masseater/zelo` runs the official readers of npm, pnpm and Node.js and returns Effect values. Use it instead of parsing these files yourself or writing a Schema for the few fields you need, so every reader agrees with the tool that owns the file.
+`@r_masseater/kestrion` runs the official readers of npm, pnpm and Node.js and returns Effect values. Use it instead of parsing these files yourself or writing a Schema for the few fields you need, so every reader agrees with the tool that owns the file.
 
 ## Setup
 
 ```sh
-vp add @r_masseater/zelo effect @npmcli/package-json
+vp add @r_masseater/kestrion effect @npmcli/package-json
 ```
 
 Add the `@pnpm/*` package of each pnpm function you call. The main entry and `./node` need nothing more.
@@ -30,7 +30,7 @@ Add the `@pnpm/*` package of each pnpm function you call. The main entry and `./
 ## Read a package.json
 
 ```ts
-import { decodePackageJson, readPackageJson } from "@r_masseater/zelo/npm";
+import { decodePackageJson, readPackageJson } from "@r_masseater/kestrion/npm";
 import { Effect } from "effect";
 
 const name = readPackageJson("libs/a").pipe(Effect.map((manifest) => manifest.name));
@@ -42,7 +42,7 @@ Every field of `PackageJson` is optional. Check a field before you use it. Use `
 ## Write a package.json
 
 ```ts
-import { updatePackageJson } from "@r_masseater/zelo/npm";
+import { updatePackageJson } from "@r_masseater/kestrion/npm";
 
 const added = updatePackageJson("libs/a", { optionalDependencies: { b: "1.0.0" } });
 ```
@@ -52,7 +52,7 @@ const added = updatePackageJson("libs/a", { optionalDependencies: { b: "1.0.0" }
 ## Read the fields
 
 ```ts
-import { binEntriesOf, exportEntriesOf, runtimeDependencyNames } from "@r_masseater/zelo";
+import { binEntriesOf, exportEntriesOf, runtimeDependencyNames } from "@r_masseater/kestrion";
 ```
 
 `exportEntriesOf` and `binEntriesOf` return pairs of a subpath or command and its target. Do not walk `exports` or `bin` by hand.
@@ -60,7 +60,7 @@ import { binEntriesOf, exportEntriesOf, runtimeDependencyNames } from "@r_massea
 ## Read pnpm
 
 ```ts
-import { lockedGraph, readWorkspaceManifest } from "@r_masseater/zelo/pnpm";
+import { lockedGraph, readWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 ```
 
 Each call fails with `PnpmUnreadable`. Handle it where a missing or broken file is acceptable, for example with `Effect.orElseSucceed`.
@@ -68,7 +68,7 @@ Each call fails with `PnpmUnreadable`. Handle it where a missing or broken file 
 ## Find an installed package
 
 ```ts
-import { findPackageJson } from "@r_masseater/zelo/node";
+import { findPackageJson } from "@r_masseater/kestrion/node";
 
 const file = findPackageJson("effect", import.meta.url);
 ```
@@ -89,7 +89,7 @@ const manifest = Schema.decodeOption(Schema.fromJsonString(Manifest))(text);
 Correct:
 
 ```ts
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 
 const manifest = decodePackageJson(text);
 ```
@@ -105,7 +105,7 @@ import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader
 Correct:
 
 ```ts
-import { readWorkspaceManifest } from "@r_masseater/zelo/pnpm";
+import { readWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 ```
 
 ### Resolving package.json through exports
@@ -119,7 +119,7 @@ const file = fileURLToPath(import.meta.resolve("effect/package.json"));
 Correct:
 
 ```ts
-import { findPackageJson } from "@r_masseater/zelo/node";
+import { findPackageJson } from "@r_masseater/kestrion/node";
 
 const file = findPackageJson("effect", import.meta.url);
 ```

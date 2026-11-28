@@ -1,8 +1,8 @@
 import { mustSucceed, outputOf } from "@r_masseater/github-workflow";
-import type { VersionedPackageJson } from "@r_masseater/zelo";
-import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
-import { readVersionedPackageJson, writePackageJson } from "@r_masseater/zelo/npm";
-import type { PackageJsonFields } from "@r_masseater/zelo/npm";
+import type { VersionedPackageJson } from "@r_masseater/kestrion";
+import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
+import { readVersionedPackageJson, writePackageJson } from "@r_masseater/kestrion/npm";
+import type { PackageJsonFields } from "@r_masseater/kestrion/npm";
 import {
   Array as Arr,
   Console,

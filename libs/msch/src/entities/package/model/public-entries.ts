@@ -1,6 +1,6 @@
 import { baseName } from "@masseater.dev/path-kit";
-import { binEntriesOf, exportEntriesOf, targetsIn } from "@r_masseater/zelo";
-import type { PackageJson } from "@r_masseater/zelo";
+import { binEntriesOf, exportEntriesOf, targetsIn } from "@r_masseater/kestrion";
+import type { PackageJson } from "@r_masseater/kestrion";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { PackEntrySource } from "./published.ts";

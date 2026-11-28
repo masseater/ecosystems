@@ -1,4 +1,4 @@
-# @r_masseater/zelo
+# @r_masseater/kestrion
 
 This workspace ports the Node.js package ecosystem to Effect. It wraps the official readers of npm (`@npmcli/package-json`), pnpm (the `@pnpm/*` packages) and Node.js (`node:module`), and holds the package.json Schema and the helpers that read its fields. Every reader of package.json or pnpm files in this repository goes through it.
 

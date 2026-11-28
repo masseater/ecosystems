@@ -1,6 +1,6 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
-import type { PackageJson } from "@r_masseater/zelo";
-import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
+import type { PackageJson } from "@r_masseater/kestrion";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
 
 import type { Problem } from "#/shared/lib/problem.ts";
