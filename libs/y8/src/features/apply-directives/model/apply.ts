@@ -7,6 +7,7 @@ import { nativeDiagnosticsIn } from "#/shared/native/diagnostics.ts";
 import { native, sourceView } from "#/shared/native/index.ts";
 import type {
   ExternalFinding,
+  FinishInput,
   FinishOptions,
   FinishOutput,
   NativeDiagnostic,
@@ -44,11 +45,24 @@ const targetOf =
       })),
     );
 
+const inputOf = ({ text, used, findings }: Target): FinishInput => ({
+  text,
+  used,
+  findings: pipe(findings, Arr.map(findingOf)),
+});
+
 const keptOf = (target: Target, output: FinishOutput): readonly Diagnostic[] =>
   pipe(
     target.findings,
     Arr.filter((_finding, index) => !(output.suppressed[index] ?? false)),
   );
+
+const settledOf =
+  (toDiagnostic: (path: string) => (diagnostic: NativeDiagnostic) => Diagnostic) =>
+  ([target, output]: readonly [Target, FinishOutput]): readonly Diagnostic[] => {
+    const unused = pipe(nativeDiagnosticsIn(output.unused), Arr.map(toDiagnostic(target.path)));
+    return Arr.appendAll(keptOf(target, output), unused);
+  };
 
 export const applyDirectives = Effect.fn("y8.directives")(function* applyDirectives({
   results,
@@ -69,18 +83,7 @@ export const applyDirectives = Effect.fn("y8.directives")(function* applyDirecti
     addon: native,
     name: "y8",
     files: targets.length,
-    call: (addon) =>
-      addon.finishDirectives(
-        pipe(
-          targets,
-          Arr.map(({ text, used, findings }) => ({
-            text,
-            used,
-            findings: pipe(findings, Arr.map(findingOf)),
-          })),
-        ),
-        options,
-      ),
+    call: (addon) => addon.finishDirectives(pipe(targets, Arr.map(inputOf)), options),
     failWith: failedWith,
   });
   const handled = new Set(
@@ -93,13 +96,6 @@ export const applyDirectives = Effect.fn("y8.directives")(function* applyDirecti
     external,
     Arr.filter(({ path }) => !handled.has(path)),
   );
-  const settled = pipe(
-    targets,
-    Arr.zip(outputs),
-    Arr.flatMap(([target, output]) => [
-      ...keptOf(target, output),
-      ...pipe(nativeDiagnosticsIn(output.unused), Arr.map(toDiagnostic(target.path))),
-    ]),
-  );
+  const settled = pipe(targets, Arr.zip(outputs), Arr.flatMap(settledOf(toDiagnostic)));
   return [...untouched, ...settled];
 });

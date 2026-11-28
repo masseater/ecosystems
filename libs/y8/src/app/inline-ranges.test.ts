@@ -1,9 +1,10 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Effect, ManagedRuntime, Option, String as Str, pipe } from "effect";
+import type { Rule as MarkdownlintRule } from "markdownlint";
 import { afterAll, expect, test } from "vite-plus/test";
 
 import { definePlugin, defineRule } from "./index.ts";
-import type { MarkdownNode, MarkdownlintRule, RuleContext, Visitors } from "./index.ts";
+import type { MarkdownNode, RuleContext, Visitors } from "./index.ts";
 import { lintFiles } from "./lint.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
