@@ -1,5 +1,5 @@
 import { callAddon, present, sortByPosition, traceparent } from "@masseater.dev/lint-host";
-import { Array as Arr, Effect, Match, Option, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Match, Option, pipe } from "effect";
 
 import {
   BUILTIN,
@@ -9,12 +9,14 @@ import {
   unknownPlugins,
 } from "#/entities/rule/index.ts";
 import type { FileGroup, Resolved } from "#/entities/rule/index.ts";
+import { applyDirectives } from "#/features/apply-directives/index.ts";
 import { pluginDiagnosticsOf } from "#/features/map-plugin-diagnostics/index.ts";
 import { readProject } from "#/features/read-project/index.ts";
 import { runCompatRules } from "#/features/run-compat-rules/index.ts";
 import { runScriptRules } from "#/features/run-rules/index.ts";
 import type { Diagnostic, Project, Y8Config } from "#/shared/config/index.ts";
 import { Y8Error, failedWith } from "#/shared/lib/errors.ts";
+import { nativeDiagnosticsIn } from "#/shared/native/diagnostics.ts";
 import { native, sourceView } from "#/shared/native/index.ts";
 import type {
   NativeDiagnostic,
@@ -65,8 +67,11 @@ const fromNative =
     ...present(Option.fromNullishOr(diagnostic.context), (context) => ({ context })),
   });
 
-const needsText = (resolved: Resolved): boolean =>
-  Arr.isReadonlyArrayNonEmpty(resolved.scripts) || Arr.isReadonlyArrayNonEmpty(resolved.compat);
+const needsText = (resolved: Resolved, config: Y8Config): boolean =>
+  Arr.isReadonlyArrayNonEmpty(resolved.scripts) ||
+  Arr.isReadonlyArrayNonEmpty(resolved.compat) ||
+  Arr.isReadonlyArrayNonEmpty(resolved.builtins) ||
+  Boolean(config.reportUnusedDirectives);
 
 const nativeOptions = (
   root: string,
@@ -79,7 +84,7 @@ const nativeOptions = (
       inlineConfig: config.inlineConfig ?? true,
       reportUnusedDirectives: config.reportUnusedDirectives ?? false,
       keepTree: Arr.isReadonlyArrayNonEmpty(resolved.scripts),
-      keepSource: needsText(resolved),
+      keepSource: needsText(resolved, config),
       ...present(parent, (value) => ({ traceparent: value })),
       root,
       plugins: resolved.builtins,
@@ -114,19 +119,8 @@ const scriptedOne =
       Option.getOrElse((): readonly Diagnostic[] => []),
     );
 
-const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
-
-const isDiagnostics = (value: unknown): value is readonly NativeDiagnostic[] => Arr.isArray(value);
-
-const nativeDiagnosticsOf = (result: NativeResult): readonly NativeDiagnostic[] =>
-  pipe(
-    decodeJson(result.diagnostics),
-    Option.filter(isDiagnostics),
-    Option.getOrElse((): readonly NativeDiagnostic[] => []),
-  );
-
 const builtinOf = (result: NativeResult): readonly Diagnostic[] =>
-  pipe(nativeDiagnosticsOf(result), Arr.map(fromNative(result.path)));
+  pipe(nativeDiagnosticsIn(result.diagnostics), Arr.map(fromNative(result.path)));
 
 const checkPlugins = (config: Y8Config): Effect.Effect<void, Y8Error> =>
   Arr.match(unknownPlugins(config), {
@@ -169,7 +163,16 @@ const lintGroup = (
       }),
     );
     const plugins = pipe(results, Arr.flatMap(pluginDiagnosticsOf));
-    return [...builtin, ...scripted, ...compat, ...plugins];
+    const external = yield* applyDirectives({
+      results,
+      external: [...scripted, ...compat, ...plugins],
+      options: {
+        inlineConfig: input.config.inlineConfig ?? true,
+        reportUnusedDirectives: input.config.reportUnusedDirectives ?? false,
+      },
+      toDiagnostic: fromNative,
+    });
+    return [...builtin, ...external];
   });
 
 export const lint = Effect.fn("y8.lint")(function* lint(input: LintInput) {

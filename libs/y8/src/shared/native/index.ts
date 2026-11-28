@@ -69,6 +69,7 @@ export interface PluginOptions {
 export interface NativeResult {
   readonly path: string;
   readonly diagnostics: string;
+  readonly directiveUse?: string | null;
   readonly pluginDiagnostics?: readonly PluginDiagnostic[] | null;
   readonly source?: Uint8Array | null;
 }
@@ -83,6 +84,28 @@ export interface NativeOptions {
   readonly root?: string;
   readonly plugins?: readonly PluginOptions[];
   readonly cacheDir?: string;
+}
+
+export interface ExternalFinding {
+  readonly rule: string;
+  readonly line: number;
+  readonly column?: number;
+}
+
+export interface FinishInput {
+  readonly text: string;
+  readonly used: string;
+  readonly findings: readonly ExternalFinding[];
+}
+
+export interface FinishOptions {
+  readonly inlineConfig: boolean;
+  readonly reportUnusedDirectives: boolean;
+}
+
+export interface FinishOutput {
+  readonly suppressed: readonly boolean[];
+  readonly unused: string;
 }
 
 export interface SourceFile {
@@ -113,12 +136,23 @@ export interface Native {
     paths: readonly string[],
     options: NativeOptions,
   ) => readonly NativeResult[];
+  readonly finishDirectives: (
+    files: readonly FinishInput[],
+    options: FinishOptions,
+  ) => readonly FinishOutput[];
   readonly flushTelemetry: () => Promise<void>;
   readonly readTexts: (root: string, paths: readonly string[]) => readonly (string | null)[];
   readonly tokenize: (text: string) => string;
 }
 
-const NATIVE_FUNCTIONS = ["lint", "lintPaths", "flushTelemetry", "readTexts", "tokenize"] as const;
+const NATIVE_FUNCTIONS = [
+  "lint",
+  "lintPaths",
+  "finishDirectives",
+  "flushTelemetry",
+  "readTexts",
+  "tokenize",
+] as const;
 
 const isNative = exposes<Native>(NATIVE_FUNCTIONS);
 
