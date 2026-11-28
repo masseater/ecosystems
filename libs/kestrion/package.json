@@ -1,0 +1,109 @@
+{
+  "name": "@r_masseater/kestrion",
+  "version": "0.1.0",
+  "description": "Ports the Node.js package ecosystem to Effect: the package.json Schema and its helpers, and Effect wrappers over the official npm, pnpm and Node.js readers.",
+  "keywords": [
+    "effect",
+    "node",
+    "npm",
+    "package-json",
+    "pnpm",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/kestrion#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/kestrion"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills/read-node-ecosystem"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/app/index.ts",
+    "./npm": "./src/app/npm.ts",
+    "./pnpm": "./src/app/pnpm.ts",
+    "./node": "./src/app/node.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "./npm": {
+        "types": "./dist/npm.d.mts",
+        "default": "./dist/npm.mjs"
+      },
+      "./pnpm": {
+        "types": "./dist/pnpm.d.mts",
+        "default": "./dist/pnpm.mjs"
+      },
+      "./node": {
+        "types": "./dist/node.d.mts",
+        "default": "./dist/node.mjs"
+      },
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@npmcli/package-json": "catalog:",
+    "@pnpm/deps.path": "catalog:",
+    "@pnpm/lockfile.fs": "catalog:",
+    "@pnpm/workspace.projects-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
+    "@types/node": "catalog:",
+    "@types/npmcli__package-json": "catalog:",
+    "effect": "catalog:stack",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@npmcli/package-json": ">=8.0.1",
+    "@pnpm/deps.path": ">=1101.0.11",
+    "@pnpm/lockfile.fs": ">=1100.2.20",
+    "@pnpm/workspace.projects-reader": ">=1101.1.9",
+    "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
+    "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
+    "effect": "^4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@npmcli/package-json": {
+      "optional": true
+    },
+    "@pnpm/deps.path": {
+      "optional": true
+    },
+    "@pnpm/lockfile.fs": {
+      "optional": true
+    },
+    "@pnpm/workspace.projects-reader": {
+      "optional": true
+    },
+    "@pnpm/workspace.workspace-manifest-reader": {
+      "optional": true
+    },
+    "@pnpm/workspace.workspace-manifest-writer": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}
