@@ -273,9 +273,10 @@ export default defineConfig({
     ],
     platform: "node",
     sourcemap: true,
+    plugins: [typescriptDefault],
     alias: shims,
     deps: {
-      alwaysBundle: [/^(?!effect(?:\/|$)|typescript\/)/u],
+      alwaysBundle: [/^(?!effect(?:\/|$)|tsrs\/)/u],
       neverBundle: [/^(?:effect(?:\/|$)|tsrs\/)/u],
     },
     dts: { generator: "oxc" },
