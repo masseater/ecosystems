@@ -9,6 +9,7 @@
     "directory": "libs/path-kit"
   },
   "type": "module",
+  "sideEffects": false,
   "imports": {
     "#/*": "./src/*"
   },
