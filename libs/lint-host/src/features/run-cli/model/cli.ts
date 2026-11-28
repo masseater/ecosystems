@@ -9,9 +9,11 @@ import {
   Layer,
   Option,
   Path,
+  Record as Rec,
   String as Str,
   pipe,
 } from "effect";
+import { Argument, Command, Flag } from "effect/cli";
 import { FetchHttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 import type { PlatformError } from "effect/PlatformError";
@@ -23,7 +25,6 @@ import type { FailWith } from "#/shared/lib/fail.ts";
 const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 const FAILED = 1;
 const DATA_FIRST_ARITY = 2;
-const ARGUMENTS_START = 2;
 
 export interface Reported {
   readonly severity: string;
@@ -44,6 +45,8 @@ export interface PathspecRequest<Config> {
 
 export interface SectionSource<Config, Failure> {
   readonly name: string;
+  readonly version: string;
+  readonly description: string;
   readonly section: (config: unknown) => Config;
   readonly failWith: FailWith<Failure>;
 }
@@ -57,13 +60,25 @@ export interface Cli<Config, Found extends Reported, Failure> extends SectionSou
   readonly format: (found: Found) => string;
 }
 
-export interface ToolCall<Config> {
-  readonly root: string;
-  readonly config: Config;
+export interface ToolParameter {
+  readonly name: string;
+  readonly description: string;
+}
+
+export interface ToolInput {
+  readonly flags: ReadonlySet<string>;
   readonly args: readonly string[];
 }
 
+export interface ToolCall<Config> {
+  readonly root: string;
+  readonly config: Config;
+  readonly input: ToolInput;
+}
+
 export interface Tool<Config, Found, Failure> extends SectionSource<Config, Failure> {
+  readonly flags: readonly ToolParameter[];
+  readonly argument: ToolParameter;
   readonly scan: (call: ToolCall<Config>) => Effect.Effect<readonly Found[], Failure>;
   readonly format: (found: Found) => string;
 }
@@ -170,11 +185,11 @@ const readerIn = <Failure>(
 
 const mainOf = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
+  patterns: readonly string[],
 ): Effect.Effect<void, Failure | PlatformError, CliServices> =>
   Effect.gen(function* main() {
     const root = process.cwd();
     const config = yield* readSectionIn(cli, root);
-    const patterns = process.argv.slice(ARGUMENTS_START);
     const pathspecs = cli.pathspecs(requestOf(config, patterns));
     const { files, projectFiles } = yield* Effect.all(
       {
@@ -189,20 +204,20 @@ const mainOf = <Config, Found extends Reported, Failure>(
     yield* failWhen(hasError(found));
   });
 
-const toolMainOf = <Config, Found, Failure>(
-  tool: Tool<Config, Found, Failure>,
-): Effect.Effect<void, Failure | PlatformError, CliServices> =>
-  Effect.gen(function* main() {
-    const root = process.cwd();
-    const config = yield* readSectionIn(tool, root);
-    const found = yield* tool.scan({ root, config, args: process.argv.slice(ARGUMENTS_START) });
-    yield* printAll(found, tool.format);
-    yield* failWhen(Arr.isReadonlyArrayNonEmpty(found));
-  });
+const toolMainOf =
+  <Config, Found, Failure>(tool: Tool<Config, Found, Failure>) =>
+  (input: ToolInput): Effect.Effect<void, Failure | PlatformError, CliServices> =>
+    Effect.gen(function* main() {
+      const root = process.cwd();
+      const config = yield* readSectionIn(tool, root);
+      const found = yield* tool.scan({ root, config, input });
+      yield* printAll(found, tool.format);
+      yield* failWhen(Arr.isReadonlyArrayNonEmpty(found));
+    });
 
 const runTraced = <Failure>(
   name: string,
-  program: Effect.Effect<void, Failure, CliServices>,
+  program: Effect.Effect<void, Failure, CliServices | Command.Environment>,
 ): void => {
   const services = Otlp.layerFromConfig({ resource: { serviceName: name } }).pipe(
     Layer.provide(OtlpSerialization.layerJson),
@@ -212,12 +227,43 @@ const runTraced = <Failure>(
   runMain(program.pipe(Effect.provide(services)));
 };
 
+const variadicOf = ({ name, description }: ToolParameter): Argument.Argument<readonly string[]> =>
+  Argument.String(name).pipe(Argument.withDescription(description), Argument.variadic());
+
+const flagsOf = (flags: readonly ToolParameter[]): Readonly<Record<string, Flag.Flag<boolean>>> =>
+  Rec.fromEntries(
+    pipe(
+      flags,
+      Arr.map(({ name, description }) => [
+        name,
+        Flag.Boolean(name).pipe(Flag.withDescription(description), Flag.withDefault(false)),
+      ]),
+    ),
+  );
+
+const setFlags = (values: Readonly<Record<string, boolean>>): ReadonlySet<string> =>
+  new Set(pipe(values, Rec.filter(Fn.identity), Rec.keys));
+
+export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failure>): void => {
+  const command = Command.make(
+    tool.name,
+    { args: variadicOf(tool.argument), flags: flagsOf(tool.flags) },
+    ({ args, flags }) => toolMainOf(tool)({ args, flags: setFlags(flags) }),
+  ).pipe(Command.withDescription(tool.description));
+  runTraced(tool.name, Command.run(command, { version: tool.version }));
+};
+
+const pathspecArgument = (): Argument.Argument<readonly string[]> =>
+  variadicOf({
+    name: "pathspec",
+    description: "Git pathspecs of the files to lint, in place of the configured ones",
+  });
+
 export const runCli = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
 ): void => {
-  runTraced(cli.name, mainOf(cli));
-};
-
-export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failure>): void => {
-  runTraced(tool.name, toolMainOf(tool));
+  const command = Command.make(cli.name, { pathspecs: pathspecArgument() }, ({ pathspecs }) =>
+    mainOf(cli, pathspecs),
+  ).pipe(Command.withDescription(cli.description));
+  runTraced(cli.name, Command.run(command, { version: cli.version }));
 };

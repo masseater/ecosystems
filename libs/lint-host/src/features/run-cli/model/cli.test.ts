@@ -11,6 +11,8 @@ interface Failed {
 
 const source = {
   name: "sample",
+  version: "0.0.0",
+  description: "Reads the sample section",
   section: (config: unknown): string =>
     pipe(
       Option.liftPredicate(config, Predicate.hasProperty("sample")),

@@ -59,6 +59,7 @@ const command = Command.make(
       Flag.withDescription(
         "Do not write index.html at the root, for a site that lives inside another site",
       ),
+      Flag.withDefault(false),
     ),
   },
   (input) =>
