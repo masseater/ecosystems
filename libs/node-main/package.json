@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/node-main",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Runs an Effect program as a Node.js entry point with the Node services, an HTTP client and OTLP tracing already provided.",
   "keywords": [
     "effect",

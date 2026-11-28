@@ -1,12 +1,10 @@
-import { runMain } from "@effect/platform-node/NodeRuntime";
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { runMain } from "@r_masseater/node-main";
 import {
   Array as Arr,
   Console,
   Effect,
   FileSystem,
   Function as Fn,
-  Layer,
   Option,
   Path,
   Record as Rec,
@@ -14,8 +12,6 @@ import {
   pipe,
 } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
-import { FetchHttpClient } from "effect/http";
-import { Otlp, OtlpSerialization } from "effect/observability";
 import type { PlatformError } from "effect/PlatformError";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { resolveConfigFromFile } from "vite-plus";
@@ -223,18 +219,6 @@ const toolMainOf =
       yield* failWhen(Arr.isReadonlyArrayNonEmpty(found));
     });
 
-const runTraced = <Failure>(
-  name: string,
-  program: Effect.Effect<void, Failure, CliServices | Command.Environment>,
-): void => {
-  const services = Otlp.layerFromConfig({ resource: { serviceName: name } }).pipe(
-    Layer.provide(OtlpSerialization.layerJson),
-    Layer.provide(FetchHttpClient.layer),
-    Layer.provideMerge(nodeServices),
-  );
-  runMain(program.pipe(Effect.provide(services)));
-};
-
 const variadicOf = ({ name, description }: ToolParameter): Argument.Argument<readonly string[]> =>
   Argument.String(name).pipe(Argument.withDescription(description), Argument.variadic());
 
@@ -258,7 +242,7 @@ export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failur
     { args: variadicOf(tool.argument), flags: flagsOf(tool.flags) },
     ({ args, flags }) => toolMainOf(tool)({ args, flags: setFlags(flags) }),
   ).pipe(Command.withDescription(tool.description));
-  runTraced(tool.name, Command.run(command, { version: tool.version }));
+  runMain(tool.name)(Command.run(command, { version: tool.version }));
 };
 
 const pathspecArgument = (): Argument.Argument<readonly string[]> =>
@@ -273,5 +257,5 @@ export const runCli = <Config, Found extends Reported, Failure>(
   const command = Command.make(cli.name, { pathspecs: pathspecArgument() }, ({ pathspecs }) =>
     mainOf(cli, pathspecs),
   ).pipe(Command.withDescription(cli.description));
-  runTraced(cli.name, Command.run(command, { version: cli.version }));
+  runMain(cli.name)(Command.run(command, { version: cli.version }));
 };

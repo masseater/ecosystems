@@ -1,5 +1,4 @@
-import { runMain } from "@effect/platform-node/NodeRuntime";
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { runMain } from "@r_masseater/node-main";
 import manifest from "@r_masseater/tako/package.json" with { type: "json" };
 import { Console, Effect, FileSystem, Option, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -64,5 +63,5 @@ const tako = Command.make("tako").pipe(
 );
 
 export const runCli = (): void => {
-  runMain(Command.run(tako, { version: manifest.version }).pipe(Effect.provide(nodeServices)));
+  runMain("tako")(Command.run(tako, { version: manifest.version }));
 };
