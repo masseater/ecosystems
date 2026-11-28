@@ -13,13 +13,6 @@ import type {
   NativeResult,
 } from "#/shared/native/index.ts";
 
-interface DirectiveInput {
-  readonly results: readonly NativeResult[];
-  readonly external: readonly Diagnostic[];
-  readonly options: FinishOptions;
-  readonly toDiagnostic: (path: string) => (diagnostic: NativeDiagnostic) => Diagnostic;
-}
-
 interface Target {
   readonly path: string;
   readonly text: string;
@@ -62,7 +55,12 @@ export const applyDirectives = Effect.fn("y8.directives")(function* applyDirecti
   external,
   options,
   toDiagnostic,
-}: DirectiveInput) {
+}: {
+  readonly results: readonly NativeResult[];
+  readonly external: readonly Diagnostic[];
+  readonly options: FinishOptions;
+  readonly toDiagnostic: (path: string) => (diagnostic: NativeDiagnostic) => Diagnostic;
+}) {
   const targets = pipe(
     results,
     Arr.flatMap((result) => Option.toArray(targetOf(external)(result))),
