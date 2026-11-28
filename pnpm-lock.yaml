@@ -268,8 +268,8 @@ catalogs:
       specifier: 0.5.0
       version: 0.5.0
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.19.0
-      version: 0.19.0
+      specifier: 0.19.1
+      version: 0.19.1
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -1078,7 +1078,7 @@ importers:
         version: link:../node-main
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.19.0(67336335eaaf637f9d35563aa62ffaaa)
+        version: 0.19.1(67336335eaaf637f9d35563aa62ffaaa)
       '@r_masseater/vitest-otlp':
         specifier: workspace:*
         version: link:../vitest-otlp
@@ -1185,7 +1185,7 @@ importers:
         version: 5.30.6(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.0-dev.20261124.1)
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.19.0(e4d34a238d30fdd7461c7712e6d95138)
+        version: 0.19.1(e4d34a238d30fdd7461c7712e6d95138)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1383,7 +1383,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.19.0(e4d34a238d30fdd7461c7712e6d95138)
+        version: 0.19.1(e4d34a238d30fdd7461c7712e6d95138)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1642,7 +1642,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.19.0(67336335eaaf637f9d35563aa62ffaaa)
+        version: 0.19.1(67336335eaaf637f9d35563aa62ffaaa)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.10
@@ -3688,8 +3688,8 @@ packages:
       effect: ^4.1.2
       typescript: '>=7.1.0-beta'
 
-  '@r_masseater/vite-plus-adopt@0.19.0':
-    resolution: {integrity: sha512-L9pSEQjR6AxW+i/hn+NGqvsbmO75jjqgujqQneyfqCqJO5b38quG422rDw/IbSoZqbbGNdaKBow4dSuZL8n2Yw==}
+  '@r_masseater/vite-plus-adopt@0.19.1':
+    resolution: {integrity: sha512-MXlGcEJpqX70nkZ666bw2igfpE+PXXqQoaRIOUXbp5Ug18HqwrFvi+J6qhhFoo+NIfoybWIkjh1Up5hzoAmSrg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -9470,7 +9470,7 @@ snapshots:
       effect: 4.1.5
       typescript: 7.1.0-dev.20261124.1
 
-  '@r_masseater/vite-plus-adopt@0.19.0(67336335eaaf637f9d35563aa62ffaaa)':
+  '@r_masseater/vite-plus-adopt@0.19.1(67336335eaaf637f9d35563aa62ffaaa)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -9504,7 +9504,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@r_masseater/vite-plus-adopt@0.19.0(e4d34a238d30fdd7461c7712e6d95138)':
+  '@r_masseater/vite-plus-adopt@0.19.1(e4d34a238d30fdd7461c7712e6d95138)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
