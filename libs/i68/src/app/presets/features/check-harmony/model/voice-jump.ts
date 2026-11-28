@@ -1,6 +1,7 @@
 import { TICKS_PER_WHOLE } from "@r_masseater/song-format";
 import type { Sounding } from "@r_masseater/song-format/analysis";
-import { Array as Arr, pipe } from "effect";
+import { Array as Arr, Option, pipe } from "effect";
+import { Note, VoiceLeading } from "tonal";
 
 import { numberOption } from "#/app/presets/shared/lib/options.ts";
 import {
@@ -34,22 +35,27 @@ const chordOf = (onset: Onset): Chord => ({
   ),
 });
 
-const nearestMove =
-  (from: readonly number[]) =>
-  (pitch: number): number =>
-    Math.min(
-      ...pipe(
-        from,
-        Arr.map((other) => Math.abs(pitch - other)),
-      ),
-    );
+const midiOf = (note: string): Option.Option<number> => Option.fromNullishOr(Note.midi(note));
+
+const sizeOf = ([from, to]: readonly [string, string]): Option.Option<number> =>
+  Option.map(Option.all([midiOf(from), midiOf(to)]), ([start, end]) => Math.abs(end - start));
+
+const namesOf = (chord: Chord): string[] =>
+  pipe(
+    chord.pitches,
+    Arr.map((midi) => Note.fromMidi(midi)),
+  );
+
+const movesOf = (previous: Chord, next: Chord): readonly number[] => {
+  const { moves } = VoiceLeading.get(namesOf(previous), namesOf(next));
+  return pipe(moves, Arr.map(sizeOf), Arr.getSomes);
+};
 
 const checkChange =
   (report: Reporter, max: number) =>
   ([previous, next]: readonly [Chord, Chord]): void => {
     const leaps = pipe(
-      next.pitches,
-      Arr.map(nearestMove(previous.pitches)),
+      movesOf(previous, next),
       Arr.filter((move) => move > max),
     );
     if (next.first.start - previous.first.start <= NEARBY && Arr.isReadonlyArrayNonEmpty(leaps)) {
