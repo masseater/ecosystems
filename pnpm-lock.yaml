@@ -268,8 +268,8 @@ catalogs:
       specifier: 0.5.0
       version: 0.5.0
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.18.1
-      version: 0.18.1
+      specifier: 0.19.0
+      version: 0.19.0
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -356,7 +356,7 @@ catalogs:
       version: 0.5.1
     betterleaks:
       specifier: github:betterleaks/betterleaks#e07e69ba6a441313529b3e72be43ffdcc62bdf86
-      version: https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86
+      version: git+https://github.com/betterleaks/betterleaks.git#e07e69ba6a441313529b3e72be43ffdcc62bdf86
     cjs-module-lexer:
       specifier: 2.3.0
       version: 2.3.0
@@ -729,7 +729,7 @@ importers:
         version: 26.6.10
       betterleaks:
         specifier: 'catalog:'
-        version: https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86
+        version: git+https://github.com/betterleaks/betterleaks.git#e07e69ba6a441313529b3e72be43ffdcc62bdf86
       effect:
         specifier: catalog:stack
         version: 4.1.5
@@ -1078,7 +1078,7 @@ importers:
         version: link:../node-main
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.18.1(87a6a2c385d67b23bdf3f3e1d84ef44f)
+        version: 0.19.0(87a6a2c385d67b23bdf3f3e1d84ef44f)
       '@r_masseater/vitest-otlp':
         specifier: workspace:*
         version: link:../vitest-otlp
@@ -1185,7 +1185,7 @@ importers:
         version: 5.30.6(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.0-dev.20261124.1)
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.18.1(41cb189f02e66cd008a170eab9ce1ae7)
+        version: 0.19.0(41cb189f02e66cd008a170eab9ce1ae7)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1377,7 +1377,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.18.1(41cb189f02e66cd008a170eab9ce1ae7)
+        version: 0.19.0(41cb189f02e66cd008a170eab9ce1ae7)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1633,7 +1633,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.18.1(87a6a2c385d67b23bdf3f3e1d84ef44f)
+        version: 0.19.0(87a6a2c385d67b23bdf3f3e1d84ef44f)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.10
@@ -3679,8 +3679,8 @@ packages:
       effect: ^4.1.2
       typescript: '>=7.1.0-beta'
 
-  '@r_masseater/vite-plus-adopt@0.18.1':
-    resolution: {integrity: sha512-b5ppLy5p5eucx5yfFLu6Du86KiemTf8zxRgbVoza755u2bp6qAD4lxLwaxIJe2EwyTvKWe4d/cJXM7pAh9xPoQ==}
+  '@r_masseater/vite-plus-adopt@0.19.0':
+    resolution: {integrity: sha512-L9pSEQjR6AxW+i/hn+NGqvsbmO75jjqgujqQneyfqCqJO5b38quG422rDw/IbSoZqbbGNdaKBow4dSuZL8n2Yw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -4893,8 +4893,8 @@ packages:
   bcp-47-match@2.0.3:
     resolution: {integrity: sha512-JtTezzbAibu8G0R9op9zb3vcWZd9JF6M0xOYGPn0fNCd7wOpRB1mU2mH9T8gaBGbAAyIIVgB2G7xG0GP98zMAQ==}
 
-  betterleaks@https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86:
-    resolution: {gitHosted: true, integrity: sha512-Nuw5CBCTOf1XTPDu7DNEH0w29VQ4w1PvgCneVx1UVakuF3eAFJorFnMkYyqf2hX4VGSH9HeyUF6Qmd/Ekor8PQ==, tarball: https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86}
+  betterleaks@git+https://github.com/betterleaks/betterleaks.git#e07e69ba6a441313529b3e72be43ffdcc62bdf86:
+    resolution: {commit: e07e69ba6a441313529b3e72be43ffdcc62bdf86, repo: https://github.com/betterleaks/betterleaks.git, type: git}
     version: 0.0.0
 
   bole@5.0.29:
@@ -9461,7 +9461,7 @@ snapshots:
       effect: 4.1.5
       typescript: 7.1.0-dev.20261124.1
 
-  '@r_masseater/vite-plus-adopt@0.18.1(41cb189f02e66cd008a170eab9ce1ae7)':
+  '@r_masseater/vite-plus-adopt@0.19.0(41cb189f02e66cd008a170eab9ce1ae7)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -9495,7 +9495,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@r_masseater/vite-plus-adopt@0.18.1(87a6a2c385d67b23bdf3f3e1d84ef44f)':
+  '@r_masseater/vite-plus-adopt@0.19.0(87a6a2c385d67b23bdf3f3e1d84ef44f)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -10611,7 +10611,7 @@ snapshots:
 
   bcp-47-match@2.0.3: {}
 
-  betterleaks@https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86: {}
+  betterleaks@git+https://github.com/betterleaks/betterleaks.git#e07e69ba6a441313529b3e72be43ffdcc62bdf86: {}
 
   bole@5.0.29:
     dependencies:
