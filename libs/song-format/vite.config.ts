@@ -9,7 +9,7 @@ export default defineConfig({
     tasks: {
       grammar: "langium generate",
       "grammar:check": "langium generate && git diff --exit-code -- generated",
-      typecheck: "tsc --runExternalCode",
+      typecheck: "tsrs --runExternalCode",
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
       verify: { command: [], dependsOn: ["grammar:check", "typecheck", "test", "build"] },

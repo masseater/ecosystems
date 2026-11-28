@@ -108,7 +108,7 @@
     "effect": "catalog:stack",
     "langium-cli": "catalog:",
     "ts-content-mapper": "catalog:",
-    "typescript": "catalog:stack",
+    "tsrs": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
