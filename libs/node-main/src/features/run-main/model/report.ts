@@ -1,4 +1,39 @@
-import { Array as Arr, Cause, Runtime, pipe } from "effect";
+import {
+  Array as Arr,
+  Cause,
+  Option,
+  Predicate,
+  Record as Rec,
+  Runtime,
+  String as Str,
+  pipe,
+} from "effect";
+
+const TAG = "_tag";
+
+const fieldsOf = (failure: unknown): string =>
+  pipe(
+    Option.liftPredicate(failure, Predicate.isObject),
+    Option.map((object): readonly (readonly [string, unknown])[] => Rec.toEntries({ ...object })),
+    Option.getOrElse((): readonly (readonly [string, unknown])[] => []),
+    Arr.flatMap(([key, value]) =>
+      pipe(
+        Option.liftPredicate(value, Predicate.isString),
+        Option.filter(() => key !== TAG),
+        Option.map((text) => `${key}: ${text}`),
+        Option.toArray,
+      ),
+    ),
+    Arr.join(", "),
+  );
+
+const describedOf = <Failure>(reason: Cause.Reason<Failure>, name: string): string =>
+  pipe(
+    Option.liftPredicate(reason, Cause.isFailReason),
+    Option.map((failed) => fieldsOf(failed.error)),
+    Option.filter(Str.isNonEmpty),
+    Option.match({ onNone: () => name, onSome: (fields) => `${name} (${fields})` }),
+  );
 
 const linesOf =
   (serviceName: string) =>
@@ -6,6 +41,9 @@ const linesOf =
     pipe(
       Cause.prettyErrors(Cause.fromReasons([reason])),
       Arr.map((error) => {
+        if (Str.isEmpty(error.message)) {
+          return `${serviceName}: ${describedOf(reason, error.name)}`;
+        }
         if (Cause.isDieReason(reason)) {
           return `${serviceName}: ${error.name}: ${error.message}`;
         }

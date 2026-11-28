@@ -34,7 +34,7 @@ runMainWith({ serviceName: "my-tool", services: Layer.empty })(Effect.void);
 
 ## Failures
 
-A failed program prints one line to standard error for each failure, `<service name>: <message>`, with no stack trace, and exits with code 1. A defect keeps its error name, as in `my-tool: TypeError: x is not a function`. An error that has already told the user what went wrong sets `[Runtime.errorReported]` to `false`, and nothing more is printed for it.
+A failed program prints one line to standard error for each failure, `<service name>: <message>`, with no stack trace, and exits with code 1. A defect keeps its error name, as in `my-tool: TypeError: x is not a function`. An error without a message prints its name and its text fields instead, as in `my-tool: ReadError (directory: /x, reason: package.json is missing)`. An error that has already told the user what went wrong sets `[Runtime.errorReported]` to `false`, and nothing more is printed for it.
 
 ```ts
 import { runMain } from "@r_masseater/node-main";
