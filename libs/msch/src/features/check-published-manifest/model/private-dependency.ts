@@ -1,3 +1,4 @@
+import { RUNTIME_SECTIONS } from "@r_masseater/kestrion";
 import type { PackageJson } from "@r_masseater/kestrion";
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
@@ -7,9 +8,7 @@ import { problemAtIndex } from "#/shared/lib/text-position.ts";
 
 const RULE: RuleName = "private-workspace-dependency";
 const START = 0;
-const SECTIONS = ["dependencies", "optionalDependencies", "peerDependencies"] as const;
-
-type Section = (typeof SECTIONS)[number];
+type Section = (typeof RUNTIME_SECTIONS)[number];
 
 interface Listed {
   readonly section: Section;
@@ -18,7 +17,7 @@ interface Listed {
 
 const listedIn = (manifest: PackageJson): readonly Listed[] =>
   pipe(
-    SECTIONS,
+    RUNTIME_SECTIONS,
     Arr.flatMap((section) =>
       pipe(
         Option.fromUndefinedOr(manifest[section]),
