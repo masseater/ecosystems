@@ -20,11 +20,13 @@ import type { PlatformError } from "effect/PlatformError";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { resolveConfigFromFile } from "vite-plus";
 
+import { NotUtf8Error } from "#/shared/lib/fail.ts";
 import type { FailWith } from "#/shared/lib/fail.ts";
 
 const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 const FAILED = 1;
 const DATA_FIRST_ARITY = 2;
+const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
 
 export interface Reported {
   readonly severity: string;
@@ -35,7 +37,7 @@ export interface LintCall<Config, Failure> {
   readonly files: readonly string[];
   readonly projectFiles: readonly string[];
   readonly config: Config;
-  readonly read: (file: string) => Effect.Effect<string, Failure>;
+  readonly read: (file: string) => Effect.Effect<string, Failure | NotUtf8Error>;
 }
 
 export interface PathspecRequest<Config> {
@@ -170,17 +172,23 @@ const readerIn = <Failure>(
   root: string,
   failWith: FailWith<Failure>,
 ): Effect.Effect<
-  (file: string) => Effect.Effect<string, Failure>,
+  (file: string) => Effect.Effect<string, Failure | NotUtf8Error>,
   never,
   FileSystem.FileSystem | Path.Path
 > =>
   Effect.gen(function* reader() {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    return (file: string): Effect.Effect<string, Failure> =>
-      fileSystem
-        .readFileString(path.resolve(root, file))
-        .pipe(Effect.mapError(failWith(`could not read ${file}`)));
+    return (file: string): Effect.Effect<string, Failure | NotUtf8Error> =>
+      fileSystem.readFile(path.resolve(root, file)).pipe(
+        Effect.mapError(failWith(`could not read ${file}`)),
+        Effect.flatMap((bytes) =>
+          Effect.try({
+            try: () => STRICT_UTF8.decode(bytes),
+            catch: () => NotUtf8Error.make({ path: file }),
+          }),
+        ),
+      );
   });
 
 const mainOf = <Config, Found extends Reported, Failure>(

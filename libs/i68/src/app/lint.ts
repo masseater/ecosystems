@@ -1,11 +1,11 @@
-import { sortByPosition } from "@masseater.dev/lint-host";
+import { NotUtf8Error, notUtf8, sortByPosition } from "@masseater.dev/lint-host";
 import { readSong } from "@r_masseater/song-format";
 import type { SourceIssue } from "@r_masseater/song-format";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, Result, Schema, pipe } from "effect";
 
 import { flattenConfig, resolve, unknownPlugins, unknownRules } from "#/entities/rule/index.ts";
 import type { ResolvedRule } from "#/entities/rule/index.ts";
-import { readSongFile } from "#/features/read-songs/index.ts";
+import { pathOf, readSongFile } from "#/features/read-songs/index.ts";
 import type { Read, SongFile } from "#/features/read-songs/index.ts";
 import { runRules } from "#/features/run-rules/index.ts";
 import type { Diagnostic, I68Config } from "#/shared/config/index.ts";
@@ -80,22 +80,6 @@ const lintFile =
     });
   };
 
-export const lint = Effect.fn("i68.lint")(function* lint(input: LintInput) {
-  const rules = yield* rulesOf(input.config);
-  const found = yield* Effect.all(
-    pipe(
-      input.files,
-      Arr.map((file) =>
-        readSongFile({ root: input.root, file, read: input.read }).pipe(
-          Effect.flatMap(lintFile(rules)),
-        ),
-      ),
-    ),
-    { concurrency: "unbounded" },
-  );
-  return sortByPosition<Diagnostic>(Arr.flatten(found));
-});
-
 const notFound = (path: string): Effect.Effect<string, I68Error> =>
   Effect.fail(I68Error.make({ message: `could not read ${path}` }));
 
@@ -107,6 +91,34 @@ const readerOf =
     }
     return (input.read ?? notFound)(path);
   };
+
+const lintTracked = (
+  rules: readonly ResolvedRule[],
+  input: LintInput,
+): ((file: string) => Effect.Effect<readonly Diagnostic[], I68Error>) =>
+  Effect.fnUntraced(function* lintOne(
+    file: string,
+  ): Effect.fn.Return<readonly Diagnostic[], I68Error> {
+    const path = pathOf({ root: input.root, file });
+    const read = yield* Effect.result(input.read(path));
+    if (Result.isFailure(read) && Schema.is(NotUtf8Error)(read.failure)) {
+      return [notUtf8("i68")(file)];
+    }
+    const reader = Result.match(read, {
+      onFailure: () => input.read,
+      onSuccess: (text): Read => readerOf({ path, text, read: input.read }),
+    });
+    const source = yield* readSongFile({ root: input.root, file, read: reader });
+    return yield* lintFile(rules)(source);
+  });
+
+export const lint = Effect.fn("i68.lint")(function* lint(input: LintInput) {
+  const rules = yield* rulesOf(input.config);
+  const found = yield* Effect.forEach(input.files, lintTracked(rules, input), {
+    concurrency: "unbounded",
+  });
+  return sortByPosition<Diagnostic>(Arr.flatten(found));
+});
 
 export const lintText = Effect.fn("i68.lintText")(function* lintText(input: TextInput) {
   const rules = yield* rulesOf(input.config);

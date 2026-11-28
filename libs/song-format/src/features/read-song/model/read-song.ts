@@ -1,5 +1,5 @@
 import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
-import { URI } from "langium";
+import { DocumentValidator, URI } from "langium";
 import type { LangiumDocument } from "langium";
 import type { Diagnostic } from "vscode-languageserver";
 
@@ -17,6 +17,11 @@ import { importedUriOf } from "./scope.ts";
 
 const FIRST = 1;
 const ERROR = 1;
+
+const VALIDATION = {
+  stopAfterLexingErrors: true,
+  stopAfterParsingErrors: true,
+};
 
 export interface SourceIssue {
   readonly path: string;
@@ -72,10 +77,21 @@ const loader: From<FumxServices, From<Reader, From<URI, Effect.Effect<void>>>> =
     return load;
   };
 
+const isParsingError = (diagnostic: Diagnostic): boolean =>
+  Predicate.hasProperty(diagnostic.data, "code") &&
+  diagnostic.data.code === DocumentValidator.ParsingError;
+
+const sameSyntaxError = (one: Diagnostic, other: Diagnostic): boolean =>
+  isParsingError(one) &&
+  isParsingError(other) &&
+  one.range.start.line === other.range.start.line &&
+  one.range.start.character === other.range.start.character;
+
 const issuesOf: From<LangiumDocument, readonly SourceIssue[]> = (document) =>
   pipe(
     document.diagnostics ?? [],
     Arr.filter((diagnostic) => diagnostic.severity === ERROR),
+    Arr.dedupeWith(sameSyntaxError),
     Arr.map((diagnostic) => ({
       path: document.uri.fsPath,
       line: diagnostic.range.start.line + FIRST,
@@ -90,7 +106,9 @@ const builtOf: From<FumxServices, From<URI, Effect.Effect<SongSource>>> = (servi
   Effect.gen(function* build() {
     const { workspace } = services.shared;
     const documents = workspace.LangiumDocuments.all.toArray();
-    yield* Effect.promise(() => workspace.DocumentBuilder.build(documents, { validation: true }));
+    yield* Effect.promise(() =>
+      workspace.DocumentBuilder.build(documents, { validation: VALIDATION }),
+    );
     const files = pipe(
       documents,
       Arr.map((document) => document.uri.fsPath),

@@ -5,6 +5,7 @@ export type { AddonBuild } from "#/features/build-addon/index.ts";
 export { callAddon, exposes, loadAddon } from "#/features/load-addon/index.ts";
 export type { AddonCall, AddonSource, Telemetered } from "#/features/load-addon/index.ts";
 export type { FailWith } from "#/shared/lib/fail.ts";
+export { NotUtf8Error } from "#/shared/lib/fail.ts";
 export { runCli, runTool } from "#/features/run-cli/index.ts";
 export type {
   Cli,

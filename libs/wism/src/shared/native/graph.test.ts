@@ -112,8 +112,10 @@ test("decodes a graph without edges", () => {
   expect(decodeGraph(["a.ts"])(encode([], []))).toStrictEqual([]);
 });
 
+const SECOND = 1;
+
 test("decodes the files that are not UTF-8 after the strings", () => {
-  const words = encode([], ["abcde"], [1]);
+  const words = encode([], ["abcde"], [SECOND]);
   expect(decodeNotUtf8(["a.ts", "b.ts"])(words)).toStrictEqual(["b.ts"]);
   expect(decodeNotUtf8(["a.ts"])(encode([], ["abcde"]))).toStrictEqual([]);
 });
