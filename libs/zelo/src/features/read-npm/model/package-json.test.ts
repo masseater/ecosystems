@@ -4,6 +4,7 @@ import { Effect, Exit, FileSystem, Option, Path, String as Str } from "effect";
 
 import {
   decodePackageJson,
+  decodeVersionedPackageJson,
   parsePackageJson,
   readPackageJson,
   updatePackageJson,
@@ -28,6 +29,12 @@ describe("decodePackageJson", () => {
 
   it("returns none for text that is not JSON", () => {
     expect(Option.isNone(decodePackageJson("{"))).toBe(true);
+  });
+});
+
+describe("decodeVersionedPackageJson", () => {
+  it("returns none without a version", () => {
+    expect(Option.isNone(decodeVersionedPackageJson('{"name":"alpha"}'))).toBe(true);
   });
 });
 

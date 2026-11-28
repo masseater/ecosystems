@@ -1,6 +1,7 @@
 export {
   PackageJsonUnreadable,
   decodePackageJson,
+  decodeVersionedPackageJson,
   parsePackageJson,
   readPackageJson,
   readRawPackageJson,

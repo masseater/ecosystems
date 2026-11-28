@@ -196,7 +196,7 @@ export const planOf = Effect.fn("publish.plan")(function* planOf(directory: stri
 
 const untaggedCurrent = Effect.fn("publish.untaggedCurrent")(function* untaggedCurrent(
   directory: string,
-  manifest: Manifest,
+  manifest: VersionedPackageJson,
 ) {
   if (!isVersioned(manifest)) {
     return false;

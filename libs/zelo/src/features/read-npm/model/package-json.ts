@@ -17,12 +17,17 @@ const contentOf = (text: string): unknown => new NpmPackageJson().fromJSON(text)
 
 const decodeContent = Schema.decodeUnknownOption(PackageJsonSchema);
 
+const decodeVersionedContent = Schema.decodeUnknownOption(VersionedPackageJsonSchema);
+
 const RawPackageJson = Schema.Record(Schema.String, Schema.Json);
 
 export type PackageJsonFields = typeof RawPackageJson.Type;
 
 export const decodePackageJson = (text: string): Option.Option<PackageJson> =>
   Option.flatMap(Option.liftThrowable(contentOf)(text), decodeContent);
+
+export const decodeVersionedPackageJson = (text: string): Option.Option<VersionedPackageJson> =>
+  Option.flatMap(Option.liftThrowable(contentOf)(text), decodeVersionedContent);
 
 const decodedAs =
   <Manifest>(schema: Schema.Codec<Manifest>, path: string) =>

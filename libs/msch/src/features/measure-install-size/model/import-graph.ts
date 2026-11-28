@@ -1,4 +1,5 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
+import { decodePackageJson } from "@r_masseater/zelo/npm";
 import {
   Array as Arr,
   Effect,
@@ -26,11 +27,7 @@ const SUBPATH_IMPORT = "#";
 const WILDCARD = "*";
 const SOURCE_SUFFIXES = ["", ".ts", ".tsx", "/index.ts"] as const;
 
-const ImportsField = Schema.Struct({
-  imports: Schema.optional(Schema.Record(Schema.String, Schema.String)),
-});
-
-const decodeImports = Schema.decodeOption(Schema.fromJsonString(ImportsField));
+const isImportMap = Schema.is(Schema.Record(Schema.String, Schema.String));
 
 interface Graph {
   readonly api: API;
@@ -188,8 +185,8 @@ export const packagesByEntry = Effect.fn("packagesByEntry")(function* packagesBy
   const manifest = yield* files.readFile(files.join(directory, PACKAGE_JSON_FILE));
   const imports = pipe(
     manifest,
-    Option.flatMap(decodeImports),
-    Option.flatMap((field) => Option.fromUndefinedOr(field.imports)),
+    Option.flatMap(decodePackageJson),
+    Option.flatMap((found) => Option.liftPredicate(found.imports, isImportMap)),
     Option.getOrElse((): Readonly<Record<string, string>> => ({})),
   );
   const graph: Graph = { api, directory, imports };
