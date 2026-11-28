@@ -37,8 +37,11 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}
-          VPA_BASE: HEAD^1
         run: vp exec msch --message "$TITLE (#$NUMBER)"
+      - if: github.event_name == 'pull_request'
+        env:
+          VPA_BASE: HEAD^1
+        run: vp exec msch-unbumped
 
   wake:
     needs: [up-to-date]
