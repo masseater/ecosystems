@@ -69,7 +69,7 @@ bar {
 bar {
   pad: [C4 E4 G4] 1/1
 }`,
-      errors: ["5:9 2 voices of pad leap more than 7 semitones into the next chord"],
+      errors: ["5:9 3 voices of pad leap more than 7 semitones into the next chord"],
     },
   ],
 });
