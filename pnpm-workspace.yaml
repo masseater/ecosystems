@@ -10,6 +10,7 @@ fetchRetryMintimeout: 10000
 fetchRetryMaxtimeout: 120000
 
 catalogMode: prefer
+linkWorkspacePackages: true
 
 catalog:
   "@pnpm/deps.path": 1101.0.11
