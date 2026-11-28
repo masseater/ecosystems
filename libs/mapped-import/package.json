@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/mapped-import",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Imports files in your own format from TypeScript: map a file to source segments for editor features, and turn it into a module with a Vite plugin.",
   "keywords": [
     "content-mapper",
@@ -59,7 +59,6 @@
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "ts-content-mapper": "catalog:",
-    "typescript": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
