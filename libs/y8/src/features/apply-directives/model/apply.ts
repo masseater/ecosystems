@@ -13,7 +13,7 @@ import type {
   NativeResult,
 } from "#/shared/native/index.ts";
 
-export interface DirectiveInput {
+interface DirectiveInput {
   readonly results: readonly NativeResult[];
   readonly external: readonly Diagnostic[];
   readonly options: FinishOptions;
