@@ -208,6 +208,7 @@ pub struct FinishInput {
 }
 
 #[napi(object)]
+#[derive(Clone, Copy)]
 pub struct FinishOptions {
     pub inline_config: Option<bool>,
     pub report_unused_directives: Option<bool>,
