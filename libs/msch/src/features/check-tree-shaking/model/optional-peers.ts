@@ -1,7 +1,8 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { optionalPeerNames } from "@r_masseater/zelo";
+import type { PackageJson } from "@r_masseater/zelo";
+import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { isBinEntry } from "#/entities/package/index.ts";
-import { keysOf } from "#/shared/lib/keys.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";
 
@@ -51,21 +52,20 @@ const problemFor = (located: Located, name: string, importers: readonly Used[]):
   message: `${name} is imported only from ${labelsOf(importers)}, so installing the other entries must not require it. Move it to peerDependencies, mark it optional in peerDependenciesMeta and keep it in devDependencies.`,
 });
 
-export interface Peering {
-  readonly located: Located;
-  readonly dependencies: Readonly<Record<string, string>> | undefined;
-  readonly used: readonly Used[];
-}
-
-export const optionalPeerProblems = ({
-  located,
-  dependencies,
-  used,
-}: Peering): readonly Problem[] => {
-  const libraries = pipe(
+const librariesIn = (used: readonly Used[]): readonly Used[] =>
+  pipe(
     used,
     Arr.filter(({ entry }) => !isBinEntry(entry)),
   );
+
+export interface Peering {
+  readonly located: Located;
+  readonly manifest: PackageJson;
+  readonly used: readonly Used[];
+}
+
+export const optionalPeerProblems = ({ located, manifest, used }: Peering): readonly Problem[] => {
+  const libraries = librariesIn(used);
   const bins = pipe(
     used,
     Arr.filter(({ entry }) => isBinEntry(entry)),
@@ -74,7 +74,7 @@ export const optionalPeerProblems = ({
     return [];
   }
   return pipe(
-    keysOf(dependencies),
+    Rec.keys(manifest.dependencies ?? {}),
     Arr.flatMap((name) => {
       const importers = pipe(libraries, Arr.filter(importsPackage(name)));
       const neededByBin = pipe(bins, Arr.some(importsPackage(name)));
@@ -87,23 +87,10 @@ export const optionalPeerProblems = ({
   );
 };
 
-export interface OptionalPeering {
-  readonly located: Located;
-  readonly optional: readonly string[];
-  readonly used: readonly Used[];
-}
-
-export const requiredPeerProblems = ({
-  located,
-  optional,
-  used,
-}: OptionalPeering): readonly Problem[] => {
-  const libraries = pipe(
-    used,
-    Arr.filter(({ entry }) => !isBinEntry(entry)),
-  );
+export const requiredPeerProblems = ({ located, manifest, used }: Peering): readonly Problem[] => {
+  const libraries = librariesIn(used);
   return pipe(
-    optional,
+    optionalPeerNames(manifest),
     Arr.flatMap((name) => {
       const bins = pipe(
         used,
@@ -112,7 +99,7 @@ export const requiredPeerProblems = ({
       const everyLibrary = pipe(
         libraries,
         Option.liftPredicate(
-          (all) => Arr.isArrayNonEmpty(all) && pipe(all, Arr.every(importsPackage(name))),
+          (all) => Arr.isReadonlyArrayNonEmpty(all) && pipe(all, Arr.every(importsPackage(name))),
         ),
         Option.getOrElse((): readonly Used[] => []),
       );

@@ -1,3 +1,6 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
+import type { VersionedPackageJson } from "@r_masseater/zelo";
+import { readVersionedPackageJson } from "@r_masseater/zelo/npm";
 import {
   Array as Arr,
   Boolean as Bool,
@@ -28,28 +31,10 @@ export class BookReadError extends taggedError<BookReadError, { readonly brand: 
   },
 ) {}
 
-const RepositoryObject = Schema.Struct({
-  url: Schema.String,
-  directory: Schema.optionalKey(Schema.String),
-});
-const Repository = Schema.Union([Schema.String, RepositoryObject]);
-
-const PackageJson = Schema.Struct({
-  name: Schema.String,
-  version: Schema.String,
-  description: Schema.optionalKey(Schema.String),
-  homepage: Schema.optionalKey(Schema.String),
-  repository: Schema.optionalKey(Repository),
-});
-
-type Manifest = typeof PackageJson.Type;
-
-const PackageJsonText = Schema.fromJsonString(PackageJson);
-const decodePackageJson = Schema.decodeUnknownEffect(PackageJsonText);
+type Repository = NonNullable<VersionedPackageJson["repository"]>;
 
 const SKILLS_DIRECTORY = "skills";
 const SKILL_FILE = "SKILL.md";
-const MANIFEST_FILE = "package.json";
 const MARKDOWN = ".md";
 const ROOT_ENTRY = ".";
 const GIT_PREFIX = /^git\+/u;
@@ -76,15 +61,13 @@ const repositoryUrl = (value: string): string =>
     }),
   );
 
-const repositoryText = (repository: NonNullable<Manifest["repository"]>): string =>
+const repositoryText = (repository: Repository): string =>
   Match.value(repository).pipe(
     Match.when(Predicate.isString, (text) => text),
     Match.orElse((described) => described.url),
   );
 
-const repositoryDirectory = (
-  repository: NonNullable<Manifest["repository"]>,
-): Option.Option<string> =>
+const repositoryDirectory = (repository: Repository): Option.Option<string> =>
   Match.value(repository).pipe(
     Match.when(Predicate.isString, () => Option.none<string>()),
     Match.orElse((described) => Option.fromNullishOr(described.directory)),
@@ -128,16 +111,12 @@ const readReferences = Effect.fn("readReferences")(function* readReferences(inpu
   );
 });
 
-const readManifest = Effect.fn("readManifest")(function* readManifest(directory: string) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  return yield* fileSystem.readFileString(path.join(directory, MANIFEST_FILE)).pipe(
-    Effect.flatMap(decodePackageJson),
-    Effect.mapError((cause) =>
-      BookReadError.make({ directory, reason: `${MANIFEST_FILE}: ${cause.message}` }),
+const readManifest = (directory: string): Effect.Effect<VersionedPackageJson, BookReadError> =>
+  readVersionedPackageJson(directory).pipe(
+    Effect.mapError(({ reason }) =>
+      BookReadError.make({ directory, reason: `${PACKAGE_JSON_FILE}: ${reason}` }),
     ),
   );
-});
 
 const skillNames = Effect.fn("skillNames")(function* skillNames(skillsDirectory: string) {
   const fileSystem = yield* FileSystem.FileSystem;

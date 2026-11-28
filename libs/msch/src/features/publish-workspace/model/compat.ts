@@ -1,4 +1,8 @@
 import { mustSucceed, outputOf } from "@r_masseater/github-workflow";
+import type { VersionedPackageJson } from "@r_masseater/zelo";
+import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
+import { readVersionedPackageJson, writePackageJson } from "@r_masseater/zelo/npm";
+import type { PackageJsonFields } from "@r_masseater/zelo/npm";
 import {
   Array as Arr,
   Console,
@@ -15,16 +19,14 @@ import semver from "semver";
 import {
   IncompatiblePackage,
   VITE_PLUS,
-  compatManifestIn,
   compatCasesOf,
   smokeTargetsOf,
   viteAliasOf,
 } from "./compat-manifest.ts";
-import type { CompatCase, CompatManifest } from "./compat-manifest.ts";
+import type { CompatCase } from "./compat-manifest.ts";
 import { workspaceTarballs } from "./compat-workspace.ts";
 import type { Tarballs } from "./compat-workspace.ts";
 
-const MANIFEST_FILE = "package.json";
 const INSTALL_FLAGS = ["--no-audit", "--no-fund"];
 
 const LOAD_FAILURE = String.raw`/ERR_(MODULE_NOT_FOUND|PACKAGE_|INVALID_PACKAGE|UNKNOWN_FILE|UNSUPPORTED_DIR|REQUIRE_ESM)|SyntaxError/u`;
@@ -34,7 +36,6 @@ const IMPORT_ONLY = "await import(process.argv[1])";
 const SPAWN_CHECKED = `import { spawnSync } from "node:child_process"; const { stderr } = spawnSync(process.execPath, process.argv.slice(1), { encoding: "utf8", stdio: ["ignore", "ignore", "pipe"], timeout: 60000 }); if (${LOAD_FAILURE}.test(stderr)) { process.stderr.write(stderr); process.exit(1); }`;
 
 const Versions = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
-const ConsumerJson = Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown));
 
 const installedNode = Effect.fn("compat.node")(function* installedNode(
   directory: string,
@@ -69,22 +70,17 @@ interface Consumer {
   readonly tarballs: Tarballs;
 }
 
-const consumerJson = Effect.fn("compat.json")(function* consumerJson({
-  peers,
-  tarballs,
-}: Consumer) {
-  return yield* Schema.encodeEffect(ConsumerJson)({
-    private: true,
-    type: "module",
-    dependencies: {
-      ...peers,
-      ...pipe(
-        tarballs,
-        Rec.map((file) => `file:${file}`),
-      ),
-    },
-    overrides: Rec.fromIterableWith(Rec.keys(tarballs), (sibling) => [sibling, `$${sibling}`]),
-  });
+const consumerFields = ({ peers, tarballs }: Consumer): PackageJsonFields => ({
+  private: true,
+  type: "module",
+  dependencies: {
+    ...peers,
+    ...pipe(
+      tarballs,
+      Rec.map((file) => `file:${file}`),
+    ),
+  },
+  overrides: Rec.fromIterableWith(Rec.keys(tarballs), (sibling) => [sibling, `$${sibling}`]),
 });
 
 const withViteOfVitePlus = Effect.fn("compat.vite")(function* withViteOfVitePlus(
@@ -93,7 +89,7 @@ const withViteOfVitePlus = Effect.fn("compat.vite")(function* withViteOfVitePlus
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fileSystem.readFileString(
-    path.join(directory, "node_modules", VITE_PLUS, MANIFEST_FILE),
+    path.join(directory, "node_modules", VITE_PLUS, PACKAGE_JSON_FILE),
   );
   yield* Option.match(viteAliasOf(text), {
     onNone: () => Effect.void,
@@ -114,8 +110,7 @@ const installedConsumer = Effect.fn("compat.consumer")(function* installedConsum
   const path = yield* Path.Path;
   const directory = path.join(root, "consumer");
   yield* fileSystem.makeDirectory(directory, { recursive: true });
-  const text = yield* consumerJson(consumer);
-  yield* fileSystem.writeFileString(path.join(directory, MANIFEST_FILE), text);
+  yield* writePackageJson(directory, consumerFields(consumer));
   yield* mustSucceed({
     command: "npm",
     args: ["install", "--ignore-scripts", ...INSTALL_FLAGS],
@@ -141,7 +136,7 @@ const loadsCleanly = ({ runtime, consumer, args }: Started): ReturnType<typeof m
   });
 
 const smoke = Effect.fn("compat.smoke")(function* smoke(
-  manifest: CompatManifest,
+  manifest: VersionedPackageJson,
   runtime: string,
   consumer: string,
 ) {
@@ -166,7 +161,7 @@ const smoke = Effect.fn("compat.smoke")(function* smoke(
 });
 
 interface Run {
-  readonly manifest: CompatManifest;
+  readonly manifest: VersionedPackageJson;
   readonly tarballs: Tarballs;
   readonly compat: CompatCase;
 }
@@ -190,7 +185,7 @@ const runCase = Effect.fn("compat.case")(function* runCase({ manifest, tarballs,
 
 /** @internal */
 export const checkCompat = Effect.fn("publish.compat")(function* checkCompat(directory: string) {
-  const manifest = yield* compatManifestIn(directory);
+  const manifest = yield* readVersionedPackageJson(directory);
   const cases = compatCasesOf(manifest);
   if (Arr.isReadonlyArrayEmpty(cases)) {
     return yield* IncompatiblePackage.make({

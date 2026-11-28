@@ -1,0 +1,27 @@
+export {
+  Bin,
+  DEPENDENCY_SECTIONS,
+  Native,
+  PACKAGE_JSON_FILE,
+  PackageJsonSchema,
+  PublishConfig,
+  RUNTIME_SECTIONS,
+  Repository,
+  ROOT_SUBPATH,
+  SUBPATH_PREFIX,
+  VersionedPackageJsonSchema,
+  binEntriesOf,
+  exportEntriesOf,
+  importSpecifierOf,
+  namesIn,
+  optionalPeerNames,
+  runtimeDependencyNames,
+  targetsIn,
+  unscopedNameOf,
+} from "#/entities/package-json/index.ts";
+export type {
+  DependencyManifest,
+  DependencySection,
+  PackageJson,
+  VersionedPackageJson,
+} from "#/entities/package-json/index.ts";

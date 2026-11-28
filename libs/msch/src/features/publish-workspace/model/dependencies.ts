@@ -1,8 +1,9 @@
 import { succeeds } from "@r_masseater/github-workflow";
+import type { VersionedPackageJson } from "@r_masseater/zelo";
+import { readVersionedPackageJson } from "@r_masseater/zelo/npm";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { goesToNpm, manifestIn } from "./manifest.ts";
-import type { Manifest } from "./manifest.ts";
+import { goesToNpm } from "./manifest.ts";
 
 const WORKSPACE_PROTOCOL = "workspace:";
 const READ_CONCURRENCY = 8;
@@ -26,7 +27,7 @@ export class UnpublishedDependencies extends taggedError<
   { readonly brand: unique symbol }
 >()("UnpublishedDependencies", { message: Schema.String }) {}
 
-const workspaceDependencies = (manifest: Manifest): readonly string[] =>
+const workspaceDependencies = (manifest: VersionedPackageJson): readonly string[] =>
   pipe(
     Option.fromUndefinedOr(manifest.dependencies),
     Option.map((dependencies) =>
@@ -37,7 +38,7 @@ const workspaceDependencies = (manifest: Manifest): readonly string[] =>
 
 const failWhenMissing = (
   missing: readonly Published[],
-  manifest: Manifest,
+  manifest: VersionedPackageJson,
 ): Effect.Effect<void, UnpublishedDependencies> => {
   if (Arr.isReadonlyArrayEmpty(missing)) {
     return Effect.void;
@@ -56,7 +57,7 @@ const failWhenMissing = (
 
 /** @internal */
 export interface Dependent {
-  readonly manifest: Manifest;
+  readonly manifest: VersionedPackageJson;
   readonly workspaces: readonly string[];
 }
 
@@ -66,7 +67,8 @@ export const requirePublishedDependencies = Effect.fn("publish.dependencies")(
     const wanted = workspaceDependencies(manifest);
     const siblings = yield* Effect.forEach(
       workspaces,
-      (directory) => manifestIn(directory).pipe(Effect.map((found) => ({ directory, ...found }))),
+      (directory) =>
+        readVersionedPackageJson(directory).pipe(Effect.map((found) => ({ directory, ...found }))),
       { concurrency: READ_CONCURRENCY },
     );
     const internal = pipe(

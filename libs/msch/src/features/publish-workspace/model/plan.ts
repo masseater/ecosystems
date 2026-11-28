@@ -1,4 +1,6 @@
 import { outputOf, succeeds, writeOutputs } from "@r_masseater/github-workflow";
+import type { VersionedPackageJson } from "@r_masseater/zelo";
+import { readVersionedPackageJson } from "@r_masseater/zelo/npm";
 import {
   Array as Arr,
   Config,
@@ -12,16 +14,7 @@ import {
 } from "effect";
 
 import { onNpm, requirePublishedDependencies } from "./dependencies.ts";
-import {
-  environmentOf,
-  goesToNpm,
-  isRoot,
-  isVersioned,
-  manifestIn,
-  releaseName,
-  tagOf,
-} from "./manifest.ts";
-import type { Manifest } from "./manifest.ts";
+import { environmentOf, goesToNpm, isRoot, isVersioned, releaseName, tagOf } from "./manifest.ts";
 import { buildsOf, checksOf, nativeTargetsOf } from "./platforms.ts";
 import { tagged, untaggedVersions } from "./tags.ts";
 
@@ -82,7 +75,7 @@ export const workspacesOf = (tasks: readonly (typeof Task.Type)[]): readonly str
 
 const allTagged = Effect.fn("publish.allTagged")(function* allTagged(
   directory: string,
-  manifest: Manifest,
+  manifest: VersionedPackageJson,
 ) {
   if (!isVersioned(manifest)) {
     return true;
@@ -128,7 +121,7 @@ const keepWhen =
 
 const needsNpm = Effect.fn("publish.needsNpm")(function* needsNpm(
   directory: string,
-  manifest: Manifest,
+  manifest: VersionedPackageJson,
   workspaces: readonly string[],
 ) {
   if (!goesToNpm(manifest)) {
@@ -144,7 +137,7 @@ const needsNpm = Effect.fn("publish.needsNpm")(function* needsNpm(
 
 const needsRelease = Effect.fn("publish.needsRelease")(function* needsRelease(
   directory: string,
-  manifest: Manifest,
+  manifest: VersionedPackageJson,
   builds: readonly unknown[],
 ) {
   const tag = tagOf({ directory, ...manifest });
@@ -160,7 +153,7 @@ const needsRelease = Effect.fn("publish.needsRelease")(function* needsRelease(
   return !(yield* releasedWithAssets(tag));
 });
 
-const nativeOf = (manifest: Manifest): readonly (typeof NativeTarget.Type)[] =>
+const nativeOf = (manifest: VersionedPackageJson): readonly (typeof NativeTarget.Type)[] =>
   pipe(
     Option.fromUndefinedOr(manifest.native),
     Option.map(({ targets }) => nativeTargetsOf(targets)),
@@ -170,7 +163,7 @@ const nativeOf = (manifest: Manifest): readonly (typeof NativeTarget.Type)[] =>
 /** @internal */
 export const planOf = Effect.fn("publish.plan")(function* planOf(directory: string) {
   const workspace = yield* workspaceOf(directory);
-  const manifest = yield* manifestIn(workspace);
+  const manifest = yield* readVersionedPackageJson(workspace);
   const graph = yield* graphTasks;
   const tasks = tasksIn(graph, workspace);
   const npm = yield* needsNpm(workspace, manifest, workspacesOf(graph));

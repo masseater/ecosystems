@@ -1,19 +1,9 @@
-export { MANIFEST_FILE, readManifest } from "./model/dependencies.ts";
-export type { Manifest } from "./model/dependencies.ts";
-export { exportEntriesOf } from "./model/export-subpaths.ts";
-export { ROOT_SUBPATH, importSpecifierOf } from "./model/import-specifier.ts";
-export {
-  EntryManifestJson,
-  entryNameOf,
-  isBinEntry,
-  publicEntriesOf,
-  targetsIn,
-} from "./model/public-entries.ts";
+export { readManifest } from "./model/dependencies.ts";
+export { entryNameOf, isBinEntry, publicEntriesOf } from "./model/public-entries.ts";
 export type { EntryManifest, PublicEntry } from "./model/public-entries.ts";
 export { PackEntry, entriesOf, packedWorkspaces, publishedWorkspaces } from "./model/published.ts";
 export type { PackEntrySource, PackedWorkspace, PublishedWorkspace } from "./model/published.ts";
 export {
-  decodeManifest,
   fieldsOf,
   manifestPattern,
   manifestSpecifiers,
@@ -24,4 +14,4 @@ export {
 } from "./model/specifiers.ts";
 export type { Fields, Specified } from "./model/specifiers.ts";
 export { publishedManifestOf, scanPublishedManifests } from "./model/published-manifest.ts";
-export type { PublishedFile, PublishedManifest } from "./model/published-manifest.ts";
+export type { PublishedFile } from "./model/published-manifest.ts";

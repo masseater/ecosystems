@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
 import {
   Array as Arr,
   Effect,
@@ -10,7 +11,6 @@ import {
   pipe,
 } from "effect";
 
-import { MANIFEST_FILE } from "#/entities/package/index.ts";
 import {
   SyntaxKind,
   isExportDeclaration,
@@ -185,7 +185,7 @@ export const packagesByEntry = Effect.fn("packagesByEntry")(function* packagesBy
   entries: readonly string[],
 ) {
   const files = yield* RepositoryFiles;
-  const manifest = yield* files.readFile(files.join(directory, MANIFEST_FILE));
+  const manifest = yield* files.readFile(files.join(directory, PACKAGE_JSON_FILE));
   const imports = pipe(
     manifest,
     Option.flatMap(decodeImports),

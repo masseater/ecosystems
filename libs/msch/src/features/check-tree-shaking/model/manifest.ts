@@ -1,46 +1,14 @@
-import { Array as Arr, Option, Record as Rec, Schema, pipe } from "effect";
+import { PACKAGE_JSON_FILE, runtimeDependencyNames } from "@r_masseater/zelo";
+import type { PackageJson } from "@r_masseater/zelo";
+import { decodePackageJson } from "@r_masseater/zelo/npm";
+import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
 import { entryNameOf } from "#/entities/package/index.ts";
 import type { PackedWorkspace } from "#/entities/package/index.ts";
-import { keysOf } from "#/shared/lib/keys.ts";
+import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { always, never } from "./consumer-bundle.ts";
-import type { Effectful } from "./consumer-bundle.ts";
-
-const Versions = Schema.Record(Schema.String, Schema.String);
-const PeerMeta = Schema.Struct({ optional: Schema.optional(Schema.Boolean) });
-
-export const Manifest = Schema.Struct({
-  name: Schema.optional(Schema.String),
-  exports: Schema.optional(Schema.Unknown),
-  bin: Schema.optional(Schema.Unknown),
-  sideEffects: Schema.optional(Schema.Unknown),
-  dependencies: Schema.optional(Versions),
-  peerDependencies: Schema.optional(Versions),
-  optionalDependencies: Schema.optional(Versions),
-  peerDependenciesMeta: Schema.optional(Schema.Record(Schema.String, PeerMeta)),
-});
-
-export const runtimeDependenciesOf = ({
-  dependencies,
-  peerDependencies,
-  optionalDependencies,
-}: typeof Manifest.Type): readonly string[] =>
-  pipe([dependencies, peerDependencies, optionalDependencies], Arr.flatMap(keysOf), Arr.dedupe);
-
-export const optionalPeersOf = ({
-  peerDependenciesMeta,
-}: typeof Manifest.Type): readonly string[] =>
-  pipe(
-    Option.fromUndefinedOr(peerDependenciesMeta),
-    Option.map(Rec.filter(({ optional }) => optional === true)),
-    Option.map(Rec.keys),
-    Option.getOrElse((): readonly string[] => []),
-  );
-
-const decode = Schema.decodeOption(Schema.fromJsonString(Manifest));
-
-export const manifestOf = (text: string): Option.Option<typeof Manifest.Type> => decode(text);
+import type { BundleScope, Effectful } from "./consumer-bundle.ts";
 
 export interface Declared {
   readonly effectful: Effectful;
@@ -91,3 +59,36 @@ export const declaredBy = ({ declared, locator }: Declaration): Declared => {
     claimed: true,
   };
 };
+
+export interface LocatedManifest {
+  readonly file: string;
+  readonly source: string;
+  readonly manifest: PackageJson;
+}
+
+export const locatedManifest = Effect.fn("locatedManifest")(function* locatedManifest(
+  workspace: PackedWorkspace,
+) {
+  const files = yield* RepositoryFiles;
+  const file = files.join(workspace.directory, PACKAGE_JSON_FILE);
+  const text = yield* files.readFile(file);
+  return pipe(
+    text,
+    Option.flatMap((source) =>
+      pipe(
+        decodePackageJson(source),
+        Option.map((manifest): LocatedManifest => ({ file, source, manifest })),
+      ),
+    ),
+  );
+});
+
+export interface Scoped {
+  readonly manifest: PackageJson;
+  readonly workspace: PackedWorkspace;
+}
+
+export const bundleScopeOf = ({ manifest, workspace }: Scoped): BundleScope => ({
+  declared: runtimeDependencyNames(manifest),
+  bundled: workspace.alwaysBundle,
+});

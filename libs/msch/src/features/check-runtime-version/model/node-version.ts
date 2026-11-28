@@ -1,7 +1,7 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
+import { PACKAGE_JSON_FILE } from "@r_masseater/zelo";
 import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
 
-import { MANIFEST_FILE } from "#/entities/package/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { isToolVersions, listedFiles, scanText } from "#/shared/lib/scanned-files.ts";
@@ -161,7 +161,10 @@ export const checkNodeVersion = Effect.fn("checkNodeVersion")(function* checkNod
 ) {
   const files = yield* RepositoryFiles;
   const listed = yield* listedFiles(root);
-  const manifests = yield* files.matchingFiles(root, [`:(glob)**/${MANIFEST_FILE}`, ...EXCLUDED]);
+  const manifests = yield* files.matchingFiles(root, [
+    `:(glob)**/${PACKAGE_JSON_FILE}`,
+    ...EXCLUDED,
+  ]);
   const sources = [
     ...pipe(listed, Arr.filter(isVersionSource)),
     ...pipe(
