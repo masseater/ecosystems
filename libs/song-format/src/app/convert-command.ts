@@ -1,4 +1,5 @@
 import { runMain } from "@r_masseater/node-main";
+import manifest from "@r_masseater/song-format/package.json" with { type: "json" };
 import { Console, Effect, FileSystem, Option, Path, Schema } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
@@ -73,5 +74,5 @@ export const convertMain = <Failure>(spec: ConvertCommand<Failure>): void => {
         Effect.asVoid,
       ),
   );
-  runMain(spec.name)(Command.run(command, { version: "0.0.0" }));
+  runMain(spec.name)(Command.run(command, { version: manifest.version }));
 };

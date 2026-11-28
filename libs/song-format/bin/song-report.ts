@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { runMain } from "@r_masseater/node-main";
+import manifest from "@r_masseater/song-format/package.json" with { type: "json" };
 import { Array as Arr, Console, Effect, FileSystem, Path, Schema, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
@@ -52,4 +53,4 @@ const command = Command.make(
     }),
 );
 
-runMain("song-report")(Command.run(command, { version: "0.0.0" }));
+runMain("song-report")(Command.run(command, { version: manifest.version }));

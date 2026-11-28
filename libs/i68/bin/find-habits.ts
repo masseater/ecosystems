@@ -1,17 +1,18 @@
 import { runMain } from "@effect/platform-node/NodeRuntime";
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import manifest from "@r_masseater/i68/package.json" with { type: "json" };
 import { alsToFumx } from "@r_masseater/song-format/convert-als";
 import { Console, Effect, FileSystem, Path, Schema, String as Str } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { genreFileOf } from "#/app/presets/features/build-style-table/index.ts";
-import BACH_CHORALES from "#/app/presets/features/check-style/data/bach-chorales.json" with { type: "json" };
 import {
+  BACH_TABLE,
   DEFAULT_LIMITS,
+  StyleTableSchema,
   habitsOf,
   styleSongFromText,
-} from "#/app/presets/features/find-habits/index.ts";
-import { StyleTableSchema } from "#/app/presets/shared/lib/style-table.ts";
+} from "#/app/habits.ts";
+import { genreFileOf } from "#/app/presets/features/build-style-table/index.ts";
 import { tableCache } from "#/shared/lib/cache.ts";
 
 const INDENT = 2;
@@ -25,7 +26,7 @@ const decodeTable = Schema.decodeUnknownEffect(Schema.fromJsonString(StyleTableS
 
 const baselineOf = Effect.fn("baselineOf")(function* baselineOf(name: string) {
   if (name === BACH) {
-    return BACH_CHORALES;
+    return BACH_TABLE;
   }
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -95,4 +96,4 @@ const command = Command.make(
     }),
 );
 
-runMain(Command.run(command, { version: "0.0.0" }).pipe(Effect.provide(nodeServices)));
+runMain(Command.run(command, { version: manifest.version }).pipe(Effect.provide(nodeServices)));

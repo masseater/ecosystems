@@ -7,4 +7,6 @@ export type {
   SectionSource,
   Tool,
   ToolCall,
+  ToolInput,
+  ToolParameter,
 } from "./model/cli.ts";

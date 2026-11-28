@@ -1,8 +1,12 @@
 import { Schema } from "effect";
 
-export const ThemeSchema = Schema.Literals(["light", "dark"]);
+export const THEMES = ["light", "dark"] as const;
 
-export const FormatSchema = Schema.Literals(["svg", "pdf"]);
+export const FORMATS = ["svg", "pdf"] as const;
+
+const ThemeSchema = Schema.Literals(THEMES);
+
+const FormatSchema = Schema.Literals(FORMATS);
 
 export type Theme = typeof ThemeSchema.Type;
 

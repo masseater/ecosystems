@@ -222,3 +222,21 @@ it.effect("places each note of a chord at its own column", () =>
     expect(notes).toStrictEqual(["7 C4", "16 E4", "19 G#4", "23 B4"]);
   }),
 );
+
+it.effect("reports only the first syntax error and nothing that follows from it", () =>
+  Effect.gen(function* syntax() {
+    const messages = yield* messagesOf(
+      `${header}\nbar {\n  bass: C2 1/4 1/4\n}\nbar {\n  bass: C2 1/1\n}`,
+    );
+    expect(messages).toStrictEqual(["Expecting token of type '}' but found `1/4`."]);
+  }),
+);
+
+it.effect("names the token it did not expect without listing every alternative", () =>
+  Effect.gen(function* unexpected() {
+    const token = yield* messagesOf("track {{{");
+    const character = yield* messagesOf(`${header}\nbar { ¤ }`);
+    expect(token).toStrictEqual(["Unexpected `track`."]);
+    expect(character).toStrictEqual(["Unexpected character `¤`."]);
+  }),
+);
