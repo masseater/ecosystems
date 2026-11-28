@@ -3,8 +3,7 @@ import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import type { Diagnostic } from "#/shared/config/index.ts";
 import { failedWith } from "#/shared/lib/errors.ts";
-import { nativeDiagnosticsIn } from "#/shared/native/diagnostics.ts";
-import { native, sourceView } from "#/shared/native/index.ts";
+import { native, nativeDiagnosticsIn, sourceView } from "#/shared/native/index.ts";
 import type {
   ExternalFinding,
   FinishInput,

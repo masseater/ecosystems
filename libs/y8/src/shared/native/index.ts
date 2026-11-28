@@ -6,6 +6,7 @@ import type { Y8Error } from "#/shared/lib/errors.ts";
 
 export { FIELD, NODE_WORDS, TAGS, sourceView } from "./source.ts";
 export type { SourceView } from "./source.ts";
+export { nativeDiagnosticsIn } from "./diagnostics.ts";
 
 export type NodeType =
   | "document"

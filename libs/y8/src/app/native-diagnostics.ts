@@ -3,7 +3,7 @@ import { Array as Arr, Match, Option, pipe } from "effect";
 
 import { BUILTIN } from "#/entities/rule/index.ts";
 import type { Diagnostic } from "#/shared/config/index.ts";
-import { nativeDiagnosticsIn } from "#/shared/native/diagnostics.ts";
+import { nativeDiagnosticsIn } from "#/shared/native/index.ts";
 import type { NativeDiagnostic, NativeResult } from "#/shared/native/index.ts";
 
 type RangeFields = Partial<{ readonly column: number; readonly length: number }>;
