@@ -18,6 +18,7 @@ import { compileSong } from "./compile.ts";
 import { missingProblemsOf } from "./imports.ts";
 import type { From } from "./problem.ts";
 import { scopeProviderOf } from "./scope.ts";
+import { SyntaxMessagesModule } from "./syntax-messages.ts";
 
 export interface FumxServices {
   readonly shared: LangiumSharedCoreServices;
@@ -42,7 +43,12 @@ export const registerChecks: From<LangiumCoreServices, void> = (fumx) => {
 
 export const createFumxServices = (): FumxServices => {
   const shared = inject(createDefaultSharedCoreModule(EmptyFileSystem), FumxGeneratedSharedModule);
-  const fumx = inject(createDefaultCoreModule({ shared }), FumxGeneratedModule, FumxModule);
+  const fumx = inject(
+    createDefaultCoreModule({ shared }),
+    FumxGeneratedModule,
+    FumxModule,
+    SyntaxMessagesModule,
+  );
   shared.ServiceRegistry.register(fumx);
   registerChecks(fumx);
   return { shared, fumx };

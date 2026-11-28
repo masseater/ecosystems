@@ -9,7 +9,7 @@ export type { SourceView } from "./source.ts";
 
 export interface ParsedFile {
   readonly path: string;
-  readonly source: Uint8Array;
+  readonly source?: Uint8Array;
 }
 
 export interface Native {

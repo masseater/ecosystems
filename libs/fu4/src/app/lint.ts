@@ -1,4 +1,4 @@
-import { callAddon, traceparent } from "@masseater.dev/lint-host";
+import { callAddon, notUtf8, traceparent } from "@masseater.dev/lint-host";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { activeRules, flattenConfig, isIgnored } from "#/entities/rule/index.ts";
@@ -83,14 +83,18 @@ export const lint = Effect.fn("fu4.lint")(function* lint(input: LintInput) {
   const parsed = yield* parsedFiles(input.root, targetsOf(config, input.files));
   const project = projectOf(input.root, addon);
   const lintOne = (file: ParsedFile): ReturnType<typeof runFile> =>
-    runFile({
-      path: file.path,
-      kind: Option.getOrThrow(kindOf(file.path)),
-      source: sourceOf(sourceView(file.source)),
-      rules: activeRules(config)(file.path),
-      settings: config.settings ?? {},
-      project,
-      parseScript: scriptParser(addon),
+    Option.match(Option.fromUndefinedOr(file.source), {
+      onNone: () => Effect.succeed([notUtf8("fu4")(file.path)]),
+      onSome: (source) =>
+        runFile({
+          path: file.path,
+          kind: Option.getOrThrow(kindOf(file.path)),
+          source: sourceOf(sourceView(source)),
+          rules: activeRules(config)(file.path),
+          settings: config.settings ?? {},
+          project,
+          parseScript: scriptParser(addon),
+        }),
     });
   const results = yield* Effect.forEach(parsed, lintOne, CONCURRENT);
   return ordered(Arr.flatten(results));

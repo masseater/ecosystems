@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { formatDiagnostic as format } from "@masseater.dev/lint-host";
+import { NotUtf8Error, formatDiagnostic as format } from "@masseater.dev/lint-host";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "effect";
 
 import type { I68Config } from "#/shared/config/index.ts";
@@ -158,10 +158,16 @@ const FILES: Readonly<Record<string, string>> = {
   "/repo/songs/b.fumx": song("  lead: C4 1/2, D6 1/2"),
 };
 
-const readFile = (path: string): Effect.Effect<string, I68Error> =>
-  Effect.fromOption(Rec.get(FILES, path)).pipe(
+const NOT_UTF8 = "/repo/bytes.fumx";
+
+const readFile = (path: string): Effect.Effect<string, I68Error | NotUtf8Error> => {
+  if (path === NOT_UTF8) {
+    return Effect.fail(NotUtf8Error.make({ path }));
+  }
+  return Effect.fromOption(Rec.get(FILES, path)).pipe(
     Effect.mapError(() => I68Error.make({ message: `could not read ${path}` })),
   );
+};
 
 const formattedIn = (files: readonly string[]): Effect.Effect<readonly string[], I68Error> =>
   pipe(lint({ root: "/repo", files, read: readFile, config: CONFIG }), Effect.map(Arr.map(format)));
@@ -180,6 +186,16 @@ it.effect("reports a file it cannot read as a parse error", () =>
   Effect.gen(function* missing() {
     const found = yield* formattedIn(["gone.fumx"]);
     expect(found).toStrictEqual(["gone.fumx:1:1 error i68/parse ファイルを読めません"]);
+  }),
+);
+
+it.effect("reports a file that is not UTF-8 and lints the rest", () =>
+  Effect.gen(function* notUtf8() {
+    const found = yield* formattedIn(["bytes.fumx", "a.fumx"]);
+    expect(found).toStrictEqual([
+      `a.fumx:8:9 warn range/too-high ${HIGH}`,
+      "bytes.fumx:1:1 error utf8 The file is not valid UTF-8, so i68 cannot read it",
+    ]);
   }),
 );
 

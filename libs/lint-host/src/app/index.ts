@@ -5,6 +5,7 @@ export type { AddonBuild } from "#/features/build-addon/index.ts";
 export { callAddon, exposes, loadAddon } from "#/features/load-addon/index.ts";
 export type { AddonCall, AddonSource, Telemetered } from "#/features/load-addon/index.ts";
 export type { FailWith } from "#/shared/lib/fail.ts";
+export { NotUtf8Error } from "#/shared/lib/fail.ts";
 export { runCli, runTool } from "#/features/run-cli/index.ts";
 export type {
   Cli,
@@ -14,6 +15,8 @@ export type {
   SectionSource,
   Tool,
   ToolCall,
+  ToolInput,
+  ToolParameter,
 } from "#/features/run-cli/index.ts";
 export { present } from "#/shared/lib/present.ts";
 export { sortByPosition, traceparent } from "#/shared/lib/trace.ts";
@@ -29,7 +32,7 @@ export {
   wordAt,
   wordsOf,
 } from "#/shared/lib/words.ts";
-export { diagnosticDetail, formatDiagnostic } from "#/shared/lib/diagnostic.ts";
-export type { Reportable } from "#/shared/lib/diagnostic.ts";
+export { diagnosticDetail, formatDiagnostic, notUtf8 } from "#/shared/lib/diagnostic.ts";
+export type { NotUtf8, Reportable } from "#/shared/lib/diagnostic.ts";
 export { pathspecsOf, sectionOf } from "#/shared/lib/section.ts";
 export type { Ignoring, Pathspecs, SectionRequest } from "#/shared/lib/section.ts";

@@ -121,6 +121,23 @@ const messagesOf = (diagnostics: readonly Diagnostic[]): readonly string[] =>
     Arr.map(({ message }) => message),
   );
 
+test("reports a workflow that is not UTF-8 instead of stopping the run", () =>
+  Effect.gen(function* notUtf8() {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const root = yield* fileSystem.makeTempDirectoryScoped();
+    const file = path.join(root, ".github/workflows/bad.yml");
+    yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
+    yield* fileSystem.writeFile(file, Buffer.from("fffe", "hex"));
+    const diagnostics = yield* lint({ root, files: [".github/workflows/bad.yml"], config: {} });
+    expect(
+      pipe(
+        diagnostics,
+        Arr.map(({ rule, severity }) => `${severity} ${rule}`),
+      ),
+    ).toStrictEqual(["error utf8"]);
+  }).pipe(Effect.scoped, services.runPromise));
+
 test("runs enabled plugin rules and names each finding by plugin and rule", () =>
   Effect.gen(function* reports() {
     const diagnostics = yield* lintFiles(
