@@ -1,6 +1,6 @@
 import { Array as Arr, Function as Fn, Option, pipe, String as Str } from "effect";
-import type { Node, SourceFile } from "typescript/ast";
-import type { Checker, CompilerOptions, Program as NativeProgram, Project } from "typescript/sync";
+import type { Node, SourceFile } from "tsrs/ast";
+import type { Checker, CompilerOptions, Program as NativeProgram, Project } from "tsrs/sync";
 
 import { CompatSymbol } from "./compat-symbol.ts";
 import { CompatType } from "./compat-type.ts";

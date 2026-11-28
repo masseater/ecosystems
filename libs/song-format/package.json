@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/song-format",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "The .fumx song format: a reader that turns a song into a typed value, key and chord analysis, import from TypeScript with Vite, a language server, MIDI and Ableton Live Set conversion that checks the result against the original, and a song report.",
   "keywords": [
     "fumx",
@@ -109,6 +109,7 @@
     "langium-cli": "catalog:",
     "ts-content-mapper": "catalog:",
     "tsrs": "catalog:stack",
+    "typescript": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {

@@ -1,6 +1,6 @@
 import { Array as Arr, Function as Fn, Option, Predicate, pipe } from "effect";
-import { SyntaxKind } from "typescript/ast";
-import type { Node, SourceFile } from "typescript/ast";
+import { SyntaxKind } from "tsrs/ast";
+import type { Node, SourceFile } from "tsrs/ast";
 import type { Context, Location, Range } from "vite-plus/lint/plugins";
 
 import type { CompatSymbol } from "#/shared/lib/compat-symbol.ts";

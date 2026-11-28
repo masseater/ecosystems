@@ -5,7 +5,7 @@ import type {
   Type as NativeType,
   TypeFlags,
   UnionOrIntersectionType,
-} from "typescript/sync";
+} from "tsrs/sync";
 
 import { CompatSymbol } from "./compat-symbol.ts";
 
