@@ -203,32 +203,12 @@ const isTemplate = (root: string): Effect.Effect<boolean, never, Services> =>
       .pipe(Effect.orElseSucceed(() => false));
   });
 
-const changesOf = (results: readonly Result[], created: readonly Change[]): readonly Change[] =>
-  pipe(
-    results,
-    Arr.filter(({ rewritten, source }) => rewritten.source !== source),
-    Arr.map(({ file, rewritten, source }): Change => ({
-      file,
-      previous: source,
-      source: rewritten.source,
-    })),
-    Arr.filter(
-      ({ file }) =>
-        !pipe(
-          created,
-          Arr.some((change) => change.file === file),
-        ),
-    ),
-    Arr.appendAll(created),
-  );
-
-const planned = (root: string): Effect.Effect<Planned, never, Services> =>
-  Effect.gen(function* plan() {
-    if (yield* isTemplate(root)) {
-      return OWN_CI;
-    }
-    const workflows = yield* workflowSources(root);
-    const actions = yield* actionSources(root);
+const planRewrites = (
+  root: string,
+  workflows: readonly Source[],
+  actions: readonly Source[],
+): Effect.Effect<Planned, never, Services> =>
+  Effect.gen(function* planChanges() {
     const localSetups = settle(actions, new Set());
     const rewrittenWorkflows = rewriteAll(workflows, localSetups);
     const rewrittenActions = rewriteAll(actions, localSetups);
@@ -237,10 +217,34 @@ const planned = (root: string): Effect.Effect<Planned, never, Services> =>
       Arr.some(({ rewritten }) => rewritten.includesSetup),
     );
     const created = yield* cacheWorkflow({ root, workflows: rewrittenWorkflows, usesSetup });
-    return {
-      changes: changesOf([...rewrittenActions, ...rewrittenWorkflows], created),
-      sources: [...actions, ...workflows],
-    };
+    const changes = pipe(
+      [...rewrittenActions, ...rewrittenWorkflows],
+      Arr.filter(({ rewritten, source }) => rewritten.source !== source),
+      Arr.map(({ file, rewritten, source }): Change => ({
+        file,
+        previous: source,
+        source: rewritten.source,
+      })),
+      Arr.filter(
+        ({ file }) =>
+          !pipe(
+            created,
+            Arr.some((change) => change.file === file),
+          ),
+      ),
+      Arr.appendAll(created),
+    );
+    return { changes, sources: [...actions, ...workflows] };
+  });
+
+const planned = (root: string): Effect.Effect<Planned, never, Services> =>
+  Effect.gen(function* plan() {
+    if (yield* isTemplate(root)) {
+      return OWN_CI;
+    }
+    const workflows = yield* workflowSources(root);
+    const actions = yield* actionSources(root);
+    return yield* planRewrites(root, workflows, actions);
   });
 
 interface Planned {
