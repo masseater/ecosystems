@@ -232,8 +232,23 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
 
-  ci-telemetry:
+  wake:
     needs: [plan, native, build, check, npm, release]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          native: "false"
+      - run: vp exec msch-wake
+
+  ci-telemetry:
+    needs: [plan, native, build, check, npm, release, wake]
     if: always()
     runs-on: ubuntu-latest
     permissions:
