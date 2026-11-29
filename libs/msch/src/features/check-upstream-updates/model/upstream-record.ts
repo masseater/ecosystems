@@ -1,19 +1,20 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
-import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 import semver from "semver";
 
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { scanText } from "#/shared/lib/scanned-files.ts";
 import type { Listed } from "#/shared/lib/scanned-files.ts";
-import { positionOf } from "#/shared/lib/text-position.ts";
 
 import { SOURCE_GRAMMAR, describeSource, parseSource } from "./upstream-source.ts";
 import type { UpstreamSource } from "./upstream-source.ts";
 
 const RULE: RuleName = "upstream-record";
 const EXCLUDED = [":(exclude,attr:linguist-vendored)", ":(exclude,attr:linguist-generated)"];
-const NOT_FOUND = -1;
+const FIRST_INDEX = 0;
+const LINE_OFFSET = 1;
+const FIRST_COLUMN = 1;
 
 /** @internal */
 export const VERDICTS = ["adopted", "skipped", "changed"] as const;
@@ -33,7 +34,12 @@ const decodeEntry = Schema.decodeUnknownOption(Entry);
 
 const REASON =
   "A workspace that reimplements something records its upstream so that msch-upstream can tell when the upstream moves on without a decision.";
-const SHAPE = `Write \`"<source>": { "reviewed": "<version>", "verdict": ${VERDICTS.map((verdict) => `"${verdict}"`).join(" | ")}, "reason": "<why>" }\``;
+const VERDICT_CHOICES = pipe(
+  VERDICTS,
+  Arr.map((verdict) => `"${verdict}"`),
+  Arr.join(" | "),
+);
+const SHAPE = `Write \`"<source>": { "reviewed": "<version>", "verdict": ${VERDICT_CHOICES}, "reason": "<why>" }\``;
 
 /** @internal */
 export interface UpstreamRecord {
@@ -55,49 +61,65 @@ interface Found {
   readonly problem: Option.Option<Problem>;
 }
 
-const placeOf = (source: string, key: string): Pick<Problem, "line" | "column"> => {
-  const section = source.indexOf('"upstream"');
-  const index = source.indexOf(JSON.stringify(key), Math.max(section, 0));
-  return positionOf(source)(index === NOT_FOUND ? Math.max(section, 0) : index);
+interface Place {
+  readonly file: string;
+  readonly source: string;
+  readonly key: string;
+}
+
+const lineOf = ({ source, key }: Place): number => {
+  const lines = Str.split("\n")(source);
+  const section = pipe(
+    lines,
+    Arr.findFirstIndex(Str.includes('"upstream"')),
+    Option.getOrElse(() => FIRST_INDEX),
+  );
+  const offset = pipe(
+    lines,
+    Arr.drop(section),
+    Arr.findFirstIndex(Str.includes(`"${key}"`)),
+    Option.getOrElse(() => FIRST_INDEX),
+  );
+  return section + offset + LINE_OFFSET;
 };
 
-const problemOf = (file: string, source: string, key: string, message: string): Found => ({
+const problemOf = (place: Place, message: string): Found => ({
   record: Option.none(),
-  problem: Option.some({ file, ...placeOf(source, key), rule: RULE, message }),
+  problem: Option.some({
+    file: place.file,
+    line: lineOf(place),
+    column: FIRST_COLUMN,
+    rule: RULE,
+    message,
+  }),
 });
 
-const foundFrom = (file: string, source: string, key: string, value: unknown): Found => {
-  const upstream = parseSource(key);
+const foundFrom = (place: Place, value: unknown): Found => {
+  const upstream = parseSource(place.key);
   if (Option.isNone(upstream)) {
     return problemOf(
-      file,
-      source,
-      key,
-      `The upstream \`${key}\` is not a source msch-upstream can look up. ${REASON} Write ${SOURCE_GRAMMAR}.`,
+      place,
+      `The upstream \`${place.key}\` is not a source msch-upstream can look up. ${REASON} Write ${SOURCE_GRAMMAR}.`,
     );
   }
   const entry = decodeEntry(value);
   if (Option.isNone(entry)) {
     return problemOf(
-      file,
-      source,
-      key,
+      place,
       `The record of the upstream \`${describeSource(upstream.value)}\` is incomplete. ${REASON} ${SHAPE}.`,
     );
   }
   if (semver.valid(entry.value.reviewed) !== entry.value.reviewed) {
     return problemOf(
-      file,
-      source,
-      key,
-      `\`reviewed\` of the upstream \`${key}\` is \`${entry.value.reviewed}\`, which is not a plain version such as \`1.7.12\`. Write the last upstream version whose changes were decided on, without a \`v\`.`,
+      place,
+      `\`reviewed\` of the upstream \`${place.key}\` is \`${entry.value.reviewed}\`, which is not a plain version such as \`1.7.12\`. Write the last upstream version whose changes were decided on, without a \`v\`.`,
     );
   }
   return {
     record: Option.some({
-      file,
-      ...placeOf(source, key),
-      key,
+      file: place.file,
+      line: lineOf(place),
+      key: place.key,
       source: upstream.value,
       reviewed: entry.value.reviewed,
     }),
@@ -111,7 +133,7 @@ const foundIn = (file: string, source: string): readonly Found[] =>
     Option.flatMap(({ upstream }) => Option.fromUndefinedOr(upstream)),
     Option.map(Rec.toEntries),
     Option.getOrElse((): readonly (readonly [string, unknown])[] => []),
-    Arr.map(([key, value]) => foundFrom(file, source, key, value)),
+    Arr.map(([key, value]) => foundFrom({ file, source, key }, value)),
   );
 
 /** @internal */
@@ -128,8 +150,14 @@ export const upstreamRecords = Effect.fn("upstreamRecords")(function* upstreamRe
     ({ file }, source) => foundIn(file, source),
   );
   const upstreams: UpstreamRecords = {
-    records: Arr.flatMap(all, ({ record }) => Option.toArray(record)),
-    problems: Arr.flatMap(all, ({ problem }) => Option.toArray(problem)),
+    records: pipe(
+      all,
+      Arr.flatMap(({ record }) => Option.toArray(record)),
+    ),
+    problems: pipe(
+      all,
+      Arr.flatMap(({ problem }) => Option.toArray(problem)),
+    ),
   };
   return upstreams;
 });

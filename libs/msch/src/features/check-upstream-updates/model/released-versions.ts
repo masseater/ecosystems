@@ -1,3 +1,4 @@
+import { groupOf } from "@masseater.dev/lint-host/collections";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { HttpClientResponse } from "effect/http";
 import type { HttpClient } from "effect/http";
@@ -17,7 +18,7 @@ const Tags = Schema.Array(Schema.Struct({ name: Schema.String }));
 
 /** @internal */
 export const versionOfTag = (tag: string): Option.Option<string> =>
-  pipe(Option.fromNullishOr(VERSION_AT_END.exec(tag)?.groups?.["version"]));
+  pipe(Option.fromNullishOr(VERSION_AT_END.exec(tag)), Option.flatMap(groupOf("version")));
 
 const githubLookup = Effect.fn("githubLookup")(function* githubLookup(url: string) {
   const token = yield* githubToken;

@@ -35,39 +35,36 @@ const respond = (
   request: HttpClientRequest.HttpClientRequest,
 ): Effect.Effect<HttpClientResponse.HttpClientResponse> => {
   const { hostname, pathname } = new URL(request.url);
-  return Effect.succeed(
-    HttpClientResponse.fromWeb(
-      request,
-      pipe(
-        Rec.get(routes, `${hostname}${pathname}`),
-        Option.match({
-          onNone: () => new Response("", { status: 404 }),
-          onSome: (answer) => answer(),
-        }),
-      ),
-    ),
-  );
+  const route = Rec.get(routes, `${hostname}${pathname}`);
+  const answer = Option.match(route, {
+    onNone: () => new Response("", { status: 404 }),
+    onSome: (respondWith) => respondWith(),
+  });
+  return Effect.succeed(HttpClientResponse.fromWeb(request, answer));
 };
 
-const record = (reviewed: string): Readonly<Record<string, string>> => ({
-  reviewed,
-  verdict: "adopted",
-  reason: "Fixtures come from it.",
-});
+const record = (reviewed: string): string =>
+  `{ "reviewed": "${reviewed}", "verdict": "adopted", "reason": "Fixtures come from it." }`;
 
 const reportsOnlyWhatIsNotDecided = Effect.gen(function* reportsOnlyWhatIsNotDecided() {
   const files = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith({
-    "libs/a/package.json": JSON.stringify({
-      name: "a",
-      upstream: {
-        "npm:markdownlint": record("0.42.2"),
-        "npm:steiger": record("0.10.0"),
-        "github:rhysd/actionlint": record("1.7.12"),
-        "github:koalaman/shellcheck": record("0.9.0"),
-        "github:gone/gone": record("1.0.0"),
-      },
-    }),
+    "libs/a/package.json": Arr.join(
+      [
+        "{",
+        '  "name": "a",',
+        '  "upstream": {',
+        `    "npm:markdownlint": ${record("0.42.2")},`,
+        `    "npm:steiger": ${record("0.10.0")},`,
+        `    "github:rhysd/actionlint": ${record("1.7.12")},`,
+        `    "github:koalaman/shellcheck": ${record("0.9.0")},`,
+        `    "github:gone/gone": ${record("1.0.0")}`,
+        "  }",
+        "}",
+        "",
+      ],
+      "\n",
+    ),
   });
   const updates = yield* undecidedUpdates(root).pipe(
     Effect.provideService(HttpClient.HttpClient, HttpClient.make(respond)),
@@ -77,15 +74,15 @@ const reportsOnlyWhatIsNotDecided = Effect.gen(function* reportsOnlyWhatIsNotDec
       updates,
       Arr.map(
         ({ file, upstream, outcome, detail }) =>
-          `${files.relative(root, file)} ${upstream} ${outcome} ${outcome === "undecided" ? detail : "-"}`,
+          `${files.relative(root, file)} ${upstream} ${outcome} ${detail}`,
       ),
-      Arr.sort(Str.Order),
+      Arr.sortWith((line) => line, Str.Order),
     ),
   ).toStrictEqual([
-    "libs/a/package.json github:gone/gone unchecked -",
-    "libs/a/package.json github:koalaman/shellcheck undecided 1 release since, the latest is 0.11.0",
-    "libs/a/package.json github:rhysd/actionlint undecided 1 release since, the latest is 1.7.13",
-    "libs/a/package.json npm:markdownlint undecided 1 release since, the latest is 0.43.0",
+    expect.stringContaining("libs/a/package.json github:gone/gone unchecked"),
+    "libs/a/package.json github:koalaman/shellcheck undecided 1 newer, the latest is 0.11.0",
+    "libs/a/package.json github:rhysd/actionlint undecided 1 newer, the latest is 1.7.13",
+    "libs/a/package.json npm:markdownlint undecided 1 newer, the latest is 0.43.0",
   ]);
 });
 

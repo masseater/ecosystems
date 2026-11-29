@@ -7,7 +7,6 @@ import { upstreamRecords } from "./upstream-record.ts";
 import type { UpstreamRecord } from "./upstream-record.ts";
 
 const LOOKUP_CONCURRENCY = 4;
-const SINGLE = 1;
 
 /** @internal */
 export interface UndecidedUpdate {
@@ -20,7 +19,7 @@ export interface UndecidedUpdate {
 }
 
 const releasesText = (count: number, latest: string): string =>
-  `${String(count)} ${count === SINGLE ? "release" : "releases"} since, the latest is ${latest}`;
+  `${String(count)} newer, the latest is ${latest}`;
 
 const updateOf = (
   record: UpstreamRecord,
@@ -34,7 +33,7 @@ const updateOf = (
   return releasedVersions(record.source).pipe(
     Effect.match({
       onSuccess: (versions) => {
-        const newer = newerVersions(record.reviewed, versions);
+        const newer = newerVersions(record.reviewed)(versions);
         return pipe(
           Arr.last(newer),
           Option.map((latest): UndecidedUpdate => ({

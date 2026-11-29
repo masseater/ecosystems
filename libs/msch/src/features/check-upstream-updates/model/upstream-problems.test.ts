@@ -8,25 +8,44 @@ import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.su
 
 import { checkUpstreamRecords } from "./upstream-problems.ts";
 
-const manifest = (upstream: Readonly<Record<string, unknown>>): string =>
-  `${JSON.stringify({ name: "x", upstream }, undefined, 2)}\n`;
+const recordOf = (fields: string): string => `{ ${fields} }`;
+const FIELDS = '"reviewed": "1.7.12", "verdict": "adopted", "reason": "Fixtures come from it."';
+const RECORD = recordOf(FIELDS);
 
-const record = { reviewed: "1.7.12", verdict: "adopted", reason: "Fixtures come from it." };
+const manifest = (entries: readonly string[]): string =>
+  Arr.join(
+    ["{", '  "name": "x",', '  "upstream": {', Arr.join(entries, ",\n"), "  }", "}", ""],
+    "\n",
+  );
+
+const entry = (key: string, value: string): string => `    "${key}": ${value}`;
+
+const OK = manifest([
+  entry("github:rhysd/actionlint", RECORD),
+  entry("npm:@feature-sliced/steiger-plugin", RECORD),
+  entry("crate:zizmor", RECORD),
+]);
+
+const FUTURE_VERSION = recordOf(
+  '"reviewed": "v0.42.2", "verdict": "adopted", "reason": "Fixtures."',
+);
+const UNKNOWN_VERDICT = recordOf(
+  '"reviewed": "2.0.0", "verdict": "ignored", "reason": "Fixtures."',
+);
+const NO_REASON = recordOf('"reviewed": "0.10.0", "verdict": "skipped", "reason": ""');
+
+const BAD = manifest([
+  entry("https://example.com/tool", RECORD),
+  entry("npm:markdownlint", FUTURE_VERSION),
+  entry("github:betterleaks/betterleaks", UNKNOWN_VERDICT),
+  entry("npm:steiger", NO_REASON),
+]);
 
 const flagsRecordsThatCannotBeLookedUp = Effect.gen(function* flagsRecordsThatCannotBeLookedUp() {
   const files = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith({
-    "libs/ok/package.json": manifest({
-      "github:rhysd/actionlint": record,
-      "npm:@feature-sliced/steiger-plugin": record,
-      "crate:zizmor": record,
-    }),
-    "libs/bad/package.json": manifest({
-      "https://example.com/tool": record,
-      "npm:markdownlint": { ...record, reviewed: "v0.42.2" },
-      "github:betterleaks/betterleaks": { ...record, verdict: "ignored" },
-      "npm:steiger": { reviewed: "0.10.0", verdict: "skipped", reason: "" },
-    }),
+    "libs/ok/package.json": OK,
+    "libs/bad/package.json": BAD,
     "libs/none/package.json": '{ "name": "none" }\n',
   });
   const problems = yield* checkUpstreamRecords(root);
@@ -37,9 +56,9 @@ const flagsRecordsThatCannotBeLookedUp = Effect.gen(function* flagsRecordsThatCa
     ),
   ).toStrictEqual([
     "libs/bad/package.json:4 upstream-record",
-    "libs/bad/package.json:9 upstream-record",
-    "libs/bad/package.json:14 upstream-record",
-    "libs/bad/package.json:19 upstream-record",
+    "libs/bad/package.json:5 upstream-record",
+    "libs/bad/package.json:6 upstream-record",
+    "libs/bad/package.json:7 upstream-record",
   ]);
 });
 

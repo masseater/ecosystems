@@ -7,12 +7,9 @@ import { checkPluginMarketplace } from "#/features/check-plugin-marketplace/inde
 import { checkPublishedManifests } from "#/features/check-published-manifest/index.ts";
 import { checkNodeVersion } from "#/features/check-runtime-version/index.ts";
 import { checkUnusedWorkspaces } from "#/features/check-unused-workspaces/index.ts";
-import {
-  checkScatteredDeviations,
-  checkUpstreamExits,
-} from "#/features/check-upstream-exits/index.ts";
-import { checkUpstreamRecords } from "#/features/check-upstream-updates/index.ts";
 import { checkWorkspaceDescriptions } from "#/features/check-workspace-descriptions/index.ts";
+
+import { checkUpstream } from "./upstream-checks.ts";
 
 /** @internal */
 export const checkManifests = Effect.fn("checkManifests")(function* checkManifests(root: string) {
@@ -23,9 +20,7 @@ export const checkManifests = Effect.fn("checkManifests")(function* checkManifes
       checkPackSettings(root),
       checkUnusedWorkspaces(root),
       checkExactVersions(root),
-      checkUpstreamExits(root),
-      checkScatteredDeviations(root),
-      checkUpstreamRecords(root),
+      checkUpstream(root),
       checkEffectDiagnostics(root),
       checkWorkspaceDescriptions(root),
       checkPluginMarketplace(root),

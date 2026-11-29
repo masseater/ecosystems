@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 import { HttpClientResponse } from "effect/http";
-import type { HttpClientError, HttpClient } from "effect/http";
+import type { HttpClient, HttpClientError } from "effect/http";
 
 import { fetched, publicLookup } from "./lookup.ts";
 
@@ -28,10 +28,13 @@ const CrateDependencies = Schema.Struct({
 
 type NpmVersionType = typeof NpmVersion.Type;
 
+/** @internal */
 export type LookupError = HttpClientError.HttpClientError | Schema.SchemaError;
 
+/** @internal */
 export type Registry = "npm" | "crate";
 
+/** @internal */
 export interface Release {
   readonly versions: readonly string[];
   readonly latestDependencies: Readonly<Record<string, string>>;
@@ -87,12 +90,13 @@ const crateRelease = Effect.fn("crateRelease")(function* lookupCrate(name: strin
   return release;
 });
 
-export const registryRelease = (
+/** @internal */
+export const registryRelease = Effect.fn("registryRelease")(function* registryRelease(
   registry: Registry,
   name: string,
-): Effect.Effect<Release, LookupError, HttpClient.HttpClient> => {
+) {
   if (registry === "npm") {
-    return npmRelease(name);
+    return yield* npmRelease(name);
   }
-  return crateRelease(name);
-};
+  return yield* crateRelease(name);
+});
