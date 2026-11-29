@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/kestrion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ports the Node.js package ecosystem to Effect: the package.json Schema and its helpers, and Effect wrappers over the official npm, pnpm and Node.js readers.",
   "keywords": [
     "effect",
