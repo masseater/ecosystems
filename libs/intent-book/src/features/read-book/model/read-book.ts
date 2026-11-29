@@ -1,6 +1,6 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/kestrion";
-import type { VersionedPackageJson } from "@r_masseater/kestrion";
-import { readVersionedPackageJson } from "@r_masseater/kestrion/npm";
+import { PACKAGE_JSON_FILE } from "@r_masseater/masseater-utils/kestrion";
+import type { VersionedPackageJson } from "@r_masseater/masseater-utils/kestrion";
+import { readVersionedPackageJson } from "@r_masseater/masseater-utils/kestrion/npm";
 import {
   Array as Arr,
   Boolean as Bool,

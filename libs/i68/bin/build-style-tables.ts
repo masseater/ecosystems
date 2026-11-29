@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-main";
+import { runMain } from "@r_masseater/masseater-utils/node-main";
 
 import { writeStyleTables } from "#/app/presets/features/build-style-table/index.ts";
 

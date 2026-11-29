@@ -1,5 +1,5 @@
+import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
-import { otlp } from "@r_masseater/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({

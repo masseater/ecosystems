@@ -18,7 +18,7 @@
     "./package.json": "./package.json"
   },
   "devDependencies": {
-    "@r_masseater/vitest-otlp": "workspace:*",
+    "@r_masseater/masseater-utils": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "minimatch": "catalog:",
