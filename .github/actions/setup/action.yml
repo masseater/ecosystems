@@ -58,7 +58,7 @@ runs:
           echo "$status" > "$RUNNER_TEMP/linux-packages.status"
         ) > "$RUNNER_TEMP/linux-packages.log" 2>&1 &
         echo "$!" > "$RUNNER_TEMP/linux-packages.pid"
-    - uses: masseater/typescript-template/.github/actions/setup@9ecb0fb2417f850c05a91c5af4703b4f1380a028
+    - uses: masseater/typescript-template/.github/actions/setup@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
       env:
         VPA_TOOLS: ${{ inputs.tools || inputs.native }}
       with:

@@ -34,7 +34,7 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
-      - uses: masseater/typescript-template/.github/actions/verify@9ecb0fb2417f850c05a91c5af4703b4f1380a028
+      - uses: masseater/typescript-template/.github/actions/verify@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
         timeout-minutes: 30
         with:
           github-token: ${{ github.token }}
@@ -103,6 +103,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@9ecb0fb2417f850c05a91c5af4703b4f1380a028
+      - uses: masseater/typescript-template/.github/actions/ci-telemetry@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
         with:
           github-token: ${{ github.token }}

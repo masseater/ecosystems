@@ -19,7 +19,7 @@ jobs:
     steps:
       - id: lockfile
         if: github.event_name == 'pull_request'
-        uses: masseater/typescript-template/.github/actions/pr-changed@9ecb0fb2417f850c05a91c5af4703b4f1380a028
+        uses: masseater/typescript-template/.github/actions/pr-changed@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
         with:
           file: pnpm-lock.yaml
           github-token: ${{ github.token }}
