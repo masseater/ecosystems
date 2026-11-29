@@ -93,9 +93,22 @@ They also apply `decisionTestRules` to `*.test.ts`.
 `videoRules({ say, series, banned })` returns the rule set for video scripts.
 A script is an object literal with `cuts`, whose cuts have `say` arrays.
 
-- `msch-lint/video-say` checks each `say` string. It removes a space between Japanese and Latin letters or digits, replaces each `say.terms` word outside `{漢字|よみ}` ruby, reports each `say.banned` word with its reason, and reports more than `say.maxEmphasis` `**` runs in one line.
-- `msch-lint/video-readings` reports a Latin word in a line that no key of the script's `readings` covers.
-- `msch-lint/video-series` reads the script's `series` string. For that series, it sets each `values` entry to the given source text, checks that every cut's `voice` is one of `voices`, checks the first and last speaker against `opener` and `closer`, and checks the `intro` cut: `beats` needs `at` and `|` parts, `plain` drops both. It also removes every property named in `banned`.
+`msch-lint/video-say` checks each `say` string.
+
+- It removes a space between Japanese and Latin letters or digits.
+- It replaces each `say.terms` word outside `{漢字|よみ}` ruby.
+- It reports each `say.banned` word with its reason.
+- It reports more than `say.maxEmphasis` `**` runs in one line.
+
+`msch-lint/video-readings` reports a Latin word in a line that no key of the script's `readings` covers.
+
+`msch-lint/video-series` reads the script's `series` string and applies the options of that series.
+
+- It sets each `values` entry to the given source text.
+- It checks that every cut's `voice` is one of `voices`.
+- It checks the first and last speaker against `opener` and `closer`.
+- With `intro: "beats"`, the `intro` cut needs `at` and `|` parts. With `intro: "plain"`, both are removed.
+- It removes every property named in `banned`.
 
 Run `vp lint --fix` to apply the fixes.
 
