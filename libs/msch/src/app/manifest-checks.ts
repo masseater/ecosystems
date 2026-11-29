@@ -11,6 +11,7 @@ import {
   checkScatteredDeviations,
   checkUpstreamExits,
 } from "#/features/check-upstream-exits/index.ts";
+import { checkUpstreamRecords } from "#/features/check-upstream-updates/index.ts";
 import { checkWorkspaceDescriptions } from "#/features/check-workspace-descriptions/index.ts";
 
 /** @internal */
@@ -24,6 +25,7 @@ export const checkManifests = Effect.fn("checkManifests")(function* checkManifes
       checkExactVersions(root),
       checkUpstreamExits(root),
       checkScatteredDeviations(root),
+      checkUpstreamRecords(root),
       checkEffectDiagnostics(root),
       checkWorkspaceDescriptions(root),
       checkPluginMarketplace(root),

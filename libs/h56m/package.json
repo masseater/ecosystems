@@ -104,5 +104,12 @@
       "linux-x64-gnu",
       "win32-x64-msvc"
     ]
+  },
+  "upstream": {
+    "github:betterleaks/betterleaks": {
+      "reviewed": "2.0.0-rc.9",
+      "verdict": "adopted",
+      "reason": "The matching engine and the rule tests follow Betterleaks at commit e07e69b (v2.0.0-rc.9), which the catalog pins."
+    }
   }
 }
