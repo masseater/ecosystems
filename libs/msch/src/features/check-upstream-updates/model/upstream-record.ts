@@ -4,6 +4,8 @@ import semver from "semver";
 
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { scanText } from "#/shared/lib/scanned-files.ts";
+import type { Listed } from "#/shared/lib/scanned-files.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";
 
 import { SOURCE_GRAMMAR, describeSource, parseSource } from "./upstream-source.ts";
@@ -12,7 +14,6 @@ import type { UpstreamSource } from "./upstream-source.ts";
 const RULE: RuleName = "upstream-record";
 const EXCLUDED = [":(exclude,attr:linguist-vendored)", ":(exclude,attr:linguist-generated)"];
 const NOT_FOUND = -1;
-const READ_CONCURRENCY = 16;
 
 /** @internal */
 export const VERDICTS = ["adopted", "skipped", "changed"] as const;
@@ -119,22 +120,13 @@ export const upstreamRecords = Effect.fn("upstreamRecords")(function* upstreamRe
 ) {
   const files = yield* RepositoryFiles;
   const names = yield* files.matchingFiles(root, [`:(glob)**/${PACKAGE_JSON_FILE}`, ...EXCLUDED]);
-  const found = yield* Effect.forEach(
-    names,
-    (name) => {
-      const file = files.join(root, name);
-      return files.readFile(file).pipe(
-        Effect.map(
-          Option.match({
-            onNone: (): readonly Found[] => [],
-            onSome: (source) => foundIn(file, source),
-          }),
-        ),
-      );
-    },
-    { concurrency: READ_CONCURRENCY },
+  const all = yield* scanText(
+    pipe(
+      names,
+      Arr.map((name): Listed => ({ name, file: files.join(root, name) })),
+    ),
+    ({ file }, source) => foundIn(file, source),
   );
-  const all = Arr.flatten(found);
   const upstreams: UpstreamRecords = {
     records: Arr.flatMap(all, ({ record }) => Option.toArray(record)),
     problems: Arr.flatMap(all, ({ problem }) => Option.toArray(problem)),
