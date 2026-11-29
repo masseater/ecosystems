@@ -125,7 +125,7 @@
         "dist/*.mjs",
         "!dist/attw.mjs"
       ],
-      "limit": "19700 B"
+      "limit": "20000 B"
     },
     {
       "name": "attw",

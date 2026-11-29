@@ -1,5 +1,5 @@
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
-import manifest from "@r_masseater/vite-plus-adopt/package.json" with { type: "json" };
+import { name, version } from "@r_masseater/vite-plus-adopt/package.json" with { type: "json" };
 import { Effect, Option, String as Str, pipe } from "effect";
 
 import { attempt } from "#/shared/lib/attempt.ts";
@@ -34,7 +34,7 @@ const declaredIn = (root: string): Effect.Effect<Option.Option<string>, VpToolsE
       pipe(
         Option.fromNullishOr(workspace),
         Option.flatMapNullishOr(({ catalog }) => catalog),
-        Option.flatMapNullishOr((catalog) => catalog[manifest.name]),
+        Option.flatMapNullishOr((catalog) => catalog[name]),
       ),
     ),
   );
@@ -42,7 +42,7 @@ const declaredIn = (root: string): Effect.Effect<Option.Option<string>, VpToolsE
 /** @internal */
 export const guardInstalledVersion = (root: string): Effect.Effect<void, VpToolsError> =>
   declaredIn(root).pipe(
-    Effect.map((declared) => staleProblem({ installed: manifest.version, declared })),
+    Effect.map((declared) => staleProblem({ installed: version, declared })),
     Effect.flatMap(
       Option.match({
         onNone: () => Effect.void,
