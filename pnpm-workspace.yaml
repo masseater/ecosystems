@@ -43,9 +43,9 @@ catalog:
   "@r_masseater/vite-plus-adopt": 0.20.1
   oxlint-plugin-eslint: 1.95.0
   "@cloudflare/workers-types": 5.20261125.1
-  "@effect/platform-node": 4.1.5
-  "@effect/platform-node-shared": 4.1.5
-  "@effect/vitest": 4.1.5
+  "@effect/platform-node": 4.1.6
+  "@effect/platform-node-shared": 4.1.6
+  "@effect/vitest": 4.1.6
   "@shadcn/lint": 0.2.5
   "@types/node": 26.6.11
   eslint-plugin-react-hooks: 7.1.1
