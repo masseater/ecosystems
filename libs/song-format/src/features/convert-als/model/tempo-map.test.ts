@@ -130,9 +130,11 @@ layer(Layer.empty)("tempoSegmentsOf", (it) => {
       { beat: SECOND_BEAT, value: LOW_BPM },
       { beat: THIRD_BEAT, value: LOW_BPM },
     ]);
-    expect(segments.map(({ beat, bpm }) => ({ beat, bpm }))).toStrictEqual([
-      { beat: FIRST_BEAT, bpm: LOW_BPM },
-    ]);
+    const flat = pipe(
+      segments,
+      Arr.map(({ beat, bpm }) => ({ beat, bpm })),
+    );
+    expect(flat).toStrictEqual([{ beat: FIRST_BEAT, bpm: LOW_BPM }]);
   });
   it("keeps a ramp at every point whose next point differs", () => {
     const segments = tempoSegmentsOf([
@@ -140,7 +142,11 @@ layer(Layer.empty)("tempoSegmentsOf", (it) => {
       { beat: SECOND_BEAT, value: HIGH_BPM },
       { beat: THIRD_BEAT, value: LOW_BPM },
     ]);
-    expect(segments.map(({ beat, target }) => ({ beat, target }))).toStrictEqual([
+    const ramps = pipe(
+      segments,
+      Arr.map(({ beat, target }) => ({ beat, target })),
+    );
+    expect(ramps).toStrictEqual([
       { beat: FIRST_BEAT, target: Option.some(HIGH_BPM) },
       { beat: SECOND_BEAT, target: Option.some(LOW_BPM) },
       { beat: THIRD_BEAT, target: Option.none() },
