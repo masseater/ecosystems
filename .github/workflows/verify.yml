@@ -81,7 +81,7 @@ jobs:
           DIRECTORY: ${{ matrix.directory }}
 
   wake:
-    needs: verify
+    needs: [verify, compat-plan, compat]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
