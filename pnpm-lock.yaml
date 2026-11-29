@@ -265,11 +265,11 @@ catalogs:
       specifier: 1100.2.13
       version: 1100.2.13
     '@r_masseater/oxlint-typed-rules':
-      specifier: 0.6.2
-      version: 0.6.2
+      specifier: 0.6.3
+      version: 0.6.3
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.20.1
-      version: 0.20.1
+      specifier: 0.21.0
+      version: 0.21.0
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -521,8 +521,8 @@ catalogs:
       specifier: 0.73.7
       version: 0.73.7
     effect:
-      specifier: 4.1.5
-      version: 4.1.5
+      specifier: 4.1.6
+      version: 4.1.6
     fallow:
       specifier: 3.48.0
       version: 3.48.0
@@ -576,7 +576,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       fallow:
         specifier: catalog:stack
         version: 3.48.0
@@ -603,7 +603,7 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../libs/node-main
@@ -612,7 +612,7 @@ importers:
         version: 3.1.0
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -626,7 +626,7 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@masseater.dev/lint-host':
         specifier: workspace:*
         version: link:../lint-host
@@ -647,7 +647,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       hast-util-from-html:
         specifier: 'catalog:'
         version: 2.1.0
@@ -689,13 +689,13 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite-plus:
         specifier: catalog:stack
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)
@@ -704,14 +704,14 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../node-main
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@masseater.dev/lint-host':
         specifier: workspace:*
         version: link:../lint-host
@@ -723,7 +723,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       smol-toml:
         specifier: 'catalog:'
         version: 1.9.1
@@ -738,7 +738,7 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../node-main
@@ -748,7 +748,7 @@ importers:
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@masseater.dev/lint-host':
         specifier: workspace:*
         version: link:../lint-host
@@ -760,7 +760,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       tonal:
         specifier: 'catalog:'
         version: 6.11.0
@@ -821,10 +821,10 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@types/hast':
         specifier: 'catalog:'
         version: 3.0.5
@@ -833,7 +833,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       hast-util-from-html:
         specifier: 'catalog:'
         version: 2.1.0
@@ -851,10 +851,10 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@npmcli/package-json':
         specifier: 'catalog:'
         version: 8.0.1
@@ -881,7 +881,7 @@ importers:
         version: 4.0.4
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite-plus:
         specifier: catalog:stack
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)
@@ -894,10 +894,10 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@r_masseater/vitest-otlp':
         specifier: workspace:*
         version: link:../vitest-otlp
@@ -906,7 +906,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)'
@@ -918,13 +918,13 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       ts-content-mapper:
         specifier: 'catalog:'
         version: 0.1.1
@@ -939,10 +939,10 @@ importers:
         version: 21.2.4
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/platform-node-shared':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)
+        version: 4.1.6(effect@4.1.6)
       '@html-eslint/eslint-plugin-react':
         specifier: 'catalog:'
         version: 0.69.0(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -978,7 +978,7 @@ importers:
         version: link:../oxlint-plugin-decision
       '@r_masseater/oxlint-typed-rules':
         specifier: 'catalog:'
-        version: 0.6.2(effect@4.1.5)(tsrs@7.1.0-beta.tsrs5)
+        version: 0.6.3(effect@4.1.6)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
@@ -1048,7 +1048,7 @@ importers:
         version: 0.73.7
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@masseater.dev/lint-host':
         specifier: workspace:*
         version: link:../lint-host
@@ -1066,7 +1066,7 @@ importers:
         version: link:../node-main
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.20.1(5877a71090eb16efa9138c6e6bd03ea0)
+        version: 0.21.0(7ab4cbf23f3f8ffddb91f3423e1776d2)
       '@r_masseater/vitest-otlp':
         specifier: workspace:*
         version: link:../vitest-otlp
@@ -1078,7 +1078,7 @@ importers:
         version: 7.8.0
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       oxlint:
         specifier: 'catalog:'
         version: 1.95.0(oxlint-tsgolint@7.0.2008)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))
@@ -1108,14 +1108,14 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite-plus:
         specifier: catalog:stack
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)
@@ -1128,16 +1128,16 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/platform-node-shared':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)
+        version: 4.1.6(effect@4.1.6)
       '@effect/tsgo':
         specifier: catalog:stack
         version: 0.73.7
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@masseater.dev/lint-host':
         specifier: workspace:*
         version: link:../lint-host
@@ -1149,7 +1149,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       oxlint:
         specifier: 'catalog:'
         version: 1.95.0(oxlint-tsgolint@7.0.2008)(vite-plus@1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))
@@ -1161,10 +1161,10 @@ importers:
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@eslint-react/eslint-plugin':
         specifier: 'catalog:'
         version: 5.30.6(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1)
@@ -1173,7 +1173,7 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.20.1(5877a71090eb16efa9138c6e6bd03ea0)
+        version: 0.21.0(7ab4cbf23f3f8ffddb91f3423e1776d2)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.15.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1218,7 +1218,7 @@ importers:
         version: 1.7.2
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       eslint:
         specifier: 'catalog:'
         version: 10.15.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -1248,7 +1248,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       minimatch:
         specifier: 'catalog:'
         version: 11.0.9
@@ -1263,10 +1263,10 @@ importers:
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite-plus:
         specifier: catalog:stack
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)
@@ -1275,7 +1275,7 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       ableton-als:
         specifier: 'catalog:'
         version: 0.5.1
@@ -1297,10 +1297,10 @@ importers:
     devDependencies:
       '@effect/platform-node-shared':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)
+        version: 4.1.6(effect@4.1.6)
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@r_masseater/mapped-import':
         specifier: workspace:^
         version: link:../mapped-import
@@ -1315,7 +1315,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       langium-cli:
         specifier: 'catalog:'
         version: 4.4.1
@@ -1333,7 +1333,7 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@material-symbols/svg-400':
         specifier: 'catalog:'
         version: 0.49.0
@@ -1346,13 +1346,13 @@ importers:
     devDependencies:
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite-plus:
         specifier: catalog:stack
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))(oxlint-tsgolint@7.0.2008)(playwright@1.65.1)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)
@@ -1368,7 +1368,7 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.20.1(5877a71090eb16efa9138c6e6bd03ea0)
+        version: 0.21.0(7ab4cbf23f3f8ffddb91f3423e1776d2)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1386,7 +1386,7 @@ importers:
         version: 16.1.3
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       minimatch:
         specifier: 'catalog:'
         version: 11.0.9
@@ -1456,10 +1456,10 @@ importers:
         version: 1.0.4
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(vitest@5.1.1)
+        version: 4.1.6(effect@4.1.6)(vitest@5.1.1)
       '@loaderkit/resolve':
         specifier: 'catalog:'
         version: 1.0.6
@@ -1483,7 +1483,7 @@ importers:
         version: 2.3.0
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       fflate:
         specifier: 'catalog:'
         version: 0.8.3
@@ -1516,7 +1516,7 @@ importers:
         version: 5.20261125.1
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0
@@ -1528,7 +1528,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       miniflare:
         specifier: 'catalog:'
         version: 4.20260730.0(@types/node@26.6.11)
@@ -1540,7 +1540,7 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../node-main
@@ -1559,7 +1559,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1)'
@@ -1571,7 +1571,7 @@ importers:
     dependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
-        version: 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+        version: 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/node-main':
         specifier: workspace:*
         version: link:../node-main
@@ -1596,7 +1596,7 @@ importers:
         version: 26.6.11
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
       markdownlint:
         specifier: 'catalog:'
         version: 0.42.2(supports-color@10.2.2)
@@ -1617,11 +1617,11 @@ importers:
         version: link:../../libs/node-main
       effect:
         specifier: catalog:stack
-        version: 4.1.5
+        version: 4.1.6
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.20.1(5877a71090eb16efa9138c6e6bd03ea0)
+        version: 0.21.0(7ab4cbf23f3f8ffddb91f3423e1776d2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -3635,15 +3635,15 @@ packages:
     peerDependencies:
       effect: ^4.1.0
 
-  '@r_masseater/oxlint-typed-rules@0.6.2':
-    resolution: {integrity: sha512-AqFNrP7gYXEWO+ZYgT8n4PlfDHPeBbLI1iEl2GF8O9/KcJjknBuhalUl/MzMOVrrukPgAlaiaqij4pQRK20ZnA==}
+  '@r_masseater/oxlint-typed-rules@0.6.3':
+    resolution: {integrity: sha512-Q8r4paztPaFtyZp2SemtM2zRYwfHQmXUkL0HkeUPeXvtpGk7EPPYAjK17Q0TJ34QiO1j2n2VmAny5t/Z0WAzww==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       effect: ^4.1.0
       tsrs: '>=7.1.0-beta.tsrs5'
 
-  '@r_masseater/vite-plus-adopt@0.20.1':
-    resolution: {integrity: sha512-Xln2tkIcyJBuvdqgx2HjpaPR8LPbdZM1rd189SoFDNvPJ7yU5Zy0gfXM2EVxiawOx6sevCi1uNbCyIHxnToJ3w==}
+  '@r_masseater/vite-plus-adopt@0.21.0':
+    resolution: {integrity: sha512-YGwuQfz3TO1kwN7hqVV/bmJOR48N8p8HDFMqpZuoDkc9H8fiSVRqCS0NavzqNUoDNQqfJZqI2qyAdJE6Ja9XLA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -5166,8 +5166,8 @@ packages:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
     engines: {node: '>= 0.4'}
 
-  effect@4.1.5:
-    resolution: {integrity: sha512-xyR20KhQI0vg2gD8ILUSQRTTESEYJ0JKdP+QD8J37xbwPTqXRxFM/l0+vUVD9fuSvoYruoTqyt33C4FZv1s4TQ==}
+  effect@4.1.6:
+    resolution: {integrity: sha512-P3CxMsdcSCle/7/FnPILd9GJkNqGtduKam2LX9Xsb8LoOjmeQ9Kmsuh16JwtIthaxLyiTCOzUUt+PZsXIohl+A==}
 
   electron-to-chromium@1.5.439:
     resolution: {integrity: sha512-qu6QIPXhsb+CRcAiTMNjR4A1y/7tCYKkKjr5CZXRVih6qkDf79peZ2BpEU3qoDBNCRrcy3Mra3X9nG5oruuA7Q==}
@@ -7923,19 +7923,19 @@ snapshots:
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
-  '@effect/platform-node-shared@4.1.6(effect@4.1.5)':
+  '@effect/platform-node-shared@4.1.6(effect@4.1.6)':
     dependencies:
       '@types/ws': 8.18.2
-      effect: 4.1.5
+      effect: 4.1.6
       ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))':
+  '@effect/platform-node@4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))':
     dependencies:
-      '@effect/platform-node-shared': 4.1.6(effect@4.1.5)
-      effect: 4.1.5
+      '@effect/platform-node-shared': 4.1.6(effect@4.1.6)
+      effect: 4.1.6
       redis: 6.2.1(@opentelemetry/api@1.10.0)
       undici: 8.14.0
     transitivePeerDependencies:
@@ -7973,9 +7973,9 @@ snapshots:
       '@effect/tsgo-win32-arm64': 0.73.7
       '@effect/tsgo-win32-x64': 0.73.7
 
-  '@effect/vitest@4.1.6(effect@4.1.5)(vitest@5.1.1)':
+  '@effect/vitest@4.1.6(effect@4.1.6)(vitest@5.1.1)':
     dependencies:
-      effect: 4.1.5
+      effect: 4.1.6
       vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.2)(typescript@7.1.0-dev.20261125.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261125.1))
 
   '@emnapi/runtime@1.11.3':
@@ -9385,21 +9385,21 @@ snapshots:
     dependencies:
       tinyexec: 1.3.1
 
-  '@r_masseater/node-main@0.2.1(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))':
+  '@r_masseater/node-main@0.2.1(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))':
     dependencies:
-      '@effect/platform-node': 4.1.6(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
-      effect: 4.1.5
+      '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      effect: 4.1.6
     transitivePeerDependencies:
       - bufferutil
       - redis
       - utf-8-validate
 
-  '@r_masseater/oxlint-typed-rules@0.6.2(effect@4.1.5)(tsrs@7.1.0-beta.tsrs5)':
+  '@r_masseater/oxlint-typed-rules@0.6.3(effect@4.1.6)(tsrs@7.1.0-beta.tsrs5)':
     dependencies:
-      effect: 4.1.5
+      effect: 4.1.6
       tsrs: 7.1.0-beta.tsrs5
 
-  '@r_masseater/vite-plus-adopt@0.20.1(5877a71090eb16efa9138c6e6bd03ea0)':
+  '@r_masseater/vite-plus-adopt@0.21.0(7ab4cbf23f3f8ffddb91f3423e1776d2)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
@@ -9409,11 +9409,11 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@r_masseater/h56m': link:libs/h56m
-      '@r_masseater/node-main': 0.2.1(effect@4.1.5)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-main': 0.2.1(effect@4.1.6)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@textlint/config-loader': 16.1.3(supports-color@10.2.2)
       '@textlint/kernel': 16.1.3(supports-color@10.2.2)
       '@textlint/utils': 16.1.3
-      effect: 4.1.5
+      effect: 4.1.6
       minimatch: 11.0.9
       semver: 7.8.6
       textlint: 16.1.3(supports-color@10.2.2)
@@ -10805,7 +10805,7 @@ snapshots:
       es-errors: 1.3.0
       gopd: 1.2.0
 
-  effect@4.1.5: {}
+  effect@4.1.6: {}
 
   electron-to-chromium@1.5.439: {}
 
