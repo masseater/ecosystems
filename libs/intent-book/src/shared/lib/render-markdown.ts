@@ -16,7 +16,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
-import { visit } from "unist-util-visit";
+import { CONTINUE, SKIP, visit } from "unist-util-visit";
 
 const SECOND_DEPTH = 2;
 const THIRD_DEPTH = 3;
@@ -45,10 +45,14 @@ export class MarkdownRenderError extends taggedError<
 
 const SEVERITY = /^(?<word>CRITICAL|HIGH|MEDIUM|LOW)\b/u;
 const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/iu;
+const ANCHOR_OR_PROTOCOL_RELATIVE = /^(?:\/\/|#)/u;
 const SECOND_LEVEL = "h2";
 const THIRD_LEVEL = "h3";
 const TITLE_LEVEL = "h1";
 const ANCHOR = "a";
+const TABLE = "table";
+const SAFE_SCHEME = /^(?:https?|mailto):/iu;
+const SCROLL_CLASS = "table-scroll";
 
 const processor = unified()
   .use(remarkParse)
@@ -100,12 +104,66 @@ const resolvedHref = (node: Element, resolveLink: LinkResolver): Option.Option<s
     Option.flatMap(resolveLink),
   );
 
+const BLOB = "/blob/HEAD/";
+const RAW = "/raw/HEAD/";
+const IMAGE = "img";
+
+const rewriteImages = (tree: Root, resolveLink: LinkResolver): void => {
+  for (const node of elementsOf(tree, IMAGE)) {
+    const target = pipe(
+      stringProperty(node, "src"),
+      Option.filter((src) => !SCHEME.test(src)),
+      Option.flatMap(resolveLink),
+      Option.map(Str.replace(BLOB, RAW)),
+    );
+    for (const src of Option.toArray(target)) {
+      node.properties = { ...node.properties, src };
+    }
+  }
+};
+
 const rewriteLinks = (tree: Root, resolveLink: LinkResolver): void => {
   for (const node of elementsOf(tree, ANCHOR)) {
     for (const target of Option.toArray(resolvedHref(node, resolveLink))) {
       node.properties = { ...node.properties, href: target };
     }
   }
+};
+
+const isUnsafeHref = (href: string): boolean =>
+  SCHEME.test(href) && !SAFE_SCHEME.test(href) && !ANCHOR_OR_PROTOCOL_RELATIVE.test(href);
+
+const dropUnsafeLinks = (tree: Root): void => {
+  for (const node of elementsOf(tree, ANCHOR)) {
+    const unsafe = pipe(stringProperty(node, "href"), Option.filter(isUnsafeHref));
+    if (Option.isSome(unsafe)) {
+      node.properties = pipe(
+        Rec.toEntries(node.properties),
+        Arr.filter(([key]) => key !== "href"),
+        Rec.fromEntries,
+      );
+    }
+  }
+};
+
+const wrapTables = (tree: Root): void => {
+  visit(tree, "element", (node: Element, position, parent) => {
+    const place = Option.all({
+      index: Option.fromNullishOr(position),
+      parent: Option.fromNullishOr(parent),
+    });
+    if (node.tagName !== TABLE || Option.isNone(place)) {
+      return CONTINUE;
+    }
+    const wrapper: Element = {
+      type: "element",
+      tagName: "div",
+      properties: { className: [SCROLL_CLASS], tabIndex: 0 },
+      children: [node],
+    };
+    place.value.parent.children.splice(place.value.index, ONE_NODE, wrapper);
+    return SKIP;
+  });
 };
 
 const isTitle = (node: RootContent): boolean =>
@@ -124,6 +182,7 @@ const takeTitle = (tree: Root): Option.Option<string> =>
 const headingOf = (node: Element, depth: Heading["depth"]): Option.Option<Heading> =>
   pipe(
     stringProperty(node, "id"),
+    Option.filter((id) => id !== ""),
     Option.map((id) => ({ depth, id, text: textOf(node) })),
   );
 
@@ -150,6 +209,9 @@ export const renderMarkdown = Effect.fn("renderMarkdown")(function* renderMarkdo
   const title = takeTitle(tree);
   markSeverity(tree);
   rewriteLinks(tree, input.resolveLink);
+  rewriteImages(tree, input.resolveLink);
+  dropUnsafeLinks(tree);
+  wrapTables(tree);
   const page: RenderedMarkdown = { tree, title, headings: headingsOf(tree) };
   return page;
 });

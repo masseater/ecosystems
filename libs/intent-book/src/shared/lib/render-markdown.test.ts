@@ -1,10 +1,12 @@
 import { it } from "@effect/vitest";
-import { Effect, Option, pipe, String as Str } from "effect";
+import { Array as Arr, Effect, Option, pipe, String as Str } from "effect";
 import { toHtml } from "hast-util-to-html";
 import { expect } from "vite-plus/test";
 
 import type { LinkResolver, MarkdownRenderError, RenderedMarkdown } from "./render-markdown.ts";
 import { renderMarkdown } from "./render-markdown.ts";
+
+const SCRIPT_SCHEME = Arr.join(["java", "script:"], "");
 
 type HtmlPage = RenderedMarkdown & { readonly html: string };
 
@@ -82,5 +84,39 @@ it.effect("drops raw HTML such as generated-file comments", () =>
     expect(page.html).not.toContain("Generated from docs");
     expect(page.html).not.toContain("<script");
     expect(page.html).toContain("Text");
+  }),
+);
+
+it.effect("wraps every table in a keyboard-scrollable container", () =>
+  Effect.gen(function* wideTable() {
+    const page = yield* html("# T\n\n| a | b |\n| - | - |\n| 1 | 2 |");
+    expect(page.html).toContain('<div class="table-scroll" tabindex="0"><table>');
+  }),
+);
+
+it.effect("drops the href of a link whose scheme can run script", () =>
+  Effect.gen(function* unsafeLink() {
+    const page = yield* html(
+      `# T\n\n[x](${SCRIPT_SCHEME}alert(1)) [y](data:text/html,hi) [z](https://example.com)`,
+    );
+    expect(page.html).not.toContain(SCRIPT_SCHEME);
+    expect(page.html).not.toContain("data:text");
+    expect(page.html).toContain('href="https://example.com"');
+  }),
+);
+
+it.effect("leaves an empty heading out of the headings list", () =>
+  Effect.gen(function* emptyHeading() {
+    const page = yield* html("# T\n\n##\n\n## Real");
+    expect(page.headings).toStrictEqual([{ depth: 2, id: "real", text: "Real" }]);
+  }),
+);
+
+it.effect("points a relative image at the raw file in the repository", () =>
+  Effect.gen(function* relativeImage() {
+    const page = yield* html("# T\n\n![shot](./shot.png)", (href) =>
+      Option.some(`https://github.com/o/r/blob/HEAD/pkg${Str.replace(".", "")(href)}`),
+    );
+    expect(page.html).toContain('src="https://github.com/o/r/raw/HEAD/pkg/shot.png"');
   }),
 );

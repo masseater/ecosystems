@@ -1,12 +1,13 @@
 export const PAGE_STYLES = String.raw`.pager {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
   margin-top: 3rem;
 }
 
 .pager a {
   display: block;
+  overflow-wrap: anywhere;
   padding: 0.7rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
@@ -88,6 +89,7 @@ export const PAGE_STYLES = String.raw`.pager {
 
 .toc a {
   display: block;
+  overflow-wrap: anywhere;
   padding: 0.18rem 0 0.18rem 0.8rem;
   margin-left: -1px;
   border-left: 2px solid transparent;
@@ -144,6 +146,7 @@ dialog.search::backdrop {
 
 .search li a {
   display: block;
+  overflow-wrap: anywhere;
   padding: 0.55rem 0.7rem;
   border-radius: 0.4rem;
   color: var(--ink);
@@ -189,6 +192,7 @@ dialog.search::backdrop {
   .side {
     position: fixed;
     inset: var(--top) 0 0 0;
+    align-self: stretch;
     z-index: 15;
     width: min(20rem, 88vw);
     max-height: none;
@@ -224,7 +228,7 @@ dialog.search::backdrop {
   }
 
   .rows a {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.1rem;
   }
 }
