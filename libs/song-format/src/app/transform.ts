@@ -1,6 +1,6 @@
 import { NodeFileSystem } from "@effect/platform-node-shared";
-import { mappedOutput } from "@r_masseater/mapped-import/mapper";
-import type { Request } from "@r_masseater/mapped-import/mapper";
+import { mappedOutput } from "@r_masseater/masseater-utils/mapped-import/mapper";
+import type { Request } from "@r_masseater/masseater-utils/mapped-import/mapper";
 import { Effect, FileSystem, ManagedRuntime } from "effect";
 import type { TransformResult } from "ts-content-mapper";
 

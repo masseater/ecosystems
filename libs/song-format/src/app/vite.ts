@@ -1,6 +1,6 @@
-import { renderSegments } from "@r_masseater/mapped-import";
-import type { Mapped } from "@r_masseater/mapped-import/mapper";
-import { contentImport } from "@r_masseater/mapped-import/vite";
+import { renderSegments } from "@r_masseater/masseater-utils/mapped-import";
+import type { Mapped } from "@r_masseater/masseater-utils/mapped-import/mapper";
+import { contentImport } from "@r_masseater/masseater-utils/mapped-import/vite";
 import { Array as Arr, Effect, Match, Option, pipe } from "effect";
 import type { Plugin } from "vite-plus";
 

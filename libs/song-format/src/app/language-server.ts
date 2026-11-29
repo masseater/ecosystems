@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-main";
+import { runMain } from "@r_masseater/masseater-utils/node-main";
 import manifest from "@r_masseater/song-format/package.json" with { type: "json" };
 import { Effect, Schema } from "effect";
 import { Command, Flag } from "effect/cli";

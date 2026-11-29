@@ -109,6 +109,7 @@ catalog:
   validate-npm-package-name: 8.0.0
   "@types/semver": 7.8.0
   "@types/react": 19.3.3
+  "@tanstack/router-core": 1.171.39
   react: 19.3.1
   liquidjs: 10.30.1
   hast-util-from-html: 2.1.0
@@ -126,6 +127,10 @@ catalog:
   remark-rehype: 11.1.2
 catalogs:
   stack:
+    "@alchemy.run/cloudflare": 2.0.0-beta.87
+    "@tanstack/react-start": 1.169.7
+    alchemy: 2.0.0-beta.87
+    elysia: 1.4.32
     "@effect/tsgo": 0.73.7
     effect: 4.1.7
     fallow: 3.48.0
@@ -135,6 +140,8 @@ catalogs:
     typescript: 7.1.0-dev.20261126.1
     vite-plus: 1.8.0
 overrides:
+  "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
+  workerd: 1.20261125.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
   "langium>vscode-languageserver": "catalog:" # exit: npm:langium allows vscode-languageserver@>=11
   "@remotion/eslint-plugin>@typescript-eslint/utils": "-" # exit: npm:@remotion/eslint-plugin allows @typescript-eslint/utils@>=8
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
@@ -163,19 +170,13 @@ allowBuilds:
 permissions:
   "@r_masseater/fu4":
     skills: true
-  "@r_masseater/github-workflow":
-    skills: true
   "@r_masseater/h56m":
     skills: true
   "@r_masseater/i68":
     skills: true
-  "@r_masseater/kestrion":
-    skills: true
-  "@r_masseater/mapped-import":
+  "@r_masseater/masseater-utils":
     skills: true
   "@r_masseater/msch":
-    skills: true
-  "@r_masseater/node-main":
     skills: true
   "@r_masseater/oxlint-plugin-decision":
     skills: true
@@ -187,12 +188,14 @@ permissions:
     skills: true
   "@r_masseater/vite-plus-adopt":
     skills: true
-  "@r_masseater/vitest-otlp":
-    skills: true
   "@r_masseater/wism":
     skills: true
   "@r_masseater/y8":
     skills: true
+  "@tanstack/react-start":
+    skills: false
+  "@tanstack/router-core":
+    skills: false
   fallow:
     skills: true
   modern-web-guidance:

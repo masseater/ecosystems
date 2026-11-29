@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/song-format",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "The .fumx song format: a reader that turns a song into a typed value, key and chord analysis, import from TypeScript with Vite, a language server, MIDI and Ableton Live Set conversion that checks the result against the original, and a song report.",
   "keywords": [
     "fumx",
@@ -91,6 +91,7 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
+    "@r_masseater/masseater-utils": "workspace:*",
     "ableton-als": "catalog:",
     "fast-xml-parser": "catalog:",
     "langium": "catalog:",
@@ -101,8 +102,6 @@
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
-    "@r_masseater/mapped-import": "workspace:^",
-    "@r_masseater/node-main": "workspace:*",
     "@r_masseater/song-format": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
@@ -113,16 +112,12 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": ">=4.1.5",
-    "@r_masseater/mapped-import": "workspace:^",
     "effect": "^4.1.0",
     "ts-content-mapper": ">=0.1.1",
     "vite-plus": "^1.8.0"
   },
   "peerDependenciesMeta": {
     "@effect/platform-node-shared": {
-      "optional": true
-    },
-    "@r_masseater/mapped-import": {
       "optional": true
     },
     "ts-content-mapper": {
