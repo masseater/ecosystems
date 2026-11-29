@@ -51,7 +51,7 @@ export const Kinds = ({
 
 ## Match the theme
 
-Set `--skerm-surface`, `--skerm-on-surface`, `--skerm-border` and `--skerm-hover` on `[data-slot="skerm-row"]` or an ancestor. The defaults are system colors, so a site with its own theme maps its tokens to them once.
+Set `--skerm-surface`, `--skerm-on-surface`, `--skerm-border` and `--skerm-hover` on any ancestor of the row, such as `:root`. Each one falls back to a system color, so a site with its own theme maps its tokens to them once.
 
 ## Common mistakes
 
