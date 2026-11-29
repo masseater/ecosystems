@@ -246,7 +246,7 @@
     "alchemy": "^2.0.0-beta.85",
     "effect": "^4.1.0",
     "elysia": "^1.4.30",
-    "react": "^19.0.0",
+    "react": "^19.3.1",
     "ts-content-mapper": ">=0.1.1",
     "vite-plus": "^1.8.0"
   },
