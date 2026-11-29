@@ -1,5 +1,5 @@
 import { decodeTimeSignatureId } from "ableton-als";
-import { Array as Arr, Option, Order, pipe } from "effect";
+import { Array as Arr, Chunk, Option, Order, pipe } from "effect";
 
 import type { From } from "#/shared/lib/from.ts";
 
@@ -191,16 +191,16 @@ const segmentOf = (from: Point, next: Option.Option<Point>): TempoSegment => {
 };
 
 const keptWith = (
-  kept: readonly TempoSegment[],
+  kept: Chunk.Chunk<TempoSegment>,
   segment: TempoSegment,
-): readonly TempoSegment[] => {
+): Chunk.Chunk<TempoSegment> => {
   const earlier = pipe(
-    Arr.last(kept),
+    Chunk.last(kept),
     Option.filter((last) => last.beat === segment.beat),
-    Option.match({ onNone: () => kept, onSome: () => Arr.dropRight(kept, SINGLE) }),
+    Option.match({ onNone: () => kept, onSome: () => Chunk.dropRight(kept, SINGLE) }),
   );
   const redundant = pipe(
-    Arr.last(earlier),
+    Chunk.last(earlier),
     Option.exists(
       (last) =>
         Option.isNone(last.target) && Option.isNone(segment.target) && last.bpm === segment.bpm,
@@ -209,15 +209,15 @@ const keptWith = (
   if (redundant) {
     return earlier;
   }
-  return [...earlier, segment];
+  return Chunk.append(earlier, segment);
 };
 
 const withoutRepeats = (segments: readonly TempoSegment[]): readonly TempoSegment[] => {
-  let kept: readonly TempoSegment[] = [];
+  let kept = Chunk.empty<TempoSegment>();
   for (const segment of segments) {
     kept = keptWith(kept, segment);
   }
-  return kept;
+  return Chunk.toReadonlyArray(kept);
 };
 
 export const tempoSegmentsOf: From<readonly Point[], readonly TempoSegment[]> = (points) =>

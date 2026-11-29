@@ -83,6 +83,15 @@ const expectMarkers = (liveSet: LiveSet, test: Case): void => {
   }
 };
 
+const MANY_POINTS = 50_000;
+const LOW_BPM = 100;
+const HIGH_BPM = 120;
+const TIME_LIMIT_MS = 2000;
+const ALTERNATE = 2;
+const FIRST_BEAT = 0;
+const SECOND_BEAT = 4;
+const THIRD_BEAT = 8;
+
 layer(files)("dawtool Live Sets", (it) => {
   it("reads every case of the fixture list", () => {
     expect(isCases(cases)).toBe(true);
@@ -112,4 +121,42 @@ layer(files)("dawtool Live Sets", (it) => {
       }),
     );
   }
+});
+
+layer(Layer.empty)("tempoSegmentsOf", (it) => {
+  it("drops a flat segment that repeats the one before it", () => {
+    const segments = tempoSegmentsOf([
+      { beat: FIRST_BEAT, value: LOW_BPM },
+      { beat: SECOND_BEAT, value: LOW_BPM },
+      { beat: THIRD_BEAT, value: LOW_BPM },
+    ]);
+    expect(segments.map(({ beat, bpm }) => ({ beat, bpm }))).toStrictEqual([
+      { beat: FIRST_BEAT, bpm: LOW_BPM },
+    ]);
+  });
+  it("keeps a ramp at every point whose next point differs", () => {
+    const segments = tempoSegmentsOf([
+      { beat: FIRST_BEAT, value: LOW_BPM },
+      { beat: SECOND_BEAT, value: HIGH_BPM },
+      { beat: THIRD_BEAT, value: LOW_BPM },
+    ]);
+    expect(segments.map(({ beat, target }) => ({ beat, target }))).toStrictEqual([
+      { beat: FIRST_BEAT, target: Option.some(HIGH_BPM) },
+      { beat: SECOND_BEAT, target: Option.some(LOW_BPM) },
+      { beat: THIRD_BEAT, target: Option.none() },
+    ]);
+  });
+  it("finishes a long envelope in linear time and keeps every ramp", () => {
+    const points = Arr.makeBy(MANY_POINTS, (beat) => ({
+      beat,
+      value: Option.getOrElse(
+        Option.liftPredicate(LOW_BPM, () => beat % ALTERNATE === FIRST_BEAT),
+        () => HIGH_BPM,
+      ),
+    }));
+    const started = performance.now();
+    const segments = tempoSegmentsOf(points);
+    expect(performance.now() - started).toBeLessThan(TIME_LIMIT_MS);
+    expect(segments).toHaveLength(MANY_POINTS);
+  });
 });
