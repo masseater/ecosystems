@@ -132,7 +132,7 @@ catalogs:
     fallow-type-aware: 3.48.0
     fallow-similar-code: 3.48.0
     tsrs: 7.1.0-beta.tsrs5
-    typescript: 7.1.0-dev.20261125.1
+    typescript: 7.1.0-dev.20261126.1
     vite-plus: 1.8.0
 overrides:
   "langium>vscode-languageserver": "catalog:" # exit: npm:langium allows vscode-languageserver@>=11
