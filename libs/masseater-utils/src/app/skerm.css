@@ -30,10 +30,6 @@
 }
 
 [data-slot="skerm-row"] {
-  --skerm-surface: Canvas;
-  --skerm-on-surface: CanvasText;
-  --skerm-border: GrayText;
-  --skerm-hover: color-mix(in srgb, CanvasText 8%, Canvas);
   timeline-scope: --skerm-row;
   position: relative;
   min-width: 0;
@@ -126,15 +122,15 @@
   width: 2rem;
   height: 2rem;
   place-items: center;
-  border: 1px solid var(--skerm-border);
+  border: 1px solid var(--skerm-border, GrayText);
   border-radius: 9999px;
-  background: var(--skerm-surface);
-  color: var(--skerm-on-surface);
+  background: var(--skerm-surface, Canvas);
+  color: var(--skerm-on-surface, CanvasText);
   cursor: pointer;
 }
 
 [data-slot="skerm-arrow-button"]:hover {
-  background: var(--skerm-hover);
+  background: var(--skerm-hover, color-mix(in srgb, CanvasText 8%, Canvas));
 }
 
 [data-slot="skerm-arrow-icon"] {
