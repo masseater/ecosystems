@@ -38,8 +38,8 @@ catalog:
   langium: 4.4.2
   langium-cli: 4.4.1
   vscode-languageserver: 11.0.1
-  "@r_masseater/oxlint-typed-rules": 0.6.2
-  "@r_masseater/vite-plus-adopt": 0.20.1
+  "@r_masseater/oxlint-typed-rules": 0.6.3
+  "@r_masseater/vite-plus-adopt": 0.21.0
   oxlint-plugin-eslint: 1.95.0
   "@cloudflare/workers-types": 5.20261125.1
   "@effect/platform-node": 4.1.6
