@@ -42,7 +42,8 @@ const acceptsPruneSettingsThatAreOn = Effect.gen(function* acceptsPruneSettingsT
   const root = yield* gitRepositoryWith({
     "pnpm-workspace.yaml": lines(["catalogPrune: true", "minimumReleaseAgeExcludePrune: true"]),
   });
-  expect(yield* checkCatalogEntries(root)).toStrictEqual([]);
+  const problems = yield* checkCatalogEntries(root);
+  expect(problems).toStrictEqual([]);
 });
 
 const flagsDependenciesWrittenOutsideTheCatalog = Effect.gen(
