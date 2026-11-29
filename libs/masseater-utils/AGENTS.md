@@ -9,7 +9,7 @@ This workspace holds the small shared libraries that masseater's repositories us
 
 The rules of each library follow.
 
-- `skerm`: the scrolling chip row that more than one site uses. Keep the fade and the arrow buttons in CSS (scroll-driven animations); the component only reveals the current chip and pages the row. Do not read a theme: the stylesheet defines its own custom properties with system-color defaults. Add a feature when a site needs it, not an option that no site uses.
+- `skerm`: the scrolling chip row that more than one site uses. Keep the fade and the arrow buttons in CSS (scroll-driven animations); the component only reveals the current chip and pages the row. Do not read a theme: the stylesheet reads its own custom properties (`--skerm-*`) and falls back to system colors, so a site sets them on any ancestor. Add a feature when a site needs it, not an option that no site uses.
 - `plugin-kit`: the code that more than one Claude Code plugin in [masseater/skills](github:masseater/skills) needs. The plugins depend on it from npm. Write it with Effect and bundle Effect into `dist`. Put code here when a second plugin needs it.
 - `node-main`: runs an Effect program as a Node.js entry point with the Node services, an HTTP client and OTLP tracing provided.
 - `github-workflow`: helpers for GitHub Actions steps written with Effect.
