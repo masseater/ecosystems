@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/oxlint-typed-rules",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Run ESLint rules that need type information as oxlint JS plugins on TypeScript 7, including TanStack Start's React Server Component rules, TanStack Query, TanStack Router, Drizzle, Remotion and ESLint React.",
   "keywords": [
     "drizzle",
@@ -155,5 +155,37 @@
   ],
   "engines": {
     "node": ">=26.13.1"
+  },
+  "upstream": {
+    "npm:@tanstack/eslint-plugin-query": {
+      "reviewed": "5.105.3",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 5.105.3."
+    },
+    "npm:@tanstack/eslint-plugin-router": {
+      "reviewed": "1.162.0",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 1.162.0."
+    },
+    "npm:@tanstack/eslint-plugin-start": {
+      "reviewed": "0.1.0",
+      "verdict": "adopted",
+      "reason": "The 2 rules are ported from 0.1.0."
+    },
+    "npm:eslint-plugin-drizzle": {
+      "reviewed": "0.2.3",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 0.2.3."
+    },
+    "npm:@remotion/eslint-plugin": {
+      "reviewed": "4.0.541",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 4.0.541."
+    },
+    "npm:@eslint-react/eslint-plugin": {
+      "reviewed": "5.30.1",
+      "verdict": "adopted",
+      "reason": "All rules and configs are ported from 5.30.1."
+    }
   }
 }
