@@ -14,6 +14,7 @@ The base stack is TypeScript 7, Effect and Vite+.
 
 - `vp run verify` runs every check in this repository. The pre-push hook runs the same checks.
 - To run one test, run `vp test run <file>` in that package's directory.
+- After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects. The stop hook runs the whole suite through `vp run verify`.
 - To publish, bump the version by hand in the pull request. After it merges, the `release` workflow starts the `publish` workflow for every workspace whose version is not out yet. To publish one workspace by hand, dispatch `publish` on main with its directory, such as a directory under `libs/`.
 
 ## Rules
