@@ -1,6 +1,8 @@
 import { Array as Arr, Option, Record as Rec, Schema, pipe } from "effect";
 import type { Context, ESTree, Rule } from "vite-plus/lint/plugins";
 
+import { VIDEO_INTROS } from "#/shared/config/index.ts";
+
 import { checkIntro } from "./video-intro.ts";
 import type { ObjectExpression, Property } from "./video-script-ast.ts";
 import {
@@ -39,7 +41,7 @@ const SeriesSchema = Schema.Struct({
   voices: Schema.String.pipe(Schema.Array, Schema.optional),
   opener: Schema.optional(Schema.String),
   closer: Schema.optional(Schema.String),
-  intro: Schema.optional(Schema.Literals(["beats", "plain"])),
+  intro: Schema.optional(Schema.Literals(VIDEO_INTROS)),
 });
 
 type Series = typeof SeriesSchema.Type;

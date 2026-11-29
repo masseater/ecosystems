@@ -1,6 +1,8 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { Context } from "vite-plus/lint/plugins";
 
+import type { VideoIntro } from "#/shared/config/index.ts";
+
 import type { ObjectExpression, StringLiteral } from "./video-script-ast.ts";
 import {
   SAY,
@@ -12,7 +14,7 @@ import {
   stringsOf,
 } from "./video-script-ast.ts";
 
-export type IntroRule = "beats" | "plain";
+export type IntroRule = VideoIntro;
 
 export interface IntroCheck {
   readonly context: Context;

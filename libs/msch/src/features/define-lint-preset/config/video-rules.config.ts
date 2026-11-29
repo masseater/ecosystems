@@ -1,3 +1,5 @@
+import type { VideoIntro } from "#/shared/config/index.ts";
+
 export interface VideoSayOptions {
   readonly terms?: Readonly<Record<string, string>>;
   readonly banned?: Readonly<Record<string, string>>;
@@ -9,7 +11,7 @@ export interface VideoSeriesOptions {
   readonly voices?: readonly string[];
   readonly opener?: string;
   readonly closer?: string;
-  readonly intro?: "beats" | "plain";
+  readonly intro?: VideoIntro;
 }
 
 export interface VideoRulesOptions {
