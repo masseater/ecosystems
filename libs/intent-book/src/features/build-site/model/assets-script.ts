@@ -46,6 +46,13 @@ document.querySelector("[data-nav-toggle]")?.addEventListener("click", () => {
   remember("intent-book-nav", body.dataset.nav);
 });
 
+const side = document.querySelector(".side");
+const here = side?.querySelector("[aria-current='page']");
+if (side && here) {
+  side.scrollTop +=
+    here.getBoundingClientRect().top - side.getBoundingClientRect().top - side.clientHeight / 2;
+}
+
 const headings = [...document.querySelectorAll(".prose :is(h2, h3)[id]")];
 const links = new Map(
   [...document.querySelectorAll(".toc a")].map((link) => [link.getAttribute("href").slice(1), link]),

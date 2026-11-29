@@ -34,6 +34,7 @@ main {
 article {
   max-width: var(--measure);
   margin: 0 auto;
+  overflow-wrap: anywhere;
 }
 
 .crumbs {
@@ -70,6 +71,10 @@ h1 {
 .chips span,
 .chips a {
   display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0.05rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -146,6 +151,44 @@ h1 {
   font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+.prose :is(ul, ol) :is(ul, ol) {
+  padding-left: 1.25rem;
+}
+
+.prose :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) {
+  padding-left: 0;
+}
+
+.prose ul.contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.footnotes {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
 .prose pre {
   margin: 1.1rem 0;
   padding: 0.9rem 1.1rem;
@@ -184,9 +227,13 @@ h1 {
   background: transparent !important;
 }
 
+.table-scroll {
+  margin: 1.1rem 0;
+  overflow-x: auto;
+}
+
 .prose table {
   width: 100%;
-  margin: 1.1rem 0;
   border-collapse: collapse;
   font-size: 0.92rem;
 }
@@ -194,6 +241,7 @@ h1 {
 .prose th,
 .prose td {
   padding: 0.45rem 0.7rem;
+  overflow-wrap: normal;
   border: 1px solid var(--line);
   text-align: left;
 }
@@ -207,6 +255,14 @@ h1 {
   padding: 0.1rem 1rem;
   border-left: 3px solid var(--line);
   color: var(--ink-soft);
+}
+
+.prose blockquote blockquote blockquote {
+  padding-left: 0.4rem;
+}
+
+.prose blockquote blockquote blockquote blockquote blockquote {
+  padding-left: 0;
 }
 
 .sources {

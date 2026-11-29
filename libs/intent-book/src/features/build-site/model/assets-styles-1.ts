@@ -86,9 +86,13 @@ button {
 }
 
 .brand {
+  min-width: 0;
+  overflow: hidden;
   font-weight: 650;
   color: var(--ink);
   text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand small {
@@ -103,6 +107,7 @@ button {
 
 .icon-button,
 .search-open {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -172,6 +177,7 @@ body[data-nav="closed"] .side {
 
 .side a {
   display: block;
+  overflow-wrap: anywhere;
   padding: 0.28rem 0.6rem;
   border-radius: 0.4rem;
   color: var(--ink-soft);
@@ -206,6 +212,7 @@ body[data-nav="closed"] .side {
 }
 
 .side .group > summary {
+  overflow-wrap: anywhere;
   margin-top: 0.9rem;
   padding: 0.25rem 0.6rem;
   color: var(--ink-soft);
