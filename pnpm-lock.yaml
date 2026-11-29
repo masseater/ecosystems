@@ -354,9 +354,6 @@ catalogs:
     ableton-als:
       specifier: 0.5.1
       version: 0.5.1
-    betterleaks:
-      specifier: github:betterleaks/betterleaks#e07e69ba6a441313529b3e72be43ffdcc62bdf86
-      version: https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86
     cjs-module-lexer:
       specifier: 2.3.0
       version: 2.3.0
@@ -718,18 +715,12 @@ importers:
       '@masseater.dev/lint-host':
         specifier: workspace:*
         version: link:../lint-host
-      '@pnpm/workspace.workspace-manifest-reader':
-        specifier: 'catalog:'
-        version: 1100.3.4
       '@r_masseater/vitest-otlp':
         specifier: workspace:*
         version: link:../vitest-otlp
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      betterleaks:
-        specifier: 'catalog:'
-        version: https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86
       effect:
         specifier: catalog:stack
         version: 4.1.5
@@ -4864,10 +4855,6 @@ packages:
 
   bcp-47-match@2.0.3:
     resolution: {integrity: sha512-JtTezzbAibu8G0R9op9zb3vcWZd9JF6M0xOYGPn0fNCd7wOpRB1mU2mH9T8gaBGbAAyIIVgB2G7xG0GP98zMAQ==}
-
-  betterleaks@https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86:
-    resolution: {gitHosted: true, integrity: sha512-Nuw5CBCTOf1XTPDu7DNEH0w29VQ4w1PvgCneVx1UVakuF3eAFJorFnMkYyqf2hX4VGSH9HeyUF6Qmd/Ekor8PQ==, tarball: https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86}
-    version: 0.0.0
 
   bole@5.0.29:
     resolution: {integrity: sha512-eYR9i2ubLv5/4TFGyZsQ1cVH4jF9+qLJA72Aow+E7ZZQfqHqQNUZeX3w+pVWF76PQyjl5eDKf2xylyOOX76ozA==}
@@ -10528,8 +10515,6 @@ snapshots:
   baseline-browser-mapping@2.11.26: {}
 
   bcp-47-match@2.0.3: {}
-
-  betterleaks@https://codeload.github.com/betterleaks/betterleaks/tar.gz/e07e69ba6a441313529b3e72be43ffdcc62bdf86: {}
 
   bole@5.0.29:
     dependencies:

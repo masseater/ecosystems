@@ -31,9 +31,6 @@
       "libs/song-format": {
         "ignoreDependencies": ["langium-cli"],
       },
-      "libs/h56m": {
-        "ignoreDependencies": ["betterleaks"],
-      },
       "libs/msch": {
         "ignoreDependencies": ["oxlint-plugin-eslint"],
       },
