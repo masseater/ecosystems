@@ -42,26 +42,24 @@ export const parsePackageJson = (text: string): Effect.Effect<PackageJson, Packa
 const loaded = (directory: string): Effect.Effect<NpmPackageJson, PackageJsonUnreadable> =>
   Effect.tryPromise({ try: () => NpmPackageJson.load(directory), catch: unreadable(directory) });
 
-export const readPackageJson = (
-  directory: string,
-): Effect.Effect<PackageJson, PackageJsonUnreadable> =>
-  loaded(directory).pipe(
-    Effect.flatMap(({ content }) => decodedAs(PackageJsonSchema, directory)(content)),
-  );
+const readAs =
+  <Manifest>(schema: Schema.Codec<Manifest>) =>
+  (directory: string): Effect.Effect<Manifest, PackageJsonUnreadable> =>
+    loaded(directory).pipe(Effect.flatMap(({ content }) => decodedAs(schema, directory)(content)));
 
-export const readVersionedPackageJson = (
+export const readPackageJson: (
   directory: string,
-): Effect.Effect<VersionedPackageJson, PackageJsonUnreadable> =>
-  loaded(directory).pipe(
-    Effect.flatMap(({ content }) => decodedAs(VersionedPackageJsonSchema, directory)(content)),
-  );
+) => Effect.Effect<PackageJson, PackageJsonUnreadable> = readAs(PackageJsonSchema);
 
-export const readRawPackageJson = (
+export const readVersionedPackageJson: (
   directory: string,
-): Effect.Effect<PackageJsonFields, PackageJsonUnreadable> =>
-  loaded(directory).pipe(
-    Effect.flatMap(({ content }) => decodedAs(RawPackageJson, directory)(content)),
-  );
+) => Effect.Effect<VersionedPackageJson, PackageJsonUnreadable> = readAs(
+  VersionedPackageJsonSchema,
+);
+
+export const readRawPackageJson: (
+  directory: string,
+) => Effect.Effect<PackageJsonFields, PackageJsonUnreadable> = readAs(RawPackageJson);
 
 export const updatePackageJson = Effect.fn("updatePackageJson")(function* updatePackageJson(
   directory: string,
