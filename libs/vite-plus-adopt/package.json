@@ -133,5 +133,7 @@
       "limit": "47557 B"
     }
   ],
-  "tsrs-placeholder-remove": null
+  "engines": {
+    "node": ">=26.13.1"
+  }
 }
