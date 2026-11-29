@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/intent-book",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Builds a GitBook-style documentation site for people from the TanStack Intent agent skills (SKILL.md) that an npm package ships, so agent and human documentation share one source.",
   "keywords": [
     "agent-skills",
@@ -45,6 +45,7 @@
     "provenance": true
   },
   "dependencies": {
+    "@effect/platform-node": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@r_masseater/masseater-utils": "workspace:*",
     "@shikijs/rehype": "catalog:",
@@ -60,7 +61,6 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
-    "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/hast": "catalog:",
     "@types/node": "catalog:",

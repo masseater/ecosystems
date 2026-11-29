@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/fu4",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "The engine of a GitHub Actions linter: Rust parses workflows and TypeScript rules from its presets subpath check them, configured from vite.config.ts.",
   "keywords": [
     "actionlint",
@@ -96,11 +96,6 @@
     "effect": "^4.1.0",
     "vite": "*",
     "vite-plus": ">=1.8.0"
-  },
-  "peerDependenciesMeta": {
-    "@effect/platform-node": {
-      "optional": true
-    }
   },
   "engines": {
     "node": ">=26.13.1"
