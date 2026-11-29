@@ -61,3 +61,38 @@ layer(nodeServices)("commands", (it) => {
     }).pipe(TestClock.withLive),
   );
 });
+
+layer(nodeServices)("command setup", (it) => {
+  it.effect("env adds to the parent environment instead of replacing it", () =>
+    Effect.gen(function* extended() {
+      const output = yield* outputOf({
+        ...node("console.log(process.env.ADDED, typeof process.env.PATH)"),
+        env: { ADDED: "yes" },
+      });
+      expect(output).toBe("yes string");
+    }),
+  );
+
+  it.effect("cwd decides where the command runs", () =>
+    Effect.gen(function* located() {
+      const output = yield* outputOf({ ...node("console.log(process.cwd())"), cwd: "/" });
+      expect(output).toBe("/");
+    }),
+  );
+
+  it.effect("a command that reads stdin sees it closed, so it never waits for input", () =>
+    Effect.gen(function* closed() {
+      const output = yield* outputOf(
+        node("process.stdin.on('end', () => console.log('closed')).resume()"),
+      );
+      expect(output).toBe("closed");
+    }),
+  );
+
+  it.effect("the failure names the command and its arguments", () =>
+    Effect.gen(function* named() {
+      const error = yield* Effect.flip(outputOf(node("process.exit(4)")));
+      expect(error.message).toBe("node -e process.exit(4) failed");
+    }),
+  );
+});
