@@ -3,12 +3,11 @@ import type { PackageJson } from "@r_masseater/masseater-utils/kestrion";
 import { findPackageJson } from "@r_masseater/masseater-utils/kestrion/node";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { readManifest } from "#/entities/package/index.ts";
-import { workspaceManifest } from "#/entities/workspace/index.ts";
+import { installedManifest, readManifest } from "#/entities/package/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
-import { overrideKeysOf } from "./override-resolution.ts";
+import { overrideKeysOf, workspaceOverrides } from "./override-resolution.ts";
 import type { Overrides } from "./override-resolution.ts";
 
 const RULE: RuleName = "removed-peer";
@@ -89,20 +88,6 @@ export const removedPeerProblems = (
   );
 };
 
-const installedManifest = Effect.fn("installedManifest")(function* installedManifest(
-  name: string,
-  base: string,
-) {
-  const files = yield* RepositoryFiles;
-  return yield* pipe(
-    findPackageJson(name, base),
-    Option.match({
-      onNone: () => Effect.succeed(Option.none<PackageJson>()),
-      onSome: (file) => readManifest(files.dirname(file)),
-    }),
-  );
-});
-
 const requiredPeersOf = (dependent: string, manifest: PackageJson): readonly RequiredPeer[] =>
   pipe(
     Rec.keys(manifest.peerDependencies ?? {}),
@@ -142,12 +127,7 @@ export const checkRemovedPeers = Effect.fn("checkRemovedPeers")(function* checkR
   root: string,
 ) {
   const files = yield* RepositoryFiles;
-  const manifest = yield* workspaceManifest(root);
-  const overrides: Overrides = pipe(
-    manifest,
-    Option.flatMap((found) => Option.fromUndefinedOr(found.overrides)),
-    Option.getOrElse((): Overrides => ({})),
-  );
+  const overrides = yield* workspaceOverrides(root);
   if (!Arr.some(Rec.values(overrides), (value) => value === REMOVED)) {
     return [];
   }
