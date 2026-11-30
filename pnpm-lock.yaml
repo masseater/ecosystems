@@ -265,8 +265,8 @@ catalogs:
       specifier: 1100.2.13
       version: 1100.2.13
     '@r_masseater/oxlint-typed-rules':
-      specifier: 0.6.4
-      version: 0.6.4
+      specifier: 0.6.5
+      version: 0.6.5
     '@r_masseater/vite-plus-adopt':
       specifier: 0.23.3
       version: 0.23.3
@@ -998,7 +998,7 @@ importers:
         version: link:../oxlint-plugin-decision
       '@r_masseater/oxlint-typed-rules':
         specifier: 'catalog:'
-        version: 0.6.4(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
+        version: 0.6.5(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
@@ -3751,8 +3751,8 @@ packages:
       yauzl:
         optional: true
 
-  '@r_masseater/oxlint-typed-rules@0.6.4':
-    resolution: {integrity: sha512-k1ULoUR8AU8fU4nvY1BhlzZGzeii/3VVABUrs+sVniNnVxOnF5jICN/3NrtINF07OePkENfd/bZ1UM9Co7jKXQ==}
+  '@r_masseater/oxlint-typed-rules@0.6.5':
+    resolution: {integrity: sha512-BWGInkSWy4NzY+gsqgsmvZdjzZVy96ugSiibGJs2HU31555wRYXEJDPXLpriRpPo1GIFjPvIj1VT+ETa9BNVpA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       effect: ^4.1.0
@@ -10143,7 +10143,7 @@ snapshots:
     optionalDependencies:
       yauzl: 3.4.0
 
-  '@r_masseater/oxlint-typed-rules@0.6.4(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)':
+  '@r_masseater/oxlint-typed-rules@0.6.5(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)':
     dependencies:
       effect: 4.1.7
       tsrs: 7.1.0-beta.tsrs5
