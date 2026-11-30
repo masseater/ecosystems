@@ -1,0 +1,7 @@
+name: update-branches
+description: Ask the merge queue at credentials.masseater.dev to land this repository's waiting pull requests. The queue itself runs in the credential broker Worker
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/poke.ts"

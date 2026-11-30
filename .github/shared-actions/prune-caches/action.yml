@@ -1,0 +1,18 @@
+name: prune-caches
+description: Keep the newest Actions cache entry of each kind on the default branch and delete the entries of every other ref, so that the repository stays under the 10 GB cache limit instead of letting the least recently used entries of other kinds be evicted
+inputs:
+  github-token:
+    description: A token that can delete this repository's Actions caches (actions write)
+    required: true
+  extra-prefixes:
+    description: Key prefixes of further kinds to keep one entry of per key once the run number and attempt are taken out, one per line
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        EXTRA_PREFIXES: ${{ inputs.extra-prefixes }}
+      run: node "$GITHUB_ACTION_PATH/prune-caches.ts"

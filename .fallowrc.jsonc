@@ -71,6 +71,7 @@
   "failOnParseError": true,
   "ignorePatterns": [
     ".claude/**",
+    ".github/shared-actions/**",
     "**/generated/**",
     "libs/fu4/src/**/fixtures/**",
     "libs/oxlint-plugin-decision/example*/**",

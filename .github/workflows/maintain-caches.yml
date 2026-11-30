@@ -1,0 +1,44 @@
+name: maintain-caches
+
+on:
+  workflow_call:
+    inputs:
+      extra-prefixes:
+        description: Key prefixes of further kinds to keep one entry of per key once the run number and attempt are taken out, one per line
+        type: string
+        default: ""
+
+    secrets:
+      TAKUMI_GUARD_TOKEN:
+        required: false
+
+permissions: {}
+
+env:
+  TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
+
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/shared-actions/setup
+        with:
+          save: "true"
+
+  prune:
+    needs: [store]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: $/.github/shared-actions/prune-caches
+        with:
+          github-token: ${{ github.token }}
+          extra-prefixes: ${{ inputs.extra-prefixes }}
