@@ -4,7 +4,7 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 
 import { isPublicRegistry } from "#/shared/lib/owner-settings.ts";
 
-import { publishRegistry } from "./registry.ts";
+import { publishRegistry } from "./dependencies.ts";
 
 const ATTESTATIONS = "https://registry.npmjs.org/-/npm/v1/attestations/";
 const SLSA = /slsa\.dev\/provenance/u;

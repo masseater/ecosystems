@@ -1,7 +1,8 @@
 import { decodePackageJson } from "@r_masseater/masseater-utils/kestrion/npm";
 import { Array as Arr, Config, Context, Effect, Option, String as Str, pipe } from "effect";
+import type { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
 
-import { jsonLookup } from "./lookup.ts";
+import { jsonLookup, sent } from "./lookup.ts";
 import type { Lookup } from "./lookup.ts";
 import { manifestTexts } from "./manifest-texts.ts";
 import { PUBLIC_REGISTRY, isPublicRegistry, ownerSettings, scopeOfName } from "./owner-settings.ts";
@@ -76,3 +77,22 @@ export const packageLookup =
     }
     return jsonLookup({ url: `${PUBLIC_REGISTRY}${path}`, token: Option.none() });
   };
+
+const ABBREVIATED = "application/vnd.npm.install-v1+json";
+
+/** @internal */
+export const abbreviatedLookup =
+  (routes: PackageRoutes) =>
+  (name: string): Lookup => ({ ...packageLookup(routes)(name), accept: ABBREVIATED });
+
+/** @internal */
+export const abbreviatedPackument =
+  (routes: PackageRoutes) =>
+  (
+    name: string,
+  ): Effect.Effect<
+    HttpClientResponse.HttpClientResponse,
+    HttpClientError.HttpClientError,
+    HttpClient.HttpClient
+  > =>
+    sent(abbreviatedLookup(routes)(name));

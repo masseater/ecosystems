@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 import { HttpClientResponse } from "effect/http";
 import type { HttpClient, HttpClientError } from "effect/http";
 
@@ -54,7 +54,8 @@ const declaredBy = (version: NpmVersionType): Readonly<Record<string, string>> =
   );
 
 const npmRelease = (name: string): Effect.Effect<Release, LookupError, HttpClient.HttpClient> =>
-  Effect.flatMap(PackageRoutesOf, (routes) => fetched(packageLookup(routes)(name))).pipe(
+  PackageRoutesOf.pipe(
+    Effect.flatMap((routes) => fetched(packageLookup(routes)(name))),
     Effect.flatMap(HttpClientResponse.schemaBodyJson(NpmPackument)),
     Effect.map(({ "dist-tags": tags, versions }) => ({
       versions: Rec.keys(versions),

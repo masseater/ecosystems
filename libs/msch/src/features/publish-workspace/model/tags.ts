@@ -6,9 +6,9 @@ import semver from "semver";
 import { isPublicRegistry } from "#/shared/lib/owner-settings.ts";
 
 import { brokerCredential } from "./broker.ts";
+import { publishRegistry, registryFlags } from "./dependencies.ts";
 import { goesToNpm, tagOf } from "./manifest.ts";
 import { provenanceCommit } from "./provenance.ts";
-import { publishRegistry, registryFlags } from "./registry.ts";
 
 const UNVERSIONED = "0.0.0";
 const LOOKUP_CONCURRENCY = 4;

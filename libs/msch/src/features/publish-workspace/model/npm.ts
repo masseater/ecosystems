@@ -9,11 +9,10 @@ import { Array as Arr, Console, Effect, Option, Predicate, Record as Rec, pipe }
 
 import { brokerCredential } from "./broker.ts";
 import { checkCompat } from "./compat.ts";
-import { onNpm } from "./dependencies.ts";
+import { onNpm, publishFlags, publishRegistry } from "./dependencies.ts";
 import { checkExportTargets } from "./export-targets.ts";
 import { writeNative } from "./native-package.ts";
 import { pack } from "./pack.ts";
-import { publishFlags, publishRegistry } from "./registry.ts";
 
 type Env = Readonly<Record<string, string>>;
 

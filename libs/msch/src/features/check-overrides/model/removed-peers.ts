@@ -8,7 +8,7 @@ import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { overrideKeysOf, workspaceOverrides } from "./override-resolution.ts";
-import type { Overrides } from "./override-resolution.ts";
+import type { OverrideKey, Overrides } from "./override-resolution.ts";
 
 const RULE: RuleName = "removed-peer";
 const MSCH = "@r_masseater/msch";
@@ -29,7 +29,7 @@ const packageNameOf = (selector: string): string =>
     Str.indexOf(VERSION_SEPARATOR)(Str.slice(SCOPED_START)(selector)),
     Option.match({
       onNone: () => selector,
-      onSome: (index) => Str.slice(0, index + SCOPED_START)(selector),
+      onSome: (index) => Str.takeLeft(selector, index + SCOPED_START),
     }),
   );
 
@@ -40,53 +40,61 @@ interface Removal {
 }
 
 const removalOf = (key: string): Option.Option<Removal> =>
-  pipe(
-    Arr.matchRight(Str.split(key, PARENT_SEPARATOR), {
-      onEmpty: () => Option.none<Removal>(),
-      onNonEmpty: (parents, target) =>
-        Option.some({
-          key,
-          target: packageNameOf(target),
-          parent: pipe(Arr.last(parents), Option.map(packageNameOf)),
-        }),
-    }),
-  );
+  Arr.matchRight(Str.split(key, PARENT_SEPARATOR), {
+    onEmpty: () => Option.none<Removal>(),
+    onNonEmpty: (parents, target) =>
+      Option.some({
+        key,
+        target: packageNameOf(target),
+        parent: pipe(Arr.last(parents), Option.map(packageNameOf)),
+      }),
+  });
 
 const removesPeer =
   ({ target, parent }: Removal) =>
   ({ peer, dependent }: RequiredPeer): boolean =>
-    peer === target && Option.match(parent, { onNone: () => true, onSome: (p) => p === dependent });
+    peer === target &&
+    Option.match(parent, { onNone: () => true, onSome: (name) => name === dependent });
 
-/** @internal */
-export const removedPeerProblems = (
-  file: string,
-  source: string,
-  overrides: Overrides,
-  peers: readonly RequiredPeer[],
-): readonly Problem[] => {
-  const removed = pipe(
-    Rec.toEntries(overrides),
-    Arr.filter(([, value]) => value === REMOVED),
-    Arr.flatMap(([key]) => Option.toArray(removalOf(key))),
-  );
-  return pipe(
-    overrideKeysOf(source)(Rec.fromEntries(Arr.map(removed, ({ key }) => [key, REMOVED]))),
-    Arr.flatMap((located) =>
-      pipe(
-        Arr.findFirst(removed, ({ key }) => key === located.key),
-        Option.flatMap((removal) => Arr.findFirst(peers, removesPeer(removal))),
-        Option.map(({ peer, dependent }): Problem => ({
-          file,
-          line: located.line,
-          column: located.column,
-          rule: RULE,
-          message: `msch runs ${dependent}, which needs ${peer} as a peer, so removing ${peer} with the override ${located.key} breaks msch. Remove the override.`,
-        })),
-        Option.toArray,
+interface Removals {
+  readonly file: string;
+  readonly source: string;
+  readonly overrides: Overrides;
+}
+
+const isRemoval = (value: string): boolean => value === REMOVED;
+
+const problemAt =
+  (file: string, { key, line, column }: OverrideKey) =>
+  ({ peer, dependent }: RequiredPeer): Problem => ({
+    file,
+    line,
+    column,
+    rule: RULE,
+    message: `msch runs ${dependent}, which needs ${peer} as a peer, so removing ${peer} with the override ${key} breaks msch. Remove the override.`,
+  });
+
+const removalsIn = (overrides: Overrides): Overrides => pipe(overrides, Rec.filter(isRemoval));
+
+const firstRemovedPeer =
+  (peers: readonly RequiredPeer[]) =>
+  (removal: Removal): Option.Option<RequiredPeer> =>
+    pipe(peers, Arr.findFirst(removesPeer(removal)));
+
+const removedPeerProblems =
+  (peers: readonly RequiredPeer[]) =>
+  ({ file, source, overrides }: Removals): readonly Problem[] =>
+    pipe(
+      overrideKeysOf(source)(removalsIn(overrides)),
+      Arr.flatMap((located) =>
+        pipe(
+          removalOf(located.key),
+          Option.flatMap(firstRemovedPeer(peers)),
+          Option.map(problemAt(file, located)),
+          Option.toArray,
+        ),
       ),
-    ),
-  );
-};
+    );
 
 const requiredPeersOf = (dependent: string, manifest: PackageJson): readonly RequiredPeer[] =>
   pipe(
@@ -128,16 +136,15 @@ export const checkRemovedPeers = Effect.fn("checkRemovedPeers")(function* checkR
 ) {
   const files = yield* RepositoryFiles;
   const overrides = yield* workspaceOverrides(root);
-  if (!Arr.some(Rec.values(overrides), (value) => value === REMOVED)) {
+  if (!pipe(Rec.values(overrides), Arr.some(isRemoval))) {
     return [];
   }
   const file = files.join(root, WORKSPACE_FILE);
   const source = yield* files.readFile(file);
   const peers = yield* mschPeers();
-  return removedPeerProblems(
+  return removedPeerProblems(peers)({
     file,
-    Option.getOrElse(source, () => ""),
+    source: Option.getOrElse(source, () => ""),
     overrides,
-    peers,
-  );
+  });
 });

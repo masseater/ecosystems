@@ -26,13 +26,14 @@ interface Required {
   readonly reason: string;
 }
 
-const requiredOf = (registry: string): Required => ({
-  registry,
-  reason:
-    registry === DEFAULT_SETTINGS.installRegistry
-      ? `Installs go through Takumi Guard (${registry}), which blocks known-malicious packages before they are installed.`
-      : `Installs go through ${registry}, the registry msch.installs.registry in the root vite.config.ts names.`,
-});
+const reasonOf = (registry: string): string => {
+  if (registry === DEFAULT_SETTINGS.installRegistry) {
+    return `Installs go through Takumi Guard (${registry}), which blocks known-malicious packages before they are installed.`;
+  }
+  return `Installs go through ${registry}, the registry msch.installs.registry in the root vite.config.ts names.`;
+};
+
+const requiredOf = (registry: string): Required => ({ registry, reason: reasonOf(registry) });
 
 const decodeRegistry = Schema.decodeUnknownOption(
   Schema.Struct({ registry: Schema.optional(Schema.String) }),
@@ -91,12 +92,9 @@ const checkWorkspace = Effect.fn("checkWorkspace")(function* checkWorkspace(
 ) {
   const files = yield* RepositoryFiles;
   const manifest = yield* workspaceManifest(root);
-  if (Option.isNone(manifest)) {
-    return [];
-  }
-  const registry = registryOf(manifest.value);
-  const effective = Option.getOrElse(registry, () => PUBLIC_REGISTRY);
-  if (isRequired(required)(effective)) {
+  const registry = pipe(manifest, Option.flatMap(registryOf));
+  const guarded = isRequired(required)(Option.getOrElse(registry, () => PUBLIC_REGISTRY));
+  if (Option.isNone(manifest) || guarded) {
     return [];
   }
   const file = files.join(root, WORKSPACE_FILE);

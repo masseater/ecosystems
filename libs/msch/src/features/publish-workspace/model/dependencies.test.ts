@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { publishFlags } from "./registry.ts";
+import { publishFlags } from "./dependencies.ts";
 
 describe("publishFlags", () => {
   it("publishes publicly with provenance to the public npm registry", () => {

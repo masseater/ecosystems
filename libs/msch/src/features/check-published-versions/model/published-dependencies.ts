@@ -17,14 +17,12 @@ import { fieldsOf, namedCatalogsOf, specifiedIn } from "#/entities/package/index
 import type { Specified } from "#/entities/package/index.ts";
 import { workspaceManifest } from "#/entities/workspace/index.ts";
 import { baseName } from "#/shared/lib/base-revision.ts";
-import { sent } from "#/shared/lib/lookup.ts";
 import { manifestTexts } from "#/shared/lib/manifest-texts.ts";
-import { isOwnPackage, packageLookup, packageRoutes } from "#/shared/lib/package-routes.ts";
+import { abbreviatedPackument, isOwnPackage, packageRoutes } from "#/shared/lib/package-routes.ts";
 import type { PackageRoutes } from "#/shared/lib/package-routes.ts";
 
 import { overdue } from "./overdue.ts";
 
-const ABBREVIATED = "application/vnd.npm.install-v1+json";
 const WORKSPACE_PROTOCOL = "workspace:";
 const CATALOG_PROTOCOL = "catalog:";
 const UNVERSIONED = "0.0.0";
@@ -95,10 +93,7 @@ const versionsIn = (response: HttpClientResponse.HttpClientResponse): Versions =
 const publishedVersions =
   (routes: PackageRoutes) =>
   (name: string): Effect.Effect<Option.Option<readonly string[]>, never, HttpClient.HttpClient> =>
-    sent({
-      ...packageLookup(routes)(name),
-      accept: ABBREVIATED,
-    }).pipe(
+    abbreviatedPackument(routes)(name).pipe(
       Effect.flatMap(versionsIn),
       Effect.orElseSucceed(() => Option.none<readonly string[]>()),
     );

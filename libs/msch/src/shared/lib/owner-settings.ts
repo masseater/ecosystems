@@ -1,4 +1,4 @@
-import { Effect, Option, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { resolveConfigFromFile } from "vite-plus";
 
 import marketplace from "#/shared/config/masseater-marketplace.json" with { type: "json" };
@@ -12,39 +12,37 @@ const SCOPE_SEPARATOR = "/";
 
 export const PUBLIC_REGISTRY = "https://registry.npmjs.org/";
 
-const Marketplace = Schema.Struct({
+const MarketplaceSchema = Schema.Struct({
   name: Schema.String,
   repository: Schema.String,
   plugins: Schema.Array(Schema.String),
 });
-const SkillSource = Schema.Struct({ repository: Schema.String, root: Schema.String });
-const Broker = Schema.Struct({ url: Schema.String, audience: Schema.String });
-
-const Configured = Schema.Struct({
-  msch: Schema.Struct({
-    packages: Schema.optional(
-      Schema.Struct({
-        scope: Schema.optional(Schema.String),
-        registry: Schema.optional(Schema.String),
-      }),
-    ),
-    installs: Schema.optional(Schema.Struct({ registry: Schema.optional(Schema.String) })),
-    agents: Schema.optional(
-      Schema.Struct({
-        marketplace: Schema.optional(Marketplace),
-        skills: Schema.optional(Schema.Union([SkillSource, Schema.Literal("marketplace")])),
-      }),
-    ),
-    broker: Schema.optional(Schema.Union([Broker, Schema.Literal(false)])),
-  }),
+const SkillSourceSchema = Schema.Struct({ repository: Schema.String, root: Schema.String });
+const BrokerSchema = Schema.Struct({ url: Schema.String, audience: Schema.String });
+const OptionalString = Schema.optional(Schema.String);
+const PackagesSchema = Schema.Struct({ scope: OptionalString, registry: OptionalString });
+const InstallsSchema = Schema.Struct({ registry: OptionalString });
+const SkillsSchema = Schema.Union([SkillSourceSchema, Schema.Literal("marketplace")]);
+const AgentsSchema = Schema.Struct({
+  marketplace: Schema.optional(MarketplaceSchema),
+  skills: Schema.optional(SkillsSchema),
 });
+const BrokerSetting = Schema.Union([BrokerSchema, Schema.Literal(false)]);
+const MschSchema = Schema.Struct({
+  packages: Schema.optional(PackagesSchema),
+  installs: Schema.optional(InstallsSchema),
+  agents: Schema.optional(AgentsSchema),
+  broker: Schema.optional(BrokerSetting),
+});
+
+const Configured = Schema.Struct({ msch: MschSchema });
 const decodeConfigured = Schema.decodeUnknownOption(Configured);
 
 type ConfiguredSettings = (typeof Configured.Type)["msch"];
 
-export type AgentMarketplace = typeof Marketplace.Type;
-export type SkillSource = typeof SkillSource.Type;
-export type CredentialBroker = typeof Broker.Type;
+export type AgentMarketplace = typeof MarketplaceSchema.Type;
+export type SkillSource = typeof SkillSourceSchema.Type;
+export type CredentialBroker = typeof BrokerSchema.Type;
 
 export interface OwnerSettings {
   readonly scope: string;
@@ -68,7 +66,10 @@ export const DEFAULT_SETTINGS: OwnerSettings = {
   marketplace: {
     name: marketplace.name,
     repository: "masseater/masseater.dev",
-    plugins: marketplace.plugins.map(({ name }) => name),
+    plugins: pipe(
+      marketplace.plugins,
+      Arr.map(({ name }) => name),
+    ),
   },
   skills: { repository: "masseater/skills", root: "plugins/masseater-skills/skills" },
   broker: Option.some({
@@ -166,7 +167,7 @@ export const scopeOfName = (name: string): Option.Option<string> =>
     Option.flatMap((scoped) =>
       pipe(
         Str.indexOf(SCOPE_SEPARATOR)(scoped),
-        Option.map((end) => scoped.slice(0, end + SCOPE_SEPARATOR.length)),
+        Option.map((end) => Str.takeLeft(scoped, end + SCOPE_SEPARATOR.length)),
       ),
     ),
   );
