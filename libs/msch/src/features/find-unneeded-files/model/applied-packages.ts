@@ -18,15 +18,19 @@ export interface AppliedPackage {
 
 const MSCH = "@r_masseater/msch";
 const SCOPE = "@r_masseater/";
-const LIBRARIES = ["@r_masseater/masseater-utils"] as const;
+const PLUGIN_KEYWORDS = ["oxlint-plugin", "textlint-rule"] as const;
 const RULE: RuleName = "applied-package";
 const WORKSPACE_FILE = "pnpm-workspace.yaml";
 const NOT_FOUND = -1;
 const SEPARATOR = "/";
 
 /** @internal */
-export const isApplied = (name: string): boolean =>
-  Str.startsWith(SCOPE)(name) && !Arr.contains(LIBRARIES, name);
+export const isApplied = (
+  manifest: Pick<PackageJson, "keywords">,
+  bins: readonly string[],
+): boolean =>
+  Arr.isReadonlyArrayNonEmpty(bins) ||
+  Arr.some(manifest.keywords ?? [], (keyword) => Arr.contains(PLUGIN_KEYWORDS, keyword));
 
 const BY_LENGTH = Order.mapInput(Order.Number, (text: string) => text.length);
 
@@ -49,19 +53,19 @@ const installedManifest = Effect.fn("installedManifest")(function* installedMani
 
 const installedPackage = Effect.fn("installedPackage")(function* installedPackage(name: string) {
   const manifest = yield* installedManifest(name);
-  return {
-    name,
-    bins: pipe(
-      manifest,
-      Option.map((found) =>
-        pipe(
-          binEntriesOf({ ...found, name }),
-          Arr.map(([command]) => command),
-        ),
+  return pipe(
+    manifest,
+    Option.map((found) => ({
+      name,
+      bins: pipe(
+        binEntriesOf({ ...found, name }),
+        Arr.map(([command]) => command),
       ),
-      Option.getOrElse((): readonly string[] => []),
-    ),
-  };
+      manifest: found,
+    })),
+    Option.filter(({ manifest: found, bins }) => isApplied(found, bins)),
+    Option.map(({ name: applied, bins }): AppliedPackage => ({ name: applied, bins })),
+  );
 });
 
 const appliedByMsch = Effect.fn("appliedByMsch")(function* appliedByMsch() {
@@ -73,9 +77,10 @@ const appliedByMsch = Effect.fn("appliedByMsch")(function* appliedByMsch() {
       ...Rec.keys(peerDependencies ?? {}),
     ]),
     Option.getOrElse((): readonly string[] => []),
-    Arr.filter(isApplied),
+    Arr.filter(Str.startsWith(SCOPE)),
   );
-  return yield* Effect.forEach(names, installedPackage, { concurrency: 1 });
+  const found = yield* Effect.forEach(names, installedPackage, { concurrency: 1 });
+  return Arr.getSomes(found);
 });
 
 const problemAt =

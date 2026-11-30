@@ -68,11 +68,12 @@ layer(fixtureLayer)("applied packages", (it) => {
 });
 
 layer(fixtureLayer)("applied package names", (it) => {
-  it.effect("leaves the library that consumers import directly out of the applied packages", () =>
+  it.effect("applies what msch runs or hands to a linter, not a library consumers import", () =>
     Effect.sync(() => {
-      expect(isApplied("@r_masseater/masseater-utils")).toBe(false);
-      expect(isApplied(RULES)).toBe(true);
-      expect(isApplied("effect")).toBe(false);
+      expect(isApplied({}, ["vpa"])).toBe(true);
+      expect(isApplied({ keywords: ["oxlint-plugin"] }, [])).toBe(true);
+      expect(isApplied({ keywords: ["textlint-rule"] }, [])).toBe(true);
+      expect(isApplied({ keywords: ["effect", "tracing"] }, [])).toBe(false);
     }),
   );
 });
