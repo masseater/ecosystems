@@ -37,7 +37,7 @@ catalog:
   midi-file: 1.2.4
   langium: 4.4.2
   langium-cli: 4.4.1
-  vscode-languageserver: 11.0.1
+  vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.6.4
   "@r_masseater/vite-plus-adopt": 0.23.3
   oxlint-plugin-eslint: 1.95.0
