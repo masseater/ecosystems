@@ -37,11 +37,11 @@ catalog:
   midi-file: 1.2.4
   langium: 4.4.2
   langium-cli: 4.4.1
-  vscode-languageserver: 11.0.1
+  vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.6.4
   "@r_masseater/vite-plus-adopt": 0.23.2
   oxlint-plugin-eslint: 1.95.0
-  "@cloudflare/workers-types": 5.20261125.1
+  "@cloudflare/workers-types": 5.20261127.1
   "@effect/platform-node": 4.1.7
   "@effect/platform-node-shared": 4.1.7
   "@effect/vitest": 4.1.7
@@ -141,7 +141,7 @@ catalogs:
     vite-plus: 1.8.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
-  workerd: 1.20261125.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
+  workerd: 1.20261127.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
   "langium>vscode-languageserver": "catalog:" # exit: npm:langium allows vscode-languageserver@>=11
   "@remotion/eslint-plugin>@typescript-eslint/utils": "-" # exit: npm:@remotion/eslint-plugin allows @typescript-eslint/utils@>=8
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
