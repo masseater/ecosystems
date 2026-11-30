@@ -20,7 +20,7 @@ import { tasksOf } from "./repository-tasks.ts";
 import { secretsOf, textlintOf } from "./repository-text.ts";
 import type { SecretOptions, TextOptions } from "./repository-text.ts";
 
-export { secretsOf };
+export { secretsOf } from "./repository-text.ts";
 
 export interface RepositoryOptions {
   readonly workspace: WorkspaceSettings;
