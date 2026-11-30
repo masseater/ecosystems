@@ -193,9 +193,6 @@ const scriptsProblem = Effect.fn("scriptsProblem")(function* scriptsProblem(
   );
 });
 
-const relativeTo = (directory: string, file: string): string =>
-  directory.length === 0 ? file : Str.slice(directory.length + FIRST)(file);
-
 const isCommandFile = (path: string): boolean =>
   isCommand(path) || (COMMAND_FILE.test(path) && NOT_COMMAND.test(path));
 
@@ -209,7 +206,7 @@ const codeInBinProblems = Effect.fn("codeInBinProblems")(function* codeInBinProb
   return pipe(
     listed,
     Arr.filter(Str.startsWith(prefix)),
-    Arr.filter((file) => !isCommandFile(relativeTo(directory, file))),
+    Arr.filter((file) => !isCommandFile(`${BIN}${SEPARATOR}${Str.slice(prefix.length)(file)}`)),
     Arr.map((file): Problem => ({
       file: files.join(root, file),
       line: FIRST,
