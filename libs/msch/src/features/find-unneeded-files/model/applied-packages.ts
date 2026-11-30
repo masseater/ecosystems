@@ -24,13 +24,18 @@ const WORKSPACE_FILE = "pnpm-workspace.yaml";
 const NOT_FOUND = -1;
 const SEPARATOR = "/";
 
+interface Installed {
+  readonly bins: readonly string[];
+  readonly keywords: readonly string[];
+}
+
 /** @internal */
-export const isApplied = (
-  manifest: Pick<PackageJson, "keywords">,
-  bins: readonly string[],
-): boolean =>
+export const isApplied = ({ bins, keywords }: Installed): boolean =>
   Arr.isReadonlyArrayNonEmpty(bins) ||
-  Arr.some(manifest.keywords ?? [], (keyword) => Arr.contains(PLUGIN_KEYWORDS, keyword));
+  pipe(
+    keywords,
+    Arr.some((keyword) => Arr.contains(PLUGIN_KEYWORDS, keyword)),
+  );
 
 const BY_LENGTH = Order.mapInput(Order.Number, (text: string) => text.length);
 
@@ -61,9 +66,9 @@ const installedPackage = Effect.fn("installedPackage")(function* installedPackag
         binEntriesOf({ ...found, name }),
         Arr.map(([command]) => command),
       ),
-      manifest: found,
+      keywords: found.keywords ?? [],
     })),
-    Option.filter(({ manifest: found, bins }) => isApplied(found, bins)),
+    Option.filter(isApplied),
     Option.map(({ name: applied, bins }): AppliedPackage => ({ name: applied, bins })),
   );
 });
