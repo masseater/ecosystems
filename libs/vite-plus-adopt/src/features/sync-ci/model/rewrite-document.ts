@@ -9,7 +9,7 @@ import type { Edit } from "./yaml-nodes.ts";
 
 const AFTER_REF = /@.*$/u;
 const CLOSING_BRACKET = 1;
-const TELEMETRY_USE = /\/shared-actions\/ci-telemetry@/u;
+const TELEMETRY_USE = /\/ci-telemetry@/u;
 
 /** @internal */
 export interface Rewritten {

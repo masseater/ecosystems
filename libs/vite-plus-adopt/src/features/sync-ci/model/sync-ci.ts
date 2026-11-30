@@ -186,7 +186,7 @@ const write = (
 
 const OWN_CI: Planned = { changes: [], sources: [] };
 
-const hostsSharedActions = (root: string): Effect.Effect<boolean, never, Services> =>
+const isHost = (root: string): Effect.Effect<boolean, never, Services> =>
   Effect.gen(function* findMaintainWorkflow() {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -236,7 +236,7 @@ const planRewrites = (
 
 const planned = (root: string): Effect.Effect<Planned, never, Services> =>
   Effect.gen(function* plan() {
-    if (yield* hostsSharedActions(root)) {
+    if (yield* isHost(root)) {
       return OWN_CI;
     }
     const workflows = yield* workflowSources(root);

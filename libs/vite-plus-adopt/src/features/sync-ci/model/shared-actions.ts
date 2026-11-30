@@ -4,20 +4,19 @@ export const ACTIONS_REF = "e4489d044394d552044bea8304cf4b497ab68b82";
 
 const REPOSITORY = "masseater/ecosystems/.github";
 
-export const sharedAction = (name: string): string => `${REPOSITORY}/shared-actions/${name}`;
+export const actionPath = (name: string): string => `${REPOSITORY}/shared-actions/${name}`;
 
-export const SETUP_ACTION = sharedAction("setup");
+export const SETUP_ACTION = actionPath("setup");
 
-export const VERIFY_ACTION = sharedAction("verify");
+export const VERIFY_ACTION = actionPath("verify");
 
 export const MAINTAIN_WORKFLOW_FILE = "maintain-caches.yml";
 
 export const MAINTAIN_WORKFLOW = `${REPOSITORY}/workflows/${MAINTAIN_WORKFLOW_FILE}`;
 
-export const ACTIONS_USE = new RegExp(
-  String.raw`^${REPOSITORY}/(?:shared-actions|workflows)/[^@]+@`,
-  "u",
-);
+const KINDS = String.raw`${REPOSITORY}/(?:shared-actions|workflows)/`;
+
+export const ACTIONS_USE = new RegExp(String.raw`^${KINDS}[^@]+@`, "u");
 
 export const pinned = (path: string): string => `${path}@${ACTIONS_REF}`;
 
@@ -53,10 +52,7 @@ export const CACHE_WORKFLOW_SOURCE = Arr.join(
   "\n",
 );
 
-const PINNED_USE = new RegExp(
-  String.raw`(?<use>${REPOSITORY}/(?:shared-actions|workflows)/[^@\s]+)@(?<ref>[0-9a-f]{40})`,
-  "gu",
-);
+const PINNED_USE = new RegExp(String.raw`(?<use>${KINDS}[^@\s]+)@(?<ref>[0-9a-f]{40})`, "gu");
 
 export const refsIn = (source: string): readonly string[] =>
   pipe(
