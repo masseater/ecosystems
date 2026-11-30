@@ -1,7 +1,7 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import { pluginsIn } from "#/entities/plugin/index.ts";
+import { SKILLS_END, SKILLS_START, pluginsIn } from "#/entities/plugin/index.ts";
 import type { Plugin, PluginSkill } from "#/entities/plugin/index.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
 import type { RuleName } from "#/shared/lib/problem.ts";
@@ -9,8 +9,6 @@ import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const RULE: RuleName = "readme-skills";
 const README_FILE = "README.md";
-const START_MARKER = "<!-- skills:generated -->";
-const END_MARKER = "<!-- /skills:generated -->";
 const FIRST_SENTENCE = /^[\s\S]*?(?:。|\.(?=\s|$))/u;
 const CALLED_SKILL = /`(?<name>[a-z0-9-]+:[a-z0-9-]+)`/u;
 const EMPTY = "";
@@ -66,16 +64,16 @@ const skillsTable = (skills: readonly PluginSkill[]): string =>
   pipe(skills, Arr.map(rowOf), Arr.getSomes, (rows) => [...HEADER, ...rows], Arr.join("\n"));
 
 const withSkillsTable = (readme: string, table: string): string => {
-  const block = `${START_MARKER}\n${table}\n${END_MARKER}`;
-  const start = Str.indexOf(START_MARKER)(readme);
-  const end = Str.indexOf(END_MARKER)(readme);
+  const block = `${SKILLS_START}\n${table}\n${SKILLS_END}`;
+  const start = Str.indexOf(SKILLS_START)(readme);
+  const end = Str.indexOf(SKILLS_END)(readme);
   return pipe(
     Option.all([start, end]),
     Option.filter(([from, to]) => to > from),
     Option.match({
       onNone: () => `${Str.trimEnd(readme)}\n\n## スキル\n\n${block}\n`,
       onSome: ([from, to]) =>
-        `${Str.slice(START, from)(readme)}${block}${Str.slice(to + END_MARKER.length)(readme)}`,
+        `${Str.slice(START, from)(readme)}${block}${Str.slice(to + SKILLS_END.length)(readme)}`,
     }),
   );
 };
@@ -93,7 +91,7 @@ const syncReadme = Effect.fn("syncReadme")(function* syncReadme({ directory, ski
   return [
     problem(
       file,
-      `The skills table between ${START_MARKER} and ${END_MARKER} is generated from the SKILL.md frontmatter of the plugin. msch rewrote it; commit the result.`,
+      `The skills table between ${SKILLS_START} and ${SKILLS_END} is generated from the SKILL.md frontmatter of the plugin. msch rewrote it; commit the result.`,
     ),
   ];
 });

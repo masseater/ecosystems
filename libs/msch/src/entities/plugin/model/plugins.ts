@@ -9,8 +9,15 @@ const PLUGIN_FILE = ".claude-plugin/plugin.json";
 const SKILLS_DIRECTORY = "skills";
 const SKILL_FILE = "SKILL.md";
 const CONCURRENCY = 16;
+const SEPARATOR = "/";
 
-const PluginManifest = Schema.fromJsonString(Schema.Struct({ name: Schema.String }));
+const PluginManifest = Schema.fromJsonString(
+  Schema.Struct({
+    name: Schema.String,
+    description: Schema.optionalKey(Schema.String),
+    version: Schema.optionalKey(Schema.Unknown),
+  }),
+);
 const decodeManifest = Schema.decodeUnknownOption(PluginManifest);
 
 export interface PluginSkill {
@@ -20,25 +27,40 @@ export interface PluginSkill {
   readonly file: string;
   readonly source: string;
   readonly frontmatter: Frontmatter;
+  readonly files: readonly string[];
 }
 
 export interface Plugin {
   readonly name: string;
   readonly directory: string;
+  readonly description: Option.Option<string>;
+  readonly versioned: boolean;
+  readonly files: readonly string[];
   readonly skills: readonly PluginSkill[];
+}
+
+interface Scan {
+  readonly root: string;
+  readonly listed: readonly string[];
 }
 
 const bySkillName = Order.mapInput(Str.Order, ({ name }: PluginSkill) => name);
 
 const skillIn = Effect.fn("skillIn")(function* skillIn(
-  plugin: string,
-  skills: string,
+  scan: Scan,
+  { plugin, skills }: { readonly plugin: string; readonly skills: string },
   name: string,
 ) {
   const files = yield* RepositoryFiles;
   const directory = files.join(skills, name);
   const file = files.join(directory, SKILL_FILE);
   const source = yield* files.readFile(file);
+  const prefix = `${files.relative(scan.root, directory)}${SEPARATOR}`;
+  const inside = pipe(
+    scan.listed,
+    Arr.filter(Str.startsWith(prefix)),
+    Arr.map((entry) => files.join(scan.root, entry)),
+  );
   return pipe(
     source,
     Option.flatMap((text) =>
@@ -51,32 +73,50 @@ const skillIn = Effect.fn("skillIn")(function* skillIn(
           file,
           source: text,
           frontmatter,
+          files: inside,
         })),
       ),
     ),
   );
 });
 
-const pluginAt = Effect.fn("pluginAt")(function* pluginAt(directory: string) {
+const filesUnder = Effect.fn("filesUnder")(function* filesUnder(scan: Scan, directory: string) {
   const files = yield* RepositoryFiles;
-  const manifest = yield* files.readFile(files.join(directory, PLUGIN_FILE));
-  const name = pipe(
-    manifest,
-    Option.flatMap(decodeManifest),
-    Option.map((decoded) => decoded.name),
-  );
-  if (Option.isNone(name)) {
-    return Option.none<Plugin>();
-  }
+  const prefix = `${files.relative(scan.root, directory)}${SEPARATOR}`;
+  return pipe(scan.listed, Arr.filter(Str.startsWith(prefix)), Arr.map(Str.slice(prefix.length)));
+});
+
+const skillsOf = Effect.fn("skillsOf")(function* skillsOf(
+  scan: Scan,
+  plugin: string,
+  directory: string,
+) {
+  const files = yield* RepositoryFiles;
   const skills = files.join(directory, SKILLS_DIRECTORY);
   const names = yield* files.readDirectory(skills);
-  const found = yield* Effect.forEach(names, (entry) => skillIn(name.value, skills, entry), {
+  const found = yield* Effect.forEach(names, (entry) => skillIn(scan, { plugin, skills }, entry), {
     concurrency: CONCURRENCY,
   });
+  return Arr.sort(Arr.getSomes(found), bySkillName);
+});
+
+const pluginAt = Effect.fn("pluginAt")(function* pluginAt(scan: Scan, directory: string) {
+  const files = yield* RepositoryFiles;
+  const manifest = yield* files.readFile(files.join(directory, PLUGIN_FILE));
+  const decoded = pipe(manifest, Option.flatMap(decodeManifest));
+  if (Option.isNone(decoded)) {
+    return Option.none<Plugin>();
+  }
+  const { name } = decoded.value;
+  const inside = yield* filesUnder(scan, directory);
+  const skills = yield* skillsOf(scan, name, directory);
   return Option.some<Plugin>({
-    name: name.value,
+    name,
     directory,
-    skills: Arr.sort(Arr.getSomes(found), bySkillName),
+    description: Option.fromUndefinedOr(decoded.value.description),
+    versioned: "version" in decoded.value,
+    files: inside,
+    skills,
   });
 });
 
@@ -84,10 +124,32 @@ const pluginAt = Effect.fn("pluginAt")(function* pluginAt(directory: string) {
 export const pluginsIn = Effect.fn("pluginsIn")(function* pluginsIn(root: string) {
   const files = yield* RepositoryFiles;
   const projects = yield* workspaceProjects(root);
+  const listed = yield* files.listedFiles(root);
   const found = yield* Effect.forEach(
     projects,
-    ({ directory }) => pluginAt(files.join(root, directory)),
+    ({ directory }) => pluginAt({ root, listed }, files.join(root, directory)),
     { concurrency: CONCURRENCY },
   );
   return Arr.getSomes(found);
 });
+
+const HYPHENATED = "-";
+const BACKTICK = "`";
+
+const namePattern = (skill: string): string =>
+  pipe(
+    Option.liftPredicate(skill, Str.includes(HYPHENATED)),
+    Option.match({
+      onNone: () => String.raw`${BACKTICK}${skill}${BACKTICK}(?!\]\()`,
+      onSome: () => String.raw`(?<![\w/.@#-])${skill}(?![\w/#-]|\.[a-z])`,
+    }),
+  );
+
+/** @internal */
+export const namesSkill =
+  (skill: string) =>
+  (text: string): boolean =>
+    new RegExp(namePattern(skill), "u").test(text);
+
+export const SKILLS_START = "<!-- skills:generated -->";
+export const SKILLS_END = "<!-- /skills:generated -->";
