@@ -58,21 +58,6 @@
             "statusMessage": "依存関係をインストール中"
           }
         ]
-      },
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "--use-env-proxy",
-              "${CLAUDE_PROJECT_DIR}/.claude/src/app/agent-gates/template-release.ts"
-            ],
-            "timeout": 10,
-            "statusMessage": "テンプレートの新しいリリースを確認中"
-          }
-        ]
       }
     ],
     "PostToolUse": [
