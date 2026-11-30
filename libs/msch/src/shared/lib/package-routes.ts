@@ -61,20 +61,6 @@ export const packageRoutes = Effect.fn("packageRoutes")(function* packageRoutes(
 });
 
 /** @internal */
-export const withPackageRoutes =
-  (root: string) =>
-  <Value, Failure, Requirements>(
-    effect: Effect.Effect<Value, Failure, Requirements>,
-  ): Effect.Effect<
-    Value,
-    Failure,
-    Requirements | Effect.Services<ReturnType<typeof packageRoutes>>
-  > =>
-    Effect.flatMap(packageRoutes(root), (routes) =>
-      Effect.provideService(effect, PackageRoutesOf, routes),
-    );
-
-/** @internal */
 export const isOwnPackage =
   ({ ownScopes }: PackageRoutes) =>
   (name: string): boolean =>

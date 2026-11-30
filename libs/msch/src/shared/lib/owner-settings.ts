@@ -88,25 +88,45 @@ const brokerOf = (configured: ConfiguredSettings["broker"]): Option.Option<Crede
   );
 };
 
+const packagesOf = ({
+  scope,
+  registry,
+}: NonNullable<ConfiguredSettings["packages"]>): Pick<
+  OwnerSettings,
+  "scope" | "publishRegistry"
+> => ({
+  scope: Option.match(Option.fromUndefinedOr(scope), {
+    onNone: () => DEFAULT_SETTINGS.scope,
+    onSome: scopeOf,
+  }),
+  publishRegistry: withTrailingSlash(registry ?? DEFAULT_SETTINGS.publishRegistry),
+});
+
+const installsOf = ({
+  registry,
+}: NonNullable<ConfiguredSettings["installs"]>): Pick<OwnerSettings, "installRegistry"> => ({
+  installRegistry: withTrailingSlash(registry ?? DEFAULT_SETTINGS.installRegistry),
+});
+
+const agentsOf = ({
+  marketplace: configured,
+  skills,
+}: NonNullable<ConfiguredSettings["agents"]>): Pick<OwnerSettings, "marketplace" | "skills"> => ({
+  marketplace: configured ?? DEFAULT_SETTINGS.marketplace,
+  skills: skills ?? DEFAULT_SETTINGS.skills,
+});
+
 export const settingsOf = (config: unknown): OwnerSettings =>
   pipe(
     decodeConfigured(config),
-    Option.map(({ msch }): OwnerSettings => ({
-      scope: pipe(
-        Option.fromUndefinedOr(msch.packages?.scope),
-        Option.map(scopeOf),
-        Option.getOrElse(() => DEFAULT_SETTINGS.scope),
-      ),
-      publishRegistry: withTrailingSlash(
-        msch.packages?.registry ?? DEFAULT_SETTINGS.publishRegistry,
-      ),
-      installRegistry: withTrailingSlash(
-        msch.installs?.registry ?? DEFAULT_SETTINGS.installRegistry,
-      ),
-      marketplace: msch.agents?.marketplace ?? DEFAULT_SETTINGS.marketplace,
-      skills: msch.agents?.skills ?? DEFAULT_SETTINGS.skills,
-      broker: brokerOf(msch.broker),
-    })),
+    Option.map(
+      ({ msch: { packages = {}, installs = {}, agents = {}, broker } }): OwnerSettings => ({
+        ...packagesOf(packages),
+        ...installsOf(installs),
+        ...agentsOf(agents),
+        broker: brokerOf(broker),
+      }),
+    ),
     Option.getOrElse(() => DEFAULT_SETTINGS),
   );
 
