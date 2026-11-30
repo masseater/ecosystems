@@ -33,7 +33,7 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
-      - uses: masseater/ecosystems/.github/shared-actions/verify@e4489d044394d552044bea8304cf4b497ab68b82
+      - uses: masseater/ecosystems/.github/shared-actions/verify@4db9e80cb536ecf90527dce43ffddda66a107859
         with:
           github-token: ${{ github.token }}
           full-history: "true"
@@ -49,7 +49,7 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e4489d044394d552044bea8304cf4b497ab68b82
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@4db9e80cb536ecf90527dce43ffddda66a107859
         with:
           github-token: ${{ github.token }}
 
