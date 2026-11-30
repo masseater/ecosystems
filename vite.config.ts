@@ -12,6 +12,31 @@ const workspace = await workspaceSettings({
 export default defineConfig({
   ...repositoryConfig({
     workspace,
+    overrides: [
+      {
+        files: [".github/shared-actions/**/*.ts"],
+        rules: {
+          "baseline-js/use-baseline": "off",
+          "effecttsgo/async-function": "off",
+          "effecttsgo/global-console": "off",
+          "effecttsgo/global-fetch": "off",
+          "effecttsgo/global-json": "off",
+          "effecttsgo/missing-pipeable-signature": "off",
+          "effecttsgo/node-builtin-import": "off",
+          "effecttsgo/prefer-effect-array": "off",
+          "effecttsgo/prefer-effect-record": "off",
+          "effecttsgo/prefer-effect-string": "off",
+          "effecttsgo/process-env": "off",
+          "eslint/no-console": "off",
+          "eslint/no-undefined": "off",
+          "import/no-relative-parent-imports": "off",
+          "node/no-process-env": "off",
+          "node/no-sync": "off",
+          "oxc/no-async-await": "off",
+          "unicorn/no-process-exit": "off",
+        },
+      },
+    ],
     secrets: {
       lines: [],
       paths: [
@@ -47,6 +72,13 @@ export default defineConfig({
       remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
     },
   }),
+  test: {
+    projects: [
+      ...workspace.testProjects,
+      { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
+    ],
+    passWithNoTests: true,
+  },
   skills: {
     "artouc/stop-describe-ui": {
       commit: "251a859f6e40645030e1ae69fa4b501c851eac9c",
