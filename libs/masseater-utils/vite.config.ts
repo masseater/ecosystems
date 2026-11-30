@@ -38,7 +38,7 @@ export default defineConfig({
       ...common,
       entry: { "plugin-kit": "src/app/plugin-kit.ts" },
       platform: "node",
-      deps: { alwaysBundle: ["effect"] },
+      deps: { alwaysBundle: [/^effect(?:\/|$)/u] },
       publint: { strict: true },
       dts: true,
     },
