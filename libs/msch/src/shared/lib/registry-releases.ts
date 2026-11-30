@@ -3,8 +3,8 @@ import { HttpClientResponse } from "effect/http";
 import type { HttpClient, HttpClientError } from "effect/http";
 
 import { fetched, publicLookup } from "./lookup.ts";
+import { PackageRoutesOf, packageLookup } from "./package-routes.ts";
 
-const NPM = "https://registry.npmjs.org/";
 const CRATES = "https://crates.io/api/v1/crates/";
 
 const DECLARING_SECTIONS = ["optionalDependencies", "peerDependencies", "dependencies"] as const;
@@ -54,7 +54,7 @@ const declaredBy = (version: NpmVersionType): Readonly<Record<string, string>> =
   );
 
 const npmRelease = (name: string): Effect.Effect<Release, LookupError, HttpClient.HttpClient> =>
-  fetched(publicLookup(`${NPM}${Str.replace("/", "%2f")(name)}`)).pipe(
+  Effect.flatMap(PackageRoutesOf, (routes) => fetched(packageLookup(routes)(name))).pipe(
     Effect.flatMap(HttpClientResponse.schemaBodyJson(NpmPackument)),
     Effect.map(({ "dist-tags": tags, versions }) => ({
       versions: Rec.keys(versions),

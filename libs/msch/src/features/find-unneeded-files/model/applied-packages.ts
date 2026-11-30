@@ -5,6 +5,7 @@ import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe
 
 import { readManifest } from "#/entities/package/index.ts";
 import { workspaceDirectories } from "#/entities/workspace/index.ts";
+import { scopeOfName } from "#/shared/lib/owner-settings.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { isScannedText, listedFiles, scanText } from "#/shared/lib/scanned-files.ts";
@@ -17,7 +18,7 @@ export interface AppliedPackage {
 }
 
 const MSCH = "@r_masseater/msch";
-const SCOPE = "@r_masseater/";
+const SCOPE = Option.getOrElse(scopeOfName(MSCH), () => MSCH);
 const RULE: RuleName = "applied-package";
 const WORKSPACE_FILE = "pnpm-workspace.yaml";
 const NOT_FOUND = -1;

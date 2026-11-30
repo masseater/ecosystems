@@ -13,6 +13,7 @@ import {
 } from "effect";
 
 import { goesToNpm } from "./manifest.ts";
+import { publishRegistry, registryFlags } from "./registry.ts";
 
 const WORKSPACE_PROTOCOL = "workspace:";
 const READ_CONCURRENCY = 8;
@@ -27,8 +28,14 @@ export interface Published {
 }
 
 /** @internal */
-export const onNpm = ({ directory, name, version }: Published): ReturnType<typeof succeeds> =>
-  succeeds({ command: "npm", args: ["view", `${name}@${version}`, "version"], cwd: directory });
+export const onNpm = ({ directory, name, version }: Published) =>
+  Effect.flatMap(publishRegistry, (registry) =>
+    succeeds({
+      command: "npm",
+      args: ["view", `${name}@${version}`, "version", ...registryFlags(registry)],
+      cwd: directory,
+    }),
+  );
 
 const taggedError = Schema.TaggedError;
 
