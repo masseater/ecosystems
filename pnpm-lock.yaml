@@ -268,8 +268,8 @@ catalogs:
       specifier: 0.6.6
       version: 0.6.6
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.24.0
-      version: 0.24.0
+      specifier: 0.24.1
+      version: 0.24.1
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -1080,7 +1080,7 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.24.0(8ce22d7b6c81c8d13e1e4c27586e5b53)
+        version: 0.24.1(8ce22d7b6c81c8d13e1e4c27586e5b53)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1171,7 +1171,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.24.0(8ce22d7b6c81c8d13e1e4c27586e5b53)
+        version: 0.24.1(8ce22d7b6c81c8d13e1e4c27586e5b53)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1354,7 +1354,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.24.0(8ce22d7b6c81c8d13e1e4c27586e5b53)
+        version: 0.24.1(8ce22d7b6c81c8d13e1e4c27586e5b53)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1568,7 +1568,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.24.0(8ce22d7b6c81c8d13e1e4c27586e5b53)
+        version: 0.24.1(8ce22d7b6c81c8d13e1e4c27586e5b53)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -3758,8 +3758,8 @@ packages:
       effect: ^4.1.0
       tsrs: '>=7.1.0-beta.tsrs5'
 
-  '@r_masseater/vite-plus-adopt@0.24.0':
-    resolution: {integrity: sha512-OLL0zs5B4WHyCcZR4uQ3xdro9aVgI09Ncs62M12EPq18ejmI8CUOCkhJpaXhEJe1PjTuJC63OsH+23BoGPsrsw==}
+  '@r_masseater/vite-plus-adopt@0.24.1':
+    resolution: {integrity: sha512-Pe71DbltBekKrqOVwraPisDk6wvnYdDgzwlKonIOJJVTDUpsjJy4KlFgDFzHcG5FLoJR5ZH3NsbYeI4T4cwGsg==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10154,7 +10154,7 @@ snapshots:
       effect: 4.1.7
       tsrs: 7.1.0-beta.tsrs5
 
-  '@r_masseater/vite-plus-adopt@0.24.0(8ce22d7b6c81c8d13e1e4c27586e5b53)':
+  '@r_masseater/vite-plus-adopt@0.24.1(8ce22d7b6c81c8d13e1e4c27586e5b53)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
