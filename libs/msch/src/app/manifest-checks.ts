@@ -5,6 +5,7 @@ import { checkExactVersions } from "#/features/check-exact-versions/index.ts";
 import { checkPackSettings } from "#/features/check-pack-settings/index.ts";
 import { checkPluginMarketplace } from "#/features/check-plugin-marketplace/index.ts";
 import { checkPublishedManifests } from "#/features/check-published-manifest/index.ts";
+import { checkReadmeSkills } from "#/features/check-readme-skills/index.ts";
 import { checkNodeVersion } from "#/features/check-runtime-version/index.ts";
 import { checkUnusedWorkspaces } from "#/features/check-unused-workspaces/index.ts";
 import { checkWorkspaceDescriptions } from "#/features/check-workspace-descriptions/index.ts";
@@ -24,6 +25,7 @@ export const checkManifests = Effect.fn("checkManifests")(function* checkManifes
       checkEffectDiagnostics(root),
       checkWorkspaceDescriptions(root),
       checkPluginMarketplace(root),
+      checkReadmeSkills(root),
     ],
     { concurrency: "unbounded" },
   );
