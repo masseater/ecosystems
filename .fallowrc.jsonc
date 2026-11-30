@@ -25,7 +25,7 @@
       ],
     },
   ],
-  "ignoreDependencies": ["@effect/language-service", "fallow-similar-code", "oxlint-tsgolint"],
+  "ignoreDependencies": ["@effect/language-service", "oxlint-tsgolint"],
   "workspaces": {
     "settings": {
       "libs/song-format": {

@@ -17,7 +17,6 @@
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "fallow": "catalog:stack",
-    "fallow-similar-code": "catalog:stack",
     "fallow-type-aware": "catalog:stack",
     "oxlint-tsgolint": "catalog:",
     "tsrs": "catalog:stack",
