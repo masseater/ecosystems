@@ -40,8 +40,6 @@ export const uncatalogedDependencies = Effect.fn("uncatalogedDependencies")(
   function* uncatalogedDependencies(root: string) {
     const files = yield* RepositoryFiles;
     const projects = yield* workspaceProjects(root);
-    // A plugin installed from git keeps exact versions, because Claude Code installs it with bun
-    // and no catalog. A plugin published to npm is installed from its packed manifest, so it uses the catalog.
     const installed = yield* pipe(
       projects,
       Effect.filter(({ directory, published }) =>
