@@ -18,10 +18,25 @@ export interface AppliedPackage {
 
 const MSCH = "@r_masseater/msch";
 const SCOPE = Option.getOrElse(scopeOfName(MSCH), () => MSCH);
+const PLUGIN_KEYWORDS = ["oxlint-plugin", "textlint-rule"] as const;
 const RULE: RuleName = "applied-package";
 const WORKSPACE_FILE = "pnpm-workspace.yaml";
 const NOT_FOUND = -1;
 const SEPARATOR = "/";
+
+/** @internal */
+export const isApplied = ({
+  bins,
+  keywords,
+}: {
+  readonly bins: readonly string[];
+  readonly keywords: readonly string[];
+}): boolean =>
+  Arr.isReadonlyArrayNonEmpty(bins) ||
+  pipe(
+    keywords,
+    Arr.some((keyword) => Arr.contains(PLUGIN_KEYWORDS, keyword)),
+  );
 
 const BY_LENGTH = Order.mapInput(Order.Number, (text: string) => text.length);
 
@@ -33,19 +48,19 @@ const declaredNames = (manifest: PackageJson): readonly string[] =>
 
 const installedPackage = Effect.fn("installedPackage")(function* installedPackage(name: string) {
   const manifest = yield* installedManifest(name, import.meta.url);
-  return {
-    name,
-    bins: pipe(
-      manifest,
-      Option.map((found) =>
-        pipe(
-          binEntriesOf({ ...found, name }),
-          Arr.map(([command]) => command),
-        ),
+  return pipe(
+    manifest,
+    Option.map((found) => ({
+      name,
+      bins: pipe(
+        binEntriesOf({ ...found, name }),
+        Arr.map(([command]) => command),
       ),
-      Option.getOrElse((): readonly string[] => []),
-    ),
-  };
+      keywords: found.keywords ?? [],
+    })),
+    Option.filter(isApplied),
+    Option.map(({ name: applied, bins }): AppliedPackage => ({ name: applied, bins })),
+  );
 });
 
 const appliedByMsch = Effect.fn("appliedByMsch")(function* appliedByMsch() {
@@ -59,7 +74,8 @@ const appliedByMsch = Effect.fn("appliedByMsch")(function* appliedByMsch() {
     Option.getOrElse((): readonly string[] => []),
     Arr.filter(Str.startsWith(SCOPE)),
   );
-  return yield* Effect.forEach(names, installedPackage, { concurrency: 1 });
+  const found = yield* Effect.forEach(names, installedPackage, { concurrency: 1 });
+  return Arr.getSomes(found);
 });
 
 const problemAt =

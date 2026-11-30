@@ -6,7 +6,7 @@ import { sortProblems } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
-import { appliedPackageProblems } from "./applied-packages.ts";
+import { appliedPackageProblems, isApplied } from "./applied-packages.ts";
 
 const ADOPT = "@r_masseater/vite-plus-adopt";
 const RULES = "@r_masseater/oxlint-typed-rules";
@@ -65,4 +65,15 @@ layer(fixtureLayer)("applied packages", (it) => {
     () => flagsDirectUseBesideMsch,
   );
   it.effect("leaves a workspace without msch alone", () => passesWithoutMsch);
+});
+
+layer(fixtureLayer)("applied package names", (it) => {
+  it.effect("applies what msch runs or hands to a linter, not a library consumers import", () =>
+    Effect.sync(() => {
+      expect(isApplied({ bins: ["vpa"], keywords: [] })).toBe(true);
+      expect(isApplied({ bins: [], keywords: ["oxlint-plugin"] })).toBe(true);
+      expect(isApplied({ bins: [], keywords: ["textlint-rule"] })).toBe(true);
+      expect(isApplied({ bins: [], keywords: ["effect", "tracing"] })).toBe(false);
+    }),
+  );
 });
