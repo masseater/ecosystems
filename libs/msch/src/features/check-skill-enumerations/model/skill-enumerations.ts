@@ -6,7 +6,7 @@ import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { enumerationSignals } from "./enumeration-signals.ts";
-import type { Finding } from "./enumeration-signals.ts";
+import type { Signal } from "./enumeration-signals.ts";
 
 const RULE: RuleName = "skill-enumeration";
 const FIRST = 1;
@@ -26,7 +26,7 @@ const problemsIn = Effect.fn("problemsIn")(function* problemsIn(
   return pipe(
     text,
     Option.map((source) => enumerationSignals(entities)(name, source)),
-    Option.getOrElse((): readonly Finding[] => []),
+    Option.getOrElse((): readonly Signal[] => []),
     Arr.map(({ line, reason }): Problem => position(file, { line, column: FIRST }, reason)),
   );
 });

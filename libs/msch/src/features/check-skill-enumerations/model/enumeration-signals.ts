@@ -15,7 +15,7 @@ const ARRAY = /\[(?<elements>[^[\]{}]*)\]/gu;
 const ELEMENT_SEPARATOR = /,(?![^()]*\))/u;
 const MARKDOWN = ".md";
 
-export interface Finding {
+export interface Signal {
   readonly line: number;
   readonly reason: string;
 }
@@ -45,7 +45,7 @@ const insideGenerated = (lines: readonly string[]): readonly boolean[] =>
     Arr.zipWith(lines, (open, line) => open || Str.includes(SKILLS_END)(line)),
   );
 
-const namesPerLine = (lines: readonly string[], entities: readonly string[]): readonly Finding[] =>
+const namesPerLine = (lines: readonly string[], entities: readonly string[]): readonly Signal[] =>
   pipe(
     lines,
     Arr.flatMap((line, index) => {
@@ -55,7 +55,7 @@ const namesPerLine = (lines: readonly string[], entities: readonly string[]): re
       );
       return pipe(
         Option.liftPredicate(named, (found) => found.length > MOST_NAMES_IN_A_LINE),
-        Option.map((found): Finding => ({
+        Option.map((found): Signal => ({
           line: lineNumberOf(index),
           reason: `names ${String(found.length)} skills or plugins in one line (${Arr.join(found, ", ")}); derive the set from the directories or the frontmatter instead`,
         })),
@@ -70,7 +70,7 @@ const startsWithEntity = (line: string, entities: readonly string[]): boolean =>
     Option.exists((name) => Arr.contains(entities, name)),
   );
 
-const rowRuns = (lines: readonly string[], entities: readonly string[]): readonly Finding[] => {
+const rowRuns = (lines: readonly string[], entities: readonly string[]): readonly Signal[] => {
   const runs = pipe(
     lines,
     Arr.scan(NONE, (run, line) =>
@@ -86,7 +86,7 @@ const rowRuns = (lines: readonly string[], entities: readonly string[]): readonl
     Arr.flatMap((run, index) =>
       pipe(
         Option.liftPredicate(index, () => run === LONGEST_ROW_RUN + FIRST),
-        Option.map((at): Finding => ({
+        Option.map((at): Signal => ({
           line: lineNumberOf(at),
           reason: `${String(LONGEST_ROW_RUN + FIRST)} or more rows in a row each start with a skill or plugin name; that table or list grows with every skill, so derive it`,
         })),
@@ -96,7 +96,7 @@ const rowRuns = (lines: readonly string[], entities: readonly string[]): readonl
   );
 };
 
-const repeatedFlags = (lines: readonly string[]): readonly Finding[] =>
+const repeatedFlags = (lines: readonly string[]): readonly Signal[] =>
   pipe(
     lines,
     Arr.flatMap((line, index) => {
@@ -122,7 +122,7 @@ const repeatedFlags = (lines: readonly string[]): readonly Finding[] =>
             ] as const,
         ),
         Arr.filter(([, values]) => values.length > MOST_VALUES_FOR_A_FLAG),
-        Arr.map(([flag, values]): Finding => ({
+        Arr.map(([flag, values]): Signal => ({
           line: lineNumberOf(index),
           reason: `${flag} is given ${String(values.length)} different values by hand (${Arr.join(values, ", ")}); take the values from where they are defined`,
         })),
@@ -130,7 +130,7 @@ const repeatedFlags = (lines: readonly string[]): readonly Finding[] =>
     }),
   );
 
-const namesInArrays = (text: string, entities: readonly string[]): readonly Finding[] =>
+const namesInArrays = (text: string, entities: readonly string[]): readonly Signal[] =>
   pipe(
     Arr.fromIterable(Str.matchAll(ARRAY)(text)),
     Arr.flatMap((array) => {
@@ -150,7 +150,7 @@ const namesInArrays = (text: string, entities: readonly string[]): readonly Find
       );
       return pipe(
         Option.liftPredicate(named, (found) => found.length > MOST_NAMES_IN_A_LINE),
-        Option.map((found): Finding => ({
+        Option.map((found): Signal => ({
           line: lineNumberOf(Str.split("\n")(Str.slice(NONE, array.index)(text)).length - FIRST),
           reason: `an array lists ${String(found.length)} skills or plugins by name; read the directories instead`,
         })),
@@ -177,7 +177,7 @@ const proseOf = (lines: readonly string[]): readonly string[] => {
 /** @internal */
 export const enumerationSignals =
   (entities: readonly string[]) =>
-  (file: string, text: string): readonly Finding[] => {
+  (file: string, text: string): readonly Signal[] => {
     const lines = Str.split("\n")(text);
     const prose = proseOf(lines);
     return pipe(
