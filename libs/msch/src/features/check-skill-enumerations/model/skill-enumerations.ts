@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { pluginsIn } from "#/entities/plugin/index.ts";
+import { pluginsIn } from "#/entities/workspace/index.ts";
 import { problemAtPosition } from "#/shared/lib/problem.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";

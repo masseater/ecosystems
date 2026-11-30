@@ -1,9 +1,10 @@
 import { Array as Arr, Effect, Option, Order, Schema, String as Str, pipe } from "effect";
 
-import { workspaceProjects } from "#/entities/workspace/index.ts";
 import { splitFrontmatter } from "#/shared/lib/frontmatter.ts";
 import type { Frontmatter } from "#/shared/lib/frontmatter.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+
+import { workspaceProjects } from "./workspace-projects.ts";
 
 const PLUGIN_FILE = ".claude-plugin/plugin.json";
 const SKILLS_DIRECTORY = "skills";

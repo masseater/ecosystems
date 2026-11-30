@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { pluginsIn } from "#/entities/plugin/index.ts";
-import type { Plugin } from "#/entities/plugin/index.ts";
+import { pluginsIn } from "#/entities/workspace/index.ts";
+import type { Plugin } from "#/entities/workspace/index.ts";
 import { splitFrontmatter } from "#/shared/lib/frontmatter.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";

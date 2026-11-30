@@ -1,8 +1,8 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { namesSkill, pluginsIn } from "#/entities/plugin/index.ts";
-import type { PluginSkill } from "#/entities/plugin/index.ts";
+import { namesSkill, pluginsIn } from "#/entities/workspace/index.ts";
+import type { PluginSkill } from "#/entities/workspace/index.ts";
 import { FRONTMATTER } from "#/shared/lib/frontmatter.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";

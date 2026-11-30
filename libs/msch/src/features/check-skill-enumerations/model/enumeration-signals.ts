@@ -1,7 +1,7 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { SKILLS_END, SKILLS_START, namesSkill } from "#/entities/plugin/index.ts";
+import { SKILLS_END, SKILLS_START, namesSkill } from "#/entities/workspace/index.ts";
 
 const MOST_NAMES_IN_A_LINE = 3;
 const LONGEST_ROW_RUN = 4;
