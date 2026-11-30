@@ -100,7 +100,7 @@ pub struct ModelInfo {
     /// Regularization coefficient used during training.
     pub regularization: f64,
     /// Regularization type used during training: `l1`, `l2` or `elasticnet`
-    /// (#1272). Absent from a `model_info` that `lindera export` wrote before
+    /// (#1272). Absent from a `model_info` that `lindera dictionary export` wrote before
     /// it recorded the type, and then left out when the metadata is written
     /// again.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -123,8 +123,8 @@ pub struct Metadata {
     #[serde(default = "legacy_format_version")]
     pub format_version: u32,
     /// Version of Lindera that built the dictionary directory this metadata
-    /// was written into, such as `7.0.0` (#1303). `lindera list` shows it,
-    /// and `lindera download` downloads a dictionary again when it differs
+    /// was written into, such as `7.0.0` (#1303). `lindera dictionary list` shows it,
+    /// and `lindera dictionary download` downloads a dictionary again when it differs
     /// from the CLI's version.
     ///
     /// Absent from source `metadata.json` files and from dictionaries built
@@ -140,6 +140,18 @@ pub struct Metadata {
     pub default_field_value: String,   // Default value for fields in simple user dictionary
     pub flexible_csv: bool,            // Handle CSV columns flexibly
     pub skip_invalid_cost_or_id: bool, // Skip invalid cost or ID
+    /// Skip the rows of the lexicon CSV files that are not text in
+    /// `encoding`, with a warning that names the file and the line (#1466).
+    /// Without it, such a row fails the build of a UTF-8 dictionary, and
+    /// for another encoding the bytes without a character become U+FFFD.
+    /// mecab-jumandic sets it: six rows of its `AuxV.csv` end a character
+    /// after two of its three bytes, in the release itself. Optional and
+    /// `false` by default, which is right for a source without such rows:
+    /// a wrong `encoding` of a UTF-8 source then fails the build instead of
+    /// dropping rows. Omitted from the file when `false`, so existing
+    /// `metadata.json` files stay byte-identical.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skip_invalid_encoding: bool,
     /// Reorder connection-cost context IDs by frequency at build time so that
     /// frequently-used connection-matrix cells cluster in cache. Optional and
     /// defaults to `false`; when `false` the field is omitted from `metadata.json`
@@ -226,7 +238,8 @@ impl Default for Metadata {
 
 impl Metadata {
     /// Creates metadata for a dictionary in the current on-disk format, with
-    /// `lindera_version` and every optional setting (`connection_id_mapping`,
+    /// `lindera_version` and every optional setting (`skip_invalid_encoding`,
+    /// `connection_id_mapping`,
     /// `context_id_map`, `model_info`, `space_penalty`, `skip_whitespace`)
     /// left unset, and `char_def_format` and `lexicon_format` at MeCab's.
     ///
@@ -272,6 +285,7 @@ impl Metadata {
             name,
             flexible_csv,
             skip_invalid_cost_or_id,
+            skip_invalid_encoding: false,
             connection_id_mapping: false,
             context_id_map: None,
             user_dictionary_schema: userdic_schema,
@@ -322,7 +336,7 @@ impl Metadata {
         }
 
         let hint = if self.format_version < DICTIONARY_FORMAT_VERSION {
-            "rebuild it with `lindera build`, or download a matching prebuilt dictionary with `lindera download`"
+            "rebuild it with `lindera dictionary build`, or download a matching prebuilt dictionary with `lindera dictionary download`"
         } else {
             "upgrade Lindera to a version that understands this dictionary"
         };
@@ -529,7 +543,7 @@ mod tests {
 
         let err = metadata.validate_format_version().unwrap_err().to_string();
         assert!(err.contains("ipadic"), "{err}");
-        assert!(err.contains("lindera build"), "{err}");
+        assert!(err.contains("lindera dictionary build"), "{err}");
     }
 
     #[test]
@@ -646,7 +660,7 @@ mod tests {
     /// `normalize_details`, which was removed (#1106). Every way Lindera and
     /// its bindings read the file ignores the field: `Metadata::load` (built
     /// dictionaries, WASM), `serde_json::from_str` (the bindings'
-    /// `from_json_file`) and `serde_json::from_reader` (`lindera build`).
+    /// `from_json_file`) and `serde_json::from_reader` (`lindera dictionary build`).
     /// Writing the metadata back drops the field.
     #[test]
     fn metadata_json_with_the_removed_normalize_details_field_loads() {

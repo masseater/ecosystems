@@ -15,6 +15,13 @@ use tar::Archive;
 use ureq::Agent;
 use ureq::tls::{RootCerts, TlsConfig};
 
+use crate::LinderaResult;
+use crate::builder::DictionaryBuilder;
+use crate::dictionary::metadata::{DICTIONARY_FORMAT_VERSION, Metadata};
+use crate::error::LinderaErrorKind;
+
+mod published_file;
+
 /// Trusts the platform's certificate store (and `SSL_CERT_FILE`) instead of
 /// only the bundled webpki roots, so downloads work behind a TLS-inspecting
 /// proxy.
@@ -24,10 +31,7 @@ fn platform_tls() -> TlsConfig {
         .build()
 }
 
-use crate::LinderaResult;
-use crate::builder::DictionaryBuilder;
-use crate::dictionary::metadata::{DICTIONARY_FORMAT_VERSION, Metadata};
-use crate::error::LinderaErrorKind;
+pub use published_file::{PublishedFile, build_embedded_file};
 
 const MAX_ROUND: usize = 3;
 
@@ -551,7 +555,7 @@ fn cache_dir_unless_docs_rs(cache_dir: Option<OsString>, docs_rs: bool) -> Optio
 /// [`CONTEXT_ID_FREQ_FILE`], when `connection_id_mapping` is enabled.
 ///
 /// Only the build scripts read it ([`fetch_for`]): [`DictionaryBuilder`]
-/// reads no environment variable, so `lindera build` takes the histogram from
+/// reads no environment variable, so `lindera dictionary build` takes the histogram from
 /// its `--context-id-freq` option alone (#1308).
 const CONTEXT_ID_FREQ_FILE_ENV: &str = "LINDERA_BUILD_CONTEXT_ID_FREQ_FILE";
 
@@ -2437,7 +2441,7 @@ fn report_export(entry: &Path, dest: &Path, export: &Export) {
 /// `output_dir` (#1336).
 ///
 /// The archive is a `.zip`, as a release puts it on the page of its version
-/// for `lindera download` and the published crates pin it (#1362), or a
+/// for `lindera dictionary download` and the published crates pin it (#1362), or a
 /// `.tar.gz`; the extension of `url` says which, before anything is
 /// downloaded. Nothing reaches `output_dir` unless the archive has the pinned
 /// SHA-256 and holds a directory named `key` with every file that
@@ -4109,7 +4113,7 @@ mod tests {
     /// # Returns
     ///
     /// The server's base URL and the number of requests it has answered.
-    fn serve(status: u16, body: Vec<u8>) -> (String, Arc<AtomicUsize>) {
+    pub(super) fn serve(status: u16, body: Vec<u8>) -> (String, Arc<AtomicUsize>) {
         let (base, requests, _) = serve_and_record(status, body);
         (base, requests)
     }
