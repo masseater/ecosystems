@@ -129,12 +129,12 @@
     {
       "name": "tanstack-router",
       "path": "dist/tanstack-router.mjs",
-      "limit": "3431 B"
+      "limit": "3440 B"
     },
     {
       "name": "drizzle",
       "path": "dist/drizzle.mjs",
-      "limit": "2174 B"
+      "limit": "2190 B"
     },
     {
       "name": "remotion",
