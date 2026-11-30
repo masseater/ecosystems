@@ -22,7 +22,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "gh-intel/sisakulint": {
-    version: "0.4.0",
+    version: "0.4.1",
     assets: {
       "darwin-arm64": "sisakulint_{version}_darwin_arm64.tar.gz",
       "darwin-x64": "sisakulint_{version}_darwin_amd64.tar.gz",

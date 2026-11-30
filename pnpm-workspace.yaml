@@ -31,7 +31,7 @@ catalog:
   "@opentelemetry/sdk-node": 0.301.2
   wordnet-db: 3.1.14
   miniflare: 4.20260730.0
-  tonal: 6.15.0
+  tonal: 6.16.0
   "@material-symbols/svg-400": 0.49.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   midi-file: 1.2.4
@@ -67,7 +67,7 @@ catalog:
   publint: 0.3.25
   htmlparser2: 12.0.0
   "@vscode/tree-sitter-wasm": 0.3.1
-  sql-parser-cst: 0.45.2
+  sql-parser-cst: 0.46.0
   toml-eslint-parser: 1.0.3
   dockerfile-ast: 0.7.1
   domhandler: 6.0.1
@@ -90,7 +90,7 @@ catalog:
   "@typescript-eslint/utils": 8.74.0
   combinate: 1.1.11
   dedent: 1.7.2
-  eslint: 10.15.0
+  eslint: 10.16.0
   eslint-plugin-drizzle: 0.2.3
   "@andrewbranch/untar.js": 1.0.4
   "@commitlint/format": 21.2.3
@@ -134,8 +134,8 @@ catalogs:
     "@effect/tsgo": 0.74.1
     effect: 4.1.7
     fallow: 3.49.0
-    fallow-type-aware: 3.49.0
-    fallow-similar-code: 3.49.0
+    fallow-type-aware: 3.50.0
+    fallow-similar-code: 3.50.0
     tsrs: 7.1.0-beta.tsrs5
     typescript: 7.1.0-dev.20261127.1
     vite-plus: 1.8.0
