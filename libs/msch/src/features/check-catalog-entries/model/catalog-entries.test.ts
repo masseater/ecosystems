@@ -46,6 +46,23 @@ const acceptsPruneSettingsThatAreOn = Effect.gen(function* acceptsPruneSettingsT
   expect(problems).toStrictEqual([]);
 });
 
+const PLUGINS: Readonly<Record<string, string>> = {
+  "libs/plugin/package.json": lines([
+    "{",
+    '  "private": true,',
+    '  "dependencies": { "kit": "0.1.0" }',
+    "}",
+  ]),
+  "libs/plugin/.claude-plugin/plugin.json": "{}\n",
+  "libs/npm-plugin/package.json": lines([
+    "{",
+    '  "name": "npm-plugin",',
+    '  "dependencies": { "kit": "0.1.0" }',
+    "}",
+  ]),
+  "libs/npm-plugin/.claude-plugin/plugin.json": "{}\n",
+};
+
 const flagsDependenciesWrittenOutsideTheCatalog = Effect.gen(
   function* flagsDependenciesWrittenOutsideTheCatalog() {
     const repositoryFiles = yield* RepositoryFiles;
@@ -72,20 +89,7 @@ const flagsDependenciesWrittenOutsideTheCatalog = Effect.gen(
         "}",
       ]),
       "docs/package.json": lines(["{", '  "dependencies": { "outside": "1.0.0" }', "}"]),
-      "libs/plugin/package.json": lines([
-        "{",
-        '  "private": true,',
-        '  "dependencies": { "kit": "0.1.0" }',
-        "}",
-      ]),
-      "libs/plugin/.claude-plugin/plugin.json": "{}\n",
-      "libs/npm-plugin/package.json": lines([
-        "{",
-        '  "name": "npm-plugin",',
-        '  "dependencies": { "kit": "0.1.0" }',
-        "}",
-      ]),
-      "libs/npm-plugin/.claude-plugin/plugin.json": "{}\n",
+      ...PLUGINS,
     });
     const problems = yield* checkCatalogEntries(root);
     expect(
