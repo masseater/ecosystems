@@ -48,8 +48,14 @@ const scalarValue = (value: Scalar): AnyValueInit =>
     Match.orElse(numberValue),
   );
 
-const arrayValue = (values: readonly Scalar[]): AnyValueInit => ({
-  value: { case: "arrayValue", value: { values: pipe(values, Array.map(scalarValue)) } },
+const elementValue = (value: Scalar | null): AnyValueInit =>
+  Match.value(value).pipe(
+    Match.when(Predicate.isNull, (): AnyValueInit => ({})),
+    Match.orElse(scalarValue),
+  );
+
+const arrayValue = (values: readonly (Scalar | null)[]): AnyValueInit => ({
+  value: { case: "arrayValue", value: { values: pipe(values, Array.map(elementValue)) } },
 });
 
 const anyValue = (attribute: Attribute): AnyValueInit =>
