@@ -3,7 +3,7 @@ import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
 import { manifestSpecifiers, manifestPattern, offsetIn } from "#/entities/package/index.ts";
 import type { Specified } from "#/entities/package/index.ts";
-import { workspaceDirectories } from "#/entities/workspace/index.ts";
+import { workspaceProjects } from "#/entities/workspace/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { scanText } from "#/shared/lib/scanned-files.ts";
@@ -39,14 +39,17 @@ const problemsIn = (entry: Listed, source: string): readonly Problem[] =>
 export const uncatalogedDependencies = Effect.fn("uncatalogedDependencies")(
   function* uncatalogedDependencies(root: string) {
     const files = yield* RepositoryFiles;
-    const directories = yield* workspaceDirectories(root);
+    const projects = yield* workspaceProjects(root);
+    // A plugin installed from git keeps exact versions, because Claude Code installs it with bun
+    // and no catalog. A plugin published to npm is installed from its packed manifest, so it uses the catalog.
     const installed = yield* pipe(
-      directories,
-      Effect.filter((directory) =>
+      projects,
+      Effect.filter(({ directory, published }) =>
         files
           .exists(files.join(root, directory, PLUGIN_MANIFEST))
-          .pipe(Effect.map((found) => !found)),
+          .pipe(Effect.map((found) => published || !found)),
       ),
+      Effect.map(Arr.map(({ directory }) => directory)),
     );
     const listed = pipe(
       [ROOT_DIRECTORY, ...installed],
