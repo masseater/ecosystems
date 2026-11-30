@@ -24,13 +24,14 @@ const WORKSPACE_FILE = "pnpm-workspace.yaml";
 const NOT_FOUND = -1;
 const SEPARATOR = "/";
 
-interface Installed {
+/** @internal */
+export const isApplied = ({
+  bins,
+  keywords,
+}: {
   readonly bins: readonly string[];
   readonly keywords: readonly string[];
-}
-
-/** @internal */
-export const isApplied = ({ bins, keywords }: Installed): boolean =>
+}): boolean =>
   Arr.isReadonlyArrayNonEmpty(bins) ||
   pipe(
     keywords,
