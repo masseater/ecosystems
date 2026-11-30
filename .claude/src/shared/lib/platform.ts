@@ -1,5 +1,5 @@
 import { Context } from "effect";
-import type { Effect, Option, Schema } from "effect";
+import type { Effect } from "effect";
 
 export type Sink = "stdout" | "stderr";
 
@@ -13,14 +13,9 @@ export class HookPlatform extends Context.Service<
   HookPlatform,
   {
     readonly runCommand: (command: string, args: readonly string[]) => Effect.Effect<CommandResult>;
-    readonly getJson: <Codec extends Schema.Top>(
-      url: string,
-      schema: Codec,
-    ) => Effect.Effect<Option.Option<Codec["Type"]>, never, Codec["DecodingServices"]>;
     readonly readStdin: Effect.Effect<string>;
     readonly write: (sink: Sink, text: string) => Effect.Effect<void>;
     readonly exists: (file: string) => Effect.Effect<boolean>;
-    readonly readFile: (file: string) => Effect.Effect<Option.Option<string>>;
     readonly resolve: (...segments: readonly string[]) => string;
     readonly join: (...segments: readonly string[]) => string;
     readonly relative: (from: string, to: string) => string;

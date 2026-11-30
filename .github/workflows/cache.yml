@@ -33,7 +33,7 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
-      - uses: masseater/typescript-template/.github/actions/verify@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+      - uses: masseater/ecosystems/.github/shared-actions/verify@e4489d044394d552044bea8304cf4b497ab68b82
         with:
           github-token: ${{ github.token }}
           full-history: "true"
@@ -49,7 +49,7 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/typescript-template/.github/actions/ci-telemetry@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e4489d044394d552044bea8304cf4b497ab68b82
         with:
           github-token: ${{ github.token }}
 
@@ -59,6 +59,6 @@ jobs:
     permissions:
       actions: write
       contents: read
-    uses: masseater/typescript-template/.github/workflows/maintain-caches.yml@5e76f3a93f86e75256944671d89b5d0bca0ed0fd
+    uses: masseater/ecosystems/.github/workflows/maintain-caches.yml@e4489d044394d552044bea8304cf4b497ab68b82
     secrets:
       TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}

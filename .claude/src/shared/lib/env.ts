@@ -1,5 +1,4 @@
 import { runMainWith } from "@r_masseater/masseater-utils/node-main";
-import type { Option } from "effect";
 import {
   Array as Arr,
   Config,
@@ -13,7 +12,6 @@ import {
   Stdio,
   Stream,
 } from "effect";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { HookPlatform } from "./platform.ts";
@@ -35,7 +33,7 @@ class HookBlocked extends taggedError<HookBlocked, { readonly brand: unique symb
 
 const DATA_FIRST_ARITY = 2;
 
-export const projectDir = Config.String("CLAUDE_PROJECT_DIR").pipe(Config.withDefault("."));
+const projectDir = Config.String("CLAUDE_PROJECT_DIR").pipe(Config.withDefault("."));
 
 export const projectRoot = Effect.gen(function* projectRoot() {
   const platform = yield* HookPlatform;
@@ -114,7 +112,6 @@ const platformLayer = Layer.effect(
   HookPlatform,
   Effect.gen(function* platform() {
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const client = yield* HttpClient.HttpClient;
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const stdio = yield* Stdio.Stdio;
@@ -123,18 +120,9 @@ const platformLayer = Layer.effect(
         spawnCommand(command, args).pipe(
           Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
         ),
-      getJson: (url, schema) =>
-        client
-          .execute(HttpClientRequest.get(url, { acceptJson: true }))
-          .pipe(
-            Effect.flatMap(HttpClientResponse.filterStatusOk),
-            Effect.flatMap(HttpClientResponse.schemaBodyJson(schema)),
-            Effect.option,
-          ),
       readStdin: stdio.stdin.pipe(Stream.decodeText, Stream.mkString, Effect.orDie),
       write: (sink, text) => Stream.make(text).pipe(Stream.run(stdio[sink]()), Effect.orDie),
       exists: (file) => fs.exists(file).pipe(Effect.orDie),
-      readFile: (file) => fs.readFileString(file).pipe(Effect.option),
       resolve: (...segments) => path.resolve(...segments),
       join: (...segments) => path.join(...segments),
       relative: (from, to) => path.relative(from, to),
@@ -150,23 +138,6 @@ export const runCommand: {
   Effect.gen(function* run() {
     const platform = yield* HookPlatform;
     return yield* platform.runCommand(command, args);
-  }),
-);
-
-export const getJson: {
-  <Codec extends Schema.Top>(
-    schema: Codec,
-  ): (
-    url: string,
-  ) => Effect.Effect<Option.Option<Codec["Type"]>, never, HookPlatform | Codec["DecodingServices"]>;
-  <Codec extends Schema.Top>(
-    url: string,
-    schema: Codec,
-  ): Effect.Effect<Option.Option<Codec["Type"]>, never, HookPlatform | Codec["DecodingServices"]>;
-} = Fn.dual(DATA_FIRST_ARITY, <Codec extends Schema.Top>(url: string, schema: Codec) =>
-  Effect.gen(function* fetchJson() {
-    const platform = yield* HookPlatform;
-    return yield* platform.getJson(url, schema);
   }),
 );
 
