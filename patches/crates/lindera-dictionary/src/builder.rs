@@ -71,7 +71,7 @@ impl DictionaryBuilder {
     /// The builder does not read the environment: the dictionary crates' build
     /// scripts attach the file named by `LINDERA_BUILD_CONTEXT_ID_FREQ_FILE`
     /// with this method, in place of the bundled `context_id_freq.txt`, and
-    /// `lindera build` attaches the file of `--context-id-freq`.
+    /// `lindera dictionary build` attaches the file of `--context-id-freq`.
     ///
     /// # Arguments
     ///
@@ -437,6 +437,7 @@ impl DictionaryBuilder {
             .flexible_csv(self.metadata.flexible_csv)
             .encoding(self.metadata.encoding.clone())
             .skip_invalid_cost_or_id(self.metadata.skip_invalid_cost_or_id)
+            .skip_invalid_encoding(self.metadata.skip_invalid_encoding)
             .schema(self.metadata.dictionary_schema.clone())
             .lexicon_format(self.metadata.lexicon_format)
             .context_id_remap(remap)

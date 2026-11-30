@@ -51,4 +51,4 @@ debug = true
 strip = "none"
 
 [patch.crates-io]
-lindera-dictionary = { path = "patches/crates/lindera-dictionary" } # exit: crate:lindera-dictionary@>7.0.0
+lindera-dictionary = { path = "patches/crates/lindera-dictionary" } # exit: crate:lindera-dictionary@>7.1.0
