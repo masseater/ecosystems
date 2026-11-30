@@ -1406,9 +1406,6 @@ importers:
       '@pnpm/workspace.workspace-manifest-reader':
         specifier: 'catalog:'
         version: 1100.3.4
-      '@r_masseater/masseater-utils':
-        specifier: workspace:*
-        version: link:../masseater-utils
       '@textlint/config-loader':
         specifier: 'catalog:'
         version: 16.1.3(supports-color@10.2.2)
@@ -1449,6 +1446,9 @@ importers:
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m
+      '@r_masseater/masseater-utils':
+        specifier: workspace:*
+        version: link:../masseater-utils
       '@size-limit/file':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
