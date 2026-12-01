@@ -2,8 +2,8 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
 import type { WebhookEvent } from "#/app/presets/entities/workflow/index.ts";
 import type { Fail } from "#/app/presets/features/check-workflows/lib/workflow-rule.ts";
-import webhooks from "#/app/presets/shared/data/webhooks.json" with { type: "json" };
 import { quote, sortedQuotes } from "#/app/presets/shared/text/index.ts";
+import webhooks from "#/app/presets/shared/upstream/webhooks.json" with { type: "json" };
 
 import { checkExclusive } from "./filters.ts";
 

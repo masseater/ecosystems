@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import runners from "#/app/presets/shared/data/runners.json" with { type: "json" };
+import runners from "#/app/presets/shared/upstream/runners.json" with { type: "json" };
 
 interface Hosted {
   readonly label: string;

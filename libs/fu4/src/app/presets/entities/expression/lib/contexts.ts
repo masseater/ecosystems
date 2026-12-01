@@ -9,7 +9,7 @@ import {
   strict,
 } from "#/app/presets/entities/expression/model/types.ts";
 import type { ExprType } from "#/app/presets/entities/expression/model/types.ts";
-import contexts from "#/app/presets/shared/data/contexts.json" with { type: "json" };
+import contexts from "#/app/presets/shared/upstream/contexts.json" with { type: "json" };
 
 type Doc = string | { readonly [key: string]: Doc };
 
