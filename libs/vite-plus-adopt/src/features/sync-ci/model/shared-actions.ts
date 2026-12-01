@@ -25,8 +25,6 @@ export const CACHE_WORKFLOW = "cache.yml";
 export const DEFAULT_BRANCH_ONLY =
   "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)";
 
-export const REGISTRY_ACCESS = `\${{ secrets.TAKUMI_GUARD_TOKEN }}`;
-
 export const CACHE_WORKFLOW_SOURCE = Arr.join(
   [
     "name: cache",
@@ -44,9 +42,8 @@ export const CACHE_WORKFLOW_SOURCE = Arr.join(
     "    permissions:",
     "      actions: write",
     "      contents: read",
+    "      id-token: write",
     `    uses: ${pinned(MAINTAIN_WORKFLOW)}`,
-    "    secrets:",
-    `      TAKUMI_GUARD_TOKEN: ${REGISTRY_ACCESS}`,
     "",
   ],
   "\n",

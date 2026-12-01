@@ -1,5 +1,5 @@
 name: setup
-description: Install Vite+, Node.js, pnpm and the dependencies of the repository, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached. Everything it needs comes from the repository's own files, so a job calls it with no inputs
+description: Install Vite+, Node.js, pnpm and the dependencies of the repository, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached. Everything it needs comes from the repository's own files, so a job calls it with no inputs. The job needs the id-token write permission, because the install signs in to Takumi Guard with the job's OIDC token
 inputs:
   cache:
     description: Whether to restore the toolchain, the pnpm store, the pnpm metadata, the tools and the verified lockfile from the Actions cache. A job that builds what is released turns it off, so that nothing a cache holds reaches the release
@@ -13,11 +13,10 @@ inputs:
 runs:
   using: composite
   steps:
-    - if: ${{ env.TAKUMI_GUARD_TOKEN != '' }}
-      shell: bash
-      env:
-        TOKEN: ${{ env.TAKUMI_GUARD_TOKEN }}
-      run: printf '//npm.flatt.tech/:_authToken=%s\n' "$TOKEN" >> "$HOME/.npmrc"
+    - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
+      with:
+        bot-id: TAKUMI_GUARD_BOT_ID_PENDING
+        set-registry: "false"
     - id: lockfile-verified
       if: ${{ inputs.cache == 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

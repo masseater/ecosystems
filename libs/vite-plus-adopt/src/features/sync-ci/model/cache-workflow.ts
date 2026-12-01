@@ -1,12 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 import { isMap, parseDocument } from "yaml";
 
-import {
-  DEFAULT_BRANCH_ONLY,
-  MAINTAIN_WORKFLOW,
-  REGISTRY_ACCESS,
-  pinned,
-} from "./shared-actions.ts";
+import { DEFAULT_BRANCH_ONLY, MAINTAIN_WORKFLOW, pinned } from "./shared-actions.ts";
 import { applyEdits, endOf } from "./yaml-nodes.ts";
 
 const INDENT = "  ";
@@ -29,9 +24,8 @@ const jobText = (jobs: readonly string[]): string =>
       `${INDENT}${INDENT}permissions:`,
       `${INDENT}${INDENT}${INDENT}actions: write`,
       `${INDENT}${INDENT}${INDENT}contents: read`,
+      `${INDENT}${INDENT}${INDENT}id-token: write`,
       `${INDENT}${INDENT}uses: ${pinned(MAINTAIN_WORKFLOW)}`,
-      `${INDENT}${INDENT}secrets:`,
-      `${INDENT}${INDENT}${INDENT}TAKUMI_GUARD_TOKEN: ${REGISTRY_ACCESS}`,
     ],
     Arr.map((line) => `${line}\n`),
     Arr.join(""),

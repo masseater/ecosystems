@@ -70,9 +70,6 @@ const UP_TO_DATE_HEAD: readonly string[] = [
   "",
   "permissions: {}",
   "",
-  "env:",
-  `  TAKUMI_GUARD_TOKEN: \${{ secrets.TAKUMI_GUARD_TOKEN }}`,
-  "",
 ];
 
 const KONOMI_UP_TO_DATE = lines(
