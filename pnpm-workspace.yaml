@@ -130,7 +130,7 @@ catalog:
 catalogs:
   stack:
     "@alchemy.run/cloudflare": 2.0.0-beta.87
-    "@tanstack/react-start": 1.169.7
+    "@tanstack/react-start": 1.170.0
     alchemy: 2.0.0-beta.87
     elysia: 1.4.32
     "@effect/tsgo": 0.74.1
