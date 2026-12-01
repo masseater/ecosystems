@@ -499,8 +499,8 @@ catalogs:
       specifier: 1.0.3
       version: 1.0.3
     tonal:
-      specifier: 6.17.0
-      version: 6.17.0
+      specifier: 6.18.0
+      version: 6.18.0
     ts-content-mapper:
       specifier: 0.1.1
       version: 0.1.1
@@ -759,7 +759,7 @@ importers:
         version: 4.1.7
       tonal:
         specifier: 'catalog:'
-        version: 6.17.0
+        version: 6.18.0
       verovio:
         specifier: 'catalog:'
         version: 6.4.1
@@ -1294,7 +1294,7 @@ importers:
         version: 1.2.4
       tonal:
         specifier: 'catalog:'
-        version: 6.17.0
+        version: 6.18.0
       vscode-languageserver:
         specifier: 'catalog:'
         version: 11.0.2
@@ -4470,8 +4470,8 @@ packages:
   '@tonaljs/interval@5.2.0':
     resolution: {integrity: sha512-RMpAgVxmXbOAlctEZl2Nzm3f9oafWCSdUnWyR5mZpaaizjlZ0g6AiO2AxcC5GDRkHGbsKIvM402JfTtnd+ilAA==}
 
-  '@tonaljs/key@4.13.0':
-    resolution: {integrity: sha512-MON2dXtgERr32dQemnSsJPvD1e/y/Md+Q7VT+TYjGny50RoP89m3K5+8VbZjhUOMXvvL58G+qHJ7Q6JPkuGxVQ==}
+  '@tonaljs/key@4.14.0':
+    resolution: {integrity: sha512-U+GKWB2k+UBtZECMBOtNQCEExY8xyT8FhdFtzY9JStY6xBLaUG/sv6aM0jtrKvirgcvsFWCC0WzZFaD2feU/uA==}
 
   '@tonaljs/midi@4.11.2':
     resolution: {integrity: sha512-wvc4cCLq6tBjqyb5z6OW2vfRKZiEb8C5N0uBIgqjOfJBGjwzMTdm/n/5W+LMj2zAVl714qV52BXv6FdboOx2CQ==}
@@ -4515,8 +4515,8 @@ packages:
   '@tonaljs/scale-type@4.10.2':
     resolution: {integrity: sha512-cQFXQwam+6zYu04tOKDnscztfGi4Okv6Y9MeK/CL0Bkbtma/mmtkwjssxqZGemdup28NtCQYKHmHSSm+RHXlBg==}
 
-  '@tonaljs/scale@4.16.1':
-    resolution: {integrity: sha512-EM9dQctm9vL3GO/p/OBGNqAtUYWWmH1mo2cd7ZErU1UyXjrQRtkObgNTy5N8saeTifQ1vsZsb3W4ByMgZWZwFw==}
+  '@tonaljs/scale@4.17.0':
+    resolution: {integrity: sha512-dUQsUTXZIx7nbgLsbL8WFUpdeDmJnvmdtetqaRvxJWfMKR6Xy2kFZxZR1lXBuaUJwm8X1jgWN7RJue0a+m0z6Q==}
 
   '@tonaljs/time-signature@4.10.3':
     resolution: {integrity: sha512-xXtwKloDp5msxUnOWjlqklhqFO+0m3Ks7phXis1TezUWaFXPZNvXk6DuJcMv6KkajMEXJBAtVUY/Ycxj2BrhKA==}
@@ -4530,8 +4530,8 @@ packages:
   '@tonaljs/voicing-dictionary@5.1.16':
     resolution: {integrity: sha512-JAEIgGA70ITPDQTp/feIVwyXcVUxs4VcjPpQFG7FjowR2utLFjzn9eIv5f0PwskCnjZLkZql7AKYZfQlKdWgGA==}
 
-  '@tonaljs/voicing@5.4.2':
-    resolution: {integrity: sha512-2T3qMBT98xncFcCvEfOUR89lYNXikaRPNTkKx2PcuPzscHXO4LlKEg9K+cNdkb7qfv0EmnLmCzwZ4OmrWfeCnw==}
+  '@tonaljs/voicing@5.4.3':
+    resolution: {integrity: sha512-SL02PCzx+SWRovXn/MV7DJkhrkt3oJBhLYcB+dg3tXGUyiebfZgo9LTCsiijhuByzIQMJOUpo2Jary2hk/pOUQ==}
 
   '@tsconfig/strictest@2.0.9':
     resolution: {integrity: sha512-CbwIySRXoGapLZYXqQHF15cg0wQImJa25Ynmubb7816vnHqTdQrmQlSbZxkJrrBusHLbF1kFbNVn8XtxmQ3EpQ==}
@@ -8007,8 +8007,8 @@ packages:
     resolution: {integrity: sha512-A5F0cM6+mDleacLIEUkmfpkBbnHJFV1d2rprHU2MXNk7mlxHq2zGojA+SRvQD1RoMo9gqjZPWEaKG4v1BQ48lw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  tonal@6.17.0:
-    resolution: {integrity: sha512-eTOXf+mKdu/WkdqoyBv+Bcm3636i1OuBYSfYtaJ3TN0pXElLKdG+l6/wJxeX0z0uqCOXwW4CiMm2GazXmP0Dkg==}
+  tonal@6.18.0:
+    resolution: {integrity: sha512-C6nf1XsG28rSeuh0AKJaf8lgWg4IdB4mIMlihlV8LD2a5EcAlfcqW1H7PVL312n8ipZk+GQYiweezyF1ViGQDw==}
 
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
@@ -11253,7 +11253,7 @@ snapshots:
       '@tonaljs/pitch-distance': 5.1.3
       '@tonaljs/pitch-interval': 6.4.1
 
-  '@tonaljs/key@4.13.0':
+  '@tonaljs/key@4.14.0':
     dependencies:
       '@tonaljs/chord': 6.8.0
       '@tonaljs/note': 4.14.0
@@ -11337,7 +11337,7 @@ snapshots:
     dependencies:
       '@tonaljs/pcset': 4.10.8
 
-  '@tonaljs/scale@4.16.1':
+  '@tonaljs/scale@4.17.0':
     dependencies:
       '@tonaljs/chord': 6.8.0
       '@tonaljs/chord-detect': 4.11.2
@@ -11366,7 +11366,7 @@ snapshots:
       '@tonaljs/note': 4.14.0
       '@tonaljs/voice-leading': 5.2.4
 
-  '@tonaljs/voicing@5.4.2':
+  '@tonaljs/voicing@5.4.3':
     dependencies:
       '@tonaljs/chord': 6.8.0
       '@tonaljs/interval': 5.2.0
@@ -15381,7 +15381,7 @@ snapshots:
     dependencies:
       eslint-visitor-keys: 5.0.1
 
-  tonal@6.17.0:
+  tonal@6.18.0:
     dependencies:
       '@tonaljs/abc-notation': 4.9.7
       '@tonaljs/array': 4.8.9
@@ -15392,7 +15392,7 @@ snapshots:
       '@tonaljs/core': 5.1.1
       '@tonaljs/duration-value': 4.9.2
       '@tonaljs/interval': 5.2.0
-      '@tonaljs/key': 4.13.0
+      '@tonaljs/key': 4.14.0
       '@tonaljs/midi': 4.11.2
       '@tonaljs/mode': 4.9.10
       '@tonaljs/note': 4.14.0
@@ -15402,12 +15402,12 @@ snapshots:
       '@tonaljs/range': 4.9.10
       '@tonaljs/rhythm-pattern': 1.1.0
       '@tonaljs/roman-numeral': 4.10.3
-      '@tonaljs/scale': 4.16.1
+      '@tonaljs/scale': 4.17.0
       '@tonaljs/scale-type': 4.10.2
       '@tonaljs/time': 1.0.0
       '@tonaljs/time-signature': 4.10.3
       '@tonaljs/voice-leading': 5.2.4
-      '@tonaljs/voicing': 5.4.2
+      '@tonaljs/voicing': 5.4.3
       '@tonaljs/voicing-dictionary': 5.1.16
 
   totalist@3.0.1: {}
