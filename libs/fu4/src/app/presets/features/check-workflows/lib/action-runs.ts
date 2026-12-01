@@ -4,8 +4,8 @@ import { Array as Arr, Option, Order, Record as Rec, String as Str, pipe } from 
 import { cleanJoin, joinPath } from "#/app/presets/entities/action/index.ts";
 import type { ActionRuns, LocalAction } from "#/app/presets/entities/action/index.ts";
 import type { Fail } from "#/app/presets/features/check-workflows/lib/workflow-rule.ts";
-import data from "#/app/presets/shared/data/action.json" with { type: "json" };
 import { quote } from "#/app/presets/shared/text/index.ts";
+import data from "#/app/presets/shared/upstream/action.json" with { type: "json" };
 import type { Text } from "#/app/presets/shared/yaml/index.ts";
 import type { Project } from "#/shared/config/index.ts";
 

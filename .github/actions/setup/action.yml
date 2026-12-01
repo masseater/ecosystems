@@ -78,10 +78,9 @@ runs:
           root="/home/user/${GITHUB_REPOSITORY#*/}"
         fi
         echo "root=$root" >> "$GITHUB_OUTPUT"
+        ln -sfn "$root/.pnpm/rust/bin" "$RUNNER_TEMP/rust-bin"
     - shell: bash
-      env:
-        ROOT: ${{ steps.root.outputs.root }}
-      run: echo "$ROOT/.pnpm/rust/bin" >> "$GITHUB_PATH" # zizmor: ignore[github-env]
+      run: echo "${{ runner.temp }}/rust-bin" >> "$GITHUB_PATH"
     - if: ${{ inputs.native == 'true' && inputs.telemetry == 'true' }}
       shell: bash
       env:

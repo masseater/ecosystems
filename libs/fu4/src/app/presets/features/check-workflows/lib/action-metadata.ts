@@ -1,8 +1,8 @@
 import { Array as Arr, Record as Rec, String as Str, pipe } from "effect";
 
 import { joinPath } from "#/app/presets/entities/action/index.ts";
-import data from "#/app/presets/shared/data/action.json" with { type: "json" };
 import { quote } from "#/app/presets/shared/text/index.ts";
+import data from "#/app/presets/shared/upstream/action.json" with { type: "json" };
 
 import { DOCS, checkRuns } from "./action-runs.ts";
 import type { Local } from "./action-runs.ts";

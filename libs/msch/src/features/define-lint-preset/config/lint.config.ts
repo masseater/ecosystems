@@ -21,6 +21,12 @@ export const generated = [
   "**/src-tauri/gen/**",
 ];
 
+export const checkerInputs = ["**/fixtures/**"];
+
+export const vendored = ["**/upstream/**"];
+
+export const exempt = [...generated, ...checkerInputs, ...vendored];
+
 const asErrors = (names: readonly string[]): Readonly<Record<string, "error">> =>
   Rec.fromEntries(
     pipe(

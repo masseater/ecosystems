@@ -1,7 +1,7 @@
 import type { Option } from "effect";
 import { Array as Arr, Order, Record as Rec, pipe } from "effect";
 
-import availability from "#/app/presets/shared/data/availability.json" with { type: "json" };
+import availability from "#/app/presets/shared/upstream/availability.json" with { type: "json" };
 
 export interface Availability {
   readonly contexts: readonly string[];
