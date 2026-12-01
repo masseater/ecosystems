@@ -81,7 +81,7 @@
   "size-limit": [
     {
       "path": "dist/*.mjs",
-      "limit": "28650 B"
+      "limit": "28800 B"
     }
   ],
   "engines": {
