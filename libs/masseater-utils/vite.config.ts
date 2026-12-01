@@ -73,6 +73,7 @@ export default defineConfig({
     {
       ...common,
       entry: {
+        "app-name": "src/app/app-name.ts",
         "workers-tracing-alchemy": "src/app/workers-tracing-alchemy.ts",
         "workers-tracing-browser-logs": "src/app/workers-tracing-browser-logs.ts",
         "workers-tracing-browser-spans": "src/app/workers-tracing-browser-spans.ts",

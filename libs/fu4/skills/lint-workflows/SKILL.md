@@ -67,3 +67,9 @@ Define a rule with `defineRule({ meta, check })` and register it in a plugin wit
   repository. It may return an Effect.
 - `context.parseScript(language, text)` parses a `run:` script as `bash` or `powershell`.
 - `context.report({ message, line, column })` reports a finding.
+
+The `@r_masseater/fu4/rules` subpath holds what the official presets use to read a workflow:
+`workflowOf` turns the YAML tree into a typed `Workflow` (events, concurrency, jobs, steps,
+`uses:` and `run:`), `workflowRule` writes a rule as a visitor over it, and `keysOf`, `pairsOf`,
+`textOf` and `valueAt` read plain YAML nodes. Use them in a plugin instead of walking the tree by
+hand.

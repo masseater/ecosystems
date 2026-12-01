@@ -76,6 +76,12 @@ import { withWorkersTracing } from "@r_masseater/masseater-utils/workers-tracing
 const traced = withWorkersTracing()(providers());
 ```
 
+```ts
+import { appNamed } from "@r_masseater/masseater-utils/app-name";
+
+export const { prefix: PREFIX, requireAppPrefix } = appNamed("example");
+```
+
 The agent skills below describe every subpath in full: its API, the failures it reports and the recipes that go with it.
 
 ## Agent skills
@@ -93,6 +99,7 @@ The package ships agent skills in `skills/`, one per library. Add `permissions: 
 | `read-node-ecosystem`       | `kestrion`        |
 | `assert-exported-telemetry` | `vitest-otlp`     |
 | `trace-workers`             | `workers-tracing` |
+| `name-stack-resources`      | `app-name`        |
 
 ## License
 

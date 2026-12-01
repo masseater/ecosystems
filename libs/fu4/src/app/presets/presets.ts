@@ -7,6 +7,7 @@ import type {
   Persona,
   Severity,
 } from "#/app/presets/features/audit-workflows/index.ts";
+import { practicesPlugin } from "#/app/presets/features/check-practices/index.ts";
 import { actionlintPlugin } from "#/app/presets/features/check-workflows/index.ts";
 import type { Fu4Config, Plugin } from "#/shared/config/index.ts";
 
@@ -65,4 +66,7 @@ export const zizmor = ({
   settings: { zizmor: settings },
 });
 
-export const recommended = (): Fu4Config => ({ extends: [actionlint(), zizmor()] });
+export const practices = (): Fu4Config =>
+  presetOf("practices", practicesPlugin)(Rec.keys(practicesPlugin.rules));
+
+export const recommended = (): Fu4Config => ({ extends: [actionlint(), zizmor(), practices()] });
