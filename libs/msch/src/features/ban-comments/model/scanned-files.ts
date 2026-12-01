@@ -1,7 +1,7 @@
 import { matcher } from "@masseater.dev/path-kit";
 import { Array as Arr, Effect, HashSet, pipe } from "effect";
 
-import { exempt } from "#/features/define-lint-preset/index.ts";
+import { exempt } from "#/shared/config/index.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const VENDORED_PATHSPEC = ":(attr:linguist-vendored)";

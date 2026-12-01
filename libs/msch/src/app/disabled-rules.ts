@@ -2,7 +2,7 @@ import { matcher } from "@masseater.dev/path-kit";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { resolveConfigFromFile } from "vite-plus";
 
-import { exempt } from "#/features/define-lint-preset/index.ts";
+import { exempt } from "#/shared/config/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";

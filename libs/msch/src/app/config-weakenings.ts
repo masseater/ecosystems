@@ -1,6 +1,7 @@
 import { Array as Arr, Equal, Option, Predicate, Record as Rec, pipe } from "effect";
 
-import { decisionTestRules, exempt, lint as preset } from "#/features/define-lint-preset/index.ts";
+import { decisionTestRules, lint as preset } from "#/features/define-lint-preset/index.ts";
+import { exempt } from "#/shared/config/index.ts";
 
 export interface Weakening {
   readonly anchor: string;

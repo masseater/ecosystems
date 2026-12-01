@@ -6,27 +6,6 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 import decisionPlugin from "./decision-rules.ts";
 
-export const generated = [
-  "**/routeTree.gen.ts",
-  "**/generated/**",
-  "**/drizzle/**/snapshot.json",
-  ".claude/skills/**",
-  ".intent/**",
-  "AGENTS.md",
-  "CLAUDE.md",
-  "**/CHANGELOG.md",
-  ".github/release-please/*manifest.json",
-  "**/.release-please-manifest.json",
-  "**/*.d.*.ts",
-  "**/src-tauri/gen/**",
-];
-
-export const checkerInputs = ["**/fixtures/**"];
-
-export const vendored = ["**/upstream/**"];
-
-export const exempt = [...generated, ...checkerInputs, ...vendored];
-
 const asErrors = (names: readonly string[]): Readonly<Record<string, "error">> =>
   Rec.fromEntries(
     pipe(

@@ -72,9 +72,13 @@ They also apply `decisionTestRules` to `*.test.ts`.
 
 ## Checks cannot be turned off
 
-Every check skips the same files and nothing else: generated files, `**/fixtures/**` (inputs of a checker's tests) and `**/upstream/**` (code copied from another project). No option takes a rule off, lowers it to a warning, changes the options of a preset rule or takes a file out.
-The `disabled-rule` check of `msch` resolves `vite.config.ts` and reports every difference from what `repositoryConfig` builds, in lint, textlint, y8, h56m and the msch tasks, and every config file a tool would read from outside `vite.config.ts`.
-The `suppression` check reports every comment that turns a check off, such as `oxlint-disable`, `textlint-disable`, `@ts-expect-error`, `v8 ignore` or `zizmor: ignore`.
+Every check skips generated files, `**/fixtures/**` and `**/upstream/**`, and nothing else.
+Fixtures are the inputs of a checker's tests, and upstream holds code copied from another project.
+No option turns a rule off, lowers it to a warning, changes its preset options or takes a file out.
+The `disabled-rule` check of `msch` resolves `vite.config.ts` and compares it with what `repositoryConfig` builds.
+It reports each difference in lint, textlint, y8, h56m and the msch tasks.
+It also reports each config file that a tool would read from outside `vite.config.ts`.
+The `suppression` check reports each comment that turns a check off, such as `oxlint-disable` or `@ts-expect-error`.
 When a check reports something that is right, fix the code or text. When the check is wrong, fix the check in msch.
 
 ## Options

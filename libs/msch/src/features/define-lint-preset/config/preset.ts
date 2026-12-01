@@ -6,7 +6,7 @@ import { plugin as shadcn } from "@shadcn/lint";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { UserConfig } from "vite-plus";
 
-import { DECISION_MODEL, DECISION_TIMEOUT_MS } from "#/shared/config/index.ts";
+import { DECISION_MODEL, DECISION_TIMEOUT_MS, generated } from "#/shared/config/index.ts";
 
 import {
   alchemyOverride,
@@ -17,7 +17,6 @@ import {
 import {
   allRulesOf,
   decisionPluginName,
-  generated,
   pluginRules,
   shadcnRestyleContracts,
   webGuidanceRules,

@@ -3,7 +3,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
-import { exempt } from "#/features/define-lint-preset/index.ts";
+import { exempt } from "#/shared/config/index.ts";
 
 import { repositoryConfig, secretsOf } from "./repository-config.ts";
 import { TEXT_IGNORES } from "./repository-text.ts";

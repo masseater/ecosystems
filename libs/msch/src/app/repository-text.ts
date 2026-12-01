@@ -3,7 +3,8 @@ import { betterleaks } from "@r_masseater/h56m/presets";
 import type { ToolSections } from "@r_masseater/vite-plus-adopt";
 import { Array as Arr, Record as Rec, pipe } from "effect";
 
-import { exempt, textlintFilters, textlintPresets } from "#/features/define-lint-preset/index.ts";
+import { textlintFilters, textlintPresets } from "#/features/define-lint-preset/index.ts";
+import { exempt } from "#/shared/config/index.ts";
 
 type Source = NonNullable<NonNullable<ToolSections["textlint"]>["sources"]>[number];
 

@@ -3,7 +3,7 @@ import { recommended } from "@r_masseater/y8/presets";
 import type { RecommendedOptions } from "@r_masseater/y8/presets";
 import { Option } from "effect";
 
-import { exempt } from "./lint.config.ts";
+import { exempt } from "#/shared/config/index.ts";
 
 type SkillNames = NonNullable<NonNullable<RecommendedOptions["skills"]>["skillNames"]>;
 

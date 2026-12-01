@@ -6,15 +6,8 @@ export {
   removalPolicySyntax,
   commandsOverride,
 } from "./config/lint-overrides.config.ts";
-export {
-  allRulesOf,
-  checkerInputs,
-  decisionRules,
-  decisionTestRules,
-  exempt,
-  generated,
-  vendored,
-} from "./config/lint.config.ts";
+export { allRulesOf, decisionRules, decisionTestRules } from "./config/lint.config.ts";
+export { exempt } from "#/shared/config/index.ts";
 export { INSTRUMENTATION, requiredStack } from "./config/required-stack.config.ts";
 export { tracedRules } from "./config/traced-rules.config.ts";
 export { remotionRules } from "./config/remotion-rules.config.ts";
