@@ -50,15 +50,15 @@ const FALLOW = pipe(
 
 const CHECK_BATCH_SOURCES = 1000;
 
-const CHECK = `TSRS_LINT_RUN_EXTERNAL_CODE=1 msch-changed --batch-sources ${String(CHECK_BATCH_SOURCES)} vp check --deny-warnings --continue-on-error`;
+const CHECK = `TSRS_LINT_RUN_EXTERNAL_CODE=1 msch changed --batch-sources ${String(CHECK_BATCH_SOURCES)} -- vp check --deny-warnings --continue-on-error`;
 
-const COMPAT = "msch-changed msch-publish compat-changed";
+const COMPAT = "msch changed -- msch publish compat-changed";
 
 const AUDIT =
   'before="$(cksum pnpm-workspace.yaml)"; vp pm audit --fix || exit; if [ "$before" != "$(cksum pnpm-workspace.yaml)" ]; then echo "vp pm audit --fix rewrote pnpm-workspace.yaml. Run vp install and commit the diff." >&2; exit 1; fi';
 
 const BROKER_TOKEN = `GH_TOKEN="\${GITHUB_APP_TOKEN:-$GH_TOKEN}"`;
-const DAILY = `msch-exits; ${BROKER_TOKEN} msch-upstream; ${BROKER_TOKEN} msch-refs`;
+const DAILY = `msch exits; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch callers; ${BROKER_TOKEN} msch refs`;
 
 export const tasksOf = ({
   workspace,
@@ -78,13 +78,13 @@ export const tasksOf = ({
       cache: { input: inputs, untrackedEnv: UNTRACKED_ENV },
     },
     test: {
-      command: "msch-changed vp test run --passWithNoTests",
+      command: "msch changed -- vp test run --passWithNoTests",
       dependsOn: ["check", ...workspace.tasks.native],
       cache: { input: [...inputs, "!**/.cache/**"] },
     },
     msch: { command: "msch", dependsOn: ["check", ...workspace.tasks.native], cache: false },
     audit: { command: AUDIT, cache: false },
-    published: { command: "msch-published", cache: false },
+    published: { command: "msch published", cache: false },
     compat: { command: COMPAT, cache: false },
     ...commands,
   };

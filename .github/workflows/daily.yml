@@ -48,4 +48,4 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           rust-cache: "false"
-      - run: vp exec msch-wake
+      - run: vp exec msch wake

@@ -41,7 +41,7 @@ jobs:
       - if: github.event_name == 'pull_request'
         env:
           VPA_BASE: HEAD^1
-        run: vp exec msch-unbumped
+        run: vp exec msch unbumped
 
   wake:
     needs: [up-to-date]

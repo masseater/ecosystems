@@ -78,6 +78,7 @@ const rules = {
   ...testRules,
   ...webGuidanceRules,
   "msch-lint/array-from-async": "error",
+  "msch-lint/declared-arguments": "error",
   "msch-lint/ecosystem-readers": "error",
   "msch-lint/explicit-import-path": "error",
   "msch-lint/get-or-insert": "error",
@@ -129,16 +130,13 @@ const overrides = [
   },
   commandsOverride,
   {
-    files: ["**/bin/**"],
-    rules: { "baseline-js/use-baseline": "off" },
-  },
-  {
     files: ["**/masseater-utils/src/**"],
     rules: { "msch-lint/main-through-node-main": "off" },
   },
   {
     files: ["**/*.test.ts", "**/*.test.tsx", "**/*.test.support.ts", "**/vite.config.ts"],
     rules: {
+      "msch-lint/declared-arguments": "off",
       "eslint-js/no-restricted-syntax": [
         "error",
         ...cloudflareResourceSyntax,

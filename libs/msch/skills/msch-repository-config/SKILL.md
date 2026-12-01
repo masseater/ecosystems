@@ -57,7 +57,7 @@ The `wism` section declares the layout of workspaces, crates and skills.
 wism checks the layout and imports of every member workspace, Rust crate and skill.
 The `verify` task depends on every workspace's `verify` and on every root task.
 A task added to `run.tasks` is therefore verified without listing it anywhere.
-The root `check` and `test` tasks run through `msch-changed`.
+The root `check` and `test` tasks run through `msch changed`.
 It passes them only the workspaces whose files, dependencies or installed packages changed since the last pass.
 The `check` task passes `--batch-sources 1000` and runs the command once per batch of at most 1000 source files.
 The peak memory of the type-aware lint then follows the largest batch, not the size of the repository.
@@ -86,7 +86,7 @@ Changing a key moves the checks to the new place and keeps them as strict.
 | Key                  | Holds                                                                                                                                                                                                         | Left out                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `packages.scope`     | The scope every published package uses. Dependencies in it, or in the scope of any workspace, are looked up in `packages.registry`                                                                            | `@r_masseater`                             |
-| `packages.registry`  | The registry that `msch-publish` publishes to and that msch reads own-scope versions from. Other registries than the public npm one get no provenance or public access, and their READMEs need not be English | `https://registry.npmjs.org/`              |
+| `packages.registry`  | The registry that `msch publish` publishes to and that msch reads own-scope versions from. Other registries than the public npm one get no provenance or public access, and their READMEs need not be English | `https://registry.npmjs.org/`              |
 | `installs.registry`  | The registry `pnpm-workspace.yaml` must install from. pnpm's default is the public npm registry, so no `registry` line is needed for it                                                                       | `https://npm.flatt.tech/` (Takumi Guard)   |
 | `agents.marketplace` | `{ name, repository, plugins }`: the Claude Code marketplace `.claude/settings.json` must know and the plugins it must enable                                                                                 | masseater-dev from masseater/masseater.dev |
 | `agents.skills`      | `{ repository, root }`: the skill repository the `skills` section must install with `skills: "all"`, or `"marketplace"` when the skills ship as marketplace plugins                                           | masseater/skills                           |

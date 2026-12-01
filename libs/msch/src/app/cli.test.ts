@@ -179,10 +179,10 @@ const WAKE_OUTCOME = /nothing to tell|Asked/u;
 
 const wakesNothingWhenAskedForHelp = Effect.gen(function* wakesNothingWhenAskedForHelp() {
   const root = yield* repositoryWith(CLEAN_SOURCE);
-  const help = yield* binIn(root, "msch-wake", ["--help"]);
-  const unknown = yield* binIn(root, "msch-wake", ["--compat-unknown-flag"]);
+  const help = yield* mschIn(root, ["wake", "--help"]);
+  const unknown = yield* mschIn(root, ["wake", "--compat-unknown-flag"]);
   expect([help.status, unknown.status]).toStrictEqual([PASSED, FAILED]);
-  expect(help.stdout).toContain("msch-wake [flags]");
+  expect(help.stdout).toContain("wake [flags]");
   expect(pipe([help.stdout, unknown.stdout], Arr.join(""))).not.toMatch(WAKE_OUTCOME);
 });
 
@@ -203,7 +203,7 @@ layer(nodeServicesLayer)("msch CLI", (it) => {
   );
 });
 
-layer(nodeServicesLayer)("msch-wake CLI", (it) => {
+layer(nodeServicesLayer)("msch wake CLI", (it) => {
   it.effect(
     "prints the help and tells the broker nothing for --help or a flag it does not know",
     () => wakesNothingWhenAskedForHelp,

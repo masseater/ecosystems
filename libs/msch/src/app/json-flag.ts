@@ -1,0 +1,7 @@
+import { Flag } from "effect/cli";
+
+/** @internal */
+export const jsonFlag = Flag.Boolean("json").pipe(
+  Flag.withDescription("Prints the result as JSON"),
+  Flag.withDefault(false),
+);

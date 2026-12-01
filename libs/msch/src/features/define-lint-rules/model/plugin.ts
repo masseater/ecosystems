@@ -4,11 +4,13 @@ import type { Plugin } from "vite-plus/lint/plugins";
 import { CODED_RULES } from "./coded-rules.ts";
 import { ruleOf } from "./intent-rule.ts";
 import { INTENTS } from "./intents.ts";
+import { wiringOnlyCommands } from "./wiring-only-commands.ts";
 
 export const mschLintPlugin: Plugin & { readonly meta: { readonly name: string } } = {
   meta: { name: "msch-lint" },
   rules: {
     ...CODED_RULES,
+    "wiring-only-commands": wiringOnlyCommands,
     ...pipe(INTENTS, Rec.map(ruleOf)),
   },
 };

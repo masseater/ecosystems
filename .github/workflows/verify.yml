@@ -56,7 +56,7 @@ jobs:
         with:
           native: "false"
       - id: plan
-        run: vp exec msch-publish compat-plan .
+        run: vp exec msch publish compat-plan
 
   compat:
     needs: compat-plan
@@ -76,7 +76,7 @@ jobs:
         with:
           rust-cache: "false"
           sccache: "true"
-      - run: vp exec msch-publish compat "$DIRECTORY"
+      - run: vp exec msch publish compat "$DIRECTORY"
         env:
           DIRECTORY: ${{ matrix.directory }}
 
@@ -93,7 +93,7 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           rust-cache: "false"
-      - run: vp exec msch-wake
+      - run: vp exec msch wake
 
   ci-telemetry:
     needs: [verify, wake]
