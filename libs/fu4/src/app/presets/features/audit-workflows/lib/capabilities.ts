@@ -1,7 +1,7 @@
 import { Option, Result, Schema } from "effect";
 
 import type { Capability } from "#/app/presets/features/audit-workflows/model/step.ts";
-import rows from "#/app/presets/shared/data/zizmor/context-capabilities.json" with { type: "json" };
+import rows from "#/app/presets/shared/upstream/zizmor/context-capabilities.json" with { type: "json" };
 
 const Rows = Schema.Array(
   Schema.Tuple([Schema.String, Schema.Literals(["arbitrary", "structured", "fixed"])]),

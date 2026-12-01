@@ -7,11 +7,6 @@ import { defineConfig } from "vite-plus";
 const CARGO_INPUTS = await cargoInputs({ directory: import.meta.dirname });
 
 export default defineConfig({
-  msch: {
-    lint: {
-      ignorePatterns: ["src/app/presets/shared/data/**", "src/**/fixtures/**"],
-    },
-  },
   run: {
     tasks: {
       verify: { command: [], dependsOn: ["cargo", "test", "build"] },
