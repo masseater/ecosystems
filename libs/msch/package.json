@@ -50,6 +50,7 @@
     "./locked-inputs": "./src/shared/lib/locked-inputs.ts",
     "./config": "./src/app/repository-config.ts",
     "./decision-rules": "./src/app/decision-rules.ts",
+    "./baseline-rules": "./src/app/baseline-rules.ts",
     "./lint-rules": "./src/features/define-lint-rules/index.ts",
     "./lint": "./src/features/define-lint-preset/index.ts",
     "./oxlint": "./src/app/oxlint.ts",
@@ -92,6 +93,10 @@
       "./decision-rules": {
         "types": "./dist/decision-rules.d.mts",
         "default": "./dist/decision-rules.mjs"
+      },
+      "./baseline-rules": {
+        "types": "./dist/baseline-rules.d.mts",
+        "default": "./dist/baseline-rules.mjs"
       },
       "./lint-rules": {
         "types": "./dist/lint-rules.d.mts",
