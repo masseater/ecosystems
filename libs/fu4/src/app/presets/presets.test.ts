@@ -1,5 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { Array as Arr, Effect, FileSystem, ManagedRuntime, Record as Rec, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  ManagedRuntime,
+  Option,
+  Path,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
@@ -85,3 +95,53 @@ test(
     }),
   ),
 );
+
+const configsOf = (config: Fu4Config): readonly Fu4Config[] => [
+  config,
+  ...pipe(config.extends ?? [], Arr.flatMap(configsOf)),
+];
+
+const EXAMPLE_FILE = /\.test\.ts$|expected\.json$|\.out$/u;
+
+const examples = Effect.gen(function* examples() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, "..", "..");
+  const names = yield* fileSystem.readDirectory(root, { recursive: true });
+  const texts = yield* Effect.forEach(
+    pipe(
+      names,
+      Arr.filter((name) => EXAMPLE_FILE.test(name)),
+    ),
+    (name) => fileSystem.readFileString(path.join(root, name)),
+    { concurrency: 1 },
+  );
+  return Arr.join(texts, "\n");
+});
+
+const isExampled =
+  (text: string) =>
+  (id: string): boolean => {
+    const name = pipe(
+      Str.split(id, "/"),
+      Arr.last,
+      Option.getOrElse(() => id),
+    );
+    return (
+      Str.includes(`"${id}"`)(text) ||
+      Str.includes(`"ident": "${name}"`)(text) ||
+      Str.includes(`[${name}]`)(text)
+    );
+  };
+
+test("every rule of the recommended preset has a reported example in a test or a recorded corpus", () =>
+  Effect.gen(function* everyRule() {
+    const text = yield* examples;
+    const unexampled = pipe(
+      configsOf(recommended()),
+      Arr.flatMap(({ plugins }) => Rec.toEntries(plugins ?? {})),
+      Arr.flatMap(([plugin, { rules }]) => Arr.map(Rec.keys(rules), (rule) => `${plugin}/${rule}`)),
+      Arr.filter((id) => !isExampled(text)(id)),
+    );
+    expect(unexampled).toStrictEqual([]);
+  }).pipe(services.runPromise));

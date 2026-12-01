@@ -16,6 +16,7 @@ import { lint } from "#/app/lint.ts";
 import type { Diagnostic, Y8Config } from "#/shared/config/index.ts";
 import type { Y8Error } from "#/shared/lib/errors.ts";
 
+import { PACKAGE, PASSING, README, ROOT_AGENTS, RULE_EXAMPLES } from "./presets.test.support.ts";
 import { readme, recommended } from "./presets.ts";
 
 const services = ManagedRuntime.make(nodeServices);
@@ -62,25 +63,19 @@ const errorsOf = (diagnostics: readonly Diagnostic[]): readonly string[] =>
     Arr.map(({ path, rule }) => `${path} ${rule}`),
   );
 
-const PACKAGE = `{ "name": "@scope/demo", "files": ["dist"] }`;
-const README =
-  "# @scope/demo\n\nDemo does one thing.\n\n```sh\nnpm i @scope/demo\n```\n\nThe package ships agent skills for coding agents.\n";
-const ROOT_AGENTS =
-  "# demo\n\nDemo repository.\n\n## Tech stack\n\nTypeScript.\n\n## Commands\n\n```sh\nvp check\n```\n\n## Rules\n\n- Keep it short.\n";
-const SKILL =
-  "---\nname: demo\ndescription: Demonstrates the preset.\n---\n\n# demo\n\n## Purpose\n\nShow the shape.\n";
-
 test("documents that follow the preset pass", () =>
   Effect.gen(function* passing() {
-    const diagnostics = yield* lintRepository({
-      "package.json": PACKAGE,
-      "README.md": README,
-      "AGENTS.md": ROOT_AGENTS,
-      "skills/demo/SKILL.md": SKILL,
-      "dist/index.js": "",
-    });
+    const diagnostics = yield* lintRepository(PASSING);
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
+
+test.each(RULE_EXAMPLES)("$rule reports its example", ({ rule, file, files }) =>
+  Effect.gen(function* example() {
+    const diagnostics = yield* lintRepository({ ...PASSING, ...files });
+    const reported = pipe(errorsOf(diagnostics), Arr.filter(Str.endsWith(` ${rule}`)));
+    expect(Arr.dedupe(reported)).toStrictEqual([`${file} ${rule}`]);
+  }).pipe(services.runPromise),
+);
 
 const FAILING: Readonly<Record<string, string>> = {
   "package.json": PACKAGE,
@@ -212,4 +207,47 @@ test("a github: or npm: link must be written in a form that can be looked up", (
         Arr.map(({ path, line }) => `${path}:${String(line)}`),
       ),
     ).toStrictEqual(["docs/pointers.md:5", "docs/pointers.md:7"]);
+  }).pipe(services.runPromise));
+
+const configsOf = (config: Y8Config): readonly Y8Config[] => [
+  config,
+  ...pipe(config.extends ?? [], Arr.flatMap(configsOf)),
+];
+
+const ruleIdsOf = (config: Y8Config): readonly string[] =>
+  pipe(
+    configsOf(config),
+    Arr.flatMap(({ plugins }) => Rec.toEntries(plugins ?? {})),
+    Arr.flatMap(([plugin, { rules }]) =>
+      pipe(
+        Rec.keys(rules ?? {}),
+        Arr.map((rule) => `${plugin}/${rule}`),
+      ),
+    ),
+  );
+
+const testSources = Effect.gen(function* testSources() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, "..");
+  const names = yield* fileSystem.readDirectory(root, { recursive: true });
+  const tests = pipe(names, Arr.filter(Str.includes(".test.")));
+  const texts = yield* Effect.forEach(
+    tests,
+    (name) => fileSystem.readFileString(path.join(root, name)),
+    {
+      concurrency: 1,
+    },
+  );
+  return Arr.join(texts, "\n");
+});
+
+test("every rule of the recommended preset is named by a test that reports it", () =>
+  Effect.gen(function* everyRule() {
+    const text = yield* testSources;
+    const unnamed = pipe(
+      ruleIdsOf(RECOMMENDED),
+      Arr.filter((id) => !new RegExp(String.raw`[\s"'\x60^]${id}[\s"'\x60:]`, "u").test(text)),
+    );
+    expect(unnamed).toStrictEqual([]);
   }).pipe(services.runPromise));

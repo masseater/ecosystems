@@ -193,3 +193,20 @@ test("turns on only the rules of the chosen presets", () =>
     ]);
     expect(structure({ kinds, presets: [] }).rules).toStrictEqual({});
   }).pipe(services.runPromise));
+
+test("every rule of the preset is named by a test that reports it", () =>
+  Effect.gen(function* everyRule() {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const text = yield* fileSystem.readFileString(import.meta.filename);
+    const ids = pipe(
+      Rec.toEntries(PRESET.plugins ?? {}),
+      Arr.flatMap(([plugin, { rules }]) =>
+        Arr.map(Rec.keys(rules ?? {}), (rule) => `${plugin}/${rule}`),
+      ),
+    );
+    const unnamed = pipe(
+      ids,
+      Arr.filter((id) => !Str.includes(`"${id} `)(text)),
+    );
+    expect(unnamed).toStrictEqual([]);
+  }).pipe(services.runPromise));

@@ -1,12 +1,23 @@
-import { expect, it } from "@effect/vitest";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, it, layer } from "@effect/vitest";
 import { formatDiagnostic as format } from "@masseater.dev/lint-host";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, FileSystem, Path, Record as Rec, String as Str, pipe } from "effect";
 
 import { lintText } from "#/app/lint.ts";
+import { harmonyPlugin } from "#/app/presets/features/check-harmony/index.ts";
 import type { I68Config } from "#/shared/config/index.ts";
 import type { I68Error } from "#/shared/lib/errors.ts";
 
-import { classical, harmony, pop, recommended } from "./presets.ts";
+import {
+  bachPlugin,
+  classical,
+  classicalPlugin,
+  harmony,
+  pop,
+  popPlugin,
+  progressionsPlugin,
+  recommended,
+} from "./presets.ts";
 
 const PATH = "/song.fumx";
 
@@ -164,3 +175,29 @@ bar {
     expect(found).toStrictEqual(["classical/parallel-perfects", "classical/unresolved-dissonance"]);
   }),
 );
+
+const BUNDLED = [classicalPlugin, harmonyPlugin, popPlugin, progressionsPlugin, bachPlugin];
+
+const everyRuleHasCases = Effect.gen(function* everyRuleHasCases() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, "presets");
+  const names = yield* fileSystem.readDirectory(root, { recursive: true });
+  const tests = pipe(names, Arr.filter(Str.endsWith(".test.ts")));
+  const texts = yield* Effect.forEach(
+    tests,
+    (name) => fileSystem.readFileString(path.join(root, name)),
+    { concurrency: 1 },
+  );
+  const text = Arr.join(texts, "\n");
+  const unnamed = pipe(
+    BUNDLED,
+    Arr.flatMap(({ rules }) => Rec.keys(rules)),
+    Arr.filter((rule) => !Str.includes(`rule: "${rule}"`)(text)),
+  );
+  expect(unnamed).toStrictEqual([]);
+});
+
+layer(nodeServices)("bundled rules", (test) => {
+  test.effect("every bundled rule has rule cases", () => everyRuleHasCases);
+});

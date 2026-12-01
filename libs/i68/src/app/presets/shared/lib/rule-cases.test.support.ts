@@ -34,14 +34,14 @@ export interface RuleCase {
 }
 
 export interface InvalidCase extends RuleCase {
-  readonly errors: readonly string[];
+  readonly errors: readonly [string, ...string[]];
 }
 
 export interface RuleCases {
   readonly plugin: Plugin;
   readonly rule: string;
-  readonly valid: readonly RuleCase[];
-  readonly invalid: readonly InvalidCase[];
+  readonly valid: readonly [RuleCase, ...RuleCase[]];
+  readonly invalid: readonly [InvalidCase, ...InvalidCase[]];
 }
 
 const located = (diagnostic: Diagnostic): string =>
