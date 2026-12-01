@@ -12,6 +12,7 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
+  "@anthropic-ai/claude-agent-sdk": 0.3.332
   "@pnpm/deps.path": 1101.0.11
   "@pnpm/lockfile.fs": 1100.2.20
   "@pnpm/logger": 1100.0.0
@@ -39,7 +40,7 @@ catalog:
   langium-cli: 4.4.1
   vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.6.7
-  "@r_masseater/vite-plus-adopt": 0.24.4
+  "@r_masseater/vite-plus-adopt": 0.25.0
   oxlint-plugin-eslint: 1.95.0
   "@cloudflare/workers-types": 5.20261128.1
   "@effect/platform-node": 4.1.7
