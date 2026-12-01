@@ -42,7 +42,9 @@ const flagsPluginsLeftOff = Effect.gen(function* flagsPluginsLeftOff() {
     { extraKnownMarketplaces: KNOWN, enabledPlugins: { "helper@example-tools": true } },
     OWN_MARKETPLACE,
   );
-  expect(messages).toStrictEqual([expect.stringContaining('"guard@example-tools"')]);
+  expect(messages).toStrictEqual([
+    expect.stringMatching(/^known-plugins .*"guard@example-tools"/u),
+  ]);
 });
 
 const passesEveryPluginEnabled = Effect.gen(function* passesEveryPluginEnabled() {

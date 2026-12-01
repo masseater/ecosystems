@@ -14,6 +14,7 @@ const DEPENDENCIES = '"dependencies": { "dep-one": "1.0.0", "dep-two": "1.0.0" }
 const EXTRA_PEER =
   '"peerDependencies": { "dep-extra": "1.0.0" },\n  "peerDependenciesMeta": { "dep-extra": { "optional": true } }';
 const EXPECTED_FINDINGS = 2;
+const BUNDLE_FAILURE = /^libs\/pkg\/package\.json:1 tree-shake-bundle does not bundle/u;
 
 const config = (entry: string, extra = ""): string =>
   `export default { msch: { publish: { installSize: "1 MB" } }, pack: { entry: ${entry}${extra} } };\n`;
@@ -75,6 +76,14 @@ const passesDeclaredPackage = Effect.gen(function* passesDeclaredPackage() {
     "libs/pkg/package.json": manifest(['"sideEffects": false', EXPORTS, DEPENDENCIES, EXTRA_PEER]),
   });
   expect(findings).toStrictEqual([]);
+});
+
+const flagsEntriesThatDoNotBundle = Effect.gen(function* flagsEntriesThatDoNotBundle() {
+  const findings = yield* findingsFor({
+    "libs/pkg/src/second.ts": "export const second: number = ;\n",
+    "libs/pkg/package.json": manifest(['"sideEffects": false', EXPORTS, DEPENDENCIES, EXTRA_PEER]),
+  });
+  expect(findings).toStrictEqual([expect.stringMatching(BUNDLE_FAILURE)]);
 });
 
 const flagsDependencyOfSomeEntries = Effect.gen(function* flagsDependencyOfSomeEntries() {
@@ -249,6 +258,7 @@ layer(fixtureLayer)("tree shaking of published packages", (it) => {
     () => flagsMissingSideEffects,
   );
   it.effect("passes a package that declares sideEffects false", () => passesDeclaredPackage);
+  it.effect("flags a package whose entries do not bundle", () => flagsEntriesThatDoNotBundle);
   it.effect(
     "flags a dependency imported from only some entries that is not an optional peer",
     () => flagsDependencyOfSomeEntries,

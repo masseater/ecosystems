@@ -52,9 +52,24 @@ const flagsPublishedPackagesWithoutStrictPublint = Effect.gen(
   },
 );
 
+const passesStrictPublint = Effect.gen(function* passesStrictPublint() {
+  const root = yield* gitRepositoryWith({
+    "package.json": '{ "name": "root", "private": true }\n',
+    "libs/strict/package.json": published("strict"),
+    "libs/strict/vite.config.ts":
+      'export default { pack: { entry: ["src/index.ts"], publint: { strict: true } } };\n',
+  });
+  const found = yield* checkPackSettings(root);
+  expect(found).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("published packages check their packed manifest", (it) => {
   it.effect(
     "flags a published package whose pack does not run publint in strict mode",
     () => flagsPublishedPackagesWithoutStrictPublint,
+  );
+  it.effect(
+    "passes a published package that runs publint in strict mode",
+    () => passesStrictPublint,
   );
 });

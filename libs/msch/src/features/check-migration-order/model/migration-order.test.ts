@@ -54,9 +54,26 @@ const reportsNewMigrationsBeforeAppliedOnes = Effect.gen(
   },
 );
 
+const passesMigrationsAddedAfterAppliedOnes = Effect.gen(
+  function* passesMigrationsAddedAfterAppliedOnes() {
+    const root = yield* changedRepositoryWith(
+      { ...migration(FRESH, "20261001000000_first") },
+      { ...migration(FRESH, "20261002000000_next") },
+    );
+    const problems = yield* checkMigrationOrder(root).pipe(
+      Effect.provideService(ConfigProvider.ConfigProvider, withBase),
+    );
+    expect(problems).toStrictEqual([]);
+  },
+);
+
 layer(Layer.merge(fixtureLayer, nodeServicesLayer))("migration order", (it) => {
   it.effect(
     "reports a new migration that sorts before one the base already has",
     () => reportsNewMigrationsBeforeAppliedOnes,
+  );
+  it.effect(
+    "passes a new migration that sorts after every applied one",
+    () => passesMigrationsAddedAfterAppliedOnes,
   );
 });

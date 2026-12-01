@@ -26,7 +26,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   return Arr.sort(
     pipe(
       problems,
-      Arr.map(({ file }) => files.relative(root, file)),
+      Arr.map(({ file, rule }) => `${files.relative(root, file)} ${rule}`),
     ),
     Str.Order,
   );
@@ -41,10 +41,10 @@ const flagsMaintainerContext = Effect.gen(function* flagsMaintainerContext() {
     "plugins/sample/skills/build/usecases/retake.md": "# スクリーンショットを撮り直す\n",
   });
   expect(found).toStrictEqual([
-    "plugins/sample/skills/build/scripts/capture.ts",
-    "plugins/sample/skills/build/scripts/main.tsx",
-    "plugins/sample/skills/build/scripts/vite.config.ts",
-    "plugins/sample/skills/build/usecases/retake.md",
+    "plugins/sample/skills/build/scripts/capture.ts skill-maintainer-context",
+    "plugins/sample/skills/build/scripts/main.tsx skill-maintainer-context",
+    "plugins/sample/skills/build/scripts/vite.config.ts skill-maintainer-context",
+    "plugins/sample/skills/build/usecases/retake.md skill-maintainer-context",
   ]);
 });
 

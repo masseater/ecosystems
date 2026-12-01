@@ -23,7 +23,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   const problems = yield* checkDeployedReadme(root);
   return pipe(
     sortProblems(problems),
-    Arr.map((problem) => repositoryFiles.relative(root, problem.file)),
+    Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.rule}`),
   );
 });
 
@@ -39,7 +39,7 @@ const flagsMissingReadme = Effect.gen(function* flagsMissingReadme() {
     "apps/routed/README.md":
       "# routed\n\nServed at [example.com/routed](https://example.com/routed).\n",
   });
-  expect(findings).toStrictEqual(["apps/site/README.md"]);
+  expect(findings).toStrictEqual(["apps/site/README.md deployed-readme"]);
 });
 
 const flagsReadmeWithoutUrl = Effect.gen(function* flagsReadmeWithoutUrl() {
@@ -50,7 +50,7 @@ const flagsReadmeWithoutUrl = Effect.gen(function* flagsReadmeWithoutUrl() {
       'import { Stack } from "alchemy";\nexport default Stack("site", {}, Effect.gen(function* () {\n  const { url } = yield* staticSite(BASE_PATH);\n  return { url };\n}));\n',
     "apps/site/README.md": "# site\n\nA site.\n",
   });
-  expect(findings).toStrictEqual(["apps/site/README.md"]);
+  expect(findings).toStrictEqual(["apps/site/README.md deployed-readme"]);
 });
 
 const ignoresUnservedStacks = Effect.gen(function* ignoresUnservedStacks() {
@@ -74,7 +74,7 @@ const flagsRootPackage = Effect.gen(function* flagsRootPackage() {
     "alchemy.run.ts":
       'import { Worker } from "alchemy/cloudflare";\nawait Worker("single", { domain: "single.example.com" });\n',
   });
-  expect(findings).toStrictEqual(["README.md"]);
+  expect(findings).toStrictEqual(["README.md deployed-readme"]);
 });
 
 layer(Layer.mergeAll(nodeServicesLayer, fixtureLayer))("checkDeployedReadme", (it) => {

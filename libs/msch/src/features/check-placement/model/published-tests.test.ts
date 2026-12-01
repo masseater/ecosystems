@@ -17,7 +17,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   const problems = yield* checkPublishedTests(root);
   return pipe(
     sortProblems(problems),
-    Arr.map((problem) => repositoryFiles.relative(root, problem.file)),
+    Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.rule}`),
   );
 });
 
@@ -33,7 +33,7 @@ const flagsUntestedPublishedPackages = Effect.gen(function* flagsUntestedPublish
     "libs/tested/src/app/index.test.tsx": "test\n",
     "libs/internal/package.json": '{ "name": "internal", "private": true }',
   });
-  expect(findings).toStrictEqual(["libs/kit/package.json"]);
+  expect(findings).toStrictEqual(["libs/kit/package.json published-tests"]);
 });
 
 layer(Layer.mergeAll(nodeServicesLayer, fixtureLayer))("checkPublishedTests", (it) => {

@@ -18,7 +18,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
     sortProblems(problems),
     Arr.map(
       (problem) =>
-        `${repositoryFiles.relative(root, problem.file)}:${problem.line} ${problem.message}`,
+        `${repositoryFiles.relative(root, problem.file)}:${problem.line} ${problem.rule} ${problem.message}`,
     ),
   );
 });
@@ -49,10 +49,10 @@ const flagsEntriesInsideAWorkspace = Effect.gen(function* flagsEntriesInsideAWor
     ]),
   });
   expect(findings).toStrictEqual([
-    ".gitignore:4 matches only paths inside the workspace libs/kit. Move it to libs/kit/.gitignore and write it relative to that directory.",
-    ".gitignore:5 matches only paths inside the workspace libs/kit. Move it to libs/kit/.gitignore and write it relative to that directory.",
-    ".gitignore:6 matches only paths inside the workspace .claude. Move it to .claude/.gitignore and write it relative to that directory.",
-    ".gitignore:7 matches paths inside the workspaces apps/desk, apps/site. Move it to the .gitignore of each workspace that needs it, or start it with **/ when it belongs to a tool any workspace can use.",
+    ".gitignore:4 colocated-git-patterns matches only paths inside the workspace libs/kit. Move it to libs/kit/.gitignore and write it relative to that directory.",
+    ".gitignore:5 colocated-git-patterns matches only paths inside the workspace libs/kit. Move it to libs/kit/.gitignore and write it relative to that directory.",
+    ".gitignore:6 colocated-git-patterns matches only paths inside the workspace .claude. Move it to .claude/.gitignore and write it relative to that directory.",
+    ".gitignore:7 colocated-git-patterns matches paths inside the workspaces apps/desk, apps/site. Move it to the .gitignore of each workspace that needs it, or start it with **/ when it belongs to a tool any workspace can use.",
   ]);
 });
 
@@ -64,9 +64,9 @@ const flagsRepeatedEntries = Effect.gen(function* flagsRepeatedEntries() {
     "apps/desk/.gitignore": ".idea/\n/.vitest/\nlibs/.vitest\n",
   });
   expect(findings).toStrictEqual([
-    "apps/desk/.gitignore:1 repeats .idea/ from the root .gitignore, which already applies here. Delete it.",
-    "apps/desk/.gitignore:2 repeats .vitest from the root .gitignore, which already applies here. Delete it.",
-    "apps/site/.gitignore:1 repeats node_modules from the root .gitignore, which already applies here. Delete it.",
+    "apps/desk/.gitignore:1 colocated-git-patterns repeats .idea/ from the root .gitignore, which already applies here. Delete it.",
+    "apps/desk/.gitignore:2 colocated-git-patterns repeats .vitest from the root .gitignore, which already applies here. Delete it.",
+    "apps/site/.gitignore:1 colocated-git-patterns repeats node_modules from the root .gitignore, which already applies here. Delete it.",
   ]);
 });
 
@@ -89,8 +89,8 @@ const flagsAttributes = Effect.gen(function* flagsAttributes() {
       "**/generated/** linguist-generated\n**/generated/** -diff\n/data/** binary\n",
   });
   expect(findings).toStrictEqual([
-    ".gitattributes:3 matches only paths inside the workspace libs/kit. Move it to libs/kit/.gitattributes and write it relative to that directory.",
-    "apps/site/.gitattributes:1 repeats **/generated/** from the root .gitattributes, which already applies here. Delete it.",
+    ".gitattributes:3 colocated-git-patterns matches only paths inside the workspace libs/kit. Move it to libs/kit/.gitattributes and write it relative to that directory.",
+    "apps/site/.gitattributes:1 colocated-git-patterns repeats **/generated/** from the root .gitattributes, which already applies here. Delete it.",
   ]);
 });
 

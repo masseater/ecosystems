@@ -19,7 +19,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
     sortProblems(problems),
     Arr.map(
       (problem) =>
-        `${repositoryFiles.relative(root, problem.file)}:${String(problem.line)}:${String(problem.column)}`,
+        `${repositoryFiles.relative(root, problem.file)}:${String(problem.line)}:${String(problem.column)} ${problem.rule}`,
     ),
   );
 });
@@ -36,7 +36,7 @@ const flagsJapaneseInPublishedReadmes = Effect.gen(function* flagsJapaneseInPubl
     "libs/internal/package.json": '{ "name": "internal", "private": true }',
     "libs/internal/README.md": "# internal\n\n内部用\n",
   });
-  expect(findings).toStrictEqual(["libs/kit/README.md:3:11"]);
+  expect(findings).toStrictEqual(["libs/kit/README.md:3:11 published-readme"]);
 });
 
 const flagsPublishedRootPackage = Effect.gen(function* flagsPublishedRootPackage() {
@@ -44,7 +44,7 @@ const flagsPublishedRootPackage = Effect.gen(function* flagsPublishedRootPackage
     "package.json": '{ "name": "single" }',
     "README.md": "# single\n\n日本語\n",
   });
-  expect(findings).toStrictEqual(["README.md:3:1"]);
+  expect(findings).toStrictEqual(["README.md:3:1 published-readme"]);
 });
 
 const flagsMissingReadme = Effect.gen(function* flagsMissingReadme() {
@@ -55,7 +55,7 @@ const flagsMissingReadme = Effect.gen(function* flagsMissingReadme() {
     "libs/bare/package.json": '{ "name": "bare" }',
     "libs/internal/package.json": '{ "name": "internal", "private": true }',
   });
-  expect(findings).toStrictEqual(["libs/bare/README.md:1:1"]);
+  expect(findings).toStrictEqual(["libs/bare/README.md:1:1 published-readme"]);
 });
 
 layer(Layer.mergeAll(nodeServicesLayer, fixtureLayer))("checkPublishedReadme", (it) => {

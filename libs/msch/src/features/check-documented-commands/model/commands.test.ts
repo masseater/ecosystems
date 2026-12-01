@@ -29,7 +29,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
     problems,
     Arr.map(
       (problem) =>
-        `${repositoryFiles.relative(root, problem.file)}:${String(problem.line)} ${problem.message}`,
+        `${repositoryFiles.relative(root, problem.file)}:${String(problem.line)} ${problem.rule} ${problem.message}`,
     ),
   );
 });
@@ -50,8 +50,12 @@ const flagsTasksThatDoNotExist = Effect.gen(function* flagsTasksThatDoNotExist()
     "libs/tool/SKILL.md": "Run `vp run codegen`.\n",
   });
   expect(found).toStrictEqual([
-    expect.stringMatching(/^AGENTS\.md:1 `vp run native` runs task native, but the package/u),
-    expect.stringMatching(/^libs\/tool\/AGENTS\.md:2 .*package @example\/tool has no such task/u),
+    expect.stringMatching(
+      /^AGENTS\.md:1 documented-commands `vp run native` runs task native, but the package/u,
+    ),
+    expect.stringMatching(
+      /^libs\/tool\/AGENTS\.md:2 documented-commands .*package @example\/tool has no such task/u,
+    ),
   ]);
 });
 

@@ -33,7 +33,10 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   const problems = yield* checkPublishedSkills(root);
   return pipe(
     sortProblems(problems),
-    Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.message}`),
+    Arr.map(
+      (problem) =>
+        `${repositoryFiles.relative(root, problem.file)} ${problem.rule} ${problem.message}`,
+    ),
   );
 });
 
@@ -44,7 +47,9 @@ const flagsPublishedPackagesWithoutSkills = Effect.gen(
       "libs/private/package.json": '{ "name": "private", "private": true }',
     });
     expect(findings).toStrictEqual([
-      expect.stringMatching(/^libs\/bare\/package\.json is published without agent skills/u),
+      expect.stringMatching(
+        /^libs\/bare\/package\.json published-skills is published without agent skills/u,
+      ),
     ]);
   },
 );
@@ -75,7 +80,7 @@ const flagsInvalidSkills = Effect.gen(function* flagsInvalidSkills() {
     "libs/kit/skills/run-checks/SKILL.md": "# run-checks\n",
   });
   expect(findings).toStrictEqual([
-    expect.stringMatching(/^libs\/kit\/skills fails intent validate/u),
+    expect.stringMatching(/^libs\/kit\/skills published-skills fails intent validate/u),
   ]);
 });
 

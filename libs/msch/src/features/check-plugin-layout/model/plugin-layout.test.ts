@@ -27,7 +27,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   return Arr.sort(
     pipe(
       problems,
-      Arr.map(({ file }) => files.relative(root, file)),
+      Arr.map(({ file, rule }) => `${files.relative(root, file)} ${rule}`),
       Arr.dedupe,
     ),
     Str.Order,
@@ -52,10 +52,12 @@ const flagsTheManifest = Effect.gen(function* flagsTheManifest() {
   const nested = yield* findingsFor({
     "plugins/sample/skills/build/.claude-plugin/plugin.json": '{ "name": "inner" }\n',
   });
-  expect(versioned).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json"]);
-  expect(misnamed).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json"]);
-  expect(wordy).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json"]);
-  expect(nested).toStrictEqual(["plugins/sample/skills/build/.claude-plugin/plugin.json"]);
+  expect(versioned).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json plugin-layout"]);
+  expect(misnamed).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json plugin-layout"]);
+  expect(wordy).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json plugin-layout"]);
+  expect(nested).toStrictEqual([
+    "plugins/sample/skills/build/.claude-plugin/plugin.json plugin-layout",
+  ]);
 });
 
 const PUBLISHED = '{ "name": "sample", "version": "1.0.0" }\n';
@@ -72,8 +74,8 @@ const wantsAVersionOnlyInAPublishedPackage = Effect.gen(
       "plugins/sample/.claude-plugin/plugin.json": '{ "name": "sample", "version": "0.9.0" }\n',
     });
     expect(versioned).toStrictEqual([]);
-    expect(stale).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json"]);
-    expect(unversioned).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json"]);
+    expect(stale).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json plugin-layout"]);
+    expect(unversioned).toStrictEqual(["plugins/sample/.claude-plugin/plugin.json plugin-layout"]);
   },
 );
 
@@ -84,9 +86,9 @@ const flagsFilesTheSyncRejects = Effect.gen(function* flagsFilesTheSyncRejects()
     "plugins/sample/skills/build/assets.zip": "zip\n",
   });
   expect(found).toStrictEqual([
-    "plugins/sample/bin/tool.sh",
-    "plugins/sample/skills/build/assets.zip",
-    "plugins/sample/skills/build/はなし.md",
+    "plugins/sample/bin/tool.sh plugin-layout",
+    "plugins/sample/skills/build/assets.zip plugin-layout",
+    "plugins/sample/skills/build/はなし.md plugin-layout",
   ]);
 });
 
@@ -98,10 +100,10 @@ const flagsSkillsTheSyncRejects = Effect.gen(function* flagsSkillsTheSyncRejects
   const duplicated = yield* findingsFor({
     "plugins/sample/skills/build/references/SKILL.md": SKILL,
   });
-  expect(tagged).toStrictEqual(["plugins/sample/skills/build/SKILL.md"]);
+  expect(tagged).toStrictEqual(["plugins/sample/skills/build/SKILL.md plugin-layout"]);
   expect(duplicated).toStrictEqual([
-    "plugins/sample/skills/build/SKILL.md",
-    "plugins/sample/skills/build/references/SKILL.md",
+    "plugins/sample/skills/build/SKILL.md plugin-layout",
+    "plugins/sample/skills/build/references/SKILL.md plugin-layout",
   ]);
 });
 
@@ -111,7 +113,7 @@ const flagsAMarketplaceThatIsAlsoAPlugin = Effect.gen(
       ".claude-plugin/marketplace.json": "{}\n",
       ".claude-plugin/plugin.json": '{ "name": "root" }\n',
     });
-    expect(found).toStrictEqual([".claude-plugin/plugin.json"]);
+    expect(found).toStrictEqual([".claude-plugin/plugin.json plugin-layout"]);
   },
 );
 

@@ -32,9 +32,9 @@ const flagsAHandKeptList = Effect.gen(function* flagsAHandKeptList() {
   expect(
     pipe(
       problems,
-      Arr.map(({ file, line }) => `${files.relative(root, file)}:${String(line)}`),
+      Arr.map(({ file, line, rule }) => `${files.relative(root, file)}:${String(line)} ${rule}`),
     ),
-  ).toStrictEqual(["docs/guide.md:1"]);
+  ).toStrictEqual(["docs/guide.md:1 skill-enumeration"]);
 });
 
 layer(fixtureLayer)("skill names are derived, not listed by hand", (it) => {

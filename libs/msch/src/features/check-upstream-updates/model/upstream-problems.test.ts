@@ -62,7 +62,17 @@ const flagsRecordsThatCannotBeLookedUp = Effect.gen(function* flagsRecordsThatCa
   ]);
 });
 
+const passesRecordsThatCanBeLookedUp = Effect.gen(function* passesRecordsThatCanBeLookedUp() {
+  const root = yield* gitRepositoryWith({
+    "libs/ok/package.json": OK,
+    "libs/none/package.json": '{ "name": "none" }\n',
+  });
+  const found = yield* checkUpstreamRecords(root);
+  expect(found).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("every upstream record can be looked up", (it) => {
+  it.effect("passes records that msch upstream can read", () => passesRecordsThatCanBeLookedUp);
   it.effect(
     "flags a record that msch upstream cannot read",
     () => flagsRecordsThatCannotBeLookedUp,

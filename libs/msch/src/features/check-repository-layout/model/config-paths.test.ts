@@ -35,9 +35,9 @@ const problemsFor = Effect.fn("problemsFor")(function* problemsFor(
   const problems = yield* checkConfigPaths(root);
   return pipe(
     problems,
-    Arr.map(({ file, line, message }) => {
+    Arr.map(({ file, line, message, rule }) => {
       const field = Arr.headNonEmpty(Str.split(message, ","));
-      return `${Str.slice(root.length + SEPARATOR_LENGTH)(file)}:${line} ${field}`;
+      return `${Str.slice(root.length + SEPARATOR_LENGTH)(file)}:${line} ${rule} ${field}`;
     }),
   );
 });
@@ -56,15 +56,15 @@ const reportsMissingPaths = Effect.gen(function* reportsMissingPaths() {
     "apps/app/tsconfig.json": "{}",
   });
   expect(found).toStrictEqual([
-    "Cargo.toml:2 workspace.members names crates/gone",
-    "Cargo.toml:3 workspace.exclude names patches/absent",
-    "Cargo.toml:6 workspace.dependencies.shared.path names crates/missing-shared",
-    "Cargo.toml:10 patch.crates-io.absent-fork.path names patches/absent-fork",
-    "apps/web/tsconfig.json:3 extends names ../absent-base.json",
-    "apps/web/tsconfig.json:4 include names bin",
-    "apps/web/tsconfig.json:4 include names gone/**/*.ts",
-    "apps/web/tsconfig.json:5 references names ../absent",
-    "pnpm-workspace.yaml:3 packages lists tools/*",
+    "Cargo.toml:2 config-path workspace.members names crates/gone",
+    "Cargo.toml:3 config-path workspace.exclude names patches/absent",
+    "Cargo.toml:6 config-path workspace.dependencies.shared.path names crates/missing-shared",
+    "Cargo.toml:10 config-path patch.crates-io.absent-fork.path names patches/absent-fork",
+    "apps/web/tsconfig.json:3 config-path extends names ../absent-base.json",
+    "apps/web/tsconfig.json:4 config-path include names bin",
+    "apps/web/tsconfig.json:4 config-path include names gone/**/*.ts",
+    "apps/web/tsconfig.json:5 config-path references names ../absent",
+    "pnpm-workspace.yaml:3 config-path packages lists tools/*",
   ]);
 });
 

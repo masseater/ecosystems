@@ -24,7 +24,10 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   const problems = yield* checkClaudeLinks(root);
   return pipe(
     sortProblems(problems),
-    Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.message}`),
+    Arr.map(
+      (problem) =>
+        `${repositoryFiles.relative(root, problem.file)} ${problem.rule} ${problem.message}`,
+    ),
   );
 });
 
@@ -36,8 +39,8 @@ const flagsCopiesAndOtherTargets = Effect.gen(function* flagsCopiesAndOtherTarge
     { "apps/site/CLAUDE.md": "README.md" },
   );
   expect(findings).toStrictEqual([
-    "CLAUDE.md CLAUDE.md must be a symbolic link to AGENTS.md",
-    "apps/site/CLAUDE.md CLAUDE.md must be a symbolic link to AGENTS.md",
+    "CLAUDE.md claude-md-link CLAUDE.md must be a symbolic link to AGENTS.md",
+    "apps/site/CLAUDE.md claude-md-link CLAUDE.md must be a symbolic link to AGENTS.md",
   ]);
 });
 

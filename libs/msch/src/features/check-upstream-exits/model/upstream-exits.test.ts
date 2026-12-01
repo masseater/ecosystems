@@ -87,7 +87,29 @@ const flagsDeviationsOutsideTheRoot = Effect.gen(function* flagsDeviationsOutsid
   ]);
 });
 
+const passesRootDeviationsWithExits = Effect.gen(function* passesRootDeviationsWithExits() {
+  const findings = yield* findingsFor({
+    "pnpm-workspace.yaml": Arr.join(
+      [
+        "packages:",
+        "  - apps/*",
+        "overrides:",
+        '  "langium>vscode-languageserver": "catalog:" # exit: npm:langium allows vscode-languageserver@>=11',
+        "",
+      ],
+      "\n",
+    ),
+    "package.json": '{ "name": "root" }\n',
+    "apps/web/package.json": '{ "name": "web", "dependencies": { "zod": "4.6.6" } }\n',
+  });
+  expect(findings).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("checkUpstreamExits", (it) => {
+  it.effect(
+    "passes deviations in the root files that carry a checkable exit",
+    () => passesRootDeviationsWithExits,
+  );
   it.effect(
     "flags deviations without a checkable exit condition",
     () => flagsMissingAndInvalidExits,

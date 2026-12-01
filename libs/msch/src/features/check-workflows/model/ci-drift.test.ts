@@ -1,5 +1,6 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Layer, pipe } from "effect";
+import { runVpa } from "@r_masseater/vite-plus-adopt";
+import { Array as Arr, Effect, Layer, Option, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import { sortProblems } from "#/shared/lib/problem.ts";
@@ -66,6 +67,38 @@ const flagsAQueueWorkflowThatDriftedFromTheTemplate = Effect.gen(
   },
 );
 
+const PINNED = /(?<=\/shared-actions\/[^@\s]+)@[0-9a-f]{40}/u;
+const REF_LENGTH = 40;
+const OTHER_REF = `@${pipe("0", Str.repeat(REF_LENGTH))}`;
+
+const flagsWorkflowsPinnedToDifferentCommits = Effect.gen(
+  function* flagsWorkflowsPinnedToDifferentCommits() {
+    const repositoryFiles = yield* RepositoryFiles;
+    const root = yield* gitRepositoryWith({ ".github/workflows/verify.yml": HAND_WRITTEN });
+    yield* runVpa(root, ["ci"]).pipe(Effect.orDie);
+    const verify = repositoryFiles.join(root, ".github/workflows/verify.yml");
+    const written = yield* repositoryFiles.readFile(verify);
+    yield* repositoryFiles.writeFile(
+      verify,
+      pipe(
+        written,
+        Option.getOrElse(() => ""),
+        Str.replace(PINNED, OTHER_REF),
+      ),
+    );
+    const problems = yield* checkCiDrift(root);
+    expect(
+      pipe(
+        sortProblems(problems),
+        Arr.map((problem) => `${repositoryFiles.relative(root, problem.file)} ${problem.rule}`),
+      ),
+    ).toStrictEqual([
+      ".github/workflows/cache.yml ci-template-ref",
+      ".github/workflows/verify.yml ci-template-ref",
+    ]);
+  },
+);
+
 const ignoresARepositoryWhereNoJobRunsVp = Effect.gen(
   function* ignoresARepositoryWhereNoJobRunsVp() {
     const root = yield* gitRepositoryWith({
@@ -89,6 +122,10 @@ layer(Layer.mergeAll(fixtureLayer, nodeServicesLayer))("ci drift", (it) => {
   it.effect(
     "flags a queue workflow that drifted from the template",
     () => flagsAQueueWorkflowThatDriftedFromTheTemplate,
+  );
+  it.effect(
+    "flags workflows pinned to different commits of the template",
+    () => flagsWorkflowsPinnedToDifferentCommits,
   );
   it.effect("ignores a repository where no job runs vp", () => ignoresARepositoryWhereNoJobRunsVp);
 });

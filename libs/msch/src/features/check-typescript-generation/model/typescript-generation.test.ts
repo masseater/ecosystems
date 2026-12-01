@@ -89,7 +89,28 @@ const flagsOldCompilers = Effect.gen(function* flagsOldCompilers() {
   ).toStrictEqual([expect.stringContaining("pulled in by `@typescript/typescript6@6.0.2`")]);
 });
 
+const passesTypeScriptSeven = Effect.gen(function* passesTypeScriptSeven() {
+  const root = yield* gitRepositoryWith({
+    "package.json": '{ "devDependencies": { "typescript": "7.1.0-beta" } }\n',
+    "pnpm-lock.yaml": lines([
+      "lockfileVersion: '9.0'",
+      "",
+      "packages:",
+      "",
+      "  typescript@7.1.0-beta:",
+      "    resolution: {integrity: sha512-EEEE}",
+      "",
+      "snapshots:",
+      "",
+      "  typescript@7.1.0-beta: {}",
+    ]),
+  });
+  const found = yield* checkTypescriptGeneration(root);
+  expect(found).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("typescript generation", (it) => {
+  it.effect("passes a lockfile that holds only TypeScript 7", () => passesTypeScriptSeven);
   it.effect(
     "flags compilers older than TypeScript 7 and names what pulls them in",
     () => flagsOldCompilers,

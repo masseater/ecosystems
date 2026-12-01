@@ -31,6 +31,17 @@ const flagsWorkspacesWithoutDescriptions = Effect.gen(
   },
 );
 
+const passesDescribedWorkspaces = Effect.gen(function* passesDescribedWorkspaces() {
+  const root = yield* gitRepositoryWith({
+    "pnpm-workspace.yaml": "packages:\n  - libs/*\n",
+    "package.json": '{ "name": "root", "private": true }\n',
+    "libs/described/package.json": '{ "name": "described", "description": "Does one thing." }\n',
+  });
+  const found = yield* checkWorkspaceDescriptions(root);
+  expect(found).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("every workspace says what it is for", (it) => {
+  it.effect("passes workspaces that have a description", () => passesDescribedWorkspaces);
   it.effect("flags workspaces without a description", () => flagsWorkspacesWithoutDescriptions);
 });

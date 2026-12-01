@@ -50,7 +50,7 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
     pipe(
       problems,
       Arr.dedupeWith((left, right) => left.file === right.file),
-      Arr.map(({ file }) => files.relative(root, file)),
+      Arr.map(({ file, rule }) => `${files.relative(root, file)} ${rule}`),
     ),
     Str.Order,
   );
@@ -65,14 +65,16 @@ const flagsASkillThatNamesAnother = Effect.gen(function* flagsASkillThatNamesAno
   const found = yield* findingsFor({
     "plugins/sample/skills/alpha-check/usecases/run.md": "Then run beta-check.\n",
   });
-  expect(found).toStrictEqual(["plugins/sample/skills/alpha-check/usecases/run.md"]);
+  expect(found).toStrictEqual([
+    "plugins/sample/skills/alpha-check/usecases/run.md skill-reference",
+  ]);
 });
 
 const flagsTheHubNamingAMissingSkill = Effect.gen(function* flagsTheHubNamingAMissingSkill() {
   const found = yield* findingsFor({
     "plugins/sample/skills/house-style/SKILL.md": hub("house-style", ["Load `gone-check`."]),
   });
-  expect(found).toStrictEqual(["plugins/sample/skills/house-style/SKILL.md"]);
+  expect(found).toStrictEqual(["plugins/sample/skills/house-style/SKILL.md skill-reference"]);
 });
 
 const flagsOwnerEntryMismatch = Effect.gen(function* flagsOwnerEntryMismatch() {
@@ -81,8 +83,8 @@ const flagsOwnerEntryMismatch = Effect.gen(function* flagsOwnerEntryMismatch() {
     "plugins/sample/skills/quiet/SKILL.md": owner("quiet", ["開く（`sample:alpha-check`）。"]),
   });
   expect(found).toStrictEqual([
-    "plugins/sample/skills/do-open/SKILL.md",
-    "plugins/sample/skills/quiet/SKILL.md",
+    "plugins/sample/skills/do-open/SKILL.md skill-reference",
+    "plugins/sample/skills/quiet/SKILL.md skill-reference",
   ]);
 });
 
@@ -100,9 +102,9 @@ const flagsOwnerEntryThatIsAProcedure = Effect.gen(function* flagsOwnerEntryThat
     ]),
   });
   expect(found).toStrictEqual([
-    "plugins/sample/skills/do-chain/SKILL.md",
-    "plugins/sample/skills/do-list/SKILL.md",
-    "plugins/sample/skills/do-lost/SKILL.md",
+    "plugins/sample/skills/do-chain/SKILL.md skill-reference",
+    "plugins/sample/skills/do-list/SKILL.md skill-reference",
+    "plugins/sample/skills/do-lost/SKILL.md skill-reference",
   ]);
 });
 

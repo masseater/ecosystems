@@ -83,7 +83,33 @@ const reportsLibrariesNothingDependsOn = Effect.gen(function* reportsLibrariesNo
   ]);
 });
 
+const passesLibrariesThatAreUsed = Effect.gen(function* passesLibrariesThatAreUsed() {
+  const root = yield* gitRepositoryWith({
+    "pnpm-workspace.yaml": WORKSPACE,
+    "pnpm-lock.yaml": `lockfileVersion: '9.0'
+
+importers:
+
+  .: {}
+
+  apps/site:
+    dependencies:
+      used:
+        specifier: workspace:*
+        version: link:../../libs/used
+
+  libs/used: {}
+`,
+    "package.json": manifest(`"name": "root"`),
+    "apps/site/package.json": manifest(`"name": "site"`),
+    "libs/used/package.json": manifest(`"name": "used", "exports": "./src/index.ts"`),
+  });
+  const found = yield* checkUnusedWorkspaces(root);
+  expect(found).toStrictEqual([]);
+});
+
 layer(Layer.merge(fixtureLayer, nodeServicesLayer))("workspaces that nothing uses", (it) => {
+  it.effect("passes a library that another workspace depends on", () => passesLibrariesThatAreUsed);
   it.effect(
     "reports private libraries without dependents, bins, deploy entries or task references",
     () => reportsLibrariesNothingDependsOn,

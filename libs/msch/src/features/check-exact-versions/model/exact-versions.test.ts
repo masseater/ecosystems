@@ -50,11 +50,27 @@ const flagsRanges = Effect.gen(function* flagsRanges() {
   ]);
 });
 
+const passesExactVersions = Effect.gen(function* passesExactVersions() {
+  const root = yield* gitRepositoryWith({
+    "pnpm-workspace.yaml": lines(["catalog:", "  exact: 1.0.0"]),
+    "package.json": lines([
+      "{",
+      '  "private": true,',
+      '  "dependencies": { "exact": "catalog:", "pinned": "2.0.0", "linked": "workspace:*" },',
+      '  "peerDependencies": { "peer": "^4.0.0" }',
+      "}",
+    ]),
+  });
+  const found = yield* checkExactVersions(root);
+  expect(found).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("exact versions", (test) => {
   test.effect(
     "flags ranges in manifests and catalogs but not peer dependencies",
     () => flagsRanges,
   );
+  test.effect("passes exact versions, catalog and workspace references", () => passesExactVersions);
 });
 
 describe("isRange", () => {

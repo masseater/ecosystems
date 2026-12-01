@@ -72,7 +72,16 @@ const passesVendoredAndGeneratedFiles = Effect.gen(function* passesVendoredAndGe
   expect(findings).toStrictEqual(["tools/check.sh:1 shell-script"]);
 });
 
+const passesTypeScriptTools = Effect.gen(function* passesTypeScriptTools() {
+  const findings = yield* findingsFor({
+    "tools/run.ts": "#!/usr/bin/env node\nconsole.log(1);\n",
+    "tools/notes": "fetch the runtime first\n",
+  });
+  expect(findings).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("shell scripts are not kept", (it) => {
+  it.effect("passes a repository whose tools are TypeScript", () => passesTypeScriptTools);
   it.effect("passes vendored and generated files", () => passesVendoredAndGeneratedFiles);
   it.effect("flags shell files by extension and by shebang", () => flagsShellFiles);
   it.effect(
