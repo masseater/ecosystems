@@ -51,12 +51,12 @@ testNamedRule({
   name: "stack-named-by-app",
   valid: [
     "Stack(APP_NAME, { providers }, function* () {});\n",
-    "Stack(`${PREFIX}gateway`, { providers }, function* () {});\n",
+    `Stack(\`\${PREFIX}gateway\`, { providers }, function* () {});\n`,
   ],
   flaggedOnce: [
     'Stack("web", { providers }, function* () {});\n',
     "Stack(name, { providers }, function* () {});\n",
-    "Stack(`${OTHER}gateway`, { providers }, function* () {});\n",
+    `Stack(\`\${OTHER}gateway\`, { providers }, function* () {});\n`,
   ],
 });
 
