@@ -1,4 +1,3 @@
-import { hookFlags } from "@r_masseater/masseater-utils/hook-flags";
 import { VpToolsError, runVpa } from "@r_masseater/vite-plus-adopt";
 import { Array as Arr, Effect, Option, Schema, Stdio, Stream } from "effect";
 import { Command } from "effect/cli";
@@ -6,7 +5,7 @@ import { Command } from "effect/cli";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import manifest from "#package.json" with { type: "json" };
 
-import { jsonFlag } from "./json-flag.ts";
+import { rootFlags } from "./json-flag.ts";
 import { failWhenAny } from "./output.ts";
 import { reportProblemCount, writeJson } from "./repository-report.ts";
 import { runCli } from "./runtime.ts";
@@ -104,7 +103,7 @@ const checks = Effect.fn("checks")(function* checks(input: HookInput) {
   return yield* checkEverything(root);
 });
 
-const msch = Command.make("msch", { json: jsonFlag, ...hookFlags }, checks).pipe(
+const msch = Command.make("msch", rootFlags, checks).pipe(
   Command.withDescription("Runs every check against the repository"),
   Command.withSubcommands(SUBCOMMANDS),
 );
