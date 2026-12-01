@@ -14,7 +14,6 @@ import {
 import { Argument, Command, Flag } from "effect/cli";
 import type { PlatformError } from "effect/PlatformError";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { resolveConfigFromFile } from "vite-plus";
 
 import { NotUtf8Error } from "#/shared/lib/fail.ts";
 import type { FailWith } from "#/shared/lib/fail.ts";
@@ -99,9 +98,16 @@ const readSectionIn = <Config, Failure>(
       onNone: () => Effect.succeed<unknown>({}),
       onSome: (file) =>
         Effect.tryPromise({
-          try: () => resolveConfigFromFile(file),
-          catch: source.failWith(`could not load ${file}`),
-        }),
+          try: () => import("vite-plus"),
+          catch: source.failWith("could not load vite-plus"),
+        }).pipe(
+          Effect.flatMap(({ resolveConfigFromFile }) =>
+            Effect.tryPromise({
+              try: () => resolveConfigFromFile(file),
+              catch: source.failWith(`could not load ${file}`),
+            }),
+          ),
+        ),
     });
     return source.section(loaded);
   }).pipe(Effect.withSpan(`${source.name}.config`));
