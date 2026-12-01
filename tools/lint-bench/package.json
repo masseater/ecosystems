@@ -17,7 +17,7 @@
     "effect": "catalog:stack"
   },
   "devDependencies": {
-    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@r_masseater/vite-plus-adopt": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:stack"
   }

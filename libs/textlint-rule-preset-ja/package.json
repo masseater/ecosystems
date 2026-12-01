@@ -55,7 +55,7 @@
   "devDependencies": {
     "@r_masseater/h56m": "workspace:*",
     "@r_masseater/masseater-utils": "workspace:*",
-    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@r_masseater/vite-plus-adopt": "workspace:*",
     "@r_masseater/y8": "workspace:*",
     "@size-limit/file": "catalog:",
     "@textlint/ast-node-types": "catalog:",
