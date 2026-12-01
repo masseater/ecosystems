@@ -65,10 +65,33 @@ const bashDestinations = (nodes: readonly SyntaxNode[]): readonly string[] =>
 const SINGLE = 1;
 const NEXT = 1;
 
+const RUNNER_VARIABLES = new Set([
+  "GITHUB_WORKSPACE",
+  "GITHUB_ACTION_PATH",
+  "RUNNER_TEMP",
+  "RUNNER_TOOL_CACHE",
+  "HOME",
+]);
+
+const isRunnerExpansion = (node: SyntaxNode): boolean =>
+  node.type === "simple_expansion" &&
+  pipe(
+    namedOfType("variable_name")(node),
+    Arr.every((name) => RUNNER_VARIABLES.has(name.text)),
+  );
+
+const isRunnerPath = (arg: SyntaxNode): boolean =>
+  arg.type === "string" &&
+  pipe(
+    arg.namedChildren,
+    Arr.every((child) => isType("string_content")(child) || isRunnerExpansion(child)),
+  );
+
 const isSafeArg = (arg: SyntaxNode): boolean =>
   isType("word", "raw_string")(arg) ||
   (arg.namedChildren.length === SINGLE &&
-    pipe(arg.namedChildren, Arr.every(isType("string_content"))));
+    pipe(arg.namedChildren, Arr.every(isType("string_content")))) ||
+  isRunnerPath(arg);
 
 const isStaticEcho = (command: SyntaxNode): boolean =>
   Option.exists(fieldTextOf("name")(command), (name) => ECHOES.has(name)) &&

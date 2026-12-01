@@ -10,6 +10,8 @@ import type { Range } from "#/shared/lib/index.ts";
 const COMMA = /[、，]/u;
 const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
 const LINK_DESTINATION = /\]\([^()]*(?:\)|$)/gu;
+const FOOTNOTE_DEFINITION = "footnoteDefinition";
+const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
 const TRAILING_SYMBOLS = /[\s。．.！!？?」』\]】:：*_`~"'〜…-]+$/u;
 const CONTINUED = /[、，]$/u;
 const FIRST_LEAD = /^(?<lead>[^、，]*)[、，]/u;
@@ -21,6 +23,7 @@ const NO_OFFSET = 0;
 const MIN_NOUNS = 1;
 const NOUN = "名詞";
 const TOPIC_PARTICLE = "係助詞";
+const DEPENDENT = "非自立";
 const TAIGENDOME_MESSAGE =
   "読点で区切って名詞で終える「〜、〜(体言止め)」の形です。主語と述語のある文に書き直してください。";
 const TOPIC_MESSAGE =
@@ -46,14 +49,18 @@ const isTaigendome = (text: string): Effect.Effect<boolean> => {
     Effect.map((tokens) =>
       pipe(
         Arr.takeRight(tokens, LAST_TOKEN_COUNT),
-        Arr.some((token) => token.pos === NOUN),
+        Arr.some((token) => token.pos === NOUN && token.pos_detail_1 !== DEPENDENT),
       ),
     ),
   );
 };
 
 const clauses = (sentence: string): readonly string[] => {
-  const text = Str.replaceAll(LINK_DESTINATION, "]")(sentence);
+  const text = pipe(
+    sentence,
+    Str.replaceAll(FOOTNOTE_REFERENCE, ""),
+    Str.replaceAll(LINK_DESTINATION, "]"),
+  );
   return [
     Str.replaceAll(PARENTHESES, "")(text),
     ...Arr.map(Arr.fromIterable(Str.matchAll(PARENTHESES)(text)), (match) => match.at(LAST) ?? ""),
@@ -132,6 +139,12 @@ const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonl
   );
 };
 
+const isCitation = (node: TxtNode): boolean =>
+  pipe(
+    Option.fromNullishOr(node.parent),
+    Option.exists(({ type }: { readonly type: string }) => type === FOOTNOTE_DEFINITION),
+  );
+
 export const noTaigendome: TextlintRuleModule = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   const inJsx = JSX_FILE.test(context.getFilePath() ?? "");
@@ -159,7 +172,12 @@ export const noTaigendome: TextlintRuleModule = (context) => {
   };
 
   return {
-    [Syntax.Paragraph]: (node) => check(node, getSource(node)),
+    [Syntax.Paragraph]: (node): Promise<void> => {
+      if (isCitation(node)) {
+        return Promise.resolve();
+      }
+      return check(node, getSource(node));
+    },
     [Syntax.Header]: (node) => check(node, getSource(node)),
     [Syntax.Str]: (node): Promise<void> => {
       if (inJsx) {

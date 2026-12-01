@@ -43,6 +43,7 @@ describe("no-taigendome", () => {
     ["ボトルネック、人のやり取り。\n"],
     ["## 課題、速度\n"],
     ["設定を変えた（理由、互換性）。\n"],
+    ["ボトルネック、人のやり取り[^survey]。\n\n[^survey]: 調査\n"],
   ])("flags %j", (text) =>
     check(textsOf(text), (messages) => {
       expect(messages).toStrictEqual([expect.stringContaining("体言止め")]);
@@ -55,6 +56,12 @@ describe("no-taigendome", () => {
     ["設定を変えたので、再起動した。\n"],
     ["[手順、詳細](https://example.com/a,b) を読んだ。\n"],
     ["人は、考える。\n"],
+    ["本文に注を付けた。[^paper]\n\n[^paper]: 山田「遅れの原因」技術評論社、2026年。\n"],
+    ["調査会社は、遅れの原因を人のやり取りだと述べている[^survey]。\n\n[^survey]: 調査\n"],
+    ["作者は Bart で、オランダの会社 Fallow B.V. が開発している。\n"],
+    ["10年かかって、never 型 `!` が安定化した。\n"],
+    ["消したくない場合は、直前の行にコメントを記載すること。\n"],
+    ["公開レジストリが遅い、止まっているときもインストールできるようにするため。\n"],
   ])("leaves %j alone in Markdown", (text) =>
     check(textsOf(text), (messages) => {
       expect(messages).toStrictEqual([]);
