@@ -1,7 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import popularActions from "#/app/presets/shared/data/zizmor/popular-actions.json" with { type: "json" };
-import popularPreCommit from "#/app/presets/shared/data/zizmor/popular-pre-commit-repos.json" with { type: "json" };
+import popularActions from "#/app/presets/shared/upstream/zizmor/popular-actions.json" with { type: "json" };
+import popularPreCommit from "#/app/presets/shared/upstream/zizmor/popular-pre-commit-repos.json" with { type: "json" };
 
 const ALPHABET = Arr.fromIterable("abcdefghijklmnopqrstuvwxyz0123456789-_./");
 const DELIMITERS = Arr.fromIterable("-_/");

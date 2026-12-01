@@ -144,11 +144,10 @@ export const alchemyOverride: {
 
 export const commandsOverride: {
   files: string[];
-  rules: Readonly<Record<string, "error" | ["error", ...unknown[]]>>;
+  rules: Readonly<Record<string, "error">>;
 } = {
   files: ["**/bin/**"],
   rules: {
     "msch-lint/wiring-only-commands": "error",
-    "baseline-js/use-baseline": ["error", { ignoreFeatures: ["top-level-await"] }],
   },
 };

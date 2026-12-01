@@ -73,11 +73,8 @@
     ".claude/**",
     ".github/shared-actions/**",
     "**/generated/**",
-    "libs/fu4/src/**/fixtures/**",
-    "libs/oxlint-plugin-decision/example*/**",
-    "libs/oxlint-typed-rules/upstream/{react,tanstack-query,tanstack-router,drizzle,remotion}/**",
-    "libs/vite-plus-adopt/upstream/**",
-    "libs/textlint-rule-preset-ja/upstream/**",
+    "**/fixtures/**",
+    "**/upstream/**",
   ],
   "audit": { "gate": "all" },
   "security": {

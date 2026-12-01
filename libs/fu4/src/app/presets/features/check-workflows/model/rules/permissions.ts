@@ -3,8 +3,8 @@ import { Array as Arr, Option, Predicate, Record as Rec } from "effect";
 import type { Permissions } from "#/app/presets/entities/workflow/index.ts";
 import { NOOP, workflowRule } from "#/app/presets/features/check-workflows/lib/workflow-rule.ts";
 import type { Fail, Visitor } from "#/app/presets/features/check-workflows/lib/workflow-rule.ts";
-import scopes from "#/app/presets/shared/data/permissions.json" with { type: "json" };
 import { quote, quotes, sortedQuotes } from "#/app/presets/shared/text/index.ts";
+import scopes from "#/app/presets/shared/upstream/permissions.json" with { type: "json" };
 
 const SCOPES: Readonly<Record<string, readonly string[]>> = scopes;
 const ALL = new Set(["write-all", "read-all"]);

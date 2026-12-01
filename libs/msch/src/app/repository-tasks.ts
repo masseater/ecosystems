@@ -60,12 +60,25 @@ const AUDIT =
 const BROKER_TOKEN = `GH_TOKEN="\${GITHUB_APP_TOKEN:-$GH_TOKEN}"`;
 const DAILY = `msch exits; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch callers; ${BROKER_TOKEN} msch refs`;
 
+const TEST = "msch changed -- vp test run --passWithNoTests";
+
+export const MSCH_TASK_COMMANDS = {
+  fallow: FALLOW,
+  check: CHECK,
+  test: TEST,
+  msch: "msch",
+  audit: AUDIT,
+  published: "msch published",
+  compat: COMPAT,
+} as const;
+
 export const tasksOf = ({
   workspace,
   commands,
 }: TaskOptions): NonNullable<NonNullable<UserConfig["run"]>["tasks"]> => {
   const inputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
   const checks: Tasks = {
+    ...commands,
     fallow: {
       command: FALLOW,
       cache: {
@@ -78,15 +91,14 @@ export const tasksOf = ({
       cache: { input: inputs, untrackedEnv: UNTRACKED_ENV },
     },
     test: {
-      command: "msch changed -- vp test run --passWithNoTests",
+      command: TEST,
       dependsOn: ["check", ...workspace.tasks.native],
       cache: { input: [...inputs, "!**/.cache/**"] },
     },
     msch: { command: "msch", dependsOn: ["check", ...workspace.tasks.native], cache: false },
     audit: { command: AUDIT, cache: false },
-    published: { command: "msch published", cache: false },
+    published: { command: MSCH_TASK_COMMANDS.published, cache: false },
     compat: { command: COMPAT, cache: false },
-    ...commands,
   };
   return {
     ...checks,
