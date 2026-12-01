@@ -17,6 +17,7 @@ const FIELDS: Readonly<Record<string, string>> = {
 const NPM_FIELDS: Readonly<Record<string, string>> = { NODE_AUTH_TOKEN: "npmToken" };
 const NPM = "npm";
 const SEPARATOR = ",";
+const NONE = 0;
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
 
 const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
@@ -33,10 +34,30 @@ const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
   return granted;
 };
 
-const only = optionalEnv("ONLY");
-const kinds = only === undefined ? [] : only.split(SEPARATOR).map((kind) => kind.trim());
-const query = only === undefined ? "" : `?only=${kinds.join(SEPARATOR)}`;
-const fields = kinds.includes(NPM) ? { ...FIELDS, ...NPM_FIELDS } : FIELDS;
+const kindsOf = (only: string | undefined): readonly string[] => {
+  if (only === undefined) {
+    return [];
+  }
+  return only.split(SEPARATOR).map((kind) => kind.trim());
+};
+
+const queryOf = (kinds: readonly string[]): string => {
+  if (kinds.length === NONE) {
+    return "";
+  }
+  return `?only=${kinds.join(SEPARATOR)}`;
+};
+
+const fieldsOf = (kinds: readonly string[]): Readonly<Record<string, string>> => {
+  if (kinds.includes(NPM)) {
+    return { ...FIELDS, ...NPM_FIELDS };
+  }
+  return FIELDS;
+};
+
+const kinds = kindsOf(optionalEnv("ONLY"));
+const query = queryOf(kinds);
+const fields = fieldsOf(kinds);
 
 const oidc = await oidcToken("masseater-dev-credential-broker");
 const response = await fetchJsonWithRetry(`${BROKER}${query}`, {
