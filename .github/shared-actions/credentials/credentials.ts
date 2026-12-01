@@ -1,4 +1,11 @@
-import { appendTo, fetchJsonWithRetry, field, mask, oidcToken } from "../shared/runner.ts";
+import {
+  appendTo,
+  fetchJsonWithRetry,
+  field,
+  mask,
+  oidcToken,
+  optionalEnv,
+} from "../shared/runner.ts";
 
 const BROKER = "https://credentials.masseater.dev/";
 const FIELDS: Readonly<Record<string, string>> = {
@@ -7,6 +14,9 @@ const FIELDS: Readonly<Record<string, string>> = {
   CLOUDFLARE_ACCOUNT_ID: "accountId",
   GITHUB_APP_TOKEN: "githubToken",
 };
+const NPM_FIELDS: Readonly<Record<string, string>> = { NODE_AUTH_TOKEN: "npmToken" };
+const NPM = "npm";
+const SEPARATOR = ",";
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
 
 const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
@@ -23,8 +33,13 @@ const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
   return granted;
 };
 
+const only = optionalEnv("ONLY");
+const kinds = only === undefined ? [] : only.split(SEPARATOR).map((kind) => kind.trim());
+const query = only === undefined ? "" : `?only=${kinds.join(SEPARATOR)}`;
+const fields = kinds.includes(NPM) ? { ...FIELDS, ...NPM_FIELDS } : FIELDS;
+
 const oidc = await oidcToken("masseater-dev-credential-broker");
-const response = await fetchJsonWithRetry(BROKER, {
+const response = await fetchJsonWithRetry(`${BROKER}${query}`, {
   method: "POST",
   headers: { authorization: `Bearer ${oidc}` },
 });
@@ -38,7 +53,7 @@ for (const value of values) {
 for (const value of Object.values(hubSecrets)) {
   mask(value);
 }
-const granted = Object.entries(FIELDS).flatMap(([name, key]) => {
+const granted = Object.entries(fields).flatMap(([name, key]) => {
   const value = field(response, key);
   if (typeof value === "string") {
     return [[name, value] as const];

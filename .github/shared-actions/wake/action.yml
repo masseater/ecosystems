@@ -1,0 +1,7 @@
+name: wake
+description: Tell credentials.masseater.dev that a run on main failed, so it wakes the repository's project to fix it. The broker skips a repository it asked recently
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/wake.ts"
