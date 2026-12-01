@@ -12,6 +12,8 @@ const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
 const LINK_DESTINATION = /\]\([^()]*(?:\)|$)/gu;
 const FOOTNOTE_DEFINITION = "footnoteDefinition";
 const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
+const QUOTED = /『[^』]*』|「[^」]*」/gu;
+const QUOTED_STANDIN = "『作品』";
 const TRAILING_SYMBOLS = /[\s。．.！!？?」』\]】:：*_`~"'〜…-]+$/u;
 const CONTINUED = /[、，]$/u;
 const FIRST_LEAD = /^(?<lead>[^、，]*)[、，]/u;
@@ -60,6 +62,7 @@ const clauses = (sentence: string): readonly string[] => {
     sentence,
     Str.replaceAll(FOOTNOTE_REFERENCE, ""),
     Str.replaceAll(LINK_DESTINATION, "]"),
+    Str.replaceAll(QUOTED, QUOTED_STANDIN),
   );
   return [
     Str.replaceAll(PARENTHESES, "")(text),

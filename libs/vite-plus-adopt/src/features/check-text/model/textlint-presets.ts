@@ -50,12 +50,22 @@ export interface FilterInput {
 /** @internal */
 export const filterRulesOf = ({ config, wrap }: FilterInput): TextlintKernelFilterRule[] => {
   const settings = config.filters ?? {};
+  const modules = config.filterModules ?? {};
+  const directives = config.directiveFilters ?? Rec.keys(modules);
+  const rules = {
+    ...modules,
+    ...pipe(
+      modules,
+      Rec.filter((_rule, name) => Arr.contains(directives, name)),
+      Rec.map(wrap),
+    ),
+  };
   return pipe(
-    Rec.toEntries(config.filterModules ?? {}),
+    Rec.toEntries(rules),
     Arr.filter(([name]) => Boolean(settings[name])),
     Arr.map(([name, rule]) => ({
       ruleId: name,
-      rule: wrap(rule),
+      rule,
       options: pipe(
         Rec.get(settings, name),
         Option.filter(isRuleOptions),
@@ -125,6 +135,7 @@ export const rawConfigOf = (config: TextlintConfig): TextlintRcConfig => {
     filterModules = {},
     pluginModules = {},
     reportUnusedDirectives: _report,
+    directiveFilters: _directives,
     sources: _sources,
     ...rawConfig
   } = config;

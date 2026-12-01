@@ -142,6 +142,16 @@ const reportsUnusedDirectives = Effect.gen(function* reportsUnusedDirectives() {
   assertFalse(Str.includes("marked.md")(report.output));
 });
 
+const auditsOnlyDirectiveFilters = Effect.gen(function* auditsOnlyDirectiveFilters() {
+  const root = yield* directoryWith(FILTER_FILES);
+  const report = yield* lintTexts(
+    { ...FILTERED, reportUnusedDirectives: true, directiveFilters: [] },
+    root,
+    ["marked.md", "stale.md"],
+  );
+  assertTrue(report.valid);
+});
+
 type TextlintPlugin = NonNullable<TextlintConfig["pluginModules"]>[string];
 type Processing = ReturnType<InstanceType<TextlintPlugin["Processor"]>["processor"]>;
 
@@ -188,6 +198,10 @@ layer(fixtureLayer)("linting text", (it) => {
   );
   it.effect("runs the filters given as modules", () => appliesGivenFilters);
   it.effect("reports a directive that hides no message", () => reportsUnusedDirectives);
+  it.effect(
+    "does not report what a filter outside directiveFilters hides",
+    () => auditsOnlyDirectiveFilters,
+  );
   it.effect("runs the rules of presets given as modules", () => runsGivenPresets);
   it.effect("skips preset rules turned off in the config", () => turnsOffPresetRules);
   it.effect("runs the rules named in the config over Markdown files", () => reportsBrokenRules);

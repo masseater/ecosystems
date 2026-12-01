@@ -44,6 +44,7 @@ describe("no-taigendome", () => {
     ["## 課題、速度\n"],
     ["設定を変えた（理由、互換性）。\n"],
     ["ボトルネック、人のやり取り[^survey]。\n\n[^survey]: 調査\n"],
+    ["代表作は『夜、海』、『朝』。\n"],
   ])("flags %j", (text) =>
     check(textsOf(text), (messages) => {
       expect(messages).toStrictEqual([expect.stringContaining("体言止め")]);
@@ -56,6 +57,9 @@ describe("no-taigendome", () => {
     ["設定を変えたので、再起動した。\n"],
     ["[手順、詳細](https://example.com/a,b) を読んだ。\n"],
     ["人は、考える。\n"],
+    ["『カラオケにいく、シュルクとライン』を作った。\n"],
+    ["代表作は『夜（海、空）』だ。\n"],
+    ["本人は「速く、軽く」と書いた。\n"],
     ["本文に注を付けた。[^paper]\n\n[^paper]: 山田「遅れの原因」技術評論社、2026年。\n"],
     ["調査会社は、遅れの原因を人のやり取りだと述べている[^survey]。\n\n[^survey]: 調査\n"],
     ["作者は Bart で、オランダの会社 Fallow B.V. が開発している。\n"],

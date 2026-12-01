@@ -31,6 +31,7 @@ export interface TextlintConfig extends TextlintRcConfig {
   readonly filterModules?: Readonly<Record<string, TextlintKernelFilterRule["rule"]>>;
   readonly pluginModules?: Readonly<Record<string, TextlintKernelPlugin["plugin"]>>;
   readonly reportUnusedDirectives?: boolean;
+  readonly directiveFilters?: readonly string[];
   readonly sources?: readonly TextlintSource[];
 }
 
