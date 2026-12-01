@@ -161,10 +161,31 @@ jobs:
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/release-reports
           if-no-files-found: ignore
 
+  consumers:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.plan).npm
+    runs-on: ubuntu-latest
+    environment: consumers
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+        with:
+          rust-cache: "false"
+          sccache: "true"
+      - run: vp exec msch-publish consumers "$DIRECTORY"
+        env:
+          DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
+
   npm:
-    needs: [plan, native, build, check]
+    needs: [plan, native, build, check, consumers]
     if: >-
       !cancelled() && fromJSON(needs.plan.outputs.plan).npm
+      && contains(fromJSON('["success", "skipped"]'), needs.consumers.result)
       && contains(fromJSON('["success", "skipped"]'), needs.native.result)
       && contains(fromJSON('["success", "skipped"]'), needs.build.result)
       && contains(fromJSON('["success", "skipped"]'), needs.check.result)
@@ -196,12 +217,13 @@ jobs:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
 
   release:
-    needs: [plan, build, check, npm]
+    needs: [plan, build, check, consumers, npm]
     if: >-
       !cancelled() && (fromJSON(needs.plan.outputs.plan).npm || fromJSON(needs.plan.outputs.plan).release
         || !fromJSON(needs.plan.outputs.plan).tagged)
       && contains(fromJSON('["success", "skipped"]'), needs.build.result)
       && contains(fromJSON('["success", "skipped"]'), needs.check.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.consumers.result)
       && contains(fromJSON('["success", "skipped"]'), needs.npm.result)
     runs-on: ubuntu-latest
     permissions:
@@ -233,7 +255,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   wake:
-    needs: [plan, native, build, check, npm, release]
+    needs: [plan, native, build, check, consumers, npm, release]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
@@ -248,7 +270,7 @@ jobs:
       - run: vp exec msch-wake
 
   ci-telemetry:
-    needs: [plan, native, build, check, npm, release, wake]
+    needs: [plan, native, build, check, consumers, npm, release, wake]
     if: always()
     runs-on: ubuntu-latest
     permissions:
