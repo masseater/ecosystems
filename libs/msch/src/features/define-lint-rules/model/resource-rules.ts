@@ -21,11 +21,6 @@ export const RESOURCE_RULES: Readonly<Record<string, Restriction>> = {
       `CallExpression[callee.object.name="Website"]:not([callee.property.name="StaticSite"]) > ObjectExpression.arguments:not(:has(${CPU_LIMIT}))`,
     ],
   },
-  "beacon-site-by-api": {
-    message:
-      "Rum.Site は使わない。CI のトークンに Account Settings Write が要る。Cloudflare API でホストごとに一度サイトを作り、トークンを CF_BEACON_TOKEN に置く",
-    selectors: ['MemberExpression[object.name="Rum"][property.name="Site"]'],
-  },
   "protected-storage": {
     message:
       "D1 と R2 は作り直すと中身が消えるので、alchemy の RemovalPolicy.protect() を .pipe で付けて置き換えと削除を止める",

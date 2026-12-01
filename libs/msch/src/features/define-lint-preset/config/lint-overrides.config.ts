@@ -1,7 +1,6 @@
 export const resourceRules = {
   "msch-lint/worker-logpush": "error",
   "msch-lint/worker-cpu-limit": "error",
-  "msch-lint/beacon-site-by-api": "error",
   "msch-lint/attributed-model-call": "error",
   "msch-lint/gated-model-call": "error",
   "msch-lint/gated-model-request": "error",

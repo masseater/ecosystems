@@ -33,13 +33,6 @@ testNamedRule({
 
 testNamedRule({
   rules: RESOURCE_RULES,
-  name: "beacon-site-by-api",
-  valid: ["const token = env.CF_BEACON_TOKEN;\n", "Site.Rum();\n"],
-  flaggedOnce: ['Rum.Site("site", { host });\n'],
-});
-
-testNamedRule({
-  rules: RESOURCE_RULES,
   name: "protected-storage",
   valid: [
     'D1.Database("db", {}).pipe(RemovalPolicy.protect());\n',
