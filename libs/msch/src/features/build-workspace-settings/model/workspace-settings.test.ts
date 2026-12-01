@@ -105,8 +105,14 @@ const readsTasks = Effect.gen(function* readsTasks() {
     "libs/own/vite.config.ts": `export default { run: { tasks: { verify: { command: [], dependsOn: ["lint"] } } } };\n`,
     "libs/other/package.json": `{ "name": "other" }`,
     "libs/other/vite.config.ts": `export default { run: { tasks: { build: { command: "vp pack" } } } };\n`,
+    "libs/rust/package.json": `{ "name": "rust" }`,
+    "libs/rust/vite.config.ts": `export default { run: { tasks: { "cargo-test": "cargo test -p rust" } } };\n`,
   });
-  expect(settings.tasks).toStrictEqual({ verify: ["own#verify"], test: [], native: [] });
+  expect(settings.tasks).toStrictEqual({
+    verify: ["own#verify"],
+    test: ["rust#cargo-test"],
+    native: [],
+  });
 });
 
 const ADDON_MANIFEST = `{ "name": "addon", "native": { "binary": "addon", "targets": ["linux-x64-gnu"] } }`;

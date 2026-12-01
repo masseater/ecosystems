@@ -60,7 +60,7 @@ wism checks the layout and imports of every member workspace, Rust crate and ski
 The `verify` task depends on every workspace's `verify` and on every root task except `test`.
 A task added to `run.tasks` is therefore verified without listing it anywhere.
 The pre-push hook runs `verify`, so it runs no tests.
-The `ci` task depends on `verify`, the root `test` and every workspace's `test`, and the verify workflow of GitHub Actions runs it.
+The `ci` task depends on `verify`, the root `test` and every workspace's `test` and `cargo-test`, and the verify workflow of GitHub Actions runs it.
 A test failure is therefore caught in CI on the default branch, not before a push.
 The root `check` and `test` tasks run through `msch changed`.
 It passes them only the workspaces whose files, dependencies or installed packages changed since the last pass.

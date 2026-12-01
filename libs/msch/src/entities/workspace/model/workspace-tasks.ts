@@ -10,6 +10,8 @@ export const VERIFY_TASK = ["tasks", "verify"] as const;
 
 export const TEST_TASK = ["tasks", "test"] as const;
 
+const CARGO_TEST_TASK = ["tasks", "cargo-test"] as const;
+
 const NATIVE_TASK = ["tasks", "native"] as const;
 
 export const RUN_TASKS = ["run", "tasks"] as const;
@@ -65,7 +67,10 @@ export const tasksOf =
         onNone: () => NO_TASKS,
         onSome: (name) => ({
           verify: Arr.filter([`${name}#verify`], () => definesTask(VERIFY_TASK)(program)),
-          test: Arr.filter([`${name}#test`], () => definesTask(TEST_TASK)(program)),
+          test: Arr.getSomes([
+            Option.liftPredicate(`${name}#test`, () => definesTask(TEST_TASK)(program)),
+            Option.liftPredicate(`${name}#cargo-test`, () => definesTask(CARGO_TEST_TASK)(program)),
+          ]),
           native: Arr.filter(
             [`${name}#native`],
             () => definesTask(NATIVE_TASK)(program) || shipsAddon(manifest),

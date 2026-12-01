@@ -15,7 +15,7 @@ import { positionOf } from "#/shared/lib/text-position.ts";
 const RULE: RuleName = "tested-verify";
 const READ_CONCURRENCY = 8;
 const VERIFY = "verify";
-const TEST = "test";
+const TESTS: ReadonlySet<string> = new Set(["test", "cargo-test"]);
 const RUNS_TESTS = /\b(?:vp|cargo) test\b/u;
 
 interface Edge {
@@ -31,7 +31,7 @@ const edgesOf = (task: RunTask): readonly Edge[] =>
   );
 
 const runsTests = (task: RunTask): boolean =>
-  keyName(task.key) === TEST ||
+  TESTS.has(keyName(task.key)) ||
   pipe(
     propertyValue("command")(task.value),
     Option.getOrElse(() => task.value),
@@ -50,7 +50,7 @@ const testedEdges = (tasks: readonly RunTask[]): readonly Edge[] => {
       seen.add(name);
       for (const edge of edgesOf(task)) {
         const target = byName.get(edge.to);
-        if (edge.to === TEST || (target !== undefined && runsTests(target))) {
+        if (TESTS.has(edge.to) || (target !== undefined && runsTests(target))) {
           found.push(edge);
         } else {
           pending.push(edge.to);
@@ -72,7 +72,7 @@ const problemsIn = Effect.fn("problemsIn")(function* problemsIn(root: string, di
           file,
           ...positionOf(source)(at.start),
           rule: RULE,
-          message: `The verify task of ${directory} runs tests through ${to}. verify is what the pre-push hook runs, and tests run in CI through the root ci task, which runs the test task of every workspace. Move the tests into this workspace's test task, or into a task that test depends on, and take them out of verify.`,
+          message: `The verify task of ${directory} runs tests through ${to}. verify is what the pre-push hook runs, and tests run in CI through the root ci task, which runs the test and cargo-test tasks of every workspace. Move them into this workspace's test or cargo-test task, and take them out of verify.`,
         })),
       ),
     ),
