@@ -12,14 +12,15 @@ The base stack is TypeScript 7, Effect and Vite+.
 
 ## Commands
 
-- `vp run verify` runs every check in this repository. The pre-push hook runs the same checks.
+- `vp run verify` runs every check in this repository except the tests. The pre-push hook and the stop hook run it.
+- `vp run ci` runs verify and every test. The `verify` workflow runs it on each push to main; tests do not run before a push.
 - To run one test, run `vp test run <file>` in that package's directory.
-- After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects. The stop hook runs the whole suite through `vp run verify`.
+- After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects.
 - To publish, bump the version by hand in the pull request. After it merges, the `release` workflow starts the `publish` workflow for every workspace whose version is not out yet. To publish one workspace by hand, dispatch `publish` on main with its directory, such as a directory under `libs/`.
 
 ## Rules
 
-- Build every check of the repository, such as lint rules and convention checks, into msch. Do not create checks anywhere else.
+- Turn on every check of the repository, such as lint rules and convention checks, through msch. Do not create checks anywhere else. A check whose reason is a behaviour of a format, tool or runtime lives in the engine of that format; a check whose reason is a choice the owner made lives in msch, written as a plugin of that engine.
 - Do not write private repository names in this repository. Refer to a private repository by its repository ID.
 - Do not write the owner's email address in this repository.
 - Do not put copyrighted works such as songs or source videos in the repository.

@@ -9,6 +9,7 @@ export type CacheInput =
 
 export interface AddonBuildTask {
   readonly command: string;
+  readonly cargoTest: string;
   readonly inputs: readonly CacheInput[];
   readonly locked: readonly CacheInput[];
   readonly untrackedEnv?: readonly string[];
@@ -17,11 +18,16 @@ export interface AddonBuildTask {
 
 export const addonTasks = ({
   command,
+  cargoTest,
   inputs,
   locked,
   untrackedEnv = [],
   buildAfter = [],
 }: AddonBuildTask): Tasks => ({
+  "cargo-test": {
+    command: cargoTest,
+    cache: { input: [...inputs], output: [], untrackedEnv: [...untrackedEnv] },
+  },
   native: {
     command,
     cache: {
@@ -35,5 +41,10 @@ export const addonTasks = ({
     dependsOn: ["native", ...buildAfter, { task: "build", from: "dependencies" }],
     cache: { input: [...locked] },
   },
-  test: { command: "vp test run", dependsOn: ["native"], cache: { input: [...locked] } },
+});
+
+export const addonTest = (locked: readonly CacheInput[]): Tasks[string] => ({
+  command: "vp test run",
+  dependsOn: ["native", "cargo-test"],
+  cache: { input: [...locked] },
 });

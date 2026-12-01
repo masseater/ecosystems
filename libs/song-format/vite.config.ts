@@ -12,7 +12,7 @@ export default defineConfig({
       typecheck: "tsrs --runExternalCode",
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
-      verify: { command: [], dependsOn: ["grammar:check", "typecheck", "test", "build"] },
+      verify: { command: [], dependsOn: ["grammar:check", "typecheck", "build"] },
     },
   },
   pack: [

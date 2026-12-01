@@ -1,4 +1,4 @@
-import { addonTasks } from "@masseater.dev/lint-host/vite";
+import { addonTasks, addonTest } from "@masseater.dev/lint-host/vite";
 import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
 import { DERIVATION_READS, cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
@@ -9,18 +9,20 @@ const CARGO_INPUTS = await cargoInputs({ directory: import.meta.dirname });
 export default defineConfig({
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["cargo", "test", "build"] },
+      verify: { command: [], dependsOn: ["cargo", "build"] },
       cargo: {
         command:
-          "cargo fmt -p fu4-core -p fu4-node --check && cargo clippy -p fu4-core -p fu4-node --all-targets --locked -- -D warnings && cargo test -p fu4-core --release --locked",
+          "cargo fmt -p fu4-core -p fu4-node --check && cargo clippy -p fu4-core -p fu4-node --all-targets --locked -- -D warnings",
         cache: { input: [...CARGO_INPUTS], output: [] },
       },
       "generate-data": { command: "node bin/generate-data.ts", cache: false },
       ...addonTasks({
         command: "node bin/build-native.ts",
+        cargoTest: "cargo test -p fu4-core --release --locked",
         inputs: CARGO_INPUTS,
         locked: [...LOCKED.input, ...DERIVATION_READS],
       }),
+      test: addonTest([...LOCKED.input, ...DERIVATION_READS]),
     },
   },
   pack: {
@@ -29,6 +31,7 @@ export default defineConfig({
       cli: "bin/fu4.ts",
       vite: "src/app/vite.ts",
       presets: "src/app/presets.ts",
+      rules: "src/app/rules.ts",
     },
     platform: "node",
     sourcemap: true,

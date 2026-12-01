@@ -1,5 +1,6 @@
 import { Array as Arr, Equal, Option, Predicate, Record as Rec, pipe } from "effect";
 
+import { TASK_NAMES } from "#/entities/workspace/index.ts";
 import { decisionTestRules, lint as preset } from "#/features/define-lint-preset/index.ts";
 import { exempt } from "#/shared/config/index.ts";
 
@@ -32,6 +33,7 @@ export interface Expectations {
   readonly markdown: ExpectedMarkdown;
   readonly tasks: Readonly<Record<string, unknown>>;
   readonly verifyTasks: readonly string[];
+  readonly ciTasks: readonly string[];
   readonly secrets: unknown;
 }
 
@@ -173,9 +175,23 @@ const textRuleWeakenings =
     ),
   ];
 
+const checkedBySources = (section: Section): readonly unknown[] =>
+  pipe(
+    listOf(section["sources"]),
+    Arr.flatMap((source) => listOf(sectionOf(source)["files"])),
+  );
+
+const ignoredOutsideSources = (section: Section): readonly unknown[] => {
+  const checked = checkedBySources(section);
+  return pipe(
+    listOf(section["ignores"]),
+    Arr.filter((ignored) => !Arr.contains(checked, ignored)),
+  );
+};
+
 const textWeakenings = (expected: ExpectedText): Weakenings =>
   whenPresent("textlint section, so the Japanese text checks do not run", (section) => [
-    ...unless(Equal.equals(section["ignores"], expected.ignores), {
+    ...unless(Equal.equals(ignoredOutsideSources(section), expected.ignores), {
       anchor: "ignores",
       message:
         "textlint.ignores differs from the files msch exempts. Files are not taken out of the text checks in a repository that uses msch.",
@@ -203,9 +219,23 @@ const markdownWeakenings = (expected: ExpectedMarkdown): Weakenings =>
     }),
   ]);
 
+const missingDependencies =
+  (tasks: Section, task: string) =>
+  (names: readonly string[]): readonly Weakening[] => {
+    const dependsOn = listOf(sectionOf(tasks[task])["dependsOn"]);
+    return pipe(
+      names,
+      Arr.filter((name) => !Arr.contains(dependsOn, name)),
+      Arr.map((name): Weakening => ({
+        anchor: task,
+        message: `${task} does not run the ${name} task. Leave ${task} as repositoryConfig builds it.`,
+      })),
+    );
+  };
+
 const taskWeakenings = (run: unknown, expected: Expectations): readonly Weakening[] => {
   const tasks = sectionOf(sectionOf(run)["tasks"]);
-  const dependsOn = listOf(sectionOf(tasks["verify"])["dependsOn"]);
+  const dependsOn = listOf(sectionOf(tasks[TASK_NAMES.verify])["dependsOn"]);
   return [
     ...pipe(
       Rec.toEntries(expected.tasks),
@@ -215,14 +245,13 @@ const taskWeakenings = (run: unknown, expected: Expectations): readonly Weakenin
         message: `The ${name} task does not run what msch builds for it. Leave msch's tasks as repositoryConfig builds them; add other work under another task name.`,
       })),
     ),
-    ...pipe(
-      expected.verifyTasks,
-      Arr.filter((name) => !Arr.contains(dependsOn, name)),
-      Arr.map((name): Weakening => ({
-        anchor: "verify",
-        message: `verify does not run the ${name} task. Leave verify as repositoryConfig builds it.`,
-      })),
-    ),
+    ...missingDependencies(tasks, TASK_NAMES.verify)(expected.verifyTasks),
+    ...unless(!Arr.contains(dependsOn, TASK_NAMES.test), {
+      anchor: TASK_NAMES.verify,
+      message:
+        "verify runs the test task. Tests run in CI through the ci task, so verify, which the pre-push hook runs, leaves them out.",
+    }),
+    ...missingDependencies(tasks, "ci")(expected.ciTasks),
   ];
 };
 

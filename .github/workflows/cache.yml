@@ -33,9 +33,10 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
-      - uses: masseater/ecosystems/.github/shared-actions/verify@e354a42e49695c00757eff727b9cdde108d06657
+      - uses: masseater/ecosystems/.github/shared-actions/verify@80a2f8cab3a91ea2ee7595417c613ca192906ea2
         with:
           github-token: ${{ github.token }}
+          task: verify
           full-history: "true"
           share: "false"
       - if: always()

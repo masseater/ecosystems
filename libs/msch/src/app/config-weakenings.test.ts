@@ -7,7 +7,7 @@ import { MARKDOWN_IGNORES, MARKDOWN_RULES } from "#/features/define-lint-preset/
 import { weakeningsOf } from "./config-weakenings.ts";
 import type { Expectations, FinalConfig } from "./config-weakenings.ts";
 import { repositoryConfig } from "./repository-config.ts";
-import { MSCH_TASK_COMMANDS } from "./repository-tasks.ts";
+import { CI_TASKS, MSCH_TASK_COMMANDS, MSCH_VERIFY_COMMANDS } from "./repository-tasks.ts";
 import { TEXT_IGNORES, builtTextRuleNames, secretsOf } from "./repository-text.ts";
 
 const WORKSPACE: WorkspaceSettings = {
@@ -21,12 +21,11 @@ const WORKSPACE: WorkspaceSettings = {
   members: ["apps/web", "libs/kit"],
   ignoredDirectories: [],
   testProjects: ["apps/web"],
-  tasks: { verify: [], native: [] },
+  tasks: { verify: [], test: [], native: [] },
   devDependencies: {},
   dependencies: {},
   indexSkill: Option.none(),
-  publishedArticles: [],
-  draftArticles: [],
+  articles: [],
 };
 
 const EXPECTED: Expectations = {
@@ -34,7 +33,8 @@ const EXPECTED: Expectations = {
   text: { ignores: TEXT_IGNORES, builtRuleNames: builtTextRuleNames },
   markdown: { ignores: MARKDOWN_IGNORES, rules: MARKDOWN_RULES },
   tasks: MSCH_TASK_COMMANDS,
-  verifyTasks: Rec.keys(MSCH_TASK_COMMANDS),
+  verifyTasks: Rec.keys(MSCH_VERIFY_COMMANDS),
+  ciTasks: CI_TASKS,
   secrets: secretsOf(),
 };
 
@@ -160,6 +160,13 @@ describe("weakeningsOf on text checks", () => {
     ]);
   });
 
+  it("accepts files taken out of the Markdown pass that an article store checks with msch's rules", () => {
+    const stores = repositoryConfig({
+      workspace: { ...WORKSPACE, articles: ["apps/zenn/articles/**/*.md"] },
+    });
+    expect(anchorsOf({ ...built, textlint: stores.textlint })).toStrictEqual([]);
+  });
+
   it("finds Markdown rules changed or files taken out after markdownOf", () => {
     expect(
       anchorsOf({
@@ -184,7 +191,20 @@ describe("weakeningsOf on tasks and secrets", () => {
           },
         },
       }),
-    ).toStrictEqual(["run", "verify", "verify", "verify", "verify", "verify"]);
+    ).toStrictEqual(["run", "verify", "verify", "verify", "verify", "verify", "verify"]);
+  });
+
+  it("finds a ci task that leaves out verify or the tests", () => {
+    expect(
+      anchorsOf({
+        ...built,
+        run: { ...run, tasks: { ...run.tasks, ci: { command: [], dependsOn: ["verify"] } } },
+      }),
+    ).toStrictEqual(["ci"]);
+  });
+
+  it("accepts the tasks repositoryConfig builds", () => {
+    expect(anchorsOf(built)).toStrictEqual([]);
   });
 
   it("finds findings or files taken out of the secret scan", () => {

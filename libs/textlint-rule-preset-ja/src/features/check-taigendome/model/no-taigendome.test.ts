@@ -66,6 +66,8 @@ describe("no-taigendome", () => {
     ["10年かかって、never 型 `!` が安定化した。\n"],
     ["消したくない場合は、直前の行にコメントを記載すること。\n"],
     ["公開レジストリが遅い、止まっているときもインストールできるようにするため。\n"],
+    ["前と同じことも、プロンプトの調整でできそう。\n"],
+    ["> 2 画目は大きなストローク。右へ曲がり、深いボウルのような曲線へ移行。\n"],
   ])("leaves %j alone in Markdown", (text) =>
     check(textsOf(text), (messages) => {
       expect(messages).toStrictEqual([]);

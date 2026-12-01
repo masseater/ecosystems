@@ -54,7 +54,7 @@ runs:
 
           1. Read the failure with `gh run view --job ${{ steps.target.outputs.failed_job }} --log-failed`.
           2. Fix the root cause in the code, following AGENTS.md. Do not weaken lint rules, add disable directives, or skip checks to make verify pass. Do not downgrade any dependency, and never move `typescript` below 7.
-          3. Run `vp run verify` and repeat until it passes.
+          3. Run `vp run ci`, which runs verify and the tests, and repeat until it passes.
           4. Commit the fix with a Conventional Commits message whose body explains the cause. Do not push.
         claude_args: >-
           --max-turns 200
