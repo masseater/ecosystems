@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
     steps:
@@ -53,6 +54,7 @@ jobs:
     runs-on: ${{ matrix.platform.runner }}
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
@@ -85,6 +87,7 @@ jobs:
     environment: ${{ fromJSON(needs.plan.outputs.plan).environment }}
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
@@ -136,6 +139,7 @@ jobs:
     runs-on: ${{ matrix.platform.runner }}
     permissions:
       contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
