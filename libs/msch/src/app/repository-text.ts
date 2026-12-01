@@ -3,7 +3,11 @@ import { betterleaks } from "@r_masseater/h56m/presets";
 import type { ToolSections } from "@r_masseater/vite-plus-adopt";
 import { Array as Arr, Record as Rec, pipe } from "effect";
 
-import { textlintFilters, textlintPresets } from "#/features/define-lint-preset/index.ts";
+import {
+  textlintFilters,
+  textlintPresets,
+  zennMarkdown,
+} from "#/features/define-lint-preset/index.ts";
 import { exempt } from "#/shared/config/index.ts";
 
 type Source = NonNullable<NonNullable<ToolSections["textlint"]>["sources"]>[number];
@@ -35,6 +39,7 @@ export const textIgnoresOf = (articles: readonly string[]): readonly string[] =>
   ...TEXT_IGNORES,
   ...articles,
 ];
+const ZENN_MARKDOWN = "zenn-markdown";
 const QUOTATION = String.raw`/「[^」]*」/`;
 const SENTENCE_LENGTH = 120;
 const KANJI_RUN = 6;
@@ -76,7 +81,7 @@ export const textlintOf = ({
     [
       {
         files: [...drafts],
-        plugins: {},
+        plugins: { [ZENN_MARKDOWN]: true },
         rules: { ...rules, ...builtRules(properNouns, "ですます") },
         filters: { comments: true },
       } satisfies Source,
@@ -87,6 +92,7 @@ export const textlintOf = ({
     ignores: [...textIgnoresOf([...published, ...drafts])],
     presets: textlintPresets,
     filterModules: textlintFilters,
+    pluginModules: { [ZENN_MARKDOWN]: zennMarkdown },
     reportUnusedDirectives: true,
     sources: pipe(
       sources,

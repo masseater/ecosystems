@@ -18,6 +18,7 @@ export type {
 export { structureOf } from "./config/structure.config.ts";
 export { textlintPresets } from "./config/textlint-presets.config.ts";
 export { textlintFilters } from "./config/textlint-filters.config.ts";
+export { zennMarkdown } from "./config/zenn-markdown.config.ts";
 export { default as decisionPlugin } from "./config/decision-rules.ts";
 export {
   MARKDOWN_IGNORES,

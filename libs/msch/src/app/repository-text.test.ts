@@ -1,7 +1,7 @@
 import { Option } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { markdownOf } from "#/features/define-lint-preset/index.ts";
+import { markdownOf, zennMarkdown } from "#/features/define-lint-preset/index.ts";
 
 import { textlintOf } from "./repository-text.ts";
 
@@ -39,6 +39,14 @@ describe("Zenn drafts", () => {
       },
     ]);
     expect(textlintOf({ published: [], drafts: [DRAFT] }).ignores).toContain(DRAFT);
+  });
+
+  it("reads a draft with the Zenn Markdown plugin, so container fences are not prose", () => {
+    expect(draftSources([DRAFT])).toMatchObject([{ plugins: { "zenn-markdown": true } }]);
+    expect(textlintOf({ published: [], drafts: [DRAFT] })).toHaveProperty(
+      ["pluginModules", "zenn-markdown"],
+      zennMarkdown,
+    );
   });
 
   it("adds no source when the repository has no draft", () => {
