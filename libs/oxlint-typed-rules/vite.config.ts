@@ -235,13 +235,6 @@ export default defineConfig({
         dependencies: ["eslint"],
       },
     },
-    lint: {
-      ignorePatterns: [
-        "upstream/src/__tests__/**",
-        "upstream/react/**",
-        "upstream/{tanstack-*,drizzle,remotion}/**",
-      ],
-    },
   },
   plugins: [
     upstreamReactRules,

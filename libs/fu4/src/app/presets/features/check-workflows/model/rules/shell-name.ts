@@ -6,8 +6,8 @@ import { defaultShell } from "#/app/presets/features/check-workflows/lib/shellch
 import { runOf } from "#/app/presets/features/check-workflows/lib/step.ts";
 import { NOOP, workflowRule } from "#/app/presets/features/check-workflows/lib/workflow-rule.ts";
 import type { Fail, Visitor } from "#/app/presets/features/check-workflows/lib/workflow-rule.ts";
-import shells from "#/app/presets/shared/data/shells.json" with { type: "json" };
 import { quote, sortedQuotes } from "#/app/presets/shared/text/index.ts";
+import shells from "#/app/presets/shared/upstream/shells.json" with { type: "json" };
 import type { Text } from "#/app/presets/shared/yaml/index.ts";
 
 export type Platform = "any" | "unix" | "windows";

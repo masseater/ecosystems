@@ -2,7 +2,7 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import { EMPTY_ACTION, EMPTY_RUNS } from "#/app/presets/entities/action/model/types.ts";
 import type { ActionInput, ActionMetadata } from "#/app/presets/entities/action/model/types.ts";
-import data from "#/app/presets/shared/data/popular-actions.json" with { type: "json" };
+import data from "#/app/presets/shared/upstream/popular-actions.json" with { type: "json" };
 
 interface PopularAction {
   readonly name: string;
