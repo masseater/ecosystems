@@ -7,16 +7,13 @@ import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { checkAll } from "./all-checks.ts";
 import { writeJsonProblems, writeProblems } from "./output.ts";
 
-type Checked = ReturnType<typeof checkAll>;
-type JsonWritten = ReturnType<typeof writeJsonProblems>;
-
 /** @internal */
 export const writeJson: (
   root: string,
 ) => Effect.Effect<
-  Effect.Success<JsonWritten>,
-  Effect.Error<Checked | JsonWritten>,
-  Effect.Services<Checked | JsonWritten>
+  Effect.Success<ReturnType<typeof writeJsonProblems>>,
+  Effect.Error<ReturnType<typeof checkAll> | ReturnType<typeof writeJsonProblems>>,
+  Effect.Services<ReturnType<typeof checkAll> | ReturnType<typeof writeJsonProblems>>
 > = Effect.fn("writeJson")(function* writeJson(root: string) {
   const found = yield* checkAll(root);
   return yield* writeJsonProblems(sortProblems(found));
@@ -27,8 +24,8 @@ export const reportProblemCount: (
   root: string,
 ) => Effect.Effect<
   number,
-  Effect.Error<Checked>,
-  Effect.Services<Checked> | RepositoryFiles | Stdio.Stdio
+  Effect.Error<ReturnType<typeof checkAll>>,
+  Effect.Services<ReturnType<typeof checkAll>> | RepositoryFiles | Stdio.Stdio
 > = Effect.fn("reportProblemCount")(function* reportProblemCount(root: string) {
   const found = yield* checkAll(root);
   const problems = sortProblems(found);
