@@ -3,7 +3,8 @@ import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { activeRules, flattenConfig, isIgnored } from "#/entities/rule/index.ts";
 import { kindOf, sourceOf } from "#/entities/source/index.ts";
-import { ordered, runFile } from "#/features/run-rules/index.ts";
+import { runRules } from "#/features/run-rules/index.ts";
+import type { FileInput } from "#/features/run-rules/index.ts";
 import type {
   Fu4Config,
   InputKind,
@@ -28,8 +29,6 @@ export interface LintTextInput {
   readonly kind?: InputKind;
   readonly config?: Fu4Config;
 }
-
-const CONCURRENT = { concurrency: "unbounded" } as const;
 
 const projectOf = (root: string, addon: Native): Project => {
   const parsed = new Map<string, Option.Option<Source>>();
@@ -82,22 +81,25 @@ export const lint = Effect.fn("fu4.lint")(function* lint(input: LintInput) {
   const addon = yield* native;
   const parsed = yield* parsedFiles(input.root, targetsOf(config, input.files));
   const project = projectOf(input.root, addon);
-  const lintOne = (file: ParsedFile): ReturnType<typeof runFile> =>
-    Option.match(Option.fromUndefinedOr(file.source), {
-      onNone: () => Effect.succeed([notUtf8("fu4")(file.path)]),
-      onSome: (source) =>
-        runFile({
-          path: file.path,
-          kind: Option.getOrThrow(kindOf(file.path)),
-          source: sourceOf(sourceView(source)),
-          rules: activeRules(config)(file.path),
-          settings: config.settings ?? {},
-          project,
-          parseScript: scriptParser(addon),
-        }),
-    });
-  const results = yield* Effect.forEach(parsed, lintOne, CONCURRENT);
-  return ordered(Arr.flatten(results));
+  const inputOf = (file: ParsedFile): Option.Option<FileInput> =>
+    pipe(
+      Option.fromUndefinedOr(file.source),
+      Option.map((source): FileInput => ({
+        path: file.path,
+        kind: Option.getOrThrow(kindOf(file.path)),
+        source: sourceOf(sourceView(source)),
+        rules: activeRules(config)(file.path),
+        settings: config.settings ?? {},
+        project,
+        parseScript: scriptParser(addon),
+      })),
+    );
+  const unreadable = pipe(
+    parsed,
+    Arr.filter((file) => Option.isNone(Option.fromUndefinedOr(file.source))),
+    Arr.map((file) => notUtf8("fu4")(file.path)),
+  );
+  return yield* runRules(pipe(parsed, Arr.map(inputOf), Arr.getSomes), unreadable);
 });
 
 const kindFor = (input: LintTextInput): InputKind =>
@@ -111,14 +113,15 @@ export const lintText = Effect.fn("fu4.lintText")(function* lintText(input: Lint
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const source = sourceOf(sourceView(addon.parseText(input.text)));
-  const results = yield* runFile({
-    path: input.path,
-    kind: kindFor(input),
-    source,
-    rules: activeRules(config)(input.path),
-    settings: config.settings ?? {},
-    project: projectOf(input.root, addon),
-    parseScript: scriptParser(addon),
-  });
-  return ordered(results);
+  return yield* runRules([
+    {
+      path: input.path,
+      kind: kindFor(input),
+      source,
+      rules: activeRules(config)(input.path),
+      settings: config.settings ?? {},
+      project: projectOf(input.root, addon),
+      parseScript: scriptParser(addon),
+    },
+  ]);
 });

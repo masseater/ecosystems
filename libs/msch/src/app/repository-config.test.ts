@@ -49,6 +49,7 @@ const reportedByPlacement = (files: readonly string[]): readonly string[] => {
       root: "/repo",
       files,
       edges: [],
+      uses: [],
       options: {},
       report: ({ path }) => {
         found.push(path);

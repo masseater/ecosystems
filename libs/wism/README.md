@@ -50,6 +50,7 @@ Run `wism` to check the files git tracks, or call `lint` from code.
 | `fsd`       | `layer-name`, `loose-file`, `layer-import`, `cross-slice`, `public-api`, `wildcard-export` |
 | `placement` | `placement`                                                                                |
 | `links`     | `link-target`                                                                              |
+| `surface`   | `fold-public-api`                                                                          |
 
 `presets` defaults to all of them. Every rule of a chosen preset is an error, named
 `structure/<rule>`. Override one with `rules`, such as `"structure/link-target": "warn"`.

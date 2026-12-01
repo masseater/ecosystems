@@ -27,4 +27,4 @@ export const native: Effect.Effect<Native, WismError> = loadAddon({
   isAddon: isNative,
   failWith: failedWith,
 });
-export { decodeGraph, decodeNotUtf8 } from "./graph.ts";
+export { decodeGraph, decodeNotUtf8, decodeUses } from "./graph.ts";

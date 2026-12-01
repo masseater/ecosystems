@@ -1,1 +1,1 @@
-export { LAYER_NAME, LOOSE_FILE, PLACEMENT, checkPlacement } from "./model/placement.ts";
+export { checkPlacement, placementRules } from "./model/placement.ts";

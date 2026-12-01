@@ -193,3 +193,83 @@ test("turns on only the rules of the chosen presets", () =>
     ]);
     expect(structure({ kinds, presets: [] }).rules).toStrictEqual({});
   }).pipe(services.runPromise));
+
+const FUSHI = {
+  "apps/fushi/package.json": `{ "name": "fushi" }`,
+  "apps/fushi/src/app/index.ts": `export { ImportPage } from "#/pages/import/index.ts";\n`,
+  "apps/fushi/src/pages/import/index.ts": `export { ImportPage } from "./ui/import-page.tsx";\n`,
+  "apps/fushi/src/pages/import/ui/import-page.tsx": `import { DropZone, ImportResults, JudgeLink } from "../../../features/import-songs/index.ts";
+export const ImportPage = () => (
+  <main>
+    <DropZone />
+    <ImportResults />
+    <JudgeLink />
+  </main>
+);
+`,
+  "apps/fushi/src/features/import-songs/index.ts": `export { DropZone } from "./ui/drop-zone.tsx";
+export { ImportResults } from "./ui/import-results.tsx";
+export { JudgeLink } from "./ui/judge-link.tsx";
+`,
+  "apps/fushi/src/features/import-songs/ui/drop-zone.tsx":
+    "export const DropZone = () => <div />;\n",
+  "apps/fushi/src/features/import-songs/ui/import-results.tsx":
+    "export const ImportResults = () => <ul />;\n",
+  "apps/fushi/src/features/import-songs/ui/judge-link.tsx":
+    "export const JudgeLink = () => <a />;\n",
+};
+
+const SURFACE: WismConfig = structure({
+  kinds: [workspace({ paths: ["apps/*"] })],
+  presets: ["surface"],
+});
+
+test("leaves a feature alone when one page uses it through one declaration", () =>
+  Effect.gen(function* keeps() {
+    const diagnostics = yield* lintTree(FUSHI, SURFACE);
+    expect(found(diagnostics)).toStrictEqual([]);
+  }).pipe(services.runPromise));
+
+test("proposes one API when two features combine the same exports of an entity", () =>
+  Effect.gen(function* folds() {
+    const diagnostics = yield* lintTree(
+      {
+        "libs/msch/package.json": `{ "name": "msch" }`,
+        "libs/msch/src/entities/workspace/index.ts": `export { VERIFY_TASK, definesTask, workspaceOf } from "./model/task.ts";\n`,
+        "libs/msch/src/entities/workspace/model/task.ts": `export const VERIFY_TASK = "verify";
+export const definesTask = (name: string) => name === VERIFY_TASK;
+export const workspaceOf = (path: string) => path;
+`,
+        "libs/msch/src/features/check-layout/index.ts": `export { hiddenVerify } from "./model/hidden-verify.ts";\n`,
+        "libs/msch/src/features/check-layout/model/hidden-verify.ts": `import { VERIFY_TASK, definesTask } from "../../../entities/workspace/index.ts";
+export const hiddenVerify = (name: string) => definesTask(name) && name !== VERIFY_TASK;
+`,
+        "libs/msch/src/features/check-jobs/index.ts": `export { verifyJob } from "./model/verify-job.ts";\n`,
+        "libs/msch/src/features/check-jobs/model/verify-job.ts": `import { VERIFY_TASK, definesTask } from "../../../entities/workspace/index.ts";
+export const verifyJob = (name: string) => definesTask(name) || name === VERIFY_TASK;
+`,
+        "libs/msch/src/features/read-workspaces/index.ts": `export { readWorkspaces } from "./model/read.ts";\n`,
+        "libs/msch/src/features/read-workspaces/model/read.ts": `import { workspaceOf } from "../../../entities/workspace/index.ts";
+export const readWorkspaces = (path: string) => workspaceOf(path);
+`,
+      },
+      structure({ kinds: [workspace({ paths: ["libs/*"] })], presets: ["surface"] }),
+    );
+    expect(found(diagnostics)).toStrictEqual([
+      "structure/fold-public-api libs/msch/src/features/check-jobs/model/verify-job.ts:2",
+      "structure/fold-public-api libs/msch/src/features/check-layout/model/hidden-verify.ts:2",
+    ]);
+    expect(
+      pipe(
+        diagnostics,
+        Arr.every(({ message }) =>
+          pipe(
+            message,
+            Str.includes(
+              "rename entities/workspace and its remaining exports (workspaceOf) for what it exposes after folding.",
+            ),
+          ),
+        ),
+      ),
+    ).toBe(true);
+  }).pipe(services.runPromise));

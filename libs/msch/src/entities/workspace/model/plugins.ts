@@ -183,6 +183,3 @@ export const namesSkill =
   (skill: string) =>
   (text: string): boolean =>
     new RegExp(namePattern(skill), "u").test(text);
-
-export const SKILLS_START = "<!-- skills:generated -->";
-export const SKILLS_END = "<!-- /skills:generated -->";

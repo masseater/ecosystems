@@ -1,7 +1,7 @@
 import { Array as Arr, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SKILLS_END, SKILLS_START } from "#/entities/workspace/index.ts";
+import { withSkillsBlock } from "#/entities/workspace/index.ts";
 
 import { enumerationSignals } from "./enumeration-signals.ts";
 
@@ -62,7 +62,11 @@ describe("enumerationSignals in prose", () => {
   });
 
   it("ignores a generated block, which the README check keeps in step with the skills", () => {
-    const text = pipe([SKILLS_START, ...rowsFor(), SKILLS_END], Arr.join(NEWLINE));
+    const text = withSkillsBlock({
+      readme: "",
+      table: pipe(rowsFor(), Arr.join(NEWLINE)),
+      heading: "## Skills",
+    });
     expect(signals("README.md", text)).toStrictEqual([]);
   });
 

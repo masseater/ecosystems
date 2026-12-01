@@ -14,6 +14,18 @@ export const PUBLIC_API = "public-api";
 export const WILDCARD_EXPORT = "wildcard-export";
 export const LINK_TARGET = "link-target";
 
+export const importRules = {
+  descriptions: {
+    [LAYER_IMPORT]: "A layer only uses the layers below it",
+    [CROSS_SLICE]: "Slices of one layer do not use each other",
+    [PUBLIC_API]: "Other slices are used through their entry file",
+    [WILDCARD_EXPORT]: "An entry file names what it exports",
+    [LINK_TARGET]: "A Markdown link points at a tracked file",
+  },
+  fsd: [LAYER_IMPORT, CROSS_SLICE, PUBLIC_API, WILDCARD_EXPORT],
+  links: [LINK_TARGET],
+} as const;
+
 const MARKDOWN = /\.md$/iu;
 const SIBLING = ".";
 const NESTED = "/";

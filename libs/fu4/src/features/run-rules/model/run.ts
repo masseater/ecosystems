@@ -13,6 +13,8 @@ import type {
 import { failedWith } from "#/shared/lib/errors.ts";
 import type { Fu4Error } from "#/shared/lib/errors.ts";
 
+import { ordered } from "./order.ts";
+
 export interface FileInput {
   readonly path: string;
   readonly kind: InputKind;
@@ -78,8 +80,16 @@ const runRule =
     );
   };
 
-export const runFile = Effect.fn("fu4.runFile")(function* runFile(input: FileInput) {
+const runFile = Effect.fn("fu4.runFile")(function* runFile(input: FileInput) {
   const active = pipe(input.rules, Arr.filter(appliesTo(input.kind)));
   const results = yield* Effect.forEach(active, runRule(input), CONCURRENT);
   return Arr.flatten(results);
+});
+
+export const runRules = Effect.fn("fu4.runRules")(function* runRules(
+  inputs: readonly FileInput[],
+  unreadable: readonly Diagnostic[] = [],
+) {
+  const results = yield* Effect.forEach(inputs, runFile, CONCURRENT);
+  return ordered([...unreadable, ...Arr.flatten(results)]);
 });

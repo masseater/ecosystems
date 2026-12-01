@@ -1,3 +1,4 @@
+mod bindings;
 mod markdown;
 mod rust;
 mod script;

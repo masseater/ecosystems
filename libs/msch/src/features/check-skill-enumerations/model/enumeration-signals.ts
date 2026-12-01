@@ -1,7 +1,7 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { SKILLS_END, SKILLS_START, namesSkill } from "#/entities/workspace/index.ts";
+import { insideSkillsBlock, namesSkill } from "#/entities/workspace/index.ts";
 
 const MOST_NAMES_IN_A_LINE = 3;
 const LONGEST_ROW_RUN = 4;
@@ -33,16 +33,6 @@ const insideFence = (lines: readonly string[]): readonly boolean[] =>
     Arr.scan(lines, false, toggled),
     Arr.drop(FIRST),
     Arr.zipWith(lines, (open, line) => open || FENCE.test(line)),
-  );
-
-const insideGenerated = (lines: readonly string[]): readonly boolean[] =>
-  pipe(
-    Arr.scan(lines, false, (open, line) => {
-      const opened = open || Str.includes(SKILLS_START)(line);
-      return opened && !Str.includes(SKILLS_END)(line);
-    }),
-    Arr.drop(FIRST),
-    Arr.zipWith(lines, (open, line) => open || Str.includes(SKILLS_END)(line)),
   );
 
 const namesPerLine = (lines: readonly string[], entities: readonly string[]): readonly Signal[] =>
@@ -161,7 +151,7 @@ const namesInArrays = (text: string, entities: readonly string[]): readonly Sign
 
 const proseOf = (lines: readonly string[]): readonly string[] => {
   const fenced = insideFence(lines);
-  const generated = insideGenerated(lines);
+  const generated = insideSkillsBlock(lines);
   return pipe(
     lines,
     Arr.map((line, index) => {

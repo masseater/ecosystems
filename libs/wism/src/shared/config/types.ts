@@ -15,6 +15,16 @@ export interface GraphEdge {
   readonly wildcard: boolean;
 }
 
+export interface GraphUse {
+  readonly from: string;
+  readonly declaration: string;
+  readonly target: string;
+  readonly name: string;
+  readonly typeOnly: boolean;
+  readonly line: number;
+  readonly column: number;
+}
+
 export interface Report {
   readonly message: string;
   readonly path: string;
@@ -26,6 +36,7 @@ export interface RuleContext {
   readonly root: string;
   readonly files: readonly string[];
   readonly edges: readonly GraphEdge[];
+  readonly uses: readonly GraphUse[];
   readonly options: RuleOptions;
   readonly report: (report: Report) => void;
 }

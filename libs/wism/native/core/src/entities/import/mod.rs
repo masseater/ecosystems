@@ -13,3 +13,14 @@ pub struct Edge {
     pub column: usize,
     pub wildcard: bool,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Use {
+    pub from: String,
+    pub declaration: String,
+    pub target: String,
+    pub name: String,
+    pub type_only: bool,
+    pub line: usize,
+    pub column: usize,
+}

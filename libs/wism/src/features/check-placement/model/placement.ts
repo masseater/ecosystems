@@ -11,6 +11,16 @@ export const PLACEMENT = "placement";
 export const LOOSE_FILE = "loose-file";
 export const LAYER_NAME = "layer-name";
 
+export const placementRules = {
+  descriptions: {
+    [PLACEMENT]: "Each file sits where its kind allows",
+    [LOOSE_FILE]: "No module sits directly in the layers directory",
+    [LAYER_NAME]: "Each directory under the layers directory is a layer",
+  },
+  fsd: [LAYER_NAME, LOOSE_FILE],
+  placement: [PLACEMENT],
+} as const;
+
 interface Compiled {
   readonly files: Matcher;
   readonly allow: Matcher;

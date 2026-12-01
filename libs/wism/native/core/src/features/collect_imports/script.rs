@@ -4,15 +4,21 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_resolver::{ResolveOptions, Resolver, TsconfigDiscovery};
 use oxc_span::SourceType;
-use oxc_syntax::module_record::ExportImportName;
+use oxc_syntax::module_record::{ExportImportName, ModuleRecord};
 
-use crate::entities::import::{Edge, Target};
+use super::bindings;
+use crate::entities::import::{Edge, Target, Use};
 use crate::shared::text::Lines;
 
 const EXTENSIONS: [&str; 9] = [
     ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".json",
 ];
 const CONDITIONS: [&str; 4] = ["types", "import", "node", "default"];
+
+pub struct Analysis {
+    pub edges: Vec<Edge>,
+    pub uses: Vec<Use>,
+}
 
 pub struct Scripts {
     root: PathBuf,
@@ -38,11 +44,7 @@ fn unquote(text: &str) -> Option<&str> {
     (!inner.contains("${")).then_some(inner)
 }
 
-fn requests(path: &str, text: &str) -> Vec<Request> {
-    let allocator = Allocator::default();
-    let source_type = SourceType::from_path(path).unwrap_or_default();
-    let parsed = Parser::new(&allocator, text, source_type).parse();
-    let record = &parsed.module_record;
+fn requests(record: &ModuleRecord, text: &str) -> Vec<Request> {
     let mut found: Vec<Request> = Vec::new();
     for (specifier, requested) in &record.requested_modules {
         for request in requested {
@@ -113,14 +115,36 @@ impl Scripts {
     }
 
     #[must_use]
-    pub fn edges(&self, path: &str, text: &str) -> Vec<Edge> {
-        let file = self.root.join(path);
+    pub fn analyze(&self, path: &str, text: &str) -> Analysis {
+        let allocator = Allocator::default();
+        let source_type = SourceType::from_path(path).unwrap_or_default();
+        let parsed = Parser::new(&allocator, text, source_type).parse();
         let lines = Lines::new(text);
-        requests(path, text)
+        Analysis {
+            edges: self.edges(path, text, &lines, &parsed.module_record),
+            uses: bindings::collect(
+                path,
+                &parsed.program,
+                &parsed.module_record,
+                &lines,
+                &|specifier| self.resolve(path, specifier),
+            ),
+        }
+    }
+
+    fn resolve(&self, path: &str, specifier: &str) -> Option<String> {
+        let resolved = self
+            .resolver
+            .resolve_file(self.root.join(path), specifier)
+            .ok()?;
+        self.relative(resolved.path())
+    }
+
+    fn edges(&self, path: &str, text: &str, lines: &Lines, record: &ModuleRecord) -> Vec<Edge> {
+        requests(record, text)
             .into_iter()
             .filter_map(|request| {
-                let resolved = self.resolver.resolve_file(&file, &request.specifier).ok()?;
-                let target = self.relative(resolved.path())?;
+                let target = self.resolve(path, &request.specifier)?;
                 let (line, column) = lines.position(request.offset);
                 Some(Edge {
                     from: path.to_owned(),
@@ -178,7 +202,8 @@ const f = await import(`./f${a}.ts`);
     fn resolves_static_dynamic_and_subpath_imports_to_repository_files() {
         let tree = tree();
         let found: Vec<(String, usize, usize, bool)> = Scripts::new(&tree.root)
-            .edges("kit/src/index.ts", SOURCE)
+            .analyze("kit/src/index.ts", SOURCE)
+            .edges
             .into_iter()
             .map(|edge| match edge.target {
                 Target::File(path) => (path, edge.line, edge.column, edge.wildcard),
@@ -202,7 +227,8 @@ const f = await import(`./f${a}.ts`);
     fn keeps_the_written_specifier() {
         let tree = tree();
         let specifiers: Vec<String> = Scripts::new(&tree.root)
-            .edges("kit/src/index.ts", SOURCE)
+            .analyze("kit/src/index.ts", SOURCE)
+            .edges
             .into_iter()
             .map(|edge| edge.specifier)
             .collect();
@@ -223,12 +249,12 @@ const f = await import(`./f${a}.ts`);
     fn parses_tsx_and_ignores_files_that_do_not_parse() {
         let tree = Tree::new(&[("app/view.tsx", ""), ("app/a.ts", "")]);
         let scripts = Scripts::new(&tree.root);
-        let tsx = scripts.edges(
+        let tsx = scripts.analyze(
             "app/view.tsx",
             "import a from \"./a.ts\";\nexport const View = () => <div>{a}</div>;\n",
         );
-        assert_eq!(tsx.len(), 1);
-        assert_eq!(scripts.edges("app/view.tsx", "import {{{").len(), 0);
+        assert_eq!(tsx.edges.len(), 1);
+        assert_eq!(scripts.analyze("app/view.tsx", "import {{{").edges.len(), 0);
     }
 
     #[test]
@@ -242,10 +268,11 @@ const f = await import(`./f${a}.ts`);
             ("kit/src/entities/user/index.ts", ""),
         ]);
         let found: Vec<String> = Scripts::new(&tree.root)
-            .edges(
+            .analyze(
                 "kit/src/app/index.ts",
                 "import { user } from \"@/entities/user\";\n",
             )
+            .edges
             .into_iter()
             .map(|edge| match edge.target {
                 Target::File(path) => path,
@@ -259,13 +286,161 @@ const f = await import(`./f${a}.ts`);
     fn marks_namespace_re_exports_as_wildcards() {
         let tree = Tree::new(&[("kit/src/a.ts", ""), ("kit/src/b.ts", "")]);
         let found: Vec<bool> = Scripts::new(&tree.root)
-            .edges(
+            .analyze(
                 "kit/src/index.ts",
                 "export * as a from \"./a.ts\";\nexport { b } from \"./b.ts\";\n",
             )
+            .edges
             .into_iter()
             .map(|edge| edge.wildcard)
             .collect();
         assert_eq!(found, vec![true, false]);
+    }
+
+    const USES_SOURCE: &str = "import { a, b as c } from \"./slice/index.ts\";
+import def from \"./slice/index.ts\";
+import * as ns from \"./slice/index.ts\";
+import type { T } from \"./slice/index.ts\";
+import { Kind } from \"./slice/index.ts\";
+import pkg from \"pkg\";
+export const first = () => a() + c();
+export function second() {
+  return ns.x + def;
+}
+class Third {
+  member = pkg;
+}
+const shadowed = (a: number) => a;
+let anyType: T;
+type Alias = Kind;
+";
+
+    fn used(source: &str) -> Vec<(String, String, bool, usize, usize)> {
+        let tree = Tree::new(&[
+            ("kit/package.json", "{}"),
+            ("kit/src/slice/index.ts", ""),
+            ("kit/src/other/index.ts", ""),
+            ("kit/src/view.tsx", ""),
+            ("kit/src/main.ts", ""),
+        ]);
+        Scripts::new(&tree.root)
+            .analyze("kit/src/main.ts", source)
+            .uses
+            .into_iter()
+            .map(|usage| {
+                (
+                    usage.declaration,
+                    usage.name,
+                    usage.type_only,
+                    usage.line,
+                    usage.column,
+                )
+            })
+            .collect()
+    }
+
+    fn row(
+        declaration: &str,
+        name: &str,
+        type_only: bool,
+        line: usize,
+        column: usize,
+    ) -> (String, String, bool, usize, usize) {
+        (
+            declaration.to_owned(),
+            name.to_owned(),
+            type_only,
+            line,
+            column,
+        )
+    }
+
+    #[test]
+    fn records_which_declaration_uses_which_imported_name() {
+        assert_eq!(
+            used(USES_SOURCE),
+            vec![
+                row("first", "a", false, 7, 28),
+                row("first", "b", false, 7, 34),
+                row("second", "*", false, 9, 10),
+                row("second", "default", false, 9, 17),
+                row("anyType", "T", true, 15, 14),
+                row("Alias", "Kind", true, 16, 14),
+            ]
+        );
+    }
+
+    #[test]
+    fn resolves_the_target_to_the_repository_file() {
+        let tree = Tree::new(&[
+            ("kit/package.json", "{}"),
+            ("kit/src/slice/index.ts", ""),
+            ("kit/src/main.ts", ""),
+        ]);
+        let uses = Scripts::new(&tree.root)
+            .analyze(
+                "kit/src/main.ts",
+                "import { a } from \"./slice/index.ts\";\nexport const x = a;\n",
+            )
+            .uses;
+        assert_eq!(uses.len(), 1);
+        assert_eq!(uses[0].from, "kit/src/main.ts");
+        assert_eq!(uses[0].target, "kit/src/slice/index.ts");
+    }
+
+    #[test]
+    fn counts_jsx_components_and_names_default_exports() {
+        let tree = Tree::new(&[("kit/src/slice/index.ts", ""), ("kit/src/view.tsx", "")]);
+        let uses = Scripts::new(&tree.root)
+            .analyze(
+                "kit/src/view.tsx",
+                "import { DropZone } from \"./slice/index.ts\";
+export default function Page() {
+  return <DropZone />;
+}
+export const Other = () => <div />;
+",
+            )
+            .uses;
+        assert_eq!(uses.len(), 1);
+        assert_eq!(uses[0].declaration, "Page");
+        assert_eq!(uses[0].name, "DropZone");
+    }
+
+    #[test]
+    fn names_statements_that_have_no_name() {
+        let found = used(
+            "import { a } from \"./slice/index.ts\";
+a();
+export { a };
+export { b } from \"./slice/index.ts\";
+export default a;
+",
+        );
+        assert_eq!(
+            found,
+            vec![
+                row("<statement@2>", "a", false, 2, 1),
+                row("<export>", "a", false, 3, 10),
+                row("<export>", "b", false, 4, 10),
+                row("default", "a", false, 5, 16),
+            ]
+        );
+    }
+
+    #[test]
+    fn ignores_names_that_are_shadowed_or_do_not_resolve_to_a_repository_file() {
+        let found = used(
+            "import { a } from \"./slice/index.ts\";
+import pkg from \"pkg\";
+import { gone } from \"./gone.ts\";
+export const f = (a: number) => a + pkg + gone;
+export function g() {
+  const a = 1;
+  return a;
+}
+",
+        );
+        assert_eq!(found, Vec::new());
     }
 }

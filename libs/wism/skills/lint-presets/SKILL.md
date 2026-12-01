@@ -2,7 +2,7 @@
 name: lint-presets
 description: >
   Use when applying @r_masseater/wism/presets to a repository, choosing which presets (fsd,
-  placement, links) to turn on, declaring directory kinds with marker files, laying out TypeScript
+  placement, links, surface) to turn on, declaring directory kinds with marker files, laying out TypeScript
   workspaces or Rust crates in Feature-Sliced Design layers, or fixing what its structure/ rules
   report.
 metadata:
@@ -29,14 +29,15 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   wism: structure({
     kinds: [workspace({ paths: ["apps/*", "libs/*"] }), rustCrate(), skill()],
-    presets: ["fsd", "placement", "links"],
+    presets: ["fsd", "placement", "links", "surface"],
   }),
 });
 ```
 
 `presets` picks the concerns and defaults to all of them: `fsd` turns on `layer-name`,
 `loose-file`, `layer-import`, `cross-slice`, `public-api` and `wildcard-export`, `placement` turns
-on `placement`, and `links` turns on `link-target`. Each chosen rule is an error. Override one with
+on `placement`, `links` turns on `link-target`, and `surface` turns on `fold-public-api`. Each chosen
+rule is an error. Override one with
 `rules`, such as `"structure/link-target": "warn"`.
 
 ## Kinds
@@ -57,8 +58,11 @@ in FSD and the Agent Skill layout.
 ## Rules
 
 `placement`, `loose-file`, `layer-name`, `layer-import`, `cross-slice`, `public-api`,
-`wildcard-export` and `link-target`.
+`wildcard-export`, `link-target` and `fold-public-api`.
 
 - Move a module down a layer or into its own slice when `layer-import` or `cross-slice` fires.
 - Import a slice through its `index.*` when `public-api` fires.
 - Track the linked file or fix the path when `link-target` fires.
+- Fold the combination into one export of the slice when `fold-public-api` fires. It fires when two
+  or more declarations outside a slice each use the same two or more of its exports and nothing else
+  uses those exports. Then rename the slice and its exports for what they expose after the fold.

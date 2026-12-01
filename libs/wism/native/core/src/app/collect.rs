@@ -4,7 +4,7 @@ use rayon::prelude::*;
 use tracing::info_span;
 
 use crate::app::transfer::encode;
-use crate::entities::import::Edge;
+use crate::entities::import::{Edge, Use};
 use crate::features::collect_imports::{Scripts, links, uses};
 use crate::features::locate_modules::Crates;
 use crate::shared::text::has_extension;
@@ -20,6 +20,7 @@ pub struct Collector {
 #[derive(Debug, Default)]
 pub struct Collected {
     pub edges: Vec<Edge>,
+    pub uses: Vec<Use>,
     pub not_utf8: Vec<String>,
 }
 
@@ -50,27 +51,34 @@ impl Collector {
                     Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
                         return Collected {
                             edges: Vec::new(),
+                            uses: Vec::new(),
                             not_utf8: vec![path.clone()],
                         };
                     }
                     Err(_) => return Collected::default(),
                 };
-                let edges = if has_extension(path, &MARKDOWN) {
-                    links(path, &text)
+                let (edges, found) = if has_extension(path, &MARKDOWN) {
+                    (links(path, &text), Vec::new())
                 } else if has_extension(path, &RUST) {
-                    crates
-                        .module(path)
-                        .map_or_else(Vec::new, |current| uses(path, &text, current))
+                    (
+                        crates
+                            .module(path)
+                            .map_or_else(Vec::new, |current| uses(path, &text, current)),
+                        Vec::new(),
+                    )
                 } else {
-                    scripts.edges(path, &text)
+                    let analysis = scripts.analyze(path, &text);
+                    (analysis.edges, analysis.uses)
                 };
                 Collected {
                     edges,
+                    uses: found,
                     not_utf8: Vec::new(),
                 }
             })
             .reduce(Collected::default, |mut all, mut one| {
                 all.edges.append(&mut one.edges);
+                all.uses.append(&mut one.uses);
                 all.not_utf8.append(&mut one.not_utf8);
                 all
             })
@@ -81,8 +89,12 @@ impl Collector {
 pub fn graph(root: PathBuf, files: Vec<String>) -> Vec<u32> {
     let collected =
         info_span!("wism.collect_imports").in_scope(|| Collector::new(root).collect(&files));
-    info_span!("wism.encode", "wism.edges" = collected.edges.len())
-        .in_scope(|| encode(files, &collected))
+    info_span!(
+        "wism.encode",
+        "wism.edges" = collected.edges.len(),
+        "wism.uses" = collected.uses.len()
+    )
+    .in_scope(|| encode(files, &collected))
 }
 
 #[cfg(test)]

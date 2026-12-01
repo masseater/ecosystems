@@ -7,6 +7,7 @@ export { WismError } from "#/shared/lib/errors.ts";
 export type {
   Diagnostic,
   GraphEdge,
+  GraphUse,
   ImportTarget,
   Plugin,
   Report,

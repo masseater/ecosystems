@@ -1,6 +1,7 @@
 export type {
   Diagnostic,
   GraphEdge,
+  GraphUse,
   ImportTarget,
   Plugin,
   Report,

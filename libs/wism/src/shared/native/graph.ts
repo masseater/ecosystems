@@ -1,13 +1,14 @@
 import { STRING_WORDS, WORD, spanText, wordAt } from "@masseater.dev/lint-host";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { GraphEdge, ImportTarget } from "#/shared/config/index.ts";
+import type { GraphEdge, GraphUse, ImportTarget } from "#/shared/config/index.ts";
 
-const HEADER_WORDS = 4;
+const HEADER_WORDS = 5;
 const EDGE_WORDS = 7;
+const USE_WORDS = 7;
 const UTF8 = "utf8";
 const BYTE = 1;
-const HEADER = { edges: 0, strings: 1, blob: 2, notUtf8: 3 } as const;
+const HEADER = { edges: 0, strings: 1, blob: 2, notUtf8: 3, uses: 4 } as const;
 const FIELD = {
   from: 0,
   kind: 1,
@@ -17,12 +18,21 @@ const FIELD = {
   column: 5,
   wildcard: 6,
 } as const;
+const USE_FIELD = {
+  from: 0,
+  target: 1,
+  name: 2,
+  declaration: 3,
+  line: 4,
+  column: 5,
+  typeOnly: 6,
+} as const;
 const MODULE = 1;
-const WILDCARD = 1;
+const SET = 1;
 const MODULE_SEPARATOR = "::";
 
 const spansStart = (words: Uint32Array): number =>
-  HEADER_WORDS + wordAt(words)(HEADER.edges) * EDGE_WORDS;
+  HEADER_WORDS + wordAt(words)(HEADER.edges) * EDGE_WORDS + wordAt(words)(HEADER.uses) * USE_WORDS;
 
 const stringsOf = (words: Uint32Array): ((index: number) => string) => {
   const spans = spansStart(words);
@@ -56,7 +66,29 @@ export const decodeGraph =
         target: targetOf(field(base, "kind"), text(field(base, "target"))),
         line: field(base, "line"),
         column: field(base, "column"),
-        wildcard: field(base, "wildcard") === WILDCARD,
+        wildcard: field(base, "wildcard") === SET,
+      })),
+    );
+  };
+
+export const decodeUses =
+  (files: readonly string[]) =>
+  (words: Uint32Array): readonly GraphUse[] => {
+    const text = stringsOf(words);
+    const start = HEADER_WORDS + wordAt(words)(HEADER.edges) * EDGE_WORDS;
+    const field = (base: number, name: keyof typeof USE_FIELD): number =>
+      wordAt(words)(base + USE_FIELD[name]);
+    const count = wordAt(words)(HEADER.uses);
+    return pipe(
+      Arr.makeBy(count, (index) => start + index * USE_WORDS),
+      Arr.map((base): GraphUse => ({
+        from: Option.getOrElse(Arr.get(files, field(base, "from")), () => ""),
+        declaration: text(field(base, "declaration")),
+        target: text(field(base, "target")),
+        name: text(field(base, "name")),
+        typeOnly: field(base, "typeOnly") === SET,
+        line: field(base, "line"),
+        column: field(base, "column"),
       })),
     );
   };

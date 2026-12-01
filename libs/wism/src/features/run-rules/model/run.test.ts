@@ -10,6 +10,7 @@ const graph = {
   root: "/repo",
   files: ["a.ts", "b.ts"],
   edges: [],
+  uses: [],
 };
 
 const ruleOf = (

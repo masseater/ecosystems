@@ -1,7 +1,12 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import { SKILLS_END, SKILLS_START, pluginsIn } from "#/entities/workspace/index.ts";
+import {
+  SKILLS_BLOCK_MARKERS,
+  insideSkillsBlock,
+  pluginsIn,
+  withSkillsBlock,
+} from "#/entities/workspace/index.ts";
 import type { Plugin, PluginSkill } from "#/entities/workspace/index.ts";
 import { isPublicRegistry, ownerSettings } from "#/shared/lib/owner-settings.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
@@ -13,7 +18,6 @@ const README_FILE = "README.md";
 const FIRST_SENTENCE = /^[\s\S]*?(?:。|\.(?=\s|$))/u;
 const CALLED_SKILL = /`(?<name>[a-z0-9-]+:[a-z0-9-]+)`/u;
 const EMPTY = "";
-const START = 0;
 const DIVIDER = "| --- | --- | --- |";
 const CELL_BORDER = /(?<!\\)\|/u;
 const DIVIDER_CELL = /^:?-+:?$/u;
@@ -100,31 +104,12 @@ const canonicalLine = (inside: boolean, line: string): Option.Option<string> => 
   return Option.some(line);
 };
 
-const canonical = (readme: string): string =>
-  pipe(
-    Str.split("\n")(readme),
-    Arr.mapAccum(false, (inside, line) => {
-      const opened = inside || Str.includes(SKILLS_START)(line);
-      return [opened && !Str.includes(SKILLS_END)(line), canonicalLine(inside, line)] as const;
-    }),
-    ([, lines]) => Arr.getSomes(lines),
-    Arr.join("\n"),
-  );
-
-type Section = Readonly<{ readme: string; table: string; heading: string }>;
-
-const withSkillsTable = ({ readme, table, heading }: Section): string => {
-  const block = `${SKILLS_START}\n\n${table}\n\n${SKILLS_END}`;
-  const start = Str.indexOf(SKILLS_START)(readme);
-  const end = Str.indexOf(SKILLS_END)(readme);
+const canonical = (readme: string): string => {
+  const lines = Str.split("\n")(readme);
   return pipe(
-    Option.all([start, end]),
-    Option.filter(([from, to]) => to > from),
-    Option.match({
-      onNone: () => `${Str.trimEnd(readme)}\n\n${heading}\n\n${block}\n`,
-      onSome: ([from, to]) =>
-        `${Str.slice(START, from)(readme)}${block}${Str.slice(to + SKILLS_END.length)(readme)}`,
-    }),
+    Arr.zipWith(insideSkillsBlock(lines), lines, canonicalLine),
+    Arr.getSomes,
+    Arr.join("\n"),
   );
 };
 
@@ -136,7 +121,7 @@ const syncReadme = Effect.fn("syncReadme")(function* syncReadme(
   const file = files.join(directory, README_FILE);
   const text = yield* files.readFile(file);
   const current = Option.getOrElse(text, () => EMPTY);
-  const expected = withSkillsTable({
+  const expected = withSkillsBlock({
     readme: current,
     table: skillsTable(skills, labels),
     heading: labels.heading,
@@ -148,7 +133,7 @@ const syncReadme = Effect.fn("syncReadme")(function* syncReadme(
   return [
     problem(
       file,
-      `The skills table between ${SKILLS_START} and ${SKILLS_END} is generated from the SKILL.md frontmatter of the plugin. msch rewrote it; commit the result.`,
+      `The skills table between ${SKILLS_BLOCK_MARKERS} is generated from the SKILL.md frontmatter of the plugin. msch rewrote it; commit the result.`,
     ),
   ];
 });
