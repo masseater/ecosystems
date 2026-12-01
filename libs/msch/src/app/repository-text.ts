@@ -19,7 +19,7 @@ export interface TextOptions {
   readonly sources?: readonly TextSource[];
 }
 
-interface BuiltTextOptions extends TextOptions {
+export interface BuiltTextOptions extends TextOptions {
   readonly published: readonly string[];
 }
 
