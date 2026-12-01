@@ -1,4 +1,4 @@
-import { Effect, Array as Arr, Record as Rec, String as Str, pipe } from "effect";
+import { Effect, Array as Arr, String as Str, pipe } from "effect";
 
 import { withSection } from "#/entities/check/index.ts";
 import { listCommitMessages, listGitFiles } from "#/shared/lib/git.ts";
@@ -55,21 +55,13 @@ export const textlintCheck = withSection("textlint", (config, { root }) => {
     filterModules = {},
     pluginModules = {},
     reportUnusedDirectives = false,
-    directiveFilters = Rec.keys(filterModules),
   } = config;
   const sources = pipe(
     config.sources ?? [],
     Arr.map(({ files, ...source }) =>
       Effect.flatMap(sourceFiles(root, files), (listed) =>
         lintTexts(
-          {
-            ...source,
-            presets,
-            filterModules,
-            pluginModules,
-            reportUnusedDirectives,
-            directiveFilters,
-          },
+          { ...source, presets, filterModules, pluginModules, reportUnusedDirectives },
           root,
           listed,
         ),

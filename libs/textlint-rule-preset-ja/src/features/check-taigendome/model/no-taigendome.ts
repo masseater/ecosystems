@@ -9,7 +9,7 @@ import type { Range } from "#/shared/lib/index.ts";
 
 const COMMA = /[、，]/u;
 const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
-const LINK_DESTINATION = /\]\([^()]*(?:\)|$)/gu;
+const LINK_DESTINATION = /\]\((?:<[^<>]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\)|$)/gu;
 const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
 const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
 const QUOTED = /『[^』]*』|「[^」]*」/gu;

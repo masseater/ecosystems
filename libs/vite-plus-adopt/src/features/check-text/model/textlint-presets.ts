@@ -47,25 +47,20 @@ export interface FilterInput {
   readonly wrap: (rule: TextlintKernelFilterRule["rule"]) => TextlintKernelFilterRule["rule"];
 }
 
+const DIRECTIVE_FILTER = "comments";
+
 /** @internal */
 export const filterRulesOf = ({ config, wrap }: FilterInput): TextlintKernelFilterRule[] => {
   const settings = config.filters ?? {};
-  const modules = config.filterModules ?? {};
-  const directives = config.directiveFilters ?? Rec.keys(modules);
-  const rules = {
-    ...modules,
-    ...pipe(
-      modules,
-      Rec.filter((_rule, name) => Arr.contains(directives, name)),
-      Rec.map(wrap),
-    ),
-  };
   return pipe(
-    Rec.toEntries(rules),
+    Rec.toEntries(config.filterModules ?? {}),
     Arr.filter(([name]) => Boolean(settings[name])),
     Arr.map(([name, rule]) => ({
       ruleId: name,
-      rule,
+      rule: pipe(
+        Option.liftPredicate(rule, () => name === DIRECTIVE_FILTER),
+        Option.match({ onNone: () => rule, onSome: wrap }),
+      ),
       options: pipe(
         Rec.get(settings, name),
         Option.filter(isRuleOptions),
@@ -135,7 +130,6 @@ export const rawConfigOf = (config: TextlintConfig): TextlintRcConfig => {
     filterModules = {},
     pluginModules = {},
     reportUnusedDirectives: _report,
-    directiveFilters: _directives,
     sources: _sources,
     ...rawConfig
   } = config;
