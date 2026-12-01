@@ -1,1 +1,1 @@
-export { workflowPolicy } from "./model/policy.ts";
+export { fu4Of } from "./model/fu4-config.ts";
