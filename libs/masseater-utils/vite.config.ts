@@ -79,7 +79,6 @@ export default defineConfig({
         "workers-tracing-effect-tracing.plain": "src/app/workers-tracing-effect-tracing.plain.ts",
         "workers-tracing-elysia": "src/app/workers-tracing-elysia.ts",
         "workers-tracing-elysia.plain": "src/app/workers-tracing-elysia.plain.ts",
-        "workers-tracing-oxlint": "src/app/workers-tracing-oxlint.ts",
         "workers-tracing-tanstack-start": "src/app/workers-tracing-tanstack-start.ts",
         "workers-tracing-tanstack-start.plain": "src/app/workers-tracing-tanstack-start.plain.ts",
         "workers-tracing-trace-sink": "src/app/workers-tracing-trace-sink.ts",

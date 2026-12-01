@@ -38,7 +38,6 @@ Traces are kept only on the Workers Paid plan.
 | `./browser-spans`  | `browserSpans({ service })`, a handler that accepts OTLP JSON spans from the browser                                                  |
 | `./browser-logs`   | `browserLogs({ service })`, a handler that accepts OTLP JSON logs from the browser, such as Web Vitals and clicks                     |
 | `./workers-ai`     | `runWorkersAi`, which retries out-of-capacity errors and records `gen_ai.*` attributes                                                |
-| `./oxlint`         | `restrictedSyntax`, which bans `env.AI.run` outside `runWorkersAi`                                                                    |
 
 On Node.js and in the browser, `./effect`, `./tanstack-start` and `./elysia` resolve to pass-through versions.
 The same imports therefore work in tests and client bundles.
@@ -116,11 +115,11 @@ const answer =
   runWorkersAi({
     operation: "chat",
     model: "@cf/cloudflare/clef-flash",
-    call: () => env.AI.run("@cf/cloudflare/clef-flash", { messages }),
+    call: (options) => env.AI.run("@cf/cloudflare/clef-flash", { messages }, options),
   });
 ```
 
-It fails with `WorkersAiError` and logs a cut-off answer. Add `restrictedSyntax` from `./oxlint` to `no-restricted-syntax` so direct `env.AI.run` calls are caught.
+It fails with `WorkersAiError` and logs a cut-off answer. The msch preset reports a Workers AI call made outside `runWorkersAi` with its `workers-ai-through-runner` rule.
 
 ## Checking spans in CI
 
