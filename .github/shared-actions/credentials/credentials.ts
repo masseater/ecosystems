@@ -1,4 +1,11 @@
-import { appendTo, fetchJsonWithRetry, field, mask, oidcToken } from "../shared/runner.ts";
+import {
+  appendTo,
+  fetchJsonWithRetry,
+  field,
+  mask,
+  oidcToken,
+  optionalEnv,
+} from "../shared/runner.ts";
 
 const BROKER = "https://credentials.masseater.dev/";
 const FIELDS: Readonly<Record<string, string>> = {
@@ -7,6 +14,10 @@ const FIELDS: Readonly<Record<string, string>> = {
   CLOUDFLARE_ACCOUNT_ID: "accountId",
   GITHUB_APP_TOKEN: "githubToken",
 };
+const NPM_FIELDS: Readonly<Record<string, string>> = { NODE_AUTH_TOKEN: "npmToken" };
+const NPM = "npm";
+const SEPARATOR = ",";
+const NONE = 0;
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
 
 const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
@@ -23,8 +34,33 @@ const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
   return granted;
 };
 
+const kindsOf = (only: string | undefined): readonly string[] => {
+  if (only === undefined) {
+    return [];
+  }
+  return only.split(SEPARATOR).map((kind) => kind.trim());
+};
+
+const queryOf = (kinds: readonly string[]): string => {
+  if (kinds.length === NONE) {
+    return "";
+  }
+  return `?only=${kinds.join(SEPARATOR)}`;
+};
+
+const fieldsOf = (kinds: readonly string[]): Readonly<Record<string, string>> => {
+  if (kinds.includes(NPM)) {
+    return { ...FIELDS, ...NPM_FIELDS };
+  }
+  return FIELDS;
+};
+
+const kinds = kindsOf(optionalEnv("ONLY"));
+const query = queryOf(kinds);
+const fields = fieldsOf(kinds);
+
 const oidc = await oidcToken("masseater-dev-credential-broker");
-const response = await fetchJsonWithRetry(BROKER, {
+const response = await fetchJsonWithRetry(`${BROKER}${query}`, {
   method: "POST",
   headers: { authorization: `Bearer ${oidc}` },
 });
@@ -38,7 +74,7 @@ for (const value of values) {
 for (const value of Object.values(hubSecrets)) {
   mask(value);
 }
-const granted = Object.entries(FIELDS).flatMap(([name, key]) => {
+const granted = Object.entries(fields).flatMap(([name, key]) => {
   const value = field(response, key);
   if (typeof value === "string") {
     return [[name, value] as const];
