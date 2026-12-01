@@ -1,0 +1,66 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { Array as Arr, Effect, FileSystem, ManagedRuntime, pipe } from "effect";
+import { afterAll, expect, test } from "vite-plus/test";
+
+import { lintText } from "#/app/lint.ts";
+
+import { practicesPlugin } from "./index.ts";
+
+const services = ManagedRuntime.make(nodeServices);
+afterAll(() => services.dispose());
+
+const workflow = (head: string, checkout = ""): string =>
+  `name: ci\n${head}jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n${checkout}`;
+
+const reported = Effect.fn("reported")(function* reported(text: string) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const root = yield* fileSystem.makeTempDirectory({ prefix: "fu4-practices-" });
+  const found = yield* lintText({
+    root,
+    path: ".github/workflows/ci.yml",
+    text,
+    config: {
+      plugins: { practices: practicesPlugin },
+      rules: { "practices/workflow-cancel": "error", "practices/full-history-checkout": "error" },
+    },
+  });
+  return pipe(
+    found,
+    Arr.map(({ rule, line }) => `${rule}:${String(line)}`),
+  );
+});
+
+test("reports cancel-in-progress on a workflow that a push starts", () =>
+  Effect.gen(function* cancelOnPush() {
+    const found = yield* reported(
+      workflow("on: push\nconcurrency:\n  group: ci\n  cancel-in-progress: true\n"),
+    );
+    expect(found).toStrictEqual(["practices/workflow-cancel:5"]);
+  }).pipe(services.runPromise));
+
+test("lets a job cancel, and a workflow that is not started by a push", () =>
+  Effect.gen(function* jobAndPullRequest() {
+    const onJob = yield* reported(
+      "name: ci\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    concurrency:\n      group: ci\n      cancel-in-progress: true\n    steps:\n      - run: echo ok\n",
+    );
+    const onPullRequest = yield* reported(
+      workflow("on: pull_request\nconcurrency:\n  group: ci\n  cancel-in-progress: true\n"),
+    );
+    expect([onJob, onPullRequest]).toStrictEqual([[], []]);
+  }).pipe(services.runPromise));
+
+test("reports a checkout that fetches the whole history", () =>
+  Effect.gen(function* wholeHistory() {
+    const found = yield* reported(
+      workflow("on: push\n", "        with:\n          fetch-depth: 0\n"),
+    );
+    expect(found).toStrictEqual(["practices/full-history-checkout:9"]);
+  }).pipe(services.runPromise));
+
+test("lets a checkout fetch a shallow history", () =>
+  Effect.gen(function* shallowHistory() {
+    const found = yield* reported(
+      workflow("on: push\n", "        with:\n          fetch-depth: 1\n"),
+    );
+    expect(found).toStrictEqual([]);
+  }).pipe(services.runPromise));

@@ -31,6 +31,7 @@ export default defineConfig({
       cli: "bin/fu4.ts",
       vite: "src/app/vite.ts",
       presets: "src/app/presets.ts",
+      rules: "src/app/rules.ts",
     },
     platform: "node",
     sourcemap: true,

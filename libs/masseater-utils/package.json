@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing.",
   "keywords": [
     "actions",
@@ -64,6 +64,7 @@
     "./vitest-otlp/workers": "./src/app/vitest-otlp-workers.ts",
     "./vitest-otlp/collector-files": "./src/app/vitest-otlp-collector-files.ts",
     "./vitest-otlp/tail-worker": "./src/app/vitest-otlp-tail-to-otlp.ts",
+    "./app-name": "./src/app/app-name.ts",
     "./workers-tracing/alchemy": "./src/app/workers-tracing-alchemy.ts",
     "./workers-tracing/browser-logs": "./src/app/workers-tracing-browser-logs.ts",
     "./workers-tracing/browser-spans": "./src/app/workers-tracing-browser-spans.ts",
@@ -160,6 +161,10 @@
         "default": "./dist/vitest-otlp-collector-files.mjs"
       },
       "./vitest-otlp/tail-worker": "./dist/vitest-otlp-tail-to-otlp.mjs",
+      "./app-name": {
+        "types": "./dist/app-name.d.mts",
+        "default": "./dist/app-name.mjs"
+      },
       "./workers-tracing/alchemy": {
         "types": "./dist/workers-tracing-alchemy.d.mts",
         "default": "./dist/workers-tracing-alchemy.mjs"

@@ -2,7 +2,7 @@
 name: apply-fu4-presets
 description: >
   Use when choosing which @r_masseater/fu4/presets presets a repository's fu4 config extends,
-  setting their options, or fixing what their actionlint/ and zizmor/ rules report on GitHub
+  setting their options, or fixing what their actionlint/, zizmor/ and practices/ rules report on GitHub
   Actions workflows, actions, Dependabot and pre-commit configs.
 metadata:
   type: core
@@ -47,7 +47,11 @@ export default defineConfig({
   `config`; all by default. `persona`, `minSeverity` and `minConfidence` work as in zizmor.
   `rules` is the `rules` section of a zizmor config. `online: false` skips the audits that query
   GitHub, and `githubHost` points them at GitHub Enterprise Server.
-- `recommended()` extends both with their defaults.
+- `practices()` turns on `practices/*`: `workflow-cancel` reports `cancel-in-progress: true` on a
+  workflow that a push starts, because a cancelled run leaves the newest commit unchecked, and
+  `full-history-checkout` reports `fetch-depth: 0`, because the download grows with the
+  repository on every run.
+- `recommended()` extends all three with their defaults.
 
 The audits that query GitHub read a token from `ZIZMOR_GITHUB_TOKEN`, `GH_TOKEN` or
 `GITHUB_TOKEN` and are skipped without one.
