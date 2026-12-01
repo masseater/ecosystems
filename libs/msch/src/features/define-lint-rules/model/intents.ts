@@ -112,5 +112,6 @@ export const INTENTS: Readonly<Record<string, Intent>> = {
       { object: "process", properties: ["argv"] },
       { object: "stdio", properties: ["args"] },
     ],
+    home: Option.none(),
   },
 };
