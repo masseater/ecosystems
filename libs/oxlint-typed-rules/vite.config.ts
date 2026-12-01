@@ -245,7 +245,7 @@ export default defineConfig({
   ],
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["test", "size"] },
+      verify: { command: [], dependsOn: ["size"] },
       build: {
         command: "vp pack",
         cache: { input: [...LOCKED.input, "!.fixtures", "!.fixtures/**"] },
