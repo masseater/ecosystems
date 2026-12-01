@@ -268,11 +268,11 @@ catalogs:
       specifier: 1100.2.13
       version: 1100.2.13
     '@r_masseater/oxlint-typed-rules':
-      specifier: 0.6.8
-      version: 0.6.8
+      specifier: 0.6.9
+      version: 0.6.9
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.26.0
-      version: 0.26.0
+      specifier: 0.26.1
+      version: 0.26.1
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -998,7 +998,7 @@ importers:
         version: link:../oxlint-plugin-decision
       '@r_masseater/oxlint-typed-rules':
         specifier: 'catalog:'
-        version: 0.6.8(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
+        version: 0.6.9(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
@@ -1089,7 +1089,7 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.26.0(3a17a32672ed27a70ef18aa25af3cd4d)
+        version: 0.26.1(3a17a32672ed27a70ef18aa25af3cd4d)
       '@textlint/kernel':
         specifier: 'catalog:'
         version: 16.1.3(supports-color@10.2.2)
@@ -1186,7 +1186,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.26.0(3a17a32672ed27a70ef18aa25af3cd4d)
+        version: 0.26.1(3a17a32672ed27a70ef18aa25af3cd4d)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1369,7 +1369,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.26.0(3a17a32672ed27a70ef18aa25af3cd4d)
+        version: 0.26.1(3a17a32672ed27a70ef18aa25af3cd4d)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1583,7 +1583,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.26.0(3a17a32672ed27a70ef18aa25af3cd4d)
+        version: 0.26.1(3a17a32672ed27a70ef18aa25af3cd4d)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -3799,15 +3799,15 @@ packages:
       yauzl:
         optional: true
 
-  '@r_masseater/oxlint-typed-rules@0.6.8':
-    resolution: {integrity: sha512-+VAvcRn5n0Tf9f4wutemVzrRFDUo88So2LFzZtHuyjmzJgOVfsr33Aw64wpECSPgYS9aUVa5mbwFvEIPeWwCUQ==}
+  '@r_masseater/oxlint-typed-rules@0.6.9':
+    resolution: {integrity: sha512-KASsdNNez8CXZYAp8q+Zet80Rkk0/+NNN5he3wyvjdeL9EisguCeACPd5ojBI0y+mWAhU/jpbjgLTxposrKO9g==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       effect: ^4.1.0
       tsrs: '>=7.1.0-beta.tsrs5'
 
-  '@r_masseater/vite-plus-adopt@0.26.0':
-    resolution: {integrity: sha512-jxQSCJs8EWKWSrjlX6hSLbVBDkQcniMB9hXOK8VC+blN4dGQO4HjyB072CjSXVuyfufI3Rz3x8r7ZP57QxGBEA==}
+  '@r_masseater/vite-plus-adopt@0.26.1':
+    resolution: {integrity: sha512-qaCaTQwMdQD020u021RnLWmFc4cdaeb3O4rbVefNHnLAWaf57aeVXniXM7ObMWTCaY6RXHMssUwHyQBiFrT89w==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10491,12 +10491,12 @@ snapshots:
     optionalDependencies:
       yauzl: 3.4.0
 
-  '@r_masseater/oxlint-typed-rules@0.6.8(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)':
+  '@r_masseater/oxlint-typed-rules@0.6.9(effect@4.1.7)(tsrs@7.1.0-beta.tsrs5)':
     dependencies:
       effect: 4.1.7
       tsrs: 7.1.0-beta.tsrs5
 
-  '@r_masseater/vite-plus-adopt@0.26.0(3a17a32672ed27a70ef18aa25af3cd4d)':
+  '@r_masseater/vite-plus-adopt@0.26.1(3a17a32672ed27a70ef18aa25af3cd4d)':
     dependencies:
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
