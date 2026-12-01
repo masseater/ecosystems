@@ -1,3 +1,4 @@
+import { hookFlags } from "@r_masseater/masseater-utils/hook-flags";
 import { runMain } from "@r_masseater/masseater-utils/node-main";
 import manifest from "@r_masseater/vite-plus-adopt/package.json" with { type: "json" };
 import { Effect, Option, Path } from "effect";
@@ -6,7 +7,6 @@ import { Command } from "effect/cli";
 import { checkPushedRefs } from "#/features/check-pushed-refs/index.ts";
 import { runCi } from "#/features/sync-ci/index.ts";
 
-import { hookFlags } from "./hook-flags.ts";
 import { lintMessageFile, lintMessageText, stagedSecrets } from "./hooks.ts";
 import { prepare } from "./prepare.ts";
 import { runAllChecks } from "./run-checks.ts";

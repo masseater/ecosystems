@@ -1,4 +1,5 @@
-import { VpToolsError, hookFlags, runVpa } from "@r_masseater/vite-plus-adopt";
+import { hookFlags } from "@r_masseater/masseater-utils/hook-flags";
+import { VpToolsError, runVpa } from "@r_masseater/vite-plus-adopt";
 import { Array as Arr, Effect, Option, Schema, Stdio, Stream } from "effect";
 import { Command } from "effect/cli";
 
