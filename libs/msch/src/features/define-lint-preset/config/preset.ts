@@ -97,6 +97,7 @@ const rules = {
   "oxc/no-rest-spread-properties": "off",
   "node/no-top-level-await": "off",
   "import/no-nodejs-modules": "off",
+  "import/no-unassigned-import": ["error", { allow: ["**/*.css", "reflect-metadata"] }],
   "eslint/new-cap": ["error", { capIsNew: false }],
   "eslint/one-var": ["error", "never"],
   "unicorn/relative-url-style": ["error", "always"],

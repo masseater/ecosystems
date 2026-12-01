@@ -1,3 +1,4 @@
+import type { TxtNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
@@ -42,17 +43,24 @@ export const findingsOf =
     );
   };
 
+const DOCUMENT = /\.(?:md|mdx|markdown|txt)$/iu;
+
+const isDocument = (filePath: string): boolean => Str.isEmpty(filePath) || DOCUMENT.test(filePath);
+
 export const yomiyasu: TextlintRuleModule = (context) => {
   const { Syntax, RuleError, report, getSource, getFilePath, locator } = context;
-  return {
-    [Syntax.Document]: (node): void => {
-      const text = getSource(node);
-      const starts = lineStarts(text);
-      for (const finding of findingsOf(getFilePath() ?? "")(text)) {
-        const padding = locator.at(startOf(starts, finding.line));
-        const message = `${finding.rule}: ${finding.message}（${finding.snippet}）`;
-        report(node, new RuleError(message, { padding }));
-      }
-    },
+  const filePath = getFilePath() ?? "";
+  const reportIn = (node: TxtNode): void => {
+    const text = getSource(node);
+    const starts = lineStarts(text);
+    for (const finding of findingsOf(filePath)(text)) {
+      const padding = locator.at(startOf(starts, finding.line));
+      const message = `${finding.rule}: ${finding.message}（${finding.snippet}）`;
+      report(node, new RuleError(message, { padding }));
+    }
   };
+  if (isDocument(filePath)) {
+    return { [Syntax.Document]: reportIn };
+  }
+  return { [Syntax.Str]: reportIn };
 };
