@@ -1,6 +1,5 @@
 import { isInside } from "@masseater.dev/path-kit";
 import { PACKAGE_JSON_FILE } from "@r_masseater/masseater-utils/kestrion";
-import { decodePackageJson } from "@r_masseater/masseater-utils/kestrion/npm";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
 
 import { readManifest } from "#/entities/package/index.ts";

@@ -4,7 +4,6 @@ import {
   exportEntriesOf,
 } from "@r_masseater/masseater-utils/kestrion";
 import type { PackageJson } from "@r_masseater/masseater-utils/kestrion";
-import { decodePackageJson } from "@r_masseater/masseater-utils/kestrion/npm";
 import {
   Array as Arr,
   Effect,
@@ -77,7 +76,10 @@ const workspaceOf = Effect.fn("workspaceOf")(function* workspaceOf(
 ) {
   const files = yield* RepositoryFiles;
   const manifest = yield* readManifest(files.join(root, directory));
-  return Option.map(manifest, (found): Workspace => ({ directory, manifest: found }));
+  return pipe(
+    manifest,
+    Option.map((found): Workspace => ({ directory, manifest: found })),
+  );
 });
 
 const specifiersOf = ({ name, exports }: PackageJson): readonly string[] =>

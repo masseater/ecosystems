@@ -2,23 +2,14 @@ import { VpToolsError, hookFlags, runVpa } from "@r_masseater/vite-plus-adopt";
 import { Array as Arr, Effect, Option, Schema, Stdio, Stream } from "effect";
 import { Command } from "effect/cli";
 
-import { sortProblems } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import manifest from "#package.json" with { type: "json" };
 
-import { checkAll } from "./all-checks.ts";
-import { callersCommand } from "./callers-command.ts";
-import { changedCommand } from "./changed-command.ts";
-import { exitsCommand } from "./exits-command.ts";
 import { jsonFlag } from "./json-flag.ts";
-import { judgeCommand } from "./judge-command.ts";
-import { failWhenAny, writeJsonProblems, writeProblems } from "./output.ts";
-import { publishCommand } from "./publish-command.ts";
-import { publishedCommand } from "./published-command.ts";
-import { refsCommand } from "./refs-command.ts";
+import { failWhenAny } from "./output.ts";
+import { reportProblemCount, writeJson } from "./repository-report.ts";
 import { runCli } from "./runtime.ts";
-import { unbumpedCommand } from "./unbumped-command.ts";
-import { upstreamCommand } from "./upstream-command.ts";
+import { SUBCOMMANDS } from "./subcommands.ts";
 
 const NO_PROBLEMS = 0;
 const ONE_FAILURE = 1;
@@ -63,17 +54,10 @@ const toolChecks = (
     ),
   );
 
-const writeJson = Effect.fn("writeJson")(function* writeJson(root: string) {
-  const found = yield* checkAll(root);
-  return yield* writeJsonProblems(sortProblems(found));
-});
-
 const checkEverything = Effect.fn("checkEverything")(function* checkEverything(root: string) {
-  const found = yield* checkAll(root);
-  const problems = sortProblems(found);
-  yield* writeProblems(root)(problems);
+  const problemCount = yield* reportProblemCount(root);
   const toolFailures = yield* toolChecks(root, []);
-  return yield* failWhenAny(problems.length + toolFailures);
+  return yield* failWhenAny(problemCount + toolFailures);
 });
 
 interface HookInput {
@@ -121,17 +105,7 @@ const checks = Effect.fn("checks")(function* checks(input: HookInput) {
 
 const msch = Command.make("msch", { json: jsonFlag, ...hookFlags }, checks).pipe(
   Command.withDescription("Runs every check against the repository"),
-  Command.withSubcommands([
-    changedCommand,
-    judgeCommand,
-    publishCommand,
-    unbumpedCommand,
-    callersCommand,
-    exitsCommand,
-    publishedCommand,
-    refsCommand,
-    upstreamCommand,
-  ]),
+  Command.withSubcommands(SUBCOMMANDS),
 );
 
 /** @internal */

@@ -5,7 +5,6 @@ import { Command } from "effect/cli";
 
 import { checkPushedRefs } from "#/features/check-pushed-refs/index.ts";
 import { runCi } from "#/features/sync-ci/index.ts";
-import type { CommandEffect } from "#/shared/lib/command.ts";
 
 import { hookFlags } from "./hook-flags.ts";
 import { lintMessageFile, lintMessageText, stagedSecrets } from "./hooks.ts";
@@ -20,7 +19,7 @@ interface HookInput {
   readonly message: Option.Option<string>;
 }
 
-type Hook = (root: string) => CommandEffect;
+type Hook = typeof runAllChecks;
 
 const switched = (on: boolean, hook: Hook): Option.Option<Hook> =>
   Option.liftPredicate(hook, () => on);

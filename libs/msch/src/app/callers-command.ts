@@ -16,7 +16,8 @@ const REMOTE_ARGS = ["remote", "get-url", "origin"];
 
 const taggedError = Schema.TaggedError;
 
-class RepositoriesUnlisted extends taggedError<
+/** @internal */
+export class RepositoriesUnlisted extends taggedError<
   RepositoriesUnlisted,
   { readonly brand: unique symbol }
 >()("RepositoriesUnlisted", { message: Schema.String }) {}
