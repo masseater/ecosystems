@@ -7,7 +7,6 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { namedWorkspaces, patternOf } from "#/entities/workspace/index.ts";
 import type { NamedWorkspace } from "#/entities/workspace/index.ts";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
 import { inRepository } from "./repository-services.ts";
 import { workflowReferences } from "./workflow-references.ts";
 import { childOf, scalarsIn, stringOf } from "./yaml.ts";
@@ -127,11 +126,9 @@ const workflowFindings = (
   return [...fromNames, ...referenced, ...filtered];
 };
 
-/** Reports a workflow, job or action made for one package of the workspace. */
 export const workflowPackage = defineRule({
   meta: {
     description: "Reports workflows, jobs, actions and paths that are made for one workspace",
-    docs: WORKFLOW_RULE_DOCS,
     kinds: ["workflow", "action"],
   },
   check: ({ filename, project, source, report }) =>

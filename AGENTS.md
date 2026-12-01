@@ -19,7 +19,7 @@ The base stack is TypeScript 7, Effect and Vite+.
 
 ## Rules
 
-- Turn on every check of the repository, such as lint rules and convention checks, through msch. Do not create checks anywhere else. A check whose reason is a behaviour of a format, tool or runtime lives in the engine of that format (fu4, y8, wism, oxlint-typed-rules, vite-plus-adopt); a check whose reason is a choice the owner made lives in msch, written as a plugin of that engine.
+- Turn on every check of the repository, such as lint rules and convention checks, through msch. Do not create checks anywhere else. A check whose reason is a behaviour of a format, tool or runtime lives in the engine of that format; a check whose reason is a choice the owner made lives in msch, written as a plugin of that engine.
 - Do not write private repository names in this repository. Refer to a private repository by its repository ID.
 - Do not write the owner's email address in this repository.
 - Do not put copyrighted works such as songs or source videos in the repository.

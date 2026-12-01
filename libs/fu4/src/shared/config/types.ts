@@ -90,7 +90,7 @@ export interface Rule {
   readonly meta: {
     readonly description: string;
     readonly kinds?: readonly InputKind[];
-    readonly docs?: string;
+    readonly docs?: string | undefined;
   };
   readonly check: (context: RuleContext) => void | Effect.Effect<void>;
 }

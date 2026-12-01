@@ -2,7 +2,6 @@ import { defineRule } from "@r_masseater/fu4";
 import { keysOf } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, pipe } from "effect";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
 import { keyNodeOf, rootOf, valuesNamed } from "./yaml.ts";
 
 const CONCURRENCY_KEY = "concurrency";
@@ -15,7 +14,6 @@ export const workflowQueue = defineRule({
   meta: {
     description:
       "Reports queue on a concurrency group, because a queued group holds back the newest commit",
-    docs: WORKFLOW_RULE_DOCS,
     kinds: ["workflow"],
   },
   check: (context): void => {

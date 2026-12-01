@@ -4,7 +4,6 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { existsAt, isDirectoryAt, isIgnored, staticPrefix } from "#/shared/lib/path-existence.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
 import { inRepository } from "./repository-services.ts";
 import { ACTION_DEFINITIONS, producedPaths, workflowReferences } from "./workflow-references.ts";
 import type { ReferenceKind, WorkflowReference } from "./workflow-references.ts";
@@ -87,11 +86,9 @@ const isMissing = Effect.fn("isMissing")(function* isMissing(
   return !(yield* isIgnored(root, found.path));
 });
 
-/** Reports a path in a workflow that is missing from the repository. */
 export const workflowPath = defineRule({
   meta: {
     description: "Reports a path that a workflow names and the repository does not have",
-    docs: WORKFLOW_RULE_DOCS,
     kinds: ["workflow"],
   },
   check: ({ project, source, report }) =>

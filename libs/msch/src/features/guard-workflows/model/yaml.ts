@@ -2,7 +2,6 @@ import type { RuleContext, YamlNode } from "@r_masseater/fu4";
 import { pairsOf, valueAt } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, pipe } from "effect";
 
-/** A scalar of a workflow with the position fu4 reports it at. */
 export interface Located {
   readonly text: string;
   readonly line: number;

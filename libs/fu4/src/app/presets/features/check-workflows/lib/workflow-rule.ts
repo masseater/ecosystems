@@ -33,7 +33,7 @@ export const eachEvent =
 
 export interface WorkflowRule {
   readonly description: string;
-  readonly docs: string;
+  readonly docs?: string | undefined;
   readonly visitor: (fail: Fail, context: RuleContext) => Visitor;
 }
 

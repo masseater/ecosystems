@@ -1,7 +1,6 @@
 import { defineRule } from "@r_masseater/fu4";
 import { Array as Arr, Option, pipe } from "effect";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
 import { childOf, entriesOf, keyNodeOf, rootOf, scalarsIn } from "./yaml.ts";
 
 const FILTER_KEYS: readonly string[] = ["paths", "paths-ignore"];
@@ -13,7 +12,6 @@ const MESSAGE =
 export const workflowPathFilter = defineRule({
   meta: {
     description: "Reports paths and paths-ignore triggers and the paths-filter action",
-    docs: WORKFLOW_RULE_DOCS,
     kinds: ["workflow"],
   },
   check: (context): void => {

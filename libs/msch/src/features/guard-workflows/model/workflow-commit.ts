@@ -2,8 +2,6 @@ import { NOOP, actionOf, runOf, workflowRule } from "@r_masseater/fu4/rules";
 import type { Visitor } from "@r_masseater/fu4/rules";
 import { Option, pipe } from "effect";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
-
 const GIT_WRITE = /\bgit\s+(?:-{1,2}\S+\s+(?:\S+\s+)?)*(?:commit|push)\b/u;
 const COMMIT_ACTION = /^[^@/]+\/[^@]*(?:commit|push)[^@]*(?:@|$)/iu;
 const MESSAGE =
@@ -12,7 +10,6 @@ const MESSAGE =
 /** @internal */
 export const workflowCommit = workflowRule({
   description: "Reports git commit, git push and commit actions in a workflow",
-  docs: WORKFLOW_RULE_DOCS,
   visitor: (fail): Visitor => ({
     ...NOOP,
     step: (step): void => {

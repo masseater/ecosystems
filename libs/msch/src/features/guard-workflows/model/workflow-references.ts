@@ -19,13 +19,10 @@ const QUOTED = /'(?<path>[^']*)'/gu;
 const SCRIPT = /^[\w.@/-]+\.(?:ts|mts|cts|sh)$/u;
 const TOKEN_SEPARATOR = /[\s;&|()<>"'`=]+/u;
 
-/** The file names that define an action in a directory. */
 export const ACTION_DEFINITIONS: readonly string[] = ["action.yml", "action.yaml"];
 
-/** What a path in a workflow must be in the repository. */
 export type ReferenceKind = "glob" | "file" | "script" | "directory" | "action";
 
-/** A path that a workflow names, with where it names it. */
 export interface WorkflowReference extends Located {
   readonly kind: ReferenceKind;
   readonly field: string;

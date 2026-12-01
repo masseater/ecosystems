@@ -3,7 +3,6 @@ import { NOOP, keysOf, runOf, workflowRule } from "@r_masseater/fu4/rules";
 import type { Visitor } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, pipe } from "effect";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
 import { childOf, keyNodeOf, rootOf } from "./yaml.ts";
 
 const PUBLISH = /\bmsch-publish\s+(?:plan|npm|release)\b/u;
@@ -29,7 +28,6 @@ const triggersOf = (node: YamlNode): readonly string[] => {
 export const publishTrigger = workflowRule({
   description:
     "Reports msch-publish steps in a workflow that something other than workflow_dispatch starts",
-  docs: WORKFLOW_RULE_DOCS,
   visitor: (fail, context): Visitor => {
     const publishing: string[] = [];
     return {

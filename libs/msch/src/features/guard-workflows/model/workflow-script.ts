@@ -2,8 +2,6 @@ import { NOOP, runOf, workflowRule } from "@r_masseater/fu4/rules";
 import type { Visitor } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { WORKFLOW_RULE_DOCS } from "./docs.ts";
-
 const COMMAND_CHAIN = /&&|\|\||;|\|/u;
 const QUOTED = /\$\{\{.*?\}\}|"(?:[^"\\]|\\.)*"|'[^']*'/gu;
 const COMMENT = "#";
@@ -24,7 +22,6 @@ const runsMoreThanOneCommand = (text: string): boolean => {
 /** @internal */
 export const workflowScript = workflowRule({
   description: "Reports a run step with more than one command, because the logic belongs in a task",
-  docs: WORKFLOW_RULE_DOCS,
   visitor: (fail): Visitor => ({
     ...NOOP,
     step: (step): void => {

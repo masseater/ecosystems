@@ -3,7 +3,8 @@ import { Array as Arr, Effect, FileSystem, ManagedRuntime, pipe } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
 import { lintText } from "#/app/lint.ts";
-import { practices } from "#/app/presets/presets.ts";
+
+import { practicesPlugin } from "./index.ts";
 
 const services = ManagedRuntime.make(nodeServices);
 afterAll(() => services.dispose());
@@ -18,7 +19,10 @@ const reported = Effect.fn("reported")(function* reported(text: string) {
     root,
     path: ".github/workflows/ci.yml",
     text,
-    config: practices(),
+    config: {
+      plugins: { practices: practicesPlugin },
+      rules: { "practices/workflow-cancel": "error", "practices/full-history-checkout": "error" },
+    },
   });
   return pipe(
     found,

@@ -7,7 +7,6 @@ import { workflowPolicy } from "./policy.ts";
 
 const RULE_PREFIX = "msch/";
 
-/** Lints a fixture repository with the workflow policy and lists the findings of the named rules as `path:line rule`. */
 export const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   files: Readonly<Record<string, string>>,
   rules: readonly string[],
