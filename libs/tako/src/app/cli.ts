@@ -1,10 +1,10 @@
 import { runMain } from "@r_masseater/masseater-utils/node-main";
 import manifest from "@r_masseater/tako/package.json" with { type: "json" };
-import { Console, Effect, FileSystem, Option, Path } from "effect";
+import { Console, Effect, FileSystem, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
 import { FORMATS, THEMES } from "#/entities/figure/index.ts";
-import type { Format, Theme } from "#/entities/figure/index.ts";
+import type { Format } from "#/entities/figure/index.ts";
 import { failWith } from "#/shared/lib/errors.ts";
 
 import { renderFigure } from "./render.ts";
@@ -14,19 +14,14 @@ const SEQUENTIAL = { concurrency: 1 } as const;
 
 const writeFigures = Effect.fn("tako.render")(function* writeFigures(input: {
   readonly file: string;
-  readonly theme: Option.Option<Theme>;
   readonly format: Format;
 }) {
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
   const { file, format } = input;
-  const themes = Option.match(input.theme, {
-    onNone: (): readonly Theme[] => THEMES,
-    onSome: (theme): readonly Theme[] => [theme],
-  });
   const stem = path.join(path.dirname(file), path.basename(file, path.extname(file)));
   yield* Effect.forEach(
-    themes,
+    THEMES,
     (theme) =>
       Effect.gen(function* writeFigure() {
         const output = yield* Effect.tryPromise({
@@ -45,10 +40,6 @@ const render = Command.make(
   "render",
   {
     file: Argument.String("file").pipe(Argument.withDescription("The .typ file to draw")),
-    theme: Flag.Literals("theme", THEMES).pipe(
-      Flag.withDescription("Draw only this theme (default: both)"),
-      Flag.optional,
-    ),
     format: Flag.Literals("format", FORMATS).pipe(
       Flag.withDescription("The file format to write"),
       Flag.withDefault(DEFAULT_FORMAT),

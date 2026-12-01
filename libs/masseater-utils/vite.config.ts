@@ -43,6 +43,7 @@ export default defineConfig({
       ...common,
       entry: {
         "node-main": "src/app/node-main.ts",
+        "hook-flags": "src/app/hook-flags.ts",
         "github-workflow": "src/app/github-workflow.ts",
         "mapped-import": "src/entities/segment/index.ts",
         "mapped-import-mapper": "src/features/map-content/index.ts",
