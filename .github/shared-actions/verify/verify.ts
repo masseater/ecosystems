@@ -16,6 +16,7 @@ const VERIFY = env("VERIFY_TASK");
 interface PlannedTask {
   readonly dependsOn: readonly string[];
   readonly durationMs: number;
+  readonly runs: boolean;
 }
 
 type Plan = Readonly<Record<string, PlannedTask>>;
@@ -73,15 +74,16 @@ const baselineOf = (step: unknown): number => {
 
 const plannedTaskOf = (task: unknown): PlannedTask => {
   if (!isRecord(task)) {
-    return { dependsOn: [], durationMs: NONE };
+    return { dependsOn: [], durationMs: NONE, runs: true };
   }
   const { steps, dependsOn } = task;
   if (!Array.isArray(steps)) {
-    return { dependsOn: strings(dependsOn), durationMs: NONE };
+    return { dependsOn: strings(dependsOn), durationMs: NONE, runs: true };
   }
   return {
     dependsOn: strings(dependsOn),
     durationMs: total(steps.map((step) => baselineOf(step))),
+    runs: steps.length > NONE,
   };
 };
 
@@ -136,7 +138,21 @@ const median = (values: readonly number[]): number => {
   return sorted[Math.floor(sorted.length / HALF)] ?? SINGLE;
 };
 
-const rootsOf = (plan: Plan): readonly string[] => dependenciesOf(plan, VERIFY);
+const runsItself = (plan: Plan, id: string): boolean => {
+  const task = plan[id];
+  return task === undefined || task.runs;
+};
+
+const expanded = (plan: Plan, id: string): readonly string[] => {
+  if (runsItself(plan, id)) {
+    return [id];
+  }
+  return dependenciesOf(plan, id).flatMap((dependency) => expanded(plan, dependency));
+};
+
+const rootsOf = (plan: Plan): readonly string[] => [
+  ...new Set(dependenciesOf(plan, VERIFY).flatMap((root) => expanded(plan, root))),
+];
 
 const weigher = (durations: Durations): ((task: string) => number) => {
   const fallback = median(Object.values(durations));
