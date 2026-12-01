@@ -47,6 +47,9 @@ describe("zenn-markdown", () => {
       "次の段落です。",
     ]));
 
+  test("reads an image with a Zenn size as an image, not as prose", () =>
+    expectReported("![図](/images/a.png =300x)\n\n本文です。\n", ["本文です。"]));
+
   test("leaves Markdown without containers as it is", () =>
     expectReported("見出しのない本文です。\n", ["見出しのない本文です。"]));
 });

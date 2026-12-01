@@ -10,7 +10,7 @@ import type { Range } from "#/shared/lib/index.ts";
 const COMMA = /[、，]/u;
 const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
 const LINK_DESTINATION = /\]\([^()]*(?:\)|$)/gu;
-const FOOTNOTE_DEFINITION = "footnoteDefinition";
+const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
 const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
 const TRAILING_SYMBOLS = /[\s。．.！!？?」』\]】:：*_`~"'〜…-]+$/u;
 const CONTINUED = /[、，]$/u;
@@ -24,6 +24,8 @@ const MIN_NOUNS = 1;
 const NOUN = "名詞";
 const TOPIC_PARTICLE = "係助詞";
 const DEPENDENT = "非自立";
+const AUXILIARY_STEM = "助動詞語幹";
+const QUOTED_BY = new Set([FOOTNOTE_DEFINITION_TYPE, "BlockQuote"]);
 const TAIGENDOME_MESSAGE =
   "読点で区切って名詞で終える「〜、〜(体言止め)」の形です。主語と述語のある文に書き直してください。";
 const TOPIC_MESSAGE =
@@ -49,7 +51,12 @@ const isTaigendome = (text: string): Effect.Effect<boolean> => {
     Effect.map((tokens) =>
       pipe(
         Arr.takeRight(tokens, LAST_TOKEN_COUNT),
-        Arr.some((token) => token.pos === NOUN && token.pos_detail_1 !== DEPENDENT),
+        Arr.some(
+          (token) =>
+            token.pos === NOUN &&
+            token.pos_detail_1 !== DEPENDENT &&
+            token.pos_detail_2 !== AUXILIARY_STEM,
+        ),
       ),
     ),
   );
@@ -142,7 +149,7 @@ const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonl
 const isCitation = (node: TxtNode): boolean =>
   pipe(
     Option.fromNullishOr(node.parent),
-    Option.exists(({ type }: { readonly type: string }) => type === FOOTNOTE_DEFINITION),
+    Option.exists(({ type }: { readonly type: string }) => QUOTED_BY.has(type)),
   );
 
 export const noTaigendome: TextlintRuleModule = (context) => {

@@ -24,8 +24,7 @@ export interface TextOptions {
 }
 
 export interface BuiltTextOptions extends TextOptions {
-  readonly published: readonly string[];
-  readonly drafts: readonly string[];
+  readonly articles: readonly string[];
 }
 
 export const TEXT_IGNORES = [
@@ -34,10 +33,6 @@ export const TEXT_IGNORES = [
   ".agents/skills/**",
   "CHANGELOG.md",
   ...exempt,
-];
-export const textIgnoresOf = (articles: readonly string[]): readonly string[] => [
-  ...TEXT_IGNORES,
-  ...articles,
 ];
 const ZENN_MARKDOWN = "zenn-markdown";
 const QUOTATION = String.raw`/「[^」]*」/`;
@@ -73,23 +68,22 @@ export const textlintOf = ({
   properNouns = [],
   rules = {},
   sources = [],
-  published,
-  drafts,
+  articles,
 }: BuiltTextOptions): NonNullable<ToolSections["textlint"]> => {
   const textRules = { ...rules, ...builtRules(properNouns, "である") };
   const articleSources = Arr.filter(
     [
       {
-        files: [...drafts],
+        files: [...articles],
         plugins: { [ZENN_MARKDOWN]: true },
         rules: { ...rules, ...builtRules(properNouns, "ですます") },
         filters: { comments: true },
       } satisfies Source,
     ],
-    () => Arr.isReadonlyArrayNonEmpty(drafts),
+    () => Arr.isReadonlyArrayNonEmpty(articles),
   );
   return {
-    ignores: [...textIgnoresOf([...published, ...drafts])],
+    ignores: [...TEXT_IGNORES, ...articles],
     presets: textlintPresets,
     filterModules: textlintFilters,
     pluginModules: { [ZENN_MARKDOWN]: zennMarkdown },
