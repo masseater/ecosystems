@@ -212,7 +212,63 @@ const keepsEveryRuleWithAllRulesOn = Effect.gen(function* keepsEveryRuleWithAllR
   expect(pipe(outcomes, Arr.filter(differs))).toStrictEqual([]);
 });
 
+const MIXED = "q7w2e9r4t1y8u3i6o0p5asdfghjklzxcvbnm";
+const tokenOf = (length: number): string =>
+  pipe(MIXED, Str.repeat(Math.ceil(length / MIXED.length)), Str.takeLeft(length));
+const LONG_LIVED_HEAD = 11;
+const LONG_LIVED_TAIL = 43;
+const SHORT_LIVED_BODY = 135;
+
+const OWN_POSITIVES: ReadonlyMap<string, string> = new Map([
+  [
+    "dropbox-long-lived-api-token",
+    `dropbox_token = "${tokenOf(LONG_LIVED_HEAD)}AAAAAAAAAA${tokenOf(LONG_LIVED_TAIL)}"`,
+  ],
+  ["dropbox-short-lived-api-token", `dropbox_token = "sl.${tokenOf(SHORT_LIVED_BODY)}"`],
+]);
+
+const reportsOwnPositives = Effect.gen(function* reportsOwnPositives() {
+  const detector = yield* makeDetector({
+    extend: { path: betterleaks },
+    maxDecodeDepth: NO_DECODING,
+  });
+  const outcomes = yield* Effect.forEach(
+    Arr.fromIterable(OWN_POSITIVES),
+    ([rule, input]) =>
+      Effect.map(detector.scanText({ path: NO_PATH, text: input }), (found) =>
+        pipe(
+          found,
+          Arr.findFirst((each) => each.rule === rule),
+          Option.match({ onNone: () => [rule], onSome: () => [] }),
+        ),
+      ),
+    SEQUENTIAL,
+  );
+  const missed = Arr.flatten(outcomes);
+  expect(missed).toStrictEqual([]);
+});
+
+const everyRuleHasAPositive = Effect.gen(function* everyRuleHasAPositive() {
+  const { rules, tests } = yield* recorded;
+  const positive = new Set([
+    ...pipe(
+      tests,
+      Arr.filter((test) => Arr.isReadonlyArrayNonEmpty(test.expect)),
+      Arr.map((test) => test.rule),
+    ),
+    ...OWN_POSITIVES.keys(),
+  ]);
+  expect(
+    pipe(
+      rules,
+      Arr.filter((rule) => !positive.has(rule)),
+    ),
+  ).toStrictEqual([]);
+});
+
 layer(nodeServicesLayer)("Betterleaks rule tests", (it) => {
+  it.effect("reports the rules whose recorded tests have no positive", () => reportsOwnPositives);
+  it.effect("has a positive test for every rule", () => everyRuleHasAPositive);
   it.effect(
     "reports every positive test with all rules on",
     () => keepsEveryRuleWithAllRulesOn,
