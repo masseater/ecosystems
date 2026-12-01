@@ -39,26 +39,44 @@ const runsTests = (task: RunTask): boolean =>
     Arr.some(({ text }) => RUNS_TESTS.test(text)),
   );
 
+const testsThrough =
+  (byName: ReadonlyMap<string, RunTask>) =>
+  (edge: Edge): boolean =>
+    TESTS.has(edge.to) ||
+    pipe(
+      Option.fromUndefinedOr(byName.get(edge.to)),
+      Option.exists((target) => runsTests(target)),
+    );
+
+const edgesFrom =
+  (byName: ReadonlyMap<string, RunTask>, seen: ReadonlySet<string>) =>
+  (name: string): readonly Edge[] =>
+    pipe(
+      Option.fromUndefinedOr(byName.get(name)),
+      Option.filter(() => !seen.has(name)),
+      Option.match({
+        onNone: (): readonly Edge[] => [],
+        onSome: (task) => {
+          const next = new Set([...seen, name]);
+          const edges = edgesOf(task);
+          const tests = testsThrough(byName);
+          return [
+            ...pipe(edges, Arr.filter(tests)),
+            ...pipe(
+              edges,
+              Arr.filter((edge) => !tests(edge)),
+              Arr.flatMap(({ to }) => edgesFrom(byName, next)(to)),
+            ),
+          ];
+        },
+      }),
+    );
+
+const named = (task: RunTask): readonly [string, RunTask] => [keyName(task.key), task];
+
 const testedEdges = (tasks: readonly RunTask[]): readonly Edge[] => {
-  const byName = new Map(Arr.map(tasks, (task) => [keyName(task.key), task] as const));
-  const seen = new Set<string>();
-  const found: Edge[] = [];
-  const pending = [VERIFY];
-  for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
-    const task = byName.get(name);
-    if (!seen.has(name) && task !== undefined) {
-      seen.add(name);
-      for (const edge of edgesOf(task)) {
-        const target = byName.get(edge.to);
-        if (TESTS.has(edge.to) || (target !== undefined && runsTests(target))) {
-          found.push(edge);
-        } else {
-          pending.push(edge.to);
-        }
-      }
-    }
-  }
-  return found;
+  const byName = new Map(pipe(tasks, Arr.map(named)));
+  return edgesFrom(byName, new Set())(VERIFY);
 };
 
 const problemsIn = Effect.fn("problemsIn")(function* problemsIn(root: string, directory: string) {
