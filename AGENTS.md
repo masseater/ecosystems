@@ -23,7 +23,7 @@ The base stack is TypeScript 7, Effect and Vite+.
 - Do not write private repository names in this repository. Refer to a private repository by its repository ID.
 - Do not write the owner's email address in this repository.
 - Do not put copyrighted works such as songs or source videos in the repository.
-- Every deviation from an upstream package is temporary. Put it only in the root `pnpm-workspace.yaml` (`overrides`, `patchedDependencies`, `packageExtensions`) or the root `Cargo.toml` (`[patch]`), and end its line with `# exit: <condition>` that msch-exits can check.
+- Every deviation from an upstream package is temporary. Put it only in the root `pnpm-workspace.yaml` (`overrides`, `patchedDependencies`, `packageExtensions`) or the root `Cargo.toml` (`[patch]`), and end its line with `# exit: <condition>` that msch exits can check.
 - Nothing here may depend on [masseater/masseater.dev](github:masseater/masseater.dev).
 - msch works in anyone's repository. Do not write the owner's name, npm scope, repositories or URLs into `libs/msch`; msch reads them from the repository it runs in. Its `owner-name` check fails on them.
 - Keep Cloudflare out of this repository. CI uses only the credential broker's remote cache grant.

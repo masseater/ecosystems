@@ -37,7 +37,7 @@ jobs:
         with:
           native: "false"
       - id: plan
-        run: vp exec msch-publish plan "$WORKSPACE"
+        run: vp exec msch publish plan "$WORKSPACE"
         env:
           WORKSPACE: ${{ inputs.workspace }}
           GH_TOKEN: ${{ github.token }}
@@ -178,7 +178,7 @@ jobs:
           rust-cache: "false"
           sccache: "true"
       - uses: masseater/ecosystems/.github/shared-actions/credentials@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
-      - run: vp exec msch-publish consumers "$DIRECTORY"
+      - run: vp exec msch publish consumers "$DIRECTORY"
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
 
@@ -216,7 +216,7 @@ jobs:
       - uses: masseater/ecosystems/.github/shared-actions/credentials@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
         with:
           only: npm
-      - run: vp exec msch-publish npm "$DIRECTORY"
+      - run: vp exec msch publish npm "$DIRECTORY"
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
 
@@ -248,7 +248,7 @@ jobs:
           merge-multiple: true
       - uses: masseater/ecosystems/.github/shared-actions/credentials@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
       - id: release
-        run: vp exec msch-publish release "$DIRECTORY"
+        run: vp exec msch publish release "$DIRECTORY"
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
           GH_TOKEN: ${{ github.token }}

@@ -68,10 +68,10 @@ The agent skill ships `assets/`, one working source per figure type with its lig
 
 ```sh
 tako render figure.typ
-tako render figure.typ --theme dark --format pdf
+tako render figure.typ --format pdf
 ```
 
-Without `--theme`, it writes `figure.light.svg` and `figure.dark.svg` next to the source. `--format` is `svg` or `pdf`.
+It writes `figure.light.svg` and `figure.dark.svg` next to the source. `--format` is `svg` or `pdf`.
 
 From code, `renderFigure` returns the bytes.
 
