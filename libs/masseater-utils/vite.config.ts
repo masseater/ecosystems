@@ -16,6 +16,7 @@ export default defineConfig({
     },
     lint: {
       overrides: [
+        { files: ["src/**"], rules: { "msch-lint/main-through-node-main": "off" } },
         {
           files: ["src/app/vitest-otlp-setup.ts"],
           rules: {

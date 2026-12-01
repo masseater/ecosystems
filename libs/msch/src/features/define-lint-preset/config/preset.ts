@@ -130,10 +130,6 @@ const overrides = [
   },
   commandsOverride,
   {
-    files: ["**/masseater-utils/src/**"],
-    rules: { "msch-lint/main-through-node-main": "off" },
-  },
-  {
     files: ["**/*.test.ts", "**/*.test.tsx", "**/*.test.support.ts", "**/vite.config.ts"],
     rules: {
       "msch-lint/declared-arguments": "off",

@@ -9,7 +9,6 @@ import { LOOKUP_COMMANDS } from "./lookup-commands.ts";
 import { publishCommand } from "./publish-command.ts";
 import { runCli } from "./runtime.ts";
 import { unbumpedCommand } from "./unbumped-command.ts";
-import { wakeCommand } from "./wake-command.ts";
 
 const msch = checksCommand.pipe(
   Command.withSubcommands([
@@ -17,7 +16,6 @@ const msch = checksCommand.pipe(
     judgeCommand,
     publishCommand,
     unbumpedCommand,
-    wakeCommand,
     ...LOOKUP_COMMANDS,
   ]),
 );

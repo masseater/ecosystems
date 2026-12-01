@@ -87,13 +87,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: $/.github/actions/setup
-        with:
-          rust-cache: "false"
-      - run: vp exec msch wake
+      - uses: masseater/ecosystems/.github/shared-actions/wake@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
 
   ci-telemetry:
     needs: [verify, wake]
