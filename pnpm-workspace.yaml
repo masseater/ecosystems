@@ -78,7 +78,7 @@ catalog:
   oxlint-tsgolint: 7.0.2009
   fast-xml-parser: 5.12.1
   ableton-als: 0.5.1
-  "@eslint-react/eslint-plugin": 5.30.6
+  "@eslint-react/eslint-plugin": 5.30.7
   "@remotion/eslint-plugin": 4.0.547
   "@tanstack/eslint-plugin-query": 5.108.4
   "@tanstack/eslint-plugin-router": 1.162.0
