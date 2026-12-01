@@ -61,7 +61,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "rvben/rumdl": {
-    version: "0.3.8",
+    version: "0.3.9",
     assets: {
       "darwin-arm64": "rumdl-v{version}-aarch64-apple-darwin.tar.gz",
       "darwin-x64": "rumdl-v{version}-x86_64-apple-darwin.tar.gz",
