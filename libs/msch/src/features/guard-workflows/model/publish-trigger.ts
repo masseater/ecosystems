@@ -5,11 +5,11 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import { childOf, keyNodeOf, rootOf } from "./yaml.ts";
 
-const PUBLISH = /\bmsch-publish\s+(?:plan|npm|release)\b/u;
+const PUBLISH = /\bmsch\s+publish\s+(?:plan|npm|release)\b/u;
 const MANUAL = "workflow_dispatch";
 const TRIGGER_KEY = "on";
 const MESSAGE =
-  "publishes with `msch-publish plan`, `npm` or `release` from a trigger other than `workflow_dispatch`. Keep those steps in a workflow that only `workflow_dispatch` starts, and start it on a push to main with `msch-publish dispatch`.";
+  "publishes with `msch publish plan`, `npm` or `release` from a trigger other than `workflow_dispatch`. Keep those steps in a workflow that only `workflow_dispatch` starts, and start it on a push to main with `msch publish dispatch`.";
 
 const triggersOf = (node: YamlNode): readonly string[] => {
   if (node.kind === "scalar") {
@@ -27,7 +27,7 @@ const triggersOf = (node: YamlNode): readonly string[] => {
 /** @internal */
 export const publishTrigger = workflowRule({
   description:
-    "Reports msch-publish steps in a workflow that something other than workflow_dispatch starts",
+    "Reports msch publish steps in a workflow that something other than workflow_dispatch starts",
   visitor: (fail, context): Visitor => {
     const publishing: string[] = [];
     return {

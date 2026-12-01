@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing.",
   "keywords": [
     "actions",
@@ -49,6 +49,7 @@
     "./skerm.css": "./src/app/skerm.css",
     "./plugin-kit": "./src/app/plugin-kit.ts",
     "./node-main": "./src/app/node-main.ts",
+    "./hook-flags": "./src/app/hook-flags.ts",
     "./github-workflow": "./src/app/github-workflow.ts",
     "./mapped-import": "./src/entities/segment/index.ts",
     "./mapped-import/mapper": "./src/features/map-content/index.ts",
@@ -101,6 +102,10 @@
       "./node-main": {
         "types": "./dist/node-main.d.mts",
         "default": "./dist/node-main.mjs"
+      },
+      "./hook-flags": {
+        "types": "./dist/hook-flags.d.mts",
+        "default": "./dist/hook-flags.mjs"
       },
       "./github-workflow": {
         "types": "./dist/github-workflow.d.mts",

@@ -209,7 +209,7 @@ const acceptsGenericWorkflows = Effect.gen(function* acceptsGenericWorkflows() {
 const publishTriggerOf = (trigger: string): ReturnType<typeof findingsFor> =>
   findingsFor(
     {
-      ".github/workflows/publish.yml": `on:\n${trigger}jobs:\n  publish:\n    runs-on: ubuntu-latest\n    steps:\n      - run: msch-publish npm\n`,
+      ".github/workflows/publish.yml": `on:\n${trigger}jobs:\n  publish:\n    runs-on: ubuntu-latest\n    steps:\n      - run: msch publish npm\n`,
     },
     ["publish-trigger"],
   );

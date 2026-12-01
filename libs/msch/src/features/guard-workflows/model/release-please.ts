@@ -4,7 +4,7 @@ import { Option, pipe } from "effect";
 
 const RELEASE_PLEASE = /^googleapis\/release-please-action(?:@|$)/u;
 const MESSAGE =
-  "releases with release-please. Releases are manual: bump the version in a PR, then run the publish workflow, which runs `msch-publish` for the workspace.";
+  "releases with release-please. Releases are manual: bump the version in a PR, then run the publish workflow, which runs `msch publish` for the workspace.";
 
 /** @internal */
 export const releasePlease = workflowRule({

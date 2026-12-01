@@ -7,7 +7,7 @@ const RULE: RuleName = "release-please";
 const RELEASE_PLEASE_FILE = /(?:^|\/)(?:release-please-config|\.release-please-manifest)\.json$/u;
 const FIRST = 1;
 const MESSAGE =
-  "releases with release-please. Releases are manual: bump the version in a PR, then run the publish workflow, which runs `msch-publish` for the workspace.";
+  "releases with release-please. Releases are manual: bump the version in a PR, then run the publish workflow, which runs `msch publish` for the workspace.";
 
 /** @internal */
 export const checkReleasePlease = Effect.fn("checkReleasePlease")(function* checkReleasePlease(
