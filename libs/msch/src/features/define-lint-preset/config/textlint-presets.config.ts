@@ -69,8 +69,7 @@ const reportingJapanese = (context: Context): Context => ({
   },
 });
 
-/** @internal */
-export const japaneseOnly =
+const japaneseOnly =
   (reporter: Reporter): Reporter =>
   (context, options) => {
     if (JAPANESE.test(context.getSource())) {
