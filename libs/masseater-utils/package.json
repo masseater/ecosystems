@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing.",
   "keywords": [
     "actions",
@@ -66,7 +66,6 @@
     "./workers-tracing/alchemy": "./src/app/workers-tracing-alchemy.ts",
     "./workers-tracing/browser-logs": "./src/app/workers-tracing-browser-logs.ts",
     "./workers-tracing/browser-spans": "./src/app/workers-tracing-browser-spans.ts",
-    "./workers-tracing/oxlint": "./src/app/workers-tracing-oxlint.ts",
     "./workers-tracing/workers-ai": "./src/app/workers-tracing-workers-ai.ts",
     "./workers-tracing/elysia": {
       "workerd": "./src/app/workers-tracing-elysia.ts",
@@ -167,10 +166,6 @@
       "./workers-tracing/browser-spans": {
         "types": "./dist/workers-tracing-browser-spans.d.mts",
         "default": "./dist/workers-tracing-browser-spans.mjs"
-      },
-      "./workers-tracing/oxlint": {
-        "types": "./dist/workers-tracing-oxlint.d.mts",
-        "default": "./dist/workers-tracing-oxlint.mjs"
       },
       "./workers-tracing/workers-ai": {
         "types": "./dist/workers-tracing-workers-ai.d.mts",
