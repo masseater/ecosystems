@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/fu4",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "description": "The engine of a GitHub Actions linter: Rust parses workflows and TypeScript rules from its presets subpath check them, configured from vite.config.ts.",
   "keywords": [
     "actionlint",
@@ -39,6 +39,7 @@
   "exports": {
     ".": "./src/app/index.ts",
     "./presets": "./src/app/presets.ts",
+    "./rules": "./src/app/rules.ts",
     "./vite": {
       "types": "./src/app/vite.ts"
     },
@@ -57,6 +58,10 @@
       "./presets": {
         "types": "./dist/presets.d.mts",
         "default": "./dist/presets.mjs"
+      },
+      "./rules": {
+        "types": "./dist/rules.d.mts",
+        "default": "./dist/rules.mjs"
       },
       "./vite": {
         "types": "./dist/vite.d.mts",

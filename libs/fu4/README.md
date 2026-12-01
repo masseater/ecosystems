@@ -8,7 +8,7 @@ fu4 parses workflows, `action.yml` files, the Dependabot config and pre-commit c
 hands the YAML and tree-sitter trees to TypeScript rules without copying them, and runs those
 rules. It ships no rules of its own. Take the official ones from
 the `@r_masseater/fu4/presets` subpath: actionlint's
-checks and zizmor's audits.
+checks, zizmor's audits and a few practices of GitHub Actions. A plugin that adds its own rules builds them with the `@r_masseater/fu4/rules` subpath.
 
 ```sh
 npm install -D @r_masseater/fu4 effect
@@ -51,13 +51,14 @@ parsed source, can parse a `run:` script with `parseScript`, and reports positio
 
 ## Presets
 
-List the presets you want in `extends`, or take both with `recommended()`. Every rule of a chosen
+List the presets you want in `extends`, or take all of them with `recommended()`. Every rule of a chosen
 preset is an error. Override one in `rules`, such as `"zizmor/stale-action-refs": "warn"`.
 
-| Preset       | Rules                                                                                                      |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| `actionlint` | `actionlint/*`: what [actionlint](https://github.com/rhysd/actionlint) reports, with its shellcheck checks |
-| `zizmor`     | `zizmor/*`: the audits of [zizmor](https://github.com/zizmorcore/zizmor), with its findings and positions  |
+| Preset       | Rules                                                                                                                                                      |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actionlint` | `actionlint/*`: what [actionlint](https://github.com/rhysd/actionlint) reports, with its shellcheck checks                                                 |
+| `zizmor`     | `zizmor/*`: the audits of [zizmor](https://github.com/zizmorcore/zizmor), with its findings and positions                                                  |
+| `practices`  | `practices/*`: `workflow-cancel` (a push-started workflow must not cancel runs) and `full-history-checkout` (`fetch-depth: 0` downloads more on every run) |
 
 `actionlint()` takes the options of actionlint's `actionlint.yaml`.
 

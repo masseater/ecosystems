@@ -15,6 +15,7 @@ import {
   requiredStack,
   structureOf,
 } from "#/features/define-lint-preset/index.ts";
+import { workflowPolicy } from "#/features/guard-workflows/index.ts";
 
 import { tasksOf } from "./repository-tasks.ts";
 import { secretsOf, textlintOf } from "./repository-text.ts";
@@ -107,7 +108,7 @@ export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
     }),
     textlint: textlintOf(textlint),
     y8: markdownOf(markdown),
-    fu4: recommended(),
+    fu4: { extends: [recommended(), workflowPolicy()] },
     test: { projects: [...workspace.testProjects], passWithNoTests: true },
     staged: { "*": "vp fmt --no-error-on-unmatched-pattern" },
     fmt: {
