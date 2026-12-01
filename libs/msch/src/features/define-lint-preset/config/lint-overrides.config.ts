@@ -42,3 +42,23 @@ export const commandsOverride: {
     "effecttsgo/node-builtin-import": "off",
   },
 };
+
+export const videoPageOverride: {
+  files: string[];
+  rules: Readonly<Record<string, "off">>;
+} = {
+  files: ["**/pages/video/*.tsx", "**/ui/blend/*.tsx"],
+  rules: {
+    "eslint/no-magic-numbers": "off",
+    "eslint/max-lines": "off",
+    "eslint/max-lines-per-function": "off",
+    "react/only-export-components": "off",
+    "react/jsx-no-literals": "off",
+    "react/no-multi-comp": "off",
+    "react/jsx-max-depth": "off",
+    "react-perf/jsx-no-new-array-as-prop": "off",
+    "react-perf/jsx-no-new-object-as-prop": "off",
+    "shadcn/no-arbitrary-values": "off",
+    "shadcn/no-inline-styles": "off",
+  },
+};

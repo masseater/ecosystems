@@ -13,6 +13,7 @@ import {
   commandsOverride,
   removalPolicyOverride,
   resourceRules,
+  videoPageOverride,
 } from "./lint-overrides.config.ts";
 import {
   allRulesOf,
@@ -153,6 +154,7 @@ const overrides = [
     rules: { "import/no-default-export": "off" },
   },
   commandsOverride,
+  videoPageOverride,
   {
     files: ["**/bin/**"],
     rules: { "baseline-js/use-baseline": "off" },

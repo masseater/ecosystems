@@ -252,6 +252,25 @@ describe("repositoryConfig default exports", () => {
   });
 });
 
+describe("repositoryConfig video pages", () => {
+  it("relaxes the fixed-canvas rules in video pages and shared blend parts, and nowhere else", () => {
+    const relaxed = pipe(
+      Option.fromNullishOr(config.lint),
+      Option.flatMap(({ overrides }) => Option.fromNullishOr(overrides)),
+      Option.toArray,
+      Arr.flatten,
+      Arr.filter(({ rules }) =>
+        pipe(
+          Option.fromNullishOr(rules),
+          Option.exists((ruleMap) => ruleMap["shadcn/no-inline-styles"] === "off"),
+        ),
+      ),
+      Arr.flatMap(({ files }) => files),
+    );
+    expect(relaxed).toStrictEqual(["**/pages/video/*.tsx", "**/ui/blend/*.tsx"]);
+  });
+});
+
 describe("repositoryConfig text sources", () => {
   it("runs the same rules and the comment filter on every source as on Markdown", () => {
     const withSources = repositoryConfig({
