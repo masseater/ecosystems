@@ -7,9 +7,13 @@ const inputs = [...LOCKED.input, ...(await ignoredDirectories(`${import.meta.dir
 
 export default defineConfig({
   msch: {
-    publish: { installSize: "350 MB" },
+    publish: { installSize: "350 MB", anyOwner: true },
     lint: {
       overrides: [
+        {
+          files: ["src/features/define-lint-preset/config/index-skill.config*.ts"],
+          rules: { "node/no-sync": "off", "effecttsgo/node-builtin-import": "off" },
+        },
         {
           files: ["src/app/oxlint.ts"],
           rules: {
