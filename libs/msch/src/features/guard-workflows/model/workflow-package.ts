@@ -1,6 +1,6 @@
 import { groupOf } from "@masseater.dev/lint-host/collections";
 import { defineRule } from "@r_masseater/fu4";
-import type { YamlNode } from "@r_masseater/fu4";
+import type { Report, YamlNode } from "@r_masseater/fu4";
 import { pairsOf } from "@r_masseater/fu4/rules";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
@@ -81,11 +81,7 @@ const findingFor = (
     Option.toArray,
   );
 
-interface Finding {
-  readonly line: number;
-  readonly column: number;
-  readonly message: string;
-}
+type Finding = Pick<Report, "line" | "column" | "message">;
 
 const namesIn = (stem: string, root: Option.Option<YamlNode>): readonly Located[] => [
   { ...FIRST_LINE, text: stem },
