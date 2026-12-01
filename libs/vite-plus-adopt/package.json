@@ -36,17 +36,22 @@
     "#/*": "./src/*"
   },
   "exports": {
-    ".": {
-      "types": "./dist/index.d.mts",
-      "default": "./dist/index.mjs"
-    },
-    "./attw": {
-      "types": "./dist/attw.d.mts",
-      "default": "./dist/attw.mjs"
-    },
+    ".": "./src/app/index.ts",
+    "./attw": "./src/app/attw.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "./attw": {
+        "types": "./dist/attw.d.mts",
+        "default": "./dist/attw.mjs"
+      },
+      "./package.json": "./package.json"
+    },
     "access": "public",
     "provenance": true
   },

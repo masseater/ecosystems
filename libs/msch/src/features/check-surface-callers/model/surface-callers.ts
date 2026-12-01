@@ -15,6 +15,7 @@ import {
   pipe,
 } from "effect";
 
+import { readManifest } from "#/entities/package/index.ts";
 import { workspaceDirectories } from "#/entities/workspace/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
@@ -75,12 +76,8 @@ const workspaceOf = Effect.fn("workspaceOf")(function* workspaceOf(
   directory: string,
 ) {
   const files = yield* RepositoryFiles;
-  const text = yield* files.readFile(files.join(root, directory, PACKAGE_JSON_FILE));
-  return pipe(
-    text,
-    Option.flatMap(decodePackageJson),
-    Option.map((manifest): Workspace => ({ directory, manifest })),
-  );
+  const manifest = yield* readManifest(files.join(root, directory));
+  return Option.map(manifest, (found): Workspace => ({ directory, manifest: found }));
 });
 
 const specifiersOf = ({ name, exports }: PackageJson): readonly string[] =>

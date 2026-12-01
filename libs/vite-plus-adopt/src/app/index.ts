@@ -17,3 +17,7 @@ export { VpToolsError } from "#/shared/lib/errors.ts";
 export { findCiDrift } from "#/features/sync-ci/index.ts";
 /** @internal */
 export type { CiDrift } from "#/features/sync-ci/index.ts";
+/** @internal */
+export { hookFlags } from "./hook-flags.ts";
+/** @internal */
+export type { CiServices } from "#/features/sync-ci/index.ts";

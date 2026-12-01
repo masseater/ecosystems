@@ -1073,8 +1073,8 @@ importers:
         specifier: workspace:*
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
-        specifier: 'catalog:'
-        version: 0.24.1(8ce22d7b6c81c8d13e1e4c27586e5b53)
+        specifier: workspace:*
+        version: link:../vite-plus-adopt
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
