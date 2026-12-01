@@ -18,7 +18,7 @@ import type {
 import type { SymbolicLocation } from "#/app/presets/features/audit-workflows/model/finding.ts";
 import { isRepositoryBody } from "#/app/presets/features/audit-workflows/model/step.ts";
 import type { StepView } from "#/app/presets/features/audit-workflows/model/step.ts";
-import codeqlSinks from "#/app/presets/shared/data/zizmor/codeql-injection-sinks.json" with { type: "json" };
+import codeqlSinks from "#/app/presets/shared/upstream/zizmor/codeql-injection-sinks.json" with { type: "json" };
 
 const EXTRA_SINKS: readonly (readonly [string, readonly string[]])[] = [
   ["amadevus/pwsh-script", ["script"]],

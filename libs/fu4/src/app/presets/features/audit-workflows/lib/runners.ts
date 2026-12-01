@@ -12,7 +12,7 @@ import type {
 } from "#/app/presets/entities/expression-tree/index.ts";
 import type { SymbolicLocation } from "#/app/presets/features/audit-workflows/model/finding.ts";
 import type { NormalJob } from "#/app/presets/features/audit-workflows/model/input.ts";
-import hosted from "#/app/presets/shared/data/zizmor/github-hosted-runners.json" with { type: "json" };
+import hosted from "#/app/presets/shared/upstream/zizmor/github-hosted-runners.json" with { type: "json" };
 
 import { asBare, extracted, parseBare } from "./expressions.ts";
 import { isStaticExpansion } from "./matrix.ts";

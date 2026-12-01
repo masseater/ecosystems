@@ -14,17 +14,6 @@ export default defineConfig({
         dependencies: ["miniflare"],
       },
     },
-    lint: {
-      overrides: [
-        { files: ["src/**"], rules: { "msch-lint/main-through-node-main": "off" } },
-        {
-          files: ["src/app/vitest-otlp-setup.ts"],
-          rules: {
-            "baseline-js/use-baseline": ["error", { ignoreFeatures: ["top-level-await"] }],
-          },
-        },
-      ],
-    },
   },
   run: {
     tasks: {

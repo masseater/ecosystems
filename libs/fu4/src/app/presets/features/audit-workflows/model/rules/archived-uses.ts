@@ -16,7 +16,7 @@ import type { UsesTarget } from "#/app/presets/features/audit-workflows/lib/uses
 import { refSlug } from "#/app/presets/features/audit-workflows/lib/uses.ts";
 import type { RepoRef } from "#/app/presets/features/audit-workflows/lib/uses.ts";
 import type { Audit, Drafts } from "#/app/presets/features/audit-workflows/model/audit.ts";
-import archived from "#/app/presets/shared/data/zizmor/archived-repos.json" with { type: "json" };
+import archived from "#/app/presets/shared/upstream/zizmor/archived-repos.json" with { type: "json" };
 
 const meta = {
   ident: "archived-uses",

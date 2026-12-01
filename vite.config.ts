@@ -12,44 +12,8 @@ const workspace = await workspaceSettings({
 export default defineConfig({
   ...repositoryConfig({
     workspace,
-    overrides: [
-      {
-        files: [".github/shared-actions/**/*.ts"],
-        rules: {
-          "baseline-js/use-baseline": "off",
-          "effecttsgo/async-function": "off",
-          "effecttsgo/global-console": "off",
-          "effecttsgo/global-fetch": "off",
-          "effecttsgo/global-json": "off",
-          "effecttsgo/missing-pipeable-signature": "off",
-          "effecttsgo/node-builtin-import": "off",
-          "effecttsgo/prefer-effect-array": "off",
-          "effecttsgo/prefer-effect-record": "off",
-          "effecttsgo/prefer-effect-string": "off",
-          "effecttsgo/process-env": "off",
-          "eslint/no-console": "off",
-          "eslint/no-undefined": "off",
-          "import/no-relative-parent-imports": "off",
-          "node/no-process-env": "off",
-          "node/no-sync": "off",
-          "oxc/no-async-await": "off",
-          "unicorn/no-process-exit": "off",
-        },
-      },
-    ],
-    secrets: {
-      lines: [],
-      paths: [
-        String.raw`(^|/)fixtures/[^/]+\.tgz!`,
-        String.raw`/fixtures/actionlint/`,
-        String.raw`/audit-workflows/fixtures/`,
-        String.raw`/h56m(-presets)?/src/app/fixtures/`,
-        String.raw`/h56m/presets/betterleaks\.toml$`,
-      ],
-    },
     textlint: {
-      ignores: ["**/.cache/**", "**/fixtures/**"],
-      kanji: [
+      properNouns: [
         "個人情報保護法",
         "中小企業基盤整備機構",
         "小規模企業共済",
@@ -60,13 +24,11 @@ export default defineConfig({
         "日本情報経済社会推進協会",
         "国立研究開発法人",
         "大学共同利用機関",
+        "ぶいあーる!",
+        "超かぐや姫!",
+        "超かぐや姫！",
+        "Beat This!",
       ],
-      technicalWriting: {
-        "no-exclamation-question-mark": {
-          allow: ["ぶいあーる!", "超かぐや姫!", "超かぐや姫！", "Beat This!"],
-        },
-      },
-      rules: { "@r_masseater/preset-ja": { "no-taigendome": false } },
     },
     run: {
       remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
