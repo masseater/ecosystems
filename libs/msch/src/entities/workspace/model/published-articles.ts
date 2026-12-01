@@ -24,10 +24,6 @@ const publishedAt = Effect.fn("publishedAt")(function* publishedAt(root: string,
   );
 });
 
-/**
- * Lists the Zenn articles the repository has published, as `published: true` in their frontmatter
- * says. The text on Zenn is already public, so the text checks leave these files as they are.
- */
 export const publishedArticlesIn = Effect.fn("publishedArticlesIn")(function* publishedArticlesIn(
   root: string,
 ) {

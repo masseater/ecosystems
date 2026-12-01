@@ -95,10 +95,6 @@ const guardedUseBaseline: RuleModule = {
   create: (context) => useBaseline.create(reportingUndetected(context)),
 };
 
-/**
- * eslint-plugin-baseline-js whose use-baseline skips a member that the same module first checks
- * for, as in `"gpu" in navigator`.
- */
 const baselineRules: typeof baselineJs = {
   ...baselineJs,
   rules: { ...baselineJs.rules, "use-baseline": guardedUseBaseline },
