@@ -19,10 +19,14 @@ const DOWNLOAD_ENV = [
 export default defineConfig({
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["cargo", "test", "build"] },
+      verify: { command: [], dependsOn: ["cargo", "build"] },
       cargo: {
         command:
-          "cargo fmt -p y8-core -p y8-node --check && cargo clippy -p y8-core -p y8-node --all-targets --locked -- -D warnings && cargo test -p y8-core --release --locked",
+          "cargo fmt -p y8-core -p y8-node --check && cargo clippy -p y8-core -p y8-node --all-targets --locked -- -D warnings",
+        cache: { input: [...CARGO_INPUTS], output: [], untrackedEnv: DOWNLOAD_ENV },
+      },
+      "cargo-test": {
+        command: "cargo test -p y8-core --release --locked",
         cache: { input: [...CARGO_INPUTS], output: [], untrackedEnv: DOWNLOAD_ENV },
       },
       ...addonTasks({
@@ -31,6 +35,11 @@ export default defineConfig({
         locked: [...LOCKED.input, ...DERIVATION_READS],
         untrackedEnv: DOWNLOAD_ENV,
       }),
+      test: {
+        command: "vp test run",
+        dependsOn: ["native", "cargo-test"],
+        cache: { input: [...LOCKED.input, ...DERIVATION_READS] },
+      },
     },
   },
   pack: {

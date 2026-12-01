@@ -7,7 +7,7 @@ export default defineConfig({
     tasks: {
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
-      verify: { command: [], dependsOn: ["test", "build"] },
+      verify: { command: [], dependsOn: ["build"] },
       "build-style-tables": { command: "node bin/build-style-tables.ts", cache: false },
       "build-genre-tables": { command: "node bin/build-genre-tables.ts", cache: false },
       "find-habits": { command: "node bin/find-habits.ts", cache: false },

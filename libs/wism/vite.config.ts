@@ -9,10 +9,14 @@ const CARGO_INPUTS = await cargoInputs({ directory: import.meta.dirname });
 export default defineConfig({
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["cargo", "test", "build"] },
+      verify: { command: [], dependsOn: ["cargo", "build"] },
       cargo: {
         command:
-          "cargo fmt -p wism-core -p wism-node --check && cargo clippy -p wism-core -p wism-node --all-targets --locked -- -D warnings && cargo test -p wism-core --locked",
+          "cargo fmt -p wism-core -p wism-node --check && cargo clippy -p wism-core -p wism-node --all-targets --locked -- -D warnings",
+        cache: { input: [...CARGO_INPUTS], output: [] },
+      },
+      "cargo-test": {
+        command: "cargo test -p wism-core --locked",
         cache: { input: [...CARGO_INPUTS], output: [] },
       },
       ...addonTasks({
@@ -20,6 +24,11 @@ export default defineConfig({
         inputs: CARGO_INPUTS,
         locked: [...LOCKED.input, ...DERIVATION_READS],
       }),
+      test: {
+        command: "vp test run",
+        dependsOn: ["native", "cargo-test"],
+        cache: { input: [...LOCKED.input, ...DERIVATION_READS] },
+      },
     },
   },
   pack: {

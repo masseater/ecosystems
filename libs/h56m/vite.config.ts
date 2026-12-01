@@ -9,10 +9,14 @@ const CARGO_INPUTS = await cargoInputs({ directory: import.meta.dirname });
 export default defineConfig({
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["cargo", "test", "build"] },
+      verify: { command: [], dependsOn: ["cargo", "build"] },
       cargo: {
         command:
-          "cargo fmt -p h56m-core -p h56m-node --check && cargo clippy -p h56m-core -p h56m-node --all-targets --locked -- -D warnings && cargo test -p h56m-core --release --locked",
+          "cargo fmt -p h56m-core -p h56m-node --check && cargo clippy -p h56m-core -p h56m-node --all-targets --locked -- -D warnings",
+        cache: { input: [...CARGO_INPUTS], output: [] },
+      },
+      "cargo-test": {
+        command: "cargo test -p h56m-core --release --locked",
         cache: { input: [...CARGO_INPUTS], output: [] },
       },
       ...addonTasks({
@@ -22,8 +26,8 @@ export default defineConfig({
       }),
       test: {
         command: "vp test run",
-        dependsOn: ["native"],
-        cache: LOCKED,
+        dependsOn: ["native", "cargo-test"],
+        cache: { input: [...LOCKED.input, ...DERIVATION_READS] },
       },
     },
   },

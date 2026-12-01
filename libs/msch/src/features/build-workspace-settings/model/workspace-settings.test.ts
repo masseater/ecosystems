@@ -70,7 +70,7 @@ const LITERAL_SETTINGS = {
       test: { name: "web", isolate: false },
     },
   ],
-  tasks: { verify: ["own#test"], native: [] },
+  tasks: { verify: [], test: ["own#test"], native: [] },
   devDependencies: {
     "apps/web: spans are sent from the SDK in tests": {
       workspaces: ["apps/web"],
@@ -106,7 +106,7 @@ const readsTasks = Effect.gen(function* readsTasks() {
     "libs/other/package.json": `{ "name": "other" }`,
     "libs/other/vite.config.ts": `export default { run: { tasks: { build: { command: "vp pack" } } } };\n`,
   });
-  expect(settings.tasks).toStrictEqual({ verify: ["own#verify"], native: [] });
+  expect(settings.tasks).toStrictEqual({ verify: ["own#verify"], test: [], native: [] });
 });
 
 const ADDON_MANIFEST = `{ "name": "addon", "native": { "binary": "addon", "targets": ["linux-x64-gnu"] } }`;

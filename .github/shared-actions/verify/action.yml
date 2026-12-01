@@ -1,6 +1,9 @@
 name: verify
-description: After the repository's setup action, fetch the pushed commits and run vp run verify against them with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository> where cloud sessions check out so that cache keys hold the same paths (the checkout that the setup action moved there with session-path, or else a bind mount with a second install), going on with each task verify depends on after a failure so that the cache fills, and on the default branch of a public repository publish those caches as an artifact for cloud sessions
+description: After the repository's setup action, fetch the pushed commits and run vp run ci, which runs verify and the tests, against them with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository> where cloud sessions check out so that cache keys hold the same paths (the checkout that the setup action moved there with session-path, or else a bind mount with a second install), going on with each task verify depends on after a failure so that the cache fills, and on the default branch of a public repository publish those caches as an artifact for cloud sessions
 inputs:
+  task:
+    description: The Vite Task the job runs. msch's ci task runs verify, which the pre-push hook also runs, and the tests, which only CI runs
+    default: ci
   github-token:
     description: A token that can read this repository, and its Actions caches when shards is more than 1
     required: true
@@ -87,7 +90,7 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         VPA_BASE: ${{ github.event.before }}
-        VERIFY_TASK: verify
+        VERIFY_TASK: ${{ inputs.task }}
         VERIFY_SHARD: ${{ inputs.shard }}
         VERIFY_SHARDS: ${{ inputs.shards }}
         VERIFY_DURATIONS: ${{ runner.temp }}/verify-durations/durations.json

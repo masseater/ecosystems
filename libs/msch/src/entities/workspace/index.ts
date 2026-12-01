@@ -17,7 +17,7 @@ export {
   workspaceConfigOf,
 } from "./model/workspace-config-source.ts";
 export type { WorkspaceSource } from "./model/workspace-config-source.ts";
-export { runTasksOf } from "./model/run-tasks.ts";
+export { runTasksIn, runTasksOf } from "./model/run-tasks.ts";
 export type { RunTask, RunTasks } from "./model/run-tasks.ts";
 export { workspaceManifest } from "./model/workspace-manifest.ts";
 export {

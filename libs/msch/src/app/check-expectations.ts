@@ -5,7 +5,7 @@ import { publishedArticlesIn } from "#/entities/workspace/index.ts";
 import { MARKDOWN_RULES, markdownIgnoresOf } from "#/features/define-lint-preset/index.ts";
 
 import type { Expectations } from "./config-weakenings.ts";
-import { MSCH_TASK_COMMANDS } from "./repository-tasks.ts";
+import { CI_TASKS, MSCH_TASK_COMMANDS, MSCH_VERIFY_COMMANDS } from "./repository-tasks.ts";
 import { builtTextRuleNames, secretsOf, textIgnoresOf } from "./repository-text.ts";
 
 const OFF_NUMBER = 0;
@@ -61,7 +61,8 @@ export const expectationsIn = Effect.fn("expectationsIn")(function* expectations
     text: { ignores: textIgnoresOf(published), builtRuleNames: builtTextRuleNames },
     markdown: { ignores: markdownIgnoresOf(published), rules: MARKDOWN_RULES },
     tasks: MSCH_TASK_COMMANDS,
-    verifyTasks: Rec.keys(MSCH_TASK_COMMANDS),
+    verifyTasks: Rec.keys(MSCH_VERIFY_COMMANDS),
+    ciTasks: CI_TASKS,
     secrets: secretsOf(),
   };
   return expected;

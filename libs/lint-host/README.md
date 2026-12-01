@@ -19,7 +19,8 @@ const addon = loadAddon({
 ```
 
 `buildAddon` builds the addon from `bin/build-native.ts`, and `addonTasks` from
-`@masseater.dev/lint-host/vite` declares the `native`, `build` and `test` tasks around it.
+`@masseater.dev/lint-host/vite` declares the `native` and `build` tasks around it.
+Each workspace writes its own `test` task in its `vite.config.ts`, so that msch sees it and runs it in CI.
 
 ## Agent skills
 

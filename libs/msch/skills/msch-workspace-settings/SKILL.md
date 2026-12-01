@@ -88,5 +88,7 @@ When several workspaces need the same rules, the root defines a set and each wor
 
 Write `run.tasks.verify` in the workspace's own `vite.config.ts`.
 The root verify reads the file without running it, so a verify task built by code elsewhere never runs.
+A workspace's `verify` does not depend on `test`, and the `tested-verify` check reports one that does.
+The root `ci` task runs the workspace's `test` in CI, while `verify` runs in the pre-push hook.
 
 Keep repository-wide settings such as `comments.allow` and `workspaceAgentsMd` in the root `msch` block.
