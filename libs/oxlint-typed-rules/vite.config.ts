@@ -266,6 +266,7 @@ export default defineConfig({
     ],
     platform: "node",
     sourcemap: true,
+    inputOptions: { experimental: { attachDebugInfo: "none" } },
     plugins: [typescriptDefault],
     alias: shims,
     deps: {
