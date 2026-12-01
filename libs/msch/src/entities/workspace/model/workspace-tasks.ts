@@ -6,11 +6,15 @@ import { nestedValues, propertyValue, stringsIn } from "./config-literal.ts";
 import type { FoundString } from "./config-literal.ts";
 import { settingsInvalid } from "./workspace-config-source.ts";
 
-export const VERIFY_TASK = ["tasks", "verify"] as const;
+export const TASK_NAMES = { verify: "verify", test: "test", cargoTest: "cargo-test" } as const;
 
-export const TEST_TASK = ["tasks", "test"] as const;
+export const TEST_TASK_NAMES: readonly string[] = [TASK_NAMES.test, TASK_NAMES.cargoTest];
 
-const CARGO_TEST_TASK = ["tasks", "cargo-test"] as const;
+export const VERIFY_TASK = ["tasks", TASK_NAMES.verify] as const;
+
+export const TEST_TASK = ["tasks", TASK_NAMES.test] as const;
+
+const CARGO_TEST_TASK = ["tasks", TASK_NAMES.cargoTest] as const;
 
 const NATIVE_TASK = ["tasks", "native"] as const;
 
@@ -32,7 +36,6 @@ export const definesTask =
   (program: unknown): boolean =>
     Arr.isReadonlyArrayNonEmpty(nestedValues(path)(program));
 
-const TEST_TASK_NAME = "test";
 const DEPENDS_ON = "dependsOn";
 
 const testsInVerify = (program: unknown): readonly FoundString[] =>
@@ -40,7 +43,7 @@ const testsInVerify = (program: unknown): readonly FoundString[] =>
     nestedValues(VERIFY_TASK)(program),
     Arr.flatMap((verify) => Option.toArray(propertyValue(DEPENDS_ON)(verify))),
     Arr.flatMap(stringsIn),
-    Arr.filter(({ text }) => text === TEST_TASK_NAME),
+    Arr.filter(({ text }) => text === TASK_NAMES.test),
   );
 
 export const testsItself = (program: unknown): boolean =>

@@ -5,6 +5,8 @@ import {
   propertyValue,
   runTasksIn,
   stringsIn,
+  TASK_NAMES,
+  TEST_TASK_NAMES,
   workspaceConfigOf,
   workspaceDirectories,
 } from "#/entities/workspace/index.ts";
@@ -14,8 +16,7 @@ import { positionOf } from "#/shared/lib/text-position.ts";
 
 const RULE: RuleName = "tested-verify";
 const READ_CONCURRENCY = 8;
-const VERIFY = "verify";
-const TESTS: ReadonlySet<string> = new Set(["test", "cargo-test"]);
+const TESTS: ReadonlySet<string> = new Set(TEST_TASK_NAMES);
 const RUNS_TESTS = /\b(?:vp|cargo) test\b/u;
 
 interface Edge {
@@ -76,7 +77,7 @@ const named = (task: RunTask): readonly [string, RunTask] => [keyName(task.key),
 
 const testedEdges = (tasks: readonly RunTask[]): readonly Edge[] => {
   const byName = new Map(pipe(tasks, Arr.map(named)));
-  return edgesFrom(byName, new Set())(VERIFY);
+  return edgesFrom(byName, new Set())(TASK_NAMES.verify);
 };
 
 const problemsIn = Effect.fn("problemsIn")(function* problemsIn(root: string, directory: string) {

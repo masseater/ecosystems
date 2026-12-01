@@ -1,6 +1,7 @@
 import { Array as Arr, Record as Rec, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 
+import { TASK_NAMES } from "#/entities/workspace/index.ts";
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
 
 type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
@@ -75,7 +76,7 @@ export const MSCH_VERIFY_COMMANDS = {
 
 export const MSCH_TASK_COMMANDS = { ...MSCH_VERIFY_COMMANDS, test: TEST } as const;
 
-export const CI_TASKS = ["verify", "test"] as const;
+export const CI_TASKS = [TASK_NAMES.verify, TASK_NAMES.test] as const;
 
 export const tasksOf = ({
   workspace,

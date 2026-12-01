@@ -33,6 +33,8 @@ export type { ShadcnUi } from "./model/shadcn-ui.ts";
 export {
   NO_TASKS,
   RUN_TASKS,
+  TASK_NAMES,
+  TEST_TASK_NAMES,
   VERIFY_TASK,
   definesTask,
   hasVerifyTask,

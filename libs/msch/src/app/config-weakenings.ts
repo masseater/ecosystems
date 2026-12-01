@@ -1,5 +1,6 @@
 import { Array as Arr, Equal, Option, Predicate, Record as Rec, pipe } from "effect";
 
+import { TASK_NAMES } from "#/entities/workspace/index.ts";
 import { decisionTestRules, lint as preset } from "#/features/define-lint-preset/index.ts";
 import { exempt } from "#/shared/config/index.ts";
 
@@ -204,8 +205,6 @@ const markdownWeakenings = (expected: ExpectedMarkdown): Weakenings =>
     }),
   ]);
 
-const TEST_TASK = "test";
-
 const missingDependencies =
   (tasks: Section, task: string) =>
   (names: readonly string[]): readonly Weakening[] => {
@@ -222,7 +221,7 @@ const missingDependencies =
 
 const taskWeakenings = (run: unknown, expected: Expectations): readonly Weakening[] => {
   const tasks = sectionOf(sectionOf(run)["tasks"]);
-  const dependsOn = listOf(sectionOf(tasks["verify"])["dependsOn"]);
+  const dependsOn = listOf(sectionOf(tasks[TASK_NAMES.verify])["dependsOn"]);
   return [
     ...pipe(
       Rec.toEntries(expected.tasks),
@@ -232,9 +231,9 @@ const taskWeakenings = (run: unknown, expected: Expectations): readonly Weakenin
         message: `The ${name} task does not run what msch builds for it. Leave msch's tasks as repositoryConfig builds them; add other work under another task name.`,
       })),
     ),
-    ...missingDependencies(tasks, "verify")(expected.verifyTasks),
-    ...unless(!Arr.contains(dependsOn, TEST_TASK), {
-      anchor: "verify",
+    ...missingDependencies(tasks, TASK_NAMES.verify)(expected.verifyTasks),
+    ...unless(!Arr.contains(dependsOn, TASK_NAMES.test), {
+      anchor: TASK_NAMES.verify,
       message:
         "verify runs the test task. Tests run in CI through the ci task, so verify, which the pre-push hook runs, leaves them out.",
     }),
