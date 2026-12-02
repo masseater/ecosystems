@@ -1,3 +1,4 @@
+import { usageMeter } from "@r_masseater/masseater-utils/usage-meter";
 import {
   Array as Arr,
   Function as Fn,
@@ -79,6 +80,8 @@ export const upstreamPlugin: {
   ): UpstreamPlugin<ConfigName> => ({
     meta: { name },
     configs: pipe(upstream.configs, Record.map(configOf(name))),
-    rules: rulesOfUpstream(upstream.rules),
+    rules: usageMeter(import.meta.url)
+      .within(name)
+      .rules(rulesOfUpstream(upstream.rules)),
   }),
 );
