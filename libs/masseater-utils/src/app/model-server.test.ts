@@ -1,6 +1,15 @@
 import { NodeFileSystem } from "@effect/platform-node-shared";
 import { layer } from "@effect/vitest";
-import { Array as Arr, Duration, Effect, Exit, FileSystem, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Duration,
+  Effect,
+  Exit,
+  FileSystem,
+  Schedule,
+  String as Str,
+  pipe,
+} from "effect";
 import { expect } from "vite-plus/test";
 
 import { asQuery, embed, prepare, status, warm } from "./model-server.ts";
@@ -8,7 +17,8 @@ import type { EmbedOptions, ServerState } from "./model-server.ts";
 
 const IDLE_MILLIS = 1500;
 const AFTER_IDLE_MILLIS = 4500;
-const AFTER_WARM_MILLIS = 500;
+const STATUS_CHECK_MILLIS = 20;
+const STATUS_CHECK = Schedule.spaced(Duration.millis(STATUS_CHECK_MILLIS));
 const CALLERS = 6;
 const LIST = 20;
 const BATCH = 7;
@@ -17,9 +27,10 @@ const TOO_MANY_TOKENS = 99_999;
 const ONE = 1;
 const TWO = 2;
 const NO_PID = -1;
-const ENGINE = new URL(
-  import.meta.resolve("../entities/model-engine/model/fixtures/fake-engine.ts"),
-).pathname;
+const fixture = (name: string): string =>
+  new URL(import.meta.resolve(`../entities/model-engine/model/fixtures/${name}`)).pathname;
+const ENGINE = fixture("fake-engine.ts");
+const GATED_ENGINE = fixture("gated-engine.ts");
 
 const freshOptions = Effect.gen(function* freshOptions() {
   const fs = yield* FileSystem.FileSystem;
@@ -100,12 +111,20 @@ const idleTest = Effect.gen(function* idle() {
 }).pipe(Effect.scoped);
 
 const warmingTest = Effect.gen(function* warming() {
-  const options = yield* freshOptions;
+  const fs = yield* FileSystem.FileSystem;
+  const fresh = yield* freshOptions;
+  const gate = `${fresh.cache}.gate`;
+  const options = { ...fresh, engine: GATED_ENGINE, model: gate };
   yield* Effect.promise(() => warm(options));
   const early = yield* stateOf(options);
   expect(modelCount(early)).toBe(ONE - ONE);
-  yield* Effect.sleep(Duration.millis(AFTER_WARM_MILLIS));
-  const later = yield* stateOf(options);
+  yield* fs.writeFileString(gate, "");
+  const later = yield* stateOf(options).pipe(
+    Effect.repeat({
+      schedule: STATUS_CHECK,
+      until: (state) => modelCount(state) === ONE,
+    }),
+  );
   expect(modelCount(later)).toBe(ONE);
 }).pipe(Effect.scoped);
 
