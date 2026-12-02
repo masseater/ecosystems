@@ -1,0 +1,114 @@
+import { expect, it } from "@effect/vitest";
+import { Effect, Layer } from "effect";
+import { HttpRouter, HttpServerResponse } from "effect/http";
+
+import { securityHeaders, securityHeadersFor } from "./security-headers.ts";
+
+const OWN_POLICY = "default-src 'self'";
+
+const OWN = HttpServerResponse.setHeader(
+  HttpServerResponse.text("own"),
+  "content-security-policy",
+  OWN_POLICY,
+);
+
+const routes = Layer.mergeAll(
+  HttpRouter.add("GET", "/plain", HttpServerResponse.text("plain")),
+  HttpRouter.add("GET", "/own", OWN),
+  HttpRouter.add("GET", "/broken", Effect.die("broken")),
+  securityHeaders,
+);
+
+const openHandler = Effect.sync(() => HttpRouter.toWebHandler(routes, { disableLogger: true }));
+
+const headersOf = (path: string): Effect.Effect<Headers> =>
+  Effect.acquireUseRelease(
+    openHandler,
+    ({ handler }) =>
+      Effect.promise(() => handler(new Request(`http://localhost${path}`))).pipe(
+        Effect.map((response) => response.headers),
+      ),
+    ({ dispose }) => Effect.promise(dispose),
+  );
+
+it.effect("すべてのルートの応答にサーバーのセキュリティヘッダーを付ける", () =>
+  Effect.gen(function* plain() {
+    const headers = yield* headersOf("/plain");
+    expect(headers.get("x-frame-options")).toBe("DENY");
+    expect(headers.get("x-content-type-options")).toBe("nosniff");
+    expect(headers.get("content-security-policy")).toBe(
+      "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    );
+  }),
+);
+
+it.effect("ルートが自分で付けたヘッダーは上書きしない", () =>
+  Effect.gen(function* own() {
+    const headers = yield* headersOf("/own");
+    expect(headers.get("content-security-policy")).toBe(OWN_POLICY);
+    expect(headers.get("x-frame-options")).toBe("DENY");
+  }),
+);
+
+const pageRoutes = Layer.mergeAll(
+  HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
+  securityHeaders,
+);
+
+const pageHeaders = Effect.acquireUseRelease(
+  Effect.sync(() => HttpRouter.toWebHandler(pageRoutes, { disableLogger: true })),
+  ({ handler }) =>
+    Effect.promise(() => handler(new Request("http://localhost/page"))).pipe(
+      Effect.map((response) => response.headers),
+    ),
+  ({ dispose }) => Effect.promise(dispose),
+);
+
+it.effect("HTML の応答にはページの方針を丸ごと付ける", () =>
+  Effect.gen(function* page() {
+    const headers = yield* pageHeaders;
+    expect(headers.get("content-security-policy")).toContain("default-src 'self'");
+    expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    expect(headers.get("cross-origin-opener-policy")).toBe("same-origin");
+    expect(headers.get("cross-origin-embedder-policy")).toBe("credentialless");
+    expect(headers.get("cross-origin-resource-policy")).toBe("same-origin");
+  }),
+);
+
+const embeddingRoutes = Layer.mergeAll(
+  HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
+  securityHeadersFor({ frame: ["https://embed.example"] }),
+);
+
+const embeddingHeaders = Effect.acquireUseRelease(
+  Effect.sync(() => HttpRouter.toWebHandler(embeddingRoutes, { disableLogger: true })),
+  ({ handler }) =>
+    Effect.promise(() => handler(new Request("http://localhost/page"))).pipe(
+      Effect.map((response) => response.headers),
+    ),
+  ({ dispose }) => Effect.promise(dispose),
+);
+
+it.effect("アプリが宣言したソースを HTML の応答の方針に入れる", () =>
+  Effect.gen(function* embedding() {
+    const headers = yield* embeddingHeaders;
+    expect(headers.get("content-security-policy")).toContain("frame-src https://embed.example");
+    expect(headers.has("cross-origin-embedder-policy")).toBe(false);
+  }),
+);
+
+it.effect("どのルートにも当たらない 404 にもヘッダーを付ける", () =>
+  Effect.gen(function* missing() {
+    const headers = yield* headersOf("/missing");
+    expect(headers.get("x-content-type-options")).toBe("nosniff");
+    expect(headers.has("content-security-policy")).toBe(true);
+  }),
+);
+
+it.effect("ルートが失敗した 500 にもヘッダーを付ける", () =>
+  Effect.gen(function* broken() {
+    const headers = yield* headersOf("/broken");
+    expect(headers.get("x-content-type-options")).toBe("nosniff");
+    expect(headers.has("content-security-policy")).toBe(true);
+  }),
+);
