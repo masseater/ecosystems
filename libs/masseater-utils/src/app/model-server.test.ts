@@ -17,7 +17,8 @@ import type { EmbedOptions, ServerState } from "./model-server.ts";
 
 const IDLE_MILLIS = 1500;
 const AFTER_IDLE_MILLIS = 4500;
-const STATUS_CHECK = Duration.millis(20);
+const STATUS_CHECK_MILLIS = 20;
+const STATUS_CHECK = Schedule.spaced(Duration.millis(STATUS_CHECK_MILLIS));
 const CALLERS = 6;
 const LIST = 20;
 const BATCH = 7;
@@ -120,7 +121,7 @@ const warmingTest = Effect.gen(function* warming() {
   yield* fs.writeFileString(gate, "");
   const later = yield* stateOf(options).pipe(
     Effect.repeat({
-      schedule: Schedule.spaced(STATUS_CHECK),
+      schedule: STATUS_CHECK,
       until: (state) => modelCount(state) === ONE,
     }),
   );

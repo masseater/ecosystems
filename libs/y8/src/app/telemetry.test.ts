@@ -1,6 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { waitForSpans } from "@r_masseater/masseater-utils/vitest-otlp";
-import { Array as Arr, Effect, FileSystem, Layer, ManagedRuntime, Path, pipe } from "effect";
+import {
+  Array as Arr,
+  Config,
+  Effect,
+  FileSystem,
+  Layer,
+  ManagedRuntime,
+  Path,
+  pipe,
+} from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 import { afterAll, expect, test, vi } from "vite-plus/test";
@@ -24,7 +33,7 @@ const tempRoot = Effect.gen(function* tempRoot() {
 test("exports to the endpoint set now, after a call made while another endpoint was set", () =>
   Effect.gen(function* movedEndpoint() {
     const root = yield* tempRoot;
-    const endpoint = process.env["OTEL_EXPORTER_OTLP_ENDPOINT"];
+    const endpoint = yield* Config.String("OTEL_EXPORTER_OTLP_ENDPOINT");
     vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:9");
     yield* lint({ root, files: ["a.md"] });
     vi.stubEnv("OTEL_EXPORTER_OTLP_ENDPOINT", endpoint);
