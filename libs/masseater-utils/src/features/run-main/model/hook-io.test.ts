@@ -1,0 +1,76 @@
+import { describe, expect, it } from "@effect/vitest";
+import {
+  Array as Arr,
+  Effect,
+  Exit,
+  Predicate,
+  Ref,
+  Runtime,
+  Schema,
+  Sink,
+  Stdio,
+  Stream,
+  pipe,
+} from "effect";
+
+import { HookBlocked, blockHook, readHookInput, writeHookOutput } from "./hook-io.ts";
+
+const EXIT_BLOCKING = 2;
+
+const Input = Schema.Struct({ tool_name: Schema.String });
+
+const stdioWith = (overrides: Partial<Stdio.Stdio>): Stdio.Stdio =>
+  Stdio.make({
+    args: Effect.succeed([]),
+    stdout: () => Sink.drain,
+    stderr: () => Sink.drain,
+    stdin: Stream.empty,
+    ...overrides,
+  });
+
+const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEncoder().encode(text));
+
+const readsInput = Effect.gen(function* readsInput() {
+  const stdio = stdioWith({ stdin: stdinOf(`{"tool_name":"Bash","extra":1}`) });
+  const input = yield* readHookInput(Input).pipe(Effect.provideService(Stdio.Stdio, stdio));
+  expect(input).toStrictEqual({ tool_name: "Bash" });
+});
+
+const failsOnBadInput = Effect.gen(function* failsOnBadInput() {
+  const stdio = stdioWith({ stdin: stdinOf("not json") });
+  const exit = yield* readHookInput(Input).pipe(
+    Effect.provideService(Stdio.Stdio, stdio),
+    Effect.exit,
+  );
+  expect(Exit.isFailure(exit)).toBe(true);
+});
+
+const writesOutput = Effect.gen(function* writesOutput() {
+  const written = yield* Ref.make<readonly string[]>([]);
+  const record = (chunks: readonly (string | Uint8Array)[]): Effect.Effect<void> => {
+    const texts = pipe(chunks, Arr.filter(Predicate.isString));
+    return Ref.update(written, Arr.appendAll(texts));
+  };
+  const stdio = stdioWith({ stdout: () => Sink.forEachArray(record) });
+  yield* writeHookOutput(Input)({ tool_name: "Edit" }).pipe(
+    Effect.provideService(Stdio.Stdio, stdio),
+  );
+  const lines = yield* Ref.get(written);
+  expect(lines).toStrictEqual([`{"tool_name":"Edit"}`]);
+});
+
+const blocksWithExitCode = Effect.gen(function* blocksWithExitCode() {
+  const exit = yield* Effect.exit(blockHook("use vp"));
+  expect(exit).toStrictEqual(Exit.fail(HookBlocked.make({ reason: "use vp" })));
+  expect(HookBlocked.make({ reason: "x" })[Runtime.errorExitCode]).toBe(EXIT_BLOCKING);
+});
+
+describe("hook input and output", () => {
+  it.effect("decodes the JSON on stdin with the given schema", () => readsInput);
+  it.effect("fails with a schema error when stdin is not the expected JSON", () => failsOnBadInput);
+  it.effect("writes the encoded value to stdout as JSON", () => writesOutput);
+  it.effect(
+    "blocks with exit code 2 so that Claude Code reads the reason",
+    () => blocksWithExitCode,
+  );
+});
