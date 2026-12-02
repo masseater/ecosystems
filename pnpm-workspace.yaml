@@ -40,7 +40,7 @@ catalog:
   langium-cli: 4.4.1
   vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.7.0
-  "@r_masseater/vite-plus-adopt": 0.27.2
+  "@r_masseater/vite-plus-adopt": 0.27.3
   oxlint-plugin-eslint: 1.95.0
   "@cloudflare/workers-types": 5.20261129.1
   "@effect/platform-node": 4.2.0
@@ -135,10 +135,10 @@ catalogs:
     elysia: 1.4.32
     "@effect/tsgo": 0.74.1
     effect: 4.2.0
-    fallow: 3.50.0
-    fallow-type-aware: 3.50.0
+    fallow: 3.51.0
+    fallow-type-aware: 3.51.0
     tsrs: 7.1.0-beta.tsrs5
-    typescript: 7.1.0-dev.20261128.1
+    typescript: 7.1.0-dev.20261129.1
     vite-plus: 1.8.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
