@@ -90,7 +90,7 @@ Run `vp exec msch refs` at the repository root to look each target up on GitHub 
 
 A rule that carries the marker `(owner, YYYY-MM-DD)` records a decision of the owner. `owner-decision-removed` reports a file that has fewer of these markers at `HEAD` than at the base (`origin/main`, or `VPA_BASE`), because a decision that was dropped or moved is lost unless someone says where it went. A commit between the base and `HEAD` passes the check by carrying the trailer `Owner-Decision-Moved: <new place>` when the decision moved to a stronger home, or `Owner-Decision-Revoked: <the owner's words>` when the owner revoked it. An empty trailer does not count. Rewording a rule keeps its marker and needs no trailer.
 
-A skill whose directory starts with `principle-` holds a principle of the owner. `owner-principle-changed` reports every file under `skills/principle-*/` that changed between the base and `HEAD` unless a commit in that range carries the trailer `Owner-Said: <the owner's words>`, quoted as the owner said them. An empty trailer does not count. An agent that finds a fact at odds with a principle writes it to `maintenance/lessons.md` instead of changing the principle.
+A skill whose directory starts with `principle-` holds a principle of the owner. `owner-principle-changed` reports every file under `skills/principle-*/` that changed between the base and `HEAD` unless a commit in that range carries the trailer `Owner-Said: <the owner's words>`, quoted as the owner said them. An empty trailer does not count. An agent that finds a fact at odds with a principle records it as a lesson instead of changing the principle.
 
 ## Git hooks
 
