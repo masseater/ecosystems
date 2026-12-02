@@ -4,13 +4,13 @@ import { CALLS_METRIC, NO_CALLS, TallyList } from "./tally.ts";
 import type { Tally } from "./tally.ts";
 
 /** One OTLP attribute with a string value. */
-interface Attribute {
+export interface Attribute {
   readonly key: string;
   readonly value: { readonly stringValue: string };
 }
 
 /** One OTLP number data point: the calls of one exported name. */
-interface DataPoint {
+export interface DataPoint {
   readonly attributes: readonly Attribute[];
   readonly startTimeUnixNano: string;
   readonly timeUnixNano: string;

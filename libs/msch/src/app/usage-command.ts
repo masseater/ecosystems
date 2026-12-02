@@ -69,7 +69,8 @@ const posted = Effect.fn("posted")(function* posted(input: {
   return yield* client.execute(request).pipe(Effect.flatMap(HttpClientResponse.filterStatusOk));
 });
 
-interface Target {
+/** @internal */
+export interface Target {
   readonly endpoint: string;
   readonly apiKeyEnv: string;
 }
