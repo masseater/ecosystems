@@ -1,24 +1,20 @@
-import { addonTasks } from "@masseater.dev/lint-host/vite";
 import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
-import { DERIVATION_READS, cargoInputs } from "@r_masseater/msch/cargo-inputs";
+import { ADDON_TEST, addonTasks } from "@r_masseater/msch/addon-tasks";
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
-
-const CARGO_INPUTS = await cargoInputs({ directory: import.meta.dirname });
 
 export default defineConfig({
   run: {
     tasks: {
       verify: { command: [], dependsOn: ["cargo", "build"] },
       "generate-data": { command: "node bin/generate-data.ts", cache: false },
-      ...addonTasks({
+      ...(await addonTasks({
+        directory: import.meta.dirname,
         command: "node bin/build-native.ts",
         crate: "fu4",
         release: true,
-        inputs: CARGO_INPUTS,
-        locked: [...LOCKED.input, ...DERIVATION_READS],
-      }),
+      })),
+      test: ADDON_TEST,
     },
   },
   pack: await library({ directory: import.meta.dirname }),

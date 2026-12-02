@@ -357,9 +357,6 @@ catalogs:
     '@vscode/tree-sitter-wasm':
       specifier: 0.3.1
       version: 0.3.1
-    '@yarnpkg/parsers':
-      specifier: 3.1.0
-      version: 3.1.0
     ableton-als:
       specifier: 0.5.1
       version: 0.5.1
@@ -622,25 +619,6 @@ importers:
       vite-plus:
         specifier: catalog:stack
         version: 1.8.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/ui@5.1.1)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
-
-  .claude:
-    dependencies:
-      '@effect/platform-node':
-        specifier: 'catalog:'
-        version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
-      '@r_masseater/masseater-utils':
-        specifier: workspace:*
-        version: link:../libs/masseater-utils
-      '@yarnpkg/parsers':
-        specifier: 'catalog:'
-        version: 3.1.0
-      effect:
-        specifier: catalog:stack
-        version: 4.2.0
-    devDependencies:
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
 
   libs/fu4:
     dependencies:
@@ -5110,10 +5088,6 @@ packages:
 
   '@vscode/tree-sitter-wasm@0.3.1':
     resolution: {integrity: sha512-RJFoomET6FajjG511fmQxeBQfU6M24a0aFZPqpid+ttIxanWf1VGytBG0UmsGjt07qmIPJS8U31D+aecuCucsQ==}
-
-  '@yarnpkg/parsers@3.1.0':
-    resolution: {integrity: sha512-WoxUM/Be4hfsX06FxsvpGgfYqwgivMV7/Ol7aFuSfSmY6rRaiju4QxOEe9RUS0iYcSHWl5i9AhB1cMoE0p+XiA==}
-    engines: {node: '>=18.12.0'}
 
   '@yuku-core/binding-android-arm64@0.19.0':
     resolution: {integrity: sha512-wdL2XmTiZixAOaHk9Z0JJZ8u9Qm8d333Zjpc6gaxXFX+UR5BlsfxZ7a2+2Rm71pamppsPYGUGFq2oVLbh6DISw==}
@@ -11752,11 +11726,6 @@ snapshots:
 
   '@vscode/tree-sitter-wasm@0.3.1': {}
 
-  '@yarnpkg/parsers@3.1.0':
-    dependencies:
-      js-yaml: 4.3.2
-      tslib: 2.8.1
-
   '@yuku-core/binding-android-arm64@0.19.0':
     optional: true
 
@@ -15410,7 +15379,8 @@ snapshots:
 
   ts-pattern@5.9.2: {}
 
-  tslib@2.8.1: {}
+  tslib@2.8.1:
+    optional: true
 
   tsrs@7.1.0-beta.tsrs4:
     optionalDependencies:

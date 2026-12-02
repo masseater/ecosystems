@@ -4,7 +4,7 @@ Follow `mstyle`, a skill in [masseater/skills](github:masseater/skills) that say
 
 Each workspace has its own AGENTS.md describing it and the rules that apply only there. Read it before changing that workspace.
 
-This repository holds the toolchain that masseater publishes to npm under `@r_masseater/*`: the repository checks, the linters and their presets, the fumx parser, and the libraries they need. [masseater/masseater.dev](github:masseater/masseater.dev), [masseater/mirucord](github:masseater/mirucord), [masseater/skills](github:masseater/skills) and the private repository 1403864815 use it only through npm, never through a link to this workspace.
+This repository holds the toolchain that masseater publishes to npm under `@r_masseater/*`: the repository checks, the linters and their presets, the fumx parser, and the libraries they need. [masseater/masseater.dev](github:masseater/masseater.dev), [masseater/mirucord](github:masseater/mirucord) and [masseater/skills](github:masseater/skills) use it only through npm, never through a link to this workspace.
 
 ## Tech stack
 
