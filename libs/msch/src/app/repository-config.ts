@@ -110,6 +110,9 @@ const lintOf = ({
   ],
 });
 
+export const PLUGIN_DEPENDENCIES =
+  "Claude Code installs a plugin's dependencies from its own package.json and lockfile, where only exact registry versions install";
+
 export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
   const { workspace, textlint = {}, markdown = {}, run = {}, usage, cargo } = options;
   return {
@@ -120,6 +123,7 @@ export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
         ...allowedIn(workspace.dependencies, "dependencies"),
       },
       banned: requiredStack,
+      exactDependencies: { [PLUGIN_DEPENDENCIES]: workspace.plugins },
       peerRanges: "intersect",
     },
     h56m: secretsOf(),

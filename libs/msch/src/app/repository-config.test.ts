@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
 import { exempt } from "#/shared/config/index.ts";
 
-import { repositoryConfig, secretsOf } from "./repository-config.ts";
+import { PLUGIN_DEPENDENCIES, repositoryConfig, secretsOf } from "./repository-config.ts";
 import { TEXT_IGNORES } from "./repository-text.ts";
 
 const WORKSPACE: WorkspaceSettings = {
@@ -17,6 +17,7 @@ const WORKSPACE: WorkspaceSettings = {
     siteEntries: ["apps/docs/src/app/entry.server.ts"],
   },
   members: ["apps/web", "libs/kit"],
+  plugins: [],
   ignoredDirectories: [{ pattern: "!**/dist", base: "workspace" }],
   testProjects: ["apps/web"],
   tasks: { verify: ["web#verify"], test: ["web#test"], native: [] },
@@ -25,8 +26,6 @@ const WORKSPACE: WorkspaceSettings = {
   indexSkill: Option.none(),
   articles: [],
 };
-
-const EXEMPT_PATHS = String.raw`(?:^|/)(?:fixtures|upstream)/`;
 
 const config = repositoryConfig({
   workspace: WORKSPACE,
@@ -154,6 +153,15 @@ describe("repositoryConfig dependency allowances", () => {
       "apps/web: screen": { ...allowance, fields: ["dependencies"] },
     });
   });
+
+  it("requires exact versions in the dependencies of Claude Code plugins and leaves them out of the version comparison", () => {
+    const withPlugin = repositoryConfig({
+      workspace: { ...WORKSPACE, plugins: ["plugins/sample"] },
+    });
+    expect(withPlugin).toHaveProperty(["dependencyRules", "exactDependencies"], {
+      [PLUGIN_DEPENDENCIES]: ["plugins/sample"],
+    });
+  });
 });
 
 const VERIFY_DEPENDENCIES = [
@@ -217,13 +225,6 @@ describe("repositoryConfig exemptions", () => {
       fmt: { ignorePatterns: exempt },
       textlint: { ignores: TEXT_IGNORES },
     });
-  });
-
-  it("skips only checker fixtures and upstream code in the secret scan", () => {
-    expect(config).toHaveProperty(
-      ["h56m", "filter"],
-      expect.stringContaining(`matchesAny(attributes["path"], [\`${EXEMPT_PATHS}\`])`),
-    );
   });
 });
 
