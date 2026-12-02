@@ -112,8 +112,10 @@ const isNounWithTopicParticle = (tokens: readonly Readonly<Token>[]): boolean =>
   );
 };
 
-const isShortTopicLead = (sentence: string): Effect.Effect<boolean> =>
-  Effect.map(contentTokens(firstLead(sentence)), isNounWithTopicParticle);
+const isShortTopicLead = (sentence: string): Effect.Effect<boolean> => {
+  const unquoted = Str.replaceAll(QUOTED, QUOTED_STANDIN)(sentence);
+  return Effect.map(contentTokens(firstLead(unquoted)), isNounWithTopicParticle);
+};
 
 const CHECKS = [
   { message: TAIGENDOME_MESSAGE, test: containsTaigendome, slideOnly: false },
@@ -152,7 +154,7 @@ const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonl
 const isCitation = (node: TxtNode): boolean =>
   pipe(
     Option.fromNullishOr(node.parent),
-    Option.exists(({ type }: { readonly type: string }) => QUOTED_BY.has(type)),
+    Option.exists((parent: TxtNode) => QUOTED_BY.has(parent.type) || isCitation(parent)),
   );
 
 export const noTaigendome: TextlintRuleModule = (context) => {
@@ -190,7 +192,7 @@ export const noTaigendome: TextlintRuleModule = (context) => {
     },
     [Syntax.Header]: (node) => check(node, getSource(node)),
     [Syntax.Str]: (node): Promise<void> => {
-      if (inJsx) {
+      if (inJsx && !isCitation(node)) {
         return check(node, node.value);
       }
       return Promise.resolve();
