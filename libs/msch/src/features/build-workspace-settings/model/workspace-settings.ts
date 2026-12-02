@@ -29,8 +29,8 @@ import { RepositoryFiles, nodeRepositoryFiles } from "#/shared/lib/repository-fi
 
 import { MSCH_DEPENDENCIES, MSCH_DEV_DEPENDENCIES, allowancesOf } from "./dependency-allowances.ts";
 import type { DependencyAllowances, DependencySets } from "./dependency-allowances.ts";
-import { sharedTestProject, testProjectOf } from "./test-project.ts";
-import type { TestProject } from "./test-project.ts";
+import { sharedTestProject, testProjectOf, vitestProjectOf } from "./test-project.ts";
+import type { TestProject, VitestProject } from "./test-project.ts";
 import { publicEntryFiles } from "./workspace-public-entries.ts";
 
 export type RuleSet = Readonly<Record<string, unknown>>;
@@ -68,7 +68,7 @@ export interface WorkspaceSettings {
   readonly lint: WorkspaceLint;
   readonly members: readonly string[];
   readonly ignoredDirectories: readonly IgnoredDirectory[];
-  readonly testProjects: readonly TestProject[];
+  readonly testProjects: readonly VitestProject[];
   readonly tasks: WorkspaceTasks;
   readonly devDependencies: DependencyAllowances;
   readonly dependencies: DependencyAllowances;
@@ -278,7 +278,7 @@ const collectWorkspaceSettings = Effect.fn("collectWorkspaceSettings")(
       testProjects: pipe(
         found,
         Arr.filter(({ ownTests }) => !ownTests),
-        Arr.map(({ testProject }) => testProject),
+        Arr.map(({ testProject }) => vitestProjectOf(testProject)),
       ),
       tasks: mergedTasks(found),
       ...mergedAllowances(found),

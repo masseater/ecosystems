@@ -4,7 +4,6 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 import type { OxlintOverride } from "vite-plus/lint";
 
-import { vitestProjectOf } from "#/features/build-workspace-settings/index.ts";
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
 import type { MarkdownOptions } from "#/features/define-lint-preset/index.ts";
 import {
@@ -130,10 +129,7 @@ export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
     textlint: textlintOf({ ...textlint, articles: workspace.articles }),
     y8: markdownOf({ ...markdown, indexSkill: workspace.indexSkill }),
     fu4: fu4Of(),
-    test: {
-      projects: pipe(workspace.testProjects, Arr.map(vitestProjectOf)),
-      passWithNoTests: true,
-    },
+    test: { projects: [...workspace.testProjects], passWithNoTests: true },
     staged: { "*": "vp fmt --no-error-on-unmatched-pattern" },
     fmt: {
       ignorePatterns: exempt,
