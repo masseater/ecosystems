@@ -11,7 +11,7 @@ export interface AddonTaskOptions {
   readonly directory: string;
   readonly crate: string;
   readonly release?: boolean;
-  readonly command?: string;
+  readonly command: string;
   readonly untrackedEnv?: readonly string[];
 }
 
@@ -20,7 +20,6 @@ export interface AddonTaskSource extends Omit<AddonTaskOptions, "directory"> {
   readonly inputs: readonly CargoInput[];
 }
 
-const BUILD_NATIVE = "node bin/build-native.ts";
 const NATIVE_OUTPUT = "native/*.node";
 const MANIFEST = "package.json";
 const ADDON_LOCKED = [...LOCKED.input, ...DERIVATION_READS];
@@ -42,7 +41,7 @@ export const addonTasksOf = ({
   crate,
   inputs,
   release = false,
-  command = BUILD_NATIVE,
+  command,
   untrackedEnv = [],
 }: AddonTaskSource): AddonTasks => ({
   cargo: {

@@ -19,6 +19,7 @@ export default defineConfig({
       verify: { command: [], dependsOn: ["cargo", "build"] },
       ...(await addonTasks({
         directory: import.meta.dirname,
+        command: "node bin/build-native.ts",
         crate: "y8",
         release: true,
         untrackedEnv: DOWNLOAD_ENV,

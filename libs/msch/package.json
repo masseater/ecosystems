@@ -40,7 +40,7 @@
   },
   "exports": {
     "./cli": "./bin/msch.ts",
-    "./addon-tasks": "./src/features/define-addon-tasks/index.ts",
+    "./addon-tasks": "./src/app/addon-tasks.ts",
     "./cargo-inputs": "./src/features/derive-cargo-inputs/index.ts",
     "./library": "./src/features/define-library/index.ts",
     "./locked-inputs": "./src/shared/lib/locked-inputs.ts",

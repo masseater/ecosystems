@@ -6,7 +6,11 @@ const INPUTS = [{ pattern: "native/core/src/**", base: "workspace" }] as const;
 
 describe("addon tasks", () => {
   it("checks, tests and builds the core and node crates of the addon", () => {
-    const tasks = addonTasksOf({ crate: "lint", inputs: INPUTS });
+    const tasks = addonTasksOf({
+      crate: "lint",
+      command: "node bin/build-native.ts",
+      inputs: INPUTS,
+    });
     expect(tasks).toHaveProperty(
       "cargo.command",
       "cargo fmt -p lint-core -p lint-node --check && cargo clippy -p lint-core -p lint-node --all-targets --locked -- -D warnings",
@@ -23,6 +27,7 @@ describe("addon tasks", () => {
   it("runs the crate tests in release when asked and passes the untracked env on", () => {
     const tasks = addonTasksOf({
       crate: "lint",
+      command: "node bin/build-native.ts",
       inputs: INPUTS,
       release: true,
       untrackedEnv: ["HTTPS_PROXY"],
