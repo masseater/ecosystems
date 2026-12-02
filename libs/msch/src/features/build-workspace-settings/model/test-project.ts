@@ -1,5 +1,6 @@
 import type { PackageJson } from "@r_masseater/masseater-utils/kestrion";
-import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Predicate, Schema, pipe } from "effect";
+import type { UserConfig } from "vite-plus";
 
 import { literalSettings, modDirectories } from "#/entities/workspace/index.ts";
 import type { WorkspaceSource } from "#/entities/workspace/index.ts";
@@ -78,3 +79,24 @@ export const testProjectOf = Effect.fn("testProjectOf")(function* testProjectOf(
   const mods = yield* modDirectories(files.dirname(source.file));
   return sharedTestProject(manifest)({ directory: source.directory, config, mods });
 });
+
+type VitestProject = NonNullable<NonNullable<UserConfig["test"]>["projects"]>[number];
+
+const excludeCopy = (exclude: readonly string[] | undefined): { exclude?: string[] } =>
+  pipe(
+    Option.fromUndefinedOr(exclude),
+    Option.match({ onNone: () => ({}), onSome: (patterns) => ({ exclude: [...patterns] }) }),
+  );
+
+/** @internal */
+export const vitestProjectOf = (project: TestProject): VitestProject => {
+  if (Predicate.isString(project)) {
+    return project;
+  }
+  const { name, isolate, exclude } = project.test;
+  return {
+    extends: project.extends,
+    root: project.root,
+    test: { name, isolate, ...excludeCopy(exclude) },
+  };
+};

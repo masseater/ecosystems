@@ -1,4 +1,5 @@
 export { workspaceSettings } from "./model/workspace-settings.ts";
+export { vitestProjectOf } from "./model/test-project.ts";
 export { ignoredDirectories } from "#/shared/lib/ignored-directories.ts";
 export type { IgnoredDirectory } from "#/shared/lib/ignored-directories.ts";
 export type {
