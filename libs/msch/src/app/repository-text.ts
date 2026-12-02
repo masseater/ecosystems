@@ -37,6 +37,7 @@ export const TEXT_IGNORES = [
 const ZENN_MARKDOWN = "zenn-markdown";
 const QUOTATION = String.raw`/「[^」]*」/`;
 const ELLIPSIS = "…";
+const TEXT_FILTERS = { comments: true, "node-types": { nodeTypes: ["BlockQuote"] } };
 const SENTENCE_LENGTH = 120;
 const KANJI_RUN = 6;
 const PUBLIC_LINES = [
@@ -79,7 +80,7 @@ export const textlintOf = ({
         files: [...articles],
         plugins: { [ZENN_MARKDOWN]: true },
         rules: { ...rules, ...builtRules(properNouns, "ですます") },
-        filters: { comments: true },
+        filters: TEXT_FILTERS,
       } satisfies Source,
     ],
     () => Arr.isReadonlyArrayNonEmpty(articles),
@@ -96,11 +97,11 @@ export const textlintOf = ({
         files: [...files],
         plugins: { ...plugins },
         rules: textRules,
-        filters: { comments: true },
+        filters: TEXT_FILTERS,
       })),
       Arr.appendAll(articleSources),
     ),
-    filters: { comments: true },
+    filters: TEXT_FILTERS,
     rules: textRules,
   };
 };

@@ -113,6 +113,7 @@
     "semver": "catalog:",
     "sql-parser-cst": "catalog:",
     "textlint-filter-rule-comments": "catalog:",
+    "textlint-filter-rule-node-types": "catalog:",
     "textlint-rule-preset-ja-technical-writing": "catalog:",
     "toml-eslint-parser": "catalog:",
     "yaml": "catalog:"
