@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing.",
   "keywords": [
     "actions",
@@ -34,13 +34,23 @@
     "LICENSE",
     "dist",
     "skills",
-    "src/app/skerm.css"
+    "src/app/browser-test-fonts.conf",
+    "src/app/skerm.css",
+    "src/app/ui-styles.css",
+    "src/app/ui-theme.css",
+    "src/app/ui-view-transition.css",
+    "src/shared/lib/button-variants.ts",
+    "src/shared/lib/input-class.ts",
+    "src/shared/lib/native-select-class.ts",
+    "src/shared/lib/table-class.ts",
+    "src/shared/ui"
   ],
   "type": "module",
   "sideEffects": [
     "*.css",
-    "./dist/vitest-otlp/setup.mjs",
-    "./dist/model-server/process.mjs"
+    "./dist/lapse/sdk.mjs",
+    "./dist/model-server/process.mjs",
+    "./dist/vitest-otlp/setup.mjs"
   ],
   "imports": {
     "#/*": "./src/*"
@@ -92,6 +102,47 @@
       "default": "./src/app/workers-tracing-effect-tracing.ts"
     },
     "./workers-tracing/trace-sink-worker": "./src/app/workers-tracing-trace-sink.ts",
+    "./effect2rs": "./src/app/effect2rs.ts",
+    "./effect2cs": "./src/app/effect2cs.ts",
+    "./security-headers": "./src/app/security-headers.ts",
+    "./security-headers/http": "./src/app/security-headers-http.ts",
+    "./security-headers/request": "./src/app/security-headers-request.ts",
+    "./security-headers/response": "./src/app/security-headers-response.ts",
+    "./security-headers/static": "./src/app/security-headers-static.ts",
+    "./security-headers/vite": "./src/app/security-headers-vite.ts",
+    "./lapse": "./src/app/lapse.ts",
+    "./local-server": "./src/app/local-server.ts",
+    "./local-server/node": "./src/app/local-server-node.ts",
+    "./local-server/serve": "./src/app/local-server-serve.ts",
+    "./browser-test/vite": "./src/app/browser-test-vite.ts",
+    "./yohaku-protocol": "./src/app/yohaku-protocol.ts",
+    "./yohaku-protocol/sync": "./src/app/yohaku-protocol-sync.ts",
+    "./ui/backdrop-palette": "./src/app/ui-backdrop-palette.ts",
+    "./ui/badge": "./src/app/ui-badge.tsx",
+    "./ui/browser-runtime": "./src/app/ui-browser-runtime.ts",
+    "./ui/button": "./src/app/ui-button.tsx",
+    "./ui/button-variants": "./src/app/ui-button-variants.ts",
+    "./ui/cn": "./src/app/ui-cn.ts",
+    "./ui/color-scheme": "./src/app/ui-color-scheme.ts",
+    "./ui/heading": "./src/app/ui-heading.tsx",
+    "./ui/heading-class": "./src/app/ui-heading-class.ts",
+    "./ui/input-class": "./src/app/ui-input-class.ts",
+    "./ui/native-select-class": "./src/app/ui-native-select-class.ts",
+    "./ui/next-page-trigger": "./src/app/ui-next-page-trigger.tsx",
+    "./ui/page-footer": "./src/app/ui-page-footer.tsx",
+    "./ui/page-header": "./src/app/ui-page-header.tsx",
+    "./ui/pointer": "./src/app/ui-pointer.ts",
+    "./ui/portfolio": "./src/app/ui-portfolio.ts",
+    "./ui/styles.css": "./src/app/ui-styles.css",
+    "./ui/table": "./src/app/ui-table.ts",
+    "./ui/table-class": "./src/app/ui-table-class.ts",
+    "./ui/theme.css": "./src/app/ui-theme.css",
+    "./ui/to-wavy-letters": "./src/app/ui-to-wavy-letters.ts",
+    "./ui/view-transition.css": "./src/app/ui-view-transition.css",
+    "./ui/web-analytics": "./src/app/ui-web-analytics.ts",
+    "./lapse/sdk": "./src/app/lapse-sdk.ts",
+    "./browser-test/fonts.conf": "./src/app/browser-test-fonts.conf",
+    "./process": "./src/app/process.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -142,6 +193,47 @@
         "default": "./dist/workers-tracing/effect.mjs"
       },
       "./workers-tracing/trace-sink-worker": "./dist/workers-tracing/trace-sink-worker.mjs",
+      "./effect2rs": "./dist/effect2rs.mjs",
+      "./effect2cs": "./dist/effect2cs.mjs",
+      "./security-headers": "./dist/security-headers.mjs",
+      "./security-headers/http": "./dist/security-headers/http.mjs",
+      "./security-headers/request": "./dist/security-headers/request.mjs",
+      "./security-headers/response": "./dist/security-headers/response.mjs",
+      "./security-headers/static": "./dist/security-headers/static.mjs",
+      "./security-headers/vite": "./dist/security-headers/vite.mjs",
+      "./lapse": "./dist/lapse.mjs",
+      "./local-server": "./dist/local-server.mjs",
+      "./local-server/node": "./dist/local-server/node.mjs",
+      "./local-server/serve": "./dist/local-server/serve.mjs",
+      "./browser-test/vite": "./dist/browser-test/vite.mjs",
+      "./yohaku-protocol": "./dist/yohaku-protocol.mjs",
+      "./yohaku-protocol/sync": "./dist/yohaku-protocol/sync.mjs",
+      "./ui/backdrop-palette": "./dist/ui/backdrop-palette.mjs",
+      "./ui/badge": "./dist/ui/badge.mjs",
+      "./ui/browser-runtime": "./dist/ui/browser-runtime.mjs",
+      "./ui/button": "./dist/ui/button.mjs",
+      "./ui/button-variants": "./dist/ui/button-variants.mjs",
+      "./ui/cn": "./dist/ui/cn.mjs",
+      "./ui/color-scheme": "./dist/ui/color-scheme.mjs",
+      "./ui/heading": "./dist/ui/heading.mjs",
+      "./ui/heading-class": "./dist/ui/heading-class.mjs",
+      "./ui/input-class": "./dist/ui/input-class.mjs",
+      "./ui/native-select-class": "./dist/ui/native-select-class.mjs",
+      "./ui/next-page-trigger": "./dist/ui/next-page-trigger.mjs",
+      "./ui/page-footer": "./dist/ui/page-footer.mjs",
+      "./ui/page-header": "./dist/ui/page-header.mjs",
+      "./ui/pointer": "./dist/ui/pointer.mjs",
+      "./ui/portfolio": "./dist/ui/portfolio.mjs",
+      "./ui/styles.css": "./src/app/ui-styles.css",
+      "./ui/table": "./dist/ui/table.mjs",
+      "./ui/table-class": "./dist/ui/table-class.mjs",
+      "./ui/theme.css": "./src/app/ui-theme.css",
+      "./ui/to-wavy-letters": "./dist/ui/to-wavy-letters.mjs",
+      "./ui/view-transition.css": "./src/app/ui-view-transition.css",
+      "./ui/web-analytics": "./dist/ui/web-analytics.mjs",
+      "./lapse/sdk": "./dist/lapse/sdk.mjs",
+      "./browser-test/fonts.conf": "./src/app/browser-test-fonts.conf",
+      "./process": "./dist/process.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
@@ -154,10 +246,14 @@
     "@cloudflare/workers-types": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
+    "@fontsource-variable/roboto-flex": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@opentelemetry/api": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
+    "@paper-design/shaders": "catalog:",
     "@pnpm/deps.path": "catalog:",
     "@pnpm/lockfile.fs": "catalog:",
     "@pnpm/workspace.projects-reader": "catalog:",
@@ -168,13 +264,25 @@
     "@types/node": "catalog:",
     "@types/npmcli__package-json": "catalog:",
     "@types/react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "alchemy": "catalog:stack",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "dejavu-fonts-ttf": "catalog:",
     "effect": "catalog:stack",
     "elysia": "catalog:stack",
+    "happy-dom": "catalog:",
     "miniflare": "catalog:",
+    "playwright": "catalog:",
     "publint": "catalog:",
+    "quicktype-core": "catalog:",
+    "radix-ui": "catalog:stack",
     "react": "catalog:",
+    "srvx": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwindcss": "catalog:stack",
     "ts-content-mapper": "catalog:",
+    "tw-animate-css": "catalog:",
     "typescript": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
@@ -182,18 +290,33 @@
     "@alchemy.run/cloudflare": "^2.0.0-beta.85",
     "@bufbuild/protobuf": ">=2.17.0",
     "@effect/platform-node": ">=4.1.5",
+    "@effect/sql-sqlite-node": ">=4.1.5",
+    "@fontsource-variable/roboto-flex": ">=5.3.0",
     "@npmcli/package-json": ">=8.0.1",
+    "@opentelemetry/exporter-trace-otlp-http": ">=0.301.2",
+    "@opentelemetry/sdk-node": ">=0.301.2",
     "@pnpm/deps.path": ">=1101.0.11",
     "@pnpm/lockfile.fs": ">=1100.2.20",
     "@pnpm/workspace.projects-reader": ">=1101.1.9",
     "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
     "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
     "@tanstack/react-start": "^1.169.4",
+    "@vitest/browser-playwright": ">=5.1.1",
     "alchemy": "^2.0.0-beta.85",
+    "class-variance-authority": ">=0.7.1",
+    "clsx": ">=2.1.1",
+    "dejavu-fonts-ttf": ">=2.37.3",
     "effect": "^4.1.0",
     "elysia": "^1.4.30",
+    "playwright": ">=1.65.1",
+    "quicktype-core": ">=26.0.0",
+    "radix-ui": ">=1.8.1",
     "react": "^19.3.1",
+    "srvx": ">=1.0.8",
+    "tailwind-merge": ">=3.7.1",
+    "tailwindcss": "^4.3.5",
     "ts-content-mapper": ">=0.1.1",
+    "tw-animate-css": ">=1.4.0",
     "vite-plus": "^1.8.0"
   },
   "peerDependenciesMeta": {
@@ -206,7 +329,19 @@
     "@effect/platform-node": {
       "optional": true
     },
+    "@effect/sql-sqlite-node": {
+      "optional": true
+    },
+    "@fontsource-variable/roboto-flex": {
+      "optional": true
+    },
     "@npmcli/package-json": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-trace-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-node": {
       "optional": true
     },
     "@pnpm/deps.path": {
@@ -227,7 +362,19 @@
     "@tanstack/react-start": {
       "optional": true
     },
+    "@vitest/browser-playwright": {
+      "optional": true
+    },
     "alchemy": {
+      "optional": true
+    },
+    "class-variance-authority": {
+      "optional": true
+    },
+    "clsx": {
+      "optional": true
+    },
+    "dejavu-fonts-ttf": {
       "optional": true
     },
     "effect": {
@@ -236,10 +383,31 @@
     "elysia": {
       "optional": true
     },
+    "playwright": {
+      "optional": true
+    },
+    "quicktype-core": {
+      "optional": true
+    },
+    "radix-ui": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },
+    "srvx": {
+      "optional": true
+    },
+    "tailwind-merge": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    },
     "ts-content-mapper": {
+      "optional": true
+    },
+    "tw-animate-css": {
       "optional": true
     },
     "vite-plus": {

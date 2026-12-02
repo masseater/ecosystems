@@ -4,9 +4,15 @@ import { defineConfig } from "vite-plus";
 
 import { otlp } from "./src/app/vitest-otlp.ts";
 
+const DOM_TESTS = "src/shared/lib/backdrop-palette.test.ts";
+
 export default defineConfig({
   msch: {
     publish: { installSize: "0 B" },
+    dependencies: {
+      "Vitest takes the spans of test files, imports and tests only from an OpenTelemetry SDK that it starts itself":
+        { use: ["instrumentation"] },
+    },
     devDependencies: {
       "OTLP の受け口は OpenTelemetry の SDK から送ってテストする": { use: ["instrumentation"] },
       "Workers のスパンは Miniflare で Worker を動かしてテストする": {
@@ -48,7 +54,13 @@ export default defineConfig({
     ],
   }),
   test: {
-    include: ["src/**/*.test.ts"],
     testTimeout: 60_000,
+    projects: [
+      {
+        extends: true,
+        test: { name: "node", include: ["src/**/*.test.ts"], exclude: [DOM_TESTS] },
+      },
+      { extends: true, test: { name: "dom", include: [DOM_TESTS], environment: "happy-dom" } },
+    ],
   },
 });

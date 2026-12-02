@@ -28,6 +28,7 @@
       {
         "name": "@effect/language-service",
         "diagnostics": false,
+        "allowedExperimentalApis": ["@r_masseater/masseater-utils"],
         "allowedUnstableApis": [
           "@effect/ai-openrouter",
           "@effect/atom-react",
