@@ -13,7 +13,7 @@ import {
 import type { Hint } from "#/features/play-media/index.ts";
 import { Timeline, useRangeKey } from "#/features/select-range/index.ts";
 import type { Span } from "#/features/select-range/index.ts";
-import type { Media } from "#/shared/api/media-protocol.ts";
+import type { Media } from "#/shared/api/index.ts";
 
 export const MediaStage = ({
   media,

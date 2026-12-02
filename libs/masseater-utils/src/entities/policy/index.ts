@@ -9,8 +9,6 @@ export {
   SERVER_RESPONSE_HEADERS,
   SPECULATION_RULES_FILE,
   STATIC_PAGE_HEADERS,
-  WEB_ANALYTICS_REPORT_ORIGIN,
-  WEB_ANALYTICS_SCRIPT_ORIGIN,
   assetHeaders,
   contentSecurityPolicy,
   serverPageHeaders,

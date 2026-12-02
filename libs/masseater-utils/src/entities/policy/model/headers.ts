@@ -1,5 +1,7 @@
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
+import { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/shared/config/index.ts";
+
 const SECURITY_HEADERS_BASE = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
@@ -27,10 +29,6 @@ export const SECURITY_HEADERS_EMBEDDING = {
 } as const;
 
 export const ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
-
-export const WEB_ANALYTICS_SCRIPT_ORIGIN = "https://static.cloudflareinsights.com";
-
-export const WEB_ANALYTICS_REPORT_ORIGIN = "https://cloudflareinsights.com";
 
 const OBJECT_SOURCE_NONE = "object-src 'none'";
 

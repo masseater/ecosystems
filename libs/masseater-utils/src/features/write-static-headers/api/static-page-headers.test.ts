@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
-import { bundleHeaders } from "#/features/write-static-headers/api/static-page-headers.ts";
+import { bundleHeaders } from "./static-page-headers.ts";
 
 const STYLE_HTML = "<style>a{color:red}</style>";
 

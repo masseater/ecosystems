@@ -1,7 +1,7 @@
 import { Option } from "effect";
 import { expect, test } from "vite-plus/test";
 
-import { configOf, withOtelEnv } from "#/app/lapse-config.ts";
+import { configOf, withOtelEnv } from "./lapse-config.ts";
 
 test("an endpoint turns the spans on", () => {
   expect(configOf(Option.some("http://127.0.0.1:4318"))).toMatchObject({

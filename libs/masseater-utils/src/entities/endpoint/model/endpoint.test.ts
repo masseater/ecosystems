@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, test } from "vite-plus/test";
 
-import { awaitEndpoint } from "#/entities/endpoint/model/endpoint.ts";
+import { awaitEndpoint } from "./endpoint.ts";
 
 test("エンドポイントファイルのポートとトークンから接続先の URL を作る", () =>
   Effect.runPromise(

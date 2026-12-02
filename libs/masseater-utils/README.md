@@ -121,6 +121,7 @@ The package ships agent skills in `skills/`, one per library. Add `permissions: 
 | `assert-exported-telemetry` | `vitest-otlp`     |
 | `trace-workers`             | `workers-tracing` |
 | `name-stack-resources`      | `app-name`        |
+| `share-types-with-rust`     | `effect2rs`       |
 
 ## License
 

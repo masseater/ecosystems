@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import { mcpAccess } from "#/shared/api/index.ts";
-import type { McpAccess } from "#/shared/api/media-protocol.ts";
+import type { McpAccess } from "#/shared/api/index.ts";
 import { runtime } from "#/shared/lib/runtime.ts";
 
 const commandOf = (name: string, { url, token }: McpAccess): string =>

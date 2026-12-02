@@ -1,8 +1,8 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Exit, Option, Schema } from "effect";
 
-import type { HandWrittenCopies, StaleRust, UnsupportedSchema, RustFile } from "#/app/effect2rs.ts";
-import { checkRust, effect2rs } from "#/app/effect2rs.ts";
+import type { HandWrittenCopies, StaleRust, UnsupportedSchema, RustFile } from "./effect2rs.ts";
+import { checkRust, effect2rs } from "./effect2rs.ts";
 
 const HEADER = "// @generated";
 const PATH = "src/protocol.rs";

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import {
-  distinct,
-  fieldIdentifier,
-  snakeCase,
-  variantIdentifier,
-} from "#/entities/rust-item/model/names.ts";
+import { distinct, fieldIdentifier, snakeCase, variantIdentifier } from "./names.ts";
 
 describe("snakeCase", () => {
   it.each([

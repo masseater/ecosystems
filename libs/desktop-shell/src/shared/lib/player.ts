@@ -1,4 +1,4 @@
-import type { Opened } from "#/shared/api/media-protocol.ts";
+import type { Opened } from "#/shared/api/index.ts";
 
 export type Position = Readonly<{ current: number; duration: number }>;
 

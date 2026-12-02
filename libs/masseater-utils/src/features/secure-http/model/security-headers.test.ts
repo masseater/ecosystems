@@ -2,10 +2,7 @@ import { expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
 
-import {
-  securityHeaders,
-  securityHeadersFor,
-} from "#/features/secure-http/model/security-headers.ts";
+import { securityHeaders, securityHeadersFor } from "./security-headers.ts";
 
 const OWN_POLICY = "default-src 'self'";
 

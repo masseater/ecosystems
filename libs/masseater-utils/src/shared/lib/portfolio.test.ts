@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { tracesUrl } from "#/shared/lib/portfolio.ts";
+import { tracesUrl } from "./portfolio.ts";
 
 describe("where the browser sends its traces", () => {
   it("stays on the origin of the page, so a page on www passes connect-src 'self'", () => {

@@ -3,8 +3,8 @@ import { expect, layer } from "@effect/vitest";
 import { Effect, Record, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { conformance } from "#/app/effect2rs-conformance.test.support.ts";
-import { effect2rs } from "#/app/effect2rs.ts";
+import { conformance } from "./effect2rs-conformance.test.support.ts";
+import { effect2rs } from "./effect2rs.ts";
 
 const RUSTFMT_TIMEOUT = 60_000;
 const RUSTFMT = ["--edition", "2024", "--emit", "stdout", "--quiet"];

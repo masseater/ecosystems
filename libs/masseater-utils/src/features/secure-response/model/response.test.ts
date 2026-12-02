@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Record as Rec, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
-import { securedResponse } from "#/features/secure-response/model/response.ts";
+import { securedResponse } from "./response.ts";
 
 type Summary = Readonly<{
   status: number;

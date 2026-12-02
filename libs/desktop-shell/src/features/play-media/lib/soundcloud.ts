@@ -2,7 +2,7 @@ import { Effect, MutableRef, Option } from "effect";
 import type { Scope } from "effect";
 
 import { pageOf } from "#/entities/media/index.ts";
-import type { Opened } from "#/shared/api/media-protocol.ts";
+import type { Opened } from "#/shared/api/index.ts";
 import { STILL } from "#/shared/lib/player.ts";
 import type { Mount, Player } from "#/shared/lib/player.ts";
 

@@ -3,7 +3,7 @@ import { Atom, AtomRegistry } from "effect/reactivity";
 
 import { openedAtom } from "#/entities/media/index.ts";
 import { chooseFile, openFile, openLink } from "#/shared/api/index.ts";
-import type { Opened } from "#/shared/api/media-protocol.ts";
+import type { Opened } from "#/shared/api/index.ts";
 import { runtime } from "#/shared/lib/runtime.ts";
 
 /** @internal */

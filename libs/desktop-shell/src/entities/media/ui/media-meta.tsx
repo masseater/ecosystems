@@ -3,8 +3,8 @@ import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { pageOf } from "#/entities/media/model/media.ts";
-import type { Media } from "#/shared/api/media-protocol.ts";
-import { SITE_NAMES } from "#/shared/config/sites-index.ts";
+import type { Media } from "#/shared/api/index.ts";
+import { SITE_NAMES } from "#/shared/config/index.ts";
 import { clock } from "#/shared/lib/clock.ts";
 
 const PageLink = ({ media }: Readonly<{ media: Media }>): ReactNode =>

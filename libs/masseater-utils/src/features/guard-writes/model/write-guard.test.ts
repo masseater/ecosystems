@@ -2,10 +2,7 @@ import { it } from "@effect/vitest";
 import { Array as Arr, Schema, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
-import {
-  writesFromAnotherSite,
-  writesWithoutJson,
-} from "#/features/guard-writes/model/write-guard.ts";
+import { writesFromAnotherSite, writesWithoutJson } from "./write-guard.ts";
 
 const SITE = "https://site.example";
 

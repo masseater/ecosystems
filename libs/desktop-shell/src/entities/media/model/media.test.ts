@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Option } from "effect";
 
-import { pageOf } from "#/entities/media/model/media.ts";
+import { pageOf } from "./media.ts";
 
 describe("pageOf", () => {
   it("names the canonical page of a link and none for a file", () => {

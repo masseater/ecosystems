@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path, Schema } from "effect";
 
-import { HandWrittenCopies, StaleRust, syncRust } from "#/app/effect2rs.ts";
+import { HandWrittenCopies, StaleRust, syncRust } from "./effect2rs.ts";
 
 const Point = Schema.Struct({ x: Schema.Finite }).annotate({ identifier: "Point" });
 

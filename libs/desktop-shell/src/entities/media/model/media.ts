@@ -1,7 +1,7 @@
 import { Match, Option } from "effect";
 import { Atom } from "effect/reactivity";
 
-import type { Opened, Source } from "#/shared/api/media-protocol.ts";
+import type { Opened, Source } from "#/shared/api/index.ts";
 
 /** @internal */
 export const openedAtom = Atom.make(Option.none<Opened>()).pipe(Atom.keepAlive);

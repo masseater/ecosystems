@@ -5,5 +5,5 @@ export {
   SavedSchema,
   SiteSchema,
   SourceSchema,
-} from "#/shared/api/media-protocol.ts";
-export type { McpAccess, Media, Opened, Saved, Site, Source } from "#/shared/api/media-protocol.ts";
+} from "#/shared/api/index.ts";
+export type { McpAccess, Media, Opened, Saved, Site, Source } from "#/shared/api/index.ts";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { clock, preciseClock } from "#/shared/lib/clock.ts";
+import { clock, preciseClock } from "./clock.ts";
 
 const MINUTE_AND_FIVE = 65.7;
 

@@ -2,6 +2,7 @@ import { Array as Arr, Effect, String as Str, pipe } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
 import { ASSET_CACHE_CONTROL, SECURITY_HEADERS } from "#/entities/policy/index.ts";
+
 import {
   headerLines,
   headersFileFor,
@@ -10,8 +11,8 @@ import {
   inlineStyleHashes,
   pageSlug,
   sourceHash,
-} from "#/features/write-static-headers/model/static.ts";
-import type { PageHeaders } from "#/features/write-static-headers/model/static.ts";
+} from "./static.ts";
+import type { PageHeaders } from "./static.ts";
 
 const CSP = "Content-Security-Policy";
 const FIRST_PAGE = 1;

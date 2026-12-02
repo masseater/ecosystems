@@ -1,7 +1,7 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Schema, String } from "effect";
 
-import { failure, rust } from "#/app/effect2rs.test.support.ts";
+import { failure, rust } from "./effect2rs.test.support.ts";
 
 const ONE = 1;
 const TWO = 2;

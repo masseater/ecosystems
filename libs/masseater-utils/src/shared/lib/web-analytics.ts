@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-import { WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/app/security-headers.ts";
+import { WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/shared/config/index.ts";
 
 const BEACON_VERSION = "v8c78df7c7c0f484497ecbca7046644da1771523124516";
 
@@ -29,10 +29,7 @@ export const beaconScripts = (token: unknown): ReturnType<typeof webAnalyticsBea
     Arr.fromOption,
   );
 
-export {
-  WEB_ANALYTICS_REPORT_ORIGIN,
-  WEB_ANALYTICS_SCRIPT_ORIGIN,
-} from "#/app/security-headers.ts";
+export { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/shared/config/index.ts";
 
 const escapeAttribute = (value: string): string =>
   pipe(

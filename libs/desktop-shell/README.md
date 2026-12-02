@@ -27,3 +27,7 @@ import { startScreenTelemetry } from "@r_masseater/desktop-shell/telemetry";
 
 startScreenTelemetry("my-app-screen");
 ```
+
+## Agent skills
+
+The package ships the `build-tauri-app` skill in `skills/`. Add `permissions: { "@r_masseater/desktop-shell": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links it into the skill directories of your agents.

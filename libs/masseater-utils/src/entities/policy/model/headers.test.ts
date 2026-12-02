@@ -7,7 +7,7 @@ import {
   SERVER_PAGE_HEADERS,
   contentSecurityPolicy,
   serverPageHeaders,
-} from "#/entities/policy/model/headers.ts";
+} from "./headers.ts";
 
 describe("contentSecurityPolicy", () => {
   test("font を渡すと、自分のオリジンに加えてその取得元から書体を読ませる", () => {

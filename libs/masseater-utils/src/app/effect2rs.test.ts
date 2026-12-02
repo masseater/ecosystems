@@ -1,7 +1,7 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 
-import { rust, rustWith } from "#/app/effect2rs.test.support.ts";
+import { rust, rustWith } from "./effect2rs.test.support.ts";
 
 const MINIMUM = 0;
 
