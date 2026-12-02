@@ -41,7 +41,7 @@ The same rules were compared against ESLint (typescript-eslint).
 Measured on 2026-11-03 under these conditions.
 
 The targets were `apps/portfolio/src` of [masseater.dev][masseater-dev] (238 files)
-and a React slide app in the owner's private repository (1,434 files, 52,000 lines).
+and a React slide app (1,434 files, 52,000 lines).
 The oxlint side used oxlint 1.90.0, oxlint-tsgolint 7.0.2005 and TypeScript 7.1.0-beta.
 The ESLint side used ESLint 9.39.5 and typescript-eslint 8.72.1 (`projectService`).
 ESLint stayed on 9 because `@tanstack/eslint-plugin-start` 0.1.0 does not support ESLint 10.
