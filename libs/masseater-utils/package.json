@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing.",
   "keywords": [
     "actions",
@@ -47,6 +47,8 @@
   "exports": {
     "./skerm": "./src/app/skerm.ts",
     "./skerm.css": "./src/app/skerm.css",
+    "./usage-meter": "./src/app/usage-meter.ts",
+    "./usage-meter/report": "./src/app/usage-meter-report.ts",
     "./plugin-kit": "./src/app/plugin-kit.ts",
     "./node-main": "./src/app/node-main.ts",
     "./hook-flags": "./src/app/hook-flags.ts",
@@ -96,6 +98,14 @@
         "default": "./dist/skerm.mjs"
       },
       "./skerm.css": "./src/app/skerm.css",
+      "./usage-meter": {
+        "types": "./dist/usage-meter.d.mts",
+        "default": "./dist/usage-meter.mjs"
+      },
+      "./usage-meter/report": {
+        "types": "./dist/usage-meter-report.d.mts",
+        "default": "./dist/usage-meter-report.mjs"
+      },
       "./plugin-kit": {
         "types": "./dist/plugin-kit.d.mts",
         "default": "./dist/plugin-kit.mjs"
