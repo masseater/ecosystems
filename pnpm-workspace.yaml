@@ -1,7 +1,6 @@
 packages:
   - libs/*
   - tools/*
-  - .claude
 
 registry: https://npm.flatt.tech/
 networkConcurrency: 8
@@ -59,7 +58,6 @@ catalog:
   rolldown: 1.3.4
   "@types/mdast": 4.0.4
   unified: 11.0.5
-  "@yarnpkg/parsers": 3.1.0
   yaml: 2.9.1
   mdast-util-to-string: 4.0.0
   remark-parse: 11.0.0
