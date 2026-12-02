@@ -8,16 +8,17 @@ It requires Node.js 26 or later.
 vp add @r_masseater/masseater-utils
 ```
 
-| Subpath                                        | What it does                                                          |
-| ---------------------------------------------- | --------------------------------------------------------------------- |
-| `@r_masseater/masseater-utils/skerm`           | A horizontally scrolling row of chips for React.                      |
-| `@r_masseater/masseater-utils/plugin-kit`      | Shared code for Claude Code plugin hooks and scripts.                 |
-| `@r_masseater/masseater-utils/node-main`       | Runs an Effect program as a Node.js entry point.                      |
-| `@r_masseater/masseater-utils/github-workflow` | Helpers for GitHub Actions steps written with Effect.                 |
-| `@r_masseater/masseater-utils/mapped-import`   | Imports files in your own format from TypeScript.                     |
-| `@r_masseater/masseater-utils/kestrion`        | The Node.js package ecosystem as Effect.                              |
-| `@r_masseater/masseater-utils/vitest-otlp`     | A Vitest plugin that receives OTLP telemetry during tests.            |
-| `@r_masseater/masseater-utils/workers-tracing` | Effect, TanStack Start and Elysia spans in Cloudflare Workers traces. |
+| Subpath                                        | What it does                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `@r_masseater/masseater-utils/skerm`           | A horizontally scrolling row of chips for React.                        |
+| `@r_masseater/masseater-utils/plugin-kit`      | Shared code for Claude Code plugin hooks and scripts.                   |
+| `@r_masseater/masseater-utils/model-server`    | Local models that every Claude Code plugin hook shares, in one process. |
+| `@r_masseater/masseater-utils/node-main`       | Runs an Effect program as a Node.js entry point.                        |
+| `@r_masseater/masseater-utils/github-workflow` | Helpers for GitHub Actions steps written with Effect.                   |
+| `@r_masseater/masseater-utils/mapped-import`   | Imports files in your own format from TypeScript.                       |
+| `@r_masseater/masseater-utils/kestrion`        | The Node.js package ecosystem as Effect.                                |
+| `@r_masseater/masseater-utils/vitest-otlp`     | A Vitest plugin that receives OTLP telemetry during tests.              |
+| `@r_masseater/masseater-utils/workers-tracing` | Effect, TanStack Start and Elysia spans in Cloudflare Workers traces.   |
 
 ## Install what a subpath needs
 
@@ -27,6 +28,7 @@ Install the peer dependencies of the subpath you import, and nothing else. A sub
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `skerm`           | `react`                                                                                                                               |
 | `plugin-kit`      | Nothing.                                                                                                                              |
+| `model-server`    | Nothing. The server installs its inference runtime into the user's cache folder with `npm` on the first call.                         |
 | `node-main`       | `effect` and `@effect/platform-node`                                                                                                  |
 | `github-workflow` | `effect`                                                                                                                              |
 | `mapped-import`   | `effect` and `ts-content-mapper`, plus `vite-plus` for `mapped-import/vite`                                                           |
@@ -93,6 +95,7 @@ The package ships agent skills in `skills/`, one per library. Add `permissions: 
 | `add-scroll-chip-row`       | `skerm`           |
 | `read-hook-input`           | `plugin-kit`      |
 | `find-cache-folder`         | `plugin-kit`      |
+| `use-model-server`          | `model-server`    |
 | `run-effect-main`           | `node-main`       |
 | `write-actions-steps`       | `github-workflow` |
 | `import-custom-format`      | `mapped-import`   |
