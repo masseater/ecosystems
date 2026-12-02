@@ -22,8 +22,9 @@ export const checkOwnerPrinciples = Effect.fn("checkOwnerPrinciples")(
     if (Option.isNone(base)) {
       return [];
     }
+    const all = yield* files.changedFiles(root, base.value);
     const changed = pipe(
-      yield* files.changedFiles(root, base.value),
+      all,
       Arr.filter((name) => PRINCIPLE_FILE.test(name)),
     );
     if (
