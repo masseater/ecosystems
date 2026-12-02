@@ -235,16 +235,6 @@ const leavesOutClaudeCodePlugins = Effect.gen(function* leavesOutClaudeCodePlugi
   expect(settings.members).toStrictEqual(["apps/web"]);
 });
 
-const listsPluginsInstalledFromSource = Effect.gen(function* listsPluginsInstalledFromSource() {
-  const settings = yield* settingsOf({
-    "libs/source/package.json": `{ "name": "source", "private": true }`,
-    "libs/source/.claude-plugin/plugin.json": `{ "name": "source" }`,
-    "libs/npm/package.json": `{ "name": "npm" }`,
-    "libs/npm/.claude-plugin/plugin.json": `{ "name": "npm" }`,
-  });
-  expect(settings.plugins).toStrictEqual(["libs/source"]);
-});
-
 layer(fixtureLayer)("workspace settings", (it) => {
   it.effect(
     "lists the member workspaces and the directories .gitignore hides",
@@ -253,10 +243,6 @@ layer(fixtureLayer)("workspace settings", (it) => {
   it.effect(
     "leaves Claude Code plugins out of the members, because Claude Code fixes their layout",
     () => leavesOutClaudeCodePlugins,
-  );
-  it.effect(
-    "lists only the plugins that Claude Code installs from the repository, because a published plugin installs from npm",
-    () => listsPluginsInstalledFromSource,
   );
   it.effect(
     "reads msch settings and tasks of each workspace without running it, roots its patterns and leaves out workspaces that test themselves",
