@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/desktop-shell",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "What masseater's Tauri desktop apps share: the Rust shell crate, OpenTelemetry for the screens, Vite settings, the media-notes screens and the release commands bundle-collect, updater-feed and updater-key.",
   "keywords": [
     "desktop",
