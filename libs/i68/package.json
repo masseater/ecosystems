@@ -62,7 +62,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:*",
+    "@r_masseater/masseater-utils": "workspace:>=0.5.0",
     "@r_masseater/song-format": "workspace:*"
   },
   "devDependencies": {
