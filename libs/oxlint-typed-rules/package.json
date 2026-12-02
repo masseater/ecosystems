@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/oxlint-typed-rules",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Run ESLint rules that need type information as oxlint JS plugins on TypeScript 7, including TanStack Start's React Server Component rules, TanStack Query, TanStack Router, Drizzle, Remotion and ESLint React.",
   "keywords": [
     "drizzle",
@@ -48,34 +48,13 @@
   },
   "publishConfig": {
     "exports": {
-      ".": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "./drizzle": {
-        "types": "./dist/drizzle.d.mts",
-        "default": "./dist/drizzle.mjs"
-      },
-      "./react": {
-        "types": "./dist/react.d.mts",
-        "default": "./dist/react.mjs"
-      },
-      "./remotion": {
-        "types": "./dist/remotion.d.mts",
-        "default": "./dist/remotion.mjs"
-      },
-      "./tanstack-query": {
-        "types": "./dist/tanstack-query.d.mts",
-        "default": "./dist/tanstack-query.mjs"
-      },
-      "./tanstack-router": {
-        "types": "./dist/tanstack-router.d.mts",
-        "default": "./dist/tanstack-router.mjs"
-      },
-      "./tanstack-start": {
-        "types": "./dist/tanstack-start.d.mts",
-        "default": "./dist/tanstack-start.mjs"
-      },
+      ".": "./dist/index.mjs",
+      "./drizzle": "./dist/drizzle.mjs",
+      "./react": "./dist/react.mjs",
+      "./remotion": "./dist/remotion.mjs",
+      "./tanstack-query": "./dist/tanstack-query.mjs",
+      "./tanstack-router": "./dist/tanstack-router.mjs",
+      "./tanstack-start": "./dist/tanstack-start.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
