@@ -16,12 +16,23 @@ describe("addon tasks", () => {
       "cargo fmt -p lint-core -p lint-node --check && cargo clippy -p lint-core -p lint-node --all-targets --locked -- -D warnings",
     );
     expect(tasks).toHaveProperty("cargo-test.command", "cargo test -p lint-core --locked");
-    expect(tasks).toHaveProperty("native.command", "node bin/build-native.ts");
     expect(tasks).toHaveProperty("native.cache.input", [...INPUTS, "package.json"]);
-    expect(tasks).toHaveProperty("build.dependsOn", [
-      "native",
-      { task: "build", from: "dependencies" },
-    ]);
+    expect(tasks).toHaveProperty("build.dependsOn", [{ task: "build", from: "dependencies" }]);
+  });
+
+  it("builds the addon the checks load in dev and the published one in release", () => {
+    const tasks = addonTasksOf({
+      crate: "lint",
+      command: "node bin/build-native.ts",
+      inputs: INPUTS,
+    });
+    expect(tasks).toHaveProperty("native.command", "node bin/build-native.ts --profile dev");
+    expect(tasks).toHaveProperty("native.cache.output", ["native/*.node"]);
+    expect(tasks).toHaveProperty(
+      "native:release.command",
+      "node bin/build-native.ts --profile release",
+    );
+    expect(tasks).toHaveProperty("native:release.cache.output", ["native/release/*.node"]);
   });
 
   it("runs the crate tests in release when asked and passes the untracked env on", () => {

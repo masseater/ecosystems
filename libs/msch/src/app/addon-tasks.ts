@@ -21,6 +21,7 @@ export interface AddonTaskSource extends Omit<AddonTaskOptions, "directory"> {
 }
 
 const NATIVE_OUTPUT = "native/*.node";
+const RELEASE_OUTPUT = "native/release/*.node";
 const MANIFEST = "package.json";
 const ADDON_LOCKED = [...LOCKED.input, ...DERIVATION_READS];
 
@@ -53,16 +54,24 @@ export const addonTasksOf = ({
     cache: { input: [...inputs], output: [], untrackedEnv: [...untrackedEnv] },
   },
   native: {
-    command,
+    command: `${command} --profile dev`,
     cache: {
       input: [...inputs, MANIFEST],
       output: [NATIVE_OUTPUT],
       untrackedEnv: [...untrackedEnv],
     },
   },
+  "native:release": {
+    command: `${command} --profile release`,
+    cache: {
+      input: [...inputs, MANIFEST],
+      output: [RELEASE_OUTPUT],
+      untrackedEnv: [...untrackedEnv],
+    },
+  },
   build: {
     command: "vp pack",
-    dependsOn: ["native", { task: "build", from: "dependencies" }],
+    dependsOn: [{ task: "build", from: "dependencies" }],
     cache: { input: [...ADDON_LOCKED] },
   },
 });
