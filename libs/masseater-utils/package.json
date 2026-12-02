@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing.",
   "keywords": [
     "actions",
@@ -39,7 +39,8 @@
   "type": "module",
   "sideEffects": [
     "*.css",
-    "./dist/vitest-otlp/setup.mjs"
+    "./dist/vitest-otlp/setup.mjs",
+    "./dist/model-server/process.mjs"
   ],
   "imports": {
     "#/*": "./src/*"
@@ -49,6 +50,8 @@
     "./skerm.css": "./src/app/skerm.css",
     "./usage-meter": "./src/app/usage-meter.ts",
     "./usage-meter/report": "./src/app/usage-meter-report.ts",
+    "./model-server": "./src/app/model-server.ts",
+    "./model-server/process": "./src/app/model-server-process.ts",
     "./plugin-kit": "./src/app/plugin-kit.ts",
     "./node-main": "./src/app/node-main.ts",
     "./hook-flags": "./src/app/hook-flags.ts",
@@ -97,6 +100,8 @@
       "./skerm.css": "./src/app/skerm.css",
       "./usage-meter": "./dist/usage-meter.mjs",
       "./usage-meter/report": "./dist/usage-meter/report.mjs",
+      "./model-server": "./dist/model-server.mjs",
+      "./model-server/process": "./dist/model-server/process.mjs",
       "./plugin-kit": "./dist/plugin-kit.mjs",
       "./node-main": "./dist/node-main.mjs",
       "./hook-flags": "./dist/hook-flags.mjs",
@@ -148,6 +153,7 @@
     "@bufbuild/protobuf": "catalog:",
     "@cloudflare/workers-types": "catalog:",
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@opentelemetry/api": "catalog:",
