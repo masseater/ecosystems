@@ -22,22 +22,30 @@ const TARGET_KEYS: [&str; 5] = [
 type Target = [Option<String>; 5];
 
 fn env(key: &str) -> Option<String> {
-    std::env::var(key).ok().filter(|value| !value.trim().is_empty())
+    std::env::var(key)
+        .ok()
+        .filter(|value| !value.trim().is_empty())
 }
 
 fn target() -> Option<Target> {
-    let disabled = env("OTEL_SDK_DISABLED").is_some_and(|value| value.trim().eq_ignore_ascii_case("true"));
+    let disabled =
+        env("OTEL_SDK_DISABLED").is_some_and(|value| value.trim().eq_ignore_ascii_case("true"));
     let target = TARGET_KEYS.map(env);
     let endpoint = target[0].is_some() || target[1].is_some();
-    let none = target[4]
-        .as_deref()
-        .is_some_and(|value| value.split(',').any(|part| part.trim().eq_ignore_ascii_case("none")));
+    let none = target[4].as_deref().is_some_and(|value| {
+        value
+            .split(',')
+            .any(|part| part.trim().eq_ignore_ascii_case("none"))
+    });
     (endpoint && !disabled && !none).then_some(target)
 }
 
 fn exporter_for(target: &Target, resource: Option<&Resource>) -> Option<OtlpExporter> {
     let [traces_endpoint, endpoint, traces_protocol, protocol, _] = target;
-    let address = traces_endpoint.as_deref().or(endpoint.as_deref()).unwrap_or_default();
+    let address = traces_endpoint
+        .as_deref()
+        .or(endpoint.as_deref())
+        .unwrap_or_default();
     let protocol = traces_protocol.as_deref().or(protocol.as_deref());
     let grpc = protocol.map_or(address.contains(":4317"), |value| value == "grpc");
     let built = if grpc {
@@ -87,7 +95,10 @@ impl Switching {
 }
 
 impl SpanExporter for Switching {
-    fn export(&self, batch: Vec<SpanData>) -> impl std::future::Future<Output = OTelSdkResult> + Send {
+    fn export(
+        &self,
+        batch: Vec<SpanData>,
+    ) -> impl std::future::Future<Output = OTelSdkResult> + Send {
         let exporter = self.current().exporter.clone();
         async move {
             match exporter {
@@ -125,7 +136,10 @@ fn start(service: &'static str, version: &'static str) -> Option<Telemetry> {
         .build();
     let layer = tracing_opentelemetry::layer().with_tracer(provider.tracer(service));
     tracing::subscriber::set_global_default(tracing_subscriber::registry().with(layer)).ok()?;
-    Some(Telemetry { provider, switching })
+    Some(Telemetry {
+        provider,
+        switching,
+    })
 }
 
 fn started() -> Option<&'static Telemetry> {
