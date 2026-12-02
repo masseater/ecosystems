@@ -8,8 +8,8 @@ import type { Finding } from "#upstream/lint.ts";
 const LINE_BREAK = /\r\n|\r|\n/gu;
 const FIRST_LINE = 1;
 const DOCUMENT_START = 0;
-const MANUAL = /(?:^|[\\/])README(?:\.[^\\/]*)?$/iu;
-const MANUAL_SKIPPED_RULES: ReadonlySet<string> = new Set(["excess_list"]);
+const LIST_SHAPED = /(?:^|[\\/])(?:README(?:\.[^\\/]*)?|usecases[\\/].+)$/iu;
+const LIST_SHAPED_SKIPPED_RULES: ReadonlySet<string> = new Set(["excess_list"]);
 
 const breakLength = (found: RegExpMatchArray): number =>
   pipe(
@@ -36,10 +36,10 @@ const startOf = (starts: readonly number[], line: number): number =>
 export const findingsOf =
   (filePath: string) =>
   (text: string): readonly Finding[] => {
-    const manual = MANUAL.test(filePath);
+    const listShaped = LIST_SHAPED.test(filePath);
     return Arr.filter(
       lintText(text),
-      (finding) => !(manual && MANUAL_SKIPPED_RULES.has(finding.rule)),
+      (finding) => !(listShaped && LIST_SHAPED_SKIPPED_RULES.has(finding.rule)),
     );
   };
 

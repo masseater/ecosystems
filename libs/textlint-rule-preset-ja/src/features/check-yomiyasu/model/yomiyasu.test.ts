@@ -22,7 +22,17 @@ describe("findingsOf", () => {
     },
   );
 
-  test.each(["docs/design.md", "AGENTS.md", ""])("keeps excess_list for %s", (filePath) => {
-    expect(rulesOf(filePath)).toContain("excess_list");
+  test.each([
+    "skills/build/usecases/deploy.md",
+    "plugins/tools/skills/build/usecases/deploy/check.md",
+  ])("treats %s as a procedure", (filePath) => {
+    expect(rulesOf(filePath)).not.toContain("excess_list");
   });
+
+  test.each(["docs/design.md", "AGENTS.md", "", "docs/usecases.md"])(
+    "keeps excess_list for %s",
+    (filePath) => {
+      expect(rulesOf(filePath)).toContain("excess_list");
+    },
+  );
 });
