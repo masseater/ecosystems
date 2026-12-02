@@ -3,14 +3,11 @@ import { layer } from "@effect/vitest";
 import { Array as Arr, Effect, Layer, pipe } from "effect";
 import { describe, expect, it as plain } from "vite-plus/test";
 
+import { modDirectoriesOf } from "#/entities/workspace/index.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
-import {
-  bundledEntries,
-  checkPluginDependencies,
-  modDirectoriesOf,
-} from "./plugin-dependencies.ts";
+import { bundledEntries, checkPluginDependencies } from "./plugin-dependencies.ts";
 
 const PLUGIN = '{ "name": "plugin" }\n';
 

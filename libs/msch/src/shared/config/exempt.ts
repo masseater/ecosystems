@@ -15,6 +15,6 @@ export const generated = [
 
 const checkerInputs = ["**/fixtures/**"];
 
-const vendored = ["**/upstream/**"];
+const vendored = ["**/upstream/**", "**/hooks/vendor/**"];
 
 export const exempt = [...generated, ...checkerInputs, ...vendored];
