@@ -13,7 +13,7 @@ const isPlugin = Effect.fn("isPlugin")(function* isPlugin(root: string, director
   return yield* files.exists(files.join(root, directory, PLUGIN_MANIFEST));
 });
 
-const pluginWorkspaces = Effect.fn("pluginWorkspaces")(function* pluginWorkspaces(
+export const pluginWorkspaces = Effect.fn("pluginWorkspaces")(function* pluginWorkspaces(
   root: string,
   directories: readonly string[],
 ) {
