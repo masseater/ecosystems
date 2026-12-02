@@ -13,3 +13,28 @@ export {
   runHookWith,
   writeHookOutput,
 } from "#/features/run-main/index.ts";
+export { HistoryTooLarge, collectToolCalls, fitState } from "#/features/fit-history/index.ts";
+export type {
+  CompactionState,
+  FitOptions,
+  FittedState,
+  HistoryEntry,
+  HistoryToolCall,
+  Message,
+  Role,
+  ToolCall,
+  ToolResult,
+  ToolUse,
+} from "#/features/fit-history/index.ts";
+export { installedPlugins } from "#/shared/lib/installed-plugins.ts";
+export type { InstalledPlugin } from "#/shared/lib/installed-plugins.ts";
+export { jevBackend, placeOf, stateFor } from "#/shared/lib/jev-backend.ts";
+export type {
+  JevBackend,
+  JevSettings,
+  JevState,
+  Origin,
+  Place,
+  PlaceEnv,
+} from "#/shared/lib/jev-backend.ts";
+export { estimateTokens } from "#/shared/lib/tokens.ts";
