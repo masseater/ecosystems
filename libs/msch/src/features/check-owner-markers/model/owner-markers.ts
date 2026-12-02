@@ -36,7 +36,11 @@ const lostMarkers = (before: readonly string[], after: readonly string[]): reado
   pipe(
     Arr.dedupe(before),
     Arr.flatMap((marker) =>
-      Arr.replicate(marker, Math.max(NONE, countOf(before)(marker) - countOf(after)(marker))),
+      pipe(
+        Arr.range(NONE, countOf(before)(marker) - countOf(after)(marker)),
+        Arr.drop(1),
+        Arr.map(() => marker),
+      ),
     ),
   );
 
