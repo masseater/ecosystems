@@ -8,24 +8,40 @@ export type CacheInput =
   | { readonly auto: true };
 
 export interface AddonBuildTask {
+  readonly crate: string;
   readonly command: string;
-  readonly cargoTest: string;
   readonly inputs: readonly CacheInput[];
   readonly locked: readonly CacheInput[];
+  readonly release?: boolean;
   readonly untrackedEnv?: readonly string[];
-  readonly buildAfter?: readonly string[];
 }
 
+const cargoTestCommand = (crate: string, release: boolean): string => {
+  if (release) {
+    return `cargo test -p ${crate}-core --release --locked`;
+  }
+  return `cargo test -p ${crate}-core --locked`;
+};
+
+const cargoCheckCommand = (crate: string): string => {
+  const crates = `-p ${crate}-core -p ${crate}-node`;
+  return `cargo fmt ${crates} --check && cargo clippy ${crates} --all-targets --locked -- -D warnings`;
+};
+
 export const addonTasks = ({
+  crate,
   command,
-  cargoTest,
   inputs,
   locked,
+  release = false,
   untrackedEnv = [],
-  buildAfter = [],
 }: AddonBuildTask): Tasks => ({
+  cargo: {
+    command: cargoCheckCommand(crate),
+    cache: { input: [...inputs], output: [], untrackedEnv: [...untrackedEnv] },
+  },
   "cargo-test": {
-    command: cargoTest,
+    command: cargoTestCommand(crate, release),
     cache: { input: [...inputs], output: [], untrackedEnv: [...untrackedEnv] },
   },
   native: {
@@ -38,13 +54,12 @@ export const addonTasks = ({
   },
   build: {
     command: "vp pack",
-    dependsOn: ["native", ...buildAfter, { task: "build", from: "dependencies" }],
+    dependsOn: ["native", { task: "build", from: "dependencies" }],
     cache: { input: [...locked] },
   },
-});
-
-export const addonTest = (locked: readonly CacheInput[]): Tasks[string] => ({
-  command: "vp test run",
-  dependsOn: ["native", "cargo-test"],
-  cache: { input: [...locked] },
+  test: {
+    command: "vp test run",
+    dependsOn: ["native", "cargo-test"],
+    cache: { input: [...locked] },
+  },
 });

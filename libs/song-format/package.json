@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/song-format",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "The .fumx song format: a reader that turns a song into a typed value, key and chord analysis, import from TypeScript with Vite, a language server, MIDI and Ableton Live Set conversion that checks the result against the original, and a song report.",
   "keywords": [
     "fumx",
@@ -54,35 +54,18 @@
   },
   "publishConfig": {
     "bin": {
+      "als-to-fumx": "./dist/als-to-fumx.mjs",
       "fumx-language-server": "./dist/fumx-language-server.mjs",
       "midi-to-fumx": "./dist/midi-to-fumx.mjs",
       "song-report": "./dist/song-report.mjs"
     },
     "exports": {
-      ".": {
-        "types": "./dist/index.d.mts",
-        "default": "./dist/index.mjs"
-      },
-      "./analysis": {
-        "types": "./dist/analysis.d.mts",
-        "default": "./dist/analysis.mjs"
-      },
-      "./language": {
-        "types": "./dist/language.d.mts",
-        "default": "./dist/language.mjs"
-      },
-      "./convert-als": {
-        "types": "./dist/convert-als.d.mts",
-        "default": "./dist/convert-als.mjs"
-      },
-      "./convert-midi": {
-        "types": "./dist/convert-midi.d.mts",
-        "default": "./dist/convert-midi.mjs"
-      },
-      "./vite": {
-        "types": "./dist/vite.d.mts",
-        "default": "./dist/vite.mjs"
-      },
+      ".": "./dist/index.mjs",
+      "./analysis": "./dist/analysis.mjs",
+      "./language": "./dist/language.mjs",
+      "./convert-als": "./dist/convert-als.mjs",
+      "./convert-midi": "./dist/convert-midi.mjs",
+      "./vite": "./dist/vite.mjs",
       "./mapper": "./dist/mapper.mjs",
       "./package.json": "./package.json"
     },
