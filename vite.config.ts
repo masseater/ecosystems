@@ -12,6 +12,7 @@ const workspace = await workspaceSettings({
 export default defineConfig({
   ...repositoryConfig({
     workspace,
+    usage: { endpoint: "https://telemetry.masseater.dev" },
     textlint: {
       properNouns: [
         "個人情報保護法",
