@@ -49,11 +49,11 @@ layer(fixtureLayer)("owner principles", (it) => {
       ]);
     }),
   );
-  it.effect("flags a changed library principle in the rules directory", () =>
+  it.effect("flags a changed library principle", () =>
     Effect.gen(function* check() {
-      const added = { ...BEFORE, ".claude/rules/principles/effect.md": "Use Effect.fn.\n" };
+      const added = { ...BEFORE, "libs/effect-kit/.claude/rules/principle.md": "Use Effect.fn.\n" };
       expect(yield* reportedFor(added, "docs: add a library principle")).toStrictEqual([
-        ".claude/rules/principles/effect.md owner-principle-changed",
+        "libs/effect-kit/.claude/rules/principle.md owner-principle-changed",
       ]);
     }),
   );
