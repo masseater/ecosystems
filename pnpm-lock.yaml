@@ -268,11 +268,11 @@ catalogs:
       specifier: 1100.2.13
       version: 1100.2.13
     '@r_masseater/oxlint-typed-rules':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.7.1
+      version: 0.7.1
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.27.3
-      version: 0.27.3
+      specifier: 0.27.4
+      version: 0.27.4
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -851,7 +851,7 @@ importers:
     devDependencies:
       '@alchemy.run/cloudflare':
         specifier: catalog:stack
-        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)
+        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
       '@bufbuild/buf':
         specifier: 'catalog:'
         version: 1.75.0
@@ -864,6 +864,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@effect/platform-node-shared':
+        specifier: 'catalog:'
+        version: 4.2.0(effect@4.2.0)
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)(vitest@5.1.1)
@@ -908,7 +911,7 @@ importers:
         version: 19.3.3
       alchemy:
         specifier: catalog:stack
-        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0)
+        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect:
         specifier: catalog:stack
         version: 4.2.0
@@ -974,7 +977,7 @@ importers:
         version: link:../oxlint-plugin-decision
       '@r_masseater/oxlint-typed-rules':
         specifier: 'catalog:'
-        version: 0.7.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)
+        version: 0.7.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
@@ -1071,7 +1074,7 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@textlint/kernel':
         specifier: 'catalog:'
         version: 16.1.3(supports-color@10.2.2)
@@ -1171,7 +1174,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1357,7 +1360,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1571,7 +1574,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -3784,8 +3787,8 @@ packages:
       yauzl:
         optional: true
 
-  '@r_masseater/oxlint-typed-rules@0.7.0':
-    resolution: {integrity: sha512-1NwHCZoTvC/V+VRi9iMHtmr5/D/n70E5DpGT5XJvYS5PBYimam4uL+rqpvqGwn5+VWcqqSbw7J2U9pp9Le5rRw==}
+  '@r_masseater/oxlint-typed-rules@0.7.1':
+    resolution: {integrity: sha512-ggo0LKayiENrmERiRg9FQkjIdCmFicWO4FJt0r81AqFJc4dSxCaMKWyjj0hI/nIMvJjlt5ItGtnUu7ZWr8goQA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@effect/platform-node': ^4.1.0
@@ -3795,8 +3798,8 @@ packages:
       '@effect/platform-node':
         optional: true
 
-  '@r_masseater/vite-plus-adopt@0.27.3':
-    resolution: {integrity: sha512-KLzx+W++GDWkIwx7XEFpt59H2lsMCejhMcihNlDnr//zqzMx3DIDOLUByFZvP1F5RubhgPRwxMOtQ/8ow0iuPQ==}
+  '@r_masseater/vite-plus-adopt@0.27.4':
+    resolution: {integrity: sha512-1Qm1D5qw3Lx0AkbHqL0JTatMJOwrxN8E9hgM5pWXOwMt5Q6OuYzrPrm6NQ2StTvhKenXtCu6N15+SH+JcCNgOA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -8300,16 +8303,9 @@ packages:
   vscode-css-languageservice@6.3.10:
     resolution: {integrity: sha512-eq5N9Er3fC4vA9zd9EFhyBG90wtCCuXgRSpAndaOgXMh1Wgep5lBgRIeDgjZBW9pa+332yC9+49cZMW8jcL3MA==}
 
-  vscode-jsonrpc@10.0.1:
-    resolution: {integrity: sha512-fGdu32Sp4GeSQ2twML46WPMB6cFfIJ4Vdx1K5s/WPzUYdShVPCGKscYltn5hiNz748xKNJdBHgocAvuN48tLGw==}
-    engines: {node: '>=14.17.0'}
-
   vscode-jsonrpc@10.0.2:
     resolution: {integrity: sha512-U6K7wa1t8jTZf7eoHJLKSNdHE0oi9r/+/4TSXWPSLQ2FSQVMYLR5TvzQHrYjwW/lLjq0eTm+pi8vWz4jSV7o4w==}
     engines: {node: '>=14.17.0'}
-
-  vscode-languageserver-protocol@3.18.6:
-    resolution: {integrity: sha512-Ocoa4g/vyB66ZFkIKApV8/FTjQ+EYeOVDkq/nzw9SmfX+L6Ikl5KtL5AjmSAQ7nhqfud1ojiVuy+drHdvAlgUg==}
 
   vscode-languageserver-protocol@3.18.7:
     resolution: {integrity: sha512-5oItSZDTTehe0zXzwJCFUMso6RfUb2FWVTFfQxAesV3nTbkY1hjW3O6q8872M9TACEXFcALaU5xU37sGudYI8g==}
@@ -8404,18 +8400,6 @@ packages:
   write-file-atomic@7.0.1:
     resolution: {integrity: sha512-OTIk8iR8/aCRWBqvxrzxR0hgxWpnYBblY1S5hDWBQfk/VFmJwzmJgQFN3WsoUKHISv2eAwe+PpbUzyL1CKTLXg==}
     engines: {node: ^20.17.0 || >=22.9.0}
-
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
 
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
@@ -8523,10 +8507,10 @@ packages:
 
 snapshots:
 
-  '@alchemy.run/acme@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/acme@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
       '@distilled.cloud/acme': 1.0.0-rc.20(effect@4.2.0)
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0)
+      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
 
   '@alchemy.run/cloudflare-runtime@2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(rolldown@1.2.16)':
@@ -8551,19 +8535,19 @@ snapshots:
       - '@types/node'
       - proxy-agent
 
-  '@alchemy.run/cloudflare@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/cloudflare@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      '@alchemy.run/acme': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)
+      '@alchemy.run/acme': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(rolldown@1.2.16)
-      '@alchemy.run/docker': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)
-      '@alchemy.run/sql': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)
+      '@alchemy.run/docker': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
+      '@alchemy.run/sql': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
       '@distilled.cloud/aws': 1.0.0-rc.20(effect@4.2.0)
       '@distilled.cloud/aws4signer': 1.0.0-rc.20(effect@4.2.0)
       '@distilled.cloud/cloudflare': 1.0.0-rc.20(effect@4.2.0)
       '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
       '@distilled.cloud/iceberg': 1.0.0-rc.20(effect@4.2.0)
       '@effect/sql-d1': 4.1.7(effect@4.2.0)
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0)
+      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
       pathe: 2.0.3
       picomatch: 4.0.7
@@ -8581,9 +8565,9 @@ snapshots:
       - pg
       - proxy-agent
 
-  '@alchemy.run/docker@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/docker@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0)
+      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
       rolldown: 1.2.16
 
@@ -8596,9 +8580,9 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@alchemy.run/sql@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/sql@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0)
+      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
 
   '@andrewbranch/untar.js@1.0.4': {}
@@ -10453,14 +10437,14 @@ snapshots:
     optionalDependencies:
       yauzl: 3.4.0
 
-  '@r_masseater/oxlint-typed-rules@0.7.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)':
+  '@r_masseater/oxlint-typed-rules@0.7.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)':
     dependencies:
       effect: 4.2.0
       tsrs: 7.1.0-beta.tsrs5
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
 
-  '@r_masseater/vite-plus-adopt@0.27.3(12b560449772fc2d47c45bead9498aee)':
+  '@r_masseater/vite-plus-adopt@0.27.4(12b560449772fc2d47c45bead9498aee)':
     dependencies:
       '@commitlint/format': 21.3.0
       '@commitlint/lint': 21.3.0
@@ -11630,7 +11614,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-preview@5.1.1)(@vitest/ui@5.1.1)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -11803,7 +11787,7 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.0):
+  alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1):
     dependencies:
       '@alchemy.run/node-utils': 2.0.0-beta.87
       '@alchemy.run/sigil': 0.1.0-alpha.4(@types/react@19.3.3)
@@ -11818,7 +11802,7 @@ snapshots:
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
       vite: '@voidzero-dev/vite-plus-core@8.3.8001(patch_hash=93e333b0e71ff70fe6c54bcc00897054bd80f3445886620b148f90cc6c55054c)(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@types/react'
       - react-devtools-core
@@ -13421,7 +13405,7 @@ snapshots:
       chevrotain: 13.2.0
       chevrotain-allstar: 0.5.0(chevrotain@13.2.0)
       vscode-languageserver: 11.0.2
-      vscode-languageserver-protocol: 3.18.6
+      vscode-languageserver-protocol: 3.18.7
       vscode-languageserver-textdocument: 1.0.15
       vscode-languageserver-types: 3.18.6
       vscode-uri: 3.1.0
@@ -15373,7 +15357,7 @@ snapshots:
 
   ts-content-mapper@0.1.1:
     dependencies:
-      vscode-jsonrpc: 10.0.1
+      vscode-jsonrpc: 10.0.2
 
   ts-pattern@5.9.2: {}
 
@@ -15749,14 +15733,7 @@ snapshots:
       vscode-languageserver-types: 3.17.5
       vscode-uri: 3.2.0
 
-  vscode-jsonrpc@10.0.1: {}
-
   vscode-jsonrpc@10.0.2: {}
-
-  vscode-languageserver-protocol@3.18.6:
-    dependencies:
-      vscode-jsonrpc: 10.0.1
-      vscode-languageserver-types: 3.18.6
 
   vscode-languageserver-protocol@3.18.7:
     dependencies:
@@ -15866,8 +15843,6 @@ snapshots:
   write-file-atomic@7.0.1:
     dependencies:
       signal-exit: 4.1.0
-
-  ws@8.23.0: {}
 
   ws@8.23.1: {}
 
