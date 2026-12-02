@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import type { UserConfig } from "vite-plus";
 
 import { DERIVATION_READS, cargoInputs } from "#/features/derive-cargo-inputs/index.ts";
@@ -73,5 +74,9 @@ export const ADDON_TEST = {
   cache: { input: [...ADDON_LOCKED] },
 } as const satisfies AddonTasks[string];
 
-export const addonTasks = async ({ directory, ...source }: AddonTaskOptions): Promise<AddonTasks> =>
-  addonTasksOf({ ...source, inputs: await cargoInputs({ directory }) });
+export const addonTasks = ({ directory, ...source }: AddonTaskOptions): Promise<AddonTasks> =>
+  Effect.runPromise(
+    Effect.promise(() => cargoInputs({ directory })).pipe(
+      Effect.map((inputs) => addonTasksOf({ ...source, inputs })),
+    ),
+  );

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ADDON_TEST, addonTasksOf } from "./addon-tasks.ts";
 
-const INPUTS = ["native/core/src/**"];
+const INPUTS = [{ pattern: "native/core/src/**", base: "workspace" }] as const;
 
 describe("addon tasks", () => {
   it("checks, tests and builds the core and node crates of the addon", () => {
