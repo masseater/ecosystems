@@ -108,21 +108,6 @@ The agent skills below describe every subpath in full: its API, the failures it 
 
 The package ships agent skills in `skills/`, one per library. Add `permissions: { "@r_masseater/masseater-utils": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
 
-| Skill                       | Library           |
-| --------------------------- | ----------------- |
-| `add-scroll-chip-row`       | `skerm`           |
-| `read-hook-input`           | `plugin-kit`      |
-| `find-cache-folder`         | `plugin-kit`      |
-| `use-model-server`          | `model-server`    |
-| `run-effect-main`           | `node-main`       |
-| `write-actions-steps`       | `github-workflow` |
-| `import-custom-format`      | `mapped-import`   |
-| `read-node-ecosystem`       | `kestrion`        |
-| `assert-exported-telemetry` | `vitest-otlp`     |
-| `trace-workers`             | `workers-tracing` |
-| `name-stack-resources`      | `app-name`        |
-| `share-types-with-rust`     | `effect2rs`       |
-
 ## License
 
 [MIT](LICENSE)
