@@ -3,7 +3,6 @@ import { layer } from "@effect/vitest";
 import { Array as Arr, Effect, Layer, pipe } from "effect";
 import { describe, expect, it as plain } from "vite-plus/test";
 
-import { modDirectoriesOf } from "#/entities/workspace/index.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
@@ -60,15 +59,9 @@ describe("bundledEntries", () => {
             "skills/pages/scripts/build.ts",
             "README.md",
           ],
-          modDirectoriesOf('{ "modules": ["./register.tsx"] }'),
+          ["hooks/"],
         ),
       ).toStrictEqual(["related/hook.ts", "skills/pages/scripts/build.ts"]);
     },
   );
-
-  plain("keeps every source when the hooks file lists no modules", () => {
-    expect(modDirectoriesOf('{ "hooks": {} }')).toStrictEqual([]);
-    expect(modDirectoriesOf("not json")).toStrictEqual([]);
-    expect(modDirectoriesOf('{ "modules": ["./mod/register.tsx"] }')).toStrictEqual(["hooks/mod/"]);
-  });
 });

@@ -87,13 +87,11 @@ const underAny =
 /** @internal */
 export const bundledEntries = (
   names: readonly string[],
-  modDirectories: readonly string[],
+  mods: readonly string[],
 ): readonly string[] =>
   pipe(
     names,
-    Arr.filter(
-      (name) => SOURCE_FILE.test(name) && !TEST_FILE.test(name) && !underAny(modDirectories)(name),
-    ),
+    Arr.filter((name) => SOURCE_FILE.test(name) && !TEST_FILE.test(name) && !underAny(mods)(name)),
   );
 
 const copied = Effect.fn("copied")(function* copied(
