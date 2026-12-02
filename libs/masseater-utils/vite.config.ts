@@ -57,6 +57,8 @@ export default defineConfig({
         "vitest-otlp-semconv": "src/app/vitest-otlp-semconv.ts",
         "vitest-otlp-workers": "src/app/vitest-otlp-workers.ts",
         "vitest-otlp-collector-files": "src/app/vitest-otlp-collector-files.ts",
+        "usage-meter": "src/app/usage-meter.ts",
+        "usage-meter-report": "src/app/usage-meter-report.ts",
       },
       platform: "node",
       publint: { strict: true },

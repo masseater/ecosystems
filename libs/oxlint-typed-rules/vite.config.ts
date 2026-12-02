@@ -270,8 +270,8 @@ export default defineConfig({
     plugins: [typescriptDefault],
     alias: shims,
     deps: {
-      alwaysBundle: [/^(?!effect(?:\/|$)|tsrs\/)/u],
-      neverBundle: [/^(?:effect(?:\/|$)|tsrs\/)/u],
+      alwaysBundle: [/^(?!effect(?:\/|$)|tsrs\/|@effect\/platform-node(?:\/|$))/u],
+      neverBundle: [/^(?:effect(?:\/|$)|tsrs\/|@effect\/platform-node(?:\/|$))/u],
     },
     dts: { generator: "oxc" },
     publint: { strict: true },
