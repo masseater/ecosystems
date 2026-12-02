@@ -1,6 +1,7 @@
 import { TextlintKernelDescriptor } from "@textlint/kernel";
+import type { TextlintKernelPlugin } from "@textlint/kernel";
 import type { TextlintMessage } from "@textlint/types";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, String as Str, pipe } from "effect";
 import { createLinter } from "textlint";
 import { loadBuiltinPlugins } from "textlint/lib/src/loader/TextlintrcLoader.js";
 import { describe, expect, test } from "vite-plus/test";
@@ -8,28 +9,47 @@ import { describe, expect, test } from "vite-plus/test";
 import { noTaigendome } from "./no-taigendome.ts";
 
 const MARKDOWN = "doc.md";
+const SLIDE = "slide.tsx";
+const MARKDOWN_PLUGIN = "@textlint/textlint-plugin-markdown";
 const SECOND_PARAGRAPH_LINE = 3;
+const readsSlides = (plugin: TextlintKernelPlugin): TextlintKernelPlugin => {
+  if (plugin.pluginId !== MARKDOWN_PLUGIN) {
+    return plugin;
+  }
+  return { ...plugin, options: { extensions: [".tsx"] } };
+};
+
+const pluginsOf = (
+  builtIn: Awaited<ReturnType<typeof loadBuiltinPlugins>>,
+): readonly TextlintKernelPlugin[] =>
+  pipe(builtIn.toKernelOptions().plugins ?? [], Arr.map(readsSlides));
+
 const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   createLinter({
     descriptor: new TextlintKernelDescriptor({
       rules: [{ ruleId: "no-taigendome", rule: noTaigendome, options: true }],
       filterRules: [],
-      plugins: builtIn.toKernelOptions().plugins ?? [],
+      plugins: [...pluginsOf(builtIn)],
     }),
   }),
 );
 
-const messagesOf = (text: string): Effect.Effect<readonly TextlintMessage[]> =>
+const messagesOf = (
+  text: string,
+  filePath: string = MARKDOWN,
+): Effect.Effect<readonly TextlintMessage[]> =>
   linter.pipe(
-    Effect.flatMap((loaded) => Effect.promise(() => loaded.lintText(text, MARKDOWN))),
+    Effect.flatMap((loaded) => Effect.promise(() => loaded.lintText(text, filePath))),
     Effect.map((result) => result.messages),
   );
+
+const isTopicMessage = Str.includes("短い主題");
 
 const check = <Value>(found: Effect.Effect<Value>, assert: (value: Value) => void): Promise<void> =>
   Effect.runPromise(found.pipe(Effect.map(assert)));
 
-const textsOf = (text: string): Effect.Effect<readonly string[]> =>
-  messagesOf(text).pipe(
+const textsOf = (text: string, filePath?: string): Effect.Effect<readonly string[]> =>
+  messagesOf(text, filePath).pipe(
     Effect.map((messages) =>
       pipe(
         messages,
@@ -85,4 +105,26 @@ describe("no-taigendome", () => {
         ),
       ).toStrictEqual([SECOND_PARAGRAPH_LINE]);
     }));
+});
+
+describe("no-taigendome on a slide", () => {
+  test.each([["人は、考える。\n"], ["厚生労働省は、偽装請負を説明した。\n"]])(
+    "flags the short topic lead of %j",
+    (text) =>
+      check(textsOf(text, SLIDE), (messages) => {
+        expect(messages).not.toStrictEqual([]);
+        expect(pipe(messages, Arr.every(isTopicMessage))).toBe(true);
+      }),
+  );
+
+  test.each([
+    ["厚生労働省「偽装請負とは、どのようなことをいいますか」\n"],
+    ["「日米同盟は、我が国の外交・安全保障の基軸です」\n"],
+    ["> 人手不足は、人口減少社会の最大の課題です。\n"],
+    ["> 物価上昇率は、現在、G7の中で最も低い。ボトルネック、人のやり取り。\n"],
+  ])("leaves the quotation %j alone", (text) =>
+    check(textsOf(text, SLIDE), (messages) => {
+      expect(messages).toStrictEqual([]);
+    }),
+  );
 });
