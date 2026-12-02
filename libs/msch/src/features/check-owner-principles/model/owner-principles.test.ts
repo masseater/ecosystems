@@ -73,6 +73,15 @@ layer(fixtureLayer)("owner principles", (it) => {
       );
     }),
   );
+  it.effect("leaves the methods beside a principle to agents", () =>
+    Effect.gen(function* check() {
+      const added = {
+        ...BEFORE,
+        "plugins/style/skills/principle-measure/usecases/trace.md": "Trace.\n",
+      };
+      expect(yield* reportedFor(added, "docs: add a method")).toStrictEqual([]);
+    }),
+  );
   it.effect("leaves skills that are not principles alone", () =>
     Effect.gen(function* check() {
       const edited = { ...BEFORE, [OTHER]: "Write tersely.\n" };
