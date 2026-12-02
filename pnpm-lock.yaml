@@ -706,13 +706,13 @@ importers:
 
   libs/h56m:
     dependencies:
-      '@effect/platform-node':
-        specifier: 'catalog:'
-        version: 4.1.7(effect@4.1.7)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/masseater-utils':
         specifier: workspace:*
         version: link:../masseater-utils
     devDependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.1.7(effect@4.1.7)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.1.7(effect@4.1.7)(vitest@5.1.1)
