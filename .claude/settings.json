@@ -13,13 +13,6 @@
   },
   "enabledMcpjsonServers": ["fallow"],
   "extraKnownMarketplaces": {
-    "cc-jev-teacher": {
-      "source": {
-        "source": "github",
-        "repo": "masseater/cc-jev-teacher",
-        "ref": "3b20a3b088a9b183a84fe9bddadb620c0f7da93d"
-      }
-    },
     "masseater-dev": {
       "source": {
         "source": "github",
@@ -34,7 +27,7 @@
     }
   },
   "enabledPlugins": {
-    "cc-jev-teacher@cc-jev-teacher": true,
+    "cc-jev-teacher@masseater": true,
     "kogane@masseater-dev": true,
     "watashi@masseater-dev": true,
     "repo-gates@masseater": true,
