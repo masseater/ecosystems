@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/tako",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Draws infographics from a few lines of Typst: parts for the six kinds of element, flows, a hero number and bars, laid out automatically in light and dark.",
   "keywords": [
     "diagram",
@@ -53,18 +53,19 @@
     "provenance": true
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:",
     "@material-symbols/svg-400": "catalog:",
     "@myriaddreamin/typst-ts-node-compiler": "catalog:",
     "@r_masseater/masseater-utils": "workspace:*"
   },
   "devDependencies": {
+    "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
+    "@effect/platform-node": "^4.1.0",
     "effect": "^4.1.0"
   },
   "engines": {

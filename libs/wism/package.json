@@ -69,10 +69,10 @@
     "provenance": true
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:",
     "@r_masseater/masseater-utils": "workspace:*"
   },
   "devDependencies": {
+    "@effect/platform-node": "catalog:",
     "@masseater.dev/lint-host": "workspace:*",
     "@masseater.dev/path-kit": "workspace:*",
     "@types/node": "catalog:",
@@ -81,6 +81,7 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
+    "@effect/platform-node": "^4.1.0",
     "effect": "^4.1.0",
     "vite": "*",
     "vite-plus": ">=1.8.0"
