@@ -36,6 +36,7 @@ export const TEXT_IGNORES = [
 ];
 const ZENN_MARKDOWN = "zenn-markdown";
 const QUOTATION = String.raw`/「[^」]*」/`;
+const ELLIPSIS = "…";
 const SENTENCE_LENGTH = 120;
 const KANJI_RUN = 6;
 const PUBLIC_LINES = [
@@ -59,6 +60,7 @@ const builtRules = (
     "no-mix-dearu-desumasu": { preferInBody: style, preferInList: style },
     "max-kanji-continuous-len": { max: KANJI_RUN, allow: [...properNouns] },
     "no-exclamation-question-mark": { allow: [QUOTATION, ...properNouns] },
+    "ja-no-successive-word": { allow: [ELLIPSIS] },
   },
 });
 

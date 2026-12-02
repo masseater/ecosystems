@@ -36,3 +36,11 @@ describe("article stores", () => {
     expect(textlintOf({ articles: [] }).ignores).not.toContain(ARTICLES);
   });
 });
+
+describe("prose rules", () => {
+  it("accepts the two-character ellipsis 「……」 that Japanese typesetting uses", () => {
+    expect(textlintOf({ articles: [] }).rules).toMatchObject({
+      "preset-ja-technical-writing": { "ja-no-successive-word": { allow: ["…"] } },
+    });
+  });
+});
