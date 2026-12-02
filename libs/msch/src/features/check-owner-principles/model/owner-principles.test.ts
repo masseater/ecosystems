@@ -49,6 +49,14 @@ layer(fixtureLayer)("owner principles", (it) => {
       ]);
     }),
   );
+  it.effect("flags a changed library principle in the rules directory", () =>
+    Effect.gen(function* check() {
+      const added = { ...BEFORE, ".claude/rules/principles/effect.md": "Use Effect.fn.\n" };
+      expect(yield* reportedFor(added, "docs: add a library principle")).toStrictEqual([
+        ".claude/rules/principles/effect.md owner-principle-changed",
+      ]);
+    }),
+  );
   it.effect("accepts the change when a commit quotes the owner's words", () =>
     Effect.gen(function* check() {
       const reported = yield* reportedFor(
