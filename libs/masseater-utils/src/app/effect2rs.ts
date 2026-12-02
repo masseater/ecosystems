@@ -245,7 +245,7 @@ const syncOutputs = Effect.fn("effect2rs.syncOutputs")(function* syncOutputs(
   yield* Effect.forEach(outputs, writeRust, { concurrency: 1, discard: true });
 });
 
-type SyncFailure = StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed;
+export type SyncFailure = StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed;
 
 export const syncRust = (
   outputs: readonly RustOutput[],
