@@ -57,9 +57,10 @@ export const addonTasks = ({
     dependsOn: ["native", { task: "build", from: "dependencies" }],
     cache: { input: [...locked] },
   },
-  test: {
-    command: "vp test run",
-    dependsOn: ["native", "cargo-test"],
-    cache: { input: [...locked] },
-  },
+});
+
+export const addonTest = (locked: readonly CacheInput[]): Tasks[string] => ({
+  command: "vp test run",
+  dependsOn: ["native", "cargo-test"],
+  cache: { input: [...locked] },
 });

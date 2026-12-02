@@ -1,4 +1,4 @@
-import { addonTasks } from "@masseater.dev/lint-host/vite";
+import { addonTasks, addonTest } from "@masseater.dev/lint-host/vite";
 import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
 import { DERIVATION_READS, cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { library } from "@r_masseater/msch/library";
@@ -29,6 +29,7 @@ export default defineConfig({
         locked: [...LOCKED.input, ...DERIVATION_READS],
         untrackedEnv: DOWNLOAD_ENV,
       }),
+      test: addonTest([...LOCKED.input, ...DERIVATION_READS]),
     },
   },
   pack: await library({ directory: import.meta.dirname }),
