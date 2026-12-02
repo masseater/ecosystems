@@ -45,10 +45,6 @@ export default defineConfig({
     dts: true,
     groups: [
       {
-        subpaths: ["./plugin-kit"],
-        deps: { alwaysBundle: [/^effect(?:\/|$)/u] },
-      },
-      {
         subpaths: ["./model-server", "./model-server/process"],
         deps: { alwaysBundle: [/^effect(?:\/|$)/u, /^@effect\//u] },
       },
