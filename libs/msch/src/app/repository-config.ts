@@ -16,13 +16,12 @@ import { fu4Of } from "#/features/guard-workflows/index.ts";
 import type { AddedRulesValue } from "#/shared/lib/added-rules.ts";
 
 import { dependencyRulesOf } from "./repository-dependencies.ts";
-
-export { PLUGIN_DEPENDENCIES } from "./repository-dependencies.ts";
 import { tasksOf } from "./repository-tasks.ts";
 import type { CargoInputs, UsageOptions } from "./repository-tasks.ts";
 import { secretsOf, textlintOf } from "./repository-text.ts";
 import type { TextOptions } from "./repository-text.ts";
 
+export { PLUGIN_DEPENDENCIES } from "./repository-dependencies.ts";
 export { secretsOf } from "./repository-text.ts";
 
 export interface AddedOverride {

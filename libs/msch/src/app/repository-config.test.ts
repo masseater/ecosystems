@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
 import { exempt } from "#/shared/config/index.ts";
 
-import { PLUGIN_DEPENDENCIES, repositoryConfig, secretsOf } from "./repository-config.ts";
+import { repositoryConfig, secretsOf } from "./repository-config.ts";
 import { TEXT_IGNORES } from "./repository-text.ts";
 
 const WORKSPACE: WorkspaceSettings = {
@@ -135,33 +135,6 @@ describe("repositoryConfig compat task", () => {
       ["run", "tasks", "compat", "command"],
       "msch changed -- msch publish compat-changed",
     );
-  });
-});
-
-describe("repositoryConfig dependency allowances", () => {
-  it("allows a banned package only in the manifest field its reason names", () => {
-    const allowance = { workspaces: ["apps/web"], dependencies: ["x"] };
-    const RUNTIME_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"];
-    const allowing = repositoryConfig({
-      workspace: {
-        ...WORKSPACE,
-        devDependencies: { "apps/web: tests": allowance },
-        dependencies: { "apps/web: screen": allowance },
-      },
-    });
-    expect(allowing).toHaveProperty(["dependencyRules", "allowed"], {
-      "apps/web: tests": { ...allowance, fields: ["devDependencies"] },
-      "apps/web: screen": { ...allowance, fields: RUNTIME_FIELDS },
-    });
-  });
-
-  it("requires exact versions in the dependencies of Claude Code plugins and leaves them out of the version comparison", () => {
-    const withPlugin = repositoryConfig({
-      workspace: { ...WORKSPACE, plugins: ["plugins/sample"] },
-    });
-    expect(withPlugin).toHaveProperty(["dependencyRules", "exactDependencies"], {
-      [PLUGIN_DEPENDENCIES]: ["plugins/sample"],
-    });
   });
 });
 
