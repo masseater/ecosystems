@@ -16,7 +16,8 @@ const NODE_MODULES = "node_modules";
 
 type Peers = Readonly<Record<string, string>>;
 
-interface Requirement {
+/** @internal */
+export interface Requirement {
   readonly listed: string;
   readonly via: Option.Option<string>;
   readonly peer: string;
