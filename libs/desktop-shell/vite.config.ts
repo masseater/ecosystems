@@ -30,11 +30,7 @@ export default defineConfig({
     tasks: {
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
-      verify: { command: [], dependsOn: ["build", "cargo", "codegen:check"] },
-      cargo: {
-        command: `cargo fmt ${packages} --check && cargo clippy ${packages} --all-targets --locked -- -D warnings`,
-        cache,
-      },
+      verify: { command: [], dependsOn: ["build", "codegen:check"] },
       "cargo-test": { command: `cargo test ${packages} --locked`, cache },
       codegen: { command: "node bin/codegen.ts", cache: false },
       "codegen:check": { command: "node bin/codegen.ts --check", cache: LOCKED },

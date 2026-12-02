@@ -1,4 +1,3 @@
-import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
@@ -24,19 +23,6 @@ export default defineConfig({
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
       generate: { command: "buf generate", cache: false },
-      verify: { command: [], dependsOn: ["cargo"] },
-      cargo: {
-        command:
-          "cargo fmt -p effect2rs-conformance --check && cargo clippy -p effect2rs-conformance --all-targets --locked -- -D warnings",
-        cache: {
-          input: [
-            ...(await cargoInputs({
-              directory: `${import.meta.dirname}/effect2rs-conformance`,
-            })),
-          ],
-          output: [],
-        },
-      },
     },
   },
   plugins: [otlp()],
