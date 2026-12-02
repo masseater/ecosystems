@@ -21,6 +21,7 @@ import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.suppor
 import { sendUsage } from "./usage-command.ts";
 
 const UNAVAILABLE = 503;
+const UNAUTHORIZED = 401;
 const FIRST_CALLS = 2;
 const SECOND_CALLS = 3;
 const SPOOL_FILES = 2;
@@ -54,6 +55,8 @@ const textOf = (body: HttpBody.HttpBody): string =>
 const accepted = (): Response => new Response("{}");
 
 const unavailable = (): Response => new Response("", { status: UNAVAILABLE });
+
+const refused = (): Response => new Response("", { status: UNAUTHORIZED });
 
 const sentFrom = Effect.fn("sentFrom")(function* sentFrom(
   respond: () => Response,
@@ -115,10 +118,22 @@ layer(Layer.mergeAll(fixtureLayer, nodeServicesLayer))("msch usage", (it) => {
     }),
   );
 
-  it.effect("drops the counters without sending when the key is not set", () =>
-    Effect.gen(function* drops() {
+  it.effect("sends without a key so that a proxy can add it", () =>
+    Effect.gen(function* sendsBare() {
       const { sent, left } = yield* sentFrom(accepted, {});
-      expect(sent).toStrictEqual([]);
+      expect(
+        pipe(
+          sent,
+          Arr.map(({ authorization }) => authorization),
+        ),
+      ).toStrictEqual([""]);
+      expect(left).toStrictEqual([]);
+    }),
+  );
+
+  it.effect("drops the counters when the endpoint refuses the key", () =>
+    Effect.gen(function* drops() {
+      const { left } = yield* sentFrom(refused, {});
       expect(left).toStrictEqual([]);
     }),
   );

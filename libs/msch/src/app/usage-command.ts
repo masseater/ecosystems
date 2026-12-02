@@ -18,7 +18,7 @@ import {
   pipe,
 } from "effect";
 import { Command, Flag } from "effect/cli";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import { HttpClient, HttpClientRequest } from "effect/http";
 
 import { USAGE_SPOOL } from "#/shared/config/index.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
@@ -27,6 +27,18 @@ import { ownRepository } from "./callers-command.ts";
 
 /** @msch usage-metrics-path */
 const METRICS_PATH = "/v1/metrics";
+
+/** @msch http-unauthorized */
+const UNAUTHORIZED = 401;
+
+/** @msch http-forbidden */
+const FORBIDDEN = 403;
+
+/** @msch http-success-from */
+const OK_FROM = 200;
+
+/** @msch http-success-below */
+const OK_BELOW = 300;
 
 /** @msch usage-service-name */
 const SERVICE_NAME = "msch";
@@ -56,17 +68,25 @@ const removed = (files: readonly string[]): Effect.Effect<void, never, FileSyste
     ),
   );
 
+const withKey = (
+  key: Option.Option<Redacted.Redacted>,
+): ((request: HttpClientRequest.HttpClientRequest) => HttpClientRequest.HttpClientRequest) =>
+  Option.match(key, {
+    onNone: () => (request: HttpClientRequest.HttpClientRequest) => request,
+    onSome: (value) => HttpClientRequest.bearerToken(Redacted.value(value)),
+  });
+
 const posted = Effect.fn("posted")(function* posted(input: {
   readonly endpoint: string;
-  readonly key: Redacted.Redacted;
+  readonly key: Option.Option<Redacted.Redacted>;
   readonly body: unknown;
 }) {
   const client = yield* HttpClient.HttpClient;
   const request = yield* HttpClientRequest.post(`${input.endpoint}${METRICS_PATH}`).pipe(
-    HttpClientRequest.bearerToken(Redacted.value(input.key)),
+    withKey(input.key),
     HttpClientRequest.bodyJson(input.body),
   );
-  return yield* client.execute(request).pipe(Effect.flatMap(HttpClientResponse.filterStatusOk));
+  return yield* client.execute(request);
 });
 
 /** @internal */
@@ -101,6 +121,26 @@ const bodyOf = Effect.fn("bodyOf")(function* bodyOf(tallies: readonly Tally[]) {
   })(tallies);
 });
 
+const isRefused = (status: number): boolean => status === UNAUTHORIZED || status === FORBIDDEN;
+
+const answered = (
+  target: Target,
+  files: readonly string[],
+  status: number,
+): Effect.Effect<void, never, FileSystem.FileSystem> => {
+  if (status >= OK_FROM && status < OK_BELOW) {
+    return removed(files);
+  }
+  if (isRefused(status)) {
+    return Console.error(
+      `msch usage: the endpoint refused the counters (${String(status)}), so the ${CALLS_METRIC} counters of this run were dropped. Set ${target.apiKeyEnv} or let the proxy add the key.`,
+    ).pipe(Effect.andThen(removed(files)));
+  }
+  return Console.error(
+    `msch usage: the endpoint answered ${String(status)}, so the counters stay in the spool for the next run.`,
+  );
+};
+
 const sentOrKept = Effect.fn("sentOrKept")(function* sentOrKept(
   target: Target,
   files: readonly string[],
@@ -109,22 +149,14 @@ const sentOrKept = Effect.fn("sentOrKept")(function* sentOrKept(
   const key = yield* Config.option(Config.Redacted(target.apiKeyEnv)).pipe(
     Effect.orElseSucceed(() => Option.none<Redacted.Redacted>()),
   );
-  if (Option.isNone(key)) {
-    yield* Console.error(
-      `msch usage: ${target.apiKeyEnv} is not set, so the ${CALLS_METRIC} counters of this run were dropped.`,
-    );
-    return yield* removed(files);
-  }
   const body = yield* bodyOf(tallies);
-  return yield* posted({ endpoint: target.endpoint, key: key.value, body }).pipe(
-    Effect.matchEffect({
-      onFailure: (error) =>
-        Console.error(
-          `msch usage: the counters stay in the spool for the next run: ${error.message}`,
-        ),
-      onSuccess: () => removed(files),
-    }),
-  );
+  const sent = yield* posted({ endpoint: target.endpoint, key, body }).pipe(Effect.option);
+  if (Option.isNone(sent)) {
+    return yield* Console.error(
+      "msch usage: the endpoint could not be reached, so the counters stay in the spool for the next run.",
+    );
+  }
+  return yield* answered(target, files, sent.value.status);
 });
 
 /** @internal */
