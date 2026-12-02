@@ -1,14 +1,61 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { Effect, FileSystem, Path, Stream } from "effect";
+import { Effect, FileSystem, Option, Path, Stream } from "effect";
 import { ChildProcess } from "effect/process";
-import { expect } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
-import { MSCH_VERIFY_COMMANDS } from "./repository-tasks.ts";
+import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
+
+import { MSCH_VERIFY_COMMANDS, tasksOf } from "./repository-tasks.ts";
+
+const WORKSPACE: WorkspaceSettings = {
+  lint: { overrides: [], shadcnUi: [], publicEntries: [], deployEntries: [], siteEntries: [] },
+  members: ["libs/kit"],
+  ignoredDirectories: [],
+  testProjects: ["libs/kit"],
+  tasks: { verify: [], test: [], native: [] },
+  devDependencies: {},
+  dependencies: {},
+  indexSkill: Option.none(),
+  articles: [],
+};
+
+const USAGE = { endpoint: "https://usage.example", apiKeyEnv: "USAGE_KEY" };
+
+describe("usage", () => {
+  it("leaves the checks unmetered and adds no usage task without usage", () => {
+    const tasks = tasksOf({ workspace: WORKSPACE, commands: {}, usage: Option.none() });
+    expect(tasks).not.toHaveProperty("usage");
+    expect(tasks).toHaveProperty("msch.command", "msch");
+  });
+
+  it("meters the checks and sends the counters after them when usage is set", () => {
+    const tasks = tasksOf({ workspace: WORKSPACE, commands: {}, usage: Option.some(USAGE) });
+    expect(tasks).toHaveProperty(
+      "msch.command",
+      'USAGE_METER_SPOOL="$PWD/node_modules/.cache/usage-meter" msch',
+    );
+    expect(tasks).toHaveProperty("usage", {
+      command: "msch usage --endpoint https://usage.example --api-key-env USAGE_KEY",
+      dependsOn: ["check", "msch"],
+      cache: false,
+    });
+    expect(tasks).toHaveProperty("verify.dependsOn", expect.arrayContaining(["usage"]));
+  });
+
+  it("sends without a key flag when the endpoint takes no key", () => {
+    const tasks = tasksOf({
+      workspace: WORKSPACE,
+      commands: {},
+      usage: Option.some({ endpoint: "https://usage.example" }),
+    });
+    expect(tasks).toHaveProperty("usage.command", "msch usage --endpoint https://usage.example");
+  });
+});
 
 const PASSED = 0;
 const FAILED = 1;
-const WORKSPACE = "overrides:\n  glob@<14.0.6: ^14.0.6 # exit: unused\n";
+const AUDIT_WORKSPACE = "overrides:\n  glob@<14.0.6: ^14.0.6 # exit: unused\n";
 const ADDED = "  ws@>=8.0.0 <8.23.0: ^8.23.0";
 const ADDED_LINE = `${ADDED}\n`;
 const AUDIT_TIMEOUT = 30_000;
@@ -27,7 +74,7 @@ const fixtureWith = Effect.fn("fixtureWith")(function* fixtureWith(added: string
   const bin = path.join(root, "bin");
   const repository = path.join(root, "repository");
   const files: readonly (readonly [string, string])[] = [
-    [path.join(repository, "pnpm-workspace.yaml"), WORKSPACE],
+    [path.join(repository, "pnpm-workspace.yaml"), AUDIT_WORKSPACE],
     [path.join(repository, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n"],
     [path.join(bin, "vp"), fakeVp(added)],
   ];
@@ -61,7 +108,7 @@ const auditWith = Effect.fn("auditWith")(function* auditWith(added: string) {
 
 const passesWhenAuditAddsNothing = Effect.gen(function* passesWhenAuditAddsNothing() {
   const run = yield* auditWith("");
-  expect(run).toStrictEqual({ stderr: "", status: PASSED, workspace: WORKSPACE });
+  expect(run).toStrictEqual({ stderr: "", status: PASSED, workspace: AUDIT_WORKSPACE });
 });
 
 const reportsOverridesWithExitConditions = Effect.gen(
@@ -69,13 +116,17 @@ const reportsOverridesWithExitConditions = Effect.gen(
     const run = yield* auditWith(ADDED_LINE);
     expect(run.status).toBe(FAILED);
     expect(run.stderr).toContain(`${ADDED} # exit: unused`);
-    expect(run.workspace).toBe(WORKSPACE);
+    expect(run.workspace).toBe(AUDIT_WORKSPACE);
   },
 );
 
-layer(nodeServicesLayer)("audit task", (it) => {
-  it.effect("passes when audit adds no override", () => passesWhenAuditAddsNothing, AUDIT_TIMEOUT);
-  it.effect(
+layer(nodeServicesLayer)("audit task", (audit) => {
+  audit.effect(
+    "passes when audit adds no override",
+    () => passesWhenAuditAddsNothing,
+    AUDIT_TIMEOUT,
+  );
+  audit.effect(
     "reports the overrides with exit conditions and leaves the repository unchanged",
     () => reportsOverridesWithExitConditions,
     AUDIT_TIMEOUT,
