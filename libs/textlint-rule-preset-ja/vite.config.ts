@@ -1,3 +1,4 @@
+import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { checkPackage, createPackageFromTarballData } from "@r_masseater/vite-plus-adopt/attw";
 import { defineConfig } from "vite-plus";
@@ -16,16 +17,13 @@ export default defineConfig({
       size: { command: "size-limit", dependsOn: ["build"] },
     },
   },
-  pack: {
-    entry: { index: "src/app/index.ts" },
-    platform: "node",
-    sourcemap: true,
+  pack: await library({
+    directory: import.meta.dirname,
     dts: true,
-    publint: { strict: true },
     attw: {
       module: { checkPackage, createPackageFromTarballData },
       profile: "esm-only",
       level: "error",
     },
-  },
+  }),
 });

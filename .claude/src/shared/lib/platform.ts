@@ -16,6 +16,7 @@ export class HookPlatform extends Context.Service<
     readonly readStdin: Effect.Effect<string>;
     readonly write: (sink: Sink, text: string) => Effect.Effect<void>;
     readonly exists: (file: string) => Effect.Effect<boolean>;
+    readonly readText: (file: string) => Effect.Effect<string>;
     readonly resolve: (...segments: readonly string[]) => string;
     readonly join: (...segments: readonly string[]) => string;
     readonly relative: (from: string, to: string) => string;

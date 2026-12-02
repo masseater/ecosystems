@@ -18,11 +18,11 @@ sources:
 
 The preset holds three textlint rules for masseater's Japanese writing.
 
-| Rule             | Reports                                                                                                                                                                                                           |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yomiyasu`       | Japanese that AI tends to write and people find hard to read, ported from yomiyasu                                                                                                                                |
-| `no-taigendome`  | A sentence that ends in a noun after a comma, such as 「ボトルネック、人のやり取り」. In JSX it also reports a comma right after a short topic, such as 「人は、」                                                |
-| `no-ni-aru-file` | A sentence that says where a topic is written with 「にある」 after a file, such as `詳細は foo.md にある`. A sentence whose subject is the file itself, such as `foo.ts の定義は bar.ts にある`, is not reported |
+| Rule             | Reports                                                                                                                                                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yomiyasu`       | Japanese that AI tends to write and people find hard to read, ported from yomiyasu                                                                                                                                                 |
+| `no-taigendome`  | A sentence that ends in a noun after a comma, such as 「ボトルネック、人のやり取り」. A quotation in 「」 or a work title in 『』 counts as one noun. In JSX it also reports a comma right after a short topic, such as 「人は、」 |
+| `no-ni-aru-file` | A sentence that says where a topic is written with 「にある」 after a file, such as `詳細は foo.md にある`. A sentence whose subject is the file itself, such as `foo.ts の定義は bar.ts にある`, is not reported                  |
 
 All three are on when the preset is enabled.
 
