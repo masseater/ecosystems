@@ -21,7 +21,8 @@ const failuresOf = (
   return writeStderr(`${message}\n`).pipe(Effect.as(ONE_FAILURE));
 };
 
-type VpaRun = ReturnType<typeof runVpa>;
+/** @internal */
+export type VpaRun = ReturnType<typeof runVpa>;
 
 /** @internal */
 export const toolChecks = (
