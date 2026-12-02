@@ -1,11 +1,7 @@
-import { addonTasks, addonTest } from "@masseater.dev/lint-host/vite";
 import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
-import { DERIVATION_READS, cargoInputs } from "@r_masseater/msch/cargo-inputs";
+import { ADDON_TEST, addonTasks } from "@r_masseater/msch/addon-tasks";
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
-
-const CARGO_INPUTS = await cargoInputs({ directory: import.meta.dirname });
 
 const DOWNLOAD_ENV = [
   "HTTPS_PROXY",
@@ -21,15 +17,13 @@ export default defineConfig({
   run: {
     tasks: {
       verify: { command: [], dependsOn: ["cargo", "build"] },
-      ...addonTasks({
-        command: "node bin/build-native.ts",
+      ...(await addonTasks({
+        directory: import.meta.dirname,
         crate: "y8",
         release: true,
-        inputs: CARGO_INPUTS,
-        locked: [...LOCKED.input, ...DERIVATION_READS],
         untrackedEnv: DOWNLOAD_ENV,
-      }),
-      test: addonTest([...LOCKED.input, ...DERIVATION_READS]),
+      })),
+      test: ADDON_TEST,
     },
   },
   pack: await library({ directory: import.meta.dirname }),

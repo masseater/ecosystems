@@ -19,7 +19,7 @@ const addon = loadAddon({
 ```
 
 `buildAddon` builds the addon from `bin/build-native.ts`, and `addonTasks` from
-`@masseater.dev/lint-host/vite` declares the `cargo`, `cargo-test`, `native` and `build` tasks around it from the crate name, and `addonTest` builds the `test` task that runs the addon tests after `cargo-test`. Keep `test` a literal key in the workspace's `vite.config.ts`, because the root reads that file without running it to find the tests `ci` runs.
+`addonTasks` from `@r_masseater/msch/addon-tasks` declares the `cargo`, `cargo-test`, `native` and `build` tasks around it from the crate name, and `ADDON_TEST` is the `test` task that runs the addon tests after `cargo-test`.
 Each workspace writes its own `test` task in its `vite.config.ts`, so that msch sees it and runs it in CI.
 
 ## Agent skills
