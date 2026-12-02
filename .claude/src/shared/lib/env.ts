@@ -123,6 +123,7 @@ const platformLayer = Layer.effect(
       readStdin: stdio.stdin.pipe(Stream.decodeText, Stream.mkString, Effect.orDie),
       write: (sink, text) => Stream.make(text).pipe(Stream.run(stdio[sink]()), Effect.orDie),
       exists: (file) => fs.exists(file).pipe(Effect.orDie),
+      readText: (file) => fs.readFileString(file).pipe(Effect.orElseSucceed(() => "")),
       resolve: (...segments) => path.resolve(...segments),
       join: (...segments) => path.join(...segments),
       relative: (from, to) => path.relative(from, to),
