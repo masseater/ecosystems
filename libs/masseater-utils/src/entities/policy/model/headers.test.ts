@@ -1,0 +1,96 @@
+import { Record as Rec } from "effect";
+import { describe, expect, test } from "vite-plus/test";
+
+import {
+  EMBEDDED_VIDEO_SOURCES,
+  SECURITY_HEADERS_EMBEDDING,
+  SERVER_PAGE_HEADERS,
+  contentSecurityPolicy,
+  serverPageHeaders,
+} from "#/entities/policy/model/headers.ts";
+
+describe("contentSecurityPolicy", () => {
+  test("font を渡すと、自分のオリジンに加えてその取得元から書体を読ませる", () => {
+    expect(
+      contentSecurityPolicy({ script: [], style: [], font: ["https://fonts.example"] }),
+    ).toContain("; font-src 'self' https://fonts.example; ");
+  });
+
+  test("font を渡さないと font-src を書かず、default-src に任せる", () => {
+    expect(contentSecurityPolicy({ script: [], style: [] })).not.toContain("font-src");
+  });
+});
+
+describe("contentSecurityPolicy の frame", () => {
+  test("frame を渡すと、その取得元だけを frame-src に許す", () => {
+    expect(
+      contentSecurityPolicy({ script: [], style: [], frame: ["https://player.example"] }),
+    ).toContain("; frame-src https://player.example; ");
+  });
+
+  test("frame を渡さないと frame-src を書かず、default-src に任せる", () => {
+    expect(contentSecurityPolicy({ script: [], style: [] })).not.toContain("frame-src");
+  });
+});
+
+describe("SECURITY_HEADERS_EMBEDDING", () => {
+  test("外部の動画プレイヤーを埋め込むページ用のヘッダーは COEP を付けない", () => {
+    expect(Rec.keys(SECURITY_HEADERS_EMBEDDING)).not.toContain("Cross-Origin-Embedder-Policy");
+    expect(SECURITY_HEADERS_EMBEDDING["Cross-Origin-Opener-Policy"]).toBe("same-origin");
+  });
+});
+
+describe("serverPageHeaders", () => {
+  test("ソースを渡さないと SERVER_PAGE_HEADERS と同じになる", () => {
+    expect(serverPageHeaders({})).toStrictEqual(SERVER_PAGE_HEADERS);
+  });
+
+  test("画像とフォントのソースを足しても COEP は credentialless のまま", () => {
+    const headers = serverPageHeaders({ image: ["https://i.example"], font: ["data:"] });
+    expect(headers["Content-Security-Policy"]).toContain(
+      "img-src 'self' data: blob: https://i.example",
+    );
+    expect(headers["Content-Security-Policy"]).toContain("font-src 'self' data:");
+    expect(headers["Cross-Origin-Embedder-Policy"]).toBe("credentialless");
+  });
+
+  test("YouTube と niconico の動画を埋め込むページは、そのプレイヤーとサムネイルを読み込める", () => {
+    const policy = serverPageHeaders(EMBEDDED_VIDEO_SOURCES)["Content-Security-Policy"];
+    expect(policy).toContain(
+      "frame-src https://embed.nicovideo.jp https://www.youtube-nocookie.com",
+    );
+    expect(policy).toContain("https://i.ytimg.com https://nicovideo.cdn.nimg.jp");
+  });
+
+  test("埋め込むフレームがあると frame-src を足し、埋め込みを妨げる COEP を外す", () => {
+    const headers = serverPageHeaders({ frame: ["https://embed.example"] });
+    expect(headers["Content-Security-Policy"]).toContain("frame-src https://embed.example");
+    expect(Rec.has(headers, "Cross-Origin-Embedder-Policy")).toBe(false);
+    expect(headers["Cross-Origin-Opener-Policy"]).toBe("same-origin");
+  });
+});
+
+describe("serverPageHeaders の report", () => {
+  test("report を渡すと、ブラウザの報告をその URL に送らせ、CSP 違反も同じ宛先に報告させる", () => {
+    const headers = serverPageHeaders({ report: "/_reports" });
+    expect(headers["Reporting-Endpoints"]).toBe('default="/_reports"');
+    expect(headers["Content-Security-Policy"]).toContain("; report-to default");
+  });
+
+  test("report を渡さないと報告先を書かない", () => {
+    expect(Rec.keys(serverPageHeaders({}))).not.toContain("Reporting-Endpoints");
+    expect(SERVER_PAGE_HEADERS["Content-Security-Policy"]).not.toContain("report-to");
+  });
+});
+
+describe("serverPageHeaders の投機的プリレンダ", () => {
+  test("規則のファイルをヘッダーで指し、方針にはインラインのキーワードを入れない", () => {
+    const headers = serverPageHeaders({ speculationRules: "/_speculation-rules" });
+    expect(headers).toHaveProperty("Speculation-Rules", '"/_speculation-rules"');
+    expect(headers["Content-Security-Policy"]).not.toContain("speculation");
+  });
+
+  test("規則のないページには規則のヘッダーを付けない", () => {
+    expect(serverPageHeaders({})).not.toHaveProperty("Speculation-Rules");
+  });
+});

@@ -59,13 +59,20 @@ const cacheOf = (remoteCache: string | undefined): SharedCache | true =>
 
 type Allowed = NonNullable<NonNullable<UserConfig["dependencyRules"]>["allowed"]>;
 
+const RUNTIME_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"] as const;
+
 const allowedIn = (
   allowances: WorkspaceSettings["devDependencies"],
-  field: "dependencies" | "devDependencies",
+  fields: readonly (
+    | "dependencies"
+    | "devDependencies"
+    | "peerDependencies"
+    | "optionalDependencies"
+  )[],
 ): Allowed =>
   pipe(
     allowances,
-    Rec.map(({ workspaces, dependencies }) => ({ workspaces, dependencies, fields: [field] })),
+    Rec.map(({ workspaces, dependencies }) => ({ workspaces, dependencies, fields: [...fields] })),
   );
 
 const COMMIT_CONVENTION = fileURLToPath(import.meta.resolve("@commitlint/config-conventional"));
@@ -115,8 +122,8 @@ export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
     commitlint: { extends: [COMMIT_CONVENTION] },
     dependencyRules: {
       allowed: {
-        ...allowedIn(workspace.devDependencies, "devDependencies"),
-        ...allowedIn(workspace.dependencies, "dependencies"),
+        ...allowedIn(workspace.devDependencies, ["devDependencies"]),
+        ...allowedIn(workspace.dependencies, RUNTIME_FIELDS),
       },
       banned: requiredStack,
       peerRanges: "intersect",

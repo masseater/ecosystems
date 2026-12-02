@@ -1,0 +1,162 @@
+{
+  "name": "@r_masseater/desktop-shell",
+  "version": "0.1.0",
+  "description": "What masseater's Tauri desktop apps share: the Rust shell crate, OpenTelemetry for the screens, Vite settings, the media-notes screens and the release commands bundle-collect, updater-feed and updater-key.",
+  "keywords": [
+    "desktop",
+    "effect",
+    "opentelemetry",
+    "react",
+    "tauri",
+    "vite-plus"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/desktop-shell#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/desktop-shell"
+  },
+  "bin": {
+    "bundle-collect": "./bin/bundle-collect.ts",
+    "updater-feed": "./bin/updater-feed.ts",
+    "updater-key": "./bin/updater-key.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./telemetry": "./src/app/telemetry.ts",
+    "./vite": "./src/app/tauri-vite.ts",
+    "./media-notes": "./src/app/media-notes.ts",
+    "./media-notes/protocol": "./src/app/media-notes-protocol.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "bundle-collect": "./dist/bundle-collect.mjs",
+      "updater-feed": "./dist/updater-feed.mjs",
+      "updater-key": "./dist/updater-key.mjs"
+    },
+    "exports": {
+      "./telemetry": "./dist/telemetry.mjs",
+      "./vite": "./dist/vite.mjs",
+      "./media-notes": "./dist/media-notes.mjs",
+      "./media-notes/protocol": "./dist/media-notes/protocol.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@r_masseater/masseater-utils": "workspace:*",
+    "effect": "catalog:stack"
+  },
+  "devDependencies": {
+    "@effect/atom-react": "catalog:stack",
+    "@effect/vitest": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/browser-instrumentation": "catalog:",
+    "@opentelemetry/browser-sdk": "catalog:",
+    "@opentelemetry/exporter-logs-otlp-http": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+    "@opentelemetry/sdk-logs": "catalog:",
+    "@opentelemetry/sdk-trace": "catalog:",
+    "@r_masseater/msch": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@tauri-apps/api": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/youtube": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "lucide-react": "catalog:",
+    "niconico-embed-player": "catalog:",
+    "radix-ui": "catalog:stack",
+    "react": "catalog:",
+    "tailwind-merge": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/atom-react": ">=4.2.0",
+    "@opentelemetry/api": ">=1.10.0",
+    "@opentelemetry/browser-instrumentation": ">=0.12.1",
+    "@opentelemetry/browser-sdk": ">=0.9.1",
+    "@opentelemetry/exporter-logs-otlp-http": ">=0.301.2",
+    "@opentelemetry/exporter-trace-otlp-http": ">=0.301.2",
+    "@opentelemetry/sdk-logs": ">=3.1.1",
+    "@opentelemetry/sdk-trace": ">=3.1.1",
+    "@r_masseater/msch": ">=0.117.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/api": "^2.13.0",
+    "@vitejs/plugin-react": ">=6.3.0",
+    "lucide-react": ">=1.83.0",
+    "niconico-embed-player": ">=0.1.2",
+    "react": "^19.3.1",
+    "vite-plus": "^1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@effect/atom-react": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "@opentelemetry/browser-instrumentation": {
+      "optional": true
+    },
+    "@opentelemetry/browser-sdk": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-logs-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-trace-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-logs": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-trace": {
+      "optional": true
+    },
+    "@r_masseater/msch": {
+      "optional": true
+    },
+    "@tailwindcss/vite": {
+      "optional": true
+    },
+    "@tauri-apps/api": {
+      "optional": true
+    },
+    "@vitejs/plugin-react": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "niconico-embed-player": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vite-plus": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}
