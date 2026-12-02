@@ -138,7 +138,7 @@ catalogs:
     fallow: 3.51.0
     fallow-type-aware: 3.51.0
     tsrs: 7.1.0-beta.tsrs5
-    typescript: 7.1.0-dev.20261128.1
+    typescript: 7.1.0-dev.20261129.1
     vite-plus: 1.8.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
