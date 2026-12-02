@@ -73,13 +73,17 @@ layer(fixtureLayer)("owner principles", (it) => {
       );
     }),
   );
-  it.effect("leaves the methods beside a principle to agents", () =>
+  it.effect("guards every file of a principle and of a principles plugin", () =>
     Effect.gen(function* check() {
       const added = {
         ...BEFORE,
         "plugins/style/skills/principle-measure/usecases/trace.md": "Trace.\n",
+        "plugins/style-principles/hooks/guard.ts": "export {};\n",
       };
-      expect(yield* reportedFor(added, "docs: add a method")).toStrictEqual([]);
+      expect(yield* reportedFor(added, "docs: add a method")).toStrictEqual([
+        "plugins/style-principles/hooks/guard.ts owner-principle-changed",
+        "plugins/style/skills/principle-measure/usecases/trace.md owner-principle-changed",
+      ]);
     }),
   );
   it.effect("leaves skills that are not principles alone", () =>
