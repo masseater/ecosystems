@@ -11,6 +11,7 @@ export const generated = [
   "**/.release-please-manifest.json",
   "**/*.d.*.ts",
   "**/src-tauri/gen/**",
+  "**/.claude-plugin/types/**",
 ];
 
 const checkerInputs = ["**/fixtures/**"];
