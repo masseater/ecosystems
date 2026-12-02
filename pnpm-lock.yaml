@@ -810,7 +810,7 @@ importers:
   libs/fu4:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
     devDependencies:
       '@effect/platform-node':
@@ -874,7 +874,7 @@ importers:
   libs/h56m:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
     devDependencies:
       '@effect/platform-node':
@@ -905,7 +905,7 @@ importers:
   libs/i68:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@r_masseater/song-format':
         specifier: workspace:*
@@ -948,7 +948,7 @@ importers:
         specifier: 'catalog:'
         version: 8.0.1
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@shikijs/rehype':
         specifier: 'catalog:'
@@ -1015,7 +1015,7 @@ importers:
   libs/lint-host:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
     devDependencies:
       '@effect/platform-node':
@@ -1208,7 +1208,7 @@ importers:
         specifier: workspace:*
         version: link:../fu4
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@r_masseater/oxlint-plugin-decision':
         specifier: workspace:*
@@ -1381,7 +1381,7 @@ importers:
         specifier: 'catalog:'
         version: 1.95.0
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@types/node':
         specifier: 'catalog:'
@@ -1411,7 +1411,7 @@ importers:
         specifier: workspace:*
         version: link:../h56m
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
@@ -1483,7 +1483,7 @@ importers:
   libs/path-kit:
     devDependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@types/node':
         specifier: 'catalog:'
@@ -1504,7 +1504,7 @@ importers:
   libs/song-format:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       ableton-als:
         specifier: 'catalog:'
@@ -1565,7 +1565,7 @@ importers:
         specifier: 'catalog:'
         version: 0.7.0
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
     devDependencies:
       '@effect/platform-node':
@@ -1597,7 +1597,7 @@ importers:
         specifier: workspace:*
         version: link:../h56m
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
@@ -1700,7 +1700,7 @@ importers:
         specifier: workspace:*
         version: link:../h56m
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       '@size-limit/file':
         specifier: 'catalog:'
@@ -1739,7 +1739,7 @@ importers:
   libs/wism:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
     devDependencies:
       '@effect/platform-node':
@@ -1767,7 +1767,7 @@ importers:
   libs/y8:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../masseater-utils
       minimatch:
         specifier: 'catalog:'
@@ -1807,7 +1807,7 @@ importers:
         specifier: workspace:*
         version: link:../../libs/h56m
       '@r_masseater/masseater-utils':
-        specifier: workspace:*
+        specifier: workspace:>=0.5.0
         version: link:../../libs/masseater-utils
       effect:
         specifier: catalog:stack
