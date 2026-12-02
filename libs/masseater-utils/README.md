@@ -22,12 +22,12 @@ vp add @r_masseater/masseater-utils
 
 ## Install what a subpath needs
 
-Install the peer dependencies of the subpath you import, and nothing else. A subpath that needs no extra package, such as `plugin-kit` (which bundles what it needs of Effect), installs this package alone.
+Install the peer dependencies of the subpath you import, and nothing else. A subpath that needs no extra package installs this package alone.
 
 | Subpath           | Install besides this package                                                                                                          |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `skerm`           | `react`                                                                                                                               |
-| `plugin-kit`      | Nothing.                                                                                                                              |
+| `plugin-kit`      | `effect` and `@effect/platform-node`                                                                                                  |
 | `model-server`    | Nothing. The server installs its inference runtime into the user's cache folder with `npm` on the first call.                         |
 | `node-main`       | `effect` and `@effect/platform-node`                                                                                                  |
 | `github-workflow` | `effect`                                                                                                                              |
