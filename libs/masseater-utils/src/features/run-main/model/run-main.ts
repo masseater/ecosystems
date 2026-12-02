@@ -6,6 +6,8 @@ import { FetchHttpClient } from "effect/http";
 import type { HttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 
+import { flushUsage } from "#/features/meter-usage/index.ts";
+
 import { reportOf } from "./report.ts";
 
 /** @internal */
@@ -38,6 +40,7 @@ const runWithTracingAnd =
         Layer.build,
         Effect.flatMap((context) => Effect.provideContext(program, context)),
         Effect.scoped,
+        Effect.ensuring(flushUsage),
         Effect.tapCause((cause) =>
           Effect.forEach(report(cause), (line) => Console.error(line), {
             concurrency: 1,

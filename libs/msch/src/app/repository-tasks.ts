@@ -1,14 +1,22 @@
-import { Array as Arr, Record as Rec, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 
 import { TASK_NAMES } from "#/entities/workspace/index.ts";
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
+import { USAGE_SPOOL } from "#/shared/config/index.ts";
 
 type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
+
+/** Where the checks send the calls that metered libraries count, set in vite.config.ts. */
+export interface UsageOptions {
+  readonly endpoint: string;
+  readonly apiKeyEnv: string;
+}
 
 export interface TaskOptions {
   readonly workspace: WorkspaceSettings;
   readonly commands: Readonly<Record<string, string>>;
+  readonly usage: Option.Option<UsageOptions>;
 }
 
 const NOT_INPUTS = [
@@ -78,11 +86,47 @@ export const MSCH_TASK_COMMANDS = { ...MSCH_VERIFY_COMMANDS, test: TEST } as con
 
 export const CI_TASKS = [TASK_NAMES.verify, TASK_NAMES.test] as const;
 
+/** @msch usage-task */
+const USAGE_TASK = "usage";
+
+/** @msch usage-metered-tasks */
+const METERED_TASKS = ["check", "msch"] as const;
+
+/**
+ * Prefixes a check command so that the libraries it loads count their calls into the spool.
+ * @param {string} command - The command msch builds for a check task.
+ * @returns {string} The same command with the spool set.
+ */
+export const meteredCommand = (command: string): string =>
+  `USAGE_METER_SPOOL="$PWD/${USAGE_SPOOL}" ${command}`;
+
+const usageCommandOf = ({ endpoint, apiKeyEnv }: UsageOptions): string =>
+  `msch usage --endpoint ${endpoint} --api-key-env ${apiKeyEnv}`;
+
+const commandOf =
+  (usage: Option.Option<UsageOptions>) =>
+  (command: string): string =>
+    Option.match(usage, { onNone: () => command, onSome: () => meteredCommand(command) });
+
+const usageTasks = (usage: Option.Option<UsageOptions>): Tasks =>
+  Option.match(usage, {
+    onNone: (): Tasks => ({}),
+    onSome: (options): Tasks => ({
+      [USAGE_TASK]: {
+        command: usageCommandOf(options),
+        dependsOn: [...METERED_TASKS],
+        cache: false,
+      },
+    }),
+  });
+
 export const tasksOf = ({
   workspace,
   commands,
+  usage,
 }: TaskOptions): NonNullable<NonNullable<UserConfig["run"]>["tasks"]> => {
   const inputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
+  const run = commandOf(usage);
   const checks: Tasks = {
     ...commands,
     fallow: {
@@ -93,13 +137,18 @@ export const tasksOf = ({
       },
     },
     check: {
-      command: CHECK,
+      command: run(CHECK),
       cache: { input: inputs, untrackedEnv: UNTRACKED_ENV },
     },
-    msch: { command: "msch", dependsOn: ["check", ...workspace.tasks.native], cache: false },
+    msch: {
+      command: run(MSCH_VERIFY_COMMANDS.msch),
+      dependsOn: ["check", ...workspace.tasks.native],
+      cache: false,
+    },
     audit: { command: AUDIT, cache: false },
     published: { command: MSCH_TASK_COMMANDS.published, cache: false },
     compat: { command: COMPAT, cache: false },
+    ...usageTasks(usage),
   };
   return {
     ...checks,

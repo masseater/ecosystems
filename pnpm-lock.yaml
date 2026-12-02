@@ -1154,6 +1154,9 @@ importers:
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.95.0
+      '@r_masseater/masseater-utils':
+        specifier: workspace:*
+        version: link:../masseater-utils
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1357,6 +1360,9 @@ importers:
 
   libs/textlint-rule-preset-ja:
     dependencies:
+      '@effect/platform-node':
+        specifier: ^4.1.0
+        version: 4.1.7(effect@4.1.7)(redis@6.2.1(@opentelemetry/api@1.10.0))
       sentence-splitter:
         specifier: 'catalog:'
         version: 5.1.0
