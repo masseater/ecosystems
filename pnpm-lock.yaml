@@ -1158,6 +1158,9 @@ importers:
       '@oxlint/plugins':
         specifier: 'catalog:'
         version: 1.95.0
+      '@r_masseater/masseater-utils':
+        specifier: workspace:*
+        version: link:../masseater-utils
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

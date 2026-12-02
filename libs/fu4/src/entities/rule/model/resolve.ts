@@ -1,6 +1,7 @@
 import { settingOf } from "@masseater.dev/lint-host";
 import { matcher, selects } from "@masseater.dev/path-kit";
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
+import { usageMeter } from "@r_masseater/masseater-utils/usage-meter";
+import { Array as Arr, Function as Fn, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import type {
   Fu4Config,
@@ -55,6 +56,10 @@ export const entriesFor =
     return merged;
   };
 
+const meteredPlugins = Fn.memoize((plugins: NonNullable<Fu4Config["plugins"]>) =>
+  usageMeter(import.meta.url).plugins(plugins),
+);
+
 const ruleOf =
   (config: Fu4Config) =>
   (id: string): Option.Option<Rule> =>
@@ -62,7 +67,7 @@ const ruleOf =
       Str.indexOf(SEPARATOR)(id),
       Option.flatMap((at) =>
         pipe(
-          Rec.get(config.plugins ?? {}, Str.slice(START, at)(id)),
+          Rec.get(meteredPlugins(config.plugins ?? {}), Str.slice(START, at)(id)),
           Option.flatMap((plugin) => Rec.get(plugin.rules, Str.slice(at + SEPARATOR.length)(id))),
         ),
       ),

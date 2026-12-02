@@ -1,4 +1,5 @@
 import eslintReact from "@eslint-react/eslint-plugin";
+import { usageMeter } from "@r_masseater/masseater-utils/usage-meter";
 import { Array as Arr, Option, Record, String as Str, pipe } from "effect";
 import type { CreateRule, Plugin } from "vite-plus/lint/plugins";
 
@@ -80,7 +81,9 @@ const withTypes = (rule: TypedRule): CreateRule =>
 const plugin: ReactPlugin = {
   meta: { name: "@eslint-react" },
   configs,
-  rules: pipe(upstreamRules, Record.filter(isTypedRule), Record.map(withTypes)),
+  rules: usageMeter(import.meta.url)
+    .within("@eslint-react")
+    .rules(pipe(upstreamRules, Record.filter(isTypedRule), Record.map(withTypes))),
 };
 
 export default plugin;
