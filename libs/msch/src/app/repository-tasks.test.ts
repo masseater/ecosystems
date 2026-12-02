@@ -22,6 +22,13 @@ const WORKSPACE: WorkspaceSettings = {
 
 const USAGE = { endpoint: "https://usage.example", apiKeyEnv: "USAGE_KEY" };
 
+describe("compat", () => {
+  it("packs the workspaces only after msch and fallow, so the heaviest tasks never share memory", () => {
+    const tasks = tasksOf({ workspace: WORKSPACE, commands: {}, usage: Option.none() });
+    expect(tasks).toHaveProperty("compat.dependsOn", ["msch", "fallow"]);
+  });
+});
+
 describe("usage", () => {
   it("leaves the checks unmetered and adds no usage task without usage", () => {
     const tasks = tasksOf({ workspace: WORKSPACE, commands: {}, usage: Option.none() });

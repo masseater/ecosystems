@@ -158,7 +158,7 @@ export const tasksOf = ({
     },
     audit: { command: AUDIT, cache: false },
     published: { command: MSCH_TASK_COMMANDS.published, cache: false },
-    compat: { command: COMPAT, cache: false },
+    compat: { command: COMPAT, dependsOn: ["msch", "fallow"], cache: false },
     ...usageTasks(usage),
   };
   return {
