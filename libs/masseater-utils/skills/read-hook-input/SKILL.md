@@ -2,7 +2,7 @@
 name: read-hook-input
 description: >
   Use when a Claude Code plugin hook or script must read JSON it did not write, such as a hook
-  payload on stdin or a settings file: runHook, readHookInput, writeHookOutput and blockHook for a
+  payload on stdin or a settings file: runHook, runHookWith, readHookInput, writeHookOutput and blockHook for a
   hook written with Effect, and parseJson and isRecord for plain code.
 metadata:
   type: core
@@ -56,7 +56,7 @@ runHook("my-plugin")(
 );
 ```
 
-`readHookInput` decodes the JSON on stdin with the schema and keeps only the fields the schema names. `writeHookOutput` encodes the value and writes it to stdout. `blockHook` ends the hook with exit code 2 and writes the reason to stderr, which Claude Code shows to the model. `runHook` provides the Node services and sends traces under the given service name, like `runMain`. List `effect` and `@effect/platform-node` in the plugin's `dependencies`, because they are optional peers of this package and Claude Code installs only what the plugin lists.
+`readHookInput` decodes the JSON on stdin with the schema and keeps only the fields the schema names. `writeHookOutput` encodes the value and writes it to stdout. `blockHook` ends the hook with exit code 2 and writes the reason to stderr, which Claude Code shows to the model. `runHook` provides the Node services and sends traces under the given service name, like `runMain`. When the hook needs another service, such as `Digest` from `effect/crypto`, use `runHookWith({ serviceName, services })` instead of providing the layer inside the program, as `runMainWith` does for scripts. List `effect` and `@effect/platform-node` in the plugin's `dependencies`, because they are optional peers of this package and Claude Code installs only what the plugin lists.
 
 ## Read a payload
 

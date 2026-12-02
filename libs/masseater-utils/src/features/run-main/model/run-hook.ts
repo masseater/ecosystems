@@ -1,10 +1,10 @@
-import { Cause, Effect, Option } from "effect";
+import { Cause, Effect, Layer, Option } from "effect";
 import type { Stdio } from "effect";
 
 import { isHookBlocked, writeStderr } from "./hook-io.ts";
 import type { HookBlocked } from "./hook-io.ts";
-import { runMain } from "./run-main.ts";
-import type { Platform } from "./run-main.ts";
+import { runMainWith } from "./run-main.ts";
+import type { Platform, Run } from "./run-main.ts";
 
 const blockedIn = <Failure>(cause: Cause.Cause<Failure>): Option.Option<HookBlocked> =>
   Cause.findErrorOption(cause).pipe(
@@ -20,8 +20,18 @@ const reportBlocked = <Failure>(
   });
 
 /** @internal */
-export const runHook =
-  (serviceName: string) =>
-  <Success, Failure>(program: Effect.Effect<Success, Failure, Platform>): void => {
-    runMain(serviceName)(program.pipe(Effect.tapCause(reportBlocked)));
+export const runHookWith =
+  <Provided, LayerFailure>({
+    serviceName,
+    services,
+  }: Readonly<{
+    serviceName: string;
+    services: Layer.Layer<Provided, LayerFailure, Platform>;
+  }>): Run<Provided> =>
+  (program) => {
+    runMainWith({ serviceName, services })(program.pipe(Effect.tapCause(reportBlocked)));
   };
+
+/** @internal */
+export const runHook = (serviceName: string): Run<never> =>
+  runHookWith({ serviceName, services: Layer.empty });
