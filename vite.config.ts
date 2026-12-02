@@ -1,3 +1,4 @@
+import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { repositoryConfig } from "@r_masseater/msch/config";
 import { INSTRUMENTATION, decisionRules, requiredStack, tracedRules } from "@r_masseater/msch/lint";
 import { workspaceSettings } from "@r_masseater/msch/workspace-settings";
@@ -12,6 +13,7 @@ const workspace = await workspaceSettings({
 export default defineConfig({
   ...repositoryConfig({
     workspace,
+    cargo: { inputs: await cargoInputs({ directory: import.meta.dirname }) },
     usage: { endpoint: "https://telemetry.masseater.dev" },
     textlint: {
       properNouns: [

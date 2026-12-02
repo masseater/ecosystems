@@ -6,7 +6,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   run: {
     tasks: {
-      verify: { command: [], dependsOn: ["cargo", "build"] },
+      verify: { command: [], dependsOn: ["build"] },
       "generate-data": { command: "node bin/generate-data.ts", cache: false },
       ...(await addonTasks({
         directory: import.meta.dirname,

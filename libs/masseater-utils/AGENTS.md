@@ -3,12 +3,12 @@
 This workspace holds the small shared libraries that masseater's repositories use, as subpaths of one npm package. A library gets a subpath here instead of its own package, so a new helper never needs a new npm name.
 
 - Add a library as `src/app/<name>.ts` plus the slices it needs. Name every file in `src/app` after its library: `<name>.ts` is the entry, `<name>-<part>.ts` is another entry or a test of it.
-- Install nothing for a subpath that the subpath does not import. Every dependency other than `effect` is an optional peer dependency, and `effect` is one too, because `plugin-kit` bundles what it needs of Effect so a Claude Code plugin installs this package alone.
+- Install nothing for a subpath that the subpath does not import. Every dependency other than `effect` is an optional peer dependency. `effect` is a peer dependency, so a caller's Effect values and schemas are the same ones a subpath takes.
 - Do not add a `bin` here. A command needs its dependencies installed, and a required peer or dependency would reach every plugin that installs `plugin-kit`. A command goes in its own package.
 - Keep Node.js 26 or later as the only runtime assumption, except `skerm` (a browser entry) and `workers-tracing` and `app-name` (neutral entries that run in Workers, the browser and Node.js).
 
 - `skerm`: the scrolling chip row that more than one site uses. Keep the fade and the arrow buttons in CSS (scroll-driven animations); the component only reveals the current chip and pages the row. Do not read a theme: the stylesheet reads its own custom properties (`--skerm-*`) and falls back to system colors, so a site sets them on any ancestor. Add a feature when a site needs it, not an option that no site uses.
-- `plugin-kit`: the code that more than one Claude Code plugin in [masseater/skills](github:masseater/skills) needs. The plugins depend on it from npm. Write it with Effect and bundle Effect into `dist`. Put code here when a second plugin needs it.
+- `plugin-kit`: the code that more than one Claude Code plugin in [masseater/skills](github:masseater/skills) needs. The plugins depend on it from npm. Write it with Effect and keep Effect external: the plugins are written with Effect and pass their own effects and schemas to it, which a bundled copy of Effect does not accept. Put code here when a second plugin needs it.
 - `node-main`: runs an Effect program as a Node.js entry point with the Node services, an HTTP client and OTLP tracing provided.
 - `github-workflow`: helpers for GitHub Actions steps written with Effect.
 - `mapped-import`: imports files in the owner's own formats from TypeScript.
