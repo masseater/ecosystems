@@ -10,5 +10,6 @@ export {
   blockHook,
   readHookInput,
   runHook,
+  runHookWith,
   writeHookOutput,
 } from "#/features/run-main/index.ts";

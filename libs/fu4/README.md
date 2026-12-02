@@ -81,8 +81,6 @@ Commits found to be reachable are remembered in
 `node_modules/.cache/fu4/zizmor-reachable-commits.txt`, so later runs do not ask GitHub again.
 zizmor's auto-fixes are not included.
 
-The preset rules use only the rule API of fu4, so they need no native build of their own.
-
 ## Comparison
 
 Measured on 2026-11-19 on linux x64, 4 CPUs with [lint-bench](https://github.com/masseater/ecosystems/tree/main/tools/lint-bench), which keeps the full results in [results.md](https://github.com/masseater/ecosystems/blob/main/tools/lint-bench/results/results.md). Cold runs drop the page cache and the tools' caches first. "Same as ours", "Only ours" and "Only theirs" compare findings by file, line and rule where both tools use the same rules.
