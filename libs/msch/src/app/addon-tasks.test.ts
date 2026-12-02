@@ -5,16 +5,13 @@ import { ADDON_TEST, addonTasksOf } from "./addon-tasks.ts";
 const INPUTS = [{ pattern: "native/core/src/**", base: "workspace" }] as const;
 
 describe("addon tasks", () => {
-  it("checks, tests and builds the core and node crates of the addon", () => {
+  it("tests and builds the core and node crates of the addon and leaves the lint to the root cargo task", () => {
     const tasks = addonTasksOf({
       crate: "lint",
       command: "node bin/build-native.ts",
       inputs: INPUTS,
     });
-    expect(tasks).toHaveProperty(
-      "cargo.command",
-      "cargo fmt -p lint-core -p lint-node --check && cargo clippy -p lint-core -p lint-node --all-targets --locked -- -D warnings",
-    );
+    expect(tasks).not.toHaveProperty("cargo");
     expect(tasks).toHaveProperty("cargo-test.command", "cargo test -p lint-core --locked");
     expect(tasks).toHaveProperty("native.cache.input", [...INPUTS, "package.json"]);
     expect(tasks).toHaveProperty("build.dependsOn", [{ task: "build", from: "dependencies" }]);
@@ -47,7 +44,7 @@ describe("addon tasks", () => {
       "cargo-test.command",
       "cargo test -p lint-core --release --locked",
     );
-    expect(tasks).toHaveProperty("cargo.cache.untrackedEnv", ["HTTPS_PROXY"]);
+    expect(tasks).toHaveProperty("cargo-test.cache.untrackedEnv", ["HTTPS_PROXY"]);
   });
 
   it("runs the tests after the addon and its crate tests", () => {

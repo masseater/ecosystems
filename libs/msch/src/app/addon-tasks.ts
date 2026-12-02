@@ -32,11 +32,6 @@ const cargoTestCommand = (crate: string, release: boolean): string => {
   return `cargo test -p ${crate}-core --locked`;
 };
 
-const cargoCheckCommand = (crate: string): string => {
-  const crates = `-p ${crate}-core -p ${crate}-node`;
-  return `cargo fmt ${crates} --check && cargo clippy ${crates} --all-targets --locked -- -D warnings`;
-};
-
 /** @internal */
 export const addonTasksOf = ({
   crate,
@@ -45,10 +40,6 @@ export const addonTasksOf = ({
   command,
   untrackedEnv = [],
 }: AddonTaskSource): AddonTasks => ({
-  cargo: {
-    command: cargoCheckCommand(crate),
-    cache: { input: [...inputs], output: [], untrackedEnv: [...untrackedEnv] },
-  },
   "cargo-test": {
     command: cargoTestCommand(crate, release),
     cache: { input: [...inputs], output: [], untrackedEnv: [...untrackedEnv] },
