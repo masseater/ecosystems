@@ -746,6 +746,9 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@effect/platform-node-shared':
+        specifier: 'catalog:'
+        version: 4.2.0(effect@4.2.0)
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)(vitest@5.1.1)
@@ -1361,13 +1364,13 @@ importers:
 
   libs/textlint-rule-preset-ja:
     dependencies:
-      '@effect/platform-node':
-        specifier: ^4.1.0
-        version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
       sentence-splitter:
         specifier: 'catalog:'
         version: 5.1.0
     devDependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m

@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/i68",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "A linter for .fumx songs that checks musical rules such as notes outside the key, part ranges, voicing clashes and parallel fifths, configured from vite.config.ts with rules written in TypeScript.",
   "keywords": [
     "fumx",
@@ -77,6 +77,7 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@masseater.dev/lint-host": "workspace:*",
     "@types/node": "catalog:",
@@ -88,6 +89,7 @@
   },
   "peerDependencies": {
     "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": "^4.1.0",
     "effect": "^4.1.0",
     "tonal": ">=6.10.0",
     "vite": "*",
