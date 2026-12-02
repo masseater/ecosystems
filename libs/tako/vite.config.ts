@@ -1,3 +1,4 @@
+import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
@@ -8,12 +9,6 @@ export default defineConfig({
       build: { command: "vp pack", cache: LOCKED },
     },
   },
-  pack: {
-    entry: { index: "src/app/index.ts", cli: "bin/tako.ts" },
-    platform: "node",
-    sourcemap: true,
-    dts: { generator: "tsgo" },
-    publint: { strict: true },
-  },
+  pack: await library({ directory: import.meta.dirname }),
   test: { include: ["src/**/*.test.ts"], testTimeout: 60_000 },
 });

@@ -39,46 +39,41 @@
   "type": "module",
   "sideEffects": [
     "*.css",
-    "./dist/vitest-otlp-setup.mjs",
-    "./dist/model-server-process.mjs"
+    "./dist/vitest-otlp/setup.mjs",
+    "./dist/model-server/process.mjs"
   ],
   "imports": {
     "#/*": "./src/*"
   },
   "exports": {
-    "./app-name": "./src/app/app-name.ts",
-    "./github-workflow": "./src/app/github-workflow.ts",
-    "./hook-flags": "./src/app/hook-flags.ts",
-    "./kestrion": "./src/app/kestrion.ts",
-    "./kestrion/node": "./src/app/kestrion-node.ts",
-    "./kestrion/npm": "./src/app/kestrion-npm.ts",
-    "./kestrion/pnpm": "./src/app/kestrion-pnpm.ts",
-    "./mapped-import": "./src/entities/segment/index.ts",
-    "./mapped-import/mapper": "./src/features/map-content/index.ts",
-    "./mapped-import/vite": "./src/features/import-content/index.ts",
-    "./model-server": "./src/app/model-server.ts",
-    "./node-main": "./src/app/node-main.ts",
-    "./package.json": "./package.json",
-    "./plugin-kit": "./src/app/plugin-kit.ts",
     "./skerm": "./src/app/skerm.ts",
     "./skerm.css": "./src/app/skerm.css",
     "./usage-meter": "./src/app/usage-meter.ts",
     "./usage-meter/report": "./src/app/usage-meter-report.ts",
+    "./model-server": "./src/app/model-server.ts",
+    "./model-server/process": "./src/app/model-server-process.ts",
+    "./plugin-kit": "./src/app/plugin-kit.ts",
+    "./node-main": "./src/app/node-main.ts",
+    "./hook-flags": "./src/app/hook-flags.ts",
+    "./github-workflow": "./src/app/github-workflow.ts",
+    "./mapped-import": "./src/entities/segment/index.ts",
+    "./mapped-import/mapper": "./src/features/map-content/index.ts",
+    "./mapped-import/vite": "./src/features/import-content/index.ts",
+    "./kestrion": "./src/app/kestrion.ts",
+    "./kestrion/npm": "./src/app/kestrion-npm.ts",
+    "./kestrion/pnpm": "./src/app/kestrion-pnpm.ts",
+    "./kestrion/node": "./src/app/kestrion-node.ts",
     "./vitest-otlp": "./src/app/vitest-otlp.ts",
-    "./vitest-otlp/collector-files": "./src/app/vitest-otlp-collector-files.ts",
-    "./vitest-otlp/semconv": "./src/app/vitest-otlp-semconv.ts",
     "./vitest-otlp/setup": "./src/app/vitest-otlp-setup.ts",
-    "./vitest-otlp/tail-worker": "./src/app/vitest-otlp-tail-to-otlp.ts",
+    "./vitest-otlp/semconv": "./src/app/vitest-otlp-semconv.ts",
     "./vitest-otlp/workers": "./src/app/vitest-otlp-workers.ts",
+    "./vitest-otlp/collector-files": "./src/app/vitest-otlp-collector-files.ts",
+    "./vitest-otlp/tail-worker": "./src/app/vitest-otlp-tail-to-otlp.ts",
+    "./app-name": "./src/app/app-name.ts",
     "./workers-tracing/alchemy": "./src/app/workers-tracing-alchemy.ts",
     "./workers-tracing/browser-logs": "./src/app/workers-tracing-browser-logs.ts",
     "./workers-tracing/browser-spans": "./src/app/workers-tracing-browser-spans.ts",
-    "./workers-tracing/effect": {
-      "workerd": "./src/app/workers-tracing-effect-tracing.ts",
-      "browser": "./src/app/workers-tracing-effect-tracing.plain.ts",
-      "node": "./src/app/workers-tracing-effect-tracing.plain.ts",
-      "default": "./src/app/workers-tracing-effect-tracing.ts"
-    },
+    "./workers-tracing/workers-ai": "./src/app/workers-tracing-workers-ai.ts",
     "./workers-tracing/elysia": {
       "workerd": "./src/app/workers-tracing-elysia.ts",
       "node": "./src/app/workers-tracing-elysia.plain.ts",
@@ -90,135 +85,64 @@
       "node": "./src/app/workers-tracing-tanstack-start.plain.ts",
       "default": "./src/app/workers-tracing-tanstack-start.ts"
     },
+    "./workers-tracing/effect": {
+      "workerd": "./src/app/workers-tracing-effect-tracing.ts",
+      "browser": "./src/app/workers-tracing-effect-tracing.plain.ts",
+      "node": "./src/app/workers-tracing-effect-tracing.plain.ts",
+      "default": "./src/app/workers-tracing-effect-tracing.ts"
+    },
     "./workers-tracing/trace-sink-worker": "./src/app/workers-tracing-trace-sink.ts",
-    "./workers-tracing/workers-ai": "./src/app/workers-tracing-workers-ai.ts"
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
-      "./app-name": {
-        "types": "./dist/app-name.d.mts",
-        "default": "./dist/app-name.mjs"
-      },
-      "./github-workflow": {
-        "types": "./dist/github-workflow.d.mts",
-        "default": "./dist/github-workflow.mjs"
-      },
-      "./hook-flags": {
-        "types": "./dist/hook-flags.d.mts",
-        "default": "./dist/hook-flags.mjs"
-      },
-      "./kestrion": {
-        "types": "./dist/kestrion.d.mts",
-        "default": "./dist/kestrion.mjs"
-      },
-      "./kestrion/node": {
-        "types": "./dist/kestrion-node.d.mts",
-        "default": "./dist/kestrion-node.mjs"
-      },
-      "./kestrion/npm": {
-        "types": "./dist/kestrion-npm.d.mts",
-        "default": "./dist/kestrion-npm.mjs"
-      },
-      "./kestrion/pnpm": {
-        "types": "./dist/kestrion-pnpm.d.mts",
-        "default": "./dist/kestrion-pnpm.mjs"
-      },
-      "./mapped-import": {
-        "types": "./dist/mapped-import.d.mts",
-        "default": "./dist/mapped-import.mjs"
-      },
-      "./mapped-import/mapper": {
-        "types": "./dist/mapped-import-mapper.d.mts",
-        "default": "./dist/mapped-import-mapper.mjs"
-      },
-      "./mapped-import/vite": {
-        "types": "./dist/mapped-import-vite.d.mts",
-        "default": "./dist/mapped-import-vite.mjs"
-      },
-      "./model-server": {
-        "types": "./dist/model-server.d.mts",
-        "default": "./dist/model-server.mjs"
-      },
-      "./node-main": {
-        "types": "./dist/node-main.d.mts",
-        "default": "./dist/node-main.mjs"
-      },
-      "./package.json": "./package.json",
-      "./plugin-kit": {
-        "types": "./dist/plugin-kit.d.mts",
-        "default": "./dist/plugin-kit.mjs"
-      },
-      "./skerm": {
-        "types": "./dist/skerm.d.mts",
-        "default": "./dist/skerm.mjs"
-      },
+      "./skerm": "./dist/skerm.mjs",
       "./skerm.css": "./src/app/skerm.css",
-      "./usage-meter": {
-        "types": "./dist/usage-meter.d.mts",
-        "default": "./dist/usage-meter.mjs"
-      },
-      "./usage-meter/report": {
-        "types": "./dist/usage-meter-report.d.mts",
-        "default": "./dist/usage-meter-report.mjs"
-      },
-      "./vitest-otlp": {
-        "types": "./dist/vitest-otlp.d.mts",
-        "default": "./dist/vitest-otlp.mjs"
-      },
-      "./vitest-otlp/collector-files": {
-        "types": "./dist/vitest-otlp-collector-files.d.mts",
-        "default": "./dist/vitest-otlp-collector-files.mjs"
-      },
-      "./vitest-otlp/semconv": {
-        "types": "./dist/vitest-otlp-semconv.d.mts",
-        "default": "./dist/vitest-otlp-semconv.mjs"
-      },
-      "./vitest-otlp/setup": {
-        "types": "./dist/vitest-otlp-setup.d.mts",
-        "default": "./dist/vitest-otlp-setup.mjs"
-      },
-      "./vitest-otlp/tail-worker": "./dist/vitest-otlp-tail-to-otlp.mjs",
-      "./vitest-otlp/workers": {
-        "types": "./dist/vitest-otlp-workers.d.mts",
-        "default": "./dist/vitest-otlp-workers.mjs"
-      },
-      "./workers-tracing/alchemy": {
-        "types": "./dist/workers-tracing-alchemy.d.mts",
-        "default": "./dist/workers-tracing-alchemy.mjs"
-      },
-      "./workers-tracing/browser-logs": {
-        "types": "./dist/workers-tracing-browser-logs.d.mts",
-        "default": "./dist/workers-tracing-browser-logs.mjs"
-      },
-      "./workers-tracing/browser-spans": {
-        "types": "./dist/workers-tracing-browser-spans.d.mts",
-        "default": "./dist/workers-tracing-browser-spans.mjs"
-      },
-      "./workers-tracing/effect": {
-        "types": "./dist/workers-tracing-effect-tracing.d.mts",
-        "workerd": "./dist/workers-tracing-effect-tracing.mjs",
-        "browser": "./dist/workers-tracing-effect-tracing.plain.mjs",
-        "node": "./dist/workers-tracing-effect-tracing.plain.mjs",
-        "default": "./dist/workers-tracing-effect-tracing.mjs"
-      },
+      "./usage-meter": "./dist/usage-meter.mjs",
+      "./usage-meter/report": "./dist/usage-meter/report.mjs",
+      "./model-server": "./dist/model-server.mjs",
+      "./model-server/process": "./dist/model-server/process.mjs",
+      "./plugin-kit": "./dist/plugin-kit.mjs",
+      "./node-main": "./dist/node-main.mjs",
+      "./hook-flags": "./dist/hook-flags.mjs",
+      "./github-workflow": "./dist/github-workflow.mjs",
+      "./mapped-import": "./dist/mapped-import.mjs",
+      "./mapped-import/mapper": "./dist/mapped-import/mapper.mjs",
+      "./mapped-import/vite": "./dist/mapped-import/vite.mjs",
+      "./kestrion": "./dist/kestrion.mjs",
+      "./kestrion/npm": "./dist/kestrion/npm.mjs",
+      "./kestrion/pnpm": "./dist/kestrion/pnpm.mjs",
+      "./kestrion/node": "./dist/kestrion/node.mjs",
+      "./vitest-otlp": "./dist/vitest-otlp.mjs",
+      "./vitest-otlp/setup": "./dist/vitest-otlp/setup.mjs",
+      "./vitest-otlp/semconv": "./dist/vitest-otlp/semconv.mjs",
+      "./vitest-otlp/workers": "./dist/vitest-otlp/workers.mjs",
+      "./vitest-otlp/collector-files": "./dist/vitest-otlp/collector-files.mjs",
+      "./vitest-otlp/tail-worker": "./dist/vitest-otlp/tail-worker.mjs",
+      "./app-name": "./dist/app-name.mjs",
+      "./workers-tracing/alchemy": "./dist/workers-tracing/alchemy.mjs",
+      "./workers-tracing/browser-logs": "./dist/workers-tracing/browser-logs.mjs",
+      "./workers-tracing/browser-spans": "./dist/workers-tracing/browser-spans.mjs",
+      "./workers-tracing/workers-ai": "./dist/workers-tracing/workers-ai.mjs",
       "./workers-tracing/elysia": {
-        "types": "./dist/workers-tracing-elysia.d.mts",
-        "workerd": "./dist/workers-tracing-elysia.mjs",
-        "node": "./dist/workers-tracing-elysia.plain.mjs",
-        "default": "./dist/workers-tracing-elysia.mjs"
+        "workerd": "./dist/workers-tracing/elysia.mjs",
+        "node": "./dist/workers-tracing/elysia.node.mjs",
+        "default": "./dist/workers-tracing/elysia.mjs"
       },
       "./workers-tracing/tanstack-start": {
-        "types": "./dist/workers-tracing-tanstack-start.d.mts",
-        "workerd": "./dist/workers-tracing-tanstack-start.mjs",
-        "browser": "./dist/workers-tracing-tanstack-start.plain.mjs",
-        "node": "./dist/workers-tracing-tanstack-start.plain.mjs",
-        "default": "./dist/workers-tracing-tanstack-start.mjs"
+        "workerd": "./dist/workers-tracing/tanstack-start.mjs",
+        "browser": "./dist/workers-tracing/tanstack-start.browser.mjs",
+        "node": "./dist/workers-tracing/tanstack-start.browser.mjs",
+        "default": "./dist/workers-tracing/tanstack-start.mjs"
       },
-      "./workers-tracing/trace-sink-worker": "./dist/workers-tracing-trace-sink.mjs",
-      "./workers-tracing/workers-ai": {
-        "types": "./dist/workers-tracing-workers-ai.d.mts",
-        "default": "./dist/workers-tracing-workers-ai.mjs"
-      }
+      "./workers-tracing/effect": {
+        "workerd": "./dist/workers-tracing/effect.mjs",
+        "browser": "./dist/workers-tracing/effect.browser.mjs",
+        "node": "./dist/workers-tracing/effect.browser.mjs",
+        "default": "./dist/workers-tracing/effect.mjs"
+      },
+      "./workers-tracing/trace-sink-worker": "./dist/workers-tracing/trace-sink-worker.mjs",
+      "./package.json": "./package.json"
     },
     "access": "public",
     "provenance": true

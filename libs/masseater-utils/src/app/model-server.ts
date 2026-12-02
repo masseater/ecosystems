@@ -44,14 +44,13 @@ const DEFAULT_TIMEOUT_MILLIS = 30_000;
 const DEFAULT_IDLE_MILLIS = 900_000;
 const DEFAULT_MAX_TOKENS = 512;
 const DEFAULT_BATCH_SIZE = 8;
-const SERVER_ENTRY = "model-server-process";
+const SERVER_ENTRY = "@r_masseater/masseater-utils/model-server/process";
 
 const node = ManagedRuntime.make(nodeServices);
 
 const serverEntry = Effect.fnUntraced(function* serverEntry() {
   const path = yield* Path.Path;
-  const here = yield* path.fromFileUrl(new URL(import.meta.url));
-  return path.join(path.dirname(here), `${SERVER_ENTRY}${path.extname(here)}`);
+  return yield* path.fromFileUrl(new URL(import.meta.resolve(SERVER_ENTRY)));
 });
 
 const callServer = Effect.fnUntraced(function* callServer<Value, Failure>(
