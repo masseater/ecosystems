@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path, Schema } from "effect";
 
-import { HandWrittenCopies, StaleRust, syncRust } from "./effect2rs.ts";
+import { HandWrittenCopies, RustFileFailed, StaleRust, syncRust } from "./effect2rs.ts";
 
 const Point = Schema.Struct({ x: Schema.Finite }).annotate({ identifier: "Point" });
 
@@ -47,6 +47,23 @@ layer(nodeServices)("syncRust", (it) => {
       yield* fileSystem.writeFileString(path.join(directory, "copy.rs"), "pub struct Point;\n");
       const error = yield* Effect.flip(syncRust(targets, { check: true }));
       expect(error).toBeInstanceOf(HandWrittenCopies);
+    }).pipe(Effect.scoped),
+  );
+});
+
+layer(nodeServices)("syncRust without a writable output", (it) => {
+  it.effect("fails with its own error when the output cannot be written", () =>
+    Effect.gen(function* failsOnWrite() {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const directory = yield* fileSystem.makeTempDirectoryScoped();
+      const blocker = path.join(directory, "file");
+      yield* fileSystem.writeFileString(blocker, "");
+      const output = path.join(blocker, "protocol.rs");
+      const error = yield* Effect.flip(
+        syncRust([{ output, header: HEADER, definitions: { Point } }], { check: false }),
+      );
+      expect(error).toBeInstanceOf(RustFileFailed);
     }).pipe(Effect.scoped),
   );
 });
