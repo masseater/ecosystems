@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@r_masseater/h56m": "workspace:*",
-    "@r_masseater/masseater-utils": "workspace:*",
+    "@r_masseater/masseater-utils": "workspace:>=0.5.0",
     "effect": "catalog:stack"
   },
   "devDependencies": {
