@@ -85,7 +85,7 @@ const posted = Effect.fn("posted")(function* posted(input: {
 /** @internal */
 export interface Target {
   readonly endpoint: string;
-  readonly apiKeyEnv: string;
+  readonly apiKeyEnv: Option.Option<string>;
 }
 
 const spooledTallies = Effect.fn("spooledTallies")(function* spooledTallies(
@@ -114,6 +114,12 @@ const bodyOf = Effect.fn("bodyOf")(function* bodyOf(tallies: readonly Tally[]) {
   })(tallies);
 });
 
+const refusalHint = (apiKeyEnv: Option.Option<string>): string =>
+  Option.match(apiKeyEnv, {
+    onNone: () => "Pass --api-key-env or let the proxy add the key.",
+    onSome: (name) => `Set ${name} or let the proxy add the key.`,
+  });
+
 const isRefused = (status: number): boolean => status === UNAUTHORIZED || status === FORBIDDEN;
 
 const answered = (
@@ -126,7 +132,7 @@ const answered = (
   }
   if (isRefused(status)) {
     return Console.error(
-      `msch usage: the endpoint refused the counters (${String(status)}), so the ${CALLS_METRIC} counters of this run were dropped. Set ${target.apiKeyEnv} or let the proxy add the key.`,
+      `msch usage: the endpoint refused the counters (${String(status)}), so the ${CALLS_METRIC} counters of this run were dropped. ${refusalHint(target.apiKeyEnv)}`,
     ).pipe(Effect.andThen(removed(files)));
   }
   return Console.error(
@@ -139,9 +145,13 @@ const sentOrKept = Effect.fn("sentOrKept")(function* sentOrKept(
   files: readonly string[],
   tallies: readonly Tally[],
 ) {
-  const key = yield* Config.option(Config.Redacted(target.apiKeyEnv)).pipe(
-    Effect.orElseSucceed(() => Option.none<Redacted.Redacted>()),
-  );
+  const key = yield* Option.match(target.apiKeyEnv, {
+    onNone: () => Effect.succeed(Option.none<Redacted.Redacted>()),
+    onSome: (name) =>
+      Config.option(Config.Redacted(name)).pipe(
+        Effect.orElseSucceed(() => Option.none<Redacted.Redacted>()),
+      ),
+  });
   const body = yield* bodyOf(tallies);
   const sent = yield* posted({ endpoint: target.endpoint, key, body }).pipe(Effect.option);
   if (Option.isNone(sent)) {
@@ -177,6 +187,7 @@ export const usageCommand = Command.make(
     ),
     apiKeyEnv: Flag.String("api-key-env").pipe(
       Flag.withDescription("Reads the bearer token from this environment variable"),
+      Flag.optional,
     ),
   },
   usage,

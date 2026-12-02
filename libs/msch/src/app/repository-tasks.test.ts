@@ -39,4 +39,13 @@ describe("usage", () => {
     });
     expect(tasks).toHaveProperty("verify.dependsOn", expect.arrayContaining(["usage"]));
   });
+
+  it("sends without a key flag when the endpoint takes no key", () => {
+    const tasks = tasksOf({
+      workspace: WORKSPACE,
+      commands: {},
+      usage: Option.some({ endpoint: "https://usage.example" }),
+    });
+    expect(tasks).toHaveProperty("usage.command", "msch usage --endpoint https://usage.example");
+  });
 });

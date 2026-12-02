@@ -26,7 +26,7 @@ const FIRST_CALLS = 2;
 const SECOND_CALLS = 3;
 const SPOOL_FILES = 2;
 
-const TARGET = { endpoint: "https://usage.example", apiKeyEnv: "USAGE_KEY" };
+const TARGET = { endpoint: "https://usage.example", apiKeyEnv: Option.some("USAGE_KEY") };
 const KEYED = { USAGE_KEY: "secret" };
 
 interface Sent {

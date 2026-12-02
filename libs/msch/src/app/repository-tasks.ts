@@ -9,7 +9,7 @@ type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
 
 export interface UsageOptions {
   readonly endpoint: string;
-  readonly apiKeyEnv: string;
+  readonly apiKeyEnv?: string;
 }
 
 export interface TaskOptions {
@@ -93,7 +93,13 @@ export const meteredCommand = (command: string): string =>
   `USAGE_METER_SPOOL="$PWD/${USAGE_SPOOL}" ${command}`;
 
 const usageCommandOf = ({ endpoint, apiKeyEnv }: UsageOptions): string =>
-  `msch usage --endpoint ${endpoint} --api-key-env ${apiKeyEnv}`;
+  pipe(
+    Option.fromUndefinedOr(apiKeyEnv),
+    Option.match({
+      onNone: () => `msch usage --endpoint ${endpoint}`,
+      onSome: (name) => `msch usage --endpoint ${endpoint} --api-key-env ${name}`,
+    }),
+  );
 
 const commandOf =
   (usage: Option.Option<UsageOptions>) =>
