@@ -51,9 +51,9 @@ layer(fixtureLayer)("owner principles", (it) => {
   );
   it.effect("flags a changed library principle", () =>
     Effect.gen(function* check() {
-      const added = { ...BEFORE, "libs/effect-kit/.claude/rules/principle.md": "Use Effect.fn.\n" };
+      const added = { ...BEFORE, "libs/effect-kit/PRINCIPLE.md": "Use Effect.fn.\n" };
       expect(yield* reportedFor(added, "docs: add a library principle")).toStrictEqual([
-        "libs/effect-kit/.claude/rules/principle.md owner-principle-changed",
+        "libs/effect-kit/PRINCIPLE.md owner-principle-changed",
       ]);
     }),
   );
