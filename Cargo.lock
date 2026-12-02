@@ -2691,6 +2691,7 @@ version = "0.0.0"
 dependencies = [
  "init-tracing-opentelemetry",
  "opentelemetry",
+ "opentelemetry-otlp",
  "opentelemetry_sdk",
  "tracing",
  "tracing-opentelemetry",

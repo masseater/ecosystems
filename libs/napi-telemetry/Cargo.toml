@@ -10,6 +10,12 @@ publish = false
 [dependencies]
 init-tracing-opentelemetry = { version = "=0.44.0", features = ["otlp", "tracing_subscriber_ext"] }
 opentelemetry = "=0.33.1"
+opentelemetry-otlp = { version = "=0.33.1", default-features = false, features = [
+  "grpc-tonic",
+  "http-proto",
+  "reqwest-blocking-client",
+  "trace",
+] }
 opentelemetry_sdk = "=0.33.1"
 tracing = "=0.1.44"
 tracing-opentelemetry = "=0.34.0"
