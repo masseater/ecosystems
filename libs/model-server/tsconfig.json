@@ -1,9 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "include": [
-    "src",
-    "vite.config.ts",
-    "../masseater-utils/src/app/plugin-kit.ts",
-    "../masseater-utils/src/app/node-main.ts"
-  ]
-}

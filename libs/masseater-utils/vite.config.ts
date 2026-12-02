@@ -34,6 +34,17 @@ export default defineConfig({
     },
     {
       ...common,
+      entry: {
+        "model-server": "src/app/model-server.ts",
+        "model-server-process": "src/app/model-server-process.ts",
+      },
+      platform: "node",
+      deps: { alwaysBundle: [/^effect(?:\/|$)/u, /^@effect\//u] },
+      publint: { strict: true },
+      dts: true,
+    },
+    {
+      ...common,
       entry: { skerm: "src/app/skerm.ts" },
       platform: "browser",
       publint: { strict: true },
