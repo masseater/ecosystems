@@ -1,7 +1,9 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import {
   Array,
   Effect,
   FileSystem,
+  Layer,
   Option,
   Path,
   Predicate,
@@ -15,13 +17,18 @@ import {
 
 import { itemOf, UnsupportedSchema } from "#/entities/rust-item/index.ts";
 import type { Constant } from "#/entities/rust-item/index.ts";
-import { copiesOf, handWrittenCopies, staleRust } from "#/features/check-rust/index.ts";
-import type { RustFile } from "#/features/check-rust/index.ts";
+import {
+  copiesOf,
+  handWrittenCopies,
+  RustFileFailed,
+  staleRust,
+} from "#/features/check-rust/index.ts";
+import type { HandWrittenCopies, RustFile, StaleRust } from "#/features/check-rust/index.ts";
 import { render } from "#/features/render-rust/index.ts";
 
 export { UnsupportedSchema } from "#/entities/rust-item/index.ts";
 export { StaleRust } from "#/features/check-rust/index.ts";
-export { HandWrittenCopies } from "#/features/check-rust/index.ts";
+export { HandWrittenCopies, RustFileFailed } from "#/features/check-rust/index.ts";
 export type { RustFile } from "#/features/check-rust/index.ts";
 
 export interface Effect2rsInput {
@@ -227,8 +234,7 @@ const checkRustOutput = Effect.fn("effect2rs.checkRustOutput")(function* checkRu
   yield* checkRust({ ...target, path: target.output, current, siblings });
 });
 
-/** @stability experimental */
-export const syncRust = Effect.fn("effect2rs.syncRust")(function* syncRust(
+const syncOutputs = Effect.fn("effect2rs.syncOutputs")(function* syncOutputs(
   outputs: readonly RustOutput[],
   options: Readonly<{ check: boolean }>,
 ) {
@@ -238,3 +244,17 @@ export const syncRust = Effect.fn("effect2rs.syncRust")(function* syncRust(
   }
   yield* Effect.forEach(outputs, writeRust, { concurrency: 1, discard: true });
 });
+
+export type SyncFailure = StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed;
+
+export const syncRust = (
+  outputs: readonly RustOutput[],
+  options: Readonly<{ check: boolean }>,
+): Effect.Effect<void, SyncFailure> =>
+  Layer.build(nodeServices).pipe(
+    Effect.flatMap((services) => Effect.provideContext(syncOutputs(outputs, options), services)),
+    Effect.catchTag("PlatformError", ({ message }) =>
+      Effect.fail(RustFileFailed.make({ message })),
+    ),
+    Effect.scoped,
+  );
