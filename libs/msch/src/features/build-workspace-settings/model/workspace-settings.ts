@@ -6,6 +6,7 @@ import {
   deployEntries,
   indexSkillIn,
   literalSettings,
+  modDirectories,
   merged,
   programOf,
   settingsInvalid,
@@ -182,6 +183,7 @@ const unconfiguredWorkspace = Effect.fn("unconfiguredWorkspace")(function* uncon
   const files = yield* RepositoryFiles;
   const publicEntries = yield* publicEntryFiles(root, directory, Option.none());
   const manifest = yield* readManifest(files.join(root, directory));
+  const mods = yield* modDirectories(files.join(root, directory));
   return {
     directory,
     overrides: [],
@@ -189,7 +191,7 @@ const unconfiguredWorkspace = Effect.fn("unconfiguredWorkspace")(function* uncon
     devDependencies: {},
     dependencies: {},
     ownTests: false,
-    testProject: sharedTestProject(manifest)({ directory, config: false }),
+    testProject: sharedTestProject(manifest)({ directory, config: false, mods }),
     tasks: NO_TASKS,
     publicEntries,
   };
