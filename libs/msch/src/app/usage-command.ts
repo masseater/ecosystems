@@ -25,25 +25,18 @@ import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { ownRepository } from "./callers-command.ts";
 
-/** @msch usage-metrics-path */
 const METRICS_PATH = "/v1/metrics";
 
-/** @msch http-unauthorized */
 const UNAUTHORIZED = 401;
 
-/** @msch http-forbidden */
 const FORBIDDEN = 403;
 
-/** @msch http-success-from */
 const OK_FROM = 200;
 
-/** @msch http-success-below */
 const OK_BELOW = 300;
 
-/** @msch usage-service-name */
 const SERVICE_NAME = "msch";
 
-/** @msch nanoseconds-per-millisecond */
 const NANOS_PER_MILLI = 1_000_000n;
 
 const spoolFiles = Effect.fn("spoolFiles")(function* spoolFiles(spool: string) {

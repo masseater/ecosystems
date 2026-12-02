@@ -1,2 +1,3 @@
-export { SPOOL_ENV, flushUsage, usageMeter } from "#/features/meter-usage/index.ts";
-export type { RulePlugin, UsageMeter } from "#/features/meter-usage/index.ts";
+export { SPOOL_ENV } from "#/shared/lib/usage-tally.ts";
+export { usageMeter } from "#/shared/lib/usage-meter.ts";
+export type { RulePlugin, UsageMeter } from "#/shared/lib/usage-meter.ts";

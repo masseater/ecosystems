@@ -11,14 +11,14 @@ import {
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { usageMeter } from "./meter.ts";
-import { talliesIn } from "./report.ts";
-import { SPOOL_ENV } from "./tally.ts";
+import { usageMeter } from "./usage-meter.ts";
+import { talliesIn } from "./usage-report.ts";
+import { SPOOL_ENV } from "./usage-tally.ts";
 
 const services = ManagedRuntime.make(nodeServices);
 afterAll(() => services.dispose());
 
-const METER = new URL("./meter.ts", import.meta.url).href;
+const METER = new URL("./usage-meter.ts", import.meta.url).href;
 
 const ONE_FILE = 1;
 

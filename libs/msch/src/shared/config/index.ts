@@ -13,5 +13,4 @@ export { RENOVATE_PRESET, SELF_HOMEPAGE, SELF_NAME } from "./self.ts";
 
 export { exempt, generated } from "./exempt.ts";
 
-/** @msch usage-spool-directory */
 export const USAGE_SPOOL = "node_modules/.cache/usage-meter";

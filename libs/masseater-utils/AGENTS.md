@@ -7,8 +7,6 @@ This workspace holds the small shared libraries that masseater's repositories us
 - Do not add a `bin` here. A command needs its dependencies installed, and a required peer or dependency would reach every plugin that installs `plugin-kit`. A command goes in its own package.
 - Keep Node.js 26 or later as the only runtime assumption, except `skerm` (a browser entry) and `workers-tracing` and `app-name` (neutral entries that run in Workers, the browser and Node.js).
 
-The rules of each library follow.
-
 - `skerm`: the scrolling chip row that more than one site uses. Keep the fade and the arrow buttons in CSS (scroll-driven animations); the component only reveals the current chip and pages the row. Do not read a theme: the stylesheet reads its own custom properties (`--skerm-*`) and falls back to system colors, so a site sets them on any ancestor. Add a feature when a site needs it, not an option that no site uses.
 - `plugin-kit`: the code that more than one Claude Code plugin in [masseater/skills](github:masseater/skills) needs. The plugins depend on it from npm. Write it with Effect and bundle Effect into `dist`. Put code here when a second plugin needs it.
 - `node-main`: runs an Effect program as a Node.js entry point with the Node services, an HTTP client and OTLP tracing provided.

@@ -1,6 +1,6 @@
 import { expect, test } from "vite-plus/test";
 
-import { mergeTallies, talliesIn, usageMetricsOf } from "./report.ts";
+import { mergeTallies, talliesIn, usageMetricsOf } from "./usage-report.ts";
 
 const TALLY = { library: "lib", version: "1.0.0", kind: "rule", name: "a", calls: 2 };
 

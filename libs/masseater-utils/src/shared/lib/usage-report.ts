@@ -1,15 +1,13 @@
 import { Array as Arr, Option, Record as Rec, Schema, pipe } from "effect";
 
-import { CALLS_METRIC, NO_CALLS, TallyList } from "./tally.ts";
-import type { Tally } from "./tally.ts";
+import { CALLS_METRIC, NO_CALLS, TallyList } from "./usage-tally.ts";
+import type { Tally } from "./usage-tally.ts";
 
-/** One OTLP attribute with a string value. */
 export interface Attribute {
   readonly key: string;
   readonly value: { readonly stringValue: string };
 }
 
-/** One OTLP number data point: the calls of one exported name. */
 export interface DataPoint {
   readonly attributes: readonly Attribute[];
   readonly startTimeUnixNano: string;
@@ -17,7 +15,6 @@ export interface DataPoint {
   readonly asInt: string;
 }
 
-/** The OTLP/HTTP JSON body of one export of usage counters. */
 export interface UsageMetrics {
   readonly resourceMetrics: readonly {
     readonly resource: { readonly attributes: readonly Attribute[] };
@@ -36,29 +33,20 @@ export interface UsageMetrics {
   }[];
 }
 
-/** The period the counters cover and the resource that ran them. */
 export interface UsageWindow {
   readonly resource: Readonly<Record<string, string>>;
   readonly startNanos: bigint;
   readonly endNanos: bigint;
 }
 
-/** @msch otlp-delta-temporality */
 const DELTA = 1;
 
-/** @msch usage-meter-scope */
 const SCOPE = "usage-meter";
 
-/** @msch usage-meter-call-unit */
 const CALL_UNIT = "{call}";
 
 const decodeTallies = Schema.decodeUnknownOption(Schema.fromJsonString(TallyList));
 
-/**
- * Reads the counters one spool file holds.
- * @param {string} text - The text of one spool file.
- * @returns {readonly Tally[]} The counters, or none when the file is not a list of them.
- */
 export const talliesIn = (text: string): readonly Tally[] =>
   pipe(
     decodeTallies(text),
@@ -68,11 +56,6 @@ export const talliesIn = (text: string): readonly Tally[] =>
 const keyOf = ({ library, version, kind, name }: Tally): string =>
   Arr.join([library, version, kind, name], "\u0000");
 
-/**
- * Adds up the counters of every process into one counter per exported name.
- * @param {readonly Tally[]} tallies - The counters of every spool file.
- * @returns {readonly Tally[]} One counter per library, version, kind and name.
- */
 export const mergeTallies = (tallies: readonly Tally[]): readonly Tally[] =>
   pipe(
     tallies,
@@ -104,11 +87,6 @@ const pointOf =
     asInt: String(calls),
   });
 
-/**
- * Turns merged counters into one OTLP delta sum, one data point per exported name.
- * @param {UsageWindow} window - The period the counters cover and the resource that ran them.
- * @returns {(tallies: readonly Tally[]) => UsageMetrics} The OTLP/HTTP JSON body for the counters.
- */
 export const usageMetricsOf =
   (window: UsageWindow) =>
   (tallies: readonly Tally[]): UsageMetrics => ({

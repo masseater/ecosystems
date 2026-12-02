@@ -6,7 +6,7 @@ import { FetchHttpClient } from "effect/http";
 import type { HttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 
-import { flushUsage } from "#/features/meter-usage/index.ts";
+import { flushUsage } from "#/shared/lib/usage-meter.ts";
 
 import { reportOf } from "./report.ts";
 

@@ -11,10 +11,9 @@ import {
 } from "effect";
 import type { Context } from "effect";
 
-import { TallyList } from "./tally.ts";
-import type { Tally } from "./tally.ts";
+import { TallyList } from "./usage-tally.ts";
+import type { Tally } from "./usage-tally.ts";
 
-/** One exported name and how many times this process called it, before its package is known. */
 export interface Seen {
   readonly moduleUrl: string;
   readonly kind: string;
@@ -22,14 +21,12 @@ export interface Seen {
   readonly calls: number;
 }
 
-/** The package name and version that the meter reads from the nearest package.json. */
 const ManifestFields = Schema.Struct({ name: Schema.String, version: Schema.String });
 
 type Manifest = typeof ManifestFields.Type;
 
 type Services = FileSystem.FileSystem | Path.Path;
 
-/** @msch usage-meter-manifest */
 const MANIFEST = "package.json";
 
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(ManifestFields));
@@ -88,7 +85,6 @@ const written = (spool: string, seen: readonly Seen[]): Effect.Effect<void, neve
 
 const taggedError = Schema.TaggedError;
 
-/** The Node services are missing, because the package that counts was installed without them. */
 class NodeServicesMissing extends taggedError<
   NodeServicesMissing,
   { readonly brand: unique symbol }
@@ -99,12 +95,6 @@ const nodeServices = Effect.tryPromise({
   catch: () => NodeServicesMissing.make({ message: "@effect/platform-node could not be loaded" }),
 }).pipe(Effect.flatMap(({ layer }) => Layer.build(layer)));
 
-/**
- * Writes the counters of one process to a new file in the spool, with the package of each name.
- * A failure drops the counters, because usage is never worth failing the measured command.
- * @param {string} spool - The directory that collects the counters of every process.
- * @returns {(seen: readonly Seen[]) => Effect.Effect<void>} The writer of every name this process saw.
- */
 export const spoolWritten =
   (spool: string) =>
   (seen: readonly Seen[]): Effect.Effect<void> =>

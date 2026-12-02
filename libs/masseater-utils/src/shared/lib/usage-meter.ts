@@ -10,11 +10,10 @@ import {
   pipe,
 } from "effect";
 
-import { spoolWritten } from "./spool.ts";
-import type { Seen } from "./spool.ts";
-import { NO_CALLS, SPOOL_ENV } from "./tally.ts";
+import { spoolWritten } from "./usage-spool.ts";
+import type { Seen } from "./usage-spool.ts";
+import { NO_CALLS, SPOOL_ENV } from "./usage-tally.ts";
 
-/** Wraps the names one library exports so that each call is counted while a spool is set. */
 export interface UsageMeter {
   readonly rules: <Name extends string, Rule>(
     rules: Readonly<Record<Name, Rule>>,
@@ -28,12 +27,10 @@ export interface UsageMeter {
   readonly within: (prefix: string) => UsageMeter;
 }
 
-/** A plugin of a lint engine: a set of rules named after the plugin. */
 export interface RulePlugin {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
 }
 
-/** One exported name as the meter first sees it, before the package that holds it is known. */
 interface Declared {
   readonly moduleUrl: string;
   readonly kind: string;
@@ -42,25 +39,18 @@ interface Declared {
 
 type Callable = (...args: readonly unknown[]) => unknown;
 
-/** @msch usage-meter-rule-entries */
 const RULE_ENTRIES = ["create", "createOnce", "check", "linter", "fixer"] as const;
 
-/** @msch usage-meter-kind-rule */
 const RULE = "rule";
 
-/** @msch usage-meter-kind-function */
 const FUNCTION = "function";
 
-/** @msch usage-meter-one-call */
 const ONE_CALL = 1;
 
-/** @msch usage-meter-prefix-separator */
 const PREFIX_SEPARATOR = "/";
 
-/** @msch usage-meter-key-separator */
 const KEY_SEPARATOR = "\u0000";
 
-/** The meter that a process without a spool gets, which returns every name as it is. */
 const idle: UsageMeter = {
   rules: (rules) => rules,
   functions: (functions) => functions,
@@ -68,13 +58,10 @@ const idle: UsageMeter = {
   within: () => idle,
 };
 
-/** The names this copy of the module has seen, by the key that `keyOf` gives. */
 const declared = new Map<string, Declared>();
 
-/** How many times each seen name was called, by the key that `keyOf` gives. */
 const calls = new Map<string, number>();
 
-/** Whether this copy of the module has written its counters or arranged to write them. */
 const state = { flushed: false, scheduled: false };
 
 const spoolSetting = Exit.match(
@@ -132,11 +119,6 @@ const functionCounted = <Value>(key: string, value: Value): Value => {
   return value;
 };
 
-/**
- * Writes what this process counted to the spool once. A failure to write drops the counters,
- * because usage is never worth failing the command that is being measured.
- * @returns {Effect.Effect<void>} An effect that writes the spool file, or does nothing without a spool or after a write.
- */
 export const flushUsage: Effect.Effect<void> = Effect.suspend(() => {
   if (state.flushed || Option.isNone(spoolSetting)) {
     return Effect.void;
@@ -206,12 +188,6 @@ const meterOf = (moduleUrl: string, prefix: string): UsageMeter => {
   };
 };
 
-/**
- * Returns the meter of the package that holds `moduleUrl`. Without `USAGE_METER_SPOOL` it returns
- * every name unchanged, so a process that does not ask for usage pays nothing for each call.
- * @param {string} moduleUrl - The `import.meta.url` of a module inside the package whose names are counted.
- * @returns {UsageMeter} The meter that wraps rules and functions of that package.
- */
 export const usageMeter = (moduleUrl: string): UsageMeter =>
   pipe(
     spoolSetting,

@@ -7,7 +7,6 @@ import { USAGE_SPOOL } from "#/shared/config/index.ts";
 
 type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
 
-/** Where the checks send the calls that metered libraries count, set in vite.config.ts. */
 export interface UsageOptions {
   readonly endpoint: string;
   readonly apiKeyEnv: string;
@@ -86,17 +85,10 @@ export const MSCH_TASK_COMMANDS = { ...MSCH_VERIFY_COMMANDS, test: TEST } as con
 
 export const CI_TASKS = [TASK_NAMES.verify, TASK_NAMES.test] as const;
 
-/** @msch usage-task */
 const USAGE_TASK = "usage";
 
-/** @msch usage-metered-tasks */
 const METERED_TASKS = ["check", "msch"] as const;
 
-/**
- * Prefixes a check command so that the libraries it loads count their calls into the spool.
- * @param {string} command - The command msch builds for a check task.
- * @returns {string} The same command with the spool set.
- */
 export const meteredCommand = (command: string): string =>
   `USAGE_METER_SPOOL="$PWD/${USAGE_SPOOL}" ${command}`;
 
