@@ -1,3 +1,4 @@
+import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
@@ -15,35 +16,23 @@ export default defineConfig({
       verify: { command: [], dependsOn: ["grammar:check", "typecheck", "build"] },
     },
   },
-  pack: [
-    {
-      entry: {
-        index: "src/app/index.ts",
-        analysis: "src/app/analysis.ts",
-        language: "src/app/language.ts",
-        "convert-als": "src/features/convert-als/index.ts",
-        "convert-midi": "src/features/convert-midi/index.ts",
-        vite: "src/app/vite.ts",
+  pack: await library({
+    directory: import.meta.dirname,
+    tsconfig: "tsconfig.build.json",
+    dts: true,
+    groups: [
+      {
+        subpaths: [
+          "./mapper",
+          "als-to-fumx",
+          "fumx-language-server",
+          "midi-to-fumx",
+          "song-report",
+        ],
+        dts: false,
       },
-      platform: "node",
-      sourcemap: true,
-      publint: { strict: true },
-      tsconfig: "tsconfig.build.json",
-      dts: true,
-    },
-    {
-      entry: {
-        mapper: "src/app/mapper.ts",
-        "fumx-language-server": "bin/fumx-language-server.ts",
-        "midi-to-fumx": "bin/midi-to-fumx.ts",
-        "song-report": "bin/song-report.ts",
-        "als-to-fumx": "bin/als-to-fumx.ts",
-      },
-      platform: "node",
-      sourcemap: true,
-      dts: false,
-    },
-  ],
+    ],
+  }),
   test: {
     include: ["src/**/*.test.ts"],
     testTimeout: 60_000,

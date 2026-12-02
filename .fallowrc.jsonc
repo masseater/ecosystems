@@ -4,6 +4,8 @@
   "entry": ["*/*/bin/*.ts"],
   "dynamicallyLoaded": [
     "**/*.d.*.ts",
+    "libs/oxlint-plugin-decision/src/app/cloudflare-worker.ts",
+    "libs/oxlint-plugin-decision/src/app/typesafe-worker.ts",
     "libs/oxlint-typed-rules/src/shared/lib/ts-api-utils.ts",
     "libs/oxlint-typed-rules/src/shared/lib/ts-compat.ts",
     "libs/oxlint-typed-rules/src/shared/lib/typescript-eslint-utils.ts",

@@ -1,3 +1,4 @@
+import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import type { CheckPackageOptions, CheckResult } from "@r_masseater/vite-plus-adopt/attw";
 import {
@@ -254,18 +255,8 @@ export default defineConfig({
       size: { command: "size-limit", dependsOn: ["build"] },
     },
   },
-  pack: {
-    entry: [
-      "src/app/index.ts",
-      "src/app/tanstack-start.ts",
-      "src/app/tanstack-query.ts",
-      "src/app/tanstack-router.ts",
-      "src/app/drizzle.ts",
-      "src/app/remotion.ts",
-      "src/app/react.ts",
-    ],
-    platform: "node",
-    sourcemap: true,
+  pack: await library({
+    directory: import.meta.dirname,
     inputOptions: { experimental: { attachDebugInfo: "none" } },
     plugins: [typescriptDefault],
     alias: shims,
@@ -274,9 +265,8 @@ export default defineConfig({
       neverBundle: [/^(?:effect(?:\/|$)|tsrs\/|@effect\/platform-node(?:\/|$))/u],
     },
     dts: { generator: "oxc" },
-    publint: { strict: true },
     attw: { module: attwModule, profile: "esm-only", level: "error" },
-  },
+  }),
   resolve: {
     alias: [
       ...shimAliases,

@@ -1,4 +1,5 @@
 import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
+import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
@@ -13,20 +14,7 @@ export default defineConfig({
       "find-habits": { command: "node bin/find-habits.ts", cache: false },
     },
   },
-  pack: {
-    entry: {
-      index: "src/app/index.ts",
-      cli: "bin/i68.ts",
-      vite: "src/app/vite.ts",
-      presets: "src/app/presets.ts",
-      habits: "src/app/habits.ts",
-    },
-    platform: "node",
-    sourcemap: true,
-    deps: { alwaysBundle: ["@masseater.dev/lint-host"] },
-    dts: { generator: "tsgo" },
-    publint: { strict: true },
-  },
+  pack: await library({ directory: import.meta.dirname }),
   plugins: [otlp()],
   test: {
     include: ["src/**/*.test.ts"],
