@@ -30,6 +30,10 @@ export default defineConfig({
         subpaths: ["./plugin-kit"],
         deps: { alwaysBundle: [/^effect(?:\/|$)/u] },
       },
+      {
+        subpaths: ["./model-server", "./model-server/process"],
+        deps: { alwaysBundle: [/^effect(?:\/|$)/u, /^@effect\//u] },
+      },
       { subpaths: ["./skerm"], platform: "browser" },
       { subpaths: ["./vitest-otlp/tail-worker"], platform: "neutral", dts: false },
       {
