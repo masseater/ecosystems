@@ -268,11 +268,11 @@ catalogs:
       specifier: 1100.2.13
       version: 1100.2.13
     '@r_masseater/oxlint-typed-rules':
-      specifier: 0.7.0
-      version: 0.7.0
+      specifier: 0.7.1
+      version: 0.7.1
     '@r_masseater/vite-plus-adopt':
-      specifier: 0.27.3
-      version: 0.27.3
+      specifier: 0.27.4
+      version: 0.27.4
     '@remotion/eslint-plugin':
       specifier: 4.0.547
       version: 4.0.547
@@ -996,7 +996,7 @@ importers:
         version: link:../oxlint-plugin-decision
       '@r_masseater/oxlint-typed-rules':
         specifier: 'catalog:'
-        version: 0.7.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)
+        version: 0.7.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
@@ -1093,7 +1093,7 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@textlint/kernel':
         specifier: 'catalog:'
         version: 16.1.3(supports-color@10.2.2)
@@ -1193,7 +1193,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1379,7 +1379,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1593,7 +1593,7 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.27.3(12b560449772fc2d47c45bead9498aee)
+        version: 0.27.4(12b560449772fc2d47c45bead9498aee)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -3806,8 +3806,8 @@ packages:
       yauzl:
         optional: true
 
-  '@r_masseater/oxlint-typed-rules@0.7.0':
-    resolution: {integrity: sha512-1NwHCZoTvC/V+VRi9iMHtmr5/D/n70E5DpGT5XJvYS5PBYimam4uL+rqpvqGwn5+VWcqqSbw7J2U9pp9Le5rRw==}
+  '@r_masseater/oxlint-typed-rules@0.7.1':
+    resolution: {integrity: sha512-ggo0LKayiENrmERiRg9FQkjIdCmFicWO4FJt0r81AqFJc4dSxCaMKWyjj0hI/nIMvJjlt5ItGtnUu7ZWr8goQA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@effect/platform-node': ^4.1.0
@@ -3817,8 +3817,8 @@ packages:
       '@effect/platform-node':
         optional: true
 
-  '@r_masseater/vite-plus-adopt@0.27.3':
-    resolution: {integrity: sha512-KLzx+W++GDWkIwx7XEFpt59H2lsMCejhMcihNlDnr//zqzMx3DIDOLUByFZvP1F5RubhgPRwxMOtQ/8ow0iuPQ==}
+  '@r_masseater/vite-plus-adopt@0.27.4':
+    resolution: {integrity: sha512-1Qm1D5qw3Lx0AkbHqL0JTatMJOwrxN8E9hgM5pWXOwMt5Q6OuYzrPrm6NQ2StTvhKenXtCu6N15+SH+JcCNgOA==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -10479,14 +10479,14 @@ snapshots:
     optionalDependencies:
       yauzl: 3.4.0
 
-  '@r_masseater/oxlint-typed-rules@0.7.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)':
+  '@r_masseater/oxlint-typed-rules@0.7.1(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(effect@4.2.0)(tsrs@7.1.0-beta.tsrs5)':
     dependencies:
       effect: 4.2.0
       tsrs: 7.1.0-beta.tsrs5
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
 
-  '@r_masseater/vite-plus-adopt@0.27.3(12b560449772fc2d47c45bead9498aee)':
+  '@r_masseater/vite-plus-adopt@0.27.4(12b560449772fc2d47c45bead9498aee)':
     dependencies:
       '@commitlint/format': 21.3.0
       '@commitlint/lint': 21.3.0
