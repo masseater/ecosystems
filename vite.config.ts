@@ -74,8 +74,8 @@ export default defineConfig({
       skills: ["feature-sliced-design"],
     },
     "masseater/skills": {
-      commit: "051cc9ed2e570e105e9a1aca120ffc892a2f5b9f",
-      root: "plugins/mstyle/skills",
+      commit: "4e394469acff49fa9cc5d5e789e8032e8c45a89d",
+      root: ["plugins/mstyle/skills", "plugins/mstyle-principles/skills"],
       skills: "all",
     },
     "mkosir/typescript-style-guide": {
