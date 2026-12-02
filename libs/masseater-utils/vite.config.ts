@@ -27,7 +27,6 @@ export default defineConfig({
       generate: { command: "buf generate", cache: false },
     },
   },
-  plugins: [otlp()],
   pack: await library({
     directory: import.meta.dirname,
     dts: true,
@@ -58,6 +57,7 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        plugins: [otlp()],
         test: { name: "node", include: ["src/**/*.test.ts"], exclude: [DOM_TESTS] },
       },
       { extends: true, test: { name: "dom", include: [DOM_TESTS], environment: "happy-dom" } },
