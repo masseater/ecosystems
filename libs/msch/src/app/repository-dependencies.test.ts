@@ -15,6 +15,7 @@ const WORKSPACE: WorkspaceSettings = {
   },
   members: ["apps/web", "libs/kit"],
   plugins: [],
+  sourcePlugins: [],
   ignoredDirectories: [{ pattern: "!**/dist", base: "workspace" }],
   testProjects: ["apps/web"],
   tasks: { verify: ["web#verify"], test: ["web#test"], native: [] },
@@ -39,8 +40,8 @@ describe("dependencyRulesOf", () => {
     });
   });
 
-  it("requires exact versions in the dependencies of Claude Code plugins and leaves them out of the version comparison", () => {
-    const withPlugin = dependencyRulesOf({ ...WORKSPACE, plugins: ["plugins/sample"] });
+  it("requires exact versions in the dependencies of Claude Code plugins installed from the repository and leaves them out of the version comparison", () => {
+    const withPlugin = dependencyRulesOf({ ...WORKSPACE, sourcePlugins: ["plugins/sample"] });
     expect(withPlugin).toHaveProperty(["exactDependencies"], {
       [PLUGIN_DEPENDENCIES]: ["plugins/sample"],
     });

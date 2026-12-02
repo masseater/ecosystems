@@ -27,6 +27,6 @@ export const dependencyRulesOf = (workspace: WorkspaceSettings): DependencyRules
     ...allowedIn(workspace.dependencies, RUNTIME_SECTIONS),
   },
   banned: requiredStack,
-  exactDependencies: { [PLUGIN_DEPENDENCIES]: workspace.plugins },
+  exactDependencies: { [PLUGIN_DEPENDENCIES]: workspace.sourcePlugins },
   peerRanges: "intersect",
 });

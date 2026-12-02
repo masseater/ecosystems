@@ -19,7 +19,8 @@ export {
 export type { WorkspaceSource } from "./model/workspace-config-source.ts";
 export { runTasksIn, runTasksOf } from "./model/run-tasks.ts";
 export type { RunTask, RunTasks } from "./model/run-tasks.ts";
-export { pluginWorkspaces, structureMembers } from "./model/structure-members.ts";
+export { pluginSettingsIn } from "./model/plugin-settings.ts";
+export { structureMembers } from "./model/structure-members.ts";
 export { workspaceManifest } from "./model/workspace-manifest.ts";
 export {
   publishedProjects,

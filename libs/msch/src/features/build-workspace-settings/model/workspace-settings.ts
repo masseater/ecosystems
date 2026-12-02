@@ -8,7 +8,7 @@ import {
   literalSettings,
   modDirectories,
   merged,
-  pluginWorkspaces,
+  pluginSettingsIn,
   programOf,
   settingsInvalid,
   siteEntries,
@@ -65,10 +65,9 @@ export interface WorkspaceLint {
   readonly siteEntries: readonly string[];
 }
 
-export interface WorkspaceSettings {
+export interface WorkspaceSettings extends Effect.Success<ReturnType<typeof pluginSettingsIn>> {
   readonly lint: WorkspaceLint;
   readonly members: readonly string[];
-  readonly plugins: readonly string[];
   readonly ignoredDirectories: readonly IgnoredDirectory[];
   readonly testProjects: readonly VitestProject[];
   readonly tasks: WorkspaceTasks;
@@ -263,7 +262,7 @@ const collectWorkspaceSettings = Effect.fn("collectWorkspaceSettings")(
     );
     return {
       members: yield* structureMembers(options.root, directories),
-      plugins: yield* pluginWorkspaces(options.root, directories),
+      ...(yield* pluginSettingsIn(options.root, directories)),
       ignoredDirectories: yield* collectIgnoredDirectories(options.root),
       lint: {
         overrides: pipe(
