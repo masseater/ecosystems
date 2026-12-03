@@ -54,7 +54,7 @@ export default Stack(
 ## What it checks
 
 - The stack name equals `APP_NAME`.
-- Every resource that declares a `name` starts with `<APP_NAME>-`. A `Rules.List` cannot hold `-`, so it starts with `<APP_NAME>_`, the app name with `-` replaced by `_`. A `Zone` is named by its domain and is not checked.
+- Every resource that declares a `name` starts with `<APP_NAME>-`. A `Rules.List` cannot hold `-`, so it starts with `<APP_NAME>_`, the app name with `-` replaced by `_`. A `Zone` is named by its domain and an `Access.Organization` by its team, one per account, so neither is checked.
 - A resource that declares no `name` is not checked, because Alchemy derives its name from the stack name.
 
 When any resource is off, `requireAppPrefix` stops the deploy with an error that lists every offender.

@@ -1,4 +1,4 @@
-import { Rules, Zone } from "@alchemy.run/cloudflare";
+import { Access, Rules, Zone } from "@alchemy.run/cloudflare";
 import { Stack, isResourceOfType } from "alchemy";
 import {
   Array as Arr,
@@ -18,13 +18,15 @@ export type AppNamed = Readonly<{
 
 const decodeNamed = Schema.decodeUnknownOption(Schema.Struct({ name: Schema.String }));
 
-const isZone = (resource: unknown): boolean => isResourceOfType(resource, Zone.Zone.Type);
+const namedByAccount = (resource: unknown): boolean =>
+  isResourceOfType(resource, Zone.Zone.Type) ||
+  isResourceOfType(resource, Access.Organization.Type);
 
 const envPrefixOf = (appName: string): string => `${pipe(appName, Str.replaceAll("-", "_"))}_`;
 
 const prefixOf = (resource: unknown, appName: string): Option.Option<string> =>
   Match.value(resource).pipe(
-    Match.when(isZone, () => Option.none<string>()),
+    Match.when(namedByAccount, () => Option.none<string>()),
     Match.when(Rules.isList, () => Option.some(envPrefixOf(appName))),
     Match.orElse(() => Option.some(`${appName}-`)),
   );
@@ -54,7 +56,7 @@ export const appNamed = (appName: string): AppNamed => {
     if (Arr.isReadonlyArrayNonEmpty(offenders)) {
       return yield* Effect.die(
         new Error(
-          `Alchemy のスタック名は "${appName}"、リソース名は "${prefix}"（Rules.List は "${envPrefixOf(appName)}"、Zone はドメインそのもの）で始める: ${Arr.join(offenders, ", ")}`,
+          `Alchemy のスタック名は "${appName}"、リソース名は "${prefix}"（Rules.List は "${envPrefixOf(appName)}"、Zone はドメイン、Access.Organization はチーム名そのもの）で始める: ${Arr.join(offenders, ", ")}`,
         ),
       );
     }
