@@ -26,6 +26,7 @@ export const PluginDataSchema = Schema.Struct({
   entry: Schema.String,
   hooks: HookDataSchema.pipe(Schema.Array, Schema.optionalKey),
   hooksFile: Schema.optionalKey(Schema.String),
+  installDependencies: Schema.optionalKey(Schema.Boolean),
   manifest: Schema.optionalKey(ManifestFieldsSchema),
 });
 

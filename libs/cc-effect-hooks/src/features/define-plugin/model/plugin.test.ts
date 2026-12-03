@@ -117,6 +117,70 @@ const readsALoadedModule = Effect.gen(function* readsALoadedModule() {
   expect(fromModule).toStrictEqual(fromPlugin);
 });
 
+const sessionStart = defineHook({
+  entry: `${ROOT}hooks/session-start.ts`,
+  on: { SessionStart: {} },
+  timeout: 240,
+  node: ["--use-env-proxy"],
+  run: () => Effect.succeed({}),
+});
+
+const INSTALLER = `${PLUGIN_ROOT}/hooks/install-deps.sh`;
+const JSON_FILES = 2;
+
+const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThroughInstaller() {
+  const plugin = definePlugin({
+    entry: `${ROOT}plugin.ts`,
+    hooks: [sessionStart],
+    installDependencies: true,
+  });
+  const files = yield* pluginFiles(plugin, { name: "guard" });
+  const [, hooks] = yield* contentsOf(Arr.take(files, JSON_FILES));
+
+  expect(
+    pipe(
+      files,
+      Arr.map(({ path }) => path),
+    ),
+  ).toContain("hooks/install-deps.sh");
+  expect(hooks).toStrictEqual({
+    hooks: {
+      SessionStart: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "sh",
+              args: [INSTALLER, "session-start.ts", "--use-env-proxy"],
+              timeout: 240,
+            },
+          ],
+        },
+      ],
+    },
+  });
+});
+
+const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller() {
+  const plugin = definePlugin({
+    entry: `${ROOT}plugin.ts`,
+    hooks: [guard],
+    installDependencies: true,
+  });
+  const files = yield* pluginFiles(plugin, { name: "guard" });
+  const [, hooks] = yield* contentsOf(Arr.take(files, JSON_FILES));
+
+  expect(hooks).toStrictEqual({
+    hooks: {
+      SessionStart: [
+        { hooks: [{ type: "command", command: "sh", args: [INSTALLER], timeout: 120 }] },
+      ],
+      PreToolUse: [{ matcher: String.raw`^(Bash|mcp__x__a\.b)$`, hooks: [guardCommand] }],
+      PostToolUse: [{ matcher: "^Read$", hooks: [guardCommand] }],
+    },
+  });
+});
+
 const refusesAModuleWithoutAPlugin = Effect.gen(function* refusesAModuleWithoutAPlugin() {
   const exit = yield* Effect.exit(moduleFiles({ plugin: {} }, { name: "guard" }));
 
@@ -127,6 +191,18 @@ describe("moduleFiles", () => {
   it.effect("writes the files of the module's default export", () => readsALoadedModule);
 
   it.effect("refuses a module without a plugin", () => refusesAModuleWithoutAPlugin);
+});
+
+describe("installDependencies", () => {
+  it.effect(
+    "starts the session hook through the installer",
+    () => startsTheSessionHookThroughTheInstaller,
+  );
+
+  it.effect(
+    "adds an installer when no hook starts the session",
+    () => addsAnInstallerWithoutASessionHook,
+  );
 });
 
 describe("pluginFiles", () => {
