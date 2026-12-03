@@ -60,7 +60,7 @@ The `peerDependencies` of `package.json` are the exact list with ranges.
 
 ## Tauri desktop apps
 
-The release commands run through `tauriReleaseTasks` and `bundleCollect` of `desktop-shell/vite`: `bundle-collect <kind>` copies a Tauri bundle and its signature into `release-assets/`, `updater-feed` writes the updater feed of a released version to the `<name>-updater` GitHub Release, and `updater-key` makes the updater signing key in the `<name>-release` environment and prints the public key. The Rust crates `desktop-shell` and `media-notes` are in `native/`; depend on them with a git dependency on this repository pinned to a commit.
+The release commands run through `tauriReleaseTasks` and `bundleCollect` of `desktop-shell/vite`: `bundle-collect <kind>` copies a Tauri bundle and its signature into `release-assets/`, `updater-feed` writes the updater feed of a released version to the `<name>-updater` GitHub Release, and `updater-key` makes the updater signing key in the `<name>-release` environment and prints the public key. The Rust crates `desktop-shell` and `media-notes` are in `native/`; they ship in this package, so an app depends on them with a path dependency into its `node_modules`.
 
 ## Examples
 
