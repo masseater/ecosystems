@@ -279,7 +279,6 @@
     "@pnpm/workspace.projects-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-writer": "catalog:",
-    "@r_masseater/msch": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-start": "catalog:stack",
     "@tanstack/router-core": "catalog:",
@@ -334,7 +333,6 @@
     "@pnpm/workspace.projects-reader": ">=1101.1.9",
     "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
     "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
-    "@r_masseater/msch": ">=0.117.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-start": "^1.169.4",
     "@tauri-apps/api": "^2.13.0",
@@ -418,9 +416,6 @@
       "optional": true
     },
     "@pnpm/workspace.workspace-manifest-writer": {
-      "optional": true
-    },
-    "@r_masseater/msch": {
       "optional": true
     },
     "@tailwindcss/vite": {

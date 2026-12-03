@@ -1,12 +1,15 @@
 import { fileURLToPath } from "node:url";
 
-import type { CargoInput } from "@r_masseater/msch/cargo-inputs";
 import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { Array as Arr, Option, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 
 import { browserTest } from "#/app/browser-test-vite.ts";
+
+export type CargoInput =
+  | { readonly pattern: string; readonly base: "workspace" }
+  | { readonly auto: true };
 
 const GENERATED = ["!src-tauri/gen/**", "!src-tauri/target/**", "!src-tauri/permissions/**"];
 
