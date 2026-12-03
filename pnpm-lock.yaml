@@ -7,172 +7,172 @@ importers:
     configDependencies: {}
     packageManagerDependencies:
       pnpm:
-        specifier: 12.24.0
-        version: 12.24.0
+        specifier: 12.25.1
+        version: 12.25.1
 
 packages:
 
-  '@pnpm/exe.android-arm64@12.24.0':
-    resolution: {integrity: sha512-X22iCSEW/KDoYthnl5DXWv/ikFBuXHx91Gl6sjCcSVVIN3emVFQYkezWzaYYyG/I82e3jXEpZei4ItBGMtxxCA==}
+  '@pnpm/exe.android-arm64@12.25.1':
+    resolution: {integrity: sha512-QHXIyWMsuntq05xq9twYS6upQZS2TYeJIfmBWDFw1Xyi8XQxiaD06DSTWwZYjR38GwOP/dveeMC2jk2Y68IAAg==}
     cpu: [arm64]
     os: [android]
 
-  '@pnpm/exe.android-x64@12.24.0':
-    resolution: {integrity: sha512-gRJtKBWbmztU5GEpUIPNR2oHDKljHsyKyUrJK9JBDnwVDdnabVUHCNYeO+wukkiYSvWt7zkRBtOP3IXMDDiNLQ==}
+  '@pnpm/exe.android-x64@12.25.1':
+    resolution: {integrity: sha512-bOJZTzi5c0MrI8xn6qU+0QzYu3gHMUtwLxb8ZRzuk/by7u6XhGXpn+gfppw7BF3te+rxpqK/mSR2PXb40d/7kg==}
     cpu: [x64]
     os: [android]
 
-  '@pnpm/exe.darwin-arm64@12.24.0':
-    resolution: {integrity: sha512-0BT++Bo1b5cHULSRiKAiNwwh5KNFlVvA+qupw+MjhkOfKdVY7iSztUeHqQT3pwkE/Ls3Sv7PhszBdaB7j6T20g==}
+  '@pnpm/exe.darwin-arm64@12.25.1':
+    resolution: {integrity: sha512-NXG2kaXA7ui3T7aznhAmG8AwWZ/BmKkxqT9DIIQJ0jU1jLKkRhGce1gbyJ+RAeGKx0HcRHAJbRi38lcHgpCteA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@pnpm/exe.darwin-x64@12.24.0':
-    resolution: {integrity: sha512-zRT0h/538rJgoxSaYRccWPVlEh/v/vsE0VhfiOuNCxTnX9GCi//ttM7F+gkb5uD5Anspj52SR1iUU8C3oqmpbw==}
+  '@pnpm/exe.darwin-x64@12.25.1':
+    resolution: {integrity: sha512-cDnnUeocsg6ESvgjxTs9az5SUt9MEaINaMKGzAEqrfFMCRvaYgkC+0Ct7eYb/41i9WYPvd9DFv8H29LHECwcVA==}
     cpu: [x64]
     os: [darwin]
 
-  '@pnpm/exe.freebsd-x64@12.24.0':
-    resolution: {integrity: sha512-irpbUEPP8LCGlX7SElqZrzcTIZ/B1pgwO0uYlf1DiedVBnsYM9COoWuoXnbudtFpuwCtWGSOOhsMNGGOsiAonA==}
+  '@pnpm/exe.freebsd-x64@12.25.1':
+    resolution: {integrity: sha512-LEDM+BE5BdYEetfEHKSD9f5IhOWmMAHix9bMqhds6dn3cMICNQeJZQaoimwUDeVVAR8yMtvaDwRZGuWXOq5gJw==}
     cpu: [x64]
     os: [freebsd]
 
-  '@pnpm/exe.linux-arm64-musl@12.24.0':
-    resolution: {integrity: sha512-LCvWPUR1+/EQ/AVp9U1zLKMOo2i0G9+6jSSw1xaL59VR13KEPbTFsKFDO8fmn2o1BAQG5rh9lx+KHVinTSDWpQ==}
+  '@pnpm/exe.linux-arm64-musl@12.25.1':
+    resolution: {integrity: sha512-LtURUp1sJoS0ENQtKLk+oTI7oSlcEDHl3SOxxS8AUD/FTmP1AM1htwYwxi+91J+MTinOYqcUFrgb1f87Zn1Vfw==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@pnpm/exe.linux-arm64@12.24.0':
-    resolution: {integrity: sha512-xSu3krlF1mW+v20odelPYs56om88VGZp6pE0vJKmUtPJ+8EUB6OA4WbVyyxEuqtubhkvFxyZiWDN/cvDKF2OWw==}
+  '@pnpm/exe.linux-arm64@12.25.1':
+    resolution: {integrity: sha512-55Ni6+zebnL2zdvKq23tZCEWbtPSMKeQ1MwJAwqDqS/VjD/Z6hT0BlJSTFvHKUgrWOBxnH501iTIyQgLVD+Cfw==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-loong64@12.24.0':
-    resolution: {integrity: sha512-xuIEolHGrT9LbKhLeSrjCT3xlC62kNrEHGjkuUJIHCdgWCRSVoH4Xh0jvVn29/ArKN7aFurqnl8EQoQ7leVJuw==}
+  '@pnpm/exe.linux-loong64@12.25.1':
+    resolution: {integrity: sha512-52Fzal3IdcqsJ1kChNZC00JoFcwA9tDem/qTuZxpeJcc0KTALXTI5U/LbVF1+OXBfn72ADjS0Hxewkng7Q1iBA==}
     cpu: [loong64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-ppc64@12.24.0':
-    resolution: {integrity: sha512-OQxi46cY9uc91A6yv7qz6l1NlyVCTsWxbbgk0oKzhMIQuCt+U7OCHcwbfly5Y9FJSsERJVz2MYwVGvy4sgRtPw==}
+  '@pnpm/exe.linux-ppc64@12.25.1':
+    resolution: {integrity: sha512-x3b9VQyrmHi1IIejDGqZWrdmgbtTV/qgE3Sca0NVYmY6gT1cAvkKFq6tQvHJEgeEdny7hGKl+1sk6YkKRs1Sfg==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-riscv64@12.24.0':
-    resolution: {integrity: sha512-uIFs1byuK2ZRcqmb6+9/KddZdHE+JUYM3yjxnN7H+x9A237EoGRnw8UeruWFW9OYMMfFTGRAxuq2b0DiYx4gHQ==}
+  '@pnpm/exe.linux-riscv64@12.25.1':
+    resolution: {integrity: sha512-lPQ5PjYog/N07VsOBEZr661GgZ7y39wQLRCviHcL4RfpMBpe4XeJKK3W7YKl9NJz6+5/nzMYYfTcvZPFLWuMvA==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-s390x@12.24.0':
-    resolution: {integrity: sha512-Ct1ggli4DyL/LnasrhqgEc8PDlzmhKx0DculRiWygyN+STzQWA/qwHtuMzgbLQd84CNUJGZfTrUkBYaXmLifKw==}
+  '@pnpm/exe.linux-s390x@12.25.1':
+    resolution: {integrity: sha512-5kdJeOXns1O/PYqdR2Zk/0ci/0mCz1LhaJDIA6NiqNdgFxwCC6ufRTBiu9u4FB/F2MWBLPDtyHxwzpcbBFCP9Q==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.linux-x64-musl@12.24.0':
-    resolution: {integrity: sha512-NeIW64Azg/b+QFj6Z14BYb84pUKVIrvf15JhhuV7YmouaZbiMRG/8nDwIvEIRvwLqXacd4gVdcsGqUcO7oIYhQ==}
+  '@pnpm/exe.linux-x64-musl@12.25.1':
+    resolution: {integrity: sha512-GRsFj54bSmdhceZwrA+zReMfGJw6X6qpC4pJh6iLaUcy3p0fG7A7Zqr70AKmtzvW1Zm2VGkeeIzja6QSkN09Vw==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@pnpm/exe.linux-x64@12.24.0':
-    resolution: {integrity: sha512-5As5an12DTY8MlssTLCaMtRDYpn9C3hxcasEDCJQC0VqS6ZnRmlLWsL8dI0ocqdh3ejW6o6F0esucP5MECo1nA==}
+  '@pnpm/exe.linux-x64@12.25.1':
+    resolution: {integrity: sha512-Db2T6CtSNO8hjG6FISkOaZ2PW/OpynoXcT+jWEh44xDgSBt68rgbjGIbzjXSKJ+vH2mkoUxaUZCcLLusBVqelw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@pnpm/exe.netbsd-x64@12.24.0':
-    resolution: {integrity: sha512-bZxzTQU8hqBoLzjb6VELvxJNDnWUrNf3/xSbl7ewIPfVgvs8+R77Rc+30ynxWndr3tD6zJB/iEYIdxuGZB/bnQ==}
+  '@pnpm/exe.netbsd-x64@12.25.1':
+    resolution: {integrity: sha512-2hU5yNM/C8FT5eqbrNzB+0yGw/SS3oMJ1afk8pXEDsGU4vWdiiWxSqQ0kM8GHIvCDa/qRyw9ns98XWu5KZxxiA==}
     cpu: [x64]
     os: [netbsd]
 
-  '@pnpm/exe.win32-arm64@12.24.0':
-    resolution: {integrity: sha512-TzhbjiypYbZ7HejRPjxzJreWVymMFtxcm9pvxOY7DUCmYxEcOqR0iJruzLXJL7STJ6O+KrpwpcybmiKPrhOZyg==}
+  '@pnpm/exe.win32-arm64@12.25.1':
+    resolution: {integrity: sha512-v7YduE+TgEid1AiIThVBmYBnF0dj6vtk3ymcCkcM5FvanAM8MXoZhSiQYayQruh8xDwTXf5n8Zgn1OOi8WtqDg==}
     cpu: [arm64]
     os: [win32]
 
-  '@pnpm/exe.win32-x64@12.24.0':
-    resolution: {integrity: sha512-h0s1cTRBVxKLv7uDQaN0YIXRc6itKv3mbuw5m093HL9bqy7Ys+FPZ8gvR/+cABheg64ke1xwmqO4QbuBI+qbhQ==}
+  '@pnpm/exe.win32-x64@12.25.1':
+    resolution: {integrity: sha512-cMfLsOE4zxSYBZYWyK1tr6BvCKVDyC81CnZg953t/6MEL592D8gk0eGdHQilEcd+yO+o6Ey1W9LLQdjl7pglsQ==}
     cpu: [x64]
     os: [win32]
 
-  pnpm@12.24.0:
-    resolution: {integrity: sha512-X5D1CkiqQPAdxDvTrLUoki/YmdO5CQFf2yOvc7sxxXjynOspvppNbwFGrbNCBqrDMnlgQ8xQJLgV73YojLrHZw==}
+  pnpm@12.25.1:
+    resolution: {integrity: sha512-psZ31wNNPXmvE28z2zPNbUEz1z+lZaBr1kqPCW0lN92HoI1o4Y/zd3cf9RwY4uwxvgO0RnDrGeJBiQ6uOu0Bag==}
     engines: {node: '>=18'}
     hasBin: true
 
 snapshots:
 
-  '@pnpm/exe.android-arm64@12.24.0':
+  '@pnpm/exe.android-arm64@12.25.1':
     optional: true
 
-  '@pnpm/exe.android-x64@12.24.0':
+  '@pnpm/exe.android-x64@12.25.1':
     optional: true
 
-  '@pnpm/exe.darwin-arm64@12.24.0':
+  '@pnpm/exe.darwin-arm64@12.25.1':
     optional: true
 
-  '@pnpm/exe.darwin-x64@12.24.0':
+  '@pnpm/exe.darwin-x64@12.25.1':
     optional: true
 
-  '@pnpm/exe.freebsd-x64@12.24.0':
+  '@pnpm/exe.freebsd-x64@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-arm64-musl@12.24.0':
+  '@pnpm/exe.linux-arm64-musl@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-arm64@12.24.0':
+  '@pnpm/exe.linux-arm64@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-loong64@12.24.0':
+  '@pnpm/exe.linux-loong64@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-ppc64@12.24.0':
+  '@pnpm/exe.linux-ppc64@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-riscv64@12.24.0':
+  '@pnpm/exe.linux-riscv64@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-s390x@12.24.0':
+  '@pnpm/exe.linux-s390x@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-x64-musl@12.24.0':
+  '@pnpm/exe.linux-x64-musl@12.25.1':
     optional: true
 
-  '@pnpm/exe.linux-x64@12.24.0':
+  '@pnpm/exe.linux-x64@12.25.1':
     optional: true
 
-  '@pnpm/exe.netbsd-x64@12.24.0':
+  '@pnpm/exe.netbsd-x64@12.25.1':
     optional: true
 
-  '@pnpm/exe.win32-arm64@12.24.0':
+  '@pnpm/exe.win32-arm64@12.25.1':
     optional: true
 
-  '@pnpm/exe.win32-x64@12.24.0':
+  '@pnpm/exe.win32-x64@12.25.1':
     optional: true
 
-  pnpm@12.24.0:
+  pnpm@12.25.1:
     optionalDependencies:
-      '@pnpm/exe.android-arm64': 12.24.0
-      '@pnpm/exe.android-x64': 12.24.0
-      '@pnpm/exe.darwin-arm64': 12.24.0
-      '@pnpm/exe.darwin-x64': 12.24.0
-      '@pnpm/exe.freebsd-x64': 12.24.0
-      '@pnpm/exe.linux-arm64': 12.24.0
-      '@pnpm/exe.linux-arm64-musl': 12.24.0
-      '@pnpm/exe.linux-loong64': 12.24.0
-      '@pnpm/exe.linux-ppc64': 12.24.0
-      '@pnpm/exe.linux-riscv64': 12.24.0
-      '@pnpm/exe.linux-s390x': 12.24.0
-      '@pnpm/exe.linux-x64': 12.24.0
-      '@pnpm/exe.linux-x64-musl': 12.24.0
-      '@pnpm/exe.netbsd-x64': 12.24.0
-      '@pnpm/exe.win32-arm64': 12.24.0
-      '@pnpm/exe.win32-x64': 12.24.0
+      '@pnpm/exe.android-arm64': 12.25.1
+      '@pnpm/exe.android-x64': 12.25.1
+      '@pnpm/exe.darwin-arm64': 12.25.1
+      '@pnpm/exe.darwin-x64': 12.25.1
+      '@pnpm/exe.freebsd-x64': 12.25.1
+      '@pnpm/exe.linux-arm64': 12.25.1
+      '@pnpm/exe.linux-arm64-musl': 12.25.1
+      '@pnpm/exe.linux-loong64': 12.25.1
+      '@pnpm/exe.linux-ppc64': 12.25.1
+      '@pnpm/exe.linux-riscv64': 12.25.1
+      '@pnpm/exe.linux-s390x': 12.25.1
+      '@pnpm/exe.linux-x64': 12.25.1
+      '@pnpm/exe.linux-x64-musl': 12.25.1
+      '@pnpm/exe.netbsd-x64': 12.25.1
+      '@pnpm/exe.win32-arm64': 12.25.1
+      '@pnpm/exe.win32-x64': 12.25.1
 
 ---
 lockfileVersion: '9.0'
@@ -337,23 +337,23 @@ catalogs:
       specifier: 1.7.2
       version: 1.7.2
     '@textlint/ast-node-types':
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     '@textlint/config-loader':
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     '@textlint/kernel':
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     '@textlint/textlint-plugin-markdown':
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     '@textlint/types':
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     '@textlint/utils':
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     '@tsconfig/strictest':
       specifier: 2.0.9
       version: 2.0.9
@@ -469,11 +469,11 @@ catalogs:
       specifier: 4.4.1
       version: 4.4.1
     liquidjs:
-      specifier: 10.30.1
-      version: 10.30.1
+      specifier: 10.31.0
+      version: 10.31.0
     lucide-react:
-      specifier: 1.83.0
-      version: 1.83.0
+      specifier: 1.84.0
+      version: 1.84.0
     markdownlint:
       specifier: 0.42.2
       version: 0.42.2
@@ -544,8 +544,8 @@ catalogs:
       specifier: 1.9.1
       version: 1.9.1
     sql-parser-cst:
-      specifier: 0.46.0
-      version: 0.46.0
+      specifier: 0.46.1
+      version: 0.46.1
     srvx:
       specifier: 1.0.8
       version: 1.0.8
@@ -556,8 +556,8 @@ catalogs:
       specifier: 3.7.1
       version: 3.7.1
     textlint:
-      specifier: 16.1.3
-      version: 16.1.3
+      specifier: 16.1.4
+      version: 16.1.4
     textlint-filter-rule-comments:
       specifier: 1.3.0
       version: 1.3.0
@@ -571,8 +571,8 @@ catalogs:
       specifier: 1.0.3
       version: 1.0.3
     tonal:
-      specifier: 6.18.0
-      version: 6.18.0
+      specifier: 6.19.0
+      version: 6.19.0
     ts-content-mapper:
       specifier: 0.1.1
       version: 0.1.1
@@ -605,8 +605,8 @@ catalogs:
       version: 2.9.1
   stack:
     '@alchemy.run/cloudflare':
-      specifier: 2.0.0-beta.87
-      version: 2.0.0-beta.87
+      specifier: 2.0.0-beta.88
+      version: 2.0.0-beta.88
     '@effect/atom-react':
       specifier: 4.2.0
       version: 4.2.0
@@ -617,8 +617,8 @@ catalogs:
       specifier: 1.170.0
       version: 1.170.0
     alchemy:
-      specifier: 2.0.0-beta.87
-      version: 2.0.0-beta.87
+      specifier: 2.0.0-beta.88
+      version: 2.0.0-beta.88
     effect:
       specifier: 4.2.0
       version: 4.2.0
@@ -701,7 +701,7 @@ importers:
         version: 7.1.0-dev.20261129.1
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/fu4:
     dependencies:
@@ -738,7 +738,7 @@ importers:
         version: 6.0.5
       liquidjs:
         specifier: 'catalog:'
-        version: 10.30.1
+        version: 10.31.0
       mdast-util-to-string:
         specifier: 'catalog:'
         version: 4.0.0
@@ -759,10 +759,10 @@ importers:
         version: 5.2.0
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -793,10 +793,10 @@ importers:
         version: 1.9.1
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/i68:
     dependencies:
@@ -827,16 +827,16 @@ importers:
         version: 4.2.0
       tonal:
         specifier: 'catalog:'
-        version: 6.18.0
+        version: 6.19.0
       verovio:
         specifier: 'catalog:'
         version: 6.4.1
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/intent-book:
     dependencies:
@@ -903,10 +903,10 @@ importers:
         version: 6.0.5
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/lint-host:
     dependencies:
@@ -928,16 +928,16 @@ importers:
         version: 4.2.0
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/masseater-utils:
     devDependencies:
       '@alchemy.run/cloudflare':
         specifier: catalog:stack
-        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
+        version: 2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
       '@bufbuild/buf':
         specifier: 'catalog:'
         version: 1.75.0
@@ -1012,10 +1012,10 @@ importers:
         version: 1100.2.13
       '@tailwindcss/vite':
         specifier: 'catalog:'
-        version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@tanstack/react-start':
         specifier: catalog:stack
-        version: 1.170.0(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)
+        version: 1.170.0(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)
       '@tanstack/router-core':
         specifier: 'catalog:'
         version: 1.171.39
@@ -1036,13 +1036,13 @@ importers:
         version: 0.3.0
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.3.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        version: 6.3.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@vitest/browser-playwright':
         specifier: 'catalog:'
-        version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(playwright@1.65.1)(vitest@5.1.2)
+        version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(playwright@1.65.1)(vitest@5.1.2)
       alchemy:
         specifier: catalog:stack
-        version: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
+        version: 2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -1063,7 +1063,7 @@ importers:
         version: 21.0.4
       lucide-react:
         specifier: 'catalog:'
-        version: 1.83.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
       miniflare:
         specifier: 'catalog:'
         version: 4.20260730.0(@types/node@26.6.11)
@@ -1105,7 +1105,7 @@ importers:
         version: 7.1.0-dev.20261129.1
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/msch:
     dependencies:
@@ -1168,10 +1168,10 @@ importers:
         version: 1.7.2
       '@textlint/textlint-plugin-markdown':
         specifier: 'catalog:'
-        version: 16.1.3
+        version: 16.1.4
       '@textlint/types':
         specifier: 'catalog:'
-        version: 16.1.3
+        version: 16.1.4
       '@vscode/tree-sitter-wasm':
         specifier: 'catalog:'
         version: 0.3.1
@@ -1204,7 +1204,7 @@ importers:
         version: 7.8.6
       sql-parser-cst:
         specifier: 'catalog:'
-        version: 0.46.0
+        version: 0.46.1
       textlint-filter-rule-comments:
         specifier: 'catalog:'
         version: 1.3.0
@@ -1247,10 +1247,10 @@ importers:
         version: link:../h56m
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.28.0(4da494a8cd38d9c6d85f0736fcefeff9)
+        version: 0.28.0(@andrewbranch/untar.js@1.0.4)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@libs+h56m)(@r_masseater/masseater-utils@libs+masseater-utils)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.2.0)(fflate@0.8.3)(supports-color@10.2.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(validate-npm-package-name@8.0.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@textlint/kernel':
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1262,19 +1262,19 @@ importers:
         version: 4.2.0
       oxlint:
         specifier: 'catalog:'
-        version: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       textlint:
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       tsrs:
         specifier: catalog:stack
         version: 7.1.0-beta.tsrs7
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
       wordnet-db:
         specifier: 'catalog:'
         version: 3.1.14
@@ -1286,7 +1286,7 @@ importers:
         version: link:../msch
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/oxlint-plugin-decision:
     dependencies:
@@ -1323,10 +1323,10 @@ importers:
         version: 4.2.0
       oxlint:
         specifier: 'catalog:'
-        version: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/oxlint-typed-rules:
     devDependencies:
@@ -1347,7 +1347,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.28.0(4da494a8cd38d9c6d85f0736fcefeff9)
+        version: 0.28.0(@andrewbranch/untar.js@1.0.4)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@libs+h56m)(@r_masseater/masseater-utils@libs+masseater-utils)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.2.0)(fflate@0.8.3)(supports-color@10.2.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(validate-npm-package-name@8.0.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@remotion/eslint-plugin':
         specifier: 'catalog:'
         version: 4.0.547(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1410,7 +1410,7 @@ importers:
         version: 7.1.0-beta.tsrs7
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/path-kit:
     devDependencies:
@@ -1428,10 +1428,10 @@ importers:
         version: 11.0.9
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/song-format:
     dependencies:
@@ -1452,7 +1452,7 @@ importers:
         version: 1.2.4
       tonal:
         specifier: 'catalog:'
-        version: 6.18.0
+        version: 6.19.0
       vscode-languageserver:
         specifier: 'catalog:'
         version: 11.0.2
@@ -1486,7 +1486,7 @@ importers:
         version: 7.1.0-beta.tsrs7
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/tako:
     dependencies:
@@ -1514,7 +1514,7 @@ importers:
         version: 4.2.0
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/textlint-rule-preset-ja:
     dependencies:
@@ -1533,7 +1533,7 @@ importers:
         version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.28.0(4da494a8cd38d9c6d85f0736fcefeff9)
+        version: 0.28.0(@andrewbranch/untar.js@1.0.4)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@libs+h56m)(@r_masseater/masseater-utils@libs+masseater-utils)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.2.0)(fflate@0.8.3)(supports-color@10.2.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(validate-npm-package-name@8.0.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@r_masseater/y8':
         specifier: workspace:*
         version: link:../y8
@@ -1542,13 +1542,13 @@ importers:
         version: 14.3.0(size-limit@14.3.0)
       '@textlint/ast-node-types':
         specifier: 'catalog:'
-        version: 16.1.3
+        version: 16.1.4
       '@textlint/kernel':
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       '@textlint/types':
         specifier: 'catalog:'
-        version: 16.1.3
+        version: 16.1.4
       effect:
         specifier: catalog:stack
         version: 4.2.0
@@ -1563,10 +1563,10 @@ importers:
         version: 14.3.0
       textlint:
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/vite-plus-adopt:
     dependencies:
@@ -1593,13 +1593,13 @@ importers:
         version: 1100.3.4
       '@textlint/config-loader':
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       '@textlint/kernel':
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       '@textlint/utils':
         specifier: 'catalog:'
-        version: 16.1.3
+        version: 16.1.4
       minimatch:
         specifier: 'catalog:'
         version: 11.0.9
@@ -1608,7 +1608,7 @@ importers:
         version: 7.8.6
       textlint:
         specifier: 'catalog:'
-        version: 16.1.3(supports-color@10.2.2)
+        version: 16.1.4(supports-color@10.2.2)
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -1663,10 +1663,10 @@ importers:
         version: 8.0.0
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/wism:
     dependencies:
@@ -1691,10 +1691,10 @@ importers:
         version: 4.2.0
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/y8:
     dependencies:
@@ -1728,10 +1728,10 @@ importers:
         version: 0.42.2(supports-color@10.2.2)
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   tools/lint-bench:
     dependencies:
@@ -1747,29 +1747,29 @@ importers:
     devDependencies:
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
-        version: 0.28.0(4da494a8cd38d9c6d85f0736fcefeff9)
+        version: 0.28.0(@andrewbranch/untar.js@1.0.4)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@libs+h56m)(@r_masseater/masseater-utils@libs+masseater-utils)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.2.0)(fflate@0.8.3)(supports-color@10.2.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(validate-npm-package-name@8.0.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       vite-plus:
         specifier: catalog:stack
-        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
 packages:
 
-  '@alchemy.run/acme@2.0.0-beta.87':
-    resolution: {integrity: sha512-ifXmSexsV3E7Jix6FwP17AqXz3yQDP20jCLdZecUyFSKNPGmZ2jGe1+XNfwdcccOvTVM1eL89iESjGScqEOICg==}
+  '@alchemy.run/acme@2.0.0-beta.88':
+    resolution: {integrity: sha512-NqGNJkHllcqmzM0+V8blNavAqOpmaYzO85dGZWXHVeRACSt7BcdtAisTArexTOhtGNWtq8WaWmpBP36SxNNUCA==}
     peerDependencies:
-      alchemy: 2.0.0-beta.87
-      effect: ^4.1.4
+      alchemy: 2.0.0-beta.88
+      effect: ~4.2.0
 
-  '@alchemy.run/cloudflare-runtime@2.0.0-beta.87':
-    resolution: {integrity: sha512-9nVPgg0czwEf4zdDB/FBNU+Fa4il0RoB+pspFZa96Z6Ve6MgTxau+PX5En7Vmw3amLzR0y+fQbgZFKKRHBgSQw==}
+  '@alchemy.run/cloudflare-runtime@2.0.0-beta.88':
+    resolution: {integrity: sha512-R4Zffz20oIogCdOZoXFzW+svafhNSPnfV/LbfqK53Sp8QeRSGa+Mpxjp//nyv18fAQjrH1uM3FdMXxezBI/Prw==}
     peerDependencies:
-      '@distilled.cloud/cloudflare': 1.0.0-rc.20
-      '@effect/platform-bun': ^4.1.4
-      '@effect/platform-node': ^4.1.4
-      effect: ^4.1.4
+      '@distilled.cloud/cloudflare': 1.0.0-rc.23
+      '@effect/platform-bun': ~4.2.0
+      '@effect/platform-node': ~4.2.0
+      effect: ~4.2.0
       rolldown: 1.2.16
       vite: ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
@@ -1782,14 +1782,15 @@ packages:
       vite:
         optional: true
 
-  '@alchemy.run/cloudflare@2.0.0-beta.87':
-    resolution: {integrity: sha512-DgATwJDHi+jkuYJvKuEK6YcT+UpQBfI2ShcpIjKHyPMVbGkEJ2NyWzAWna3S26FPsMEXLdcxxWMac4IWBoh6rg==}
+  '@alchemy.run/cloudflare@2.0.0-beta.88':
+    resolution: {integrity: sha512-YR+0G8gTVP0+EzOhCFvztT71CRb/IQacrKhlFBuyFT+/z52R2lSNqK5BxKQQwubKuFHxw1tI4wnAno1ekRkKsA==}
     peerDependencies:
-      '@alchemy.run/frontend-frameworks': 2.0.0-beta.87
-      '@effect/platform-bun': ^4.1.4
-      '@effect/platform-node': ^4.1.4
-      alchemy: 2.0.0-beta.87
-      effect: ^4.1.4
+      '@alchemy.run/frontend-frameworks': 2.0.0-beta.88
+      '@cloudflare/workers-types': ^5.0.0
+      '@effect/platform-bun': ~4.2.0
+      '@effect/platform-node': ~4.2.0
+      alchemy: 2.0.0-beta.88
+      effect: ~4.2.0
       vite: ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
       '@alchemy.run/frontend-frameworks':
@@ -1801,21 +1802,23 @@ packages:
       vite:
         optional: true
 
-  '@alchemy.run/docker@2.0.0-beta.87':
-    resolution: {integrity: sha512-xs+5UV4FqvmeXf9aS2I66R11FJzGUKQtR6pIMdNIf5AYXO9gIBHSE6LSCjlUgcaJqiY98m4HyJQZi/2uREjOag==}
+  '@alchemy.run/docker@2.0.0-beta.88':
+    resolution: {integrity: sha512-VeqIrlSOIberjzFm0ZvOMYXr2XO+aVDkKDDBjN5JLOLD2U8nkHYg5Mm0Ks9QFU8a0mFiHNFrnhhcJJgvYSS8Pw==}
     peerDependencies:
-      '@effect/platform-bun': ^4.1.4
-      alchemy: 2.0.0-beta.87
-      effect: ^4.1.4
+      '@effect/platform-bun': ~4.2.0
+      alchemy: 2.0.0-beta.88
+      effect: ~4.2.0
     peerDependenciesMeta:
       '@effect/platform-bun':
         optional: true
 
-  '@alchemy.run/node-utils@2.0.0-beta.87':
-    resolution: {integrity: sha512-GhQSAY89Sz0P046tuHnLqoCUj79PMu1WUAOnIRLCwO4E4yPZ76IkEDrdl3hjCb7YHuqYA1Da6ZfV59TIQgGkSg==}
+  '@alchemy.run/node-utils@2.0.0-beta.88':
+    resolution: {integrity: sha512-0E47MUF4WMUVf7QFlTyGRXLnKcc6+dwQCmi11pyWnTX6nGwp+utWsoFJtzlrHWoiaqpsQZ9DaBsI3YyA1fvqwg==}
+    peerDependencies:
+      effect: ~4.2.0
 
-  '@alchemy.run/sigil@0.1.0-alpha.4':
-    resolution: {integrity: sha512-d6Uo16C2P6Wk7TNoYt4qzjjNGyjsrJLjq8bBotl86Nmcp/U6+R34/n4CZomqFERF2wMinut2DBqWNeUQPTBtFQ==}
+  '@alchemy.run/sigil@0.1.0-alpha.5':
+    resolution: {integrity: sha512-cd8fLeGVMfSK+8aptKcfRJ8Wop30FotAMU5EYi2wED5j5r3Paqni1DiJxivenSDRbhw+O4XIn5QAlA0Eyi1roQ==}
     engines: {node: '>=22'}
     peerDependencies:
       '@types/react': '>=19.2.0'
@@ -1826,14 +1829,15 @@ packages:
       react-devtools-core:
         optional: true
 
-  '@alchemy.run/sql@2.0.0-beta.87':
-    resolution: {integrity: sha512-vuMfb1hMRe1uZ0sYJFdDDLt4HGY/h/2U5kWIJk/tCG+pBwrE0ipNhdEgyGGuw0LSzDNFUI44rc995LBpg9KRFw==}
+  '@alchemy.run/sql@2.0.0-beta.88':
+    resolution: {integrity: sha512-wRHBDbak8GNbtXVcfs61FikBxHbIfSV0/G/y4hwcqVYY3Gjf6iCmd1/l7hGg9WLi9cd22q0YaXlscVpmszBzwQ==}
     peerDependencies:
-      '@effect/sql-libsql': ^4.1.4
-      '@effect/sql-mysql2': ^4.1.4
-      '@effect/sql-pg': ^4.1.4
-      alchemy: 2.0.0-beta.87
-      effect: ^4.1.4
+      '@effect/sql-libsql': ~4.2.0
+      '@effect/sql-mysql2': ~4.2.0
+      '@effect/sql-pg': ~4.2.0
+      '@types/pg': ^8.20.0
+      alchemy: 2.0.0-beta.88
+      effect: ~4.2.0
       mysql2: ^3.24.2
       pg: ^8.22.0
     peerDependenciesMeta:
@@ -1842,6 +1846,8 @@ packages:
       '@effect/sql-mysql2':
         optional: true
       '@effect/sql-pg':
+        optional: true
+      '@types/pg':
         optional: true
       mysql2:
         optional: true
@@ -2169,40 +2175,40 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@distilled.cloud/acme@1.0.0-rc.20':
-    resolution: {integrity: sha512-+rLrcJaCJJGOWDmF0cIN47fu6Gjt0QbKV4U5rX5KbYZpSe6qhE6h5ZVo8yfQYIlLkqal7r3Lt/eplDMidqK7pw==}
+  '@distilled.cloud/acme@1.0.0-rc.23':
+    resolution: {integrity: sha512-RF3fiPyhl+jZIV3R6AEP94chdd5G0JHJap8E4ammY3/GXzQaH8Jmvl5RU8qMSKjOeU8yYjx/pVr+xwSS8ZRGvw==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
-  '@distilled.cloud/aws4signer@1.0.0-rc.20':
-    resolution: {integrity: sha512-7lYmG5Pj7/hqEhygqMmkeb4eph0Z8BEJFDlGDrNrHNxa03F39JqmZpp+YXO8v85Jx0O5G92Fl9UnfwHxvY4D1w==}
+  '@distilled.cloud/aws4signer@1.0.0-rc.23':
+    resolution: {integrity: sha512-cwNd6dkUxHPK6pWPsJrlszzp+QZmXomNSH+HF03SKtkFuLjMYu92WV/X6uTlCyUkm7kbnDxRQ5sGpnQCm9SNwg==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
-  '@distilled.cloud/aws@1.0.0-rc.20':
-    resolution: {integrity: sha512-fRh8t95wyYVGPxLVJld0k9NLA9Dt8lb+Juvo6ky9HqOxQ/QfwX8FzONkxEVZy+RnVb5HhHoz19eOtOXvRMpMBw==}
+  '@distilled.cloud/aws@1.0.0-rc.23':
+    resolution: {integrity: sha512-XA25AxaS8yzT/ihiFD7LFn9KD6KgfhkKF3XJDP6w0aa8sZDu7cfqEgd3H92BkX2Qrrn5CPt6qcUjmqYv2+CLNQ==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
-  '@distilled.cloud/cloudflare@1.0.0-rc.20':
-    resolution: {integrity: sha512-Vcb9hNRqlrec3pSaf9mOFHg5bKoUfpKytAH9w6+Y9L2HmU2Bval3zAXx4viQx9yqUeU5CbhaEH+/SdKywcaEZw==}
+  '@distilled.cloud/cloudflare@1.0.0-rc.23':
+    resolution: {integrity: sha512-7V/Ks5d5BI/gxiNia7IHevyQQdOUVMFvzSU/GvxAcbWijgSI0wz84oUkcWS8+NmnOhcw9nb/yBJU4ldbdI86Rg==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
-  '@distilled.cloud/core@1.0.0-rc.20':
-    resolution: {integrity: sha512-uoZ8W5QhxcSyyM6/XZzRJCKc55FC4fZfXWX2ypx8AOIC4PTOtdyDZ3fswGpVp/SRiC4ua0HYGhAgFA8Ub7Ot5Q==}
+  '@distilled.cloud/core@1.0.0-rc.23':
+    resolution: {integrity: sha512-l5ZY88rb4gU8DT2gyg/yXBz6QTgfK8LzogavFLpe4b04dJ8eZXKRpBPGMtytAa15TltT3wRfEZJQn5Qd1ieNQw==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
-  '@distilled.cloud/iceberg@1.0.0-rc.20':
-    resolution: {integrity: sha512-m0JErahIw1Z+/EDYJRqDA0A8iW9Xv5xHGFeUqSn/ne8VdZX1GAqX4uxesAFQV0ZdoW2yPh4zoKj3JLWphYTtbw==}
+  '@distilled.cloud/iceberg@1.0.0-rc.23':
+    resolution: {integrity: sha512-R69oW90+u7r7bw3tYJ1yKhpdugT7qQHLlOAE2JVI5IpJd+7RE7HF26AgBMTANUdo2ZTCS/Qzb1ztmwQUsub6rw==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
-  '@distilled.cloud/s3@1.0.0-rc.20':
-    resolution: {integrity: sha512-MqJlG+CVCgkIX7iPDo8hb4YlcEELYTlJFLg2Whp8TjBPieViNiiRAJR/5TtDApa38dzrTsMc69ul965Myagrdg==}
+  '@distilled.cloud/s3@1.0.0-rc.23':
+    resolution: {integrity: sha512-CKyBlzzVj2PIwbHDUwNpFQdBwizlqiQQNZ6zoqGBMtfoZV73JHRkPUpB8Oyyh5aAVr7Nfm9iYnUHSET0GxGq5w==}
     peerDependencies:
-      effect: ^4.1.2
+      effect: ~4.1.7
 
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
@@ -2227,10 +2233,10 @@ packages:
       effect: ^4.2.0
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/sql-d1@4.1.7':
-    resolution: {integrity: sha512-qv+D3+xktP+7vVlUKnNiX5NQhyu0nPtyHgtl/C0xMPrdWodiOZUCtCa6ciY0bjLSTPF1ZUjJLRaGOXxGH0h4Tw==}
+  '@effect/sql-d1@4.2.0':
+    resolution: {integrity: sha512-qsmn9m34NF6hSIlYTxQMtKd7Fe4MD3BRx9vNZjTWXeokaZ2HPY+7ej5u14YfiB8sE2xU+l3R9qG93cbsoP4dYA==}
     peerDependencies:
-      effect: ^4.1.7
+      effect: ^4.2.0
 
   '@effect/sql-sqlite-node@4.2.0':
     resolution: {integrity: sha512-nfhXkslZZESO7jrLhMCxkZLcY1ebfzOsfUL/Jv0Us9Vctw/qmSGhHEuV2ZfZqJzogHpdDnACa2berUdblZdOMw==}
@@ -2284,162 +2290,6 @@ packages:
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
-
-  '@esbuild/aix-ppc64@0.28.1':
-    resolution: {integrity: sha512-Svl7tq8k/08+p6CXPpRjQ1fKX+1odH/BQbb48fV6fj3CWHhsoIOoY87w1oHXm0qEpkIK3ZfVgp0hed3XBXzXMQ==}
-    engines: {node: '>=18'}
-    cpu: [ppc64]
-    os: [aix]
-
-  '@esbuild/android-arm64@0.28.1':
-    resolution: {integrity: sha512-34EGEbCIAgosYz6goLcopX6Mo7NyGv9tfwEM2/7Ce2VcVRk568iSvniGWcUXIy7wEDR1wzolcxcriFVrWYcwBg==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [android]
-
-  '@esbuild/android-arm@0.28.1':
-    resolution: {integrity: sha512-0k2F129Xdio1TdJfzJ8sy1Q47vUD2NnwdhiAf7drUN1EBTfPf4hsFCtmMgu/6m8JSzsBrlmVjudMBQqOfG8usQ==}
-    engines: {node: '>=18'}
-    cpu: [arm]
-    os: [android]
-
-  '@esbuild/android-x64@0.28.1':
-    resolution: {integrity: sha512-dbwY7ltSMDWsRatcRpCnES4F+im88OCUgGZjy52shC7GqHRE/cYlxNbB4Z4UpJswpcc4Qxd2oE/ufM0p61IKng==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [android]
-
-  '@esbuild/darwin-arm64@0.28.1':
-    resolution: {integrity: sha512-TZbWkQY7kvTAXbXUT7uVACR5cMHsDiSz9z7ZKAX/RTq/WJEk3QyRr0wZpNhBDX+/0CtdqUIJlOiodQcta6tY3Q==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@esbuild/darwin-x64@0.28.1':
-    resolution: {integrity: sha512-zfdzgK9ACBNZLI/CyHTOx81SyNbM6YXn7rxSgX97VjyiPl9W1i4Ka4fgKECEoFCKGpvBj5qArWIGgQjOwkgskQ==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [darwin]
-
-  '@esbuild/freebsd-arm64@0.28.1':
-    resolution: {integrity: sha512-wG2EA8ENdEI0qhkSZMjfqrdY+ziCYCPMmtZjjIwOmXFjmyzEHn+UUxk5of+SYsjtfs3VpnlC7QLzSI5hY/rOAw==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [freebsd]
-
-  '@esbuild/freebsd-x64@0.28.1':
-    resolution: {integrity: sha512-i7dZ9vQgnvSCzi/rYCXNgtF/U+eKZNJBzu3eTQbRgHnM7tNSizLOkRFAl3qzVc/Op/u5YkHHa4pf/3DOYHthLQ==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [freebsd]
-
-  '@esbuild/linux-arm64@0.28.1':
-    resolution: {integrity: sha512-yHs+0uc8+nvEAfAfxrWQKK5peSNzBc4PegcMO0EJ2hT71uA7vB8Ihg2e77R2P7SG5uYjPbHlLLmve4LLLRCf0g==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [linux]
-
-  '@esbuild/linux-arm@0.28.1':
-    resolution: {integrity: sha512-qVXBOHQS+d5Y722GwJzJUtOLlX7km3CraOaGormF1pDtPd2C/l1SHRPgjLunLGe51Sh5YYWKMFDyV4SxgMQYTQ==}
-    engines: {node: '>=18'}
-    cpu: [arm]
-    os: [linux]
-
-  '@esbuild/linux-ia32@0.28.1':
-    resolution: {integrity: sha512-d1z4ZuP0ajrfz/FhGT4vv278rX8KnPPJx8i5+AtK7TYbx9Le9F1hyzurZpkEyjkGa9dUGhQow4C1NmeGvqxN2w==}
-    engines: {node: '>=18'}
-    cpu: [ia32]
-    os: [linux]
-
-  '@esbuild/linux-loong64@0.28.1':
-    resolution: {integrity: sha512-M5sRjUVZrkm1OAPR3dlOYzNmN+loZKGVi1VUQGrwuqLcbR6qeAz+famMhjASeH3YVKvZz+zT1jlh/keC3Rj/lg==}
-    engines: {node: '>=18'}
-    cpu: [loong64]
-    os: [linux]
-
-  '@esbuild/linux-mips64el@0.28.1':
-    resolution: {integrity: sha512-mRObBZeHh2OxcBFPWE/FjylkRgZdYuiTR3vaTozquCGOH14iP9oN4x4Ge81CoIDYQrXmIxpFumJBu5MtZpnQJQ==}
-    engines: {node: '>=18'}
-    cpu: [mips64el]
-    os: [linux]
-
-  '@esbuild/linux-ppc64@0.28.1':
-    resolution: {integrity: sha512-slScBsMAb3GFDcdrCgLwZtPYRoH2H/youv10QiZyRjmsP48fznoveWytSgCI/R0ZcUgpc0ZhIUEx6LHts8yrfQ==}
-    engines: {node: '>=18'}
-    cpu: [ppc64]
-    os: [linux]
-
-  '@esbuild/linux-riscv64@0.28.1':
-    resolution: {integrity: sha512-kw0owk1o0GFETUJyW0jc0G4Yzs0BHZn0JDZ8JRT088vjJYX777BAs1fDGxAC+q831qOs2DTC96mNsG2opdfyyQ==}
-    engines: {node: '>=18'}
-    cpu: [riscv64]
-    os: [linux]
-
-  '@esbuild/linux-s390x@0.28.1':
-    resolution: {integrity: sha512-/lAIjX8aYFRByhh6L5rYtPEDRqa9de/4V/juOXcta5frjvzXO4/sqEtyytse0g3zZFuWu5cDN0MkLz2qRDD2Ag==}
-    engines: {node: '>=18'}
-    cpu: [s390x]
-    os: [linux]
-
-  '@esbuild/linux-x64@0.28.1':
-    resolution: {integrity: sha512-u/anNYF2mmVOEDwLtnQ1wOr3EZ9sTNGLWrsYGYwHWzGA3Si84IOkHXlbWTD1NB+9/1lcnweYKO54uhxZydNzfA==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [linux]
-
-  '@esbuild/netbsd-arm64@0.28.1':
-    resolution: {integrity: sha512-oks0DYbLwWMmaakTsCb+zL4E+aHRVLom9IJZOAthMQEPiQmydXHkziYEsGYRx0uNV/IjEKGAV941JzH02pflqw==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [netbsd]
-
-  '@esbuild/netbsd-x64@0.28.1':
-    resolution: {integrity: sha512-aeL6lAnN89Hz43Mlh1G8ARasbuoYvSITDEx0tHh5b7jJnHcssqgjy9Yx430GDpmCa6OyrKoS0aNRjKundRizGg==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [netbsd]
-
-  '@esbuild/openbsd-arm64@0.28.1':
-    resolution: {integrity: sha512-MEFJe5C3R8pwXdZ5Y21oo6m7ePiS0d9pWucn99O/wvyJZChoIQKrQDxKrGeW8F5+T0okTHesAmDeiHDTIq0V/Q==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [openbsd]
-
-  '@esbuild/openbsd-x64@0.28.1':
-    resolution: {integrity: sha512-i/ZLIOafE0Z8cI/XANJAixoJL/uRAoS2xOA3rb0xN+KK0K177cMAsQYkzHtBrtMXAKuAc7HGgcWiZ/sRC1Nxgw==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [openbsd]
-
-  '@esbuild/openharmony-arm64@0.28.1':
-    resolution: {integrity: sha512-ge+Z7EXFNt2BO1oAMsVpiQ8EwndV9i1xXerAeTIK7AtPs3bKFXQM7nlRxDSIUIMeueR1CNXxqztLzdNeReKBJg==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [openharmony]
-
-  '@esbuild/sunos-x64@0.28.1':
-    resolution: {integrity: sha512-BEjgtECkL3vY+SaSQ6nzVfiALUeFxpawyp8Jmf5PtYhf1Ug40N1h/hxlhts+f1FvSvarEigdxS3BlSMI2PJLcQ==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [sunos]
-
-  '@esbuild/win32-arm64@0.28.1':
-    resolution: {integrity: sha512-lCv9eK/H6ZJWbE7bh2nw54CZ9M2nupBxJcTsdk/QQnWkdSjKGuxmmH8/GWrlT1eMmZfn4dGcCjRte397WqfQXA==}
-    engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [win32]
-
-  '@esbuild/win32-ia32@0.28.1':
-    resolution: {integrity: sha512-zvb/mB2bSCoJOpoCBgYKKpX6YM6mJBlBUVUtVj41DlZJVEB6/0CKlRYxP5wWl1C1ILiCoAU5wZZ4q1P3qeS6Eg==}
-    engines: {node: '>=18'}
-    cpu: [ia32]
-    os: [win32]
-
-  '@esbuild/win32-x64@0.28.1':
-    resolution: {integrity: sha512-bm4Mowrv+GXMlpWX++EcXw/iLyd1o3+bJkC2DkWXYVvgZCqD/bSj9ctZeAMC3cIxgjRVR2Dufaiu4YPxr5gW1A==}
-    engines: {node: '>=18'}
-    cpu: [x64]
-    os: [win32]
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -2824,41 +2674,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@inquirer/ansi@2.1.0':
-    resolution: {integrity: sha512-63GU5AD9KhNbWM0jlhHoMJTEFck2upFOPxHlnCKf3xYTV3rjTUUQfodihmTnfYQzMLS29oy8lK/gA1eJgu4bhA==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
-  '@inquirer/confirm@6.4.0':
-    resolution: {integrity: sha512-+DCZxrOF01Q/1SzTQkgycAQPS/Jf+Yol0h1P/MVmopukTsxGOu1h/LKqf30y0eHKFZYYrgUMVhGDhEbPmSPi9A==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-    peerDependencies:
-      '@types/node': '>=18'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
-  '@inquirer/core@12.1.0':
-    resolution: {integrity: sha512-6H7usRWw4Gdjgpaem10CA5MfZ/xoYPGyInriR1Xubqjv+SVo8LIJ1erpFxW5JgCza6VZVZiKLTko7RtUU3AQMg==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-    peerDependencies:
-      '@types/node': '>=18'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
-  '@inquirer/figures@2.1.0':
-    resolution: {integrity: sha512-CR9u2PME23jxy2SOyTb117efwAAPm98Zr+LoWI+PiQ55D6U8Yeu/HyFTxwytKhPa6oxAGzdsm2Kg7oLS6B9z8w==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
-  '@inquirer/type@4.3.0':
-    resolution: {integrity: sha512-/IA8q2nyjgyl0NGSjqiRXB8gh3We7Pzx9C0c+6Zoolu905jFc79anerrUG7+n65+qs310DRK43yi2WDI8nY59A==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-    peerDependencies:
-      '@types/node': '>=18'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
@@ -2916,13 +2731,6 @@ packages:
   '@modelcontextprotocol/server@2.4.0':
     resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
-
-  '@msw/url@0.1.3':
-    resolution: {integrity: sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==}
-
-  '@mswjs/interceptors@0.45.12':
-    resolution: {integrity: sha512-LLttQ/SSmseGFD/sNiHv9q34hd4gmPLN9uQdIIsU/V/o2AgTJm3dWoKHA4KTj0BzAans6CoEmpHYmp80yp69VA==}
-    engines: {node: '>=22'}
 
   '@myriaddreamin/typst-ts-node-compiler-android-arm-eabi@0.7.0':
     resolution: {integrity: sha512-25gKyErQai/u/EWBOSSZvV0rFfSL4tqHgYEyd4rZPXSHMpkvvgPmfA/Ees8InB1nnPV9Jlu9r0sftV6oiccprg==}
@@ -3028,9 +2836,6 @@ packages:
   '@oozcitak/util@10.0.0':
     resolution: {integrity: sha512-hAX0pT/73190NLqBPPWSdBVGtbY6VOhWYK3qqHqtXQ1gK7kS2yz4+ivsN07hpJ6I3aeMtKP6J6npsEKOAzuTLA==}
     engines: {node: '>=20.0'}
-
-  '@open-draft/until@3.0.1':
-    resolution: {integrity: sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A==}
 
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
@@ -5218,8 +5023,8 @@ packages:
   '@textlint/ast-node-types@15.8.0':
     resolution: {integrity: sha512-5CiH9COYmovWmExQgs7763DzX6Gy9zjkjJ7JxCC95wyTcjwQn/8poNF6fv3qzRlmx8CRRde8DHr9FcgAAiPzgw==}
 
-  '@textlint/ast-node-types@16.1.3':
-    resolution: {integrity: sha512-qtQgSsxHht8QO4FS5uCvSG7fSrraZ37ZMKYS2KsIibjiqqTMMpvxwC3HnD8aKn9Rz/CdQFRTWKxEd/qT2rrq5w==}
+  '@textlint/ast-node-types@16.1.4':
+    resolution: {integrity: sha512-9yH09GTDRxyzjzMsOLVImAZWvM0l5QKuF3t4jMhhz8UJ5DQiRBKE1I3YSlbK8l2FduPMBkyZ+SMrl2IZNO+nMQ==}
 
   '@textlint/ast-node-types@4.4.3':
     resolution: {integrity: sha512-qi2jjgO6Tn3KNPGnm6B7p6QTEPvY95NFsIAaJuwbulur8iJUEenp1OnoUfiDaC/g2WPPEFkcfXpmnu8XEMFo2A==}
@@ -5227,46 +5032,49 @@ packages:
   '@textlint/ast-tester@13.4.1':
     resolution: {integrity: sha512-YSHUR1qDgMPGF5+nvrquEhif6zRJ667xUnfP/9rTNtThIhoTQINvczr5/7xa43F1PDWplL6Curw+2jrE1qHwGQ==}
 
-  '@textlint/ast-tester@16.1.3':
-    resolution: {integrity: sha512-Jb/JfsLcDMYrqORtvW7S4BgtErhhsT26CTQl4laSa4bc0quKBx1wAcQhFOptH7V3agFpRDawJ7wJydDMPDZ/zA==}
+  '@textlint/ast-tester@16.1.4':
+    resolution: {integrity: sha512-XBPP4E6yMTgeEuhPj5iksnsskiI2GjAr5GlWKqDHnEOB/djwKgbsupZRvKl5pH3uNRnKDCFd9Y9trgf2O/UwOg==}
 
   '@textlint/ast-traverse@13.4.1':
     resolution: {integrity: sha512-uucuC7+NHWkXx2TX5vuyreuHeb+GFiA83V65I+FnYP5EC4dAMOQ86rTSPrZmCwLz+qIWgfDgihGzPccpj3EZGg==}
 
-  '@textlint/ast-traverse@16.1.3':
-    resolution: {integrity: sha512-DEOlREgWZImvasxtvERHOMFq/K0MxO7eu+HOBH6ozDRlNVa88F0kN8CcU1Y2isTOVS4IaIBK4Tcn9E4HEjMhXw==}
+  '@textlint/ast-traverse@16.1.4':
+    resolution: {integrity: sha512-zF8mAGt5GZKJcrZVKFKopWgmzdpHbmmmXv1rPV/cGXsbZGQHZ1HVF58zo2hENOPHBDdaw/fbXjR9EowAEPZUGg==}
 
-  '@textlint/config-loader@16.1.3':
-    resolution: {integrity: sha512-0HcSfVFKEP3SovuGjS970azU5jEp50IyvzoR0YYoaYGbhXZIoVZg6GoVJHvGciETVZ7m9veT8HsuTaIqTNraTw==}
+  '@textlint/config-loader@16.1.4':
+    resolution: {integrity: sha512-puaKExsOxPEpzokautvfHl1CwiuPqfA5xB4gkyYyQfVntWquOfVU7P4xcjbTyyI6ShGi3ep5+qxvlobYo4sNDQ==}
 
   '@textlint/feature-flag@13.4.1':
     resolution: {integrity: sha512-qY8gKUf30XtzWMTkwYeKytCo6KPx6milpz8YZhuRsEPjT/5iNdakJp5USWDQWDrwbQf7RbRncQdU+LX5JbM9YA==}
 
-  '@textlint/feature-flag@16.1.3':
-    resolution: {integrity: sha512-a9h8/7aZfDPOTw+GySo5APrTrqAJ/VnKmfzc+9U+hqaxyk+xG2E7kyFlT3RzO6OAVAVhTLwQEJalbs785pWSBA==}
+  '@textlint/feature-flag@16.1.4':
+    resolution: {integrity: sha512-iowueW1R99kqXHrP6pbFGCuZ3h61eQryb3X8Y6HzeuP2nvpDTGKQI0VgIDyOW4OoBfzEaOfNGjydbuv9bPxACw==}
 
-  '@textlint/fixer-formatter@16.1.3':
-    resolution: {integrity: sha512-F2pQQaMR6amRcL6smf19JkoBAIp8tptJoTeloLUe2IOrP4icoOEtgf7GjQ4QCd8x7CgzuNtn797xrgcXs2/6kg==}
+  '@textlint/fixer-formatter@16.1.4':
+    resolution: {integrity: sha512-MGcRlW3yPUyNf7p0C4rklptJPl2ZpxsSSQDXRlow8+INSQV0x+6NliQnkRFPD4EatdRaBPKEmIi/CpNGXCUZFg==}
     engines: {node: '>=22.12.0'}
 
   '@textlint/kernel@13.4.1':
     resolution: {integrity: sha512-r2sUhjPysFjl2Ax37x9AfWkJM8jgKN0bL4SX3xRzOukdcj69Dst5On5qBZtULaVMX1LDkwkdxA6ZEADmq27qQA==}
 
-  '@textlint/kernel@16.1.3':
-    resolution: {integrity: sha512-x4GpE8EIyuSqeKpYIYUmdu8uWJ8qkivGYW0WxXLMPEFLOJT/adDvitagAtJenpunTtNTLLQds8LgDfHUG/AjRg==}
+  '@textlint/kernel@16.1.4':
+    resolution: {integrity: sha512-9vw/tBCMIauUVYiHy2NSPMwRmNMe/jXKEb4+ZOrCCNUtnSemDKobdO3JLL2XJoMljoovZlSnD0al7CBUJUkK7w==}
 
-  '@textlint/linter-formatter@16.1.3':
-    resolution: {integrity: sha512-BwJz58W1uQC/tRY3htwC3V/0kuqrIo9QCE023tG948IQHYRkR0+/BcpGpQ+UA8G7P90Ysh/PT4LiwPxuG/MEMw==}
+  '@textlint/linter-formatter@16.1.4':
+    resolution: {integrity: sha512-0YQdJmjrZOsSq48UtvQGq78eq6M/H7btR/9yVcxyGkg4YW5W1jWru6/7MEOy48TCCMA9gNtnFCVohz5sOrklgw==}
     engines: {node: '>=22.12.0'}
 
   '@textlint/markdown-to-ast@13.4.1':
     resolution: {integrity: sha512-jUa5bTNmxjEgfCXW4xfn7eSJqzUXyNKiIDWLKtI4MUKRNhT3adEaa/NuQl0Mii3Hu3HraZR7hYhRHLh+eeM43w==}
 
-  '@textlint/markdown-to-ast@16.1.3':
-    resolution: {integrity: sha512-y71nzolxuU6RBKlxGVvT8ew+Wi0wh9yXNn6bXfN3Gz4ErjGmaAbFM4klWXEEIQ+sPNwzFv/7FNsctW92BvT1fg==}
+  '@textlint/markdown-to-ast@16.1.4':
+    resolution: {integrity: sha512-MkLkOBCABmjmxDCKfkrPlsG2AX3+mbuaXjn43+dcuz2hrujjxkzPFfcbDdaVaapgC9MME2rXhnXigj5wexC77w==}
 
   '@textlint/module-interop@16.1.3':
     resolution: {integrity: sha512-crr+7P2zX4Q8ZvTdx5socF1qe8wqaHv8RWOtQlJWT34Q1BUFMBFL0U6qtSdxIi+u01wuzW59auCc7KWUrJOeJA==}
+
+  '@textlint/module-interop@16.1.4':
+    resolution: {integrity: sha512-JpTY21/6CndK+Tr9Ua0ea7tbHU4w6Maox7raLg6sZ95mxox+qW11VuGldRqZRBK5UNUp+/rpww6v3bVfTGuiug==}
 
   '@textlint/regexp-string-matcher@1.1.1':
     resolution: {integrity: sha512-rrNUCKGKYBrZALotSF8D5A8xD05VHX6kxv0BP805Ig2M73Ha6LK+de31+ZocGm4CO+sikVFYyMCPPJhp7bCXcw==}
@@ -5274,44 +5082,44 @@ packages:
   '@textlint/regexp-string-matcher@2.0.2':
     resolution: {integrity: sha512-OXLD9XRxMhd3S0LWuPHpiARQOI7z9tCOs0FsynccW2lmyZzHHFJ9/eR6kuK9xF459Qf+740qI5h+/0cx+NljzA==}
 
-  '@textlint/resolver@16.1.3':
-    resolution: {integrity: sha512-bOeZA57uFFLa1LHTGl0dWQlCaqJ9fiFwz7sICre55gCN8r+h8A5DUfbypCpQLaQPtuwWaESaElRYxpFSrtyyZQ==}
+  '@textlint/resolver@16.1.4':
+    resolution: {integrity: sha512-M7FJvvcdnr9O14Ewq0atVkRo9XWbsDLv9OTT6/2u+2wBdDMhV5r4kF6AdgkbYeZ7HfnXhWWHxLlF3tM2LobMCw==}
 
   '@textlint/source-code-fixer@13.4.1':
     resolution: {integrity: sha512-Sl29f3Tpimp0uVE3ysyJBjxaFTVYLOXiJX14eWCQ/kC5ZhIXGosEbStzkP1n8Urso1rs1W4p/2UemVAm3NH2ng==}
 
-  '@textlint/source-code-fixer@16.1.3':
-    resolution: {integrity: sha512-TVO6Tly1VoXOL06mI50fBNE3kBIPGQzIOn6EMGrmQmr0j6shBGs+ezZ0zesVtNcN8J2rTf8q1ZoqhAo/a8pMqg==}
+  '@textlint/source-code-fixer@16.1.4':
+    resolution: {integrity: sha512-OK6RLRbZhBcuWW8VQP+jvt9Snkf2Uye9RNGcZqCu5gBpQs8yuISE+GaTHi0c5OIUbVGuw/d3A3Ws7+6aYwA+Iw==}
 
   '@textlint/text-to-ast@13.4.1':
     resolution: {integrity: sha512-vCA7uMmbjRv06sEHPbwxTV5iS8OQedC5s7qwmXnWAn2LLWxg4Yp98mONPS1o4D5cPomzYyKNCSfbLwu6yJBUQA==}
 
-  '@textlint/text-to-ast@16.1.3':
-    resolution: {integrity: sha512-O6wT5ko6+jD/MiI17Jk+fXZS42/zQrVJzxeHIs8Sz2wQfHExkL3+zINKdBExbfv/txl9k7vw0Z6e54RTjfbkkw==}
+  '@textlint/text-to-ast@16.1.4':
+    resolution: {integrity: sha512-ahJMZOVWMXV+62NQopU1SwtL0ei5vutEEC4VDJqhuYkBIBHsMMPuErrL9qas8xLxJbek8QWWMpBlZ5chp4sGFQ==}
 
   '@textlint/textlint-plugin-markdown@13.4.1':
     resolution: {integrity: sha512-OcLkFKYmbYeGJ0kj2487qcicCYTiE2vJLwfPcUDJrNoMYak5JtvHJfWffck8gON2mEM00DPkHH0UdxZpFjDfeg==}
 
-  '@textlint/textlint-plugin-markdown@16.1.3':
-    resolution: {integrity: sha512-50/Em75JV9MngQBKOPb7pZtlaefGseYl2NCgtIK0Z3bYiwRUARWdRNZ3/kN7w3dXHqw6JX7KIwmILFjsSnt8fA==}
+  '@textlint/textlint-plugin-markdown@16.1.4':
+    resolution: {integrity: sha512-6EyOdPG60e6uG2n9bf5VeqYwek2z6ozlVsFeF4IC5TnjK+xptcO4rAecGU/28/glK3YfR2WvaSdw8N35DjSkJQ==}
 
   '@textlint/textlint-plugin-text@13.4.1':
     resolution: {integrity: sha512-z0p5B8WUfTCIRmhjVHFfJv719oIElDDKWOIZei4CyYkfMGo0kq8fkrYBkUR6VZ6gofHwc+mwmIABdUf1rDHzYA==}
 
-  '@textlint/textlint-plugin-text@16.1.3':
-    resolution: {integrity: sha512-/s+WzriM8+Y+iuH4+bVBJYHu6vzTW8caWKx0nW+pEThng83LxKZ+PekIS/sgaZ//Qhh3d7dBJK3Bo1Y0ymiVlA==}
+  '@textlint/textlint-plugin-text@16.1.4':
+    resolution: {integrity: sha512-2zWV9AQfmWK1WFw7Jn+9qsEE78/seRj53vgSmMntwoAnG5lKoFVsK87MnlMALHvLssvsheSW56RKCycf5G0lLw==}
 
   '@textlint/types@13.4.1':
     resolution: {integrity: sha512-1ApwQa31sFmiJeJ5yTNFqjbb2D1ICZvIDW0tFSM0OtmQCSDFNcKD3YrrwDBgSokZ6gWQq/FpNjlhi6iETUWt0Q==}
 
-  '@textlint/types@16.1.3':
-    resolution: {integrity: sha512-SM+QmDYIHQHpdu4e9z/vt8jMG4QXq5Q7s2Rv51nviLFWDoT+NbikqoxlyjcKmmCxNgO53DZ3tpBOVS+KPso3Ig==}
+  '@textlint/types@16.1.4':
+    resolution: {integrity: sha512-j2SC12/LpkI1N1P5aSgz0D/s+29iIknUXyq7iotbD+Yfc/T7usiyeO6NlgkrhuEGguHlq3J7CBJtXl/STWQBBA==}
 
   '@textlint/utils@13.4.1':
     resolution: {integrity: sha512-wX8RT1ejHAPTDmqlzngf0zI5kYoe3QvGDcj+skoTxSv+m/wOs/NyEr92d+ahCP32YqFYzXlqU7aDx2FkULKT+g==}
 
-  '@textlint/utils@16.1.3':
-    resolution: {integrity: sha512-9ZU/rfeuqa7/BIACLsCa69kk1h2+mXQAKXZXl9vZOjBvqihgYXB/nZFvhEuUex7nOZZZ2tpHS2FnqbpdZ82KaA==}
+  '@textlint/utils@16.1.4':
+    resolution: {integrity: sha512-V2YipSwf94TmY61gwZId6Au1C2uZCsKPC8LmDPLK5ajg4MJpA1pX61Q6dyhU0lJMh58/A8uUJAIKVgY6i6fgWg==}
 
   '@tokenizer/inflate@0.6.1':
     resolution: {integrity: sha512-EuqSyHdOXN61cc5/rsW6uUn1TJZJGZr56jlkUbsLwVJ6uHgvwQyFkYfOCf+zzPFAYjftPk1WeJnEhpLVvzbm1A==}
@@ -5320,98 +5128,98 @@ packages:
   '@tokenizer/token@0.3.0':
     resolution: {integrity: sha512-OvjF+z51L3ov0OyAU0duzsYuvO01PH7x4t6DJx+guahgTnBHkhJdG7soQeTSFLWN3efnHyibZ4Z8l2EuWwJN3A==}
 
-  '@tonaljs/abc-notation@4.9.7':
-    resolution: {integrity: sha512-oUS4J6kCE7tri1Ucv+xTGfai3QhvlAV2Vy/l52YVVXRFOeZdCo2MXgM3cd1v65wTI3UeFPtx0TiDbAuDNSZg7A==}
+  '@tonaljs/abc-notation@4.9.8':
+    resolution: {integrity: sha512-rzhS1+FmTqkBDHsyHcmvev09A68/U5LQgkM0+z3h9T7g4O4SL5JLX5ojosQARd4CchhN4QLWPn0xAAXu/+acsg==}
 
-  '@tonaljs/array@4.8.9':
-    resolution: {integrity: sha512-ITZQ0tuN2ca1CkwfBGZfHtPeWG8MDNpGFGURY1EUPsvl4Kc8AJJVn+vBj9JntVCSGY6p830RROe6lNG9EucOuA==}
+  '@tonaljs/array@4.8.10':
+    resolution: {integrity: sha512-qTkyQLM0EVQXjSIeCtVw4SHzMaNirZYfnECdaOVXU5wKsJDiWVobncbHYs7i71okNIR8QVTm/sz8p3X/BVECAA==}
 
-  '@tonaljs/chart@1.1.1':
-    resolution: {integrity: sha512-9nXPoNhlIsdq+C1hX5t2H8KUfFwm77BfXmXH2viHqRkJselPmMj2iO0fuFmlYu2E4zf6jPt3t12qHTAXYTpbbA==}
+  '@tonaljs/chart@1.2.0':
+    resolution: {integrity: sha512-LhiRmHqoSajFpBhDQzK9S9SGmTwNzss+lTsuXbZKbYK96dzOht/wp5+bnST+sTXbMM7r4DlXi4FZrjIXUqXSUg==}
 
-  '@tonaljs/chord-detect@4.11.2':
-    resolution: {integrity: sha512-4peW4x91q4klzbc5VY/0FYa32kKowIlLzcEAPP6hc28WE1JejllBONG8Wtm+Zr9PmzwvODP3XQOgnT16uiL0fQ==}
+  '@tonaljs/chord-detect@4.12.0':
+    resolution: {integrity: sha512-1xUUbq9iDAgGKPiiAb56ZIM1tO6XRJsklC8i0Y5iNL33zrinEdj3ImQXdya9of6ePHhSCZ7l4IQNPbBiJ878Fw==}
 
-  '@tonaljs/chord-type@5.4.2':
-    resolution: {integrity: sha512-7DpsWpS6EXzk1pHwtMISGbh58lcdPaVr9fra/SR75/xaMYZZ2PMkJwMxDg1zyrL5DPMNeAftu83GkWI3U7iPkw==}
+  '@tonaljs/chord-type@5.4.3':
+    resolution: {integrity: sha512-AYlLwjZHZfFEAgAH55RZ3+XwHGzLZ1aKZZnRK9wrXg0hKlCz0zldhg/iX5D+S8NilXfZAE8aGQuHixBClB7gNg==}
 
-  '@tonaljs/chord@6.8.0':
-    resolution: {integrity: sha512-mTAMqvEz9kNZZlZr2sC0mPzK351kynMcyYGRXm7xSy6IYX6Wh7aY89noXgXuP6Nah6TJBfFaUrbtv4icVsQvVg==}
+  '@tonaljs/chord@6.8.1':
+    resolution: {integrity: sha512-qcqsnQr1za9+Vqb4Xwi7FFTXa//LAKhWxkuIGZtmYqFdnf4RtZJ5GA+PayoGKXCeaJtQhK14ZGdMOvlOzN4vRg==}
 
-  '@tonaljs/collection@4.9.3':
-    resolution: {integrity: sha512-3CMoy41qlW37+iem7RbCHugiTv2nTkCVTt1xoZ/gYi9pkhLhdr2RlchGqly7njAXFfh7b/Wh8TCOs0TwedpbdA==}
+  '@tonaljs/collection@4.9.4':
+    resolution: {integrity: sha512-u8bQu7mDqnemtF3OiUfeZ08L0RbB3Fi1IGN60eWyE9JZlPRodrYDfjGdUNARDl7GF+hjQDIbT9sNb3QtqjHkNg==}
 
-  '@tonaljs/core@5.1.1':
-    resolution: {integrity: sha512-F2GeZx+jc84mszA30iNwh7DNNWYiUYl8hmNBBY3r0WbxZyUhnfub5s3JVq22qlTN1FHWID5Mr/R0G3S5+JxbuQ==}
+  '@tonaljs/core@5.1.2':
+    resolution: {integrity: sha512-nIu+DifJVckAXGjZi3zwTppUMoNio+PdPFDx5bDKdn4tPK6/b3R6NrofU+HHf5vU4Q71dhR1KVg5L4gFbou84A==}
 
-  '@tonaljs/duration-value@4.9.2':
-    resolution: {integrity: sha512-tE2nNWLWr3QTuYMb1PtY6aRjHkuGKOcgRw//0R0KEoxGtowppDx1w6bgFq7beKBdo657LakJ/TrBAUne8U55CA==}
+  '@tonaljs/duration-value@4.9.3':
+    resolution: {integrity: sha512-EwryT+OsCSaMh/xCvUHXiHrpLDu7Q49G/o2gr17dJ+xLjPdw1iU8HvzeHCiOebdKE5EuC0Pe3lRxk2i9PYOXMQ==}
 
-  '@tonaljs/interval@5.2.0':
-    resolution: {integrity: sha512-RMpAgVxmXbOAlctEZl2Nzm3f9oafWCSdUnWyR5mZpaaizjlZ0g6AiO2AxcC5GDRkHGbsKIvM402JfTtnd+ilAA==}
+  '@tonaljs/interval@5.2.1':
+    resolution: {integrity: sha512-pY1/cEQr2wENqjZGyMTgL/xvVUDU78YbalNJjrW4Kh8WgFm6wO/PTrQsYNWV71It82zmvy+cS8yCo8D2bCbErw==}
 
-  '@tonaljs/key@4.14.0':
-    resolution: {integrity: sha512-U+GKWB2k+UBtZECMBOtNQCEExY8xyT8FhdFtzY9JStY6xBLaUG/sv6aM0jtrKvirgcvsFWCC0WzZFaD2feU/uA==}
+  '@tonaljs/key@4.14.1':
+    resolution: {integrity: sha512-N6rlL8LfHuEJl4UWIuPb4xi5IcGzwdxleu/UgBdGQEcDuT+/XemIg2U2XsPqLWgtbbJmefsMSUjB6zwjMydoMQ==}
 
-  '@tonaljs/midi@4.11.2':
-    resolution: {integrity: sha512-wvc4cCLq6tBjqyb5z6OW2vfRKZiEb8C5N0uBIgqjOfJBGjwzMTdm/n/5W+LMj2zAVl714qV52BXv6FdboOx2CQ==}
+  '@tonaljs/midi@4.11.3':
+    resolution: {integrity: sha512-d/u40x4hZxGGsBYV3Gtw2dTB0kTuivjQR+evVx2Q+wLj3cYqHQAHVc8cgdAzo1dgv3WtKs9yvbRaDBp4RGd3hQ==}
 
-  '@tonaljs/mode@4.9.10':
-    resolution: {integrity: sha512-5hG5Hq3cG6x3nixPDaKc5jSt0o30Ex+sRvfx3Tc8UvTbtBWfbeciV0n7PuPfE4khM46npzUYHrjpl5LIlYO6og==}
+  '@tonaljs/mode@4.9.11':
+    resolution: {integrity: sha512-faTKUuabv9bcaBNOfIMPgwyfMbxEigVLts3Ods2/HdAu0LiI4WXE0Wp+/As//XHYCawgPsVwk/wxboUOCujJDA==}
 
-  '@tonaljs/note@4.14.0':
-    resolution: {integrity: sha512-292sw0DQnyDTHZ7uzDwUj4pfCklK2SrR4EeLJvSvL5yXEcMYHnQeltx1XS6iqi7I9HaMwJUW7/zgxkVtgXoeJA==}
+  '@tonaljs/note@4.14.1':
+    resolution: {integrity: sha512-3/vPD5fAc15cLYVneyrIX3YrPKaSsuOvJRQq7b4AsmqQC5BMGDTstR6n+WEk74k3rVB0QgiVNkFdDzbGb1MBnw==}
 
-  '@tonaljs/pattern@1.0.0':
-    resolution: {integrity: sha512-HlJGmbufn2PUWRsUbNopcvTi+pdTNIr2lJL/99eYFLqPNqjWjSbY3jomze9XUWg4+j1N07RFTNUu3+14h4fw2g==}
+  '@tonaljs/pattern@1.0.1':
+    resolution: {integrity: sha512-QfDsKIJ5UTMKJAo5olF130BJIJF/VUZv7ncZYzpvxl9uzcFl45mcYAtVBTXXUcR/4vdcAWV6+qGk0ZnzKra93A==}
 
-  '@tonaljs/pcset@4.10.8':
-    resolution: {integrity: sha512-yKUfvXaTISAFKq4Iq/35zOJlEAgspg0cmLzCNkXkJuxbS7lLETUupVg8pSHs+yM6xMiUzSzlbIbJgstZHT8KDw==}
+  '@tonaljs/pcset@4.10.9':
+    resolution: {integrity: sha512-OHWyDLmSpn8sqmKkvF72MA7TLjmSmpE7z180LfXI4DLzIPFrTVDmViYBmhDU6BjxLgmUcv55qURXpbWUOu0XJQ==}
 
-  '@tonaljs/pitch-distance@5.1.3':
-    resolution: {integrity: sha512-hYtN1R/mQl1YWob+2fhuwcCFTvXPT+UHeV+S8nHgKL6lNXTTkADlwzaYFLF6i8RNJqvoYwWVEvUfBS765jLEPA==}
+  '@tonaljs/pitch-distance@5.1.4':
+    resolution: {integrity: sha512-C+fHIctqLKJ0UIVF99d6FVCnhGa57ZqGRtVZyQzw9vaLua0D0HnAzb5M6XAaeAITm8VB8Zp8zOPxgV84+YW1Gg==}
 
-  '@tonaljs/pitch-interval@6.4.1':
-    resolution: {integrity: sha512-6hqxmJTdO1e4ymqthvg9rh6vN69/h10YwZBGy6XFwan9uCNsrupRHmLRUzCyWe8KGjQTlwjvaO6V+kze7rPqOQ==}
+  '@tonaljs/pitch-interval@6.4.2':
+    resolution: {integrity: sha512-ux24k91YuUKqu8jTeCKQt3VhjRVMzBtPp51IYN/ouRCK2NI2z+/2Ge7NSrZkIAegElPQ5Htt2WMn4QI/Pl2/Ag==}
 
-  '@tonaljs/pitch-note@6.2.1':
-    resolution: {integrity: sha512-X//gd5GSa+i78+0hP872qqTbY6ATFHBKIriL9JxTWvTX6ou5tLdSVKR4gwj/3xuyHQ+JLpOLLyLwXp5nlxLHiw==}
+  '@tonaljs/pitch-note@6.2.2':
+    resolution: {integrity: sha512-Rx2uvJ0qiHqs/O5o4XvLiLAXljVWgw9N87Rq/cxd6Z1onk63pFQLJd5+reredFMaRWeMOxhvsefNAsMNJurx2g==}
 
-  '@tonaljs/pitch@5.0.4':
-    resolution: {integrity: sha512-PW0BYa8QHswTCY1rTqlRS8KQjn2aJs7Bs2Bydgoje470k1BhJE3YyDWXxuBc+XCO5sqd9INlEqpjZxmVSGhLUQ==}
+  '@tonaljs/pitch@5.0.5':
+    resolution: {integrity: sha512-hSjevO+GpSYo9yLRNjooNkPE9csBxRZJFM6512faxf4YWBOoYhJdomvIpzCQmKr6jsvKXrknFn2rURsskwjT4w==}
 
-  '@tonaljs/progression@4.11.9':
-    resolution: {integrity: sha512-eO8EJr6Tbtc3iDCutwLyMjMUCcbjSHdpOlgAMod8veEcNBZiWc7rSnBEvMm+Luj58hsNcz3QvMlyk6fU1DqJyA==}
+  '@tonaljs/progression@4.12.0':
+    resolution: {integrity: sha512-8Y7PShScs/tSt07t5JyHHPcQKTRBGQx9ftYwOJA+t05Qa4vGZYliCAvjT1hmKKB7jPou7fYMk5BJGQsIvzYTyg==}
 
-  '@tonaljs/range@4.9.10':
-    resolution: {integrity: sha512-hYNDVGF2NZMA9X6RJbmdD/mEunIek3dsaBqT7WDNlNqZ4dQBiZKXnHgj3hm/jLkjIQ8+NTs5v7YzwQxzx4RPvA==}
+  '@tonaljs/range@4.9.11':
+    resolution: {integrity: sha512-h3+VT/LRius5/xghVuodGN5MtpK7oH9NCwKEs6V28QOozsYM1N6NMEs/pykgfIpHE/+6IboUAPMIn7/SF3XcGQ==}
 
-  '@tonaljs/rhythm-pattern@1.1.0':
-    resolution: {integrity: sha512-9dLNz4AtxuPus4PbhTNjwX/6L5dCQJbS0aJ/R1SsKYD+3RmLtmqyCvPIS4/Mlf2QXzQactsCLoQi3PNHX0TFgw==}
+  '@tonaljs/rhythm-pattern@1.1.1':
+    resolution: {integrity: sha512-MI5sW4l+fPr6+7cjii73AQ0SnonQi0zo1TDSL42LJymSBxpWz2bk9YJNr6p2WY1ny7W7U5Y8y4ehEkKojM+yfw==}
 
-  '@tonaljs/roman-numeral@4.10.3':
-    resolution: {integrity: sha512-A/Mi59CImFz7akCNZdsayXxJR6teUN7C96/JHGcfP9hQO2aTBcfy1HA/iod1boh67x4mpsUIM54XaL3fin1CZA==}
+  '@tonaljs/roman-numeral@4.10.4':
+    resolution: {integrity: sha512-xMvbcmkjXjqN1gWHd+j3fg9FMnow/APsfeHXOd0AHpkyxkfN80VTWasXOCdBomBAzLWBEiMLWNLJFIFpPdXmcg==}
 
-  '@tonaljs/scale-type@4.10.2':
-    resolution: {integrity: sha512-cQFXQwam+6zYu04tOKDnscztfGi4Okv6Y9MeK/CL0Bkbtma/mmtkwjssxqZGemdup28NtCQYKHmHSSm+RHXlBg==}
+  '@tonaljs/scale-type@4.10.3':
+    resolution: {integrity: sha512-wnG7AN7da34kB0cHM/UIoIKRR80WPD5sgCJ9JL2AUXHCcZw7G1Khjk1HKH6xTyRmUXAW6sB2cBNIALEOElVySg==}
 
-  '@tonaljs/scale@4.17.0':
-    resolution: {integrity: sha512-dUQsUTXZIx7nbgLsbL8WFUpdeDmJnvmdtetqaRvxJWfMKR6Xy2kFZxZR1lXBuaUJwm8X1jgWN7RJue0a+m0z6Q==}
+  '@tonaljs/scale@4.17.1':
+    resolution: {integrity: sha512-tBqpFoTbRUTb+6M8NqDO4fFtQYDh+EswvDxn0XgCWc8h0foioGCNFCTZ7qcdnU9DVR1KglNSmW4hslwcbNtbjg==}
 
-  '@tonaljs/time-signature@4.10.3':
-    resolution: {integrity: sha512-xXtwKloDp5msxUnOWjlqklhqFO+0m3Ks7phXis1TezUWaFXPZNvXk6DuJcMv6KkajMEXJBAtVUY/Ycxj2BrhKA==}
+  '@tonaljs/time-signature@4.10.4':
+    resolution: {integrity: sha512-CWraMSKMdBijPbz9AuJLJ04T0jgAKyZU6ld77l0pPwwXx8C1yGiOOPMr4VLjr5k7t8ONFnpXDHWmusXJDPTTlw==}
 
-  '@tonaljs/time@1.0.0':
-    resolution: {integrity: sha512-5Z59Ndn6U+c5Jd7oWLxJV5F6SiYCPwKBI7iZtMUr4GO2bX7Z3HvuNEj9CJQKpeTnl+xtK20pTF0PEUyeYJrzvw==}
+  '@tonaljs/time@1.0.1':
+    resolution: {integrity: sha512-42zzW0QCME965TV2CTV/JnEWoXWViuoJQoiGfunvIAph/Of8haGED7q3/EXfFF+DKB1Za33jz6J24KzZ2DDchw==}
 
-  '@tonaljs/voice-leading@5.2.4':
-    resolution: {integrity: sha512-QgIKorcfyb/DqtMu9TQ3C7aN0caXuaWN5xLUpmiCprngyKUgzSXq3DWSXnxPbVytn9po/M3RZ9i+8pDSslO6ug==}
+  '@tonaljs/voice-leading@5.2.5':
+    resolution: {integrity: sha512-KgxrntCZkjuRe5Rz4s+xYyhAR2xH8N3Sgk9tvw3Bf2bnuX2DFYFrIFrscDb1Q1xNK+oLaMZgRWr+MWjasW2tgw==}
 
-  '@tonaljs/voicing-dictionary@5.1.16':
-    resolution: {integrity: sha512-JAEIgGA70ITPDQTp/feIVwyXcVUxs4VcjPpQFG7FjowR2utLFjzn9eIv5f0PwskCnjZLkZql7AKYZfQlKdWgGA==}
+  '@tonaljs/voicing-dictionary@5.1.17':
+    resolution: {integrity: sha512-fCE+6sfC8kzFVwo7OXy5d4g1He7DosWzXA4AUxZ8APzsMjF3Hnnz7JbDu1oJEounBtW59xVvwQXmiXQT+JZryQ==}
 
-  '@tonaljs/voicing@5.4.3':
-    resolution: {integrity: sha512-SL02PCzx+SWRovXn/MV7DJkhrkt3oJBhLYcB+dg3tXGUyiebfZgo9LTCsiijhuByzIQMJOUpo2Jary2hk/pOUQ==}
+  '@tonaljs/voicing@5.4.4':
+    resolution: {integrity: sha512-/z5TdfDzQX+Kwl1JzdIgz2VyEizaB2VLbBMd+QtWJtUHoQLnZCnxlku1GBXARzQCrsH8V7RszA8bsMqoOaimsQ==}
 
   '@tsconfig/strictest@2.0.9':
     resolution: {integrity: sha512-CbwIySRXoGapLZYXqQHF15cg0wQImJa25Ynmubb7816vnHqTdQrmQlSbZxkJrrBusHLbF1kFbNVn8XtxmQ3EpQ==}
@@ -5521,9 +5329,6 @@ packages:
 
   '@types/semver@7.8.0':
     resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
-
-  '@types/set-cookie-parser@2.4.10':
-    resolution: {integrity: sha512-GGmQVGpQWUe5qglJozEjZV/5dyxbOOZ0LHe/lqyWssB88Y4svNfst0uqBVscdDeIKl5Jy5+aPSvy7mI9tYRguw==}
 
   '@types/ssri@7.1.5':
     resolution: {integrity: sha512-odD/56S3B51liILSk5aXJlnYt99S6Rt9EFDDqGtJM26rKHApHcwyU/UoYHrzKkdkHMAIquGWCuHtQTbes+FRQw==}
@@ -6021,14 +5826,14 @@ packages:
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
-  alchemy@2.0.0-beta.87:
-    resolution: {integrity: sha512-6UOKPvqIZnycx916MDVlmwcrVJVPlI1Tcpk6Azn4uyvokXaA6fccVdRpRmDHsVkpjRxJrL8/Zqtjl0ZVAI2opQ==}
+  alchemy@2.0.0-beta.88:
+    resolution: {integrity: sha512-N2guL02v8q/dy92KVZanxUD0FtSsrjMPKG59pWyGMkkREVqpXpLQV21le2z6p5LbFZvl0Mq08g9CiGk/I/o2GQ==}
     hasBin: true
     peerDependencies:
-      '@alchemy.run/frontend-frameworks': 2.0.0-beta.87
-      '@effect/platform-bun': ^4.1.4
-      '@effect/platform-node': ^4.1.4
-      effect: ^4.1.4
+      '@alchemy.run/frontend-frameworks': 2.0.0-beta.88
+      '@effect/platform-bun': ~4.2.0
+      '@effect/platform-node': ~4.2.0
+      effect: ~4.2.0
       vite: ^7.0.0 || ^8.0.0
       ws: ^8.23.0
     peerDependenciesMeta:
@@ -6206,8 +6011,8 @@ packages:
   caniuse-lite@1.0.30001812:
     resolution: {integrity: sha512-qN+QNNBr93TCmFrmte0bBCjSDMuRvt78VlHT99qIGPszm4QsqCX8lnyWUFkHi8B7ZBAPq8SH+UqyXNy/odMdng==}
 
-  capnp-es@0.0.16:
-    resolution: {integrity: sha512-pqhhnRqGfDdgHa+rz4JVO9j1jnkyqsHRYrD4RBtIwxCknYSRG7Mjs+x3IRfd20u+ZGS0IhW2L7cDv9ZcIkCYhQ==}
+  capnp-es@0.0.17:
+    resolution: {integrity: sha512-uIm/Aju0TNUkL51aBbhPl/2fWsSMiqDjnTnPYyx6oCAQReGCRDl7kZPDNZFer2WhOwR9+B/72olbxUV1GgoKbw==}
     hasBin: true
 
   capnweb@0.12.0:
@@ -6273,10 +6078,6 @@ packages:
 
   class-variance-authority@0.7.1:
     resolution: {integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg==}
-
-  cli-width@4.1.0:
-    resolution: {integrity: sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ==}
-    engines: {node: '>= 12'}
 
   cliui@8.0.1:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
@@ -6382,10 +6183,6 @@ packages:
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
-
-  cookie@2.0.2:
-    resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
-    engines: {node: '>=22'}
 
   cors@2.8.6:
     resolution: {integrity: sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==}
@@ -6627,11 +6424,6 @@ packages:
 
   es-toolkit@1.52.0:
     resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
-
-  esbuild@0.28.1:
-    resolution: {integrity: sha512-HrJrvZv5ayxBzPfwphOoNzkzOIIlifzk0KJrGK2c8R4+LKpMtpYLQeUdjnwjWv/LZlkH2laZk+4w78pi99D4Vw==}
-    engines: {node: '>=18'}
-    hasBin: true
 
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
@@ -6887,17 +6679,8 @@ packages:
   fast-sha256@1.3.0:
     resolution: {integrity: sha512-n11RGP/lrWEFI/bWdygLxhI+pVeo1ZYIVwvvPkW7azl/rOy+F3HYRZ2K5zeE9mmkhQppyv9sQFx0JM9UabnpPQ==}
 
-  fast-string-truncated-width@3.0.3:
-    resolution: {integrity: sha512-0jjjIEL6+0jag3l2XWWizO64/aZVtpiGE3t0Zgqxv0DPuxiMjvB3M24fCyhZUO4KomJQPj3LTSUnDP3GpdwC0g==}
-
-  fast-string-width@3.0.2:
-    resolution: {integrity: sha512-gX8LrtNEI5hq8DVUfRQMbr5lpaS4nMIWV+7XEbXk2b8kiQIizgnlr12B4dA3ZEx3308ze0O4Q1R+cHts8kyUJg==}
-
   fast-uri@3.1.9:
     resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
-
-  fast-wrap-ansi@0.2.2:
-    resolution: {integrity: sha512-7F2Fl+TjRSenLqlU3UjSH0iyqopqoZIu7eZVpEirP2g1GtWa2G/ecEmBdgz31+Mxr+ELclgg6sokpSFIQiZ02Q==}
 
   fast-xml-builder@1.3.2:
     resolution: {integrity: sha512-OX91VSlShLPDgRZV7tk/YQ4l8tT75QziF5Ixg8g4PFbCVPjuTWwN+yQfAxLJ0dufJpprdOd6HlM74Jhd39TcBQ==}
@@ -7127,9 +6910,6 @@ packages:
   hastscript@9.0.3:
     resolution: {integrity: sha512-1ALZXSmCGmW3h8AMz4R4+QKSKFi7sNgXLVwmwB8FYVtl1CwQ3WDkSAEY/d5tp1g/vbQgq2s1WlHgfO3jbw1TsA==}
 
-  headers-polyfill@5.0.1:
-    resolution: {integrity: sha512-1TJ6Fih/b8h5TIcv+1+Hw0PDQWJTKDKzFZzcKOiW1wJza3XoAQlkCuXLbymPYB8+ZQyw8mHvdw560e8zVFIWyA==}
-
   hermes-estree@0.25.1:
     resolution: {integrity: sha512-0wUoCcLp+5Ev5pDW2OriHC2MJCbwLwuRx+gAqMTOkGKJJiBCLjtrvy4PWUGn6MIVefecRpzoOZ/UV6iGdOr+Cw==}
 
@@ -7327,9 +7107,6 @@ packages:
   is-negative-zero@2.0.3:
     resolution: {integrity: sha512-5KoIu2Ngpyek75jXodFvnafB6DJgr3u8uuK0LEZJjrU19DrMD3EVERaR8sjz8CCGgpZvxPl9SuE1GMVPFHx1mw==}
     engines: {node: '>= 0.4'}
-
-  is-node-process@1.2.0:
-    resolution: {integrity: sha512-Vg4o6/fqPxIjtxgUH5QLJhwZ7gW5diGCVlXpuUfELC62CuxM1iHcRe51f2W1FDy04Ai4KJkagKjx3XaqyfRKXw==}
 
   is-number-object@1.1.1:
     resolution: {integrity: sha512-lZhclumE1G6VYD8VHe35wFaIif+CTy5SJIi5+3y4psDgWu4wPDoBhF8NxUOinEc7pHgiTsT6MaBb92rKhhD+Xw==}
@@ -7605,8 +7382,8 @@ packages:
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
 
-  liquidjs@10.30.1:
-    resolution: {integrity: sha512-P1Iz14WUHZdfbOYwHOIhtl/iAWIOYk1ks5l9rPZlDM6vZo+6BLeYIuWHAPkIz+U8Mm8HKZKITIrjX7DQJO2fqA==}
+  liquidjs@10.31.0:
+    resolution: {integrity: sha512-6yfvjC3XjxwKDeT/nrHXNlz2bO62RM+bHtbadf4f3o1nGkCQbBfWKh8rg1WIPfc59Te4BJOpY337GvmfaizeHA==}
     engines: {node: '>=16'}
     hasBin: true
 
@@ -7652,8 +7429,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.83.0:
-    resolution: {integrity: sha512-bYosQeQphbbNtdWT4DvY1/wlen2CcsZEQI/pMykcQ8twiu+T7m7cY7s8hOTJiMEAs3nUxCkeCxTe4ohczS5jhA==}
+  lucide-react@1.84.0:
+    resolution: {integrity: sha512-kTIK/SVxMHW/d7hpjgleufRON3s6iWOvv7w9C8AeGQDYM4tDyWp58xltDHzlh7+x2uydNevrr7FgiAv0/dynLA==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -7964,26 +7741,6 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  msw@3.0.7:
-    resolution: {integrity: sha512-e9BmzG3HN2J8VOUbEYU7OJQ7tgNS7GfPmG86jv3hKZks0iiFA0sh1colqLVjPEckU+QLWjWNximsLzykVdINgQ==}
-    engines: {node: '>=22.12.0'}
-    hasBin: true
-    peerDependencies:
-      graphql: '>=16'
-      typescript: '>=5.9.x'
-      vite: '>=6'
-    peerDependenciesMeta:
-      graphql:
-        optional: true
-      typescript:
-        optional: true
-      vite:
-        optional: true
-
-  mute-stream@4.0.0:
-    resolution: {integrity: sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
@@ -8085,9 +7842,6 @@ packages:
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
-
-  outvariant@1.4.3:
-    resolution: {integrity: sha512-+Sl2UErvtsoajRDKCE5/dBz4DIvHXQQnAxtQTF04OJxY0+DyZXSo5P5Bb7XYWOh81syohlYL24hbDwxedPUJCA==}
 
   own-keys@1.0.2:
     resolution: {integrity: sha512-19YVAg7T+WTrxggPukVq7DjTv6+PJ867TmhCvBsYwmbFCsZd344rq2Ld1p0wo8f8Qrrhgp82c6FJRqdXWtSEhg==}
@@ -8503,9 +8257,6 @@ packages:
     resolution: {integrity: sha512-TTlYpa+OL+vMMNG24xSlQGEJ3B/RzEfUlLct7b5G/ytav+wPrplCpVMFuwzXbkecJrb6IYo1iFb0S9v37754mg==}
     engines: {node: '>=0.12'}
 
-  rettime@0.11.12:
-    resolution: {integrity: sha512-5ExtR1ppiDBQkVoPw5NAqdbfH4Iq2VOmQKHMtUoaFxA9bo2krzFYBtyq6K40xxbYp+2w/YOr6D+1ToF6tTN53A==}
-
   rolldown@1.2.16:
     resolution: {integrity: sha512-bWvlMpFKiTfDKfnK7FC2MPgPeWCf/Kpwsq49ApdW+FQaBZb6O6dZ4MAPbPUjp7hYQrw/RobqCzn64BRrQecGHw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -8587,9 +8338,6 @@ packages:
   serve-static@2.2.1:
     resolution: {integrity: sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw==}
     engines: {node: '>= 18'}
-
-  set-cookie-parser@3.2.2:
-    resolution: {integrity: sha512-df017qMeYuXo4emL09nlyMpi2i2MtEIKS/6jtXH3vmjFgIRsOi852/5RmhJ4EkvN3ZF8jXadM/EkTPXgc8yPIw==}
 
   set-function-length@1.2.2:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
@@ -8698,8 +8446,8 @@ packages:
   sprintf-js@1.0.3:
     resolution: {integrity: sha512-D9cPgkvLlV3t3IzL0D0YLvGA9Ahk4PcvVwUbN0dSGr1aP0Nrt4AEnTUbuGvquEC0mA64Gqt1fzirlRs5ibXx8g==}
 
-  sql-parser-cst@0.46.0:
-    resolution: {integrity: sha512-30iaR6e0szzGrgiwKLkoXOlRZ72MVY0IEoAQpjqEqGrp8suWHTXQeZleJ0ADSTk4XBP+o8ypQeBvzBMw7ha8UQ==}
+  sql-parser-cst@0.46.1:
+    resolution: {integrity: sha512-yWh7ucPigqpg8g+0ZIUx2hO0TSBtX/6h+7L18zCSC+/lX1/VOZFuBat0SnNn4gt5QnWIpbsbjjoa0lJFI0g3yg==}
 
   srvx@1.0.8:
     resolution: {integrity: sha512-ngFS/J6St4PJfHRHGjr78xkPPtbyXtdMOLNE4x/XZunEK3OhV7aGUWMHf9WTUEy6wm1U0W4okkd82ZFFWRVQTw==}
@@ -8793,10 +8541,6 @@ packages:
   synckit@0.12.3:
     resolution: {integrity: sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==}
     engines: {node: ^14.18.0 || >=16.0.0}
-
-  tagged-tag@1.0.0:
-    resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
-    engines: {node: '>=20'}
 
   tailwind-merge@3.7.1:
     resolution: {integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==}
@@ -8892,8 +8636,8 @@ packages:
   textlint-util-to-string@3.3.6:
     resolution: {integrity: sha512-RAv7PRb9VEHq9m4aNFHAjHLXbPLeLQF0EZ1MtuDknAOXUTLO+N7if0uhYZjFlY86N9stPNulgp+Qw36Umb5VRw==}
 
-  textlint@16.1.3:
-    resolution: {integrity: sha512-jlLTSH2aXiKerM+5XELiqtFuxyrKnXVbib+FmizzKajos72OyYUfj8Sj8P+ewt1gDmI9BgWp//ex93bNyjzE1Q==}
+  textlint@16.1.4:
+    resolution: {integrity: sha512-UKD08uYc068OpYipwVlfr1quuuWgLaQHVvpVH9F8gmTIW9r/ye2l4BqgCzo54wVqnCFrH1j7Id9wx99FfiMsqQ==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -8920,13 +8664,6 @@ packages:
     resolution: {integrity: sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A==}
     engines: {node: '>=14.0.0'}
 
-  tldts-core@7.5.4:
-    resolution: {integrity: sha512-9+4zWtKEDZ3V3FoZ1B97rv+5z5oqp7yeXGVze3CxgQ+CJro9do9DCPD00wxstYZDXDMXsurkBerFfiB6GYtPbA==}
-
-  tldts@7.5.4:
-    resolution: {integrity: sha512-Rn2ABgjHZrA+jzqom5zhxA0hLohzYrIgfCPyhpTUxqsUrcsBYuab49LseR9waB9Jr8/MxdodvMHA91oRiGLO3Q==}
-    hasBin: true
-
   to-regex-range@5.0.1:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
@@ -8947,16 +8684,12 @@ packages:
     resolution: {integrity: sha512-A5F0cM6+mDleacLIEUkmfpkBbnHJFV1d2rprHU2MXNk7mlxHq2zGojA+SRvQD1RoMo9gqjZPWEaKG4v1BQ48lw==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  tonal@6.18.0:
-    resolution: {integrity: sha512-C6nf1XsG28rSeuh0AKJaf8lgWg4IdB4mIMlihlV8LD2a5EcAlfcqW1H7PVL312n8ipZk+GQYiweezyF1ViGQDw==}
+  tonal@6.19.0:
+    resolution: {integrity: sha512-rSheLaWMZtU9E6B4ZSkZ8I/KBrMXO+HJo4b5QbFQFJBJWv0qoLVsLZKD9DCrU9nS4St4nxqt67Z0RU6cXNNzLQ==}
 
   totalist@3.0.1:
     resolution: {integrity: sha512-sf4i37nQ2LBx4m3wB74y+ubopq6W/dIzXg0FDGjsYnZHVa1Da8FH853wlL2gtUhg+xJXjfk3kUZS3BRoQeoQBQ==}
     engines: {node: '>=6'}
-
-  tough-cookie@6.1.0:
-    resolution: {integrity: sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==}
-    engines: {node: '>=16'}
 
   traverse@0.6.11:
     resolution: {integrity: sha512-vxXDZg8/+p3gblxB6BhhG5yWVn1kGRlaL8O78UDXc3wRnPizB5g83dcvWV1jpDMIPnjZjOFuxlMmE82XJ4407w==}
@@ -9005,10 +8738,6 @@ packages:
   type-fest@4.41.0:
     resolution: {integrity: sha512-TeTSQ6H5YHvpqVwBRcnLDCBnDOHWYu7IvGbHT6N8AOymcr9PJGjc1GTtiWZTYg0NCgYwvnYWEkVChQAr9bjfwA==}
     engines: {node: '>=16'}
-
-  type-fest@5.10.0:
-    resolution: {integrity: sha512-NoSdpq/WEiAg5sjmBkmV/hfxv6HJH4NqPNrqjtSO5CwRmpsDfaf4begxW34KdJykH/l1yHtwBWQkCRdoXO8mPA==}
-    engines: {node: '>=20'}
 
   type-is@2.1.0:
     resolution: {integrity: sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==}
@@ -9155,9 +8884,6 @@ packages:
         optional: true
       webpack:
         optional: true
-
-  until-async@3.0.2:
-    resolution: {integrity: sha512-IiSk4HlzAMqTUseHHe3VhIGyuFmN90zMTpD3Z3y8jeQbzLIq500MVM7Jq2vUAnTKAFPJrqwkzr6PoTcPhGcOiw==}
 
   untildify@3.0.3:
     resolution: {integrity: sha512-iSk/J8efr8uPT/Z4eSUywnqyrQU7DSdMfdqK4iWEaUVVmcP5JcnpRqmVMwcwcnmI1ATFNgC5V90u09tBynNFKA==}
@@ -9508,19 +9234,19 @@ packages:
 
 snapshots:
 
-  '@alchemy.run/acme@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
+  '@alchemy.run/acme@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/acme': 1.0.0-rc.20(effect@4.2.0)
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
+      '@distilled.cloud/acme': 1.0.0-rc.23(effect@4.2.0)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
 
-  '@alchemy.run/cloudflare-runtime@2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(rolldown@1.2.16)':
+  '@alchemy.run/cloudflare-runtime@2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(rolldown@1.2.16)':
     dependencies:
-      '@alchemy.run/node-utils': 2.0.0-beta.87
+      '@alchemy.run/node-utils': 2.0.0-beta.88(effect@4.2.0)
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.25)(workerd@1.20261129.1)
-      '@distilled.cloud/cloudflare': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/cloudflare': 1.0.0-rc.23(effect@4.2.0)
       '@puppeteer/browsers': 3.3.0(yauzl@3.4.0)
-      capnp-es: 0.0.16
+      capnp-es: 0.0.17
       effect: 4.2.0
       magic-string: 0.30.21
       mime: 4.1.2
@@ -9531,24 +9257,25 @@ snapshots:
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
       rolldown: 1.2.16
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@types/node'
       - proxy-agent
 
-  '@alchemy.run/cloudflare@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
+  '@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      '@alchemy.run/acme': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
-      '@alchemy.run/cloudflare-runtime': 2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(rolldown@1.2.16)
-      '@alchemy.run/docker': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
-      '@alchemy.run/sql': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
-      '@distilled.cloud/aws': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/aws4signer': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/cloudflare': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/iceberg': 1.0.0-rc.20(effect@4.2.0)
-      '@effect/sql-d1': 4.1.7(effect@4.2.0)
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
+      '@alchemy.run/acme': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
+      '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(rolldown@1.2.16)
+      '@alchemy.run/docker': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
+      '@alchemy.run/sql': 2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
+      '@cloudflare/workers-types': 5.20261129.1
+      '@distilled.cloud/aws': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/aws4signer': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/cloudflare': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/iceberg': 1.0.0-rc.23(effect@4.2.0)
+      '@effect/sql-d1': 4.2.0(effect@4.2.0)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
       pathe: 2.0.3
       picomatch: 4.0.7
@@ -9556,34 +9283,36 @@ snapshots:
       tinyglobby: 0.2.17
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@effect/sql-libsql'
       - '@effect/sql-mysql2'
       - '@effect/sql-pg'
       - '@types/node'
+      - '@types/pg'
       - mysql2
       - pg
       - proxy-agent
 
-  '@alchemy.run/docker@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
+  '@alchemy.run/docker@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
       rolldown: 1.2.16
 
-  '@alchemy.run/node-utils@2.0.0-beta.87':
+  '@alchemy.run/node-utils@2.0.0-beta.88(effect@4.2.0)':
     dependencies:
       chokidar: 5.0.0
+      effect: 4.2.0
       rolldown: 1.2.16
 
-  '@alchemy.run/sigil@0.1.0-alpha.4(@types/react@19.3.3)':
+  '@alchemy.run/sigil@0.1.0-alpha.5(@types/react@19.3.3)':
     optionalDependencies:
       '@types/react': 19.3.3
 
-  '@alchemy.run/sql@2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
+  '@alchemy.run/sql@2.0.0-beta.88(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)':
     dependencies:
-      alchemy: 2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
+      alchemy: 2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1)
       effect: 4.2.0
 
   '@andrewbranch/untar.js@1.0.4': {}
@@ -9910,41 +9639,41 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@distilled.cloud/acme@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/acme@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       effect: 4.2.0
 
-  '@distilled.cloud/aws4signer@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/aws4signer@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       effect: 4.2.0
 
-  '@distilled.cloud/aws@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/aws@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/s3': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/s3': 1.0.0-rc.23(effect@4.2.0)
       effect: 4.2.0
 
-  '@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/s3': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/s3': 1.0.0-rc.23(effect@4.2.0)
       effect: 4.2.0
 
-  '@distilled.cloud/core@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/core@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
       effect: 4.2.0
 
-  '@distilled.cloud/iceberg@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/iceberg@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       effect: 4.2.0
 
-  '@distilled.cloud/s3@1.0.0-rc.20(effect@4.2.0)':
+  '@distilled.cloud/s3@1.0.0-rc.23(effect@4.2.0)':
     dependencies:
-      '@distilled.cloud/aws4signer': 1.0.0-rc.20(effect@4.2.0)
-      '@distilled.cloud/core': 1.0.0-rc.20(effect@4.2.0)
+      '@distilled.cloud/aws4signer': 1.0.0-rc.23(effect@4.2.0)
+      '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       effect: 4.2.0
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
@@ -9974,7 +9703,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@effect/sql-d1@4.1.7(effect@4.2.0)':
+  '@effect/sql-d1@4.2.0(effect@4.2.0)':
     dependencies:
       '@cloudflare/workers-types': 5.20261129.1
       effect: 4.2.0
@@ -10017,89 +9746,11 @@ snapshots:
   '@effect/vitest@4.2.0(effect@4.2.0)(vitest@5.1.2)':
     dependencies:
       effect: 4.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
 
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.8.1
-    optional: true
-
-  '@esbuild/aix-ppc64@0.28.1':
-    optional: true
-
-  '@esbuild/android-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/android-arm@0.28.1':
-    optional: true
-
-  '@esbuild/android-x64@0.28.1':
-    optional: true
-
-  '@esbuild/darwin-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/darwin-x64@0.28.1':
-    optional: true
-
-  '@esbuild/freebsd-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/freebsd-x64@0.28.1':
-    optional: true
-
-  '@esbuild/linux-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/linux-arm@0.28.1':
-    optional: true
-
-  '@esbuild/linux-ia32@0.28.1':
-    optional: true
-
-  '@esbuild/linux-loong64@0.28.1':
-    optional: true
-
-  '@esbuild/linux-mips64el@0.28.1':
-    optional: true
-
-  '@esbuild/linux-ppc64@0.28.1':
-    optional: true
-
-  '@esbuild/linux-riscv64@0.28.1':
-    optional: true
-
-  '@esbuild/linux-s390x@0.28.1':
-    optional: true
-
-  '@esbuild/linux-x64@0.28.1':
-    optional: true
-
-  '@esbuild/netbsd-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/netbsd-x64@0.28.1':
-    optional: true
-
-  '@esbuild/openbsd-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/openbsd-x64@0.28.1':
-    optional: true
-
-  '@esbuild/openharmony-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/sunos-x64@0.28.1':
-    optional: true
-
-  '@esbuild/win32-arm64@0.28.1':
-    optional: true
-
-  '@esbuild/win32-ia32@0.28.1':
-    optional: true
-
-  '@esbuild/win32-x64@0.28.1':
     optional: true
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))':
@@ -10439,38 +10090,6 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
-  '@inquirer/ansi@2.1.0':
-    optional: true
-
-  '@inquirer/confirm@6.4.0(@types/node@26.6.11)':
-    dependencies:
-      '@inquirer/core': 12.1.0(@types/node@26.6.11)
-      '@inquirer/type': 4.3.0(@types/node@26.6.11)
-    optionalDependencies:
-      '@types/node': 26.6.11
-    optional: true
-
-  '@inquirer/core@12.1.0(@types/node@26.6.11)':
-    dependencies:
-      '@inquirer/ansi': 2.1.0
-      '@inquirer/figures': 2.1.0
-      '@inquirer/type': 4.3.0(@types/node@26.6.11)
-      cli-width: 4.1.0
-      fast-wrap-ansi: 0.2.2
-      mute-stream: 4.0.0
-      signal-exit: 4.1.0
-    optionalDependencies:
-      '@types/node': 26.6.11
-    optional: true
-
-  '@inquirer/figures@2.1.0':
-    optional: true
-
-  '@inquirer/type@4.3.0(@types/node@26.6.11)':
-    optionalDependencies:
-      '@types/node': 26.6.11
-    optional: true
-
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -10543,21 +10162,6 @@ snapshots:
     dependencies:
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.6.7
-
-  '@msw/url@0.1.3':
-    optional: true
-
-  '@mswjs/interceptors@0.45.12(supports-color@10.2.2)':
-    dependencies:
-      '@open-draft/until': 3.0.1
-      '@types/debug': 4.1.13
-      debug: 4.4.3(supports-color@10.2.2)
-      is-node-process: 1.2.0
-      outvariant: 1.4.3
-      rettime: 0.11.12
-    transitivePeerDependencies:
-      - supports-color
-    optional: true
 
   '@myriaddreamin/typst-ts-node-compiler-android-arm-eabi@0.7.0':
     optional: true
@@ -10649,9 +10253,6 @@ snapshots:
       '@oozcitak/util': 10.0.0
 
   '@oozcitak/util@10.0.0': {}
-
-  '@open-draft/until@3.0.1':
-    optional: true
 
   '@opentelemetry/api@1.10.0': {}
 
@@ -11442,7 +11043,7 @@ snapshots:
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
 
-  '@r_masseater/vite-plus-adopt@0.28.0(4da494a8cd38d9c6d85f0736fcefeff9)':
+  '@r_masseater/vite-plus-adopt@0.28.0(@andrewbranch/untar.js@1.0.4)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@libs+h56m)(@r_masseater/masseater-utils@libs+masseater-utils)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.2.0)(fflate@0.8.3)(supports-color@10.2.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(validate-npm-package-name@8.0.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@commitlint/format': 21.3.0
       '@commitlint/lint': 21.3.0
@@ -11454,15 +11055,15 @@ snapshots:
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@r_masseater/h56m': link:libs/h56m
       '@r_masseater/masseater-utils': link:libs/masseater-utils
-      '@textlint/config-loader': 16.1.3(supports-color@10.2.2)
-      '@textlint/kernel': 16.1.3(supports-color@10.2.2)
-      '@textlint/utils': 16.1.3
+      '@textlint/config-loader': 16.1.4(supports-color@10.2.2)
+      '@textlint/kernel': 16.1.4(supports-color@10.2.2)
+      '@textlint/utils': 16.1.4
       effect: 4.2.0
       minimatch: 11.0.9
       semver: 7.8.6
-      textlint: 16.1.3(supports-color@10.2.2)
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
-      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+      textlint: 16.1.4(supports-color@10.2.2)
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
       yaml: 2.9.1
     optionalDependencies:
       '@andrewbranch/untar.js': 1.0.4
@@ -12444,12 +12045,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
 
   '@tanstack/eslint-plugin-query@5.108.4(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1)':
     dependencies:
@@ -12505,14 +12106,14 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@tanstack/react-start-rsc@0.1.69(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)':
+  '@tanstack/react-start-rsc@0.1.69(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)':
     dependencies:
       '@tanstack/react-router': 1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/router-core': 1.171.39
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/start-client-core': 1.170.39
       '@tanstack/start-fn-stubs': 1.162.0
-      '@tanstack/start-plugin-core': 1.173.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16)(supports-color@10.2.2)
+      '@tanstack/start-plugin-core': 1.173.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16)(supports-color@10.2.2)
       '@tanstack/start-storage-context': 1.167.41
       pathe: 2.0.3
       react: 19.3.1
@@ -12541,21 +12142,21 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@tanstack/react-start@1.170.0(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)':
+  '@tanstack/react-start@1.170.0(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)':
     dependencies:
       '@tanstack/react-router': 1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start-client': 1.168.45(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-rsc': 0.1.69(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)
+      '@tanstack/react-start-rsc': 0.1.69(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)
       '@tanstack/react-start-server': 1.167.52(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/start-client-core': 1.170.39
-      '@tanstack/start-plugin-core': 1.173.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16)(supports-color@10.2.2)
+      '@tanstack/start-plugin-core': 1.173.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16)(supports-color@10.2.2)
       '@tanstack/start-server-core': 1.169.45
       pathe: 2.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -12599,7 +12200,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/router-plugin@1.170.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16)(supports-color@10.2.2)':
+  '@tanstack/router-plugin@1.170.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16)(supports-color@10.2.2)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/template': 7.29.7
@@ -12608,11 +12209,11 @@ snapshots:
       '@tanstack/router-generator': 1.169.0(supports-color@10.2.2)
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       chokidar: 5.0.0
-      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16)
+      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16)
       zod: 4.6.7
     optionalDependencies:
       '@tanstack/react-router': 1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -12645,7 +12246,7 @@ snapshots:
 
   '@tanstack/start-fn-stubs@1.162.0': {}
 
-  '@tanstack/start-plugin-core@1.173.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16)(supports-color@10.2.2)':
+  '@tanstack/start-plugin-core@1.173.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16)(supports-color@10.2.2)':
     dependencies:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.7(supports-color@10.2.2)
@@ -12653,7 +12254,7 @@ snapshots:
       '@jridgewell/remapping': 2.3.5
       '@tanstack/router-core': 1.171.39
       '@tanstack/router-generator': 1.169.0(supports-color@10.2.2)
-      '@tanstack/router-plugin': 1.170.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16)(supports-color@10.2.2)
+      '@tanstack/router-plugin': 1.170.0(@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16)(supports-color@10.2.2)
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/start-server-core': 1.169.45
       exsolve: 1.2.0
@@ -12665,11 +12266,11 @@ snapshots:
       srvx: 1.0.8
       tinyglobby: 0.2.17
       ufo: 1.6.4
-      vitefu: 1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      vitefu: 1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       xmlbuilder2: 4.0.3
       zod: 4.6.7
     optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -12735,7 +12336,7 @@ snapshots:
 
   '@textlint/ast-node-types@15.8.0': {}
 
-  '@textlint/ast-node-types@16.1.3': {}
+  '@textlint/ast-node-types@16.1.4': {}
 
   '@textlint/ast-node-types@4.4.3': {}
 
@@ -12746,9 +12347,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@textlint/ast-tester@16.1.3(supports-color@10.2.2)':
+  '@textlint/ast-tester@16.1.4(supports-color@10.2.2)':
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
       debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
@@ -12757,30 +12358,30 @@ snapshots:
     dependencies:
       '@textlint/ast-node-types': 13.4.1
 
-  '@textlint/ast-traverse@16.1.3':
+  '@textlint/ast-traverse@16.1.4':
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
 
-  '@textlint/config-loader@16.1.3(supports-color@10.2.2)':
+  '@textlint/config-loader@16.1.4(supports-color@10.2.2)':
     dependencies:
-      '@textlint/kernel': 16.1.3(supports-color@10.2.2)
-      '@textlint/module-interop': 16.1.3
-      '@textlint/resolver': 16.1.3
-      '@textlint/types': 16.1.3
-      '@textlint/utils': 16.1.3
+      '@textlint/kernel': 16.1.4(supports-color@10.2.2)
+      '@textlint/module-interop': 16.1.4
+      '@textlint/resolver': 16.1.4
+      '@textlint/types': 16.1.4
+      '@textlint/utils': 16.1.4
       rc-config-loader: 4.2.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
   '@textlint/feature-flag@13.4.1': {}
 
-  '@textlint/feature-flag@16.1.3': {}
+  '@textlint/feature-flag@16.1.4': {}
 
-  '@textlint/fixer-formatter@16.1.3(supports-color@10.2.2)':
+  '@textlint/fixer-formatter@16.1.4(supports-color@10.2.2)':
     dependencies:
-      '@textlint/module-interop': 16.1.3
-      '@textlint/resolver': 16.1.3
-      '@textlint/types': 16.1.3
+      '@textlint/module-interop': 16.1.4
+      '@textlint/resolver': 16.1.4
+      '@textlint/types': 16.1.4
       debug: 4.4.3(supports-color@10.2.2)
       diff: 8.0.4
     transitivePeerDependencies:
@@ -12801,25 +12402,25 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@textlint/kernel@16.1.3(supports-color@10.2.2)':
+  '@textlint/kernel@16.1.4(supports-color@10.2.2)':
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
-      '@textlint/ast-tester': 16.1.3(supports-color@10.2.2)
-      '@textlint/ast-traverse': 16.1.3
-      '@textlint/feature-flag': 16.1.3
-      '@textlint/source-code-fixer': 16.1.3(supports-color@10.2.2)
-      '@textlint/types': 16.1.3
-      '@textlint/utils': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
+      '@textlint/ast-tester': 16.1.4(supports-color@10.2.2)
+      '@textlint/ast-traverse': 16.1.4
+      '@textlint/feature-flag': 16.1.4
+      '@textlint/source-code-fixer': 16.1.4(supports-color@10.2.2)
+      '@textlint/types': 16.1.4
+      '@textlint/utils': 16.1.4
       debug: 4.4.3(supports-color@10.2.2)
       fast-equals: 4.0.3
     transitivePeerDependencies:
       - supports-color
 
-  '@textlint/linter-formatter@16.1.3(supports-color@10.2.2)':
+  '@textlint/linter-formatter@16.1.4(supports-color@10.2.2)':
     dependencies:
-      '@textlint/module-interop': 16.1.3
-      '@textlint/resolver': 16.1.3
-      '@textlint/types': 16.1.3
+      '@textlint/module-interop': 16.1.4
+      '@textlint/resolver': 16.1.4
+      '@textlint/types': 16.1.4
       debug: 4.4.3(supports-color@10.2.2)
       js-yaml: 5.5.0
     transitivePeerDependencies:
@@ -12839,11 +12440,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@textlint/markdown-to-ast@16.1.3':
+  '@textlint/markdown-to-ast@16.1.4':
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
 
   '@textlint/module-interop@16.1.3': {}
+
+  '@textlint/module-interop@16.1.4': {}
 
   '@textlint/regexp-string-matcher@1.1.1':
     dependencies:
@@ -12861,7 +12464,7 @@ snapshots:
       lodash.uniq: 4.5.0
       lodash.uniqwith: 4.5.0
 
-  '@textlint/resolver@16.1.3': {}
+  '@textlint/resolver@16.1.4': {}
 
   '@textlint/source-code-fixer@13.4.1(supports-color@10.2.2)':
     dependencies:
@@ -12870,9 +12473,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@textlint/source-code-fixer@16.1.3(supports-color@10.2.2)':
+  '@textlint/source-code-fixer@16.1.4(supports-color@10.2.2)':
     dependencies:
-      '@textlint/types': 16.1.3
+      '@textlint/types': 16.1.4
       debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
@@ -12881,9 +12484,9 @@ snapshots:
     dependencies:
       '@textlint/ast-node-types': 13.4.1
 
-  '@textlint/text-to-ast@16.1.3':
+  '@textlint/text-to-ast@16.1.4':
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
 
   '@textlint/textlint-plugin-markdown@13.4.1(supports-color@10.2.2)':
     dependencies:
@@ -12891,31 +12494,31 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@textlint/textlint-plugin-markdown@16.1.3':
+  '@textlint/textlint-plugin-markdown@16.1.4':
     dependencies:
-      '@textlint/markdown-to-ast': 16.1.3
-      '@textlint/types': 16.1.3
+      '@textlint/markdown-to-ast': 16.1.4
+      '@textlint/types': 16.1.4
 
   '@textlint/textlint-plugin-text@13.4.1':
     dependencies:
       '@textlint/text-to-ast': 13.4.1
 
-  '@textlint/textlint-plugin-text@16.1.3':
+  '@textlint/textlint-plugin-text@16.1.4':
     dependencies:
-      '@textlint/text-to-ast': 16.1.3
-      '@textlint/types': 16.1.3
+      '@textlint/text-to-ast': 16.1.4
+      '@textlint/types': 16.1.4
 
   '@textlint/types@13.4.1':
     dependencies:
       '@textlint/ast-node-types': 13.4.1
 
-  '@textlint/types@16.1.3':
+  '@textlint/types@16.1.4':
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
 
   '@textlint/utils@13.4.1': {}
 
-  '@textlint/utils@16.1.3': {}
+  '@textlint/utils@16.1.4': {}
 
   '@tokenizer/inflate@0.6.1(supports-color@10.2.2)':
     dependencies:
@@ -12927,182 +12530,182 @@ snapshots:
 
   '@tokenizer/token@0.3.0': {}
 
-  '@tonaljs/abc-notation@4.9.7':
+  '@tonaljs/abc-notation@4.9.8':
     dependencies:
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/array@4.8.9':
+  '@tonaljs/array@4.8.10':
     dependencies:
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/chart@1.1.1':
+  '@tonaljs/chart@1.2.0':
     dependencies:
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/time': 1.0.0
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/time': 1.0.1
 
-  '@tonaljs/chord-detect@4.11.2':
+  '@tonaljs/chord-detect@4.12.0':
     dependencies:
-      '@tonaljs/chord-type': 5.4.2
-      '@tonaljs/pcset': 4.10.8
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/pcset': 4.10.9
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/chord-type@5.4.2':
+  '@tonaljs/chord-type@5.4.3':
     dependencies:
-      '@tonaljs/pcset': 4.10.8
-      '@tonaljs/pitch-interval': 6.4.1
+      '@tonaljs/pcset': 4.10.9
+      '@tonaljs/pitch-interval': 6.4.2
 
-  '@tonaljs/chord@6.8.0':
+  '@tonaljs/chord@6.8.1':
     dependencies:
-      '@tonaljs/chord-detect': 4.11.2
-      '@tonaljs/chord-type': 5.4.2
-      '@tonaljs/collection': 4.9.3
-      '@tonaljs/interval': 5.2.0
-      '@tonaljs/pcset': 4.10.8
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-note': 6.2.1
-      '@tonaljs/scale-type': 4.10.2
+      '@tonaljs/chord-detect': 4.12.0
+      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/collection': 4.9.4
+      '@tonaljs/interval': 5.2.1
+      '@tonaljs/pcset': 4.10.9
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-note': 6.2.2
+      '@tonaljs/scale-type': 4.10.3
 
-  '@tonaljs/collection@4.9.3': {}
+  '@tonaljs/collection@4.9.4': {}
 
-  '@tonaljs/core@5.1.1':
+  '@tonaljs/core@5.1.2':
     dependencies:
-      '@tonaljs/pitch': 5.0.4
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/pitch': 5.0.5
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/duration-value@4.9.2': {}
+  '@tonaljs/duration-value@4.9.3': {}
 
-  '@tonaljs/interval@5.2.0':
+  '@tonaljs/interval@5.2.1':
     dependencies:
-      '@tonaljs/pitch': 5.0.4
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
+      '@tonaljs/pitch': 5.0.5
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
 
-  '@tonaljs/key@4.14.0':
+  '@tonaljs/key@4.14.1':
     dependencies:
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/note': 4.14.0
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
-      '@tonaljs/progression': 4.11.9
-      '@tonaljs/roman-numeral': 4.10.3
-      '@tonaljs/scale-type': 4.10.2
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/note': 4.14.1
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
+      '@tonaljs/progression': 4.12.0
+      '@tonaljs/roman-numeral': 4.10.4
+      '@tonaljs/scale-type': 4.10.3
 
-  '@tonaljs/midi@4.11.2':
+  '@tonaljs/midi@4.11.3':
     dependencies:
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/mode@4.9.10':
+  '@tonaljs/mode@4.9.11':
     dependencies:
-      '@tonaljs/collection': 4.9.3
-      '@tonaljs/interval': 5.2.0
-      '@tonaljs/pcset': 4.10.8
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-note': 6.2.1
-      '@tonaljs/scale-type': 4.10.2
+      '@tonaljs/collection': 4.9.4
+      '@tonaljs/interval': 5.2.1
+      '@tonaljs/pcset': 4.10.9
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-note': 6.2.2
+      '@tonaljs/scale-type': 4.10.3
 
-  '@tonaljs/note@4.14.0':
+  '@tonaljs/note@4.14.1':
     dependencies:
-      '@tonaljs/midi': 4.11.2
-      '@tonaljs/pitch': 5.0.4
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/midi': 4.11.3
+      '@tonaljs/pitch': 5.0.5
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/pattern@1.0.0': {}
+  '@tonaljs/pattern@1.0.1': {}
 
-  '@tonaljs/pcset@4.10.8':
+  '@tonaljs/pcset@4.10.9':
     dependencies:
-      '@tonaljs/collection': 4.9.3
-      '@tonaljs/pitch': 5.0.4
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/collection': 4.9.4
+      '@tonaljs/pitch': 5.0.5
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/pitch-distance@5.1.3':
+  '@tonaljs/pitch-distance@5.1.4':
     dependencies:
-      '@tonaljs/pitch': 5.0.4
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/pitch': 5.0.5
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/pitch-interval@6.4.1':
+  '@tonaljs/pitch-interval@6.4.2':
     dependencies:
-      '@tonaljs/pitch': 5.0.4
+      '@tonaljs/pitch': 5.0.5
 
-  '@tonaljs/pitch-note@6.2.1':
+  '@tonaljs/pitch-note@6.2.2':
     dependencies:
-      '@tonaljs/pitch': 5.0.4
+      '@tonaljs/pitch': 5.0.5
 
-  '@tonaljs/pitch@5.0.4': {}
+  '@tonaljs/pitch@5.0.5': {}
 
-  '@tonaljs/progression@4.11.9':
+  '@tonaljs/progression@4.12.0':
     dependencies:
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/chord-type': 5.4.2
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
-      '@tonaljs/roman-numeral': 4.10.3
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
+      '@tonaljs/roman-numeral': 4.10.4
 
-  '@tonaljs/range@4.9.10':
+  '@tonaljs/range@4.9.11':
     dependencies:
-      '@tonaljs/collection': 4.9.3
-      '@tonaljs/midi': 4.11.2
+      '@tonaljs/collection': 4.9.4
+      '@tonaljs/midi': 4.11.3
 
-  '@tonaljs/rhythm-pattern@1.1.0': {}
+  '@tonaljs/rhythm-pattern@1.1.1': {}
 
-  '@tonaljs/roman-numeral@4.10.3':
+  '@tonaljs/roman-numeral@4.10.4':
     dependencies:
-      '@tonaljs/pitch': 5.0.4
-      '@tonaljs/pitch-interval': 6.4.1
-      '@tonaljs/pitch-note': 6.2.1
+      '@tonaljs/pitch': 5.0.5
+      '@tonaljs/pitch-interval': 6.4.2
+      '@tonaljs/pitch-note': 6.2.2
 
-  '@tonaljs/scale-type@4.10.2':
+  '@tonaljs/scale-type@4.10.3':
     dependencies:
-      '@tonaljs/pcset': 4.10.8
+      '@tonaljs/pcset': 4.10.9
 
-  '@tonaljs/scale@4.17.0':
+  '@tonaljs/scale@4.17.1':
     dependencies:
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/chord-detect': 4.11.2
-      '@tonaljs/chord-type': 5.4.2
-      '@tonaljs/collection': 4.9.3
-      '@tonaljs/note': 4.14.0
-      '@tonaljs/pcset': 4.10.8
-      '@tonaljs/pitch-distance': 5.1.3
-      '@tonaljs/pitch-note': 6.2.1
-      '@tonaljs/scale-type': 4.10.2
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/chord-detect': 4.12.0
+      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/collection': 4.9.4
+      '@tonaljs/note': 4.14.1
+      '@tonaljs/pcset': 4.10.9
+      '@tonaljs/pitch-distance': 5.1.4
+      '@tonaljs/pitch-note': 6.2.2
+      '@tonaljs/scale-type': 4.10.3
 
-  '@tonaljs/time-signature@4.10.3': {}
+  '@tonaljs/time-signature@4.10.4': {}
 
-  '@tonaljs/time@1.0.0':
+  '@tonaljs/time@1.0.1':
     dependencies:
-      '@tonaljs/duration-value': 4.9.2
-      '@tonaljs/time-signature': 4.10.3
+      '@tonaljs/duration-value': 4.9.3
+      '@tonaljs/time-signature': 4.10.4
 
-  '@tonaljs/voice-leading@5.2.4':
+  '@tonaljs/voice-leading@5.2.5':
     dependencies:
-      '@tonaljs/note': 4.14.0
+      '@tonaljs/note': 4.14.1
 
-  '@tonaljs/voicing-dictionary@5.1.16':
+  '@tonaljs/voicing-dictionary@5.1.17':
     dependencies:
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/note': 4.14.0
-      '@tonaljs/voice-leading': 5.2.4
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/note': 4.14.1
+      '@tonaljs/voice-leading': 5.2.5
 
-  '@tonaljs/voicing@5.4.3':
+  '@tonaljs/voicing@5.4.4':
     dependencies:
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/interval': 5.2.0
-      '@tonaljs/note': 4.14.0
-      '@tonaljs/range': 4.9.10
-      '@tonaljs/voice-leading': 5.2.4
-      '@tonaljs/voicing-dictionary': 5.1.16
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/interval': 5.2.1
+      '@tonaljs/note': 4.14.1
+      '@tonaljs/range': 4.9.11
+      '@tonaljs/voice-leading': 5.2.5
+      '@tonaljs/voicing-dictionary': 5.1.17
 
   '@tsconfig/strictest@2.0.9': {}
 
@@ -13183,11 +12786,6 @@ snapshots:
       safe-buffer: 5.1.2
 
   '@types/semver@7.8.0': {}
-
-  '@types/set-cookie-parser@2.4.10':
-    dependencies:
-      '@types/node': 26.6.11
-    optional: true
 
   '@types/ssri@7.1.5':
     dependencies:
@@ -13355,47 +12953,47 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@6.3.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
 
-  '@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(playwright@1.65.1)(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(playwright@1.65.1)(vitest@5.1.2)':
     dependencies:
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       playwright: 1.65.1
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)':
+  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.14(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -13403,15 +13001,14 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))':
+  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1)
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -13434,7 +13031,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -13442,7 +13039,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)':
+  '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)':
     dependencies:
       '@oxc-project/runtime': 0.161.0
       '@oxc-project/types': 0.161.0
@@ -13459,7 +13056,6 @@ snapshots:
       '@voidzero-dev/vite-plus-linux-x64-musl': 1.9.0
       '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.9.0
       '@voidzero-dev/vite-plus-win32-x64-msvc': 1.9.0
-      esbuild: 0.28.1
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
@@ -13557,10 +13153,10 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  alchemy@2.0.0-beta.87(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1):
+  alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1):
     dependencies:
-      '@alchemy.run/node-utils': 2.0.0-beta.87
-      '@alchemy.run/sigil': 0.1.0-alpha.4(@types/react@19.3.3)
+      '@alchemy.run/node-utils': 2.0.0-beta.88(effect@4.2.0)
+      '@alchemy.run/sigil': 0.1.0-alpha.5(@types/react@19.3.3)
       capnweb: 0.12.0
       effect: 4.2.0
       fflate: 0.8.3
@@ -13571,7 +13167,7 @@ snapshots:
       yaml: 2.9.1
     optionalDependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       ws: 8.23.1
     transitivePeerDependencies:
       - '@types/react'
@@ -13744,7 +13340,7 @@ snapshots:
 
   caniuse-lite@1.0.30001812: {}
 
-  capnp-es@0.0.16: {}
+  capnp-es@0.0.17: {}
 
   capnweb@0.12.0: {}
 
@@ -13798,9 +13394,6 @@ snapshots:
   class-variance-authority@0.7.1:
     dependencies:
       clsx: 2.1.1
-
-  cli-width@4.1.0:
-    optional: true
 
   cliui@8.0.1:
     dependencies:
@@ -13876,9 +13469,6 @@ snapshots:
   cookie@0.7.2: {}
 
   cookie@1.1.1: {}
-
-  cookie@2.0.2:
-    optional: true
 
   cors@2.8.6:
     dependencies:
@@ -14148,36 +13738,6 @@ snapshots:
       is-symbol: 1.1.1
 
   es-toolkit@1.52.0: {}
-
-  esbuild@0.28.1:
-    optionalDependencies:
-      '@esbuild/aix-ppc64': 0.28.1
-      '@esbuild/android-arm': 0.28.1
-      '@esbuild/android-arm64': 0.28.1
-      '@esbuild/android-x64': 0.28.1
-      '@esbuild/darwin-arm64': 0.28.1
-      '@esbuild/darwin-x64': 0.28.1
-      '@esbuild/freebsd-arm64': 0.28.1
-      '@esbuild/freebsd-x64': 0.28.1
-      '@esbuild/linux-arm': 0.28.1
-      '@esbuild/linux-arm64': 0.28.1
-      '@esbuild/linux-ia32': 0.28.1
-      '@esbuild/linux-loong64': 0.28.1
-      '@esbuild/linux-mips64el': 0.28.1
-      '@esbuild/linux-ppc64': 0.28.1
-      '@esbuild/linux-riscv64': 0.28.1
-      '@esbuild/linux-s390x': 0.28.1
-      '@esbuild/linux-x64': 0.28.1
-      '@esbuild/netbsd-arm64': 0.28.1
-      '@esbuild/netbsd-x64': 0.28.1
-      '@esbuild/openbsd-arm64': 0.28.1
-      '@esbuild/openbsd-x64': 0.28.1
-      '@esbuild/openharmony-arm64': 0.28.1
-      '@esbuild/sunos-x64': 0.28.1
-      '@esbuild/win32-arm64': 0.28.1
-      '@esbuild/win32-ia32': 0.28.1
-      '@esbuild/win32-x64': 0.28.1
-    optional: true
 
   escalade@3.2.0: {}
 
@@ -14520,20 +14080,7 @@ snapshots:
 
   fast-sha256@1.3.0: {}
 
-  fast-string-truncated-width@3.0.3:
-    optional: true
-
-  fast-string-width@3.0.2:
-    dependencies:
-      fast-string-truncated-width: 3.0.3
-    optional: true
-
   fast-uri@3.1.9: {}
-
-  fast-wrap-ansi@0.2.2:
-    dependencies:
-      fast-string-width: 3.0.2
-    optional: true
 
   fast-xml-builder@1.3.2:
     dependencies:
@@ -14845,12 +14392,6 @@ snapshots:
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
 
-  headers-polyfill@5.0.1:
-    dependencies:
-      '@types/set-cookie-parser': 2.4.10
-      set-cookie-parser: 3.2.2
-    optional: true
-
   hermes-estree@0.25.1: {}
 
   hermes-parser@0.25.1:
@@ -15038,9 +14579,6 @@ snapshots:
   is-map@2.0.3: {}
 
   is-negative-zero@2.0.3: {}
-
-  is-node-process@1.2.0:
-    optional: true
 
   is-number-object@1.1.1:
     dependencies:
@@ -15266,7 +14804,7 @@ snapshots:
 
   lines-and-columns@1.2.4: {}
 
-  liquidjs@10.30.1:
+  liquidjs@10.31.0:
     dependencies:
       commander: 10.0.1
 
@@ -15300,7 +14838,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.83.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -15873,31 +15411,6 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1):
-    dependencies:
-      '@inquirer/confirm': 6.4.0(@types/node@26.6.11)
-      '@msw/url': 0.1.3
-      '@mswjs/interceptors': 0.45.12(supports-color@10.2.2)
-      cookie: 2.0.2
-      headers-polyfill: 5.0.1
-      is-node-process: 1.2.0
-      outvariant: 1.4.3
-      rettime: 0.11.12
-      tough-cookie: 6.1.0
-      type-fest: 5.10.0
-      until-async: 3.0.2
-      yargs: 18.2.0
-    optionalDependencies:
-      typescript: 7.1.0-dev.20261129.1
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
-    transitivePeerDependencies:
-      - '@types/node'
-      - supports-color
-    optional: true
-
-  mute-stream@4.0.0:
-    optional: true
-
   nanoid@3.3.20: {}
 
   nanospinner@1.2.2:
@@ -15996,9 +15509,6 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  outvariant@1.4.3:
-    optional: true
-
   own-keys@1.0.2:
     dependencies:
       call-bound: 1.0.4
@@ -16031,7 +15541,7 @@ snapshots:
       '@oxc-parser/binding-win32-x64-msvc': 0.148.0
     optional: true
 
-  oxfmt@0.81.0(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)):
+  oxfmt@0.81.0(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -16054,7 +15564,7 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.81.0
       '@oxfmt/binding-win32-ia32-msvc': 0.81.0
       '@oxfmt/binding-win32-x64-msvc': 0.81.0
-      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   oxlint-plugin-eslint@1.96.0: {}
 
@@ -16067,7 +15577,7 @@ snapshots:
       '@oxlint-tsgolint/win32-arm64': 7.0.2009
       '@oxlint-tsgolint/win32-x64': 7.0.2009
 
-  oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)):
+  oxlint@1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.96.0
       '@oxlint/binding-android-arm64': 1.96.0
@@ -16089,7 +15599,7 @@ snapshots:
       '@oxlint/binding-win32-ia32-msvc': 1.96.0
       '@oxlint/binding-win32-x64-msvc': 1.96.0
       oxlint-tsgolint: 7.0.2009
-      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+      vite-plus: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   p-filter@4.1.0:
     dependencies:
@@ -16566,9 +16076,6 @@ snapshots:
 
   ret@0.1.15: {}
 
-  rettime@0.11.12:
-    optional: true
-
   rolldown@1.2.16:
     dependencies:
       '@oxc-project/types': 0.156.0
@@ -16705,9 +16212,6 @@ snapshots:
       send: 1.2.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
-
-  set-cookie-parser@3.2.2:
-    optional: true
 
   set-function-length@1.2.2:
     dependencies:
@@ -16853,7 +16357,7 @@ snapshots:
 
   sprintf-js@1.0.3: {}
 
-  sql-parser-cst@0.46.0: {}
+  sql-parser-cst@0.46.1: {}
 
   srvx@1.0.8: {}
 
@@ -16959,9 +16463,6 @@ snapshots:
     dependencies:
       '@dual-bundle/import-meta-resolve': 4.2.1
       '@pkgr/core': 0.3.6
-
-  tagged-tag@1.0.0:
-    optional: true
 
   tailwind-merge@3.7.1: {}
 
@@ -17151,25 +16652,25 @@ snapshots:
 
   textlint-util-to-string@3.3.6:
     dependencies:
-      '@textlint/ast-node-types': 16.1.3
+      '@textlint/ast-node-types': 16.1.4
       rehype-parse: 6.0.2
       structured-source: 4.0.0
       unified: 8.4.2
 
-  textlint@16.1.3(supports-color@10.2.2):
+  textlint@16.1.4(supports-color@10.2.2):
     dependencies:
       '@modelcontextprotocol/server': 2.4.0
-      '@textlint/config-loader': 16.1.3(supports-color@10.2.2)
-      '@textlint/feature-flag': 16.1.3
-      '@textlint/fixer-formatter': 16.1.3(supports-color@10.2.2)
-      '@textlint/kernel': 16.1.3(supports-color@10.2.2)
-      '@textlint/linter-formatter': 16.1.3(supports-color@10.2.2)
-      '@textlint/module-interop': 16.1.3
-      '@textlint/resolver': 16.1.3
-      '@textlint/textlint-plugin-markdown': 16.1.3
-      '@textlint/textlint-plugin-text': 16.1.3
-      '@textlint/types': 16.1.3
-      '@textlint/utils': 16.1.3
+      '@textlint/config-loader': 16.1.4(supports-color@10.2.2)
+      '@textlint/feature-flag': 16.1.4
+      '@textlint/fixer-formatter': 16.1.4(supports-color@10.2.2)
+      '@textlint/kernel': 16.1.4(supports-color@10.2.2)
+      '@textlint/linter-formatter': 16.1.4(supports-color@10.2.2)
+      '@textlint/module-interop': 16.1.4
+      '@textlint/resolver': 16.1.4
+      '@textlint/textlint-plugin-markdown': 16.1.4
+      '@textlint/textlint-plugin-text': 16.1.4
+      '@textlint/types': 16.1.4
+      '@textlint/utils': 16.1.4
       debug: 4.4.3(supports-color@10.2.2)
       file-entry-cache: 10.1.4
       glob: 14.0.7
@@ -17194,14 +16695,6 @@ snapshots:
 
   tinyrainbow@3.2.0: {}
 
-  tldts-core@7.5.4:
-    optional: true
-
-  tldts@7.5.4:
-    dependencies:
-      tldts-core: 7.5.4
-    optional: true
-
   to-regex-range@5.0.1:
     dependencies:
       is-number: 7.0.0
@@ -17225,41 +16718,36 @@ snapshots:
     dependencies:
       eslint-visitor-keys: 5.0.1
 
-  tonal@6.18.0:
+  tonal@6.19.0:
     dependencies:
-      '@tonaljs/abc-notation': 4.9.7
-      '@tonaljs/array': 4.8.9
-      '@tonaljs/chart': 1.1.1
-      '@tonaljs/chord': 6.8.0
-      '@tonaljs/chord-type': 5.4.2
-      '@tonaljs/collection': 4.9.3
-      '@tonaljs/core': 5.1.1
-      '@tonaljs/duration-value': 4.9.2
-      '@tonaljs/interval': 5.2.0
-      '@tonaljs/key': 4.14.0
-      '@tonaljs/midi': 4.11.2
-      '@tonaljs/mode': 4.9.10
-      '@tonaljs/note': 4.14.0
-      '@tonaljs/pattern': 1.0.0
-      '@tonaljs/pcset': 4.10.8
-      '@tonaljs/progression': 4.11.9
-      '@tonaljs/range': 4.9.10
-      '@tonaljs/rhythm-pattern': 1.1.0
-      '@tonaljs/roman-numeral': 4.10.3
-      '@tonaljs/scale': 4.17.0
-      '@tonaljs/scale-type': 4.10.2
-      '@tonaljs/time': 1.0.0
-      '@tonaljs/time-signature': 4.10.3
-      '@tonaljs/voice-leading': 5.2.4
-      '@tonaljs/voicing': 5.4.3
-      '@tonaljs/voicing-dictionary': 5.1.16
+      '@tonaljs/abc-notation': 4.9.8
+      '@tonaljs/array': 4.8.10
+      '@tonaljs/chart': 1.2.0
+      '@tonaljs/chord': 6.8.1
+      '@tonaljs/chord-type': 5.4.3
+      '@tonaljs/collection': 4.9.4
+      '@tonaljs/core': 5.1.2
+      '@tonaljs/duration-value': 4.9.3
+      '@tonaljs/interval': 5.2.1
+      '@tonaljs/key': 4.14.1
+      '@tonaljs/midi': 4.11.3
+      '@tonaljs/mode': 4.9.11
+      '@tonaljs/note': 4.14.1
+      '@tonaljs/pattern': 1.0.1
+      '@tonaljs/pcset': 4.10.9
+      '@tonaljs/progression': 4.12.0
+      '@tonaljs/range': 4.9.11
+      '@tonaljs/rhythm-pattern': 1.1.1
+      '@tonaljs/roman-numeral': 4.10.4
+      '@tonaljs/scale': 4.17.1
+      '@tonaljs/scale-type': 4.10.3
+      '@tonaljs/time': 1.0.1
+      '@tonaljs/time-signature': 4.10.4
+      '@tonaljs/voice-leading': 5.2.5
+      '@tonaljs/voicing': 5.4.4
+      '@tonaljs/voicing-dictionary': 5.1.17
 
   totalist@3.0.1: {}
-
-  tough-cookie@6.1.0:
-    dependencies:
-      tldts: 7.5.4
-    optional: true
 
   traverse@0.6.11:
     dependencies:
@@ -17305,11 +16793,6 @@ snapshots:
       prelude-ls: 1.2.1
 
   type-fest@4.41.0: {}
-
-  type-fest@5.10.0:
-    dependencies:
-      tagged-tag: 1.0.0
-    optional: true
 
   type-is@2.1.0:
     dependencies:
@@ -17493,19 +16976,15 @@ snapshots:
 
   unpipe@1.0.0: {}
 
-  unplugin@3.7.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(esbuild@0.28.1)(rolldown@1.2.16):
+  unplugin@3.7.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(rolldown@1.2.16):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.1.1
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
     optionalDependencies:
-      esbuild: 0.28.1
       rolldown: 1.2.16
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
-
-  until-async@3.0.2:
-    optional: true
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
 
   untildify@3.0.3: {}
 
@@ -17575,25 +17054,25 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1):
+  vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1):
     dependencies:
       '@oxc-project/runtime': 0.161.0
       '@oxc-project/types': 0.161.0
       '@oxlint/plugins': 1.96.0
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       '@vitest/pretty-format': 5.1.2
       '@vitest/snapshot': 5.1.2
       '@vitest/spy': 5.1.2
       '@vitest/utils': 5.1.2
-      oxfmt: 0.81.0(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
-      oxlint: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      oxfmt: 0.81.0(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
+      oxlint: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       tsrs: 7.1.0-beta.tsrs7
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
-      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
     optionalDependencies:
-      '@vitest/browser-playwright': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(playwright@1.65.1)(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(playwright@1.65.1)(vitest@5.1.2)
       '@voidzero-dev/vite-plus-darwin-arm64': 1.9.0
       '@voidzero-dev/vite-plus-darwin-x64': 1.9.0
       '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.9.0
@@ -17639,14 +17118,14 @@ snapshots:
       - vue-tsc
       - yaml
 
-  vitefu@1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)):
+  vitefu@1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)):
     optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
 
-  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1)):
+  vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -17657,13 +17136,13 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@types/node': 26.6.11
-      '@vitest/browser-playwright': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(playwright@1.65.1)(vitest@5.1.2)
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(msw@3.0.7(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.1)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261129.1))(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(playwright@1.65.1)(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       happy-dom: 21.0.4
     transitivePeerDependencies:

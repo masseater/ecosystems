@@ -15,7 +15,7 @@ opentelemetry = "=0.33.1"
 opentelemetry_sdk = "=0.33.1"
 otlp-file-exporter = "=0.2.1"
 rmcp = { version = "=3.12.0", features = ["macros", "server", "transport-streamable-http-server"] }
-tauri = { version = "=2.12.7", features = ["tracing"] }
+tauri = { version = "=2.13.0", features = ["tracing"] }
 tauri-plugin-dialog = "=2.8.4"
 tauri-plugin-localhost = "=2.4.0"
 tauri-plugin-log = "=2.10.2"

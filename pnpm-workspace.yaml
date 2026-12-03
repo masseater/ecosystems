@@ -25,7 +25,7 @@ catalog:
   "@opentelemetry/sdk-logs": 3.1.1
   "@opentelemetry/exporter-logs-otlp-http": 0.301.2
   "@vitejs/plugin-react": 6.3.0
-  lucide-react: 1.83.0
+  lucide-react: 1.84.0
   niconico-embed-player: 0.1.2
   "@types/youtube": 0.3.0
   "@tailwindcss/vite": 4.3.5
@@ -49,15 +49,15 @@ catalog:
   textlint-filter-rule-comments: 1.3.0
   textlint-filter-rule-node-types: 1.1.0
   textlint-rule-preset-ja-technical-writing: 12.1.0
-  "@textlint/ast-node-types": 16.1.3
-  "@textlint/types": 16.1.3
+  "@textlint/ast-node-types": 16.1.4
+  "@textlint/types": 16.1.4
   "@bufbuild/buf": 1.75.0
   "@bufbuild/protobuf": 2.17.0
   "@opentelemetry/api": 1.10.0
   "@opentelemetry/sdk-node": 0.301.2
   wordnet-db: 3.1.14
   miniflare: 4.20260730.0
-  tonal: 6.18.0
+  tonal: 6.19.0
   "@material-symbols/svg-400": 0.49.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   midi-file: 1.2.4
@@ -92,7 +92,7 @@ catalog:
   publint: 0.3.25
   htmlparser2: 12.0.0
   "@vscode/tree-sitter-wasm": 0.3.1
-  sql-parser-cst: 0.46.0
+  sql-parser-cst: 0.46.1
   toml-eslint-parser: 1.0.3
   dockerfile-ast: 0.7.1
   domhandler: 6.0.1
@@ -123,21 +123,21 @@ catalog:
   "@commitlint/load": 21.3.0
   "@commitlint/types": 21.3.0
   "@loaderkit/resolve": 1.0.6
-  "@textlint/config-loader": 16.1.3
-  "@textlint/kernel": 16.1.3
-  "@textlint/textlint-plugin-markdown": 16.1.3
-  "@textlint/utils": 16.1.3
+  "@textlint/config-loader": 16.1.4
+  "@textlint/kernel": 16.1.4
+  "@textlint/textlint-plugin-markdown": 16.1.4
+  "@textlint/utils": 16.1.4
   cjs-module-lexer: 2.3.0
   markdownlint: 0.42.2
   minimatch: 11.0.9
   semver: 7.8.6
-  textlint: 16.1.3
+  textlint: 16.1.4
   validate-npm-package-name: 8.0.0
   "@types/semver": 7.8.0
   "@types/react": 19.3.3
   "@tanstack/router-core": 1.171.39
   react: 19.3.1
-  liquidjs: 10.30.1
+  liquidjs: 10.31.0
   hast-util-from-html: 2.1.0
   hast-util-select: 6.0.5
   unist-util-visit: 5.2.0
@@ -153,9 +153,9 @@ catalog:
   remark-rehype: 11.1.2
 catalogs:
   stack:
-    "@alchemy.run/cloudflare": 2.0.0-beta.87
+    "@alchemy.run/cloudflare": 2.0.0-beta.88
     "@tanstack/react-start": 1.170.0
-    alchemy: 2.0.0-beta.87
+    alchemy: 2.0.0-beta.88
     elysia: 1.4.32
     "@effect/atom-react": 4.2.0
     radix-ui: 1.8.1

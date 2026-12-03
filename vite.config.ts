@@ -66,7 +66,7 @@ export default defineConfig({
       ],
     },
     "cloudflare/skills": {
-      commit: "ff191de7d903788eceaf516a514ae7d3b56b924a",
+      commit: "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
       root: "skills",
       skills: ["cloudflare", "workers-best-practices"],
     },
@@ -128,7 +128,7 @@ export default defineConfig({
       ],
     },
     "shadcn-ui/ui": {
-      commit: "c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7",
+      commit: "785028269797bb650d76465df23536869651bf3b",
       root: "skills",
       skills: ["shadcn"],
     },
