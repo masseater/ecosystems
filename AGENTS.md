@@ -21,7 +21,6 @@ The base stack is TypeScript 7, Effect and Vite+.
 ## Rules
 
 - Nothing here may depend on [masseater/masseater.dev](github:masseater/masseater.dev).
-- msch works in anyone's repository. Do not write the owner's name, npm scope, repositories or URLs into `libs/msch`; msch reads them from the repository it runs in. Its `owner-name` check fails on them.
 - Keep Cloudflare out of this repository. CI uses only the credential broker's remote cache grant.
 - `.github/shared-actions/` holds the composite actions that every masseater repository calls as `masseater/ecosystems/.github/shared-actions/<name>@<sha>`, and `.github/workflows/maintain-caches.yml` is their reusable workflow. They sit there, not in `.github/actions/`, because that directory holds this repository's own setup. Each action is a directory with an `action.yml` and TypeScript that Node.js runs as is, without dependencies, and its tests sit next to it and run as the `actions` Vitest project. `vpa ci` writes the references and the sha. The `credentials` action takes Cloudflare and Claude tokens from the credential broker, so never move those tokens into GitHub Secrets. This is the one use of this repository that other repositories make without npm.
 - Run tests that use real repositories as upstream tests (the markdownlint test repositories, the gitleaks repositories) only on demand, from a bin command or a manual workflow, and never on a schedule or in `verify`. (owner)
