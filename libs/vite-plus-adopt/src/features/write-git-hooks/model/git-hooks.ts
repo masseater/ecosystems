@@ -65,7 +65,6 @@ export const writeGitHooks = (
           return false;
         }
         yield* fs.writeFileString(file, script);
-        yield* fs.chmod(file, 0o755);
         return true;
       }),
     );
