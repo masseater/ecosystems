@@ -1,9 +1,10 @@
 import { readSkillDocument } from "#/entities/skill/index.ts";
+import type { Repository, SkillFile } from "#/entities/skill/index.ts";
 
 import { checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
 import { checkLinks } from "./check-links.ts";
-import type { Finding, Repository, SkillFile } from "./finding.ts";
+import type { Finding } from "./finding.ts";
 
 /** @internal */
 export const checkSkill = (skill: SkillFile, repository: Repository): readonly Finding[] => {

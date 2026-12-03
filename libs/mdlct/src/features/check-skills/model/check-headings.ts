@@ -4,9 +4,9 @@ import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 
 import { isSkillUrl, lineOf } from "#/entities/skill/index.ts";
-import type { SkillDocument } from "#/entities/skill/index.ts";
+import type { SkillDocument, SkillFile } from "#/entities/skill/index.ts";
 
-import type { Finding, SkillFile } from "./finding.ts";
+import type { Finding } from "./finding.ts";
 
 const SECTION_DEPTH = 2;
 const PREREQUISITES = "前提";

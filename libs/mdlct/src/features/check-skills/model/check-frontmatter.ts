@@ -1,9 +1,9 @@
 import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
 import { FRONTMATTER_LINE, FrontmatterSchema } from "#/entities/skill/index.ts";
-import type { SkillDocument } from "#/entities/skill/index.ts";
+import type { SkillDocument, SkillFile } from "#/entities/skill/index.ts";
 
-import type { Finding, SkillFile } from "./finding.ts";
+import type { Finding } from "./finding.ts";
 
 const decode = Schema.decodeUnknownResult(FrontmatterSchema, {
   onExcessProperty: "error",
