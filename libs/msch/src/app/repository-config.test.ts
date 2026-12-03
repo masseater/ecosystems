@@ -193,8 +193,9 @@ describe("repositoryConfig", () => {
           "preset-ja-technical-writing": {
             "max-kanji-continuous-len": { max: 6, allow: ["個人情報保護法", "超かぐや姫!"] },
             "no-exclamation-question-mark": {
-              allow: [String.raw`/「[^」]*」/`, "個人情報保護法", "超かぐや姫!"],
+              allow: [String.raw`/「[^」]*」|『[^』]*』/`, "個人情報保護法", "超かぐや姫!"],
             },
+            "ja-no-successive-word": { allow: ["…", "個人情報保護法", "超かぐや姫!"] },
           },
         },
       },
