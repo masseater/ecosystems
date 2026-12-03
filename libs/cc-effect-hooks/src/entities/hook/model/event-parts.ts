@@ -1,7 +1,6 @@
-import type { SubagentStartHookInput, SubagentStopHookInput } from "@anthropic-ai/claude-agent-sdk";
 import { Schema } from "effect";
 
-import type { Decodes } from "./decodes.ts";
+import type { Decodes, SubagentStartHookInput, SubagentStopHookInput } from "./decodes.ts";
 import {
   BackgroundTaskSummary,
   McpServerProvenance,

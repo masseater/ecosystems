@@ -1,4 +1,7 @@
+import { Record, Schema } from "effect";
+
 import type {
+  Decodes,
   CwdChangedHookSpecificOutput,
   ElicitationHookSpecificOutput,
   ElicitationResultHookSpecificOutput,
@@ -9,8 +12,8 @@ import type {
   PermissionRequestHookSpecificOutput,
   PostModelSwitchHookSpecificOutput,
   PostToolBatchHookSpecificOutput,
-  PostToolUseHookSpecificOutput,
   PostToolUseFailureHookSpecificOutput,
+  PostToolUseHookSpecificOutput,
   PreModelSwitchHookSpecificOutput,
   PreSkillShellCommandHookSpecificOutput,
   PreToolUseHookSpecificOutput,
@@ -22,10 +25,7 @@ import type {
   UserPromptExpansionHookSpecificOutput,
   UserPromptSubmitHookSpecificOutput,
   WorktreeCreateHookSpecificOutput,
-} from "@anthropic-ai/claude-agent-sdk";
-import { Record, Schema } from "effect";
-
-import type { Decodes } from "./decodes.ts";
+} from "./decodes.ts";
 import type { HookEvent } from "./events.ts";
 import { ElicitationAction, PermissionBehavior, PermissionUpdate } from "./shared.ts";
 

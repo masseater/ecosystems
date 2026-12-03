@@ -1,4 +1,7 @@
+import { Schema } from "effect";
+
 import type {
+  Decodes,
   ConfigChangeHookInput,
   CwdChangedHookInput,
   DirectoryAddedHookInput,
@@ -13,8 +16,8 @@ import type {
   PostCompactHookInput,
   PostModelSwitchHookInput,
   PostToolBatchHookInput,
-  PostToolUseHookInput,
   PostToolUseFailureHookInput,
+  PostToolUseHookInput,
   PreCompactHookInput,
   PreModelSwitchHookInput,
   PreSkillShellCommandHookInput,
@@ -22,8 +25,8 @@ import type {
   SessionEndHookInput,
   SessionStartHookInput,
   SetupHookInput,
-  StopHookInput,
   StopFailureHookInput,
+  StopHookInput,
   TaskCompletedHookInput,
   TaskCreatedHookInput,
   TeammateIdleHookInput,
@@ -31,10 +34,9 @@ import type {
   UserPromptSubmitHookInput,
   WorktreeCreateHookInput,
   WorktreeRemoveHookInput,
-} from "@anthropic-ai/claude-agent-sdk";
-import { Schema } from "effect";
-
-import type { Decodes } from "./decodes.ts";
+  SubagentStartHookInput,
+  SubagentStopHookInput,
+} from "./decodes.ts";
 import {
   event,
   OptionalMcpServer,
@@ -125,8 +127,12 @@ export const HookInputs = {
     error_details: OptionalString,
     last_assistant_message: OptionalString,
   }) satisfies Decodes<StopFailureHookInput>,
-  SubagentStart: subagentStart.annotate({ identifier: "SubagentStartInput" }),
-  SubagentStop: subagentStop.annotate({ identifier: "SubagentStopInput" }),
+  SubagentStart: subagentStart.annotate({
+    identifier: "SubagentStartInput",
+  }) satisfies Decodes<SubagentStartHookInput>,
+  SubagentStop: subagentStop.annotate({
+    identifier: "SubagentStopInput",
+  }) satisfies Decodes<SubagentStopHookInput>,
   PreCompact: event("PreCompact", {
     trigger: CompactTrigger,
     custom_instructions: Schema.String.pipe(Schema.NullOr),

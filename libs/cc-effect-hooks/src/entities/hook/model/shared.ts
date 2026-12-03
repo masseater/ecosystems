@@ -1,10 +1,6 @@
-import type {
-  BackgroundTaskSummary as SdkBackgroundTaskSummary,
-  SessionCronSummary as SdkSessionCronSummary,
-} from "@anthropic-ai/claude-agent-sdk";
 import { Schema } from "effect";
 
-import type { Decodes } from "./decodes.ts";
+import type { Decodes, SdkBackgroundTaskSummary, SdkSessionCronSummary } from "./decodes.ts";
 
 export const baseFields = {
   session_id: Schema.String,
