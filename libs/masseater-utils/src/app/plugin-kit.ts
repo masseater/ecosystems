@@ -13,6 +13,7 @@ export {
   runHookWith,
   writeHookOutput,
 } from "#/features/run-main/index.ts";
+export type { Platform } from "#/features/run-main/index.ts";
 export { HistoryTooLarge, collectToolCalls, fitState } from "#/features/fit-history/index.ts";
 export type {
   CompactionState,
