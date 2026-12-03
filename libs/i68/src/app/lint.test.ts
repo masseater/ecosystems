@@ -14,6 +14,7 @@ const HIGH = "lead is too high [Move it down an octave]";
 it.effect("reports what a rule finds with the configured severity and position", () =>
   Effect.gen(function* severity() {
     const found = yield* linesOf(song("  lead: C4 1/2, D6 1/2"));
+
     expect(found).toStrictEqual([`/song.fumx:8:17 warn range/too-high ${HIGH}`]);
   }),
 );
@@ -21,6 +22,7 @@ it.effect("reports what a rule finds with the configured severity and position",
 it.effect("turns a rule on as an error when the config does not name it", () =>
   Effect.gen(function* fallback() {
     const found = yield* linesWith({ plugins: { range } })(song("  lead: D6 1/1"));
+
     expect(found).toStrictEqual([`/song.fumx:8:9 error range/too-high ${HIGH}`]);
   }),
 );
@@ -96,6 +98,7 @@ it.effect("does not run a rule that is off", () =>
       rules: { "extra/broken": "off", "extra/bars": "off" },
     };
     const found = yield* linesWith(config)(song("  lead: C4 1/1"));
+
     expect(found).toStrictEqual([]);
   }),
 );
@@ -104,6 +107,7 @@ it.effect("fails with the rule's name when a rule throws", () =>
   Effect.gen(function* broken() {
     const config: I68Config = { plugins: { extra }, rules: { "extra/bars": "off" } };
     const failure = yield* Effect.flip(linesWith(config)(song("  lead: C4 1/1")));
+
     expect(failure).toBeInstanceOf(I68Error);
     expect(failure.message).toBe("extra/broken failed: Error: boom");
   }),
@@ -117,6 +121,7 @@ it.effect("sorts what every rule finds by line and then column", () =>
       rules: { "extra/broken": "off", "extra/bars": "warn" },
     };
     const found = yield* linesWith(config)(song("  lead: C2 1/2, D6 1/2"));
+
     expect(found).toStrictEqual([
       "/song.fumx:1 warn extra/bars 1 bars",
       "/song.fumx:8:9 warn range/too-low lead is too low",
@@ -128,6 +133,7 @@ it.effect("sorts what every rule finds by line and then column", () =>
 it.effect("fails when a rule names a plugin that is not configured", () =>
   Effect.gen(function* unknownPlugin() {
     const failure = yield* Effect.flip(linesWith({ rules: { "x/y": "warn" } })(song("")));
+
     expect(failure.message).toBe("rules name plugins that are not configured: x");
   }),
 );
@@ -137,6 +143,7 @@ it.effect("fails when a rule names a rule its plugin does not have", () =>
     const failure = yield* Effect.flip(
       linesWith({ plugins: { range }, rules: { "range/nope": "warn" } })(song("")),
     );
+
     expect(failure.message).toBe("rules name rules that their plugins do not have: range/nope");
   }),
 );
@@ -147,6 +154,7 @@ const onLine8 = Str.startsWith("/song.fumx:8:");
 it.effect("reports a file that does not parse at the problem and runs no rule on it", () =>
   Effect.gen(function* parse() {
     const found = yield* linesOf(song("  lead: D6 1/1, H4"));
+
     expect(Arr.isReadonlyArrayNonEmpty(found)).toBe(true);
     expect(pipe(found, Arr.every(isParseError))).toBe(true);
     expect(pipe(found, Arr.every(onLine8))).toBe(true);
@@ -175,6 +183,7 @@ const formattedIn = (files: readonly string[]): Effect.Effect<readonly string[],
 it.effect("lints files under a root and names each by its path from the root", () =>
   Effect.gen(function* files() {
     const found = yield* formattedIn(["songs/b.fumx", "a.fumx"]);
+
     expect(found).toStrictEqual([
       `a.fumx:8:9 warn range/too-high ${HIGH}`,
       `songs/b.fumx:8:17 warn range/too-high ${HIGH}`,
@@ -185,6 +194,7 @@ it.effect("lints files under a root and names each by its path from the root", (
 it.effect("reports a file it cannot read as a parse error", () =>
   Effect.gen(function* missing() {
     const found = yield* formattedIn(["gone.fumx"]);
+
     expect(found).toStrictEqual(["gone.fumx:1:1 error i68/parse ファイルを読めません"]);
   }),
 );
@@ -192,6 +202,7 @@ it.effect("reports a file it cannot read as a parse error", () =>
 it.effect("reports a file that is not UTF-8 and lints the rest", () =>
   Effect.gen(function* notUtf8() {
     const found = yield* formattedIn(["bytes.fumx", "a.fumx"]);
+
     expect(found).toStrictEqual([
       `a.fumx:8:9 warn range/too-high ${HIGH}`,
       "bytes.fumx:1:1 error utf8 The file is not valid UTF-8, so i68 cannot read it",

@@ -24,6 +24,7 @@ test("encodes data, delimiter and flush packets", () => {
     { type: "delim" },
     { type: "flush" },
   ]);
+
   expect(decoder.decode(bytes)).toBe("0009peel\n00010000");
 });
 
@@ -34,6 +35,7 @@ test("round-trips packets", () => {
     { type: "flush" },
   ];
   const bytes = encodePackets(packets);
+
   expect(Result.getOrThrow(decodePackets(bytes))).toStrictEqual(packets);
 });
 
@@ -46,6 +48,7 @@ test("rejects malformed packets", () => {
 
 test("asks for heads and tags with peeled objects", () => {
   const text = decoder.decode(lsRefsRequest("agent"));
+
   expect(text).toContain("command=ls-refs\n");
   expect(text).toContain("peel\n");
   expect(text).toContain("ref-prefix refs/tags/\n");
@@ -53,6 +56,7 @@ test("asks for heads and tags with peeled objects", () => {
 
 test("parses ls-refs lines and prefers peeled object ids", () => {
   const parsed = parseLsRefs(encoder.encode(LS_REFS));
+
   expect(Result.getOrThrow(parsed)).toStrictEqual([
     { name: "HEAD", oid: "ac7cfa9fb7b5d6c417847e49e375aae20819a06f" },
     { name: "refs/heads/main", oid: "ac7cfa9fb7b5d6c417847e49e375aae20819a06f" },
@@ -62,5 +66,6 @@ test("parses ls-refs lines and prefers peeled object ids", () => {
 
 test("rejects a malformed ref line", () => {
   const bytes = encodePackets([{ type: "data", data: "nope\n" }]);
+
   expect(Result.isFailure(parseLsRefs(bytes))).toBe(true);
 });

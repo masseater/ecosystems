@@ -15,6 +15,7 @@ const report = reportOf("tool");
 describe("failure report without a message", () => {
   test("names the error and its text fields, so that the line is never empty", () => {
     const read = Cause.fail(ReadError.make({ directory: "/x", reason: "package.json is missing" }));
+
     expect(report(read)).toStrictEqual([
       "tool: ReadError (directory: /x, reason: package.json is missing)",
     ]);

@@ -121,6 +121,7 @@ const here = Effect.gen(function* here() {
 });
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 test("matches zizmor's unit tests for fenced expressions in inputs and matrices", () =>
@@ -134,5 +135,6 @@ test("matches zizmor's unit tests for fenced expressions in inputs and matrices"
     const fenced = yield* pipe(units.fencedInInput, Effect.forEach(fencedOutcome(dir), SEQUENTIAL));
     const matrices = yield* pipe(units.matrix, Effect.forEach(matrixOutcome(dir), SEQUENTIAL));
     const verdict = verdictOf(knownIds(knownText))([...fenced, ...matrices]);
+
     expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

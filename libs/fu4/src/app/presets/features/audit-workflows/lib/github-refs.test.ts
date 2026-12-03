@@ -42,6 +42,7 @@ test("prefers the longest plain tag", () => {
     ["v1.2.3", "abcd"],
     ["v2.0.0", "beef"],
   ]);
+
   expect(nameOf(Option.none(), "abcd")(plain)).toStrictEqual(Option.some("v1.2.3"));
   expect(nameOf(Option.some("sub"), "abcd")(plain)).toStrictEqual(Option.some("v1.2.3"));
   expect(nameOf(Option.none(), "dead")(plain)).toStrictEqual(Option.none());
@@ -52,5 +53,6 @@ test("prefers a tag without a slash when there is no subpath", () => {
     ["v1.0.0", "abcd"],
     ["some-action/v1.0.0", "abcd"],
   ]);
+
   expect(nameOf(Option.none(), "abcd")(mixed)).toStrictEqual(Option.some("v1.0.0"));
 });

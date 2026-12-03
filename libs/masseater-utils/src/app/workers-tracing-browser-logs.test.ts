@@ -79,6 +79,7 @@ test("ブラウザーの OTLP の JSON のログを受け、1 件ずつ重要度
       record("exception", ERROR),
     ]);
     const result = yield* received(request);
+
     expect(result).toMatchObject({
       status: ACCEPTED,
       info: [
@@ -101,6 +102,7 @@ test("ほかのサービスを名乗るログはログに出さない", () =>
   Effect.gen(function* dropsOthers() {
     const request = yield* logs("someone-else", [record("browser.web_vital", INFO)]);
     const result = yield* received(request);
+
     expect(result).toStrictEqual({ status: ACCEPTED, info: [], error: [] });
   }).pipe(Effect.runPromise));
 
@@ -116,6 +118,7 @@ test("OTLP でない本文・多すぎるログ・別のオリジンからの送
       received,
       { concurrency: 1 },
     );
+
     expect(
       pipe(
         results,

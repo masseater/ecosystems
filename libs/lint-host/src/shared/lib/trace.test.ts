@@ -10,6 +10,7 @@ describe("sortByPosition", () => {
       { path: "a.txt", line: 1, column: 9 },
       { path: "a.txt", line: 1, column: 3 },
     ];
+
     expect(sortByPosition(found)).toStrictEqual([
       { path: "a.txt", line: 1, column: 3 },
       { path: "a.txt", line: 1, column: 9 },
@@ -23,6 +24,7 @@ describe("sortByPosition", () => {
       { path: "a.txt", line: 1, column: 2 },
       { path: "a.txt", line: 1 },
     ];
+
     expect(sortByPosition(found)).toStrictEqual([
       { path: "a.txt", line: 1 },
       { path: "a.txt", line: 1, column: 2 },

@@ -13,6 +13,7 @@ it.effect("a struct renames camelCase keys and keeps keyword fields valid", () =
       URL: Schema.String,
     }).annotate({ identifier: "Point" });
     const source = yield* rust({ Point });
+
     expect(source).toContain(`#[serde(rename_all = "camelCase")]
 pub struct Point {
     pub updated_at: i64,
@@ -32,6 +33,7 @@ it.effect("integer checks pick the narrowest Rust integer and plain numbers beco
       ratio: Schema.Finite,
     }).annotate({ identifier: "Sizes" });
     const source = yield* rust({ Sizes });
+
     expect(source).toContain("pub count: u32,");
     expect(source).toContain("pub offset: i32,");
     expect(source).toContain("pub total: u64,");
@@ -48,6 +50,7 @@ it.effect("null becomes Option and a missing key is skipped when serializing", (
       tags: Schema.String.pipe(Schema.Array, Schema.optional),
     }).annotate({ identifier: "Draft" });
     const source = yield* rust({ Draft });
+
     expect(source).toContain(`pub struct Draft {
     pub title: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -63,6 +66,7 @@ it.effect("string literals become an enum with the serde rule that reproduces th
     const Reaction = Schema.Literals(["draft-accepted", "remark-dismissed"]);
     const Mixed = Schema.Literals(["a-b", "c_d"]);
     const source = yield* rust({ Reaction, Mixed });
+
     expect(source).toContain(`#[serde(rename_all = "kebab-case")]
 pub enum Reaction {
     DraftAccepted,
@@ -87,6 +91,7 @@ it.effect("a union of structs sharing a literal key becomes an internally tagged
       Schema.TaggedStruct("Empty", {}),
     ]).annotate({ identifier: "Shape" });
     const source = yield* rust({ Shape });
+
     expect(source).toContain(`#[serde(tag = "_tag")]
 pub enum Shape {
     Circle {
@@ -110,6 +115,7 @@ it.effect("references to named schemas, records, and tuples keep their names", (
       extra: Schema.Unknown,
     });
     const source = yield* rust({ Bag });
+
     expect(source).toContain("use std::collections::BTreeMap;");
     expect(source).toContain("pub by_kind: BTreeMap<String, Kind>,");
     expect(source).toContain("pub pair: (String, bool),");
@@ -124,6 +130,7 @@ it.effect("the wire form of a transformation is generated", () =>
       identifier: "Stamp",
     });
     const source = yield* rust({ Stamp });
+
     expect(source).toContain("pub at: String,");
   }),
 );
@@ -134,6 +141,7 @@ it.effect("an identified primitive becomes a type alias and unnamed primitives a
     const Plain = Schema.String;
     const User = Schema.Struct({ id: UserId, name: Plain });
     const source = yield* rust({ UserId, Plain, User });
+
     expect(source).toContain("pub type UserId = String;");
     expect(source).toContain("pub id: UserId,");
     expect(source).not.toContain("Plain");
@@ -144,6 +152,7 @@ it.effect("specta gets a number override for 64-bit integers", () =>
   Effect.gen(function* body() {
     const Clock = Schema.Struct({ at: Schema.Int, maybe: Schema.NullOr(Schema.Int) });
     const source = yield* rustWith(["specta::Type"])({ Clock });
+
     expect(source).toContain("use specta::Type;");
     expect(source).toContain(`    #[specta(type = specta_typescript::Number)]
     pub at: i64,`);
@@ -160,6 +169,7 @@ it.effect("plain values become constants", () =>
       enabled: true,
       ratio: 0.5,
     });
+
     expect(source).toBe(
       `// test
 

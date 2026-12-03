@@ -18,18 +18,21 @@ const tempRoot = Effect.gen(function* tempRoot() {
 const expandsPatternToDirectories = Effect.gen(function* expandsPatternToDirectories() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/*`]);
+
   expect(found).toStrictEqual([`${root}/scope/a`, `${root}/scope/b`]);
 }).pipe(Effect.scoped);
 
 const keepsPlainDirectories = Effect.gen(function* keepsPlainDirectories() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/b`, `${root}/scope/a`]);
+
   expect(found).toStrictEqual([`${root}/scope/b`, `${root}/scope/a`]);
 }).pipe(Effect.scoped);
 
 const keepsUnmatchedPattern = Effect.gen(function* keepsUnmatchedPattern() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/missing/*`]);
+
   expect(found).toStrictEqual([`${root}/missing/*`]);
 }).pipe(Effect.scoped);
 
@@ -39,12 +42,14 @@ const listsOnePackageOnceAcrossLinks = Effect.gen(function* listsOnePackageOnceA
   const real = yield* fileSystem.realPath(root);
   yield* fileSystem.symlink(`${real}/scope/a`, `${real}/scope/link`);
   const found = yield* expandDirectories([`${real}/scope/a`, `${real}/scope/*`]);
+
   expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
 }).pipe(Effect.scoped);
 
 const dropsDuplicates = Effect.gen(function* dropsDuplicates() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/a`, `${root}/scope/*`]);
+
   expect(found).toStrictEqual([`${root}/scope/a`, `${root}/scope/b`]);
 }).pipe(Effect.scoped);
 
@@ -53,11 +58,15 @@ layer(nodeServices)("expandDirectories", (it) => {
     "expands a pattern to the directories it matches, in order",
     () => expandsPatternToDirectories,
   );
+
   it.effect("keeps a plain directory as given", () => keepsPlainDirectories);
+
   it.effect(
     "keeps a pattern that matches nothing so the read reports it",
     () => keepsUnmatchedPattern,
   );
+
   it.effect("lists a directory once", () => dropsDuplicates);
+
   it.effect("lists a package once when links lead to it", () => listsOnePackageOnceAcrossLinks);
 });

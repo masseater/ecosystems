@@ -44,10 +44,12 @@ const fetchApp = Effect.gen(function* fetchApp() {
 test("a Worker's automatic spans and logs reach the receiver through a streaming tail worker", () =>
   Effect.gen(function* workerSpans() {
     const text = yield* fetchApp;
+
     expect(text).toBe("ok");
 
     const servers = yield* waitForSpans({ where: (span) => span.name === "fetch" });
     const server = yield* Effect.fromOption(Array.head(servers));
+
     expect(server).toMatchObject({
       kind: "SPAN_KIND_SERVER",
       attributes: { "http.request.method": "GET", "url.full": "http://localhost/" },
@@ -55,6 +57,7 @@ test("a Worker's automatic spans and logs reach the receiver through a streaming
     });
 
     const kv = yield* waitForSpans({ where: (span) => span.name === "kv_put" });
+
     expect(kv).toMatchObject([
       {
         kind: "SPAN_KIND_CLIENT",
@@ -65,5 +68,6 @@ test("a Worker's automatic spans and logs reach the receiver through a streaming
     ]);
 
     const logs = yield* waitForLogs({ where: (record) => record.body === "cached greeting" });
+
     expect(logs).toMatchObject([{ severityText: "log", traceId: server.traceId }]);
   }).pipe(Effect.scoped, Effect.runPromise));

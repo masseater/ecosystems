@@ -66,6 +66,7 @@ const here = Effect.gen(function* here() {
 });
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 test("matches zizmor's unit tests for action coordinate usage", () =>
@@ -80,5 +81,6 @@ test("matches zizmor's unit tests for action coordinate usage", () =>
       units.coordinateUsage,
       Effect.forEach(usageOutcome(dir), SEQUENTIAL),
     );
+
     expect(verdictOf(knownIds(knownText))(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

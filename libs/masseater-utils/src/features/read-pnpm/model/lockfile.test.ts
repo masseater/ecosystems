@@ -9,6 +9,7 @@ describe("lockfile", () => {
 
   it("splits a dependency path into name and version", () => {
     const { name, version } = parseDependencyPath("typescript@5.9.3");
+
     expect({ name, version }).toStrictEqual({ name: "typescript", version: "5.9.3" });
   });
 });

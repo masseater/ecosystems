@@ -119,6 +119,7 @@ layer(nodeServices)("tanstack-start rules with type information", (it) => {
     "no-client-code-in-server-component flags hooks and handlers",
     () => flagsClientCodeInServerComponents,
   );
+
   it.effect(
     "no-async-client-component flags async components rendered on the client",
     () => flagsAsyncClientComponents,

@@ -7,6 +7,7 @@ import { lintText } from "#/app/lint.ts";
 import { practicesPlugin } from "./index.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const workflow = (head: string, checkout = ""): string =>
@@ -35,6 +36,7 @@ test("reports cancel-in-progress on a workflow that a push starts", () =>
     const found = yield* reported(
       workflow("on: push\nconcurrency:\n  group: ci\n  cancel-in-progress: true\n"),
     );
+
     expect(found).toStrictEqual(["practices/workflow-cancel:5"]);
   }).pipe(services.runPromise));
 
@@ -46,6 +48,7 @@ test("lets a job cancel, and a workflow that is not started by a push", () =>
     const onPullRequest = yield* reported(
       workflow("on: pull_request\nconcurrency:\n  group: ci\n  cancel-in-progress: true\n"),
     );
+
     expect([onJob, onPullRequest]).toStrictEqual([[], []]);
   }).pipe(services.runPromise));
 
@@ -54,6 +57,7 @@ test("reports a checkout that fetches the whole history", () =>
     const found = yield* reported(
       workflow("on: push\n", "        with:\n          fetch-depth: 0\n"),
     );
+
     expect(found).toStrictEqual(["practices/full-history-checkout:9"]);
   }).pipe(services.runPromise));
 
@@ -62,5 +66,6 @@ test("lets a checkout fetch a shallow history", () =>
     const found = yield* reported(
       workflow("on: push\n", "        with:\n          fetch-depth: 1\n"),
     );
+
     expect(found).toStrictEqual([]);
   }).pipe(services.runPromise));

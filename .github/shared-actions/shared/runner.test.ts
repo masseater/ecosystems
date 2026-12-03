@@ -25,6 +25,7 @@ test("a single-line value is written as name=value", () => {
 test("a multi-line value is written with a delimiter so its lines stay in one variable", () => {
   const text = written({ KEY: "first line\nsecond line" });
   const [header, first, second, footer] = text.trimEnd().split("\n");
+
   expect(header).toMatch(/^KEY<<ghadelimiter_[0-9a-f-]+$/u);
   expect(first).toBe("first line");
   expect(second).toBe("second line");

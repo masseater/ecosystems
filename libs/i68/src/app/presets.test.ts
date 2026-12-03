@@ -44,6 +44,7 @@ bar {
 it.effect("finds nothing in a plain progression", () =>
   Effect.gen(function* clean() {
     const found = yield* linesOf(CLEAN, { extends: [recommended(), classical()] });
+
     expect(found).toStrictEqual([]);
   }),
 );
@@ -56,6 +57,7 @@ it.effect("pop flags a note outside the key and the chord", () =>
   bass: C2 1/1
 }`);
     const found = yield* linesOf(text, pop());
+
     expect(found).toStrictEqual([
       "/song.fumx:10:17 warn pop/out-of-key D#4 in lead is outside C major and the chord under it [Move it a semitone, or ignore the line if the borrowed note is intended]",
     ]);
@@ -69,6 +71,7 @@ it.effect("pop flags a part outside its range and a leap over an octave", () =>
   bass: C2 1/1
 }`);
     const found = yield* rulesOf(text, pop());
+
     expect(found).toStrictEqual(["pop/part-range", "pop/melody-leap"]);
   }),
 );
@@ -79,6 +82,7 @@ it.effect("pop takes ranges per track", () =>
   lead: A4 1/1
 }`);
     const found = yield* rulesOf(text, pop({ ranges: { lead: ["C3", "G4"] } }));
+
     expect(found).toStrictEqual(["pop/part-range"]);
   }),
 );
@@ -95,6 +99,7 @@ bar {
   lead: E4 1/1
 }`);
     const found = yield* rulesOf(text, pop());
+
     expect(found).toStrictEqual(["pop/breath"]);
   }),
 );
@@ -114,6 +119,7 @@ bar {
   lead: F4 3/4, rest 1/4
 }`);
     const found = yield* rulesOf(text, pop());
+
     expect(found).toStrictEqual([]);
   }),
 );
@@ -131,6 +137,7 @@ bar {
   bass: C2 1/1
 }`);
       const found = yield* rulesOf(text, harmony());
+
       expect(Arr.dedupe(found)).toStrictEqual([
         "harmony/semitone-clash",
         "harmony/chord-above-melody",
@@ -146,6 +153,7 @@ it.effect("harmony flags chord voices that leap", () =>
   pad: [C4 E4 G4] 1/2, [A4 C#5 E5] 1/2
 }`);
     const found = yield* rulesOf(text, harmony());
+
     expect(found).toStrictEqual(["harmony/voice-jump"]);
   }),
 );
@@ -161,6 +169,7 @@ bar {
   bass: C3 1/1
 }`);
     const found = yield* rulesOf(text, classical());
+
     expect(found).toStrictEqual(["classical/parallel-perfects", "classical/unresolved-dissonance"]);
   }),
 );

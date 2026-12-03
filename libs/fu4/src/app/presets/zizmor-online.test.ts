@@ -28,6 +28,7 @@ import {
 import type { Routes, Run, Server } from "./zizmor-online.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 type Failure = Fu4Error | PlatformError;
@@ -51,6 +52,7 @@ test(
     Effect.gen(function* confused() {
       const server = serverOf(checkoutRefs([[BRANCH_HEAD, "refs/heads/v4"]]));
       const found = yield* lintedFresh({ uses: "actions/checkout@v4", server });
+
       expect(rules(found)).toContain("zizmor/ref-confusion");
     }),
   ),
@@ -62,6 +64,7 @@ test(
     Effect.gen(function* tagOnly() {
       const server = serverOf(checkoutRefs([]));
       const found = yield* lintedFresh({ uses: "actions/checkout@v4", server });
+
       expect(rules(found)).not.toContain("zizmor/ref-confusion");
     }),
   ),
@@ -79,6 +82,7 @@ test(
         }),
       });
       const found = yield* lintedFresh({ uses: `actions/checkout@${ORPHAN}`, server });
+
       expect(rules(found)).toContain("zizmor/impostor-commit");
     }),
   ),
@@ -91,6 +95,7 @@ test(
       const server = serverOf(checkoutRefs([]));
       const uses = `actions/checkout@${TAGGED} # v4.2.0`;
       const found = yield* lintedFresh({ uses, server, zizmor: { persona: "auditor" } });
+
       expect(rules(found)).not.toContain("zizmor/impostor-commit");
       expect(rules(found)).not.toContain("zizmor/stale-action-refs");
       expect(rules(found)).not.toContain("zizmor/ref-version-mismatch");
@@ -105,6 +110,7 @@ test(
       const server = serverOf(checkoutRefs([]));
       const uses = `actions/checkout@${BRANCH_HEAD}`;
       const found = yield* lintedFresh({ uses, server, zizmor: { persona: "auditor" } });
+
       expect(rules(found)).toContain("zizmor/stale-action-refs");
       expect(rules(found)).not.toContain("zizmor/impostor-commit");
     }),
@@ -117,6 +123,7 @@ test(
     Effect.gen(function* mismatched() {
       const server = serverOf(checkoutRefs([[OTHER_TAG, "refs/tags/v5.0.0"]]));
       const found = yield* lintedFresh({ uses: `actions/checkout@${TAGGED} # v5.0.0`, server });
+
       expect(messageOf("zizmor/ref-version-mismatch")(found)).toContain(
         "tag points to commit 444444444444",
       );
@@ -136,6 +143,7 @@ test(
       const server = serverOf(advisoryRoutes());
       const found = yield* lintedFresh({ uses: "actions/checkout@v4", server });
       const message = messageOf("zizmor/known-vulnerable-actions")(found);
+
       expect(message).toContain(ADVISORY);
       expect(message).toContain(`https://github.com/advisories/${ADVISORY}`);
     }),
@@ -149,6 +157,7 @@ test(
       const server = serverOf(advisoryRoutes());
       const zizmor = { rules: { "known-vulnerable-actions": { config: { allow: [ADVISORY] } } } };
       const found = yield* lintedFresh({ uses: "actions/checkout@v4", server, zizmor });
+
       expect(rules(found)).not.toContain("zizmor/known-vulnerable-actions");
     }),
   ),
@@ -159,6 +168,7 @@ test(
   inServices(
     Effect.gen(function* unreachable() {
       const found = yield* lintedFresh({ uses: "actions/checkout@v4", server: serverOf({}) });
+
       expect(rules(found)).toContain("zizmor/unpinned-uses");
     }),
   ),
@@ -183,6 +193,7 @@ test(
       const root = yield* tempRoot;
       const first = yield* linted(root)({ uses, server: cold });
       const second = yield* linted(root)({ uses, server: warm, token: "another-token" });
+
       expect(rules(first)).not.toContain("zizmor/impostor-commit");
       expect(compares(cold)).toStrictEqual([COMPARE_MAIN]);
       expect(rules(second)).not.toContain("zizmor/impostor-commit");
@@ -197,6 +208,7 @@ test(
     Effect.gen(function* listedOnce() {
       const server = serverOf(checkoutRefs([]));
       yield* lintedFresh({ uses: "actions/checkout@v4", server });
+
       expect(count(UPLOAD_PACK)(server)).toBe(ONCE);
     }),
   ),
@@ -212,6 +224,7 @@ test(
         ]),
       });
       const found = yield* lintedFresh({ uses: "actoins/checkout@v4", server });
+
       expect(messageOf("zizmor/typosquat-uses")(found)).toContain("resolves to a live repository");
     }),
   ),

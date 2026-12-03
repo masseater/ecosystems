@@ -11,6 +11,7 @@ test("a successful result becomes mapped TypeScript code", () => {
     request,
     mapped: { status: "ok", segments: [text("export const a = 1;")] },
   });
+
   expect(output.extension).toBe(".ts");
   expect(output.text).toBe("export const a = 1;");
 });
@@ -24,6 +25,7 @@ test("a failed result becomes the fallback with one diagnostic per issue", () =>
       issues: [{ start: 6, end: 11, message: "bad word" }],
     },
   });
+
   expect(output.text).toBe("export {};");
   expect(output.diagnostics).toMatchObject([{ messageText: "bad word" }]);
 });

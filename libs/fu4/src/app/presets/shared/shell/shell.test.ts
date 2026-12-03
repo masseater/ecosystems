@@ -20,6 +20,7 @@ import { CODES, checkShell, messageOf, parseableScript } from "./index.ts";
 import type { Finding } from "./index.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const CORPUS = "fixtures/shellcheck";
@@ -120,6 +121,7 @@ const corpusOutcomes = Effect.fn("corpusOutcomes")(function* corpusOutcomes(dire
 test("matches shellcheck on its recorded corpus", () =>
   Effect.gen(function* recordedCorpus() {
     const { scripts, differing } = yield* corpusOutcomes(CORPUS);
+
     expect(scripts).toBeGreaterThan(MINIMUM_SCRIPTS);
     expect(differing).toStrictEqual([]);
   }).pipe(services.runPromise));
@@ -127,6 +129,7 @@ test("matches shellcheck on its recorded corpus", () =>
 test("matches shellcheck on the scripts of its own unit tests", () =>
   Effect.gen(function* upstream() {
     const { scripts, differing } = yield* corpusOutcomes(UPSTREAM);
+
     expect(scripts).toBeGreaterThan(MINIMUM_UPSTREAM);
     expect(differing).toStrictEqual([]);
   }).pipe(services.runPromise));

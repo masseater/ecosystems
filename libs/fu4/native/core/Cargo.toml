@@ -18,4 +18,3 @@ tree-sitter-powershell = { package = "woodruffw-trough-tree-sitter-powershell", 
 
 [lints]
 workspace = true
-

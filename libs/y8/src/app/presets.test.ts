@@ -19,6 +19,7 @@ import type { Y8Error } from "#/shared/lib/errors.ts";
 import { readme, recommended } from "./presets.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const RECOMMENDED: Y8Config = recommended({
@@ -79,6 +80,7 @@ test("documents that follow the preset pass", () =>
       "skills/demo/SKILL.md": SKILL,
       "dist/index.js": "",
     });
+
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
@@ -100,6 +102,7 @@ const FAILING: Readonly<Record<string, string>> = {
 test("each file kind gets its own rules", () =>
   Effect.gen(function* failing() {
     const diagnostics = yield* lintRepository(FAILING);
+
     expect(errorsOf(diagnostics)).toStrictEqual([
       "AGENTS.md markdownlint/MD041",
       "AGENTS.md agents-md/title",
@@ -128,6 +131,7 @@ test("each file kind gets its own rules", () =>
 test("a config that extends one preset gets only the rules of that concern", () =>
   Effect.gen(function* single() {
     const diagnostics = yield* lintRepository(FAILING, { extends: [readme()] });
+
     expect(
       pipe(
         errorsOf(diagnostics),
@@ -168,6 +172,7 @@ test.each([
 ])("a logo under the title is allowed but not taken for the summary: $logo", ({ logo, expected }) =>
   Effect.gen(function* logoUnderTitle() {
     const errors = yield* readmeErrors(`# @scope/demo\n\n${logo}\n\n${BODY}`);
+
     expect(errors).toStrictEqual(expected);
   }).pipe(services.runPromise),
 );
@@ -177,6 +182,7 @@ test("inline HTML other than images is still reported", () =>
     const errors = yield* readmeErrors(
       `# @scope/demo\n\n${BODY}\n<details><summary>More</summary>Text.</details>\n`,
     );
+
     expect(errors).toStrictEqual(["README.md markdownlint/MD033", "README.md markdownlint/MD033"]);
   }).pipe(services.runPromise));
 
@@ -193,6 +199,7 @@ test("a long line is not reported, because documents keep one sentence per line"
       "AGENTS.md": `${ROOT_AGENTS}- ${ENGLISH_LINE}\n`,
       "dist/index.js": "",
     });
+
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
@@ -205,6 +212,7 @@ test("a github: or npm: link must be written in a form that can be looked up", (
       "docs/pointers.md":
         "# Pointers\n\n[ok](github:o/r/libs/a.ts#Name) and [ok](npm:effect@4.0.0).\n\n[line](github:o/r/a.ts#L10)\n\n[range](npm:effect@^4)\n",
     });
+
     expect(
       pipe(
         diagnostics,
@@ -235,6 +243,7 @@ test.each([
       "skills/demo/usecases/a.md": "# a\n",
       "skills/demo/references/a.md": "# a\n",
     });
+
     expect(
       pipe(
         errorsOf(diagnostics),

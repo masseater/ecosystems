@@ -33,6 +33,7 @@ const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEnco
 const readsInput = Effect.gen(function* readsInput() {
   const stdio = stdioWith({ stdin: stdinOf(`{"tool_name":"Bash","extra":1}`) });
   const input = yield* readHookInput(Input).pipe(Effect.provideService(Stdio.Stdio, stdio));
+
   expect(input).toStrictEqual({ tool_name: "Bash" });
 });
 
@@ -42,6 +43,7 @@ const failsOnBadInput = Effect.gen(function* failsOnBadInput() {
     Effect.provideService(Stdio.Stdio, stdio),
     Effect.exit,
   );
+
   expect(Exit.isFailure(exit)).toBe(true);
 });
 
@@ -56,19 +58,24 @@ const writesOutput = Effect.gen(function* writesOutput() {
     Effect.provideService(Stdio.Stdio, stdio),
   );
   const lines = yield* Ref.get(written);
+
   expect(lines).toStrictEqual([`{"tool_name":"Edit"}`]);
 });
 
 const blocksWithExitCode = Effect.gen(function* blocksWithExitCode() {
   const exit = yield* Effect.exit(blockHook("use vp"));
+
   expect(exit).toStrictEqual(Exit.fail(HookBlocked.make({ reason: "use vp" })));
   expect(HookBlocked.make({ reason: "x" })[Runtime.errorExitCode]).toBe(EXIT_BLOCKING);
 });
 
 describe("hook input and output", () => {
   it.effect("decodes the JSON on stdin with the given schema", () => readsInput);
+
   it.effect("fails with a schema error when stdin is not the expected JSON", () => failsOnBadInput);
+
   it.effect("writes the encoded value to stdout as JSON", () => writesOutput);
+
   it.effect(
     "blocks with exit code 2 so that Claude Code reads the reason",
     () => blocksWithExitCode,

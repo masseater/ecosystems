@@ -45,7 +45,9 @@ layer(NodeFileSystem.layer, { excludeTestServices: true })("the socket lock", (i
       const path = yield* freshLock;
       yield* SHORT(path).pipe(Effect.scoped);
       const left = yield* fs.exists(path);
+
       expect(left).toBe(false);
+
       yield* SHORT(path).pipe(Effect.scoped);
     }).pipe(Effect.scoped),
   );
@@ -58,6 +60,7 @@ layer(NodeFileSystem.layer, { excludeTestServices: true })("the socket lock", (i
       const holders = Array.from({ length: HOLDERS }, () => holdOnce(path, inside, most));
       yield* Effect.all(holders, { concurrency: "unbounded" });
       const peak = yield* Ref.get(most);
+
       expect(peak).toBe(ALONE);
     }).pipe(Effect.scoped),
   );
@@ -78,6 +81,7 @@ layer(NodeFileSystem.layer, { excludeTestServices: true })("the socket lock", (i
       const pid = `${globalThis.process.pid}`;
       yield* fs.writeFileString(path, pid);
       const exit = yield* SHORT(path).pipe(Effect.scoped, Effect.exit);
+
       expect(Exit.isFailure(exit)).toBe(true);
       expect(String(exit)).toContain(`held by ${pid}`);
     }).pipe(Effect.scoped),

@@ -16,6 +16,7 @@ import { talliesIn } from "./usage-report.ts";
 import { SPOOL_ENV } from "./usage-tally.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const METER = new URL("./usage-meter.ts", import.meta.url).href;
@@ -62,7 +63,9 @@ const checked = (program: string, check: (texts: readonly string[]) => void): Pr
           extendEnv: true,
         }),
       );
+
       expect(code).toBe(SUCCESS);
+
       const files = yield* fs.readDirectory(spool);
       const texts = yield* Effect.forEach(
         files,
@@ -75,18 +78,21 @@ const checked = (program: string, check: (texts: readonly string[]) => void): Pr
 
 test("without a spool the meter returns the same objects", () => {
   const rules = { rule: { create: (): object => ({}) } };
+
   expect(usageMeter(import.meta.url).rules(rules)).toBe(rules);
 });
 
 test("a process with a spool writes one file with a counter per exported name", () =>
   checked(COUNTING, (texts) => {
     expect(texts).toHaveLength(ONE_FILE);
+
     const counts = pipe(
       texts,
       Arr.flatMap(talliesIn),
       Arr.map(({ kind, name, calls }) => [`${kind}:${name}`, calls] as const),
       Rec.fromEntries,
     );
+
     expect(counts).toStrictEqual({
       "rule:oxlint": 2,
       "rule:textlint": 1,

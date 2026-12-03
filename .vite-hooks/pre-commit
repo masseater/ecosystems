@@ -1,3 +1,0 @@
-GOMEMLIMIT=4GiB vp staged
-vp run --filter @r_masseater/h56m build
-vp exec msch --staged

@@ -19,6 +19,7 @@ import type { RuleContext } from "#/entities/rule/index.ts";
 import RAW_CASES from "./fixtures/script-cases.json" with { type: "json" };
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const parsers: ScriptParser[] = [];

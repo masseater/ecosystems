@@ -23,6 +23,7 @@ it.effect("writes a .fumx that reproduces every MIDI event", () =>
       title: "fixture",
       path: PATH,
     });
+
     expect(converted.comparison.matches).toBe(true);
     expect({
       notes: converted.comparison.notes.expected,
@@ -30,6 +31,7 @@ it.effect("writes a .fumx that reproduces every MIDI event", () =>
       tempo: converted.comparison.tempo.expected,
       offGrid: converted.adjustments.offGrid,
     }).toStrictEqual({ notes: 17, controls: 13, tempo: 3, offGrid: 0 });
+
     for (const line of [
       'song "Every Element"',
       "track drums kit gm-drums role drums",
@@ -57,6 +59,7 @@ it.effect("finds a difference between the .fumx and the MIDI file", () =>
       expect.unreachable();
     }
     const comparison = compareWithSong({ plan: fumx.plan, bars: fumx.bars, song: source.song });
+
     expect(comparison.matches).toBe(false);
     expect(comparison.controls.missing).toStrictEqual(["grand-piano-ch1 cc 64 16128000 127"]);
     expect(comparison.controls.extra).toStrictEqual(["grand-piano-ch1 cc 64 16128000 126"]);
@@ -72,6 +75,7 @@ it.effect(
         title: "extremes",
         path: PATH,
       });
+
       expect(converted.comparison.matches).toBe(true);
       expect(converted.comparison.notes.expected).toBe(EXTREME_NOTES.length);
     }),
@@ -84,6 +88,7 @@ it.effect("reproduces two overlapping notes of the same pitch on one channel", (
       title: "overlap",
       path: PATH,
     });
+
     expect(converted.comparison.matches).toBe(true);
     expect(converted.comparison.notes.expected).toBe(OVERLAPPING_NOTES.length);
   }),

@@ -50,6 +50,7 @@ const LEGACY = Arr.join(
 it.effect("reads the Intent fields under metadata", () =>
   Effect.gen(function* nested() {
     const skill = yield* parseSkill({ name: "auth", text: NESTED, references: [] });
+
     expect(skill).toMatchObject({
       name: "auth",
       description: "Implement JWT authentication. Use when protecting procedures.",
@@ -65,6 +66,7 @@ it.effect("reads the Intent fields under metadata", () =>
 it.effect("reads the older top-level type and library_version", () =>
   Effect.gen(function* legacy() {
     const skill = yield* parseSkill({ name: "db-core", text: LEGACY, references: [] });
+
     expect(skill).toMatchObject({
       type: Option.some("core"),
       libraryVersion: Option.some("0.6.17"),
@@ -81,6 +83,7 @@ it.effect("keeps the directory path as the name when the frontmatter name differ
       text: NESTED,
       references: [],
     });
+
     expect(skill.name).toBe("db-core/live-queries");
   }),
 );
@@ -92,6 +95,7 @@ it.effect("fails with the skill name when the frontmatter is missing", () =>
       text: "# Only a body",
       references: [],
     }).pipe(Effect.flip);
+
     expect(failure).toBeInstanceOf(SkillFormatError);
     expect(failure.skill).toBe("bare");
   }),
@@ -104,6 +108,7 @@ it.effect("fails when the description is missing", () =>
       text: "---\nname: bad\n---\n\n# Bad",
       references: [],
     }).pipe(Effect.flip);
+
     expect(failure.skill).toBe("bad");
   }),
 );

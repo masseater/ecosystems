@@ -24,6 +24,7 @@ test("skips durations saved after the attempt started, so shards that start late
     cache("verify-durations-2-1", MAIN, "2026-11-27T08:47:00Z"),
     cache("verify-durations-1-1", MAIN, "2026-11-27T08:30:00Z"),
   ];
+
   expect(chosenKey({ listed, refs, startedAt: STARTED_AT })).toBe("verify-durations-1-1");
 });
 
@@ -33,11 +34,13 @@ test("takes the newest durations of the refs the run can restore from", () => {
     cache("verify-durations-1-1", MAIN, "2026-11-27T08:10:00Z"),
     cache("verify-durations-2-1", MAIN, "2026-11-27T08:20:00Z"),
   ];
+
   expect(chosenKey({ listed, refs, startedAt: STARTED_AT })).toBe("verify-durations-2-1");
 });
 
 test("names no cache when none was saved before the attempt started", () => {
   const listed = [cache("verify-durations-2-1", MAIN, "2026-11-27T08:50:00Z")];
+
   expect(chosenKey({ listed, refs, startedAt: STARTED_AT })).toBe(NO_DURATIONS);
 });
 

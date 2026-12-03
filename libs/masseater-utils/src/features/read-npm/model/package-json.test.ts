@@ -42,6 +42,7 @@ describe("parsePackageJson", () => {
   it.effect("fails with PackageJsonUnreadable on a field of the wrong type", () =>
     Effect.gen(function* fails() {
       const exit = yield* Effect.exit(parsePackageJson('{"dependencies":"beta"}'));
+
       expect(Exit.isFailure(exit)).toBe(true);
     }),
   );
@@ -54,6 +55,7 @@ const roundTrip = Effect.gen(function* roundTrip() {
   yield* updatePackageJson(root, { optionalDependencies: { beta: "1.0.0" } });
   const manifest = yield* readPackageJson(root);
   const text = yield* fileSystem.readFileString(file);
+
   expect(manifest.optionalDependencies).toStrictEqual({ beta: "1.0.0" });
   expect(Str.endsWith("}\n")(text)).toBe(true);
 }).pipe(Effect.scoped);
@@ -64,6 +66,7 @@ const keepsIndentation = Effect.gen(function* keepsIndentation() {
   yield* fileSystem.writeFileString(file, '{\n    "name": "alpha"\n}\n');
   yield* updatePackageJson(root, { version: "1.0.0" });
   const text = yield* fileSystem.readFileString(file);
+
   expect(text).toBe('{\n    "name": "alpha",\n    "version": "1.0.0"\n}\n');
 }).pipe(Effect.scoped);
 

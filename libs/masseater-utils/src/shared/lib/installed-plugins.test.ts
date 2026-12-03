@@ -18,6 +18,7 @@ layer(nodeServices)("installedPlugins", (it) => {
       yield* fs.makeDirectory(directory, { recursive: true });
       yield* fs.writeFileString(path.join(directory, "installed_plugins.json"), INSTALLED);
       const found = yield* installedPlugins(home);
+
       expect([empty, found]).toStrictEqual([
         [],
         [{ id: "cogload@masseater", installPath: "/cache/cogload", version: "1", sha: "abc" }],

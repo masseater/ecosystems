@@ -8,6 +8,7 @@ const bareSpan = { traceId: "a", spanId: "b", name: "bare" };
 test("fields an exporter leaves out get empty defaults", () =>
   Effect.gen(function* defaults() {
     const spans = yield* decodeSpans({ resourceSpans: [{ scopeSpans: [{ spans: [bareSpan] }] }] });
+
     expect(spans).toStrictEqual([
       {
         ...bareSpan,
@@ -22,9 +23,11 @@ test("fields an exporter leaves out get empty defaults", () =>
         scope: { name: "" },
       },
     ]);
+
     const logs = yield* decodeLogs({
       resourceLogs: [{ scopeLogs: [{ logRecords: [{ body: "bare" }] }] }],
     });
+
     expect(logs).toStrictEqual([
       { body: "bare", attributes: {}, resource: {}, scope: { name: "" } },
     ]);

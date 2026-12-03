@@ -36,6 +36,7 @@ const trackFx = (song: Song): readonly unknown[] =>
 it.effect("declares plugins and fills in the defaults where they are used", () =>
   Effect.gen(function* declared() {
     const song = yield* validSong(songWith(""));
+
     expect(
       pipe(
         song.plugins,
@@ -83,6 +84,7 @@ plugin broken from "./broken.ts" {
 instrument lead plugin surge cutoff 3dB
 track lead instrument lead fx [ott depth 30% size 2, ott depth 1/4]
 `);
+
     expect(messages).toStrictEqual([
       "mix には percent を渡します。decibels は渡せません",
       "patch を渡します",
@@ -101,18 +103,21 @@ it.effect("automates a plugin parameter by plugin and name", () =>
   automate lead.ott.depth 10 -> 80 over 1bar
 }`),
     );
+
     expect(
       pipe(
         song.automations,
         Arr.map((automation) => automation.parameter),
       ),
     ).toStrictEqual(["ott.depth"]);
+
     const messages = yield* messagesOf(
       songWith(`bar meter 4/4 tempo 120bpm {
   lead: C4 1/1
   automate lead.ott.size 10 -> 80 over 1bar
 }`),
     );
+
     expect(Arr.isReadonlyArrayNonEmpty(messages)).toBe(true);
   }),
 );
@@ -134,6 +139,7 @@ bar meter 4/4 tempo 120bpm {
 `,
       }),
     );
+
     expect(
       pipe(
         song.plugins,

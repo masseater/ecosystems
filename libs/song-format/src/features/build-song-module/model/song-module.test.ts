@@ -34,9 +34,11 @@ const pairOf = Effect.fn("pairOf")(function* pairOf(path: string) {
 it("読み込んだ曲の名前がリテラル型になる", () => {
   const [drums, keys] = song.tracks;
   const [room] = song.buses;
+
   expectTypeOf(song.title).toEqualTypeOf<"two five one">();
   expectTypeOf(drums.name).toEqualTypeOf<"drums">();
   expectTypeOf(room.name).toEqualTypeOf<"room">();
+
   expect(
     pipe(
       song.tracks,
@@ -54,7 +56,9 @@ layer(NodeFileSystem.layer)("書き出した型宣言", (test) => {
       const pairs = yield* pipe(names, Arr.filter(Str.endsWith(EXTENSION)), (items) =>
         Effect.forEach(items, (name) => pairOf(`${FIXTURES}${name}`), { concurrency: 1 }),
       );
+
       expect(Arr.isReadonlyArrayNonEmpty(pairs)).toBe(true);
+
       for (const { written, mapped } of pairs) {
         expect(written).toStrictEqual(mapped);
       }

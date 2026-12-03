@@ -10,6 +10,7 @@ import type { Fu4Error } from "#/shared/lib/errors.ts";
 import { actionlint, recommended, zizmor } from "./presets.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const UNPINNED =
@@ -55,6 +56,7 @@ test(
       const rules = yield* reported(
         zizmor({ online: false, rules: { "unpinned-uses": { disable: true } } }),
       );
+
       expect(rules).not.toContain("zizmor/unpinned-uses");
     }),
   ),
@@ -66,6 +68,7 @@ test(
     Effect.gen(function* actionlintSettings() {
       const plain = yield* reported(actionlint());
       const labelled = yield* reported(actionlint({ "self-hosted-runner": { labels: ["gpu"] } }));
+
       expect(plain).toContain("actionlint/runner-label");
       expect(labelled).not.toContain("actionlint/runner-label");
     }),
@@ -80,6 +83,7 @@ test(
         extends: [recommended()],
         settings: { zizmor: { online: false } },
       });
+
       expect(rules).toContain("actionlint/runner-label");
       expect(rules).toContain("zizmor/unpinned-uses");
     }),

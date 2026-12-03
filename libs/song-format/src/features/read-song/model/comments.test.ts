@@ -28,6 +28,7 @@ const commentsIn = (text: string): Effect.Effect<readonly string[]> =>
 it.effect("lists the line and block comments of the song with their positions", () =>
   Effect.gen(function* comments() {
     const found = yield* commentsIn(commented);
+
     expect(found).toStrictEqual([
       "1:1 // zero",
       "3:1 // first",
@@ -48,6 +49,7 @@ bar meter 4/4 tempo 120bpm {
   keys: C4 1/1
 }
 `);
+
     expect(found).toStrictEqual([]);
   }),
 );

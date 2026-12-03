@@ -23,6 +23,7 @@ import type { Invocation, SnapshotCase } from "./integration.test.support.ts";
 import { isAuditable, kindOf } from "./workflow-paths.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const INPUTS = "fixtures/inputs";
@@ -243,6 +244,7 @@ test("matches zizmor on its own integration tests", () =>
       SEQUENTIAL,
     );
     const knownText = yield* fileSystem.readFileString(path.join(base, KNOWN));
+
     expect(cases.length).toBeGreaterThan(MINIMUM_CASES);
     expect(verdictOf(knownIds(knownText), outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

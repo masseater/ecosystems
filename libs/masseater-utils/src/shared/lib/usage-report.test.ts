@@ -23,6 +23,7 @@ test("a spool file that is not a list of counters reads as nothing", () => {
 
 test("the metrics hold one delta data point per exported name", () => {
   const window = { resource: { "service.name": "msch" }, startNanos: 1n, endNanos: 2n };
+
   expect(usageMetricsOf(window)([TALLY])).toStrictEqual({
     resourceMetrics: [
       {

@@ -1,1 +1,0 @@
-vp exec msch --commit-msg "$1"

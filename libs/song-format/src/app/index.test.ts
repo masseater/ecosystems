@@ -26,6 +26,7 @@ it.effect("reads notes and controllers placed in time", () =>
     if (source.status === "invalid") {
       expect.unreachable();
     }
+
     expect(
       pipe(
         source.song.notes,
@@ -53,6 +54,7 @@ it.effect("lets a lint rule find a note above a range", () =>
       Arr.head,
       Option.map((note) => fractionOf(note.start)),
     );
+
     expect(tooHigh).toStrictEqual(Option.some("1/2"));
   }),
 );
@@ -60,10 +62,13 @@ it.effect("lets a lint rule find a note above a range", () =>
 it.effect("reports where the text cannot be read", () =>
   Effect.gen(function* invalid() {
     const source = yield* read(`${SONG}bar {\n  lead: C4 1/2\n}\n`);
+
     expect(source.status).toBe("invalid");
+
     if (source.status === "valid") {
       expect.unreachable();
     }
+
     expect(
       pipe(
         source.issues,

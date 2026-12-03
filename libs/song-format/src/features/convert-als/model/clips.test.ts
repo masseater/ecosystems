@@ -196,6 +196,7 @@ it("skips disabled notes and disabled clips", () => {
       { time: 1, duration: 1, key: 62 },
     ],
   };
+
   expect(played(spec)).toStrictEqual([{ beat: 1, length: 1, midi: 62 }]);
   expect(played({ ...spec, disabled: true })).toStrictEqual([]);
 });
@@ -211,6 +212,7 @@ it("rounds fractional velocities and keeps the release", () => {
       notes: [{ time: 0, duration: 1, key: 60, velocity: 99.6 }],
     }),
   );
+
   expect(
     pipe(
       notes,

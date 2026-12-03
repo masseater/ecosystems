@@ -36,6 +36,13 @@ export default defineConfig({
     run: {
       remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
     },
+    gitHooks: {
+      "pre-commit": [
+        "GOMEMLIMIT=4GiB vp staged",
+        "vp run --filter @r_masseater/h56m build",
+        "vp exec msch --staged",
+      ],
+    },
   }),
   test: {
     projects: [

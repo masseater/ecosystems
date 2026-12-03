@@ -251,6 +251,7 @@ const loaded = Effect.gen(function* loaded() {
 });
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 test("evaluates every expression zizmor's unit tests evaluate as zizmor does", () =>
@@ -264,5 +265,6 @@ test("evaluates every expression zizmor's unit tests evaluate as zizmor does", (
       ...pipe(found.asNumber, Arr.map(numberOutcome)),
       ...pipe(found.commutative, Arr.map(commutativeOutcome)),
     ];
+
     expect(verdictOf(known)(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

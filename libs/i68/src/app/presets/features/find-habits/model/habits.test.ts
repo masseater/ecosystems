@@ -79,6 +79,7 @@ it.effect("finds a change the songs share that the baseline rarely makes", () =>
       yield* songOf("two", ["C", "Am", "F", "G", "C", "Am"]),
     ];
     const habits = habitsOf({ songs, baseline: BASELINE, limits: LIMITS });
+
     expect(summary(habits)).toStrictEqual([
       { context: "I", next: "VIm", songs: 2, count: 3, percent: 100, baselinePercent: 5 },
     ]);
@@ -96,6 +97,7 @@ it.effect("ignores changes the baseline makes often", () =>
       yield* songOf("one", ["C", "F", "G", "C"]),
       yield* songOf("two", ["C", "F", "G", "C"]),
     ];
+
     expect(habitsOf({ songs, baseline: BASELINE, limits: LIMITS })).toStrictEqual([]);
   }),
 );
@@ -106,6 +108,7 @@ it.effect("needs the change in enough songs", () =>
       yield* songOf("one", ["C", "Am", "F", "G", "C"]),
       yield* songOf("two", ["C", "F", "G", "C"]),
     ];
+
     expect(habitsOf({ songs, baseline: BASELINE, limits: LIMITS })).toStrictEqual([]);
     expect(
       summary(habitsOf({ songs, baseline: BASELINE, limits: { ...LIMITS, songs: 1 } })),
@@ -121,6 +124,7 @@ it.effect("needs the change to be what the songs usually do after that context",
       yield* songOf("one", ["C", "Am", "F", "G", "C", "F", "G", "C", "F", "G", "C", "F"]),
       yield* songOf("two", ["C", "Am", "F", "G", "C", "F", "G", "C", "F", "G", "C", "F"]),
     ];
+
     expect(habitsOf({ songs, baseline: BASELINE, limits: LIMITS })).toStrictEqual([]);
   }),
 );
@@ -132,6 +136,7 @@ it.effect("puts the habits shared by the most songs first", () =>
       yield* songOf("two", ["C", "G", "C", "Am"]),
       yield* songOf("three", ["C", "G", "C"]),
     ];
+
     expect(summary(habitsOf({ songs, baseline: BASELINE, limits: LIMITS }))).toStrictEqual([
       { context: "I", next: "V", songs: 3, count: 3, percent: 60, baselinePercent: 5 },
       { context: "I", next: "VIm", songs: 2, count: 2, percent: 40, baselinePercent: 5 },

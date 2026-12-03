@@ -24,6 +24,7 @@ import {
 import type { Diagnostic, Fu4Config, Fu4Error, RuleContext } from "./index.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const WORKFLOW = ".github/workflows/ci.yml";
@@ -130,6 +131,7 @@ test("reports a workflow that is not UTF-8 instead of stopping the run", () =>
     yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
     yield* fileSystem.writeFile(file, Buffer.from("fffe", "hex"));
     const diagnostics = yield* lint({ root, files: [".github/workflows/bad.yml"], config: {} });
+
     expect(
       pipe(
         diagnostics,
@@ -144,6 +146,7 @@ test("runs enabled plugin rules and names each finding by plugin and rule", () =
       { [WORKFLOW]: SOURCE },
       configWith({ "example/first-key": "warn" }),
     );
+
     expect(diagnostics).toStrictEqual([
       {
         path: WORKFLOW,
@@ -162,6 +165,7 @@ test("runs a rule only on the input kinds it declares", () =>
       { [WORKFLOW]: SOURCE, [ACTION]: "name: setup\n" },
       configWith({ "example/action-name": "error" }),
     );
+
     expect(diagnostics).toMatchObject([{ path: ACTION, message: "action" }]);
   }).pipe(services.runPromise));
 
@@ -177,6 +181,7 @@ test("applies overrides and ignores by path", () =>
         },
       ),
     );
+
     expect(diagnostics).toMatchObject([{ path: WORKFLOW }]);
   }).pipe(services.runPromise));
 
@@ -190,6 +195,7 @@ test("gives rules the project's files, script parsing and Effect results", () =>
         "example/effect-rule": "error",
       }),
     );
+
     expect(messagesOf(diagnostics)).toStrictEqual(["from effect", "hello", "program"]);
   }).pipe(services.runPromise));
 
@@ -199,6 +205,7 @@ test("fails with the rule and file when a rule throws", () =>
       { [WORKFLOW]: SOURCE },
       configWith({ "example/crashes": "error" }),
     ).pipe(Effect.flip);
+
     expect(failure.message).toContain(`fu4 rule example/crashes failed on ${WORKFLOW}`);
   }).pipe(services.runPromise));
 
@@ -214,6 +221,7 @@ test("takes the plugins, rules, settings and overrides of the configs a config e
       { [WORKFLOW]: SOURCE, ".github/workflows/quiet.yml": SOURCE },
       { extends: [base, quiet], rules: { "example/first-key": "error" } },
     );
+
     expect(
       pipe(
         diagnostics,
@@ -231,6 +239,7 @@ test("lints a text with an explicit input kind", () =>
       text: SOURCE,
       config: configWith({ "example/first-key": "error" }),
     });
+
     expect(messagesOf(diagnostics)).toStrictEqual(["on"]);
   }).pipe(services.runPromise));
 
@@ -249,6 +258,7 @@ test("formats a diagnostic like actionlint", () => {
 
 test("reads the fu4 section and excludes ignored, vendored and generated workflows", () => {
   const config = fu4Section({ fu4: { ignores: [".github/workflows/vendor-*.yml"] } });
+
   expect(workflowPathspecs({ config })).toStrictEqual([
     ".github/workflows/*.yml",
     ".github/workflows/*.yaml",

@@ -40,6 +40,7 @@ describe("Chordonomicon genre tables", () => {
   it.effect("counts the changes of each main genre and of all songs together", () =>
     Effect.gen(function* tables() {
       const built = yield* genreTablesOf(Stream.make(new TextEncoder().encode(CSV)), LIMITS);
+
       expect({
         songs: built.songs,
         tables: pipe(

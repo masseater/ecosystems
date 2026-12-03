@@ -27,6 +27,7 @@ import { projectConfigOf } from "./actionlint-projects.test.support.ts";
 import type { ProjectConfig } from "./actionlint-projects.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const WORKFLOW = /\.ya?ml$/u;
@@ -134,5 +135,6 @@ test("matches actionlint on its project fixtures", () =>
     );
     const outcomes = yield* Effect.forEach(names, (name) => compare(root, name), SEQUENTIAL);
     const known = yield* readIn(dir, KNOWN);
+
     expect(verdictOf(known)(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

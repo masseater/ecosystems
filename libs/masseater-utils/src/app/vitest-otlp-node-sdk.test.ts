@@ -25,6 +25,7 @@ test("NodeSDK configured only from the environment exports all three signals", (
     yield* Effect.promise(() => sdk.shutdown());
 
     const receivedSpans = yield* waitForSpans({ where: (span) => span.name === "charge card" });
+
     expect(receivedSpans).toMatchObject([
       {
         attributes: ORDER,
@@ -34,10 +35,12 @@ test("NodeSDK configured only from the environment exports all three signals", (
     ]);
 
     const receivedLogs = yield* waitForLogs({ where: (log) => log.body === "card charged" });
+
     expect(Option.map(Array.head(receivedLogs), (log) => log.attributes)).toStrictEqual(
       Option.some(ORDER),
     );
 
     const orders = yield* waitForMetrics({ where: (metric) => metric.name === "orders" });
+
     expect(orders).toMatchObject([{ type: "sum", dataPoints: [{ attributes: { region: "jp" } }] }]);
   }).pipe(Effect.runPromise));

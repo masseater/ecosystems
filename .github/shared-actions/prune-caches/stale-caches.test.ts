@@ -26,6 +26,7 @@ it("keeps the newest entry of each job and drops the older runs of that job", ()
     ],
     sameRun,
   );
+
   expect(stale).toStrictEqual([`msch-${MIDDLE}-1-verify-0`, `msch-${MIDDLE}-2-verify-3`]);
 });
 
@@ -34,5 +35,6 @@ it("keeps one entry per kind when the key holds a hash", () => {
     ["pnpm-store-x-newest", "pnpm-store-x-middle", "pnpm-store-x-oldest"],
     sameKind,
   );
+
   expect(stale).toStrictEqual(["pnpm-store-x-middle", "pnpm-store-x-oldest"]);
 });

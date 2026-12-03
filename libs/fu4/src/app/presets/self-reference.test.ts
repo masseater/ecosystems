@@ -15,6 +15,7 @@ import { lintText } from "#/app/lint.ts";
 import { actionlint } from "./presets.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const BOTH_USES = 2;
@@ -62,6 +63,7 @@ test("accepts $/ self repository references that GitHub added after actionlint 1
       const messages = yield* messagesFor(
         workflowUsing("$/.github/actions/install", "$/.github/workflows/build.yml"),
       );
+
       expect(messages).toStrictEqual([]);
     }),
   ));
@@ -72,8 +74,11 @@ test("rejects a ref on a $/ self repository reference", () =>
       const messages = yield* messagesFor(
         workflowUsing("$/.github/actions/install@v1", "$/.github/workflows/build.yml@v1"),
       );
+
       expect(messages).toHaveLength(BOTH_USES);
+
       const mentionsRef = Str.includes("must not include @{ref}");
+
       expect(pipe(messages, Arr.every(mentionsRef))).toBe(true);
     }),
   ));
