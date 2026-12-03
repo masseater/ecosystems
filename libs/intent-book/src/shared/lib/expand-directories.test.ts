@@ -46,6 +46,19 @@ const listsOnePackageOnceAcrossLinks = Effect.gen(function* listsOnePackageOnceA
   expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
 }).pipe(Effect.scoped);
 
+const expandsPatternAboveWorkingDirectory = Effect.gen(
+  function* expandsPatternAboveWorkingDirectory() {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const real = yield* fileSystem.realPath(yield* tempRoot);
+    const relative = path.relative(process.cwd(), `${real}/scope`);
+    const found = yield* expandDirectories([`${relative}/*`]);
+
+    expect(relative.startsWith("..")).toBe(true);
+    expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
+  },
+).pipe(Effect.scoped);
+
 const dropsDuplicates = Effect.gen(function* dropsDuplicates() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/a`, `${root}/scope/*`]);
@@ -64,6 +77,11 @@ layer(nodeServices)("expandDirectories", (it) => {
   it.effect(
     "keeps a pattern that matches nothing so the read reports it",
     () => keepsUnmatchedPattern,
+  );
+
+  it.effect(
+    "expands a pattern that climbs above the working directory",
+    () => expandsPatternAboveWorkingDirectory,
   );
 
   it.effect("lists a directory once", () => dropsDuplicates);

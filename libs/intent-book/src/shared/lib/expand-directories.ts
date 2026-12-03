@@ -1,4 +1,4 @@
-import { Array as Arr, Boolean as Bool, Effect, FileSystem, pipe } from "effect";
+import { Array as Arr, Boolean as Bool, Effect, FileSystem, Path, pipe } from "effect";
 
 const CHECK_CONCURRENCY = 4;
 
@@ -6,7 +6,8 @@ const matchingDirectories = Effect.fn("matchingDirectories")(function* matchingD
   pattern: string,
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
-  const found = yield* fileSystem.glob(pattern);
+  const path = yield* Path.Path;
+  const found = yield* fileSystem.glob(path.resolve(pattern));
   const kept = yield* Effect.filter(
     found,
     (candidate) =>
