@@ -18,8 +18,7 @@ const GIT_HOOKS: readonly GitHook[] = [
   { name: "post-rewrite", install: INSTALL, lfs: false },
 ];
 
-/** @internal */
-export const hookScript = (hook: GitHook, usesLfs: boolean): string =>
+const hookScript = (hook: GitHook, usesLfs: boolean): string =>
   pipe(
     [
       ...pipe(
@@ -72,6 +71,3 @@ export const writeGitHooks = (
     );
     return Arr.filter(written, Boolean).length;
   });
-
-/** @internal */
-export { GIT_HOOKS };

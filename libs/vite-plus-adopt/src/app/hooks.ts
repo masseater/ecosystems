@@ -4,6 +4,7 @@ import type { PlatformError } from "effect";
 import { loadSection } from "#/entities/vite-config/index.ts";
 import { checkPushedRefs } from "#/features/check-pushed-refs/index.ts";
 import { lintCommitMessages } from "#/features/check-text/index.ts";
+import { mergeRemote } from "#/features/merge-remote/index.ts";
 import { scanStagedSecrets } from "#/features/scan-secrets/index.ts";
 import { runCi } from "#/features/sync-ci/index.ts";
 import type { CommandEffect } from "#/shared/lib/command.ts";
@@ -70,6 +71,10 @@ const withArgument =
     );
 
 /** @internal */
+export const prePush = (root: string): CommandEffect =>
+  checkPushedRefs(root).pipe(Effect.andThen(mergeRemote(root)));
+
+/** @internal */
 export const HOOKS: Readonly<
   Record<string, (root: string, rest: readonly string[]) => CommandEffect>
 > = {
@@ -78,5 +83,5 @@ export const HOOKS: Readonly<
   "--staged": stagedSecrets,
   "--commit-msg": withArgument(lintMessageFile),
   "--message": withArgument(lintMessageText),
-  "--pre-push": checkPushedRefs,
+  "--pre-push": prePush,
 };
