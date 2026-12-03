@@ -1,8 +1,16 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
-import type { Definition, Link, Nodes } from "mdast";
+import {
+  Array as Arr,
+  Boolean as Bool,
+  Match,
+  Option,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
+import type { Definition, Link } from "mdast";
 import { visit } from "unist-util-visit";
 
-import { isSkillUrl, keyOf, parseSkillUrl } from "#/entities/skill/index.ts";
+import { isSkillUrl, keyOf, lineOf, parseSkillUrl } from "#/entities/skill/index.ts";
 import type { SkillDocument } from "#/entities/skill/index.ts";
 
 import type { Finding, Repository, RuleId, SkillFile } from "./finding.ts";
@@ -15,139 +23,149 @@ const GITHUB = /^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\//u;
 const ARCHIVED = /^https:\/\/web\.archive\.org\/web\/\d{14}\/https?:\/\//u;
 const COMMIT = /^[0-9a-f]{40}$/u;
 const SUFFIX = /[?#].*$/u;
-const FIRST_LINE = 1;
+const SEPARATOR = "/";
+const PARENT = "..";
+const CURRENT = ".";
+const LAST_SEGMENT = 1;
+const NONE: readonly Finding[] = [];
 
 interface Target {
   readonly url: string;
   readonly line: number;
 }
 
+type Report = (rule: RuleId, message: string) => Finding;
+
+interface Place {
+  readonly skill: SkillFile;
+  readonly repository: Repository;
+  readonly report: Report;
+}
+
 const targetsOf = (document: SkillDocument): readonly Target[] => {
   const found: Target[] = [];
-  visit(document.tree, (node: Nodes) => {
-    if (node.type === "link" || node.type === "definition") {
-      const linked: Link | Definition = node;
-      found.push({
-        url: linked.url,
-        line: (linked.position?.start.line ?? FIRST_LINE) + document.bodyOffset,
-      });
-    }
-  });
+  const add = (linked: Link | Definition): void => {
+    found.push({ url: linked.url, line: lineOf(document, linked) });
+  };
+  visit(document.tree, "link", add);
+  visit(document.tree, "definition", add);
   return found;
 };
 
-const finding =
-  (skill: SkillFile, target: Target) =>
-  (rule: RuleId, message: string): Finding => ({
-    rule,
-    file: skill.file,
-    line: target.line,
-    message,
-  });
+const reporterOf =
+  (skill: SkillFile, target: Target): Report =>
+  (rule, message) => ({ rule, file: skill.file, line: target.line, message });
+
+const stepInto = (parts: readonly string[], part: string): readonly string[] =>
+  Match.value(part).pipe(
+    Match.when(PARENT, () => Arr.dropRight(parts, LAST_SEGMENT)),
+    Match.when(CURRENT, () => parts),
+    Match.when("", () => parts),
+    Match.orElse((name) => Arr.append(parts, name)),
+  );
 
 const joinPath = (directory: string, relative: string): string => {
-  const parts: string[] = [];
-  pipe(
-    `${directory}/${relative}`,
-    Str.split("/"),
-    Arr.forEach((part) => {
-      if (part === "..") {
-        parts.pop();
-      } else if (part !== "." && part !== "") {
-        parts.push(part);
-      }
-    }),
-  );
-  return Arr.join(parts, "/");
+  let parts: readonly string[] = [];
+  for (const part of Str.split(SEPARATOR)(`${directory}${SEPARATOR}${relative}`)) {
+    parts = stepInto(parts, part);
+  }
+  return Arr.join(parts, SEPARATOR);
 };
 
 const directoryOf = (file: string): string =>
-  pipe(file, Str.split("/"), Arr.dropRight(1), Arr.join("/"));
+  pipe(file, Str.split(SEPARATOR), Arr.dropRight(LAST_SEGMENT), Arr.join(SEPARATOR));
 
-const decoded = (path: string): string => {
-  try {
-    return decodeURI(path);
-  } catch {
-    return path;
-  }
-};
+const decoded = (path: string): string =>
+  pipe(
+    Option.liftThrowable(decodeURI)(path),
+    Option.getOrElse(() => path),
+  );
 
-const checkSkillUrl = (repository: Repository, report: ReturnType<typeof finding>, url: string) =>
+const checkSkillUrl = ({ repository, report }: Place, url: string): readonly Finding[] =>
   Option.match(parseSkillUrl(url), {
     onNone: () => [report("reference-form", `"${url}" must be written as <skill:package#skill>.`)],
     onSome: (reference) =>
-      repository.skills.has(keyOf(reference))
-        ? []
-        : [
-            report(
-              "reference-target",
-              `${keyOf(reference)} is not a skill of this repository or of an installed package.`,
-            ),
-          ],
+      Bool.match(repository.skills.has(keyOf(reference)), {
+        onTrue: () => NONE,
+        onFalse: () => [
+          report(
+            "reference-target",
+            `${keyOf(reference)} is not a skill of this repository or of an installed package.`,
+          ),
+        ],
+      }),
   });
 
-const checkRelative = (
-  skill: SkillFile,
-  repository: Repository,
-  report: ReturnType<typeof finding>,
-  url: string,
-) => {
-  const path = Str.replace(SUFFIX, "")(url);
-  if (path === "") {
-    return [];
-  }
-  if (Str.startsWith("/")(path)) {
-    return [report("absolute-path", `"${url}" must be a path relative to SKILL.md.`)];
-  }
+const checkResolved = (place: Place, url: string, path: string): readonly Finding[] => {
+  const { skill, repository, report } = place;
   const resolved = joinPath(directoryOf(skill.file), decoded(path));
-  return repository.paths.has(resolved)
-    ? []
-    : [report("link-target", `"${url}" points to ${resolved}, which does not exist.`)];
+  return Bool.match(repository.paths.has(resolved), {
+    onTrue: () => NONE,
+    onFalse: () => [report("link-target", `"${url}" points to ${resolved}, which does not exist.`)],
+  });
+};
+
+const checkRelative = (place: Place, url: string): readonly Finding[] => {
+  const path = Str.replace(SUFFIX, "")(url);
+  return Match.value(path).pipe(
+    Match.when("", () => NONE),
+    Match.when(Str.startsWith(SEPARATOR), () => [
+      place.report("absolute-path", `"${url}" must be a path relative to SKILL.md.`),
+    ]),
+    Match.orElse(() => checkResolved(place, url, path)),
+  );
 };
 
 const refOf = (url: string): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(GITHUB_FILE.exec(url) ?? GITHUB_RAW.exec(url)),
-    Option.flatMapNullishOr((found) => found.groups?.["ref"]),
+    Option.flatMapNullishOr((found) => found.groups),
+    Option.flatMap((groups) => Rec.get(groups, "ref")),
   );
 
-const checkWeb = (report: ReturnType<typeof finding>, url: string) => {
-  if (GITHUB.test(url)) {
-    return pipe(
-      refOf(url),
-      Option.filter((ref) => !COMMIT.test(ref)),
-      Option.match({
-        onNone: () => [],
-        onSome: (ref) => [
-          report("unpinned-url", `"${url}" points to "${ref}"; pin it to a full commit SHA.`),
-        ],
-      }),
-    );
-  }
-  return ARCHIVED.test(url)
-    ? []
-    : [
-        report(
-          "unarchived-url",
-          `"${url}" must be an archived copy, https://web.archive.org/web/<14-digit time>/<url>.`,
-        ),
-      ];
-};
+const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
+  pipe(
+    refOf(url),
+    Option.filter((ref) => !COMMIT.test(ref)),
+    Option.match({
+      onNone: () => NONE,
+      onSome: (ref) => [
+        report("unpinned-url", `"${url}" points to "${ref}"; pin it to a full commit SHA.`),
+      ],
+    }),
+  );
+
+const checkPage = ({ report }: Place, url: string): readonly Finding[] =>
+  Bool.match(ARCHIVED.test(url), {
+    onTrue: () => NONE,
+    onFalse: () => [
+      report(
+        "unarchived-url",
+        `"${url}" must be an archived copy, https://web.archive.org/web/<14-digit time>/<url>.`,
+      ),
+    ],
+  });
 
 const checkTarget =
   (skill: SkillFile, repository: Repository) =>
   (target: Target): readonly Finding[] => {
-    const report = finding(skill, target);
-    if (isSkillUrl(target.url)) {
-      return checkSkillUrl(repository, report, target.url);
-    }
-    if (WEB.test(target.url)) {
-      return checkWeb(report, target.url);
-    }
-    if (SCHEME.test(target.url)) {
-      return [];
-    }
-    return checkRelative(skill, repository, report, target.url);
+    const place: Place = { skill, repository, report: reporterOf(skill, target) };
+    return Match.value(target.url).pipe(
+      Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
+      Match.when(
+        (url) => GITHUB.test(url),
+        (url) => checkGithub(place, url),
+      ),
+      Match.when(
+        (url) => WEB.test(url),
+        (url) => checkPage(place, url),
+      ),
+      Match.when(
+        (url) => SCHEME.test(url),
+        () => NONE,
+      ),
+      Match.orElse((url) => checkRelative(place, url)),
+    );
   };
 
 /** @internal */

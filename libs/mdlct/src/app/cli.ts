@@ -1,6 +1,6 @@
 import { runMain } from "@r_masseater/masseater-utils/node-main";
 import manifest from "@r_masseater/mdlct/package.json" with { type: "json" };
-import { Array as Arr, Console, Effect, Path } from "effect";
+import { Array as Arr, Boolean as Bool, Console, Effect, Path } from "effect";
 import { Argument, Command } from "effect/cli";
 
 import { checkRepository } from "#/features/check-skills/index.ts";
@@ -12,11 +12,14 @@ const lineOf = (finding: Finding): string =>
 const check = Effect.fn("check")(function* check(directory: string) {
   const path = yield* Path.Path;
   const findings = yield* checkRepository(path.resolve(directory));
-  yield* Effect.forEach(findings, (finding) => Console.error(lineOf(finding)), { discard: true });
-  if (Arr.isReadonlyArrayNonEmpty(findings)) {
-    return yield* Effect.fail(`${findings.length} problem(s) in skills`);
-  }
-  yield* Console.log("skills follow the mdlct dialect");
+  yield* Effect.forEach(findings, (finding) => Console.error(lineOf(finding)), {
+    concurrency: 1,
+    discard: true,
+  });
+  yield* Bool.match(Arr.isReadonlyArrayNonEmpty(findings), {
+    onTrue: () => Effect.fail(`${findings.length} problem(s) in skills`),
+    onFalse: () => Console.log("skills follow the mdlct dialect"),
+  });
 });
 
 const checkCommand = Command.make(

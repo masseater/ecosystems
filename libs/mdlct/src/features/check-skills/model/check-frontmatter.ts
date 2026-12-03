@@ -1,16 +1,20 @@
-import { Option, Result, Schema, SchemaIssue, String as Str } from "effect";
+import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
-import { FRONTMATTER_LINE, Frontmatter } from "#/entities/skill/index.ts";
+import { FRONTMATTER_LINE, FrontmatterSchema } from "#/entities/skill/index.ts";
 import type { SkillDocument } from "#/entities/skill/index.ts";
 
 import type { Finding, SkillFile } from "./finding.ts";
 
-const decode = Schema.decodeUnknownResult(Frontmatter, {
+const decode = Schema.decodeUnknownResult(FrontmatterSchema, {
   onExcessProperty: "error",
   errors: "all",
 });
 
+const formatIssue = SchemaIssue.makeFormatterDefault();
+
 const NO_FRONTMATTER = "SKILL.md must start with frontmatter that holds name and description.";
+const ALLOWED =
+  "Only name, description and the Claude Code fields disable-model-invocation, argument-hint and allowed-tools are allowed.";
 
 const findingOf = (skill: SkillFile, message: string): Finding => ({
   rule: "frontmatter",
@@ -19,26 +23,27 @@ const findingOf = (skill: SkillFile, message: string): Finding => ({
   message,
 });
 
-const nameFinding = (skill: SkillFile, name: string): readonly Finding[] =>
-  name === skill.directory
-    ? []
-    : [
+const nameFindings = (skill: SkillFile, name: string): readonly Finding[] =>
+  pipe(
+    Option.liftPredicate(name, (given) => given !== skill.directory),
+    Option.match({
+      onNone: (): readonly Finding[] => [],
+      onSome: (given): readonly Finding[] => [
         {
           rule: "name-matches-directory",
           file: skill.file,
           line: FRONTMATTER_LINE,
-          message: `name "${name}" must equal the directory name "${skill.directory}".`,
+          message: `name "${given}" must equal the directory name "${skill.directory}".`,
         },
-      ];
+      ],
+    }),
+  );
 
 const decodedFindings = (skill: SkillFile, value: unknown): readonly Finding[] =>
   Result.match(decode(value), {
-    onSuccess: (frontmatter) => nameFinding(skill, frontmatter.name),
-    onFailure: (issue) => [
-      findingOf(
-        skill,
-        `Only name, description and the Claude Code fields disable-model-invocation, argument-hint and allowed-tools are allowed. ${Str.replaceAll("\n", " ")(SchemaIssue.makeFormatterDefault()(issue.issue))}`,
-      ),
+    onSuccess: (frontmatter) => nameFindings(skill, frontmatter.name),
+    onFailure: (error) => [
+      findingOf(skill, `${ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`),
     ],
   });
 

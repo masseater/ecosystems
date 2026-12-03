@@ -14,14 +14,13 @@ const Description = Schema.String.check(
   Schema.isMaxLength(DESCRIPTION_MAX_LENGTH),
 );
 
+const AllowedTools = Schema.Union([Schema.String, Schema.Array(Schema.String)]);
+
 /** @internal */
-export const Frontmatter = Schema.Struct({
+export const FrontmatterSchema = Schema.Struct({
   name: SkillName,
   description: Description,
   "disable-model-invocation": Schema.optionalKey(Schema.Boolean),
   "argument-hint": Schema.optionalKey(Schema.String),
-  "allowed-tools": Schema.optionalKey(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
+  "allowed-tools": Schema.optionalKey(AllowedTools),
 });
-
-/** @internal */
-export type Frontmatter = typeof Frontmatter.Type;

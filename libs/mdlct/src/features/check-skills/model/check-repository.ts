@@ -17,6 +17,6 @@ export const checkRepository = Effect.fn("checkRepository")(function* checkRepos
   return pipe(
     skills,
     Arr.flatMap((skill) => checkSkill(skill, repository)),
-    Arr.sort(byPlace),
+    Arr.sortWith((finding) => finding, byPlace),
   );
 });
