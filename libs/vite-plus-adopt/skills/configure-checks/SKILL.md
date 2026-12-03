@@ -64,6 +64,10 @@ Run without arguments, it runs every configured check in parallel and prints the
 
    `vpa --pre-push` reads the refs git is about to push and fails when one points at a commit other than `HEAD`. The checks that follow it see only the checked-out tree, so a branch pushed from another checkout, such as the lower branches of a stack pushed in one `git push`, would reach the remote without its own tree being checked.
 
+   It then fetches the default branch and the pushed branch from `origin`. When `HEAD` lacks commits of either, it merges them and fails, so the next push checks and sends the merged tree. A conflict aborts the merge and fails.
+
+4. `vpa --prepare` writes `.vite-hooks/post-checkout`, `post-merge` and `post-rewrite` to run `vp install` whenever the branch moves, after `git lfs` when `.gitattributes` uses LFS. Commit them.
+
 In a repository that uses @r_masseater/msch, `repositoryConfig` writes these sections and `msch` runs them. Change them through msch's options instead.
 
 ## Section notes
