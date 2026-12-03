@@ -13,17 +13,17 @@ const spanExport = {
       resource: { attributes: [{ key: "service.name", value: { stringValue: "msch" } }] },
       scopeSpans: [
         {
-          scope: { name: "y8" },
+          scope: { name: "lint" },
           spans: [
             {
               traceId: TRACE_ID,
               spanId: SPAN_ID,
-              name: "y8.rule",
+              name: "lint.rule",
               kind: 1,
               status: { code: 2 },
               startTimeUnixNano: "1000",
               endTimeUnixNano: "3000",
-              attributes: [{ key: "y8.rule.id", value: { stringValue: "heading" } }],
+              attributes: [{ key: "lint.rule.id", value: { stringValue: "heading" } }],
             },
           ],
         },
@@ -66,13 +66,13 @@ test("reads every export in a file that the file exporter of a collector wrote",
       {
         traceId: TRACE_ID,
         spanId: SPAN_ID,
-        name: "y8.rule",
+        name: "lint.rule",
         kind: "SPAN_KIND_INTERNAL",
         status: { code: "STATUS_CODE_ERROR" },
-        attributes: { "y8.rule.id": "heading" },
+        attributes: { "lint.rule.id": "heading" },
         resource: { "service.name": "msch" },
       },
-      { name: "y8.rule" },
+      { name: "lint.rule" },
     ]);
     const logs = yield* logsInFile(`${logLine}\n`);
     expect(logs).toMatchObject([

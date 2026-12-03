@@ -1,8 +1,8 @@
 [workspace]
 resolver = "3"
 members = [
-  "libs/desktop-shell/native/desktop-shell",
-  "libs/desktop-shell/native/media-notes",
+  "libs/masseater-utils/native/desktop-shell",
+  "libs/masseater-utils/native/media-notes",
   "libs/masseater-utils/effect2rs-conformance",
   "libs/napi-telemetry",
   "libs/y8/native/core",
