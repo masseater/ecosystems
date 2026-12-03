@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { Effect, FileSystem, Path } from "effect";
+import { Effect, FileSystem, Path, String as Str } from "effect";
 import { expect } from "vite-plus/test";
 
 import { expandDirectories } from "./expand-directories.ts";
@@ -50,11 +50,12 @@ const expandsPatternAboveWorkingDirectory = Effect.gen(
   function* expandsPatternAboveWorkingDirectory() {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const real = yield* fileSystem.realPath(yield* tempRoot);
+    const root = yield* tempRoot;
+    const real = yield* fileSystem.realPath(root);
     const relative = path.relative(process.cwd(), `${real}/scope`);
     const found = yield* expandDirectories([`${relative}/*`]);
 
-    expect(relative.startsWith("..")).toBe(true);
+    expect(Str.startsWith("..")(relative)).toBe(true);
     expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
   },
 ).pipe(Effect.scoped);
