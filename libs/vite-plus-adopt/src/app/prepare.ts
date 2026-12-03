@@ -4,6 +4,7 @@ import { FetchHttpClient } from "effect/http";
 
 import { installSkills } from "#/features/install-skills/index.ts";
 import { installTools } from "#/features/install-tools/index.ts";
+import { writeGitHooks } from "#/features/write-git-hooks/index.ts";
 import type { CommandEffect } from "#/shared/lib/command.ts";
 import { writeTo } from "#/shared/lib/output.ts";
 
@@ -25,6 +26,11 @@ export const prepare = (root: string): CommandEffect =>
           yield* reportLinked("skills", ".agents/skills")(skills);
           const tools = yield* installTools(root);
           yield* reportLinked("tools", "node_modules/.bin")(tools);
+          const hooks = yield* writeGitHooks(root);
+          yield* reportLinked(
+            "git hooks",
+            ".vite-hooks",
+          )(Option.liftPredicate(hooks, (count) => count > 0));
         }),
         context,
       ),
