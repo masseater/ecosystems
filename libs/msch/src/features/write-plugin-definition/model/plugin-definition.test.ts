@@ -29,9 +29,7 @@ const HOOKS_JSON = `{
           {
             "type": "command",
             "command": "node",
-            "args": [
-              "\${CLAUDE_PLUGIN_ROOT}/hooks/stop.ts"
-            ]
+            "args": ["\${CLAUDE_PLUGIN_ROOT}/hooks/stop.ts"]
           }
         ]
       }

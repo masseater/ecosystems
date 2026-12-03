@@ -5,6 +5,7 @@ import type { HookEvent, AnyHook } from "#/entities/hook/index.ts";
 
 import { PluginModuleSchema } from "./definition.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
+import { formatted } from "./layout.ts";
 import { HooksFileSchema, PluginManifestSchema } from "./manifest.ts";
 import type { HookGroup, HooksFile, ManifestFields, PluginManifest } from "./manifest.ts";
 
@@ -157,10 +158,10 @@ export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
     Effect.transposeOption,
   );
   return [
-    { path: MANIFEST_FILE, text: `${manifest}\n` },
+    { path: MANIFEST_FILE, text: `${formatted(manifest)}\n` },
     ...Option.match(hooksText, {
       onNone: (): readonly PluginFile[] => [],
-      onSome: (text): readonly PluginFile[] => [{ path: hooksPath, text: `${text}\n` }],
+      onSome: (text): readonly PluginFile[] => [{ path: hooksPath, text: `${formatted(text)}\n` }],
     }),
   ];
 });
