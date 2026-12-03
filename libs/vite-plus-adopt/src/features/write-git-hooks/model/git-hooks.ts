@@ -1,32 +1,42 @@
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 import type { PlatformError } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
+
+import { loadViteConfig } from "#/entities/vite-config/index.ts";
+import { GitHooksSectionSchema } from "#/shared/config/index.ts";
+import { checksFailed } from "#/shared/lib/errors.ts";
+import type { VpToolsError } from "#/shared/lib/errors.ts";
 
 const HOOKS_DIRECTORY = ".vite-hooks";
 const ATTRIBUTES = ".gitattributes";
 const LFS_FILTER = /filter=lfs/u;
-const INSTALL = "vp install";
+const LFS_HOOKS: readonly string[] = ["post-checkout", "post-commit", "post-merge", "pre-push"];
+const BEGIN = "# vite-plus-adopt git hooks: begin";
+const END = "# vite-plus-adopt git hooks: end";
+const ENTRY = `/${HOOKS_DIRECTORY}/`;
 const NONE = 0;
+const END_LINE = 1;
 
-interface GitHook {
+type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
+
+type HookError = PlatformError.PlatformError | VpToolsError;
+
+type Commands = Readonly<Record<string, readonly string[] | undefined>>;
+
+interface Script {
   readonly name: string;
-  readonly install: string;
-  readonly lfs: boolean;
+  readonly text: string;
 }
-
-const GIT_HOOKS: readonly GitHook[] = [
-  { name: "post-checkout", install: `[ "$3" = 0 ] || ${INSTALL}`, lfs: true },
-  { name: "post-merge", install: INSTALL, lfs: true },
-  { name: "post-rewrite", install: INSTALL, lfs: false },
-];
-
-const hookScript = (hook: GitHook, usesLfs: boolean): string =>
-  pipe(
-    Option.liftPredicate(`git lfs ${hook.name} "$@"`, () => hook.lfs && usesLfs),
-    Option.toArray,
-    Arr.append(hook.install),
-    Arr.join("\n"),
-    Str.concat("\n"),
-  );
 
 const readIfPresent = (
   fs: FileSystem.FileSystem,
@@ -37,37 +47,171 @@ const readIfPresent = (
     Effect.orElseSucceed(() => Option.none<string>()),
   );
 
-const writeHook =
-  (fs: FileSystem.FileSystem, directory: string, usesLfs: boolean) =>
-  (hook: GitHook): Effect.Effect<boolean, PlatformError.PlatformError, Path.Path> =>
+const decodeHooks = (raw: unknown): Effect.Effect<Commands, VpToolsError> =>
+  Schema.decodeUnknownEffect(GitHooksSectionSchema)(raw, { onExcessProperty: "error" }).pipe(
+    Effect.mapError((failure) => checksFailed(`vite.config "gitHooks": ${failure.message}`)),
+  );
+
+const commandsFor = (commands: Commands, name: string): readonly string[] =>
+  Option.getOrElse(Option.fromNullishOr(commands[name]), () => []);
+
+const scriptOf =
+  (commands: Commands, lfs: readonly string[]) =>
+  (name: string): Script => ({
+    name,
+    text: pipe(
+      Option.liftPredicate(`git lfs ${name} "$@"`, () => Arr.contains(lfs, name)),
+      Option.toArray,
+      Arr.appendAll(commandsFor(commands, name)),
+      Arr.map(Str.concat("\n")),
+      Arr.join(""),
+    ),
+  });
+
+/** @internal */
+export const scriptsOf = (commands: Commands, usesLfs: boolean): readonly Script[] => {
+  const lfs = pipe(
+    LFS_HOOKS,
+    Arr.filter(() => usesLfs),
+  );
+  return pipe(Arr.dedupe([...Rec.keys(commands), ...lfs]), Arr.map(scriptOf(commands, lfs)));
+};
+
+/** @internal */
+export const withoutBlock = (exclude: string): string => {
+  const lines = Str.split(exclude, "\n");
+  const before = pipe(
+    lines,
+    Arr.takeWhile((line) => line !== BEGIN),
+  );
+  const after = pipe(
+    lines,
+    Arr.dropWhile((line) => line !== END),
+    Arr.drop(END_LINE),
+  );
+  return pipe([...before, ...after], Arr.join("\n"));
+};
+
+/** @internal */
+export const generatedNames = (exclude: string): readonly string[] =>
+  pipe(
+    Str.split(exclude, "\n"),
+    Arr.dropWhile((line) => line !== BEGIN),
+    Arr.takeWhile((line) => line !== END),
+    Arr.filter(Str.startsWith(ENTRY)),
+    Arr.map(Str.slice(ENTRY.length)),
+  );
+
+const blockOf = (scripts: readonly Script[]): string =>
+  pipe(
+    scripts,
+    Arr.map(({ name }) => `${ENTRY}${name}`),
+    (entries) => [BEGIN, ...entries, END],
+    Arr.join("\n"),
+  );
+
+const excludeFileOf = (
+  root: string,
+): Effect.Effect<string, PlatformError.PlatformError, Services> =>
+  Effect.gen(function* gitPath() {
+    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+    const path = yield* Path.Path;
+    const relative = yield* spawner.string(
+      ChildProcess.make("git", ["rev-parse", "--git-path", "info/exclude"], { cwd: root }),
+    );
+    return path.resolve(root, Str.trim(relative));
+  });
+
+const writeScript =
+  (fs: FileSystem.FileSystem, directory: string, path: Path.Path) =>
+  (script: Script): Effect.Effect<boolean, PlatformError.PlatformError> =>
     Effect.gen(function* one() {
-      const path = yield* Path.Path;
-      const file = path.join(directory, hook.name);
-      const script = hookScript(hook, usesLfs);
+      const file = path.join(directory, script.name);
       const current = yield* readIfPresent(fs, file);
-      if (Option.contains(current, script)) {
+      if (Option.contains(current, script.text)) {
         return false;
       }
-      yield* fs.writeFileString(file, script);
+      yield* fs.writeFileString(file, script.text);
       return true;
     });
 
-/** @internal */
-export const writeGitHooks = (
+const sectionOf = (root: string): Effect.Effect<readonly Script[], HookError, Services> =>
+  Effect.gen(function* section() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const config = yield* loadViteConfig(root);
+    const commands = yield* decodeHooks(
+      Option.getOrElse(Option.fromNullishOr(config.gitHooks), () => ({})),
+    );
+    const attributes = yield* readIfPresent(fs, path.join(root, ATTRIBUTES));
+    return scriptsOf(
+      commands,
+      Option.exists(attributes, (text) => LFS_FILTER.test(text)),
+    );
+  });
+
+const removeStale = (
+  directory: string,
+  exclude: string,
+  scripts: readonly Script[],
+): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* remove() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const current = pipe(
+      scripts,
+      Arr.map(({ name }) => name),
+    );
+    const stale = Arr.difference(generatedNames(exclude), current);
+    yield* Effect.forEach(stale, (name) => fs.remove(path.join(directory, name), { force: true }), {
+      concurrency: 1,
+      discard: true,
+    });
+  });
+
+const updateExclude = (
+  excludeFile: string,
+  exclude: string,
+  scripts: readonly Script[],
+): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* update() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    yield* fs.makeDirectory(path.dirname(excludeFile), { recursive: true });
+    yield* fs.writeFileString(
+      excludeFile,
+      `${Str.trimEnd(withoutBlock(exclude))}\n${blockOf(scripts)}\n`,
+    );
+  });
+
+const syncScripts = (
   root: string,
-): Effect.Effect<number, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* write() {
+  scripts: readonly Script[],
+): Effect.Effect<number, PlatformError.PlatformError, Services> =>
+  Effect.gen(function* sync() {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const directory = path.join(root, HOOKS_DIRECTORY);
-    const present = yield* fs.exists(directory);
+    const excludeFile = yield* excludeFileOf(root);
+    const read = yield* readIfPresent(fs, excludeFile);
+    const exclude = Option.getOrElse(read, () => "");
+    yield* removeStale(directory, exclude, scripts);
+    const written = yield* Effect.forEach(scripts, writeScript(fs, directory, path), {
+      concurrency: 1,
+    });
+    yield* updateExclude(excludeFile, exclude, scripts);
+    return pipe(written, Arr.filter(Boolean), Arr.length);
+  });
+
+/** @internal */
+export const writeGitHooks = (root: string): Effect.Effect<number, HookError, Services> =>
+  Effect.gen(function* write() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const present = yield* fs.exists(path.join(root, HOOKS_DIRECTORY));
     if (!present) {
       return NONE;
     }
-    const attributes = yield* readIfPresent(fs, path.join(root, ATTRIBUTES));
-    const usesLfs = Option.exists(attributes, (text) => LFS_FILTER.test(text));
-    const written = yield* Effect.forEach(GIT_HOOKS, writeHook(fs, directory, usesLfs), {
-      concurrency: 1,
-    });
-    return pipe(written, Arr.filter(Boolean), Arr.length);
+    const scripts = yield* sectionOf(root);
+    return yield* syncScripts(root, scripts);
   });
