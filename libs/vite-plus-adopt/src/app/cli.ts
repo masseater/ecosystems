@@ -6,7 +6,8 @@ import { Command } from "effect/cli";
 
 import { runCi } from "#/features/sync-ci/index.ts";
 
-import { lintMessageFile, lintMessageText, prePush, stagedSecrets } from "./hooks.ts";
+import { lintMessageFile, lintMessageText, stagedSecrets } from "./hooks.ts";
+import { prePush } from "./pre-push.ts";
 import { prepare } from "./prepare.ts";
 import { runAllChecks } from "./run-checks.ts";
 

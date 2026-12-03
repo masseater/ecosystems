@@ -2,15 +2,14 @@ import { Effect, FileSystem, Option, Array as Arr, pipe } from "effect";
 import type { PlatformError } from "effect";
 
 import { loadSection } from "#/entities/vite-config/index.ts";
-import { checkPushedRefs } from "#/features/check-pushed-refs/index.ts";
 import { lintCommitMessages } from "#/features/check-text/index.ts";
-import { mergeRemote } from "#/features/merge-remote/index.ts";
 import { scanStagedSecrets } from "#/features/scan-secrets/index.ts";
 import { runCi } from "#/features/sync-ci/index.ts";
 import type { CommandEffect } from "#/shared/lib/command.ts";
 import { checksFailed } from "#/shared/lib/errors.ts";
 import { finish } from "#/shared/lib/output.ts";
 
+import { prePush } from "./pre-push.ts";
 import { prepare } from "./prepare.ts";
 
 const USAGE = pipe(
@@ -69,10 +68,6 @@ const withArgument =
       Arr.head(rest),
       Option.match({ onNone: () => usage, onSome: (argument) => hook(argument)(root) }),
     );
-
-/** @internal */
-export const prePush = (root: string): CommandEffect =>
-  checkPushedRefs(root).pipe(Effect.andThen(mergeRemote(root)));
 
 /** @internal */
 export const HOOKS: Readonly<

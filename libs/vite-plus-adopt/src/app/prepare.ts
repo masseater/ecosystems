@@ -8,6 +8,8 @@ import { writeGitHooks } from "#/features/write-git-hooks/index.ts";
 import type { CommandEffect } from "#/shared/lib/command.ts";
 import { writeTo } from "#/shared/lib/output.ts";
 
+const NONE = 0;
+
 const reportLinked =
   (what: string, destination: string) =>
   (count: Option.Option<number>): Effect.Effect<void, never, Stdio.Stdio> =>
@@ -30,7 +32,7 @@ export const prepare = (root: string): CommandEffect =>
           yield* reportLinked(
             "git hooks",
             ".vite-hooks",
-          )(Option.liftPredicate(hooks, (count) => count > 0));
+          )(Option.liftPredicate(hooks, (count) => count > NONE));
         }),
         context,
       ),

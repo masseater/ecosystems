@@ -11,17 +11,18 @@ const DETACHED = "HEAD";
 const FALLBACK_BASE = "main";
 const DEFAULT_BRANCH = /^ref: refs\/heads\/(?<branch>\S+)\s+HEAD$/mu;
 
-type Git = Effect.Effect<
-  number,
+type Spawned<Success> = Effect.Effect<
+  Success,
   PlatformError.PlatformError,
   ChildProcessSpawner.ChildProcessSpawner
 >;
 
-const git = (root: string, args: readonly string[]): Git =>
+const succeeded = (root: string, args: readonly string[]): Spawned<boolean> =>
   ChildProcessSpawner.ChildProcessSpawner.pipe(
     Effect.flatMap((spawner) =>
       spawner.exitCode(ChildProcess.make("git", args, { cwd: root, stdout: "ignore" })),
     ),
+    Effect.map((code) => code === SUCCESS),
   );
 
 const gitText = (
@@ -30,54 +31,72 @@ const gitText = (
 ): Effect.Effect<Option.Option<string>, never, ChildProcessSpawner.ChildProcessSpawner> =>
   ChildProcessSpawner.ChildProcessSpawner.pipe(
     Effect.flatMap((spawner) => spawner.string(ChildProcess.make("git", args, { cwd: root }))),
-    Effect.map((text) => Option.some(Str.trim(text))),
+    Effect.map(Str.trim),
+    Effect.asSome,
     Effect.orElseSucceed(() => Option.none<string>()),
   );
 
 /** @internal */
 export const defaultBranchOf = (listing: string): string =>
   pipe(
-    Option.fromNullishOr(DEFAULT_BRANCH.exec(listing)?.groups?.["branch"]),
+    Option.fromNullishOr(DEFAULT_BRANCH.exec(listing)),
+    Option.flatMapNullishOr((match) => match.groups),
+    Option.flatMapNullishOr((groups) => groups["branch"]),
     Option.getOrElse(() => FALLBACK_BASE),
   );
 
-const isBehind = (root: string) => (branch: string) =>
-  Effect.gen(function* behind() {
-    if ((yield* git(root, ["fetch", "--quiet", REMOTE, branch])) !== SUCCESS) {
-      return false;
+const isBehind =
+  (root: string) =>
+  (branch: string): Spawned<boolean> =>
+    Effect.gen(function* behind() {
+      const fetched = yield* succeeded(root, ["fetch", "--quiet", REMOTE, branch]);
+      if (!fetched) {
+        return false;
+      }
+      const contained = yield* succeeded(root, [
+        "merge-base",
+        "--is-ancestor",
+        `${REMOTE}/${branch}`,
+        "HEAD",
+      ]);
+      return !contained;
+    });
+
+const mergeRefs = (root: string, branch: string, refs: readonly string[]): CommandEffect =>
+  Effect.gen(function* merge() {
+    const named = pipe(refs, Arr.join(" and "));
+    const merged = yield* succeeded(root, ["merge", "--no-edit", ...refs]);
+    if (merged) {
+      return yield* checksFailed(
+        `Merged ${named} into ${branch}. Push again so the merged tree is checked and pushed.`,
+      );
     }
-    const contained = yield* git(root, [
-      "merge-base",
-      "--is-ancestor",
-      `${REMOTE}/${branch}`,
-      "HEAD",
-    ]);
-    return contained !== SUCCESS;
+    yield* succeeded(root, ["merge", "--abort"]);
+    return yield* checksFailed(
+      `${named} has commits that conflict with this branch. Merge it, resolve the conflicts, and push again.`,
+    );
   });
 
-const conflictMessage = (refs: readonly string[]): string =>
-  `${Arr.join(refs, " and ")} has commits that conflict with this branch. Merge it, resolve the conflicts, and push again.`;
-
-const mergedMessage = (refs: readonly string[], branch: string): string =>
-  `Merged ${Arr.join(refs, " and ")} into ${branch}. Push again so the merged tree is checked and pushed.`;
+const mergeBehind = (root: string, branch: string): CommandEffect =>
+  Effect.gen(function* behind() {
+    const listing = yield* gitText(root, ["ls-remote", "--symref", REMOTE, "HEAD"]);
+    const base = defaultBranchOf(Option.getOrElse(listing, () => ""));
+    const stale = yield* Effect.filter(Arr.dedupe([base, branch]), isBehind(root));
+    const refs = pipe(
+      stale,
+      Arr.map((name) => `${REMOTE}/${name}`),
+    );
+    return yield* Arr.match(refs, {
+      onEmpty: () => Effect.void,
+      onNonEmpty: (named) => mergeRefs(root, branch, named),
+    });
+  });
 
 /** @internal */
 export const mergeRemote = (root: string): CommandEffect =>
-  Effect.gen(function* merge() {
-    const branch = yield* gitText(root, ["rev-parse", "--abbrev-ref", "HEAD"]);
-    if (Option.isNone(branch) || branch.value === DETACHED) {
-      return;
-    }
-    const listing = yield* gitText(root, ["ls-remote", "--symref", REMOTE, "HEAD"]);
-    const base = defaultBranchOf(Option.getOrElse(listing, () => ""));
-    const behind = yield* Effect.filter(Arr.dedupe([base, branch.value]), isBehind(root));
-    if (Arr.isReadonlyArrayEmpty(behind)) {
-      return;
-    }
-    const refs = Arr.map(behind, (name) => `${REMOTE}/${name}`);
-    if ((yield* git(root, ["merge", "--no-edit", ...refs])) !== SUCCESS) {
-      yield* git(root, ["merge", "--abort"]);
-      return yield* checksFailed(conflictMessage(refs));
-    }
-    return yield* checksFailed(mergedMessage(refs, branch.value));
-  });
+  gitText(root, ["rev-parse", "--abbrev-ref", "HEAD"]).pipe(
+    Effect.map(Option.filter((branch) => branch !== DETACHED)),
+    Effect.flatMap(
+      Option.match({ onNone: () => Effect.void, onSome: (branch) => mergeBehind(root, branch) }),
+    ),
+  );
