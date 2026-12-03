@@ -85,16 +85,6 @@
       "matchStrings": ["remote: buf\\.build/bufbuild/es:v(?<currentValue>[0-9.]+)"],
       "depNameTemplate": "@bufbuild/protoc-gen-es",
       "datasourceTemplate": "npm"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": [
-        "uses: (?<depName>masseater/ecosystems)/\\.github/shared-actions/[a-z-]+@(?<currentDigest>[0-9a-f]{40})"
-      ],
-      "currentValueTemplate": "main",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/{{{depName}}}"
     }
   ],
   "rollbackPrs": false

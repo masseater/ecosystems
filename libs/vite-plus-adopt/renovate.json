@@ -25,13 +25,24 @@
       "matchStrings": ["\\bdotnet: \\{\\s*version: \"(?<currentValue>[0-9][^\"]*)\""],
       "datasourceTemplate": "dotnet-version",
       "depNameTemplate": "dotnet-sdk"
+    },
+    {
+      "description": "vpa ci は共有アクションと再利用ワークフローの固定先を、ワークフローだけでなく .github/actions の composite action にも書き、msch の ci-template-ref はその全部が同じ commit を指すことを求める。各リポジトリの設定で .github/workflows だけを見ると、composite action と再利用ワークフローの固定先が古いまま残り、main の verify が落ちた（ai-produced #385）。.github の下を全部見る。",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "uses: (?<depName>masseater/ecosystems)/\\.github/(?:shared-actions/[a-z-]+|workflows/[\\w.-]+\\.ya?ml)@(?<currentDigest>[0-9a-f]{40})"
+      ],
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
     }
   ],
   "packageRules": [
     {
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["git-refs"],
-      "matchFileNames": ["**/vite.config.ts"],
+      "matchFileNames": ["**/vite.config.ts", ".github/**"],
       "minimumReleaseAge": null
     },
     {
