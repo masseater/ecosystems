@@ -62,7 +62,7 @@ runs:
           echo "$status" > "$RUNNER_TEMP/linux-packages.status"
         ) > "$RUNNER_TEMP/linux-packages.log" 2>&1 &
         echo "$!" > "$RUNNER_TEMP/linux-packages.pid"
-    - uses: masseater/ecosystems/.github/shared-actions/setup@e4489d044394d552044bea8304cf4b497ab68b82
+    - uses: masseater/ecosystems/.github/shared-actions/setup@742846ce158d656dffdb4336c253c58f5de1a9f3
       env:
         VPA_TOOLS: ${{ inputs.tools || inputs.native }}
       with:
