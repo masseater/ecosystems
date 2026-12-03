@@ -12,10 +12,10 @@ vp dlx @r_masseater/mdlct check
 
 - The frontmatter holds only `name` and `description`, plus the Claude Code fields `disable-model-invocation`, `argument-hint` and `allowed-tools` when a skill needs them. `name` equals the directory name.
 - A skill points to another skill only as `<skill:package#skill>`, where `package` is the name of the Claude Code plugin or npm package that holds the skill. The skill must exist in the repository or under `node_modules/<package>/skills/`.
-- Skills that must be read first are listed under a heading written exactly `## 前提`. Sources whose content was taken in are listed under `## 出典`.
+- Skills that must be read first and the sources whose content was taken in each go under one fixed level-2 heading.
 - Relative links point to files that exist. A link to a file on GitHub is pinned to a full commit SHA, and a link to any other web page is an archived copy on `web.archive.org`.
 
-The examples in [`fixtures/`](fixtures) are the specification: each directory is a small repository, and its `expected.json` lists every problem `mdlct check` reports for it.
+The examples in `fixtures/` are the specification: each directory is a small repository, and its `expected.json` lists every problem `mdlct check` reports for it.
 
 ## Use it
 

@@ -5,7 +5,8 @@
   "keywords": [
     "agent-skills",
     "lint",
-    "skill-md"
+    "skill-md",
+    "tanstack-intent"
   ],
   "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/mdlct#readme",
   "bugs": {
@@ -22,7 +23,9 @@
   },
   "files": [
     "LICENSE",
-    "dist"
+    "dist",
+    "fixtures",
+    "skills/check-skill-dialect"
   ],
   "type": "module",
   "imports": {
