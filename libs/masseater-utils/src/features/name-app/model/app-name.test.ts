@@ -1,4 +1,4 @@
-import { D1, Rules, Zone } from "@alchemy.run/cloudflare";
+import { Access, D1, Rules, Zone } from "@alchemy.run/cloudflare";
 import { Stack } from "alchemy";
 import { Stage } from "alchemy/Stage";
 import { inMemoryState } from "alchemy/State";
@@ -14,7 +14,8 @@ const { requireAppPrefix } = appNamed(APP_NAME);
 type Resource =
   | Readonly<{ type: "database"; props: Readonly<{ name?: string }> }>
   | Readonly<{ type: "list"; name: string }>
-  | Readonly<{ type: "zone"; name: string }>;
+  | Readonly<{ type: "zone"; name: string }>
+  | Readonly<{ type: "organization"; name: string }>;
 
 const deploys = (stackName: string, resource: Resource): Promise<boolean> =>
   Effect.runPromise(
@@ -27,6 +28,11 @@ const deploys = (stackName: string, resource: Resource): Promise<boolean> =>
             database: ({ props }) => D1.Database("DB", props),
             list: ({ name }) => Rules.List("List", { name, kind: "ip", items: [] }),
             zone: ({ name }) => Zone.Zone("Zone", { name }),
+            organization: ({ name }) =>
+              Access.Organization("ZeroTrust", {
+                name,
+                authDomain: `${name}.cloudflareaccess.com`,
+              }),
           }),
         );
         yield* requireAppPrefix;
@@ -53,6 +59,7 @@ test.each<Readonly<{ stackName: string; resource: Resource; expected: boolean }>
   },
   { stackName: "web", resource: { type: "database", props: {} }, expected: false },
   { stackName: APP_NAME, resource: { type: "zone", name: "example.com" }, expected: true },
+  { stackName: APP_NAME, resource: { type: "organization", name: "team" }, expected: true },
   {
     stackName: APP_NAME,
     resource: { type: "list", name: `${APP_NAME}_redirects` },
