@@ -143,6 +143,7 @@ test("skills and agent instructions carry no wording that expires", () =>
       "dist/index.js": "",
     });
     const expiring = Str.includes("no-time-sensitive");
+
     expect(pipe(errorsOf(diagnostics), Arr.filter(expiring))).toStrictEqual([
       "AGENTS.md agents-md/no-time-sensitive",
       "skills/demo/SKILL.md skill-md/no-time-sensitive",
