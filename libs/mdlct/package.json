@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/mdlct",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Checks agent skills (SKILL.md) against the mdlct dialect: frontmatter with only name and description, skill references written as <skill:package#skill>, fixed section headings, and links pinned to a commit or an archived copy.",
   "keywords": [
     "agent-skills",
@@ -45,7 +45,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.5.0",
+    "@r_masseater/masseater-utils": "workspace:>=0.10.0",
     "mdast-util-to-string": "catalog:",
     "remark-parse": "catalog:",
     "unified": "catalog:",
@@ -53,6 +53,7 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/mdast": "catalog:",
@@ -62,8 +63,14 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
+    "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
     "@effect/platform-node": "^4.1.0",
     "effect": "^4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=26.13.1"

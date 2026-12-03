@@ -1,8 +1,9 @@
 import { Array as Arr, Effect, Order, pipe } from "effect";
 
+import { readRepository } from "#/entities/skill/index.ts";
+
 import { checkSkill } from "./check-skill.ts";
 import type { Finding } from "./finding.ts";
-import { readRepository } from "./read-repository.ts";
 
 const byPlace = Order.combine(
   Order.mapInput(Order.String, (finding: Finding) => finding.file),
