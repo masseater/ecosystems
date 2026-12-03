@@ -1,8 +1,17 @@
+import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
 import { otlp } from "./src/app/vitest-otlp.ts";
+
+const cargo = {
+  input: [
+    ...(await cargoInputs({ directory: `${import.meta.dirname}/native/desktop-shell` })),
+    ...(await cargoInputs({ directory: `${import.meta.dirname}/native/media-notes` })),
+  ],
+  output: [],
+};
 
 const DOM_TESTS = "src/shared/lib/backdrop-palette.test.ts";
 
@@ -12,8 +21,14 @@ export default defineConfig({
     dependencies: {
       "Vitest takes the spans of test files, imports and tests only from an OpenTelemetry SDK that it starts itself":
         { use: ["instrumentation"] },
+      "Browsers are auto-instrumented only by the official OpenTelemetry Browser SDK": {
+        use: ["instrumentation"],
+      },
     },
     devDependencies: {
+      "The telemetry entry is built and tested against the official OpenTelemetry Browser SDK": {
+        use: ["instrumentation"],
+      },
       "OTLP の受け口は OpenTelemetry の SDK から送ってテストする": { use: ["instrumentation"] },
       "Workers のスパンは Miniflare で Worker を動かしてテストする": {
         dependencies: ["miniflare"],
@@ -25,6 +40,13 @@ export default defineConfig({
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
       generate: { command: "buf generate", cache: false },
+      verify: { command: [], dependsOn: ["build", "codegen:check"] },
+      "cargo-test": {
+        command: "cargo test -p desktop-shell -p media-notes --locked",
+        cache: cargo,
+      },
+      codegen: { command: "node bin/codegen.ts", cache: false },
+      "codegen:check": { command: "node bin/codegen.ts --check", cache: LOCKED },
     },
   },
   pack: await library({
