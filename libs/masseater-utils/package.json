@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing, and what the Tauri desktop apps share: OpenTelemetry for the screens, Vite settings, the media-notes screens and the release commands.",
   "keywords": [
     "actions",
@@ -64,6 +64,7 @@
     "#/*": "./src/*"
   },
   "exports": {
+    "./agent-query": "./src/app/agent-query.ts",
     "./app-name": "./src/app/app-name.ts",
     "./browser-test/fonts.conf": "./src/app/browser-test-fonts.conf",
     "./browser-test/vite": "./src/app/browser-test-vite.ts",
@@ -160,6 +161,7 @@
   },
   "publishConfig": {
     "exports": {
+      "./agent-query": "./dist/agent-query.mjs",
       "./app-name": "./dist/app-name.mjs",
       "./browser-test/fonts.conf": "./src/app/browser-test-fonts.conf",
       "./browser-test/vite": "./dist/browser-test/vite.mjs",
@@ -259,6 +261,7 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "catalog:stack",
+    "@anthropic-ai/claude-agent-sdk": "catalog:",
     "@bufbuild/buf": "catalog:",
     "@bufbuild/protobuf": "catalog:",
     "@cloudflare/workers-types": "catalog:",
@@ -318,6 +321,7 @@
   },
   "peerDependencies": {
     "@alchemy.run/cloudflare": "^2.0.0-beta.85",
+    "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
     "@bufbuild/protobuf": ">=2.17.0",
     "@effect/atom-react": ">=4.1.7",
     "@effect/platform-node": ">=4.1.5",
@@ -363,6 +367,9 @@
   },
   "peerDependenciesMeta": {
     "@alchemy.run/cloudflare": {
+      "optional": true
+    },
+    "@anthropic-ai/claude-agent-sdk": {
       "optional": true
     },
     "@bufbuild/protobuf": {

@@ -13,10 +13,10 @@ import {
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
-import { keyOf, parseSkillUrl, readSkillDocument } from "#/entities/skill/index.ts";
-
-import { skillUrlsOf } from "./check-links.ts";
-import type { Repository, SkillFile } from "./finding.ts";
+import { skillUrlsOf } from "./links.ts";
+import { keyOf, parseSkillUrl } from "./reference.ts";
+import { readSkillDocument } from "./skill-document.ts";
+import type { Repository, SkillFile } from "./skill-file.ts";
 
 const SKILL_FILE = "SKILL.md";
 const MANIFESTS = [".claude-plugin/plugin.json", "package.json"];

@@ -7,13 +7,16 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import type { Definition, Link } from "mdast";
-import { visit } from "unist-util-visit";
 
-import { isSkillUrl, keyOf, lineOf, parseSkillUrl } from "#/entities/skill/index.ts";
-import type { SkillDocument } from "#/entities/skill/index.ts";
+import { isSkillUrl, keyOf, linksOf, parseSkillUrl } from "#/entities/skill/index.ts";
+import type {
+  LinkTarget as Target,
+  Repository,
+  SkillDocument,
+  SkillFile,
+} from "#/entities/skill/index.ts";
 
-import type { Finding, Repository, RuleId, SkillFile } from "./finding.ts";
+import type { Finding, RuleId } from "./finding.ts";
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
 const WEB = /^https?:\/\//iu;
@@ -29,11 +32,6 @@ const CURRENT = ".";
 const LAST_SEGMENT = 1;
 const NONE: readonly Finding[] = [];
 
-interface Target {
-  readonly url: string;
-  readonly line: number;
-}
-
 type Report = (rule: RuleId, message: string) => Finding;
 
 interface Place {
@@ -41,16 +39,6 @@ interface Place {
   readonly repository: Repository;
   readonly report: Report;
 }
-
-const targetsOf = (document: SkillDocument): readonly Target[] => {
-  const found: Target[] = [];
-  const add = (linked: Link | Definition): void => {
-    found.push({ url: linked.url, line: lineOf(document, linked) });
-  };
-  visit(document.tree, "link", add);
-  visit(document.tree, "definition", add);
-  return found;
-};
 
 const reporterOf =
   (skill: SkillFile, target: Target): Report =>
@@ -173,12 +161,4 @@ export const checkLinks = (
   skill: SkillFile,
   document: SkillDocument,
   repository: Repository,
-): readonly Finding[] => pipe(targetsOf(document), Arr.flatMap(checkTarget(skill, repository)));
-
-/** @internal */
-export const skillUrlsOf = (document: SkillDocument): readonly string[] =>
-  pipe(
-    targetsOf(document),
-    Arr.map((target) => target.url),
-    Arr.filter(isSkillUrl),
-  );
+): readonly Finding[] => pipe(linksOf(document), Arr.flatMap(checkTarget(skill, repository)));
