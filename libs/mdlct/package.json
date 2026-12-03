@@ -1,0 +1,68 @@
+{
+  "name": "@r_masseater/mdlct",
+  "version": "0.1.0",
+  "description": "Checks agent skills (SKILL.md) against the mdlct dialect: frontmatter with only name and description, skill references written as <skill:package#skill>, fixed section headings, and links pinned to a commit or an archived copy.",
+  "keywords": [
+    "agent-skills",
+    "lint",
+    "skill-md"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/mdlct#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/mdlct"
+  },
+  "bin": {
+    "mdlct": "./bin/mdlct.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist"
+  ],
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "mdlct": "./dist/mdlct.mjs"
+    },
+    "exports": {
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@r_masseater/masseater-utils": "workspace:>=0.5.0",
+    "mdast-util-to-string": "catalog:",
+    "remark-parse": "catalog:",
+    "unified": "catalog:",
+    "unist-util-visit": "catalog:",
+    "yaml": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@types/mdast": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/platform-node": "^4.1.0",
+    "effect": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}
