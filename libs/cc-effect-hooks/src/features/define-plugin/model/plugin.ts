@@ -1,10 +1,20 @@
-import { Array as Arr, Effect, Option, Record, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Record,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { HookInputs } from "#/entities/hook/index.ts";
 import type { HookEvent, AnyHook } from "#/entities/hook/index.ts";
 
 import { PluginModuleSchema } from "./definition.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
+import { INSTALL_DEPS_FILE, INSTALL_DEPS_SCRIPT } from "./install-deps.ts";
 import { formatted } from "./layout.ts";
 import { HooksFileSchema, PluginManifestSchema } from "./manifest.ts";
 import type { HookGroup, HooksFile, ManifestFields, PluginManifest } from "./manifest.ts";
@@ -14,6 +24,10 @@ export const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
 const MANIFEST_FILE = ".claude-plugin/plugin.json";
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
 const INDENT = 2;
+const INSTALL_TIMEOUT = 120;
+const HOOKS_DIR = "hooks/";
+const HOOKS_DIR_LENGTH = Str.length(HOOKS_DIR);
+const INSTALLER = `${PLUGIN_ROOT}/${INSTALL_DEPS_FILE}`;
 const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
 export type PluginDefinition = Readonly<{
@@ -21,6 +35,7 @@ export type PluginDefinition = Readonly<{
   hooks?: readonly AnyHook[];
 
   hooksFile?: string;
+  installDependencies?: boolean;
   manifest?: ManifestFields;
 }>;
 
@@ -72,41 +87,108 @@ const triggerOf =
 const triggersOf = (on: HookData["on"]): readonly EventTrigger[] =>
   pipe(Record.keys(HookInputs), Arr.map(triggerOf(on)), Arr.getSomes);
 
-const groupOf =
-  (hook: HookData, args: readonly string[]) =>
-  ([event, trigger]: EventTrigger): readonly [string, HookGroup] => {
-    const timeout = Option.firstSomeOf([
-      Option.fromUndefinedOr(trigger.timeout),
-      Option.fromUndefinedOr(hook.timeout),
-    ]);
-    const command = {
-      type: "command" as const,
-      command: "node",
-      args,
-      ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
-    };
-    const matcher = Option.match(matcherOf(trigger), {
-      onNone: () => ({}),
-      onSome: (text) => ({ matcher: text }),
-    });
-    return [event, { ...matcher, hooks: [command] }];
-  };
+type Command = Readonly<{
+  command: string;
+  args: readonly string[];
+  timeout: Option.Option<number>;
+}>;
 
-const groupsOf = Effect.fn("groupsOf")(function* groupsOf(root: string, hook: HookData) {
-  const module = yield* moduleIn(root, hook);
-  const args = [...(hook.node ?? []), `${PLUGIN_ROOT}/${module}`];
-  return pipe(triggersOf(hook.on), Arr.map(groupOf(hook, args)));
+const timeoutOf = (hook: HookData, trigger: TriggerData): Option.Option<number> =>
+  Option.firstSomeOf([
+    Option.fromUndefinedOr(trigger.timeout),
+    Option.fromUndefinedOr(hook.timeout),
+  ]);
+
+const nodeCommand = (hook: HookData, module: string, trigger: TriggerData): Command => ({
+  command: "node",
+  args: [...(hook.node ?? []), `${PLUGIN_ROOT}/${module}`],
+  timeout: timeoutOf(hook, trigger),
 });
+
+const fromHooksDir = (module: string): string =>
+  pipe(
+    Option.liftPredicate(module, Str.startsWith(HOOKS_DIR)),
+    Option.map(Str.slice(HOOKS_DIR_LENGTH)),
+    Option.getOrElse(() => `../${module}`),
+  );
+
+const installerCommand = (hook: HookData, module: string, trigger: TriggerData): Command => ({
+  command: "sh",
+  args: [INSTALLER, fromHooksDir(module), ...(hook.node ?? [])],
+  timeout: Option.some(
+    pipe(
+      timeoutOf(hook, trigger),
+      Option.getOrElse(() => INSTALL_TIMEOUT),
+      Num.max(INSTALL_TIMEOUT),
+    ),
+  ),
+});
+
+const groupOf = (trigger: TriggerData, { command, args, timeout }: Command): HookGroup => {
+  const entry = {
+    type: "command" as const,
+    command,
+    args,
+    ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
+  };
+  const matcher = Option.match(matcherOf(trigger), {
+    onNone: () => ({}),
+    onSome: (text) => ({ matcher: text }),
+  });
+  return { ...matcher, hooks: [entry] };
+};
+
+const groupsOf = Effect.fn("groupsOf")(function* groupsOf(
+  root: string,
+  installs: boolean,
+  hook: HookData,
+) {
+  const module = yield* moduleIn(root, hook);
+  return pipe(
+    triggersOf(hook.on),
+    Arr.map(([event, trigger]): readonly [string, HookGroup] => {
+      const command = pipe(
+        Option.liftPredicate(event, (name) => installs && name === "SessionStart"),
+        Option.match({
+          onNone: () => nodeCommand(hook, module, trigger),
+          onSome: () => installerCommand(hook, module, trigger),
+        }),
+      );
+      return [event, groupOf(trigger, command)];
+    }),
+  );
+});
+
+const startsSession = (hooks: readonly HookData[]): boolean =>
+  pipe(
+    hooks,
+    Arr.some((hook) => Option.isSome(Option.fromUndefinedOr(hook.on.SessionStart))),
+  );
+
+const installOnly = (
+  installs: boolean,
+  hooks: readonly HookData[],
+): readonly (readonly [string, HookGroup])[] =>
+  pipe(
+    Option.liftPredicate(installs, (value) => value && !startsSession(hooks)),
+    Option.map((): readonly [string, HookGroup] => [
+      "SessionStart",
+      { hooks: [{ type: "command", command: "sh", args: [INSTALLER], timeout: INSTALL_TIMEOUT }] },
+    ]),
+    Option.toArray,
+  );
 
 const hooksFileOf = Effect.fn("hooksFileOf")(function* hooksFileOf(
   root: string,
+  installs: boolean,
   hooks: readonly HookData[],
 ) {
-  const entries = yield* Effect.forEach(hooks, (hook) => groupsOf(root, hook), {
+  const entries = yield* Effect.forEach(hooks, (hook) => groupsOf(root, installs, hook), {
     concurrency: 1,
   });
   return pipe(
-    Arr.flatten(entries),
+    [installOnly(installs, hooks), ...entries],
+    Arr.flatten,
     Arr.groupBy(([event]): string => event),
     Record.map(Arr.map(([, group]) => group)),
     (grouped): HooksFile => ({ hooks: grouped }),
@@ -134,9 +216,10 @@ const manifestOf = (
 
 const hooksFileTextOf = Effect.fn("hooksFileTextOf")(function* hooksFileTextOf(
   root: string,
+  installs: boolean,
   hooks: Arr.NonEmptyReadonlyArray<HookData>,
 ) {
-  const file = yield* hooksFileOf(root, hooks);
+  const file = yield* hooksFileOf(root, installs, hooks);
   return yield* encodeHooks(file).pipe(Effect.orDie);
 });
 
@@ -145,6 +228,7 @@ export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
   fields: PackageFields,
 ) {
   const hooks = Option.liftPredicate(plugin.hooks ?? [], Arr.isReadonlyArrayNonEmpty);
+  const installs = plugin.installDependencies === true;
   const hooksPath = plugin.hooksFile ?? DEFAULT_HOOKS_FILE;
   const named = pipe(
     hooks,
@@ -154,7 +238,7 @@ export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
   const manifest = yield* encodeManifest(manifestOf(plugin, fields, named)).pipe(Effect.orDie);
   const hooksText = yield* pipe(
     hooks,
-    Option.map((list) => hooksFileTextOf(rootOf(plugin.entry), list)),
+    Option.map((list) => hooksFileTextOf(rootOf(plugin.entry), installs, list)),
     Effect.transposeOption,
   );
   return [
@@ -163,6 +247,11 @@ export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
       onNone: (): readonly PluginFile[] => [],
       onSome: (text): readonly PluginFile[] => [{ path: hooksPath, text: `${formatted(text)}\n` }],
     }),
+    ...pipe(
+      Option.liftPredicate(installs, Boolean),
+      Option.map((): PluginFile => ({ path: INSTALL_DEPS_FILE, text: INSTALL_DEPS_SCRIPT })),
+      Option.toArray,
+    ),
   ];
 });
 
