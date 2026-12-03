@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, Exit, Schema, pipe } from "effect";
 
-import { defineHook } from "#/features/define-hook/index.ts";
+import { defineHook } from "#/entities/hook/index.ts";
 
 import { definePlugin, moduleFiles, pluginFiles } from "./plugin.ts";
 import type { PluginFile } from "./plugin.ts";

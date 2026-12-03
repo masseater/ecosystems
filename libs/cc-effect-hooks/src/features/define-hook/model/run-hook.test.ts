@@ -13,10 +13,9 @@ import {
   pipe,
 } from "effect";
 
-import { addContext, deny } from "#/entities/hook-output/index.ts";
+import { addContext, defineHook, deny } from "#/entities/hook/index.ts";
+import type { InputOf } from "#/entities/hook/index.ts";
 
-import { defineHook } from "./define-hook.ts";
-import type { InputOf } from "./define-hook.ts";
 import { handle } from "./run-hook.ts";
 
 const base = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };

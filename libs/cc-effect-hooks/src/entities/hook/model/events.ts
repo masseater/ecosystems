@@ -1,120 +1,98 @@
+import type {
+  ConfigChangeHookInput,
+  CwdChangedHookInput,
+  DirectoryAddedHookInput,
+  ElicitationHookInput,
+  ElicitationResultHookInput,
+  FileChangedHookInput,
+  InstructionsLoadedHookInput,
+  MessageDisplayHookInput,
+  NotificationHookInput,
+  PermissionDeniedHookInput,
+  PermissionRequestHookInput,
+  PostCompactHookInput,
+  PostModelSwitchHookInput,
+  PostToolBatchHookInput,
+  PostToolUseHookInput,
+  PostToolUseFailureHookInput,
+  PreCompactHookInput,
+  PreModelSwitchHookInput,
+  PreSkillShellCommandHookInput,
+  PreToolUseHookInput,
+  SessionEndHookInput,
+  SessionStartHookInput,
+  SetupHookInput,
+  StopHookInput,
+  StopFailureHookInput,
+  TaskCompletedHookInput,
+  TaskCreatedHookInput,
+  TeammateIdleHookInput,
+  UserPromptExpansionHookInput,
+  UserPromptSubmitHookInput,
+  WorktreeCreateHookInput,
+  WorktreeRemoveHookInput,
+} from "@anthropic-ai/claude-agent-sdk";
 import { Schema } from "effect";
 
+import type { Decodes } from "./decodes.ts";
 import {
-  BackgroundTaskSummary,
+  event,
+  OptionalMcpServer,
+  PromptSource,
+  BatchedToolCall,
+  SkillCommand,
+  toolCall,
+  modelSwitch,
+  stopping,
+  task,
+  subagentStart,
+  subagentStop,
+} from "./event-parts.ts";
+import {
   CompactTrigger,
   ElicitationAction,
   ElicitationMode,
   JsonObject,
-  McpServerProvenance,
   OptionalFinite,
   OptionalString,
   PermissionUpdate,
-  SessionCronSummary,
-  baseFields,
 } from "./shared.ts";
-import type { BaseFields } from "./shared.ts";
 
-/** The fields of one event's input: the base fields, its name and its own fields. */
-export type EventFields<Name extends string, Fields extends Schema.Struct.Fields> = BaseFields & {
-  readonly hook_event_name: Schema.Literal<Name>;
-} & Fields;
+export type { EventFields } from "./event-parts.ts";
 
-const event = <Name extends string, Fields extends Schema.Struct.Fields>(
-  name: Name,
-  fields: Fields,
-): Schema.Struct<EventFields<Name, Fields>> =>
-  Schema.Struct({ ...baseFields, hook_event_name: Schema.Literal(name), ...fields }).annotate({
-    identifier: `${name}Input`,
-  });
-
-const OptionalMcpServer = Schema.optionalKey(McpServerProvenance);
-
-const PromptSource = Schema.Literals([
-  "user",
-  "sdk",
-  "system",
-  "loop_wakeup",
-  "schedule_wakeup",
-  "poll_event",
-]).pipe(Schema.optionalKey);
-
-const BatchedToolCall = Schema.Struct({
-  tool_name: Schema.String,
-  tool_input: Schema.Unknown,
-  tool_use_id: Schema.String,
-  tool_response: Schema.optionalKey(Schema.Unknown),
-});
-
-const SkillCommand = Schema.Struct({ command: Schema.String });
-
-const toolCall = {
-  tool_name: Schema.String,
-  tool_input: Schema.Unknown,
-  tool_use_id: Schema.String,
-  mcp_server: OptionalMcpServer,
-};
-
-const modelSwitch = {
-  from_model: Schema.String,
-  to_model: Schema.String,
-  requested_model: Schema.String.pipe(Schema.NullOr),
-  context_tokens: Schema.Finite,
-  prompt_cache_warm: Schema.Boolean,
-  cache_ttl: Schema.Literals(["5m", "1h"]),
-  estimated_cache_write_usd: Schema.Finite,
-  pricing: Schema.Literals(["configured", "catalog", "default"]),
-};
-
-const stopping = {
-  stop_hook_active: Schema.Boolean,
-  last_assistant_message: OptionalString,
-  background_tasks: BackgroundTaskSummary.pipe(Schema.Array, Schema.optionalKey),
-  session_crons: SessionCronSummary.pipe(Schema.Array, Schema.optionalKey),
-};
-
-const subagent = { agent_id: Schema.String, agent_type: Schema.String };
-
-const task = {
-  task_id: Schema.String,
-  task_subject: Schema.String,
-  task_description: OptionalString,
-  teammate_name: OptionalString,
-  team_name: OptionalString,
-};
-
-/** What Claude Code sends to a hook for each event, keyed by the event's name. */
 export const HookInputs = {
-  PreToolUse: event("PreToolUse", toolCall),
+  PreToolUse: event("PreToolUse", toolCall) satisfies Decodes<PreToolUseHookInput>,
   PostToolUse: event("PostToolUse", {
     ...toolCall,
     tool_response: Schema.Unknown,
     duration_ms: OptionalFinite,
-  }),
+  }) satisfies Decodes<PostToolUseHookInput>,
   PostToolUseFailure: event("PostToolUseFailure", {
     ...toolCall,
     error: Schema.String,
     is_interrupt: Schema.optionalKey(Schema.Boolean),
     duration_ms: OptionalFinite,
-  }),
-  PostToolBatch: event("PostToolBatch", { tool_calls: Schema.Array(BatchedToolCall) }),
+  }) satisfies Decodes<PostToolUseFailureHookInput>,
+  PostToolBatch: event("PostToolBatch", {
+    tool_calls: Schema.Array(BatchedToolCall),
+  }) satisfies Decodes<PostToolBatchHookInput>,
   Notification: event("Notification", {
     message: Schema.String,
     title: OptionalString,
     notification_type: Schema.String,
-  }),
+  }) satisfies Decodes<NotificationHookInput>,
   UserPromptSubmit: event("UserPromptSubmit", {
     prompt: Schema.String,
     source: PromptSource,
     session_title: OptionalString,
-  }),
+  }) satisfies Decodes<UserPromptSubmitHookInput>,
   UserPromptExpansion: event("UserPromptExpansion", {
     expansion_type: Schema.Literals(["slash_command", "mcp_prompt"]),
     command_name: Schema.String,
     command_args: Schema.String,
     command_source: OptionalString,
     prompt: Schema.String,
-  }),
+  }) satisfies Decodes<UserPromptExpansionHookInput>,
   SessionStart: event("SessionStart", {
     source: Schema.Literals(["startup", "resume", "clear", "compact", "fork"]),
     model: OptionalString,
@@ -123,11 +101,11 @@ export const HookInputs = {
     context_tokens: OptionalFinite,
     prompt_cache_likely_expired: Schema.optionalKey(Schema.Boolean),
     estimated_cache_write_usd: OptionalFinite,
-  }),
+  }) satisfies Decodes<SessionStartHookInput>,
   SessionEnd: event("SessionEnd", {
     reason: Schema.Literals(["clear", "resume", "logout", "prompt_input_exit", "other"]),
-  }),
-  Stop: event("Stop", stopping),
+  }) satisfies Decodes<SessionEndHookInput>,
+  Stop: event("Stop", stopping) satisfies Decodes<StopHookInput>,
   StopFailure: event("StopFailure", {
     error: Schema.Literals([
       "authentication_failed",
@@ -146,46 +124,44 @@ export const HookInputs = {
     ]),
     error_details: OptionalString,
     last_assistant_message: OptionalString,
-  }),
-  SubagentStart: Schema.Struct({
-    ...baseFields,
-    hook_event_name: Schema.Literal("SubagentStart"),
-    ...subagent,
-  }).annotate({ identifier: "SubagentStartInput" }),
-  SubagentStop: Schema.Struct({
-    ...baseFields,
-    hook_event_name: Schema.Literal("SubagentStop"),
-    ...stopping,
-    ...subagent,
-    agent_transcript_path: Schema.String,
-  }).annotate({ identifier: "SubagentStopInput" }),
+  }) satisfies Decodes<StopFailureHookInput>,
+  SubagentStart: subagentStart.annotate({ identifier: "SubagentStartInput" }),
+  SubagentStop: subagentStop.annotate({ identifier: "SubagentStopInput" }),
   PreCompact: event("PreCompact", {
     trigger: CompactTrigger,
     custom_instructions: Schema.String.pipe(Schema.NullOr),
-  }),
-  PostCompact: event("PostCompact", { trigger: CompactTrigger, compact_summary: Schema.String }),
+  }) satisfies Decodes<PreCompactHookInput>,
+  PostCompact: event("PostCompact", {
+    trigger: CompactTrigger,
+    compact_summary: Schema.String,
+  }) satisfies Decodes<PostCompactHookInput>,
   PreModelSwitch: event("PreModelSwitch", {
     ...modelSwitch,
     source: Schema.Literals(["command", "picker", "sdk"]),
-  }),
+  }) satisfies Decodes<PreModelSwitchHookInput>,
   PostModelSwitch: event("PostModelSwitch", {
     ...modelSwitch,
     source: Schema.Literals(["command", "picker", "sdk", "auto", "resume"]),
-  }),
+  }) satisfies Decodes<PostModelSwitchHookInput>,
   PermissionRequest: event("PermissionRequest", {
     tool_name: Schema.String,
     tool_input: Schema.Unknown,
     permission_suggestions: PermissionUpdate.pipe(Schema.Array, Schema.optionalKey),
     mcp_server: OptionalMcpServer,
-  }),
-  PermissionDenied: event("PermissionDenied", { ...toolCall, reason: Schema.String }),
-  Setup: event("Setup", { trigger: Schema.Literals(["init", "maintenance"]) }),
+  }) satisfies Decodes<PermissionRequestHookInput>,
+  PermissionDenied: event("PermissionDenied", {
+    ...toolCall,
+    reason: Schema.String,
+  }) satisfies Decodes<PermissionDeniedHookInput>,
+  Setup: event("Setup", {
+    trigger: Schema.Literals(["init", "maintenance"]),
+  }) satisfies Decodes<SetupHookInput>,
   TeammateIdle: event("TeammateIdle", {
     teammate_name: Schema.String,
     team_name: Schema.String,
-  }),
-  TaskCreated: event("TaskCreated", task),
-  TaskCompleted: event("TaskCompleted", task),
+  }) satisfies Decodes<TeammateIdleHookInput>,
+  TaskCreated: event("TaskCreated", task) satisfies Decodes<TaskCreatedHookInput>,
+  TaskCompleted: event("TaskCompleted", task) satisfies Decodes<TaskCompletedHookInput>,
   Elicitation: event("Elicitation", {
     mcp_server_name: Schema.String,
     message: Schema.String,
@@ -193,14 +169,14 @@ export const HookInputs = {
     url: OptionalString,
     elicitation_id: OptionalString,
     requested_schema: JsonObject.pipe(Schema.optionalKey),
-  }),
+  }) satisfies Decodes<ElicitationHookInput>,
   ElicitationResult: event("ElicitationResult", {
     mcp_server_name: Schema.String,
     elicitation_id: OptionalString,
     mode: ElicitationMode.pipe(Schema.optionalKey),
     action: ElicitationAction,
     content: JsonObject.pipe(Schema.optionalKey),
-  }),
+  }) satisfies Decodes<ElicitationResultHookInput>,
   ConfigChange: event("ConfigChange", {
     source: Schema.Literals([
       "user_settings",
@@ -210,9 +186,13 @@ export const HookInputs = {
       "skills",
     ]),
     file_path: OptionalString,
-  }),
-  WorktreeCreate: event("WorktreeCreate", { name: Schema.String }),
-  WorktreeRemove: event("WorktreeRemove", { worktree_path: Schema.String }),
+  }) satisfies Decodes<ConfigChangeHookInput>,
+  WorktreeCreate: event("WorktreeCreate", {
+    name: Schema.String,
+  }) satisfies Decodes<WorktreeCreateHookInput>,
+  WorktreeRemove: event("WorktreeRemove", {
+    worktree_path: Schema.String,
+  }) satisfies Decodes<WorktreeRemoveHookInput>,
   InstructionsLoaded: event("InstructionsLoaded", {
     file_path: Schema.String,
     memory_type: Schema.Literals(["User", "Project", "Local", "Managed"]),
@@ -226,23 +206,26 @@ export const HookInputs = {
     globs: Schema.String.pipe(Schema.Array, Schema.optionalKey),
     trigger_file_path: OptionalString,
     parent_file_path: OptionalString,
-  }),
-  CwdChanged: event("CwdChanged", { old_cwd: Schema.String, new_cwd: Schema.String }),
+  }) satisfies Decodes<InstructionsLoadedHookInput>,
+  CwdChanged: event("CwdChanged", {
+    old_cwd: Schema.String,
+    new_cwd: Schema.String,
+  }) satisfies Decodes<CwdChangedHookInput>,
   FileChanged: event("FileChanged", {
     file_path: Schema.String,
     event: Schema.Literals(["change", "add", "unlink"]),
-  }),
+  }) satisfies Decodes<FileChangedHookInput>,
   DirectoryAdded: event("DirectoryAdded", {
     directory: Schema.String,
     source: Schema.Literals(["slash_command", "register_repo_root"]),
-  }),
+  }) satisfies Decodes<DirectoryAddedHookInput>,
   MessageDisplay: event("MessageDisplay", {
     turn_id: Schema.String,
     message_id: Schema.String,
     index: Schema.Finite,
     final: Schema.Boolean,
     delta: Schema.String,
-  }),
+  }) satisfies Decodes<MessageDisplayHookInput>,
   PreSkillShellCommand: event("PreSkillShellCommand", {
     tool_name: Schema.String,
     tool_input: SkillCommand,
@@ -250,16 +233,13 @@ export const HookInputs = {
     command_name: Schema.String,
     command_source: OptionalString,
     invoked_by: Schema.Literals(["user", "claude", "other"]),
-  }),
+  }) satisfies Decodes<PreSkillShellCommandHookInput>,
 };
 
-/** The name of a hook event. */
 export type HookEvent = keyof typeof HookInputs;
 
-/** What Claude Code sends to a hook for the event. */
 export type HookInput<Event extends HookEvent> = (typeof HookInputs)[Event]["Type"];
 
-/** The events whose input names a tool, so that a matcher picks tools. */
 export type ToolEvent =
   | "PreToolUse"
   | "PostToolUse"

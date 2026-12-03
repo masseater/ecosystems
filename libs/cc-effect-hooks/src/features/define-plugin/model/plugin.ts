@@ -1,15 +1,13 @@
 import { Array as Arr, Effect, Option, Record, Schema, String as Str, pipe } from "effect";
 
-import { HookInputs } from "#/entities/hook-input/index.ts";
-import type { HookEvent } from "#/entities/hook-input/index.ts";
-import type { AnyHook } from "#/features/define-hook/index.ts";
+import { HookInputs } from "#/entities/hook/index.ts";
+import type { HookEvent, AnyHook } from "#/entities/hook/index.ts";
 
 import { PluginModuleSchema } from "./definition.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import { HooksFileSchema, PluginManifestSchema } from "./manifest.ts";
 import type { HookGroup, HooksFile, ManifestFields, PluginManifest } from "./manifest.ts";
 
-/** The hooks file Claude Code reads when plugin.json names none. */
 export const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
 
 const MANIFEST_FILE = ".claude-plugin/plugin.json";
@@ -17,35 +15,25 @@ const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
 const INDENT = 2;
 const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
-/** A plugin: its module, its hooks and the fields of plugin.json it sets by hand. */
 export type PluginDefinition = Readonly<{
-  /** The plugin's definition module at the plugin root, as `import.meta.url`. */
   entry: string;
   hooks?: readonly AnyHook[];
-  /** Where to write the command hooks, from the plugin root. */
+
   hooksFile?: string;
   manifest?: ManifestFields;
 }>;
 
-/**
- * Defines a plugin from its hooks and the fields of plugin.json it sets by hand.
- * @param {PluginDefinition} plugin The plugin's module, hooks and manifest fields.
- * @returns {PluginDefinition} The same plugin.
- */
 export const definePlugin = (plugin: PluginDefinition): PluginDefinition => plugin;
 
 const taggedError = Schema.TaggedError;
 
-/** A hook's module is not under the plugin's root, so Claude Code cannot run it. */
 export class HookOutsidePlugin extends taggedError<
   HookOutsidePlugin,
   { readonly brand: unique symbol }
 >()("HookOutsidePlugin", { hook: Schema.String, root: Schema.String }) {}
 
-/** A file the plugin definition generates, with its path from the plugin root. */
 export type PluginFile = Readonly<{ path: string; text: string }>;
 
-/** What plugin.json takes from the plugin's package.json. */
 export type PackageFields = Readonly<{ name: string; description?: string }>;
 
 type EventTrigger = readonly [HookEvent, TriggerData];
@@ -151,9 +139,6 @@ const hooksFileTextOf = Effect.fn("hooksFileTextOf")(function* hooksFileTextOf(
   return yield* encodeHooks(file).pipe(Effect.orDie);
 });
 
-/**
- * The plugin.json and hooks file that the plugin definition describes.
- */
 export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
   plugin: PluginData,
   fields: PackageFields,
@@ -182,9 +167,6 @@ export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
 
 const decodeModule = Schema.decodeUnknownEffect(PluginModuleSchema);
 
-/**
- * The files of a loaded plugin definition module, whose default export is the plugin.
- */
 export const moduleFiles = Effect.fn("moduleFiles")(function* moduleFiles(
   loaded: unknown,
   fields: PackageFields,

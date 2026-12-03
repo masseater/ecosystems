@@ -1,8 +1,8 @@
 export { blockHook } from "@r_masseater/masseater-utils/plugin-kit";
 
-export { HookInputs, PermissionUpdate } from "#/entities/hook-input/index.ts";
-export type { EventFields, HookEvent, HookInput, ToolEvent } from "#/entities/hook-input/index.ts";
-export { HookOutputSchema, addContext, allow, deny } from "#/entities/hook-output/index.ts";
+export { HookInputs, PermissionUpdate } from "#/entities/hook/index.ts";
+export type { EventFields, HookEvent, HookInput, ToolEvent } from "#/entities/hook/index.ts";
+export { HookOutputSchema, addContext, allow, deny } from "#/entities/hook/index.ts";
 export type {
   AnySpecificOutput,
   CommonOutput,
@@ -11,17 +11,11 @@ export type {
   HookOutput,
   HookSpecificOutput,
   SpecificEvent,
-} from "#/entities/hook-output/index.ts";
-export type { ToolInput, ToolInputs, ToolName } from "#/entities/tool-input/index.ts";
-export { defineHook, runHook, runHookWithServices } from "#/features/define-hook/index.ts";
-export type {
-  AnyHook,
-  Hook,
-  InputOf,
-  OutputOf,
-  Trigger,
-  Triggers,
-} from "#/features/define-hook/index.ts";
+} from "#/entities/hook/index.ts";
+export type { ToolInput, ToolInputs, ToolName } from "#/entities/hook/index.ts";
+export { defineHook } from "#/entities/hook/index.ts";
+export { ToolNotListed, runHook, runHookWithServices } from "#/features/define-hook/index.ts";
+export type { AnyHook, Hook, InputOf, OutputOf, Trigger, Triggers } from "#/entities/hook/index.ts";
 export {
   DEFAULT_HOOKS_FILE,
   HookOutsidePlugin,

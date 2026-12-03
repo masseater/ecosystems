@@ -1,11 +1,37 @@
+import type {
+  CwdChangedHookSpecificOutput,
+  ElicitationHookSpecificOutput,
+  ElicitationResultHookSpecificOutput,
+  FileChangedHookSpecificOutput,
+  MessageDisplayHookSpecificOutput,
+  NotificationHookSpecificOutput,
+  PermissionDeniedHookSpecificOutput,
+  PermissionRequestHookSpecificOutput,
+  PostModelSwitchHookSpecificOutput,
+  PostToolBatchHookSpecificOutput,
+  PostToolUseHookSpecificOutput,
+  PostToolUseFailureHookSpecificOutput,
+  PreModelSwitchHookSpecificOutput,
+  PreSkillShellCommandHookSpecificOutput,
+  PreToolUseHookSpecificOutput,
+  SessionStartHookSpecificOutput,
+  SetupHookSpecificOutput,
+  StopHookSpecificOutput,
+  SubagentStartHookSpecificOutput,
+  SubagentStopHookSpecificOutput,
+  UserPromptExpansionHookSpecificOutput,
+  UserPromptSubmitHookSpecificOutput,
+  WorktreeCreateHookSpecificOutput,
+} from "@anthropic-ai/claude-agent-sdk";
 import { Record, Schema } from "effect";
 
-import { PermissionUpdate } from "#/entities/hook-input/index.ts";
-import type { HookEvent } from "#/entities/hook-input/index.ts";
+import type { Decodes } from "./decodes.ts";
+import type { HookEvent } from "./events.ts";
+import { ElicitationAction, PermissionBehavior, PermissionUpdate } from "./shared.ts";
 
 const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 
-const PermissionDecision = Schema.Literals(["allow", "deny", "ask", "defer"]);
+const PermissionDecision = Schema.Literals([...PermissionBehavior.literals, "defer"]);
 
 const specific = <Name extends HookEvent, Fields extends Schema.Struct.Fields>(
   name: Name,
@@ -38,74 +64,94 @@ const context = { additionalContext: OptionalString };
 const watch = { watchPaths: Schema.String.pipe(Schema.Array, Schema.optionalKey) };
 
 const elicitation = {
-  action: Schema.Literals(["accept", "decline", "cancel"]).pipe(Schema.optionalKey),
+  action: ElicitationAction.pipe(Schema.optionalKey),
   content: OptionalObject,
 };
 
 const OptionalDecision = PermissionDecision.pipe(Schema.optionalKey);
 
-/** The event-specific part of a hook's answer, keyed by the events that have one. */
 export const HookSpecificOutputs = {
   PreToolUse: specific("PreToolUse", {
     permissionDecision: OptionalDecision,
     permissionDecisionReason: OptionalString,
     updatedInput: OptionalObject,
     ...context,
-  }),
+  }) satisfies Decodes<PreToolUseHookSpecificOutput>,
   PostToolUse: specific("PostToolUse", {
     ...context,
     classifierContext: OptionalString,
     updatedToolOutput: OptionalUnknown,
     updatedMCPToolOutput: OptionalUnknown,
-  }),
-  PostToolUseFailure: specific("PostToolUseFailure", context),
-  PostToolBatch: specific("PostToolBatch", context),
-  Notification: specific("Notification", context),
+  }) satisfies Decodes<PostToolUseHookSpecificOutput>,
+  PostToolUseFailure: specific(
+    "PostToolUseFailure",
+    context,
+  ) satisfies Decodes<PostToolUseFailureHookSpecificOutput>,
+  PostToolBatch: specific(
+    "PostToolBatch",
+    context,
+  ) satisfies Decodes<PostToolBatchHookSpecificOutput>,
+  Notification: specific("Notification", context) satisfies Decodes<NotificationHookSpecificOutput>,
   UserPromptSubmit: specific("UserPromptSubmit", {
     ...context,
     sessionTitle: OptionalString,
     suppressOriginalPrompt: OptionalBoolean,
-  }),
+  }) satisfies Decodes<UserPromptSubmitHookSpecificOutput>,
   UserPromptExpansion: specific("UserPromptExpansion", {
     ...context,
     suppressOriginalPrompt: OptionalBoolean,
-  }),
+  }) satisfies Decodes<UserPromptExpansionHookSpecificOutput>,
   SessionStart: specific("SessionStart", {
     ...context,
     ...watch,
     initialUserMessage: OptionalString,
     sessionTitle: OptionalString,
     reloadSkills: OptionalBoolean,
-  }),
-  Setup: specific("Setup", context),
-  Stop: specific("Stop", context),
-  SubagentStart: specific("SubagentStart", context),
-  SubagentStop: specific("SubagentStop", context),
+  }) satisfies Decodes<SessionStartHookSpecificOutput>,
+  Setup: specific("Setup", context) satisfies Decodes<SetupHookSpecificOutput>,
+  Stop: specific("Stop", context) satisfies Decodes<StopHookSpecificOutput>,
+  SubagentStart: specific(
+    "SubagentStart",
+    context,
+  ) satisfies Decodes<SubagentStartHookSpecificOutput>,
+  SubagentStop: specific("SubagentStop", context) satisfies Decodes<SubagentStopHookSpecificOutput>,
   PreModelSwitch: specific("PreModelSwitch", {
-    permissionDecision: Schema.Literals(["allow", "deny", "ask"]).pipe(Schema.optionalKey),
+    permissionDecision: PermissionBehavior.pipe(Schema.optionalKey),
     permissionDecisionReason: OptionalString,
-  }),
-  PostModelSwitch: specific("PostModelSwitch", context),
+  }) satisfies Decodes<PreModelSwitchHookSpecificOutput>,
+  PostModelSwitch: specific(
+    "PostModelSwitch",
+    context,
+  ) satisfies Decodes<PostModelSwitchHookSpecificOutput>,
   PermissionRequest: specific("PermissionRequest", {
     decision: Schema.Union([AllowRequest, DenyRequest]),
-  }),
-  PermissionDenied: specific("PermissionDenied", { retry: OptionalBoolean }),
-  Elicitation: specific("Elicitation", elicitation),
-  ElicitationResult: specific("ElicitationResult", elicitation),
-  CwdChanged: specific("CwdChanged", watch),
-  FileChanged: specific("FileChanged", watch),
-  WorktreeCreate: specific("WorktreeCreate", { worktreePath: Schema.String }),
+  }) satisfies Decodes<PermissionRequestHookSpecificOutput>,
+  PermissionDenied: specific("PermissionDenied", {
+    retry: OptionalBoolean,
+  }) satisfies Decodes<PermissionDeniedHookSpecificOutput>,
+  Elicitation: specific(
+    "Elicitation",
+    elicitation,
+  ) satisfies Decodes<ElicitationHookSpecificOutput>,
+  ElicitationResult: specific(
+    "ElicitationResult",
+    elicitation,
+  ) satisfies Decodes<ElicitationResultHookSpecificOutput>,
+  CwdChanged: specific("CwdChanged", watch) satisfies Decodes<CwdChangedHookSpecificOutput>,
+  FileChanged: specific("FileChanged", watch) satisfies Decodes<FileChangedHookSpecificOutput>,
+  WorktreeCreate: specific("WorktreeCreate", {
+    worktreePath: Schema.String,
+  }) satisfies Decodes<WorktreeCreateHookSpecificOutput>,
   MessageDisplay: specific("MessageDisplay", {
     displayContent: OptionalString,
-  }),
+  }) satisfies Decodes<MessageDisplayHookSpecificOutput>,
   PreSkillShellCommand: specific("PreSkillShellCommand", {
     permissionDecision: OptionalDecision,
     permissionDecisionReason: OptionalString,
     updatedInput: OptionalObject,
-  }),
+  }) satisfies Decodes<PreSkillShellCommandHookSpecificOutput>,
 };
 
-/** An event whose answer has an event-specific part. */
 export type SpecificEvent = keyof typeof HookSpecificOutputs;
 
 const commonFields = {
@@ -118,25 +164,20 @@ const commonFields = {
   reason: OptionalString,
 };
 
-/** The answer a hook writes to stdout, for any event. */
 export const HookOutputSchema = Schema.Struct({
   ...commonFields,
   hookSpecificOutput: Schema.Union(Record.values(HookSpecificOutputs)).pipe(Schema.optionalKey),
 });
 
-/** The fields every answer may carry, whatever the event. */
 export type CommonOutput = Schema.Struct<typeof commonFields>["Type"];
 
-/** The event-specific part of any answer. */
 export type AnySpecificOutput = (typeof HookSpecificOutputs)[SpecificEvent]["Type"];
 
-/** The event-specific part of the answer to the event; never for an event without one. */
 export type HookSpecificOutput<Event extends HookEvent> = Extract<
   AnySpecificOutput,
   { readonly hookEventName: Event }
 >;
 
-/** The answer a hook gives to the event. */
 export type HookOutput<Event extends HookEvent> = CommonOutput & {
   readonly hookSpecificOutput?: HookSpecificOutput<Event>;
 };

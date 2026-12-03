@@ -20,6 +20,7 @@ bun add -d @anthropic-ai/claude-agent-sdk
 ## A hook
 
 ```ts
+/// <reference types="node" />
 import { defineHook, deny, runHook } from "@r_masseater/cc-effect-hooks";
 import { Effect } from "effect";
 

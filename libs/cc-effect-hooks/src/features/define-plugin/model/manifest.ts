@@ -13,7 +13,6 @@ const DefaultValue = Schema.Union([
   Schema.Array(Schema.String),
 ]);
 
-/** A value the user is asked for when they enable the plugin. */
 export const UserConfigOptionSchema = Schema.Struct({
   type: Schema.Literals(["string", "number", "boolean", "directory", "file"]),
   title: Schema.String,
@@ -27,7 +26,6 @@ export const UserConfigOptionSchema = Schema.Struct({
   max: OptionalFinite,
 });
 
-/** A value the user is asked for when they enable the plugin. */
 export type UserConfigOption = typeof UserConfigOptionSchema.Type;
 
 const Author = Schema.Struct({ name: Schema.String, email: OptionalString, url: OptionalString });
@@ -43,13 +41,10 @@ const manifestFields = {
   mcpServers: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optionalKey),
 };
 
-/** The fields of plugin.json that a plugin definition writes by hand. */
 export const ManifestFieldsSchema = Schema.Struct(manifestFields);
 
-/** The fields of plugin.json that a plugin definition writes by hand. */
 export type ManifestFields = typeof ManifestFieldsSchema.Type;
 
-/** `.claude-plugin/plugin.json`. Claude Code takes the commit as the version, so it has none. */
 export const PluginManifestSchema = Schema.Struct({
   name: Schema.String,
   description: OptionalString,
@@ -57,7 +52,6 @@ export const PluginManifestSchema = Schema.Struct({
   hooks: OptionalString,
 });
 
-/** `.claude-plugin/plugin.json`. */
 export type PluginManifest = typeof PluginManifestSchema.Type;
 
 const CommandHook = Schema.Struct({
@@ -72,13 +66,10 @@ const HookGroupSchema = Schema.Struct({
   hooks: Schema.Array(CommandHook),
 });
 
-/** A hooks file: the command hooks of each event. */
 export const HooksFileSchema = Schema.Struct({
   hooks: Schema.Record(Schema.String, Schema.Array(HookGroupSchema)),
 });
 
-/** A hooks file. */
 export type HooksFile = typeof HooksFileSchema.Type;
 
-/** One group of a hooks file: a matcher and its commands. */
 export type HookGroup = typeof HookGroupSchema.Type;

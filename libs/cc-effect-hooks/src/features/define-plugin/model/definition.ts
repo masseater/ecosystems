@@ -1,6 +1,6 @@
 import { Record, Schema, pipe } from "effect";
 
-import { HookInputs } from "#/entities/hook-input/index.ts";
+import { HookInputs } from "#/entities/hook/index.ts";
 
 import { ManifestFieldsSchema } from "./manifest.ts";
 
@@ -22,7 +22,6 @@ const HookDataSchema = Schema.Struct({
   node: Schema.String.pipe(Schema.Array, Schema.optionalKey),
 });
 
-/** The data of a plugin definition that its files come from; the hooks' handlers are dropped. */
 export const PluginDataSchema = Schema.Struct({
   entry: Schema.String,
   hooks: HookDataSchema.pipe(Schema.Array, Schema.optionalKey),
@@ -30,14 +29,10 @@ export const PluginDataSchema = Schema.Struct({
   manifest: Schema.optionalKey(ManifestFieldsSchema),
 });
 
-/** The data of a plugin definition that its files come from. */
 export type PluginData = typeof PluginDataSchema.Type;
 
-/** The data of one hook that its commands come from. */
 export type HookData = typeof HookDataSchema.Type;
 
-/** When one hook runs for one event. */
 export type TriggerData = typeof TriggerSchema.Type;
 
-/** A plugin definition module, whose default export is the plugin. */
 export const PluginModuleSchema = Schema.Struct({ default: PluginDataSchema });

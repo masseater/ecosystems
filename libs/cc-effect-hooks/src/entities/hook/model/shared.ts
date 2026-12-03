@@ -1,6 +1,11 @@
+import type {
+  BackgroundTaskSummary as SdkBackgroundTaskSummary,
+  SessionCronSummary as SdkSessionCronSummary,
+} from "@anthropic-ai/claude-agent-sdk";
 import { Schema } from "effect";
 
-/** The fields Claude Code sends to every hook. */
+import type { Decodes } from "./decodes.ts";
+
 export const baseFields = {
   session_id: Schema.String,
   transcript_path: Schema.String,
@@ -12,13 +17,11 @@ export const baseFields = {
   effort: Schema.Struct({ level: Schema.String }).pipe(Schema.optionalKey),
 };
 
-/** The fields of every input. */
 export type BaseFields = typeof baseFields;
 
-/** The MCP server that a tool call went to. */
 export const McpServerProvenance = Schema.Struct({ name: Schema.String, source: Schema.String });
 
-const PermissionBehavior = Schema.Literals(["allow", "deny", "ask"]);
+export const PermissionBehavior = Schema.Literals(["allow", "deny", "ask"]);
 
 const PermissionUpdateDestination = Schema.Literals([
   "userSettings",
@@ -53,7 +56,6 @@ const directoriesFields = {
   destination: PermissionUpdateDestination,
 };
 
-/** A change to the permission rules that a hook suggests or applies. */
 export const PermissionUpdate = Schema.Union([
   Schema.Struct({ type: Schema.Literal("addRules"), ...rulesFields }),
   Schema.Struct({ type: Schema.Literal("replaceRules"), ...rulesFields }),
@@ -67,7 +69,6 @@ export const PermissionUpdate = Schema.Union([
   Schema.Struct({ type: Schema.Literal("removeDirectories"), ...directoriesFields }),
 ]);
 
-/** A background task that is still running when Claude stops. */
 export const BackgroundTaskSummary = Schema.Struct({
   id: Schema.String,
   type: Schema.String,
@@ -78,30 +79,23 @@ export const BackgroundTaskSummary = Schema.Struct({
   server: Schema.optionalKey(Schema.String),
   tool: Schema.optionalKey(Schema.String),
   name: Schema.optionalKey(Schema.String),
-});
+}) satisfies Decodes<SdkBackgroundTaskSummary>;
 
-/** A scheduled prompt of the session. */
 export const SessionCronSummary = Schema.Struct({
   id: Schema.String,
   schedule: Schema.String,
   recurring: Schema.Boolean,
   prompt: Schema.String,
-});
+}) satisfies Decodes<SdkSessionCronSummary>;
 
-/** How an elicitation was answered. */
 export const ElicitationAction = Schema.Literals(["accept", "decline", "cancel"]);
 
-/** Whether an elicitation asks with a form or a URL. */
 export const ElicitationMode = Schema.Literals(["form", "url"]);
 
-/** A JSON object whose shape the hook does not know in advance. */
 export const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 
-/** Whether a compaction was asked for or happened by itself. */
 export const CompactTrigger = Schema.Literals(["manual", "auto"]);
 
-/** A string that may be missing from the input. */
 export const OptionalString = Schema.optionalKey(Schema.String);
 
-/** A number that may be missing from the input. */
 export const OptionalFinite = Schema.optionalKey(Schema.Finite);

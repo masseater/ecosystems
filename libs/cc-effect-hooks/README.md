@@ -1,6 +1,6 @@
 # @r_masseater/cc-effect-hooks
 
-Write Claude Code plugin hooks with [Effect](https://effect.website). Each hook names the events and tools it runs for, and gets their input typed and decoded with Effect Schema. It answers with typed values. The same definitions generate the plugin's `plugin.json` and `hooks.json`, so the matchers in `hooks.json` never drift from the code.
+Write Claude Code plugin hooks with [Effect](https://effect.website), with each event's input decoded and typed and each answer typed. The same definitions generate the plugin's `plugin.json` and `hooks.json`, so the matchers never drift from the code.
 
 It requires Node.js 26 or later and Effect 4.
 
@@ -59,6 +59,10 @@ export default definePlugin({
 ```
 
 `pluginFiles(plugin, { name, description })` returns the text of `.claude-plugin/plugin.json` and of the hooks file. The name and description come from the caller, usually the plugin's `package.json`. plugin.json gets no `version`, so Claude Code takes each commit as a new version. `@r_masseater/msch` writes both files and reports them when they are stale.
+
+## Agent skills
+
+The package ships the agent skill `write-plugin-hooks` in `skills/`. Add `permissions: { "@r_masseater/cc-effect-hooks": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links it into the skill directories of your agents.
 
 ## Published on
 

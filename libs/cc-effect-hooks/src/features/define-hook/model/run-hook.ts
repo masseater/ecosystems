@@ -7,12 +7,15 @@ import type { Platform } from "@r_masseater/masseater-utils/plugin-kit";
 import { Array as Arr, Effect, Layer, Option, Record, Schema, pipe } from "effect";
 import type { Stdio } from "effect";
 
-import { HookInputs } from "#/entities/hook-input/index.ts";
-import type { HookEvent } from "#/entities/hook-input/index.ts";
-import { HookOutputSchema } from "#/entities/hook-output/index.ts";
-import type { HookOutput } from "#/entities/hook-output/index.ts";
-
-import type { Hook, InputOf, Triggers } from "./define-hook.ts";
+import { HookInputs, HookOutputSchema } from "#/entities/hook/index.ts";
+import type {
+  Hook,
+  HookEvent,
+  HookInput,
+  HookOutput,
+  InputOf,
+  Triggers,
+} from "#/entities/hook/index.ts";
 
 type InputSchema = (typeof HookInputs)[HookEvent];
 
@@ -38,22 +41,58 @@ const answerOf = (output: HookOutput<HookEvent>): (typeof HookOutputSchema)["Typ
 const SILENT = "{}";
 
 const encodeAnswer = Schema.encodeEffect(Schema.fromJsonString(HookOutputSchema));
+const EventCall = Schema.Struct({
+  hook_event_name: Schema.Literals(EVENTS),
+  tool_name: Schema.optionalKey(Schema.String),
+});
 
-// Claude Code sends tool inputs that its own schemas describe, so they are not decoded again.
-const typed = <On extends Triggers>(input: unknown): InputOf<On> =>
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  input as InputOf<On>;
+const eventCallOf = Schema.decodeUnknownOption(EventCall);
 
-/**
- * Reads the hook's input from stdin, runs the hook and writes its answer to stdout.
- * @internal
- */
+const taggedError = Schema.TaggedError;
+
+export class ToolNotListed extends taggedError<ToolNotListed, { readonly brand: unique symbol }>()(
+  "ToolNotListed",
+  { event: Schema.String, tool: Schema.String },
+) {}
+
+const listed = (tools: readonly string[], tool: string | undefined): boolean =>
+  pipe(
+    Option.fromUndefinedOr(tool),
+    Option.exists((name) => Arr.contains(tools, name)),
+  );
+
+const isFor =
+  <On extends Triggers>(on: On) =>
+  (input: unknown): input is InputOf<On> =>
+    pipe(
+      eventCallOf(input),
+      Option.exists(({ hook_event_name: event, tool_name: tool }) =>
+        pipe(
+          Option.fromUndefinedOr(on[event]),
+          Option.flatMapNullishOr((trigger) => trigger.tools),
+          Option.match({ onNone: () => true, onSome: (tools) => listed(tools, tool) }),
+        ),
+      ),
+    );
+
+const notListed = (input: HookInput<HookEvent>): ToolNotListed =>
+  ToolNotListed.make({
+    event: input.hook_event_name,
+    tool: pipe(
+      eventCallOf(input),
+      Option.flatMapNullishOr(({ tool_name: tool }) => tool),
+      Option.getOrElse(() => ""),
+    ),
+  });
+
+/** @internal */
 export const handle = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
-): Effect.Effect<void, Failure | Schema.SchemaError, Requirements | Stdio.Stdio> =>
+): Effect.Effect<void, Failure | Schema.SchemaError | ToolNotListed, Requirements | Stdio.Stdio> =>
   Effect.gen(function* handleEvent() {
-    const input = yield* readHookInput(inputSchemaOf(hook.on));
-    const output = yield* hook.run(typed<On>(input));
+    const decoded = yield* readHookInput(inputSchemaOf(hook.on));
+    const input = yield* Effect.filterOrFail(Effect.succeed(decoded), isFor(hook.on), notListed);
+    const output = yield* hook.run(input);
     const answer = answerOf(output);
     const text = yield* encodeAnswer(answer).pipe(Effect.orDie);
     if (text === SILENT) {
@@ -62,10 +101,7 @@ export const handle = <On extends Triggers, Failure, Requirements>(
     yield* writeOutput(answer);
   });
 
-/**
- * Runs the hook as the entry point of its module, with the Node.js platform and tracing.
- * @stability unstable
- */
+/** @stability unstable */
 export const runHook = <On extends Triggers, Failure>(
   hook: Hook<On, Failure, Platform>,
   serviceName: string,
@@ -73,10 +109,7 @@ export const runHook = <On extends Triggers, Failure>(
   runHookWith({ serviceName, services: Layer.empty })(handle(hook));
 };
 
-/**
- * Runs the hook like `runHook`, with services it needs beyond the Node.js platform.
- * @stability unstable
- */
+/** @stability unstable */
 export const runHookWithServices = <On extends Triggers, Failure, Provided, LayerFailure>(
   hook: Hook<On, Failure, Platform | Provided>,
   options: Readonly<{

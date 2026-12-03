@@ -42,10 +42,6 @@ import type {
   WorkflowInput,
 } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
 
-/**
- * The input of each built-in tool, keyed by the name a hook matcher uses. Add an MCP tool's
- * input by augmenting this interface with `declare module "@r_masseater/cc-effect-hooks"`.
- */
 export interface ToolInputs {
   Agent: AgentInput;
   Artifact: ArtifactInput;
@@ -90,10 +86,8 @@ export interface ToolInputs {
   propose_skills: ProposeSkillsInput;
 }
 
-/** A tool name a hook can match: a built-in tool, or an MCP tool by its full name. */
 export type ToolName = keyof ToolInputs | `mcp__${string}`;
 
-/** The input of the named tool; an MCP tool not added to `ToolInputs` gets a plain object. */
 export type ToolInput<Name extends ToolName> = Name extends keyof ToolInputs
   ? ToolInputs[Name]
   : Readonly<Record<string, unknown>>;
