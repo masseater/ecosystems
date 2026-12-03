@@ -27,13 +27,15 @@ const ENTRY = `/${HOOKS_DIRECTORY}/`;
 const NONE = 0;
 const END_LINE = 1;
 
-type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
+/** @internal */
+export type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
 
-type HookError = PlatformError.PlatformError | VpToolsError;
+/** @internal */
+export type HookError = PlatformError.PlatformError | VpToolsError;
 
-type Commands = Readonly<Record<string, readonly string[] | undefined>>;
+export type Commands = Readonly<Record<string, readonly string[] | undefined>>;
 
-interface Script {
+export interface Script {
   readonly name: string;
   readonly text: string;
 }
