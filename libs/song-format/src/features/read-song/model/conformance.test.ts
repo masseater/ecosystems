@@ -208,6 +208,7 @@ bar {
       Arr.filter((note) => note.track === "keys"),
       Arr.map(timingOf),
     );
+
     expect(notes).toStrictEqual(["0+5/2"]);
   }),
 );
@@ -217,6 +218,7 @@ it.effect("reads lyrics, melismas and bends", () =>
     const notes = yield* keysOf(
       '  keys: C4 1/4 lyric "la", D4 1/4 lyric _, E4 1/2 bend 0ms:0st 100ms:+2st',
     );
+
     expect(
       pipe(
         notes,
@@ -239,6 +241,7 @@ it.effect("reads lyrics, melismas and bends", () =>
 it.effect("writes notes from each over a list and computed rests", () =>
   Effect.gen(function* computed() {
     const notes = yield* keysOf("  keys: each p in [C4, E4, G4] { (p) 1/4 }, rest (1/8 + 1/8)");
+
     expect(pipe(notes, Arr.map(pitchOf))).toStrictEqual(["60 0", "64 0", "67 0"]);
   }),
 );
@@ -258,6 +261,7 @@ bar {
   keys: C4 3/4
 }
 `);
+
       expect(
         pipe(
           song.bars,

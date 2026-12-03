@@ -34,6 +34,7 @@ layer(nodeServices)("workflow commands", (it) => {
         Effect.provideService(ConfigProvider.ConfigProvider, configOf({ GITHUB_ENV: path })),
       );
       const content = yield* fs.readFileString(path);
+
       expect(content).toBe("changed=true\ncount=2\nTARGET=main\n");
     }),
   );
@@ -47,6 +48,7 @@ layer(nodeServices)("workflow commands", (it) => {
           return yield* fail("broken");
         }),
       );
+
       expect(lines).toStrictEqual(["::warning::careful", "::add-mask::secret", "::error::broken"]);
     }),
   );
@@ -54,6 +56,7 @@ layer(nodeServices)("workflow commands", (it) => {
   it.effect("failing carries the message in WorkflowFailed", () =>
     Effect.gen(function* failing() {
       const error = yield* Effect.flip(fail("broken"));
+
       expect(error).toBeInstanceOf(WorkflowFailed);
       expect(error.message).toBe("broken");
     }),

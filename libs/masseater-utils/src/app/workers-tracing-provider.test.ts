@@ -53,6 +53,7 @@ test("a Worker keeps its own newer date, log and trace settings and destinations
 
 test("a version of another Worker is left alone", () => {
   const props: WorkerProps = { version: { parent: "site" } };
+
   expect(traced(OPTIONS)(props)).toBe(props);
 });
 
@@ -117,6 +118,7 @@ test("every mode of the Worker provider reconciles traced props", () =>
       ],
       { concurrency: 1 },
     );
+
     expect(news).toMatchObject(
       Arr.replicate(
         { main: "a.ts", observability: { traces: { destinations: [TRACE_DESTINATION] } } },
@@ -134,6 +136,7 @@ test("a stack's providers answer for Workers with the traced provider", () =>
     Effect.gen(function* registered() {
       const found = yield* tryFindProviderRegistrationByType<Worker>(Worker.Type);
       const modes = Option.flatMapNullishOr(found, (service) => service.modes);
+
       expect(Option.isSome(modes)).toBe(true);
       expect(Option.contains(modes, fakeProvider.modes)).toBe(false);
     }),

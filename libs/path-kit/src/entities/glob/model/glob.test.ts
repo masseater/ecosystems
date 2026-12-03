@@ -5,6 +5,7 @@ import { matcher, selects } from "./glob.ts";
 describe("matcher", () => {
   test("matches dot files and any of the patterns", () => {
     const matches = matcher(["src/**/*.ts", "*.md"]);
+
     expect(matches("src/a/b.ts")).toBe(true);
     expect(matches(".hidden.md")).toBe(true);
     expect(matches("lib/a.ts")).toBe(false);
@@ -18,6 +19,7 @@ describe("matcher", () => {
 describe("selects", () => {
   test("applies the negated patterns as exclusions", () => {
     const applies = selects(["src/**", "!src/gen/**"]);
+
     expect(applies("src/a.ts")).toBe(true);
     expect(applies("src/gen/a.ts")).toBe(false);
     expect(applies("other/a.ts")).toBe(false);

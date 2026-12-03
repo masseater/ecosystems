@@ -133,7 +133,9 @@ const mergeRuns = (plan: Plan, history: readonly HistoryEntry[]): readonly Histo
   );
 };
 
-type Stage = readonly [string, (fitting: Fitting) => readonly [Fitting, boolean]];
+type Staged = readonly [Fitting, boolean];
+
+type Stage = readonly [string, (fitting: Fitting) => Staged];
 
 const rebuilt = (plan: Plan, inputChars: number) => (): readonly [Fitting, boolean] => {
   const fitting = fittingOf(plan, historyEntries(plan.messages, plan.calls, inputChars));
@@ -145,13 +147,13 @@ const stagesOf = (plan: Plan): readonly Stage[] => [
     SHORTER_INPUT_CHARS,
     Arr.map((limit): Stage => [`inputs<=${String(limit)}`, rebuilt(plan, limit)]),
   ),
-  ["texts abridged", (fitting) => staged(plan, fitting, abridgeText)],
-  ["old messages collapsed", (fitting) => staged(plan, fitting, collapseText(plan))],
-  ["old calls compacted", (fitting) => staged(plan, fitting, compactCalls(plan))],
-  ["old messages left out", (fitting) => staged(plan, fitting, leaveOut(plan))],
+  ["texts abridged", (fitting): Staged => staged(plan, fitting, abridgeText)],
+  ["old messages collapsed", (fitting): Staged => staged(plan, fitting, collapseText(plan))],
+  ["old calls compacted", (fitting): Staged => staged(plan, fitting, compactCalls(plan))],
+  ["old messages left out", (fitting): Staged => staged(plan, fitting, leaveOut(plan))],
   [
     "old calls merged",
-    (fitting) => {
+    (fitting): Staged => {
       const merged = fittingOf(plan, mergeRuns(plan, kept(fitting)));
       return [merged, fits(plan, merged)];
     },

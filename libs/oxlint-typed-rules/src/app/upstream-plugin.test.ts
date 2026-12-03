@@ -105,9 +105,13 @@ layer(Layer.empty)("upstream plugins", (it) => {
     "names the configured rules after the plugin",
     () => namesConfiguredRulesAfterThePlugin,
   );
+
   it.effect("configures only rules the plugin has", () => configuresOnlyExistingRules);
+
   it.effect("keeps the drizzle configs", () => keepsDrizzleConfigs);
+
   it.effect("keeps the remotion rule ids and configs", () => keepsRemotionRuleIdsAndConfigs);
+
   it.effect(
     "indexes the known configs without undefined",
     () => indexesKnownConfigsWithoutUndefined,

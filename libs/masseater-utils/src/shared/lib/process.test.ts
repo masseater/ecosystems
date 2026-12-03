@@ -16,6 +16,7 @@ layer(nodeServices)("commands", (it) => {
   it.effect("a command that exits with 0 succeeds", () =>
     Effect.gen(function* passes() {
       const passed = yield* succeeds(node("process.exit(0)"));
+
       expect(passed).toBe(true);
     }),
   );
@@ -23,6 +24,7 @@ layer(nodeServices)("commands", (it) => {
   it.effect("a command that exits with 1 does not succeed", () =>
     Effect.gen(function* fails() {
       const passed = yield* succeeds(node("process.exit(1)"));
+
       expect(passed).toBe(false);
     }),
   );
@@ -30,6 +32,7 @@ layer(nodeServices)("commands", (it) => {
   it.effect("a command that must succeed fails with CommandFailed", () =>
     Effect.gen(function* mustPass() {
       const error = yield* Effect.flip(mustSucceed(node("process.exit(2)")));
+
       expect(error).toBeInstanceOf(CommandFailed);
       expect(error.message).toContain("failed");
     }),
@@ -38,13 +41,17 @@ layer(nodeServices)("commands", (it) => {
   it.effect("the output of a command is trimmed", () =>
     Effect.gen(function* trimmed() {
       const output = yield* outputOf(node("console.log('  hello  ')"));
+
       expect(output).toBe("hello");
     }),
   );
+});
 
+layer(nodeServices)("command exits", (it) => {
   it.effect("a finished command reports its output and exit code without failing", () =>
     Effect.gen(function* reported() {
       const result = yield* finished(node("console.log('out'); process.exit(3)"));
+
       expect(result).toStrictEqual({ output: "out\n", code: 3 });
     }),
   );
@@ -57,6 +64,7 @@ layer(nodeServices)("commands", (it) => {
       };
       const limited = mustSucceed(stubbornCommand).pipe(Effect.timeout(INTERRUPT_AFTER));
       const exit = yield* Effect.exit(limited);
+
       expect(Exit.isFailure(exit)).toBe(true);
     }).pipe(TestClock.withLive),
   );
@@ -69,6 +77,7 @@ layer(nodeServices)("command setup", (it) => {
         ...node("console.log(process.env.ADDED, typeof process.env.PATH)"),
         env: { ADDED: "yes" },
       });
+
       expect(output).toBe("yes string");
     }),
   );
@@ -76,6 +85,7 @@ layer(nodeServices)("command setup", (it) => {
   it.effect("cwd decides where the command runs", () =>
     Effect.gen(function* located() {
       const output = yield* outputOf({ ...node("console.log(process.cwd())"), cwd: "/" });
+
       expect(output).toBe("/");
     }),
   );
@@ -85,6 +95,7 @@ layer(nodeServices)("command setup", (it) => {
       const output = yield* outputOf(
         node("process.stdin.on('end', () => console.log('closed')).resume()"),
       );
+
       expect(output).toBe("closed");
     }),
   );
@@ -92,6 +103,7 @@ layer(nodeServices)("command setup", (it) => {
   it.effect("the failure names the command and its arguments", () =>
     Effect.gen(function* named() {
       const error = yield* Effect.flip(outputOf(node("process.exit(4)")));
+
       expect(error.message).toBe("node -e process.exit(4) failed");
     }),
   );

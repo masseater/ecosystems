@@ -21,6 +21,7 @@ test("a document carries its title or none", () => {
 
 test("truncating keeps the leading dimensions and normalizes them", () => {
   const vector = truncate([SIDE_A, SIDE_B, REST], KEPT);
+
   expect(vector).toStrictEqual([SIDE_A / SCALE, SIDE_B / SCALE]);
   expect(dot(vector, vector)).toBeCloseTo(UNIT);
 });

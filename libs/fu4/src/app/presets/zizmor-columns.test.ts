@@ -7,6 +7,7 @@ import { lintText } from "#/app/lint.ts";
 import { zizmor } from "./presets.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const INPUT = "template-injection/issue-988-repro.yml";
@@ -31,5 +32,6 @@ test("reports zizmor findings at character columns, as zizmor prints them", () =
       Arr.filter((each) => each.rule === "zizmor/template-injection"),
       Arr.map((each) => `${String(each.line)}:${String(each.column)}`),
     );
+
     expect(places).toStrictEqual(EXPECTED);
   }).pipe(services.runPromise));

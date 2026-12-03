@@ -7,7 +7,9 @@ import { BACKDROP_STYLE_HASH } from "./backdrop-palette.ts";
 
 const injectedStyle = (): string => {
   const parent = document.createElement("div");
+
   expect(() => new ShaderMount(parent, "", {})).toThrow("WebGL");
+
   return pipe(
     Arr.fromIterable(document.querySelectorAll("style[data-paper-shader]")),
     Arr.head,

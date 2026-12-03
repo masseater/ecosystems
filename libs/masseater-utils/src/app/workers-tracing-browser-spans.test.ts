@@ -94,12 +94,14 @@ const received = (request: Request): Effect.Effect<readonly [number, number]> =>
 test("ブラウザーの OTLP の JSON を受け、スパンを 1 つずつログに出す", () =>
   Effect.gen(function* acceptsSpans() {
     const result = yield* Effect.flatMap(traces(SERVICE, ["mosaic.page.hide"]), received);
+
     expect(result).toStrictEqual([ACCEPTED, ONE]);
   }).pipe(Effect.runPromise));
 
 test("ほかのサービスを名乗るスパンはログに出さない", () =>
   Effect.gen(function* dropsOthers() {
     const result = yield* Effect.flatMap(traces("someone-else", ["x"]), received);
+
     expect(result).toStrictEqual([ACCEPTED, NONE]);
   }).pipe(Effect.runPromise));
 
@@ -114,6 +116,7 @@ test("OTLP でない本文・大きすぎる本文・多すぎるスパン・POS
       received,
       { concurrency: 1 },
     );
+
     expect(results).toStrictEqual([
       [REJECTED, NONE],
       [TOO_LARGE, NONE],
@@ -134,6 +137,7 @@ test("別のオリジンからの送信と、Origin の無い送信を断る", (
       received,
       { concurrency: 1 },
     );
+
     expect(results).toStrictEqual([
       [FORBIDDEN, NONE],
       [FORBIDDEN, NONE],
@@ -151,6 +155,7 @@ test("Content-Length の無い大きな本文は、上限を超えたところ�
       ),
     );
     const result = yield* received(request);
+
     expect(result).toStrictEqual([TOO_LARGE, NONE]);
     expect(MutableRef.get(pulled)).toBeLessThan(READ_AT_MOST);
   }).pipe(Effect.runPromise));
@@ -159,5 +164,6 @@ test("上限は文字数ではなくバイト数で数える", () =>
   Effect.gen(function* countsBytes() {
     const request = yield* traces(SERVICE, [String.repeat(WIDE)("あ")]);
     const result = yield* received(request);
+
     expect(result).toStrictEqual([TOO_LARGE, NONE]);
   }).pipe(Effect.runPromise));

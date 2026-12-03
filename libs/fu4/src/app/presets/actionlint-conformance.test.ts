@@ -25,6 +25,7 @@ import {
 import type { Outcome } from "./actionlint-harness.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const SKIPPED = "pyflakes";
@@ -103,5 +104,6 @@ test("matches actionlint on its workflow fixtures", () =>
     const groups = yield* Effect.forEach(GROUPS, (group) => groupOutcomes(root, group), SEQUENTIAL);
     const known = yield* readIn(dir, KNOWN);
     const verdict = verdictOf(known)(Arr.flatten(groups));
+
     expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

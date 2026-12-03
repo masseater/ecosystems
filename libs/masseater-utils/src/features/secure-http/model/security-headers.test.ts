@@ -34,6 +34,7 @@ const headersOf = (path: string): Effect.Effect<Headers> =>
 it.effect("すべてのルートの応答にサーバーのセキュリティヘッダーを付ける", () =>
   Effect.gen(function* plain() {
     const headers = yield* headersOf("/plain");
+
     expect(headers.get("x-frame-options")).toBe("DENY");
     expect(headers.get("x-content-type-options")).toBe("nosniff");
     expect(headers.get("content-security-policy")).toBe(
@@ -45,6 +46,7 @@ it.effect("すべてのルートの応答にサーバーのセキュリティヘ
 it.effect("ルートが自分で付けたヘッダーは上書きしない", () =>
   Effect.gen(function* own() {
     const headers = yield* headersOf("/own");
+
     expect(headers.get("content-security-policy")).toBe(OWN_POLICY);
     expect(headers.get("x-frame-options")).toBe("DENY");
   }),
@@ -67,6 +69,7 @@ const pageHeaders = Effect.acquireUseRelease(
 it.effect("HTML の応答にはページの方針を丸ごと付ける", () =>
   Effect.gen(function* page() {
     const headers = yield* pageHeaders;
+
     expect(headers.get("content-security-policy")).toContain("default-src 'self'");
     expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     expect(headers.get("cross-origin-opener-policy")).toBe("same-origin");
@@ -92,6 +95,7 @@ const embeddingHeaders = Effect.acquireUseRelease(
 it.effect("アプリが宣言したソースを HTML の応答の方針に入れる", () =>
   Effect.gen(function* embedding() {
     const headers = yield* embeddingHeaders;
+
     expect(headers.get("content-security-policy")).toContain("frame-src https://embed.example");
     expect(headers.has("cross-origin-embedder-policy")).toBe(false);
   }),
@@ -100,6 +104,7 @@ it.effect("アプリが宣言したソースを HTML の応答の方針に入れ
 it.effect("どのルートにも当たらない 404 にもヘッダーを付ける", () =>
   Effect.gen(function* missing() {
     const headers = yield* headersOf("/missing");
+
     expect(headers.get("x-content-type-options")).toBe("nosniff");
     expect(headers.has("content-security-policy")).toBe(true);
   }),
@@ -108,6 +113,7 @@ it.effect("どのルートにも当たらない 404 にもヘッダーを付け�
 it.effect("ルートが失敗した 500 にもヘッダーを付ける", () =>
   Effect.gen(function* broken() {
     const headers = yield* headersOf("/broken");
+
     expect(headers.get("x-content-type-options")).toBe("nosniff");
     expect(headers.has("content-security-policy")).toBe(true);
   }),

@@ -82,6 +82,7 @@ const OLDER = [
 const olderSet = Effect.fn("olderSet")(function* olderSet(file: string, notes: number) {
   const bytes = yield* fixtureBytes(`${DAWTOOL}${file}`);
   const converted = yield* convertLiveSetFile({ bytes, title: "dawtool", path: PATH });
+
   expect({
     matches: converted.comparison.matches,
     notes: converted.comparison.notes.expected,
@@ -108,6 +109,7 @@ const mixedSet = Effect.gen(function* mixedSet() {
   const template = yield* fixtureBytes(LIVE_ELEVEN_TEMPLATE);
   const bytes = yield* liveElevenSet(template, { ...SET, tracks: [{ ...KEYS, mix: MIX }, BASS] });
   const converted = yield* convertLiveSetFile({ bytes, title: "fixture", path: PATH });
+
   expect(converted.comparison.matches).toBe(true);
   expect(pipe(converted.text, Str.split("\n"))).toStrictEqual(expect.arrayContaining(MIXED_LINES));
 });
@@ -118,12 +120,14 @@ layer(files)("Ableton Live Sets", (it) => {
       const template = yield* fixtureBytes(LIVE_ELEVEN_TEMPLATE);
       const bytes = yield* liveElevenSet(template, SET);
       const converted = yield* convertLiveSetFile({ bytes, title: "fixture", path: PATH });
+
       expect({
         matches: converted.comparison.matches,
         notes: converted.comparison.notes.expected,
         marks: converted.comparison.marks.expected,
         offGrid: converted.adjustments.offGrid,
       }).toStrictEqual({ matches: true, notes: 14, marks: 2, offGrid: 0 });
+
       const lines = pipe(converted.text, Str.split("\n"));
       for (const line of [
         'song "fixture"',
@@ -148,6 +152,7 @@ layer(files)("Ableton Live Sets", (it) => {
     Effect.gen(function* junk() {
       const bytes = yield* fixtureBytes(`${DAWTOOL}junk.als`);
       const exit = yield* Effect.exit(convertLiveSetFile({ bytes, title: "junk", path: PATH }));
+
       expect(Exit.isFailure(exit)).toBe(true);
     }),
   );

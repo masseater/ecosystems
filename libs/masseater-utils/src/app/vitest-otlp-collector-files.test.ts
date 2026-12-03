@@ -62,6 +62,7 @@ test("reads every export in a file that the file exporter of a collector wrote",
     const spanLine = yield* encodeJson(spanExport);
     const logLine = yield* encodeJson(logExport);
     const spans = yield* spansInFile(`${spanLine}\n${spanLine}\n\n`);
+
     expect(spans).toMatchObject([
       {
         traceId: TRACE_ID,
@@ -74,7 +75,9 @@ test("reads every export in a file that the file exporter of a collector wrote",
       },
       { name: "lint.rule" },
     ]);
+
     const logs = yield* logsInFile(`${logLine}\n`);
+
     expect(logs).toMatchObject([
       {
         body: "claude_code.tool_result",

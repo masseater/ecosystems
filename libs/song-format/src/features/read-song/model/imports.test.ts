@@ -16,6 +16,7 @@ it.effect("brings in what a song imports and what that needs", () =>
   Effect.gen(function* imported() {
     const files = filesOf({ [ENTRY]: importing("studio, keys"), [LIBRARY]: library });
     const song = yield* songIn(files);
+
     expect(
       pipe(
         song.tracks,
@@ -68,6 +69,7 @@ it.effect("reports a name the imported file does not have", () =>
     const files = filesOf({ [ENTRY]: importing("studio, keys, organ"), [LIBRARY]: library });
     const messages = yield* messagesIn(files);
     const mentions = pipe(messages, Arr.some(Str.includes("organ")));
+
     expect(mentions).toBe(true);
   }),
 );
@@ -75,6 +77,7 @@ it.effect("reports a name the imported file does not have", () =>
 it.effect("reports a file that is not there", () =>
   Effect.gen(function* missing() {
     const messages = yield* messagesIn(filesOf({ [ENTRY]: importing("studio, keys") }));
+
     expect(messages).toContain("../lib/kit.fumx というファイルがありません");
   }),
 );
@@ -84,6 +87,7 @@ it.effect("keeps names that are not imported out of reach", () =>
     const files = filesOf({ [ENTRY]: importing("keys"), [LIBRARY]: library });
     const messages = yield* messagesIn(files);
     const mentions = pipe(messages, Arr.some(Str.includes("studio")));
+
     expect(mentions).toBe(true);
   }),
 );
@@ -95,6 +99,7 @@ it.effect("reports a declaration that clashes with an imported name", () =>
       'track drums kit studio\nkit studio {\n  kick "k.flac"\n}',
     )(importing("studio, keys"));
     const messages = yield* messagesIn(filesOf({ [ENTRY]: text, [LIBRARY]: library }));
+
     expect(messages).toContain("studio は import した名前と重なっています");
   }),
 );

@@ -249,6 +249,7 @@ const recorded = Effect.gen(function* recorded() {
 });
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 test("parses and checks every expression actionlint's tests check as actionlint does", () =>
@@ -264,6 +265,7 @@ test("parses and checks every expression actionlint's tests check as actionlint 
       ...pipe(checks, Arr.map(checkOutcome)),
     ];
     const failing = pipe(outcomes, Arr.filter(differs));
+
     expect({
       unexpected: pipe(
         failing,

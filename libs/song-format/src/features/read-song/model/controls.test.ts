@@ -42,6 +42,7 @@ bar {
   keys.cc 64: 64 1/1
 }
 `);
+
     expect(pipe(song.controls, Arr.map(describe))).toStrictEqual([
       "keys cc 64 1/4 127",
       "keys cc 64 3/4 0",
@@ -68,6 +69,7 @@ it.effect("reports controller values outside their range or unit", () =>
       (line) => messagesOf(withLine(line)),
       { concurrency: 1 },
     );
+
     expect(messages).toStrictEqual([
       ["cc の番号は 0 から 127 の整数で書きます"],
       ["cc の値は 0 から 127 の整数で書きます"],
@@ -89,6 +91,7 @@ bar {
   keys: C4 1/1
 }
 `);
+
     expect(
       pipe(
         song.bars,
@@ -115,6 +118,7 @@ bar meter 4/4 tempo 120bpm {
   tempo: 120bpm 1/2, 130bpm 1/2
 }
 `);
+
     expect(messages).toStrictEqual(["小節の頭の tempo と tempo の行は片方だけ書きます"]);
   }),
 );
@@ -131,6 +135,7 @@ bar {
   drums: kick 1/4 off 0.75, snare 0/1, rest 3/4
 }
 `);
+
     expect(
       pipe(
         song.notes,

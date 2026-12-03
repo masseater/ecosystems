@@ -43,6 +43,7 @@ const bytesOf = Effect.fn("bytesOf")(function* bytesOf(file: string) {
 const expectTempo = (liveSet: LiveSet, tempo: Case["tempo"]): void => {
   for (const expected of Option.toArray(Option.fromNullishOr(tempo))) {
     const envelope = tempoEnvelopeOf(liveSet);
+
     expect(
       pipe(
         envelope,
@@ -54,6 +55,7 @@ const expectTempo = (liveSet: LiveSet, tempo: Case["tempo"]): void => {
         Arr.map(([beat]) => beat),
       ),
     );
+
     for (const [point, [, value]] of Arr.zip(envelope, expected)) {
       expect(point.value).toBeCloseTo(value, DIGITS);
     }
@@ -63,6 +65,7 @@ const expectTempo = (liveSet: LiveSet, tempo: Case["tempo"]): void => {
 const expectMarkers = (liveSet: LiveSet, test: Case): void => {
   for (const expected of Option.toArray(Option.fromNullishOr(test.markers))) {
     const locators = locatorsOf(liveSet);
+
     expect(
       pipe(
         locators,
@@ -74,6 +77,7 @@ const expectMarkers = (liveSet: LiveSet, test: Case): void => {
         Arr.map(([, name]) => name),
       ),
     );
+
     if (test.theoretical) {
       const at = secondsAt(tempoSegmentsOf(tempoPointsOf(liveSet)));
       for (const [locator, [seconds]] of Arr.zip(locators, expected)) {
@@ -96,6 +100,7 @@ layer(files)("dawtool Live Sets", (it) => {
   it("reads every case of the fixture list", () => {
     expect(isCases(cases)).toBe(true);
   });
+
   for (const test of pipe(
     typedCases,
     Arr.filter((each) => each.unreadable),
@@ -104,6 +109,7 @@ layer(files)("dawtool Live Sets", (it) => {
       Effect.gen(function* rejected() {
         const bytes = yield* bytesOf(test.file);
         const exit = yield* Effect.exit(readAlsDocument(bytes));
+
         expect(Exit.isFailure(exit)).toBe(true);
       }),
     );
@@ -134,8 +140,10 @@ layer(Layer.empty)("tempoSegmentsOf", (it) => {
       segments,
       Arr.map(({ beat, bpm }) => ({ beat, bpm })),
     );
+
     expect(flat).toStrictEqual([{ beat: FIRST_BEAT, bpm: LOW_BPM }]);
   });
+
   it("keeps a ramp at every point whose next point differs", () => {
     const segments = tempoSegmentsOf([
       { beat: FIRST_BEAT, value: LOW_BPM },
@@ -146,12 +154,14 @@ layer(Layer.empty)("tempoSegmentsOf", (it) => {
       segments,
       Arr.map(({ beat, target }) => ({ beat, target })),
     );
+
     expect(ramps).toStrictEqual([
       { beat: FIRST_BEAT, target: Option.some(HIGH_BPM) },
       { beat: SECOND_BEAT, target: Option.some(LOW_BPM) },
       { beat: THIRD_BEAT, target: Option.none() },
     ]);
   });
+
   it("finishes a long envelope in linear time and keeps every ramp", () => {
     const points = Arr.makeBy(MANY_POINTS, (beat) => ({
       beat,
@@ -162,6 +172,7 @@ layer(Layer.empty)("tempoSegmentsOf", (it) => {
     }));
     const started = performance.now();
     const segments = tempoSegmentsOf(points);
+
     expect(performance.now() - started).toBeLessThan(TIME_LIMIT_MS);
     expect(segments).toHaveLength(MANY_POINTS);
   });

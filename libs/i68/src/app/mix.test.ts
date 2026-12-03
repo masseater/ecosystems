@@ -49,6 +49,7 @@ it.effect("mix rules check placement and the moves around a section change", () 
       lintText({ path: PATH, text: SONG, config: MIX }),
       Effect.map(Arr.map(format)),
     );
+
     expect(found).toStrictEqual([
       "/song.fumx:10:9 warn mine/keep test style keeps pad pan 0% here [centered pads]",
       "/song.fumx:14:9 error mine/fix pad volume ↓ before section is a habit test style is fixing [build-ups]",
@@ -67,6 +68,7 @@ it.effect("mix habits are what two or more songs share", () =>
       mixHabitsOf({ songs, minSongs: 2 }),
       Arr.map((found) => `${found.key} (${String(found.songs)})`),
     );
+
     expect(keys).toStrictEqual(
       expect.arrayContaining([
         "pad pan -50% (2)",

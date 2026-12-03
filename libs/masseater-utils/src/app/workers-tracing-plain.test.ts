@@ -18,6 +18,7 @@ test("in Node.js, run and runner run Effects without tracing", () =>
     const greetings = yield* Effect.promise(() =>
       Promise.all([run(Effect.succeed(GREETING)), Greeting.pipe(Effect.service, runWithGreeting)]),
     );
+
     expect(greetings).toStrictEqual([GREETING, GREETING]);
   }).pipe(Effect.runPromise));
 
@@ -26,6 +27,7 @@ test("in Node.js, Elysia is the plain class", () =>
     const app = new Elysia().get("/", () => GREETING);
     const response = yield* Effect.promise(() => app.handle(new Request("http://localhost/")));
     const body = yield* Effect.promise(() => response.text());
+
     expect(body).toBe(GREETING);
   }).pipe(Effect.runPromise));
 
@@ -41,5 +43,6 @@ test("run logs a failure, and neither a redirect nor a notFound", () =>
     const afterAnswers = log.mock.calls.length + error.mock.calls.length;
     yield* settled(Effect.die(new TypeError("kaput")));
     const afterFailure = log.mock.calls.length + error.mock.calls.length;
+
     expect([afterAnswers, afterFailure]).toStrictEqual([NO_LOGS, ONE_LOG]);
   }).pipe(Effect.runPromise));

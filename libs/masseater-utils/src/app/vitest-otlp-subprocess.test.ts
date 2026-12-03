@@ -8,6 +8,7 @@ import type { ReadError, ReceivedSpan, TelemetryNotReceived } from "./vitest-otl
 import { receiverAddress, waitForSpans } from "./vitest-otlp.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const CHILD_SCRIPT = `
@@ -48,6 +49,7 @@ test("a child process inherits the receiver through the environment", () =>
   Effect.gen(function* inherited() {
     yield* runChild("child-http");
     const spans = yield* fromService("child-http");
+
     expect(spans).toMatchObject([{ name: "child work" }]);
   }).pipe(services.runPromise));
 
@@ -59,6 +61,7 @@ test("OTLP/gRPC reaches the receiver too", () =>
       OTEL_EXPORTER_OTLP_ENDPOINT: grpcEndpoint,
     });
     const spans = yield* fromService("child-grpc");
+
     expect(spans).toMatchObject([{ name: "child work" }]);
   }).pipe(services.runPromise));
 
@@ -72,7 +75,10 @@ test("gzip-compressed exports are read over both transports", () =>
       OTEL_EXPORTER_OTLP_ENDPOINT: grpcEndpoint,
     });
     const httpSpans = yield* fromService("gzip-http");
+
     expect(httpSpans).toMatchObject([{ name: "child work" }]);
+
     const grpcSpans = yield* fromService("gzip-grpc");
+
     expect(grpcSpans).toMatchObject([{ name: "child work" }]);
   }).pipe(services.runPromise));

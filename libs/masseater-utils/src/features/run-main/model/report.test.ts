@@ -15,11 +15,13 @@ const report = reportOf("tool");
 describe("failure report", () => {
   test("a failure is one line with the tool name and its message, without a stack trace", () => {
     const usage = Cause.fail(UsageError.make({ message: "usage: tool <file>" }));
+
     expect(report(usage)).toStrictEqual(["tool: usage: tool <file>"]);
   });
 
   test("a defect keeps its error name, so that a bug still reads as one", () => {
     const defect = Cause.die(new TypeError("x is not a function"));
+
     expect(report(defect)).toStrictEqual(["tool: TypeError: x is not a function"]);
   });
 

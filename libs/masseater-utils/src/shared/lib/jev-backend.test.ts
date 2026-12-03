@@ -37,6 +37,7 @@ describe("jevBackend", () => {
       { ...SETTINGS, openRouterModel: "typesafe/jev-1.13", allowTraining: true },
       { ...ORIGIN, sessionId: "" },
     );
+
     expect([backend.model, backend.extra, backend.textState]).toStrictEqual([
       "typesafe/jev-1.13",
       { provider: { data_collection: "allow" }, user: "local:app:stop" },
@@ -50,6 +51,7 @@ describe("stateFor", () => {
     const state = { goal: "fix", history: "[]" };
     const text = jevBackend(SETTINGS, ORIGIN);
     const json = jevBackend({ ...SETTINGS, openRouterModel: "typesafe/jev-1.13" }, ORIGIN);
+
     expect([stateFor(text, state), stateFor(json, state)]).toStrictEqual([
       "## goal\nfix\n\n## history\n[]",
       state,

@@ -36,6 +36,7 @@ bar meter 4/4 tempo 120bpm {
   bass: (root) (beat * 2), (fifth) (beat), (fifth - 12st) 1/4
 }`),
     );
+
     expect(bassOf(song)).toStrictEqual(["1 0 D2 1/2", "1 1/2 A2 1/4", "1 3/4 A1 1/4"]);
   }),
 );
@@ -56,6 +57,7 @@ for root in [C2, F2] {
   }
 }`),
     );
+
     expect(
       pipe(
         song.bars,
@@ -104,6 +106,7 @@ bar meter 4/4 tempo 120bpm {
   keys: (chord(C4)) 1/1 vel (loud / 10)
 }`),
     );
+
     expect(keysOf(song)).toStrictEqual(["1 C4 0.6", "1 E4 0.6", "1 G4 0.6"]);
   }),
 );
@@ -125,6 +128,7 @@ fn octave(note: pitch): pitch {
 `,
       }),
     );
+
     expect(bassOf(song)).toStrictEqual(["1 0 C2 1/1"]);
   }),
 );
@@ -139,6 +143,7 @@ bar meter 4/4 tempo 120bpm {
   bass: ("C2") 1/1
 }`),
     );
+
     expect(messages).toStrictEqual([
       "number が要るところに pitch があります",
       "pitch と duration に + は使えません",
@@ -154,6 +159,7 @@ it.effect("stops a loop that never ends", () =>
       program(`let going = true
 while going { going = true }`),
     );
+
     expect(
       pipe(
         messages,
@@ -172,6 +178,7 @@ bar meter 4/4 tempo 120bpm {
   bass: C2 1/1 vel (never)
 }`),
     );
+
     expect(
       pipe(
         messages,

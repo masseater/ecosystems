@@ -78,6 +78,7 @@ const outcomeOf = Effect.fn("outcomeOf")(function* outcomeOf(dir: string, call: 
 });
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 test("matches actionlint on the workflows its Go tests lint outside testdata", () =>
@@ -89,5 +90,6 @@ test("matches actionlint on the workflows its Go tests lint outside testdata", (
     const calls = yield* Schema.decodeEffect(Recorded)(text);
     const outcomes = yield* Effect.forEach(calls, (call) => outcomeOf(dir, call), SEQUENTIAL);
     const known = yield* fileSystem.readFileString(path.join(dir, KNOWN));
+
     expect(verdictOf(known)(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

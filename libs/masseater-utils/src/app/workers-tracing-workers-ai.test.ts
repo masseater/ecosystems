@@ -90,6 +90,7 @@ test("an out-of-capacity error from the binding is retried inside one span", () 
     const [result, spans] = yield* traced(
       runWorkersAi({ operation: "chat", model: MODEL, caller: CALLER, prompt: PROMPT, call }),
     );
+
     expect([Result.isSuccess(result), call.mock.calls.length, spans]).toStrictEqual([
       true,
       THREE_CALLS,
@@ -109,7 +110,9 @@ test("an out-of-capacity error from the binding is retried inside one span", () 
         },
       ],
     ]);
+
     const exceptions = pipe(logged(), Array.filter(isException));
+
     expect(exceptions).toHaveLength(THREE_CALLS - ONE_CALL);
   }).pipe(Effect.runPromise));
 
@@ -121,6 +124,7 @@ test("an out-of-capacity error from the REST API is retried four times, then fai
     const [result, spans] = yield* traced(
       runWorkersAi({ operation: "embeddings", model: EMBED_MODEL, caller: CALLER, call }),
     );
+
     expect([
       Result.isFailure(result),
       call.mock.calls.length,
@@ -140,6 +144,7 @@ test("any other error is not retried", () =>
     const [result, spans] = yield* traced(
       runWorkersAi({ operation: "chat", model: MODEL, caller: CALLER, call }),
     );
+
     expect([
       Result.isFailure(result),
       call.mock.calls.length,
@@ -172,6 +177,7 @@ test("an answer that was cut off is logged with the attributes of its span", () 
       }),
     );
     const text = pipe(logged(), Array.join("\n"));
+
     expect([
       whole,
       pipe(
@@ -201,6 +207,7 @@ test("the model call gets the gateway and the caller and trace id as metadata", 
     yield* traced(
       runWorkersAi({ operation: "chat", model: MODEL, caller: CALLER, gateway: GATEWAY, call }),
     );
+
     expect(
       pipe(
         call.mock.calls,

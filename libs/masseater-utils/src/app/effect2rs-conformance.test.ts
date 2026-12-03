@@ -84,6 +84,7 @@ layer(nodeServices)("conformance", (it) => {
   it.effect("Effect Schema accepts the samples that the Rust side round-trips", () =>
     Effect.gen(function* body() {
       const { valid } = yield* fixture;
+
       expect(Exit.isSuccess(decodeSamples(valid))).toBe(true);
     }),
   );
@@ -96,6 +97,7 @@ layer(nodeServices)("conformance", (it) => {
         Arr.filter((sample) => Exit.isSuccess(decodeSamples(mutated(valid)(sample)))),
         Arr.map(({ reason }) => reason),
       );
+
       expect(accepted).toStrictEqual([]);
     }),
   );

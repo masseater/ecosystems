@@ -26,11 +26,13 @@ test("Effect's OTLP layers configured from the environment export over OTLP/JSON
     yield* runtime.disposeEffect;
 
     const spans = yield* waitForSpans({ where: (span) => span.name === "place order" });
+
     expect(spans).toMatchObject([
       { attributes: { "order.id": "o-2" }, resource: { "service.name": "effect-test" } },
     ]);
 
     const logs = yield* waitForLogs({ where: (log) => log.body === "order placed" });
+
     expect(Option.map(Array.head(logs), (log) => log.traceId)).toStrictEqual(
       Option.map(Array.head(spans), (span) => span.traceId),
     );

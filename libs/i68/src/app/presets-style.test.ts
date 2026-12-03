@@ -48,6 +48,7 @@ it.effect("progressions names the progressions a song uses", () =>
   Effect.gen(function* named() {
     const oudou = yield* messagesOf(OUDOU, progressions());
     const marusa = yield* messagesOf(MARUSA, progressions());
+
     expect(oudou).toStrictEqual([
       "王道進行 (IV–V–IIIm–VIm) starts in bar 1",
       "小室進行 (VIm–IV–V–I) starts in bar 4",
@@ -92,6 +93,7 @@ it.effect(
         lintText({ path: PATH, text, config: STYLE }),
         Effect.map(Arr.map(format)),
       );
+
       expect(found).toStrictEqual([
         "/song.fumx:12:9 warn style/rare-transition I → V is rare in test style (10%) [test style usually goes to IV (90%), V (10%)]",
       ]);
@@ -101,6 +103,7 @@ it.effect(
 it.effect("bach leaves a plain cadence alone", () =>
   Effect.gen(function* cadence() {
     const found = yield* messagesOf(song(["C3 E3 G3", "F3 A3 C4", "G3 B3 D4", "C3 E3 G3"]), bach());
+
     expect(found).toStrictEqual([]);
   }),
 );
@@ -132,6 +135,7 @@ it.effect("style rules flag a kept habit the song skips and name the aim", () =>
       lintText({ path: PATH, text, config: HABITS }),
       Effect.map(Arr.map(format)),
     );
+
     expect(found).toStrictEqual([
       "/song.fumx:18:9 warn mine/keep test style keeps I → IV here [softer turns: warm]",
       "/song.fumx:21:9 warn mine/suggest V → VIm would fit test style here [deceptive turns]",
@@ -146,6 +150,7 @@ it.effect("style rules flag a habit being fixed and leave the kept ones alone", 
       lintText({ path: PATH, text, config: HABITS }),
       Effect.map(Arr.map(format)),
     );
+
     expect(found).toStrictEqual([
       "/song.fumx:15:9 error mine/fix IV → V is a habit test style is fixing [fewer cadences]",
     ]);

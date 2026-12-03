@@ -63,11 +63,13 @@ test("a skill sits after the skills it requires inside its group", () => {
     Arr.findFirst((group) => group.type === "core"),
     Option.map((group) => namesOf(group.skills)),
   );
+
   expect(core).toStrictEqual(Option.some(["server-setup", "middlewares"]));
 });
 
 test("the reading order is the groups one after another", () => {
   const ordered = orderedSkills(groupSkills(SKILLS));
+
   expect(namesOf(ordered)).toStrictEqual([
     "router",
     "server-setup",
@@ -85,6 +87,7 @@ test("entry skills are those nobody needs first but others require", () => {
 
 test("requires that name a package and a skill match the skill", () => {
   const skills = [typed("a", "core"), typed("b", "core", ["@scope/pkg#a"])];
+
   expect(namesOf(entrySkills(skills))).toStrictEqual(["a"]);
 });
 
@@ -93,10 +96,12 @@ test("routes put each page in its own directory under the book", () => {
   expect(routeOf("trpc-server", { kind: "skill", name: "db-core/live-queries" })).toBe(
     "/trpc-server/db-core/live-queries/",
   );
+
   const reference = routeOf("trpc-server", {
     kind: "reference",
     name: "auth",
     file: "references/client-cors.md",
   });
+
   expect(reference).toBe("/trpc-server/auth/references/client-cors/");
 });

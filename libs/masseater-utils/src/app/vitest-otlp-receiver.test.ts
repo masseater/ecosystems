@@ -7,6 +7,7 @@ import type { ReceiverNotRunning } from "./vitest-otlp.ts";
 import { receiverAddress } from "./vitest-otlp.ts";
 
 const client = ManagedRuntime.make(FetchHttpClient.layer);
+
 afterAll(() => client.dispose());
 
 const HTTP_BAD_REQUEST = 400;
@@ -35,11 +36,13 @@ const post = (
 test("an unknown path is not found", () =>
   Effect.gen(function* unknownPath() {
     const status = yield* post("/v1/profiles", "{}", "application/json");
+
     expect(status).toBe(HTTP_NOT_FOUND);
   }).pipe(client.runPromise));
 
 test("a body that is not OTLP is rejected", () =>
   Effect.gen(function* notOtlp() {
     const status = yield* post("/v1/traces", "not json", "application/json");
+
     expect(status).toBe(HTTP_BAD_REQUEST);
   }).pipe(client.runPromise));

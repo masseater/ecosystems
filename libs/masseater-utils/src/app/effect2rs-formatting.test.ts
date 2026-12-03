@@ -74,6 +74,7 @@ layer(nodeServices)("rustfmt", (it) => {
         });
         const formattedPlain = yield* rustfmt(plain);
         const formattedSpecta = yield* rustfmt(specta);
+
         expect(formattedPlain).toBe(plain);
         expect(formattedSpecta).toBe(specta);
       }),

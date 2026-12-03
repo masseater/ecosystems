@@ -20,6 +20,7 @@ describe("csharpTypes", () => {
         roots: () => [{ name: "PointRoot", object: true, ast: Point.ast }],
       });
       const source = Arr.join(lines, "\n");
+
       expect(source).toContain("namespace Sample.Protocol");
       expect(source).toMatch(/public partial class \w+/u);
       expect(source).toContain("Label");
@@ -36,6 +37,7 @@ describe("csharpTypes", () => {
           roots: () => [{ name: "KindRoot", object: true, ast: Kind.ast }],
         }),
       );
+
       expect(error).toStrictEqual(NotAnObject.make({ root: "KindRoot" }));
     }),
   );

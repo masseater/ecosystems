@@ -58,13 +58,16 @@ const readsNestedSkills = Effect.gen(function* readsNestedSkills() {
     book.skills,
     Arr.findFirst((skill) => skill.name === "alpha"),
   );
+
   expect(book.repository).toStrictEqual(Option.some("https://github.com/o/r"));
   expect(book.description).toBe("A package");
   expect(namesOf(book)).toStrictEqual(["alpha", "group", "group/child"]);
+
   const references = pipe(
     alpha,
     Option.map((skill) => skill.references),
   );
+
   expect(references).toStrictEqual(Option.some([{ file: "references/deep.md", text: "# Deep\n" }]));
 }).pipe(Effect.scoped);
 
@@ -73,6 +76,7 @@ const readsShorthand = Effect.gen(function* readsShorthand() {
   yield* writeManifest(root, { repository: "github:o/r" });
   yield* write(root, "skills/alpha/SKILL.md", skillText("alpha"));
   const book = yield* readBook(root);
+
   expect(book.repository).toStrictEqual(Option.some("https://github.com/o/r"));
 }).pipe(Effect.scoped);
 
@@ -80,6 +84,7 @@ const failsWithoutSkills = Effect.gen(function* failsWithoutSkills() {
   const root = yield* tempRoot;
   yield* writeManifest(root, {});
   const failure = yield* readBook(root).pipe(Effect.flip);
+
   expect(failure).toBeInstanceOf(NoSkillsError);
 }).pipe(Effect.scoped);
 
@@ -88,6 +93,7 @@ const failsOnMalformedSkill = Effect.gen(function* failsOnMalformedSkill() {
   yield* writeManifest(root, {});
   yield* write(root, "skills/bad/SKILL.md", "no frontmatter");
   const failure = yield* readBook(root).pipe(Effect.flip);
+
   expect(failure).toMatchObject({ skill: "bad" });
 }).pipe(Effect.scoped);
 
@@ -117,6 +123,7 @@ const readsEveryMarkdownOfASkill = Effect.gen(function* readsEveryMarkdownOfASki
       Arr.flatMap((skill) => skill.references),
       Arr.map((reference) => reference.file),
     );
+
   expect(namesOf(book)).toStrictEqual(["alpha", "alpha/inner"]);
   expect(filesOf("alpha")).toStrictEqual(["notes.md", "scripts/guide.md"]);
   expect(filesOf("alpha/inner")).toStrictEqual(["own.md"]);
@@ -136,6 +143,7 @@ const skipsPackagesWithoutSkills = Effect.gen(function* skipsPackagesWithoutSkil
   yield* writeTwoPackages(root);
   const given = [`${root}/with`, `${root}/without`];
   const read = yield* readBooks(given);
+
   expect(pipe(read.books, Arr.flatMap(namesOf))).toStrictEqual(["alpha"]);
   expect(read.skipped).toStrictEqual([`${root}/without`]);
 }).pipe(Effect.scoped);
@@ -145,6 +153,7 @@ const failsWhenNoPackageShipsSkills = Effect.gen(function* failsWhenNoPackageShi
   yield* writeTwoPackages(root);
   const alone = yield* readBooks([`${root}/without`]).pipe(Effect.flip);
   const both = yield* readBooks([`${root}/without`, `${root}/without`]).pipe(Effect.flip);
+
   expect(alone).toBeInstanceOf(NoSkillsError);
   expect(both).toBeInstanceOf(NoSkillsError);
 }).pipe(Effect.scoped);
@@ -154,16 +163,22 @@ layer(nodeServices)("readBook", (it) => {
     "reads every Markdown file of a skill except nested skills and _artifacts",
     () => readsEveryMarkdownOfASkill,
   );
+
   it.effect("reads a package, its skills, nested skills and references", () => readsNestedSkills);
+
   it.effect("accepts a repository written as a shorthand", () => readsShorthand);
+
   it.effect("fails when the package ships no skills", () => failsWithoutSkills);
+
   it.effect(
     "skips packages without skills when several are given",
     () => skipsPackagesWithoutSkills,
   );
+
   it.effect(
     "fails when none of the given packages ships skills",
     () => failsWhenNoPackageShipsSkills,
   );
+
   it.effect("fails with the skill name when a SKILL.md is malformed", () => failsOnMalformedSkill);
 });

@@ -35,6 +35,7 @@ it.effect("keeps times and shares written in decimals exact, as the double the d
   Effect.gen(function* exact() {
     const song = yield* validSong(mixed);
     const kick = pipe(Arr.head(song.hits), Option.getOrThrow);
+
     expect(kick.nudgeSeconds).toBe(NUDGE_SECONDS);
     expect(kick.velocity).toBe(VELOCITY);
     expect(
@@ -65,11 +66,13 @@ it.effect("reads plugin voices and per-hit plugin values", () =>
       Arr.findFirst((hit) => hit.voice === "sung"),
       Option.getOrThrow,
     );
+
     expect(sung.args).toStrictEqual([
       { name: "key", value: { kind: "number", value: 70 } },
       { name: "mode", value: { kind: "text", value: "akai" } },
       { name: "duck", value: { kind: "flag", value: true } },
     ]);
+
     const voices = pipe(
       song.kits,
       Arr.flatMap((kit) => kit.voices),
@@ -85,6 +88,7 @@ it.effect("reads plugin voices and per-hit plugin values", () =>
           ] as const,
       ),
     );
+
     expect(voices).toStrictEqual([
       ["kick", "kick.flac", Option.none()],
       ["sung", "", Option.some("voice.ts")],
@@ -95,6 +99,7 @@ it.effect("reads plugin voices and per-hit plugin values", () =>
 it.effect("reads layered tracks, the tail and the master mix", () =>
   Effect.gen(function* mixing() {
     const song = yield* validSong(mixed);
+
     expect(
       pipe(
         song.tracks,

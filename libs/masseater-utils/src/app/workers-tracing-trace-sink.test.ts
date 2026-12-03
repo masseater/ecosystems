@@ -55,6 +55,7 @@ const spansLoggedWith = (headers: Readonly<Record<string, string>>): Effect.Effe
 test("トークンが合う送信のスパンをログに出す", () =>
   Effect.gen(function* acceptsToken() {
     const logged = yield* spansLoggedWith({ authorization: `Bearer ${TOKEN}` });
+
     expect(logged).toBe(ONE);
   }).pipe(Effect.runPromise));
 
@@ -70,5 +71,6 @@ test("トークンが違う送信・短い送信・無い送信のスパンは�
       spansLoggedWith,
       { concurrency: 1 },
     );
+
     expect(logged).toStrictEqual([NONE, NONE, NONE, NONE]);
   }).pipe(Effect.runPromise));

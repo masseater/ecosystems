@@ -48,6 +48,7 @@ describe("fitState", () => {
     Effect.gen(function* whole() {
       const calls = collectToolCalls(conversation, RECENT);
       const fitted = yield* fitState(conversation, calls, options(ROOMY));
+
       expect([fitted.stage, fitted.state.goal, calls.length]).toStrictEqual([
         "full",
         "Fix the parser\nNow run the tests",
@@ -60,6 +61,7 @@ describe("fitState", () => {
     Effect.gen(function* shrinks() {
       const calls = collectToolCalls(conversation, RECENT);
       const fitted = yield* fitState(conversation, calls, options(TIGHT));
+
       expect([fitted.stage, fitted.tokens <= TIGHT]).toStrictEqual(["old calls compacted", true]);
     }),
   );
@@ -68,6 +70,7 @@ describe("fitState", () => {
     Effect.gen(function* fails() {
       const calls = collectToolCalls(conversation, RECENT);
       const failure = yield* Effect.flip(fitState(conversation, calls, options(TOO_SMALL)));
+
       expect(failure).toBeInstanceOf(HistoryTooLarge);
     }),
   );

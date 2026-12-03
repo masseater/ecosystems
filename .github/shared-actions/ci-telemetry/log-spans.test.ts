@@ -18,6 +18,7 @@ test("closes a vp task at the line that heads its output and keeps its cache sta
     stamped("05", "[app#check] ~/app$ vp check ○ cache miss: no previous cache entry, executing"),
     stamped("35", "── [app#check] ──"),
   ].join("\n");
+
   expect(spansOfLog("job", steps, log)).toMatchObject([
     {
       name: "app#check",
@@ -36,6 +37,7 @@ test("records a step inside a composite action", () => {
       "##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=1]",
     ),
   ].join("\n");
+
   expect(spansOfLog("job", steps, log)).toMatchObject([
     { name: "Run setup", start: instant("01"), end: instant("21") },
   ]);

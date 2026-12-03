@@ -13,6 +13,7 @@ describe("analyze", () => {
       analyze(twoFiveOne).chords,
       Arr.map((chord) => `${String(chord.from.bar)} ${chord.symbol}`),
     );
+
     expect(chords).toStrictEqual(["1 Dm7", "2 G7", "3 Cmaj7"]);
   });
 
@@ -21,6 +22,7 @@ describe("analyze", () => {
       analyze(twoFiveOne).key,
       Option.map((found) => `${found.tonic} ${found.mode}`),
     );
+
     expect(key).toStrictEqual(Option.some("C major"));
   });
 
@@ -29,6 +31,7 @@ describe("analyze", () => {
       analyze(twoFiveOne).repeats,
       Arr.map((range) => `${String(range.fromBar)}-${String(range.toBar)}`),
     );
+
     expect(repeats).toStrictEqual(["3-4"]);
   });
 
@@ -52,6 +55,7 @@ describe("analyze positions", () => {
           `${String(chord.start / TICKS_PER_WHOLE)}-${String(chord.end / TICKS_PER_WHOLE)}`,
       ),
     );
+
     expect(spans).toStrictEqual(["0-1", "1-2", "2-4"]);
   });
 
@@ -60,6 +64,7 @@ describe("analyze positions", () => {
       soundingsOf(songOf([{ bass: "Eb2", keys: "D#4 F##4" }])),
       Arr.map((sounding) => sounding.spelling),
     );
+
     expect(spellings).toStrictEqual(["Eb2", "D#4", "F##4"]);
   });
 });

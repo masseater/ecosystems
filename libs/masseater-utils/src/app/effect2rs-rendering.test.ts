@@ -13,6 +13,7 @@ it.effect("specta treats JSON values as unknown and sees through 64-bit aliases"
       count: Schema.Finite.check(Schema.isUint32()),
     }).annotate({ identifier: "Event" });
     const source = yield* rustWith(["specta::Type"])({ Stamp, Event });
+
     expect(source).toContain("pub type Stamp = i64;");
     expect(source).toContain(`    #[specta(type = specta_typescript::Number)]
     pub at: Stamp,`);
@@ -29,6 +30,7 @@ it.effect("without specta no specta attributes are written", () =>
       identifier: "Event",
     });
     const source = yield* rust({ Event });
+
     expect(source).not.toContain("specta");
   }),
 );
@@ -45,6 +47,7 @@ it.effect("a nullable enum becomes Option and a recursive struct is boxed", () =
       children: Schema.Array(Schema.suspend((): Schema.Codec<Node> => NodeSchema)),
     }).annotate({ identifier: "Node" });
     const source = yield* rust({ Node: NodeSchema });
+
     expect(source).toContain("pub kind: Option<Kind>,");
     expect(source).toContain("pub children: Vec<Box<Node>>,");
     expect(source).toContain(`#[serde(rename_all = "lowercase")]
@@ -58,6 +61,7 @@ it.effect("Eq is dropped only where a float is reachable", () =>
     const Outer = Schema.Struct({ inner: Inner }).annotate({ identifier: "Outer" });
     const Whole = Schema.Struct({ count: Schema.Int }).annotate({ identifier: "Whole" });
     const source = yield* rust({ Inner, Outer, Whole });
+
     expect(source).toContain(`#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Outer {`);
     expect(source).toContain(`#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,12 +73,15 @@ it.effect("imports list only what the output uses, sorted", () =>
   Effect.gen(function* body() {
     const Plain = Schema.Struct({ text: Schema.String }).annotate({ identifier: "Plain" });
     const plain = yield* rustWith(["specta::Type", "schemars::JsonSchema"])({ Plain });
+
     expect(plain).toContain(`use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 `);
     expect(plain).not.toContain("BTreeMap");
+
     const onlyConstants = yield* rust({ ORIGIN: "x" });
+
     expect(onlyConstants).not.toContain("use ");
   }),
 );
@@ -89,6 +96,7 @@ it.effect("descriptions become doc comments on types, fields, and variants", () 
       description: "Which kind.",
     });
     const source = yield* rust({ Note, Kind });
+
     expect(source).toContain(`/// A note.
 #[derive(`);
     expect(source).toContain(`    /// The body.
@@ -106,6 +114,7 @@ it.effect("short struct variants are written on one line like rustfmt does", () 
       Schema.TaggedStruct("Point", { x: Schema.Finite, y: Schema.Finite }),
     ]).annotate({ identifier: "Short" });
     const source = yield* rust({ Short });
+
     expect(source).toContain(`pub enum Short {
     Unit,
     Point { x: f64, y: f64 },
@@ -125,6 +134,7 @@ it.effect("awkward literal values and keys still become valid, distinct identifi
       "1st": Schema.String,
     }).annotate({ identifier: "Keys" });
     const source = yield* rust({ Awkward, Keys });
+
     expect(source).toContain(`    #[serde(rename = "self")]
     SelfValue,
     #[serde(rename = "Self")]
@@ -155,6 +165,7 @@ it.effect("external types are imported instead of generated", () =>
       header: "// test",
       external: { Span: "shared::protocol::Span" },
     });
+
     expect(source).toContain("use shared::protocol::Span;");
     expect(source).not.toContain("pub struct Span");
     expect(source).toContain(`#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -172,6 +183,7 @@ it.effect("only external types the output names are imported", () =>
       header: "// test",
       external: { Site: "shared::Site", Media: "shared::Media", Unused: "shared::Unused" },
     });
+
     expect(source).toContain("use shared::Media;");
     expect(source).not.toContain("shared::Site");
     expect(source).not.toContain("shared::Unused");

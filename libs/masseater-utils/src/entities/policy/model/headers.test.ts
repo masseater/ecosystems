@@ -47,6 +47,7 @@ describe("serverPageHeaders", () => {
 
   test("画像とフォントのソースを足しても COEP は credentialless のまま", () => {
     const headers = serverPageHeaders({ image: ["https://i.example"], font: ["data:"] });
+
     expect(headers["Content-Security-Policy"]).toContain(
       "img-src 'self' data: blob: https://i.example",
     );
@@ -56,6 +57,7 @@ describe("serverPageHeaders", () => {
 
   test("YouTube と niconico の動画を埋め込むページは、そのプレイヤーとサムネイルを読み込める", () => {
     const policy = serverPageHeaders(EMBEDDED_VIDEO_SOURCES)["Content-Security-Policy"];
+
     expect(policy).toContain(
       "frame-src https://embed.nicovideo.jp https://www.youtube-nocookie.com",
     );
@@ -64,6 +66,7 @@ describe("serverPageHeaders", () => {
 
   test("埋め込むフレームがあると frame-src を足し、埋め込みを妨げる COEP を外す", () => {
     const headers = serverPageHeaders({ frame: ["https://embed.example"] });
+
     expect(headers["Content-Security-Policy"]).toContain("frame-src https://embed.example");
     expect(Rec.has(headers, "Cross-Origin-Embedder-Policy")).toBe(false);
     expect(headers["Cross-Origin-Opener-Policy"]).toBe("same-origin");
@@ -73,6 +76,7 @@ describe("serverPageHeaders", () => {
 describe("serverPageHeaders の report", () => {
   test("report を渡すと、ブラウザの報告をその URL に送らせ、CSP 違反も同じ宛先に報告させる", () => {
     const headers = serverPageHeaders({ report: "/_reports" });
+
     expect(headers["Reporting-Endpoints"]).toBe('default="/_reports"');
     expect(headers["Content-Security-Policy"]).toContain("; report-to default");
   });
@@ -86,6 +90,7 @@ describe("serverPageHeaders の report", () => {
 describe("serverPageHeaders の投機的プリレンダ", () => {
   test("規則のファイルをヘッダーで指し、方針にはインラインのキーワードを入れない", () => {
     const headers = serverPageHeaders({ speculationRules: "/_speculation-rules" });
+
     expect(headers).toHaveProperty("Speculation-Rules", '"/_speculation-rules"');
     expect(headers["Content-Security-Policy"]).not.toContain("speculation");
   });

@@ -75,18 +75,26 @@ const answersTest = Effect.gen(function* answers() {
     use: (client) =>
       Effect.gen(function* calls() {
         const before = yield* client.Status();
+
         expect(before.models).toStrictEqual([]);
+
         yield* client.Load(LOADED);
         yield* client.Warm(WARMED);
         const vectors = yield* client.Embed(embedBody(["a", "b"]));
+
         expect(vectors).toStrictEqual([VECTOR, VECTOR]);
+
         const failed = yield* Effect.exit(client.Embed(embedBody([FAILING])));
+
         expect(Exit.isFailure(failed)).toBe(true);
+
         const after = yield* client.Status();
         return after.models;
       }),
   });
+
   expect(Arr.sort(models, Order.String)).toStrictEqual(["m@q4", "w@q4"]);
+
   yield* Fiber.interrupt(running);
 }).pipe(Effect.scoped);
 
@@ -99,20 +107,27 @@ const secondTest = Effect.gen(function* second() {
     use: (client) => client.Status(),
   });
   const started = yield* serve({ location, idle: LONG_IDLE }).pipe(Effect.scoped);
+
   expect(started).toBe(false);
+
   yield* Fiber.interrupt(running);
 }).pipe(Effect.scoped);
 
 const idleTest = Effect.gen(function* idle() {
   const location = yield* freshLocation;
   const started = yield* serve({ location, idle: SHORT_IDLE }).pipe(Effect.scoped);
+
   expect(started).toBe(true);
+
   const after = yield* probe(location.socket);
+
   expect(Option.isNone(after)).toBe(true);
 }).pipe(Effect.scoped);
 
 layer(services, { excludeTestServices: true })("the model server", (it) => {
   it.effect("answers status, load, warm and embed", () => answersTest);
+
   it.effect("returns at once when another server holds the socket", () => secondTest);
+
   it.effect("stops when idle and its socket stops answering", () => idleTest);
 });

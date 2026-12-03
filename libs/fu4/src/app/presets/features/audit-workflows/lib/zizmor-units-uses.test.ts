@@ -121,6 +121,7 @@ const here = Effect.gen(function* here() {
 });
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 test("matches zizmor's unit tests for uses patterns, controls and config", () =>
@@ -132,5 +133,6 @@ test("matches zizmor's unit tests for uses patterns, controls and config", () =>
     const units = yield* Schema.decodeEffect(Recorded)(text);
     const knownText = yield* fileSystem.readFileString(path.join(dir, KNOWN));
     const verdict = verdictOf(knownIds(knownText))(outcomesOf(units));
+
     expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

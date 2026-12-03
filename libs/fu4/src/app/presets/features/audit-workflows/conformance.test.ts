@@ -24,6 +24,7 @@ import { AUDITS } from "./model/concerns/index.ts";
 import { kindOf } from "./workflow-paths.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
+
 afterAll(() => services.dispose());
 
 const FIXTURES = "fixtures";
@@ -113,5 +114,6 @@ test("matches zizmor on its recorded corpus", () =>
     const cases = yield* Schema.decodeEffect(Case.pipe(Schema.Array, Schema.fromJsonString))(raw);
     const inputs = path.join(base, "inputs");
     const outcomes = yield* Effect.forEach(cases, (entry) => compare(inputs, entry), SEQUENTIAL);
+
     expect(pipe(outcomes, Arr.filter(differs))).toStrictEqual([]);
   }).pipe(services.runPromise));

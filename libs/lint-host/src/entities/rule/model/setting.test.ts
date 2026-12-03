@@ -13,6 +13,7 @@ describe("settingOf", () => {
 
   test("keeps the options given with the severity", () => {
     const options = { max: 3 };
+
     expect(settingOf(["off", options])).toStrictEqual({ severity: "off", options });
   });
 });

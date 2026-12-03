@@ -21,6 +21,7 @@ test("withOtelEnv keeps the test task and passes the OpenTelemetry variables wit
       tasks: { test: { command: "vp test run", cache: { input: ["src/**"] } }, build: "vp build" },
     },
   };
+
   expect(withOtelEnv(config)).toStrictEqual({
     name: "root",
     run: {

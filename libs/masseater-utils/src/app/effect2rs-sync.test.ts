@@ -18,7 +18,9 @@ layer(nodeServices)("syncRust", (it) => {
       const targets = [{ output, header: HEADER, definitions: { Point } }];
       yield* syncRust(targets, { check: false });
       const written = yield* fileSystem.readFileString(output);
+
       expect(written).toContain("pub struct Point");
+
       yield* syncRust(targets, { check: true });
     }).pipe(Effect.scoped),
   );
@@ -32,6 +34,7 @@ layer(nodeServices)("syncRust", (it) => {
       const error = yield* Effect.flip(
         syncRust([{ output, header: HEADER, definitions: { Point } }], { check: true }),
       );
+
       expect(error).toBeInstanceOf(StaleRust);
     }).pipe(Effect.scoped),
   );
@@ -46,6 +49,7 @@ layer(nodeServices)("syncRust", (it) => {
       yield* syncRust(targets, { check: false });
       yield* fileSystem.writeFileString(path.join(directory, "copy.rs"), "pub struct Point;\n");
       const error = yield* Effect.flip(syncRust(targets, { check: true }));
+
       expect(error).toBeInstanceOf(HandWrittenCopies);
     }).pipe(Effect.scoped),
   );
@@ -63,6 +67,7 @@ layer(nodeServices)("syncRust without a writable output", (it) => {
       const error = yield* Effect.flip(
         syncRust([{ output, header: HEADER, definitions: { Point } }], { check: false }),
       );
+
       expect(error).toBeInstanceOf(RustFileFailed);
     }).pipe(Effect.scoped),
   );

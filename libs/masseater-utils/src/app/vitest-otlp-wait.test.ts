@@ -13,6 +13,7 @@ test("waiting reports how much arrived when the expected telemetry never comes",
     const error = yield* Effect.flip(
       waitForSpans({ where: (span) => span.name === "never", timeout: SHORT_WAIT }),
     );
+
     expect(error.message).toBe("Expected 1 spans within 50ms, received 0 matching of 0.");
   }).pipe(Effect.runPromise));
 
@@ -27,5 +28,6 @@ test("clearing drops what was received so far", () =>
     yield* clearTelemetry;
 
     const remaining = yield* receivedSpans;
+
     expect(remaining).toStrictEqual([]);
   }).pipe(Effect.runPromise));
