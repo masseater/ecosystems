@@ -70,7 +70,8 @@ export const readSkillDocument = (text: string): SkillDocument => {
 /** @internal */
 export const FRONTMATTER_LINE = 1;
 
-interface Positioned {
+/** @internal */
+export interface Positioned {
   readonly position?: { readonly start: { readonly line: number } } | undefined;
 }
 
