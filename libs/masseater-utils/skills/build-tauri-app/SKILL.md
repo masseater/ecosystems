@@ -24,12 +24,14 @@ desktop-shell holds what every Tauri app of the owner shares: the window and app
 vp add @r_masseater/masseater-utils
 ```
 
-The Rust crates come from this repository through a git dependency pinned to a commit:
+The Rust crates ship inside the npm package, so the app's `src-tauri/Cargo.toml` reads them from the app's `node_modules` and they move with the npm version:
 
 ```toml
 [dependencies]
-desktop-shell = { git = "https://github.com/masseater/ecosystems", rev = "<commit>" }
+desktop-shell = { path = "../node_modules/@r_masseater/masseater-utils/native/desktop-shell" }
 ```
+
+The crates take `version`, `edition`, `rust-version`, `repository` and `lints` from the app's workspace, so the root `Cargo.toml` defines `[workspace.package]` and `[workspace.lints]`.
 
 Tauri needs the `proc-macro-crate` and `tauri-macros` patches of the root `Cargo.toml` of masseater/ecosystems. A patch applies only from the workspace root, so copy the same `[patch.crates-io]` entries and the patched crates into the app's repository.
 
