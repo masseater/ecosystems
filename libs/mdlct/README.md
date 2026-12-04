@@ -29,7 +29,7 @@ mdlct intent <directory>
 
 `<directory>` is the repository to check and defaults to the current directory. Files that git ignores and files under a `fixtures` directory are skipped. It prints one line per problem with the file, the line, the rule and what to change, and exits with a failure when there is any.
 
-`mdlct archive` fixes `unarchived-url`: it finds a snapshot of each such page on the Wayback Machine, asks the Wayback Machine to save the pages that have none, and rewrites the links to the snapshots. It prints each page with its snapshot and fails when a page could not be saved. Run it where `web.archive.org` is reachable.
+`mdlct archive` fixes `unarchived-url`: it finds a snapshot of each such page on the Wayback Machine, asks the Wayback Machine to save the pages that have none, and rewrites the links to the snapshots. It prints each page with its snapshot and fails when a page could not be saved. Run it where `web.archive.org` is reachable. Where it is not, call the `archive-links` reusable workflow of masseater/ecosystems from a `workflow_dispatch` workflow of the repository and dispatch it on the branch: it saves the pages from GitHub Actions, and `mdlct archive` then finds the snapshots through `archive.org` alone.
 
 `mdlct audit` asks a model, through the Claude Agent SDK, about mistakes a deterministic check cannot see, such as a skill named in prose instead of `<skill:package#skill>`. Install `@anthropic-ai/claude-agent-sdk` next to it. Decided answers are kept in `node_modules/.cache/mdlct-audit` and reused while the skill and the rule stay the same. `mdlct audit-rules` runs every audit rule against its examples in `fixtures/audit/` and reports where the model disagrees with them. Neither belongs in a check that blocks a push.
 
