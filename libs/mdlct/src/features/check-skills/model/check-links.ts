@@ -1,11 +1,11 @@
 import { Array as Arr, Boolean as Bool, Match, Option, String as Str, pipe } from "effect";
 
 import {
+  ARCHIVED_URL,
+  GITHUB_URL,
+  WEB_URL,
   directoryOf,
-  isArchivedUrl,
-  isGithubUrl,
   isSkillUrl,
-  isWebUrl,
   joinPath,
   keyOf,
   linksOf,
@@ -103,7 +103,7 @@ const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
   );
 
 const checkPage = ({ report }: Place, url: string): readonly Finding[] =>
-  Bool.match(isArchivedUrl(url), {
+  Bool.match(ARCHIVED_URL.test(url), {
     onTrue: () => NONE,
     onFalse: () => [
       report(
@@ -119,8 +119,14 @@ const checkTarget =
     const place: Place = { skill, repository, report: reporterOf(skill, target) };
     return Match.value(target.url).pipe(
       Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
-      Match.when(isGithubUrl, (url) => checkGithub(place, url)),
-      Match.when(isWebUrl, (url) => checkPage(place, url)),
+      Match.when(
+        (url) => GITHUB_URL.test(url),
+        (url) => checkGithub(place, url),
+      ),
+      Match.when(
+        (url) => WEB_URL.test(url),
+        (url) => checkPage(place, url),
+      ),
       Match.when(
         (url) => SCHEME.test(url),
         () => NONE,
