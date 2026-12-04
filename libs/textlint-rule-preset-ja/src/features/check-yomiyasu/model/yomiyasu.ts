@@ -10,6 +10,10 @@ const FIRST_LINE = 1;
 const DOCUMENT_START = 0;
 const LIST_SHAPED = /(?:^|[\\/])(?:README(?:\.[^\\/]*)?|usecases[\\/].+)$/iu;
 const LIST_SHAPED_SKIPPED_RULES: ReadonlySet<string> = new Set(["excess_list"]);
+const LINK_ONLY_ITEM = /^[ \t]*[-*+][ \t]+(?:<[^>\s]+>|\[[^\]\n]*\]\([^)\s]+\))[ \t]*$/gmu;
+const NOTHING = "";
+
+const withoutLinkLists = Str.replaceAll(LINK_ONLY_ITEM, NOTHING);
 
 const breakLength = (found: RegExpMatchArray): number =>
   pipe(
@@ -38,7 +42,7 @@ export const findingsOf =
   (text: string): readonly Finding[] => {
     const listShaped = LIST_SHAPED.test(filePath);
     return Arr.filter(
-      lintText(text),
+      lintText(withoutLinkLists(text)),
       (finding) => !(listShaped && LIST_SHAPED_SKIPPED_RULES.has(finding.rule)),
     );
   };
