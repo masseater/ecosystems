@@ -36,4 +36,4 @@ export type HookData = typeof HookDataSchema.Type;
 
 export type TriggerData = typeof TriggerSchema.Type;
 
-export const PluginModuleSchema = Schema.Struct({ default: PluginDataSchema });
+export const PluginModuleSchema = Schema.Struct({ plugin: PluginDataSchema });

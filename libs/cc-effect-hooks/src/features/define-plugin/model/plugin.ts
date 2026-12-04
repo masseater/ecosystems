@@ -262,5 +262,5 @@ export const moduleFiles = Effect.fn("moduleFiles")(function* moduleFiles(
   fields: PackageFields,
 ) {
   const plugin = yield* decodeModule(loaded);
-  return yield* pluginFiles(plugin.default, fields);
+  return yield* pluginFiles(plugin.plugin, fields);
 });
