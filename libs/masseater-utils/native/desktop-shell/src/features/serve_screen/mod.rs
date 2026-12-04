@@ -78,8 +78,8 @@ mod tests {
     use std::net::TcpListener;
 
     use tauri::Url;
-    use tauri::utils::url::UrlPattern;
     use tauri::utils::acl::capability::Capability;
+    use tauri::utils::url::UrlPattern;
 
     use super::{HOST, SERVED, origin, screen_port, served_capability};
 
