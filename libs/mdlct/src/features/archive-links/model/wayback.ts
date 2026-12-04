@@ -1,4 +1,4 @@
-import { Effect, Option, Schedule, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schedule, Schema, pipe } from "effect";
 import type { Cause } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 
@@ -9,6 +9,8 @@ const SAVE = "https://web.archive.org/save/";
 const POLL_INTERVAL = "15 seconds";
 const POLLS = 12;
 const POLL = Schedule.spaced(POLL_INTERVAL);
+
+const SNAPSHOT_PATH = /\/web\/(?<timestamp>\d{14})\//u;
 
 const Closest = Schema.Struct({ available: Schema.Boolean, timestamp: Schema.String });
 
@@ -23,6 +25,28 @@ export const timestampIn = (body: unknown): Option.Option<string> =>
     Option.flatMap((found) => Option.fromNullishOr(found.archived_snapshots.closest)),
     Option.filter((closest) => closest.available),
     Option.map((closest) => closest.timestamp),
+  );
+
+const timestampAt = (place: string): Option.Option<string> =>
+  pipe(
+    Option.fromNullishOr(SNAPSHOT_PATH.exec(place)),
+    Option.flatMapNullishOr((found) => found.groups),
+    Option.flatMapNullishOr((groups) => groups["timestamp"]),
+  );
+
+/** @internal */
+export const savedTimestamp = (places: readonly string[]): Option.Option<string> =>
+  Arr.findFirst(places, timestampAt);
+
+const save = (url: string): Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient> =>
+  HttpClient.get(`${SAVE}${url}`).pipe(
+    Effect.map((response) =>
+      savedTimestamp([
+        response.url,
+        ...Option.toArray(Option.fromNullishOr(response.headers["content-location"])),
+      ]),
+    ),
+    Effect.orElseSucceed(() => Option.none<string>()),
   );
 
 const lookup = (url: string): Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient> =>
@@ -47,7 +71,10 @@ export const snapshotOf = Effect.fn("snapshotOf")(function* snapshotOf(url: stri
   if (Option.isSome(existing)) {
     return existing;
   }
-  yield* HttpClient.get(`${SAVE}${url}`).pipe(Effect.ignore);
+  const saved = yield* save(url);
+  if (Option.isSome(saved)) {
+    return Option.some(snapshotUrlOf(url, saved.value));
+  }
   return yield* archived(url).pipe(Effect.retry({ schedule: POLL, times: POLLS }), Effect.option);
 });
 
