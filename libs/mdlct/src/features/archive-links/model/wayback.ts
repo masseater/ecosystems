@@ -38,14 +38,26 @@ const timestampAt = (place: string): Option.Option<string> =>
 export const savedTimestamp = (places: readonly string[]): Option.Option<string> =>
   Arr.findFirst(places, timestampAt);
 
+const unsaved = (
+  url: string,
+  response: HttpClientResponse.HttpClientResponse,
+): Effect.Effect<void> =>
+  Effect.logWarning(`${url}: save answered ${response.status} at ${response.url}`);
+
 const save = (url: string): Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient> =>
   HttpClient.get(`${SAVE}${url}`).pipe(
-    Effect.map((response) =>
-      savedTimestamp([
+    Effect.map((response) => ({
+      response,
+      saved: savedTimestamp([
         response.url,
         ...Option.toArray(Option.fromNullishOr(response.headers["content-location"])),
       ]),
+    })),
+    Effect.tap(({ response, saved }) =>
+      Effect.when(unsaved(url, response), Effect.succeed(Option.isNone(saved))),
     ),
+    Effect.map(({ saved }) => saved),
+    Effect.tapError(({ message }) => Effect.logWarning(`${url}: save failed: ${message}`)),
     Effect.orElseSucceed(() => Option.none<string>()),
   );
 
