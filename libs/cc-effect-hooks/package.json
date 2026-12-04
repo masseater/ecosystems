@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/cc-effect-hooks",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Write Claude Code plugin hooks with Effect: typed input for every hook event and tool, typed answers, and plugin.json and hooks.json generated from the same definitions.",
   "keywords": [
     "claude-code",
