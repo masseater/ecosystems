@@ -1189,6 +1189,9 @@ importers:
       '@commitlint/config-conventional':
         specifier: 'catalog:'
         version: 21.3.0
+      '@commitlint/types':
+        specifier: 'catalog:'
+        version: 21.3.0
       '@html-eslint/eslint-plugin-react':
         specifier: 'catalog:'
         version: 0.69.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
