@@ -8,3 +8,4 @@ export type { SkillDocument } from "./model/skill-document.ts";
 export type { Repository, SkillFile } from "./model/skill-file.ts";
 export { PREREQUISITES, isTitled, prerequisitesOf } from "./model/sections.ts";
 export { directoryOf, joinPath } from "./model/paths.ts";
+export { ARCHIVED_URL, GITHUB_URL, WEB_URL, needsArchive } from "./model/web-links.ts";

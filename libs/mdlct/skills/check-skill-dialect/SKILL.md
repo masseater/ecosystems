@@ -29,7 +29,7 @@ Each line is `<file>:<line> <rule> <what to change>`.
 | `link-target`            | Point a relative link to a file that exists.                                                                                                                           |
 | `absolute-path`          | Write the link relative to `SKILL.md`.                                                                                                                                 |
 | `unpinned-url`           | Replace the branch in a GitHub URL with a full commit SHA.                                                                                                             |
-| `unarchived-url`         | Link an archived copy, `https://web.archive.org/web/<14-digit time>/<url>`.                                                                                            |
+| `unarchived-url`         | Link an archived copy, `https://web.archive.org/web/<14-digit time>/<url>`. `mdlct archive` saves the page and rewrites the link.                                      |
 
 ## Learn the dialect
 
