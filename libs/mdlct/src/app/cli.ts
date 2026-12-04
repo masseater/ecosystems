@@ -1,10 +1,16 @@
 import { sdkAgentQuery } from "@r_masseater/masseater-utils/agent-query";
 import { runMainWith } from "@r_masseater/masseater-utils/node-main";
 import manifest from "@r_masseater/mdlct/package.json" with { type: "json" };
-import { Array as Arr, Boolean as Bool, Console, Effect, Path } from "effect";
+import { Array as Arr, Boolean as Bool, Console, Effect, Layer, Option, Path, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 import { Digest } from "effect/crypto";
 
+import {
+  WaybackClient,
+  archiveRepository,
+  archivedLine,
+  snapshotOf,
+} from "#/features/archive-links/index.ts";
 import { auditFixtures, auditRepository } from "#/features/audit-skills/index.ts";
 import type { AuditFinding } from "#/features/audit-skills/index.ts";
 import { checkRepository } from "#/features/check-skills/index.ts";
@@ -70,6 +76,23 @@ const intent = Effect.fn("intent")(function* intent(directory: string) {
   yield* Console.log(`wrote the Intent frontmatter of ${written.length} skill(s)`);
 });
 
+const archive = Effect.fn("archive")(function* archive(directory: string) {
+  const path = yield* Path.Path;
+  const found = yield* archiveRepository(snapshotOf, path.resolve(directory));
+  yield* Effect.forEach(found, (entry) => Console.log(archivedLine(entry)), {
+    concurrency: 1,
+    discard: true,
+  });
+  const missing = pipe(
+    found,
+    Arr.filter((entry) => Option.isNone(entry.snapshot)),
+  );
+  yield* Bool.match(Arr.isReadonlyArrayNonEmpty(missing), {
+    onTrue: () => Effect.fail(`${missing.length} page(s) could not be archived`),
+    onFalse: () => Console.log(`archived ${found.length} page(s)`),
+  });
+});
+
 const directoryArgument = Argument.String("directory").pipe(
   Argument.withDescription("Repository to read (default: .)"),
   Argument.withDefault("."),
@@ -104,13 +127,24 @@ const intentCommand = Command.make(
   (input) => intent(input.directory),
 );
 
+const archiveCommand = Command.make("archive", { directory: directoryArgument }, (input) =>
+  archive(input.directory),
+);
+
 const command = Command.make("mdlct").pipe(
-  Command.withSubcommands([checkCommand, auditCommand, auditRulesCommand, intentCommand]),
+  Command.withSubcommands([
+    checkCommand,
+    archiveCommand,
+    auditCommand,
+    auditRulesCommand,
+    intentCommand,
+  ]),
 );
 
 /** @internal */
 export const runCli = (): void => {
-  runMainWith({ serviceName: "mdlct", services: Digest.layerWebCrypto })(
-    Command.run(command, { version: manifest.version }),
-  );
+  runMainWith({
+    serviceName: "mdlct",
+    services: Layer.mergeAll(Digest.layerWebCrypto, WaybackClient),
+  })(Command.run(command, { version: manifest.version }));
 };
