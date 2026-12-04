@@ -191,7 +191,7 @@ export const checkSkillReferences = Effect.fn("checkSkillReferences")(
       skills,
       Arr.flatMap((skill) => ownerProblems(skill, qualified)),
     );
-    const hub = Arr.findFirst(skills, ({ frontmatter }) => isIndexSkill(frontmatter));
+    const hub = Arr.findFirst(skills, ({ file }) => isIndexSkill(file));
     const hubbed = yield* Option.match(hub, {
       onNone: () => Effect.succeed<readonly Problem[]>([]),
       onSome: (found) => referencesFrom(found, skills),

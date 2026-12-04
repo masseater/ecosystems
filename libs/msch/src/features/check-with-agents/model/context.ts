@@ -68,7 +68,7 @@ const summaryOf = ({ name, text }: Document): SkillSummary =>
       onSome: (frontmatter) => ({
         name,
         description: descriptionOf(frontmatter.fields),
-        index: isIndexSkill(frontmatter),
+        index: isIndexSkill(name),
       }),
     }),
   );

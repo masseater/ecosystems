@@ -45,8 +45,8 @@ const indexNameAt = Effect.fn("indexNameAt")(function* indexNameAt(root: string,
   const source = yield* files.readFile(files.join(root, file));
   return pipe(
     source,
+    Option.filter(() => isIndexSkill(file)),
     Option.flatMap(splitFrontmatter),
-    Option.filter(isIndexSkill),
     Option.flatMap(nameOf),
   );
 });
