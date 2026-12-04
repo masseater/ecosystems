@@ -1,0 +1,5 @@
+[
+  { "rule": "frontmatter", "file": "skills/extra-field/SKILL.md", "line": 1 },
+  { "rule": "frontmatter", "file": "skills/no-frontmatter/SKILL.md", "line": 1 },
+  { "rule": "name-matches-directory", "file": "skills/wrong-name/SKILL.md", "line": 1 }
+]

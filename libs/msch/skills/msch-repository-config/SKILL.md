@@ -87,7 +87,9 @@ Every check skips generated files, `**/fixtures/**` and `**/upstream/**`, and no
 Fixtures are the inputs of a checker's tests, and upstream holds code copied from another project.
 No option turns a rule off, lowers it to a warning, changes its preset options or takes a file out.
 The `disabled-rule` check of `msch` resolves `vite.config.ts` and compares it with what `repositoryConfig` builds.
-It reports each difference in lint, textlint, y8, h56m and the msch tasks.
+It reports each difference in lint, textlint, y8, h56m, commitlint, fu4, fmt, staged and the msch tasks, each section of wism, dependencyRules and test that is left out, and each command of msch's git hooks that a hook no longer runs.
+A hook may wrap a command, such as `vp exec lap staged -- vp staged`, or run a task whose dependencies include it, such as `vp run ci` for `vp run verify`.
+The `renovate-msch-preset` check reports a repository without a Renovate config, and a config whose `extends` leaves out the msch preset or does not put the vite-plus-adopt preset after it.
 It also reports each config file that a tool would read from outside `vite.config.ts`.
 The `suppression` check reports each comment that turns a check off, such as `oxlint-disable` or `@ts-expect-error`.
 When a check reports something that is right, fix the code or text. When the check is wrong, fix the check in msch.
@@ -111,13 +113,14 @@ With `usage`, the `check` and `msch` tasks run with `USAGE_METER_SPOOL` set. The
 
 msch names no owner and has no setting for one. It reads these from the repository it runs in.
 
-| Fact                            | Read from                                                                                                                            |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| The owner                       | `git remote get-url origin`. A source of the `skills` section that the same owner holds must install with `skills: "all"`            |
-| The scope of published packages | The scope most published packages of the repository use. A published package outside it is reported                                  |
-| The repository's own plugins    | `.claude-plugin/marketplace.json`. When `.claude/settings.json` knows that marketplace from this repository, it enables every plugin |
-| The index skill                 | The installed skill whose frontmatter has `metadata.role: index`. Only that skill may name other skills                              |
-| The Renovate presets            | The `repository` field of the installed msch and vite-plus-adopt                                                                     |
+| Fact                                  | Read from                                                                                                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The owner                             | `git remote get-url origin`. A source of the `skills` section that the same owner holds must install with `skills: "all"`                                                              |
+| The scope of published packages       | The scope most published packages of the repository use. A published package outside it is reported                                                                                    |
+| The repository's own plugins          | `.claude-plugin/marketplace.json`. When `.claude/settings.json` knows that marketplace from this repository, it enables every plugin                                                   |
+| A plugin's plugin.json and hooks file | The default export of the plugin's `plugin.ts`, made with `definePlugin` of `@r_masseater/cc-effect-hooks`, and the name and description of its `package.json`. msch writes both files |
+| The index skill                       | The installed skill whose frontmatter has `metadata.role: index`. Only that skill may name other skills                                                                                |
+| The Renovate presets                  | The `repository` field of the installed msch and vite-plus-adopt                                                                                                                       |
 
 Packages publish to the public npm registry, and installs go through Takumi Guard (`https://npm.flatt.tech/`).
 `msch publish` talks to no credential service. It publishes with the `NODE_AUTH_TOKEN` of the job, and tags with `GITHUB_APP_TOKEN` when the job has one.

@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { Effect, FileSystem, Path } from "effect";
+import { Effect, FileSystem, Path, String as Str } from "effect";
 import { expect } from "vite-plus/test";
 
 import { expandDirectories } from "./expand-directories.ts";
@@ -46,6 +46,20 @@ const listsOnePackageOnceAcrossLinks = Effect.gen(function* listsOnePackageOnceA
   expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
 }).pipe(Effect.scoped);
 
+const expandsPatternAboveWorkingDirectory = Effect.gen(
+  function* expandsPatternAboveWorkingDirectory() {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const root = yield* tempRoot;
+    const real = yield* fileSystem.realPath(root);
+    const relative = path.relative(process.cwd(), `${real}/scope`);
+    const found = yield* expandDirectories([`${relative}/*`]);
+
+    expect(Str.startsWith("..")(relative)).toBe(true);
+    expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
+  },
+).pipe(Effect.scoped);
+
 const dropsDuplicates = Effect.gen(function* dropsDuplicates() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/a`, `${root}/scope/*`]);
@@ -64,6 +78,11 @@ layer(nodeServices)("expandDirectories", (it) => {
   it.effect(
     "keeps a pattern that matches nothing so the read reports it",
     () => keepsUnmatchedPattern,
+  );
+
+  it.effect(
+    "expands a pattern that climbs above the working directory",
+    () => expandsPatternAboveWorkingDirectory,
   );
 
   it.effect("lists a directory once", () => dropsDuplicates);

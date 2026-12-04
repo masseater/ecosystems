@@ -1,14 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
-    "security:minimumReleaseAgeNpm",
-    ":semanticCommits",
     "github>masseater/ecosystems//libs/msch/renovate",
     "github>masseater/ecosystems//libs/vite-plus-adopt/renovate"
   ],
-  "configMigration": true,
-  "minimumReleaseAge": "3 days",
   "packageRules": [
     {
       "description": "Renovate 自身では自動マージしない。PR はほかの PR と同じく merge queue（credentials.masseater.dev）が入れる。queue は main の verify が赤い間は bot の PR を止め、入れた PR を赤を起こす通知に載せる。Renovate が GitHub の自動マージで入れると、この 2 つを素通りして、赤い main に次の更新が重なる。",
@@ -16,86 +11,9 @@
       "automerge": false
     },
     {
-      "description": "vite-plus は oxlint と tsrs の版を固定し（tsrs はルートの devDependencies にも入れてあり、oxlint と同時に上げる）、@effect/tsgo は対応している版の oxlint と oxlint-tsgolint にしかパッチを当てられない。合わないと prepare が落ちて vp install が失敗する。vite-plus は vitest の版も固定し、@vitest/* だけが上がると vitest が 2 つ入って @effect/vitest のテストが suite を見つけられずに落ちる (#1479)。組で上げ、up-to-date の install が通ったときだけマージする。@effect/tsgo は tsrs や oxlint より後に対応版を出すので、日次の全体の PR に入れると、合う版がそろうまで全体が止まる。全体の PR から分ける。",
-      "matchPackageNames": [
-        "vite-plus",
-        "oxlint",
-        "@oxlint/plugins",
-        "oxlint-tsgolint",
-        "oxlint-plugin-eslint",
-        "tsrs",
-        "@effect/tsgo",
-        "vitest",
-        "@vitest/**"
-      ],
-      "groupName": "oxlint and effect-tsgo"
-    },
-    {
       "description": "公開ライブラリの engines.node は対応する下限を範囲で書く。Renovate が現在の版に固定すると、その版でしか動かない宣言になる。更新しない。",
       "matchDepTypes": ["engines"],
       "enabled": false
-    },
-    {
-      "description": "patches/ の crate はルートの Cargo.lock で解決される。Renovate は写しの Cargo.toml と写し自身の Cargo.lock だけを上げ、ルートの Cargo.lock と食い違って cargo の --locked が落ちる (#1283, #1284, #1289)。更新しない。",
-      "matchFileNames": ["patches/**"],
-      "enabled": false
-    },
-    {
-      "description": "テストの fixtures は外部ツールの出力と突き合わせる写しで、版を上げると記録した結果と食い違う (#1399, #1401, #1405, #1406)。更新しない。",
-      "matchFileNames": ["**/fixtures/**"],
-      "enabled": false
-    },
-    {
-      "matchDepTypes": ["pnpm-workspace.overrides"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["masseater/ecosystems"],
-      "enabled": false
-    },
-    {
-      "description": "公開日時の無い種類の更新は待機期間を判定できず、掛けると止まったままになるので外す。",
-      "matchUpdateTypes": [
-        "lockFileMaintenance",
-        "replacement",
-        "pin",
-        "bump",
-        "lockfileUpdate",
-        "rollback"
-      ],
-      "minimumReleaseAge": null
-    },
-    {
-      "description": "公開日時を返さないデータソースは待機期間を判定できず、掛けると止まったままになるので外す。",
-      "matchDatasources": ["git-refs"],
-      "minimumReleaseAge": null
-    },
-    {
-      "description": "持ち主自身のリポジトリは待たせない。",
-      "matchDepNames": ["masseater/**"],
-      "minimumReleaseAge": null
     }
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/(^|/)buf\\.gen\\.yaml$/"],
-      "matchStrings": ["remote: buf\\.build/bufbuild/es:v(?<currentValue>[0-9.]+)"],
-      "depNameTemplate": "@bufbuild/protoc-gen-es",
-      "datasourceTemplate": "npm"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": [
-        "uses: (?<depName>masseater/ecosystems)/\\.github/shared-actions/[a-z-]+@(?<currentDigest>[0-9a-f]{40})"
-      ],
-      "currentValueTemplate": "main",
-      "datasourceTemplate": "git-refs",
-      "packageNameTemplate": "https://github.com/{{{depName}}}"
-    }
-  ],
-  "rollbackPrs": false
+  ]
 }
