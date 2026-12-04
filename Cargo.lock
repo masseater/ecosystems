@@ -3859,8 +3859,6 @@ dependencies = [
 [[package]]
 name = "lindera-dictionary"
 version = "7.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e1d5a8d1ba54341270352eb50760492573a70df405e591169b298df49b5e8e3c"
 dependencies = [
  "anyhow",
  "byteorder",
@@ -6224,7 +6222,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.21.7",
  "encoding_rs_io",
  "granit-parser 1.3.0",
  "nohash-hasher",
@@ -7313,7 +7311,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -9183,15 +9181,3 @@ dependencies = [
  "syn 3.0.10",
  "winnow 1.0.5",
 ]
-
-[[patch.unused]]
-name = "lindera-dictionary"
-version = "7.1.0"
-
-[[patch.unused]]
-name = "proc-macro-crate"
-version = "2.0.2"
-
-[[patch.unused]]
-name = "tauri-macros"
-version = "2.7.6"
