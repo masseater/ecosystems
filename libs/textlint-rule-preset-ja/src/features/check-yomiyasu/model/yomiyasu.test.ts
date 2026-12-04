@@ -35,4 +35,24 @@ describe("findingsOf", () => {
       expect(rulesOf(filePath)).toContain("excess_list");
     },
   );
+
+  test("does not count a list of nothing but links, such as the sources of a skill", () => {
+    const sources = Arr.join(
+      Arr.makeBy(
+        LIST_ITEMS,
+        (index) =>
+          `- <https://web.archive.org/web/20260101000000/https://example.com/articles/${index}/a-long-title>`,
+      ),
+      "\n",
+    );
+    const prose = Arr.join(
+      Arr.makeBy(LIST_ITEMS, () => "アプリの画面を作るときに、利用者が迷わない配置を選ぶ。"),
+      "",
+    );
+    const text = `# 画面\n\n${prose}\n\n## 出典\n\n${sources}\n`;
+
+    expect(Arr.map(findingsOf("docs/design.md")(text), (finding) => finding.rule)).not.toContain(
+      "excess_list",
+    );
+  });
 });
