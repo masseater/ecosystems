@@ -22,9 +22,6 @@ use crate::error::LinderaErrorKind;
 
 mod published_file;
 
-/// Trusts the platform's certificate store (and `SSL_CERT_FILE`) instead of
-/// only the bundled webpki roots, so downloads work behind a TLS-inspecting
-/// proxy.
 fn platform_tls() -> TlsConfig {
     TlsConfig::builder()
         .root_certs(RootCerts::PlatformVerifier)

@@ -177,7 +177,7 @@ jobs:
         with:
           rust-cache: "false"
           sccache: "true"
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
       - run: vp exec msch publish consumers "$DIRECTORY"
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
@@ -213,7 +213,7 @@ jobs:
           pattern: native@*
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/native/release
           merge-multiple: true
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
         with:
           only: npm
       - run: vp exec msch publish npm "$DIRECTORY"
@@ -246,7 +246,7 @@ jobs:
           pattern: release@*
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/release-assets
           merge-multiple: true
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
       - id: release
         run: vp exec msch publish release "$DIRECTORY"
         env:
@@ -266,7 +266,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/wake@0f6771bdef4f75abbdb99d685707ba074ca9eb3a
+      - uses: masseater/ecosystems/.github/shared-actions/wake@e9053914e175d2a13c8342504fd4d7c57d344770
 
   ci-telemetry:
     needs: [plan, native, build, check, consumers, npm, release, wake]
@@ -276,6 +276,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e354a42e49695c00757eff727b9cdde108d06657
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e9053914e175d2a13c8342504fd4d7c57d344770
         with:
           github-token: ${{ github.token }}
