@@ -1,4 +1,4 @@
-import { Array as Arr, Equal, Option, Predicate, Record as Rec, pipe } from "effect";
+import { Array as Arr, Equal, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
 import { TASK_NAMES } from "#/entities/workspace/index.ts";
 import { decisionTestRules, lint as preset } from "#/features/define-lint-preset/index.ts";
@@ -17,6 +17,14 @@ export interface FinalConfig {
   readonly y8?: unknown;
   readonly run?: unknown;
   readonly h56m?: unknown;
+  readonly commitlint?: unknown;
+  readonly fu4?: unknown;
+  readonly staged?: unknown;
+  readonly fmt?: unknown;
+  readonly gitHooks?: unknown;
+  readonly wism?: unknown;
+  readonly dependencyRules?: unknown;
+  readonly test?: unknown;
 }
 
 export interface ExpectedText {
@@ -37,7 +45,11 @@ export interface Expectations {
   readonly verifyTasks: readonly string[];
   readonly ciTasks: readonly string[];
   readonly secrets: unknown;
+  readonly fixed: Readonly<Record<FixedSection, unknown>>;
+  readonly gitHooks: Readonly<Record<string, readonly string[]>>;
 }
+
+export type FixedSection = "commitlint" | "fu4" | "staged" | "fmt";
 
 type Section = Readonly<Record<string, unknown>>;
 type Weakenings = (value: unknown) => readonly Weakening[];
@@ -270,6 +282,76 @@ const secretWeakenings = (h56m: unknown, expected: unknown): readonly Weakening[
       "h56m differs from what secretsOf builds. Findings and files are not taken out of the secret scan in a repository that uses msch: remove the value, or fix the scan in msch when the value is public.",
   });
 
+const fixedWeakenings = (config: FinalConfig, expected: Expectations): readonly Weakening[] =>
+  pipe(
+    Rec.toEntries(expected.fixed),
+    Arr.filter(([section, built]) => !Equal.equals(config[section], built)),
+    Arr.map(([section]): Weakening => ({
+      anchor: section,
+      message: `${section} differs from what repositoryConfig builds, so msch's ${section} settings do not apply. Leave the ${section} section as repositoryConfig builds it.`,
+    })),
+  );
+
+const builtSections = ["wism", "dependencyRules", "test"] as const;
+
+const missingSections = (config: FinalConfig): readonly Weakening[] =>
+  pipe(
+    builtSections,
+    Arr.filter((section) => Predicate.isUndefined(config[section])),
+    Arr.map((section): Weakening => ({
+      anchor: "defineConfig",
+      message: `vite.config.ts has no ${section} section, so the checks msch builds into it do not run. Spread repositoryConfig from @r_masseater/msch/config into defineConfig.`,
+    })),
+  );
+
+const RUN_PREFIX = "vp run ";
+
+const tasksRunBy =
+  (tasks: Section) =>
+  (command: string): readonly string[] => {
+    const named = Str.slice(RUN_PREFIX.length)(command);
+    const dependsOn = listOf(sectionOf(tasks[named])["dependsOn"]);
+    return [named, ...pipe(dependsOn, Arr.filter(Predicate.isString))];
+  };
+
+const runCommandOf = (command: string): Option.Option<string> =>
+  pipe(
+    Str.lastIndexOf(RUN_PREFIX)(command),
+    Option.map((index) => Str.slice(index)(command)),
+  );
+
+const covers =
+  (tasks: Section) =>
+  (built: string) =>
+  (command: unknown): boolean =>
+    Predicate.isString(command) &&
+    (Str.endsWith(built)(command) ||
+      (Str.startsWith(RUN_PREFIX)(built) &&
+        pipe(
+          runCommandOf(command),
+          Option.exists((run) =>
+            Arr.contains(tasksRunBy(tasks)(run), Str.slice(RUN_PREFIX.length)(built)),
+          ),
+        )));
+
+const hookWeakenings = (config: FinalConfig, expected: Expectations): readonly Weakening[] => {
+  const hooks = sectionOf(config.gitHooks);
+  const tasks = sectionOf(sectionOf(config.run)["tasks"]);
+  return pipe(
+    Rec.toEntries(expected.gitHooks),
+    Arr.flatMap(([hook, commands]) =>
+      pipe(
+        commands,
+        Arr.filter((built) => !Arr.some(listOf(hooks[hook]), covers(tasks)(built))),
+        Arr.map((built): Weakening => ({
+          anchor: "gitHooks",
+          message: `The ${hook} hook does not run \`${built}\`, which msch puts there. Add commands to a hook or wrap them, but keep the ones repositoryConfig builds.`,
+        })),
+      ),
+    ),
+  );
+};
+
 /** @internal */
 export const weakeningsOf =
   (expected: Expectations) =>
@@ -279,4 +361,7 @@ export const weakeningsOf =
     ...markdownWeakenings(expected.markdown)(config.y8),
     ...taskWeakenings(config.run, expected),
     ...secretWeakenings(config.h56m, expected.secrets),
+    ...fixedWeakenings(config, expected),
+    ...missingSections(config),
+    ...hookWeakenings(config, expected),
   ];
