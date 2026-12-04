@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/mdlct",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Checks agent skills (SKILL.md) against the mdlct dialect: frontmatter with only name and description, skill references written as <skill:package#skill>, fixed section headings, and links pinned to a commit or an archived copy.",
   "keywords": [
     "agent-skills",
