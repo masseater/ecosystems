@@ -3,5 +3,6 @@
   { "rule": "link-target", "file": "skills/broken/SKILL.md", "line": 9 },
   { "rule": "unpinned-url", "file": "skills/broken/SKILL.md", "line": 10 },
   { "rule": "unpinned-url", "file": "skills/broken/SKILL.md", "line": 11 },
-  { "rule": "unarchived-url", "file": "skills/broken/SKILL.md", "line": 12 }
+  { "rule": "unarchived-url", "file": "skills/broken/SKILL.md", "line": 12 },
+  { "rule": "unpinned-url", "file": "skills/broken/SKILL.md", "line": 14 }
 ]
