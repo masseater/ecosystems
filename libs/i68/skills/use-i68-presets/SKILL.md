@@ -4,16 +4,6 @@ description: >
   Use when choosing which @r_masseater/i68/presets presets a project extends, setting their
   options, explaining a pop/, harmony/, classical/, progressions/ or bach/ finding in plain words, or adding a preset
   for another style of writing music.
-metadata:
-  type: core
-  library: "@r_masseater/i68"
-sources:
-  - src/app/presets.ts
-  - src/app/presets/features/check-pop/model/preset.ts
-  - src/app/presets/features/check-harmony/model/preset.ts
-  - src/app/presets/features/check-classical/model/preset.ts
-  - src/app/presets/features/check-progressions/model/preset.ts
-  - src/app/presets/features/check-style/model/preset.ts
 ---
 
 # use-i68-presets
@@ -54,3 +44,5 @@ Every report has a `detail` with the fix. When the person does not know music th
 ## Add a style
 
 Put a new style in `src/app/presets/features/check-<style>/` with its own plugin and preset function. Export both from `src/app/index.ts`. Do not add options to an existing preset to change its style.
+
+This skill describes [`src/app/presets.ts`](../../src/app/presets.ts), [`src/app/presets/features/check-pop/model/preset.ts`](../../src/app/presets/features/check-pop/model/preset.ts), [`src/app/presets/features/check-harmony/model/preset.ts`](../../src/app/presets/features/check-harmony/model/preset.ts), [`src/app/presets/features/check-classical/model/preset.ts`](../../src/app/presets/features/check-classical/model/preset.ts), [`src/app/presets/features/check-progressions/model/preset.ts`](../../src/app/presets/features/check-progressions/model/preset.ts) and [`src/app/presets/features/check-style/model/preset.ts`](../../src/app/presets/features/check-style/model/preset.ts).

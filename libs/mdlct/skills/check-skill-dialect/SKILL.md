@@ -4,12 +4,6 @@ description: >
   Use when a repository checks its agent skills (SKILL.md) with mdlct, when mdlct check reports a
   problem, or when writing a skill that must follow the mdlct dialect: skill references, the
   prerequisites and sources sections, and links pinned to a commit or an archived copy.
-metadata:
-  type: core
-  library: "@r_masseater/mdlct"
-sources:
-  - fixtures/**
-  - src/features/**
 ---
 
 # check-skill-dialect
@@ -39,7 +33,7 @@ Each line is `<file>:<line> <rule> <what to change>`.
 
 ## Learn the dialect
 
-The examples in the package's `fixtures/` directory are the specification. `fixtures/valid` follows every rule, and every other directory lists in `expected.json` what `mdlct check` reports for it.
+The examples in the package's [`fixtures/`](../../fixtures) directory are the specification. [`fixtures/valid`](../../fixtures/valid) follows every rule, and every other directory lists in `expected.json` what `mdlct check` reports for it. The rules are in [`src/features/check-skills`](../../src/features/check-skills).
 
 ## Audit what the check cannot see
 

@@ -5,13 +5,6 @@ description: >
   reports: yomiyasu findings on hard-to-read Japanese written by AI, no-taigendome findings on
   sentences that end in a noun after a comma, and no-ni-aru-file findings on 「〜は [file] にある」. Covers turning a rule off and disabling it for one
   passage.
-metadata:
-  type: core
-  library: "@r_masseater/textlint-rule-preset-ja"
-sources:
-  - src/app/index.ts
-  - src/features/**
-  - upstream/lint.ts
 ---
 
 # check-japanese-writing
@@ -68,3 +61,5 @@ Quoted text that must stay as written.
 - `yomiyasu`: the message names the pattern. Rewrite the sentence so it keeps its meaning and conditions without that pattern.
 
 In a README, `yomiyasu` skips the check on long lists, because a manual is often a list.
+
+This skill describes [`src/app/index.ts`](../../src/app/index.ts), [`src/features`](../../src/features) and [`upstream/lint.ts`](../../upstream/lint.ts).

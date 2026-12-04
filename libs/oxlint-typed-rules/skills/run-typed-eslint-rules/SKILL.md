@@ -6,14 +6,6 @@ description: >
   Drizzle, Remotion and ESLint React plugins, wrapping another typed ESLint plugin with typedRules,
   writing a typed rule with withTypeInformation, and choosing between this package and
   tsgolint.
-metadata:
-  type: core
-  library: "@r_masseater/oxlint-typed-rules"
-sources:
-  - src/app/**
-  - src/entities/typed-rule/**
-  - src/shared/lib/program.ts
-  - README.md
 ---
 
 # run-typed-eslint-rules
@@ -111,3 +103,5 @@ Running both builds type information twice, so memory grows by that much.
 
 A file that no `tsconfig.json` includes gets no program, so the rule reports nothing for it.
 ESLint configs do not load as they are. Turn the rules on in the oxlint config.
+
+This skill describes [`src/app`](../../src/app), [`src/entities/typed-rule`](../../src/entities/typed-rule), [`src/shared/lib/program.ts`](../../src/shared/lib/program.ts) and [`README.md`](../../README.md).

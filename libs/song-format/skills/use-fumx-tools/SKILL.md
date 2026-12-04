@@ -5,13 +5,6 @@ description: >
   plugin, the TypeScript content mapper, song-report for keys, chords and repeated bars,
   midi-to-fumx for converting a MIDI file with a check against the original, and the language
   server.
-metadata:
-  type: core
-  library: "@r_masseater/song-format"
-sources:
-  - src/**
-  - bin/**
-  - README.md
 ---
 
 # use-fumx-tools
@@ -62,3 +55,5 @@ The command writes `song.fumx`, reads it back, and compares it with the events o
 Wrong: add only the Vite plugin. The build works, but the editor reports that the module has no declaration.
 
 Correct: add the plugin and the `contentMappers` entry, and set `allowArbitraryExtensions`.
+
+This skill describes [`src`](../../src), [`bin`](../../bin) and [`README.md`](../../README.md).

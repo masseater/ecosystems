@@ -82,3 +82,6 @@ export const lineOf = (document: SkillDocument, node: Positioned): number =>
     Option.map((position) => position.start.line),
     Option.getOrElse(() => FRONTMATTER_LINE),
   ) + document.bodyOffset;
+
+/** @internal */
+export const bodyTextOf = (text: string): string => splitText(text).body;

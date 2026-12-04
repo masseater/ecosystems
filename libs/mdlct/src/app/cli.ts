@@ -9,6 +9,7 @@ import { auditFixtures, auditRepository } from "#/features/audit-skills/index.ts
 import type { AuditFinding } from "#/features/audit-skills/index.ts";
 import { checkRepository } from "#/features/check-skills/index.ts";
 import type { Finding } from "#/features/check-skills/index.ts";
+import { generateIntent } from "#/features/generate-intent/index.ts";
 
 const DEFAULT_CACHE = "node_modules/.cache/mdlct-audit";
 const AUDIT_FIXTURES = new URL(
@@ -63,6 +64,12 @@ const auditRules = Effect.fn("auditRules")(function* auditRules(cache: string) {
   });
 });
 
+const intent = Effect.fn("intent")(function* intent(directory: string) {
+  const path = yield* Path.Path;
+  const written = yield* generateIntent(path.resolve(directory));
+  yield* Console.log(`wrote the Intent frontmatter of ${written.length} skill(s)`);
+});
+
 const directoryArgument = Argument.String("directory").pipe(
   Argument.withDescription("Repository to read (default: .)"),
   Argument.withDefault("."),
@@ -87,8 +94,18 @@ const auditRulesCommand = Command.make("audit-rules", { cache: cacheFlag }, (inp
   auditRules(input.cache),
 );
 
+const intentCommand = Command.make(
+  "intent",
+  {
+    directory: Argument.String("directory").pipe(
+      Argument.withDescription("Packed package whose skills get the Intent frontmatter"),
+    ),
+  },
+  (input) => intent(input.directory),
+);
+
 const command = Command.make("mdlct").pipe(
-  Command.withSubcommands([checkCommand, auditCommand, auditRulesCommand]),
+  Command.withSubcommands([checkCommand, auditCommand, auditRulesCommand, intentCommand]),
 );
 
 /** @internal */
