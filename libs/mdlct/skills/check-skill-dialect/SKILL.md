@@ -33,7 +33,7 @@ Each line is `<file>:<line> <rule> <what to change>`.
 
 ## Learn the dialect
 
-The examples in the package's [`fixtures/`](../../fixtures) directory are the specification. [`fixtures/valid`](../../fixtures/valid) follows every rule, and every other directory lists in `expected.json` what `mdlct check` reports for it. The rules are in [`src/features/check-skills`](../../src/features/check-skills).
+The examples in the package's `fixtures/` directory are the specification. `fixtures/valid` follows every rule, and every other directory lists in `expected.json` what `mdlct check` reports for it. The rules are in [`src/features/check-skills`](../../src/features/check-skills).
 
 ## Audit what the check cannot see
 

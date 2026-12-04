@@ -62,4 +62,4 @@ Quoted text that must stay as written.
 
 In a README, `yomiyasu` skips the check on long lists, because a manual is often a list.
 
-This skill describes [`src/app/index.ts`](../../src/app/index.ts), [`src/features`](../../src/features) and [`upstream/lint.ts`](../../upstream/lint.ts).
+This skill describes [`src/app/index.ts`](../../src/app/index.ts) and [`src/features`](../../src/features).

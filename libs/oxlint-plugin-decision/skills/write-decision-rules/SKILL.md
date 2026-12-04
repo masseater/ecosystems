@@ -223,4 +223,4 @@ Asking whether a function is named well reports the well-named functions. With t
 2. If nothing is reported, run once with `OXLINT_DECISION_EXPLAIN=1` and check stderr. A missing match means the target, `select` or `context: { scope: "comment" }` excluded it. An `error` line means the key, timeout or API failed. A low probability means the question or cutoff needs tuning (see [tuning rules](references/tuning.md)).
 3. If the plugin fails to load, fix the rule or setting the thrown error names; do not remove validation.
 
-This skill describes [`src`](../../src), [`README.md`](../../README.md), [`fixtures/example`](../../fixtures/example), [`src/app/skill-write-decision-rules.task.md`](../../src/app/skill-write-decision-rules.task.md) and [`src/app/skill-write-decision-rules.test.ts`](../../src/app/skill-write-decision-rules.test.ts).
+This skill describes [`src`](../../src), [`README.md`](../../README.md), [`src/app/skill-write-decision-rules.task.md`](../../src/app/skill-write-decision-rules.task.md) and [`src/app/skill-write-decision-rules.test.ts`](../../src/app/skill-write-decision-rules.test.ts).
