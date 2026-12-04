@@ -4,12 +4,6 @@ description: >
   Use when setting up @r_masseater/fu4 in vite.config.ts, running it on GitHub Actions
   workflows, actions, Dependabot or pre-commit configs, or writing a rule or plugin for it.
   Covers extends, rules, settings, overrides, ignores, the CLI and the rule API.
-metadata:
-  type: core
-  library: "@r_masseater/fu4"
-sources:
-  - src/app/index.ts
-  - src/shared/config/types.ts
 ---
 
 # lint-workflows
@@ -73,3 +67,5 @@ The `@r_masseater/fu4/rules` subpath holds what the official presets use to read
 `uses:` and `run:`), `workflowRule` writes a rule as a visitor over it, and `keysOf`, `pairsOf`,
 `textOf` and `valueAt` read plain YAML nodes. Use them in a plugin instead of walking the tree by
 hand.
+
+This skill describes [`src/app/index.ts`](../../src/app/index.ts) and [`src/shared/config/types.ts`](../../src/shared/config/types.ts).

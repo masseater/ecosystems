@@ -137,8 +137,12 @@ const installedKeys = Effect.fn("installedKeys")(function* installedKeys(
   return pipe(found, Arr.map(keyOf));
 });
 
-const isSkillFile = (file: string): boolean =>
-  pipe(segmentsOf(file), Arr.last, Option.contains(SKILL_FILE));
+const FIXTURES = "fixtures";
+
+const isSkillFile = (file: string): boolean => {
+  const segments = segmentsOf(file);
+  return pipe(segments, Arr.last, Option.contains(SKILL_FILE)) && !Arr.contains(segments, FIXTURES);
+};
 
 /** @internal */
 export const readRepository = Effect.fn("readRepository")(function* readRepository(root: string) {

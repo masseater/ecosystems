@@ -4,13 +4,6 @@ description: >
   Use when an Alchemy stack must be named after its app and every Cloudflare resource in it must
   start with the app name, with @r_masseater/masseater-utils/app-name: appNamed, APP_NAME in
   app-name.ts, and yielding requireAppPrefix at the end of the stack.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-  library_version: 0.1.9
-sources:
-  - src/app/app-name.ts
-  - src/features/name-app/**
 ---
 
 # name-stack-resources
@@ -58,3 +51,5 @@ export default Stack(
 - A resource that declares no `name` is not checked, because Alchemy derives its name from the stack name.
 
 When any resource is off, `requireAppPrefix` stops the deploy with an error that lists every offender.
+
+This skill describes [`src/app/app-name.ts`](../../src/app/app-name.ts) and [`src/features/name-app`](../../src/features/name-app).

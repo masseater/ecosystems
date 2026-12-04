@@ -4,14 +4,6 @@ description: >
   Use when an Effect program must run as a Node.js entry point with the Node services, an HTTP
   client and OTLP tracing provided: runMain, runMainWith, and whileParentAlive for a child
   process that must stop when its parent exits.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/node-main*
-  - src/features/run-main/**
-  - src/features/watch-parent/**
-  - README.md
 ---
 
 # run-effect-main
@@ -80,3 +72,5 @@ runMain("my-tool")(program);
 ```
 
 The direct call has no tracing and none of the services the program expects.
+
+This skill describes [`src/app`](../../src/app), [`src/features/run-main`](../../src/features/run-main), [`src/features/watch-parent`](../../src/features/watch-parent) and [`README.md`](../../README.md).

@@ -4,13 +4,6 @@ description: >
   Use when a Vitest test must prove which OpenTelemetry spans, logs or metrics the code under test
   really exported: the otlp() plugin, waitForSpans, waitForLogs, waitForMetrics, clearTelemetry,
   the semconv check with Weaver, and tailWorker for Cloudflare Workers under Miniflare.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/vitest-otlp*
-  - src/features/receive-otlp/**
-  - README.md
 ---
 
 # assert-exported-telemetry
@@ -129,3 +122,5 @@ test("caching writes to KV", () =>
 - Asserting right after the code runs without `waitFor*`. Batch processors export later, so read through `waitFor*` or shut the SDK down first.
 - Sharing received telemetry between tests. Call `clearTelemetry` in `beforeEach` when tests check counts.
 - Mocking the exporter instead. That proves nothing about what leaves the process.
+
+This skill describes [`src/app`](../../src/app), [`src/features/receive-otlp`](../../src/features/receive-otlp) and [`README.md`](../../README.md).

@@ -4,15 +4,6 @@ description: >
   Use when a Claude Code plugin hook or script must read JSON it did not write, such as a hook
   payload on stdin or a settings file: runHook, runHookWith, readHookInput, writeHookOutput and blockHook for a
   hook written with Effect, and parseJson and isRecord for plain code.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/plugin-kit*
-  - src/features/run-main/model/hook-io.ts
-  - src/features/run-main/model/run-hook.ts
-  - src/shared/lib/record.ts
-  - README.md
 ---
 
 # read-hook-input
@@ -70,3 +61,5 @@ if (parsed._tag === "Some" && isRecord(parsed.value)) {
 ```
 
 `parseJson` returns `{ _tag: "None" }` when the text is not JSON and never throws. `isRecord` is false for `null`, arrays and primitives, so check it before reading keys.
+
+This skill describes [`src/app`](../../src/app), [`src/features/run-main/model/hook-io.ts`](../../src/features/run-main/model/hook-io.ts), [`src/features/run-main/model/run-hook.ts`](../../src/features/run-main/model/run-hook.ts), [`src/shared/lib/record.ts`](../../src/shared/lib/record.ts) and [`README.md`](../../README.md).

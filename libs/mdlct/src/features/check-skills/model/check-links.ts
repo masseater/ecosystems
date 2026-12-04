@@ -8,7 +8,14 @@ import {
   pipe,
 } from "effect";
 
-import { isSkillUrl, keyOf, linksOf, parseSkillUrl } from "#/entities/skill/index.ts";
+import {
+  directoryOf,
+  isSkillUrl,
+  joinPath,
+  keyOf,
+  linksOf,
+  parseSkillUrl,
+} from "#/entities/skill/index.ts";
 import type {
   LinkTarget as Target,
   Repository,
@@ -27,9 +34,6 @@ const ARCHIVED = /^https:\/\/web\.archive\.org\/web\/\d{14}\/https?:\/\//u;
 const COMMIT = /^[0-9a-f]{40}$/u;
 const SUFFIX = /[?#].*$/u;
 const SEPARATOR = "/";
-const PARENT = "..";
-const CURRENT = ".";
-const LAST_SEGMENT = 1;
 const NONE: readonly Finding[] = [];
 
 type Report = (rule: RuleId, message: string) => Finding;
@@ -43,25 +47,6 @@ interface Place {
 const reporterOf =
   (skill: SkillFile, target: Target): Report =>
   (rule, message) => ({ rule, file: skill.file, line: target.line, message });
-
-const stepInto = (parts: readonly string[], part: string): readonly string[] =>
-  Match.value(part).pipe(
-    Match.when(PARENT, () => Arr.dropRight(parts, LAST_SEGMENT)),
-    Match.when(CURRENT, () => parts),
-    Match.when("", () => parts),
-    Match.orElse((name) => Arr.append(parts, name)),
-  );
-
-const joinPath = (directory: string, relative: string): string => {
-  let parts: readonly string[] = [];
-  for (const part of Str.split(SEPARATOR)(`${directory}${SEPARATOR}${relative}`)) {
-    parts = stepInto(parts, part);
-  }
-  return Arr.join(parts, SEPARATOR);
-};
-
-const directoryOf = (file: string): string =>
-  pipe(file, Str.split(SEPARATOR), Arr.dropRight(LAST_SEGMENT), Arr.join(SEPARATOR));
 
 const decoded = (path: string): string =>
   pipe(

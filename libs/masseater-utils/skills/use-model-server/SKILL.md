@@ -5,12 +5,6 @@ description: >
   search: the model-server subpath of @r_masseater/masseater-utils runs one resident process per user that every plugin shares,
   started on the first call and stopped when idle. Covers embed, warm, prepare, status and the
   EmbeddingGemma 2 prefixes.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/model-server*
-  - src/entities/embedding/model/text.ts
 ---
 
 # use-model-server
@@ -48,3 +42,5 @@ const score = dot(query, documents[0]);
 - Call `warm({})` from `SessionStart`. It returns at once and the server loads the model in the background.
 - In `UserPromptSubmit` or `PostToolUse`, pass a short `timeoutMillis` and fall back to something without the model when `embed` rejects. The first run of a machine installs the runtime and downloads the model, which takes minutes.
 - `status({})` says whether a server runs and which models it holds, without starting one.
+
+This skill describes [`src/app`](../../src/app) and [`src/entities/embedding/model/text.ts`](../../src/entities/embedding/model/text.ts).
