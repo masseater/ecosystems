@@ -4,14 +4,6 @@ description: >
   Use when TypeScript must import a file in a custom format with editor support: describing the
   mapping as segments (text, verbatim, alias, atom), producing ts-content-mapper output with
   mappedOutput, and loading the file as a module with the contentImport Vite plugin.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/entities/segment/**
-  - src/features/map-content/**
-  - src/features/import-content/**
-  - README.md
 ---
 
 # import-custom-format
@@ -74,3 +66,5 @@ Pass the request and the mapped result. Errors need a `fallback` text, so the se
 Wrong: write `<file>.d.my.ts` in `load` with the file system.
 
 Correct: return it as `declaration` and let the plugin write it only when it changed.
+
+This skill describes [`src/entities/segment`](../../src/entities/segment), [`src/features/map-content`](../../src/features/map-content), [`src/features/import-content`](../../src/features/import-content) and [`README.md`](../../README.md).

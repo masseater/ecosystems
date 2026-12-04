@@ -4,12 +4,6 @@ description: >
   Use when an npm package ships Intent-format agent skills (skills/**/SKILL.md) and people need
   documentation for the same content: intent-book builds a GitBook-style site from the skills so
   the agent documentation and the human documentation are one source.
-metadata:
-  type: core
-  library: "@r_masseater/intent-book"
-sources:
-  - src/features/**
-  - README.md
 ---
 
 # build-skill-docs-site
@@ -57,3 +51,5 @@ intent-book . --out book
 ```
 
 The output directory is deleted before each build. The tool refuses a non-empty directory it did not create, so an existing `docs/` is not overwritten, but the build fails.
+
+This skill describes [`src/features`](../../src/features) and [`README.md`](../../README.md).

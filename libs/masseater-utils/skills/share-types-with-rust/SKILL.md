@@ -7,21 +7,11 @@ description: >
   Rust with the effect2rs subpath of @r_masseater/masseater-utils from the app's own codegen
   command, the checkRust freshness and hand-written copy check, and the wire differences that stay
   between the two sides. Also use when codegen:check reports a stale file or a hand-written copy.
-metadata:
-  purpose: >
-    Keep one source of truth for every type that crosses the TypeScript and Rust boundary, so the
-    Rust side is always generated from Effect Schema and never drifts or gets copied by hand.
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/effect2rs*
-  - src/entities/rust-item/**
-  - src/features/check-rust/**
-  - src/features/render-rust/**
-  - effect2rs-conformance/**
 ---
 
 # share-types-with-rust
+
+This skill exists to keep one source of truth for every type that crosses the TypeScript and Rust boundary, so the Rust side is always generated from Effect Schema and never drifts or gets copied by hand.
 
 Effect Schema is the source of truth. Rust never declares a type that crosses the boundary. It imports the module that effect2rs generates.
 
@@ -88,3 +78,5 @@ specta needs its `serde_json` feature when a type contains `Schema.Unknown`.
 
 When a schema needs something effect2rs does not support, extend effect2rs instead of writing the type by hand.
 Add a case to its tests and to the conformance samples at the same time.
+
+This skill describes [`src/app`](../../src/app), [`src/entities/rust-item`](../../src/entities/rust-item), [`src/features/check-rust`](../../src/features/check-rust), [`src/features/render-rust`](../../src/features/render-rust) and [`effect2rs-conformance`](../../effect2rs-conformance).

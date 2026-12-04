@@ -5,18 +5,6 @@ description: >
   withWorkersTracing for Alchemy stacks, TanStack Start and Elysia middleware, running Effect
   programs so withSpan and fn become spans, browser spans and logs, runWorkersAi, traceSink and the
   workers-traces command that checks spans in CI.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-  library_version: 0.1.0
-sources:
-  - src/app/workers-tracing*
-  - src/features/sink-traces/**
-  - src/features/receive-browser/**
-  - src/entities/log/**
-  - src/entities/span/**
-  - bin/**
-  - README.md
 ---
 
 # trace-workers
@@ -149,3 +137,5 @@ The `workers-traces` command comes from the separate `@r_masseater/workers-traci
 - Calling `Effect.runPromise` in a Worker. The spans exist but are not attached to the request's trace.
 - Adding a tracer layer from `@effect/opentelemetry` as well. Workers already exports the trace, and a second exporter duplicates spans.
 - Expecting spans on the Workers Free plan. Traces are not kept there.
+
+This skill describes [`src/app`](../../src/app), [`src/features/sink-traces`](../../src/features/sink-traces), [`src/features/receive-browser`](../../src/features/receive-browser), [`src/entities/log`](../../src/entities/log), [`src/entities/span`](../../src/entities/span), [`bin`](../../bin) and [`README.md`](../../README.md).

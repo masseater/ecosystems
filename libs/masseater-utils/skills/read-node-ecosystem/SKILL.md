@@ -5,16 +5,6 @@ description: >
   pnpm-lock.yaml or the projects of a pnpm workspace, or find an installed package, as Effect
   values: PackageJson, decodePackageJson, readPackageJson, updatePackageJson, readWorkspaceManifest,
   lockedGraph, findWorkspaceProjects and findPackageJson.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/kestrion*
-  - src/entities/package-json/**
-  - src/features/find-node-package/**
-  - src/features/read-npm/**
-  - src/features/read-pnpm/**
-  - README.md
 ---
 
 # read-node-ecosystem
@@ -129,3 +119,5 @@ import { findPackageJson } from "@r_masseater/masseater-utils/kestrion/node";
 
 const file = findPackageJson("effect", import.meta.url);
 ```
+
+This skill describes [`src/app`](../../src/app), [`src/entities/package-json`](../../src/entities/package-json), [`src/features/find-node-package`](../../src/features/find-node-package), [`src/features/read-npm`](../../src/features/read-npm), [`src/features/read-pnpm`](../../src/features/read-pnpm) and [`README.md`](../../README.md).

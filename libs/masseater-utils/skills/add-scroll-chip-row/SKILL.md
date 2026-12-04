@@ -4,13 +4,6 @@ description: >
   Use when a React page shows a row of filter chips or tags that must scroll sideways instead of
   wrapping: ScrollChipRow of @r_masseater/masseater-utils/skerm, the stylesheet it needs, the aria attributes that
   mark the current chip, and the colors of its arrow buttons.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/skerm.*
-  - src/features/scroll-chip-row/**
-  - README.md
 ---
 
 # add-scroll-chip-row
@@ -57,3 +50,5 @@ Set `--skerm-surface`, `--skerm-on-surface`, `--skerm-border` and `--skerm-hover
 
 - Do not wrap the chips in your own `overflow-x` container. The row already scrolls, and a second scroller breaks the fade and the arrows.
 - Do not give a chip `aria-current="false"` to mean "not current" unless you want it ignored. The row skips `"false"`.
+
+This skill describes [`src/app`](../../src/app), [`src/features/scroll-chip-row`](../../src/features/scroll-chip-row) and [`README.md`](../../README.md).

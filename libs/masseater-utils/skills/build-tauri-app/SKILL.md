@@ -4,14 +4,6 @@ description: >
   Use when building or releasing a Tauri desktop app on @r_masseater/masseater-utils/desktop-shell: the Rust
   crate and its cargo patches, the Vite settings, telemetry from the screen and from Rust, the
   updater and its signing key, the release commands, and the media-notes parts.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/**
-  - bin/**
-  - native/**
-  - README.md
 ---
 
 # build-tauri-app
@@ -56,3 +48,5 @@ Apps check for an update when they start, download it, ask the user, then instal
 ## Media notes
 
 Apps that mark and comment on ranges of media use `@r_masseater/masseater-utils/desktop-shell/media-notes` for the screen parts, `@r_masseater/masseater-utils/desktop-shell/media-notes/protocol` for the types, and the `media-notes` crate for the Rust side. Each app's page lays out the parts and adds the form and list for the notes it saves.
+
+This skill describes [`src`](../../src), [`bin`](../../bin), [`native`](../../native) and [`README.md`](../../README.md).

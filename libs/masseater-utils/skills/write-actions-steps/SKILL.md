@@ -5,16 +5,6 @@ description: >
   of its own repository, write GITHUB_OUTPUT or GITHUB_ENV, mask a value, emit annotations, or run
   a command: getJson, postJson, post, patch, remove, writeOutputs, setEnv, mask, warn, fail,
   succeeds, mustSucceed, outputOf, finished and sha256Of.
-metadata:
-  type: core
-  library: "@r_masseater/masseater-utils"
-sources:
-  - src/app/github-workflow*
-  - src/shared/api/github/**
-  - src/shared/lib/workflow.ts
-  - src/shared/lib/process.ts
-  - src/shared/lib/digest.ts
-  - README.md
 ---
 
 # write-actions-steps
@@ -74,3 +64,5 @@ getJson(Issue)("issues/1", { token });
 ```
 
 Correct: set `GH_TOKEN` in the step's `env` and call `getJson(Issue)("issues/1")`.
+
+This skill describes [`src/app`](../../src/app), [`src/shared/api/github`](../../src/shared/api/github), [`src/shared/lib/workflow.ts`](../../src/shared/lib/workflow.ts), [`src/shared/lib/process.ts`](../../src/shared/lib/process.ts), [`src/shared/lib/digest.ts`](../../src/shared/lib/digest.ts) and [`README.md`](../../README.md).
