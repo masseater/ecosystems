@@ -1,12 +1,4 @@
-import {
-  Array as Arr,
-  Boolean as Bool,
-  Match,
-  Option,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Boolean as Bool, Match, Option, String as Str, pipe } from "effect";
 
 import {
   directoryOf,
@@ -29,7 +21,9 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
 const WEB = /^https?:\/\//iu;
 const GITHUB_FILE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)\/(?<ref>[^/#?]+)/u;
 const GITHUB_RAW = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/(?<ref>[^/#?]+)/u;
-const GITHUB = /^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\//u;
+const GITHUB_GIST = /^https:\/\/gist\.github\.com\/[^/]+\/[0-9a-f]+(?:\/(?<ref>[^/#?]+))?/u;
+const GITHUB = /^https:\/\/(?:github\.com|raw\.githubusercontent\.com|gist\.github\.com)\//u;
+const NO_REF = "the latest revision";
 const ARCHIVED = /^https:\/\/web\.archive\.org\/web\/\d{14}\/https?:\/\//u;
 const COMMIT = /^[0-9a-f]{40}$/u;
 const SUFFIX = /[?#].*$/u;
@@ -91,9 +85,9 @@ const checkRelative = (place: Place, url: string): readonly Finding[] => {
 
 const refOf = (url: string): Option.Option<string> =>
   pipe(
-    Option.fromNullishOr(GITHUB_FILE.exec(url) ?? GITHUB_RAW.exec(url)),
+    Option.fromNullishOr(GITHUB_FILE.exec(url) ?? GITHUB_RAW.exec(url) ?? GITHUB_GIST.exec(url)),
     Option.flatMapNullishOr((found) => found.groups),
-    Option.flatMap((groups) => Rec.get(groups, "ref")),
+    Option.map((groups) => groups["ref"] ?? NO_REF),
   );
 
 const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
