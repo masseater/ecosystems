@@ -99,10 +99,10 @@ const timeoutOf = (hook: HookData, trigger: TriggerData): Option.Option<number> 
     Option.fromUndefinedOr(hook.timeout),
   ]);
 
-const nodeCommand = (hook: HookData, module: string, trigger: TriggerData): Command => ({
+const nodeCommand = (hook: HookData, module: string, timeout: Option.Option<number>): Command => ({
   command: "node",
   args: [...(hook.node ?? []), `${PLUGIN_ROOT}/${module}`],
-  timeout: timeoutOf(hook, trigger),
+  timeout,
 });
 
 const fromHooksDir = (module: string): string =>
@@ -112,17 +112,25 @@ const fromHooksDir = (module: string): string =>
     Option.getOrElse(() => `../${module}`),
   );
 
-const installerCommand = (hook: HookData, module: string, trigger: TriggerData): Command => ({
-  command: "sh",
-  args: [INSTALLER, fromHooksDir(module), ...(hook.node ?? [])],
-  timeout: Option.some(
+const sessionStartTimeout = (timeout: Option.Option<number>): Option.Option<number> =>
+  Option.some(
     pipe(
-      timeoutOf(hook, trigger),
+      timeout,
       Option.getOrElse(() => INSTALL_TIMEOUT),
       Num.max(INSTALL_TIMEOUT),
     ),
-  ),
-});
+  );
+
+const installerCommand =
+  (event: HookEvent, hook: HookData, module: string) =>
+  (timeout: Option.Option<number>): Command => ({
+    command: "sh",
+    args: [INSTALLER, fromHooksDir(module), ...(hook.node ?? [])],
+    timeout: pipe(
+      Option.liftPredicate(event, (name) => name === "SessionStart"),
+      Option.match({ onNone: () => timeout, onSome: () => sessionStartTimeout(timeout) }),
+    ),
+  });
 
 const groupOf = (trigger: TriggerData, { command, args, timeout }: Command): HookGroup => {
   const entry = {
@@ -147,11 +155,12 @@ const groupsOf = Effect.fn("groupsOf")(function* groupsOf(
   return pipe(
     triggersOf(hook.on),
     Arr.map(([event, trigger]): readonly [string, HookGroup] => {
+      const timeout = timeoutOf(hook, trigger);
       const command = pipe(
-        Option.liftPredicate(event, (name) => installs && name === "SessionStart"),
+        Option.liftPredicate(installs, Boolean),
         Option.match({
-          onNone: () => nodeCommand(hook, module, trigger),
-          onSome: () => installerCommand(hook, module, trigger),
+          onNone: () => nodeCommand(hook, module, timeout),
+          onSome: () => installerCommand(event, hook, module)(timeout),
         }),
       );
       return [event, groupOf(trigger, command)];
