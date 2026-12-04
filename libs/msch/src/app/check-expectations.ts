@@ -4,7 +4,7 @@ import { ChildProcess } from "effect/process";
 import { MARKDOWN_IGNORES, MARKDOWN_RULES } from "#/features/define-lint-preset/index.ts";
 import { fu4Of } from "#/features/guard-workflows/index.ts";
 
-import type { Expectations } from "./config-weakenings.ts";
+import type { Expectations } from "./config-sections.ts";
 import { COMMIT_LINT, FORMAT, STAGED } from "./repository-config.ts";
 import {
   CI_TASKS,

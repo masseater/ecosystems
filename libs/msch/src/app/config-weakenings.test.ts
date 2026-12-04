@@ -5,8 +5,8 @@ import type { WorkspaceSettings } from "#/features/build-workspace-settings/inde
 import { MARKDOWN_IGNORES, MARKDOWN_RULES } from "#/features/define-lint-preset/index.ts";
 import { fu4Of } from "#/features/guard-workflows/index.ts";
 
+import type { Expectations, FinalConfig } from "./config-sections.ts";
 import { weakeningsOf } from "./config-weakenings.ts";
-import type { Expectations, FinalConfig } from "./config-weakenings.ts";
 import { COMMIT_LINT, FORMAT, STAGED, repositoryConfig } from "./repository-config.ts";
 import {
   CI_TASKS,

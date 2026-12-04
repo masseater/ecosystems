@@ -100,22 +100,31 @@ const adopterPreset = renovatePresetOf("@r_masseater/vite-plus-adopt", import.me
   Effect.map(Option.getOrElse(() => "")),
 );
 
-const presetFindings = (files: Readonly<Record<string, string>>) =>
-  Effect.gen(function* presetFindings() {
-    const repositoryFiles = yield* RepositoryFiles;
-    const root = yield* gitRepositoryWith(files);
-    const problems = yield* checkRenovateSettings(root);
-    return pipe(
-      problems,
-      Arr.map(
-        (problem) =>
-          `${repositoryFiles.relative(root, problem.file)} ${problem.rule} ${problem.message}`,
-      ),
-    );
-  });
+const presetFindings = Effect.fn("presetFindings")(function* presetFindings(
+  files: Readonly<Record<string, string>>,
+) {
+  const repositoryFiles = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith(files);
+  const problems = yield* checkRenovateSettings(root);
+  return pipe(
+    problems,
+    Arr.map(
+      (problem) =>
+        `${repositoryFiles.relative(root, problem.file)} ${problem.rule} ${problem.message}`,
+    ),
+  );
+});
 
 const extending = (presets: readonly string[]): string =>
-  lines(["{", `  "extends": ${JSON.stringify(presets)}`, "}"]);
+  lines([
+    "{",
+    `  "extends": [${pipe(
+      presets,
+      Arr.map((preset) => `"${preset}"`),
+      Arr.join(", "),
+    )}]`,
+    "}",
+  ]);
 
 const acceptsPreset = Effect.gen(function* acceptsPreset() {
   const ADOPTER_PRESET = yield* adopterPreset;
