@@ -111,7 +111,7 @@ const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() 
 
 const readsALoadedModule = Effect.gen(function* readsALoadedModule() {
   const plugin = definePlugin({ entry: `${ROOT}plugin.ts`, hooks: [telemetry] });
-  const fromModule = yield* moduleFiles({ default: plugin, other: 1 }, { name: "guard" });
+  const fromModule = yield* moduleFiles({ plugin, other: 1 }, { name: "guard" });
   const fromPlugin = yield* pluginFiles(plugin, { name: "guard" });
 
   expect(fromModule).toStrictEqual(fromPlugin);
@@ -182,13 +182,13 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
 });
 
 const refusesAModuleWithoutAPlugin = Effect.gen(function* refusesAModuleWithoutAPlugin() {
-  const exit = yield* Effect.exit(moduleFiles({ plugin: {} }, { name: "guard" }));
+  const exit = yield* Effect.exit(moduleFiles({ other: {} }, { name: "guard" }));
 
   expect(Exit.isFailure(exit)).toBe(true);
 });
 
 describe("moduleFiles", () => {
-  it.effect("writes the files of the module's default export", () => readsALoadedModule);
+  it.effect("writes the files of the module's plugin export", () => readsALoadedModule);
 
   it.effect("refuses a module without a plugin", () => refusesAModuleWithoutAPlugin);
 });
