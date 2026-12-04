@@ -1,17 +1,13 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
-import type { Heading, Root, RootContent } from "mdast";
+import type { Heading } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 
-import { isSkillUrl, lineOf } from "#/entities/skill/index.ts";
+import { PREREQUISITES, isTitled, lineOf, prerequisitesOf } from "#/entities/skill/index.ts";
 import type { SkillDocument, SkillFile } from "#/entities/skill/index.ts";
 
 import type { Finding } from "./finding.ts";
 
-const SECTION_DEPTH = 2;
-const PREREQUISITES = "前提";
-const NEXT_NODE = 1;
-const NO_LINKS = 0;
 const NONE: readonly Finding[] = [];
 
 interface Section {
@@ -23,9 +19,6 @@ const SECTIONS: readonly Section[] = [
   { title: PREREQUISITES, words: [PREREQUISITES, "prerequisite"] },
   { title: "出典", words: ["出典"] },
 ];
-
-const isTitled = (heading: Heading, title: string): boolean =>
-  heading.depth === SECTION_DEPTH && Str.trim(toString(heading)) === title;
 
 const resembles = (heading: Heading, section: Section): boolean => {
   const text = Str.toLowerCase(toString(heading));
@@ -54,41 +47,13 @@ const checkHeading =
       }),
     );
 
-const skillLinksIn = (node: RootContent): number => {
-  const urls: string[] = [];
-  visit(node, "link", (link) => {
-    urls.push(link.url);
-  });
-  return pipe(urls, Arr.filter(isSkillUrl), Arr.length);
-};
-
-const isSectionEnd = (node: RootContent): boolean =>
-  node.type === "heading" && node.depth <= SECTION_DEPTH;
-
-const isPrerequisites = (node: RootContent): node is Heading =>
-  node.type === "heading" && isTitled(node, PREREQUISITES);
-
-const sectionAfter = (tree: Root, index: number): readonly RootContent[] =>
-  pipe(
-    tree.children,
-    Arr.drop(index + NEXT_NODE),
-    Arr.takeWhile((node) => !isSectionEnd(node)),
-  );
-
 const checkPrerequisites = (skill: SkillFile, document: SkillDocument): readonly Finding[] =>
   pipe(
-    document.tree.children,
-    Arr.findFirstIndex(isPrerequisites),
-    Option.filter((index) =>
-      pipe(
-        sectionAfter(document.tree, index),
-        Arr.every((node) => skillLinksIn(node) === NO_LINKS),
-      ),
-    ),
-    Option.flatMap((index) => pipe(document.tree.children, Arr.get(index))),
+    prerequisitesOf(document),
+    Option.filter((section) => Arr.isReadonlyArrayEmpty(section.urls)),
     Option.match({
       onNone: () => NONE,
-      onSome: (heading) => [
+      onSome: ({ heading }) => [
         {
           rule: "empty-prerequisites",
           file: skill.file,

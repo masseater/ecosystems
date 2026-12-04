@@ -3,13 +3,6 @@ name: lint-songs
 description: >
   Use when setting up @r_masseater/i68 in vite.config.ts, running it on .fumx songs, writing a
   music rule in TypeScript with defineRule, or silencing a finding with an i68-ignore comment.
-metadata:
-  type: core
-  library: "@r_masseater/i68"
-sources:
-  - src/app/index.ts
-  - src/shared/config/types.ts
-  - src/features/run-rules/model/suppressions.ts
 ---
 
 # lint-songs
@@ -48,3 +41,5 @@ Report with the sounding's `line` and `column` so the finding points at the note
 ## Ignore a finding
 
 `// i68-ignore rule-a, rule-b` on the line, `// i68-ignore-next-line` on the line above, `// i68-ignore-file` anywhere, or `// i68-disable rule-a` ... `// i68-enable rule-a` around a passage. Without rule names it covers every rule. Write the reason after `--`, for example `// i68-disable pop/melody-leap -- the chorus jumps on purpose`.
+
+This skill describes [`src/app/index.ts`](../../src/app/index.ts), [`src/shared/config/types.ts`](../../src/shared/config/types.ts) and [`src/features/run-rules/model/suppressions.ts`](../../src/features/run-rules/model/suppressions.ts).

@@ -4,11 +4,6 @@ description: >
   Use when choosing which @r_masseater/fu4/presets presets a repository's fu4 config extends,
   setting their options, or fixing what their actionlint/, zizmor/ and practices/ rules report on GitHub
   Actions workflows, actions, Dependabot and pre-commit configs.
-metadata:
-  type: core
-  library: "@r_masseater/fu4"
-sources:
-  - src/app/presets.ts
 ---
 
 # apply-fu4-presets
@@ -63,3 +58,5 @@ zizmor's documentation for that audit; for an `actionlint/` rule, read actionlin
 documentation for the check. Fix the workflow first. A `# zizmor: ignore[audit]` comment on the
 line silences one zizmor finding. Turn a rule off in `overrides` only for files you have decided
 to accept, and keep the globs narrow.
+
+This skill describes [`src/app/presets.ts`](../../src/app/presets.ts).

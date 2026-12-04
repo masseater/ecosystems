@@ -128,6 +128,13 @@ const sessionStart = defineHook({
 const INSTALLER = `${PLUGIN_ROOT}/hooks/install-deps.sh`;
 const JSON_FILES = 2;
 
+const installedGuard = {
+  type: "command",
+  command: "sh",
+  args: [INSTALLER, "guard.ts"],
+  timeout: 10,
+};
+
 const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThroughInstaller() {
   const plugin = definePlugin({
     entry: `${ROOT}plugin.ts`,
@@ -175,8 +182,8 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
       SessionStart: [
         { hooks: [{ type: "command", command: "sh", args: [INSTALLER], timeout: 120 }] },
       ],
-      PreToolUse: [{ matcher: String.raw`^(Bash|mcp__x__a\.b)$`, hooks: [guardCommand] }],
-      PostToolUse: [{ matcher: "^Read$", hooks: [guardCommand] }],
+      PreToolUse: [{ matcher: String.raw`^(Bash|mcp__x__a\.b)$`, hooks: [installedGuard] }],
+      PostToolUse: [{ matcher: "^Read$", hooks: [installedGuard] }],
     },
   });
 });
@@ -200,7 +207,7 @@ describe("installDependencies", () => {
   );
 
   it.effect(
-    "adds an installer when no hook starts the session",
+    "runs every hook through the installer and adds one when no hook starts the session",
     () => addsAnInstallerWithoutASessionHook,
   );
 });
