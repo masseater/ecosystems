@@ -4,18 +4,6 @@ description: >
   Use when creating or changing the root vite.config.ts of a repository that uses @r_masseater/msch:
   repositoryConfig, workspaceSettings, the lint preset and its rule sets, extra root tasks, h56m
   allowances and textlint words. Not for settings that apply to one workspace only.
-metadata:
-  type: core
-  library: "@r_masseater/msch"
-sources:
-  - src/app/repository-config.ts
-  - src/app/repository-tasks.ts
-  - src/app/repository-text.ts
-  - src/features/define-lint-preset/index.ts
-  - src/features/build-workspace-settings/index.ts
-  - src/shared/lib/repository-origin.ts
-  - src/shared/lib/index-skill.ts
-  - src/features/check-owner-names/**
 ---
 
 # msch-repository-config
@@ -165,3 +153,5 @@ Run `vp lint --fix` to apply the fixes.
 | Writing a workspace path in the root config                                       | The `root-workspace-path` check rejects it. Use the workspace's `msch` block                                      |
 | Adding commitlint, textlint presets or `@ast-grep/cli` to the root `package.json` | msch already depends on them                                                                                      |
 | Running effecttsgo rules on a plain oxlint                                        | Run `effect-tsgo patch --typescript --oxlint --tsrs` in `prepare`, so `vp check` lints on the Effect-patched tsrs |
+
+This skill describes [`src/app/repository-config.ts`](../../src/app/repository-config.ts), [`src/app/repository-tasks.ts`](../../src/app/repository-tasks.ts), [`src/app/repository-text.ts`](../../src/app/repository-text.ts), [`src/features/define-lint-preset/index.ts`](../../src/features/define-lint-preset/index.ts), [`src/features/build-workspace-settings/index.ts`](../../src/features/build-workspace-settings/index.ts), [`src/shared/lib/repository-origin.ts`](../../src/shared/lib/repository-origin.ts), [`src/shared/lib/index-skill.ts`](../../src/shared/lib/index-skill.ts) and [`src/features/check-owner-names`](../../src/features/check-owner-names).
