@@ -1,10 +1,14 @@
 name: archive-links
 
 on:
-  workflow_call:
-    secrets:
-      TAKUMI_GUARD_TOKEN:
-        required: false
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: The repository whose skills link pages to save on the Wayback Machine, as owner/name
+        required: true
+      ref:
+        description: The branch, tag or commit of that repository to read
+        default: main
 
 permissions: {}
 
@@ -21,5 +25,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/shared-actions/setup
-      - run: vp dlx @r_masseater/mdlct archive
+      - uses: $/.github/actions/setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+          path: archive-target
+          persist-credentials: false
+      - run: vp dlx @r_masseater/mdlct archive archive-target
