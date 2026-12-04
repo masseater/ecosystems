@@ -35,7 +35,7 @@ provide() {
 if [ ! -e "$root/node_modules" ]; then
   [ -n "$data" ] || exit 0
   provide || exit 0
-  ln -s "$data/node_modules" "$root/node_modules" 2>/dev/null
+  ln -sfn "$data/node_modules" "$root/node_modules" 2>/dev/null
   [ -e "$root/node_modules" ] || exit 0
 fi
 
