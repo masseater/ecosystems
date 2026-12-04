@@ -78,8 +78,8 @@ mod tests {
     use std::net::TcpListener;
 
     use tauri::Url;
-    use tauri::utils::acl::RemoteUrlPattern;
     use tauri::utils::acl::capability::Capability;
+    use tauri::utils::url::UrlPattern;
 
     use super::{HOST, SERVED, origin, screen_port, served_capability};
 
@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn the_origin_covers_every_page_of_the_chosen_port_and_no_other_port() {
-        let pattern: RemoteUrlPattern = origin(47_231).parse().unwrap();
+        let pattern: UrlPattern = origin(47_231).parse().unwrap();
         let page = |url: &str| pattern.test(&Url::parse(url).unwrap());
         assert!(page("http://127.0.0.1:47231/"));
         assert!(page("http://127.0.0.1:47231/assets/index.js?v=1#top"));

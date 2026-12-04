@@ -40,6 +40,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e354a42e49695c00757eff727b9cdde108d06657
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e9053914e175d2a13c8342504fd4d7c57d344770
         with:
           github-token: ${{ github.token }}

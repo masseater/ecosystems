@@ -51,7 +51,7 @@ import { definePlugin } from "@r_masseater/cc-effect-hooks";
 
 import { guard } from "./hooks/guard.ts";
 
-export default definePlugin({
+export const plugin = definePlugin({
   entry: import.meta.url,
   hooks: [guard],
   manifest: { license: "MIT" },

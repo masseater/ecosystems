@@ -14,11 +14,7 @@ members = [
   "libs/wism/native/core",
   "libs/wism/native/node",
 ]
-exclude = [
-  "patches/crates/lindera-dictionary",
-  "patches/crates/proc-macro-crate",
-  "patches/crates/tauri-macros",
-]
+exclude = ["patches/crates/lindera-dictionary"]
 
 [workspace.package]
 version = "0.0.0"
@@ -58,6 +54,4 @@ debug = true
 strip = "none"
 
 [patch.crates-io]
-proc-macro-crate = { path = "patches/crates/proc-macro-crate" } # exit: crate:tauri requires tao@>=0.38
-tauri-macros = { path = "patches/crates/tauri-macros" } # exit: crate:tauri-macros@>2.8.0
-lindera-dictionary = { path = "patches/crates/lindera-dictionary" } # exit: crate:lindera-dictionary@>7.1.0
+lindera-dictionary = { path = "patches/crates/lindera-dictionary" } # exit: crate:lindera-dictionary@>7.3.0
