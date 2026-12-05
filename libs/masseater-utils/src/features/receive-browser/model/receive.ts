@@ -5,6 +5,7 @@ import {
   ManagedRuntime,
   Option,
   Predicate,
+  Record as Rec,
   Schema,
   Stream,
   pipe,
@@ -145,6 +146,35 @@ const rejected = ({
     Effect.as(empty(status)),
   );
 
+const ClientCf = Schema.Struct({
+  verifiedBotCategory: Schema.optional(Schema.String),
+  asOrganization: Schema.optional(Schema.String),
+  country: Schema.optional(Schema.String),
+  colo: Schema.optional(Schema.String),
+});
+
+const decodeClientCf = Schema.decodeUnknownOption(Schema.Struct({ cf: ClientCf }));
+
+const NO_CF: typeof ClientCf.Type = {};
+
+const clientOf = (request: Request): Readonly<Record<string, string>> => {
+  const cf = pipe(
+    decodeClientCf(request),
+    Option.map((decoded) => decoded.cf),
+    Option.getOrElse(() => NO_CF),
+  );
+  return pipe(
+    {
+      "user_agent.original": request.headers.get("user-agent"),
+      "cloudflare.verified_bot_category": cf.verifiedBotCategory,
+      "cloudflare.as_organization": cf.asOrganization,
+      "client.geo.country_iso_code": cf.country,
+      "cloudflare.colo": cf.colo,
+    },
+    Rec.filter(Predicate.isString),
+  );
+};
+
 const respond = <Payload>(
   signal: BrowserSignal<Payload>,
   service: string,
@@ -154,6 +184,7 @@ const respond = <Payload>(
     Effect.flatMap(signal.record),
     Effect.as(empty(ACCEPTED)),
     Effect.catchTag("Rejected", rejected),
+    Effect.annotateLogs(clientOf(request)),
   );
 
 export const receiver =
