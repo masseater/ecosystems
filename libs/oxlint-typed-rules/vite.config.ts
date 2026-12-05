@@ -1,11 +1,11 @@
-import { groupOf, toJson } from "@r_masseater/masseater-utils/text";
+import { toJson } from "@r_masseater/masseater-utils/text";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import type { CheckPackageOptions, CheckResult } from "@r_masseater/vite-plus-adopt/attw";
-import { Effect, Function, Option, Array as Arr, Record as Rec, String as Str, pipe } from "effect";
+import { Effect, Function, Option, Array as Arr, Record as Rec, pipe } from "effect";
 import { defineConfig } from "vite-plus";
 
-import { upstreamRemotionRules } from "./upstream/remotion-modules.ts";
+import { upstreamPlugins } from "./upstream/modules.ts";
 
 const local = (path: string): string => new URL(path, import.meta.url).pathname;
 
@@ -30,8 +30,6 @@ const TS_COMPAT = toJson(local("src/shared/lib/ts-compat.ts"));
 
 const moduleSource = (...lines: readonly string[]): string => Arr.join(lines, "\n");
 
-const pluginImport = (path: string): string => `import plugin from ${toJson(local(path))};`;
-
 const TYPESCRIPT_DEFAULT_MODULE = moduleSource(
   `import { ts } from ${TS_COMPAT};`,
   `export * from ${TS_COMPAT};`,
@@ -54,146 +52,6 @@ const shimAliases = pipe(
   })),
 );
 
-const UPSTREAM_REACT_SPEC =
-  /\/upstream\/react\/plugins\/eslint-plugin-react-(?<plugin>[a-z-]+)\/src\/rules\/(?<rule>[^/]+)\/[^/]+\.spec\.ts$/u;
-
-const VIRTUAL_RULE = "\0upstream-react-rule:";
-
-const ruleParts = ({
-  plugin,
-  rule,
-}: Readonly<Record<string, string | undefined>>): Option.Option<{
-  readonly plugin: string;
-  readonly rule: string;
-}> => Option.all({ plugin: Option.fromNullishOr(plugin), rule: Option.fromNullishOr(rule) });
-
-const upstreamRuleOf = (id: string, importer: string): Option.Option<string> =>
-  Option.fromNullishOr(UPSTREAM_REACT_SPEC.exec(importer)).pipe(
-    Option.flatMap(({ groups }) => Option.fromNullishOr(groups)),
-    Option.flatMap(ruleParts),
-    Option.filter(({ rule }) => id === `./${rule}`),
-    Option.map(({ plugin, rule }) => `${VIRTUAL_RULE}${plugin}/${rule}`),
-  );
-
-const afterPrefix = (prefix: string, id: string): Option.Option<string> =>
-  Option.liftPredicate(id, (candidate) => Str.startsWith(prefix)(candidate)).pipe(
-    Option.map(Str.slice(prefix.length)),
-  );
-
-const ruleModule =
-  (prefix: string, build: (rule: { readonly plugin: string; readonly rule: string }) => string) =>
-  (id: string): Option.Option<string> =>
-    afterPrefix(prefix, id).pipe(
-      Option.map((rest) => Str.split(rest, "/")),
-      Option.flatMap(([plugin, rule]) => ruleParts({ plugin, rule })),
-      Option.map(build),
-    );
-
-const upstreamRuleModule = ruleModule(VIRTUAL_RULE, ({ plugin, rule }) =>
-  moduleSource(
-    pluginImport("src/app/react.ts"),
-    `export const RULE_NAME = ${toJson(rule)};`,
-    `export default plugin.rules[${toJson(`${plugin}-${rule}`)}];`,
-  ),
-);
-
-const upstreamReactRules = {
-  name: "upstream-react-rules",
-  enforce: "pre",
-  resolveId: (id: string, importer: string | undefined): string | undefined =>
-    Option.fromNullishOr(importer).pipe(
-      Option.flatMap((spec) => upstreamRuleOf(id, spec)),
-      Option.getOrUndefined,
-    ),
-  load: (id: string): string | undefined => Option.getOrUndefined(upstreamRuleModule(id)),
-} as const;
-
-const UPSTREAM_TANSTACK_TEST =
-  /\/upstream\/tanstack-(?<plugin>query|router)\/src\/__tests__\/[^/]+\.ts$/u;
-
-const UPSTREAM_TANSTACK_RULE = /^\.\.\/rules\/(?<rule>[^/]+)\/\k<rule>\.rule$/u;
-
-const VIRTUAL_TANSTACK_RULE = "\0upstream-tanstack-rule:";
-
-const VIRTUAL_PARSER = "\0upstream-typescript-eslint-parser";
-
-const upstreamSource = (plugin: string, path: string): string =>
-  local(`node_modules/@tanstack/eslint-plugin-${plugin}/src/${path}.ts`);
-
-const groupIn = (pattern: Readonly<RegExp>, name: string, text: string): Option.Option<string> =>
-  groupOf(name)(pattern.exec(text));
-
-const tanstackPluginOf = (importer: string): Option.Option<string> =>
-  groupIn(UPSTREAM_TANSTACK_TEST, "plugin", importer);
-
-const tanstackRuleOf = (id: string): Option.Option<string> =>
-  groupIn(UPSTREAM_TANSTACK_RULE, "rule", id);
-
-const tanstackModuleOf = (plugin: string, id: string): Option.Option<string> =>
-  afterPrefix("../", id).pipe(
-    Option.map((inside) =>
-      tanstackRuleOf(`../${inside}`).pipe(
-        Option.match({
-          onSome: (rule) => `${VIRTUAL_TANSTACK_RULE}${plugin}/${rule}`,
-          onNone: () => upstreamSource(plugin, inside),
-        }),
-      ),
-    ),
-    Option.orElse(() =>
-      Option.liftPredicate(VIRTUAL_PARSER, () => id === "@typescript-eslint/parser"),
-    ),
-  );
-
-const tanstackRules = ruleModule(VIRTUAL_TANSTACK_RULE, ({ plugin, rule }) =>
-  moduleSource(
-    pluginImport(`src/app/tanstack-${plugin}.ts`),
-    `export * from ${toJson(upstreamSource(plugin, `rules/${rule}/${rule}.rule`))};`,
-    `export const name = ${toJson(rule)};`,
-    `export const rule = plugin.rules[${toJson(rule)}];`,
-  ),
-);
-
-const tanstackRuleModule = (id: string): Option.Option<string> =>
-  tanstackRules(id).pipe(
-    Option.orElse(() =>
-      Option.liftPredicate('export const meta = { name: "oxc" };', () => id === VIRTUAL_PARSER),
-    ),
-  );
-
-const upstreamTanstackModules = {
-  name: "upstream-tanstack-modules",
-  enforce: "pre",
-  resolveId: (id: string, importer: string | undefined): string | undefined =>
-    Option.fromNullishOr(importer).pipe(
-      Option.flatMap(tanstackPluginOf),
-      Option.flatMap((plugin) => tanstackModuleOf(plugin, id)),
-      Option.getOrUndefined,
-    ),
-  load: (id: string): string | undefined => Option.getOrUndefined(tanstackRuleModule(id)),
-} as const;
-
-const UPSTREAM_DRIZZLE_TEST = /\/upstream\/drizzle\/tests\/[^/]+\.ts$/u;
-
-const UPSTREAM_DRIZZLE_RULE = /^\.\.\/src\/(?<rule>[a-z-]+)$/u;
-
-const VIRTUAL_DRIZZLE_RULE = "\0upstream-drizzle-rule:";
-
-const drizzleRuleOf = (id: string, importer: string): Option.Option<string> =>
-  Option.liftPredicate(importer, (candidate) => UPSTREAM_DRIZZLE_TEST.test(candidate)).pipe(
-    Option.flatMap(() => groupIn(UPSTREAM_DRIZZLE_RULE, "rule", id)),
-    Option.map((rule) => `${VIRTUAL_DRIZZLE_RULE}${rule}`),
-  );
-
-const drizzleRuleModule = (id: string): Option.Option<string> =>
-  afterPrefix(VIRTUAL_DRIZZLE_RULE, id).pipe(
-    Option.map((rule) =>
-      moduleSource(
-        pluginImport("src/app/drizzle.ts"),
-        `export default plugin.rules[${toJson(rule)}];`,
-      ),
-    ),
-  );
-
 const typescriptDefault = {
   name: "typescript-default-export",
   enforce: "pre",
@@ -203,17 +61,6 @@ const typescriptDefault = {
     Option.getOrUndefined(
       Option.liftPredicate(TYPESCRIPT_DEFAULT_MODULE, () => id === VIRTUAL_TYPESCRIPT),
     ),
-} as const;
-
-const upstreamDrizzleRules = {
-  name: "upstream-drizzle-rules",
-  enforce: "pre",
-  resolveId: (id: string, importer: string | undefined): string | undefined =>
-    Option.fromNullishOr(importer).pipe(
-      Option.flatMap((spec) => drizzleRuleOf(id, spec)),
-      Option.getOrUndefined,
-    ),
-  load: (id: string): string | undefined => Option.getOrUndefined(drizzleRuleModule(id)),
 } as const;
 
 export default defineConfig({
@@ -240,13 +87,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [
-    upstreamReactRules,
-    upstreamTanstackModules,
-    upstreamDrizzleRules,
-    upstreamRemotionRules,
-    typescriptDefault,
-  ],
+  plugins: [...upstreamPlugins, typescriptDefault],
   run: {
     tasks: {
       verify: { command: [], dependsOn: ["size"] },

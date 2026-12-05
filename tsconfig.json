@@ -35,7 +35,6 @@
           "@effect/platform-node-shared",
           "@effect/sql-sqlite-node",
           "@effect/vitest",
-          "effect/Crypto",
           "effect/FileSystem",
           "effect/Path",
           "effect/PlatformError",
