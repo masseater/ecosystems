@@ -159,11 +159,11 @@ catalogs:
     "@effect/atom-react": 4.2.0
     radix-ui: 1.8.1
     tailwindcss: 4.3.5
-    "@effect/tsgo": 0.75.0
+    "@effect/tsgo": 0.76.0
     effect: 4.2.0
     fallow: 3.51.0
     fallow-type-aware: 3.51.0
-    tsrs: 7.1.0-beta.tsrs7
+    tsrs: 7.1.0-beta.tsrs8
     typescript: 7.1.0-dev.20261129.1
     vite-plus: 1.9.0
 overrides:
