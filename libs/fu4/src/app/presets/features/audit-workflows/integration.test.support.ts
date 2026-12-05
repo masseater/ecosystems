@@ -1,3 +1,4 @@
+import { groupOf } from "@r_masseater/masseater-utils/text";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 export const ZIZMOR_TESTS = "fixtures/zizmor-tests/audit";
@@ -38,14 +39,6 @@ export interface SnapshotCase {
   readonly expected: readonly string[];
 }
 
-const groupOf =
-  (group: string) =>
-  (match: RegExpMatchArray | RegExpExecArray): Option.Option<string> =>
-    pipe(
-      Option.fromNullishOr(match.groups),
-      Option.flatMapNullishOr((groups) => groups[group]),
-    );
-
 const groupsOf = (pattern: RegExp, text: string, group: string): readonly string[] =>
   pipe(
     Arr.fromIterable(Str.matchAll(pattern)(text)),
@@ -53,7 +46,7 @@ const groupsOf = (pattern: RegExp, text: string, group: string): readonly string
   );
 
 const firstGroup = (pattern: RegExp, text: string, group: string): Option.Option<string> =>
-  pipe(Option.fromNullishOr(pattern.exec(text)), Option.flatMap(groupOf(group)));
+  groupOf(group)(pattern.exec(text));
 
 const UNSUPPORTED: readonly (readonly [string, string])[] = [
   [".diff(", "fix"],

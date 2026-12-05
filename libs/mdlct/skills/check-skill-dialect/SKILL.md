@@ -34,11 +34,3 @@ Each line is `<file>:<line> <rule> <what to change>`.
 ## Learn the dialect
 
 The examples in the package's `fixtures/` directory are the specification. `fixtures/valid` follows every rule, and every other directory lists in `expected.json` what `mdlct check` reports for it. The rules are in [`src/features/check-skills`](../../src/features/check-skills).
-
-## Audit what the check cannot see
-
-```sh
-vp dlx @r_masseater/mdlct audit
-```
-
-`mdlct audit` asks a model whether each skill breaks an audit rule, such as naming another skill in prose instead of `<skill:package#skill>`. Each line quotes the place it means. Fix the ones that are right; the model can be wrong, and a line marked `undecided` means it could not answer. It does not belong in `verify`.

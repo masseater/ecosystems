@@ -1,3 +1,4 @@
+import { groupsOf } from "@r_masseater/masseater-utils/text";
 import type { SourceComment } from "@r_masseater/song-format";
 import { Array as Arr, Match, Option, String as Str, pipe } from "effect";
 
@@ -52,15 +53,9 @@ const rulesOf = (rest: string): readonly string[] =>
     Arr.filter(Str.isNonEmpty),
   );
 
-const groupsOf = (text: string): Option.Option<Partial<Record<string, string>>> =>
-  pipe(
-    Option.fromNullishOr(DIRECTIVE.exec(text)),
-    Option.flatMap((found) => Option.fromNullishOr(found.groups)),
-  );
-
 const directiveOf = (comment: SourceComment): Option.Option<Directive> =>
   pipe(
-    groupsOf(bodyOf(comment.text)),
+    groupsOf(DIRECTIVE)(bodyOf(comment.text)),
     Option.map((groups) => ({
       line: comment.line,
       column: comment.column,

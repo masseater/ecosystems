@@ -1,13 +1,7 @@
 import { Record as Rec } from "effect";
 import { describe, expect, test } from "vite-plus/test";
 
-import {
-  EMBEDDED_VIDEO_SOURCES,
-  SECURITY_HEADERS_EMBEDDING,
-  SERVER_PAGE_HEADERS,
-  contentSecurityPolicy,
-  serverPageHeaders,
-} from "./headers.ts";
+import { EMBEDDED_VIDEO_SOURCES, contentSecurityPolicy, serverPageHeaders } from "./headers.ts";
 
 describe("contentSecurityPolicy", () => {
   test("font を渡すと、自分のオリジンに加えてその取得元から書体を読ませる", () => {
@@ -33,18 +27,24 @@ describe("contentSecurityPolicy の frame", () => {
   });
 });
 
-describe("SECURITY_HEADERS_EMBEDDING", () => {
+describe("contentSecurityPolicy の connect", () => {
+  test("connect を渡すと、その接続先を connect-src に足す", () => {
+    expect(
+      contentSecurityPolicy({ script: [], style: [], connect: ["https://api.example"] }),
+    ).toMatch(/; connect-src 'self' \S+ https:\/\/api\.example; /u);
+  });
+});
+
+describe("埋め込みのあるページ", () => {
   test("外部の動画プレイヤーを埋め込むページ用のヘッダーは COEP を付けない", () => {
-    expect(Rec.keys(SECURITY_HEADERS_EMBEDDING)).not.toContain("Cross-Origin-Embedder-Policy");
-    expect(SECURITY_HEADERS_EMBEDDING["Cross-Origin-Opener-Policy"]).toBe("same-origin");
+    const headers = serverPageHeaders({ frame: ["https://player.example"] });
+
+    expect(Rec.keys(headers)).not.toContain("Cross-Origin-Embedder-Policy");
+    expect(headers["Cross-Origin-Opener-Policy"]).toBe("same-origin");
   });
 });
 
 describe("serverPageHeaders", () => {
-  test("ソースを渡さないと SERVER_PAGE_HEADERS と同じになる", () => {
-    expect(serverPageHeaders({})).toStrictEqual(SERVER_PAGE_HEADERS);
-  });
-
   test("画像とフォントのソースを足しても COEP は credentialless のまま", () => {
     const headers = serverPageHeaders({ image: ["https://i.example"], font: ["data:"] });
 
@@ -92,7 +92,7 @@ describe("serverPageHeaders の report", () => {
 
   test("report を渡さないと報告先を書かない", () => {
     expect(Rec.keys(serverPageHeaders({}))).not.toContain("Reporting-Endpoints");
-    expect(SERVER_PAGE_HEADERS["Content-Security-Policy"]).not.toContain("report-to");
+    expect(serverPageHeaders({})["Content-Security-Policy"]).not.toContain("report-to");
   });
 });
 

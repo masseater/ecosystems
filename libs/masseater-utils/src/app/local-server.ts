@@ -7,5 +7,4 @@ export {
 } from "#/entities/endpoint/index.ts";
 export { ServerUrl } from "#/entities/endpoint/index.ts";
 export { socketProtocolLayer } from "#/features/connect-socket/index.ts";
-export { RequestFailed, asRequestFailed, failed } from "#/shared/lib/request-failed.ts";
-export { portOf } from "#/shared/lib/socket-port.ts";
+export { RequestFailed, failed } from "#/shared/lib/request-failed.ts";

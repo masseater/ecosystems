@@ -1,1 +1,1 @@
-export { portfolio, sectionUrl, tracesUrl } from "#/shared/lib/portfolio.ts";
+export { portfolio, sectionUrl } from "#/shared/lib/portfolio.ts";

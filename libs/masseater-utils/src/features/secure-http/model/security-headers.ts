@@ -57,6 +57,3 @@ export const securityHeadersFor = (
     { global: true },
   );
 };
-
-/** @stability experimental */
-export const securityHeaders = securityHeadersFor({});

@@ -19,6 +19,7 @@ export type StaticPageHeadersOptions = Readonly<{
   assetsDir: string;
   home?: string;
   scriptSources: Readonly<Record<string, readonly string[]>>;
+  connectSources?: readonly string[];
   permissions: Readonly<Record<string, string>>;
   headTags: readonly HtmlTagDescriptor[];
 }>;
@@ -67,6 +68,7 @@ const pageRule =
       script: scriptSourcesOf(options.scriptSources)(page),
       style: hashes,
       image: ["blob:"],
+      connect: options.connectSources ?? [],
       styleAttr: true,
     })}`,
   ];

@@ -32,31 +32,7 @@ vp add @r_masseater/masseater-utils
 
 ## Install what a subpath needs
 
-Install the peer dependencies of the subpath you import, and nothing else. A subpath that needs no extra package installs this package alone.
-
-| Subpath            | Install besides this package                                                                                                                                                                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skerm`            | `react`                                                                                                                                                                                                                                                                                                                                                        |
-| `plugin-kit`       | `effect` and `@effect/platform-node`                                                                                                                                                                                                                                                                                                                           |
-| `model-server`     | Nothing. The server installs its inference runtime into the user's cache folder with `npm` on the first call.                                                                                                                                                                                                                                                  |
-| `node-main`        | `effect` and `@effect/platform-node`                                                                                                                                                                                                                                                                                                                           |
-| `github-workflow`  | `effect`                                                                                                                                                                                                                                                                                                                                                       |
-| `mapped-import`    | `effect` and `ts-content-mapper`, plus `vite-plus` for `mapped-import/vite`                                                                                                                                                                                                                                                                                    |
-| `kestrion`         | `effect`, plus the readers of the entry you use: `@npmcli/package-json` for `kestrion/npm`, the `@pnpm/*` readers for `kestrion/pnpm`                                                                                                                                                                                                                          |
-| `vitest-otlp`      | `effect`, `@bufbuild/protobuf` and `vite-plus`                                                                                                                                                                                                                                                                                                                 |
-| `workers-tracing`  | `effect`, plus `@tanstack/react-start`, `elysia`, `alchemy` or `@alchemy.run/cloudflare` for the entry that wraps them                                                                                                                                                                                                                                         |
-| `effect2rs`        | `effect`                                                                                                                                                                                                                                                                                                                                                       |
-| `effect2cs`        | `effect` and `quicktype-core`                                                                                                                                                                                                                                                                                                                                  |
-| `process`          | `effect`                                                                                                                                                                                                                                                                                                                                                       |
-| `security-headers` | `effect`, plus `vite-plus` for `security-headers/vite`                                                                                                                                                                                                                                                                                                         |
-| `lapse`            | `effect`, `vite-plus`, `@opentelemetry/sdk-node` and `@opentelemetry/exporter-trace-otlp-http`                                                                                                                                                                                                                                                                 |
-| `local-server`     | `effect`, plus `@effect/platform-node`, `@effect/sql-sqlite-node` and `srvx` for `local-server/node` and `local-server/serve`                                                                                                                                                                                                                                  |
-| `browser-test`     | `vite-plus`, `@vitest/browser-playwright`, `playwright` and `dejavu-fonts-ttf`                                                                                                                                                                                                                                                                                 |
-| `ui`               | `react`, `tailwindcss`, `tw-animate-css`, `@fontsource-variable/roboto-flex`, `class-variance-authority`, `clsx`, `tailwind-merge` and `radix-ui`                                                                                                                                                                                                              |
-| `yohaku-protocol`  | `effect`                                                                                                                                                                                                                                                                                                                                                       |
-| `desktop-shell`    | `effect` and `@effect/platform-node`, plus `@tauri-apps/api` and the `@opentelemetry/*` browser packages for `desktop-shell/telemetry`, `vite-plus`, `@tailwindcss/vite` and `@vitejs/plugin-react` for `desktop-shell/vite`, and `react`, `@effect/atom-react`, `@tauri-apps/api`, `lucide-react` and `niconico-embed-player` for `desktop-shell/media-notes` |
-
-The `peerDependencies` of `package.json` are the exact list with ranges.
+Every package a subpath needs is an optional peer dependency, so installing this package adds none of them. Install the ones the subpath you import names in its error when it cannot find them, and nothing else.
 
 ## Tauri desktop apps
 
@@ -71,15 +47,6 @@ import { runMain } from "@r_masseater/masseater-utils/node-main";
 import { Console } from "effect";
 
 runMain("my-tool")(Console.log("hello"));
-```
-
-```ts
-import { isRecord, parseJson } from "@r_masseater/masseater-utils/plugin-kit";
-
-const parsed = parseJson(text);
-if (parsed._tag === "Some" && isRecord(parsed.value)) {
-  console.log(parsed.value["tool_name"]);
-}
 ```
 
 ```ts

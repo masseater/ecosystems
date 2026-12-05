@@ -1,7 +1,6 @@
+import { groupsOf } from "@r_masseater/masseater-utils/text";
 import { Option, String as Str, pipe } from "effect";
 import { Note } from "tonal";
-
-import { groupsOf } from "./groups.ts";
 
 const KILO = 1000;
 const START = 0;

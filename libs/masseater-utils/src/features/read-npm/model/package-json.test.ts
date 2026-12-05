@@ -1,11 +1,10 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
-import { Effect, Exit, FileSystem, Option, Path, String as Str } from "effect";
+import { Effect, FileSystem, Option, Path, String as Str } from "effect";
 
 import {
   decodePackageJson,
   decodeVersionedPackageJson,
-  parsePackageJson,
   readPackageJson,
   updatePackageJson,
   writePackageJson,
@@ -36,16 +35,6 @@ describe("decodeVersionedPackageJson", () => {
   it("returns none without a version", () => {
     expect(Option.isNone(decodeVersionedPackageJson('{"name":"alpha"}'))).toBe(true);
   });
-});
-
-describe("parsePackageJson", () => {
-  it.effect("fails with PackageJsonUnreadable on a field of the wrong type", () =>
-    Effect.gen(function* fails() {
-      const exit = yield* Effect.exit(parsePackageJson('{"dependencies":"beta"}'));
-
-      expect(Exit.isFailure(exit)).toBe(true);
-    }),
-  );
 });
 
 const roundTrip = Effect.gen(function* roundTrip() {

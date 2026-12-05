@@ -74,9 +74,6 @@ const postJsonOf =
   > =>
     withBody("POST", path, body).pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(schema)));
 
-const removeAt = (path: string): Sent<void> =>
-  requestTo("DELETE", path).pipe(Effect.flatMap(execute), Effect.asVoid);
-
 /** @internal */
 export interface Write {
   readonly path: string;
@@ -91,9 +88,6 @@ const patchAt = ({ path, body }: Write): Sent<void> =>
 
 /** @internal */
 export const getJson = getJsonOf;
-
-/** @internal */
-export const remove = removeAt;
 
 /** @internal */
 export const post = postTo;

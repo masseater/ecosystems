@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/textlint-rule-preset-ja",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "description": "textlint preset of masseater's Japanese writing rules: yomiyasu, which flags hard-to-read Japanese written by AI, no-taigendome, which bans sentences that end in a noun after a comma, and no-ni-aru-file, which bans 「〜は [file] にある」.",
   "keywords": [
     "japanese",
@@ -59,7 +59,6 @@
     "@textlint/kernel": "catalog:",
     "@textlint/types": "catalog:",
     "effect": "catalog:stack",
-    "minimatch": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
     "textlint": "catalog:",
@@ -68,14 +67,10 @@
   "peerDependencies": {
     "@effect/platform-node": "^4.1.0",
     "@r_masseater/y8": "workspace:^",
-    "effect": "^4.1.0",
-    "minimatch": ">=11.0.9"
+    "effect": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "@effect/platform-node": {
-      "optional": true
-    },
-    "minimatch": {
       "optional": true
     }
   },

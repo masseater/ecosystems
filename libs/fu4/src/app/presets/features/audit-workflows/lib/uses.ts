@@ -1,3 +1,4 @@
+import { groupsOf } from "@r_masseater/masseater-utils/text";
 import { Match, Option, Predicate, Result, String as Str, pipe } from "effect";
 
 import type { RepositoryUses, Uses } from "#/app/presets/features/audit-workflows/model/common.ts";
@@ -51,14 +52,6 @@ const START = 0;
 const same = (left: string, right: string): boolean =>
   Str.toLowerCase(left) === Str.toLowerCase(right);
 
-type Groups = Readonly<Record<string, string | undefined>>;
-
-const groupsOf = (text: string): Option.Option<Groups> =>
-  pipe(
-    Option.fromNullishOr(PATTERN.exec(text)),
-    Option.flatMap((match) => Option.fromNullishOr(match.groups)),
-  );
-
 const isInvalid = (
   repo: string,
   subpath: Option.Option<string>,
@@ -76,7 +69,7 @@ const bareRepo = (owner: string, repo: string): UsesPattern => {
 
 const patternOf =
   (text: string) =>
-  (groups: Groups): Result.Result<UsesPattern, string> => {
+  (groups: Readonly<Partial<Record<string, string>>>): Result.Result<UsesPattern, string> => {
     const { owner = "", repo = "" } = groups;
     const subpath = Option.fromNullishOr(groups["subpath"]);
     const gitRef = Option.fromNullishOr(groups["ref"]);
@@ -107,7 +100,7 @@ export const parsePattern = (text: string): Result.Result<UsesPattern, string> =
     return Result.succeed({ type: "any" });
   }
   return pipe(
-    groupsOf(text),
+    groupsOf(PATTERN)(text),
     Result.fromOption(() => `invalid pattern: ${text}`),
     Result.flatMap(patternOf(text)),
   );

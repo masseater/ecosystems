@@ -6,8 +6,6 @@ import type { PackageJson, VersionedPackageJson } from "#/entities/package-json/
 
 import { PackageJsonUnreadable } from "./unreadable.ts";
 
-const TEXT = "<text>";
-
 const unreadable =
   (path: string) =>
   (cause: unknown): PackageJsonUnreadable =>
@@ -33,11 +31,6 @@ const decodedAs =
   <Manifest>(schema: Schema.Codec<Manifest>, path: string) =>
   (content: unknown): Effect.Effect<Manifest, PackageJsonUnreadable> =>
     Schema.decodeUnknownEffect(schema)(content).pipe(Effect.mapError(unreadable(path)));
-
-export const parsePackageJson = (text: string): Effect.Effect<PackageJson, PackageJsonUnreadable> =>
-  Effect.try({ try: () => contentOf(text), catch: unreadable(TEXT) }).pipe(
-    Effect.flatMap(decodedAs(PackageJsonSchema, TEXT)),
-  );
 
 const loaded = (directory: string): Effect.Effect<NpmPackageJson, PackageJsonUnreadable> =>
   Effect.tryPromise({ try: () => NpmPackageJson.load(directory), catch: unreadable(directory) });

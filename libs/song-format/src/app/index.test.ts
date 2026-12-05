@@ -1,7 +1,9 @@
 import { expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { fractionOf, readSong } from "./index.ts";
+import { fractionOf } from "#/shared/lib/ticks.ts";
+
+import { readSong } from "./index.ts";
 
 const HIGHEST_G5 = 79;
 
