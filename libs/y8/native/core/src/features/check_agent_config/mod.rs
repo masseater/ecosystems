@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use agnix_core::{Diagnostic, DiagnosticLevel, LintConfig, ValidatorRegistry, validate_content};
+use agnix_core::{DiagnosticLevel, LintConfig, ValidatorRegistry, validate_content};
 use serde::Serialize;
 use tracing::info_span;
 
