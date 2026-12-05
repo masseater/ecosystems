@@ -60,9 +60,9 @@ const restArgs =
   };
 
 const callOf = (name: string, count: number): Result.Result<FunctionName, ParseError> =>
-  Result.fromOption(
-    Option.filter(functionOf(name), (func) => Option.isNone(checkArity(func)(count))),
-    () => ({ message: "Invalid function call" }),
+  functionOf(name).pipe(
+    Option.filter((func) => Option.isNone(checkArity(func)(count))),
+    Result.fromOption(() => ({ message: "Invalid function call" })),
   );
 
 const parseCall = (context: Context, at: At, name: Token): Parsed<Spanned> =>
@@ -163,9 +163,9 @@ const parsePostfix = (context: Context, at: At): Parsed<Spanned> =>
   );
 
 const parseUnary = (context: Context, at: At): Parsed<Spanned> =>
-  Option.match(
-    Option.filter(context.peek(at), (token) => token.tok === "!"),
-    {
+  context.peek(at).pipe(
+    Option.filter((token) => token.tok === "!"),
+    Option.match({
       onNone: () => parsePostfix(context, at),
       onSome: (bang) =>
         Result.map(
@@ -179,7 +179,7 @@ const parseUnary = (context: Context, at: At): Parsed<Spanned> =>
               inner.at,
             ),
         ),
-    },
+    }),
   );
 
 const binaryAt = (

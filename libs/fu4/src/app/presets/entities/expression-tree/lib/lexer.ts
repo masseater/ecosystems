@@ -112,9 +112,9 @@ const stringEnd = (src: string, start: number): Option.Option<number> => {
 };
 
 const lexString = (src: string, start: number): Lexed =>
-  Result.fromOption(
-    Option.map(stringEnd(src, start), (end) => simple("string", start, end)),
-    () => ({ message: "unterminated string literal", offset: start }),
+  stringEnd(src, start).pipe(
+    Option.map((end) => simple("string", start, end)),
+    Result.fromOption(() => ({ message: "unterminated string literal", offset: start })),
   );
 
 const lexNumber = (src: string, start: number): Lexed => {

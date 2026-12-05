@@ -1,4 +1,4 @@
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, pipe } from "effect";
 import type { AstNode } from "langium";
 
 import type { Edit, Lyric, PlayParam } from "#/entities/song/index.ts";
@@ -70,7 +70,8 @@ const isNoteOnly: From<Attribute, boolean> = (attribute) =>
 const isEditOnly: From<Attribute, boolean> = (attribute) => isEvery(attribute) || isFade(attribute);
 
 const isAbove = (low: number, value: number): boolean => value > low && value <= FULL;
-const isWithin = (low: number, value: number): boolean => value >= low && value <= FULL;
+const isWithin = (low: number, value: number): boolean =>
+  Num.between(value, { minimum: low, maximum: FULL });
 
 const rangeProblemOf: From<Attribute, Option.Option<Problem>> = (attribute) => {
   if (

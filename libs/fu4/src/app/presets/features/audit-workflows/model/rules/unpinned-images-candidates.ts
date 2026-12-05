@@ -89,18 +89,20 @@ const fromMatrix = (
   if (!hasIndirectExpansions(matrix)) {
     return candidates;
   }
+  const indirectlyExpanded = matrix.indirectlyExpanded.pipe(
+    Option.toArray,
+    Arr.map(annotated("indirect `matrix` adds unanalyzable combinations")),
+  );
+  const indirectInclusions = matrix.indirectInclusions.pipe(
+    Option.toArray,
+    Arr.map(annotated("`include` may add unanalyzable combinations")),
+  );
   return [
     ...candidates,
     opaque(location, [
       annotated("this matrix")(keyOnly(matrix.location)),
-      ...Arr.map(
-        Option.toArray(matrix.indirectlyExpanded),
-        annotated("indirect `matrix` adds unanalyzable combinations"),
-      ),
-      ...Arr.map(
-        Option.toArray(matrix.indirectInclusions),
-        annotated("`include` may add unanalyzable combinations"),
-      ),
+      ...indirectlyExpanded,
+      ...indirectInclusions,
     ]),
   ];
 };

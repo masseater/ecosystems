@@ -54,5 +54,5 @@ const tako = Command.make("tako").pipe(
 );
 
 export const runCli = (): void => {
-  runMain("tako")(Command.run(tako, { version: manifest.version }));
+  tako.pipe(Command.run({ version: manifest.version }), runMain("tako"));
 };

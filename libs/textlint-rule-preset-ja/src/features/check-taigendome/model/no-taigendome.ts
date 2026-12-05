@@ -170,17 +170,16 @@ export const noTaigendome: TextlintRuleModule = (context) => {
       Str.indexOf(text)(getSource(node)),
       Option.getOrElse(() => NO_OFFSET),
     );
-    return Effect.runPromise(
-      Effect.map(findings(text, checks), (found) => {
-        for (const { message, range } of found) {
-          const [start, end] = range;
-          report(
-            node,
-            new RuleError(message, { padding: locator.range([start + offset, end + offset]) }),
-          );
-        }
-      }),
-    );
+    const reportAll = (found: readonly Finding[]): void => {
+      for (const { message, range } of found) {
+        const [start, end] = range;
+        report(
+          node,
+          new RuleError(message, { padding: locator.range([start + offset, end + offset]) }),
+        );
+      }
+    };
+    return findings(text, checks).pipe(Effect.map(reportAll), Effect.runPromise);
   };
 
   return {

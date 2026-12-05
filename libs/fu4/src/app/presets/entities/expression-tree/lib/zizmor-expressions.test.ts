@@ -165,7 +165,7 @@ const recordedOf = (found: ParseCase): unknown => {
 
 const parsedOf = (spanned: Spanned): unknown => ({
   ast: spannedJson(spanned),
-  consteval: Option.getOrNull(Option.map(consteval(spanned.expr), evaluationJson)),
+  consteval: consteval(spanned.expr).pipe(Option.map(evaluationJson), Option.getOrNull),
   contexts: pipe(contexts(spanned), Arr.map(contextJson)),
   dataflow: pipe(
     dataflowContexts(spanned),

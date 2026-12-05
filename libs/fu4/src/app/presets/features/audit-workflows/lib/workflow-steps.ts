@@ -183,9 +183,23 @@ export const stepView = (step: Step): StepView => {
   };
 };
 
-export const jobConditions = (job: NormalJob): readonly (readonly [If, SymbolicLocation])[] => [
-  ...Arr.map(Option.toArray(job.model.if), (condition) => [condition, jobLocation(job)] as const),
+export const conditionsOf = <Found>(
+  job: NormalJob,
+  ofJob: (condition: If) => Found,
+  ofStep: (condition: If, step: Step) => Found,
+): readonly Found[] => [
+  ...job.model.if.pipe(Option.toArray, Arr.map(ofJob)),
   ...Arr.flatMap(stepsOf(job), (step) =>
-    Arr.map(Option.toArray(step.model.if), (condition) => [condition, stepLocation(step)] as const),
+    step.model.if.pipe(
+      Option.toArray,
+      Arr.map((condition) => ofStep(condition, step)),
+    ),
   ),
 ];
+
+export const jobConditions = (job: NormalJob): readonly (readonly [If, SymbolicLocation])[] =>
+  conditionsOf(
+    job,
+    (condition) => [condition, jobLocation(job)] as const,
+    (condition, step) => [condition, stepLocation(step)] as const,
+  );

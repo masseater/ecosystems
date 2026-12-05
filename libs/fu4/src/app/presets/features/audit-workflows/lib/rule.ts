@@ -27,10 +27,11 @@ const githubOf = (
 
 const audited =
   (audit: Audit, context: RuleContext) =>
-  (settings: ZizmorSettings): Effect.Effect<readonly (readonly Finding[])[]> =>
-    Effect.flatMap(githubOf(settings, context.project.root), (github) =>
+  (settings: ZizmorSettings): Effect.Effect<readonly (readonly Finding[])[]> => {
+    const inputs = Option.toArray(inputOf(context.kind)(context.filename)(context.source));
+    return Effect.flatMap(githubOf(settings, context.project.root), (github) =>
       Effect.forEach(
-        Option.toArray(inputOf(context.kind)(context.filename)(context.source)),
+        inputs,
         (input) =>
           findingsOf(audit)({
             input,
@@ -42,6 +43,7 @@ const audited =
         UNBOUNDED,
       ),
     );
+  };
 
 const reported =
   (context: RuleContext) =>

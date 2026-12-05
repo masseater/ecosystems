@@ -29,7 +29,10 @@ export const isPrint = (char: string): boolean =>
   char === "\\" || char === "'" || codePoints(quoteChar(char)).length === PRINTED_LENGTH;
 
 export const describeChar = (char: Option.Option<string>): string =>
-  quoteChar(Option.getOrElse(char, () => REPLACEMENT));
+  char.pipe(
+    Option.getOrElse(() => REPLACEMENT),
+    quoteChar,
+  );
 
 interface Place {
   readonly at: number;

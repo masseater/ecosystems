@@ -150,10 +150,13 @@ const heuristics =
     if (!releaseBranchFree(scenario)) {
       return Option.some(usage);
     }
-    return Option.match(Option.flatMap(controlField(coordinate, step), parsedControl), {
-      onNone: () => Option.some(usage),
-      onSome: applyControl(usage),
-    });
+    return controlField(coordinate, step).pipe(
+      Option.flatMap(parsedControl),
+      Option.match({
+        onNone: () => Option.some(usage),
+        onSome: applyControl(usage),
+      }),
+    );
   };
 
 const usageWith =

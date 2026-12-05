@@ -64,12 +64,13 @@ const calls = new Map<string, number>();
 
 const state = { flushed: false, scheduled: false };
 
-const spoolSetting = Exit.match(
-  Effect.runSyncExit(Config.NonEmptyString(SPOOL_ENV).pipe(Config.option)),
-  {
+const spoolSetting = Config.NonEmptyString(SPOOL_ENV).pipe(
+  Config.option,
+  Effect.runSyncExit,
+  Exit.match({
     onSuccess: (value) => value,
     onFailure: () => Option.none<string>(),
-  },
+  }),
 );
 
 const isCallable = (value: unknown): value is Callable => Predicate.isFunction(value);

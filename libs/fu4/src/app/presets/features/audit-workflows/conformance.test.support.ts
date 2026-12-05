@@ -101,8 +101,9 @@ export const probe = defineRule({
     if (Result.isFailure(settings)) {
       return Effect.void;
     }
+    const inputs = Option.toArray(inputOf(context.kind)(context.filename)(context.source));
     return Effect.forEach(
-      Option.toArray(inputOf(context.kind)(context.filename)(context.source)),
+      inputs,
       (input) => Effect.forEach(AUDITS, reportAll(context, settings.success, input), SEQUENTIAL),
       SEQUENTIAL,
     );

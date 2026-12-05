@@ -9,9 +9,9 @@ export const isStaticallyFalse = (condition: If): boolean => {
   if (condition.type === "bool") {
     return !condition.value;
   }
-  return Option.exists(
-    Option.flatMap(parseBare(condition.raw), (spanned) => consteval(spanned.expr)),
-    (value) => value.type === "boolean" && !value.value,
+  return parseBare(condition.raw).pipe(
+    Option.flatMap((spanned) => consteval(spanned.expr)),
+    Option.exists((value) => value.type === "boolean" && !value.value),
   );
 };
 

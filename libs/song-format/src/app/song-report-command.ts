@@ -54,5 +54,5 @@ const command = Command.make(
 
 /** @internal */
 export const runSongReport = (): void => {
-  runMain("song-report")(Command.run(command, { version: manifest.version }));
+  command.pipe(Command.run({ version: manifest.version }), runMain("song-report"));
 };

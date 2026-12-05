@@ -16,7 +16,10 @@ const ONE = 1;
 const NONE = 0;
 
 export const entryTokens = (entry: HistoryEntry): number =>
-  estimateTokens(Option.getOrElse(jsonOf(entry), () => "")) + ONE;
+  jsonOf(entry).pipe(
+    Option.getOrElse(() => ""),
+    estimateTokens,
+  ) + ONE;
 
 export interface Fitting {
   readonly history: readonly Option.Option<HistoryEntry>[];

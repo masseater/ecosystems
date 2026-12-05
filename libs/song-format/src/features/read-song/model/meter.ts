@@ -1,4 +1,4 @@
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, pipe } from "effect";
 
 import type { Meter, Tempo } from "#/entities/song/index.ts";
 import { partsOf } from "#/shared/lib/ticks.ts";
@@ -8,10 +8,8 @@ import type { Meter as MeterNode, Tempo as TempoNode } from "#generated/langium/
 import { problemAt } from "./problem.ts";
 import type { Compiled, From } from "./problem.ts";
 
-const NONE = 0;
-
 const groupingProblemsOf: From<MeterNode, Compiled<Meter>["problems"]> = (node) => {
-  const sum = Arr.reduce(node.groups, NONE, (total, group) => total + group);
+  const sum = Num.sumAll(node.groups);
   return pipe(
     partsOf(node.signature),
     Option.filter(({ numerator }) => Arr.isReadonlyArrayNonEmpty(node.groups) && sum !== numerator),

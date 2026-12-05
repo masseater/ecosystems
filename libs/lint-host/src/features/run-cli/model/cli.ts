@@ -248,7 +248,7 @@ export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failur
     { args: variadicOf(tool.argument), flags: flagsOf(tool.flags) },
     ({ args, flags }) => toolMainOf(tool)({ args, flags: setFlags(flags) }),
   ).pipe(Command.withDescription(tool.description));
-  runMain(tool.name)(Command.run(command, { version: tool.version }));
+  command.pipe(Command.run({ version: tool.version }), runMain(tool.name));
 };
 
 const pathspecArgument = (): Argument.Argument<readonly string[]> =>
@@ -263,5 +263,5 @@ export const runCli = <Config, Found extends Reported, Failure>(
   const command = Command.make(cli.name, { pathspecs: pathspecArgument() }, ({ pathspecs }) =>
     mainOf(cli, pathspecs),
   ).pipe(Command.withDescription(cli.description));
-  runMain(cli.name)(Command.run(command, { version: cli.version }));
+  command.pipe(Command.run({ version: cli.version }), runMain(cli.name));
 };

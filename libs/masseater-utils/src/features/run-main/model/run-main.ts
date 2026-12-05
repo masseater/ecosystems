@@ -41,12 +41,13 @@ const runWithTracingAnd =
         Effect.flatMap((context) => Effect.provideContext(program, context)),
         Effect.scoped,
         Effect.ensuring(flushUsage),
-        Effect.tapCause((cause) =>
-          Effect.forEach(report(cause), (line) => Console.error(line), {
+        Effect.tapCause((cause) => {
+          const lines = report(cause);
+          return Effect.forEach(lines, (line) => Console.error(line), {
             concurrency: 1,
             discard: true,
-          }),
-        ),
+          });
+        }),
       ),
       { disableErrorReporting: true },
     );

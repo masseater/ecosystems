@@ -1,4 +1,12 @@
-import { Array as Arr, Option, Order, Record as Rec, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Number as Num,
+  Option,
+  Order,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
 
 const ESCAPES: Readonly<Record<string, string>> = {
   "\u0007": String.raw`\a`,
@@ -41,7 +49,10 @@ const escapeChar =
         return `\\${character}`;
       }
       if (character !== SPACE && UNPRINTABLE.test(character)) {
-        return unicodeEscape(Option.getOrElse(Str.codePointAt(FIRST)(character), () => FIRST));
+        return Str.codePointAt(FIRST)(character).pipe(
+          Option.getOrElse(() => FIRST),
+          unicodeEscape,
+        );
       }
       return character;
     });
@@ -74,7 +85,7 @@ const HUNDRED = 100;
 const SUFFIXES: Readonly<Record<string, string>> = { 1: "st", 2: "nd", 3: "rd" };
 
 export const ordinal = (value: number): string => {
-  const teen = value % HUNDRED >= TEEN_START && value % HUNDRED <= TEEN_END;
+  const teen = Num.between(value % HUNDRED, { minimum: TEEN_START, maximum: TEEN_END });
   if (teen) {
     return `${String(value)}th`;
   }

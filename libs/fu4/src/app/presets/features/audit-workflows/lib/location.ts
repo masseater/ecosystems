@@ -106,24 +106,22 @@ const located = (
   const { feature } = location;
   if (feature.type === "subfeature") {
     return Result.flatMap(queryExact(document)(location.route), (found) =>
-      Result.flatMap(
+      found.pipe(
         Result.fromOption(
-          found,
           () => `failed to extract exact feature for symbolic location: ${location.annotation}`,
         ),
-        (node) =>
-          Result.map(
-            Result.fromOption(
-              locateWithin(feature.subfeature)(node.text),
-              () => "failed to locate subfeature",
-            ),
-            (span) =>
+        Result.flatMap((node) =>
+          locateWithin(feature.subfeature)(node.text).pipe(
+            Result.fromOption(() => "failed to locate subfeature"),
+            Result.map((span) =>
               concrete(document)(
                 node,
                 { start: span.start + node.start, end: span.end + node.start },
                 node.text,
               ),
+            ),
           ),
+        ),
       ),
     );
   }

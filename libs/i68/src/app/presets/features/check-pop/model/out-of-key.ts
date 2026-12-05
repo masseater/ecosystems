@@ -1,6 +1,6 @@
 import { TICKS_PER_WHOLE } from "@r_masseater/song-format";
 import type { KeySpan, Sounding } from "@r_masseater/song-format/analysis";
-import { Array as Arr, Option, Record as Rec, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Record as Rec, pipe } from "effect";
 
 import { isCommonChord } from "#/app/presets/shared/lib/chords.ts";
 import { keyAt, keysOf } from "#/app/presets/shared/lib/keys.ts";
@@ -74,7 +74,7 @@ const inChordOf = (soundings: readonly Sounding[]): Fits => {
 
 const isStep = (from: Sounding, to: Sounding): boolean => {
   const distance = Math.abs(to.midi - from.midi);
-  return distance >= HALF_STEP && distance <= WHOLE_STEP;
+  return Num.between(distance, { minimum: HALF_STEP, maximum: WHOLE_STEP });
 };
 
 const neighboursOf =

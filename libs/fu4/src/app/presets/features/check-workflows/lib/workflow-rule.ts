@@ -47,7 +47,10 @@ const visitJob = (visitor: Visitor, job: Job): void => {
 
 const visit = (visitor: Visitor, workflow: Workflow): void => {
   visitor.workflowPre(workflow);
-  for (const job of Rec.values(Option.getOrElse(Option.fromNullishOr(workflow.jobs), () => ({})))) {
+  for (const job of Option.fromNullishOr(workflow.jobs).pipe(
+    Option.getOrElse(() => ({})),
+    Rec.values,
+  )) {
     visitJob(visitor, job);
   }
   visitor.workflowPost(workflow);

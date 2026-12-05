@@ -34,14 +34,15 @@ const matching = (scan: Scanner, pattern: RegExp): boolean =>
   Option.exists(scan.peek(), (found) => pattern.test(found));
 
 const invalid = (scan: Scanner, context: string): Step =>
-  Option.some(
-    Option.match(scan.peek(), {
+  scan.peek().pipe(
+    Option.match({
       onNone: () => ({ offset: scan.size, message: "unexpected end of JSON input" }),
       onSome: (char) => ({
         offset: scan.position() + NEXT,
         message: `invalid character ${quoteChar(char)} ${context}`,
       }),
     }),
+    Option.some,
   );
 
 const space = (scan: Scanner): void => {
@@ -137,7 +138,10 @@ const escape = (scan: Scanner): Step => {
 };
 
 const isControl = (scan: Scanner): boolean =>
-  Option.exists(Option.flatMap(scan.peek(), Str.codePointAt(FIRST)), (code) => code < CONTROL_END);
+  scan.peek().pipe(
+    Option.flatMap(Str.codePointAt(FIRST)),
+    Option.exists((code) => code < CONTROL_END),
+  );
 
 const stringStep = (scan: Scanner): Option.Option<Step> => {
   if (Option.isNone(scan.peek()) || isControl(scan)) {
@@ -252,12 +256,12 @@ const value: Value = (scan) => {
   if (matching(scan, NUMBER_START)) {
     return number(scan);
   }
-  return Option.match(
-    Option.flatMap(scan.peek(), (char) => Option.fromNullishOr(STARTS.get(char))),
-    {
+  return scan.peek().pipe(
+    Option.flatMap((char) => Option.fromNullishOr(STARTS.get(char))),
+    Option.match({
       onNone: () => invalid(scan, "looking for beginning of value"),
       onSome: (start) => start(value)(scan),
-    },
+    }),
   );
 };
 

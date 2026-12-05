@@ -75,13 +75,13 @@ const crossOriginHeadersOf = (response: Response): readonly string[] =>
   );
 
 const headersAfter = (response: Response): Promise<Readonly<Record<string, string>>> =>
-  Effect.runPromise(Effect.map(secured(response), headersOf));
+  secured(response).pipe(Effect.map(headersOf), Effect.runPromise);
 
 const crossOriginHeadersAfter = (response: Response): Promise<readonly string[]> =>
-  Effect.runPromise(Effect.map(secured(response), crossOriginHeadersOf));
+  secured(response).pipe(Effect.map(crossOriginHeadersOf), Effect.runPromise);
 
 const summaryAfter = (response: Response): Promise<Summary> =>
-  Effect.runPromise(Effect.flatMap(secured(response), summarize));
+  secured(response).pipe(Effect.flatMap(summarize), Effect.runPromise);
 
 test("ヘッダの無い応答には、サーバーの応答向けの 6 つのヘッダだけを付ける", () =>
   expect(headersAfter(new Response())).resolves.toStrictEqual(SERVER_HEADERS));

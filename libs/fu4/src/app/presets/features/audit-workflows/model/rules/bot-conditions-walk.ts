@@ -140,7 +140,10 @@ export interface Spoof {
 }
 
 const spoofsOf = ({ found, dominating }: Walk): readonly Spoof[] =>
-  Arr.map(Option.toArray(found), (expr) => ({ raw: expr.origin.raw, dominating }));
+  found.pipe(
+    Option.toArray,
+    Arr.map((expr) => ({ raw: expr.origin.raw, dominating })),
+  );
 
 export const spoofsIn = (raw: string): readonly Spoof[] =>
   pipe(parseBare(conditionBare(raw)), Option.toArray, Arr.map(walk(true)), Arr.flatMap(spoofsOf));

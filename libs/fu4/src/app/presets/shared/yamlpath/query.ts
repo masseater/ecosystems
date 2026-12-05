@@ -145,8 +145,9 @@ export const resolveTarget =
       return resolved(document, Option.getOrThrow(first), Option.getOrThrow(first).start);
     }
     if (Option.exists(first, isAnchor)) {
-      return Result.succeed(
-        Option.getOrElse(namedWhere((each) => !isAnchor(each))(node), () => node),
+      return namedWhere((each) => !isAnchor(each))(node).pipe(
+        Option.getOrElse(() => node),
+        Result.succeed,
       );
     }
     return Result.succeed(node);

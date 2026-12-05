@@ -1,5 +1,5 @@
 import type { Sounding } from "@r_masseater/song-format/analysis";
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, pipe } from "effect";
 
 import { numberOption } from "#/app/presets/shared/lib/options.ts";
 import { clockOf } from "#/app/presets/shared/lib/time.ts";
@@ -43,7 +43,7 @@ const endOf = (phrase: Phrase): number =>
   pipe(
     phrase,
     Arr.map((sounding) => sounding.end),
-    (ends) => Math.max(...ends),
+    Arr.max(Num.Order),
   );
 
 const checkPhrase =
