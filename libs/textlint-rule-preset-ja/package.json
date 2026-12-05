@@ -50,8 +50,7 @@
   "dependencies": {
     "@r_masseater/masseater-utils": "workspace:>=0.18.0",
     "fflate": "catalog:",
-    "lindera": "catalog:",
-    "sentence-splitter": "catalog:"
+    "lindera": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
@@ -63,15 +62,21 @@
     "@textlint/types": "catalog:",
     "effect": "catalog:stack",
     "publint": "catalog:",
+    "sentence-splitter": "catalog:",
     "size-limit": "catalog:",
     "textlint": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@effect/platform-node": "^4.1.0",
-    "effect": "^4.1.0"
+    "effect": "^4.1.0",
+    "sentence-splitter": "^5.1.0"
   },
-  "peerDependenciesMeta": {},
+  "peerDependenciesMeta": {
+    "sentence-splitter": {
+      "optional": true
+    }
+  },
   "size-limit": [
     {
       "path": "dist/*.mjs",

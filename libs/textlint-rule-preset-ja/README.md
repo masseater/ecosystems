@@ -9,7 +9,7 @@ A textlint preset for Japanese prose.
 `no-taigendome` reads morphemes with [Lindera](https://github.com/lindera/lindera). The IPADIC dictionary is downloaded from Lindera's GitHub release on first use and kept in the user's cache folder. `@r_masseater/textlint-rule-preset-ja/kuromojin` has the same exports as `kuromojin`, so textlint rules that use kuromojin can run on it.
 
 ```sh
-npm install --save-dev textlint @r_masseater/textlint-rule-preset-ja
+npm install --save-dev textlint @r_masseater/textlint-rule-preset-ja sentence-splitter
 ```
 
 ```json

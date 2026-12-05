@@ -116,6 +116,7 @@
     "oxlint-plugin-eslint": "catalog:",
     "rolldown": "catalog:",
     "semver": "catalog:",
+    "sentence-splitter": "catalog:",
     "sql-parser-cst": "catalog:",
     "textlint-filter-rule-allowlist": "catalog:",
     "textlint-filter-rule-comments": "catalog:",

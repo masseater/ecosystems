@@ -30,6 +30,7 @@
     "skills/check-skill-dialect"
   ],
   "type": "module",
+  "sideEffects": false,
   "imports": {
     "#/*": "./src/*"
   },

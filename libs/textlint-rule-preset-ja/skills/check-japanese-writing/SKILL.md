@@ -22,7 +22,7 @@ All three are on when the preset is enabled.
 ## Setup
 
 ```sh
-npm i -D textlint @r_masseater/textlint-rule-preset-ja
+npm i -D textlint @r_masseater/textlint-rule-preset-ja sentence-splitter
 ```
 
 ```json

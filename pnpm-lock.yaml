@@ -1283,6 +1283,9 @@ importers:
       semver:
         specifier: 'catalog:'
         version: 7.8.6
+      sentence-splitter:
+        specifier: 'catalog:'
+        version: 5.1.0
       sql-parser-cst:
         specifier: 'catalog:'
         version: 0.46.1
@@ -1611,9 +1614,6 @@ importers:
       lindera:
         specifier: 'catalog:'
         version: 7.3.0
-      sentence-splitter:
-        specifier: 'catalog:'
-        version: 5.1.0
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
@@ -1642,6 +1642,9 @@ importers:
       publint:
         specifier: 'catalog:'
         version: 0.3.25
+      sentence-splitter:
+        specifier: 'catalog:'
+        version: 5.1.0
       size-limit:
         specifier: 'catalog:'
         version: 14.3.0
