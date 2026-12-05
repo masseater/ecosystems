@@ -6,4 +6,6 @@ import type { CommandEffect } from "#/shared/lib/command.ts";
 
 /** @internal */
 export const prePush = (root: string): CommandEffect =>
-  checkPushedRefs(root).pipe(Effect.andThen(mergeRemote(root)));
+  checkPushedRefs(root).pipe(
+    Effect.flatMap((updatesBranch) => (updatesBranch ? mergeRemote(root) : Effect.void)),
+  );
