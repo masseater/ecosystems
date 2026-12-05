@@ -4,9 +4,6 @@ import { assertFalse, assertTrue, deepStrictEqual, strictEqual } from "@effect/v
 import { Effect, FileSystem, Path, String as Str, pipe } from "effect";
 import type { Stdio } from "effect";
 
-import { directoryWith, lines } from "#/shared/lib/fixture.test.support.ts";
-import type { FixtureServices } from "#/shared/lib/fixture.test.support.ts";
-
 import { rewriteDocument } from "./rewrite-document.ts";
 import {
   CACHE_WORKFLOW_SOURCE,
@@ -15,6 +12,8 @@ import {
   ACTIONS_REF,
 } from "./shared-actions.ts";
 import { syncCi } from "./sync-ci.ts";
+import { directoryWith, lines } from "./workflow-fixture.test.support.ts";
+import type { FixtureServices } from "./workflow-fixture.test.support.ts";
 
 const SPLIT_AROUND_ONE_SETUP = 2;
 const SETUP = `${SETUP_ACTION}@${ACTIONS_REF}`;
@@ -232,7 +231,7 @@ const findsLocalWrappersAcrossTheRepository = Effect.gen(function* findsLocalWra
   );
 });
 
-layer(fixtureLayer)("vpa ci", (it) => {
+layer(fixtureLayer)("msch ci", (it) => {
   it.effect("puts the shared setup where the hand-written caches were", () =>
     Effect.sync(replacesHandWrittenCaches),
   );

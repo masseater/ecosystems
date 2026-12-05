@@ -1,10 +1,14 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
+import { SELF_REPOSITORY } from "#/shared/config/self.ts";
+
 export const ACTIONS_REF = "742846ce158d656dffdb4336c253c58f5de1a9f3";
 
-const REPOSITORY = "masseater/ecosystems/.github";
+const REPOSITORY = `${SELF_REPOSITORY}/.github`;
 
 export const actionPath = (name: string): string => `${REPOSITORY}/shared-actions/${name}`;
+
+export const workflowPath = (file: string): string => `${REPOSITORY}/workflows/${file}`;
 
 export const SETUP_ACTION = actionPath("setup");
 
@@ -12,7 +16,7 @@ export const VERIFY_ACTION = actionPath("verify");
 
 export const MAINTAIN_WORKFLOW_FILE = "maintain-caches.yml";
 
-export const MAINTAIN_WORKFLOW = `${REPOSITORY}/workflows/${MAINTAIN_WORKFLOW_FILE}`;
+export const MAINTAIN_WORKFLOW = workflowPath(MAINTAIN_WORKFLOW_FILE);
 
 const KINDS = String.raw`${REPOSITORY}/(?:shared-actions|workflows)/`;
 

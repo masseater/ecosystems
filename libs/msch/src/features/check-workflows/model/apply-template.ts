@@ -8,6 +8,7 @@ import type { Edit } from "./yaml-nodes.ts";
 
 const LAST_NEWLINE = /\n?$/u;
 const NEWLINE = "\n";
+const NEXT = 1;
 
 interface Span {
   readonly start: number;
@@ -33,33 +34,60 @@ const jobNamed = (source: string, name: string): Option.Option<Pair> =>
     Option.flatMap(({ items }) => Arr.findFirst(items, ({ key }) => scalarText(key) === name)),
   );
 
-const jobSpan = (source: string, name: string): Option.Option<Span> =>
+const pairSpan = (source: string, pair: Pair): Option.Option<Span> =>
+  Option.all({
+    start: Option.map(rangeOf(pair.key), ([offset]) => lineStart({ source, offset })),
+    end: Option.map(rangeOf(pair.value), ([, end]) => end),
+  });
+
+const fieldOfJob = (source: string, job: string, field: string): Option.Option<Pair> =>
   pipe(
-    jobNamed(source, name),
-    Option.flatMap(({ key, value }) =>
-      Option.all({
-        start: Option.map(rangeOf(key), ([offset]) => lineStart({ source, offset })),
-        end: Option.map(rangeOf(value), ([, end]) => end),
-      }),
-    ),
+    jobNamed(source, job),
+    Option.flatMap(({ value }) => Option.liftPredicate(value, isMap)),
+    Option.flatMap(({ items }) => Arr.findFirst(items, ({ key }) => scalarText(key) === field)),
   );
 
-const ownJobEdit =
+const afterLine = (source: string, offset: number): number =>
+  pipe(
+    source,
+    Str.slice(offset),
+    Str.indexOf(NEWLINE),
+    Option.map((index) => offset + index + NEXT),
+    Option.getOrElse(() => source.length),
+  );
+
+const ownInputsEdit =
   (template: string, existing: string) =>
-  (name: string): Option.Option<Edit> =>
+  (job: string): Option.Option<Edit> =>
     pipe(
-      Option.all({ into: jobSpan(template, name), from: jobSpan(existing, name) }),
-      Option.map(({ into, from }) => ({
-        start: into.start,
-        end: into.end,
-        text: pipe(existing, Str.slice(from.start, from.end), Str.replace(LAST_NEWLINE, NEWLINE)),
-      })),
+      Option.all({
+        uses: pipe(
+          fieldOfJob(template, job, "uses"),
+          Option.flatMap(({ value }) => rangeOf(value)),
+        ),
+        inputs: pipe(
+          fieldOfJob(existing, job, "with"),
+          Option.flatMap((pair) => pairSpan(existing, pair)),
+        ),
+      }),
+      Option.map(({ uses: [, usesEnd], inputs }) => {
+        const at = afterLine(template, usesEnd);
+        return {
+          start: at,
+          end: at,
+          text: pipe(
+            existing,
+            Str.slice(inputs.start, inputs.end),
+            Str.replace(LAST_NEWLINE, NEWLINE),
+          ),
+        };
+      }),
     );
 
 const applied = (template: TemplateWorkflow, existing: string): string => {
   const edits = pipe(
-    template.ownJobs,
-    Arr.map(ownJobEdit(template.source, existing)),
+    template.ownInputs,
+    Arr.map(ownInputsEdit(template.source, existing)),
     Arr.getSomes,
   );
   return applyEdits({ source: template.source, edits });

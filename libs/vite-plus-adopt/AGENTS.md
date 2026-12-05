@@ -2,7 +2,7 @@
 
 This workspace is `vpa`. It brings outside checks such as h56m into Vite+ and runs every check with one command.
 
-`vpa ci` is the only subcommand, and it writes to `.github/` instead of checking. Do not add more. One run with no arguments does every configured check.
+vpa has no subcommands. One run with no arguments does every configured check.
 
 `fallow` loads `fallow-type-aware` only at the same version, and the companion is published about 46 minutes before `fallow`, so the shared Renovate preset `renovate.json` groups both as `fallow` with `minimumGroupSize: 2`. Give any other pair of packages that must move together the same rule in this preset, never in a repository's own Renovate config.
 
