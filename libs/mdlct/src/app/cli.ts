@@ -10,29 +10,7 @@ import {
   archivedLine,
   snapshotOf,
 } from "#/features/archive-links/index.ts";
-import { checkRepository } from "#/features/check-skills/index.ts";
-import type { Finding } from "#/features/check-skills/index.ts";
 import { generateIntent } from "#/features/generate-intent/index.ts";
-
-const lineOf = (finding: Finding): string =>
-  `${finding.file}:${finding.line} ${finding.rule} ${finding.message}`;
-
-const report = Effect.fn("report")(function* report(findings: readonly Finding[], passed: string) {
-  yield* Effect.forEach(findings, (finding) => Console.error(lineOf(finding)), {
-    concurrency: 1,
-    discard: true,
-  });
-  yield* Bool.match(Arr.isReadonlyArrayNonEmpty(findings), {
-    onTrue: () => Effect.fail(`${findings.length} problem(s) in skills`),
-    onFalse: () => Console.log(passed),
-  });
-});
-
-const check = Effect.fn("check")(function* check(directory: string) {
-  const path = yield* Path.Path;
-  const findings = yield* checkRepository(path.resolve(directory));
-  yield* report(findings, "skills follow the mdlct dialect");
-});
 
 const intent = Effect.fn("intent")(function* intent(directory: string) {
   const path = yield* Path.Path;
@@ -62,10 +40,6 @@ const directoryArgument = Argument.String("directory").pipe(
   Argument.withDefault("."),
 );
 
-const checkCommand = Command.make("check", { directory: directoryArgument }, (input) =>
-  check(input.directory),
-);
-
 const intentCommand = Command.make(
   "intent",
   {
@@ -81,7 +55,7 @@ const archiveCommand = Command.make("archive", { directory: directoryArgument },
 );
 
 const command = Command.make("mdlct").pipe(
-  Command.withSubcommands([checkCommand, archiveCommand, intentCommand]),
+  Command.withSubcommands([archiveCommand, intentCommand]),
 );
 
 /** @internal */

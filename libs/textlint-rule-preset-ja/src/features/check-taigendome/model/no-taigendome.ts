@@ -1,11 +1,11 @@
-import { morphemesOf } from "@r_masseater/y8";
-import type { Morpheme } from "@r_masseater/y8";
 import type { TxtNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { sentenceRanges } from "#/shared/lib/index.ts";
 import type { Range } from "#/shared/lib/index.ts";
+import { tokenize } from "#/shared/morphemes/index.ts";
+import type { Morpheme } from "#/shared/morphemes/index.ts";
 
 const COMMA = /[、，]/u;
 const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
@@ -39,7 +39,7 @@ type Check = Readonly<{ message: string; test: (sentence: string) => Effect.Effe
 
 const contentTokens = (text: string): Effect.Effect<readonly Token[]> =>
   pipe(
-    Effect.sync(() => morphemesOf(text)),
+    Effect.promise(() => tokenize(text)),
     Effect.map(Arr.filter((token) => token.pos !== "記号")),
   );
 

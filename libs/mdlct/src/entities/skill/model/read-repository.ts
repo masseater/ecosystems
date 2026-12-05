@@ -13,10 +13,7 @@ import {
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
-import { skillUrlsOf } from "./links.ts";
-import { keyOf, parseSkillUrl } from "./reference.ts";
-import { readSkillDocument } from "./skill-document.ts";
-import type { Repository, SkillFile } from "./skill-file.ts";
+import type { SkillFile } from "./skill-file.ts";
 
 const SKILL_FILE = "SKILL.md";
 const MANIFESTS = [".claude-plugin/plugin.json", "package.json"];
@@ -109,34 +106,6 @@ const readSkill = Effect.fn("readSkill")(function* readSkill(
   );
 });
 
-const installedKeys = Effect.fn("installedKeys")(function* installedKeys(
-  root: string,
-  skills: readonly SkillFile[],
-  known: ReadonlySet<string>,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const wanted = pipe(
-    skills,
-    Arr.flatMap((skill) => skillUrlsOf(readSkillDocument(skill.text))),
-    Arr.map(parseSkillUrl),
-    Arr.getSomes,
-    Arr.dedupeWith((left, right) => keyOf(left) === keyOf(right)),
-    Arr.filter((reference) => !known.has(keyOf(reference))),
-  );
-  const found = yield* Effect.filter(
-    wanted,
-    (reference) =>
-      fs
-        .exists(
-          path.join(root, "node_modules", reference.package, "skills", reference.skill, SKILL_FILE),
-        )
-        .pipe(Effect.orElseSucceed(() => false)),
-    { concurrency: READ_CONCURRENCY },
-  );
-  return pipe(found, Arr.map(keyOf));
-});
-
 const FIXTURES = "fixtures";
 
 const isSkillFile = (file: string): boolean => {
@@ -158,14 +127,5 @@ export const readRepository = Effect.fn("readRepository")(function* readReposito
     (file) => readSkill(root, paths, file),
     { concurrency: READ_CONCURRENCY },
   );
-  const skills = Arr.getSomes(read);
-  const local = new Set(
-    pipe(
-      skills,
-      Arr.map((skill) => keyOf({ package: skill.package, skill: skill.directory })),
-    ),
-  );
-  const installed = yield* installedKeys(root, skills, local);
-  const repository: Repository = { paths, skills: new Set([...local, ...installed]) };
-  return { skills, repository };
+  return { skills: Arr.getSomes(read) };
 });
