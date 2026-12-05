@@ -7,6 +7,7 @@
     "attw",
     "commitlint",
     "h56m",
+    "tanstack-intent",
     "textlint",
     "vite-plus"
   ],
@@ -25,7 +26,8 @@
   },
   "files": [
     "THIRD-PARTY-NOTICES",
-    "dist"
+    "dist",
+    "skills/configure-checks"
   ],
   "type": "module",
   "sideEffects": false,
