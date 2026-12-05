@@ -4,6 +4,7 @@ import type { Document, Pair } from "yaml";
 
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { problemsInFiles } from "#/shared/lib/scanned-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 
 import { scalarText } from "./yaml-nodes.ts";
@@ -76,20 +77,12 @@ export const checkOptionalInputs = Effect.fn("checkOptionalInputs")(function* ch
   root: string,
 ) {
   const files = yield* RepositoryFiles;
+  const listed = yield* files.listedFiles(root);
   const names = pipe(
-    yield* files.listedFiles(root),
+    listed,
     Arr.filter((name) => ACTION_FILE.test(name) || WORKFLOW_FILE.test(name)),
   );
-  const found = yield* Effect.forEach(names, (name) => {
-    const file = files.join(root, name);
-    return files.readFile(file).pipe(
-      Effect.map(
-        Option.match({
-          onNone: (): readonly Problem[] => [],
-          onSome: (source) => problemsIn(file, name, source),
-        }),
-      ),
-    );
-  });
-  return Arr.flatten(found);
+  return yield* problemsInFiles(root, names, ({ file, name, source }) =>
+    problemsIn(file, name, source),
+  );
 });
