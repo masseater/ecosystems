@@ -98,6 +98,31 @@ test("ブラウザーの OTLP の JSON のログを受け、1 件ずつ重要度
     });
   }).pipe(Effect.runPromise));
 
+test("送ってきたクライアントの User-Agent と Cloudflare が判定したボットの種類をログに付ける", () =>
+  Effect.gen(function* tagsClient() {
+    const text = yield* logsText(SERVICE, [record("browser.web_vital", INFO)]);
+    const request = post({ origin: ORIGIN, "user-agent": "meta-externalagent/1.1" }, text);
+    Reflect.set(request, "cf", {
+      verifiedBotCategory: "AI Crawler",
+      asOrganization: "Meta Platforms Ireland Limited",
+      country: "US",
+      colo: "ATL",
+    });
+    const result = yield* received(request);
+
+    expect(result.info).toMatchObject([
+      {
+        annotations: {
+          "user_agent.original": "meta-externalagent/1.1",
+          "cloudflare.verified_bot_category": "AI Crawler",
+          "cloudflare.as_organization": "Meta Platforms Ireland Limited",
+          "client.geo.country_iso_code": "US",
+          "cloudflare.colo": "ATL",
+        },
+      },
+    ]);
+  }).pipe(Effect.runPromise));
+
 test("ほかのサービスを名乗るログはログに出さない", () =>
   Effect.gen(function* dropsOthers() {
     const request = yield* logs("someone-else", [record("browser.web_vital", INFO)]);
