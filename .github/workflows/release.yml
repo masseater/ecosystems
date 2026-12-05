@@ -28,6 +28,12 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           native: "false"
+          cache: "true"
+          session-path: "false"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - run: vp exec msch publish dispatch main
         env:
           GH_TOKEN: ${{ github.token }}

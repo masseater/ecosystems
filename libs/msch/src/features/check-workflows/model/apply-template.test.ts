@@ -3,10 +3,15 @@ import { layer } from "@effect/vitest";
 import { deepStrictEqual } from "@effect/vitest/utils";
 import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "effect";
 
-import { directoryWith, lines } from "#/shared/lib/fixture.test.support.ts";
-
-import { CACHE_WORKFLOW_SOURCE, SETUP_ACTION, ACTIONS_REF, actionPath } from "./shared-actions.ts";
+import {
+  CACHE_WORKFLOW_SOURCE,
+  SETUP_ACTION,
+  ACTIONS_REF,
+  actionPath,
+  workflowPath,
+} from "./shared-actions.ts";
 import { findCiDrift, syncCi } from "./sync-ci.ts";
+import { directoryWith, lines } from "./workflow-fixture.test.support.ts";
 
 const SETUP = `${SETUP_ACTION}@${ACTIONS_REF}`;
 const current = (name: string): string => `${actionPath(name)}@${ACTIONS_REF}`;
@@ -136,23 +141,33 @@ const KONOMI_UPDATE_BRANCHES = lines(
   `          github-token: \${{ github.token }}`,
 );
 
-const EXPECTED_UP_TO_DATE = lines(
-  ...UP_TO_DATE_HEAD,
-  "jobs:",
-  ...upToDateJob(current),
-  "",
-  "  wake:",
-  "    needs: [up-to-date]",
-  "    if: always() && github.event_name == 'pull_request'",
-  "    runs-on: ubuntu-latest",
-  "    permissions:",
-  "      actions: write",
-  "    steps:",
-  "      - env:",
-  `          GH_TOKEN: \${{ github.token }}`,
-  `          DEFAULT_BRANCH: \${{ github.event.repository.default_branch }}`,
-  '        run: gh workflow run update-branches.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"',
-);
+const workflowUse = (file: string): string => `${workflowPath(file)}@${ACTIONS_REF}`;
+
+const upToDateCaller = (fullCheck: boolean): string =>
+  lines(
+    "name: up-to-date",
+    "",
+    "on:",
+    "  pull_request:",
+    "    types: [opened, synchronize, reopened, ready_for_review, edited]",
+    "  workflow_dispatch:",
+    "",
+    "permissions: {}",
+    "",
+    "jobs:",
+    "  up-to-date:",
+    "    permissions:",
+    "      actions: write",
+    "      contents: read",
+    "      pull-requests: read",
+    `    uses: ${workflowUse("up-to-date.yml")}`,
+    "    with:",
+    `      full-check: ${fullCheck}`,
+    "    secrets:",
+    `      TAKUMI_GUARD_TOKEN: \${{ secrets.TAKUMI_GUARD_TOKEN }}`,
+  );
+
+const EXPECTED_UP_TO_DATE = upToDateCaller(false);
 
 const EXPECTED_UPDATE_BRANCHES = lines(
   "name: update-branches",
@@ -164,30 +179,13 @@ const EXPECTED_UPDATE_BRANCHES = lines(
   "",
   "permissions: {}",
   "",
-  "concurrency:",
-  `  group: \${{ github.workflow }}`,
-  "  cancel-in-progress: false",
-  "",
   "jobs:",
-  "  update:",
-  "    runs-on: ubuntu-latest",
-  "    permissions:",
-  "      contents: read",
-  "      id-token: write",
-  "    steps:",
-  `      - uses: ${current("update-branches")}`,
-  "",
-  "  ci-telemetry:",
-  "    needs: [update]",
-  "    if: always()",
-  "    runs-on: ubuntu-latest",
+  "  update-branches:",
   "    permissions:",
   "      actions: read",
   "      contents: read",
-  "    steps:",
-  `      - uses: ${current("ci-telemetry")}`,
-  "        with:",
-  `          github-token: \${{ github.token }}`,
+  "      id-token: write",
+  `    uses: ${workflowUse("update-branches.yml")}`,
 );
 
 const KONOMI = {
@@ -236,6 +234,18 @@ const bringsKonomiBackToTheTemplate = Effect.gen(function* bringsKonomiBack() {
   deepStrictEqual(after, []);
 });
 
+const keepsTheInputsTheRepositoryGives = Effect.gen(function* keepsTheInputs() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const own = upToDateCaller(true);
+  const root = yield* directoryWith({ ...KONOMI, ".github/workflows/up-to-date.yml": own });
+  yield* syncCi(root).pipe(Effect.orDie);
+  const upToDate = yield* fs
+    .readFileString(path.join(root, ".github/workflows/up-to-date.yml"))
+    .pipe(Effect.orDie);
+  deepStrictEqual(upToDate, own);
+});
+
 const leavesTheQueueAloneWithoutTheSharedSetup = Effect.gen(function* leavesTheQueueAlone() {
   const root = yield* directoryWith({
     ".github/workflows/update-branches.yml": KONOMI_UPDATE_BRANCHES,
@@ -244,15 +254,20 @@ const leavesTheQueueAloneWithoutTheSharedSetup = Effect.gen(function* leavesTheQ
   deepStrictEqual(drift, []);
 });
 
-layer(fixtureLayer)("vpa ci template workflows", (it) => {
+layer(fixtureLayer)("msch ci template workflows", (it) => {
   it.effect(
     "reports the queue workflows of konomi that drifted from the template",
     () => reportsTheDriftOfKonomi,
   );
 
   it.effect(
-    "brings the queue workflows of konomi back to the template and keeps its own job",
+    "brings the queue workflows of konomi back to the template",
     () => bringsKonomiBackToTheTemplate,
+  );
+
+  it.effect(
+    "keeps the inputs that the repository gives the shared up-to-date workflow",
+    () => keepsTheInputsTheRepositoryGives,
   );
 
   it.effect(

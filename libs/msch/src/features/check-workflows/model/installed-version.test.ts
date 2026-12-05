@@ -15,7 +15,7 @@ test("a range prefix in the declaration is ignored", () => {
   );
 });
 
-test("a repository that does not declare vpa has nothing to compare", () => {
+test("a repository that does not declare msch has nothing to compare", () => {
   expect(staleProblem({ installed: "0.22.0", declared: Option.none() })).toStrictEqual(
     Option.none(),
   );
