@@ -51,6 +51,19 @@ test("a Worker keeps its own newer date, log and trace settings and destinations
   });
 });
 
+test("the sampling rates apply to every Worker that sets none of its own", () => {
+  expect(
+    traced({ ...OPTIONS, traceSampleRate: 0.1, logSampleRate: 0.2 })({
+      observability: { logs: { enabled: true, invocationLogs: true, headSamplingRate: 1 } },
+    }),
+  ).toMatchObject({
+    observability: {
+      logs: { headSamplingRate: 1 },
+      traces: { headSamplingRate: 0.1 },
+    },
+  });
+});
+
 test("a version of another Worker is left alone", () => {
   const props: WorkerProps = { version: { parent: "site" } };
 

@@ -180,6 +180,7 @@ overrides:
   katex@>=0.11.0 <0.18.2: ^0.19.0 # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
   ws@>=8.0.0 <8.23.0: ^8.23.0 # exit: unused
+  minimatch@>=11.0.6 <=11.0.9: ^11.0.10 # exit: unused
 peerDependencyRules:
   allowAny:
     - vite

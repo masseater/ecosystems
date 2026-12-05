@@ -10,7 +10,15 @@ const laterDate = Order.max(Order.String);
 
 export interface TracingOptions {
   readonly destinations?: readonly string[];
+  readonly traceSampleRate?: number;
+  readonly logSampleRate?: number;
 }
+
+const sampledAt = (rate: number | undefined): Readonly<{ headSamplingRate?: number }> =>
+  pipe(
+    Option.fromUndefinedOr(rate),
+    Option.match({ onNone: () => ({}), onSome: (headSamplingRate) => ({ headSamplingRate }) }),
+  );
 
 const withDestinations =
   (added: readonly string[]) =>
@@ -62,10 +70,17 @@ const withTraces =
       observability: {
         ...observability,
         enabled: true,
-        logs: { enabled: true, invocationLogs: true, persist: true, ...logs },
+        logs: {
+          enabled: true,
+          invocationLogs: true,
+          persist: true,
+          ...sampledAt(options.logSampleRate),
+          ...logs,
+        },
         traces: {
           enabled: true,
           persist: true,
+          ...sampledAt(options.traceSampleRate),
           ...traces,
           destinations: withDestinations(options.destinations ?? [])(destinations),
         },
