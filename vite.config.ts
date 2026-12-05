@@ -1,80 +1,84 @@
-import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { workspaceSettings } from "@r_masseater/msch/workspace-settings";
+import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
-const workspace = await workspaceSettings({ root: import.meta.dirname });
-
-export default defineConfig({
-  ...repositoryConfig({
-    workspace,
-    cargo: { inputs: await cargoInputs({ directory: import.meta.dirname }) },
-    usage: { endpoint: "https://telemetry.masseater.dev" },
-    fallow: {
-      production: true,
-      entry: ["*/*/bin/*.ts"],
-      dynamicallyLoaded: ["**/*.d.*.ts"],
-      usedClassMembers: [
-        { implements: "LegacySymbol", members: ["getName", "getDeclarations"] },
-        {
-          implements: "LegacyType",
-          members: [
-            "symbol",
-            "aliasSymbol",
-            "types",
-            "getSymbol",
-            "getProperty",
-            "getProperties",
-            "getCallSignatures",
-          ],
-        },
-      ],
-      ignoreDependencies: ["@effect/language-service", "oxlint-tsgolint"],
-      boundaries: {
-        zones: [
-          { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] },
-          { name: "libs", patterns: ["libs/**"] },
-          { name: "tools", patterns: ["tools/**"], autoDiscover: ["tools"] },
-        ],
-        rules: [
-          { from: "libs", allow: [] },
-          { from: "tools", allow: ["libs"] },
+const built = await repositoryConfig({
+  root: import.meta.dirname,
+  usage: { endpoint: "https://telemetry.masseater.dev" },
+  fallow: {
+    production: true,
+    entry: ["*/*/bin/*.ts"],
+    dynamicallyLoaded: ["**/*.d.*.ts"],
+    usedClassMembers: [
+      { implements: "LegacySymbol", members: ["getName", "getDeclarations"] },
+      {
+        implements: "LegacyType",
+        members: [
+          "symbol",
+          "aliasSymbol",
+          "types",
+          "getSymbol",
+          "getProperty",
+          "getProperties",
+          "getCallSignatures",
         ],
       },
-      ignorePatterns: [
-        ".claude/**",
-        ".github/shared-actions/**",
-        "**/generated/**",
-        "**/fixtures/**",
-        "**/upstream/**",
+    ],
+    ignoreDependencies: ["@effect/language-service", "oxlint-tsgolint"],
+    boundaries: {
+      zones: [
+        { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] },
+        { name: "libs", patterns: ["libs/**"] },
+        { name: "tools", patterns: ["tools/**"], autoDiscover: ["tools"] },
       ],
-      duplicates: { ignore: ["**/routeTree.gen.ts"] },
-      framework: [
-        {
-          name: "vite-plus",
-          enablers: ["vite-plus"],
-          entryPoints: ["vite.config.ts"],
-          toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
-        },
+      rules: [
+        { from: "libs", allow: [] },
+        { from: "tools", allow: ["libs"] },
       ],
     },
-    textlint: {
-      properNouns: ["個人情報保護法"],
-    },
-    run: {
-      remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
-    },
-    gitHooks: {
-      "pre-commit": [
-        "GOMEMLIMIT=4GiB vp staged",
-        "vp run --filter @r_masseater/h56m build",
-        "vp exec msch --staged",
-      ],
-    },
-  }),
+    ignorePatterns: [
+      ".claude/**",
+      ".github/shared-actions/**",
+      "**/generated/**",
+      "**/fixtures/**",
+      "**/upstream/**",
+    ],
+    duplicates: { ignore: ["**/routeTree.gen.ts"] },
+    framework: [
+      {
+        name: "vite-plus",
+        enablers: ["vite-plus"],
+        entryPoints: ["vite.config.ts"],
+        toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
+      },
+    ],
+  },
+  textlint: {
+    properNouns: ["個人情報保護法"],
+  },
+  run: {
+    remoteCache: "https://task-cache.masseater.dev/projects",
+  },
+  gitHooks: {
+    "pre-commit": [
+      "GOMEMLIMIT=4GiB vp staged",
+      "vp run --filter @r_masseater/h56m build",
+      "vp exec msch --staged",
+    ],
+  },
+});
+
+const builtProjects = Option.fromNullishOr(built.test).pipe(
+  Option.flatMap((test) => Option.fromNullishOr(test.projects)),
+  Option.getOrElse(() => []),
+);
+
+export default defineConfig({
+  ...built,
   test: {
+    ...built.test,
     projects: [
-      ...workspace.testProjects,
+      ...builtProjects,
       { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
     ],
     passWithNoTests: true,
@@ -103,20 +107,10 @@ export default defineConfig({
       commit: "5e95aaebb84541742686e56352b7569acf4306f1",
       skills: ["feature-sliced-design"],
     },
-    "mkosir/typescript-style-guide": {
-      commit: "170074a0df9b07f4a4a78e3596ec1edf06a14da7",
-      root: "skills",
-      skills: ["typescript-discriminated-unions", "typescript-variables"],
-    },
     "nanaism/yomiyasu": {
       commit: "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
       root: "skills",
       skills: ["yomiyasu"],
-    },
-    "obra/superpowers": {
-      commit: "22f0b463e7a5e579904dd6211a520321035526f7",
-      root: "skills",
-      skills: ["systematic-debugging", "verification-before-completion"],
     },
     "philtzjp/skills": {
       commit: "c564444ab816e9f1eb69f6625831ceb3a4bcadad",
@@ -137,10 +131,6 @@ export default defineConfig({
       root: "skills",
       skills: ["shadcn"],
     },
-  },
-  tools: {
-    "open-telemetry/opentelemetry-collector-releases": { version: "0.166.0", bin: ["otelcol"] },
-    "open-telemetry/weaver": { version: "0.28.0" },
   },
   msch: {
     workspaceAgentsMd: true,

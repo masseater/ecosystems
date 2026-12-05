@@ -30,5 +30,3 @@ jobs:
       contents: read
     steps:
       - uses: $/.github/shared-actions/ci-telemetry
-        with:
-          github-token: ${{ github.token }}

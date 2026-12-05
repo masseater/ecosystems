@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["src", "generated", "bin", "*.ts", "../lint-host/src"],
+  "compilerOptions": {
+    "allowArbitraryExtensions": true
+  },
+  "contentMappers": [
+    {
+      "package": "@r_masseater/fumx",
+      "extensions": [".fumx"]
+    }
+  ]
+}

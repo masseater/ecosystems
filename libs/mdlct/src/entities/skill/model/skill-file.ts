@@ -1,3 +1,5 @@
+import type { SkillReference } from "./reference.ts";
+
 /** @internal */
 export interface SkillFile {
   readonly file: string;
@@ -7,7 +9,6 @@ export interface SkillFile {
 }
 
 /** @internal */
-export interface Repository {
-  readonly paths: ReadonlySet<string>;
-  readonly skills: ReadonlySet<string>;
+export interface SkillIndex {
+  readonly hasSkill: (reference: SkillReference) => boolean;
 }

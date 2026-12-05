@@ -1,4 +1,4 @@
-import type { GitHooksSection } from "@r_masseater/vite-plus-adopt";
+import type { ToolSections, GitHooksSection } from "@r_masseater/vite-plus-adopt";
 import { Array as Arr, Option, Record as Rec } from "effect";
 import type { UserConfig } from "vite-plus";
 
@@ -6,7 +6,6 @@ import { TASK_NAMES } from "#/entities/workspace/index.ts";
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
 import type { CargoInput } from "#/features/derive-cargo-inputs/index.ts";
 import { USAGE_SPOOL } from "#/shared/config/index.ts";
-import { MDLCT_BIN } from "#/shared/lib/mdlct.ts";
 import { TOOL_BINS } from "#/shared/lib/tool-bins.ts";
 
 export type { GitHooksSection } from "@r_masseater/vite-plus-adopt";
@@ -59,8 +58,6 @@ const CHECK = `TSRS_LINT_RUN_EXTERNAL_CODE=1 msch changed --batch-sources ${Stri
 
 const COMPAT = "msch changed -- msch publish compat-changed";
 
-const SKILLS = `node ${MDLCT_BIN} check`;
-
 const Y8 = `node ${TOOL_BINS.y8}`;
 const WISM = `node ${TOOL_BINS.wism}`;
 const FU4 = `node ${TOOL_BINS.fu4}`;
@@ -84,7 +81,7 @@ const AUDIT = Arr.join(
 const BROKER_TOKEN = `GH_TOKEN="\${GITHUB_APP_TOKEN:-$GH_TOKEN}"`;
 const AGENT_STATE = `"\${RUNNER_TEMP:-\${TMPDIR:-/tmp}}/msch-agents"`;
 
-const DAILY = `msch exits; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch callers; ${BROKER_TOKEN} msch refs; refs=$?; msch agents ${AGENT_STATE} && exit "$refs"`;
+const DAILY = `msch exits; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch refs; refs=$?; msch agents ${AGENT_STATE} && exit "$refs"`;
 
 const TEST = "msch changed -- vp test run --passWithNoTests";
 
@@ -108,7 +105,6 @@ export const MSCH_VERIFY_COMMANDS = {
   audit: AUDIT,
   published: "msch published",
   compat: COMPAT,
-  skills: SKILLS,
   y8: Y8,
   wism: WISM,
   fu4: FU4,
@@ -164,7 +160,6 @@ export const tasksOf = ({
       cache: false,
     },
     audit: { command: AUDIT, cache: false },
-    skills: { command: SKILLS, cache: { input: inputs, output: [] } },
     y8: { command: run(Y8), dependsOn: [...workspace.tasks.native], cache: false },
     wism: { command: run(WISM), dependsOn: [...workspace.tasks.native], cache: false },
     fu4: { command: run(FU4), dependsOn: [...workspace.tasks.native], cache: false },
@@ -200,4 +195,12 @@ export const GIT_HOOKS = {
 export const gitHooksOf = (hooks: GitHooksSection = {}): GitHooksSection => ({
   ...GIT_HOOKS,
   ...hooks,
+});
+
+export type ToolsSection = NonNullable<ToolSections["tools"]>;
+
+export const toolsOf = (tools: ToolsSection = {}): ToolsSection => ({
+  "open-telemetry/opentelemetry-collector-releases": { version: "0.166.0", bin: ["otelcol"] },
+  "open-telemetry/weaver": { version: "0.28.0" },
+  ...tools,
 });

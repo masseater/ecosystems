@@ -5,7 +5,11 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   run: {
     tasks: {
-      test: { command: "vp test run", cache: LOCKED },
+      test: {
+        command: "vp test run",
+        dependsOn: [{ task: "native", from: ["dependencies", "devDependencies"] }],
+        cache: LOCKED,
+      },
       build: { command: "vp pack", cache: LOCKED },
     },
   },

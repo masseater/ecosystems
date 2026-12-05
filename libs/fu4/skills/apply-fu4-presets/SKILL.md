@@ -12,6 +12,10 @@ description: >
 turns their rules on as errors. A config lists it in `extends`; its own `rules` and `overrides`
 come after it and win.
 
+## 前提
+
+- <skill:@r_masseater/fu4#lint-workflows>
+
 ## Setup
 
 ```ts

@@ -4,12 +4,18 @@
     "github>masseater/ecosystems//libs/msch/renovate",
     "github>masseater/ecosystems//libs/vite-plus-adopt/renovate"
   ],
-  "packageRules": [
+  "customManagers": [
     {
-      "description": "Renovate 自身では自動マージしない。PR はほかの PR と同じく merge queue（credentials.masseater.dev）が入れる。queue は main の verify が赤い間は bot の PR を止め、入れた PR を赤を起こす通知に載せる。Renovate が GitHub の自動マージで入れると、この 2 つを素通りして、赤い main に次の更新が重なる。",
-      "matchPackageNames": ["*"],
-      "automerge": false
-    },
+      "customType": "regex",
+      "managerFilePatterns": ["/^libs/msch/src/app/repository-tasks\\.ts$/"],
+      "matchStrings": [
+        "\"(?<depName>[\\w.-]+/[\\w.-]+)\": \\{\\s*version: \"(?<currentValue>[0-9][^\"]*)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
     {
       "description": "公開ライブラリの engines.node は対応する下限を範囲で書く。Renovate が現在の版に固定すると、その版でしか動かない宣言になる。更新しない。",
       "matchDepTypes": ["engines"],

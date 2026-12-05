@@ -98,6 +98,7 @@ catalog:
   dockerfile-ast: 0.7.1
   domhandler: 6.0.1
   fflate: 0.8.3
+  lindera: 7.3.0
   synckit: 0.12.3
   "@oxlint/plugins": 1.96.0
   oxlint: 1.96.0
@@ -188,9 +189,9 @@ allowBuilds:
 permissions:
   "@r_masseater/fu4":
     skills: true
-  "@r_masseater/h56m":
+  "@r_masseater/fumx":
     skills: true
-  "@r_masseater/i68":
+  "@r_masseater/h56m":
     skills: true
   "@r_masseater/masseater-utils":
     skills: true
@@ -199,8 +200,6 @@ permissions:
   "@r_masseater/oxlint-plugin-decision":
     skills: true
   "@r_masseater/oxlint-typed-rules":
-    skills: true
-  "@r_masseater/song-format":
     skills: true
   "@r_masseater/textlint-rule-preset-ja":
     skills: true
