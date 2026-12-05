@@ -7,8 +7,10 @@ import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 
+import { forgetBuilt } from "./built-config.ts";
 import { expectationsIn } from "./check-expectations.ts";
 import { weakeningsOf } from "./config-weakenings.ts";
+import { unusedProperNouns } from "./unused-proper-nouns.ts";
 
 const RULE: RuleName = "disabled-rule";
 const CONFIG_FILE = "vite.config.ts";
@@ -42,21 +44,26 @@ const configWeakenings = Effect.fn("configWeakenings")(function* configWeakening
 ) {
   const files = yield* RepositoryFiles;
   const file = files.join(root, CONFIG_FILE);
+  yield* Effect.sync(forgetBuilt);
   const config = yield* Effect.tryPromise({
     try: () => resolveConfigFromFile(file),
     catch: (error) => DisabledRulesConfigUnreadable.make({ file, reason: String(error) }),
   });
   const expected = yield* expectationsIn(root);
   const at = problemAtIndex(RULE)(file, source);
-  return pipe(
-    weakeningsOf(expected)(config),
-    Arr.map(({ anchor, message }): Problem =>
-      at(
-        Option.getOrElse(Str.indexOf(anchor)(source), () => START),
-        message,
+  const unused = yield* unusedProperNouns(root, file, source, config);
+  return [
+    ...pipe(
+      weakeningsOf(expected)(config),
+      Arr.map(({ anchor, message }): Problem =>
+        at(
+          Option.getOrElse(Str.indexOf(anchor)(source), () => START),
+          message,
+        ),
       ),
     ),
-  );
+    ...unused,
+  ];
 });
 
 /** @internal */

@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/msch",
-  "version": "0.129.2",
+  "version": "0.130.0",
   "description": "A check policy for repositories: points every finite value set and object shape at its one owner, and ships the oxlint preset of plugins and rules.",
   "keywords": [
     "lint",
@@ -36,7 +36,8 @@
   ],
   "imports": {
     "#/*": "./src/*",
-    "#package.json": "./package.json"
+    "#package.json": "./package.json",
+    "#renovate.json": "./renovate.json"
   },
   "exports": {
     "./cli": "./bin/msch.ts",

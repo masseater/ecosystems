@@ -160,7 +160,70 @@ const flagsUnusedPresets = Effect.gen(function* flagsUnusedPresets() {
   ]);
 });
 
+const overrideRules = (found: readonly string[]): readonly string[] =>
+  pipe(
+    found,
+    Arr.filter((line) => line.includes(" renovate-preset-override ")),
+    Arr.map((line) =>
+      pipe(
+        line.split("`"),
+        Arr.get(1),
+        Option.getOrElse(() => line),
+      ),
+    ),
+  );
+
+const flagsPresetOverrides = Effect.gen(function* flagsPresetOverrides() {
+  const ADOPTER_PRESET = yield* adopterPreset;
+  const overridden = yield* presetFindings({
+    "renovate.json": lines([
+      "{",
+      `  "extends": ["${RENOVATE_PRESET}", "${ADOPTER_PRESET}"],`,
+      '  "schedule": ["at any time"],',
+      '  "ignorePresets": ["' + RENOVATE_PRESET + '"],',
+      '  "packageRules": [',
+      '    { "matchPackageNames": ["effect"], "groupName": "effect", "rangeStrategy": "bump" },',
+      '    { "matchPackageNames": ["*"], "automerge": true }',
+      "  ]",
+      "}",
+    ]),
+  });
+  const turnedOff = yield* presetFindings({
+    "renovate.json": lines([
+      "{",
+      `  "extends": ["${RENOVATE_PRESET}", "${ADOPTER_PRESET}"],`,
+      '  "enabled": false',
+      "}",
+    ]),
+  });
+  const repositoryChoices = yield* presetFindings({
+    "renovate.json": lines([
+      "{",
+      `  "extends": ["${RENOVATE_PRESET}", "${ADOPTER_PRESET}"],`,
+      '  "automerge": true,',
+      '  "automergeType": "branch",',
+      '  "packageRules": [',
+      '    { "matchPackageNames": ["*"], "automerge": false },',
+      '    { "matchDepTypes": ["engines"], "enabled": false },',
+      '    { "matchDepNames": ["typescript-wasm"], "followTag": "next" }',
+      "  ]",
+      "}",
+    ]),
+  });
+
+  expect([overrideRules(overridden), overrideRules(turnedOff), repositoryChoices]).toStrictEqual([
+    ["schedule", RENOVATE_PRESET, "groupName", "rangeStrategy", "automerge: true"],
+    ["enabled: false"],
+    [],
+  ]);
+});
+
 layer(fixtureLayer)("version downgrade", (it) => {
+  it.effect(
+    "flags a Renovate config that sets what msch's preset sets or turns the preset off",
+    () => flagsPresetOverrides,
+  );
+
   it.effect("flags versions lower than the base commit's", () => flagsDowngrades);
 
   it.effect("flags Renovate caps and turned-off platform automerge", () => flagsRenovateSettings);

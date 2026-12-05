@@ -1,18 +1,9 @@
 import { Array as Arr, Effect, Option, Record as Rec, Schema, Stream, pipe } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { MARKDOWN_IGNORES, MARKDOWN_RULES } from "#/features/define-lint-preset/index.ts";
-import { fu4Of } from "#/features/guard-workflows/index.ts";
-
+import { lastBuilt } from "./built-config.ts";
 import type { Expectations } from "./config-sections.ts";
-import { COMMIT_LINT, FORMAT, STAGED } from "./repository-config.ts";
-import {
-  CI_TASKS,
-  GIT_HOOKS,
-  MSCH_TASK_COMMANDS,
-  MSCH_VERIFY_COMMANDS,
-} from "./repository-tasks.ts";
-import { TEXT_IGNORES, builtTextRuleNames, secretsOf } from "./repository-text.ts";
+import { GIT_HOOKS } from "./repository-tasks.ts";
 
 const OFF_NUMBER = 0;
 const OFF: readonly unknown[] = ["off", "allow", OFF_NUMBER];
@@ -63,14 +54,8 @@ export const expectationsIn = Effect.fn("expectationsIn")(function* expectations
   const enabledRules = yield* enabledRulesIn(root);
   const expected: Expectations = {
     enabledRules,
-    text: { ignores: TEXT_IGNORES, builtRuleNames: builtTextRuleNames },
-    markdown: { ignores: MARKDOWN_IGNORES, rules: MARKDOWN_RULES },
-    tasks: MSCH_TASK_COMMANDS,
-    verifyTasks: Rec.keys(MSCH_VERIFY_COMMANDS),
-    ciTasks: CI_TASKS,
-    secrets: secretsOf(),
-    fixed: { commitlint: COMMIT_LINT, fu4: fu4Of(), staged: STAGED, fmt: FORMAT },
     gitHooks: GIT_HOOKS,
+    built: lastBuilt(),
   };
   return expected;
 });

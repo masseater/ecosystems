@@ -38,10 +38,15 @@ const ZENN_MARKDOWN = "zenn-markdown";
 const QUOTATION = String.raw`/「(?:[^「」]|「[^「」]*」)*」|『(?:[^『』]|『[^『』]*』)*』/`;
 const SPEAKER = String.raw`/^:::[\w-]+\n[\s\S]*?\n:::$/m`;
 const ELLIPSIS = "…";
+
+/**
+ * The patterns msch always lets through the Japanese text checks: quotations and the words of a speaker. Every other allowlist entry is a proper noun the repository passed in.
+ */
+export const BUILT_ALLOWANCES: readonly string[] = [QUOTATION, SPEAKER];
 const filtersOf = (properNouns: readonly string[]): Readonly<Record<string, object | boolean>> => ({
   comments: true,
   "node-types": { nodeTypes: ["BlockQuote"] },
-  allowlist: { allow: [QUOTATION, SPEAKER, ...properNouns] },
+  allowlist: { allow: [...BUILT_ALLOWANCES, ...properNouns] },
 });
 const SENTENCE_LENGTH = 120;
 const KANJI_RUN = 6;

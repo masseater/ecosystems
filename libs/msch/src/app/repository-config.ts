@@ -13,6 +13,7 @@ import {
 import { fu4Of } from "#/features/guard-workflows/index.ts";
 import type { AddedRulesValue } from "#/shared/lib/added-rules.ts";
 
+import { recordBuilt } from "./built-config.ts";
 import { commitlintOf } from "./repository-commit.ts";
 import type { CommitOptions } from "./repository-commit.ts";
 import { dependencyRulesOf } from "./repository-dependencies.ts";
@@ -123,7 +124,7 @@ export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
     cargo,
     gitHooks,
   } = options;
-  return {
+  return recordBuilt({
     commitlint: commitlintOf(commit),
     dependencyRules: dependencyRulesOf(workspace),
     h56m: secretsOf(),
@@ -148,5 +149,5 @@ export const repositoryConfig = (options: RepositoryOptions): UserConfig => {
         cargo: Option.map(Option.fromUndefinedOr(cargo), ({ inputs }) => inputs),
       }),
     },
-  };
+  });
 };
