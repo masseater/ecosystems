@@ -50,6 +50,24 @@ export default defineConfig({
 | `/remotion`        | Every rule and config of @remotion/eslint-plugin        |
 | `/react`           | Every rule and config of @eslint-react/eslint-plugin    |
 
+## Wrap another typed plugin
+
+`withTypeInformation(rule)` gives each rule that needs type information its `parserServices`. Wrap the rules of the plugin and export them as an Oxlint plugin with a `meta.name`.
+
+```ts
+import { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
+import type { TypedRule } from "@r_masseater/oxlint-typed-rules";
+
+declare const upstream: { readonly rules: Readonly<Record<string, TypedRule>> };
+
+export default {
+  meta: { name: "upstream" },
+  rules: Object.fromEntries(
+    Object.entries(upstream.rules).map(([name, rule]) => [name, withTypeInformation(rule)]),
+  ),
+};
+```
+
 ## Write a typed rule
 
 `withTypeInformation(rule)` gives a rule of your own the same `parserServices`.
