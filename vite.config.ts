@@ -1,4 +1,5 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
+import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
 const built = await repositoryConfig({
@@ -67,12 +68,17 @@ const built = await repositoryConfig({
   },
 });
 
+const builtProjects = Option.fromNullishOr(built.test).pipe(
+  Option.flatMap((test) => Option.fromNullishOr(test.projects)),
+  Option.getOrElse(() => []),
+);
+
 export default defineConfig({
   ...built,
   test: {
     ...built.test,
     projects: [
-      ...(built.test?.projects ?? []),
+      ...builtProjects,
       { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
     ],
     passWithNoTests: true,
