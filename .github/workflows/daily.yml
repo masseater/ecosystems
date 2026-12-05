@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         with:
           only: shared
       - id: setup
@@ -57,4 +57,4 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/wake@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/wake@2208d6a16a557ed5b9726e98aea12ff6396cdb3c

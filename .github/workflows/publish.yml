@@ -201,7 +201,7 @@ jobs:
           native: "true"
           tools: ""
           telemetry: "false"
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         with:
           only: ""
       - run: vp exec msch publish consumers "$DIRECTORY"
@@ -234,9 +234,9 @@ jobs:
           rust-cache: "true"
           sccache: "false"
           telemetry: "false"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.13.1
+          node-version: 26.14.0
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - if: needs.native.result == 'success'
@@ -245,7 +245,7 @@ jobs:
           pattern: native@*
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/native/release
           merge-multiple: true
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         with:
           only: npm
       - run: vp exec msch publish npm "$DIRECTORY"
@@ -284,7 +284,7 @@ jobs:
           pattern: release@*
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/release-assets
           merge-multiple: true
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         with:
           only: ""
       - id: release
@@ -306,7 +306,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/wake@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/wake@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
 
   ci-telemetry:
     needs: [plan, native, build, check, consumers, npm, release, wake]
@@ -316,6 +316,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         with:
           github-token: ${{ github.token }}
