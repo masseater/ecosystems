@@ -44,6 +44,8 @@ jobs:
           VPA_TOOLS: ${{ inputs.full-check && 'true' || 'false' }}
         with:
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
+          save: "false"
+          session-path: "true"
       - if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
