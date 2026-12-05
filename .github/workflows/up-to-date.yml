@@ -4,6 +4,16 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      full-check:
+        description: Also run every msch check on the commits of the pull request
+        type: boolean
+        default: false
+
+    secrets:
+      TAKUMI_GUARD_TOKEN:
+        required: false
 
 permissions: {}
 
@@ -19,7 +29,7 @@ jobs:
     steps:
       - id: lockfile
         if: github.event_name == 'pull_request'
-        uses: masseater/ecosystems/.github/shared-actions/pr-changed@e9053914e175d2a13c8342504fd4d7c57d344770
+        uses: $/.github/shared-actions/pr-changed
         with:
           file: pnpm-lock.yaml
           github-token: ${{ github.token }}
@@ -29,15 +39,24 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - if: github.event_name == 'pull_request'
-        uses: $/.github/actions/setup
+        uses: $/.github/shared-actions/setup
+        env:
+          VPA_TOOLS: ${{ inputs.full-check && 'true' || 'false' }}
         with:
-          native: "false"
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
       - if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: vp exec msch --message "$TITLE (#$NUMBER)"
+      - if: github.event_name == 'pull_request' && inputs.full-check
+        env:
+          COMMITS: ${{ github.event.pull_request.commits }}
+        run: git fetch --no-tags --deepen="$COMMITS" origin "$GITHUB_REF"
+      - if: github.event_name == 'pull_request' && inputs.full-check
+        env:
+          VPA_BASE: HEAD^1
+        run: vp exec msch
       - if: github.event_name == 'pull_request'
         env:
           VPA_BASE: HEAD^1

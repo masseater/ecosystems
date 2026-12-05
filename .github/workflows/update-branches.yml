@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 
@@ -18,7 +19,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/update-branches@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: $/.github/shared-actions/update-branches
 
   ci-telemetry:
     needs: [update]
@@ -28,6 +29,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: $/.github/shared-actions/ci-telemetry
         with:
           github-token: ${{ github.token }}
