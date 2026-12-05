@@ -1,13 +1,13 @@
 import {
   appendTo,
-  fetchJsonWithRetry,
+  brokerJsonWithRetry,
   field,
+  isRecord,
   mask,
   oidcToken,
   optionalEnv,
 } from "../shared/runner.ts";
 
-const BROKER = "https://credentials.masseater.dev/";
 const FIELDS: Readonly<Record<string, string>> = {
   CLAUDE_CODE_OAUTH_TOKEN: "claudeCodeOauthToken",
   CLOUDFLARE_API_TOKEN: "token",
@@ -20,18 +20,25 @@ const SEPARATOR = ",";
 const NONE = 0;
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
 
+const isSecret = (name: string, value: unknown): value is string =>
+  typeof value === "string" && value !== "" && SECRET_NAME.test(name);
+
+const secretEntry = ([name, value]: readonly [string, unknown]): readonly (readonly [
+  string,
+  string,
+])[] => {
+  if (!isSecret(name, value)) {
+    return [];
+  }
+  return [[name, value]];
+};
+
 const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
-  const granted: Record<string, string> = {};
   const secrets = field(response, "secrets");
-  if (typeof secrets !== "object" || secrets === null) {
-    return granted;
+  if (!isRecord(secrets)) {
+    return {};
   }
-  for (const [name, value] of Object.entries(secrets)) {
-    if (typeof value === "string" && value !== "" && SECRET_NAME.test(name)) {
-      granted[name] = value;
-    }
-  }
-  return granted;
+  return Object.fromEntries(Object.entries(secrets).flatMap((entry) => secretEntry(entry)));
 };
 
 const kindsOf = (only: string | undefined): readonly string[] => {
@@ -60,7 +67,7 @@ const query = queryOf(kinds);
 const fields = fieldsOf(kinds);
 
 const oidc = await oidcToken("masseater-dev-credential-broker");
-const response = await fetchJsonWithRetry(`${BROKER}${query}`, {
+const response = await brokerJsonWithRetry(`/${query}`, {
   method: "POST",
   headers: { authorization: `Bearer ${oidc}` },
 });

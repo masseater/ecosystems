@@ -62,7 +62,7 @@ runs:
           echo "$status" > "$RUNNER_TEMP/linux-packages.status"
         ) > "$RUNNER_TEMP/linux-packages.log" 2>&1 &
         echo "$!" > "$RUNNER_TEMP/linux-packages.pid"
-    - uses: masseater/ecosystems/.github/shared-actions/setup@742846ce158d656dffdb4336c253c58f5de1a9f3
+    - uses: masseater/ecosystems/.github/shared-actions/setup@e9053914e175d2a13c8342504fd4d7c57d344770
       env:
         VPA_TOOLS: ${{ inputs.tools || inputs.native }}
       with:
@@ -115,6 +115,3 @@ runs:
       uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       with:
         cache-on-failure: "true"
-        workspaces: |
-          .
-          tools/cargo-tools

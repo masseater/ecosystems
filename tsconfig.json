@@ -30,9 +30,7 @@
         "diagnostics": false,
         "allowedExperimentalApis": ["@r_masseater/masseater-utils"],
         "allowedUnstableApis": [
-          "@effect/ai-openrouter",
           "@effect/atom-react",
-          "@effect/opentelemetry",
           "@effect/platform-node",
           "@effect/platform-node-shared",
           "@effect/sql-sqlite-node",
@@ -42,7 +40,6 @@
           "effect/Path",
           "effect/PlatformError",
           "effect/Stdio",
-          "effect/ai",
           "effect/cli",
           "effect/crypto",
           "effect/encoding/Csv",
