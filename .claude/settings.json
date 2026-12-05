@@ -32,7 +32,8 @@
     "watashi@masseater-dev": true,
     "principle-md@masseater": true,
     "mstyle@masseater": true,
-    "mstyle-principles@masseater": true
+    "mstyle-principles@masseater": true,
+    "cogload@masseater": true
   },
   "hooks": {
     "SessionStart": [

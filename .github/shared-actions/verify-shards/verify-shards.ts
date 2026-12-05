@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { EXIT_FAILURE, env } from "../shared/runner.ts";
+import { EXIT_FAILURE, env, isRecord } from "../shared/runner.ts";
 
 const SINGLE = 1;
 const VALUE = 1;
@@ -14,9 +14,6 @@ interface Report {
   readonly durations: Readonly<Record<string, number>>;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
 const numbers = (value: unknown): Readonly<Record<string, number>> => {
   if (!isRecord(value)) {
     return {};
@@ -28,19 +25,32 @@ const numbers = (value: unknown): Readonly<Record<string, number>> => {
   );
 };
 
-const reportOf = (file: string): readonly Report[] => {
-  if (!existsSync(file)) {
-    return [];
-  }
-  const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+const isShard = (shard: unknown, shards: unknown, assignment: unknown): boolean =>
+  typeof shard === "number" && typeof shards === "number" && typeof assignment === "string";
+
+const reportFrom = (parsed: unknown): readonly Report[] => {
   if (!isRecord(parsed)) {
     return [];
   }
   const { shard, shards, assignment, durations } = parsed;
-  if (typeof shard !== "number" || typeof shards !== "number" || typeof assignment !== "string") {
+  if (!isShard(shard, shards, assignment)) {
     return [];
   }
-  return [{ shard, shards, assignment, durations: numbers(durations) }];
+  return [
+    {
+      shard: Number(shard),
+      shards: Number(shards),
+      assignment: String(assignment),
+      durations: numbers(durations),
+    },
+  ];
+};
+
+const reportOf = (file: string): readonly Report[] => {
+  if (!existsSync(file)) {
+    return [];
+  }
+  return reportFrom(JSON.parse(readFileSync(file, "utf8")));
 };
 
 const reportsIn = (directory: string): readonly Report[] => {

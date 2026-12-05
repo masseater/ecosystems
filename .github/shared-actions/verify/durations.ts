@@ -8,7 +8,7 @@ export const NO_DURATIONS = `${PREFIX}none`;
 
 const FIRST_ATTEMPT = 1;
 
-interface Run {
+export interface Run {
   readonly repository: string;
   readonly runId: string;
 }
@@ -22,7 +22,7 @@ interface CacheEntry {
   readonly createdAt: number;
 }
 
-interface Choice {
+export interface Choice {
   readonly listed: unknown;
   readonly refs: ReadonlySet<string>;
   readonly startedAt: number;

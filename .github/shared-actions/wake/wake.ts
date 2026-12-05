@@ -1,9 +1,9 @@
-import { fetchJsonWithRetry, oidcToken } from "../shared/runner.ts";
+import { brokerJsonWithRetry, oidcToken } from "../shared/runner.ts";
 
-const WAKE = "https://credentials.masseater.dev/wake/main-red";
+const WAKE = "/wake/main-red";
 
 const oidc = await oidcToken("masseater-dev-credential-broker");
-const woken = await fetchJsonWithRetry(WAKE, {
+const woken = await brokerJsonWithRetry(WAKE, {
   method: "POST",
   headers: { authorization: `Bearer ${oidc}` },
 });

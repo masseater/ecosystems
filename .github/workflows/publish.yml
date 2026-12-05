@@ -119,9 +119,6 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ fromJSON(needs.plan.outputs.plan).name }}-${{ matrix.platform.os }}
-          workspaces: |
-            .
-            tools/cargo-tools
       - run: vp run --filter "./$DIRECTORY" "release:$OS"
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
