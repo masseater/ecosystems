@@ -161,7 +161,7 @@ catalogs:
     "@effect/atom-react": 4.2.0
     radix-ui: 1.8.1
     tailwindcss: 4.3.5
-    "@effect/tsgo": 0.74.3
+    "@effect/tsgo": 0.75.0
     effect: 4.2.0
     fallow: 3.51.0
     fallow-type-aware: 3.51.0
