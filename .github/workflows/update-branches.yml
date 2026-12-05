@@ -21,12 +21,13 @@ jobs:
     steps:
       - uses: $/.github/shared-actions/update-branches
 
-  ci-telemetry:
+  finished:
     needs: [update]
     if: always()
-    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-    steps:
-      - uses: $/.github/shared-actions/ci-telemetry
+      id-token: write
+    uses: $/.github/workflows/finished.yml
+    with:
+      failed: ${{ contains(needs.*.result, 'failure') }}

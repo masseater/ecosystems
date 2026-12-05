@@ -1,5 +1,9 @@
 name: telemetry-files
 description: Record the processes that are still alive and what each one waits on, stop the OpenTelemetry Collector that setup started, and keep its files and the run summary of vp as an artifact of this job
+inputs:
+  suffix:
+    required: true
+    description: Appended to the artifact name, so that jobs of one matrix keep separate artifacts
 runs:
   using: composite
   steps:
@@ -24,6 +28,6 @@ runs:
           echo "::warning::vp left no run summary"
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: telemetry-${{ github.job }}-${{ github.run_attempt }}
+        name: telemetry-${{ github.job }}${{ inputs.suffix }}-${{ github.run_attempt }}
         path: ${{ runner.temp }}/otel/
         retention-days: 7

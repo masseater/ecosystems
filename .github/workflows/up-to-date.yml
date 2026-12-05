@@ -30,8 +30,6 @@ jobs:
       - id: lockfile
         if: github.event_name == 'pull_request'
         uses: $/.github/shared-actions/pr-changed
-        with:
-          github-token: ${{ github.token }}
       - if: github.event_name == 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,12 +37,15 @@ jobs:
           fetch-depth: 2
       - if: github.event_name == 'pull_request'
         uses: $/.github/shared-actions/setup
-        env:
-          VPA_TOOLS: ${{ inputs.full-check && 'true' || 'false' }}
         with:
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
           save: "false"
           session-path: "true"
+          native: "false"
+          tools: ${{ inputs.full-check && 'true' || 'false' }}
+          rust-cache: "false"
+          sccache: "false"
+          telemetry: "false"
       - if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}

@@ -25,6 +25,11 @@ jobs:
           save: "true"
           cache: "true"
           session-path: "true"
+          native: "false"
+          tools: ""
+          rust-cache: "false"
+          sccache: "false"
+          telemetry: "false"
 
   prune:
     needs: [store]
@@ -35,5 +40,3 @@ jobs:
       contents: read
     steps:
       - uses: $/.github/shared-actions/prune-caches
-        with:
-          github-token: ${{ github.token }}

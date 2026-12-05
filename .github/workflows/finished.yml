@@ -1,0 +1,30 @@
+name: finished
+
+on:
+  workflow_call:
+    inputs:
+      failed:
+        description: Whether a job of the calling run failed, which asks credentials.masseater.dev to wake the repository's project
+        type: boolean
+        required: true
+
+permissions: {}
+
+jobs:
+  wake:
+    if: inputs.failed
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: $/.github/shared-actions/wake
+
+  ci-telemetry:
+    needs: [wake]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: $/.github/shared-actions/ci-telemetry

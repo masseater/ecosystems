@@ -10,16 +10,13 @@ inputs:
   sha:
     description: The commit the failed run verified
     required: true
-  github-token:
-    description: A token that can push, open pull requests, and read runs
-    required: true
 runs:
   using: composite
   steps:
     - id: target
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
+        GH_TOKEN: ${{ github.token }}
         HEAD_BRANCH: ${{ inputs.branch }}
         HEAD_SHA: ${{ inputs.sha }}
         FAILED_RUN_ID: ${{ inputs.run-id }}
@@ -46,7 +43,7 @@ runs:
       uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
       with:
         claude_code_oauth_token: ${{ env.CLAUDE_CODE_OAUTH_TOKEN }}
-        github_token: ${{ inputs.github-token }}
+        github_token: ${{ github.token }}
         allowed_bots: renovate,github-actions
         prompt: |
           The verify job failed on branch ${{ inputs.branch }} (run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ inputs.run-id }}).
