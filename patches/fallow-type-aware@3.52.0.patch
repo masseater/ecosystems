@@ -1,0 +1,22 @@
+diff --git a/src/type-coupling.mjs b/src/type-coupling.mjs
+index 4d000895dd5f310e52148e798a0cc6536eee6253..09ec4918b0e467889b6953ad96a545253bdcb01f 100644
+--- a/src/type-coupling.mjs
++++ b/src/type-coupling.mjs
+@@ -1,4 +1,5 @@
+ import { findCycles } from "./graph-algorithms.mjs";
++import { projectPackage } from "./project-package.mjs";
+ import { projectSourceFiles, sourceFileIdentity } from "./semantic-identity.mjs";
+ 
+ const compareText = (left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right));
+@@ -24,7 +25,10 @@ const collectProjectCoupling = (root, query, collected, state, services) => {
+   entries.forEach((entryPoint) =>
+     collected.resolvedEntryPoints.add(sourceFileIdentity(entryPoint)),
+   );
+-  if (entries.length === 0) collected.projectsWithoutEntryPoint++;
++  // A private package publishes no API, so its empty public signature graph is
++  // the complete answer, as the core public API set skips private packages.
++  if (entries.length === 0 && projectPackage(root, state.project).json.private !== true)
++    collected.projectsWithoutEntryPoint++;
+   collected.edges.push(
+     ...services
+       .publicApiGraph(root, state.project, entries)

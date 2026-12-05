@@ -666,6 +666,7 @@ patchedDependencies:
   '@tanstack/intent@0.5.6': 6a437296d250871cc7a7bf8a24c623bc98963f6b76ce91ae6ef37bd765613196
   eslint-plugin-drizzle@0.2.3: 970a4ab095ef16d6b77ccac81c31e17b85e1423d06ec977be44ac76a52a6251a
   eslint-plugin-react-jsx@^5.30.1: b992c01baefacc91e5b12432715428f4c3ec7bc2494b0cbae68d0a20e7e10ebe
+  fallow-type-aware@3.52.0: dda15d55fd2db95a7de9a8a97ab410ada140ee1f317b2238dea7939a27d6ed7f
 
 importers:
 
@@ -688,7 +689,7 @@ importers:
         version: 3.52.0
       fallow-type-aware:
         specifier: catalog:stack
-        version: 3.52.0(tsrs@7.1.0-beta.tsrs7)
+        version: 3.52.0(patch_hash=dda15d55fd2db95a7de9a8a97ab410ada140ee1f317b2238dea7939a27d6ed7f)(tsrs@7.1.0-beta.tsrs7)
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.0.2009
@@ -14095,7 +14096,7 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fallow-type-aware@3.52.0(tsrs@7.1.0-beta.tsrs7):
+  fallow-type-aware@3.52.0(patch_hash=dda15d55fd2db95a7de9a8a97ab410ada140ee1f317b2238dea7939a27d6ed7f)(tsrs@7.1.0-beta.tsrs7):
     dependencies:
       typescript: 7.0.2
     optionalDependencies:
