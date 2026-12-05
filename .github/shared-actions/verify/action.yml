@@ -4,9 +4,6 @@ inputs:
   task:
     required: true
     description: The Vite Task the job runs. msch's ci task runs verify, which the pre-push hook also runs, and the tests, which only CI runs
-  github-token:
-    description: A token that can read this repository, and its Actions caches when shards is more than 1
-    required: true
   full-history:
     required: true
     description: Whether to fetch the whole history before verify, for builds that read commit dates and checks that read the changes of past commits
@@ -30,7 +27,7 @@ runs:
     - if: github.event_name == 'push'
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
+        GH_TOKEN: ${{ github.token }}
         BEFORE_SHA: ${{ github.event.before }}
         HEAD_SHA: ${{ github.sha }}
       run: |
@@ -46,7 +43,7 @@ runs:
       if: inputs.shards != '1'
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
+        GH_TOKEN: ${{ github.token }}
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: node "$GITHUB_ACTION_PATH/durations-key.ts"
     - id: durations-restore
@@ -88,7 +85,7 @@ runs:
     - id: verify
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
+        GH_TOKEN: ${{ github.token }}
         VPA_BASE: ${{ github.event.before }}
         VERIFY_TASK: ${{ inputs.task }}
         VERIFY_SHARD: ${{ inputs.shard }}

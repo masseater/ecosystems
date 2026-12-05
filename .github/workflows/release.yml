@@ -25,8 +25,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/actions/setup
+      - uses: $/.github/shared-actions/setup
         with:
+          save: "false"
           native: "false"
           cache: "true"
           session-path: "false"
@@ -38,14 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  ci-telemetry:
+  finished:
     needs: [dispatch]
     if: always()
-    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
-    steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e9053914e175d2a13c8342504fd4d7c57d344770
-        with:
-          github-token: ${{ github.token }}
+      id-token: write
+    uses: $/.github/workflows/finished.yml
+    with:
+      failed: ${{ contains(needs.*.result, 'failure') }}

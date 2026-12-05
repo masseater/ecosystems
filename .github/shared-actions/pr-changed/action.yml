@@ -1,9 +1,5 @@
 name: pr-changed
 description: Output changed=true when the pull request of this run changes pnpm-lock.yaml
-inputs:
-  github-token:
-    description: A token that can read the pull request's files
-    required: true
 outputs:
   changed:
     description: "'true' when the pull request changes pnpm-lock.yaml"
@@ -14,7 +10,7 @@ runs:
     - id: check
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token }}
+        GH_TOKEN: ${{ github.token }}
         FILE: pnpm-lock.yaml
         REPO: ${{ github.repository }}
         NUMBER: ${{ github.event.pull_request.number }}
