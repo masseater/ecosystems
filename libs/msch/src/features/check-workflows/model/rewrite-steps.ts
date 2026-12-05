@@ -13,7 +13,11 @@ const MANAGED_PATH = /\.cache\/pnpm|vpa\/tools|\.cache\/msch|store-path/u;
 const MANAGED_RUN =
   /npm\.flatt\.tech|vp install --frozen-lockfile|pnpm store (?:path|prune)|\.cache\/pnpm\/v/u;
 const VP_COMMAND = /(?:^|[\s;&|(])vpx?\s/u;
-const FORWARDED_INPUTS: readonly string[] = ["cache", "save", "session-path"];
+const SETUP_INPUTS: readonly (readonly [string, string])[] = [
+  ["cache", '"true"'],
+  ["save", '"false"'],
+  ["session-path", '"true"'],
+];
 const INDENT = "  ";
 const FIRST = 0;
 
@@ -59,16 +63,20 @@ const isSetup =
 const runsVp = (step: unknown): boolean =>
   pipe(usesOf(step), Str.startsWith(`${VERIFY_ACTION}@`)) || VP_COMMAND.test(runOf(step));
 
-const forwardedLines = (inputs: readonly string[], pad: string): readonly string[] =>
-  pipe(
-    FORWARDED_INPUTS,
-    Arr.filter((name) => pipe(inputs, Arr.contains(name))),
-    Arr.map((name) => `${pad}${INDENT}${name}: \${{ inputs.${name} }}`),
-    Arr.match({
-      onEmpty: (): readonly string[] => [],
-      onNonEmpty: (lines): readonly string[] => [`${pad}with:`, ...lines],
-    }),
-  );
+const valueOf = (inputs: readonly string[], name: string, fallback: string): string => {
+  if (pipe(inputs, Arr.contains(name))) {
+    return `\${{ inputs.${name} }}`;
+  }
+  return fallback;
+};
+
+const inputLines = (inputs: readonly string[], pad: string): readonly string[] => [
+  `${pad}with:`,
+  ...pipe(
+    SETUP_INPUTS,
+    Arr.map(([name, fallback]) => `${pad}${INDENT}${name}: ${valueOf(inputs, name, fallback)}`),
+  ),
+];
 
 const prefixOf = (source: string, step: unknown): string =>
   pipe(
@@ -81,7 +89,7 @@ const setupText = ({ source, inputs }: Rewrite, sample: unknown): string => {
   const prefix = prefixOf(source, sample);
   const pad = pipe(" ", Str.repeat(prefix.length));
   return pipe(
-    [`${prefix}uses: ${pinned(SETUP_ACTION)}`, ...forwardedLines(inputs, pad)],
+    [`${prefix}uses: ${pinned(SETUP_ACTION)}`, ...inputLines(inputs, pad)],
     Arr.map((line) => `${line}\n`),
     Arr.join(""),
   );

@@ -4,17 +4,17 @@ import { assertFalse, assertTrue, deepStrictEqual, strictEqual } from "@effect/v
 import { Effect, FileSystem, Path, String as Str, pipe } from "effect";
 import type { Stdio } from "effect";
 
-import { directoryWith, lines } from "#/shared/lib/fixture.test.support.ts";
-import type { FixtureServices } from "#/shared/lib/fixture.test.support.ts";
-
 import { rewriteDocument } from "./rewrite-document.ts";
 import {
   CACHE_WORKFLOW_SOURCE,
   MAINTAIN_WORKFLOW,
   SETUP_ACTION,
   ACTIONS_REF,
+  actionPath,
 } from "./shared-actions.ts";
 import { syncCi } from "./sync-ci.ts";
+import { directoryWith, lines } from "./workflow-fixture.test.support.ts";
+import type { FixtureServices } from "./workflow-fixture.test.support.ts";
 
 const SPLIT_AROUND_ONE_SETUP = 2;
 const SETUP = `${SETUP_ACTION}@${ACTIONS_REF}`;
@@ -44,7 +44,7 @@ const HAND_WRITTEN = lines(
   "        with:",
   "          path: node_modules/.vite/task-cache",
   "          key: vite-task-1",
-  `      - uses: masseater/ecosystems/.github/shared-actions/verify@${OLD_REF}`,
+  `      - uses: ${actionPath("verify")}@${OLD_REF}`,
   "        with:",
   `          github-token: \${{ github.token }}`,
   "    if: >-",
@@ -63,12 +63,16 @@ const replacesHandWrittenCaches = (): void => {
       "    steps:",
       "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
       `      - uses: ${SETUP}`,
+      "        with:",
+      '          cache: "true"',
+      '          save: "false"',
+      '          session-path: "true"',
       "      # keep this comment",
       "      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
       "        with:",
       "          path: node_modules/.vite/task-cache",
       "          key: vite-task-1",
-      `      - uses: masseater/ecosystems/.github/shared-actions/verify@${ACTIONS_REF}`,
+      `      - uses: ${actionPath("verify")}@${ACTIONS_REF}`,
       "        with:",
       `          github-token: \${{ github.token }}`,
       "    if: >-",
@@ -119,6 +123,8 @@ const forwardsMatchingInputsOfAWrapper = (): void => {
       `    - uses: ${SETUP}`,
       "      with:",
       `        cache: \${{ inputs.cache }}`,
+      '        save: "false"',
+      '        session-path: "true"',
       "    - shell: bash",
       "      run: echo last",
     ),
@@ -151,6 +157,10 @@ const addsSetupOnlyWhereVpRuns = (): void => {
       "    steps:",
       "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
       `      - uses: ${SETUP}`,
+      "        with:",
+      '          cache: "true"',
+      '          save: "false"',
+      '          session-path: "true"',
       "      - run: vp run build",
       "  wrapped:",
       "    steps:",
@@ -173,11 +183,11 @@ const CACHE_WORKFLOW = lines(
   "  cache:",
   "    runs-on: ubuntu-latest",
   "    steps:",
-  `      - uses: masseater/ecosystems/.github/shared-actions/setup@${OLD_REF}`,
+  `      - uses: ${actionPath("setup")}@${OLD_REF}`,
   "  ci-telemetry:",
   "    needs: [cache]",
   "    steps:",
-  `      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@${OLD_REF}`,
+  `      - uses: ${actionPath("ci-telemetry")}@${OLD_REF}`,
 );
 
 interface Repository {
@@ -232,7 +242,7 @@ const findsLocalWrappersAcrossTheRepository = Effect.gen(function* findsLocalWra
   );
 });
 
-layer(fixtureLayer)("vpa ci", (it) => {
+layer(fixtureLayer)("msch ci", (it) => {
   it.effect("puts the shared setup where the hand-written caches were", () =>
     Effect.sync(replacesHandWrittenCaches),
   );

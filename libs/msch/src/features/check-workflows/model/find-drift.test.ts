@@ -3,13 +3,12 @@ import { layer } from "@effect/vitest";
 import { deepStrictEqual } from "@effect/vitest/utils";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { directoryWith, lines } from "#/shared/lib/fixture.test.support.ts";
-
-import { CACHE_WORKFLOW_SOURCE, ACTIONS_REF } from "./shared-actions.ts";
+import { CACHE_WORKFLOW_SOURCE, ACTIONS_REF, actionPath } from "./shared-actions.ts";
 import { findCiDrift, syncCi } from "./sync-ci.ts";
+import { directoryWith, lines } from "./workflow-fixture.test.support.ts";
 
 const OTHER_REF = "1111111111111111111111111111111111111111";
-const VERIFY_USE = "masseater/ecosystems/.github/shared-actions/verify";
+const VERIFY_USE = actionPath("verify");
 
 const HAND_WRITTEN = lines(
   "jobs:",
@@ -101,13 +100,13 @@ const reportsNothingInTheHost = Effect.gen(function* reportsNothingInHost() {
   deepStrictEqual(after, []);
 });
 
-layer(fixtureLayer)("vpa ci drift", (it) => {
+layer(fixtureLayer)("msch ci drift", (it) => {
   it.effect("reports nothing in a repository without workflows", () => reportsNothingWithoutCi);
 
   it.effect("reports nothing when no job runs vp", () => reportsNothingWhenNoJobRunsVp);
 
   it.effect(
-    "reports what vpa ci would change and nothing after it ran",
+    "reports what msch ci would change and nothing after it ran",
     () => reportsWhatVpaCiWouldChange,
   );
 

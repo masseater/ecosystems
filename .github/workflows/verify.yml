@@ -34,11 +34,19 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
+          cache: "true"
+          native: "true"
+          tools: ""
       - uses: masseater/ecosystems/.github/shared-actions/verify@e9053914e175d2a13c8342504fd4d7c57d344770
         timeout-minutes: 30
         with:
           github-token: ${{ github.token }}
           full-history: "true"
+          task: ci
+          save-caches: "true"
+          share: "true"
+          shard: "0"
+          shards: "1"
       - if: always()
         uses: $/.github/actions/telemetry-files
 
@@ -55,6 +63,12 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           native: "false"
+          cache: "true"
+          session-path: "false"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - id: plan
         run: vp exec msch publish compat-plan
 
@@ -76,6 +90,11 @@ jobs:
         with:
           rust-cache: "false"
           sccache: "true"
+          cache: "true"
+          session-path: "false"
+          native: "true"
+          tools: ""
+          telemetry: "false"
       - run: vp exec msch publish compat "$DIRECTORY"
         env:
           DIRECTORY: ${{ matrix.directory }}

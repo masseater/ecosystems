@@ -36,6 +36,12 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           native: "false"
+          cache: "true"
+          session-path: "false"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - id: plan
         run: vp exec msch publish plan "$WORKSPACE"
         env:
@@ -64,6 +70,11 @@ jobs:
         with:
           cache: "false"
           native: "false"
+          session-path: "false"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - run: vp run --filter "./$DIRECTORY" native:release
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
@@ -100,6 +111,11 @@ jobs:
         with:
           native: "false"
           tools: "true"
+          cache: "true"
+          session-path: "false"
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           key: ${{ fromJSON(needs.plan.outputs.plan).name }}-${{ matrix.platform.os }}
@@ -146,6 +162,12 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           native: "false"
+          cache: "true"
+          session-path: "false"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release@${{ matrix.platform.os }}
@@ -177,7 +199,14 @@ jobs:
         with:
           rust-cache: "false"
           sccache: "true"
+          cache: "true"
+          session-path: "false"
+          native: "true"
+          tools: ""
+          telemetry: "false"
       - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
+        with:
+          only: ""
       - run: vp exec msch publish consumers "$DIRECTORY"
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
@@ -202,6 +231,12 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           cache: "false"
+          session-path: "false"
+          native: "true"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26.13.1
@@ -240,6 +275,12 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           native: "false"
+          cache: "true"
+          session-path: "false"
+          tools: ""
+          rust-cache: "true"
+          sccache: "false"
+          telemetry: "false"
       - if: fromJSON(needs.plan.outputs.plan).release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -247,6 +288,8 @@ jobs:
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/release-assets
           merge-multiple: true
       - uses: masseater/ecosystems/.github/shared-actions/credentials@e9053914e175d2a13c8342504fd4d7c57d344770
+        with:
+          only: ""
       - id: release
         run: vp exec msch publish release "$DIRECTORY"
         env:
