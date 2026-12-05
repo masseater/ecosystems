@@ -28,6 +28,10 @@ export default defineConfig({
 });
 ```
 
+## 前提
+
+- <skill:@r_masseater/fumx#lint-songs>
+
 ## Presets
 
 | Preset                                    | What it checks                                                                                                                         |

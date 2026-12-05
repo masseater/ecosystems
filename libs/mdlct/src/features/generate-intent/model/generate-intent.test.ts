@@ -6,6 +6,7 @@ import { expect } from "vite-plus/test";
 import { generateIntent } from "./generate-intent.ts";
 
 const FIXTURE = new URL("../../../../fixtures/intent", import.meta.url).pathname;
+const MSCH = new URL("../../../../../msch", import.meta.url).pathname;
 
 const SKILLS = [
   "skills/setup-pkg/SKILL.md",
@@ -40,8 +41,26 @@ const writesExpected = Effect.fn("writesExpected")(function* writesExpected() {
   });
 }, Effect.scoped);
 
+const requiresOfReal = Effect.fn("requiresOfReal")(function* requiresOfReal() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* fs.makeTempDirectoryScoped();
+  yield* fs.copyFile(path.join(MSCH, "package.json"), path.join(root, "package.json"));
+  yield* fs.copy(path.join(MSCH, "skills"), path.join(root, "skills"));
+  yield* generateIntent(root);
+  const text = yield* fs.readFileString(
+    path.join(root, "skills", "msch-workspace-settings", "SKILL.md"),
+  );
+
+  expect(text).toContain("requires:\n  - msch-repository-config\n");
+}, Effect.scoped);
+
 layer(nodeServices)("generateIntent", (it) => {
   it.effect("writes the Intent frontmatter that the body and package.json imply", () =>
     writesExpected(),
+  );
+
+  it.effect("writes requires for a published skill that lists a skill of its package", () =>
+    requiresOfReal(),
   );
 });

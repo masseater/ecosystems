@@ -98,6 +98,7 @@ catalog:
   dockerfile-ast: 0.7.1
   domhandler: 6.0.1
   fflate: 0.8.3
+  lindera: 7.3.0
   synckit: 0.12.3
   "@oxlint/plugins": 1.96.0
   oxlint: 1.96.0

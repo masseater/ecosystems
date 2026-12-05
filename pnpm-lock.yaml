@@ -465,6 +465,9 @@ catalogs:
     langium-cli:
       specifier: 4.4.1
       version: 4.4.1
+    lindera:
+      specifier: 7.3.0
+      version: 7.3.0
     liquidjs:
       specifier: 10.31.0
       version: 10.31.0
@@ -1159,6 +1162,9 @@ importers:
       '@r_masseater/masseater-utils':
         specifier: workspace:>=0.10.0
         version: link:../masseater-utils
+      '@r_masseater/y8':
+        specifier: workspace:>=0.11.0
+        version: link:../y8
       mdast-util-to-string:
         specifier: 'catalog:'
         version: 4.0.0
@@ -1181,6 +1187,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.0(effect@4.2.0)(vitest@5.1.2)
+      '@masseater.dev/path-kit':
+        specifier: workspace:*
+        version: link:../path-kit
       '@types/mdast':
         specifier: 'catalog:'
         version: 4.0.4
@@ -1236,7 +1245,7 @@ importers:
         specifier: workspace:>=0.18.0
         version: link:../masseater-utils
       '@r_masseater/mdlct':
-        specifier: workspace:>=0.3.0
+        specifier: workspace:>=0.6.0
         version: link:../mdlct
       '@r_masseater/oxlint-plugin-decision':
         specifier: workspace:*
@@ -1298,6 +1307,9 @@ importers:
       semver:
         specifier: 'catalog:'
         version: 7.8.6
+      sentence-splitter:
+        specifier: 'catalog:'
+        version: 5.1.0
       sql-parser-cst:
         specifier: 'catalog:'
         version: 0.46.1
@@ -1562,9 +1574,15 @@ importers:
 
   libs/textlint-rule-preset-ja:
     dependencies:
-      sentence-splitter:
+      '@r_masseater/masseater-utils':
+        specifier: workspace:>=0.18.0
+        version: link:../masseater-utils
+      fflate:
         specifier: 'catalog:'
-        version: 5.1.0
+        version: 0.8.3
+      lindera:
+        specifier: 'catalog:'
+        version: 7.3.0
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
@@ -1572,15 +1590,9 @@ importers:
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m
-      '@r_masseater/masseater-utils':
-        specifier: workspace:>=0.5.0
-        version: link:../masseater-utils
       '@r_masseater/vite-plus-adopt':
         specifier: 'catalog:'
         version: 0.34.0(@andrewbranch/untar.js@1.0.4)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0)))(@loaderkit/resolve@1.0.6)(@r_masseater/h56m@libs+h56m)(@r_masseater/masseater-utils@libs+masseater-utils)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(cjs-module-lexer@2.3.0)(effect@4.2.0)(fflate@0.8.3)(supports-color@10.2.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.1.0-dev.20261129.1)(validate-npm-package-name@8.0.0)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.1)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
-      '@r_masseater/y8':
-        specifier: workspace:*
-        version: link:../y8
       '@size-limit/file':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
@@ -1599,6 +1611,9 @@ importers:
       publint:
         specifier: 'catalog:'
         version: 0.3.25
+      sentence-splitter:
+        specifier: 'catalog:'
+        version: 5.1.0
       size-limit:
         specifier: 'catalog:'
         version: 14.3.0
@@ -7393,6 +7408,48 @@ packages:
   lilconfig@3.1.4:
     resolution: {integrity: sha512-zJZyBmQhArDRefuWTypZxwDpFDIYmrj8ypSBvwGD5P13Y95s6DjzKgu4DVdGbeQa5PDEsAOCAPNk4X+QOR006w==}
     engines: {node: '>=14'}
+
+  lindera-darwin-arm64@7.3.0:
+    resolution: {integrity: sha512-WJjGP1NgAkR2JQoIoC0LihfjPHLy5VOmzwHJSYzjYwQQTrkf0/0aLEjaQhGrr14Qb8SAW8VkLfeVcKjgxLjmeA==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
+    cpu: [arm64]
+    os: [darwin]
+
+  lindera-darwin-x64@7.3.0:
+    resolution: {integrity: sha512-C+5SGIYTN8SpdJH6EB43iPwlO8VBK+dzou5AnPnCKwovSr/E7q+8FE7HC9gOLmpqmMYsrt1kotzetXt8K6QmkQ==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
+    cpu: [x64]
+    os: [darwin]
+
+  lindera-linux-arm64-gnu@7.3.0:
+    resolution: {integrity: sha512-yXqhaZlFH6qXA1B2RDmLONhmTg8fBbp7dEfqQwBqEC4VQAONrhlUKi3Xp5YRZceipdnnJJq4PSXJiCm1xooF4A==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  lindera-linux-x64-gnu@7.3.0:
+    resolution: {integrity: sha512-UvG8I1qu77B5+Zlc98TBBX0U6+iXvJK+KegVJy4epw0/ELGRShFn7uJjcGucixekQGxyMiqI/AuMBPUZ/f7UEQ==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  lindera-win32-arm64-msvc@7.3.0:
+    resolution: {integrity: sha512-wQQO6RSLFbNhAhM3/zQZ9UD3XUl+O4ES0nFSch2qQqNC9ZBLTUohIUuzoL3B4efFL+Lo+Jcz0zUool2wtbE5kQ==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
+    cpu: [arm64]
+    os: [win32]
+
+  lindera-win32-x64-msvc@7.3.0:
+    resolution: {integrity: sha512-buTtwz96ZfJGcTVBm9Luyr8mmWeeo0ygKcyNrlpvd8BkqCQwJuh9w7fgYE7PRfbRPxfca5H8cRTZ9Ou9B1V6Jw==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
+    cpu: [x64]
+    os: [win32]
+
+  lindera@7.3.0:
+    resolution: {integrity: sha512-Lr3L3z1pZbjKJYWcKL0syJVzlDTulnIpHtP5atLlwuJJK1OXZRZAh0wnnFkPwL5m9PB4ZVRG6lxbRJXXHgFIzw==}
+    engines: {node: ^20.17.0 || ^22.13.0 || >= 23.5.0}
 
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
@@ -14783,6 +14840,33 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   lilconfig@3.1.4: {}
+
+  lindera-darwin-arm64@7.3.0:
+    optional: true
+
+  lindera-darwin-x64@7.3.0:
+    optional: true
+
+  lindera-linux-arm64-gnu@7.3.0:
+    optional: true
+
+  lindera-linux-x64-gnu@7.3.0:
+    optional: true
+
+  lindera-win32-arm64-msvc@7.3.0:
+    optional: true
+
+  lindera-win32-x64-msvc@7.3.0:
+    optional: true
+
+  lindera@7.3.0:
+    optionalDependencies:
+      lindera-darwin-arm64: 7.3.0
+      lindera-darwin-x64: 7.3.0
+      lindera-linux-arm64-gnu: 7.3.0
+      lindera-linux-x64-gnu: 7.3.0
+      lindera-win32-arm64-msvc: 7.3.0
+      lindera-win32-x64-msvc: 7.3.0
 
   lines-and-columns@1.2.4: {}
 
