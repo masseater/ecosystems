@@ -1,7 +1,7 @@
 import { MIXER_PARAMETERS } from "@r_masseater/song-format";
 import type { MixerParameter, Song } from "@r_masseater/song-format";
 import type { Sounding } from "@r_masseater/song-format/analysis";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
 import type { MixHabit } from "./mix-habit.ts";
 
@@ -48,11 +48,10 @@ export const placeIn =
     );
 
 const loudestOf = (tracks: readonly Track[]): number =>
-  Math.max(
-    ...pipe(
-      tracks,
-      Arr.map((track) => track.mixer.volumeDecibels),
-    ),
+  pipe(
+    tracks,
+    Arr.map((track) => track.mixer.volumeDecibels),
+    Arr.match({ onEmpty: () => Number.NEGATIVE_INFINITY, onNonEmpty: Arr.max(Num.Order) }),
   );
 
 const levelHabitsOf =

@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Order, Record, Schema, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Order, Record, Schema, pipe } from "effect";
 
 import type { Song } from "#/entities/song/index.ts";
 
@@ -9,7 +9,7 @@ const FIRST = 1;
 const NONE = 0;
 const OCTAVE = 12;
 const SQUARE = 2;
-const ROUND = 1000;
+const CORRELATION_DIGITS = 3;
 const UNKNOWN = "?";
 
 const MAJOR_PROFILE = {
@@ -197,7 +197,7 @@ export const keyIn =
         tonic: best.tonic,
         pitchClass: best.pitchClass,
         mode: best.mode,
-        correlation: Math.round(best.correlation * ROUND) / ROUND,
+        correlation: Num.round(best.correlation, CORRELATION_DIGITS),
       })),
     );
   };

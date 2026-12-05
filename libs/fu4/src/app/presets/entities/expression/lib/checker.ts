@@ -139,8 +139,9 @@ export const checkerOf = (options: CheckerOptions): Checker => {
       }
     },
     setWorkflowKey: (key): void => {
-      setAvailability(
-        Option.getOrElse(workflowKey(key), (): Availability => ({ contexts: [], functions: [] })),
+      workflowKey(key).pipe(
+        Option.getOrElse((): Availability => ({ contexts: [], functions: [] })),
+        setAvailability,
       );
     },
     setAvailability,

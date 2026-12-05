@@ -76,10 +76,9 @@ const compare = Effect.fn("compare")(function* compare(inputs: string, entry: ty
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fileSystem.readFileString(path.join(inputs, entry.input));
-  const config = yield* Effect.transposeOption(
-    Option.map(Option.fromNullishOr(entry.config), (file) =>
-      fileSystem.readFileString(path.join(inputs, file)),
-    ),
+  const config = yield* Option.fromNullishOr(entry.config).pipe(
+    Option.map((file) => fileSystem.readFileString(path.join(inputs, file))),
+    Effect.transposeOption,
   );
   const found = yield* lintText({
     root: inputs,

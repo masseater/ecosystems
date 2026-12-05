@@ -86,5 +86,5 @@ const command = Command.make(
 
 /** @internal */
 export const runFindHabits = (): void => {
-  runMain("find-habits")(Command.run(command, { version: manifest.version }));
+  command.pipe(Command.run({ version: manifest.version }), runMain("find-habits"));
 };

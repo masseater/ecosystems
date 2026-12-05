@@ -21,12 +21,11 @@ export const whileParentAlive =
   (parentPid: Option.Option<string>) =>
   <Value, Failure, Requirements>(
     program: Effect.Effect<Value, Failure, Requirements>,
-  ): Effect.Effect<void, Failure, Requirements> =>
-    Effect.raceFirst(
-      Effect.asVoid(program),
-      pipe(
-        parentPid,
-        Option.map((pid) => untilExits(globalThis.Number(pid))),
-        Option.getOrElse(() => Effect.never),
-      ),
+  ): Effect.Effect<void, Failure, Requirements> => {
+    const parentExit = pipe(
+      parentPid,
+      Option.map((pid) => untilExits(globalThis.Number(pid))),
+      Option.getOrElse(() => Effect.never),
     );
+    return program.pipe(Effect.asVoid, Effect.raceFirst(parentExit));
+  };

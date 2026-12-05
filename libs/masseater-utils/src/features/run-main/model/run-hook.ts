@@ -14,10 +14,13 @@ const blockedIn = <Failure>(cause: Cause.Cause<Failure>): Option.Option<HookBloc
 const reportBlocked = <Failure>(
   cause: Cause.Cause<Failure>,
 ): Effect.Effect<void, never, Stdio.Stdio> =>
-  Option.match(blockedIn(cause), {
-    onNone: () => Effect.void,
-    onSome: (blocked) => writeStderr(`${blocked.reason}\n`),
-  });
+  cause.pipe(
+    blockedIn,
+    Option.match({
+      onNone: () => Effect.void,
+      onSome: (blocked) => writeStderr(`${blocked.reason}\n`),
+    }),
+  );
 
 /** @internal */
 export const runHookWith =

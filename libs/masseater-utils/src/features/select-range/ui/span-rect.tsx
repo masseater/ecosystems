@@ -1,3 +1,4 @@
+import { Number as Num } from "effect";
 import type { ReactNode } from "react";
 
 const WHOLE = 100;
@@ -8,7 +9,7 @@ const percent = (seconds: number, duration: number): number => {
   if (duration <= NONE) {
     return NONE;
   }
-  return Math.min(Math.max(seconds / duration, NONE), FULL) * WHOLE;
+  return Num.clamp(seconds / duration, { minimum: NONE, maximum: FULL }) * WHOLE;
 };
 
 export const SpanRect = ({

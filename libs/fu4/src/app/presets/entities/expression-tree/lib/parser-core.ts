@@ -113,9 +113,9 @@ export const cursorOf =
     const isAt = (at: At, tok: Tok): boolean =>
       Option.exists(peek(at), (token) => token.tok === tok);
     const bump = (at: At): Parsed<Token> =>
-      Result.fromOption(
-        Option.map(peek(at), (token) => ({ value: token, at: advanced(at) })),
-        () => END,
+      peek(at).pipe(
+        Option.map((token) => ({ value: token, at: advanced(at) })),
+        Result.fromOption(() => END),
       );
     const expect =
       (tok: Tok, message: string) =>

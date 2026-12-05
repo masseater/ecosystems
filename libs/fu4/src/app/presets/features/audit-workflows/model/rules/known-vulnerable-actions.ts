@@ -57,7 +57,10 @@ const symbolicVersion =
         onNone: () => Effect.succeedNone,
         onSome: (found) =>
           Effect.map(longestTag(client)(target.ref)(found.commit), (tag) =>
-            Option.some(Option.match(tag, { onNone: () => name, onSome: (each) => each.name })),
+            tag.pipe(
+              Option.match({ onNone: () => name, onSome: (each) => each.name }),
+              Option.some,
+            ),
           ),
       }),
     );

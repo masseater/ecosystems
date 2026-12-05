@@ -1,4 +1,4 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
 import type {
   Evaluation,
@@ -48,7 +48,7 @@ const ARITY: Readonly<Record<FunctionName, (count: number) => boolean>> = {
   endswith: (count) => count === PAIR,
   tojson: (count) => count === ONE_ARG,
   fromjson: (count) => count === ONE_ARG,
-  join: (count) => count >= ONE_ARG && count <= PAIR,
+  join: (count) => Num.between(count, { minimum: ONE_ARG, maximum: PAIR }),
   hashfiles: (count) => count >= ONE_ARG,
   case: (count) => count >= CASE_MINIMUM && count % PAIR === ODD,
   success: (count) => count === NO_ARGS,

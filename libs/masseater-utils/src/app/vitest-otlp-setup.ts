@@ -9,7 +9,7 @@ import { setReceiver } from "./vitest-otlp-current-receiver.ts";
 const scope = Scope.makeUnsafe();
 const forwardOrigins = Option.getOrElse(Option.fromNullishOr(inject(FORWARD_KEY)), () => []);
 
-const receiver = await Effect.runPromise(Scope.provide(startReceiver(forwardOrigins), scope));
+const receiver = await startReceiver(forwardOrigins).pipe(Scope.provide(scope), Effect.runPromise);
 setReceiver(Option.some(receiver));
 const environment = await Effect.runPromise(receiverEnvironmentNow(receiver.address));
 for (const [name, value] of Rec.toEntries(environment)) {

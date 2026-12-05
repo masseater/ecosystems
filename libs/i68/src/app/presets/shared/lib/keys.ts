@@ -1,7 +1,7 @@
 import type { Bar, Song } from "@r_masseater/song-format";
 import { keyIn } from "@r_masseater/song-format/analysis";
 import type { BarRange, KeySpan } from "@r_masseater/song-format/analysis";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
 const UNLABELED = "#song";
 
@@ -46,5 +46,5 @@ export const keyAt =
   (bar: number): Option.Option<KeySpan> =>
     pipe(
       keys,
-      Arr.findFirst((span) => span.fromBar <= bar && bar <= span.toBar),
+      Arr.findFirst((span) => Num.between(bar, { minimum: span.fromBar, maximum: span.toBar })),
     );

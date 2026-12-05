@@ -143,8 +143,11 @@ const command = Command.make("mdlct").pipe(
 
 /** @internal */
 export const runCli = (): void => {
-  runMainWith({
-    serviceName: "mdlct",
-    services: Layer.mergeAll(Digest.layerWebCrypto, WaybackClient),
-  })(Command.run(command, { version: manifest.version }));
+  command.pipe(
+    Command.run({ version: manifest.version }),
+    runMainWith({
+      serviceName: "mdlct",
+      services: Layer.mergeAll(Digest.layerWebCrypto, WaybackClient),
+    }),
+  );
 };

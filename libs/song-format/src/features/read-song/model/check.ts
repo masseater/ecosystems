@@ -1,4 +1,4 @@
-import { Array as Arr, Match, Option, pipe } from "effect";
+import { Array as Arr, Match, Number as Num, Option, pipe } from "effect";
 import { AstUtils } from "langium";
 import type { AstNode } from "langium";
 
@@ -65,7 +65,7 @@ const builtinType: From<Context, From<Builtin, Type>> = (context) => (node) =>
   Match.value(node.name).pipe(
     Match.when("range", () => {
       numbersIn(context)(node);
-      if (node.args.length < ONE || node.args.length > TWO) {
+      if (!Num.between(node.args.length, { minimum: ONE, maximum: TWO })) {
         return context.report(problemAt(node)("name")("range には数を 1 つか 2 つ渡します"));
       }
       return listOf(NUMBER);

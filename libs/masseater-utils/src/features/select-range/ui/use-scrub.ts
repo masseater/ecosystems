@@ -1,5 +1,5 @@
 import { useAtomSet } from "@effect/atom-react";
-import { MutableRef, Option, Record as Rec, pipe } from "effect";
+import { MutableRef, Number as Num, Option, Record as Rec, pipe } from "effect";
 import { constVoid } from "effect/Function";
 import { useCallback, useMemo } from "react";
 
@@ -23,7 +23,7 @@ type Scrubbing = Readonly<{
 
 const secondsAt = ({ element, duration }: Scrubbing, x: number): number => {
   const { left, width } = element.getBoundingClientRect();
-  return Math.min(Math.max((x - left) / Math.max(width, FULL), NONE), FULL) * duration;
+  return Num.clamp((x - left) / Math.max(width, FULL), { minimum: NONE, maximum: FULL }) * duration;
 };
 
 const down = (scrubbing: Scrubbing, event: PointerEvent): void => {

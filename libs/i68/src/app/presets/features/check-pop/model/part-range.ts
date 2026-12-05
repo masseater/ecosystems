@@ -1,5 +1,5 @@
 import type { Sounding } from "@r_masseater/song-format/analysis";
-import { Array as Arr, Option, Predicate, Record as Rec, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Predicate, Record as Rec, pipe } from "effect";
 
 import { midiOf } from "#/app/presets/shared/lib/pitch.ts";
 import { reporterOf } from "#/app/presets/shared/lib/voices.ts";
@@ -71,7 +71,7 @@ const boundsFor =
 const checkNote =
   (report: Reporter) =>
   (sounding: Sounding, bounds: Bounds): void => {
-    if (sounding.midi < bounds.low || sounding.midi > bounds.high) {
+    if (!Num.between(sounding.midi, { minimum: bounds.low, maximum: bounds.high })) {
       report(`${String(sounding.line)}:${String(sounding.column)}`, {
         line: sounding.line,
         column: sounding.column,

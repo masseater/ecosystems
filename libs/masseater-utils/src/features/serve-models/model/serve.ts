@@ -56,7 +56,7 @@ const makeHandlers = Effect.fnUntraced(function* makeHandlers(activity: Activity
   const load = (key: ModelKey): Effect.Effect<void, ModelServerError> =>
     exclusive(engine.load(key)).pipe(Effect.andThen(remember(activity)(key)));
   const warm = (key: ModelKey): Effect.Effect<void> =>
-    FiberSet.run(background, Effect.ignore(load(key))).pipe(Effect.asVoid);
+    load(key).pipe(Effect.ignore, FiberSet.run(background), Effect.asVoid);
   const remembered = remember(activity);
   const embed = (payload: EmbedPayload): Effect.Effect<Vectors, ModelServerError> => {
     const vectors = exclusive(engine.embed(payload));

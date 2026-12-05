@@ -71,9 +71,9 @@ const contextOf = (context: Context, head: Spanned, parts: readonly Spanned[]): 
   if (parts.length === NEXT && head.expr.type !== "identifier") {
     return head;
   }
-  const end = Option.getOrElse(
-    Option.map(Arr.last(parts), (part) => part.origin.end),
-    () => head.origin.end,
+  const end = Arr.last(parts).pipe(
+    Option.map((part) => part.origin.end),
+    Option.getOrElse(() => head.origin.end),
   );
   return context.spanned(head.origin.start, end, { type: "context", parts });
 };

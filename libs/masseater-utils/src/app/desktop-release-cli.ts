@@ -117,4 +117,4 @@ const release = Command.make("desktop-release").pipe(
   ]),
 );
 
-runMain("desktop-release")(Command.run(release, { version: "0.0.0" }));
+release.pipe(Command.run({ version: "0.0.0" }), runMain("desktop-release"));

@@ -14,8 +14,8 @@ import {
   withKeys,
 } from "#/app/presets/features/audit-workflows/lib/location.ts";
 import {
+  conditionsOf,
   stepLocation,
-  stepsOf,
   stepView,
 } from "#/app/presets/features/audit-workflows/lib/workflow-steps.ts";
 import {
@@ -70,24 +70,15 @@ const process = (conditions: readonly Condition[]): Drafts =>
 export const botConditions: Audit = {
   ...meta,
   normalJob: (job) =>
-    process([
-      ...Arr.map(
-        Option.toArray(job.model.if),
+    process(
+      conditionsOf(
+        job,
         (condition) =>
           [condition, jobLocationWithGrip(job), withKeys("if")(jobLocation(job))] as const,
+        (condition, step) =>
+          [condition, stepView(step).locationWithGrip, withKeys("if")(stepLocation(step))] as const,
       ),
-      ...Arr.flatMap(stepsOf(job), (step) =>
-        Arr.map(
-          Option.toArray(step.model.if),
-          (condition) =>
-            [
-              condition,
-              stepView(step).locationWithGrip,
-              withKeys("if")(stepLocation(step)),
-            ] as const,
-        ),
-      ),
-    ]),
+    ),
   reusableJob: (job) =>
     job.model.if.pipe(
       Option.toArray,

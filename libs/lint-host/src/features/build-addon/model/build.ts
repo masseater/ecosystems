@@ -56,10 +56,7 @@ const cargo = Effect.fn("cargo")(function* cargo(
     }),
   );
   const failure = AddonBuildFailed.make({ message: `cargo exited with ${String(exitCode)}` });
-  yield* Effect.when(
-    Effect.fail(failure),
-    Effect.sync(() => Number(exitCode) !== SUCCESS),
-  );
+  yield* failure.pipe(Effect.fail, Effect.when(Effect.sync(() => Number(exitCode) !== SUCCESS)));
 });
 
 const build = Effect.fn("buildAddon")(function* build(options: AddonBuild, profile: Profile) {
@@ -92,5 +89,5 @@ export const buildAddon = (options: AddonBuild): void => {
     },
     ({ profile }) => build(options, PROFILES[profile]),
   );
-  runMain(`${options.binary}-build`)(Command.run(command, { version: "0.0.0" }));
+  command.pipe(Command.run({ version: "0.0.0" }), runMain(`${options.binary}-build`));
 };

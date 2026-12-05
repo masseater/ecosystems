@@ -74,5 +74,5 @@ export const convertMain = <Failure>(spec: ConvertCommand<Failure>): void => {
         Effect.asVoid,
       ),
   );
-  runMain(spec.name)(Command.run(command, { version: manifest.version }));
+  command.pipe(Command.run({ version: manifest.version }), runMain(spec.name));
 };

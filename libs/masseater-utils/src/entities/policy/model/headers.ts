@@ -49,24 +49,21 @@ export const SERVER_RESPONSE_HEADERS = {
 } as const;
 
 const workerDirective = (worker: readonly string[] | undefined): readonly string[] =>
-  Arr.fromOption(
-    Option.map(Option.fromNullishOr(worker), (sources) =>
-      pipe(["worker-src 'self'", ...sources], Arr.join(" ")),
-    ),
+  Option.fromNullishOr(worker).pipe(
+    Option.map((sources) => pipe(["worker-src 'self'", ...sources], Arr.join(" "))),
+    Arr.fromOption,
   );
 
 const frameDirective = (frame: readonly string[] | undefined): readonly string[] =>
-  Arr.fromOption(
-    Option.map(Option.fromNullishOr(frame), (sources) =>
-      pipe(["frame-src", ...sources], Arr.join(" ")),
-    ),
+  Option.fromNullishOr(frame).pipe(
+    Option.map((sources) => pipe(["frame-src", ...sources], Arr.join(" "))),
+    Arr.fromOption,
   );
 
 const fontDirective = (font: readonly string[] | undefined): readonly string[] =>
-  Arr.fromOption(
-    Option.map(Option.fromNullishOr(font), (sources) =>
-      pipe(["font-src 'self'", ...sources], Arr.join(" ")),
-    ),
+  Option.fromNullishOr(font).pipe(
+    Option.map((sources) => pipe(["font-src 'self'", ...sources], Arr.join(" "))),
+    Arr.fromOption,
   );
 
 export const contentSecurityPolicy = ({

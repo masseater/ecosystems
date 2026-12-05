@@ -37,13 +37,15 @@ const injectable = (text: string, view: StepView): readonly (readonly [Subfeatur
   Arr.flatMap(extractAllFenced(text), (fenced) =>
     Arr.flatMap(Option.toArray(parseBare(fenced.expr.raw)), (parsed) => {
       const bad = Arr.flatMap(dataflowContexts(parsed), ({ context, spanned }) =>
-        Arr.map(
-          Option.toArray(classify(view)(context)),
-          (verdict) =>
-            [
-              subfeatureOf(fenced.start + spanned.origin.start)(spanned.origin.raw),
-              verdict,
-            ] as const,
+        classify(view)(context).pipe(
+          Option.toArray,
+          Arr.map(
+            (verdict) =>
+              [
+                subfeatureOf(fenced.start + spanned.origin.start)(spanned.origin.raw),
+                verdict,
+              ] as const,
+          ),
         ),
       );
       if (Arr.isReadonlyArrayEmpty(bad)) {

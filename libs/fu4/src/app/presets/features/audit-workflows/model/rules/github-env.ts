@@ -125,8 +125,9 @@ const namedMatching =
   (pattern: RegExp) =>
   (command: SyntaxNode): boolean =>
     command.type === "command" &&
-    Option.exists(ofType("command_name")(fieldOf("name")(command)), (name) =>
-      pattern.test(name.text),
+    fieldOf("name")(command).pipe(
+      ofType("command_name"),
+      Option.exists((name) => pattern.test(name.text)),
     );
 
 const bashTees = (pipeline: SyntaxNode): readonly string[] =>

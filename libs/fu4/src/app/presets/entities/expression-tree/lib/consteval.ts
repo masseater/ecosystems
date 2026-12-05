@@ -28,7 +28,7 @@ const EQUAL = 0;
 const ordered =
   (test: (order: number) => boolean) =>
   (left: Evaluation, right: Evaluation): Evaluation =>
-    booleanOf(Option.exists(semaCompare(left)(right), test));
+    semaCompare(left)(right).pipe(Option.exists(test), booleanOf);
 
 const OPERATORS: Readonly<Record<BinaryOp, (left: Evaluation, right: Evaluation) => Evaluation>> = {
   and: (left, right) => {

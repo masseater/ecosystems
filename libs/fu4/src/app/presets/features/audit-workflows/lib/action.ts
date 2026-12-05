@@ -101,5 +101,9 @@ export const actionConditions = (
 ): readonly (readonly [If, SymbolicLocation])[] =>
   Arr.flatMap(
     Option.getOrElse(compositeSteps(action), () => []),
-    (step) => Arr.map(Option.toArray(step.if), (condition) => [condition, step.location] as const),
+    (step) =>
+      step.if.pipe(
+        Option.toArray,
+        Arr.map((condition) => [condition, step.location] as const),
+      ),
   );

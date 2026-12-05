@@ -32,12 +32,12 @@ const protocol = (
   socket: string,
   onOpenError: Option.Option<Effect.Effect<void>>,
 ): Layer.Layer<RpcClient.Protocol, Socket.SocketError> =>
-  RpcClient.layerProtocolSocket(
-    Option.match(onOpenError, {
+  onOpenError.pipe(
+    Option.match({
       onNone: () => ({ retryTransientErrors: false }),
       onSome: retrying,
     }),
-  ).pipe(
+    RpcClient.layerProtocolSocket,
     Layer.provide(NodeSocket.layerNet({ path: socket })),
     Layer.provide(RpcSerialization.layerNdjson),
   );
@@ -60,7 +60,7 @@ export const withClient = <Value, Failure, Requirements>({
   Exclude<Requirements, Scope.Scope>
 > =>
   Layer.build(protocol(socket, onOpenError)).pipe(
-    Effect.flatMap((context) => Effect.provideContext(RpcClient.make(ModelRpcs), context)),
+    Effect.flatMap((context) => ModelRpcs.pipe(RpcClient.make, Effect.provideContext(context))),
     Effect.flatMap(use),
     Effect.scoped,
   );

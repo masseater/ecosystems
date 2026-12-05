@@ -55,12 +55,15 @@ export const unpinnedImages: Audit = {
   },
   normalJob: (job) => {
     const base = primary(jobLocation(job));
-    const container = Arr.map(Option.toArray(job.model.container), (each) => {
-      if (each.type === "name") {
-        return [each.image, withKeys("container")(base)] as const;
-      }
-      return [each.image, withKeys("container", "image")(base)] as const;
-    });
+    const container = job.model.container.pipe(
+      Option.toArray,
+      Arr.map((each) => {
+        if (each.type === "name") {
+          return [each.image, withKeys("container")(base)] as const;
+        }
+        return [each.image, withKeys("container", "image")(base)] as const;
+      }),
+    );
     const services = pipe(
       job.model.services,
       Arr.flatMap(([service, each]) => {

@@ -57,13 +57,16 @@ export const dangerousTriggers: Audit = {
       DANGEROUS_TRIGGERS,
       Arr.filter((event) => event !== "pull_request_target" || !isLabelerOnly(workflow)),
       Arr.flatMap((event) =>
-        Arr.map(Option.toArray(triggerAt(event)(workflow)), (location) =>
-          pipe(
-            finding(meta),
-            confidence("medium"),
-            severity("high"),
-            at(hidden(on)),
-            atPath(location, primary, annotated(`${event} is almost always used insecurely`)),
+        triggerAt(event)(workflow).pipe(
+          Option.toArray,
+          Arr.map((location) =>
+            pipe(
+              finding(meta),
+              confidence("medium"),
+              severity("high"),
+              at(hidden(on)),
+              atPath(location, primary, annotated(`${event} is almost always used insecurely`)),
+            ),
           ),
         ),
       ),

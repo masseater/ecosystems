@@ -48,9 +48,9 @@ const repeatedPitchesOf: From<readonly NoteNode[], readonly Problem[]> = (pitche
         Arr.some(
           (before) =>
             Option.isSome(midi) &&
-            Option.contains(
-              Option.map(pitchOf(before.pitch), (found) => found.midi),
-              midi.value,
+            pitchOf(before.pitch).pipe(
+              Option.map((found) => found.midi),
+              Option.contains(midi.value),
             ),
         ),
       );
