@@ -11,16 +11,13 @@ const OFF: readonly unknown[] = ["off", "allow", OFF_NUMBER];
 
 const taggedError = Schema.TaggedError;
 
-/** The vite.config.ts that msch checks could not be loaded. */
+/** @internal */
 export class DisabledRulesConfigUnreadable extends taggedError<
   DisabledRulesConfigUnreadable,
   { readonly brand: unique symbol }
 >()("DisabledRulesConfigUnreadable", { file: Schema.String, reason: Schema.String }) {}
 
-/**
- * Resolves vite.config.ts as Vite+ does, after forgetting the config an earlier load built, so lastBuilt answers for this file only.
- * @internal
- */
+/** @internal */
 export const resolvedConfig = (
   file: string,
 ): Effect.Effect<FinalConfig, DisabledRulesConfigUnreadable> =>

@@ -22,10 +22,31 @@ const NOT_BUILT: Weakening = {
     "vite.config.ts does not call repositoryConfig from @r_masseater/msch/config, so msch cannot tell which of its settings the repository left out or changed. Spread repositoryConfig into defineConfig.",
 };
 
+const withoutPlugins = (project: unknown): unknown =>
+  pipe(
+    Option.some(project),
+    Option.filter(Predicate.isObject),
+    Option.map((found) => Struct.omit(sectionOf(found), ["plugins"])),
+    Option.getOrElse(() => project),
+  );
+
+const IMPLEMENTED_PLUGINS: ReadonlySet<string> = new Set(["wism"]);
+
+const comparable = (section: string, value: unknown): unknown =>
+  pipe(
+    Option.some(value),
+    Option.filter(() => IMPLEMENTED_PLUGINS.has(section)),
+    Option.map(withoutPlugins),
+    Option.getOrElse(() => value),
+  );
+
 const wholeWeakenings = (config: FinalConfig, built: FinalConfig): readonly Weakening[] =>
   pipe(
     WHOLE_SECTIONS,
-    Arr.filter((section) => !Equal.equals(config[section], built[section])),
+    Arr.filter((section) => {
+      const expected = comparable(section, built[section]);
+      return !Equal.equals(comparable(section, config[section]), expected);
+    }),
     Arr.map((section): Weakening => ({
       anchor: section,
       message: `${section} differs from what repositoryConfig builds from the options vite.config.ts gives it, so msch's ${section} settings do not all apply. Pass the change through repositoryConfig's options, or change msch.`,
@@ -43,14 +64,6 @@ const projectName = (project: unknown): string =>
     Option.filter(Predicate.isString),
     Option.orElse(() => testNameOf(project)),
     Option.getOrElse(() => "a project"),
-  );
-
-const withoutPlugins = (project: unknown): unknown =>
-  pipe(
-    Option.some(project),
-    Option.filter(Predicate.isObject),
-    Option.map((found) => Struct.omit(sectionOf(found), ["plugins"])),
-    Option.getOrElse(() => project),
   );
 
 const testWeakenings = (config: FinalConfig, built: FinalConfig): readonly Weakening[] => {

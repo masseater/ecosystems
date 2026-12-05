@@ -84,7 +84,6 @@
   },
   "dependencies": {
     "@commitlint/config-conventional": "catalog:",
-    "@commitlint/types": "catalog:",
     "@html-eslint/eslint-plugin-react": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@pnpm/deps.path": "catalog:",
@@ -127,6 +126,7 @@
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "catalog:",
+    "@commitlint/types": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/tsgo": "catalog:stack",
@@ -148,6 +148,7 @@
   },
   "peerDependencies": {
     "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
+    "@commitlint/types": ">=21.3.0",
     "@effect/platform-node": "^4.1.0",
     "@effect/platform-node-shared": "^4.1.0",
     "@effect/tsgo": ">=0.74.3",

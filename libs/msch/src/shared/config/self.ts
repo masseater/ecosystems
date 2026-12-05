@@ -22,7 +22,5 @@ const SELF_REPOSITORY = pipe(
 
 export const RENOVATE_PRESET = `github>${SELF_REPOSITORY}//${SELF_DIRECTORY}/renovate`;
 
-/**
- * The settings of msch's Renovate preset, so the Renovate check can tell which keys a repository's config sets over them.
- */
+/** @internal */
 export const RENOVATE_PRESET_SETTINGS: Readonly<Record<string, unknown>> = renovatePreset;

@@ -3,14 +3,10 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { FinalConfig } from "./config-sections.ts";
 
 declare global {
-  /** The config that repositoryConfig last returned in this process, or none since msch last forgot it. */
   var mschBuiltConfig: readonly FinalConfig[] | undefined;
 }
 
-/**
- * Keeps the config that repositoryConfig returns, so the disabled-rule check can compare the config Vite+ resolves with what msch built from the same options.
- * @internal
- */
+/** @internal */
 export const recordBuilt = <Config extends FinalConfig>(config: Config): Config => {
   globalThis.mschBuiltConfig = [config];
   return config;

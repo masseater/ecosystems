@@ -48,10 +48,7 @@ const checkedFiles = (textlint: unknown, listed: readonly string[]): readonly st
   );
 };
 
-/**
- * Finds each proper noun passed to repositoryConfig's textlint option that no checked text contains. Such a noun lets nothing through and was usually copied from another repository.
- * @internal
- */
+/** @internal */
 export const unusedProperNouns = Effect.fn("unusedProperNouns")(function* unusedProperNouns({
   root,
   file,
