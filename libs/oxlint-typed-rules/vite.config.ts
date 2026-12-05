@@ -230,6 +230,21 @@ const upstreamDrizzleRules = {
 
 export default defineConfig({
   msch: {
+    fallow: {
+      dynamicallyLoaded: [
+        "src/shared/lib/ts-api-utils.ts",
+        "src/shared/lib/ts-compat.ts",
+        "src/shared/lib/typescript-eslint-utils.ts",
+      ],
+      ignoreDependencies: [
+        "@tsconfig/strictest",
+        "@types/react",
+        "@typescript-eslint/parser",
+        "@typescript-eslint/typescript-estree",
+        "combinate",
+        "dedent",
+      ],
+    },
     publish: { installSize: "0 B" },
     devDependencies: {
       "上流の ESLint プラグインのコードが eslint の型を読む": {

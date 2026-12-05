@@ -5,6 +5,9 @@ import { defineConfig } from "vite-plus";
 import { fumx } from "./src/app/vite.ts";
 
 export default defineConfig({
+  msch: {
+    fallow: { ignoreDependencies: ["langium-cli"] },
+  },
   plugins: [fumx()],
   run: {
     tasks: {
