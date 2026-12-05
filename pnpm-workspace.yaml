@@ -66,7 +66,7 @@ catalog:
   langium-cli: 4.4.1
   vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.7.3
-  "@r_masseater/vite-plus-adopt": 0.33.0
+  "@r_masseater/vite-plus-adopt": 0.34.0
   oxlint-plugin-eslint: 1.96.0
   "@cloudflare/workers-types": 5.20261129.1
   "@effect/platform-node": 4.2.0
