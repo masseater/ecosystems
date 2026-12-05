@@ -123,14 +123,19 @@ const skipsOwnRewrittenCommits = Effect.gen(function* rewritten() {
   assertTrue(!Str.includes("b.txt")(subjects));
 });
 
+const pushOnTopOfWork = (cwd: string): Effect.Effect<void, never, Services> =>
+  Effect.gen(function* onTop() {
+    yield* run(cwd, ["fetch", "-q", "origin", "work"]);
+    yield* run(cwd, ["checkout", "-q", "-b", "work", "FETCH_HEAD"]);
+    yield* commit(cwd, "c.txt", "c\n");
+    yield* run(cwd, ["push", "-q", "origin", "work"]);
+  });
+
 const mergesCommitsOthersPushed = Effect.gen(function* others() {
   const { upstream, local } = yield* clones;
   yield* commit(local, "b.txt", "b\n");
   yield* run(local, ["push", "-q", "origin", "work"]);
-  yield* run(upstream, ["fetch", "-q", "origin", "work"]);
-  yield* run(upstream, ["checkout", "-q", "-b", "work", "FETCH_HEAD"]);
-  yield* commit(upstream, "c.txt", "c\n");
-  yield* run(upstream, ["push", "-q", "origin", "work"]);
+  yield* pushOnTopOfWork(upstream);
   yield* commit(local, "d.txt", "d\n");
   const exit = yield* Effect.exit(mergeRemote(local));
   assertTrue(Exit.isFailure(exit));

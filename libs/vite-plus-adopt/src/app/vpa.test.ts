@@ -131,15 +131,20 @@ const refusesRefsOtherThanHead = Effect.gen(function* refusesRefsOtherThanHead()
   );
 });
 
+const withAheadRemote = (root: string): Effect.Effect<void, never, CommandServices | Scope.Scope> =>
+  Effect.gen(function* aheadRemote() {
+    const fs = yield* FileSystem.FileSystem;
+    const parent = yield* fs.makeTempDirectoryScoped({ prefix: "vpa-remote-" }).pipe(Effect.orDie);
+    yield* runGit(parent, ["clone", "-q", "--bare", root, "remote.git"]);
+    yield* runGit(parent, ["clone", "-q", "remote.git", "other"]);
+    yield* commitEmpty(`${parent}/other`, "feat: other");
+    yield* runGit(`${parent}/other`, ["push", "-q", "origin", "HEAD"]);
+    yield* runGit(root, ["remote", "add", "origin", `${parent}/remote.git`]);
+  });
+
 const skipsTheMergeWithoutABranchUpdate = Effect.gen(function* skipsTheMerge() {
   const root = yield* repositoryWith({ remoteRefs: [] });
-  const fs = yield* FileSystem.FileSystem;
-  const parent = yield* fs.makeTempDirectoryScoped({ prefix: "vpa-remote-" }).pipe(Effect.orDie);
-  yield* runGit(parent, ["clone", "-q", "--bare", root, "remote.git"]);
-  yield* runGit(parent, ["clone", "-q", "remote.git", "other"]);
-  yield* commitEmpty(`${parent}/other`, "feat: other");
-  yield* runGit(`${parent}/other`, ["push", "-q", "origin", "HEAD"]);
-  yield* runGit(root, ["remote", "add", "origin", `${parent}/remote.git`]);
+  yield* withAheadRemote(root);
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const head = spawner
     .string(ChildProcess.make("git", ["rev-parse", "HEAD"], { cwd: root }))
