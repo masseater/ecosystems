@@ -2,7 +2,7 @@ import { expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
 
-import { securityHeaders, securityHeadersFor } from "./security-headers.ts";
+import { securityHeadersFor } from "./security-headers.ts";
 
 const OWN_POLICY = "default-src 'self'";
 
@@ -16,7 +16,7 @@ const routes = Layer.mergeAll(
   HttpRouter.add("GET", "/plain", HttpServerResponse.text("plain")),
   HttpRouter.add("GET", "/own", OWN),
   HttpRouter.add("GET", "/broken", Effect.die("broken")),
-  securityHeaders,
+  securityHeadersFor({}),
 );
 
 const openHandler = Effect.sync(() => HttpRouter.toWebHandler(routes, { disableLogger: true }));
@@ -54,7 +54,7 @@ it.effect("ルートが自分で付けたヘッダーは上書きしない", () 
 
 const pageRoutes = Layer.mergeAll(
   HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
-  securityHeaders,
+  securityHeadersFor({}),
 );
 
 const pageHeaders = Effect.acquireUseRelease(

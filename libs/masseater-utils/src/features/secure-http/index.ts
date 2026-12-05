@@ -1,6 +1,2 @@
 /** @stability experimental */
-export {
-  isHtml,
-  securityHeaders,
-  securityHeadersFor,
-} from "#/features/secure-http/model/security-headers.ts";
+export { isHtml, securityHeadersFor } from "#/features/secure-http/model/security-headers.ts";
