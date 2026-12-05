@@ -5,6 +5,8 @@ import { getTokenizer, tokenize } from "./kuromojin.ts";
 
 const SAMPLE = "すもももももももものうち";
 const SECOND = 1;
+const THIRD = 2;
+const AFTER_EMOJI_AND_SPACE = 4;
 
 it("tokenize splits Japanese into kuromoji-shaped morphemes", () =>
   Effect.runPromise(
@@ -50,5 +52,21 @@ it("unknown words carry no reading", () =>
 
       expect(first).toMatchObject({ word_type: "UNKNOWN", basic_form: "*" });
       expect("reading" in first).toBe(false);
+    }),
+  ));
+
+it("counts positions in UTF-16 units and keeps spaces", () =>
+  Effect.runPromise(
+    Effect.gen(function* keepsSpaces() {
+      const tokens = yield* Effect.promise(() => tokenize("🍣 を食べる"));
+
+      expect(Arr.get(tokens, SECOND)).toStrictEqual(
+        Option.some(expect.objectContaining({ surface_form: " ", pos_detail_1: "空白" })),
+      );
+      expect(Arr.get(tokens, THIRD)).toStrictEqual(
+        Option.some(
+          expect.objectContaining({ surface_form: "を", word_position: AFTER_EMOJI_AND_SPACE }),
+        ),
+      );
     }),
   ));
