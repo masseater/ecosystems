@@ -1,80 +1,78 @@
-import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { workspaceSettings } from "@r_masseater/msch/workspace-settings";
 import { defineConfig } from "vite-plus";
 
-const workspace = await workspaceSettings({ root: import.meta.dirname });
-
-export default defineConfig({
-  ...repositoryConfig({
-    workspace,
-    cargo: { inputs: await cargoInputs({ directory: import.meta.dirname }) },
-    usage: { endpoint: "https://telemetry.masseater.dev" },
-    fallow: {
-      production: true,
-      entry: ["*/*/bin/*.ts"],
-      dynamicallyLoaded: ["**/*.d.*.ts"],
-      usedClassMembers: [
-        { implements: "LegacySymbol", members: ["getName", "getDeclarations"] },
-        {
-          implements: "LegacyType",
-          members: [
-            "symbol",
-            "aliasSymbol",
-            "types",
-            "getSymbol",
-            "getProperty",
-            "getProperties",
-            "getCallSignatures",
-          ],
-        },
-      ],
-      ignoreDependencies: ["@effect/language-service", "oxlint-tsgolint"],
-      boundaries: {
-        zones: [
-          { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] },
-          { name: "libs", patterns: ["libs/**"] },
-          { name: "tools", patterns: ["tools/**"], autoDiscover: ["tools"] },
-        ],
-        rules: [
-          { from: "libs", allow: [] },
-          { from: "tools", allow: ["libs"] },
+const built = await repositoryConfig({
+  root: import.meta.dirname,
+  usage: { endpoint: "https://telemetry.masseater.dev" },
+  fallow: {
+    production: true,
+    entry: ["*/*/bin/*.ts"],
+    dynamicallyLoaded: ["**/*.d.*.ts"],
+    usedClassMembers: [
+      { implements: "LegacySymbol", members: ["getName", "getDeclarations"] },
+      {
+        implements: "LegacyType",
+        members: [
+          "symbol",
+          "aliasSymbol",
+          "types",
+          "getSymbol",
+          "getProperty",
+          "getProperties",
+          "getCallSignatures",
         ],
       },
-      ignorePatterns: [
-        ".claude/**",
-        ".github/shared-actions/**",
-        "**/generated/**",
-        "**/fixtures/**",
-        "**/upstream/**",
+    ],
+    ignoreDependencies: ["@effect/language-service", "oxlint-tsgolint"],
+    boundaries: {
+      zones: [
+        { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] },
+        { name: "libs", patterns: ["libs/**"] },
+        { name: "tools", patterns: ["tools/**"], autoDiscover: ["tools"] },
       ],
-      duplicates: { ignore: ["**/routeTree.gen.ts"] },
-      framework: [
-        {
-          name: "vite-plus",
-          enablers: ["vite-plus"],
-          entryPoints: ["vite.config.ts"],
-          toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
-        },
+      rules: [
+        { from: "libs", allow: [] },
+        { from: "tools", allow: ["libs"] },
       ],
     },
-    textlint: {
-      properNouns: ["個人情報保護法"],
-    },
-    run: {
-      remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
-    },
-    gitHooks: {
-      "pre-commit": [
-        "GOMEMLIMIT=4GiB vp staged",
-        "vp run --filter @r_masseater/h56m build",
-        "vp exec msch --staged",
-      ],
-    },
-  }),
+    ignorePatterns: [
+      ".claude/**",
+      ".github/shared-actions/**",
+      "**/generated/**",
+      "**/fixtures/**",
+      "**/upstream/**",
+    ],
+    duplicates: { ignore: ["**/routeTree.gen.ts"] },
+    framework: [
+      {
+        name: "vite-plus",
+        enablers: ["vite-plus"],
+        entryPoints: ["vite.config.ts"],
+        toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
+      },
+    ],
+  },
+  textlint: {
+    properNouns: ["個人情報保護法"],
+  },
+  run: {
+    remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
+  },
+  gitHooks: {
+    "pre-commit": [
+      "GOMEMLIMIT=4GiB vp staged",
+      "vp run --filter @r_masseater/h56m build",
+      "vp exec msch --staged",
+    ],
+  },
+});
+
+export default defineConfig({
+  ...built,
   test: {
+    ...built.test,
     projects: [
-      ...workspace.testProjects,
+      ...(built.test?.projects ?? []),
       { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
     ],
     passWithNoTests: true,
@@ -137,10 +135,6 @@ export default defineConfig({
       root: "skills",
       skills: ["shadcn"],
     },
-  },
-  tools: {
-    "open-telemetry/opentelemetry-collector-releases": { version: "0.166.0", bin: ["otelcol"] },
-    "open-telemetry/weaver": { version: "0.28.0" },
   },
   msch: {
     workspaceAgentsMd: true,
