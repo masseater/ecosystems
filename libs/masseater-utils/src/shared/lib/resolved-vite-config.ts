@@ -2,14 +2,17 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem } from "effect";
 import { resolveConfigFromFile } from "vite-plus";
 
-export type ResolvedViteConfig = Awaited<ReturnType<typeof resolveConfigFromFile>>;
-
 declare global {
-  var masseaterResolvedViteConfigs: Map<string, Promise<ResolvedViteConfig>> | undefined;
+  var masseaterResolvedViteConfigs:
+    | Map<string, ReturnType<typeof resolveConfigFromFile>>
+    | undefined;
 }
 
-const sharedResolutions = (): Map<string, Promise<ResolvedViteConfig>> => {
-  globalThis.masseaterResolvedViteConfigs ??= new Map<string, Promise<ResolvedViteConfig>>();
+const sharedResolutions = (): Map<string, ReturnType<typeof resolveConfigFromFile>> => {
+  globalThis.masseaterResolvedViteConfigs ??= new Map<
+    string,
+    ReturnType<typeof resolveConfigFromFile>
+  >();
   return globalThis.masseaterResolvedViteConfigs;
 };
 
@@ -21,5 +24,5 @@ const resolution = Effect.fn("resolution")(function* resolution(file: string) {
   );
 });
 
-export const resolvedViteConfig = (file: string): Promise<ResolvedViteConfig> =>
+export const resolvedViteConfig = (file: string): ReturnType<typeof resolveConfigFromFile> =>
   Effect.runPromise(resolution(file).pipe(Effect.provide(nodeServices)));
