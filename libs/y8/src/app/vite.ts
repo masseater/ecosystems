@@ -6,4 +6,4 @@ declare module "vite" {
   }
 }
 
-export type { Y8Config };
+export type { Y8Config } from "#/shared/config/index.ts";

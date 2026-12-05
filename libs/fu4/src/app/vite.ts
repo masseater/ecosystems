@@ -6,4 +6,4 @@ declare module "vite" {
   }
 }
 
-export type { Fu4Config };
+export type { Fu4Config } from "#/shared/config/index.ts";

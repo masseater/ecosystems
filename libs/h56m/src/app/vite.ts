@@ -6,4 +6,4 @@ declare module "vite" {
   }
 }
 
-export type { H56mConfig };
+export type { H56mConfig } from "#/shared/config/index.ts";

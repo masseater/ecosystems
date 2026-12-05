@@ -6,4 +6,4 @@ declare module "vite" {
   }
 }
 
-export type { WismConfig };
+export type { WismConfig } from "#/shared/config/index.ts";
