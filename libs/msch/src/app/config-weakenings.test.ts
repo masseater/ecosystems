@@ -1,9 +1,12 @@
 import { Array as Arr, Option, Struct, pipe } from "effect";
 import { describe, expect, it } from "vite-plus/test";
 
-import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
+import type {
+  AddedRulesValue,
+  WorkspaceSettings,
+} from "#/features/build-workspace-settings/index.ts";
 
-import { sectionOf } from "./config-sections.ts";
+import { listOf, sectionOf } from "./config-sections.ts";
 import type { Expectations, FinalConfig } from "./config-sections.ts";
 import { weakeningsOf } from "./config-weakenings.ts";
 import { repositoryConfig } from "./repository-config.ts";
@@ -61,8 +64,14 @@ const y8 = present(built.y8);
 const run = present(built.run);
 const tasks = present(run.tasks);
 const test = present(built.test);
-const verify = present(tasks["verify"]);
-const testTask = present(tasks["test"]);
+const taskOf = (name: string): Readonly<Record<string, unknown>> => sectionOf(tasks[name]);
+const verify = taskOf("verify");
+const testTask = taskOf("test");
+const presetOverrides = present(lint.overrides);
+const fallow = taskOf("fallow");
+const daily = taskOf("daily");
+const testCache = sectionOf(testTask["cache"]);
+const FIRST = 1;
 
 const withLint = (changed: object): FinalConfig => ({ ...built, lint: { ...lint, ...changed } });
 
@@ -71,7 +80,15 @@ const withTasks = (changed: object): FinalConfig => ({
   run: { ...run, tasks: { ...tasks, ...changed } },
 });
 
-describe("weakeningsOf on a config changed after repositoryConfig", () => {
+const appended = (rules: object): FinalConfig =>
+  withLint({ overrides: [...presetOverrides, { files: ["**/*.ts"], rules }] });
+
+const withOverride = (rules: AddedRulesValue): FinalConfig =>
+  repositoryConfig({ workspace: WORKSPACE, overrides: [{ files: ["**/*.ts"], rules }] });
+
+const notBuilt = weakeningsOf({ ...EXPECTED, built: Option.none() })(built);
+
+describe("weakeningsOf on the lint section after repositoryConfig", () => {
   it("finds nothing in the config repositoryConfig builds", () => {
     expect(anchorsOf(built)).toStrictEqual([]);
   });
@@ -79,31 +96,32 @@ describe("weakeningsOf on a config changed after repositoryConfig", () => {
   it("finds a vite.config.ts that does not call repositoryConfig", () => {
     expect(
       pipe(
-        weakeningsOf({ ...EXPECTED, built: Option.none() })(built),
+        notBuilt,
         Arr.map(({ anchor }) => anchor),
       ),
     ).toStrictEqual(["defineConfig"]);
   });
 
   it("finds a lint section with a lowered category, files taken out or a preset override dropped", () => {
+    const dropped = pipe(presetOverrides, Arr.drop(FIRST));
+
     expect([
       anchorsOf(withLint({ categories: { ...lint.categories, pedantic: "off" } })),
       anchorsOf(withLint({ ignorePatterns: [] })),
-      anchorsOf(withLint({ overrides: pipe(present(lint.overrides), Arr.drop(1)) })),
+      anchorsOf(withLint({ overrides: dropped })),
       anchorsOf(Struct.omit(built, ["lint"])),
     ]).toStrictEqual([["lint"], ["lint"], ["lint"], ["lint"]]);
   });
 
   it("finds an override added after repositoryConfig, and names the rule it turns off", () => {
-    const added = (rules: object): FinalConfig =>
-      withLint({ overrides: [...present(lint.overrides), { files: ["**/*.ts"], rules }] });
-
     expect([
-      anchorsOf(added({ "eslint/no-console": "off" })),
-      anchorsOf(added({ "msch-lint/db-writes-in-writers": "error" })),
+      anchorsOf(appended({ "eslint/no-console": "off" })),
+      anchorsOf(appended({ "msch-lint/db-writes-in-writers": "error" })),
     ]).toStrictEqual([["eslint/no-console", "lint"], ["lint"]]);
   });
+});
 
+describe("weakeningsOf on the other sections after repositoryConfig", () => {
   it("finds text and Markdown settings changed after repositoryConfig", () => {
     expect([
       anchorsOf({ ...built, textlint: { ...textlint, reportUnusedDirectives: false } }),
@@ -152,23 +170,23 @@ describe("weakeningsOf on a config changed after repositoryConfig", () => {
       }),
     ]).toStrictEqual([["test"], ["passWithNoTests"], []]);
   });
+});
 
+describe("weakeningsOf on the tasks after repositoryConfig", () => {
   it("finds tasks whose command, cache or dependencies changed", () => {
     expect([
       anchorsOf({ ...built, run: { ...run, cache: false } }),
-      anchorsOf(withTasks({ fallow: { ...tasks["fallow"], cache: { input: [], output: [] } } })),
-      anchorsOf(withTasks({ daily: { ...tasks["daily"], command: "true" } })),
+      anchorsOf(withTasks({ fallow: { ...fallow, cache: { input: [], output: [] } } })),
+      anchorsOf(withTasks({ daily: { ...daily, command: "true" } })),
       anchorsOf(withTasks({ verify: { command: [], dependsOn: ["msch"] } })),
       anchorsOf(withTasks({ "db-check-all": { command: "true" } })),
     ]).toStrictEqual([["run"], ["fallow"], ["daily"], ["verify"], ["db-check-all"]]);
   });
 
   it("finds a verify task that runs the tests", () => {
-    expect(
-      anchorsOf(
-        withTasks({ verify: { ...verify, dependsOn: [...present(verify.dependsOn), "test"] } }),
-      ),
-    ).toStrictEqual(["verify"]);
+    const dependsOn = [...listOf(verify["dependsOn"]), "test"];
+
+    expect(anchorsOf(withTasks({ verify: { ...verify, dependsOn } }))).toStrictEqual(["verify"]);
   });
 
   it("accepts environment variables kept out of a task's cache key", () => {
@@ -182,7 +200,7 @@ describe("weakeningsOf on a config changed after repositoryConfig", () => {
         withTasks({
           test: {
             ...testTask,
-            cache: { ...sectionOf(testTask.cache), untrackedEnv: ["OTEL_*"] },
+            cache: { ...testCache, untrackedEnv: ["OTEL_*"] },
           },
         }),
       ),
@@ -191,15 +209,10 @@ describe("weakeningsOf on a config changed after repositoryConfig", () => {
 });
 
 describe("weakeningsOf on the options of repositoryConfig", () => {
-  const withOverride = (rules: object): FinalConfig =>
-    repositoryConfig({ workspace: WORKSPACE, overrides: [{ files: ["**/*.ts"], rules }] });
-
-  it("finds an override that turns a rule off, lowers it or changes a preset rule's options", () => {
-    expect([
-      ownAnchorsOf(withOverride({ "eslint/no-console": "off" })),
-      ownAnchorsOf(withOverride({ "eslint/no-console": "warn" })),
+  it("finds an override that changes a preset rule's options", () => {
+    expect(
       ownAnchorsOf(withOverride({ "baseline-js/use-baseline": ["error", { available: "newly" }] })),
-    ]).toStrictEqual([["eslint/no-console"], ["eslint/no-console"], ["baseline-js/use-baseline"]]);
+    ).toStrictEqual(["baseline-js/use-baseline"]);
   });
 
   it("accepts an override that only adds a rule the preset does not enable", () => {
@@ -226,7 +239,9 @@ describe("weakeningsOf on the options of repositoryConfig", () => {
       ),
     ]).toStrictEqual([[], [], []]);
   });
+});
 
+describe("weakeningsOf on the git hooks repositoryConfig builds", () => {
   it("finds a hook that drops a command msch puts there", () => {
     expect(
       ownAnchorsOf(

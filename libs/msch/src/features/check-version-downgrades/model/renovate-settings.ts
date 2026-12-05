@@ -53,7 +53,7 @@ const sectionOf = (value: unknown): Readonly<Record<string, unknown>> =>
 const listOf = (value: unknown): readonly unknown[] =>
   pipe(
     Option.some(value),
-    Option.filter(Arr.isArray),
+    Option.filter((found): found is readonly unknown[] => Arr.isArray(found)),
     Option.getOrElse((): readonly unknown[] => []),
   );
 
@@ -62,15 +62,10 @@ const isSetting = (key: string): boolean =>
   !Arr.contains(REPOSITORY_CHOICES, key) &&
   !Str.startsWith("match")(key);
 
+const PRESET_RULES = pipe(listOf(RENOVATE_PRESET_SETTINGS[PACKAGE_RULES]), Arr.map(sectionOf));
+
 const PRESET_KEYS: ReadonlySet<string> = new Set(
-  pipe(
-    [
-      RENOVATE_PRESET_SETTINGS,
-      ...pipe(listOf(RENOVATE_PRESET_SETTINGS[PACKAGE_RULES]), Arr.map(sectionOf)),
-    ],
-    Arr.flatMap(Rec.keys),
-    Arr.filter(isSetting),
-  ),
+  pipe([RENOVATE_PRESET_SETTINGS, ...PRESET_RULES], Arr.flatMap(Rec.keys), Arr.filter(isSetting)),
 );
 
 interface Override {
@@ -195,7 +190,13 @@ const problemsIn =
       Option.getOrElse((): readonly Override[] => []),
       Arr.map(({ key, message }): Problem => ({
         file,
-        ...at(Option.getOrElse(Str.indexOf(`"${key}"`)(source), () => START)),
+        ...at(
+          pipe(
+            source,
+            Str.indexOf(`"${key}"`),
+            Option.getOrElse(() => START),
+          ),
+        ),
         rule: OVERRIDE_RULE,
         message,
       })),

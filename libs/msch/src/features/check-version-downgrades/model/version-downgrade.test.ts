@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, ConfigProvider, Effect, Option, pipe } from "effect";
+import { Array as Arr, ConfigProvider, Effect, Option, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import { renovatePresetOf } from "#/entities/package/index.ts";
@@ -160,14 +160,17 @@ const flagsUnusedPresets = Effect.gen(function* flagsUnusedPresets() {
   ]);
 });
 
+const QUOTED = 1;
+
 const overrideRules = (found: readonly string[]): readonly string[] =>
   pipe(
     found,
-    Arr.filter((line) => line.includes(" renovate-preset-override ")),
+    Arr.filter(Str.includes(" renovate-preset-override ")),
     Arr.map((line) =>
       pipe(
-        line.split("`"),
-        Arr.get(1),
+        line,
+        Str.split("`"),
+        Arr.get(QUOTED),
         Option.getOrElse(() => line),
       ),
     ),
@@ -180,7 +183,7 @@ const flagsPresetOverrides = Effect.gen(function* flagsPresetOverrides() {
       "{",
       `  "extends": ["${RENOVATE_PRESET}", "${ADOPTER_PRESET}"],`,
       '  "schedule": ["at any time"],',
-      '  "ignorePresets": ["' + RENOVATE_PRESET + '"],',
+      `  "ignorePresets": ["${RENOVATE_PRESET}"],`,
       '  "packageRules": [',
       '    { "matchPackageNames": ["effect"], "groupName": "effect", "rangeStrategy": "bump" },',
       '    { "matchPackageNames": ["*"], "automerge": true }',

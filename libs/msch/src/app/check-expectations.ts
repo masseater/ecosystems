@@ -1,12 +1,37 @@
 import { Array as Arr, Effect, Option, Record as Rec, Schema, Stream, pipe } from "effect";
 import { ChildProcess } from "effect/process";
+import { resolveConfigFromFile } from "vite-plus";
 
-import { lastBuilt } from "./built-config.ts";
-import type { Expectations } from "./config-sections.ts";
+import { forgetBuilt, lastBuilt } from "./built-config.ts";
+import type { Expectations, FinalConfig } from "./config-sections.ts";
 import { GIT_HOOKS } from "./repository-tasks.ts";
 
 const OFF_NUMBER = 0;
 const OFF: readonly unknown[] = ["off", "allow", OFF_NUMBER];
+
+const taggedError = Schema.TaggedError;
+
+/** The vite.config.ts that msch checks could not be loaded. */
+export class DisabledRulesConfigUnreadable extends taggedError<
+  DisabledRulesConfigUnreadable,
+  { readonly brand: unique symbol }
+>()("DisabledRulesConfigUnreadable", { file: Schema.String, reason: Schema.String }) {}
+
+/**
+ * Resolves vite.config.ts as Vite+ does, after forgetting the config an earlier load built, so lastBuilt answers for this file only.
+ * @internal
+ */
+export const resolvedConfig = (
+  file: string,
+): Effect.Effect<FinalConfig, DisabledRulesConfigUnreadable> =>
+  Effect.sync(forgetBuilt).pipe(
+    Effect.andThen(
+      Effect.tryPromise({
+        try: (): Promise<FinalConfig> => resolveConfigFromFile(file),
+        catch: (error) => DisabledRulesConfigUnreadable.make({ file, reason: String(error) }),
+      }),
+    ),
+  );
 
 const PrintedConfig = Schema.fromJsonString(
   Schema.Struct({ rules: Schema.Record(Schema.String, Schema.Unknown) }),

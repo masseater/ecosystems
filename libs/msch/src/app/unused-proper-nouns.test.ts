@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
@@ -20,6 +20,8 @@ const WORKSPACE = {
   articles: [],
 };
 
+const QUOTED = 1;
+
 const SOURCE = 'properNouns: ["超かぐや姫!", "個人情報保護法", "国立情報学研究所"]';
 
 const findsUnused = Effect.gen(function* findsUnused() {
@@ -35,12 +37,25 @@ const findsUnused = Effect.gen(function* findsUnused() {
       sources: [{ files: ["src/**/*.ts"], plugins: {} }],
     },
   });
-  const problems = yield* unusedProperNouns(root, "vite.config.ts", SOURCE, config);
+  const problems = yield* unusedProperNouns({
+    root,
+    file: "vite.config.ts",
+    source: SOURCE,
+    config,
+  });
 
   expect(
     pipe(
       problems,
-      Arr.map(({ rule, message }) => `${rule} ${message.split('"')[1] ?? ""}`),
+      Arr.map(({ rule, message }) => {
+        const noun = pipe(
+          message,
+          Str.split('"'),
+          Arr.get(QUOTED),
+          Option.getOrElse(() => ""),
+        );
+        return `${rule} ${noun}`;
+      }),
     ),
   ).toStrictEqual(["unused-proper-noun 国立情報学研究所"]);
 });

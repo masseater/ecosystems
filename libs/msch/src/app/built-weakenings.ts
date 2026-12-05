@@ -32,16 +32,16 @@ const wholeWeakenings = (config: FinalConfig, built: FinalConfig): readonly Weak
     })),
   );
 
+const testNameOf = (project: unknown): Option.Option<string> => {
+  const test = sectionOf(sectionOf(project)["test"]);
+  return pipe(Option.some(test["name"]), Option.filter(Predicate.isString));
+};
+
 const projectName = (project: unknown): string =>
   pipe(
     Option.some(project),
     Option.filter(Predicate.isString),
-    Option.orElse(() =>
-      pipe(
-        Option.some(sectionOf(sectionOf(project)["test"])["name"]),
-        Option.filter(Predicate.isString),
-      ),
-    ),
+    Option.orElse(() => testNameOf(project)),
     Option.getOrElse(() => "a project"),
   );
 
@@ -60,9 +60,10 @@ const testWeakenings = (config: FinalConfig, built: FinalConfig): readonly Weake
   return [
     ...pipe(
       listOf(builtTest["projects"]),
-      Arr.filter(
-        (project) => !Arr.some(projects, (actual) => Equal.equals(actual, withoutPlugins(project))),
-      ),
+      Arr.filter((project) => {
+        const expected = withoutPlugins(project);
+        return !pipe(projects, Arr.some(Equal.equals(expected)));
+      }),
       Arr.map((project): Weakening => ({
         anchor: "test",
         message: `test.projects leaves out ${projectName(project)}, which repositoryConfig builds from the workspaces, so its tests never run. Keep every project repositoryConfig builds and add others after them.`,
@@ -114,6 +115,8 @@ const taskWeakenings =
 const runWeakenings = (config: FinalConfig, built: FinalConfig): readonly Weakening[] => {
   const run = sectionOf(config.run);
   const builtRun = sectionOf(built.run);
+  const builtTasks = Rec.toEntries(sectionOf(builtRun["tasks"]));
+  const tasks = sectionOf(run["tasks"]);
   return [
     ...Arr.filter(
       [
@@ -125,10 +128,7 @@ const runWeakenings = (config: FinalConfig, built: FinalConfig): readonly Weaken
       ],
       () => !Equal.equals(run["cache"], builtRun["cache"]),
     ),
-    ...pipe(
-      Rec.toEntries(sectionOf(builtRun["tasks"])),
-      Arr.flatMap(taskWeakenings(sectionOf(run["tasks"]))),
-    ),
+    ...pipe(builtTasks, Arr.flatMap(taskWeakenings(tasks))),
   ];
 };
 

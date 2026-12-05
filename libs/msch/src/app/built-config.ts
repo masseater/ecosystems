@@ -1,22 +1,26 @@
-import { Option } from "effect";
+import { Array as Arr, Option, pipe } from "effect";
 
 import type { FinalConfig } from "./config-sections.ts";
 
-const BUILT = Symbol.for("@r_masseater/msch/built-config");
+declare global {
+  /** The config that repositoryConfig last returned in this process, or none since msch last forgot it. */
+  var mschBuiltConfig: readonly FinalConfig[] | undefined;
+}
 
 /**
- * Keeps the config that repositoryConfig last returned in this process, so the disabled-rule check can compare the config Vite+ resolves with what msch built from the same options.
+ * Keeps the config that repositoryConfig returns, so the disabled-rule check can compare the config Vite+ resolves with what msch built from the same options.
+ * @internal
  */
 export const recordBuilt = <Config extends FinalConfig>(config: Config): Config => {
-  Reflect.set(globalThis, BUILT, config);
+  globalThis.mschBuiltConfig = [config];
   return config;
 };
 
 /** @internal */
 export const forgetBuilt = (): void => {
-  Reflect.deleteProperty(globalThis, BUILT);
+  globalThis.mschBuiltConfig = [];
 };
 
 /** @internal */
 export const lastBuilt = (): Option.Option<FinalConfig> =>
-  Option.fromNullishOr<FinalConfig>(Reflect.get(globalThis, BUILT));
+  pipe(Option.fromUndefinedOr(globalThis.mschBuiltConfig), Option.flatMap(Arr.head));

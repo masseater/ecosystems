@@ -14,12 +14,22 @@ const MARKDOWN = "**/*.md";
 const START = 0;
 const READ_CONCURRENCY = 16;
 
-const properNounsOf = (textlint: unknown): readonly string[] =>
-  pipe(
-    listOf(sectionOf(sectionOf(sectionOf(textlint)["filters"])["allowlist"])["allow"]),
+interface ConfigFile {
+  readonly root: string;
+  readonly file: string;
+  readonly source: string;
+  readonly config: FinalConfig;
+}
+
+const properNounsOf = (textlint: unknown): readonly string[] => {
+  const filters = sectionOf(sectionOf(textlint)["filters"]);
+  const allowlist = sectionOf(filters["allowlist"]);
+  return pipe(
+    listOf(allowlist["allow"]),
     Arr.filter(Predicate.isString),
     Arr.filter((entry) => !Arr.contains(BUILT_ALLOWANCES, entry)),
   );
+};
 
 const checkedFiles = (textlint: unknown, listed: readonly string[]): readonly string[] => {
   const section = sectionOf(textlint);
@@ -42,12 +52,12 @@ const checkedFiles = (textlint: unknown, listed: readonly string[]): readonly st
  * Finds each proper noun passed to repositoryConfig's textlint option that no checked text contains. Such a noun lets nothing through and was usually copied from another repository.
  * @internal
  */
-export const unusedProperNouns = Effect.fn("unusedProperNouns")(function* unusedProperNouns(
-  root: string,
-  file: string,
-  source: string,
-  config: FinalConfig,
-) {
+export const unusedProperNouns = Effect.fn("unusedProperNouns")(function* unusedProperNouns({
+  root,
+  file,
+  source,
+  config,
+}: ConfigFile) {
   const nouns = properNounsOf(config.textlint);
   if (Arr.isReadonlyArrayEmpty(nouns)) {
     return [];
@@ -63,10 +73,14 @@ export const unusedProperNouns = Effect.fn("unusedProperNouns")(function* unused
   const at = problemAtIndex(RULE)(file, source);
   return pipe(
     nouns,
-    Arr.filter((noun) => !Arr.some(found, Str.includes(noun))),
+    Arr.filter((noun) => !pipe(found, Arr.some(Str.includes(noun)))),
     Arr.map((noun): Problem =>
       at(
-        Option.getOrElse(Str.indexOf(`"${noun}"`)(source), () => START),
+        pipe(
+          source,
+          Str.indexOf(`"${noun}"`),
+          Option.getOrElse(() => START),
+        ),
         `The proper noun "${noun}" is in textlint.properNouns, but no text the Japanese checks read contains it, so it lets nothing through. Remove it.`,
       ),
     ),
