@@ -134,7 +134,7 @@ const readDurations = (file: string): Durations => {
 };
 
 const median = (values: readonly number[]): number => {
-  const sorted = values.toSorted((left, right) => left - right);
+  const sorted = Float64Array.from(values).toSorted();
   return sorted[Math.floor(sorted.length / HALF)] ?? SINGLE;
 };
 
