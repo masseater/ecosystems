@@ -188,9 +188,9 @@ allowBuilds:
 permissions:
   "@r_masseater/fu4":
     skills: true
-  "@r_masseater/h56m":
+  "@r_masseater/fumx":
     skills: true
-  "@r_masseater/i68":
+  "@r_masseater/h56m":
     skills: true
   "@r_masseater/masseater-utils":
     skills: true
@@ -199,8 +199,6 @@ permissions:
   "@r_masseater/oxlint-plugin-decision":
     skills: true
   "@r_masseater/oxlint-typed-rules":
-    skills: true
-  "@r_masseater/song-format":
     skills: true
   "@r_masseater/textlint-rule-preset-ja":
     skills: true
