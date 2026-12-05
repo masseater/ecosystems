@@ -114,6 +114,9 @@ It fails with `WorkersAiError` and logs a cut-off answer. The msch preset report
 Deploy `traceSink()` once per account as its own stack.
 Then name its destination in `withWorkersTracing({ destinations: ["workers-tracing"] })`.
 The sink logs every received span, and `workers-traces` reads them back through the Workers Observability API.
+Every span becomes one Workers Logs event, so a busy Worker can exceed the monthly allowance of log events.
+Pass `traceSampleRate` and `logSampleRate`, from 0 to 1, to `withWorkersTracing` to keep that share of the traces and invocation logs of every Worker in the stack that sets no `headSamplingRate` of its own.
+A request that `workers-traces --expect` checks is kept only at the sampled share, so a Worker that CI checks this way keeps its own `headSamplingRate: 1`.
 
 ```sh
 workers-traces --request https://app.example.com/ --expect "GET /" --expect invite.load --wait 60
