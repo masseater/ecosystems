@@ -1,7 +1,7 @@
 import { Array as Arr, Record as Rec, pipe } from "effect";
 
-import { mergedRules } from "#/entities/rule/index.ts";
-import type { RuleEntry } from "#/entities/rule/index.ts";
+import { mergedRules } from "./setting.ts";
+import type { RuleEntry } from "./setting.ts";
 
 export interface Layer<Plugin, Override> {
   readonly plugins?: Readonly<Record<string, Plugin>>;
