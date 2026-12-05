@@ -37,7 +37,7 @@ jobs:
           cache: "true"
           native: "true"
           tools: ""
-      - uses: masseater/ecosystems/.github/shared-actions/verify@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/verify@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         timeout-minutes: 30
         with:
           github-token: ${{ github.token }}
@@ -106,7 +106,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/wake@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/wake@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
 
   ci-telemetry:
     needs: [verify, wake]
@@ -116,6 +116,6 @@ jobs:
       actions: read
       contents: read
     steps:
-      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@e9053914e175d2a13c8342504fd4d7c57d344770
+      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@2208d6a16a557ed5b9726e98aea12ff6396cdb3c
         with:
           github-token: ${{ github.token }}

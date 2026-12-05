@@ -113,7 +113,7 @@ export default defineConfig({
       skills: ["yomiyasu"],
     },
     "philtzjp/skills": {
-      commit: "c564444ab816e9f1eb69f6625831ceb3a4bcadad",
+      commit: "996c255918e69d657641e17bfc08a1262e66ba88",
       root: ".agents/skills",
       skills: [
         "conventions",
@@ -127,7 +127,7 @@ export default defineConfig({
       ],
     },
     "shadcn-ui/ui": {
-      commit: "785028269797bb650d76465df23536869651bf3b",
+      commit: "28ec0d7ad085fac9a03605318684cc8faa29917b",
       root: "skills",
       skills: ["shadcn"],
     },
