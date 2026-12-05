@@ -81,6 +81,15 @@ describe("serverPageHeaders の report", () => {
     expect(headers["Content-Security-Policy"]).toContain("; report-to default");
   });
 
+  test("report を渡すと、ページの取得に失敗した記録（NEL）も同じ宛先に送らせる", () => {
+    const headers = serverPageHeaders({ report: "/_reports" });
+
+    expect(headers).toMatchObject({
+      "Report-To": '{"group":"default","max_age":2592000,"endpoints":[{"url":"/_reports"}]}',
+      NEL: '{"report_to":"default","max_age":2592000}',
+    });
+  });
+
   test("report を渡さないと報告先を書かない", () => {
     expect(Rec.keys(serverPageHeaders({}))).not.toContain("Reporting-Endpoints");
     expect(SERVER_PAGE_HEADERS["Content-Security-Policy"]).not.toContain("report-to");
