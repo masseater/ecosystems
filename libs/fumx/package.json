@@ -1,0 +1,136 @@
+{
+  "name": "@r_masseater/fumx",
+  "version": "0.1.1",
+  "description": "Everything for .fumx songs: read a song as a typed value, analyze its keys and chords, import it from TypeScript with Vite, edit it with a language server, convert MIDI and Ableton Live Sets with a check against the original, and lint musical rules such as notes outside the key, part ranges and parallel fifths from vite.config.ts.",
+  "keywords": [
+    "fumx",
+    "langium",
+    "language-server",
+    "lint",
+    "midi",
+    "music",
+    "music-theory",
+    "parser",
+    "tanstack-intent",
+    "vite-plugin",
+    "voicing"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/fumx#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/fumx"
+  },
+  "bin": {
+    "fumx": "./bin/fumx.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills/lint-songs",
+    "skills/read-fumx",
+    "skills/use-fumx-tools",
+    "skills/use-lint-presets"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/mapper.mjs"
+  ],
+  "imports": {
+    "#/*": "./src/*",
+    "#generated/*": "./generated/*"
+  },
+  "exports": {
+    ".": "./src/app/index.ts",
+    "./analysis": "./src/app/analysis.ts",
+    "./convert-als": "./src/features/convert-als/index.ts",
+    "./convert-midi": "./src/features/convert-midi/index.ts",
+    "./lint": "./src/app/lint.ts",
+    "./presets": "./src/app/presets.ts",
+    "./habits": "./src/app/habits.ts",
+    "./vite": "./src/app/vite.ts",
+    "./mapper": "./src/app/mapper.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "fumx": "./dist/fumx.mjs"
+    },
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./analysis": "./dist/analysis.mjs",
+      "./convert-als": "./dist/convert-als.mjs",
+      "./convert-midi": "./dist/convert-midi.mjs",
+      "./lint": "./dist/lint.mjs",
+      "./presets": "./dist/presets.mjs",
+      "./habits": "./dist/habits.mjs",
+      "./vite": "./dist/vite.mjs",
+      "./mapper": "./dist/mapper.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@r_masseater/masseater-utils": "workspace:>=0.17.0",
+    "ableton-als": "catalog:",
+    "fast-xml-parser": "catalog:",
+    "langium": "catalog:",
+    "midi-file": "catalog:",
+    "tonal": "catalog:",
+    "vscode-languageserver": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@masseater.dev/lint-host": "workspace:*",
+    "@r_masseater/fumx": "workspace:*",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "langium-cli": "catalog:",
+    "ts-content-mapper": "catalog:",
+    "tsrs": "catalog:stack",
+    "verovio": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": ">=4.1.5",
+    "effect": "^4.1.0",
+    "ts-content-mapper": ">=0.1.1",
+    "vite": "*",
+    "vite-plus": "^1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@effect/platform-node-shared": {
+      "optional": true
+    },
+    "ts-content-mapper": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  },
+  "typescript": {
+    "contentMapper": {
+      "compilerOptions": [],
+      "dynamicConfig": false,
+      "exec": [
+        "node",
+        "--input-type=module",
+        "-e",
+        "import \"@r_masseater/fumx/mapper\""
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

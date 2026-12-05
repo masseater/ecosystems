@@ -80,7 +80,11 @@ export interface Tool<Config, Found, Failure> extends SectionSource<Config, Fail
   readonly format: (found: Found) => string;
 }
 
-type CliServices = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
+/** @internal */
+export type CliServices =
+  | FileSystem.FileSystem
+  | Path.Path
+  | ChildProcessSpawner.ChildProcessSpawner;
 
 const readSectionIn = <Config, Failure>(
   source: SectionSource<Config, Failure>,
@@ -193,7 +197,8 @@ const readerIn = <Failure>(
       );
   });
 
-const mainOf = <Config, Found extends Reported, Failure>(
+/** @internal */
+export const lintMain = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
   patterns: readonly string[],
 ): Effect.Effect<void, Failure | PlatformError, CliServices> =>
@@ -251,7 +256,8 @@ export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failur
   command.pipe(Command.run({ version: tool.version }), runMain(tool.name));
 };
 
-const pathspecArgument = (): Argument.Argument<readonly string[]> =>
+/** @internal */
+export const pathspecArgument = (): Argument.Argument<readonly string[]> =>
   variadicOf({
     name: "pathspec",
     description: "Git pathspecs of the files to lint, in place of the configured ones",
@@ -261,7 +267,7 @@ export const runCli = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
 ): void => {
   const command = Command.make(cli.name, { pathspecs: pathspecArgument() }, ({ pathspecs }) =>
-    mainOf(cli, pathspecs),
+    lintMain(cli, pathspecs),
   ).pipe(Command.withDescription(cli.description));
   command.pipe(Command.run({ version: cli.version }), runMain(cli.name));
 };
