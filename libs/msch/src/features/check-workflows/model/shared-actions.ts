@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { SELF_REPOSITORY } from "#/shared/config/self.ts";
+import { SELF_REPOSITORY } from "#/shared/config/index.ts";
 
 export const ACTIONS_REF = "1f825b932e1a85233322991acd805c65b75dc358";
 

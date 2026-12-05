@@ -10,6 +10,7 @@ import {
   MAINTAIN_WORKFLOW,
   SETUP_ACTION,
   ACTIONS_REF,
+  actionPath,
 } from "./shared-actions.ts";
 import { syncCi } from "./sync-ci.ts";
 import { directoryWith, lines } from "./workflow-fixture.test.support.ts";
@@ -43,7 +44,7 @@ const HAND_WRITTEN = lines(
   "        with:",
   "          path: node_modules/.vite/task-cache",
   "          key: vite-task-1",
-  `      - uses: masseater/ecosystems/.github/shared-actions/verify@${OLD_REF}`,
+  `      - uses: ${actionPath("verify")}@${OLD_REF}`,
   "        with:",
   `          github-token: \${{ github.token }}`,
   "    if: >-",
@@ -67,7 +68,7 @@ const replacesHandWrittenCaches = (): void => {
       "        with:",
       "          path: node_modules/.vite/task-cache",
       "          key: vite-task-1",
-      `      - uses: masseater/ecosystems/.github/shared-actions/verify@${ACTIONS_REF}`,
+      `      - uses: ${actionPath("verify")}@${ACTIONS_REF}`,
       "        with:",
       `          github-token: \${{ github.token }}`,
       "    if: >-",
@@ -172,11 +173,11 @@ const CACHE_WORKFLOW = lines(
   "  cache:",
   "    runs-on: ubuntu-latest",
   "    steps:",
-  `      - uses: masseater/ecosystems/.github/shared-actions/setup@${OLD_REF}`,
+  `      - uses: ${actionPath("setup")}@${OLD_REF}`,
   "  ci-telemetry:",
   "    needs: [cache]",
   "    steps:",
-  `      - uses: masseater/ecosystems/.github/shared-actions/ci-telemetry@${OLD_REF}`,
+  `      - uses: ${actionPath("ci-telemetry")}@${OLD_REF}`,
 );
 
 interface Repository {

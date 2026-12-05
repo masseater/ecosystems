@@ -3,12 +3,12 @@ import { layer } from "@effect/vitest";
 import { deepStrictEqual } from "@effect/vitest/utils";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import { CACHE_WORKFLOW_SOURCE, ACTIONS_REF } from "./shared-actions.ts";
+import { CACHE_WORKFLOW_SOURCE, ACTIONS_REF, actionPath } from "./shared-actions.ts";
 import { findCiDrift, syncCi } from "./sync-ci.ts";
 import { directoryWith, lines } from "./workflow-fixture.test.support.ts";
 
 const OTHER_REF = "1111111111111111111111111111111111111111";
-const VERIFY_USE = "masseater/ecosystems/.github/shared-actions/verify";
+const VERIFY_USE = actionPath("verify");
 
 const HAND_WRITTEN = lines(
   "jobs:",
