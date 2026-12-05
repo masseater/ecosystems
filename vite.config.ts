@@ -16,22 +16,7 @@ export default defineConfig({
     cargo: { inputs: await cargoInputs({ directory: import.meta.dirname }) },
     usage: { endpoint: "https://telemetry.masseater.dev" },
     textlint: {
-      properNouns: [
-        "個人情報保護法",
-        "中小企業基盤整備機構",
-        "小規模企業共済",
-        "中小企業倒産防止共済",
-        "情報処理推進機構",
-        "情報通信研究機構",
-        "国立情報学研究所",
-        "日本情報経済社会推進協会",
-        "国立研究開発法人",
-        "大学共同利用機関",
-        "ぶいあーる!",
-        "超かぐや姫!",
-        "超かぐや姫！",
-        "Beat This!",
-      ],
+      properNouns: ["個人情報保護法"],
     },
     run: {
       remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
