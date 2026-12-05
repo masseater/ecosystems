@@ -57,7 +57,7 @@ const built = await repositoryConfig({
     properNouns: ["個人情報保護法"],
   },
   run: {
-    remoteCache: "https://task-cache.masseater.dev/projects/ecosystems",
+    remoteCache: "https://task-cache.masseater.dev/projects",
   },
   gitHooks: {
     "pre-commit": [
@@ -107,20 +107,10 @@ export default defineConfig({
       commit: "5e95aaebb84541742686e56352b7569acf4306f1",
       skills: ["feature-sliced-design"],
     },
-    "mkosir/typescript-style-guide": {
-      commit: "170074a0df9b07f4a4a78e3596ec1edf06a14da7",
-      root: "skills",
-      skills: ["typescript-discriminated-unions", "typescript-variables"],
-    },
     "nanaism/yomiyasu": {
       commit: "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
       root: "skills",
       skills: ["yomiyasu"],
-    },
-    "obra/superpowers": {
-      commit: "22f0b463e7a5e579904dd6211a520321035526f7",
-      root: "skills",
-      skills: ["systematic-debugging", "verification-before-completion"],
     },
     "philtzjp/skills": {
       commit: "c564444ab816e9f1eb69f6625831ceb3a4bcadad",
