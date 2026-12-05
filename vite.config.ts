@@ -10,6 +10,54 @@ export default defineConfig({
     workspace,
     cargo: { inputs: await cargoInputs({ directory: import.meta.dirname }) },
     usage: { endpoint: "https://telemetry.masseater.dev" },
+    fallow: {
+      production: true,
+      entry: ["*/*/bin/*.ts"],
+      dynamicallyLoaded: ["**/*.d.*.ts"],
+      usedClassMembers: [
+        { implements: "LegacySymbol", members: ["getName", "getDeclarations"] },
+        {
+          implements: "LegacyType",
+          members: [
+            "symbol",
+            "aliasSymbol",
+            "types",
+            "getSymbol",
+            "getProperty",
+            "getProperties",
+            "getCallSignatures",
+          ],
+        },
+      ],
+      ignoreDependencies: ["@effect/language-service", "oxlint-tsgolint"],
+      boundaries: {
+        zones: [
+          { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] },
+          { name: "libs", patterns: ["libs/**"] },
+          { name: "tools", patterns: ["tools/**"], autoDiscover: ["tools"] },
+        ],
+        rules: [
+          { from: "libs", allow: [] },
+          { from: "tools", allow: ["libs"] },
+        ],
+      },
+      ignorePatterns: [
+        ".claude/**",
+        ".github/shared-actions/**",
+        "**/generated/**",
+        "**/fixtures/**",
+        "**/upstream/**",
+      ],
+      duplicates: { ignore: ["**/routeTree.gen.ts"] },
+      framework: [
+        {
+          name: "vite-plus",
+          enablers: ["vite-plus"],
+          entryPoints: ["vite.config.ts"],
+          toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
+        },
+      ],
+    },
     textlint: {
       properNouns: ["個人情報保護法"],
     },
