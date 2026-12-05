@@ -45,13 +45,5 @@ incremental = false
 lto = "thin"
 strip = "symbols"
 
-[profile.bench]
-strip = "none"
-
-[profile.profiling]
-inherits = "release"
-debug = true
-strip = "none"
-
 [patch.crates-io]
 lindera-dictionary = { path = "patches/crates/lindera-dictionary" } # exit: crate:lindera-dictionary@>7.3.0

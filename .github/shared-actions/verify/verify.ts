@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { EXIT_FAILURE, env, field, optionalEnv, run } from "../shared/runner.ts";
+import { EXIT_FAILURE, env, field, isRecord, optionalEnv, run } from "../shared/runner.ts";
 
 const SUCCESS = 0;
 const NONE = 0;
@@ -32,9 +32,6 @@ interface Split {
 const passes = (args: readonly string[]): boolean =>
   spawnSync("vp", ["run", "--log", "grouped", ...args], { stdio: "inherit" }).status === SUCCESS;
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null;
-
 const total = (values: readonly number[]): number => {
   let sum = NONE;
   for (const value of values) {
@@ -61,16 +58,22 @@ const numbers = (value: unknown): Durations => {
   );
 };
 
-const baselineOf = (step: unknown): number => {
-  if (!isRecord(step) || !isRecord(step["cache"])) {
-    return NONE;
+const at = (value: unknown, key: string): unknown => {
+  if (!isRecord(value)) {
+    return undefined;
   }
-  const { baseline } = step["cache"];
-  if (!isRecord(baseline) || typeof baseline["durationMs"] !== "number") {
-    return NONE;
-  }
-  return baseline["durationMs"];
+  return value[key];
 };
+
+const baselineDurationOf = (baseline: unknown): number => {
+  const duration = at(baseline, "durationMs");
+  if (typeof duration !== "number") {
+    return NONE;
+  }
+  return duration;
+};
+
+const baselineOf = (step: unknown): number => baselineDurationOf(at(at(step, "cache"), "baseline"));
 
 const plannedTaskOf = (task: unknown): PlannedTask => {
   if (!isRecord(task)) {

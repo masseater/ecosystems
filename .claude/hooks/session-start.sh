@@ -12,22 +12,13 @@ if ! vp env --help >/dev/null 2>&1; then
   . "$HOME/.config/vite-plus/env"
 fi
 
-for chrome in /opt/pw-browsers/chromium-*/chrome-linux*/chrome; do
-  if [ -x "$chrome" ] && [ -z "${CHROME_PATH:-}" ]; then
-    echo "export CHROME_PATH=\"$chrome\"" >>"$CLAUDE_ENV_FILE"
-  fi
-done
-
 cd "$CLAUDE_PROJECT_DIR"
 mapfile -t linux_packages <.github/actions/setup/linux-packages.txt
 if ! dpkg -s "${linux_packages[@]}" >/dev/null 2>&1; then
   apt-get update -qq >&2
   apt-get install -y -qq "${linux_packages[@]}" >&2
 fi
-if ! grep -qs "^\[profile.dev\]" "$HOME/.cargo/config.toml"; then
-  printf "[profile.dev]\ndebug = 0\n\n[profile.test]\ndebug = 0\n" >>"$HOME/.cargo/config.toml"
-fi
-echo "export PATH=\"$CLAUDE_PROJECT_DIR/.pnpm/rust/bin:$HOME/.local/bin:\$PATH:$CLAUDE_PROJECT_DIR/node_modules/.bin\" DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 VP_RUN_CONCURRENCY_LIMIT=2" >>"$CLAUDE_ENV_FILE"
+echo "export PATH=\"$CLAUDE_PROJECT_DIR/.pnpm/rust/bin:$HOME/.local/bin:\$PATH:$CLAUDE_PROJECT_DIR/node_modules/.bin\" VP_RUN_CONCURRENCY_LIMIT=2" >>"$CLAUDE_ENV_FILE"
 vp env on >&2
 vp install --frozen-lockfile >&2
 if [ ! -d node_modules/.vite/task-cache ]; then

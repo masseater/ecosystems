@@ -70,16 +70,16 @@ export interface Request {
 
 export const EXIT_FAILURE = 1;
 
-export const fetchOk = async (url: string, init: Request): Promise<Response> => {
-  const response = await fetch(url, init);
+const brokerOk = async (path: string, init: Request): Promise<Response> => {
+  const response = await fetch(`https://credentials.masseater.dev${path}`, init);
   if (!response.ok) {
-    throw new Error(`${init.method ?? "GET"} ${url} returned ${String(response.status)}`);
+    throw new Error(`${init.method ?? "GET"} ${path} returned ${String(response.status)}`);
   }
   return response;
 };
 
-export const fetchJson = async (url: string, init: Request): Promise<unknown> => {
-  const response = await fetchOk(url, init);
+const brokerJson = async (path: string, init: Request): Promise<unknown> => {
+  const response = await brokerOk(path, init);
   return response.json();
 };
 
@@ -87,22 +87,22 @@ const ATTEMPTS = 4;
 const FIRST_ATTEMPT = 1;
 const NEXT = 1;
 
-export const fetchJsonWithRetry = async (
-  url: string,
+export const brokerJsonWithRetry = async (
+  path: string,
   init: Request,
   attempt = FIRST_ATTEMPT,
 ): Promise<unknown> => {
   try {
-    return await fetchJson(url, init);
+    return await brokerJson(path, init);
   } catch (error) {
     if (attempt >= ATTEMPTS) {
       throw error;
     }
-    return fetchJsonWithRetry(url, init, attempt + NEXT);
+    return brokerJsonWithRetry(path, init, attempt + NEXT);
   }
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
 export const field = (value: unknown, key: string): unknown => {
@@ -122,10 +122,13 @@ export const stringField = (value: unknown, key: string): string => {
 
 export const oidcToken = async (audience: string): Promise<string> => {
   const url = `${env("ACTIONS_ID_TOKEN_REQUEST_URL")}&audience=${audience}`;
-  const body = await fetchJson(url, {
+  const response = await fetch(url, {
     headers: { authorization: `bearer ${env("ACTIONS_ID_TOKEN_REQUEST_TOKEN")}` },
   });
-  const token = stringField(body, "value");
+  if (!response.ok) {
+    throw new Error(`the OIDC token request returned ${String(response.status)}`);
+  }
+  const token = stringField(await response.json(), "value");
   mask(token);
   return token;
 };
