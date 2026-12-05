@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 
-import { Array as Arr, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, Schema, pipe } from "effect";
 
 import type {
   BinaryOp,
@@ -197,13 +197,6 @@ export const evaluationOf = (recorded: RecordedEvaluation): Evaluation => {
   }
   return recorded;
 };
-
-export const knownIds = (text: string): readonly string[] =>
-  pipe(
-    Str.split("\n")(text),
-    Arr.map((line) => Str.trim(Arr.headNonEmpty(Str.split(" #")(line)))),
-    Arr.filter(Str.isNonEmpty),
-  );
 
 const differs = (outcome: Outcome): boolean => !isDeepStrictEqual(outcome.want, outcome.have);
 

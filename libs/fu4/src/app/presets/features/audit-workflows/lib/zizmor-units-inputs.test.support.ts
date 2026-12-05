@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import type {
   AuditInput,
   WorkflowInput,

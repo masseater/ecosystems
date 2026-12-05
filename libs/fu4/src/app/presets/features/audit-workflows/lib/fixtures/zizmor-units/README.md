@@ -8,7 +8,7 @@
 - `../../zizmor-units-usage.test.ts`: `ActionCoordinate::usage`.
 - `../../zizmor-units-remote.test.ts`: GitHub API hosts, `best_tag_for_commit`, and pkt-line encoding and decoding.
 
-`units-known-failures.txt` lists the entries where fu4 differs on purpose, with the reason. The `yamlpatch` crate (fu4 has no fixes) and the `github-actions-models` crate (fu4 decodes workflows itself) are not recorded, and neither are the tests that need a GitHub token.
+The `yamlpatch` crate (fu4 has no fixes) and the `github-actions-models` crate (fu4 decodes workflows itself) are not recorded, and neither are the tests that need a GitHub token.
 
 ## Recording
 

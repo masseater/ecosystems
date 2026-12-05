@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 
-import { Array as Arr, Option, Result, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Result, Schema, pipe } from "effect";
 
 import { parseExpression } from "#/app/presets/entities/expression-tree/index.ts";
 import type { ContextExpr, Expr } from "#/app/presets/entities/expression-tree/index.ts";
@@ -237,14 +237,6 @@ export interface Outcome {
 }
 
 export const FIXTURE = "fixtures/zizmor-units/units.json";
-export const KNOWN = "fixtures/zizmor-units/units-known-failures.txt";
-
-export const knownIds = (text: string): readonly string[] =>
-  pipe(
-    Str.split("\n")(text),
-    Arr.map((line) => Str.trim(Arr.headNonEmpty(Str.split(" #")(line)))),
-    Arr.filter(Str.isNonEmpty),
-  );
 
 const differs = (outcome: Outcome): boolean => !isDeepStrictEqual(outcome.want, outcome.have);
 

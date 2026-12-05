@@ -7,7 +7,7 @@
 - `asBoolean` and `asNumber`: every conversion of an evaluation (`Evaluation::as_boolean`, `Evaluation::as_number`).
 - `commutative`: every `Expr::commutative_matches` call.
 
-The fixture is JSON, so `-0` is recorded as `0`, and the test compares numbers the same way. `expressions-known-failures.txt` lists the cases where fu4 differs on purpose, with the reason.
+The fixture is JSON, so `-0` is recorded as `0`, and the test compares numbers the same way.
 
 ## Recording
 

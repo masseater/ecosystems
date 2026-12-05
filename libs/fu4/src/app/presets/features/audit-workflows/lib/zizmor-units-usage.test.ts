@@ -19,7 +19,7 @@ import { stepView, stepsOf } from "./workflow-steps.ts";
 import { normalJobsOf } from "./workflow.ts";
 import { NOT_BUILT, SEQUENTIAL, inputFor, workflowOf } from "./zizmor-units-inputs.test.support.ts";
 import type { Checked } from "./zizmor-units-inputs.test.support.ts";
-import { FIXTURE, KNOWN, Recorded, knownIds, verdictOf } from "./zizmor-units.test.support.ts";
+import { FIXTURE, Recorded, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
@@ -76,11 +76,10 @@ test("matches zizmor's unit tests for action coordinate usage", () =>
     const dir = yield* here;
     const text = yield* fileSystem.readFileString(path.join(dir, FIXTURE));
     const units = yield* Schema.decodeEffect(Recorded)(text);
-    const knownText = yield* fileSystem.readFileString(path.join(dir, KNOWN));
     const outcomes = yield* pipe(
       units.coordinateUsage,
       Effect.forEach(usageOutcome(dir), SEQUENTIAL),
     );
 
-    expect(verdictOf(knownIds(knownText))(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
+    expect(verdictOf([])(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

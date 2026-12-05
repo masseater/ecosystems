@@ -11,7 +11,7 @@ import {
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import { actionlint } from "#/app/presets/presets.ts";
 import type { Diagnostic } from "#/shared/config/index.ts";
 

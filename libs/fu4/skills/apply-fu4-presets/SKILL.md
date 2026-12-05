@@ -1,52 +1,38 @@
 ---
 name: apply-fu4-presets
 description: >
-  Use when choosing which @r_masseater/fu4/presets presets a repository's fu4 config extends,
-  setting their options, or fixing what their actionlint/, zizmor/ and practices/ rules report on GitHub
+  Use when a repository's fu4 config extends the recommended preset of @r_masseater/fu4/presets,
+  or when fixing what their actionlint/, zizmor/ and practices/ rules report on GitHub
   Actions workflows, actions, Dependabot and pre-commit configs.
 ---
 
 # apply-fu4-presets
 
-Each preset returns a fu4 config that loads one plugin and turns its rules on as errors. A config
-lists the presets it wants in `extends`; its own `rules` and `overrides` come after them and win.
+`recommended()` returns a fu4 config that loads the actionlint, zizmor and practices plugins and
+turns their rules on as errors. A config lists it in `extends`; its own `rules` and `overrides`
+come after it and win.
 
 ## Setup
 
 ```ts
 import "@r_masseater/fu4/vite";
-import { actionlint, zizmor } from "@r_masseater/fu4/presets";
+import { recommended } from "@r_masseater/fu4/presets";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  fu4: {
-    extends: [
-      actionlint({
-        "self-hosted-runner": { labels: ["gpu"] },
-        "config-variables": ["DEPLOY_TARGET"],
-      }),
-      zizmor({ concerns: ["injection", "supply-chain"], persona: "regular", minSeverity: "low" }),
-    ],
-  },
+  fu4: { extends: [recommended()] },
 });
 ```
 
-## Presets
+## Rules
 
-- `actionlint(options)` turns on `actionlint/*`: what actionlint reports, with the same messages
-  and positions, and its shellcheck checks of `run:` scripts. It takes the options of
-  actionlint's `actionlint.yaml`: `self-hosted-runner.labels` and `config-variables`. Leave
-  `config-variables` out to accept any `vars.*` name; an empty list rejects every name.
-- `zizmor(options)` turns on `zizmor/*`: zizmor's audits with its findings and positions.
-  `concerns` picks `injection`, `supply-chain`, `references`, `credentials`, `workflow` and
-  `config`; all by default. `persona`, `minSeverity` and `minConfidence` work as in zizmor.
-  `rules` is the `rules` section of a zizmor config. `online: false` skips the audits that query
-  GitHub, and `githubHost` points them at GitHub Enterprise Server.
-- `practices()` turns on `practices/*`: `workflow-cancel` reports `cancel-in-progress: true` on a
-  workflow that a push starts, because a cancelled run leaves the newest commit unchecked, and
+- `actionlint/*` reports what actionlint reports, with the same messages and positions, and its
+  shellcheck checks of `run:` scripts.
+- `zizmor/*` reports zizmor's audits with its findings and positions.
+- `practices/*`: `workflow-cancel` reports `cancel-in-progress: true` on a workflow that a push
+  starts, because a cancelled run leaves the newest commit unchecked, and
   `full-history-checkout` reports `fetch-depth: 0`, because the download grows with the
   repository on every run.
-- `recommended()` extends all three with their defaults.
 
 The audits that query GitHub read a token from `ZIZMOR_GITHUB_TOKEN`, `GH_TOKEN` or
 `GITHUB_TOKEN` and are skipped without one.

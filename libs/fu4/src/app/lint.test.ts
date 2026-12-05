@@ -12,16 +12,10 @@ import {
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import {
-  definePlugin,
-  defineRule,
-  format,
-  fu4Section,
-  lint,
-  lintText,
-  workflowPathspecs,
-} from "./index.ts";
+import { format } from "./format.ts";
+import { definePlugin, defineRule, fu4Section, lint, workflowPathspecs } from "./index.ts";
 import type { Diagnostic, Fu4Config, Fu4Error, RuleContext } from "./index.ts";
+import { lintText } from "./lint-text.test.support.ts";
 
 const services = ManagedRuntime.make(nodeServices);
 

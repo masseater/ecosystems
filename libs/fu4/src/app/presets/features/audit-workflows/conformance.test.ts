@@ -15,7 +15,7 @@ import {
 import { afterAll, expect, test } from "vite-plus/test";
 import { parse } from "yaml";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import type { Fu4Config } from "#/shared/config/index.ts";
 
 import { ExpectedFinding, expectedOf, probe } from "./conformance.test.support.ts";
