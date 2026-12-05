@@ -5,7 +5,7 @@ import { TestClock } from "effect/testing";
 import { expect } from "vite-plus/test";
 
 import type { Command } from "./process.ts";
-import { CommandFailed, finished, mustSucceed, outputOf, succeeds } from "./process.ts";
+import { CommandFailed, captured, finished, mustSucceed, outputOf, succeeds } from "./process.ts";
 
 const FORCE_KILL_AFTER = Duration.fromInputUnsafe("300 millis");
 const INTERRUPT_AFTER = Duration.fromInputUnsafe("500 millis");
@@ -53,6 +53,25 @@ layer(nodeServices)("command exits", (it) => {
       const result = yield* finished(node("console.log('out'); process.exit(3)"));
 
       expect(result).toStrictEqual({ output: "out\n", code: 3 });
+    }),
+  );
+
+  it.effect("a captured command reports its output and whether it passed without failing", () =>
+    Effect.gen(function* reported() {
+      const result = yield* captured({
+        ...node("console.log('out'); console.error('err'); process.exit(3)"),
+        output: "stdout",
+      });
+
+      expect(result).toStrictEqual({ valid: false, output: "out\n" });
+    }),
+  );
+
+  it.effect("a captured command keeps stdout and stderr together by default", () =>
+    Effect.gen(function* together() {
+      const result = yield* captured(node("console.error('err')"));
+
+      expect(result).toStrictEqual({ valid: true, output: "err\n" });
     }),
   );
 

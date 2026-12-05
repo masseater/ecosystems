@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing, and what the Tauri desktop apps share: OpenTelemetry for the screens, Vite settings, the media-notes screens and the release commands.",
   "keywords": [
     "actions",
@@ -68,6 +68,7 @@
     "./app-name": "./src/app/app-name.ts",
     "./browser-test/fonts.conf": "./src/app/browser-test-fonts.conf",
     "./browser-test/vite": "./src/app/browser-test-vite.ts",
+    "./cache": "./src/app/cache.ts",
     "./desktop-shell/media-notes": "./src/app/desktop-media-notes.ts",
     "./desktop-shell/media-notes/protocol": "./src/app/desktop-media-notes-protocol.ts",
     "./desktop-shell/release-cli": "./src/app/desktop-release-cli.ts",
@@ -166,6 +167,7 @@
       "./app-name": "./dist/app-name.mjs",
       "./browser-test/fonts.conf": "./src/app/browser-test-fonts.conf",
       "./browser-test/vite": "./dist/browser-test/vite.mjs",
+      "./cache": "./dist/cache.mjs",
       "./desktop-shell/media-notes": "./dist/desktop-shell/media-notes.mjs",
       "./desktop-shell/media-notes/protocol": "./dist/desktop-shell/media-notes/protocol.mjs",
       "./desktop-shell/release-cli": "./dist/desktop-shell/release-cli.mjs",

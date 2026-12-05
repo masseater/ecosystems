@@ -1,15 +1,18 @@
 import { Array as Arr, Record as Rec, pipe } from "effect";
 
-export interface Layer<Plugin, Entry, Override> {
+import { mergedRules } from "./setting.ts";
+import type { RuleEntry } from "./setting.ts";
+
+export interface Layer<Plugin, Override> {
   readonly plugins?: Readonly<Record<string, Plugin>>;
-  readonly rules?: Readonly<Record<string, Entry>>;
+  readonly rules?: Readonly<Record<string, RuleEntry>>;
   readonly ignores?: readonly string[];
   readonly overrides?: readonly Override[];
 }
 
-export interface Merged<Plugin, Entry, Override> {
+export interface Merged<Plugin, Override> {
   readonly plugins: Readonly<Record<string, Plugin>>;
-  readonly rules: Readonly<Record<string, Entry>>;
+  readonly rules: Readonly<Record<string, RuleEntry>>;
   readonly ignores: readonly string[];
   readonly overrides: readonly Override[];
 }
@@ -30,16 +33,16 @@ export const layersOf = <Config extends { readonly extends?: readonly Config[] }
   return [...pipe(bases, Arr.flatMap(layersOf)), own];
 };
 
-export const mergedLayers = <Plugin, Entry, Override>(
-  layers: readonly Layer<Plugin, Entry, Override>[],
-): Merged<Plugin, Entry, Override> => ({
+export const mergedLayers = <Plugin, Override>(
+  layers: readonly Layer<Plugin, Override>[],
+): Merged<Plugin, Override> => ({
   plugins: mergedRecords(
     pipe(
       layers,
       Arr.map((layer) => layer.plugins),
     ),
   ),
-  rules: mergedRecords(
+  rules: mergedRules(
     pipe(
       layers,
       Arr.map((layer) => layer.rules),
