@@ -3,7 +3,7 @@ name: run-typed-eslint-rules
 description: >
   Use when running ESLint rules that need type information inside oxlint with
   @r_masseater/oxlint-typed-rules: the bundled TanStack Start, TanStack Query, TanStack Router,
-  Drizzle, Remotion and ESLint React plugins, wrapping another typed ESLint plugin with typedRules,
+  Drizzle, Remotion and ESLint React plugins,
   writing a typed rule with withTypeInformation, and choosing between this package and
   tsgolint.
 ---
@@ -49,21 +49,6 @@ export default defineConfig({
 | `/drizzle`         | Every rule and config of eslint-plugin-drizzle          |
 | `/remotion`        | Every rule and config of @remotion/eslint-plugin        |
 | `/react`           | Every rule and config of @eslint-react/eslint-plugin    |
-
-## Wrap another typed plugin
-
-`typedRules(plugin.rules)` keeps the rules that need type information and gives each one `parserServices`. Export the result as an Oxlint plugin with a `meta.name`.
-
-```ts
-import { typedRules } from "@r_masseater/oxlint-typed-rules";
-
-declare const upstream: { readonly rules: Readonly<Record<string, unknown>> };
-
-export default {
-  meta: { name: "upstream" },
-  rules: typedRules(upstream.rules),
-};
-```
 
 ## Write a typed rule
 
