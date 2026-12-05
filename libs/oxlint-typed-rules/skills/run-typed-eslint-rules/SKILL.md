@@ -52,16 +52,19 @@ export default defineConfig({
 
 ## Wrap another typed plugin
 
-`typedRules(plugin.rules)` keeps the rules that need type information and gives each one `parserServices`. Export the result as an Oxlint plugin with a `meta.name`.
+`withTypeInformation(rule)` gives each rule that needs type information its `parserServices`. Wrap the rules of the plugin and export them as an Oxlint plugin with a `meta.name`.
 
 ```ts
-import { typedRules } from "@r_masseater/oxlint-typed-rules";
+import { withTypeInformation } from "@r_masseater/oxlint-typed-rules";
+import type { TypedRule } from "@r_masseater/oxlint-typed-rules";
 
-declare const upstream: { readonly rules: Readonly<Record<string, unknown>> };
+declare const upstream: { readonly rules: Readonly<Record<string, TypedRule>> };
 
 export default {
   meta: { name: "upstream" },
-  rules: typedRules(upstream.rules),
+  rules: Object.fromEntries(
+    Object.entries(upstream.rules).map(([name, rule]) => [name, withTypeInformation(rule)]),
+  ),
 };
 ```
 
