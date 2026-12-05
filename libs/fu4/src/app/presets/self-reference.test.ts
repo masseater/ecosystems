@@ -10,7 +10,7 @@ import {
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 
 import { actionlint } from "./presets.ts";
 

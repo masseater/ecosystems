@@ -19,14 +19,7 @@ import { expandsToStaticValues } from "./matrix.ts";
 import { matrixOf, normalJobsOf } from "./workflow.ts";
 import { NOT_BUILT, SEQUENTIAL, inputFor, workflowOf } from "./zizmor-units-inputs.test.support.ts";
 import type { Checked } from "./zizmor-units-inputs.test.support.ts";
-import {
-  FIXTURE,
-  KNOWN,
-  Recorded,
-  contextOf,
-  knownIds,
-  verdictOf,
-} from "./zizmor-units.test.support.ts";
+import { FIXTURE, Recorded, contextOf, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
@@ -131,10 +124,9 @@ test("matches zizmor's unit tests for fenced expressions in inputs and matrices"
     const dir = yield* here;
     const text = yield* fileSystem.readFileString(path.join(dir, FIXTURE));
     const units = yield* Schema.decodeEffect(Recorded)(text);
-    const knownText = yield* fileSystem.readFileString(path.join(dir, KNOWN));
     const fenced = yield* pipe(units.fencedInInput, Effect.forEach(fencedOutcome(dir), SEQUENTIAL));
     const matrices = yield* pipe(units.matrix, Effect.forEach(matrixOutcome(dir), SEQUENTIAL));
-    const verdict = verdictOf(knownIds(knownText))([...fenced, ...matrices]);
+    const verdict = verdictOf([])([...fenced, ...matrices]);
 
     expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

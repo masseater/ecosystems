@@ -14,7 +14,7 @@ import { afterAll, expect, test } from "vite-plus/test";
 import { endpointsOf } from "#/app/presets/features/audit-workflows/api/endpoints.ts";
 
 import { bestTag } from "./github-refs.ts";
-import { FIXTURE, KNOWN, Recorded, knownIds, verdictOf } from "./zizmor-units.test.support.ts";
+import { FIXTURE, Recorded, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
@@ -64,8 +64,7 @@ test("matches zizmor's unit tests for GitHub hosts and tags", () =>
     const dir = yield* here;
     const text = yield* fileSystem.readFileString(path.join(dir, FIXTURE));
     const units = yield* Schema.decodeEffect(Recorded)(text);
-    const knownText = yield* fileSystem.readFileString(path.join(dir, KNOWN));
-    const verdict = verdictOf(knownIds(knownText))(outcomesOf(units));
+    const verdict = verdictOf([])(outcomesOf(units));
 
     expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

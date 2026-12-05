@@ -12,7 +12,7 @@ import {
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import { defineRule } from "#/entities/rule/index.ts";
 import type { Fu4Config } from "#/shared/config/index.ts";
 

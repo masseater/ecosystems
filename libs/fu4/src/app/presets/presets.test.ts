@@ -3,7 +3,7 @@ import { Array as Arr, Effect, FileSystem, ManagedRuntime, Record as Rec, pipe }
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import type { Fu4Config } from "#/shared/config/index.ts";
 import type { Fu4Error } from "#/shared/lib/errors.ts";
 
