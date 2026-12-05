@@ -1,23 +1,16 @@
 import { Command } from "effect/cli";
 
 import { unresolvedReferences } from "#/features/check-references/index.ts";
+import type { UnresolvedReference } from "#/features/check-references/index.ts";
 
 import { lookupReport } from "./lookup-report.ts";
 
-interface RowType {
-  readonly file: string;
-  readonly line: number;
-  readonly reference: string;
-  readonly outcome: "broken" | "unchecked";
-  readonly reason: string;
-}
-
-const VERDICTS: Readonly<Record<RowType["outcome"], string>> = {
+const VERDICTS: Readonly<Record<UnresolvedReference["outcome"], string>> = {
   broken: "is stale:",
   unchecked: "could not be checked:",
 };
 
-const describeRow = (row: RowType): string =>
+const describeRow = (row: UnresolvedReference): string =>
   `${row.file}:${String(row.line)} ${row.reference} ${VERDICTS[row.outcome]} ${row.reason}`;
 
 /** @internal */

@@ -2,7 +2,7 @@ import { Array as Arr, Effect, pipe } from "effect";
 import { Command } from "effect/cli";
 
 import { upstreamExitsMet } from "#/features/check-upstream-exits/index.ts";
-import type { FileExit } from "#/features/check-upstream-exits/index.ts";
+import type { FileExit, MetExit } from "#/features/check-upstream-exits/index.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { lookupReport } from "./lookup-report.ts";
@@ -13,7 +13,7 @@ interface MetRowType {
   readonly section: string;
   readonly key: string;
   readonly condition: string;
-  readonly outcome: "met" | "unchecked";
+  readonly outcome: MetExit["outcome"];
 }
 
 const VERDICTS: Readonly<Record<MetRowType["outcome"], string>> = {
