@@ -38,13 +38,13 @@ export const fieldOf =
 export const usesOf = fieldOf("uses");
 
 /** @internal */
-export interface Position {
+export interface SourceOffset {
   readonly source: string;
   readonly offset: number;
 }
 
 /** @internal */
-export const lineStart = ({ source, offset }: Position): number =>
+export const lineStart = ({ source, offset }: SourceOffset): number =>
   pipe(
     source,
     Str.slice(FIRST, offset),

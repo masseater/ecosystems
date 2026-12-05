@@ -34,6 +34,10 @@ jobs:
           session-path: "true"
           rust-cache: "false"
           sccache: "true"
+          cache: "true"
+          native: "true"
+          tools: ""
+          telemetry: "false"
       - run: vp run daily
         working-directory: ${{ steps.setup.outputs.root }}
         env:

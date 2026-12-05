@@ -2,14 +2,14 @@ name: setup
 description: Install Vite+, Node.js, pnpm and the dependencies of the repository, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached. Everything it needs comes from the repository's own files, so a job calls it with no inputs
 inputs:
   cache:
+    required: true
     description: Whether to restore the toolchain, the pnpm store, the pnpm metadata, the tools and the verified lockfile from the Actions cache. A job that builds what is released turns it off, so that nothing a cache holds reaches the release
-    default: "true"
   save:
+    required: true
     description: Whether this job saves the pnpm store, pruned to what the lockfile needs, as the entry for this lockfile when the restore did not hit it exactly. Only the scheduled cache workflow sets it, so that a lockfile change on the default branch adds no entry of the store's size per push
-    default: "false"
   session-path:
+    required: true
     description: Whether to move the checkout to /home/user/<repository>, where cloud sessions check out, and mount it back at the workspace before the install, so that the one install runs under the paths that cache keys hold and still hard links from the package store
-    default: "true"
 runs:
   using: composite
   steps:

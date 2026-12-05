@@ -2,26 +2,26 @@ name: verify
 description: After the repository's setup action, fetch the pushed commits and run vp run ci, which runs verify and the tests, against them with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository> where cloud sessions check out so that cache keys hold the same paths (the checkout that the setup action moved there with session-path, or else a bind mount with a second install), going on with each task verify depends on after a failure so that the cache fills, and on the default branch of a public repository publish those caches as an artifact for cloud sessions
 inputs:
   task:
+    required: true
     description: The Vite Task the job runs. msch's ci task runs verify, which the pre-push hook also runs, and the tests, which only CI runs
-    default: ci
   github-token:
     description: A token that can read this repository, and its Actions caches when shards is more than 1
     required: true
   full-history:
+    required: true
     description: Whether to fetch the whole history before verify, for builds that read commit dates and checks that read the changes of past commits
-    default: "false"
   save-caches:
+    required: true
     description: Whether this job saves the caches that only a run of every task fills, the Vite Task cache as a new entry as large as the whole cache and the pnpm metadata when the run added files. A repository that pushes often lets only the one job that runs every task save them, and the other jobs restore the newest entries
-    default: "true"
   share:
+    required: true
     description: Whether this job publishes the caches for cloud sessions, so that only one job of a run does
-    default: "true"
   shard:
+    required: true
     description: Which of the shards this job runs, counted from 0
-    default: "0"
   shards:
+    required: true
     description: How many jobs split the tasks verify depends on, each running its share and reporting it for verify-shards to check
-    default: "1"
 runs:
   using: composite
   steps:

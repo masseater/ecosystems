@@ -2,15 +2,9 @@ name: maintain-caches
 
 on:
   workflow_call:
-    inputs:
-      extra-prefixes:
-        description: Key prefixes of further kinds to keep one entry of per key once the run number and attempt are taken out, one per line
-        type: string
-        default: ""
-
     secrets:
       TAKUMI_GUARD_TOKEN:
-        required: false
+        required: true
 
 permissions: {}
 
@@ -29,6 +23,8 @@ jobs:
       - uses: $/.github/shared-actions/setup
         with:
           save: "true"
+          cache: "true"
+          session-path: "true"
 
   prune:
     needs: [store]
@@ -41,4 +37,3 @@ jobs:
       - uses: $/.github/shared-actions/prune-caches
         with:
           github-token: ${{ github.token }}
-          extra-prefixes: ${{ inputs.extra-prefixes }}

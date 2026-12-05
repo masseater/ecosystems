@@ -50,11 +50,6 @@ const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string
   { prefix: "oxlint-plugin-decision-", group: sameKind },
   { prefix: "msch-", group: sameRun },
   { prefix: "pnpm-metadata-", group: sameRun },
-  ...(optionalEnv("EXTRA_PREFIXES") ?? "")
-    .split("\n")
-    .map((prefix) => prefix.trim())
-    .filter((prefix) => prefix !== "")
-    .map((prefix) => ({ prefix, group: sameRun })),
 ];
 
 const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-"];

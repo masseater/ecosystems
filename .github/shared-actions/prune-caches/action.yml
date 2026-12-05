@@ -4,9 +4,6 @@ inputs:
   github-token:
     description: A token that can delete this repository's Actions caches (actions write)
     required: true
-  extra-prefixes:
-    description: Key prefixes of further kinds to keep one entry of per key once the run number and attempt are taken out, one per line
-    default: ""
 runs:
   using: composite
   steps:
@@ -14,5 +11,4 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.github-token }}
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        EXTRA_PREFIXES: ${{ inputs.extra-prefixes }}
       run: node "$GITHUB_ACTION_PATH/prune-caches.ts"

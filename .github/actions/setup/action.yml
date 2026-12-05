@@ -2,26 +2,26 @@ name: setup
 description: Install the toolchain and the dependencies that verify needs in this repository
 inputs:
   cache:
+    required: true
     description: Whether setup-vp restores its cache
-    default: "true"
   session-path:
+    required: true
     description: Whether to move the checkout to /home/user/<repository>, where cloud sessions check out, and mount it back at the workspace before the install, so that the one install runs under the paths that cache keys hold and still hard links from the package store
-    default: "false"
   native:
+    required: true
     description: Whether to install the tools of vite.config.ts and the apt packages that only verify needs, with the apt packages installing in the background while the other steps run
-    default: "true"
   tools:
+    required: true
     description: Whether the install fetches the tools of vite.config.ts. Empty follows native, so a job that skips the apt packages can still ask for the tools
-    default: ""
   rust-cache:
+    required: true
     description: Whether a job that installs the native tools also restores and saves the Rust build cache
-    default: "true"
   sccache:
+    required: true
     description: Whether Rust compiles through sccache, which fetches each crate's compiled output from the GitHub Actions cache only when a Rust task really runs
-    default: "false"
   telemetry:
+    required: true
     description: Whether a job that installs the native tools starts the OpenTelemetry Collector, which writes what it receives over OTLP on 127.0.0.1:4318 and the CPU and memory of the runner to files that the telemetry-files action keeps
-    default: "false"
 outputs:
   root:
     description: The directory the install ran in, where a job runs vp so that the relative links under .pnpm resolve and the task cache keys match
@@ -68,6 +68,7 @@ runs:
       with:
         cache: ${{ inputs.cache }}
         session-path: ${{ inputs.session-path }}
+        save: "false"
     - id: root
       shell: bash
       env:

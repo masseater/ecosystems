@@ -1,8 +1,15 @@
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
-import type { PlatformError, Stdio } from "effect";
-
-import type { CommandEffect } from "#/shared/lib/command.ts";
-import { writeTo } from "#/shared/lib/output.ts";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Stdio,
+  Stream,
+  String as Str,
+  pipe,
+} from "effect";
+import type { PlatformError } from "effect";
 
 import { fromTemplate } from "./apply-template.ts";
 import { addMaintainJob } from "./cache-workflow.ts";
@@ -181,7 +188,11 @@ const write = (
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     yield* fs.writeFileString(file, source);
-    yield* writeTo("stdout", `Updated ${path.relative(root, file)}\n`);
+    const stdio = yield* Stdio.Stdio;
+    yield* Stream.make(`Updated ${path.relative(root, file)}\n`).pipe(
+      Stream.run(stdio.stdout()),
+      Effect.orDie,
+    );
   });
 
 const OWN_CI: Planned = { changes: [], sources: [] };
@@ -256,7 +267,9 @@ export const findCiDrift = (root: string): Effect.Effect<readonly CiDrift[], nev
   );
 
 /** @internal */
-export const syncCi = (root: string): CommandEffect =>
+export const syncCi = (
+  root: string,
+): Effect.Effect<void, PlatformError.PlatformError, Services | Stdio.Stdio> =>
   planned(root).pipe(
     Effect.flatMap(({ changes }) =>
       Effect.forEach(changes, (change) => write(root, change), { ...SEQUENTIAL, discard: true }),
