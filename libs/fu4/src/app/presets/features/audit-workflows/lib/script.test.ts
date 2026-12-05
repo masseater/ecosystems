@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Effect, ManagedRuntime, Option, Result, Schema, pipe } from "effect";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import type { Dialect, ScriptParser } from "#/app/presets/features/audit-workflows/lib/script.ts";
 import {
   installCommands,

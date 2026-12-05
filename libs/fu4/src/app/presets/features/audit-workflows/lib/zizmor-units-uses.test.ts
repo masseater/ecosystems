@@ -20,7 +20,7 @@ import { loadConfig } from "./config-decode.ts";
 import { evaluateControl } from "./control.ts";
 import { parsePattern, patternKey, patternMatches, urlRef, usesRef } from "./uses.ts";
 import type { UsesPattern } from "./uses.ts";
-import { FIXTURE, KNOWN, Recorded, knownIds, verdictOf } from "./zizmor-units.test.support.ts";
+import { FIXTURE, Recorded, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, RecordedPattern, Units } from "./zizmor-units.test.support.ts";
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
@@ -131,8 +131,7 @@ test("matches zizmor's unit tests for uses patterns, controls and config", () =>
     const dir = yield* here;
     const text = yield* fileSystem.readFileString(path.join(dir, FIXTURE));
     const units = yield* Schema.decodeEffect(Recorded)(text);
-    const knownText = yield* fileSystem.readFileString(path.join(dir, KNOWN));
-    const verdict = verdictOf(knownIds(knownText))(outcomesOf(units));
+    const verdict = verdictOf([])(outcomesOf(units));
 
     expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

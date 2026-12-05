@@ -9,7 +9,7 @@ import {
 } from "effect";
 import { FetchHttpClient } from "effect/http";
 
-import { lintText } from "#/app/lint.ts";
+import { lintText } from "#/app/lint-text.test.support.ts";
 import type { Diagnostic } from "#/shared/config/index.ts";
 import type { Fu4Error } from "#/shared/lib/errors.ts";
 

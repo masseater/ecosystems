@@ -40,7 +40,6 @@ import type { ContextAt } from "./walk.ts";
 import {
   evaluationOf,
   Recorded,
-  knownIds,
   specialNumber,
   verdictOf,
 } from "./zizmor-expressions.test.support.ts";
@@ -54,7 +53,6 @@ import type {
 } from "./zizmor-expressions.test.support.ts";
 
 const FIXTURE = "fixtures/zizmor/expressions.json.gz";
-const KNOWN = "fixtures/zizmor/expressions-known-failures.txt";
 const PARSE_FAILED = "parse failed";
 
 const byKey = Order.mapInput(Order.String, ([key]: readonly [string, unknown]) => key);
@@ -241,22 +239,13 @@ const recorded = Effect.gen(function* recorded() {
   return yield* Schema.decodeEffect(Recorded)(text);
 });
 
-const loaded = Effect.gen(function* loaded() {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const dir = yield* here;
-  const found = yield* recorded;
-  const text = yield* fileSystem.readFileString(path.join(dir, KNOWN));
-  return { found, known: knownIds(text) };
-});
-
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
 test("evaluates every expression zizmor's unit tests evaluate as zizmor does", () =>
   Effect.gen(function* matchesZizmor() {
-    const { found, known } = yield* loaded;
+    const found = yield* recorded;
     const outcomes = [
       ...pipe(found.parse, Arr.map(parseOutcome)),
       ...pipe(found.parentOf, Arr.map(patternOutcome(childOf))),
@@ -266,5 +255,5 @@ test("evaluates every expression zizmor's unit tests evaluate as zizmor does", (
       ...pipe(found.commutative, Arr.map(commutativeOutcome)),
     ];
 
-    expect(verdictOf(known)(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
+    expect(verdictOf([])(outcomes)).toStrictEqual({ unexpected: [], fixed: [] });
   }).pipe(services.runPromise));

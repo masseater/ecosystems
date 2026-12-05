@@ -3,7 +3,8 @@ import manifest from "@r_masseater/fu4/package.json" with { type: "json" };
 
 import { failedWith } from "#/shared/lib/errors.ts";
 
-import { format, lint } from "./index.ts";
+import { format } from "./format.ts";
+import { lint } from "./index.ts";
 import { fu4Section, workflowPathspecs } from "./section.ts";
 
 export const runCli = (): void => {
