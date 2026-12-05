@@ -25,25 +25,25 @@ export {
   skillNamesIn,
   subHeadingsOf,
   titleOf,
-} from "#/features/check-documents/lib/markdown.ts";
-export type { Heading, Section } from "#/features/check-documents/lib/markdown.ts";
+} from "#/features/check-documents/index.ts";
+export type { Heading, Section } from "#/features/check-documents/index.ts";
 export {
   numberOption,
   stringListsOption,
   stringOption,
   stringsOption,
-} from "#/features/check-documents/lib/options.ts";
-export type { OptionKey } from "#/features/check-documents/lib/options.ts";
+} from "#/features/check-documents/index.ts";
+export type { OptionKey } from "#/features/check-documents/index.ts";
 export {
   bannedHeading,
   maxLines,
   noShouting,
   noTimeSensitive,
   titleRule,
-} from "#/features/check-documents/lib/shapes.ts";
-export type { BannedHeading, MaxLines, TitleRule } from "#/features/check-documents/lib/shapes.ts";
-export { turned, whenGiven, withOptions } from "#/features/check-documents/lib/preset.ts";
-export type { RuleSet, Rules } from "#/features/check-documents/lib/preset.ts";
+} from "#/features/check-documents/index.ts";
+export type { BannedHeading, MaxLines, TitleRule } from "#/features/check-documents/index.ts";
+export { turned, whenGiven, withOptions } from "#/features/check-documents/index.ts";
+export type { RuleSet, Rules } from "#/features/check-documents/index.ts";
 export { agnix } from "#/entities/rule/index.ts";
 export type {
   Frontmatter,
