@@ -33,22 +33,30 @@ const jobNamed = (source: string, name: string): Option.Option<Pair> =>
     Option.flatMap(({ items }) => Arr.findFirst(items, ({ key }) => scalarText(key) === name)),
   );
 
-const jobSpan = (source: string, name: string): Option.Option<Span> =>
+const pairSpan = (source: string, pair: Pair): Option.Option<Span> =>
+  Option.all({
+    start: Option.map(rangeOf(pair.key), ([offset]) => lineStart({ source, offset })),
+    end: Option.map(rangeOf(pair.value), ([, end]) => end),
+  });
+
+const fieldOfJob = (source: string, job: string, field: string): Option.Option<Pair> =>
   pipe(
-    jobNamed(source, name),
-    Option.flatMap(({ key, value }) =>
-      Option.all({
-        start: Option.map(rangeOf(key), ([offset]) => lineStart({ source, offset })),
-        end: Option.map(rangeOf(value), ([, end]) => end),
-      }),
-    ),
+    jobNamed(source, job),
+    Option.flatMap(({ value }) => Option.liftPredicate(value, isMap)),
+    Option.flatMap(({ items }) => Arr.findFirst(items, ({ key }) => scalarText(key) === field)),
   );
 
-const ownJobEdit =
+const inputsSpan = (source: string, job: string): Option.Option<Span> =>
+  pipe(
+    fieldOfJob(source, job, "with"),
+    Option.flatMap((pair) => pairSpan(source, pair)),
+  );
+
+const ownInputsEdit =
   (template: string, existing: string) =>
-  (name: string): Option.Option<Edit> =>
+  (job: string): Option.Option<Edit> =>
     pipe(
-      Option.all({ into: jobSpan(template, name), from: jobSpan(existing, name) }),
+      Option.all({ into: inputsSpan(template, job), from: inputsSpan(existing, job) }),
       Option.map(({ into, from }) => ({
         start: into.start,
         end: into.end,
@@ -58,8 +66,8 @@ const ownJobEdit =
 
 const applied = (template: TemplateWorkflow, existing: string): string => {
   const edits = pipe(
-    template.ownJobs,
-    Arr.map(ownJobEdit(template.source, existing)),
+    template.ownInputs,
+    Arr.map(ownInputsEdit(template.source, existing)),
     Arr.getSomes,
   );
   return applyEdits({ source: template.source, edits });

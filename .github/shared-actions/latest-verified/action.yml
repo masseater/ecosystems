@@ -5,8 +5,8 @@ inputs:
     description: Token that can read this repository's Actions runs (actions read)
     required: true
   verify-job:
+    required: true
     description: Name of the job whose success marks a run as deployable
-    default: verify
 outputs:
   latest:
     description: "'true' when no newer push has passed the verify job"
