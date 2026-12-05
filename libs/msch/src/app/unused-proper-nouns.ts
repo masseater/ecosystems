@@ -14,7 +14,7 @@ const MARKDOWN = "**/*.md";
 const START = 0;
 const READ_CONCURRENCY = 16;
 
-interface ConfigFile {
+export interface ConfigFile {
   readonly root: string;
   readonly file: string;
   readonly source: string;

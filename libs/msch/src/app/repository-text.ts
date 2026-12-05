@@ -1,7 +1,7 @@
 import type { H56mConfig } from "@r_masseater/h56m";
 import { betterleaks } from "@r_masseater/h56m/presets";
 import type { ToolSections } from "@r_masseater/vite-plus-adopt";
-import { Array as Arr, Record as Rec, pipe } from "effect";
+import { Array as Arr, pipe } from "effect";
 
 import {
   textlintFilters,
@@ -70,8 +70,6 @@ const builtRules = (style: Style): Readonly<Record<string, boolean | object>> =>
     "ja-no-successive-word": { allow: [ELLIPSIS] },
   },
 });
-
-export const builtTextRuleNames: readonly string[] = Rec.keys(builtRules("である"));
 
 export const textlintOf = ({
   properNouns = [],
