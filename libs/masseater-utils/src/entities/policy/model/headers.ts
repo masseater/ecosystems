@@ -22,7 +22,7 @@ export const SECURITY_HEADERS_CREDENTIALLESS = {
   "Cross-Origin-Embedder-Policy": "credentialless",
 } as const;
 
-export const SECURITY_HEADERS_EMBEDDING = {
+const SECURITY_HEADERS_EMBEDDING = {
   ...SECURITY_HEADERS_BASE,
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
@@ -172,8 +172,6 @@ export const serverPageHeaders = ({
     ...Rec.getSomes({ frame: Option.fromNullishOr(frame), font: Option.fromNullishOr(font) }),
   }),
 });
-
-export const SERVER_PAGE_HEADERS = serverPageHeaders({});
 
 export const EMBEDDED_VIDEO_SOURCES = {
   image: ["https://i.ytimg.com", "https://nicovideo.cdn.nimg.jp"],

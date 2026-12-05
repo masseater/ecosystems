@@ -131,7 +131,6 @@
     "@effect/platform-node-shared": "catalog:",
     "@effect/tsgo": "catalog:stack",
     "@effect/vitest": "catalog:",
-    "@masseater.dev/lint-host": "workspace:*",
     "@masseater.dev/path-kit": "workspace:*",
     "@r_masseater/h56m": "workspace:*",
     "@r_masseater/vite-plus-adopt": "catalog:",

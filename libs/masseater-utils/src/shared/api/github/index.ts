@@ -1,1 +1,1 @@
-export { getJson, patch, post, postJson, remove } from "./github.ts";
+export { getJson, patch, post, postJson } from "./github.ts";

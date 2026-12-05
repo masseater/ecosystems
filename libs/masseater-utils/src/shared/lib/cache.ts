@@ -39,6 +39,3 @@ export const cacheRootEffect = (
       }),
     ),
   );
-
-export const cacheRootOf = (segments: readonly string[]): Promise<string> =>
-  Effect.runPromise(cacheRootEffect(segments));
