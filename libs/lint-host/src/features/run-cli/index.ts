@@ -1,4 +1,4 @@
-export { runCli, runTool } from "./model/cli.ts";
+export { lintMain, pathspecArgument, runCli, runTool } from "./model/cli.ts";
 export type {
   Cli,
   LintCall,
