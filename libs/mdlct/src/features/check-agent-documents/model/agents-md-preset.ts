@@ -1,14 +1,17 @@
-import { definePlugin } from "#/entities/rule/index.ts";
 import {
-  skillNameOptions,
+  definePlugin,
+  maxLines,
+  noShouting,
+  noTimeSensitive,
   turned,
   whenGiven,
   withOptions,
-} from "#/features/check-documents/lib/preset.ts";
-import type { RuleSet, Rules, SkillNameOptions } from "#/features/check-documents/lib/preset.ts";
-import { noShouting, noTimeSensitive } from "#/features/check-documents/lib/shapes.ts";
-import { noSkillNames } from "#/features/check-documents/lib/skill-names.ts";
-import type { Plugin, Y8Config } from "#/shared/config/index.ts";
+} from "@r_masseater/y8/rules";
+import type { Plugin, RuleSet, Rules, Y8Config } from "@r_masseater/y8/rules";
+
+import { skillNameOptions } from "#/features/check-agent-documents/lib/skill-name-options.ts";
+import type { SkillNameOptions } from "#/features/check-agent-documents/lib/skill-name-options.ts";
+import { noSkillNames } from "#/features/check-agent-documents/lib/skill-names.ts";
 
 import {
   agentsCommands,
@@ -22,11 +25,15 @@ import {
   agentsWorkspaceShape,
 } from "./agents-rules.ts";
 import { codePathExists } from "./code-path-rules.ts";
-import { readmeLength } from "./readme-rules.ts";
 
 const PLUGIN = "agents-md";
 const ROOT_LINES = 100;
 const WORKSPACE_LINES = 20;
+
+const agentsLength = maxLines({
+  fallback: ROOT_LINES,
+  description: "Agent instructions stay short: the code and the skills hold the details",
+});
 
 const EVERY: RuleSet = {
   plugin: PLUGIN,
@@ -39,7 +46,7 @@ const EVERY: RuleSet = {
     "no-skill-names": noSkillNames,
     "no-shouting": noShouting,
     "no-time-sensitive": noTimeSensitive,
-    length: readmeLength,
+    length: agentsLength,
     "code-paths-exist": codePathExists,
   },
 };

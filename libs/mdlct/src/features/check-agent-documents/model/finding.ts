@@ -6,7 +6,6 @@ export type RuleId =
   | "reference-target"
   | "heading-form"
   | "empty-prerequisites"
-  | "link-target"
   | "absolute-path"
   | "unpinned-url"
   | "unarchived-url";

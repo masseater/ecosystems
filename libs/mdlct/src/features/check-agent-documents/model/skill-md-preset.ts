@@ -1,14 +1,16 @@
-import { definePlugin } from "#/entities/rule/index.ts";
 import {
-  skillNameOptions,
+  definePlugin,
+  noShouting,
+  noTimeSensitive,
   turned,
   whenGiven,
   withOptions,
-} from "#/features/check-documents/lib/preset.ts";
-import type { RuleSet, SkillNameOptions } from "#/features/check-documents/lib/preset.ts";
-import { noShouting, noTimeSensitive } from "#/features/check-documents/lib/shapes.ts";
-import { noSkillNames } from "#/features/check-documents/lib/skill-names.ts";
-import type { Plugin, Y8Config } from "#/shared/config/index.ts";
+} from "@r_masseater/y8/rules";
+import type { Plugin, RuleSet, Y8Config } from "@r_masseater/y8/rules";
+
+import { skillNameOptions } from "#/features/check-agent-documents/lib/skill-name-options.ts";
+import type { SkillNameOptions } from "#/features/check-agent-documents/lib/skill-name-options.ts";
+import { noSkillNames } from "#/features/check-agent-documents/lib/skill-names.ts";
 
 import { codePathExists } from "./code-path-rules.ts";
 import {

@@ -51,18 +51,17 @@ into the addon. `@r_masseater/y8/kuromojin` has the same exports as
 
 ## Presets
 
-Pick the presets you want and list them in `extends`, or take every one with `recommended()`.
+`recommended()` from `@r_masseater/y8/presets` turns on these rules:
 
-| Preset          | Rules                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| `documents`     | `docs/*`: link targets, forward slashes, local paths, emails, placeholders in every file |
-| `readme`        | `readme/*`: the shape of `README.md`                                                     |
-| `agentsMd`      | `agents-md/*`: the shape of `AGENTS.md` and `CLAUDE.md`, written in English              |
-| `skillMd`       | `skill-md/*`: the shape of `skills/*/SKILL.md`                                           |
-| `markdownStyle` | Settings for the built-in `markdownlint/*` rules                                         |
-| `agentConfig`   | `agnix/*`: agent configuration checks built into y8                                      |
+| Rules          | What they check                                                         |
+| -------------- | ----------------------------------------------------------------------- |
+| `docs/*`       | link targets, forward slashes, local paths, emails, placeholders        |
+| `readme/*`     | the shape of `README.md`                                                |
+| `markdownlint` | the built-in rules, with long lines, bare URLs and table style left off |
 
-The preset rules use only the rule API of y8, so they need no native build of their own.
+Rules for `AGENTS.md` and `SKILL.md` come from
+[`@r_masseater/mdlct`](https://www.npmjs.com/package/@r_masseater/mdlct). `@r_masseater/y8/rules`
+holds the rule API and the helpers the presets are built from, with no native code.
 
 ## Comparison
 

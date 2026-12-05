@@ -1,8 +1,7 @@
-import { Array as Arr, Option, Predicate, pipe } from "effect";
-
-import { defineRule } from "#/entities/rule/index.ts";
 import {
   afterTitle,
+  bannedHeading,
+  defineRule,
   descendants,
   directoryOf,
   matchesAny,
@@ -11,17 +10,15 @@ import {
   sectionLevel,
   sectionsOf,
   sentenceCount,
-  subHeadingsOf,
-  titleOf,
-} from "#/features/check-documents/lib/markdown.ts";
-import type { Section } from "#/features/check-documents/lib/markdown.ts";
-import {
   stringListsOption,
   stringOption,
   stringsOption,
-} from "#/features/check-documents/lib/options.ts";
-import { bannedHeading, titleRule } from "#/features/check-documents/lib/shapes.ts";
-import type { MarkdownNode, Rule, RuleContext } from "#/shared/config/index.ts";
+  subHeadingsOf,
+  titleOf,
+  titleRule,
+} from "@r_masseater/y8/rules";
+import type { MarkdownNode, Rule, RuleContext, Section } from "@r_masseater/y8/rules";
+import { Array as Arr, Option, Predicate, pipe } from "effect";
 
 const ONE = 1;
 const TREE = /[├└]──/u;

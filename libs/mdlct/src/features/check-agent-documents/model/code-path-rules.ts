@@ -1,14 +1,7 @@
 import { segments } from "@masseater.dev/path-kit";
+import { defineRule, descendants, directoryOf, joinPath, normalized } from "@r_masseater/y8/rules";
+import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
-
-import { defineRule } from "#/entities/rule/index.ts";
-import {
-  descendants,
-  directoryOf,
-  joinPath,
-  normalized,
-} from "#/features/check-documents/lib/markdown.ts";
-import type { MarkdownNode, Rule, RuleContext } from "#/shared/config/index.ts";
 
 const BACKTICKS = /^`+|`+$/gu;
 const NOT_A_PATH = /[\s<>*{}$~:@#?=,;'"|\\]/u;

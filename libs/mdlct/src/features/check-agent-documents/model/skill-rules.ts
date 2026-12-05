@@ -1,21 +1,21 @@
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
-
-import { defineRule } from "#/entities/rule/index.ts";
 import {
+  bannedHeading,
+  defineRule,
   descendants,
   directoryOf,
   joinPath,
   linksOf,
   localTargetOf,
   matchesAny,
+  numberOption,
   sectionLevel,
   sectionsOf,
+  stringsOption,
   subHeadingsOf,
   titleOf,
-} from "#/features/check-documents/lib/markdown.ts";
-import { numberOption, stringsOption } from "#/features/check-documents/lib/options.ts";
-import { bannedHeading } from "#/features/check-documents/lib/shapes.ts";
-import type { Frontmatter, Rule, RuleContext } from "#/shared/config/index.ts";
+} from "@r_masseater/y8/rules";
+import type { Frontmatter, Rule, RuleContext } from "@r_masseater/y8/rules";
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 const ONE = 1;
 const ORDERED_MAX = 5;

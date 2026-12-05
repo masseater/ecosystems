@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/y8",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "A Markdown linter written in Rust that matches markdownlint's built-in rules, configured from vite.config.ts, with TypeScript rules, markdownlint custom-rule support and a Japanese tokenizer.",
   "keywords": [
     "agents-md",
@@ -41,6 +41,7 @@
   "exports": {
     ".": "./src/app/index.ts",
     "./presets": "./src/app/presets.ts",
+    "./rules": "./src/app/rules.ts",
     "./kuromojin": "./src/app/kuromojin.ts",
     "./vite": {
       "types": "./src/app/vite.ts"
@@ -55,6 +56,7 @@
     "exports": {
       ".": "./dist/index.mjs",
       "./presets": "./dist/presets.mjs",
+      "./rules": "./dist/rules.mjs",
       "./kuromojin": "./dist/kuromojin.mjs",
       "./vite": {
         "types": "./dist/vite.d.mts"

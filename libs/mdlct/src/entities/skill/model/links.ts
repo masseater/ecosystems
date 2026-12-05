@@ -1,8 +1,6 @@
-import { Array as Arr, pipe } from "effect";
 import type { Definition, Link } from "mdast";
 import { visit } from "unist-util-visit";
 
-import { isSkillUrl } from "./reference.ts";
 import { lineOf } from "./skill-document.ts";
 import type { SkillDocument } from "./skill-document.ts";
 
@@ -22,11 +20,3 @@ export const linksOf = (document: SkillDocument): readonly LinkTarget[] => {
   visit(document.tree, "definition", add);
   return found;
 };
-
-/** @internal */
-export const skillUrlsOf = (document: SkillDocument): readonly string[] =>
-  pipe(
-    linksOf(document),
-    Arr.map((target) => target.url),
-    Arr.filter(isSkillUrl),
-  );

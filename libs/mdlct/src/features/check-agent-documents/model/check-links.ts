@@ -4,16 +4,14 @@ import {
   ARCHIVED_URL,
   GITHUB_URL,
   WEB_URL,
-  directoryOf,
   isSkillUrl,
-  joinPath,
   keyOf,
   linksOf,
   parseSkillUrl,
 } from "#/entities/skill/index.ts";
 import type {
   LinkTarget as Target,
-  Repository,
+  SkillIndex,
   SkillDocument,
   SkillFile,
 } from "#/entities/skill/index.ts";
@@ -33,8 +31,7 @@ const NONE: readonly Finding[] = [];
 type Report = (rule: RuleId, message: string) => Finding;
 
 interface Place {
-  readonly skill: SkillFile;
-  readonly repository: Repository;
+  readonly index: SkillIndex;
   readonly report: Report;
 }
 
@@ -42,17 +39,11 @@ const reporterOf =
   (skill: SkillFile, target: Target): Report =>
   (rule, message) => ({ rule, file: skill.file, line: target.line, message });
 
-const decoded = (path: string): string =>
-  pipe(
-    Option.liftThrowable(decodeURI)(path),
-    Option.getOrElse(() => path),
-  );
-
-const checkSkillUrl = ({ repository, report }: Place, url: string): readonly Finding[] =>
+const checkSkillUrl = ({ index, report }: Place, url: string): readonly Finding[] =>
   Option.match(parseSkillUrl(url), {
     onNone: () => [report("reference-form", `"${url}" must be written as <skill:package#skill>.`)],
     onSome: (reference) =>
-      Bool.match(repository.skills.has(keyOf(reference)), {
+      Bool.match(index.hasSkill(reference), {
         onTrue: () => NONE,
         onFalse: () => [
           report(
@@ -63,15 +54,6 @@ const checkSkillUrl = ({ repository, report }: Place, url: string): readonly Fin
       }),
   });
 
-const checkResolved = (place: Place, url: string, path: string): readonly Finding[] => {
-  const { skill, repository, report } = place;
-  const resolved = joinPath(directoryOf(skill.file), decoded(path));
-  return Bool.match(repository.paths.has(resolved), {
-    onTrue: () => NONE,
-    onFalse: () => [report("link-target", `"${url}" points to ${resolved}, which does not exist.`)],
-  });
-};
-
 const checkRelative = (place: Place, url: string): readonly Finding[] => {
   const path = Str.replace(SUFFIX, "")(url);
   return Match.value(path).pipe(
@@ -79,7 +61,7 @@ const checkRelative = (place: Place, url: string): readonly Finding[] => {
     Match.when(Str.startsWith(SEPARATOR), () => [
       place.report("absolute-path", `"${url}" must be a path relative to SKILL.md.`),
     ]),
-    Match.orElse(() => checkResolved(place, url, path)),
+    Match.orElse(() => NONE),
   );
 };
 
@@ -114,9 +96,9 @@ const checkPage = ({ report }: Place, url: string): readonly Finding[] =>
   });
 
 const checkTarget =
-  (skill: SkillFile, repository: Repository) =>
+  (skill: SkillFile, index: SkillIndex) =>
   (target: Target): readonly Finding[] => {
-    const place: Place = { skill, repository, report: reporterOf(skill, target) };
+    const place: Place = { index, report: reporterOf(skill, target) };
     return Match.value(target.url).pipe(
       Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
       Match.when(
@@ -139,5 +121,5 @@ const checkTarget =
 export const checkLinks = (
   skill: SkillFile,
   document: SkillDocument,
-  repository: Repository,
-): readonly Finding[] => pipe(linksOf(document), Arr.flatMap(checkTarget(skill, repository)));
+  index: SkillIndex,
+): readonly Finding[] => pipe(linksOf(document), Arr.flatMap(checkTarget(skill, index)));

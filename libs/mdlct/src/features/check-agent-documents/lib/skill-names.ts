@@ -1,10 +1,14 @@
+import {
+  defineRule,
+  descendants,
+  destinationOf,
+  proseNodes,
+  skillNamesIn,
+  stringOption,
+  stringsOption,
+} from "@r_masseater/y8/rules";
+import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
-
-import { defineRule } from "#/entities/rule/index.ts";
-import type { MarkdownNode, Report, Rule, RuleContext } from "#/shared/config/index.ts";
-
-import { descendants, destinationOf, proseNodes, skillNamesIn } from "./markdown.ts";
-import { stringOption, stringsOption } from "./options.ts";
 
 const HYPHEN = "-";
 const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
