@@ -5,3 +5,5 @@ declare module "vite" {
     readonly fu4?: Fu4Config;
   }
 }
+
+export type { Fu4Config };

@@ -821,7 +821,7 @@ importers:
   libs/i68:
     dependencies:
       '@r_masseater/masseater-utils':
-        specifier: workspace:>=0.16.0
+        specifier: workspace:>=0.17.0
         version: link:../masseater-utils
       '@r_masseater/song-format':
         specifier: workspace:*
@@ -1701,7 +1701,7 @@ importers:
         specifier: workspace:*
         version: link:../h56m
       '@r_masseater/masseater-utils':
-        specifier: workspace:>=0.16.0
+        specifier: workspace:>=0.17.0
         version: link:../masseater-utils
       '@size-limit/file':
         specifier: 'catalog:'

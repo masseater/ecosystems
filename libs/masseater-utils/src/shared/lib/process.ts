@@ -96,6 +96,43 @@ const outputWith = (command: Command): Spawned<string> =>
     Effect.map(({ output }) => Str.trim(output)),
   );
 
+export interface Captured {
+  readonly valid: boolean;
+  readonly output: string;
+}
+
+export type CapturedCommand = Command & Readonly<{ output?: "all" | "stdout" }>;
+
+const capturedWith = ({
+  command,
+  args,
+  env,
+  cwd,
+  forceKillAfter = FORCE_KILL_AFTER,
+  output = "all",
+}: CapturedCommand): Effect.Effect<
+  Captured,
+  PlatformError.PlatformError,
+  ChildProcessSpawner.ChildProcessSpawner
+> =>
+  Effect.gen(function* captured() {
+    const handle = yield* ChildProcess.make(command, args, {
+      cwd,
+      env,
+      extendEnv: true,
+      stdin: "ignore",
+      forceKillAfter,
+    });
+    const [text, code] = yield* Effect.all(
+      [handle[output].pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
+      { concurrency: "unbounded" },
+    );
+    return { valid: code === SUCCESS, output: text };
+  }).pipe(Effect.scoped);
+
+/** @internal */
+export const captured = capturedWith;
+
 /** @internal */
 export const succeeds = succeedsWith;
 

@@ -1,10 +1,9 @@
 import manifest from "@r_masseater/i68/package.json" with { type: "json" };
+import { cacheRootEffect } from "@r_masseater/masseater-utils/cache";
 import { runMain } from "@r_masseater/masseater-utils/node-main";
 import { alsToFumx } from "@r_masseater/song-format/convert-als";
 import { Console, Effect, FileSystem, Path, Schema, String as Str } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
-
-import { tableCache } from "#/shared/lib/cache.ts";
 
 import {
   BACH_TABLE,
@@ -30,7 +29,7 @@ const baselineOf = Effect.fn("baselineOf")(function* baselineOf(name: string) {
   }
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const cache = yield* tableCache();
+  const cache = yield* cacheRootEffect(["i68", "chordonomicon"]);
   const text = yield* fileSystem.readFileString(path.join(cache, genreFileOf(name)));
   return yield* decodeTable(text);
 });
