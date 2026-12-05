@@ -27,6 +27,8 @@ const UP_TO_DATE_SOURCE = Arr.join(
     "      contents: read",
     "      pull-requests: read",
     `    uses: ${pinned(workflowPath("up-to-date.yml"))}`,
+    "    with:",
+    "      full-check: false",
     "    secrets:",
     `      TAKUMI_GUARD_TOKEN: ${REGISTRY_ACCESS}`,
     "",

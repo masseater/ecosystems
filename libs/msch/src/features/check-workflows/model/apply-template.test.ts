@@ -143,7 +143,7 @@ const KONOMI_UPDATE_BRANCHES = lines(
 
 const workflowUse = (file: string): string => `${workflowPath(file)}@${ACTIONS_REF}`;
 
-const upToDateCaller = (inputs: readonly string[]): string =>
+const upToDateCaller = (fullCheck: boolean): string =>
   lines(
     "name: up-to-date",
     "",
@@ -161,14 +161,13 @@ const upToDateCaller = (inputs: readonly string[]): string =>
     "      contents: read",
     "      pull-requests: read",
     `    uses: ${workflowUse("up-to-date.yml")}`,
-    ...inputs,
+    "    with:",
+    `      full-check: ${fullCheck}`,
     "    secrets:",
     `      TAKUMI_GUARD_TOKEN: \${{ secrets.TAKUMI_GUARD_TOKEN }}`,
   );
 
-const EXPECTED_UP_TO_DATE = upToDateCaller([]);
-
-const FULL_CHECK: readonly string[] = ["    with:", "      full-check: true"];
+const EXPECTED_UP_TO_DATE = upToDateCaller(false);
 
 const EXPECTED_UPDATE_BRANCHES = lines(
   "name: update-branches",
@@ -238,7 +237,7 @@ const bringsKonomiBackToTheTemplate = Effect.gen(function* bringsKonomiBack() {
 const keepsTheInputsTheRepositoryGives = Effect.gen(function* keepsTheInputs() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const own = upToDateCaller(FULL_CHECK);
+  const own = upToDateCaller(true);
   const root = yield* directoryWith({ ...KONOMI, ".github/workflows/up-to-date.yml": own });
   yield* syncCi(root).pipe(Effect.orDie);
   const upToDate = yield* fs

@@ -8,7 +8,6 @@ import type { Edit } from "./yaml-nodes.ts";
 
 const LAST_NEWLINE = /\n?$/u;
 const NEWLINE = "\n";
-const NEXT = 1;
 
 interface Span {
   readonly start: number;
@@ -47,21 +46,6 @@ const fieldOfJob = (source: string, job: string, field: string): Option.Option<P
     Option.flatMap(({ items }) => Arr.findFirst(items, ({ key }) => scalarText(key) === field)),
   );
 
-const afterLine = (source: string, offset: number): number =>
-  pipe(
-    source,
-    Str.slice(offset),
-    Str.indexOf(NEWLINE),
-    Option.map((index) => offset + index + NEXT),
-    Option.getOrElse(() => source.length),
-  );
-
-const usesRange = (source: string, job: string): Option.Option<Range> =>
-  pipe(
-    fieldOfJob(source, job, "uses"),
-    Option.flatMap(({ value }) => rangeOf(value)),
-  );
-
 const inputsSpan = (source: string, job: string): Option.Option<Span> =>
   pipe(
     fieldOfJob(source, job, "with"),
@@ -72,19 +56,12 @@ const ownInputsEdit =
   (template: string, existing: string) =>
   (job: string): Option.Option<Edit> =>
     pipe(
-      Option.all({ uses: usesRange(template, job), inputs: inputsSpan(existing, job) }),
-      Option.map(({ uses: [, usesEnd], inputs }) => {
-        const at = afterLine(template, usesEnd);
-        return {
-          start: at,
-          end: at,
-          text: pipe(
-            existing,
-            Str.slice(inputs.start, inputs.end),
-            Str.replace(LAST_NEWLINE, NEWLINE),
-          ),
-        };
-      }),
+      Option.all({ into: inputsSpan(template, job), from: inputsSpan(existing, job) }),
+      Option.map(({ into, from }) => ({
+        start: into.start,
+        end: into.end,
+        text: pipe(existing, Str.slice(from.start, from.end), Str.replace(LAST_NEWLINE, NEWLINE)),
+      })),
     );
 
 const applied = (template: TemplateWorkflow, existing: string): string => {

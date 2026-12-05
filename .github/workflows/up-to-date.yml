@@ -9,11 +9,11 @@ on:
       full-check:
         description: Also run every msch check on the commits of the pull request
         type: boolean
-        default: false
+        required: true
 
     secrets:
       TAKUMI_GUARD_TOKEN:
-        required: false
+        required: true
 
 permissions: {}
 
