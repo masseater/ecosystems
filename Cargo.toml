@@ -14,7 +14,6 @@ members = [
   "libs/wism/native/core",
   "libs/wism/native/node",
 ]
-exclude = ["patches/crates/lindera-dictionary"]
 
 [workspace.package]
 version = "0.0.0"
@@ -46,4 +45,3 @@ lto = "thin"
 strip = "symbols"
 
 [patch.crates-io]
-lindera-dictionary = { path = "patches/crates/lindera-dictionary" } # exit: crate:lindera-dictionary@>7.3.0

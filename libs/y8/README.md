@@ -42,13 +42,6 @@ Run `y8` to lint the Markdown files git tracks, or call `lint` from code.
 content, the config and the y8 build, and reuses them on the next run. Set
 `cache: false` to turn this off.
 
-## Japanese tokenizer
-
-`morphemesOf` splits Japanese text into morphemes with
-[Lindera](https://github.com/lindera/lindera) and the IPADIC dictionary built
-into the addon. `@r_masseater/y8/kuromojin` has the same exports as
-`kuromojin`, so textlint rules that use kuromojin can run on it.
-
 ## Presets
 
 `recommended()` from `@r_masseater/y8/presets` turns on these rules:
