@@ -40,6 +40,8 @@ const REPORT_ENDPOINT = "default";
 
 const REPORT_TO = `report-to ${REPORT_ENDPOINT}`;
 
+const REPORT_MAX_AGE = 2_592_000;
+
 export const SERVER_RESPONSE_HEADERS = {
   ...SECURITY_HEADERS_BASE,
   "Content-Security-Policy": pipe(
@@ -132,7 +134,11 @@ const isolationOf = (frame: readonly string[] | undefined): Readonly<Record<stri
 const reportingOf = (report: string | undefined): Readonly<Record<string, string>> =>
   Option.match(Option.fromNullishOr(report), {
     onNone: () => ({}),
-    onSome: (url) => ({ "Reporting-Endpoints": `${REPORT_ENDPOINT}="${url}"` }),
+    onSome: (url) => ({
+      "Reporting-Endpoints": `${REPORT_ENDPOINT}="${url}"`,
+      "Report-To": `{"group":"${REPORT_ENDPOINT}","max_age":${REPORT_MAX_AGE},"endpoints":[{"url":"${url}"}]}`,
+      NEL: `{"report_to":"${REPORT_ENDPOINT}","max_age":${REPORT_MAX_AGE}}`,
+    }),
   });
 
 const speculationOf = (url: string | undefined): Readonly<Record<string, string>> =>
