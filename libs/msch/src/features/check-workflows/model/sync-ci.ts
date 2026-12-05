@@ -1,5 +1,14 @@
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
-import { Stdio, Stream } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Stdio,
+  Stream,
+  String as Str,
+  pipe,
+} from "effect";
 import type { PlatformError } from "effect";
 
 import { fromTemplate } from "./apply-template.ts";

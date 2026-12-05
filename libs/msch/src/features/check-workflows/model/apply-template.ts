@@ -56,20 +56,23 @@ const afterLine = (source: string, offset: number): number =>
     Option.getOrElse(() => source.length),
   );
 
+const usesRange = (source: string, job: string): Option.Option<Range> =>
+  pipe(
+    fieldOfJob(source, job, "uses"),
+    Option.flatMap(({ value }) => rangeOf(value)),
+  );
+
+const inputsSpan = (source: string, job: string): Option.Option<Span> =>
+  pipe(
+    fieldOfJob(source, job, "with"),
+    Option.flatMap((pair) => pairSpan(source, pair)),
+  );
+
 const ownInputsEdit =
   (template: string, existing: string) =>
   (job: string): Option.Option<Edit> =>
     pipe(
-      Option.all({
-        uses: pipe(
-          fieldOfJob(template, job, "uses"),
-          Option.flatMap(({ value }) => rangeOf(value)),
-        ),
-        inputs: pipe(
-          fieldOfJob(existing, job, "with"),
-          Option.flatMap((pair) => pairSpan(existing, pair)),
-        ),
-      }),
+      Option.all({ uses: usesRange(template, job), inputs: inputsSpan(existing, job) }),
       Option.map(({ uses: [, usesEnd], inputs }) => {
         const at = afterLine(template, usesEnd);
         return {

@@ -17,7 +17,7 @@ const ci = Effect.fn("ci")(function* ci() {
   const root = files.resolve(".");
   const problem = yield* installedVersionProblem(root);
   if (Option.isSome(problem)) {
-    return yield* new StaleInstall({ message: problem.value });
+    return yield* StaleInstall.make({ message: problem.value });
   }
   return yield* syncCi(root);
 });
