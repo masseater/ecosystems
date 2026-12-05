@@ -1,1 +1,1 @@
-export { isHtml, securityHeaders, securityHeadersFor } from "#/features/secure-http/index.ts";
+export { isHtml, securityHeadersFor } from "#/features/secure-http/index.ts";

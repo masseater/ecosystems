@@ -1,21 +1,17 @@
-import { Schema } from "effect";
 import { Command } from "effect/cli";
 
 import { undecidedUpdates } from "#/features/check-upstream-updates/index.ts";
 
-import { jsonFlag } from "./json-flag.ts";
 import { lookupReport } from "./lookup-report.ts";
 
-const Row = Schema.Struct({
-  file: Schema.String,
-  line: Schema.Finite,
-  upstream: Schema.String,
-  reviewed: Schema.String,
-  outcome: Schema.Literals(["undecided", "unchecked"]),
-  detail: Schema.String,
-});
-
-type RowType = typeof Row.Type;
+interface RowType {
+  readonly file: string;
+  readonly line: number;
+  readonly upstream: string;
+  readonly reviewed: string;
+  readonly outcome: "undecided" | "unchecked";
+  readonly detail: string;
+}
 
 const VERDICTS: Readonly<Record<RowType["outcome"], string>> = {
   undecided:
@@ -27,12 +23,11 @@ const describeRow = (row: RowType): string =>
   `${row.file}:${String(row.line)} upstream ${row.upstream} after ${row.reviewed}: ${row.detail}. It ${VERDICTS[row.outcome]}`;
 
 /** @internal */
-export const upstreamCommand = Command.make("upstream", { json: jsonFlag }, ({ json }) =>
+export const upstreamCommand = Command.make("upstream", {}, () =>
   lookupReport({
-    row: Row,
     rows: undecidedUpdates,
     describe: describeRow,
-  })(json),
+  }),
 ).pipe(
   Command.withDescription(
     "Reports an upstream of a reimplementation that released since its verdict",

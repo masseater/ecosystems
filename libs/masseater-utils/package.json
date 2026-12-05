@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/masseater-utils",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "The small shared libraries of masseater's repositories as subpaths of one package: a chip row for React, Claude Code plugin helpers, Effect entry points for Node.js and GitHub Actions, file import mapping, Node package readers, OTLP assertions for Vitest and Cloudflare Workers tracing, and what the Tauri desktop apps share: OpenTelemetry for the screens, Vite settings, the media-notes screens and the release commands.",
   "keywords": [
     "actions",
@@ -102,6 +102,7 @@
     "./security-headers/vite": "./src/app/security-headers-vite.ts",
     "./skerm": "./src/app/skerm.ts",
     "./skerm.css": "./src/app/skerm.css",
+    "./text": "./src/app/text.ts",
     "./ui/backdrop-palette": "./src/app/ui-backdrop-palette.ts",
     "./ui/badge": "./src/app/ui-badge.tsx",
     "./ui/browser-runtime": "./src/app/ui-browser-runtime.ts",
@@ -199,6 +200,7 @@
       "./security-headers/vite": "./dist/security-headers/vite.mjs",
       "./skerm": "./dist/skerm.mjs",
       "./skerm.css": "./src/app/skerm.css",
+      "./text": "./dist/text.mjs",
       "./ui/backdrop-palette": "./dist/ui/backdrop-palette.mjs",
       "./ui/badge": "./dist/ui/badge.mjs",
       "./ui/browser-runtime": "./dist/ui/browser-runtime.mjs",

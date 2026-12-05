@@ -18,14 +18,6 @@ vp dlx @r_masseater/intent-book . --out book
 
 The argument is the package directory. It must contain `package.json` and `skills/<name>/SKILL.md`. Pass several directories to get one site with a package switcher.
 
-## Serve it from a path
-
-```sh
-vp dlx @r_masseater/intent-book . --out book --base /docs/
-```
-
-`--base` has a leading and a trailing slash. Every link and asset is prefixed with it.
-
 ## Write skills that read well as pages
 
 - Start the body with one `# Title`. It becomes the page title and is removed from the body.
@@ -50,6 +42,6 @@ Correct:
 intent-book . --out book
 ```
 
-The output directory is deleted before each build. The tool refuses a non-empty directory it did not create, so an existing `docs/` is not overwritten, but the build fails.
+The output directory is deleted before each build, so everything already in `docs/` is lost.
 
 This skill describes [`src/features`](../../src/features) and [`README.md`](../../README.md).

@@ -1,10 +1,9 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { toJson } from "@r_masseater/masseater-utils/text";
 import { Effect, FileSystem, Option, Record, pipe } from "effect";
 import type { Rule } from "vite-plus/lint/plugins";
 import { RuleTester } from "vite-plus/lint/plugins-dev";
-
-import { toJson } from "#/shared/lib/json.ts";
 
 import plugin from "./tanstack-start.ts";
 

@@ -33,6 +33,14 @@ describe("contentSecurityPolicy の frame", () => {
   });
 });
 
+describe("contentSecurityPolicy の connect", () => {
+  test("connect を渡すと、その接続先を connect-src に足す", () => {
+    expect(
+      contentSecurityPolicy({ script: [], style: [], connect: ["https://api.example"] }),
+    ).toMatch(/; connect-src 'self' \S+ https:\/\/api\.example; /u);
+  });
+});
+
 describe("SECURITY_HEADERS_EMBEDDING", () => {
   test("外部の動画プレイヤーを埋め込むページ用のヘッダーは COEP を付けない", () => {
     expect(Rec.keys(SECURITY_HEADERS_EMBEDDING)).not.toContain("Cross-Origin-Embedder-Policy");

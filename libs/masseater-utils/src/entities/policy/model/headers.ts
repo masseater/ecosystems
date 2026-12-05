@@ -75,6 +75,7 @@ export const contentSecurityPolicy = ({
   font,
   frame,
   image = [],
+  connect = [],
   styleAttr = false,
   report = false,
 }: Readonly<{
@@ -84,6 +85,7 @@ export const contentSecurityPolicy = ({
   font?: readonly string[];
   frame?: readonly string[];
   image?: readonly string[];
+  connect?: readonly string[];
   styleAttr?: boolean;
   report?: boolean;
 }>): string =>
@@ -97,7 +99,7 @@ export const contentSecurityPolicy = ({
       ...fontDirective(font),
       ...frameDirective(frame),
       pipe(["img-src 'self' data:", ...image], Arr.join(" ")),
-      `connect-src 'self' ${WEB_ANALYTICS_REPORT_ORIGIN}`,
+      pipe(["connect-src 'self'", WEB_ANALYTICS_REPORT_ORIGIN, ...connect], Arr.join(" ")),
       OBJECT_SOURCE_NONE,
       BASE_URI_NONE,
       "form-action 'self'",
@@ -121,6 +123,7 @@ export interface PageSources {
   readonly frame?: readonly string[];
   readonly script?: readonly string[];
   readonly font?: readonly string[];
+  readonly connect?: readonly string[];
   readonly report?: string;
   readonly speculationRules?: string;
 }
@@ -150,6 +153,7 @@ const speculationOf = (url: string | undefined): Readonly<Record<string, string>
 export const serverPageHeaders = ({
   image = [],
   script = [],
+  connect = [],
   frame,
   font,
   report,
@@ -162,6 +166,7 @@ export const serverPageHeaders = ({
     script,
     style: [],
     image: ["blob:", ...image],
+    connect,
     styleAttr: true,
     report: Option.isSome(Option.fromNullishOr(report)),
     ...Rec.getSomes({ frame: Option.fromNullishOr(frame), font: Option.fromNullishOr(font) }),

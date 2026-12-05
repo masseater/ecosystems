@@ -13,10 +13,11 @@ import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
 import { lint } from "#/app/lint.ts";
+import { readme } from "#/features/check-documents/model/readme-preset.ts";
 import type { Diagnostic, Y8Config } from "#/shared/config/index.ts";
 import type { Y8Error } from "#/shared/lib/errors.ts";
 
-import { readme, recommended } from "./presets.ts";
+import { recommended } from "./presets.ts";
 
 const services = ManagedRuntime.make(nodeServices);
 

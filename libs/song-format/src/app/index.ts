@@ -35,4 +35,4 @@ export type {
   SourceComment,
   SourceIssue,
 } from "#/features/read-song/index.ts";
-export { TICKS_PER_WHOLE, fractionOf, ticksOf } from "#/shared/lib/ticks.ts";
+export { TICKS_PER_WHOLE } from "#/shared/lib/ticks.ts";

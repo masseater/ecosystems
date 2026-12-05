@@ -38,8 +38,6 @@ if (source.status === "valid") {
 
 Times are integer ticks, `TICKS_PER_WHOLE` to a whole note; `fractionOf` prints them as `1/4`. `@r_masseater/song-format/analysis` estimates what the notes imply but the file does not write: the key of a range of bars (`keyIn`), the chord on each beat (`chordsOf`) and bars that repeat. `analyze` returns all of them for a song, and `soundingsOf` lists the notes of unmuted tracks with their track role, source line and column, and the spelling and pitch class as written. Chord names follow that spelling, so `E G C` is `CM/E`, not `Em#5`.
 
-`@r_masseater/song-format/language` exports the Langium grammar and modules for editors and language servers.
-
 ## Import a song
 
 Add the Vite plugin. TypeScript then reads a compiled song as a value.

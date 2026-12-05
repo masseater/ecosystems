@@ -3,7 +3,7 @@ import { layer } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
 import { expect } from "vite-plus/test";
 
-import { SiteWriteError, writeSite } from "./write-site.ts";
+import { writeSite } from "./write-site.ts";
 
 const PAGES = [
   { path: "index.html", content: "<p>root</p>" },
@@ -42,29 +42,8 @@ const clearsEarlierBuild = Effect.gen(function* clearsEarlierBuild() {
   expect(current).toBe(true);
 }).pipe(Effect.scoped);
 
-const refusesForeignDirectory = Effect.gen(function* refusesForeignDirectory() {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const root = yield* tempDirectory;
-  const precious = path.join(root, "precious.txt");
-  yield* fileSystem.writeFileString(precious, "keep");
-  const failure = yield* writeSite(root, PAGES).pipe(Effect.flip);
-  const kept = yield* fileSystem.readFileString(precious);
-
-  expect(failure).toBeInstanceOf(SiteWriteError);
-  expect(kept).toBe("keep");
-}).pipe(Effect.scoped);
-
 layer(nodeServices)("writeSite", (it) => {
   it.effect("writes every page under the output directory", () => writesEveryPage);
 
-  it.effect(
-    "removes files of an earlier build but nothing it did not write",
-    () => clearsEarlierBuild,
-  );
-
-  it.effect(
-    "refuses a non-empty directory that an earlier build did not create",
-    () => refusesForeignDirectory,
-  );
+  it.effect("replaces the whole output directory on each build", () => clearsEarlierBuild);
 });

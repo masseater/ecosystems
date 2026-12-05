@@ -73,14 +73,6 @@ tako render figure.typ --format pdf
 
 It writes `figure.light.svg` and `figure.dark.svg` next to the source. `--format` is `svg` or `pdf`.
 
-From code, `renderFigure` returns the bytes.
-
-```ts
-import { renderFigure } from "@r_masseater/tako";
-
-const svg = await renderFigure({ file: "figure.typ", theme: "light", format: "svg" });
-```
-
 An SVG draws its text as outlines. Use `pdf` where the text must stay searchable. A figure with Japanese text needs a Japanese font installed, and Noto Sans CJK JP is the first choice.
 
 ## Agent skills

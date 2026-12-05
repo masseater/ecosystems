@@ -7,7 +7,6 @@ export {
   chordsOf,
   keyIn,
   overlapOf,
-  positionOf,
   soundingsOf,
 } from "#/features/analyze-song/index.ts";
 export type {

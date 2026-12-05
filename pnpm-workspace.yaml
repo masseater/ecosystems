@@ -128,7 +128,6 @@ catalog:
   "@textlint/textlint-plugin-markdown": 16.1.4
   "@textlint/utils": 16.1.4
   cjs-module-lexer: 2.3.0
-  markdownlint: 0.42.2
   minimatch: 11.0.10
   semver: 7.8.6
   textlint: 16.1.4
@@ -221,7 +220,7 @@ permissions:
   modern-web-guidance:
     skills: true
 packageExtensions:
-  eslint-plugin-react-jsx@^5.30.1: # exit: npm:eslint-plugin-react-jsx@>5.30.7
+  eslint-plugin-react-jsx@^5.30.1: # exit: npm:eslint-plugin-react-jsx@>5.30.8
     dependencies:
       entities: 9.0.0
 audit:
@@ -229,8 +228,8 @@ audit:
 patchedDependencies:
   "@tanstack/eslint-plugin-start@0.1.0": patches/@tanstack__eslint-plugin-start@0.1.0.patch # exit: npm:@tanstack/eslint-plugin-start@>0.1.0
   eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
-  eslint-plugin-react-jsx@^5.30.1: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.7
-  "@tanstack/intent@0.5.6": patches/@tanstack__intent@0.5.6.patch # exit: npm:@tanstack/intent@>0.5.6
+  eslint-plugin-react-jsx@^5.30.1: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.8
+  "@tanstack/intent@0.5.6": patches/@tanstack__intent@0.5.6.patch # exit: npm:@tanstack/intent@>0.5.7
 catalogPrune: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:

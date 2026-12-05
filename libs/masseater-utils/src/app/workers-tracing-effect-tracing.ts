@@ -87,7 +87,7 @@ const workersTracer = Tracer.make({
     contextOf(fiber)(() => primitive["~effect/Effect/evaluate"](fiber)),
 });
 
-export const inSpanContext = <Message>(
+const inSpanContext = <Message>(
   logger: Logger.Logger<Message, void>,
 ): Logger.Logger<Message, void> =>
   Logger.make((options) => {

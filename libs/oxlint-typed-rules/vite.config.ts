@@ -1,19 +1,10 @@
+import { groupOf, toJson } from "@r_masseater/masseater-utils/text";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import type { CheckPackageOptions, CheckResult } from "@r_masseater/vite-plus-adopt/attw";
-import {
-  Effect,
-  Function,
-  Option,
-  Record,
-  Array as Arr,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "effect";
+import { Effect, Function, Option, Array as Arr, Record as Rec, String as Str, pipe } from "effect";
 import { defineConfig } from "vite-plus";
 
-import { toJson } from "./src/shared/lib/json.ts";
 import { upstreamRemotionRules } from "./upstream/remotion-modules.ts";
 
 const local = (path: string): string => new URL(path, import.meta.url).pathname;
@@ -129,17 +120,14 @@ const VIRTUAL_PARSER = "\0upstream-typescript-eslint-parser";
 const upstreamSource = (plugin: string, path: string): string =>
   local(`node_modules/@tanstack/eslint-plugin-${plugin}/src/${path}.ts`);
 
-const groupOf = (pattern: Readonly<RegExp>, name: string, text: string): Option.Option<string> =>
-  Option.fromNullishOr(pattern.exec(text)).pipe(
-    Option.flatMap(({ groups }) => Option.fromNullishOr(groups)),
-    Option.flatMap((groups) => Record.get(groups, name)),
-  );
+const groupIn = (pattern: Readonly<RegExp>, name: string, text: string): Option.Option<string> =>
+  groupOf(name)(pattern.exec(text));
 
 const tanstackPluginOf = (importer: string): Option.Option<string> =>
-  groupOf(UPSTREAM_TANSTACK_TEST, "plugin", importer);
+  groupIn(UPSTREAM_TANSTACK_TEST, "plugin", importer);
 
 const tanstackRuleOf = (id: string): Option.Option<string> =>
-  groupOf(UPSTREAM_TANSTACK_RULE, "rule", id);
+  groupIn(UPSTREAM_TANSTACK_RULE, "rule", id);
 
 const tanstackModuleOf = (plugin: string, id: string): Option.Option<string> =>
   afterPrefix("../", id).pipe(
@@ -192,7 +180,7 @@ const VIRTUAL_DRIZZLE_RULE = "\0upstream-drizzle-rule:";
 
 const drizzleRuleOf = (id: string, importer: string): Option.Option<string> =>
   Option.liftPredicate(importer, (candidate) => UPSTREAM_DRIZZLE_TEST.test(candidate)).pipe(
-    Option.flatMap(() => groupOf(UPSTREAM_DRIZZLE_RULE, "rule", id)),
+    Option.flatMap(() => groupIn(UPSTREAM_DRIZZLE_RULE, "rule", id)),
     Option.map((rule) => `${VIRTUAL_DRIZZLE_RULE}${rule}`),
   );
 

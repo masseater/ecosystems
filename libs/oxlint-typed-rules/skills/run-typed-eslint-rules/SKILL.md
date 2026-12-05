@@ -17,7 +17,7 @@ It hands the rule the `parserServices` that typed ESLint rules read, without ins
 ## Setup
 
 ```sh
-npm i -D oxlint @r_masseater/oxlint-typed-rules effect typescript@7
+npm i -D oxlint @r_masseater/oxlint-typed-rules effect tsrs
 ```
 
 Load a bundled plugin through `jsPlugins` and turn its rules on by name.
