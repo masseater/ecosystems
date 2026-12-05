@@ -11,6 +11,10 @@ Each preset returns a y8 config for one concern. A config lists the presets it w
 `extends`; its own `rules` and `overrides` come after them and win. The rules run on the tree y8
 has already parsed, so they add no second parse.
 
+## 前提
+
+- <skill:@r_masseater/y8#lint-markdown>
+
 ## Setup
 
 ```ts

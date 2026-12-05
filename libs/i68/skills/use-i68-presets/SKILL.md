@@ -22,6 +22,10 @@ export default defineConfig({
 });
 ```
 
+## 前提
+
+- <skill:@r_masseater/i68#lint-songs>
+
 ## Presets
 
 | Preset                                    | What it checks                                                                                                                         |
