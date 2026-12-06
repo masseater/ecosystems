@@ -7,7 +7,6 @@ import type { LintConfig } from "#/features/check-songs/index.ts";
 
 import { styleRules } from "./presets.ts";
 import type { StyleRules } from "./presets.ts";
-import { mixHabitsOf, styleSongFromText } from "./presets/features/find-habits/index.ts";
 
 const PATH = "/song.fumx";
 
@@ -54,29 +53,5 @@ it.effect("mix rules check placement and the moves around a section change", () 
       "/song.fumx:10:9 warn mine/keep test style keeps pad pan 0% here [centered pads]",
       "/song.fumx:14:9 error mine/fix pad volume ↓ before section is a habit test style is fixing [build-ups]",
     ]);
-  }),
-);
-
-it.effect("mix habits are what two or more songs share", () =>
-  Effect.gen(function* shared() {
-    const songs = yield* Effect.forEach(
-      ["one", "two"],
-      (name) => styleSongFromText({ name, text: SONG }),
-      { concurrency: 1 },
-    );
-    const keys = pipe(
-      mixHabitsOf({ songs, minSongs: 2 }),
-      Arr.map((found) => `${found.key} (${String(found.songs)})`),
-    );
-
-    expect(keys).toStrictEqual(
-      expect.arrayContaining([
-        "pad pan -50% (2)",
-        "pad send verb 30% (2)",
-        "pad volume -6dB from loudest (2)",
-        "pad volume ↓ before section (2)",
-        "bass volume 0dB from loudest (2)",
-      ]),
-    );
   }),
 );

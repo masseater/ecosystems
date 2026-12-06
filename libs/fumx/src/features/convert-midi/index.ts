@@ -1,2 +1,2 @@
-export { UnreadableMidi, midiToFumx } from "./model/convert.ts";
-export type { Fumx, MidiFile } from "./model/convert.ts";
+export { midiToFumx } from "./model/convert.ts";
+export type { MidiFile } from "./model/convert.ts";
