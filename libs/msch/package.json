@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/msch",
-  "version": "0.142.0",
+  "version": "0.143.0",
   "description": "A check policy for repositories: points every finite value set and object shape at its one owner, and ships the oxlint preset of plugins and rules.",
   "keywords": [
     "lint",
@@ -54,7 +54,6 @@
     "./vite": {
       "types": "./src/app/vite.d.ts"
     },
-    "./workspace-settings": "./src/features/build-workspace-settings/index.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -76,7 +75,6 @@
       "./vite": {
         "types": "./src/app/vite.d.ts"
       },
-      "./workspace-settings": "./dist/workspace-settings.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
