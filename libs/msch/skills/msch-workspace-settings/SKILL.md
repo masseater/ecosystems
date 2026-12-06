@@ -103,6 +103,6 @@ A workspace's `verify` does not reach `test`, `cargo-test` or a command that run
 Put Rust tests in a `cargo-test` task written in the workspace's `vite.config.ts`.
 The root `ci` task runs the workspace's `test` and `cargo-test` in CI, while `verify` runs in the pre-push hook.
 
-Keep repository-wide settings such as `comments.allow` and `workspaceAgentsMd` in the root `msch` block.
+Keep repository-wide settings such as `comments.allow` in the root `msch` block.
 
 This skill describes [`src/app/vite.d.ts`](../../src/app/vite.d.ts), [`src/features/build-workspace-settings`](../../src/features/build-workspace-settings), [`src/shared/lib/locked-inputs.ts`](../../src/shared/lib/locked-inputs.ts), [`src/features/define-library`](../../src/features/define-library) and [`src/entities/workspace`](../../src/entities/workspace).

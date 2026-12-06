@@ -94,7 +94,7 @@ describe("repositoryConfig check", () => {
   it("runs vp check directly on the tsrs that Vite+ bundles", () => {
     expect(config).toHaveProperty(
       ["run", "tasks", "check", "command"],
-      "TSRS_LINT_RUN_EXTERNAL_CODE=1 msch changed --batch-sources 1000 -- vp check --deny-warnings --continue-on-error --no-error-on-unmatched-pattern",
+      'USAGE_METER_SPOOL="$PWD/node_modules/.cache/usage-meter" TSRS_LINT_RUN_EXTERNAL_CODE=1 msch changed --batch-sources 1000 -- vp check --deny-warnings --continue-on-error --no-error-on-unmatched-pattern',
     );
   });
 
@@ -163,6 +163,7 @@ const VERIFY_DEPENDENCIES = [
   "fu4",
   "published",
   "compat",
+  "usage",
 ];
 
 describe("repositoryConfig", () => {

@@ -4,7 +4,6 @@ import { defineConfig } from "vite-plus";
 
 const built = await repositoryConfig({
   root: import.meta.dirname,
-  usage: { endpoint: "https://telemetry.masseater.dev" },
   fallow: {
     production: true,
     entry: ["*/*/bin/*.ts"],
@@ -57,7 +56,7 @@ const built = await repositoryConfig({
     properNouns: ["個人情報保護法"],
   },
   run: {
-    remoteCache: "https://task-cache.masseater.dev/projects",
+    remoteCache: true,
   },
   gitHooks: {
     "pre-commit": [
@@ -122,8 +121,5 @@ export default defineConfig({
       root: "skills",
       skills: ["shadcn"],
     },
-  },
-  msch: {
-    workspaceAgentsMd: true,
   },
 });

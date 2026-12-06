@@ -52,7 +52,6 @@ export interface MschConfig {
   readonly lint?: WorkspaceLintSettings;
   readonly devDependencies?: Readonly<Record<string, DependencyAllowance>>;
   readonly dependencies?: Readonly<Record<string, DependencyAllowance>>;
-  readonly workspaceAgentsMd?: true;
 }
 
 declare module "vite" {

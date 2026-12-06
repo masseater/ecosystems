@@ -12,14 +12,9 @@ export type { GitHooksSection } from "@r_masseater/vite-plus-adopt";
 
 type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
 
-export interface UsageOptions {
-  readonly endpoint: string;
-}
-
 export interface TaskOptions {
   readonly workspace: WorkspaceSettings;
   readonly commands: Readonly<Record<string, string>>;
-  readonly usage: Option.Option<UsageOptions>;
   readonly cargo: Option.Option<CargoInputs>;
 }
 
@@ -121,52 +116,37 @@ const METERED_TASKS = ["check", "msch", "y8", "wism", "fu4"] as const;
 export const meteredCommand = (command: string): string =>
   `USAGE_METER_SPOOL="$PWD/${USAGE_SPOOL}" ${command}`;
 
-const usageCommandOf = ({ endpoint }: UsageOptions): string => `msch usage --endpoint ${endpoint}`;
-
-const commandOf =
-  (usage: Option.Option<UsageOptions>) =>
-  (command: string): string =>
-    Option.match(usage, { onNone: () => command, onSome: () => meteredCommand(command) });
-
-const usageTasks = (usage: Option.Option<UsageOptions>): Tasks =>
-  Option.match(usage, {
-    onNone: (): Tasks => ({}),
-    onSome: (options): Tasks => ({
-      [USAGE_TASK]: {
-        command: usageCommandOf(options),
-        dependsOn: [...METERED_TASKS],
-        cache: false,
-      },
-    }),
-  });
+const USAGE_ENDPOINT = "https://telemetry.masseater.dev";
 
 export const tasksOf = ({
   workspace,
   commands,
-  usage,
   cargo,
 }: TaskOptions): NonNullable<NonNullable<UserConfig["run"]>["tasks"]> => {
   const inputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
-  const run = commandOf(usage);
   const checks: Tasks = {
     ...commands,
     check: {
-      command: run(CHECK),
+      command: meteredCommand(CHECK),
       cache: { input: inputs, untrackedEnv: UNTRACKED_ENV },
     },
     msch: {
-      command: run(MSCH_VERIFY_COMMANDS.msch),
+      command: meteredCommand(MSCH_VERIFY_COMMANDS.msch),
       dependsOn: ["check", ...workspace.tasks.native],
       cache: false,
     },
     audit: { command: AUDIT, cache: false },
-    y8: { command: run(Y8), dependsOn: [...workspace.tasks.native], cache: false },
-    wism: { command: run(WISM), dependsOn: [...workspace.tasks.native], cache: false },
-    fu4: { command: run(FU4), dependsOn: [...workspace.tasks.native], cache: false },
+    y8: { command: meteredCommand(Y8), dependsOn: [...workspace.tasks.native], cache: false },
+    wism: { command: meteredCommand(WISM), dependsOn: [...workspace.tasks.native], cache: false },
+    fu4: { command: meteredCommand(FU4), dependsOn: [...workspace.tasks.native], cache: false },
     published: { command: MSCH_TASK_COMMANDS.published, cache: false },
     compat: { command: COMPAT, dependsOn: ["msch"], cache: false },
     ...cargoTasks(cargo),
-    ...usageTasks(usage),
+    [USAGE_TASK]: {
+      command: `msch usage --endpoint ${USAGE_ENDPOINT}`,
+      dependsOn: [...METERED_TASKS],
+      cache: false,
+    },
   };
   return {
     ...checks,
