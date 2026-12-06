@@ -1,3 +1,5 @@
+import { descendants, destinationOf } from "@r_masseater/y8/rules";
+import type { MarkdownNode, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Boolean as Bool, Match, Option, String as Str, pipe } from "effect";
 
 import {
@@ -6,15 +8,9 @@ import {
   WEB_URL,
   isSkillUrl,
   keyOf,
-  linksOf,
   parseSkillUrl,
 } from "#/entities/skill/index.ts";
-import type {
-  LinkTarget as Target,
-  SkillIndex,
-  SkillDocument,
-  SkillFile,
-} from "#/entities/skill/index.ts";
+import type { SkillIndex } from "#/entities/skill/index.ts";
 
 import type { Finding, RuleId } from "./finding.ts";
 
@@ -36,8 +32,8 @@ interface Place {
 }
 
 const reporterOf =
-  (skill: SkillFile, target: Target): Report =>
-  (rule, message) => ({ rule, file: skill.file, line: target.line, message });
+  (node: MarkdownNode): Report =>
+  (rule, message) => ({ rule, node, message });
 
 const checkSkillUrl = ({ index, report }: Place, url: string): readonly Finding[] =>
   Option.match(parseSkillUrl(url), {
@@ -95,31 +91,36 @@ const checkPage = ({ report }: Place, url: string): readonly Finding[] =>
     ],
   });
 
-const checkTarget =
-  (skill: SkillFile, index: SkillIndex) =>
-  (target: Target): readonly Finding[] => {
-    const place: Place = { index, report: reporterOf(skill, target) };
-    return Match.value(target.url).pipe(
-      Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
-      Match.when(
-        (url) => GITHUB_URL.test(url),
-        (url) => checkGithub(place, url),
-      ),
-      Match.when(
-        (url) => WEB_URL.test(url),
-        (url) => checkPage(place, url),
-      ),
-      Match.when(
-        (url) => SCHEME.test(url),
-        () => NONE,
-      ),
-      Match.orElse((url) => checkRelative(place, url)),
-    );
+const checkLink =
+  (index: SkillIndex) =>
+  (node: MarkdownNode): readonly Finding[] => {
+    const place: Place = { index, report: reporterOf(node) };
+    return Option.match(destinationOf(node), {
+      onNone: () => NONE,
+      onSome: (destination) =>
+        Match.value(destination).pipe(
+          Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
+          Match.when(
+            (url) => GITHUB_URL.test(url),
+            (url) => checkGithub(place, url),
+          ),
+          Match.when(
+            (url) => WEB_URL.test(url),
+            (url) => checkPage(place, url),
+          ),
+          Match.when(
+            (url) => SCHEME.test(url),
+            () => NONE,
+          ),
+          Match.orElse((url) => checkRelative(place, url)),
+        ),
+    });
   };
 
 /** @internal */
-export const checkLinks = (
-  skill: SkillFile,
-  document: SkillDocument,
-  index: SkillIndex,
-): readonly Finding[] => pipe(linksOf(document), Arr.flatMap(checkTarget(skill, index)));
+export const checkLinks = (context: RuleContext, index: SkillIndex): readonly Finding[] =>
+  pipe(
+    descendants(context.root),
+    Arr.filter((node) => node.type === "link"),
+    Arr.flatMap(checkLink(index)),
+  );
