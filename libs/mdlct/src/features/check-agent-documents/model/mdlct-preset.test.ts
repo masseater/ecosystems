@@ -149,6 +149,27 @@ test("a skill links another skill through a skill: link", () =>
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
+test("a skill may reach its references through a chain of links", () =>
+  Effect.gen(function* chained() {
+    const diagnostics = yield* lintRepository({
+      "package.json": PACKAGE,
+      "README.md": README,
+      "AGENTS.md": ROOT_AGENTS,
+      "skills/demo/SKILL.md": `${SKILL}\nRead [the steps](references/steps.md).\n`,
+      "skills/demo/references/steps.md": "# Steps\n\nRead [the means](means.md).\n",
+      "skills/demo/references/means.md": "# Means\n\nRead [the tools](tools.md).\n",
+      "skills/demo/references/tools.md": "# Tools\n\nUse a shell.\n",
+      "dist/index.js": "",
+    });
+
+    expect(
+      pipe(
+        diagnostics,
+        Arr.filter(({ rule }) => rule === "agnix/AS-013"),
+      ),
+    ).toStrictEqual([]);
+  }).pipe(services.runPromise));
+
 test("skills and agent instructions carry no wording that expires", () =>
   Effect.gen(function* dated() {
     const diagnostics = yield* lintRepository({
