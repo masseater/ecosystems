@@ -13,12 +13,12 @@ const remoteCacheOfRepository = Effect.gen(function* remoteCacheOfRepository() {
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "msch-config-" });
   yield* fs.writeFileString(path.join(root, "package.json"), '{ "name": "demo" }\n');
   const config = yield* Effect.promise(() =>
-    repositoryConfig({ root, run: { remoteCache: true } }),
+    repositoryConfig({ root, run: { remoteCache: "https://cache.example/projects/" } }),
   );
 
   expect(config).toHaveProperty(
     ["run", "cache", "remote", "url"],
-    "https://task-cache.masseater.dev/projects/demo",
+    "https://cache.example/projects/demo",
   );
 }).pipe(Effect.scoped);
 

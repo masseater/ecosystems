@@ -233,6 +233,7 @@ describe("weakeningsOf on the options of repositoryConfig", () => {
         configOf({
           cargo: NO_CARGO,
           workspace: WORKSPACE,
+          usage: { endpoint: "https://usage.example" },
         }),
       ),
       ownAnchorsOf(

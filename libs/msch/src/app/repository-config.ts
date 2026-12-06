@@ -22,7 +22,12 @@ import { commitlintOf } from "./repository-commit.ts";
 import type { CommitOptions } from "./repository-commit.ts";
 import { dependencyRulesOf } from "./repository-dependencies.ts";
 import { gitHooksOf, tasksOf, toolsOf } from "./repository-tasks.ts";
-import type { CargoInputs, GitHooksSection, ToolsSection } from "./repository-tasks.ts";
+import type {
+  CargoInputs,
+  GitHooksSection,
+  ToolsSection,
+  UsageOptions,
+} from "./repository-tasks.ts";
 import { secretsOf, textlintOf } from "./repository-text.ts";
 import type { TextOptions } from "./repository-text.ts";
 
@@ -40,8 +45,9 @@ export interface RepositoryOptions {
   readonly markdown?: Omit<MarkdownOptions, "indexSkill">;
   readonly run?: {
     readonly tasks?: Readonly<Record<string, string>>;
-    readonly remoteCache?: true;
+    readonly remoteCache?: string;
   };
+  readonly usage?: UsageOptions;
   readonly tools?: ToolsSection;
   readonly gitHooks?: GitHooksSection;
   readonly fallow?: FallowConfig;
@@ -123,11 +129,7 @@ const lintOf = ({
 });
 
 /** @internal */
-export interface DerivedOptions extends Omit<RepositoryOptions, "root" | "run"> {
-  readonly run?: {
-    readonly tasks?: Readonly<Record<string, string>>;
-    readonly remoteCache?: string;
-  };
+export interface DerivedOptions extends Omit<RepositoryOptions, "root"> {
   readonly workspace: WorkspaceSettings;
   readonly cargo: Option.Option<CargoInputs>;
 }
@@ -140,6 +142,7 @@ export const configOf = (options: DerivedOptions): UserConfig => {
     textlint = {},
     markdown = {},
     run = {},
+    usage,
     cargo,
     gitHooks,
     fallow,
@@ -168,6 +171,7 @@ export const configOf = (options: DerivedOptions): UserConfig => {
       tasks: tasksOf({
         workspace,
         commands: run.tasks ?? {},
+        usage: Option.fromUndefinedOr(usage),
         cargo,
       }),
     },

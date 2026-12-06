@@ -21,11 +21,14 @@ const WORKSPACE: WorkspaceSettings = {
   fallow: [],
 };
 
+const USAGE = { endpoint: "https://usage.example" };
+
 describe("compat", () => {
   it("packs the workspaces only after msch, so the heaviest tasks never share memory", () => {
     const tasks = tasksOf({
       workspace: WORKSPACE,
       commands: {},
+      usage: Option.none(),
       cargo: Option.none(),
     });
 
@@ -38,6 +41,7 @@ describe("daily", () => {
     const tasks = tasksOf({
       workspace: WORKSPACE,
       commands: {},
+      usage: Option.none(),
       cargo: Option.none(),
     });
 
@@ -50,6 +54,7 @@ describe("cargo", () => {
     const tasks = tasksOf({
       workspace: WORKSPACE,
       commands: {},
+      usage: Option.none(),
       cargo: Option.none(),
     });
 
@@ -61,6 +66,7 @@ describe("cargo", () => {
     const tasks = tasksOf({
       workspace: WORKSPACE,
       commands: {},
+      usage: Option.none(),
       cargo: Option.some(inputs),
     });
 
@@ -74,19 +80,47 @@ describe("cargo", () => {
 });
 
 describe("usage", () => {
-  it("meters the checks and sends the counters to the telemetry endpoint after them", () => {
-    const tasks = tasksOf({ workspace: WORKSPACE, commands: {}, cargo: Option.none() });
+  it("leaves the checks unmetered and adds no usage task without usage", () => {
+    const tasks = tasksOf({
+      workspace: WORKSPACE,
+      commands: {},
+      usage: Option.none(),
+      cargo: Option.none(),
+    });
+
+    expect(tasks).not.toHaveProperty("usage");
+    expect(tasks).toHaveProperty("msch.command", "FALLOW_TYPE_AWARE_BACKEND=tsrs msch");
+  });
+
+  it("meters the checks and sends the counters after them when usage is set", () => {
+    const tasks = tasksOf({
+      workspace: WORKSPACE,
+      commands: {},
+      usage: Option.some(USAGE),
+      cargo: Option.none(),
+    });
 
     expect(tasks).toHaveProperty(
       "msch.command",
       'USAGE_METER_SPOOL="$PWD/node_modules/.cache/usage-meter" FALLOW_TYPE_AWARE_BACKEND=tsrs msch',
     );
     expect(tasks).toHaveProperty("usage", {
-      command: "msch usage --endpoint https://telemetry.masseater.dev",
+      command: "msch usage --endpoint https://usage.example",
       dependsOn: ["check", "msch", "y8", "wism", "fu4"],
       cache: false,
     });
     expect(tasks).toHaveProperty("verify.dependsOn", expect.arrayContaining(["usage"]));
+  });
+
+  it("sends without a key flag when the endpoint takes no key", () => {
+    const tasks = tasksOf({
+      workspace: WORKSPACE,
+      commands: {},
+      usage: Option.some({ endpoint: "https://usage.example" }),
+      cargo: Option.none(),
+    });
+
+    expect(tasks).toHaveProperty("usage.command", "msch usage --endpoint https://usage.example");
   });
 });
 

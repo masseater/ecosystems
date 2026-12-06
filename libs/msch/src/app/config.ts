@@ -1,4 +1,4 @@
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Schema, String as Str } from "effect";
 import type { UserConfig } from "vite-plus";
 
 import { workspaceSettings } from "#/features/build-workspace-settings/index.ts";
@@ -6,7 +6,7 @@ import { cargoInputs } from "#/features/derive-cargo-inputs/index.ts";
 import { RepositoryFiles, nodeRepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { configOf } from "./repository-config.ts";
-import type { DerivedOptions, RepositoryOptions } from "./repository-config.ts";
+import type { RepositoryOptions } from "./repository-config.ts";
 import type { CargoInputs } from "./repository-tasks.ts";
 
 export type { AddedOverride, RepositoryOptions } from "./repository-config.ts";
@@ -36,23 +36,25 @@ const repositoryName = Effect.fn("repositoryName")(function* repositoryName(root
   return manifest.name;
 });
 
-const REMOTE_CACHE = "https://task-cache.masseater.dev/projects";
-
-const remoteCacheOf = Effect.fn("remoteCacheOf")(function* remoteCacheOf(root: string) {
+const remoteCacheOf = Effect.fn("remoteCacheOf")(function* remoteCacheOf(
+  root: string,
+  base: string,
+) {
   const name = yield* repositoryName(root);
-  return `${REMOTE_CACHE}/${encodeURIComponent(name)}`;
+  return `${Str.replace(/\/+$/u, "")(base)}/${encodeURIComponent(name)}`;
 });
 
 type RunOptions = NonNullable<RepositoryOptions["run"]>;
 
 const derivedRun = (
   root: string,
-  { remoteCache, ...run }: RunOptions,
-): Effect.Effect<NonNullable<DerivedOptions["run"]>, never, RepositoryFiles> =>
-  Option.fromUndefinedOr(remoteCache).pipe(
+  run: RunOptions,
+): Effect.Effect<RunOptions, never, RepositoryFiles> =>
+  Option.fromNullishOr(run.remoteCache).pipe(
     Option.match({
       onNone: () => Effect.succeed(run),
-      onSome: () => remoteCacheOf(root).pipe(Effect.map((url) => ({ ...run, remoteCache: url }))),
+      onSome: (base) =>
+        remoteCacheOf(root, base).pipe(Effect.map((remoteCache) => ({ ...run, remoteCache }))),
     }),
   );
 
