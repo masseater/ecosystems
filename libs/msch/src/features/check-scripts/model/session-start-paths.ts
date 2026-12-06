@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { problemAtPosition } from "#/shared/lib/problem.ts";
 import type { Position, RuleName } from "#/shared/lib/problem.ts";
@@ -9,6 +9,7 @@ import { sessionStartScripts } from "./shell-scripts.ts";
 const REPOSITORY_PATH = /(?<![\w$./-])\.(?:github|claude|agents|cargo)\/[\w./-]*[\w-]/gu;
 const RULE: RuleName = "session-start-path";
 const READ_CONCURRENCY = 16;
+const FIRST = 1;
 
 interface Mention extends Position {
   readonly path: string;
@@ -16,11 +17,22 @@ interface Mention extends Position {
 
 const mentionsIn = (source: string): readonly Mention[] =>
   pipe(
-    source.split("\n"),
+    source,
+    Str.split("\n"),
     Arr.flatMap((text, index) =>
       pipe(
-        [...text.matchAll(REPOSITORY_PATH)],
-        Arr.map((match) => ({ path: match[0], line: index + 1, column: match.index + 1 })),
+        text,
+        Str.matchAll(REPOSITORY_PATH),
+        Arr.fromIterable,
+        Arr.map(([path]) => ({
+          path,
+          line: index + FIRST,
+          column: pipe(
+            Str.indexOf(path)(text),
+            Option.map((at) => at + FIRST),
+            Option.getOrElse(() => FIRST),
+          ),
+        })),
       ),
     ),
   );

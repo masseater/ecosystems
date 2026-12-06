@@ -30,13 +30,16 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
 const flagsMovedPaths = Effect.gen(function* flagsMovedPaths() {
   const findings = yield* findingsFor({
     ".claude/settings.json": SETTINGS,
-    [SESSION_START_HOOK]: [
-      "#!/bin/bash",
-      "mapfile -t packages <.github/actions/setup/linux-packages.txt",
-      "otelcol --config $CLAUDE_PROJECT_DIR/.github/linux-packages.txt",
-      'mkdir -p "$HOME/.claude/otel/x"',
-      "",
-    ].join("\n"),
+    [SESSION_START_HOOK]: Arr.join(
+      [
+        "#!/bin/bash",
+        "mapfile -t packages <.github/actions/setup/linux-packages.txt",
+        "otelcol --config $CLAUDE_PROJECT_DIR/.github/linux-packages.txt",
+        'mkdir -p "$HOME/.claude/otel/x"',
+        "",
+      ],
+      "\n",
+    ),
     ".github/linux-packages.txt": "jq\n",
   });
 
