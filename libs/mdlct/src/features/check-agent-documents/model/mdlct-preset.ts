@@ -17,7 +17,10 @@ const dialect = (): Y8Config => ({
   overrides: [{ files: ["**/skills/*/SKILL.md"], rules: turned("error")(DIALECT) }],
 });
 
-const agentConfig = (): Y8Config => ({ plugins: { agnix }, rules: { "agnix/REF-002": "off" } });
+const agentConfig = (): Y8Config => ({
+  plugins: { agnix },
+  rules: { "agnix/REF-002": "off", "agnix/AS-013": "off" },
+});
 
 export interface MdlctOptions {
   readonly agents?: AgentsMdOptions;
