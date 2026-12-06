@@ -70,12 +70,6 @@ keyed by node type, and `<type>:exit` runs after the children. The context also 
 `frontmatter`, `exists(path)` and `filesUnder(directory)` for repository files, and the nearest
 `manifest` (package.json).
 
-## markdownlint custom rules
-
-Pass existing markdownlint custom rules as `definePlugin({ markdownlintRules: [rule] })`.
-Install `markdownlint` next to y8. They run through markdownlint itself under the plugin's
-name, such as `legacy/no-here`.
-
 ## Inline comments
 
 markdownlint's comments work and stop a rule for whole lines. `y8-` comments work in place of
