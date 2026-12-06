@@ -49,7 +49,7 @@ Built-in plugins run inside the native engine, as oxlint's built-in plugins do. 
 ## Rules in TypeScript
 
 ```ts
-import { definePlugin, defineRule } from "@r_masseater/y8";
+import { definePlugin, defineRule } from "@r_masseater/y8/rules";
 
 const noTodo = defineRule({
   meta: { description: "No TODO left in the docs" },
