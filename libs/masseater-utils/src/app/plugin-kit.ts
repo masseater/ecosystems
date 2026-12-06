@@ -22,7 +22,6 @@ export type {
   ToolResult,
   ToolUse,
 } from "#/features/fit-history/index.ts";
-export { OwnerPrompt, followOwnerSwitch, sessionSwitchedOn } from "#/shared/lib/session-switch.ts";
 export { installedPlugins } from "#/shared/lib/installed-plugins.ts";
 export type { InstalledPlugin } from "#/shared/lib/installed-plugins.ts";
 export { jevBackend, placeOf, stateFor } from "#/shared/lib/jev-backend.ts";
