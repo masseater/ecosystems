@@ -1,4 +1,4 @@
-import type { Song } from "#/app/index.ts";
+import type { Song } from "@r_masseater/fumx";
 export declare const song: Song & {
   readonly title: "two five one";
   readonly samples: readonly [
