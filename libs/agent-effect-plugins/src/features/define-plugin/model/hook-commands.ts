@@ -1,0 +1,88 @@
+import { Array as Arr, Effect, Number as Num, Option, Record, String as Str, pipe } from "effect";
+
+import { HookInputs } from "#/entities/claude/index.ts";
+import type { HookEvent } from "#/entities/claude/index.ts";
+
+import type { HookData, PluginData, TriggerData } from "./definition.ts";
+import { HookOutsidePlugin } from "./errors.ts";
+
+export const INSTALL_TIMEOUT = 120;
+const HOOKS_DIR = "hooks/";
+const HOOKS_DIR_LENGTH = Str.length(HOOKS_DIR);
+
+export type EventTrigger = readonly [HookEvent, TriggerData];
+
+export const rootOf = (entry: string): string => new URL(".", entry).href;
+
+export const moduleIn = (root: string, hook: HookData): Effect.Effect<string, HookOutsidePlugin> =>
+  pipe(
+    Option.liftPredicate(hook.entry, Str.startsWith(root)),
+    Option.map(Str.slice(root.length)),
+    Effect.fromOption,
+    Effect.mapError(() => HookOutsidePlugin.make({ hook: hook.entry, root })),
+  );
+
+const triggerOf =
+  (on: HookData["on"]) =>
+  (event: HookEvent): Option.Option<EventTrigger> =>
+    pipe(
+      Option.fromUndefinedOr(on[event]),
+      Option.map((trigger: TriggerData): EventTrigger => [event, trigger]),
+    );
+
+export const triggersOf = (on: HookData["on"]): readonly EventTrigger[] =>
+  pipe(Record.keys(HookInputs), Arr.map(triggerOf(on)), Arr.getSomes);
+
+export const timeoutOf = (hook: HookData, trigger: TriggerData): Option.Option<number> =>
+  Option.firstSomeOf([
+    Option.fromUndefinedOr(trigger.timeout),
+    Option.fromUndefinedOr(hook.timeout),
+  ]);
+
+export const fromHooksDir = (module: string): string =>
+  pipe(
+    Option.liftPredicate(module, Str.startsWith(HOOKS_DIR)),
+    Option.map(Str.slice(HOOKS_DIR_LENGTH)),
+    Option.getOrElse(() => `../${module}`),
+  );
+
+const sessionStartTimeout = (timeout: Option.Option<number>): Option.Option<number> =>
+  Option.some(
+    pipe(
+      timeout,
+      Option.getOrElse(() => INSTALL_TIMEOUT),
+      Num.max(INSTALL_TIMEOUT),
+    ),
+  );
+
+export const installTimeoutOf = (
+  event: HookEvent,
+  timeout: Option.Option<number>,
+): Option.Option<number> =>
+  pipe(
+    Option.liftPredicate(event, (name) => name === "SessionStart"),
+    Option.match({ onNone: () => timeout, onSome: () => sessionStartTimeout(timeout) }),
+  );
+
+export const startsSession = (hooks: readonly HookData[]): boolean =>
+  pipe(
+    hooks,
+    Arr.some((hook) => Option.isSome(Option.fromUndefinedOr(hook.on.SessionStart))),
+  );
+
+export const installsDependencies = (plugin: PluginData): boolean =>
+  plugin.installDependencies === true;
+
+export const needsInstallOnly = (plugin: PluginData): boolean =>
+  installsDependencies(plugin) && !startsSession(plugin.hooks ?? []);
+
+export const perHook = <Built, Failure>(
+  plugin: PluginData,
+  build: (root: string, installs: boolean, hook: HookData) => Effect.Effect<Built, Failure>,
+): Effect.Effect<Built[], Failure> => {
+  const root = rootOf(plugin.entry);
+  const installs = installsDependencies(plugin);
+  return Effect.forEach(plugin.hooks ?? [], (hook) => build(root, installs, hook), {
+    concurrency: 1,
+  });
+};

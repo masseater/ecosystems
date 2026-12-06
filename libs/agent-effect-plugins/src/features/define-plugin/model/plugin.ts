@@ -1,0 +1,48 @@
+import { Effect, Option, Schema, pipe } from "effect";
+
+import type { AnyHook } from "#/entities/claude/index.ts";
+
+import { antigravityFiles } from "./antigravity-files.ts";
+import { claudeFiles } from "./claude-files.ts";
+import { PluginModuleSchema } from "./definition.ts";
+import type { PluginData } from "./definition.ts";
+import { INSTALL_DEPS_FILE, INSTALL_DEPS_SCRIPT } from "./install-deps.ts";
+import type { ManifestFields } from "./manifest.ts";
+import type { PackageFields, PluginFile } from "./plugin-file.ts";
+
+export type PluginDefinition = Readonly<{
+  entry: string;
+  hooks?: readonly AnyHook[];
+  hooksFile?: string;
+  modules?: readonly string[];
+  installDependencies?: boolean;
+  manifest?: ManifestFields;
+}>;
+
+export const definePlugin = (plugin: PluginDefinition): PluginDefinition => plugin;
+
+const installerOf = (plugin: PluginData): readonly PluginFile[] =>
+  pipe(
+    Option.liftPredicate(plugin.installDependencies === true, Boolean),
+    Option.map((): PluginFile => ({ path: INSTALL_DEPS_FILE, text: INSTALL_DEPS_SCRIPT })),
+    Option.toArray,
+  );
+
+export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
+  plugin: PluginData,
+  fields: PackageFields,
+) {
+  const claude = yield* claudeFiles(plugin, fields);
+  const antigravity = yield* antigravityFiles(plugin, fields);
+  return [...claude, ...antigravity, ...installerOf(plugin)];
+});
+
+const decodeModule = Schema.decodeUnknownEffect(PluginModuleSchema);
+
+export const moduleFiles = Effect.fn("moduleFiles")(function* moduleFiles(
+  loaded: unknown,
+  fields: PackageFields,
+) {
+  const plugin = yield* decodeModule(loaded);
+  return yield* pluginFiles(plugin.plugin, fields);
+});

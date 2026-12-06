@@ -701,7 +701,7 @@ importers:
         specifier: catalog:stack
         version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
-  libs/cc-effect-hooks:
+  libs/agent-effect-plugins:
     dependencies:
       '@r_masseater/masseater-utils':
         specifier: workspace:>=0.9.3
@@ -1234,9 +1234,9 @@ importers:
       '@pnpm/workspace.workspace-manifest-writer':
         specifier: 'catalog:'
         version: 1100.2.13
-      '@r_masseater/cc-effect-hooks':
+      '@r_masseater/agent-effect-plugins':
         specifier: workspace:>=0.1.0
-        version: link:../cc-effect-hooks
+        version: link:../agent-effect-plugins
       '@r_masseater/fu4':
         specifier: workspace:*
         version: link:../fu4
