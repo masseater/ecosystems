@@ -40,7 +40,7 @@ const NAMED_FIELDS = {
   plugins: "Plugin",
 } as const satisfies Readonly<Record<NamedField, Named["$type"]>>;
 
-const SONG_MODULE = "#/app/index.ts";
+const SONG_MODULE = "@r_masseater/fumx";
 
 const NEVER_SONG = "export declare const song: never;\n";
 
