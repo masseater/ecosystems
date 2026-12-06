@@ -9,6 +9,7 @@ import type {
   ElicitationResultHookInput,
   FileChangedHookInput,
   InstructionsLoadedHookInput,
+  InterruptHookInput,
   MessageDisplayHookInput,
   NotificationHookInput,
   PermissionDeniedHookInput,
@@ -127,6 +128,11 @@ export const HookInputs = {
     error_details: OptionalString,
     last_assistant_message: OptionalString,
   }) satisfies Decodes<StopFailureHookInput>,
+  Interrupt: event("Interrupt", {
+    source: Schema.Literals(["user", "session", "system"]),
+    reason: Schema.Literals(["stop", "permission_denied", "rewind", "other"]),
+    via: Schema.Literals(["terminal", "client"]).pipe(Schema.optionalKey),
+  }) satisfies Decodes<InterruptHookInput>,
   SubagentStart: subagentStart.annotate({
     identifier: "SubagentStartInput",
   }) satisfies Decodes<SubagentStartHookInput>,

@@ -13,6 +13,7 @@ export type {
   FileChangedHookInput,
   FileChangedHookSpecificOutput,
   InstructionsLoadedHookInput,
+  InterruptHookInput,
   MessageDisplayHookInput,
   MessageDisplayHookSpecificOutput,
   NotificationHookInput,
