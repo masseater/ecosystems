@@ -2,7 +2,7 @@ import { Array, Effect } from "effect";
 import { Miniflare } from "miniflare";
 import { expect, test } from "vite-plus/test";
 
-import { tailWorker } from "./vitest-otlp-workers.ts";
+import { tailRuntimeEnv, tailWorker } from "./vitest-otlp-workers.ts";
 import { waitForLogs, waitForSpans } from "./vitest-otlp.ts";
 
 const APP = `export default {
@@ -18,6 +18,7 @@ const withMiniflare = Effect.acquireRelease(
     Effect.map(
       (tail) =>
         new Miniflare({
+          unsafeRuntimeEnv: tailRuntimeEnv,
           workers: [
             {
               name: "app",

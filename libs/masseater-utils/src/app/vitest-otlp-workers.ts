@@ -26,6 +26,8 @@ export interface TailWorkerOptions {
   readonly serviceName?: string;
 }
 
+export const tailRuntimeEnv: Record<string, string> = { OTEL_EXPORTER_OTLP_ENDPOINT: "" };
+
 const DEFAULT_NAME = "vitest-otlp-tail";
 const DEFAULT_SERVICE_NAME = "worker";
 const DEFAULT_COMPATIBILITY_DATE = "2026-07-01";
