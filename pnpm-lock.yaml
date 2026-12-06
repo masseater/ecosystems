@@ -342,9 +342,6 @@ catalogs:
     '@textlint/kernel':
       specifier: 16.1.4
       version: 16.1.4
-    '@textlint/textlint-plugin-markdown':
-      specifier: 16.1.4
-      version: 16.1.4
     '@textlint/types':
       specifier: 16.1.4
       version: 16.1.4
@@ -1273,9 +1270,6 @@ importers:
       '@textlint-ja/textlint-rule-preset-ai-writing':
         specifier: 'catalog:'
         version: 1.7.2
-      '@textlint/textlint-plugin-markdown':
-        specifier: 'catalog:'
-        version: 16.1.4
       '@textlint/types':
         specifier: 'catalog:'
         version: 16.1.4
