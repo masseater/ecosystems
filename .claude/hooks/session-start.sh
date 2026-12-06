@@ -13,7 +13,7 @@ if ! vp env --help >/dev/null 2>&1; then
 fi
 
 cd "$CLAUDE_PROJECT_DIR"
-mapfile -t linux_packages <.github/actions/setup/linux-packages.txt
+mapfile -t linux_packages <.github/linux-packages.txt
 if ! dpkg -s "${linux_packages[@]}" >/dev/null 2>&1; then
   apt-get update -qq >&2
   apt-get install -y -qq "${linux_packages[@]}" >&2
@@ -31,7 +31,7 @@ fi
 
 settings="$HOME/.claude/settings.json"
 [ -s "$settings" ] || echo "{}" >"$settings"
-collector="pgrep -x otelcol >/dev/null || [ -z \"\${CLAUDE_CODE_REMOTE_SESSION_ID:-}\" ] || { export OTEL_FILES=\"\$HOME/.claude/otel/\$CLAUDE_CODE_REMOTE_SESSION_ID\"; mkdir -p \"\$OTEL_FILES\"; setsid $CLAUDE_PROJECT_DIR/node_modules/.bin/otelcol --config $CLAUDE_PROJECT_DIR/.github/actions/setup/otelcol.yaml >\"\$OTEL_FILES/collector.log\" 2>&1 </dev/null & }"
+collector="pgrep -x otelcol >/dev/null || [ -z \"\${CLAUDE_CODE_REMOTE_SESSION_ID:-}\" ] || { export OTEL_FILES=\"\$HOME/.claude/otel/\$CLAUDE_CODE_REMOTE_SESSION_ID\"; mkdir -p \"\$OTEL_FILES\"; setsid $CLAUDE_PROJECT_DIR/node_modules/.bin/otelcol --config $CLAUDE_PROJECT_DIR/.github/shared-actions/setup/otelcol.yaml >\"\$OTEL_FILES/collector.log\" 2>&1 </dev/null & }"
 keep="[ -d /mnt/project-files ] && [ -n \"\${CLAUDE_CODE_REMOTE_SESSION_ID:-}\" ] && mkdir -p /mnt/project-files/telemetry/claude-code/\$CLAUDE_CODE_REMOTE_SESSION_ID/ && cp \$HOME/.claude/otel/\$CLAUDE_CODE_REMOTE_SESSION_ID/*.jsonl /mnt/project-files/telemetry/claude-code/\$CLAUDE_CODE_REMOTE_SESSION_ID/ || true"
 jq --arg start "$collector" --arg stop "$keep" '
   def own($event; $command): [.hooks[$event] // [] | .[] | select((.hooks[0].command // "") | test("otelcol|telemetry/claude-code") | not)] + [{hooks: [{type: "command", command: $command}]}];
