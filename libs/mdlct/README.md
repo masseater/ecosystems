@@ -19,6 +19,7 @@ export default defineConfig({ y8: { extends: [recommended(), mdlct()] } });
 - A skill points to another skill only as `<skill:package#skill>`, where `package` is the name of the Claude Code plugin or npm package that holds the skill. The skill must exist in the repository or under `node_modules/<package>/skills/`.
 - Skills that must be read first and the sources whose content was taken in each go under one fixed level-2 heading.
 - Relative links point to files that exist. A link to a file on GitHub is pinned to a full commit SHA, and a link to any other web page is an archived copy on `web.archive.org`.
+- The skill references and the links follow these rules in every Markdown file of a skill, the files it bundles as well as `SKILL.md`, and those files name other skills only through `<skill:package#skill>`.
 
 The examples in `fixtures/` are the specification: each directory is a small repository, and its `expected.json` lists every problem the preset reports for it.
 

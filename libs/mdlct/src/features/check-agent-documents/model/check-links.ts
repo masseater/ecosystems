@@ -55,7 +55,7 @@ const checkRelative = (place: Place, url: string): readonly Finding[] => {
   return Match.value(path).pipe(
     Match.when("", () => NONE),
     Match.when(Str.startsWith(SEPARATOR), () => [
-      place.report("absolute-path", `"${url}" must be a path relative to SKILL.md.`),
+      place.report("absolute-path", `"${url}" must be a path relative to this file.`),
     ]),
     Match.orElse(() => NONE),
   );

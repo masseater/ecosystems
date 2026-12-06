@@ -57,7 +57,10 @@ export const skillMd = (options: SkillMdOptions = {}): Y8Config => ({
   overrides: [
     {
       files: ["**/skills/*/**/*.md"],
-      rules: { [`${SKILL.plugin}/no-time-sensitive`]: "error" },
+      rules: {
+        [`${SKILL.plugin}/no-time-sensitive`]: "error",
+        ...option("no-skill-names", skillNameOptions(options.skillNames ?? {})),
+      },
     },
     {
       files: ["**/skills/*/SKILL.md"],
