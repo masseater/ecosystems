@@ -1,3 +1,5 @@
+import type { Report } from "@r_masseater/y8/rules";
+
 /** @internal */
 export type RuleId =
   | "frontmatter"
@@ -11,9 +13,6 @@ export type RuleId =
   | "unarchived-url";
 
 /** @internal */
-export interface Finding {
+export interface Finding extends Report {
   readonly rule: RuleId;
-  readonly file: string;
-  readonly line: number;
-  readonly message: string;
 }

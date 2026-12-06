@@ -1,9 +1,17 @@
 import { SKILL_FILE, defineRule, directoryOf } from "@r_masseater/y8/rules";
 import type { Rule, RuleContext } from "@r_masseater/y8/rules";
-import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Option,
+  Predicate,
+  Record as Rec,
+  String as Str,
+  Struct,
+  pipe,
+} from "effect";
 
-import { keyOf, readSkillDocument } from "#/entities/skill/index.ts";
-import type { SkillFile, SkillIndex, SkillReference } from "#/entities/skill/index.ts";
+import { keyOf } from "#/entities/skill/index.ts";
+import type { SkillIndex, SkillReference } from "#/entities/skill/index.ts";
 
 import { checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
@@ -58,31 +66,22 @@ const indexOf = (context: RuleContext): SkillIndex => {
   };
 };
 
-const skillOf = (context: RuleContext): Option.Option<SkillFile> =>
-  Option.map(nameOf(context, context.filename), (owner) => ({
-    file: context.filename,
-    directory: pipe(
-      Str.split(SEPARATOR)(directoryOf(context.filename)),
-      Arr.last,
-      Option.getOrElse(() => ROOT),
-    ),
-    package: owner,
-    text: context.text,
-  }));
+const directoryNameOf = (context: RuleContext): string =>
+  pipe(
+    Str.split(SEPARATOR)(directoryOf(context.filename)),
+    Arr.last,
+    Option.getOrElse(() => ROOT),
+  );
 
 const findingsOf = (context: RuleContext): readonly Finding[] =>
-  pipe(
-    skillOf(context),
-    Option.map((skill) => {
-      const document = readSkillDocument(skill.text);
-      return [
-        ...checkFrontmatter(skill, document),
-        ...checkHeadings(skill, document),
-        ...checkLinks(skill, document, indexOf(context)),
-      ];
-    }),
-    Option.getOrElse((): readonly Finding[] => []),
-  );
+  Option.match(nameOf(context, context.filename), {
+    onNone: (): readonly Finding[] => [],
+    onSome: () => [
+      ...checkFrontmatter(context, directoryNameOf(context)),
+      ...checkHeadings(context),
+      ...checkLinks(context, indexOf(context)),
+    ],
+  });
 
 const found = new WeakMap<object, readonly Finding[]>();
 
@@ -96,7 +95,7 @@ const dialectRule = (id: RuleId, description: string): Rule =>
           findings,
           Arr.filter((each) => each.rule === id),
         )) {
-          context.report({ line: finding.line, message: finding.message });
+          context.report(Struct.omit(finding, ["rule"]));
         }
       },
     }),

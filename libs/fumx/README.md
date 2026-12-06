@@ -59,7 +59,7 @@ vp exec fumx lint                # every .fumx file git tracks, or the paths giv
 vp exec fumx language-server --stdio
 ```
 
-`fumx report` lets a reader that cannot listen to the song check what was written. `fumx convert` reads the written `.fumx` back, compares it with the events of the MIDI file or the Live Set arrangement, and fails if even one differs. `midiToFumx` of `@r_masseater/fumx/convert-midi` and `alsToFumx` of `@r_masseater/fumx/convert-als` do the same from code.
+`fumx report` lets a reader that cannot listen to the song check what was written. `fumx convert` reads the written `.fumx` back, compares it with the events of the MIDI file or the Live Set arrangement, and fails if even one differs.
 
 ## Lint
 

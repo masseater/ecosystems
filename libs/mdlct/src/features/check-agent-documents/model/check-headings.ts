@@ -1,63 +1,75 @@
+import {
+  descendants,
+  destinationOf,
+  headingsOf,
+  sectionLevel,
+  sectionsOf,
+} from "@r_masseater/y8/rules";
+import type { Heading, RuleContext, Section } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
-import type { Heading } from "mdast";
-import { toString } from "mdast-util-to-string";
-import { visit } from "unist-util-visit";
 
-import { PREREQUISITES, isTitled, lineOf, prerequisitesOf } from "#/entities/skill/index.ts";
-import type { SkillDocument, SkillFile } from "#/entities/skill/index.ts";
+import { PREREQUISITES, isSkillUrl } from "#/entities/skill/index.ts";
 
 import type { Finding } from "./finding.ts";
 
 const NONE: readonly Finding[] = [];
 
-interface Section {
+interface FixedSection {
   readonly title: string;
   readonly words: readonly string[];
 }
 
-const SECTIONS: readonly Section[] = [
+const SECTIONS: readonly FixedSection[] = [
   { title: PREREQUISITES, words: [PREREQUISITES, "prerequisite"] },
   { title: "出典", words: ["出典"] },
 ];
 
-const resembles = (heading: Heading, section: Section): boolean => {
-  const text = Str.toLowerCase(toString(heading));
+const isTitled = (heading: Heading, title: string): boolean =>
+  heading.level === sectionLevel && Str.trim(heading.text) === title;
+
+const resembles = (heading: Heading, section: FixedSection): boolean => {
+  const text = Str.toLowerCase(heading.text);
   return pipe(
     section.words,
     Arr.some((word) => Str.includes(word)(text)),
   );
 };
 
-const checkHeading =
-  (skill: SkillFile, document: SkillDocument) =>
-  (heading: Heading): readonly Finding[] =>
-    pipe(
-      SECTIONS,
-      Arr.findFirst((section) => resembles(heading, section) && !isTitled(heading, section.title)),
-      Option.match({
-        onNone: () => NONE,
-        onSome: (section) => [
-          {
-            rule: "heading-form",
-            file: skill.file,
-            line: lineOf(document, heading),
-            message: `Write this heading exactly as "## ${section.title}".`,
-          },
-        ],
-      }),
-    );
-
-const checkPrerequisites = (skill: SkillFile, document: SkillDocument): readonly Finding[] =>
+const checkHeading = (heading: Heading): readonly Finding[] =>
   pipe(
-    prerequisitesOf(document),
-    Option.filter((section) => Arr.isReadonlyArrayEmpty(section.urls)),
+    SECTIONS,
+    Arr.findFirst((section) => resembles(heading, section) && !isTitled(heading, section.title)),
+    Option.match({
+      onNone: () => NONE,
+      onSome: (section) => [
+        {
+          rule: "heading-form",
+          node: heading.node,
+          message: `Write this heading exactly as "## ${section.title}".`,
+        },
+      ],
+    }),
+  );
+
+const listsSkill = (section: Section): boolean =>
+  pipe(
+    section.blocks,
+    Arr.flatMap(descendants),
+    Arr.filter((node) => node.type === "link"),
+    Arr.some((node) => pipe(destinationOf(node), Option.exists(isSkillUrl))),
+  );
+
+const checkPrerequisites = (context: RuleContext): readonly Finding[] =>
+  pipe(
+    sectionsOf(context),
+    Arr.findFirst((section) => isTitled(section.heading, PREREQUISITES)),
+    Option.filter((section) => !listsSkill(section)),
     Option.match({
       onNone: () => NONE,
       onSome: ({ heading }) => [
         {
           rule: "empty-prerequisites",
-          file: skill.file,
-          line: lineOf(document, heading),
+          node: heading.node,
           message: "## 前提 must list at least one <skill:package#skill>.",
         },
       ],
@@ -65,13 +77,7 @@ const checkPrerequisites = (skill: SkillFile, document: SkillDocument): readonly
   );
 
 /** @internal */
-export const checkHeadings = (skill: SkillFile, document: SkillDocument): readonly Finding[] => {
-  const headings: Heading[] = [];
-  visit(document.tree, "heading", (heading) => {
-    headings.push(heading);
-  });
-  return [
-    ...pipe(headings, Arr.flatMap(checkHeading(skill, document))),
-    ...checkPrerequisites(skill, document),
-  ];
-};
+export const checkHeadings = (context: RuleContext): readonly Finding[] => [
+  ...pipe(headingsOf(context), Arr.flatMap(checkHeading)),
+  ...checkPrerequisites(context),
+];

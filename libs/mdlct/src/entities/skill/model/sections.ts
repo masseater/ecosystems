@@ -12,8 +12,7 @@ const NEXT_NODE = 1;
 /** @internal */
 export const PREREQUISITES = "前提";
 
-/** @internal */
-export const isTitled = (heading: Heading, title: string): boolean =>
+const isTitled = (heading: Heading, title: string): boolean =>
   heading.depth === SECTION_DEPTH && Str.trim(toString(heading)) === title;
 
 const isSectionEnd = (node: RootContent): boolean =>

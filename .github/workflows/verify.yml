@@ -69,7 +69,7 @@ jobs:
           cache: "true"
           session-path: "false"
           tools: ""
-          rust-cache: "true"
+          rust-cache: "false"
           sccache: "false"
           telemetry: "false"
       - id: plan

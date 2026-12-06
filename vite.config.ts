@@ -123,7 +123,4 @@ export default defineConfig({
       skills: ["shadcn"],
     },
   },
-  msch: {
-    workspaceAgentsMd: true,
-  },
 });
