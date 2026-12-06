@@ -6,14 +6,14 @@ import { Argument, Command, Flag } from "effect/cli";
 
 import { alsToFumx } from "#/features/convert-als/index.ts";
 
+import { genreFileOf } from "./presets/features/build-style-table/index.ts";
+import BACH_TABLE from "./presets/features/check-style/data/bach-chorales.json" with { type: "json" };
 import {
-  BACH_TABLE,
   DEFAULT_LIMITS,
-  StyleTableSchema,
   habitsOf,
   styleSongFromText,
-} from "./habits.ts";
-import { genreFileOf } from "./presets/features/build-style-table/index.ts";
+} from "./presets/features/find-habits/index.ts";
+import { StyleTableSchema } from "./presets/shared/lib/style-table.ts";
 
 const INDENT = 2;
 

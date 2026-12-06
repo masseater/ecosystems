@@ -5,9 +5,9 @@ import { Array as Arr, Effect, pipe } from "effect";
 import { lintText } from "#/app/run-lint.ts";
 import type { LintConfig } from "#/features/check-songs/index.ts";
 
-import { mixHabitsOf, styleSongFromText } from "./habits.ts";
 import { styleRules } from "./presets.ts";
 import type { StyleRules } from "./presets.ts";
+import { mixHabitsOf, styleSongFromText } from "./presets/features/find-habits/index.ts";
 
 const PATH = "/song.fumx";
 

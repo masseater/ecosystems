@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/fumx",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Everything for .fumx songs: read a song as a typed value, analyze its keys and chords, import it from TypeScript with Vite, edit it with a language server, convert MIDI and Ableton Live Sets with a check against the original, and lint musical rules such as notes outside the key, part ranges and parallel fifths from vite.config.ts.",
   "keywords": [
     "fumx",
@@ -47,11 +47,8 @@
   "exports": {
     ".": "./src/app/index.ts",
     "./analysis": "./src/app/analysis.ts",
-    "./convert-als": "./src/features/convert-als/index.ts",
-    "./convert-midi": "./src/features/convert-midi/index.ts",
     "./lint": "./src/app/lint.ts",
     "./presets": "./src/app/presets.ts",
-    "./habits": "./src/app/habits.ts",
     "./vite": "./src/app/vite.ts",
     "./mapper": "./src/app/mapper.ts",
     "./package.json": "./package.json"
@@ -63,11 +60,8 @@
     "exports": {
       ".": "./dist/index.mjs",
       "./analysis": "./dist/analysis.mjs",
-      "./convert-als": "./dist/convert-als.mjs",
-      "./convert-midi": "./dist/convert-midi.mjs",
       "./lint": "./dist/lint.mjs",
       "./presets": "./dist/presets.mjs",
-      "./habits": "./dist/habits.mjs",
       "./vite": "./dist/vite.mjs",
       "./mapper": "./dist/mapper.mjs",
       "./package.json": "./package.json"
