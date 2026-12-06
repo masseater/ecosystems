@@ -85,11 +85,11 @@ Weaver must be on `PATH` unless `weaver` names it.
 
 `tailWorker()` from `@r_masseater/masseater-utils/vitest-otlp/workers` bundles a tail worker.
 It forwards a Worker's traces and logs to the receiver.
-Add it to Miniflare's `workers` and list its name in the traced Worker's `streamingTails`.
+Add it to Miniflare's `workers`, list its name in the traced Worker's `streamingTails`, and pass `tailRuntimeEnv` as `unsafeRuntimeEnv` so that workerd does not also export its own spans to the receiver.
 
 ```ts
 import { waitForSpans } from "@r_masseater/masseater-utils/vitest-otlp";
-import { tailWorker } from "@r_masseater/masseater-utils/vitest-otlp/workers";
+import { tailRuntimeEnv, tailWorker } from "@r_masseater/masseater-utils/vitest-otlp/workers";
 import { Effect } from "effect";
 import { Miniflare } from "miniflare";
 import { test } from "vite-plus/test";
@@ -98,6 +98,7 @@ test("caching writes to KV", () =>
   Effect.gen(function* () {
     const tail = yield* tailWorker({ serviceName: "app" });
     const miniflare = new Miniflare({
+      unsafeRuntimeEnv: tailRuntimeEnv,
       workers: [
         {
           name: "app",

@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 
 import { receivedLogs, waitForLogs, waitForSpans } from "@r_masseater/masseater-utils/vitest-otlp";
 import type { ReceivedLogRecord, ReceivedSpan } from "@r_masseater/masseater-utils/vitest-otlp";
-import { tailWorker } from "@r_masseater/masseater-utils/vitest-otlp/workers";
+import { tailRuntimeEnv, tailWorker } from "@r_masseater/masseater-utils/vitest-otlp/workers";
 import { Array, Effect, Option, Predicate, String, pipe } from "effect";
 import type { Cause } from "effect";
 import { Miniflare } from "miniflare";
@@ -52,6 +52,7 @@ export const withMiniflare = Effect.acquireRelease(
     Effect.map(
       ([script, tail]) =>
         new Miniflare({
+          unsafeRuntimeEnv: tailRuntimeEnv,
           workers: [
             {
               name: "app",
