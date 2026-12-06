@@ -6,10 +6,10 @@ import { Array as Arr, pipe } from "effect";
 import { textlintFilters, textlintPresets } from "#/features/define-lint-preset/index.ts";
 import { exempt } from "#/shared/config/index.ts";
 
-type TextlintSection = NonNullable<ToolSections["textlint"]>;
+export type TextlintSection = NonNullable<ToolSections["textlint"]>;
 type Source = NonNullable<TextlintSection["sources"]>[number];
 
-type Style = "である" | "ですます";
+export type Style = "である" | "ですます";
 
 export interface TextSource {
   readonly files: readonly string[];
