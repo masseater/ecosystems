@@ -11,8 +11,9 @@ const RULE: RuleName = "session-start-path";
 const READ_CONCURRENCY = 16;
 const FIRST = 1;
 
-interface Mention extends Position {
+interface Mention {
   readonly path: string;
+  readonly at: Position;
 }
 
 const mentionsIn = (source: string): readonly Mention[] =>
@@ -26,12 +27,14 @@ const mentionsIn = (source: string): readonly Mention[] =>
         Arr.fromIterable,
         Arr.map(([path]) => ({
           path,
-          line: index + FIRST,
-          column: pipe(
-            Str.indexOf(path)(text),
-            Option.map((at) => at + FIRST),
-            Option.getOrElse(() => FIRST),
-          ),
+          at: {
+            line: index + FIRST,
+            column: pipe(
+              Str.indexOf(path)(text),
+              Option.map((offset) => offset + FIRST),
+              Option.getOrElse(() => FIRST),
+            ),
+          },
         })),
       ),
     ),
@@ -59,10 +62,10 @@ export const checkSessionStartPaths = Effect.fn("checkSessionStartPaths")(
         );
         return pipe(
           missing,
-          Arr.map(({ path, line, column }) =>
+          Arr.map(({ path, at }) =>
             problemAtPosition(RULE)(
               file,
-              { line, column },
+              at,
               `names ${path}, which is not in the repository. The SessionStart hook stops at this line when a container is built, so later steps never run. Point it at the file's current path.`,
             ),
           ),
