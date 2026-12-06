@@ -187,19 +187,27 @@ allowBuilds:
   protobufjs: false
   "@bufbuild/buf": true
 permissions:
+  "@r_masseater/cc-effect-hooks":
+    skills: true
   "@r_masseater/fu4":
     skills: true
   "@r_masseater/fumx":
     skills: true
   "@r_masseater/h56m":
     skills: true
+  "@r_masseater/intent-book":
+    skills: true
   "@r_masseater/masseater-utils":
+    skills: true
+  "@r_masseater/mdlct":
     skills: true
   "@r_masseater/msch":
     skills: true
   "@r_masseater/oxlint-plugin-decision":
     skills: true
   "@r_masseater/oxlint-typed-rules":
+    skills: true
+  "@r_masseater/tako":
     skills: true
   "@r_masseater/textlint-rule-preset-ja":
     skills: true
