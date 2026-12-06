@@ -32,7 +32,7 @@ jobs:
           cache: "true"
           session-path: "false"
           tools: ""
-          rust-cache: "true"
+          rust-cache: "false"
           sccache: "false"
           telemetry: "false"
       - run: vp exec msch publish dispatch main
