@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import type { AgentQuery } from "@r_masseater/masseater-utils/agent-query";
+import type { AgentQuery } from "@r_masseater/node-repo/agent-query";
 import { Array as Arr, Deferred, Effect, Exit, Fiber, Ref, String as Str } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vite-plus/test";
