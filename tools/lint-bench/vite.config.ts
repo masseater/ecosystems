@@ -120,6 +120,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    isolate: false,
   },
   tools,
 });
