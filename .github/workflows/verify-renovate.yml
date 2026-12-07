@@ -27,7 +27,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - uses: $/.github/shared-actions/setup
+      - id: setup
+        uses: $/.github/shared-actions/setup
         with:
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
           save: "false"
@@ -42,7 +43,8 @@ jobs:
           path: node_modules/.vite/task-cache
           key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
           restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
-      - env:
+      - working-directory: ${{ steps.setup.outputs.root }}
+        env:
           GH_TOKEN: ${{ github.token }}
           VPA_BASE: HEAD^1
         run: vp run verify
