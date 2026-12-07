@@ -45,7 +45,6 @@ const filtersOf = (properNouns: readonly string[]): Readonly<Record<string, obje
 const SENTENCE_LENGTH = 120;
 const KANJI_RUN = 6;
 const PUBLIC_LINES = [
-  String.raw`\bCF_BEACON_TOKEN = "[0-9a-f]{32}"`,
   String.raw`\b\w*DISCORD_\w*ID = "[0-9]{17,20}"`,
   String.raw`untrusted comment: minisign public key: [0-9A-F]{16}`,
 ];

@@ -76,6 +76,7 @@ catalog:
   eslint-plugin-react-hooks: 7.1.1
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   eslint-plugin-baseline-js: 0.7.7
+  eslint-plugin-jsdoc: 65.7.4
   "@html-eslint/eslint-plugin-react": 0.69.0
   "@commitlint/config-conventional": 21.3.0
   "@tanstack/intent": 0.5.6
@@ -305,6 +306,7 @@ minimumReleaseAgeExclude:
   - "@fallow-cli/win32-x64-msvc@3.54.0"
   - fallow-type-aware@3.54.0
   - fallow@3.54.0
+  - eslint-plugin-jsdoc@65.7.4
 
 cargo:
   enabled: true

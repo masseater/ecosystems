@@ -45,8 +45,17 @@ const jsPlugins = [
   { name: "baseline-js", specifier: resolved("@r_masseater/msch/baseline-rules") },
   { name: "@html-eslint/react", specifier: resolved("@html-eslint/eslint-plugin-react") },
   { name: "eslint-js", specifier: resolved("oxlint-plugin-eslint") },
+  { name: "jsdoc-js", specifier: resolved("eslint-plugin-jsdoc") },
   { name: decisionPluginName, specifier: resolved("@r_masseater/msch/decision-rules") },
   { name: "msch-lint", specifier: resolved("@r_masseater/msch/lint-rules") },
+];
+
+const DOCUMENTED_DEFINITIONS = [
+  "Program > VariableDeclaration",
+  "Program > ExportNamedDeclaration > VariableDeclaration",
+  "TSInterfaceDeclaration",
+  "TSTypeAliasDeclaration",
+  "TSEnumDeclaration",
 ];
 
 const rules = {
@@ -108,6 +117,12 @@ const rules = {
   "eslint/one-var": ["error", "never"],
   "unicorn/relative-url-style": ["error", "always"],
   "eslint/id-length": ["error", { exceptions: ["x", "y"] }],
+  "jsdoc-js/require-jsdoc": ["error", { publicOnly: false, contexts: DOCUMENTED_DEFINITIONS }],
+  "jsdoc-js/require-description": [
+    "error",
+    { contexts: [...DOCUMENTED_DEFINITIONS, "FunctionDeclaration"] },
+  ],
+  "jsdoc-js/informative-docs": "error",
   "jsdoc/check-tag-names": ["error", { definedTags: ["msch", "stability"] }],
   "jsdoc/require-param": ["error", { exemptedBy: ["inheritdoc", "internal", "msch", "stability"] }],
   "jsdoc/require-returns": [

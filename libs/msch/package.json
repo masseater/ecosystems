@@ -104,6 +104,7 @@
     "dockerfile-ast": "catalog:",
     "domhandler": "catalog:",
     "eslint-plugin-baseline-js": "catalog:",
+    "eslint-plugin-jsdoc": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
     "htmlparser2": "catalog:",
     "modern-web-guidance": "catalog:",

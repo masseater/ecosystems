@@ -38,6 +38,7 @@ const DEFAULTS: LibraryPack = {
   sourcemap: true,
   dts: { generator: "tsrs" },
   publint: { strict: true },
+  inputOptions: { experimental: { attachDebugInfo: "none" } },
 };
 
 const matches =

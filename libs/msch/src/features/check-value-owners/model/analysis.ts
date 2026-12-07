@@ -7,7 +7,7 @@ import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";
 import type { FileFacts } from "./free-literals.ts";
 import { outsideNameProblemsIn } from "./outside-names.ts";
-import { ownerDeclarationsIn } from "./owners.ts";
+import { ownerDeclarationsIn, untaggedConstantsIn } from "./owners.ts";
 import type { Owner } from "./owners.ts";
 import { shapeProblemsIn } from "./shapes.ts";
 import { sitesOutside } from "./sites.ts";
@@ -54,6 +54,7 @@ const fileChecksOf = (
     shapes: project.library.shapes,
   }),
   outsideNameProblemsIn(project),
+  untaggedConstantsIn(project.checker),
   ...pipe(
     sourceChecks,
     Arr.map((check) => check(project.checker)),

@@ -8,6 +8,7 @@ import {
   isVariableDeclaration,
   isVariableDeclarationList,
   isVariableStatement,
+  SignatureKind,
   SyntaxKind,
 } from "#/shared/lib/compiler.ts";
 import type {
@@ -20,14 +21,14 @@ import type {
   VariableDeclarationList,
 } from "#/shared/lib/compiler.ts";
 import { problemAt } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
+import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { columnOf, descendantsOf, lineOf } from "#/shared/lib/syntax.ts";
 import { TOOL_NAME } from "#/shared/lib/tool-name.ts";
-import { finiteValuesOf, formatValues, literalValuesOf, sameValues } from "#/shared/lib/values.ts";
+import { finiteValuesOf, literalValuesOf } from "#/shared/lib/values.ts";
 import type { Value } from "#/shared/lib/values.ts";
 import type { Project } from "#/shared/project/index.ts";
 
-export interface Owner {
+export interface Concept {
   readonly conceptId: string;
   readonly key: string;
   readonly name: string;
@@ -35,10 +36,14 @@ export interface Owner {
   readonly line: number;
   readonly column: number;
   readonly packageName: Option.Option<string>;
+}
+
+export interface Owner extends Concept {
   readonly values: readonly Value[];
 }
 
 export interface OwnerScan {
+  readonly concepts: readonly Concept[];
   readonly owners: readonly Owner[];
   readonly problems: readonly Problem[];
 }
@@ -49,6 +54,7 @@ interface Annotated {
 }
 
 export const OWNER_TAG = TOOL_NAME;
+export const CONCEPT_TAG_RULE: RuleName = "concept-tag";
 const FIRST_OWNER_COUNT = 1;
 
 export const ownerKeyOf = (declaration: Declaration): Option.Option<string> => {
@@ -87,8 +93,18 @@ const isConstList = (list: VariableDeclarationList): boolean =>
 const isModuleStatementList = (list: VariableDeclarationList): boolean =>
   isVariableStatement(list.parent) && isSourceFile(list.parent.parent);
 
+const isAmbientStatement = ({ parent }: VariableDeclarationList): boolean =>
+  isVariableStatement(parent) &&
+  pipe(
+    Arr.fromIterable(parent.modifiers ?? []),
+    Arr.some((modifier) => modifier.kind === SyntaxKind.DeclareKeyword),
+  );
+
 const isModuleConstList = (node: Node): node is VariableDeclarationList =>
-  isVariableDeclarationList(node) && isModuleStatementList(node) && isConstList(node);
+  isVariableDeclarationList(node) &&
+  isModuleStatementList(node) &&
+  isConstList(node) &&
+  !isAmbientStatement(node);
 
 const isModuleConst = (node: Node): node is VariableDeclaration =>
   isVariableDeclaration(node) && isIdentifier(node.name) && isModuleConstList(node.parent);
@@ -113,47 +129,47 @@ const ownerValuesOf =
 const annotationProblem = (message: string): ((node: Node) => Problem) =>
   problemAt({ rule: "owner-annotation", message });
 
-const scanned = (owners: readonly Owner[], problems: readonly Problem[]): OwnerScan => ({
-  owners,
-  problems,
-});
+const NOTHING_SCANNED: OwnerScan = { concepts: [], owners: [], problems: [] };
+
+const failed = (problem: Problem): OwnerScan => ({ ...NOTHING_SCANNED, problems: [problem] });
+
+const conceptOf =
+  (project: Project) =>
+  (node: VariableDeclaration, conceptId: string, key: string): Concept => ({
+    conceptId,
+    key,
+    name: node.name.getText(),
+    file: node.getSourceFile().fileName,
+    line: lineOf(node),
+    column: columnOf(node),
+    packageName: project.packageName,
+  });
 
 const ownerOf =
   (project: Project) =>
   (annotated: Annotated): OwnerScan => {
     const { node, conceptId } = annotated;
     if (!isModuleConst(node)) {
-      return scanned(
-        [],
-        [annotationProblem(`@${OWNER_TAG} registers an owner only on a module-scope const.`)(node)],
+      return failed(
+        annotationProblem(`@${OWNER_TAG} registers a concept only on a module-scope const.`)(node),
       );
     }
     if (conceptId === "") {
-      return scanned([], [annotationProblem(`@${OWNER_TAG} needs a concept id.`)(node)]);
+      return failed(annotationProblem(`@${OWNER_TAG} needs a concept id.`)(node));
     }
-    const values = ownerValuesOf(project.checker)(node);
-    return Option.match(Option.all([values, ownerKeyOf(node)]), {
-      onNone: () =>
-        scanned(
-          [],
-          [annotationProblem(`The owner of ${conceptId} holds no finite value set.`)(node)],
-        ),
-      onSome: ([ownedValues, key]) =>
-        scanned(
-          [
-            {
-              conceptId,
-              key,
-              name: node.name.getText(),
-              file: node.getSourceFile().fileName,
-              line: lineOf(node),
-              column: columnOf(node),
-              packageName: project.packageName,
-              values: ownedValues,
-            },
-          ],
-          [],
-        ),
+    return Option.match(ownerKeyOf(node), {
+      onNone: () => NOTHING_SCANNED,
+      onSome: (key) => {
+        const concept = conceptOf(project)(node, conceptId, key);
+        return {
+          concepts: [concept],
+          owners: pipe(
+            ownerValuesOf(project.checker)(node),
+            Option.match({ onNone: () => [], onSome: (values) => [{ ...concept, values }] }),
+          ),
+          problems: [],
+        };
+      },
     });
   };
 
@@ -164,49 +180,62 @@ const annotatedIn = (sourceFile: SourceFile): readonly Annotated[] =>
     Arr.flatMap((node) => annotationsOf(node)),
   );
 
-const ownerProblem =
+const conceptProblem =
   (message: string) =>
-  (owner: Owner): Problem => ({
-    file: owner.file,
-    line: owner.line,
-    column: owner.column,
+  (concept: Concept): Problem => ({
+    file: concept.file,
+    line: concept.line,
+    column: concept.column,
     rule: "owner-annotation",
     message,
   });
 
-const conflictProblems = (owners: readonly Owner[]): readonly Problem[] =>
+const conflictProblems = (concepts: readonly Concept[]): readonly Problem[] =>
   pipe(
-    owners,
-    Arr.flatMap((owner, index) => {
-      const earlier = Arr.take(owners, index);
-      const sameConcept = pipe(
-        earlier,
-        Arr.filter((other) => other.conceptId === owner.conceptId),
-      );
-      const sameSet = pipe(
-        earlier,
-        Arr.filter(
-          (other) => other.conceptId !== owner.conceptId && sameValues(other.values, owner.values),
+    concepts,
+    Arr.flatMap((concept, index) =>
+      pipe(
+        Arr.take(concepts, index),
+        Arr.filter((other) => other.conceptId === concept.conceptId),
+        Arr.take(FIRST_OWNER_COUNT),
+        Arr.map(() =>
+          conceptProblem(`The concept ${concept.conceptId} is already defined.`)(concept),
         ),
-      );
-      return [
-        ...pipe(
-          Arr.take(sameConcept, FIRST_OWNER_COUNT),
-          Arr.map(() =>
-            ownerProblem(`The concept ${owner.conceptId} already has an owner.`)(owner),
-          ),
-        ),
-        ...pipe(
-          Arr.take(sameSet, FIRST_OWNER_COUNT),
-          Arr.map((other) =>
-            ownerProblem(
-              `The values ${formatValues(owner.values)} are already owned by ${other.conceptId}.`,
-            )(owner),
-          ),
-        ),
-      ];
-    }),
+      ),
+    ),
   );
+
+const isCallable =
+  (checker: Checker) =>
+  (type: Type): boolean =>
+    Arr.isReadonlyArrayNonEmpty(checker.getSignaturesOfType(type, SignatureKind.Call)) ||
+    Arr.isReadonlyArrayNonEmpty(checker.getSignaturesOfType(type, SignatureKind.Construct));
+
+const holdsValue =
+  (checker: Checker) =>
+  (declaration: VariableDeclaration): boolean =>
+    !isCallable(checker)(checker.getTypeAtLocation(declaration.name));
+
+const isUntagged = (declaration: VariableDeclaration): boolean =>
+  Arr.isReadonlyArrayEmpty(annotationsOf(declaration));
+
+export const untaggedConstantsIn =
+  (checker: Checker) =>
+  (sourceFile: SourceFile): readonly Problem[] =>
+    pipe(
+      sourceFile.statements,
+      Arr.fromIterable,
+      Arr.filter((statement) => isVariableStatement(statement)),
+      Arr.flatMap((statement) => Arr.fromIterable(statement.declarationList.declarations)),
+      Arr.filter((declaration) => isModuleConst(declaration)),
+      Arr.filter((declaration) => isUntagged(declaration) && holdsValue(checker)(declaration)),
+      Arr.map((declaration) =>
+        problemAt({
+          rule: CONCEPT_TAG_RULE,
+          message: `${declaration.name.getText()} holds a value, so it names a concept. Write the concept id above it as /** @${OWNER_TAG} <concept-id> */, and reuse the id of the concept it already belongs to when there is one.`,
+        })(declaration),
+      ),
+    );
 
 export const ownersIn = (project: Project): OwnerScan => {
   const results = pipe(
@@ -218,34 +247,47 @@ export const ownersIn = (project: Project): OwnerScan => {
       ),
     ),
   );
-  return scanned(
-    pipe(
+  return {
+    concepts: pipe(
+      results,
+      Arr.flatMap((result) => result.concepts),
+    ),
+    owners: pipe(
       results,
       Arr.flatMap((result) => result.owners),
     ),
-    pipe(
+    problems: pipe(
       results,
       Arr.flatMap((result) => result.problems),
     ),
-  );
+  };
 };
 
+const sameKey = (left: Concept, right: Concept): boolean => left.key === right.key;
+
 export const combineOwnerScans = (scans: readonly OwnerScan[]): OwnerScan => {
+  const concepts = Arr.dedupeWith(
+    pipe(
+      scans,
+      Arr.flatMap((scan) => scan.concepts),
+    ),
+    sameKey,
+  );
   const owners = Arr.dedupeWith(
     pipe(
       scans,
       Arr.flatMap((scan) => scan.owners),
     ),
-    (left, right) => left.key === right.key,
+    sameKey,
   );
   const problems = [
     ...pipe(
       scans,
       Arr.flatMap((scan) => scan.problems),
     ),
-    ...conflictProblems(owners),
+    ...conflictProblems(concepts),
   ];
-  return { owners, problems };
+  return { concepts, owners, problems };
 };
 
 export const ownerDeclarationsIn =

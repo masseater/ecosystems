@@ -4,7 +4,7 @@ import { expect } from "vite-plus/test";
 
 import { fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
-import { findingsIn } from "./findings.test.support.ts";
+import { conceptTagFindingsIn, findingsIn } from "./findings.test.support.ts";
 
 const STATUS_OWNER = pipe(
   [
@@ -85,14 +85,69 @@ const reportsAnnotationsThatCannotRegisterAnOw = Effect.gen(
     expect(findings).toStrictEqual([
       "src/owners.ts:2 owner-annotation",
       "src/owners.ts:2 duplicate-value-set",
-      "src/owners.ts:4 owner-annotation",
       "src/owners.ts:6 owner-annotation",
       "src/owners.ts:6 duplicate-value-set",
       "src/owners.ts:10 owner-annotation",
-      "src/owners.ts:12 owner-annotation",
     ]);
   },
 );
+
+const requiresAConceptOnEveryModuleValue = Effect.gen(
+  function* requiresAConceptOnEveryModuleValue() {
+    const findings = yield* conceptTagFindingsIn({
+      "src/values.ts": pipe(
+        [
+          "/** @msch greeting */",
+          'export const GREETING = "hello";',
+          "/** @msch retry.limit */",
+          "export const RETRIES = 3;",
+          "/** @msch layout.defaults */",
+          "export const LAYOUT = { columns: 2, gap: 8 };",
+          'export const FAREWELL = "bye";',
+          "const LIMITS = { low: 1, high: 9 };",
+          "export const double = (value: number): number => value * 2;",
+          "export function triple(value: number): number {",
+          "  const tripled = value * 3;",
+          "  return tripled;",
+          "}",
+          "export class Box {}",
+          "export const Boxed = class {};",
+          "export const limits = LIMITS;",
+          "declare const AMBIENT: string;",
+          "export const ambient = AMBIENT;",
+          "",
+        ],
+        Arr.join("\n"),
+      ),
+    });
+
+    expect(findings).toStrictEqual([
+      "src/values.ts:7 concept-tag",
+      "src/values.ts:8 concept-tag",
+      "src/values.ts:16 concept-tag",
+      "src/values.ts:18 concept-tag",
+    ]);
+  },
+);
+
+const judgesDuplicatesByConceptAlone = Effect.gen(function* judgesDuplicatesByConceptAlone() {
+  const findings = yield* findingsIn({
+    "src/a.ts": pipe(
+      [
+        "/** @msch theme.modes */",
+        'export const MODES = ["light", "dark"] as const;',
+        "/** @msch print.modes */",
+        'export const PRINT_MODES = ["light", "dark"] as const;',
+        "/** @msch theme.modes */",
+        'export const DEFAULT_MODE = "light";',
+        "",
+      ],
+      Arr.join("\n"),
+    ),
+  });
+
+  expect(findings).toStrictEqual(["src/a.ts:6 owner-annotation"]);
+});
 
 const reportsTheSameUnregisteredSetDeclaredTwi = Effect.gen(
   function* reportsTheSameUnregisteredSetDeclaredTwi() {
@@ -181,6 +236,16 @@ layer(fixtureLayer)("repository owners", (it) => {
   it.effect(
     "reports annotations that cannot register an owner",
     () => reportsAnnotationsThatCannotRegisterAnOw,
+  );
+
+  it.effect(
+    "requires a concept on every module-scope constant that holds a value",
+    () => requiresAConceptOnEveryModuleValue,
+  );
+
+  it.effect(
+    "judges duplicates by concept id and lets two concepts share values",
+    () => judgesDuplicatesByConceptAlone,
   );
 
   it.effect(

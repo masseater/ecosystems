@@ -34,6 +34,9 @@ const READ_CONCURRENCY = 64;
 const START = 0;
 
 const SHEBANG = "#!";
+const DOC_OPENING = "/**";
+const DEFINITION_AFTER =
+  /^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:async\s+)?(?:abstract\s+)?(?:const|let|var|function|class|interface|type|enum|namespace)\b/u;
 const PIN = /@(?:[0-9a-f]{40}|sha256:[0-9a-f]{64})\s*$/u;
 const VERSION = /^\s?v?\d[\w.+-]*$/u;
 const DELIMITERS = /^(?:\/\/|\/\*|<!--|<#|#|--)|(?:\*\/|-->|#>)$/gu;
@@ -77,11 +80,18 @@ const isShebang = ({ index, text }: FoundComment): boolean =>
 
 const isSuppression = (comment: FoundComment): boolean => SUPPRESSION.test(comment.text);
 
+const isDefinitionDoc = (source: string, { index, text }: FoundComment): boolean =>
+  Str.startsWith(DOC_OPENING)(text) &&
+  DEFINITION_AFTER.test(Str.slice(index + text.length)(source));
+
 const isAllowed =
   (source: string, directives: RegExp) =>
   (comment: FoundComment): boolean =>
     !isSuppression(comment) &&
-    (isShebang(comment) || directives.test(valueOf(comment.text)) || isPinVersion(source, comment));
+    (isShebang(comment) ||
+      directives.test(valueOf(comment.text)) ||
+      isPinVersion(source, comment) ||
+      isDefinitionDoc(source, comment));
 
 interface Scanned {
   readonly problems: readonly Problem[];

@@ -5,6 +5,7 @@ import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { FixtureFiles, directoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { checkRepository } from "./check.ts";
+import { CONCEPT_TAG_RULE } from "./owners.ts";
 
 const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
@@ -53,8 +54,9 @@ const fixtureRepository = Effect.fn("fixtureRepository")(function* fixtureReposi
   return root;
 });
 
-export const findingsIn = Effect.fn("findingsIn")(function* findingsIn(
+const findingsWhere = Effect.fn("findingsWhere")(function* findingsWhere(
   files: Readonly<Record<string, string>>,
+  kept: (problem: Problem) => boolean,
 ) {
   const fixtures = yield* FixtureFiles;
   const repositoryFiles = yield* RepositoryFiles;
@@ -63,12 +65,23 @@ export const findingsIn = Effect.fn("findingsIn")(function* findingsIn(
   const problems = yield* checkRepository(root);
   return pipe(
     problems,
+    Arr.filter(kept),
     Arr.map(
       (problem) =>
         `${repositoryFiles.relative(root, problem.file)}:${String(problem.line)} ${problem.rule}`,
     ),
   );
 });
+
+const isConceptTag = (problem: Problem): boolean => problem.rule === CONCEPT_TAG_RULE;
+
+export const findingsIn = (
+  files: Readonly<Record<string, string>>,
+): ReturnType<typeof findingsWhere> => findingsWhere(files, (problem) => !isConceptTag(problem));
+
+export const conceptTagFindingsIn = (
+  files: Readonly<Record<string, string>>,
+): ReturnType<typeof findingsWhere> => findingsWhere(files, isConceptTag);
 
 export const findingsAfterEdit = Effect.fn("findingsAfterEdit")(function* findingsAfterEdit(
   files: Readonly<Record<string, string>>,
@@ -81,6 +94,7 @@ export const findingsAfterEdit = Effect.fn("findingsAfterEdit")(function* findin
   const describe = (problems: readonly Problem[]): readonly string[] =>
     pipe(
       problems,
+      Arr.filter((problem) => !isConceptTag(problem)),
       Arr.map(
         (problem) =>
           `${repositoryFiles.relative(root, problem.file)}:${String(problem.line)} ${problem.rule}`,

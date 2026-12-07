@@ -80,6 +80,15 @@ const passesDirectivesAndSkippedFiles = Effect.gen(function* passesDirectivesAnd
   expect(findings).toStrictEqual([]);
 });
 
+const passesDocsOfDefinitions = Effect.gen(function* passesDocsOfDefinitions() {
+  const findings = yield* findingsFor({
+    "src/main.ts":
+      "/**\n * The greeting the page opens with.\n */\nexport const GREETING = 'hi';\n/** A reader of greetings. */\nexport interface Reader {\n  readonly text: string;\n}\n/** Reads the greeting aloud. */\nexport async function read() {}\n/** Says hello. */\nrun();\n",
+  });
+
+  expect(findings).toStrictEqual(["src/main.ts:11:1 comment"]);
+});
+
 const flagsSuppressions = Effect.gen(function* flagsSuppressions() {
   const findings = yield* findingsFor({
     "src/main.ts":
@@ -135,6 +144,8 @@ layer(fixtureLayer)("comments", (it) => {
     "passes tool directives, generated files, and files the lint ignores",
     () => passesDirectivesAndSkippedFiles,
   );
+
+  it.effect("passes a doc comment right above a definition", () => passesDocsOfDefinitions);
 
   it.effect("flags directives that no repository uses", () => flagsDirectivesThatNothingUses);
 
