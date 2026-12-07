@@ -7,8 +7,16 @@ import { expect } from "vite-plus/test";
 
 import { checkPublishedManifests } from "./published-manifests.ts";
 
+/**
+ * Rule name of the peer floor findings that the cases expect.
+ * @hime5 msch.dependency-peer-floor.test.rule
+ */
 const RULE = "dependency-peer-floor";
 
+/**
+ * Case where a dependency requires a newer peer than the package itself declares.
+ * @hime5 msch.dependency-peer-floor.test.flags-newer-peer
+ */
 const flagsDependenciesThatNeedANewerPeer = Effect.gen(
   function* flagsDependenciesThatNeedANewerPeer() {
     const repositoryFiles = yield* RepositoryFiles;
@@ -48,6 +56,10 @@ const flagsDependenciesThatNeedANewerPeer = Effect.gen(
   },
 );
 
+/**
+ * Case where every peer a dependency needs is already covered, so nothing is reported.
+ * @hime5 msch.dependency-peer-floor.test.passes-matching
+ */
 const passesDependenciesWhosePeersMatch = Effect.gen(function* passesDependenciesWhosePeersMatch() {
   const root = yield* gitRepositoryWith({
     "package.json": '{ "name": "root", "private": true }\n',
@@ -72,6 +84,10 @@ const passesDependenciesWhosePeersMatch = Effect.gen(function* passesDependencie
   ).toStrictEqual([]);
 });
 
+/**
+ * Case where a peer of a peer raises the floor that the package must declare.
+ * @hime5 msch.dependency-peer-floor.test.flags-transitive
+ */
 const flagsPeersOfPeersThatNeedANewerPeer = Effect.gen(
   function* flagsPeersOfPeersThatNeedANewerPeer() {
     const repositoryFiles = yield* RepositoryFiles;

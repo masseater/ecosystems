@@ -19,6 +19,8 @@ export const jsdocRules = {
   ],
   "jsdoc-js/informative-docs": "error",
   "jsdoc/check-tag-names": ["error", { definedTags: [CONCEPT_TAG, "stability"] }],
+  "eslint/max-lines": ["error", { max: 300, skipComments: true }],
+  "eslint/max-lines-per-function": ["error", { max: 50, skipComments: true }],
   "jsdoc/require-param": "off",
   "jsdoc/require-returns": "off",
 } satisfies LintRules;

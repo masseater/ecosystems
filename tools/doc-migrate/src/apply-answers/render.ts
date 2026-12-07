@@ -67,8 +67,8 @@ const LINE_STAR = /^\s*\*\s?/u;
 const linesOf = (doc: string): readonly string[] =>
   pipe(
     doc,
-    Str.replace(/^\/\*\*/u, ""),
-    Str.replace(/\*\/$/u, ""),
+    Str.replace(/^\/\*\*[^\S\n]*/u, ""),
+    Str.replace(/\s*\*\/$/u, ""),
     Str.split("\n"),
     Arr.map((line) => Str.trimEnd(Str.replace(LINE_STAR, "")(line))),
   );

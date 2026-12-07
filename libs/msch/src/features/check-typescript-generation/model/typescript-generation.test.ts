@@ -7,8 +7,13 @@ import { expect } from "vite-plus/test";
 
 import { checkTypescriptGeneration } from "./typescript-generation.ts";
 
+/** Joins lines into file text that ends with a newline. */
 const lines = (text: readonly string[]): string => pipe([...text, ""], Arr.join("\n"));
 
+/**
+ * Repository whose lockfile pins an old TypeScript under a linter, the situation the check reports.
+ * @hime5 msch.typescript-generation.test.fixture
+ */
 const FIXTURE = {
   "package.json": '{ "devDependencies": { "typescript": "7.1.0-beta", "linter": "1.0.0" } }\n',
   "pnpm-lock.yaml": lines([
@@ -61,6 +66,10 @@ const FIXTURE = {
   ]),
 };
 
+/**
+ * Case where an installed TypeScript older than the wanted generation is reported.
+ * @hime5 msch.typescript-generation.test.flags-old-compilers
+ */
 const flagsOldCompilers = Effect.gen(function* flagsOldCompilers() {
   const repositoryFiles = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith(FIXTURE);

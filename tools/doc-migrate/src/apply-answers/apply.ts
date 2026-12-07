@@ -132,9 +132,30 @@ const isIncomplete = ({ item, answer }: Answered): boolean =>
   (item.needs.includes("doc") && Option.isNone(filled(answer.description))) ||
   (item.needs.includes("tag") && Option.isNone(filled(answer.concept)));
 
+/**
+ * The end of a line that opens a block, a call or a list, below which a JSDoc needs no blank line.
+ * @hime5 doc-migrate.opening-line
+ */
+const OPENING_LINE = /[{([,]$/u;
+
+/** Separates a new JSDoc from the code above it with a blank line, unless a blank line or an opening is there already. */
+const spacingBefore = (source: string, lineStart: number): string => {
+  const above = pipe(
+    Str.split(Str.takeLeft(lineStart)(source), "\n"),
+    Arr.dropRight(1),
+    Arr.last,
+    Option.map(Str.trim),
+    Option.getOrElse(() => ""),
+  );
+  if (Str.isEmpty(above) || OPENING_LINE.test(above)) {
+    return "";
+  }
+  return "\n";
+};
+
 /** Writes the JSDoc of one definition over its old one, or above it when it had none. */
 const editAt =
-  (tag: string, { answer }: Answered) =>
+  (tag: string, source: string, { answer }: Answered) =>
   (definition: Definition): Edit => {
     const text = renderDoc({
       indent: definition.indent,
@@ -144,23 +165,26 @@ const editAt =
       concept: filled(answer.concept),
     });
     return Option.match(definition.doc, {
-      onNone: () => ({
-        start: definition.start,
-        end: definition.start,
-        text: `${text}\n${definition.indent}`,
-      }),
+      onNone: () => {
+        const lineStart = definition.start - definition.indent.length;
+        return {
+          start: lineStart,
+          end: lineStart,
+          text: `${spacingBefore(source, lineStart)}${definition.indent}${text}\n`,
+        };
+      },
       onSome: (doc) => ({ start: doc.start, end: doc.end, text }),
     });
   };
 
 /** Turns one answer into the edit of its definition, when it is complete and its definition is found. */
 const editOf =
-  (tag: string, definitions: readonly Definition[]) =>
+  (tag: string, source: string, definitions: readonly Definition[]) =>
   (answered: Answered): Option.Option<Edit> => {
     if (isIncomplete(answered)) {
       return Option.none();
     }
-    return matchOf(definitions)(answered.item).pipe(Option.map(editAt(tag, answered)));
+    return matchOf(definitions)(answered.item).pipe(Option.map(editAt(tag, source, answered)));
   };
 
 /** Applies the edits to a text, from the last one to the first so that earlier offsets stay valid. */
@@ -181,7 +205,7 @@ const applyFile = Effect.fn("applyFile")(function* applyFile(
   const path = yield* Path.Path;
   const target = path.join(root, file);
   const source = yield* fs.readFileString(target);
-  const edit = editOf(tag, definitionsIn(api)(file, source));
+  const edit = editOf(tag, source, definitionsIn(api)(file, source));
   const results = pipe(
     answered,
     Arr.map((entry) => [entry.item.key, edit(entry)] as const),

@@ -65,6 +65,20 @@ describe("renderDoc", () => {
   });
 });
 
+describe("renderDoc over a one-line JSDoc", () => {
+  it("keeps its tag on a line of its own under the new description", () => {
+    expect(
+      renderDoc({
+        indent: "",
+        description: Option.some("The modes a theme can take."),
+        existing: Option.some("/** @internal */"),
+        tag: "hime5",
+        concept: Option.none(),
+      }),
+    ).toBe("/**\n * The modes a theme can take.\n * @internal\n */");
+  });
+});
+
 describe("renderDoc with a long description", () => {
   it("wraps it at the line width", () => {
     const rendered = renderDoc({
