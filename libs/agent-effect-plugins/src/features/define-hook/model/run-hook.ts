@@ -247,7 +247,7 @@ const handleAntigravity = <On extends Triggers, Failure, Requirements>(
   });
 
 /** @internal */
-export const handle = <On extends Triggers, Failure, Requirements>(
+export const handleHook = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
 ): Effect.Effect<
   void,
@@ -267,7 +267,7 @@ export const runHook = <On extends Triggers, Failure>(
   hook: Hook<On, Failure, Platform>,
   serviceName: string,
 ): void => {
-  runHookWith({ serviceName, services: Layer.empty })(handle(hook));
+  runHookWith({ serviceName, services: Layer.empty })(handleHook(hook));
 };
 
 /** @stability unstable */
@@ -278,5 +278,5 @@ export const runHookWithServices = <On extends Triggers, Failure, Provided, Laye
     services: Layer.Layer<Provided, LayerFailure, Platform>;
   }>,
 ): void => {
-  runHookWith(options)(handle(hook));
+  runHookWith(options)(handleHook(hook));
 };

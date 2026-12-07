@@ -59,6 +59,7 @@ const CommandHook = Schema.Struct({
   command: Schema.String,
   args: Schema.Array(Schema.String),
   timeout: OptionalFinite,
+  async: Schema.optionalKey(Schema.Literal(true)),
 });
 
 const HookGroupSchema = Schema.Struct({

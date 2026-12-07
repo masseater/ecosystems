@@ -39,6 +39,7 @@ if (import.meta.main) runHook(guard, "my-plugin");
 - Return `{}` to say nothing. `deny(reason)` and `allow(reason)` answer `PreToolUse`; `addContext(event, text)` adds text for Claude. Any other answer is a plain object of the event's answer type.
 - Fail with `blockHook(reason)` to block with exit code 2.
 - `runHookWithServices(hook, { serviceName, services })` adds a layer the hook needs.
+- A hook bundled into a published command sets `command: ["dist/main.mjs", "hook"]`, the file under the plugin root and its arguments, and that command runs `handleHook(hook)`. `async: true` runs it in the background in Claude Code.
 - The same module runs under Antigravity: `runHook` reads its input, runs the hook as the Claude Code event (UserPromptSubmit for PreInvocation, once per prompt) and writes Antigravity's answer. Only SessionStart, UserPromptSubmit, PreToolUse, PostToolUse and Stop reach Antigravity.
 
 ## The plugin

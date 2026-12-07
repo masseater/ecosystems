@@ -1,1 +1,1 @@
-export { ToolNotListed, runHook, runHookWithServices } from "./model/run-hook.ts";
+export { ToolNotListed, handleHook, runHook, runHookWithServices } from "./model/run-hook.ts";

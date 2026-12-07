@@ -5,8 +5,10 @@ import type { HookEvent } from "#/entities/claude/index.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
   INSTALL_TIMEOUT,
+  asyncOf,
   fromHooksDir,
   installTimeoutOf,
+  launchOf,
   moduleIn,
   needsInstallOnly,
   perHook,
@@ -42,13 +44,18 @@ type Command = Readonly<{
   command: string;
   args: readonly string[];
   timeout: Option.Option<number>;
+  async: Partial<Readonly<{ async: true }>>;
 }>;
 
-const nodeCommand = (hook: HookData, module: string, timeout: Option.Option<number>): Command => ({
-  command: "node",
-  args: [...(hook.node ?? []), `${PLUGIN_ROOT}/${module}`],
-  timeout,
-});
+const nodeCommand = (hook: HookData, module: string, timeout: Option.Option<number>): Command => {
+  const { file, args } = launchOf(module, hook);
+  return {
+    command: "node",
+    args: [...(hook.node ?? []), `${PLUGIN_ROOT}/${file}`, ...args],
+    timeout,
+    async: asyncOf(hook),
+  };
+};
 
 const installerCommand =
   (event: HookEvent, hook: HookData, module: string) =>
@@ -56,14 +63,16 @@ const installerCommand =
     command: "sh",
     args: [INSTALLER, fromHooksDir(module), ...(hook.node ?? [])],
     timeout: installTimeoutOf(event, timeout),
+    async: asyncOf(hook),
   });
 
-const groupOf = (trigger: TriggerData, { command, args, timeout }: Command): HookGroup => {
+const groupOf = (trigger: TriggerData, { command, args, timeout, async }: Command): HookGroup => {
   const entry = {
     type: "command" as const,
     command,
     args,
     ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
+    ...async,
   };
   const matcher = Option.match(matcherOf(trigger), {
     onNone: () => ({}),

@@ -14,7 +14,12 @@ export type {
 } from "#/entities/claude/index.ts";
 export type { ToolInput, ToolInputs, ToolName } from "#/entities/claude/index.ts";
 export { defineHook } from "#/entities/claude/index.ts";
-export { ToolNotListed, runHook, runHookWithServices } from "#/features/define-hook/index.ts";
+export {
+  ToolNotListed,
+  handleHook,
+  runHook,
+  runHookWithServices,
+} from "#/features/define-hook/index.ts";
 export type {
   AnyHook,
   Hook,

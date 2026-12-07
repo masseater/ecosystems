@@ -20,7 +20,7 @@ import {
 import { addContext, defineHook, deny } from "#/entities/claude/index.ts";
 import type { InputOf } from "#/entities/claude/index.ts";
 
-import { handle } from "./run-hook.ts";
+import { handleHook as handle } from "./run-hook.ts";
 
 const base = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };
 

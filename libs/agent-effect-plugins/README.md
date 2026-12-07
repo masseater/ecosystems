@@ -29,9 +29,9 @@ export const guard = defineHook({
 if (import.meta.main) runHook(guard, "my-plugin");
 ```
 
-`on` takes any of the hook events. For the tool events (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`), `tools` lists the tools and types `tool_input`; `matcher` takes a raw matcher instead. An event can set its own `timeout`. `node` passes options to node, such as `--use-env-proxy`.
+`on` takes any of the hook events. For the tool events (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`), `tools` lists the tools and types `tool_input`; `matcher` takes a raw matcher instead. An event can set its own `timeout`. `node` passes options to node, such as `--use-env-proxy`. `async: true` lets Claude Code run the hook in the background.
 
-`run` returns an Effect of the answer: `{}` to say nothing, `deny`, `allow` or `addContext`, or any answer the event accepts. Fail with `blockHook(reason)` to block with exit code 2. `runHook` provides the Node.js platform and OTLP tracing; use `runHookWithServices` to add services.
+`run` returns an Effect of the answer: `{}` to say nothing, `deny`, `allow` or `addContext`, or any answer the event accepts. Fail with `blockHook(reason)` to block with exit code 2. `runHook` provides the Node.js platform and OTLP tracing; use `runHookWithServices` to add services, or run `handleHook(hook)` in your own program.
 
 The same hook runs in Antigravity. `runHook` tells the agents apart by their input, gives the hook the Claude Code input it stands for, and turns the answer into Antigravity's:
 
@@ -70,7 +70,7 @@ export const plugin = definePlugin({
 });
 ```
 
-`pluginFiles(plugin, { name, description })` returns the text of `.claude-plugin/plugin.json` and the hooks file for Claude Code, and of `.antigravity-plugin/plugin.json` and the root `hooks.json` for Antigravity. The name and description come from the caller, usually the plugin's `package.json`. plugin.json gets no `version`, so Claude Code takes each commit as a new version. `modules` lists Claude Code's function hooks.
+`pluginFiles(plugin, { name, description })` returns the text of `.claude-plugin/plugin.json` and the hooks file for Claude Code, and of `.antigravity-plugin/plugin.json` and the root `hooks.json` for Antigravity. The name and description come from the caller, usually the plugin's `package.json`. plugin.json gets no `version`, so Claude Code takes each commit as a new version. `modules` lists Claude Code's function hooks. A plugin that ships its hooks bundled, such as a command published to npm, sets `command` on the hook to the file under the plugin root and its arguments, like `["dist/main.mjs", "hook"]`, and runs `handleHook` there.
 
 Write the files with the command, or let `@r_masseater/msch` write them and report them when they are stale:
 

@@ -1,4 +1,13 @@
-import { Array as Arr, Effect, Number as Num, Option, Record, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Predicate,
+  Record,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { HookInputs } from "#/entities/claude/index.ts";
 import type { HookEvent } from "#/entities/claude/index.ts";
@@ -64,9 +73,29 @@ export const installTimeoutOf = (
     Option.match({ onNone: () => timeout, onSome: () => sessionStartTimeout(timeout) }),
   );
 
-export const startsSession = (hooks: readonly HookData[]): boolean =>
+const bundled = (hook: HookData): boolean => Option.isSome(Option.fromUndefinedOr(hook.command));
+
+export interface Launch {
+  readonly file: string;
+  readonly args: readonly string[];
+}
+
+export const launchOf = (module: string, hook: HookData): Launch =>
+  Option.match(Option.fromUndefinedOr(hook.command), {
+    onNone: () => ({ file: module, args: [] }),
+    onSome: (command) => ({ file: Arr.headNonEmpty(command), args: Arr.tailNonEmpty(command) }),
+  });
+
+export const asyncOf = (hook: HookData): Partial<Readonly<{ async: true }>> =>
+  Option.match(Option.liftPredicate(hook.async, Predicate.isTruthy), {
+    onNone: () => ({}),
+    onSome: () => ({ async: true }),
+  });
+
+const startsSession = (hooks: readonly HookData[]): boolean =>
   pipe(
     hooks,
+    Arr.filter(Predicate.not(bundled)),
     Arr.some((hook) => Option.isSome(Option.fromUndefinedOr(hook.on.SessionStart))),
   );
 
@@ -82,7 +111,11 @@ export const perHook = <Built, Failure>(
 ): Effect.Effect<Built[], Failure> => {
   const root = rootOf(plugin.entry);
   const installs = installsDependencies(plugin);
-  return Effect.forEach(plugin.hooks ?? [], (hook) => build(root, installs, hook), {
-    concurrency: 1,
-  });
+  return Effect.forEach(
+    plugin.hooks ?? [],
+    (hook) => build(root, installs && !bundled(hook), hook),
+    {
+      concurrency: 1,
+    },
+  );
 };

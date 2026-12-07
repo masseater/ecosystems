@@ -4,6 +4,7 @@ import { Effect, Schema } from "effect";
 import { defineHook } from "#/entities/claude/index.ts";
 
 import { antigravityFiles } from "./antigravity-files.ts";
+import { claudeFiles } from "./claude-files.ts";
 import type { PluginFile } from "./plugin-file.ts";
 
 const ROOT = "file:///repo/plugins/guard/";
@@ -93,6 +94,42 @@ const keepsOnlyWhatAntigravityRuns = Effect.gen(function* keepsOnlyWhatAntigravi
   });
 });
 
+const bundledHook = defineHook({
+  entry: `${ROOT}src/app/stop.ts`,
+  on: { Stop: {} },
+  command: ["dist/main.mjs", "hook", "stop"],
+  async: true,
+  run: () => Effect.succeed({}),
+});
+
+const runsTheBundledCommand = Effect.gen(function* runsTheBundledCommand() {
+  const plugin = { entry: `${ROOT}plugin.ts`, hooks: [bundledHook] };
+  const claude = yield* claudeFiles(plugin, { name: "guard" });
+  const antigravity = yield* antigravityFiles(plugin, { name: "guard" });
+  const [, claudeHooks] = yield* contentsOf(claude);
+  const [, antigravityHooks] = yield* contentsOf(antigravity);
+
+  expect(claudeHooks).toStrictEqual({
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "node",
+              args: [`\${CLAUDE_PLUGIN_ROOT}/dist/main.mjs`, "hook", "stop"],
+              async: true,
+            },
+          ],
+        },
+      ],
+    },
+  });
+  expect(antigravityHooks).toStrictEqual({
+    "dist/main": { Stop: [{ type: "command", command: "node ./dist/main.mjs hook stop" }] },
+  });
+});
+
 describe("antigravityFiles", () => {
   it.effect(
     "writes Antigravity's plugin.json and hooks.json from the same hooks",
@@ -103,4 +140,6 @@ describe("antigravityFiles", () => {
     "leaves out the events, tools and modules that Antigravity does not run",
     () => keepsOnlyWhatAntigravityRuns,
   );
+
+  it.effect("runs a bundled file with its arguments", () => runsTheBundledCommand);
 });

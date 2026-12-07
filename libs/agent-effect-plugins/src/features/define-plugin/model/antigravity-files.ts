@@ -33,6 +33,7 @@ import {
   INSTALL_TIMEOUT,
   fromHooksDir,
   installTimeoutOf,
+  launchOf,
   moduleIn,
   needsInstallOnly,
   perHook,
@@ -87,7 +88,10 @@ const handlerOf = (command: string, timeout: Option.Option<number>): Antigravity
 
 const commandOf = (hook: HookData, module: string, installs: boolean): string =>
   Option.match(when(installs), {
-    onNone: () => commandLine(["node", ...(hook.node ?? []), `./${module}`]),
+    onNone: () => {
+      const { file, args } = launchOf(module, hook);
+      return commandLine(["node", ...(hook.node ?? []), `./${file}`, ...args]);
+    },
     onSome: () => commandLine(["sh", INSTALLER, fromHooksDir(module), ...(hook.node ?? [])]),
   });
 
@@ -166,7 +170,7 @@ const namedEntriesOf = Effect.fn("namedEntriesOf")(function* namedEntriesOf(
 ) {
   const module = yield* moduleIn(root, hook);
   const entries = entriesOf(hook, commandOf(hook, module, installs), installs);
-  const named: Named = [groupNameOf(module), entries];
+  const named: Named = [groupNameOf(launchOf(module, hook).file), entries];
   return named;
 });
 

@@ -20,6 +20,8 @@ const HookDataSchema = Schema.Struct({
   on: TriggersSchema,
   timeout: Schema.optionalKey(Schema.Finite),
   node: Schema.String.pipe(Schema.Array, Schema.optionalKey),
+  command: Schema.String.pipe(Schema.NonEmptyArray, Schema.optionalKey),
+  async: Schema.optionalKey(Schema.Boolean),
 });
 
 export const PluginDataSchema = Schema.Struct({
