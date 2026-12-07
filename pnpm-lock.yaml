@@ -1135,9 +1135,6 @@ importers:
       unpdf:
         specifier: 'catalog:'
         version: 2.2.3(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438)
-      xlsx:
-        specifier: 'catalog:'
-        version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -1172,6 +1169,9 @@ importers:
       vite-plus:
         specifier: catalog:stack
         version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+      xlsx:
+        specifier: 'catalog:'
+        version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
 
   libs/intent-book:
     dependencies:
