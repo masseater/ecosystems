@@ -1,6 +1,7 @@
-import { outputOf, writeOutputs } from "@r_masseater/node-repo/github-workflow";
+import { outputOf, succeeds, writeOutputs } from "@r_masseater/node-repo/github-workflow";
 import { readPackageJson, readVersionedPackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import type { ChildProcessSpawner } from "effect/process";
 
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { workspaceClosure } from "#/shared/project/index.ts";
@@ -35,35 +36,59 @@ export interface Reach {
 const holdsAny =
   (paths: readonly string[]) =>
   (directory: string): boolean =>
-    Arr.some(paths, Str.startsWith(`${directory}${SEPARATOR}`));
+    pipe(paths, Arr.some(Str.startsWith(`${directory}${SEPARATOR}`)));
+
+const isRootInput = (path: string): boolean => ROOT_INPUT.test(path);
+
+const workspaceOf = ({ workspace }: Reach): string => workspace;
 
 /** @internal */
 export const touchedBy = (
   reaches: readonly Reach[],
   paths: readonly string[],
 ): readonly string[] => {
-  const all = Arr.map(reaches, ({ workspace }) => workspace);
-  if (Arr.some(paths, (path) => ROOT_INPUT.test(path))) {
-    return all;
+  if (pipe(paths, Arr.some(isRootInput))) {
+    return pipe(reaches, Arr.map(workspaceOf));
   }
   return pipe(
     reaches,
-    Arr.filter(({ closure }) => Arr.some(closure, holdsAny(paths))),
-    Arr.map(({ workspace }) => workspace),
+    Arr.filter(({ closure }) => pipe(closure, Arr.some(holdsAny(paths)))),
+    Arr.map(workspaceOf),
   );
 };
 
-const changedSince = (since: string): Effect.Effect<Option.Option<readonly string[]>> =>
-  outputOf({ command: "git", args: ["diff", "--name-only", since, "HEAD"] }).pipe(
-    Effect.map((output) => Option.some(Arr.filter(Str.split(output, "\n"), Str.isNonEmpty))),
-    Effect.catch(() => Effect.succeedNone),
-  );
+const fetchCommit = Effect.fn("compat.fetchCommit")(function* fetchCommit(commit: string) {
+  const present = yield* succeeds({
+    command: "git",
+    args: ["cat-file", "-e", `${commit}^{commit}`],
+  });
+  if (!present) {
+    yield* succeeds({ command: "git", args: ["fetch", "--depth=1", "origin", commit] });
+  }
+});
+
+const changedPaths = Effect.fn("compat.changedPaths")(function* changedPaths(since: string) {
+  yield* fetchCommit(since);
+  const output = yield* outputOf({ command: "git", args: ["diff", "--name-only", since, "HEAD"] });
+  return pipe(Str.split(output, "\n"), Arr.filter(Str.isNonEmpty));
+});
+
+const changedSince = (
+  since: string,
+): Effect.Effect<
+  Option.Option<readonly string[]>,
+  never,
+  ChildProcessSpawner.ChildProcessSpawner
+> => changedPaths(since).pipe(Effect.option);
 
 const reachOf = Effect.fn("compat.reachOf")(function* reachOf(workspace: string) {
   const files = yield* RepositoryFiles;
   const root = files.resolve(".");
   const directories = yield* workspaceClosure(files.join(root, workspace));
-  const closure = Arr.map(directories, (directory) => files.relative(root, directory));
+  const closure = pipe(
+    directories,
+    Arr.map((directory) => files.relative(root, directory)),
+  );
   return { workspace, closure } satisfies Reach;
 });
 

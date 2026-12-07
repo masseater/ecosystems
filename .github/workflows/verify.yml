@@ -75,12 +75,7 @@ jobs:
       - id: plan
         env:
           BEFORE: ${{ github.event.before }}
-        run: |
-          if [ -n "$BEFORE" ] && git fetch --depth=1 origin "$BEFORE"; then
-            vp exec msch publish compat-plan --since "$BEFORE"
-          else
-            vp exec msch publish compat-plan
-          fi
+        run: vp exec msch publish compat-plan --since "$BEFORE"
 
   compat:
     needs: compat-plan
