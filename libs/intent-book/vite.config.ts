@@ -14,5 +14,5 @@ export default defineConfig({
     dts: false,
     outputOptions: { banner: "#!/usr/bin/env node" },
   }),
-  test: { include: ["src/**/*.test.ts"] },
+  test: { include: ["src/**/*.test.ts"], isolate: false },
 });

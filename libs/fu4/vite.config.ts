@@ -21,6 +21,7 @@ export default defineConfig({
   plugins: [otlp()],
   test: {
     include: ["src/**/*.test.ts"],
+    isolate: false,
     testTimeout: 60_000,
   },
 });
