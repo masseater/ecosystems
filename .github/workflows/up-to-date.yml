@@ -26,6 +26,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    env:
+      RENOVATE: ${{ github.event.pull_request.user.login == 'renovate[bot]' }}
     steps:
       - id: lockfile
         if: github.event_name == 'pull_request'
@@ -41,10 +43,10 @@ jobs:
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
           save: "false"
           session-path: "true"
-          native: "false"
-          tools: ${{ inputs.full-check && 'true' || 'false' }}
+          native: ${{ env.RENOVATE }}
+          tools: ${{ (inputs.full-check || env.RENOVATE == 'true') && 'true' || 'false' }}
           rust-cache: "false"
-          sccache: "false"
+          sccache: ${{ env.RENOVATE }}
           telemetry: "false"
       - if: github.event_name == 'pull_request'
         env:
@@ -63,6 +65,19 @@ jobs:
         env:
           VPA_BASE: HEAD^1
         run: vp exec msch unbumped
+      - if: github.event_name == 'pull_request' && env.RENOVATE == 'true'
+        run: git fetch --no-tags --unshallow origin
+      - if: github.event_name == 'pull_request' && env.RENOVATE == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
+          restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
+      - if: github.event_name == 'pull_request' && env.RENOVATE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VPA_BASE: HEAD^1
+        run: vp run verify
 
   wake:
     needs: [up-to-date]
