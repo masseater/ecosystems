@@ -95,8 +95,12 @@ const stateOf = Effect.fn("consumers.state")(function* stateOf(directory: string
   return `${status}\n${diff}`;
 });
 
-const hasTask = Effect.fn("consumers.hasTask")(function* hasTask(directory: string) {
-  const listed = yield* outputOf({ command: "vp", args: ["run", "--json"], cwd: directory });
+interface Installed {
+  readonly installed: string;
+}
+
+const hasTask = Effect.fn("consumers.hasTask")(function* hasTask({ installed }: Installed) {
+  const listed = yield* outputOf({ command: "vp", args: ["run", "--json"], cwd: installed });
   const { tasks } = yield* Schema.decodeEffect(TaskGraph)(listed);
   return Rec.has(tasks, TASK);
 });
@@ -106,7 +110,9 @@ const REPORTED_LINES = 40;
 const tailOf = (output: string): string =>
   pipe(Str.split("\n")(output), Arr.takeRight(REPORTED_LINES), Arr.join("\n"));
 
-const brokenReason = Effect.fn("consumers.reason")(function* brokenReason(directory: string) {
+const brokenReason = Effect.fn("consumers.reason")(function* brokenReason({
+  installed: directory,
+}: Installed) {
   const before = yield* stateOf(directory);
   const { code, output } = yield* finished({
     command: "vp",
@@ -122,11 +128,19 @@ const brokenReason = Effect.fn("consumers.reason")(function* brokenReason(direct
   );
 });
 
-const install = (
+const install = Effect.fn("consumers.install")(function* install(
   directory: string,
   options: Readonly<{ flag: string; env: Readonly<Record<string, string>> }>,
-): ReturnType<typeof mustSucceed> =>
-  mustSucceed({ command: "vp", args: ["install", options.flag], cwd: directory, env: options.env });
+) {
+  yield* mustSucceed({
+    command: "vp",
+    args: ["install", options.flag],
+    cwd: directory,
+    env: options.env,
+  });
+  const installed: Installed = { installed: directory };
+  return installed;
+});
 
 const withNewBuild = Effect.fn("consumers.withNewBuild")(function* withNewBuild(
   directory: string,
@@ -137,17 +151,20 @@ const withNewBuild = Effect.fn("consumers.withNewBuild")(function* withNewBuild(
   const pnpmfile = path.join(directory, PNPMFILE);
   const encoded = yield* Schema.encodeEffect(Tarballed)(build);
   yield* fileSystem.writeFileString(pnpmfile, PNPMFILE_SOURCE);
-  yield* install(directory, { flag: "--no-frozen-lockfile", env: { [TARBALLS_ENV]: encoded } });
+  const installed = yield* install(directory, {
+    flag: "--no-frozen-lockfile",
+    env: { [TARBALLS_ENV]: encoded },
+  });
   yield* fileSystem.remove(pnpmfile);
   yield* mustSucceed({ command: "git", args: ["checkout", "--", "."], cwd: directory });
-  return yield* brokenReason(directory);
+  return installed;
 });
 
 const onItsOwnMain = Effect.fn("consumers.onItsOwnMain")(function* onItsOwnMain(directory: string) {
   yield* mustSucceed({ command: "git", args: ["checkout", "--", "."], cwd: directory });
   yield* mustSucceed({ command: "git", args: ["clean", "-fdq"], cwd: directory });
-  yield* install(directory, { flag: "--frozen-lockfile", env: {} });
-  return yield* brokenReason(directory);
+  const installed = yield* install(directory, { flag: "--frozen-lockfile", env: {} });
+  return yield* brokenReason(installed);
 });
 
 /** @internal */
@@ -170,15 +187,15 @@ const cloned = Effect.fn("consumers.clone")(function* cloned({ consumer, token }
 });
 
 const verdict = Effect.fn("consumers.verdict")(function* verdict(
-  { consumer, build }: Checked,
-  directory: string,
+  { consumer }: Checked,
+  installed: Installed,
 ) {
-  const reason = yield* withNewBuild(directory, build);
+  const reason = yield* brokenReason(installed);
   if (Option.isNone(reason)) {
     yield* Console.log(`${consumer.fullName}: ${TASK} passes with the new build`);
     return reason;
   }
-  const baseline = yield* onItsOwnMain(directory);
+  const baseline = yield* onItsOwnMain(installed.installed);
   if (Option.isSome(baseline)) {
     yield* Console.log(`${consumer.fullName}: already fails on its own main, skipped`);
     return Option.none<string>();
@@ -191,9 +208,10 @@ export const checkConsumer = Effect.fn("consumers.check")(function* checkConsume
   checked: Checked,
 ) {
   const directory = yield* cloned(checked);
-  if (!(yield* hasTask(directory))) {
+  const installed = yield* withNewBuild(directory, checked.build);
+  if (!(yield* hasTask(installed))) {
     yield* Console.log(`${checked.consumer.fullName}: has no ${TASK} task, skipped`);
     return Option.none<string>();
   }
-  return yield* verdict(checked, directory);
+  return yield* verdict(checked, installed);
 }, Effect.scoped);
