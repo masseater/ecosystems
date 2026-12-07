@@ -8,7 +8,7 @@ import {
   stringsOption,
 } from "@r_masseater/y8/rules";
 import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8/rules";
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
 const HYPHEN = "-";
 const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
@@ -30,11 +30,21 @@ const compile = (name: string): RegExp => {
 
 const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
+const SKILL_DIRECTORY = /(?:^|\/)skills\/(?<skill>[^/]+)\//u;
+
+const directorySkill = (context: RuleContext): Option.Option<string> =>
+  pipe(
+    Option.fromNullishOr(SKILL_DIRECTORY.exec(context.filename)),
+    Option.flatMapNullishOr((found) => found.groups),
+    Option.flatMap((groups) => Rec.get(groups, "skill")),
+  );
+
 const ownName = (context: RuleContext): readonly string[] =>
   pipe(
     Option.fromNullishOr(context.frontmatter),
     Option.flatMap((frontmatter) => Option.fromNullishOr(frontmatter["name"])),
     Option.filter(Predicate.isString),
+    Option.orElse(() => directorySkill(context)),
     Option.toArray,
   );
 

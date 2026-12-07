@@ -1,5 +1,7 @@
 [
   { "rule": "mdlct/reference-form", "file": "skills/pointer/SKILL.md", "line": 8 },
   { "rule": "mdlct/reference-form", "file": "skills/pointer/SKILL.md", "line": 9 },
-  { "rule": "mdlct/reference-target", "file": "skills/pointer/SKILL.md", "line": 10 }
+  { "rule": "mdlct/reference-target", "file": "skills/pointer/SKILL.md", "line": 10 },
+  { "rule": "mdlct/reference-form", "file": "skills/pointer/usecases/steps.md", "line": 3 },
+  { "rule": "mdlct/reference-target", "file": "skills/pointer/usecases/steps.md", "line": 4 }
 ]

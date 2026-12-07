@@ -1,43 +1,17 @@
 import { outputOf } from "@r_masseater/masseater-utils/process";
 import type { CommandFailed } from "@r_masseater/masseater-utils/process";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Schema,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "effect";
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
-import type { SkillFile } from "./skill-file.ts";
-
-const SKILL_FILE = "SKILL.md";
-const MANIFESTS = [".claude-plugin/plugin.json", "package.json"];
 const SEPARATOR = "/";
 const NUL = "\0";
-const ROOT = "";
-const LAST_SEGMENT = 1;
 const READ_CONCURRENCY = 16;
-
-const Named = Schema.fromJsonString(Schema.Struct({ name: Schema.String }));
-const decodeNamed = Schema.decodeUnknownOption(Named);
+const SKILL_DOCUMENT = /(?:^|\/)skills\/[^/]+\/.+\.md$/u;
+const FIXTURES = "fixtures";
 
 const segmentsOf = (path: string): readonly string[] =>
   pipe(path, Str.split(SEPARATOR), Arr.filter(Str.isNonEmpty));
-
-const joined = (segments: readonly string[]): string => Arr.join(segments, SEPARATOR);
-
-const directoriesAbove = (file: string): readonly string[] => {
-  const parents = pipe(segmentsOf(file), Arr.dropRight(LAST_SEGMENT));
-  return Arr.makeBy(parents.length + LAST_SEGMENT, (length) => joined(Arr.take(parents, length)));
-};
-
-const inside = (directory: string, name: string): string =>
-  joined([...segmentsOf(directory), ...segmentsOf(name)]);
 
 const listFiles = (
   root: string,
@@ -52,80 +26,29 @@ const listFiles = (
     cwd: root,
   }).pipe(Effect.map((output) => pipe(output, Str.split(NUL), Arr.filter(Str.isNonEmpty))));
 
-const readName = Effect.fn("readName")(function* readName(root: string, file: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const text = yield* fs.readFileString(path.join(root, file)).pipe(Effect.option);
-  return pipe(
-    text,
-    Option.flatMap(decodeNamed),
-    Option.map((named) => named.name),
-  );
-});
-
-const packageOf = Effect.fn("packageOf")(function* packageOf(
-  root: string,
-  paths: ReadonlySet<string>,
-  skillFile: string,
-) {
-  const manifests = pipe(
-    directoriesAbove(skillFile),
-    Arr.reverse,
-    Arr.flatMap((directory) =>
-      pipe(
-        MANIFESTS,
-        Arr.map((name) => inside(directory, name)),
-      ),
-    ),
-    Arr.filter((file) => paths.has(file)),
-  );
-  const names = yield* Effect.forEach(manifests, (file) => readName(root, file), {
-    concurrency: 1,
-  });
-  return Arr.head(Arr.getSomes(names));
-});
-
-const readSkill = Effect.fn("readSkill")(function* readSkill(
-  root: string,
-  paths: ReadonlySet<string>,
-  file: string,
-) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const owner = yield* packageOf(root, paths, file);
-  const text = yield* fs.readFileString(path.join(root, file));
-  const directory = pipe(
-    segmentsOf(file),
-    Arr.dropRight(LAST_SEGMENT),
-    Arr.last,
-    Option.getOrElse(() => ROOT),
-  );
-  return pipe(
-    owner,
-    Option.map((name): SkillFile => ({ file, directory, package: name, text })),
-  );
-});
-
-const FIXTURES = "fixtures";
-
-const isSkillFile = (file: string): boolean => {
-  const segments = segmentsOf(file);
-  return pipe(segments, Arr.last, Option.contains(SKILL_FILE)) && !Arr.contains(segments, FIXTURES);
-};
+const isSkillDocument = (file: string): boolean =>
+  SKILL_DOCUMENT.test(file) && !Arr.contains(segmentsOf(file), FIXTURES);
 
 /** @internal */
-export const readRepository = Effect.fn("readRepository")(function* readRepository(root: string) {
+export interface SkillDocumentFile {
+  readonly file: string;
+  readonly text: string;
+}
+
+/** @internal */
+export const readSkillDocuments = Effect.fn("readSkillDocuments")(function* readSkillDocuments(
+  root: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
   const files = yield* listFiles(root);
-  const paths = new Set(
-    pipe(
-      files,
-      Arr.flatMap((file) => [...directoriesAbove(file), file]),
-    ),
-  );
-  const read = yield* Effect.forEach(
-    pipe(files, Arr.filter(isSkillFile)),
-    (file) => readSkill(root, paths, file),
+  return yield* Effect.forEach(
+    pipe(files, Arr.filter(isSkillDocument)),
+    (file) =>
+      Effect.map(fs.readFileString(path.join(root, file)), (text): SkillDocumentFile => ({
+        file,
+        text,
+      })),
     { concurrency: READ_CONCURRENCY },
   );
-  return { skills: Arr.getSomes(read) };
 });
