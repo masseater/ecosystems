@@ -1,1 +1,1 @@
-a='cow moo'; [[ $a ]]
+exec jq '$__loc__'

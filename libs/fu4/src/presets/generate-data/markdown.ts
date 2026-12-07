@@ -1,4 +1,4 @@
-import { groupedUnder } from "@masseater.dev/lint-host/collections";
+import { groupedUnder } from "@r_masseater/lint-host/collections";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { Element, Root as HtmlRoot } from "hast";
 import { fromHtml } from "hast-util-from-html";

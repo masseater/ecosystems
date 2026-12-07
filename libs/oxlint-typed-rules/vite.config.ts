@@ -1,6 +1,6 @@
-import { toJson } from "@r_masseater/masseater-utils/text";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { toJson } from "@r_masseater/node-repo/text";
 import type { CheckPackageOptions, CheckResult } from "@r_masseater/vite-plus-adopt/attw";
 import { Effect, Function, Option, Array as Arr, Record as Rec, pipe } from "effect";
 import { defineConfig } from "vite-plus";
@@ -129,6 +129,7 @@ export default defineConfig({
     ],
   },
   test: {
+    isolate: false,
     globals: true,
     testTimeout: 120_000,
     server: {

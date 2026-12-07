@@ -1,1 +1,1 @@
-echo ${a:+'foo'}
+local foo=$1

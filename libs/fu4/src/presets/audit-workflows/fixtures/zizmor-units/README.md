@@ -1,6 +1,6 @@
 # zizmor unit test recordings
 
-`units.json` holds what zizmor 1.32.0's own unit tests in `crates/zizmor/src` ([zizmorcore/zizmor](https://github.com/zizmorcore/zizmor/tree/v1.32.0/crates/zizmor/src), MIT license in `LICENSE`) pass to zizmor and what it returned. The tests beside it compare fu4 with each entry:
+`units.json` holds what zizmor 1.33.1's own unit tests in `crates/zizmor/src` ([zizmorcore/zizmor](https://github.com/zizmorcore/zizmor/tree/v1.33.1/crates/zizmor/src), MIT license in `LICENSE`) pass to zizmor and what it returned. The tests beside it compare fu4 with each entry:
 
 - `../../zizmor-units-text.test.ts`: `split_patterns`, `extract_fenced_expression(s)`, `normalize_shell`, `env_is_static`, the version comment patterns, `Version::parse` and version ordering.
 - `../../zizmor-units-uses.test.ts`: `RepositoryUsesPattern` parsing, ordering and matching, `ControlExpr::eval`, and the configuration JSON Schema checks (compared with fu4's configuration loader).
@@ -12,7 +12,7 @@ The `yamlpatch` crate (fu4 has no fixes) and the `github-actions-models` crate (
 
 ## Recording
 
-Clone zizmor at `v1.32.0`, save this as `crates/zizmor/src/record.rs`:
+Clone zizmor at `v1.33.1`, save this as `crates/zizmor/src/record.rs`:
 
 ```rust
 use std::io::Write as _;

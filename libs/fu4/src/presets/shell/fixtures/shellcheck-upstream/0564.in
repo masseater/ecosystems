@@ -1,1 +1,1 @@
-n+='foo bar'
+a=foo\ bar; rm $a

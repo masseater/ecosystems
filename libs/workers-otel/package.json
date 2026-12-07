@@ -1,0 +1,193 @@
+{
+  "name": "@r_masseater/workers-otel",
+  "version": "0.1.1",
+  "description": "OpenTelemetry for Cloudflare Workers and their tests: Effect, TanStack Start and Elysia spans in Workers traces, a Vitest plugin that receives and asserts OTLP, Vitest spans sent over OTLP, security headers for sites, and naming checks for Alchemy stacks.",
+  "keywords": [
+    "alchemy",
+    "cloudflare-workers",
+    "effect",
+    "elysia",
+    "opentelemetry",
+    "otlp",
+    "tanstack-intent",
+    "tanstack-start",
+    "tracing",
+    "vitest-plugin"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/workers-otel#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/workers-otel"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/lapse/sdk.mjs",
+    "./dist/vitest-otlp/setup.mjs"
+  ],
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./app-name": "./src/app-name.ts",
+    "./lapse": "./src/lapse.ts",
+    "./lapse/sdk": "./src/lapse-sdk.ts",
+    "./security-headers": "./src/security-headers.ts",
+    "./security-headers/http": "./src/security-headers-http.ts",
+    "./security-headers/request": "./src/security-headers-request.ts",
+    "./security-headers/response": "./src/security-headers-response.ts",
+    "./security-headers/static": "./src/security-headers-static.ts",
+    "./security-headers/vite": "./src/security-headers-vite.ts",
+    "./vitest-otlp": "./src/vitest-otlp.ts",
+    "./vitest-otlp/collector-files": "./src/vitest-otlp-collector-files.ts",
+    "./vitest-otlp/semconv": "./src/vitest-otlp-semconv.ts",
+    "./vitest-otlp/setup": "./src/vitest-otlp-setup.ts",
+    "./vitest-otlp/tail-worker": "./src/vitest-otlp-tail-to-otlp.ts",
+    "./vitest-otlp/workers": "./src/vitest-otlp-workers.ts",
+    "./workers-tracing/alchemy": "./src/workers-tracing-alchemy.ts",
+    "./workers-tracing/browser-logs": "./src/workers-tracing-browser-logs.ts",
+    "./workers-tracing/browser-spans": "./src/workers-tracing-browser-spans.ts",
+    "./workers-tracing/effect": {
+      "workerd": "./src/workers-tracing-effect-tracing.ts",
+      "browser": "./src/workers-tracing-effect-tracing.plain.ts",
+      "node": "./src/workers-tracing-effect-tracing.plain.ts",
+      "default": "./src/workers-tracing-effect-tracing.ts"
+    },
+    "./workers-tracing/elysia": {
+      "workerd": "./src/workers-tracing-elysia.ts",
+      "node": "./src/workers-tracing-elysia.plain.ts",
+      "default": "./src/workers-tracing-elysia.ts"
+    },
+    "./workers-tracing/tanstack-start": {
+      "workerd": "./src/workers-tracing-tanstack-start.ts",
+      "browser": "./src/workers-tracing-tanstack-start.plain.ts",
+      "node": "./src/workers-tracing-tanstack-start.plain.ts",
+      "default": "./src/workers-tracing-tanstack-start.ts"
+    },
+    "./workers-tracing/trace-sink-worker": "./src/workers-tracing-trace-sink.ts",
+    "./workers-tracing/workers-ai": "./src/workers-tracing-workers-ai.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./app-name": "./dist/app-name.mjs",
+      "./lapse": "./dist/lapse.mjs",
+      "./lapse/sdk": "./dist/lapse/sdk.mjs",
+      "./security-headers": "./dist/security-headers.mjs",
+      "./security-headers/http": "./dist/security-headers/http.mjs",
+      "./security-headers/request": "./dist/security-headers/request.mjs",
+      "./security-headers/response": "./dist/security-headers/response.mjs",
+      "./security-headers/static": "./dist/security-headers/static.mjs",
+      "./security-headers/vite": "./dist/security-headers/vite.mjs",
+      "./vitest-otlp": "./dist/vitest-otlp.mjs",
+      "./vitest-otlp/collector-files": "./dist/vitest-otlp/collector-files.mjs",
+      "./vitest-otlp/semconv": "./dist/vitest-otlp/semconv.mjs",
+      "./vitest-otlp/setup": "./dist/vitest-otlp/setup.mjs",
+      "./vitest-otlp/tail-worker": "./dist/vitest-otlp/tail-worker.mjs",
+      "./vitest-otlp/workers": "./dist/vitest-otlp/workers.mjs",
+      "./workers-tracing/alchemy": "./dist/workers-tracing/alchemy.mjs",
+      "./workers-tracing/browser-logs": "./dist/workers-tracing/browser-logs.mjs",
+      "./workers-tracing/browser-spans": "./dist/workers-tracing/browser-spans.mjs",
+      "./workers-tracing/effect": {
+        "workerd": "./dist/workers-tracing/effect.mjs",
+        "browser": "./dist/workers-tracing/effect.browser.mjs",
+        "node": "./dist/workers-tracing/effect.browser.mjs",
+        "default": "./dist/workers-tracing/effect.mjs"
+      },
+      "./workers-tracing/elysia": {
+        "workerd": "./dist/workers-tracing/elysia.mjs",
+        "node": "./dist/workers-tracing/elysia.node.mjs",
+        "default": "./dist/workers-tracing/elysia.mjs"
+      },
+      "./workers-tracing/tanstack-start": {
+        "workerd": "./dist/workers-tracing/tanstack-start.mjs",
+        "browser": "./dist/workers-tracing/tanstack-start.browser.mjs",
+        "node": "./dist/workers-tracing/tanstack-start.browser.mjs",
+        "default": "./dist/workers-tracing/tanstack-start.mjs"
+      },
+      "./workers-tracing/trace-sink-worker": "./dist/workers-tracing/trace-sink-worker.mjs",
+      "./workers-tracing/workers-ai": "./dist/workers-tracing/workers-ai.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "catalog:stack",
+    "@bufbuild/buf": "catalog:",
+    "@bufbuild/protobuf": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+    "@opentelemetry/sdk-node": "catalog:",
+    "@tanstack/react-start": "catalog:stack",
+    "@tanstack/router-core": "catalog:",
+    "@types/node": "catalog:",
+    "alchemy": "catalog:stack",
+    "effect": "catalog:stack",
+    "elysia": "catalog:stack",
+    "miniflare": "catalog:",
+    "publint": "catalog:",
+    "typescript": "catalog:stack",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@alchemy.run/cloudflare": "^2.0.0-beta.85",
+    "@bufbuild/protobuf": ">=2.17.0",
+    "@effect/platform-node": ">=4.1.5",
+    "@opentelemetry/api": ">=1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": ">=0.301.2",
+    "@opentelemetry/sdk-node": ">=0.301.2",
+    "@tanstack/react-start": "^1.169.4",
+    "alchemy": "^2.0.0-beta.85",
+    "effect": "^4.1.0",
+    "elysia": "^1.4.30",
+    "vite-plus": "^1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@alchemy.run/cloudflare": {
+      "optional": true
+    },
+    "@bufbuild/protobuf": {
+      "optional": true
+    },
+    "@effect/platform-node": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-trace-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-node": {
+      "optional": true
+    },
+    "@tanstack/react-start": {
+      "optional": true
+    },
+    "alchemy": {
+      "optional": true
+    },
+    "elysia": {
+      "optional": true
+    },
+    "vite-plus": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

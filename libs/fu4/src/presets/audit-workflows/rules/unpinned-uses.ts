@@ -12,7 +12,7 @@ import {
   withinText,
   withKeys,
 } from "#/presets/audit-workflows/location.ts";
-import { isLocked } from "#/presets/audit-workflows/lock.ts";
+import { unlessLocked } from "#/presets/audit-workflows/lock.ts";
 import { displayPattern, isUnhashed, isUnpinned } from "#/presets/audit-workflows/uses.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
@@ -67,12 +67,7 @@ const compositeStep: NonNullable<Audit["compositeStep"]> = (view, context) => {
 
 export const unpinnedUses: Audit = {
   ...meta,
-  step: (view, context) => {
-    if (isLocked(context.project)(view.input.path)) {
-      return [];
-    }
-    return compositeStep(view, context);
-  },
+  step: unlessLocked(compositeStep),
   compositeStep,
   reusableJob: (job, context) => check(job.model.uses, jobLocation(job), context),
 };

@@ -137,7 +137,16 @@
     }
   ],
   "selfHosted": {
-    "os": ["linux", "windows", "macos"],
-    "other": ["self-hosted", "x64", "arm", "arm64"]
+    "os": [
+      "linux",
+      "windows",
+      "macos"
+    ],
+    "other": [
+      "self-hosted",
+      "x64",
+      "arm",
+      "arm64"
+    ]
   }
 }

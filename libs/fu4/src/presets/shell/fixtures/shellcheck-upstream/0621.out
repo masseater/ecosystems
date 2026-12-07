@@ -1,2 +1,1 @@
-SC2034:warning:1:9: a appears unused. Verify use (or export if used externally)
-SC2155:warning:1:9: Declare and assign separately to avoid masking return values
+SC2129:style:1:1: Consider using { cmd1; cmd2; } >> file instead of individual redirects

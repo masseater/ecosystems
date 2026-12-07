@@ -6,7 +6,7 @@ import {
   spanText,
   wordAt,
   wordsOf,
-} from "@masseater.dev/lint-host";
+} from "@r_masseater/lint-host";
 import { Option } from "effect";
 
 const EMPTY = 0;

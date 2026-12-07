@@ -1,5 +1,5 @@
-import { pathspecsOf, sectionOf } from "@masseater.dev/lint-host";
-import type { PathspecRequest } from "@masseater.dev/lint-host";
+import { pathspecsOf, sectionOf } from "@r_masseater/lint-host";
+import type { PathspecRequest } from "@r_masseater/lint-host";
 import { Option, pipe } from "effect";
 
 import { flattenConfig } from "#/check-songs/index.ts";

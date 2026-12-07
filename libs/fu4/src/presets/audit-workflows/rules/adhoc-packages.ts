@@ -131,7 +131,7 @@ const check = (step: StepView, context: AuditContext): Drafts => {
           step.location,
           primary,
           withKeys("run"),
-          withinAt(command.span.start)(command.span.text),
+          withinAt(command.start)(command.text),
           annotated("installs a package outside of a lockfile"),
         ),
       ),

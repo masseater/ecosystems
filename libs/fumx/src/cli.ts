@@ -1,5 +1,5 @@
 import manifest from "@r_masseater/fumx/package.json" with { type: "json" };
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import { Command } from "effect/cli";
 
 import { convertCommand } from "./convert-command.ts";

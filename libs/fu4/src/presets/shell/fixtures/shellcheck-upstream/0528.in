@@ -1,1 +1,1 @@
-find . -exec awk '{print $1}' {} \;
+sed -n -e '/0$/h; 42,${' -e G -e '}'

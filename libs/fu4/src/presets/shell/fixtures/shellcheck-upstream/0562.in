@@ -1,1 +1,1 @@
-$1 --flags
+a='*'; b=$a; c=lol${b//foo/bar}; echo $c

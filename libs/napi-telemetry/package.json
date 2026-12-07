@@ -1,5 +1,5 @@
 {
-  "name": "@masseater.dev/napi-telemetry",
+  "name": "@r_masseater/napi-telemetry",
   "version": "0.0.0",
   "private": true,
   "description": "Lets a napi addon send its Rust tracing spans to OTLP under the caller's traceparent.",

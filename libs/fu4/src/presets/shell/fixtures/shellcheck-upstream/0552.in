@@ -1,1 +1,1 @@
-a=foo\ bar; rm $a
+runc exec ctr sh -x 'echo $HOME'

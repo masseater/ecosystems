@@ -1,0 +1,179 @@
+{
+  "name": "@r_masseater/node-repo",
+  "version": "0.1.0",
+  "description": "Effect building blocks for Node.js tools and repository automation: an Effect entry point with OTLP, Claude Code plugin helpers, readers of npm and pnpm files, GitHub Actions steps, commands, file import mapping, Rust and C# types generated from Effect Schema, a resident local model server, and call counting for library exports.",
+  "keywords": [
+    "actions",
+    "claude-code",
+    "effect",
+    "github-actions",
+    "package-json",
+    "pnpm",
+    "tanstack-intent",
+    "vite-plugin"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/node-repo#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/node-repo"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/model-server/process.mjs"
+  ],
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./agent-query": "./src/agent-query.ts",
+    "./cache": "./src/cache.ts",
+    "./effect2cs": "./src/effect2cs.ts",
+    "./effect2rs": "./src/effect2rs.ts",
+    "./github-workflow": "./src/github-workflow.ts",
+    "./hook-flags": "./src/hook-flags.ts",
+    "./kestrion": "./src/kestrion.ts",
+    "./kestrion/node": "./src/kestrion-node.ts",
+    "./kestrion/npm": "./src/kestrion-npm.ts",
+    "./kestrion/pnpm": "./src/kestrion-pnpm.ts",
+    "./local-server": "./src/local-server.ts",
+    "./local-server/node": "./src/local-server-node.ts",
+    "./local-server/serve": "./src/local-server-serve.ts",
+    "./mapped-import": "./src/segment/index.ts",
+    "./mapped-import/mapper": "./src/map-content/index.ts",
+    "./mapped-import/vite": "./src/import-content/index.ts",
+    "./model-server": "./src/model-server.ts",
+    "./model-server/process": "./src/model-server-process.ts",
+    "./node-main": "./src/node-main.ts",
+    "./plugin-kit": "./src/plugin-kit.ts",
+    "./process": "./src/process.ts",
+    "./text": "./src/text.ts",
+    "./usage-meter": "./src/usage-meter.ts",
+    "./usage-meter/report": "./src/usage-meter-report.ts",
+    "./vite-config": "./src/vite-config.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./agent-query": "./dist/agent-query.mjs",
+      "./cache": "./dist/cache.mjs",
+      "./effect2cs": "./dist/effect2cs.mjs",
+      "./effect2rs": "./dist/effect2rs.mjs",
+      "./github-workflow": "./dist/github-workflow.mjs",
+      "./hook-flags": "./dist/hook-flags.mjs",
+      "./kestrion": "./dist/kestrion.mjs",
+      "./kestrion/node": "./dist/kestrion/node.mjs",
+      "./kestrion/npm": "./dist/kestrion/npm.mjs",
+      "./kestrion/pnpm": "./dist/kestrion/pnpm.mjs",
+      "./local-server": "./dist/local-server.mjs",
+      "./local-server/node": "./dist/local-server/node.mjs",
+      "./local-server/serve": "./dist/local-server/serve.mjs",
+      "./mapped-import": "./dist/mapped-import.mjs",
+      "./mapped-import/mapper": "./dist/mapped-import/mapper.mjs",
+      "./mapped-import/vite": "./dist/mapped-import/vite.mjs",
+      "./model-server": "./dist/model-server.mjs",
+      "./model-server/process": "./dist/model-server/process.mjs",
+      "./node-main": "./dist/node-main.mjs",
+      "./plugin-kit": "./dist/plugin-kit.mjs",
+      "./process": "./dist/process.mjs",
+      "./text": "./dist/text.mjs",
+      "./usage-meter": "./dist/usage-meter.mjs",
+      "./usage-meter/report": "./dist/usage-meter/report.mjs",
+      "./vite-config": "./dist/vite-config.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@npmcli/package-json": "catalog:",
+    "@pnpm/deps.path": "catalog:",
+    "@pnpm/lockfile.fs": "catalog:",
+    "@pnpm/workspace.projects-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
+    "@types/node": "catalog:",
+    "@types/npmcli__package-json": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "quicktype-core": "catalog:",
+    "srvx": "catalog:",
+    "ts-content-mapper": "catalog:",
+    "typescript": "catalog:stack",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
+    "@effect/platform-node": ">=4.1.5",
+    "@effect/sql-sqlite-node": ">=4.1.5",
+    "@npmcli/package-json": ">=8.0.1",
+    "@pnpm/deps.path": ">=1101.0.11",
+    "@pnpm/lockfile.fs": ">=1100.2.20",
+    "@pnpm/workspace.projects-reader": ">=1101.1.9",
+    "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
+    "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
+    "effect": "^4.1.0",
+    "quicktype-core": ">=26.0.0",
+    "srvx": ">=1.0.8",
+    "ts-content-mapper": ">=0.1.1",
+    "vite-plus": "^1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    },
+    "@effect/platform-node": {
+      "optional": true
+    },
+    "@effect/sql-sqlite-node": {
+      "optional": true
+    },
+    "@npmcli/package-json": {
+      "optional": true
+    },
+    "@pnpm/deps.path": {
+      "optional": true
+    },
+    "@pnpm/lockfile.fs": {
+      "optional": true
+    },
+    "@pnpm/workspace.projects-reader": {
+      "optional": true
+    },
+    "@pnpm/workspace.workspace-manifest-reader": {
+      "optional": true
+    },
+    "@pnpm/workspace.workspace-manifest-writer": {
+      "optional": true
+    },
+    "quicktype-core": {
+      "optional": true
+    },
+    "srvx": {
+      "optional": true
+    },
+    "ts-content-mapper": {
+      "optional": true
+    },
+    "vite-plus": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

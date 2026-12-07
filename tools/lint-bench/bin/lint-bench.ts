@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import { Command } from "effect/cli";
 
 import { cli } from "#/cli.ts";

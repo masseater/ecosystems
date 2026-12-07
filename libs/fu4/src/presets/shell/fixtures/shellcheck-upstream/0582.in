@@ -1,1 +1,1 @@
-a=''""''; b=x$a; echo $b
+a='foo bar'; echo {1,2,$a}

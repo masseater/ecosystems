@@ -1,0 +1,2 @@
+set -ea
+foo=bar

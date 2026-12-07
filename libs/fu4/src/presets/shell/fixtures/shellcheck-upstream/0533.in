@@ -1,1 +1,1 @@
-[ -v 'bar[$foo]' ]
+sed '${/lol/d}'

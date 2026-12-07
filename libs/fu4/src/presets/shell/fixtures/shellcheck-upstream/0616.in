@@ -1,1 +1,1 @@
-foo | grep bar > baz
+f && declare -i s; s='x + y'; echo $s

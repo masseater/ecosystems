@@ -7082,6 +7082,12 @@
           "deprecated": false,
           "deprecationMessage": ""
         },
+        "allow_fork_prs": {
+          "name": "allow_fork_prs",
+          "required": false,
+          "deprecated": false,
+          "deprecationMessage": ""
+        },
         "restrict_untrusted_prs": {
           "name": "restrict_untrusted_prs",
           "required": false,
@@ -18813,6 +18819,12 @@
           "deprecated": false,
           "deprecationMessage": ""
         },
+        "fetchnewcontributors": {
+          "name": "fetchNewContributors",
+          "required": false,
+          "deprecated": false,
+          "deprecationMessage": ""
+        },
         "mode": {
           "name": "mode",
           "required": false,
@@ -18845,6 +18857,12 @@
         },
         "baseurl": {
           "name": "baseUrl",
+          "required": false,
+          "deprecated": false,
+          "deprecationMessage": ""
+        },
+        "homeurl": {
+          "name": "homeUrl",
           "required": false,
           "deprecated": false,
           "deprecationMessage": ""
@@ -18887,6 +18905,9 @@
         "contributors": {
           "name": "contributors"
         },
+        "new_contributors": {
+          "name": "new_contributors"
+        },
         "pull_requests": {
           "name": "pull_requests"
         },
@@ -18913,6 +18934,27 @@
         },
         "open_prs": {
           "name": "open_prs"
+        },
+        "ignored_prs": {
+          "name": "ignored_prs"
+        },
+        "categorized": {
+          "name": "categorized"
+        },
+        "changed_files": {
+          "name": "changed_files"
+        },
+        "additions": {
+          "name": "additions"
+        },
+        "deletions": {
+          "name": "deletions"
+        },
+        "changes": {
+          "name": "changes"
+        },
+        "commits": {
+          "name": "commits"
         },
         "cache": {
           "name": "cache"

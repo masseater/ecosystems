@@ -1,6 +1,6 @@
-import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
 import { ADDON_TEST, addonTasks } from "@r_masseater/msch/addon-tasks";
 import { library } from "@r_masseater/msch/library";
+import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
 const DOWNLOAD_ENV = ["HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", "SSL_CERT_FILE"];
@@ -22,6 +22,7 @@ export default defineConfig({
   pack: await library({ directory: import.meta.dirname }),
   plugins: [otlp()],
   test: {
+    isolate: false,
     include: ["src/**/*.test.ts"],
     testTimeout: 60_000,
   },

@@ -1,1 +1,1 @@
-f() { local a=$(false); }
+foo >> file; bar >> file; baz >> file;

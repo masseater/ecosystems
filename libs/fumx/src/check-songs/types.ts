@@ -1,9 +1,9 @@
-import type { RuleEntry, RuleOptions, Severity } from "@masseater.dev/lint-host";
+import type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 
 import type { Sounding } from "#/analyze-song/index.ts";
 import type { Song } from "#/song/index.ts";
 
-export type { RuleEntry, RuleOptions, Severity } from "@masseater.dev/lint-host";
+export type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 
 export interface Report {
   readonly message: string;

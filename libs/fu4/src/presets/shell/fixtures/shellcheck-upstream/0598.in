@@ -1,1 +1,1 @@
-s=1; cat <(s='a b'); echo $s
+wait -zzx -p foo; echo $foo

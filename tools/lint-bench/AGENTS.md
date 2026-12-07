@@ -1,4 +1,4 @@
-# lint-bench
+# @r_masseater/lint-bench
 
 This workspace measures y8, wism, fu4 and h56m against the linters they replace and other tools that do the same job: the time of cold and warm runs, the peak memory of the process tree, and the findings, with the overlap of findings where both sides use the same rules.
 

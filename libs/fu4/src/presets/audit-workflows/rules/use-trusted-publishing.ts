@@ -172,7 +172,7 @@ const commandFindings = (step: StepView, run: string, context: AuditContext): Dr
           step.location,
           primary,
           withKeys("run"),
-          withinAt(command.span.start)(command.span.text),
+          withinAt(command.start)(command.text),
           annotated("this command"),
         ),
       ),

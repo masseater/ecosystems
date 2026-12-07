@@ -170,5 +170,6 @@ export const container: Decoder<Container> = untagged<Container>(
   ),
 );
 
-export const services: Decoder<NormalJobModel["services"]> = (node) =>
-  Result.map(record(container)(node), (each) => [...each.entries()]);
+export const services: Decoder<NormalJobModel["services"]> = loe((node) =>
+  Result.map(record(container)(node), (each) => [...each.entries()]),
+);

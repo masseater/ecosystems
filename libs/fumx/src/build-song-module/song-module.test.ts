@@ -1,7 +1,7 @@
 import { NodeFileSystem } from "@effect/platform-node-shared";
 import { expect, expectTypeOf, it, layer } from "@effect/vitest";
-import { renderSegments } from "@r_masseater/masseater-utils/mapped-import";
-import { declarationPathOf } from "@r_masseater/masseater-utils/mapped-import/vite";
+import { renderSegments } from "@r_masseater/node-repo/mapped-import";
+import { declarationPathOf } from "@r_masseater/node-repo/mapped-import/vite";
 import { Array as Arr, Effect, FileSystem, Option, String as Str, pipe } from "effect";
 
 import { FumxLanguageMetaData } from "#generated/langium/module.ts";

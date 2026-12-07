@@ -39,3 +39,4 @@ export { excessivePermissions } from "./excessive-permissions.ts";
 export { misfeature } from "./misfeature.ts";
 export { selfHostedRunner } from "./self-hosted-runner.ts";
 export { undocumentedPermissions } from "./undocumented-permissions.ts";
+export { dangerousCheckout } from "./dangerous-checkout.ts";

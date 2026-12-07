@@ -1,1 +1,1 @@
-command jq '$__loc__'
+mumps -run %XCMD 'W $O(^GLOBAL(5))'

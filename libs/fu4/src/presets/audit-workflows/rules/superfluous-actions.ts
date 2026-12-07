@@ -59,6 +59,7 @@ const SUPERFLUOUS: readonly (readonly [string, string, Persona, Confidence])[] =
     "regular",
     "high",
   ],
+  ["robinraju/release-downloader", "use `gh release download` in a script step", "regular", "high"],
   [
     "addnab/docker-run-action",
     "use `docker run` in a script step, or use a container step",

@@ -4,7 +4,7 @@ import type { Source, SyntaxNode } from "#/config/index.ts";
 import { anyWithin, descendants } from "#/presets/syntax/index.ts";
 import { lineStartsOf } from "#/source/index.ts";
 
-import { isAnchor, isComment, isContainer, namedWhere, parentOf } from "./nodes.ts";
+import { isAnchor, isComment, isContainer, isContent, namedWhere, parentOf } from "./nodes.ts";
 
 const NONE = 0;
 const NAME_START = 1;
@@ -32,7 +32,7 @@ export interface Document {
 const anchorOf = (anchor: SyntaxNode): Option.Option<Anchor> =>
   pipe(
     parentOf(anchor),
-    Option.flatMap(namedWhere((child) => !isAnchor(child) && !isComment(child))),
+    Option.flatMap(namedWhere(isContent)),
     Option.map((target) => ({
       name: Str.slice(NAME_START)(anchor.text),
       start: anchor.start,

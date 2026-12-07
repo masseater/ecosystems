@@ -1,1 +1,1 @@
-exec -c -a foo jq '$__loc__'
+jq '$__loc__'

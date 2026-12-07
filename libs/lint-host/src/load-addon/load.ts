@@ -26,8 +26,8 @@ export const loadAddon = <Addon, Failure>({
       try: (): unknown => requireFrom(specifier),
       catch: failWith(`could not load ${specifier}`),
     });
-  return loadFrom(`${packageName}-${platformTarget}`).pipe(
-    Effect.catchCause(() => loadFrom(`${packageName}/native/${addonFileOf(binary)}`)),
+  return loadFrom(`${packageName}/native/${addonFileOf(binary)}`).pipe(
+    Effect.catchCause(() => loadFrom(`${packageName}-${platformTarget}`)),
     Effect.filterOrFail(isAddon, (found) =>
       failWith(`no ${binary} addon for ${platformTarget}`)(found),
     ),

@@ -1,6 +1,8 @@
-import { Array as Arr, Result } from "effect";
+import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
+import { splitOnce } from "#/presets/audit-workflows/common.ts";
 import type {
+  RemoteTarget,
   RemoteUrl,
   PreCommitConfigModel,
   PreCommitHooksModel,
@@ -34,16 +36,52 @@ const parseUrl = (text: string): Result.Result<RemoteUrl, string> =>
     catch: () => `invalid URL: ${text}`,
   });
 
+const invalidScp = (raw: string): string => `invalid SCP Git target: ${raw}`;
+
+const scpRest = (raw: string): Result.Result<string, string> =>
+  Option.match(splitOnce(raw, "@"), {
+    onNone: () => Result.succeed(raw),
+    onSome: ([user, rest]) =>
+      Result.liftPredicate(
+        rest,
+        () => Str.isNonEmpty(user),
+        () => invalidScp(raw),
+      ),
+  });
+
+const scpOf = (raw: string): Result.Result<RemoteTarget, string> =>
+  Result.flatMap(scpRest(raw), (rest) =>
+    pipe(
+      splitOnce(rest, ":"),
+      Option.filter(([host, path]) => Str.isNonEmpty(host) && Str.isNonEmpty(path)),
+      Option.map(([host, path]): RemoteTarget => ({ type: "scp", raw, host, path })),
+      Result.fromOption(() => invalidScp(raw)),
+    ),
+  );
+
+const targetOf = (text: string): Result.Result<RemoteTarget, string> =>
+  Result.match(parseUrl(text), {
+    onSuccess: (url) => Result.succeed<RemoteTarget>({ type: "url", url }),
+    onFailure: () =>
+      Result.orElse(scpOf(text), () =>
+        Result.map(parseUrl(`file://${text}`), (url): RemoteTarget => ({
+          type: "path",
+          path: text,
+          url,
+        })),
+      ),
+  });
+
 const repo: Decoder<RepoModel> = struct((fields) =>
   Result.flatMap(required("repo")(string)(fields), (name): Result.Result<RepoModel, string> => {
     if (SPECIAL.has(name)) {
       return Result.succeed({ type: "special", repo: name });
     }
     return Result.gen(function* decode() {
-      const url = yield* parseUrl(name);
+      const target = yield* targetOf(name);
       const rev = yield* required("rev")(string)(fields);
       yield* required("hooks")(nonEmpty(hook))(fields);
-      return { type: "remote", repo: name, url, rev };
+      return { type: "remote", repo: name, target, rev };
     });
   }),
 );

@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { toJson } from "@r_masseater/masseater-utils/text";
+import { toJson } from "@r_masseater/node-repo/text";
 import { Effect, FileSystem, Option, Record, pipe } from "effect";
 import type { Rule } from "vite-plus/lint/plugins";
 import { RuleTester } from "vite-plus/lint/plugins-dev";
@@ -69,17 +69,31 @@ const runImmediately = (_name: string, body: () => void): void => {
   body();
 };
 
+type Hooks = Readonly<{ describe: typeof RuleTester.describe; it: typeof RuleTester.it }>;
+
+const immediateHooks = Effect.sync((): Hooks => {
+  const previous = { describe: RuleTester.describe, it: RuleTester.it };
+  RuleTester.describe = runImmediately;
+  RuleTester.it = runImmediately;
+  return previous;
+});
+
+const restoreHooks = (previous: Hooks): Effect.Effect<void> =>
+  Effect.sync(() => {
+    RuleTester.describe = previous.describe;
+    RuleTester.it = previous.it;
+  });
+
+const runWith = (run: (tester: Readonly<RuleTester>) => void): Effect.Effect<void> =>
+  Effect.sync(() => {
+    run(new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } }));
+  });
+
 const runRuleTests = (
   run: (tester: Readonly<RuleTester>) => void,
 ): Effect.Effect<void, Effect.Error<typeof writeFixtures>, Effect.Services<typeof writeFixtures>> =>
   writeFixtures.pipe(
-    Effect.andThen(
-      Effect.sync(() => {
-        RuleTester.describe = runImmediately;
-        RuleTester.it = runImmediately;
-        run(new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } }));
-      }),
-    ),
+    Effect.andThen(Effect.acquireUseRelease(immediateHooks, () => runWith(run), restoreHooks)),
   );
 
 const flagsClientCodeInServerComponents = runRuleTests((tester) => {

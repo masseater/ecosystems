@@ -1,1 +1,1 @@
-grep foo | > bar
+declare -x X; y=foo$X; echo $y;

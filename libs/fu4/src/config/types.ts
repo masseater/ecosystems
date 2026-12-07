@@ -1,7 +1,7 @@
-import type { RuleEntry, RuleOptions, Severity } from "@masseater.dev/lint-host";
+import type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 import type { Effect, Option } from "effect";
 
-export type { RuleEntry, RuleOptions, Severity } from "@masseater.dev/lint-host";
+export type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 
 export interface Position {
   readonly line: number;

@@ -1,4 +1,4 @@
-import { afterPrefix } from "@masseater.dev/path-kit";
+import { afterPrefix } from "@r_masseater/path-kit";
 import { Option, String as Str } from "effect";
 
 import { quote } from "#/presets/text/index.ts";

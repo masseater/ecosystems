@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/fumx",
-  "version": "0.2.1",
+  "version": "0.2.4",
   "description": "Everything for .fumx songs: read a song as a typed value, analyze its keys and chords, import it from TypeScript with Vite, edit it with a language server, convert MIDI and Ableton Live Sets with a check against the original, and lint musical rules such as notes outside the key, part ranges and parallel fifths from vite.config.ts.",
   "keywords": [
     "fumx",
@@ -70,7 +70,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.17.0",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
     "ableton-als": "catalog:",
     "fast-xml-parser": "catalog:",
     "langium": "catalog:",
@@ -82,8 +82,9 @@
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
-    "@masseater.dev/lint-host": "workspace:*",
     "@r_masseater/fumx": "workspace:*",
+    "@r_masseater/lint-host": "workspace:*",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "langium-cli": "catalog:",

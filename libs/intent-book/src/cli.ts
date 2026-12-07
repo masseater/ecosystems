@@ -1,5 +1,5 @@
 import manifest from "@r_masseater/intent-book/package.json" with { type: "json" };
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Boolean as Bool, Console, Effect, Path, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
@@ -51,13 +51,19 @@ const command = Command.make(
       Flag.withDescription("Directory to write the site to"),
       Flag.withDefault("book"),
     ),
+    noLanding: Flag.Boolean("no-landing").pipe(
+      Flag.withDescription(
+        "Do not write index.html at the root, for a site that is copied into another site",
+      ),
+      Flag.withDefault(false),
+    ),
   },
   (input) =>
     build({
       directories: input.directories,
       out: input.out,
       base: "/",
-      landing: true,
+      landing: !input.noLanding,
     }),
 );
 

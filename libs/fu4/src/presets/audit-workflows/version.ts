@@ -1,4 +1,4 @@
-import { groupOf, groupsOf } from "@r_masseater/masseater-utils/text";
+import { groupOf, groupsOf } from "@r_masseater/node-repo/text";
 import { Option, Order, pipe } from "effect";
 
 import type { Comment } from "#/presets/audit-workflows/finding-model.ts";

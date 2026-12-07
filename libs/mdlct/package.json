@@ -50,7 +50,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.10.0",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
     "@r_masseater/y8": "workspace:>=0.11.0",
     "mdast-util-to-string": "catalog:",
     "remark-parse": "catalog:",
@@ -61,7 +61,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@masseater.dev/path-kit": "workspace:*",
+    "@r_masseater/path-kit": "workspace:*",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

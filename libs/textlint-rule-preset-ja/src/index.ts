@@ -1,4 +1,4 @@
-import { usageMeter } from "@r_masseater/masseater-utils/usage-meter";
+import { usageMeter } from "@r_masseater/node-repo/usage-meter";
 
 import { noNiAruFile } from "#/check-ni-aru-file/index.ts";
 import { noTaigendome } from "#/check-taigendome/index.ts";

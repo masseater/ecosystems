@@ -10,6 +10,7 @@ import {
   isAlias,
   isAnchor,
   isContainer,
+  isContent,
   isMapping,
   isPair,
   isQuoted,
@@ -35,7 +36,7 @@ const resolved = (
   );
 
 const keyText = (key: SyntaxNode): string =>
-  Option.match(namedWhere((child) => !isAnchor(child))(key), {
+  Option.match(namedWhere(isContent)(key), {
     onNone: () => key.text,
     onSome: (scalar) => {
       if (isQuoted(scalar)) {
@@ -99,9 +100,9 @@ const descendSequence = (node: SyntaxNode, index: number): Result.Result<SyntaxN
   );
 
 const firstContent = (document: Document, node: SyntaxNode): Result.Result<SyntaxNode, string> => {
-  const child = namedWhere((each) => !isAnchor(each))(node);
+  const child = namedWhere(isContent)(node);
   if (Option.isNone(child)) {
-    return Result.fail(`node of kind ${node.type} has no non-anchor child`);
+    return Result.fail(`node of kind ${node.type} has no non-anchor, non-comment child`);
   }
   if (isAlias(child.value)) {
     return resolved(document, node, node.start);
@@ -145,7 +146,7 @@ export const resolveTarget =
       return resolved(document, Option.getOrThrow(first), Option.getOrThrow(first).start);
     }
     if (Option.exists(first, isAnchor)) {
-      return namedWhere((each) => !isAnchor(each))(node).pipe(
+      return namedWhere(isContent)(node).pipe(
         Option.getOrElse(() => node),
         Result.succeed,
       );

@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 
 const tools: ToolSections["tools"] = {
   "betterleaks/betterleaks": {
-    version: "2.0.0-rc.14",
+    version: "2.0.0-rc.17",
     assets: {
       "darwin-arm64": "betterleaks_{version}_darwin_arm64.tar.gz",
       "darwin-x64": "betterleaks_{version}_darwin_x64.tar.gz",
@@ -120,6 +120,7 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
+    isolate: false,
   },
   tools,
 });

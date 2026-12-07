@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { literalItems } from "#/presets/audit-workflows/common.ts";
 import { extracted } from "#/presets/audit-workflows/expressions.ts";
 import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
@@ -41,7 +42,7 @@ export const hardcodedContainerCredentials: Audit = {
         ),
       );
       const services = pipe(
-        job.model.services,
+        literalItems(job.model.services),
         Arr.filter(([, container]) => hardcoded(container)),
         Arr.map(([service]) =>
           draft(

@@ -1,7 +1,7 @@
 import { Option } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
-import { isLocked } from "#/presets/audit-workflows/lock.ts";
+import { unlessLocked } from "#/presets/audit-workflows/lock.ts";
 import { onlineCheck } from "#/presets/audit-workflows/online.ts";
 import { reusableTargetCheck, stepTargetCheck } from "#/presets/audit-workflows/uses-targets.ts";
 import { commitRef, refSlug } from "#/presets/audit-workflows/uses.ts";
@@ -19,12 +19,7 @@ const steps = stepTargetCheck(check);
 
 export const refVersionMismatch: Audit = {
   ...meta,
-  step: (view, context) => {
-    if (isLocked(context.project)(view.input.path)) {
-      return [];
-    }
-    return steps(view, context);
-  },
+  step: unlessLocked(steps),
   compositeStep: steps,
   reusableJob: reusableTargetCheck(check),
 };
