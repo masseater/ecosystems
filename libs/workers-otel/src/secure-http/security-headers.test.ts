@@ -43,6 +43,14 @@ it.effect("すべてのルートの応答にサーバーのセキュリティヘ
   }),
 );
 
+it.effect("HTML でない応答もほかのサイトから読み込ませない", () =>
+  Effect.gen(function* resource() {
+    const headers = yield* headersOf("/plain");
+
+    expect(headers.get("cross-origin-resource-policy")).toBe("same-origin");
+  }),
+);
+
 it.effect("ルートが自分で付けたヘッダーは上書きしない", () =>
   Effect.gen(function* own() {
     const headers = yield* headersOf("/own");
