@@ -1,5 +1,15 @@
 {
-  "colors": ["white", "black", "yellow", "blue", "green", "orange", "red", "purple", "gray-dark"],
+  "colors": [
+    "white",
+    "black",
+    "yellow",
+    "blue",
+    "green",
+    "orange",
+    "red",
+    "purple",
+    "gray-dark"
+  ],
   "icons": [
     "activity",
     "airplay",
@@ -259,5 +269,8 @@
     "zoom-in",
     "zoom-out"
   ],
-  "runtimes": ["node20", "node24"]
+  "runtimes": [
+    "node20",
+    "node24"
+  ]
 }

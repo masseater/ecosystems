@@ -202,7 +202,7 @@ const normalJob: Decoder<JobModel> = struct((fields) =>
         () => ({ type: "literal", value: false }) as const,
       )(fields),
       container: optional("container")(container)(fields),
-      services: defaulted("services")(services)(() => [])(fields),
+      services: defaulted("services")(services)(() => ({ type: "literal", value: [] }))(fields),
     }),
     ({
       common,

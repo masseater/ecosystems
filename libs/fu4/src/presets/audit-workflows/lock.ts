@@ -1,6 +1,7 @@
 import { Option, pipe } from "effect";
 
 import type { Project } from "#/config/index.ts";
+import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { valueAt } from "#/presets/yaml/index.ts";
 
 const LOCKFILE = ".github/workflows/actions.lock";
@@ -15,3 +16,14 @@ export const isLocked =
       Option.flatMap(valueAt(path)),
       Option.isSome,
     );
+
+type StepAudit = NonNullable<Audit["step"]>;
+
+export const unlessLocked =
+  (step: StepAudit): StepAudit =>
+  (view, context) => {
+    if (isLocked(context.project)(view.input.path)) {
+      return [];
+    }
+    return step(view, context);
+  };

@@ -16,6 +16,7 @@ export const isQuoted = (node: SyntaxNode): boolean => QUOTED.has(node.type);
 export const isAnchor = (node: SyntaxNode): boolean => node.type === "anchor";
 export const isAlias = (node: SyntaxNode): boolean => node.type === "alias";
 export const isComment = (node: SyntaxNode): boolean => node.type === "comment";
+export const isContent = (node: SyntaxNode): boolean => !isAnchor(node) && !isComment(node);
 
 export const childAt =
   (index: number) =>

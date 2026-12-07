@@ -1,7 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
-import type { UpdateModel } from "#/presets/audit-workflows/dependabot-model.ts";
+import type { Cooldown, UpdateModel } from "#/presets/audit-workflows/dependabot-model.ts";
 import {
   updateLocation,
   updateLocationWithGrip,
@@ -19,58 +19,118 @@ const meta = {
 
 const DEFAULT_DAYS = 3;
 
-const defaultDays = (update: UpdateModel): number =>
-  Option.getOrElse(
-    pipe(
-      update.cooldown,
-      Option.flatMap((cooldown) => cooldown.defaultDays),
-    ),
-    () => DEFAULT_DAYS,
-  );
+const SEMVER_ECOSYSTEMS: ReadonlySet<string> = new Set([
+  "apm",
+  "bun",
+  "bundler",
+  "cargo",
+  "composer",
+  "conda",
+  "deno",
+  "dotnet-sdk",
+  "elm",
+  "gomod",
+  "gradle",
+  "julia",
+  "maven",
+  "mix",
+  "npm",
+  "nuget",
+  "pip",
+  "pub",
+  "rust-toolchain",
+  "sbt",
+  "swift",
+  "uv",
+]);
+
+type SemverKey = readonly [string, (cooldown: Cooldown) => Option.Option<number>];
+
+const SEMVER_KEYS: readonly SemverKey[] = [
+  ["semver-major-days", ({ semverMajorDays }): Option.Option<number> => semverMajorDays],
+  ["semver-minor-days", ({ semverMinorDays }): Option.Option<number> => semverMinorDays],
+  ["semver-patch-days", ({ semverPatchDays }): Option.Option<number> => semverPatchDays],
+];
+
+interface Configured {
+  readonly minimum: number;
+  readonly update: UpdateView;
+  readonly cooldown: Cooldown;
+}
 
 const implicit = (minimum: number): string =>
   `insufficient implicit default-days (less than ${String(minimum)})`;
 
-const locationOf =
-  (minimum: number) =>
-  (update: UpdateView, model: UpdateModel): SymbolicLocation => {
-    const base = updateLocation(update);
-    return Option.match(model.cooldown, {
-      onNone: () => annotated(implicit(minimum))(primary(updateLocationWithGrip(update))),
-      onSome: (cooldown) =>
-        Option.match(cooldown.defaultDays, {
-          onNone: () => annotated(implicit(minimum))(primary(withKeys("cooldown")(base))),
-          onSome: () =>
-            annotated(`insufficient default-days configured (less than ${String(minimum)})`)(
-              primary(withKeys("cooldown", "default-days")(base)),
-            ),
-        }),
-    });
-  };
+const draftAt = (location: SymbolicLocation): FindingDraft =>
+  pipe(finding(meta), at(location), confidence("high"), severity("medium"));
 
-const draftOf =
+const semverDrafts = ({ minimum, update, cooldown }: Configured): readonly FindingDraft[] =>
+  pipe(
+    SEMVER_KEYS,
+    Arr.filter(([, days]) => Option.exists(days(cooldown), (value) => value < minimum)),
+    Arr.map(([key]) => pipe(updateLocation(update), withKeys("cooldown", key), primary, draftAt)),
+  );
+
+const allSemverSet = (cooldown: Cooldown): boolean =>
+  pipe(
+    SEMVER_KEYS,
+    Arr.every(([, days]) => Option.isSome(days(cooldown))),
+  );
+
+const defaultLocation = ({ minimum, update, cooldown }: Configured): SymbolicLocation => {
+  const base = updateLocation(update);
+  return Option.match(cooldown.defaultDays, {
+    onNone: () => pipe(base, withKeys("cooldown"), primary, annotated(implicit(minimum))),
+    onSome: () =>
+      pipe(
+        base,
+        withKeys("cooldown", "default-days"),
+        primary,
+        annotated(`insufficient default-days configured (less than ${String(minimum)})`),
+      ),
+  });
+};
+
+const defaultDraft = (configured: Configured): readonly FindingDraft[] => {
+  if (Option.getOrElse(configured.cooldown.defaultDays, () => DEFAULT_DAYS) >= configured.minimum) {
+    return [];
+  }
+  return [draftAt(defaultLocation(configured))];
+};
+
+const cooldownDrafts = (model: UpdateModel, configured: Configured): readonly FindingDraft[] => {
+  if (!SEMVER_ECOSYSTEMS.has(model.packageEcosystem)) {
+    return defaultDraft(configured);
+  }
+  const semver = semverDrafts(configured);
+  if (allSemverSet(configured.cooldown)) {
+    return semver;
+  }
+  return [...semver, ...defaultDraft(configured)];
+};
+
+const missingDrafts = (minimum: number, update: UpdateView): readonly FindingDraft[] => {
+  if (minimum <= DEFAULT_DAYS) {
+    return [];
+  }
+  return [pipe(updateLocationWithGrip(update), primary, annotated(implicit(minimum)), draftAt)];
+};
+
+const draftsOf =
   (minimum: number) =>
-  (update: UpdateView): Option.Option<FindingDraft> =>
+  (update: UpdateView): readonly FindingDraft[] =>
     pipe(
-      Arr.get(update.input.model.updates, update.index),
-      Option.filter((model) => defaultDays(model) < minimum),
-      Option.map((model) =>
-        pipe(
-          finding(meta),
-          at(locationOf(minimum)(update, model)),
-          confidence("high"),
-          severity("medium"),
-        ),
+      Option.toArray(Arr.get(update.input.model.updates, update.index)),
+      Arr.flatMap((model) =>
+        Option.match(model.cooldown, {
+          onNone: () => missingDrafts(minimum, update),
+          onSome: (cooldown) => cooldownDrafts(model, { minimum, update, cooldown }),
+        }),
       ),
     );
 
 export const dependabotCooldown: Audit = {
   ...meta,
   dependabot: (dependabot, context) =>
-    pipe(
-      updatesOf(dependabot),
-      Arr.map(draftOf(context.config.cooldownDays)),
-      Arr.takeWhile(Option.isSome),
-      Arr.flatMap(Option.toArray),
-    ),
+    pipe(updatesOf(dependabot), Arr.flatMap(draftsOf(context.config.cooldownDays))),
 };

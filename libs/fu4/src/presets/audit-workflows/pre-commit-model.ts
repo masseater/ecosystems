@@ -5,11 +5,16 @@ export interface RemoteUrl {
   readonly pathname: string;
 }
 
+export type RemoteTarget =
+  | { readonly type: "url"; readonly url: RemoteUrl }
+  | { readonly type: "scp"; readonly raw: string; readonly host: string; readonly path: string }
+  | { readonly type: "path"; readonly path: string; readonly url: RemoteUrl };
+
 export type RepoModel =
   | {
       readonly type: "remote";
       readonly repo: string;
-      readonly url: RemoteUrl;
+      readonly target: RemoteTarget;
       readonly rev: string;
     }
   | { readonly type: "special"; readonly repo: string };

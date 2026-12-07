@@ -12,7 +12,7 @@ import { annotated, primary, withinText, withKeys } from "#/presets/audit-workfl
 import { repoLocation } from "#/presets/audit-workflows/pre-commit.ts";
 import { isRepositoryBody } from "#/presets/audit-workflows/step.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
-import { patternMatches, urlRef, usesRef } from "#/presets/audit-workflows/uses.ts";
+import { patternMatches, targetRef, targetText, usesRef } from "#/presets/audit-workflows/uses.ts";
 import type { RepoRef } from "#/presets/audit-workflows/uses.ts";
 
 const meta = { ident: "forbidden-uses", desc: "forbidden action or repository used" } as const;
@@ -62,10 +62,11 @@ export const forbiddenUses: Audit = {
     const { model } = repo;
     if (
       model.type !== "remote" ||
-      !Option.contains(denied(context, urlRef(model.url)(model.rev)), true)
+      !Option.contains(denied(context, targetRef(model.target)(model.rev)), true)
     ) {
       return [];
     }
+    const text = targetText(model.target);
     return [
       pipe(
         finding(meta),
@@ -75,7 +76,7 @@ export const forbiddenUses: Audit = {
         atPath(
           repoLocation(repo),
           withKeys("repo"),
-          withinText(model.url.href),
+          withinText(text),
           annotated("use of this repository is forbidden"),
           primary,
         ),

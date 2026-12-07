@@ -1,6 +1,6 @@
 # zizmor expression unit test recordings
 
-`expressions.json.gz` holds what zizmor 1.32.0's own unit tests for its expression engine (`cargo test -p github-actions-expressions` in [zizmorcore/zizmor](https://github.com/zizmorcore/zizmor/tree/v1.32.0/crates/github-actions-expressions), MIT license in `LICENSE`) pass to the engine and what it returns. `../../zizmor-expressions.test.ts` runs fu4's expression tree on each case.
+`expressions.json.gz` holds what zizmor 1.33.1's own unit tests for its expression engine (`cargo test -p github-actions-expressions` in [zizmorcore/zizmor](https://github.com/zizmorcore/zizmor/tree/v1.33.1/crates/github-actions-expressions), MIT license in `LICENSE`) pass to the engine and what it returns. `../../zizmor-expressions.test.ts` runs fu4's expression tree on each case.
 
 - `parse`: every expression the tests parse (`Expr::parse`), with the AST and what zizmor derives from it: `consteval`, `contexts` (with `as_pattern` and `single_tail`), `dataflow_contexts`, `leaf_expressions`, `computed_indices` and `consteval_subexprs`. Spans are converted from UTF-8 byte offsets to UTF-16 offsets.
 - `parentOf` and `patternMatches`: every context pattern check (`ContextPattern::parent_of`, `ContextPattern::matches`).
@@ -11,7 +11,7 @@ The fixture is JSON, so `-0` is recorded as `0`, and the test compares numbers t
 
 ## Recording
 
-Clone zizmor at `v1.32.0` and apply this patch:
+Clone zizmor at `v1.33.1` and apply this patch:
 
 ```diff
 diff --git a/crates/github-actions-expressions/src/context.rs b/crates/github-actions-expressions/src/context.rs

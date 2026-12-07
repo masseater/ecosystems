@@ -155,6 +155,22 @@ export const defaulted =
       onSome: decoder,
     });
 
+export const nullDefaulted =
+  (name: string) =>
+  <Value>(decoder: Decoder<Value>) =>
+  (fallback: () => NoInfer<Value>) =>
+  (fields: Fields): Result.Result<Value, string> =>
+    Option.match(
+      pipe(
+        nodeAt(fields)(name),
+        Option.filter((node) => !isNull(node)),
+      ),
+      {
+        onNone: () => Result.succeed(fallback()),
+        onSome: decoder,
+      },
+    );
+
 export const untagged =
   <Value>(...decoders: readonly Decoder<Value>[]): Decoder<Value> =>
   (node) =>

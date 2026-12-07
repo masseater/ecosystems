@@ -16,15 +16,16 @@ const TRAILING_COLON = /:$/u;
 export const insecureUrlScheme: Audit = {
   ...meta,
   preCommitRepo: (repo) => {
-    if (repo.model.type !== "remote") {
+    if (repo.model.type !== "remote" || repo.model.target.type !== "url") {
       return [];
     }
-    const scheme = Str.replace(TRAILING_COLON, "")(repo.model.url.protocol);
+    const { url: remote } = repo.model.target;
+    const scheme = Str.replace(TRAILING_COLON, "")(remote.protocol);
     if (!INSECURE.has(scheme)) {
       return [];
     }
     const annotation = `repository URL uses an insecure scheme: "${scheme}"`;
-    const url = withinText(repo.model.url.href);
+    const url = withinText(remote.href);
     return [
       pipe(
         finding(meta),
