@@ -18,7 +18,7 @@ const isCompatLayer = Str.endsWith("src/ts-compat.ts");
 const bundledSources = Effect.gen(function* bundledSources() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const dist = path.resolve(import.meta.dirname, "../../../dist");
+  const dist = path.resolve(import.meta.dirname, "../dist");
   const files = yield* fs.readDirectory(dist);
   const paths = pipe(
     files,

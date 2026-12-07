@@ -15,7 +15,7 @@ import { afterAll, expect, test } from "vite-plus/test";
 
 import { encodePackets, packetAt } from "./pkt-line.ts";
 
-const FIXTURE = "../../features/audit-workflows/lib/fixtures/zizmor-units/units.json";
+const FIXTURE = "../audit-workflows/fixtures/zizmor-units/units.json";
 const ERROR = "error";
 const FIRST = 0;
 

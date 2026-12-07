@@ -28,7 +28,7 @@ const ONE = 1;
 const TWO = 2;
 const NO_PID = -1;
 const fixture = (name: string): string =>
-  new URL(import.meta.resolve(`../entities/model-engine/model/fixtures/${name}`)).pathname;
+  new URL(import.meta.resolve(`./model-engine/fixtures/${name}`)).pathname;
 const ENGINE = fixture("fake-engine.ts");
 const GATED_ENGINE = fixture("gated-engine.ts");
 

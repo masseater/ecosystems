@@ -42,7 +42,7 @@ const FIXTURES = {
 
 type FixtureName = Exclude<keyof typeof FIXTURES, "tsconfig.json">;
 
-const FIXTURE_DIRECTORY = new URL("../../.fixtures/", import.meta.url).pathname;
+const FIXTURE_DIRECTORY = new URL("../.fixtures/", import.meta.url).pathname;
 
 const writeFixtures = Effect.gen(function* writeFixtures() {
   const fs = yield* FileSystem.FileSystem;

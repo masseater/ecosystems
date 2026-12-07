@@ -54,8 +54,7 @@ export interface SetSpec {
   readonly locators?: readonly LocatorSpec[];
 }
 
-export const LIVE_ELEVEN_TEMPLATE =
-  "../features/convert-als/model/fixtures/als-parser/live11-template.als";
+export const LIVE_ELEVEN_TEMPLATE = "./convert-als/fixtures/als-parser/live11-template.als";
 const TEMPO_ENVELOPE = '<PointeeId Value="8" />';
 const METER_ENVELOPE = '<PointeeId Value="10" />';
 const EMPTY_EVENTS = /<Events \/>/u;

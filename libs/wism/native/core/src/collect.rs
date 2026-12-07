@@ -93,7 +93,10 @@ mod tests {
         ("libs/kit/src/features/run-kit/index.ts", ""),
         ("libs/kit/README.md", "# kit\n\n[gone](./gone.md)\n"),
         ("crates/core/Cargo.toml", ""),
-        ("crates/core/src/entities/note.rs", "\n\nuse crate::run;\n"),
+        (
+            "crates/core/src/entities/note.rs",
+            "\n\nuse crate::app::run;\n",
+        ),
         ("tools/loose.rs", "use crate::x::y;\n"),
         ("notes.txt", "[x](./y.md)\n"),
     ];

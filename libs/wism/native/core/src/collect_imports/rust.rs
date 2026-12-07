@@ -224,7 +224,7 @@ mod tests {
     #[test]
     fn reads_renames_globs_and_skips_external_paths() {
         let found = targets(
-            "use crate::text as t;\nuse crate::*;\nuse ::std::fmt;\nuse std::io::Read;\nfn f() { let _ = core::mem::take(&mut 1); }\n",
+            "use crate::shared::text as t;\nuse crate::entities::*;\nuse ::std::fmt;\nuse std::io::Read;\nfn f() { let _ = core::mem::take(&mut 1); }\n",
             &["features", "sync"],
         );
         assert_eq!(found, vec![vec!["shared", "text"], vec!["entities"]]);

@@ -17,7 +17,7 @@ const fixtureBytes = Effect.fn("fixtureBytes")(function* fixtureBytes(relative: 
   return yield* fileSystem.readFile(fixture);
 });
 
-const DAWTOOL = "../features/convert-als/model/fixtures/dawtool/";
+const DAWTOOL = "./convert-als/fixtures/dawtool/";
 
 const KEYS = {
   name: "Keys",
