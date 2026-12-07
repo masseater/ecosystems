@@ -3,7 +3,7 @@ import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
-import { fumx } from "./src/app/vite.ts";
+import { fumx } from "./src/vite.ts";
 
 export default defineConfig({
   msch: {

@@ -1,0 +1,42 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { Array as Arr, Effect, FileSystem, ManagedRuntime, Path, Schema, pipe } from "effect";
+import { afterAll, expect, test } from "vite-plus/test";
+
+import {
+  FIXTURE,
+  Recorded,
+  verdictOf,
+} from "#/presets/audit-workflows/zizmor-units.test.support.ts";
+import type { Outcome, Units } from "#/presets/audit-workflows/zizmor-units.test.support.ts";
+
+import { splitPatterns } from "./artipacked-steps.ts";
+
+type Case<Kind extends keyof Units> = Units[Kind][number];
+
+const split = (found: Case<"splitPatterns">): Outcome => ({
+  id: found.id,
+  want: found.output,
+  have: splitPatterns(found.input),
+});
+
+const here = Effect.gen(function* here() {
+  const path = yield* Path.Path;
+  const file = yield* path.fromFileUrl(new URL(import.meta.url));
+  return path.dirname(path.dirname(file));
+});
+
+const services = ManagedRuntime.make(nodeServices);
+
+afterAll(() => services.dispose());
+
+test("matches zizmor's unit tests for upload path patterns", () =>
+  Effect.gen(function* matchesZizmorPatterns() {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const dir = yield* here;
+    const text = yield* fileSystem.readFileString(path.join(dir, FIXTURE));
+    const units = yield* Schema.decodeEffect(Recorded)(text);
+    const verdict = verdictOf([])(pipe(units.splitPatterns, Arr.map(split)));
+
+    expect(verdict).toStrictEqual({ unexpected: [], fixed: [] });
+  }).pipe(services.runPromise));

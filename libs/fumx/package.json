@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/fumx",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Everything for .fumx songs: read a song as a typed value, analyze its keys and chords, import it from TypeScript with Vite, edit it with a language server, convert MIDI and Ableton Live Sets with a check against the original, and lint musical rules such as notes outside the key, part ranges and parallel fifths from vite.config.ts.",
   "keywords": [
     "fumx",
@@ -45,12 +45,12 @@
     "#generated/*": "./generated/*"
   },
   "exports": {
-    ".": "./src/app/index.ts",
-    "./analysis": "./src/app/analysis.ts",
-    "./lint": "./src/app/lint.ts",
-    "./presets": "./src/app/presets.ts",
-    "./vite": "./src/app/vite.ts",
-    "./mapper": "./src/app/mapper.ts",
+    ".": "./src/index.ts",
+    "./analysis": "./src/analysis.ts",
+    "./lint": "./src/lint.ts",
+    "./presets": "./src/presets/index.ts",
+    "./vite": "./src/vite.ts",
+    "./mapper": "./src/mapper.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {

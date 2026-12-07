@@ -1,0 +1,10 @@
+export { ColumnHeadings } from "#/ui/table/column-headings.tsx";
+export type { ColumnHeading } from "#/ui/table/column-headings.tsx";
+export type { TableHeadVariant } from "#/table-class.ts";
+export { Table } from "#/ui/table/table.tsx";
+export { TableBody } from "#/ui/table/table-body.tsx";
+export { TableCaption } from "#/ui/table/table-caption.tsx";
+export { TableCell } from "#/ui/table/table-cell.tsx";
+export { TableHead } from "#/ui/table/table-head.tsx";
+export { TableHeader } from "#/ui/table/table-header.tsx";
+export { TableRow } from "#/ui/table/table-row.tsx";

@@ -8,4 +8,4 @@ This workspace draws infographics from a few lines of Typst. `typ/` holds the pa
 - Typst's `top`, `bottom`, `left`, `right`, `center` and `horizon` are alignments. Do not name a variable after them.
 - Do not vendor Typst packages: CeTZ is LGPL-3.0. Draw with Typst's own `curve`, `place` and `measure`.
 - Icons come from `@material-symbols/svg-400` and are mounted only when a figure names them in quotes.
-- The feature layer compiles and does no file reading. `src/app/render.ts` reads the parts and icons and provides the Node services, so the effects it uses stay out of the exports.
+- The feature layer compiles and does no file reading. `src/render.ts` reads the parts and icons and provides the Node services, so the effects it uses stay out of the exports.

@@ -17,8 +17,8 @@
     "#/*": "./src/*"
   },
   "exports": {
-    ".": "./src/app/index.ts",
-    "./collections": "./src/app/collections.ts",
+    ".": "./src/index.ts",
+    "./collections": "./src/collections.ts",
     "./package.json": "./package.json"
   },
   "dependencies": {

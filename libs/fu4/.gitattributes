@@ -1,8 +1,8 @@
-src/app/presets/shared/upstream/** linguist-generated
-src/app/presets/fixtures/** linguist-vendored
-src/app/presets/shared/shell/fixtures/** linguist-vendored
-src/app/presets/features/audit-workflows/lib/fixtures/** linguist-vendored
-src/app/presets/features/audit-workflows/fixtures/** linguist-vendored
-src/app/presets/entities/expression/lib/fixtures/** linguist-vendored
-src/app/presets/shared/glob/fixtures/** linguist-vendored
-src/app/presets/entities/expression-tree/lib/fixtures/** linguist-vendored
+src/presets/upstream/** linguist-generated
+src/presets/fixtures/** linguist-vendored
+src/presets/shell/fixtures/** linguist-vendored
+src/presets/audit-workflows/fixtures/** linguist-vendored
+src/presets/audit-workflows/fixtures/** linguist-vendored
+src/presets/expression/fixtures/** linguist-vendored
+src/presets/glob/fixtures/** linguist-vendored
+src/presets/expression-tree/fixtures/** linguist-vendored

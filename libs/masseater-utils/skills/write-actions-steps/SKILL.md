@@ -65,4 +65,4 @@ getJson(Issue)("issues/1", { token });
 
 Correct: set `GH_TOKEN` in the step's `env` and call `getJson(Issue)("issues/1")`.
 
-This skill describes [`src/app`](../../src/app), [`src/shared/api/github`](../../src/shared/api/github), [`src/shared/lib/workflow.ts`](../../src/shared/lib/workflow.ts), [`src/shared/lib/process.ts`](../../src/shared/lib/process.ts), [`src/shared/lib/digest.ts`](../../src/shared/lib/digest.ts) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/github`](../../src/github/index.ts), [`src/workflow.ts`](../../src/workflow.ts), [`src/process.ts`](../../src/process.ts), [`src/digest.ts`](../../src/digest.ts) and [`README.md`](../../README.md).

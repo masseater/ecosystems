@@ -52,4 +52,4 @@ export default Stack(
 
 When any resource is off, `requireAppPrefix` stops the deploy with an error that lists every offender.
 
-This skill describes [`src/app/app-name.ts`](../../src/app/app-name.ts) and [`src/features/name-app`](../../src/features/name-app).
+This skill describes [`src/app-name.ts`](../../src/app-name.ts) and [`src/name-app`](../../src/name-app/index.ts).

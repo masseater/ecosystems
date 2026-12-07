@@ -3,7 +3,7 @@ import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
-import { otlp } from "./src/app/vitest-otlp.ts";
+import { otlp } from "./src/vitest-otlp.ts";
 
 const cargo = {
   input: [
@@ -13,7 +13,7 @@ const cargo = {
   output: [],
 };
 
-const DOM_TESTS = "src/shared/lib/backdrop-palette.test.ts";
+const DOM_TESTS = "src/backdrop-palette.test.ts";
 
 export default defineConfig({
   msch: {

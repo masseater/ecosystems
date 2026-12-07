@@ -141,4 +141,4 @@ The `workers-traces` command comes from the separate `@r_masseater/workers-traci
 - Adding a tracer layer from `@effect/opentelemetry` as well. Workers already exports the trace, and a second exporter duplicates spans.
 - Expecting spans on the Workers Free plan. Traces are not kept there.
 
-This skill describes [`src/app`](../../src/app), [`src/features/sink-traces`](../../src/features/sink-traces), [`src/features/receive-browser`](../../src/features/receive-browser), [`src/entities/log`](../../src/entities/log), [`src/entities/span`](../../src/entities/span), [`bin`](../../bin) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/sink-traces`](../../src/sink-traces/index.ts), [`src/receive-browser`](../../src/receive-browser/index.ts), [`src/log`](../../src/log/index.ts), [`src/span`](../../src/span/index.ts), [`bin`](../../bin) and [`README.md`](../../README.md).

@@ -53,6 +53,6 @@ Every report has a `detail` with the fix. When the person does not know music th
 
 ## Add a style
 
-Put a new style in `src/app/presets/features/check-<style>/` with its own plugin and preset function. Export both from `src/app/presets.ts`. Do not add options to an existing preset to change its style.
+Put a new style in `src/presets/check-<style>/` with its own plugin and preset function. Export both from `src/presets/index.ts`. Do not add options to an existing preset to change its style.
 
-This skill describes [`src/app/presets.ts`](../../src/app/presets.ts), [`src/app/presets/features/check-pop/model/preset.ts`](../../src/app/presets/features/check-pop/model/preset.ts), [`src/app/presets/features/check-harmony/model/preset.ts`](../../src/app/presets/features/check-harmony/model/preset.ts), [`src/app/presets/features/check-classical/model/preset.ts`](../../src/app/presets/features/check-classical/model/preset.ts), [`src/app/presets/features/check-progressions/model/preset.ts`](../../src/app/presets/features/check-progressions/model/preset.ts) and [`src/app/presets/features/check-style/model/preset.ts`](../../src/app/presets/features/check-style/model/preset.ts).
+This skill describes [`src/presets/index.ts`](../../src/presets/index.ts), [`src/presets/check-pop/preset.ts`](../../src/presets/check-pop/preset.ts), [`src/presets/check-harmony/preset.ts`](../../src/presets/check-harmony/preset.ts), [`src/presets/check-classical/preset.ts`](../../src/presets/check-classical/preset.ts), [`src/presets/check-progressions/preset.ts`](../../src/presets/check-progressions/preset.ts) and [`src/presets/check-style/preset.ts`](../../src/presets/check-style/preset.ts).

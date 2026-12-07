@@ -124,4 +124,4 @@ test("caching writes to KV", () =>
 - Sharing received telemetry between tests. Call `clearTelemetry` in `beforeEach` when tests check counts.
 - Mocking the exporter instead. That proves nothing about what leaves the process.
 
-This skill describes [`src/app`](../../src/app), [`src/features/receive-otlp`](../../src/features/receive-otlp) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/receive-otlp`](../../src/receive-otlp/index.ts) and [`README.md`](../../README.md).

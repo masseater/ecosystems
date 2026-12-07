@@ -49,4 +49,4 @@ documentation for the check. Fix the workflow first. A `# zizmor: ignore[audit]`
 line silences one zizmor finding. Turn a rule off in `overrides` only for files you have decided
 to accept, and keep the globs narrow.
 
-This skill describes [`src/app/presets.ts`](../../src/app/presets.ts).
+This skill describes [`src/presets`](../../src/presets/index.ts).

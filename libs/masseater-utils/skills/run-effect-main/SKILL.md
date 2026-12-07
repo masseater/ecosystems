@@ -73,4 +73,4 @@ runMain("my-tool")(program);
 
 The direct call has no tracing and none of the services the program expects.
 
-This skill describes [`src/app`](../../src/app), [`src/features/run-main`](../../src/features/run-main), [`src/features/watch-parent`](../../src/features/watch-parent) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/run-main`](../../src/run-main/index.ts), [`src/watch-parent`](../../src/watch-parent/index.ts) and [`README.md`](../../README.md).

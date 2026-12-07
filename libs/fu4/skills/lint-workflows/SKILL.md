@@ -68,4 +68,4 @@ The `@r_masseater/fu4/rules` subpath holds what the official presets use to read
 `textOf` and `valueAt` read plain YAML nodes. Use them in a plugin instead of walking the tree by
 hand.
 
-This skill describes [`src/app/index.ts`](../../src/app/index.ts) and [`src/shared/config/types.ts`](../../src/shared/config/types.ts).
+This skill describes [`src/index.ts`](../../src/index.ts) and [`src/config/types.ts`](../../src/config/types.ts).

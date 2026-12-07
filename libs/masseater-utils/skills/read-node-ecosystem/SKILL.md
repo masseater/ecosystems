@@ -120,4 +120,4 @@ import { findPackageJson } from "@r_masseater/masseater-utils/kestrion/node";
 const file = findPackageJson("effect", import.meta.url);
 ```
 
-This skill describes [`src/app`](../../src/app), [`src/entities/package-json`](../../src/entities/package-json), [`src/features/find-node-package`](../../src/features/find-node-package), [`src/features/read-npm`](../../src/features/read-npm), [`src/features/read-pnpm`](../../src/features/read-pnpm) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/package-json`](../../src/package-json/index.ts), [`src/find-node-package`](../../src/find-node-package/index.ts), [`src/read-npm`](../../src/read-npm/index.ts), [`src/read-pnpm`](../../src/read-pnpm/index.ts) and [`README.md`](../../README.md).

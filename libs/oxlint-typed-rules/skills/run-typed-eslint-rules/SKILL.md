@@ -107,4 +107,4 @@ Running both builds type information twice, so memory grows by that much.
 A file that no `tsconfig.json` includes gets no program, so the rule reports nothing for it.
 ESLint configs do not load as they are. Turn the rules on in the oxlint config.
 
-This skill describes [`src/app`](../../src/app), [`src/entities/typed-rule`](../../src/entities/typed-rule), [`src/shared/lib/program.ts`](../../src/shared/lib/program.ts) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src/index.ts), [`src/typed-rule`](../../src/typed-rule/index.ts), [`src/program.ts`](../../src/program.ts) and [`README.md`](../../README.md).

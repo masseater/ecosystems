@@ -155,7 +155,7 @@
       "version": "0.20.0",
       "own": false,
       "corpus": "masseater.dev",
-      "scope": "FSD layer imports in apps/*/src, libs/*/src and tools/*/src, from every file in src/app",
+      "scope": "FSD layer imports in apps/*/src, libs/*/src and tools/*/src, from every file in src",
       "cold": { "mean": 36125.07970384, "stddev": 0, "runs": 1 },
       "warm": { "mean": 35394.97468388, "stddev": 0, "runs": 1 },
       "peakRssMegabytes": 290.1640625,

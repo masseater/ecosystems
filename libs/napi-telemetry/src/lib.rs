@@ -1,3 +1,3 @@
-mod shared;
+mod telemetry;
 
-pub use shared::telemetry::{adopt, flush, init};
+pub use telemetry::{adopt, flush, init};

@@ -1,0 +1,49 @@
+import { Array as Arr, Option, pipe } from "effect";
+
+import { actionConditions } from "#/presets/audit-workflows/action.ts";
+import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import type { If } from "#/presets/audit-workflows/common-model.ts";
+import { extractFenced } from "#/presets/audit-workflows/expressions.ts";
+import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
+import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
+import { annotated, hidden, primary, withKeys } from "#/presets/audit-workflows/location.ts";
+import { jobConditions } from "#/presets/audit-workflows/workflow-steps.ts";
+import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
+
+const meta = { ident: "unsound-condition", desc: "unsound conditional expression" } as const;
+
+const START = 0;
+
+const isUnsound = (condition: If): boolean =>
+  condition.type === "expr" &&
+  Option.exists(
+    extractFenced(condition.raw)(START),
+    (found) => condition.raw.length > found.expr.raw.length,
+  );
+
+const process = (conditions: readonly (readonly [If, SymbolicLocation])[]): Drafts =>
+  pipe(
+    conditions,
+    Arr.filter(([condition]) => isUnsound(condition)),
+    Arr.map(([, location]) =>
+      pipe(
+        finding(meta),
+        severity("high"),
+        confidence("high"),
+        at(hidden(location)),
+        atPath(location, withKeys("if"), primary, annotated("condition always evaluates to true")),
+      ),
+    ),
+  );
+
+export const unsoundCondition: Audit = {
+  ...meta,
+  normalJob: (job) => process(jobConditions(job)),
+  reusableJob: (job) =>
+    job.model.if.pipe(
+      Option.toArray,
+      Arr.map((condition) => [condition, jobLocation(job)] as const),
+      process,
+    ),
+  action: (action) => process(actionConditions(action)),
+};
