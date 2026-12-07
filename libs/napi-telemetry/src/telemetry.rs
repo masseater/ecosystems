@@ -5,10 +5,11 @@ use opentelemetry::propagation::TextMapPropagator;
 use opentelemetry::trace::TracerProvider as _;
 use opentelemetry_otlp::SpanExporter as OtlpExporter;
 use opentelemetry_sdk::Resource;
-use opentelemetry_sdk::error::OTelSdkResult;
+use opentelemetry_sdk::error::{OTelSdkError, OTelSdkResult};
 use opentelemetry_sdk::propagation::TraceContextPropagator;
 use opentelemetry_sdk::trace::{SdkTracerProvider, SpanData, SpanExporter};
 use tracing_opentelemetry::OpenTelemetrySpanExt;
+use tokio::runtime::{Builder, Runtime};
 use tracing_subscriber::layer::SubscriberExt;
 
 const TARGET_KEYS: [&str; 5] = [
@@ -40,32 +41,74 @@ fn target() -> Option<Target> {
     (endpoint && !disabled && !none).then_some(target)
 }
 
-fn exporter_for(target: &Target, resource: Option<&Resource>) -> Option<OtlpExporter> {
-    let [traces_endpoint, endpoint, traces_protocol, protocol, _] = target;
-    let address = traces_endpoint
-        .as_deref()
-        .or(endpoint.as_deref())
-        .unwrap_or_default();
-    let protocol = traces_protocol.as_deref().or(protocol.as_deref());
-    let grpc = protocol.map_or(address.contains(":4317"), |value| value == "grpc");
-    let built = if grpc {
-        OtlpExporter::builder().with_tonic().build()
-    } else if protocol.is_none_or(|value| value == "http/protobuf") {
-        OtlpExporter::builder().with_http().build()
-    } else {
-        return None;
-    };
-    let mut exporter = built.ok()?;
-    if let Some(resource) = resource {
-        exporter.set_resource(resource);
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Protocol {
+    Grpc,
+    HttpProtobuf,
+}
+
+fn protocol_of(target: &Target) -> Option<Protocol> {
+    let [_, _, traces_protocol, protocol, _] = target;
+    match traces_protocol.as_deref().or(protocol.as_deref()) {
+        None | Some("http/protobuf") => Some(Protocol::HttpProtobuf),
+        Some("grpc") => Some(Protocol::Grpc),
+        Some(_) => None,
     }
-    Some(exporter)
+}
+
+static RUNTIME: OnceLock<Option<Runtime>> = OnceLock::new();
+
+fn runtime() -> Option<&'static Runtime> {
+    RUNTIME
+        .get_or_init(|| {
+            Builder::new_multi_thread()
+                .worker_threads(1)
+                .thread_name("napi-telemetry")
+                .enable_all()
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
+#[derive(Debug)]
+struct Exporter {
+    otlp: OtlpExporter,
+    runtime: Option<&'static Runtime>,
+}
+
+impl Exporter {
+    async fn export(self: Arc<Self>, batch: Vec<SpanData>) -> OTelSdkResult {
+        let Some(runtime) = self.runtime else {
+            return self.otlp.export(batch).await;
+        };
+        runtime
+            .spawn(async move { self.otlp.export(batch).await })
+            .await
+            .unwrap_or_else(|error| Err(OTelSdkError::InternalFailure(error.to_string())))
+    }
+}
+
+fn exporter_for(target: &Target, resource: Option<&Resource>) -> Option<Exporter> {
+    let (otlp, runtime) = match protocol_of(target)? {
+        Protocol::Grpc => {
+            let runtime = runtime()?;
+            let _entered = runtime.enter();
+            (OtlpExporter::builder().with_tonic().build(), Some(runtime))
+        }
+        Protocol::HttpProtobuf => (OtlpExporter::builder().with_http().build(), None),
+    };
+    let mut otlp = otlp.ok()?;
+    if let Some(resource) = resource {
+        otlp.set_resource(resource);
+    }
+    Some(Exporter { otlp, runtime })
 }
 
 #[derive(Debug, Default)]
 struct Current {
     target: Option<Target>,
-    exporter: Option<Arc<OtlpExporter>>,
+    exporter: Option<Arc<Exporter>>,
     resource: Option<Resource>,
 }
 
@@ -112,7 +155,7 @@ impl SpanExporter for Switching {
         let mut current = self.current();
         current.resource = Some(resource.clone());
         if let Some(exporter) = current.exporter.as_mut().and_then(Arc::get_mut) {
-            exporter.set_resource(resource);
+            exporter.otlp.set_resource(resource);
         }
     }
 }
@@ -173,5 +216,64 @@ pub fn adopt(span: &tracing::Span, traceparent: Option<&str>) {
 pub fn flush() {
     if let Some(telemetry) = started() {
         let _ = telemetry.provider.force_flush();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use opentelemetry::trace::{Tracer as _, TracerProvider as _};
+    use opentelemetry_sdk::trace::SdkTracerProvider;
+
+    use super::{Protocol, Switching, Target, protocol_of};
+
+    const UNREACHABLE: &str = "http://127.0.0.1:1";
+
+    fn target(endpoint: &str, protocol: Option<&str>) -> Target {
+        [
+            None,
+            Some(endpoint.to_owned()),
+            None,
+            protocol.map(str::to_owned),
+            None,
+        ]
+    }
+
+    #[test]
+    fn a_port_that_starts_with_4317_is_sent_http_protobuf() {
+        assert_eq!(
+            protocol_of(&target("http://127.0.0.1:43171", None)),
+            Some(Protocol::HttpProtobuf)
+        );
+    }
+
+    #[test]
+    fn only_the_protocol_variable_chooses_grpc() {
+        assert_eq!(
+            protocol_of(&target("http://127.0.0.1:4317", Some("grpc"))),
+            Some(Protocol::Grpc)
+        );
+        assert_eq!(protocol_of(&target(UNREACHABLE, Some("http/json"))), None);
+    }
+
+    fn export_one_span(protocol: Option<&str>) {
+        let switching = Switching::default();
+        switching.point_at(Some(target(UNREACHABLE, protocol)));
+        assert!(switching.exporting());
+        let provider = SdkTracerProvider::builder()
+            .with_batch_exporter(switching)
+            .build();
+        drop(provider.tracer("napi-telemetry-test").start("span"));
+        let _ = provider.force_flush();
+        let _ = provider.shutdown();
+    }
+
+    #[test]
+    fn grpc_exports_from_a_thread_without_a_tokio_runtime() {
+        export_one_span(Some("grpc"));
+    }
+
+    #[test]
+    fn http_protobuf_exports_from_a_thread_without_a_tokio_runtime() {
+        export_one_span(None);
     }
 }
