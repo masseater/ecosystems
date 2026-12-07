@@ -1,8 +1,6 @@
 name: daily
 
 on:
-  schedule:
-    - cron: "40 23 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -57,7 +55,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-      id-token: write
     uses: $/.github/workflows/finished.yml
-    with:
-      failed: ${{ contains(needs.*.result, 'failure') }}
