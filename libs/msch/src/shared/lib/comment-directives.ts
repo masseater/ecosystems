@@ -1,8 +1,9 @@
+import { CONCEPT_TAG } from "@r_masseater/ya145";
 import { Array as Arr, pipe } from "effect";
 
 export const COMMENT_DIRECTIVES: readonly string[] = [
   String.raw`\* @internal \*?$`,
-  String.raw`\* @msch \S+ \*?$`,
+  String.raw`\* @${CONCEPT_TAG} \S+ \*?$`,
   String.raw`\* @stability (?:experimental|unstable) \*?$`,
   String.raw`shellcheck (?:source|shell)=`,
   String.raw`exit: \S`,

@@ -7,7 +7,7 @@ import { conceptTagFindingsIn, findingsIn } from "./findings.test.support.ts";
 
 const STATUS_OWNER = pipe(
   [
-    "/** @msch order.status */",
+    "/** @ya145 order.status */",
     'export const ORDER_STATUSES = ["draft", "published", "archived"] as const;',
     "export type OrderStatus = (typeof ORDER_STATUSES)[number];",
     "",
@@ -63,17 +63,17 @@ const reportsAnnotationsThatCannotRegisterAnOw = Effect.gen(
     const findings = yield* findingsIn({
       "src/owners.ts": pipe(
         [
-          "/** @msch */",
+          "/** @ya145 */",
           'export const NAMELESS = ["a", "b"] as const;',
-          "/** @msch letters */",
+          "/** @ya145 letters */",
           "export const COUNT = 1;",
-          "/** @msch letters */",
+          "/** @ya145 letters */",
           'export type Letter = "a" | "b";',
-          "/** @msch colors */",
+          "/** @ya145 colors */",
           'export const COLORS = ["red", "blue"] as const;',
-          "/** @msch colors */",
+          "/** @ya145 colors */",
           'export const HUES = ["green", "cyan"] as const;',
-          "/** @msch tones */",
+          "/** @ya145 tones */",
           'export const TONES = ["red", "blue"] as const;',
           "",
         ],
@@ -96,11 +96,11 @@ const requiresAConceptOnEveryModuleValue = Effect.gen(
     const findings = yield* conceptTagFindingsIn({
       "src/values.ts": pipe(
         [
-          "/** @msch greeting */",
+          "/** @ya145 greeting */",
           'export const GREETING = "hello";',
-          "/** @msch retry.limit */",
+          "/** @ya145 retry.limit */",
           "export const RETRIES = 3;",
-          "/** @msch layout.defaults */",
+          "/** @ya145 layout.defaults */",
           "export const LAYOUT = { columns: 2, gap: 8 };",
           'export const FAREWELL = "bye";',
           "const LIMITS = { low: 1, high: 9 };",
@@ -133,11 +133,11 @@ const judgesDuplicatesByConceptAlone = Effect.gen(function* judgesDuplicatesByCo
   const findings = yield* findingsIn({
     "src/a.ts": pipe(
       [
-        "/** @msch theme.modes */",
+        "/** @ya145 theme.modes */",
         'export const MODES = ["light", "dark"] as const;',
-        "/** @msch print.modes */",
+        "/** @ya145 print.modes */",
         'export const PRINT_MODES = ["light", "dark"] as const;',
-        "/** @msch theme.modes */",
+        "/** @ya145 theme.modes */",
         'export const DEFAULT_MODE = "light";',
         "",
       ],

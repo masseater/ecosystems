@@ -1,0 +1,43 @@
+import { runMainWith } from "@r_masseater/node-repo/node-main";
+import { formatProblem } from "@r_masseater/repo-kit/problem";
+import { nodeRepositoryFiles, RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import manifest from "@r_masseater/ya145/package.json" with { type: "json" };
+import { Array as Arr, Console, Effect, Path } from "effect";
+import { Argument, Command } from "effect/cli";
+
+import { checkRepository } from "#/features/check-concepts/index.ts";
+import { TOOL_NAME } from "#/shared/lib/tool-name.ts";
+
+const check = Effect.fn("check")(function* check(directory: string) {
+  const path = yield* Path.Path;
+  const files = yield* RepositoryFiles;
+  const root = path.resolve(directory);
+  const problems = yield* checkRepository(root);
+  yield* Effect.forEach(
+    problems,
+    (problem) => Console.log(formatProblem((file) => files.relative(root, file))(problem)),
+    { concurrency: 1, discard: true },
+  );
+  if (Arr.isReadonlyArrayNonEmpty(problems)) {
+    return yield* Effect.fail(`${problems.length} problem(s) found`);
+  }
+});
+
+const command = Command.make(
+  TOOL_NAME,
+  {
+    directory: Argument.String("directory").pipe(
+      Argument.withDescription("Repository to check (default: .)"),
+      Argument.withDefault("."),
+    ),
+  },
+  (input) => check(input.directory),
+);
+
+/** @internal */
+export const runCli = (): void => {
+  command.pipe(
+    Command.run({ version: manifest.version }),
+    runMainWith({ serviceName: TOOL_NAME, services: nodeRepositoryFiles }),
+  );
+};

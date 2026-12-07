@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import tanstackQuery from "@r_masseater/oxlint-typed-rules/tanstack-query";
 import tanstackRouter from "@r_masseater/oxlint-typed-rules/tanstack-router";
+import { CONCEPT_TAG } from "@r_masseater/ya145";
 import { plugin as shadcn } from "@shadcn/lint";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { UserConfig } from "vite-plus";
@@ -123,11 +124,14 @@ const rules = {
     { contexts: [...DOCUMENTED_DEFINITIONS, "FunctionDeclaration"] },
   ],
   "jsdoc-js/informative-docs": "error",
-  "jsdoc/check-tag-names": ["error", { definedTags: ["msch", "stability"] }],
-  "jsdoc/require-param": ["error", { exemptedBy: ["inheritdoc", "internal", "msch", "stability"] }],
+  "jsdoc/check-tag-names": ["error", { definedTags: [CONCEPT_TAG, "stability"] }],
+  "jsdoc/require-param": [
+    "error",
+    { exemptedBy: ["inheritdoc", "internal", CONCEPT_TAG, "stability"] },
+  ],
   "jsdoc/require-returns": [
     "error",
-    { exemptedBy: ["inheritdoc", "internal", "msch", "stability"] },
+    { exemptedBy: ["inheritdoc", "internal", CONCEPT_TAG, "stability"] },
   ],
   ...resourceRules,
   "effecttsgo/missing-pipeable-signature": "off",

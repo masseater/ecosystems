@@ -9,7 +9,7 @@ import { cacheContentsOf, cacheEntriesAfter, findingsAfterEdit } from "./finding
 const lines = (source: readonly string[]): string => pipe(source, Arr.join("\n"));
 
 const STATUS_OWNER = lines([
-  "/** @msch order.status */",
+  "/** @ya145 order.status */",
   'export const ORDER_STATUSES = ["draft", "published", "archived"] as const;',
   "export type OrderStatus = (typeof ORDER_STATUSES)[number];",
   "",

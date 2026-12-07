@@ -26,7 +26,7 @@ import { finiteValuesOf, literalValuesOf } from "@r_masseater/repo-kit/values";
 import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { TOOL_NAME } from "#/shared/lib/tool-name.ts";
+import { CONCEPT_TAG } from "#/shared/lib/tool-name.ts";
 
 export interface Concept {
   readonly conceptId: string;
@@ -53,7 +53,7 @@ interface Annotated {
   readonly conceptId: string;
 }
 
-export const OWNER_TAG = TOOL_NAME;
+export const OWNER_TAG = CONCEPT_TAG;
 export const CONCEPT_TAG_RULE: RuleName = "concept-tag";
 const FIRST_OWNER_COUNT = 1;
 

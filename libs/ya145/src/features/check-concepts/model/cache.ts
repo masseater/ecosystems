@@ -12,9 +12,9 @@ import {
   pipe,
 } from "effect";
 
-import { MSCH_CACHE } from "#/shared/lib/cache-directory.ts";
+import { TOOL_CACHE } from "#/shared/lib/cache-directory.ts";
 
-const CACHE_DIRECTORY = [...MSCH_CACHE, "value-owners"] as const;
+const CACHE_DIRECTORY = [...TOOL_CACHE, "concepts"] as const;
 const CACHE_SUFFIX = ".json";
 const EMPTY = "";
 const FIELD_SEPARATOR = "\0";

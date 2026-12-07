@@ -3,6 +3,7 @@ import { nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
 import { fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import type { ReceivedSpan } from "@r_masseater/workers-otel/vitest-otlp";
+import { CONCEPT_TAG } from "@r_masseater/ya145";
 import {
   Array as Arr,
   Effect,
@@ -54,11 +55,11 @@ const fixtureFiles = Effect.gen(function* fixtureFiles() {
 
 const DUPLICATED_SETS: Readonly<Record<string, string>> = {
   "src/a.ts": 'export type Mode = "light" | "dark";\n',
-  "src/b.ts": 'export const MODES = ["dark", "light"] as const;\n',
+  "src/b.ts": 'export type Theme = "dark" | "light";\n',
 };
 
 const CLEAN_SOURCE: Readonly<Record<string, string>> = {
-  "src/a.ts": "export const answer = 42;\n",
+  "src/a.ts": `/**\n * The answer that every question in the fixture expects.\n * @${CONCEPT_TAG} fixture.answer\n */\nexport const answer = 42;\n`,
 };
 
 const ReportedProblems = Schema.Struct({ rule: Schema.String }).pipe(
