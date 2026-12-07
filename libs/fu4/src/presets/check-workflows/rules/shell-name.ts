@@ -10,22 +10,49 @@ import { containsExpression } from "#/presets/workflow/index.ts";
 import type { Runner } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/** Operating system family a job runs on, or any when the runner labels do not pin one down. */
 export type Platform = "any" | "unix" | "windows";
 
+/**
+ * Shell names GitHub Actions accepts on Unix and Windows runners, taken from the upstream shell
+ * list.
+ * @hime5 fu4.shell-name.upstream-shells
+ */
 const SHELLS: Readonly<Record<Exclude<Platform, "any">, readonly string[]>> = shells;
+
+/**
+ * Sorted, deduplicated shell names accepted on each platform, with any allowing the union of both.
+ * @hime5 fu4.shell-name.available-shells
+ */
 const AVAILABLE: Readonly<Record<Platform, readonly string[]>> = {
   unix: Arr.dedupe(Arr.sort(SHELLS.unix, Order.String)),
   windows: Arr.dedupe(Arr.sort(SHELLS.windows, Order.String)),
   any: Arr.dedupe(Arr.sort([...SHELLS.unix, ...SHELLS.windows], Order.String)),
 };
+
+/**
+ * Platform phrase appended to the invalid shell message when the shell exists only elsewhere.
+ * @hime5 fu4.shell-name.platform-suffix
+ */
 const ON: Readonly<Record<Platform, string>> = {
   any: "",
   unix: " on macOS or Linux",
   windows: " on Windows",
 };
+
+/**
+ * Pattern of runner labels that run on Windows.
+ * @hime5 fu4.shell-name.windows-label
+ */
 const WINDOWS = /^windows(?:-|$)/u;
+
+/**
+ * Pattern of runner labels that run on macOS or Linux.
+ * @hime5 fu4.shell-name.unix-label
+ */
 const UNIX = /^(?:macos-|ubuntu-|macos$|linux$)/u;
 
+/** Classifies a runner label as Windows or Unix, or nothing when the label does not say. */
 const kindOf = (label: Text): Option.Option<Platform> => {
   const lower = Str.toLowerCase(label.value);
   if (WINDOWS.test(lower)) {
@@ -37,6 +64,10 @@ const kindOf = (label: Text): Option.Option<Platform> => {
   return Option.none();
 };
 
+/**
+ * Works out the platform of a runner from its labels, falling back to any when they disagree or say
+ * nothing.
+ */
 export const platformOf = (runner: Runner): Platform => {
   let found: Platform = "any";
   const kinds = pipe(
@@ -53,11 +84,19 @@ export const platformOf = (runner: Runner): Platform => {
   return found;
 };
 
+/**
+ * Tells whether a shell value is allowed, counting custom command templates and expressions as
+ * allowed.
+ */
 const isAccepted = (value: string, names: readonly string[]): boolean =>
   Str.includes("{0}")(value) ||
   containsExpression(value) ||
   Arr.contains(names, Str.toLowerCase(value));
 
+/**
+ * Reports a shell setting whose name is not available on the platform, mentioning when it exists on
+ * another one.
+ */
 const check =
   (fail: Fail, platform: Platform) =>
   (shell: Text | undefined): void => {
@@ -80,6 +119,10 @@ const check =
     }
   };
 
+/**
+ * Actionlint check that reports shell names the runner of a workflow, job or step does not provide.
+ * @hime5 fu4.check-shell-name.rule
+ */
 export const shellName = workflowRule({
   description: "Reports shell names that the runner does not provide",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-shell-names",

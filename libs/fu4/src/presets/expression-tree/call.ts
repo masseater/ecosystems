@@ -14,6 +14,11 @@ import {
 } from "./evaluation.ts";
 import { formatTemplate } from "./format.ts";
 
+/**
+ * Built-in functions that GitHub Actions expressions accept, in lower case because calls match
+ * without regard to case.
+ * @hime5 fu4.expression-tree-call.function-names
+ */
 const NAMES = new Set<string>([
   "contains",
   "startswith",
@@ -29,16 +34,53 @@ const NAMES = new Set<string>([
   "cancelled",
   "failure",
 ]);
+
+/**
+ * Argument count of the job status functions.
+ * @hime5 fu4.expression-tree-call.no-args
+ */
 const NO_ARGS = 0;
+
+/**
+ * Argument count of single-argument functions and the minimum of join and hashFiles.
+ * @hime5 fu4.expression-tree-call.one-arg
+ */
 const ONE_ARG = 1;
+
+/**
+ * Argument count of two-argument functions, and the size of each condition and value arm of case.
+ * @hime5 fu4.expression-tree-call.pair
+ */
 const PAIR = 2;
+
+/**
+ * Fewest arguments case takes: one condition, its value and a default.
+ * @hime5 fu4.expression-tree-call.case-minimum
+ */
 const CASE_MINIMUM = 3;
+
+/**
+ * Remainder that a valid case argument count leaves when divided by two, because of the trailing
+ * default.
+ * @hime5 fu4.expression-tree-call.case-odd-remainder
+ */
 const ODD = 1;
+
+/**
+ * Trailing default of case, set aside before pairing conditions with values.
+ * @hime5 fu4.expression-tree-call.case-default-arm
+ */
 const DEFAULT_ARM = 1;
 
+/** Recognizes a called name as a built-in function, ignoring case. */
 export const functionOf = (name: string): Option.Option<FunctionName> =>
   Option.liftPredicate(Str.toLowerCase(name), (each): each is FunctionName => NAMES.has(each));
 
+/**
+ * Argument counts each built-in function accepts, used to report a call with a wrong number of
+ * arguments.
+ * @hime5 fu4.expression-tree-call.arity
+ */
 const ARITY: Readonly<Record<FunctionName, (count: number) => boolean>> = {
   contains: (count) => count === PAIR,
   startswith: (count) => count === PAIR,
@@ -55,21 +97,29 @@ const ARITY: Readonly<Record<FunctionName, (count: number) => boolean>> = {
   format: () => true,
 };
 
+/** Reports the function's name when a call passes an argument count it does not accept. */
 export const checkArity =
   (func: FunctionName) =>
   (count: number): Option.Option<string> =>
     Option.liftPredicate(func, (each) => !ARITY[each](count));
 
+/** Evaluates format by filling its template with the remaining arguments. */
 const format = (args: readonly Evaluation[]): Option.Option<Evaluation> =>
   Option.map(formatTemplate(args), stringOf);
 
+/** Takes the first two arguments of a call when both are present. */
 const pairOf = (args: readonly Evaluation[]): Option.Option<readonly [Evaluation, Evaluation]> => {
   const [first, second] = args;
   return Option.all([Option.fromNullishOr(first), Option.fromNullishOr(second)]);
 };
 
+/** Upper-cases a value's displayed text, since contains compares without regard to case. */
 const upperDisplay = (value: Evaluation): string => Str.toUpperCase(display(value));
 
+/**
+ * Evaluates contains: membership for an array, case-insensitive substring search for a primitive,
+ * unknown for an object.
+ */
 const contains = (args: readonly Evaluation[]): Option.Option<Evaluation> =>
   Option.flatMap(pairOf(args), ([search, item]) => {
     if (search.type === "array") {
@@ -86,6 +136,7 @@ const contains = (args: readonly Evaluation[]): Option.Option<Evaluation> =>
     return Option.some(booleanOf(matched));
   });
 
+/** Builds startsWith or endsWith, comparing displayed primitives without regard to case. */
 const affix =
   (test: (needle: string) => (haystack: string) => boolean) =>
   (args: readonly Evaluation[]): Option.Option<Evaluation> =>
@@ -97,6 +148,7 @@ const affix =
       return booleanOf(matched);
     });
 
+/** Evaluates join, gluing array items with a separator that defaults to a comma. */
 const join = (args: readonly Evaluation[]): Option.Option<Evaluation> =>
   Option.map(Arr.head(args), (value) => {
     const [, second] = args;
@@ -113,6 +165,7 @@ const join = (args: readonly Evaluation[]): Option.Option<Evaluation> =>
     return stringOf(display(value));
   });
 
+/** Evaluates case: the value of the first true condition, or the default when none holds. */
 const caseOf = (args: readonly Evaluation[]): Option.Option<Evaluation> => {
   for (const [predicate, value] of Arr.chunksOf(Arr.dropRight(args, DEFAULT_ARM), PAIR)) {
     if (predicate.type !== "boolean") {
@@ -125,6 +178,11 @@ const caseOf = (args: readonly Evaluation[]): Option.Option<Evaluation> => {
   return Arr.last(args);
 };
 
+/**
+ * Constant-folding implementations of the built-in functions whose result depends only on their
+ * arguments.
+ * @hime5 fu4.expression-tree-call.evaluators
+ */
 const FUNCTIONS: Partial<
   Readonly<Record<FunctionName, (args: readonly Evaluation[]) => Option.Option<Evaluation>>>
 > = {
@@ -144,6 +202,9 @@ const FUNCTIONS: Partial<
   case: caseOf,
 };
 
+/**
+ * Folds a call to a constant when its function can be evaluated statically with these arguments.
+ */
 export const evaluateCall =
   (func: FunctionName) =>
   (args: readonly Evaluation[]): Option.Option<Evaluation> =>

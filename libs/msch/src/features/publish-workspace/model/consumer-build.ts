@@ -17,31 +17,70 @@ import { Base64 } from "effect/encoding";
 import type { Tarballs } from "./compat-workspace.ts";
 import type { Consumer } from "./consumer-repositories.ts";
 
+/**
+ * pnpm hook file written into a consumer clone to redirect its dependencies.
+ * @hime5 msch.consumer-build.pnpmfile
+ */
 const PNPMFILE = ".pnpmfile.cjs";
+
+/**
+ * Task a consumer repository must pass with the new build.
+ * @hime5 msch.consumer-build.task
+ */
 const TASK = "msch";
+
+/**
+ * Exit code of a command that succeeded.
+ * @hime5 msch.consumer-build.success
+ */
 const SUCCESS = 0;
+
+/**
+ * Environment variable through which the override map reaches the pnpm hook.
+ * @hime5 msch.consumer-build.overrides-env
+ */
 const OVERRIDES_ENV = "MSCH_CONSUMER_OVERRIDES";
+
+/**
+ * Dist tag used to install the versions already on npm for the baseline run.
+ * @hime5 msch.consumer-build.published
+ */
 const PUBLISHED = "latest";
 
+/**
+ * Shape of the JSON task listing a consumer prints, used to see whether it defines the msch task.
+ */
 const TaskGraph = Schema.Struct({ tasks: Schema.Record(Schema.String, Schema.Unknown) }).pipe(
   Schema.fromJsonString,
 );
 
+/**
+ * JSON shape of the dependency overrides and native optional dependencies passed to the pnpm hook.
+ */
 const Overridden = Schema.Struct({
   overrides: Schema.Record(Schema.String, Schema.String),
   natives: Schema.Record(Schema.String, Schema.Array(Schema.String)),
 }).pipe(Schema.fromJsonString);
 
-/** @internal */
+/**
+ * Dependency overrides and native packages that a consumer install is redirected to.
+ * @internal
+ */
 export type Overrides = typeof Overridden.Type;
 
-/** @internal */
+/**
+ * A local build to try in consumers: its packed tarballs and the native packages each one pulls in.
+ * @internal
+ */
 export interface Build {
   readonly tarballs: Tarballs;
   readonly natives: Readonly<Record<string, readonly string[]>>;
 }
 
-/** @internal */
+/**
+ * Points every built package at its local tarball, including the native packages.
+ * @internal
+ */
 export const newBuildOverrides = ({ tarballs, natives }: Build): Overrides => ({
   overrides: pipe(
     tarballs,
@@ -50,7 +89,10 @@ export const newBuildOverrides = ({ tarballs, natives }: Build): Overrides => ({
   natives,
 });
 
-/** @internal */
+/**
+ * Points the native packages at their npm release, giving the baseline to compare a failure with.
+ * @internal
+ */
 export const publishedOverrides = ({ natives }: Build): Overrides => ({
   overrides: pipe(
     natives,
@@ -59,7 +101,12 @@ export const publishedOverrides = ({ natives }: Build): Overrides => ({
   natives: {},
 });
 
-/** @internal */
+/**
+ * Script of the pnpm hook that merges the overrides into config and adds native optional
+ * dependencies.
+ * @internal
+ * @hime5 msch.consumer-build.pnpmfile-source
+ */
 export const PNPMFILE_SOURCE = Arr.join(
   [
     `const { overrides, natives } = JSON.parse(process.env.${OVERRIDES_ENV});`,
@@ -81,17 +128,24 @@ export const PNPMFILE_SOURCE = Arr.join(
   "\n",
 );
 
-/** @internal */
+/**
+ * Repository to clone, where to put it and the token to authenticate with, if any.
+ * @internal
+ */
 export interface Clone {
   readonly fullName: string;
   readonly directory: string;
   readonly token: Option.Option<string>;
 }
 
+/** Git config entry that sends the token as basic authorization to GitHub. */
 const headerOf = (token: string): string =>
   `http.https://github.com/.extraheader=Authorization: basic ${Base64.encode(`x-access-token:${token}`)}`;
 
-/** @internal */
+/**
+ * Git arguments for a shallow quiet clone of a consumer, authenticated when a token is given.
+ * @internal
+ */
 export const cloneArguments = ({ fullName, directory, token }: Clone): readonly string[] => [
   ...Option.match(token, {
     onNone: (): readonly string[] => [],
@@ -105,6 +159,7 @@ export const cloneArguments = ({ fullName, directory, token }: Clone): readonly 
   directory,
 ];
 
+/** Snapshot of a working tree's status and diff, used to notice files a task rewrote. */
 const stateOf = Effect.fn("consumers.state")(function* stateOf(directory: string) {
   const status = yield* outputOf({
     command: "git",
@@ -115,11 +170,17 @@ const stateOf = Effect.fn("consumers.state")(function* stateOf(directory: string
   return `${status}\n${diff}`;
 });
 
+/**
+ * How many trailing lines of a failed command's output go into the report.
+ * @hime5 msch.consumer-build.reported-lines
+ */
 const REPORTED_LINES = 40;
 
+/** Last lines of command output, kept short enough to report. */
 const tailOf = (output: string): string =>
   pipe(Str.split("\n")(output), Arr.takeRight(REPORTED_LINES), Arr.join("\n"));
 
+/** Whether a consumer defines the msch task, or why listing its tasks failed. */
 const listingOf = Effect.fn("consumers.listing")(function* listingOf(directory: string) {
   const { code, output } = yield* finished({
     command: "vp",
@@ -133,6 +194,7 @@ const listingOf = Effect.fn("consumers.listing")(function* listingOf(directory: 
   return Result.succeed(Rec.has(tasks, TASK));
 });
 
+/** Runs the msch task uncached and explains a failure or any file it rewrote. */
 const taskReason = Effect.fn("consumers.task")(function* taskReason(directory: string) {
   const before = yield* stateOf(directory);
   const { code, output } = yield* finished({
@@ -149,6 +211,7 @@ const taskReason = Effect.fn("consumers.task")(function* taskReason(directory: s
   );
 });
 
+/** Reason a consumer is broken, or none when it lacks the task or passes it. */
 const brokenReason = Effect.fn("consumers.reason")(function* brokenReason(directory: string) {
   const listing = yield* listingOf(directory);
   if (Result.isFailure(listing)) {
@@ -160,6 +223,7 @@ const brokenReason = Effect.fn("consumers.reason")(function* brokenReason(direct
   return yield* taskReason(directory);
 });
 
+/** Installs a consumer with a flag and environment, describing the failure if it exits nonzero. */
 const installFailure = Effect.fn("consumers.install")(function* installFailure(
   directory: string,
   options: Readonly<{ flag: string; env: Readonly<Record<string, string>> }>,
@@ -177,6 +241,7 @@ const installFailure = Effect.fn("consumers.install")(function* installFailure(
   );
 });
 
+/** Keeps an install failure, otherwise goes on to check the msch task. */
 const thenTask = Effect.fn("consumers.thenTask")(function* thenTask(
   directory: string,
   failed: Option.Option<string>,
@@ -187,6 +252,10 @@ const thenTask = Effect.fn("consumers.thenTask")(function* thenTask(
   return yield* brokenReason(directory);
 });
 
+/**
+ * Installs a consumer through the temporary pnpm hook with the given overrides, then restores the
+ * tree.
+ */
 const installWith = Effect.fn("consumers.installWith")(function* installWith(
   directory: string,
   overrides: Overrides,
@@ -205,6 +274,10 @@ const installWith = Effect.fn("consumers.installWith")(function* installWith(
   return failed;
 });
 
+/**
+ * Cleans the consumer, installs it with the overrides and runs its task, giving the reason it
+ * broke.
+ */
 const withOverrides = Effect.fn("consumers.withOverrides")(function* withOverrides(
   directory: string,
   overrides: Overrides,
@@ -214,13 +287,17 @@ const withOverrides = Effect.fn("consumers.withOverrides")(function* withOverrid
   return yield* thenTask(directory, failed);
 });
 
-/** @internal */
+/**
+ * One consumer to check against a build, with the token used to clone it.
+ * @internal
+ */
 export interface Checked {
   readonly consumer: Consumer;
   readonly build: Build;
   readonly token: Option.Option<string>;
 }
 
+/** Shallow clones a consumer into a scoped temporary directory. */
 const cloned = Effect.fn("consumers.clone")(function* cloned({ consumer, token }: Checked) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -233,6 +310,10 @@ const cloned = Effect.fn("consumers.clone")(function* cloned({ consumer, token }
   return directory;
 });
 
+/**
+ * Tries the new build and, on failure, the published versions, blaming the build only when the
+ * baseline passes.
+ */
 const verdict = Effect.fn("consumers.verdict")(function* verdict(
   { consumer, build }: Checked,
   directory: string,
@@ -252,7 +333,10 @@ const verdict = Effect.fn("consumers.verdict")(function* verdict(
   return Option.some(`${consumer.fullName}: ${reason.value}`);
 });
 
-/** @internal */
+/**
+ * Checks that one consumer repository still installs and passes its task with the new build.
+ * @internal
+ */
 export const checkConsumer = Effect.fn("consumers.check")(function* checkConsumer(
   checked: Checked,
 ) {

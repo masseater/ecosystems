@@ -38,25 +38,41 @@ import { derivedDeclarationsOf } from "./derivation.ts";
 import { declaredBy, openTypeIdsOf, sameProperty } from "./property-match.ts";
 import type { OpenTypeIds } from "./property-match.ts";
 
+/** Type checker, program and library types the shape check compares local declarations against. */
 export interface ShapeContext {
   readonly checker: Checker;
   readonly program: Program;
   readonly shapes: readonly LibraryShape[];
 }
 
+/** Local declaration or schema whose properties are compared with library types. */
 interface ShapeSite {
   readonly node: Node;
   readonly type: Type;
 }
 
+/** Library type a local shape copies, with how many properties the library has beyond it. */
 interface ShapeMatch {
   readonly shape: LibraryShape;
   readonly extra: number;
 }
 
+/**
+ * Fewest properties a local shape must have before it is reported as a copy, so tiny shapes are
+ * left alone.
+ * @hime5 hime5.shapes.minimum-properties
+ */
 const MINIMUM_SHAPE_PROPERTIES = 3;
+
+/**
+ * Count of extra library properties meaning the local shape copies the library type in full.
+ * @hime5 hime5.shapes.exact-match
+ */
 const EXACT = 0;
 
+/**
+ * Tells whether a declaration sits inside a module augmentation, which must repeat library shapes.
+ */
 const augmentsAModule = (node: Node): boolean => {
   const block = node.parent;
   return (
@@ -64,15 +80,19 @@ const augmentsAModule = (node: Node): boolean => {
   );
 };
 
+/** Recognizes an interface that is neither generic nor a module augmentation. */
 const isPlainInterface = (node: Node): node is InterfaceDeclaration =>
   isInterfaceDeclaration(node) && !isGenericDeclaration(node) && !augmentsAModule(node);
 
+/** Recognizes a non-generic type alias written as an object literal type. */
 const isPlainTypeLiteral = (node: Node): node is TypeAliasDeclaration =>
   isTypeAliasDeclaration(node) && !isGenericDeclaration(node) && isTypeLiteralNode(node.type);
 
+/** Recognizes a declaration whose properties can be compared with a library type. */
 const isDeclaredShape = (node: Node): node is InterfaceDeclaration | TypeAliasDeclaration =>
   isPlainInterface(node) || isPlainTypeLiteral(node);
 
+/** Gives the type of a declared interface or object type alias. */
 const declaredShapeOf =
   (checker: Checker) =>
   (node: Node): Option.Option<Type> =>
@@ -80,6 +100,7 @@ const declaredShapeOf =
       Option.map((declaration) => checker.getTypeAtLocation(declaration.name)),
     );
 
+/** Gives the decoded object type of a schema built from an object literal. */
 const schemaShapeOf =
   (checker: Checker) =>
   (node: Node): Option.Option<Type> => {
@@ -100,6 +121,7 @@ const schemaShapeOf =
     );
   };
 
+/** Finds every declared shape and schema shape in a file. */
 const shapeSitesIn =
   (checker: Checker) =>
   (sourceFile: SourceFile): readonly ShapeSite[] =>
@@ -115,20 +137,24 @@ const shapeSitesIn =
       ),
     );
 
+/** Property of a local shape with its type. */
 interface LocalProperty {
   readonly name: string;
   readonly type: Type;
 }
 
+/** Declarations a library type index can point to. */
 type IndexedDeclaration =
   | TypeAliasDeclaration
   | InterfaceDeclaration
   | EnumDeclaration
   | VariableDeclaration;
 
+/** Recognizes a type declaration or variable declaration. */
 const isIndexedDeclaration = (node: Node): node is IndexedDeclaration =>
   isTypeDeclaration(node) || isVariableDeclaration(node);
 
+/** Finds the declaration at a recorded file position. */
 const declarationAt =
   (program: Program) =>
   (location: DeclarationLocation): Option.Option<IndexedDeclaration> =>
@@ -142,6 +168,7 @@ const declarationAt =
       ),
     );
 
+/** Gives the type of a library shape, its declared type or the type a schema decodes to. */
 const shapeTypeOf =
   (context: ShapeContext) =>
   (shape: LibraryShape): Option.Option<Type> => {
@@ -160,6 +187,7 @@ const shapeTypeOf =
     );
   };
 
+/** Tells whether a library shape has a property of every name the local shape has. */
 const hasEveryName =
   (locals: readonly LocalProperty[]) =>
   (shape: LibraryShape): boolean => {
@@ -170,6 +198,10 @@ const hasEveryName =
     );
   };
 
+/**
+ * Checks that every local property has the same type in the library shape and counts the extra
+ * library properties.
+ */
 const matchOf =
   (context: ShapeContext, open: OpenTypeIds) =>
   (locals: readonly LocalProperty[], shape: LibraryShape): Option.Option<ShapeMatch> => {
@@ -196,6 +228,7 @@ const matchOf =
     return Option.some({ shape, extra: shape.propertyNames.length - locals.length });
   };
 
+/** Pairs each property of a local shape with its type. */
 const localPropertiesOf =
   (checker: Checker) =>
   (symbols: readonly TypeSymbol[]): readonly LocalProperty[] =>
@@ -204,8 +237,10 @@ const localPropertiesOf =
       Arr.map(([symbol, type]) => ({ name: symbol.name, type })),
     );
 
+/** Orders matches from the closest library type, the one with fewest extra properties. */
 const matchOrder = Order.mapInput(Order.Number, (match: ShapeMatch) => match.extra);
 
+/** Reports a local shape that copies library types, advising to use or derive from them. */
 const shapeProblem = (site: ShapeSite, matches: readonly ShapeMatch[]): Problem => {
   const shown = pipe(
     Arr.take(matches, CANDIDATE_LIMIT),
@@ -225,6 +260,9 @@ const shapeProblem = (site: ShapeSite, matches: readonly ShapeMatch[]): Problem 
   );
 };
 
+/**
+ * Lists library types a local shape copies, skipping the shape when it already derives from one.
+ */
 const candidatesOf =
   (context: ShapeContext, open: OpenTypeIds) =>
   (site: ShapeSite, locals: readonly LocalProperty[]): readonly ShapeMatch[] => {
@@ -246,6 +284,7 @@ const candidatesOf =
     return Arr.sort(candidates, matchOrder);
   };
 
+/** Reports a site if it has enough properties and copies a library type. */
 const shapeProblemOf =
   (context: ShapeContext, open: OpenTypeIds) =>
   (site: ShapeSite): Option.Option<Problem> => {
@@ -260,6 +299,7 @@ const shapeProblemOf =
     ).pipe(Option.map((found) => shapeProblem(site, found)));
   };
 
+/** Reports every shape in a file that copies a library type instead of using it. */
 export const shapeProblemsIn =
   (context: ShapeContext) =>
   (sourceFile: SourceFile): readonly Problem[] => {

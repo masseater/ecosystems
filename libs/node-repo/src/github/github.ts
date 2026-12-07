@@ -3,19 +3,40 @@ import type { Schema } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import type { HttpBody, HttpClientError, HttpMethod } from "effect/http";
 
+/**
+ * Base URL of the GitHub REST API that every repository request is built on.
+ * @hime5 node-repo.github.api-base-url
+ */
 const API = "https://api.github.com";
+
+/**
+ * Headers sent with every GitHub REST call, pinning the JSON media type, the client identity and
+ * the API version so responses stay stable.
+ * @hime5 node-repo.github.request-headers
+ */
 const HEADERS = {
   accept: "application/vnd.github+json",
   "user-agent": "@r_masseater/node-repo/github-workflow",
   "x-github-api-version": "2022-11-28",
 };
 
-/** @internal */
+/**
+ * Errors a GitHub call can end with: missing configuration, an unencodable body or a failed HTTP
+ * exchange.
+ * @internal
+ */
 export type Failure = Config.ConfigError | HttpBody.HttpBodyError | HttpClientError.HttpClientError;
 
-/** @internal */
+/**
+ * A GitHub call that needs an HTTP client and fails only with the known request errors.
+ * @internal
+ */
 export type Sent<Success> = Effect.Effect<Success, Failure, HttpClient.HttpClient>;
 
+/**
+ * Builds an authenticated request against the current repository's API path, reading the repository
+ * and token from the environment.
+ */
 const requestTo = Effect.fn("requestTo")(function* requestTo(
   method: HttpMethod.HttpMethod,
   path: string,
@@ -30,6 +51,7 @@ const requestTo = Effect.fn("requestTo")(function* requestTo(
   );
 });
 
+/** Sends a request and fails unless the response status is a success. */
 const execute = Effect.fn("execute")(function* execute(
   request: HttpClientRequest.HttpClientRequest,
 ) {
@@ -38,6 +60,7 @@ const execute = Effect.fn("execute")(function* execute(
   return yield* HttpClientResponse.filterStatusOk(response);
 });
 
+/** Sends a request that carries a JSON body, such as a POST or PATCH. */
 const withBody = Effect.fn("withBody")(function* withBody(
   method: HttpMethod.HttpMethod.WithBody,
   path: string,
@@ -48,6 +71,10 @@ const withBody = Effect.fn("withBody")(function* withBody(
   return yield* execute(filled);
 });
 
+/**
+ * Makes a reader that fetches a repository API path and decodes the JSON response with the given
+ * schema.
+ */
 const getJsonOf =
   <Codec extends Schema.Constraint>(schema: Codec) =>
   (
@@ -62,6 +89,10 @@ const getJsonOf =
       Effect.flatMap(HttpClientResponse.schemaBodyJson(schema)),
     );
 
+/**
+ * Makes a writer that posts a JSON body to a repository API path and decodes the response with the
+ * given schema.
+ */
 const postJsonOf =
   <Codec extends Schema.Constraint>(schema: Codec) =>
   ({
@@ -74,26 +105,43 @@ const postJsonOf =
   > =>
     withBody("POST", path, body).pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(schema)));
 
-/** @internal */
+/**
+ * A repository API path together with the JSON body to send there.
+ * @internal
+ */
 export interface Write {
   readonly path: string;
   readonly body: unknown;
 }
 
+/** Posts a JSON body to a repository API path, ignoring the response. */
 const postTo = ({ path, body }: Write): Sent<void> =>
   withBody("POST", path, body).pipe(Effect.asVoid);
 
+/** Patches a repository resource with a JSON body, ignoring the response. */
 const patchAt = ({ path, body }: Write): Sent<void> =>
   withBody("PATCH", path, body).pipe(Effect.asVoid);
 
-/** @internal */
+/**
+ * Public entry for reading and decoding JSON from the repository API.
+ * @internal
+ */
 export const getJson = getJsonOf;
 
-/** @internal */
+/**
+ * Public entry for creating something through the repository API without reading the answer.
+ * @internal
+ */
 export const post = postTo;
 
-/** @internal */
+/**
+ * Public entry for updating something through the repository API without reading the answer.
+ * @internal
+ */
 export const patch = patchAt;
 
-/** @internal */
+/**
+ * Public entry for posting to the repository API and decoding the JSON answer.
+ * @internal
+ */
 export const postJson = postJsonOf;

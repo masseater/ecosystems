@@ -11,6 +11,10 @@ import { parseDefaults, parseEnv, parseEnvironment, parseOutputs } from "./secti
 import type { Sink } from "./sink.ts";
 import { parseSteps } from "./steps.ts";
 
+/**
+ * Readers of the job keys that only a job running its own steps may use, such as runs-on, steps and
+ * container, each marking the job as a steps job so mixing with a reusable call can be reported.
+ */
 export const stepHandlers = (sink: Sink): Handlers<JobState> => {
   const { set, setSome } = setters<Job>();
   return [

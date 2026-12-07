@@ -20,8 +20,13 @@ import { runnersOf } from "#/presets/audit-workflows/runners.ts";
 import type { Runner } from "#/presets/audit-workflows/runners.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
+/**
+ * Identifier and summary of the audit for jobs on self-hosted runners.
+ * @hime5 fu4.self-hosted-runner.meta
+ */
 const meta = { ident: "self-hosted-runner", desc: "runs on a self-hosted runner" } as const;
 
+/** Builds a medium severity finding at a job's runs-on key. */
 const base = (
   job: NormalJob,
   annotation: string,
@@ -35,11 +40,13 @@ const base = (
     atPath(jobLocation(job), primary, withKeys("runs-on"), annotated(annotation)),
   );
 
+/** Where a runner was found and whether it came from the matrix. */
 interface Located {
   readonly fromMatrix: boolean;
   readonly location: SymbolicLocation;
 }
 
+/** Also points at the strategy when the runner came from the matrix. */
 const withMatrix =
   (annotation: string, { fromMatrix, location }: Located) =>
   (draft: FindingDraft): FindingDraft => {
@@ -49,6 +56,7 @@ const withMatrix =
     return draft;
   };
 
+/** Reports a runner that is self-hosted, or may be because an expression chooses it. */
 const reported =
   (job: NormalJob) =>
   (runner: Runner): Drafts => {
@@ -74,6 +82,11 @@ const reported =
     return [];
   };
 
+/**
+ * Audit that flags jobs that run, or may run, on self-hosted runners, which keep state between
+ * untrusted runs.
+ * @hime5 fu4.self-hosted-runner.audit
+ */
 export const selfHostedRunner: Audit = {
   ...meta,
   normalJob: (job, context) =>

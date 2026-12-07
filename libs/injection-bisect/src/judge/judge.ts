@@ -3,6 +3,10 @@ import type { Effect } from "effect";
 
 import type { JudgeError } from "./judge-error.ts";
 
+/**
+ * Outcome of asking a model whether a whole text contains a prompt injection, with the cost and
+ * tokens the call used.
+ */
 export interface Verdict {
   readonly probability: number;
   readonly cost: number;
@@ -10,6 +14,10 @@ export interface Verdict {
   readonly inputTokens: number;
 }
 
+/**
+ * Outcome of asking a model about several parts of a text at once, one injection probability per
+ * part, with the call's cost and tokens.
+ */
 export interface Verdicts {
   readonly probabilities: readonly number[];
   readonly cost: number;

@@ -10,8 +10,16 @@ import type { Span } from "./layout.ts";
 import { controllerKeyOf } from "./plan.ts";
 import type { PlannedPart } from "./plan.ts";
 
+/**
+ * Offset from one controller event to the following one, whose tick ends the current step.
+ * @hime5 fumx.control-lines.next-control
+ */
 const NEXT = 1;
 
+/**
+ * Writes a controller event's value as fumx text, in semitones for pitch bend and as a plain number
+ * otherwise.
+ */
 const valueText: From<TimelineControl, string> = (control) => {
   if (control.controller.kind === "bend") {
     return semitoneText(control.value);
@@ -19,6 +27,10 @@ const valueText: From<TimelineControl, string> = (control) => {
   return String(control.value);
 };
 
+/**
+ * Builds the left-hand side of a controller line, naming the part and its controller, with the key
+ * for polyphonic pressure.
+ */
 const headOf =
   (planned: PlannedPart): From<TimelineControl, string> =>
   ({ controller }) => {
@@ -31,6 +43,10 @@ const headOf =
     return `${planned.name}.${controllerKeyOf({ controller })}`;
   };
 
+/**
+ * Turns the controller events inside one bar into cells, a leading rest and then each value held
+ * until the next event or the bar's end.
+ */
 const cellsOf =
   (bar: Span): From<readonly TimelineControl[], readonly Cell[]> =>
   (controls) => {
@@ -55,6 +71,10 @@ const cellsOf =
     return [...lead, ...steps];
   };
 
+/**
+ * Writes one fumx line per controller that changes inside a bar, so automation of a part appears
+ * beside its notes.
+ */
 export const controlLinesOf =
   (bar: Span): From<PlannedPart, readonly string[]> =>
   (planned) =>

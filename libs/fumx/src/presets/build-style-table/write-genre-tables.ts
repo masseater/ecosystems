@@ -15,15 +15,36 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import { CHORDONOMICON_SOURCE, genreTablesOf } from "./genre-tables.ts";
 import type { GenreTable } from "./genre-tables.ts";
 
+/**
+ * Download address of the Chordonomicon song dataset on its hosting page.
+ * @hime5 fumx.write-genre-tables.csv-url
+ */
 const CSV_URL = `${CHORDONOMICON_SOURCE}/resolve/main/chordonomicon_v2.csv`;
+
+/**
+ * File the downloaded dataset is kept under in the cache, so a later run skips the download.
+ * @hime5 fumx.write-genre-tables.csv-name
+ */
 const CSV_NAME = "chordonomicon_v2.csv";
+
+/**
+ * Longest chord context counted and fewest occurrences a change needs to enter the published genre
+ * tables.
+ * @hime5 fumx.write-genre-tables.limits
+ */
 const LIMITS = { order: 3, minCount: 20 };
 
+/** Serializes a chord table as JSON text for writing to disk. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
+/** Names the JSON file a genre's table is written to, lowercased with spaces turned into dashes. */
 export const genreFileOf = (genre: string): string =>
   `${pipe(genre, Str.toLowerCase, Str.replaceAll(" ", "-"))}.json`;
 
+/**
+ * Fetches the Chordonomicon CSV into the cache unless it is already there, writing to a partial
+ * file first so an interrupted download is never mistaken for a complete one.
+ */
 const download = Effect.fn("downloadChordonomicon")(function* download(target: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   if (yield* fileSystem.exists(target)) {
@@ -37,6 +58,10 @@ const download = Effect.fn("downloadChordonomicon")(function* download(target: s
   yield* fileSystem.rename(`${target}.part`, target);
 });
 
+/**
+ * Writes one genre's chord table as JSON into the cache and logs how many contexts and bytes it
+ * holds.
+ */
 const writeTable = Effect.fn("writeGenreTable")(function* writeTable(
   cache: string,
   { genre, table }: GenreTable,
@@ -49,7 +74,11 @@ const writeTable = Effect.fn("writeGenreTable")(function* writeTable(
   yield* Console.log(`${table.name}: ${String(contexts)} contexts, ${String(text.length)} bytes`);
 });
 
-/** @internal */
+/**
+ * Downloads the Chordonomicon dataset, builds a chord transition table per main genre and writes
+ * them all into the cache folder, reporting the song count and elapsed time.
+ * @internal
+ */
 export const writeGenreTables = Effect.fn("fumx.lint.write-genre-tables")(
   function* writeGenreTables(cache: string) {
     const fileSystem = yield* FileSystem.FileSystem;

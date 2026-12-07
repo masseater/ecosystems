@@ -4,20 +4,34 @@ import type { PositionEncoding, TransformResult } from "ts-content-mapper";
 
 import type { Segment, Span } from "#/segment/index.ts";
 
+/** Source file being mapped, with its text and how positions in it are counted. */
 export type Request = Readonly<{
   fileName: string;
   content: string;
   positionEncoding: PositionEncoding;
 }>;
 
+/** Problem found in the source, with the span it covers and a message for the editor. */
 export type Issue = Span & Readonly<{ message: string }>;
 
+/**
+ * Outcome of mapping a custom format: either segments to assemble into TypeScript, or fallback text
+ * with the issues that prevented it.
+ */
 export type Mapped =
   | Readonly<{ status: "ok"; segments: readonly Segment[] }>
   | Readonly<{ status: "error"; fallback: string; issues: readonly Issue[] }>;
 
+/**
+ * Diagnostic code given to every problem reported from a source that failed to parse.
+ * @hime5 node-repo.map-content.parse-error-code
+ */
 const PARSE_ERROR = 1;
 
+/**
+ * Assembles the mapped TypeScript from segments so editor positions point back into the original
+ * file.
+ */
 const built = (
   { content, positionEncoding }: Request,
   segments: readonly Segment[],
@@ -36,6 +50,9 @@ const built = (
   return builder.build(".ts");
 };
 
+/**
+ * Returns fallback TypeScript together with diagnostics placed at the spans of the source issues.
+ */
 const failed = (
   { content, positionEncoding }: Request,
   fallback: string,
@@ -53,6 +70,10 @@ const failed = (
   ),
 });
 
+/**
+ * Produces the ts-content-mapper result for a custom-format file from either its segments or its
+ * parse issues.
+ */
 export const mappedOutput = ({
   request,
   mapped,

@@ -138,11 +138,17 @@ const isIncomplete = ({ item, answer }: Answered): boolean =>
  */
 const OPENING_LINE = /[{([,]$/u;
 
+/**
+ * The line a definition starts on, dropped to leave the lines above it.
+ * @hime5 doc-migrate.definition-line
+ */
+const DEFINITION_LINE = 1;
+
 /** Separates a new JSDoc from the code above it with a blank line, unless a blank line or an opening is there already. */
 const spacingBefore = (source: string, lineStart: number): string => {
   const above = pipe(
     Str.split(Str.takeLeft(lineStart)(source), "\n"),
-    Arr.dropRight(1),
+    Arr.dropRight(DEFINITION_LINE),
     Arr.last,
     Option.map(Str.trim),
     Option.getOrElse(() => ""),

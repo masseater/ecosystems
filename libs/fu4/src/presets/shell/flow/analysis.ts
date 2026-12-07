@@ -6,6 +6,10 @@ import { scopeOf } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 import { isCleanRead } from "./values.ts";
 
+/**
+ * Shared state of a data-flow pass over a shell script: running statements, recording reads and
+ * tracking function definitions and calls.
+ */
 export interface Analysis {
   readonly exec: (flow: Option.Option<Scope>, node: SyntaxNode) => Option.Option<Scope>;
   readonly block: (
@@ -23,20 +27,37 @@ export interface Analysis {
   readonly cleanReads: () => ReadonlySet<number>;
 }
 
+/**
+ * Runs one shell statement against the incoming variable states and returns the states after it, or
+ * none when it exits.
+ */
 export type Execute = (
   analysis: Analysis,
   flow: Option.Option<Scope>,
   node: SyntaxNode,
 ) => Option.Option<Scope>;
 
+/**
+ * Syntax nodes that read a shell variable, whose cleanliness the pass records.
+ * @hime5 fu4.shell-flow-analysis.expansion-nodes
+ */
 const EXPANSIONS = new Set(["simple_expansion", "expansion"]);
+
+/**
+ * Syntax nodes whose commands run in a nested shell and are analyzed as their own block.
+ * @hime5 fu4.shell-flow-analysis.subshell-nodes
+ */
 const SUBSHELLS = new Set(["command_substitution", "process_substitution"]);
 
+/**
+ * Part of the pass that remembers function bodies, the call stack and each call's local variables.
+ */
 type Calls = Pick<
   Analysis,
   "define" | "bodyOf" | "isCalling" | "enter" | "leave" | "addLocal" | "inFunction"
 >;
 
+/** Creates the function bookkeeping of a pass. */
 const callsOf = (): Calls => {
   const functions = new Map<string, SyntaxNode>();
   const calling = new Set<string>();
@@ -64,11 +85,13 @@ const callsOf = (): Calls => {
   };
 };
 
+/** Record of every variable read and whether it was clean on every path reaching it. */
 interface Reads {
   readonly record: (node: SyntaxNode, clean: boolean) => void;
   readonly cleanReads: () => ReadonlySet<number>;
 }
 
+/** Creates the read record of a pass, where one dirty path makes a read dirty. */
 const readsOf = (): Reads => {
   const reads = new Map<number, boolean>();
   return {
@@ -86,6 +109,7 @@ const readsOf = (): Reads => {
   };
 };
 
+/** Walks a node's subtree recording variable reads and analyzing nested shells. */
 const scanWith =
   (analysis: Analysis, reads: Reads, scope: Scope) =>
   (node: SyntaxNode): void => {
@@ -101,6 +125,7 @@ const scanWith =
     }
   };
 
+/** Creates a data-flow pass that runs statements with the given executor. */
 export const makeAnalysis = (execute: Execute): Analysis => {
   const reads = readsOf();
   const analysis: Analysis = {

@@ -4,6 +4,10 @@ import { createNiconicoEngine } from "niconico-embed-player";
 
 import type { Mount, Player } from "#/player.ts";
 
+/**
+ * Embeds a niconico video on the stage and controls it as a player, tracking whether it is playing
+ * to toggle it.
+ */
 export const mountNiconico = ({
   stage,
   opened,

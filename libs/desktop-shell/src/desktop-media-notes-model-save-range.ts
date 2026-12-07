@@ -7,9 +7,13 @@ import { openedAtom } from "#/media/index.ts";
 import { anchorAtom, rangeAtom } from "#/select-range/index.ts";
 import type { Range } from "#/select-range/index.ts";
 
+/** Sends a selected range of the opened media to the notes backend. */
 export type Post<Failure> = (opened: Opened, range: Range) => Effect.Effect<void, Failure>;
 
-/** @internal */
+/**
+ * Posts the current selection for the opened media and clears the selection afterwards.
+ * @internal
+ */
 export const savedRange = <Failure>(
   post: Post<Failure>,
 ): Effect.Effect<

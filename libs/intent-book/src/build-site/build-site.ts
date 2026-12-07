@@ -8,8 +8,13 @@ import { landingPage } from "./pages.ts";
 import { renderBook } from "./render-book.ts";
 import { searchIndexFile } from "./search-index.ts";
 
+/**
+ * How many books are rendered at the same time.
+ * @hime5 intent-book.build-site.render-concurrency
+ */
 const RENDER_CONCURRENCY = 8;
 
+/** Landing page listing every book, when the site asks for one. */
 const landingFiles = (input: {
   readonly books: readonly Book[];
   readonly base: string;
@@ -20,6 +25,10 @@ const landingFiles = (input: {
     onFalse: () => [],
   });
 
+/**
+ * Renders every book and gathers their pages, the landing page, static assets and the search index
+ * into the files of the site.
+ */
 export const buildSite = Effect.fn("buildSite")(function* buildSite(input: {
   readonly books: readonly Book[];
   readonly base: string;

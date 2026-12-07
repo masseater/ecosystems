@@ -5,6 +5,7 @@ import { Effect, Redacted } from "effect";
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
+/** Optional settings of the trace sink: destination name, Worker name, Logpush and CPU limit. */
 export interface TraceSinkProps {
   readonly destination?: string;
   readonly workerName?: string;
@@ -12,16 +13,29 @@ export interface TraceSinkProps {
   readonly cpuMs?: number;
 }
 
+/**
+ * Name of the Workers observability destination that traces go to when none is given.
+ * @hime5 workers-otel.trace-sink.default-destination
+ */
 export const DEFAULT_DESTINATION = "workers-tracing";
 
+/**
+ * CPU time limit in milliseconds given to the sink Worker when none is set.
+ * @hime5 workers-otel.trace-sink.default-cpu-ms
+ */
 const DEFAULT_CPU_MS = 1000;
 
+/** Filesystem path of the bundled sink Worker entry that the deploy uploads. */
 const sinkMain = (): string =>
   decodeURIComponent(
     new URL(import.meta.resolve("@r_masseater/workers-otel/workers-tracing/trace-sink-worker"))
       .pathname,
   );
 
+/**
+ * Deploys a Worker that receives OTLP traces behind a random bearer token and registers it as a
+ * Workers observability destination that exports traces to it.
+ */
 export const traceSink = Effect.fn("traceSink")(function* traceSink({
   destination = DEFAULT_DESTINATION,
   workerName = `${destination}-sink`,

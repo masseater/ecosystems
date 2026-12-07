@@ -7,6 +7,7 @@ import { mixFactsOf } from "#/presets/mix-facts.ts";
 
 import type { StyleSong } from "./habits.ts";
 
+/** Schema constructor that the unreadable song error extends. */
 const taggedError = Schema.TaggedError;
 
 export class UnreadableSong extends taggedError<
@@ -14,11 +15,13 @@ export class UnreadableSong extends taggedError<
   { readonly brand: unique symbol }
 >()("UnreadableSong", { message: Schema.String }, { identifier: "UnreadableSong" }) {}
 
+/** Name and fumx source of a song to learn habits from. */
 export interface SongText {
   readonly name: string;
   readonly text: string;
 }
 
+/** Reads fumx source into the chord steps and mix facts that habit finding compares. */
 export const styleSongFromText = Effect.fn("styleSongFromText")(function* styleSongFromText({
   name,
   text,

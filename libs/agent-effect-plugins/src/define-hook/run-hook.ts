@@ -38,8 +38,10 @@ import {
   neutralOutputOf,
 } from "./antigravity.ts";
 
+/** Decoder of the payload of any one hook event. */
 type InputSchema = (typeof HookInputs)[HookEvent];
 
+/** Picks the payload decoder of an event when the hook subscribes to it. */
 const schemaOf =
   (on: Triggers) =>
   (event: HookEvent): Option.Option<InputSchema> =>
@@ -48,29 +50,46 @@ const schemaOf =
       Option.map((): InputSchema => HookInputs[event]),
     );
 
+/**
+ * Every hook event Claude Code can fire, in declaration order.
+ * @hime5 agent-effect-plugins.run-hook.events
+ */
 const EVENTS = Record.keys(HookInputs);
 
+/** Builds a decoder that accepts only the payloads of the events a hook subscribes to. */
 const inputSchemaOf = (on: Triggers): Schema.Union<readonly InputSchema[]> => {
   const pick = schemaOf(on);
   return Schema.Union(pipe(EVENTS, Arr.map(pick), Arr.getSomes));
 };
 
+/** Writes a Claude Code hook answer to stdout as JSON. */
 const writeOutput = writeHookOutput(HookOutputSchema);
 
+/** Widens a hook's event-specific answer to the shape the answer encoder accepts. */
 const answerOf = (output: HookOutput<HookEvent>): (typeof HookOutputSchema)["Type"] => output;
 
+/**
+ * Encoded answer with nothing in it, which is not written so Claude Code sees no output.
+ * @hime5 agent-effect-plugins.run-hook.silent-answer
+ */
 const SILENT = "{}";
 
+/** Encodes a hook answer as a JSON string, to tell whether it says anything. */
 const encodeAnswer = Schema.encodeEffect(Schema.fromJsonString(HookOutputSchema));
+
+/** Event name and optional tool name read from a payload to decide whether a hook should run. */
 const EventCall = Schema.Struct({
   hook_event_name: Schema.Literals(EVENTS),
   tool_name: Schema.optionalKey(Schema.String),
 });
 
+/** Reads the event and tool name of a payload, if it has them. */
 const eventCallOf = Schema.decodeUnknownOption(EventCall);
 
+/** Recognizes a Claude Code payload by its event name field, as opposed to an Antigravity one. */
 const isClaudeInput = Schema.is(Schema.Struct({ hook_event_name: Schema.String }));
 
+/** Base for the tagged errors this module raises. */
 const taggedError = Schema.TaggedError;
 
 export class ToolNotListed extends taggedError<ToolNotListed, { readonly brand: unique symbol }>()(
@@ -78,12 +97,14 @@ export class ToolNotListed extends taggedError<ToolNotListed, { readonly brand: 
   { event: Schema.String, tool: Schema.String },
 ) {}
 
+/** Tells whether a tool name is among the tools a trigger lists. */
 const listed = (tools: readonly string[], tool: string | undefined): boolean =>
   pipe(
     Option.fromUndefinedOr(tool),
     Option.exists((name) => Arr.contains(tools, name)),
   );
 
+/** Tells whether a decoded payload is for an event and tool the hook subscribes to. */
 const isFor =
   <On extends Triggers>(on: On) =>
   (input: unknown): input is InputOf<On> =>
@@ -98,6 +119,7 @@ const isFor =
       ),
     );
 
+/** Error raised when a payload names a tool the hook did not list. */
 const notListed = (input: HookInput<HookEvent>): ToolNotListed =>
   ToolNotListed.make({
     event: input.hook_event_name,
@@ -108,6 +130,10 @@ const notListed = (input: HookInput<HookEvent>): ToolNotListed =>
     ),
   });
 
+/**
+ * Tells whether a trigger's matcher pattern accepts the payload's tool, treating a missing or
+ * invalid pattern as a match.
+ */
 const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolean =>
   pipe(
     eventCallOf(input),
@@ -122,18 +148,31 @@ const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolean =>
     Option.getOrElse(() => true),
   );
 
+/** Recognizes the failure a hook raises to block an action. */
 const isBlocked = Schema.is(HookBlocked);
 
+/** Decodes a payload sent by Antigravity rather than Claude Code. */
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 
+/** Writes an Antigravity hook answer to stdout as JSON. */
 const writeAntigravity = writeHookOutput(AntigravityOutputSchema);
 
+/**
+ * Characters that may not appear in a state file name and are replaced.
+ * @hime5 agent-effect-plugins.run-hook.unsafe-file-characters
+ */
 const SAFE = /[^\w.-]/gu;
 
+/** Replaces characters unfit for a file name with underscores. */
 const safe = Str.replaceAll(SAFE, "_");
 
+/**
+ * Cache folder where the last prompt each hook saw per Antigravity conversation is kept.
+ * @hime5 agent-effect-plugins.run-hook.state-directory
+ */
 const STATE_DIRECTORY = ["agent-effect-plugins", "pre-invocation"];
 
+/** Locates the file that remembers the last prompt a hook saw in an Antigravity conversation. */
 const stateFileOf = Effect.fn("stateFileOf")(function* stateFileOf(
   entry: string,
   input: AntigravityInput,
@@ -144,6 +183,10 @@ const stateFileOf = Effect.fn("stateFileOf")(function* stateFileOf(
   return { directory, file: path.join(directory, `${safe(input.conversationId ?? "")}-${name}`) };
 });
 
+/**
+ * Tells whether an Antigravity prompt is new to this hook and records it, since Antigravity repeats
+ * the prompt event.
+ */
 const freshPrompt = Effect.fn("freshPrompt")(
   function* freshPrompt(entry: string, input: AntigravityInput) {
     const fs = yield* FileSystem.FileSystem;
@@ -160,6 +203,10 @@ const freshPrompt = Effect.fn("freshPrompt")(
   Effect.orElseSucceed(() => true),
 );
 
+/**
+ * Decodes a Claude Code payload, runs the hook on it and writes its answer unless the answer is
+ * empty.
+ */
 const handleClaude = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   raw: unknown,
@@ -176,9 +223,14 @@ const handleClaude = <On extends Triggers, Failure, Requirements>(
     yield* writeOutput(answer);
   });
 
+/** Tells whether a set of triggers subscribes to an event. */
 const on = (triggers: Triggers, event: HookEvent): boolean =>
   Option.isSome(Option.fromUndefinedOr<unknown>(triggers[event]));
 
+/**
+ * Runs a hook on an Antigravity payload translated to Claude Code's shape and translates the answer
+ * back, turning a block into Antigravity's refusal.
+ */
 const runAntigravity = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   input: AntigravityInput,
@@ -199,6 +251,10 @@ const runAntigravity = <On extends Triggers, Failure, Requirements>(
     );
   });
 
+/**
+ * Answers an Antigravity event, giving a neutral answer when the hook does not subscribe or the
+ * prompt was already seen.
+ */
 const answerAntigravity = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   input: AntigravityInput,
@@ -222,6 +278,7 @@ const answerAntigravity = <On extends Triggers, Failure, Requirements>(
     return yield* runAntigravity(hook, input, event);
   });
 
+/** Decodes an Antigravity payload, answers it with the hook and writes the answer. */
 const handleAntigravity = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   raw: unknown,
@@ -239,7 +296,10 @@ const handleAntigravity = <On extends Triggers, Failure, Requirements>(
     yield* writeAntigravity(answer);
   });
 
-/** @internal */
+/**
+ * Reads a hook payload from stdin and dispatches it to the Claude Code or Antigravity handler.
+ * @internal
+ */
 export const handleHook = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
 ): Effect.Effect<
@@ -255,7 +315,11 @@ export const handleHook = <On extends Triggers, Failure, Requirements>(
     return yield* handleClaude(hook, raw);
   });
 
-/** @stability unstable */
+/**
+ * Entry point of a hook script: runs the hook on the payload with the platform services and tracing
+ * under a service name.
+ * @stability unstable
+ */
 export const runHook = <On extends Triggers, Failure>(
   hook: Hook<On, Failure, Platform>,
   serviceName: string,
@@ -263,7 +327,10 @@ export const runHook = <On extends Triggers, Failure>(
   runHookWith({ serviceName, services: Layer.empty })(handleHook(hook));
 };
 
-/** @stability unstable */
+/**
+ * Entry point of a hook script that also needs services beyond the platform, provided by a layer.
+ * @stability unstable
+ */
 export const runHookWithServices = <On extends Triggers, Failure, Provided, LayerFailure>(
   hook: Hook<On, Failure, Platform | Provided>,
   options: Readonly<{

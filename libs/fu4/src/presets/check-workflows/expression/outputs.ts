@@ -12,17 +12,29 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import type { ExprEnv } from "./env.ts";
 
+/**
+ * Uses prefix of actions/github-script, whose outputs are arbitrary and whose script input is
+ * JavaScript.
+ * @hime5 fu4.outputs.github-script-uses
+ */
 export const GITHUB_SCRIPT = "actions/github-script@";
 
+/** Outputs of unknown names, each a string. */
 const stringMap = (): ObjectType => mapOf(STRING);
 
+/** Property pairing an output name with the string type. */
 const stringEntry = (name: string): readonly [string, typeof STRING] => [name, STRING];
 
+/** Object type with exactly the given output names, each a string. */
 const stringProps = (names: readonly string[]): ObjectType => {
   const entries = pipe(names, Arr.map(stringEntry));
   return strict(Rec.fromEntries(entries));
 };
 
+/**
+ * Outputs an action declares in its metadata, open-ended when the metadata says to skip checking
+ * them.
+ */
 const actionOutputs = (metadata: ActionMetadata): ObjectType => {
   if (metadata.skipOutputs) {
     return loose();
@@ -30,6 +42,7 @@ const actionOutputs = (metadata: ActionMetadata): ObjectType => {
   return stringProps(pipe(Rec.keys(metadata.outputs), Arr.map(Str.toLowerCase)));
 };
 
+/** Outputs a reusable workflow declares, reporting a workflow that cannot be read. */
 export const reusableOutputs =
   (env: ExprEnv) =>
   (project: Project) =>
@@ -53,6 +66,7 @@ export const reusableOutputs =
     });
   };
 
+/** Outputs of an action in the repository, reporting a metadata file that cannot be read. */
 const localOutputs = (env: ExprEnv, project: Project, uses: Text): ObjectType =>
   Option.match(findAction(project)(uses.value), {
     onNone: stringMap,
@@ -66,6 +80,10 @@ const localOutputs = (env: ExprEnv, project: Project, uses: Text): ObjectType =>
       }),
   });
 
+/**
+ * Outputs a step's action provides, from local metadata, known popular actions or as any string
+ * when unknown.
+ */
 export const actionOutputsOf =
   (env: ExprEnv) =>
   (project: Project) =>
@@ -83,10 +101,15 @@ export const actionOutputsOf =
       },
     });
 
+/**
+ * What a dependent job can learn about a job's outputs: the names it declares or the reusable
+ * workflow it calls.
+ */
 export type JobInfo =
   | { readonly type: "steps"; readonly outputs: readonly string[] }
   | { readonly type: "call"; readonly uses: Option.Option<Text> };
 
+/** Output information of every job in a workflow, keyed by job id. */
 export const jobInfos = (workflow: Workflow): Readonly<Record<string, JobInfo>> =>
   pipe(
     workflow.jobs ?? {},
@@ -98,6 +121,7 @@ export const jobInfos = (workflow: Workflow): Readonly<Record<string, JobInfo>> 
     ),
   );
 
+/** Outputs of a job as seen by jobs that need it. */
 const outputsOf = (env: ExprEnv, project: Project, info: JobInfo): ObjectType => {
   if (info.type === "steps") {
     return stringProps(info.outputs);
@@ -105,6 +129,7 @@ const outputsOf = (env: ExprEnv, project: Project, info: JobInfo): ObjectType =>
   return reusableOutputs(env)(project)(info.uses);
 };
 
+/** Needs context of a job, typing the outputs and result of each job it depends on. */
 export const needsType =
   (env: ExprEnv) =>
   (project: Project) =>

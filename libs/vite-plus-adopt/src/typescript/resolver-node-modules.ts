@@ -28,20 +28,35 @@ import type { PackageLocation, SpecificRequest } from "./resolver-package-loader
 import { loadSubpath, resolveInPackage } from "./resolver-package.ts";
 import { directoryMissing } from "./resolver-relative.ts";
 
+/**
+ * Argument count at which the dual node_modules lookup is called data-first.
+ * @hime5 vite-plus-adopt.resolver-node-modules.data-first-arity
+ */
 const DATA_FIRST_ARITY = 2;
 
+/** Module lookup through node_modules folders, optionally limited to the @types scope. */
 export interface NodeModulesSearch extends ModuleLookup {
   readonly typesScopeOnly: boolean;
 }
 
+/** One node_modules folder being searched for a module, and whether it exists on disk. */
 interface NodeModulesFolder {
   readonly moduleName: string;
   readonly path: string;
   readonly exists: boolean;
 }
 
+/**
+ * Length of an empty list or subpath, which means nothing is left to look at.
+ * @hime5 vite-plus-adopt.resolver-node-modules.empty-length
+ */
 const EMPTY = 0;
 
+/**
+ * Resolution features whose state decides the mode a cached non-relative resolution is stored
+ * under.
+ * @hime5 vite-plus-adopt.resolver-node-modules.feature-names
+ */
 const FEATURE_NAMES: readonly (keyof ResolutionState["features"])[] = [
   "imports",
   "selfName",
@@ -50,12 +65,16 @@ const FEATURE_NAMES: readonly (keyof ResolutionState["features"])[] = [
   "esmMode",
 ];
 
+/**
+ * Tells whether resolution runs with every package feature off, as classic node resolution does.
+ */
 const hasNoFeatures = ({ features }: ResolutionState): boolean =>
   !pipe(
     FEATURE_NAMES,
     Arr.some((name) => features[name]),
   );
 
+/** Mode a non-relative resolution is cached under, which is none when every feature is off. */
 const cacheModeOf = (state: ResolutionState): Option.Option<ResolutionMode> => {
   if (hasNoFeatures(state)) {
     return Option.none();
@@ -66,6 +85,10 @@ const cacheModeOf = (state: ResolutionState): Option.Option<ResolutionMode> => {
   return Option.some("CommonJS");
 };
 
+/**
+ * Returns a resolution cached for the module in the directory, tracing and remembering the cache
+ * hit.
+ */
 const reuseCachedResolution = (lookup: ModuleLookup, state: ResolutionState): SearchResult =>
   state.cache.pipe(
     Option.flatMap((cache) =>
@@ -90,6 +113,10 @@ const reuseCachedResolution = (lookup: ModuleLookup, state: ResolutionState): Se
     }),
   );
 
+/**
+ * Resolves a module inside one given node_modules folder, as the package root or one of its
+ * subpaths.
+ */
 const loadModuleFromSpecificNodeModulesDirectory = (
   request: SpecificRequest,
   state: ResolutionState,
@@ -108,6 +135,7 @@ const loadModuleFromSpecificNodeModulesDirectory = (
   return loadSubpath(request, location, state);
 };
 
+/** Looks for the module's declarations under the @types folder of a node_modules folder. */
 const loadFromTypesDirectory = (
   folder: NodeModulesFolder,
   state: ResolutionState,
@@ -125,6 +153,7 @@ const loadFromTypesDirectory = (
   );
 };
 
+/** Looks for the module in a node_modules folder unless only the @types scope is searched. */
 const loadFromPackageFolder = (
   search: NodeModulesSearch,
   folder: NodeModulesFolder,
@@ -144,6 +173,10 @@ const loadFromPackageFolder = (
   );
 };
 
+/**
+ * Looks in the node_modules folder of one directory, then in its @types when declarations are
+ * wanted.
+ */
 const loadModuleFromImmediateNodeModulesDirectory = (
   search: NodeModulesSearch,
   state: ResolutionState,
@@ -163,6 +196,10 @@ const loadModuleFromImmediateNodeModulesDirectory = (
   );
 };
 
+/**
+ * Walks up from the search directory, trying the cache then each node_modules folder, and stops
+ * inside node_modules.
+ */
 const lookupAncestors = (search: NodeModulesSearch, state: ResolutionState): SearchResult =>
   forEachAncestorDirectory(normalizeSlashes(search.directory), (ancestor): SearchResult => {
     if (getBaseFileName(ancestor) === "node_modules") {
@@ -178,6 +215,7 @@ const lookupAncestors = (search: NodeModulesSearch, state: ResolutionState): Sea
     );
   });
 
+/** First pass of the search, limited to the priority extensions, with a trace line. */
 const resolvePreferredWithTrace = (
   search: NodeModulesSearch,
   state: ResolutionState,
@@ -190,6 +228,10 @@ const resolvePreferredWithTrace = (
   return lookupAncestors({ ...search, extensions: preferred }, state);
 };
 
+/**
+ * Second pass of the search, with the extensions left out of the first one, skipped for types-only
+ * searches.
+ */
 const resolveFallbackWithTrace = (
   search: NodeModulesSearch,
   state: ResolutionState,
@@ -202,6 +244,10 @@ const resolveFallbackWithTrace = (
   return lookupAncestors({ ...search, extensions: fallback }, state);
 };
 
+/**
+ * Resolves a bare specifier from the nearest node_modules upward, as TypeScript does, preferred
+ * extensions first.
+ */
 export const loadModuleFromNearestNodeModulesDirectory: {
   (state: ResolutionState): (search: NodeModulesSearch) => SearchResult;
   (search: NodeModulesSearch, state: ResolutionState): SearchResult;

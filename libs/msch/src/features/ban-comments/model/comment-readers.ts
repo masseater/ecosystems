@@ -18,6 +18,10 @@ import { dockerfileComments, sqlComments, tomlComments, yamlComments } from "./c
 import { commentsFrom, unreadable } from "./found-comment.ts";
 import type { CommentsUnreadable, Found, FoundComment } from "./found-comment.ts";
 
+/**
+ * Languages whose comments are read with a tree-sitter grammar.
+ * @hime5 msch.comment-readers.grammars
+ */
 const GRAMMARS = [
   "bash",
   "c-sharp",
@@ -30,19 +34,43 @@ const GRAMMARS = [
   "typescript",
 ] as const;
 
+/** Language read with a tree-sitter grammar. */
 export type Grammar = (typeof GRAMMARS)[number];
 
+/** Markup language read with an HTML or XML parser. */
 export type Markup = "html" | "xml";
 
+/** Every way of reading a file's comments. */
 export type Reader = Grammar | Markup | "yaml" | "toml" | "sql" | "dockerfile";
 
+/** Lookup of the loaded tree-sitter languages. */
 export type Grammars = (grammar: Grammar) => Option.Option<Language>;
 
+/**
+ * Syntax node kinds that hold comments in the supported grammars.
+ * @hime5 msch.comment-readers.comment-nodes
+ */
 const COMMENT_NODES = ["comment", "line_comment", "block_comment", "multiline_comment"];
+
+/**
+ * Offset used when a text node has no recorded position.
+ * @hime5 msch.comment-readers.start
+ */
 const START = 0;
+
+/**
+ * Step past an end index, which points at the last character.
+ * @hime5 msch.comment-readers.next
+ */
 const NEXT = 1;
+
+/**
+ * Empty result for nodes that hold no comments.
+ * @hime5 msch.comment-readers.none
+ */
 const NONE: readonly FoundComment[] = [];
 
+/** Loads one tree-sitter language, failing as unreadable when it cannot. */
 const loadGrammar = (
   grammar: Grammar,
 ): Effect.Effect<readonly [Grammar, Language], CommentsUnreadable> =>
@@ -53,6 +81,7 @@ const loadGrammar = (
     }),
   );
 
+/** Loads every supported tree-sitter language once and returns a lookup for them. */
 export const loadGrammars = Effect.fn("loadGrammars")(function* loadGrammars() {
   const loaded = yield* Effect.forEach(GRAMMARS, (grammar) => loadGrammar(grammar), {
     concurrency: 1,
@@ -62,6 +91,7 @@ export const loadGrammars = Effect.fn("loadGrammars")(function* loadGrammars() {
   return grammars;
 });
 
+/** Parses source with a language and lists its comment nodes with their positions. */
 const commentNodesIn = (language: Language, source: string): readonly FoundComment[] =>
   pipe(
     readTree({
@@ -77,6 +107,7 @@ const commentNodesIn = (language: Language, source: string): readonly FoundComme
     Option.getOrElse(() => NONE),
   );
 
+/** Reads the comments of source in a grammar, failing when the grammar was not loaded. */
 const syntaxComments =
   (grammars: Grammars, grammar: Grammar) =>
   (source: string): Found =>
@@ -85,14 +116,25 @@ const syntaxComments =
       onSome: (language) => commentsFrom(grammar)((text) => commentNodesIn(language, text))(source),
     });
 
+/**
+ * Script type attributes that mean JavaScript.
+ * @hime5 msch.comment-readers.script-type
+ */
 const SCRIPT_TYPE = /^(?:|module|text\/javascript|application\/javascript)$/iu;
+
+/**
+ * Script type attributes that mean shader code, read as C++.
+ * @hime5 msch.comment-readers.shader-type
+ */
 const SHADER_TYPE = /shader|glsl/iu;
 
+/** Markup element that may embed code, with its name and attributes. */
 interface EmbeddingTag {
   readonly name: string;
   readonly attribs: Readonly<Record<string, string>>;
 }
 
+/** Picks the grammar of a script element from its lang and type attributes. */
 const scriptGrammar = (attribs: EmbeddingTag["attribs"]): Option.Option<Grammar> => {
   const type = Rec.get(attribs, "type").pipe(
     Option.getOrElse(() => ""),
@@ -107,6 +149,10 @@ const scriptGrammar = (attribs: EmbeddingTag["attribs"]): Option.Option<Grammar>
   return Option.liftPredicate<Grammar>("javascript", () => SCRIPT_TYPE.test(type));
 };
 
+/**
+ * Markup elements that embed code and how to pick their grammar.
+ * @hime5 msch.comment-readers.embedded-grammars
+ */
 const EMBEDDED_GRAMMARS: Readonly<
   Record<string, (attribs: EmbeddingTag["attribs"]) => Option.Option<Grammar>>
 > = {
@@ -114,13 +160,16 @@ const EMBEDDED_GRAMMARS: Readonly<
   script: scriptGrammar,
 };
 
+/** Picks the grammar of code embedded in a markup element, if it embeds any. */
 const embeddedGrammar = ({ name, attribs }: EmbeddingTag): Option.Option<Grammar> =>
   Rec.get(EMBEDDED_GRAMMARS, name).pipe(Option.flatMap((grammarOf) => grammarOf(attribs)));
 
+/** Moves a comment's position by an offset, to place embedded comments in the whole file. */
 const shifted =
   (offset: number) =>
   ({ index, text }: FoundComment): FoundComment => ({ index: index + offset, text });
 
+/** Lists a markup comment node with its exact source text. */
 const markupComment =
   (source: string) =>
   (node: AnyNode): readonly FoundComment[] => {
@@ -132,6 +181,7 @@ const markupComment =
     ];
   };
 
+/** Reads comments of code in a text node, placed at their position in the file. */
 const textComments =
   (grammars: Grammars, grammar: Grammar) =>
   (text: Text): Found => {
@@ -139,6 +189,7 @@ const textComments =
     return syntaxComments(grammars, grammar)(text.data).pipe(Effect.map(Arr.map(shift)));
   };
 
+/** Reads comments of code embedded in a style or script element. */
 const embeddedComments =
   (grammars: Grammars) =>
   (node: AnyNode): Found => {
@@ -157,6 +208,9 @@ const embeddedComments =
     });
   };
 
+/**
+ * Reads comments of an HTML or XML file, including those in embedded styles and scripts for HTML.
+ */
 const markupComments =
   (grammars: Grammars, markup: Markup) =>
   (source: string): Found =>
@@ -175,8 +229,10 @@ const markupComments =
       return [...own, ...Arr.flatten(embedded)];
     });
 
+/** Tells whether a reader uses a tree-sitter grammar. */
 const isGrammar = (reader: Reader): reader is Grammar => pipe(GRAMMARS, Arr.contains(reader));
 
+/** Reads the comments of a file with its reader, given the loaded grammars. */
 export const commentsWith =
   (grammars: Grammars) =>
   (reader: Reader, source: string): Found => {

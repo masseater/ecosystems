@@ -4,7 +4,10 @@
  */
 export const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
-/** Ways a generated video may open: on the beat of its music or without one. */
+/**
+ * Ways a generated video may open: on the beat of its music or without one.
+ * @hime5 msch.config.video-intros
+ */
 export const VIDEO_INTROS = ["beats", "plain"] as const;
 
 /** One way a generated video may open. */

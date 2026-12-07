@@ -4,8 +4,13 @@ import ICAL from "ical.js";
 import { proseUnitsOf } from "./located.ts";
 import type { Parser, Unit } from "./parser.ts";
 
+/** Parsed iCalendar or vCard component from ical.js, with its properties and nested components. */
 type Component = InstanceType<typeof ICAL.Component>;
 
+/**
+ * Re-applies the iCalendar text escaping to a decoded value so it can be found again in the raw
+ * source.
+ */
 const escaped = (value: string): string =>
   pipe(
     value,
@@ -15,6 +20,7 @@ const escaped = (value: string): string =>
     Str.replaceAll("\n", String.raw`\n`),
   );
 
+/** Collects every text-typed property value of a component and its nested components. */
 const textsIn = (component: Component): readonly string[] => [
   ...pipe(
     component.getAllProperties(),
@@ -28,6 +34,10 @@ const textsIn = (component: Component): readonly string[] => [
   ),
 ];
 
+/**
+ * Locates the text values of a calendar or contact file in its folded source as prose units, or
+ * none when it does not parse.
+ */
 const valueUnitsOf = (text: string): readonly Unit[] =>
   Result.try(() => ICAL.Component.fromString(text)).pipe(
     Result.match({
@@ -41,6 +51,11 @@ const valueUnitsOf = (text: string): readonly Unit[] =>
     proseUnitsOf({ text, folded: true }),
   );
 
+/**
+ * Recognizes iCalendar files and splits them into units for their text properties such as summaries
+ * and descriptions.
+ * @hime5 injection-bisect.calendar.ics-parser
+ */
 export const icsParser: Parser = {
   format: "ics",
   extensions: [".ics", ".ical", ".ifb"],
@@ -49,6 +64,10 @@ export const icsParser: Parser = {
   unitsOf: valueUnitsOf,
 };
 
+/**
+ * Recognizes vCard contact files and splits them into units for their text properties.
+ * @hime5 injection-bisect.calendar.vcard-parser
+ */
 export const vcardParser: Parser = {
   format: "vcard",
   extensions: [".vcf", ".vcard"],
@@ -57,4 +76,8 @@ export const vcardParser: Parser = {
   unitsOf: valueUnitsOf,
 };
 
+/**
+ * Readers of calendar and contact formats, registered together with the other document parsers.
+ * @hime5 injection-bisect.calendar.parsers
+ */
 export const CALENDAR_PARSERS: readonly Parser[] = [icsParser, vcardParser];

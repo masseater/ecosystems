@@ -4,6 +4,10 @@ import { expect, test } from "vite-plus/test";
 import { entrySkills, groupSkills, orderedSkills, routeOf } from "./book.ts";
 import type { Skill } from "./skill.ts";
 
+/**
+ * Builds a fixture skill with a name, an optional type and the skills it requires, other fields
+ * left empty.
+ */
 const skill = (
   name: string,
   type: Option.Option<string>,
@@ -21,9 +25,15 @@ const skill = (
   references: [],
 });
 
+/** Builds a fixture skill that declares a type. */
 const typed = (name: string, type: string, requires: readonly string[] = []): Skill =>
   skill(name, Option.some(type), requires);
 
+/**
+ * Fixture skills covering every documented type, an unknown type, an untyped skill and requirements
+ * between them.
+ * @hime5 intent-book.test.book.skills
+ */
 const SKILLS: readonly Skill[] = [
   typed("auth", "composition", ["server-setup", "middlewares"]),
   typed("middlewares", "core", ["server-setup"]),
@@ -34,12 +44,14 @@ const SKILLS: readonly Skill[] = [
   typed("router", "lifecycle"),
 ];
 
+/** Lists the names of skills in order. */
 const namesOf = (skills: readonly Skill[]): readonly string[] =>
   pipe(
     skills,
     Arr.map((entry) => entry.name),
   );
 
+/** Lists the types of the groups the skills are sorted into, in order. */
 const typesOf = (skills: readonly Skill[]): readonly string[] =>
   pipe(
     groupSkills(skills),

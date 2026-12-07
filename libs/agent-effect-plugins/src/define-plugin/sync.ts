@@ -6,17 +6,35 @@ import type { PluginFile } from "./plugin-file.ts";
 import { moduleFiles } from "./plugin.ts";
 import { pluginNameOf, staleFiles } from "./stale.ts";
 
+/**
+ * File whose presence, next to a package manifest, marks a directory as a plugin to generate.
+ * @hime5 agent-effect-plugins.sync.definition-file
+ */
 const DEFINITION = "plugin.ts";
+
+/**
+ * Package manifest file a plugin directory must have and that supplies the plugin name and summary.
+ * @hime5 agent-effect-plugins.sync.manifest-file
+ */
 const MANIFEST = "package.json";
+
+/**
+ * Directory names the plugin search never descends into, because they hold dependencies or version
+ * control data.
+ * @hime5 agent-effect-plugins.sync.skipped-directories
+ */
 const SKIPPED = new Set(["node_modules", ".git"]);
 
+/** Fields read from a plugin's package manifest: its package name and optional summary. */
 const PackageFieldsSchema = Schema.Struct({
   name: Schema.String,
   description: Schema.optionalKey(Schema.String),
 });
 
+/** Parses package manifest text into the fields a generated plugin needs. */
 const decodePackage = Schema.decodeUnknownEffect(Schema.fromJsonString(PackageFieldsSchema));
 
+/** Local alias for the Schema error class factory used to declare sync failures. */
 const taggedError = Schema.TaggedError;
 
 export class PluginUnloadable extends taggedError<
@@ -24,8 +42,10 @@ export class PluginUnloadable extends taggedError<
   { readonly brand: unique symbol }
 >()("PluginUnloadable", { directory: Schema.String, reason: Schema.String }) {}
 
+/** Plan for one plugin directory: which generated files differ from what is on disk. */
 export type PluginSync = Readonly<{ directory: string; stale: readonly PluginFile[] }>;
 
+/** Tells whether a directory holds both a plugin definition and a package manifest. */
 const isDefinitionDirectory = Effect.fn("isDefinitionDirectory")(function* isDefinitionDirectory(
   directory: string,
 ) {
@@ -36,6 +56,10 @@ const isDefinitionDirectory = Effect.fn("isDefinitionDirectory")(function* isDef
   return definition && manifest;
 });
 
+/**
+ * Lists the subdirectories of a directory worth searching, skipping dependency and version control
+ * folders.
+ */
 const childDirectories = Effect.fn("childDirectories")(function* childDirectories(
   directory: string,
 ) {
@@ -59,7 +83,10 @@ const childDirectories = Effect.fn("childDirectories")(function* childDirectorie
   return Arr.getSomes(children);
 });
 
-/** @internal */
+/**
+ * Walks a directory tree and collects every directory that defines a plugin.
+ * @internal
+ */
 export const findPlugins = (
   directory: string,
 ): Effect.Effect<readonly string[], never, FileSystem.FileSystem | Path.Path> =>
@@ -72,11 +99,16 @@ export const findPlugins = (
     return [...Option.toArray(Option.liftPredicate(directory, () => here)), ...Arr.flatten(below)];
   });
 
+/** Wraps any failure to read or import a plugin definition as an error naming that directory. */
 const unloadable =
   (directory: string) =>
   (cause: unknown): PluginUnloadable =>
     PluginUnloadable.make({ directory, reason: String(cause) });
 
+/**
+ * Imports a plugin definition and renders every file it should produce, named after its unscoped
+ * package.
+ */
 const generated = Effect.fn("generated")(function* generated(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -89,7 +121,10 @@ const generated = Effect.fn("generated")(function* generated(directory: string) 
   return yield* moduleFiles(loaded, { ...fields, name: pluginNameOf(fields.name) });
 });
 
-/** @internal */
+/**
+ * Compares the files a plugin definition generates with those on disk and keeps the outdated ones.
+ * @internal
+ */
 export const planPlugin = Effect.fn("planPlugin")(function* planPlugin(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -111,7 +146,10 @@ export const planPlugin = Effect.fn("planPlugin")(function* planPlugin(directory
   return plan;
 });
 
-/** @internal */
+/**
+ * Writes the outdated generated files of a plugin to disk, creating their folders.
+ * @internal
+ */
 export const writePlugin = Effect.fn("writePlugin")(function* writePlugin({
   directory,
   stale,

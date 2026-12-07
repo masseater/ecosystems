@@ -8,17 +8,27 @@ import { ReadError, readErrorOf } from "#/document/index.ts";
 
 import { hasStream } from "./cfb.ts";
 
+/**
+ * Prefix of the property streams an Outlook message file holds, used to recognize one.
+ * @hime5 injection-bisect.outlook.property-stream
+ */
 const PROPERTY_STREAM = "__substg1.0_";
 
+/** Recognizes the constructor exported by the msgreader package. */
 const isMsgReader = (candidate: unknown): candidate is typeof MsgReaderModule =>
   Predicate.isFunction(candidate);
 
+/**
+ * Constructor of the msgreader parser, unwrapped from a default export when the module is loaded as
+ * CommonJS.
+ */
 const MsgReader = Option.liftPredicate(MsgReaderModule, Predicate.hasProperty("default")).pipe(
   Option.map(({ default: nested }) => nested),
   Option.filter(isMsgReader),
   Option.getOrElse(() => MsgReaderModule),
 );
 
+/** Joins the parts that are present with spaces, skipping missing ones. */
 const presentIn = (parts: readonly (string | null | undefined)[]): string =>
   pipe(
     parts,
@@ -26,9 +36,11 @@ const presentIn = (parts: readonly (string | null | undefined)[]): string =>
     Arr.join(" "),
   );
 
+/** Display name and address of a recipient, preferring the SMTP address. */
 const addressOf = ({ name, email, smtpAddress }: FieldsData): string =>
   presentIn([name, Option.getOrElse(Option.fromNullishOr(smtpAddress), () => email)]);
 
+/** Header lines of a message: sender, recipients, subject and attachment names. */
 const headersOf = (fields: FieldsData): readonly string[] => [
   `From: ${presentIn([fields.senderName, fields.senderEmail])}`,
   `To: ${pipe(
@@ -48,6 +60,10 @@ const headersOf = (fields: FieldsData): readonly string[] => [
   ),
 ];
 
+/**
+ * Builds a document from message fields, as HTML when the message has an HTML body and as plain
+ * text otherwise.
+ */
 const documentOf = (fields: FieldsData): Document => {
   const headers = pipe(
     headersOf(fields),
@@ -81,6 +97,10 @@ const documentOf = (fields: FieldsData): Document => {
   });
 };
 
+/**
+ * Reads an Outlook message file into its headers and body.
+ * @hime5 injection-bisect.outlook.reader
+ */
 export const outlookReader: Reader = {
   format: "msg",
   extensions: [".msg"],

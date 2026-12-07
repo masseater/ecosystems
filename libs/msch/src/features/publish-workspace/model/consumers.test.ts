@@ -4,6 +4,7 @@ import { expect, it } from "vite-plus/test";
 
 import { dependentsOf } from "./consumers.ts";
 
+/** Builds a known workspace entry with a manifest holding the given dependencies. */
 const manifestOf = (
   name: string,
   dependencies: Readonly<Record<string, string>>,
@@ -11,6 +12,10 @@ const manifestOf = (
   manifest: { name, version: "1.0.0", dependencies },
 });
 
+/**
+ * Workspaces forming a dependency chain plus one unrelated workspace.
+ * @hime5 msch.test.consumers.known-workspaces
+ */
 const KNOWN = {
   "@scope/core": manifestOf("@scope/core", {}),
   "@scope/engine": manifestOf("@scope/engine", { "@scope/core": "workspace:*" }),

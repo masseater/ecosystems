@@ -1,5 +1,10 @@
 import { INDEX_PATH } from "./asset-paths.ts";
 
+/**
+ * Browser code of the generated site handling the navigation toggle, theme switch and search
+ * dialog.
+ * @hime5 intent-book.assets-script.script
+ */
 export const SCRIPT = String.raw`const root = document.documentElement;
 const body = document.body;
 const narrow = window.matchMedia("(max-width: 820px)");

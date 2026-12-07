@@ -5,6 +5,10 @@ import { expect } from "vite-plus/test";
 
 import { findingsFor } from "./findings.test.support.ts";
 
+/**
+ * Runs the publish-trigger check on a publish workflow that runs msch publish under the given
+ * triggers.
+ */
 const publishTriggerOf = (trigger: string): ReturnType<typeof findingsFor> =>
   findingsFor(
     {
@@ -13,6 +17,11 @@ const publishTriggerOf = (trigger: string): ReturnType<typeof findingsFor> =>
     ["publish-trigger"],
   );
 
+/**
+ * Checks that a publish job started by a push is reported while dispatch and workflow_call are
+ * accepted.
+ * @hime5 msch.test.publish-trigger.reports-publish-on-push
+ */
 const reportsPublishOnPush = Effect.gen(function* reportsPublishOnPush() {
   const onPush = yield* publishTriggerOf("  push:\n    branches: [main]\n");
   const onDispatch = yield* publishTriggerOf("  workflow_dispatch:\n");
@@ -25,6 +34,10 @@ const reportsPublishOnPush = Effect.gen(function* reportsPublishOnPush() {
   ]);
 });
 
+/**
+ * Runs the publish-trigger check on a workflow that calls the shared publish workflow under the
+ * given triggers.
+ */
 const callerOf = (trigger: string): ReturnType<typeof findingsFor> =>
   findingsFor(
     {
@@ -33,6 +46,10 @@ const callerOf = (trigger: string): ReturnType<typeof findingsFor> =>
     ["publish-trigger"],
   );
 
+/**
+ * Checks that calling the shared publish workflow on push is reported while a dispatch is accepted.
+ * @hime5 msch.test.publish-trigger.reports-shared-publish-on-push
+ */
 const reportsTheSharedPublishOnPush = Effect.gen(function* reportsTheSharedPublishOnPush() {
   const onPush = yield* callerOf("  push:\n    branches: [main]\n");
   const onDispatch = yield* callerOf("  workflow_dispatch:\n");
@@ -43,6 +60,10 @@ const reportsTheSharedPublishOnPush = Effect.gen(function* reportsTheSharedPubli
   ]);
 });
 
+/**
+ * Checks that a workflow using release-please is reported at the step that uses it.
+ * @hime5 msch.test.publish-trigger.reports-release-please
+ */
 const reportsReleasePlease = Effect.gen(function* reportsReleasePlease() {
   const found = yield* findingsFor(
     {
@@ -55,6 +76,10 @@ const reportsReleasePlease = Effect.gen(function* reportsReleasePlease() {
   expect(found).toStrictEqual([".github/workflows/release.yml:6 release-please"]);
 });
 
+/**
+ * Checks that a queue setting on a concurrency group is reported.
+ * @hime5 msch.test.publish-trigger.reports-queued-concurrency
+ */
 const reportsQueuedConcurrency = Effect.gen(function* reportsQueuedConcurrency() {
   const found = yield* findingsFor(
     {

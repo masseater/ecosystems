@@ -13,13 +13,24 @@ import {
   workflowLocation,
 } from "#/presets/audit-workflows/workflow.ts";
 
+/**
+ * Identifier and summary of the audit for workflow triggers that run with privileges on untrusted
+ * input.
+ * @hime5 fu4.dangerous-triggers.meta
+ */
 const meta = {
   ident: "dangerous-triggers",
   desc: "use of fundamentally insecure workflow trigger",
 } as const;
 
+/**
+ * Reference to actions/labeler, the one action that makes pull_request_target acceptable on its
+ * own.
+ * @hime5 fu4.dangerous-triggers.labeler
+ */
 const LABELER = fixed("actions/labeler");
 
+/** The single item of a list, or nothing when it has none or several. */
 const onlyOne = <Value>(items: readonly Value[]): Option.Option<Value> =>
   Arr.match(items, {
     onEmpty: () => Option.none(),
@@ -27,9 +38,11 @@ const onlyOne = <Value>(items: readonly Value[]): Option.Option<Value> =>
       Option.liftPredicate(first, () => Arr.isReadonlyArrayEmpty(rest)),
   });
 
+/** Tells whether a job runs steps rather than calling a reusable workflow. */
 const isNormal = (job: Job): job is Extract<Job, { readonly type: "normal" }> =>
   job.type === "normal";
 
+/** Tells whether a workflow has one job with one step that runs actions/labeler. */
 const isLabelerOnly = (workflow: WorkflowInput): boolean =>
   pipe(
     onlyOne(jobsOf(workflow)),
@@ -38,6 +51,11 @@ const isLabelerOnly = (workflow: WorkflowInput): boolean =>
     Option.exists((step) => Option.isSome(usageOf(LABELER)(stepView(step)))),
   );
 
+/**
+ * Audit that flags workflows triggered by pull_request_target or workflow_run, which are almost
+ * always used insecurely.
+ * @hime5 fu4.dangerous-triggers.audit
+ */
 export const dangerousTriggers: Audit = {
   ...meta,
   workflow: (workflow) => {

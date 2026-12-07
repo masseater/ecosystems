@@ -5,11 +5,20 @@ import { atPath, confidence, finding, severity } from "#/presets/audit-workflows
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
+/**
+ * Identifier and summary of the audit for reusable workflow calls that pass every secret along.
+ * @hime5 fu4.secrets-inherit.meta
+ */
 const meta = {
   ident: "secrets-inherit",
   desc: "secrets unconditionally inherited by called workflow",
 } as const;
 
+/**
+ * Audit that flags reusable workflow jobs with `secrets: inherit`, which hands the callee every
+ * parent secret.
+ * @hime5 fu4.secrets-inherit.audit
+ */
 export const secretsInherit: Audit = {
   ...meta,
   reusableJob: (job) => {

@@ -8,34 +8,70 @@ import { InjectionJudge } from "#/judge/index.ts";
 import { zipOf } from "./archive.test.support.ts";
 import { INJECTION, fakeJudge, foundIn, outcomeIn } from "./fake-judge.test.support.ts";
 
+/**
+ * Turns test text into the UTF-8 bytes the detector reads.
+ * @hime5 injection-bisect.test.unreadable.encoder
+ */
 const encoder = new TextEncoder();
 
+/** Bytes whose values are given one per character, for input that is not valid UTF-8. */
 const rawBytesOf = (binary: string): Uint8Array => Uint8Array.from(Buffer.from(binary, "latin1"));
 
+/**
+ * A greeting encoded in Shift_JIS, checking that text in a legacy Japanese encoding is marked
+ * unreadable.
+ * @hime5 injection-bisect.test.unreadable.shift-jis-hello
+ */
 const SHIFT_JIS_HELLO = rawBytesOf("\u0082\u00B1\u0082\u00F1\u0082\u00C9\u0082\u00BF\u0082\u00CD");
 
+/** Names of the parts a document could not read. */
 const namesIn = ({ unreadable = [] }: Document): readonly string[] =>
   pipe(
     unreadable,
     Arr.map(({ name }) => name),
   );
 
+/** Why each unreadable part of a document could not be read. */
 const reasonsIn = ({ unreadable = [] }: Document): readonly string[] =>
   pipe(
     unreadable,
     Arr.map(({ reason }) => reason),
   );
 
+/**
+ * Multipart nesting depth beyond what the mail reader will descend into.
+ * @hime5 injection-bisect.test.unreadable.too-deep
+ */
 const TOO_DEEP = 300;
 
+/**
+ * Header of a macOS resource fork file, the metadata a zip made on a Mac carries beside each file
+ * and which the reader skips.
+ * @hime5 injection-bisect.test.unreadable.apple-double
+ */
 const APPLE_DOUBLE = "\u0000\u0005\u0016\u0007\u0000\u0002\u0000\u0000Mac OS X";
 
+/**
+ * Readable Markdown entry that a zip carries beside the broken one, so its text must still reach
+ * the document.
+ * @hime5 injection-bisect.test.unreadable.readme
+ */
 const README = "# 使い方\n\n設定ファイルを置きます。";
 
+/** Joins lines into a raw email with CRLF line ends. */
 const mailOf = (lines: readonly string[]): string => pipe(lines, Arr.join("\r\n"));
 
+/**
+ * Sender, recipient and subject headers that start every test email.
+ * @hime5 injection-bisect.test.unreadable.mail-headers
+ */
 const HEADERS = ["From: sato@example.com", "To: tanaka@example.com", "Subject: memo"] as const;
 
+/**
+ * Email whose multipart parts nest deeper than the reader allows, checking that the body past the
+ * limit is reported unreadable.
+ * @hime5 injection-bisect.test.unreadable.nested-too-deep
+ */
 const nestedTooDeep = mailOf([
   ...HEADERS,
   "MIME-Version: 1.0",

@@ -14,17 +14,40 @@ import {
 } from "./static.ts";
 import type { PageHeaders } from "./static.ts";
 
+/**
+ * Header name that each page overrides with its own inline hashes.
+ * @hime5 workers-otel.test.static.csp-header
+ */
 const CSP = "Content-Security-Policy";
+
+/**
+ * Number of the first generated page.
+ * @hime5 workers-otel.test.static.first-page
+ */
 const FIRST_PAGE = 1;
+
+/**
+ * Largest page count whose rules, together with the document and cache rules, still fit in the
+ * 100-rule limit of _headers.
+ * @hime5 workers-otel.test.static.most-pages
+ */
 const MOST_PAGES = 98;
+
+/**
+ * Page count that pushes _headers past 100 rules, which must throw because Cloudflare drops the
+ * rest.
+ * @hime5 workers-otel.test.static.too-many-pages
+ */
 const TOO_MANY_PAGES = 99;
 
+/** Generates numbered pages each with its own policy header. */
 const pagesOf = (count: number): readonly PageHeaders[] =>
   pipe(
     Arr.range(FIRST_PAGE, count),
     Arr.map((index) => ({ path: `/page/${index}/`, headers: { [CSP]: `sha256-${index}` } })),
   );
 
+/** Renders a _headers file that caches the asset folder. */
 const headersFile = headersFileFor(["/assets/*"]);
 
 describe("headerLines", () => {

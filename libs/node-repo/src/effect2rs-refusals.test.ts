@@ -3,7 +3,17 @@ import { Effect, Schema, String } from "effect";
 
 import { failure, rust } from "./effect2rs.test.support.ts";
 
+/**
+ * First literal of the numeric union whose Rust enum case is checked.
+ * @hime5 node-repo.test.effect2rs-refusals.one
+ */
 const ONE = 1;
+
+/**
+ * Second numeric literal, also the expected count of pieces when the generated source is split at
+ * the enum declaration.
+ * @hime5 node-repo.test.effect2rs-refusals.two
+ */
 const TWO = 2;
 
 it.effect("an anonymous nested struct is refused with its path", () =>

@@ -63,10 +63,18 @@ export type {
   WorktreeRemoveHookInput,
 } from "@anthropic-ai/claude-agent-sdk";
 
+/**
+ * Makes every nested array and object of an SDK type readonly, so it can be compared with decoded
+ * schema types.
+ */
 export type DeepReadonly<Value> = Value extends readonly (infer Item)[]
   ? readonly DeepReadonly<Item>[]
   : Value extends object
     ? { readonly [Key in keyof Value]: DeepReadonly<Value[Key]> }
     : Value;
 
+/**
+ * A schema whose decoded value matches an SDK hook type, used with satisfies to keep the schemas in
+ * step with the SDK.
+ */
 export type Decodes<Shape> = Schema.Top & { readonly Type: DeepReadonly<Shape> };

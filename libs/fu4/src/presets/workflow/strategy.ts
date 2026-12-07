@@ -10,8 +10,13 @@ import { parseMatrix } from "./matrix.ts";
 import { parseBool, parseInteger } from "./scalar.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Bound max-parallel must exceed, since a matrix that runs no jobs at once never finishes.
+ * @hime5 fu4.strategy.zero
+ */
 const ZERO = 0;
 
+/** Reads max-parallel and reports a literal value that is not positive. */
 const maxParallel =
   (sink: Sink) =>
   (entry: Entry): ReturnType<ReturnType<typeof parseInteger>> => {
@@ -29,6 +34,7 @@ const maxParallel =
     return parsed;
   };
 
+/** Reads a job's strategy section: its matrix, fail-fast and max-parallel. */
 export const parseStrategy =
   (sink: Sink) =>
   (node: YamlNode): Strategy => {

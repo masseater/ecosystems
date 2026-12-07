@@ -4,24 +4,35 @@ import { casesOf } from "#/bench/index.ts";
 import type { Tool } from "#/bench/index.ts";
 import { fromJson, indexKeys, keyOf, linesOf, matching } from "#/findings.ts";
 
+/**
+ * What the secret scanners that share Betterleaks rules look at in the benchmark.
+ * @hime5 lint-bench.secrets.scope
+ */
 const SCOPE = "Commits from the base to HEAD, Betterleaks default rules, no live validation";
 
+/** File and line of a Betterleaks finding. */
 const BetterleaksLocation = Schema.Struct({ path: Schema.String, start_line: Schema.Finite });
 
+/** One Betterleaks finding with its rule and location. */
 const BetterleaksFinding = Schema.Struct({ rule_id: Schema.String, location: BetterleaksLocation });
 
+/** JSON report Betterleaks writes. */
 const Betterleaks = Schema.Struct({ findings: Schema.Array(BetterleaksFinding) });
 
+/** One gitleaks finding with its rule, file and line. */
 const GitleaksFinding = Schema.Struct({
   RuleID: Schema.String,
   File: Schema.String,
   StartLine: Schema.Finite,
 });
 
+/** JSON report gitleaks writes. */
 const Gitleaks = Schema.Array(GitleaksFinding);
 
+/** JSON report Kingfisher writes, read only for the number of findings. */
 const Kingfisher = Schema.Struct({ findings: Schema.Array(Schema.Unknown) });
 
+/** Comparable keys of the findings in a Betterleaks report. */
 const betterleaksKeys = fromJson(Schema.decodeUnknownOption(Betterleaks))((report) =>
   pipe(
     report.findings,
@@ -31,17 +42,25 @@ const betterleaksKeys = fromJson(Schema.decodeUnknownOption(Betterleaks))((repor
   ),
 );
 
+/** Comparable keys of the findings in a gitleaks report. */
 const gitleaksKeys = fromJson(Schema.decodeUnknownOption(Gitleaks))(
   Arr.map((found) => keyOf({ path: found.File, line: found.StartLine, rule: found.RuleID })),
 );
 
+/** Index keys for each finding of a Kingfisher report. */
 const kingfisherKeys = fromJson(Schema.decodeUnknownOption(Kingfisher))((report) =>
   indexKeys(report.findings),
 );
 
+/** Vite config source that makes h56m extend the Betterleaks preset. */
 export const h56mConfig = (presets: string): string =>
   `import { betterleaks } from "${presets}";\nexport default { h56m: { extend: { path: betterleaks } } };\n`;
 
+/**
+ * Secret scanners benchmarked against each other with their versions, commands and how their
+ * findings are read.
+ * @hime5 lint-bench.secrets.tools
+ */
 const TOOLS: readonly Tool[] = [
   {
     tool: "h56m",
@@ -93,4 +112,8 @@ const TOOLS: readonly Tool[] = [
   },
 ];
 
+/**
+ * Benchmark cases of the secret scanners.
+ * @hime5 lint-bench.secrets.secret-cases
+ */
 export const secretCases = casesOf("secrets")(TOOLS);

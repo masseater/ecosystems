@@ -6,9 +6,15 @@ import { compatCasesOf } from "./compat-manifest.ts";
 import { goesToNpm } from "./manifest.ts";
 import { graphTasks, workspacesOf } from "./plan.ts";
 
+/**
+ * JSON list of workspace directories, written as a workflow output for the compatibility matrix.
+ */
 const Directories = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
 
-/** @internal */
+/**
+ * Tells whether a workspace goes to npm and declares Node.js ranges to test compatibility against.
+ * @internal
+ */
 export const isChecked = Effect.fn("compat.isChecked")(function* isChecked(directory: string) {
   const plain = yield* readPackageJson(directory);
   if (!goesToNpm(plain)) {
@@ -18,7 +24,10 @@ export const isChecked = Effect.fn("compat.isChecked")(function* isChecked(direc
   return !Arr.isReadonlyArrayEmpty(compatCasesOf(manifest));
 });
 
-/** @internal */
+/**
+ * Lists every workspace whose compatibility is checked and writes it as a workflow output.
+ * @internal
+ */
 export const writeCompatPlan = Effect.fn("publish.compatPlan")(function* writeCompatPlan() {
   const graph = yield* graphTasks;
   const checked = yield* Effect.filter(workspacesOf(graph), isChecked, { concurrency: 1 });

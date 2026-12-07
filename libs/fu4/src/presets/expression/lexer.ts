@@ -9,6 +9,10 @@ import { DIGITS, PUNCT, failedAt, finished, skipWhile, unexpected } from "./lexe
 import type { Lexed } from "./lexed.ts";
 import { lexNum } from "./number.ts";
 
+/**
+ * How a punctuation character combines with the next one into a two-character operator, and what it
+ * means alone.
+ */
 interface Pair {
   readonly second: string;
   readonly double: TokenKind;
@@ -16,9 +20,28 @@ interface Pair {
   readonly place: string;
 }
 
+/**
+ * Characters that may start an identifier, quoted for error messages.
+ * @hime5 fu4.lexer.alpha
+ */
 const ALPHA = "'a'..'z', 'A'..'Z', '_'";
+
+/**
+ * Whitespace skipped between tokens.
+ * @hime5 fu4.lexer.white
+ */
 const WHITE = /^[\t\n\r ]$/u;
+
+/**
+ * Delimiter of string literals in workflow expressions.
+ * @hime5 fu4.lexer.quote
+ */
 const QUOTE = "'";
+
+/**
+ * Punctuation that always forms a token by itself.
+ * @hime5 fu4.lexer.single
+ */
 const SINGLE: Readonly<Record<string, TokenKind>> = {
   "(": "(",
   ")": ")",
@@ -29,6 +52,10 @@ const SINGLE: Readonly<Record<string, TokenKind>> = {
   ",": ",",
 };
 
+/**
+ * Punctuation that may form a two-character operator, with what follows when it does not.
+ * @hime5 fu4.lexer.pairs
+ */
 const PAIRS: Readonly<Record<string, Pair>> = {
   "}": { second: "}", double: "END", place: "end marker }}" },
   "!": { second: "=", double: "!=", single: "!", place: "" },
@@ -39,12 +66,15 @@ const PAIRS: Readonly<Record<string, Pair>> = {
   "|": { second: "|", double: "||", place: "|| operator" },
 };
 
+/** Tests for a character that may continue an identifier, which includes hyphens. */
 const isIdentChar = (char: Option.Option<string>): boolean =>
   isAlnum(char) || isChar("_")(char) || isChar("-")(char);
 
+/** Lexes an identifier such as a context or property name. */
 const lexIdent = (scan: Scan): Lexed =>
   finished(scan)("IDENT", skipWhile(isIdentChar)(scan.src)(advance(scan.src)(scan.start)));
 
+/** Lexes a single quoted string, where a doubled quote escapes itself. */
 const lexString = (scan: Scan): Lexed => {
   let at = advance(scan.src)(scan.start);
   for (;;) {
@@ -62,6 +92,7 @@ const lexString = (scan: Scan): Lexed => {
   }
 };
 
+/** Lexes an operator that may be one or two characters long. */
 const lexPair = (scan: Scan, pair: Pair): Lexed => {
   const at = advance(scan.src)(scan.start);
   if (isChar(pair.second)(peek(scan.src)(at))) {
@@ -76,6 +107,7 @@ const lexPair = (scan: Scan, pair: Pair): Lexed => {
   );
 };
 
+/** Lexes punctuation, reporting a character that starts no token. */
 const lexPunct = (scan: Scan, char: string): Lexed => {
   const single = Rec.get(SINGLE, char);
   if (Option.isSome(single)) {
@@ -95,6 +127,7 @@ const lexPunct = (scan: Scan, char: string): Lexed => {
   );
 };
 
+/** Chooses how to lex a token from its first character. */
 const lexAt = (scan: Scan, char: string): Lexed => {
   const found = Option.some(char);
   if (isAlpha(found) || char === "_") {
@@ -109,14 +142,18 @@ const lexAt = (scan: Scan, char: string): Lexed => {
   return lexPunct(scan, char);
 };
 
+/** Error for source that ends before the closing marker of the expression. */
 const endOfInput = (scan: Scan): Lexed =>
   failedAt(scan)(scan.start, "unexpected EOF while lexing expression");
 
+/** Tests for whitespace between tokens. */
 const isWhite = (char: Option.Option<string>): boolean =>
   Option.exists(char, (found) => WHITE.test(found));
 
+/** Moves past whitespace before a token. */
 const skipWhite = skipWhile(isWhite);
 
+/** Lexes the next token of a workflow expression from a position. */
 export const nextToken =
   (src: string) =>
   (from: Cursor): Lexed => {

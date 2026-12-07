@@ -49,6 +49,7 @@ import { container, services, strategy } from "./job-decode.ts";
 import { nullAsTrue, trigger } from "./trigger-decode.ts";
 import { emptyEnv, noStrings, strings } from "./workflow-shared.ts";
 
+/** Reads the default shell and working directory given to run steps. */
 const runDefaults = struct((fields) =>
   Result.gen(function* decode() {
     const shell = yield* optional("shell")(loe(string))(fields);
@@ -57,10 +58,12 @@ const runDefaults = struct((fields) =>
   }),
 );
 
+/** Reads the defaults block of a workflow or job. */
 const defaults: Decoder<Defaults> = struct((fields) =>
   Result.map(optional("run")(runDefaults)(fields), (run) => ({ run })),
 );
 
+/** Reads a concurrency setting, either a bare group name or a group with cancel-in-progress. */
 const concurrency: Decoder<Concurrency> = untagged<Concurrency>(
   map(string)((group) => ({ type: "bare", group })),
   struct((fields) =>
@@ -74,6 +77,9 @@ const concurrency: Decoder<Concurrency> = untagged<Concurrency>(
   ),
 );
 
+/**
+ * Reads a runs-on object that picks runners by group and labels, requiring at least one of them.
+ */
 const runsOnGroup: Decoder<RunsOn> = struct((fields) =>
   Result.gen(function* decode() {
     const group = yield* optional("group")(string)(fields);
@@ -86,11 +92,13 @@ const runsOnGroup: Decoder<RunsOn> = struct((fields) =>
   }),
 );
 
+/** Reads where a job runs, either a list of labels or a runner group. */
 const runsOn: Decoder<RunsOn> = untagged<RunsOn>(
   map(strings)((labels) => ({ type: "target", labels })),
   runsOnGroup,
 );
 
+/** Reads a job's deployment environment, either a name or a name with a URL. */
 const environment: Decoder<DeploymentEnvironment> = untagged<DeploymentEnvironment>(
   map(string)((name) => ({ type: "name", name })),
   struct((fields) =>
@@ -102,6 +110,7 @@ const environment: Decoder<DeploymentEnvironment> = untagged<DeploymentEnvironme
   ),
 );
 
+/** Reads the fields every workflow step may carry besides what it does. */
 const shared = (fields: Fields): Result.Result<SharedStepFields, string> =>
   Result.gen(function* decode() {
     const head = yield* stepHead(fields);
@@ -114,6 +123,7 @@ const shared = (fields: Fields): Result.Result<SharedStepFields, string> =>
     return { ...head, env: stepEnv };
   });
 
+/** Reads a workflow step that calls an action, with its with arguments. */
 const usesStep: Decoder<StepModel> = struct((fields) =>
   Result.gen(function* decode() {
     const uses = yield* required("uses")(stepUses)(fields);
@@ -126,6 +136,7 @@ const usesStep: Decoder<StepModel> = struct((fields) =>
   }),
 );
 
+/** Reads a workflow step that runs a shell command. */
 const runStep: Decoder<StepModel> = struct((fields) =>
   Result.gen(function* decode() {
     const run = yield* required("run")(boolOrString)(fields);
@@ -139,6 +150,10 @@ const runStep: Decoder<StepModel> = struct((fields) =>
   }),
 );
 
+/**
+ * Builds a decoder for a step that only controls the flow of the steps around it, keyed by the
+ * given field.
+ */
 const control = (field: string, decoder: Decoder<unknown>): Decoder<RawStep> =>
   struct((fields) =>
     Result.gen(function* decode() {
@@ -149,8 +164,10 @@ const control = (field: string, decoder: Decoder<unknown>): Decoder<RawStep> =>
     }),
   );
 
+/** Reads a workflow step that either calls an action or runs a command. */
 const stepModel = untagged<StepModel>(usesStep, runStep);
 
+/** Reads one entry of a job's steps: an ordinary step, a wait, cancel or a parallel group. */
 const step: Decoder<RawStep> = untagged<RawStep>(
   map(stepModel)((each): RawStep => ({ type: "step", step: each })),
   control("wait", strings),
@@ -164,8 +181,10 @@ const step: Decoder<RawStep> = untagged<RawStep>(
   ),
 );
 
+/** Fields shared by normal jobs and jobs that call a reusable workflow. */
 type JobCommon = Pick<NormalJobModel, "name" | "cacheMode" | "permissions" | "needs" | "if">;
 
+/** Reads the name, cache mode, permissions, needs and condition every job has. */
 const jobCommon = (fields: Fields): Result.Result<JobCommon, string> =>
   Result.all({
     name: optional("name")(string)(fields),
@@ -175,16 +194,22 @@ const jobCommon = (fields: Fields): Result.Result<JobCommon, string> =>
     if: optional("if")(ifCondition)(fields),
   });
 
+/** Reads a boolean that may also be given as an expression. */
 const loeBoolean = loe(boolean);
 
+/** Reads a number that may also be given as an expression. */
 const loeNumber = loe(number);
 
+/** Reads the list of a job's steps. */
 const sequenceStep = sequence(step);
 
+/** Reads an environment mapping that may also be given as an expression. */
 const loeEnv = loe(env);
 
+/** Reads a runs-on value that may also be given as an expression. */
 const loeRunsOn = loe(runsOn);
 
+/** Reads a job that runs steps on a runner. */
 const normalJob: Decoder<JobModel> = struct((fields) =>
   Result.map(
     Result.all({
@@ -218,17 +243,22 @@ const normalJob: Decoder<JobModel> = struct((fields) =>
   ),
 );
 
+/** Treats an empty secrets value as an empty mapping. */
 const nullAsEmptyEnv = map(unit)((): ReadonlyMap<string, EnvValue> => new Map());
 
+/** Reads secrets passed explicitly to a reusable workflow as a mapping. */
 const secretsEnv = untagged<ReadonlyMap<string, EnvValue>>(env, nullAsEmptyEnv);
 
+/** Accepts the keyword that passes every caller secret to a reusable workflow. */
 const inherit = literal(["inherit"]);
 
+/** Reads the secrets a job passes to a reusable workflow, inherited or listed. */
 const secrets: Decoder<Secrets> = untagged<Secrets>(
   map(inherit)((): Secrets => ({ type: "inherit" })),
   map(secretsEnv)((each): Secrets => ({ type: "env", env: each })),
 );
 
+/** Reads a job that calls a reusable workflow. */
 const reusableJob: Decoder<JobModel> = struct((fields) =>
   Result.map(
     Result.all({
@@ -241,8 +271,10 @@ const reusableJob: Decoder<JobModel> = struct((fields) =>
   ),
 );
 
+/** Reads one job, either normal or calling a reusable workflow. */
 const job = untagged<JobModel>(normalJob, reusableJob);
 
+/** Reads a workflow's jobs keyed by their ids. */
 const jobs: Decoder<WorkflowModel["jobs"]> = (node) =>
   Result.flatMap(entriesOf(node), (entries) =>
     Result.all(
@@ -253,6 +285,7 @@ const jobs: Decoder<WorkflowModel["jobs"]> = (node) =>
     ),
   );
 
+/** Reads a workflow file into the model the workflow audit checks. */
 export const decodeWorkflow: Decoder<WorkflowModel> = struct((fields) =>
   Result.all({
     name: optional("name")(anyScalar)(fields),

@@ -6,16 +6,40 @@ import { MINIMUM_NAMES, MISSING_ALLOWANCE, problemOf } from "./name-lists.ts";
 import type { NameList } from "./name-lists.ts";
 import type { RepositoryNames } from "./repository-names.ts";
 
+/**
+ * Leading negation marks and relative prefixes stripped before an entry is looked up as a path.
+ * @hime5 hime5.listed-paths.path-prefix
+ */
 const PATH_PREFIX = /^(?:!|\.\/)+/u;
 
+/**
+ * Glob characters that mark an entry as a pattern rather than one path.
+ * @hime5 hime5.listed-paths.glob
+ */
 const GLOB = /[*?{[]/u;
 
+/**
+ * File extension at the end of a path, which groups files of one kind.
+ * @hime5 hime5.listed-paths.extension
+ */
 const EXTENSION = /\.[^./]+$/u;
 
+/**
+ * Path separator, also standing for the kind of directory entries.
+ * @hime5 hime5.listed-paths.separator
+ */
 const SEPARATOR = "/";
 
+/**
+ * Directory name of the repository root, shown in words in a message.
+ * @hime5 hime5.listed-paths.root
+ */
 const ROOT = ".";
 
+/**
+ * Resolves a list entry to a repository path, relative to the file or to the root, unless it is a
+ * glob.
+ */
 const namedPath =
   (repository: RepositoryNames, file: string) =>
   (name: string): Option.Option<string> => {
@@ -30,6 +54,9 @@ const namedPath =
     );
   };
 
+/**
+ * Classifies a path as a directory or by its extension, so siblings of one kind can be compared.
+ */
 const kindOf =
   (repository: RepositoryNames) =>
   (path: string): string => {
@@ -44,6 +71,7 @@ const kindOf =
     );
   };
 
+/** Lists the entries of a path's directory that are of the same kind. */
 const siblingsOf =
   (repository: RepositoryNames) =>
   (path: string): readonly string[] =>
@@ -53,6 +81,7 @@ const siblingsOf =
       Arr.filter((entry) => kindOf(repository)(entry) === kindOf(repository)(path)),
     );
 
+/** Tells whether a group of paths covers nearly all entries of their kind in their directory. */
 const coversDirectory =
   (repository: RepositoryNames) =>
   (group: readonly string[]): boolean =>
@@ -65,6 +94,7 @@ const coversDirectory =
       ),
     );
 
+/** Finds a directory whose entries of one kind a list spells out. */
 const enumeratedDirectory =
   (repository: RepositoryNames) =>
   (paths: readonly string[]): Option.Option<string> =>
@@ -77,6 +107,7 @@ const enumeratedDirectory =
       Option.map(repository.dirname),
     );
 
+/** Names a directory for a message, calling the root by name. */
 const directoryLabel = (directory: string): string => {
   if (directory === ROOT) {
     return "the repository root";
@@ -84,6 +115,10 @@ const directoryLabel = (directory: string): string => {
   return directory;
 };
 
+/**
+ * Reports a list that enumerates a directory's entries or the workspace packages, both of which can
+ * be found instead.
+ */
 export const listedPathProblem =
   (repository: RepositoryNames) =>
   (list: NameList): Option.Option<Problem> => {

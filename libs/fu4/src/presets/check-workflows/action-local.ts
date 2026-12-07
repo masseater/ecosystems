@@ -10,11 +10,16 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { checkInputs } from "./action-inputs.ts";
 import { checkMetadata } from "./action-metadata.ts";
 
+/** Reporter and project needed to find and check an action stored in the repository itself. */
 export interface LocalActionEnv {
   readonly fail: Fail;
   readonly project: Project;
 }
 
+/**
+ * Checks a step using an action from the repository: reports a missing or broken action, checks its
+ * metadata once and the inputs the step passes.
+ */
 export const checkLocal =
   (env: LocalActionEnv) =>
   (uses: Text, exec: ExecAction): void => {

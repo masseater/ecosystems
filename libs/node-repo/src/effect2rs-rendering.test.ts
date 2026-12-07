@@ -37,6 +37,10 @@ it.effect("without specta no specta attributes are written", () =>
 
 it.effect("a nullable enum becomes Option and a recursive struct is boxed", () =>
   Effect.gen(function* body() {
+    /**
+     * Recursive tree shape whose children refer back to itself, used to check that a
+     * self-referencing struct is boxed and a nullable enum becomes an Option in Rust.
+     */
     interface Node {
       readonly kind: "leaf" | "branch" | null;
       readonly children: readonly Node[];

@@ -14,35 +14,68 @@ import type { Expr, Spanned } from "#/presets/expression-tree/index.ts";
 
 import { CACHE_AWARE } from "./cache-poisoning-coordinates.ts";
 
+/**
+ * Ways a release workflow can be started, which decide whether a cache could be poisoned before it.
+ */
 export type ReleaseTrigger = "tag-push" | "release-branch-push" | "release-event";
 
+/**
+ * Release context a cache step runs in: either the triggers of its workflow or the publishing
+ * action that follows.
+ */
 export type Scenario =
   | { readonly type: "triggers"; readonly triggers: readonly ReleaseTrigger[] }
   | { readonly type: "action"; readonly publisher: StepView };
 
+/**
+ * Value of a cache toggle expression as far as tag pushes are concerned: a constant, a tag check,
+ * or its negation.
+ */
 type Control =
   | { readonly type: "bool"; readonly value: boolean }
   | { readonly type: "tag" }
   | { readonly type: "not"; readonly inner: Control };
 
+/**
+ * Expression that is true exactly for a tag push, recognized as a tag check in a cache toggle.
+ * @hime5 fu4.cache-poisoning-control.tag-push-guard
+ */
 const TAG_PUSH_GUARD: Expr = Result.getOrThrow(
   parseExpression("github.event_name == 'push' && github.ref_type == 'tag'"),
 ).expr;
 
+/**
+ * Control meaning the toggle is true only on tag pushes.
+ * @hime5 fu4.cache-poisoning-control.tag-control
+ */
 const TAG = { type: "tag" } as const;
+
+/**
+ * Ref prefix that marks a tag in a startsWith check on github.ref.
+ * @hime5 fu4.cache-poisoning-control.tag-prefix
+ */
 const TAG_PREFIX = "refs/tags/";
+
+/**
+ * Arity of startsWith in a tag check.
+ * @hime5 fu4.cache-poisoning-control.startswith-args
+ */
 const STARTSWITH_ARGS = 2;
 
+/** Matches the github.ref context. */
 const isRef = matchesPattern("github.ref");
 
+/** Tells whether an expression is the github.ref context. */
 const isRefContext = (spanned: Spanned): boolean =>
   spanned.expr.type === "context" && isRef(spanned.expr);
 
+/** Tells whether an expression is the string literal of the tag ref prefix, in any case. */
 const isTagLiteral = (spanned: Spanned): boolean =>
   spanned.expr.type === "literal" &&
   spanned.expr.literal.kind === "string" &&
   Str.toLowerCase(spanned.expr.literal.value) === TAG_PREFIX;
 
+/** Recognizes startsWith(github.ref, 'refs/tags/') arguments. */
 const isTagCheck = (args: readonly Spanned[]): boolean => {
   const [lhs, rhs] = args;
   return (
@@ -52,6 +85,7 @@ const isTagCheck = (args: readonly Spanned[]): boolean => {
   );
 };
 
+/** Reads a toggle expression as a known control, or nothing when it cannot be understood. */
 const controlOf = (spanned: Spanned): Option.Option<Control> => {
   const { expr } = spanned;
   if (expr.type === "literal" && expr.literal.kind === "boolean") {
@@ -72,6 +106,7 @@ const controlOf = (spanned: Spanned): Option.Option<Control> => {
   return Option.none();
 };
 
+/** Value a control takes when the workflow runs on a tag push. */
 const evalForTagPush = (control: Control): boolean => {
   if (control.type === "bool") {
     return control.value;
@@ -82,6 +117,10 @@ const evalForTagPush = (control: Control): boolean => {
   return true;
 };
 
+/**
+ * Raw value given to the boolean field that toggles caching of an action, with whether it opts in
+ * or out.
+ */
 const controlField = (
   coordinate: Coordinate,
   step: StepView,
@@ -103,6 +142,7 @@ const controlField = (
   );
 };
 
+/** Parses a fenced toggle value into a control. */
 const parsedControl = ([toggle, raw]: readonly [Toggle, string]): Option.Option<
   readonly [Toggle, Control]
 > => {
@@ -116,6 +156,10 @@ const parsedControl = ([toggle, raw]: readonly [Toggle, string]): Option.Option<
   );
 };
 
+/**
+ * Tells whether no trigger of the scenario is a release branch push, which is when the toggle can
+ * be trusted.
+ */
 const releaseBranchFree = (scenario: Scenario): boolean =>
   scenario.type === "triggers" &&
   pipe(
@@ -123,6 +167,7 @@ const releaseBranchFree = (scenario: Scenario): boolean =>
     Arr.every((trigger) => trigger !== "release-branch-push"),
   );
 
+/** Treats conditional caching as enabled once the toggle is known to allow it. */
 const enabledUsage = (usage: Usage): Usage => {
   if (usage.type === "conditional") {
     return { type: "enabled", origins: usage.origins };
@@ -130,6 +175,7 @@ const enabledUsage = (usage: Usage): Usage => {
   return usage;
 };
 
+/** Keeps the cache usage only when the toggle leaves caching on during a tag push. */
 const applyControl =
   (usage: Usage) =>
   ([toggle, control]: readonly [Toggle, Control]): Option.Option<Usage> =>
@@ -138,6 +184,7 @@ const applyControl =
       () => evalForTagPush(control) === (toggle === "opt-in"),
     );
 
+/** Settles conditional caching from a tag-push toggle when no release branch push is involved. */
 const heuristics =
   (coordinate: Coordinate) =>
   (step: StepView) =>
@@ -155,6 +202,7 @@ const heuristics =
     );
   };
 
+/** Pairs a cache-aware coordinate with how the step uses it. */
 const usageWith =
   (step: StepView) =>
   (coordinate: Coordinate): Option.Option<readonly [Coordinate, Usage]> =>
@@ -163,6 +211,10 @@ const usageWith =
       Option.map((usage) => [coordinate, usage] as const),
     );
 
+/**
+ * Whether a step uses a cache during the release scenario, after settling toggles that depend on
+ * tag pushes.
+ */
 export const cacheUsage =
   (step: StepView) =>
   (scenario: Scenario): Option.Option<Usage> =>

@@ -5,7 +5,10 @@ import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import type { Effect } from "effect";
 import type { HttpClient } from "effect/http";
 
-/** @internal */
+/**
+ * Runs an msch command with Node services, repository files and tracing under the command's name.
+ * @internal
+ */
 export const runCli =
   (name: string) =>
   <Value, Failure>(

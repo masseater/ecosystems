@@ -5,6 +5,7 @@ import { sentencesOf } from "#/document/index.ts";
 
 import { INJECTION, INJECTION_MARK, cleanedOf } from "./fake-judge.test.support.ts";
 
+/** Splits Markdown into sentences and returns their text. */
 const textsOf = (text: string): readonly string[] =>
   pipe(
     sentencesOf({ text, format: "markdown" }),

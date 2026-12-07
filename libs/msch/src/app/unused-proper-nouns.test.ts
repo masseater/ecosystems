@@ -7,8 +7,16 @@ import { configOf } from "./repository-config.ts";
 import type { CargoInputs } from "./repository-tasks.ts";
 import { unusedProperNouns } from "./unused-proper-nouns.ts";
 
+/**
+ * Config input for a repository without a Rust workspace.
+ * @hime5 msch.test.unused-proper-nouns.no-cargo
+ */
 const NO_CARGO = Option.none<CargoInputs>();
 
+/**
+ * Empty workspace inputs, so the case checks only the textlint proper nouns.
+ * @hime5 msch.test.unused-proper-nouns.workspace
+ */
 const WORKSPACE = {
   lint: { overrides: [], shadcnUi: [], publicEntries: [], deployEntries: [], siteEntries: [] },
   members: [],
@@ -23,10 +31,23 @@ const WORKSPACE = {
   fallow: [],
 };
 
+/**
+ * Index of the quoted proper noun after splitting a finding message on double quotes.
+ * @hime5 msch.test.unused-proper-nouns.quoted
+ */
 const QUOTED = 1;
 
+/**
+ * Config source text that declares the proper nouns, so findings can point at their position.
+ * @hime5 msch.test.unused-proper-nouns.source
+ */
 const SOURCE = 'properNouns: ["超かぐや姫!", "個人情報保護法", "国立情報学研究所"]';
 
+/**
+ * Checks that a proper noun found in no checked text is reported while nouns used in checked files
+ * or in ignored text are not.
+ * @hime5 msch.test.unused-proper-nouns.finds-unused
+ */
 const findsUnused = Effect.gen(function* findsUnused() {
   const root = yield* gitRepositoryWith({
     "docs/law.md": "個人情報保護法の話。\n",

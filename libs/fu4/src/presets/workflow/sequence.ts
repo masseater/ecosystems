@@ -7,15 +7,31 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { parseString } from "./scalar.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Child count of a section with no entries, which most sections report.
+ * @hime5 fu4.sequence.empty
+ */
 const EMPTY = 0;
+
+/**
+ * Count of expected keys at which the message names the single key instead of listing them.
+ * @hime5 fu4.sequence.one-expected
+ */
 const ONE = 1;
 
+/**
+ * A key found in a workflow section where it does not belong, with the keys that section accepts.
+ */
 export interface UnexpectedInput {
   readonly key: Text;
   readonly section: string;
   readonly expected: readonly string[];
 }
 
+/**
+ * Phrases a section for messages, quoting a bare key name and keeping a longer description as
+ * written.
+ */
 const sectionName = (section: string): string => {
   if (Str.includes(" ")(section)) {
     return section;
@@ -23,6 +39,7 @@ const sectionName = (section: string): string => {
   return `${quote(section)} section`;
 };
 
+/** Words the unexpected key report, naming the one expected key or listing the accepted ones. */
 const unexpectedMessage = (input: UnexpectedInput): string => {
   const section = sectionName(input.section);
   const key = quote(input.key.value);
@@ -36,18 +53,21 @@ const unexpectedMessage = (input: UnexpectedInput): string => {
   return `unexpected key ${key} for ${section}. expected one of ${sortedQuotes(input.expected)}`;
 };
 
+/** Reports a key that a workflow section does not accept. */
 export const unexpectedKey =
   (sink: Sink) =>
   (input: UnexpectedInput): void => {
     sink.error(input.key, unexpectedMessage(input));
   };
 
+/** Reports a workflow section that must not be empty. */
 export const reportEmpty =
   (sink: Sink) =>
   (section: string, node: YamlNode): void => {
     sink.error(node, `${quote(section)} section should not be empty`);
   };
 
+/** Tells whether a section has entries, reporting it when it is empty. */
 export const checkNotEmpty =
   (sink: Sink) =>
   (section: string, node: YamlNode): boolean => {
@@ -58,16 +78,19 @@ export const checkNotEmpty =
     return true;
   };
 
+/** A workflow section expected to be a sequence, and whether it may be empty. */
 export interface SequenceInput {
   readonly section: string;
   readonly node: YamlNode;
   readonly allowEmpty: boolean;
 }
 
+/** A section of strings, adding whether each string may be empty. */
 export interface StringsInput extends SequenceInput {
   readonly allowElementEmpty: boolean;
 }
 
+/** Tells whether a section is a sequence with entries as required, reporting it otherwise. */
 export const checkSequence =
   (sink: Sink) =>
   (input: SequenceInput): boolean => {
@@ -82,6 +105,10 @@ export const checkSequence =
     return input.allowEmpty || checkNotEmpty(sink)(section, node);
   };
 
+/**
+ * Reads a section that must be a sequence of strings, reporting its errors and returning nothing on
+ * a bad shape.
+ */
 export const parseStringSequence =
   (sink: Sink) =>
   (input: StringsInput): readonly Text[] => {
@@ -94,6 +121,7 @@ export const parseStringSequence =
     );
   };
 
+/** Reads a section that may be one string or a sequence of strings, as in needs or runs-on. */
 export const parseStringOrSequence =
   (sink: Sink) =>
   (input: StringsInput): readonly Text[] => {

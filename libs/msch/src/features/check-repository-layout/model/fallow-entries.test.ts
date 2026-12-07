@@ -6,8 +6,16 @@ import { expect } from "vite-plus/test";
 
 import { checkFallowEntries } from "./fallow-entries.ts";
 
+/**
+ * pnpm workspace manifest of the fixture, declaring the apps directory as workspaces.
+ * @hime5 msch.test.fallow-entries.workspace-manifest
+ */
 const WORKSPACE = "packages:\n  - apps/*\n";
 
+/**
+ * Runs the fallow entry check over a fixture repository and returns sorted "rule file:line:column"
+ * strings.
+ */
 const locationsIn = Effect.fn("locationsIn")(function* locationsIn(
   contents: Readonly<Record<string, string>>,
 ) {
@@ -27,6 +35,11 @@ const locationsIn = Effect.fn("locationsIn")(function* locationsIn(
   return Arr.sort(locations, Str.Order);
 });
 
+/**
+ * Checks that entry patterns naming single files in .fallowrc.jsonc and a fallow plugin file are
+ * reported at the offending pattern.
+ * @hime5 msch.test.fallow-entries.reports-listed-files
+ */
 const reportsListedFiles = Effect.gen(function* reportsListedFiles() {
   const found = yield* locationsIn({
     ".fallowrc.jsonc": `{\n  // entries\n  "entry": ["*/*/bin/*.ts", "apps/web/src/main.ts"],\n}\n`,
@@ -39,6 +52,11 @@ const reportsListedFiles = Effect.gen(function* reportsListedFiles() {
   ]);
 });
 
+/**
+ * Checks that glob entry patterns and framework, always-used and dynamically loaded settings raise
+ * nothing.
+ * @hime5 msch.test.fallow-entries.accepts-conventions
+ */
 const acceptsConventions = Effect.gen(function* acceptsConventions() {
   const found = yield* locationsIn({
     ".fallowrc.jsonc": `{\n  "entry": ["*/*/bin/*.ts"],\n  "framework": [{ "name": "auth", "entryPoints": ["auth.config.ts", "src/app/server/index.{ts,tsx}"], "alwaysUsed": ["src/app/routeTree.gen.ts"] }],\n  "dynamicallyLoaded": ["apps/web/src/worker.ts"],\n}\n`,
@@ -47,6 +65,11 @@ const acceptsConventions = Effect.gen(function* acceptsConventions() {
   expect(found).toStrictEqual([]);
 });
 
+/**
+ * Checks that a single-file entry in the fallow section of vite.config.ts is reported while the
+ * pack entry is left alone.
+ * @hime5 msch.test.fallow-entries.reports-listed-files-in-vite-config
+ */
 const reportsListedFilesInViteConfig = Effect.gen(function* reportsListedFilesInViteConfig() {
   const found = yield* locationsIn({
     "vite.config.ts": `export default {\n  pack: { entry: ["src/index.ts"] },\n  fallow: { entry: ["apps/web/src/main.ts"] },\n};\n`,

@@ -18,9 +18,11 @@ const pairOf = (payload: string): readonly [string, string] => {
   return [plugin, rule];
 };
 
+/** @hime5 oxlint-typed-rules.upstream-modules.react-spec */
 const REACT_SPEC =
   /\/upstream\/react\/plugins\/eslint-plugin-react-(?<plugin>[a-z-]+)\/src\/rules\/(?<rule>[^/]+)\/[^/]+\.spec\.ts$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.react */
 const react = upstreamModules({
   name: "react",
   resolve: (id, importer) =>
@@ -41,10 +43,13 @@ const react = upstreamModules({
   },
 });
 
+/** @hime5 oxlint-typed-rules.upstream-modules.tanstack-test */
 const TANSTACK_TEST = /\/upstream\/tanstack-(?<plugin>query|router)\/src\/__tests__\/[^/]+\.ts$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.tanstack-rule */
 const TANSTACK_RULE = /^\.\.\/rules\/(?<rule>[^/]+)\/\k<rule>\.rule$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.parser */
 const PARSER = "parser";
 
 const tanstackSource = (plugin: string, path: string): string =>
@@ -65,6 +70,7 @@ const tanstackModuleOf = (plugin: string, id: string) =>
     ),
   );
 
+/** @hime5 oxlint-typed-rules.upstream-modules.tanstack */
 const tanstack = upstreamModules({
   name: "tanstack",
   resolve: (id, importer) =>
@@ -86,10 +92,13 @@ const tanstack = upstreamModules({
 const pluginRule = (path: string) => (rule: string) =>
   moduleSource(pluginImport(path), `export default plugin.rules[${toJson(rule)}];`);
 
+/** @hime5 oxlint-typed-rules.upstream-modules.drizzle-test */
 const DRIZZLE_TEST = /\/upstream\/drizzle\/tests\/[^/]+\.ts$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.drizzle-rule */
 const DRIZZLE_RULE = /^\.\.\/src\/(?<rule>[a-z-]+)$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.drizzle */
 const drizzle = upstreamModules({
   name: "drizzle",
   resolve: (id, importer) =>
@@ -100,16 +109,20 @@ const drizzle = upstreamModules({
   load: pluginRule("src/drizzle.ts"),
 });
 
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion-test */
 const REMOTION_TEST = /\/upstream\/remotion\/src\/tests\/[^/]+\.test\.ts$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion-rule */
 const REMOTION_RULE = /^\.\.\/rules\/(?<file>[a-z0-9-]+)$/u;
 
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion-rule-ids */
 const REMOTION_RULE_IDS: Readonly<Record<string, string>> = {
   "no-duration-frames-infinity": "duration-in-frames",
   "no-from-0": "from-0",
   "v4-import": "v4-config-import",
 };
 
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion */
 const remotion = upstreamModules({
   name: "remotion",
   resolve: (id, importer) =>
@@ -122,4 +135,5 @@ const remotion = upstreamModules({
   load: pluginRule("src/remotion.ts"),
 });
 
+/** @hime5 oxlint-typed-rules.upstream-modules.upstream-plugins */
 export const upstreamPlugins = [react, tanstack, drizzle, remotion] as const;

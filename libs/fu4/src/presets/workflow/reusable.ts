@@ -8,10 +8,16 @@ import { isPresent, pairsOf, readYaml, valueAt } from "#/presets/yaml/index.ts";
 
 import { inputsOf, outputsOf, secretsOf } from "./reusable-sections.ts";
 
+/**
+ * Event that makes a workflow callable from other workflows.
+ * @hime5 fu4.reusable.call
+ */
 const CALL = "workflow_call";
 
+/** Tells whether an event name is the reusable workflow event, in any case. */
 const isCall = (node: YamlNode): boolean => Str.toLowerCase(node.value) === CALL;
 
+/** Reads the inputs, outputs and secrets that a reusable workflow declares under its event. */
 const metadataOf = (sink: Sink, node: YamlNode): ReusableMetadata => {
   if (!isPresent(sink)(node, "mapping", "actionlint.ReusableWorkflowMetadata")) {
     return EMPTY_METADATA;
@@ -36,6 +42,10 @@ const metadataOf = (sink: Sink, node: YamlNode): ReusableMetadata => {
   };
 };
 
+/**
+ * Reads a reusable workflow's declaration, failing with every problem found in it as actionlint
+ * words it.
+ */
 const decodeCall = (node: YamlNode): Result.Result<ReusableMetadata, string> => {
   const errors: string[] = [];
   const metadata = metadataOf((message) => {
@@ -47,6 +57,10 @@ const decodeCall = (node: YamlNode): Result.Result<ReusableMetadata, string> => 
   return Result.fail(`yaml: unmarshal errors:\n  ${Arr.join(errors, "\n  ")}`);
 };
 
+/**
+ * Reads the reusable workflow declaration from the on section, failing when the workflow cannot be
+ * called.
+ */
 const fromOn = (on: YamlNode): Result.Result<ReusableMetadata, string> => {
   const call = pipe(
     pairsOf(on),
@@ -66,6 +80,7 @@ const fromOn = (on: YamlNode): Result.Result<ReusableMetadata, string> => {
   );
 };
 
+/** Reads what a called workflow file declares as callable, so callers can be checked against it. */
 export const reusableOf = readYaml((source: Source): Result.Result<ReusableMetadata, string> => {
   const on = pipe(
     Option.fromNullishOr(source.yaml),

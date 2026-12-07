@@ -11,20 +11,27 @@ import { kindOf, sourceOf } from "#/source/index.ts";
 
 import { projectOf, scriptParser } from "./project.ts";
 
+/** Repository root, candidate files and optional configuration for one lint run. */
 export interface LintInput {
   readonly root: string;
   readonly files: readonly string[];
   readonly config?: Fu4Config;
 }
 
+/**
+ * Lets every parsed file be checked at once, since rules on different files are independent.
+ * @hime5 fu4.lint.concurrent
+ */
 const CONCURRENT = { concurrency: "unbounded" } as const;
 
+/** Keeps only the files fu4 knows a kind for and the configuration does not ignore. */
 const targetsOf = (config: Fu4Config, files: readonly string[]): readonly string[] =>
   pipe(
     files,
     Arr.filter((file) => Option.isSome(kindOf(file)) && !isIgnored(config)(file)),
   );
 
+/** Parses the target files in the native addon inside a traced call. */
 const parsedFiles = Effect.fn("fu4.parse")(function* parsedFiles(
   root: string,
   targets: readonly string[],
@@ -40,6 +47,7 @@ const parsedFiles = Effect.fn("fu4.parse")(function* parsedFiles(
   });
 });
 
+/** Runs the active rules over every target file and returns the findings in a stable order. */
 export const lint = Effect.fn("fu4.lint")(function* lint(input: LintInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;

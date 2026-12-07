@@ -7,8 +7,10 @@ import type { EnvValue, If, LoE, RepositoryUses, Uses } from "./common-model.ts"
 import type { SymbolicLocation } from "./finding-model.ts";
 import type { ActionInput, AuditInput, NormalJob } from "./input-model.ts";
 
+/** How freely an action input can be set: any value, a structured value or a fixed one. */
 export type Capability = "arbitrary" | "structured" | "fixed";
 
+/** What a step does: call an action with inputs or run a shell script. */
 export type StepBodyCommon =
   | {
       readonly type: "uses";
@@ -17,21 +19,25 @@ export type StepBodyCommon =
     }
   | { readonly type: "run"; readonly run: string };
 
+/** A step that calls an action from a repository. */
 export interface RepositoryBody {
   readonly type: "uses";
   readonly uses: RepositoryUses;
   readonly with: LoE<ReadonlyMap<string, EnvValue>>;
 }
 
+/** Narrows a step to one that calls an action from a repository. */
 export const isRepositoryBody = (body: StepBodyCommon): body is RepositoryBody =>
   body.type === "uses" && body.uses.type === "repository";
 
+/** One value a matrix path takes, and where it is written. */
 export interface Expansion {
   readonly path: string;
   readonly value: string;
   readonly location: SymbolicLocation;
 }
 
+/** What a job's matrix gives each path, and where its values come from expressions instead. */
 export interface MatrixView {
   readonly location: SymbolicLocation;
   readonly expansions: readonly Expansion[];
@@ -40,6 +46,10 @@ export interface MatrixView {
   readonly indirectExclusions: Option.Option<SymbolicLocation>;
 }
 
+/**
+ * A step of a workflow or a composite action as the audits see it, with its job, matrix and
+ * lookups.
+ */
 export interface StepView {
   readonly kind: "workflow" | "composite";
   readonly input: AuditInput;

@@ -11,6 +11,10 @@ import { containsExpression } from "#/presets/workflow/index.ts";
 import type { ExecAction } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/**
+ * Checks one uses reference by its form: self references with a ref, local actions, Docker images
+ * or repository actions.
+ */
 const checkUses = (env: LocalActionEnv, uses: Text, exec: ExecAction): void => {
   const spec = uses.value;
   if (isSelfReferenceWithRef(spec)) {
@@ -24,9 +28,18 @@ const checkUses = (env: LocalActionEnv, uses: Text, exec: ExecAction): void => {
   }
 };
 
+/**
+ * Reads the uses value of a step, skipping values built from expressions that cannot be checked
+ * statically.
+ */
 const usesOf = (exec: ExecAction): Option.Option<Text> =>
   Option.filter(Option.fromNullishOr(exec.uses), (found) => !containsExpression(found.value));
 
+/**
+ * Actionlint check that reports malformed uses, unknown action inputs and invalid local action
+ * metadata.
+ * @hime5 fu4.check-action.rule
+ */
 export const action = workflowRule({
   description: "Reports malformed uses, unknown action inputs and invalid local action metadata",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-popular-action-inputs",

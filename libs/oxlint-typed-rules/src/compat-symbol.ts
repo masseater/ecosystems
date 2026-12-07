@@ -2,12 +2,17 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { Node } from "tsrs/ast";
 import type { NodeHandle, Project, Symbol as NativeSymbol, SymbolFlags } from "tsrs/sync";
 
+/** Turns tsrs declaration handles into syntax nodes, dropping those that do not resolve. */
 const resolveAll = (project: Project, handles: readonly NodeHandle[]): readonly Node[] =>
   pipe(
     handles,
     Arr.flatMap((handle) => Option.fromNullishOr(handle.resolve(project)).pipe(Option.toArray)),
   );
 
+/**
+ * Symbol members that rules written for the TypeScript compiler API read, which the tsrs adapter
+ * provides.
+ */
 export interface LegacySymbol {
   readonly getName: () => string;
   readonly getDeclarations: () => readonly Node[];

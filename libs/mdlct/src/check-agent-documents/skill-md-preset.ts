@@ -23,6 +23,10 @@ import {
   skillUsecases,
 } from "./skill-rules.ts";
 
+/**
+ * Rules applied to a skill's SKILL.md, such as its title, purpose first and no step lists.
+ * @hime5 mdlct.skill-md-preset.skill
+ */
 const SKILL: RuleSet = {
   plugin: "skill-md",
   rules: {
@@ -40,8 +44,16 @@ const SKILL: RuleSet = {
   },
 };
 
+/**
+ * Plugin bundling the SKILL.md rules so configs can register them under one name.
+ * @hime5 mdlct.skill-md-preset.skill-md-plugin
+ */
 export const skillMdPlugin: Plugin = definePlugin({ rules: SKILL.rules });
 
+/**
+ * Settings a repository gives the SKILL.md preset: purpose, usecase and list headings and skill
+ * names.
+ */
 export interface SkillMdOptions {
   readonly purpose?: readonly string[];
   readonly usecases?: readonly string[];
@@ -49,8 +61,13 @@ export interface SkillMdOptions {
   readonly skillNames?: SkillNameOptions;
 }
 
+/** Writes a rule entry with options under the SKILL.md plugin's prefix. */
 const option = withOptions(SKILL.plugin);
 
+/**
+ * Preset that turns the SKILL.md rules on for skill entry files and the expiring-wording check for
+ * every skill document.
+ */
 export const skillMd = (options: SkillMdOptions = {}): Y8Config => ({
   plugins: { [SKILL.plugin]: skillMdPlugin },
   rules: turned("off")(SKILL),

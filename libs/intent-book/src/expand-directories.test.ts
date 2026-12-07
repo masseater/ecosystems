@@ -5,6 +5,10 @@ import { expect } from "vite-plus/test";
 
 import { expandDirectories } from "./expand-directories.ts";
 
+/**
+ * Scoped temporary directory with two subdirectories and a plain file under one parent.
+ * @hime5 intent-book.test.expand-directories.temp-root
+ */
 const tempRoot = Effect.gen(function* tempRoot() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -15,6 +19,10 @@ const tempRoot = Effect.gen(function* tempRoot() {
   return root;
 });
 
+/**
+ * Checks that a glob expands to the directories it matches in order, skipping files.
+ * @hime5 intent-book.test.expand-directories.expands-pattern
+ */
 const expandsPatternToDirectories = Effect.gen(function* expandsPatternToDirectories() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/*`]);
@@ -22,6 +30,10 @@ const expandsPatternToDirectories = Effect.gen(function* expandsPatternToDirecto
   expect(found).toStrictEqual([`${root}/scope/a`, `${root}/scope/b`]);
 }).pipe(Effect.scoped);
 
+/**
+ * Checks that directories given without a pattern stay in the given order.
+ * @hime5 intent-book.test.expand-directories.keeps-plain-directories
+ */
 const keepsPlainDirectories = Effect.gen(function* keepsPlainDirectories() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/b`, `${root}/scope/a`]);
@@ -29,6 +41,10 @@ const keepsPlainDirectories = Effect.gen(function* keepsPlainDirectories() {
   expect(found).toStrictEqual([`${root}/scope/b`, `${root}/scope/a`]);
 }).pipe(Effect.scoped);
 
+/**
+ * Checks that a pattern matching nothing is kept so the later read reports it.
+ * @hime5 intent-book.test.expand-directories.keeps-unmatched-pattern
+ */
 const keepsUnmatchedPattern = Effect.gen(function* keepsUnmatchedPattern() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/missing/*`]);
@@ -36,6 +52,10 @@ const keepsUnmatchedPattern = Effect.gen(function* keepsUnmatchedPattern() {
   expect(found).toStrictEqual([`${root}/missing/*`]);
 }).pipe(Effect.scoped);
 
+/**
+ * Checks that a symlinked directory resolving to an already listed one is not listed again.
+ * @hime5 intent-book.test.expand-directories.lists-once-across-links
+ */
 const listsOnePackageOnceAcrossLinks = Effect.gen(function* listsOnePackageOnceAcrossLinks() {
   const fileSystem = yield* FileSystem.FileSystem;
   const root = yield* tempRoot;
@@ -46,6 +66,10 @@ const listsOnePackageOnceAcrossLinks = Effect.gen(function* listsOnePackageOnceA
   expect(found).toStrictEqual([`${real}/scope/a`, `${real}/scope/b`]);
 }).pipe(Effect.scoped);
 
+/**
+ * Checks that a relative pattern reaching above the working directory still expands.
+ * @hime5 intent-book.test.expand-directories.expands-above-working-directory
+ */
 const expandsPatternAboveWorkingDirectory = Effect.gen(
   function* expandsPatternAboveWorkingDirectory() {
     const fileSystem = yield* FileSystem.FileSystem;
@@ -60,6 +84,10 @@ const expandsPatternAboveWorkingDirectory = Effect.gen(
   },
 ).pipe(Effect.scoped);
 
+/**
+ * Checks that a directory both named and matched by a pattern appears once.
+ * @hime5 intent-book.test.expand-directories.drops-duplicates
+ */
 const dropsDuplicates = Effect.gen(function* dropsDuplicates() {
   const root = yield* tempRoot;
   const found = yield* expandDirectories([`${root}/scope/a`, `${root}/scope/*`]);

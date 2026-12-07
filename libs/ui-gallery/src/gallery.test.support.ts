@@ -8,6 +8,10 @@ import { PageFooterShot } from "./page-footer-shot.test.support.tsx";
 import { PageHeaderShot } from "./page-header-shot.test.support.tsx";
 import { TableShot } from "./table-shot.test.support.tsx";
 
+/**
+ * Gallery components to screenshot, keyed by the slug of each shot.
+ * @hime5 ui-gallery.test.gallery.shots
+ */
 export const SHOTS: Readonly<Record<string, ComponentType>> = {
   button: ButtonShot,
   badge: BadgeShot,

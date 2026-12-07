@@ -6,9 +6,6 @@ This workspace brings a repository up to the description JSDoc that the msch lin
 - Each batch item has a `key`, the file, the package directory, the line, the kind and name, `needs` (`doc`, `tag` or both), the JSDoc it already has, and the first 30 lines of the definition.
 - A model answers each batch in `batch-NNNN.answers.json` as `{"items":[{"key":"…","description":"…","concept":"…"}]}`, giving `description` when `needs` has `doc` and `concept` when it has `tag`.
 - `node tools/doc-migrate/bin/doc-migrate.ts apply <repository> --from <directory>` writes every answer back as JSDoc, keeping the tags a JSDoc already has, and lists the keys it could not place in `skipped.txt`. Run `extract` again afterwards to see what is left.
-
-## Writing the answers
-
 - A description says what the definition means in its domain and why it exists, in English, in one or two sentences. It does not restate the name or the type, because `jsdoc-js/informative-docs` rejects a description made of the words of the name.
 - A concept id is lowercase kebab-case segments joined by dots, and its first segment is the short name of the package, such as `msch.lint-preset.rule-sets`. An id is defined once in a repository, so every constant gets an id of its own, and hime5 reports an id defined twice.
 - Read the file around the definition before answering, not only the 30 lines of the batch.

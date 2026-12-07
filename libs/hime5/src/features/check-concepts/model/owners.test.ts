@@ -5,6 +5,10 @@ import { expect } from "vite-plus/test";
 
 import { conceptTagFindingsIn, findingsIn } from "./findings.test.support.ts";
 
+/**
+ * Fixture module that registers the order status set as an owner with a hime5 annotation.
+ * @hime5 hime5.test.owners.status-owner
+ */
 const STATUS_OWNER = pipe(
   [
     "/** @hime5 order.status */",
@@ -15,6 +19,10 @@ const STATUS_OWNER = pipe(
   Arr.join("\n"),
 );
 
+/**
+ * Checks that a local union restating, widening or spelling out an owner's values is reported.
+ * @hime5 hime5.test.owners.reports-sets-that-restate-extend-or-spell-out-an-owner
+ */
 const reportsSetsThatRestateExtendOrSpellOutAn = Effect.gen(
   function* reportsSetsThatRestateExtendOrSpellOutAn() {
     const findings = yield* findingsIn({
@@ -40,6 +48,10 @@ const reportsSetsThatRestateExtendOrSpellOutAn = Effect.gen(
   },
 );
 
+/**
+ * Checks that types built with Exclude, Extract or a copy of the owner's array raise nothing.
+ * @hime5 hime5.test.owners.accepts-sets-derived-from-the-owner
+ */
 const acceptsSetsDerivedFromTheOwner = Effect.gen(function* acceptsSetsDerivedFromTheOwner() {
   const findings = yield* findingsIn({
     "src/status.ts": STATUS_OWNER,
@@ -58,6 +70,11 @@ const acceptsSetsDerivedFromTheOwner = Effect.gen(function* acceptsSetsDerivedFr
   expect(findings).toStrictEqual([]);
 });
 
+/**
+ * Checks that an annotation without an id, on a non-set value, on a type, or repeating another
+ * owner's id is reported.
+ * @hime5 hime5.test.owners.reports-annotations-that-cannot-register-an-owner
+ */
 const reportsAnnotationsThatCannotRegisterAnOw = Effect.gen(
   function* reportsAnnotationsThatCannotRegisterAnOw() {
     const findings = yield* findingsIn({
@@ -91,6 +108,11 @@ const reportsAnnotationsThatCannotRegisterAnOw = Effect.gen(
   },
 );
 
+/**
+ * Checks that module-scope constants holding plain values need a concept tag while functions,
+ * classes and ambient values do not.
+ * @hime5 hime5.test.owners.requires-a-concept-on-every-module-value
+ */
 const requiresAConceptOnEveryModuleValue = Effect.gen(
   function* requiresAConceptOnEveryModuleValue() {
     const findings = yield* conceptTagFindingsIn({
@@ -129,6 +151,11 @@ const requiresAConceptOnEveryModuleValue = Effect.gen(
   },
 );
 
+/**
+ * Checks that two concepts may hold equal values and that only a concept id declared twice is
+ * reported.
+ * @hime5 hime5.test.owners.judges-duplicates-by-concept-alone
+ */
 const judgesDuplicatesByConceptAlone = Effect.gen(function* judgesDuplicatesByConceptAlone() {
   const findings = yield* findingsIn({
     "src/a.ts": pipe(
@@ -148,6 +175,10 @@ const judgesDuplicatesByConceptAlone = Effect.gen(function* judgesDuplicatesByCo
   expect(findings).toStrictEqual(["src/a.ts:6 owner-annotation"]);
 });
 
+/**
+ * Checks that a value set written in two files without an owner is reported in both.
+ * @hime5 hime5.test.owners.reports-the-same-unregistered-set-declared-twice
+ */
 const reportsTheSameUnregisteredSetDeclaredTwi = Effect.gen(
   function* reportsTheSameUnregisteredSetDeclaredTwi() {
     const findings = yield* findingsIn({
@@ -162,6 +193,11 @@ const reportsTheSameUnregisteredSetDeclaredTwi = Effect.gen(
   },
 );
 
+/**
+ * Checks that arrays and sets made from members of a named constant are not taken as duplicate
+ * literal sets.
+ * @hime5 hime5.test.owners.accepts-arrays-built-from-named-values
+ */
 const acceptsArraysBuiltFromNamedValues = Effect.gen(function* acceptsArraysBuiltFromNamedValues() {
   const findings = yield* findingsIn({
     "src/flags.ts": "export const FLAGS = { read: 1, write: 2 } as const;\n",
@@ -186,6 +222,10 @@ const acceptsArraysBuiltFromNamedValues = Effect.gen(function* acceptsArraysBuil
   expect(findings).toStrictEqual([]);
 });
 
+/**
+ * Checks that files gitattributes marks as generated are left out of duplicate detection.
+ * @hime5 hime5.test.owners.ignores-files-marked-as-generated
+ */
 const ignoresFilesMarkedAsGenerated = Effect.gen(function* ignoresFilesMarkedAsGenerated() {
   const findings = yield* findingsIn({
     ".gitattributes": "*.gen.ts linguist-generated\n",
@@ -200,9 +240,17 @@ const ignoresFilesMarkedAsGenerated = Effect.gen(function* ignoresFilesMarkedAsG
   ]);
 });
 
+/**
+ * Compiler settings each fixture package of the multi-package case uses.
+ * @hime5 hime5.test.owners.package-tsconfig
+ */
 const PACKAGE_TSCONFIG =
   '{"compilerOptions":{"strict":true,"module":"nodenext","moduleResolution":"nodenext","noEmit":true,"skipLibCheck":true},"include":["src"]}';
 
+/**
+ * Checks that a duplicate set is reported only across packages where one depends on the other.
+ * @hime5 hime5.test.owners.reports-duplicates-only-between-dependent-packages
+ */
 const reportsDuplicatesOnlyBetweenPackagesTha = Effect.gen(
   function* reportsDuplicatesOnlyBetweenPackagesTha() {
     const findings = yield* findingsIn({

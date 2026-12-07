@@ -18,12 +18,23 @@ import {
 } from "./consumer-repositories.ts";
 import type { Consumer } from "./consumer-repositories.ts";
 
+/**
+ * How many candidate repositories have their manifests read at once.
+ * @hime5 msch.consumers.manifest-read-concurrency
+ */
 const MANIFEST_READ_CONCURRENCY = 4;
 
-/** @internal */
+/**
+ * Manifests of the sibling workspaces, by package name.
+ * @internal
+ */
 export type Known = Readonly<Record<string, Readonly<{ manifest: VersionedPackageJson }>>>;
 
-/** @internal */
+/**
+ * Extends a set of package names with every sibling workspace that depends on them at runtime,
+ * transitively.
+ * @internal
+ */
 export const dependentsOf =
   (known: Known) =>
   (names: readonly string[]): readonly string[] => {
@@ -47,8 +58,13 @@ export const dependentsOf =
     return dependentsOf(known)([...names, ...added]);
   };
 
+/**
+ * Optional GitHub App token used to list and read the owner's other repositories.
+ * @hime5 msch.consumers.github-app-token
+ */
 const tokenOf = Config.option(Config.String("GITHUB_APP_TOKEN"));
 
+/** Owner and name of the current repository, from the workflow or the git remote. */
 const selfOf = Effect.fn("consumers.self")(function* selfOf() {
   const given = yield* Config.option(Config.String("GITHUB_REPOSITORY"));
   if (Option.isSome(given)) {
@@ -58,6 +74,7 @@ const selfOf = Effect.fn("consumers.self")(function* selfOf() {
   return Option.getOrElse(remoteOf(url), () => "");
 });
 
+/** Native tarball names of each local package, apart from its own tarball. */
 const nativesOf = (local: readonly LocalPackage[]): Readonly<Record<string, readonly string[]>> =>
   pipe(
     local,
@@ -71,6 +88,9 @@ const nativesOf = (local: readonly LocalPackage[]): Readonly<Record<string, read
     Rec.fromEntries,
   );
 
+/**
+ * Builds and packs the published workspaces and their dependencies for installing into consumers.
+ */
 const builtOf = Effect.fn("consumers.built")(function* builtOf(directories: readonly string[]) {
   const built = yield* Effect.forEach(
     directories,
@@ -84,6 +104,7 @@ const builtOf = Effect.fn("consumers.built")(function* builtOf(directories: read
   return { tarballs: tarballsFor({})(local), natives: nativesOf(local) } satisfies Build;
 });
 
+/** Keeps the candidate repositories whose manifests depend on any of the affected packages. */
 const mentioning = Effect.fn("consumers.mentioning")(function* mentioning(
   candidates: readonly Consumer[],
   names: readonly string[],
@@ -96,6 +117,9 @@ const mentioning = Effect.fn("consumers.mentioning")(function* mentioning(
   );
 });
 
+/**
+ * Package names a release changes: the released workspaces and every sibling that depends on them.
+ */
 const namesAffected = Effect.fn("consumers.affected")(function* namesAffected(
   directories: readonly string[],
 ) {
@@ -109,6 +133,7 @@ const namesAffected = Effect.fn("consumers.affected")(function* namesAffected(
   return dependentsOf(known)(own);
 });
 
+/** Fails in CI and only logs locally when the consumers of a release cannot be listed. */
 const unlisted = Effect.fn("consumers.unlisted")(function* unlisted() {
   const inCi = yield* Config.Boolean("GITHUB_ACTIONS").pipe(Config.withDefault(false));
   if (inCi) {
@@ -120,6 +145,7 @@ const unlisted = Effect.fn("consumers.unlisted")(function* unlisted() {
   return yield* Console.log("consumers skipped: no GitHub access to list them");
 });
 
+/** Checks each consumer against the new build and collects the reasons of those it breaks. */
 const failing = Effect.fn("consumers.failing")(function* failing(
   found: readonly Consumer[],
   build: Build,
@@ -133,6 +159,10 @@ const failing = Effect.fn("consumers.failing")(function* failing(
   return Arr.getSomes(reasons);
 });
 
+/**
+ * Repositories of the owner other than this one that could consume the release, if they can be
+ * listed.
+ */
 const candidatesOf = Effect.fn("consumers.candidates")(function* candidatesOf(
   token: Option.Option<string>,
 ) {
@@ -144,6 +174,7 @@ const candidatesOf = Effect.fn("consumers.candidates")(function* candidatesOf(
   return visibleConsumers(listed.value)(self);
 });
 
+/** Finds and logs the consumer repositories that depend on a released package. */
 const consumersAffected = Effect.fn("consumers.found")(function* consumersAffected(
   directories: readonly string[],
   token: Option.Option<string>,
@@ -162,6 +193,7 @@ const consumersAffected = Effect.fn("consumers.found")(function* consumersAffect
   return Option.some(found);
 });
 
+/** Fails the release when the new build breaks any of its consumers. */
 const verified = Effect.fn("consumers.verified")(function* verified(
   directories: readonly string[],
   found: readonly Consumer[],
@@ -177,7 +209,11 @@ const verified = Effect.fn("consumers.verified")(function* verified(
   return yield* Effect.void;
 });
 
-/** @internal */
+/**
+ * Verifies that a release of the given workspaces does not break the owner's other repositories
+ * that use them.
+ * @internal
+ */
 export const checkConsumers = Effect.fn("publish.consumers")(function* checkConsumers(
   directories: readonly string[],
 ) {

@@ -11,7 +11,11 @@ import { checkSources } from "./source-checks.ts";
 import { checkToolUse } from "./tool-use.ts";
 import { checkTrackedText } from "./tracked-text.ts";
 
-/** @internal */
+/**
+ * Runs every repository check msch performs on a root at once and gathers their problems into one
+ * list.
+ * @internal
+ */
 export const checkAll: (
   root: string,
 ) => Effect.Effect<

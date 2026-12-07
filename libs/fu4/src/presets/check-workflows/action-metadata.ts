@@ -7,12 +7,26 @@ import data from "#/presets/upstream/action.json" with { type: "json" };
 import { DOCS, checkRuns } from "./action-runs.ts";
 import type { Local } from "./action-runs.ts";
 
+/**
+ * Feather icon names GitHub accepts for an action's branding, from the upstream action data.
+ * @hime5 fu4.action-metadata.branding-icons
+ */
 const ICONS: readonly string[] = data.icons;
+
+/**
+ * Badge colors GitHub accepts for an action's branding, from the upstream action data.
+ * @hime5 fu4.action-metadata.branding-colors
+ */
 const COLORS: readonly string[] = data.colors;
 
+/**
+ * Tells whether a non-empty metadata value is missing from the list GitHub supports, compared
+ * case-insensitively.
+ */
 const isUnknown = (value: string, known: readonly string[]): boolean =>
   Str.isNonEmpty(value) && !Arr.contains(known, Str.toLowerCase(value));
 
+/** Reports a branding icon or color in action metadata that GitHub would not recognize. */
 const checkBranding = (local: Local, name: string, path: string): void => {
   const { branding } = local.action.metadata;
   if (isUnknown(branding.icon, ICONS)) {
@@ -29,6 +43,10 @@ const checkBranding = (local: Local, name: string, path: string): void => {
   }
 };
 
+/**
+ * Reports deprecated action inputs whose metadata gives no message telling users what to use
+ * instead.
+ */
 const checkDeprecations = (local: Local, name: string, path: string): void => {
   const silent = pipe(
     Rec.values(local.action.metadata.inputs),
@@ -42,6 +60,10 @@ const checkDeprecations = (local: Local, name: string, path: string): void => {
   }
 };
 
+/**
+ * Validates a local action's metadata file: required name and description, branding, deprecated
+ * inputs and the runs section.
+ */
 export const checkMetadata = (local: Local): void => {
   const { metadata } = local.action;
   const path = quote(joinPath(local.action.shown)(local.action.file));

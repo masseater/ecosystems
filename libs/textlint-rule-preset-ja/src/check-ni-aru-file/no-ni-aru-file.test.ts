@@ -7,8 +7,23 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { noNiAruFile } from "./no-ni-aru-file.ts";
 
+/**
+ * File name the text is linted as, so textlint parses it as Markdown.
+ * @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.markdown
+ */
 const MARKDOWN = "doc.md";
+
+/**
+ * Line where the flagged sentence sits after a first paragraph and a blank line.
+ * @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.second-paragraph-line
+ */
 const SECOND_PARAGRAPH_LINE = 3;
+
+/**
+ * Textlint instance with the built-in Markdown plugin and only the file-location phrasing rule
+ * enabled.
+ * @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.linter
+ */
 const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   createLinter({
     descriptor: new TextlintKernelDescriptor({
@@ -19,15 +34,18 @@ const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   }),
 );
 
+/** Lints a Markdown text and returns the messages textlint reports. */
 const messagesOf = (text: string): Effect.Effect<readonly TextlintMessage[]> =>
   linter.pipe(
     Effect.flatMap((loaded) => Effect.promise(() => loaded.lintText(text, MARKDOWN))),
     Effect.map((result) => result.messages),
   );
 
+/** Runs an effect and applies the assertion to its result, giving a promise for the test runner. */
 const check = <Value>(found: Effect.Effect<Value>, assert: (value: Value) => void): Promise<void> =>
   Effect.runPromise(found.pipe(Effect.map(assert)));
 
+/** Lints a Markdown text and returns only the message texts. */
 const textsOf = (text: string): Effect.Effect<readonly string[]> =>
   messagesOf(text).pipe(
     Effect.map((messages) =>
@@ -38,6 +56,10 @@ const textsOf = (text: string): Effect.Effect<readonly string[]> =>
     ),
   );
 
+/**
+ * Sentences that say a topic is found in a file or link with にある, which should be rewritten.
+ * @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.flagged
+ */
 const FLAGGED = [
   ["詳細は [foo.md](references/foo.md) にある。\n"],
   ["詳細は[`foo`](../references/foo.md)にある。\n"],
@@ -53,6 +75,11 @@ const FLAGGED = [
   ["手順は [setup.md](setup.md) にある\n"],
 ] as const;
 
+/**
+ * Sentences that use にある for a real place, a URL, a definition or code, or that say it another way,
+ * which pass.
+ * @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.allowed
+ */
 const ALLOWED = [
   ["詳細は [foo.md](references/foo.md) に書いてある。\n"],
   ["詳細は [foo.md](references/foo.md) を読む。\n"],

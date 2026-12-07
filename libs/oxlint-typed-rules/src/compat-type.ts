@@ -9,20 +9,28 @@ import type {
 
 import { CompatSymbol } from "./compat-symbol.ts";
 
+/** Bigint literal value in the form the compiler API reports, as a sign and decimal digits. */
 export interface PseudoBigInt {
   readonly negative: boolean;
   readonly base10Value: string;
 }
 
+/** Value carried by a literal type. */
 export type LiteralValue = string | number | boolean | PseudoBigInt;
 
+/**
+ * Bigint against which a literal is compared to find its sign.
+ * @hime5 oxlint-typed-rules.compat-type.zero
+ */
 const ZERO = 0n;
 
+/** Converts a bigint literal to the sign and digits form of the compiler API. */
 const pseudoBigInt = (value: bigint): PseudoBigInt => ({
   negative: value < ZERO,
   base10Value: BigInt_.abs(value).toString(),
 });
 
+/** Reads the value of a literal type, if the type is one. */
 const literalValueOf = (native: NativeType): Option.Option<LiteralValue> =>
   Option.liftPredicate(native, (type) => type.isLiteralType()).pipe(
     Option.map(({ value }) =>
@@ -33,20 +41,27 @@ const literalValueOf = (native: NativeType): Option.Option<LiteralValue> =>
     ),
   );
 
+/** Tells whether a type is made of member types. */
 const isUnionOrIntersection = (type: NativeType): type is UnionOrIntersectionType =>
   type.isUnionType() || type.isIntersectionType();
 
+/** Lists the member types of a union or intersection, or none for other types. */
 const constituentsOf = (native: NativeType): readonly NativeType[] =>
   Option.liftPredicate(native, isUnionOrIntersection).pipe(
     Option.map((type) => type.getTypes()),
     Option.getOrElse((): readonly NativeType[] => []),
   );
 
+/** Call signature surface that typed lint rules expect. */
 export interface CompatSignature {
   readonly native: NativeSignature;
   readonly getReturnType: () => CompatType;
 }
 
+/**
+ * Type members that rules written for the TypeScript compiler API read, which the tsrs adapter
+ * provides.
+ */
 export interface LegacyType {
   readonly symbol: CompatSymbol | undefined;
   readonly aliasSymbol: CompatSymbol | undefined;

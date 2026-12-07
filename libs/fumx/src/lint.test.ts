@@ -9,6 +9,10 @@ import { CONFIG, extra, linesOf, linesWith, range, song } from "./lint.test.supp
 import { lint } from "./run-lint.ts";
 import { lintSection, songPathspecs } from "./section.ts";
 
+/**
+ * Message and hint the range rule reports for a note above its limit.
+ * @hime5 fumx.test.lint.too-high-message
+ */
 const HIGH = "lead is too high [Move it down an octave]";
 
 it.effect("reports what a rule finds with the configured severity and position", () =>
@@ -27,6 +31,11 @@ it.effect("turns a rule on as an error when the config does not name it", () =>
   }),
 );
 
+/**
+ * Configs that combine severities, options and extended configs, each with the findings it must
+ * give.
+ * @hime5 fumx.test.lint.settings-cases
+ */
 const SETTINGS: readonly (readonly [string, LintConfig, readonly string[]])[] = [
   [
     "a severity in a tuple",
@@ -148,7 +157,10 @@ it.effect("fails when a rule names a rule its plugin does not have", () =>
   }),
 );
 
+/** Tells whether a finding line is a parse error. */
 const isParseError = Str.includes(" error fumx/parse ");
+
+/** Tells whether a finding line points at line 8 of the song. */
 const onLine8 = Str.startsWith("/song.fumx:8:");
 
 it.effect("reports a file that does not parse at the problem and runs no rule on it", () =>
@@ -161,13 +173,22 @@ it.effect("reports a file that does not parse at the problem and runs no rule on
   }),
 );
 
+/**
+ * Songs inside a fake repository root that the lint reads by path.
+ * @hime5 fumx.test.lint.files
+ */
 const FILES: Readonly<Record<string, string>> = {
   "/repo/a.fumx": song("  lead: D6 1/1"),
   "/repo/songs/b.fumx": song("  lead: C4 1/2, D6 1/2"),
 };
 
+/**
+ * Path whose read fails as not UTF-8.
+ * @hime5 fumx.test.lint.not-utf8-path
+ */
 const NOT_UTF8 = "/repo/bytes.fumx";
 
+/** Fake reader that serves the fake songs and fails for unknown or non-UTF-8 paths. */
 const readFile = (path: string): Effect.Effect<string, LintError | NotUtf8Error> => {
   if (path === NOT_UTF8) {
     return Effect.fail(NotUtf8Error.make({ path }));
@@ -177,6 +198,7 @@ const readFile = (path: string): Effect.Effect<string, LintError | NotUtf8Error>
   );
 };
 
+/** Lints songs under the fake root and prints each finding as a line. */
 const formattedIn = (files: readonly string[]): Effect.Effect<readonly string[], LintError> =>
   pipe(lint({ root: "/repo", files, read: readFile, config: CONFIG }), Effect.map(Arr.map(format)));
 

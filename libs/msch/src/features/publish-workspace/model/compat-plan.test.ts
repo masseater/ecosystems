@@ -5,6 +5,7 @@ import { expect } from "vite-plus/test";
 
 import { isChecked } from "./compat-plan.ts";
 
+/** Creates a temporary workspace directory holding the given package manifest. */
 const workspaceWith = Effect.fn("workspaceWith")(function* workspaceWith(manifest: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

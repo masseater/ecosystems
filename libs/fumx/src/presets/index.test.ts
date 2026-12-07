@@ -8,8 +8,17 @@ import { lintText } from "#/run-lint.ts";
 
 import { classical, harmony, pop, recommended } from "./index.ts";
 
+/**
+ * Made-up file name the preset tests lint their songs under, which appears in every formatted
+ * finding.
+ * @hime5 fumx.test.presets-index.path
+ */
 const PATH = "/song.fumx";
 
+/**
+ * Wraps the given bars in a song header with a lead, a pad and a bass track, so a test writes only
+ * its bars.
+ */
 const song = (bars: string): string => `song "test"
 
 instrument keys sample "keys.flac" root C4
@@ -21,15 +30,22 @@ track bass instrument keys role bass
 ${bars}
 `;
 
+/** Lints a song with a config and keeps only the rule id of each finding. */
 const rulesOf = (text: string, config: LintConfig): Effect.Effect<readonly string[], LintError> =>
   pipe(
     lintText({ path: PATH, text, config }),
     Effect.map(Arr.map((diagnostic) => diagnostic.rule)),
   );
 
+/** Lints a song with a config and formats each finding as the one line a user would see. */
 const linesOf = (text: string, config: LintConfig): Effect.Effect<readonly string[], LintError> =>
   pipe(lintText({ path: PATH, text, config }), Effect.map(Arr.map(format)));
 
+/**
+ * Two-bar song of a plain I-V progression in range and in key, which the recommended and classical
+ * presets must leave alone.
+ * @hime5 fumx.test.presets-index.clean-song
+ */
 const CLEAN = song(`bar meter 4/4 tempo 120bpm {
   lead: E4 1/4, D4 1/4, C4 1/2
   pad:  [C3 E3 G3] 1/1

@@ -6,8 +6,17 @@ import { expect } from "vite-plus/test";
 
 import { checkTestedVerify } from "./tested-verify.ts";
 
+/**
+ * pnpm workspace manifest of the fixture, declaring the libs directory as workspaces.
+ * @hime5 msch.test.tested-verify.workspace-manifest
+ */
 const WORKSPACE = "packages:\n  - libs/*\n";
 
+/**
+ * Checks that verify reaching the test task or a cargo test command is reported, while tests kept
+ * under test are not.
+ * @hime5 msch.test.tested-verify.reports-verify-that-runs-tests
+ */
 const reportsVerifyThatRunsTests = Effect.gen(function* reportsVerifyThatRunsTests() {
   const root = yield* gitRepositoryWith({
     "pnpm-workspace.yaml": WORKSPACE,

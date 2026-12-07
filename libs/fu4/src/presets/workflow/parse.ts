@@ -12,6 +12,10 @@ import { parseConcurrency, parseDefaults, parseEnv, parsePermissions } from "./s
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Top-level keys a workflow file may have, listed in the error for an unknown key.
+ * @hime5 fu4.workflow.parse.workflow-keys
+ */
 const WORKFLOW_KEYS = [
   "name",
   "run-name",
@@ -22,10 +26,20 @@ const WORKFLOW_KEYS = [
   "concurrency",
   "jobs",
 ];
+
+/**
+ * Line and column of the error reported for an empty workflow file.
+ * @hime5 fu4.workflow.parse.first
+ */
 const FIRST = 1;
 
+/**
+ * Workflow with nothing in it, the starting point of parsing and the result for an empty file.
+ * @hime5 fu4.workflow.parse.empty-workflow
+ */
 export const EMPTY_WORKFLOW: Workflow = {};
 
+/** Reads every top-level section of a workflow and reports the required ones that are missing. */
 const parseRoot =
   (sink: Sink) =>
   (root: YamlNode): Workflow => {
@@ -60,6 +74,9 @@ const parseRoot =
     return workflow;
   };
 
+/**
+ * Reads a workflow file, reporting its YAML errors, and gives nothing when it could not be parsed.
+ */
 export const parseWorkflow =
   (sink: Sink) =>
   (source: Source): Option.Option<Workflow> => {

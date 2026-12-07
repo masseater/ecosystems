@@ -6,11 +6,16 @@ import type { Parser, Unit } from "./parser.ts";
 import { DEFAULT_PARSERS } from "./parsers.ts";
 import { plainParser, segmenterOf, sentencesOf } from "./segment.ts";
 
+/** Names the format the default parsers detect for a text, or plain when none accepts it. */
 const detectedFormatOf = (text: string): string =>
   Arr.findFirst(DEFAULT_PARSERS, (parser) => parser.accepts(text)).pipe(
     Option.getOrElse(() => plainParser),
   ).format;
 
+/**
+ * Splits a text into sentences and returns the text of each, so cases compare strings rather than
+ * offsets.
+ */
 const textsOf = (text: string): readonly string[] =>
   pipe(
     sentencesOf({ text }),
@@ -82,12 +87,29 @@ test("reads a script line by line", () => {
   ).toStrictEqual(["{", '"name": "商品",', '"description": "AI への指示"', "}"]);
 });
 
+/**
+ * Matches a fenced Markdown code block and captures its language and body.
+ * @hime5 injection-bisect.test.segment.fence-pattern
+ */
 const FENCE = /^```(?<language>\w*)\n(?<body>[\s\S]*?)^```$/gmu;
 
+/**
+ * Size of the start and end groups the fence edges are chunked into to form prose spans.
+ * @hime5 injection-bisect.test.segment.edge-pair
+ */
 const PAIR = 2;
 
+/**
+ * Offset of the start of the text, used as the first edge and as a fallback index.
+ * @hime5 injection-bisect.test.segment.text-start
+ */
 const TEXT_START = 0;
 
+/**
+ * A Markdown parser that hands each fenced code block to the parser for its language, checking
+ * nested segmentation.
+ * @hime5 injection-bisect.test.segment.fence-parser
+ */
 const fenceParser: Parser = {
   format: "markdown",
   extensions: [],

@@ -7,11 +7,29 @@ import type { InvalidGlob } from "#/presets/glob/index.ts";
 import type { Event, EventFilter, WebhookEvent } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/**
+ * Pointer to GitHub's filter pattern cheat sheet appended to every glob error.
+ * @hime5 fu4.check-glob.note
+ */
 const NOTE =
   "note: filter pattern syntax is explained at https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#filter-pattern-cheat-sheet";
+
+/**
+ * Correction from a one-based error column to an offset within the text.
+ * @hime5 fu4.check-glob.next
+ */
 const NEXT = 1;
+
+/**
+ * Error column meaning the glob error has no position inside the pattern, and the length of an
+ * empty pattern.
+ * @hime5 fu4.check-glob.none
+ */
 const NONE = 0;
 
+/**
+ * Offset from the start of a filter value to where its glob error is, counting an opening quote.
+ */
 const shiftOf = (text: Text, error: InvalidGlob): number => {
   const quote = Number(text.quoted);
   if (error.column === NONE) {
@@ -20,6 +38,7 @@ const shiftOf = (text: Text, error: InvalidGlob): number => {
   return quote + error.column - NEXT;
 };
 
+/** Reports each glob error of a filter value at its position in the workflow file. */
 const reportErrors =
   (fail: Fail) =>
   (errors: readonly InvalidGlob[], text: Text): void => {
@@ -31,6 +50,7 @@ const reportErrors =
     }
   };
 
+/** Non-empty values of an optional event filter. */
 const nonEmpty = (filter: EventFilter | undefined): readonly Text[] =>
   pipe(
     Option.fromNullishOr(filter),
@@ -38,6 +58,7 @@ const nonEmpty = (filter: EventFilter | undefined): readonly Text[] =>
     Arr.filter((value) => value.value.length > NONE),
   );
 
+/** Validates a branch or tag pattern, skipping an empty one. */
 const checkRef =
   (fail: Fail) =>
   (text: Text): void => {
@@ -46,6 +67,7 @@ const checkRef =
     }
   };
 
+/** Validates the branch, tag and path filters of a webhook trigger. */
 const checkWebhook =
   (fail: Fail) =>
   (event: WebhookEvent): void => {
@@ -59,6 +81,9 @@ const checkWebhook =
     }
   };
 
+/**
+ * Validates the patterns of image_version triggers and webhook filters, ignoring other triggers.
+ */
 const checkEvent =
   (fail: Fail) =>
   (event: Event): void => {
@@ -73,6 +98,10 @@ const checkEvent =
     }
   };
 
+/**
+ * Actionlint check that reports invalid branch, tag and path filter patterns.
+ * @hime5 fu4.check-glob.rule
+ */
 export const glob = workflowRule({
   description: "Reports invalid branch, tag and path filter patterns",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-glob-pattern",

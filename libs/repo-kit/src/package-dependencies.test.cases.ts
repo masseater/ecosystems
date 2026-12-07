@@ -7,13 +7,19 @@ import { directoryWith } from "#/repository-fixtures.ts";
 import { manifestText } from "./manifest.test.support.ts";
 import { dependencyEntries } from "./package-dependencies.ts";
 
+/**
+ * Dependency entry with its declarations path relative to the package directory, so expectations do
+ * not depend on the temporary directory.
+ */
 interface RelativeEntry {
   readonly specifier: string;
   readonly declarationsPath: string;
 }
 
+/** Writes manifest objects as package.json text for the fixtures. */
 const manifest = manifestText;
 
+/** Reads the dependency entries of a package with paths made relative to it. */
 const relativeEntries = (
   packageDirectory: string,
 ): Effect.Effect<readonly RelativeEntry[], never, RepositoryFiles> =>
@@ -29,8 +35,16 @@ const relativeEntries = (
     ),
   );
 
+/**
+ * Contents of a declaration file whose existence alone matters to the cases.
+ * @hime5 repo-kit.test.package-dependencies-cases.empty-declarations
+ */
 const EMPTY_DECLARATIONS = "";
 
+/**
+ * Checks that the types condition of the root export points at the dependency's declarations.
+ * @hime5 repo-kit.test.package-dependencies-cases.reads-root-types-condition
+ */
 export const readsTheRootTypesConditionOfAnExportMap = Effect.gen(
   function* readsTheRootTypesConditionOfAnExportMap() {
     const manifestText1 = yield* manifest({ dependencies: { oxlint: "1.0.0" } });
@@ -50,6 +64,11 @@ export const readsTheRootTypesConditionOfAnExportMap = Effect.gen(
   },
 );
 
+/**
+ * Checks that exports written as a single path count as the root entry and lead to its
+ * declarations.
+ * @hime5 repo-kit.test.package-dependencies-cases.reads-single-path-exports
+ */
 export const readsAnExportMapSpelledAsOnePathAsTheRoo = Effect.gen(
   function* readsAnExportMapSpelledAsOnePathAsTheRoo() {
     const manifestText3 = yield* manifest({ dependencies: { oxlint: "1.0.0" } });
@@ -67,6 +86,11 @@ export const readsAnExportMapSpelledAsOnePathAsTheRoo = Effect.gen(
   },
 );
 
+/**
+ * Checks that conditions written directly under exports, without a subpath, are read as the root
+ * entry.
+ * @hime5 repo-kit.test.package-dependencies-cases.reads-conditions-without-subpath
+ */
 export const readsConditionsWrittenWithoutASubpathAsT = Effect.gen(
   function* readsConditionsWrittenWithoutASubpathAsT() {
     const manifestText5 = yield* manifest({ dependencies: { oxlint: "1.0.0" } });
@@ -86,6 +110,11 @@ export const readsConditionsWrittenWithoutASubpathAsT = Effect.gen(
   },
 );
 
+/**
+ * Checks that every exported subpath with declarations becomes an entry while wildcard patterns and
+ * package.json are left out.
+ * @hime5 repo-kit.test.package-dependencies-cases.reads-every-subpath
+ */
 export const readsEveryPublishedSubpathAndLeavesWildc = Effect.gen(
   function* readsEveryPublishedSubpathAndLeavesWildc() {
     const manifestText7 = yield* manifest({ dependencies: { effect: "4.0.0" } });
@@ -115,6 +144,10 @@ export const readsEveryPublishedSubpathAndLeavesWildc = Effect.gen(
   },
 );
 
+/**
+ * Checks that the types field supplies the root declarations when the export map has no root entry.
+ * @hime5 repo-kit.test.package-dependencies-cases.types-field-names-root
+ */
 export const letsTheTypesFieldNameTheRootWhenTheExpor = Effect.gen(
   function* letsTheTypesFieldNameTheRootWhenTheExpor() {
     const manifestText9 = yield* manifest({ dependencies: { oxlint: "1.0.0" } });
@@ -137,6 +170,11 @@ export const letsTheTypesFieldNameTheRootWhenTheExpor = Effect.gen(
   },
 );
 
+/**
+ * Checks that the types or typings field decides when the export map gives no declarations for the
+ * root.
+ * @hime5 repo-kit.test.package-dependencies-cases.types-field-decides
+ */
 export const letsTheTypesFieldDecideWhenTheExportMapN = Effect.gen(
   function* letsTheTypesFieldDecideWhenTheExportMapN() {
     const manifestText11 = yield* manifest({ dependencies: { oxlint: "1.0.0", vite: "1.0.0" } });
@@ -160,6 +198,10 @@ export const letsTheTypesFieldDecideWhenTheExportMapN = Effect.gen(
   },
 );
 
+/**
+ * Checks that a types condition nested under another condition such as import is found.
+ * @hime5 repo-kit.test.package-dependencies-cases.finds-nested-types-condition
+ */
 export const findsATypesConditionNestedUnderAnotherCo = Effect.gen(
   function* findsATypesConditionNestedUnderAnotherCo() {
     const manifestText13 = yield* manifest({ dependencies: { oxlint: "1.0.0" } });
@@ -181,6 +223,10 @@ export const findsATypesConditionNestedUnderAnotherCo = Effect.gen(
   },
 );
 
+/**
+ * Checks that a main entry without declarations of its own leads to the declaration file beside it.
+ * @hime5 repo-kit.test.package-dependencies-cases.main-entry-declarations
+ */
 export const pointsARuntimeOnlyMainEntryAtTheDeclarat = Effect.gen(
   function* pointsARuntimeOnlyMainEntryAtTheDeclarat() {
     const manifestText15 = yield* manifest({ dependencies: { nested: "1.0.0" } });
@@ -198,6 +244,10 @@ export const pointsARuntimeOnlyMainEntryAtTheDeclarat = Effect.gen(
   },
 );
 
+/**
+ * Checks that development and peer dependencies are read like runtime dependencies.
+ * @hime5 repo-kit.test.package-dependencies-cases.reads-dev-and-peer
+ */
 export const readsDevelopmentAndPeerDependenciesTheSa = Effect.gen(
   function* readsDevelopmentAndPeerDependenciesTheSa() {
     const manifestText17 = yield* manifest({
@@ -222,6 +272,10 @@ export const readsDevelopmentAndPeerDependenciesTheSa = Effect.gen(
   },
 );
 
+/**
+ * Checks that workspace dependencies are skipped, since the repository resolves them itself.
+ * @hime5 repo-kit.test.package-dependencies-cases.skips-workspace-dependencies
+ */
 export const leavesWorkspaceDependenciesToTheReposito = Effect.gen(
   function* leavesWorkspaceDependenciesToTheReposito() {
     const manifestText20 = yield* manifest({ dependencies: { "@repo/shared": "workspace:*" } });
@@ -237,6 +291,10 @@ export const leavesWorkspaceDependenciesToTheReposito = Effect.gen(
   },
 );
 
+/**
+ * Checks that dependencies without declarations or missing from node_modules give no entry.
+ * @hime5 repo-kit.test.package-dependencies-cases.skips-untyped-and-absent
+ */
 export const skipsPackagesThatShipNoDeclarationsOrAre = Effect.gen(
   function* skipsPackagesThatShipNoDeclarationsOrAre() {
     const manifestText22 = yield* manifest({
@@ -258,6 +316,10 @@ export const skipsPackagesThatShipNoDeclarationsOrAre = Effect.gen(
   },
 );
 
+/**
+ * Checks that entries come out in alphabetical order of the package names.
+ * @hime5 repo-kit.test.package-dependencies-cases.sorts-by-package-name
+ */
 export const sortsEntriesByPackageName = Effect.gen(function* sortsEntriesByPackageName() {
   const manifestText25 = yield* manifest({
     dependencies: { zod: "1.0.0", alpha: "1.0.0", mid: "1.0.0" },
@@ -284,6 +346,10 @@ export const sortsEntriesByPackageName = Effect.gen(function* sortsEntriesByPack
   ).toStrictEqual(["alpha", "mid", "zod"]);
 });
 
+/**
+ * Checks that a package without dependencies or without a manifest yields no entries.
+ * @hime5 repo-kit.test.package-dependencies-cases.empty-without-dependencies
+ */
 export const hasNothingToOfferWithoutDependenciesOrWi = Effect.gen(
   function* hasNothingToOfferWithoutDependenciesOrWi() {
     const manifestText29 = yield* manifest({ name: "x" });

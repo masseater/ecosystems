@@ -8,6 +8,9 @@ import { failWhenAny, reportProblems } from "#/shared/lib/output.ts";
 
 import { checkWithAgents } from "./model/check-with-agents.ts";
 
+/**
+ * Runs the agent swarm on the current repository, prints what it found and fails when anything was.
+ */
 const agents = Effect.fn("agents")(function* investigating(input: {
   readonly stateDirectory: string;
 }) {
@@ -22,7 +25,12 @@ const agents = Effect.fn("agents")(function* investigating(input: {
   return yield* failWhenAny(problems.length);
 });
 
-/** @internal */
+/**
+ * CLI command that has agents look for problems the rules and history miss, resuming from saved
+ * steps.
+ * @internal
+ * @hime5 msch.agents-command.agents-command
+ */
 export const agentsCommand = Command.make(
   "agents",
   {

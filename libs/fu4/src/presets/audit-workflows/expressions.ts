@@ -8,30 +8,70 @@ import { offsetInsideComment, queryPretty } from "#/presets/yamlpath/index.ts";
 
 import { displayEnv } from "./common.ts";
 
+/**
+ * Opening fence of a GitHub Actions expression.
+ * @hime5 fu4.expressions.open-fence
+ */
 const OPEN = "${{";
+
+/**
+ * Closing fence of a GitHub Actions expression.
+ * @hime5 fu4.expressions.close-fence
+ */
 const CLOSE = "}}";
+
+/**
+ * Quote that starts and ends a string literal in an expression, inside which braces do not close
+ * the fence.
+ * @hime5 fu4.expressions.string-quote
+ */
 const QUOTE = "'";
+
+/**
+ * Character that, doubled outside a string, ends an expression fence.
+ * @hime5 fu4.expressions.closing-brace
+ */
 const BRACE = "}";
+
+/**
+ * Offset where scanning a text for fenced expressions begins.
+ * @hime5 fu4.expressions.scan-start
+ */
 const START = 0;
+
+/**
+ * Step from one character to the following one while scanning.
+ * @hime5 fu4.expressions.scan-step
+ */
 const NEXT = 1;
+
+/**
+ * Position in a default environment variable entry of the flag saying whether its value is fixed by
+ * the runner.
+ * @hime5 fu4.expressions.static-flag-index
+ */
 const STATIC_FLAG = 2;
 
+/** Expression text taken from a document and whether it still carries its fences. */
 export interface Extracted {
   readonly raw: string;
   readonly fenced: boolean;
 }
 
+/** Fenced expression found in a text with its start and end offsets. */
 export interface FencedAt {
   readonly expr: Extracted;
   readonly start: number;
   readonly end: number;
 }
 
+/** Wraps raw expression text, noting whether it is wrapped in fences. */
 export const extracted = (raw: string): Extracted => ({
   raw,
   fenced: Str.startsWith(OPEN)(raw) && Str.endsWith(CLOSE)(raw),
 });
 
+/** Strips the fences from an expression so its inner text can be parsed. */
 export const asBare = (expr: Extracted): string => {
   if (!expr.fenced) {
     return expr.raw;
@@ -39,16 +79,19 @@ export const asBare = (expr: Extracted): string => {
   return Str.slice(OPEN.length, expr.raw.length - CLOSE.length)(expr.raw);
 };
 
+/** Parses an expression after stripping any fences, or gives nothing when it is not valid. */
 export const parseBare = (raw: string): Option.Option<Spanned> => {
   const bare = asBare(extracted(raw));
   return Result.getSuccess(parseExpression(bare));
 };
 
+/** Reads the single character at an index of a text. */
 const charAt =
   (view: string) =>
   (index: number): string =>
     Str.slice(index, index + NEXT)(view);
 
+/** Finds where an expression fence closes, skipping braces inside string literals. */
 const closingOf =
   (view: string) =>
   (index: number, inString: boolean): Option.Option<number> => {
@@ -65,6 +108,10 @@ const closingOf =
     return closingOf(view)(index + NEXT, inString);
   };
 
+/**
+ * Builds the fenced expression that starts at an index, shifted by the offset the text was sliced
+ * at.
+ */
 const fencedAt =
   (view: string, offset: number) =>
   (start: number): Option.Option<FencedAt> =>
@@ -77,6 +124,7 @@ const fencedAt =
       })),
     );
 
+/** Finds the first fenced expression at or after an offset in a text. */
 export const extractFenced =
   (text: string) =>
   (offset: number): Option.Option<FencedAt> => {
@@ -84,6 +132,9 @@ export const extractFenced =
     return pipe(view, Str.indexOf(OPEN), Option.flatMap(fencedAt(view, offset)));
   };
 
+/**
+ * Moves a found expression's offsets by a bias, to map a slice's positions back onto the full text.
+ */
 const shifted =
   (bias: number) =>
   (fenced: FencedAt): FencedAt => ({
@@ -92,6 +143,7 @@ const shifted =
     end: fenced.end + bias,
   });
 
+/** Finds every fenced expression in a text, in order. */
 export const extractAllFenced = (text: string): readonly FencedAt[] =>
   Option.match(extractFenced(text)(START), {
     onNone: () => [],
@@ -106,12 +158,14 @@ export const extractAllFenced = (text: string): readonly FencedAt[] =>
     },
   });
 
+/** Text of a YAML node with its offsets in the document. */
 interface Feature {
   readonly text: string;
   readonly start: number;
   readonly end: number;
 }
 
+/** Finds the fenced expressions in a node's text, skipping any that sit inside a YAML comment. */
 const fencedInFeature =
   (document: Document, feature: Feature) =>
   (offset: number): readonly FencedAt[] =>
@@ -129,11 +183,17 @@ const fencedInFeature =
       },
     });
 
+/** Finds the fenced expressions in the node a YAML route points at. */
 export const fencedInRoute =
   (document: Document) =>
   (route: Route): readonly FencedAt[] =>
     fencedInFeature(document, Result.getOrThrow(queryPretty(document)(route)))(START);
 
+/**
+ * Variables the runner sets for every job, with the context that mirrors each and whether its value
+ * is fixed rather than controlled by the triggering event.
+ * @hime5 fu4.expressions.default-environment-variables
+ */
 export const DEFAULT_ENVIRONMENT_VARIABLES: readonly (readonly [
   string,
   Option.Option<string>,
@@ -183,6 +243,10 @@ export const DEFAULT_ENVIRONMENT_VARIABLES: readonly (readonly [
   ["RUNNER_TOOL_CACHE", Option.some("runner.tool_cache"), true],
 ];
 
+/**
+ * Tells whether an env block defines a variable without any expression, or nothing when it does not
+ * define it.
+ */
 const staticIn =
   (name: string) =>
   (env: LoE<ReadonlyMap<string, EnvValue>>): Option.Option<boolean> => {
@@ -195,6 +259,9 @@ const staticIn =
     );
   };
 
+/**
+ * Tells whether the nearest env block that defines a variable gives it a value free of expressions.
+ */
 const envLookup =
   (envs: readonly LoE<ReadonlyMap<string, EnvValue>>[]) =>
   (name: string): boolean =>
@@ -204,6 +271,10 @@ const envLookup =
       Option.getOrElse(() => false),
     );
 
+/**
+ * Tells whether an env context reference resolves to a value an attacker cannot influence, using
+ * runner defaults and then the env blocks in scope.
+ */
 export const envIsStatic =
   (context: ContextExpr) =>
   (envs: readonly LoE<ReadonlyMap<string, EnvValue>>[]): boolean =>

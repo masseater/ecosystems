@@ -8,14 +8,21 @@ import { expandDirectories } from "#/expand-directories.ts";
 import { readBooks } from "#/read-book/index.ts";
 import { writeSite } from "#/write-site/index.ts";
 
+/**
+ * Package directory used when none is given, so running the command inside a package builds its
+ * book.
+ * @hime5 intent-book.cli.current-directory
+ */
 const CURRENT_DIRECTORY = ".";
 
+/** Gives the package directories to read, defaulting to the current one. */
 const directoriesOf = (given: readonly string[]): readonly string[] =>
   Bool.match(Arr.isReadonlyArrayEmpty(given), {
     onTrue: () => [CURRENT_DIRECTORY],
     onFalse: () => given,
   });
 
+/** Reads the skills of each package, builds the site pages and writes them to the output folder. */
 const build = Effect.fn("build")(function* build(input: {
   readonly directories: readonly string[];
   readonly out: string;
@@ -38,6 +45,11 @@ const build = Effect.fn("build")(function* build(input: {
   yield* Console.log(`${books.length} package(s), ${files.length} files -> ${input.out}`);
 });
 
+/**
+ * intent-book command line: package directories or globs, the output folder and whether to write a
+ * landing page.
+ * @hime5 intent-book.cli.command
+ */
 const command = Command.make(
   "intent-book",
   {
@@ -67,7 +79,10 @@ const command = Command.make(
     }),
 );
 
-/** @internal */
+/**
+ * Runs the intent-book command line as the process entry point.
+ * @internal
+ */
 export const runCli = (): void => {
   command.pipe(Command.run({ version: manifest.version }), runMain("intent-book"));
 };

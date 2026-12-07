@@ -6,6 +6,10 @@ import { expect } from "vite-plus/test";
 
 import { checkCrates } from "./crates.ts";
 
+/**
+ * Checks that a Cargo workspace listing a missing member yields no findings instead of failing.
+ * @hime5 msch.test.crates.survives-missing-member
+ */
 const survivesMissingMember = Effect.gen(function* survivesMissingMember() {
   const root = yield* gitRepositoryWith({
     "Cargo.toml": '[workspace]\nmembers = ["crates/gone"]\n',
@@ -17,6 +21,10 @@ const survivesMissingMember = Effect.gen(function* survivesMissingMember() {
   expect(problems).toStrictEqual([]);
 });
 
+/**
+ * Checks that a crate installed under node_modules is left to the package that publishes it.
+ * @hime5 msch.test.crates.skips-installed-crate
+ */
 const skipsInstalledCrate = Effect.gen(function* skipsInstalledCrate() {
   const root = yield* gitRepositoryWith({
     "Cargo.toml": '[workspace]\nmembers = ["apps/app/src-tauri"]\nresolver = "3"\n',

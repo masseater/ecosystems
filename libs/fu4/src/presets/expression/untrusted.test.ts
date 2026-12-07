@@ -7,6 +7,7 @@ import { parse } from "./parser.ts";
 import { untrusted } from "./untrusted.ts";
 import type { Untrusted } from "./untrusted.ts";
 
+/** Gives the operands of comparison, logical and call expressions. */
 const operandsOf = (expr: Expr): readonly Expr[] => {
   if (expr.type === "compare" || expr.type === "logical") {
     return [expr.left, expr.right];
@@ -17,6 +18,7 @@ const operandsOf = (expr: Expr): readonly Expr[] => {
   return [];
 };
 
+/** Gives every sub-expression of an expression node. */
 const childrenOf = (expr: Expr): readonly Expr[] => {
   if (expr.type === "object-deref" || expr.type === "array-deref") {
     return [expr.receiver];
@@ -30,6 +32,7 @@ const childrenOf = (expr: Expr): readonly Expr[] => {
   return operandsOf(expr);
 };
 
+/** Feeds an expression tree to the checker depth first, entering and leaving each node. */
 const walk =
   (checker: Untrusted) =>
   (expr: Expr): void => {
@@ -40,6 +43,7 @@ const walk =
     checker.leave(expr);
   };
 
+/** Parses a workflow expression and returns the untrusted-input messages the checker reports. */
 const errorsOf = (src: string): readonly string[] => {
   const checker = untrusted();
   parse(src).result.pipe(Result.getOrThrow, walk(checker));

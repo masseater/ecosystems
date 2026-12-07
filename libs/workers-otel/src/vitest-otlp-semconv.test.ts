@@ -4,19 +4,39 @@ import { Effect, ManagedRuntime, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
+/**
+ * Node runtime that spawns the fixture test runs, disposed after all tests.
+ * @hime5 workers-otel.test.vitest-otlp-semconv.services
+ */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
+/**
+ * Exit code of a fixture run whose telemetry conforms to the semantic conventions.
+ * @hime5 workers-otel.test.vitest-otlp-semconv.success
+ */
 const SUCCESS = 0;
+
+/**
+ * Exit code of a fixture run that the semantic convention check fails.
+ * @hime5 workers-otel.test.vitest-otlp-semconv.failure
+ */
 const FAILURE = 1;
+
+/**
+ * Time allowed for a nested Vitest run, which starts Weaver and can take minutes.
+ * @hime5 workers-otel.test.vitest-otlp-semconv.fixture-timeout
+ */
 const FIXTURE_TIMEOUT_MILLIS = 180_000;
 
+/** Exit code and combined output of one nested fixture test run. */
 interface Run {
   readonly exitCode: number;
   readonly output: string;
 }
 
+/** Runs the semconv fixture suite filtered to one test and collects its exit code and output. */
 const runFixture = (
   fixture: string,
 ): Effect.Effect<

@@ -12,8 +12,14 @@ import type {
 import { anyScalar, required, sequence, string, struct } from "./decode.ts";
 import type { Decoder } from "./decode.ts";
 
+/**
+ * Repository names in a pre-commit config that refer to built-in hook sources instead of a remote
+ * repository.
+ * @hime5 fu4.pre-commit-decode.special-repos
+ */
 const SPECIAL = new Set(["local", "meta", "builtin"]);
 
+/** Builds a decoder for a list that must hold at least one item. */
 const nonEmpty =
   <Value>(item: Decoder<Value>): Decoder<readonly Value[]> =>
   (node) =>
@@ -25,8 +31,10 @@ const nonEmpty =
       ),
     );
 
+/** Reads one hook entry of a repository, which must give its id. */
 const hook = struct((fields) => required("id")(string)(fields));
 
+/** Parses a repository address as a URL, keeping the parts the audit needs. */
 const parseUrl = (text: string): Result.Result<RemoteUrl, string> =>
   Result.try({
     try: (): RemoteUrl => {
@@ -36,8 +44,10 @@ const parseUrl = (text: string): Result.Result<RemoteUrl, string> =>
     catch: () => `invalid URL: ${text}`,
   });
 
+/** Message for a repository address in SCP form that is malformed. */
 const invalidScp = (raw: string): string => `invalid SCP Git target: ${raw}`;
 
+/** Strips the user part of an SCP-style Git address, rejecting an empty user or host. */
 const scpRest = (raw: string): Result.Result<string, string> =>
   Option.match(splitOnce(raw, "@"), {
     onNone: () => Result.succeed(raw),
@@ -49,6 +59,7 @@ const scpRest = (raw: string): Result.Result<string, string> =>
       ),
   });
 
+/** Reads an SCP-style Git address into its host and path. */
 const scpOf = (raw: string): Result.Result<RemoteTarget, string> =>
   Result.flatMap(scpRest(raw), (rest) =>
     pipe(
@@ -59,6 +70,7 @@ const scpOf = (raw: string): Result.Result<RemoteTarget, string> =>
     ),
   );
 
+/** Reads a repository address as a URL, an SCP address or a local path. */
 const targetOf = (text: string): Result.Result<RemoteTarget, string> =>
   Result.match(parseUrl(text), {
     onSuccess: (url) => Result.succeed<RemoteTarget>({ type: "url", url }),
@@ -72,6 +84,7 @@ const targetOf = (text: string): Result.Result<RemoteTarget, string> =>
       ),
   });
 
+/** Reads one repos entry, either a special source or a remote repository with its rev and hooks. */
 const repo: Decoder<RepoModel> = struct((fields) =>
   Result.flatMap(required("repo")(string)(fields), (name): Result.Result<RepoModel, string> => {
     if (SPECIAL.has(name)) {
@@ -86,10 +99,12 @@ const repo: Decoder<RepoModel> = struct((fields) =>
   }),
 );
 
+/** Reads a pre-commit config file into the model the audit checks. */
 export const decodePreCommitConfig: Decoder<PreCommitConfigModel> = struct((fields) =>
   Result.map(required("repos")(nonEmpty(repo))(fields), (repos) => ({ repos })),
 );
 
+/** Reads one hook a hooks manifest defines, which must give its id, name, entry and language. */
 const hookDefinition = struct((fields) =>
   Result.gen(function* decode() {
     const id = yield* required("id")(anyScalar)(fields);
@@ -100,5 +115,6 @@ const hookDefinition = struct((fields) =>
   }),
 );
 
+/** Reads a pre-commit hooks manifest into the hooks it defines. */
 export const decodePreCommitHooks: Decoder<PreCommitHooksModel> = (node) =>
   Result.map(nonEmpty(hookDefinition)(node), (hooks) => ({ hooks }));

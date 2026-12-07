@@ -8,10 +8,32 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { noTaigendome } from "./no-taigendome.ts";
 
+/**
+ * Default file path that makes textlint parse a sample as Markdown.
+ * @hime5 textlint-rule-preset-ja.test.no-taigendome.markdown
+ */
 const MARKDOWN = "doc.md";
+
+/**
+ * File path that makes textlint parse a sample as a TSX slide.
+ * @hime5 textlint-rule-preset-ja.test.no-taigendome.slide
+ */
 const SLIDE = "slide.tsx";
+
+/**
+ * Plugin id of the built-in Markdown processor that the test extends to slides.
+ * @hime5 textlint-rule-preset-ja.test.no-taigendome.markdown-plugin
+ */
 const MARKDOWN_PLUGIN = "@textlint/textlint-plugin-markdown";
+
+/**
+ * Line where the flagged sentence of the second paragraph starts, used to check the reported
+ * position.
+ * @hime5 textlint-rule-preset-ja.test.no-taigendome.second-paragraph-line
+ */
 const SECOND_PARAGRAPH_LINE = 3;
+
+/** Makes the Markdown processor also accept .tsx files so slide text is checked. */
 const readsSlides = (plugin: TextlintKernelPlugin): TextlintKernelPlugin => {
   if (plugin.pluginId !== MARKDOWN_PLUGIN) {
     return plugin;
@@ -19,11 +41,16 @@ const readsSlides = (plugin: TextlintKernelPlugin): TextlintKernelPlugin => {
   return { ...plugin, options: { extensions: [".tsx"] } };
 };
 
+/** Lists textlint's built-in processors with the Markdown one widened to slides. */
 const pluginsOf = (
   builtIn: Awaited<ReturnType<typeof loadBuiltinPlugins>>,
 ): readonly TextlintKernelPlugin[] =>
   pipe(builtIn.toKernelOptions().plugins ?? [], Arr.map(readsSlides));
 
+/**
+ * Textlint instance that runs only the noun-ending rule over Markdown and slides.
+ * @hime5 textlint-rule-preset-ja.test.no-taigendome.linter
+ */
 const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   createLinter({
     descriptor: new TextlintKernelDescriptor({
@@ -34,6 +61,7 @@ const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   }),
 );
 
+/** Lints a text as the given file and returns the reported messages. */
 const messagesOf = (
   text: string,
   filePath: string = MARKDOWN,
@@ -43,11 +71,14 @@ const messagesOf = (
     Effect.map((result) => result.messages),
   );
 
+/** Tells whether a message is the one about a short topic phrase. */
 const isTopicMessage = Str.includes("短い主題");
 
+/** Runs an Effect and applies the assertion to its result, so a test can return the promise. */
 const check = <Value>(found: Effect.Effect<Value>, assert: (value: Value) => void): Promise<void> =>
   Effect.runPromise(found.pipe(Effect.map(assert)));
 
+/** Lints a text and returns only the wording of each reported message. */
 const textsOf = (text: string, filePath?: string): Effect.Effect<readonly string[]> =>
   messagesOf(text, filePath).pipe(
     Effect.map((messages) =>

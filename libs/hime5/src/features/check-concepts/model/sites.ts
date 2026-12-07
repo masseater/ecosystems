@@ -40,12 +40,20 @@ import {
 import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, pipe } from "effect";
 
+/**
+ * A place in the code that spells out a finite set of values, with the values and the symbols it
+ * derives them from.
+ */
 export interface ValueSite {
   readonly node: Node;
   readonly values: readonly Value[];
   readonly sources: readonly TypeSymbol[];
 }
 
+/**
+ * Reads the finite values a symbol stands for, using its declared type for type declarations and
+ * its value type otherwise.
+ */
 const namedValuesOf =
   (checker: Checker) =>
   (symbol: TypeSymbol): Option.Option<readonly Value[]> => {
@@ -60,6 +68,10 @@ const namedValuesOf =
     return finiteValuesOf(checker)(checker.getTypeOfSymbol(symbol));
   };
 
+/**
+ * Tells whether the expected type at an expression already restricts it to finite values, in which
+ * case the expression only uses an existing set.
+ */
 const hasFiniteContext =
   (checker: Checker) =>
   (node: Expression): boolean =>
@@ -68,6 +80,10 @@ const hasFiniteContext =
       Option.isSome,
     );
 
+/**
+ * Recognizes an array element that refers to a value by name, looking through spreads, rather than
+ * writing it as a literal.
+ */
 const isNamedValue = (element: Expression): boolean => {
   if (isSpreadElement(element)) {
     return isNamedValue(element.expression);
@@ -79,12 +95,20 @@ const isNamedValue = (element: Expression): boolean => {
   );
 };
 
+/**
+ * Tells whether an array literal is built entirely from references, so it restates no literal
+ * values of its own.
+ */
 const namesEveryElement = (array: ArrayLiteralExpression): boolean =>
   pipe(
     array.elements,
     Arr.every((element) => isNamedValue(element)),
   );
 
+/**
+ * Reads the literal values an array literal or a schema call defines, unless its context already
+ * supplies them.
+ */
 const expressionValuesOf =
   (checker: Checker) =>
   (node: Expression): Option.Option<readonly Value[]> => {
@@ -100,6 +124,10 @@ const expressionValuesOf =
     return schemaTypeOf(checker)(type).pipe(Option.flatMap(literalUnionOf));
   };
 
+/**
+ * Tells whether a union of literals picks property names of another type argument, which makes it a
+ * key selection rather than a new value set.
+ */
 const selectsKeys =
   (checker: Checker) =>
   (node: UnionTypeNode, values: readonly Value[]): boolean => {
@@ -117,11 +145,24 @@ const selectsKeys =
     );
   };
 
+/**
+ * Position of the type argument that a conditional alias filters, so only the later arguments count
+ * as the filter.
+ * @hime5 hime5.sites.filtered-type
+ */
 const FILTERED_TYPE = 0;
 
+/**
+ * Recognizes a type alias whose body is a conditional type, the kind used to filter one union by
+ * another.
+ */
 const isConditionalAlias = (declaration: Node): boolean =>
   isTypeAliasDeclaration(declaration) && declaration.type.kind === SyntaxKind.ConditionalType;
 
+/**
+ * Tells whether a node is passed, directly or through its ancestors, as the filter argument of a
+ * conditional type alias.
+ */
 const filtersBy =
   (checker: Checker) =>
   (node: Node): boolean => {
@@ -138,6 +179,10 @@ const filtersBy =
     return filtering || (parent.kind !== SyntaxKind.SourceFile && filtersBy(checker)(parent));
   };
 
+/**
+ * Reads the literals of a union type node unless the union merely selects keys or filters another
+ * type.
+ */
 const unionValuesOf =
   (checker: Checker) =>
   (node: UnionTypeNode): Option.Option<readonly Value[]> =>
@@ -145,14 +190,23 @@ const unionValuesOf =
       Option.filter((values) => !selectsKeys(checker)(node, values) && !filtersBy(checker)(node)),
     );
 
+/**
+ * Recognizes the expressions that can define a value set: array literals and calls such as schema
+ * constructors.
+ */
 const isExpressionSite = (node: Node): node is ArrayLiteralExpression | CallExpression =>
   isArrayLiteralExpression(node) || isCallExpression(node);
 
+/** Reads the value set an array literal or call defines, ignoring every other kind of node. */
 const expressionSiteValuesOf =
   (checker: Checker) =>
   (node: Node): Option.Option<readonly Value[]> =>
     Option.liftPredicate(node, isExpressionSite).pipe(Option.flatMap(expressionValuesOf(checker)));
 
+/**
+ * Reads the finite values a node defines, whether it is a union type, an enum or a value
+ * expression.
+ */
 const siteValuesOf =
   (checker: Checker) =>
   (node: Node): Option.Option<readonly Value[]> => {
@@ -165,6 +219,10 @@ const siteValuesOf =
     return expressionSiteValuesOf(checker)(node);
   };
 
+/**
+ * Widens a type argument to its enclosing type reference, so the referenced generic counts as a
+ * source of the values.
+ */
 const derivationScopeOf = (node: Node): Node => {
   if (isTypeReferenceNode(node.parent)) {
     return node.parent;
@@ -172,6 +230,10 @@ const derivationScopeOf = (node: Node): Node => {
   return node;
 };
 
+/**
+ * Lists the symbols with finite values that a site refers to, which mark the site as derived from
+ * them.
+ */
 const sourcesOf =
   (checker: Checker) =>
   (node: Node): readonly TypeSymbol[] =>
@@ -180,6 +242,9 @@ const sourcesOf =
       Arr.filter((symbol) => Option.isSome(namedValuesOf(checker)(symbol))),
     );
 
+/**
+ * Collects the innermost value sites below a node, keeping nested sites in place of the outer one.
+ */
 export const sitesUnder =
   (checker: Checker) =>
   (node: Node): readonly ValueSite[] => {
@@ -196,6 +261,7 @@ export const sitesUnder =
     );
   };
 
+/** Collects every value site of the project that lies outside the owner declarations. */
 export const sitesOutside =
   (checker: Checker) =>
   (project: Project, outers: readonly Node[]): readonly ValueSite[] =>

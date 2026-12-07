@@ -14,10 +14,16 @@ import type {
 } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 
+/** Values each matrix variable can take, keyed by variable name. */
 type Rows = Readonly<Record<string, readonly RawValue[]>>;
 
+/**
+ * Combination count of an empty exclude section, which is skipped.
+ * @hime5 fu4.matrix.no-combinations
+ */
 const NONE = 0;
 
+/** Name of a matrix variable, or empty when the row has none. */
 const rowName = (row: MatrixRow): string =>
   pipe(
     Option.fromNullishOr(row.name),
@@ -25,6 +31,7 @@ const rowName = (row: MatrixRow): string =>
     Option.getOrElse(() => ""),
   );
 
+/** Reports each value listed twice in one matrix variable, pointing at the earlier copy. */
 const checkDuplicates =
   (fail: Fail) =>
   (row: MatrixRow): void => {
@@ -42,8 +49,13 @@ const checkDuplicates =
     }
   };
 
+/** Tells whether an optional field holds a value. */
 const isSet = (value: unknown): boolean => !Predicate.isUndefined(value);
 
+/**
+ * Tells whether a combination list or any combination in it comes from an expression, so its values
+ * are unknown.
+ */
 const hasExpression = (combinations: MatrixCombinations): boolean =>
   isSet(combinations.expression) ||
   pipe(
@@ -51,6 +63,7 @@ const hasExpression = (combinations: MatrixCombinations): boolean =>
     Arr.some((combination) => isSet(combination.expression)),
   );
 
+/** Adds a value to a matrix variable unless an equal value is already there. */
 const withValue = (rows: Rows, name: string, value: RawValue): Rows => {
   const row = Option.getOrElse(Rec.get(rows, name), (): readonly RawValue[] => []);
   if (pipe(row, Arr.some(rawEquals(value)))) {
@@ -59,6 +72,10 @@ const withValue = (rows: Rows, name: string, value: RawValue): Rows => {
   return Rec.set(rows, name, Arr.append(row, value));
 };
 
+/**
+ * Collects the values each matrix variable can take, from its rows and include entries, leaving out
+ * ignored variables.
+ */
 const knownRows = (matrix: Matrix, ignored: readonly string[]): Rows => {
   const declared = pipe(
     matrix.rows,
@@ -74,6 +91,9 @@ const knownRows = (matrix: Matrix, ignored: readonly string[]): Rows => {
   return rows;
 };
 
+/**
+ * Reports an exclude entry naming a variable the matrix lacks or a value no combination can match.
+ */
 const checkAssign =
   (fail: Fail, rows: Rows) =>
   (key: string, assign: MatrixAssign): void => {
@@ -98,13 +118,19 @@ const checkAssign =
     }
   };
 
+/** Tells whether a matrix has neither rows nor include entries, so nothing can be excluded. */
 const isEmptyMatrix = (matrix: Matrix): boolean =>
   Rec.isEmptyRecord(matrix.rows) && Arr.isReadonlyArrayEmpty(includedOf(matrix));
 
+/**
+ * Tells whether an exclude section cannot be checked, being empty or facing include entries built
+ * from expressions.
+ */
 const isSkipped = (matrix: Matrix, exclude: MatrixCombinations): boolean =>
   exclude.combinations.length === NONE ||
   Option.exists(Option.fromNullishOr(matrix.include), hasExpression);
 
+/** Lists the matrix variables whose values come from expressions and so cannot be checked. */
 const ignoredOf = (matrix: Matrix): readonly string[] =>
   pipe(
     Rec.toEntries(matrix.rows),
@@ -112,6 +138,10 @@ const ignoredOf = (matrix: Matrix): readonly string[] =>
     Arr.map(([name]) => name),
   );
 
+/**
+ * Reports exclude entries that match no combination of a matrix, or an exclude section with no
+ * matrix to exclude from.
+ */
 const checkExclude =
   (fail: Fail) =>
   (matrix: Matrix, exclude: MatrixCombinations): void => {
@@ -134,6 +164,7 @@ const checkExclude =
     }
   };
 
+/** Reads the matrix of a strategy unless the whole matrix is an expression. */
 const matrixOf = (strategy: { readonly matrix?: Matrix } | undefined): Option.Option<Matrix> =>
   pipe(
     Option.fromNullishOr(strategy),
@@ -141,6 +172,7 @@ const matrixOf = (strategy: { readonly matrix?: Matrix } | undefined): Option.Op
     Option.filter((found) => !isSet(found.expression)),
   );
 
+/** Runs the duplicate value and exclude checks on one statically written matrix. */
 const checkMatrix = (fail: Fail, found: Matrix): void => {
   for (const row of Rec.values(found.rows)) {
     if (!isSet(row.expression)) {
@@ -152,6 +184,10 @@ const checkMatrix = (fail: Fail, found: Matrix): void => {
   }
 };
 
+/**
+ * Actionlint check that reports duplicated matrix values and exclude entries that match nothing.
+ * @hime5 fu4.check-matrix.rule
+ */
 export const matrix = workflowRule({
   description: "Reports duplicated matrix values and exclude entries that match nothing",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-matrix-values",

@@ -10,7 +10,16 @@ import {
   publishedOverrides,
 } from "./consumer-build.ts";
 
+/**
+ * Index where the authorization config arguments begin in the clone command.
+ * @hime5 msch.test.consumer-build.header-start
+ */
 const HEADER_START = 0;
+
+/**
+ * Index just past the authorization config arguments in the clone command.
+ * @hime5 msch.test.consumer-build.header-end
+ */
 const HEADER_END = 2;
 
 it("clones with the token as a header when there is one, and without when there is not", () => {
@@ -41,32 +50,42 @@ it("clones with the token as a header when there is one, and without when there 
   ]);
 });
 
+/** Package manifest fields the pnpmfile hook reads and changes. */
 interface Manifest {
   readonly name: string;
   readonly optionalDependencies?: Readonly<Record<string, string>>;
 }
 
+/** Install config fields the pnpmfile hook changes. */
 interface Config {
   readonly overrides?: Readonly<Record<string, string>>;
 }
 
+/** Pnpmfile hooks the generated source exports. */
 interface Hooks {
   readonly updateConfig: (config: Config) => Config;
   readonly readPackage: (manifest: Manifest) => Manifest;
 }
 
+/** Globals the pnpmfile source runs with in a VM context. */
 interface Sandbox {
   readonly module: { readonly exports: { readonly hooks?: Hooks } };
   readonly process: { readonly env: Readonly<Record<string, string>> };
 }
 
+/**
+ * Tarballs of a fresh build and the native packages each package carries.
+ * @hime5 msch.test.consumer-build.build
+ */
 const BUILD = {
   tarballs: { "@scope/tool": "/work/tool.tgz", "@scope/tool-linux": "/work/linux.tgz" },
   natives: { "@scope/tool": ["@scope/tool-linux"] },
 };
 
+/** Serializes the overrides into the environment variable the pnpmfile reads. */
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
+/** Runs the pnpmfile source in a sandbox with the build's overrides and returns its hooks. */
 const hooks = (): Hooks => {
   const sandbox: Sandbox = {
     module: { exports: {} },

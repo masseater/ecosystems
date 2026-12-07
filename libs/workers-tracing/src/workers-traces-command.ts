@@ -21,20 +21,51 @@ import { markedAt, missingOf, render, spanOf, traceIdsOf, traceOf } from "#/span
 import type { ReceivedSpan } from "#/span/index.ts";
 import packageJson from "#package.json" with { type: "json" };
 
+/**
+ * Name of the Worker that logs received spans, used when neither a flag nor the environment gives
+ * one.
+ * @hime5 workers-tracing.workers-traces-command.default-sink
+ */
 const DEFAULT_SINK = "workers-tracing-sink";
 
+/**
+ * How far back spans are read when no request marks the start.
+ * @hime5 workers-tracing.workers-traces-command.default-minutes
+ */
 const DEFAULT_MINUTES = 15;
 
+/**
+ * Most span events read from the observability query.
+ * @hime5 workers-tracing.workers-traces-command.default-limit
+ */
 const DEFAULT_LIMIT = 500;
 
+/**
+ * Retry window when not asked to wait, so missing spans fail at once.
+ * @hime5 workers-tracing.workers-traces-command.default-wait-seconds
+ */
 const DEFAULT_WAIT_SECONDS = 0;
 
+/**
+ * Pause between attempts while waiting for late spans.
+ * @hime5 workers-tracing.workers-traces-command.retry-seconds
+ */
 const RETRY_SECONDS = 10;
 
+/**
+ * Lower bound on the expected span flags, so none may be given.
+ * @hime5 workers-tracing.workers-traces-command.fewest-expected
+ */
 const FEWEST_EXPECTED = 0;
 
+/**
+ * Margin before the request's send time that the query starts from, covering clock differences with
+ * Cloudflare.
+ * @hime5 workers-tracing.workers-traces-command.clock-skew-seconds
+ */
 const CLOCK_SKEW_SECONDS = 30;
 
+/** Alias for the tagged error constructor used to declare MissingSpans. */
 const taggedError = Schema.TaggedError;
 
 class MissingSpans extends taggedError<MissingSpans, { readonly brand: unique symbol }>()(
@@ -42,6 +73,7 @@ class MissingSpans extends taggedError<MissingSpans, { readonly brand: unique sy
   { missing: Schema.Array(Schema.String), message: Schema.String },
 ) {}
 
+/** Account, sink, optional service, window and limit that select span events. */
 type Query = Readonly<{
   account: string;
   sink: string;
@@ -51,11 +83,16 @@ type Query = Readonly<{
   since: Option.Option<number>;
 }>;
 
+/** Builds a string equality filter for the observability query. */
 const equals = (key: string, value: string) =>
   ({ key, operation: "eq", type: "string", value }) as const;
 
+/** Equality filter on one field of the logged span events. */
 type Filter = ReturnType<typeof equals>;
 
+/**
+ * Reads the span events the sink logged in the window, narrowed by extra filters, and decodes them.
+ */
 const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
   { account, sink, service, minutes, limit, since }: Query,
   narrowed: readonly Filter[],
@@ -95,6 +132,7 @@ const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
   );
 });
 
+/** Reads all spans, or when a request was marked, every span of the traces that request started. */
 const query = Effect.fn("workers-traces.query")(function* query(
   options: Query,
   marked: Option.Option<string>,
@@ -113,14 +151,20 @@ const query = Effect.fn("workers-traces.query")(function* query(
   return Arr.flatten(traces);
 });
 
+/** Picks the spans of interest out of those read. */
 type Select = (spans: readonly ReceivedSpan[]) => readonly ReceivedSpan[];
 
+/**
+ * What sending the marked request leaves behind: how to pick its trace, when it was sent and its
+ * marked URL.
+ */
 type Sent = Readonly<{
   select: Select;
   since: Option.Option<number>;
   marked: Option.Option<string>;
 }>;
 
+/** Sends a GET to a URL marked with the send time and returns how to find the trace it started. */
 const send = Effect.fn("workers-traces.send")(function* send(url: string) {
   const sentAt = yield* Clock.currentTimeMillis;
   const marked = markedAt(sentAt)(url);
@@ -132,6 +176,7 @@ const send = Effect.fn("workers-traces.send")(function* send(url: string) {
   } satisfies Sent;
 });
 
+/** Reads the spans and fails with MissingSpans when any expected span name is absent. */
 const check = Effect.fn("workers-traces.check")(function* check(
   options: Omit<Query, "since">,
   { select, since, marked }: Sent,
@@ -149,15 +194,33 @@ const check = Effect.fn("workers-traces.check")(function* check(
   return spans;
 });
 
+/**
+ * Fixed spacing between checks while waiting for late spans.
+ * @hime5 workers-tracing.workers-traces-command.retry-interval
+ */
 const retryInterval = Schedule.spaced(Duration.seconds(RETRY_SECONDS));
 
+/** Retries at the fixed interval until the given number of seconds has passed. */
 const retryFor = (seconds: number): Schedule.Schedule<number> =>
   retryInterval.pipe(Schedule.upTo({ duration: Duration.seconds(seconds) }));
 
+/**
+ * Environment variable the account flag falls back to.
+ * @hime5 workers-tracing.workers-traces-command.account-config
+ */
 const accountConfig = Config.String("CLOUDFLARE_ACCOUNT_ID");
 
+/**
+ * Environment variable the sink flag falls back to.
+ * @hime5 workers-tracing.workers-traces-command.sink-config
+ */
 const sinkConfig = Config.String("WORKERS_TRACES_SINK");
 
+/**
+ * CLI that reads the spans a Worker sent to the trace sink, optionally triggering a request first
+ * and requiring named spans.
+ * @hime5 workers-tracing.workers-traces-command.command
+ */
 const command = Command.make(
   "workers-traces",
   {
@@ -213,6 +276,9 @@ const command = Command.make(
     }),
 );
 
+/**
+ * Entry point that runs the workers-traces CLI with Cloudflare credentials from the environment.
+ */
 export const runWorkersTraces = (): void => {
   command.pipe(
     Command.run({ version: packageJson.version }),

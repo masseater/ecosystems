@@ -2,24 +2,30 @@ import type { Problem } from "@r_masseater/repo-kit/problem";
 import type { Project, SourceCheck } from "@r_masseater/repo-kit/project";
 import { Option, Array as Arr, pipe } from "effect";
 
-import { untaggedConstantsIn } from "./concept-tags.ts";
+import { fileChecksOf } from "./file-checks.ts";
 import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";
 import type { FileFacts } from "./free-literals.ts";
-import { outsideNameProblemsIn } from "./outside-names.ts";
 import { ownerDeclarationsIn } from "./owners.ts";
 import type { Owner } from "./owners.ts";
-import { shapeProblemsIn } from "./shapes.ts";
 import { sitesOutside } from "./sites.ts";
 import type { ValueSite } from "./sites.ts";
 import { ownedLiteralProblems, siteVerdict } from "./value-checks.ts";
 
+/**
+ * What checking one project found: problems, literal sites no owner covers, and the literals of
+ * each file.
+ */
 export interface ProjectAnalysis {
   readonly problems: readonly Problem[];
   readonly unowned: readonly ValueSite[];
   readonly literals: readonly FileFacts[];
 }
 
+/**
+ * Tells whether a project can import an owner, from its own files, its package or a workspace
+ * dependency.
+ */
 const isVisibleTo =
   (project: Project) =>
   (owner: Owner): boolean =>
@@ -33,34 +39,25 @@ const isVisibleTo =
         Option.contains(project.packageName, name) || project.workspaceDependencies.includes(name),
     );
 
+/** Syntax nodes of value sites, excluded from the literal checks that run per file. */
 const nodesOf = (sites: readonly ValueSite[]): readonly ValueSite["node"][] =>
   pipe(
     sites,
     Arr.map((site) => site.node),
   );
 
+/**
+ * Input that checks a project: the owners known across the repository and extra per-file checks.
+ */
 export interface ProjectChecks {
   readonly owners: readonly Owner[];
   readonly sourceChecks: readonly SourceCheck[];
 }
 
-const fileChecksOf = (
-  project: Project,
-  sourceChecks: readonly SourceCheck[],
-): readonly ReturnType<SourceCheck>[] => [
-  shapeProblemsIn({
-    checker: project.checker,
-    program: project.program,
-    shapes: project.library.shapes,
-  }),
-  outsideNameProblemsIn(project),
-  untaggedConstantsIn(project.checker),
-  ...pipe(
-    sourceChecks,
-    Arr.map((check) => check(project.checker)),
-  ),
-];
-
+/**
+ * Checks one project for literals that should come from an owner and for every per-file concept
+ * problem.
+ */
 export const analyzeProject =
   ({ owners, sourceChecks }: ProjectChecks) =>
   (project: Project): ProjectAnalysis => {

@@ -1,7 +1,14 @@
 import { Array as Arr, Boolean as Bool, Effect, FileSystem, Path, pipe } from "effect";
 
+/**
+ * How many glob matches are checked at once when deciding which are folders.
+ * @hime5 intent-book.expand-directories.check-concurrency
+ */
 const CHECK_CONCURRENCY = 4;
 
+/**
+ * Resolves a glob to the real folders it matches, keeping the pattern itself when it matches none.
+ */
 const matchingDirectories = Effect.fn("matchingDirectories")(function* matchingDirectories(
   pattern: string,
 ) {
@@ -28,7 +35,11 @@ const matchingDirectories = Effect.fn("matchingDirectories")(function* matchingD
   });
 });
 
-/** @internal */
+/**
+ * Turns the folder patterns a user gave into a deduplicated list of folders, keeping any pattern
+ * that cannot be expanded.
+ * @internal
+ */
 export const expandDirectories = Effect.fn("expandDirectories")(function* expandDirectories(
   patterns: readonly string[],
 ) {

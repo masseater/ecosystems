@@ -7,6 +7,10 @@ import { expect } from "vite-plus/test";
 
 import { checkMarkdownDirectives } from "./directives.ts";
 
+/**
+ * Runs the markdown directive check on a fixture repository and lists each finding as file, line,
+ * column and rule.
+ */
 const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   files: Readonly<Record<string, string>>,
 ) {
@@ -22,6 +26,11 @@ const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
   );
 });
 
+/**
+ * Checks that every y8, textlint and markdownlint comment that turns a check off is reported, with
+ * or without rules or a reason.
+ * @hime5 msch.test.directives.flags-every-disable-comment
+ */
 const flagsEveryDisableComment = Effect.gen(function* flagsEveryDisableComment() {
   const findings = yield* findingsFor({
     "a.md": "# A\n\n<!-- y8-disable -->\ntext\n<!-- y8-enable -->\n",
@@ -47,6 +56,11 @@ const flagsEveryDisableComment = Effect.gen(function* flagsEveryDisableComment()
   ]);
 });
 
+/**
+ * Checks that directives inside code spans and fences, look-alike comments, fixtures, changelogs
+ * and non-Markdown files are left alone.
+ * @hime5 msch.test.directives.passes-quoted-comments
+ */
 const passesQuotedComments = Effect.gen(function* passesQuotedComments() {
   const findings = yield* findingsFor({
     "c.md":

@@ -1,6 +1,10 @@
 import { Flag } from "effect/cli";
 
-/** @internal */
+/**
+ * Command-line flags that select which git hook or prepare step the command runs.
+ * @internal
+ * @hime5 node-repo.hook-flags.hook-flags
+ */
 export const hookFlags = {
   prepare: Flag.Boolean("prepare").pipe(
     Flag.withDescription("Installs the skills and tools in vite.config.ts (prepare)"),

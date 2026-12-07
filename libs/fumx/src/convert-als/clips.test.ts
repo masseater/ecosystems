@@ -4,6 +4,10 @@ import { Array as Arr, Boolean as Bool, pipe } from "effect";
 import { notesOfClip } from "./clips.ts";
 import type { AlsClip } from "./live-set.ts";
 
+/**
+ * One MIDI note written into a test clip, with velocity and enabled state optional so most cases
+ * list only timing and key.
+ */
 interface NoteSpec {
   readonly time: number;
   readonly duration: number;
@@ -12,19 +16,42 @@ interface NoteSpec {
   readonly enabled?: boolean;
 }
 
+/**
+ * Timing and pitch of a converted note, the part the clip tests compare while ignoring velocity and
+ * release.
+ */
 interface Played {
   readonly beat: number;
   readonly length: number;
   readonly midi: number;
 }
 
+/**
+ * Velocity given to a test note that does not set one, matching a typical Live note strike.
+ * @hime5 fumx.test.clips.default-velocity
+ */
 const DEFAULT_VELOCITY = 100;
+
+/**
+ * Off velocity written on every test note, the neutral value Live stores when no release is set.
+ * @hime5 fumx.test.clips.default-release
+ */
 const DEFAULT_RELEASE = 64;
+
+/**
+ * Loop start offset used when a test clip does not shift where its loop begins playing.
+ * @hime5 fumx.test.clips.no-offset
+ */
 const NO_OFFSET = 0;
 
+/** Turns a boolean into the "true" or "false" text Ableton Live stores in its set XML. */
 const flagOf = (value: boolean): "true" | "false" =>
   Bool.match(value, { onFalse: () => "false", onTrue: () => "true" });
 
+/**
+ * Compact description of an Ableton clip for a test: markers, loop region, loop switch, disabled
+ * state and notes.
+ */
 interface ClipSpec {
   readonly start: number;
   readonly end: number;
@@ -36,6 +63,7 @@ interface ClipSpec {
   readonly notes: readonly NoteSpec[];
 }
 
+/** Builds the Live set structure of a clip from a compact test description so cases stay short. */
 const clipOf = (spec: ClipSpec): AlsClip => ({
   CurrentStart: { Value: spec.start },
   CurrentEnd: { Value: spec.end },
@@ -69,6 +97,10 @@ const clipOf = (spec: ClipSpec): AlsClip => ({
   },
 });
 
+/**
+ * Converts a described clip and keeps only beat, length and pitch of each resulting note for
+ * comparison.
+ */
 const played = (spec: ClipSpec): readonly Played[] =>
   pipe(
     notesOfClip(clipOf(spec)),

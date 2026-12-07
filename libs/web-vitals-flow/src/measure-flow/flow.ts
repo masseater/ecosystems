@@ -4,6 +4,10 @@ import { startFlow } from "lighthouse";
 import { launch } from "puppeteer-core";
 import type { Browser, ElementHandle, Page, Point } from "puppeteer-core";
 
+/**
+ * Schema constructor for error classes that carry a tag, aliased so the class declaration reads as
+ * a call.
+ */
 const taggedError = Schema.TaggedError;
 
 class BrowserError extends taggedError<BrowserError, { readonly brand: unique symbol }>()(
@@ -11,6 +15,10 @@ class BrowserError extends taggedError<BrowserError, { readonly brand: unique sy
   { message: Schema.String, cause: Schema.Unknown },
 ) {}
 
+/**
+ * Wraps whatever Chrome, Puppeteer or Lighthouse threw into a browser error with a readable
+ * message.
+ */
 const browserError = (cause: unknown): BrowserError =>
   BrowserError.make({
     message: pipe(
@@ -22,9 +30,13 @@ const browserError = (cause: unknown): BrowserError =>
     cause,
   });
 
+/** Runs a promise-returning browser call, turning its rejection into a browser error. */
 const attempt = <Value>(evaluate: () => Promise<Value>): Effect.Effect<Value, BrowserError> =>
   Effect.tryPromise({ try: evaluate, catch: browserError });
 
+/**
+ * Launches the first installed Chrome with the given flags, failing with a hint when none is found.
+ */
 const openBrowser = (chromeFlags: readonly string[]): Effect.Effect<Browser, BrowserError> =>
   Effect.gen(function* open() {
     const installation = yield* Effect.try({
@@ -40,12 +52,14 @@ const openBrowser = (chromeFlags: readonly string[]): Effect.Effect<Browser, Bro
     return yield* attempt(() => launch({ executablePath, args: [...chromeFlags] }));
   });
 
+/** Drops the fragment from a URL so in-page anchors count as the same page. */
 const withoutHash = (url: string): string => {
   const parsed = new URL(url);
   parsed.hash = "";
   return parsed.href;
 };
 
+/** Reads the targets of every same-origin link on the page. */
 const hrefsOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
   attempt(() =>
     page.$$eval("a[href]", (anchors) => {
@@ -59,6 +73,10 @@ const hrefsOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
     }),
   );
 
+/**
+ * Same-origin pages a visitor can navigate to from the current page, deduplicated and excluding
+ * itself.
+ */
 const linksOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
   Effect.map(hrefsOn(page), (hrefs) =>
     pipe(
@@ -69,11 +87,16 @@ const linksOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
     ),
   );
 
+/** Browser page and running Lighthouse flow that every measurement step shares. */
 interface Session {
   readonly page: Page;
   readonly flow: Awaited<ReturnType<typeof startFlow>>;
 }
 
+/**
+ * Tells whether a link is the element a click at a point would actually hit, rather than something
+ * covering it.
+ */
 const isTopmostAt = (
   anchor: ElementHandle<HTMLAnchorElement>,
   { x, y }: Readonly<Point>,
@@ -89,6 +112,7 @@ const isTopmostAt = (
     ),
   );
 
+/** Finds the point where a real click lands on a link, if the link is visible and not covered. */
 const pointToClick = (
   anchor: ElementHandle<HTMLAnchorElement>,
 ): Effect.Effect<Option.Option<Point>, BrowserError> =>
@@ -105,6 +129,7 @@ const pointToClick = (
     return center;
   });
 
+/** Finds a point on the page where clicking reaches a link to the given target. */
 const clickablePointTo = (
   page: Page,
   target: string,
@@ -123,6 +148,7 @@ const clickablePointTo = (
     );
   });
 
+/** Clicks a point and waits until the browser has fully loaded the target page. */
 const clickAt = (
   page: Page,
   target: string,
@@ -143,6 +169,10 @@ const clickAt = (
     ]),
   );
 
+/**
+ * Records the timespan of clicking from one page to a linked page, returning its name when no
+ * clickable link exists.
+ */
 const measureTransition = (
   { page, flow }: Session,
   url: string,
@@ -162,6 +192,10 @@ const measureTransition = (
     return Option.none<string>();
   }).pipe(Effect.withSpan("web-vitals.transition", { attributes: { from: url, to: link } }));
 
+/**
+ * Measures a page load and then each same-origin transition from it, returning the transitions it
+ * could not click.
+ */
 const measurePage = (
   session: Session,
   url: string,
@@ -177,6 +211,10 @@ const measurePage = (
     return Array.getSomes(skipped);
   });
 
+/**
+ * Runs a Lighthouse user flow over the pages and their links, returning the flow result, its HTML
+ * report and the skipped transitions.
+ */
 export const measureFlow = Effect.fn("web-vitals.flow")(function* measureFlow(
   urls: readonly string[],
   chromeFlags: readonly string[],

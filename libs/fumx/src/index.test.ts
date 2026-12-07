@@ -5,8 +5,16 @@ import { fractionOf } from "#/ticks.ts";
 
 import { readSong } from "./index.ts";
 
+/**
+ * MIDI number of G5, the upper bound a sample rule uses to find a note that is too high.
+ * @hime5 fumx.test.index.highest-g5
+ */
 const HIGHEST_G5 = 79;
 
+/**
+ * Small song with notes and a sustain controller, read to check placement in time.
+ * @hime5 fumx.test.index.song
+ */
 const SONG = `song "lint me"
 
 instrument lead sample "lead.flac" root C4
@@ -19,6 +27,7 @@ bar meter 4/4 tempo 120bpm {
 }
 `;
 
+/** Reads song text as if it were the file at a fixed path. */
 const read = (text: string): ReturnType<typeof readSong<never>> =>
   readSong({ path: "/song.fumx", read: () => Effect.succeed(text) });
 

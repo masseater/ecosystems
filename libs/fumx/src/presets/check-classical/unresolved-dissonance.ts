@@ -17,6 +17,11 @@ import type { Reporter } from "#/presets/voices.ts";
 
 import { outerVoicesOf } from "./outer-voices.ts";
 
+/**
+ * Intervals above the bass, in semitones, that classical harmony treats as dissonant, named for
+ * reading.
+ * @hime5 fumx.unresolved-dissonance.dissonant-steps
+ */
 const DISSONANT_STEPS = {
   minorSecond: 1,
   majorSecond: 2,
@@ -25,11 +30,34 @@ const DISSONANT_STEPS = {
   minorSeventh: 10,
   majorSeventh: 11,
 };
+
+/**
+ * Semitone distances above the bass that count as dissonant.
+ * @hime5 fumx.unresolved-dissonance.dissonant
+ */
 const DISSONANT = Rec.values(DISSONANT_STEPS);
+
+/**
+ * Melodic moves of a half or whole step down that resolve a dissonance.
+ * @hime5 fumx.unresolved-dissonance.step-down
+ */
 const STEP_DOWN = Rec.values({ halfStep: -1, wholeStep: -2 });
+
+/**
+ * Number of halves a bar with an even meter numerator splits into, each starting a strong beat.
+ * @hime5 fumx.unresolved-dissonance.halves
+ */
 const HALVES = 2;
+
+/**
+ * Remainder of a position that falls exactly on a strong beat.
+ * @hime5 fumx.unresolved-dissonance.on-beat
+ */
 const ON_BEAT = 0;
 
+/**
+ * Distance between strong beats in a bar: half the bar in an even meter, the whole bar otherwise.
+ */
 const strongLength = (length: number, numerator: number): number => {
   if (numerator % HALVES === ON_BEAT) {
     return length / HALVES;
@@ -37,6 +65,7 @@ const strongLength = (length: number, numerator: number): number => {
   return length;
 };
 
+/** Tells whether a note starts on a strong beat of its bar. */
 const isStrongBeat =
   (song: Song) =>
   (sounding: Sounding): boolean =>
@@ -49,8 +78,10 @@ const isStrongBeat =
       ),
     );
 
+/** Looks up the bass note sounding at a tick, if any. */
 type BassAt = (tick: number) => Option.Option<Sounding>;
 
+/** Builds a lookup of the bass note at each tick from the outer voices of a song. */
 const bassOf = (soundings: readonly Sounding[]): BassAt => {
   const pairs = outerVoicesOf(soundings);
   return (tick) =>
@@ -61,6 +92,10 @@ const bassOf = (soundings: readonly Sounding[]): BassAt => {
     );
 };
 
+/**
+ * Reports a melody note on a strong beat that is dissonant against the bass and not followed by a
+ * step down.
+ */
 const checkNote =
   (report: Reporter, strong: (sounding: Sounding) => boolean, bassAt: BassAt) =>
   ([note, next]: readonly [Sounding, Option.Option<Sounding>]): void => {
@@ -80,6 +115,7 @@ const checkNote =
     }
   };
 
+/** Pairs each note of a line with the note after it, the last one with none. */
 const withNext = (
   line: readonly Sounding[],
 ): readonly (readonly [Sounding, Option.Option<Sounding>])[] => [
@@ -97,6 +133,10 @@ const withNext = (
   ),
 ];
 
+/**
+ * Classical rule that a dissonant melody note on a strong beat must resolve by stepping down.
+ * @hime5 fumx.unresolved-dissonance.rule
+ */
 export const unresolvedDissonance: Rule = defineRule({
   meta: { description: "A dissonant melody note on a strong beat steps down to resolve" },
   check: (context) => {

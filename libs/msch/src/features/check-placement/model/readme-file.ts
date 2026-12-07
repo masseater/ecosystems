@@ -4,13 +4,22 @@ import { Effect, Option, Result, pipe } from "effect";
 
 import { fileProblem } from "./member-sources.ts";
 
+/**
+ * File name a workspace's description is read from.
+ * @hime5 msch.readme-file.name
+ */
 const README_FILE = "README.md";
 
+/** A workspace description file that was found, with its path and text. */
 interface Readme {
   readonly file: string;
   readonly source: string;
 }
 
+/**
+ * Reads a workspace's README, or yields a finding with the given rule and message when it is
+ * absent.
+ */
 export const readReadme = Effect.fn("readReadme")(function* readReadme({
   root,
   directory,

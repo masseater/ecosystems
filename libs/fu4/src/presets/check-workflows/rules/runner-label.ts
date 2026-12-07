@@ -19,14 +19,31 @@ import type { Job, Matrix } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/**
+ * Where users declare custom self-hosted runner labels, named in the unknown label message.
+ * @hime5 fu4.runner-label.config-name
+ */
 const CONFIG_NAME = "the fu4 section of vite.config.ts";
+
+/**
+ * Label count of a runs-on with one label, which is only verified and never checked for conflicts.
+ * @hime5 fu4.runner-label.single
+ */
 const SINGLE = 1;
 
+/**
+ * A runner label already accepted for a job, remembered with the platforms it runs on to detect
+ * conflicts.
+ */
 interface Seen {
   readonly compat: Compat;
   readonly label: Text;
 }
 
+/**
+ * Looks up which platforms a label runs on, reporting labels that are neither GitHub-hosted,
+ * self-hosted nor configured.
+ */
 const verifier =
   (fail: Fail, known: readonly string[]) =>
   (label: Text): Compat => {
@@ -53,8 +70,16 @@ const verifier =
     return INVALID;
   };
 
+/**
+ * Tells whether a label resolved to at least one platform, as unknown or self-hosted labels resolve
+ * to none.
+ */
 const isValid = (compat: Compat): boolean => Arr.isReadonlyArrayNonEmpty(compat);
 
+/**
+ * Tells whether two labels run on exactly the same platforms, so only one of them needs
+ * remembering.
+ */
 const sameCompat =
   (left: Compat) =>
   (right: Compat): boolean =>
@@ -65,11 +90,18 @@ const sameCompat =
       Arr.every((image) => Arr.contains(right, image)),
     );
 
+/**
+ * Remembers the labels accepted for a job and checks new ones against them for platform conflicts.
+ */
 interface Tracker {
   readonly conflictFree: (compat: Compat, label: Text) => boolean;
   readonly remember: (compat: Compat, label: Text) => void;
 }
 
+/**
+ * Creates the conflict tracker of a job, reporting a label whose platforms share nothing with an
+ * earlier label.
+ */
 const trackerOf = (fail: Fail): Tracker => {
   const seen: Seen[] = [];
   return {
@@ -98,12 +130,20 @@ const trackerOf = (fail: Fail): Tracker => {
   };
 };
 
+/**
+ * Everything needed to check the labels of one job: label verification, its matrix and its conflict
+ * tracker.
+ */
 interface Checker {
   readonly verify: (label: Text) => Compat;
   readonly matrix: Option.Option<Matrix>;
   readonly tracker: Tracker;
 }
 
+/**
+ * Checks every label a matrix expression in runs-on can expand to, verifying and tracking conflicts
+ * for each.
+ */
 const checkExpression = (checker: Checker, label: Text): void => {
   const labels = labelsInMatrix(checker.matrix)(label);
   const compats = pipe(
@@ -124,6 +164,9 @@ const checkExpression = (checker: Checker, label: Text): void => {
   }
 };
 
+/**
+ * Checks one label of a multi-label runs-on, expanding matrix expressions and reporting conflicts.
+ */
 const checkLabel =
   (checker: Checker) =>
   (label: Text): void => {
@@ -137,12 +180,17 @@ const checkLabel =
     }
   };
 
+/** Reads the strategy matrix of a job, used to expand expressions in its runs-on labels. */
 const matrixOf = (job: Job): Option.Option<Matrix> =>
   pipe(
     Option.fromNullishOr(job.strategy),
     Option.flatMap((strategy) => Option.fromNullishOr(strategy.matrix)),
   );
 
+/**
+ * Verifies the lone label of a runs-on, or each value its matrix expression can take, without
+ * conflict checks.
+ */
 const checkSingle = (checker: Checker, label: Text): void => {
   if (containsExpression(label.value)) {
     for (const found of labelsInMatrix(checker.matrix)(label)) {
@@ -153,6 +201,10 @@ const checkSingle = (checker: Checker, label: Text): void => {
   checker.verify(label);
 };
 
+/**
+ * Checks the runs-on of a job against known labels, using the configured custom labels for
+ * self-hosted runners.
+ */
 const checkJob =
   (fail: Fail, known: readonly string[]) =>
   (job: Job): void => {
@@ -178,6 +230,11 @@ const checkJob =
     }
   };
 
+/**
+ * Actionlint check that reports runs-on labels no runner provides and labels that cannot run
+ * together.
+ * @hime5 fu4.check-runner-label.rule
+ */
 export const runnerLabel = workflowRule({
   description: "Reports runs-on labels that no runner provides and labels that cannot run together",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-runner-labels",

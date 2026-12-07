@@ -25,14 +25,29 @@ import {
 } from "./lint.config.ts";
 import { testHonestyRules, testRules } from "./test-rules.config.ts";
 
+/** Shape of the lint section of a Vite+ config. */
 type LintConfig = NonNullable<UserConfig["lint"]>;
 
+/**
+ * Pattern letting shadcn read theme colors from any imported package stylesheet except Tailwind's
+ * own.
+ * @hime5 msch.preset.package-stylesheets-but-tailwind
+ */
 const PACKAGE_STYLESHEETS_BUT_TAILWIND = "^(?!tailwindcss(?:/|$))";
 
+/** Turns a module specifier into the file path oxlint loads it from. */
 const resolved = (specifier: string): string => fileURLToPath(import.meta.resolve(specifier));
 
+/**
+ * Package holding the typed oxlint rules the preset loads.
+ * @hime5 msch.preset.typed-rules-package
+ */
 const typedRules = "@r_masseater/oxlint-typed-rules";
 
+/**
+ * JavaScript lint plugins the preset loads with their resolved paths.
+ * @hime5 msch.preset.js-plugins
+ */
 const jsPlugins = [
   { name: "vite-plus", specifier: resolved("vite-plus/oxlint-plugin") },
   { name: "tanstack-query", specifier: resolved(`${typedRules}/tanstack-query`) },
@@ -51,6 +66,10 @@ const jsPlugins = [
   { name: "msch-lint", specifier: resolved("@r_masseater/msch/lint-rules") },
 ];
 
+/**
+ * Rule settings applied to every file in a repository using the preset.
+ * @hime5 msch.preset.rules
+ */
 const rules = {
   "vite-plus/prefer-vite-plus-imports": "error",
   "tanstack-start/no-async-client-component": "error",
@@ -125,6 +144,10 @@ const rules = {
   "react/only-export-components": ["error", { allowExportNames: ["Route"] }],
 } satisfies LintConfig["rules"];
 
+/**
+ * Relaxes Effect and Node rules for composite action scripts that Node runs without dependencies.
+ * @hime5 msch.preset.action-scripts-override
+ */
 const actionScriptsOverride = {
   files: [".github/**/*.ts"],
   rules: {
@@ -148,8 +171,16 @@ const actionScriptsOverride = {
   },
 } satisfies NonNullable<LintConfig["overrides"]>[number];
 
+/**
+ * Globs of test and test-support files.
+ * @hime5 msch.preset.tests
+ */
 const TESTS = ["**/*.test.ts", "**/*.test.tsx", "**/*.test.support.ts"];
 
+/**
+ * File-specific rule changes for production code, actions, configs, commands and tests.
+ * @hime5 msch.preset.overrides
+ */
 const overrides = [
   { files: ["**/*.{ts,tsx}"], excludeFiles: TESTS, rules: decisionRules },
   removalPolicyOverride,
@@ -174,6 +205,11 @@ const overrides = [
   },
 ] satisfies LintConfig["overrides"];
 
+/**
+ * Shared lint configuration every repository uses, with every category as an error and type-aware
+ * checks.
+ * @hime5 msch.preset.lint
+ */
 export const lint = {
   ignorePatterns: generated,
   plugins: [

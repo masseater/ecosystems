@@ -7,15 +7,25 @@ import { isServerError } from "#/failure.ts";
 import type { Handle } from "#/route-handlers.ts";
 import { markFailed, recordStatus, requestSpans, traced } from "#/span/index.ts";
 
+/** Request handler of a plain Elysia app. */
 type Fetch = PlainElysia["fetch"];
 
+/** Current Workers span, if a request is being traced. */
 const activeSpan = (): Option.Option<Span> => Option.fromUndefinedOr(tracing.getActiveSpan());
 
+/**
+ * Tells whether a thrown error carries a status below 500, which should not mark the span failed.
+ */
 const answersBelowServerError = (error: unknown): boolean =>
   Predicate.hasProperty(error, "status") &&
   Predicate.isNumber(error.status) &&
   !isServerError(error.status);
 
+/**
+ * Elysia plugin that renames the active span to the matched route and marks it failed on server
+ * errors.
+ * @hime5 workers-otel.workers-tracing-elysia.route-names
+ */
 const routeNames = new PlainElysia({
   name: "@r_masseater/workers-otel/workers-tracing/app/elysia",
 })
@@ -32,6 +42,10 @@ const routeNames = new PlainElysia({
     );
   });
 
+/**
+ * Serves a request inside a new span when nothing upstream opened one, recording the response
+ * status.
+ */
 const ownSpan = (inner: Fetch, request: Request): Promise<Response> =>
   tracing.enterSpan(`${request.method} ${new URL(request.url).pathname}`, (span) => {
     span.setAttributes({
@@ -41,6 +55,7 @@ const ownSpan = (inner: Fetch, request: Request): Promise<Response> =>
     return traced(({ status }: Response) => recordStatus(status))(() => inner(request))(span);
   });
 
+/** Wraps an app's handler so it reuses an existing request span or opens its own. */
 const tracedFetch =
   (inner: Fetch): Handle =>
   (request) =>
@@ -52,12 +67,14 @@ const tracedFetch =
       }),
     );
 
+/** Replaces an app's handler with the traced one and returns it. */
 const install = (app: object, inner: Fetch): Handle => {
   const wrapped = tracedFetch(inner);
   Object.defineProperty(app, "fetch", { value: wrapped, configurable: true, writable: true });
   return wrapped;
 };
 
+/** Drop-in Elysia constructor whose apps trace every request and name spans after their routes. */
 export const Elysia: typeof PlainElysia = new Proxy(PlainElysia, {
   construct: (_target, [config]: readonly ElysiaConfig<string>[]): object => {
     const app = new PlainElysia(config);

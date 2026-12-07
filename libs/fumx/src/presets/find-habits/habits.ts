@@ -13,15 +13,29 @@ import type { MixFact } from "#/presets/mix-facts.ts";
 import { longestContext } from "#/presets/style-table.ts";
 import type { StyleTable } from "#/presets/style-table.ts";
 
+/**
+ * Index of the first step that has a preceding context.
+ * @hime5 fumx.habits.first
+ */
 const FIRST = 1;
+
+/**
+ * Baseline count of a chord that never follows the context.
+ * @hime5 fumx.habits.never
+ */
 const NEVER = 0;
 
+/** A song reduced to its chord steps and mix facts for habit finding. */
 export interface StyleSong {
   readonly name: string;
   readonly steps: readonly Step[];
   readonly mix: readonly MixFact[];
 }
 
+/**
+ * Thresholds a change must pass to count as a habit: songs it appears in, its share in them, its
+ * baseline share ceiling and the context sightings required.
+ */
 export interface HabitLimits {
   readonly songs: number;
   readonly share: number;
@@ -29,8 +43,13 @@ export interface HabitLimits {
   readonly seen: number;
 }
 
+/**
+ * Thresholds habit finding uses unless the caller gives its own.
+ * @hime5 fumx.habits.default-limits
+ */
 export const DEFAULT_LIMITS: HabitLimits = { songs: 2, share: 0.3, baseline: 0.03, seen: 8 };
 
+/** Song, bar and source position where a habit was found. */
 export interface Place {
   readonly song: string;
   readonly bar: number;
@@ -38,6 +57,10 @@ export interface Place {
   readonly column: number;
 }
 
+/**
+ * A chord change the songs make often that the baseline rarely makes, with how widely it appears
+ * and where.
+ */
 export interface Habit {
   readonly context: string;
   readonly next: string;
@@ -48,12 +71,14 @@ export interface Habit {
   readonly evidence: readonly Place[];
 }
 
+/** Songs to learn from, the baseline table they are compared against, and the thresholds. */
 export interface HabitInput {
   readonly songs: readonly StyleSong[];
   readonly baseline: StyleTable;
   readonly limits: HabitLimits;
 }
 
+/** One rare change in a song, with its baseline share and place. */
 interface Occurrence {
   readonly context: string;
   readonly next: string;
@@ -61,6 +86,7 @@ interface Occurrence {
   readonly place: Place;
 }
 
+/** Changes in a song that the baseline makes less often than the limit allows. */
 const occurrencesIn =
   (baseline: StyleTable, limits: HabitLimits) =>
   (song: StyleSong): readonly Occurrence[] =>
@@ -86,9 +112,11 @@ const occurrencesIn =
       }),
     );
 
+/** Tells whether tokens joined with spaces equal a context string. */
 const matches = (tokens: readonly string[], words: string): boolean =>
   Arr.join(tokens, " ") === words;
 
+/** Share of the steps after a context in the songs that go to the given chord. */
 const styleShareOf =
   (songs: readonly StyleSong[]) =>
   (context: string, next: string): number => {
@@ -112,6 +140,7 @@ const styleShareOf =
     return Arr.countBy(following, (token) => token === next) / following.length;
   };
 
+/** Combines occurrences of the same change into one habit with its reach and evidence. */
 const habitOf =
   (share: (context: string, next: string) => number) =>
   (same: Arr.NonEmptyReadonlyArray<Occurrence>): Habit => {
@@ -135,11 +164,15 @@ const habitOf =
     };
   };
 
+/** Orders habits by the number of songs, then by occurrences, most first. */
 const byReach = Order.combine(
   Order.mapInput(Num.Order, (habit: Habit) => -habit.songs),
   Order.mapInput(Num.Order, (habit: Habit) => -habit.count),
 );
 
+/**
+ * Finds the chord changes the songs share that the baseline rarely makes, most widespread first.
+ */
 export const habitsOf = ({ songs, baseline, limits }: HabitInput): readonly Habit[] => {
   const toHabit = habitOf(styleShareOf(songs));
   return pipe(

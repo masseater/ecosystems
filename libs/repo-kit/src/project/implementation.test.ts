@@ -7,9 +7,22 @@ import { FixtureFiles, directoryWith, fixtureLayer } from "#/repository-fixtures
 
 import { implementationFingerprint, implementationOf } from "./implementation.ts";
 
+/**
+ * Source file inside the feature slice whose fingerprint is taken.
+ * @hime5 repo-kit.test.implementation.slice-file
+ */
 const SLICE_FILE = "src/features/owners/model/cache.ts";
+
+/**
+ * Source file in a sibling feature slice that must not affect the fingerprint.
+ * @hime5 repo-kit.test.implementation.other-slice-file
+ */
 const OTHER_SLICE_FILE = "src/features/other/index.ts";
 
+/**
+ * Fixture package with layered source directories and a published bundle.
+ * @hime5 repo-kit.test.implementation.package
+ */
 const PACKAGE = {
   "package.json": '{"name":"checker"}',
   "src/app/cli.ts": "",
@@ -21,8 +34,13 @@ const PACKAGE = {
   "dist/cli.mjs": "",
 };
 
+/**
+ * Path segments of the module directory whose implementation is fingerprinted.
+ * @hime5 repo-kit.test.implementation.slice
+ */
 const SLICE = ["src", "features", "owners", "model"] as const;
 
+/** Lists the files the implementation of a module directory in the fixture package covers. */
 const fingerprintedFrom = Effect.fn("fingerprintedFrom")(function* fingerprintedFrom(
   ...moduleDirectory: readonly string[]
 ) {
@@ -36,6 +54,10 @@ const fingerprintedFrom = Effect.fn("fingerprintedFrom")(function* fingerprinted
   );
 });
 
+/**
+ * Checks that a module run from source covers only its own slice and the lower layers.
+ * @hime5 repo-kit.test.implementation.fingerprints-only-its-slice
+ */
 const fingerprintsOnlyItsSliceAndLowerLayersFromSource = Effect.gen(
   function* fingerprintsOnlyItsSliceAndLowerLayersFromSource() {
     const names = yield* fingerprintedFrom(...SLICE);
@@ -49,6 +71,10 @@ const fingerprintsOnlyItsSliceAndLowerLayersFromSource = Effect.gen(
   },
 );
 
+/**
+ * Checks that a module run from the dist directory covers the bundle and the manifest.
+ * @hime5 repo-kit.test.implementation.fingerprints-the-bundle
+ */
 const fingerprintsTheBundleWhenPublished = Effect.gen(
   function* fingerprintsTheBundleWhenPublished() {
     const names = yield* fingerprintedFrom("dist");
@@ -57,6 +83,7 @@ const fingerprintsTheBundleWhenPublished = Effect.gen(
   },
 );
 
+/** Takes the slice fingerprint before and after editing one file of the fixture package. */
 const fingerprintAfterEditing = Effect.fn("fingerprintAfterEditing")(
   function* fingerprintAfterEditing(edited: string) {
     const files = yield* RepositoryFiles;
@@ -70,12 +97,20 @@ const fingerprintAfterEditing = Effect.fn("fingerprintAfterEditing")(
   },
 );
 
+/**
+ * Checks that editing a file of the slice changes its fingerprint.
+ * @hime5 repo-kit.test.implementation.changes-when-the-slice-changes
+ */
 const changesWhenTheSliceChanges = Effect.gen(function* changesWhenTheSliceChanges() {
   const { before, after } = yield* fingerprintAfterEditing(SLICE_FILE);
 
   expect(after).not.toBe(before);
 });
 
+/**
+ * Checks that editing a sibling slice leaves the fingerprint unchanged.
+ * @hime5 repo-kit.test.implementation.stays-when-another-slice-changes
+ */
 const staysWhenAnotherSliceChanges = Effect.gen(function* staysWhenAnotherSliceChanges() {
   const { before, after } = yield* fingerprintAfterEditing(OTHER_SLICE_FILE);
 

@@ -13,6 +13,7 @@ RuleTester.it = ((name, fn) =>
 RuleTester.itOnly = vitest.it.only
 RuleTester.describe = vitest.describe
 
+/** @hime5 oxlint-typed-rules.test.no-async-client-component-rule.rule-tester */
 const ruleTester = new RuleTester({
   languageOptions: {
     parserOptions: {

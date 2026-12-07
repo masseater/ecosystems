@@ -9,13 +9,19 @@ import { matrixType } from "./matrix-type.ts";
 import { needsType } from "./outputs.ts";
 import type { JobInfo } from "./outputs.ts";
 
+/** Expression environment and project a job's checks run in. */
 export interface Scope {
   readonly env: ExprEnv;
   readonly project: Project;
 }
 
+/** Contexts that differ per job: matrix, needs and steps. */
 export type JobVars = Pick<Vars, "matrix" | "needs" | "steps">;
 
+/**
+ * Builds the matrix, needs and steps contexts for a job from its strategy and the jobs it depends
+ * on.
+ */
 export const jobVars =
   (scope: Scope) =>
   (job: Job, infos: Readonly<Record<string, JobInfo>>): JobVars => {

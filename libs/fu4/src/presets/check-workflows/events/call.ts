@@ -8,6 +8,10 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import { floatError, isBoolean } from "./defaults.ts";
 
+/**
+ * Reports a workflow_call input default that does not parse as the number or boolean the input
+ * declares.
+ */
 const checkType = (fail: Fail, input: CallEventInput, value: Text): void => {
   const name = quote(input.name.value);
   if (input.kind === "number") {
@@ -26,9 +30,11 @@ const checkType = (fail: Fail, input: CallEventInput, value: Text): void => {
   }
 };
 
+/** Tells whether a workflow_call input is marked required. */
 const isRequired = (input: CallEventInput): boolean =>
   !Predicate.isUndefined(input.required) && input.required.value;
 
+/** Checks one workflow_call input default, including the pointless default of a required input. */
 const checkInput = (fail: Fail, input: CallEventInput, value: Text): void => {
   if (!containsExpression(value.value)) {
     checkType(fail, input, value);
@@ -41,6 +47,7 @@ const checkInput = (fail: Fail, input: CallEventInput, value: Text): void => {
   }
 };
 
+/** Checks the default values of every input a workflow_call event declares. */
 export const checkCallDefaults =
   (fail: Fail) =>
   (event: WorkflowCallEvent): void => {

@@ -11,8 +11,16 @@ import { targetRef, targetText, usesRef } from "./uses.ts";
 import type { RepoRef } from "./uses.ts";
 import { jobLocation, jobLocationWithGrip } from "./workflow.ts";
 
+/**
+ * Where a pinned reference was written: a workflow step, a reusable workflow call or a pre-commit
+ * repository entry.
+ */
 export type TargetKind = "step" | "reusable" | "repo";
 
+/**
+ * A remote repository reference found in a workflow or pre-commit config, with its ref and where to
+ * report findings about it.
+ */
 export interface UsesTarget {
   readonly kind: TargetKind;
   readonly input: AuditInput;
@@ -24,10 +32,16 @@ export interface UsesTarget {
   readonly at: (annotation: string) => SymbolicLocation;
 }
 
+/** The parsed value of a job's uses field, which may point at a repository or a local path. */
 type Uses = ReusableJob["model"]["uses"];
 
+/** An audit rule run over one remote reference, producing the findings it has about it. */
 export type Check = (target: UsesTarget, context: AuditContext) => Produced;
 
+/**
+ * The text of a reference as it appears in the file, with the key it sits under and the repository
+ * it names.
+ */
 interface Written {
   readonly key: string;
   readonly text: string;
@@ -35,6 +49,7 @@ interface Written {
   readonly repo: string;
 }
 
+/** Where a reference sits in its input file, used to locate findings on it. */
 interface Place {
   readonly kind: TargetKind;
   readonly input: AuditInput;
@@ -42,6 +57,7 @@ interface Place {
   readonly grip: SymbolicLocation;
 }
 
+/** Builds a reference target whose findings point inside the written text under its key. */
 const targetOf =
   ({ kind, input, location, grip }: Place) =>
   ({ key, text, raw, repo }: Written, ref: RepoRef): UsesTarget => {
@@ -58,6 +74,10 @@ const targetOf =
     };
   };
 
+/**
+ * Turns a uses field into a target when it names a repository, and skips local paths and docker
+ * images.
+ */
 const usesTarget = (uses: Uses, place: Place): Option.Option<UsesTarget> => {
   if (uses.type !== "repository") {
     return Option.none();
@@ -66,6 +86,7 @@ const usesTarget = (uses: Uses, place: Place): Option.Option<UsesTarget> => {
   return Option.some(targetOf(place)(written, usesRef(uses)));
 };
 
+/** Runs a rule on a target when one was found and produces nothing otherwise. */
 const checked =
   (check: Check, context: AuditContext) =>
   (target: Option.Option<UsesTarget>): Produced =>
@@ -74,6 +95,7 @@ const checked =
       onSome: (found) => check(found, context),
     });
 
+/** Adapts a reference rule to workflow steps that call an action. */
 export const stepTargetCheck =
   (check: Check) =>
   (view: StepView, context: AuditContext): Produced => {
@@ -89,6 +111,7 @@ export const stepTargetCheck =
     return checked(check, context)(usesTarget(view.body.uses, place));
   };
 
+/** Adapts a reference rule to jobs that call a reusable workflow. */
 export const reusableTargetCheck =
   (check: Check) =>
   (job: ReusableJob, context: AuditContext): Produced => {
@@ -101,6 +124,7 @@ export const reusableTargetCheck =
     return checked(check, context)(usesTarget(job.model.uses, place));
   };
 
+/** Adapts a reference rule to remote repositories listed in a pre-commit config. */
 export const repoTargetCheck =
   (check: Check) =>
   (repo: RepoView, context: AuditContext): Produced => {

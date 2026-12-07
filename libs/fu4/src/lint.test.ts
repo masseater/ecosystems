@@ -17,15 +17,39 @@ import { definePlugin, defineRule, fu4Section, lint, workflowPathspecs } from ".
 import type { Diagnostic, Fu4Config, Fu4Error, RuleContext } from "./index.ts";
 import { lintText } from "./lint-text.test.support.ts";
 
+/**
+ * Node file system and path runtime shared by the fu4 lint tests.
+ * @hime5 fu4.test.lint.services
+ */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
+/**
+ * Path of the workflow file the fixtures write.
+ * @hime5 fu4.test.lint.workflow-path
+ */
 const WORKFLOW = ".github/workflows/ci.yml";
+
+/**
+ * Path of the composite action file the fixtures write.
+ * @hime5 fu4.test.lint.action-path
+ */
 const ACTION = "actions/setup/action.yml";
+
+/**
+ * Minimal workflow that runs one job on push.
+ * @hime5 fu4.test.lint.workflow-source
+ */
 const SOURCE = "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n";
+
+/**
+ * First line and column, where every example rule reports.
+ * @hime5 fu4.test.lint.top
+ */
 const TOP = 1;
 
+/** First top-level key of the YAML file, or nothing when it has none. */
 const firstKey = (context: RuleContext): string =>
   pipe(
     Option.fromNullishOr(context.source.yaml),
@@ -34,6 +58,10 @@ const firstKey = (context: RuleContext): string =>
     Option.getOrElse(() => ""),
   );
 
+/**
+ * Plugin of rules that exercise each part of the rule context, plus one that throws.
+ * @hime5 fu4.test.lint.example-plugin
+ */
 const example = definePlugin({
   rules: {
     "first-key": defineRule({
@@ -85,18 +113,21 @@ const example = definePlugin({
   },
 });
 
+/** Config with the example plugin and the given rule settings. */
 const configWith = (rules: NonNullable<Fu4Config["rules"]>, extra: Fu4Config = {}): Fu4Config => ({
   plugins: { example },
   rules,
   ...extra,
 });
 
+/** Result of linting a fixture repository. */
 type Linted = Effect.Effect<
   readonly Diagnostic[],
   Fu4Error | PlatformError,
   FileSystem.FileSystem | Path.Path
 >;
 
+/** Writes files into a temporary repository and lints them. */
 const lintFiles = (files: Readonly<Record<string, string>>, config: Fu4Config): Linted =>
   Effect.gen(function* fixture() {
     const fileSystem = yield* FileSystem.FileSystem;
@@ -110,6 +141,7 @@ const lintFiles = (files: Readonly<Record<string, string>>, config: Fu4Config): 
     return yield* lint({ root, files: Record.keys(files), config });
   }).pipe(Effect.scoped);
 
+/** Messages of the findings, in order. */
 const messagesOf = (diagnostics: readonly Diagnostic[]): readonly string[] =>
   pipe(
     diagnostics,

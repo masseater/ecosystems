@@ -29,29 +29,47 @@ import type {
 import { pluginUseOf } from "./plugins.ts";
 import type { From } from "./problem.ts";
 
+/**
+ * Ratio used when a compressor ratio cannot be read, leaving the signal uncompressed.
+ * @hime5 fumx.params.unity-ratio
+ */
 const UNITY = 1;
+
+/**
+ * Zero, the delay time when none is given and the denominator a ratio must avoid.
+ * @hime5 fumx.params.none
+ */
 const NONE = 0;
 
+/** Lifts a unit reader to text that may be absent. */
 const optional =
   <Value>(read: (text: string) => Value) =>
   (text: string | undefined): Option.Option<Value> =>
     pipe(Option.fromNullishOr(text), Option.map(read));
 
+/** Reads a time in ms that may be absent. */
 const optionalMilliseconds = optional(millisecondsOf);
+
+/** Reads a frequency that may be absent. */
 const optionalHertz = optional(hertzOf);
+
+/** Reads a percentage as a fraction of one when it is given. */
 const optionalShare = optional(shareOf);
 
+/** Reads which bus a send feeds and how much of the signal goes there. */
 export const sendOf: From<Send, { readonly bus: string; readonly amount: number }> = (send) => ({
   bus: send.bus.$refText,
   amount: shareOf(send.amount),
 });
 
+/** Reads a high-pass filter's cutoff and resonance. */
 const highpassOf: From<Highpass, Effect & PlayParam> = (node) => ({
   kind: "highpass",
   hertz: hertzOf(node.frequency),
   resonance: Option.fromNullishOr(node.resonance),
 });
 
+/** Reads a low-pass filter's cutoff, optional sweep target and resonance. */
 const lowpassOf: From<Lowpass, Effect & PlayParam> = (node) => ({
   kind: "lowpass",
   hertz: hertzOf(node.frequency),
@@ -59,6 +77,9 @@ const lowpassOf: From<Lowpass, Effect & PlayParam> = (node) => ({
   resonance: Option.fromNullishOr(node.resonance),
 });
 
+/**
+ * Compiles a per-note playback setting, such as transposition, envelope or filter, into song data.
+ */
 export const playParamOf: From<PlayParamNode, PlayParam> = (node) =>
   Match.value(node).pipe(
     Match.discriminatorsExhaustive("$type")({
@@ -103,6 +124,7 @@ export const playParamOf: From<PlayParamNode, PlayParam> = (node) =>
     }),
   );
 
+/** Reads a delay time in beats when given, else in milliseconds. */
 const delayTimeOf: From<Delay, Extract<Effect, { readonly kind: "delay" }>["time"]> = (delay) =>
   pipe(
     Option.fromNullishOr(delay.beats),
@@ -119,6 +141,7 @@ const delayTimeOf: From<Delay, Extract<Effect, { readonly kind: "delay" }>["time
     }),
   );
 
+/** Reads a compressor ratio such as 4:1 as one number, falling back to no compression. */
 const ratioValueOf = (text: string): number =>
   pipe(
     ratioOf(text),
@@ -126,6 +149,7 @@ const ratioValueOf = (text: string): number =>
     Option.match({ onNone: () => UNITY, onSome: (ratio) => ratio.left / ratio.right }),
   );
 
+/** Reads a compressor's threshold, ratio, timing and makeup gain. */
 const compOf: From<Comp, Effect> = (comp) => ({
   kind: "comp",
   thresholdDecibels: decibelsOf(comp.threshold),
@@ -135,6 +159,7 @@ const compOf: From<Comp, Effect> = (comp) => ({
   makeupDecibels: optional(decibelsOf)(comp.makeup),
 });
 
+/** Reads a limiter's ceiling, lookahead and release. */
 const limitOf: From<Limit, Effect> = (limit) => ({
   kind: "limit",
   ceilingDecibels: decibelsOf(limit.ceiling),
@@ -142,12 +167,14 @@ const limitOf: From<Limit, Effect> = (limit) => ({
   releaseMilliseconds: optionalMilliseconds(limit.release),
 });
 
+/** Reads a stereo width amount and the frequency below which the signal stays mono. */
 const widthOf: From<Width, Effect> = (width) => ({
   kind: "width",
   amount: shareOf(width.amount),
   monoBelowHertz: optionalHertz(width.monoBelow),
 });
 
+/** Reads a chorus's depth, rate, mix and base delay. */
 const chorusOf: From<Chorus, Effect> = (chorus) => ({
   kind: "chorus",
   depthMilliseconds: millisecondsOf(chorus.depth),
@@ -156,6 +183,7 @@ const chorusOf: From<Chorus, Effect> = (chorus) => ({
   baseMilliseconds: optionalMilliseconds(chorus.base),
 });
 
+/** Reads a phaser's rate, sweep range, feedback and mix. */
 const phaserOf: From<Phaser, Effect> = (phaser) => ({
   kind: "phaser",
   rateHertz: hertzOf(phaser.rate),
@@ -165,6 +193,7 @@ const phaserOf: From<Phaser, Effect> = (phaser) => ({
   mix: optionalShare(phaser.mix),
 });
 
+/** Reads a reverb's impulse responses, predelay and mix. */
 const reverbOf: From<Reverb, Effect> = (reverb) => ({
   kind: "reverb",
   left: reverb.left,
@@ -173,6 +202,7 @@ const reverbOf: From<Reverb, Effect> = (reverb) => ({
   mix: optionalShare(reverb.mix),
 });
 
+/** Reads a delay's time, feedback, filters and ping-pong amount. */
 const delayOf: From<Delay, Effect> = (delay) => ({
   kind: "delay",
   time: delayTimeOf(delay),
@@ -182,6 +212,7 @@ const delayOf: From<Delay, Effect> = (delay) => ({
   pingpong: optionalShare(delay.pingpong),
 });
 
+/** Compiles an effect in a channel's chain into song data. */
 export const effectOf: From<EffectNode, Effect> = (node) =>
   Match.value(node).pipe(
     Match.discriminatorsExhaustive("$type")({

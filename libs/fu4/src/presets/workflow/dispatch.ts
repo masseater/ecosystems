@@ -24,6 +24,10 @@ import { checkString, parseBool } from "./scalar.ts";
 import { parseStringSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Input types a workflow_dispatch input may declare for a manual run.
+ * @hime5 fu4.dispatch.input-types
+ */
 const DISPATCH_TYPES: Readonly<Record<string, DispatchInputType>> = {
   string: "string",
   number: "number",
@@ -32,6 +36,7 @@ const DISPATCH_TYPES: Readonly<Record<string, DispatchInputType>> = {
   environment: "environment",
 };
 
+/** Reads the type of a workflow_dispatch input, reporting a value outside the known types. */
 const dispatchType =
   (sink: Sink): Handler<DispatchInput> =>
   (state, entry) => {
@@ -51,6 +56,10 @@ const dispatchType =
     });
   };
 
+/**
+ * Reads a non-empty list of strings, such as the options of a choice input or image names, naming
+ * its section in errors.
+ */
 const strings =
   (sink: Sink, section: string) =>
   (entry: Entry): readonly Text[] =>
@@ -61,6 +70,7 @@ const strings =
       allowElementEmpty: false,
     });
 
+/** Reads the settings of one input that a manual run of the workflow asks for. */
 const dispatchInput =
   (sink: Sink) =>
   (input: Entry): DispatchInput => {
@@ -88,6 +98,7 @@ const dispatchInput =
     });
   };
 
+/** workflow_dispatch trigger declaring no inputs, placed where the trigger is written. */
 export const emptyDispatch = (at: Position): WorkflowDispatchEvent => ({
   type: "workflow_dispatch",
   inputs: {},
@@ -95,6 +106,10 @@ export const emptyDispatch = (at: Position): WorkflowDispatchEvent => ({
   column: at.column,
 });
 
+/**
+ * Reads the workflow_dispatch trigger that lets a workflow be run by hand, with the inputs it asks
+ * for.
+ */
 export const parseWorkflowDispatch =
   (sink: Sink) =>
   (at: Position, node: YamlNode): WorkflowDispatchEvent =>
@@ -112,12 +127,17 @@ export const parseWorkflowDispatch =
       unknown: rejecting({ sink, section: "workflow_dispatch", expected: ["inputs"] }),
     });
 
+/**
+ * image_version trigger with no image names or versions, the starting point for reading it.
+ * @hime5 fu4.dispatch.empty-image-version
+ */
 export const EMPTY_IMAGE_VERSION: ImageVersionEvent = {
   type: "image_version",
   names: [],
   versions: [],
 };
 
+/** Reads the image_version trigger with the custom runner image names and versions it reacts to. */
 export const parseImageVersion =
   (sink: Sink) =>
   (node: YamlNode): ImageVersionEvent => {

@@ -12,9 +12,21 @@ import { checkNode, report } from "./scan.ts";
 import { checkBool, checkObjectExpr, checkString, checkStrings } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
+/**
+ * Closing braces appended to a bare if condition so it parses like a full embedded expression.
+ * @hime5 fu4.check-workflows-sections.close-braces
+ */
 const CLOSE = "}}";
+
+/**
+ * Count of embedded expressions an if condition must hold for its type to be taken from it.
+ * @hime5 fu4.check-workflows-sections.single-expression
+ */
 const SINGLE = 1;
 
+/**
+ * Type-checks an env section, either as one object expression or as each variable's name and value.
+ */
 export const checkEnv =
   (env: ExprEnv) =>
   (found: Maybe<Env>, key: string): void => {
@@ -31,6 +43,7 @@ export const checkEnv =
     }
   };
 
+/** Joins a context key with a child section name, keeping the key when no child is given. */
 const childKeyOf = (key: string, child: string): string => {
   if (Str.isEmpty(child)) {
     return key;
@@ -38,6 +51,10 @@ const childKeyOf = (key: string, child: string): string => {
   return `${key}.${child}`;
 };
 
+/**
+ * Type-checks a container's registry credentials, either as one object expression or as username
+ * and password.
+ */
 const checkCredentials = (env: ExprEnv, container: Container, key: string): void => {
   for (const credentials of Option.toArray(Option.fromNullishOr(container.credentials))) {
     const credentialsKey = `${key}.credentials`;
@@ -51,6 +68,7 @@ const checkCredentials = (env: ExprEnv, container: Container, key: string): void
   }
 };
 
+/** Type-checks every expression field of a job or service container definition. */
 export const checkContainer =
   (env: ExprEnv) =>
   (found: Maybe<Container>, key: string, child: string): void => {
@@ -65,6 +83,7 @@ export const checkContainer =
     }
   };
 
+/** Type-checks the group and cancel-in-progress fields of a concurrency section. */
 export const checkConcurrency =
   (env: ExprEnv) =>
   (found: Maybe<Concurrency>, key: string): void => {
@@ -74,6 +93,7 @@ export const checkConcurrency =
     }
   };
 
+/** Type-checks the shell and working directory of a defaults.run section. */
 export const checkDefaults =
   (env: ExprEnv) =>
   (found: Maybe<Defaults>, key: string): void => {
@@ -87,6 +107,10 @@ export const checkDefaults =
     }
   };
 
+/**
+ * Infers the type of an if condition written with expression braces, only when the whole value is
+ * one expression.
+ */
 const embedded = (env: ExprEnv, text: Text, key: string): Option.Option<ExprType> => {
   const typed = checkString(env)(text, key);
   return pipe(
@@ -96,6 +120,7 @@ const embedded = (env: ExprEnv, text: Text, key: string): Option.Option<ExprType
   );
 };
 
+/** Parses and infers the type of an if condition written without expression braces. */
 const bare = (env: ExprEnv, text: Text, key: string): Option.Option<ExprType> => {
   const parsed = parse(`${text.value}${CLOSE}`).result;
   if (Result.isFailure(parsed)) {
@@ -105,6 +130,7 @@ const bare = (env: ExprEnv, text: Text, key: string): Option.Option<ExprType> =>
   return checkNode(env)({ untrusted: false, key })(parsed.success, text);
 };
 
+/** Infers an if condition's type, whether written with or without expression braces. */
 const conditionOf = (env: ExprEnv, text: Text, key: string): Option.Option<ExprType> => {
   if (containsExpression(text.value)) {
     return embedded(env, text, key);
@@ -112,6 +138,7 @@ const conditionOf = (env: ExprEnv, text: Text, key: string): Option.Option<ExprT
   return bare(env, text, key);
 };
 
+/** Reports an if condition whose inferred type cannot be used as bool. */
 export const checkIf =
   (env: ExprEnv) =>
   (found: Maybe<Text>, key: string): void => {

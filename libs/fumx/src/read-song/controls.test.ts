@@ -6,6 +6,10 @@ import { fractionOf } from "#/ticks.ts";
 
 import { header, messagesOf, validSong, withLine } from "./read-song.test.support.ts";
 
+/**
+ * Writes a controller as readable text, such as a CC number or pressure, for comparing in
+ * expectations.
+ */
 const nameOf = (controller: Control["controller"]): string => {
   if (controller.kind === "cc") {
     return `cc ${String(controller.number)}`;
@@ -19,6 +23,7 @@ const nameOf = (controller: Control["controller"]): string => {
   return controller.kind;
 };
 
+/** Writes a control change as one line with its track, controller, start, value and ramp target. */
 const describe = (control: Control): string => {
   const target = Option.match(control.target, {
     onNone: () => "",

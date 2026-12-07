@@ -3,35 +3,110 @@ import type { GatewayOptions } from "@r_masseater/workers-otel/workers-tracing/w
 import { Array, Effect, Fiber, Inspectable, Record, Result, String, Tracer, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
+/**
+ * Chat model named in the calls and expected in the span name and attributes.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.model
+ */
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
+/**
+ * Embeddings model of the call that keeps running out of capacity.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.embed-model
+ */
 const EMBED_MODEL = "@cf/baai/bge-m3";
+
+/**
+ * Prompt name expected as an attribute and kept out of the cut-off warning text.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.prompt
+ */
 const PROMPT = "daily-summary";
+
+/**
+ * Caller passed to the gateway metadata of each call.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.caller
+ */
 const CALLER = "digest.daily-summary";
+
+/**
+ * AI Gateway id the gateway test routes its call through.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.gateway
+ */
 const GATEWAY = "digest";
+
+/**
+ * Shape of a trace id the gateway metadata must carry.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.trace-id
+ */
 const TRACE_ID = /^[\da-f]+$/u;
+
+/**
+ * Error message of the binding when Workers AI is out of capacity, which makes the call retry.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.busy
+ */
 const BUSY = "3040: Capacity temporarily exceeded, please try again.";
+
+/**
+ * Chat answer that finished normally, with its token usage.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.answer
+ */
 const ANSWER = {
   choices: [{ finish_reason: "stop" }],
   usage: { prompt_tokens: 30, completion_tokens: 12 },
 };
+
+/**
+ * Chat answer stopped by the length limit, which must log a warning.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.cut-off
+ */
 const CUT_OFF = {
   choices: [{ finish_reason: "length" }],
   usage: { prompt_tokens: 30, completion_tokens: 120 },
 };
+
+/**
+ * Fake time advanced so every retry backoff elapses.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.all-backoff-ms
+ */
 const ALL_BACKOFF_MS = 60_000;
+
+/**
+ * Count of log lines expected to mention the prompt.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.no-logs
+ */
 const NO_LOGS = 0;
+
+/**
+ * Calls made when an error that is not out of capacity ends the call at once.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.one-call
+ */
 const ONE_CALL = 1;
+
+/**
+ * Calls made when capacity returns on the third try.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.three-calls
+ */
 const THREE_CALLS = 3;
+
+/**
+ * Calls made when capacity never returns: the first try and every retry.
+ * @hime5 workers-otel.test.workers-tracing-workers-ai.five-calls
+ */
 const FIVE_CALLS = 5;
 
+/** Mocked Workers AI binding call that receives the gateway options. */
 type Model = (options: GatewayOptions) => Promise<typeof ANSWER>;
 
+/** Span as the tests compare it: its name, kind and attributes. */
 interface Recorded {
   readonly name: string;
   readonly kind: Tracer.SpanKind;
   readonly attributes: Record.ReadonlyRecord<string, unknown>;
 }
 
+/**
+ * Runs an effect with a recording tracer under fake timers that skip the backoffs, and gives its
+ * result and spans.
+ */
 const traced = <Success, Failure>(
   effect: Effect.Effect<Success, Failure>,
 ): Effect.Effect<readonly [Result.Result<Success, Failure>, readonly Recorded[]]> =>
@@ -66,8 +141,10 @@ const traced = <Success, Failure>(
     ] as const;
   });
 
+/** Tells whether a log line is the chat inference exception event. */
 const isException = String.includes("gen_ai.client.inference.exception");
 
+/** Silences console logs and warnings and gives a reader of what was written. */
 const logs = (): (() => readonly string[]) => {
   const log = vi.spyOn(console, "log").mockReturnValue();
   const warn = vi.spyOn(console, "warn").mockReturnValue();

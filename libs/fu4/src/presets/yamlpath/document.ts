@@ -6,21 +6,38 @@ import { lineStartsOf } from "#/source/index.ts";
 
 import { isAnchor, isComment, isContainer, isContent, namedWhere, parentOf } from "./nodes.ts";
 
+/**
+ * Row and offset used when no earlier line start is found.
+ * @hime5 fu4.yamlpath-document.none
+ */
 const NONE = 0;
+
+/**
+ * Offset past the ampersand that starts an anchor, where its name begins.
+ * @hime5 fu4.yamlpath-document.name-start
+ */
 const NAME_START = 1;
+
+/**
+ * Turns text into UTF-8 so columns count bytes, as the original tool reports them.
+ * @hime5 fu4.yamlpath-document.utf8-encoder
+ */
 const encoder = new TextEncoder();
 
+/** A named YAML anchor with where it starts and the node it labels. */
 export interface Anchor {
   readonly name: string;
   readonly start: number;
   readonly target: SyntaxNode;
 }
 
+/** A zero-based row and byte column in a document. */
 export interface Point {
   readonly row: number;
   readonly column: number;
 }
 
+/** A parsed YAML source with its top node, anchors and line starts, ready for route queries. */
 export interface Document {
   readonly text: string;
   readonly root: SyntaxNode;
@@ -29,6 +46,7 @@ export interface Document {
   readonly lineStarts: readonly number[];
 }
 
+/** Reads the name and labeled node of an anchor syntax node. */
 const anchorOf = (anchor: SyntaxNode): Option.Option<Anchor> =>
   pipe(
     parentOf(anchor),
@@ -40,6 +58,7 @@ const anchorOf = (anchor: SyntaxNode): Option.Option<Anchor> =>
     })),
   );
 
+/** Finds the top block or flow node of a YAML document. */
 const topOf = (root: SyntaxNode): Result.Result<SyntaxNode, string> =>
   pipe(
     namedWhere((child) => child.type === "document")(root),
@@ -47,10 +66,16 @@ const topOf = (root: SyntaxNode): Result.Result<SyntaxNode, string> =>
     Result.fromOption(() => "document has no block_node or flow_node"),
   );
 
+/** Tells whether a syntax tree contains an error or missing node. */
 const hasError = anyWithin((node) => node.isError || node.isMissing);
 
+/**
+ * Keeps each source's built document so repeated queries parse it once.
+ * @hime5 fu4.yamlpath-document.cache
+ */
 const cache = new WeakMap<Source, Result.Result<Document, string>>();
 
+/** Turns a parsed source into a queryable document, failing on invalid YAML. */
 const build = (source: Source): Result.Result<Document, string> => {
   const root = Option.fromNullishOr(source.syntax);
   if (Option.isNone(root) || hasError(root.value)) {
@@ -69,9 +94,11 @@ const build = (source: Source): Result.Result<Document, string> => {
   }));
 };
 
+/** Gets the queryable document of a source, building it once. */
 export const documentOf = (source: Source): Result.Result<Document, string> =>
   cache.getOrInsertComputed(source, () => build(source));
 
+/** Finds the node labeled by the last anchor of a name defined before a position. */
 export const resolveAnchor =
   (document: Document) =>
   (name: string, position: number): Option.Option<SyntaxNode> =>
@@ -82,6 +109,7 @@ export const resolveAnchor =
       Option.map((anchor) => anchor.target),
     );
 
+/** Turns a character offset into a row and byte column. */
 export const pointOf =
   (document: Document) =>
   (offset: number): Point => {
@@ -95,6 +123,7 @@ export const pointOf =
     return { row, column };
   };
 
+/** Finds the deepest node that covers an offset. */
 const containing =
   (offset: number) =>
   (node: SyntaxNode): Option.Option<SyntaxNode> =>
@@ -104,6 +133,7 @@ const containing =
       Option.map((child) => Option.getOrElse(containing(offset)(child), () => child)),
     );
 
+/** Tells whether an offset falls inside a YAML comment. */
 export const offsetInsideComment =
   (document: Document) =>
   (offset: number): boolean =>

@@ -63,6 +63,11 @@ import {
 
 export type { EventFields } from "./event-parts.ts";
 
+/**
+ * Decoders for the JSON payload Claude Code sends on stdin for each hook event, checked against the
+ * SDK's own input types.
+ * @hime5 agent-effect-plugins.events.hook-inputs
+ */
 export const HookInputs = {
   PreToolUse: event("PreToolUse", toolCall) satisfies Decodes<PreToolUseHookInput>,
   PostToolUse: event("PostToolUse", {
@@ -248,10 +253,13 @@ export const HookInputs = {
   }) satisfies Decodes<PreSkillShellCommandHookInput>,
 };
 
+/** Names of every hook event Claude Code can fire. */
 export type HookEvent = keyof typeof HookInputs;
 
+/** Decoded payload a hook receives for one event. */
 export type HookInput<Event extends HookEvent> = (typeof HookInputs)[Event]["Type"];
 
+/** Hook events that concern a single tool call and so carry a tool name and input. */
 export type ToolEvent =
   | "PreToolUse"
   | "PostToolUse"

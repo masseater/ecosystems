@@ -27,21 +27,32 @@ import {
 } from "./zizmor-online.test.support.ts";
 import type { Routes, Run, Server } from "./zizmor-online.test.support.ts";
 
+/**
+ * Node runtime shared by every online zizmor test and disposed after them.
+ * @hime5 fu4.test.zizmor-online.services
+ */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
+/** Errors an online lint run can fail with. */
 type Failure = Fu4Error | PlatformError;
 
+/**
+ * Creates a fresh temporary repository root for one lint run.
+ * @hime5 fu4.test.zizmor-online.temp-root
+ */
 const tempRoot = FileSystem.FileSystem.pipe(
   Effect.flatMap((fileSystem) => fileSystem.makeTempDirectory({ prefix: "fu4-online-" })),
 );
 
+/** Lints a workflow in a new temporary root, so no cache carries over from another test. */
 const lintedFresh = (
   run: Run,
 ): Effect.Effect<readonly Diagnostic[], Failure, FileSystem.FileSystem> =>
   tempRoot.pipe(Effect.flatMap((root) => linted(root)(run)));
 
+/** Turns an effect into a test body that runs on the shared Node runtime. */
 const inServices =
   (body: Effect.Effect<void, Failure, FileSystem.FileSystem>) => (): Promise<void> =>
     services.runPromise(body);
@@ -131,6 +142,10 @@ test(
   ),
 );
 
+/**
+ * Fake GitHub routes where the advisories API reports a known vulnerability for the checkout
+ * action.
+ */
 const advisoryRoutes = (): Routes => ({
   ...checkoutRefs([]),
   "GET api.github.com/advisories": json([{ ghsa_id: ADVISORY, severity: "medium" }]),
@@ -174,12 +189,16 @@ test(
   ),
 );
 
+/**
+ * Fake GitHub routes where the pinned commit is reachable from the checkout action's main branch.
+ */
 const reachableByMain = (): Routes => ({
   ...checkoutRefs([]),
   "GET api.github.com/repos/actions/checkout": json({ default_branch: "main" }),
   [COMPARE_MAIN]: json({ status: "behind" }),
 });
 
+/** Lists the compare API calls that the fake server received. */
 const compares = (server: Server): readonly string[] =>
   Arr.filter(server.calls(), Str.includes("/compare/"));
 
@@ -230,8 +249,16 @@ test(
   ),
 );
 
+/**
+ * Path of the actions lockfile that exempts covered workflows from ref and commit checks.
+ * @hime5 fu4.test.zizmor-online.lockfile
+ */
 const LOCKFILE = ".github/workflows/actions.lock";
 
+/**
+ * Creates a temporary root with an actions lockfile that covers the CI workflow.
+ * @hime5 fu4.test.zizmor-online.locked-root
+ */
 const lockedRoot = FileSystem.FileSystem.pipe(
   Effect.flatMap((fileSystem) =>
     tempRoot.pipe(

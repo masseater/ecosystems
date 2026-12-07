@@ -17,6 +17,10 @@ import { checkShell, parseableScript } from "#/presets/shell/index.ts";
 import type { Step } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/**
+ * Picks the run script of a step and its position when the step's effective shell is one shellcheck
+ * understands.
+ */
 const checkedRun =
   (shells: Readonly<Shells>) =>
   (step: Step): Option.Option<readonly [Text, Position]> =>
@@ -28,6 +32,10 @@ const checkedRun =
       ),
     );
 
+/**
+ * Actionlint check that reports shellcheck findings in bash and sh run scripts.
+ * @hime5 fu4.check-shellcheck.rule
+ */
 export const shellcheck = workflowRule({
   description: "Reports shellcheck findings in bash and sh run scripts",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-shellcheck-integ",

@@ -31,8 +31,17 @@ import { NODE_COMMIT, installNpmTools, prepareCorpora } from "#/prepare-corpora/
 import type { Corpus } from "#/prepare-corpora/index.ts";
 import { rowsOf, sectionOf } from "#/report-results/index.ts";
 
+/**
+ * Linter families in the order their sections appear in the benchmark report.
+ * @hime5 lint-bench.cli.families
+ */
 const FAMILIES: readonly Family[] = ["markdown", "structure", "workflows", "secrets"];
 
+/**
+ * Every benchmark case of all families, filtered later by the families asked for on the command
+ * line.
+ * @hime5 lint-bench.cli.cases
+ */
 const CASES: readonly Case[] = [
   ...markdownCases,
   ...structureCases,
@@ -40,6 +49,10 @@ const CASES: readonly Case[] = [
   ...secretCases,
 ];
 
+/**
+ * Section heading of each family in the Markdown report, naming the masseater linter it measures.
+ * @hime5 lint-bench.cli.titles
+ */
 const TITLES: Readonly<Record<Family, string>> = {
   markdown: "Markdown (y8)",
   structure: "Structure and dependencies (wism)",
@@ -47,14 +60,34 @@ const TITLES: Readonly<Record<Family, string>> = {
   secrets: "Secrets (h56m)",
 };
 
+/**
+ * Milliseconds per second, converting the per-case time budget given in seconds.
+ * @hime5 lint-bench.cli.millis
+ */
 const MILLIS = 1000;
 
+/**
+ * Exit code showing that dropping the page cache worked, so cold runs can start without it.
+ * @hime5 lint-bench.cli.success
+ */
 const SUCCESS = 0;
 
+/**
+ * Least number of family flags accepted, so leaving them all out measures every family.
+ * @hime5 lint-bench.cli.any-count
+ */
 const ANY_COUNT = 0;
 
+/**
+ * Time one case may spend on its runs when no budget is passed.
+ * @hime5 lint-bench.cli.default-budget-seconds
+ */
 const DEFAULT_BUDGET_SECONDS = 60;
 
+/**
+ * Conditions a benchmark was measured under: when, on what machine, at which commits and whether
+ * caches were dropped.
+ */
 const Meta = Schema.Struct({
   measuredAt: Schema.String,
   machine: Schema.String,
@@ -63,18 +96,28 @@ const Meta = Schema.Struct({
   pageCacheDropped: Schema.Boolean,
 });
 
+/** Shape of results.json: the measurement conditions and every measured row. */
 const Results = Schema.Struct({ meta: Meta, rows: Schema.Array(Schema.Unknown) });
 
+/** Serializes the measurement conditions and rows into the text written to results.json. */
 const encodeResults = Schema.encodeEffect(Schema.fromJsonString(Results));
 
+/** Checkouts the cases lint: this repository's own corpus, nodejs/node, and the repository root. */
 type Corpora = Readonly<{ own: Corpus; node: Corpus; repository: Corpus }>;
 
+/** Conditions and rows that both results files are written from. */
 type Report = Readonly<{ meta: typeof Meta.Type; rows: ReturnType<typeof rowsOf> }>;
 
+/** Command-line choices of a run: families to measure, per-case budget and output directory. */
 type Input = Readonly<{ family: readonly string[]; budget: number; out: string }>;
 
+/**
+ * Workspaces under libs whose bin scripts the benchmark runs.
+ * @hime5 lint-bench.cli.linters
+ */
 const LINTERS = ["y8", "wism", "fu4", "h56m"];
 
+/** Maps each measured linter to the path of its bin script in the repository. */
 const binsOf = (path: Path.Path, repository: string): Readonly<Record<string, string>> =>
   pipe(
     LINTERS,
@@ -85,6 +128,11 @@ const binsOf = (path: Path.Path, repository: string): Readonly<Record<string, st
     Rec.fromEntries,
   );
 
+/**
+ * Tries to drop the kernel page cache and tells whether it worked, so cold runs say what was
+ * cleared.
+ * @hime5 lint-bench.cli.can-drop-caches
+ */
 const canDropCaches = Effect.gen(function* canDrop() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const code = yield* spawner.exitCode(
@@ -93,12 +141,17 @@ const canDropCaches = Effect.gen(function* canDrop() {
   return code === SUCCESS;
 }).pipe(Effect.orElseSucceed(() => false));
 
+/**
+ * Finds the root of the git checkout the benchmark runs from.
+ * @hime5 lint-bench.cli.repository-root
+ */
 const repositoryOf = Effect.gen(function* repository() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const output = yield* spawner.string(ChildProcess.make("git", ["rev-parse", "--show-toplevel"]));
   return Str.trim(output);
 });
 
+/** Picks the checkout a case lints from what the case asks for. */
 const corpusOf =
   (corpora: Corpora) =>
   (benchCase: Case): Corpus =>
@@ -108,17 +161,23 @@ const corpusOf =
       Match.orElse(() => corpora.own),
     );
 
+/** Keeps a case when no families were asked for or when its family was. */
 const chosenBy =
   (families: readonly string[]) =>
   (benchCase: Case): boolean =>
     Arr.isReadonlyArrayEmpty(families) || Arr.contains(families, benchCase.family);
 
+/** Words for the report saying which caches a cold run cleared. */
 const coldNote = (dropCaches: boolean): string =>
   Match.value(dropCaches).pipe(
     Match.when(true, () => "drop the page cache and the tools' caches"),
     Match.orElse(() => "drop the tools' caches"),
   );
 
+/**
+ * Writes the Markdown report, one section per family that has rows, below a header naming the
+ * conditions.
+ */
 const reportOf = ({ meta, rows }: Report): string =>
   pipe(
     FAMILIES,
@@ -134,6 +193,10 @@ const reportOf = ({ meta, rows }: Report): string =>
       `# Lint benchmark\n\nMeasured ${meta.measuredAt} on ${meta.machine}. masseater.dev at ${meta.ownCommit}, nodejs/node at ${meta.nodeCommit}. Cold runs ${coldNote(meta.pageCacheDropped)} first.\n\n${body}\n`,
   );
 
+/**
+ * Everything prepared once before measuring: corpora, the npm tools, config files, cache dropping
+ * and linter scripts.
+ */
 type Setup = Readonly<{
   corpora: Corpora;
   npm: string;
@@ -142,6 +205,7 @@ type Setup = Readonly<{
   bins: Readonly<Record<string, string>>;
 }>;
 
+/** Prepares the corpora, installs the npm tools and collects config paths before any case runs. */
 const setup = Effect.fn("lint-bench.setup")(function* setup() {
   const path = yield* Path.Path;
   const repository = yield* repositoryOf;
@@ -164,6 +228,9 @@ const setup = Effect.fn("lint-bench.setup")(function* setup() {
   } satisfies Setup;
 });
 
+/**
+ * Runs one benchmark case against its corpus within the time budget and logs which case is running.
+ */
 const measureOne = Effect.fn("lint-bench.case")(function* measureOne(
   prepared: Setup,
   budget: number,
@@ -184,6 +251,7 @@ const measureOne = Effect.fn("lint-bench.case")(function* measureOne(
   });
 });
 
+/** Records when and where the measurement ran and at which commits. */
 const metaOf = Effect.fn("lint-bench.meta")(function* metaOf(prepared: Setup) {
   const now = yield* DateTime.now;
   return {
@@ -195,6 +263,7 @@ const metaOf = Effect.fn("lint-bench.meta")(function* metaOf(prepared: Setup) {
   };
 });
 
+/** Writes results.json and results.md into the output directory and prints the Markdown. */
 const writeResults = Effect.fn("lint-bench.write")(function* writeResults(
   directory: string,
   results: Report,
@@ -210,6 +279,7 @@ const writeResults = Effect.fn("lint-bench.write")(function* writeResults(
   yield* Console.log(markdown);
 });
 
+/** Prepares once, measures the chosen cases one at a time, and writes the results. */
 const run = Effect.fn("lint-bench.run")(function* run(input: Input) {
   const prepared = yield* setup();
   const chosen = pipe(CASES, Arr.filter(chosenBy(input.family)));
@@ -222,7 +292,11 @@ const run = Effect.fn("lint-bench.run")(function* run(input: Input) {
   yield* writeResults(input.out, { meta, rows: rowsOf(measurements) });
 });
 
-/** @internal */
+/**
+ * The `lint-bench` command that times masseater's linters against other tools on real corpora.
+ * @internal
+ * @hime5 lint-bench.cli.command
+ */
 export const cli = Command.make(
   "lint-bench",
   {

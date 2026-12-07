@@ -17,8 +17,18 @@ import {
   workflowLocation,
 } from "#/presets/audit-workflows/workflow.ts";
 
+/**
+ * Identifier and summary of the audit that flags workflows and jobs granted broader GitHub token
+ * permissions than they need.
+ * @hime5 fu4.excessive-permissions.meta
+ */
 const meta = { ident: "excessive-permissions", desc: "overly broad permissions" } as const;
 
+/**
+ * Severity each GitHub token permission scope carries when a workflow grants write access to it at
+ * the top level.
+ * @hime5 fu4.excessive-permissions.scope-severities
+ */
 const KNOWN: ReadonlyMap<string, Severity> = new Map<string, Severity>([
   ["actions", "high"],
   ["artifact-metadata", "medium"],
@@ -39,13 +49,24 @@ const KNOWN: ReadonlyMap<string, Severity> = new Map<string, Severity>([
   ["statuses", "low"],
 ]);
 
+/**
+ * Severity, confidence and annotated location of one permissions problem, before it becomes a
+ * finding.
+ */
 type Verdict = readonly [Severity, Confidence, SymbolicLocation];
 
+/**
+ * Annotation for a workflow or job that omits a permissions block and so runs with the repository's
+ * default token scopes.
+ * @hime5 fu4.excessive-permissions.default-annotation
+ */
 const DEFAULT_PERMISSIONS = "default permissions used due to no permissions: block";
 
+/** Tells whether permissions are left unspecified, falling back to the repository default. */
 const isDefault = (permissions: Permissions): boolean =>
   permissions.type === "base" && permissions.base === "default";
 
+/** Judges a blanket read-all or write-all grant, rating write-all higher. */
 const baseVerdict = (
   base: Exclude<BasePermission, "default">,
   location: SymbolicLocation,
@@ -64,6 +85,10 @@ const baseVerdict = (
   ];
 };
 
+/**
+ * Judges the permissions declared at the workflow level, one verdict per blanket grant or written
+ * scope.
+ */
 const workflowVerdicts = (
   permissions: Permissions,
   location: SymbolicLocation,
@@ -87,6 +112,10 @@ const workflowVerdicts = (
   );
 };
 
+/**
+ * Judges a job's blanket permissions, skipping a defaulted job whose workflow already sets
+ * permissions explicitly.
+ */
 const jobVerdict = (
   permissions: Permissions,
   explicitParent: boolean,
@@ -104,11 +133,24 @@ const jobVerdict = (
   return Option.some(baseVerdict(permissions.base, location));
 };
 
+/**
+ * Job count of a single-job workflow, where workflow-level permissions concern only that job and
+ * the finding is pedantic.
+ * @hime5 fu4.excessive-permissions.single-job
+ */
 const SINGLE = 1;
 
+/**
+ * Picks the pedantic persona when a finding only matters to strict reviewers, and the regular one
+ * otherwise.
+ */
 const personaFor = (pedantic: boolean): Persona =>
   Bool.match(pedantic, { onTrue: () => "pedantic", onFalse: () => "regular" });
 
+/**
+ * Audit reporting overly broad or defaulted GitHub token permissions on workflows and their jobs.
+ * @hime5 fu4.excessive-permissions.audit
+ */
 export const excessivePermissions: Audit = {
   ...meta,
   workflow: (workflow) => {

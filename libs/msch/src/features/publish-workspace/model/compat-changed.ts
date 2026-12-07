@@ -6,11 +6,26 @@ import { checkCompatPacking } from "./compat.ts";
 import { checkConsumers } from "./consumers.ts";
 import { graphTasks, workspacesOf } from "./plan.ts";
 
+/**
+ * Reason printed when the compat check is skipped in CI, where dedicated jobs already cover every
+ * package.
+ * @hime5 msch.compat-changed.local-only
+ */
 const LOCAL_ONLY = "the compat jobs of the verify workflow run it for every package in CI";
 
+/**
+ * Argument count at which the workspace selection is applied directly instead of curried.
+ * @hime5 msch.compat-changed.arity
+ */
 const ARITY = 2;
+
+/**
+ * Permit count letting only one package be packed at a time.
+ * @hime5 msch.compat-changed.single
+ */
 const SINGLE = 1;
 
+/** Keeps the workspaces named by the requested directories, or all of them when none are named. */
 const selected = (
   workspaces: readonly string[],
   directories: readonly string[],
@@ -24,13 +39,21 @@ const selected = (
   );
 };
 
-/** @internal */
+/**
+ * Narrows the workspaces to check to the requested directories, usable in data-first or data-last
+ * form.
+ * @internal
+ */
 export const selectedWorkspaces: {
   (directories: readonly string[]): (workspaces: readonly string[]) => readonly string[];
   (workspaces: readonly string[], directories: readonly string[]): readonly string[];
 } = dual(ARITY, selected);
 
-/** @internal */
+/**
+ * Runs the compatibility packing and consumer checks locally for the chosen workspaces, skipping in
+ * CI.
+ * @internal
+ */
 export const checkChangedCompat = Effect.fn("publish.compatChanged")(function* checkChangedCompat(
   directories: readonly string[],
 ) {

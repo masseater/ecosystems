@@ -12,6 +12,7 @@ import type { ResolvedRule } from "./resolve.ts";
 import { suppressionsOf } from "./suppressions.ts";
 import type { Diagnostic, Report } from "./types.ts";
 
+/** One parsed song with its path, comments and the rules to run on it. */
 export interface RunInput {
   readonly path: string;
   readonly comments: readonly SourceComment[];
@@ -19,6 +20,7 @@ export interface RunInput {
   readonly rules: readonly ResolvedRule[];
 }
 
+/** Turns a rule's report into a finding with path, rule id and severity. */
 const diagnosticOf =
   (path: string, rule: ResolvedRule) =>
   (report: Report): Diagnostic => ({
@@ -31,6 +33,7 @@ const diagnosticOf =
     ...present(Option.fromNullishOr(report.detail), (detail) => ({ detail })),
   });
 
+/** Runs one rule on a song under its own span and collects what it reports. */
 const runOne = (
   input: RunInput,
   soundings: readonly Sounding[],
@@ -55,6 +58,7 @@ const runOne = (
     return pipe(reports, Arr.map(diagnosticOf(input.path, rule)));
   });
 
+/** Runs every rule on a song in turn and drops findings that comments suppress. */
 export const runRules = Effect.fn("fumx.lint.rules")(function* runRules(input: RunInput) {
   const soundings = soundingsOf(input.song);
   const suppressed = suppressionsOf(input.comments);

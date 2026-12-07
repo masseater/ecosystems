@@ -3,11 +3,26 @@ import { expect, test } from "vite-plus/test";
 
 import { intervalSeconds, parseCron } from "./index.ts";
 
+/** Parses a cron spec that must be valid and returns the shortest time between its runs. */
 const interval = (spec: string): Option.Option<number> =>
   pipe(parseCron(spec), Result.getOrThrow, intervalSeconds);
 
+/**
+ * Expected gap in seconds of a schedule that runs every fourth minute.
+ * @hime5 fu4.test.cron.four-minutes
+ */
 const FOUR_MINUTES = 240;
+
+/**
+ * Expected gap in seconds of a schedule that runs daily at midnight.
+ * @hime5 fu4.test.cron.day
+ */
 const DAY = 86_400;
+
+/**
+ * Expected gap in seconds of a schedule that runs once a year.
+ * @hime5 fu4.test.cron.year
+ */
 const YEAR = 31_536_000;
 
 test("computes the shortest interval between runs", () => {

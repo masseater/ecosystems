@@ -6,13 +6,34 @@ import { quote, quotes } from "#/presets/text/index.ts";
 import { intLiteralError } from "./int-literal.ts";
 import type { Stream } from "./stream.ts";
 
+/** Parser of one expression from a token stream, none when it failed. */
 export type Parse = (stream: Stream) => Option.Option<Expr>;
 
+/**
+ * Token kinds that can start a primary expression, listed when something else is found.
+ * @hime5 fu4.expression-primary.start-tokens
+ */
 const PRIMARY: readonly TokenKind[] = ["IDENT", "(", "INTEGER", "FLOAT", "STRING"];
+
+/**
+ * Single quotes that open and close a string literal, stripped to get its content.
+ * @hime5 fu4.expression-primary.string-delimiters
+ */
 const STRING_DELIMITERS = /^'|'$/gu;
+
+/**
+ * Doubled single quote standing for one quote inside a string literal.
+ * @hime5 fu4.expression-primary.escaped-quote
+ */
 const ESCAPED_QUOTE = /''/gu;
+
+/**
+ * Single quote an escaped pair turns back into.
+ * @hime5 fu4.expression-primary.quote
+ */
 const QUOTE = "'";
 
+/** Names the next token, or the end of input, for parse errors. */
 const describe = (stream: Stream): string => {
   if (stream.peek() === "END") {
     return "end of input";
@@ -20,6 +41,7 @@ const describe = (stream: Stream): string => {
   return `token ${quote(stream.peek())}`;
 };
 
+/** Reports the first unexpected token with what was being parsed and the kinds expected. */
 export const unexpected =
   (stream: Stream) =>
   (place: string, expected: readonly TokenKind[]): Option.Option<Expr> => {
@@ -31,6 +53,9 @@ export const unexpected =
     return Option.none();
   };
 
+/**
+ * Reads the comma or closing parenthesis after a call argument, telling whether the list closed.
+ */
 const argEnd = (stream: Stream): Option.Option<boolean> => {
   if (stream.peek() !== "," && stream.peek() !== ")") {
     unexpected(stream)("arguments of function call", [",", ")"]);
@@ -39,6 +64,7 @@ const argEnd = (stream: Stream): Option.Option<boolean> => {
   return Option.some(stream.next().kind === ")");
 };
 
+/** Parses the arguments of a function call up to its closing parenthesis. */
 const parseArgs =
   (parseOr: Parse) =>
   (stream: Stream): Option.Option<readonly Expr[]> => {
@@ -61,6 +87,7 @@ const parseArgs =
     }
   };
 
+/** Parses a name as a function call, null, a boolean or a variable reference. */
 const parseIdent =
   (parseOr: Parse) =>
   (stream: Stream): Option.Option<Expr> => {
@@ -81,6 +108,7 @@ const parseIdent =
     return Option.some({ type: "variable", name: Str.toLowerCase(token.value), token });
   };
 
+/** Parses an expression in parentheses. */
 const parseNested =
   (parseOr: Parse) =>
   (stream: Stream): Option.Option<Expr> => {
@@ -96,6 +124,7 @@ const parseNested =
     return nested;
   };
 
+/** Parses an integer literal, reporting the error GitHub gives for an invalid one. */
 const parseInt = (stream: Stream): Option.Option<Expr> => {
   const text = stream.current().value;
   return Option.match(intLiteralError(text), {
@@ -107,6 +136,7 @@ const parseInt = (stream: Stream): Option.Option<Expr> => {
   });
 };
 
+/** Parses a float literal, reporting one out of range the way GitHub's Go parser does. */
 const parseFloat = (stream: Stream): Option.Option<Expr> => {
   const text = stream.current().value;
   if (Number.isFinite(Number(text))) {
@@ -118,12 +148,17 @@ const parseFloat = (stream: Stream): Option.Option<Expr> => {
   return Option.none();
 };
 
+/** Parses a single-quoted string literal into its unescaped value. */
 const parseString = (stream: Stream): Option.Option<Expr> => {
   const token = stream.next();
   const inner = Str.replaceAll(STRING_DELIMITERS, "")(token.value);
   return Option.some({ type: "string", value: Str.replaceAll(ESCAPED_QUOTE, QUOTE)(inner), token });
 };
 
+/**
+ * Parser for each token kind that starts a primary expression.
+ * @hime5 fu4.expression-primary.parsers
+ */
 const PARSERS: Readonly<Record<string, (parseOr: Parse) => Parse>> = {
   IDENT: parseIdent,
   "(": parseNested,
@@ -132,6 +167,10 @@ const PARSERS: Readonly<Record<string, (parseOr: Parse) => Parse>> = {
   STRING: () => parseString,
 };
 
+/**
+ * Parses a literal, variable, function call or parenthesized expression, the operands of every
+ * operator.
+ */
 export const parsePrimary =
   (parseOr: Parse) =>
   (stream: Stream): Option.Option<Expr> =>

@@ -22,13 +22,22 @@ import type { InputOf } from "#/claude/index.ts";
 
 import { handleHook as handle } from "./run-hook.ts";
 
+/**
+ * Common Claude Code hook payload fields every test input shares.
+ * @hime5 agent-effect-plugins.test.run-hook.base
+ */
 const base = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };
 
+/** Encodes a hook payload into the JSON text fed on stdin. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+/** Parses the JSON text a hook wrote to stdout. */
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
+/** Turns text into the byte stream a hook reads as stdin. */
 const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEncoder().encode(text));
 
+/** Runs a hook program with a payload on stdin and collects what it wrote to stdout. */
 const written = Effect.fn("written")(function* written<Failure>(
   input: object,
   program: Effect.Effect<void, Failure, Stdio.Stdio | FileSystem.FileSystem | Path.Path>,
@@ -48,6 +57,10 @@ const written = Effect.fn("written")(function* written<Failure>(
   return Arr.join(all, "");
 });
 
+/**
+ * Fixture hook on Bash and Write calls that denies commands starting with rm.
+ * @hime5 agent-effect-plugins.test.run-hook.guard
+ */
 const guard = defineHook({
   entry: "file:///plugin/hooks/guard.ts",
   on: { PreToolUse: { tools: ["Bash", "Write"] } },
@@ -59,6 +72,10 @@ const guard = defineHook({
   },
 });
 
+/**
+ * Fixture hook on session start and prompt submit that echoes the source or prompt as context.
+ * @hime5 agent-effect-plugins.test.run-hook.both
+ */
 const both = defineHook({
   entry: "file:///plugin/hooks/both.ts",
   on: { SessionStart: {}, UserPromptSubmit: {} },
@@ -70,6 +87,7 @@ const both = defineHook({
   },
 });
 
+/** Claude Code PreToolUse payload for a tool and its input. */
 const toolCall = (tool: string, toolInput: object): object => ({
   ...base,
   hook_event_name: "PreToolUse",
@@ -78,6 +96,10 @@ const toolCall = (tool: string, toolInput: object): object => ({
   tool_use_id: "t",
 });
 
+/**
+ * Checks that a denying hook writes a PreToolUse permission decision with its reason.
+ * @hime5 agent-effect-plugins.test.run-hook.answers-with-the-decision
+ */
 const answersWithTheDecision = Effect.gen(function* answersWithTheDecision() {
   const text = yield* written(toolCall("Bash", { command: "rm -r build" }), handle(guard));
   const answer = yield* decodeJson(text);
@@ -91,12 +113,20 @@ const answersWithTheDecision = Effect.gen(function* answersWithTheDecision() {
   });
 });
 
+/**
+ * Checks that a hook returning an empty answer prints nothing.
+ * @hime5 agent-effect-plugins.test.run-hook.writes-nothing-when-silent
+ */
 const writesNothingWhenSilent = Effect.gen(function* writesNothingWhenSilent() {
   const text = yield* written(toolCall("Write", { file_path: "/a", content: "" }), handle(guard));
 
   expect(text).toBe("");
 });
 
+/**
+ * Checks that a hook on several events answers the prompt submit event with its context.
+ * @hime5 agent-effect-plugins.test.run-hook.takes-each-of-its-events
+ */
 const takesEachOfItsEvents = Effect.gen(function* takesEachOfItsEvents() {
   const text = yield* written(
     { ...base, hook_event_name: "UserPromptSubmit", prompt: "hi" },
@@ -109,6 +139,10 @@ const takesEachOfItsEvents = Effect.gen(function* takesEachOfItsEvents() {
   });
 });
 
+/**
+ * Common Antigravity hook payload fields every Antigravity test input shares.
+ * @hime5 agent-effect-plugins.test.run-hook.conversation
+ */
 const conversation = {
   conversationId: "c1",
   transcriptPath: "/t.jsonl",
@@ -116,17 +150,24 @@ const conversation = {
   workspacePaths: ["/repo"],
 };
 
+/** Antigravity PreToolUse payload for a tool name and its arguments. */
 const antigravityCall = (name: string, args: object): object => ({
   ...conversation,
   hookEventName: "PreToolUse",
   toolCall: { id: "t", name, args },
 });
 
+/** Runs the guard on a payload and parses its answer. */
 const decidedIn = Effect.fn("decidedIn")(function* decidedIn(input: object) {
   const text = yield* written(input, handle(guard));
   return yield* decodeJson(text);
 });
 
+/**
+ * Checks that Antigravity tool names map to Claude Code ones so the guard denies, allows and passes
+ * unlisted tools.
+ * @hime5 agent-effect-plugins.test.run-hook.answers-antigravity-tool-calls
+ */
 const answersAntigravityToolCalls = Effect.gen(function* answersAntigravityToolCalls() {
   const denied = yield* decidedIn(antigravityCall("run_command", { CommandLine: "rm -r build" }));
   const allowed = yield* decidedIn(antigravityCall("write_file", { Path: "/a", Content: "" }));
@@ -139,6 +180,7 @@ const answersAntigravityToolCalls = Effect.gen(function* answersAntigravityToolC
   ]);
 });
 
+/** Antigravity PreInvocation payload carrying the user's last input. */
 const prompted = (prompt: string): object => ({
   ...conversation,
   hookEventName: "PreInvocation",
@@ -146,11 +188,16 @@ const prompted = (prompt: string): object => ({
   invocationNum: 0,
 });
 
+/** Runs the prompt hook on a payload and parses its answer. */
 const promptAnswer = Effect.fn("promptAnswer")(function* promptAnswer(input: object) {
   const text = yield* written(input, handle(both));
   return yield* decodeJson(text);
 });
 
+/**
+ * Checks that a repeated Antigravity prompt gets its context injected only the first time.
+ * @hime5 agent-effect-plugins.test.run-hook.injects-once-per-prompt
+ */
 const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   const fs = yield* FileSystem.FileSystem;
   const cache = yield* fs.makeTempDirectoryScoped({ prefix: "agent-effect-plugins-" });
@@ -174,6 +221,10 @@ const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   ]);
 });
 
+/**
+ * Checks that an Antigravity session start is answered with the context as a system message.
+ * @hime5 agent-effect-plugins.test.run-hook.starts-the-session-in-antigravity
+ */
 const startsTheSessionInAntigravity = Effect.gen(function* startsTheSessionInAntigravity() {
   const text = yield* written({ ...conversation, hookEventName: "SessionStart" }, handle(both));
   const answer = yield* decodeJson(text);

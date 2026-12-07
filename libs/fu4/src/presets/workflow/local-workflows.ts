@@ -9,15 +9,22 @@ import type { ReusableMetadata } from "#/presets/workflow/reusable-model.ts";
 import { containsExpression } from "./expression-text.ts";
 import { reusableOf } from "./reusable.ts";
 
+/** Metadata of a reusable workflow, or the message explaining why it could not be read. */
 export type Found = Result.Result<ReusableMetadata, string>;
 
+/**
+ * Per-project cache of local reusable workflows already read, keyed by the uses spec.
+ * @hime5 fu4.local-workflows.reusables
+ */
 const reusables = projectCache<Option.Option<Found>>();
 
+/** Message for a uses spec whose local workflow file does not exist, worded like actionlint's. */
 const unreadable = (spec: string, relative: string): Found =>
   Result.fail(
     `could not read reusable workflow file for ${quote(spec)}: open ${relative}: no such file or directory`,
   );
 
+/** Reads and parses a local reusable workflow file into its call metadata. */
 const load = (project: Project, spec: string, relative: string): Found =>
   Option.match(project.parse(relative), {
     onNone: () => unreadable(spec, relative),
@@ -29,6 +36,10 @@ const load = (project: Project, spec: string, relative: string): Found =>
       ),
   });
 
+/**
+ * Looks up the metadata of a local reusable workflow a job calls, caching successful reads and
+ * ignoring specs with expressions.
+ */
 export const findReusable =
   (project: Project) =>
   (spec: string): Option.Option<Found> => {
@@ -51,6 +62,7 @@ export const findReusable =
     return loaded;
   };
 
+/** Marks a uses spec as unresolved so later lookups do not read it. */
 export const skipReusable =
   (project: Project) =>
   (spec: string): void => {

@@ -3,6 +3,10 @@ import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, HashSet, Option, String as Str, pipe } from "effect";
 
+/**
+ * Every path, directory and npm package name in a repository, used to recognize hand-written lists
+ * of names that the repository already holds.
+ */
 export interface RepositoryNames {
   readonly root: string;
   readonly paths: HashSet.HashSet<string>;
@@ -14,10 +18,20 @@ export interface RepositoryNames {
   readonly dirname: (file: string) => string;
 }
 
+/**
+ * Character splitting a repository-relative path into its segments.
+ * @hime5 hime5.repository-names.path-separator
+ */
 const SEPARATOR = "/";
 
+/**
+ * Count of leading segments the shortest path prefix keeps, and the one segment dropped to turn a
+ * file's prefixes into its directories.
+ * @hime5 hime5.repository-names.first-segment
+ */
 const FIRST_SEGMENT = 1;
 
+/** Lists every leading part of a path, from its first segment up to the whole path. */
 const prefixesOf = (file: string): readonly string[] => {
   const segments = pipe(file, Str.split(SEPARATOR));
   return pipe(
@@ -26,9 +40,11 @@ const prefixesOf = (file: string): readonly string[] => {
   );
 };
 
+/** Lists the directories that contain a file, leaving out the file itself. */
 const directoriesOf = (file: string): readonly string[] =>
   pipe(prefixesOf(file), Arr.dropRight(FIRST_SEGMENT));
 
+/** Reads the package name out of manifest text, if the text is a valid package.json with a name. */
 const nameOf = (text: Option.Option<string>): Option.Option<string> =>
   pipe(
     text,
@@ -36,6 +52,10 @@ const nameOf = (text: Option.Option<string>): Option.Option<string> =>
     Option.flatMap((parsed) => Option.fromUndefinedOr(parsed.name)),
   );
 
+/**
+ * Collects the listed files of a repository with their prefixes, directories and package names,
+ * plus path helpers bound to its root.
+ */
 export const repositoryNamesOf = Effect.fn("repositoryNamesOf")(function* repositoryNamesOf(
   root: string,
 ) {

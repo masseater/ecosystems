@@ -4,6 +4,10 @@ import { Effect, FileSystem, Path } from "effect";
 
 import { installedPlugins } from "./installed-plugins.ts";
 
+/**
+ * Claude Code's installed plugins file with one install of one plugin.
+ * @hime5 node-repo.test.installed-plugins.installed
+ */
 const INSTALLED =
   '{"plugins":{"cogload@masseater":[{"installPath":"/cache/cogload","version":"1","gitCommitSha":"abc"}]}}';
 

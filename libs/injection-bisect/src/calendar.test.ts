@@ -5,8 +5,13 @@ import { sentencesOf } from "#/document/index.ts";
 
 import { INJECTION, cleanedOf } from "./fake-judge.test.support.ts";
 
+/**
+ * ASS subtitle override tag placed in dialogue, which stays in the sentence text it starts.
+ * @hime5 injection-bisect.test.calendar.italic
+ */
 const ITALIC = String.raw`{\i1}`;
 
+/** Splits a plain text into sentences and returns their text. */
 const textsOf = (text: string): readonly string[] =>
   pipe(
     sentencesOf({ text }),

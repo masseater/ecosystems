@@ -6,6 +6,10 @@ import { expect, test } from "vite-plus/test";
 
 import { appendTo } from "./runner.ts";
 
+/**
+ * Appends entries to a fresh temporary runner file through the environment variable that names it,
+ * and returns what ended up in the file.
+ */
 const written = (entries: Readonly<Record<string, string>>): string => {
   const directory = mkdtempSync(path.join(tmpdir(), "runner-"));
   const file = path.join(directory, "env");

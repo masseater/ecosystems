@@ -7,10 +7,16 @@ import { expect } from "vite-plus/test";
 
 import { checkDocsMirror } from "./docs-mirror.ts";
 
+/** Joins lines into a file text ending with a newline. */
 const lines = (text: readonly string[]): string => pipe([...text, ""], Arr.join("\n"));
 
+/** Writes a package.json with only a package name. */
 const manifest = (name: string): string => lines([`{ "name": "${name}" }`]);
 
+/**
+ * Only a document listing three or more other workspaces is reported, not partial name matches.
+ * @hime5 msch.test.docs-mirror.flags-mirrored-lists
+ */
 const flagsMirroredLists = Effect.gen(function* flagsMirroredLists() {
   const repositoryFiles = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith({

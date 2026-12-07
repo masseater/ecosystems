@@ -6,10 +6,20 @@ import { readDocument } from "#/read-document/index.ts";
 import { cleanedOf } from "./fake-judge.test.support.ts";
 import { LINES, SAVED, documentOf, spreadsheetOf } from "./office.test.support.ts";
 
+/** Ordinary line kept after cleaning and the injected line the detector must remove. */
 const [TEXT, INJECTION] = LINES;
 
+/**
+ * Slide title that must survive cleaning in presentation formats.
+ * @hime5 injection-bisect.test.office.slide
+ */
 const SLIDE = "売上報告";
 
+/**
+ * Office and ebook formats with their document bytes and the text expected to remain after the
+ * injection is removed.
+ * @hime5 injection-bisect.test.office.files
+ */
 const FILES = {
   docx: { bytes: documentOf("docx"), kept: TEXT },
   odt: { bytes: documentOf("odt"), kept: TEXT },

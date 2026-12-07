@@ -6,6 +6,7 @@ import type { Dependency } from "#/workspace.ts";
 
 import { checkDependencies } from "./dependency-rules.ts";
 
+/** Builds a runtime dependency entry of a manifest. */
 const used = (manifest: string, name: string, specifier: string): Dependency => ({
   manifest,
   field: "dependencies",
@@ -13,6 +14,7 @@ const used = (manifest: string, name: string, specifier: string): Dependency => 
   specifier,
 });
 
+/** Builds a vite-plus peer dependency entry of a manifest. */
 const peer = (manifest: string, specifier: string): Dependency => ({
   manifest,
   field: "peerDependencies",
@@ -20,6 +22,10 @@ const peer = (manifest: string, specifier: string): Dependency => ({
   specifier,
 });
 
+/**
+ * Checks that a dependency matching a banned glob is reported with its reason.
+ * @hime5 vite-plus-adopt.test.dependency-rules.reports-banned
+ */
 const reportsBannedDependencies = Effect.sync(() => {
   deepStrictEqual(
     checkDependencies({ banned: { "use vite-plus/test": ["vitest", "@vitest/*"] } }, [
@@ -36,6 +42,10 @@ const reportsBannedDependencies = Effect.sync(() => {
   );
 });
 
+/**
+ * Checks that workspaces naming one dependency with different specifiers are reported.
+ * @hime5 vite-plus-adopt.test.dependency-rules.reports-mismatched-specifiers
+ */
 const reportsMismatchedSpecifiers = Effect.sync(() => {
   deepStrictEqual(
     checkDependencies({}, [
@@ -60,11 +70,19 @@ const reportsMismatchedSpecifiers = Effect.sync(() => {
   );
 });
 
+/**
+ * Checks that peer ranges that overlap pass.
+ * @hime5 vite-plus-adopt.test.dependency-rules.accepts-intersecting-peers
+ */
 const acceptsIntersectingPeers = Effect.sync(() => {
   const peers = [peer("a/package.json", ">=1.4.0"), peer("b/package.json", "^1.5.0")];
   deepStrictEqual(checkDependencies({}, peers), []);
 });
 
+/**
+ * Checks that peer ranges with no common version are reported on both manifests.
+ * @hime5 vite-plus-adopt.test.dependency-rules.reports-disjoint-peers
+ */
 const reportsDisjointPeers = Effect.sync(() => {
   deepStrictEqual(
     checkDependencies({}, [peer("a/package.json", "^1.0.0"), peer("b/package.json", "^2.0.0")]),
@@ -85,8 +103,17 @@ const reportsDisjointPeers = Effect.sync(() => {
   );
 });
 
+/**
+ * Workspaces read as git dependencies, which must pin exact versions.
+ * @hime5 vite-plus-adopt.test.dependency-rules.exact-workspaces
+ */
 const EXACT = { "read as a git dependency": ["libs/ui"] };
 
+/**
+ * Checks that a range in a standalone workspace is reported and its dependencies stay out of the
+ * specifier comparison.
+ * @hime5 vite-plus-adopt.test.dependency-rules.requires-exact-versions
+ */
 const requiresExactVersionsInStandaloneWorkspaces = Effect.sync(() => {
   deepStrictEqual(
     checkDependencies({ exactDependencies: EXACT }, [
@@ -105,6 +132,10 @@ const requiresExactVersionsInStandaloneWorkspaces = Effect.sync(() => {
   );
 });
 
+/**
+ * Checks that dev dependencies of standalone workspaces are still compared with other workspaces.
+ * @hime5 vite-plus-adopt.test.dependency-rules.checks-other-fields
+ */
 const checksOtherFieldsOfStandaloneWorkspaces = Effect.sync(() => {
   deepStrictEqual(
     checkDependencies({ exactDependencies: EXACT }, [
@@ -128,6 +159,10 @@ const checksOtherFieldsOfStandaloneWorkspaces = Effect.sync(() => {
   );
 });
 
+/**
+ * Checks that an exception allows a banned dependency only in the workspaces and fields it names.
+ * @hime5 vite-plus-adopt.test.dependency-rules.allows-banned-in-chosen
+ */
 const allowsBannedDependenciesInChosenWorkspaces = Effect.sync(() => {
   const rules = {
     banned: { "instrument with OpenTelemetry auto-instrumentation": ["@opentelemetry/sdk-*"] },
@@ -165,6 +200,10 @@ const allowsBannedDependenciesInChosenWorkspaces = Effect.sync(() => {
   );
 });
 
+/**
+ * Checks that an exception naming the root workspace allows a banned dependency there.
+ * @hime5 vite-plus-adopt.test.dependency-rules.allows-banned-in-root
+ */
 const allowsBannedDependenciesInTheRootWorkspace = Effect.sync(() => {
   const rules = {
     banned: { "instrument with OpenTelemetry auto-instrumentation": ["@opentelemetry/sdk-*"] },

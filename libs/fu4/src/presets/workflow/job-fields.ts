@@ -9,6 +9,10 @@ import { parseString } from "./scalar.ts";
 import { parseStringSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Job being read together with its reusable-workflow call, remembering the first key that made it a
+ * steps job or a call job so a job using both kinds can be reported.
+ */
 export interface JobState {
   readonly job: Job;
   readonly call: WorkflowCall;
@@ -16,18 +20,28 @@ export interface JobState {
   readonly callOnly?: Text;
 }
 
+/** Lifts a reader of job keys into one that updates the job part of the parse state. */
 export const forJob =
   (handler: Handler<Job>): Handler<JobState> =>
   (state, entry) => ({ ...state, job: handler(state.job, entry) });
 
+/**
+ * Lifts a reader of job keys allowed only in a steps job, recording the key so a conflict with a
+ * reusable call can point at it.
+ */
 export const stepsOnly =
   (handler: Handler<Job>): Handler<JobState> =>
   (state, entry) => ({ ...forJob(handler)(state, entry), stepsOnly: entry.key });
 
+/**
+ * Lifts a reader of keys allowed only in a job that calls a reusable workflow, recording the key so
+ * a conflict with steps can point at it.
+ */
 export const callOnly =
   (handler: Handler<WorkflowCall>): Handler<JobState> =>
   (state, entry) => ({ ...state, call: handler(state.call, entry), callOnly: entry.key });
 
+/** Reads the jobs a job waits for, accepting either one job id or a list of them. */
 export const needs =
   (sink: Sink) =>
   (entry: Entry): readonly Text[] => {
@@ -42,6 +56,10 @@ export const needs =
     });
   };
 
+/**
+ * Reads the secrets passed to a reusable workflow, either as a mapping or as the word inherit, and
+ * reports any other string.
+ */
 export const callSecrets =
   (sink: Sink): Handler<WorkflowCall> =>
   (call, entry) => {
@@ -59,6 +77,7 @@ export const callSecrets =
     return call;
   };
 
+/** Job with no keys read yet, placed at its id, which the key readers fill in. */
 export const emptyJob = (id: Text): Job => ({
   id,
   needs: [],

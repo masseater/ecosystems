@@ -13,6 +13,10 @@ import { parseMapping } from "./mapping.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Keys a job mapping may hold, listed in the error that rejects an unknown key.
+ * @hime5 fu4.job.job-keys
+ */
 const JOB_KEYS = [
   "name",
   "needs",
@@ -36,6 +40,10 @@ const JOB_KEYS = [
   "snapshot",
 ];
 
+/**
+ * Completes a job that calls a reusable workflow, rejecting a key that only a job with steps may
+ * use.
+ */
 const finishCall =
   (sink: Sink) =>
   (state: JobState): Job => {
@@ -50,6 +58,10 @@ const finishCall =
     return state.job;
   };
 
+/**
+ * Completes a job that runs steps, reporting missing steps or runs-on and any key reserved for
+ * reusable workflow calls.
+ */
 const finishSteps =
   (sink: Sink) =>
   (state: JobState): Job => {
@@ -66,6 +78,10 @@ const finishSteps =
     return job;
   };
 
+/**
+ * Reads one job mapping of a workflow into its model, reporting unknown, duplicated and misplaced
+ * keys like actionlint.
+ */
 export const parseJob =
   (sink: Sink) =>
   (id: Job["id"], node: YamlNode): Job => {
