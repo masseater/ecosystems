@@ -16,6 +16,7 @@ import type { SkillIndex, SkillReference } from "#/skill/index.ts";
 import { checkDocumentFrontmatter, checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
 import { checkLinks } from "./check-links.ts";
+import { checkReachability } from "./check-reachability.ts";
 import type { Finding, RuleId } from "./finding.ts";
 
 const SEPARATOR = "/";
@@ -89,6 +90,7 @@ const findingsOf = (context: RuleContext): readonly Finding[] =>
       ...frontmatterFindingsOf(context),
       ...checkHeadings(context),
       ...checkLinks(context, indexOf(context)),
+      ...checkReachability(context),
     ],
   });
 
@@ -117,7 +119,7 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   ),
   "document-frontmatter": dialectRule(
     "document-frontmatter",
-    "A use case has frontmatter with description and at most metadata.keywords, and a reference file has none",
+    "A use case or a reference has frontmatter with description and at most metadata.keywords",
   ),
   "name-matches-directory": dialectRule(
     "name-matches-directory",
@@ -138,6 +140,10 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   "empty-prerequisites": dialectRule(
     "empty-prerequisites",
     "The prerequisites section lists at least one skill",
+  ),
+  "unreachable-document": dialectRule(
+    "unreachable-document",
+    "A use case or reference is linked from SKILL.md or from a document SKILL.md reaches",
   ),
   "absolute-path": dialectRule("absolute-path", "A link in a skill is relative to its file"),
   "unpinned-url": dialectRule("unpinned-url", "A link to a GitHub file is pinned to a commit"),

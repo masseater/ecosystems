@@ -15,3 +15,4 @@ description: Use when a fixture needs links that the dialect rejects.
 - [gist revision](https://gist.github.com/example/0123456789abcdef/0123456789abcdef0123456789abcdef01234567)
 - [anchor](#broken)
 - [mail](mailto:someone@example.com)
+- [notes](references/notes.md)
