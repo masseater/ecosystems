@@ -122,6 +122,8 @@ export interface PageSources {
   readonly image?: readonly string[];
   readonly frame?: readonly string[];
   readonly script?: readonly string[];
+  readonly style?: readonly string[];
+  readonly worker?: readonly string[];
   readonly font?: readonly string[];
   readonly connect?: readonly string[];
   readonly report?: string;
@@ -153,8 +155,10 @@ const speculationOf = (url: string | undefined): Readonly<Record<string, string>
 export const serverPageHeaders = ({
   image = [],
   script = [],
+  style = [],
   connect = [],
   frame,
+  worker,
   font,
   report,
   speculationRules,
@@ -164,12 +168,16 @@ export const serverPageHeaders = ({
   ...speculationOf(speculationRules),
   "Content-Security-Policy": contentSecurityPolicy({
     script,
-    style: [],
+    style,
     image: ["blob:", ...image],
     connect,
     styleAttr: true,
     report: Option.isSome(Option.fromNullishOr(report)),
-    ...Rec.getSomes({ frame: Option.fromNullishOr(frame), font: Option.fromNullishOr(font) }),
+    ...Rec.getSomes({
+      frame: Option.fromNullishOr(frame),
+      worker: Option.fromNullishOr(worker),
+      font: Option.fromNullishOr(font),
+    }),
   }),
 });
 
