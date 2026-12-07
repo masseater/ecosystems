@@ -51,6 +51,7 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@r_masseater/h56m": "workspace:*",
     "@r_masseater/vite-plus-adopt": "catalog:",
     "@size-limit/file": "catalog:",
     "@textlint/ast-node-types": "catalog:",
