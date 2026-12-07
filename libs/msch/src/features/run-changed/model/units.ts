@@ -1,7 +1,7 @@
+import { installedPackages, workspaceClosure } from "@r_masseater/repo-kit/project";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { installedPackages, workspaceClosure } from "#/shared/project/index.ts";
 import { workspaceDirectories } from "#/shared/workspace/index.ts";
 
 const SEPARATOR = "/";

@@ -1,5 +1,8 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import {
   Array as Arr,
   Effect,
@@ -12,9 +15,6 @@ import {
 } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { modDirectories, workspaceProjects } from "#/shared/workspace/index.ts";
 import type { WorkspaceProject } from "#/shared/workspace/index.ts";
 

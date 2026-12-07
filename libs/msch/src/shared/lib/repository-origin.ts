@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option, pipe } from "effect";
-
-import { RepositoryFiles } from "./repository-files.ts";
 
 const ORIGIN = /[:/](?<owner>[^/:]+)\/(?<name>[^/]+?)(?:\.git)?\/?$/u;
 

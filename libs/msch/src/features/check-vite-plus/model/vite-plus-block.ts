@@ -1,7 +1,7 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Option, String as Str } from "effect";
 
 import { agentDocProblems } from "#/shared/lib/agent-docs.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";
 
 const RULE: RuleName = "vite-plus-block";

@@ -1,10 +1,9 @@
 import { layer } from "@effect/vitest";
+import { sortProblems } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles, nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
+import { fixtureLayer, gitRepositoryWith } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Layer, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { sortProblems } from "#/shared/lib/problem.ts";
-import { RepositoryFiles, nodeServicesLayer } from "#/shared/lib/repository-files.ts";
-import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { checkOptionalInputs } from "./optional-inputs.ts";
 

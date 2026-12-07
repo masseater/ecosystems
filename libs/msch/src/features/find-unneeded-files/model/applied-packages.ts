@@ -1,11 +1,11 @@
 import { PACKAGE_JSON_FILE, binEntriesOf, namesIn } from "@r_masseater/node-repo/kestrion";
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
 import { SELF_NAME } from "#/shared/config/index.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { scopeOfName } from "#/shared/lib/registries.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { isScannedText, listedFiles, scanText } from "#/shared/lib/scanned-files.ts";
 import type { Listed } from "#/shared/lib/scanned-files.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";

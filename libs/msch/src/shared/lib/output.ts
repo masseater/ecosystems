@@ -1,8 +1,7 @@
+import { ProblemList, formatProblem } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Runtime, Schema, Stdio, Stream, pipe } from "effect";
-
-import { ProblemList, formatProblem } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const taggedError = Schema.TaggedError;
 const NO_PROBLEMS = 0;

@@ -1,4 +1,4 @@
-import type { RuleName } from "#/shared/lib/problem.ts";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
 
 /** @internal */
 export interface Viewpoint {

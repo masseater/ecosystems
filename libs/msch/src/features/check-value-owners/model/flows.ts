@@ -1,5 +1,3 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
-
 import {
   getNameOfDeclaration,
   isClassDeclaration,
@@ -9,7 +7,7 @@ import {
   isPropertyAccessExpression,
   isSignatureDeclaration,
   isTypeAliasDeclaration,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
   ClassDeclaration,
@@ -23,7 +21,7 @@ import type {
   TypeNode,
   TypeSymbol,
   Type,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import {
   contains,
   declarationsOf,
@@ -31,8 +29,9 @@ import {
   isExternalDeclaration,
   packageOf,
   symbolAt,
-} from "#/shared/lib/syntax.ts";
-import { isSubsetOf, vocabularyOf } from "#/shared/lib/values.ts";
+} from "@r_masseater/repo-kit/syntax";
+import { isSubsetOf, vocabularyOf } from "@r_masseater/repo-kit/values";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { ValueSite } from "./sites.ts";
 import { annotationOf, slotOf } from "./slots.ts";

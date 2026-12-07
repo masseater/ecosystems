@@ -1,9 +1,10 @@
+import { contentKey, keepOnly, recordsIn } from "@r_masseater/repo-kit/pass-records";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { implementationFingerprint } from "@r_masseater/repo-kit/project";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, pipe } from "effect";
 
-import { contentKey, keepOnly, recordsIn } from "#/shared/lib/pass-records.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
-import { MSCH_CACHE, RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { implementationFingerprint } from "#/shared/project/index.ts";
+import { MSCH_CACHE } from "#/shared/lib/cache-directory.ts";
 
 const RECORDS = [...MSCH_CACHE, "overrides"] as const;
 const NO_PROBLEMS: readonly Problem[] = [];

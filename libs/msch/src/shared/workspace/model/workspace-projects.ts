@@ -2,9 +2,8 @@ import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { findWorkspaceProjects } from "@r_masseater/node-repo/kestrion/pnpm";
 import type { Project } from "@r_masseater/node-repo/kestrion/pnpm";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, Predicate, String as Str, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { workspaceManifest } from "./workspace-manifest.ts";
 

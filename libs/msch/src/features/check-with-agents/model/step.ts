@@ -1,7 +1,6 @@
 import type { AgentQuery, AgentRequest } from "@r_masseater/node-repo/agent-query";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const ATTEMPTS = 3;
 const NEXT = 1;

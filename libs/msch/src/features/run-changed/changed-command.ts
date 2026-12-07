@@ -1,8 +1,8 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Schema } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
 import { ProblemsFound } from "#/shared/lib/output.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { runChanged } from "./model/run.ts";
 

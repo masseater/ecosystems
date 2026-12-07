@@ -1,7 +1,6 @@
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Effect, Match, pipe } from "effect";
-
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 
 import type { CiDrift } from "./drift.ts";
 import { findCiDrift } from "./sync-ci.ts";

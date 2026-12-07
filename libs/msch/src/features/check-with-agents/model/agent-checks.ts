@@ -1,8 +1,7 @@
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, pipe } from "effect";
-
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import type { StepFailed } from "./step.ts";
 import { investigateViewpoint } from "./swarm.ts";

@@ -1,13 +1,12 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { Effect, Layer } from "effect";
-import { expect } from "vite-plus/test";
-
 import {
   directoryWith,
   fixtureLayer,
   gitRepositoryWith,
-} from "#/shared/lib/repository.test.support.ts";
+} from "@r_masseater/repo-kit/repository-fixtures";
+import { Effect, Layer } from "effect";
+import { expect } from "vite-plus/test";
 
 import {
   A_READS,

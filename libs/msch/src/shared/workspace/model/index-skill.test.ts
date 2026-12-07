@@ -1,8 +1,7 @@
 import { layer } from "@effect/vitest";
+import { directoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Option } from "effect";
 import { expect } from "vite-plus/test";
-
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { indexSkillIn } from "./index-skill.ts";
 

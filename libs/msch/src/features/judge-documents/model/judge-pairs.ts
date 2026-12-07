@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { readJudgedFile, readJudgedFiles } from "./judge-input.ts";
 import type { JudgeInput } from "./judge-input.ts";

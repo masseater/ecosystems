@@ -1,10 +1,13 @@
 import { layer } from "@effect/vitest";
+import { sortProblems } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import {
+  FixtureFiles,
+  directoryWith,
+  fixtureLayer,
+} from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Record as Rec, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { sortProblems } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { FixtureFiles, directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { checkClaudeLinks } from "./claude-link.ts";
 

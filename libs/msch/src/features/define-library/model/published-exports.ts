@@ -1,8 +1,7 @@
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 import type { ExportsOptions, RolldownChunk } from "vite/pack";
-
-import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { isSource, relativeOf, sourceBinsOf } from "./entries.ts";
 

@@ -1,6 +1,6 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import {
   isScannedText,
   isToolVersions,

@@ -1,7 +1,6 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Ref, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import type { AgentInput, DecisionInput } from "./judge-input.ts";
 import { judgeRepository } from "./judge-repository.ts";

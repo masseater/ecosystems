@@ -1,8 +1,7 @@
 import { readWantedLockfile } from "@r_masseater/node-repo/kestrion/pnpm";
 import type { ResolvedDependencies } from "@r_masseater/node-repo/kestrion/pnpm";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const LINK = "link:";
 

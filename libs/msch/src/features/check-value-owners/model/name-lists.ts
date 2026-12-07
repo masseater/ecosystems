@@ -1,7 +1,6 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { formatValues } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, Predicate, pipe } from "effect";
-
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { formatValues } from "#/shared/lib/values.ts";
 
 import type { PackageScope, UnownedSite } from "./duplicates.ts";
 import type { FileFacts } from "./free-literals.ts";

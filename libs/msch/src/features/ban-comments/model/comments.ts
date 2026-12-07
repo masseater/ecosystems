@@ -1,4 +1,6 @@
 import { resolvedViteConfig as resolvedConfig } from "@r_masseater/node-repo/vite-config";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import {
   Array as Arr,
   Effect,
@@ -16,8 +18,6 @@ import {
   SUPPRESSION,
   SUPPRESSION_MESSAGE,
 } from "#/shared/lib/comment-directives.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 
 import { commentsWith, loadGrammars } from "./comment-readers.ts";

@@ -1,8 +1,8 @@
 import { defineRule } from "@r_masseater/fu4";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { existsAt, isDirectoryAt, isIgnored, staticPrefix } from "#/shared/lib/path-existence.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { inRepository } from "./repository-services.ts";
 import { ACTION_DEFINITIONS, producedPaths, workflowReferences } from "./workflow-references.ts";

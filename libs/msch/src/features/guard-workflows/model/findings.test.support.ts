@@ -1,7 +1,6 @@
 import { lint } from "@r_masseater/fu4";
+import { gitRepositoryWith } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "effect";
-
-import { gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { workflowPolicy } from "./policy.ts";
 

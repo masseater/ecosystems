@@ -1,8 +1,8 @@
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 
 const RULE: RuleName = "project-claude-extensions";

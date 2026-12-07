@@ -1,8 +1,8 @@
 import { matcher } from "@r_masseater/path-kit";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, HashSet, pipe } from "effect";
 
 import { exempt } from "#/shared/config/index.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const VENDORED_PATHSPEC = ":(attr:linguist-vendored)";
 

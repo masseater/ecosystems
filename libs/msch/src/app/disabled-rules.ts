@@ -1,9 +1,9 @@
 import { matcher } from "@r_masseater/path-kit";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { exempt } from "#/shared/config/index.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 
 import { expectationsIn, resolvedConfig } from "./check-expectations.ts";

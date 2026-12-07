@@ -1,7 +1,6 @@
 import type { AgentQuery } from "@r_masseater/node-repo/agent-query";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { AGENT_CHECKS, runAgentCheck } from "./agent-checks.ts";
 import type { AgentCheck } from "./agent-checks.ts";

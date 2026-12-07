@@ -1,9 +1,9 @@
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { manifestTexts } from "#/shared/lib/manifest-texts.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { scanPublishedManifests } from "#/shared/package/index.ts";
 import type { PublishedFile } from "#/shared/package/index.ts";
 

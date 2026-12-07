@@ -2,12 +2,12 @@ import { fileURLToPath } from "node:url";
 
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { directoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Layer, Schema, Stream, String as Str, pipe } from "effect";
 import { ChildProcess } from "effect/process";
 import { expect } from "vite-plus/test";
 
 import { lint } from "#/features/define-lint-preset/index.ts";
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 const OXLINT = fileURLToPath(new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")));
 const PLUGIN = fileURLToPath(new URL("./baseline-rules.ts", import.meta.url));

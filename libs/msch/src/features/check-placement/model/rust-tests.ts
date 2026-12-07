@@ -1,6 +1,6 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { loadLanguage, readTree } from "#/shared/lib/tree-sitter.ts";
 
 import { fileProblem } from "./member-sources.ts";

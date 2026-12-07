@@ -1,7 +1,6 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import type { Project, SourceCheck } from "@r_masseater/repo-kit/project";
 import { Option, Array as Arr, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import type { Project, SourceCheck } from "#/shared/project/index.ts";
 
 import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";

@@ -1,7 +1,6 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option, Schema } from "effect";
 import { Command } from "effect/cli";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { installedVersionProblem } from "./model/installed-version.ts";
 import { syncCi } from "./model/sync-ci.ts";

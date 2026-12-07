@@ -1,5 +1,3 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
-
 import {
   getJSDocTags,
   getTextOfJSDocComment,
@@ -10,7 +8,7 @@ import {
   isVariableStatement,
   SignatureKind,
   SyntaxKind,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
   Declaration,
@@ -19,14 +17,16 @@ import type {
   Type,
   VariableDeclaration,
   VariableDeclarationList,
-} from "#/shared/lib/compiler.ts";
-import { problemAt } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { columnOf, descendantsOf, lineOf } from "#/shared/lib/syntax.ts";
+} from "@r_masseater/repo-kit/compiler";
+import { problemAt } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import type { Project } from "@r_masseater/repo-kit/project";
+import { columnOf, descendantsOf, lineOf } from "@r_masseater/repo-kit/syntax";
+import { finiteValuesOf, literalValuesOf } from "@r_masseater/repo-kit/values";
+import type { Value } from "@r_masseater/repo-kit/values";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
+
 import { TOOL_NAME } from "#/shared/lib/tool-name.ts";
-import { finiteValuesOf, literalValuesOf } from "#/shared/lib/values.ts";
-import type { Value } from "#/shared/lib/values.ts";
-import type { Project } from "#/shared/project/index.ts";
 
 export interface Concept {
   readonly conceptId: string;

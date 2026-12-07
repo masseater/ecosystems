@@ -1,8 +1,7 @@
+import type { Checker, Type, TypeSymbol } from "@r_masseater/repo-kit/compiler";
+import type { LibraryShape } from "@r_masseater/repo-kit/project";
+import { declarationsOf, packageOf } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, pipe } from "effect";
-
-import type { Checker, Type, TypeSymbol } from "#/shared/lib/compiler.ts";
-import { declarationsOf, packageOf } from "#/shared/lib/syntax.ts";
-import type { LibraryShape } from "#/shared/project/index.ts";
 
 export interface OpenTypeIds {
   readonly any: number;

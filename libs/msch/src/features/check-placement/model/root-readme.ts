@@ -1,10 +1,10 @@
 import { baseName } from "@r_masseater/path-kit";
+import { problemAtPosition } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
 
 import { SELF_NAME } from "#/shared/config/index.ts";
-import { problemAtPosition } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";
 import { namedWorkspaces, patternOf } from "#/shared/workspace/index.ts";
 import type { NamedWorkspace } from "#/shared/workspace/index.ts";

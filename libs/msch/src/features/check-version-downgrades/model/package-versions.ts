@@ -1,13 +1,13 @@
 import { DEPENDENCY_SECTIONS, namesIn } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson, decodeVersionedPackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import semver from "semver";
 
 import { baseName, baseRevision } from "#/shared/lib/base-revision.ts";
 import { manifestTexts } from "#/shared/lib/manifest-texts.ts";
 import type { ManifestText } from "#/shared/lib/manifest-texts.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const RULE: RuleName = "unbumped-package";
 const UNSHIPPED =

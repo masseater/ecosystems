@@ -1,7 +1,7 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Match, Option, String as Str, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import type { Listed } from "#/shared/lib/scanned-files.ts";
 import { scanText } from "#/shared/lib/scanned-files.ts";
 import { positionOf, problemAtIndex } from "#/shared/lib/text-position.ts";

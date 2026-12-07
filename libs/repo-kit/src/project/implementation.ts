@@ -1,7 +1,7 @@
 import { Array as Arr, Boolean as Bool, Effect, String as Str, pipe } from "effect";
 
-import { contentKey } from "#/shared/lib/pass-records.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { contentKey } from "#/pass-records.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
 
 import { installedPackages, nearestManifestDirectory } from "./inputs.ts";
 

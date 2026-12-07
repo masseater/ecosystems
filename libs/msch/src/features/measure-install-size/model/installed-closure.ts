@@ -1,9 +1,8 @@
 import { PACKAGE_JSON_FILE, namesIn, optionalPeerNames } from "@r_masseater/node-repo/kestrion";
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { NODE_MODULES, RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, HashSet, Number as Num, Option, String as Str, pipe } from "effect";
-
-import { NODE_MODULES, RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const EMPTY = 0;
 

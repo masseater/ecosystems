@@ -1,6 +1,6 @@
 import { layer } from "@effect/vitest";
 
-import { fixtureLayer } from "#/shared/lib/repository.test.support.ts";
+import { fixtureLayer } from "#/repository-fixtures.ts";
 
 import {
   findsATypesConditionNestedUnderAnotherCo,
@@ -16,7 +16,7 @@ import {
   readsTheRootTypesConditionOfAnExportMap,
   skipsPackagesThatShipNoDeclarationsOrAre,
   sortsEntriesByPackageName,
-} from "./dependencies.test.cases.ts";
+} from "./package-dependencies.test.cases.ts";
 
 layer(fixtureLayer)("dependencyEntries export maps", (it) => {
   it.effect(

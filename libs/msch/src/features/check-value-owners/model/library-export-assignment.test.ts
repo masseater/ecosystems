@@ -1,8 +1,7 @@
 import { layer } from "@effect/vitest";
+import { fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { dependingOn, findingsIn, jsonOf } from "./findings.test.support.ts";
 

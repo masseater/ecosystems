@@ -1,11 +1,11 @@
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
-import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { directoryWith } from "#/shared/lib/repository.test.support.ts";
+import type { RepositoryFiles } from "#/repository-files.ts";
+import { directoryWith } from "#/repository-fixtures.ts";
 
-import { dependencyEntries } from "./dependencies.ts";
 import { manifestText } from "./manifest.test.support.ts";
+import { dependencyEntries } from "./package-dependencies.ts";
 
 interface RelativeEntry {
   readonly specifier: string;

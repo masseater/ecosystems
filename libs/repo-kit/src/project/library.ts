@@ -1,18 +1,8 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import {
-  InternalSymbolName,
-  isModuleDeclaration,
-  isVariableDeclaration,
-} from "#/shared/lib/compiler.ts";
-import type {
-  Checker,
-  Declaration,
-  Node,
-  SyntaxKind,
-  TypeSymbol,
-  Type,
-} from "#/shared/lib/compiler.ts";
+import { InternalSymbolName, isModuleDeclaration, isVariableDeclaration } from "#/compiler.ts";
+import type { Checker, Declaration, Node, SyntaxKind, TypeSymbol, Type } from "#/compiler.ts";
+import type { DependencyEntry } from "#/package-dependencies.ts";
 import {
   declarationsOf,
   isGenericDeclaration,
@@ -21,10 +11,9 @@ import {
   declaresAType,
   propertyNamesOf,
   resolvedSymbol,
-} from "#/shared/lib/syntax.ts";
-import { schemaTypeOf, vocabularyOf } from "#/shared/lib/values.ts";
-import type { Vocabulary } from "#/shared/lib/values.ts";
-import type { DependencyEntry } from "#/shared/package/index.ts";
+} from "#/syntax.ts";
+import { schemaTypeOf, vocabularyOf } from "#/values.ts";
+import type { Vocabulary } from "#/values.ts";
 
 export interface LibraryType {
   readonly specifier: string;

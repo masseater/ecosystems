@@ -1,4 +1,6 @@
 import { layer } from "@effect/vitest";
+import { nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
+import { fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import type { ReceivedSpan } from "@r_masseater/workers-otel/vitest-otlp";
 import {
@@ -19,8 +21,6 @@ import { expect } from "vite-plus/test";
 
 import { RENOVATE_PRESET } from "#/shared/config/index.ts";
 import { JSON_FLAG } from "#/shared/lib/cli-contract.ts";
-import { nodeServicesLayer } from "#/shared/lib/repository-files.ts";
-import { fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 import { renovatePresetOf } from "#/shared/package/index.ts";
 
 const PASSED = 0;

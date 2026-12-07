@@ -1,6 +1,5 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Option, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
 
 import type { OverrideKey, OverrideReport } from "./override-resolution.ts";
 

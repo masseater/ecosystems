@@ -1,6 +1,6 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";
 import {
   keyName,

@@ -1,3 +1,7 @@
+import { ProblemList } from "@r_masseater/repo-kit/problem";
+import { implementationFingerprint } from "@r_masseater/repo-kit/project";
+import type { ProjectInputs } from "@r_masseater/repo-kit/project";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import {
   Array as Arr,
   Effect,
@@ -8,10 +12,7 @@ import {
   pipe,
 } from "effect";
 
-import { ProblemList } from "#/shared/lib/problem.ts";
-import { MSCH_CACHE, RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { implementationFingerprint } from "#/shared/project/index.ts";
-import type { ProjectInputs } from "#/shared/project/index.ts";
+import { MSCH_CACHE } from "#/shared/lib/cache-directory.ts";
 
 const CACHE_DIRECTORY = [...MSCH_CACHE, "value-owners"] as const;
 const CACHE_SUFFIX = ".json";

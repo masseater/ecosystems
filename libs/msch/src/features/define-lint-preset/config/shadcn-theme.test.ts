@@ -2,11 +2,10 @@ import { fileURLToPath } from "node:url";
 
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { directoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Layer, Schema, Stream, String as Str, pipe } from "effect";
 import { ChildProcess } from "effect/process";
 import { expect } from "vite-plus/test";
-
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { lint } from "./preset.ts";
 

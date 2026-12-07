@@ -1,8 +1,8 @@
+import { problemAtPosition } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { problemAtPosition } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { pluginsIn } from "#/shared/workspace/index.ts";
 
 import { enumerationSignals } from "./enumeration-signals.ts";

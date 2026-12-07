@@ -1,3 +1,4 @@
+import { RepositoryFiles, nodeRepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import {
   Array as Arr,
   Effect,
@@ -10,7 +11,6 @@ import {
 import type { PackUserConfig } from "vite-plus/pack";
 import type { ExportsOptions } from "vite/pack";
 
-import { RepositoryFiles, nodeRepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { readManifest } from "#/shared/package/index.ts";
 
 import { entriesOf } from "./entries.ts";

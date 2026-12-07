@@ -1,9 +1,9 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Predicate, Schema, String as Str, pipe } from "effect";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { workspaceProjects } from "#/shared/workspace/index.ts";
 import type { WorkspaceProject } from "#/shared/workspace/index.ts";
 

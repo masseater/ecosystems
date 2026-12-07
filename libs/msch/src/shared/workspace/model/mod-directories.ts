@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const HOOKS_FILE = "hooks/hooks.json";
 const Modules = Schema.String.pipe(Schema.Array, Schema.optional);

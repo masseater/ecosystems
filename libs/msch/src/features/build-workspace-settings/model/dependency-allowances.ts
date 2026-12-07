@@ -1,7 +1,7 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema } from "effect";
 
 import { INSTRUMENTATION, requiredStack } from "#/shared/config/index.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { literalSettings, programOf, usedFrom } from "#/shared/workspace/index.ts";
 import type { WorkspaceSource } from "#/shared/workspace/index.ts";
 

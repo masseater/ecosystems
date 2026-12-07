@@ -1,9 +1,9 @@
+import { RepositoryFiles, nodeRepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option, Schema, String as Str } from "effect";
 import type { UserConfig } from "vite-plus";
 
 import { workspaceSettings } from "#/features/build-workspace-settings/index.ts";
 import { cargoInputs } from "#/features/derive-cargo-inputs/index.ts";
-import { RepositoryFiles, nodeRepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { configOf } from "./repository-config.ts";
 import type { RepositoryOptions } from "./repository-config.ts";

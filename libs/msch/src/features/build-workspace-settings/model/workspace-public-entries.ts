@@ -1,8 +1,8 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { entriesOf, PackEntry, publicEntriesOf } from "#/shared/package/index.ts";
 import type { EntryManifest, PackEntrySource } from "#/shared/package/index.ts";
 import { literalOf, nestedValues } from "#/shared/workspace/index.ts";

@@ -1,8 +1,8 @@
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { repositoryOrigin, slugOf } from "#/shared/lib/repository-origin.ts";
 
 const RULE: RuleName = "known-plugins";

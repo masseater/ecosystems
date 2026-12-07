@@ -1,12 +1,11 @@
 import { layer } from "@effect/vitest";
 import type { AgentQuery } from "@r_masseater/node-repo/agent-query";
+import { FixtureFiles, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { waitForLogs, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import { Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 import { expect } from "vite-plus/test";
-
-import { FixtureFiles, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { Rebuttal } from "./answers.ts";
 import { runStep } from "./step.ts";

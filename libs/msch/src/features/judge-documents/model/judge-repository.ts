@@ -1,8 +1,7 @@
+import { problemAtPosition, problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-
-import { problemAtPosition, problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { cacheKeyOf, readCached, writeCached } from "./judge-cache.ts";
 import { isAgentInput, isDecisionInput } from "./judge-input.ts";

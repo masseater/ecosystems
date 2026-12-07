@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, pipe } from "effect";
-
-import { RepositoryFiles } from "./repository-files.ts";
 
 const MANIFEST = /(?:^|\/)package\.json$/u;
 const READ_CONCURRENCY = 16;

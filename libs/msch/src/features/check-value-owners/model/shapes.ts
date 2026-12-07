@@ -1,5 +1,3 @@
-import { Array as Arr, Option, Order, pipe } from "effect";
-
 import {
   isCallExpression,
   isInterfaceDeclaration,
@@ -10,7 +8,7 @@ import {
   isTypeAliasDeclaration,
   isTypeLiteralNode,
   isVariableDeclaration,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
   EnumDeclaration,
@@ -22,18 +20,19 @@ import type {
   Type,
   TypeAliasDeclaration,
   VariableDeclaration,
-} from "#/shared/lib/compiler.ts";
-import { CANDIDATE_LIMIT, problemAt } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
+} from "@r_masseater/repo-kit/compiler";
+import { CANDIDATE_LIMIT, problemAt } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { declarationKey, describeLibraryType, isObjectType } from "@r_masseater/repo-kit/project";
+import type { DeclarationLocation, LibraryShape } from "@r_masseater/repo-kit/project";
 import {
   descendantsOf,
   isGenericDeclaration,
   isTypeDeclaration,
   symbolAtLocation,
-} from "#/shared/lib/syntax.ts";
-import { schemaTypeOf } from "#/shared/lib/values.ts";
-import { declarationKey, describeLibraryType, isObjectType } from "#/shared/project/index.ts";
-import type { DeclarationLocation, LibraryShape } from "#/shared/project/index.ts";
+} from "@r_masseater/repo-kit/syntax";
+import { schemaTypeOf } from "@r_masseater/repo-kit/values";
+import { Array as Arr, Option, Order, pipe } from "effect";
 
 import { derivedDeclarationsOf } from "./derivation.ts";
 import { declaredBy, openTypeIdsOf, sameProperty } from "./property-match.ts";

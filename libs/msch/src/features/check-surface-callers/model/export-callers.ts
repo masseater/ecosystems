@@ -1,9 +1,8 @@
 import { PACKAGE_JSON_FILE, exportEntriesOf, targetsIn } from "@r_masseater/node-repo/kestrion";
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
-
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { problemInFile } from "#/shared/lib/problem.ts";
 
 import { isTest } from "./caller-texts.ts";
 import type { TextFile } from "./caller-texts.ts";

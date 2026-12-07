@@ -1,8 +1,7 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { FixtureFiles, directoryWith } from "@r_masseater/repo-kit/repository-fixtures";
 import { Effect, Order, Record as Rec, Schema, Array as Arr, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { FixtureFiles, directoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { checkRepository } from "./check.ts";
 import { CONCEPT_TAG_RULE } from "./owners.ts";

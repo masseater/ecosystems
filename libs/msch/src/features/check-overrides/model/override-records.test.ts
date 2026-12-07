@@ -1,10 +1,13 @@
 import { layer } from "@effect/vitest";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import {
+  FixtureFiles,
+  directoryWith,
+  fixtureLayer,
+} from "@r_masseater/repo-kit/repository-fixtures";
 import { Effect, Ref } from "effect";
 import { expect } from "vite-plus/test";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { FixtureFiles, directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { unlessPassed } from "./override-records.ts";
 

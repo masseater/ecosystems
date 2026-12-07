@@ -1,8 +1,7 @@
+import { keepOnly } from "@r_masseater/repo-kit/pass-records";
+import type { Records } from "@r_masseater/repo-kit/pass-records";
 import { Array as Arr, Effect, Option, Stdio, Stream, pipe } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-
-import { keepOnly } from "#/shared/lib/pass-records.ts";
-import type { Records } from "#/shared/lib/pass-records.ts";
 
 import { batchesOf } from "./batches.ts";
 import type { Invocation } from "./invocation.ts";

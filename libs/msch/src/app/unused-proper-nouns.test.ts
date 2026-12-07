@@ -1,8 +1,7 @@
 import { layer } from "@effect/vitest";
+import { fixtureLayer, gitRepositoryWith } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { fixtureLayer, gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { configOf } from "./repository-config.ts";
 import type { CargoInputs } from "./repository-tasks.ts";

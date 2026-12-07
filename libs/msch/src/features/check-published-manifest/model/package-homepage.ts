@@ -1,7 +1,7 @@
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 import type { PublishedFile } from "#/shared/package/index.ts";
 

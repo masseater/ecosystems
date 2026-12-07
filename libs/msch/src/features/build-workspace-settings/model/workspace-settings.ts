@@ -1,10 +1,10 @@
+import { RepositoryFiles, nodeRepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 import type { OxlintOverride } from "vite-plus/lint";
 
 import { AddedRules } from "#/shared/lib/added-rules.ts";
 import { collectIgnoredDirectories } from "#/shared/lib/ignored-directories.ts";
 import type { IgnoredDirectory } from "#/shared/lib/ignored-directories.ts";
-import { RepositoryFiles, nodeRepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { readManifest } from "#/shared/package/index.ts";
 import {
   deployEntries,

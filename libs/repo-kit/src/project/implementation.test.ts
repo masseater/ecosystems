@@ -2,8 +2,8 @@ import { layer } from "@effect/vitest";
 import { Array as Arr, Effect, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { FixtureFiles, directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
+import { FixtureFiles, directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
 
 import { implementationFingerprint, implementationOf } from "./implementation.ts";
 

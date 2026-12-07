@@ -1,11 +1,10 @@
 import { layer } from "@effect/vitest";
+import { changedRepositoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Clock, ConfigProvider, Effect, Option, Record as Rec, pipe } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import type { HttpClientRequest } from "effect/http";
 import { TestClock } from "effect/testing";
 import { expect } from "vite-plus/test";
-
-import { changedRepositoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { missingVersions } from "./published-dependencies.ts";
 import type { Reach } from "./published-dependencies.ts";

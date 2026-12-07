@@ -1,5 +1,6 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { directoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import {
   Array as Arr,
   Effect,
@@ -13,8 +14,6 @@ import {
 } from "effect";
 import { ChildProcess } from "effect/process";
 import { expect, test } from "vite-plus/test";
-
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { boundariesOf, fallowOf } from "./fallow.config.ts";
 

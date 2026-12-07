@@ -2,10 +2,10 @@ import { layer } from "@effect/vitest";
 import { Effect, Array as Arr, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
+import { directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
 
-import { dependencyEntries } from "./dependencies.ts";
 import { manifestText } from "./manifest.test.support.ts";
+import { dependencyEntries } from "./package-dependencies.ts";
 
 const EMPTY_DECLARATIONS = "export {};\n";
 

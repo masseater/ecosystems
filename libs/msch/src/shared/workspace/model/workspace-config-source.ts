@@ -1,7 +1,6 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 import { parse } from "vite-plus";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { literalOf, nestedValues } from "./config-literal.ts";
 

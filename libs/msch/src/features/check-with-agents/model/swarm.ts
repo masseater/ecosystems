@@ -1,9 +1,9 @@
+import { problemAtPosition } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { problemAtPosition } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
 import { lineOfQuote } from "#/shared/lib/quote-line.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { Investigation, Plan, Rebuttal } from "./answers.ts";
 import type { AgentFinding, Hypothesis } from "./answers.ts";

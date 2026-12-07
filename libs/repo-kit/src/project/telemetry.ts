@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Number as Num, Option, String as Str, pipe } from "effect";
 
-import type { API } from "#/shared/lib/compiler.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import type { API } from "#/compiler.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
 
 const RSS_LINE = /^VmRSS:\s+(?<kib>\d+) kB$/mu;
 const BYTES_PER_KIB = 1024;

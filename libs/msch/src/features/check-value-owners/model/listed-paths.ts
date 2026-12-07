@@ -1,7 +1,6 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { formatValues } from "@r_masseater/repo-kit/values";
 import { Array as Arr, HashSet, Option, Record as Rec, String as Str, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { formatValues } from "#/shared/lib/values.ts";
 
 import { MINIMUM_NAMES, MISSING_ALLOWANCE, problemOf } from "./name-lists.ts";
 import type { NameList } from "./name-lists.ts";

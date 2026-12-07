@@ -1,5 +1,3 @@
-import { Array as Arr, Option } from "effect";
-
 import {
   isCallExpression,
   isNewExpression,
@@ -8,7 +6,7 @@ import {
   isSignatureDeclaration,
   isVariableDeclaration,
   SyntaxKind,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
   Declaration,
@@ -19,8 +17,9 @@ import type {
   TypeSymbol,
   TypeNode,
   VariableDeclaration,
-} from "#/shared/lib/compiler.ts";
-import { declarationsOf, referencedSymbols } from "#/shared/lib/syntax.ts";
+} from "@r_masseater/repo-kit/compiler";
+import { declarationsOf, referencedSymbols } from "@r_masseater/repo-kit/syntax";
+import { Array as Arr, Option } from "effect";
 
 type AnnotatedDeclaration =
   | ParameterDeclaration

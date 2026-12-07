@@ -19,7 +19,7 @@ import {
   pipe,
 } from "effect";
 
-import { RepositoryFiles, NODE_MODULES } from "#/shared/lib/repository-files.ts";
+import { RepositoryFiles, NODE_MODULES } from "#/repository-files.ts";
 
 export interface DependencyEntry {
   readonly packageName: string;

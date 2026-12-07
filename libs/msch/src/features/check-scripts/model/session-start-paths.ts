@@ -1,8 +1,7 @@
+import { problemAtPosition } from "@r_masseater/repo-kit/problem";
+import type { Position, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-
-import { problemAtPosition } from "#/shared/lib/problem.ts";
-import type { Position, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { sessionStartScripts } from "./shell-scripts.ts";
 

@@ -1,10 +1,9 @@
 import { layer } from "@effect/vitest";
+import { sortProblems } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { changedRepositoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, ConfigProvider, Effect, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { sortProblems } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { changedRepositoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { checkPackageVersions } from "./package-versions.ts";
 

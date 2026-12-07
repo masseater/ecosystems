@@ -1,10 +1,9 @@
 import { fileURLToPath } from "node:url";
 
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Schema, Stream, pipe } from "effect";
 import { ChildProcess } from "effect/process";
-
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const RULE: RuleName = "legacy-web";
 const FIRST_COLUMN = 1;

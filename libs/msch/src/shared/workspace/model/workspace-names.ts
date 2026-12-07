@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { workspaceProjects } from "./workspace-projects.ts";
 import type { WorkspaceProject } from "./workspace-projects.ts";

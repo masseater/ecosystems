@@ -1,13 +1,12 @@
 import { layer } from "@effect/vitest";
-import { Effect, Layer, Option, Record as Rec } from "effect";
-import { expect } from "vite-plus/test";
-
-import { RepositoryFiles, nodeServicesLayer } from "#/shared/lib/repository-files.ts";
+import { RepositoryFiles, nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
 import {
   FixtureFiles,
   fixtureLayer,
   gitRepositoryWith,
-} from "#/shared/lib/repository.test.support.ts";
+} from "@r_masseater/repo-kit/repository-fixtures";
+import { Effect, Layer, Option, Record as Rec } from "effect";
+import { expect } from "vite-plus/test";
 
 import { runChanged } from "./run.ts";
 

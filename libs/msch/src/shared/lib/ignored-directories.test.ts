@@ -1,8 +1,7 @@
 import { layer } from "@effect/vitest";
+import { gitRepositoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Effect } from "effect";
 import { expect } from "vite-plus/test";
-
-import { gitRepositoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { collectPlacedIgnoredDirectories, ignoredDirectories } from "./ignored-directories.ts";
 

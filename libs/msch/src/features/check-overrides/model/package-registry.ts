@@ -1,9 +1,9 @@
 import { groupOf } from "@r_masseater/node-repo/text";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { INSTALL_REGISTRY, PUBLIC_REGISTRY, withTrailingSlash } from "#/shared/lib/registries.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { listedFiles, scanText } from "#/shared/lib/scanned-files.ts";
 import type { Listed } from "#/shared/lib/scanned-files.ts";
 import { positionOf } from "#/shared/lib/text-position.ts";

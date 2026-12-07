@@ -21,8 +21,6 @@ import {
 import { Digest } from "effect/crypto";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { TOOL_NAME } from "#/shared/lib/tool-name.ts";
-
 /** @internal */
 export const nodeServicesLayer = Layer.provideMerge(
   NodeChildProcessSpawner.layer,
@@ -35,8 +33,11 @@ const GENERATED_PATHSPEC = ":(attr:linguist-generated)";
 const OWNED_PATHSPECS = [":(exclude,attr:linguist-vendored)", ":(exclude,attr:linguist-generated)"];
 export const NODE_MODULES = "node_modules";
 
-/** @internal */
-export const MSCH_CACHE = [NODE_MODULES, CACHE_DIRECTORY_NAME, TOOL_NAME] as const;
+export const cacheDirectoryOf = (tool: string): readonly string[] => [
+  NODE_MODULES,
+  CACHE_DIRECTORY_NAME,
+  tool,
+];
 const LISTED_ARGS = ["--cached", "--others", "--exclude-standard", `--exclude=${NODE_MODULES}/`];
 const IGNORED_ARGS = ["--others", "--ignored", "--exclude-standard"];
 const TRACKED_ARGS = ["--cached"];
@@ -102,7 +103,7 @@ export class RepositoryFiles extends Context.Service<
     readonly dirname: (file: string) => string;
     readonly basename: (file: string) => string;
   }
->()("@r_masseater/msch/shared/lib/repository-files/RepositoryFiles") {}
+>()("@r_masseater/repo-kit/RepositoryFiles") {}
 
 const SUCCESS = 0;
 

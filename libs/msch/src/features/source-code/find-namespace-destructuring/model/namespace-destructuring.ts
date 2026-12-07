@@ -1,16 +1,15 @@
-import { Array as Arr, Option, pipe } from "effect";
-
 import {
   SyntaxKind,
   isIdentifier,
   isImportDeclaration,
   isStringLiteral,
   isVariableDeclaration,
-} from "#/shared/lib/compiler.ts";
-import type { Node, SourceFile, VariableDeclaration } from "#/shared/lib/compiler.ts";
-import { problemAt } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { descendantsOf } from "#/shared/lib/syntax.ts";
+} from "@r_masseater/repo-kit/compiler";
+import type { Node, SourceFile, VariableDeclaration } from "@r_masseater/repo-kit/compiler";
+import { problemAt } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { descendantsOf } from "@r_masseater/repo-kit/syntax";
+import { Array as Arr, Option, pipe } from "effect";
 
 const RULE: RuleName = "namespace-destructuring";
 const LOCAL = /^[.#/]/u;

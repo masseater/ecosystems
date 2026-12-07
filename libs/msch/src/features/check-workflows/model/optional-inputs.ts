@@ -1,9 +1,9 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 import { isMap, isScalar, parseDocument } from "yaml";
 import type { Document, Pair } from "yaml";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { problemsInFiles } from "#/shared/lib/scanned-files.ts";
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
 

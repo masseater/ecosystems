@@ -1,8 +1,8 @@
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { isBinEntry, packedWorkspaces, publicEntriesOf } from "#/shared/package/index.ts";
 import type { PackedWorkspace, PublicEntry } from "#/shared/package/index.ts";
 

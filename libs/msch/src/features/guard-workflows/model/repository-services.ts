@@ -1,7 +1,6 @@
+import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { nodeRepositoryFiles, nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Layer, ManagedRuntime } from "effect";
-
-import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { nodeRepositoryFiles, nodeServicesLayer } from "#/shared/lib/repository-files.ts";
 
 const runtime = nodeRepositoryFiles.pipe(Layer.provide(nodeServicesLayer), ManagedRuntime.make);
 

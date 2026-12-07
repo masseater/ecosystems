@@ -1,7 +1,7 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { CLOSURE_FILE, FINGERPRINT_FILE, LOCK_FILE } from "#/shared/lib/locked-closure-paths.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { lockedClosures } from "./locked-closures.ts";
 

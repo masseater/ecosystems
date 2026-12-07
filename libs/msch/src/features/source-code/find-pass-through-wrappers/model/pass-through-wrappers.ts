@@ -1,5 +1,3 @@
-import { Array as Arr, Option, Predicate, pipe } from "effect";
-
 import {
   SignatureKind,
   SyntaxKind,
@@ -15,7 +13,7 @@ import {
   isReturnStatement,
   isSpreadElement,
   isVariableDeclaration,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   ArrowFunction,
   CallExpression,
@@ -27,10 +25,11 @@ import type {
   Node,
   ParameterDeclaration,
   SourceFile,
-} from "#/shared/lib/compiler.ts";
-import { problemAt } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { descendantsOf, symbolAtLocation } from "#/shared/lib/syntax.ts";
+} from "@r_masseater/repo-kit/compiler";
+import { problemAt } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { descendantsOf, symbolAtLocation } from "@r_masseater/repo-kit/syntax";
+import { Array as Arr, Option, Predicate, pipe } from "effect";
 
 type Wrapper = FunctionDeclaration | ArrowFunction | FunctionExpression;
 

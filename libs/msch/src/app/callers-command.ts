@@ -1,12 +1,12 @@
 import { finished } from "@r_masseater/node-repo/github-workflow";
+import { sortProblems } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Config, Effect, FileSystem, Option, Schema, String as Str } from "effect";
 import { Command } from "effect/cli";
 
 import { surfaceProblems, textsUnder } from "#/features/check-surface-callers/index.ts";
 import { consumersOf, listRepositories, remoteOf } from "#/features/publish-workspace/index.ts";
 import { failWhenAny, reportProblems } from "#/shared/lib/output.ts";
-import { sortProblems } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const SUCCESS = 0;
 const REMOTE = "git";

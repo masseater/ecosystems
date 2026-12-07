@@ -1,7 +1,8 @@
+import { recordsIn } from "@r_masseater/repo-kit/pass-records";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect } from "effect";
 
-import { recordsIn } from "#/shared/lib/pass-records.ts";
-import { MSCH_CACHE, RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { MSCH_CACHE } from "#/shared/lib/cache-directory.ts";
 
 const RECORDS = [...MSCH_CACHE, "changed"] as const;
 const ARGUMENT_SEPARATOR = "\0";

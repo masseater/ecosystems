@@ -1,8 +1,8 @@
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Predicate, Result, Schema, pipe } from "effect";
 import { parse } from "vite-plus";
 
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import {
   KeySchema,
   childrenOf,

@@ -1,7 +1,6 @@
+import { problemAtPosition } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
-
-import { problemAtPosition } from "./problem.ts";
-import type { Problem, RuleName } from "./problem.ts";
 
 const START = 0;
 const FIRST_COLUMN = 1;

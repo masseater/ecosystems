@@ -1,12 +1,15 @@
 import { layer } from "@effect/vitest";
 import type { AgentQuery, AgentRequest } from "@r_masseater/node-repo/agent-query";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import {
+  directoryWith,
+  FixtureFiles,
+  fixtureLayer,
+} from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Ref, String as Str, pipe } from "effect";
 import type { Scope } from "effect";
 import { expect } from "vite-plus/test";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { directoryWith, FixtureFiles, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import type { AgentCheck } from "./agent-checks.ts";
 import { checkWithAgents } from "./check-with-agents.ts";

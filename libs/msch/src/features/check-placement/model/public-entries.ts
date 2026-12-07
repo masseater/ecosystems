@@ -1,11 +1,11 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { isPublicEntry, moduleTree, verticalSliceArchitecture } from "@r_masseater/wism/presets";
 import type { Kind } from "@r_masseater/wism/presets";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { publicEntriesOf } from "#/shared/package/index.ts";
 import type { PublicEntry } from "#/shared/package/index.ts";
 import { workspaceKind } from "#/shared/workspace/index.ts";

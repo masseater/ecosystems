@@ -1,6 +1,6 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Effect, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { workspaceDirectories } from "#/shared/workspace/index.ts";
 
 const ROOT_WORKSPACE = ".";

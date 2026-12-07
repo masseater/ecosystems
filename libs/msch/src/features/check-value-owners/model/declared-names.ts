@@ -1,7 +1,6 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { formatValues } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { formatValues } from "#/shared/lib/values.ts";
 
 import type { PackageScope } from "./duplicates.ts";
 import { MINIMUM_NAMES, TEST_FILE, mostNamesOf, problemOf } from "./name-lists.ts";

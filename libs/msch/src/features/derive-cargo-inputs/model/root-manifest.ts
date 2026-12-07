@@ -1,7 +1,6 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 import { getStaticTOMLValue, parseTOML } from "toml-eslint-parser";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { MANIFEST_FILE } from "./cargo-metadata.ts";
 

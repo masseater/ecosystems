@@ -1,6 +1,9 @@
 import { fileURLToPath } from "node:url";
 
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { findSkillFiles } from "@tanstack/intent";
 import {
   Array as Arr,
@@ -14,9 +17,6 @@ import {
 } from "effect";
 import { ChildProcess } from "effect/process";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { publishedProjects, workspaceManifest } from "#/shared/workspace/index.ts";
 import type { WorkspaceProject } from "#/shared/workspace/index.ts";
 

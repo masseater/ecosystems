@@ -1,7 +1,6 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { formatValues, isSubsetOf, sameValues } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { formatValues, isSubsetOf, sameValues } from "#/shared/lib/values.ts";
 
 import type { PackageScope } from "./duplicates.ts";
 import { problemOf } from "./name-lists.ts";

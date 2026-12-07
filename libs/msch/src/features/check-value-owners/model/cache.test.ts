@@ -1,9 +1,8 @@
 import { layer } from "@effect/vitest";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { FixtureFiles, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Effect, Array as Arr, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { FixtureFiles, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { cacheContentsOf, cacheEntriesAfter, findingsAfterEdit } from "./findings.test.support.ts";
 

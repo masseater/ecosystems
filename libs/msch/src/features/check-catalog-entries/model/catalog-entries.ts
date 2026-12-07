@@ -1,7 +1,7 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { fieldsOf } from "#/shared/package/index.ts";
 import type { Fields } from "#/shared/package/index.ts";
 import { workspaceManifest } from "#/shared/workspace/index.ts";

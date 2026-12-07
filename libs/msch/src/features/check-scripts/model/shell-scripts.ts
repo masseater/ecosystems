@@ -1,9 +1,8 @@
 import { baseName } from "@r_masseater/path-kit";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
-
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const SHELL_FILE = /\.(?:sh|bash|zsh|ksh|fish|command)$/u;
 const SHELL_SHEBANG = /^#!\S*(?:\/|\s)(?:env\s+)?(?:-\S+\s+)*(?:ba|z|k|da)?sh\b|^#!\S*fish\b/u;

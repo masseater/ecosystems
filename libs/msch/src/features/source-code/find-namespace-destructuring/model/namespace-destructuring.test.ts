@@ -1,10 +1,9 @@
 import { layer } from "@effect/vitest";
+import { typeScriptCompiler, withProject } from "@r_masseater/repo-kit/project";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { directoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
-import { typeScriptCompiler, withProject } from "#/shared/project/index.ts";
 
 import { namespaceDestructuringIn } from "./namespace-destructuring.ts";
 

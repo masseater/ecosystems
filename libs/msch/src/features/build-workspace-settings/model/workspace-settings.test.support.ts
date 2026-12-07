@@ -1,6 +1,5 @@
+import { gitRepositoryWith } from "@r_masseater/repo-kit/repository-fixtures";
 import { Effect } from "effect";
-
-import { gitRepositoryWith } from "#/shared/lib/repository.test.support.ts";
 
 import { workspaceSettings } from "./workspace-settings.ts";
 

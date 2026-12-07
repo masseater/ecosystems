@@ -1,9 +1,9 @@
 import { groupOf } from "@r_masseater/node-repo/text";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { SKILLS_END, SKILLS_START, pluginsIn } from "#/shared/workspace/index.ts";
 import type { Plugin, PluginSkill } from "#/shared/workspace/index.ts";
 

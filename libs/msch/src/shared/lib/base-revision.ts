@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Config, Effect, Option } from "effect";
-
-import { RepositoryFiles } from "./repository-files.ts";
 
 const DEFAULT_BASE = "origin/main";
 

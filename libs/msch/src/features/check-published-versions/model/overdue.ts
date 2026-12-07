@@ -1,7 +1,6 @@
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Clock, Effect, Option, pipe } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const PUBLISH_WINDOW_MS = 7_200_000;
 

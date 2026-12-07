@@ -1,11 +1,11 @@
 import { optionalPeerNames } from "@r_masseater/node-repo/kestrion";
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
 import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { SELF_NAME } from "#/shared/config/index.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { installedManifest, readManifest } from "#/shared/package/index.ts";
 
 import { overrideKeysOf, workspaceOverrides } from "./override-resolution.ts";

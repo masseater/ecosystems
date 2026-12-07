@@ -1,7 +1,6 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Order, pipe } from "effect";
 import type { Stdio } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { ProblemsFound, writeStdout } from "./output.ts";
 

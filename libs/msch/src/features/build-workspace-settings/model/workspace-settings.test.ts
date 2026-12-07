@@ -1,8 +1,7 @@
 import { layer } from "@effect/vitest";
+import { fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import { Effect, Option } from "effect";
 import { expect } from "vite-plus/test";
-
-import { fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { MANIFEST, SHADCN, VITE_CACHES, settingsOf } from "./workspace-settings.test.support.ts";
 

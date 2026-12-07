@@ -1,4 +1,6 @@
 import { layer } from "@effect/vitest";
+import { nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
+import { directoryWith, fixtureLayer } from "@r_masseater/repo-kit/repository-fixtures";
 import {
   Array as Arr,
   ConfigProvider,
@@ -15,8 +17,6 @@ import type { HttpBody, HttpClientRequest } from "effect/http";
 import { expect } from "vite-plus/test";
 
 import { USAGE_SPOOL } from "#/shared/config/index.ts";
-import { nodeServicesLayer } from "#/shared/lib/repository-files.ts";
-import { directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { sendUsage } from "./usage-command.ts";
 

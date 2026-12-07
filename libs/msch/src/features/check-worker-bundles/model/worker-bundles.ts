@@ -1,10 +1,10 @@
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option } from "effect";
 import { rolldown } from "rolldown";
 
 import { bundleErrorDetail } from "#/shared/lib/bundle-error.ts";
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { bundledEntries } from "#/shared/workspace/index.ts";
 
 const RULE: RuleName = "worker-bundle";

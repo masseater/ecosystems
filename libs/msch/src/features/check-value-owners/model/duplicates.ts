@@ -1,9 +1,8 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { columnOf, lineOf } from "@r_masseater/repo-kit/syntax";
+import { formatValues, valueKey } from "@r_masseater/repo-kit/values";
+import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Order, Record as Rec, pipe } from "effect";
-
-import type { Problem } from "#/shared/lib/problem.ts";
-import { columnOf, lineOf } from "#/shared/lib/syntax.ts";
-import { formatValues, valueKey } from "#/shared/lib/values.ts";
-import type { Value } from "#/shared/lib/values.ts";
 
 import { OWNER_TAG } from "./owners.ts";
 import type { ValueSite } from "./sites.ts";

@@ -1,10 +1,10 @@
 import { sdkAgentQuery } from "@r_masseater/node-repo/agent-query";
+import { sortProblems } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect } from "effect";
 import { Argument, Command } from "effect/cli";
 
 import { failWhenAny, reportProblems } from "#/shared/lib/output.ts";
-import { sortProblems } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { checkWithAgents } from "./model/check-with-agents.ts";
 

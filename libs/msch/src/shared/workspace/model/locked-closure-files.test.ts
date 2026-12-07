@@ -1,9 +1,12 @@
 import { layer } from "@effect/vitest";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import {
+  FixtureFiles,
+  directoryWith,
+  fixtureLayer,
+} from "@r_masseater/repo-kit/repository-fixtures";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { FixtureFiles, directoryWith, fixtureLayer } from "#/shared/lib/repository.test.support.ts";
 
 import { writeLockedClosures } from "./locked-closure-files.ts";
 

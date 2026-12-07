@@ -1,9 +1,9 @@
+import { sortProblems } from "@r_masseater/repo-kit/problem";
+import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect } from "effect";
 import type { Stdio } from "effect";
 
 import { writeJsonProblems, writeProblems } from "#/shared/lib/output.ts";
-import { sortProblems } from "#/shared/lib/problem.ts";
-import type { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { checkAll } from "./all-checks.ts";
 

@@ -1,8 +1,11 @@
-import { Array as Arr, HashSet, Option, pipe } from "effect";
-
-import { SymbolFlags, isArrayLiteralExpression, isStringLiteral } from "#/shared/lib/compiler.ts";
-import type { ArrayLiteralExpression, SourceFile } from "#/shared/lib/compiler.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
+import {
+  SymbolFlags,
+  isArrayLiteralExpression,
+  isStringLiteral,
+} from "@r_masseater/repo-kit/compiler";
+import type { ArrayLiteralExpression, SourceFile } from "@r_masseater/repo-kit/compiler";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import type { Project } from "@r_masseater/repo-kit/project";
 import {
   columnOf,
   carriesTag,
@@ -11,9 +14,9 @@ import {
   descendantsOf,
   isOutsideDeclaration,
   lineOf,
-} from "#/shared/lib/syntax.ts";
-import { formatValues } from "#/shared/lib/values.ts";
-import type { Project } from "#/shared/project/index.ts";
+} from "@r_masseater/repo-kit/syntax";
+import { formatValues } from "@r_masseater/repo-kit/values";
+import { Array as Arr, HashSet, Option, pipe } from "effect";
 
 import { MINIMUM_NAMES, TEST_FILE, listedProblem } from "./name-lists.ts";
 

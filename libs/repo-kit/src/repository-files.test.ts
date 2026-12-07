@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Order } from "effect";
 import { expect } from "vite-plus/test";
 
 import { RepositoryFiles } from "./repository-files.ts";
-import { FixtureFiles, fixtureLayer, gitRepositoryWith } from "./repository.test.support.ts";
+import { FixtureFiles, fixtureLayer, gitRepositoryWith } from "./repository-fixtures.ts";
 
 const skipsUntrackedDependencies = Effect.gen(function* skipsUntrackedDependencies() {
   const fixtures = yield* FixtureFiles;

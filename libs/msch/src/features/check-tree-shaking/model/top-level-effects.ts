@@ -1,18 +1,18 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
-import { Array as Arr, Effect, Option, Order, Predicate, String as Str, pipe } from "effect";
-
 import {
   isExpressionStatement,
   isImportDeclaration,
   isStringLiteral,
-} from "#/shared/lib/compiler.ts";
-import type { API, Node } from "#/shared/lib/compiler.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
-import { problemAt } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+} from "@r_masseater/repo-kit/compiler";
+import type { API, Node } from "@r_masseater/repo-kit/compiler";
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
+import { problemAt } from "@r_masseater/repo-kit/problem";
+import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { Array as Arr, Effect, Option, Order, Predicate, String as Str, pipe } from "effect";
+
 import { problemAtIndex } from "#/shared/lib/text-position.ts";
-import { typeScriptCompiler } from "#/shared/project/index.ts";
 
 import type { Located } from "./optional-peers.ts";
 import type { Used } from "./usage.ts";

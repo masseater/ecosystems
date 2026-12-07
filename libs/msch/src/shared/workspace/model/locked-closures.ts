@@ -1,10 +1,10 @@
 import { depPathsOf, readWantedLockfile } from "@r_masseater/node-repo/kestrion/pnpm";
 import type { ResolvedDependencies } from "@r_masseater/node-repo/kestrion/pnpm";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { reachable } from "#/shared/lib/reachable.ts";
 import type { Edges } from "#/shared/lib/reachable.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { linkedPaths } from "./locked-links.ts";
 

@@ -1,5 +1,3 @@
-import { Array as Arr, Option, pipe } from "effect";
-
 import {
   isCallExpression,
   isExportDeclaration,
@@ -11,16 +9,17 @@ import {
   isStringLiteral,
   isVariableDeclaration,
   SyntaxKind,
-} from "#/shared/lib/compiler.ts";
-import type { Checker, Node, SourceFile, StringLiteral } from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
+import type { Checker, Node, SourceFile, StringLiteral } from "@r_masseater/repo-kit/compiler";
 import {
   declarationsOf,
   descendantsOf,
   isInsideAny,
   moduleSpecifierLiteralOf,
   symbolAtLocation,
-} from "#/shared/lib/syntax.ts";
-import { finiteValuesOf } from "#/shared/lib/values.ts";
+} from "@r_masseater/repo-kit/syntax";
+import { finiteValuesOf } from "@r_masseater/repo-kit/values";
+import { Array as Arr, Option, pipe } from "effect";
 
 const NAME = /^[\w@.#/:$-]{2,}$/u;
 

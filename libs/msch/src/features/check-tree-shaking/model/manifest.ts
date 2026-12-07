@@ -1,9 +1,9 @@
 import { PACKAGE_JSON_FILE, runtimeDependencyNames } from "@r_masseater/node-repo/kestrion";
 import type { PackageJson } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { STACK_CATALOG, entryNameOf } from "#/shared/package/index.ts";
 import type { PackedWorkspace } from "#/shared/package/index.ts";
 

@@ -1,9 +1,8 @@
+import { describeFinding } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { POSITION_BASE } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, pipe } from "effect";
 import type { Diagnostic, Plugin, Rule } from "vite-plus/lint/plugins";
-
-import { describeFinding } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
-import { POSITION_BASE } from "#/shared/lib/syntax.ts";
 
 export type ProblemLoader = (cwd: string) => readonly Problem[];
 

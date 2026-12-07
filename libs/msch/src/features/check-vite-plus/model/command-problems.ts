@@ -1,6 +1,5 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
-
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 
 import type { CommandKind, CommandSource } from "./command-sources.ts";
 import { simpleCommands } from "./command-words.ts";

@@ -1,8 +1,7 @@
+import { installedManifest } from "@r_masseater/repo-kit/package-dependencies";
 import { Effect, Option, Schema, pipe } from "effect";
 
 import { originOf, slugOf } from "#/shared/lib/repository-origin.ts";
-
-import { installedManifest } from "./dependencies.ts";
 
 const RepositoryField = Schema.Struct({ url: Schema.String, directory: Schema.String });
 const decodeRepository = Schema.decodeUnknownOption(RepositoryField);

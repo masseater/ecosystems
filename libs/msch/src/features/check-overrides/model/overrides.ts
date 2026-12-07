@@ -1,4 +1,5 @@
 import { lockedPackageIds, updateWorkspaceManifest } from "@r_masseater/node-repo/kestrion/pnpm";
+import type { Problem } from "@r_masseater/repo-kit/problem";
 import {
   Array as Arr,
   Effect,
@@ -13,8 +14,6 @@ import {
 import type { PlatformError } from "effect";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
-
-import type { Problem } from "#/shared/lib/problem.ts";
 
 import { overrideProblem } from "./override-findings.ts";
 import { unlessPassed } from "./override-records.ts";

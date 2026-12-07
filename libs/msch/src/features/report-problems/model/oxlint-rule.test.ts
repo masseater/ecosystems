@@ -1,7 +1,6 @@
+import type { Problem } from "@r_masseater/repo-kit/problem";
 import { RuleTester } from "vite-plus/lint/plugins-dev";
 import { describe, it } from "vite-plus/test";
-
-import type { Problem } from "#/shared/lib/problem.ts";
 
 import { mschPlugin } from "./oxlint-rule.ts";
 

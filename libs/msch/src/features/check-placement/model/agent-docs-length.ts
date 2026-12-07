@@ -1,7 +1,7 @@
+import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Option, String as Str, pipe } from "effect";
 
 import { agentDocProblems } from "#/shared/lib/agent-docs.ts";
-import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 
 const RECOMMENDED_LINES = 200;
 const FIRST = 1;

@@ -1,6 +1,5 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const WILDCARD = /[*?[]/u;
 const SEPARATOR = "/";

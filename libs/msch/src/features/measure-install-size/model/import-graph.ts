@@ -1,6 +1,14 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import {
+  SyntaxKind,
+  isExportDeclaration,
+  isImportDeclaration,
+} from "@r_masseater/repo-kit/compiler";
+import type { API, Node } from "@r_masseater/repo-kit/compiler";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import { moduleSpecifierOf } from "@r_masseater/repo-kit/syntax";
+import {
   Array as Arr,
   Effect,
   HashSet,
@@ -12,11 +20,7 @@ import {
   pipe,
 } from "effect";
 
-import { SyntaxKind, isExportDeclaration, isImportDeclaration } from "#/shared/lib/compiler.ts";
-import type { API, Node } from "#/shared/lib/compiler.ts";
 import { packageNameOf } from "#/shared/lib/package-name.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
-import { moduleSpecifierOf } from "#/shared/lib/syntax.ts";
 
 const RELATIVE = /^\.\.?(?:\/|$)/u;
 const SUBPATH_IMPORT = "#";

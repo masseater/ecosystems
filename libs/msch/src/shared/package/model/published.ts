@@ -1,6 +1,7 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { resolvedViteConfig as resolvedConfig } from "@r_masseater/node-repo/vite-config";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import {
   Array as Arr,
   Effect,
@@ -11,8 +12,6 @@ import {
   String as Str,
   pipe,
 } from "effect";
-
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const CONFIG_FILE = "vite.config.ts";
 const SEPARATOR = "/";

@@ -1,10 +1,9 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { RepositoryFiles, nodeRepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Layer, Option, String as Str, pipe } from "effect";
 import { ChildProcess } from "effect/process";
 import { expect } from "vite-plus/test";
-
-import { RepositoryFiles, nodeRepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { ACTIONS_REF } from "./shared-actions.ts";
 

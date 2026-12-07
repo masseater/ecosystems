@@ -1,9 +1,9 @@
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option } from "effect";
 import { Command } from "effect/cli";
 
 import { rootFlags } from "#/shared/lib/json-flag.ts";
 import { failWhenAny } from "#/shared/lib/output.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 import { runCli } from "#/shared/lib/runtime.ts";
 import manifest from "#package.json" with { type: "json" };
 

@@ -1,10 +1,9 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { problemInFile } from "@r_masseater/repo-kit/problem";
+import type { RuleName } from "@r_masseater/repo-kit/problem";
+import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Predicate, Record as Rec, pipe } from "effect";
-
-import { problemInFile } from "#/shared/lib/problem.ts";
-import type { RuleName } from "#/shared/lib/problem.ts";
-import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 import { memberWorkspaces } from "./member-sources.ts";
 import { shadcnAliasProblems } from "./shadcn-ui-alias.ts";

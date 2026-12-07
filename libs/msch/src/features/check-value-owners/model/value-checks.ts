@@ -1,5 +1,3 @@
-import { Array as Arr, Option, pipe } from "effect";
-
 import {
   isBinaryExpression,
   isCallExpression,
@@ -10,7 +8,7 @@ import {
   isTypeAliasDeclaration,
   isVariableDeclaration,
   SyntaxKind,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
   Declaration,
@@ -19,9 +17,11 @@ import type {
   SourceFile,
   StringLiteral,
   TypeSymbol,
-} from "#/shared/lib/compiler.ts";
-import { CANDIDATE_LIMIT, problemAt } from "#/shared/lib/problem.ts";
-import type { Problem } from "#/shared/lib/problem.ts";
+} from "@r_masseater/repo-kit/compiler";
+import { CANDIDATE_LIMIT, problemAt } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
+import { describeLibraryType } from "@r_masseater/repo-kit/project";
+import type { LibraryVocabulary } from "@r_masseater/repo-kit/project";
 import {
   isInsideAny,
   declarationsOf,
@@ -29,10 +29,9 @@ import {
   importedModulesOf,
   referencedSymbols,
   uniqueByReference,
-} from "#/shared/lib/syntax.ts";
-import { formatValues, isSubsetOf, vocabularyOf } from "#/shared/lib/values.ts";
-import { describeLibraryType } from "#/shared/project/index.ts";
-import type { LibraryVocabulary } from "#/shared/project/index.ts";
+} from "@r_masseater/repo-kit/syntax";
+import { formatValues, isSubsetOf, vocabularyOf } from "@r_masseater/repo-kit/values";
+import { Array as Arr, Option, pipe } from "effect";
 
 import type { Flow } from "./flows.ts";
 import { ownerKeyOf } from "./owners.ts";

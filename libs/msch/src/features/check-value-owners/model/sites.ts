@@ -1,5 +1,3 @@
-import { Array as Arr, Option, pipe } from "effect";
-
 import {
   isArrayLiteralExpression,
   isCallExpression,
@@ -12,7 +10,7 @@ import {
   isTypeReferenceNode,
   isUnionTypeNode,
   SyntaxKind,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
 import type {
   ArrayLiteralExpression,
   CallExpression,
@@ -22,7 +20,8 @@ import type {
   TypeSymbol,
   TypeNode,
   UnionTypeNode,
-} from "#/shared/lib/compiler.ts";
+} from "@r_masseater/repo-kit/compiler";
+import type { Project } from "@r_masseater/repo-kit/project";
 import {
   childrenOf,
   isInsideAny,
@@ -31,10 +30,15 @@ import {
   propertyNamesOf,
   referencedSymbols,
   symbolAtLocation,
-} from "#/shared/lib/syntax.ts";
-import { finiteValuesOf, isSubsetOf, literalUnionOf, schemaTypeOf } from "#/shared/lib/values.ts";
-import type { Value } from "#/shared/lib/values.ts";
-import type { Project } from "#/shared/project/index.ts";
+} from "@r_masseater/repo-kit/syntax";
+import {
+  finiteValuesOf,
+  isSubsetOf,
+  literalUnionOf,
+  schemaTypeOf,
+} from "@r_masseater/repo-kit/values";
+import type { Value } from "@r_masseater/repo-kit/values";
+import { Array as Arr, Option, pipe } from "effect";
 
 export interface ValueSite {
   readonly node: Node;

@@ -1,6 +1,5 @@
+import { RepositoryFiles, nodeRepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-
-import { RepositoryFiles, nodeRepositoryFiles } from "./repository-files.ts";
 
 const IGNORE_FILES = ":(glob)**/.gitignore";
 const SEPARATOR = "/";

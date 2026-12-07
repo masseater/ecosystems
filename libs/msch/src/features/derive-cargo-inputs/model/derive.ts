@@ -1,4 +1,9 @@
 import {
+  RepositoryFiles,
+  nodeRepositoryFiles,
+  nodeServicesLayer,
+} from "@r_masseater/repo-kit/repository-files";
+import {
   Array as Arr,
   Console,
   Effect,
@@ -12,11 +17,6 @@ import {
 import { ChildProcess } from "effect/process";
 
 import { collectPlacedIgnoredDirectories } from "#/shared/lib/ignored-directories.ts";
-import {
-  RepositoryFiles,
-  nodeRepositoryFiles,
-  nodeServicesLayer,
-} from "#/shared/lib/repository-files.ts";
 import { startedOnce } from "#/shared/lib/started-once.ts";
 
 import { cargoInputsOf } from "./cargo-inputs.ts";
