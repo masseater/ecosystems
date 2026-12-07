@@ -2,11 +2,12 @@ import type { Problem } from "@r_masseater/repo-kit/problem";
 import type { Project, SourceCheck } from "@r_masseater/repo-kit/project";
 import { Option, Array as Arr, pipe } from "effect";
 
+import { untaggedConstantsIn } from "./concept-tags.ts";
 import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";
 import type { FileFacts } from "./free-literals.ts";
 import { outsideNameProblemsIn } from "./outside-names.ts";
-import { ownerDeclarationsIn, untaggedConstantsIn } from "./owners.ts";
+import { ownerDeclarationsIn } from "./owners.ts";
 import type { Owner } from "./owners.ts";
 import { shapeProblemsIn } from "./shapes.ts";
 import { sitesOutside } from "./sites.ts";

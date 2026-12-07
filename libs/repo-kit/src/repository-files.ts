@@ -103,7 +103,7 @@ export class RepositoryFiles extends Context.Service<
     readonly dirname: (file: string) => string;
     readonly basename: (file: string) => string;
   }
->()("@r_masseater/repo-kit/RepositoryFiles") {}
+>()("@r_masseater/repo-kit/repository-files/RepositoryFiles") {}
 
 const SUCCESS = 0;
 

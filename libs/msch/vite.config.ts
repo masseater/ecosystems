@@ -17,7 +17,7 @@ export default defineConfig({
   resolve: {
     dedupe: ["vitest"],
   },
-  pack: await library({ directory: import.meta.dirname }),
+  pack: await library({ directory: import.meta.dirname, tsconfig: "tsconfig.build.json" }),
   test: {
     isolate: false,
     testTimeout: 30_000,

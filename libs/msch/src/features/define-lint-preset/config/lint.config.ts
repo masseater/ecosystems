@@ -70,4 +70,5 @@ export const shadcnRestyleContracts = [
   { pattern: "^TableCaption$", allow: ["caption", "text-alignment", "mt-*", "mb-*"] },
 ];
 
+export { jsdocRules } from "./jsdoc.config.ts";
 export { webGuidanceRules } from "./web-guidance.config.ts";

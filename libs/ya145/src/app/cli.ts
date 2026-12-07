@@ -18,9 +18,9 @@ const check = Effect.fn("check")(function* check(directory: string) {
     (problem) => Console.log(formatProblem((file) => files.relative(root, file))(problem)),
     { concurrency: 1, discard: true },
   );
-  if (Arr.isReadonlyArrayNonEmpty(problems)) {
-    return yield* Effect.fail(`${problems.length} problem(s) found`);
-  }
+  return yield* Arr.isReadonlyArrayNonEmpty(problems)
+    ? Effect.fail(`${problems.length} problem(s) found`)
+    : Effect.void;
 });
 
 const command = Command.make(

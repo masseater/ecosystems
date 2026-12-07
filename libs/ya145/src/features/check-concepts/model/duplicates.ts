@@ -4,7 +4,7 @@ import { formatValues, valueKey } from "@r_masseater/repo-kit/values";
 import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Order, Record as Rec, pipe } from "effect";
 
-import { OWNER_TAG } from "./owners.ts";
+import { OWNER_TAG } from "./concept-tags.ts";
 import type { ValueSite } from "./sites.ts";
 
 export interface PackageScope {

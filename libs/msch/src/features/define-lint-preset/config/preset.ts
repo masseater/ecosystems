@@ -2,7 +2,6 @@ import { fileURLToPath } from "node:url";
 
 import tanstackQuery from "@r_masseater/oxlint-typed-rules/tanstack-query";
 import tanstackRouter from "@r_masseater/oxlint-typed-rules/tanstack-router";
-import { CONCEPT_TAG } from "@r_masseater/ya145";
 import { plugin as shadcn } from "@shadcn/lint";
 import baselineJs from "eslint-plugin-baseline-js";
 import type { UserConfig } from "vite-plus";
@@ -19,6 +18,7 @@ import {
   allRulesOf,
   decisionPluginName,
   decisionRules,
+  jsdocRules,
   pluginRules,
   shadcnRestyleContracts,
   webGuidanceRules,
@@ -49,14 +49,6 @@ const jsPlugins = [
   { name: "jsdoc-js", specifier: resolved("eslint-plugin-jsdoc") },
   { name: decisionPluginName, specifier: resolved("@r_masseater/msch/decision-rules") },
   { name: "msch-lint", specifier: resolved("@r_masseater/msch/lint-rules") },
-];
-
-const DOCUMENTED_DEFINITIONS = [
-  "Program > VariableDeclaration",
-  "Program > ExportNamedDeclaration > VariableDeclaration",
-  "TSInterfaceDeclaration",
-  "TSTypeAliasDeclaration",
-  "TSEnumDeclaration",
 ];
 
 const rules = {
@@ -118,21 +110,7 @@ const rules = {
   "eslint/one-var": ["error", "never"],
   "unicorn/relative-url-style": ["error", "always"],
   "eslint/id-length": ["error", { exceptions: ["x", "y"] }],
-  "jsdoc-js/require-jsdoc": ["error", { publicOnly: false, contexts: DOCUMENTED_DEFINITIONS }],
-  "jsdoc-js/require-description": [
-    "error",
-    { contexts: [...DOCUMENTED_DEFINITIONS, "FunctionDeclaration"] },
-  ],
-  "jsdoc-js/informative-docs": "error",
-  "jsdoc/check-tag-names": ["error", { definedTags: [CONCEPT_TAG, "stability"] }],
-  "jsdoc/require-param": [
-    "error",
-    { exemptedBy: ["inheritdoc", "internal", CONCEPT_TAG, "stability"] },
-  ],
-  "jsdoc/require-returns": [
-    "error",
-    { exemptedBy: ["inheritdoc", "internal", CONCEPT_TAG, "stability"] },
-  ],
+  ...jsdocRules,
   ...resourceRules,
   "effecttsgo/missing-pipeable-signature": "off",
   "typescript/prefer-readonly-parameter-types": "off",

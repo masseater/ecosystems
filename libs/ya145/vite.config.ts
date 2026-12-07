@@ -8,7 +8,7 @@ export default defineConfig({
     kind: "vertical-slice-architecture",
   },
   plugins: [otlp()],
-  pack: await library({ directory: import.meta.dirname }),
+  pack: await library({ directory: import.meta.dirname, tsconfig: "tsconfig.build.json" }),
   test: {
     include: ["src/**/*.test.ts"],
     isolate: false,

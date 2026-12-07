@@ -15,7 +15,7 @@ export class FixtureFiles extends Context.Service<
     readonly commit: (root: string) => Effect.Effect<void>;
     readonly setOrigin: (root: string, url: string) => Effect.Effect<void>;
   }
->()("@r_masseater/msch/shared/lib/repository.test.support/FixtureFiles") {}
+>()("@r_masseater/repo-kit/repository-fixtures/FixtureFiles") {}
 
 const fixtureFiles = Layer.effect(
   FixtureFiles,

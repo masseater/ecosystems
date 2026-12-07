@@ -4,7 +4,7 @@ import { FixtureFiles, directoryWith } from "@r_masseater/repo-kit/repository-fi
 import { Effect, Order, Record as Rec, Schema, Array as Arr, pipe } from "effect";
 
 import { checkRepository } from "./check.ts";
-import { CONCEPT_TAG_RULE } from "./owners.ts";
+import { CONCEPT_TAG_RULE } from "./concept-tags.ts";
 
 const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
