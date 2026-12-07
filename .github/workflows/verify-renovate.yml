@@ -1,0 +1,48 @@
+name: verify-renovate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_call:
+    secrets:
+      TAKUMI_GUARD_TOKEN:
+        required: true
+
+permissions: {}
+
+env:
+  TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
+
+jobs:
+  verify-renovate:
+    if: github.event.pull_request.user.login == 'renovate[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - id: lockfile
+        uses: $/.github/shared-actions/pr-changed
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: $/.github/shared-actions/setup
+        with:
+          cache: ${{ steps.lockfile.outputs.changed != 'true' }}
+          save: "false"
+          session-path: "true"
+          native: "true"
+          tools: ""
+          rust-cache: "false"
+          sccache: "true"
+          telemetry: "false"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
+          restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VPA_BASE: HEAD^1
+        run: vp run verify
