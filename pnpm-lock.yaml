@@ -1915,6 +1915,30 @@ importers:
         specifier: catalog:stack
         version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
+  libs/veltrion:
+    devDependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@r_masseater/node-repo':
+        specifier: workspace:>=0.1.0
+        version: link:../node-repo
+      '@r_masseater/workers-otel':
+        specifier: workspace:>=0.1.0
+        version: link:../workers-otel
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      effect:
+        specifier: catalog:stack
+        version: 4.2.0
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+      vite-plus:
+        specifier: catalog:stack
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+
   libs/vite-plus-adopt:
     dependencies:
       '@commitlint/lint':
