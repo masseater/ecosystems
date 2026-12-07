@@ -21,6 +21,20 @@ const LINKS: RuleSet = {
   ]),
 };
 
+const DOCUMENTS: RuleSet = {
+  plugin: DIALECT.plugin,
+  rules: Struct.pick(DIALECT_RULES, [
+    "document-frontmatter",
+    "heading-form",
+    "empty-prerequisites",
+  ]),
+};
+
+const SKILL: RuleSet = {
+  plugin: DIALECT.plugin,
+  rules: Struct.omit(DIALECT_RULES, ["document-frontmatter"]),
+};
+
 export const dialectPlugin: Plugin = definePlugin({ rules: DIALECT.rules });
 
 const dialect = (): Y8Config => ({
@@ -28,7 +42,11 @@ const dialect = (): Y8Config => ({
   rules: turned("off")(DIALECT),
   overrides: [
     { files: ["**/skills/*/**/*.md"], rules: turned("error")(LINKS) },
-    { files: ["**/skills/*/SKILL.md"], rules: turned("error")(DIALECT) },
+    {
+      files: ["**/skills/*/usecases/**/*.md", "**/skills/*/references/**/*.md"],
+      rules: turned("error")(DOCUMENTS),
+    },
+    { files: ["**/skills/*/SKILL.md"], rules: turned("error")(SKILL) },
   ],
 });
 

@@ -1,11 +1,16 @@
 import type { RuleContext } from "@r_masseater/y8/rules";
 import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
-import { FRONTMATTER_LINE, FrontmatterSchema } from "#/skill/index.ts";
+import { DocumentFrontmatterSchema, FRONTMATTER_LINE, FrontmatterSchema } from "#/skill/index.ts";
 
 import type { Finding } from "./finding.ts";
 
 const decode = Schema.decodeUnknownResult(FrontmatterSchema, {
+  onExcessProperty: "error",
+  errors: "all",
+});
+
+const decodeDocument = Schema.decodeUnknownResult(DocumentFrontmatterSchema, {
   onExcessProperty: "error",
   errors: "all",
 });
@@ -50,3 +55,23 @@ export const checkFrontmatter = (context: RuleContext, directory: string): reado
     onNone: () => [{ rule: "frontmatter", line: FRONTMATTER_LINE, message: NO_FRONTMATTER }],
     onSome: (value) => decodedFindings(directory, value),
   });
+
+const DOCUMENT_ALLOWED =
+  "The frontmatter of a document that a skill bundles holds description, and metadata.keywords when the document has search words.";
+
+/** @internal */
+export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
+  pipe(
+    Option.fromNullishOr(context.frontmatter),
+    Option.flatMap((value) => Result.getFailure(decodeDocument(value))),
+    Option.match({
+      onNone: (): readonly Finding[] => [],
+      onSome: (error): readonly Finding[] => [
+        {
+          rule: "document-frontmatter",
+          line: FRONTMATTER_LINE,
+          message: `${DOCUMENT_ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
+        },
+      ],
+    }),
+  );

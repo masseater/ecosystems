@@ -67,4 +67,8 @@ layer(nodeServices)("the mdlct dialect", (it) => {
   it.effect("reports misspelled and empty sections", () => reportsExpected("headings"));
 
   it.effect("reports links that are broken or not pinned", () => reportsExpected("links"));
+
+  it.effect("reports the frontmatter and sections of the documents a skill bundles", () =>
+    reportsExpected("documents"),
+  );
 });

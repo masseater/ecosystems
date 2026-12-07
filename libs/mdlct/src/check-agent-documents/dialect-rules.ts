@@ -13,7 +13,7 @@ import {
 import { keyOf } from "#/skill/index.ts";
 import type { SkillIndex, SkillReference } from "#/skill/index.ts";
 
-import { checkFrontmatter } from "./check-frontmatter.ts";
+import { checkDocumentFrontmatter, checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
 import { checkLinks } from "./check-links.ts";
 import type { Finding, RuleId } from "./finding.ts";
@@ -73,11 +73,20 @@ const directoryNameOf = (context: RuleContext): string =>
     Option.getOrElse(() => ROOT),
   );
 
+const isSkillMd = (file: string): boolean =>
+  Option.contains(Arr.last(Str.split(SEPARATOR)(file)), SKILL_MD);
+
+const frontmatterFindingsOf = (context: RuleContext): readonly Finding[] =>
+  Option.match(Option.liftPredicate(context.filename, isSkillMd), {
+    onNone: () => checkDocumentFrontmatter(context),
+    onSome: () => checkFrontmatter(context, directoryNameOf(context)),
+  });
+
 const findingsOf = (context: RuleContext): readonly Finding[] =>
   Option.match(nameOf(context, context.filename), {
     onNone: (): readonly Finding[] => [],
     onSome: () => [
-      ...checkFrontmatter(context, directoryNameOf(context)),
+      ...frontmatterFindingsOf(context),
       ...checkHeadings(context),
       ...checkLinks(context, indexOf(context)),
     ],
@@ -105,6 +114,10 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   frontmatter: dialectRule(
     "frontmatter",
     "The frontmatter of SKILL.md holds only name, description and the Claude Code fields",
+  ),
+  "document-frontmatter": dialectRule(
+    "document-frontmatter",
+    "The frontmatter of a document that a skill bundles holds only description and metadata.keywords",
   ),
   "name-matches-directory": dialectRule(
     "name-matches-directory",
