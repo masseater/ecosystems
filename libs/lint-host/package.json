@@ -1,5 +1,5 @@
 {
-  "name": "@masseater.dev/lint-host",
+  "name": "@r_masseater/lint-host",
   "version": "0.0.0",
   "private": true,
   "description": "Runs a Rust linter from Node.js: builds and loads its napi addon, reads its vite.config.ts section and the files git tracks, resolves rule settings and passes the trace on.",
@@ -22,11 +22,12 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.16.0"
+    "@r_masseater/node-repo": "workspace:>=0.1.0"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "vite": "catalog:",

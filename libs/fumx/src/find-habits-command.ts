@@ -1,6 +1,6 @@
 import manifest from "@r_masseater/fumx/package.json" with { type: "json" };
-import { cacheRootEffect } from "@r_masseater/masseater-utils/cache";
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { cacheRootEffect } from "@r_masseater/node-repo/cache";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import { Console, Effect, FileSystem, Path, Schema, String as Str } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 

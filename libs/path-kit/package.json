@@ -1,5 +1,5 @@
 {
-  "name": "@masseater.dev/path-kit",
+  "name": "@r_masseater/path-kit",
   "version": "0.0.0",
   "private": true,
   "description": "Reads slash-separated path strings: the last segment, parent directories, whether a path sits inside a directory, and the part of a path below a directory.",
@@ -18,7 +18,7 @@
     "./package.json": "./package.json"
   },
   "devDependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.5.0",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "minimatch": "catalog:",

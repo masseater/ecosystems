@@ -1,5 +1,5 @@
-import { pathspecsOf, sectionOf } from "@masseater.dev/lint-host";
-import type { PathspecRequest } from "@masseater.dev/lint-host";
+import { pathspecsOf, sectionOf } from "@r_masseater/lint-host";
+import type { PathspecRequest } from "@r_masseater/lint-host";
 
 import type { Fu4Config } from "#/config/index.ts";
 import { flattenConfig } from "#/rule/index.ts";

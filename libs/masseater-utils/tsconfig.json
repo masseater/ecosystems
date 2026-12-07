@@ -1,8 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "include": ["src", "bin", "vite.config.ts"],
-  "compilerOptions": {
-    "lib": ["ESNext", "DOM"],
-    "types": ["node", "youtube", "@cloudflare/workers-types", "@r_masseater/msch/vite"]
-  }
-}

@@ -1,4 +1,4 @@
-import { baseName } from "@masseater.dev/path-kit";
+import { baseName } from "@r_masseater/path-kit";
 import { Array as Arr, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 
 import type { Project } from "#/config/index.ts";
