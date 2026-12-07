@@ -181,6 +181,13 @@ describe("repositoryConfig", () => {
     });
   });
 
+  it("hands fallow the main of every Alchemy resource, since fallow reads main only from alchemy.run.ts", () => {
+    expect(config).toHaveProperty(
+      ["fallow", "entry"],
+      expect.arrayContaining(["apps/web/src/app/worker.ts"]),
+    );
+  });
+
   it("lays out every member workspace with wism", () => {
     const reported = reportedByPlacement([
       "apps/web/package.json",
