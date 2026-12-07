@@ -13,8 +13,6 @@ export const WEB_ANALYTICS_BEACON = {
   crossOrigin: "anonymous",
 } as const;
 
-export const CF_BEACON_TOKEN = "021b4961f3fd419297b186136a5a8a0a";
-
 export const webAnalyticsBeacon = (token: string) =>
   ({
     ...WEB_ANALYTICS_BEACON,
@@ -27,6 +25,34 @@ export const beaconScripts = (token: unknown): ReturnType<typeof webAnalyticsBea
     Schema.decodeUnknownOption(Schema.NonEmptyString)(token),
     Option.map(webAnalyticsBeacon),
     Arr.fromOption,
+  );
+
+export type BeaconHeadTag = Readonly<{
+  tag: "script";
+  attrs: Readonly<{
+    defer: true;
+    src: string;
+    integrity: string;
+    crossorigin: string;
+    "data-cf-beacon": string;
+  }>;
+  injectTo: "head";
+}>;
+
+export const beaconHeadTags = (token: unknown): BeaconHeadTag[] =>
+  pipe(
+    beaconScripts(token),
+    Arr.map((script) => ({
+      tag: "script",
+      attrs: {
+        defer: true,
+        src: script.src,
+        integrity: script.integrity,
+        crossorigin: script.crossOrigin,
+        "data-cf-beacon": script["data-cf-beacon"],
+      },
+      injectTo: "head",
+    })),
   );
 
 export { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";
