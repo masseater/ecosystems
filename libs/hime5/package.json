@@ -1,5 +1,5 @@
 {
-  "name": "@r_masseater/ya145",
+  "name": "@r_masseater/hime5",
   "version": "0.1.0",
   "description": "A concept checker for TypeScript repositories: every module-scope constant names its concept with a JSDoc tag, one concept is defined in one place, and every finite value set and object shape points at its one owner.",
   "keywords": [
@@ -8,7 +8,7 @@
     "typescript",
     "vocabulary"
   ],
-  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/ya145#readme",
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/hime5#readme",
   "bugs": {
     "url": "https://github.com/masseater/ecosystems/issues"
   },
@@ -16,10 +16,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/masseater/ecosystems.git",
-    "directory": "libs/ya145"
+    "directory": "libs/hime5"
   },
   "bin": {
-    "ya145": "./bin/ya145.ts"
+    "hime5": "./bin/hime5.ts"
   },
   "files": [
     "LICENSE",
@@ -36,7 +36,7 @@
   },
   "publishConfig": {
     "bin": {
-      "ya145": "./dist/ya145.mjs"
+      "hime5": "./dist/hime5.mjs"
     },
     "exports": {
       ".": "./dist/index.mjs",

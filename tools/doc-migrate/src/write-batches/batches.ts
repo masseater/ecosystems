@@ -1,6 +1,6 @@
+import { CONCEPT_TAG } from "@r_masseater/hime5";
 import type { API } from "@r_masseater/repo-kit/compiler";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
-import { CONCEPT_TAG } from "@r_masseater/ya145";
 import {
   Array as Arr,
   Console,
@@ -43,31 +43,31 @@ interface FileItems {
 
 /**
  * The digits of the number in the name of a batch file.
- * @ya145 doc-migrate.batch-digits
+ * @hime5 doc-migrate.batch-digits
  */
 const BATCH_DIGITS = 4;
 
 /**
  * How many files are read at once.
- * @ya145 doc-migrate.read-concurrency
+ * @hime5 doc-migrate.read-concurrency
  */
 const READ_CONCURRENCY = 8;
 
 /**
  * The package name given to a file that no package.json holds.
- * @ya145 doc-migrate.root-package
+ * @hime5 doc-migrate.root-package
  */
 const ROOT_PACKAGE = "root";
 
 /**
  * Writes a batch as the JSON that a model reads.
- * @ya145 doc-migrate.encode-batch
+ * @hime5 doc-migrate.encode-batch
  */
 const encodeBatch = Schema.encodeEffect(Schema.fromJsonString(BatchSchema));
 
 /**
  * Writes the summary of an extraction as one line of JSON.
- * @ya145 doc-migrate.encode-extract-summary
+ * @hime5 doc-migrate.encode-extract-summary
  */
 const encodeSummary = Schema.encodeEffect(
   Schema.fromJsonString(
@@ -83,7 +83,7 @@ const encodeSummary = Schema.encodeEffect(
 
 /**
  * Orders reported definitions by where they start in their file.
- * @ya145 doc-migrate.by-start
+ * @hime5 doc-migrate.by-start
  */
 const BY_START = Order.mapInput(Order.Number, ([definition]: Reported) => definition.start);
 

@@ -1,7 +1,7 @@
+import manifest from "@r_masseater/hime5/package.json" with { type: "json" };
 import { runMainWith } from "@r_masseater/node-repo/node-main";
 import { formatProblem } from "@r_masseater/repo-kit/problem";
 import { nodeRepositoryFiles, RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
-import manifest from "@r_masseater/ya145/package.json" with { type: "json" };
 import { Array as Arr, Console, Effect, Path } from "effect";
 import { Argument, Command } from "effect/cli";
 

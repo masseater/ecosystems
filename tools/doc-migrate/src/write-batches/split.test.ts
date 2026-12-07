@@ -7,7 +7,7 @@ import { batchesOf } from "./split.ts";
 
 /**
  * The most items a batch holds in these cases.
- * @ya145 doc-migrate.test.batch-size
+ * @hime5 doc-migrate.test.batch-size
  */
 const SIZE = 2;
 

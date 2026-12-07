@@ -5,25 +5,25 @@ import { renderDoc } from "./render.ts";
 
 /**
  * The longest line a rendered JSDoc may take.
- * @ya145 doc-migrate.test.line-width
+ * @hime5 doc-migrate.test.line-width
  */
 const LINE_WIDTH = 100;
 
 /**
  * The lines that thirty short words and the opening and closing take.
- * @ya145 doc-migrate.test.wrapped-lines
+ * @hime5 doc-migrate.test.wrapped-lines
  */
 const WRAPPED_LINES = 4;
 
 /**
  * How many words the long description has.
- * @ya145 doc-migrate.test.word-count
+ * @hime5 doc-migrate.test.word-count
  */
 const WORD_COUNT = 30;
 
 /**
  * A description longer than one line.
- * @ya145 doc-migrate.test.long-description
+ * @hime5 doc-migrate.test.long-description
  */
 const LONG_DESCRIPTION = Arr.join(Arr.replicate("word", WORD_COUNT), " ");
 
@@ -34,10 +34,10 @@ describe("renderDoc", () => {
         indent: "",
         description: Option.some("The port the server listens on."),
         existing: Option.none(),
-        tag: "ya145",
+        tag: "hime5",
         concept: Option.some("server.port"),
       }),
-    ).toBe("/**\n * The port the server listens on.\n * @ya145 server.port\n */");
+    ).toBe("/**\n * The port the server listens on.\n * @hime5 server.port\n */");
   });
 
   it("keeps a description alone on one line", () => {
@@ -46,7 +46,7 @@ describe("renderDoc", () => {
         indent: "  ",
         description: Option.some("Reads the config."),
         existing: Option.none(),
-        tag: "ya145",
+        tag: "hime5",
         concept: Option.none(),
       }),
     ).toBe("/** Reads the config. */");
@@ -58,10 +58,10 @@ describe("renderDoc", () => {
         indent: "",
         description: Option.none(),
         existing: Option.some("/**\n * The modes a theme can take.\n * @internal\n */"),
-        tag: "ya145",
+        tag: "hime5",
         concept: Option.some("theme.mode"),
       }),
-    ).toBe("/**\n * The modes a theme can take.\n * @internal\n * @ya145 theme.mode\n */");
+    ).toBe("/**\n * The modes a theme can take.\n * @internal\n * @hime5 theme.mode\n */");
   });
 });
 
@@ -71,7 +71,7 @@ describe("renderDoc with a long description", () => {
       indent: "",
       description: Option.some(LONG_DESCRIPTION),
       existing: Option.none(),
-      tag: "ya145",
+      tag: "hime5",
       concept: Option.none(),
     });
 

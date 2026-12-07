@@ -32,13 +32,13 @@ export interface Definition {
 
 /**
  * How many lines of a definition the materials show before cutting it short.
- * @ya145 doc-migrate.code-lines
+ * @hime5 doc-migrate.code-lines
  */
 const CODE_LINES = 30;
 
 /**
  * A JSDoc block followed by nothing but whitespace, at the end of the text before a definition.
- * @ya145 doc-migrate.trailing-doc
+ * @hime5 doc-migrate.trailing-doc
  */
 const TRAILING_DOC = /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*$/u;
 

@@ -1,4 +1,4 @@
-import { CONCEPT_TAG } from "@r_masseater/ya145";
+import { CONCEPT_TAG } from "@r_masseater/hime5";
 import { Array as Arr, pipe } from "effect";
 
 export const COMMENT_DIRECTIVES: readonly string[] = [

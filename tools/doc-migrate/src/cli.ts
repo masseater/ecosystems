@@ -1,4 +1,4 @@
-import { CONCEPT_TAG } from "@r_masseater/ya145";
+import { CONCEPT_TAG } from "@r_masseater/hime5";
 import { Effect, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
@@ -7,19 +7,19 @@ import { writeBatches } from "#/write-batches/index.ts";
 
 /**
  * How many definitions a batch holds at most when the command does not say.
- * @ya145 doc-migrate.default-batch-size
+ * @hime5 doc-migrate.default-batch-size
  */
 const DEFAULT_BATCH_SIZE = 120;
 
 /**
  * The repository the command works on.
- * @ya145 doc-migrate.root-argument
+ * @hime5 doc-migrate.root-argument
  */
 const root = Argument.String("root").pipe(Argument.withDescription("Repository root"));
 
 /**
  * The command that lists every reported definition and writes the batch files.
- * @ya145 doc-migrate.extract-command
+ * @hime5 doc-migrate.extract-command
  */
 const extract = Command.make(
   "extract",
@@ -41,7 +41,7 @@ const extract = Command.make(
 
 /**
  * The command that writes the answers next to the batch files back into the repository.
- * @ya145 doc-migrate.apply-command
+ * @hime5 doc-migrate.apply-command
  */
 const apply = Command.make(
   "apply",
@@ -60,7 +60,7 @@ const apply = Command.make(
 
 /**
  * The doc-migrate command and its subcommands.
- * @ya145 doc-migrate.cli
+ * @hime5 doc-migrate.cli
  * @internal
  */
 export const cli = Command.make("doc-migrate").pipe(Command.withSubcommands([extract, apply]));

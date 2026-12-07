@@ -6,7 +6,7 @@ import { definitionAt, definitionsIn } from "./definitions.ts";
 
 /**
  * The compiler that parses the cases.
- * @ya145 doc-migrate.test.api
+ * @hime5 doc-migrate.test.api
  */
 const api = new API({});
 
@@ -16,7 +16,7 @@ afterAll(() => {
 
 /**
  * A module with a documented constant, a function with a nested function, and an interface.
- * @ya145 doc-migrate.test.source
+ * @hime5 doc-migrate.test.source
  */
 const SOURCE = Arr.join(
   [
@@ -40,7 +40,7 @@ const SOURCE = Arr.join(
 
 /**
  * The lines of the cases: where each definition starts, a line inside ask, and the empty line between.
- * @ya145 doc-migrate.test.lines
+ * @hime5 doc-migrate.test.lines
  */
 const LINES = {
   answerDoc: 1,

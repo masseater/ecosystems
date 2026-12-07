@@ -66,7 +66,7 @@ const flagsCommentsInEveryLanguage = Effect.gen(function* flagsCommentsInEveryLa
 const passesDirectivesAndSkippedFiles = Effect.gen(function* passesDirectivesAndSkippedFiles() {
   const findings = yield* findingsFor({
     "src/main.ts":
-      "/** @internal */\nconst A = 1;\n/** @ya145 status */\nconst B = 2;\n/** @stability experimental */\nconst E = 5;\n",
+      "/** @internal */\nconst A = 1;\n/** @hime5 status */\nconst B = 2;\n/** @stability experimental */\nconst E = 5;\n",
     "src/cli.ts": "#!/usr/bin/env node\nconst C = 3;\n",
     "src/env.d.ts": '/// <reference types="vite/client" />\n',
     "scripts/lint.sh": "# shellcheck source=./env.sh\necho $A\n",

@@ -1,7 +1,7 @@
 {
   "name": "@r_masseater/msch",
   "version": "0.157.1",
-  "description": "A check policy for repositories: runs the concept check ya145 and the repository conventions, and ships the oxlint preset of plugins and rules.",
+  "description": "A check policy for repositories: runs the concept check hime5 and the repository conventions, and ships the oxlint preset of plugins and rules.",
   "keywords": [
     "lint",
     "oxlint",
@@ -90,6 +90,7 @@
     "@pnpm/workspace.workspace-manifest-writer": "catalog:",
     "@r_masseater/agent-effect-plugins": "workspace:>=0.5.0",
     "@r_masseater/fu4": "workspace:*",
+    "@r_masseater/hime5": "workspace:>=0.1.0",
     "@r_masseater/mdlct": "workspace:>=0.10.0",
     "@r_masseater/node-repo": "workspace:>=0.1.0",
     "@r_masseater/oxlint-plugin-decision": "workspace:*",
@@ -97,7 +98,6 @@
     "@r_masseater/textlint-rule-preset-ja": "workspace:*",
     "@r_masseater/wism": "workspace:*",
     "@r_masseater/y8": "workspace:*",
-    "@r_masseater/ya145": "workspace:>=0.1.0",
     "@shadcn/lint": "catalog:",
     "@tanstack/intent": "catalog:",
     "@textlint-ja/textlint-rule-preset-ai-writing": "catalog:",

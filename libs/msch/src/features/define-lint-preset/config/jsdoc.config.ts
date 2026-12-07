@@ -1,4 +1,4 @@
-import { CONCEPT_TAG } from "@r_masseater/ya145";
+import { CONCEPT_TAG } from "@r_masseater/hime5";
 import type { UserConfig } from "vite-plus";
 
 type LintRules = NonNullable<NonNullable<UserConfig["lint"]>["rules"]>;

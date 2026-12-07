@@ -115,7 +115,7 @@ const cacheEntries = Effect.fn("cacheEntries")(function* cacheEntries(root: stri
   const repositoryFiles = yield* RepositoryFiles;
   yield* checkRepository(root);
   return yield* repositoryFiles.readDirectory(
-    repositoryFiles.join(root, "node_modules", ".cache", "ya145", "concepts"),
+    repositoryFiles.join(root, "node_modules", ".cache", "hime5", "concepts"),
   );
 });
 
@@ -127,7 +127,7 @@ export const cacheContentsOf = Effect.fn("cacheContentsOf")(function* cacheConte
   const root = yield* fixtureRepository(files);
   yield* fixtures.commitAll(root);
   const names = yield* cacheEntries(root);
-  const directory = repositoryFiles.join(root, "node_modules", ".cache", "ya145", "concepts");
+  const directory = repositoryFiles.join(root, "node_modules", ".cache", "hime5", "concepts");
   return yield* Effect.forEach(
     Arr.sort(names, Order.String),
     (name) =>

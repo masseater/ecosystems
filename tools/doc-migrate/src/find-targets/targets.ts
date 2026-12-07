@@ -1,5 +1,5 @@
+import { checkRepository } from "@r_masseater/hime5";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
-import { checkRepository } from "@r_masseater/ya145";
 import { Array as Arr, Effect, Schema, pipe } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
@@ -15,7 +15,7 @@ export interface Target {
 
 /**
  * The lint rules that report a definition without a described JSDoc.
- * @ya145 doc-migrate.doc-rule
+ * @hime5 doc-migrate.doc-rule
  */
 const DOC_RULES: ReadonlySet<string> = new Set([
   "jsdoc-js(require-jsdoc)",
@@ -23,20 +23,20 @@ const DOC_RULES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The ya145 rule that reports a module constant without a concept tag.
- * @ya145 doc-migrate.tag-rule
+ * The hime5 rule that reports a module constant without a concept tag.
+ * @hime5 doc-migrate.tag-rule
  */
 const TAG_RULE = "concept-tag";
 
 /**
  * Where a lint finding starts.
- * @ya145 doc-migrate.lint-label
+ * @hime5 doc-migrate.lint-label
  */
 const LintLabel = Schema.Struct({ span: Schema.Struct({ line: Schema.Int }) });
 
 /**
  * One finding of the JSON report of `vp lint --format json`.
- * @ya145 doc-migrate.lint-diagnostic
+ * @hime5 doc-migrate.lint-diagnostic
  */
 const LintDiagnostic = Schema.Struct({
   code: Schema.optional(Schema.String),
@@ -46,19 +46,19 @@ const LintDiagnostic = Schema.Struct({
 
 /**
  * The JSON report of `vp lint --format json`.
- * @ya145 doc-migrate.lint-report
+ * @hime5 doc-migrate.lint-report
  */
 const LintReport = Schema.Struct({ diagnostics: Schema.Array(LintDiagnostic) });
 
 /**
  * Reads the lint report out of the standard output of `vp lint`.
- * @ya145 doc-migrate.decode-lint-report
+ * @hime5 doc-migrate.decode-lint-report
  */
 const decodeLintReport = Schema.decodeUnknownEffect(Schema.fromJsonString(LintReport));
 
 /**
  * The command that reports every lint finding of a repository as JSON.
- * @ya145 doc-migrate.lint-command
+ * @hime5 doc-migrate.lint-command
  */
 const LINT_ARGS = ["lint", "--format", "json"];
 
@@ -81,7 +81,7 @@ const docTargetsIn = Effect.fn("docTargetsIn")(function* docTargetsIn(root: stri
   );
 });
 
-/** Lists the module constants that ya145 reports for a missing concept tag. */
+/** Lists the module constants that hime5 reports for a missing concept tag. */
 const tagTargetsIn = Effect.fn("tagTargetsIn")(function* tagTargetsIn(root: string) {
   const files = yield* RepositoryFiles;
   const problems = yield* checkRepository(root);

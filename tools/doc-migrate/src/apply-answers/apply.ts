@@ -44,19 +44,19 @@ interface ApplyContext {
 
 /**
  * Reads a batch file.
- * @ya145 doc-migrate.decode-batch
+ * @hime5 doc-migrate.decode-batch
  */
 const decodeBatch = Schema.decodeUnknownEffect(Schema.fromJsonString(BatchSchema));
 
 /**
  * Reads an answers file.
- * @ya145 doc-migrate.decode-answers
+ * @hime5 doc-migrate.decode-answers
  */
 const decodeAnswers = Schema.decodeUnknownEffect(Schema.fromJsonString(AnswersSchema));
 
 /**
  * Writes the summary of a run as one line of JSON.
- * @ya145 doc-migrate.encode-apply-summary
+ * @hime5 doc-migrate.encode-apply-summary
  */
 const encodeSummary = Schema.encodeEffect(
   Schema.fromJsonString(
@@ -66,7 +66,7 @@ const encodeSummary = Schema.encodeEffect(
 
 /**
  * Orders edits from the last offset of a file to the first.
- * @ya145 doc-migrate.last-edit-first
+ * @hime5 doc-migrate.last-edit-first
  */
 const LAST_EDIT_FIRST = Order.flip(Order.mapInput(Order.Number, (edit: Edit) => edit.start));
 

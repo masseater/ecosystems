@@ -17,49 +17,49 @@ interface DocParts {
 
 /**
  * The longest line a rendered JSDoc may take, as the formatter of the repositories sets it.
- * @ya145 doc-migrate.line-width
+ * @hime5 doc-migrate.line-width
  */
 const LINE_WIDTH = 100;
 
 /**
  * The columns that ` * ` takes before the text of a JSDoc line.
- * @ya145 doc-migrate.doc-margin
+ * @hime5 doc-migrate.doc-margin
  */
 const DOC_MARGIN = 3;
 
 /**
  * The fewest words a wrapped line takes, so that a word longer than the width still gets a line.
- * @ya145 doc-migrate.minimum-words
+ * @hime5 doc-migrate.minimum-words
  */
 const MINIMUM_WORDS = 1;
 
 /**
  * The columns that the space between two words takes.
- * @ya145 doc-migrate.word-gap
+ * @hime5 doc-migrate.word-gap
  */
 const WORD_GAP = 1;
 
 /**
  * The start of a line of a JSDoc that begins its tags.
- * @ya145 doc-migrate.tag-line
+ * @hime5 doc-migrate.tag-line
  */
 const TAG_LINE = /^\s*@/u;
 
 /**
  * The paragraph break in a description.
- * @ya145 doc-migrate.paragraph-break
+ * @hime5 doc-migrate.paragraph-break
  */
 const PARAGRAPH_BREAK = /\n\s*\n/u;
 
 /**
  * A run of whitespace inside a paragraph.
- * @ya145 doc-migrate.whitespace-run
+ * @hime5 doc-migrate.whitespace-run
  */
 const WHITESPACE_RUN = /\s+/u;
 
 /**
  * The stars and space that open a line inside a JSDoc.
- * @ya145 doc-migrate.line-star
+ * @hime5 doc-migrate.line-star
  */
 const LINE_STAR = /^\s*\*\s?/u;
 
