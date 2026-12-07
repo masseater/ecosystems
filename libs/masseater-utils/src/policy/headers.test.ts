@@ -64,6 +64,15 @@ describe("serverPageHeaders", () => {
     expect(policy).toContain("https://i.ytimg.com https://nicovideo.cdn.nimg.jp");
   });
 
+  test("style と worker を渡すと style-src と worker-src に足す", () => {
+    const policy = serverPageHeaders({ style: ["'sha256-abc'"], worker: ["blob:"] })[
+      "Content-Security-Policy"
+    ];
+
+    expect(policy).toContain("style-src 'self' 'sha256-abc'");
+    expect(policy).toContain("worker-src 'self' blob:");
+  });
+
   test("埋め込むフレームがあると frame-src を足し、埋め込みを妨げる COEP を外す", () => {
     const headers = serverPageHeaders({ frame: ["https://embed.example"] });
 

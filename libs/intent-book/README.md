@@ -21,11 +21,12 @@ Links between those Markdown files become links between pages. Links to any othe
 ## Use it
 
 ```text
-intent-book [--out <directory>] [<package>...]
+intent-book [--out <directory>] [--no-landing] [<package>...]
 ```
 
 - `<package>` is the directory of an npm package that has `skills/` and a `package.json`. It defaults to the current directory. Give several to build one site that switches between them. A directory without `skills/` is skipped when more than one is given, so a glob such as `node_modules/@scope/*` works. The tool expands a glob itself, so it also works where the shell does not expand it, such as in a task command of Vite Task. A package that several patterns reach through links, such as a workspace package linked in two `node_modules`, is built once.
 - `--out` is the directory to write to. It defaults to `book`. The tool owns it: everything in it is deleted on every build.
+- `--no-landing` leaves out the `index.html` at the root, for a site that is copied into another site. The stylesheet, the script and the search index always go to `_intent-book/`, so they do not collide with the other site's files.
 
 The output is static files. Serve it from the root of any static host.
 
