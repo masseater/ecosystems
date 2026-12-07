@@ -74,4 +74,4 @@ const heard = soundingsOf(song);
 
 `analyze` returns the key of the whole song, the key of every four bars, the chord on each beat and bars that repeat. `soundingsOf` lists the notes of unmuted tracks with their track `role`, source `line` and `column`, and an `end` that the note's `gate` shortens. For ready-made rules, use `fumx lint` with `@r_masseater/fumx/lint` and `@r_masseater/fumx/presets`.
 
-This skill describes [`src/app/index.ts`](../../src/app/index.ts), [`src/app/analysis.ts`](../../src/app/analysis.ts), [`src/entities/song`](../../src/entities/song), [`src/features/read-song/model/read-song.ts`](../../src/features/read-song/model/read-song.ts), [`src/features/analyze-song`](../../src/features/analyze-song) and [`README.md`](../../README.md).
+This skill describes [`src/index.ts`](../../src/index.ts), [`src/analysis.ts`](../../src/analysis.ts), [`src/song`](../../src/song/index.ts), [`src/read-song/read-song.ts`](../../src/read-song/read-song.ts), [`src/analyze-song`](../../src/analyze-song/index.ts) and [`README.md`](../../README.md).

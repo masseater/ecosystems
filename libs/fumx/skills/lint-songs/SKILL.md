@@ -42,4 +42,4 @@ Report with the sounding's `line` and `column` so the finding points at the note
 
 `// fumx-ignore rule-a, rule-b` on the line, `// fumx-ignore-next-line` on the line above, `// fumx-ignore-file` anywhere, or `// fumx-disable rule-a` ... `// fumx-enable rule-a` around a passage. Without rule names it covers every rule. Write the reason after `--`, for example `// fumx-disable pop/melody-leap -- the chorus jumps on purpose`.
 
-This skill describes [`src/app/lint.ts`](../../src/app/lint.ts), [`src/features/check-songs/model/types.ts`](../../src/features/check-songs/model/types.ts) and [`src/features/check-songs/model/suppressions.ts`](../../src/features/check-songs/model/suppressions.ts).
+This skill describes [`src/lint.ts`](../../src/lint.ts), [`src/check-songs/types.ts`](../../src/check-songs/types.ts) and [`src/check-songs/suppressions.ts`](../../src/check-songs/suppressions.ts).

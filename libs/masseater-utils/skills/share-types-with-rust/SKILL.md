@@ -79,4 +79,4 @@ specta needs its `serde_json` feature when a type contains `Schema.Unknown`.
 When a schema needs something effect2rs does not support, extend effect2rs instead of writing the type by hand.
 Add a case to its tests and to the conformance samples at the same time.
 
-This skill describes [`src/app`](../../src/app), [`src/entities/rust-item`](../../src/entities/rust-item), [`src/features/check-rust`](../../src/features/check-rust), [`src/features/render-rust`](../../src/features/render-rust) and [`effect2rs-conformance`](../../effect2rs-conformance).
+This skill describes [`src`](../../src), [`src/rust-item`](../../src/rust-item/index.ts), [`src/check-rust`](../../src/check-rust/index.ts), [`src/render-rust`](../../src/render-rust/index.ts) and [`effect2rs-conformance`](../../effect2rs-conformance).

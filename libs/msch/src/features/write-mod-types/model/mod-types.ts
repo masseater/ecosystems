@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import { modDirectories, pluginsIn } from "#/entities/workspace/index.ts";
-import type { Plugin } from "#/entities/workspace/index.ts";
 import { NODE_MODULES, RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { modDirectories, pluginsIn } from "#/shared/workspace/index.ts";
+import type { Plugin } from "#/shared/workspace/index.ts";
 
 import { embeddedTypes } from "./embedded-types.ts";
 

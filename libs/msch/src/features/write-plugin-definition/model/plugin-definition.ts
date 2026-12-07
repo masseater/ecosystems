@@ -4,11 +4,11 @@ import { moduleFiles } from "@r_masseater/cc-effect-hooks";
 import type { PluginFile } from "@r_masseater/cc-effect-hooks";
 import { Array as Arr, Effect, Option, Result, String as Str, pipe } from "effect";
 
-import { workspaceProjects } from "#/entities/workspace/index.ts";
-import type { WorkspaceProject } from "#/entities/workspace/index.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { workspaceProjects } from "#/shared/workspace/index.ts";
+import type { WorkspaceProject } from "#/shared/workspace/index.ts";
 
 const RULE: RuleName = "plugin-definition";
 const DEFINITION = "plugin.ts";

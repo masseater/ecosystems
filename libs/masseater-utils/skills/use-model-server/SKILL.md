@@ -43,4 +43,4 @@ const score = dot(query, documents[0]);
 - In `UserPromptSubmit` or `PostToolUse`, pass a short `timeoutMillis` and fall back to something without the model when `embed` rejects. The first run of a machine installs the runtime and downloads the model, which takes minutes.
 - `status({})` says whether a server runs and which models it holds, without starting one.
 
-This skill describes [`src/app`](../../src/app) and [`src/entities/embedding/model/text.ts`](../../src/entities/embedding/model/text.ts).
+This skill describes [`src`](../../src) and [`src/embedding/text.ts`](../../src/embedding/text.ts).

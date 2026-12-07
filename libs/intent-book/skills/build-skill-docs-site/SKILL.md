@@ -44,4 +44,4 @@ intent-book . --out book
 
 The output directory is deleted before each build, so everything already in `docs/` is lost.
 
-This skill describes [`src/features`](../../src/features) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src) and [`README.md`](../../README.md).

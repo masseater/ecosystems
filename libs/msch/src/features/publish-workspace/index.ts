@@ -6,3 +6,4 @@ export { publishToNpm } from "./model/npm.ts";
 export { dispatchPending, planOf, writePlan } from "./model/plan.ts";
 export { publishRelease } from "./model/release.ts";
 export { consumersOf, listRepositories, remoteOf } from "./model/consumer-repositories.ts";
+export { publishCommand } from "./publish-command.ts";

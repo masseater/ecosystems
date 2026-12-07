@@ -51,4 +51,4 @@ Set `--skerm-surface`, `--skerm-on-surface`, `--skerm-border` and `--skerm-hover
 - Do not wrap the chips in your own `overflow-x` container. The row already scrolls, and a second scroller breaks the fade and the arrows.
 - Do not give a chip `aria-current="false"` to mean "not current" unless you want it ignored. The row skips `"false"`.
 
-This skill describes [`src/app`](../../src/app), [`src/features/scroll-chip-row`](../../src/features/scroll-chip-row) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/scroll-chip-row`](../../src/scroll-chip-row/index.ts) and [`README.md`](../../README.md).

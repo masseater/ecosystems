@@ -67,4 +67,4 @@ Wrong: write `<file>.d.my.ts` in `load` with the file system.
 
 Correct: return it as `declaration` and let the plugin write it only when it changed.
 
-This skill describes [`src/entities/segment`](../../src/entities/segment), [`src/features/map-content`](../../src/features/map-content), [`src/features/import-content`](../../src/features/import-content) and [`README.md`](../../README.md).
+This skill describes [`src/segment`](../../src/segment/index.ts), [`src/map-content`](../../src/map-content/index.ts), [`src/import-content`](../../src/import-content/index.ts) and [`README.md`](../../README.md).

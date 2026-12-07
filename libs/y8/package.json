@@ -39,11 +39,11 @@
     "#/*": "./src/*"
   },
   "exports": {
-    ".": "./src/app/index.ts",
-    "./presets": "./src/app/presets.ts",
-    "./rules": "./src/app/rules.ts",
+    ".": "./src/index.ts",
+    "./presets": "./src/presets.ts",
+    "./rules": "./src/rules.ts",
     "./vite": {
-      "types": "./src/app/vite.ts"
+      "types": "./src/vite.ts"
     },
     "./native/*": "./native/*",
     "./package.json": "./package.json"

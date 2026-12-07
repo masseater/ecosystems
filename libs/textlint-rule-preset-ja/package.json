@@ -33,8 +33,8 @@
     "#/*": "./src/*"
   },
   "exports": {
-    ".": "./src/app/index.ts",
-    "./kuromojin": "./src/app/kuromojin.ts",
+    ".": "./src/index.ts",
+    "./kuromojin": "./src/kuromojin.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {

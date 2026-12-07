@@ -45,12 +45,12 @@
     "#generated/*": "./generated/*"
   },
   "exports": {
-    ".": "./src/app/index.ts",
-    "./analysis": "./src/app/analysis.ts",
-    "./lint": "./src/app/lint.ts",
-    "./presets": "./src/app/presets.ts",
-    "./vite": "./src/app/vite.ts",
-    "./mapper": "./src/app/mapper.ts",
+    ".": "./src/index.ts",
+    "./analysis": "./src/analysis.ts",
+    "./lint": "./src/lint.ts",
+    "./presets": "./src/presets/index.ts",
+    "./vite": "./src/vite.ts",
+    "./mapper": "./src/mapper.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {

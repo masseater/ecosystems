@@ -8,11 +8,11 @@ import {
   pipe,
 } from "effect";
 
-import { modDirectories, pluginsIn } from "#/entities/workspace/index.ts";
-import type { Plugin } from "#/entities/workspace/index.ts";
 import { problemInFile } from "#/shared/lib/problem.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { modDirectories, pluginsIn } from "#/shared/workspace/index.ts";
+import type { Plugin } from "#/shared/workspace/index.ts";
 
 import { vendorFiles } from "./vendor-build.ts";
 import { importedNames, vendorPackageOf } from "./vendor-imports.ts";

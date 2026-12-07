@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
-import { workspaceDirectories } from "#/entities/workspace/index.ts";
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
+import { workspaceDirectories } from "#/shared/workspace/index.ts";
 
 const ROOT_WORKSPACE = ".";
 const FIRST = 1;

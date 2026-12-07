@@ -3,7 +3,7 @@
   "languages": [
     {
       "id": "fumx",
-      "grammar": "src/features/read-song/model/fumx.langium",
+      "grammar": "src/read-song/fumx.langium",
       "fileExtensions": [".fumx"]
     }
   ],

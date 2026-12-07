@@ -1,3 +1,3 @@
-import { runFindHabits } from "#/app/find-habits-command.ts";
+import { runFindHabits } from "#/find-habits-command.ts";
 
 runFindHabits();

@@ -48,7 +48,7 @@ Measured 2026-11-19T01:41:40.307Z on linux x64, 4 CPUs. masseater.dev at 8c9683a
 - wism: The repository's own config: placement, FSD layers and imports of TS, Rust and Markdown
 - dependency-cruiser: FSD layer imports in apps/_/src, libs/_/src and tools/*/src
 - eslint-plugin-boundaries: FSD layer imports in apps/_/src, libs/_/src and tools/*/src
-- Sheriff: FSD layer imports in apps/_/src, libs/_/src and tools/*/src, from every file in src/app
+- Sheriff: FSD layer imports in apps/_/src, libs/_/src and tools/*/src, from every file in src
 - steiger: FSD recommended rules, one run per src directory
 - ls-lint: File and directory names in apps/_/src, libs/_/src and tools/*/src
 

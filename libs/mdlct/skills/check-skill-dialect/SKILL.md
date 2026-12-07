@@ -62,4 +62,4 @@ A skill that builds on another skill of its package lists it under the prerequis
 
 ## Learn the dialect
 
-The examples in the package's `fixtures/` directory are the specification. `fixtures/valid` follows every rule, and every other directory lists in `expected.json` what the preset reports for it. The rules are in [`src/features/check-agent-documents`](../../src/features/check-agent-documents).
+The examples in the package's `fixtures/` directory are the specification. `fixtures/valid` follows every rule, and every other directory lists in `expected.json` what the preset reports for it. The rules are in [`src/check-agent-documents`](../../src/check-agent-documents/index.ts).

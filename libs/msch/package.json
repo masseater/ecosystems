@@ -138,8 +138,7 @@
     "textlint": "catalog:",
     "tsrs": "catalog:stack",
     "vite": "catalog:",
-    "vite-plus": "catalog:stack",
-    "wordnet-db": "catalog:"
+    "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@anthropic-ai/claude-agent-sdk": ">=0.3.332",

@@ -62,4 +62,4 @@ if (parsed._tag === "Some" && isRecord(parsed.value)) {
 
 `parseJson` returns `{ _tag: "None" }` when the text is not JSON and never throws. `isRecord` is false for `null`, arrays and primitives, so check it before reading keys.
 
-This skill describes [`src/app`](../../src/app), [`src/features/run-main/model/hook-io.ts`](../../src/features/run-main/model/hook-io.ts), [`src/features/run-main/model/run-hook.ts`](../../src/features/run-main/model/run-hook.ts), [`src/shared/lib/record.ts`](../../src/shared/lib/record.ts) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/run-main/hook-io.ts`](../../src/run-main/hook-io.ts), [`src/run-main/run-hook.ts`](../../src/run-main/run-hook.ts), [`src/record.ts`](../../src/record.ts) and [`README.md`](../../README.md).

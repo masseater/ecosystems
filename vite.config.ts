@@ -7,8 +7,6 @@ const built = await repositoryConfig({
   usage: { endpoint: "https://telemetry.masseater.dev" },
   fallow: {
     production: true,
-    entry: ["*/*/bin/*.ts"],
-    dynamicallyLoaded: ["**/*.d.*.ts"],
     usedClassMembers: [
       { implements: "LegacySymbol", members: ["getName", "getDeclarations"] },
       {
@@ -24,18 +22,7 @@ const built = await repositoryConfig({
         ],
       },
     ],
-    ignoreDependencies: ["@effect/language-service", "oxlint-tsgolint"],
-    boundaries: {
-      zones: [
-        { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] },
-        { name: "libs", patterns: ["libs/**"] },
-        { name: "tools", patterns: ["tools/**"], autoDiscover: ["tools"] },
-      ],
-      rules: [
-        { from: "libs", allow: [] },
-        { from: "tools", allow: ["libs"] },
-      ],
-    },
+    ignoreDependencies: ["@effect/language-service"],
     ignorePatterns: [
       ".claude/**",
       ".github/shared-actions/**",
@@ -46,9 +33,8 @@ const built = await repositoryConfig({
     duplicates: { ignore: ["**/routeTree.gen.ts"] },
     framework: [
       {
-        name: "vite-plus",
+        name: "repository-tools",
         enablers: ["vite-plus"],
-        entryPoints: ["vite.config.ts"],
         toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
       },
     ],
@@ -102,10 +88,6 @@ export default defineConfig({
     "elysiajs/skills": {
       commit: "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
       skills: ["elysiajs"],
-    },
-    "feature-sliced/skills": {
-      commit: "5e95aaebb84541742686e56352b7569acf4306f1",
-      skills: ["feature-sliced-design"],
     },
     "nanaism/yomiyasu": {
       commit: "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",

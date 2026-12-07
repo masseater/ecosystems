@@ -35,7 +35,7 @@
     "#/*": "./src/*"
   },
   "exports": {
-    "./y8": "./src/app/y8.ts",
+    "./y8": "./src/y8.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {

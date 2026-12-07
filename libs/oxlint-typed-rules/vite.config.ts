@@ -26,7 +26,7 @@ const attwModule = {
 };
 
 const VIRTUAL_TYPESCRIPT = "\0typescript-default";
-const TS_COMPAT = toJson(local("src/shared/lib/ts-compat.ts"));
+const TS_COMPAT = toJson(local("src/ts-compat.ts"));
 
 const moduleSource = (...lines: readonly string[]): string => Arr.join(lines, "\n");
 
@@ -37,8 +37,8 @@ const TYPESCRIPT_DEFAULT_MODULE = moduleSource(
 );
 
 const shims: Readonly<Record<string, string>> = {
-  "ts-api-utils": local("src/shared/lib/ts-api-utils.ts"),
-  "@typescript-eslint/utils": local("src/shared/lib/typescript-eslint-utils.ts"),
+  "ts-api-utils": local("src/ts-api-utils.ts"),
+  "@typescript-eslint/utils": local("src/typescript-eslint-utils.ts"),
   "@typescript-eslint/typescript-estree": local(
     "node_modules/@typescript-eslint/typescript-estree/dist/simple-traverse.js",
   ),
@@ -67,9 +67,9 @@ export default defineConfig({
   msch: {
     fallow: {
       dynamicallyLoaded: [
-        "src/shared/lib/ts-api-utils.ts",
-        "src/shared/lib/ts-compat.ts",
-        "src/shared/lib/typescript-eslint-utils.ts",
+        "src/ts-api-utils.ts",
+        "src/ts-compat.ts",
+        "src/typescript-eslint-utils.ts",
       ],
       ignoreDependencies: [
         "@tsconfig/strictest",
