@@ -1,0 +1,90 @@
+# @r_masseater/agent-effect-plugins
+
+Write agent plugin hooks with [Effect](https://effect.website) once, with typed input and answers, and run them in Claude Code and in [Antigravity](https://antigravity.google). The same definitions generate both agents' `plugin.json` and `hooks.json`, so the matchers never drift from the code.
+
+It requires Node.js 26 or later and Effect 4.
+
+```sh
+bun add @r_masseater/agent-effect-plugins effect @effect/platform-node
+bun add -d @anthropic-ai/claude-agent-sdk
+```
+
+The Agent SDK is an optional peer: the tool input types come from it, and a hook needs it only to type-check.
+
+## Write a hook
+
+```ts
+// hooks/guard.ts
+import { defineHook, deny, runHook } from "@r_masseater/agent-effect-plugins";
+import { Effect } from "effect";
+
+export const guard = defineHook({
+  entry: import.meta.url,
+  on: { PreToolUse: { tools: ["Bash"] } },
+  timeout: 10,
+  run: (input) =>
+    Effect.succeed(input.tool_input.command.startsWith("rm -rf") ? deny("Not here.") : {}),
+});
+
+if (import.meta.main) runHook(guard, "my-plugin");
+```
+
+`on` takes any of the hook events. For the tool events (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`), `tools` lists the tools and types `tool_input`; `matcher` takes a raw matcher instead. An event can set its own `timeout`. `node` passes options to node, such as `--use-env-proxy`. `async: true` lets Claude Code run the hook in the background.
+
+`run` returns an Effect of the answer: `{}` to say nothing, `deny`, `allow` or `addContext`, or any answer the event accepts. Fail with `blockHook(reason)` to block with exit code 2. `runHook` provides the Node.js platform and OTLP tracing; use `runHookWithServices` to add services, or run `handleHook(hook)` in your own program.
+
+The same hook runs in Antigravity. `runHook` tells the agents apart by their input, gives the hook the Claude Code input it stands for, and turns the answer into Antigravity's:
+
+| Claude Code      | Antigravity   | Answer in Antigravity                                                 |
+| ---------------- | ------------- | --------------------------------------------------------------------- |
+| SessionStart     | SessionStart  | `addContext` becomes an injected system message                       |
+| UserPromptSubmit | PreInvocation | runs once per prompt; `addContext` is injected, a block ends the turn |
+| PreToolUse       | PreToolUse    | `allow`, `deny` and `ask` become the decision                         |
+| PostToolUse      | PostToolUse   | nothing                                                               |
+| Stop             | Stop          | a block continues the turn unless it is already a continuation        |
+
+Tool names follow: `Bash` is `run_command`, `Read`, `Glob` and `Grep` are `read_file`, `Write` is `write_file`, `Edit`, `MultiEdit` and `NotebookEdit` are `edit_file`, `WebSearch` and `WebFetch` are `search_web`, `AskUserQuestion` is `ask_question`, `Skill` is `lookup_skill`, and an MCP tool is `call_mcp_tool` or `mcp_<server>_<tool>`. Other events, and Claude Code's function hooks, stay in Claude Code only.
+
+To type an MCP tool's input, augment `ToolInputs`:
+
+```ts
+declare module "@r_masseater/agent-effect-plugins" {
+  interface ToolInputs {
+    mcp__github__push_files: { owner: string; repo: string };
+  }
+}
+```
+
+## Describe the plugin
+
+```ts
+// plugin.ts, at the plugin root
+import { definePlugin } from "@r_masseater/agent-effect-plugins";
+
+import { guard } from "./hooks/guard.ts";
+
+export const plugin = definePlugin({
+  entry: import.meta.url,
+  hooks: [guard],
+  manifest: { license: "MIT" },
+});
+```
+
+`pluginFiles(plugin, { name, description })` returns the text of `.claude-plugin/plugin.json` and the hooks file for Claude Code, and of `.antigravity-plugin/plugin.json` and the root `hooks.json` for Antigravity. The name and description come from the caller, usually the plugin's `package.json`. plugin.json gets no `version`, so Claude Code takes each commit as a new version. `modules` lists Claude Code's function hooks. A plugin that ships its hooks bundled, such as a command published to npm, sets `command` on the hook to the file under the plugin root and its arguments, like `["dist/main.mjs", "hook"]`, and runs `handleHook` there.
+
+Write the files with the command, or let `@r_masseater/msch` write them and report them when they are stale:
+
+```sh
+npx agent-effect-plugins sync [directory...]
+npx agent-effect-plugins check [directory...]
+```
+
+Both look for each `plugin.ts` next to a `package.json` under the directories. `check` fails when a file differs from what `plugin.ts` makes.
+
+## Agent skills
+
+The package ships the agent skill `write-plugin-hooks` in `skills/`. Add `permissions: { "@r_masseater/agent-effect-plugins": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links it into the skill directories of your agents.
+
+## Published on
+
+[npm](https://www.npmjs.com/package/@r_masseater/agent-effect-plugins). The source lives in [masseater/ecosystems](https://github.com/masseater/ecosystems/tree/main/libs/agent-effect-plugins).

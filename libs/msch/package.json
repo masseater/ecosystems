@@ -88,7 +88,7 @@
     "@pnpm/workspace.projects-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-writer": "catalog:",
-    "@r_masseater/cc-effect-hooks": "workspace:>=0.1.0",
+    "@r_masseater/agent-effect-plugins": "workspace:>=0.5.0",
     "@r_masseater/fu4": "workspace:*",
     "@r_masseater/masseater-utils": "workspace:>=0.18.0",
     "@r_masseater/mdlct": "workspace:>=0.8.0",
