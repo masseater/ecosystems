@@ -17,15 +17,16 @@ Traces are kept only on the Workers Paid plan.
 
 ## Entries
 
-| Entry              | Use                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `./alchemy`        | `withWorkersTracing` turns on logs, traces and Workers Issues for every Worker of a stack. `traceSink` deploys the sink the CLI reads |
-| `./tanstack-start` | `requestSpan` and `serverFnSpan` middleware                                                                                           |
-| `./elysia`         | Drop-in `Elysia` whose requests and routes become spans, and `routeHandlers` for mounting it in a file route                          |
-| `./effect`         | `run`, `runner` and `layer`, which send Effect spans and logs into the Workers trace                                                  |
-| `./browser-spans`  | `browserSpans({ service })`, a handler that accepts OTLP JSON spans from the browser                                                  |
-| `./browser-logs`   | `browserLogs({ service })`, a handler that accepts OTLP JSON logs from the browser, such as Web Vitals and clicks                     |
-| `./workers-ai`     | `runWorkersAi`, which retries out-of-capacity errors and records `gen_ai.*` attributes                                                |
+| Entry               | Use                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `./alchemy`         | `withWorkersTracing` turns on logs, traces and Workers Issues for every Worker of a stack. `traceSink` deploys the sink the CLI reads |
+| `./tanstack-start`  | `requestSpan` and `serverFnSpan` middleware                                                                                           |
+| `./elysia`          | Drop-in `Elysia` whose requests and routes become spans, and `routeHandlers` for mounting it in a file route                          |
+| `./effect`          | `run`, `runner` and `layer`, which send Effect spans and logs into the Workers trace                                                  |
+| `./browser-spans`   | `browserSpans({ service })`, a handler that accepts OTLP JSON spans from the browser                                                  |
+| `./browser-logs`    | `browserLogs({ service })`, a handler that accepts OTLP JSON logs from the browser, such as Web Vitals and clicks                     |
+| `./browser-metrics` | `browserMetrics({ service })`, a handler that accepts OTLP JSON metrics from the browser, such as Effect `Metric` counters            |
+| `./workers-ai`      | `runWorkersAi`, which retries out-of-capacity errors and records `gen_ai.*` attributes                                                |
 
 On Node.js and in the browser, `./effect`, `./tanstack-start` and `./elysia` resolve to pass-through versions.
 The same imports therefore work in tests and client bundles.
@@ -82,15 +83,17 @@ Point the OpenTelemetry Browser SDK's OTLP JSON exporters at the app's own Worke
 
 ```ts no-check
 import { browserLogs } from "@r_masseater/workers-otel/workers-tracing/browser-logs";
+import { browserMetrics } from "@r_masseater/workers-otel/workers-tracing/browser-metrics";
 import { browserSpans } from "@r_masseater/workers-otel/workers-tracing/browser-spans";
 
 const spans = browserSpans({ service: "my-app" });
 const logs = browserLogs({ service: "my-app" });
+const metrics = browserMetrics({ service: "my-app" });
 ```
 
 Each handler takes a `Request` and returns a `Response`.
 It accepts only same-origin `POST` requests of at most 64 KiB and 256 items.
-It keeps only the items whose `service.name` is `service`, and writes each one to Workers Logs as `otlp.span` or `otlp.log` with its trace ID, span ID and attributes.
+It keeps only the items whose `service.name` is `service`, and writes each one to Workers Logs as `otlp.span` or `otlp.log` with its trace ID, span ID and attributes, or as `otlp.metric` with one line for each data point that changed, its metric name, kind, value or count, sum, minimum and maximum, and attributes.
 Do not trace these routes, or every export creates more telemetry.
 
 ## Workers AI
