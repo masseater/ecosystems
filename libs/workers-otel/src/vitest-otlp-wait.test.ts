@@ -3,6 +3,7 @@ import { NodeSDK } from "@opentelemetry/sdk-node";
 import { Duration, Effect } from "effect";
 import { expect, test } from "vite-plus/test";
 
+import { shutDownAndUnregister } from "./node-sdk.test.support.ts";
 import { clearTelemetry, receivedSpans, waitForSpans } from "./vitest-otlp.ts";
 
 const SHORT_WAIT_MILLIS = 50;
@@ -22,7 +23,7 @@ test("clearing drops what was received so far", () =>
     const sdk = new NodeSDK();
     sdk.start();
     trace.getTracer("wait").startSpan("before clear").end();
-    yield* Effect.promise(() => sdk.shutdown());
+    yield* shutDownAndUnregister(sdk);
     yield* waitForSpans();
 
     yield* clearTelemetry;

@@ -8,7 +8,7 @@ description: >
 
 # assert-exported-telemetry
 
-`otlp()` starts an OTLP receiver in every Vitest worker and points the `OTEL_*` variables at it. A test then waits for the telemetry that actually left the process, instead of mocking the exporter. Use it to show that auto-instrumentation, `OTEL_*` settings and attribute names work end to end.
+`otlp()` starts one OTLP receiver in each Vitest worker, empties it before each test file and points the `OTEL_*` variables at it. Test files that share a worker without isolation share the receiver, so an exporter that a module set up in an earlier file still reaches it, as does Effect's default `ConfigProvider`, which reads `process.env` once per process. A test then waits for the telemetry that actually left the process, instead of mocking the exporter. Use it to show that auto-instrumentation, `OTEL_*` settings and attribute names work end to end.
 
 ## Setup
 
