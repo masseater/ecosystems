@@ -10,7 +10,8 @@ const builtSite = Effect.fn("builtSite")(function* builtSite(flags: readonly str
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const root = path.resolve(import.meta.dirname, "..");
-  const out = path.join(yield* fileSystem.makeTempDirectoryScoped(), "site");
+  const temporary = yield* fileSystem.makeTempDirectoryScoped();
+  const out = path.join(temporary, "site");
   yield* spawner.string(
     ChildProcess.make("node", [
       path.join(root, "bin/intent-book.ts"),
@@ -20,10 +21,9 @@ const builtSite = Effect.fn("builtSite")(function* builtSite(flags: readonly str
       ...flags,
     ]),
   );
-  return {
-    landing: yield* fileSystem.exists(path.join(out, "index.html")),
-    assets: yield* fileSystem.exists(path.join(out, "_intent-book/book.css")),
-  };
+  const landing = yield* fileSystem.exists(path.join(out, "index.html"));
+  const assets = yield* fileSystem.exists(path.join(out, "_intent-book/book.css"));
+  return { landing, assets };
 });
 
 layer(nodeServices)("intent-book command", (it) => {
