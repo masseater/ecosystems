@@ -56,22 +56,51 @@ export const checkFrontmatter = (context: RuleContext, directory: string): reado
     onSome: (value) => decodedFindings(directory, value),
   });
 
-const DOCUMENT_ALLOWED =
-  "The frontmatter of a document that a skill bundles holds description, and metadata.keywords when the document has search words.";
+const USE_CASE_ALLOWED =
+  "The frontmatter of a use case holds description, and metadata.keywords when the use case has search words.";
+const NO_USE_CASE_FRONTMATTER =
+  "A use case must start with frontmatter, valid YAML that holds description.";
+const REFERENCE_FRONTMATTER =
+  "A file under references/ is plain Markdown without frontmatter, as TanStack Intent requires.";
+const REFERENCE = /(?:^|\/)skills\/[^/]+\/references\//u;
 
-/** @internal */
-export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
+const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
   pipe(
-    Option.fromNullishOr(context.frontmatter),
-    Option.flatMap((value) => Result.getFailure(decodeDocument(value))),
+    Result.getFailure(decodeDocument(value)),
     Option.match({
       onNone: (): readonly Finding[] => [],
       onSome: (error): readonly Finding[] => [
         {
           rule: "document-frontmatter",
           line: FRONTMATTER_LINE,
-          message: `${DOCUMENT_ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
+          message: `${USE_CASE_ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
         },
       ],
     }),
+  );
+
+const checkUseCase = (context: RuleContext): readonly Finding[] =>
+  Option.match(Option.fromNullishOr(context.frontmatter), {
+    onNone: () => [
+      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: NO_USE_CASE_FRONTMATTER },
+    ],
+    onSome: decodedUseCaseFindings,
+  });
+
+const checkReference = (context: RuleContext): readonly Finding[] =>
+  Option.match(Option.fromNullishOr(context.frontmatter), {
+    onNone: (): readonly Finding[] => [],
+    onSome: (): readonly Finding[] => [
+      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: REFERENCE_FRONTMATTER },
+    ],
+  });
+
+/** @internal */
+export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
+  Option.match(
+    Option.liftPredicate(context.filename, (file) => REFERENCE.test(file)),
+    {
+      onNone: () => checkUseCase(context),
+      onSome: () => checkReference(context),
+    },
   );

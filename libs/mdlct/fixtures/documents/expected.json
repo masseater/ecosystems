@@ -1,8 +1,10 @@
 [
-  { "rule": "mdlct/document-frontmatter", "file": "skills/guide/references/extra-metadata.md", "line": 1 },
+  { "rule": "mdlct/document-frontmatter", "file": "skills/guide/references/framed.md", "line": 1 },
   { "rule": "mdlct/heading-form", "file": "skills/guide/references/misspelled.md", "line": 3 },
   { "rule": "mdlct/heading-form", "file": "skills/guide/references/misspelled.md", "line": 5 },
   { "rule": "mdlct/empty-prerequisites", "file": "skills/guide/references/nested/usecases/empty.md", "line": 3 },
+  { "rule": "mdlct/document-frontmatter", "file": "skills/guide/usecases/bare.md", "line": 1 },
+  { "rule": "mdlct/document-frontmatter", "file": "skills/guide/usecases/extra-metadata.md", "line": 1 },
   { "rule": "mdlct/document-frontmatter", "file": "skills/guide/usecases/named.md", "line": 1 },
   { "rule": "mdlct/document-frontmatter", "file": "skills/guide/usecases/undescribed.md", "line": 1 }
 ]

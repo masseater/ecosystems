@@ -1241,7 +1241,7 @@ importers:
         specifier: workspace:>=0.18.0
         version: link:../masseater-utils
       '@r_masseater/mdlct':
-        specifier: workspace:>=0.9.0
+        specifier: workspace:>=0.10.0
         version: link:../mdlct
       '@r_masseater/oxlint-plugin-decision':
         specifier: workspace:*
