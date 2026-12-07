@@ -1,4 +1,4 @@
-import { usageMeter } from "@r_masseater/masseater-utils/usage-meter";
+import { usageMeter } from "@r_masseater/node-repo/usage-meter";
 import {
   Array as Arr,
   Function as Fn,

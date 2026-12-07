@@ -1,4 +1,4 @@
-import { layersOf, mergedLayers, mergedRecords } from "@masseater.dev/lint-host";
+import { layersOf, mergedLayers, mergedRecords } from "@r_masseater/lint-host";
 import { Array as Arr, pipe } from "effect";
 
 import type { Fu4Config } from "#/config/index.ts";

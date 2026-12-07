@@ -1,0 +1,27 @@
+{
+  "name": "@r_masseater/ui-gallery",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Screenshots of the shared UI components that the build-ui skill links to.",
+  "type": "module",
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@fontsource-variable/roboto-flex": "catalog:",
+    "@r_masseater/react-ui": "workspace:>=0.1.0",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "dejavu-fonts-ttf": "catalog:",
+    "effect": "catalog:stack",
+    "radix-ui": "catalog:stack",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwindcss": "catalog:stack",
+    "tw-animate-css": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  }
+}

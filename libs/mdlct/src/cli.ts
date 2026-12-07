@@ -1,5 +1,5 @@
-import { runMainWith } from "@r_masseater/masseater-utils/node-main";
 import manifest from "@r_masseater/mdlct/package.json" with { type: "json" };
+import { runMainWith } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Boolean as Bool, Console, Effect, Layer, Option, Path, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 import { Digest } from "effect/crypto";

@@ -1,4 +1,4 @@
-import { present, reportedSeverity } from "@masseater.dev/lint-host";
+import { present, reportedSeverity } from "@r_masseater/lint-host";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { soundingsOf } from "#/analyze-song/index.ts";

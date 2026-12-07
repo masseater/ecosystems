@@ -1,0 +1,61 @@
+{
+  "name": "@r_masseater/workers-tracing",
+  "version": "0.9.9",
+  "description": "Reads the spans that Cloudflare Workers recorded back through the Workers Observability API and fails when an expected span is missing, so CI can check that tracing still works after a deploy.",
+  "keywords": [
+    "cloudflare-workers",
+    "observability",
+    "opentelemetry",
+    "tanstack-intent",
+    "tracing"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/workers-tracing#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/workers-tracing"
+  },
+  "bin": {
+    "workers-traces": "./bin/workers-traces.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "imports": {
+    "#package.json": "./package.json",
+    "#/*": "./src/*"
+  },
+  "publishConfig": {
+    "bin": {
+      "workers-traces": "./dist/main.mjs"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@distilled.cloud/cloudflare": "catalog:stack",
+    "@effect/platform-node": "catalog:",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@distilled.cloud/cloudflare": "^1.0.0-rc.18 <1.0.0-rc.21",
+    "@effect/platform-node": ">=4.1.5",
+    "@r_masseater/node-repo": ">=0.1.0",
+    "effect": "^4.1.2"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

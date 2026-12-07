@@ -1,4 +1,4 @@
-import { otlp } from "@r_masseater/masseater-utils/vitest-otlp";
+import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({

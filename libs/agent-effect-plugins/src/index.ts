@@ -1,4 +1,4 @@
-export { blockHook } from "@r_masseater/masseater-utils/plugin-kit";
+export { blockHook } from "@r_masseater/node-repo/plugin-kit";
 
 export { HookInputs, PermissionUpdate } from "#/claude/index.ts";
 export type { EventFields, HookEvent, HookInput, ToolEvent } from "#/claude/index.ts";

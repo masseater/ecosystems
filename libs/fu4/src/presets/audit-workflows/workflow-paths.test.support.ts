@@ -1,4 +1,4 @@
-import { baseName, parent } from "@masseater.dev/path-kit";
+import { baseName, parent } from "@r_masseater/path-kit";
 import { String as Str } from "effect";
 
 import type { InputKind } from "#/config/index.ts";

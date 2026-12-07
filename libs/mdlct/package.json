@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/mdlct",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "Agent skill and AGENTS.md rules for y8: the mdlct dialect (frontmatter with only name and description, skill references written as <skill:package#skill>, fixed section headings, links pinned to a commit or an archived copy) and the shape of SKILL.md and AGENTS.md, plus commands that archive links and write TanStack Intent frontmatter.",
   "keywords": [
     "agent-skills",
@@ -50,7 +50,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.10.0",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
     "@r_masseater/y8": "workspace:>=0.11.0",
     "mdast-util-to-string": "catalog:",
     "remark-parse": "catalog:",
@@ -61,7 +61,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@masseater.dev/path-kit": "workspace:*",
+    "@r_masseater/path-kit": "workspace:*",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

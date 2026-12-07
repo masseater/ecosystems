@@ -1,4 +1,4 @@
-import { groupsOf } from "@r_masseater/masseater-utils/text";
+import { groupsOf } from "@r_masseater/node-repo/text";
 import { Option, String as Str, pipe } from "effect";
 import { Note } from "tonal";
 
