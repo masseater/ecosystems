@@ -77,7 +77,6 @@ const skillFileProblems = Effect.fn("skillFileProblems")(function* skillFileProb
   return Arr.flatten(found);
 });
 
-/** Finds the relative links in a skill's Markdown that reach into another skill's directory. */
 export const skillLinkProblems = Effect.fn("skillLinkProblems")(function* skillLinkProblems(
   skills: readonly PluginSkill[],
 ) {

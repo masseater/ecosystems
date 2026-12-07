@@ -1,8 +1,6 @@
----
-description: Read when a rule reports too much or too little, or before switching a rule to another model.
----
-
 # Tuning rules
+
+Read this when a rule reports too much or too little, or before switching a rule to another model.
 
 ## See why each match was or wasn't reported
 

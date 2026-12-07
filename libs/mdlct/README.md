@@ -20,7 +20,7 @@ export default defineConfig({ y8: { extends: [recommended(), mdlct()] } });
 - Skills that must be read first and the sources whose content was taken in each go under one fixed level-2 heading.
 - Relative links point to files that exist. A link to a file on GitHub is pinned to a full commit SHA, and a link to any other web page is an archived copy on `web.archive.org`.
 - The skill references and the links follow these rules in every Markdown file of a skill, the files it bundles as well as `SKILL.md`, and those files name other skills only through `<skill:package#skill>`.
-- The documents under `usecases/` and `references/` of a skill use the same fixed headings. A use case and a reference start with frontmatter that holds `description` and, for search words, `metadata.keywords`. Each of them is linked from `SKILL.md` or from a document that `SKILL.md` reaches through relative links.
+- The documents under `usecases/` and `references/` of a skill use the same fixed headings. A use case starts with frontmatter that holds `description` and, for search words, `metadata.keywords`; so does a reference, except in a published package, where a reference has no frontmatter because TanStack Intent requires plain Markdown. Each use case and reference is linked from `SKILL.md` or from a document that `SKILL.md` reaches through relative links.
 
 The examples in `fixtures/` are the specification: each directory is a small repository, and its `expected.json` lists every problem the preset reports for it.
 

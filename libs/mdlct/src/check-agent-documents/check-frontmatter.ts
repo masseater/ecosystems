@@ -1,3 +1,4 @@
+import { isPublished } from "@r_masseater/y8/rules";
 import type { RuleContext } from "@r_masseater/y8/rules";
 import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
@@ -56,12 +57,15 @@ export const checkFrontmatter = (context: RuleContext, directory: string): reado
     onSome: (value) => decodedFindings(directory, value),
   });
 
-const DOCUMENT_ALLOWED =
-  "The frontmatter of a use case or a reference holds description, and metadata.keywords when the use case has search words.";
-const NO_DOCUMENT_FRONTMATTER =
-  "A use case or a reference must start with frontmatter, valid YAML that holds description.";
+const USE_CASE_ALLOWED =
+  "The frontmatter of a use case, and of a reference in a package that is not published, holds description, and metadata.keywords when the document has search words.";
+const NO_USE_CASE_FRONTMATTER =
+  "A use case, and a reference in a package that is not published, must start with frontmatter, valid YAML that holds description.";
+const REFERENCE_FRONTMATTER =
+  "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
+const REFERENCE = /(?:^|\/)skills\/[^/]+\/references\//u;
 
-const decodedDocumentFindings = (value: unknown): readonly Finding[] =>
+const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
   pipe(
     Result.getFailure(decodeDocument(value)),
     Option.match({
@@ -70,17 +74,38 @@ const decodedDocumentFindings = (value: unknown): readonly Finding[] =>
         {
           rule: "document-frontmatter",
           line: FRONTMATTER_LINE,
-          message: `${DOCUMENT_ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
+          message: `${USE_CASE_ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
         },
       ],
     }),
   );
 
-/** @internal */
-export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
+const checkUseCase = (context: RuleContext): readonly Finding[] =>
   Option.match(Option.fromNullishOr(context.frontmatter), {
     onNone: () => [
-      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: NO_DOCUMENT_FRONTMATTER },
+      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: NO_USE_CASE_FRONTMATTER },
     ],
-    onSome: decodedDocumentFindings,
+    onSome: decodedUseCaseFindings,
+  });
+
+const checkReference = (context: RuleContext): readonly Finding[] =>
+  Option.match(Option.fromNullishOr(context.frontmatter), {
+    onNone: (): readonly Finding[] => [],
+    onSome: (): readonly Finding[] => [
+      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: REFERENCE_FRONTMATTER },
+    ],
+  });
+
+const isPublishedReference = (context: RuleContext): boolean =>
+  REFERENCE.test(context.filename) &&
+  pipe(
+    Option.fromNullishOr(context.manifestOf(context.filename)),
+    Option.exists((manifest) => isPublished(manifest.data)),
+  );
+
+/** @internal */
+export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
+  Option.match(Option.liftPredicate(context, isPublishedReference), {
+    onNone: () => checkUseCase(context),
+    onSome: () => checkReference(context),
   });

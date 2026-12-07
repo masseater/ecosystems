@@ -1,7 +1,3 @@
----
-description: Read when a fixture needs a reference that follows every rule of the dialect.
----
-
 # details
 
 Read <skill:pkg-a#beta> first.

@@ -119,7 +119,7 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   ),
   "document-frontmatter": dialectRule(
     "document-frontmatter",
-    "A use case or a reference has frontmatter with description and at most metadata.keywords",
+    "A use case has frontmatter with description and at most metadata.keywords, and so has a reference unless its package is published, where a reference has none",
   ),
   "name-matches-directory": dialectRule(
     "name-matches-directory",
