@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/workers-otel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "OpenTelemetry for Cloudflare Workers and their tests: Effect, TanStack Start and Elysia spans in Workers traces, a Vitest plugin that receives and asserts OTLP, Vitest spans sent over OTLP, security headers for sites, and naming checks for Alchemy stacks.",
   "keywords": [
     "alchemy",
