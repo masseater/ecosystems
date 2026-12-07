@@ -1,11 +1,13 @@
 import { Array as Arr, Function as Fn, Option, Predicate, pipe } from "effect";
 
+/** How to read a linter's section of the Vite config: its name, default and preparation. */
 export interface SectionRequest<Config extends object> {
   readonly name: string;
   readonly fallback: Config;
   readonly prepare?: (section: Config) => Config;
 }
 
+/** Reads a linter's section of the Vite config, or its default. */
 export const sectionOf = <Config extends object>({
   name,
   fallback,
@@ -22,15 +24,18 @@ export const sectionOf = <Config extends object>({
     );
 };
 
+/** A section that lists files to leave out. */
 export interface Ignoring {
   readonly ignores?: readonly string[] | undefined;
 }
 
+/** Files a linter reads by default and files it never reads. */
 export interface Pathspecs {
   readonly defaults: readonly string[];
   readonly unowned?: readonly string[];
 }
 
+/** Builds the git pathspecs of the files a linter reads. */
 export const pathspecsOf =
   ({ defaults, unowned = [] }: Pathspecs) =>
   ({

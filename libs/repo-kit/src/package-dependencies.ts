@@ -21,29 +21,81 @@ import {
 
 import { RepositoryFiles, NODE_MODULES } from "#/repository-files.ts";
 
+/** One importable entry of a dependency, with the declaration file that types it. */
 export interface DependencyEntry {
   readonly packageName: string;
   readonly specifier: string;
   readonly declarationsPath: string;
 }
 
+/**
+ * Prefix of a version range that links a workspace package.
+ * @hime5 repo-kit.package-dependencies.workspace-protocol
+ */
 const WORKSPACE_PROTOCOL = "workspace:";
+
+/**
+ * Marks a subpath export pattern, which has no single entry to read.
+ * @hime5 repo-kit.package-dependencies.wildcard
+ */
 const WILDCARD = "*";
+
+/**
+ * Export condition that points at declaration files.
+ * @hime5 repo-kit.package-dependencies.types-condition
+ */
 const TYPES_CONDITION = "types";
+
+/**
+ * Scope of DefinitelyTyped packages, which type another package.
+ * @hime5 repo-kit.package-dependencies.types-scope
+ */
 const TYPES_SCOPE = "@types/";
+
+/**
+ * Stands for the slash of a scoped package in a DefinitelyTyped package name.
+ * @hime5 repo-kit.package-dependencies.types-scope-separator
+ */
 const TYPES_SCOPE_SEPARATOR = "__";
+
+/**
+ * Deepest nesting of export conditions followed, to stop on malformed manifests.
+ * @hime5 repo-kit.package-dependencies.condition-depth-limit
+ */
 const CONDITION_DEPTH_LIMIT = 8;
+
+/**
+ * Nesting level of the top of an export entry.
+ * @hime5 repo-kit.package-dependencies.root-depth
+ */
 const ROOT_DEPTH = 0;
+
+/**
+ * Nesting added by each level of export conditions.
+ * @hime5 repo-kit.package-dependencies.depth-step
+ */
 const DEPTH_STEP = 1;
+
+/**
+ * Recognizes files that carry types: declarations or TypeScript sources.
+ * @hime5 repo-kit.package-dependencies.declarations-suffix
+ */
 const DECLARATIONS_SUFFIX = /\.d\.[cm]?ts$|\.[cm]?tsx?$/u;
+
+/**
+ * Recognizes a built script, whose declaration file sits beside it.
+ * @hime5 repo-kit.package-dependencies.script-suffix
+ */
 const SCRIPT_SUFFIX = /\.(?<module>[cm]?)js$/u;
 
+/** Reads the package manifest of a directory. */
 export const readManifest = Effect.fn("readManifest")(function* readManifest(directory: string) {
   const files = yield* RepositoryFiles;
   const text = yield* files.readFile(files.join(directory, PACKAGE_JSON_FILE));
   return pipe(text, Option.flatMap(decodePackageJson));
 });
 
+/** Reads the manifest of a package as installed for a given location. */
 export const installedManifest = Effect.fn("installedManifest")(function* installedManifest(
   name: string,
   base: string,
@@ -58,6 +110,7 @@ export const installedManifest = Effect.fn("installedManifest")(function* instal
   );
 });
 
+/** Lists the conditions of an export target. */
 const conditionsOf = (held: unknown): readonly (readonly [string, unknown])[] => {
   if (!Predicate.isObject(held)) {
     return [];
@@ -65,6 +118,7 @@ const conditionsOf = (held: unknown): readonly (readonly [string, unknown])[] =>
   return Rec.toEntries(held);
 };
 
+/** Finds the path under the types condition of an export, at any depth. */
 const typesConditionIn = (held: unknown, depth: number): Option.Option<string> => {
   if (depth > CONDITION_DEPTH_LIMIT) {
     return Option.none();
@@ -81,6 +135,7 @@ const typesConditionIn = (held: unknown, depth: number): Option.Option<string> =
   );
 };
 
+/** Finds the first path of an export under any condition. */
 const anyConditionIn = (held: unknown, depth: number): Option.Option<string> => {
   if (Predicate.isString(held)) {
     return Option.some(held);
@@ -93,13 +148,16 @@ const anyConditionIn = (held: unknown, depth: number): Option.Option<string> => 
   );
 };
 
+/** Lists the candidate paths of an export, types first. */
 const targetPathsOf = (target: unknown): readonly string[] =>
   Arr.getSomes([typesConditionIn(target, ROOT_DEPTH), anyConditionIn(target, ROOT_DEPTH)]);
 
+/** Tells whether an export is the root or a fixed subpath rather than a pattern. */
 const isDeclaredSubpath = ([subpath]: readonly [string, unknown]): boolean =>
   (subpath === ROOT_SUBPATH || Str.startsWith(SUBPATH_PREFIX)(subpath)) &&
   !Str.includes(WILDCARD)(subpath);
 
+/** Finds the declaration file that types an entry path. */
 const declarationsCandidateFor = (entryPath: string): Option.Option<string> => {
   if (DECLARATIONS_SUFFIX.test(entryPath)) {
     return Option.some(entryPath);
@@ -110,6 +168,7 @@ const declarationsCandidateFor = (entryPath: string): Option.Option<string> => {
   return Option.some(Str.replace(SCRIPT_SUFFIX, ".d.$<module>ts")(entryPath));
 };
 
+/** Finds the first declaration file that exists among a package's entry paths. */
 const firstDeclarationsAmong = Effect.fn("firstDeclarationsAmong")(function* firstDeclarations(
   directory: string,
   entryPaths: readonly string[],
@@ -134,6 +193,7 @@ const firstDeclarationsAmong = Effect.fn("firstDeclarationsAmong")(function* fir
   });
 });
 
+/** Finds the package a DefinitelyTyped package types, which is the name code imports. */
 const importNameOf = (packageName: string): string => {
   if (!Str.startsWith(TYPES_SCOPE)(packageName)) {
     return packageName;
@@ -145,6 +205,7 @@ const importNameOf = (packageName: string): string => {
   return `@${Str.replace(TYPES_SCOPE_SEPARATOR, "/")(unscoped)}`;
 };
 
+/** Lists the paths a manifest names for its root entry. */
 const rootEntryPaths = (manifest: PackageJson): readonly string[] =>
   Arr.getSomes([
     Option.fromUndefinedOr(manifest.types),
@@ -152,6 +213,7 @@ const rootEntryPaths = (manifest: PackageJson): readonly string[] =>
     Option.fromUndefinedOr(manifest.main),
   ]);
 
+/** Lists the typed entries of a package's subpath exports. */
 const subpathEntriesOf = Effect.fn("subpathEntriesOf")(function* subpathEntriesOf(
   packageName: string,
   directory: string,
@@ -174,6 +236,7 @@ const subpathEntriesOf = Effect.fn("subpathEntriesOf")(function* subpathEntriesO
   return Arr.getSomes(found);
 });
 
+/** Lists the typed entries of one installed dependency. */
 const entriesOfDependency = Effect.fn("entriesOfDependency")(function* entriesOfDependency(
   packageName: string,
   directory: string,
@@ -200,8 +263,10 @@ const entriesOfDependency = Effect.fn("entriesOfDependency")(function* entriesOf
   return [...rootEntries, ...subpathEntries];
 });
 
+/** Tells whether a version range links a workspace package. */
 const isWorkspaceRange = Str.startsWith(WORKSPACE_PROTOCOL);
 
+/** Lists the dependencies whose ranges pass a test. */
 const namesWhere = (
   keep: (range: string) => boolean,
   declared: Readonly<Record<string, string>>,
@@ -212,6 +277,7 @@ const namesWhere = (
     Arr.map(([packageName]) => packageName),
   );
 
+/** Lists the dependencies a manifest installs from a registry. */
 const declaredDependencies = (manifest: PackageJson): readonly string[] =>
   namesWhere((range) => !isWorkspaceRange(range), {
     ...manifest.dependencies,
@@ -219,11 +285,14 @@ const declaredDependencies = (manifest: PackageJson): readonly string[] =>
     ...manifest.peerDependencies,
   });
 
+/** Lists the workspace packages a manifest depends on. */
 export const workspaceDependencies = (manifest: PackageJson): readonly string[] =>
   namesWhere(isWorkspaceRange, { ...manifest.dependencies, ...manifest.devDependencies });
 
+/** Orders dependency entries by specifier, so output is stable. */
 const entryOrder = Order.mapInput(Order.String, (entry: DependencyEntry) => entry.specifier);
 
+/** Lists every typed entry of a package's dependencies, which the library index reads. */
 export const dependencyEntries = Effect.fn("dependencyEntries")(function* dependencyEntries(
   packageDirectory: string,
 ) {

@@ -14,6 +14,7 @@ import type { Context } from "effect";
 import { TallyList } from "./usage-tally.ts";
 import type { Tally } from "./usage-tally.ts";
 
+/** A wrapped rule or function with how many times it was called. */
 export interface Seen {
   readonly moduleUrl: string;
   readonly kind: string;
@@ -21,18 +22,28 @@ export interface Seen {
   readonly calls: number;
 }
 
+/** Shape of a package manifest, read for its name and version. */
 const ManifestFields = Schema.Struct({ name: Schema.String, version: Schema.String });
 
+/** The name and version of the package a counted module belongs to. */
 type Manifest = typeof ManifestFields.Type;
 
+/** File system services the spool writer needs. */
 type Services = FileSystem.FileSystem | Path.Path;
 
+/**
+ * File name of a package manifest.
+ * @hime5 node-repo.usage-spool.manifest
+ */
 const MANIFEST = "package.json";
 
+/** Reads the name and version of a package manifest. */
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(ManifestFields));
 
+/** Writes usage tallies as JSON. */
 const encodeTallies = Schema.encodeEffect(Schema.fromJsonString(TallyList));
 
+/** Finds the package a directory belongs to by walking up to its manifest. */
 const manifestAbove = (
   directory: string,
 ): Effect.Effect<Option.Option<Manifest>, never, Services> =>
@@ -48,6 +59,7 @@ const manifestAbove = (
     return yield* manifestAbove(parent);
   });
 
+/** Attributes the calls of a rule or function to its package and version. */
 const tallyOf = ({
   moduleUrl,
   kind,
@@ -67,6 +79,7 @@ const tallyOf = ({
     );
   });
 
+/** Writes the tallies of this process to a new file in the spool. */
 const written = (spool: string, seen: readonly Seen[]): Effect.Effect<void, never, Services> =>
   Effect.gen(function* writeSpool() {
     const fs = yield* FileSystem.FileSystem;
@@ -83,6 +96,7 @@ const written = (spool: string, seen: readonly Seen[]): Effect.Effect<void, neve
     );
   }).pipe(Effect.ignore);
 
+/** Base for the error raised when the Node services cannot be loaded. */
 const taggedError = Schema.TaggedError;
 
 class NodeServicesMissing extends taggedError<
@@ -90,11 +104,17 @@ class NodeServicesMissing extends taggedError<
   { readonly brand: unique symbol }
 >()("NodeServicesMissing", { message: Schema.String }) {}
 
+/**
+ * Loads the Node services only when usage is written, so metered packages need no platform
+ * dependency.
+ * @hime5 node-repo.usage-spool.node-services
+ */
 const nodeServices = Effect.tryPromise({
   try: () => import("@effect/platform-node/NodeServices"),
   catch: () => NodeServicesMissing.make({ message: "@effect/platform-node could not be loaded" }),
 }).pipe(Effect.flatMap(({ layer }) => Layer.build(layer)));
 
+/** Writes the usage of this process to the spool directory. */
 export const spoolWritten =
   (spool: string) =>
   (seen: readonly Seen[]): Effect.Effect<void> =>

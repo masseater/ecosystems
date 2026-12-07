@@ -7,8 +7,13 @@ import { Array as Arr, Effect, Option, Order, Predicate, String as Str, pipe } f
 
 import { workspaceManifest } from "./workspace-manifest.ts";
 
+/**
+ * Directory of the root package relative to the repository.
+ * @hime5 msch.workspace-projects.root-directory
+ */
 const ROOT_DIRECTORY = "";
 
+/** A workspace package with what its manifest says about it and whether it is published. */
 export interface WorkspaceProject {
   readonly directory: string;
   readonly packageName: Option.Option<string>;
@@ -18,14 +23,19 @@ export interface WorkspaceProject {
   readonly files: Option.Option<readonly string[]>;
 }
 
+/** Orders workspaces by directory, so output is stable. */
 const byDirectory = Order.mapInput(Str.Order, ({ directory }: WorkspaceProject) => directory);
 
+/**
+ * Finds the workspace packages matching the workspace patterns, or none when they cannot be read.
+ */
 const projectsMatching = (
   root: string,
   patterns: readonly string[],
 ): Effect.Effect<readonly Project[]> =>
   findWorkspaceProjects(root, patterns).pipe(Effect.orElseSucceed((): readonly Project[] => []));
 
+/** Reads the workspace patterns of the repository. */
 const workspacePatterns = Effect.fn("workspacePatterns")(function* workspacePatterns(root: string) {
   const manifest = yield* workspaceManifest(root);
   return pipe(
@@ -35,7 +45,10 @@ const workspacePatterns = Effect.fn("workspacePatterns")(function* workspacePatt
   );
 });
 
-/** @internal */
+/**
+ * Lists the workspace packages of the repository with their manifest details.
+ * @internal
+ */
 export const workspaceProjects = Effect.fn("workspaceProjects")(function* workspaceProjects(
   root: string,
 ) {
@@ -60,7 +73,10 @@ export const workspaceProjects = Effect.fn("workspaceProjects")(function* worksp
   return Arr.sort(found, byDirectory);
 });
 
-/** @internal */
+/**
+ * Lists the directories of the workspace packages.
+ * @internal
+ */
 export const workspaceDirectories = Effect.fn("workspaceDirectories")(
   function* workspaceDirectories(root: string) {
     const projects = yield* workspaceProjects(root);
@@ -71,6 +87,7 @@ export const workspaceDirectories = Effect.fn("workspaceDirectories")(
   },
 );
 
+/** Reads the root package, if it has a name. */
 const rootProject = Effect.fn("rootProject")(function* rootProject(root: string) {
   const files = yield* RepositoryFiles;
   const text = yield* files.readFile(files.join(root, PACKAGE_JSON_FILE));
@@ -89,7 +106,10 @@ const rootProject = Effect.fn("rootProject")(function* rootProject(root: string)
   );
 });
 
-/** @internal */
+/**
+ * Lists the root and workspace packages that are published.
+ * @internal
+ */
 export const publishedProjects = Effect.fn("publishedProjects")(function* publishedProjects(
   root: string,
 ) {
@@ -103,10 +123,22 @@ export const publishedProjects = Effect.fn("publishedProjects")(function* publis
   );
 });
 
+/**
+ * Prefix of a workspace pattern that excludes directories.
+ * @hime5 msch.workspace-projects.negation
+ */
 const NEGATION = "!";
+
+/**
+ * How many workspace patterns are matched at once.
+ * @hime5 msch.workspace-projects.match-concurrency
+ */
 const MATCH_CONCURRENCY = 8;
 
-/** @internal */
+/**
+ * Lists the workspace patterns that match no package, which are left over.
+ * @internal
+ */
 export const unmatchedWorkspacePatterns = Effect.fn("unmatchedWorkspacePatterns")(
   function* unmatchedWorkspacePatterns(root: string) {
     const listed = yield* workspacePatterns(root);

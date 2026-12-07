@@ -11,6 +11,7 @@ import { libraryCache, libraryIndex } from "./library.ts";
 import type { LibraryCache, LibraryIndex } from "./library.ts";
 import { annotateResources } from "./telemetry.ts";
 
+/** A loaded TypeScript project with its program, checker, own source files and dependency index. */
 export interface Project {
   readonly packageName: Option.Option<string>;
   readonly workspaceDependencies: readonly string[];
@@ -20,19 +21,41 @@ export interface Project {
   readonly library: LibraryIndex;
 }
 
+/** A check that reads one source file with the type checker and reports findings. */
 export type SourceCheck = (checker: Checker) => (sourceFile: SourceFile) => readonly Problem[];
 
+/** The package a tsconfig belongs to: its directory, name and workspace dependencies. */
 interface PackageInfo {
   readonly directory: string;
   readonly name: Option.Option<string>;
   readonly workspaceDependencies: readonly string[];
 }
 
+/**
+ * Config file that marks a TypeScript project.
+ * @hime5 repo-kit.project.config-file
+ */
 const CONFIG_FILE = "tsconfig.json";
+
+/**
+ * Selects every TypeScript project config in the repository.
+ * @hime5 repo-kit.project.config-pathspec
+ */
 const CONFIG_PATHSPEC = `:(glob)**/${CONFIG_FILE}`;
+
+/**
+ * Starts the names of hidden directories, whose projects are not checked.
+ * @hime5 repo-kit.project.hidden-prefix
+ */
 const HIDDEN_PREFIX = ".";
+
+/**
+ * Directories that hold installed or generated code, whose projects are not checked.
+ * @hime5 repo-kit.project.skipped-directories
+ */
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([NODE_MODULES, "dist", "coverage"]);
 
+/** Tells whether a path avoids hidden, installed and generated directories. */
 const isVisible = (file: string): boolean =>
   pipe(
     Str.split(file, "/"),
@@ -41,6 +64,7 @@ const isVisible = (file: string): boolean =>
     ),
   );
 
+/** Lists the TypeScript projects of a repository that the checks read. */
 export const listConfigFiles = (
   root: string,
 ): Effect.Effect<readonly string[], never, RepositoryFiles> =>
@@ -55,6 +79,7 @@ export const listConfigFiles = (
     return Arr.sort(visible, Order.String);
   });
 
+/** Reads a tsconfig, keeping it only when it includes some files. */
 export const parseConfig =
   (api: API) =>
   (configPath: string): Option.Option<ParsedCommandLine> =>
@@ -62,6 +87,7 @@ export const parseConfig =
       Option.filter((parsed) => Arr.isReadonlyArrayNonEmpty(parsed.fileNames)),
     );
 
+/** Walks up from a directory to the closest package, stopping at the repository root. */
 const nearestPackageDirectory = (
   directory: string,
   root: string,
@@ -76,11 +102,13 @@ const nearestPackageDirectory = (
     return yield* nearestPackageDirectory(parent, root);
   });
 
+/** Finds the package directory a path belongs to within a repository. */
 export const packageDirectoryOf =
   (root: string) =>
   (directory: string): Effect.Effect<string, never, RepositoryFiles> =>
     nearestPackageDirectory(directory, root);
 
+/** Reads the package a tsconfig belongs to. */
 const packageInfoOf = Effect.fn("packageInfoOf")(function* packageInfoOf(
   configPath: string,
   root: string,
@@ -98,15 +126,26 @@ const packageInfoOf = Effect.fn("packageInfoOf")(function* packageInfoOf(
   } satisfies PackageInfo;
 });
 
+/**
+ * Recognizes a comment that turns off type checking for a file.
+ * @hime5 repo-kit.project.no-check-pragma
+ */
 const NO_CHECK_PRAGMA = /^\/\/\s*@ts-nocheck/u;
+
+/**
+ * Offset where a file's leading comments are read from.
+ * @hime5 repo-kit.project.file-start
+ */
 const FILE_START = 0;
 
+/** Tells whether a file opts out of type checking, so checks that need types skip it. */
 const skipsTypeChecking = (sourceFile: SourceFile): boolean =>
   pipe(
     getLeadingCommentRanges(sourceFile.text, FILE_START) ?? [],
     Arr.some((range) => NO_CHECK_PRAGMA.test(Str.slice(range.pos, range.end)(sourceFile.text))),
   );
 
+/** Creates the program and checker of a project and indexes its dependencies. */
 const buildProject = Effect.fn("buildProject")(function* buildProject(
   { compiler: { api, libraries }, generated }: Workspace,
   parsed: ParsedCommandLine,
@@ -150,17 +189,25 @@ const buildProject = Effect.fn("buildProject")(function* buildProject(
   } satisfies Project;
 });
 
+/** The TypeScript service and dependency cache shared by every project in a run. */
 export interface Compiler {
   readonly api: API;
   readonly libraries: LibraryCache;
 }
 
+/**
+ * What every project of a run shares: the compiler, the repository root and the generated files.
+ */
 export interface Workspace {
   readonly compiler: Compiler;
   readonly root: string;
   readonly generated: readonly string[];
 }
 
+/**
+ * Starts the TypeScript service for a run and stops it when the run ends.
+ * @hime5 repo-kit.project.typescript-compiler
+ */
 export const typeScriptCompiler = Effect.acquireRelease(
   Effect.sync((): Compiler => ({
     api: new API({ collectTiming: true }),
@@ -172,6 +219,7 @@ export const typeScriptCompiler = Effect.acquireRelease(
     }),
 );
 
+/** Loads one TypeScript project, if its config includes files. */
 const loadProject = Effect.fn("loadProject")(function* loadProject(
   workspace: Workspace,
   configPath: string,
@@ -192,11 +240,16 @@ const loadProject = Effect.fn("loadProject")(function* loadProject(
   return Option.some(project);
 });
 
+/** Frees the memory a loaded program holds. */
 const releaseProject = (project: Project): Effect.Effect<void> =>
   Effect.sync(() => {
     project.program.dispose();
   });
 
+/**
+ * Runs work on a loaded project and frees the project afterwards, one project at a time to keep
+ * memory low.
+ */
 export const withProject =
   (workspace: Workspace) =>
   (configPath: string) =>
@@ -213,6 +266,7 @@ export const withProject =
       (loaded) => Option.match(loaded, { onNone: () => Effect.void, onSome: releaseProject }),
     );
 
+/** Tells whether any file of a project contains a text, to skip projects a check cannot concern. */
 export const mentions =
   (needle: string) =>
   ({ api }: Compiler) =>

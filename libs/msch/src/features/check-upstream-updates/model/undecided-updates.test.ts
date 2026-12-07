@@ -8,8 +8,13 @@ import { expect } from "vite-plus/test";
 
 import { undecidedUpdates } from "./undecided-updates.ts";
 
+/** Answers a request with a JSON body. */
 const json = (body: unknown): Response => Response.json(body);
 
+/**
+ * Fake registry and GitHub answers, by host and path.
+ * @hime5 msch.test.undecided-updates.routes
+ */
 const routes: Readonly<Record<string, () => Response>> = {
   "registry.npmjs.org/markdownlint": () =>
     json({
@@ -30,6 +35,7 @@ const routes: Readonly<Record<string, () => Response>> = {
   "api.github.com/repos/gone/gone/releases": () => new Response("", { status: 404 }),
 };
 
+/** Answers a request from the fake routes, or with not found. */
 const respond = (
   request: HttpClientRequest.HttpClientRequest,
 ): Effect.Effect<HttpClientResponse.HttpClientResponse> => {
@@ -42,9 +48,14 @@ const respond = (
   return Effect.succeed(HttpClientResponse.fromWeb(request, answer));
 };
 
+/** Writes an upstream review record for a version. */
 const record = (reviewed: string): string =>
   `{ "reviewed": "${reviewed}", "verdict": "adopted", "reason": "Fixtures come from it." }`;
 
+/**
+ * Expects findings only for upstream releases newer than the reviewed version.
+ * @hime5 msch.test.undecided-updates.reports-only-what-is-not-decided
+ */
 const reportsOnlyWhatIsNotDecided = Effect.gen(function* reportsOnlyWhatIsNotDecided() {
   const files = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith({

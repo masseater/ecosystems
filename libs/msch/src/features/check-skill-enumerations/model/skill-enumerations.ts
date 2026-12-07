@@ -8,13 +8,34 @@ import { pluginsIn } from "#/shared/workspace/index.ts";
 import { enumerationSignals } from "./enumeration-signals.ts";
 import type { Signal } from "./enumeration-signals.ts";
 
+/**
+ * Rule that flags documents which list skills by hand instead of relying on the generated list.
+ * @hime5 msch.skill-enumerations.rule
+ */
 const RULE: RuleName = "skill-enumeration";
+
+/**
+ * Column at which a whole-line finding is placed.
+ * @hime5 msch.skill-enumerations.first
+ */
 const FIRST = 1;
+
+/**
+ * How many documents are read at once while looking for skill lists.
+ * @hime5 msch.skill-enumerations.concurrency
+ */
 const CONCURRENCY = 16;
+
+/**
+ * Recognizes files whose text may list skills: Markdown and TypeScript.
+ * @hime5 msch.skill-enumerations.document-file
+ */
 const DOCUMENT_FILE = /\.(?:md|ts|tsx)$/u;
 
+/** Places a skill-list finding at a known line and column. */
 const position = problemAtPosition(RULE);
 
+/** Reports the hand-written skill lists in one file. */
 const problemsIn = Effect.fn("problemsIn")(function* problemsIn(
   root: string,
   name: string,
@@ -31,7 +52,10 @@ const problemsIn = Effect.fn("problemsIn")(function* problemsIn(
   );
 });
 
-/** @internal */
+/**
+ * Finds hand-written lists of the repository's skills, which drift from the real set.
+ * @internal
+ */
 export const checkSkillEnumerations = Effect.fn("checkSkillEnumerations")(
   function* checkSkillEnumerations(root: string) {
     const files = yield* RepositoryFiles;

@@ -17,6 +17,10 @@ export class FixtureFiles extends Context.Service<
   }
 >()("@r_masseater/repo-kit/repository-fixtures/FixtureFiles") {}
 
+/**
+ * Fixture operations backed by temporary directories and real git commands.
+ * @hime5 repo-kit.repository-fixtures.fixture-files
+ */
 const fixtureFiles = Layer.effect(
   FixtureFiles,
   Effect.gen(function* fixtureFiles() {
@@ -60,11 +64,16 @@ const fixtureFiles = Layer.effect(
   }),
 );
 
+/**
+ * Services that tests need to build repositories and read them through RepositoryFiles.
+ * @hime5 repo-kit.repository-fixtures.layer
+ */
 export const fixtureLayer = fixtureFiles.pipe(
   Layer.provideMerge(nodeRepositoryFiles),
   Layer.provide(nodeServicesLayer),
 );
 
+/** Writes the given files into a fresh temporary directory. */
 export const directoryWith = Effect.fn("directoryWith")(function* directoryWith(
   files: Readonly<Record<string, string>>,
 ) {
@@ -79,6 +88,7 @@ export const directoryWith = Effect.fn("directoryWith")(function* directoryWith(
   return root;
 });
 
+/** Writes the given files into a fresh git repository and commits them. */
 export const gitRepositoryWith = Effect.fn("gitRepositoryWith")(function* gitRepositoryWith(
   files: Readonly<Record<string, string>>,
 ) {
@@ -88,6 +98,9 @@ export const gitRepositoryWith = Effect.fn("gitRepositoryWith")(function* gitRep
   return root;
 });
 
+/**
+ * Builds a repository that commits one set of files and leaves a second set as uncommitted changes.
+ */
 export const changedRepositoryWith = Effect.fn("changedRepositoryWith")(
   function* changedRepositoryWith(
     before: Readonly<Record<string, string>>,

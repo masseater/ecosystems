@@ -5,8 +5,16 @@ import { expect } from "vite-plus/test";
 
 import { dependingOn, findingsIn, jsonOf } from "./findings.test.support.ts";
 
+/**
+ * Manifest of a fixture package typed by a CommonJS declaration file.
+ * @hime5 hime5.test.library-export-assignment.remap-manifest
+ */
 const REMAP_MANIFEST = jsonOf({ name: "remap", types: "./index.d.cts" });
 
+/**
+ * Expects a library whose CommonJS export is a function declaration to be indexed without failing.
+ * @hime5 hime5.test.library-export-assignment.reads-function-export
+ */
 const readsLibrariesThatExportAFunctionDeclaration = Effect.gen(
   function* readsLibrariesThatExportAFunctionDeclaration() {
     const remapManifest = yield* REMAP_MANIFEST;

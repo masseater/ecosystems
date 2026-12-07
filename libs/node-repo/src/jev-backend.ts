@@ -8,8 +8,10 @@ import {
   pipe,
 } from "effect";
 
+/** Where a hook runs: in CI, in a cloud session or on a local machine. */
 export type Place = "ci" | "cloud" | "local";
 
+/** Where a model request comes from, attributed to the place, project, hook and session. */
 export interface Origin {
   readonly place: Place;
   readonly project: string;
@@ -17,6 +19,7 @@ export interface Origin {
   readonly sessionId: string;
 }
 
+/** Settings of the model the plugin hooks call through OpenRouter. */
 export interface JevSettings {
   readonly openRouterKey: string;
   readonly openRouterModel: string;
@@ -24,6 +27,7 @@ export interface JevSettings {
   readonly attribution: Readonly<Record<string, string>>;
 }
 
+/** How to call the model the hooks use: endpoint, key, model, extra fields and headers. */
 export interface JevBackend {
   readonly apiKey: string;
   readonly baseURL: string;
@@ -33,17 +37,31 @@ export interface JevBackend {
   readonly textState: boolean;
 }
 
+/** Environment values that tell where a hook runs. */
 export interface PlaceEnv {
   readonly githubActions: string;
   readonly remote: string;
 }
 
+/** Named pieces of context a hook hands to the model. */
 export type JevState = Readonly<Record<string, string>>;
 
+/**
+ * Model the hooks call when no model is configured.
+ * @hime5 node-repo.jev-backend.default-model
+ */
 const DEFAULT_OPENROUTER_MODEL = "respan/span-01-lite";
+
+/**
+ * Prefix of models that take their context as text rather than as an object.
+ * @hime5 node-repo.jev-backend.text-state-prefix
+ */
 const TEXT_STATE_PREFIX = "respan/";
+
+/** Writes a value as JSON text. */
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
+/** Tells where a hook runs from its environment. */
 export const placeOf = (env: PlaceEnv): Place => {
   if (env.githubActions === "true") {
     return "ci";
@@ -54,6 +72,7 @@ export const placeOf = (env: PlaceEnv): Place => {
   return "local";
 };
 
+/** Turns the training permission into the OpenRouter data collection setting. */
 const dataCollection = (allowTraining: boolean): string => {
   if (allowTraining) {
     return "allow";
@@ -61,6 +80,7 @@ const dataCollection = (allowTraining: boolean): string => {
   return "deny";
 };
 
+/** Builds the request settings for the hooks' model, attributed to where the call comes from. */
 export const jevBackend = (settings: JevSettings, origin: Origin): JevBackend => {
   const model = pipe(
     Option.liftPredicate(settings.openRouterModel, Str.isNonEmpty),
@@ -84,6 +104,7 @@ export const jevBackend = (settings: JevSettings, origin: Origin): JevBackend =>
   };
 };
 
+/** Writes one piece of context as a Markdown section. */
 const sectionOf = ([key, value]: readonly [string, unknown]): string => {
   const text = pipe(
     Option.liftPredicate(value, Predicate.isString),
@@ -93,6 +114,7 @@ const sectionOf = ([key, value]: readonly [string, unknown]): string => {
   return `## ${key}\n${text}`;
 };
 
+/** Hands context to the model in the form it accepts: as an object or as Markdown sections. */
 export const stateFor = (backend: JevBackend, state: JevState): JevState | string => {
   if (!backend.textState) {
     return state;

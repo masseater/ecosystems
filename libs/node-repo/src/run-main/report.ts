@@ -9,8 +9,13 @@ import {
   pipe,
 } from "effect";
 
+/**
+ * Field that names the kind of a tagged error, left out of the field list.
+ * @hime5 node-repo.report.tag
+ */
 const TAG = "_tag";
 
+/** Lists the fields of a failure as key and value text. */
 const fieldsOf = (failure: unknown): string =>
   pipe(
     Option.liftPredicate(failure, Predicate.isObject),
@@ -27,6 +32,7 @@ const fieldsOf = (failure: unknown): string =>
     Arr.join(", "),
   );
 
+/** Describes a failure by its name and fields. */
 const describedOf = <Failure>(reason: Cause.Reason<Failure>, name: string): string =>
   pipe(
     Option.liftPredicate(reason, Cause.isFailReason),
@@ -35,6 +41,7 @@ const describedOf = <Failure>(reason: Cause.Reason<Failure>, name: string): stri
     Option.match({ onNone: () => name, onSome: (fields) => `${name} (${fields})` }),
   );
 
+/** Writes one failure reason as lines for the terminal. */
 const linesOf =
   (serviceName: string) =>
   <Failure>(reason: Cause.Reason<Failure>): readonly string[] =>
@@ -51,7 +58,10 @@ const linesOf =
       }),
     );
 
-/** @internal */
+/**
+ * Writes the failure of a program as lines, unless it was only interrupted or already reported.
+ * @internal
+ */
 export const reportOf =
   (serviceName: string) =>
   <Failure>(cause: Cause.Cause<Failure>): readonly string[] => {

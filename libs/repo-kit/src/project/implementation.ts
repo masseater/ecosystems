@@ -5,12 +5,37 @@ import { RepositoryFiles } from "#/repository-files.ts";
 
 import { installedPackages, nearestManifestDirectory } from "./inputs.ts";
 
+/**
+ * Manifest whose version identifies a bundled check implementation.
+ * @hime5 repo-kit.implementation.manifest-entry
+ */
 const MANIFEST_ENTRY = "package.json";
+
+/**
+ * Directory that holds the source of a check implementation run from its workspace.
+ * @hime5 repo-kit.implementation.source-entry
+ */
 const SOURCE_ENTRY = "src";
+
+/**
+ * Layers every slice may import from, so their files belong to every check implementation.
+ * @hime5 repo-kit.implementation.lower-layers
+ */
 const LOWER_LAYERS = ["entities", "shared"] as const;
+
+/**
+ * Separates the parts of a path.
+ * @hime5 repo-kit.implementation.path-separator
+ */
 const PATH_SEPARATOR = "/";
+
+/**
+ * A bundled implementation carries its dependencies, so no installed package affects it.
+ * @hime5 repo-kit.implementation.not-installed
+ */
 const NOT_INSTALLED: readonly string[] = [];
 
+/** Lists every file under a directory as full paths. */
 const walked = (directory: string): Effect.Effect<readonly string[], never, RepositoryFiles> =>
   Effect.gen(function* walkFrom() {
     const files = yield* RepositoryFiles;
@@ -21,6 +46,7 @@ const walked = (directory: string): Effect.Effect<readonly string[], never, Repo
     );
   });
 
+/** Lists the source files a check implementation is built from: its slice and the lower layers. */
 const sourceFiles = Effect.fn("sourceFiles")(function* sourceFiles(
   root: string,
   moduleDirectory: string,
@@ -37,6 +63,7 @@ const sourceFiles = Effect.fn("sourceFiles")(function* sourceFiles(
   return Arr.flatten(nested);
 });
 
+/** Lists what a published bundle of a check consists of: its manifest and bundled files. */
 const bundleParts = Effect.fn("bundleParts")(function* bundleParts(
   root: string,
   moduleDirectory: string,
@@ -46,6 +73,7 @@ const bundleParts = Effect.fn("bundleParts")(function* bundleParts(
   return { listed: [files.join(root, MANIFEST_ENTRY), ...bundled], installed: NOT_INSTALLED };
 });
 
+/** Lists what a check run from source consists of: its files and the installed packages. */
 const sourceParts = Effect.fn("sourceParts")(function* sourceParts(
   root: string,
   moduleDirectory: string,
@@ -55,7 +83,11 @@ const sourceParts = Effect.fn("sourceParts")(function* sourceParts(
   return { listed, installed };
 });
 
-/** @internal */
+/**
+ * Collects the files and packages that make up the code of a check, so a change to it invalidates
+ * cached results.
+ * @internal
+ */
 export const implementationOf = Effect.fn("implementationOf")(function* implementationOf(
   moduleDirectory: string,
 ) {
@@ -77,6 +109,7 @@ export const implementationOf = Effect.fn("implementationOf")(function* implemen
   };
 });
 
+/** Hashes the code of a check, so cached results are dropped when the check itself changes. */
 export const implementationFingerprint = Effect.fn("implementationFingerprint")(
   function* implementationFingerprint(moduleDirectory: string) {
     const implementation = yield* implementationOf(moduleDirectory);

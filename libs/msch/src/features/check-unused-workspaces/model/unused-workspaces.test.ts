@@ -7,7 +7,16 @@ import { expect } from "vite-plus/test";
 
 import { checkUnusedWorkspaces } from "./unused-workspaces.ts";
 
+/**
+ * Workspace manifest of the fixture, with apps and libraries.
+ * @hime5 msch.test.unused-workspaces.workspace
+ */
 const WORKSPACE = "packages:\n  - apps/*\n  - libs/*\n";
+
+/**
+ * Lockfile of the fixture, recording which workspace depends on which.
+ * @hime5 msch.test.unused-workspaces.lockfile
+ */
 const LOCKFILE = `lockfileVersion: '9.0'
 
 settings:
@@ -44,13 +53,23 @@ importers:
 
   libs/released: {}
 `;
+
+/**
+ * Alchemy stack that deploys a worker, which makes its workspace used.
+ * @hime5 msch.test.unused-workspaces.stack
+ */
 const STACK = `import { Stack } from "alchemy";
 
 export default Stack.make("worker", { main: "./src/app/worker.ts" });
 `;
 
+/** Writes a private package manifest with the given fields. */
 const manifest = (fields: string): string => `{ "private": true, ${fields} }\n`;
 
+/**
+ * Fixture repository mixing used and unused libraries and apps.
+ * @hime5 msch.test.unused-workspaces.repository
+ */
 const REPOSITORY: Readonly<Record<string, string>> = {
   "pnpm-workspace.yaml": WORKSPACE,
   "pnpm-lock.yaml": LOCKFILE,
@@ -72,6 +91,10 @@ const REPOSITORY: Readonly<Record<string, string>> = {
   "libs/released/vite.config.ts": `export default { run: { tasks: { "release:linux": { command: "node bin/bundle.ts" } } } };\n`,
 };
 
+/**
+ * Expects findings only for libraries that no workspace, task or stack uses.
+ * @hime5 msch.test.unused-workspaces.reports-unused-libraries
+ */
 const reportsLibrariesNothingDependsOn = Effect.gen(function* reportsLibrariesNothingDependsOn() {
   const root = yield* gitRepositoryWith(REPOSITORY);
   const files = yield* RepositoryFiles;

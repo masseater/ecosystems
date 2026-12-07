@@ -3,16 +3,32 @@ import { Array as Arr, Effect, Number as Num, Option, String as Str, pipe } from
 import type { API } from "#/compiler.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
+/**
+ * Reads the resident memory from a Linux process status file.
+ * @hime5 repo-kit.telemetry.rss-line
+ */
 const RSS_LINE = /^VmRSS:\s+(?<kib>\d+) kB$/mu;
+
+/**
+ * Bytes in a kibibyte.
+ * @hime5 repo-kit.telemetry.bytes-per-kib
+ */
 const BYTES_PER_KIB = 1024;
+
+/**
+ * Memory reported when a process status cannot be read.
+ * @hime5 repo-kit.telemetry.unknown-rss
+ */
 const UNKNOWN_RSS = 0;
 
+/** Reads the resident memory in kibibytes from a process status. */
 const kibibytesIn = (status: string): Option.Option<string> =>
   Option.fromNullishOr(RSS_LINE.exec(status)).pipe(
     Option.flatMap((match) => Option.fromUndefinedOr(match.groups)),
     Option.flatMap((groups) => Option.fromUndefinedOr(groups["kib"])),
   );
 
+/** Reads the resident memory of a process in bytes. */
 const residentBytesOf = (pid: string): Effect.Effect<number, never, RepositoryFiles> =>
   Effect.gen(function* residentBytes() {
     const files = yield* RepositoryFiles;
@@ -26,6 +42,10 @@ const residentBytesOf = (pid: string): Effect.Effect<number, never, RepositoryFi
     );
   });
 
+/**
+ * Lists the processes this process started, such as the compiler service.
+ * @hime5 repo-kit.telemetry.child-pids
+ */
 const childPids = Effect.gen(function* childPids() {
   const files = yield* RepositoryFiles;
   const pid = String(process.pid);
@@ -37,6 +57,10 @@ const childPids = Effect.gen(function* childPids() {
   );
 });
 
+/**
+ * Records the memory of this process and its children on the current span.
+ * @hime5 repo-kit.telemetry.annotate-memory
+ */
 const annotateMemory = Effect.gen(function* annotateMemory() {
   const own = yield* residentBytesOf(String(process.pid));
   const pids = yield* childPids;
@@ -49,6 +73,7 @@ const annotateMemory = Effect.gen(function* annotateMemory() {
   });
 });
 
+/** Records memory and compiler timing on the current span, to see what each project costs. */
 export const annotateResources = (api: API): Effect.Effect<void, never, RepositoryFiles> =>
   Effect.gen(function* annotateCompiler() {
     yield* annotateMemory;

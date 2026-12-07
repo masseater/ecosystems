@@ -10,16 +10,30 @@ import { flushUsage } from "#/usage-meter.ts";
 
 import { reportOf } from "./report.ts";
 
-/** @internal */
+/**
+ * Services every entry point gets: the Node services and an HTTP client.
+ * @internal
+ */
 export type Platform = NodeServices | HttpClient.HttpClient;
 
-/** @internal */
+/**
+ * Runs an Effect program as the main of a process.
+ * @internal
+ */
 export type Run<Provided> = <Success, Failure>(
   program: Effect.Effect<Success, Failure, Platform | Provided>,
 ) => void;
 
+/**
+ * Provides the Node services and an HTTP client to an entry point.
+ * @hime5 node-repo.run-main.platform
+ */
 const platform = Layer.mergeAll(nodeServices, FetchHttpClient.layer);
 
+/**
+ * Runs a program as a process main with tracing exported under a service name and extra services
+ * provided.
+ */
 const runWithTracingAnd =
   <Provided, LayerFailure>({
     serviceName,
@@ -53,11 +67,18 @@ const runWithTracingAnd =
     );
   };
 
+/** Runs a program as a process main with tracing exported under a service name. */
 const runWithTracing = (serviceName: string): Run<never> =>
   runWithTracingAnd({ serviceName, services: Layer.empty });
 
-/** @internal */
+/**
+ * Runs a program as a process main with tracing and extra services.
+ * @internal
+ */
 export const runMainWith = runWithTracingAnd;
 
-/** @internal */
+/**
+ * Runs a program as a process main with tracing.
+ * @internal
+ */
 export const runMain = runWithTracing;
