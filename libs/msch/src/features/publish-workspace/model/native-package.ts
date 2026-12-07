@@ -4,32 +4,14 @@ import { Array as Arr, Effect, FileSystem, Path, Record as Rec, pipe } from "eff
 import { nativeFields, nativeFileOf, nativeReadme } from "./platforms.ts";
 import type { NativePackage } from "./platforms.ts";
 
-/**
- * Folder of a workspace where per-platform native packages are assembled before publishing.
- * @hime5 msch.native-package.npm-dir
- */
 const NPM_DIR = "npm";
-/**
- * Folder where a workspace's native build places its compiled addons.
- * @internal
- * @hime5 msch.native-package.built-dir
- */
+/** @internal */
 export const BUILT_DIR = "native";
-/**
- * Folder where release builds of native addons are placed.
- * @internal
- * @hime5 msch.native-package.release-dir
- */
+/** @internal */
 export const RELEASE_DIR = "native/release";
-
-/**
- * Manifest fields copied from the main package into each platform package so they share license and
- * links.
- * @hime5 msch.native-package.kept-fields
- */
+const EXECUTABLE_MODE = 0o755;
 const KEPT_FIELDS: readonly string[] = ["license", "repository", "homepage", "bugs", "engines"];
 
-/** Reads the main package manifest and keeps only the fields shared with its platform packages. */
 const keptFields = Effect.fn("keptFields")(function* keptFields(directory: string) {
   const fields = yield* readRawPackageJson(directory);
   return pipe(
@@ -38,10 +20,19 @@ const keptFields = Effect.fn("keptFields")(function* keptFields(directory: strin
   );
 });
 
-/**
- * Assembles one platform package with its addon file, manifest and README, ready to publish.
- * @internal
- */
+const copyNative = Effect.fn("publish.copyNative")(function* copyNative(
+  from: string,
+  to: string,
+  native: NativePackage,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  yield* fileSystem.copyFile(from, to);
+  yield* fileSystem
+    .chmod(to, EXECUTABLE_MODE)
+    .pipe(Effect.when(Effect.sync(() => native.executable === true)));
+});
+
+/** @internal */
 export const writeNative = Effect.fn("publish.writeNative")(function* writeNative(
   directory: string,
   native: NativePackage,
@@ -53,7 +44,7 @@ export const writeNative = Effect.fn("publish.writeNative")(function* writeNativ
   const target = path.resolve(directory, NPM_DIR, native.target);
   const file = nativeFileOf(native);
   yield* fileSystem.makeDirectory(target, { recursive: true });
-  yield* fileSystem.copyFile(path.join(directory, builtIn, file), path.join(target, file));
+  yield* copyNative(path.join(directory, builtIn, file), path.join(target, file), native);
   yield* Effect.all(
     [
       writePackageJson(target, { ...kept, ...nativeFields(native) }),

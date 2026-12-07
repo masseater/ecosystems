@@ -3,7 +3,7 @@ import type { Layer } from "effect";
 import { Headers, HttpEffect, HttpRouter, HttpServerResponse } from "effect/http";
 import type { HttpBody } from "effect/http";
 
-import { SERVER_RESPONSE_HEADERS, serverPageHeaders } from "#/policy/index.ts";
+import { SITE_RESOURCE_HEADERS, serverPageHeaders } from "#/policy/index.ts";
 import type { PageSources } from "#/policy/index.ts";
 
 /**
@@ -44,7 +44,7 @@ const policyOf = (
   if (isHtml(response)) {
     return page;
   }
-  return SERVER_RESPONSE_HEADERS;
+  return SITE_RESOURCE_HEADERS;
 };
 
 /** Adds the chosen policy headers to a response without overwriting headers it already sets. */

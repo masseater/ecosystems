@@ -19,6 +19,7 @@ interface Built {
   readonly manifest: VersionedPackageJson;
   readonly binary: string;
   readonly target: string;
+  readonly executable: boolean | undefined;
 }
 
 /**
@@ -34,11 +35,11 @@ const HOST_PREFIX = `${platform()}-${arch()}-`;
 const builtOf = (directory: string, manifest: VersionedPackageJson): Option.Option<Built> =>
   pipe(
     Option.fromUndefinedOr(manifest.native),
-    Option.flatMap(({ binary, targets }) =>
+    Option.flatMap(({ binary, targets, executable }) =>
       pipe(
         targets,
         Arr.findFirst(Str.startsWith(HOST_PREFIX)),
-        Option.map((target): Built => ({ directory, manifest, binary, target })),
+        Option.map((target): Built => ({ directory, manifest, binary, target, executable })),
       ),
     ),
   );
@@ -49,11 +50,12 @@ const packedNative = Effect.fn("compat.packedNative")(function* packedNative({
   manifest,
   binary,
   target,
+  executable,
 }: Built) {
   yield* mustSucceed({ command: "vp", args: ["run", "native"], cwd: directory });
   const written = yield* writeNative(
     directory,
-    { name: manifest.name, version: manifest.version, binary, target },
+    { name: manifest.name, version: manifest.version, binary, target, executable },
     BUILT_DIR,
   );
   const tarball = yield* pack(written);
