@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/workers-otel",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "OpenTelemetry for Cloudflare Workers and their tests: Effect, TanStack Start and Elysia spans in Workers traces, a Vitest plugin that receives and asserts OTLP, Vitest spans sent over OTLP, security headers for sites, and naming checks for Alchemy stacks.",
   "keywords": [
     "alchemy",
@@ -55,6 +55,7 @@
     "./vitest-otlp/workers": "./src/vitest-otlp-workers.ts",
     "./workers-tracing/alchemy": "./src/workers-tracing-alchemy.ts",
     "./workers-tracing/browser-logs": "./src/workers-tracing-browser-logs.ts",
+    "./workers-tracing/browser-metrics": "./src/workers-tracing-browser-metrics.ts",
     "./workers-tracing/browser-spans": "./src/workers-tracing-browser-spans.ts",
     "./workers-tracing/effect": {
       "workerd": "./src/workers-tracing-effect-tracing.ts",
@@ -96,6 +97,7 @@
       "./vitest-otlp/workers": "./dist/vitest-otlp/workers.mjs",
       "./workers-tracing/alchemy": "./dist/workers-tracing/alchemy.mjs",
       "./workers-tracing/browser-logs": "./dist/workers-tracing/browser-logs.mjs",
+      "./workers-tracing/browser-metrics": "./dist/workers-tracing/browser-metrics.mjs",
       "./workers-tracing/browser-spans": "./dist/workers-tracing/browser-spans.mjs",
       "./workers-tracing/effect": {
         "workerd": "./dist/workers-tracing/effect.mjs",
