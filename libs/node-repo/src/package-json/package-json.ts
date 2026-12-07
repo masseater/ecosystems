@@ -11,7 +11,11 @@ export const Repository = Schema.Union([
   Schema.Struct({ url: Schema.String, directory: Schema.optional(Schema.String) }),
 ]);
 
-export const Native = Schema.Struct({ binary: Schema.String, targets: Strings });
+export const Native = Schema.Struct({
+  binary: Schema.String,
+  targets: Strings,
+  executable: Schema.optional(Schema.Boolean),
+});
 
 export const PublishConfig = Schema.Struct({
   exports: Schema.optional(Schema.Unknown),

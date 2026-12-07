@@ -1,0 +1,64 @@
+{
+  "name": "@r_masseater/veltrion",
+  "version": "0.1.0",
+  "description": "Wrap one remote MCP server into a standalone CLI executable: tools, schemas, calls, MCP Skills sync, resources and prompts over Streamable HTTP (2026-07-28 and 2025-11-25), with credentials read from environment variables such as Network Secret placeholders.",
+  "keywords": [
+    "cli",
+    "mcp",
+    "mcp-skills",
+    "model-context-protocol",
+    "network-secrets",
+    "streamable-http",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/veltrion#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/veltrion"
+  },
+  "bin": {
+    "veltrion": "./bin/veltrion.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills/wrap-mcp-server"
+  ],
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "publishConfig": {
+    "bin": {
+      "veltrion": "./dist/main.mjs"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "native": {
+    "binary": "veltrion",
+    "targets": [
+      "darwin-arm64",
+      "linux-x64-gnu",
+      "win32-x64-msvc"
+    ],
+    "executable": true
+  }
+}
