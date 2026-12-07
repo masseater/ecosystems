@@ -24,7 +24,7 @@ inputs:
     description: Whether Rust compiles through sccache, which fetches each crate's compiled output from the GitHub Actions cache only when a Rust task really runs
   telemetry:
     required: true
-    description: Whether a job that installs the native tools starts the OpenTelemetry Collector, which writes what it receives over OTLP on 127.0.0.1:4318 and the CPU and memory of the runner to files that the telemetry-files action keeps
+    description: Whether a job that installs the tools of vite.config.ts starts the OpenTelemetry Collector, one of those tools, which writes what it receives over OTLP on 127.0.0.1:4318 and the CPU and memory of the runner to files that the telemetry-files action keeps
 outputs:
   root:
     description: The directory the install ran in, where a job runs vp so that the relative links under .pnpm resolve and the task cache keys match
@@ -147,7 +147,7 @@ runs:
         ln -sfn "$root/.pnpm/rust/bin" /tmp/rust-bin
     - shell: bash
       run: echo /tmp/rust-bin >> "$GITHUB_PATH"
-    - if: ${{ inputs.native == 'true' && inputs.telemetry == 'true' }}
+    - if: ${{ (inputs.tools || inputs.native) == 'true' && inputs.telemetry == 'true' }}
       shell: bash
       env:
         OTEL_FILES: ${{ runner.temp }}/otel
