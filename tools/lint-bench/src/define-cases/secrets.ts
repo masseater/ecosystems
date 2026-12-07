@@ -55,7 +55,7 @@ const TOOLS: readonly Tool[] = [
   },
   {
     tool: "Betterleaks",
-    version: "2.0.0-rc.9",
+    version: "2.0.0-rc.17",
     own: false,
     scope: SCOPE,
     command: (context) =>
