@@ -1,10 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, Exit, Schema, pipe } from "effect";
 
-import { defineHook } from "#/hook/index.ts";
+import { defineHook } from "#/claude/index.ts";
 
+import type { PluginFile } from "./plugin-file.ts";
 import { definePlugin, moduleFiles, pluginFiles } from "./plugin.ts";
-import type { PluginFile } from "./plugin.ts";
 
 const ROOT = "file:///repo/plugins/guard/";
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
@@ -51,7 +51,12 @@ const writesBothFiles = Effect.gen(function* writesBothFiles() {
       files,
       Arr.map(({ path }) => path),
     ),
-  ).toStrictEqual([".claude-plugin/plugin.json", "hooks/hooks.json"]);
+  ).toStrictEqual([
+    ".claude-plugin/plugin.json",
+    "hooks/hooks.json",
+    ".antigravity-plugin/plugin.json",
+    "hooks.json",
+  ]);
   expect(manifest).toStrictEqual({ name: "guard", description: "Guards", license: "MIT" });
   expect(hooks).toStrictEqual({
     hooks: {
@@ -99,7 +104,7 @@ const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheMani
       files,
       Arr.map(({ path }) => path),
     ),
-  ).toStrictEqual([".claude-plugin/plugin.json"]);
+  ).toStrictEqual([".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]);
 });
 
 const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() {

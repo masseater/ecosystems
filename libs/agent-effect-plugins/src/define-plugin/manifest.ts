@@ -59,6 +59,7 @@ const CommandHook = Schema.Struct({
   command: Schema.String,
   args: Schema.Array(Schema.String),
   timeout: OptionalFinite,
+  async: Schema.optionalKey(Schema.Literal(true)),
 });
 
 const HookGroupSchema = Schema.Struct({
@@ -67,6 +68,7 @@ const HookGroupSchema = Schema.Struct({
 });
 
 export const HooksFileSchema = Schema.Struct({
+  modules: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   hooks: Schema.Record(Schema.String, Schema.Array(HookGroupSchema)),
 });
 

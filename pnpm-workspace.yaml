@@ -186,7 +186,7 @@ allowBuilds:
   protobufjs: false
   "@bufbuild/buf": true
 permissions:
-  "@r_masseater/cc-effect-hooks":
+  "@r_masseater/agent-effect-plugins":
     skills: true
   "@r_masseater/fu4":
     skills: true

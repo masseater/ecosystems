@@ -1,15 +1,17 @@
 {
-  "name": "@r_masseater/cc-effect-hooks",
-  "version": "0.4.2",
-  "description": "Write Claude Code plugin hooks with Effect: typed input for every hook event and tool, typed answers, and plugin.json and hooks.json generated from the same definitions.",
+  "name": "@r_masseater/agent-effect-plugins",
+  "version": "0.5.1",
+  "description": "Write agent plugin hooks with Effect for Claude Code and Antigravity: typed input for every hook event and tool, typed answers, one hook body that runs under both agents, and each agent's plugin.json and hooks.json generated from the same definitions.",
   "keywords": [
+    "agent-plugin",
+    "antigravity",
     "claude-code",
     "claude-code-plugin",
     "effect",
     "hooks",
     "tanstack-intent"
   ],
-  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/cc-effect-hooks#readme",
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/agent-effect-plugins#readme",
   "bugs": {
     "url": "https://github.com/masseater/ecosystems/issues"
   },
@@ -17,7 +19,10 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/masseater/ecosystems.git",
-    "directory": "libs/cc-effect-hooks"
+    "directory": "libs/agent-effect-plugins"
+  },
+  "bin": {
+    "agent-effect-plugins": "./bin/agent-effect-plugins.ts"
   },
   "files": [
     "LICENSE",
@@ -34,6 +39,9 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
+    "bin": {
+      "agent-effect-plugins": "./dist/agent-effect-plugins.mjs"
+    },
     "exports": {
       ".": "./dist/index.mjs",
       "./package.json": "./package.json"

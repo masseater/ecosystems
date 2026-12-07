@@ -1,6 +1,6 @@
 import { Record, Schema, pipe } from "effect";
 
-import { HookInputs } from "#/hook/index.ts";
+import { HookInputs } from "#/claude/index.ts";
 
 import { ManifestFieldsSchema } from "./manifest.ts";
 
@@ -20,12 +20,15 @@ const HookDataSchema = Schema.Struct({
   on: TriggersSchema,
   timeout: Schema.optionalKey(Schema.Finite),
   node: Schema.String.pipe(Schema.Array, Schema.optionalKey),
+  command: Schema.String.pipe(Schema.NonEmptyArray, Schema.optionalKey),
+  async: Schema.optionalKey(Schema.Boolean),
 });
 
 export const PluginDataSchema = Schema.Struct({
   entry: Schema.String,
   hooks: HookDataSchema.pipe(Schema.Array, Schema.optionalKey),
   hooksFile: Schema.optionalKey(Schema.String),
+  modules: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   installDependencies: Schema.optionalKey(Schema.Boolean),
   manifest: Schema.optionalKey(ManifestFieldsSchema),
 });
