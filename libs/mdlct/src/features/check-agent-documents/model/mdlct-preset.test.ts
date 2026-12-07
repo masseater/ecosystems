@@ -149,6 +149,26 @@ test("a skill links another skill through a skill: link", () =>
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
+test("the files a skill bundles name other skills only through skill: links", () =>
+  Effect.gen(function* bundled() {
+    const diagnostics = yield* lintRepository({
+      "package.json": PACKAGE,
+      "README.md": README,
+      "AGENTS.md": ROOT_AGENTS,
+      "skills/demo/SKILL.md": `${SKILL}\nRead [the steps](usecases/steps.md).\n`,
+      "skills/demo/usecases/steps.md":
+        "# Steps\n\nLoad the `other-skill` skill, then <skill:@scope/demo#other-skill>.\n",
+      "skills/other-skill/SKILL.md":
+        "---\nname: other-skill\ndescription: Another skill.\n---\n\n# other-skill\n\n## Purpose\n\nRead [the notes](references/notes.md).\n",
+      "skills/other-skill/references/notes.md": "# Notes\n\nThe other-skill skill reads this.\n",
+      "dist/index.js": "",
+    });
+
+    const named = pipe(errorsOf(diagnostics), Arr.filter(Str.includes("no-skill-names")));
+
+    expect(named).toStrictEqual(["skills/demo/usecases/steps.md skill-md/no-skill-names"]);
+  }).pipe(services.runPromise));
+
 test("a skill may reach its references through a chain of links", () =>
   Effect.gen(function* chained() {
     const diagnostics = yield* lintRepository({

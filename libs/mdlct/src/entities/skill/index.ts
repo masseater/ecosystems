@@ -1,11 +1,12 @@
 export { FrontmatterSchema } from "./model/frontmatter.ts";
 export { linksOf } from "./model/links.ts";
-export { readRepository } from "./model/read-repository.ts";
+export { readSkillDocuments } from "./model/read-repository.ts";
+export type { SkillDocumentFile } from "./model/read-repository.ts";
 export { isSkillUrl, keyOf, parseSkillUrl } from "./model/reference.ts";
 export type { SkillReference } from "./model/reference.ts";
 export { FRONTMATTER_LINE, bodyTextOf, readSkillDocument } from "./model/skill-document.ts";
 export type { SkillDocument } from "./model/skill-document.ts";
-export type { SkillFile, SkillIndex } from "./model/skill-file.ts";
+export type { SkillIndex } from "./model/skill-file.ts";
 export { PREREQUISITES, prerequisitesOf } from "./model/sections.ts";
 export { directoryOf, joinPath } from "./model/paths.ts";
 export { ARCHIVED_URL, GITHUB_URL, WEB_URL, needsArchive } from "./model/web-links.ts";
