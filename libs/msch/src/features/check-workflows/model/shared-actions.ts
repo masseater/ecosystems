@@ -2,7 +2,7 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import { SELF_REPOSITORY } from "#/shared/config/index.ts";
 
-export const ACTIONS_REF = "ecd6ae02fccfd05723876b8bdd186dd5fecec483";
+export const ACTIONS_REF = "090acd3382c2f18db79072bec0889369305fecc5";
 
 const REPOSITORY = `${SELF_REPOSITORY}/.github`;
 
