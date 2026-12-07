@@ -19,7 +19,7 @@ export interface Command {
   readonly text: string;
 }
 
-type Original = (node: SyntaxNode) => string;
+export type Original = (node: SyntaxNode) => string;
 
 const DIALECTS: ReadonlyMap<string, Dialect> = new Map([
   ["bash", "bash"],

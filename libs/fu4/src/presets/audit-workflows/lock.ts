@@ -17,7 +17,7 @@ export const isLocked =
       Option.isSome,
     );
 
-type StepAudit = NonNullable<Audit["step"]>;
+export type StepAudit = NonNullable<Audit["step"]>;
 
 export const unlessLocked =
   (step: StepAudit): StepAudit =>
