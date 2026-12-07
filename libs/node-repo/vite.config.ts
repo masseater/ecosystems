@@ -8,7 +8,6 @@ export default defineConfig({
     tasks: {
       test: { command: "vp test run", cache: LOCKED },
       build: { command: "vp pack", cache: LOCKED },
-      verify: { command: [], dependsOn: ["build"] },
     },
   },
   pack: await library({
