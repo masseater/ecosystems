@@ -24,9 +24,6 @@ jobs:
       OTEL_TRACES_EXPORTER: otlp
       OTEL_LOGS_EXPORTER: otlp
       OTEL_METRICS_EXPORTER: otlp
-      CLAUDE_CODE_ENABLE_TELEMETRY: "1"
-      CLAUDE_CODE_ENHANCED_TELEMETRY_BETA: "1"
-      OTEL_LOG_TOOL_DETAILS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,13 +50,6 @@ jobs:
         uses: $/.github/shared-actions/telemetry-files
         with:
           suffix: ""
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: msch-agents
-          path: ${{ runner.temp }}/msch-agents
-          if-no-files-found: ignore
-          retention-days: 90
 
   finished:
     needs: [daily]
