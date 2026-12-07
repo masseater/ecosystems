@@ -50,6 +50,11 @@ export const SERVER_RESPONSE_HEADERS = {
   ),
 } as const;
 
+export const SITE_RESOURCE_HEADERS = {
+  ...SERVER_RESPONSE_HEADERS,
+  "Cross-Origin-Resource-Policy": "same-origin",
+} as const;
+
 const workerDirective = (worker: readonly string[] | undefined): readonly string[] =>
   Option.fromNullishOr(worker).pipe(
     Option.map((sources) => pipe(["worker-src 'self'", ...sources], Arr.join(" "))),
