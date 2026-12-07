@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { toJson } from "@r_masseater/masseater-utils/text";
+import { toJson } from "@r_masseater/node-repo/text";
 import { Effect, FileSystem, Option, Record, pipe } from "effect";
 import type { Rule } from "vite-plus/lint/plugins";
 import { RuleTester } from "vite-plus/lint/plugins-dev";

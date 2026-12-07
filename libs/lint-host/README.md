@@ -1,4 +1,4 @@
-# @masseater.dev/lint-host
+# @r_masseater/lint-host
 
 Runs a linter written in Rust from Node.js.
 
@@ -7,7 +7,7 @@ section of `vite.config.ts` and the files git tracks, resolves rule settings suc
 `"warn"` or `["error", { ... }]`, and passes the current trace to the addon.
 
 ```ts
-import { callAddon, loadAddon, runCli } from "@masseater.dev/lint-host";
+import { callAddon, loadAddon, runCli } from "@r_masseater/lint-host";
 
 const addon = loadAddon({
   packageName: "@scope/my-linter",
@@ -24,4 +24,4 @@ Each workspace writes its own `test` task in its `vite.config.ts`, so that msch 
 
 ## Agent skills
 
-The package ships agent skills in `skills/`. Add `permissions: { "@masseater.dev/lint-host": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
+The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/lint-host": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

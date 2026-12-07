@@ -1,5 +1,5 @@
-import { formatDiagnostic, lintMain, pathspecArgument } from "@masseater.dev/lint-host";
 import manifest from "@r_masseater/fumx/package.json" with { type: "json" };
+import { formatDiagnostic, lintMain, pathspecArgument } from "@r_masseater/lint-host";
 import { Command } from "effect/cli";
 
 import { failedWith } from "#/errors.ts";

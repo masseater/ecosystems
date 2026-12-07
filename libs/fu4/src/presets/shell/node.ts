@@ -1,4 +1,4 @@
-import { ancestorsBy } from "@masseater.dev/lint-host/collections";
+import { ancestorsBy } from "@r_masseater/lint-host/collections";
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { SyntaxNode } from "#/config/index.ts";

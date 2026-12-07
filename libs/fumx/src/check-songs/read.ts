@@ -1,4 +1,4 @@
-import type { NotUtf8Error } from "@masseater.dev/lint-host";
+import type { NotUtf8Error } from "@r_masseater/lint-host";
 import { Effect } from "effect";
 
 import type { LintError } from "#/errors.ts";

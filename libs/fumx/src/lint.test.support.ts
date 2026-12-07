@@ -1,4 +1,4 @@
-import { formatDiagnostic as format } from "@masseater.dev/lint-host";
+import { formatDiagnostic as format } from "@r_masseater/lint-host";
 import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
 
 import { definePlugin, defineRule } from "#/check-songs/index.ts";

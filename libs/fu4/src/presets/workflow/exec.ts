@@ -1,4 +1,4 @@
-import { sortedRecord } from "@masseater.dev/lint-host/collections";
+import { sortedRecord } from "@r_masseater/lint-host/collections";
 import { Array as Arr, pipe } from "effect";
 
 import type { ExecAction, ExecRun, Input } from "#/presets/workflow/job-types.ts";

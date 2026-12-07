@@ -1,4 +1,4 @@
-import { layersOf, mergedLayers } from "@masseater.dev/lint-host";
+import { layersOf, mergedLayers } from "@r_masseater/lint-host";
 
 import type { LintConfig } from "./types.ts";
 

@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { NotUtf8Error, formatDiagnostic as format } from "@masseater.dev/lint-host";
+import { NotUtf8Error, formatDiagnostic as format } from "@r_masseater/lint-host";
 import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "effect";
 
 import type { LintConfig } from "#/check-songs/index.ts";

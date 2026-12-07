@@ -1,6 +1,6 @@
-import { nameLiteral, quoted, text } from "@r_masseater/masseater-utils/mapped-import";
-import type { Segment } from "@r_masseater/masseater-utils/mapped-import";
-import type { Issue, Mapped } from "@r_masseater/masseater-utils/mapped-import/mapper";
+import { nameLiteral, quoted, text } from "@r_masseater/node-repo/mapped-import";
+import type { Segment } from "@r_masseater/node-repo/mapped-import";
+import type { Issue, Mapped } from "@r_masseater/node-repo/mapped-import/mapper";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
 import { readSong } from "#/read-song/index.ts";

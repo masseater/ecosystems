@@ -1,4 +1,4 @@
-import { NotUtf8Error, notUtf8, sortByPosition } from "@masseater.dev/lint-host";
+import { NotUtf8Error, notUtf8, sortByPosition } from "@r_masseater/lint-host";
 import { Array as Arr, Effect, Result, Schema, pipe } from "effect";
 
 import {
