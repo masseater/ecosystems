@@ -3,6 +3,7 @@ import { NodeSDK } from "@opentelemetry/sdk-node";
 import { Array, Effect, Option } from "effect";
 import { expect, test } from "vite-plus/test";
 
+import { shutDownAndUnregister } from "./node-sdk.test.support.ts";
 import { waitForLogs, waitForMetrics, waitForSpans } from "./vitest-otlp.ts";
 
 const ORDER = { "order.id": "o-1" };
@@ -22,7 +23,7 @@ test("NodeSDK configured only from the environment exports all three signals", (
     const sdk = new NodeSDK({ serviceName: "node-sdk-test" });
     sdk.start();
     yield* emitCheckout;
-    yield* Effect.promise(() => sdk.shutdown());
+    yield* shutDownAndUnregister(sdk);
 
     const receivedSpans = yield* waitForSpans({ where: (span) => span.name === "charge card" });
 
