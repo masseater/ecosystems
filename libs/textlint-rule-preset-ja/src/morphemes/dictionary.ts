@@ -1,6 +1,6 @@
 import { promisify } from "node:util";
 
-import { cacheRootEffect } from "@r_masseater/masseater-utils/cache";
+import { cacheRootEffect } from "@r_masseater/node-repo/cache";
 import {
   Array as Arr,
   Effect,

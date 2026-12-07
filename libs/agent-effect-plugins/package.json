@@ -50,7 +50,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/masseater-utils": "workspace:>=0.9.3"
+    "@r_masseater/node-repo": "workspace:>=0.1.0"
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "catalog:",

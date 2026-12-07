@@ -28,8 +28,14 @@
       {
         "name": "@effect/language-service",
         "diagnostics": false,
-        "allowedExperimentalApis": ["@r_masseater/masseater-utils"],
+        "allowedExperimentalApis": [
+          "@r_masseater/desktop-shell",
+          "@r_masseater/node-repo",
+          "@r_masseater/react-ui",
+          "@r_masseater/workers-otel"
+        ],
         "allowedUnstableApis": [
+          "@effect/ai-openrouter",
           "@effect/atom-react",
           "@effect/platform-node",
           "@effect/platform-node-shared",

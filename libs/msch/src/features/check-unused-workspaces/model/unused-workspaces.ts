@@ -1,5 +1,5 @@
-import { isInside } from "@masseater.dev/path-kit";
-import { PACKAGE_JSON_FILE } from "@r_masseater/masseater-utils/kestrion";
+import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
+import { isInside } from "@r_masseater/path-kit";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
 
 import type { Problem, RuleName } from "#/shared/lib/problem.ts";

@@ -1,0 +1,150 @@
+{
+  "name": "@r_masseater/desktop-shell",
+  "version": "0.1.0",
+  "description": "What masseater's Tauri desktop apps share: screen telemetry, Vite settings and release commands, the media-notes screens, and the Rust crates desktop-shell and media-notes.",
+  "keywords": [
+    "desktop",
+    "effect",
+    "opentelemetry",
+    "react",
+    "tanstack-intent",
+    "tauri"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/desktop-shell#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/desktop-shell"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills",
+    "native/desktop-shell/Cargo.toml",
+    "native/desktop-shell/src",
+    "native/media-notes/Cargo.toml",
+    "native/media-notes/src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/release-cli.mjs"
+  ],
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./media-notes": "./src/desktop-media-notes.ts",
+    "./media-notes/protocol": "./src/desktop-media-notes-protocol.ts",
+    "./release-cli": "./src/desktop-release-cli.ts",
+    "./telemetry": "./src/desktop-telemetry.ts",
+    "./vite": "./src/desktop-tauri-vite.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./media-notes": "./dist/media-notes.mjs",
+      "./media-notes/protocol": "./dist/media-notes/protocol.mjs",
+      "./release-cli": "./dist/release-cli.mjs",
+      "./telemetry": "./dist/telemetry.mjs",
+      "./vite": "./dist/vite.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@effect/atom-react": "catalog:stack",
+    "@effect/vitest": "catalog:",
+    "@opentelemetry/browser-instrumentation": "catalog:",
+    "@opentelemetry/browser-sdk": "catalog:",
+    "@opentelemetry/exporter-logs-otlp-http": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+    "@opentelemetry/sdk-logs": "catalog:",
+    "@opentelemetry/sdk-trace": "catalog:",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/react-ui": "workspace:>=0.1.0",
+    "@tailwindcss/vite": "catalog:",
+    "@tauri-apps/api": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/youtube": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "effect": "catalog:stack",
+    "lucide-react": "catalog:",
+    "niconico-embed-player": "catalog:",
+    "publint": "catalog:",
+    "react": "catalog:",
+    "typescript": "catalog:stack",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/atom-react": ">=4.1.7",
+    "@opentelemetry/browser-instrumentation": ">=0.12.1",
+    "@opentelemetry/browser-sdk": ">=0.9.1",
+    "@opentelemetry/exporter-logs-otlp-http": ">=0.301.2",
+    "@opentelemetry/exporter-trace-otlp-http": ">=0.301.2",
+    "@opentelemetry/sdk-logs": ">=3.1.1",
+    "@opentelemetry/sdk-trace": ">=3.1.1",
+    "@r_masseater/node-repo": ">=0.1.0",
+    "@r_masseater/react-ui": ">=0.1.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/api": "^2.13.0",
+    "@vitejs/plugin-react": ">=6.3.0",
+    "effect": "^4.1.0",
+    "lucide-react": ">=1.83.0",
+    "niconico-embed-player": ">=0.1.2",
+    "react": "^19.3.1",
+    "vite-plus": "^1.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@effect/atom-react": {
+      "optional": true
+    },
+    "@opentelemetry/browser-instrumentation": {
+      "optional": true
+    },
+    "@opentelemetry/browser-sdk": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-logs-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/exporter-trace-otlp-http": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-logs": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-trace": {
+      "optional": true
+    },
+    "@tailwindcss/vite": {
+      "optional": true
+    },
+    "@tauri-apps/api": {
+      "optional": true
+    },
+    "@vitejs/plugin-react": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "niconico-embed-player": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vite-plus": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

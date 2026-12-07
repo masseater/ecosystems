@@ -1,4 +1,4 @@
-import { callAddon, notUtf8, traceparent } from "@masseater.dev/lint-host";
+import { callAddon, notUtf8, traceparent } from "@r_masseater/lint-host";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import type { Fu4Config } from "#/config/index.ts";

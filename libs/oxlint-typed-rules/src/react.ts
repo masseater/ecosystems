@@ -1,5 +1,5 @@
 import eslintReact from "@eslint-react/eslint-plugin";
-import { usageMeter } from "@r_masseater/masseater-utils/usage-meter";
+import { usageMeter } from "@r_masseater/node-repo/usage-meter";
 import { Array as Arr, Option, Record, String as Str, pipe } from "effect";
 import type { CreateRule, Plugin } from "vite-plus/lint/plugins";
 

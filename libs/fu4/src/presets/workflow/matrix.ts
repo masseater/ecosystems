@@ -1,4 +1,4 @@
-import { sortedRecord } from "@masseater.dev/lint-host/collections";
+import { sortedRecord } from "@r_masseater/lint-host/collections";
 import { Option, Record as Rec } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";

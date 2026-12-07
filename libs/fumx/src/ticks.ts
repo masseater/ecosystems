@@ -1,4 +1,4 @@
-import { groupsOf } from "@r_masseater/masseater-utils/text";
+import { groupsOf } from "@r_masseater/node-repo/text";
 import { Option, pipe } from "effect";
 
 export const TICKS_PER_WHOLE = 129_024_000;

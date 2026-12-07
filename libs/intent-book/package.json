@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@npmcli/package-json": "catalog:",
-    "@r_masseater/masseater-utils": "workspace:>=0.5.0",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
     "@shikijs/rehype": "catalog:",
     "hast-util-to-html": "catalog:",
     "hastscript": "catalog:",

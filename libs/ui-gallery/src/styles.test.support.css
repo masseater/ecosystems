@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@r_masseater/react-ui/theme.css";
+@import "@r_masseater/react-ui/styles.css";
+
+@source "../../react-ui/src/heading-class.ts";
+@source "./";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

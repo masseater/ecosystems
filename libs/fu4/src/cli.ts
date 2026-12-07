@@ -1,5 +1,5 @@
-import { runCli as runLinter } from "@masseater.dev/lint-host";
 import manifest from "@r_masseater/fu4/package.json" with { type: "json" };
+import { runCli as runLinter } from "@r_masseater/lint-host";
 
 import { failedWith } from "#/errors.ts";
 

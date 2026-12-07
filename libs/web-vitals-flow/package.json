@@ -1,0 +1,68 @@
+{
+  "name": "@r_masseater/web-vitals-flow",
+  "version": "0.2.9",
+  "description": "Measure Core Web Vitals of page loads and same-origin link transitions with Lighthouse user flows, take the median of several runs, and fail when LCP, INP or CLS misses Lighthouse's passing score.",
+  "keywords": [
+    "cls",
+    "core-web-vitals",
+    "inp",
+    "lcp",
+    "lighthouse",
+    "opentelemetry",
+    "tanstack-intent",
+    "user-flow",
+    "web-vitals"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/web-vitals-flow#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/web-vitals-flow"
+  },
+  "bin": {
+    "web-vitals-flow": "./bin/web-vitals-flow.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills/measure-web-vitals"
+  ],
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "publishConfig": {
+    "bin": {
+      "web-vitals-flow": "./dist/main.mjs"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "chrome-launcher": "catalog:",
+    "lighthouse": "catalog:",
+    "puppeteer-core": "catalog:"
+  },
+  "devDependencies": {
+    "@bufbuild/protobuf": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/platform-node": ">=4.1.5",
+    "@r_masseater/node-repo": ">=0.1.0",
+    "effect": "^4.1.2"
+  },
+  "engines": {
+    "node": "26.14.0"
+  }
+}

@@ -50,7 +50,7 @@
   "dependencies": {
     "@material-symbols/svg-400": "catalog:",
     "@myriaddreamin/typst-ts-node-compiler": "catalog:",
-    "@r_masseater/masseater-utils": "workspace:>=0.5.0"
+    "@r_masseater/node-repo": "workspace:>=0.1.0"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",

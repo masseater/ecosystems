@@ -1,4 +1,4 @@
-import { segments } from "@masseater.dev/path-kit";
+import { segments } from "@r_masseater/path-kit";
 import { defineRule, descendants, directoryOf, joinPath, normalized } from "@r_masseater/y8/rules";
 import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";

@@ -1,4 +1,4 @@
-import { groupsOf } from "@r_masseater/masseater-utils/text";
+import { groupsOf } from "@r_masseater/node-repo/text";
 import { Match, Option, Predicate, Result, String as Str, pipe } from "effect";
 
 import type { RepositoryUses, Uses } from "#/presets/audit-workflows/common-model.ts";

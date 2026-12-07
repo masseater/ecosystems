@@ -1,4 +1,4 @@
-import { groupOf, toJson } from "@r_masseater/masseater-utils/text";
+import { groupOf, toJson } from "@r_masseater/node-repo/text";
 import { Array as Arr, Option, Record, String as Str } from "effect";
 
 import { file, upstreamModules, virtual } from "./rule-modules.ts";

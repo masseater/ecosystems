@@ -4,8 +4,8 @@ import {
   readHookInput,
   runHookWith,
   writeHookOutput,
-} from "@r_masseater/masseater-utils/plugin-kit";
-import type { Platform } from "@r_masseater/masseater-utils/plugin-kit";
+} from "@r_masseater/node-repo/plugin-kit";
+import type { Platform } from "@r_masseater/node-repo/plugin-kit";
 import {
   Array as Arr,
   Effect,

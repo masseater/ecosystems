@@ -1,5 +1,5 @@
 import manifest from "@r_masseater/intent-book/package.json" with { type: "json" };
-import { runMain } from "@r_masseater/masseater-utils/node-main";
+import { runMain } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Boolean as Bool, Console, Effect, Path, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 

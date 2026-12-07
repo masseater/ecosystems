@@ -1,4 +1,4 @@
-import { sortedRecord } from "@masseater.dev/lint-host/collections";
+import { sortedRecord } from "@r_masseater/lint-host/collections";
 import {
   Array as Arr,
   Effect,
