@@ -126,7 +126,7 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
     "empty-prerequisites",
     "The prerequisites section lists at least one skill",
   ),
-  "absolute-path": dialectRule("absolute-path", "A link in SKILL.md is relative to SKILL.md"),
+  "absolute-path": dialectRule("absolute-path", "A link in a skill is relative to its file"),
   "unpinned-url": dialectRule("unpinned-url", "A link to a GitHub file is pinned to a commit"),
   "unarchived-url": dialectRule(
     "unarchived-url",

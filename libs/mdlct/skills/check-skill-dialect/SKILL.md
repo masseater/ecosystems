@@ -36,7 +36,7 @@ export default defineConfig({
 });
 ```
 
-It turns on `mdlct/*` and `skill-md/*` in `skills/*/SKILL.md`, `agents-md/*` in `AGENTS.md` and `CLAUDE.md`, and y8's built-in agnix plugin as `agnix`. Relative links are checked by `docs/link-target-exists` of `recommended`.
+It turns on `mdlct/*` and `skill-md/*` in `skills/*/SKILL.md`, the reference and link rules of `mdlct/*` and `skill-md/no-skill-names` in every other Markdown file of a skill (its references, usecases and other bundled files), `agents-md/*` in `AGENTS.md` and `CLAUDE.md`, and y8's built-in agnix plugin as `agnix`. Relative links are checked by `docs/link-target-exists` of `recommended`.
 
 ## Read a report
 
@@ -48,7 +48,7 @@ It turns on `mdlct/*` and `skill-md/*` in `skills/*/SKILL.md`, `agents-md/*` in 
 | `mdlct/reference-target`       | Point to a skill that exists in the repository or under `node_modules/<package>/skills/`. After a rename, rewrite every reference in the same change.                  |
 | `mdlct/heading-form`           | Write the prerequisites heading and the sources heading exactly as the fixtures show, at level 2.                                                                      |
 | `mdlct/empty-prerequisites`    | List at least one `<skill:package#skill>` under the prerequisites heading, or remove the heading.                                                                      |
-| `mdlct/absolute-path`          | Write the link relative to `SKILL.md`.                                                                                                                                 |
+| `mdlct/absolute-path`          | Write the link relative to the file that holds it.                                                                                                                     |
 | `mdlct/unpinned-url`           | Replace the branch in a GitHub URL with a full commit SHA.                                                                                                             |
 | `mdlct/unarchived-url`         | Link an archived copy, `https://web.archive.org/web/<14-digit time>/<url>`. `mdlct archive` saves the page and rewrites the link.                                      |
 
