@@ -38,8 +38,6 @@ const holdsAny =
   (directory: string): boolean =>
     pipe(paths, Arr.some(Str.startsWith(`${directory}${SEPARATOR}`)));
 
-const isRootInput = (path: string): boolean => ROOT_INPUT.test(path);
-
 const workspaceOf = ({ workspace }: Reach): string => workspace;
 
 /** @internal */
@@ -47,7 +45,12 @@ export const touchedBy = (
   reaches: readonly Reach[],
   paths: readonly string[],
 ): readonly string[] => {
-  if (pipe(paths, Arr.some(isRootInput))) {
+  if (
+    pipe(
+      paths,
+      Arr.some((path) => ROOT_INPUT.test(path)),
+    )
+  ) {
     return pipe(reaches, Arr.map(workspaceOf));
   }
   return pipe(
