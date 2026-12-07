@@ -73,10 +73,18 @@ jobs:
           sccache: "false"
           telemetry: "false"
       - id: plan
-        run: vp exec msch publish compat-plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && git fetch --depth=1 origin "$BEFORE"; then
+            vp exec msch publish compat-plan --since "$BEFORE"
+          else
+            vp exec msch publish compat-plan
+          fi
 
   compat:
     needs: compat-plan
+    if: needs.compat-plan.outputs.directories != '[]'
     name: compat (${{ matrix.directory }})
     strategy:
       fail-fast: false
