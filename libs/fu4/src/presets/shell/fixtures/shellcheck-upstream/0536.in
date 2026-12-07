@@ -1,1 +1,1 @@
-rename 's/(.)a/$1/g' *
+[ -v 'bar[$foo]' ]

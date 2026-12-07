@@ -1,1 +1,1 @@
-rm $1
+echo sh --rcfile 'echo $HOME'

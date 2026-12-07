@@ -1,1 +1,1 @@
-a=$(false); readonly a
+foo | grep bar > baz

@@ -1,1 +1,1 @@
-mumps -run %XCMD 'W $O(^GLOBAL(5))'
+rename 's/(.)a/$1/g' *

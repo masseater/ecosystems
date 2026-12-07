@@ -30,11 +30,6 @@ export const CODES = {
     level: "style",
     message: "Use $(...) notation instead of legacy backticks `...`",
   },
-  uselessCat: {
-    number: 2002,
-    level: "style",
-    message: "Useless cat. Consider 'cmd < file | ..' or 'cmd file | ..' instead",
-  },
   arithmeticDollar: {
     number: 2004,
     level: "style",

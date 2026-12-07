@@ -1,1 +1,1 @@
-var=$(value) 2> /dev/null
+declare -i s; s='x + y'; x=$s; echo $x

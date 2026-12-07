@@ -1,1 +1,1 @@
-f && declare -i s; s='x + y'; echo $s
+x=1; if f; then x='foo bar'; exit; fi; echo $x

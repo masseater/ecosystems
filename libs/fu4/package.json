@@ -115,9 +115,9 @@
       "reason": "The audits, the fixtures and the unit tests follow zizmor 1.33.1."
     },
     "github:koalaman/shellcheck": {
-      "reviewed": "0.9.0",
+      "reviewed": "0.12.0",
       "verdict": "adopted",
-      "reason": "The shellcheck checks follow the version that actionlint 1.7.12 runs, 0.9.0."
+      "reason": "The shellcheck checks and fixtures follow shellcheck 0.12.0 as actionlint runs it."
     }
   }
 }

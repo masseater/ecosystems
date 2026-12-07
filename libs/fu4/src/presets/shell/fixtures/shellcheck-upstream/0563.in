@@ -1,1 +1,1 @@
-echo $PWD
+a=foo$(lol); echo $a

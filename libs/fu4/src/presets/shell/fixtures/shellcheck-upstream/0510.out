@@ -1,0 +1,1 @@
+SC2337:warning:1:7: In pipefail mode, the exit code of grep -q/-m/-L is subject to a race. Use a non-pipe input like '< <(cmd)' or '<<<' instead

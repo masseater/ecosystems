@@ -1,1 +1,1 @@
-foo >> file; bar | grep f >> file; baz >> file;
+declare -i s=0; s=$(f); echo $s

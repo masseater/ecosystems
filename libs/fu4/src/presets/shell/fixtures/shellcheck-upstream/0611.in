@@ -1,1 +1,1 @@
-foo < file; bar < file; baz < file;
+f() { declare -i s; }; f; s=$(var); echo $s

@@ -1,1 +1,1 @@
-for file; do echo $file; done
+select foo in $bar; do true; done

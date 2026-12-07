@@ -11,9 +11,10 @@ import { ancestors, assignmentNameOf, keywordOf } from "./node.ts";
 const QUOTE = 1;
 const PATH_DEPTH = 2;
 const EXPRESSION = /\$[{(0-9a-zA-Z_]|`[^`]+`/u;
-const SED_CONTRA = /\$[{dpsaic](?:$|[^a-zA-Z])/u;
+const SED_CONTRA =
+  /\$[acdgGilpPsxy](?:$|[^a-zA-Z])|\$\{[ \t\n\v\f\r]*(?:$|\/|[acdgGilpPsxy](?:$|[^a-zA-Z]))/u;
 const COMMONLY_QUOTED = new Set(["PS1", "PS2", "PS3", "PS4", "PROMPT_COMMAND"]);
-const EXEC_FLAGS = new Set(["-exec", "-execdir"]);
+const EXEC_FLAGS = new Set(["-exec", "-execdir", "-ok", "-okdir"]);
 const STATEMENTS = new Set([
   "variable_assignment",
   "test_command",
@@ -40,10 +41,14 @@ const OK_COMMANDS = new Set([
   "xprop",
   "alias",
   "sudo",
+  "doas",
+  "run0",
   "docker",
   "podman",
+  "oc",
   "dpkg-query",
   "jq",
+  "yq",
   "rename",
   "rg",
   "unset",
@@ -51,6 +56,21 @@ const OK_COMMANDS = new Set([
   "mumps -run %XCMD",
   "mumps -run LOOP%XCMD",
 ]);
+const SHELLS = new Set([
+  "sh",
+  "bash",
+  "dash",
+  "ash",
+  "ksh",
+  "ksh88",
+  "ksh93",
+  "mksh",
+  "oksh",
+  "zsh",
+]);
+const DASH_C = /^-[a-zA-Z]*c[a-zA-Z]*$/u;
+const VALUED_FLAGS = new Set(["-o", "+o", "-O", "+O"]);
+const VALUE = 1;
 
 const literalTexts = (node: SyntaxNode): readonly Option.Option<string>[] =>
   pipe(
@@ -116,20 +136,15 @@ const commandOf = (node: SyntaxNode): string => {
   }
 };
 
-const closestCommand = (node: SyntaxNode): string => {
+const closestNode = (node: SyntaxNode): Option.Option<SyntaxNode> => {
   for (const parent of ancestors(node)) {
-    if (parent.type === "command") {
-      return commandOf(parent);
-    }
-    if (parent.type === "declaration_command") {
-      return keywordOf(parent);
+    if (parent.type === "command" || parent.type === "declaration_command") {
+      return Option.some(parent);
     }
     if (parent.type === "redirected_statement") {
       return pipe(
         fieldOf("body")(parent),
         Option.filter((body) => body.type === "command"),
-        Option.map(commandOf),
-        Option.getOrElse(() => ""),
       );
     }
     if (
@@ -139,10 +154,59 @@ const closestCommand = (node: SyntaxNode): string => {
         Option.exists(Option.fromNullishOr(parent.parent), (owner) => owner.type === "command")
       )
     ) {
-      return "";
+      return Option.none();
     }
   }
-  return "";
+  return Option.none();
+};
+
+const nameOf = (command: SyntaxNode): string => {
+  if (command.type === "declaration_command") {
+    return keywordOf(command);
+  }
+  return commandOf(command);
+};
+
+const endsWithDashC = (options: readonly string[]): boolean => {
+  const [flag = "", ...rest] = options;
+  if (Arr.isReadonlyArrayEmpty(rest)) {
+    return DASH_C.test(flag);
+  }
+  if (VALUED_FLAGS.has(flag)) {
+    return endsWithDashC(Arr.drop(rest, VALUE));
+  }
+  if (Str.startsWith("-")(flag) || Str.startsWith("+")(flag)) {
+    return endsWithDashC(rest);
+  }
+  return false;
+};
+
+const isShellInvocation = (words: readonly string[]): boolean =>
+  Option.match(Arr.head(words), {
+    onNone: () => false,
+    onSome: (first) => SHELLS.has(basenameOf(first)) && endsWithDashC(Arr.drop(words, VALUE)),
+  });
+
+const anyTail = (words: readonly string[]): boolean =>
+  Arr.isReadonlyArrayNonEmpty(words) &&
+  (isShellInvocation(words) || anyTail(Arr.drop(words, VALUE)));
+
+const contains =
+  (node: SyntaxNode) =>
+  (word: SyntaxNode): boolean =>
+    word.start <= node.start && node.end <= word.end;
+
+const isShellScriptArgument = (node: SyntaxNode, command: SyntaxNode): boolean => {
+  if (command.type !== "command") {
+    return false;
+  }
+  const words = [...Option.toArray(fieldOf("name")(command)), ...fieldsOf("argument")(command)];
+  const before = pipe(
+    words,
+    Arr.takeWhile((word) => !contains(node)(word)),
+    Arr.map((word) => Option.getOrElse(literalOf(word), () => "")),
+  );
+  return anyTail(before);
 };
 
 const isOkAssignment = (node: SyntaxNode): boolean =>
@@ -160,11 +224,16 @@ const isOkAssignment = (node: SyntaxNode): boolean =>
     ),
   );
 
-const isProbablyOk = (node: SyntaxNode, command: string): boolean =>
+const isProbablyOk = (
+  node: SyntaxNode,
+  found: Option.Option<SyntaxNode>,
+  command: string,
+): boolean =>
   isOkAssignment(node) ||
   OK_COMMANDS.has(command) ||
   Str.endsWith("awk")(command) ||
-  Str.startsWith("perl")(command);
+  Str.startsWith("perl")(command) ||
+  Option.exists(found, (each) => isShellScriptArgument(node, each));
 
 export const checkSingleQuoted =
   (state: State) =>
@@ -173,10 +242,11 @@ export const checkSingleQuoted =
     if (!EXPRESSION.test(text)) {
       return;
     }
-    const command = closestCommand(node);
+    const found = closestNode(node);
+    const command = Option.match(found, { onNone: () => "", onSome: nameOf });
     const quiet =
       (command === "sed" && SED_CONTRA.test(text)) ||
-      (command !== "sed" && isProbablyOk(node, command));
+      (command !== "sed" && isProbablyOk(node, found, command));
     if (!quiet) {
       report({ state, code: "singleQuotedExpression" })(node);
     }

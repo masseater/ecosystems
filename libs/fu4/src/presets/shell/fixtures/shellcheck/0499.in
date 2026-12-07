@@ -1,0 +1,2 @@
+foo=bar
+set -o allexport

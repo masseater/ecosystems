@@ -1,1 +1,1 @@
-foo >> file; bar >> file; baz >> file;
+s=1; cat <(s='a b'); echo $s

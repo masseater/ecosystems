@@ -17,7 +17,7 @@ import {
   checkMaskedReturns,
   checkName,
   checkTestUse,
-  isReportedUnused,
+  unusedReported,
 } from "./variables.ts";
 import { checkExpansion, checkSubstitution } from "./words.ts";
 
@@ -83,9 +83,10 @@ const findingsIn = (source: string, root: SyntaxNode): readonly Finding[] => {
     },
   };
   visit(state)(root);
+  const reported = unusedReported(root);
   const unused = pipe(
     Arr.fromIterable(assigned.values()),
-    Arr.filter((finding) => !used.has(finding.subject) && isReportedUnused(finding.subject)),
+    Arr.filter((finding) => !used.has(finding.subject) && reported(finding.subject)),
   );
   return sortedFindings([...findings, ...unused]);
 };
