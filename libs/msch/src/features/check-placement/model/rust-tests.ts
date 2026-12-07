@@ -48,7 +48,6 @@ const isSeparateTest =
       ),
     );
 
-/** Reports Rust tests in a crate's tests/ directory unless they replace the global allocator. */
 export const checkRustTests = Effect.fn("checkRustTests")(function* checkRustTests(root: string) {
   const files = yield* RepositoryFiles;
   const listed = yield* files.matchingFiles(root, EXCLUDED);

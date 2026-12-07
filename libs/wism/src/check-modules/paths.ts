@@ -16,13 +16,13 @@ export interface Owned {
   readonly tree: Tree;
 }
 
-interface Hop {
+export interface Hop {
   readonly owned: Owned;
   readonly from: readonly string[];
   readonly to: readonly string[];
 }
 
-interface Leaf {
+export interface Leaf {
   readonly from: Option.Option<string>;
   readonly to: Option.Option<string>;
 }

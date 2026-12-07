@@ -23,7 +23,9 @@ export interface Layers {
   readonly crowded?: Crowded;
 }
 
-export type Language = "typescript" | "rust";
+export const MARKERS = { typescript: "package.json", rust: "Cargo.toml" } as const;
+
+export type Language = keyof typeof MARKERS;
 
 export interface Tree {
   readonly dir: string;

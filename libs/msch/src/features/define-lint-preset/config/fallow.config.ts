@@ -198,7 +198,6 @@ const mergeValue = (base: unknown, own: unknown): unknown => {
 
 const TESTS = { name: "tests", patterns: ["**/*.test.*", "**/*.test.*.*"] };
 
-/** Which workspace groups each group may import, by the direction dependencies run. */
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   apps: ["libs", "infra"],
   libs: [],
@@ -207,7 +206,6 @@ const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   plugins: [],
 };
 
-/** Groups whose workspaces must not import each other, so each is its own zone. */
 const SEPARATE: readonly string[] = ["apps", "tools", "infra", "plugins"];
 
 const zoneOf = (group: string): Readonly<Record<string, unknown>> => ({

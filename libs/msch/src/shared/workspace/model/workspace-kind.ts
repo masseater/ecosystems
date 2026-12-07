@@ -4,13 +4,12 @@ import { Boolean as Bool, Effect, Option, Schema, String as Str } from "effect";
 import { literalSettings, settingsInvalid, workspaceConfigOf } from "./workspace-config-source.ts";
 import type { WorkspaceSource } from "./workspace-config-source.ts";
 
-/** The module architecture a workspace is laid out in, as wism names its kinds. */
-export type WorkspaceKind = typeof VERTICAL_SLICE_ARCHITECTURE | typeof MODULE_TREE;
-
 const MSCH_KIND = ["msch", "kind"] as const;
 const APPS = "apps/";
 
 const KindSetting = Schema.Literals([VERTICAL_SLICE_ARCHITECTURE, MODULE_TREE]);
+
+export type WorkspaceKind = typeof KindSetting.Type;
 
 const decodeKind = Schema.decodeUnknownEffect(KindSetting);
 
@@ -44,7 +43,6 @@ const settledKind =
     return Effect.succeed(written);
   };
 
-/** Reads msch.kind of a workspace's vite.config.ts and falls back to the kind its place gives. */
 export const kindOf = Effect.fn("kindOf")(function* kindOf(source: WorkspaceSource) {
   const written = yield* literalSettings({ source, path: MSCH_KIND, decode: decodeKind });
   if (Option.isNone(written)) {
@@ -53,7 +51,6 @@ export const kindOf = Effect.fn("kindOf")(function* kindOf(source: WorkspaceSour
   return yield* settledKind(source)(written.value);
 });
 
-/** The kind of the workspace in a directory, read from its vite.config.ts when it has one. */
 export const workspaceKind = Effect.fn("workspaceKind")(function* workspaceKind(
   root: string,
   directory: string,

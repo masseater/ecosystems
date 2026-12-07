@@ -1,5 +1,6 @@
 import { Option } from "effect";
 
+import { MARKERS } from "./types.ts";
 import type { Kind, Language, Layers, Placement } from "./types.ts";
 
 export const VERTICAL_SLICE_ARCHITECTURE = "vertical-slice-architecture";
@@ -40,11 +41,10 @@ const isRust = ({ language }: PresetOptions): boolean => language === "rust";
 
 const byLanguage = <Value>(
   options: PresetOptions,
-  values: { readonly rust: Value; readonly typescript: Value },
+  values: Readonly<Record<Language, Value>>,
 ): Value => values[options.language ?? "typescript"];
 
-const markerOf = (options: PresetOptions): string =>
-  byLanguage(options, { rust: "Cargo.toml", typescript: "package.json" });
+const markerOf = (options: PresetOptions): string => byLanguage(options, MARKERS);
 
 const placementOf = (options: PresetOptions, where: string): Placement =>
   byLanguage(options, { rust: rustPlacement, typescript: scriptPlacement })(where);

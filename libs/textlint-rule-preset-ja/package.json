@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/textlint-rule-preset-ja",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "textlint preset of masseater's Japanese writing rules: yomiyasu, which flags hard-to-read Japanese written by AI, no-taigendome, which bans sentences that end in a noun after a comma, and no-ni-aru-file, which bans 「〜は [file] にある」, with a kuromojin-compatible Japanese tokenizer on Lindera.",
   "keywords": [
     "japanese",
