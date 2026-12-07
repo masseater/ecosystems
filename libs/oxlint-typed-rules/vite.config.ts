@@ -129,6 +129,7 @@ export default defineConfig({
     ],
   },
   test: {
+    isolate: false,
     globals: true,
     testTimeout: 120_000,
     server: {

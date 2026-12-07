@@ -46,6 +46,7 @@ export default defineConfig({
     ],
   }),
   test: {
+    isolate: false,
     testTimeout: 60_000,
     projects: [
       { extends: true, plugins: [otlp()], test: { name: "node", include: ["src/**/*.test.ts"] } },
