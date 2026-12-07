@@ -47,6 +47,13 @@ export const loe =
     return Result.map(inner(node), (value) => ({ type: "literal", value }));
   };
 
+export const literalItems = <Item>(items: LoE<readonly Item[]>): readonly Item[] => {
+  if (items.type === "literal") {
+    return items.value;
+  }
+  return [];
+};
+
 export const envValue: Decoder<EnvValue> = untagged<EnvValue>(
   map(unit)(() => ({ type: "string", value: "" })),
   map(string)((value) => ({ type: "string", value })),
@@ -84,7 +91,10 @@ const splitAt =
     Str.slice(index + separator.length)(text),
   ];
 
-const splitOnce = (text: string, separator: string): Option.Option<readonly [string, string]> =>
+export const splitOnce = (
+  text: string,
+  separator: string,
+): Option.Option<readonly [string, string]> =>
   pipe(text, Str.indexOf(separator), Option.map(splitAt(text, separator)));
 
 const imageParts = (image: string): Pick<DockerUses, "image" | "tag" | "hash"> => {

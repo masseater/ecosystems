@@ -1,1 +1,1 @@
-exec {n}>&1; echo $n
+declare foo=$1

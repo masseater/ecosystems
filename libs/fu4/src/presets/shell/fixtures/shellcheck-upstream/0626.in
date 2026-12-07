@@ -1,1 +1,1 @@
-f() { local -r a=$(false); }
+grep foo > bar

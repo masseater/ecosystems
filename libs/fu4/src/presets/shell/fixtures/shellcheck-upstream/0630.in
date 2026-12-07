@@ -1,1 +1,1 @@
-f() { declare x=$(false); }
+var=`< file`

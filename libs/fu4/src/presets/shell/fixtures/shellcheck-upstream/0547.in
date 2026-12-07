@@ -1,1 +1,1 @@
-a='cow*.mp3'; echo "$a"
+exec -c -a foo jq '$__loc__'

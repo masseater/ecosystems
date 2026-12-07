@@ -8,6 +8,7 @@ import { findingAt, report } from "./finding.ts";
 import type { State } from "./finding.ts";
 import { INTERNAL_VARIABLES } from "./internal-variables.ts";
 import { ancestors, keywordOf, parentOf, sameNode } from "./node.ts";
+import { hasAllexport } from "./options.ts";
 import { commandWrites, descriptorOf } from "./writes.ts";
 
 const NAMED = new Set(["variable_assignment", "subscript"]);
@@ -193,5 +194,12 @@ export const checkTestUse =
     }
   };
 
-export const isReportedUnused = (name: string): boolean =>
+const isReportedUnused = (name: string): boolean =>
   !INTERNAL_VARIABLES.has(name) && !Str.startsWith("_")(name);
+
+export const unusedReported = (root: SyntaxNode): ((name: string) => boolean) => {
+  if (hasAllexport(root)) {
+    return () => false;
+  }
+  return isReportedUnused;
+};

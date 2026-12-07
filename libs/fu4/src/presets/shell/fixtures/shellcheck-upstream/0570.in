@@ -1,1 +1,1 @@
-a='foo bar'; echo {1,2,$a}
+foo=$3 env

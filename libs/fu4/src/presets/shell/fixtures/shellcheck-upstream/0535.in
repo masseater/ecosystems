@@ -1,1 +1,1 @@
-git '$a'
+busybox awk '{print $1}'

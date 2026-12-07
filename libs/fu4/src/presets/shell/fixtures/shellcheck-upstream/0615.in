@@ -1,1 +1,1 @@
-grep foo > bar
+f() { declare -x X; y=foo$X; echo $y; }

@@ -87,12 +87,10 @@ describe("github-env", () => {
 
 const wrapped = (line: string): string => `Write-Host '🦀'\n${line}\nWrite-Host done`;
 
-const spans = (
-  commands: readonly { readonly span: { readonly text: string } }[],
-): readonly string[] =>
+const spans = (commands: readonly { readonly text: string }[]): readonly string[] =>
   pipe(
     commands,
-    Arr.map((command) => command.span.text),
+    Arr.map((command) => command.text),
   );
 
 const pwshSpans =

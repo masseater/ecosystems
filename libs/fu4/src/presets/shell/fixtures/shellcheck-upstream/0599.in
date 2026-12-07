@@ -1,1 +1,1 @@
-declare -i s=0; s=$(f); echo $s
+x=0; (( x += 1 )); echo $x

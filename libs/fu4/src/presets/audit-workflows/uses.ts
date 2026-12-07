@@ -2,7 +2,7 @@ import { groupsOf } from "@r_masseater/node-repo/text";
 import { Match, Option, Predicate, Result, String as Str, pipe } from "effect";
 
 import type { RepositoryUses, Uses } from "#/presets/audit-workflows/common-model.ts";
-import type { RemoteUrl } from "#/presets/audit-workflows/pre-commit-model.ts";
+import type { RemoteTarget, RemoteUrl } from "#/presets/audit-workflows/pre-commit-model.ts";
 
 export type UsesPattern =
   | {
@@ -216,6 +216,32 @@ export const urlRef =
     const path = withoutGitSuffix(url.pathname);
     return { type: "url", slug: slugOf(path), gitRef };
   };
+
+const scpRef =
+  (host: string, path: string) =>
+  (gitRef: string): RepoRef => {
+    if (host !== "github.com") {
+      return { type: "url", slug: Option.none(), gitRef };
+    }
+    return { type: "url", slug: slugOf(`/${withoutGitSuffix(path)}`), gitRef };
+  };
+
+export const targetRef = (target: RemoteTarget): ((gitRef: string) => RepoRef) => {
+  if (target.type === "scp") {
+    return scpRef(target.host, target.path);
+  }
+  return urlRef(target.url);
+};
+
+export const targetText = (target: RemoteTarget): string => {
+  if (target.type === "url") {
+    return target.url.href;
+  }
+  if (target.type === "scp") {
+    return target.raw;
+  }
+  return target.path;
+};
 
 export const refGitRef = (ref: RepoRef): string => {
   if (ref.type === "uses") {

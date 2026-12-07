@@ -5,7 +5,7 @@ import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 
 import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
-import { firstNamed, parentOf, sameNode } from "./node.ts";
+import { firstNamed } from "./node.ts";
 
 const SINGLE = 1;
 const QUOTES = 2;
@@ -73,23 +73,6 @@ const checkUselessEcho = (state: State, command: Command): void => {
   }
 };
 
-const startsPipeline = (node: SyntaxNode): boolean =>
-  Option.exists(
-    parentOf(node),
-    (parent) => parent.type === "pipeline" && Option.exists(firstNamed(parent), sameNode(node)),
-  );
-
-const checkUselessCat = (state: State, command: Command): void => {
-  const only = pipe(
-    onlyArgument(command),
-    Option.filter(() => nameText(command) === "cat" && startsPipeline(command.node)),
-    Option.filter((node) => node.type === "word" && !Str.startsWith("-")(node.text)),
-  );
-  for (const node of Option.toArray(only)) {
-    report({ state, code: "uselessCat" })(node);
-  }
-};
-
 export const checkCommand =
   (state: State) =>
   (node: SyntaxNode): void => {
@@ -101,5 +84,4 @@ export const checkCommand =
     checkTrailingDot(state, command);
     checkSpacedAssignment(state, command);
     checkUselessEcho(state, command);
-    checkUselessCat(state, command);
   };

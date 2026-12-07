@@ -1,1 +1,1 @@
-a=foo\ bar; a=foo; rm $a
+runc exec ctr sh script -c 'echo $HOME'

@@ -1,6 +1,7 @@
 import { Array as Arr, Match, Option, pipe } from "effect";
 
 import type { LoE } from "#/presets/audit-workflows/common-model.ts";
+import { literalItems } from "#/presets/audit-workflows/common.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import type { Expansion, MatrixView } from "#/presets/audit-workflows/step.ts";
 import type { Matrix, MatrixRow, MatrixValue } from "#/presets/audit-workflows/workflow-model.ts";
@@ -54,13 +55,6 @@ const dimensionRow = (
     }),
   );
 
-const literalRows = (rows: LoE<readonly MatrixRow[]>): readonly MatrixRow[] => {
-  if (rows.type === "literal") {
-    return rows.value;
-  }
-  return [];
-};
-
 const literalMatrix = (inner: Matrix, location: SymbolicLocation): MatrixView => {
   if (inner.dimensions.type === "expr") {
     return {
@@ -73,7 +67,7 @@ const literalMatrix = (inner: Matrix, location: SymbolicLocation): MatrixView =>
   }
   const expanded = expand(dimensionRow(inner.dimensions.value), location);
   const excluded = pipe(
-    literalRows(inner.exclude),
+    literalItems(inner.exclude),
     Arr.flatMap((row) => expand(row, withKeys("exclude")(location))),
   );
   const kept = pipe(
@@ -87,7 +81,7 @@ const literalMatrix = (inner: Matrix, location: SymbolicLocation): MatrixView =>
     ),
   );
   const included = pipe(
-    literalRows(inner.include),
+    literalItems(inner.include),
     Arr.flatMap((row, index) => expand(row, withKeys("include", index)(location))),
   );
   return {

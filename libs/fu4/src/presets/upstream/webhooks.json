@@ -1,7 +1,18 @@
 {
-  "branch_protection_rule": ["created", "edited", "deleted"],
-  "check_run": ["created", "rerequested", "completed", "requested_action"],
-  "check_suite": ["completed"],
+  "branch_protection_rule": [
+    "created",
+    "edited",
+    "deleted"
+  ],
+  "check_run": [
+    "created",
+    "rerequested",
+    "completed",
+    "requested_action"
+  ],
+  "check_suite": [
+    "completed"
+  ],
   "create": [],
   "delete": [],
   "deployment": [],
@@ -21,11 +32,19 @@
     "answered",
     "unanswered"
   ],
-  "discussion_comment": ["created", "edited", "deleted"],
+  "discussion_comment": [
+    "created",
+    "edited",
+    "deleted"
+  ],
   "fork": [],
   "gollum": [],
   "image_version": [],
-  "issue_comment": ["created", "edited", "deleted"],
+  "issue_comment": [
+    "created",
+    "edited",
+    "deleted"
+  ],
   "issues": [
     "opened",
     "edited",
@@ -49,9 +68,21 @@
     "field_removed",
     "status_changed"
   ],
-  "label": ["created", "edited", "deleted"],
-  "merge_group": ["checks_requested"],
-  "milestone": ["created", "closed", "opened", "edited", "deleted"],
+  "label": [
+    "created",
+    "edited",
+    "deleted"
+  ],
+  "merge_group": [
+    "checks_requested"
+  ],
+  "milestone": [
+    "created",
+    "closed",
+    "opened",
+    "edited",
+    "deleted"
+  ],
   "page_build": [],
   "public": [],
   "pull_request": [
@@ -77,8 +108,16 @@
     "auto_merge_enabled",
     "auto_merge_disabled"
   ],
-  "pull_request_review": ["submitted", "edited", "dismissed"],
-  "pull_request_review_comment": ["created", "edited", "deleted"],
+  "pull_request_review": [
+    "submitted",
+    "edited",
+    "dismissed"
+  ],
+  "pull_request_review_comment": [
+    "created",
+    "edited",
+    "deleted"
+  ],
   "pull_request_target": [
     "assigned",
     "unassigned",
@@ -103,7 +142,10 @@
     "auto_merge_disabled"
   ],
   "push": [],
-  "registry_package": ["published", "updated"],
+  "registry_package": [
+    "published",
+    "updated"
+  ],
   "release": [
     "published",
     "unpublished",
@@ -116,8 +158,14 @@
   "repository_dispatch": "custom",
   "schedule": [],
   "status": [],
-  "watch": ["started"],
+  "watch": [
+    "started"
+  ],
   "workflow_call": [],
   "workflow_dispatch": [],
-  "workflow_run": ["completed", "requested", "in_progress"]
+  "workflow_run": [
+    "completed",
+    "requested",
+    "in_progress"
+  ]
 }

@@ -4,7 +4,7 @@ import type { SyntaxNode } from "#/config/index.ts";
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
 import { atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
-import { dialectOf, treeOf } from "#/presets/audit-workflows/script.ts";
+import { dialectOf, maskedTreeOf, originalOf, treeOf } from "#/presets/audit-workflows/script.ts";
 import type { Dialect, ScriptParser } from "#/presets/audit-workflows/script.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { hasEvent } from "#/presets/audit-workflows/workflow.ts";
@@ -29,11 +29,10 @@ const ECHOES = new Set(["echo", "printf"]);
 
 const matching =
   (pattern: RegExp) =>
-  (nodes: readonly SyntaxNode[]): readonly string[] =>
+  (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
     pipe(
       nodes,
-      Arr.map((node) => node.text),
-      Arr.filter((text) => pattern.test(text)),
+      Arr.filter((node) => pattern.test(node.text)),
     );
 
 const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
@@ -46,7 +45,7 @@ const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
   return [];
 };
 
-const bashDestinations = (nodes: readonly SyntaxNode[]): readonly string[] =>
+const bashDestinations = (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
   matching(BASH_DESTINATION)(pipe(nodes, Arr.flatMap(bashTargets)));
 
 const SINGLE = 1;
@@ -93,7 +92,7 @@ const isFlaggedCommand = (command: SyntaxNode): boolean =>
   fieldOf("name")(command).pipe(ofType("command_name"), Option.isSome) &&
   !isStaticEcho(command);
 
-const bashRedirects = (statement: SyntaxNode): readonly string[] =>
+const bashRedirects = (statement: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     statement.namedChildren,
     Arr.flatMap((command, index) => {
@@ -117,7 +116,7 @@ const namedMatching =
       Option.exists((name) => pattern.test(name.text)),
     );
 
-const bashTees = (pipeline: SyntaxNode): readonly string[] =>
+const bashTees = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     namedOfType("command")(pipeline),
     Arr.filter(namedMatching(TEE)),
@@ -144,7 +143,7 @@ const pwshArgument = (argument: SyntaxNode): readonly SyntaxNode[] =>
     }),
   );
 
-const pwshRedirects = (redirection: SyntaxNode): readonly string[] => {
+const pwshRedirects = (redirection: SyntaxNode): readonly SyntaxNode[] => {
   if (fieldOf("operator")(redirection).pipe(ofType("file_redirection_operator"), Option.isNone)) {
     return [];
   }
@@ -169,19 +168,19 @@ const pwshParameterArgument = (child: SyntaxNode): readonly SyntaxNode[] => {
 const pwshArguments = (command: SyntaxNode): readonly SyntaxNode[] =>
   pipe(command.namedChildren, Arr.flatMap(pwshParameterArgument), Arr.flatMap(pwshArgument));
 
-const pwshWriters = (pipeline: SyntaxNode): readonly string[] =>
+const pwshWriters = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     fieldsOf("elements")(pipeline),
     Arr.filter(namedMatching(PWSH_WRITER)),
     Arr.flatMap((command) => matching(PWSH_DESTINATION)(pwshArguments(command))),
   );
 
-const bashWrites = (root: SyntaxNode): readonly string[] => [
+const bashWrites = (root: SyntaxNode): readonly SyntaxNode[] => [
   ...Arr.flatMap(descendantsOfType("redirected_statement")(root), bashRedirects),
   ...Arr.flatMap(descendantsOfType("pipeline")(root), bashTees),
 ];
 
-const pwshWrites = (root: SyntaxNode): readonly string[] => [
+const pwshWrites = (root: SyntaxNode): readonly SyntaxNode[] => [
   ...Arr.flatMap(descendantsOfType("redirection")(root), pwshRedirects),
   ...Arr.flatMap(descendantsOfType("pipeline")(root), pwshWriters),
 ];
@@ -195,7 +194,10 @@ const cmdWrites = (run: string): readonly string[] =>
     ),
   );
 
-const TREE_WRITES = { bash: bashWrites, pwsh: pwshWrites } as const;
+const TREE_WRITES = {
+  bash: { tree: treeOf, writes: bashWrites },
+  pwsh: { tree: maskedTreeOf, writes: pwshWrites },
+} as const;
 
 export const environmentWrites =
   (parse: ScriptParser) =>
@@ -203,7 +205,12 @@ export const environmentWrites =
     if (dialect === "cmd") {
       return cmdWrites(run);
     }
-    return Arr.flatMap(Option.toArray(treeOf(parse)(dialect, run)), TREE_WRITES[dialect]);
+    const { tree, writes } = TREE_WRITES[dialect];
+    return pipe(
+      Option.toArray(tree(parse)(dialect, run)),
+      Arr.flatMap(writes),
+      Arr.map(originalOf(run)),
+    );
   };
 
 const check = (step: StepView, context: AuditContext): Drafts => {

@@ -143,7 +143,7 @@ export interface NormalJobModel {
   readonly steps: readonly RawStep[];
   readonly strategy: Option.Option<Strategy>;
   readonly container: Option.Option<Container>;
-  readonly services: readonly (readonly [string, Container])[];
+  readonly services: LoE<readonly (readonly [string, Container])[]>;
 }
 
 export type Secrets =

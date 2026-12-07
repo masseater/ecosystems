@@ -1,1 +1,1 @@
-var=$(< file)
+f() { s=$?; echo $s; }; f

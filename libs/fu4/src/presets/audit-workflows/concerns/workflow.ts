@@ -3,6 +3,7 @@ import {
   anonymousDefinition,
   cachePoisoning,
   concurrencyLimits,
+  dangerousCheckout,
   dangerousTriggers,
   excessivePermissions,
   misfeature,
@@ -11,6 +12,7 @@ import {
 } from "#/presets/audit-workflows/rules/index.ts";
 
 export const WORKFLOW: readonly Audit[] = [
+  dangerousCheckout,
   dangerousTriggers,
   cachePoisoning,
   selfHostedRunner,

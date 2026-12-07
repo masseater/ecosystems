@@ -1,1 +1,1 @@
-select foo in $bar; do true; done
+a=foo\ bar; a=foo; rm $a

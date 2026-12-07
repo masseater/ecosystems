@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/fu4",
-  "version": "0.6.8",
+  "version": "0.7.2",
   "description": "The engine of a GitHub Actions linter: Rust parses workflows and TypeScript rules from its presets subpath check them, configured from vite.config.ts.",
   "keywords": [
     "actionlint",
@@ -111,14 +111,14 @@
       "reason": "The fixtures and the rule tests follow actionlint 1.7.12."
     },
     "github:zizmorcore/zizmor": {
-      "reviewed": "1.32.0",
+      "reviewed": "1.33.1",
       "verdict": "adopted",
-      "reason": "The audits, the fixtures and the unit tests follow zizmor 1.32.0."
+      "reason": "The audits, the fixtures and the unit tests follow zizmor 1.33.1."
     },
     "github:koalaman/shellcheck": {
-      "reviewed": "0.9.0",
+      "reviewed": "0.12.0",
       "verdict": "adopted",
-      "reason": "The shellcheck checks follow the version that actionlint 1.7.12 runs, 0.9.0."
+      "reason": "The shellcheck checks and fixtures follow shellcheck 0.12.0 as actionlint runs it."
     }
   }
 }

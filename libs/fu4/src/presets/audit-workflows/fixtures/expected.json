@@ -576,6 +576,57 @@
   ]
  },
  {
+  "input": "anchors/steps-list-comment.yml",
+  "config": null,
+  "findings": [
+   {
+    "ident": "artipacked",
+    "line": 9,
+    "column": 9,
+    "annotation": "does not set persist-credentials: false",
+    "severity": "Medium",
+    "confidence": "Low",
+    "persona": "Regular"
+   },
+   {
+    "ident": "artipacked",
+    "line": 9,
+    "column": 9,
+    "annotation": "does not set persist-credentials: false",
+    "severity": "Medium",
+    "confidence": "Low",
+    "persona": "Regular"
+   },
+   {
+    "ident": "anonymous-definition",
+    "line": 5,
+    "column": 3,
+    "annotation": "this job",
+    "severity": "Informational",
+    "confidence": "High",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "anonymous-definition",
+    "line": 11,
+    "column": 3,
+    "annotation": "this job",
+    "severity": "Informational",
+    "confidence": "High",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "concurrency-limits",
+    "line": 2,
+    "column": 1,
+    "annotation": "workflow is missing concurrency setting",
+    "severity": "Low",
+    "confidence": "High",
+    "persona": "Pedantic"
+   }
+  ]
+ },
+ {
   "input": "anchors/trigger-block-alias.yml",
   "config": null,
   "findings": [
@@ -762,6 +813,15 @@
    {
     "ident": "archived-uses",
     "line": 2,
+    "column": 11,
+    "annotation": "repository is archived",
+    "severity": "Medium",
+    "confidence": "High",
+    "persona": "Regular"
+   },
+   {
+    "ident": "archived-uses",
+    "line": 7,
     "column": 11,
     "annotation": "repository is archived",
     "severity": "Medium",
@@ -1845,6 +1905,39 @@
     "severity": "Low",
     "confidence": "High",
     "persona": "Pedantic"
+   }
+  ]
+ },
+ {
+  "input": "dangerous-checkout.yml",
+  "config": null,
+  "findings": [
+   {
+    "ident": "unsafe-checkout",
+    "line": 20,
+    "column": 11,
+    "annotation": "enables unsafe checkouts here",
+    "severity": "High",
+    "confidence": "High",
+    "persona": "Regular"
+   },
+   {
+    "ident": "unsafe-checkout",
+    "line": 26,
+    "column": 11,
+    "annotation": "may enable unsafe checkouts here",
+    "severity": "High",
+    "confidence": "Low",
+    "persona": "Regular"
+   },
+   {
+    "ident": "unsafe-checkout",
+    "line": 30,
+    "column": 9,
+    "annotation": "may enable unsafe checkouts here",
+    "severity": "High",
+    "confidence": "Low",
+    "persona": "Regular"
    }
   ]
  },
@@ -3537,6 +3630,99 @@
   ]
  },
  {
+  "input": "models/issue-2578.yml",
+  "config": null,
+  "findings": [
+   {
+    "ident": "excessive-permissions",
+    "line": 1,
+    "column": 1,
+    "annotation": "default permissions used due to no permissions: block",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "excessive-permissions",
+    "line": 9,
+    "column": 3,
+    "annotation": "default permissions used due to no permissions: block",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "insecure-commands",
+    "line": 11,
+    "column": 5,
+    "annotation": "non-static environment may contain ACTIONS_ALLOW_UNSECURE_COMMANDS",
+    "severity": "High",
+    "confidence": "Low",
+    "persona": "Auditor"
+   },
+   {
+    "ident": "anonymous-definition",
+    "line": 9,
+    "column": 3,
+    "annotation": "this job",
+    "severity": "Informational",
+    "confidence": "High",
+    "persona": "Pedantic"
+   }
+  ]
+ },
+ {
+  "input": "models/null-inputs.yml",
+  "config": null,
+  "findings": [
+   {
+    "ident": "excessive-permissions",
+    "line": 1,
+    "column": 1,
+    "annotation": "default permissions used due to no permissions: block",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "excessive-permissions",
+    "line": 6,
+    "column": 3,
+    "annotation": "default permissions used due to no permissions: block",
+    "severity": "Medium",
+    "confidence": "Medium",
+    "persona": "Regular"
+   },
+   {
+    "ident": "anonymous-definition",
+    "line": 1,
+    "column": 1,
+    "annotation": "this workflow",
+    "severity": "Low",
+    "confidence": "High",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "anonymous-definition",
+    "line": 6,
+    "column": 3,
+    "annotation": "this job",
+    "severity": "Informational",
+    "confidence": "High",
+    "persona": "Pedantic"
+   },
+   {
+    "ident": "concurrency-limits",
+    "line": 1,
+    "column": 1,
+    "annotation": "workflow is missing concurrency setting",
+    "severity": "Low",
+    "confidence": "High",
+    "persona": "Pedantic"
+   }
+  ]
+ },
+ {
   "input": "neutral.yml",
   "config": null,
   "findings": []
@@ -3884,6 +4070,15 @@
     "annotation": "use of an expression for `with:` prevents analysis",
     "severity": "Informational",
     "confidence": "High",
+    "persona": "Regular"
+   },
+   {
+    "ident": "unsafe-checkout",
+    "line": 19,
+    "column": 9,
+    "annotation": "may enable unsafe checkouts here",
+    "severity": "High",
+    "confidence": "Low",
     "persona": "Regular"
    }
   ]
@@ -5826,6 +6021,11 @@
     "persona": "Regular"
    }
   ]
+ },
+ {
+  "input": "undocumented-permissions/issue-2523-repro.yml",
+  "config": null,
+  "findings": []
  },
  {
   "input": "undocumented-permissions/partially-documented.yml",

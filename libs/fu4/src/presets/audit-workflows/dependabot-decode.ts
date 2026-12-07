@@ -20,6 +20,7 @@ import {
 import type { Decoder, Fields } from "./decode.ts";
 
 const ECOSYSTEMS = [
+  "apm",
   "bazel",
   "bun",
   "bundler",
@@ -152,12 +153,12 @@ const branchName = struct((fields) => optional("separator")(string)(fields));
 const cooldown = struct((fields) =>
   Result.gen(function* decode() {
     const defaultDays = yield* optional("default-days")(unsigned)(fields);
-    yield* optional("semver-major-days")(unsigned)(fields);
-    yield* optional("semver-minor-days")(unsigned)(fields);
-    yield* optional("semver-patch-days")(unsigned)(fields);
+    const semverMajorDays = yield* optional("semver-major-days")(unsigned)(fields);
+    const semverMinorDays = yield* optional("semver-minor-days")(unsigned)(fields);
+    const semverPatchDays = yield* optional("semver-patch-days")(unsigned)(fields);
     yield* defaulted("include")(strings)(noStrings)(fields);
     yield* defaulted("exclude")(strings)(noStrings)(fields);
-    return { defaultDays };
+    return { defaultDays, semverMajorDays, semverMinorDays, semverPatchDays };
   }),
 );
 

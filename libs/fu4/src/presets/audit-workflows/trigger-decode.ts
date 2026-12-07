@@ -13,6 +13,7 @@ import { envValue } from "./common.ts";
 import {
   boolean,
   defaulted,
+  nullDefaulted,
   literal,
   map,
   nodeAt,
@@ -156,7 +157,7 @@ const dispatchInput = struct((fields) =>
 );
 
 const workflowDispatch: Decoder<WorkflowDispatchEvent> = struct((fields) =>
-  Result.map(defaulted("inputs")(record(dispatchInput))(() => new Map())(fields), (inputs) => ({
+  Result.map(nullDefaulted("inputs")(record(dispatchInput))(() => new Map())(fields), (inputs) => ({
     inputs,
   })),
 );

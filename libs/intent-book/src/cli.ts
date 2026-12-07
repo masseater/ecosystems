@@ -51,13 +51,19 @@ const command = Command.make(
       Flag.withDescription("Directory to write the site to"),
       Flag.withDefault("book"),
     ),
+    noLanding: Flag.Boolean("no-landing").pipe(
+      Flag.withDescription(
+        "Do not write index.html at the root, for a site that is copied into another site",
+      ),
+      Flag.withDefault(false),
+    ),
   },
   (input) =>
     build({
       directories: input.directories,
       out: input.out,
       base: "/",
-      landing: true,
+      landing: !input.noLanding,
     }),
 );
 

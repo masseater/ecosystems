@@ -7,7 +7,7 @@ import type { StepView } from "#/presets/audit-workflows/step.ts";
 
 import { annotated, primary, withinText, withKeys } from "./location.ts";
 import { repoLocation, repoLocationWithGrip } from "./pre-commit.ts";
-import { urlRef, usesRef } from "./uses.ts";
+import { targetRef, targetText, usesRef } from "./uses.ts";
 import type { RepoRef } from "./uses.ts";
 import { jobLocation, jobLocationWithGrip } from "./workflow.ts";
 
@@ -114,6 +114,11 @@ export const repoTargetCheck =
       location: repoLocation(repo),
       grip: repoLocationWithGrip(repo),
     };
-    const written = { key: "repo", text: model.url.href, raw: model.rev, repo: model.repo };
-    return check(targetOf(place)(written, urlRef(model.url)(model.rev)), context);
+    const written = {
+      key: "repo",
+      text: targetText(model.target),
+      raw: model.rev,
+      repo: model.repo,
+    };
+    return check(targetOf(place)(written, targetRef(model.target)(model.rev)), context);
   };
