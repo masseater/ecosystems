@@ -13,6 +13,7 @@ import { PREREQUISITES, isSkillUrl } from "#/skill/index.ts";
 import type { Finding } from "./finding.ts";
 
 const NONE: readonly Finding[] = [];
+const TITLE_LEVEL = 1;
 
 interface FixedSection {
   readonly title: string;
@@ -38,7 +39,12 @@ const resembles = (heading: Heading, section: FixedSection): boolean => {
 const checkHeading = (heading: Heading): readonly Finding[] =>
   pipe(
     SECTIONS,
-    Arr.findFirst((section) => resembles(heading, section) && !isTitled(heading, section.title)),
+    Arr.findFirst(
+      (section) =>
+        heading.level > TITLE_LEVEL &&
+        resembles(heading, section) &&
+        !isTitled(heading, section.title),
+    ),
     Option.match({
       onNone: () => NONE,
       onSome: (section) => [

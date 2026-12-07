@@ -3,6 +3,7 @@ import type { Report } from "@r_masseater/y8/rules";
 /** @internal */
 export type RuleId =
   | "frontmatter"
+  | "document-frontmatter"
   | "name-matches-directory"
   | "reference-form"
   | "reference-target"

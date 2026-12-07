@@ -1,4 +1,4 @@
-export { FrontmatterSchema } from "./frontmatter.ts";
+export { DocumentFrontmatterSchema, FrontmatterSchema } from "./frontmatter.ts";
 export { linksOf } from "./links.ts";
 export { readSkillDocuments } from "./read-repository.ts";
 export type { SkillDocumentFile } from "./read-repository.ts";

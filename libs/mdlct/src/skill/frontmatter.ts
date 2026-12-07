@@ -16,6 +16,14 @@ const Description = Schema.String.check(
 
 const AllowedTools = Schema.Union([Schema.String, Schema.Array(Schema.String)]);
 
+const Metadata = Schema.Struct({ keywords: Schema.String.check(Schema.isNonEmpty()) });
+
+/** @internal */
+export const DocumentFrontmatterSchema = Schema.Struct({
+  description: Description,
+  metadata: Schema.optionalKey(Metadata),
+});
+
 /** @internal */
 export const FrontmatterSchema = Schema.Struct({
   name: SkillName,
