@@ -4,5 +4,9 @@
   { "rule": "mdlct/unpinned-url", "file": "skills/broken/SKILL.md", "line": 10 },
   { "rule": "mdlct/unpinned-url", "file": "skills/broken/SKILL.md", "line": 11 },
   { "rule": "mdlct/unarchived-url", "file": "skills/broken/SKILL.md", "line": 12 },
-  { "rule": "mdlct/unpinned-url", "file": "skills/broken/SKILL.md", "line": 14 }
+  { "rule": "mdlct/unpinned-url", "file": "skills/broken/SKILL.md", "line": 14 },
+  { "rule": "mdlct/absolute-path", "file": "skills/broken/references/notes.md", "line": 3 },
+  { "rule": "mdlct/unpinned-url", "file": "skills/broken/references/notes.md", "line": 4 },
+  { "rule": "mdlct/unarchived-url", "file": "skills/broken/references/notes.md", "line": 5 },
+  { "rule": "docs/link-target-exists", "file": "skills/broken/references/notes.md", "line": 6 }
 ]

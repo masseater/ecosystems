@@ -4,10 +4,10 @@ import type { HttpClient } from "effect/http";
 import {
   linksOf,
   needsArchive,
-  readRepository,
   readSkillDocument,
+  readSkillDocuments,
 } from "#/entities/skill/index.ts";
-import type { SkillFile } from "#/entities/skill/index.ts";
+import type { SkillDocumentFile } from "#/entities/skill/index.ts";
 
 import { withSnapshots } from "./rewrite.ts";
 
@@ -24,7 +24,7 @@ export type SnapshotOf = (
   url: string,
 ) => Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient>;
 
-const unarchivedIn = (skill: SkillFile): readonly string[] =>
+const unarchivedIn = (skill: SkillDocumentFile): readonly string[] =>
   pipe(
     linksOf(readSkillDocument(skill.text)),
     Arr.map((target) => target.url),
@@ -33,7 +33,7 @@ const unarchivedIn = (skill: SkillFile): readonly string[] =>
 
 const rewrite = Effect.fn("rewrite")(function* rewrite(
   root: string,
-  skill: SkillFile,
+  skill: SkillDocumentFile,
   snapshots: ReadonlyMap<string, string>,
 ) {
   const fs = yield* FileSystem.FileSystem;
@@ -49,7 +49,7 @@ export const archiveRepository = Effect.fn("archiveRepository")(function* archiv
   snapshotOf: SnapshotOf,
   root: string,
 ) {
-  const { skills } = yield* readRepository(root);
+  const skills = yield* readSkillDocuments(root);
   const urls = pipe(skills, Arr.flatMap(unarchivedIn), Arr.dedupe);
   const found = yield* Effect.forEach(
     urls,
