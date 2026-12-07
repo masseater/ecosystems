@@ -1,1 +1,1 @@
-echo '``'
+git filter-branch 'test $GIT_COMMIT'

@@ -1,1 +1,1 @@
-f() { s=$?; echo $s; }; f
+s='a b'; f() { s=1; }; f; echo $s

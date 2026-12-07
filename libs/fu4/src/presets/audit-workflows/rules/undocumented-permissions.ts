@@ -41,6 +41,7 @@ const check = (
   const base = primary(location);
   const undocumented = pipe(
     [...permissions.permissions],
+    Arr.filter(([, permission]) => permission !== "none"),
     Arr.filter(([name, permission]) => !(name === "contents" && permission === "read")),
     Arr.map(([name]) => withKeys("permissions", name)(base)),
     Arr.filter((each) => !documented(document)(each)),

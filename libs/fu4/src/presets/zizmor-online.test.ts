@@ -229,3 +229,42 @@ test(
     }),
   ),
 );
+
+const LOCKFILE = ".github/workflows/actions.lock";
+
+const lockedRoot = FileSystem.FileSystem.pipe(
+  Effect.flatMap((fileSystem) =>
+    tempRoot.pipe(
+      Effect.tap((root) =>
+        fileSystem.makeDirectory(`${root}/.github/workflows`, { recursive: true }),
+      ),
+      Effect.tap((root) =>
+        fileSystem.writeFileString(
+          `${root}/${LOCKFILE}`,
+          "workflows:\n  '.github/workflows/ci.yml': []\n",
+        ),
+      ),
+    ),
+  ),
+);
+
+test(
+  "skips the ref and commit checks of a workflow that the lockfile covers",
+  inServices(
+    Effect.gen(function* locked() {
+      const root = yield* lockedRoot;
+      const server = serverOf({
+        ...checkoutRefs([[BRANCH_HEAD, "refs/heads/v4"]]),
+        [`GET github.com/actions/checkout/branch_commits/${ORPHAN}`]: json({
+          branches: [],
+          tags: [],
+        }),
+      });
+      const confused = yield* linted(root)({ uses: "actions/checkout@v4", server });
+      const impostor = yield* linted(root)({ uses: `actions/checkout@${ORPHAN}`, server });
+
+      expect(rules(confused)).not.toContain("zizmor/ref-confusion");
+      expect(rules(impostor)).not.toContain("zizmor/impostor-commit");
+    }),
+  ),
+);

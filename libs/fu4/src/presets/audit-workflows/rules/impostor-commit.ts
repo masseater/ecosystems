@@ -5,6 +5,7 @@ import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/f
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { isImpostor } from "#/presets/audit-workflows/impostor.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
+import { unlessLocked } from "#/presets/audit-workflows/lock.ts";
 import { draftsIf, onlineCheck } from "#/presets/audit-workflows/online.ts";
 import {
   repoTargetCheck,
@@ -46,7 +47,7 @@ const step = stepTargetCheck(check);
 
 export const impostorCommit: Audit = {
   ...meta,
-  step,
+  step: unlessLocked(step),
   compositeStep: step,
   reusableJob: reusableTargetCheck(check),
   preCommitRepo: repoTargetCheck(check),

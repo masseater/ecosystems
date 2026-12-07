@@ -2,6 +2,7 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import { dockerLocation } from "#/presets/audit-workflows/action.ts";
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { literalItems } from "#/presets/audit-workflows/common.ts";
 import { at, confidence, finding, persona, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
 import type { MatrixView } from "#/presets/audit-workflows/step.ts";
@@ -51,7 +52,7 @@ export const unpinnedImages: Audit = {
       }),
     );
     const services = pipe(
-      job.model.services,
+      literalItems(job.model.services),
       Arr.flatMap(([service, each]) => {
         if (each.type === "container") {
           return [[each.image, withKeys("services", service, "image")(base)] as const];

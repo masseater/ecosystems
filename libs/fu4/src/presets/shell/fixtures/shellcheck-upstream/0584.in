@@ -1,1 +1,1 @@
-exec $1 --flags
+exec {n}>&1; echo $n

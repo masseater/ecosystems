@@ -1,1 +1,1 @@
-wait -zzx -p foo; echo $foo
+echo "`echo \"$1\"`"

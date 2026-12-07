@@ -1,1 +1,1 @@
-f() { typeset -g x=$(false); }
+var=$(< file)

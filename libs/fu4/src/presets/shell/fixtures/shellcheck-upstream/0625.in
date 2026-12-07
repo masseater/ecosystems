@@ -1,1 +1,1 @@
-declare a; a=$(false)
+grep foo | > bar

@@ -1,1 +1,1 @@
-eval 'echo $1'
+find . -exec awk '{print $1}' {} \;

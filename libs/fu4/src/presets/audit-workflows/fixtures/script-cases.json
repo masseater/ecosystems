@@ -315,6 +315,14 @@
       true
     ],
     [
+      "echo \"${{ env.VALUE }}\" >> $env:GITHUB_ENV",
+      true
+    ],
+    [
+      "Out-File \"${{ '$env:GITHUB_ENV' }}\"",
+      false
+    ],
+    [
       "foo >> <# destination #> $env:GITHUB_ENV",
       true
     ],
@@ -800,6 +808,10 @@
     ],
     [
       "cargo publish > publish.log --dry-run",
+      false
+    ],
+    [
+      "cargo publish --token \"${{ secrets.TOKEN }}\" --dry-run",
       false
     ],
     [
@@ -1661,6 +1673,18 @@
     ],
     [
       "npm 'install lodash'",
+      false
+    ],
+    [
+      "npm install \"${{ env.PACKAGE }}\"",
+      true
+    ],
+    [
+      "npm install ${{\n env.PACKAGE || '🦀'\n}}",
+      true
+    ],
+    [
+      "npm ${{ env.COMMAND }} lodash",
       false
     ]
   ]

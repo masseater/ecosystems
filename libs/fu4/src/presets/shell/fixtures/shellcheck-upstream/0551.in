@@ -1,1 +1,1 @@
-a=foo$(lol); echo $a
+runc exec ctr sh -c 'echo $HOME' 'echo $HOME'

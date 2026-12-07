@@ -1,1 +1,1 @@
-readonly a="`false`"
+> file | grep foo

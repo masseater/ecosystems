@@ -1,1 +1,1 @@
-arg=$#; echo $arg
+a='a    b'; cat <<< $a

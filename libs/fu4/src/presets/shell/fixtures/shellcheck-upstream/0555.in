@@ -1,1 +1,1 @@
-rm ${10//foo/bar}
+chroot /mnt /bin/ksh93 -c 'echo $HOME'

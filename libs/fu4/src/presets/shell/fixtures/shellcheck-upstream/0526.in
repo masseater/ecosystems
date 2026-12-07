@@ -1,1 +1,1 @@
-PS1='$PWD \$ '
+sed -n -e '/foo/h; ${ g; }'

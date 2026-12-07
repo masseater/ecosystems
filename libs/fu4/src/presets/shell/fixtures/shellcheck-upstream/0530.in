@@ -1,1 +1,1 @@
-sed '${/lol/d}'
+find . -exec echo '$1' {} +
