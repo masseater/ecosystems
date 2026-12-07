@@ -2,22 +2,20 @@
 name: check-japanese-writing
 description: >
   Use when enabling @r_masseater/textlint-rule-preset-ja in textlint, or when fixing Japanese text it
-  reports: yomiyasu findings on hard-to-read Japanese written by AI, no-taigendome findings on
-  sentences that end in a noun after a comma, and no-ni-aru-file findings on 「〜は [file] にある」. Covers turning a rule off and disabling it for one
-  passage.
+  reports: no-taigendome findings on sentences that end in a noun after a comma, and no-ni-aru-file
+  findings on 「〜は [file] にある」. Covers turning a rule off and disabling it for one passage.
 ---
 
 # check-japanese-writing
 
-The preset holds three textlint rules for masseater's Japanese writing.
+The preset holds two textlint rules for masseater's Japanese writing.
 
 | Rule             | Reports                                                                                                                                                                                                                            |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yomiyasu`       | Japanese that AI tends to write and people find hard to read, ported from yomiyasu                                                                                                                                                 |
 | `no-taigendome`  | A sentence that ends in a noun after a comma, such as 「ボトルネック、人のやり取り」. A quotation in 「」 or a work title in 『』 counts as one noun. In JSX it also reports a comma right after a short topic, such as 「人は、」 |
 | `no-ni-aru-file` | A sentence that says where a topic is written with 「にある」 after a file, such as `詳細は foo.md にある`. A sentence whose subject is the file itself, such as `foo.ts の定義は bar.ts にある`, is not reported                  |
 
-All three are on when the preset is enabled.
+Both are on when the preset is enabled.
 
 ## Setup
 
@@ -58,8 +56,5 @@ Quoted text that must stay as written.
 
 - `no-taigendome`: rewrite the passage as a sentence with a subject and a predicate. 「ボトルネック、人のやり取り」 becomes 「ボトルネックは人のやり取りだった」.
 - `no-ni-aru-file`: say what the file does with a verb. `詳細は foo.md にある` becomes `詳細は foo.md に書いてある` or `詳細は foo.md を読む`.
-- `yomiyasu`: the message names the pattern. Rewrite the sentence so it keeps its meaning and conditions without that pattern.
-
-In a README, `yomiyasu` skips the check on long lists, because a manual is often a list.
 
 This skill describes [`src/index.ts`](../../src/index.ts) and [`src`](../../src/index.ts).

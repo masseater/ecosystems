@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src", "upstream", "*.ts"],
+  "include": ["src", "*.ts"],
   "compilerOptions": {
     "types": ["@r_masseater/msch/vite"],
     "resolveJsonModule": true

@@ -89,11 +89,6 @@ export default defineConfig({
       commit: "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
       skills: ["elysiajs"],
     },
-    "nanaism/yomiyasu": {
-      commit: "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
-      root: "skills",
-      skills: ["yomiyasu"],
-    },
     "philtzjp/skills": {
       commit: "996c255918e69d657641e17bfc08a1262e66ba88",
       root: ".agents/skills",
