@@ -13,6 +13,7 @@ members = [
   "libs/fu4/native/node",
   "libs/wism/native/core",
   "libs/wism/native/node",
+  "libs/veltrion/native/cli",
 ]
 
 [workspace.package]

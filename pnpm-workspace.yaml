@@ -247,6 +247,8 @@ permissions:
     skills: true
   "@r_masseater/textlint-rule-preset-ja":
     skills: true
+  "@r_masseater/veltrion":
+    skills: true
   "@r_masseater/vite-plus-adopt":
     skills: true
   "@r_masseater/web-vitals-flow":
