@@ -31,13 +31,15 @@ const insideSkill =
 const message = (target: string, skill: PluginSkill): string =>
   `links ${target}, a file of the skill ${skill.name}. Point to another skill as <skill:${skill.plugin}#${skill.name}> and let that skill's own document route the reader.`;
 
+interface Source {
+  readonly files: typeof RepositoryFiles.Service;
+  readonly file: string;
+  readonly owner: PluginSkill;
+  readonly skills: readonly PluginSkill[];
+}
+
 const reachedBy =
-  (
-    files: typeof RepositoryFiles.Service,
-    file: string,
-    owner: PluginSkill,
-    skills: readonly PluginSkill[],
-  ) =>
+  ({ files, file, owner, skills }: Source) =>
   (target: string): Option.Option<Problem> => {
     const resolved = files.resolve(file, PARENT, target);
     const reached = Arr.findFirst(skills, insideSkill(resolved));
@@ -55,7 +57,7 @@ const linkProblems = Effect.fn("linkProblems")(function* linkProblems(
 ) {
   const files = yield* RepositoryFiles;
   const text = yield* files.readFile(file);
-  const reached = reachedBy(files, file, owner, skills);
+  const reached = reachedBy({ files, file, owner, skills });
   return pipe(
     text,
     Option.getOrElse(() => ""),
