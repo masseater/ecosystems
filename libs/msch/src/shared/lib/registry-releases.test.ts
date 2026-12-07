@@ -44,6 +44,18 @@ layer(Layer.empty)("registry release of an npm package", (it) => {
     }),
   );
 
+  it.effect("still fails when the registry is unavailable", () =>
+    Effect.gen(function* unavailable() {
+      const outcome = yield* Effect.exit(
+        releaseFrom(() => new Response("", { status: UNAVAILABLE })),
+      );
+
+      expect(Exit.isFailure(outcome)).toBe(true);
+    }),
+  );
+});
+
+layer(Layer.empty)("prereleases of an npm package", (it) => {
   it.effect("leaves out prereleases that no dist-tag points at, such as test builds", () =>
     Effect.gen(function* prereleases() {
       const release = yield* releaseFrom(() =>
@@ -62,16 +74,6 @@ layer(Layer.empty)("registry release of an npm package", (it) => {
       );
 
       expect(release.versions).toStrictEqual(["1.9.0", "2.0.0-beta.72", "2.0.0-beta.88"]);
-    }),
-  );
-
-  it.effect("still fails when the registry is unavailable", () =>
-    Effect.gen(function* unavailable() {
-      const outcome = yield* Effect.exit(
-        releaseFrom(() => new Response("", { status: UNAVAILABLE })),
-      );
-
-      expect(Exit.isFailure(outcome)).toBe(true);
     }),
   );
 });
