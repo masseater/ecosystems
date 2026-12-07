@@ -144,25 +144,10 @@
     "@vitest/browser-playwright": {
       "optional": true
     },
-    "class-variance-authority": {
-      "optional": true
-    },
-    "clsx": {
-      "optional": true
-    },
     "dejavu-fonts-ttf": {
       "optional": true
     },
     "playwright": {
-      "optional": true
-    },
-    "radix-ui": {
-      "optional": true
-    },
-    "react": {
-      "optional": true
-    },
-    "tailwind-merge": {
       "optional": true
     },
     "tailwindcss": {

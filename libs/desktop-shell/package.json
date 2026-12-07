@@ -58,6 +58,7 @@
   },
   "devDependencies": {
     "@effect/atom-react": "catalog:stack",
+    "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@opentelemetry/browser-instrumentation": "catalog:",
     "@opentelemetry/browser-sdk": "catalog:",
@@ -73,9 +74,12 @@
     "@types/react": "catalog:",
     "@types/youtube": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "dejavu-fonts-ttf": "catalog:",
     "effect": "catalog:stack",
     "lucide-react": "catalog:",
     "niconico-embed-player": "catalog:",
+    "playwright": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",
     "typescript": "catalog:stack",
@@ -83,6 +87,7 @@
   },
   "peerDependencies": {
     "@effect/atom-react": ">=4.1.7",
+    "@effect/platform-node": ">=4.1.5",
     "@opentelemetry/browser-instrumentation": ">=0.12.1",
     "@opentelemetry/browser-sdk": ">=0.9.1",
     "@opentelemetry/exporter-logs-otlp-http": ">=0.301.2",
@@ -94,14 +99,20 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/api": "^2.13.0",
     "@vitejs/plugin-react": ">=6.3.0",
+    "@vitest/browser-playwright": ">=5.1.1",
+    "dejavu-fonts-ttf": ">=2.37.3",
     "effect": "^4.1.0",
     "lucide-react": ">=1.83.0",
     "niconico-embed-player": ">=0.1.2",
+    "playwright": ">=1.65.1",
     "react": "^19.3.1",
     "vite-plus": "^1.8.0"
   },
   "peerDependenciesMeta": {
     "@effect/atom-react": {
+      "optional": true
+    },
+    "@effect/platform-node": {
       "optional": true
     },
     "@opentelemetry/browser-instrumentation": {
@@ -131,10 +142,19 @@
     "@vitejs/plugin-react": {
       "optional": true
     },
+    "@vitest/browser-playwright": {
+      "optional": true
+    },
+    "dejavu-fonts-ttf": {
+      "optional": true
+    },
     "lucide-react": {
       "optional": true
     },
     "niconico-embed-player": {
+      "optional": true
+    },
+    "playwright": {
       "optional": true
     },
     "react": {
