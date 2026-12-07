@@ -4,8 +4,6 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { RepositoryFiles } from "#/shared/lib/repository-files.ts";
 
 const ATTEMPTS = 3;
-/** @internal */
-export const STEP_TIMEOUT = "30 minutes";
 
 const taggedError = Schema.TaggedError;
 
@@ -32,16 +30,6 @@ export interface Step<Answer> {
   readonly verify: (answer: Answer) => Effect.Effect<Answer, string, RepositoryFiles>;
 }
 
-interface Rejection {
-  readonly reason: string;
-  readonly final: boolean;
-}
-
-const retryable = (reason: string): Rejection => ({ reason, final: false });
-
-const overdue = (): Effect.Effect<never, Rejection> =>
-  Effect.fail({ reason: `the agent did not answer within ${STEP_TIMEOUT}`, final: true });
-
 const retryNote = (failures: readonly string[]): string =>
   pipe(
     Arr.last(failures),
@@ -55,24 +43,17 @@ const retryNote = (failures: readonly string[]): string =>
 const attempt = <Answer>(
   setup: StepSetup,
   { step, failures }: { readonly step: Step<Answer>; readonly failures: readonly string[] },
-): Effect.Effect<Answer, Rejection, RepositoryFiles> =>
+): Effect.Effect<Answer, string, RepositoryFiles> =>
   Effect.gen(function* attempting() {
-    const output = yield* setup
-      .query({
-        ...step.request,
-        prompt: `${step.request.prompt}${retryNote(failures)}`,
-        schema: Schema.toJsonSchemaDocument(step.answer).schema,
-      })
-      .pipe(
-        Effect.mapError(retryable),
-        Effect.timeoutOrElse({ duration: STEP_TIMEOUT, orElse: overdue }),
-      );
+    const output = yield* setup.query({
+      ...step.request,
+      prompt: `${step.request.prompt}${retryNote(failures)}`,
+      schema: Schema.toJsonSchemaDocument(step.answer).schema,
+    });
     const answer = yield* Schema.decodeUnknownEffect(step.answer)(output).pipe(
-      Effect.mapError((issue) =>
-        retryable(`the answer does not match the schema: ${issue.message}`),
-      ),
+      Effect.mapError((issue) => `the answer does not match the schema: ${issue.message}`),
     );
-    return yield* step.verify(answer).pipe(Effect.mapError(retryable));
+    return yield* step.verify(answer);
   });
 
 interface Attempted<Answer> {
@@ -90,9 +71,9 @@ const attempts = <Answer>(
     Effect.matchEffect(attempt(setup, { step, failures }), {
       onSuccess: (answer) =>
         Effect.succeed<Attempted<Answer>>({ answer: Option.some(answer), failures }),
-      onFailure: ({ reason, final }) => {
-        const failed = [...failures, reason];
-        if (final || failed.length >= ATTEMPTS) {
+      onFailure: (error) => {
+        const failed = [...failures, error];
+        if (failed.length >= ATTEMPTS) {
           return Effect.succeed<Attempted<Answer>>({ answer: Option.none(), failures: failed });
         }
         return loop(failed);
