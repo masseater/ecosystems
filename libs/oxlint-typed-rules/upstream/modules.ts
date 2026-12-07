@@ -34,7 +34,7 @@ const react = upstreamModules({
   load: (payload) => {
     const [plugin, rule] = pairOf(payload);
     return moduleSource(
-      pluginImport("src/app/react.ts"),
+      pluginImport("src/react.ts"),
       `export const RULE_NAME = ${toJson(rule)};`,
       `export default plugin.rules[${toJson(`${plugin}-${rule}`)}];`,
     );
@@ -75,7 +75,7 @@ const tanstack = upstreamModules({
     if (payload === PARSER) return 'export const meta = { name: "oxc" };';
     const [plugin, rule] = pairOf(payload);
     return moduleSource(
-      pluginImport(`src/app/tanstack-${plugin}.ts`),
+      pluginImport(`src/tanstack-${plugin}.ts`),
       `export * from ${toJson(tanstackSource(plugin, `rules/${rule}/${rule}.rule`))};`,
       `export const name = ${toJson(rule)};`,
       `export const rule = plugin.rules[${toJson(rule)}];`,
@@ -97,7 +97,7 @@ const drizzle = upstreamModules({
       Option.flatMap(() => groupIn(DRIZZLE_RULE, "rule", id)),
       Option.map(virtual),
     ),
-  load: pluginRule("src/app/drizzle.ts"),
+  load: pluginRule("src/drizzle.ts"),
 });
 
 const REMOTION_TEST = /\/upstream\/remotion\/src\/tests\/[^/]+\.test\.ts$/u;
@@ -119,7 +119,7 @@ const remotion = upstreamModules({
         virtual(Option.getOrElse(Record.get(REMOTION_RULE_IDS, rule), () => rule)),
       ),
     ),
-  load: pluginRule("src/app/remotion.ts"),
+  load: pluginRule("src/remotion.ts"),
 });
 
 export const upstreamPlugins = [react, tanstack, drizzle, remotion] as const;
