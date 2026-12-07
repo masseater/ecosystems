@@ -1,0 +1,44 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Effect, FileSystem, Path } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
+
+const BUILD_TIMEOUT = 60_000;
+
+const builtSite = Effect.fn("builtSite")(function* builtSite(flags: readonly string[]) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const root = path.resolve(import.meta.dirname, "..");
+  const out = path.join(yield* fileSystem.makeTempDirectoryScoped(), "site");
+  yield* spawner.string(
+    ChildProcess.make("node", [
+      path.join(root, "bin/intent-book.ts"),
+      root,
+      "--out",
+      out,
+      ...flags,
+    ]),
+  );
+  return {
+    landing: yield* fileSystem.exists(path.join(out, "index.html")),
+    assets: yield* fileSystem.exists(path.join(out, "_intent-book/book.css")),
+  };
+});
+
+layer(nodeServices)("intent-book command", (it) => {
+  it.effect(
+    "writes a landing page by default and leaves it out with --no-landing",
+    () =>
+      Effect.gen(function* landing() {
+        const standalone = yield* builtSite([]);
+        const embedded = yield* builtSite(["--no-landing"]);
+
+        expect({ standalone, embedded }).toStrictEqual({
+          standalone: { landing: true, assets: true },
+          embedded: { landing: false, assets: true },
+        });
+      }).pipe(Effect.scoped),
+    BUILD_TIMEOUT,
+  );
+});
