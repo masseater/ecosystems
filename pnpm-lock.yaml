@@ -2286,6 +2286,37 @@ importers:
         specifier: catalog:stack
         version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
+  tools/doc-migrate:
+    dependencies:
+      '@effect/platform-node':
+        specifier: 'catalog:'
+        version: 4.2.0(effect@4.2.0)(redis@6.2.1(@opentelemetry/api@1.10.0))
+      '@effect/platform-node-shared':
+        specifier: 'catalog:'
+        version: 4.2.0(effect@4.2.0)
+      '@r_masseater/node-repo':
+        specifier: workspace:>=0.1.0
+        version: link:../../libs/node-repo
+      '@r_masseater/repo-kit':
+        specifier: workspace:*
+        version: link:../../libs/repo-kit
+      '@r_masseater/ya145':
+        specifier: workspace:*
+        version: link:../../libs/ya145
+      effect:
+        specifier: catalog:stack
+        version: 4.2.0
+      tsrs:
+        specifier: catalog:stack
+        version: 7.1.0-beta.tsrs9
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      vite-plus:
+        specifier: catalog:stack
+        version: 1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
+
   tools/lint-bench:
     dependencies:
       '@r_masseater/h56m':

@@ -8,6 +8,13 @@ import { Argument, Command } from "effect/cli";
 import { checkRepository } from "#/features/check-concepts/index.ts";
 import { TOOL_NAME } from "#/shared/lib/tool-name.ts";
 
+const failWhenAny = (problems: readonly unknown[]): Effect.Effect<void, string> => {
+  if (Arr.isReadonlyArrayNonEmpty(problems)) {
+    return Effect.fail(`${problems.length} problem(s) found`);
+  }
+  return Effect.void;
+};
+
 const check = Effect.fn("check")(function* check(directory: string) {
   const path = yield* Path.Path;
   const files = yield* RepositoryFiles;
@@ -18,9 +25,7 @@ const check = Effect.fn("check")(function* check(directory: string) {
     (problem) => Console.log(formatProblem((file) => files.relative(root, file))(problem)),
     { concurrency: 1, discard: true },
   );
-  return yield* Arr.isReadonlyArrayNonEmpty(problems)
-    ? Effect.fail(`${problems.length} problem(s) found`)
-    : Effect.void;
+  return yield* failWhenAny(problems);
 });
 
 const command = Command.make(
