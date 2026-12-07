@@ -18,7 +18,7 @@ test("reports zizmor findings at character columns, as zizmor prints them", () =
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const file = yield* path.fromFileUrl(new URL(import.meta.url));
-    const root = path.join(path.dirname(file), "features/audit-workflows/fixtures/inputs");
+    const root = path.join(path.dirname(file), "audit-workflows/fixtures/inputs");
     const text = yield* fileSystem.readFileString(path.join(root, INPUT));
     const found = yield* lintText({
       root,
