@@ -117,7 +117,7 @@ export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   ),
   "document-frontmatter": dialectRule(
     "document-frontmatter",
-    "The frontmatter of a document that a skill bundles holds only description and metadata.keywords",
+    "A use case has frontmatter with description and at most metadata.keywords, and a reference file has none",
   ),
   "name-matches-directory": dialectRule(
     "name-matches-directory",
