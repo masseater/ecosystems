@@ -4,7 +4,6 @@ import { Argument, Command, Flag } from "effect/cli";
 import { checkChangedCompat } from "./model/compat-changed.ts";
 import { writeCompatPlan } from "./model/compat-plan.ts";
 import { checkCompat } from "./model/compat.ts";
-import { checkConsumers } from "./model/consumers.ts";
 import { publishToNpm } from "./model/npm.ts";
 import { dispatchPending, planOf, writePlan } from "./model/plan.ts";
 import { publishRelease } from "./model/release.ts";
@@ -28,10 +27,6 @@ const release = Command.make("release", { directory }, (input) =>
 const compat = Command.make("compat", { directory }, (input) => checkCompat(input.directory)).pipe(
   Command.withDescription("Checks the packed workspace against what it says it supports"),
 );
-
-const consumers = Command.make("consumers", { directory }, (input) =>
-  checkConsumers([input.directory]),
-).pipe(Command.withDescription("Checks the repositories that use the workspace against its build"));
 
 const compatPlan = Command.make(
   "compat-plan",
@@ -68,14 +63,5 @@ const dispatch = Command.make(
 /** @internal */
 export const publishCommand = Command.make("publish").pipe(
   Command.withDescription("Plans and publishes a workspace to npm and GitHub Releases"),
-  Command.withSubcommands([
-    plan,
-    npm,
-    release,
-    compat,
-    consumers,
-    compatPlan,
-    compatChanged,
-    dispatch,
-  ]),
+  Command.withSubcommands([plan, npm, release, compat, compatPlan, compatChanged, dispatch]),
 );
