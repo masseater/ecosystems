@@ -49,6 +49,7 @@ export type ManifestFields = typeof ManifestFieldsSchema.Type;
 export const PluginManifestSchema = Schema.Struct({
   name: Schema.String,
   description: OptionalString,
+  version: OptionalString,
   ...manifestFields,
   hooks: OptionalString,
 });
