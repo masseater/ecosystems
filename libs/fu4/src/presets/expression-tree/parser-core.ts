@@ -4,10 +4,12 @@ import type { BinaryOp, Literal, Spanned, Expr } from "#/presets/expression-tree
 
 import type { Tok, Token } from "./lexer.ts";
 
+/** @hime5 fu4.expression-tree-parser.parse-error */
 export interface ParseError {
   readonly message: string;
 }
 
+/** @hime5 fu4.expression-tree-parser.cursor */
 export interface Cursor {
   readonly peek: (at: At) => Option.Option<Token>;
   readonly isAt: (at: At, tok: Tok) => boolean;
@@ -17,10 +19,12 @@ export interface Cursor {
   readonly stringValue: (token: Token) => string;
 }
 
+/** @hime5 fu4.expression-tree-parser.context */
 export interface Context extends Cursor {
   readonly expr: (at: At, minimum: number) => Parsed<Spanned>;
 }
 
+/** @hime5 fu4.expression-tree-parser.at */
 export interface At {
   readonly pos: number;
   readonly depth: number;

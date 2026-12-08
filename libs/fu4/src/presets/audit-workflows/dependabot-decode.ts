@@ -95,6 +95,7 @@ const noStrings = (): readonly string[] => [];
 
 const noEntries = <Value>(): ReadonlyMap<string, Value> => new Map();
 
+/** @hime5 fu4.dependabot-decode.counted */
 interface Counted {
   readonly value: number;
   readonly isInteger: boolean;
@@ -219,6 +220,7 @@ const validateUpdate = (fields: Fields): Result.Result<unknown, string> =>
     optional("exclude-paths")(strings)(fields),
   ]);
 
+/** @hime5 fu4.dependabot-decode.placement */
 interface Placement {
   readonly directory: Option.Option<string>;
   readonly directories: Option.Option<readonly string[]>;

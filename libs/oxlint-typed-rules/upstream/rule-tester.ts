@@ -4,17 +4,22 @@ import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
 
 import { distinct } from "./test-cases.ts";
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.test-case */
 type TestCase = OxlintRuleTester.ValidTestCase;
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.test-cases */
 export type TestCases = OxlintRuleTester.TestCases;
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.hook */
 export type Hook = (fn: () => void) => void;
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.upstream-parser-options */
 export interface UpstreamParserOptions {
   readonly ecmaFeatures?: Readonly<{ jsx?: boolean | undefined }> | undefined;
   readonly tsconfigRootDir?: string | undefined;
 }
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.upstream-config */
 export interface UpstreamConfig {
   readonly languageOptions?:
     | Readonly<{ parserOptions?: UpstreamParserOptions | undefined }>

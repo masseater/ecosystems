@@ -61,6 +61,7 @@ const verdictFor = (text: string): Verdict => {
   return { probability: CLEAN, cost: NO_COST, model: MODEL, inputTokens: NO_COST };
 };
 
+/** @hime5 injection-bisect.test.detect.recorded */
 interface Recorded {
   readonly detection: Detection;
   readonly asked: readonly string[];

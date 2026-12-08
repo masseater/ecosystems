@@ -12,6 +12,7 @@ export const NO_DURATIONS = `${PREFIX}none`;
 /** @hime5 ecosystems.durations.first-attempt */
 const FIRST_ATTEMPT = 1;
 
+/** @hime5 ecosystems.durations.run */
 export interface Run {
   readonly repository: string;
   readonly runId: string;
@@ -20,12 +21,14 @@ export interface Run {
 export const firstAttemptPath = ({ repository, runId }: Run): string =>
   `repos/${repository}/actions/runs/${runId}/attempts/${String(FIRST_ATTEMPT)}`;
 
+/** @hime5 ecosystems.durations.cache-entry */
 interface CacheEntry {
   readonly key: string;
   readonly ref: string;
   readonly createdAt: number;
 }
 
+/** @hime5 ecosystems.durations.choice */
 export interface Choice {
   readonly listed: unknown;
   readonly refs: ReadonlySet<string>;

@@ -30,6 +30,7 @@ const JSON_CONTENT_TYPE = "application/json";
 /** @hime5 workers-otel.http.protobuf-content-type */
 const PROTOBUF_CONTENT_TYPE = "application/x-protobuf";
 
+/** @hime5 workers-otel.http.encoding */
 interface Encoding {
   readonly decode: (
     endpoint: Endpoint,

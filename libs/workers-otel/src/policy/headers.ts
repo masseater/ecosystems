@@ -137,6 +137,7 @@ export const STATIC_PAGE_HEADERS = {
   }),
 } as const;
 
+/** @hime5 workers-otel.headers.page-sources */
 export interface PageSources {
   readonly image?: readonly string[];
   readonly frame?: readonly string[];

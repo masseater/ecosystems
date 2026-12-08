@@ -30,6 +30,7 @@ const UNSAFE_CHECKOUT = configurable("actions/checkout")(
   field("opt-in")("allow-unsafe-pr-checkout")({ type: "boolean" })(false),
 );
 
+/** @hime5 fu4.dangerous-checkout.placed */
 type Placed = readonly [
   Drafts[number]["confidence"],
   (location: SymbolicLocation) => SymbolicLocation,

@@ -40,6 +40,7 @@ const isDrumRack: From<AlsMidiTrack, boolean> = (track) =>
     Option.isSome,
   );
 
+/** @hime5 fumx.convert-als-timeline.track-notes */
 interface TrackNotes {
   readonly notes: readonly TimelineNote[];
   readonly offGrid: number;
@@ -75,6 +76,7 @@ const trackNotesOf: From<AlsMidiTrack, TrackNotes> = (track) => {
   };
 };
 
+/** @hime5 fumx.convert-als-timeline.part-read */
 interface PartRead {
   readonly part: Part;
   readonly offGrid: number;

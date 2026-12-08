@@ -10,6 +10,7 @@ import { notFound, redirect } from "@tanstack/router-core";
 import { Array as Arr, Effect, Option, Schema, String, pipe } from "effect";
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 
+/** @hime5 workers-otel.test.workers-tracing-fixture.env */
 interface Env {
   readonly CACHE: KVNamespace;
 }
@@ -104,6 +105,7 @@ const viaStart = (env: Env, request: Request): Effect.Effect<Response> =>
     }),
   ).pipe(Effect.map(({ response }) => response));
 
+/** @hime5 workers-otel.test.workers-tracing-fixture.route */
 type Route = (env: Env, request: Request) => Effect.Effect<Response>;
 
 const answerOf = (value: unknown): Response => {

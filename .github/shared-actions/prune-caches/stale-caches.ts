@@ -1,3 +1,4 @@
+/** @hime5 ecosystems.stale-caches.entry */
 export interface Entry {
   readonly key: string;
 }

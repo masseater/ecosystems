@@ -29,8 +29,10 @@ import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 import { sourceOf } from "./source.ts";
 
+/** @hime5 fumx.heads.items */
 export type Items = Compiled<readonly Item[]>;
 
+/** @hime5 fumx.heads.context */
 interface Context {
   readonly sounding: Sounding;
   readonly placed: Placed;
@@ -179,6 +181,7 @@ const wrongOf =
     problems: [problemAt(sounding)("head")(`${what}はこのトラックに書けません`)],
   });
 
+/** @hime5 fumx.heads.head-setting */
 export interface HeadSetting {
   readonly kind: LineKind;
   readonly placed: Placed;

@@ -14,6 +14,7 @@ export const styleRulesPluginOf = (rules: StyleRules): Plugin =>
     },
   });
 
+/** @hime5 fumx.preset.style-rules-preset */
 export type StyleRulesPreset = Readonly<{ plugin: string; rules: StyleRules }>;
 
 export const styleRules = ({ plugin, rules }: StyleRulesPreset): LintConfig => ({

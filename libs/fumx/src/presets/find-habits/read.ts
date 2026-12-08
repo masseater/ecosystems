@@ -14,6 +14,7 @@ export class UnreadableSong extends taggedError<
   { readonly brand: unique symbol }
 >()("UnreadableSong", { message: Schema.String }, { identifier: "UnreadableSong" }) {}
 
+/** @hime5 fumx.read.song-text */
 export interface SongText {
   readonly name: string;
   readonly text: string;

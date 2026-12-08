@@ -4,6 +4,7 @@ import { Match, Option, Predicate, Result, String as Str, pipe } from "effect";
 import type { RepositoryUses, Uses } from "#/presets/audit-workflows/common-model.ts";
 import type { RemoteTarget, RemoteUrl } from "#/presets/audit-workflows/pre-commit-model.ts";
 
+/** @hime5 fu4.uses.uses-pattern */
 export type UsesPattern =
   | {
       readonly type: "exact-with-ref";
@@ -23,12 +24,14 @@ export type UsesPattern =
   | { readonly type: "in-owner"; readonly owner: string }
   | { readonly type: "any" };
 
+/** @hime5 fu4.uses.slug */
 export interface Slug {
   readonly owner: string;
   readonly repo: string;
   readonly full: string;
 }
 
+/** @hime5 fu4.uses.repo-ref */
 export type RepoRef =
   | { readonly type: "uses"; readonly uses: RepositoryUses }
   | { readonly type: "url"; readonly slug: Option.Option<Slug>; readonly gitRef: string };

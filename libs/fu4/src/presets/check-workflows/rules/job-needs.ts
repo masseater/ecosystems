@@ -9,6 +9,7 @@ import { quote } from "#/presets/text/index.ts";
 import type { Job } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.check-job-needs.node */
 interface Node {
   readonly id: string;
   readonly needs: readonly string[];

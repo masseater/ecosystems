@@ -18,6 +18,7 @@ const FAILURE = 1;
 /** @hime5 workers-otel.test.vitest-otlp-semconv.fixture-timeout */
 const FIXTURE_TIMEOUT_MILLIS = 180_000;
 
+/** @hime5 workers-otel.test.vitest-otlp-semconv.run */
 interface Run {
   readonly exitCode: number;
   readonly output: string;

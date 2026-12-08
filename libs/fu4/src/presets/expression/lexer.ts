@@ -10,6 +10,7 @@ import { DIGITS, PUNCT, failedAt, finished, skipWhile, unexpected } from "./lexe
 import type { Lexed } from "./lexed.ts";
 import { lexNum } from "./number.ts";
 
+/** @hime5 fu4.lexer.pair */
 interface Pair {
   readonly second: string;
   readonly double: TokenKind;

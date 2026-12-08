@@ -2,12 +2,14 @@ import { Option, String as Str, pipe } from "effect";
 
 import type { Token, TokenKind } from "#/presets/expression/ast.ts";
 
+/** @hime5 fu4.cursor.cursor */
 export interface Cursor {
   readonly offset: number;
   readonly line: number;
   readonly column: number;
 }
 
+/** @hime5 fu4.cursor.scan */
 export interface Scan {
   readonly src: string;
   readonly start: Cursor;

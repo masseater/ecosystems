@@ -21,6 +21,7 @@ class BuildFailed extends taggedError<BuildFailed, { readonly brand: unique symb
   { message: Schema.String },
 ) {}
 
+/** @hime5 veltrion.build-native.mode */
 interface Mode {
   readonly cargoArgs: readonly string[];
   readonly profileDir: string;
@@ -45,6 +46,7 @@ const MODES = {
   },
 } as const satisfies Readonly<Record<string, Mode>>;
 
+/** @hime5 veltrion.build-native.native-build */
 export interface NativeBuild {
   readonly packageDir: string;
   readonly workspaceDir: string;

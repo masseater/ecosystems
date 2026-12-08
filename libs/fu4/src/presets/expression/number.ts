@@ -9,13 +9,16 @@ import type { Cursor, Scan } from "./cursor.ts";
 import { PUNCT, digitsFrom, finished, hexDigitsFrom, optionally, unexpected } from "./lexed.ts";
 import type { Lexed } from "./lexed.ts";
 
+/** @hime5 fu4.number.num */
 interface Num {
   readonly at: Cursor;
   readonly float: boolean;
 }
 
+/** @hime5 fu4.number.digits */
 type Digits = (at: Cursor) => Result.Result<Cursor, Lexed>;
 
+/** @hime5 fu4.number.float-part */
 interface FloatPart {
   readonly starts: (char: Option.Option<string>) => boolean;
   readonly digits: (scan: Scan) => Digits;

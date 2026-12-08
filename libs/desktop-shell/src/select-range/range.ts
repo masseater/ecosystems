@@ -3,10 +3,13 @@ import { Atom } from "effect/reactivity";
 
 import { openedAtom } from "#/media/index.ts";
 
+/** @hime5 desktop-shell.range.range */
 export type Range = Readonly<{ from: number; to: number }>;
 
+/** @hime5 desktop-shell.range.tone */
 export type Tone = "plain" | "warn" | "faint" | "guess" | "guess-warn";
 
+/** @hime5 desktop-shell.range.span */
 export type Span = Readonly<{ key: string; from: number; to: number; tone: Tone }>;
 
 /** @internal */

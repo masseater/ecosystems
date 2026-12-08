@@ -20,8 +20,10 @@ export type Theme = typeof ThemeSchema.Type;
 
 export type Format = typeof FormatSchema.Type;
 
+/** @hime5 tako.request.rendered */
 export type Rendered = Uint8Array;
 
+/** @hime5 tako.request.render-request */
 export interface RenderRequest {
   readonly file: string;
   readonly theme: Theme;

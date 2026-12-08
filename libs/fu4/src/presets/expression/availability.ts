@@ -3,6 +3,7 @@ import { Array as Arr, Order, Record as Rec, pipe } from "effect";
 
 import availability from "#/presets/upstream/availability.json" with { type: "json" };
 
+/** @hime5 fu4.expression-availability.availability */
 export interface Availability {
   readonly contexts: readonly string[];
   readonly functions: readonly string[];

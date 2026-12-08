@@ -11,6 +11,7 @@ import {
 
 import type { ReceiverAddress } from "#/telemetry/index.ts";
 
+/** @hime5 workers-otel.environment.environment */
 export type Environment = Readonly<Record<string, string | undefined>>;
 
 /** @hime5 workers-otel.environment.unset */

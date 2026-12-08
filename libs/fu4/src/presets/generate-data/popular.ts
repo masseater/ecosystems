@@ -68,6 +68,7 @@ const ActionYaml = Schema.Struct({
 
 const decodeAction = Schema.decodeUnknownEffect(ActionYaml);
 
+/** @hime5 fu4.generate-data.popular.popular-input */
 export interface PopularInput {
   readonly name: string;
   readonly required: boolean;
@@ -75,6 +76,7 @@ export interface PopularInput {
   readonly deprecationMessage: string;
 }
 
+/** @hime5 fu4.generate-data.popular.popular-action */
 export interface PopularAction {
   readonly name: string;
   readonly inputs: Readonly<Record<string, PopularInput>>;
@@ -84,11 +86,13 @@ export interface PopularAction {
   readonly using: string;
 }
 
+/** @hime5 fu4.generate-data.popular.popular-actions-type */
 export interface PopularActions {
   readonly actions: Readonly<Record<string, PopularAction>>;
   readonly outdated: readonly string[];
 }
 
+/** @hime5 fu4.generate-data.popular.fetched */
 interface Fetched {
   readonly spec: string;
   readonly action: PopularAction;

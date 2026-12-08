@@ -3,6 +3,7 @@ import type { Effect, Option } from "effect";
 
 export type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 
+/** @hime5 fu4.config-types.position */
 export interface Position {
   readonly line: number;
   readonly column: number;
@@ -37,6 +38,7 @@ export const YAML_STYLES = [
 
 export type YamlStyle = (typeof YAML_STYLES)[number];
 
+/** @hime5 fu4.config-types.yaml-node */
 export interface YamlNode {
   readonly id: number;
   readonly kind: YamlKind;
@@ -48,6 +50,7 @@ export interface YamlNode {
   readonly children: readonly YamlNode[];
 }
 
+/** @hime5 fu4.config-types.syntax-node */
 export interface SyntaxNode {
   readonly id: number;
   readonly type: string;
@@ -64,12 +67,14 @@ export interface SyntaxNode {
   readonly text: string;
 }
 
+/** @hime5 fu4.config-types.parse-error */
 export interface ParseError {
   readonly line: number;
   readonly column: number;
   readonly message: string;
 }
 
+/** @hime5 fu4.config-types.source */
 export interface Source {
   readonly text: string;
   readonly yaml: YamlNode | undefined;
@@ -102,6 +107,7 @@ export const SCRIPT_LANGUAGE = { bash: "bash", powershell: "powershell" } as con
 
 export type ScriptLanguage = (typeof SCRIPT_LANGUAGE)[keyof typeof SCRIPT_LANGUAGE];
 
+/** @hime5 fu4.config-types.report */
 export interface Report {
   readonly message: string;
   readonly line: number;
@@ -111,6 +117,7 @@ export interface Report {
   readonly rule?: string;
 }
 
+/** @hime5 fu4.config-types.project */
 export interface Project {
   readonly root: string;
   readonly exists: (path: string) => boolean;
@@ -118,6 +125,7 @@ export interface Project {
   readonly parse: (path: string) => Option.Option<Source>;
 }
 
+/** @hime5 fu4.config-types.rule-context */
 export interface RuleContext {
   readonly filename: string;
   readonly kind: InputKind;
@@ -129,6 +137,7 @@ export interface RuleContext {
   readonly report: (report: Report) => void;
 }
 
+/** @hime5 fu4.config-types.rule */
 export interface Rule {
   readonly meta: {
     readonly description: string;
@@ -138,15 +147,18 @@ export interface Rule {
   readonly check: (context: RuleContext) => void | Effect.Effect<void>;
 }
 
+/** @hime5 fu4.config-types.plugin */
 export interface Plugin {
   readonly rules: Readonly<Record<string, Rule>>;
 }
 
+/** @hime5 fu4.config-types.override */
 export interface Override {
   readonly files: readonly string[];
   readonly rules: Readonly<Record<string, RuleEntry>>;
 }
 
+/** @hime5 fu4.config-types.fu4-config */
 export interface Fu4Config {
   readonly extends?: readonly Fu4Config[];
   readonly plugins?: Readonly<Record<string, Plugin>>;
@@ -156,6 +168,7 @@ export interface Fu4Config {
   readonly ignores?: readonly string[];
 }
 
+/** @hime5 fu4.config-types.diagnostic */
 export interface Diagnostic {
   readonly path: string;
   readonly line: number;

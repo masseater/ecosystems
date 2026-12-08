@@ -30,6 +30,7 @@ const encoder = new TextEncoder();
 /** @hime5 injection-bisect.mbox.latin1 */
 const latin1 = new TextDecoder("latin1");
 
+/** @hime5 injection-bisect.mbox.message */
 interface Message {
   readonly html: readonly string[];
   readonly unreadable: readonly Unreadable[];

@@ -5,6 +5,7 @@ import type { Span } from "./parser.ts";
 /** @hime5 injection-bisect.region.merged-count */
 const MERGED = 1;
 
+/** @hime5 injection-bisect.region.region */
 export interface Region extends Span {
   readonly probability: number;
 }

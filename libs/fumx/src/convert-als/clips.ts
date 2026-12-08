@@ -7,6 +7,7 @@ import type { AlsClip } from "./live-set.ts";
 /** @hime5 fumx.clips.none */
 const NONE = 0;
 
+/** @hime5 fumx.clips.played-note */
 export interface PlayedNote {
   readonly beat: number;
   readonly length: number;
@@ -15,12 +16,14 @@ export interface PlayedNote {
   readonly release: number;
 }
 
+/** @hime5 fumx.clips.pass */
 interface Pass {
   readonly at: number;
   readonly from: number;
   readonly to: number;
 }
 
+/** @hime5 fumx.clips.source-note */
 interface SourceNote {
   readonly time: number;
   readonly end: number;

@@ -10,6 +10,7 @@ import { INSTALL_DEPS_FILE, INSTALL_DEPS_SCRIPT } from "./install-deps.ts";
 import type { ManifestFields } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
 
+/** @hime5 agent-effect-plugins.plugin.plugin-definition */
 export type PluginDefinition = Readonly<{
   entry: string;
   hooks?: readonly AnyHook[];

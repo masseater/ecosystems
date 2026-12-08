@@ -13,6 +13,7 @@ const MCP_WORD = /mcp/iu;
 /** @hime5 agent-effect-plugins.antigravity-matcher.regex-special */
 const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
+/** @hime5 agent-effect-plugins.antigravity-matcher.matcher */
 export type Matcher = Option.Option<Option.Option<string>>;
 
 export const when = (condition: boolean): Option.Option<true> =>

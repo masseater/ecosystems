@@ -10,6 +10,7 @@ const FRACTION = /^(?<numerator>\d+)\/(?<denominator>\d+)$/u;
 /** @hime5 fumx.ticks.zero */
 const NONE = 0;
 
+/** @hime5 fumx.ticks.fraction */
 export interface Fraction {
   readonly numerator: number;
   readonly denominator: number;

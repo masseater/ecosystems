@@ -58,6 +58,7 @@ export const runnerShell = (job: Job): Option.Option<string> => {
   );
 };
 
+/** @hime5 fu4.shellcheck.shells */
 export interface Shells {
   workflow: Option.Option<string>;
   job: Option.Option<string>;

@@ -16,6 +16,7 @@ import { charset, htmlDocument, optional, when } from "#/html.ts";
 import { STYLE_PATH } from "./asset-paths.ts";
 import { withBase } from "./links.ts";
 
+/** @hime5 intent-book.pages.skill-page */
 export interface SkillPage {
   readonly base: string;
   readonly book: Book;
@@ -24,6 +25,7 @@ export interface SkillPage {
   readonly tree: Root;
 }
 
+/** @hime5 intent-book.pages.book-page */
 export interface BookPage {
   readonly base: string;
   readonly book: Book;

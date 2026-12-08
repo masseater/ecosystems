@@ -12,6 +12,7 @@ const QUARTERS_PER_WHOLE = 4;
 /** @hime5 fumx.time.zero-seconds */
 const NONE = 0;
 
+/** @hime5 fumx.time.segment */
 interface Segment {
   readonly start: number;
   readonly end: number;

@@ -28,6 +28,7 @@ export class UnreadableScore extends taggedError<
   { readonly brand: unique symbol }
 >()("UnreadableScore", { message: Schema.String }) {}
 
+/** @hime5 fumx.build.transition */
 interface Transition {
   readonly context: string;
   readonly next: string;

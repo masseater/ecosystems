@@ -10,6 +10,7 @@ import { containsExpression } from "#/presets/workflow/index.ts";
 import type { Runner } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.shell-name.platform */
 export type Platform = "any" | "unix" | "windows";
 
 /** @hime5 fu4.shell-name.upstream-shells */

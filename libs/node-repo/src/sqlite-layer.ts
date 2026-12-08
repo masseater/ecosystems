@@ -4,9 +4,9 @@ import type { PlatformError } from "effect";
 import { Migrator, SqlClient } from "effect/sql";
 import type { SqlError } from "effect/sql";
 
-/** @internal */
+/** @hime5 node-repo.sqlite-layer.database @internal */
 export type Database = SqliteClient.SqliteClient | SqlClient.SqlClient;
-/** @internal */
+/** @hime5 node-repo.sqlite-layer.database-failure @internal */
 export type DatabaseFailure =
   | Migrator.MigrationError
   | SqlError.SqlError

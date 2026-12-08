@@ -38,6 +38,7 @@ const givenType = (typed: readonly Typed[], value: Text): ExprType => {
   return STRING;
 };
 
+/** @hime5 fu4.call-input.call */
 export interface Call {
   readonly env: ExprEnv;
   readonly uses: Text;

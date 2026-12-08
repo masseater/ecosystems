@@ -131,6 +131,7 @@ const filesUnder = Effect.fn("filesUnder")(function* filesUnder(root: string, in
   );
 });
 
+/** @hime5 fu4.test.integration.target */
 interface Target {
   readonly file: string;
   readonly shown: string;
@@ -196,6 +197,7 @@ const run = Effect.fn("run")(function* run(root: string, entry: SnapshotCase) {
   return { id: entry.id, want: entry.expected, have: Arr.sort(Arr.flatten(found), Str.Order) };
 });
 
+/** @hime5 fu4.test.integration.outcome */
 interface Outcome {
   readonly id: string;
   readonly want: readonly string[];
@@ -224,6 +226,7 @@ const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {
   return Arr.flatten(sources);
 });
 
+/** @hime5 fu4.test.integration.verdict */
 interface Verdict {
   readonly unexpected: readonly Outcome[];
   readonly fixed: readonly string[];

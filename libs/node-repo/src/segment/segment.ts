@@ -1,15 +1,19 @@
 import { Array as Arr, Match, Option, Schema, String as Str, pipe } from "effect";
 
+/** @hime5 node-repo.segment.span */
 export type Span = Readonly<{ start: number; end: number }>;
 
+/** @hime5 node-repo.segment.segment */
 export type Segment =
   | Readonly<{ kind: "text"; text: string }>
   | (Span & Readonly<{ kind: "verbatim" }>)
   | (Span & Readonly<{ kind: "alias"; text: string }>)
   | (Span & Readonly<{ kind: "atom"; text: string }>);
 
+/** @hime5 node-repo.segment.rendering */
 export type Rendering = Readonly<{ content: string; segments: readonly Segment[] }>;
 
+/** @hime5 node-repo.segment.named */
 export type Named = Readonly<{ name: string; span: Option.Option<Span> }>;
 
 /** @hime5 node-repo.segment.plain-name */

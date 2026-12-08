@@ -5,6 +5,7 @@ import { isNull, pairsOf } from "#/presets/yaml/index.ts";
 
 export type Decoder<Value> = (node: YamlNode) => Result.Result<Value, string>;
 
+/** @hime5 fu4.decode.fields */
 export interface Fields {
   readonly node: YamlNode;
   readonly entries: ReadonlyMap<string, YamlNode>;

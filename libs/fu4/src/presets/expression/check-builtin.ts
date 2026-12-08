@@ -11,6 +11,7 @@ import { checkJson } from "./json.ts";
 import { AVAILABILITY_DOCS } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 
+/** @hime5 fu4.check-builtin.builtin */
 export interface Builtin {
   readonly expr: Expr;
   readonly callee: string;
@@ -86,6 +87,7 @@ const checkCase = (scope: Scope, call: Builtin): ExprType => {
   return call.ret;
 };
 
+/** @hime5 fu4.check-builtin.literal */
 interface Literal {
   readonly literal: Expr;
   readonly text: string;

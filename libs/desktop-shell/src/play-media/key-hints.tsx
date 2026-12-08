@@ -1,6 +1,7 @@
 import { Array as Arr, pipe } from "effect";
 import type { ReactNode } from "react";
 
+/** @hime5 desktop-shell.key-hints.hint */
 export type Hint = Readonly<{ key: string; meaning: string }>;
 
 /** @hime5 desktop-shell.key-hints.hints */

@@ -7,6 +7,7 @@ import type { Cursor } from "./cursor.ts";
 import type { Lexed } from "./lexed.ts";
 import { nextToken } from "./lexer.ts";
 
+/** @hime5 fu4.stream.stream */
 export interface Stream {
   readonly current: () => Token;
   readonly peek: () => TokenKind;
@@ -19,6 +20,7 @@ export interface Stream {
   readonly drain: () => readonly TokenKind[];
 }
 
+/** @hime5 fu4.stream.state */
 interface State {
   cur: Lexed;
   lexError: Option.Option<ExprError>;

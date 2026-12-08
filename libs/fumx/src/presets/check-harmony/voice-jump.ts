@@ -23,6 +23,7 @@ const NEARBY = NEARBY_WHOLES * TICKS_PER_WHOLE;
 
 const maxMove = numberOption({ key: "max", fallback: MAJOR_THIRD });
 
+/** @hime5 fumx.voice-jump.chord */
 interface Chord {
   readonly first: Sounding;
   readonly pitches: readonly number[];

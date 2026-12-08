@@ -29,15 +29,19 @@ export const SEVERITIES = [
 
 export type Severity = (typeof SEVERITIES)[number];
 
+/** @hime5 fu4.finding-model.confidence */
 export type Confidence = Exclude<Severity, "informational">;
 
+/** @hime5 fu4.finding-model.feature-kind */
 export type FeatureKind =
   | { readonly type: "normal" }
   | { readonly type: "subfeature"; readonly subfeature: Subfeature }
   | { readonly type: "key-only" };
 
+/** @hime5 fu4.finding-model.location-kind */
 export type LocationKind = "primary" | "related" | "hidden";
 
+/** @hime5 fu4.finding-model.symbolic-location */
 export interface SymbolicLocation {
   readonly annotation: string;
   readonly link: Option.Option<string>;
@@ -46,12 +50,14 @@ export interface SymbolicLocation {
   readonly kind: LocationKind;
 }
 
+/** @hime5 fu4.finding-model.comment */
 export interface Comment {
   readonly raw: string;
   readonly start: Point;
   readonly offset: number;
 }
 
+/** @hime5 fu4.finding-model.concrete-feature */
 export interface ConcreteFeature {
   readonly start: Point;
   readonly end: Point;
@@ -61,11 +67,13 @@ export interface ConcreteFeature {
   readonly comments: readonly Comment[];
 }
 
+/** @hime5 fu4.finding-model.location */
 export interface Location {
   readonly symbolic: SymbolicLocation;
   readonly concrete: ConcreteFeature;
 }
 
+/** @hime5 fu4.finding-model.finding-draft */
 export interface FindingDraft {
   readonly ident: string;
   readonly desc: string;
@@ -78,6 +86,7 @@ export interface FindingDraft {
   readonly tip: Option.Option<string>;
 }
 
+/** @hime5 fu4.finding-model.finding */
 export interface Finding {
   readonly ident: string;
   readonly desc: string;

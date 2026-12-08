@@ -10,11 +10,13 @@ import type { Heading } from "#/render-markdown.ts";
 import { SCRIPT_PATH, STYLE_PATH } from "./asset-paths.ts";
 import { withBase } from "./links.ts";
 
+/** @hime5 intent-book.shell.current */
 export type Current =
   | { readonly kind: "overview" }
   | { readonly kind: "skill"; readonly skill: Skill }
   | { readonly kind: "reference"; readonly skill: Skill; readonly file: string };
 
+/** @hime5 intent-book.shell.shell */
 export interface Shell {
   readonly base: string;
   readonly books: readonly Book[];

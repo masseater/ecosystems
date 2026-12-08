@@ -97,8 +97,10 @@ test("a Worker that tags its own versions is still traced", () => {
   });
 });
 
+/** @hime5 workers-otel.test.workers-tracing-provider.worker-service */
 type WorkerService = ProviderService<Worker>;
 
+/** @hime5 workers-otel.test.workers-tracing-provider.reconcile-input-type */
 type ReconcileInput =
   Parameters<WorkerService["reconcile"]> extends readonly [infer Input] ? Input : never;
 

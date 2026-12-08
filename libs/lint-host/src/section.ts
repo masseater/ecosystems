@@ -22,10 +22,12 @@ export const sectionOf = <Config extends object>({
     );
 };
 
+/** @hime5 lint-host.section.ignoring */
 export interface Ignoring {
   readonly ignores?: readonly string[] | undefined;
 }
 
+/** @hime5 lint-host.section.pathspecs */
 export interface Pathspecs {
   readonly defaults: readonly string[];
   readonly unowned?: readonly string[];

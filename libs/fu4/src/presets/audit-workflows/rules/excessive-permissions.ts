@@ -42,6 +42,7 @@ const KNOWN: ReadonlyMap<string, Severity> = new Map<string, Severity>([
   ["statuses", "low"],
 ]);
 
+/** @hime5 fu4.excessive-permissions.verdict */
 type Verdict = readonly [Severity, Confidence, SymbolicLocation];
 
 /** @hime5 fu4.excessive-permissions.default-annotation */

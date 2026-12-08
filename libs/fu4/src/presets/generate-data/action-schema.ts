@@ -22,6 +22,7 @@ const ActionSchema = Schema.Struct({
 
 const decodeActionSchema = Schema.decodeEffect(Schema.fromJsonString(ActionSchema));
 
+/** @hime5 fu4.generate-data.action-schema.action-vocabulary-type */
 export interface ActionVocabulary {
   readonly colors: readonly string[];
   readonly icons: readonly string[];

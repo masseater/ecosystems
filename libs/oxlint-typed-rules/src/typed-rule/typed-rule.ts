@@ -7,12 +7,15 @@ import { programFor } from "#/program.ts";
 import { createParserServices } from "./parser-services.ts";
 import type { ParserServices } from "./parser-services.ts";
 
+/** @hime5 oxlint-typed-rules.typed-rule.typed-source-code */
 export type TypedSourceCode = Context["sourceCode"] & {
   readonly parserServices: ParserServices | undefined;
 };
 
+/** @hime5 oxlint-typed-rules.typed-rule.typed-context */
 export type TypedContext = Omit<Context, "sourceCode"> & { readonly sourceCode: TypedSourceCode };
 
+/** @hime5 oxlint-typed-rules.typed-rule.typed-rule */
 export interface TypedRule {
   readonly meta: RuleMeta;
   readonly create: (context: TypedContext) => Visitor;

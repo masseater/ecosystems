@@ -1,6 +1,6 @@
 import type { SkillReference } from "./reference.ts";
 
-/** @internal */
+/** @hime5 mdlct.skill-file.skill-index @internal */
 export interface SkillIndex {
   readonly hasSkill: (reference: SkillReference) => boolean;
 }

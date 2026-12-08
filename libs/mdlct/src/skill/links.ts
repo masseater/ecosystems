@@ -4,7 +4,7 @@ import { visit } from "unist-util-visit";
 import { lineOf } from "./skill-document.ts";
 import type { SkillDocument } from "./skill-document.ts";
 
-/** @internal */
+/** @hime5 mdlct.links.link-target @internal */
 export interface LinkTarget {
   readonly url: string;
   readonly line: number;

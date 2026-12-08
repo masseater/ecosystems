@@ -4,6 +4,7 @@ export type Family = (typeof FAMILIES)[number];
 
 export type CorpusName = (typeof CORPORA)[number];
 
+/** @hime5 lint-bench.case.context */
 export type Context = Readonly<{
   corpus: string;
   base: string;
@@ -12,6 +13,7 @@ export type Context = Readonly<{
   config: Readonly<Record<string, string>>;
 }>;
 
+/** @hime5 lint-bench.case.case */
 export type Case = Readonly<{
   family: Family;
   tool: string;
@@ -27,8 +29,10 @@ export type Case = Readonly<{
   keys?: string;
 }>;
 
+/** @hime5 lint-bench.case.timing */
 export type Timing = Readonly<{ mean: number; stddev: number; runs: number }>;
 
+/** @hime5 lint-bench.case.measurement */
 export type Measurement = Readonly<{
   family: Family;
   tool: string;
@@ -44,6 +48,7 @@ export type Measurement = Readonly<{
   found: readonly string[];
 }>;
 
+/** @hime5 lint-bench.case.tool */
 export type Tool = Omit<Case, "family" | "corpus" | "files" | "caches"> &
   Partial<Pick<Case, "files" | "caches">>;
 

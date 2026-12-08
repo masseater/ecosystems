@@ -25,11 +25,13 @@ const SEPARATOR = ".";
 /** @hime5 fu4.availability.next */
 const NEXT = 1;
 
+/** @hime5 fu4.availability.availability-type */
 export interface Availability {
   readonly contexts: readonly string[];
   readonly functions: readonly string[];
 }
 
+/** @hime5 fu4.availability.entry */
 type Entry = readonly [string, Availability];
 
 const Property = Schema.Union([Schema.String, Schema.Struct({ type: Schema.String })]);
@@ -50,6 +52,7 @@ const ParserSchema = Schema.Struct({ definitions: Schema.Record(Schema.String, D
 
 type Definitions = (typeof ParserSchema.Type)["definitions"];
 
+/** @hime5 fu4.availability.visit */
 interface Visit {
   readonly name: string;
   readonly path: string;

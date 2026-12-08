@@ -19,26 +19,32 @@ const LIBRARY_CAPACITY = 1;
 /** @hime5 node-repo.transformers.library-key */
 const LIBRARY_KEY = "transformers";
 
+/** @hime5 node-repo.transformers.tensor */
 interface Tensor {
   readonly tolist: () => unknown;
 }
 
+/** @hime5 node-repo.transformers.tokenize-options */
 interface TokenizeOptions {
   readonly padding: boolean;
   readonly truncation: boolean;
   readonly max_length: number;
 }
 
+/** @hime5 node-repo.transformers.tokenize */
 type Tokenize = (texts: readonly string[], options: TokenizeOptions) => unknown;
 
+/** @hime5 node-repo.transformers.run */
 type Run = (inputs: unknown) => Promise<{ readonly sentence_embedding?: Tensor }>;
 
+/** @hime5 node-repo.transformers.model-options */
 interface ModelOptions {
   readonly config: object;
   readonly device: string;
   readonly dtype: string;
 }
 
+/** @hime5 node-repo.transformers.transformers */
 interface Transformers {
   readonly env: object;
   readonly AutoConfig: { readonly from_pretrained: (model: string) => Promise<object> };
@@ -48,6 +54,7 @@ interface Transformers {
   readonly AutoTokenizer: { readonly from_pretrained: (model: string) => Promise<Tokenize> };
 }
 
+/** @hime5 node-repo.transformers.loaded */
 interface Loaded {
   readonly run: Run;
   readonly tokenize: Tokenize;

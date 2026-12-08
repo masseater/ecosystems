@@ -21,6 +21,7 @@ export const optionalEnv = (name: string): string | undefined => {
   return value;
 };
 
+/** @hime5 ecosystems.runner.run-options */
 export interface RunOptions {
   readonly env?: Readonly<Record<string, string>>;
   readonly cwd?: string;
@@ -63,6 +64,7 @@ export const appendTo = (variable: string, entries: Readonly<Record<string, stri
   appendFileSync(env(variable), lines.join(""));
 };
 
+/** @hime5 ecosystems.runner.request */
 export interface Request {
   readonly method?: string;
   readonly headers: Readonly<Record<string, string>>;

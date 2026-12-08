@@ -3,6 +3,7 @@ import type { AstNode } from "langium";
 
 import type { From } from "#/from.ts";
 
+/** @hime5 fumx.problem.problem */
 export interface Problem {
   readonly node: AstNode;
   readonly property: string;

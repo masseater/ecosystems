@@ -10,7 +10,7 @@ import { flushUsage } from "#/usage-meter.ts";
 
 import { reportOf } from "./report.ts";
 
-/** @internal */
+/** @hime5 node-repo.run-main.platform-type @internal */
 export type Platform = NodeServices | HttpClient.HttpClient;
 
 /** @internal */

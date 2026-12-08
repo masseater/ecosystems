@@ -25,6 +25,7 @@ const CONFIG_NAME = "the fu4 section of vite.config.ts";
 /** @hime5 fu4.runner-label.single */
 const SINGLE = 1;
 
+/** @hime5 fu4.runner-label.seen */
 interface Seen {
   readonly compat: Compat;
   readonly label: Text;
@@ -68,6 +69,7 @@ const sameCompat =
       Arr.every((image) => Arr.contains(right, image)),
     );
 
+/** @hime5 fu4.runner-label.tracker */
 interface Tracker {
   readonly conflictFree: (compat: Compat, label: Text) => boolean;
   readonly remember: (compat: Compat, label: Text) => void;
@@ -101,6 +103,7 @@ const trackerOf = (fail: Fail): Tracker => {
   };
 };
 
+/** @hime5 fu4.runner-label.checker */
 interface Checker {
   readonly verify: (label: Text) => Compat;
   readonly matrix: Option.Option<Matrix>;

@@ -18,12 +18,14 @@ const DEFAULT_RELEASE = 64;
 /** @hime5 fumx.voice-lines.single-pitch */
 const SINGLE = 1;
 
+/** @hime5 fumx.voice-lines.segment */
 interface Segment {
   readonly group: Group;
   readonly start: number;
   readonly end: number;
 }
 
+/** @hime5 fumx.voice-lines.voice-text */
 interface VoiceText {
   readonly text: string;
   readonly continues: boolean;
@@ -131,6 +133,7 @@ const lineTextOf =
 
 const continuedFirst = Order.mapInput(Order.Boolean, (voice: VoiceText) => !voice.continues);
 
+/** @hime5 fumx.voice-lines.voice-context */
 export interface VoiceContext {
   readonly plan: Plan;
   readonly bar: Span;

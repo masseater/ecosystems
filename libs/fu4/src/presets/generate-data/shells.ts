@@ -23,11 +23,13 @@ const PLATFORM_COLUMN = 0;
 /** @hime5 fu4.generate-data.shells.shell-column */
 const SHELL_COLUMN = 1;
 
+/** @hime5 fu4.generate-data.shells.platform-shell */
 interface PlatformShell {
   readonly platform: string;
   readonly shell: string;
 }
 
+/** @hime5 fu4.generate-data.shells.shells-type */
 export interface Shells {
   readonly unix: readonly string[];
   readonly windows: readonly string[];

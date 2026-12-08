@@ -27,6 +27,7 @@ const LOWEST = 0;
 /** @hime5 fumx.controls.highest */
 const HIGHEST = 127;
 
+/** @hime5 fumx.controls.span */
 export interface Span {
   readonly bar: number;
   readonly start: number;
@@ -45,6 +46,7 @@ interface Laid<Node> {
   readonly problems: readonly Problem[];
 }
 
+/** @hime5 fumx.controls.stepped */
 type Stepped = ControlHold | Rest | TempoStepNode;
 
 const durationTextOf: From<Stepped, string> = (node) => node.duration ?? "";
@@ -69,6 +71,7 @@ const layOut = <Node extends Stepped>(nodes: readonly Node[]): Laid<Node> => {
   );
 };
 
+/** @hime5 fumx.controls.expected */
 interface Expected {
   readonly name: string;
   readonly length: number;
@@ -178,6 +181,7 @@ const rampProblemsOf =
     return [];
   };
 
+/** @hime5 fumx.controls.where */
 interface Where extends Span {
   readonly track: string;
   readonly controller: Controller;

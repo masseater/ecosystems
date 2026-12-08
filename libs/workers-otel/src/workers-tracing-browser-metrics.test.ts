@@ -103,6 +103,7 @@ const post = (body: string): Request =>
 const isMetricLine = (line: unknown): boolean =>
   Predicate.hasProperty(line, "message") && line.message === "otlp.metric";
 
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.received */
 interface Received {
   readonly status: number;
   readonly info: readonly unknown[];

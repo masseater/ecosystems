@@ -22,6 +22,7 @@ const Shape = Schema.Union([
   Schema.TaggedStruct("Empty", {}),
 ]).annotate({ identifier: "Shape" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.tree-type */
 interface TreeType {
   readonly label: string;
   readonly children: readonly TreeType[];

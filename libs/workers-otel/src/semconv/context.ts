@@ -14,12 +14,14 @@ export const SEMCONV_LEVELS = [
 
 export type SemconvLevel = (typeof SEMCONV_LEVELS)[number];
 
+/** @hime5 workers-otel.context.semconv-options */
 export interface SemconvOptions {
   readonly registry?: string;
   readonly weaver?: string;
   readonly failOn?: SemconvLevel;
 }
 
+/** @hime5 workers-otel.context.resolved-semconv */
 export interface ResolvedSemconv {
   readonly registry: string;
   readonly weaver: string;

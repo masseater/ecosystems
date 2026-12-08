@@ -15,14 +15,17 @@ import { extracted } from "./expressions.ts";
 import { isBefore, parseVersion, versionOfComment } from "./version.ts";
 import type { Version } from "./version.ts";
 
+/** @hime5 fu4.control.control-subject */
 export interface ControlSubject {
   readonly uses: RepositoryUses;
   readonly comments: readonly Comment[];
   readonly inputs: ReadonlyMap<string, EnvValue>;
 }
 
+/** @hime5 fu4.control.field-expr */
 type FieldExpr = Extract<ControlExpr, { readonly type: "field" }>;
 
+/** @hime5 fu4.control.combine */
 type Combine = (left: ControlEvaluation, right: ControlEvaluation) => ControlEvaluation;
 
 /** @hime5 fu4.control.uses-ref-origins */

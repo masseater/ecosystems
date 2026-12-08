@@ -66,17 +66,20 @@ const METER = {
   jig: { numerator: 6, denominator: 8 },
 } as const;
 
+/** @hime5 fumx.test.midi-edges.event-body */
 type EventBody = MidiEvent extends infer Event
   ? Event extends MidiEvent
     ? Omit<Event, "deltaTime">
     : never
   : never;
 
+/** @hime5 fumx.test.midi-edges.at */
 interface At {
   readonly at: number;
   readonly event: EventBody;
 }
 
+/** @hime5 fumx.test.midi-edges.note-spec */
 export interface NoteSpec {
   readonly at: number;
   readonly length: number;

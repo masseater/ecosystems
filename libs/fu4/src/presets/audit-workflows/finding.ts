@@ -17,6 +17,7 @@ import { commentIgnores, concretize } from "./location.ts";
 
 export { SEVERITY } from "./finding-model.ts";
 
+/** @hime5 fu4.finding.audit-meta */
 export interface AuditMeta {
   readonly ident: string;
   readonly desc: string;

@@ -69,6 +69,7 @@ export const fakeJudge = {
     }),
 };
 
+/** @hime5 injection-bisect.test.fake-judge.cleaned */
 export interface Cleaned {
   readonly found: readonly string[];
   readonly cleaned: string;
@@ -94,6 +95,7 @@ export const cleanedOf = ({
     Effect.provideService(InjectionJudge, fakeJudge),
   );
 
+/** @hime5 injection-bisect.test.fake-judge.found */
 export interface Found extends Cleaned {
   readonly document: Document;
 }
@@ -105,6 +107,7 @@ export const foundIn = (input: ReadInput): Effect.Effect<Found, ReadError | Judg
     ),
   );
 
+/** @hime5 injection-bisect.test.fake-judge.judged */
 export interface Judged {
   readonly document: Document;
   readonly outcome: Outcome;

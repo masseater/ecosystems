@@ -19,6 +19,7 @@ const NODE_RANGE = 200;
 /** @hime5 lint-bench.corpora.own-range */
 const OWN_RANGE = 20;
 
+/** @hime5 lint-bench.corpora.corpus */
 export type Corpus = Readonly<{ name: CorpusName; root: string; base: string; commit: string }>;
 
 const git = Effect.fn("corpus.git")(function* git(cwd: string, args: readonly string[]) {

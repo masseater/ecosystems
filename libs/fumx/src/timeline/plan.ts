@@ -20,10 +20,12 @@ const SHARED = 1;
 /** @hime5 fumx.plan.default-program */
 const DEFAULT_PROGRAM = 0;
 
+/** @hime5 fumx.plan.source */
 export type Source =
   | { readonly kind: "instrument"; readonly instrument: string; readonly program: number }
   | { readonly kind: "kit" };
 
+/** @hime5 fumx.plan.planned-part */
 export interface PlannedPart {
   readonly part: Part;
   readonly name: string;
@@ -33,11 +35,13 @@ export interface PlannedPart {
   readonly mix: TrackMix;
 }
 
+/** @hime5 fumx.plan.planned-bus */
 export interface PlannedBus {
   readonly name: string;
   readonly level: Level;
 }
 
+/** @hime5 fumx.plan.plan */
 export interface Plan {
   readonly parts: readonly PlannedPart[];
   readonly buses: readonly PlannedBus[];
@@ -180,6 +184,7 @@ const namesOf: From<readonly PlannedPart[], ReadonlySet<string>> = (planned) =>
     ),
   );
 
+/** @hime5 fumx.plan.naming */
 interface Naming {
   readonly instruments: Plan["instruments"];
   readonly candidates: From<Part, readonly string[]>;
@@ -211,6 +216,7 @@ const nextPart: From<Naming, Reducer<readonly PlannedPart[], Part>> =
     });
   };
 
+/** @hime5 fumx.plan.bus-naming */
 type BusNaming = Readonly<{ taken: ReadonlySet<string>; buses: Timeline["mix"]["buses"] }>;
 
 const busesOf: From<BusNaming, readonly PlannedBus[]> = ({ taken, buses }) => {

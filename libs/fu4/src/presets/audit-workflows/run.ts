@@ -34,6 +34,7 @@ const visible =
       below(CONFIDENCES, settings.minConfidence, found.confidence)
     );
 
+/** @hime5 fu4.run.audit-run */
 export interface AuditRun extends Omit<AuditContext, "config"> {
   readonly input: AuditInput;
   readonly settings: ZizmorSettings;

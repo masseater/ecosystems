@@ -6,8 +6,10 @@ import { pageOf } from "#/media/index.ts";
 import { STILL } from "#/player.ts";
 import type { Mount, Player } from "#/player.ts";
 
+/** @hime5 desktop-shell.soundcloud.progress */
 type Progress = Readonly<{ currentPosition: number }>;
 
+/** @hime5 desktop-shell.soundcloud.widget */
 type Widget = Readonly<{
   bind: (event: string, listener: (progress: Progress) => void) => void;
   getDuration: (callback: (milliseconds: number) => void) => void;
@@ -15,6 +17,7 @@ type Widget = Readonly<{
   toggle: () => void;
 }>;
 
+/** @hime5 desktop-shell.soundcloud.widget-api */
 type WidgetApi = Readonly<{
   Widget: ((element: HTMLElement) => Widget) &
     Readonly<{ Events: Readonly<{ READY: string; PLAY_PROGRESS: string }> }>;

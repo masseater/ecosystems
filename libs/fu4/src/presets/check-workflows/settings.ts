@@ -11,6 +11,7 @@ const ActionlintSettings = Schema.Struct({
   "config-variables": Schema.optional(Names),
 });
 
+/** @hime5 fu4.settings.settings */
 export interface Settings {
   readonly runnerLabels: readonly string[];
   readonly configVariables: Option.Option<readonly string[]>;

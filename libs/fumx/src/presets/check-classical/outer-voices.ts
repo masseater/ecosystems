@@ -3,6 +3,7 @@ import { Array as Arr, Option, Order, pipe } from "effect";
 import type { Sounding } from "#/analysis.ts";
 import { MELODIC, hasRole, highest, lowest, soundingAt } from "#/presets/voices.ts";
 
+/** @hime5 fumx.outer-voices.outer-pair */
 export interface OuterPair {
   readonly tick: number;
   readonly melody: Sounding;

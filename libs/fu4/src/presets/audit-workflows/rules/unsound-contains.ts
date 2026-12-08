@@ -30,11 +30,13 @@ const USER_CONTROLLABLE = Arr.map(
   childOf,
 );
 
+/** @hime5 fu4.unsound-contains.found */
 type Found = readonly (readonly [ContextExpr, string])[];
 
 const isStringLiteral = (spanned: Spanned): boolean =>
   spanned.expr.type === "literal" && spanned.expr.literal.kind === "string";
 
+/** @hime5 fu4.unsound-contains.pair */
 type Pair = readonly [Spanned, Spanned];
 
 const pairWith =

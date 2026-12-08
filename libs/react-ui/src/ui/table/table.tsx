@@ -6,6 +6,7 @@ import { TABLE_CLASS, TABLE_CONTAINER_CLASS } from "#/table-class.ts";
 /** @hime5 react-ui.table.focusable */
 const FOCUSABLE = 0;
 
+/** @hime5 react-ui.table.table-props */
 export type TableProps = ComponentProps<"table"> &
   Readonly<{ containerClassName?: string }> &
   (

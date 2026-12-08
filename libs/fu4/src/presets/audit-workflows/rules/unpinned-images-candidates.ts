@@ -18,6 +18,7 @@ import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
 /** @hime5 fu4.unpinned-images-candidates.single */
 const SINGLE = 1;
 
+/** @hime5 fu4.unpinned-images-candidates.candidate */
 export interface Candidate {
   readonly annotation: string;
   readonly confidence: Confidence;
@@ -56,6 +57,7 @@ const opaque = (location: SymbolicLocation, related: readonly SymbolicLocation[]
 
 const isMatrix = childOf("matrix");
 
+/** @hime5 fu4.unpinned-images-candidates.image-at */
 export type ImageAt = readonly [LoE<DockerUses>, SymbolicLocation];
 
 const fromMatrix = (

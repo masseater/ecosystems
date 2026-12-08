@@ -8,6 +8,7 @@ const resolveAll = (project: Project, handles: readonly NodeHandle[]): readonly 
     Arr.flatMap((handle) => Option.fromNullishOr(handle.resolve(project)).pipe(Option.toArray)),
   );
 
+/** @hime5 oxlint-typed-rules.compat-symbol.legacy-symbol */
 export interface LegacySymbol {
   readonly getName: () => string;
   readonly getDeclarations: () => readonly Node[];

@@ -53,6 +53,7 @@ const VALUES: Readonly<Record<MixParameter, From<number, number>>> = {
 /** @hime5 fumx.mix.resting */
 const RESTING: Readonly<Record<MixParameter, number>> = { volume: NONE, pan: NONE };
 
+/** @hime5 fumx.mix.owned */
 type Owned = Readonly<{ owner: Automated; parameter: MixParameter }>;
 
 const pointsOf =
