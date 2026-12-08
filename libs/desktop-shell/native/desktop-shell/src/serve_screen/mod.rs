@@ -2,7 +2,7 @@ use tauri::utils::acl::capability::{Capability, CapabilityRemote};
 use tauri::{App, Builder, Manager, Runtime, Url, WebviewUrl, WebviewWindowBuilder, Wry};
 
 use crate::HOST;
-use crate::ui::paint_like_the_page;
+use crate::app_window::paint_like_the_page;
 
 pub type Setup = Result<(), Box<dyn std::error::Error>>;
 

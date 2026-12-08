@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, Option, Result } from "effect";
 
-import { githubFor } from "#/presets/audit-workflows/api/index.ts";
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import type { Finding } from "#/presets/audit-workflows/finding-model.ts";
+import { githubFor } from "#/presets/audit-workflows/github-client/index.ts";
 import type { GitHubClient } from "#/presets/audit-workflows/github.ts";
 import { INPUT_KINDS, defineRule } from "#/rule/index.ts";
 import type { Rule, RuleContext } from "#/rule/index.ts";

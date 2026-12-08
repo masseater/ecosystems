@@ -1,6 +1,10 @@
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
-import { WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";
+/** @hime5 react-ui.web-analytics.script-origin */
+export const WEB_ANALYTICS_SCRIPT_ORIGIN = "https://static.cloudflareinsights.com";
+
+/** @hime5 react-ui.web-analytics.report-origin */
+export const WEB_ANALYTICS_REPORT_ORIGIN = "https://cloudflareinsights.com";
 
 /** @hime5 react-ui.web-analytics.beacon-version */
 const BEACON_VERSION = "v8c78df7c7c0f484497ecbca7046644da1771523124516";
@@ -57,8 +61,6 @@ export const beaconHeadTags = (token: unknown): BeaconHeadTag[] =>
       injectTo: "head",
     })),
   );
-
-export { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";
 
 const escapeAttribute = (value: string): string =>
   pipe(

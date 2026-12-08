@@ -2,10 +2,10 @@ import type { TxtNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { sentenceRanges } from "#/lib/index.ts";
-import type { Range } from "#/lib/index.ts";
 import { tokenize } from "#/morphemes/index.ts";
 import type { Morpheme } from "#/morphemes/index.ts";
+import { sentenceRanges } from "#/sentence-ranges.ts";
+import type { Range } from "#/sentence-ranges.ts";
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.comma */
 const COMMA = /[、，]/u;
