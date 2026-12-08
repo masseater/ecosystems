@@ -2,46 +2,25 @@ import { expect, test } from "vite-plus/test";
 
 import { asDocument, asQuery, dot, truncate } from "./text.ts";
 
-/**
- * Count of leading dimensions truncation keeps.
- * @hime5 node-repo.test.text.kept
- */
+/** @hime5 node-repo.test.text.kept Count of leading dimensions truncation keeps. */
 const KEPT = 2;
 
-/**
- * Length of a normalized vector.
- * @hime5 node-repo.test.text.unit
- */
+/** @hime5 node-repo.test.text.unit Length of a normalized vector. */
 const UNIT = 1;
 
-/**
- * First leg of a 3-4-5 right triangle, the first kept dimension.
- * @hime5 node-repo.test.text.side-a
- */
+/** @hime5 node-repo.test.text.side-a First leg of a 3-4-5 right triangle, the first kept dimension. */
 const SIDE_A = 3;
 
-/**
- * Second leg of a 3-4-5 right triangle, the second kept dimension.
- * @hime5 node-repo.test.text.side-b
- */
+/** @hime5 node-repo.test.text.side-b Second leg of a 3-4-5 right triangle, the second kept dimension. */
 const SIDE_B = 4;
 
-/**
- * Dimension dropped by truncation, which must not affect normalization.
- * @hime5 node-repo.test.text.rest
- */
+/** @hime5 node-repo.test.text.rest Dimension dropped by truncation, which must not affect normalization. */
 const REST = 12;
 
-/**
- * Norm of the kept 3-4 pair that each kept value is divided by.
- * @hime5 node-repo.test.text.scale
- */
+/** @hime5 node-repo.test.text.scale Norm of the kept 3-4 pair that each kept value is divided by. */
 const SCALE = 5;
 
-/**
- * Value of a vector component that is zero.
- * @hime5 node-repo.test.text.zero
- */
+/** @hime5 node-repo.test.text.zero Value of a vector component that is zero. */
 const ZERO = 0;
 
 test("a query carries the search task prefix", () => {

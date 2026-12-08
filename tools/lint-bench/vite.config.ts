@@ -1,11 +1,7 @@
 import type { ToolSections } from "@r_masseater/vite-plus-adopt";
 import { defineConfig } from "vite-plus";
 
-/**
- * Release versions and per-platform archives of the third-party linters and hyperfine that vpa
- * installs for the benchmark.
- * @hime5 lint-bench.vite-config.tools
- */
+/** @hime5 lint-bench.vite-config.tools Release versions and per-platform archives of the third-party linters and hyperfine that vpa installs for the benchmark. */
 const tools: ToolSections["tools"] = {
   "betterleaks/betterleaks": {
     version: "2.0.0-rc.17",

@@ -1,75 +1,42 @@
 import { Array as Arr, Match, Result, String as Str, pipe } from "effect";
 
-/** One pkt-line of the Git wire protocol: data, a flush packet or a delimiter packet. */
 export type Packet =
   | { readonly type: "data"; readonly data: string }
   | { readonly type: "flush" }
   | { readonly type: "delim" };
 
-/**
- * Number of hexadecimal characters that give a pkt-line's length, which the length counts too.
- * @hime5 fu4.pkt-line.prefix
- */
+/** @hime5 fu4.pkt-line.prefix Number of hexadecimal characters that give a pkt-line's length, which the length counts too. */
 const PREFIX = 4;
 
-/**
- * Radix the pkt-line length is written in.
- * @hime5 fu4.pkt-line.hex
- */
+/** @hime5 fu4.pkt-line.hex Radix the pkt-line length is written in. */
 const HEX = 16;
 
-/**
- * Length value marking a flush packet, which ends a message section.
- * @hime5 fu4.pkt-line.flush
- */
+/** @hime5 fu4.pkt-line.flush Length value marking a flush packet, which ends a message section. */
 const FLUSH = 0;
 
-/**
- * Length value marking a delimiter packet, which separates sections in protocol v2.
- * @hime5 fu4.pkt-line.delim
- */
+/** @hime5 fu4.pkt-line.delim Length value marking a delimiter packet, which separates sections in protocol v2. */
 const DELIM = 1;
 
-/**
- * Smallest length a data packet can have: the prefix and one byte.
- * @hime5 fu4.pkt-line.smallest-data
- */
+/** @hime5 fu4.pkt-line.smallest-data Smallest length a data packet can have: the prefix and one byte. */
 const SMALLEST_DATA = 5;
 
-/**
- * Byte offset decoding starts at.
- * @hime5 fu4.pkt-line.start
- */
+/** @hime5 fu4.pkt-line.start Byte offset decoding starts at. */
 const START = 0;
 
-/**
- * Prefix with which a server reports an error in a data packet.
- * @hime5 fu4.pkt-line.error
- */
+/** @hime5 fu4.pkt-line.error Prefix with which a server reports an error in a data packet. */
 const ERROR = "ERR ";
 
-/**
- * Matches a well-formed four-digit hexadecimal length prefix.
- * @hime5 fu4.pkt-line.length
- */
+/** @hime5 fu4.pkt-line.length Matches a well-formed four-digit hexadecimal length prefix. */
 const LENGTH = /^[0-9a-f]{4}$/iu;
 
-/**
- * Turns packet text into UTF-8 bytes for measuring and sending.
- * @hime5 fu4.pkt-line.encoder
- */
+/** @hime5 fu4.pkt-line.encoder Turns packet text into UTF-8 bytes for measuring and sending. */
 const encoder = new TextEncoder();
 
-/**
- * Turns received bytes back into packet text.
- * @hime5 fu4.pkt-line.decoder
- */
+/** @hime5 fu4.pkt-line.decoder Turns received bytes back into packet text. */
 const decoder = new TextDecoder();
 
-/** Writes a length as the zero-padded four-digit hexadecimal prefix of a pkt-line. */
 const hexLength = (length: number): string => Str.padStart(PREFIX, "0")(length.toString(HEX));
 
-/** Writes one packet as its pkt-line text. */
 const encodeOne: (packet: Packet) => string = Match.type<Packet>().pipe(
   Match.discriminatorsExhaustive("type")({
     data: ({ data }) => `${hexLength(encoder.encode(data).length + PREFIX)}${data}`,
@@ -78,14 +45,11 @@ const encodeOne: (packet: Packet) => string = Match.type<Packet>().pipe(
   }),
 );
 
-/** Serializes packets into the bytes of a Git protocol request. */
 export const encodePackets = (packets: readonly Packet[]): Uint8Array =>
   encoder.encode(pipe(packets, Arr.map(encodeOne), Arr.join("")));
 
-/** A decoded packet with the offset where the next one starts. */
 export type Step = readonly [Packet, number];
 
-/** Reads the length prefix at an offset, failing when it is not four hexadecimal digits. */
 const lengthAt =
   (bytes: Uint8Array) =>
   (position: number): Result.Result<number, string> => {
@@ -96,9 +60,6 @@ const lengthAt =
     return Result.succeed(Number.parseInt(text, HEX));
   };
 
-/**
- * Reads the payload of a data packet, failing when the bytes end early or the server sent an error.
- */
 const dataAt =
   (bytes: Uint8Array, position: number) =>
   (length: number): Result.Result<Step, string> => {
@@ -113,7 +74,6 @@ const dataAt =
     return Result.succeed([{ type: "data", data }, end]);
   };
 
-/** Decodes the packet at an offset, telling flush and delimiter packets from data. */
 export const packetAt =
   (bytes: Uint8Array) =>
   (position: number): Result.Result<Step, string> =>
@@ -130,7 +90,6 @@ export const packetAt =
       return dataAt(bytes, position)(length);
     });
 
-/** Splits a Git protocol response into its packets, failing on the first malformed one. */
 export const decodePackets = (bytes: Uint8Array): Result.Result<readonly Packet[], string> => {
   const packets: Packet[] = [];
   let position = START;

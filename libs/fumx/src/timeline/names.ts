@@ -5,13 +5,9 @@ import type { From } from "#/from.ts";
 import { FumxTerminals } from "#generated/langium/ast.ts";
 import { FumxGrammar } from "#generated/langium/grammar.ts";
 
-/**
- * First number appended to a name already taken, so duplicates read as name-2, name-3.
- * @hime5 fumx.names.first-suffix
- */
+/** @hime5 fumx.names.first-suffix First number appended to a name already taken, so duplicates read as name-2, name-3. */
 const FIRST_SUFFIX = 2;
 
-/** Collects every keyword literal used in a grammar or one of its rules. */
 const keywordsIn: From<GrammarAST.Grammar | GrammarAST.AbstractRule, ReadonlySet<string>> = (
   node,
 ) =>
@@ -21,32 +17,20 @@ const keywordsIn: From<GrammarAST.Grammar | GrammarAST.AbstractRule, ReadonlySet
       .map((keyword) => keyword.value),
   );
 
-/**
- * The fumx Langium grammar, read to learn which words a name cannot be.
- * @hime5 fumx.names.grammar
- */
+/** @hime5 fumx.names.grammar The fumx Langium grammar, read to learn which words a name cannot be. */
 const grammar = FumxGrammar();
 
-/**
- * Keywords the Name rule accepts, which may still be used as part names.
- * @hime5 fumx.names.allowed-keywords
- */
+/** @hime5 fumx.names.allowed-keywords Keywords the Name rule accepts, which may still be used as part names. */
 const allowedKeywords = pipe(
   grammar.rules,
   Arr.findFirst((rule) => rule.name === "Name"),
   Option.match({ onNone: () => new Set<string>(), onSome: keywordsIn }),
 );
 
-/**
- * Every keyword of the fumx grammar.
- * @hime5 fumx.names.all-keywords
- */
+/** @hime5 fumx.names.all-keywords Every keyword of the fumx grammar. */
 const allKeywords = Arr.fromIterable(keywordsIn(grammar));
 
-/**
- * Keywords that would not parse as a part name.
- * @hime5 fumx.names.reserved
- */
+/** @hime5 fumx.names.reserved Keywords that would not parse as a part name. */
 const reserved = new Set(
   pipe(
     allKeywords,
@@ -54,26 +38,16 @@ const reserved = new Set(
   ),
 );
 
-/**
- * Patterns of terminals other than ID, a name must match none of them to parse as an identifier.
- * @hime5 fumx.names.other-terminals
- */
+/** @hime5 fumx.names.other-terminals Patterns of terminals other than ID, a name must match none of them to parse as an identifier. */
 const otherTerminals = pipe(
   Rec.toEntries(FumxTerminals),
   Arr.filter(([name]) => name !== "ID"),
   Arr.map(([, pattern]) => new RegExp(`^(?:${pattern.source})$`, "u")),
 );
 
-/**
- * Whole-string pattern of the ID terminal that a part name must match.
- * @hime5 fumx.names.identifier
- */
+/** @hime5 fumx.names.identifier Whole-string pattern of the ID terminal that a part name must match. */
 const identifier = new RegExp(`^(?:${FumxTerminals.ID.source})$`, "u");
 
-/**
- * Tells whether a candidate parses as a part name, being an identifier that is neither reserved nor
- * another token.
- */
 const isUsable: From<string, boolean> = (name) =>
   identifier.test(name) &&
   !reserved.has(name) &&
@@ -82,7 +56,6 @@ const isUsable: From<string, boolean> = (name) =>
     Arr.some((pattern) => pattern.test(name)),
   );
 
-/** Turns free text such as a track name into lowercase hyphenated words without leading digits. */
 const slugOf: From<string, string> = (text) =>
   pipe(
     text,
@@ -92,7 +65,6 @@ const slugOf: From<string, string> = (text) =>
     Str.replaceAll(/^[-0-9]+|-+$/gu, ""),
   );
 
-/** Picks the first candidate whose slug is a usable part name, falling back to part. */
 export const nameFrom: From<readonly string[], string> = (candidates) =>
   pipe(
     candidates,
@@ -101,7 +73,6 @@ export const nameFrom: From<readonly string[], string> = (candidates) =>
     Option.getOrElse(() => "part"),
   );
 
-/** Makes a name distinct from those taken by appending the lowest free number. */
 export const uniqueAmong: From<ReadonlySet<string>, From<string, string>> = (taken) => (name) =>
   pipe(
     Arr.range(FIRST_SUFFIX, taken.size + FIRST_SUFFIX),

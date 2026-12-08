@@ -51,10 +51,7 @@ import {
 } from "tsrs/ast/is";
 import { JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";
 
-/**
- * Syntax kinds TypeScript's own isFunctionLike accepts, which tsrs does not provide.
- * @hime5 oxlint-typed-rules.ts-compat.function-like-kinds
- */
+/** @hime5 oxlint-typed-rules.ts-compat.function-like-kinds Syntax kinds TypeScript's own isFunctionLike accepts, which tsrs does not provide. */
 const FUNCTION_LIKE_KINDS: ReadonlySet<SyntaxKind> = new Set([
   SyntaxKind.FunctionDeclaration,
   SyntaxKind.MethodDeclaration,
@@ -72,16 +69,9 @@ const FUNCTION_LIKE_KINDS: ReadonlySet<SyntaxKind> = new Set([
   SyntaxKind.ConstructorType,
 ]);
 
-/**
- * Tells whether a node declares a function, method, accessor or signature, as TypeScript's helper
- * of the same purpose does.
- */
 export const isFunctionLike = (node: Node | null | undefined): boolean =>
   Option.fromNullishOr(node).pipe(Option.exists(({ kind }) => FUNCTION_LIKE_KINDS.has(kind)));
 
-/**
- * Visits a node's children until a visitor returns a value, callable with the node first or last.
- */
 export const forEachChild: {
   <Result>(visit: (child: Node) => Result | undefined): (node: Node) => Result | undefined;
   <Result>(node: Node, visit: (child: Node) => Result | undefined): Result | undefined;
@@ -92,11 +82,7 @@ export const forEachChild: {
     node.forEachChild(visit),
 );
 
-/**
- * Stand-in for the typescript namespace, built from tsrs, so typed rules written against
- * TypeScript's API run on tsrs.
- * @hime5 oxlint-typed-rules.ts-compat.ts-namespace
- */
+/** @hime5 oxlint-typed-rules.ts-compat.ts-namespace Stand-in for the typescript namespace, built from tsrs, so typed rules written against TypeScript's API run on tsrs. */
 export const ts = {
   forEachChild,
   isArrayBindingPattern,

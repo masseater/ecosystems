@@ -15,16 +15,12 @@ import {
   workflowLocation,
 } from "#/presets/audit-workflows/workflow.ts";
 
-/**
- * Identifier and summary of the audit for workflows that can pile up concurrent runs.
- * @hime5 fu4.concurrency-limits.meta
- */
+/** @hime5 fu4.concurrency-limits.meta Identifier and summary of the audit for workflows that can pile up concurrent runs. */
 const meta: AuditMeta = {
   ident: "concurrency-limits",
   desc: "insufficient job-level concurrency limits",
 };
 
-/** Builds a pedantic low severity finding at a location. */
 const base = (location: SymbolicLocation): FindingDraft =>
   pipe(
     finding(meta),
@@ -34,10 +30,6 @@ const base = (location: SymbolicLocation): FindingDraft =>
     at(location),
   );
 
-/**
- * Reports a workflow without a concurrency setting, pointing at the jobs that set one without
- * cancelling.
- */
 const missing = (
   workflow: WorkflowInput,
   related: readonly SymbolicLocation[],
@@ -54,10 +46,7 @@ const missing = (
   return [at(...related)(base(location))];
 };
 
-/**
- * Audit that flags workflows lacking a concurrency group that cancels runs in progress.
- * @hime5 fu4.concurrency-limits.audit
- */
+/** @hime5 fu4.concurrency-limits.audit Audit that flags workflows lacking a concurrency group that cancels runs in progress. */
 export const concurrencyLimits: Audit = {
   ...meta,
   workflow: (workflow) => {

@@ -4,10 +4,6 @@ import { EMPTY_ACTION, EMPTY_RUNS } from "#/presets/action/types.ts";
 import type { ActionInput, ActionMetadata } from "#/presets/action/types.ts";
 import data from "#/presets/upstream/popular-actions.json" with { type: "json" };
 
-/**
- * Entry of the bundled list of well-known actions, holding their inputs, outputs and runner without
- * fetching them.
- */
 interface PopularAction {
   readonly name: string;
   readonly inputs: Readonly<Record<string, ActionInput>>;
@@ -17,23 +13,12 @@ interface PopularAction {
   readonly using: string;
 }
 
-/**
- * Well-known actions by their uses spec, so workflow checks can verify inputs and outputs without
- * fetching action.yml.
- * @hime5 fu4.action-popular.actions
- */
+/** @hime5 fu4.action-popular.actions Well-known actions by their uses spec, so workflow checks can verify inputs and outputs without fetching action.yml. */
 const ACTIONS: Readonly<Record<string, PopularAction>> = data.actions;
 
-/**
- * Uses specs of well-known actions pinned to a version whose runner GitHub no longer supports.
- * @hime5 fu4.action-popular.outdated
- */
+/** @hime5 fu4.action-popular.outdated Uses specs of well-known actions pinned to a version whose runner GitHub no longer supports. */
 export const OUTDATED = new Set<string>(data.outdated);
 
-/**
- * Builds action metadata from a well-known action entry, keying inputs and outputs by lowercase
- * name since GitHub matches them case-insensitively.
- */
 const metadataOf = (action: PopularAction): ActionMetadata => ({
   ...EMPTY_ACTION,
   name: action.name,
@@ -54,6 +39,5 @@ const metadataOf = (action: PopularAction): ActionMetadata => ({
   runs: { ...EMPTY_RUNS, using: action.using },
 });
 
-/** Looks up the metadata of a well-known action by its uses spec. */
 export const popular = (spec: string): Option.Option<ActionMetadata> =>
   Option.map(Rec.get(ACTIONS, spec), metadataOf);

@@ -10,27 +10,15 @@ import { containsExpression, findReusable, skipReusable } from "#/presets/workfl
 import type { WorkflowCall } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/**
- * Separators that must appear in order in an owner/repo/path@ref reusable workflow reference.
- * @hime5 fu4.check-workflow-call.separators
- */
+/** @hime5 fu4.check-workflow-call.separators Separators that must appear in order in an owner/repo/path@ref reusable workflow reference. */
 const SEPARATORS: readonly string[] = ["/", "/", "@"];
 
-/**
- * Index a separator must not sit at, since the part before it would be empty.
- * @hime5 fu4.check-workflow-call.none
- */
+/** @hime5 fu4.check-workflow-call.none Index a separator must not sit at, since the part before it would be empty. */
 const NONE = 0;
 
-/**
- * Offset that skips past a matched separator.
- * @hime5 fu4.check-workflow-call.next
- */
+/** @hime5 fu4.check-workflow-call.next Offset that skips past a matched separator. */
 const NEXT = 1;
 
-/**
- * Tells whether a uses value points to a reusable workflow in the same repository without a ref.
- */
 const isLocalFormat = (uses: string): boolean =>
   Option.exists(
     localPath(uses),
@@ -42,10 +30,6 @@ const isLocalFormat = (uses: string): boolean =>
       }),
   );
 
-/**
- * Tells whether a uses value has the owner/repo/path@ref shape of a reusable workflow in another
- * repository.
- */
 const isRepoFormat = (uses: string): boolean => {
   if (Str.startsWith(".")(uses)) {
     return false;
@@ -61,18 +45,11 @@ const isRepoFormat = (uses: string): boolean => {
   return Str.isNonEmpty(rest);
 };
 
-/**
- * What the reusable call checks share: the failure reporter and the project holding local
- * workflows.
- */
 interface Env {
   readonly fail: Fail;
   readonly project: Project;
 }
 
-/**
- * Checks a call to a local reusable workflow against the inputs and secrets the callee declares.
- */
 const checkLocal = ({ fail, project }: Env, call: WorkflowCall, uses: Text): void => {
   for (const found of Option.toArray(findReusable(project)(uses.value))) {
     Result.match(found, {
@@ -86,10 +63,6 @@ const checkLocal = ({ fail, project }: Env, call: WorkflowCall, uses: Text): voi
   }
 };
 
-/**
- * Reports a uses value that matches neither reusable workflow format, skipping the local file it
- * may name.
- */
 const failMalformed = ({ fail, project }: Env, uses: Text): void => {
   if (Str.startsWith("./")(uses.value)) {
     skipReusable(project)(uses.value);
@@ -100,10 +73,6 @@ const failMalformed = ({ fail, project }: Env, uses: Text): void => {
   );
 };
 
-/**
- * Checks a reusable workflow reference for self references with a ref, local callees and malformed
- * formats.
- */
 const checkUses = (env: Env, call: WorkflowCall, uses: Text): void => {
   const { fail } = env;
   if (isSelfReferenceWithRef(uses.value)) {
@@ -120,18 +89,13 @@ const checkUses = (env: Env, call: WorkflowCall, uses: Text): void => {
   failMalformed(env, uses);
 };
 
-/** The literal uses value of a reusable call, absent when it is empty or contains an expression. */
 const usesOf = (call: WorkflowCall): Option.Option<Text> =>
   pipe(
     Option.fromNullishOr(call.uses),
     Option.filter((uses) => Str.isNonEmpty(uses.value) && !containsExpression(uses.value)),
   );
 
-/**
- * Actionlint check that reports malformed reusable workflow calls and inputs or secrets the callee
- * does not declare.
- * @hime5 fu4.check-workflow-call.rule
- */
+/** @hime5 fu4.check-workflow-call.rule Actionlint check that reports malformed reusable workflow calls and inputs or secrets the callee does not declare. */
 export const workflowCall = workflowRule({
   description:
     "Reports reusable workflow calls with a malformed uses or inputs and secrets that the callee does not declare",

@@ -8,14 +8,9 @@ import { containsExpression } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/**
- * Shape a job or step identifier must have: a letter or underscore followed by word characters or
- * hyphens.
- * @hime5 fu4.check-id.pattern
- */
+/** @hime5 fu4.check-id.pattern Shape a job or step identifier must have: a letter or underscore followed by word characters or hyphens. */
 const ID = /^[A-Z_a-z][\w-]*$/u;
 
-/** Reports a literal job or step identifier that does not match the allowed shape. */
 const validate =
   (fail: Fail) =>
   (id: Text, what: string): void => {
@@ -28,11 +23,7 @@ const validate =
     );
   };
 
-/**
- * Actionlint check that reports invalid job and step identifiers and step identifiers repeated
- * within a job.
- * @hime5 fu4.check-id.rule
- */
+/** @hime5 fu4.check-id.rule Actionlint check that reports invalid job and step identifiers and step identifiers repeated within a job. */
 export const id = workflowRule({
   description: "Reports invalid job and step IDs and step IDs duplicated within a job",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#id-naming-convention",

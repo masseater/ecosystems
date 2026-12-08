@@ -17,44 +17,22 @@ import { refractor } from "refractor/all";
 import type { Parser, Span, Unit } from "./parser.ts";
 import { proseUnitsIn } from "./prose.ts";
 
-/**
- * Matches the highlighter token classes whose text an agent reads as language, comments, strings
- * and attribute values, where an injection can hide.
- * @hime5 injection-bisect.code.read-tokens
- */
+/** @hime5 injection-bisect.code.read-tokens Matches the highlighter token classes whose text an agent reads as language, comments, strings and attribute values, where an injection can hide. */
 const READ = /comment|string|attr-value/u;
 
-/**
- * Offset where a highlighted text starts.
- * @hime5 injection-bisect.code.first-offset
- */
+/** @hime5 injection-bisect.code.first-offset Offset where a highlighted text starts. */
 const FIRST = 0;
 
-/**
- * Matches a Markdown code fence, which shows that the text is Markdown with code inside rather than
- * source code.
- * @hime5 injection-bisect.code.fence
- */
+/** @hime5 injection-bisect.code.fence Matches a Markdown code fence, which shows that the text is Markdown with code inside rather than source code. */
 const FENCE = /^\s*(?:```|~~~)/mu;
 
-/**
- * Pattern that matches no text, for languages without a signature.
- * @hime5 injection-bisect.code.never
- */
+/** @hime5 injection-bisect.code.never Pattern that matches no text, for languages without a signature. */
 const NEVER = /(?!)/u;
 
-/**
- * Matches a shebang line and captures the interpreter, so a script without extension can be
- * recognized by it.
- * @hime5 injection-bisect.code.shebang
- */
+/** @hime5 injection-bisect.code.shebang Matches a shebang line and captures the interpreter, so a script without extension can be recognized by it. */
 const SHEBANG = /^#!\s*(?:\S*\/)?(?:env\s+(?:-\S+\s+)*)?(?<interpreter>[^\s/]+)/u;
 
-/**
- * Line patterns typical of a few common languages that detect source code without a file name,
- * checked in this order.
- * @hime5 injection-bisect.code.signatures
- */
+/** @hime5 injection-bisect.code.signatures Line patterns typical of a few common languages that detect source code without a file name, checked in this order. */
 const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
   ["typescript", /^(?:export )?(?:interface \w+(?:<[^>\n]*>)? \{|type \w+(?:<[^>\n]*>)? = )/mu],
   [
@@ -81,23 +59,17 @@ const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
   ["swift", /^import (?:SwiftUI|Foundation|UIKit)$/mu],
 ]);
 
-/**
- * Tells whether a highlighted element is a comment, string or attribute value whose text gets
- * checked.
- */
 const isRead = ({ properties }: Element): boolean =>
   pipe(
     Arr.ensure(properties.className),
     Arr.some((name) => READ.test(String(name))),
   );
 
-/** Text piece of highlighted code with its length and whether it is read as language. */
 interface Leaf {
   readonly length: number;
   readonly read: boolean;
 }
 
-/** Flattens highlighted code into text pieces, marking those inside read tokens. */
 const leavesOf = (node: RootContent, read: boolean): readonly Leaf[] =>
   Match.value(node).pipe(
     Match.when({ type: "text" }, ({ value }) => [{ length: value.length, read }]),
@@ -110,7 +82,6 @@ const leavesOf = (node: RootContent, read: boolean): readonly Leaf[] =>
     Match.orElse(() => []),
   );
 
-/** Turns highlighted code into the offsets of its comments and strings. */
 const spansOf = (nodes: readonly RootContent[]): readonly Span[] => {
   const spans: Span[] = [];
   let at = FIRST;
@@ -126,44 +97,32 @@ const spansOf = (nodes: readonly RootContent[]): readonly Span[] => {
   return spans;
 };
 
-/**
- * Locates the comments and strings of source code in a language as prose to be split into
- * sentences.
- */
 const codeUnitsOf =
   (format: string) =>
   (text: string): readonly Unit[] =>
     proseUnitsIn(text)(spansOf(refractor.highlight(text, format).children));
 
-/** Extracts the interpreter named on the shebang line, or an empty string. */
 const interpreterOf = (text: string): string =>
   groupOf("interpreter")(SHEBANG.exec(text)).pipe(Option.getOrElse(() => ""));
 
-/** Finds the primary highlighter name of a language registered under an alias. */
 const canonicalOf = (name: string): Option.Option<string> =>
   Arr.findFirst(
     Struct.keys(refractor.languages),
     (key) => refractor.languages[key] === refractor.languages[name],
   );
 
-/** Lower-cased name and aliases of a Linguist language. */
 const namesOf = ({ name, aliases = [] }: Language): readonly string[] =>
   pipe(
     [name, ...aliases],
     Arr.map((alias) => Str.toLowerCase(alias)),
   );
 
-/** Lower-cased extensions and file names Linguist assigns to a language. */
 const fileNamesOf = ({ extensions = [], filenames = [] }: Language): readonly string[] =>
   pipe(
     [...extensions, ...filenames],
     Arr.map((fileName) => Str.toLowerCase(fileName)),
   );
 
-/**
- * Builds the check that recognizes a language's source by its signature or shebang, rejecting
- * Markdown with fences.
- */
 const detectorOf = (
   format: string,
   { interpreters = [] }: Language,
@@ -173,7 +132,6 @@ const detectorOf = (
     (signature.test(text) || interpreters.includes(interpreterOf(text))) && !FENCE.test(text);
 };
 
-/** Builds a document reader for a Linguist language the highlighter supports. */
 const parserOf = (language: Language): Option.Option<Parser> =>
   Arr.findFirst(namesOf(language), (name) => refractor.registered(name)).pipe(
     Option.flatMap(canonicalOf),
@@ -189,7 +147,6 @@ const parserOf = (language: Language): Option.Option<Parser> =>
     })),
   );
 
-/** Ranks a reader by the order of its signature so more specific languages are tried first. */
 const bySignature = (parser: Parser): number => {
   const formats = [...SIGNATURES.keys()];
   return Option.getOrElse(
@@ -198,7 +155,6 @@ const bySignature = (parser: Parser): number => {
   );
 };
 
-/** Combines readers of Linguist languages that share one highlighter grammar into one. */
 const merged = (parsers: Arr.NonEmptyReadonlyArray<Parser>): Parser => {
   const [first] = parsers;
   return {
@@ -224,40 +180,27 @@ const merged = (parsers: Arr.NonEmptyReadonlyArray<Parser>): Parser => {
   };
 };
 
-/**
- * One reader per Linguist programming, data or markup language the highlighter supports.
- * @hime5 injection-bisect.code.language-parsers
- */
+/** @hime5 injection-bisect.code.language-parsers One reader per Linguist programming, data or markup language the highlighter supports. */
 const LANGUAGE_PARSERS = pipe(
   Rec.values(LINGUIST),
   Arr.filter(({ type }) => type !== "prose"),
   Arr.flatMap((language) => Option.toArray(parserOf(language))),
 );
 
-/**
- * Source code readers with one entry per highlighter grammar.
- * @hime5 injection-bisect.code.merged-parsers
- */
+/** @hime5 injection-bisect.code.merged-parsers Source code readers with one entry per highlighter grammar. */
 const MERGED_PARSERS = pipe(
   Arr.groupBy(LANGUAGE_PARSERS, ({ format }) => format),
   Rec.values,
   Arr.map((parsers) => merged(parsers)),
 );
 
-/**
- * Every source code reader, ordered so languages with a signature are detected first.
- * @hime5 injection-bisect.code.parsers
- */
+/** @hime5 injection-bisect.code.parsers Every source code reader, ordered so languages with a signature are detected first. */
 export const CODE_PARSERS: readonly Parser[] = Arr.sortWith(
   MERGED_PARSERS,
   bySignature,
   Order.Number,
 );
 
-/**
- * Gives the source code readers minus the names and extensions that dedicated readers already
- * handle.
- */
 export const codeParsersBesides = (own: readonly Parser[]): readonly Parser[] => {
   const claimedNames = new Set(
     pipe(

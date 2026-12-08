@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Decorative stroked arrow icon drawn from a single SVG path inside an arrow button. */
 export const Chevron = ({ path }: Readonly<{ path: string }>): ReactNode => (
   <svg
     aria-hidden="true"

@@ -8,16 +8,11 @@ import type { Literal } from "#generated/langium/ast.ts";
 import type { MEASURES } from "./measures.ts";
 import type { From } from "./problem.ts";
 
-/**
- * Cent offset of a pitch that sits exactly on a semitone.
- * @hime5 fumx.values.no-cents
- */
+/** @hime5 fumx.values.no-cents Cent offset of a pitch that sits exactly on a semitone. */
 const NONE = 0;
 
-/** Units a value in the song language can be written in. */
 export type Measure = (typeof MEASURES)[number];
 
-/** Value an expression in the song language evaluates to. */
 export type Value =
   | { readonly kind: "number"; readonly value: number }
   | { readonly [Kind in Measure]: { readonly kind: Kind; readonly value: number } }[Measure]
@@ -28,44 +23,30 @@ export type Value =
   | { readonly kind: "list"; readonly items: readonly Value[] }
   | { readonly kind: "none" };
 
-/**
- * Value of an expression that produces no result.
- * @hime5 fumx.values.nothing
- */
+/** @hime5 fumx.values.nothing Value of an expression that produces no result. */
 export const NOTHING: Value = { kind: "none" };
 
-/** Wraps a plain number as a language value. */
 export const numberValue: From<number, Value> = (value) => ({ kind: "number", value });
 
-/** Wraps a truth value as a language value. */
 export const boolValue: From<boolean, Value> = (value) => ({ kind: "bool", value });
 
-/** Wraps a number as a value in the given unit. */
 const measured: From<Measure, From<number, Value>> = (kind) => (value) => ({ kind, value });
 
-/** Reads pitch text such as a note name into a value with its MIDI number and cents. */
 const pitchValue: From<string, Option.Option<Value>> = (text) =>
   pipe(
     pitchOf(text),
     Option.map(({ midi, cents }) => ({ kind: "pitch", midi, cents })),
   );
 
-/** Reads duration text such as a fraction of a whole note into a value in ticks. */
 const durationValue: From<string, Option.Option<Value>> = (text) =>
   pipe(
     ticksOf(text),
     Option.map((ticks) => ({ kind: "duration", ticks })),
   );
 
-/**
- * Pair of the literal field a literal kind is written in and how to read that text into a value.
- */
 type Reader = readonly [From<Literal, Option.Option<string>>, From<string, Option.Option<Value>>];
 
-/**
- * How each kind of literal other than numbers and truth values is read, tried in order.
- * @hime5 fumx.values.literal-readers
- */
+/** @hime5 fumx.values.literal-readers How each kind of literal other than numbers and truth values is read, tried in order. */
 const READERS: readonly Reader[] = [
   [(literal): Option.Option<string> => Option.fromNullishOr(literal.pitch), pitchValue],
   [(literal): Option.Option<string> => Option.fromNullishOr(literal.duration), durationValue],
@@ -95,13 +76,11 @@ const READERS: readonly Reader[] = [
   ],
 ];
 
-/** Reads a literal with one reader when the literal is of that reader's kind. */
 const readWith: From<Literal, From<Reader, Option.Option<Value>>> =
   (literal) =>
   ([field, read]) =>
     Option.flatMap(field(literal), (text) => read(text));
 
-/** Reads a literal written in a song into its value, if it can be read. */
 export const literalValue: From<Literal, Option.Option<Value>> = (literal) => {
   if (Predicate.isNumber(literal.number)) {
     return Option.some(numberValue(literal.number));
@@ -115,7 +94,6 @@ export const literalValue: From<Literal, Option.Option<Value>> = (literal) => {
   );
 };
 
-/** Writes a pitch as a note name, with a signed cent offset when it is not on a semitone. */
 export const pitchText: From<Extract<Value, { readonly kind: "pitch" }>, string> = (pitch) => {
   const name = Note.fromMidi(pitch.midi);
   if (pitch.cents === NONE) {
@@ -127,7 +105,6 @@ export const pitchText: From<Extract<Value, { readonly kind: "pitch" }>, string>
   return `${name}${String(pitch.cents)}c`;
 };
 
-/** Writes a value as it would appear in a song, for problem messages and comparisons. */
 export const describe: From<Value, string> = (value) =>
   Match.value(value).pipe(
     Match.discriminatorsExhaustive("kind")({
@@ -151,6 +128,5 @@ export const describe: From<Value, string> = (value) =>
     }),
   );
 
-/** Tells whether two values are equal by comparing how they are written. */
 export const sameValue: From<Value, From<Value, boolean>> = (left) => (right) =>
   describe(left) === describe(right);

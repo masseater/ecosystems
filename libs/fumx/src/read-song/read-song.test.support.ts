@@ -5,11 +5,7 @@ import type { Song } from "#/song/index.ts";
 import { readSong } from "./read-song.ts";
 import type { SongFiles } from "./read-song.ts";
 
-/**
- * Song preamble shared by test songs, declaring a kit, instruments, a sample, a bus and tracks with
- * every kind of setting.
- * @hime5 fumx.test.read-song.header
- */
+/** @hime5 fumx.test.read-song.header Song preamble shared by test songs, declaring a kit, instruments, a sample, a bus and tracks with every kind of setting. */
 export const header = `song "two five one"
 
 kit studio {
@@ -29,10 +25,7 @@ track bass  instrument bass role bass volume -4.5dB pan -20% mute
 track loop  audio
 `;
 
-/**
- * Four-bar ii-V-I progression exercising chords, ties, rests, section and mark on a valid song.
- * @hime5 fumx.test.read-song.two-five-one
- */
+/** @hime5 fumx.test.read-song.two-five-one Four-bar ii-V-I progression exercising chords, ties, rests, section and mark on a valid song. */
 export const twoFiveOne = `${header}
 bar meter 4/4 tempo 120bpm section verse mark "start" {
   drums: kick 1/4, snare 1/4, kick 1/4, snare 1/4
@@ -55,10 +48,7 @@ bar {
 }
 `;
 
-/**
- * Song in odd meters with grouped beats, a tuplet and sample slices, checking non-4/4 timing.
- * @hime5 fumx.test.read-song.odd-meter
- */
+/** @hime5 fumx.test.read-song.odd-meter Song in odd meters with grouped beats, a tuplet and sample slices, checking non-4/4 timing. */
 export const oddMeter = `${header}
 bar meter 7/8 (2+2+3) tempo 150bpm {
   drums: kick 1/4, kick 1/4, snare 3/8
@@ -69,32 +59,21 @@ bar meter 5/4 (3+2) {
 }
 `;
 
-/**
- * Wraps one track line in a single 4/4 bar after the shared preamble, to test one line in
- * isolation.
- */
 export const withLine = (line: string): string => `${header}
 bar meter 4/4 tempo 120bpm {
 ${line}
 }
 `;
 
-/**
- * Path of the main song file that tests read from.
- * @hime5 fumx.test.read-song.entry
- */
+/** @hime5 fumx.test.read-song.entry Path of the main song file that tests read from. */
 export const ENTRY = "/songs/main.fumx";
 
-/** In-memory song files from a path-to-text map, failing a read with the missing path. */
 export const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
   path: ENTRY,
   read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
 });
 
-/**
- * Library file content declaring a kit, instrument, bus and track for import tests.
- * @hime5 fumx.test.read-song.library
- */
+/** @hime5 fumx.test.read-song.library Library file content declaring a kit, instrument, bus and track for import tests. */
 export const library = `kit studio {
   kick "kick.flac"
 }
@@ -103,9 +82,6 @@ bus room fx [reverb ir "room.flac" mix 30%]
 track keys instrument keys role harmony send room 20%
 `;
 
-/**
- * Song that imports the given names from the library file, for checking imports resolve or fail.
- */
 export const importing = (names: string): string => `import { ${names} } from "../lib/kit.fumx"
 song "imported"
 track drums kit studio
@@ -115,7 +91,6 @@ bar meter 4/4 tempo 120bpm {
 }
 `;
 
-/** Reads a song from files and returns its diagnostics, empty when the song is valid. */
 export const messagesIn = (files: SongFiles<string>): Effect.Effect<readonly string[]> =>
   readSong(files).pipe(
     Effect.map((source) => {
@@ -129,9 +104,6 @@ export const messagesIn = (files: SongFiles<string>): Effect.Effect<readonly str
     }),
   );
 
-/**
- * Reads a song from files and returns it, failing the test with the diagnostics when it is invalid.
- */
 export const songIn = (files: SongFiles<string>): Effect.Effect<Song> =>
   readSong(files).pipe(
     Effect.map((source) => {
@@ -148,9 +120,7 @@ export const songIn = (files: SongFiles<string>): Effect.Effect<Song> =>
     }),
   );
 
-/** Diagnostics of a single-file song given as text. */
 export const messagesOf = (text: string): Effect.Effect<readonly string[]> =>
   messagesIn(filesOf({ [ENTRY]: text }));
 
-/** Reads a single-file song given as text, failing the test when it is invalid. */
 export const validSong = (text: string): Effect.Effect<Song> => songIn(filesOf({ [ENTRY]: text }));

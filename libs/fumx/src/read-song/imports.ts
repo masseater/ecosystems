@@ -13,25 +13,13 @@ import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 import { importedUriOf } from "./scope.ts";
 
-/**
- * Declaration groups a song may take from other files through import, with their file paths still
- * to be rebased.
- */
 export type Shared = Pick<
   Declarations,
   "samples" | "kits" | "instruments" | "buses" | "tracks" | "plugins"
 >;
 
-/**
- * Address of the document an AST node was parsed from, used to group declarations by the file they
- * came from.
- */
 const uriOf: From<AstNode, URI> = (node) => AstUtils.getDocument(node).uri;
 
-/**
- * Declarations that a declaration points at through its cross-references, so an import also brings
- * what the imported names depend on.
- */
 const referencedOf: From<Declaration, readonly Declaration[]> = (declaration) =>
   AstUtils.streamAst(declaration)
     .flatMap((node) => AstUtils.streamReferences(node))
@@ -41,10 +29,6 @@ const referencedOf: From<Declaration, readonly Declaration[]> = (declaration) =>
     .filter((target) => isDeclaration(target))
     .toArray();
 
-/**
- * Grows a set of imported declarations until it includes everything they reference outside the
- * importing file.
- */
 const closureOf =
   (home: string): From<readonly Declaration[], readonly Declaration[]> =>
   (found) => {
@@ -60,10 +44,6 @@ const closureOf =
     return closureOf(home)(grown);
   };
 
-/**
- * Every declaration in the imported file that shares a name with the import target, since several
- * declarations may use one name in different namespaces.
- */
 const namesakesOf: From<Declaration, readonly Declaration[]> = (target) => {
   const root = AstUtils.getDocument(target).parseResult.value;
   if (!isSong(root) || !isNamed(target)) {
@@ -75,10 +55,6 @@ const namesakesOf: From<Declaration, readonly Declaration[]> = (target) => {
   );
 };
 
-/**
- * Collects the declarations a song brings in through its import statements, together with
- * everything they depend on.
- */
 const importedDeclarationsOf: From<SongNode, readonly Declaration[]> = (song) =>
   closureOf(uriOf(song).toString())(
     pipe(
@@ -90,9 +66,6 @@ const importedDeclarationsOf: From<SongNode, readonly Declaration[]> = (song) =>
     ),
   );
 
-/**
- * Rewrites the file paths inside a plugin or reverb effect so they resolve from the importing song.
- */
 const effectWith: From<From<string, string>, From<Effect, Effect>> = (fix) => (effect) => {
   if (effect.kind === "plugin") {
     return { ...effect, module: fix(effect.module) };
@@ -110,7 +83,6 @@ const effectWith: From<From<string, string>, From<Effect, Effect>> = (fix) => (e
   return effect;
 };
 
-/** Rewrites the file paths of a whole effect chain so they resolve from the importing song. */
 const effectsWith: From<From<string, string>, From<readonly Effect[], readonly Effect[]>> =
   (fix) => (fx) =>
     pipe(
@@ -118,13 +90,8 @@ const effectsWith: From<From<string, string>, From<readonly Effect[], readonly E
       Arr.map((effect) => effectWith(fix)(effect)),
     );
 
-/** Sound source of an imported instrument, either a plugin or sampled zones. */
 type Source = Shared["instruments"][number]["source"];
 
-/**
- * Rewrites the plugin module or sample zone paths of an instrument source so they resolve from the
- * importing song.
- */
 const sourceWith: From<From<string, string>, From<Source, Source>> = (fix) => (source) => {
   if (source.kind === "plugin") {
     return { ...source, module: fix(source.module) };
@@ -138,10 +105,6 @@ const sourceWith: From<From<string, string>, From<Source, Source>> = (fix) => (s
   };
 };
 
-/**
- * Moves every file path in declarations read from another file so it resolves from the importing
- * song's folder.
- */
 const rebased: From<From<string, string>, From<Shared, Shared>> = (fix) => (shared) => {
   const effects = effectsWith(fix);
   return {
@@ -186,7 +149,6 @@ const rebased: From<From<string, string>, From<Shared, Shared>> = (fix) => (shar
   };
 };
 
-/** Concatenates several sets of shared declarations into one, group by group. */
 const joined: From<readonly Shared[], Shared> = (parts) => ({
   samples: pipe(
     parts,
@@ -214,10 +176,6 @@ const joined: From<readonly Shared[], Shared> = (parts) => ({
   ),
 });
 
-/**
- * Reads the declarations a song imports from other files, with their paths rebased to the song's
- * folder.
- */
 export const importedOf: From<SongNode, Shared> = (song) => {
   const home = uriOf(song);
   const byModule = Arr.groupBy(importedDeclarationsOf(song), (node) => uriOf(node).toString());
@@ -233,26 +191,18 @@ export const importedOf: From<SongNode, Shared> = (song) => {
   );
 };
 
-/**
- * Merges imported declarations ahead of a song's own declarations so both can be used by the song.
- */
 export const withImported: From<Shared, From<Declarations, Declarations>> =
   (imported) => (local) => ({
     ...local,
     ...joined([imported, local]),
   });
 
-/**
- * Namespaced key of a named declaration, used to detect a local name that collides with an imported
- * one.
- */
 const nameKeyOf: From<Declaration, Option.Option<string>> = (node) =>
   pipe(
     Option.liftPredicate(node, isNamed),
     Option.map((named) => `${namespaceOf(named)}:${named.name}`),
   );
 
-/** Reports local declarations whose name collides with a name the song imports. */
 export const clashProblemsOf: From<SongNode, readonly Problem[]> = (song) => {
   const imported = new Set(
     pipe(
@@ -268,7 +218,6 @@ export const clashProblemsOf: From<SongNode, readonly Problem[]> = (song) => {
   );
 };
 
-/** Reports import statements that point at a file that does not exist. */
 export const missingProblemsOf =
   (exists: From<URI, boolean>): From<SongNode, readonly Problem[]> =>
   (song) =>

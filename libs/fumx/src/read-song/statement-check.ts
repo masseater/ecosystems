@@ -25,32 +25,21 @@ import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 import { fits, listOf, scalar, typeName, typeOfRef } from "./types.ts";
 
-/**
- * Plain numeric type required by velocities and repeat counts.
- * @hime5 fumx.statement-check.number
- */
+/** @hime5 fumx.statement-check.number Plain numeric type required by velocities and repeat counts. */
 const NUMBER = scalar("number");
 
-/**
- * Truth type required by if and while conditions.
- * @hime5 fumx.statement-check.bool
- */
+/** @hime5 fumx.statement-check.bool Truth type required by if and while conditions. */
 const BOOL = scalar("bool");
 
-/**
- * Pitch type a computed note head must produce, alone or in a list.
- * @hime5 fumx.statement-check.pitch
- */
+/** @hime5 fumx.statement-check.pitch Pitch type a computed note head must produce, alone or in a list. */
 const PITCH = scalar("pitch");
 
-/** Statement being checked with its type context and the function it sits in, if any. */
 export interface Site {
   readonly context: Context;
   readonly node: AstNode;
   readonly enclosing: Option.Option<Fn>;
 }
 
-/** Requirements for computed durations and velocities on notes and rests. */
 const slotExpectedOf: From<Site, readonly Expected[]> = ({ context, node }) => {
   if ((isSounding(node) || isRest(node)) && isExpression(node.computedDuration)) {
     return [
@@ -68,7 +57,6 @@ const slotExpectedOf: From<Site, readonly Expected[]> = ({ context, node }) => {
   return [];
 };
 
-/** Requirements for conditions, repeat counts and typed let initializers. */
 const controlExpectedOf: From<Site, readonly Expected[]> = ({ context, node }) => {
   const { typeOf } = context;
   if (isIf(node) || isWhile(node)) {
@@ -83,7 +71,6 @@ const controlExpectedOf: From<Site, readonly Expected[]> = ({ context, node }) =
   return [];
 };
 
-/** Requirement that an assigned value fits the type of its target variable. */
 const assignExpectedOf: From<Site, readonly Expected[]> = ({ context, node }) => {
   const { typeOf, bindingType } = context;
   if (isAssign(node)) {
@@ -101,7 +88,6 @@ const assignExpectedOf: From<Site, readonly Expected[]> = ({ context, node }) =>
   return [];
 };
 
-/** Requirement that a returned value fits the enclosing function's declared result. */
 const returnExpectedOf: From<Site, readonly Expected[]> = ({ context, node, enclosing }) => {
   const { typeOf } = context;
   if (isReturn(node)) {
@@ -118,7 +104,6 @@ const returnExpectedOf: From<Site, readonly Expected[]> = ({ context, node, encl
   return [];
 };
 
-/** Gathers every type requirement a statement imposes. */
 const expectedOf: From<Site, readonly Expected[]> = (site) => [
   ...controlExpectedOf(site),
   ...assignExpectedOf(site),
@@ -126,7 +111,6 @@ const expectedOf: From<Site, readonly Expected[]> = (site) => [
   ...slotExpectedOf(site),
 ];
 
-/** Reports loops over something other than a list and computed heads that do not yield pitches. */
 const shapeProblemsOf: From<Site, readonly Problem[]> = ({ context, node }) => {
   if (isFor(node) || isEach(node)) {
     const items = context.typeOf(node.items);
@@ -145,7 +129,6 @@ const shapeProblemsOf: From<Site, readonly Problem[]> = ({ context, node }) => {
   return [];
 };
 
-/** All type problems for one statement, from unmet requirements and wrong shapes. */
 export const statementProblemsOf: From<Site, readonly Problem[]> = (site) => [
   ...pipe(
     expectedOf(site),

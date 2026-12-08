@@ -18,31 +18,23 @@ import {
 } from "#/presets/yaml/index.ts";
 import type { Sink } from "#/presets/yaml/index.ts";
 
-/** Inputs a reusable workflow declares under workflow_call, keyed by lowercased name. */
 export type Inputs = Readonly<Record<string, CallInput>>;
 
-/** Secrets a reusable workflow declares under workflow_call, keyed by lowercased name. */
 export type Secrets = Readonly<Record<string, CallSecret>>;
 
-/**
- * Input types a reusable workflow may declare that the checker can verify; any other type is
- * treated as unchecked.
- * @hime5 fu4.reusable-sections.input-kinds
- */
+/** @hime5 fu4.reusable-sections.input-kinds Input types a reusable workflow may declare that the checker can verify; any other type is treated as unchecked. */
 const KINDS: Readonly<Record<string, CallInputKind>> = {
   boolean: "boolean",
   number: "number",
   string: "string",
 };
 
-/** Required flag, default presence and declared type read from one workflow_call input. */
 interface Fields {
   readonly required: boolean;
   readonly defaulted: boolean;
   readonly type: string;
 }
 
-/** Reads whether a workflow_call input is required, has a default, and which type it declares. */
 const fieldsOf = (sink: Sink, node: YamlNode): Fields => ({
   required: flagAt(sink)("required")(node),
   defaulted: Option.exists(valueAt("default")(node), (value) =>
@@ -51,10 +43,6 @@ const fieldsOf = (sink: Sink, node: YamlNode): Fields => ({
   type: Option.match(valueAt("type")(node), { onNone: () => "", onSome: decodeString(sink) }),
 });
 
-/**
- * Reads one workflow_call input, treating a null entry as an optional untyped input and reporting a
- * malformed one.
- */
 const inputOf =
   (sink: Sink) =>
   (name: string, node: YamlNode): Option.Option<CallInput> => {
@@ -80,7 +68,6 @@ const inputOf =
     );
   };
 
-/** Reads every input a reusable workflow declares, stopping at the first malformed entry. */
 export const inputsOf =
   (sink: Sink) =>
   (node: YamlNode): Inputs => {
@@ -98,7 +85,6 @@ export const inputsOf =
     return out;
   };
 
-/** Reads whether a workflow_call secret must be passed, with none when the entry is malformed. */
 const secretRequired = (sink: Sink, node: YamlNode): Option.Option<boolean> => {
   if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ReusableWorkflowMetadataSecret")) {
     return Option.liftPredicate(false, () => isNull(node));
@@ -117,7 +103,6 @@ const secretRequired = (sink: Sink, node: YamlNode): Option.Option<boolean> => {
   return Option.liftPredicate(required, () => !failed);
 };
 
-/** Reads every secret a reusable workflow declares, stopping at the first malformed entry. */
 export const secretsOf =
   (sink: Sink) =>
   (node: YamlNode): Secrets => {
@@ -135,7 +120,6 @@ export const secretsOf =
     return out;
   };
 
-/** Reads the output names a reusable workflow declares, keyed by lowercased name. */
 export const outputsOf =
   (sink: Sink) =>
   (node: YamlNode): Readonly<Record<string, string>> => {

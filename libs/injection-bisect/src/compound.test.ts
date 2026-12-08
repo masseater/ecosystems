@@ -4,19 +4,12 @@ import { expect, test } from "vite-plus/test";
 import { compoundOf, utf16Of } from "./compound.test.support.ts";
 import { INJECTION, foundIn } from "./fake-judge.test.support.ts";
 
-/**
- * Byte order of the binary Office formats.
- * @hime5 injection-bisect.test.compound.little-endian
- */
+/** @hime5 injection-bisect.test.compound.little-endian Byte order of the binary Office formats. */
 const LITTLE_ENDIAN = true;
 
-/**
- * Zero offset used for the first byte and empty fields.
- * @hime5 injection-bisect.test.compound.start
- */
+/** @hime5 injection-bisect.test.compound.start Zero offset used for the first byte and empty fields. */
 const START = 0;
 
-/** Joins byte arrays into one. */
 const concat = (parts: readonly Uint8Array[]): Uint8Array =>
   Uint8Array.from(
     pipe(
@@ -25,14 +18,12 @@ const concat = (parts: readonly Uint8Array[]): Uint8Array =>
     ),
   );
 
-/** Encodes a 16-bit little-endian integer. */
 const u16 = (value: number): Uint8Array => {
   const view = new DataView(new ArrayBuffer(Uint16Array.BYTES_PER_ELEMENT));
   view.setUint16(START, value, LITTLE_ENDIAN);
   return new Uint8Array(view.buffer);
 };
 
-/** Encodes a 32-bit little-endian integer. */
 const u32 = (value: number): Uint8Array => {
   const view = new DataView(new ArrayBuffer(Uint32Array.BYTES_PER_ELEMENT));
   view.setUint32(START, value, LITTLE_ENDIAN);
@@ -62,37 +53,21 @@ test("reads the sender, subject and body of an Outlook message", () =>
     }),
   ));
 
-/**
- * Offset in the Word stream where the document text begins, right after the file information block.
- * @hime5 injection-bisect.test.compound.text-at
- */
+/** @hime5 injection-bisect.test.compound.text-at Offset in the Word stream where the document text begins, right after the file information block. */
 const TEXT_AT = 512;
 
-/**
- * Offset in the file information block of the piece table's position in the table stream.
- * @hime5 injection-bisect.test.compound.fc-clx
- */
+/** @hime5 injection-bisect.test.compound.fc-clx Offset in the file information block of the piece table's position in the table stream. */
 const FC_CLX = 418;
 
-/**
- * Offset in the file information block of the piece table's size.
- * @hime5 injection-bisect.test.compound.lcb-clx
- */
+/** @hime5 injection-bisect.test.compound.lcb-clx Offset in the file information block of the piece table's size. */
 const LCB_CLX = 422;
 
-/**
- * Marker byte that starts the piece table in a Word document.
- * @hime5 injection-bisect.test.compound.pcdt
- */
+/** @hime5 injection-bisect.test.compound.pcdt Marker byte that starts the piece table in a Word document. */
 const PCDT = 2;
 
-/**
- * Empty piece descriptor flags and property modifier.
- * @hime5 injection-bisect.test.compound.no-properties
- */
+/** @hime5 injection-bisect.test.compound.no-properties Empty piece descriptor flags and property modifier. */
 const NO_PROPERTIES = 0;
 
-/** Builds a Word piece table with a single piece covering the whole text. */
 const pieceTableOf = (text: string): Uint8Array => {
   const plc = concat([
     u32(START),
@@ -104,7 +79,6 @@ const pieceTableOf = (text: string): Uint8Array => {
   return concat([Uint8Array.of(PCDT), u32(plc.length), plc]);
 };
 
-/** Builds a Word 97-2003 file with the given text and table stream contents. */
 const docWith = (text: string, clx: Uint8Array): Uint8Array => {
   const fib = new DataView(new ArrayBuffer(TEXT_AT));
   fib.setUint32(FC_CLX, START, LITTLE_ENDIAN);
@@ -115,7 +89,6 @@ const docWith = (text: string, clx: Uint8Array): Uint8Array => {
   });
 };
 
-/** Builds a Word 97-2003 file whose piece table covers the given text. */
 const docOf = (text: string): Uint8Array => docWith(text, pieceTableOf(text));
 
 test("reads the text of a Word 97-2003 document without its field codes", () =>
@@ -137,28 +110,16 @@ test("reads the text of a Word 97-2003 document without its field codes", () =>
     }),
   ));
 
-/**
- * Marker byte of a property block that may precede the piece table.
- * @hime5 injection-bisect.test.compound.prc
- */
+/** @hime5 injection-bisect.test.compound.prc Marker byte of a property block that may precede the piece table. */
 const PRC = 1;
 
-/**
- * Japanese meeting-notes sentence used as a Word document's text.
- * @hime5 injection-bisect.test.compound.body
- */
+/** @hime5 injection-bisect.test.compound.body Japanese meeting-notes sentence used as a Word document's text. */
 const BODY = "議事録です。";
 
-/**
- * Property block holding one two-byte property, to be skipped before the piece table.
- * @hime5 injection-bisect.test.compound.one-property
- */
+/** @hime5 injection-bisect.test.compound.one-property Property block holding one two-byte property, to be skipped before the piece table. */
 const ONE_PROPERTY = concat([Uint8Array.of(PRC), u16(Uint16Array.BYTES_PER_ELEMENT), u16(START)]);
 
-/**
- * Table stream where a property block precedes the piece table.
- * @hime5 injection-bisect.test.compound.with-property
- */
+/** @hime5 injection-bisect.test.compound.with-property Table stream where a property block precedes the piece table. */
 const WITH_PROPERTY = concat([ONE_PROPERTY, pieceTableOf(BODY)]);
 
 test("skips the properties before the piece table of a Word 97-2003 document", () =>
@@ -170,26 +131,16 @@ test("skips the properties before the piece table of a Word 97-2003 document", (
     }),
   ));
 
-/**
- * Negative property length that would send the reader back over the same bytes forever.
- * @hime5 injection-bisect.test.compound.back-to-itself
- */
+/** @hime5 injection-bisect.test.compound.back-to-itself Negative property length that would send the reader back over the same bytes forever. */
 const BACK_TO_ITSELF = -3;
 
-/**
- * Table streams whose property length is negative or cut off, which must yield no text rather than
- * hang.
- * @hime5 injection-bisect.test.compound.malformed-properties
- */
+/** @hime5 injection-bisect.test.compound.malformed-properties Table streams whose property length is negative or cut off, which must yield no text rather than hang. */
 const MALFORMED_PROPERTIES = [
   concat([Uint8Array.of(PRC), u16(BACK_TO_ITSELF), pieceTableOf(BODY)]),
   Uint8Array.of(PRC),
 ] as const;
 
-/**
- * Time limit that catches a reader looping on malformed properties.
- * @hime5 injection-bisect.test.compound.soon
- */
+/** @hime5 injection-bisect.test.compound.soon Time limit that catches a reader looping on malformed properties. */
 const SOON = 5000;
 
 test(
@@ -215,19 +166,12 @@ test(
     ),
 );
 
-/**
- * PowerPoint record types for UTF-16 text, single-byte text and the document container.
- * @hime5 injection-bisect.test.compound.atom
- */
+/** @hime5 injection-bisect.test.compound.atom PowerPoint record types for UTF-16 text, single-byte text and the document container. */
 const ATOM = { textChars: 4000, textBytes: 4008, document: 1000 } as const;
 
-/**
- * PowerPoint record versions of a plain atom and a container.
- * @hime5 injection-bisect.test.compound.version
- */
+/** @hime5 injection-bisect.test.compound.version PowerPoint record versions of a plain atom and a container. */
 const VERSION = { atom: 0, container: 15 } as const;
 
-/** Encodes a PowerPoint record with its header and data. */
 const atomOf = (version: number, type: number, data: Uint8Array): Uint8Array =>
   concat([u16(version), u16(type), u32(data.length), data]);
 

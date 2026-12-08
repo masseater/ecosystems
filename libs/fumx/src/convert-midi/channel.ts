@@ -6,92 +6,50 @@ import type { TimelineControl, TimelineNote } from "#/timeline/index.ts";
 
 import type { ChannelEvent, PlacedEvent } from "./placed.ts";
 
-/**
- * Zero, used as the note-on velocity that MIDI treats as a note-off and as the empty bend cents.
- * @hime5 fumx.channel.none
- */
+/** @hime5 fumx.channel.none Zero, used as the note-on velocity that MIDI treats as a note-off and as the empty bend cents. */
 const NONE = 0;
 
-/**
- * Step from one item to the next, used to drop the oldest open note.
- * @hime5 fumx.channel.next
- */
+/** @hime5 fumx.channel.next Step from one item to the next, used to drop the oldest open note. */
 const NEXT = 1;
 
-/**
- * Release velocity given when a note-off carries none or a note never ends, the MIDI middle value.
- * @hime5 fumx.channel.default-release
- */
+/** @hime5 fumx.channel.default-release Release velocity given when a note-off carries none or a note never ends, the MIDI middle value. */
 const DEFAULT_RELEASE = 64;
 
-/**
- * Pitch bend range in semitones that General MIDI assumes until an RPN sets another.
- * @hime5 fumx.channel.default-bend-range
- */
+/** @hime5 fumx.channel.default-bend-range Pitch bend range in semitones that General MIDI assumes until an RPN sets another. */
 const DEFAULT_BEND_RANGE = 2;
 
-/**
- * Cents in a semitone, for adding the fine part of the bend range.
- * @hime5 fumx.channel.cents-per-semitone
- */
+/** @hime5 fumx.channel.cents-per-semitone Cents in a semitone, for adding the fine part of the bend range. */
 const CENTS_PER_SEMITONE = 100;
 
-/**
- * Half the 14-bit pitch bend span, the raw value that means a full bend in one direction.
- * @hime5 fumx.channel.bend-half
- */
+/** @hime5 fumx.channel.bend-half Half the 14-bit pitch bend span, the raw value that means a full bend in one direction. */
 const BEND_HALF = 8192;
 
-/**
- * Controller number that selects the high byte of a registered parameter.
- * @hime5 fumx.channel.rpn-msb
- */
+/** @hime5 fumx.channel.rpn-msb Controller number that selects the high byte of a registered parameter. */
 const RPN_MSB = 101;
 
-/**
- * Controller number that selects the low byte of a registered parameter.
- * @hime5 fumx.channel.rpn-lsb
- */
+/** @hime5 fumx.channel.rpn-lsb Controller number that selects the low byte of a registered parameter. */
 const RPN_LSB = 100;
 
-/**
- * Controller number of data entry coarse, which sets the selected parameter in whole units.
- * @hime5 fumx.channel.data-msb
- */
+/** @hime5 fumx.channel.data-msb Controller number of data entry coarse, which sets the selected parameter in whole units. */
 const DATA_MSB = 6;
 
-/**
- * Controller number of data entry fine, which sets the selected parameter's fine part.
- * @hime5 fumx.channel.data-lsb
- */
+/** @hime5 fumx.channel.data-lsb Controller number of data entry fine, which sets the selected parameter's fine part. */
 const DATA_LSB = 38;
 
-/**
- * Registered parameter number of the pitch bend sensitivity.
- * @hime5 fumx.channel.pitch-bend-rpn
- */
+/** @hime5 fumx.channel.pitch-bend-rpn Registered parameter number of the pitch bend sensitivity. */
 const PITCH_BEND_RPN = 0;
 
-/**
- * Value of an RPN byte before any is selected, which MIDI uses to mean no parameter.
- * @hime5 fumx.channel.unset
- */
+/** @hime5 fumx.channel.unset Value of an RPN byte before any is selected, which MIDI uses to mean no parameter. */
 const UNSET = 127;
 
-/** The start or end of a note at a tick, with its velocity. */
 interface Edge {
   readonly tick: number;
   readonly on: boolean;
   readonly velocity: number;
 }
 
-/** A note start or end together with the key it belongs to. */
 type PitchEdge = readonly [number, Edge];
 
-/**
- * Reads a note-on or note-off as a start or end on its key, treating a zero-velocity note-on as an
- * end.
- */
 const edgeOf: From<PlacedEvent, Option.Option<PitchEdge>> = ({ tick, event }) =>
   Match.value(event).pipe(
     Match.when({ type: "noteOn" }, (on): Option.Option<PitchEdge> =>
@@ -103,13 +61,11 @@ const edgeOf: From<PlacedEvent, Option.Option<PitchEdge>> = ({ tick, event }) =>
     Match.orElse(() => Option.none<PitchEdge>()),
   );
 
-/** Notes started on one key but not yet ended, and the notes already completed. */
 interface Pairing {
   readonly open: readonly Edge[];
   readonly notes: readonly TimelineNote[];
 }
 
-/** Release velocity of a note-off, falling back to the middle value when it carries none. */
 const releaseOf: From<Edge, number> = (edge) => {
   if (edge.velocity === NONE) {
     return DEFAULT_RELEASE;
@@ -117,13 +73,9 @@ const releaseOf: From<Edge, number> = (edge) => {
   return edge.velocity;
 };
 
-/**
- * State before any edge on a key, with nothing open or completed.
- * @hime5 fumx.channel.start-pairing
- */
+/** @hime5 fumx.channel.start-pairing State before any edge on a key, with nothing open or completed. */
 const START_PAIRING: Pairing = { open: [], notes: [] };
 
-/** Opens a note on a start, or closes the oldest open note on that key at an end. */
 const pairStep =
   (midi: number) =>
   (pairing: Pairing, edge: Edge): Pairing => {
@@ -148,10 +100,6 @@ const pairStep =
     });
   };
 
-/**
- * Pairs the starts and ends on one key into notes, ending any still sounding at the end of the
- * song.
- */
 const pairedOf =
   (end: number): From<readonly PitchEdge[], readonly TimelineNote[]> =>
   (edges) => {
@@ -177,7 +125,6 @@ const pairedOf =
     return [...paired.notes, ...unended];
   };
 
-/** Collects the notes a channel plays, pairing starts and ends key by key, in song order. */
 const notesOf =
   (end: number): From<readonly PlacedEvent[], readonly TimelineNote[]> =>
   (events) => {
@@ -192,7 +139,6 @@ const notesOf =
     return sortedNotes(notes);
   };
 
-/** Registered parameter selection and pitch bend range a channel has set so far. */
 interface Rpn {
   readonly msb: number;
   readonly lsb: number;
@@ -200,20 +146,14 @@ interface Rpn {
   readonly cents: number;
 }
 
-/**
- * Channel state before any RPN message, with no parameter selected and the General MIDI bend range.
- * @hime5 fumx.channel.start-rpn
- */
+/** @hime5 fumx.channel.start-rpn Channel state before any RPN message, with no parameter selected and the General MIDI bend range. */
 const START_RPN: Rpn = { msb: UNSET, lsb: UNSET, semitones: DEFAULT_BEND_RANGE, cents: NONE };
 
-/** Tells whether the selected registered parameter is the pitch bend sensitivity. */
 const isBendRange: From<Rpn, boolean> = (rpn) =>
   rpn.msb === PITCH_BEND_RPN && rpn.lsb === PITCH_BEND_RPN;
 
-/** A control change message on a channel. */
 type ControllerEvent = Extract<ChannelEvent, { readonly type: "controller" }>;
 
-/** Updates the selected parameter or bend range after a control change. */
 const rpnAfter =
   (rpn: Rpn): From<ControllerEvent, Rpn> =>
   ({ controllerType, value }) => {
@@ -232,7 +172,6 @@ const rpnAfter =
     return rpn;
   };
 
-/** Updates the channel's RPN state after an event, ignoring anything but control changes. */
 const rpnStep: From<readonly [Rpn, PlacedEvent], Rpn> = ([rpn, { event }]) => {
   if (event.type !== "controller") {
     return rpn;
@@ -240,10 +179,6 @@ const rpnStep: From<readonly [Rpn, PlacedEvent], Rpn> = ([rpn, { event }]) => {
   return rpnAfter(rpn)(event);
 };
 
-/**
- * Reads a controller, program, pressure or bend event as a control change, scaling bend to
- * semitones with the current range.
- */
 const controlOf: From<readonly [PlacedEvent, Rpn], Option.Option<TimelineControl>> = ([
   { tick, event },
   rpn,
@@ -287,7 +222,6 @@ const controlOf: From<readonly [PlacedEvent, Rpn], Option.Option<TimelineControl
     Match.orElse(() => Option.none<TimelineControl>()),
   );
 
-/** Collects the control changes of a channel, tracking the bend range set before each. */
 const controlsOf: From<readonly PlacedEvent[], readonly TimelineControl[]> = (events) =>
   pipe(
     Arr.zip(
@@ -298,7 +232,6 @@ const controlsOf: From<readonly PlacedEvent[], readonly TimelineControl[]> = (ev
     Arr.getSomes,
   );
 
-/** What one MIDI channel plays: its notes, control changes and starting program. */
 export interface ChannelRead {
   readonly channel: number;
   readonly notes: readonly TimelineNote[];
@@ -306,14 +239,9 @@ export interface ChannelRead {
   readonly program: Option.Option<number>;
 }
 
-/** Tells whether a control change selects a program. */
 const isProgram: From<TimelineControl, boolean> = (control) =>
   control.controller.kind === "program";
 
-/**
- * Finds the program change that sets the channel's instrument, one that comes no later than its
- * first note.
- */
 const initialProgramOf: From<Omit<ChannelRead, "program">, Option.Option<TimelineControl>> = (
   read,
 ) =>
@@ -327,10 +255,6 @@ const initialProgramOf: From<Omit<ChannelRead, "program">, Option.Option<Timelin
     ),
   );
 
-/**
- * Reads one channel's events into notes and controls, moving its initial program change out of the
- * controls.
- */
 export const channelReadOf =
   (end: number): From<readonly [string, readonly PlacedEvent[]], ChannelRead> =>
   ([channel, events]) => {

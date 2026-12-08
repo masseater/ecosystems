@@ -3,37 +3,23 @@ import { Schema } from "effect";
 import { Name, OptionalNumber, OptionalShare, Share, Ticks, kind } from "./fields.ts";
 import { PluginUseSchema } from "./plugin.ts";
 
-/**
- * Fields of a time length given both in milliseconds and in seconds.
- * @hime5 fumx.sound.duration-fields
- */
+/** @hime5 fumx.sound.duration-fields Fields of a time length given both in milliseconds and in seconds. */
 const Duration = { milliseconds: Schema.Finite, seconds: Schema.Finite };
 
-/** How much of a track or bus goes to a mix bus. */
 export const SendSchema = Schema.Struct({ bus: Name, amount: Share });
 
-/** Highpass filter with its cutoff and optional resonance. */
 const HighpassSchema = kind("highpass")({ hertz: Schema.Finite, resonance: OptionalNumber });
 
-/**
- * Lowpass filter with its cutoff, an optional target cutoff to sweep to, and optional resonance.
- */
 const LowpassSchema = kind("lowpass")({
   hertz: Schema.Finite,
   targetHertz: OptionalNumber,
   resonance: OptionalNumber,
 });
 
-/** Level change in decibels. */
 const GainSchema = kind("gain")({ decibels: Schema.Finite });
 
-/** Saturation by a given amount. */
 const DriveSchema = kind("drive")({ amount: Schema.Finite });
 
-/**
- * Parameters that shape how a sample or voice is played, such as pitch, level, rate, length and
- * envelope.
- */
 export const PlayParamSchema = Schema.Union([
   kind("semi")({ semitones: Schema.Finite }),
   kind("amp")({ ratio: Schema.Finite }),
@@ -52,16 +38,13 @@ export const PlayParamSchema = Schema.Union([
   kind("reverse")({ fromSeconds: OptionalNumber }),
 ]);
 
-/** A parameter shaping how one sound is played. */
 export type PlayParam = typeof PlayParamSchema.Type;
 
-/** Delay time, either in ticks so it follows the tempo or in milliseconds. */
 const DelayTimeSchema = Schema.Union([
   kind("ticks")({ ticks: Ticks }),
   kind("milliseconds")({ milliseconds: Schema.Finite }),
 ]);
 
-/** Effects a track or bus can run its sound through, such as filters, reverb and delay. */
 export const EffectSchema = Schema.Union([
   HighpassSchema,
   LowpassSchema,
@@ -110,5 +93,4 @@ export const EffectSchema = Schema.Union([
   PluginUseSchema,
 ]);
 
-/** An effect in the chain of a track or bus. */
 export type Effect = typeof EffectSchema.Type;

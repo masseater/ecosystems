@@ -5,13 +5,9 @@ import { Labeled } from "./labeled.test.support.tsx";
 import { SampleTable } from "./sample-table.test.support.tsx";
 import { Shot } from "./shot.test.support.tsx";
 
-/**
- * Table looks the screenshot shows, each under its own label.
- * @hime5 ui-gallery.test.table-shot.variants
- */
+/** @hime5 ui-gallery.test.table-shot.variants Table looks the screenshot shows, each under its own label. */
 const VARIANTS = ["plain", "tinted", "ruled", "compact"] as const;
 
-/** Screenshot scene stacking a sample table in every look, each captioned with its variant. */
 export const TableShot = (): ReactNode => (
   <Shot width="w-160">
     {pipe(

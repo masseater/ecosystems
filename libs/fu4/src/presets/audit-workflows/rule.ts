@@ -12,20 +12,12 @@ import { inputOf } from "./input.ts";
 import { findingsOf } from "./run.ts";
 import type { SettingsOf, ZizmorSettings } from "./settings.ts";
 
-/**
- * Offset from zizmor's zero-based rows and columns to the one-based ones a finding is reported
- * with.
- * @hime5 fu4.audit-workflows.rule.one-based
- */
+/** @hime5 fu4.audit-workflows.rule.one-based Offset from zizmor's zero-based rows and columns to the one-based ones a finding is reported with. */
 const ONE_BASED = 1;
 
-/**
- * Runs the audits of every input of a file at the same time.
- * @hime5 fu4.audit-workflows.rule.unbounded
- */
+/** @hime5 fu4.audit-workflows.rule.unbounded Runs the audits of every input of a file at the same time. */
 const UNBOUNDED = { concurrency: "unbounded" } as const;
 
-/** Gives a GitHub client for online audits, or none when the settings keep audits offline. */
 const githubOf = (
   settings: ZizmorSettings,
   root: string,
@@ -36,7 +28,6 @@ const githubOf = (
   return githubFor(settings.githubHost)(root);
 };
 
-/** Runs one zizmor audit on the workflow or action of a file. */
 const audited =
   (audit: Audit, context: RuleContext) =>
   (settings: ZizmorSettings): Effect.Effect<readonly (readonly Finding[])[]> => {
@@ -57,7 +48,6 @@ const audited =
     );
   };
 
-/** Reports each zizmor finding at its primary location. */
 const reported =
   (context: RuleContext) =>
   (found: readonly (readonly Finding[])[]): void => {
@@ -71,7 +61,6 @@ const reported =
     }
   };
 
-/** Runs one audit on a file with the zizmor settings, stopping when the settings are invalid. */
 const check =
   (settingsOf: SettingsOf, audit: Audit) =>
   (context: RuleContext): Effect.Effect<void> => {
@@ -82,7 +71,6 @@ const check =
     return audited(audit, context)(settings.success).pipe(Effect.map(reported(context)));
   };
 
-/** Turns a zizmor audit into a lint rule linked to its documentation. */
 export const auditRule =
   (settingsOf: SettingsOf) =>
   (audit: Audit): Rule =>

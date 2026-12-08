@@ -13,10 +13,7 @@ import { checkCompare, checkLogical, checkNot } from "./check-operators.ts";
 import { AVAILABILITY_DOCS } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 
-/**
- * Expression type each literal node evaluates to, so literals need no further checking.
- * @hime5 fu4.expression-check.literal-types
- */
+/** @hime5 fu4.expression-check.literal-types Expression type each literal node evaluates to, so literals need no further checking. */
 const LITERALS: Readonly<Record<string, ExprType>> = {
   null: NULL,
   bool: BOOL,
@@ -25,22 +22,12 @@ const LITERALS: Readonly<Record<string, ExprType>> = {
   float: NUMBER,
 };
 
-/**
- * Context count meaning no context may be used at the current place.
- * @hime5 fu4.expression-check.no-contexts
- */
+/** @hime5 fu4.expression-check.no-contexts Context count meaning no context may be used at the current place. */
 const NONE = 0;
 
-/**
- * Context count that switches the note to the singular wording.
- * @hime5 fu4.expression-check.one-context
- */
+/** @hime5 fu4.expression-check.one-context Context count that switches the note to the singular wording. */
 const ONE = 1;
 
-/**
- * Sentence listing the contexts available at the current place, for errors about a context used
- * where it is not allowed.
- */
 const contextNote = (contexts: readonly string[]): string => {
   if (contexts.length === NONE) {
     return "no context is available here";
@@ -51,7 +38,6 @@ const contextNote = (contexts: readonly string[]): string => {
   return `available contexts are ${quotes(contexts)}`;
 };
 
-/** Reports a context variable used in a workflow key where GitHub does not make it available. */
 const checkContext = (scope: Scope, expr: Expr, name: string): void => {
   const { contexts } = scope.env;
   if (!Arr.contains(contexts, Str.toLowerCase(name))) {
@@ -62,10 +48,6 @@ const checkContext = (scope: Scope, expr: Expr, name: string): void => {
   }
 };
 
-/**
- * Types a variable reference, reporting an undefined name and checking the context is available
- * here.
- */
 const checkVariable = (scope: Scope, expr: Expr & { readonly type: "variable" }): ExprType =>
   Option.match(Rec.get(scope.env.vars, expr.name), {
     onNone: () => {
@@ -81,9 +63,6 @@ const checkVariable = (scope: Scope, expr: Expr & { readonly type: "variable" })
     },
   });
 
-/**
- * Types function calls, negation, comparisons and logical operators by handing each to its checker.
- */
 const checkOperation = (scope: Scope, expr: Expr): ExprType => {
   if (expr.type === "call") {
     return checkCall(scope)({ expr, callee: expr.callee, args: expr.args });
@@ -100,9 +79,6 @@ const checkOperation = (scope: Scope, expr: Expr): ExprType => {
   return ANY;
 };
 
-/**
- * Types property access, object filters and indexing, falling back to operators for other nodes.
- */
 const checkAccess = (scope: Scope, expr: Expr): ExprType => {
   if (expr.type === "object-deref") {
     return checkObjectDeref(scope)({ expr, receiver: expr.receiver, property: expr.property });
@@ -116,9 +92,6 @@ const checkAccess = (scope: Scope, expr: Expr): ExprType => {
   return checkOperation(scope, expr);
 };
 
-/**
- * Type checks one GitHub Actions expression node in a scope and returns the type it evaluates to.
- */
 export const checkExpr =
   (scope: Scope) =>
   (expr: Expr): ExprType => {

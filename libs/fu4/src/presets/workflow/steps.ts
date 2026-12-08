@@ -13,21 +13,17 @@ import { parseEnv } from "./sections.ts";
 import { checkSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
-/** Kind of step, decided by whether it has run or uses and whether uses names a Docker image. */
 type Shape = "unknown" | "action" | "docker" | "run";
 
-/** A step being read together with the kind it has turned out to be so far. */
 interface StepState {
   readonly step: Step;
   readonly shape: Shape;
 }
 
-/** Adapts a handler for step fields to one that also carries the step kind. */
 const lift =
   (handler: Handler<Step>): Handler<StepState> =>
   (state, entry) => ({ ...state, step: handler(state.step, entry) });
 
-/** Marks a step with uses as a Docker or action step from its reference. */
 const usesShape: Handler<StepState> = (state, entry) => {
   if (Str.startsWith("docker://")(entry.value.value)) {
     return { ...state, shape: "docker" };
@@ -35,10 +31,8 @@ const usesShape: Handler<StepState> = (state, entry) => {
   return { ...state, shape: "action" };
 };
 
-/** Marks a step with run as a script step. */
 const runShape: Handler<StepState> = (state) => ({ ...state, shape: "run" });
 
-/** Readers for the keys a step may have. */
 const stepHandlers = (sink: Sink): Handlers<StepState> => {
   const { set, setSome } = setters<Step>();
   const text =
@@ -63,7 +57,6 @@ const stepHandlers = (sink: Sink): Handlers<StepState> => {
   ];
 };
 
-/** Reads what a step executes, a script or an action, from its kind. */
 const execOf =
   (sink: Sink) =>
   (shape: Shape, entries: readonly Entry[]): Option.Option<Exec> => {
@@ -76,7 +69,6 @@ const execOf =
     return Option.some(execAction(sink)(entries, shape === "docker"));
   };
 
-/** Reads one step, reporting one that neither runs a script nor uses an action. */
 const parseStep =
   (sink: Sink) =>
   (node: YamlNode): Step => {
@@ -101,7 +93,6 @@ const parseStep =
     });
   };
 
-/** Reads a job's steps, which must be a non-empty list. */
 export const parseSteps =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<readonly Step[]> => {

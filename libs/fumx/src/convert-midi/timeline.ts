@@ -10,35 +10,21 @@ import { channelReadOf } from "./channel.ts";
 import type { ChannelRead } from "./channel.ts";
 import type { PlacedEvent } from "./placed.ts";
 
-/**
- * Quarter notes in a whole note, used to turn MIDI pulses per quarter into fumx ticks.
- * @hime5 fumx.midi-timeline.quarters-per-whole
- */
+/** @hime5 fumx.midi-timeline.quarters-per-whole Quarter notes in a whole note, used to turn MIDI pulses per quarter into fumx ticks. */
 const QUARTERS_PER_WHOLE = 4;
 
-/**
- * Starting tick and fallback when a file or track has no events.
- * @hime5 fumx.midi-timeline.none
- */
+/** @hime5 fumx.midi-timeline.none Starting tick and fallback when a file or track has no events. */
 const NONE = 0;
 
-/**
- * Offset from an event to its running total, since the scan starts with the initial zero.
- * @hime5 fumx.midi-timeline.next
- */
+/** @hime5 fumx.midi-timeline.next Offset from an event to its running total, since the scan starts with the initial zero. */
 const NEXT = 1;
 
-/** A MIDI event at its fumx tick, marking whether the tick fell exactly on the grid. */
 interface Placed {
   readonly tick: number;
   readonly exact: boolean;
   readonly event: MidiEvent;
 }
 
-/**
- * Places every event of a track at its absolute fumx tick, given the file's pulses per quarter
- * note.
- */
 const placedOf =
   (ppq: number): From<readonly MidiEvent[], readonly Placed[]> =>
   (events) => {
@@ -53,7 +39,6 @@ const placedOf =
     );
   };
 
-/** Keeps an event only when it belongs to a channel, such as notes and controls. */
 const channelEventOf: From<Placed, Option.Option<PlacedEvent>> = ({ tick, event }) => {
   if ("channel" in event) {
     return Option.some({ tick, event });
@@ -61,16 +46,10 @@ const channelEventOf: From<Placed, Option.Option<PlacedEvent>> = ({ tick, event 
   return Option.none();
 };
 
-/** Meta text events the converter keeps: track names, lyrics and markers. */
 type TextKind = "name" | "lyric" | "marker";
 
-/** A text event paired with what kind of text it is. */
 type KindedText = readonly [TextKind, Text];
 
-/**
- * Everything read from one MIDI track: its name, end, off-grid count, channels, texts, tempos and
- * meters.
- */
 interface TrackRead {
   readonly name: Option.Option<string>;
   readonly end: number;
@@ -81,7 +60,6 @@ interface TrackRead {
   readonly meters: readonly Meter[];
 }
 
-/** Reads a track name, lyric or marker event, ignoring other events. */
 const textOf: From<Placed, Option.Option<KindedText>> = ({ tick, event }) =>
   Match.value(event).pipe(
     Match.when({ type: "trackName" }, (text): Option.Option<KindedText> =>
@@ -96,7 +74,6 @@ const textOf: From<Placed, Option.Option<KindedText>> = ({ tick, event }) =>
     Match.orElse(() => Option.none<KindedText>()),
   );
 
-/** Reads a tempo change event as a step without a ramp. */
 const tempoOf: From<Placed, Option.Option<TempoChange>> = ({ tick, event }) =>
   Match.value(event).pipe(
     Match.when({ type: "setTempo" }, (tempo) =>
@@ -109,7 +86,6 @@ const tempoOf: From<Placed, Option.Option<TempoChange>> = ({ tick, event }) =>
     Match.orElse(() => Option.none<TempoChange>()),
   );
 
-/** Reads a time signature event. */
 const meterOf: From<Placed, Option.Option<Meter>> = ({ tick, event }) =>
   Match.value(event).pipe(
     Match.when({ type: "timeSignature" }, (meter) =>
@@ -118,7 +94,6 @@ const meterOf: From<Placed, Option.Option<Meter>> = ({ tick, event }) =>
     Match.orElse(() => Option.none<Meter>()),
   );
 
-/** Groups the text events of a track by their kind. */
 const textsOf: From<readonly Placed[], Readonly<Record<string, readonly Text[]>>> = (placed) =>
   pipe(
     placed,
@@ -133,16 +108,13 @@ const textsOf: From<readonly Placed[], Readonly<Record<string, readonly Text[]>>
     ),
   );
 
-/** Picks the texts of one kind from a track read, empty when it has none. */
 const textsIn =
   (kind: TextKind): From<Pick<TrackRead, "texts">, readonly Text[]> =>
   (read) =>
     Option.getOrElse(Rec.get(read.texts, kind), () => []);
 
-/** Orders channel reads by channel number. */
 const byChannel = Order.mapInput(Order.Number, (read: ChannelRead) => read.channel);
 
-/** Reads the notes, controls and program of every channel used in a track, ordered by channel. */
 const channelsOf =
   (end: number): From<readonly Placed[], readonly ChannelRead[]> =>
   (placed) => {
@@ -157,7 +129,6 @@ const channelsOf =
     return Arr.sort(reads, byChannel);
   };
 
-/** Reads one MIDI track into its name, end, channels, texts, tempos and meters. */
 const readTrack =
   (ppq: number): From<readonly MidiEvent[], TrackRead> =>
   (events) => {
@@ -181,13 +152,11 @@ const readTrack =
     };
   };
 
-/** Tells whether a channel holds notes, controls or a program change worth turning into a part. */
 const isUsed: From<ChannelRead, boolean> = (read) =>
   Arr.isReadonlyArrayNonEmpty(read.notes) ||
   Arr.isReadonlyArrayNonEmpty(read.controls) ||
   Option.isSome(read.program);
 
-/** Turns the used channels of a track into parts, each with the lyrics that fall on its notes. */
 const partsOf = (read: TrackRead, track: number): readonly Part[] => {
   const lyrics = textsIn("lyric")(read);
   return pipe(
@@ -210,10 +179,6 @@ const partsOf = (read: TrackRead, track: number): readonly Part[] => {
   );
 };
 
-/**
- * Takes the song title from the name of a first track that has no channel events, the conductor
- * track.
- */
 const titleOf: From<readonly TrackRead[], Option.Option<string>> = (reads) =>
   pipe(
     Arr.head(reads),
@@ -221,7 +186,6 @@ const titleOf: From<readonly TrackRead[], Option.Option<string>> = (reads) =>
     Option.flatMap((read) => read.name),
   );
 
-/** Lists the last event tick and every note end of a track, to find where the song ends. */
 const endsOf: From<TrackRead, readonly number[]> = (read) => [
   read.end,
   ...pipe(
@@ -231,7 +195,6 @@ const endsOf: From<TrackRead, readonly number[]> = (read) => [
   ),
 ];
 
-/** Gathers timed items of every track into one list ordered by tick. */
 const sortedFrom =
   <Item extends Timed>(
     pick: From<TrackRead, readonly Item[]>,
@@ -239,7 +202,6 @@ const sortedFrom =
   (reads) =>
     sortedByTick(pipe(reads, Arr.flatMap(pick)));
 
-/** Reads a parsed MIDI file into the timeline that the fumx writer lays out. */
 export const timelineOf: From<MidiData, Timeline> = (midi) => {
   const reads = pipe(midi.tracks, Arr.map(readTrack(midi.header.ticksPerBeat ?? NONE)));
   return {

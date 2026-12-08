@@ -4,11 +4,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import type { Location } from "#/model-server/index.ts";
 
-/**
- * Settings a detached model server receives from its starter: socket, cache directory, idle timeout
- * and an optional engine module.
- * @internal
- */
+/** @internal */
 export const ServerArguments = Schema.Struct({
   socket: Schema.String,
   cache: Schema.String,
@@ -16,23 +12,15 @@ export const ServerArguments = Schema.Struct({
   engine: Schema.optionalKey(Schema.String),
 });
 
-/** Serializes the server settings into the single JSON argument passed to the child process. */
 const encodeArguments = Schema.encodeEffect(Schema.fromJsonString(ServerArguments));
 
-/**
- * What a caller chooses when starting a model server: the server script, its idle timeout and an
- * optional engine module.
- * @internal
- */
+/** @internal */
 export interface StartOptions {
   readonly server: string;
   readonly idleMillis: number;
   readonly engine: Option.Option<string>;
 }
 
-/**
- * Launches the server script as a detached Node process with no stdio, so it outlives the caller.
- */
 const spawnDetached = Effect.fnUntraced(function* spawnDetached(
   server: string,
   argument: string,
@@ -52,10 +40,7 @@ const spawnDetached = Effect.fnUntraced(function* spawnDetached(
   yield* Effect.asVoid(handle.unref);
 });
 
-/**
- * Creates the cache directory and launches a background model server for a socket location.
- * @internal
- */
+/** @internal */
 export const startServer = Effect.fnUntraced(function* startServer(
   location: Location,
   options: StartOptions,

@@ -35,16 +35,9 @@ import { typeOfValue } from "./types.ts";
 import { NOTHING, boolValue, literalValue } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/**
- * Amount the call depth grows by on entering a function and shrinks by on leaving it.
- * @hime5 fumx.evaluate.depth-step
- */
+/** @hime5 fumx.evaluate.depth-step Amount the call depth grows by on entering a function and shrinks by on leaving it. */
 const ONE = 1;
 
-/**
- * Reads a binding's current value, computing a top-level let on first use and failing for a local
- * one not yet assigned.
- */
 const lookupIn: From<Machine, From<Binding, Value>> = (machine) => (binding) => {
   const { state } = machine.scope;
   return pipe(
@@ -60,10 +53,6 @@ const lookupIn: From<Machine, From<Binding, Value>> = (machine) => (binding) => 
   );
 };
 
-/**
- * Runs a user function body in a new frame holding its arguments, refusing to go deeper than the
- * recursion limit.
- */
 const callIn: From<Machine, From<readonly [Fn, readonly Value[], AstNode], Value>> =
   (machine) =>
   ([fn, args, node]) => {
@@ -84,17 +73,12 @@ const callIn: From<Machine, From<readonly [Fn, readonly Value[], AstNode], Value
     return NOTHING;
   };
 
-/** Evaluates each argument expression in order so a call or builtin receives concrete values. */
 const argsIn: From<Machine, From<readonly Expression[], readonly Value[]>> = (machine) => (nodes) =>
   pipe(
     nodes,
     Arr.map((node) => machine.value(node)),
   );
 
-/**
- * Picks one element out of a list by a whole-number position, failing when the position falls
- * outside the list.
- */
 const indexIn: From<Machine, From<Index, Value>> = (machine) => (node) => {
   const list = machine.value(node.list);
   const index = numberOf(machine.value(node.index));
@@ -112,10 +96,6 @@ const indexIn: From<Machine, From<Index, Value>> = (machine) => (node) => {
   );
 };
 
-/**
- * Applies the prefix operator, inverting a boolean or negating a number-like value, and reports any
- * other operand.
- */
 const unaryIn: From<Machine, From<Unary, Value>> = (machine) => (node) => {
   const operand = machine.value(node.operand);
   if (operand.kind === "bool") {
@@ -127,10 +107,6 @@ const unaryIn: From<Machine, From<Unary, Value>> = (machine) => (node) => {
   return failIn(machine.scope.state)({ node, message: "- は数にだけ使えます" });
 };
 
-/**
- * Evaluates an infix operation, short-circuiting and/or and failing when no operator rule accepts
- * the two operand types.
- */
 const binaryIn: From<Machine, From<Binary, Value>> = (machine) => (node) => {
   const left = machine.value(node.left);
   const shortCut =
@@ -158,11 +134,9 @@ const binaryIn: From<Machine, From<Binary, Value>> = (machine) => (node) => {
   });
 };
 
-/** Resolves a name reference to its value, yielding nothing when the reference never linked. */
 const refIn: From<Machine, From<Option.Option<Binding>, Value>> = (machine) => (target) =>
   Option.match(target, { onNone: () => NOTHING, onSome: (binding) => lookupIn(machine)(binding) });
 
-/** Evaluates a function call expression, yielding nothing when the callee is unresolved. */
 const callValueIn: From<Machine, From<Call, Value>> = (machine) => (call) => {
   const args = argsIn(machine)(call.args);
   return Option.match(Option.fromNullishOr(call.callee.ref), {
@@ -171,7 +145,6 @@ const callValueIn: From<Machine, From<Call, Value>> = (machine) => (call) => {
   });
 };
 
-/** Dispatches an expression to the evaluator for its syntax kind without counting a step. */
 const computeIn: From<Machine, From<Expression, Value>> = (machine) => (node) =>
   Match.value(node).pipe(
     Match.discriminatorsExhaustive("$type")({
@@ -191,10 +164,6 @@ const computeIn: From<Machine, From<Expression, Value>> = (machine) => (node) =>
     }),
   );
 
-/**
- * Evaluates an expression after charging one step against the evaluation budget, stopping once the
- * run has halted.
- */
 const valueIn: From<Machine, From<Expression, Value>> = (machine) => (node) => {
   if (!tickIn(machine.scope.state)(node)) {
     return NOTHING;
@@ -202,10 +171,6 @@ const valueIn: From<Machine, From<Expression, Value>> = (machine) => (node) => {
   return computeIn(machine)(node);
 };
 
-/**
- * Exposes the machine to bar expansion as an environment that evaluates, binds each variables and
- * reports failures.
- */
 const envOf: From<Machine, Env> = (machine) => ({
   value: machine.value,
   with: ([binding, value]) => envOf(machine.inner(new Map<AstNode, Value>([[binding, value]]))),
@@ -214,7 +179,6 @@ const envOf: From<Machine, Env> = (machine) => ({
   },
 });
 
-/** Executes a statement list in order until a return signal arrives or the step budget runs out. */
 const runIn: From<Machine, From<readonly Statement[], Signal>> = (machine) => (statements) => {
   for (const node of statements) {
     if (!tickIn(machine.scope.state)(node)) {
@@ -228,10 +192,6 @@ const runIn: From<Machine, From<readonly Statement[], Signal>> = (machine) => (s
   return NEXT;
 };
 
-/**
- * Builds the evaluator for one scope, tying together expression evaluation, calls, bar expansion
- * and statement execution.
- */
 const machineOf: From<Scope, Machine> = (scope) => {
   const machine: Machine = {
     scope,
@@ -245,10 +205,6 @@ const machineOf: From<Scope, Machine> = (scope) => {
   return machine;
 };
 
-/**
- * Executes a whole song's script and collects the bars it emits along with any problems raised on
- * the way.
- */
 export const runSong: From<SongNode, Compiled<readonly Bar[]>> = (song) => {
   const state = freshState();
   machineOf({ state, frames: [] }).run(song.body);

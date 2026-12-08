@@ -2,16 +2,11 @@ import { Option } from "effect";
 
 import { codePoints, quote, quoteChar } from "#/presets/text/index.ts";
 
-/** A syntax error in a workflow filter pattern and the column where it was found. */
 export interface InvalidGlob {
   readonly message: string;
   readonly column: number;
 }
 
-/**
- * Cursor over a filter pattern that records errors and whether a literal precedes the current
- * position.
- */
 export interface Glob {
   readonly isRef: boolean;
   readonly peek: () => Option.Option<string>;
@@ -22,80 +17,50 @@ export interface Glob {
   readonly errors: () => readonly InvalidGlob[];
 }
 
-/**
- * Number of the first line of a pattern, as reported positions count from one.
- * @hime5 fu4.glob-scanner.first-line
- */
+/** @hime5 fu4.glob-scanner.first-line Number of the first line of a pattern, as reported positions count from one. */
 const FIRST_LINE = 1;
 
-/**
- * Index and column where scanning begins.
- * @hime5 fu4.glob-scanner.start
- */
+/** @hime5 fu4.glob-scanner.start Index and column where scanning begins. */
 const START = 0;
 
-/**
- * Step the cursor moves for each consumed character.
- * @hime5 fu4.glob-scanner.next
- */
+/** @hime5 fu4.glob-scanner.next Step the cursor moves for each consumed character. */
 const NEXT = 1;
 
-/**
- * Line feed, which moves the cursor to a new line.
- * @hime5 fu4.glob-scanner.newline
- */
+/** @hime5 fu4.glob-scanner.newline Line feed, which moves the cursor to a new line. */
 const NEWLINE = "\n";
 
-/**
- * Null character, which a pattern may never contain.
- * @hime5 fu4.glob-scanner.nul
- */
+/** @hime5 fu4.glob-scanner.nul Null character, which a pattern may never contain. */
 const NUL = "\0";
 
-/**
- * Character shown in messages when the input ended where a character was expected.
- * @hime5 fu4.glob-scanner.replacement
- */
+/** @hime5 fu4.glob-scanner.replacement Character shown in messages when the input ended where a character was expected. */
 const REPLACEMENT = "�";
 
-/**
- * Length of a quoted single printable character, used to tell printable characters from escaped
- * ones.
- * @hime5 fu4.glob-scanner.printed-length
- */
+/** @hime5 fu4.glob-scanner.printed-length Length of a quoted single printable character, used to tell printable characters from escaped ones. */
 const PRINTED_LENGTH = 3;
 
-/** Tells whether a character prints as itself when quoted rather than as an escape sequence. */
 export const isPrint = (char: string): boolean =>
   char === "\\" || char === "'" || codePoints(quoteChar(char)).length === PRINTED_LENGTH;
 
-/** Quotes a scanned character for messages, showing the replacement mark at the end of input. */
 export const describeChar = (char: Option.Option<string>): string =>
   char.pipe(
     Option.getOrElse(() => REPLACEMENT),
     quoteChar,
   );
 
-/** Position of the cursor as an index, line and column. */
 interface Place {
   readonly at: number;
   readonly line: number;
   readonly column: number;
 }
 
-/** Pattern to scan and whether it filters git refs, which adds ref name rules. */
 export interface GlobInput {
   readonly pattern: string;
   readonly isRef: boolean;
 }
 
-/**
- * Cursor position before the first character.
- * @hime5 fu4.glob-scanner.origin
- */
+/** @hime5 fu4.glob-scanner.origin Cursor position before the first character. */
 const ORIGIN: Place = { at: START, line: FIRST_LINE, column: START };
 
-/** Moves a position past one character, starting a new line after a line feed. */
 const after = (place: Place, char: string): Place => {
   if (char === NEWLINE) {
     return { at: place.at + NEXT, line: place.line + NEXT, column: START };
@@ -103,7 +68,6 @@ const after = (place: Place, char: string): Place => {
   return { ...place, at: place.at + NEXT, column: place.column + NEXT };
 };
 
-/** Column to report for an error, which is zero once the scan has passed a line break. */
 const columnOf = (place: Place): number => {
   if (place.line > FIRST_LINE) {
     return START;
@@ -111,7 +75,6 @@ const columnOf = (place: Place): number => {
   return place.column;
 };
 
-/** Creates a cursor over a pattern that also reports NUL characters as it scans. */
 export const globOf = ({ pattern, isRef }: GlobInput): Glob => {
   const chars = codePoints(pattern);
   const errors: InvalidGlob[] = [];

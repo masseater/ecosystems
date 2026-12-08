@@ -5,29 +5,19 @@ import { expect } from "vite-plus/test";
 
 import { generateIntent } from "./generate-intent.ts";
 
-/**
- * Directory holding the input skills and the expected Intent output.
- * @hime5 mdlct.test.generate-intent.fixture
- */
+/** @hime5 mdlct.test.generate-intent.fixture Directory holding the input skills and the expected Intent output. */
 const FIXTURE = new URL("../../fixtures/intent", import.meta.url).pathname;
 
-/**
- * Directory of the msch package, used as a real package with published skills.
- * @hime5 mdlct.test.generate-intent.msch
- */
+/** @hime5 mdlct.test.generate-intent.msch Directory of the msch package, used as a real package with published skills. */
 const MSCH = new URL("../../../msch", import.meta.url).pathname;
 
-/**
- * Skill files the fixture is expected to produce, in sorted order.
- * @hime5 mdlct.test.generate-intent.skills
- */
+/** @hime5 mdlct.test.generate-intent.skills Skill files the fixture is expected to produce, in sorted order. */
 const SKILLS = [
   "skills/setup-pkg/SKILL.md",
   "skills/use-pkg/SKILL.md",
   "skills/use-pkg/nested/SKILL.md",
 ];
 
-/** Checks that a generated skill file equals its expected fixture. */
 const matchesExpected = Effect.fn("matchesExpected")(function* matchesExpected(
   root: string,
   file: string,
@@ -40,9 +30,6 @@ const matchesExpected = Effect.fn("matchesExpected")(function* matchesExpected(
   expect(actual).toBe(expected);
 });
 
-/**
- * Checks that generating Intent frontmatter on the fixture writes exactly the expected skill files.
- */
 const writesExpected = Effect.fn("writesExpected")(function* writesExpected() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -58,7 +45,6 @@ const writesExpected = Effect.fn("writesExpected")(function* writesExpected() {
   });
 }, Effect.scoped);
 
-/** Checks that a real msch skill gets a requires entry for another skill of its package. */
 const requiresOfReal = Effect.fn("requiresOfReal")(function* requiresOfReal() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

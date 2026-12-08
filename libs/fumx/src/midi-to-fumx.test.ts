@@ -14,10 +14,7 @@ import {
 import { everyElement } from "./midi-to-fumx.test.support.ts";
 import { convertMidiFile } from "./midi-to-fumx.ts";
 
-/**
- * Path the converted MIDI fixtures are read back under during the round trip.
- * @hime5 fumx.test.midi-to-fumx.path
- */
+/** @hime5 fumx.test.midi-to-fumx.path Path the converted MIDI fixtures are read back under during the round trip. */
 const PATH = "/song.fumx";
 
 it.effect("writes a .fumx that reproduces every MIDI event", () =>

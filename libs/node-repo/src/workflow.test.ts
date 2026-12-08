@@ -5,16 +5,9 @@ import { expect } from "vite-plus/test";
 
 import { WorkflowFailed, fail, mask, setEnv, warn, writeOutputs } from "./workflow.ts";
 
-/**
- * Gives a config provider holding the given environment values, standing in for the runner's
- * variables.
- */
 const configOf = (values: Readonly<Record<string, string>>): ConfigProvider.ConfigProvider =>
   ConfigProvider.fromUnknown(values);
 
-/**
- * Runs a workflow effect and collects the lines it printed to the console, ignoring its failure.
- */
 const printedBy = Effect.fn("printedBy")(function* printedBy(
   effect: Effect.Effect<void, WorkflowFailed>,
 ) {

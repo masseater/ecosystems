@@ -8,17 +8,12 @@ import { COMMIT, usesRef } from "#/presets/audit-workflows/uses.ts";
 import { isModernTag } from "./artipacked-steps.ts";
 import type { Checkout } from "./artipacked-steps.ts";
 
-/**
- * Lets all checkout tag lookups run at once.
- * @hime5 fu4.artipacked-online.unbounded-concurrency
- */
+/** @hime5 fu4.artipacked-online.unbounded-concurrency Lets all checkout tag lookups run at once. */
 const UNBOUNDED = { concurrency: "unbounded" } as const;
 
-/** Tells whether a checkout is pinned to a commit whose version is still unknown. */
 const isUnresolved = (checkout: Checkout): boolean =>
   Option.isNone(checkout.modern) && COMMIT.test(checkout.uses.gitRef);
 
-/** Looks up the tag of a commit-pinned checkout to learn whether it is a modern version. */
 const resolved =
   (client: GitHubClient) =>
   (checkout: Checkout): Effect.Effect<Checkout> => {
@@ -39,10 +34,6 @@ const resolved =
     );
   };
 
-/**
- * Resolves the versions of commit-pinned checkouts through GitHub, when any need it and a client is
- * available.
- */
 export const resolving =
   (context: AuditContext) =>
   (checkouts: readonly Checkout[]): Option.Option<Effect.Effect<readonly Checkout[]>> => {

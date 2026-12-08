@@ -5,10 +5,6 @@ import { withMix } from "./als-mix.test.support.ts";
 import type { MixSpec } from "./als-mix.test.support.ts";
 import { FIRST, indexIn, timeOf } from "./als-xml.test.support.ts";
 
-/**
- * A MIDI note to place in a generated Ableton Live set, with optional velocity, release and enabled
- * state.
- */
 export interface NoteSpec {
   readonly time: number;
   readonly duration: number;
@@ -18,7 +14,6 @@ export interface NoteSpec {
   readonly enabled?: boolean;
 }
 
-/** A MIDI clip of a generated Live set: its arrangement span, loop region and notes. */
 export interface ClipSpec {
   readonly start: number;
   readonly end: number;
@@ -30,36 +25,28 @@ export interface ClipSpec {
   readonly notes: readonly NoteSpec[];
 }
 
-/** A MIDI track of a generated Live set with its clips and optional name and mixer settings. */
 export interface TrackSpec {
   readonly name?: string;
   readonly clips: readonly ClipSpec[];
   readonly mix?: MixSpec;
 }
 
-/** A tempo change at a beat in a generated Live set. */
 export interface TempoSpec {
   readonly beat: number;
   readonly bpm: number;
 }
 
-/** A time signature change at a beat in a generated Live set. */
 export interface MeterSpec {
   readonly beat: number;
   readonly numerator: number;
   readonly denominator: number;
 }
 
-/** A named arrangement marker at a beat in a generated Live set. */
 export interface LocatorSpec {
   readonly beat: number;
   readonly name: string;
 }
 
-/**
- * Description of a whole Live set for conversion tests: tracks plus optional tempo, meter and
- * locator lists.
- */
 export interface SetSpec {
   readonly tracks: readonly TrackSpec[];
   readonly tempo?: readonly TempoSpec[];
@@ -67,78 +54,42 @@ export interface SetSpec {
   readonly locators?: readonly LocatorSpec[];
 }
 
-/**
- * Gzipped empty Ableton Live 11 set that fixtures are generated from.
- * @hime5 fumx.test.als-to-fumx.live-eleven-template
- */
+/** @hime5 fumx.test.als-to-fumx.live-eleven-template Gzipped empty Ableton Live 11 set that fixtures are generated from. */
 export const LIVE_ELEVEN_TEMPLATE = "./convert-als/fixtures/als-parser/live11-template.als";
 
-/**
- * Envelope target reference of the master tempo automation in the template.
- * @hime5 fumx.test.als-to-fumx.tempo-envelope
- */
+/** @hime5 fumx.test.als-to-fumx.tempo-envelope Envelope target reference of the master tempo automation in the template. */
 const TEMPO_ENVELOPE = '<PointeeId Value="8" />';
 
-/**
- * Envelope target reference of the time signature automation in the template.
- * @hime5 fumx.test.als-to-fumx.meter-envelope
- */
+/** @hime5 fumx.test.als-to-fumx.meter-envelope Envelope target reference of the time signature automation in the template. */
 const METER_ENVELOPE = '<PointeeId Value="10" />';
 
-/**
- * Matches the empty arrangement event list that clips are inserted into.
- * @hime5 fumx.test.als-to-fumx.empty-events
- */
+/** @hime5 fumx.test.als-to-fumx.empty-events Matches the empty arrangement event list that clips are inserted into. */
 const EMPTY_EVENTS = /<Events \/>/u;
 
-/**
- * Matches the opening tag of each MIDI track in the template.
- * @hime5 fumx.test.als-to-fumx.midi-track
- */
+/** @hime5 fumx.test.als-to-fumx.midi-track Matches the opening tag of each MIDI track in the template. */
 const MIDI_TRACK = /<MidiTrack Id="\d+">/gu;
 
-/**
- * Matches a track's name elements while the user has not named it, so a given name can replace
- * them.
- * @hime5 fumx.test.als-to-fumx.unnamed
- */
+/** @hime5 fumx.test.als-to-fumx.unnamed Matches a track's name elements while the user has not named it, so a given name can replace them. */
 const UNNAMED = /<EffectiveName Value="[^"]*" \/>\s*<UserName Value="" \/>/u;
 
-/**
- * Empty locator list of the template that generated markers replace.
- * @hime5 fumx.test.als-to-fumx.empty-locators
- */
+/** @hime5 fumx.test.als-to-fumx.empty-locators Empty locator list of the template that generated markers replace. */
 const EMPTY_LOCATORS = "<Locators>\n\t\t\t<Locators />";
 
-/**
- * Velocity a fixture note gets when the spec gives none.
- * @hime5 fumx.test.als-to-fumx.default-velocity
- */
+/** @hime5 fumx.test.als-to-fumx.default-velocity Velocity a fixture note gets when the spec gives none. */
 const DEFAULT_VELOCITY = 100;
 
-/**
- * Zero used for an absent release velocity or clip start offset.
- * @hime5 fumx.test.als-to-fumx.no-offset
- */
+/** @hime5 fumx.test.als-to-fumx.no-offset Zero used for an absent release velocity or clip start offset. */
 const NO_OFFSET = 0;
 
-/**
- * Lowest id Live gives a note, which also offsets meter enum values.
- * @hime5 fumx.test.als-to-fumx.first-id
- */
+/** @hime5 fumx.test.als-to-fumx.first-id Lowest id Live gives a note, which also offsets meter enum values. */
 const FIRST_ID = 1;
 
-/**
- * Count of numerator values Live's meter enum holds per power-of-two denominator.
- * @hime5 fumx.test.als-to-fumx.meter-ids-per-denominator
- */
+/** @hime5 fumx.test.als-to-fumx.meter-ids-per-denominator Count of numerator values Live's meter enum holds per power-of-two denominator. */
 const METER_IDS_PER_DENOMINATOR = 99;
 
-/** Renders a note as Live's MidiNoteEvent element. */
 const noteXml = (note: NoteSpec, id: number): string =>
   `<MidiNoteEvent Time="${String(note.time)}" Duration="${String(note.duration)}" Velocity="${String(note.velocity ?? DEFAULT_VELOCITY)}" VelocityDeviation="0" OffVelocity="${String(note.off ?? NO_OFFSET)}" Probability="1" IsEnabled="${String(note.enabled ?? true)}" NoteId="${String(id)}" />`;
 
-/** Renders the KeyTrack element holding a clip's notes of one MIDI key. */
 const keyTrackXml =
   (notes: readonly NoteSpec[]) =>
   (key: number, index: number): string => {
@@ -152,7 +103,6 @@ const keyTrackXml =
     return `<KeyTrack Id="${String(index)}"><Notes>${events}</Notes><MidiKey Value="${String(key)}" /></KeyTrack>`;
   };
 
-/** Renders one KeyTrack per distinct key among a clip's notes. */
 const keyTracksXml = (notes: readonly NoteSpec[]): string =>
   pipe(
     notes,
@@ -162,7 +112,6 @@ const keyTracksXml = (notes: readonly NoteSpec[]): string =>
     Arr.join(""),
   );
 
-/** Renders a full Live MidiClip element with its loop settings and notes. */
 const clipXml = (clip: ClipSpec, id: number): string =>
   Arr.join(
     [
@@ -204,7 +153,6 @@ const clipXml = (clip: ClipSpec, id: number): string =>
     "",
   );
 
-/** Gives a track its user name when the spec names it. */
 const withName = (rest: string, name: Option.Option<string>): string =>
   Option.match(name, {
     onNone: () => rest,
@@ -218,7 +166,6 @@ const withName = (rest: string, name: Option.Option<string>): string =>
       ),
   });
 
-/** Fills the MIDI track at an index of the template with the spec's name, mix and clips. */
 const withTrack = (xml: string, track: TrackSpec, index: number): string => {
   const opening = pipe(
     Arr.fromIterable(Str.matchAll(MIDI_TRACK)(xml)),
@@ -239,7 +186,6 @@ const withTrack = (xml: string, track: TrackSpec, index: number): string => {
   return `${pipe(xml, Str.slice(FIRST, opening))}${pipe(named, Str.slice(FIRST, timeable))}${filled}`;
 };
 
-/** Replaces the events of an automation envelope found by its target. */
 const withEnvelope = (xml: string, target: string, events: readonly string[]): string => {
   const found = indexIn({ text: xml, search: target, from: FIRST });
   const start = indexIn({ text: xml, search: "<Events>", from: found });
@@ -247,25 +193,18 @@ const withEnvelope = (xml: string, target: string, events: readonly string[]): s
   return `${pipe(xml, Str.slice(FIRST, start))}<Events>${Arr.join(events, "")}${pipe(xml, Str.slice(end))}`;
 };
 
-/** Converts a time signature into the enum value Live stores for it. */
 const meterId = (numerator: number, denominator: number): number =>
   METER_IDS_PER_DENOMINATOR * Math.log2(denominator) + numerator - FIRST_ID;
 
-/** Renders a tempo change as a float automation event. */
 const tempoEvent = (tempo: TempoSpec, id: number): string =>
   `<FloatEvent Id="${String(id)}" Time="${String(timeOf({ beat: tempo.beat, id }))}" Value="${String(tempo.bpm)}" />`;
 
-/** Renders a time signature change as an enum automation event. */
 const meterEvent = (meter: MeterSpec, id: number): string =>
   `<EnumEvent Id="${String(id)}" Time="${String(timeOf({ beat: meter.beat, id }))}" Value="${String(meterId(meter.numerator, meter.denominator))}" />`;
 
-/** Renders an arrangement marker as Live's Locator element. */
 const locatorXml = (locator: LocatorSpec, id: number): string =>
   `<Locator Id="${String(id)}"><LomId Value="0" /><Time Value="${String(locator.beat)}" /><Name Value="${escapeXml(locator.name)}" /><Annotation Value="" /><IsSongStart Value="false" /></Locator>`;
 
-/**
- * Builds a step that writes a list of items into one automation envelope when the spec gives them.
- */
 const withEvents =
   <Item>(target: string, eventOf: (item: Item, id: number) => string) =>
   (xml: string, items: Option.Option<readonly Item[]>): string =>
@@ -274,7 +213,6 @@ const withEvents =
       onSome: (given) => withEnvelope(xml, target, pipe(given, Arr.map(eventOf))),
     });
 
-/** Writes the spec's markers into the template's locator list when given. */
 const withLocators = (xml: string, locators: Option.Option<readonly LocatorSpec[]>): string =>
   Option.match(locators, {
     onNone: () => xml,
@@ -287,13 +225,10 @@ const withLocators = (xml: string, locators: Option.Option<readonly LocatorSpec[
     },
   });
 
-/** Writes the spec's tempo changes into the tempo envelope. */
 const withTempo = withEvents(TEMPO_ENVELOPE, tempoEvent);
 
-/** Writes the spec's time signature changes into the meter envelope. */
 const withMeters = withEvents(METER_ENVELOPE, meterEvent);
 
-/** Builds the set XML from the template text by applying every part of the spec. */
 const xmlOf = (template: string, spec: SetSpec): string => {
   let xml = template;
   for (const [index, track] of Arr.zip(Arr.range(FIRST, spec.tracks.length), spec.tracks)) {
@@ -304,7 +239,6 @@ const xmlOf = (template: string, spec: SetSpec): string => {
   return withLocators(meters, Option.fromUndefinedOr(spec.locators));
 };
 
-/** Decompresses gzip bytes into text. */
 const textOfGzip = (bytes: Uint8Array): Effect.Effect<string> =>
   Effect.promise(() =>
     new Response(
@@ -312,7 +246,6 @@ const textOfGzip = (bytes: Uint8Array): Effect.Effect<string> =>
     ).text(),
   );
 
-/** Compresses text into gzip bytes as Live stores sets. */
 const gzipOf = (text: string): Effect.Effect<Uint8Array> =>
   pipe(
     Effect.promise(() =>
@@ -323,7 +256,6 @@ const gzipOf = (text: string): Effect.Effect<Uint8Array> =>
     Effect.map((buffer) => new Uint8Array(buffer)),
   );
 
-/** Generates a gzipped Live 11 set from a spec, dying when the result fails Live set validation. */
 export const liveElevenSet = Effect.fn("liveElevenSet")(function* liveElevenSet(
   gzippedTemplate: Uint8Array,
   spec: SetSpec,

@@ -8,10 +8,6 @@ import { kindOf, sourceOf } from "#/source/index.ts";
 
 import { projectOf, scriptParser } from "./project.ts";
 
-/**
- * What a test lints: YAML text at a path under a project root, with an optional input kind and
- * config.
- */
 export interface LintTextInput {
   readonly root: string;
   readonly path: string;
@@ -20,10 +16,6 @@ export interface LintTextInput {
   readonly config?: Fu4Config;
 }
 
-/**
- * Picks the input kind a test asked for, falling back to the one the path implies and then to a
- * workflow.
- */
 const kindFor = (input: LintTextInput): InputKind =>
   pipe(
     Option.fromNullishOr(input.kind),
@@ -31,10 +23,6 @@ const kindFor = (input: LintTextInput): InputKind =>
     Option.getOrElse((): InputKind => "workflow"),
   );
 
-/**
- * Lints YAML text in memory with the native parser and the active rules, so tests can check
- * findings without writing files.
- */
 export const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;

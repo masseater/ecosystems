@@ -21,7 +21,6 @@ import { parseSkill } from "#/book/index.ts";
 
 import { NoSkillsError } from "./no-skills-error.ts";
 
-/** Base constructor for the typed errors of reading a book. */
 const taggedError = Schema.TaggedError;
 
 export class BookReadError extends taggedError<BookReadError, { readonly brand: unique symbol }>()(
@@ -32,71 +31,38 @@ export class BookReadError extends taggedError<BookReadError, { readonly brand: 
   },
 ) {}
 
-/** Repository field of a package manifest, either text or an object with a URL. */
 type Repository = NonNullable<VersionedPackageJson["repository"]>;
 
-/**
- * Directory of a package that holds its agent skills.
- * @hime5 intent-book.read-book.skills-directory
- */
+/** @hime5 intent-book.read-book.skills-directory Directory of a package that holds its agent skills. */
 const SKILLS_DIRECTORY = "skills";
 
-/**
- * Entry file of each skill directory.
- * @hime5 intent-book.read-book.skill-file
- */
+/** @hime5 intent-book.read-book.skill-file Entry file of each skill directory. */
 const SKILL_FILE = "SKILL.md";
 
-/**
- * Extension of the reference files a skill includes.
- * @hime5 intent-book.read-book.markdown
- */
+/** @hime5 intent-book.read-book.markdown Extension of the reference files a skill includes. */
 const MARKDOWN = ".md";
 
-/**
- * Directory name a skill file at the skills root reports, which is not a skill.
- * @hime5 intent-book.read-book.root-entry
- */
+/** @hime5 intent-book.read-book.root-entry Directory name a skill file at the skills root reports, which is not a skill. */
 const ROOT_ENTRY = ".";
 
-/**
- * Protocol prefix stripped from git repository URLs.
- * @hime5 intent-book.read-book.git-prefix
- */
+/** @hime5 intent-book.read-book.git-prefix Protocol prefix stripped from git repository URLs. */
 const GIT_PREFIX = /^git\+/u;
 
-/**
- * Extension stripped from the end of git repository URLs.
- * @hime5 intent-book.read-book.git-suffix
- */
+/** @hime5 intent-book.read-book.git-suffix Extension stripped from the end of git repository URLs. */
 const GIT_SUFFIX = /\.git$/u;
 
-/**
- * Pattern of a GitHub owner and repository written without a URL.
- * @hime5 intent-book.read-book.shorthand
- */
+/** @hime5 intent-book.read-book.shorthand Pattern of a GitHub owner and repository written without a URL. */
 const SHORTHAND = /^(?:github:)?(?<slug>[\w.-]+\/[\w.-]+)$/u;
 
-/**
- * How many skill files are read at once.
- * @hime5 intent-book.read-book.file-concurrency
- */
+/** @hime5 intent-book.read-book.file-concurrency How many skill files are read at once. */
 const FILE_CONCURRENCY = 16;
 
-/**
- * How many packages are read at once.
- * @hime5 intent-book.read-book.read-concurrency
- */
+/** @hime5 intent-book.read-book.read-concurrency How many packages are read at once. */
 const READ_CONCURRENCY = 4;
 
-/**
- * Count dropped to tell whether more than one package was asked for, so one without skills can be
- * skipped.
- * @hime5 intent-book.read-book.one-directory
- */
+/** @hime5 intent-book.read-book.one-directory Count dropped to tell whether more than one package was asked for, so one without skills can be skipped. */
 const ONE_DIRECTORY = 1;
 
-/** Reads the owner and repository from GitHub shorthand. */
 const githubSlug = (value: string): Option.Option<string> =>
   pipe(
     value,
@@ -105,7 +71,6 @@ const githubSlug = (value: string): Option.Option<string> =>
     Option.flatMap((groups) => Rec.get(groups, "slug")),
   );
 
-/** Turns a manifest repository value into a browsable URL. */
 const repositoryUrl = (value: string): string =>
   pipe(
     githubSlug(value),
@@ -115,34 +80,26 @@ const repositoryUrl = (value: string): string =>
     }),
   );
 
-/** Reads the URL text of a repository field written either way. */
 const repositoryText = (repository: Repository): string =>
   Match.value(repository).pipe(
     Match.when(Predicate.isString, (text) => text),
     Match.orElse((described) => described.url),
   );
 
-/** Reads the subdirectory of a monorepo package from its repository field. */
 const repositoryDirectory = (repository: Repository): Option.Option<string> =>
   Match.value(repository).pipe(
     Match.when(Predicate.isString, () => Option.none<string>()),
     Match.orElse((described) => Option.fromNullishOr(described.directory)),
   );
 
-/** Sorts names in string order. */
 const sortedNames = (names: readonly string[]): readonly string[] =>
   pipe(names, Arr.sortBy(Str.Order));
 
-/** Lists the paths under a directory, relative to it. */
 const nestedDirectories = (name: string, names: readonly string[]): readonly string[] => {
   const prefix = `${name}/`;
   return pipe(names, Arr.filter(Str.startsWith(prefix)), Arr.map(Str.slice(prefix.length)));
 };
 
-/**
- * Tells whether a file in a skill directory is one of its Markdown references and not part of a
- * nested skill.
- */
 const isReference =
   (nested: readonly string[]) =>
   (entry: string): boolean =>
@@ -153,7 +110,6 @@ const isReference =
       Arr.some((directory) => Str.startsWith(`${directory}/`)(entry)),
     );
 
-/** Reads the reference files of one skill in name order, leaving out nested skills. */
 const readReferences = Effect.fn("readReferences")(function* readReferences(input: {
   readonly skillDirectory: string;
   readonly name: string;
@@ -174,7 +130,6 @@ const readReferences = Effect.fn("readReferences")(function* readReferences(inpu
   );
 });
 
-/** Reads the versioned package manifest of a package, reporting failures as a book read error. */
 const readManifest = (directory: string): Effect.Effect<VersionedPackageJson, BookReadError> =>
   readVersionedPackageJson(directory).pipe(
     Effect.mapError(({ reason }) =>
@@ -182,7 +137,6 @@ const readManifest = (directory: string): Effect.Effect<VersionedPackageJson, Bo
     ),
   );
 
-/** Lists the skill directories under the skills directory, in name order. */
 const skillNames = Effect.fn("skillNames")(function* skillNames(skillsDirectory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -198,7 +152,6 @@ const skillNames = Effect.fn("skillNames")(function* skillNames(skillsDirectory:
   );
 });
 
-/** Reads and parses one skill with its references. */
 const readSkill = Effect.fn("readSkill")(function* readSkill(input: {
   readonly skillsDirectory: string;
   readonly name: string;
@@ -213,7 +166,6 @@ const readSkill = Effect.fn("readSkill")(function* readSkill(input: {
   return yield* parseSkill({ name, text, references });
 });
 
-/** Reads every skill of a package, failing when it has none. */
 const readSkills = Effect.fn("readSkills")(function* readSkills(directory: string) {
   const path = yield* Path.Path;
   const skillsDirectory = path.join(directory, SKILLS_DIRECTORY);
@@ -229,10 +181,7 @@ const readSkills = Effect.fn("readSkills")(function* readSkills(directory: strin
   return skills;
 });
 
-/**
- * Reads a package's manifest metadata and skills into one book.
- * @internal
- */
+/** @internal */
 export const readBook = Effect.fn("readBook")(function* readBook(directory: string) {
   const manifest = yield* readManifest(directory);
   const skills = yield* readSkills(directory);
@@ -252,9 +201,6 @@ export const readBook = Effect.fn("readBook")(function* readBook(directory: stri
   return book;
 });
 
-/**
- * Skips a package without skills when several were asked for, and fails when it is the only one.
- */
 const skippable =
   (directories: readonly string[]) =>
   (error: NoSkillsError): Effect.Effect<Option.Option<Book>, NoSkillsError> =>
@@ -263,10 +209,7 @@ const skippable =
       onFalse: () => Effect.fail(error),
     });
 
-/**
- * Reads the books of several packages, failing when none of them has skills.
- * @internal
- */
+/** @internal */
 export const readBooks = Effect.fn("readBooks")(function* readBooks(
   directories: readonly string[],
 ) {

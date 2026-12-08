@@ -7,24 +7,13 @@ import { mountPlayer } from "#/play-media/mount.ts";
 import { STILL } from "#/player.ts";
 import type { Player, Position } from "#/player.ts";
 
-/**
- * Interval at which the playback position is polled to keep the on-screen time current.
- * @hime5 desktop-shell.play-media.player.tick
- */
+/** @hime5 desktop-shell.play-media.player.tick Interval at which the playback position is polled to keep the on-screen time current. */
 const TICK = "200 millis";
 
-/**
- * Element the embedded player is mounted in, absent until the stage renders.
- * @internal
- * @hime5 desktop-shell.play-media.player.stage
- */
+/** @hime5 desktop-shell.play-media.player.stage Element the embedded player is mounted in, absent until the stage renders. @internal */
 export const stageAtom = Atom.make(Option.none<HTMLElement>());
 
-/**
- * Player mounted for the opened media in the current stage, remounted when either changes.
- * @internal
- * @hime5 desktop-shell.play-media.player.player
- */
+/** @hime5 desktop-shell.play-media.player.player Player mounted for the opened media in the current stage, remounted when either changes. @internal */
 export const playerAtom = Atom.make(
   Effect.fnUntraced(function* player(get) {
     const stage = yield* Effect.fromOption(get(stageAtom));
@@ -33,10 +22,7 @@ export const playerAtom = Atom.make(
   }),
 );
 
-/**
- * Current time and duration of the playing media, refreshed on a fixed interval.
- * @hime5 desktop-shell.play-media.player.position
- */
+/** @hime5 desktop-shell.play-media.player.position Current time and duration of the playing media, refreshed on a fixed interval. */
 const positionAtom = Atom.make((get) =>
   pipe(
     get.result(playerAtom),
@@ -50,10 +36,8 @@ const positionAtom = Atom.make((get) =>
   ),
 );
 
-/** Gives a component the mounted player once it is ready. */
 export const usePlayer = (): Option.Option<Player> =>
   useAtomValue(playerAtom).pipe(AsyncResult.value);
 
-/** Gives a component the playback position, standing still until the player reports one. */
 export const usePosition = (): Position =>
   AsyncResult.getOrElse(useAtomValue(positionAtom), () => STILL);

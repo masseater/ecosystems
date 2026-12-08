@@ -2,18 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { jevBackend, placeOf, stateFor } from "./jev-backend.ts";
 
-/**
- * Where a hook run comes from in the tests: a local Stop hook of one project in a known session,
- * used to check the user and session fields sent to OpenRouter.
- * @hime5 node-repo.test.jev-backend.origin
- */
+/** @hime5 node-repo.test.jev-backend.origin Where a hook run comes from in the tests: a local Stop hook of one project in a known session, used to check the user and session fields sent to OpenRouter. */
 const ORIGIN = { place: "local", project: "app", hook: "stop", sessionId: "s1" } as const;
 
-/**
- * Plugin settings with a key, no model override, training refused and an attribution header, from
- * which the tests derive the expected OpenRouter request.
- * @hime5 node-repo.test.jev-backend.settings
- */
+/** @hime5 node-repo.test.jev-backend.settings Plugin settings with a key, no model override, training refused and an attribution header, from which the tests derive the expected OpenRouter request. */
 const SETTINGS = {
   openRouterKey: "key",
   openRouterModel: "",

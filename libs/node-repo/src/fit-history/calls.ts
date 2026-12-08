@@ -2,49 +2,28 @@ import { Array as Arr, Option, Record as Rec, Schema, String as Str, pipe } from
 
 import type { HistoryEntry, HistoryToolCall, Message, ToolCall } from "./types.ts";
 
-/**
- * Index of the first message, which states the task and is always kept.
- * @hime5 node-repo.fit-history-calls.first
- */
+/** @hime5 node-repo.fit-history-calls.first Index of the first message, which states the task and is always kept. */
 const FIRST = 0;
 
-/**
- * Room left for the ellipsis when a text is cut.
- * @hime5 node-repo.fit-history-calls.one
- */
+/** @hime5 node-repo.fit-history-calls.one Room left for the ellipsis when a text is cut. */
 const ONE = 1;
 
-/**
- * Marks where a text was cut.
- * @hime5 node-repo.fit-history-calls.ellipsis
- */
+/** @hime5 node-repo.fit-history-calls.ellipsis Marks where a text was cut. */
 const ELLIPSIS = "…";
 
-/**
- * Longest a single input value of a compacted tool call may be.
- * @hime5 node-repo.fit-history-calls.value-chars
- */
+/** @hime5 node-repo.fit-history-calls.value-chars Longest a single input value of a compacted tool call may be. */
 const VALUE_CHARS = 200;
 
-/**
- * Longest the inputs of a one-line tool call may be.
- * @hime5 node-repo.fit-history-calls.compact-input-chars
- */
+/** @hime5 node-repo.fit-history-calls.compact-input-chars Longest the inputs of a one-line tool call may be. */
 const COMPACT_INPUT_CHARS = 60;
 
-/**
- * Finds runs of whitespace, collapsed to one space in one-line calls.
- * @hime5 node-repo.fit-history-calls.spaces
- */
+/** @hime5 node-repo.fit-history-calls.spaces Finds runs of whitespace, collapsed to one space in one-line calls. */
 const SPACES = /\s+/gu;
 
-/** Writes a value as JSON text. */
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
-/** Writes a value as JSON text, if it can be written. */
 export const jsonOf = (value: unknown): Option.Option<string> => encodeJson(value);
 
-/** Cuts a text to a length, marking the cut. */
 export const truncate = (text: string, limit: number): string => {
   if (Str.length(text) <= limit) {
     return text;
@@ -52,18 +31,15 @@ export const truncate = (text: string, limit: number): string => {
   return `${Str.slice(FIRST, Math.max(FIRST, limit - ONE))(text)}${ELLIPSIS}`;
 };
 
-/** Tells whether a message must stay whole: the first one or one of the most recent. */
 export const isPinned = (index: number, total: number, preserveRecentMessages: number): boolean =>
   index === FIRST || index >= total - preserveRecentMessages;
 
-/** Where a tool result sits, how long it is and whether it failed. */
 interface Found {
   readonly index: number;
   readonly chars: number;
   readonly isError: boolean;
 }
 
-/** Finds the result of every tool call by its id. */
 const resultsOf = (messages: readonly Message[]): ReadonlyMap<string, Found> =>
   new Map(
     pipe(
@@ -83,7 +59,6 @@ const resultsOf = (messages: readonly Message[]): ReadonlyMap<string, Found> =>
     ),
   );
 
-/** Pairs every tool call with its result, numbered so the model can refer to each one. */
 export const collectToolCalls = (
   messages: readonly Message[],
   preserveRecentMessages: number,
@@ -119,14 +94,12 @@ export const collectToolCalls = (
   );
 };
 
-/** Writes the inputs of a tool call as JSON, cut to a length. */
 export const inputText = (input: Readonly<Record<string, unknown>>, limit: number): string =>
   truncate(
     Option.getOrElse(jsonOf(input), () => "[unserializable input]"),
     limit,
   );
 
-/** Tells whether a tool call failed or worked. */
 const outcomeOf = (call: ToolCall): string => {
   if (call.isError) {
     return "error";
@@ -134,11 +107,9 @@ const outcomeOf = (call: ToolCall): string => {
   return "ok";
 };
 
-/** Stands in for a dropped tool result with its outcome and size. */
 const resultNote = (call: ToolCall): string =>
   `${outcomeOf(call)}, ${String(call.resultChars)} chars (omitted)`;
 
-/** Writes one input of a tool call as a short key and value. */
 const valueText = ([key, value]: readonly [string, unknown]): string => {
   const text = pipe(
     Option.liftPredicate(value, (raw): raw is string => typeof raw === "string"),
@@ -147,13 +118,11 @@ const valueText = ([key, value]: readonly [string, unknown]): string => {
   return `${key}=${Str.replaceAll(SPACES, " ")(text)}`;
 };
 
-/** Writes a tool call as one line with its id, tool, inputs and outcome. */
 export const compactCall = (call: ToolCall): string => {
   const input = pipe(Rec.toEntries(call.input), Arr.map(valueText), Arr.join(" "));
   return `${call.id} ${call.tool} ${truncate(input, COMPACT_INPUT_CHARS)} → ${outcomeOf(call)} ${String(call.resultChars)}ch`;
 };
 
-/** Groups tool calls by the message that made them. */
 export const callsByMessage = (
   calls: readonly ToolCall[],
 ): ReadonlyMap<number, readonly ToolCall[]> =>
@@ -166,7 +135,6 @@ export const callsByMessage = (
     ),
   );
 
-/** Writes a tool call for the history with its inputs cut to a length. */
 const historyCallOf =
   (inputChars: number) =>
   (call: ToolCall): HistoryToolCall => ({
@@ -176,7 +144,6 @@ const historyCallOf =
     result: resultNote(call),
   });
 
-/** Builds the history of a conversation with tool results replaced by notes. */
 export const historyEntries = (
   messages: readonly Message[],
   calls: readonly ToolCall[],

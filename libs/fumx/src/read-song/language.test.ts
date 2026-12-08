@@ -7,10 +7,8 @@ import { fractionOf } from "#/ticks.ts";
 
 import { ENTRY, filesOf, header, messagesOf, songIn, validSong } from "./read-song.test.support.ts";
 
-/** Builds a song source from the shared header and the given bars. */
 const program = (body: string): string => `${header}\n${body}\n`;
 
-/** Lists the notes of the bass track as text for comparing in expectations. */
 const bassOf = (song: Song): readonly string[] =>
   pipe(
     song.notes,
@@ -21,7 +19,6 @@ const bassOf = (song: Song): readonly string[] =>
     ),
   );
 
-/** Lists the bar, pitch name and velocity of each note of the keys track. */
 const keysOf = (song: Song): readonly string[] =>
   pipe(
     song.notes,

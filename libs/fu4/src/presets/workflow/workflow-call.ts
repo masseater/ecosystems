@@ -24,25 +24,18 @@ import { checkString, parseBool, parseString } from "./scalar.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/**
- * Input types a reusable workflow may declare for a workflow_call input.
- * @hime5 fu4.workflow-call.input-types
- */
+/** @hime5 fu4.workflow-call.input-types Input types a reusable workflow may declare for a workflow_call input. */
 const CALL_TYPES: Readonly<Record<string, CallInputType>> = {
   boolean: "boolean",
   number: "number",
   string: "string",
 };
 
-/** A workflow_call input being read, with whether its required type key was seen. */
 interface InputState {
   readonly input: CallEventInput;
   readonly typed: boolean;
 }
 
-/**
- * Reads the type of a workflow_call input, reporting a value other than boolean, number or string.
- */
 const inputType =
   (sink: Sink): Handler<InputState> =>
   (state, entry) => {
@@ -62,27 +55,20 @@ const inputType =
     });
   };
 
-/** Turns a reader of input fields into one that works on the input read state. */
 const lift =
   (handler: Handler<CallEventInput>): Handler<InputState> =>
   (state, entry) => ({ ...state, input: handler(state.input, entry) });
 
-/** Reads the required flag of a workflow_call input or secret as a boolean. */
 const required =
   (sink: Sink) =>
   (entry: Entry): ReturnType<ReturnType<typeof parseBool>> =>
     parseBool(sink)(entry.value);
 
-/**
- * Reads the settings of one workflow_call input, secret or output as a mapping, naming its place in
- * errors.
- */
 const mappingOf =
   (sink: Sink, place: string) =>
   (entry: Entry): readonly Entry[] =>
     parseMapping(sink)({ place, node: entry.value, allowEmpty: true, caseSensitive: true });
 
-/** Reads one input declared by a reusable workflow and reports it when its type is missing. */
 const callInput =
   (sink: Sink) =>
   (entry: Entry): CallEventInput => {
@@ -114,7 +100,6 @@ const callInput =
     return state.input;
   };
 
-/** Reads one secret declared by a reusable workflow with its description and required flag. */
 const callSecret =
   (sink: Sink) =>
   (entry: Entry): CallEventSecret => {
@@ -130,7 +115,6 @@ const callSecret =
     });
   };
 
-/** Reads one output exposed by a reusable workflow and reports it when its value is missing. */
 const callOutput =
   (sink: Sink) =>
   (entry: Entry): CallEventOutput => {
@@ -156,10 +140,6 @@ const callOutput =
     return output;
   };
 
-/**
- * workflow_call trigger declaring no inputs, secrets or outputs, placed where the trigger is
- * written.
- */
 export const emptyCall = (at: Position): WorkflowCallEvent => ({
   type: "workflow_call",
   inputs: [],
@@ -168,10 +148,6 @@ export const emptyCall = (at: Position): WorkflowCallEvent => ({
   column: at.column,
 });
 
-/**
- * Reads the workflow_call trigger that makes a workflow reusable, with the inputs, secrets and
- * outputs it declares.
- */
 export const parseWorkflowCall =
   (sink: Sink) =>
   (at: Position, node: YamlNode): WorkflowCallEvent => {

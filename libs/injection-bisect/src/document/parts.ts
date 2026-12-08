@@ -2,29 +2,20 @@ import { Array as Arr, Option } from "effect";
 
 import type { Span } from "./parser.ts";
 
-/**
- * Width of a part that holds a single sentence, where bisection stops.
- * @hime5 injection-bisect.parts.one-sentence
- */
+/** @hime5 injection-bisect.parts.one-sentence Width of a part that holds a single sentence, where bisection stops. */
 const ONE_SENTENCE = 1;
 
-/**
- * Offset used when a range has no sentence to take a location from.
- * @hime5 injection-bisect.parts.first-offset
- */
+/** @hime5 injection-bisect.parts.first-offset Offset used when a range has no sentence to take a location from. */
 const FIRST = 0;
 
-/** Range of sentences checked together during bisection, with the text location it covers. */
 export interface Part {
   readonly from: number;
   readonly to: number;
   readonly span: Span;
 }
 
-/** Sentence indices that bound a part. */
 type Range = Pick<Part, "from" | "to">;
 
-/** Text location from the first to the last sentence of a range. */
 const spanOfRange = (sentences: readonly Span[], { from, to }: Range): Span => ({
   start: Option.match(Arr.get(sentences, from), {
     onNone: () => FIRST,
@@ -36,10 +27,6 @@ const spanOfRange = (sentences: readonly Span[], { from, to }: Range): Span => (
   }),
 });
 
-/**
- * Splits a part into up to a given number of evenly sized subranges for the next round of
- * bisection.
- */
 export const partsOf =
   ({ sentences, branches }: Readonly<{ sentences: readonly Span[]; branches: number }>) =>
   ({ from, to }: Part): readonly Part[] => {
@@ -53,10 +40,6 @@ export const partsOf =
     });
   };
 
-/**
- * Location to report for a found part, its single sentence or the whole part when it could not be
- * narrowed further.
- */
 export const unlocatedSpan =
   (sentences: readonly Span[]) =>
   (found: Part): Span => {

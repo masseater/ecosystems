@@ -2,12 +2,10 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
 
-/** Class names of the page header container for a stacked or single-bar layout. */
 const headerVariants = cva("flex", {
   variants: { layout: { stacked: "flex-col gap-5", bar: "items-center gap-3" } },
 });
 
-/** Class names of the page title, large for a stacked layout and compact for a bar. */
 const titleVariants = cva("", {
   variants: {
     layout: {
@@ -17,7 +15,6 @@ const titleVariants = cva("", {
   },
 });
 
-/** Top of a page with its h1 title and any controls beside or below it. */
 export const PageHeader = ({
   layout,
   title,

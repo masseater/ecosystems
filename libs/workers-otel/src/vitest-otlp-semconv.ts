@@ -25,7 +25,6 @@ import type { TestProject } from "vite-plus/test/node";
 import { FORWARD_KEY, SEMCONV_KEY, SEMCONV_LEVELS } from "#/semconv/index.ts";
 import type { ResolvedSemconv, SemconvLevel } from "#/semconv/index.ts";
 
-/** Schema constructor for the tagged error raised when the semantic convention check fails. */
 const taggedError = Schema.TaggedError;
 
 class SemconvCheckFailed extends taggedError<
@@ -33,61 +32,35 @@ class SemconvCheckFailed extends taggedError<
   { readonly brand: unique symbol }
 >()("SemconvCheckFailed", { message: Schema.String }) {}
 
-/**
- * Field of the Weaver live-check report that holds a list of advice.
- * @hime5 workers-otel.vitest-otlp-semconv.advice-key
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.advice-key Field of the Weaver live-check report that holds a list of advice. */
 const ADVICE_KEY = "all_advice";
 
-/**
- * Milliseconds between checks of the Weaver log for its listening addresses.
- * @hime5 workers-otel.vitest-otlp-semconv.ready-poll-millis
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-poll-millis Milliseconds between checks of the Weaver log for its listening addresses. */
 const READY_POLL_MILLIS = 100;
 
-/**
- * Seconds Weaver has to start listening before the check fails.
- * @hime5 workers-otel.vitest-otlp-semconv.ready-timeout-seconds
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-timeout-seconds Seconds Weaver has to start listening before the check fails. */
 const READY_TIMEOUT_SECONDS = 120;
 
-/**
- * Retry schedule for reading the Weaver addresses from its log.
- * @hime5 workers-otel.vitest-otlp-semconv.ready-poll
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-poll Retry schedule for reading the Weaver addresses from its log. */
 const READY_POLL = Schedule.spaced(Duration.millis(READY_POLL_MILLIS));
 
-/**
- * Time limit for Weaver to report its addresses.
- * @hime5 workers-otel.vitest-otlp-semconv.ready-timeout
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-timeout Time limit for Weaver to report its addresses. */
 const READY_TIMEOUT = Duration.seconds(READY_TIMEOUT_SECONDS);
 
-/**
- * Separator that puts each failing finding on its own indented line of the error message.
- * @hime5 workers-otel.vitest-otlp-semconv.report-indent
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.report-indent Separator that puts each failing finding on its own indented line of the error message. */
 const REPORT_INDENT = "\n  ";
 
-/**
- * Weaver log line giving the address of its OTLP gRPC receiver.
- * @hime5 workers-otel.vitest-otlp-semconv.grpc-listener
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.grpc-listener Weaver log line giving the address of its OTLP gRPC receiver. */
 const GRPC_LISTENER = /OTLP gRPC listener started on (?<address>[\d.]+:\d+)/v;
 
-/**
- * Weaver log line giving the base URL of its admin endpoints.
- * @hime5 workers-otel.vitest-otlp-semconv.admin
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.admin Weaver log line giving the base URL of its admin endpoints. */
 const ADMIN = /POST to (?<admin>http:\/\/[\d.]+:\d+)\/stop/v;
 
-/** Addresses of a running Weaver live check: where telemetry is sent and where it is controlled. */
 interface Weaver {
   readonly grpc: string;
   readonly admin: string;
 }
 
-/** One piece of advice in the Weaver report, with its level, message and the signal it concerns. */
 const Advice = Schema.Struct({
   id: Schema.String,
   level: Schema.Literals(SEMCONV_LEVELS),
@@ -95,20 +68,15 @@ const Advice = Schema.Struct({
   signal_name: Schema.NullOr(Schema.String),
 });
 
-/** Decoded Weaver advice. */
 type Finding = typeof Advice.Type;
 
-/** Decodes an advice entry of the report, giving nothing for an entry of another shape. */
 const decodeAdvice = Schema.decodeUnknownOption(Advice);
 
-/** Wraps any cause into the semantic convention check failure. */
 const checkFailed = (cause: unknown): SemconvCheckFailed =>
   SemconvCheckFailed.make({ message: globalThis.String(cause) });
 
-/** Narrows a JSON value to an array. */
 const isList = (value: unknown): value is readonly unknown[] => Array.isArray(value);
 
-/** Key and value pairs under a JSON array or object, used to walk the whole report. */
 const childrenOf = (json: unknown): readonly (readonly [string, unknown])[] =>
   pipe(
     Option.liftPredicate(json, isList),
@@ -119,13 +87,11 @@ const childrenOf = (json: unknown): readonly (readonly [string, unknown])[] =>
     Option.getOrElse(() => []),
   );
 
-/** Recognizes the advice list under its report key. */
 const isAdvice =
   (key: string) =>
   (value: unknown): value is readonly unknown[] =>
     key === ADVICE_KEY && isList(value);
 
-/** Every advice entry anywhere in the Weaver report. */
 const adviceIn = (json: unknown): readonly unknown[] =>
   pipe(
     childrenOf(json),
@@ -134,13 +100,11 @@ const adviceIn = (json: unknown): readonly unknown[] =>
     ),
   );
 
-/** Tells whether a finding is as severe as the configured failure level or more. */
 const atLeast =
   (failOn: SemconvLevel) =>
   (finding: Finding): boolean =>
     SEMCONV_LEVELS.indexOf(finding.level) >= SEMCONV_LEVELS.indexOf(failOn);
 
-/** Parenthesized signal name appended to a finding description when the advice names one. */
 const signalSuffix = (finding: Finding): string =>
   pipe(
     Option.fromNullishOr(finding.signal_name),
@@ -148,11 +112,9 @@ const signalSuffix = (finding: Finding): string =>
     Option.getOrElse(() => ""),
   );
 
-/** One-line text of a finding with level, id, message and signal. */
 const describeFinding = (finding: Finding): string =>
   `${finding.level} ${finding.id}: ${finding.message}${signalSuffix(finding)}`;
 
-/** Descriptions of the findings in the report severe enough to fail the run. */
 const failingFindings =
   (failOn: SemconvLevel) =>
   (report: unknown): readonly string[] =>
@@ -165,7 +127,6 @@ const failingFindings =
       Array.dedupe,
     );
 
-/** gRPC receiver address found in the Weaver log, if it has started. */
 const grpcOf = (log: string): Option.Option<string> =>
   pipe(
     log,
@@ -175,7 +136,6 @@ const grpcOf = (log: string): Option.Option<string> =>
     Option.map((address) => `http://${address}`),
   );
 
-/** Admin URL found in the Weaver log, if it has started. */
 const adminOf = (log: string): Option.Option<string> =>
   pipe(
     log,
@@ -184,14 +144,9 @@ const adminOf = (log: string): Option.Option<string> =>
     Option.flatMap((groups) => Option.fromNullishOr(groups["admin"])),
   );
 
-/** Both Weaver addresses, once the log shows each of them. */
 const addressOf = (log: string): Option.Option<Weaver> =>
   Option.all({ grpc: grpcOf(log), admin: adminOf(log) });
 
-/**
- * Weaver command that checks OTLP telemetry against the registry and serves a JSON report over
- * HTTP.
- */
 const liveCheck = (semconv: ResolvedSemconv): ChildProcess.Command =>
   ChildProcess.make(semconv.weaver, [
     "registry",
@@ -210,10 +165,6 @@ const liveCheck = (semconv: ResolvedSemconv): ChildProcess.Command =>
     "http",
   ]);
 
-/**
- * Spawns Weaver and waits until its log shows both addresses, failing with the log when it does not
- * start in time.
- */
 const startWeaver = (
   semconv: ResolvedSemconv,
 ): Effect.Effect<
@@ -238,7 +189,6 @@ const startWeaver = (
     );
   }).pipe(Effect.withSpan("vitest-otlp.semconv.start"));
 
-/** Stops Weaver, fetches its report and shuts it down. */
 const reportOf = (
   weaver: Weaver,
 ): Effect.Effect<unknown, SemconvCheckFailed, HttpClient.HttpClient> =>
@@ -250,7 +200,6 @@ const reportOf = (
     return body;
   }).pipe(Effect.mapError(checkFailed), Effect.withSpan("vitest-otlp.semconv.report"));
 
-/** Fails with the listed findings when the report has any at or above the failure level. */
 const judge =
   (semconv: ResolvedSemconv) =>
   (report: unknown): Effect.Effect<void, SemconvCheckFailed> =>
@@ -267,23 +216,13 @@ const judge =
         ),
     });
 
-/**
- * Runtime with Node services and a fetch HTTP client that the Vitest global setup runs its effects
- * on.
- * @hime5 workers-otel.vitest-otlp-semconv.runtime
- */
+/** @hime5 workers-otel.vitest-otlp-semconv.runtime Runtime with Node services and a fetch HTTP client that the Vitest global setup runs its effects on. */
 const runtime = ManagedRuntime.make(Layer.mergeAll(nodeServices, FetchHttpClient.layer));
 
-/** Function Vitest calls after all tests to finish the global setup. */
 type Teardown = () => Promise<void>;
 
-/** Teardown for projects that do not ask for a semantic convention check. */
 const noTeardown: Teardown = () => runtime.runPromise(Effect.void);
 
-/**
- * Starts Weaver, points the project's telemetry at it and returns a teardown that judges the
- * report.
- */
 const checkedRun = (
   project: TestProject,
   semconv: ResolvedSemconv,
@@ -309,14 +248,9 @@ const checkedRun = (
   );
 };
 
-/** Semantic convention settings the project provided, if any. */
 const semconvOf = (project: TestProject): Option.Option<ResolvedSemconv> =>
   Option.fromNullishOr(project.getProvidedContext()[SEMCONV_KEY]);
 
-/**
- * Vitest global setup that runs the Weaver live check around the tests when the project asks for
- * it.
- */
 export const setup = (project: TestProject): Promise<() => Promise<void>> =>
   runtime.runPromise(
     Option.match(semconvOf(project), {

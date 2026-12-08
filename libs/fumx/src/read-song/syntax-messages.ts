@@ -2,9 +2,6 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { DefaultLexerErrorMessageProvider, LangiumParserErrorMessageProvider } from "langium";
 import type { LangiumCoreServices, Module, PartialLangiumCoreServices } from "langium";
 
-/**
- * Short message for a syntax error naming the token that was not expected, or the end of the file.
- */
 const unexpected = (actual: readonly Readonly<{ image: string }>[]): string =>
   pipe(
     Arr.head(actual),
@@ -16,11 +13,7 @@ const unexpected = (actual: readonly Readonly<{ image: string }>[]): string =>
     }),
   );
 
-/**
- * Langium module that replaces the default parser and lexer error messages with short ones naming
- * the unexpected token or character.
- * @hime5 fumx.syntax-messages.syntax-messages-module
- */
+/** @hime5 fumx.syntax-messages.syntax-messages-module Langium module that replaces the default parser and lexer error messages with short ones naming the unexpected token or character. */
 export const SyntaxMessagesModule: Module<LangiumCoreServices, PartialLangiumCoreServices> = {
   parser: {
     ParserErrorMessageProvider: () => {

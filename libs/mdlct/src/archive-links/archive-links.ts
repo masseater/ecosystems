@@ -6,31 +6,20 @@ import type { SkillDocumentFile } from "#/skill/index.ts";
 
 import { withSnapshots } from "./rewrite.ts";
 
-/**
- * Concurrency of one, so archive lookups and file rewrites run in sequence and do not overload the
- * archive service.
- * @hime5 mdlct.archive-links.one-at-a-time
- */
+/** @hime5 mdlct.archive-links.one-at-a-time Concurrency of one, so archive lookups and file rewrites run in sequence and do not overload the archive service. */
 const ONE_AT_A_TIME = 1;
 
-/**
- * A link and the archive snapshot found for it, if any.
- * @internal
- */
+/** @internal */
 export interface Archived {
   readonly url: string;
   readonly snapshot: Option.Option<string>;
 }
 
-/**
- * Looks up an archived snapshot URL for a link.
- * @internal
- */
+/** @internal */
 export type SnapshotOf = (
   url: string,
 ) => Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient>;
 
-/** Lists the links in a skill document that still need an archive snapshot. */
 const unarchivedIn = (skill: SkillDocumentFile): readonly string[] =>
   pipe(
     linksOf(readSkillDocument(skill.text)),
@@ -38,10 +27,6 @@ const unarchivedIn = (skill: SkillDocumentFile): readonly string[] =>
     Arr.filter(needsArchive),
   );
 
-/**
- * Writes a skill document back with its links pointing to their snapshots, only when something
- * changed.
- */
 const rewrite = Effect.fn("rewrite")(function* rewrite(
   root: string,
   skill: SkillDocumentFile,
@@ -55,11 +40,7 @@ const rewrite = Effect.fn("rewrite")(function* rewrite(
   }
 });
 
-/**
- * Finds snapshots for every unarchived link in the repository's skill documents and rewrites the
- * documents to use them.
- * @internal
- */
+/** @internal */
 export const archiveRepository = Effect.fn("archiveRepository")(function* archiveRepository(
   snapshotOf: SnapshotOf,
   root: string,
@@ -86,10 +67,7 @@ export const archiveRepository = Effect.fn("archiveRepository")(function* archiv
   return found;
 });
 
-/**
- * Report line saying which snapshot a link got, or that none was found.
- * @internal
- */
+/** @internal */
 export const archivedLine = ({ url, snapshot }: Archived): string =>
   Option.match(snapshot, {
     onNone: () => `${url}: no snapshot`,

@@ -4,90 +4,55 @@ import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Context, Tool } from "#/bench/index.ts";
 import { linesOf, matching } from "#/findings.ts";
 
-/**
- * Shell prefix that passes every Markdown file git tracks to a linter command.
- * @hime5 lint-bench.markdown.tracked-files
- */
+/** @hime5 lint-bench.markdown.tracked-files Shell prefix that passes every Markdown file git tracks to a linter command. */
 const MARKDOWN = "git ls-files -z '*.md' | xargs -0";
 
-/**
- * What the Markdown linters are compared on, shown in the benchmark report.
- * @hime5 lint-bench.markdown.scope
- */
+/** @hime5 lint-bench.markdown.scope What the Markdown linters are compared on, shown in the benchmark report. */
 const SCOPE = "Markdown files git tracks, markdownlint's default rules";
 
-/** Reads the file, line and markdownlint rule of each finding from y8 output. */
 const y8Lines = matching(/^(?<path>\S+?):(?<line>\d+)(?::\d+)? \w+ markdownlint\/(?<rule>MD\d+) /u);
 
-/** Reads the file, line and rule of each finding from markdownlint-cli2 output. */
 const markdownlintLines = matching(
   /^(?<path>\S+?):(?<line>\d+)(?::\d+)? (?:error|warning) (?<rule>MD\d+)\//u,
 );
 
-/** Reads the file, line and rule of each finding from the concise output of rumdl. */
 const rumdlLines = matching(/^(?<path>\S+?):(?<line>\d+):\d+: \[(?<rule>MD\d+)\]/u);
 
-/**
- * Reads the file, line and rule of each remark-lint warning once its message lines carry the file
- * path.
- */
 const remarkMessages = matching(
   /^(?<path>\S+) (?<line>\d+):\d+(?:-\d+:\d+)?\s+(?:warning|error)\s.*\s(?<rule>\S+)\s+remark-lint$/u,
 );
 
-/**
- * Prefixes one remark message line with the file it belongs to, since remark prints the path only
- * once above its messages.
- */
 const withPath =
   (path: string) =>
   (message: string): string =>
     `${path} ${Str.trim(message)}`;
 
-/** Puts the file path in front of every message remark printed under it, one per line. */
 const joinedWith =
   (path: string) =>
   (messages: readonly string[]): string =>
     pipe(messages, Arr.map(withPath(path)), Arr.join("\n"));
 
-/**
- * Result for a remark output block with no lines, which reports nothing.
- * @hime5 lint-bench.markdown.no-findings
- */
+/** @hime5 lint-bench.markdown.no-findings Result for a remark output block with no lines, which reports nothing. */
 const NO_FINDINGS: readonly string[] = [];
 
-/** Turns one block of remark output, a path followed by its messages, into finding keys. */
 const remarkFile = (block: string): readonly string[] =>
   Arr.match(linesOf(block), {
     onEmpty: () => NO_FINDINGS,
     onNonEmpty: ([path, ...messages]) => remarkMessages(joinedWith(path)(messages)),
   });
 
-/**
- * Splits remark output into its per-file blocks at blank lines and collects the finding keys of all
- * of them.
- */
 const remarkFindings = (text: string): readonly string[] =>
   pipe(Str.split(text, /\n\s*\n/u), Arr.flatMap(remarkFile));
 
-/**
- * Config files written for the benchmark so remark runs its recommended preset and markdownlint its
- * default rules.
- * @hime5 lint-bench.markdown.config-files
- */
+/** @hime5 lint-bench.markdown.config-files Config files written for the benchmark so remark runs its recommended preset and markdownlint its default rules. */
 export const markdownConfig = {
   "remarkrc.json": '{"plugins":["remark-preset-lint-recommended"]}',
   "markdownlint.json": "{}",
 };
 
-/** Path of a command installed into the benchmark's npm prefix. */
 const npmBin = (context: Context, name: string): string => `${context.npm}/.bin/${name}`;
 
-/**
- * The Markdown linters compared in the benchmark, with how each is run and how its findings are
- * read.
- * @hime5 lint-bench.markdown.tools
- */
+/** @hime5 lint-bench.markdown.tools The Markdown linters compared in the benchmark, with how each is run and how its findings are read. */
 const TOOLS: readonly Tool[] = [
   {
     tool: "y8",
@@ -131,8 +96,5 @@ const TOOLS: readonly Tool[] = [
   },
 ];
 
-/**
- * Benchmark cases that run each Markdown linter over the corpora.
- * @hime5 lint-bench.markdown.cases
- */
+/** @hime5 lint-bench.markdown.cases Benchmark cases that run each Markdown linter over the corpora. */
 export const markdownCases = casesOf(FAMILY.markdown)(TOOLS);

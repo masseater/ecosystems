@@ -9,13 +9,9 @@ import { mixKeyOf } from "#/presets/mix-habit.ts";
 import type { MixHabit } from "#/presets/mix-habit.ts";
 import type { Subject } from "#/presets/style-rules.ts";
 
-/**
- * Index of the first step or bar after the opening one, which has something before it.
- * @hime5 fumx.occasions.first
- */
+/** @hime5 fumx.occasions.first Index of the first step or bar after the opening one, which has something before it. */
 const FIRST = 1;
 
-/** A place in a song where a habit could apply, and whether it does there. */
 export interface Occasion {
   readonly id: string;
   readonly line: number;
@@ -23,10 +19,8 @@ export interface Occasion {
   readonly holds: boolean;
 }
 
-/** The chord change form of a habit subject. */
 type Chord = Extract<Subject, { readonly type: "chord" }>;
 
-/** Tells whether the steps so far end with the given context. */
 const follows = (before: readonly Step[], context: string): boolean => {
   const words = Str.split(" ")(context);
   return (
@@ -39,7 +33,6 @@ const follows = (before: readonly Step[], context: string): boolean => {
   );
 };
 
-/** Every step after the habit's context, marked by whether the expected chord came next. */
 const chordOccasions =
   (context: RuleContext) =>
   (chord: Chord): readonly Occasion[] => {
@@ -60,7 +53,6 @@ const chordOccasions =
     );
   };
 
-/** Bars after the first where a section or rehearsal mark begins. */
 const sectionStartsOf = (context: RuleContext): readonly number[] =>
   pipe(
     context.song.bars,
@@ -69,7 +61,6 @@ const sectionStartsOf = (context: RuleContext): readonly number[] =>
     Arr.map((bar) => bar.index),
   );
 
-/** Occasion at a mix place. */
 const occasionAt = (place: MixPlace, holds: boolean): Occasion => ({
   id: String(place.bar),
   line: place.line,
@@ -77,7 +68,6 @@ const occasionAt = (place: MixPlace, holds: boolean): Occasion => ({
   holds,
 });
 
-/** Tells whether the song's mix facts contain the habit, at a given bar or anywhere. */
 const has =
   (facts: readonly MixFact[], habit: MixHabit) =>
   (bar: Option.Option<number>): boolean =>
@@ -90,10 +80,6 @@ const has =
       ),
     );
 
-/**
- * Places on matching tracks where a mix habit could apply: the start for static habits, each
- * section start for moves.
- */
 const mixOccasions =
   (context: RuleContext) =>
   (habit: MixHabit): readonly Occasion[] => {
@@ -124,7 +110,6 @@ const mixOccasions =
     );
   };
 
-/** Places in the song where a habit subject could apply, for chord or mix habits. */
 export const occasionsOf =
   (context: RuleContext) =>
   (subject: Subject): readonly Occasion[] => {

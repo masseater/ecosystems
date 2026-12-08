@@ -4,19 +4,14 @@ import { keyIn } from "#/analysis.ts";
 import type { BarRange, KeySpan } from "#/analysis.ts";
 import type { Bar, Song } from "#/index.ts";
 
-/**
- * Label given to bars before any section mark, so they form one range of their own.
- * @hime5 fumx.keys.unlabeled
- */
+/** @hime5 fumx.keys.unlabeled Label given to bars before any section mark, so they form one range of their own. */
 const UNLABELED = "#song";
 
-/** A bar paired with the section it belongs to. */
 interface Labeled {
   readonly bar: Bar;
   readonly label: string;
 }
 
-/** Assigns each bar the section it starts or carries over from the bar before. */
 const labeled = (bars: readonly Bar[]): readonly Labeled[] =>
   Arr.reduce(bars, Arr.empty<Labeled>(), (done, bar) => {
     const carried = pipe(
@@ -32,7 +27,6 @@ const labeled = (bars: readonly Bar[]): readonly Labeled[] =>
     return Arr.append(done, { bar, label });
   });
 
-/** Splits a song into consecutive bar ranges that share one section. */
 const rangesOf = (song: Song): readonly BarRange[] =>
   pipe(
     Arr.match(labeled(song.bars), {
@@ -46,11 +40,9 @@ const rangesOf = (song: Song): readonly BarRange[] =>
     })),
   );
 
-/** Estimates the key of each section of a song, leaving out sections without one. */
 export const keysOf = (song: Song): readonly KeySpan[] =>
   pipe(rangesOf(song), Arr.map(keyIn(song)), Arr.getSomes);
 
-/** Finds the estimated key in effect at a bar. */
 export const keyAt =
   (keys: readonly KeySpan[]) =>
   (bar: number): Option.Option<KeySpan> =>

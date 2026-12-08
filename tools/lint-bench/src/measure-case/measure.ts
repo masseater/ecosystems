@@ -14,49 +14,28 @@ import type { Case, Context, Measurement } from "#/bench/index.ts";
 import { hyperfine } from "./hyperfine.ts";
 import { sampleRun } from "./sample.ts";
 
-/**
- * Most warm runs a case gets even when it is fast.
- * @hime5 lint-bench.measure.maximum-runs
- */
+/** @hime5 lint-bench.measure.maximum-runs Most warm runs a case gets even when it is fast. */
 const MAXIMUM_RUNS = 10;
 
-/**
- * Most cold runs a case gets, since each clears caches first.
- * @hime5 lint-bench.measure.cold-runs
- */
+/** @hime5 lint-bench.measure.cold-runs Most cold runs a case gets, since each clears caches first. */
 const COLD_RUNS = 3;
 
-/**
- * Shell command that flushes the kernel page cache before a cold run.
- * @hime5 lint-bench.measure.drop-caches
- */
+/** @hime5 lint-bench.measure.drop-caches Shell command that flushes the kernel page cache before a cold run. */
 const DROP_CACHES = "sync; echo 3 > /proc/sys/vm/drop_caches";
 
-/**
- * Factor of the probe time that must fit in the budget for a warmup run.
- * @hime5 lint-bench.measure.half
- */
+/** @hime5 lint-bench.measure.half Factor of the probe time that must fit in the budget for a warmup run. */
 const HALF = 2;
 
-/**
- * Floor for runs and probe time, so a case always runs and the division never divides by zero.
- * @hime5 lint-bench.measure.at-least-one
- */
+/** @hime5 lint-bench.measure.at-least-one Floor for runs and probe time, so a case always runs and the division never divides by zero. */
 const AT_LEAST_ONE = 1;
 
-/**
- * Warmup count of cold runs, which must start with empty caches.
- * @hime5 lint-bench.measure.no-warmup
- */
+/** @hime5 lint-bench.measure.no-warmup Warmup count of cold runs, which must start with empty caches. */
 const NO_WARMUP = 0;
 
-/** Time budget of each case and whether cold runs drop the page cache. */
 export type Settings = Readonly<{ budgetMillis: number; dropCaches: boolean }>;
 
-/** Duration of a probe run and the time a case may take. */
 export type Budget = Readonly<{ probeMillis: number; budgetMillis: number }>;
 
-/** Writes a case's files into the corpus and returns their paths. */
 const write = Effect.fn(function* write(cwd: string, files: Readonly<Record<string, string>>) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -73,7 +52,6 @@ const write = Effect.fn(function* write(cwd: string, files: Readonly<Record<stri
   );
 });
 
-/** Deletes the files a case wrote, ignoring failures. */
 const remove = Effect.fn(function* remove(written: readonly string[]) {
   const fileSystem = yield* FileSystem.FileSystem;
   yield* Effect.forEach(written, (file) => fileSystem.remove(file, { force: true }), {
@@ -81,16 +59,10 @@ const remove = Effect.fn(function* remove(written: readonly string[]) {
   }).pipe(Effect.ignore);
 });
 
-/** Shell command that deletes a cache directory. */
 const removal = (directory: string): string => `rm -rf ${directory}`;
 
-/** Shell commands that delete every cache directory of a case. */
 const removals = (caches: readonly string[]): readonly string[] => pipe(caches, Arr.map(removal));
 
-/**
- * Shell command run before each cold run, dropping the page cache when asked and deleting the
- * tool's caches.
- */
 const prepareOf = (caches: readonly string[], dropCaches: boolean): string =>
   pipe(
     Option.liftPredicate(DROP_CACHES, () => dropCaches),
@@ -100,7 +72,6 @@ const prepareOf = (caches: readonly string[], dropCaches: boolean): string =>
     Arr.join("; "),
   );
 
-/** Chooses how many runs and whether a warmup fit into the budget from the probe duration. */
 export const planOf = ({
   probeMillis,
   budgetMillis,
@@ -112,18 +83,13 @@ export const planOf = ({
   };
 };
 
-/** Carries a case's keys into its measurement when it has any. */
 const keysOf = (benchCase: Case): Partial<Pick<Measurement, "keys">> =>
   pipe(
     Option.fromNullishOr(benchCase.keys),
     Option.match({ onNone: () => ({}), onSome: (keys) => ({ keys }) }),
   );
 
-/**
- * Measures one case with warm and cold hyperfine runs sized to its budget and records its findings
- * and peak memory.
- * @internal
- */
+/** @internal */
 export const measureCase = Effect.fn("measure.case")(function* measureCase(
   benchCase: Case,
   context: Context,

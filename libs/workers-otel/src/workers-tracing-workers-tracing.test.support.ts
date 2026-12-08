@@ -10,43 +10,24 @@ import { build } from "vite-plus";
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
-/** Resolver for locating the fixture Worker's source relative to this file. */
 const require = createRequire(import.meta.url);
 
-/**
- * Path of the fixture Worker that the tracing tests bundle.
- * @hime5 workers-otel.test.workers-tracing.fixture
- */
+/** @hime5 workers-otel.test.workers-tracing.fixture Path of the fixture Worker that the tracing tests bundle. */
 const FIXTURE = require.resolve("./workers-tracing-fixture.test.support.ts");
 
-/**
- * Entry module re-exporting the bundled fixture as the Worker's default handler.
- * @hime5 workers-otel.test.workers-tracing.fixture-handler
- */
+/** @hime5 workers-otel.test.workers-tracing.fixture-handler Entry module re-exporting the bundled fixture as the Worker's default handler. */
 const FIXTURE_HANDLER = `export { worker as default } from "./fixture.mjs";`;
 
-/**
- * HTTP status the fixture answers with for a redirect route.
- * @hime5 workers-otel.test.workers-tracing.temporary-redirect
- */
+/** @hime5 workers-otel.test.workers-tracing.temporary-redirect HTTP status the fixture answers with for a redirect route. */
 export const TEMPORARY_REDIRECT = 307;
 
-/**
- * HTTP status the fixture answers with for an unknown route.
- * @hime5 workers-otel.test.workers-tracing.not-found
- */
+/** @hime5 workers-otel.test.workers-tracing.not-found HTTP status the fixture answers with for an unknown route. */
 export const NOT_FOUND = 404;
 
-/**
- * Export conditions used to resolve packages as workerd would.
- * @hime5 workers-otel.test.workers-tracing.worker-conditions
- */
+/** @hime5 workers-otel.test.workers-tracing.worker-conditions Export conditions used to resolve packages as workerd would. */
 const WORKER_CONDITIONS = ["workerd", "worker", "browser", "import", "default"];
 
-/**
- * Builds the fixture Worker into one ES module for Miniflare.
- * @hime5 workers-otel.test.workers-tracing.bundle
- */
+/** @hime5 workers-otel.test.workers-tracing.bundle Builds the fixture Worker into one ES module for Miniflare. */
 const bundle = Effect.promise(() =>
   build({
     configFile: false,
@@ -77,11 +58,7 @@ const bundle = Effect.promise(() =>
   Effect.flatMap(Effect.fromOption),
 );
 
-/**
- * Scoped Miniflare running the fixture Worker with a KV namespace and a tail Worker forwarding its
- * telemetry.
- * @hime5 workers-otel.test.workers-tracing.with-miniflare
- */
+/** @hime5 workers-otel.test.workers-tracing.with-miniflare Scoped Miniflare running the fixture Worker with a KV namespace and a tail Worker forwarding its telemetry. */
 export const withMiniflare = Effect.acquireRelease(
   Effect.all([bundle, tailWorker({ serviceName: "app" })], { concurrency: 1 }).pipe(
     Effect.map(
@@ -107,13 +84,11 @@ export const withMiniflare = Effect.acquireRelease(
   (miniflare) => Effect.promise(() => miniflare.dispose()),
 );
 
-/** Fetches a path from the fixture without following redirects and gives the response status. */
 export const statusOf = (miniflare: Miniflare, path: string): Effect.Effect<number> =>
   Effect.promise(() =>
     miniflare.dispatchFetch(`http://localhost${path}`, { redirect: "manual" }),
   ).pipe(Effect.map((response) => response.status));
 
-/** Logs of a trace that report a failed request. */
 export const failureLogs = (
   traceId: string,
 ): Effect.Effect<readonly ReceivedLogRecord[], WaitError> =>
@@ -128,24 +103,18 @@ export const failureLogs = (
     ),
   );
 
-/** Fetches a path from the fixture and gives the response body. */
 export const get = (miniflare: Miniflare, path: string): Effect.Effect<string> =>
   Effect.promise(() => miniflare.dispatchFetch(`http://localhost${path}`)).pipe(
     Effect.flatMap((response) => Effect.promise(() => response.text())),
   );
 
-/** Ways waiting for exported telemetry can fail. */
 export type WaitError = Effect.Error<ReturnType<typeof waitForSpans>> | Cause.NoSuchElementError;
 
-/** Waits for the first exported span matching a condition. */
 export const oneSpan = (
   where: (span: ReceivedSpan) => boolean,
 ): Effect.Effect<ReceivedSpan, WaitError> =>
   waitForSpans({ where }).pipe(Effect.flatMap((spans) => Effect.fromOption(Array.head(spans))));
 
-/**
- * Spans and logs one cached greeting request produces, from the fetch root down to the KV write.
- */
 export interface RequestTree {
   readonly root: ReceivedSpan;
   readonly put: ReceivedSpan;
@@ -153,7 +122,6 @@ export interface RequestTree {
   readonly log: readonly ReceivedLogRecord[];
 }
 
-/** Waits for the full span tree and cache log of a greeting request by its key. */
 export const requestTree = (key: string): Effect.Effect<RequestTree, WaitError> =>
   Effect.gen(function* tree() {
     const save = yield* oneSpan(
@@ -173,7 +141,6 @@ export const requestTree = (key: string): Effect.Effect<RequestTree, WaitError> 
     return { root, put, kv, log };
   });
 
-/** Sends another request for a key and waits for its cache log. */
 export const laterRequest = (miniflare: Miniflare, key: string): ReturnType<typeof waitForLogs> =>
   get(miniflare, `/${key}`).pipe(
     Effect.andThen(
@@ -184,7 +151,6 @@ export const laterRequest = (miniflare: Miniflare, key: string): ReturnType<type
     ),
   );
 
-/** Status of each span, for comparing outcomes in assertions. */
 export const statuses = (spans: readonly ReceivedSpan[]): readonly ReceivedSpan["status"][] =>
   pipe(
     spans,

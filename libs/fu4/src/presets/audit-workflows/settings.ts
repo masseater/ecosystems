@@ -6,10 +6,6 @@ import type { Confidence, Persona, Severity } from "#/presets/audit-workflows/fi
 
 import { loadConfig } from "./config-decode.ts";
 
-/**
- * How zizmor audits run: its rule config, persona, minimum severity and confidence, and whether to
- * call GitHub.
- */
 export interface ZizmorSettings {
   readonly config: Config;
   readonly persona: Persona;
@@ -19,16 +15,11 @@ export interface ZizmorSettings {
   readonly githubHost: string;
 }
 
-/** The zizmor settings, or why they are invalid. */
 export type ParsedSettings = Result.Result<ZizmorSettings, string>;
 
-/**
- * Confidence levels a zizmor finding can have, lowest first.
- * @hime5 fu4.audit-workflows.settings.confidences
- */
+/** @hime5 fu4.audit-workflows.settings.confidences Confidence levels a zizmor finding can have, lowest first. */
 export const CONFIDENCES: readonly Confidence[] = ["low", "medium", "high"];
 
-/** The zizmor block of the lint settings as a user writes it. */
 const RawSettings = Schema.Struct({
   rules: Schema.optionalKey(Schema.Unknown),
   persona: Schema.optionalKey(Schema.Literals(PERSONAS)),
@@ -38,16 +29,11 @@ const RawSettings = Schema.Struct({
   githubHost: Schema.optionalKey(Schema.String),
 });
 
-/** Checks the zizmor block against its expected shape. */
 const decodeSettings = Schema.decodeUnknownResult(RawSettings);
 
-/**
- * Stands in for a missing zizmor block, so the defaults apply and the cache has one key for it.
- * @hime5 fu4.audit-workflows.settings.no-settings
- */
+/** @hime5 fu4.audit-workflows.settings.no-settings Stands in for a missing zizmor block, so the defaults apply and the cache has one key for it. */
 const NO_SETTINGS = {};
 
-/** Fills in the defaults and reads the rule config of the zizmor block. */
 const withConfig =
   (known: readonly string[]) =>
   (raw: typeof RawSettings.Type): ParsedSettings =>
@@ -63,7 +49,6 @@ const withConfig =
       })),
     );
 
-/** Reads the zizmor block into settings, or explains why it is invalid. */
 const parse =
   (known: readonly string[]) =>
   (raw: object): ParsedSettings =>
@@ -73,10 +58,8 @@ const parse =
       Result.flatMap(withConfig(known)),
     );
 
-/** Reads zizmor settings out of the lint settings. */
 export type SettingsOf = (settings: Readonly<Record<string, unknown>>) => ParsedSettings;
 
-/** Reads zizmor settings, remembering the result for each settings object. */
 export const settingsOf = (known: readonly string[]): SettingsOf => {
   const cache = new WeakMap<object, ParsedSettings>();
   const cached = (value: object): ParsedSettings => {

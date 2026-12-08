@@ -5,7 +5,6 @@ import { quoteChar } from "#/presets/text/index.ts";
 import { describeChar, isPrint } from "./scanner.ts";
 import type { Glob } from "./scanner.ts";
 
-/** Phrase naming the part of the pattern being checked, or nothing when no part is given. */
 const duringOf = (what: string): string => {
   if (Str.isEmpty(what)) {
     return "";
@@ -13,10 +12,6 @@ const duringOf = (what: string): string => {
   return ` while checking ${what}`;
 };
 
-/**
- * Fails a glob check with an actionlint-style message naming the unexpected character or end of
- * input, where it happened and why.
- */
 export const unexpected =
   (glob: Glob) =>
   (char: Option.Option<string>, what: string, why: string): void => {
@@ -27,10 +22,6 @@ export const unexpected =
     glob.fail(`invalid glob pattern. ${found}${duringOf(what)}. ${why}`);
   };
 
-/**
- * Fails a glob check for a character git forbids in branch and tag names, pointing to
- * git-check-ref-format.
- */
 export const invalidRefChar =
   (glob: Glob) =>
   (char: Option.Option<string>, why: string): void => {

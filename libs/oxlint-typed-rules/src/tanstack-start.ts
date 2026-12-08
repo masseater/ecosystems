@@ -4,11 +4,7 @@ import type { Plugin } from "vite-plus/lint/plugins";
 
 import { typedRules } from "#/typed-rule/index.ts";
 
-/**
- * TanStack Start's ESLint rules adapted to run with type information inside oxlint, with usage
- * metering.
- * @hime5 oxlint-typed-rules.tanstack-start.plugin
- */
+/** @hime5 oxlint-typed-rules.tanstack-start.plugin TanStack Start's ESLint rules adapted to run with type information inside oxlint, with usage metering. */
 const plugin: Plugin & { readonly meta: { readonly name: string } } = {
   meta: { name: "tanstack-start" },
   rules: usageMeter(import.meta.url)

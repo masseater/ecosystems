@@ -2,7 +2,7 @@
   "name": "@r_masseater/doc-migrate",
   "version": "0.0.0",
   "private": true,
-  "description": "Brings a repository up to the description JSDoc and the concept tag that msch and hime5 require: lists every definition that lint and hime5 report, writes the materials for a model to describe them in batches, and writes the answers back as JSDoc.",
+  "description": "Brings a repository up to the comment rules of msch and hime5: rewrites every JSDoc block to the one-line concept tag or deletes it, lists the constants hime5 reports without a concept, writes the materials for a model to describe them in batches, and writes the answers back as JSDoc.",
   "bin": {
     "doc-migrate": "./bin/doc-migrate.ts"
   },

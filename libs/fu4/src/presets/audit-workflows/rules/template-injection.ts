@@ -21,19 +21,12 @@ import { scriptsOf } from "./template-injection-sinks.ts";
 import { classify } from "./template-injection-verdict.ts";
 import type { Verdict } from "./template-injection-verdict.ts";
 
-/**
- * Identifier and summary of the audit for expressions expanded into code.
- * @hime5 fu4.template-injection.meta
- */
+/** @hime5 fu4.template-injection.meta Identifier and summary of the audit for expressions expanded into code. */
 const meta = {
   ident: "template-injection",
   desc: "code injection via template expansion",
 } as const;
 
-/**
- * Expressions in a script that may expand to attacker-controlled text, each with its severity,
- * confidence and persona.
- */
 const injectable = (text: string, view: StepView): readonly (readonly [Subfeature, Verdict])[] =>
   Arr.flatMap(extractAllFenced(text), (fenced) =>
     Arr.flatMap(Option.toArray(parseBare(fenced.expr.raw)), (parsed) => {
@@ -61,7 +54,6 @@ const injectable = (text: string, view: StepView): readonly (readonly [Subfeatur
     }),
   );
 
-/** Findings for every risky expression in the scripts and code inputs of one step. */
 const step = (view: StepView): Drafts =>
   Arr.flatMap(scriptsOf(view), (script) =>
     Arr.map(injectable(script.text, view), ([subfeature, [level, certainty, who]]) =>
@@ -82,9 +74,5 @@ const step = (view: StepView): Drafts =>
     ),
   );
 
-/**
- * Audit that flags `${{ }}` expressions expanded into run scripts or script inputs, where untrusted
- * text becomes code.
- * @hime5 fu4.template-injection.audit
- */
+/** @hime5 fu4.template-injection.audit Audit that flags `${{ }}` expressions expanded into run scripts or script inputs, where untrusted text becomes code. */
 export const templateInjection: Audit = { ...meta, step, compositeStep: step };

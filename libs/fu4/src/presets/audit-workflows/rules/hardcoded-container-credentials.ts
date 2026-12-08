@@ -10,18 +10,12 @@ import { annotated, primary, withKeys } from "#/presets/audit-workflows/location
 import type { Container } from "#/presets/audit-workflows/workflow-model.ts";
 import { jobLocation, normalJobsOf } from "#/presets/audit-workflows/workflow.ts";
 
-/**
- * Name and summary of the audit for container passwords written in a workflow.
- * @hime5 fu4.hardcoded-container-credentials.meta
- */
+/** @hime5 fu4.hardcoded-container-credentials.meta Name and summary of the audit for container passwords written in a workflow. */
 const meta = {
   ident: "hardcoded-container-credentials",
   desc: "hardcoded credential in GitHub Actions container configurations",
 } as const;
 
-/**
- * Tells whether a container's password is written in plain text rather than taken from a secret.
- */
 const hardcoded = (container: Container): boolean =>
   container.type === "container" &&
   pipe(
@@ -30,14 +24,10 @@ const hardcoded = (container: Container): boolean =>
     Option.exists((password) => !extracted(password).fenced),
   );
 
-/** Builds a high severity finding at a location. */
 const draft = (location: SymbolicLocation): FindingDraft =>
   pipe(finding(meta), severity(SEVERITY.high), confidence(SEVERITY.high), at(location));
 
-/**
- * Audit that flags job and service containers whose registry password is written into the workflow.
- * @hime5 fu4.hardcoded-container-credentials.audit
- */
+/** @hime5 fu4.hardcoded-container-credentials.audit Audit that flags job and service containers whose registry password is written into the workflow. */
 export const hardcodedContainerCredentials: Audit = {
   ...meta,
   workflow: (workflow) =>

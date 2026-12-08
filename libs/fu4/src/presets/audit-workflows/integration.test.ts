@@ -22,67 +22,35 @@ import { KNOWN, ZIZMOR_TESTS, casesIn, knownIds } from "./integration.test.suppo
 import type { Invocation, SnapshotCase } from "./integration.test.support.ts";
 import { isAuditable, kindOf } from "./workflow-paths.test.support.ts";
 
-/**
- * Runtime with the Node file system and path services that the zizmor integration run executes in.
- * @hime5 fu4.test.integration.node-runtime
- */
+/** @hime5 fu4.test.integration.node-runtime Runtime with the Node file system and path services that the zizmor integration run executes in. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/**
- * Directory of zizmor's upstream workflow inputs, relative to this test, that the cases lint.
- * @hime5 fu4.test.integration.inputs-directory
- */
+/** @hime5 fu4.test.integration.inputs-directory Directory of zizmor's upstream workflow inputs, relative to this test, that the cases lint. */
 const INPUTS = "fixtures/inputs";
 
-/**
- * Option that runs the cases and their files one at a time so findings keep a stable order.
- * @hime5 fu4.test.integration.sequential
- */
+/** @hime5 fu4.test.integration.sequential Option that runs the cases and their files one at a time so findings keep a stable order. */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/**
- * Lowest number of upstream cases the run must find, so a broken case reader cannot pass by finding
- * almost none.
- * @hime5 fu4.test.integration.minimum-cases
- */
+/** @hime5 fu4.test.integration.minimum-cases Lowest number of upstream cases the run must find, so a broken case reader cannot pass by finding almost none. */
 const MINIMUM_CASES = 280;
 
-/**
- * Offset that turns a zero-based character column into the one-based column zizmor prints.
- * @hime5 fu4.test.integration.one-based
- */
+/** @hime5 fu4.test.integration.one-based Offset that turns a zero-based character column into the one-based column zizmor prints. */
 const ONE_BASED = 1;
 
-/**
- * Matches the zizmor command-line flag that chooses the audit persona and captures its value.
- * @hime5 fu4.test.integration.persona-flag
- */
+/** @hime5 fu4.test.integration.persona-flag Matches the zizmor command-line flag that chooses the audit persona and captures its value. */
 const PERSONA = /^--persona=(?<value>\w+)$/u;
 
-/**
- * Matches the zizmor command-line flag that sets the lowest reported severity and captures its
- * value.
- * @hime5 fu4.test.integration.min-severity-flag
- */
+/** @hime5 fu4.test.integration.min-severity-flag Matches the zizmor command-line flag that sets the lowest reported severity and captures its value. */
 const MIN_SEVERITY = /^--min-severity=(?<value>\w+)$/u;
 
-/**
- * Matches the zizmor command-line flag that sets the lowest reported confidence and captures its
- * value.
- * @hime5 fu4.test.integration.min-confidence-flag
- */
+/** @hime5 fu4.test.integration.min-confidence-flag Matches the zizmor command-line flag that sets the lowest reported confidence and captures its value. */
 const MIN_CONFIDENCE = /^--min-confidence=(?<value>\w+)$/u;
 
-/**
- * Flags of an upstream invocation that the run translates into settings; any other argument makes
- * the case unrunnable.
- * @hime5 fu4.test.integration.handled-flags
- */
+/** @hime5 fu4.test.integration.handled-flags Flags of an upstream invocation that the run translates into settings; any other argument makes the case unrunnable. */
 const HANDLED = [PERSONA, MIN_SEVERITY, MIN_CONFIDENCE];
 
-/** Finds the value that a flag pattern captures in an upstream invocation's arguments. */
 const valueOf =
   (pattern: RegExp) =>
   (args: readonly string[]): Option.Option<string> =>
@@ -97,10 +65,6 @@ const valueOf =
       ),
     );
 
-/**
- * Reads the audit persona an upstream invocation asks for, defaulting to regular and honoring the
- * pedantic shorthand.
- */
 const personaOf = (args: readonly string[]): string => {
   if (Arr.contains(args, "--pedantic")) {
     return "pedantic";
@@ -108,7 +72,6 @@ const personaOf = (args: readonly string[]): string => {
   return Option.getOrElse(valueOf(PERSONA)(args), () => "regular");
 };
 
-/** Lists the arguments of an upstream invocation that the run cannot translate into settings. */
 const unhandledArgs = (args: readonly string[]): readonly string[] =>
   pipe(
     args,
@@ -122,10 +85,8 @@ const unhandledArgs = (args: readonly string[]): readonly string[] =>
     ),
   );
 
-/** Shape of a zizmor configuration file, read only for its rules section. */
 const RulesFile = Schema.Struct({ rules: Schema.optional(Schema.Unknown) });
 
-/** Reads the rules section out of the text of a zizmor configuration file, when there is one. */
 const rulesOf = (text: Option.Option<string>): Option.Option<unknown> =>
   pipe(
     text,
@@ -134,10 +95,6 @@ const rulesOf = (text: Option.Option<string>): Option.Option<unknown> =>
     Option.flatMapNullishOr((file) => file.rules),
   );
 
-/**
- * Builds the fu4 configuration that reproduces an upstream invocation with the probe rule reporting
- * every finding.
- */
 const configOf = (invocation: Invocation, rules: Option.Option<unknown>): Fu4Config => ({
   plugins: { probe: { rules: { probe } } },
   rules: { "probe/probe": "error" },
@@ -158,7 +115,6 @@ const configOf = (invocation: Invocation, rules: Option.Option<unknown>): Fu4Con
   },
 });
 
-/** Lists the auditable files an input names, walking into it when it is a directory. */
 const filesUnder = Effect.fn("filesUnder")(function* filesUnder(root: string, input: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -175,13 +131,11 @@ const filesUnder = Effect.fn("filesUnder")(function* filesUnder(root: string, in
   );
 });
 
-/** A file to lint together with the path zizmor shows for it in its output. */
 interface Target {
   readonly file: string;
   readonly shown: string;
 }
 
-/** Lints one file and formats each finding the way zizmor's snapshots print it. */
 const lintTarget = Effect.fn("lintTarget")(function* lintTarget(
   root: string,
   config: Fu4Config,
@@ -207,10 +161,6 @@ const lintTarget = Effect.fn("lintTarget")(function* lintTarget(
   );
 });
 
-/**
- * Explains why an upstream invocation cannot run here, from its unsupported features and
- * untranslatable arguments.
- */
 const reasonsOf = (invocation: Invocation): readonly string[] => [
   ...invocation.unsupported,
   ...pipe(
@@ -219,7 +169,6 @@ const reasonsOf = (invocation: Invocation): readonly string[] => [
   ),
 ];
 
-/** Runs one upstream snapshot case and pairs the findings it expects with the findings produced. */
 const run = Effect.fn("run")(function* run(root: string, entry: SnapshotCase) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -247,25 +196,18 @@ const run = Effect.fn("run")(function* run(root: string, entry: SnapshotCase) {
   return { id: entry.id, want: entry.expected, have: Arr.sort(Arr.flatten(found), Str.Order) };
 });
 
-/** Expected and produced findings of one upstream case. */
 interface Outcome {
   readonly id: string;
   readonly want: readonly string[];
   readonly have: readonly string[];
 }
 
-/** Tells whether a case produced findings other than the ones its snapshot expects. */
 const differs = (outcome: Outcome): boolean =>
   !Arr.makeEquivalence(Str.Equivalence)(outcome.want, outcome.have);
 
-/**
- * Matches the Rust source extension that is stripped from an upstream test file name to name its
- * cases.
- * @hime5 fu4.test.integration.rust-extension
- */
+/** @hime5 fu4.test.integration.rust-extension Matches the Rust source extension that is stripped from an upstream test file name to name its cases. */
 const RUST = /\.rs$/u;
 
-/** Reads every snapshot case from the upstream Rust test files in a directory. */
 const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -282,18 +224,11 @@ const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {
   return Arr.flatten(sources);
 });
 
-/**
- * Result of comparing outcomes with the known failures: new failures, and known failures that now
- * pass.
- */
 interface Verdict {
   readonly unexpected: readonly Outcome[];
   readonly fixed: readonly string[];
 }
 
-/**
- * Splits the failing cases into those not yet listed as known and the known ones that pass again.
- */
 const verdictOf = (known: readonly string[], outcomes: readonly Outcome[]): Verdict => {
   const failing = pipe(outcomes, Arr.filter(differs));
   const failingIds = pipe(

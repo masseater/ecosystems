@@ -1,11 +1,7 @@
 import { Effect, FileSystem, Path, Record as Rec } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/**
- * Pinned npm linters the benchmark installs once into its cache so every run compares the same
- * versions.
- * @hime5 lint-bench.tools.npm-packages
- */
+/** @hime5 lint-bench.tools.npm-packages Pinned npm linters the benchmark installs once into its cache so every run compares the same versions. */
 const PACKAGES = [
   "markdownlint-cli2@0.24.1",
   "remark-cli@12.0.1",
@@ -19,11 +15,7 @@ const PACKAGES = [
   "@softarc/sheriff-core@0.20.0",
 ];
 
-/**
- * Installs the compared npm linters into a cache prefix and writes their config files beside them,
- * returning where each file went.
- * @internal
- */
+/** @internal */
 export const installNpmTools = Effect.fn("tools.npm")(function* installNpmTools(
   cache: string,
   files: Readonly<Record<string, string>>,

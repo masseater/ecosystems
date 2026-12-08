@@ -7,29 +7,15 @@ import { numberOption } from "#/presets/options.ts";
 import { hasRole, overlappingPairs, reporterOf } from "#/presets/voices.ts";
 import type { Pair, Reporter } from "#/presets/voices.ts";
 
-/**
- * Semitone distance of zero, where melody and chord share a pitch; also the default room required
- * below the melody.
- * @hime5 fumx.chord-above-melody.unison
- */
+/** @hime5 fumx.chord-above-melody.unison Semitone distance of zero, where melody and chord share a pitch; also the default room required below the melody. */
 const UNISON = 0;
 
-/**
- * Reads how many semitones under the melody a chord note still counts as crowding it, from the
- * rule's options.
- */
 const within = numberOption({ key: "within", fallback: UNISON });
 
-/** Recognizes notes played by a track whose role is the lead line. */
 const isMelody = hasRole(["melody"]);
 
-/** Recognizes notes played by a chord-accompaniment track. */
 const isHarmony = hasRole(["harmony"]);
 
-/**
- * Says whether a chord note sits over the melody or crowds it from too close beneath, or nothing
- * when it is placed well.
- */
 const placementOf = (distance: number, room: number): Option.Option<string> => {
   if (distance < UNISON) {
     return Option.some("above");
@@ -40,10 +26,6 @@ const placementOf = (distance: number, room: number): Option.Option<string> => {
   return Option.none();
 };
 
-/**
- * Reports a melody and chord note that overlap when the chord note is above or too close under the
- * melody.
- */
 const checkPair =
   (report: Reporter, room: number) =>
   (pair: Pair): void => {
@@ -63,14 +45,9 @@ const checkPair =
     }
   };
 
-/** Keeps only lead and accompaniment notes, the two kinds the rule compares. */
 const isPart = (sounding: Sounding): boolean => isMelody(sounding) || isHarmony(sounding);
 
-/**
- * Lint rule that flags accompaniment voicings rising over or crowding the lead line, so the melody
- * stays on top.
- * @hime5 fumx.chord-above-melody.rule
- */
+/** @hime5 fumx.chord-above-melody.rule Lint rule that flags accompaniment voicings rising over or crowding the lead line, so the melody stays on top. */
 export const chordAboveMelody: Rule = defineRule({
   meta: { description: "Chord parts stay below the lead melody" },
   check: (context) => {

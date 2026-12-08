@@ -11,11 +11,7 @@ import {
   unpinnedUses,
 } from "#/presets/audit-workflows/rules/index.ts";
 
-/**
- * Audits about where actions, images and tools come from: unpinned or forbidden references,
- * typosquats and ad hoc packages.
- * @hime5 fu4.audit-concerns.supply-chain
- */
+/** @hime5 fu4.audit-concerns.supply-chain Audits about where actions, images and tools come from: unpinned or forbidden references, typosquats and ad hoc packages. */
 export const SUPPLY_CHAIN: readonly Audit[] = [
   unpinnedUses,
   unpinnedImages,

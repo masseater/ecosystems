@@ -13,10 +13,6 @@ import { parseStringSequence } from "./sequence.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/**
- * Reads a container's registry login, requiring both username and password unless it is an
- * expression.
- */
 const parseCredentials =
   (sink: Sink) =>
   (entry: Entry): Option.Option<Credentials> => {
@@ -47,7 +43,6 @@ const parseCredentials =
     return Option.some(credentials);
   };
 
-/** Reads a list of strings such as port or volume mappings. */
 const strings =
   (sink: Sink, name: string) =>
   (entry: Entry): Container["ports"] =>
@@ -58,15 +53,9 @@ const strings =
       allowElementEmpty: false,
     });
 
-/**
- * Keys a job or service container section accepts, listed when an unknown key is reported.
- * @hime5 fu4.container.container-keys
- */
+/** @hime5 fu4.container.container-keys Keys a job or service container section accepts, listed when an unknown key is reported. */
 const CONTAINER_KEYS = ["image", "credentials", "env", "ports", "volumes", "options"];
 
-/**
- * Reads a job or service container from an image name or a full section, reporting a missing image.
- */
 export const parseContainer =
   (sink: Sink) =>
   (name: string, at: Position, node: YamlNode): Container => {
@@ -91,7 +80,6 @@ export const parseContainer =
     return container;
   };
 
-/** Reads the service containers of a job, or keeps the expression that computes them. */
 export const parseServices =
   (sink: Sink) =>
   (node: YamlNode): Services => {

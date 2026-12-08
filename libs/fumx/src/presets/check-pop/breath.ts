@@ -8,50 +8,26 @@ import { clockOf } from "#/presets/time.ts";
 import { MELODIC, hasRole, reporterOf, topLineOf, tracksOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/**
- * Longest stretch a singer is expected to hold a phrase before needing air, used when the song sets
- * no limit of its own.
- * @hime5 fumx.breath.default-seconds
- */
+/** @hime5 fumx.breath.default-seconds Longest stretch a singer is expected to hold a phrase before needing air, used when the song sets no limit of its own. */
 const DEFAULT_SECONDS = 8;
 
-/**
- * Shortest gap, in seconds, that counts as a breath between two sung notes unless the rule options
- * give another.
- * @hime5 fumx.breath.default-rest
- */
+/** @hime5 fumx.breath.default-rest Shortest gap, in seconds, that counts as a breath between two sung notes unless the rule options give another. */
 const DEFAULT_REST = 0.15;
 
-/**
- * Decimal places shown for the phrase length in the reported message.
- * @hime5 fumx.breath.message-digits
- */
+/** @hime5 fumx.breath.message-digits Decimal places shown for the phrase length in the reported message. */
 const DIGITS = 1;
 
-/**
- * How many trailing phrases are dropped when the newest phrase is replaced with its extended copy.
- * @hime5 fumx.breath.last-phrase-count
- */
+/** @hime5 fumx.breath.last-phrase-count How many trailing phrases are dropped when the newest phrase is replaced with its extended copy. */
 const LAST = 1;
 
-/** Reads the configured phrase length limit from the rule options, falling back to the default. */
 const maxSeconds = numberOption({ key: "seconds", fallback: DEFAULT_SECONDS });
 
-/**
- * Reads from the rule options how long a gap must be to let the singer breathe, falling back to the
- * default.
- */
 const minRest = numberOption({ key: "rest", fallback: DEFAULT_REST });
 
-/** Converts a position in ticks into elapsed seconds from the start of the song. */
 type Clock = (tick: number) => number;
 
-/** Run of sung notes with no breathing gap between them. */
 type Phrase = Arr.NonEmptyReadonlyArray<Sounding>;
 
-/**
- * Splits a melodic line into phrases wherever the silence between notes is long enough to breathe.
- */
 const phrasesOf =
   (clock: Clock, rest: number) =>
   (line: readonly Sounding[]): readonly Phrase[] =>
@@ -66,7 +42,6 @@ const phrasesOf =
       ),
     );
 
-/** Tick where the last note of a phrase stops sounding. */
 const endOf = (phrase: Phrase): number =>
   pipe(
     phrase,
@@ -74,9 +49,6 @@ const endOf = (phrase: Phrase): number =>
     Arr.max(Num.Order),
   );
 
-/**
- * Reports a phrase whose duration in seconds exceeds the allowed limit, asking for a short rest.
- */
 const checkPhrase =
   (report: Reporter, clock: Clock, max: number) =>
   (phrase: Phrase): void => {
@@ -92,10 +64,7 @@ const checkPhrase =
     }
   };
 
-/**
- * Lint rule that flags sung lines running too long without a rest for the singer to breathe.
- * @hime5 fumx.check-pop.breath
- */
+/** @hime5 fumx.check-pop.breath Lint rule that flags sung lines running too long without a rest for the singer to breathe. */
 export const breath: Rule = defineRule({
   meta: { description: "A sung line leaves room to breathe" },
   check: (context) => {

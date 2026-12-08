@@ -26,59 +26,37 @@ import { UNKNOWN, listOf, scalar, typeName, typeOfRef, typeOfValue } from "./typ
 import type { Type } from "./types.ts";
 import { literalValue } from "./values.ts";
 
-/**
- * Type of a plain number, expected by arithmetic builtins and indices.
- * @hime5 fumx.check.number-type
- */
+/** @hime5 fumx.check.number-type Type of a plain number, expected by arithmetic builtins and indices. */
 const NUMBER = scalar("number");
 
-/**
- * Type of a truth value, expected by the not operator.
- * @hime5 fumx.check.bool-type
- */
+/** @hime5 fumx.check.bool-type Type of a truth value, expected by the not operator. */
 const BOOL = scalar("bool");
 
-/**
- * Position of the list argument passed to push.
- * @hime5 fumx.check.push-list-index
- */
+/** @hime5 fumx.check.push-list-index Position of the list argument passed to push. */
 const ZERO = 0;
 
-/**
- * Position of the value passed to push, and the fewest arguments range takes.
- * @hime5 fumx.check.push-item-index
- */
+/** @hime5 fumx.check.push-item-index Position of the value passed to push, and the fewest arguments range takes. */
 const ONE = 1;
 
-/**
- * Most arguments range takes.
- * @hime5 fumx.check.range-max-args
- */
+/** @hime5 fumx.check.range-max-args Most arguments range takes. */
 const TWO = 2;
 
-/** Reports a problem when an actual type does not fit the type expected at a place. */
 const expectIn: From<Context, From<Expected, void>> = (context) => (expected) => {
   Option.map(mismatchOf(expected), context.report);
 };
 
-/** Types of the arguments passed to a builtin. */
 const argsOf: From<Context, From<Builtin, readonly Type[]>> = (context) => (node) =>
   pipe(
     node.args,
     Arr.map((arg) => context.typeOf(arg)),
   );
 
-/** Requires every argument of a builtin to be a number. */
 const numbersIn: From<Context, From<Builtin, void>> = (context) => (node) => {
   for (const actual of argsOf(context)(node)) {
     expectIn(context)({ node, property: "args", wanted: NUMBER, actual });
   }
 };
 
-/**
- * Checks a push call and gives the list type it returns, learning the element type from the pushed
- * value when the list was empty.
- */
 const pushType: From<Context, From<Builtin, Type>> = (context) => (node) => {
   const args = argsOf(context)(node);
   const list = Arr.get(args, ZERO);
@@ -93,7 +71,6 @@ const pushType: From<Context, From<Builtin, Type>> = (context) => (node) => {
   return list.value;
 };
 
-/** Checks a builtin call such as range, push or len and gives the type it returns. */
 const builtinType: From<Context, From<Builtin, Type>> = (context) => (node) =>
   Match.value(node.name).pipe(
     Match.when("range", () => {
@@ -111,7 +88,6 @@ const builtinType: From<Context, From<Builtin, Type>> = (context) => (node) =>
     }),
   );
 
-/** Checks the argument count and types of a call to a user function and gives its return type. */
 const callType: From<Context, From<Call, Type>> = (context) => (node) =>
   pipe(
     Option.fromNullishOr(node.callee.ref),
@@ -136,9 +112,6 @@ const callType: From<Context, From<Call, Type>> = (context) => (node) =>
     }),
   );
 
-/**
- * Requires every item of a list literal to have the first item's type and gives the list's type.
- */
 const listType: From<Context, From<ListLiteral, Type>> = (context) => (node) => {
   const items = pipe(
     node.items,
@@ -154,7 +127,6 @@ const listType: From<Context, From<ListLiteral, Type>> = (context) => (node) => 
   return listOf(first);
 };
 
-/** Checks the operand of not or negation and gives the result type. */
 const unaryType: From<Context, From<Unary, Type>> = (context) => (node) => {
   const operand = context.typeOf(node.operand);
   if (node.operator === "not") {
@@ -167,7 +139,6 @@ const unaryType: From<Context, From<Unary, Type>> = (context) => (node) => {
   return operand;
 };
 
-/** Checks that an index is a number and the indexed value is a list, and gives the element type. */
 const indexType: From<Context, From<Index, Type>> = (context) => (node) => {
   expectIn(context)({
     node,
@@ -185,9 +156,6 @@ const indexType: From<Context, From<Index, Type>> = (context) => (node) => {
   });
 };
 
-/**
- * Gives the result type of a binary operator, reporting operand types the operator does not accept.
- */
 const binaryType: From<Context, From<Binary, Type>> = (context) => (node) => {
   const left = context.typeOf(node.left);
   const right = context.typeOf(node.right);
@@ -205,7 +173,6 @@ const binaryType: From<Context, From<Binary, Type>> = (context) => (node) => {
   });
 };
 
-/** Works out the type of any expression, reporting what does not fit along the way. */
 const computeType: From<Context, From<Expression, Type>> = (context) => (node) =>
   Match.value(node).pipe(
     Match.discriminatorsExhaustive("$type")({
@@ -232,7 +199,6 @@ const computeType: From<Context, From<Expression, Type>> = (context) => (node) =
     }),
   );
 
-/** Type of a binding, from its annotation or from the value or list it takes its value from. */
 const declaredType: From<Context, From<Binding, Type>> = (context) => {
   const element: From<Expression, Type> = (items) =>
     pipe(
@@ -257,10 +223,6 @@ const declaredType: From<Context, From<Binding, Type>> = (context) => {
     );
 };
 
-/**
- * Type checking context that memoizes expression types, breaks cycles between bindings and collects
- * problems.
- */
 export const checkerFor: From<Problem[], Context> = (problems) => {
   const memo = new Map<AstNode, Type>();
   const visiting = new Set<AstNode>();
@@ -283,7 +245,6 @@ export const checkerFor: From<Problem[], Context> = (problems) => {
   return context;
 };
 
-/** Type checks every expression, binding and statement in a song before it is evaluated. */
 export const typeProblemsOf: From<SongNode, readonly Problem[]> = (song) => {
   const problems: Problem[] = [];
   const context = checkerFor(problems);

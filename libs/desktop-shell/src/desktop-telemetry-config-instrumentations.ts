@@ -9,10 +9,6 @@ import type { Instrumentation } from "@opentelemetry/browser-sdk";
 
 import { commandUrls, telemetryUrls } from "#/config/index.ts";
 
-/**
- * Browser telemetry the desktop app's screen collects: page loads, navigation, user actions,
- * fetches, web vitals, long frames and errors, without tracing its own telemetry uploads.
- */
 export const instrumentations = (): Instrumentation[] => [
   new DocumentLoadInstrumentation(),
   new NavigationInstrumentation({ useNavigationApiIfAvailable: true }),

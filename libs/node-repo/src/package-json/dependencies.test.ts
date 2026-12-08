@@ -7,12 +7,7 @@ import {
   runtimeDependencyNames,
 } from "./dependencies.ts";
 
-/**
- * Manifest that spreads packages over every dependency section, with one package both a runtime and
- * a peer dependency and peers marked optional and required, so the name listings can be checked for
- * order, duplicates and optional peers.
- * @hime5 node-repo.test.dependencies.manifest
- */
+/** @hime5 node-repo.test.dependencies.manifest Manifest that spreads packages over every dependency section, with one package both a runtime and a peer dependency and peers marked optional and required, so the name listings can be checked for order, duplicates and optional peers. */
 const manifest = {
   dependencies: { alpha: "1.0.0" },
   devDependencies: { beta: "1.0.0" },

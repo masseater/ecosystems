@@ -1,51 +1,30 @@
 import { Option, String as Str, pipe } from "effect";
 
-/**
- * Detects whether a searched text has whitespace, which decides between a plain and a flexible
- * match.
- * @hime5 fu4.subfeature.whitespace
- */
+/** @hime5 fu4.subfeature.whitespace Detects whether a searched text has whitespace, which decides between a plain and a flexible match. */
 const WHITESPACE = /\s/u;
 
-/**
- * Matches each stretch of whitespace so it can match any amount of whitespace in the feature.
- * @hime5 fu4.subfeature.whitespace-runs
- */
+/** @hime5 fu4.subfeature.whitespace-runs Matches each stretch of whitespace so it can match any amount of whitespace in the feature. */
 const RUNS = /\s+/gu;
 
-/**
- * Characters with a meaning in regular expressions, escaped before searched text becomes a pattern.
- * @hime5 fu4.subfeature.regex-special
- */
+/** @hime5 fu4.subfeature.regex-special Characters with a meaning in regular expressions, escaped before searched text becomes a pattern. */
 const SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
-/**
- * Text to search for within a finding's feature, either as exact text or as a whitespace-tolerant
- * pattern.
- */
 export type Fragment =
   | { readonly type: "raw"; readonly text: string }
   | { readonly type: "pattern"; readonly pattern: RegExp };
 
-/** Offsets of the located text within the feature, end exclusive. */
 export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
-/** A part of a finding's feature to highlight, searched from a given offset onward. */
 export interface Subfeature {
   readonly after: number;
   readonly fragment: Fragment;
 }
 
-/** Escapes regular expression characters so the text matches literally. */
 const escaped = (text: string): string => Str.replaceAll(SPECIAL, String.raw`\$&`)(text);
 
-/**
- * Turns text into an exact search, or into a pattern that tolerates different whitespace when it
- * contains any.
- */
 export const fragmentOf = (text: string): Fragment => {
   if (!WHITESPACE.test(text)) {
     return { type: "raw", text };
@@ -56,7 +35,6 @@ export const fragmentOf = (text: string): Fragment => {
   };
 };
 
-/** Builds a search for text that starts looking at an offset within the feature. */
 export const subfeatureOf =
   (after: number) =>
   (text: string): Subfeature => ({
@@ -64,13 +42,9 @@ export const subfeatureOf =
     fragment: fragmentOf(text),
   });
 
-/**
- * Index of the entire match in a regular expression result.
- * @hime5 fu4.subfeature.whole-match
- */
+/** @hime5 fu4.subfeature.whole-match Index of the entire match in a regular expression result. */
 const WHOLE = 0;
 
-/** Finds where a fragment first occurs in the focused text. */
 const found = (fragment: Fragment, focus: string): Option.Option<Span> => {
   if (fragment.type === "raw") {
     return pipe(
@@ -84,7 +58,6 @@ const found = (fragment: Fragment, focus: string): Option.Option<Span> => {
   );
 };
 
-/** Finds a part inside a feature and gives its offsets relative to the whole feature. */
 export const locateWithin =
   (subfeature: Subfeature) =>
   (feature: string): Option.Option<Span> =>
@@ -96,11 +69,7 @@ export const locateWithin =
       })),
     );
 
-/**
- * Offset from which a search covers the whole feature.
- * @hime5 fu4.subfeature.start
- */
+/** @hime5 fu4.subfeature.start Offset from which a search covers the whole feature. */
 const START = 0;
 
-/** Builds a search for text anywhere in the feature. */
 export const subfeature = subfeatureOf(START);

@@ -5,10 +5,6 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { BACKDROP_STYLE_HASH } from "./backdrop-palette.ts";
 
-/**
- * Reads the style element Paper Shaders adds to the document head when a shader mount is created
- * without WebGL.
- */
 const injectedStyle = (): string => {
   const parent = document.createElement("div");
 
@@ -21,9 +17,6 @@ const injectedStyle = (): string => {
   );
 };
 
-/**
- * Computes the Content-Security-Policy hash source for a text, in the quoted sha256-base64 form.
- */
 const sha256 = (text: string): Effect.Effect<string> =>
   Effect.promise(() => crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))).pipe(
     Effect.map((digest) => `'sha256-${Base64.encode(new Uint8Array(digest))}'`),

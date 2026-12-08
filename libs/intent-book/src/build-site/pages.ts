@@ -16,7 +16,6 @@ import { charset, htmlDocument, optional, when } from "#/html.ts";
 import { STYLE_PATH } from "./asset-paths.ts";
 import { withBase } from "./links.ts";
 
-/** Data a skill or reference page is drawn from, including its rendered Markdown tree. */
 export interface SkillPage {
   readonly base: string;
   readonly book: Book;
@@ -25,56 +24,35 @@ export interface SkillPage {
   readonly tree: Root;
 }
 
-/** Data a book's overview page is drawn from. */
 export interface BookPage {
   readonly base: string;
   readonly book: Book;
 }
 
-/**
- * Matches a skill source written as owner/repo:path, capturing the repository and file.
- * @hime5 intent-book.pages.source-pattern
- */
+/** @hime5 intent-book.pages.source-pattern Matches a skill source written as owner/repo:path, capturing the repository and file. */
 const SOURCE = /^(?<repository>[^/:\s]+\/[^:\s]+):(?<file>.+)$/u;
 
-/**
- * Matches the first sentence of a description, ending in a Latin or Japanese full stop.
- * @hime5 intent-book.pages.first-sentence
- */
+/** @hime5 intent-book.pages.first-sentence Matches the first sentence of a description, ending in a Latin or Japanese full stop. */
 const FIRST_SENTENCE = /^.*?[.。](?=\s|$)/u;
 
-/**
- * Step back to the previous skill in reading order.
- * @hime5 intent-book.pages.behind
- */
+/** @hime5 intent-book.pages.behind Step back to the previous skill in reading order. */
 const BEHIND = 1;
 
-/**
- * Step forward to the next skill in reading order.
- * @hime5 intent-book.pages.ahead
- */
+/** @hime5 intent-book.pages.ahead Step forward to the next skill in reading order. */
 const AHEAD = 1;
 
-/**
- * Text placed between breadcrumb parts.
- * @hime5 intent-book.pages.crumb-separator
- */
+/** @hime5 intent-book.pages.crumb-separator Text placed between breadcrumb parts. */
 const CRUMB_SEPARATOR = " › ";
 
-/**
- * Wildcard that marks a source as a pattern, which gets no link.
- * @hime5 intent-book.pages.glob
- */
+/** @hime5 intent-book.pages.glob Wildcard that marks a source as a pattern, which gets no link. */
 const GLOB = "*";
 
-/** Rendered Markdown nodes that can go inside an element, without the doctype. */
 const contentOf = (tree: Root): readonly ElementContent[] =>
   pipe(
     tree.children,
     Arr.filter((node): node is ElementContent => node.type !== "doctype"),
   );
 
-/** Shortens a description to its first sentence for list rows. */
 const firstSentence = (description: string): string =>
   pipe(
     description,
@@ -83,24 +61,19 @@ const firstSentence = (description: string): string =>
     Option.getOrElse(Fn.constant(description)),
   );
 
-/** Wraps rendered Markdown in the container the prose styles apply to. */
 const prose = (tree: Root): Element => h("div", { class: "prose" }, [...contentOf(tree)]);
 
-/** Breadcrumb line showing where a page sits in its book. */
 const crumbs = (trail: readonly (Element | string)[]): Element => {
   const parts = pipe(trail, Arr.intersperse(CRUMB_SEPARATOR));
   return h("p", { class: "crumbs" }, [...parts]);
 };
 
-/** Link to a skill's page under the site base. */
 const skillRoute = (base: string, book: Book, skill: Skill): string =>
   withBase(base)(routeOf(book.name, { kind: "skill", name: skill.name }));
 
-/** Link to a skill's raw Markdown source under the site base. */
 const rawRoute = (base: string, book: Book, skill: Skill): string =>
   withBase(base)(routeOf(book.name, { kind: "source", name: skill.name }));
 
-/** GitHub URL of a skill source, when it names a single file in a repository. */
 const sourceLocation = (source: string): Option.Option<string> =>
   pipe(
     source,
@@ -113,7 +86,6 @@ const sourceLocation = (source: string): Option.Option<string> =>
     Option.map(({ repository, file }) => `https://github.com/${repository}/blob/HEAD/${file}`),
   );
 
-/** List item for one skill source, linked when it points at a file. */
 const sourceItem = (source: string): Element =>
   pipe(
     sourceLocation(source),
@@ -123,7 +95,6 @@ const sourceItem = (source: string): Element =>
     }),
   );
 
-/** Link to the previous or next skill, labeled with its direction. */
 const neighbourLink =
   (page: BookPage, style: { readonly className: string; readonly label: string }) =>
   (skill: Skill): Element =>
@@ -132,7 +103,6 @@ const neighbourLink =
       skill.name,
     ]);
 
-/** Navigation to the skills before and after a skill in reading order. */
 const pager = (base: string, book: Book, skill: Skill): Element => {
   const order = orderedSkills(groupSkills(book.skills));
   const index = pipe(
@@ -152,7 +122,6 @@ const pager = (base: string, book: Book, skill: Skill): Element => {
   return h("nav", { class: "pager", ariaLabel: "Previous and next skill" }, [...previous, ...next]);
 };
 
-/** Link to a skill a page requires, or plain code when the book does not have it. */
 const requiredLink = (base: string, book: Book, requirement: string): Element =>
   pipe(
     book.skills,
@@ -163,15 +132,12 @@ const requiredLink = (base: string, book: Book, requirement: string): Element =>
     }),
   );
 
-/** Link to a book's overview page under the site base. */
 const overviewRoute = (base: string, book: Book): string =>
   withBase(base)(routeOf(book.name, { kind: "overview" }));
 
-/** Breadcrumb link back to a book's overview. */
 const bookLink = (base: string, book: Book): Element =>
   h("a", { href: overviewRoute(base, book) }, book.name);
 
-/** Badges with a skill's type, framework and library version. */
 const skillChips = (base: string, book: Book, skill: Skill): Element => {
   const type = pipe(
     skill.type,
@@ -185,27 +151,23 @@ const skillChips = (base: string, book: Book, skill: Skill): Element => {
   return h("div", { class: "chips" }, [...type, ...version, raw]);
 };
 
-/** One entry in a skill's list of skills to read first. */
 const requirementItem =
   (base: string, book: Book) =>
   (requirement: string): Element =>
     h("span", [requiredLink(base, book, requirement)]);
 
-/** Notice listing the skills a reader should read before this one, when it has any. */
 const readFirst = (base: string, book: Book, skill: Skill): readonly Element[] =>
   when(!Arr.isReadonlyArrayEmpty(skill.requires))(() => {
     const links = pipe(skill.requires, Arr.map(requirementItem(base, book)));
     return [h("div", { class: "need" }, [h("strong", "Read first"), ...links])];
   });
 
-/** Section listing the files a skill was written from, when it names any. */
 const sourceSection = (skill: Skill): readonly Element[] =>
   when(!Arr.isReadonlyArrayEmpty(skill.sources))(() => {
     const items = pipe(skill.sources, Arr.map(sourceItem));
     return [h("section", { class: "sources" }, [h("h2", "Sources"), h("ul", items)])];
   });
 
-/** Common page body: breadcrumbs, title, content and the parts given around it. */
 const articleOf = (
   input: SkillPage,
   trail: readonly (Element | string)[],
@@ -218,7 +180,6 @@ const articleOf = (
   ...around.after,
 ];
 
-/** Main content of a skill page with its lead, badges, prerequisites, sources and pager. */
 export const skillMain = (input: SkillPage): readonly Element[] => {
   const { base, book, skill } = input;
   return articleOf(input, [typeOf(skill), skill.name], {
@@ -231,7 +192,6 @@ export const skillMain = (input: SkillPage): readonly Element[] => {
   });
 };
 
-/** Main content of a reference file page, linked back to its skill. */
 export const referenceMain = (input: SkillPage): readonly Element[] => {
   const { base, book, skill } = input;
   return articleOf(input, [h("a", { href: skillRoute(base, book, skill) }, skill.name)], {
@@ -240,7 +200,6 @@ export const referenceMain = (input: SkillPage): readonly Element[] => {
   });
 };
 
-/** List row with a linked name and a short description. */
 const rowLink = (href: string, name: string, description: string): Element =>
   h("li", [
     h("a", { href }, [
@@ -249,20 +208,17 @@ const rowLink = (href: string, name: string, description: string): Element =>
     ]),
   ]);
 
-/** List row for a skill on its book's overview. */
 const row =
   (base: string, book: Book) =>
   (skill: Skill): Element =>
     rowLink(skillRoute(base, book, skill), skill.name, firstSentence(skill.description));
 
-/** Headed list of skills, left out when there are none. */
 const section = (page: BookPage, title: string, skills: readonly Skill[]): readonly Element[] =>
   when(!Arr.isReadonlyArrayEmpty(skills))(() => {
     const rows = pipe(skills, Arr.map(row(page.base, page.book)));
     return [h("h2", title), h("ul", { class: "rows" }, rows)];
   });
 
-/** Badges for a book's version, skill count, npm page and repository. */
 const overviewChips = (book: Book): Element => {
   const npm = h("a", { href: `https://www.npmjs.com/package/${book.name}` }, "npm");
   const repository = pipe(
@@ -277,7 +233,6 @@ const overviewChips = (book: Book): Element => {
   ]);
 };
 
-/** Overview body: the starting skills first, then the remaining skills by type. */
 const overviewSections = (page: BookPage): readonly Element[] => {
   const entries = entrySkills(page.book.skills);
   const entryNames = pipe(
@@ -297,7 +252,6 @@ const overviewSections = (page: BookPage): readonly Element[] => {
   return [...section(page, "Start here", entries), ...groups];
 };
 
-/** Main content of a book's overview page. */
 export const overviewMain = (input: BookPage): readonly Element[] => {
   const { book } = input;
   const lead = when(book.description !== "")(() => [h("p", { class: "lead" }, book.description)]);
@@ -305,19 +259,14 @@ export const overviewMain = (input: BookPage): readonly Element[] => {
   return [crumbs([book.name]), h("h1", book.name), ...lead, overviewChips(book), sections];
 };
 
-/** List row for a book on the site's landing page. */
 const landingRow =
   (base: string) =>
   (book: Book): Element =>
     rowLink(overviewRoute(base, book), book.name, book.description);
 
-/**
- * Book count at which the landing page redirects straight to that book.
- * @hime5 intent-book.pages.single-book
- */
+/** @hime5 intent-book.pages.single-book Book count at which the landing page redirects straight to that book. */
 const SINGLE_BOOK = 1;
 
-/** Overview a site with only one book sends its landing page to. */
 const redirectTarget = (input: {
   readonly base: string;
   readonly books: readonly Book[];
@@ -329,7 +278,6 @@ const redirectTarget = (input: {
     Option.map((only) => overviewRoute(input.base, only)),
   );
 
-/** Site's top page listing every book, redirecting when there is only one. */
 export const landingPage = (input: {
   readonly base: string;
   readonly books: readonly Book[];

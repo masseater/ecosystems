@@ -1,9 +1,6 @@
 import type { Report } from "@r_masseater/y8/rules";
 
-/**
- * Names of the skill document checks, which a finding is reported under.
- * @internal
- */
+/** @internal */
 export type RuleId =
   | "frontmatter"
   | "document-frontmatter"
@@ -17,10 +14,7 @@ export type RuleId =
   | "unpinned-url"
   | "unarchived-url";
 
-/**
- * Problem found in a skill document, tagged with the check that found it.
- * @internal
- */
+/** @internal */
 export interface Finding extends Report {
   readonly rule: RuleId;
 }

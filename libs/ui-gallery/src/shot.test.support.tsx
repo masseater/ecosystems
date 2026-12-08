@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Fixed-width frame on the page background that a gallery screenshot captures. */
 export const Shot = ({
   width,
   children,

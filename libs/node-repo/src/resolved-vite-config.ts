@@ -8,10 +8,6 @@ declare global {
     | undefined;
 }
 
-/**
- * Resolved Vite configs shared across every copy of this module in a process, so each config
- * resolves once.
- */
 const sharedResolutions = (): Map<string, ReturnType<typeof resolveConfigFromFile>> => {
   globalThis.masseaterResolvedViteConfigs ??= new Map<
     string,
@@ -20,7 +16,6 @@ const sharedResolutions = (): Map<string, ReturnType<typeof resolveConfigFromFil
   return globalThis.masseaterResolvedViteConfigs;
 };
 
-/** Resolves a Vite config once for its current text. */
 const resolution = Effect.fn("resolution")(function* resolution(file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const text = yield* fileSystem.readFileString(file);
@@ -29,6 +24,5 @@ const resolution = Effect.fn("resolution")(function* resolution(file: string) {
   );
 });
 
-/** Resolves a Vite config with its shared settings, reusing earlier resolutions. */
 export const resolvedViteConfig = (file: string): ReturnType<typeof resolveConfigFromFile> =>
   Effect.runPromise(resolution(file).pipe(Effect.provide(nodeServices)));

@@ -9,19 +9,12 @@ import { annotated, primary, withinText, withKeys } from "#/presets/audit-workfl
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { jobLocation, jobLocationWithGrip } from "#/presets/audit-workflows/workflow.ts";
 
-/**
- * Identifier and summary of the audit recommending GitHub's `$/` syntax for actions in the same
- * repository.
- * @hime5 fu4.self-repository.meta
- */
+/** @hime5 fu4.self-repository.meta Identifier and summary of the audit recommending GitHub's `$/` syntax for actions in the same repository. */
 const meta = {
   ident: "self-repository",
   desc: "use GitHub's dedicated self-repository syntax",
 } as const;
 
-/**
- * Low-severity finding for a local `./` reference that should use the `$/` self-repository form.
- */
 const check = (location: SymbolicLocation, grip: SymbolicLocation, uses: Uses): Drafts => {
   if (uses.type !== "local" || Str.startsWith("$")(uses.raw)) {
     return [];
@@ -43,7 +36,6 @@ const check = (location: SymbolicLocation, grip: SymbolicLocation, uses: Uses): 
   ];
 };
 
-/** Applies the self-repository check to a step that uses an action. */
 const step = (view: StepView): Drafts => {
   if (view.body.type !== "uses") {
     return [];
@@ -51,11 +43,7 @@ const step = (view: StepView): Drafts => {
   return check(view.location, view.locationWithGrip, view.body.uses);
 };
 
-/**
- * Audit that flags `./` references to local actions and workflows that GitHub's `$/` syntax
- * expresses more precisely.
- * @hime5 fu4.self-repository.audit
- */
+/** @hime5 fu4.self-repository.audit Audit that flags `./` references to local actions and workflows that GitHub's `$/` syntax expresses more precisely. */
 export const selfRepository: Audit = {
   ...meta,
   reusableJob: (job) => check(jobLocation(job), jobLocationWithGrip(job), job.model.uses),

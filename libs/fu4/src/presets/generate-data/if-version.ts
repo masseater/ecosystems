@@ -2,35 +2,22 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { Parser } from "liquidjs";
 import type { Liquid, TagToken, Template } from "liquidjs";
 
-/** Any custom tag implementation Liquid accepts, whether a class or an options object. */
 type Registered =
   Parameters<Liquid["registerTag"]> extends readonly [string, infer Tag] ? Tag : never;
 
-/** Options-object form of a Liquid custom tag, as opposed to a tag class. */
 type TagOptions = Exclude<Registered, new (...args: never) => unknown>;
 
-/**
- * GitHub Enterprise version names, whose content the generated data leaves out because it targets
- * github.com.
- * @hime5 fu4.if-version.enterprise-versions
- */
+/** @hime5 fu4.if-version.enterprise-versions GitHub Enterprise version names, whose content the generated data leaves out because it targets github.com. */
 const ENTERPRISE = new Set(["ghes", "ghae"]);
 
-/**
- * Word that inverts a version condition in an ifversion tag.
- * @hime5 fu4.if-version.negation
- */
+/** @hime5 fu4.if-version.negation Word that inverts a version condition in an ifversion tag. */
 const NEGATION = "not";
 
-/**
- * One branch of an ifversion block: whether it applies to github.com and the templates it renders.
- */
 interface Branch {
   readonly enabled: boolean;
   readonly templates: Template[];
 }
 
-/** Tells whether one version condition, possibly negated, holds for github.com. */
 const atomEnabled = (atom: string): boolean => {
   const [head, ...rest] = Str.split(Str.trim(atom), " ");
   if (head === NEGATION) {
@@ -39,28 +26,16 @@ const atomEnabled = (atom: string): boolean => {
   return !ENTERPRISE.has(head);
 };
 
-/**
- * Evaluates an ifversion condition with or and and for github.com, treating every non-enterprise
- * version as present.
- */
 export const onDotcom = (expression: string): boolean =>
   pipe(
     Str.split(expression, " or "),
     Arr.some((alternative) => pipe(Str.split(alternative, " and "), Arr.every(atomEnabled))),
   );
 
-/**
- * Parsed branches of each ifversion tag instance, kept outside the tag since Liquid owns its
- * fields.
- * @hime5 fu4.if-version.branches
- */
+/** @hime5 fu4.if-version.branches Parsed branches of each ifversion tag instance, kept outside the tag since Liquid owns its fields. */
 const branchesOf = new WeakMap<object, Branch[]>();
 
-/**
- * Liquid tag that renders only the ifversion branch meant for github.com while generating data from
- * the GitHub docs.
- * @hime5 fu4.if-version.tag
- */
+/** @hime5 fu4.if-version.tag Liquid tag that renders only the ifversion branch meant for github.com while generating data from the GitHub docs. */
 export const IF_VERSION = {
   parse(token, remaining): void {
     const branches: Branch[] = [];

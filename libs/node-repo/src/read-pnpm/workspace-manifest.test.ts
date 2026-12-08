@@ -4,11 +4,7 @@ import { Effect, FileSystem, Option, Path, pipe } from "effect";
 
 import { readWorkspaceManifest, updateWorkspaceManifest } from "./workspace-manifest.ts";
 
-/**
- * Checks that overrides written to pnpm-workspace.yaml are read back together with the existing
- * packages.
- * @hime5 node-repo.test.workspace-manifest.round-trip
- */
+/** @hime5 node-repo.test.workspace-manifest.round-trip Checks that overrides written to pnpm-workspace.yaml are read back together with the existing packages. */
 const roundTrip = Effect.gen(function* roundTrip() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -27,10 +23,7 @@ const roundTrip = Effect.gen(function* roundTrip() {
   expect(read).toStrictEqual(Option.some({ packages: ["libs/*"], overrides: { alpha: "1.0.0" } }));
 }).pipe(Effect.scoped);
 
-/**
- * Checks that reading a directory without pnpm-workspace.yaml gives none.
- * @hime5 node-repo.test.workspace-manifest.missing
- */
+/** @hime5 node-repo.test.workspace-manifest.missing Checks that reading a directory without pnpm-workspace.yaml gives none. */
 const missing = Effect.gen(function* missing() {
   const fileSystem = yield* FileSystem.FileSystem;
   const root = yield* fileSystem.makeTempDirectoryScoped();

@@ -8,22 +8,14 @@ import { parsePrimary, unexpected } from "./primary.ts";
 import { streamOf } from "./stream.ts";
 import type { Stream } from "./stream.ts";
 
-/**
- * Outcome of parsing a workflow expression together with where the parser stopped in the source.
- */
 export interface Parsed {
   readonly result: Result.Result<Expr, ExprError>;
   readonly offset: number;
 }
 
-/** One precedence level of the recursive descent parser. */
 type Level = (stream: Stream) => Option.Option<Expr>;
 
-/**
- * Comparison operator tokens of the GitHub Actions expression language mapped to their syntax tree
- * operators.
- * @hime5 fu4.expression-parser.compare
- */
+/** @hime5 fu4.expression-parser.compare Comparison operator tokens of the GitHub Actions expression language mapped to their syntax tree operators. */
 const COMPARE: Readonly<Record<string, CompareOp>> = {
   "<": "<",
   "<=": "<=",
@@ -33,20 +25,13 @@ const COMPARE: Readonly<Record<string, CompareOp>> = {
   "!=": "!=",
 };
 
-/**
- * Description of the construct being parsed, used in the error for a bad token after a dot.
- * @hime5 fu4.expression-parser.deref-place
- */
+/** @hime5 fu4.expression-parser.deref-place Description of the construct being parsed, used in the error for a bad token after a dot. */
 const DEREF_PLACE =
   "object property dereference like 'a.b' or array element dereference like 'a.*'";
 
-/**
- * Tokens allowed after a dot: a property name or the * filter.
- * @hime5 fu4.expression-parser.deref-expected
- */
+/** @hime5 fu4.expression-parser.deref-expected Tokens allowed after a dot: a property name or the * filter. */
 const DEREF_EXPECTED: readonly TokenKind[] = ["IDENT", "*"];
 
-/** Parses a dot access into a property lookup or an array filter on the receiver. */
 const parseDeref = (stream: Stream, receiver: Expr): Option.Option<Expr> => {
   stream.next();
   const kind = stream.peek();
@@ -64,7 +49,6 @@ const parseDeref = (stream: Stream, receiver: Expr): Option.Option<Expr> => {
   return unexpected(stream)(DEREF_PLACE, DEREF_EXPECTED);
 };
 
-/** Parses a bracketed index applied to an operand. */
 const parseIndex =
   (parseOr: Level) =>
   (stream: Stream, operand: Expr): Option.Option<Expr> => {
@@ -80,7 +64,6 @@ const parseIndex =
     return Option.some({ type: "index", operand, index: index.value });
   };
 
-/** Parses one dot or bracket access applied to the expression parsed so far. */
 const postfixStep =
   (parseOr: Level) =>
   (stream: Stream, receiver: Expr): Option.Option<Expr> => {
@@ -90,10 +73,8 @@ const postfixStep =
     return parseIndex(parseOr)(stream, receiver);
   };
 
-/** Tells whether the next token starts a property or index access. */
 const isPostfix = (stream: Stream): boolean => stream.peek() === "." || stream.peek() === "[";
 
-/** Parses a primary expression followed by any chain of property and index accesses. */
 const parsePostfix =
   (parseOr: Level): Level =>
   (stream) => {
@@ -104,7 +85,6 @@ const parsePostfix =
     return ret;
   };
 
-/** Parses an optional ! negation before a postfix expression. */
 const parsePrefix =
   (parseOr: Level): Level =>
   (stream) => {
@@ -118,7 +98,6 @@ const parsePrefix =
     );
   };
 
-/** Parses a comparison between two operands when a comparison operator follows the left one. */
 const parseCompare =
   (parseOr: Level): Level =>
   (stream) => {
@@ -134,9 +113,6 @@ const parseCompare =
     );
   };
 
-/**
- * Builds a parser for a left-associative chain of && or || over operands of the next precedence.
- */
 const logical =
   (op: LogicalOp, operand: Level): Level =>
   (stream) => {
@@ -151,11 +127,9 @@ const logical =
     );
   };
 
-/** Entry point of the precedence climb, parsing || chains over && chains over comparisons. */
 const parseOr: Level = (stream) =>
   logical(TOKEN.or, logical(TOKEN.and, parseCompare(parseOr)))(stream);
 
-/** Builds the error reported when tokens remain after a complete expression. */
 const remaining = (stream: Stream): ExprError => {
   const token = stream.current();
   const names = [token.kind, ...stream.drain()];
@@ -166,7 +140,6 @@ const remaining = (stream: Stream): ExprError => {
   };
 };
 
-/** Turns the parser state into success or the first lexer, parser or trailing token error. */
 const outcome = (stream: Stream, root: Option.Option<Expr>): Result.Result<Expr, ExprError> => {
   const failure = pipe(stream.lexError(), Option.orElse(stream.parseError));
   if (Option.isSome(failure)) {
@@ -182,7 +155,6 @@ const outcome = (stream: Stream, root: Option.Option<Expr>): Result.Result<Expr,
   return Result.succeed(root.value);
 };
 
-/** Parses the source of a workflow expression into its syntax tree. */
 export const parse = (src: string): Parsed => {
   const stream = streamOf(src);
   const result = outcome(stream, parseOr(stream));

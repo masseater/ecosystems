@@ -7,31 +7,18 @@ import { endOfSpan } from "./layout.ts";
 import type { Span } from "./layout.ts";
 import type { PlannedBus, PlannedPart } from "./plan.ts";
 
-/**
- * Fraction digits kept when writing a decibel or percent amount.
- * @hime5 fumx.mix-lines.decimals
- */
+/** @hime5 fumx.mix-lines.decimals Fraction digits kept when writing a decibel or percent amount. */
 const DECIMALS = 1;
 
-/**
- * Scale from a 0 to 1 share to the percent written in mix lines.
- * @hime5 fumx.mix-lines.percent
- */
+/** @hime5 fumx.mix-lines.percent Scale from a 0 to 1 share to the percent written in mix lines. */
 const PERCENT = 100;
 
-/**
- * Neutral amount, at which a level, pan or send is left out of the text.
- * @hime5 fumx.mix-lines.none
- */
+/** @hime5 fumx.mix-lines.none Neutral amount, at which a level, pan or send is left out of the text. */
 const NONE = 0;
 
-/**
- * Smallest number of points beyond one that an envelope needs before it can ramp.
- * @hime5 fumx.mix-lines.next-point
- */
+/** @hime5 fumx.mix-lines.next-point Smallest number of points beyond one that an envelope needs before it can ramp. */
 const NEXT = 1;
 
-/** Writes a mix amount with its unit, rounded and signed with a plus when positive. */
 const amountText = (value: number, unit: string): string => {
   const text = Number(value.toFixed(DECIMALS));
   if (text > NONE) {
@@ -40,16 +27,12 @@ const amountText = (value: number, unit: string): string => {
   return `${String(text)}${unit}`;
 };
 
-/**
- * Formatter of each mix parameter: volume in decibels and pan in percent.
- * @hime5 fumx.mix-lines.units
- */
+/** @hime5 fumx.mix-lines.units Formatter of each mix parameter: volume in decibels and pan in percent. */
 const UNITS: Readonly<Record<MixParameter, From<number, string>>> = {
   volume: (decibels) => amountText(decibels, "dB"),
   pan: (pan) => amountText(pan * PERCENT, "%"),
 };
 
-/** Lists the volume, pan and mute words of a level, skipping those at their neutral value. */
 const levelWords: From<Level, readonly string[]> = (level) => [
   ...pipe(
     Option.some(level.decibels),
@@ -70,10 +53,8 @@ const levelWords: From<Level, readonly string[]> = (level) => [
   ),
 ];
 
-/** A track's mix together with the buses its sends point to. */
 export type Mixing = Readonly<{ mix: TrackMix; buses: readonly PlannedBus[] }>;
 
-/** Lists the mix words of a track: its level and every send above zero, by bus name. */
 export const trackMixWords: From<Mixing, readonly string[]> = ({ mix, buses }) => [
   ...levelWords(mix.level),
   ...pipe(
@@ -89,14 +70,9 @@ export const trackMixWords: From<Mixing, readonly string[]> = ({ mix, buses }) =
   ),
 ];
 
-/** Writes the fumx line declaring a bus with its level. */
 export const busLineOf: From<PlannedBus, string> = (bus) =>
   Arr.join(["bus", bus.name, ...levelWords(bus.level)], " ");
 
-/**
- * Reads an automation envelope at a tick, interpolating linearly between the surrounding points and
- * holding the outer ones.
- */
 const valueAt =
   (points: readonly MixPoint[]): From<number, number> =>
   (tick) => {
@@ -121,10 +97,6 @@ const valueAt =
     });
   };
 
-/**
- * Writes an automate line for an envelope across one bar, or nothing when the value does not change
- * in that bar.
- */
 const rampOf =
   (bar: Span, name: string): From<Envelope, Option.Option<string>> =>
   (envelope) => {
@@ -138,7 +110,6 @@ const rampOf =
     );
   };
 
-/** Writes the automate lines of every envelope of a part that moves within a bar. */
 export const automationLinesOf =
   (bar: Span): From<PlannedPart, readonly string[]> =>
   (planned) =>

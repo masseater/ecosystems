@@ -9,10 +9,6 @@ import type { Hint } from "#/play-media/index.ts";
 import { Timeline, useRangeKey } from "#/select-range/index.ts";
 import type { Span } from "#/select-range/index.ts";
 
-/**
- * Main panel of a media notes app: metadata, the player, the timeline of spans with seeking and the
- * key hints.
- */
 export const MediaStage = ({
   media,
   spans,

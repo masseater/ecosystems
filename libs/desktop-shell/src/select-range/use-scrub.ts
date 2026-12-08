@@ -6,28 +6,17 @@ import { useCallback, useMemo } from "react";
 import { rangeAtom, spanOf } from "#/select-range/range.ts";
 import type { Range } from "#/select-range/range.ts";
 
-/**
- * Pointer travel that turns a click into a range drag.
- * @hime5 desktop-shell.use-scrub.drag-threshold
- */
+/** @hime5 desktop-shell.use-scrub.drag-threshold Pointer travel that turns a click into a range drag. */
 const DRAG_PIXELS = 4;
 
-/**
- * Start of the track as a fraction of its width.
- * @hime5 desktop-shell.use-scrub.track-start
- */
+/** @hime5 desktop-shell.use-scrub.track-start Start of the track as a fraction of its width. */
 const NONE = 0;
 
-/**
- * End of the track as a fraction of its width, also a floor for a zero width.
- * @hime5 desktop-shell.use-scrub.track-end
- */
+/** @hime5 desktop-shell.use-scrub.track-end End of the track as a fraction of its width, also a floor for a zero width. */
 const FULL = 1;
 
-/** Where a pointer went down on the track and whether it has moved enough to drag. */
 type Press = Readonly<{ seconds: number; x: number; dragged: boolean }>;
 
-/** Track element, song length and callbacks a scrub gesture works with. */
 type Scrubbing = Readonly<{
   element: HTMLDivElement;
   duration: number;
@@ -37,13 +26,11 @@ type Scrubbing = Readonly<{
   press: (next: Option.Option<Press>) => void;
 }>;
 
-/** Converts a pointer position on the track to a song time. */
 const secondsAt = ({ element, duration }: Scrubbing, x: number): number => {
   const { left, width } = element.getBoundingClientRect();
   return Num.clamp((x - left) / Math.max(width, FULL), { minimum: NONE, maximum: FULL }) * duration;
 };
 
-/** Starts a gesture by capturing the pointer and remembering where it pressed. */
 const down = (scrubbing: Scrubbing, event: PointerEvent): void => {
   scrubbing.element.setPointerCapture(event.pointerId);
   scrubbing.press(
@@ -55,7 +42,6 @@ const down = (scrubbing: Scrubbing, event: PointerEvent): void => {
   );
 };
 
-/** Selects the range between the press and the pointer once the drag passes its threshold. */
 const move = (scrubbing: Scrubbing, event: PointerEvent): void => {
   const press = scrubbing.pressed();
   if (Option.isNone(press)) {
@@ -68,7 +54,6 @@ const move = (scrubbing: Scrubbing, event: PointerEvent): void => {
   }
 };
 
-/** Ends a gesture, seeking to the point when the pointer did not drag. */
 const up = (scrubbing: Scrubbing, event: PointerEvent): void => {
   const press = scrubbing.pressed();
   if (Option.isSome(press) && !press.value.dragged) {
@@ -77,17 +62,13 @@ const up = (scrubbing: Scrubbing, event: PointerEvent): void => {
   scrubbing.press(Option.none());
 };
 
-/**
- * Gesture steps run for each pointer event the track listens to.
- * @hime5 desktop-shell.use-scrub.pointer-handlers
- */
+/** @hime5 desktop-shell.use-scrub.pointer-handlers Gesture steps run for each pointer event the track listens to. */
 const POINTER_HANDLERS = {
   pointerdown: down,
   pointermove: move,
   pointerup: up,
 } as const;
 
-/** Attaches the gesture handlers to the track and returns their removal. */
 const listen = (scrubbing: Scrubbing): (() => void) => {
   const bound = pipe(
     POINTER_HANDLERS,
@@ -106,9 +87,6 @@ const listen = (scrubbing: Scrubbing): (() => void) => {
   };
 };
 
-/**
- * Hook giving a ref callback that lets a track be clicked to seek and dragged to select a range.
- */
 export const useScrub = ({
   duration,
   seek,
