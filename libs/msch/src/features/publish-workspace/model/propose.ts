@@ -10,7 +10,7 @@ import { raisesAt } from "./release-changes.ts";
 const RELEASE_BRANCH = "msch/release";
 
 /** @hime5 msch.propose.title Title of the release pull request and first line of its commit message. */
-const TITLE = "chore(release): raise the versions to publish";
+const TITLE = "chore(release): 前回の公開から変わったパッケージの版を上げる";
 
 /** @hime5 msch.propose.file-mode Git file mode of a regular, non-executable file for the entries of the release tree. */
 const FILE_MODE = "100644";
