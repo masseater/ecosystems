@@ -29,19 +29,15 @@ import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 import { sourceOf } from "./source.ts";
 
-/** Song items produced from one sounding, together with the problems found while reading it. */
 export type Items = Compiled<readonly Item[]>;
 
-/** Sounding being read and the position and length it was placed at. */
 interface Context {
   readonly sounding: Sounding;
   readonly placed: Placed;
 }
 
-/** Reader that turns one kind of sounding head into song items. */
 type HeadOf<Node> = From<Node, From<Context, Items>>;
 
-/** Reports each chord tone whose pitch already sounds earlier in the same chord. */
 const repeatedPitchesOf: From<readonly NoteNode[], readonly Problem[]> = (pitches) =>
   pipe(
     pitches,
@@ -64,10 +60,6 @@ const repeatedPitchesOf: From<readonly NoteNode[], readonly Problem[]> = (pitche
     ),
   );
 
-/**
- * Turns the pitches of a note or chord into note items carrying the sounding's attributes,
- * reporting unreadable or repeated pitches.
- */
 const notesOf: HeadOf<readonly NoteNode[]> =
   (pitches) =>
   ({ sounding, placed }) => {
@@ -109,7 +101,6 @@ const notesOf: HeadOf<readonly NoteNode[]> =
     };
   };
 
-/** Turns a drum hit into a hit item, reporting a voice the track's kit does not have. */
 const hitOf =
   (kit: Extract<LineKind, { kind: "kit" }>): HeadOf<HitNode> =>
   (hit) =>
@@ -144,7 +135,6 @@ const hitOf =
     };
   };
 
-/** Turns a reference to a slice of an audio sample into a slice item. */
 const sliceOf: HeadOf<SliceNode> =
   (slice) =>
   ({ sounding, placed }) => {
@@ -164,9 +154,6 @@ const sliceOf: HeadOf<SliceNode> =
     };
   };
 
-/**
- * Turns an audio edit such as a stutter or reverse into an edit item with its repetition and fade.
- */
 const editOf: HeadOf<EditNode> =
   (edit) =>
   ({ sounding, placed }) => {
@@ -185,7 +172,6 @@ const editOf: HeadOf<EditNode> =
     };
   };
 
-/** Reports a head that the kind of the current track cannot play. */
 const wrongOf =
   (what: string): From<Sounding, Items> =>
   (sounding) => ({
@@ -193,13 +179,11 @@ const wrongOf =
     problems: [problemAt(sounding)("head")(`${what}はこのトラックに書けません`)],
   });
 
-/** Kind of track a sounding belongs to and where it was placed. */
 export interface HeadSetting {
   readonly kind: LineKind;
   readonly placed: Placed;
 }
 
-/** Reads the items of a sounding by the kind of its head, rejecting heads the track cannot play. */
 export const headItemsOf =
   ({ kind, placed }: HeadSetting): From<Sounding, Items> =>
   (sounding) =>

@@ -11,25 +11,14 @@ import { decodeDependabot } from "./dependabot-decode.ts";
 import { decodePreCommitConfig, decodePreCommitHooks } from "./pre-commit-decode.ts";
 import { decodeWorkflow } from "./workflow-decode.ts";
 
-/**
- * File name that marks a pre-commit file as a hook definition list rather than a pre-commit config.
- * @hime5 fu4.input.pre-commit-hooks-file
- */
+/** @hime5 fu4.input.pre-commit-hooks-file File name that marks a pre-commit file as a hook definition list rather than a pre-commit config. */
 const HOOKS = ".pre-commit-hooks.yaml";
 
-/** Reason given when a file has no YAML document to audit. */
 const EMPTY = (): string => "empty input";
 
-/**
- * Decoded audit input per parsed source, so every audit rule on the same file shares one decode.
- * @hime5 fu4.input.decoded-cache
- */
+/** @hime5 fu4.input.decoded-cache Decoded audit input per parsed source, so every audit rule on the same file shares one decode. */
 const cache = new WeakMap<Source, Option.Option<AuditInput>>();
 
-/**
- * Fields every audit input shares: the file name, its path, the parsed source and its YAML
- * document.
- */
 interface Base {
   readonly filename: string;
   readonly path: string;
@@ -37,14 +26,8 @@ interface Base {
   readonly document: Document;
 }
 
-/**
- * Turns the YAML root of a file into the typed audit model of one input kind, or a decode error.
- */
 type Build = (base: Base) => (node: YamlNode) => Result.Result<AuditInput, string>;
 
-/**
- * Decodes a pre-commit file as a hook definition list or as a config, depending on its file name.
- */
 const preCommit: Build = (base) => (node) => {
   if (base.filename === HOOKS) {
     return Result.map(decodePreCommitHooks(node), (model): AuditInput => ({
@@ -60,10 +43,7 @@ const preCommit: Build = (base) => (node) => {
   }));
 };
 
-/**
- * Decoder for each input kind, used to give the audit rules a typed model of the file.
- * @hime5 fu4.input.builders
- */
+/** @hime5 fu4.input.builders Decoder for each input kind, used to give the audit rules a typed model of the file. */
 const BUILDERS: Readonly<Record<InputKind, Build>> = {
   workflow: (base) => (node) =>
     Result.map(decodeWorkflow(node), (model): AuditInput => ({ ...base, kind: "workflow", model })),
@@ -78,10 +58,6 @@ const BUILDERS: Readonly<Record<InputKind, Build>> = {
   "pre-commit": preCommit,
 };
 
-/**
- * Decodes a source into the audit model of its kind, failing when it has no YAML document or does
- * not match the model.
- */
 const decoded = (
   kind: InputKind,
   path: string,
@@ -92,10 +68,6 @@ const decoded = (
     return pipe(Option.fromNullishOr(source.yaml), Result.fromOption(EMPTY), Result.flatMap(build));
   });
 
-/**
- * Gives the audit rules the typed model of a file, decoding it once per source and leaving out
- * files that do not decode.
- */
 export const inputOf =
   (kind: InputKind) =>
   (path: string) =>

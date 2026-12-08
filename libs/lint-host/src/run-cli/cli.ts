@@ -18,36 +18,22 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { NotUtf8Error } from "#/fail.ts";
 import type { FailWith } from "#/fail.ts";
 
-/**
- * Config files a linter reads its section from, in order.
- * @hime5 lint-host.cli.config-files
- */
+/** @hime5 lint-host.cli.config-files Config files a linter reads its section from, in order. */
 const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 
-/**
- * Exit code of a run that found errors.
- * @hime5 lint-host.cli.failed
- */
+/** @hime5 lint-host.cli.failed Exit code of a run that found errors. */
 const FAILED = 1;
 
-/**
- * Argument count that marks a call of a dual function as data first.
- * @hime5 lint-host.cli.data-first-arity
- */
+/** @hime5 lint-host.cli.data-first-arity Argument count that marks a call of a dual function as data first. */
 const DATA_FIRST_ARITY = 2;
 
-/**
- * Decodes text and fails on invalid UTF-8.
- * @hime5 lint-host.cli.strict-utf8
- */
+/** @hime5 lint-host.cli.strict-utf8 Decodes text and fails on invalid UTF-8. */
 const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
 
-/** A problem with its severity. */
 export interface Reported {
   readonly severity: string;
 }
 
-/** What a linter gets for a run: the root, files, config and a way to read files. */
 export interface LintCall<Config, Failure> {
   readonly root: string;
   readonly files: readonly string[];
@@ -56,13 +42,11 @@ export interface LintCall<Config, Failure> {
   readonly read: (file: string) => Effect.Effect<string, Failure | NotUtf8Error>;
 }
 
-/** The config and the patterns given on the command line. */
 export interface PathspecRequest<Config> {
   readonly config: Config;
   readonly patterns?: readonly string[];
 }
 
-/** Where a tool reads its settings and how it names itself. */
 export interface SectionSource<Config, Failure> {
   readonly name: string;
   readonly version: string;
@@ -71,7 +55,6 @@ export interface SectionSource<Config, Failure> {
   readonly failWith: FailWith<Failure>;
 }
 
-/** A linter that reads files and reports problems, as its command runs it. */
 export interface Cli<Config, Found extends Reported, Failure> extends SectionSource<
   Config,
   Failure
@@ -81,26 +64,22 @@ export interface Cli<Config, Found extends Reported, Failure> extends SectionSou
   readonly format: (found: Found) => string;
 }
 
-/** A command-line flag or argument with its help text. */
 export interface ToolParameter {
   readonly name: string;
   readonly description: string;
 }
 
-/** The flags and arguments a tool was run with. */
 export interface ToolInput {
   readonly flags: ReadonlySet<string>;
   readonly args: readonly string[];
 }
 
-/** What a tool gets for a run: the root, config and input. */
 export interface ToolCall<Config> {
   readonly root: string;
   readonly config: Config;
   readonly input: ToolInput;
 }
 
-/** A command that is not a linter of files, such as a scanner. */
 export interface Tool<Config, Found, Failure> extends SectionSource<Config, Failure> {
   readonly flags: readonly ToolParameter[];
   readonly argument: ToolParameter;
@@ -108,16 +87,12 @@ export interface Tool<Config, Found, Failure> extends SectionSource<Config, Fail
   readonly format: (found: Found) => string;
 }
 
-/**
- * Services a linter command needs.
- * @internal
- */
+/** @internal */
 export type CliServices =
   | FileSystem.FileSystem
   | Path.Path
   | ChildProcessSpawner.ChildProcessSpawner;
 
-/** Reads a tool's section of the Vite config in a directory. */
 const readSectionIn = <Config, Failure>(
   source: SectionSource<Config, Failure>,
   root: string,
@@ -148,10 +123,7 @@ const readSectionIn = <Config, Failure>(
     return source.section(loaded);
   }).pipe(Effect.withSpan(`${source.name}.config`));
 
-/**
- * Reads a tool's section of the Vite config.
- * @internal
- */
+/** @internal */
 export const readSection: {
   (
     root: string,
@@ -164,7 +136,6 @@ export const readSection: {
   ): Effect.Effect<Config, Failure, FileSystem.FileSystem | Path.Path>;
 } = Fn.dual(DATA_FIRST_ARITY, readSectionIn);
 
-/** Lists the tracked files that match pathspecs. */
 const trackedFiles = (
   root: string,
   pathspecs: readonly string[],
@@ -181,21 +152,18 @@ const trackedFiles = (
     return pipe(Str.split(output, "\0"), Arr.filter(Str.isNonEmpty));
   });
 
-/** Builds the pathspec request, using the given patterns when there are any. */
 const requestOf = <Config>(config: Config, patterns: readonly string[]): PathspecRequest<Config> =>
   Arr.match(patterns, {
     onEmpty: () => ({ config }),
     onNonEmpty: (given) => ({ config, patterns: given }),
   });
 
-/** Tells whether any problem is an error. */
 const hasError = (found: readonly Reported[]): boolean =>
   pipe(
     found,
     Arr.some(({ severity }) => severity === "error"),
   );
 
-/** Marks the run failed when errors were found. */
 const failWhen = (failed: boolean): Effect.Effect<void> =>
   Effect.when(
     Effect.sync(() => {
@@ -204,7 +172,6 @@ const failWhen = (failed: boolean): Effect.Effect<void> =>
     Effect.succeed(failed),
   ).pipe(Effect.asVoid);
 
-/** Prints every problem, one per line. */
 const printAll = <Found>(
   found: readonly Found[],
   format: (found: Found) => string,
@@ -214,7 +181,6 @@ const printAll = <Found>(
     onNonEmpty: (all) => Console.log(pipe(all, Arr.map(format), Arr.join("\n"))),
   });
 
-/** Builds a file reader that refuses files that are not UTF-8. */
 const readerIn = <Failure>(
   root: string,
   failWith: FailWith<Failure>,
@@ -238,10 +204,7 @@ const readerIn = <Failure>(
       );
   });
 
-/**
- * Lints the configured or given files and prints the problems.
- * @internal
- */
+/** @internal */
 export const lintMain = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
   patterns: readonly string[],
@@ -263,7 +226,6 @@ export const lintMain = <Config, Found extends Reported, Failure>(
     yield* failWhen(hasError(found));
   });
 
-/** Runs a tool and prints what it found. */
 const toolMainOf =
   <Config, Found, Failure>(tool: Tool<Config, Found, Failure>) =>
   (input: ToolInput): Effect.Effect<void, Failure | PlatformError, CliServices> =>
@@ -275,11 +237,9 @@ const toolMainOf =
       yield* failWhen(Arr.isReadonlyArrayNonEmpty(found));
     });
 
-/** Builds a command argument that takes any number of values. */
 const variadicOf = ({ name, description }: ToolParameter): Argument.Argument<readonly string[]> =>
   Argument.String(name).pipe(Argument.withDescription(description), Argument.variadic());
 
-/** Builds the boolean flags of a tool. */
 const flagsOf = (flags: readonly ToolParameter[]): Readonly<Record<string, Flag.Flag<boolean>>> =>
   Rec.fromEntries(
     pipe(
@@ -291,11 +251,9 @@ const flagsOf = (flags: readonly ToolParameter[]): Readonly<Record<string, Flag.
     ),
   );
 
-/** Lists the flags that were set. */
 const setFlags = (values: Readonly<Record<string, boolean>>): ReadonlySet<string> =>
   new Set(pipe(values, Rec.filter(Fn.identity), Rec.keys));
 
-/** Runs a tool as a command. */
 export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failure>): void => {
   const command = Command.make(
     tool.name,
@@ -305,17 +263,13 @@ export const runTool = <Config, Found, Failure>(tool: Tool<Config, Found, Failur
   command.pipe(Command.run({ version: tool.version }), runMain(tool.name));
 };
 
-/**
- * Builds the argument that takes pathspecs in place of the configured ones.
- * @internal
- */
+/** @internal */
 export const pathspecArgument = (): Argument.Argument<readonly string[]> =>
   variadicOf({
     name: "pathspec",
     description: "Git pathspecs of the files to lint, in place of the configured ones",
   });
 
-/** Runs a linter as a command. */
 export const runCli = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
 ): void => {

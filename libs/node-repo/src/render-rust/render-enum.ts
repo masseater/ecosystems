@@ -4,16 +4,11 @@ import { distinct, variantIdentifier, variantRule } from "#/rust-item/index.ts";
 import type { Renamed, Enumeration } from "#/rust-item/index.ts";
 import { attribute, docLines, escape } from "#/rust-text.ts";
 
-/**
- * How serde should map Rust variant names to wire strings: one rename_all rule or a rename per
- * variant.
- */
 export interface VariantNaming {
   readonly renameAll: readonly string[];
   readonly perVariant: (value: string) => readonly string[];
 }
 
-/** Pairs each wire string with a unique Rust variant identifier derived from it. */
 export const variantsOf = (values: readonly string[]): readonly Renamed[] => {
   const names = pipe(values, Array.map(variantIdentifier), distinct(""));
   return pipe(
@@ -22,10 +17,6 @@ export const variantsOf = (values: readonly string[]): readonly Renamed[] => {
   );
 };
 
-/**
- * Finds the serde case rule that maps every variant to its value, none when names already match, or
- * nothing when no rule fits.
- */
 const ruleFor = (variants: readonly Renamed[]): Option.Option<Option.Option<string>> => {
   const identity = pipe(
     variants,
@@ -37,7 +28,6 @@ const ruleFor = (variants: readonly Renamed[]): Option.Option<Option.Option<stri
   });
 };
 
-/** Decides whether an enum uses a rename_all rule, no renaming or per-variant renames. */
 export const variantNaming = (variants: readonly Renamed[]): VariantNaming => {
   const rule = ruleFor(variants);
   return {
@@ -55,13 +45,9 @@ export const variantNaming = (variants: readonly Renamed[]): VariantNaming => {
   };
 };
 
-/**
- * Indentation of a match arm inside a generated impl method.
- * @hime5 node-repo.render-enum.match-arm-indent
- */
+/** @hime5 node-repo.render-enum.match-arm-indent Indentation of a match arm inside a generated impl method. */
 const ARM = "            ";
 
-/** Writes the method that returns the wire string of a variant. */
 const asStr = (variants: readonly Renamed[]): readonly string[] => [
   "    #[must_use]",
   "    pub const fn as_str(self) -> &'static str {",
@@ -74,7 +60,6 @@ const asStr = (variants: readonly Renamed[]): readonly string[] => [
   "    }",
 ];
 
-/** Writes the method that reads a wire string back into a variant. */
 const parse = (variants: readonly Renamed[]): readonly string[] => [
   "    #[must_use]",
   "    pub fn parse(value: &str) -> Option<Self> {",
@@ -88,7 +73,6 @@ const parse = (variants: readonly Renamed[]): readonly string[] => [
   "    }",
 ];
 
-/** Writes one enum variant with its rename attribute when it needs one. */
 const variantLines =
   (naming: VariantNaming) =>
   ({ variant, value }: Renamed): readonly string[] =>
@@ -97,7 +81,6 @@ const variantLines =
       Array.append(`    ${variant},`),
     );
 
-/** Writes a Rust string enum with serde naming and as_str and parse helpers. */
 export const enumLines =
   (derive: string) =>
   ({ name, doc, values }: Enumeration): readonly string[] => {

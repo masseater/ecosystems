@@ -4,13 +4,11 @@ import { atoi, quote } from "#/presets/text/index.ts";
 
 import type { Bounds } from "./bounds.ts";
 
-/** Values a cron field matches and whether it was written as a wildcard. */
 export interface Field {
   readonly values: readonly number[];
   readonly star: boolean;
 }
 
-/** One range of a cron field, with its start, end, step and whether it came from a wildcard. */
 interface Span {
   readonly start: number;
   readonly end: number;
@@ -18,41 +16,21 @@ interface Span {
   readonly step: number;
 }
 
-/**
- * Value one, the default step of a range and the index of the second part of a split range.
- * @hime5 fu4.field.one
- */
+/** @hime5 fu4.field.one Value one, the default step of a range and the index of the second part of a split range. */
 const ONE = 1;
 
-/**
- * Most parts a range may split into at a hyphen or a slash.
- * @hime5 fu4.field.pair
- */
+/** @hime5 fu4.field.pair Most parts a range may split into at a hyphen or a slash. */
 const PAIR = 2;
 
-/**
- * Zero, the lowest number a field accepts, the index of the first part and the step that is
- * rejected.
- * @hime5 fu4.field.none
- */
+/** @hime5 fu4.field.none Zero, the lowest number a field accepts, the index of the first part and the step that is rejected. */
 const NONE = 0;
 
-/**
- * Largest number a cron field may hold, matching the unsigned 32-bit limit of the Go cron parser.
- * @hime5 fu4.field.uint32-max
- */
+/** @hime5 fu4.field.uint32-max Largest number a cron field may hold, matching the unsigned 32-bit limit of the Go cron parser. */
 const UINT32_MAX = 4_294_967_295;
 
-/**
- * Characters that stand for the whole range of a cron field.
- * @hime5 fu4.field.wildcards
- */
+/** @hime5 fu4.field.wildcards Characters that stand for the whole range of a cron field. */
 const WILDCARDS: readonly string[] = ["*", "?"];
 
-/**
- * Parses a number in a cron field, rejecting text that is not a number, a negative number or one
- * above the 32-bit limit.
- */
 const parseNumber = (expr: string): Result.Result<number, string> => {
   const parsed = atoi(expr);
   if (typeof parsed === "string") {
@@ -69,10 +47,6 @@ const parseNumber = (expr: string): Result.Result<number, string> => {
   return Result.succeed(parsed);
 };
 
-/**
- * Parses a number or a month or weekday name in a cron field, mapping a name to its position from
- * the field's minimum.
- */
 const parseIntOrName =
   (bounds: Bounds) =>
   (expr: string): Result.Result<number, string> =>
@@ -85,7 +59,6 @@ const parseIntOrName =
       }),
     );
 
-/** Rejects a range that splits into more than two parts at a hyphen or slash. */
 const atMostPair = (
   parts: readonly string[],
   expr: string,
@@ -97,7 +70,6 @@ const atMostPair = (
   return Result.succeed(parts);
 };
 
-/** Reads a range written as one value or as start and end separated by a hyphen. */
 const explicitSpan =
   (expr: string, bounds: Bounds) =>
   (parts: readonly string[]): Result.Result<Span, string> =>
@@ -110,7 +82,6 @@ const explicitSpan =
       );
     });
 
-/** Reads the range part of a cron expression, treating a wildcard as the field's whole range. */
 const spanOf =
   (expr: string, bounds: Bounds) =>
   (parts: readonly string[]): Result.Result<Span, string> => {
@@ -120,10 +91,6 @@ const spanOf =
     return explicitSpan(expr, bounds)(parts);
   };
 
-/**
- * End of a stepped range: a lone start runs to the field's maximum, otherwise the written end is
- * kept.
- */
 const endOf = (span: Span, bounds: Bounds, single: boolean): number => {
   if (single) {
     return bounds.max;
@@ -131,7 +98,6 @@ const endOf = (span: Span, bounds: Bounds, single: boolean): number => {
   return span.end;
 };
 
-/** Applies a step after a slash to a range, keeping the wildcard mark only for a step of one. */
 const withStep =
   (bounds: Bounds, single: boolean) =>
   (span: Span) =>
@@ -143,7 +109,6 @@ const withStep =
       step,
     }));
 
-/** Reads one comma-separated cron expression, splitting it into the range and an optional step. */
 const steppedSpan = (expr: string, bounds: Bounds): Result.Result<Span, string> =>
   Result.flatMap(atMostPair(Str.split("/")(expr), expr, "slashes"), (steps) => {
     const ranges = Str.split("-")(Arr.getUnsafe(steps, NONE));
@@ -156,7 +121,6 @@ const steppedSpan = (expr: string, bounds: Bounds): Result.Result<Span, string> 
     );
   });
 
-/** Rejects a range outside the field's bounds, a reversed range or a zero step. */
 const validated =
   (expr: string, bounds: Bounds) =>
   (span: Span): Result.Result<Span, string> => {
@@ -181,7 +145,6 @@ const validated =
     return Result.succeed(span);
   };
 
-/** Lists every value a range matches from its start to its end by its step. */
 const valuesOf = (span: Span): readonly number[] => {
   const values: number[] = [];
   for (let value = span.start; value <= span.end; value += span.step) {
@@ -190,19 +153,11 @@ const valuesOf = (span: Span): readonly number[] => {
   return values;
 };
 
-/**
- * Combines two parts of a comma-separated field into one set of values, marking it a wildcard when
- * either was.
- */
 const merge = (left: Field, right: Field): Field => ({
   values: Arr.union(left.values, right.values),
   star: left.star || right.star,
 });
 
-/**
- * Parses one cron field into the values it matches, failing with the message the Go cron parser
- * gives for the first bad part.
- */
 export const fieldOf =
   (bounds: Bounds) =>
   (text: string): Result.Result<Field, string> => {

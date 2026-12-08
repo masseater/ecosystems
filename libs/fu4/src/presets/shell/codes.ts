@@ -1,14 +1,10 @@
-/** ShellCheck diagnostic entry: its SC number, severity level and message. */
 export interface Code {
   readonly number: number;
   readonly level: "error" | "info" | "style" | "warning";
   readonly message: string;
 }
 
-/**
- * Catalog of the ShellCheck diagnostics the shell preset reproduces, keyed by an internal name.
- * @hime5 fu4.shell-codes.catalog
- */
+/** @hime5 fu4.shell-codes.catalog Catalog of the ShellCheck diagnostics the shell preset reproduces, keyed by an internal name. */
 export const CODES = {
   unquotedExpansion: {
     number: 2086,
@@ -93,5 +89,4 @@ export const CODES = {
   },
 } as const satisfies Readonly<Record<string, Code>>;
 
-/** Internal name of a reproduced ShellCheck diagnostic. */
 export type CodeName = keyof typeof CODES;

@@ -7,26 +7,17 @@ import { antigravityFiles } from "./antigravity-files.ts";
 import { claudeFiles } from "./claude-files.ts";
 import type { PluginFile } from "./plugin-file.ts";
 
-/**
- * File URL of the sample plugin directory that hook entries are placed under.
- * @hime5 agent-effect-plugins.test.antigravity-files.root
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.root File URL of the sample plugin directory that hook entries are placed under. */
 const ROOT = "file:///repo/plugins/guard/";
 
-/** Parses generated file text as JSON of any shape. */
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** Parses every generated plugin file so tests can compare their JSON. */
 const contentsOf = (
   files: readonly PluginFile[],
 ): Effect.Effect<readonly unknown[], Schema.SchemaError> =>
   Effect.forEach(files, ({ text }) => decodeJson(text), { concurrency: 1 });
 
-/**
- * Sample hook on tool use events with both a tool list and a matcher, used to check tool name
- * translation.
- * @hime5 agent-effect-plugins.test.antigravity-files.guard
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.guard Sample hook on tool use events with both a tool list and a matcher, used to check tool name translation. */
 const guard = defineHook({
   entry: `${ROOT}hooks/guard.ts`,
   on: { PreToolUse: { tools: ["Bash", "mcp__x__a.b"] }, PostToolUse: { matcher: "^Read$" } },
@@ -34,10 +25,7 @@ const guard = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/**
- * Sample stop hook with Node flags and its own timeout.
- * @hime5 agent-effect-plugins.test.antigravity-files.telemetry
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.telemetry Sample stop hook with Node flags and its own timeout. */
 const telemetry = defineHook({
   entry: `${ROOT}hooks/telemetry.ts`,
   on: { Stop: { timeout: 20 } },
@@ -45,11 +33,7 @@ const telemetry = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/**
- * Checks that the Antigravity manifest and hook settings come from the same hooks, with tool names
- * and matchers translated.
- * @hime5 agent-effect-plugins.test.antigravity-files.writes-antigravity-files
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.writes-antigravity-files Checks that the Antigravity manifest and hook settings come from the same hooks, with tool names and matchers translated. */
 const writesAntigravityFiles = Effect.gen(function* writesAntigravityFiles() {
   const files = yield* antigravityFiles(
     { entry: `${ROOT}plugin.ts`, hooks: [guard, telemetry], manifest: { license: "MIT" } },
@@ -86,21 +70,14 @@ const writesAntigravityFiles = Effect.gen(function* writesAntigravityFiles() {
   });
 });
 
-/**
- * Sample hook on events and a tool that Antigravity has no counterpart for.
- * @hime5 agent-effect-plugins.test.antigravity-files.prompt
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.prompt Sample hook on events and a tool that Antigravity has no counterpart for. */
 const prompt = defineHook({
   entry: `${ROOT}hooks/prompt.ts`,
   on: { UserPromptSubmit: {}, SessionEnd: {}, PreToolUse: { tools: ["TodoWrite"] } },
   run: () => Effect.succeed({}),
 });
 
-/**
- * Checks that unsupported events, tools and modules are dropped while dependency installation
- * stays.
- * @hime5 agent-effect-plugins.test.antigravity-files.keeps-only-what-antigravity-runs
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.keeps-only-what-antigravity-runs Checks that unsupported events, tools and modules are dropped while dependency installation stays. */
 const keepsOnlyWhatAntigravityRuns = Effect.gen(function* keepsOnlyWhatAntigravityRuns() {
   const files = yield* antigravityFiles(
     {
@@ -123,10 +100,7 @@ const keepsOnlyWhatAntigravityRuns = Effect.gen(function* keepsOnlyWhatAntigravi
   });
 });
 
-/**
- * Sample asynchronous hook that runs a prebuilt file with arguments instead of its source entry.
- * @hime5 agent-effect-plugins.test.antigravity-files.bundled-hook
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.bundled-hook Sample asynchronous hook that runs a prebuilt file with arguments instead of its source entry. */
 const bundledHook = defineHook({
   entry: `${ROOT}src/app/stop.ts`,
   on: { Stop: {} },
@@ -135,10 +109,7 @@ const bundledHook = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/**
- * Checks that both Claude and Antigravity settings run the prebuilt file with its arguments.
- * @hime5 agent-effect-plugins.test.antigravity-files.runs-the-bundled-command
- */
+/** @hime5 agent-effect-plugins.test.antigravity-files.runs-the-bundled-command Checks that both Claude and Antigravity settings run the prebuilt file with its arguments. */
 const runsTheBundledCommand = Effect.gen(function* runsTheBundledCommand() {
   const plugin = { entry: `${ROOT}plugin.ts`, hooks: [bundledHook] };
   const claude = yield* claudeFiles(plugin, { name: "guard" });

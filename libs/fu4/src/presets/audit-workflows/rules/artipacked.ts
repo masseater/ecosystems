@@ -20,20 +20,12 @@ import { resolving } from "./artipacked-online.ts";
 import { checkoutOf, isVulnerableUpload } from "./artipacked-steps.ts";
 import type { Checkout } from "./artipacked-steps.ts";
 
-/**
- * Identifier and summary of the audit for checkout credentials persisted where an artifact upload
- * can leak them.
- * @hime5 fu4.artipacked.meta
- */
+/** @hime5 fu4.artipacked.meta Identifier and summary of the audit for checkout credentials persisted where an artifact upload can leak them. */
 const meta = {
   ident: "artipacked",
   desc: "credential persistence through GitHub Actions artifacts",
 } as const;
 
-/**
- * How serious a persisted checkout credential is, lower for newer checkout versions and when
- * nothing is uploaded.
- */
 const severityOf = (modern: Option.Option<boolean>, noUploads: boolean): Severity => {
   if (Option.contains(modern, true)) {
     if (noUploads) {
@@ -47,14 +39,9 @@ const severityOf = (modern: Option.Option<boolean>, noUploads: boolean): Severit
   return "high";
 };
 
-/** Tells whether one step comes before another in the order of a job. */
 const before = (left: readonly number[], right: readonly number[]): boolean =>
   Order.isLessThan(Arr.makeOrder(Order.Number))(left, right);
 
-/**
- * Builds findings for checkouts that keep credentials, pairing each with later vulnerable uploads
- * when there are any.
- */
 const drafted =
   (steps: readonly StepView[]) =>
   (checkouts: readonly Checkout[]): Drafts => {
@@ -102,10 +89,6 @@ const drafted =
     );
   };
 
-/**
- * Finds the checkouts of a list of steps and drafts their findings, resolving checkout versions
- * online when it can.
- */
 const process = (steps: readonly StepView[], context: AuditContext): Produced => {
   const checkouts = pipe(steps, Arr.flatMap(checkoutOf));
   const draft = drafted(steps);
@@ -115,10 +98,7 @@ const process = (steps: readonly StepView[], context: AuditContext): Produced =>
   });
 };
 
-/**
- * Audit that flags checkouts persisting git credentials that a later artifact upload could publish.
- * @hime5 fu4.artipacked.audit
- */
+/** @hime5 fu4.artipacked.audit Audit that flags checkouts persisting git credentials that a later artifact upload could publish. */
 export const artipacked: Audit = {
   ...meta,
   action: (action, context) =>

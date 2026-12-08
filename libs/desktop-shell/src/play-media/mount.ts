@@ -7,7 +7,6 @@ import { mountSoundcloud } from "#/play-media/soundcloud.ts";
 import { mountYoutube } from "#/play-media/youtube.ts";
 import type { Mount, Player } from "#/player.ts";
 
-/** Mounts the embedded player that fits the site the opened media comes from. */
 export const mountPlayer = (mount: Mount): Effect.Effect<Player, never, Scope.Scope> =>
   Match.value(mount.opened.media.source.site).pipe(
     Match.when("youtube", () => mountYoutube(mount)),

@@ -2,34 +2,20 @@ import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } f
 
 import { intentSkillText } from "./intent-skill.ts";
 
-/**
- * Directory under a package root where its agent skills live, scanned for files to rewrite.
- * @hime5 mdlct.generate-intent.skills-directory
- */
+/** @hime5 mdlct.generate-intent.skills-directory Directory under a package root where its agent skills live, scanned for files to rewrite. */
 const SKILLS = "skills";
 
-/**
- * File name that marks a skill entry point, so only those files get Intent frontmatter.
- * @hime5 mdlct.generate-intent.skill-file
- */
+/** @hime5 mdlct.generate-intent.skill-file File name that marks a skill entry point, so only those files get Intent frontmatter. */
 const SKILL_FILE = "SKILL.md";
 
-/**
- * Forward slash used to build package-relative skill paths independent of the operating system.
- * @hime5 mdlct.generate-intent.path-separator
- */
+/** @hime5 mdlct.generate-intent.path-separator Forward slash used to build package-relative skill paths independent of the operating system. */
 const SEPARATOR = "/";
 
-/** Shape of package.json fields read to stamp each skill with its library name and version. */
 const Manifest = Schema.fromJsonString(
   Schema.Struct({ name: Schema.String, version: Schema.String }),
 );
 
-/**
- * Rewrites every skill file of a package in place with Intent frontmatter and returns the files it
- * changed.
- * @internal
- */
+/** @internal */
 export const generateIntent = Effect.fn("generateIntent")(function* generateIntent(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

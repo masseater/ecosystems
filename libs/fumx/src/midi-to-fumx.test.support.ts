@@ -4,142 +4,73 @@ import type { MidiEvent } from "midi-file";
 
 import type { From } from "#/from.ts";
 
-/**
- * Ticks per quarter note of the generated MIDI file.
- * @hime5 fumx.test.midi-to-fumx.ppq
- */
+/** @hime5 fumx.test.midi-to-fumx.ppq Ticks per quarter note of the generated MIDI file. */
 const PPQ = 960;
 
-/**
- * Quarter-note counts of a whole bar, a half note and a dotted half note.
- * @hime5 fumx.test.midi-to-fumx.beats
- */
+/** @hime5 fumx.test.midi-to-fumx.beats Quarter-note counts of a whole bar, a half note and a dotted half note. */
 const BEATS = { bar: 4, half: 2, dottedHalf: 3 } as const;
 
-/**
- * Subdivisions of one quarter note into triplets, eighths and sixteenths.
- * @hime5 fumx.test.midi-to-fumx.per-beat
- */
+/** @hime5 fumx.test.midi-to-fumx.per-beat Subdivisions of one quarter note into triplets, eighths and sixteenths. */
 const PER_BEAT = { triplet: 3, eighths: 2, sixteenths: 4 } as const;
 
-/**
- * Length of one 4/4 bar in ticks.
- * @hime5 fumx.test.midi-to-fumx.bar
- */
+/** @hime5 fumx.test.midi-to-fumx.bar Length of one 4/4 bar in ticks. */
 const BAR = PPQ * BEATS.bar;
 
-/**
- * Length of a half note in ticks.
- * @hime5 fumx.test.midi-to-fumx.half
- */
+/** @hime5 fumx.test.midi-to-fumx.half Length of a half note in ticks. */
 const HALF = PPQ * BEATS.half;
 
-/**
- * Length of a dotted half note in ticks.
- * @hime5 fumx.test.midi-to-fumx.dotted-half
- */
+/** @hime5 fumx.test.midi-to-fumx.dotted-half Length of a dotted half note in ticks. */
 const DOTTED_HALF = PPQ * BEATS.dottedHalf;
 
-/**
- * Length of one quarter-note triplet in ticks.
- * @hime5 fumx.test.midi-to-fumx.third
- */
+/** @hime5 fumx.test.midi-to-fumx.third Length of one quarter-note triplet in ticks. */
 const THIRD = PPQ / PER_BEAT.triplet;
 
-/**
- * Length of an eighth note in ticks.
- * @hime5 fumx.test.midi-to-fumx.eighth
- */
+/** @hime5 fumx.test.midi-to-fumx.eighth Length of an eighth note in ticks. */
 const EIGHTH = PPQ / PER_BEAT.eighths;
 
-/**
- * Length of a sixteenth note in ticks, used for drum hits.
- * @hime5 fumx.test.midi-to-fumx.sixteenth
- */
+/** @hime5 fumx.test.midi-to-fumx.sixteenth Length of a sixteenth note in ticks, used for drum hits. */
 const SIXTEENTH = PPQ / PER_BEAT.sixteenths;
 
-/**
- * Odd short note length that does not fit any grid, to exercise quantizing.
- * @hime5 fumx.test.midi-to-fumx.tiny
- */
+/** @hime5 fumx.test.midi-to-fumx.tiny Odd short note length that does not fit any grid, to exercise quantizing. */
 const TINY = 7;
 
-/**
- * Ticks between two pitch bends that form a slide.
- * @hime5 fumx.test.midi-to-fumx.bend-slide
- */
+/** @hime5 fumx.test.midi-to-fumx.bend-slide Ticks between two pitch bends that form a slide. */
 const BEND_SLIDE = 13;
 
-/**
- * MIDI channel the piano part plays on.
- * @hime5 fumx.test.midi-to-fumx.piano-channel
- */
+/** @hime5 fumx.test.midi-to-fumx.piano-channel MIDI channel the piano part plays on. */
 const PIANO_CHANNEL = 0;
 
-/**
- * MIDI channel the strings part plays on.
- * @hime5 fumx.test.midi-to-fumx.strings-channel
- */
+/** @hime5 fumx.test.midi-to-fumx.strings-channel MIDI channel the strings part plays on. */
 const STRINGS_CHANNEL = 1;
 
-/**
- * General MIDI percussion channel, counted from zero.
- * @hime5 fumx.test.midi-to-fumx.drum-channel
- */
+/** @hime5 fumx.test.midi-to-fumx.drum-channel General MIDI percussion channel, counted from zero. */
 const DRUM_CHANNEL = 9;
 
-/**
- * Delta time of the end-of-track event placed right after the last event.
- * @hime5 fumx.test.midi-to-fumx.no-delay
- */
+/** @hime5 fumx.test.midi-to-fumx.no-delay Delta time of the end-of-track event placed right after the last event. */
 const NO_DELAY = 0;
 
-/**
- * Tick at the start of the song.
- * @hime5 fumx.test.midi-to-fumx.origin
- */
+/** @hime5 fumx.test.midi-to-fumx.origin Tick at the start of the song. */
 const ORIGIN = 0;
 
-/**
- * Step back to the preceding event when computing delta times.
- * @hime5 fumx.test.midi-to-fumx.next
- */
+/** @hime5 fumx.test.midi-to-fumx.next Step back to the preceding event when computing delta times. */
 const NEXT = 1;
 
-/**
- * Smallest offset, used to release the sustain pedal just before a bar line.
- * @hime5 fumx.test.midi-to-fumx.one-tick
- */
+/** @hime5 fumx.test.midi-to-fumx.one-tick Smallest offset, used to release the sustain pedal just before a bar line. */
 const ONE_TICK = 1;
 
-/**
- * Duration of a note whose release falls on its own start.
- * @hime5 fumx.test.midi-to-fumx.zero-length
- */
+/** @hime5 fumx.test.midi-to-fumx.zero-length Duration of a note whose release falls on its own start. */
 const ZERO_LENGTH = 0;
 
-/**
- * Registered parameter number selecting pitch bend range.
- * @hime5 fumx.test.midi-to-fumx.rpn-bend
- */
+/** @hime5 fumx.test.midi-to-fumx.rpn-bend Registered parameter number selecting pitch bend range. */
 const RPN_BEND = 0;
 
-/**
- * General MIDI program numbers for piano, organ and strings.
- * @hime5 fumx.test.midi-to-fumx.program
- */
+/** @hime5 fumx.test.midi-to-fumx.program General MIDI program numbers for piano, organ and strings. */
 const PROGRAM = { piano: 0, organ: 19, strings: 48 } as const;
 
-/**
- * Controller numbers for sustain, RPN selection, data entry, volume and expression.
- * @hime5 fumx.test.midi-to-fumx.cc
- */
+/** @hime5 fumx.test.midi-to-fumx.cc Controller numbers for sustain, RPN selection, data entry, volume and expression. */
 const CC = { sustain: 64, rpnMsb: 101, rpnLsb: 100, data: 6, volume: 7, expression: 11 } as const;
 
-/**
- * MIDI note numbers of the pitches the fixture melody and bass use.
- * @hime5 fumx.test.midi-to-fumx.pitch
- */
+/** @hime5 fumx.test.midi-to-fumx.pitch MIDI note numbers of the pitches the fixture melody and bass use. */
 const PITCH = {
   c2: 36,
   g2: 43,
@@ -154,16 +85,10 @@ const PITCH = {
   c5: 72,
 } as const;
 
-/**
- * General MIDI percussion key numbers for kick, snare, hi-hat and crash.
- * @hime5 fumx.test.midi-to-fumx.drum
- */
+/** @hime5 fumx.test.midi-to-fumx.drum General MIDI percussion key numbers for kick, snare, hi-hat and crash. */
 const DRUM = { kick: 36, snare: 38, hat: 42, crash: 49 } as const;
 
-/**
- * Graded note-on strengths, from full to faint, so each dynamic maps differently.
- * @hime5 fumx.test.midi-to-fumx.velocity
- */
+/** @hime5 fumx.test.midi-to-fumx.velocity Graded note-on strengths, from full to faint, so each dynamic maps differently. */
 const VELOCITY = {
   full: 127,
   loud: 120,
@@ -178,73 +103,44 @@ const VELOCITY = {
   faint: 40,
 } as const;
 
-/**
- * Note-off velocities: the default and a soft release.
- * @hime5 fumx.test.midi-to-fumx.release
- */
+/** @hime5 fumx.test.midi-to-fumx.release Note-off velocities: the default and a soft release. */
 const RELEASE = { neutral: 64, soft: 30 } as const;
 
-/**
- * Pitch bend range in semitones and bend values at center, a quarter up and the bottom.
- * @hime5 fumx.test.midi-to-fumx.bend
- */
+/** @hime5 fumx.test.midi-to-fumx.bend Pitch bend range in semitones and bend values at center, a quarter up and the bottom. */
 const BEND = { range: 12, center: 0, quarterUp: 4096, bottom: -8192 } as const;
 
-/**
- * Aftertouch amounts for channel pressure and polyphonic key pressure.
- * @hime5 fumx.test.midi-to-fumx.pressure
- */
+/** @hime5 fumx.test.midi-to-fumx.pressure Aftertouch amounts for channel pressure and polyphonic key pressure. */
 const PRESSURE = { channel: 33, key: 90 } as const;
 
-/**
- * Controller values for pedal off and on, channel volume and expression.
- * @hime5 fumx.test.midi-to-fumx.level
- */
+/** @hime5 fumx.test.midi-to-fumx.level Controller values for pedal off and on, channel volume and expression. */
 const LEVEL = { off: 0, on: 127, volume: 100, expression: 30 } as const;
 
-/**
- * Microseconds per beat for 120 BPM, 150 BPM and a tempo that rounds unevenly.
- * @hime5 fumx.test.midi-to-fumx.tempo
- */
+/** @hime5 fumx.test.midi-to-fumx.tempo Microseconds per beat for 120 BPM, 150 BPM and a tempo that rounds unevenly. */
 const TEMPO = { at120: 500_000, at150: 400_000, odd: 476_191 } as const;
 
-/**
- * Time signatures for common time and an odd 7/8 section.
- * @hime5 fumx.test.midi-to-fumx.meter
- */
+/** @hime5 fumx.test.midi-to-fumx.meter Time signatures for common time and an odd 7/8 section. */
 const METER = {
   common: { numerator: 4, denominator: 4 },
   odd: { numerator: 7, denominator: 8 },
 } as const;
 
-/**
- * MIDI clocks per metronome click written into time signature events.
- * @hime5 fumx.test.midi-to-fumx.clicks
- */
+/** @hime5 fumx.test.midi-to-fumx.clicks MIDI clocks per metronome click written into time signature events. */
 const CLICKS = 24;
 
-/**
- * Thirty-second notes per quarter note written into time signature events.
- * @hime5 fumx.test.midi-to-fumx.thirty-seconds
- */
+/** @hime5 fumx.test.midi-to-fumx.thirty-seconds Thirty-second notes per quarter note written into time signature events. */
 const THIRTY_SECONDS = 8;
 
-/** A MIDI event shape with its delta time removed, so events can be placed at absolute ticks. */
 type WithoutDelta<Event> = Event extends MidiEvent ? Omit<Event, "deltaTime"> : never;
 
-/** Any MIDI event without its delta time. */
 type EventBody = WithoutDelta<MidiEvent>;
 
-/** A MIDI event placed at an absolute tick. */
 interface At {
   readonly at: number;
   readonly event: EventBody;
 }
 
-/** Orders placed events by their absolute tick. */
 const byAt = Order.mapInput(Order.Number, (item: At) => item.at);
 
-/** Sorts placed events and converts their absolute ticks into delta times. */
 const relative: From<readonly At[], readonly MidiEvent[]> = (events) => {
   const sorted = Arr.sort(events, byAt);
   return pipe(
@@ -259,7 +155,6 @@ const relative: From<readonly At[], readonly MidiEvent[]> = (events) => {
   );
 };
 
-/** Channel, start, duration, pitch, velocity and optional release of one fixture note. */
 interface NoteSpec {
   readonly channel: number;
   readonly at: number;
@@ -269,7 +164,6 @@ interface NoteSpec {
   readonly release?: number;
 }
 
-/** Expands a note spec into its note-on and note-off events. */
 const note: From<NoteSpec, readonly At[]> = ({ channel, at, length, pitch, velocity, release }) => [
   { at, event: { type: "noteOn", channel, noteNumber: pitch, velocity } },
   {
@@ -278,16 +172,13 @@ const note: From<NoteSpec, readonly At[]> = ({ channel, at, length, pitch, veloc
   },
 ];
 
-/** Pairs a tick with an event to place it. */
 const meta: From<readonly [number, EventBody], At> = ([at, event]) => ({ at, event });
 
-/** Numerator and denominator of a meter. */
 interface Signature {
   readonly numerator: number;
   readonly denominator: number;
 }
 
-/** Builds a time signature meta event with the standard metronome settings. */
 const timeSignature: From<Signature, EventBody> = ({ numerator, denominator }) => ({
   type: "timeSignature",
   meta: true,
@@ -297,10 +188,7 @@ const timeSignature: From<Signature, EventBody> = ({ numerator, denominator }) =
   thirtyseconds: THIRTY_SECONDS,
 });
 
-/**
- * Conductor track with the song name, meter and tempo changes and section markers.
- * @hime5 fumx.test.midi-to-fumx.conductor
- */
+/** @hime5 fumx.test.midi-to-fumx.conductor Conductor track with the song name, meter and tempo changes and section markers. */
 const conductor: readonly At[] = pipe(
   [
     [ORIGIN, { type: "trackName", meta: true, text: "Every Element" }],
@@ -315,14 +203,10 @@ const conductor: readonly At[] = pipe(
   Arr.map((entry) => meta(entry)),
 );
 
-/** Places a fixture note on the piano channel. */
 const pianoNote: From<Omit<NoteSpec, "channel">, readonly At[]> = (spec) =>
   note({ ...spec, channel: PIANO_CHANNEL });
 
-/**
- * Piano chords, triplets, an off-grid note and a zero-length note covering every note shape.
- * @hime5 fumx.test.midi-to-fumx.piano-notes
- */
+/** @hime5 fumx.test.midi-to-fumx.piano-notes Piano chords, triplets, an off-grid note and a zero-length note covering every note shape. */
 const pianoNotes: readonly At[] = pipe(
   [
     { at: ORIGIN, length: HALF, pitch: PITCH.c4, velocity: VELOCITY.strong },
@@ -339,10 +223,7 @@ const pianoNotes: readonly At[] = pipe(
   Arr.flatMap((spec) => pianoNote(spec)),
 );
 
-/**
- * Piano program changes, bend range setup, pedal, bends, aftertouch and a lyric.
- * @hime5 fumx.test.midi-to-fumx.piano-controls
- */
+/** @hime5 fumx.test.midi-to-fumx.piano-controls Piano program changes, bend range setup, pedal, bends, aftertouch and a lyric. */
 const pianoControls: readonly At[] = pipe(
   [
     [ORIGIN, { type: "trackName", meta: true, text: "Grand Piano" }],
@@ -386,10 +267,7 @@ const pianoControls: readonly At[] = pipe(
   Arr.map((entry) => meta(entry)),
 );
 
-/**
- * Sustained strings note with volume and expression controllers, sharing the piano track.
- * @hime5 fumx.test.midi-to-fumx.strings
- */
+/** @hime5 fumx.test.midi-to-fumx.strings Sustained strings note with volume and expression controllers, sharing the piano track. */
 const strings: readonly At[] = [
   meta([
     ORIGIN,
@@ -422,14 +300,10 @@ const strings: readonly At[] = [
   ]),
 ];
 
-/** Places a fixture hit on the percussion channel. */
 const drumNote: From<Omit<NoteSpec, "channel">, readonly At[]> = (spec) =>
   note({ ...spec, channel: DRUM_CHANNEL });
 
-/**
- * Drum track with kick, hi-hat, doubled snare and a crash.
- * @hime5 fumx.test.midi-to-fumx.drums
- */
+/** @hime5 fumx.test.midi-to-fumx.drums Drum track with kick, hi-hat, doubled snare and a crash. */
 const drums: readonly At[] = [
   meta([ORIGIN, { type: "trackName", meta: true, text: "Drums" }]),
   ...pipe(
@@ -445,16 +319,12 @@ const drums: readonly At[] = [
   ),
 ];
 
-/** Converts a track to delta-timed events and closes it with an end-of-track event. */
 const ended = (track: readonly At[]): MidiEvent[] => [
   ...relative(track),
   { deltaTime: NO_DELAY, meta: true, type: "endOfTrack" },
 ];
 
-/**
- * Conductor, melodic, drum and empty tracks of the fixture file.
- * @hime5 fumx.test.midi-to-fumx.tracks
- */
+/** @hime5 fumx.test.midi-to-fumx.tracks Conductor, melodic, drum and empty tracks of the fixture file. */
 const TRACKS: readonly (readonly At[])[] = [
   conductor,
   [...pianoNotes, ...pianoControls, ...strings],
@@ -462,7 +332,6 @@ const TRACKS: readonly (readonly At[])[] = [
   [],
 ];
 
-/** Encodes a format 1 MIDI file holding every kind of event the converter handles. */
 export const everyElement = (): Uint8Array => {
   const tracks = pipe(
     TRACKS,

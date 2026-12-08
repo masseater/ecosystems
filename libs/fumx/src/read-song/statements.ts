@@ -21,22 +21,11 @@ import type { Frames, Scope } from "./runtime.ts";
 import { NOTHING } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/**
- * Lowest repeat count a song may ask for, and where the repeat counter starts.
- * @hime5 fumx.statements.zero
- */
+/** @hime5 fumx.statements.zero Lowest repeat count a song may ask for, and where the repeat counter starts. */
 const ZERO = 0;
 
-/**
- * What running a block of statements tells its caller: go on with the next statement, or leave the
- * function with a result.
- */
 export type Signal = { readonly kind: "next" } | { readonly kind: "return"; readonly value: Value };
 
-/**
- * Evaluator a song's statements run on, holding the scope and how to evaluate expressions, call
- * functions, expand bars and open nested scopes.
- */
 export interface Machine {
   readonly scope: Scope;
   readonly value: From<Expression, Value>;
@@ -47,16 +36,11 @@ export interface Machine {
   readonly run: From<readonly Statement[], Signal>;
 }
 
-/**
- * Outcome of a statement after which execution simply continues with the following one.
- * @hime5 fumx.statements.next
- */
+/** @hime5 fumx.statements.next Outcome of a statement after which execution simply continues with the following one. */
 export const NEXT: Signal = { kind: "next" };
 
-/** Variables bound for one pass of a loop body, such as the current item of a for loop. */
 type Frame = Map<AstNode, Value>;
 
-/** Runs one pass of a loop body and stops the loop when the body returns or the song has halted. */
 const passIn: From<Machine, From<readonly [readonly Statement[], Frame], Option.Option<Signal>>> =
   (machine) =>
   ([body, frame]) => {
@@ -67,7 +51,6 @@ const passIn: From<Machine, From<readonly [readonly Statement[], Frame], Option.
     return Option.none();
   };
 
-/** Runs a loop body once per set of bindings until a pass returns or the song halts. */
 const loopIn: From<Machine, From<readonly [readonly Statement[], readonly Frame[]], Signal>> =
   (machine) =>
   ([body, frames]) => {
@@ -80,16 +63,11 @@ const loopIn: From<Machine, From<readonly [readonly Statement[], readonly Frame[
     return NEXT;
   };
 
-/**
- * Evaluates a condition and treats it as true only when it gives a true boolean and the song has
- * not halted.
- */
 const holdsIn: From<Machine, From<Expression, boolean>> = (machine) => (condition) => {
   const holds = machine.value(condition);
   return !machine.scope.state.halted && holds.kind === "bool" && holds.value;
 };
 
-/** Repeats a while loop body as long as its condition holds. */
 const whileIn: From<Machine, From<While, Signal>> = (machine) => (loop) => {
   while (holdsIn(machine)(loop.condition)) {
     const stopped = passIn(machine)([loop.body, new Map()]);
@@ -100,10 +78,6 @@ const whileIn: From<Machine, From<While, Signal>> = (machine) => (loop) => {
   return NEXT;
 };
 
-/**
- * Runs the branch of an if statement whose condition holds, following else-if chains down to the
- * final else.
- */
 const ifIn: From<Machine, From<If, Signal>> = (machine) => (node) => {
   if (holdsIn(machine)(node.condition)) {
     return machine.inner(new Map()).run(node.then);
@@ -114,10 +88,6 @@ const ifIn: From<Machine, From<If, Signal>> = (machine) => (node) => {
   });
 };
 
-/**
- * Stores a new value in the variable a binding refers to, or reports that the name cannot be
- * assigned.
- */
 const assignIn: From<Machine, From<readonly [Binding, Value], void>> =
   (machine) =>
   ([binding, value]) => {
@@ -135,7 +105,6 @@ const assignIn: From<Machine, From<readonly [Binding, Value], void>> =
     });
   };
 
-/** Reads how many times a repeat runs, reporting a count that is not a non-negative integer. */
 const countedIn: From<Machine, From<Expression, Option.Option<number>>> = (machine) => (node) => {
   const count = numberOf(machine.value(node));
   if (Number.isInteger(count) && count >= ZERO) {
@@ -145,10 +114,6 @@ const countedIn: From<Machine, From<Expression, Option.Option<number>>> = (machi
   return Option.none();
 };
 
-/**
- * Runs a for loop body once for each item of the list it iterates, reporting a value that is not a
- * list.
- */
 const forIn: From<Machine, From<For, Signal>> = (machine) => (loop) => {
   const items = machine.value(loop.items);
   if (items.kind !== "list") {
@@ -164,7 +129,6 @@ const forIn: From<Machine, From<For, Signal>> = (machine) => (loop) => {
   ]);
 };
 
-/** Runs a repeat body the given number of times. */
 const repeatIn: From<Machine, From<Repeat, Signal>> = (machine) => (repeat) =>
   Option.match(countedIn(machine)(repeat.count), {
     onNone: () => NEXT,
@@ -172,7 +136,6 @@ const repeatIn: From<Machine, From<Repeat, Signal>> = (machine) => (repeat) =>
       loopIn(machine)([repeat.body, Arr.map(countUp([ZERO, count]), (): Frame => new Map())]),
   });
 
-/** Executes an assignment statement by evaluating its right side and storing it in the target. */
 const assignmentIn: From<Machine, From<Assign, Signal>> = (machine) => (assign) => {
   Option.match(Option.fromNullishOr(assign.target.ref), {
     onNone: () => NOTHING,
@@ -183,7 +146,6 @@ const assignmentIn: From<Machine, From<Assign, Signal>> = (machine) => (assign) 
   return NEXT;
 };
 
-/** Calls a function for its effects on the song, discarding what it returns. */
 const callStatementIn: From<Machine, From<CallStatement, Signal>> = (machine) => (call) => {
   const args = pipe(
     call.args,
@@ -196,10 +158,6 @@ const callStatementIn: From<Machine, From<CallStatement, Signal>> = (machine) =>
   return NEXT;
 };
 
-/**
- * Executes one song statement, appending bars, declaring and assigning variables, calling functions
- * and running control flow.
- */
 export const runStatement: From<Machine, From<Statement, Signal>> = (machine) => (node) =>
   Match.value(node).pipe(
     Match.discriminatorsExhaustive("$type")({

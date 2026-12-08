@@ -5,10 +5,6 @@ import { sentencesOf } from "#/document/index.ts";
 
 import { INJECTION, cleanedOf } from "./fake-judge.test.support.ts";
 
-/**
- * Cuts out the text of every sentence found in a document of the given format, so tests compare the
- * readable fields.
- */
 const textsOf = (text: string, format: string): readonly string[] =>
   pipe(
     sentencesOf({ text, format }),

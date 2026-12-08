@@ -2,10 +2,8 @@ import { Array as Arr, Schema, pipe } from "effect";
 
 import type { Copy } from "#/check-rust/copies.ts";
 
-/** Base for the error raised when Rust code redeclares items that effect2rs generates. */
 const taggedError = Schema.TaggedError;
 
-/** Where a hand-written Rust copy is declared: file, line and item. */
 const CopyLocation = Schema.Struct({
   path: Schema.String,
   line: Schema.Finite,
@@ -17,9 +15,6 @@ export class HandWrittenCopies extends taggedError<
   { readonly brand: unique symbol }
 >()("HandWrittenCopies", { copies: Schema.Array(CopyLocation), message: Schema.String }) {}
 
-/**
- * Error listing the Rust items declared by hand that should be imported from the generated file.
- */
 export const handWrittenCopies = (copies: readonly Copy[]): HandWrittenCopies => {
   const places = pipe(
     copies,

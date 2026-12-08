@@ -6,19 +6,12 @@ import { LIVE_ELEVEN_TEMPLATE, liveElevenSet } from "./als-to-fumx.test.support.
 import type { SetSpec } from "./als-to-fumx.test.support.ts";
 import { convertLiveSetFile } from "./als-to-fumx.ts";
 
-/**
- * Made-up file name converted Live Sets are given, which appears in their findings.
- * @hime5 fumx.test.als-to-fumx.path
- */
+/** @hime5 fumx.test.als-to-fumx.path Made-up file name converted Live Sets are given, which appears in their findings. */
 const PATH = "/song.fumx";
 
-/**
- * Node file system and path services the conversion tests read fixtures with.
- * @hime5 fumx.test.als-to-fumx.files
- */
+/** @hime5 fumx.test.als-to-fumx.files Node file system and path services the conversion tests read fixtures with. */
 const files = Layer.mergeAll(NodeFileSystem.layer, NodePath.layer);
 
-/** Reads a fixture file next to the test as bytes. */
 const fixtureBytes = Effect.fn("fixtureBytes")(function* fixtureBytes(relative: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -26,17 +19,10 @@ const fixtureBytes = Effect.fn("fixtureBytes")(function* fixtureBytes(relative: 
   return yield* fileSystem.readFile(fixture);
 });
 
-/**
- * Folder of the Live Set fixtures borrowed from dawtool.
- * @hime5 fumx.test.als-to-fumx.dawtool
- */
+/** @hime5 fumx.test.als-to-fumx.dawtool Folder of the Live Set fixtures borrowed from dawtool. */
 const DAWTOOL = "./convert-als/fixtures/dawtool/";
 
-/**
- * Looped keys clip with a fractional velocity and a release velocity, to check that clip looping
- * and note details survive conversion.
- * @hime5 fumx.test.als-to-fumx.keys
- */
+/** @hime5 fumx.test.als-to-fumx.keys Looped keys clip with a fractional velocity and a release velocity, to check that clip looping and note details survive conversion. */
 const KEYS = {
   name: "Keys",
   clips: [
@@ -56,11 +42,7 @@ const KEYS = {
   ],
 };
 
-/**
- * Unlooped bass clip with a disabled note and a loop start past zero, to check that muted notes and
- * clip offsets are handled.
- * @hime5 fumx.test.als-to-fumx.bass
- */
+/** @hime5 fumx.test.als-to-fumx.bass Unlooped bass clip with a disabled note and a loop start past zero, to check that muted notes and clip offsets are handled. */
 const BASS = {
   name: "Bass",
   clips: [
@@ -80,11 +62,7 @@ const BASS = {
   ],
 };
 
-/**
- * Live Set with a tempo change, a meter change and out-of-order locators, so every kind of song
- * structure is converted.
- * @hime5 fumx.test.als-to-fumx.set
- */
+/** @hime5 fumx.test.als-to-fumx.set Live Set with a tempo change, a meter change and out-of-order locators, so every kind of song structure is converted. */
 const SET: SetSpec = {
   tracks: [KEYS, BASS],
   tempo: [
@@ -102,17 +80,12 @@ const SET: SetSpec = {
   ],
 };
 
-/**
- * Live 8 and Live 9 files and their note counts, to check that sets saved by older versions still
- * convert.
- * @hime5 fumx.test.als-to-fumx.older
- */
+/** @hime5 fumx.test.als-to-fumx.older Live 8 and Live 9 files and their note counts, to check that sets saved by older versions still convert. */
 const OLDER = [
   { file: "live8/live8-patch-markers-auto.als", notes: 1901 },
   { file: "live9/live9-patch-markers-noauto.als", notes: 1191 },
 ];
 
-/** Converts an older Live Set and checks that it reproduces the expected number of notes. */
 const olderSet = Effect.fn("olderSet")(function* olderSet(file: string, notes: number) {
   const bytes = yield* fixtureBytes(`${DAWTOOL}${file}`);
   const converted = yield* convertLiveSetFile({ bytes, title: "dawtool", path: PATH });
@@ -123,10 +96,7 @@ const olderSet = Effect.fn("olderSet")(function* olderSet(file: string, notes: n
   }).toStrictEqual({ matches: true, notes });
 });
 
-/**
- * Volume, pan, send and volume automation for the keys track, to check the mixer is converted.
- * @hime5 fumx.test.als-to-fumx.mix
- */
+/** @hime5 fumx.test.als-to-fumx.mix Volume, pan, send and volume automation for the keys track, to check the mixer is converted. */
 const MIX = {
   volume: 0.5,
   pan: -0.5,
@@ -137,20 +107,14 @@ const MIX = {
   ],
 };
 
-/**
- * Bus, track and automation lines the converted mixer settings must produce.
- * @hime5 fumx.test.als-to-fumx.mixed-lines
- */
+/** @hime5 fumx.test.als-to-fumx.mixed-lines Bus, track and automation lines the converted mixer settings must produce. */
 const MIXED_LINES = [
   "bus a-gated-verb-send",
   "track keys instrument acoustic-grand-piano volume -6dB pan -50% send a-gated-verb-send +25%",
   "  automate keys.volume -6dB -> 0dB over 1bar",
 ];
 
-/**
- * Checks that a set with mixer settings converts to the expected bus, track and automation lines.
- * @hime5 fumx.test.als-to-fumx.mixed-set
- */
+/** @hime5 fumx.test.als-to-fumx.mixed-set Checks that a set with mixer settings converts to the expected bus, track and automation lines. */
 const mixedSet = Effect.gen(function* mixedSet() {
   const template = yield* fixtureBytes(LIVE_ELEVEN_TEMPLATE);
   const bytes = yield* liveElevenSet(template, { ...SET, tracks: [{ ...KEYS, mix: MIX }, BASS] });

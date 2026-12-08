@@ -5,32 +5,21 @@ import { lsRefsRequest, parseLsRefs } from "./index.ts";
 import { decodePackets, encodePackets } from "./pkt-line.ts";
 import type { Packet } from "./pkt-line.ts";
 
-/**
- * Turns test text into the bytes the pkt-line reader takes.
- * @hime5 fu4.test.git-protocol.encoder
- */
+/** @hime5 fu4.test.git-protocol.encoder Turns test text into the bytes the pkt-line reader takes. */
 const encoder = new TextEncoder();
 
-/**
- * Turns encoded packets back into text for comparison.
- * @hime5 fu4.test.git-protocol.decoder
- */
+/** @hime5 fu4.test.git-protocol.decoder Turns encoded packets back into text for comparison. */
 const decoder = new TextDecoder();
 
-/**
- * Sample ls-refs response with a HEAD, a branch and a peeled tag, ending in a flush packet.
- * @hime5 fu4.test.git-protocol.ls-refs-response
- */
+/** @hime5 fu4.test.git-protocol.ls-refs-response Sample ls-refs response with a HEAD, a branch and a peeled tag, ending in a flush packet. */
 const LS_REFS = `0032ac7cfa9fb7b5d6c417847e49e375aae20819a06f HEAD
 003dac7cfa9fb7b5d6c417847e49e375aae20819a06f refs/heads/main
 006a1accca34bff60347d96faaf713d328ca1250d37b refs/tags/v1 peeled:3fdd4fca8fc76b254cefefca92381c41b28d1f0d
 0000`;
 
-/** Reads pkt-line packets from text. */
 const decodedText = (text: string): Result.Result<readonly Packet[], string> =>
   decodePackets(encoder.encode(text));
 
-/** Tells whether text is rejected as malformed pkt-line input. */
 const fails = (text: string): boolean => Result.isFailure(decodedText(text));
 
 test("encodes data, delimiter and flush packets", () => {

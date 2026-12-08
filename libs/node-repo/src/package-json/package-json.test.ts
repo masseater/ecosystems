@@ -3,10 +3,6 @@ import { Option, Schema } from "effect";
 
 import { PackageJsonSchema } from "./package-json.ts";
 
-/**
- * Decodes an unknown value against the manifest schema without failing, so each case can check
- * whether a manifest is accepted.
- */
 const decode = Schema.decodeUnknownOption(PackageJsonSchema);
 
 describe("PackageJson", () => {

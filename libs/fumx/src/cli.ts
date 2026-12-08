@@ -7,19 +7,13 @@ import { languageServerCommand } from "./language-server.ts";
 import { lintCommand } from "./lint-command.ts";
 import { reportCommand } from "./song-report-command.ts";
 
-/**
- * Root command line that groups linting, reporting, conversion and the language server.
- * @hime5 fumx.cli.root-command
- */
+/** @hime5 fumx.cli.root-command Root command line that groups linting, reporting, conversion and the language server. */
 const command = Command.make("fumx").pipe(
   Command.withDescription(manifest.description),
   Command.withSubcommands([lintCommand, reportCommand, convertCommand, languageServerCommand]),
 );
 
-/**
- * Entry point of the executable that runs the root command with the Node runtime.
- * @internal
- */
+/** @internal */
 export const runCli = (): void => {
   command.pipe(Command.run({ version: manifest.version }), runMain("fumx"));
 };

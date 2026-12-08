@@ -18,31 +18,19 @@ import {
   namedWhere,
 } from "./nodes.ts";
 
-/** One step into a YAML document: a mapping key or a sequence index. */
 export type Component = number | string;
 
-/** Steps leading from a document's top node down to the node a finding points at. */
 export type Route = readonly Component[];
 
-/**
- * Width of the quote mark removed from each end of a quoted key.
- * @hime5 fu4.yamlpath-query.quote-width
- */
+/** @hime5 fu4.yamlpath-query.quote-width Width of the quote mark removed from each end of a quoted key. */
 const QUOTE_WIDTH = 1;
 
-/**
- * Offset past the asterisk that starts an alias, where its anchor name begins.
- * @hime5 fu4.yamlpath-query.name-start
- */
+/** @hime5 fu4.yamlpath-query.name-start Offset past the asterisk that starts an alias, where its anchor name begins. */
 const NAME_START = 1;
 
-/**
- * Index of the child checked for an alias or anchor in front of a node.
- * @hime5 fu4.yamlpath-query.first
- */
+/** @hime5 fu4.yamlpath-query.first Index of the child checked for an alias or anchor in front of a node. */
 const FIRST = 0;
 
-/** Finds the node an alias refers to, failing on an anchor that is not defined before it. */
 const resolved = (
   document: Document,
   alias: SyntaxNode,
@@ -53,7 +41,6 @@ const resolved = (
     () => `unknown alias: ${alias.text}`,
   );
 
-/** Reads a mapping key as written, without its quotes. */
 const keyText = (key: SyntaxNode): string =>
   Option.match(namedWhere(isContent)(key), {
     onNone: () => key.text,
@@ -65,7 +52,6 @@ const keyText = (key: SyntaxNode): string =>
     },
   });
 
-/** Gets the key node of a mapping entry, whether block pair or flow node. */
 const keyOf = (child: SyntaxNode): Option.Option<SyntaxNode> => {
   if (isPair(child)) {
     return fieldOf("key")(child);
@@ -76,7 +62,6 @@ const keyOf = (child: SyntaxNode): Option.Option<SyntaxNode> => {
   return Option.none();
 };
 
-/** Steps into the value under a key of a mapping, failing when the key is absent. */
 const descendMapping = (node: SyntaxNode, expected: string): Result.Result<SyntaxNode, string> =>
   pipe(
     node.namedChildren,
@@ -85,13 +70,9 @@ const descendMapping = (node: SyntaxNode, expected: string): Result.Result<Synta
     Result.fromOption(() => `mapping has no key \`${expected}\``),
   );
 
-/**
- * Syntax node kinds that stand for entries of a block or flow sequence.
- * @hime5 fu4.yamlpath-query.sequence-items
- */
+/** @hime5 fu4.yamlpath-query.sequence-items Syntax node kinds that stand for entries of a block or flow sequence. */
 const ITEMS = new Set(["block_sequence_item", "flow_node", "flow_pair"]);
 
-/** Lists the entries of a sequence, unwrapping block items to their content. */
 export const flattenSequence = (node: SyntaxNode): Result.Result<readonly SyntaxNode[], string> =>
   Result.all(
     pipe(
@@ -109,7 +90,6 @@ export const flattenSequence = (node: SyntaxNode): Result.Result<readonly Syntax
     ),
   );
 
-/** Steps into the entry at an index of a sequence, failing past its end. */
 const descendSequence = (node: SyntaxNode, index: number): Result.Result<SyntaxNode, string> =>
   Result.flatMap(flattenSequence(node), (items) =>
     pipe(
@@ -126,7 +106,6 @@ const descendSequence = (node: SyntaxNode, index: number): Result.Result<SyntaxN
     ),
   );
 
-/** Gets a node's content child, skipping anchors and comments and following aliases. */
 const firstContent = (document: Document, node: SyntaxNode): Result.Result<SyntaxNode, string> => {
   const child = namedWhere(isContent)(node);
   if (Option.isNone(child)) {
@@ -138,7 +117,6 @@ const firstContent = (document: Document, node: SyntaxNode): Result.Result<Synta
   return Result.succeed(child.value);
 };
 
-/** Takes one step down by key into a mapping or by index into a sequence. */
 const step = (child: SyntaxNode, component: Component): Result.Result<SyntaxNode, string> => {
   if (isMapping(child) && Predicate.isString(component)) {
     return descendMapping(child, component);
@@ -149,13 +127,11 @@ const step = (child: SyntaxNode, component: Component): Result.Result<SyntaxNode
   return Result.fail(`unexpected node: \`${child.type}\``);
 };
 
-/** Moves from a node to its child named by one route step. */
 export const descend =
   (document: Document) =>
   (node: SyntaxNode, component: Component): Result.Result<SyntaxNode, string> =>
     Result.flatMap(firstContent(document, node), (child) => step(child, component));
 
-/** Follows a whole route from the document top to the node it names. */
 export const walk =
   (document: Document) =>
   (route: Route): Result.Result<SyntaxNode, string> => {
@@ -169,7 +145,6 @@ export const walk =
     return focus;
   };
 
-/** Replaces an aliased node with what the alias points at and an anchored one with its content. */
 export const resolveTarget =
   (document: Document) =>
   (node: SyntaxNode): Result.Result<SyntaxNode, string> => {

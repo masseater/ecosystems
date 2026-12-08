@@ -11,22 +11,12 @@ import { annotated, hidden, primary, withKeys } from "#/presets/audit-workflows/
 import { jobConditions } from "#/presets/audit-workflows/workflow-steps.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
-/**
- * Identifier and summary of the audit for if conditions that are always true.
- * @hime5 fu4.unsound-condition.meta
- */
+/** @hime5 fu4.unsound-condition.meta Identifier and summary of the audit for if conditions that are always true. */
 const meta = { ident: "unsound-condition", desc: "unsound conditional expression" } as const;
 
-/**
- * Offset in a condition where the expression template is looked for.
- * @hime5 fu4.unsound-condition.start
- */
+/** @hime5 fu4.unsound-condition.start Offset in a condition where the expression template is looked for. */
 const START = 0;
 
-/**
- * Tells whether a condition has text outside its template, which makes it a non-empty string and so
- * always true.
- */
 const isUnsound = (condition: If): boolean =>
   condition.type === "expr" &&
   Option.exists(
@@ -34,7 +24,6 @@ const isUnsound = (condition: If): boolean =>
     (found) => condition.raw.length > found.expr.raw.length,
   );
 
-/** Reports every unsound condition given. */
 const process = (conditions: readonly (readonly [If, SymbolicLocation])[]): Drafts =>
   pipe(
     conditions,
@@ -50,11 +39,7 @@ const process = (conditions: readonly (readonly [If, SymbolicLocation])[]): Draf
     ),
   );
 
-/**
- * Audit that flags job, step and action conditions mixing a template with other text, which always
- * pass.
- * @hime5 fu4.unsound-condition.audit
- */
+/** @hime5 fu4.unsound-condition.audit Audit that flags job, step and action conditions mixing a template with other text, which always pass. */
 export const unsoundCondition: Audit = {
   ...meta,
   normalJob: (job) => process(jobConditions(job)),

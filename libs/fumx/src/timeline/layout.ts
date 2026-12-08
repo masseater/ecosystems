@@ -6,44 +6,24 @@ import { TICKS_PER_WHOLE, fractionOf } from "#/ticks.ts";
 import type { Meter, TempoChange, Text, Timeline } from "./events.ts";
 import { bpmOf, microsecondsOf } from "./tempo-units.ts";
 
-/**
- * Zero, used as the start of the first bar and the fewest decimals tried for a tempo.
- * @hime5 fumx.layout.none
- */
+/** @hime5 fumx.layout.none Zero, used as the start of the first bar and the fewest decimals tried for a tempo. */
 const NONE = 0;
 
-/**
- * Step to the following tempo point within a bar.
- * @hime5 fumx.layout.next
- */
+/** @hime5 fumx.layout.next Step to the following tempo point within a bar. */
 const NEXT = 1;
 
-/**
- * Beat count and beat unit of the default 4/4 meter.
- * @hime5 fumx.layout.quarter
- */
+/** @hime5 fumx.layout.quarter Beat count and beat unit of the default 4/4 meter. */
 const QUARTER = 4;
 
-/**
- * Meter assumed before the song sets one, 4/4 as in standard MIDI.
- * @hime5 fumx.layout.default-meter
- */
+/** @hime5 fumx.layout.default-meter Meter assumed before the song sets one, 4/4 as in standard MIDI. */
 const DEFAULT_METER = { numerator: QUARTER, denominator: QUARTER };
 
-/**
- * Tempo assumed before the song sets one, 120 bpm as in standard MIDI.
- * @hime5 fumx.layout.default-microseconds
- */
+/** @hime5 fumx.layout.default-microseconds Tempo assumed before the song sets one, 120 bpm as in standard MIDI. */
 const DEFAULT_MICROSECONDS = 500_000;
 
-/**
- * Most decimals tried when writing a tempo as the shortest bpm that converts back to the same MIDI
- * value.
- * @hime5 fumx.layout.max-decimals
- */
+/** @hime5 fumx.layout.max-decimals Most decimals tried when writing a tempo as the shortest bpm that converts back to the same MIDI value. */
 const MAX_DECIMALS = 9;
 
-/** A stretch of a bar at one tempo or one ramp, with its offset and length in the bar. */
 export interface LaidTempo {
   readonly offset: number;
   readonly length: number;
@@ -51,29 +31,24 @@ export interface LaidTempo {
   readonly target: Option.Option<number>;
 }
 
-/** A stretch of the song given by its start tick and length. */
 export interface Span {
   readonly start: number;
   readonly length: number;
 }
 
-/** One bar of the written song with its meter text, tempo steps and markers. */
 export interface LaidBar extends Span {
   readonly meter: string;
   readonly tempo: readonly LaidTempo[];
   readonly marks: readonly string[];
 }
 
-/** A meter's beat count and beat unit. */
 interface Signature {
   readonly numerator: number;
   readonly denominator: number;
 }
 
-/** Tick where a stretch of the song ends. */
 export const endOfSpan: From<Span, number> = (span) => span.start + span.length;
 
-/** Finds the last timed item at or before a tick, the one in effect there. */
 const latestAt =
   (tick: number) =>
   <Item extends { readonly tick: number }>(items: readonly Item[]): Option.Option<Item> =>
@@ -83,14 +58,9 @@ const latestAt =
       Arr.last,
     );
 
-/** Length in ticks of a full bar in a meter. */
 const lengthOf: From<Signature, number> = (signature) =>
   (TICKS_PER_WHOLE * signature.numerator) / signature.denominator;
 
-/**
- * Writes a bar's meter as beats over unit, or as a plain length when a meter change cuts the bar
- * short.
- */
 const meterText =
   (signature: Signature): From<number, string> =>
   (length) => {
@@ -101,14 +71,12 @@ const meterText =
     return fractionOf(length);
   };
 
-/** A tempo change gliding to a target tempo until the next change. */
 interface Ramp {
   readonly start: TempoChange;
   readonly end: number;
   readonly target: number;
 }
 
-/** Finds the ramp in progress at a tick, if any. */
 const rampAt =
   (tempos: readonly TempoChange[]): From<number, Option.Option<Ramp>> =>
   (tick) =>
@@ -127,7 +95,6 @@ const rampAt =
       ),
     );
 
-/** Tempo at a tick within a ramp, interpolated linearly in beats per minute. */
 const interpolated =
   (ramp: Ramp): From<number, number> =>
   (tick) => {
@@ -137,7 +104,6 @@ const interpolated =
     return microsecondsOf(from + (to - from) * share);
   };
 
-/** Tempo a ramp in progress at one tick reaches at another, if a ramp is in progress. */
 const rampedAt =
   (tempos: readonly TempoChange[]) =>
   (tick: number, at: number): Option.Option<number> =>
@@ -146,7 +112,6 @@ const rampedAt =
       Option.map((ramp) => interpolated(ramp)(at)),
     );
 
-/** Tempo set by the last change at or before a tick, or the MIDI default before any. */
 const steadyAt =
   (tempos: readonly TempoChange[]): From<number, number> =>
   (tick) =>
@@ -158,13 +123,11 @@ const steadyAt =
       }),
     );
 
-/** Tempo actually in effect at a tick, accounting for a ramp in progress. */
 const tempoAt =
   (tempos: readonly TempoChange[]): From<number, number> =>
   (tick) =>
     Option.getOrElse(rampedAt(tempos)(tick, tick), () => steadyAt(tempos)(tick));
 
-/** Splits a bar at each tempo change inside it into steps with their tempo and ramp target. */
 const tempoStepsOf =
   (tempos: readonly TempoChange[]): From<Span, readonly LaidTempo[]> =>
   (bar) => {
@@ -192,7 +155,6 @@ const tempoStepsOf =
     );
   };
 
-/** Marker texts that fall inside a bar. */
 const marksOf =
   (markers: readonly Text[]): From<Span, readonly string[]> =>
   (bar) =>
@@ -202,7 +164,6 @@ const marksOf =
       Arr.map((marker) => marker.text),
     );
 
-/** The bar starting at a tick, cut short where the next meter change begins. */
 const spanAt =
   (meters: readonly Meter[]): From<number, Span & { readonly signature: Signature }> =>
   (start) => {
@@ -215,10 +176,6 @@ const spanAt =
     return { start, length: end - start, signature };
   };
 
-/**
- * Cuts a timeline into bars following its meter changes, with each bar's tempo and markers, up to
- * the song's end.
- */
 export const barsOf: From<Timeline, readonly LaidBar[]> = (timeline) =>
   Arr.unfold({ start: NONE, first: true }, (cursor) => {
     if (!cursor.first && cursor.start >= timeline.end) {
@@ -235,7 +192,6 @@ export const barsOf: From<Timeline, readonly LaidBar[]> = (timeline) =>
     return Option.some([bar, { start: endOfSpan(span), first: false }] as const);
   });
 
-/** Writes a MIDI tempo as the shortest bpm number that converts back to exactly the same value. */
 export const bpmText: From<number, string> = (microseconds) => {
   const exact = bpmOf(microseconds);
   const text = pipe(

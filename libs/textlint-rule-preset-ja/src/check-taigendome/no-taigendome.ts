@@ -7,164 +7,89 @@ import type { Range } from "#/lib/index.ts";
 import { tokenize } from "#/morphemes/index.ts";
 import type { Morpheme } from "#/morphemes/index.ts";
 
-/**
- * Recognizes a Japanese comma, which splits a sentence into clauses.
- * @hime5 textlint-rule-preset-ja.no-taigendome.comma
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.comma Recognizes a Japanese comma, which splits a sentence into clauses. */
 const COMMA = /[、，]/u;
 
-/**
- * Finds a parenthesized aside, whose text is not a clause of its own.
- * @hime5 textlint-rule-preset-ja.no-taigendome.parentheses
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.parentheses Finds a parenthesized aside, whose text is not a clause of its own. */
 const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
 
-/**
- * Finds the destination of a Markdown link, which is not prose.
- * @hime5 textlint-rule-preset-ja.no-taigendome.link-destination
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.link-destination Finds the destination of a Markdown link, which is not prose. */
 const LINK_DESTINATION = /\]\((?:<[^<>]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\)|$)/gu;
 
-/**
- * Node type of a footnote definition, whose text is a citation.
- * @hime5 textlint-rule-preset-ja.no-taigendome.footnote-definition-type
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-definition-type Node type of a footnote definition, whose text is a citation. */
 const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
 
-/**
- * Finds a footnote reference, which is not prose.
- * @hime5 textlint-rule-preset-ja.no-taigendome.footnote-reference
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-reference Finds a footnote reference, which is not prose. */
 const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
 
-/**
- * Finds quoted titles and speech, whose wording belongs to someone else.
- * @hime5 textlint-rule-preset-ja.no-taigendome.quoted
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.quoted Finds quoted titles and speech, whose wording belongs to someone else. */
 const QUOTED = /『[^』]*』|「[^」]*」/gu;
 
-/**
- * Noun that stands in for a quotation while a sentence is analyzed.
- * @hime5 textlint-rule-preset-ja.no-taigendome.quoted-standin
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.quoted-standin Noun that stands in for a quotation while a sentence is analyzed. */
 const QUOTED_STANDIN = "『作品』";
 
-/**
- * Finds punctuation and markup at the end of a clause, which is not its last word.
- * @hime5 textlint-rule-preset-ja.no-taigendome.trailing-symbols
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.trailing-symbols Finds punctuation and markup at the end of a clause, which is not its last word. */
 const TRAILING_SYMBOLS = /[\s。．.！!？?」』\]】:：*_`~"'〜…-]+$/u;
 
-/**
- * Recognizes a clause that ends with a comma and so goes on.
- * @hime5 textlint-rule-preset-ja.no-taigendome.continued
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.continued Recognizes a clause that ends with a comma and so goes on. */
 const CONTINUED = /[、，]$/u;
 
-/**
- * Reads the part of a sentence before its first comma.
- * @hime5 textlint-rule-preset-ja.no-taigendome.first-lead
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.first-lead Reads the part of a sentence before its first comma. */
 const FIRST_LEAD = /^(?<lead>[^、，]*)[、，]/u;
 
-/**
- * Recognizes slides written in JSX, where the topic-comma check also applies.
- * @hime5 textlint-rule-preset-ja.no-taigendome.jsx-file
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.jsx-file Recognizes slides written in JSX, where the topic-comma check also applies. */
 const JSX_FILE = /\.[jt]sx?$/u;
 
-/**
- * Index of the last capture group of a match.
- * @hime5 textlint-rule-preset-ja.no-taigendome.last
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.last Index of the last capture group of a match. */
 const LAST = -1;
 
-/**
- * Index meaning no token was found.
- * @hime5 textlint-rule-preset-ja.no-taigendome.not-found
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.not-found Index meaning no token was found. */
 const NOT_FOUND = -1;
 
-/**
- * A clause is judged by its last word.
- * @hime5 textlint-rule-preset-ja.no-taigendome.last-token-count
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.last-token-count A clause is judged by its last word. */
 const LAST_TOKEN_COUNT = 1;
 
-/**
- * Offset of a finding at the start of a sentence.
- * @hime5 textlint-rule-preset-ja.no-taigendome.no-offset
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.no-offset Offset of a finding at the start of a sentence. */
 const NO_OFFSET = 0;
 
-/**
- * A topic lead needs at least one noun before its particle.
- * @hime5 textlint-rule-preset-ja.no-taigendome.min-nouns
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.min-nouns A topic lead needs at least one noun before its particle. */
 const MIN_NOUNS = 1;
 
-/**
- * Part of speech of nouns.
- * @hime5 textlint-rule-preset-ja.no-taigendome.noun
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.noun Part of speech of nouns. */
 const NOUN = "名詞";
 
-/**
- * Part of speech of particles such as は that mark a topic.
- * @hime5 textlint-rule-preset-ja.no-taigendome.topic-particle
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.topic-particle Part of speech of particles such as は that mark a topic. */
 const TOPIC_PARTICLE = "係助詞";
 
-/**
- * Noun subtype that cannot stand alone, such as こと, which does not end a clause as a noun.
- * @hime5 textlint-rule-preset-ja.no-taigendome.dependent
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.dependent Noun subtype that cannot stand alone, such as こと, which does not end a clause as a noun. */
 const DEPENDENT = "非自立";
 
-/**
- * Noun subtype that is the stem of an auxiliary verb, which does not end a clause as a noun.
- * @hime5 textlint-rule-preset-ja.no-taigendome.auxiliary-stem
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.auxiliary-stem Noun subtype that is the stem of an auxiliary verb, which does not end a clause as a noun. */
 const AUXILIARY_STEM = "助動詞語幹";
 
-/**
- * Node types whose text quotes someone else and is left alone.
- * @hime5 textlint-rule-preset-ja.no-taigendome.quoted-by
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.quoted-by Node types whose text quotes someone else and is left alone. */
 const QUOTED_BY = new Set([FOOTNOTE_DEFINITION_TYPE, "BlockQuote"]);
 
-/**
- * Asks for a sentence with a subject and predicate instead of comma-separated clauses ending in
- * nouns.
- * @hime5 textlint-rule-preset-ja.no-taigendome.taigendome-message
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.taigendome-message Asks for a sentence with a subject and predicate instead of comma-separated clauses ending in nouns. */
 const TAIGENDOME_MESSAGE =
   "読点で区切って名詞で終える「〜、〜(体言止め)」の形です。主語と述語のある文に書き直してください。";
 
-/**
- * Asks to drop the comma right after a short topic.
- * @hime5 textlint-rule-preset-ja.no-taigendome.topic-message
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.topic-message Asks to drop the comma right after a short topic. */
 const TOPIC_MESSAGE =
   "短い主題の直後で読点を打つ変な区切りです。読点を外してください。たとえば「人は、」「OSSでは、」がこれに当たります。";
 
-/** One word as the tokenizer reads it. */
 type Token = Morpheme;
 
-/** A message about a stretch of text. */
 type Finding = Readonly<{ message: string; range: Range }>;
 
-/** A message with the test that decides whether a sentence earns it. */
 type Check = Readonly<{ message: string; test: (sentence: string) => Effect.Effect<boolean> }>;
 
-/** Splits a text into words, leaving out symbols. */
 const contentTokens = (text: string): Effect.Effect<readonly Token[]> =>
   pipe(
     Effect.promise(() => tokenize(text)),
     Effect.map(Arr.filter((token) => token.pos !== "記号")),
   );
 
-/** Tells whether a clause is comma-separated and ends in a plain noun. */
 const isTaigendome = (text: string): Effect.Effect<boolean> => {
   const trimmed = Str.replace(TRAILING_SYMBOLS, "")(text);
   if (!COMMA.test(trimmed) || CONTINUED.test(trimmed)) {
@@ -186,7 +111,6 @@ const isTaigendome = (text: string): Effect.Effect<boolean> => {
   );
 };
 
-/** Splits a sentence into clauses after removing references, links and quotations. */
 const clauses = (sentence: string): readonly string[] => {
   const text = pipe(
     sentence,
@@ -200,17 +124,14 @@ const clauses = (sentence: string): readonly string[] => {
   ];
 };
 
-/** Tells whether any clause of a sentence ends in a noun after a comma. */
 const containsTaigendome = (sentence: string): Effect.Effect<boolean> =>
   pipe(
     Effect.forEach(clauses(sentence), isTaigendome, { concurrency: "unbounded" }),
     Effect.map(Arr.contains(true)),
   );
 
-/** Reads the captured lead of a match. */
 const leadOf = (match: RegExpExecArray): string => match.at(LAST) ?? "";
 
-/** Reads the part of a sentence before its first comma. */
 const firstLead = (sentence: string): string => {
   const match = FIRST_LEAD.exec(Str.trimStart(sentence));
   if (match === null) {
@@ -219,7 +140,6 @@ const firstLead = (sentence: string): string => {
   return leadOf(match);
 };
 
-/** Tells whether words are nouns followed by a topic particle, such as 人は. */
 const isNounWithTopicParticle = (tokens: readonly Readonly<Token>[]): boolean => {
   const nounCount = pipe(
     Arr.findFirstIndex(tokens, (token) => token.pos !== NOUN),
@@ -239,22 +159,17 @@ const isNounWithTopicParticle = (tokens: readonly Readonly<Token>[]): boolean =>
   );
 };
 
-/** Tells whether a sentence opens with a short topic followed by a comma. */
 const isShortTopicLead = (sentence: string): Effect.Effect<boolean> => {
   const unquoted = Str.replaceAll(QUOTED, QUOTED_STANDIN)(sentence);
   return Effect.map(contentTokens(firstLead(unquoted)), isNounWithTopicParticle);
 };
 
-/**
- * Checks of the rule, with whether each applies only to slides.
- * @hime5 textlint-rule-preset-ja.no-taigendome.checks
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.checks Checks of the rule, with whether each applies only to slides. */
 const CHECKS = [
   { message: TAIGENDOME_MESSAGE, test: containsTaigendome, slideOnly: false },
   { message: TOPIC_MESSAGE, test: isShortTopicLead, slideOnly: true },
 ] as const;
 
-/** Keeps the sentence ranges a check flagged. */
 const matchedRanges = (ranges: readonly Range[], results: readonly boolean[]): readonly Range[] =>
   pipe(
     Arr.zip(ranges, results),
@@ -262,7 +177,6 @@ const matchedRanges = (ranges: readonly Range[], results: readonly boolean[]): r
     Arr.map(([range]) => range),
   );
 
-/** Runs one check on every sentence and reports the ones it flags. */
 const findingsOf =
   (text: string, ranges: readonly Range[]) =>
   ({ message, test }: Check): Effect.Effect<readonly Finding[]> => {
@@ -277,7 +191,6 @@ const findingsOf =
     );
   };
 
-/** Runs every check on every sentence of a text. */
 const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonly Finding[]> => {
   const perCheck = findingsOf(text, sentenceRanges(text));
   return pipe(
@@ -286,18 +199,13 @@ const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonl
   );
 };
 
-/** Tells whether a node sits in a quotation or footnote. */
 const isCitation = (node: TxtNode): boolean =>
   pipe(
     Option.fromNullishOr(node.parent),
     Option.exists((parent: TxtNode) => QUOTED_BY.has(parent.type) || isCitation(parent)),
   );
 
-/**
- * Rule that flags clauses ending in bare nouns after commas, which read as notes rather than
- * sentences.
- * @hime5 textlint-rule-preset-ja.no-taigendome.rule
- */
+/** @hime5 textlint-rule-preset-ja.no-taigendome.rule Rule that flags clauses ending in bare nouns after commas, which read as notes rather than sentences. */
 export const noTaigendome: TextlintRuleModule = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   const inJsx = JSX_FILE.test(context.getFilePath() ?? "");

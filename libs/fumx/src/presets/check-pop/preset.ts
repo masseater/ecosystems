@@ -9,21 +9,13 @@ import { outOfKey } from "./out-of-key.ts";
 import { partRange } from "./part-range.ts";
 import type { Ranges } from "./part-range.ts";
 
-/**
- * Settings of the pop preset: part ranges, the largest melodic leap, and the shortest breath
- * between phrases.
- */
 export interface PopOptions {
   readonly ranges?: Ranges;
   readonly maxLeap?: number;
   readonly breathSeconds?: number;
 }
 
-/**
- * Song lint rules for pop writing: notes outside the key, parts beyond their range, wide melody
- * leaps and missing breaths.
- * @hime5 fumx.check-pop.plugin
- */
+/** @hime5 fumx.check-pop.plugin Song lint rules for pop writing: notes outside the key, parts beyond their range, wide melody leaps and missing breaths. */
 export const popPlugin: Plugin = definePlugin({
   rules: {
     "out-of-key": outOfKey,
@@ -33,10 +25,6 @@ export const popPlugin: Plugin = definePlugin({
   },
 });
 
-/**
- * Makes a warning rule entry, passing a setting under the given option key only when the user gave
- * one.
- */
 const warnWith =
   (key: string) =>
   (value: unknown): RuleEntry =>
@@ -48,7 +36,6 @@ const warnWith =
       }),
     );
 
-/** Lint config that turns on every pop rule as a warning with the given settings. */
 export const pop = (options: PopOptions = {}): LintConfig => ({
   plugins: { pop: popPlugin },
   rules: {

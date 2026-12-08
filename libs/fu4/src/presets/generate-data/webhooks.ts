@@ -8,47 +8,26 @@ import { bodyRows, parseHtml, parseMarkdown, sections, tablesOf } from "./markdo
 import type { Section } from "./markdown.ts";
 import { EVENTS } from "./sources.ts";
 
-/**
- * Heading of the docs section that comes before the event sections on the events page.
- * @hime5 fu4.generate-data.webhooks.introduction-heading
- */
+/** @hime5 fu4.generate-data.webhooks.introduction-heading Heading of the docs section that comes before the event sections on the events page. */
 const INTRODUCTION = "About events that trigger workflows";
 
-/**
- * Heading level at which each workflow trigger event is documented.
- * @hime5 fu4.generate-data.webhooks.event-depth
- */
+/** @hime5 fu4.generate-data.webhooks.event-depth Heading level at which each workflow trigger event is documented. */
 const EVENT_DEPTH = 2;
 
-/**
- * Cell text the docs use for an event whose activity types are user-defined.
- * @hime5 fu4.generate-data.webhooks.custom-cell
- */
+/** @hime5 fu4.generate-data.webhooks.custom-cell Cell text the docs use for an event whose activity types are user-defined. */
 const CUSTOM = "Custom";
 
-/**
- * Cell text the docs use for an event that has no activity types.
- * @hime5 fu4.generate-data.webhooks.not-applicable-cell
- */
+/** @hime5 fu4.generate-data.webhooks.not-applicable-cell Cell text the docs use for an event that has no activity types. */
 const NOT_APPLICABLE = "Not applicable";
 
-/**
- * Position of the activity types column in an event's table.
- * @hime5 fu4.generate-data.webhooks.activity-column
- */
+/** @hime5 fu4.generate-data.webhooks.activity-column Position of the activity types column in an event's table. */
 const ACTIVITY_COLUMN = 1;
 
-/**
- * Number of sections at the start of the events page that describe triggers in general rather than
- * one event.
- * @hime5 fu4.generate-data.webhooks.introduction-sections
- */
+/** @hime5 fu4.generate-data.webhooks.introduction-sections Number of sections at the start of the events page that describe triggers in general rather than one event. */
 const INTRODUCTION_SECTIONS = 1;
 
-/** Activity types a trigger event accepts under types, or custom when any name is allowed. */
 export type ActivityTypes = readonly string[] | "custom";
 
-/** Reads the activity types cell of an event table into the list of names it allows. */
 const activityTypes = (cell: string): ActivityTypes => {
   if (cell === CUSTOM) {
     return "custom";
@@ -60,7 +39,6 @@ const activityTypes = (cell: string): ActivityTypes => {
   return pipe(Str.split(text, "- "), Arr.map(Str.trim), Arr.filter(Str.isNonEmpty));
 };
 
-/** Reads an event's name and activity types from its docs section, when the section has a table. */
 const eventOf = (section: Section): Option.Option<readonly [string, ActivityTypes]> =>
   pipe(
     Arr.head(tablesOf(section)),
@@ -69,12 +47,7 @@ const eventOf = (section: Section): Option.Option<readonly [string, ActivityType
     Option.map((cell) => [section.title, activityTypes(Str.trim(textOf(cell)))] as const),
   );
 
-/**
- * Generates the trigger events and their activity types from the GitHub docs page on workflow
- * events.
- * @internal
- * @hime5 fu4.generate-data.webhooks.webhooks
- */
+/** @hime5 fu4.generate-data.webhooks.webhooks Generates the trigger events and their activity types from the GitHub docs page on workflow events. @internal */
 export const webhooks: Effect.Effect<
   Record<string, ActivityTypes>,
   GenerateDataError,

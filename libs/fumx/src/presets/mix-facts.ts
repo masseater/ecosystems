@@ -6,76 +6,47 @@ import type { MixerParameter, Song } from "#/index.ts";
 
 import type { MixHabit } from "./mix-habit.ts";
 
-/**
- * Coarseness, in decibels, to which relative track levels are rounded so similar mixes match.
- * @hime5 fumx.mix-facts.decibel-step
- */
+/** @hime5 fumx.mix-facts.decibel-step Coarseness, in decibels, to which relative track levels are rounded so similar mixes match. */
 const DECIBEL_STEP = 3;
 
-/**
- * Number of steps per unit that pan positions are rounded to so similar mixes match.
- * @hime5 fumx.mix-facts.pan-steps
- */
+/** @hime5 fumx.mix-facts.pan-steps Number of steps per unit that pan positions are rounded to so similar mixes match. */
 const PAN_STEPS = 4;
 
-/**
- * Number of steps per unit that send amounts are rounded to so similar mixes match.
- * @hime5 fumx.mix-facts.send-steps
- */
+/** @hime5 fumx.mix-facts.send-steps Number of steps per unit that send amounts are rounded to so similar mixes match. */
 const SEND_STEPS = 10;
 
-/**
- * Line reported when a track has no sounding to point at, and the count of leading bars skipped
- * when finding section starts.
- * @hime5 fumx.mix-facts.first-line
- */
+/** @hime5 fumx.mix-facts.first-line Line reported when a track has no sounding to point at, and the count of leading bars skipped when finding section starts. */
 const FIRST_LINE = 1;
 
-/**
- * Column reported when a track has no sounding to point at.
- * @hime5 fumx.mix-facts.first-column
- */
+/** @hime5 fumx.mix-facts.first-column Column reported when a track has no sounding to point at. */
 const FIRST_COLUMN = 1;
 
-/**
- * Numeric suffix a duplicated track gets, removed so copies share the habits of the original.
- * @hime5 fumx.mix-facts.copy-suffix
- */
+/** @hime5 fumx.mix-facts.copy-suffix Numeric suffix a duplicated track gets, removed so copies share the habits of the original. */
 const COPY = /-\d+$/u;
 
-/** Bar, line and column in the song text where a mix habit is reported. */
 export interface MixPlace {
   readonly bar: number;
   readonly line: number;
   readonly column: number;
 }
 
-/** A mix habit found in a song together with where in the text it is reported. */
 export interface MixFact {
   readonly habit: MixHabit;
   readonly place: MixPlace;
 }
 
-/** One track of a read song with its mixer settings and sends. */
 type Track = Song["tracks"][number];
 
-/** Strips the copy suffix from a track name so duplicated tracks count as one. */
 export const trackKeyOf = (name: string): string => Str.replace(COPY, "")(name);
 
-/** Rounds a value to the nearest fraction of the given number of steps. */
 const stepped =
   (steps: number) =>
   (value: number): number =>
     Math.round(value * steps) / steps;
 
-/** Rounds a level in decibels to the nearest step so small differences do not split habits. */
 const decibelsStepped = (decibels: number): number =>
   Math.round(decibels / DECIBEL_STEP) * DECIBEL_STEP;
 
-/**
- * Finds the first sounding of a track at or after a bar, to report a habit where the reader sees
- * that track.
- */
 export const placeIn =
   (soundings: readonly Sounding[]) =>
   ({ track, bar }: Readonly<{ track: string; bar: number }>): MixPlace =>
@@ -88,7 +59,6 @@ export const placeIn =
       }),
     );
 
-/** Finds the highest track volume of a song, the reference for relative levels. */
 const loudestOf = (tracks: readonly Track[]): number =>
   pipe(
     tracks,
@@ -96,7 +66,6 @@ const loudestOf = (tracks: readonly Track[]): number =>
     Arr.match({ onEmpty: () => Number.NEGATIVE_INFINITY, onNonEmpty: Arr.max(Num.Order) }),
   );
 
-/** Derives the level, pan and send habits of one track relative to the loudest track. */
 const levelHabitsOf =
   (tracks: readonly Track[]) =>
   (track: Track): readonly MixHabit[] => [
@@ -117,7 +86,6 @@ const levelHabitsOf =
     ),
   ];
 
-/** Lists the bars after the first where a section or mark begins. */
 const sectionStartsOf = (song: Song): readonly number[] =>
   pipe(
     song.bars,
@@ -126,19 +94,14 @@ const sectionStartsOf = (song: Song): readonly number[] =>
     Arr.map((bar) => bar.index),
   );
 
-/** One parameter automation of a read song. */
 type Automation = Song["automations"][number];
 
-/**
- * Tells whether an automation changes a mixer parameter, the only automations treated as mix moves.
- */
 const isMove = (
   automation: Automation,
 ): automation is Automation & {
   readonly parameter: MixerParameter;
 } => Arr.contains(MIXER_PARAMETERS, automation.parameter);
 
-/** Tells whether an automation rises or falls. */
 const directionOf = (automation: Automation): "up" | "down" => {
   if (automation.to.value > automation.from.value) {
     return "up";
@@ -146,12 +109,8 @@ const directionOf = (automation: Automation): "up" | "down" => {
   return "down";
 };
 
-/** A move habit with the bar and the automated track it was found at. */
 type Moved = Readonly<{ habit: MixHabit; bar: number; target: string }>;
 
-/**
- * Finds the moves of an automation that end right before or start right after a section boundary.
- */
 const movesOf =
   (starts: readonly number[]) =>
   (automation: Automation): readonly Moved[] => {
@@ -188,10 +147,6 @@ const movesOf =
     ];
   };
 
-/**
- * Collects every mix habit of a song with the place to report it, from track settings and
- * automations.
- */
 export const mixFactsOf =
   (soundings: readonly Sounding[]) =>
   (song: Song): readonly MixFact[] => {

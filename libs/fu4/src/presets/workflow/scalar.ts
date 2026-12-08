@@ -10,23 +10,14 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { isExpressionAssigned } from "./expression-text.ts";
 import type { Sink } from "./sink.ts";
 
-/**
- * Placeholder numeric value for an integer or float given by an expression, and the bound
- * timeout-minutes must exceed.
- * @hime5 fu4.scalar.zero
- */
+/** @hime5 fu4.scalar.zero Placeholder numeric value for an integer or float given by an expression, and the bound timeout-minutes must exceed. */
 const ZERO = 0;
 
-/**
- * YAML tags accepted where a float is expected, since integers and expression strings also qualify.
- * @hime5 fu4.scalar.float-tags
- */
+/** @hime5 fu4.scalar.float-tags YAML tags accepted where a float is expected, since integers and expression strings also qualify. */
 const FLOAT_TAGS = new Set(["!!float", "!!int", "!!str"]);
 
-/** Describes a YAML node by kind and tag for errors about an unexpected value. */
 const nodeShape = (node: YamlNode): string => `${node.kind} node with ${quote(node.tag)} tag`;
 
-/** Blank text at a node's position, standing in for a string that failed to parse. */
 const emptyText = (node: YamlNode): Text => ({
   value: "",
   quoted: false,
@@ -34,9 +25,6 @@ const emptyText = (node: YamlNode): Text => ({
   column: node.column,
 });
 
-/**
- * Verifies that a node is a scalar and, unless allowed, not empty, reporting the problem otherwise.
- */
 export const checkString =
   (sink: Sink) =>
   (node: YamlNode, allowEmpty: boolean): boolean => {
@@ -51,7 +39,6 @@ export const checkString =
     return true;
   };
 
-/** Reads a scalar node as positioned text, yielding blank text after reporting a malformed one. */
 export const parseString =
   (sink: Sink) =>
   (node: YamlNode, allowEmpty: boolean): Text => {
@@ -61,10 +48,6 @@ export const parseString =
     return textOf(node);
   };
 
-/**
- * Reads a string node that must be exactly one expression placeholder, reporting what literal was
- * expected otherwise.
- */
 export const parseExpression =
   (sink: Sink) =>
   (node: YamlNode, expecting: string): Option.Option<Text> => {
@@ -78,10 +61,6 @@ export const parseExpression =
     return Option.some(textOf(node));
   };
 
-/**
- * Reads a string node as an expression only when its whole value is one placeholder, without
- * reporting anything.
- */
 export const mayParseExpression = (node: YamlNode): Option.Option<Text> =>
   pipe(
     Option.liftPredicate(
@@ -91,7 +70,6 @@ export const mayParseExpression = (node: YamlNode): Option.Option<Text> =>
     Option.map(textOf),
   );
 
-/** Reads a boolean literal or an expression string standing for one. */
 export const parseBool =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Bool> => {
@@ -107,17 +85,12 @@ export const parseBool =
     return Option.some({ ...at, value: node.value === "true" });
   };
 
-/** Wraps a parsed expression as a numeric value whose number is unknown until the workflow runs. */
 const fromExpression = (expression: Option.Option<Text>): Option.Option<Int> =>
   pipe(
     expression,
     Option.map((text): Int => ({ value: ZERO, expression: text })),
   );
 
-/**
- * Converts an integer literal with Go's Atoi rules, reporting text it cannot read in actionlint's
- * wording.
- */
 const integerLiteral =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Int> => {
@@ -133,7 +106,6 @@ const integerLiteral =
     return Option.some({ value: parsed });
   };
 
-/** Reads an integer literal or an expression string standing for one. */
 export const parseInteger =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Int> => {
@@ -147,7 +119,6 @@ export const parseInteger =
     return integerLiteral(sink)(node);
   };
 
-/** Reads a float literal with Go's float syntax or an expression string standing for one. */
 export const parseNumber =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Float> => {
@@ -175,7 +146,6 @@ export const parseNumber =
     );
   };
 
-/** Reads timeout-minutes and reports a literal that is not greater than zero. */
 export const parseTimeoutMinutes =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Float> => {

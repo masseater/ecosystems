@@ -18,51 +18,29 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { CONTINUE, SKIP, visit } from "unist-util-visit";
 
-/**
- * Outline level of section headings listed in the page's table of contents.
- * @hime5 intent-book.render-markdown.second-depth
- */
+/** @hime5 intent-book.render-markdown.second-depth Outline level of section headings listed in the page's table of contents. */
 const SECOND_DEPTH = 2;
 
-/**
- * Outline level of subsection headings listed in the page's table of contents.
- * @hime5 intent-book.render-markdown.third-depth
- */
+/** @hime5 intent-book.render-markdown.third-depth Outline level of subsection headings listed in the page's table of contents. */
 const THIRD_DEPTH = 3;
 
-/**
- * Number of tree children removed when a title is taken out or a table is replaced by its wrapper.
- * @hime5 intent-book.render-markdown.one-node
- */
+/** @hime5 intent-book.render-markdown.one-node Number of tree children removed when a title is taken out or a table is replaced by its wrapper. */
 const ONE_NODE = 1;
 
-/** Entry of a page's table of contents, linking to an anchored heading. */
 export interface Heading {
   readonly depth: typeof SECOND_DEPTH | typeof THIRD_DEPTH;
   readonly id: string;
   readonly text: string;
 }
 
-/**
- * Skill document turned into HTML, with its title taken out and its headings collected for
- * navigation.
- */
 export interface RenderedMarkdown {
   readonly tree: Root;
   readonly title: Option.Option<string>;
   readonly headings: readonly Heading[];
 }
 
-/**
- * Maps a relative link in a skill document to its address in the built site, or to nothing when it
- * points outside.
- */
 export type LinkResolver = (href: string) => Option.Option<string>;
 
-/**
- * Alias of the schema error constructor so the failure class can extend it under a lint-friendly
- * name.
- */
 const taggedError = Schema.TaggedError;
 
 export class MarkdownRenderError extends taggedError<
@@ -70,71 +48,36 @@ export class MarkdownRenderError extends taggedError<
   { readonly brand: unique symbol }
 >()("MarkdownRenderError", { reason: Schema.String }) {}
 
-/**
- * Matches a subsection that opens with a severity word, so the page can badge it.
- * @hime5 intent-book.render-markdown.severity
- */
+/** @hime5 intent-book.render-markdown.severity Matches a subsection that opens with a severity word, so the page can badge it. */
 const SEVERITY = /^(?<word>CRITICAL|HIGH|MEDIUM|LOW)\b/u;
 
-/**
- * Matches links that already carry a scheme, are protocol-relative or point to an anchor, which are
- * left unresolved.
- * @hime5 intent-book.render-markdown.scheme
- */
+/** @hime5 intent-book.render-markdown.scheme Matches links that already carry a scheme, are protocol-relative or point to an anchor, which are left unresolved. */
 const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/iu;
 
-/**
- * Matches in-page anchors and protocol-relative links, which stay even without an allowed scheme.
- * @hime5 intent-book.render-markdown.anchor-or-protocol-relative
- */
+/** @hime5 intent-book.render-markdown.anchor-or-protocol-relative Matches in-page anchors and protocol-relative links, which stay even without an allowed scheme. */
 const ANCHOR_OR_PROTOCOL_RELATIVE = /^(?:\/\/|#)/u;
 
-/**
- * Element name of section headings.
- * @hime5 intent-book.render-markdown.second-level
- */
+/** @hime5 intent-book.render-markdown.second-level Element name of section headings. */
 const SECOND_LEVEL = "h2";
 
-/**
- * Element name of subsection headings, also checked for severity words.
- * @hime5 intent-book.render-markdown.third-level
- */
+/** @hime5 intent-book.render-markdown.third-level Element name of subsection headings, also checked for severity words. */
 const THIRD_LEVEL = "h3";
 
-/**
- * Element name of the heading taken out as the page title.
- * @hime5 intent-book.render-markdown.title-level
- */
+/** @hime5 intent-book.render-markdown.title-level Element name of the heading taken out as the page title. */
 const TITLE_LEVEL = "h1";
 
-/**
- * Element name of links rewritten or removed when unsafe.
- * @hime5 intent-book.render-markdown.anchor
- */
+/** @hime5 intent-book.render-markdown.anchor Element name of links rewritten or removed when unsafe. */
 const ANCHOR = "a";
 
-/**
- * Element name of tables that get a scrolling wrapper.
- * @hime5 intent-book.render-markdown.table
- */
+/** @hime5 intent-book.render-markdown.table Element name of tables that get a scrolling wrapper. */
 const TABLE = "table";
 
-/**
- * Link schemes kept in the output; any other scheme, such as javascript, is dropped.
- * @hime5 intent-book.render-markdown.safe-scheme
- */
+/** @hime5 intent-book.render-markdown.safe-scheme Link schemes kept in the output; any other scheme, such as javascript, is dropped. */
 const SAFE_SCHEME = /^(?:https?|mailto):/iu;
 
-/**
- * Class of the wrapper that lets wide tables scroll sideways.
- * @hime5 intent-book.render-markdown.scroll-class
- */
+/** @hime5 intent-book.render-markdown.scroll-class Class of the wrapper that lets wide tables scroll sideways. */
 const SCROLL_CLASS = "table-scroll";
 
-/**
- * Pipeline that parses GitHub-flavored Markdown into HTML with heading ids and highlighted code in
- * light and dark themes.
- */
 const processor = unified()
   .use(remarkParse)
   .use(remarkGfm)
@@ -148,7 +91,6 @@ const processor = unified()
     langs: [],
   });
 
-/** Collects every element of a given tag in a tree. */
 const elementsOf = (tree: Root, tagName: string): readonly Element[] => {
   const found: Element[] = [];
   visit(tree, "element", (node: Element) => {
@@ -159,7 +101,6 @@ const elementsOf = (tree: Root, tagName: string): readonly Element[] => {
   return found;
 };
 
-/** Reads the severity word that opens a heading, if any. */
 const severityOf = (node: Element): Option.Option<string> =>
   pipe(
     textOf(node),
@@ -169,11 +110,9 @@ const severityOf = (node: Element): Option.Option<string> =>
     Option.map(Str.toLowerCase),
   );
 
-/** Reads a string-valued attribute of an element. */
 const stringProperty = (node: Element, key: string): Option.Option<string> =>
   pipe(Option.fromNullishOr(node.properties[key]), Option.filter(Predicate.isString));
 
-/** Marks subsections that start with a severity word so the page can style them. */
 const markSeverity = (tree: Root): void => {
   for (const node of elementsOf(tree, THIRD_LEVEL)) {
     for (const severity of Option.toArray(severityOf(node))) {
@@ -182,7 +121,6 @@ const markSeverity = (tree: Root): void => {
   }
 };
 
-/** Resolves a relative link of an element to its address in the built site. */
 const resolvedHref = (node: Element, resolveLink: LinkResolver): Option.Option<string> =>
   pipe(
     stringProperty(node, "href"),
@@ -190,25 +128,15 @@ const resolvedHref = (node: Element, resolveLink: LinkResolver): Option.Option<s
     Option.flatMap(resolveLink),
   );
 
-/**
- * Path part of a GitHub address that shows a file in the browser.
- * @hime5 intent-book.render-markdown.blob
- */
+/** @hime5 intent-book.render-markdown.blob Path part of a GitHub address that shows a file in the browser. */
 const BLOB = "/blob/HEAD/";
 
-/**
- * Path part of a GitHub address that serves the raw file, used so images load.
- * @hime5 intent-book.render-markdown.raw
- */
+/** @hime5 intent-book.render-markdown.raw Path part of a GitHub address that serves the raw file, used so images load. */
 const RAW = "/raw/HEAD/";
 
-/**
- * Element name of images whose relative sources are rewritten.
- * @hime5 intent-book.render-markdown.image
- */
+/** @hime5 intent-book.render-markdown.image Element name of images whose relative sources are rewritten. */
 const IMAGE = "img";
 
-/** Points relative image sources at the raw files on GitHub. */
 const rewriteImages = (tree: Root, resolveLink: LinkResolver): void => {
   for (const node of elementsOf(tree, IMAGE)) {
     const target = pipe(
@@ -223,7 +151,6 @@ const rewriteImages = (tree: Root, resolveLink: LinkResolver): void => {
   }
 };
 
-/** Points relative links at their pages in the built site or their files on GitHub. */
 const rewriteLinks = (tree: Root, resolveLink: LinkResolver): void => {
   for (const node of elementsOf(tree, ANCHOR)) {
     for (const target of Option.toArray(resolvedHref(node, resolveLink))) {
@@ -232,11 +159,9 @@ const rewriteLinks = (tree: Root, resolveLink: LinkResolver): void => {
   }
 };
 
-/** Tells whether a link uses a scheme that could run code or leave the safe set. */
 const isUnsafeHref = (href: string): boolean =>
   SCHEME.test(href) && !SAFE_SCHEME.test(href) && !ANCHOR_OR_PROTOCOL_RELATIVE.test(href);
 
-/** Strips the target of links whose scheme is not allowed, keeping their text. */
 const dropUnsafeLinks = (tree: Root): void => {
   for (const node of elementsOf(tree, ANCHOR)) {
     const unsafe = pipe(stringProperty(node, "href"), Option.filter(isUnsafeHref));
@@ -250,7 +175,6 @@ const dropUnsafeLinks = (tree: Root): void => {
   }
 };
 
-/** Wraps each table in a focusable container so wide tables scroll instead of overflowing. */
 const wrapTables = (tree: Root): void => {
   visit(tree, "element", (node: Element, position, parent) => {
     const place = Option.all({
@@ -271,11 +195,9 @@ const wrapTables = (tree: Root): void => {
   });
 };
 
-/** Tells whether a top-level node is the document's top heading. */
 const isTitle = (node: RootContent): boolean =>
   node.type === "element" && node.tagName === TITLE_LEVEL;
 
-/** Removes the first top heading from the tree and returns its text as the page title. */
 const takeTitle = (tree: Root): Option.Option<string> =>
   pipe(
     tree.children,
@@ -286,7 +208,6 @@ const takeTitle = (tree: Root): Option.Option<string> =>
     }),
   );
 
-/** Builds a table-of-contents entry for a heading that has an id. */
 const headingOf = (node: Element, depth: Heading["depth"]): Option.Option<Heading> =>
   pipe(
     stringProperty(node, "id"),
@@ -294,7 +215,6 @@ const headingOf = (node: Element, depth: Heading["depth"]): Option.Option<Headin
     Option.map((id) => ({ depth, id, text: textOf(node) })),
   );
 
-/** Collects section and subsection headings for the page's table of contents. */
 const headingsOf = (tree: Root): readonly Heading[] => {
   const found: Heading[] = [];
   visit(tree, "element", (node: Element) => {
@@ -308,9 +228,6 @@ const headingsOf = (tree: Root): readonly Heading[] => {
   return found;
 };
 
-/**
- * Converts a skill document into a safe HTML tree with resolved links, its title and its outline.
- */
 export const renderMarkdown = Effect.fn("renderMarkdown")(function* renderMarkdown(
   input: Readonly<{ body: string; resolveLink: LinkResolver }>,
 ) {

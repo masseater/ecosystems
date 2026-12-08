@@ -8,10 +8,7 @@ import {
   optionalEnv,
 } from "../shared/runner.ts";
 
-/**
- * Environment variables the action exports, mapped to the broker response fields holding them.
- * @hime5 ecosystems.credentials.fields
- */
+/** @hime5 ecosystems.credentials.fields Environment variables the action exports, mapped to the broker response fields holding them. */
 const FIELDS: Readonly<Record<string, string>> = {
   CLAUDE_CODE_OAUTH_TOKEN: "claudeCodeOauthToken",
   CLOUDFLARE_API_TOKEN: "token",
@@ -19,41 +16,24 @@ const FIELDS: Readonly<Record<string, string>> = {
   GITHUB_APP_TOKEN: "githubToken",
 };
 
-/**
- * npm publish token exported only when npm credentials are requested.
- * @hime5 ecosystems.credentials.npm-fields
- */
+/** @hime5 ecosystems.credentials.npm-fields npm publish token exported only when npm credentials are requested. */
 const NPM_FIELDS: Readonly<Record<string, string>> = { NODE_AUTH_TOKEN: "npmToken" };
 
-/**
- * Credential kind that adds the npm token to the exported fields.
- * @hime5 ecosystems.credentials.npm
- */
+/** @hime5 ecosystems.credentials.npm Credential kind that adds the npm token to the exported fields. */
 const NPM = "npm";
 
-/**
- * Delimiter between kinds in the ONLY input and the broker query.
- * @hime5 ecosystems.credentials.separator
- */
+/** @hime5 ecosystems.credentials.separator Delimiter between kinds in the ONLY input and the broker query. */
 const SEPARATOR = ",";
 
-/**
- * Kind count meaning no restriction was requested.
- * @hime5 ecosystems.credentials.none
- */
+/** @hime5 ecosystems.credentials.none Kind count meaning no restriction was requested. */
 const NONE = 0;
 
-/**
- * Shape of a hub secret name that can become an environment variable.
- * @hime5 ecosystems.credentials.secret-name
- */
+/** @hime5 ecosystems.credentials.secret-name Shape of a hub secret name that can become an environment variable. */
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
 
-/** Tells whether a hub entry has a usable name and a non-empty string value. */
 const isSecret = (name: string, value: unknown): value is string =>
   typeof value === "string" && value !== "" && SECRET_NAME.test(name);
 
-/** Keeps a hub entry only when it is a usable secret. */
 const secretEntry = ([name, value]: readonly [string, unknown]): readonly (readonly [
   string,
   string,
@@ -64,7 +44,6 @@ const secretEntry = ([name, value]: readonly [string, unknown]): readonly (reado
   return [[name, value]];
 };
 
-/** Collects the extra secrets the broker returned under its secrets field. */
 const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
   const secrets = field(response, "secrets");
   if (!isRecord(secrets)) {
@@ -73,7 +52,6 @@ const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
   return Object.fromEntries(Object.entries(secrets).flatMap((entry) => secretEntry(entry)));
 };
 
-/** Splits the comma-separated ONLY input into credential kinds. */
 const kindsOf = (only: string | undefined): readonly string[] => {
   if (only === undefined) {
     return [];
@@ -81,7 +59,6 @@ const kindsOf = (only: string | undefined): readonly string[] => {
   return only.split(SEPARATOR).map((kind) => kind.trim());
 };
 
-/** Builds the broker query string that limits the grant to the requested kinds. */
 const queryOf = (kinds: readonly string[]): string => {
   if (kinds.length === NONE) {
     return "";
@@ -89,7 +66,6 @@ const queryOf = (kinds: readonly string[]): string => {
   return `?only=${kinds.join(SEPARATOR)}`;
 };
 
-/** Chooses the fields to export, adding the npm token when npm was requested. */
 const fieldsOf = (kinds: readonly string[]): Readonly<Record<string, string>> => {
   if (kinds.includes(NPM)) {
     return { ...FIELDS, ...NPM_FIELDS };
@@ -97,49 +73,28 @@ const fieldsOf = (kinds: readonly string[]): Readonly<Record<string, string>> =>
   return FIELDS;
 };
 
-/**
- * Credential kinds this run asked for.
- * @hime5 ecosystems.credentials.kinds
- */
+/** @hime5 ecosystems.credentials.kinds Credential kinds this run asked for. */
 const kinds = kindsOf(optionalEnv("ONLY"));
 
-/**
- * Query string sent to the broker for this run.
- * @hime5 ecosystems.credentials.query
- */
+/** @hime5 ecosystems.credentials.query Query string sent to the broker for this run. */
 const query = queryOf(kinds);
 
-/**
- * Fields this run exports to the job environment.
- * @hime5 ecosystems.credentials.fields-requested
- */
+/** @hime5 ecosystems.credentials.fields-requested Fields this run exports to the job environment. */
 const fields = fieldsOf(kinds);
 
-/**
- * GitHub OIDC token that proves the workflow's identity to the credential broker.
- * @hime5 ecosystems.credentials.oidc
- */
+/** @hime5 ecosystems.credentials.oidc GitHub OIDC token that proves the workflow's identity to the credential broker. */
 const oidc = await oidcToken("masseater-dev-credential-broker");
 
-/**
- * Credentials the broker granted for this workflow.
- * @hime5 ecosystems.credentials.response
- */
+/** @hime5 ecosystems.credentials.response Credentials the broker granted for this workflow. */
 const response = await brokerJsonWithRetry(`/${query}`, {
   method: "POST",
   headers: { authorization: `Bearer ${oidc}` },
 });
 
-/**
- * Extra secrets granted by the broker, exported under their own names.
- * @hime5 ecosystems.credentials.hub-secrets
- */
+/** @hime5 ecosystems.credentials.hub-secrets Extra secrets granted by the broker, exported under their own names. */
 const hubSecrets = hubSecretsOf(response);
 
-/**
- * Every top-level value of the grant, masked in the log.
- * @hime5 ecosystems.credentials.values
- */
+/** @hime5 ecosystems.credentials.values Every top-level value of the grant, masked in the log. */
 const values = Object.values(response ?? {});
 for (const value of values) {
   if (typeof value === "string") {
@@ -150,10 +105,7 @@ for (const value of Object.values(hubSecrets)) {
   mask(value);
 }
 
-/**
- * Name and value pairs of the requested fields the broker actually returned.
- * @hime5 ecosystems.credentials.granted
- */
+/** @hime5 ecosystems.credentials.granted Name and value pairs of the requested fields the broker actually returned. */
 const granted = Object.entries(fields).flatMap(([name, key]) => {
   const value = field(response, key);
   if (typeof value === "string") {

@@ -8,34 +8,19 @@ import { habitsOf } from "./habits.ts";
 import type { Habit, HabitLimits, StyleSong } from "./habits.ts";
 import { styleSongFromText } from "./read.ts";
 
-/**
- * Baseline count of the common I to IV change.
- * @hime5 fumx.test.habits.often
- */
+/** @hime5 fumx.test.habits.often Baseline count of the common I to IV change. */
 const OFTEN = 18;
 
-/**
- * Baseline count of the uncommon changes after I.
- * @hime5 fumx.test.habits.rare
- */
+/** @hime5 fumx.test.habits.rare Baseline count of the uncommon changes after I. */
 const RARE = 1;
 
-/**
- * Baseline count of the only change after IV or V.
- * @hime5 fumx.test.habits.always
- */
+/** @hime5 fumx.test.habits.always Baseline count of the only change after IV or V. */
 const ALWAYS = 10;
 
-/**
- * Scale from a share to a percentage in the summaries.
- * @hime5 fumx.test.habits.percent
- */
+/** @hime5 fumx.test.habits.percent Scale from a share to a percentage in the summaries. */
 const PERCENT = 100;
 
-/**
- * Small style table in which I mostly moves to IV, so I to V and I to VIm stand out as rare.
- * @hime5 fumx.test.habits.baseline
- */
+/** @hime5 fumx.test.habits.baseline Small style table in which I mostly moves to IV, so I to V and I to VIm stand out as rare. */
 const BASELINE: StyleTable = {
   name: "baseline",
   source: "test",
@@ -54,18 +39,12 @@ const BASELINE: StyleTable = {
   ]),
 };
 
-/**
- * Thresholds the cases use, with a looser baseline share and fewer required sightings than the
- * defaults.
- * @hime5 fumx.test.habits.limits
- */
+/** @hime5 fumx.test.habits.limits Thresholds the cases use, with a looser baseline share and fewer required sightings than the defaults. */
 const LIMITS: HabitLimits = { songs: 2, share: 0.3, baseline: 0.1, seen: 5 };
 
-/** Reads a song made of the given chords, one per bar. */
 const songOf = (name: string, chords: readonly string[]): Effect.Effect<StyleSong> =>
   styleSongFromText({ name, text: songText(chordBars(chords)) }).pipe(Effect.orDie);
 
-/** Comparable view of a habit with its shares rounded to percentages. */
 interface Summary {
   readonly context: string;
   readonly next: string;
@@ -75,7 +54,6 @@ interface Summary {
   readonly baselinePercent: number;
 }
 
-/** Rounds each habit's shares to percentages and drops its evidence for comparison. */
 const summary = (habits: readonly Habit[]): readonly Summary[] =>
   pipe(
     habits,
@@ -89,7 +67,6 @@ const summary = (habits: readonly Habit[]): readonly Summary[] =>
     })),
   );
 
-/** Songs and bars where the first habit was found. */
 const evidenceOf = (
   habits: readonly Habit[],
 ): readonly { readonly song: string; readonly bar: number }[] =>

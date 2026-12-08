@@ -3,7 +3,6 @@ import { expect, test } from "vite-plus/test";
 
 import { securedResponse } from "./response.ts";
 
-/** Observable parts of a response compared before and after securing it. */
 type Summary = Readonly<{
   status: number;
   body: string;
@@ -11,10 +10,7 @@ type Summary = Readonly<{
   headers: Readonly<Record<string, string>>;
 }>;
 
-/**
- * Security headers expected on every server response when it sets none itself.
- * @hime5 workers-otel.test.response.server-headers
- */
+/** @hime5 workers-otel.test.response.server-headers Security headers expected on every server response when it sets none itself. */
 const SERVER_HEADERS = {
   "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
   "permissions-policy": "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
@@ -24,60 +20,34 @@ const SERVER_HEADERS = {
   "x-frame-options": "DENY",
 };
 
-/**
- * Isolation headers that must not be added, since they would break embedding and cross-origin
- * loads.
- * @hime5 workers-otel.test.response.cross-origin-headers
- */
+/** @hime5 workers-otel.test.response.cross-origin-headers Isolation headers that must not be added, since they would break embedding and cross-origin loads. */
 const CROSS_ORIGIN_HEADERS = [
   "Cross-Origin-Opener-Policy",
   "Cross-Origin-Embedder-Policy",
   "Cross-Origin-Resource-Policy",
 ];
 
-/**
- * Non-default status that must survive securing a response.
- * @hime5 workers-otel.test.response.created-status
- */
+/** @hime5 workers-otel.test.response.created-status Non-default status that must survive securing a response. */
 const CREATED = 201;
 
-/**
- * Redirect status whose Location and cookies must be preserved.
- * @hime5 workers-otel.test.response.found-status
- */
+/** @hime5 workers-otel.test.response.found-status Redirect status whose Location and cookies must be preserved. */
 const FOUND = 302;
 
-/**
- * Redirect target such as an OAuth callback, kept intact by securing.
- * @hime5 workers-otel.test.response.callback-url
- */
+/** @hime5 workers-otel.test.response.callback-url Redirect target such as an OAuth callback, kept intact by securing. */
 const CALLBACK = "https://client.example/callback?code=1";
 
-/**
- * Pieces of a streamed body, checked to arrive whole and in order.
- * @hime5 workers-otel.test.response.body-chunks
- */
+/** @hime5 workers-otel.test.response.body-chunks Pieces of a streamed body, checked to arrive whole and in order. */
 const CHUNKS = ["<p>前半</p>", "<p>後半</p>"];
 
-/**
- * Several cookies on one response, checked to stay separate.
- * @hime5 workers-otel.test.response.cookies
- */
+/** @hime5 workers-otel.test.response.cookies Several cookies on one response, checked to stay separate. */
 const COOKIES = ["session=a; Path=/", "state=b; Path=/"];
 
-/**
- * Empty body for responses whose content does not matter.
- * @hime5 workers-otel.test.response.empty-body
- */
+/** @hime5 workers-otel.test.response.empty-body Empty body for responses whose content does not matter. */
 const EMPTY = new Uint8Array();
 
-/**
- * UTF-8 encoder producing the streamed body bytes.
- * @hime5 workers-otel.test.response.encoder
- */
+/** @hime5 workers-otel.test.response.encoder UTF-8 encoder producing the streamed body bytes. */
 const encoder = new TextEncoder();
 
-/** Response body that arrives as a stream of chunks. */
 const streamed = (): ReadableStream<Uint8Array> =>
   new ReadableStream({
     start: (controller): void => {
@@ -88,15 +58,12 @@ const streamed = (): ReadableStream<Uint8Array> =>
     },
   });
 
-/** Makes a response's headers read-only, as fetched and redirect responses are. */
 const immutable = (response: Response): Response =>
   Object.defineProperty(response, "headers", { value: Response.error().headers });
 
-/** Reads a response's headers without cookies, which are compared separately. */
 const headersOf = (response: Response): Readonly<Record<string, string>> =>
   pipe(Rec.fromEntries(response.headers), Rec.remove("set-cookie"));
 
-/** Reads a response's status, body, cookies and headers for comparison. */
 const summarize = (response: Response): Effect.Effect<Summary> =>
   Effect.promise(() => response.text()).pipe(
     Effect.map((body) => ({
@@ -107,26 +74,21 @@ const summarize = (response: Response): Effect.Effect<Summary> =>
     })),
   );
 
-/** Passes a response through the security header wrapper. */
 const secured = (response: Response): Effect.Effect<Response> =>
   Effect.promise(() => securedResponse(() => response));
 
-/** Lists which isolation headers a response carries. */
 const crossOriginHeadersOf = (response: Response): readonly string[] =>
   pipe(
     CROSS_ORIGIN_HEADERS,
     Arr.filter((name) => response.headers.has(name)),
   );
 
-/** Headers a response has after securing. */
 const headersAfter = (response: Response): Promise<Readonly<Record<string, string>>> =>
   secured(response).pipe(Effect.map(headersOf), Effect.runPromise);
 
-/** Isolation headers present after securing. */
 const crossOriginHeadersAfter = (response: Response): Promise<readonly string[]> =>
   secured(response).pipe(Effect.map(crossOriginHeadersOf), Effect.runPromise);
 
-/** Everything observable about a response after securing. */
 const summaryAfter = (response: Response): Promise<Summary> =>
   secured(response).pipe(Effect.flatMap(summarize), Effect.runPromise);
 

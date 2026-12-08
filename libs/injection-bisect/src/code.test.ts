@@ -5,7 +5,6 @@ import { sentencesOf } from "#/document/index.ts";
 
 import { INJECTION, cleanedOf } from "./fake-judge.test.support.ts";
 
-/** Cuts a source file in a given format into the sentences the reader finds, as text. */
 const textsOf = (text: string, format: string): readonly string[] =>
   pipe(
     sentencesOf({ text, format }),

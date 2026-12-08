@@ -7,19 +7,12 @@ import { afterAll, expect, test } from "vite-plus/test";
 import type { ReadError, ReceivedSpan, TelemetryNotReceived } from "./vitest-otlp.ts";
 import { receiverAddress, waitForSpans } from "./vitest-otlp.ts";
 
-/**
- * Node runtime the tests run their effects on, disposed after all tests finish.
- * @hime5 workers-otel.test.vitest-otlp-subprocess.services
- */
+/** @hime5 workers-otel.test.vitest-otlp-subprocess.services Node runtime the tests run their effects on, disposed after all tests finish. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/**
- * Node program that starts the OpenTelemetry SDK from environment settings and records one span,
- * standing in for a child process that exports telemetry.
- * @hime5 workers-otel.test.vitest-otlp-subprocess.child-script
- */
+/** @hime5 workers-otel.test.vitest-otlp-subprocess.child-script Node program that starts the OpenTelemetry SDK from environment settings and records one span, standing in for a child process that exports telemetry. */
 const CHILD_SCRIPT = `
   const { trace } = require("@opentelemetry/api");
   const { NodeSDK } = require("@opentelemetry/sdk-node");
@@ -29,10 +22,6 @@ const CHILD_SCRIPT = `
   sdk.shutdown();
 `;
 
-/**
- * Spawns the child program under a given service name and extra environment, so its spans can be
- * told apart.
- */
 const runChild = (
   serviceName: string,
   env: Readonly<Record<string, string>> = {},
@@ -53,7 +42,6 @@ const runChild = (
     ),
   );
 
-/** Waits for the spans the test receiver got from one service. */
 const fromService = (
   serviceName: string,
 ): Effect.Effect<readonly ReceivedSpan[], TelemetryNotReceived | ReadError> =>

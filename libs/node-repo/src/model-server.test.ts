@@ -15,99 +15,52 @@ import { expect } from "vite-plus/test";
 import { asQuery, embed, prepare, status, warm } from "./model-server.ts";
 import type { EmbedOptions, ServerState } from "./model-server.ts";
 
-/**
- * Short idle time after which the test server exits, so the idle test finishes quickly.
- * @hime5 node-repo.test.model-server.idle-millis
- */
+/** @hime5 node-repo.test.model-server.idle-millis Short idle time after which the test server exits, so the idle test finishes quickly. */
 const IDLE_MILLIS = 1500;
 
-/**
- * Wait long enough past the idle time for the server to have exited.
- * @hime5 node-repo.test.model-server.after-idle-millis
- */
+/** @hime5 node-repo.test.model-server.after-idle-millis Wait long enough past the idle time for the server to have exited. */
 const AFTER_IDLE_MILLIS = 4500;
 
-/**
- * Interval between status polls while waiting for a gated model to load.
- * @hime5 node-repo.test.model-server.status-check-millis
- */
+/** @hime5 node-repo.test.model-server.status-check-millis Interval between status polls while waiting for a gated model to load. */
 const STATUS_CHECK_MILLIS = 20;
 
-/**
- * Polling schedule used while waiting for a gated model to load.
- * @hime5 node-repo.test.model-server.status-check
- */
+/** @hime5 node-repo.test.model-server.status-check Polling schedule used while waiting for a gated model to load. */
 const STATUS_CHECK = Schedule.spaced(Duration.millis(STATUS_CHECK_MILLIS));
 
-/**
- * Concurrent callers that must end up sharing one server.
- * @hime5 node-repo.test.model-server.callers
- */
+/** @hime5 node-repo.test.model-server.callers Concurrent callers that must end up sharing one server. */
 const CALLERS = 6;
 
-/**
- * Texts sent at once to check that they are split into batches and kept in order.
- * @hime5 node-repo.test.model-server.list
- */
+/** @hime5 node-repo.test.model-server.list Texts sent at once to check that they are split into batches and kept in order. */
 const LIST = 20;
 
-/**
- * Batch size that does not divide the list evenly, so the last batch is partial.
- * @hime5 node-repo.test.model-server.batch
- */
+/** @hime5 node-repo.test.model-server.batch Batch size that does not divide the list evenly, so the last batch is partial. */
 const BATCH = 7;
 
-/**
- * Texts and batch size above what the server accepts in one request.
- * @hime5 node-repo.test.model-server.over-limit
- */
+/** @hime5 node-repo.test.model-server.over-limit Texts and batch size above what the server accepts in one request. */
 const OVER_LIMIT = 40;
 
-/**
- * Token limit above what the server allows, so the request is refused.
- * @hime5 node-repo.test.model-server.too-many-tokens
- */
+/** @hime5 node-repo.test.model-server.too-many-tokens Token limit above what the server allows, so the request is refused. */
 const TOO_MANY_TOKENS = 99_999;
 
-/**
- * Expected count of servers, loaded models and vector dimensions in the tests.
- * @hime5 node-repo.test.model-server.one
- */
+/** @hime5 node-repo.test.model-server.one Expected count of servers, loaded models and vector dimensions in the tests. */
 const ONE = 1;
 
-/**
- * Vector dimensions and texts in the first embedding request.
- * @hime5 node-repo.test.model-server.two
- */
+/** @hime5 node-repo.test.model-server.two Vector dimensions and texts in the first embedding request. */
 const TWO = 2;
 
-/**
- * Stand-in for the process id and model count of a server that is not running.
- * @hime5 node-repo.test.model-server.no-pid
- */
+/** @hime5 node-repo.test.model-server.no-pid Stand-in for the process id and model count of a server that is not running. */
 const NO_PID = -1;
 
-/** Path of a fake engine script among the model engine fixtures. */
 const fixture = (name: string): string =>
   new URL(import.meta.resolve(`./model-engine/fixtures/${name}`)).pathname;
 
-/**
- * Fake engine that loads at once, used by most tests.
- * @hime5 node-repo.test.model-server.engine
- */
+/** @hime5 node-repo.test.model-server.engine Fake engine that loads at once, used by most tests. */
 const ENGINE = fixture("fake-engine.ts");
 
-/**
- * Fake engine that waits for a gate file before loading, to check that warming returns early.
- * @hime5 node-repo.test.model-server.gated-engine
- */
+/** @hime5 node-repo.test.model-server.gated-engine Fake engine that waits for a gate file before loading, to check that warming returns early. */
 const GATED_ENGINE = fixture("gated-engine.ts");
 
-/**
- * Server options with a socket and cache in a new temporary directory, so each test gets its own
- * server.
- * @hime5 node-repo.test.model-server.fresh-options
- */
+/** @hime5 node-repo.test.model-server.fresh-options Server options with a socket and cache in a new temporary directory, so each test gets its own server. */
 const freshOptions = Effect.gen(function* freshOptions() {
   const fs = yield* FileSystem.FileSystem;
   const directory = yield* fs.makeTempDirectoryScoped();
@@ -119,18 +72,14 @@ const freshOptions = Effect.gen(function* freshOptions() {
   };
 });
 
-/** Server options that each test starts from. */
 type Options = Readonly<Effect.Success<typeof freshOptions>>;
 
-/** Asks the server for its status as an effect. */
 const stateOf = (options: Options): Effect.Effect<ServerState> =>
   Effect.promise(() => status(options));
 
-/** Requests embeddings from the server as an effect. */
 const embedding = (options: EmbedOptions): Effect.Effect<readonly (readonly number[])[]> =>
   Effect.promise(() => embed(options));
 
-/** Process id of a running server, or a stand-in when it is not running. */
 const pidOf = (state: ServerState): number => {
   if (state.running) {
     return state.pid;
@@ -138,7 +87,6 @@ const pidOf = (state: ServerState): number => {
   return NO_PID;
 };
 
-/** Models a running server has loaded, or a stand-in when it is not running. */
 const modelCount = (state: ServerState): number => {
   if (state.running) {
     return state.models.length;
@@ -146,10 +94,7 @@ const modelCount = (state: ServerState): number => {
   return NO_PID;
 };
 
-/**
- * Checks that the first call starts the server and a later call reuses the same process.
- * @hime5 node-repo.test.model-server.reuse-test
- */
+/** @hime5 node-repo.test.model-server.reuse-test Checks that the first call starts the server and a later call reuses the same process. */
 const reuseTest = Effect.gen(function* reuse() {
   const options = yield* freshOptions;
   const before = yield* stateOf(options);
@@ -171,10 +116,7 @@ const reuseTest = Effect.gen(function* reuse() {
   expect(pidOf(second)).toBe(pidOf(first));
 }).pipe(Effect.scoped);
 
-/**
- * Checks that calls made at the same time all share one server process.
- * @hime5 node-repo.test.model-server.share-test
- */
+/** @hime5 node-repo.test.model-server.share-test Checks that calls made at the same time all share one server process. */
 const shareTest = Effect.gen(function* share() {
   const options = yield* freshOptions;
   const calls = Arr.replicate(embedding({ ...options, texts: ["x"] }), CALLERS);
@@ -188,10 +130,7 @@ const shareTest = Effect.gen(function* share() {
   expect(new Set(pids).size).toBe(ONE);
 }).pipe(Effect.scoped);
 
-/**
- * Checks that a long list is embedded in batches and the vectors keep the order of the texts.
- * @hime5 node-repo.test.model-server.batches-test
- */
+/** @hime5 node-repo.test.model-server.batches-test Checks that a long list is embedded in batches and the vectors keep the order of the texts. */
 const batchesTest = Effect.gen(function* batches() {
   const options = yield* freshOptions;
   const texts = Arr.makeBy(LIST, (index) => Str.repeat(index + ONE)("a"));
@@ -200,10 +139,7 @@ const batchesTest = Effect.gen(function* batches() {
   expect(pipe(vectors, Arr.map(Arr.length))).toStrictEqual(Arr.replicate(ONE, LIST));
 }).pipe(Effect.scoped);
 
-/**
- * Checks that the server exits on its own after staying idle.
- * @hime5 node-repo.test.model-server.idle-test
- */
+/** @hime5 node-repo.test.model-server.idle-test Checks that the server exits on its own after staying idle. */
 const idleTest = Effect.gen(function* idle() {
   const options = yield* freshOptions;
   yield* Effect.promise(() => prepare(options));
@@ -217,10 +153,7 @@ const idleTest = Effect.gen(function* idle() {
   expect(after.running).toBe(false);
 }).pipe(Effect.scoped);
 
-/**
- * Checks that warming returns before the model has loaded and that it loads afterwards.
- * @hime5 node-repo.test.model-server.warming-test
- */
+/** @hime5 node-repo.test.model-server.warming-test Checks that warming returns before the model has loaded and that it loads afterwards. */
 const warmingTest = Effect.gen(function* warming() {
   const fs = yield* FileSystem.FileSystem;
   const fresh = yield* freshOptions;
@@ -242,10 +175,7 @@ const warmingTest = Effect.gen(function* warming() {
   expect(modelCount(later)).toBe(ONE);
 }).pipe(Effect.scoped);
 
-/**
- * Checks that requests over the token or batch limits fail.
- * @hime5 node-repo.test.model-server.limits-test
- */
+/** @hime5 node-repo.test.model-server.limits-test Checks that requests over the token or batch limits fail. */
 const limitsTest = Effect.gen(function* limits() {
   const options = yield* freshOptions;
   const tokens = yield* embedding({

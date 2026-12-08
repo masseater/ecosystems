@@ -3,37 +3,21 @@ import type { ReactNode } from "react";
 
 import { clock } from "#/clock.ts";
 
-/**
- * Percentage of the ruler width that the full song spans.
- * @hime5 desktop-shell.ruler.full-width-percent
- */
+/** @hime5 desktop-shell.ruler.full-width-percent Percentage of the ruler width that the full song spans. */
 const WHOLE = 100;
 
-/**
- * Longest song in seconds that still gets the finer tick spacing.
- * @hime5 desktop-shell.ruler.short-song-seconds
- */
+/** @hime5 desktop-shell.ruler.short-song-seconds Longest song in seconds that still gets the finer tick spacing. */
 const SHORT_SONG = 600;
 
-/**
- * Seconds between labels on a short song.
- * @hime5 desktop-shell.ruler.short-step
- */
+/** @hime5 desktop-shell.ruler.short-step Seconds between labels on a short song. */
 const SHORT_STEP = 30;
 
-/**
- * Seconds between labels on a long song.
- * @hime5 desktop-shell.ruler.long-step
- */
+/** @hime5 desktop-shell.ruler.long-step Seconds between labels on a long song. */
 const LONG_STEP = 60;
 
-/**
- * First label time, also the length at which a song has nothing to label.
- * @hime5 desktop-shell.ruler.first-tick
- */
+/** @hime5 desktop-shell.ruler.first-tick First label time, also the length at which a song has nothing to label. */
 const FIRST = 0;
 
-/** Picks the label spacing so the ruler stays readable for any song length. */
 const stepFor = (duration: number): number => {
   if (duration <= SHORT_SONG) {
     return SHORT_STEP;
@@ -41,7 +25,6 @@ const stepFor = (duration: number): number => {
   return LONG_STEP;
 };
 
-/** Time labels laid out under the timeline track. */
 export const Ruler = ({ duration }: Readonly<{ duration: number }>): ReactNode => {
   if (duration <= FIRST) {
     return false;

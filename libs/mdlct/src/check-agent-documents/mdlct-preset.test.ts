@@ -17,19 +17,12 @@ import { afterAll, expect, test } from "vite-plus/test";
 
 import { mdlct } from "./mdlct-preset.ts";
 
-/**
- * Runtime with the Node file system and path services that the lint fixtures run on.
- * @hime5 mdlct.test.mdlct-preset.services
- */
+/** @hime5 mdlct.test.mdlct-preset.services Runtime with the Node file system and path services that the lint fixtures run on. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/**
- * y8 config combining the recommended preset with mdlct, set up with the sections an agents file
- * and a skill must have.
- * @hime5 mdlct.test.mdlct-preset.recommended
- */
+/** @hime5 mdlct.test.mdlct-preset.recommended y8 config combining the recommended preset with mdlct, set up with the sections an agents file and a skill must have. */
 const RECOMMENDED: Y8Config = {
   cache: false,
   extends: [
@@ -45,9 +38,6 @@ const RECOMMENDED: Y8Config = {
   ],
 };
 
-/**
- * Writes the given files into a temporary repository and lints its Markdown with the given config.
- */
 const lintRepository = (
   files: Readonly<Record<string, string>>,
   config: Y8Config = RECOMMENDED,
@@ -73,7 +63,6 @@ const lintRepository = (
     });
   }).pipe(Effect.scoped);
 
-/** Lists each error-level finding as its path and rule. */
 const errorsOf = (diagnostics: readonly Diagnostic[]): readonly string[] =>
   pipe(
     diagnostics,
@@ -81,31 +70,18 @@ const errorsOf = (diagnostics: readonly Diagnostic[]): readonly string[] =>
     Arr.map(({ path, rule }) => `${path} ${rule}`),
   );
 
-/**
- * package.json of a published demo package that ships only dist.
- * @hime5 mdlct.test.mdlct-preset.package
- */
+/** @hime5 mdlct.test.mdlct-preset.package package.json of a published demo package that ships only dist. */
 const PACKAGE = `{ "name": "@scope/demo", "files": ["dist"] }`;
 
-/**
- * README that satisfies the preset: title, one-line summary, install command and a note on the
- * shipped skills.
- * @hime5 mdlct.test.mdlct-preset.readme
- */
+/** @hime5 mdlct.test.mdlct-preset.readme README that satisfies the preset: title, one-line summary, install command and a note on the shipped skills. */
 const README =
   "# @scope/demo\n\nDemo does one thing.\n\n```sh\nnpm i @scope/demo\n```\n\nThe package ships agent skills for coding agents.\n";
 
-/**
- * Root agents file with the required stack, commands and rules sections.
- * @hime5 mdlct.test.mdlct-preset.root-agents
- */
+/** @hime5 mdlct.test.mdlct-preset.root-agents Root agents file with the required stack, commands and rules sections. */
 const ROOT_AGENTS =
   "# demo\n\nDemo repository.\n\n## Tech stack\n\nTypeScript.\n\n## Commands\n\n```sh\nvp check\n```\n\n## Rules\n\n- Keep it short.\n";
 
-/**
- * Skill file with valid frontmatter and a Purpose section.
- * @hime5 mdlct.test.mdlct-preset.skill
- */
+/** @hime5 mdlct.test.mdlct-preset.skill Skill file with valid frontmatter and a Purpose section. */
 const SKILL =
   "---\nname: demo\ndescription: Demonstrates the preset.\n---\n\n# demo\n\n## Purpose\n\nShow the shape.\n";
 
@@ -122,10 +98,7 @@ test("documents that follow the preset pass", () =>
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
-/**
- * Repository whose README, agents files and skills each break the rules for their kind of file.
- * @hime5 mdlct.test.mdlct-preset.failing
- */
+/** @hime5 mdlct.test.mdlct-preset.failing Repository whose README, agents files and skills each break the rules for their kind of file. */
 const FAILING: Readonly<Record<string, string>> = {
   "package.json": PACKAGE,
   "README.md":
@@ -251,18 +224,11 @@ test("skills and agent instructions carry no wording that expires", () =>
     ]);
   }).pipe(services.runPromise));
 
-/**
- * Very long Japanese sentence on one line, checking that line length is not reported.
- * @hime5 mdlct.test.mdlct-preset.one-sentence-line
- */
+/** @hime5 mdlct.test.mdlct-preset.one-sentence-line Very long Japanese sentence on one line, checking that line length is not reported. */
 const ONE_SENTENCE_LINE =
   "この文は日本語を 1 文 1 行で書くリポジトリの段落を表し、80 桁を大きく超えても折り返さずに 1 行のまま書き切ることを、プリセットが行の長さの規則で咎めないことを確かめるためにある。";
 
-/**
- * Long English sentence on one line, checking that agents files may keep one sentence per line past
- * eighty columns.
- * @hime5 mdlct.test.mdlct-preset.english-line
- */
+/** @hime5 mdlct.test.mdlct-preset.english-line Long English sentence on one line, checking that agents files may keep one sentence per line past eighty columns. */
 const ENGLISH_LINE =
   "Write each sentence on its own line and never wrap it at eighty columns, because a wrapped sentence splits across lines and every later edit reflows the whole paragraph into a noisy diff.";
 
@@ -278,13 +244,9 @@ test("a long line is not reported, because documents keep one sentence per line"
     expect(errorsOf(diagnostics)).toStrictEqual([]);
   }).pipe(services.runPromise));
 
-/**
- * Finding expected when a skill's use case or reference section opens with prose before its list.
- * @hime5 mdlct.test.mdlct-preset.list-first
- */
+/** @hime5 mdlct.test.mdlct-preset.list-first Finding expected when a skill's use case or reference section opens with prose before its list. */
 const LIST_FIRST = "skills/demo/SKILL.md skill-md/list-first";
 
-/** Builds a valid skill document with one extra section appended. */
 const skillWith = (section: string): string =>
   `---\nname: demo\ndescription: Does a thing.\n---\n\n# demo\n\n## Purpose\n\nWhy.\n\n${section}\n`;
 

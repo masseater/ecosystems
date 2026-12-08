@@ -2,7 +2,6 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
 
-/** Class names of the footer element for a ruled section, a row of links or a credit line. */
 const footerVariants = cva("", {
   variants: {
     variant: {
@@ -13,9 +12,6 @@ const footerVariants = cva("", {
   },
 });
 
-/**
- * Class names of the wrapper inside the footer, which only the ruled footer constrains in width.
- */
 const innerVariants = cva("", {
   variants: {
     variant: {
@@ -26,7 +22,6 @@ const innerVariants = cva("", {
   },
 });
 
-/** Bottom of a page in one of the shared footer styles. */
 export const PageFooter = ({
   variant,
   children,

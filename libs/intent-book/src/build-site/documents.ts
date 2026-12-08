@@ -11,10 +11,6 @@ import { referenceMain, skillMain } from "./pages.ts";
 import type { SkillPage } from "./pages.ts";
 import type { Current } from "./shell.ts";
 
-/**
- * What every page of one book needs to know while it is built: all books, the current book, its
- * slug and base path, and how to resolve links from a document.
- */
 export interface BookContext {
   readonly books: readonly Book[];
   readonly book: Book;
@@ -23,10 +19,6 @@ export interface BookContext {
   readonly resolveFrom: (document: string) => LinkResolver;
 }
 
-/**
- * One page of a book, either a skill or one of its references, with the Markdown it renders, where
- * it lives on the site and the raw file served beside it.
- */
 export interface Document {
   readonly skill: Skill;
   readonly body: string;
@@ -40,16 +32,11 @@ export interface Document {
   readonly lead: string;
 }
 
-/** An extra Markdown file a skill ships next to its SKILL.md. */
 type Reference = Skill["references"][number];
 
-/**
- * Matches the .md extension so a reference file without a heading gets its file name as the title.
- * @hime5 intent-book.documents.markdown-suffix
- */
+/** @hime5 intent-book.documents.markdown-suffix Matches the .md extension so a reference file without a heading gets its file name as the title. */
 const MARKDOWN_SUFFIX = /\.md$/u;
 
-/** Builds the page of a skill's own SKILL.md, using the skill description as the search lead. */
 const skillDocument = (context: BookContext, skill: Skill): Document => ({
   skill,
   body: skill.body,
@@ -66,7 +53,6 @@ const skillDocument = (context: BookContext, skill: Skill): Document => ({
   lead: skill.description,
 });
 
-/** Builds the page of one reference file of a skill, served under the skill's route. */
 const referenceDocument =
   (context: BookContext, skill: Skill) =>
   (reference: Reference): Document => {
@@ -85,7 +71,6 @@ const referenceDocument =
     };
   };
 
-/** Lists every page a skill produces: the skill page first, then one per reference. */
 export const documentsOf =
   (context: BookContext) =>
   (skill: Skill): readonly Document[] => {

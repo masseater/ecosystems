@@ -3,10 +3,6 @@ import { String as Str } from "effect";
 
 import type { InputKind } from "#/config/index.ts";
 
-/**
- * Classifies a path as a workflow, action, Dependabot or pre-commit input for the audit, defaulting
- * to workflow.
- */
 export const kindOf = (path: string): InputKind => {
   const base = baseName(path);
   if (Str.endsWith(".github/workflows")(parent(path))) {
@@ -24,10 +20,6 @@ export const kindOf = (path: string): InputKind => {
   return "workflow";
 };
 
-/**
- * Tells whether a path is a GitHub Actions workflow, an action, a pre-commit config or a Dependabot
- * config the audit reads.
- */
 export const isAuditable = (path: string): boolean => {
   const base = baseName(path);
   return (

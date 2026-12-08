@@ -5,16 +5,9 @@ import { containsExpression, isExpressionAssigned } from "#/presets/workflow/ind
 import type { Matrix, MatrixAssign, RawValue } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/**
- * Length of the opening of an expression, skipped to read what is inside it.
- * @hime5 fu4.matrix-labels.open
- */
+/** @hime5 fu4.matrix-labels.open Length of the opening of an expression, skipped to read what is inside it. */
 const OPEN = 3;
 
-/**
- * Gives the matrix key a runner label refers to when the label is exactly a matrix property
- * expression.
- */
 const matrixProperty = (label: Text): Option.Option<string> => {
   if (!isExpressionAssigned(label.value)) {
     return Option.none();
@@ -35,7 +28,6 @@ const matrixProperty = (label: Text): Option.Option<string> => {
   );
 };
 
-/** Gives a matrix value as label text when it is a plain string without expressions. */
 const textOf = (value: RawValue): readonly Text[] => {
   if (value.type !== "string" || containsExpression(value.value)) {
     return [];
@@ -43,7 +35,6 @@ const textOf = (value: RawValue): readonly Text[] => {
   return [{ value: value.value, quoted: false, line: value.line, column: value.column }];
 };
 
-/** Key and value pairs added to a matrix by its include combinations. */
 export const includedOf = (matrix: Matrix): readonly (readonly [string, MatrixAssign])[] =>
   pipe(
     Option.fromNullishOr(matrix.include),
@@ -52,7 +43,6 @@ export const includedOf = (matrix: Matrix): readonly (readonly [string, MatrixAs
     Arr.flatMap((combination) => Rec.toEntries(combination.assigns)),
   );
 
-/** Every plain string value a matrix key takes, from its rows and from include combinations. */
 const labelsOf = (matrix: Matrix, property: string): readonly Text[] => {
   const rows = pipe(
     Rec.get(matrix.rows, property),
@@ -67,10 +57,6 @@ const labelsOf = (matrix: Matrix, property: string): readonly Text[] => {
   return pipe([...rows, ...included], Arr.flatMap(textOf));
 };
 
-/**
- * Runner labels that a label written as a matrix expression can expand to, so they can be checked
- * like literal labels.
- */
 export const labelsInMatrix =
   (matrix: Option.Option<Matrix>) =>
   (label: Text): readonly Text[] =>

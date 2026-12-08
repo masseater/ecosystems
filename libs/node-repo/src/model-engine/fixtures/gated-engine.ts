@@ -4,10 +4,10 @@ import { Duration, Effect, FileSystem, Layer, Schedule } from "effect";
 import { Engine } from "#/model-engine/index.ts";
 import { ModelServerError } from "#/model-server/index.ts";
 
-/** @hime5 node-repo.test.gated-engine.check-interval */
+/** @hime5 node-repo.test.gated-engine.check-interval How often the gated engine looks whether its gate has opened. */
 const CHECK = Duration.millis(20);
 
-/** @hime5 node-repo.test.gated-engine.layer */
+/** @hime5 node-repo.test.gated-engine.layer The model engine that holds each request until the test opens its gate. */
 export const layer = Layer.effect(
   Engine,
   Effect.gen(function* gatedEngine() {

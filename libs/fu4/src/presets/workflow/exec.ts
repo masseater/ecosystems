@@ -9,29 +9,20 @@ import { caselessSection, entryText } from "./mapping.ts";
 import type { Entry } from "./mapping.ts";
 import type { Sink } from "./sink.ts";
 
-/**
- * Keys allowed on every step, whether it runs a command or uses an action.
- * @hime5 fu4.exec.common-step-keys
- */
+/** @hime5 fu4.exec.common-step-keys Keys allowed on every step, whether it runs a command or uses an action. */
 const COMMON = ["id", "if", "name", "env", "continue-on-error", "timeout-minutes"];
 
-/** Handlers that accept the keys shared by every step without parsing them here. */
 const common = <State>(): Handlers<State> =>
   pipe(
     COMMON,
     Arr.map((key): readonly [string, Handler<State>] => [key, keep]),
   );
 
-/** Action being read together with the inputs collected from its with section. */
 interface WithState {
   readonly action: ExecAction;
   readonly inputs: readonly (readonly [string, Input])[];
 }
 
-/**
- * Reads one entry of a with section, treating entrypoint and args of a Docker action as its own
- * fields.
- */
 const withInput =
   (sink: Sink, docker: boolean): Handler<WithState> =>
   (state, item) => {
@@ -45,7 +36,6 @@ const withInput =
     return { ...state, inputs: [...state.inputs, [item.id, input]] };
   };
 
-/** Reads a step's with section into the action's inputs, sorted by name. */
 const parseWith =
   (sink: Sink, docker: boolean): Handler<ExecAction> =>
   (action, entry) => {
@@ -58,7 +48,6 @@ const parseWith =
     return { ...state.action, inputs: sortedRecord(state.inputs) };
   };
 
-/** Reads a step that uses an action, rejecting keys such a step does not allow. */
 export const execAction =
   (sink: Sink) =>
   (entries: readonly Entry[], docker: boolean): ExecAction =>
@@ -77,12 +66,10 @@ export const execAction =
       }),
     });
 
-/** Reads a step's run script and remembers where it starts. */
 const runHandler =
   (sink: Sink): Handler<ExecRun> =>
   (state, entry) => ({ ...state, run: entryText(sink)(false)(entry), runPosition: entry.key });
 
-/** Reads a step that runs a shell command, rejecting keys such a step does not allow. */
 export const execRun =
   (sink: Sink) =>
   (entries: readonly Entry[]): ExecRun => {

@@ -15,28 +15,17 @@ import { parameterOf } from "./automation.ts";
 import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 
-/** Song node that has a channel strip of volume, pan and effects: a bus or a track. */
 export type Mixable = Bus | TrackNode;
 
-/**
- * Volume in decibels when a channel leaves it unset, so the signal passes unchanged.
- * @hime5 fumx.mixer.unity-gain
- */
+/** @hime5 fumx.mixer.unity-gain Volume in decibels when a channel leaves it unset, so the signal passes unchanged. */
 const UNITY = 0;
 
-/**
- * Pan position when a channel leaves it unset.
- * @hime5 fumx.mixer.center-pan
- */
+/** @hime5 fumx.mixer.center-pan Pan position when a channel leaves it unset. */
 const CENTER = 0;
 
-/**
- * Unit each built-in mixer parameter must be written in when it is automated.
- * @hime5 fumx.mixer.unit-of
- */
+/** @hime5 fumx.mixer.unit-of Unit each built-in mixer parameter must be written in when it is automated. */
 const UNIT_OF: Readonly<Record<string, string>> = { volume: "dB", pan: "%" };
 
-/** Reads a channel's volume, pan and mute, defaulting to unity gain at the center. */
 export const mixerOf: From<Mixable, Mixer> = (node) => ({
   volumeDecibels: pipe(
     Option.fromNullishOr(node.volume),
@@ -49,7 +38,6 @@ export const mixerOf: From<Mixable, Mixer> = (node) => ({
   muted: node.muted,
 });
 
-/** Lists the automatable parameter names an effect adds to a channel. */
 const effectParametersOf: From<Effect, readonly string[]> = (effect) => {
   if (!isPluginEffect(effect)) {
     return [Str.toLowerCase(effect.$type)];
@@ -67,7 +55,6 @@ const effectParametersOf: From<Effect, readonly string[]> = (effect) => {
   );
 };
 
-/** Lists every parameter of a channel that automation may target. */
 const parametersOf: From<Mixable, readonly string[]> = (node) => [
   ...Rec.keys(UNIT_OF),
   ...pipe(
@@ -84,7 +71,6 @@ const parametersOf: From<Mixable, readonly string[]> = (node) => [
   ),
 ];
 
-/** Reports automation endpoints written without the unit their parameter requires. */
 const unitProblemsOf: From<Automation, readonly Problem[]> = (automation) =>
   pipe(
     Rec.get(UNIT_OF, automation.parameter),
@@ -104,7 +90,6 @@ const unitProblemsOf: From<Automation, readonly Problem[]> = (automation) =>
     }),
   );
 
-/** Reports automation of a parameter the target channel lacks, else checks its units. */
 const automationProblemsOf: From<Automation, readonly Problem[]> = (automation) =>
   pipe(
     Option.fromNullishOr(automation.target.ref),
@@ -125,7 +110,6 @@ const automationProblemsOf: From<Automation, readonly Problem[]> = (automation) 
     }),
   );
 
-/** Collects automation problems from every line of every bar. */
 export const automationsProblemsOf: From<readonly BarNode[], readonly Problem[]> = (bars) =>
   pipe(
     bars,

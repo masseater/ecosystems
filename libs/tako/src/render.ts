@@ -16,52 +16,29 @@ import type { Rendered, RenderRequest } from "#/figure/index.ts";
 import { compileFigure } from "#/render-figure/index.ts";
 import type { Mounted } from "#/render-figure/index.ts";
 
-/**
- * Material Symbols style whose SVG icons figures may use.
- * @hime5 tako.render.icon-folder
- */
+/** @hime5 tako.render.icon-folder Material Symbols style whose SVG icons figures may use. */
 const ICON_FOLDER = "outlined";
 
-/**
- * Folder next to the figure where the Typst parts and icons are made visible to the compiler.
- * @hime5 tako.render.parts-mount
- */
+/** @hime5 tako.render.parts-mount Folder next to the figure where the Typst parts and icons are made visible to the compiler. */
 const PARTS_MOUNT = ".tako";
 
-/**
- * Folder inside the parts mount that holds the icons a figure names.
- * @hime5 tako.render.icons-mount
- */
+/** @hime5 tako.render.icons-mount Folder inside the parts mount that holds the icons a figure names. */
 const ICONS_MOUNT = "icons";
 
-/**
- * Extension of the Typst part files that are mounted.
- * @hime5 tako.render.parts-extension
- */
+/** @hime5 tako.render.parts-extension Extension of the Typst part files that are mounted. */
 const PARTS_EXTENSION = ".typ";
 
-/**
- * Name of the regex group capturing a quoted word.
- * @hime5 tako.render.word-group
- */
+/** @hime5 tako.render.word-group Name of the regex group capturing a quoted word. */
 const WORD_GROUP = "word";
 
-/**
- * Finds quoted lowercase words in a figure, each a possible icon name.
- * @hime5 tako.render.quoted-word
- */
+/** @hime5 tako.render.quoted-word Finds quoted lowercase words in a figure, each a possible icon name. */
 const QUOTED_WORD = /"(?<word>[a-z0-9_]+)"/gv;
 
-/**
- * Runs file reads one at a time.
- * @hime5 tako.render.one-read-at-a-time
- */
+/** @hime5 tako.render.one-read-at-a-time Runs file reads one at a time. */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/** File system and path services that rendering needs. */
 type Services = FileSystem.FileSystem | Path.Path;
 
-/** Folder of a file given as a resolved module URL. */
 const folderContaining = (resolved: string): Effect.Effect<string, RenderError, Path.Path> =>
   Effect.gen(function* resolveFolder() {
     const path = yield* Path.Path;
@@ -69,7 +46,6 @@ const folderContaining = (resolved: string): Effect.Effect<string, RenderError, 
     return path.dirname(file);
   }).pipe(Effect.mapError(failWith));
 
-/** Every distinct quoted word in a figure's source. */
 const quotedWords = (source: string): readonly string[] =>
   pipe(
     Arr.fromIterable(Str.matchAll(QUOTED_WORD)(source)),
@@ -83,7 +59,6 @@ const quotedWords = (source: string): readonly string[] =>
     Arr.dedupe,
   );
 
-/** Reads a file and mounts its bytes at another path for the compiler. */
 const readInto = (
   from: string,
   to: string,
@@ -93,7 +68,6 @@ const readInto = (
     Effect.mapBoth({ onSuccess: (content) => ({ path: to, content }), onFailure: failWith }),
   );
 
-/** Mounts every Typst part of the package beside the figure. */
 const mountParts = (root: string): Effect.Effect<readonly Mounted[], RenderError, Services> =>
   Effect.gen(function* mountPartFiles() {
     const fileSystem = yield* FileSystem.FileSystem;
@@ -112,7 +86,6 @@ const mountParts = (root: string): Effect.Effect<readonly Mounted[], RenderError
     );
   });
 
-/** Mounts the icon SVGs that the figure names, skipping words that are not icons. */
 const mountIcons = (
   source: string,
   root: string,
@@ -134,7 +107,6 @@ const mountIcons = (
     return Arr.getSomes(found);
   });
 
-/** Reads a figure, mounts its parts and icons, and compiles it. */
 const renderWithServices = (
   request: RenderRequest,
 ): Effect.Effect<Rendered, RenderError, Services> =>
@@ -149,6 +121,5 @@ const renderWithServices = (
     return yield* compileFigure({ ...request, file, root, mounted: Arr.appendAll(parts, icons) });
   });
 
-/** Renders a Typst figure to SVG or PDF from plain JavaScript. */
 export const renderFigure = (request: RenderRequest): Promise<Rendered> =>
   Effect.runPromise(renderWithServices(request).pipe(Effect.provide(nodeServices)));

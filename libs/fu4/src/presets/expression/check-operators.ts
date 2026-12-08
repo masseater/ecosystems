@@ -7,52 +7,30 @@ import { quote } from "#/presets/text/index.ts";
 
 import type { Scope } from "./scope.ts";
 
-/** A binary operator expression with its operator and both operands. */
 export interface Binary<Op> {
   readonly op: Op;
   readonly left: Expr;
   readonly right: Expr;
 }
 
-/**
- * Value kinds that are single primitive values.
- * @hime5 fu4.check-operators.scalar-kinds
- */
+/** @hime5 fu4.check-operators.scalar-kinds Value kinds that are single primitive values. */
 const SCALAR = new Set(["number", "bool", "string"]);
 
-/**
- * Value kinds that hold other values.
- * @hime5 fu4.check-operators.container-kinds
- */
+/** @hime5 fu4.check-operators.container-kinds Value kinds that hold other values. */
 const CONTAINER = new Set(["object", "array"]);
 
-/**
- * Left operand kinds that the ordering comparisons accept.
- * @hime5 fu4.check-operators.ordered-kinds
- */
+/** @hime5 fu4.check-operators.ordered-kinds Left operand kinds that the ordering comparisons accept. */
 const ORDERED = new Set(["any", "number", "string"]);
 
-/**
- * Right operand kinds that cannot take part in an ordering comparison.
- * @hime5 fu4.check-operators.unordered-right-kinds
- */
+/** @hime5 fu4.check-operators.unordered-right-kinds Right operand kinds that cannot take part in an ordering comparison. */
 const UNORDERED_RIGHT = new Set(["null", "bool", "object", "array"]);
 
-/**
- * Comparison operators that test equality rather than order.
- * @hime5 fu4.check-operators.equality-ops
- */
+/** @hime5 fu4.check-operators.equality-ops Comparison operators that test equality rather than order. */
 const EQUALITY = new Set(["==", "!="]);
 
-/**
- * Left operand kinds that can be equated with any value.
- * @hime5 fu4.check-operators.loose-kinds
- */
+/** @hime5 fu4.check-operators.loose-kinds Left operand kinds that can be equated with any value. */
 const LOOSE = new Set(["any", "null"]);
 
-/**
- * Tells whether two value types may be tested for equality, rejecting a scalar against a container.
- */
 const equalable = (left: ExprType, right: ExprType): boolean => {
   if (LOOSE.has(left.kind)) {
     return true;
@@ -69,7 +47,6 @@ const equalable = (left: ExprType, right: ExprType): boolean => {
   return LOOSE.has(right.kind);
 };
 
-/** Tells whether a comparison operator accepts its operand types. */
 const comparable = (op: CompareOp, left: ExprType, right: ExprType): boolean => {
   if (EQUALITY.has(op)) {
     return equalable(left, right);
@@ -77,7 +54,6 @@ const comparable = (op: CompareOp, left: ExprType, right: ExprType): boolean => 
   return ORDERED.has(left.kind) && !UNORDERED_RIGHT.has(right.kind);
 };
 
-/** Type checker for logical negation, which requires a boolean operand. */
 export const checkNot =
   (scope: Scope) =>
   (expr: Expr, operand: Expr): ExprType => {
@@ -91,10 +67,6 @@ export const checkNot =
     return BOOL;
   };
 
-/**
- * Type checker for comparison operators, reporting operand types that cannot be compared and
- * yielding a boolean.
- */
 export const checkCompare =
   (scope: Scope) =>
   (expr: Expr, compare: Binary<CompareOp>): ExprType => {
@@ -109,10 +81,6 @@ export const checkCompare =
     return BOOL;
   };
 
-/**
- * Types the operand of a logical operator that decides the result, looking through negation and
- * nested logic to the value actually returned.
- */
 const narrowed =
   (scope: Scope) =>
   (expr: Expr, truthy: boolean): ExprType => {
@@ -129,10 +97,6 @@ const narrowed =
     return merge(narrowed(scope)(expr.left, expr.op === "||"))(scope.check(expr.right));
   };
 
-/**
- * Type checker for the and and or operators, whose result is the merged type of the operand values
- * they can return.
- */
 export const checkLogical =
   (scope: Scope) =>
   (logical: Binary<LogicalOp>): ExprType => {

@@ -2,73 +2,40 @@ import { browserLogs } from "@r_masseater/workers-otel/workers-tracing/browser-l
 import { Array, Effect, Predicate, Schema, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
-/**
- * Service name the receiver accepts browser logs for.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.service
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.service Service name the receiver accepts browser logs for. */
 const SERVICE = "todo-web";
 
-/**
- * Endpoint URL the browser posts OTLP logs to.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.url-path
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.url-path Endpoint URL the browser posts OTLP logs to. */
 const URL_PATH = "https://app.example/_otlp/v1/logs";
 
-/**
- * Origin of the app whose pages may send logs.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.origin
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.origin Origin of the app whose pages may send logs. */
 const ORIGIN = "https://app.example";
 
-/**
- * Status answered when logs are taken in.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.accepted
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.accepted Status answered when logs are taken in. */
 const ACCEPTED = 202;
 
-/**
- * Status answered for a body that is not OTLP JSON.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.rejected
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.rejected Status answered for a body that is not OTLP JSON. */
 const REJECTED = 400;
 
-/**
- * Status answered when a request carries too many records.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.too-large
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.too-large Status answered when a request carries too many records. */
 const TOO_LARGE = 413;
 
-/**
- * Status answered for a request from another origin.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.forbidden
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.forbidden Status answered for a request from another origin. */
 const FORBIDDEN = 403;
 
-/**
- * Record count above the receiver's per-request limit.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.many
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.many Record count above the receiver's per-request limit. */
 const MANY = 300;
 
-/**
- * OTLP severity number of an informational record.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.info
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.info OTLP severity number of an informational record. */
 const INFO = 9;
 
-/**
- * OTLP severity number of an error record.
- * @hime5 workers-otel.test.workers-tracing-browser-logs.error
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.error OTLP severity number of an error record. */
 const ERROR = 17;
 
-/** Receiver under test, set up for the test service. */
 const receive = browserLogs({ service: SERVICE });
 
-/** Encodes any value as a JSON string for request bodies. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** One OTLP log record with a fixed trace, span and web vital attribute. */
 const record = (eventName: string, severityNumber: number): Readonly<Record<string, unknown>> => ({
   timeUnixNano: "1",
   severityNumber,
@@ -79,7 +46,6 @@ const record = (eventName: string, severityNumber: number): Readonly<Record<stri
   attributes: [{ key: "browser.web_vital.value", value: { doubleValue: 1.5 } }],
 });
 
-/** OTLP JSON body holding the records under a resource named after the service. */
 const logsText = (
   service: string,
   records: readonly Readonly<Record<string, unknown>>[],
@@ -93,36 +59,27 @@ const logsText = (
     ],
   }).pipe(Effect.orDie);
 
-/** POST request to the logs endpoint with the given headers and body. */
 const post = (headers: Readonly<Record<string, string>>, body: string): Request =>
   new Request(URL_PATH, { method: "POST", headers, body });
 
-/** POST request from the app's origin carrying the records for a service. */
 const logs = (
   service: string,
   records: readonly Readonly<Record<string, unknown>>[],
 ): Effect.Effect<Request> =>
   logsText(service, records).pipe(Effect.map((text) => post({ origin: ORIGIN }, text)));
 
-/** Recognizes a console call argument that is a forwarded OTLP log line. */
 const isLogLine = (line: unknown): boolean =>
   Predicate.hasProperty(line, "message") && line.message === "otlp.log";
 
-/** Forwarded OTLP log lines among the arguments of recorded console calls. */
 const lines = (calls: readonly (readonly unknown[])[]): readonly unknown[] =>
   pipe(calls, Array.flatten, Array.filter(isLogLine));
 
-/** What a request produced: its status and the log lines printed at info and error level. */
 interface Received {
   readonly status: number;
   readonly info: readonly unknown[];
   readonly error: readonly unknown[];
 }
 
-/**
- * Sends a request to the receiver while capturing console output, and returns the status with the
- * forwarded log lines.
- */
 const received = (request: Request): Effect.Effect<Received> =>
   Effect.gen(function* receiveOnce() {
     const info = vi.spyOn(console, "info").mockReturnValue();

@@ -19,34 +19,19 @@ import { parseString } from "./scalar.ts";
 import { checkSequence, parseStringOrSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
-/**
- * Place named in errors about one entry of the schedule trigger.
- * @hime5 fu4.events.schedule-element
- */
+/** @hime5 fu4.events.schedule-element Place named in errors about one entry of the schedule trigger. */
 const SCHEDULE_ELEMENT = 'element of "schedule" section';
 
-/**
- * Cron expression and timezone collected while reading one schedule entry, before it is known
- * whether the required cron was given.
- */
 interface ScheduleState {
   readonly cron?: Text;
   readonly timezone?: Text;
 }
 
-/**
- * Reads a string value and drops it when it is blank, so an empty cron or timezone counts as
- * missing.
- */
 const nonEmpty =
   (sink: Sink) =>
   (entry: Entry): Option.Option<Text> =>
     Option.liftPredicate(parseString(sink)(entry.value, false), (text) => text.value !== "");
 
-/**
- * Reads one element of the schedule trigger into its cron and optional timezone, dropping it when
- * no cron is given.
- */
 const scheduleEntry =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<ScheduleEntry> => {
@@ -74,7 +59,6 @@ const scheduleEntry =
     );
   };
 
-/** Reads the schedule trigger of a workflow, which must be a non-empty list of cron entries. */
 export const parseSchedule =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<ScheduleEvent> => {
@@ -90,9 +74,6 @@ export const parseSchedule =
     });
   };
 
-/**
- * Reads a trigger filter given as one string or a list of strings, naming the filter key in errors.
- */
 const strings =
   (sink: Sink) =>
   (entry: Entry): readonly Text[] =>
@@ -103,7 +84,6 @@ const strings =
       allowElementEmpty: false,
     });
 
-/** Reads the repository_dispatch trigger and the event types it accepts. */
 export const parseRepositoryDispatch =
   (sink: Sink) =>
   (node: YamlNode): RepositoryDispatchEvent =>
@@ -114,11 +94,7 @@ export const parseRepositoryDispatch =
       unknown: rejecting({ sink, section: "repository_dispatch", expected: ["types"] }),
     });
 
-/**
- * Pairs of branch, tag and path filter keys of a webhook trigger with the event fields they are
- * stored in.
- * @hime5 fu4.events.webhook-filters
- */
+/** @hime5 fu4.events.webhook-filters Pairs of branch, tag and path filter keys of a webhook trigger with the event fields they are stored in. */
 const WEBHOOK_FILTERS = [
   ["branches", "branches"],
   ["branches-ignore", "branchesIgnore"],
@@ -128,10 +104,7 @@ const WEBHOOK_FILTERS = [
   ["paths-ignore", "pathsIgnore"],
 ] as const;
 
-/**
- * Keys a webhook trigger accepts, listed in the error about an unknown key.
- * @hime5 fu4.events.webhook-keys
- */
+/** @hime5 fu4.events.webhook-keys Keys a webhook trigger accepts, listed in the error about an unknown key. */
 const WEBHOOK_KEYS = [
   "types",
   "branches",
@@ -143,7 +116,6 @@ const WEBHOOK_KEYS = [
   "workflows",
 ];
 
-/** Webhook trigger with no filters, the starting point for reading its keys. */
 export const emptyWebhook = (name: Text): WebhookEvent => ({
   type: "webhook",
   hook: name,
@@ -153,7 +125,6 @@ export const emptyWebhook = (name: Text): WebhookEvent => ({
   column: name.column,
 });
 
-/** Readers of the types, workflows and branch, tag and path filters of a webhook trigger. */
 const webhookHandlers = (sink: Sink): Handlers<WebhookEvent> => {
   const { set } = setters<WebhookEvent>();
   const filter = (entry: Entry): EventFilter => ({ name: entry.key, values: strings(sink)(entry) });
@@ -170,10 +141,6 @@ const webhookHandlers = (sink: Sink): Handlers<WebhookEvent> => {
   ];
 };
 
-/**
- * Reads a webhook trigger such as push or pull_request with its activity types and filters,
- * reporting unknown keys.
- */
 export const parseWebhook =
   (sink: Sink) =>
   (name: Text, node: YamlNode): WebhookEvent =>

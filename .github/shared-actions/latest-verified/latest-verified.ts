@@ -1,30 +1,17 @@
 import { appendTo, env, field, ghJson, stringField } from "../shared/runner.ts";
 
-/**
- * GitHub token the action queries the Actions API with.
- * @hime5 ecosystems.latest-verified.token
- */
+/** @hime5 ecosystems.latest-verified.token GitHub token the action queries the Actions API with. */
 const token = env("GH_TOKEN");
 
-/**
- * Owner and name of the repository whose runs are compared.
- * @hime5 ecosystems.latest-verified.repository
- */
+/** @hime5 ecosystems.latest-verified.repository Owner and name of the repository whose runs are compared. */
 const repository = env("GITHUB_REPOSITORY");
 
-/**
- * Name of the job whose success counts as verified.
- * @hime5 ecosystems.latest-verified.verify-job
- */
+/** @hime5 ecosystems.latest-verified.verify-job Name of the job whose success counts as verified. */
 const verifyJob = env("VERIFY_JOB");
 
-/**
- * Number of the current run, against which later pushes are compared.
- * @hime5 ecosystems.latest-verified.run-number
- */
+/** @hime5 ecosystems.latest-verified.run-number Number of the current run, against which later pushes are compared. */
 const runNumber = Number(env("GITHUB_RUN_NUMBER"));
 
-/** Reads a field of an API response that must hold a list, failing otherwise. */
 const arrayField = (value: unknown, key: string): readonly unknown[] => {
   const found = field(value, key);
   if (!Array.isArray(found)) {
@@ -33,28 +20,16 @@ const arrayField = (value: unknown, key: string): readonly unknown[] => {
   return found;
 };
 
-/**
- * API record of the run this action is part of.
- * @hime5 ecosystems.latest-verified.current
- */
+/** @hime5 ecosystems.latest-verified.current API record of the run this action is part of. */
 const current = ghJson([`repos/${repository}/actions/runs/${env("GITHUB_RUN_ID")}`], token);
 
-/**
- * Workflow id of the current run, so only runs of the same workflow are compared.
- * @hime5 ecosystems.latest-verified.workflow
- */
+/** @hime5 ecosystems.latest-verified.workflow Workflow id of the current run, so only runs of the same workflow are compared. */
 const workflow = String(field(current, "workflow_id"));
 
-/**
- * URL-encoded branch the current run was pushed to.
- * @hime5 ecosystems.latest-verified.branch
- */
+/** @hime5 ecosystems.latest-verified.branch URL-encoded branch the current run was pushed to. */
 const branch = encodeURIComponent(env("GITHUB_REF_NAME"));
 
-/**
- * Recent push runs of the same workflow on the same branch.
- * @hime5 ecosystems.latest-verified.runs
- */
+/** @hime5 ecosystems.latest-verified.runs Recent push runs of the same workflow on the same branch. */
 const runs = ghJson(
   [
     `repos/${repository}/actions/workflows/${workflow}/runs?branch=${branch}&event=push&per_page=100`,
@@ -62,15 +37,11 @@ const runs = ghJson(
   token,
 );
 
-/**
- * Runs on the branch started by pushes after the current one.
- * @hime5 ecosystems.latest-verified.newer
- */
+/** @hime5 ecosystems.latest-verified.newer Runs on the branch started by pushes after the current one. */
 const newer = arrayField(runs, "workflow_runs").filter(
   (candidate) => Number(field(candidate, "run_number")) > runNumber,
 );
 
-/** Lists the jobs of a workflow run through the API. */
 const jobsOf = (run: unknown): readonly unknown[] => {
   const id = String(field(run, "id"));
   return arrayField(
@@ -79,16 +50,12 @@ const jobsOf = (run: unknown): readonly unknown[] => {
   );
 };
 
-/** Tells whether a run's verify job concluded successfully. */
 const passed = (run: unknown): boolean =>
   jobsOf(run).some(
     (job) => stringField(job, "name") === verifyJob && field(job, "conclusion") === "success",
   );
 
-/**
- * First later push whose verify job passed, which makes the current run stale.
- * @hime5 ecosystems.latest-verified.superseding
- */
+/** @hime5 ecosystems.latest-verified.superseding First later push whose verify job passed, which makes the current run stale. */
 const superseding = newer.find((run) => passed(run));
 if (superseding === undefined) {
   appendTo("GITHUB_OUTPUT", { latest: "true" });

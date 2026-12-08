@@ -7,45 +7,32 @@ import { midiOf } from "#/presets/pitch.ts";
 import { reporterOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/** Lowest and highest note names a part may use, such as C3 and C6. */
 export type Range = readonly [string, string];
 
-/** Allowed note span for each track or role, keyed by its name. */
 export type Ranges = Readonly<Record<string, Range>>;
 
-/**
- * Playable spans assumed for the melody, countermelody and bass when the options do not override
- * them.
- * @hime5 fumx.part-range.default-ranges
- */
+/** @hime5 fumx.part-range.default-ranges Playable spans assumed for the melody, countermelody and bass when the options do not override them. */
 export const DEFAULT_RANGES: Ranges = {
   melody: ["C3", "C6"],
   countermelody: ["C3", "C6"],
   bass: ["E1", "C4"],
 };
 
-/** Allowed span converted to MIDI numbers, with a label used in the report. */
 interface Bounds {
   readonly low: number;
   readonly high: number;
   readonly name: string;
 }
 
-/**
- * Number of entries a configured span must have: its low and high note.
- * @hime5 fumx.part-range.range-length
- */
+/** @hime5 fumx.part-range.range-length Number of entries a configured span must have: its low and high note. */
 const RANGE_LENGTH = 2;
 
-/** Checks that a configured value is a pair of note names before it is used. */
 const isRange = (value: unknown): value is Range =>
   Arr.isArray(value) && value.length === RANGE_LENGTH && pipe(value, Arr.every(Predicate.isString));
 
-/** Turns a pair of note names into MIDI limits, or nothing when either name cannot be read. */
 const boundsOf = ([low, high]: Range): Option.Option<Bounds> =>
   Option.all({ low: midiOf(low), high: midiOf(high), name: Option.some(`${low}-${high}`) });
 
-/** Merges the user's configured spans over the defaults so unset parts keep their usual limits. */
 const configured = (options: RuleOptions): Readonly<Record<string, unknown>> =>
   pipe(
     Option.fromNullishOr(options["ranges"]),
@@ -54,7 +41,6 @@ const configured = (options: RuleOptions): Readonly<Record<string, unknown>> =>
     Option.getOrElse((): Readonly<Record<string, unknown>> => DEFAULT_RANGES),
   );
 
-/** Builds the MIDI limits for every configured part, dropping entries that are not valid spans. */
 const rangesOf = (options: RuleOptions): Readonly<Record<string, Bounds>> =>
   pipe(
     configured(options),
@@ -70,7 +56,6 @@ const rangesOf = (options: RuleOptions): Readonly<Record<string, Bounds>> =>
     Rec.fromEntries,
   );
 
-/** Finds the limits that apply to a note, first by its track name and then by its role. */
 const boundsFor =
   (ranges: Readonly<Record<string, Bounds>>) =>
   (sounding: Sounding): Option.Option<Bounds> =>
@@ -85,7 +70,6 @@ const boundsFor =
       ),
     );
 
-/** Reports a note that falls outside the span its part can play or sing. */
 const checkNote =
   (report: Reporter) =>
   (sounding: Sounding, bounds: Bounds): void => {
@@ -99,10 +83,7 @@ const checkNote =
     }
   };
 
-/**
- * Lint rule that flags notes beyond what the singer or instrument of their part can reach.
- * @hime5 fumx.check-pop.part-range
- */
+/** @hime5 fumx.check-pop.part-range Lint rule that flags notes beyond what the singer or instrument of their part can reach. */
 export const partRange: Rule = defineRule({
   meta: { description: "Each part stays inside the range its singer or instrument can play" },
   check: (context) => {

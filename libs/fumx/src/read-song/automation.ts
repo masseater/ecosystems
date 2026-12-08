@@ -6,10 +6,7 @@ import type { Amount as AmountNode, Automation as AutomationNode } from "#genera
 
 import type { From } from "./problem.ts";
 
-/**
- * Suffixes an automation amount may carry, each with the unit it names and how to read its value.
- * @hime5 fumx.automation.units
- */
+/** @hime5 fumx.automation.units Suffixes an automation amount may carry, each with the unit it names and how to read its value. */
 const UNITS = [
   { suffix: "Hz", unit: "hertz", read: hertzOf },
   { suffix: "dB", unit: "decibels", read: decibelsOf },
@@ -18,7 +15,6 @@ const UNITS = [
   { suffix: "st", unit: "semitones", read: semitonesOf },
 ] as const;
 
-/** Reads an automation endpoint into a value with its unit, falling back to a plain number. */
 const amountOf: From<AmountNode, Amount> = (node) => {
   const { value } = node;
   if (typeof value === "number") {
@@ -34,17 +30,12 @@ const amountOf: From<AmountNode, Amount> = (node) => {
   );
 };
 
-/**
- * Full name of the parameter an automation targets, including a field after a dot when one is
- * given.
- */
 export const parameterOf: From<AutomationNode, string> = (node) =>
   pipe(
     Option.fromNullishOr(node.field),
     Option.match({ onNone: () => node.parameter, onSome: (field) => `${node.parameter}.${field}` }),
   );
 
-/** Turns an automation statement in a bar into a song automation at that bar's position. */
 export const automationOf =
   (where: Pick<Automation, "bar" | "start">): From<AutomationNode, Automation> =>
   (node) => ({

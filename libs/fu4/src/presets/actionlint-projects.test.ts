@@ -26,59 +26,36 @@ import type { Outcome } from "./actionlint-harness.test.support.ts";
 import { projectConfigOf } from "./actionlint-projects.test.support.ts";
 import type { ProjectConfig } from "./actionlint-projects.test.support.ts";
 
-/**
- * Node runtime the project fixture comparison runs on, disposed after the test.
- * @hime5 fu4.test.actionlint-projects.services
- */
+/** @hime5 fu4.test.actionlint-projects.services Node runtime the project fixture comparison runs on, disposed after the test. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/**
- * Extension of a workflow file inside a project fixture.
- * @hime5 fu4.test.actionlint-projects.workflow-pattern
- */
+/** @hime5 fu4.test.actionlint-projects.workflow-pattern Extension of a workflow file inside a project fixture. */
 const WORKFLOW = /\.ya?ml$/u;
 
-/**
- * Fixture entries that are expected outputs or notes rather than project directories.
- * @hime5 fu4.test.actionlint-projects.not-project-pattern
- */
+/** @hime5 fu4.test.actionlint-projects.not-project-pattern Fixture entries that are expected outputs or notes rather than project directories. */
 const NOT_PROJECT = /\.(?:out|md)$/u;
 
-/**
- * File name of actionlint's own configuration inside a project fixture.
- * @hime5 fu4.test.actionlint-projects.config-file
- */
+/** @hime5 fu4.test.actionlint-projects.config-file File name of actionlint's own configuration inside a project fixture. */
 const CONFIG = "actionlint.yaml";
 
-/**
- * Runs fixtures one at a time so the results keep a stable order.
- * @hime5 fu4.test.actionlint-projects.sequential
- */
+/** @hime5 fu4.test.actionlint-projects.sequential Runs fixtures one at a time so the results keep a stable order. */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/**
- * Directory of the test file, from which the fixtures are found.
- * @hime5 fu4.test.actionlint-projects.here
- */
+/** @hime5 fu4.test.actionlint-projects.here Directory of the test file, from which the fixtures are found. */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** Reads a text file from a directory. */
 const readIn = Effect.fn("readIn")(function* readIn(dir: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fileSystem.readFileString(path.join(dir, name));
 });
 
-/**
- * Formats a finding the way actionlint prints it, with the fixture root rewritten and the rule
- * prefix dropped.
- */
 const shown =
   (file: string, root: string) =>
   (diagnostic: Diagnostic): string => {
@@ -86,7 +63,6 @@ const shown =
     return `${file}:${diagnostic.line}:${diagnostic.column}: ${message} [${Str.replace(PREFIX, "")(diagnostic.rule)}]`;
   };
 
-/** Lints one workflow of a project fixture and drops the findings the project's config ignores. */
 const lintFile = Effect.fn("lintFile")(function* lintFile(
   dir: string,
   project: ProjectConfig,
@@ -109,7 +85,6 @@ const lintFile = Effect.fn("lintFile")(function* lintFile(
   );
 });
 
-/** Reads the project fixture's actionlint configuration, or the default when it has none. */
 const configIn = Effect.fn("configIn")(function* configIn(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -122,7 +97,6 @@ const configIn = Effect.fn("configIn")(function* configIn(dir: string) {
   return projectConfigOf(Option.some(text));
 });
 
-/** Lists the workflow files of a project fixture in sorted order. */
 const workflowsIn = Effect.fn("workflowsIn")(function* workflowsIn(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -140,7 +114,6 @@ const workflowsIn = Effect.fn("workflowsIn")(function* workflowsIn(dir: string) 
   );
 });
 
-/** Pairs the findings for every workflow in a project fixture with actionlint's expected output. */
 const compare = Effect.fn("compare")(function* compare(root: string, name: string) {
   const path = yield* Path.Path;
   const dir = path.join(root, name);

@@ -3,16 +3,11 @@ import { expect, test } from "vite-plus/test";
 
 import { markedAt, missingOf, render, spanOf, traceOf } from "./trace-tree.ts";
 
-/** Builds a Workers log event carrying an exported span's annotations. */
 const event = (annotations: Readonly<Record<string, unknown>>): unknown => ({
   source: { message: "otlp.span", annotations },
 });
 
-/**
- * Spans read from sample log events, two in one trace, one in another, and a non-span event
- * dropped.
- * @hime5 workers-tracing.test.trace-tree.spans
- */
+/** @hime5 workers-tracing.test.trace-tree.spans Spans read from sample log events, two in one trace, one in another, and a non-span event dropped. */
 const spans = pipe(
   [
     event({
@@ -49,10 +44,7 @@ test("only otlp.span events become spans", () => {
   expect(spanOf({ source: "plain text" })).toStrictEqual(Option.none());
 });
 
-/**
- * Spans of the trace started by the request sent with the trace marker.
- * @hime5 workers-tracing.test.trace-tree.sent
- */
+/** @hime5 workers-tracing.test.trace-tree.sent Spans of the trace started by the request sent with the trace marker. */
 const sent = traceOf("https://example.com/?workers-traces=1")(spans);
 
 test("a sent request selects only the trace it started", () => {
@@ -72,16 +64,10 @@ test("expected span names that never arrived are reported", () => {
   expect(missingOf(["GET /", "d1_all", "todo.list"])(sent)).toStrictEqual(["todo.list"]);
 });
 
-/**
- * Fixed send time in milliseconds that the marked URL encodes.
- * @hime5 workers-tracing.test.trace-tree.sent-at
- */
+/** @hime5 workers-tracing.test.trace-tree.sent-at Fixed send time in milliseconds that the marked URL encodes. */
 const SENT_AT = 1_794_277_886_000;
 
-/**
- * Expected URL with the send time encoded in the added query parameter name.
- * @hime5 workers-tracing.test.trace-tree.marked
- */
+/** @hime5 workers-tracing.test.trace-tree.marked Expected URL with the send time encoded in the added query parameter name. */
 const MARKED = "https://example.com/?page=2&workers-traces.mwa2q5gw=1";
 
 test("a marked URL carries the send time in the name of an added parameter", () => {
@@ -89,11 +75,7 @@ test("a marked URL carries the send time in the name of an added parameter", () 
   expect(MARKED).not.toMatch(/\d{13,}/u);
 });
 
-/**
- * Spans whose URLs were redacted, marked at another time, unmarked or relative, as an exporter may
- * send them.
- * @hime5 workers-tracing.test.trace-tree.exported
- */
+/** @hime5 workers-tracing.test.trace-tree.exported Spans whose URLs were redacted, marked at another time, unmarked or relative, as an exporter may send them. */
 const exported = pipe(
   [
     event({
@@ -125,10 +107,7 @@ const exported = pipe(
   Arr.getSomes,
 );
 
-/**
- * Span ids selected as the marked request among the exported spans.
- * @hime5 workers-tracing.test.trace-tree.found
- */
+/** @hime5 workers-tracing.test.trace-tree.found Span ids selected as the marked request among the exported spans. */
 const found = pipe(
   traceOf(MARKED)(exported),
   Arr.map(({ spanId }) => spanId),

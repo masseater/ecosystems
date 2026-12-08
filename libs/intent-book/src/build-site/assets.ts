@@ -8,16 +8,10 @@ import { BASE_STYLES } from "./assets-styles-1.ts";
 import { COMPONENT_STYLES } from "./assets-styles-2.ts";
 import { PAGE_STYLES } from "./assets-styles-3.ts";
 
-/**
- * Joins the style sheet parts into one stylesheet file.
- * @hime5 intent-book.assets.style-separator
- */
+/** @hime5 intent-book.assets.style-separator Joins the style sheet parts into one stylesheet file. */
 const STYLE_SEPARATOR = "\n";
 
-/**
- * Stylesheet and script files written once for the whole site.
- * @hime5 intent-book.assets.asset-files
- */
+/** @hime5 intent-book.assets.asset-files Stylesheet and script files written once for the whole site. */
 export const ASSET_FILES: readonly SiteFile[] = [
   {
     path: STYLE_PATH,

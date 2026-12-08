@@ -5,7 +5,6 @@ import { Effect } from "effect";
 import type { FailWith } from "#/fail.ts";
 import { addonFileOf, platformTarget } from "#/target.ts";
 
-/** Where a linter's native addon is installed and how to recognize and report on it. */
 export interface AddonSource<Addon, Failure> {
   readonly packageName: string;
   readonly binary: string;
@@ -14,7 +13,6 @@ export interface AddonSource<Addon, Failure> {
   readonly failWith: FailWith<Failure>;
 }
 
-/** Loads the native addon built for this platform from its installed package. */
 export const loadAddon = <Addon, Failure>({
   packageName,
   binary,
@@ -36,12 +34,10 @@ export const loadAddon = <Addon, Failure>({
   );
 };
 
-/** A native addon that buffers its own telemetry and can flush it. */
 export interface Telemetered {
   readonly flushTelemetry: () => Promise<void>;
 }
 
-/** One traced call into a native addon. */
 export interface AddonCall<Addon extends Telemetered, Result, Failure> {
   readonly addon: Effect.Effect<Addon, Failure>;
   readonly name: string;
@@ -50,7 +46,6 @@ export interface AddonCall<Addon extends Telemetered, Result, Failure> {
   readonly failWith: FailWith<Failure>;
 }
 
-/** Calls a native addon inside a span and flushes the telemetry it recorded. */
 export const callAddon = <Addon extends Telemetered, Result, Failure>({
   addon,
   name,

@@ -5,11 +5,7 @@ import { expect, test } from "vite-plus/test";
 import { tailRuntimeEnv, tailWorker } from "./vitest-otlp-workers.ts";
 import { waitForLogs, waitForSpans } from "./vitest-otlp.ts";
 
-/**
- * Worker script that writes to KV and logs, so a request produces a server span, a KV span and a
- * log.
- * @hime5 workers-otel.test.vitest-otlp-workers.app
- */
+/** @hime5 workers-otel.test.vitest-otlp-workers.app Worker script that writes to KV and logs, so a request produces a server span, a KV span and a log. */
 const APP = `export default {
   async fetch(request, env) {
     await env.CACHE.put("greeting", "hello");
@@ -18,11 +14,7 @@ const APP = `export default {
   },
 };`;
 
-/**
- * Starts Miniflare with the app and its streaming tail worker and disposes it when the scope
- * closes.
- * @hime5 workers-otel.test.vitest-otlp-workers.with-miniflare
- */
+/** @hime5 workers-otel.test.vitest-otlp-workers.with-miniflare Starts Miniflare with the app and its streaming tail worker and disposes it when the scope closes. */
 const withMiniflare = Effect.acquireRelease(
   tailWorker({ serviceName: "app" }).pipe(
     Effect.map(
@@ -46,10 +38,7 @@ const withMiniflare = Effect.acquireRelease(
   (miniflare) => Effect.promise(() => miniflare.dispose()),
 );
 
-/**
- * Sends one request to the app under Miniflare and returns its body.
- * @hime5 workers-otel.test.vitest-otlp-workers.fetch-app
- */
+/** @hime5 workers-otel.test.vitest-otlp-workers.fetch-app Sends one request to the app under Miniflare and returns its body. */
 const fetchApp = Effect.gen(function* fetchApp() {
   const miniflare = yield* withMiniflare;
   const response = yield* Effect.promise(() => miniflare.dispatchFetch("http://localhost/"));

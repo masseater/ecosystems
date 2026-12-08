@@ -17,32 +17,20 @@ import {
 } from "#/presets/yaml/index.ts";
 import type { Sink, Pair } from "#/presets/yaml/index.ts";
 
-/** Inputs an action declares, keyed by lower-cased name. */
 export type Inputs = Readonly<Record<string, ActionInput>>;
 
-/**
- * What an input's definition says: whether it is required, has a default and carries a deprecation
- * message.
- */
 interface Fields {
   readonly required: boolean;
   readonly defaulted: boolean;
   readonly message: string;
 }
 
-/**
- * Keys an input definition may hold besides the deprecation message.
- * @hime5 fu4.decode-inputs.known-keys
- */
+/** @hime5 fu4.decode-inputs.known-keys Keys an input definition may hold besides the deprecation message. */
 const KNOWN_KEYS: readonly string[] = ["description", "required", "default"];
 
-/**
- * Key of an input definition that marks the input deprecated and explains why.
- * @hime5 fu4.decode-inputs.deprecation-key
- */
+/** @hime5 fu4.decode-inputs.deprecation-key Key of an input definition that marks the input deprecated and explains why. */
 const DEPRECATION = "deprecationMessage";
 
-/** Tells whether an input's default is set, reporting a default that is not a scalar. */
 const defaulted = (sink: Sink, node: YamlNode): boolean => {
   if (node.kind !== "scalar") {
     typeError(sink)(node, "string");
@@ -50,7 +38,6 @@ const defaulted = (sink: Sink, node: YamlNode): boolean => {
   return !isNull(node);
 };
 
-/** Reads the required flag, the default and the deprecation message from an input definition. */
 const fieldsOf = (sink: Sink, node: YamlNode): Fields => ({
   required: flagAt(sink)("required")(node),
   defaulted: Option.exists(valueAt("default")(node), (value) => defaulted(sink, value)),
@@ -60,10 +47,6 @@ const fieldsOf = (sink: Sink, node: YamlNode): Fields => ({
   }),
 });
 
-/**
- * Reads an input definition, treating a null one as empty and giving nothing when it is not a
- * mapping or a field fails to decode.
- */
 const fieldsFor = (sink: Sink, node: YamlNode): Option.Option<Fields> => {
   if (isNull(node)) {
     return Option.some({ required: false, defaulted: false, message: "" });
@@ -80,7 +63,6 @@ const fieldsFor = (sink: Sink, node: YamlNode): Option.Option<Fields> => {
   return Option.liftPredicate(fields, () => !failed);
 };
 
-/** Message for the last key of an input definition that actions do not support, if any. */
 const unexpectedOf = (name: string, node: YamlNode): Option.Option<string> =>
   pipe(
     keysOf(node),
@@ -89,7 +71,6 @@ const unexpectedOf = (name: string, node: YamlNode): Option.Option<string> =>
     Option.map((key) => `unexpected key ${quote(key)} for definition of input ${quote(name)}`),
   );
 
-/** Builds an input from its definition, counting it required only when it has no default. */
 const inputOf = (name: string, node: YamlNode, fields: Fields): ActionInput => ({
   name,
   required: fields.required && !fields.defaulted,
@@ -97,23 +78,15 @@ const inputOf = (name: string, node: YamlNode, fields: Fields): ActionInput => (
   deprecationMessage: Str.trim(fields.message),
 });
 
-/**
- * State while reading the inputs mapping: the inputs read so far, the last unexpected key message,
- * and whether reading stopped on an error.
- */
 interface Progress {
   readonly inputs: Inputs;
   readonly unexpected: Option.Option<string>;
   readonly done: boolean;
 }
 
-/**
- * Reading state before any input has been read.
- * @hime5 fu4.decode-inputs.initial-progress
- */
+/** @hime5 fu4.decode-inputs.initial-progress Reading state before any input has been read. */
 const INITIAL: Progress = { inputs: {}, unexpected: Option.none(), done: false };
 
-/** Reads one input definition into the progress, stopping on a malformed or duplicated input. */
 const advance =
   (sink: Sink, node: YamlNode) =>
   (progress: Progress, pair: Pair): Progress => {
@@ -134,7 +107,6 @@ const advance =
     };
   };
 
-/** Reads every input definition in order until one stops the reading. */
 const progressOf = (sink: Sink, node: YamlNode): Progress => {
   const advanceWith = advance(sink, node);
   let progress = INITIAL;
@@ -146,7 +118,6 @@ const progressOf = (sink: Sink, node: YamlNode): Progress => {
   return progress;
 };
 
-/** Decodes the inputs section of action.yml, reporting duplicated inputs and unsupported keys. */
 export const decodeInputs =
   (sink: Sink) =>
   (node: YamlNode): Inputs => {
@@ -164,10 +135,6 @@ export const decodeInputs =
     return progress.inputs;
   };
 
-/**
- * Decodes the outputs section of action.yml into output names keyed by lower-cased name, reporting
- * duplicates.
- */
 export const decodeOutputs =
   (sink: Sink) =>
   (node: YamlNode): Readonly<Record<string, string>> => {

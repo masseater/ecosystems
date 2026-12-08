@@ -1,37 +1,22 @@
 import { Option, Record as Rec } from "effect";
 
-/**
- * Handle of the owner's account on X.
- * @hime5 react-ui.portfolio.x-user
- */
+/** @hime5 react-ui.portfolio.x-user Handle of the owner's account on X. */
 const xUser = "r_masseater";
 
-/**
- * Origin of the owner's portfolio site.
- * @hime5 react-ui.portfolio.url
- */
+/** @hime5 react-ui.portfolio.url Origin of the owner's portfolio site. */
 const url = "https://masseater.dev";
 
-/**
- * Route on the site where browsers post their spans.
- * @hime5 react-ui.portfolio.traces-path
- */
+/** @hime5 react-ui.portfolio.traces-path Route on the site where browsers post their spans. */
 const tracesPath = "/otlp/v1/traces";
 
-/**
- * Sections of the portfolio served by separate apps, with their full addresses.
- * @hime5 react-ui.portfolio.external-sections
- */
+/** @hime5 react-ui.portfolio.external-sections Sections of the portfolio served by separate apps, with their full addresses. */
 const externalSections: Readonly<Record<string, string>> = {
   sloppedia: `${url}/sloppedia/`,
   nikogori: `${url}/nikogori/`,
   "ai-produced": `${url}/ai-produced/`,
 };
 
-/**
- * Identity, links, sections and tracing settings of the owner's portfolio site, shared by its apps.
- * @hime5 react-ui.portfolio.site
- */
+/** @hime5 react-ui.portfolio.site Identity, links, sections and tracing settings of the owner's portfolio site, shared by its apps. */
 export const portfolio = {
   url,
   name: "masseater",
@@ -56,10 +41,8 @@ export const portfolio = {
   },
 } as const;
 
-/** Address on the current page's origin where its spans are sent. */
 export const tracesUrl = (page: string): string => new URL(portfolio.traces.path, page).href;
 
-/** Address of a portfolio section, using its own app's address when it is served elsewhere. */
 export const sectionUrl = (category: string): string =>
   Option.getOrElse(
     Rec.get(portfolio.externalSections, category),

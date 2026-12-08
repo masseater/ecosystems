@@ -16,51 +16,33 @@ import {
 } from "#/rust-item/types.ts";
 import type { Field, Ty } from "#/rust-item/types.ts";
 
-/** Local shorthand for the Effect Schema representation node being lowered. */
 type Representation = SchemaRepresentation.Representation;
 
-/**
- * Result of turning a schema representation into a Rust type, failing when the schema has no Rust
- * form.
- */
 export type Lowered = Effect.Effect<Ty, UnsupportedSchema>;
 
-/**
- * Count of exactly one, used for unions with one non-absent member and arrays with one rest
- * element.
- * @hime5 node-repo.lower.single
- */
+/** @hime5 node-repo.lower.single Count of exactly one, used for unions with one non-absent member and arrays with one rest element. */
 const SINGLE = 1;
 
-/** Fails lowering at a schema path with the reason the schema cannot become Rust. */
 const refuse =
   (path: string) =>
   (reason: string): Lowered =>
     Effect.fail(UnsupportedSchema.make({ path, reason }));
 
-/** Recognizes a null member of a union, which makes the Rust type nullable. */
 const isNull = (representation: Representation): boolean =>
   Predicate.isTagged(representation, "Null");
 
-/** Recognizes an undefined or void member of a union, which makes the field optional. */
 const isUndefined = (representation: Representation): boolean =>
   Predicate.isTagged(representation, "Undefined") || Predicate.isTagged(representation, "Void");
 
-/** Recognizes a union member that stands for a missing value rather than data. */
 const isAbsent = (representation: Representation): boolean =>
   isNull(representation) || isUndefined(representation);
 
-/** A union split into its data members and whether it also admits null or undefined. */
 export interface Parts {
   readonly members: readonly SchemaRepresentation.Representation[];
   readonly nullable: boolean;
   readonly undefinable: boolean;
 }
 
-/**
- * Splits a representation into its non-absent members and nullability flags, treating a non-union
- * as its own single member.
- */
 export const partsOf = (representation: SchemaRepresentation.Representation): Parts =>
   Match.value(representation).pipe(
     Match.tag("Union", ({ types }) => ({
@@ -71,14 +53,12 @@ export const partsOf = (representation: SchemaRepresentation.Representation): Pa
     Match.orElse(() => ({ members: [representation], nullable: false, undefinable: false })),
   );
 
-/** Makes a Rust type an Option without nesting one Option inside another. */
 const wrapOptional = (ty: Ty): Ty =>
   Match.value(ty).pipe(
     Match.tag("Optional", () => ty),
     Match.orElse(() => optional(ty)),
   );
 
-/** Wraps a type in Option only when the value may be missing. */
 const optionalWhen =
   (absent: boolean) =>
   (ty: Ty): Ty =>
@@ -87,9 +67,6 @@ const optionalWhen =
       Match.orElse(() => ty),
     );
 
-/**
- * Maps a literal value to the Rust primitive of its kind, refusing bigints that JSON cannot carry.
- */
 const literal =
   (path: string) =>
   (value: string | number | boolean | bigint): Lowered =>
@@ -101,23 +78,14 @@ const literal =
       Match.orElse(() => refuse(path)("bigint literals have no JSON form")),
     );
 
-/** Signature of the recursive lowering step that maps a representation at a path to a Rust type. */
 export type Lower = (
   path: string,
 ) => (representation: SchemaRepresentation.Representation) => Lowered;
 
-/**
- * Explanation given when an anonymous union cannot become a Rust type, naming the unions that do
- * become enums.
- * @hime5 node-repo.lower.union-reason
- */
+/** @hime5 node-repo.lower.union-reason Explanation given when an anonymous union cannot become a Rust type, naming the unions that do become enums. */
 const UNION_REASON =
   "only an identified union of string literals, or of structs sharing a literal tag, becomes a Rust enum";
 
-/**
- * Lowers a union that is one type plus null or undefined into an optional Rust type and refuses any
- * other union.
- */
 const union =
   (path: string, lower: Lower) =>
   (representation: Representation): Lowered => {
@@ -133,10 +101,6 @@ const union =
     );
   };
 
-/**
- * Lowers a record with only an index signature into a Rust map and refuses anonymous structs, which
- * need an identifier.
- */
 const objects =
   (path: string, lower: Lower) =>
   (object: SchemaRepresentation.Objects): Lowered =>
@@ -155,15 +119,12 @@ const objects =
       }),
     );
 
-/** Recognizes a variable-length array with one element type. */
 const isList = ({ elements, rest }: SchemaRepresentation.Arrays): boolean =>
   Array.isReadonlyArrayEmpty(elements) && rest.length === SINGLE;
 
-/** Recognizes a fixed-length array with only positional elements. */
 const isTuple = ({ elements, rest }: SchemaRepresentation.Arrays): boolean =>
   Array.isReadonlyArrayEmpty(rest) && Array.isReadonlyArrayNonEmpty(elements);
 
-/** Lowers a list into a Rust Vec and a fixed array into a tuple, refusing mixed shapes. */
 const arrays =
   (path: string, lower: Lower) =>
   (array: SchemaRepresentation.Arrays): Lowered =>
@@ -190,10 +151,6 @@ const arrays =
       Match.orElse(() => refuse(path)("only arrays and fixed tuples are supported")),
     );
 
-/**
- * Turns any schema representation into the Rust type that carries the same JSON, or fails with the
- * path and reason it cannot.
- */
 export const lower: Lower = (path) => (representation) =>
   Match.value(representation).pipe(
     Match.tagsExhaustive({
@@ -222,7 +179,6 @@ export const lower: Lower = (path) => (representation) =>
     }),
   );
 
-/** Reads the description annotation of a schema node, if it has one. */
 export const descriptionOf = (value: unknown): Option.Option<string> =>
   pipe(
     Option.liftPredicate(value, Predicate.hasProperty("annotations")),
@@ -232,9 +188,6 @@ export const descriptionOf = (value: unknown): Option.Option<string> =>
     Option.filter(Predicate.isString),
   );
 
-/**
- * Finds the doc text of a struct field, preferring the property's own annotation over its type's.
- */
 const fieldDescription = (
   signature: SchemaRepresentation.PropertySignature,
 ): Option.Option<string> =>
@@ -243,10 +196,6 @@ const fieldDescription = (
     Option.orElse(() => descriptionOf(signature.type)),
   );
 
-/**
- * Builds a Rust field for a string-keyed property, choosing its snake_case name, optionality and
- * whether to skip None on output.
- */
 const keyedField =
   (path: string, signature: SchemaRepresentation.PropertySignature) =>
   (key: string): Effect.Effect<Field, UnsupportedSchema> => {
@@ -264,7 +213,6 @@ const keyedField =
     );
   };
 
-/** Turns a property signature into a Rust field, refusing symbol keys. */
 export const field =
   (path: string) =>
   (signature: SchemaRepresentation.PropertySignature): Effect.Effect<Field, UnsupportedSchema> =>

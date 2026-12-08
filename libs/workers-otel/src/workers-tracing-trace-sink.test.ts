@@ -3,43 +3,24 @@ import { expect, test, vi } from "vite-plus/test";
 
 import worker from "./workers-tracing-trace-sink.ts";
 
-/**
- * Bearer token the trace sink is configured to accept.
- * @hime5 workers-otel.test.workers-tracing-trace-sink.token
- */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.token Bearer token the trace sink is configured to accept. */
 const TOKEN = "0123456789abcdef0123456789abcdef";
 
-/**
- * Wrong token as long as the right one, so the comparison cannot reject it by length alone.
- * @hime5 workers-otel.test.workers-tracing-trace-sink.same-length-token
- */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.same-length-token Wrong token as long as the right one, so the comparison cannot reject it by length alone. */
 const SAME_LENGTH_TOKEN = "0123456789abcdef0123456789abcdeX";
 
-/**
- * Address the test posts OTLP traces to.
- * @hime5 workers-otel.test.workers-tracing-trace-sink.url-path
- */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.url-path Address the test posts OTLP traces to. */
 const URL_PATH = "https://sink.example/v1/traces";
 
-/**
- * Span count logged when the sink accepts a send carrying one span.
- * @hime5 workers-otel.test.workers-tracing-trace-sink.one-span
- */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.one-span Span count logged when the sink accepts a send carrying one span. */
 const ONE = 1;
 
-/**
- * Span count logged when the sink refuses a send.
- * @hime5 workers-otel.test.workers-tracing-trace-sink.no-spans
- */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.no-spans Span count logged when the sink refuses a send. */
 const NONE = 0;
 
-/** Encodes any value as JSON text for a request body. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/**
- * OTLP JSON body holding one span, sent to the sink in each test.
- * @hime5 workers-otel.test.workers-tracing-trace-sink.body
- */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.body OTLP JSON body holding one span, sent to the sink in each test. */
 const body = encodeJson({
   resourceSpans: [
     {
@@ -58,11 +39,9 @@ const body = encodeJson({
   ],
 }).pipe(Effect.orDie);
 
-/** Tells whether a console call argument is the structured log of a received span. */
 const isSpanLog = (line: unknown): boolean =>
   Predicate.hasProperty(line, "message") && line.message === "otlp.span";
 
-/** Posts the trace body with the given headers to the sink and counts the spans it logged. */
 const spansLoggedWith = (headers: Readonly<Record<string, string>>): Effect.Effect<number> =>
   Effect.gen(function* receiveOnce() {
     const text = yield* body;

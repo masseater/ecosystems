@@ -7,28 +7,17 @@ import { TICKS_PER_WHOLE } from "#/ticks.ts";
 import { overlapOf, positionOf, soundingsOf } from "./sounding.ts";
 import type { Sounding, Span } from "./sounding.ts";
 
-/**
- * Step to the next beat, used to end a beat window and to drop the last merged span.
- * @hime5 fumx.chords.first
- */
+/** @hime5 fumx.chords.first Step to the next beat, used to end a beat window and to drop the last merged span. */
 const FIRST = 1;
 
-/**
- * Fraction of a beat a note must sound to count toward that beat's chord.
- * @hime5 fumx.chords.held-share
- */
+/** @hime5 fumx.chords.held-share Fraction of a beat a note must sound to count toward that beat's chord. */
 const HELD_SHARE = 0.25;
 
-/**
- * Chord symbol shown when no chord name matches the held notes.
- * @hime5 fumx.chords.unknown-symbol
- */
+/** @hime5 fumx.chords.unknown-symbol Chord symbol shown when no chord name matches the held notes. */
 const UNKNOWN = "?";
 
-/** Validates a place in the song as a bar and an offset within it. */
 const PositionSchema = Schema.Struct({ bar: Schema.Int, offset: Schema.String });
 
-/** Validates a chord that holds over consecutive beats, with its place, ticks, symbol and notes. */
 export const ChordSpanSchema = Schema.Struct({
   from: PositionSchema,
   to: PositionSchema,
@@ -38,44 +27,31 @@ export const ChordSpanSchema = Schema.Struct({
   notes: Schema.Array(Schema.String),
 });
 
-/** Chord that holds over consecutive beats, as the analysis reports it. */
 export type ChordSpan = typeof ChordSpanSchema.Type;
 
-/** Chord found in one beat window or merged over several, before positions are attached. */
 interface BeatChord extends Span {
   readonly symbol: string;
   readonly notes: readonly string[];
 }
 
-/** Tells whether a note sounds long enough in a beat to belong to its chord. */
 const heldIn =
   (window: Span) =>
   (note: Sounding): boolean =>
     overlapOf(note)(window) >= (window.end - window.start) * HELD_SHARE;
 
-/** Tells whether a note plays a bass or harmony role, the parts that define a chord. */
 const isHarmonic = (note: Sounding): boolean =>
   Option.exists(note.role, (role) => role === "bass" || role === "harmony");
 
-/**
- * Semitones in an octave, used to tell notes of the same pitch class apart from others.
- * @hime5 fumx.chords.octave
- */
+/** @hime5 fumx.chords.octave Semitones in an octave, used to tell notes of the same pitch class apart from others. */
 const OCTAVE = 12;
 
-/**
- * Remainder of an interval that is a whole number of octaves.
- * @hime5 fumx.chords.unison
- */
+/** @hime5 fumx.chords.unison Remainder of an interval that is a whole number of octaves. */
 const UNISON = 0;
 
-/** Tells whether two MIDI notes differ only by octaves. */
 const samePitchClass = (left: number, right: number): boolean => (left - right) % OCTAVE === UNISON;
 
-/** Orders notes from low to high, so the bass note comes first in a chord. */
 const byMidi = Order.mapInput(Order.Number, (note: Sounding) => note.midi);
 
-/** Keeps the bass and harmony notes when there are any, falling back to every held note. */
 const harmonicOrAll = (held: readonly Sounding[]): readonly Sounding[] => {
   const harmonic = pipe(held, Arr.filter(isHarmonic));
   if (Arr.isReadonlyArrayNonEmpty(harmonic)) {
@@ -84,7 +60,6 @@ const harmonicOrAll = (held: readonly Sounding[]): readonly Sounding[] => {
   return held;
 };
 
-/** Names the distinct pitch classes held in a beat, lowest first, as chord input. */
 const chordNotesIn =
   (notes: readonly Sounding[]) =>
   (window: Span): readonly string[] =>
@@ -97,7 +72,6 @@ const chordNotesIn =
       Arr.map((note) => note.pitchClass),
     );
 
-/** Tells whether a chord symbol consists of exactly the held notes. */
 const spells =
   (notes: readonly string[]) =>
   (symbol: string): boolean => {
@@ -111,7 +85,6 @@ const spells =
     );
   };
 
-/** Picks the chord name that spells the held notes exactly, else the first guess. */
 const symbolOf = (notes: readonly string[]): string => {
   const candidates = Chord.detect(Arr.copy(notes));
   return pipe(
@@ -122,7 +95,6 @@ const symbolOf = (notes: readonly string[]): string => {
   );
 };
 
-/** Splits every bar into one tick window per beat of its meter. */
 const beatWindowsOf = (song: Song): readonly Span[] =>
   pipe(
     song.bars,
@@ -135,7 +107,6 @@ const beatWindowsOf = (song: Song): readonly Span[] =>
     }),
   );
 
-/** Merges a beat into the previous span when it continues the same chord without a gap. */
 const extend = (spans: readonly BeatChord[], beat: BeatChord): readonly BeatChord[] =>
   Option.match(Arr.last(spans), {
     onNone: () => [beat],
@@ -147,7 +118,6 @@ const extend = (spans: readonly BeatChord[], beat: BeatChord): readonly BeatChor
     },
   });
 
-/** Finds the chord held in one beat window, or nothing when no note is held. */
 const beatChordOf =
   (notes: readonly Sounding[]) =>
   (window: Span): Option.Option<BeatChord> => {
@@ -158,7 +128,6 @@ const beatChordOf =
     return Option.some({ ...window, notes: held, symbol: symbolOf(held) });
   };
 
-/** Reads the chord progression of a song beat by beat, merging repeated chords into spans. */
 export const chordsOf = (song: Song): readonly ChordSpan[] => {
   const notes = soundingsOf(song);
   const beats = pipe(beatWindowsOf(song), Arr.map(beatChordOf(notes)), Arr.getSomes);

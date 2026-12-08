@@ -5,16 +5,12 @@ import type { ReactNode } from "react";
 import { Labeled } from "./labeled.test.support.tsx";
 import { Shot } from "./shot.test.support.tsx";
 
-/**
- * One heading per variant with a numeric or textual count, so the screenshot shows every look.
- * @hime5 ui-gallery.test.heading-shot.samples
- */
+/** @hime5 ui-gallery.test.heading-shot.samples One heading per variant with a numeric or textual count, so the screenshot shows every look. */
 const SAMPLES = [
   { variant: "marked", count: 12, title: "Latest" },
   { variant: "ruled", count: "3 items", title: "Categories" },
 ] as const;
 
-/** Screenshot scene that shows each heading variant with its label. */
 export const HeadingShot = (): ReactNode => (
   <Shot width="w-160">
     {pipe(

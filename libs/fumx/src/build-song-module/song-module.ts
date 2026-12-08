@@ -8,41 +8,25 @@ import type { Named, Outline, SongSource, SourceIssue } from "#/read-song/index.
 import { SongSchema } from "#/song/index.ts";
 import type { Song } from "#/song/index.ts";
 
-/**
- * A song file as an import plugin hands it over: where it lives, its current text, and how to read
- * the files it pulls in.
- */
 export interface SongModuleSource<Failure> {
   readonly path: string;
   readonly content: string;
   readonly read: (path: string) => Effect.Effect<string, Failure>;
 }
 
-/**
- * What importing a song file produces: the mapped TypeScript declaration, the decoded song when it
- * read cleanly, and the files to watch for changes.
- */
 export interface SongModule {
   readonly mapped: Mapped;
   readonly song: Option.Option<Song>;
   readonly files: readonly string[];
 }
 
-/**
- * Keys of a song whose entries carry a name, so each can be typed with its literal name in the
- * generated declaration.
- */
 type NamedField = {
   readonly [Field in keyof Song]: Song[Field] extends readonly { readonly name: string }[]
     ? Field
     : never;
 }[keyof Song];
 
-/**
- * Pairs each list of named entries in a song with the outline entry type, so the declaration can
- * map every name back to where it is written.
- * @hime5 fumx.song-module.named-fields
- */
+/** @hime5 fumx.song-module.named-fields Pairs each list of named entries in a song with the outline entry type, so the declaration can map every name back to where it is written. */
 const NAMED_FIELDS = {
   samples: "Sample",
   kits: "Kit",
@@ -52,23 +36,12 @@ const NAMED_FIELDS = {
   plugins: "Plugin",
 } as const satisfies Readonly<Record<NamedField, Named["$type"]>>;
 
-/**
- * Package specifier the generated song modules import the Song type and schema from.
- * @hime5 fumx.song-module.package-specifier
- */
+/** @hime5 fumx.song-module.package-specifier Package specifier the generated song modules import the Song type and schema from. */
 const SONG_MODULE = "@r_masseater/fumx";
 
-/**
- * Fallback declaration used when a song file fails to read, so the import still type-checks while
- * the errors are reported.
- * @hime5 fumx.song-module.never-song
- */
+/** @hime5 fumx.song-module.never-song Fallback declaration used when a song file fails to read, so the import still type-checks while the errors are reported. */
 const NEVER_SONG = "export declare const song: never;\n";
 
-/**
- * Writes the song title as a string literal, aliased to where the title appears in the source when
- * the outline knows it.
- */
 const titleSegments = (song: Song, outline: Outline): readonly Segment[] =>
   Option.match(outline.title, {
     onNone: () => [text(quoted(song.title))],
@@ -77,10 +50,6 @@ const titleSegments = (song: Song, outline: Outline): readonly Segment[] =>
     ],
   });
 
-/**
- * Writes one named list of the song as a tuple type whose entries carry literal names linked back
- * to their positions in the source.
- */
 const fieldSegments =
   (song: Song, outline: Outline) =>
   ([field, type]: readonly [NamedField, Named["$type"]]): readonly Segment[] => [
@@ -103,10 +72,6 @@ const fieldSegments =
     text("  ];\n"),
   ];
 
-/**
- * Builds the whole declaration of a song module, so editors see the title and every named entry as
- * literals mapped to the source.
- */
 const segmentsOf = (song: Song, outline: Outline): readonly Segment[] => [
   text(`import type { Song } from "${SONG_MODULE}";\n`),
   text("export declare const song: Song & {\n  readonly title: "),
@@ -116,10 +81,6 @@ const segmentsOf = (song: Song, outline: Outline): readonly Segment[] => [
   text("};\n"),
 ];
 
-/**
- * Turns a problem found while reading a song into a mapped issue, pointing at the import line when
- * the problem lies in another file.
- */
 const issueOf =
   ({ path, outline }: Readonly<{ path: string; outline: Outline }>) =>
   (issue: SourceIssue): Issue => {
@@ -138,10 +99,6 @@ const issueOf =
     };
   };
 
-/**
- * Builds the module result from a read song, falling back to a never-typed declaration with issues
- * when reading failed.
- */
 const moduleOf =
   (path: string) =>
   (source: SongSource): SongModule => {
@@ -163,10 +120,6 @@ const moduleOf =
     };
   };
 
-/**
- * Reads a song file, using the given text for the file itself, and produces its mapped declaration,
- * decoded song and watched files.
- */
 export const songModuleOf = <Failure>({
   path,
   content,
@@ -182,15 +135,8 @@ export const songModuleOf = <Failure>({
     },
   }).pipe(Effect.map(moduleOf(path)));
 
-/**
- * Serializes a song into JSON through its schema, so it can be embedded in generated runtime code.
- */
 const encodeSong = Schema.encodeEffect(Schema.fromJsonString(SongSchema));
 
-/**
- * Generates the runtime JavaScript of a song module, which decodes the embedded JSON back into a
- * song.
- */
 export const songCodeOf = (song: Song): Effect.Effect<string> =>
   encodeSong(song).pipe(
     Effect.orDie,

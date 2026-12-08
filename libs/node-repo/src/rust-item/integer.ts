@@ -1,43 +1,24 @@
 import { Array, Match, Option, Predicate, Schema, pipe } from "effect";
 import type { SchemaRepresentation } from "effect";
 
-/**
- * Identifier of the Effect Schema check that restricts a number to integers.
- * @hime5 node-repo.integer.is-int-check
- */
+/** @hime5 node-repo.integer.is-int-check Identifier of the Effect Schema check that restricts a number to integers. */
 const IS_INT = "effect/schema/isInt";
 
-/**
- * Lower bound of unsigned types and the no-shift step for exclusive bounds of floats.
- * @hime5 node-repo.integer.zero
- */
+/** @hime5 node-repo.integer.zero Lower bound of unsigned types and the no-shift step for exclusive bounds of floats. */
 const ZERO = 0;
 
-/**
- * Distance between adjacent integers, used to turn exclusive bounds into inclusive ones.
- * @hime5 node-repo.integer.step
- */
+/** @hime5 node-repo.integer.step Distance between adjacent integers, used to turn exclusive bounds into inclusive ones. */
 const STEP = 1;
 
-/**
- * Largest value an unsigned 32-bit Rust integer holds.
- * @hime5 node-repo.integer.u32-max
- */
+/** @hime5 node-repo.integer.u32-max Largest value an unsigned 32-bit Rust integer holds. */
 const U32_MAX = 4_294_967_295;
 
-/**
- * Smallest value a signed 32-bit Rust integer holds.
- * @hime5 node-repo.integer.i32-min
- */
+/** @hime5 node-repo.integer.i32-min Smallest value a signed 32-bit Rust integer holds. */
 const I32_MIN = -2_147_483_648;
 
-/**
- * Largest value a signed 32-bit Rust integer holds.
- * @hime5 node-repo.integer.i32-max
- */
+/** @hime5 node-repo.integer.i32-max Largest value a signed 32-bit Rust integer holds. */
 const I32_MAX = 2_147_483_647;
 
-/** Shape of the range limits a numeric schema check records, inclusive or exclusive. */
 const BoundsPayload = Schema.Struct({
   minimum: Schema.optionalKey(Schema.Finite),
   maximum: Schema.optionalKey(Schema.Finite),
@@ -45,19 +26,12 @@ const BoundsPayload = Schema.Struct({
   exclusiveMaximum: Schema.optionalKey(Schema.Union([Schema.Finite, Schema.Boolean])),
 });
 
-/** Decoded range limits of one numeric check. */
 type Payload = typeof BoundsPayload.Type;
 
-/** Reads range limits from a check's payload, ignoring payloads of other shapes. */
 const decodePayload = Schema.decodeUnknownOption(BoundsPayload);
 
-/**
- * Whether a number is integral and the tightest range known for it, from which the Rust type is
- * chosen.
- */
 type Bounds = Readonly<{ int: boolean; min: number; max: number }>;
 
-/** Flattens nested check groups into the individual filters they contain. */
 const filters = (
   checks: readonly SchemaRepresentation.Check[],
 ): readonly SchemaRepresentation.Filter[] =>
@@ -73,7 +47,6 @@ const filters = (
     ),
   );
 
-/** Gives the amount to move a bound inward when it is marked exclusive by a boolean flag. */
 const shiftWhen =
   (step: number) =>
   (flag: number | boolean | undefined): number =>
@@ -82,11 +55,9 @@ const shiftWhen =
       Match.orElse(() => ZERO),
     );
 
-/** Keeps the numeric entries among optional bound values. */
 const numbers = (values: readonly (number | boolean | undefined)[]): readonly number[] =>
   pipe(values, Array.filter(Predicate.isNumber));
 
-/** Collects the inclusive lower bounds a check implies. */
 const lows =
   (step: number) =>
   (payload: Payload): readonly number[] => [
@@ -100,7 +71,6 @@ const lows =
     ),
   ];
 
-/** Collects the inclusive upper bounds a check implies. */
 const highs =
   (step: number) =>
   (payload: Payload): readonly number[] => [
@@ -114,24 +84,18 @@ const highs =
     ),
   ];
 
-/** Reads the range limits recorded on a filter, if any. */
 const payloadOf = (filter: SchemaRepresentation.Filter): Option.Option<Payload> =>
   pipe(
     Option.fromNullishOr(filter.representation),
     Option.flatMap(({ payload }) => decodePayload(payload)),
   );
 
-/** Recognizes the check that makes a number an integer. */
 const isIntFilter = (filter: SchemaRepresentation.Filter): boolean =>
   pipe(
     Option.fromNullishOr(filter.representation),
     Option.exists(({ id }) => id === IS_INT),
   );
 
-/**
- * Picks the narrowest Rust numeric type that holds every value in the range, or f64 for
- * non-integers.
- */
 const choose = (bounds: Bounds): string =>
   Match.value(bounds).pipe(
     Match.when(
@@ -153,7 +117,6 @@ const choose = (bounds: Bounds): string =>
     Match.orElse(() => "i64"),
   );
 
-/** Chooses the Rust numeric type for a schema number from its integer and range checks. */
 export const numberType = (checks: readonly SchemaRepresentation.Check[]): string => {
   const flat = filters(checks);
   const int = pipe(flat, Array.some(isIntFilter));

@@ -13,23 +13,16 @@ import type { Family, Measurement } from "#/bench/index.ts";
 import { table } from "#/markdown.ts";
 import type { Cells } from "#/markdown.ts";
 
-/** How a tool's findings compare with ours: those both report and those only one side reports. */
 export type Overlap = Readonly<{ shared: number; onlyOwn: number; onlyThis: number }>;
 
-/** Measurement as shown in the report, with its overlap against our tool when comparable. */
 export type Row = Omit<Measurement, "found"> & Readonly<{ overlap?: Overlap }>;
 
-/**
- * Count used when our tool never reports a key the other tool does.
- * @hime5 lint-bench.report.none
- */
+/** @hime5 lint-bench.report.none Count used when our tool never reports a key the other tool does. */
 const NONE = 0;
 
-/** Counts how often each finding key occurs. */
 const countsOf = (keys: readonly string[]): Readonly<Record<string, number>> =>
   Rec.map(Arr.groupBy(keys, Fn.identity), (group) => group.length);
 
-/** Matches two lists of finding keys, counting duplicates, into shared and one-sided totals. */
 export const overlapOf = ({
   own,
   other,
@@ -48,7 +41,6 @@ export const overlapOf = ({
   return { shared, onlyOwn: own.length - shared, onlyThis: other.length - shared };
 };
 
-/** Tells whether a measurement is our tool's run on the same family, corpus and key kind. */
 const sameGroup =
   (measurement: Measurement) =>
   (other: Measurement): boolean =>
@@ -57,10 +49,6 @@ const sameGroup =
     other.corpus === measurement.corpus &&
     other.keys === measurement.keys;
 
-/**
- * Adds the overlap with our tool's run to another tool's measurement when they report comparable
- * keys.
- */
 const rowOf =
   (measurements: readonly Measurement[]) =>
   ({ found, ...measurement }: Measurement): Row =>
@@ -77,23 +65,15 @@ const rowOf =
       }),
     );
 
-/** Turns all measurements into report rows with overlaps filled in. */
 export const rowsOf = (measurements: readonly Measurement[]): readonly Row[] =>
   pipe(measurements, Arr.map(rowOf(measurements)));
 
-/**
- * Milliseconds in a second, the threshold for showing a time in seconds.
- * @hime5 lint-bench.report.millis
- */
+/** @hime5 lint-bench.report.millis Milliseconds in a second, the threshold for showing a time in seconds. */
 const MILLIS = 1000;
 
-/**
- * Digits shown after the point for times in seconds.
- * @hime5 lint-bench.report.decimals
- */
+/** @hime5 lint-bench.report.decimals Digits shown after the point for times in seconds. */
 const DECIMALS = 2;
 
-/** Formats a duration in milliseconds as ms or s for the table. */
 const timeOf = (millis: number): string =>
   Match.value(millis).pipe(
     Match.when(
@@ -103,14 +83,12 @@ const timeOf = (millis: number): string =>
     Match.orElse(() => `${Math.round(millis)} ms`),
   );
 
-/** Shows the tool name, in bold when it is ours. */
 const toolOf = (row: Row): string =>
   Match.value(row.own).pipe(
     Match.when(true, () => `**${row.tool}**`),
     Match.orElse(() => row.tool),
   );
 
-/** Gives one overlap count of a row, or an empty cell when it has none. */
 const overlapCell =
   (row: Row) =>
   (field: keyof Overlap): number | string =>
@@ -120,10 +98,7 @@ const overlapCell =
       Option.getOrElse(() => ""),
     );
 
-/**
- * Headings of the benchmark table, from timing and memory to the overlap counts.
- * @hime5 lint-bench.report.columns
- */
+/** @hime5 lint-bench.report.columns Headings of the benchmark table, from timing and memory to the overlap counts. */
 const COLUMNS = [
   "Tool",
   "Version",
@@ -136,7 +111,6 @@ const COLUMNS = [
   "Only theirs",
 ];
 
-/** Fills the table cells of one row. */
 const cellsOf = (row: Row): Cells => ({
   Tool: toolOf(row),
   Version: row.version,
@@ -149,7 +123,6 @@ const cellsOf = (row: Row): Cells => ({
   "Only theirs": overlapCell(row)("onlyThis"),
 });
 
-/** Lists what each tool in a group checks, under the table. */
 const scopesOf = (group: readonly Row[]): string =>
   pipe(
     group,
@@ -157,7 +130,6 @@ const scopesOf = (group: readonly Row[]): string =>
     Arr.join("\n"),
   );
 
-/** Renders one corpus as a heading, a table sorted by warm time and the tool scopes. */
 const corpusSection = (corpus: string, group: readonly Row[]): string =>
   `### ${corpus}\n\n${table(COLUMNS)(
     pipe(
@@ -167,7 +139,6 @@ const corpusSection = (corpus: string, group: readonly Row[]): string =>
     ),
   )}\n\n${scopesOf(group)}`;
 
-/** Renders every corpus of one linter family into report sections. */
 export const sectionOf =
   (rows: readonly Row[]) =>
   (family: Family): string =>

@@ -11,16 +11,9 @@ import { linkAtom, openLinkAtom } from "#/open-media/open.ts";
 import { Refusal } from "#/open-media/refusal.tsx";
 import { useFileDrop } from "#/open-media/use-file-drop.ts";
 
-/**
- * Japanese label of the button that opens the entered link.
- * @hime5 desktop-shell.open-bar.open-label
- */
+/** @hime5 desktop-shell.open-bar.open-label Japanese label of the button that opens the entered link. */
 const OPEN = "開く";
 
-/**
- * Form where the user enters a media link, or chooses or drops a file, to open it, showing why an
- * opening was refused.
- */
 export const OpenBar = ({
   files,
   label,

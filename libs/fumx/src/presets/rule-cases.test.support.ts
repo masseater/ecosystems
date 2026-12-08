@@ -4,22 +4,13 @@ import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from
 import type { Diagnostic, Plugin, RuleEntry, RuleOptions } from "#/check-songs/index.ts";
 import { lintText } from "#/run-lint.ts";
 
-/**
- * Virtual file path every rule case song is linted under.
- * @hime5 fumx.test.rule-cases.path
- */
+/** @hime5 fumx.test.rule-cases.path Virtual file path every rule case song is linted under. */
 const PATH = "/song.fumx";
 
-/**
- * Plugin namespace the rule under test is registered under.
- * @hime5 fumx.test.rule-cases.namespace
- */
+/** @hime5 fumx.test.rule-cases.namespace Plugin namespace the rule under test is registered under. */
 const NAMESPACE = "under-test";
 
-/**
- * Song header with an instrument and one track per role, prepended to every case body.
- * @hime5 fumx.test.rule-cases.header
- */
+/** @hime5 fumx.test.rule-cases.header Song header with an instrument and one track per role, prepended to every case body. */
 const HEADER = `song "test"
 
 instrument keys sample "keys.flac" root C4
@@ -33,10 +24,7 @@ track free instrument keys
 
 `;
 
-/**
- * Number of lines the shared header adds, subtracted so expected lines count from the case body.
- * @hime5 fumx.test.rule-cases.header-lines
- */
+/** @hime5 fumx.test.rule-cases.header-lines Number of lines the shared header adds, subtracted so expected lines count from the case body. */
 const HEADER_LINES = pipe(
   HEADER,
   Str.split(""),
@@ -44,19 +32,16 @@ const HEADER_LINES = pipe(
   Arr.length,
 );
 
-/** A named song body, with optional rule options, to lint in a rule test. */
 export interface RuleCase {
   readonly name: string;
   readonly song: string;
   readonly options?: RuleOptions;
 }
 
-/** A rule case together with the findings it is expected to produce. */
 export interface InvalidCase extends RuleCase {
   readonly errors: readonly string[];
 }
 
-/** The plugin and rule under test with the songs it must allow and those it must flag. */
 export interface RuleCases {
   readonly plugin: Plugin;
   readonly rule: string;
@@ -64,7 +49,6 @@ export interface RuleCases {
   readonly invalid: readonly InvalidCase[];
 }
 
-/** Renders a diagnostic as a line, optional column and message relative to the case body. */
 const located = (diagnostic: Diagnostic): string =>
   pipe(
     Option.fromUndefinedOr(diagnostic.column),
@@ -75,7 +59,6 @@ const located = (diagnostic: Diagnostic): string =>
     }),
   );
 
-/** Turns off every other rule of the plugin so only the tested one reports. */
 const othersOff = (cases: RuleCases): Readonly<Record<string, "off">> =>
   pipe(
     Rec.keys(cases.plugin.rules),
@@ -83,7 +66,6 @@ const othersOff = (cases: RuleCases): Readonly<Record<string, "off">> =>
     Rec.fromEntries,
   );
 
-/** Config entry enabling the rule as a warning, with the case's options when given. */
 const entryOf = (options: RuleOptions | undefined): RuleEntry =>
   pipe(
     Option.fromUndefinedOr(options),
@@ -93,10 +75,8 @@ const entryOf = (options: RuleOptions | undefined): RuleEntry =>
     }),
   );
 
-/** Failure lintText can fail with. */
 type LintError = Effect.Error<ReturnType<typeof lintText>>;
 
-/** Lints one case song and returns its findings as located strings. */
 const found = (cases: RuleCases, testCase: RuleCase): Effect.Effect<readonly string[], LintError> =>
   pipe(
     lintText({
@@ -113,9 +93,6 @@ const found = (cases: RuleCases, testCase: RuleCase): Effect.Effect<readonly str
     Effect.map(Arr.map(located)),
   );
 
-/**
- * Registers one test per valid and invalid case, expecting no findings or exactly the listed ones.
- */
 export const ruleCases = (cases: RuleCases): void => {
   for (const testCase of cases.valid) {
     it.effect(`${cases.rule} allows ${testCase.name}`, () =>
@@ -133,10 +110,7 @@ export const ruleCases = (cases: RuleCases): void => {
   }
 };
 
-/**
- * Chord names mapped to a bass note and a pad voicing, used to write progressions in tests.
- * @hime5 fumx.test.rule-cases.chords
- */
+/** @hime5 fumx.test.rule-cases.chords Chord names mapped to a bass note and a pad voicing, used to write progressions in tests. */
 const CHORDS: ReadonlyMap<string, readonly [string, string]> = new Map([
   ["C", ["C2", "[C3 E3 G3]"]],
   ["Dm", ["D2", "[D3 F3 A3]"]],
@@ -159,13 +133,11 @@ const CHORDS: ReadonlyMap<string, readonly [string, string]> = new Map([
   ["Bm7", ["B2", "[D3 F#3 A3]"]],
 ]);
 
-/** Writes the bass and pad lines of one whole-note bar for a chord. */
 const bodyOf = (name: string): string => {
   const [bass, pad] = CHORDS.get(name) ?? ["C2", "[C3 E3 G3]"];
   return `\n  bass: ${bass} 1/1\n  pad: ${pad} 1/1\n}`;
 };
 
-/** Writes a progression of chords as bars, setting meter and tempo on the first. */
 export const chordBars = (names: readonly string[]): string =>
   pipe(
     names,
@@ -174,5 +146,4 @@ export const chordBars = (names: readonly string[]): string =>
     Str.replace("bar {", "bar meter 4/4 tempo 120bpm {"),
   );
 
-/** Prepends the shared header to a song body. */
 export const songText = (body: string): string => `${HEADER}${body}\n`;

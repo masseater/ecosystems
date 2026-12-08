@@ -2,14 +2,10 @@ import { Array as Arr, Option } from "effect";
 
 import type { BatchItem } from "#/batch.ts";
 
-/** Tells whether an item comes from the same file as the last item of a batch. */
 const continuesFile = (batch: readonly BatchItem[], item: BatchItem): boolean =>
   Arr.last(batch).pipe(Option.exists((previous) => previous.file === item.file));
 
-/**
- * Splits items into batches of at most the given size, never splitting the items of one file.
- * @internal
- */
+/** @internal */
 export const batchesOf = (
   items: readonly BatchItem[],
   size: number,

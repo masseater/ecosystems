@@ -4,25 +4,14 @@ import type { PlatformError } from "effect";
 import { Migrator, SqlClient } from "effect/sql";
 import type { SqlError } from "effect/sql";
 
-/**
- * Services a migrated SQLite connection provides, usable through either the SQLite-specific or the
- * generic SQL client.
- * @internal
- */
+/** @internal */
 export type Database = SqliteClient.SqliteClient | SqlClient.SqlClient;
-/**
- * Ways opening the SQLite database can fail: a migration, a query or the file system.
- * @internal
- */
+/** @internal */
 export type DatabaseFailure =
   | Migrator.MigrationError
   | SqlError.SqlError
   | PlatformError.PlatformError;
 
-/**
- * Loads the SQLite extensions in order and turns on foreign key enforcement before the database is
- * used.
- */
 const prepared = (extensions: readonly string[]): Layer.Layer<never, SqlError.SqlError, Database> =>
   Layer.effectDiscard(
     Effect.gen(function* prepare() {
@@ -36,10 +25,6 @@ const prepared = (extensions: readonly string[]): Layer.Layer<never, SqlError.Sq
     }),
   );
 
-/**
- * Opens a SQLite file inside a directory it creates, loads extensions, enforces foreign keys and
- * runs the migrations.
- */
 const databaseAt = ({
   directory,
   file,
@@ -64,8 +49,5 @@ const databaseAt = ({
     }),
   );
 
-/**
- * Public entry for opening a prepared and migrated SQLite database as a layer.
- * @internal
- */
+/** @internal */
 export const sqliteLayer = databaseAt;

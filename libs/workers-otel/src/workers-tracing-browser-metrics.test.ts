@@ -2,120 +2,69 @@ import { browserMetrics } from "@r_masseater/workers-otel/workers-tracing/browse
 import { Array, Effect, Predicate, Schema, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
-/**
- * Service the receiver accepts metrics for, so metrics naming another service are dropped.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.service
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.service Service the receiver accepts metrics for, so metrics naming another service are dropped. */
 const SERVICE = "todo-web";
 
-/**
- * Endpoint the browser posts its OTLP metrics to.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.url
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.url Endpoint the browser posts its OTLP metrics to. */
 const URL_PATH = "https://app.example/_otlp/v1/metrics";
 
-/**
- * Same-site origin the test requests come from, which the receiver allows.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.origin
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.origin Same-site origin the test requests come from, which the receiver allows. */
 const ORIGIN = "https://app.example";
 
-/**
- * Status of a metrics post the receiver took in.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.accepted
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.accepted Status of a metrics post the receiver took in. */
 const ACCEPTED = 202;
 
-/**
- * Status of a post whose body is not OTLP JSON.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.rejected
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.rejected Status of a post whose body is not OTLP JSON. */
 const REJECTED = 400;
 
-/**
- * Status of a post with more data points than the receiver allows.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.too-large
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.too-large Status of a post with more data points than the receiver allows. */
 const TOO_LARGE = 413;
 
-/**
- * Data point count above the receiver's limit, used to check the oversize refusal.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.many
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.many Data point count above the receiver's limit, used to check the oversize refusal. */
 const MANY = 300;
 
-/**
- * Counter increase a sample data point reports, expected back as the logged value.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.added
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.added Counter increase a sample data point reports, expected back as the logged value. */
 const ADDED = 3;
 
-/**
- * Observations in the sample wait histogram.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-count
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-count Observations in the sample wait histogram. */
 const WAIT_COUNT = 2;
 
-/**
- * Total milliseconds of the sample wait histogram.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-sum
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-sum Total milliseconds of the sample wait histogram. */
 const WAIT_SUM = 120;
 
-/**
- * Longest wait in the sample histogram.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-max
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-max Longest wait in the sample histogram. */
 const WAIT_MAX = 80;
 
-/**
- * Bucket boundary splitting the sample histogram into two buckets.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-bound
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-bound Bucket boundary splitting the sample histogram into two buckets. */
 const WAIT_BOUND = 50;
 
-/**
- * OTLP aggregation temporality code for values that cover only the last interval.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.delta
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.delta OTLP aggregation temporality code for values that cover only the last interval. */
 const DELTA = 1;
 
-/**
- * Single item, the count of each histogram bucket and of the lines left after unchanged points are
- * dropped.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.one
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.one Single item, the count of each histogram bucket and of the lines left after unchanged points are dropped. */
 const ONE = 1;
 
-/** Metrics endpoint under test, set up for the sample service. */
 const receive = browserMetrics({ service: SERVICE });
 
-/** Serializes a sample OTLP payload to the JSON text a browser would post. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** Attribute list tagging a data point with a todo kind, so logged attributes can be checked. */
 const kind = (name: string): readonly Readonly<Record<string, unknown>>[] => [
   { key: "todo.kind", value: { stringValue: name } },
 ];
 
-/** Monotonic delta counter of added todos holding the given data points. */
 const counter = (points: readonly unknown[]): Readonly<Record<string, unknown>> => ({
   name: "todo.added",
   unit: "{todo}",
   sum: { dataPoints: points, aggregationTemporality: DELTA, isMonotonic: true },
 });
 
-/** Data point of the counter that grew by the sample amount for one todo kind. */
 const added = (name: string): Readonly<Record<string, unknown>> => ({
   attributes: kind(name),
   timeUnixNano: "2",
   asInt: String(ADDED),
 });
 
-/**
- * Sample delta histogram of list wait times, checked to be logged with its buckets and bounds.
- * @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-histogram
- */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-histogram Sample delta histogram of list wait times, checked to be logged with its buckets and bounds. */
 const wait: Readonly<Record<string, unknown>> = {
   name: "plover.list.wait",
   unit: "ms",
@@ -135,7 +84,6 @@ const wait: Readonly<Record<string, unknown>> = {
   },
 };
 
-/** Wraps metrics in an OTLP resource of the given service and encodes it as request text. */
 const metricsText = (
   service: string,
   metrics: readonly Readonly<Record<string, unknown>>[],
@@ -149,24 +97,17 @@ const metricsText = (
     ],
   }).pipe(Effect.orDie);
 
-/** Builds a same-origin POST to the metrics endpoint with the given body. */
 const post = (body: string): Request =>
   new Request(URL_PATH, { method: "POST", headers: { origin: ORIGIN }, body });
 
-/** Tells whether a console line is a logged metric data point. */
 const isMetricLine = (line: unknown): boolean =>
   Predicate.hasProperty(line, "message") && line.message === "otlp.metric";
 
-/** Response status and logged metric lines of one post to the endpoint. */
 interface Received {
   readonly status: number;
   readonly info: readonly unknown[];
 }
 
-/**
- * Posts a body to the endpoint and collects its status and the metric lines it logged, silencing
- * the console.
- */
 const received = (body: string): Effect.Effect<Received> =>
   Effect.gen(function* receiveOnce() {
     const info = vi.spyOn(console, "info").mockReturnValue();

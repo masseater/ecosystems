@@ -3,18 +3,13 @@ import { Array as Arr, Effect, HashMap, Schema } from "effect";
 
 import { NotAnObject, csharpTypes } from "./effect2cs.ts";
 
-/** Object schema with a named identifier, used to check that an object root becomes a C# class. */
 const Point = Schema.Struct({ x: Schema.Finite, label: Schema.String }).annotate({
   identifier: "Point",
 });
 
-/** Literal union schema, used to check that a root marked as an object fails when it is not one. */
 const Kind = Schema.Literals(["circle", "square"]);
 
-/**
- * Number of names expected after generating types for a single root.
- * @hime5 node-repo.test.effect2cs.one-root
- */
+/** @hime5 node-repo.test.effect2cs.one-root Number of names expected after generating types for a single root. */
 const ONE_ROOT = 1;
 
 describe("csharpTypes", () => {

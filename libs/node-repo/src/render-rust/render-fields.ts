@@ -5,10 +5,6 @@ import { plainIdentifier, serdeCamelField } from "#/rust-item/index.ts";
 import type { Field, Ty } from "#/rust-item/index.ts";
 import { attribute, docLines, escape, when } from "#/rust-text.ts";
 
-/**
- * How struct fields are rendered: visibility, indentation, camel-case renaming and the specta type
- * override.
- */
 export interface FieldStyle {
   readonly specta: (ty: Ty) => Ty;
   readonly visibility: string;
@@ -16,14 +12,12 @@ export interface FieldStyle {
   readonly camel: boolean;
 }
 
-/** Tells whether any field's JSON key differs from its Rust identifier. */
 export const camelCased = (fields: readonly Field[]): boolean =>
   pipe(
     fields,
     Array.some(({ rust, key }) => plainIdentifier(rust) !== key),
   );
 
-/** Serde attribute parts a field needs for its JSON key and for omitting absent options. */
 const serdeParts =
   (camel: boolean) =>
   (field: Field): readonly string[] => {
@@ -38,9 +32,6 @@ const serdeParts =
     ];
   };
 
-/**
- * Specta attribute part overriding a field's type when the TypeScript export needs another type.
- */
 const spectaParts =
   (style: FieldStyle) =>
   (field: Field): readonly string[] => {
@@ -48,7 +39,6 @@ const spectaParts =
     return when(override !== rustType(field.ty))(() => [`type = ${override}`]);
   };
 
-/** Renders a field's docs, attributes and declaration as Rust source lines. */
 export const fieldLines =
   (style: FieldStyle) =>
   (field: Field): readonly string[] => [
@@ -58,6 +48,5 @@ export const fieldLines =
     `${style.indent}${style.visibility}${field.rust}: ${rustType(field.ty)},`,
   ];
 
-/** Container attribute part that renames every field to camelCase when the struct uses it. */
 export const renameAllCamel = (camel: boolean): readonly string[] =>
   when(camel)(() => ['rename_all = "camelCase"']);

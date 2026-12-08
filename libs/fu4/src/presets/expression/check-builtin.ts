@@ -11,10 +11,6 @@ import { checkJson } from "./json.ts";
 import { AVAILABILITY_DOCS } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 
-/**
- * A call to a built-in expression function, with its lower-cased callee, arguments and the type it
- * returns.
- */
 export interface Builtin {
   readonly expr: Expr;
   readonly callee: string;
@@ -23,28 +19,15 @@ export interface Builtin {
   readonly ret: ExprType;
 }
 
-/**
- * Step of one, used to skip the format string among the arguments and to walk placeholder indexes.
- * @hime5 fu4.check-builtin.next-step
- */
+/** @hime5 fu4.check-builtin.next-step Step of one, used to skip the format string among the arguments and to walk placeholder indexes. */
 const NEXT = 1;
 
-/**
- * Size of a predicate and value pair among the arguments of case().
- * @hime5 fu4.check-builtin.case-pair
- */
+/** @hime5 fu4.check-builtin.case-pair Size of a predicate and value pair among the arguments of case(). */
 const PAIR = 2;
 
-/**
- * Remainder that shows case() was given an even number of arguments, which leaves no default.
- * @hime5 fu4.check-builtin.even-remainder
- */
+/** @hime5 fu4.check-builtin.even-remainder Remainder that shows case() was given an even number of arguments, which leaves no default. */
 const EVEN = 0;
 
-/**
- * Reports a call to a function that is available only under certain workflow keys when it appears
- * elsewhere.
- */
 const checkSpecial = (scope: Scope, call: Builtin): void => {
   for (const allowed of Option.toArray(Rec.get(SPECIAL, call.lower))) {
     if (!Arr.contains(scope.env.special, call.lower)) {
@@ -56,7 +39,6 @@ const checkSpecial = (scope: Scope, call: Builtin): void => {
   }
 };
 
-/** Reports format() arguments that no placeholder uses and placeholders that no argument fills. */
 const checkFormat = (scope: Scope, call: Builtin, format: string): ExprType => {
   const count = call.args.length - NEXT;
   const holders = new Set(formatPlaceholders(format));
@@ -77,20 +59,11 @@ const checkFormat = (scope: Scope, call: Builtin, format: string): ExprType => {
   return call.ret;
 };
 
-/** Decodes a string as JSON of any shape, giving nothing when it is not valid JSON. */
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
-/**
- * Infers the type of the value fromJSON() returns from the JSON text, falling back to the declared
- * return type.
- */
 const parsed = (call: Builtin, text: string): ExprType =>
   Option.match(decodeJson(text), { onNone: () => call.ret, onSome: ofJson });
 
-/**
- * Reports a broken JSON literal passed to fromJSON() and otherwise infers the type of the decoded
- * value.
- */
 const checkFromJson = (scope: Scope, call: Builtin, { literal, text }: Literal): ExprType =>
   Option.match(checkJson(text), {
     onNone: () => parsed(call, text),
@@ -103,10 +76,6 @@ const checkFromJson = (scope: Scope, call: Builtin, { literal, text }: Literal):
     },
   });
 
-/**
- * Reports a case() call whose argument count leaves no default value after the predicate and value
- * pairs.
- */
 const checkCase = (scope: Scope, call: Builtin): ExprType => {
   if (call.args.length % PAIR === EVEN) {
     scope.fail(
@@ -117,16 +86,11 @@ const checkCase = (scope: Scope, call: Builtin): ExprType => {
   return call.ret;
 };
 
-/** A string literal argument together with its text. */
 interface Literal {
   readonly literal: Expr;
   readonly text: string;
 }
 
-/**
- * Gives the literal when an argument is a string literal, so checks that need constant text can
- * run.
- */
 const literalOf = (expr: Expr): Option.Option<Literal> => {
   if (expr.type === "string") {
     return Option.some({ literal: expr, text: expr.value });
@@ -134,10 +98,6 @@ const literalOf = (expr: Expr): Option.Option<Literal> => {
   return Option.none();
 };
 
-/**
- * Runs a check on the first argument when it is a string literal, and otherwise keeps the declared
- * return type.
- */
 const withLiteral = (call: Builtin, then: (found: Literal) => ExprType): ExprType =>
   pipe(
     Arr.head(call.args),
@@ -145,10 +105,6 @@ const withLiteral = (call: Builtin, then: (found: Literal) => ExprType): ExprTyp
     Option.match({ onNone: () => call.ret, onSome: then }),
   );
 
-/**
- * Checks a built-in function call for where it may be used and for argument problems specific to
- * format(), fromJSON() and case(), returning its type.
- */
 export const checkBuiltin =
   (scope: Scope) =>
   (call: Builtin): ExprType => {

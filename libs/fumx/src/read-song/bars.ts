@@ -20,19 +20,12 @@ import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 import { voiceOf } from "./voices.ts";
 
-/**
- * Tick position where the first bar starts.
- * @hime5 fumx.bars.song-start
- */
+/** @hime5 fumx.bars.song-start Tick position where the first bar starts. */
 const NONE = 0;
 
-/**
- * Number of the first bar, since bars are counted from one.
- * @hime5 fumx.bars.first-bar
- */
+/** @hime5 fumx.bars.first-bar Number of the first bar, since bars are counted from one. */
 const FIRST = 1;
 
-/** Event from a voice line placed at its track, line, bar and absolute tick. */
 export interface PlacedItem {
   readonly item: Item;
   readonly track: string;
@@ -41,7 +34,6 @@ export interface PlacedItem {
   readonly start: number;
 }
 
-/** Bar with its settings and the events, automations and controls placed in it. */
 export interface BarResult {
   readonly bar: Bar;
   readonly items: readonly PlacedItem[];
@@ -49,14 +41,12 @@ export interface BarResult {
   readonly controls: Song["controls"];
 }
 
-/** Meter, tempo and start position handed from one bar to the next. */
 interface Carry {
   readonly meter: Option.Option<Meter>;
   readonly tempo: Option.Option<Tempo>;
   readonly start: number;
 }
 
-/** Position and context a voice line is placed in. */
 interface Where {
   readonly kits: Song["kits"];
   readonly bar: number;
@@ -65,13 +55,11 @@ interface Where {
   readonly line: number;
 }
 
-/** Meter and tempo in force for a bar. */
 interface Settings {
   readonly meter: Meter;
   readonly tempo: Tempo;
 }
 
-/** Reports a voice line whose events add up to more or less than the bar's length. */
 const lengthProblemsOf =
   (lengths: {
     readonly length: number;
@@ -97,7 +85,6 @@ const lengthProblemsOf =
     ];
   };
 
-/** Places the events of one voice line at absolute positions in its bar. */
 const placedOf =
   (where: Where): From<VoiceLine, Compiled<readonly PlacedItem[]>> =>
   (line) =>
@@ -124,10 +111,6 @@ const placedOf =
       },
     });
 
-/**
- * Works out the meter and tempo of a bar from what it writes or what the previous bar carried,
- * reporting a first bar that sets neither.
- */
 const settingsOf =
   (carry: Carry): From<BarNode, Compiled<Option.Option<Settings>>> =>
   (node) => {
@@ -157,10 +140,6 @@ const settingsOf =
     };
   };
 
-/**
- * Reads a bar's voice lines, tempo steps, automations and controls once its meter and tempo are
- * known.
- */
 const contentOf =
   (where: Omit<Where, "line" | "length">, settings: Settings): From<BarNode, Compiled<BarResult>> =>
   (node) => {
@@ -194,30 +173,21 @@ const contentOf =
     };
   };
 
-/**
- * Progress while reading bars in order: what carries to the next bar, the bars read so far and
- * their problems.
- */
 interface Walk {
   readonly carry: Carry;
   readonly bars: readonly BarResult[];
   readonly problems: readonly Problem[];
 }
 
-/**
- * State before the first bar, with no meter or tempo yet and time at zero.
- * @hime5 fumx.bars.walk-start
- */
+/** @hime5 fumx.bars.walk-start State before the first bar, with no meter or tempo yet and time at zero. */
 const START: Walk = {
   carry: { meter: Option.none(), tempo: Option.none(), start: NONE },
   bars: [],
   problems: [],
 };
 
-/** Reducer step that moves a state forward by one node. */
 type Step<State, Node> = (state: State, node: Node) => State;
 
-/** Reads one bar and carries its meter, tempo and end position to the next. */
 const stepOf =
   (kits: Song["kits"]): Step<Walk, BarNode> =>
   (state, node) => {
@@ -241,7 +211,6 @@ const stepOf =
     });
   };
 
-/** Reads a song's evaluated bars in order into placed bars with their problems. */
 export const barsOfSong =
   (kits: Song["kits"]): From<readonly BarNode[], Compiled<readonly BarResult[]>> =>
   (nodes) => {

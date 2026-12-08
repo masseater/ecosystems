@@ -1,7 +1,4 @@
-/**
- * General MIDI instrument names in program order, used to name the sound of a part.
- * @hime5 fumx.general-midi.programs
- */
+/** @hime5 fumx.general-midi.programs General MIDI instrument names in program order, used to name the sound of a part. */
 export const PROGRAMS = [
   "acoustic-grand-piano",
   "bright-acoustic-piano",
@@ -133,16 +130,10 @@ export const PROGRAMS = [
   "gunshot",
 ] as const;
 
-/**
- * MIDI key of the first General MIDI percussion sound, the offset into the drum name list.
- * @hime5 fumx.general-midi.first-drum
- */
+/** @hime5 fumx.general-midi.first-drum MIDI key of the first General MIDI percussion sound, the offset into the drum name list. */
 export const FIRST_DRUM = 35;
 
-/**
- * General MIDI percussion names from the first drum key upward, used to name drum voices.
- * @hime5 fumx.general-midi.drums
- */
+/** @hime5 fumx.general-midi.drums General MIDI percussion names from the first drum key upward, used to name drum voices. */
 export const DRUMS = [
   "acoustic-bass-drum",
   "bass-drum-1",
@@ -193,8 +184,5 @@ export const DRUMS = [
   "open-triangle",
 ] as const;
 
-/**
- * Zero-based MIDI channel that General MIDI reserves for percussion.
- * @hime5 fumx.general-midi.drum-channel
- */
+/** @hime5 fumx.general-midi.drum-channel Zero-based MIDI channel that General MIDI reserves for percussion. */
 export const DRUM_CHANNEL = 9;

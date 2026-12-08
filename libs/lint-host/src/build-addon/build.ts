@@ -5,7 +5,6 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { addonFileOf } from "#/target.ts";
 
-/** Base for the error raised when a native addon cannot be built. */
 const taggedError = Schema.TaggedError;
 
 class AddonBuildFailed extends taggedError<AddonBuildFailed, { readonly brand: unique symbol }>()(
@@ -13,52 +12,35 @@ class AddonBuildFailed extends taggedError<AddonBuildFailed, { readonly brand: u
   { message: Schema.String },
 ) {}
 
-/**
- * File name cargo gives a shared library on each platform.
- * @hime5 lint-host.build.library
- */
+/** @hime5 lint-host.build.library File name cargo gives a shared library on each platform. */
 const LIBRARY: Readonly<Record<string, (name: string) => string>> = {
   linux: (name) => `lib${name}.so`,
   darwin: (name) => `lib${name}.dylib`,
   win32: (name) => `${name}.dll`,
 };
 
-/**
- * Exit code of a cargo run that worked.
- * @hime5 lint-host.build.success
- */
+/** @hime5 lint-host.build.success Exit code of a cargo run that worked. */
 const SUCCESS = 0;
 
-/** How a build runs cargo and where it puts the addon. */
 interface Profile {
   readonly cargoArgs: readonly string[];
   readonly targetDir: string;
   readonly outputDir: string;
 }
 
-/**
- * Build that the repository's checks and tests load.
- * @hime5 lint-host.build.dev
- */
+/** @hime5 lint-host.build.dev Build that the repository's checks and tests load. */
 const DEV: Profile = { cargoArgs: [], targetDir: "debug", outputDir: "native" };
 
-/**
- * Optimized build that is published.
- * @hime5 lint-host.build.release
- */
+/** @hime5 lint-host.build.release Optimized build that is published. */
 const RELEASE: Profile = {
   cargoArgs: ["--release"],
   targetDir: "release",
   outputDir: "native/release",
 };
 
-/**
- * Builds by the name the command takes.
- * @hime5 lint-host.build.profiles
- */
+/** @hime5 lint-host.build.profiles Builds by the name the command takes. */
 const PROFILES = { dev: DEV, release: RELEASE } as const;
 
-/** Which crate to build into which package. */
 export interface AddonBuild {
   readonly crate: string;
   readonly binary: string;
@@ -66,7 +48,6 @@ export interface AddonBuild {
   readonly workspaceDir: string;
 }
 
-/** Builds a crate with cargo. */
 const cargo = Effect.fn("cargo")(function* cargo(
   crate: string,
   workspace: string,
@@ -84,7 +65,6 @@ const cargo = Effect.fn("cargo")(function* cargo(
   yield* failure.pipe(Effect.fail, Effect.when(Effect.sync(() => Number(exitCode) !== SUCCESS)));
 });
 
-/** Builds a native addon and copies it into the package. */
 const build = Effect.fn("buildAddon")(function* build(options: AddonBuild, profile: Profile) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -103,7 +83,6 @@ const build = Effect.fn("buildAddon")(function* build(options: AddonBuild, profi
   );
 });
 
-/** Runs the command that builds a linter's native addon. */
 export const buildAddon = (options: AddonBuild): void => {
   const command = Command.make(
     `${options.binary}-build`,

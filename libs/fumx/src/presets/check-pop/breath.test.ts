@@ -4,50 +4,29 @@ import { ruleCases } from "#/presets/rule-cases.test.support.ts";
 
 import { popPlugin } from "./preset.ts";
 
-/**
- * Bar of four quarter notes sung without a rest.
- * @hime5 fumx.test.breath.quarters
- */
+/** @hime5 fumx.test.breath.quarters Bar of four quarter notes sung without a rest. */
 const QUARTERS = "C4 1/4, D4 1/4, E4 1/4, F4 1/4";
 
-/** Writes the first bar of a test song, setting meter and tempo for one track. */
 const opening = (tempo: string, track = "lead", line = QUARTERS): string =>
   `bar meter 4/4 tempo ${tempo} {\n  ${track}: ${line}\n}`;
 
-/** Writes a following bar of a test song for one track. */
 const bar = (track = "lead", line = QUARTERS): string => `bar {\n  ${track}: ${line}\n}`;
 
-/** Joins bars into the source of a test song. */
 const song = (...bars: readonly string[]): string => Arr.join(bars, "\n");
 
-/**
- * Opening bar at 120 bpm, where four bars last eight seconds.
- * @hime5 fumx.test.breath.fast-opening
- */
+/** @hime5 fumx.test.breath.fast-opening Opening bar at 120 bpm, where four bars last eight seconds. */
 const FAST = opening("120bpm");
 
-/**
- * Opening bar at 60 bpm, where each bar lasts four seconds.
- * @hime5 fumx.test.breath.slow-opening
- */
+/** @hime5 fumx.test.breath.slow-opening Opening bar at 60 bpm, where each bar lasts four seconds. */
 const SLOW = opening("60bpm");
 
-/**
- * Following bar of unbroken quarter notes on the lead track.
- * @hime5 fumx.test.breath.next-bar
- */
+/** @hime5 fumx.test.breath.next-bar Following bar of unbroken quarter notes on the lead track. */
 const NEXT = bar();
 
-/**
- * Whole note held through a bar.
- * @hime5 fumx.test.breath.held-note
- */
+/** @hime5 fumx.test.breath.held-note Whole note held through a bar. */
 const HELD = "C4 1/1";
 
-/**
- * Whole note tied into the next bar, to check a long note spanning bars counts as one breath.
- * @hime5 fumx.test.breath.tied-note
- */
+/** @hime5 fumx.test.breath.tied-note Whole note tied into the next bar, to check a long note spanning bars counts as one breath. */
 const TIED = "C4 1/1 tie";
 
 ruleCases({

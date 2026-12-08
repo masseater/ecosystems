@@ -11,14 +11,9 @@ import { envIsStatic } from "./expressions.ts";
 import { annotated, withKeys } from "./location.ts";
 import { jobLocation, matrixOf, workflowInput, workflowLocation } from "./workflow.ts";
 
-/**
- * Second sort key of a step outside a parallel group, so it orders before the steps of a group at
- * the same index.
- * @hime5 fu4.workflow-steps.not-parallel
- */
+/** @hime5 fu4.workflow-steps.not-parallel Second sort key of a step outside a parallel group, so it orders before the steps of a group at the same index. */
 const NOT_PARALLEL = -1;
 
-/** Maps a GitHub-hosted runner label to the shell its run steps use when none is set. */
 const shellForLabel = (label: string): Option.Option<string> => {
   if (label === "linux" || label === "macOS") {
     return Option.some("bash");
@@ -35,10 +30,6 @@ const shellForLabel = (label: string): Option.Option<string> => {
   return Option.none();
 };
 
-/**
- * Finds the shell a job's run steps get from its runner labels, unless the labels come from an
- * expression.
- */
 export const runnerDefaultShell = (job: NormalJob): Option.Option<string> => {
   const { runsOn } = job.model;
   if (runsOn.type === "expr") {
@@ -47,10 +38,6 @@ export const runnerDefaultShell = (job: NormalJob): Option.Option<string> => {
   return Arr.findFirst(runsOn.value.labels, shellForLabel);
 };
 
-/**
- * Lists every step of a job, spreading each parallel group into its members with their position in
- * the group.
- */
 const rawSteps = (job: NormalJob): readonly Step[] =>
   pipe(
     job.model.steps,
@@ -73,11 +60,9 @@ const rawSteps = (job: NormalJob): readonly Step[] =>
     }),
   );
 
-/** Lists the steps of a job that can run, leaving out those whose condition always skips them. */
 export const stepsOf = (job: NormalJob): readonly Step[] =>
   Arr.filter(rawSteps(job), (step) => keepsRunning(step.model.if));
 
-/** Points at a step inside its job, through its parallel group when it is in one. */
 export const stepLocation = (step: Step): SymbolicLocation => {
   const base = withKeys("steps", step.index)(jobLocation(step.job));
   const located = Option.match(step.parallelIndex, {
@@ -87,7 +72,6 @@ export const stepLocation = (step: Step): SymbolicLocation => {
   return annotated("this step")(located);
 };
 
-/** Narrows a step location to its name, or its id, so a finding underlines something short. */
 const gripOf = (
   location: SymbolicLocation,
   name: Option.Option<string>,
@@ -102,10 +86,6 @@ const gripOf = (
   return location;
 };
 
-/**
- * Turns a configured shell into its value and location when it is a literal, and into nothing known
- * when it is an expression.
- */
 const defaultShellOf = (
   defaults: Option.Option<LoE<string>>,
   location: SymbolicLocation,
@@ -120,13 +100,9 @@ const defaultShellOf = (
     }),
   );
 
-/**
- * Key path of the default shell in a job's or workflow's defaults section.
- * @hime5 fu4.workflow-steps.default-shell-path
- */
+/** @hime5 fu4.workflow-steps.default-shell-path Key path of the default shell in a job's or workflow's defaults section. */
 const DEFAULT_SHELL = ["defaults", "run", "shell"] as const;
 
-/** Reads the run shell out of a defaults section. */
 const shellIn = (defaults: Option.Option<Defaults>): Option.Option<LoE<string>> =>
   pipe(
     defaults,
@@ -134,13 +110,8 @@ const shellIn = (defaults: Option.Option<Defaults>): Option.Option<LoE<string>> 
     Option.flatMap((run) => run.shell),
   );
 
-/** A value paired with the place in the workflow where it was found. */
 type Located = readonly [string, SymbolicLocation];
 
-/**
- * Finds the shell set for a run step by the step itself, its job's defaults or the workflow's
- * defaults, nearest first.
- */
 const declaredShell = (
   step: Step,
   shell: Option.Option<LoE<string>>,
@@ -163,13 +134,11 @@ const declaredShell = (
   );
 };
 
-/** Shell a job's runner chooses for run steps, located at its runs-on key. */
 const impliedShell = (job: NormalJob): Option.Option<Located> => {
   const location = annotated("shell implied by runner")(withKeys("runs-on")(jobLocation(job)));
   return Option.map(runnerDefaultShell(job), (shell): Located => [shell, location]);
 };
 
-/** Shell a run step executes with, declared or implied by the runner, with where it comes from. */
 const runShell = (step: Step): Option.Option<Located> => {
   const { body } = step.model;
   if (body.type !== "run") {
@@ -181,7 +150,6 @@ const runShell = (step: Step): Option.Option<Located> => {
   });
 };
 
-/** Reduces a step body to the uses or run fields every audit reads. */
 const bodyOf = (model: StepModel): StepBodyCommon => {
   if (model.body.type === "uses") {
     return model.body;
@@ -189,7 +157,6 @@ const bodyOf = (model: StepModel): StepBodyCommon => {
   return { type: "run", run: model.body.run };
 };
 
-/** Presents a workflow step in the shape the audits share with composite action steps. */
 export const stepView = (step: Step): StepView => {
   const location = stepLocation(step);
   return {
@@ -215,10 +182,6 @@ export const stepView = (step: Step): StepView => {
   };
 };
 
-/**
- * Collects a job's own condition and the conditions of its runnable steps, each mapped by its own
- * callback.
- */
 export const conditionsOf = <Found>(
   job: NormalJob,
   ofJob: (condition: If) => Found,
@@ -233,7 +196,6 @@ export const conditionsOf = <Found>(
   ),
 ];
 
-/** Lists the if conditions of a job and its steps with where each is written. */
 export const jobConditions = (job: NormalJob): readonly (readonly [If, SymbolicLocation])[] =>
   conditionsOf(
     job,

@@ -3,31 +3,18 @@ import type { Scope } from "effect";
 
 import { ModelServerError } from "#/model-server/index.ts";
 
-/**
- * Milliseconds between attempts to take a held lock file.
- * @hime5 node-repo.lock.retry-millis
- */
+/** @hime5 node-repo.lock.retry-millis Milliseconds between attempts to take a held lock file. */
 const RETRY_MILLIS = 50;
 
-/**
- * Interval between attempts to take a held lock file.
- * @hime5 node-repo.lock.retry
- */
+/** @hime5 node-repo.lock.retry Interval between attempts to take a held lock file. */
 const RETRY = Duration.millis(RETRY_MILLIS);
 
-/**
- * Signal number that only checks whether a process exists, without affecting it.
- * @hime5 node-repo.lock.signal-probe
- */
+/** @hime5 node-repo.lock.signal-probe Signal number that only checks whether a process exists, without affecting it. */
 const SIGNAL_PROBE = 0;
 
-/**
- * Text naming the lock holder when the lock file holds no readable process id.
- * @hime5 node-repo.lock.unknown-holder
- */
+/** @hime5 node-repo.lock.unknown-holder Text naming the lock holder when the lock file holds no readable process id. */
 const UNKNOWN_HOLDER = "unknown";
 
-/** Tells whether a process with the given id is still running. */
 const isAlive = (pid: number): boolean => {
   try {
     return globalThis.process.kill(pid, SIGNAL_PROBE);
@@ -36,12 +23,10 @@ const isAlive = (pid: number): boolean => {
   }
 };
 
-/** Reads a process id from the text of a lock file. */
 const decodePid = Schema.decodeUnknownOption(
   Schema.FiniteFromString.pipe(Schema.decodeTo(Schema.Int)),
 );
 
-/** Reads the process id written in a lock file, if the file exists and holds one. */
 const holderOf = (
   path: string,
 ): Effect.Effect<Option.Option<number>, never, FileSystem.FileSystem> =>
@@ -51,7 +36,6 @@ const holderOf = (
     Effect.orElseSucceed(Option.none),
   );
 
-/** Error saying which process holds a lock that could not be taken. */
 const heldBy = (path: string, holder: Option.Option<number>): ModelServerError =>
   ModelServerError.make({
     message: `lock ${path} is held by ${pipe(
@@ -61,7 +45,6 @@ const heldBy = (path: string, holder: Option.Option<number>): ModelServerError =
     )}`,
   });
 
-/** Removes a lock file whose holder has died, then fails so the caller tries again. */
 const clearStale = Effect.fnUntraced(function* clearStale(path: string) {
   const fs = yield* FileSystem.FileSystem;
   const holder = yield* holderOf(path);
@@ -71,21 +54,18 @@ const clearStale = Effect.fnUntraced(function* clearStale(path: string) {
   return yield* heldBy(path, holder);
 });
 
-/** Creates the lock file with this process's id, failing when it already exists. */
 const tryAcquire = (path: string): Effect.Effect<void, ModelServerError, FileSystem.FileSystem> =>
   FileSystem.FileSystem.pipe(
     Effect.flatMap((fs) => fs.writeFileString(path, `${globalThis.process.pid}`, { flag: "wx" })),
     Effect.catchTag("PlatformError", () => clearStale(path)),
   );
 
-/** Deletes the lock file, ignoring any failure. */
 const release = (path: string): Effect.Effect<void, never, FileSystem.FileSystem> =>
   FileSystem.FileSystem.pipe(
     Effect.flatMap((fs) => fs.remove(path, { force: true })),
     Effect.ignore,
   );
 
-/** Keeps trying to take the lock until the timeout, then makes one last attempt. */
 const acquireWithin = (
   path: string,
   timeout: Duration.Input,
@@ -95,10 +75,7 @@ const acquireWithin = (
     Effect.timeoutOrElse({ duration: timeout, orElse: () => tryAcquire(path) }),
   );
 
-/**
- * Holds a lock file for the life of the scope so only one process starts the model server.
- * @internal
- */
+/** @internal */
 export const acquireLock =
   (timeout: Duration.Input) =>
   (path: string): Effect.Effect<void, ModelServerError, FileSystem.FileSystem | Scope.Scope> =>

@@ -10,42 +10,22 @@ import { pitchClassOf } from "#/presets/pitch.ts";
 import { hasRole, isPitched, reporterOf, soundingAt, tracksOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/**
- * Eighth notes in a whole note, used to derive the longest note treated as an ornament.
- * @hime5 fumx.out-of-key.eighths-per-whole
- */
+/** @hime5 fumx.out-of-key.eighths-per-whole Eighth notes in a whole note, used to derive the longest note treated as an ornament. */
 const EIGHTHS_PER_WHOLE = 8;
 
-/**
- * Longest duration, an eighth note in ticks, that a passing or neighbor note may have to be excused
- * from the key check.
- * @hime5 fumx.out-of-key.ornament-length
- */
+/** @hime5 fumx.out-of-key.ornament-length Longest duration, an eighth note in ticks, that a passing or neighbor note may have to be excused from the key check. */
 const ORNAMENT = TICKS_PER_WHOLE / EIGHTHS_PER_WHOLE;
 
-/**
- * Smallest interval, in semitones, that counts as stepwise motion around an ornament.
- * @hime5 fumx.out-of-key.half-step
- */
+/** @hime5 fumx.out-of-key.half-step Smallest interval, in semitones, that counts as stepwise motion around an ornament. */
 const HALF_STEP = 1;
 
-/**
- * Largest interval, in semitones, that still counts as stepwise motion around an ornament.
- * @hime5 fumx.out-of-key.whole-step
- */
+/** @hime5 fumx.out-of-key.whole-step Largest interval, in semitones, that still counts as stepwise motion around an ornament. */
 const WHOLE_STEP = 2;
 
-/**
- * Semitone offsets from the tonic of each degree of the major scale.
- * @hime5 fumx.out-of-key.major-steps
- */
+/** @hime5 fumx.out-of-key.major-steps Semitone offsets from the tonic of each degree of the major scale. */
 const MAJOR_STEPS = { tonic: 0, second: 2, third: 4, fourth: 5, fifth: 7, sixth: 9, seventh: 11 };
 
-/**
- * Semitone offsets from the tonic of minor scale degrees, including both natural and raised sixth
- * and seventh so harmonic and melodic minor pass.
- * @hime5 fumx.out-of-key.minor-steps
- */
+/** @hime5 fumx.out-of-key.minor-steps Semitone offsets from the tonic of minor scale degrees, including both natural and raised sixth and seventh so harmonic and melodic minor pass. */
 const MINOR_STEPS = {
   tonic: 0,
   second: 2,
@@ -58,19 +38,12 @@ const MINOR_STEPS = {
   leadingTone: 11,
 };
 
-/**
- * Pitch classes, relative to the tonic, that belong to a major key.
- * @hime5 fumx.out-of-key.major-pitch-classes
- */
+/** @hime5 fumx.out-of-key.major-pitch-classes Pitch classes, relative to the tonic, that belong to a major key. */
 const MAJOR = Rec.values(MAJOR_STEPS);
 
-/**
- * Pitch classes, relative to the tonic, that belong to a minor key in any of its common forms.
- * @hime5 fumx.out-of-key.minor-pitch-classes
- */
+/** @hime5 fumx.out-of-key.minor-pitch-classes Pitch classes, relative to the tonic, that belong to a minor key in any of its common forms. */
 const MINOR = Rec.values(MINOR_STEPS);
 
-/** Picks the scale pitch classes that match the mode of a key. */
 const stepsOf = (key: KeySpan): readonly number[] => {
   if (key.mode === "major") {
     return MAJOR;
@@ -78,19 +51,13 @@ const stepsOf = (key: KeySpan): readonly number[] => {
   return MINOR;
 };
 
-/** Tells whether a MIDI pitch belongs to the scale of a given key. */
 const inScale =
   (key: KeySpan) =>
   (midi: number): boolean =>
     Arr.contains(stepsOf(key), pitchClassOf(midi - key.pitchClass));
 
-/** Decides whether a note is harmonically acceptable where it sounds. */
 type Fits = (sounding: Sounding) => boolean;
 
-/**
- * Accepts a note that doubles a pitch class sounding in another bass or harmony part, or that is
- * part of a common chord its harmony voices form.
- */
 const inChordOf = (soundings: readonly Sounding[]): Fits => {
   const harmony = pipe(soundings, Arr.filter(hasRole(["bass", "harmony"])));
   return (sounding) => {
@@ -115,16 +82,11 @@ const inChordOf = (soundings: readonly Sounding[]): Fits => {
   };
 };
 
-/** Tells whether two notes are a half or whole step apart. */
 const isStep = (from: Sounding, to: Sounding): boolean => {
   const distance = Math.abs(to.midi - from.midi);
   return Num.between(distance, { minimum: HALF_STEP, maximum: WHOLE_STEP });
 };
 
-/**
- * Finds the notes in the same track that end right where a note starts and start right where it
- * ends.
- */
 const neighboursOf =
   (track: readonly Sounding[]) =>
   (sounding: Sounding): Option.Option<readonly [Sounding, Sounding]> => {
@@ -139,10 +101,6 @@ const neighboursOf =
     return Option.all([before, after]);
   };
 
-/**
- * Recognizes a short passing or neighbor note approached and left by step from notes that fit,
- * which is allowed outside the key.
- */
 const isOrnament =
   (fits: Fits, track: readonly Sounding[]) =>
   (sounding: Sounding): boolean =>
@@ -155,10 +113,6 @@ const isOrnament =
       ),
     );
 
-/**
- * Accepts a note that fits the chord under it or the key of its bar, treating bars with no known
- * key as fitting.
- */
 const fitsOf =
   (keys: readonly KeySpan[], inChord: Fits): Fits =>
   (sounding) =>
@@ -168,10 +122,6 @@ const fitsOf =
       Option.match({ onNone: () => true, onSome: (key) => inScale(key)(sounding.midi) }),
     );
 
-/**
- * Everything the per-note key check needs: the reporter, the key spans, the fit test and the
- * tracks.
- */
 interface NoteCheck {
   readonly report: Reporter;
   readonly keys: readonly KeySpan[];
@@ -179,7 +129,6 @@ interface NoteCheck {
   readonly tracks: readonly (readonly Sounding[])[];
 }
 
-/** Finds the track that a note belongs to among the grouped tracks. */
 const trackOf =
   (tracks: readonly (readonly Sounding[])[]) =>
   (sounding: Sounding): readonly Sounding[] =>
@@ -194,7 +143,6 @@ const trackOf =
       Option.getOrElse((): readonly Sounding[] => []),
     );
 
-/** Reports a note that fits neither the key nor the chord under it and is not an ornament. */
 const checkNote =
   ({ report, keys, fits, tracks }: NoteCheck) =>
   (sounding: Sounding): void => {
@@ -211,10 +159,7 @@ const checkNote =
     }
   };
 
-/**
- * Lint rule that flags notes outside both the implied key and the chord sounding under them.
- * @hime5 fumx.check-pop.out-of-key
- */
+/** @hime5 fumx.check-pop.out-of-key Lint rule that flags notes outside both the implied key and the chord sounding under them. */
 export const outOfKey: Rule = defineRule({
   meta: { description: "Notes stay in the key the notes around them imply" },
   check: (context) => {

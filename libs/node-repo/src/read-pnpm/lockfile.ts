@@ -6,35 +6,26 @@ import { PACKAGE_JSON_FILE } from "#/package-json/index.ts";
 
 import { PnpmUnreadable } from "./unreadable.ts";
 
-/** The lockfile as pnpm reads it. */
 export type WantedLockfile = NonNullable<Awaited<ReturnType<typeof readLockfile>>>;
 
-/** What the lockfile records for one workspace. */
 export type ProjectSnapshot = WantedLockfile["importers"][keyof WantedLockfile["importers"]];
 
-/** The locked versions of one section of a workspace's dependencies. */
 export type ResolvedDependencies = Readonly<NonNullable<ProjectSnapshot["dependencies"]>>;
 
-/** The dependency sections of a workspace that the lockfile resolves. */
 type ResolvedSections = Readonly<
   Partial<Pick<ProjectSnapshot, "dependencies" | "devDependencies" | "optionalDependencies">>
 >;
 
-/** A workspace manifest or locked package with what it depends on. */
 export interface LockedNode {
   readonly id: string;
   readonly dependencies: readonly string[];
 }
 
-/**
- * Lockfile id of the root workspace.
- * @hime5 node-repo.lockfile.root-importer
- */
+/** @hime5 node-repo.lockfile.root-importer Lockfile id of the root workspace. */
 const ROOT_IMPORTER = ".";
 
 export { parse as parseDependencyPath } from "@pnpm/deps.path";
 
-/** Reads the lockfile of a repository, if it has one. */
 export const readWantedLockfile = (
   root: string,
 ): Effect.Effect<Option.Option<WantedLockfile>, PnpmUnreadable> =>
@@ -43,7 +34,6 @@ export const readWantedLockfile = (
     catch: (cause) => PnpmUnreadable.make({ root, reason: String(cause) }),
   }).pipe(Effect.map(Option.fromNullishOr));
 
-/** Lists the ids of every locked package. */
 export const lockedPackageIds = (
   root: string,
 ): Effect.Effect<Option.Option<readonly string[]>, PnpmUnreadable> =>
@@ -53,7 +43,6 @@ export const lockedPackageIds = (
     ),
   );
 
-/** Turns resolved dependencies into the ids of the locked packages. */
 export const depPathsOf = (resolved: ResolvedDependencies | undefined): readonly string[] =>
   pipe(
     Rec.toEntries(resolved ?? {}),
@@ -62,7 +51,6 @@ export const depPathsOf = (resolved: ResolvedDependencies | undefined): readonly
     ),
   );
 
-/** Finds the manifest file of a workspace from its lockfile id. */
 const importerManifest = (id: string): string => {
   if (id === ROOT_IMPORTER) {
     return PACKAGE_JSON_FILE;
@@ -70,7 +58,6 @@ const importerManifest = (id: string): string => {
   return `${id}/${PACKAGE_JSON_FILE}`;
 };
 
-/** Lists every workspace and locked package with what it depends on. */
 const nodesOf = (lockfile: WantedLockfile): readonly LockedNode[] => [
   ...pipe(
     Rec.toEntries(lockfile.importers),
@@ -95,7 +82,6 @@ const nodesOf = (lockfile: WantedLockfile): readonly LockedNode[] => [
   ),
 ];
 
-/** Reads the dependency graph the lockfile records. */
 export const lockedGraph = (
   root: string,
 ): Effect.Effect<Option.Option<readonly LockedNode[]>, PnpmUnreadable> =>

@@ -5,34 +5,22 @@ import { expect } from "vite-plus/test";
 
 import { writeSite } from "./write-site.ts";
 
-/**
- * Site files at the root and in a nested folder, checking that missing directories are created.
- * @hime5 intent-book.test.write-site.pages
- */
+/** @hime5 intent-book.test.write-site.pages Site files at the root and in a nested folder, checking that missing directories are created. */
 const PAGES = [
   { path: "index.html", content: "<p>root</p>" },
   { path: "a/b/index.html", content: "<p>deep</p>" },
 ];
 
-/**
- * An earlier build with an extra page that the next build must remove.
- * @hime5 intent-book.test.write-site.old-pages
- */
+/** @hime5 intent-book.test.write-site.old-pages An earlier build with an extra page that the next build must remove. */
 const OLD_PAGES = [...PAGES, { path: "old.html", content: "old" }];
 
-/**
- * Scoped empty folder each case writes its output under.
- * @hime5 intent-book.test.write-site.temp-directory
- */
+/** @hime5 intent-book.test.write-site.temp-directory Scoped empty folder each case writes its output under. */
 const tempDirectory = Effect.gen(function* tempDirectory() {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.makeTempDirectoryScoped();
 });
 
-/**
- * Checks that a page in a nested folder is written with its content.
- * @hime5 intent-book.test.write-site.writes-every-page
- */
+/** @hime5 intent-book.test.write-site.writes-every-page Checks that a page in a nested folder is written with its content. */
 const writesEveryPage = Effect.gen(function* writesEveryPage() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -44,10 +32,7 @@ const writesEveryPage = Effect.gen(function* writesEveryPage() {
   expect(deep).toBe("<p>deep</p>");
 }).pipe(Effect.scoped);
 
-/**
- * Checks that a rebuild deletes pages left from the previous build and keeps the current ones.
- * @hime5 intent-book.test.write-site.clears-earlier-build
- */
+/** @hime5 intent-book.test.write-site.clears-earlier-build Checks that a rebuild deletes pages left from the previous build and keeps the current ones. */
 const clearsEarlierBuild = Effect.gen(function* clearsEarlierBuild() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

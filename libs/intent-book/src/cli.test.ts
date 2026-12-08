@@ -3,16 +3,9 @@ import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/**
- * Time allowed for the command to build a whole documentation site in a child process.
- * @hime5 intent-book.test.cli.build-timeout
- */
+/** @hime5 intent-book.test.cli.build-timeout Time allowed for the command to build a whole documentation site in a child process. */
 const BUILD_TIMEOUT = 60_000;
 
-/**
- * Runs the intent-book command on this package with flags and reports whether the landing page and
- * assets were written.
- */
 const builtSite = Effect.fn("builtSite")(function* builtSite(flags: readonly string[]) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

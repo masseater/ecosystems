@@ -8,10 +8,6 @@ import { createConnection, ProposedFeatures } from "vscode-languageserver/node";
 import { FumxModule, registerChecks } from "#/read-song/index.ts";
 import { FumxGeneratedModule, FumxGeneratedSharedModule } from "#generated/langium/module.ts";
 
-/**
- * Local alias of the Schema tagged error constructor, used to declare the failure when no transport
- * is requested.
- */
 const taggedError = Schema.TaggedError;
 
 class MissingTransport extends taggedError<MissingTransport, { readonly brand: unique symbol }>()(
@@ -19,10 +15,6 @@ class MissingTransport extends taggedError<MissingTransport, { readonly brand: u
   { message: Schema.String },
 ) {}
 
-/**
- * Wires the generated Langium modules and the song checks into one service registry and starts
- * serving over the connection.
- */
 const startServer = (): void => {
   const connection = createConnection(ProposedFeatures.all);
   const shared = inject(
@@ -35,12 +27,7 @@ const startServer = (): void => {
   startLanguageServer(shared);
 };
 
-/**
- * The `language-server` subcommand an editor starts to get diagnostics for .fumx songs over
- * standard input and output.
- * @internal
- * @hime5 fumx.language-server.command
- */
+/** @hime5 fumx.language-server.command The `language-server` subcommand an editor starts to get diagnostics for .fumx songs over standard input and output. @internal */
 export const languageServerCommand = Command.make(
   "language-server",
   {

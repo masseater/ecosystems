@@ -15,29 +15,18 @@ import type { Outline } from "./outline.ts";
 import type { From } from "./problem.ts";
 import { importedUriOf } from "./scope.ts";
 
-/**
- * Offset that turns zero-based diagnostic positions into one-based lines and columns.
- * @hime5 fumx.read-song.first
- */
+/** @hime5 fumx.read-song.first Offset that turns zero-based diagnostic positions into one-based lines and columns. */
 const FIRST = 1;
 
-/**
- * LSP severity code of an error diagnostic, the only kind reported as an issue.
- * @hime5 fumx.read-song.error-severity
- */
+/** @hime5 fumx.read-song.error-severity LSP severity code of an error diagnostic, the only kind reported as an issue. */
 const ERROR = 1;
 
-/**
- * Build options that skip later checks once lexing or parsing fails, so a broken file reports only
- * its syntax errors.
- * @hime5 fumx.read-song.validation
- */
+/** @hime5 fumx.read-song.validation Build options that skip later checks once lexing or parsing fails, so a broken file reports only its syntax errors. */
 const VALIDATION = {
   stopAfterLexingErrors: true,
   stopAfterParsingErrors: true,
 };
 
-/** An error found while reading a song, with the file, one-based position, offsets and message. */
 export interface SourceIssue {
   readonly path: string;
   readonly line: number;
@@ -47,10 +36,6 @@ export interface SourceIssue {
   readonly message: string;
 }
 
-/**
- * Result of reading a song: either the compiled song or the errors that stopped it, each with an
- * outline of the source.
- */
 export type SongSource =
   | {
       readonly status: "invalid";
@@ -59,13 +44,11 @@ export type SongSource =
     }
   | { readonly status: "valid"; readonly song: Song; readonly outline: Outline };
 
-/** Entry file of a song and how to load the text of it and of every file it imports. */
 export interface SongFiles<Failure> {
   readonly path: string;
   readonly read: (path: string) => Effect.Effect<string, Failure>;
 }
 
-/** Plain text of a diagnostic message, which LSP allows to be markup. */
 const messageOf: From<Diagnostic["message"], string> = (message) => {
   if (Predicate.isString(message)) {
     return message;
@@ -73,13 +56,8 @@ const messageOf: From<Diagnostic["message"], string> = (message) => {
   return message.value;
 };
 
-/** Loads a file by path, giving nothing when it cannot be read. */
 type Reader = From<string, Effect.Effect<Option.Option<string>>>;
 
-/**
- * Loads a song document and, one at a time, every file it imports into the Langium workspace,
- * skipping files already loaded or unreadable.
- */
 const loader: From<FumxServices, From<Reader, From<URI, Effect.Effect<void>>>> =
   (services) => (read) => {
     const { LangiumDocuments, LangiumDocumentFactory } = services.shared.workspace;
@@ -103,22 +81,16 @@ const loader: From<FumxServices, From<Reader, From<URI, Effect.Effect<void>>>> =
     return load;
   };
 
-/** Tells whether a diagnostic comes from the parser rather than from a validation check. */
 const isParsingError = (diagnostic: Diagnostic): boolean =>
   Predicate.hasProperty(diagnostic.data, "code") &&
   diagnostic.data.code === DocumentValidator.ParsingError;
 
-/**
- * Treats parser diagnostics starting at the same place as duplicates, since the parser can report
- * one mistake several times.
- */
 const sameSyntaxError = (one: Diagnostic, other: Diagnostic): boolean =>
   isParsingError(one) &&
   isParsingError(other) &&
   one.range.start.line === other.range.start.line &&
   one.range.start.character === other.range.start.character;
 
-/** Turns the error diagnostics of one document into issues, dropping duplicate syntax errors. */
 const issuesOf: From<LangiumDocument, readonly SourceIssue[]> = (document) =>
   pipe(
     document.diagnostics ?? [],
@@ -134,10 +106,6 @@ const issuesOf: From<LangiumDocument, readonly SourceIssue[]> = (document) =>
     })),
   );
 
-/**
- * Validates every loaded document and gives the compiled entry song, or the issues found, with its
- * outline.
- */
 const builtOf: From<FumxServices, From<URI, Effect.Effect<SongSource>>> = (services) => (entry) =>
   Effect.gen(function* build() {
     const { workspace } = services.shared;
@@ -169,10 +137,6 @@ const builtOf: From<FumxServices, From<URI, Effect.Effect<SongSource>>> = (servi
     });
   });
 
-/**
- * Reads a fumx song and its imports through the given file access and gives either the compiled
- * song or its errors.
- */
 export const readSong = Effect.fnUntraced(function* read<Failure>(
   files: SongFiles<Failure>,
 ): Effect.fn.Return<SongSource> {

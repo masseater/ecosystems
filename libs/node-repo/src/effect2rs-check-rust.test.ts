@@ -4,46 +4,26 @@ import { Effect, Exit, Option, Schema } from "effect";
 import type { HandWrittenCopies, StaleRust, UnsupportedSchema, RustFile } from "./effect2rs.ts";
 import { checkRust, effect2rs } from "./effect2rs.ts";
 
-/**
- * Generated-file header the Rust output starts with.
- * @hime5 node-repo.test.effect2rs-check-rust.header
- */
+/** @hime5 node-repo.test.effect2rs-check-rust.header Generated-file header the Rust output starts with. */
 const HEADER = "// @generated";
 
-/**
- * Path of the generated Rust file being checked.
- * @hime5 node-repo.test.effect2rs-check-rust.path
- */
+/** @hime5 node-repo.test.effect2rs-check-rust.path Path of the generated Rust file being checked. */
 const PATH = "src/protocol.rs";
 
-/**
- * Line where the hand-written model file declares a copy of the generated struct.
- * @hime5 node-repo.test.effect2rs-check-rust.model-line
- */
+/** @hime5 node-repo.test.effect2rs-check-rust.model-line Line where the hand-written model file declares a copy of the generated struct. */
 const MODEL_LINE = 3;
 
-/**
- * Line of the hand-written copy of the generated constant in the state file.
- * @hime5 node-repo.test.effect2rs-check-rust.first-line
- */
+/** @hime5 node-repo.test.effect2rs-check-rust.first-line Line of the hand-written copy of the generated constant in the state file. */
 const FIRST_LINE = 1;
 
-/**
- * Line of the hand-written copy of the generated enum in the state file.
- * @hime5 node-repo.test.effect2rs-check-rust.second-line
- */
+/** @hime5 node-repo.test.effect2rs-check-rust.second-line Line of the hand-written copy of the generated enum in the state file. */
 const SECOND_LINE = 2;
 
-/** Sample struct schema with one text field that generates a Rust item. */
 const Note = Schema.Struct({ text: Schema.String }).annotate({ identifier: "Note" });
 
-/**
- * Generator input with a constant and a struct for the stale and copy checks.
- * @hime5 node-repo.test.effect2rs-check-rust.input
- */
+/** @hime5 node-repo.test.effect2rs-check-rust.input Generator input with a constant and a struct for the stale and copy checks. */
 const input = { header: HEADER, definitions: { NOTE_ORIGIN: "https://example.test", Note } };
 
-/** Runs the generated Rust check on the sample input against current output and sibling files. */
 const check = (
   current: Option.Option<string>,
   siblings: readonly RustFile[],

@@ -25,50 +25,32 @@ import type { Definition } from "#/read-definitions/index.ts";
 
 import { batchesOf } from "./split.ts";
 
-/** Where batch files go and how many definitions each one holds at most. */
 export interface BatchPlan {
   readonly root: string;
   readonly out: string;
   readonly size: number;
 }
 
-/** A definition and the checks that report it. */
 type Reported = readonly [Definition, readonly Need[]];
 
-/** The batch items of one file and the count of targets that matched no definition. */
 interface FileItems {
   readonly items: readonly BatchItem[];
   readonly unplaced: number;
 }
 
-/**
- * The digits of the number in the name of a batch file.
- * @hime5 doc-migrate.batch-digits
- */
+/** @hime5 doc-migrate.batch-digits The digits of the number in the name of a batch file. */
 const BATCH_DIGITS = 4;
 
-/**
- * How many files are read at once.
- * @hime5 doc-migrate.read-concurrency
- */
+/** @hime5 doc-migrate.read-concurrency How many files are read at once. */
 const READ_CONCURRENCY = 8;
 
-/**
- * The package name given to a file that no package.json holds.
- * @hime5 doc-migrate.root-package
- */
+/** @hime5 doc-migrate.root-package The package name given to a file that no package.json holds. */
 const ROOT_PACKAGE = "root";
 
-/**
- * Writes a batch as the JSON that a model reads.
- * @hime5 doc-migrate.encode-batch
- */
+/** @hime5 doc-migrate.encode-batch Writes a batch as the JSON that a model reads. */
 const encodeBatch = Schema.encodeEffect(Schema.fromJsonString(BatchSchema));
 
-/**
- * Writes the summary of an extraction as one line of JSON.
- * @hime5 doc-migrate.encode-extract-summary
- */
+/** @hime5 doc-migrate.encode-extract-summary Writes the summary of an extraction as one line of JSON. */
 const encodeSummary = Schema.encodeEffect(
   Schema.fromJsonString(
     Schema.Struct({
@@ -81,13 +63,9 @@ const encodeSummary = Schema.encodeEffect(
   ),
 );
 
-/**
- * Orders reported definitions by where they start in their file.
- * @hime5 doc-migrate.by-start
- */
+/** @hime5 doc-migrate.by-start Orders reported definitions by where they start in their file. */
 const BY_START = Order.mapInput(Order.Number, ([definition]: Reported) => definition.start);
 
-/** Finds the directory of the package that holds a file, from the nearest package.json above it. */
 const packageOf = Effect.fn("packageOf")(function* packageOf(root: string, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -108,7 +86,6 @@ const packageOf = Effect.fn("packageOf")(function* packageOf(root: string, file:
   );
 });
 
-/** Turns a reported definition into a batch item. */
 const itemOf =
   (file: string, pkg: string) =>
   ([definition, needs]: Reported): BatchItem => ({
@@ -126,7 +103,6 @@ const itemOf =
     }),
   });
 
-/** Merges the targets that land on the same definition. */
 const reportedOf = (placed: readonly (readonly [Definition, Need])[]): readonly Reported[] => {
   const groups = Rec.values(Arr.groupBy(placed, ([definition]) => String(definition.start)));
   const merged = pipe(
@@ -143,7 +119,6 @@ const reportedOf = (placed: readonly (readonly [Definition, Need])[]): readonly 
   return Arr.sort(merged, BY_START);
 };
 
-/** Reads one file and turns the targets reported in it into batch items, one per definition. */
 const itemsIn = Effect.fn("itemsIn")(function* itemsIn(
   { api, root }: Readonly<{ api: API; root: string }>,
   file: string,
@@ -165,13 +140,11 @@ const itemsIn = Effect.fn("itemsIn")(function* itemsIn(
   return { items, unplaced: targets.length - placed.length } satisfies FileItems;
 });
 
-/** Names the file of a batch by its place, counted from one. */
 const batchFileName = (index: number): string => {
   const number = String(Num.increment(index));
   return `batch-${Str.padStart(BATCH_DIGITS, "0")(number)}.json`;
 };
 
-/** Writes the batches as numbered files. */
 const writeAll = Effect.fn("writeAll")(function* writeAll(
   out: string,
   batches: readonly (readonly BatchItem[])[],
@@ -191,17 +164,13 @@ const writeAll = Effect.fn("writeAll")(function* writeAll(
   );
 });
 
-/** Counts the items that need the given fix. */
 const countOf = (items: readonly BatchItem[], need: Need): number =>
   pipe(
     items,
     Arr.filter(({ needs }) => needs.includes(need)),
   ).length;
 
-/**
- * Lists every reported definition of a repository and writes them as batch files for a model to describe.
- * @internal
- */
+/** @internal */
 export const writeBatches = Effect.fn("writeBatches")(function* writeBatches({
   root,
   out,

@@ -4,17 +4,9 @@ import { Argument, Command, Flag } from "effect/cli";
 import { convertLiveSetFile } from "./als-to-fumx.ts";
 import { convertMidiFile } from "./midi-to-fumx.ts";
 
-/**
- * Spaces per nesting level in the printed JSON summary of a conversion, so the summary stays
- * readable in a terminal.
- * @hime5 fumx.convert-command.indent
- */
+/** @hime5 fumx.convert-command.indent Spaces per nesting level in the printed JSON summary of a conversion, so the summary stays readable in a terminal. */
 const INDENT = 2;
 
-/**
- * Local alias of the Schema tagged error constructor, used to declare the command's mismatch
- * failure.
- */
 const taggedError = Schema.TaggedError;
 
 class Mismatch extends taggedError<Mismatch, { readonly brand: unique symbol }>()(
@@ -23,31 +15,19 @@ class Mismatch extends taggedError<Mismatch, { readonly brand: unique symbol }>(
   { identifier: "Mismatch" },
 ) {}
 
-/**
- * Turns a conversion summary into indented JSON text for printing after the .fumx file is written.
- */
 const encodeSummary = Schema.encodeUnknownEffect(
   Schema.fromJsonString(Schema.Unknown, { space: INDENT }),
 );
 
-/** Bytes of an input song together with the title and output location its conversion needs. */
 interface Source {
   readonly bytes: Uint8Array;
   readonly title: string;
   readonly path: string;
 }
 
-/**
- * File extension of an Ableton Live Set, which picks the Live Set converter instead of the MIDI
- * one.
- * @hime5 fumx.convert-command.live-set-extension
- */
+/** @hime5 fumx.convert-command.live-set-extension File extension of an Ableton Live Set, which picks the Live Set converter instead of the MIDI one. */
 const LIVE_SET = ".als";
 
-/**
- * Picks the MIDI or Live Set converter by the input's extension and reports which kind of song was
- * read.
- */
 const convertSource = Effect.fn("convertSource")(function* convertSource(
   input: string,
   source: Source,
@@ -58,10 +38,6 @@ const convertSource = Effect.fn("convertSource")(function* convertSource(
   return { converted: yield* convertMidiFile(source), from: "MIDI file" };
 });
 
-/**
- * Reads a song from disk, converts it, writes the .fumx next to it or at the given place, and
- * returns the round-trip summary.
- */
 const convertFile = Effect.fn("convertFile")(function* convertFile(
   file: string,
   out: Option.Option<string>,
@@ -91,12 +67,7 @@ const convertFile = Effect.fn("convertFile")(function* convertFile(
   };
 });
 
-/**
- * The `convert` subcommand: writes a MIDI file or Live Set as .fumx and fails when reading it back
- * loses any event.
- * @internal
- * @hime5 fumx.convert-command.command
- */
+/** @hime5 fumx.convert-command.command The `convert` subcommand: writes a MIDI file or Live Set as .fumx and fails when reading it back loses any event. @internal */
 export const convertCommand = Command.make(
   "convert",
   {

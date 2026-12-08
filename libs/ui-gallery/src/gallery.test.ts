@@ -11,15 +11,8 @@ import { SHOTS } from "./gallery.test.support.ts";
 
 import styles from "./styles.test.support.css?inline";
 
-/**
- * Stylesheet, host element and React root of one drawn component, kept to remove them afterwards.
- */
 type Mounted = Readonly<{ style: HTMLStyleElement; host: HTMLElement; root: Root }>;
 
-/**
- * Draws a gallery component into the page with the gallery styles and removes it when the scope
- * closes.
- */
 const mounted = (name: string, shot: ComponentType): Effect.Effect<Mounted, never, Scope.Scope> =>
   Effect.acquireRelease(
     Effect.sync(() => {

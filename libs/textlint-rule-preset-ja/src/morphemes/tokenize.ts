@@ -6,7 +6,6 @@ import type { Token } from "lindera";
 
 import { dictionaryPath } from "./dictionary.ts";
 
-/** One word as kuromojin reports it, which the Japanese rules expect. */
 export interface Morpheme {
   readonly word_id: number;
   readonly word_type: "KNOWN" | "UNKNOWN";
@@ -23,107 +22,61 @@ export interface Morpheme {
   readonly word_position: number;
 }
 
-/** Splits text into words, as kuromojin's tokenizer does. */
 export interface Tokenizer {
   readonly tokenize: (text: string) => readonly Morpheme[];
   readonly tokenizeForSentence: (text: string) => readonly Morpheme[];
 }
 
-/**
- * Stands for a detail the dictionary does not give.
- * @hime5 textlint-rule-preset-ja.tokenize.none
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.none Stands for a detail the dictionary does not give. */
 const NONE = "*";
 
-/**
- * Position of the part of speech among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.pos
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.pos Position of the part of speech among a word's details. */
 const POS = 0;
 
-/**
- * Position of the first part of speech subtype among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.detail-1
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.detail-1 Position of the first part of speech subtype among a word's details. */
 const DETAIL_1 = 1;
 
-/**
- * Position of the second part of speech subtype among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.detail-2
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.detail-2 Position of the second part of speech subtype among a word's details. */
 const DETAIL_2 = 2;
 
-/**
- * Position of the third part of speech subtype among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.detail-3
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.detail-3 Position of the third part of speech subtype among a word's details. */
 const DETAIL_3 = 3;
 
-/**
- * Position of the conjugation type among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.conjugated-type
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.conjugated-type Position of the conjugation type among a word's details. */
 const CONJUGATED_TYPE = 4;
 
-/**
- * Position of the conjugation form among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.conjugated-form
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.conjugated-form Position of the conjugation form among a word's details. */
 const CONJUGATED_FORM = 5;
 
-/**
- * Position of the dictionary form among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.basic-form
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.basic-form Position of the dictionary form among a word's details. */
 const BASIC_FORM = 6;
 
-/**
- * Position of the reading among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.reading
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.reading Position of the reading among a word's details. */
 const READING = 7;
 
-/**
- * Position of the pronunciation among a word's details.
- * @hime5 textlint-rule-preset-ja.tokenize.pronunciation
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.pronunciation Position of the pronunciation among a word's details. */
 const PRONUNCIATION = 8;
 
-/**
- * Words are numbered from one, as kuromojin numbers them.
- * @hime5 textlint-rule-preset-ja.tokenize.first-position
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.first-position Words are numbered from one, as kuromojin numbers them. */
 const FIRST_POSITION = 1;
 
-/**
- * Most texts whose words are remembered before the memory is cleared.
- * @hime5 textlint-rule-preset-ja.tokenize.cache-size
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.cache-size Most texts whose words are remembered before the memory is cleared. */
 const CACHE_SIZE = 10_000;
 
-/**
- * Turns text into UTF-8 bytes, the offsets Lindera reports in.
- * @hime5 textlint-rule-preset-ja.tokenize.encoder
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.encoder Turns text into UTF-8 bytes, the offsets Lindera reports in. */
 const encoder = new TextEncoder();
 
-/**
- * Turns UTF-8 bytes back into text.
- * @hime5 textlint-rule-preset-ja.tokenize.decoder
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.decoder Turns UTF-8 bytes back into text. */
 const decoder = new TextDecoder();
 
-/** Reads one detail of a word, or the placeholder when it is missing. */
 const field = (details: readonly string[], index: number): string =>
   pipe(
     Arr.get(details, index),
     Option.getOrElse(() => NONE),
   );
 
-/** How a word is read and pronounced. */
 type Spoken = Pick<Morpheme, "reading" | "pronunciation">;
 
-/** Reads how a known word is read and pronounced. */
 const spokenOf = (token: Token): Spoken =>
   Bool.match(token.isUnknown, {
     onTrue: (): Spoken => ({}),
@@ -133,14 +86,12 @@ const spokenOf = (token: Token): Spoken =>
     }),
   });
 
-/** Tells whether the dictionary knows a word. */
 const typeOf = (token: Token): Morpheme["word_type"] =>
   Bool.match(token.isUnknown, {
     onTrue: (): Morpheme["word_type"] => "UNKNOWN",
     onFalse: (): Morpheme["word_type"] => "KNOWN",
   });
 
-/** Turns a Lindera token into the word shape kuromojin reports. */
 const morphemeOf = (token: Token, position: number): Morpheme => ({
   word_id: token.wordId,
   word_type: typeOf(token),
@@ -156,13 +107,11 @@ const morphemeOf = (token: Token, position: number): Morpheme => ({
   word_position: position,
 });
 
-/** Where the walk through a text's bytes and words has reached. */
 interface Walk {
   readonly offset: number;
   readonly position: number;
 }
 
-/** Turns Lindera tokens into words with their positions in the text. */
 const morphemesIn = (text: string, tokens: readonly Token[]): readonly Morpheme[] => {
   const bytes = encoder.encode(text);
   const [, morphemes] = Arr.mapAccum(
@@ -177,16 +126,10 @@ const morphemesIn = (text: string, tokens: readonly Token[]): readonly Morpheme[
   return morphemes;
 };
 
-/**
- * Runs the dictionary download with an HTTP client and Node services.
- * @hime5 textlint-rule-preset-ja.tokenize.platform
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.platform Runs the dictionary download with an HTTP client and Node services. */
 const platform = ManagedRuntime.make(Layer.mergeAll(FetchHttpClient.layer, nodeServices));
 
-/**
- * Lindera tokenizer built once with the downloaded dictionary.
- * @hime5 textlint-rule-preset-ja.tokenize.lindera
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.lindera Lindera tokenizer built once with the downloaded dictionary. */
 const lindera = Effect.cached(
   dictionaryPath().pipe(
     Effect.map((path) =>
@@ -195,13 +138,9 @@ const lindera = Effect.cached(
   ),
 ).pipe(Effect.runSync);
 
-/**
- * Words of recently tokenized texts, since rules tokenize the same sentence many times.
- * @hime5 textlint-rule-preset-ja.tokenize.cache
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.cache Words of recently tokenized texts, since rules tokenize the same sentence many times. */
 const cache = new Map<string, readonly Morpheme[]>();
 
-/** Remembers the words of a text, clearing the memory when it is full. */
 const remember = (text: string, morphemes: readonly Morpheme[]): readonly Morpheme[] => {
   if (cache.size >= CACHE_SIZE) {
     cache.clear();
@@ -210,7 +149,6 @@ const remember = (text: string, morphemes: readonly Morpheme[]): readonly Morphe
   return morphemes;
 };
 
-/** Builds a kuromojin-compatible tokenizer around a splitting function. */
 const tokenizerOf = (split: (text: string) => readonly Token[]): Tokenizer => {
   const tokenize = (text: string): readonly Morpheme[] =>
     pipe(
@@ -220,15 +158,10 @@ const tokenizerOf = (split: (text: string) => readonly Token[]): Tokenizer => {
   return { tokenize, tokenizeForSentence: tokenize };
 };
 
-/**
- * The tokenizer, built once from Lindera.
- * @hime5 textlint-rule-preset-ja.tokenize.loaded
- */
+/** @hime5 textlint-rule-preset-ja.tokenize.loaded The tokenizer, built once from Lindera. */
 const loaded = lindera.pipe(Effect.map((built) => tokenizerOf((text) => built.tokenize(text))));
 
-/** Gives the kuromojin-compatible tokenizer. */
 export const getTokenizer = (): Promise<Tokenizer> => platform.runPromise(loaded);
 
-/** Splits text into words with the kuromojin-compatible tokenizer. */
 export const tokenize = (text: string): Promise<readonly Morpheme[]> =>
   platform.runPromise(loaded.pipe(Effect.map((tokenizer) => tokenizer.tokenize(text))));

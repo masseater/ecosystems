@@ -6,13 +6,9 @@ import type { ReactNode } from "react";
 
 import { chooseFileAtom } from "#/open-media/open.ts";
 
-/**
- * Japanese button label inviting the user to open a file.
- * @hime5 desktop-shell.choose-file.label
- */
+/** @hime5 desktop-shell.choose-file.label Japanese button label inviting the user to open a file. */
 const CHOOSE = "ファイルを開く";
 
-/** Button that opens the file picker for a media file, disabled while a choice is pending. */
 export const ChooseFile = (): ReactNode => {
   const [chosen, choose] = useAtom(chooseFileAtom);
   const click = useCallback(() => {

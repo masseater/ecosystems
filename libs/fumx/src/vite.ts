@@ -9,16 +9,13 @@ import type { FumxConfig } from "#/check-songs/index.ts";
 import { FumxLanguageMetaData } from "#generated/langium/module.ts";
 
 declare module "vite" {
-  /** Adds the fumx linter settings to the Vite config so they can live in vite.config.ts. */
   interface UserConfig {
     readonly fumx?: FumxConfig;
   }
 }
 
-/** File extension of songs, taken from the Langium grammar so the plugin and the language agree. */
 const [EXTENSION] = FumxLanguageMetaData.fileExtensions;
 
-/** Joins the parse issues of a song that failed to map into one error message. */
 const failure = (mapped: Mapped): string =>
   Match.value(mapped).pipe(
     Match.discriminatorsExhaustive("status")({
@@ -32,7 +29,6 @@ const failure = (mapped: Mapped): string =>
     }),
   );
 
-/** Type declaration text for a mapped song, absent when mapping failed. */
 const declarationOf = (content: string, mapped: Mapped): Option.Option<string> =>
   Match.value(mapped).pipe(
     Match.discriminatorsExhaustive("status")({
@@ -41,10 +37,6 @@ const declarationOf = (content: string, mapped: Mapped): Option.Option<string> =
     }),
   );
 
-/**
- * Vite plugin that imports .fumx songs as modules with editor types and rebuilds when an included
- * file changes.
- */
 export const fumx = (): Plugin =>
   contentImport({
     name: "fumx",

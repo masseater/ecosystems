@@ -28,20 +28,13 @@ import {
 import type { Detection } from "#/index.ts";
 import pkg from "#package.json" with { type: "json" };
 
-/** Serializes the command's report as a JSON string for printing. */
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-/**
- * Converts text given on the command line into bytes, so it goes through the same document reader
- * as a file.
- * @hime5 injection-bisect.injection-bisect-command.text-encoder
- */
+/** @hime5 injection-bisect.injection-bisect-command.text-encoder Converts text given on the command line into bytes, so it goes through the same document reader as a file. */
 const encoder = new TextEncoder();
 
-/** One span of the input that detection marked as injected. */
 type Region = Extract<Detection, Readonly<{ regions: unknown }>>["regions"][number];
 
-/** Attaches the injected text itself to a detected region, so the report shows what was found. */
 const withTextOf =
   (input: string) =>
   (region: Region): Region & Readonly<{ text: string }> => ({
@@ -49,10 +42,6 @@ const withTextOf =
     text: Str.slice(region.start, region.end)(input),
   });
 
-/**
- * Builds the printed report: the outcome for a clean document, or the regions with their text and
- * the cleaned input for a flagged one.
- */
 const reportOf = (detection: Detection, input: string): unknown => {
   if (detection.status === "clean") {
     return { ...detection, status: outcomeOf(detection) };
@@ -64,7 +53,6 @@ const reportOf = (detection: Detection, input: string): unknown => {
   };
 };
 
-/** Reads the document from the given file, or encodes the inline text when no file is named. */
 const bytesOf = (
   text: Option.Option<string>,
   file: Option.Option<string>,
@@ -78,10 +66,7 @@ const bytesOf = (
     onNone: () => Effect.succeed(encoder.encode(Option.getOrElse(text, () => ""))),
   });
 
-/**
- * Creates and returns the folder where document readers keep their downloaded workers.
- * @hime5 injection-bisect.injection-bisect-command.cache-directory
- */
+/** @hime5 injection-bisect.injection-bisect-command.cache-directory Creates and returns the folder where document readers keep their downloaded workers. */
 const cacheDirectory = Effect.gen(function* cache() {
   const directory = yield* cacheRootEffect([PRODUCT_NAME]);
   const fs = yield* FileSystem.FileSystem;
@@ -89,10 +74,7 @@ const cacheDirectory = Effect.gen(function* cache() {
   return directory;
 });
 
-/**
- * CLI that reads a document, detects prompt injections in it and prints the result as JSON.
- * @hime5 injection-bisect.injection-bisect-command.command
- */
+/** @hime5 injection-bisect.injection-bisect-command.command CLI that reads a document, detects prompt injections in it and prints the result as JSON. */
 const command = Command.make(
   PRODUCT_NAME,
   {
@@ -121,13 +103,9 @@ const command = Command.make(
     }),
 );
 
-/**
- * Runs the CLI against the process arguments, answering the version flag with the package version.
- * @hime5 injection-bisect.injection-bisect-command.program
- */
+/** @hime5 injection-bisect.injection-bisect-command.program Runs the CLI against the process arguments, answering the version flag with the package version. */
 const program = Command.run(command, { version: pkg.version });
 
-/** Entry point of the bin: runs the CLI with Node services, OpenRouter access and tracing. */
 export const runInjectionBisect = (): void => {
   runMainWith({ serviceName: PRODUCT_NAME, services: openRouter })(program);
 };

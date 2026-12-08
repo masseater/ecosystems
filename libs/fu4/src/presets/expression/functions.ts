@@ -4,7 +4,6 @@ import type { Expr } from "#/presets/expression/ast.ts";
 import { ANY, BOOL, STRING, arrayOf, describe } from "#/presets/expression/types.ts";
 import type { ExprType } from "#/presets/expression/types.ts";
 
-/** Declared parameters, result and purity of a built-in GitHub Actions expression function. */
 export interface Signature {
   readonly name: string;
   readonly ret: ExprType;
@@ -13,31 +12,20 @@ export interface Signature {
   readonly constant: boolean;
 }
 
-/** Optional variadic and purity flags of a function overload. */
 interface Shape {
   readonly variadic?: boolean;
   readonly constant?: boolean;
 }
 
-/**
- * Array of strings, the parameter type of join.
- * @hime5 fu4.expression-functions.strings
- */
+/** @hime5 fu4.expression-functions.strings Array of strings, the parameter type of join. */
 const STRINGS = arrayOf(STRING);
 
-/**
- * Overload flags of functions whose result depends only on their arguments.
- * @hime5 fu4.expression-functions.pure
- */
+/** @hime5 fu4.expression-functions.pure Overload flags of functions whose result depends only on their arguments. */
 const PURE: Shape = { constant: true };
 
-/**
- * Overload flags of functions whose result depends on the run state, such as job status checks.
- * @hime5 fu4.expression-functions.impure
- */
+/** @hime5 fu4.expression-functions.impure Overload flags of functions whose result depends on the run state, such as job status checks. */
 const IMPURE: Shape = { constant: false };
 
-/** Builds an overload declaration from a name, result, parameters and flags. */
 const signature =
   (name: string, ret: ExprType, ...params: readonly ExprType[]) =>
   (shape: Shape): Signature => ({
@@ -48,10 +36,7 @@ const signature =
     constant: shape.constant ?? false,
   });
 
-/**
- * Built-in functions of GitHub Actions expressions keyed by lowercase name, with their overloads.
- * @hime5 fu4.expression-functions.functions
- */
+/** @hime5 fu4.expression-functions.functions Built-in functions of GitHub Actions expressions keyed by lowercase name, with their overloads. */
 export const FUNCTIONS: Readonly<Record<string, readonly Signature[]>> = {
   contains: [
     signature("contains", BOOL, STRING, STRING)(PURE),
@@ -74,35 +59,20 @@ export const FUNCTIONS: Readonly<Record<string, readonly Signature[]>> = {
   case: [signature("case", ANY, BOOL, ANY, ANY)({ variadic: true, constant: true })],
 };
 
-/**
- * Finds the overloads of a called function, matching its name case-insensitively as GitHub Actions
- * does.
- */
 export const signaturesOf = (callee: string): Option.Option<readonly Signature[]> =>
   Rec.get(FUNCTIONS, Str.toLowerCase(callee));
 
-/**
- * Suffix shown after the parameters of a variadic overload in messages.
- * @hime5 fu4.expression-functions.dots
- */
+/** @hime5 fu4.expression-functions.dots Suffix shown after the parameters of a variadic overload in messages. */
 const DOTS: Readonly<Record<string, string>> = { true: "...", false: "" };
 
-/** Renders an overload for error messages, such as join(array<string>, string) -> string. */
 export const describeSignature = (sig: Signature): string => {
   const params = pipe(sig.params, Arr.map(describe), Arr.join(", "));
   return `${sig.name}(${params}${DOTS[String(sig.variadic)] ?? ""}) -> ${describe(sig.ret)}`;
 };
 
-/**
- * Syntax tree node kinds that are literal values known without running the workflow.
- * @hime5 fu4.expression-functions.literals
- */
+/** @hime5 fu4.expression-functions.literals Syntax tree node kinds that are literal values known without running the workflow. */
 const LITERALS = new Set(["null", "bool", "int", "float", "string"]);
 
-/**
- * Tells whether an expression evaluates to the same value on every run, so its condition is
- * redundant.
- */
 export const isConstant = (expr: Expr): boolean => {
   if (LITERALS.has(expr.type)) {
     return true;

@@ -3,54 +3,28 @@ import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { validSong } from "./read-song.test.support.ts";
 
-/**
- * Expected nudge of the kick in seconds, checking that a tiny decimal millisecond value converts
- * exactly.
- * @hime5 fumx.test.mixing.nudge-seconds
- */
+/** @hime5 fumx.test.mixing.nudge-seconds Expected nudge of the kick in seconds, checking that a tiny decimal millisecond value converts exactly. */
 const NUDGE_SECONDS = 1.7e-9;
 
-/**
- * Expected velocity of the kick, written as a decimal in the song.
- * @hime5 fumx.test.mixing.velocity
- */
+/** @hime5 fumx.test.mixing.velocity Expected velocity of the kick, written as a decimal in the song. */
 const VELOCITY = 0.855;
 
-/**
- * Expected length of the kick in milliseconds as written.
- * @hime5 fumx.test.mixing.length-milliseconds
- */
+/** @hime5 fumx.test.mixing.length-milliseconds Expected length of the kick in milliseconds as written. */
 const LENGTH_MILLISECONDS = 160.125;
 
-/**
- * Expected length of the kick converted to seconds without rounding error.
- * @hime5 fumx.test.mixing.length-seconds
- */
+/** @hime5 fumx.test.mixing.length-seconds Expected length of the kick converted to seconds without rounding error. */
 const LENGTH_SECONDS = 0.160125;
 
-/**
- * Expected master tail in seconds, from the song's 1600ms tail.
- * @hime5 fumx.test.mixing.tail-seconds
- */
+/** @hime5 fumx.test.mixing.tail-seconds Expected master tail in seconds, from the song's 1600ms tail. */
 const TAIL_SECONDS = 1.6;
 
-/**
- * Expected point in seconds where the reversed hit starts playing backwards.
- * @hime5 fumx.test.mixing.reversed-from-seconds
- */
+/** @hime5 fumx.test.mixing.reversed-from-seconds Expected point in seconds where the reversed hit starts playing backwards. */
 const REVERSED_FROM_SECONDS = 0.3604;
 
-/**
- * Expected amplitude ratio of the layered hit.
- * @hime5 fumx.test.mixing.louder
- */
+/** @hime5 fumx.test.mixing.louder Expected amplitude ratio of the layered hit. */
 const LOUDER = 1.25;
 
-/**
- * Song using plugin voices, layered tracks, a master tail and a plugin mix, with decimal times and
- * per-hit parameters.
- * @hime5 fumx.test.mixing.mixed-song
- */
+/** @hime5 fumx.test.mixing.mixed-song Song using plugin voices, layered tracks, a master tail and a plugin mix, with decimal times and per-hit parameters. */
 const mixed = `song "mixed"
 
 plugin voice from "voice.ts" {}

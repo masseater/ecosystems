@@ -11,10 +11,8 @@ import remotion from "./remotion.ts";
 import tanstackQuery from "./tanstack-query.ts";
 import tanstackRouter from "./tanstack-router.ts";
 
-/** Named configs of an upstream plugin, keyed by config name. */
 type Configs = Readonly<Record<string, Config>>;
 
-/** Lists the rule ids a named config turns on, or none when it is missing. */
 const configuredRules = (configs: Configs, name: string): readonly string[] =>
   pipe(
     Record.get(configs, name),
@@ -23,7 +21,6 @@ const configuredRules = (configs: Configs, name: string): readonly string[] =>
     Option.getOrElse((): readonly string[] => []),
   );
 
-/** Finds rules that a plugin's configs turn on but the plugin does not define. */
 const missingRules = (
   pluginName: string,
   configs: Configs,
@@ -35,10 +32,7 @@ const missingRules = (
     Arr.filter((key) => !Arr.contains(ruleIds, Str.replace(`${pluginName}/`, "")(key))),
   );
 
-/**
- * Checks that the wrapped TanStack configs prefix rule ids with the plugin name.
- * @hime5 oxlint-typed-rules.test.upstream-plugin.names-configured-rules
- */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.names-configured-rules Checks that the wrapped TanStack configs prefix rule ids with the plugin name. */
 const namesConfiguredRulesAfterThePlugin = Effect.sync(() => {
   deepStrictEqual(
     Arr.contains(
@@ -58,10 +52,7 @@ const namesConfiguredRulesAfterThePlugin = Effect.sync(() => {
   );
 });
 
-/**
- * Checks that the Drizzle recommended config keeps its two where-clause rules.
- * @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-drizzle-configs
- */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-drizzle-configs Checks that the Drizzle recommended config keeps its two where-clause rules. */
 const keepsDrizzleConfigs = Effect.sync(() => {
   deepStrictEqual(drizzle.configs.recommended, {
     rules: {
@@ -71,10 +62,7 @@ const keepsDrizzleConfigs = Effect.sync(() => {
   });
 });
 
-/**
- * Checks that the Remotion wrapper keeps the upstream name, recommended rules and rule ids.
- * @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-remotion-rules
- */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-remotion-rules Checks that the Remotion wrapper keeps the upstream name, recommended rules and rule ids. */
 const keepsRemotionRuleIdsAndConfigs = Effect.sync(() => {
   deepStrictEqual(
     [remotion.meta.name, remotion.configs.recommended.rules, Record.keys(remotion.rules)],
@@ -82,10 +70,7 @@ const keepsRemotionRuleIdsAndConfigs = Effect.sync(() => {
   );
 });
 
-/**
- * Checks that known config names index to defined rules without an undefined check.
- * @hime5 oxlint-typed-rules.test.upstream-plugin.indexes-known-configs
- */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.indexes-known-configs Checks that known config names index to defined rules without an undefined check. */
 const indexesKnownConfigsWithoutUndefined = Effect.sync(() => {
   const reactRules: Readonly<Record<string, unknown>> | undefined =
     eslintReact.configs["strict-typescript"].rules;
@@ -99,10 +84,7 @@ const indexesKnownConfigsWithoutUndefined = Effect.sync(() => {
   );
 });
 
-/**
- * Checks that no wrapped plugin's config turns on a rule the plugin lacks.
- * @hime5 oxlint-typed-rules.test.upstream-plugin.configures-existing-rules
- */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.configures-existing-rules Checks that no wrapped plugin's config turns on a rule the plugin lacks. */
 const configuresOnlyExistingRules = Effect.sync(() => {
   deepStrictEqual(
     [

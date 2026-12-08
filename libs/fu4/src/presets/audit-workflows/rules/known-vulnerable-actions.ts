@@ -12,19 +12,12 @@ import { stepTargetCheck } from "#/presets/audit-workflows/uses-targets.ts";
 import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { commitRef, refSlug, symbolicRef } from "#/presets/audit-workflows/uses.ts";
 
-/**
- * Identifier and summary reported with findings about actions that have published security
- * advisories.
- * @hime5 fu4.known-vulnerable-actions.meta
- */
+/** @hime5 fu4.known-vulnerable-actions.meta Identifier and summary reported with findings about actions that have published security advisories. */
 const meta = {
   ident: "known-vulnerable-actions",
   desc: "action has a known vulnerability",
 } as const;
 
-/**
- * Maps a GitHub advisory's severity to a finding severity, treating anything above medium as high.
- */
 const severityOf = (advisory: Advisory): Severity => {
   if (advisory.severity === "low") {
     return "low";
@@ -35,10 +28,6 @@ const severityOf = (advisory: Advisory): Severity => {
   return "high";
 };
 
-/**
- * Resolves a branch or tag reference to the longest tag on its commit, falling back to the
- * reference itself.
- */
 const symbolicVersion =
   (client: GitHubClient, target: UsesTarget, slug: string) =>
   (name: string): GitHubEffect<Option.Option<string>> =>
@@ -56,7 +45,6 @@ const symbolicVersion =
       }),
     );
 
-/** Finds the version an action reference points at, whether it names a tag, branch or commit. */
 const versionOf =
   (client: GitHubClient, target: UsesTarget) =>
   (slug: string): GitHubEffect<Option.Option<string>> =>
@@ -73,9 +61,6 @@ const versionOf =
         }),
     });
 
-/**
- * Turns an advisory into a high-confidence finding on the step's uses key, linking the advisory.
- */
 const draftOf =
   (target: UsesTarget) =>
   (advisory: Advisory): Drafts =>
@@ -92,10 +77,6 @@ const draftOf =
       ),
     );
 
-/**
- * Looks up advisories for the referenced action version and drafts a finding for each that the
- * config does not allow.
- */
 const findings =
   (client: GitHubClient, target: UsesTarget, context: AuditContext) =>
   (slug: string): GitHubEffect<Drafts> =>
@@ -114,20 +95,13 @@ const findings =
       }),
     );
 
-/**
- * Online check that resolves the repository slug of a uses reference and reports its advisories.
- */
 const check = onlineCheck((target) => refSlug(target.ref))(
   ({ client, found: slug, target, context }) => findings(client, target, context)(slug.full),
 );
 
-/** Applies the advisory check to the target a step uses. */
 const step = stepTargetCheck(check);
 
-/**
- * Audit that reports steps using an action version with a published security advisory.
- * @hime5 fu4.known-vulnerable-actions.audit
- */
+/** @hime5 fu4.known-vulnerable-actions.audit Audit that reports steps using an action version with a published security advisory. */
 export const knownVulnerableActions: Audit = {
   ...meta,
   step,

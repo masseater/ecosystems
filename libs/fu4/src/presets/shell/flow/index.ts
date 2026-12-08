@@ -10,10 +10,8 @@ import { initialScope, setAll } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 import { STATEMENT_HANDLERS } from "./statements.ts";
 
-/** Runs the statements of a block in order, threading the variable scope through them. */
 const sequence: Execute = (analysis, flow, node) => analysis.block(flow, node.namedChildren);
 
-/** Scans an unset command and marks the variables it removes as no longer safe to read unquoted. */
 const unset: Execute = (analysis, flow, node) => {
   analysis.scan(flow, node);
   return setAll(
@@ -25,10 +23,6 @@ const unset: Execute = (analysis, flow, node) => {
   )(flow);
 };
 
-/**
- * Runs each element of a pipeline on its own, since pipeline stages run in subshells and their
- * assignments do not leak.
- */
 const isolated: Execute = (analysis, flow, node) => {
   for (const child of node.namedChildren) {
     analysis.exec(flow, child);
@@ -36,22 +30,17 @@ const isolated: Execute = (analysis, flow, node) => {
   return flow;
 };
 
-/** Runs a subshell body but discards its scope changes, as a subshell cannot affect the parent. */
 const subshell: Execute = (analysis, flow, node) => {
   sequence(analysis, flow, node);
   return flow;
 };
 
-/** Fallback that records the variable reads of a node without changing the scope. */
 const scanOnly: Execute = (analysis, flow, node) => {
   analysis.scan(flow, node);
   return flow;
 };
 
-/**
- * Dispatch table from syntax node type to the data flow step that interprets it.
- * @hime5 fu4.shell-flow.handlers
- */
+/** @hime5 fu4.shell-flow.handlers Dispatch table from syntax node type to the data flow step that interprets it. */
 const HANDLERS: ReadonlyMap<string, Execute> = new Map<string, Execute>([
   ["comment", (_analysis, flow): Option.Option<Scope> => flow],
   ["program", sequence],
@@ -67,20 +56,12 @@ const HANDLERS: ReadonlyMap<string, Execute> = new Map<string, Execute>([
   ...STATEMENT_HANDLERS,
 ]);
 
-/**
- * Interprets one syntax node with its registered data flow step, or only scans it when none is
- * registered.
- */
 const execute: Execute = (analysis, flow, node) =>
   pipe(
     Option.fromNullishOr(HANDLERS.get(node.type)),
     Option.getOrElse(() => scanOnly),
   )(analysis, flow, node);
 
-/**
- * Runs the data flow analysis over a script and returns the ids of variable reads known to hold
- * values that need no quoting.
- */
 export const cleanReads = (root: SyntaxNode): ReadonlySet<number> => {
   const analysis = makeAnalysis(execute);
   analysis.exec(Option.some(initialScope()), root);

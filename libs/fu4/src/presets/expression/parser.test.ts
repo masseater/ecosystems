@@ -5,19 +5,13 @@ import type { Expr } from "#/presets/expression/ast.ts";
 
 import { parse } from "./parser.ts";
 
-/**
- * Offset just past the closing braces, which the parser must report as where the expression ended.
- * @hime5 fu4.test.parser.end-marker-offset
- */
+/** @hime5 fu4.test.parser.end-marker-offset Offset just past the closing braces, which the parser must report as where the expression ended. */
 const END_MARKER = 4;
 
-/** Parses expression source and returns its syntax tree, failing the test on a parse error. */
 const tree = (src: string): Expr => Result.getOrThrow(parse(src).result);
 
-/** Expected tree node for a variable reference, used in tree matchers. */
 const variable = (name: string): object => ({ type: "variable", name });
 
-/** Parses expression source and returns its error message, empty when parsing succeeds. */
 const message = (src: string): string =>
   Result.match(parse(src).result, { onFailure: (error) => error.message, onSuccess: () => "" });
 

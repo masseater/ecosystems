@@ -2,11 +2,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
 import { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";
 
-/**
- * Hardening headers every response carries: HTTPS only, no MIME sniffing, no framing, a strict
- * referrer and no powerful device APIs.
- * @hime5 workers-otel.headers.security-base
- */
+/** @hime5 workers-otel.headers.security-base Hardening headers every response carries: HTTPS only, no MIME sniffing, no framing, a strict referrer and no powerful device APIs. */
 const SECURITY_HEADERS_BASE = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
@@ -15,11 +11,7 @@ const SECURITY_HEADERS_BASE = {
   "Permissions-Policy": "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
 } as const;
 
-/**
- * Hardening headers plus strict cross-origin isolation, so pages can use shared memory and only
- * load resources that opt in.
- * @hime5 workers-otel.headers.security
- */
+/** @hime5 workers-otel.headers.security Hardening headers plus strict cross-origin isolation, so pages can use shared memory and only load resources that opt in. */
 export const SECURITY_HEADERS = {
   ...SECURITY_HEADERS_BASE,
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -27,75 +19,41 @@ export const SECURITY_HEADERS = {
   "Cross-Origin-Resource-Policy": "same-origin",
 } as const;
 
-/**
- * Cross-origin isolation that still loads third-party resources without credentials instead of
- * requiring them to opt in.
- * @hime5 workers-otel.headers.security-credentialless
- */
+/** @hime5 workers-otel.headers.security-credentialless Cross-origin isolation that still loads third-party resources without credentials instead of requiring them to opt in. */
 export const SECURITY_HEADERS_CREDENTIALLESS = {
   ...SECURITY_HEADERS,
   "Cross-Origin-Embedder-Policy": "credentialless",
 } as const;
 
-/**
- * Hardening headers for pages that embed third-party frames, leaving out the embedder policy those
- * frames would break.
- * @hime5 workers-otel.headers.security-embedding
- */
+/** @hime5 workers-otel.headers.security-embedding Hardening headers for pages that embed third-party frames, leaving out the embedder policy those frames would break. */
 const SECURITY_HEADERS_EMBEDDING = {
   ...SECURITY_HEADERS_BASE,
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
 } as const;
 
-/**
- * Caching rule for fingerprinted build assets, which never change at a given URL and so may be
- * cached for a year.
- * @hime5 workers-otel.headers.asset-cache-control
- */
+/** @hime5 workers-otel.headers.asset-cache-control Caching rule for fingerprinted build assets, which never change at a given URL and so may be cached for a year. */
 export const ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
-/**
- * Content policy directive that forbids plugins and embedded objects.
- * @hime5 workers-otel.headers.object-src-none
- */
+/** @hime5 workers-otel.headers.object-src-none Content policy directive that forbids plugins and embedded objects. */
 const OBJECT_SOURCE_NONE = "object-src 'none'";
 
-/**
- * Content policy directive that stops injected base elements from redirecting relative URLs.
- * @hime5 workers-otel.headers.base-uri-none
- */
+/** @hime5 workers-otel.headers.base-uri-none Content policy directive that stops injected base elements from redirecting relative URLs. */
 const BASE_URI_NONE = "base-uri 'none'";
 
-/**
- * Content policy directive that forbids other sites from framing the page, against clickjacking.
- * @hime5 workers-otel.headers.frame-ancestors-none
- */
+/** @hime5 workers-otel.headers.frame-ancestors-none Content policy directive that forbids other sites from framing the page, against clickjacking. */
 const FRAME_ANCESTORS_NONE = "frame-ancestors 'none'";
 
-/**
- * Reporting group that policy violations and network errors are sent to.
- * @hime5 workers-otel.headers.report-endpoint
- */
+/** @hime5 workers-otel.headers.report-endpoint Reporting group that policy violations and network errors are sent to. */
 const REPORT_ENDPOINT = "default";
 
-/**
- * Content policy directive that sends violations to the reporting group.
- * @hime5 workers-otel.headers.report-to
- */
+/** @hime5 workers-otel.headers.report-to Content policy directive that sends violations to the reporting group. */
 const REPORT_TO = `report-to ${REPORT_ENDPOINT}`;
 
-/**
- * Seconds, thirty days, that browsers remember the reporting and network error logging settings.
- * @hime5 workers-otel.headers.report-max-age
- */
+/** @hime5 workers-otel.headers.report-max-age Seconds, thirty days, that browsers remember the reporting and network error logging settings. */
 const REPORT_MAX_AGE = 2_592_000;
 
-/**
- * Headers for non-page responses of a server, such as API answers, which never run scripts or get
- * framed.
- * @hime5 workers-otel.headers.server-response
- */
+/** @hime5 workers-otel.headers.server-response Headers for non-page responses of a server, such as API answers, which never run scripts or get framed. */
 export const SERVER_RESPONSE_HEADERS = {
   ...SECURITY_HEADERS_BASE,
   "Content-Security-Policy": pipe(
@@ -104,40 +62,30 @@ export const SERVER_RESPONSE_HEADERS = {
   ),
 } as const;
 
-/**
- * Headers for resources a site serves to its own pages only, refusing cross-origin loads.
- * @hime5 workers-otel.headers.site-resource
- */
+/** @hime5 workers-otel.headers.site-resource Headers for resources a site serves to its own pages only, refusing cross-origin loads. */
 export const SITE_RESOURCE_HEADERS = {
   ...SERVER_RESPONSE_HEADERS,
   "Cross-Origin-Resource-Policy": "same-origin",
 } as const;
 
-/** Adds a worker-src directive with the given sources when the page starts workers. */
 const workerDirective = (worker: readonly string[] | undefined): readonly string[] =>
   Option.fromNullishOr(worker).pipe(
     Option.map((sources) => pipe(["worker-src 'self'", ...sources], Arr.join(" "))),
     Arr.fromOption,
   );
 
-/** Adds a frame-src directive with the given sources when the page embeds frames. */
 const frameDirective = (frame: readonly string[] | undefined): readonly string[] =>
   Option.fromNullishOr(frame).pipe(
     Option.map((sources) => pipe(["frame-src", ...sources], Arr.join(" "))),
     Arr.fromOption,
   );
 
-/** Adds a font-src directive with the given sources when the page loads fonts from elsewhere. */
 const fontDirective = (font: readonly string[] | undefined): readonly string[] =>
   Option.fromNullishOr(font).pipe(
     Option.map((sources) => pipe(["font-src 'self'", ...sources], Arr.join(" "))),
     Arr.fromOption,
   );
 
-/**
- * Builds a page's Content-Security-Policy, allowing its own origin and Web Analytics plus the extra
- * sources the page asks for.
- */
 export const contentSecurityPolicy = ({
   script,
   style,
@@ -179,10 +127,7 @@ export const contentSecurityPolicy = ({
     Arr.join("; "),
   );
 
-/**
- * Headers of a static site's pages, which run WebAssembly and blob workers under strict isolation.
- * @hime5 workers-otel.headers.static-page
- */
+/** @hime5 workers-otel.headers.static-page Headers of a static site's pages, which run WebAssembly and blob workers under strict isolation. */
 export const STATIC_PAGE_HEADERS = {
   ...SECURITY_HEADERS,
   "Content-Security-Policy": contentSecurityPolicy({
@@ -192,10 +137,6 @@ export const STATIC_PAGE_HEADERS = {
   }),
 } as const;
 
-/**
- * Extra origins and settings a server-rendered page needs in its content policy, reporting and
- * speculation rules.
- */
 export interface PageSources {
   readonly image?: readonly string[];
   readonly frame?: readonly string[];
@@ -208,20 +149,12 @@ export interface PageSources {
   readonly speculationRules?: string;
 }
 
-/**
- * Picks strict credentialless isolation for a page, or the embedding variant when it shows
- * third-party frames.
- */
 const isolationOf = (frame: readonly string[] | undefined): Readonly<Record<string, string>> =>
   Option.match(Option.fromNullishOr(frame), {
     onNone: () => SECURITY_HEADERS_CREDENTIALLESS,
     onSome: () => SECURITY_HEADERS_EMBEDDING,
   });
 
-/**
- * Gives the Reporting-Endpoints, Report-To and NEL headers for a reporting URL, or none without
- * one.
- */
 const reportingOf = (report: string | undefined): Readonly<Record<string, string>> =>
   Option.match(Option.fromNullishOr(report), {
     onNone: () => ({}),
@@ -232,14 +165,12 @@ const reportingOf = (report: string | undefined): Readonly<Record<string, string
     }),
   });
 
-/** Points browsers at a speculation rules file for prefetching, when the page has one. */
 const speculationOf = (url: string | undefined): Readonly<Record<string, string>> =>
   Option.match(Option.fromNullishOr(url), {
     onNone: () => ({}),
     onSome: (rules) => ({ "Speculation-Rules": `"${rules}"` }),
   });
 
-/** Gives the full header set of a server-rendered page from the sources it needs. */
 export const serverPageHeaders = ({
   image = [],
   script = [],
@@ -269,27 +200,16 @@ export const serverPageHeaders = ({
   }),
 });
 
-/**
- * Origins that YouTube and Niconico players and thumbnails load from, for pages that embed those
- * videos.
- * @hime5 workers-otel.headers.embedded-video-sources
- */
+/** @hime5 workers-otel.headers.embedded-video-sources Origins that YouTube and Niconico players and thumbnails load from, for pages that embed those videos. */
 export const EMBEDDED_VIDEO_SOURCES = {
   image: ["https://i.ytimg.com", "https://nicovideo.cdn.nimg.jp"],
   frame: ["https://embed.nicovideo.jp", "https://www.youtube-nocookie.com"],
   font: ["data:"],
 } as const satisfies PageSources;
 
-/**
- * Path of the speculation rules file a site serves for prefetching links.
- * @hime5 workers-otel.headers.speculation-rules-file
- */
+/** @hime5 workers-otel.headers.speculation-rules-file Path of the speculation rules file a site serves for prefetching links. */
 export const SPECULATION_RULES_FILE = "_speculation-rules";
 
-/**
- * Writes a Cloudflare _headers file applying page headers to every path and long caching to build
- * assets.
- */
 export const assetHeaders = ({
   page,
   base = "",
