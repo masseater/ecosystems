@@ -9,7 +9,7 @@ import { Option, pipe } from "effect";
 const RELEASE_PLEASE = /^googleapis\/release-please-action(?:@|$)/u;
 /**
  * Explains that msch publish proposes and publishes releases, so release-please is not used.
- * @hime5 msch.release-please.message
+ * @hime5 msch.guard-release-please.message
  */
 const RELEASE_PLEASE_MESSAGE =
   "releases with release-please. `msch publish propose` opens the pull request that raises the versions, and `msch publish dispatch` publishes them once it merges.";
@@ -41,17 +41,17 @@ export const releasePlease = workflowRule({
 
 /**
  * Matches a run step that dispatches the publish workflow.
- * @hime5 msch.release-please.dispatch
+ * @hime5 msch.guard-release-please.dispatch
  */
 const DISPATCH = /\bmsch\s+publish\s+dispatch\b/u;
 /**
  * Matches a run step that opens the release pull request.
- * @hime5 msch.release-please.propose
+ * @hime5 msch.guard-release-please.propose
  */
 const PROPOSE = /\bmsch\s+publish\s+propose\b/u;
 /**
  * Explains that a workflow that dispatches the publish must also propose the release pull request.
- * @hime5 msch.release-please.proposal-message
+ * @hime5 msch.guard-release-please.proposal-message
  */
 const PROPOSAL_MESSAGE =
   "publishes with `msch publish dispatch` but never runs `msch publish propose`. Changes keep the versions main holds, and `msch publish propose` opens the pull request that raises them, so without it a change is never published. Run it after the dispatch.";
@@ -60,7 +60,7 @@ const PROPOSAL_MESSAGE =
  * Workflow rule that reports a workflow dispatching the publish without proposing the release pull
  * request, since nothing would raise the versions.
  * @internal
- * @hime5 msch.release-please.proposal-rule
+ * @hime5 msch.guard-release-please.proposal-rule
  */
 export const releaseProposal = workflowRule({
   description:
