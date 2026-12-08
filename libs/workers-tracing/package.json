@@ -50,7 +50,7 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@distilled.cloud/cloudflare": "^1.0.0-rc.18 <1.0.0",
+    "@distilled.cloud/cloudflare": "^1.0.0-rc.18 <1.0.0-rc.21",
     "@effect/platform-node": ">=4.1.5",
     "@r_masseater/node-repo": ">=0.1.0",
     "effect": "^4.1.2"
