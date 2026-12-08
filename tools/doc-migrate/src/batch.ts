@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-/** @hime5 doc-migrate.batch-item A definition that still lacks a description or a concept tag, with the materials a model reads to write them. */
+/** @hime5 doc-migrate.batch-item */
 export const BatchItemSchema = Schema.Struct({
   key: Schema.String,
   file: Schema.String,
@@ -15,13 +15,13 @@ export const BatchItemSchema = Schema.Struct({
 
 export type BatchItem = typeof BatchItemSchema.Type;
 
-/** @hime5 doc-migrate.batch A file of definitions that one model run describes, with the JSDoc tag that names a concept. */
+/** @hime5 doc-migrate.batch */
 export const BatchSchema = Schema.Struct({
   tag: Schema.String,
   items: Schema.Array(BatchItemSchema),
 });
 
-/** @hime5 doc-migrate.answer What a model wrote for one definition: the description, the concept id, or both. */
+/** @hime5 doc-migrate.answer */
 export const AnswerSchema = Schema.Struct({
   key: Schema.String,
   description: Schema.optional(Schema.String),
@@ -30,11 +30,11 @@ export const AnswerSchema = Schema.Struct({
 
 export type Answer = typeof AnswerSchema.Type;
 
-/** @hime5 doc-migrate.answers The answers of one batch, in the file next to it. */
+/** @hime5 doc-migrate.answers */
 export const AnswersSchema = Schema.Struct({ items: Schema.Array(AnswerSchema) });
 
-/** @hime5 doc-migrate.answers-suffix The end of the name of the file that holds the answers to a batch. */
+/** @hime5 doc-migrate.answers-suffix */
 export const ANSWERS_SUFFIX = ".answers.json";
 
-/** @hime5 doc-migrate.batch-suffix The end of the name of a batch file. */
+/** @hime5 doc-migrate.batch-suffix */
 export const BATCH_SUFFIX = ".json";

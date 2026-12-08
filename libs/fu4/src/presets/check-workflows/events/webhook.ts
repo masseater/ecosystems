@@ -7,13 +7,13 @@ import type { WebhookEvent } from "#/presets/workflow/index.ts";
 
 import { checkExclusive } from "./filters.ts";
 
-/** @hime5 fu4.webhook.activity-types Activity types each webhook event accepts, as listed in GitHub's documentation. */
+/** @hime5 fu4.webhook.activity-types */
 const WEBHOOKS: Readonly<Record<string, readonly string[] | string>> = webhooks;
 
-/** @hime5 fu4.webhook.workflow-run Event that alone takes a workflows list naming the workflows it follows. */
+/** @hime5 fu4.webhook.workflow-run */
 const WORKFLOW_RUN = "workflow_run";
 
-/** @hime5 fu4.webhook.unknown-docs Documentation page listing every webhook event, cited when an event name is unknown. */
+/** @hime5 fu4.webhook.unknown-docs */
 const UNKNOWN_DOCS =
   "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#webhook-events";
 

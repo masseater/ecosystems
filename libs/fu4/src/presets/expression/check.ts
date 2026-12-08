@@ -13,7 +13,7 @@ import { checkCompare, checkLogical, checkNot } from "./check-operators.ts";
 import { AVAILABILITY_DOCS } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 
-/** @hime5 fu4.expression-check.literal-types Expression type each literal node evaluates to, so literals need no further checking. */
+/** @hime5 fu4.expression-check.literal-types */
 const LITERALS: Readonly<Record<string, ExprType>> = {
   null: NULL,
   bool: BOOL,
@@ -22,10 +22,10 @@ const LITERALS: Readonly<Record<string, ExprType>> = {
   float: NUMBER,
 };
 
-/** @hime5 fu4.expression-check.no-contexts Context count meaning no context may be used at the current place. */
+/** @hime5 fu4.expression-check.no-contexts */
 const NONE = 0;
 
-/** @hime5 fu4.expression-check.one-context Context count that switches the note to the singular wording. */
+/** @hime5 fu4.expression-check.one-context */
 const ONE = 1;
 
 const contextNote = (contexts: readonly string[]): string => {

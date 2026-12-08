@@ -3,7 +3,7 @@ import { constVoid } from "effect/Function";
 import { useCallback } from "react";
 import type { ReactNode, RefCallback } from "react";
 
-/** @hime5 react-ui.next-page-trigger.lookahead-margin Observer margin that fires one viewport height before the sentinel scrolls into view, so the next page loads early. */
+/** @hime5 react-ui.next-page-trigger.lookahead-margin */
 const AHEAD = { rootMargin: "0px 0px 100% 0px" } as const;
 
 export const NextPageTrigger = ({ onVisible }: Readonly<{ onVisible: () => void }>): ReactNode => {

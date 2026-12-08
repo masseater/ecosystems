@@ -21,7 +21,7 @@ export interface LockedNode {
   readonly dependencies: readonly string[];
 }
 
-/** @hime5 node-repo.lockfile.root-importer Lockfile id of the root workspace. */
+/** @hime5 node-repo.lockfile.root-importer */
 const ROOT_IMPORTER = ".";
 
 export { parse as parseDependencyPath } from "@pnpm/deps.path";

@@ -12,7 +12,7 @@ import type { JobInfo } from "./outputs.ts";
 import { checkStep } from "./step.ts";
 import { callOutputsJobs, checkCallOutputs, checkWorkflow } from "./workflow.ts";
 
-/** @hime5 fu4.visitor.empty-vars Expression contexts with nothing known yet, before the workflow is read. */
+/** @hime5 fu4.visitor.empty-vars */
 const EMPTY_VARS: Vars = {
   matrix: Option.none(),
   steps: Option.none(),
@@ -23,7 +23,7 @@ const EMPTY_VARS: Vars = {
   jobs: Option.none(),
 };
 
-/** @hime5 fu4.visitor.job-reset Contexts that belong to one job and are cleared when the job ends. */
+/** @hime5 fu4.visitor.job-reset */
 const JOB_RESET = { matrix: Option.none(), steps: Option.none(), needs: Option.none() } as const;
 
 export interface Target {

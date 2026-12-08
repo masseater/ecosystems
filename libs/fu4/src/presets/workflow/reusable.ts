@@ -9,7 +9,7 @@ import { isPresent, pairsOf, readYaml, valueAt } from "#/presets/yaml/index.ts";
 
 import { inputsOf, outputsOf, secretsOf } from "./reusable-sections.ts";
 
-/** @hime5 fu4.reusable.call Event that makes a workflow callable from other workflows. */
+/** @hime5 fu4.reusable.call */
 const CALL = "workflow_call";
 
 const isCall = (node: YamlNode): boolean => Str.toLowerCase(node.value) === CALL;

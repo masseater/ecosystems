@@ -4,10 +4,10 @@ import { Hex } from "effect/encoding";
 
 import { TOKEN_PARAMETER } from "#/endpoint/endpoint.ts";
 
-/** @hime5 node-repo.server-token.token-bytes Random bytes in a server's access token, enough that it cannot be guessed. */
+/** @hime5 node-repo.server-token.token-bytes */
 const TOKEN_BYTES = 32;
 
-/** @hime5 node-repo.server-token.query-mark Character that starts the query of a handshake URL carrying the token. */
+/** @hime5 node-repo.server-token.query-mark */
 const QUERY_MARK = "?";
 
 interface Handshake {
@@ -22,7 +22,7 @@ export class ServerToken extends Context.Service<
   }
 >()("@r_masseater/node-repo/endpoint/server-token/ServerToken") {}
 
-/** @hime5 node-repo.server-token.encoder UTF-8 encoder turning tokens into bytes for a constant-time comparison. */
+/** @hime5 node-repo.server-token.encoder */
 const encoder = new TextEncoder();
 
 const tokenIn = (target: string): Option.Option<string> =>
@@ -33,7 +33,7 @@ const tokenIn = (target: string): Option.Option<string> =>
     Option.flatMapNullishOr((query) => query.get(TOKEN_PARAMETER)),
   );
 
-/** @hime5 node-repo.server-token.server-token-layer Provides a fresh random access token per server and checks clients present it, so only local tools that read the endpoint file can connect. */
+/** @hime5 node-repo.server-token.server-token-layer */
 export const serverTokenLayer = Layer.sync(ServerToken, () => {
   const token = Hex.encode(crypto.getRandomValues(new Uint8Array(TOKEN_BYTES)));
   const expected = encoder.encode(token);

@@ -11,10 +11,10 @@ import { annotated, hidden, primary, withKeys } from "#/presets/audit-workflows/
 import { jobConditions } from "#/presets/audit-workflows/workflow-steps.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.unsound-condition.meta Identifier and summary of the audit for if conditions that are always true. */
+/** @hime5 fu4.unsound-condition.meta */
 const meta = { ident: "unsound-condition", desc: "unsound conditional expression" } as const;
 
-/** @hime5 fu4.unsound-condition.start Offset in a condition where the expression template is looked for. */
+/** @hime5 fu4.unsound-condition.start */
 const START = 0;
 
 const isUnsound = (condition: If): boolean =>
@@ -39,7 +39,7 @@ const process = (conditions: readonly (readonly [If, SymbolicLocation])[]): Draf
     ),
   );
 
-/** @hime5 fu4.unsound-condition.audit Audit that flags job, step and action conditions mixing a template with other text, which always pass. */
+/** @hime5 fu4.unsound-condition.audit */
 export const unsoundCondition: Audit = {
   ...meta,
   normalJob: (job) => process(jobConditions(job)),

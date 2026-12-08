@@ -4,7 +4,7 @@ import { Argument, Command } from "effect/cli";
 import { AnalysisSchema, analyze } from "#/analyze-song/index.ts";
 import { readSong } from "#/read-song/index.ts";
 
-/** @hime5 fumx.song-report-command.indent Spaces of indentation in the JSON report. */
+/** @hime5 fumx.song-report-command.indent */
 const INDENT = 2;
 
 const encodeReport = Schema.encodeUnknownEffect(
@@ -19,7 +19,7 @@ class InvalidSong extends taggedError<InvalidSong, { readonly brand: unique symb
   { identifier: "InvalidSong" },
 ) {}
 
-/** @hime5 fumx.song-report-command.report-command CLI subcommand that reads a fumx song with its imports and prints its keys, chords and repeated bars, or the reading issues. @internal */
+/** @hime5 fumx.song-report-command.report-command @internal */
 export const reportCommand = Command.make(
   "report",
   {

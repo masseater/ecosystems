@@ -18,7 +18,7 @@ const keyOf = (bars: readonly BarSpec[]): string =>
     Option.getOrElse(() => "none"),
   );
 
-/** @hime5 fumx.test.conformance.chords Cases checking that the analysis names triads, inversions, suspensions and seventh chords from their voicing. */
+/** @hime5 fumx.test.conformance.chords */
 const CHORDS: readonly (readonly [string, BarSpec, string])[] = [
   ["a major triad", { bass: "C2", keys: "E3 G3" }, "CM"],
   ["a major triad in first inversion", { bass: "E2", keys: "G3 C4" }, "CM/E"],
@@ -48,7 +48,7 @@ describe("chord names", () => {
   });
 });
 
-/** @hime5 fumx.test.conformance.keys Cases checking that the analysis finds the key of a cadence in major and minor. */
+/** @hime5 fumx.test.conformance.keys */
 const KEYS: readonly (readonly [string, readonly BarSpec[], string])[] = [
   [
     "I IV V I in G major",

@@ -11,32 +11,32 @@ export interface Target {
   readonly need: Need;
 }
 
-/** @hime5 doc-migrate.doc-rule The lint rules that report a definition without a described JSDoc. */
+/** @hime5 doc-migrate.doc-rule */
 const DOC_RULES: ReadonlySet<string> = new Set([
   "jsdoc-js(require-jsdoc)",
   "jsdoc-js(require-description)",
 ]);
 
-/** @hime5 doc-migrate.tag-rule The hime5 rule that reports a module constant without a concept tag. */
+/** @hime5 doc-migrate.tag-rule */
 const TAG_RULE = "concept-tag";
 
-/** @hime5 doc-migrate.lint-label Where a lint finding starts. */
+/** @hime5 doc-migrate.lint-label */
 const LintLabel = Schema.Struct({ span: Schema.Struct({ line: Schema.Int }) });
 
-/** @hime5 doc-migrate.lint-diagnostic One finding of the JSON report of `vp lint --format json`. */
+/** @hime5 doc-migrate.lint-diagnostic */
 const LintDiagnostic = Schema.Struct({
   code: Schema.optional(Schema.String),
   filename: Schema.String,
   labels: Schema.Array(LintLabel),
 });
 
-/** @hime5 doc-migrate.lint-report The JSON report of `vp lint --format json`. */
+/** @hime5 doc-migrate.lint-report */
 const LintReport = Schema.Struct({ diagnostics: Schema.Array(LintDiagnostic) });
 
-/** @hime5 doc-migrate.decode-lint-report Reads the lint report out of the standard output of `vp lint`. */
+/** @hime5 doc-migrate.decode-lint-report */
 const decodeLintReport = Schema.decodeUnknownEffect(Schema.fromJsonString(LintReport));
 
-/** @hime5 doc-migrate.lint-command The command that reports every lint finding of a repository as JSON. */
+/** @hime5 doc-migrate.lint-command */
 const LINT_ARGS = ["lint", "--format", "json"];
 
 const docTargetsIn = Effect.fn("docTargetsIn")(function* docTargetsIn(root: string) {

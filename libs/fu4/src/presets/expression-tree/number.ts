@@ -1,36 +1,36 @@
 import { Option, String as Str, pipe } from "effect";
 
-/** @hime5 fu4.expression-tree-number.hex-base Base of numbers written with a 0x prefix. */
+/** @hime5 fu4.expression-tree-number.hex-base */
 const HEX = 16;
 
-/** @hime5 fu4.expression-tree-number.octal-base Base of numbers written with a 0o prefix. */
+/** @hime5 fu4.expression-tree-number.octal-base */
 const OCTAL = 8;
 
-/** @hime5 fu4.expression-tree-number.hex-digits Digits allowed after a 0x prefix. */
+/** @hime5 fu4.expression-tree-number.hex-digits */
 const HEX_DIGITS = /^[0-9a-fA-F]+$/u;
 
-/** @hime5 fu4.expression-tree-number.octal-digits Digits allowed after a 0o prefix. */
+/** @hime5 fu4.expression-tree-number.octal-digits */
 const OCTAL_DIGITS = /^[0-7]+$/u;
 
-/** @hime5 fu4.expression-tree-number.decimal-pattern Shape of a signed decimal literal with an optional fraction and exponent. */
+/** @hime5 fu4.expression-tree-number.decimal-pattern */
 const DECIMAL = /^[+-]?(?:\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)$/u;
 
-/** @hime5 fu4.expression-tree-number.sign-bit First unsigned 32-bit value whose top bit makes it negative when read as a signed integer. */
+/** @hime5 fu4.expression-tree-number.sign-bit */
 const SIGNED = 0x80_00_00_00;
 
-/** @hime5 fu4.expression-tree-number.wrap-span Distance a value moves when an unsigned 32-bit integer is reinterpreted as signed. */
+/** @hime5 fu4.expression-tree-number.wrap-span */
 const WRAP = 0x1_00_00_00_00;
 
-/** @hime5 fu4.expression-tree-number.max-uint32 Largest prefixed literal accepted, since GitHub reads hex and octal numbers as 32-bit integers. */
+/** @hime5 fu4.expression-tree-number.max-uint32 */
 const MAX = 4_294_967_295;
 
-/** @hime5 fu4.expression-tree-number.infinity-word Word that spells an infinite number regardless of case or sign. */
+/** @hime5 fu4.expression-tree-number.infinity-word */
 const INFINITY = "infinity";
 
-/** @hime5 fu4.expression-tree-number.prefix-width Width of the 0x or 0o marker before the digits. */
+/** @hime5 fu4.expression-tree-number.prefix-width */
 const PREFIX = 2;
 
-/** @hime5 fu4.expression-tree-number.blank-value Value an empty or blank string converts to, as in GitHub's expression semantics. */
+/** @hime5 fu4.expression-tree-number.blank-value */
 const ZERO = 0;
 
 const signed32 = (value: number): number => {

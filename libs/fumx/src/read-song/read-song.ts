@@ -15,13 +15,13 @@ import type { Outline } from "./outline.ts";
 import type { From } from "./problem.ts";
 import { importedUriOf } from "./scope.ts";
 
-/** @hime5 fumx.read-song.first Offset that turns zero-based diagnostic positions into one-based lines and columns. */
+/** @hime5 fumx.read-song.first */
 const FIRST = 1;
 
-/** @hime5 fumx.read-song.error-severity LSP severity code of an error diagnostic, the only kind reported as an issue. */
+/** @hime5 fumx.read-song.error-severity */
 const ERROR = 1;
 
-/** @hime5 fumx.read-song.validation Build options that skip later checks once lexing or parsing fails, so a broken file reports only its syntax errors. */
+/** @hime5 fumx.read-song.validation */
 const VALIDATION = {
   stopAfterLexingErrors: true,
   stopAfterParsingErrors: true,

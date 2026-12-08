@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-/** @hime5 agent-effect-plugins.manifest.schema-url JSON Schema address every Antigravity plugin manifest declares. */
+/** @hime5 agent-effect-plugins.manifest.schema-url */
 export const MANIFEST_SCHEMA_URL = "https://antigravity.google/schemas/v1/plugin.json";
 
 const OptionalString = Schema.optionalKey(Schema.String);

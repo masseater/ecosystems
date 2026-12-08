@@ -3,16 +3,16 @@ import { Option, Order, pipe } from "effect";
 
 import type { Comment } from "#/presets/audit-workflows/finding-model.ts";
 
-/** @hime5 fu4.version.version-comment-pattern Matches a version comment after a pinned uses, such as "# v4" or "# tag: v4.1.0". */
+/** @hime5 fu4.version.version-comment-pattern */
 const VERSION_COMMENT = /^#\s*(?:(?:tag|version|ver)\s*[:=]\s*)?(?<version>\S+)$/u;
 
-/** @hime5 fu4.version.ratchet-comment-pattern Matches a comment written by ratchet after pinning an action, such as "# ratchet:actions/checkout@v4". */
+/** @hime5 fu4.version.ratchet-comment-pattern */
 const RATCHET_COMMENT = /^#\s*ratchet:[^@]+@(?<version>\S+)$/u;
 
-/** @hime5 fu4.version.version-pattern Matches a semantic version with an optional v prefix and optional minor and patch parts. */
+/** @hime5 fu4.version.version-pattern */
 const VERSION = /^v?(?<major>\d+)(?:\.(?<minor>\d+))?(?:\.(?<patch>\d+))?$/u;
 
-/** @hime5 fu4.version.missing-part Number used for a minor or patch part a version leaves out, so v4 compares as v4.0.0. */
+/** @hime5 fu4.version.missing-part */
 const MISSING = 0;
 
 export interface Version {

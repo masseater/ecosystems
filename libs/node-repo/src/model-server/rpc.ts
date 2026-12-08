@@ -3,13 +3,13 @@ import { Rpc, RpcGroup } from "effect/rpc";
 
 import { ModelServerError } from "./error.ts";
 
-/** @hime5 node-repo.model-server-rpc.max-texts Most texts one embed request may carry, bounding the work of a single call. */
+/** @hime5 node-repo.model-server-rpc.max-texts */
 const MAX_TEXTS = 32;
 
-/** @hime5 node-repo.model-server-rpc.max-tokens Largest token budget a text may be truncated to when embedded. */
+/** @hime5 node-repo.model-server-rpc.max-tokens */
 const MAX_TOKENS = 2048;
 
-/** @hime5 node-repo.model-server-rpc.min-tokens Smallest token budget an embed request may ask for. */
+/** @hime5 node-repo.model-server-rpc.min-tokens */
 const MIN_TOKENS = 1;
 
 export const ModelKeySchema = Schema.Struct({ model: Schema.String, dtype: Schema.String });

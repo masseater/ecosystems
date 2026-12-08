@@ -6,14 +6,14 @@ import { readersWith } from "#/read-document/index.ts";
 import { ENGLISH_MARK, foundIn } from "./fake-judge.test.support.ts";
 import { SCANNED_PDF, SCANNED_PNG } from "./scans.test.support.ts";
 
-/** @hime5 injection-bisect.test.ocr.ocr-timeout Time limit for tests that run Tesseract, which is far slower than the default test timeout. */
+/** @hime5 injection-bisect.test.ocr.ocr-timeout */
 const OCR_TIMEOUT = 120_000;
 
-/** @hime5 injection-bisect.test.ocr.language-data Directory of the bundled English Tesseract data, so OCR runs offline without downloading it. */
+/** @hime5 injection-bisect.test.ocr.language-data */
 const LANGUAGE_DATA = new URL("./4.0.0_best_int", import.meta.resolve("@tesseract.js-data/eng"))
   .pathname;
 
-/** @hime5 injection-bisect.test.ocr.readers Document readers configured for English OCR from local data without caching, used to read scanned images and PDFs. */
+/** @hime5 injection-bisect.test.ocr.readers */
 const readers = readersWith({
   languages: ["eng"],
   worker: { langPath: LANGUAGE_DATA, cacheMethod: "none" },

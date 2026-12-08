@@ -18,25 +18,25 @@ import { SONG_START, envelopeOf } from "./tempo-map.ts";
 import type { Automated } from "./tempo-map.ts";
 import { tickOf } from "./ticks.ts";
 
-/** @hime5 fumx.mix.decibels-per-decade Factor between a tenfold change of linear gain and its change in decibels. */
+/** @hime5 fumx.mix.decibels-per-decade */
 const DECIBELS_PER_DECADE = 20;
 
-/** @hime5 fumx.mix.silent-decibels Floor in decibels that Live treats as silence, so zero gain does not become negative infinity. */
+/** @hime5 fumx.mix.silent-decibels */
 const SILENT_DECIBELS = -70;
 
-/** @hime5 fumx.mix.audible-send Send amount at or below which a return send is considered inaudible and dropped. */
+/** @hime5 fumx.mix.audible-send */
 const AUDIBLE_SEND = 0.001;
 
-/** @hime5 fumx.mix.none Neutral value for volume, pan and send amount when Live stores nothing. */
+/** @hime5 fumx.mix.none */
 const NONE = 0;
 
-/** @hime5 fumx.mix.next Number of points an envelope must exceed to count as automation rather than a single fixed value. */
+/** @hime5 fumx.mix.next */
 const NEXT = 1;
 
-/** @hime5 fumx.mix.decimal-base Base of the logarithm that relates gain to decibels. */
+/** @hime5 fumx.mix.decimal-base */
 const DECIMAL_BASE = 10;
 
-/** @hime5 fumx.mix.silent-gain Linear gain at the silence floor, the smallest gain converted to decibels. */
+/** @hime5 fumx.mix.silent-gain */
 const SILENT = DECIMAL_BASE ** (SILENT_DECIBELS / DECIBELS_PER_DECADE);
 
 const decibelsOf: From<number, number> = (gain) =>
@@ -44,13 +44,13 @@ const decibelsOf: From<number, number> = (gain) =>
 
 const [VOLUME, PAN] = MIXER_PARAMETERS;
 
-/** @hime5 fumx.mix.values Converters from Live's stored value of each mixer parameter to the value fumx writes. */
+/** @hime5 fumx.mix.values */
 const VALUES: Readonly<Record<MixParameter, From<number, number>>> = {
   volume: decibelsOf,
   pan: (pan) => pan,
 };
 
-/** @hime5 fumx.mix.resting Value each mixer parameter takes when Live stores neither automation nor a manual setting. */
+/** @hime5 fumx.mix.resting */
 const RESTING: Readonly<Record<MixParameter, number>> = { volume: NONE, pan: NONE };
 
 type Owned = Readonly<{ owner: Automated; parameter: MixParameter }>;
@@ -135,7 +135,7 @@ const trackMixOf: From<AlsMidiTrack, Option.Option<TrackMix>> = (track) =>
     })),
   );
 
-/** @hime5 fumx.mix.no-envelopes Automation owner without envelopes, used for return tracks whose automation is not read. */
+/** @hime5 fumx.mix.no-envelopes */
 const NO_ENVELOPES: Automated = {};
 
 const busOf =

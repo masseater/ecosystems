@@ -35,7 +35,7 @@ import { typeOfValue } from "./types.ts";
 import { NOTHING, boolValue, literalValue } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/** @hime5 fumx.evaluate.depth-step Amount the call depth grows by on entering a function and shrinks by on leaving it. */
+/** @hime5 fumx.evaluate.depth-step */
 const ONE = 1;
 
 const lookupIn: From<Machine, From<Binding, Value>> = (machine) => (binding) => {

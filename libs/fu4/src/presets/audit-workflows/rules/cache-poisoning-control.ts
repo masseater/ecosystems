@@ -25,18 +25,18 @@ type Control =
   | { readonly type: "tag" }
   | { readonly type: "not"; readonly inner: Control };
 
-/** @hime5 fu4.cache-poisoning-control.tag-push-guard Expression that is true exactly for a tag push, recognized as a tag check in a cache toggle. */
+/** @hime5 fu4.cache-poisoning-control.tag-push-guard */
 const TAG_PUSH_GUARD: Expr = Result.getOrThrow(
   parseExpression("github.event_name == 'push' && github.ref_type == 'tag'"),
 ).expr;
 
-/** @hime5 fu4.cache-poisoning-control.tag-control Control meaning the toggle is true only on tag pushes. */
+/** @hime5 fu4.cache-poisoning-control.tag-control */
 const TAG = { type: "tag" } as const;
 
-/** @hime5 fu4.cache-poisoning-control.tag-prefix Ref prefix that marks a tag in a startsWith check on github.ref. */
+/** @hime5 fu4.cache-poisoning-control.tag-prefix */
 const TAG_PREFIX = "refs/tags/";
 
-/** @hime5 fu4.cache-poisoning-control.startswith-args Arity of startsWith in a tag check. */
+/** @hime5 fu4.cache-poisoning-control.startswith-args */
 const STARTSWITH_ARGS = 2;
 
 const isRef = matchesPattern("github.ref");

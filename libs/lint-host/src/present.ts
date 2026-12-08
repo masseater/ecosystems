@@ -1,6 +1,6 @@
 import { Function as Fn, Option } from "effect";
 
-/** @hime5 lint-host.present.data-first-arity Argument count that marks a call of a dual function as data first. */
+/** @hime5 lint-host.present.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
 export const present: {

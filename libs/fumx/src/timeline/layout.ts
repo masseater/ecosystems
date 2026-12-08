@@ -6,22 +6,22 @@ import { TICKS_PER_WHOLE, fractionOf } from "#/ticks.ts";
 import type { Meter, TempoChange, Text, Timeline } from "./events.ts";
 import { bpmOf, microsecondsOf } from "./tempo-units.ts";
 
-/** @hime5 fumx.layout.none Zero, used as the start of the first bar and the fewest decimals tried for a tempo. */
+/** @hime5 fumx.layout.none */
 const NONE = 0;
 
-/** @hime5 fumx.layout.next Step to the following tempo point within a bar. */
+/** @hime5 fumx.layout.next */
 const NEXT = 1;
 
-/** @hime5 fumx.layout.quarter Beat count and beat unit of the default 4/4 meter. */
+/** @hime5 fumx.layout.quarter */
 const QUARTER = 4;
 
-/** @hime5 fumx.layout.default-meter Meter assumed before the song sets one, 4/4 as in standard MIDI. */
+/** @hime5 fumx.layout.default-meter */
 const DEFAULT_METER = { numerator: QUARTER, denominator: QUARTER };
 
-/** @hime5 fumx.layout.default-microseconds Tempo assumed before the song sets one, 120 bpm as in standard MIDI. */
+/** @hime5 fumx.layout.default-microseconds */
 const DEFAULT_MICROSECONDS = 500_000;
 
-/** @hime5 fumx.layout.max-decimals Most decimals tried when writing a tempo as the shortest bpm that converts back to the same MIDI value. */
+/** @hime5 fumx.layout.max-decimals */
 const MAX_DECIMALS = 9;
 
 export interface LaidTempo {

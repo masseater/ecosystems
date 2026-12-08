@@ -39,7 +39,7 @@ export interface ActionMetadata {
   readonly branding: Branding;
 }
 
-/** @hime5 fu4.action-types.empty-runs Runs section with nothing set, the starting point for metadata decoded from a file or taken from the popular actions list. */
+/** @hime5 fu4.action-types.empty-runs */
 export const EMPTY_RUNS: ActionRuns = {
   using: "",
   main: "",
@@ -56,7 +56,7 @@ export const EMPTY_RUNS: ActionRuns = {
   env: false,
 };
 
-/** @hime5 fu4.action-types.empty-action Action metadata with nothing set, filled in by the decoders of local and popular actions. */
+/** @hime5 fu4.action-types.empty-action */
 export const EMPTY_ACTION: ActionMetadata = {
   name: "",
   description: "",

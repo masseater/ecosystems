@@ -16,11 +16,11 @@ interface Declared {
   readonly index: number;
 }
 
-/** @hime5 node-repo.copies.declaration Pattern of a Rust struct, enum, type alias, const or static declaration, optionally public, that captures the declared name and skips const functions. */
+/** @hime5 node-repo.copies.declaration */
 const DECLARATION =
   /^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?(?:struct|enum|type|const(?![ \t]+(?:fn|unsafe|async|extern)\b)|static)[ \t]+(?<name>[A-Za-z_]\w*)/gmu;
 
-/** @hime5 node-repo.copies.start Offset of the first character of a source text. */
+/** @hime5 node-repo.copies.start */
 const START = 0;
 
 const declaredIn = (source: string): readonly Declared[] =>

@@ -11,7 +11,7 @@ export interface Progression {
   readonly degrees: readonly string[];
 }
 
-/** @hime5 fumx.named.progressions Catalog of famous progressions, from J-pop staples to jazz and flamenco cadences, that the rule looks for in a song. */
+/** @hime5 fumx.named.progressions */
 export const PROGRESSIONS: readonly Progression[] = [
   { name: "丸サ進行 (Just the Two of Us)", degrees: ["IVM7", "III7", "VIm7"] },
   { name: "王道進行", degrees: ["IV", "V", "IIIm", "VIm"] },
@@ -21,10 +21,10 @@ export const PROGRESSIONS: readonly Progression[] = [
   { name: "Andalusian cadence", degrees: ["VIm", "V", "IV", "III"] },
 ];
 
-/** @hime5 fumx.named.token-start Offset where a chord token begins, used when cutting off its seventh-chord suffix. */
+/** @hime5 fumx.named.token-start */
 const START = 0;
 
-/** @hime5 fumx.named.chord-families Maps seventh-chord suffixes to the triad they extend, so a progression matches whether or not sevenths are played. */
+/** @hime5 fumx.named.chord-families */
 const FAMILIES = [
   ["M7", ""],
   ["m7b5", "dim"],
@@ -57,7 +57,7 @@ const matches =
       ),
     );
 
-/** @hime5 fumx.named.named-progression-rule Lint rule that reports where each well-known progression starts in a song, as information for the writer. */
+/** @hime5 fumx.named.named-progression-rule */
 export const namedProgression: Rule = defineRule({
   meta: { description: "Names the well-known chord progressions a song uses" },
   check: (context) => {

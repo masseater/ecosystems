@@ -1,18 +1,18 @@
 import { Array as Arr, Option, pipe } from "effect";
 
-/** @hime5 fu4.shell-flow-scope.status-by-name Whether a shell variable is known safe on every path, possibly attacker-controlled, or never set, keyed by themselves so code names a status rather than spelling it. */
+/** @hime5 fu4.shell-flow-scope.status-by-name */
 export const STATUS = { clean: "clean", dirty: "dirty", empty: "empty" } as const;
 
 export type Status = (typeof STATUS)[keyof typeof STATUS];
 
-/** @hime5 fu4.shell-flow-scope.empty-status Starting point when combining statuses, which leaves the first real status unchanged. */
+/** @hime5 fu4.shell-flow-scope.empty-status */
 const EMPTY_STATUS = STATUS.empty;
 
 export interface Scope {
   readonly statuses: ReadonlyMap<string, Status>;
 }
 
-/** @hime5 fu4.shell-flow-scope.clean-variables Shell special and builtin variables whose values cannot carry injected text. */
+/** @hime5 fu4.shell-flow-scope.clean-variables */
 const CLEAN_VARIABLES: readonly string[] = [
   "-",
   "$",
@@ -47,7 +47,7 @@ const CLEAN_VARIABLES: readonly string[] = [
   "FLAGS_TRUE",
 ];
 
-/** @hime5 fu4.shell-flow-scope.empty-scope Variable states where nothing is known, used when a path cannot be reached. */
+/** @hime5 fu4.shell-flow-scope.empty-scope */
 export const EMPTY_SCOPE: Scope = { statuses: new Map() };
 
 export const initialScope = (): Scope => ({

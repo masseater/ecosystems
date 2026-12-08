@@ -6,19 +6,19 @@ import { fieldOf } from "#/presets/syntax/index.ts";
 import { STATUS, appendAll, valueOf } from "./scope.ts";
 import type { Scope, Status } from "./scope.ts";
 
-/** @hime5 fu4.values.spaceful Characters that make an unquoted value split into words or glob. */
+/** @hime5 fu4.values.spaceful */
 const SPACEFUL = /[ \t\n*?[]/u;
 
-/** @hime5 fu4.values.word-escape Backslash escape in an unquoted word, removed before judging the value. */
+/** @hime5 fu4.values.word-escape */
 const WORD_ESCAPE = /\\(?<char>.)/gsu;
 
-/** @hime5 fu4.values.string-escape Backslash escapes that double quoted strings honor, removed before judging the value. */
+/** @hime5 fu4.values.string-escape */
 const STRING_ESCAPE = /\\(?<char>[$`"\\\n])/gu;
 
-/** @hime5 fu4.values.variable-name-types Node types that name a shell variable. */
+/** @hime5 fu4.values.variable-name-types */
 const NAMES = new Set(["variable_name", "special_variable_name"]);
 
-/** @hime5 fu4.values.raw-quote-length Length of the quote around a raw string. */
+/** @hime5 fu4.values.raw-quote-length */
 const QUOTE = 1;
 
 export const literalStatus = (text: string): Status => {
@@ -65,7 +65,7 @@ type Rate = (scope: Scope, node: SyntaxNode) => Status;
 const wordStatus: Rate = (_scope, node) =>
   literalStatus(Str.replaceAll(WORD_ESCAPE, "$<char>")(node.text));
 
-/** @hime5 fu4.values.raters Raters for each kind of shell value node. */
+/** @hime5 fu4.values.raters */
 const RATES: ReadonlyMap<string, Rate> = new Map<string, Rate>([
   ["word", wordStatus],
   ["number", wordStatus],
@@ -79,7 +79,7 @@ const RATES: ReadonlyMap<string, Rate> = new Map<string, Rate>([
   ["arithmetic_expansion", (): Status => STATUS.clean],
 ]);
 
-/** @hime5 fu4.values.compound-types Node types whose rating combines their parts. */
+/** @hime5 fu4.values.compound-types */
 const PARTS = new Set(["string", "concatenation"]);
 
 const rated = (scope: Scope, node: SyntaxNode): Status =>

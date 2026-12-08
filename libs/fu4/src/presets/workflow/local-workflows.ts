@@ -11,7 +11,7 @@ import { reusableOf } from "./reusable.ts";
 
 export type Found = Result.Result<ReusableMetadata, string>;
 
-/** @hime5 fu4.local-workflows.reusables Per-project cache of local reusable workflows already read, keyed by the uses spec. */
+/** @hime5 fu4.local-workflows.reusables */
 const reusables = projectCache<Option.Option<Found>>();
 
 const unreadable = (spec: string, relative: string): Found =>

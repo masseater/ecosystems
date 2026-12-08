@@ -7,13 +7,13 @@ import { TICKS_PER_WHOLE } from "#/ticks.ts";
 import { overlapOf, positionOf, soundingsOf } from "./sounding.ts";
 import type { Sounding, Span } from "./sounding.ts";
 
-/** @hime5 fumx.chords.first Step to the next beat, used to end a beat window and to drop the last merged span. */
+/** @hime5 fumx.chords.first */
 const FIRST = 1;
 
-/** @hime5 fumx.chords.held-share Fraction of a beat a note must sound to count toward that beat's chord. */
+/** @hime5 fumx.chords.held-share */
 const HELD_SHARE = 0.25;
 
-/** @hime5 fumx.chords.unknown-symbol Chord symbol shown when no chord name matches the held notes. */
+/** @hime5 fumx.chords.unknown-symbol */
 const UNKNOWN = "?";
 
 const PositionSchema = Schema.Struct({ bar: Schema.Int, offset: Schema.String });
@@ -42,10 +42,10 @@ const heldIn =
 const isHarmonic = (note: Sounding): boolean =>
   Option.exists(note.role, (role) => role === "bass" || role === "harmony");
 
-/** @hime5 fumx.chords.octave Semitones in an octave, used to tell notes of the same pitch class apart from others. */
+/** @hime5 fumx.chords.octave */
 const OCTAVE = 12;
 
-/** @hime5 fumx.chords.unison Remainder of an interval that is a whole number of octaves. */
+/** @hime5 fumx.chords.unison */
 const UNISON = 0;
 
 const samePitchClass = (left: number, right: number): boolean => (left - right) % OCTAVE === UNISON;

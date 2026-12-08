@@ -2,28 +2,28 @@ import { Option, String as Str } from "effect";
 
 import { quote } from "#/presets/text/index.ts";
 
-/** @hime5 fu4.int-literal.int32-min Smallest integer literal a workflow expression accepts. */
+/** @hime5 fu4.int-literal.int32-min */
 const INT32_MIN = BigInt("-2147483648");
 
-/** @hime5 fu4.int-literal.int32-max Largest integer literal a workflow expression accepts. */
+/** @hime5 fu4.int-literal.int32-max */
 const INT32_MAX = 2_147_483_647n;
 
-/** @hime5 fu4.int-literal.hex Hexadecimal literal syntax. */
+/** @hime5 fu4.int-literal.hex */
 const HEX = /^0x[\dA-Fa-f]+$/u;
 
-/** @hime5 fu4.int-literal.octal Octal literal syntax written with a leading zero. */
+/** @hime5 fu4.int-literal.octal */
 const OCTAL = /^0[0-7]+$/u;
 
-/** @hime5 fu4.int-literal.decimal Decimal literal syntax without leading zeros. */
+/** @hime5 fu4.int-literal.decimal */
 const DECIMAL = /^(?:0|[1-9]\d*)$/u;
 
-/** @hime5 fu4.int-literal.i128-max Largest magnitude parsed before a literal counts as invalid syntax rather than out of range. */
+/** @hime5 fu4.int-literal.i128-max */
 const I128_MAX = 170_141_183_460_469_231_731_687_303_715_884_105_727n;
 
-/** @hime5 fu4.int-literal.negative-sign Sign that makes a literal negative. */
+/** @hime5 fu4.int-literal.negative-sign */
 const NEGATIVE = "-";
 
-/** @hime5 fu4.int-literal.octal-prefix Prefix BigInt reads octal from, replacing the leading zero. */
+/** @hime5 fu4.int-literal.octal-prefix */
 const OCTAL_PREFIX = "0o";
 
 const magnitudeOf = (body: string): Option.Option<bigint> => {

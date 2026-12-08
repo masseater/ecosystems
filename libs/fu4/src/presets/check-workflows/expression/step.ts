@@ -12,7 +12,7 @@ import { GITHUB_SCRIPT, actionOutputsOf } from "./outputs.ts";
 import { checkEnv, checkIf } from "./sections.ts";
 import { checkBool, checkNumber, checkScript, checkString } from "./strings.ts";
 
-/** @hime5 fu4.step.with-section Path of a step's with section, named in findings about its inputs. */
+/** @hime5 fu4.step.with-section */
 const WITH = "jobs.<job_id>.steps.with";
 
 const checkAction = (env: ExprEnv, action: ExecAction): Option.Option<Text> => {

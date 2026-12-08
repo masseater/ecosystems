@@ -14,7 +14,7 @@ import {
 } from "./evaluation.ts";
 import { formatTemplate } from "./format.ts";
 
-/** @hime5 fu4.expression-tree-call.function-names Built-in functions that GitHub Actions expressions accept, in lower case because calls match without regard to case. */
+/** @hime5 fu4.expression-tree-call.function-names */
 const NAMES = new Set<string>([
   "contains",
   "startswith",
@@ -31,28 +31,28 @@ const NAMES = new Set<string>([
   "failure",
 ]);
 
-/** @hime5 fu4.expression-tree-call.no-args Argument count of the job status functions. */
+/** @hime5 fu4.expression-tree-call.no-args */
 const NO_ARGS = 0;
 
-/** @hime5 fu4.expression-tree-call.one-arg Argument count of single-argument functions and the minimum of join and hashFiles. */
+/** @hime5 fu4.expression-tree-call.one-arg */
 const ONE_ARG = 1;
 
-/** @hime5 fu4.expression-tree-call.pair Argument count of two-argument functions, and the size of each condition and value arm of case. */
+/** @hime5 fu4.expression-tree-call.pair */
 const PAIR = 2;
 
-/** @hime5 fu4.expression-tree-call.case-minimum Fewest arguments case takes: one condition, its value and a default. */
+/** @hime5 fu4.expression-tree-call.case-minimum */
 const CASE_MINIMUM = 3;
 
-/** @hime5 fu4.expression-tree-call.case-odd-remainder Remainder that a valid case argument count leaves when divided by two, because of the trailing default. */
+/** @hime5 fu4.expression-tree-call.case-odd-remainder */
 const ODD = 1;
 
-/** @hime5 fu4.expression-tree-call.case-default-arm Trailing default of case, set aside before pairing conditions with values. */
+/** @hime5 fu4.expression-tree-call.case-default-arm */
 const DEFAULT_ARM = 1;
 
 export const functionOf = (name: string): Option.Option<FunctionName> =>
   Option.liftPredicate(Str.toLowerCase(name), (each): each is FunctionName => NAMES.has(each));
 
-/** @hime5 fu4.expression-tree-call.arity Argument counts each built-in function accepts, used to report a call with a wrong number of arguments. */
+/** @hime5 fu4.expression-tree-call.arity */
 const ARITY: Readonly<Record<FunctionName, (count: number) => boolean>> = {
   contains: (count) => count === PAIR,
   startswith: (count) => count === PAIR,
@@ -139,7 +139,7 @@ const caseOf = (args: readonly Evaluation[]): Option.Option<Evaluation> => {
   return Arr.last(args);
 };
 
-/** @hime5 fu4.expression-tree-call.evaluators Constant-folding implementations of the built-in functions whose result depends only on their arguments. */
+/** @hime5 fu4.expression-tree-call.evaluators */
 const FUNCTIONS: Partial<
   Readonly<Record<FunctionName, (args: readonly Evaluation[]) => Option.Option<Evaluation>>>
 > = {

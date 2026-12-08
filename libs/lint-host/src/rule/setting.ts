@@ -11,7 +11,7 @@ export interface Setting {
   readonly options: RuleOptions;
 }
 
-/** @hime5 lint-host.setting.no-options Options of a rule configured without any. */
+/** @hime5 lint-host.setting.no-options */
 const NO_OPTIONS: RuleOptions = {};
 
 export const settingOf = (entry: RuleEntry): Setting =>

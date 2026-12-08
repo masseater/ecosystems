@@ -35,7 +35,7 @@ export interface Outline {
   readonly comments: readonly SourceComment[];
 }
 
-/** @hime5 fumx.outline.empty-outline Outline of a song whose syntax tree could not be read, holding nothing. */
+/** @hime5 fumx.outline.empty-outline */
 export const emptyOutline: Outline = {
   title: Option.none(),
   names: [],

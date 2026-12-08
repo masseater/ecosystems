@@ -6,7 +6,7 @@ import type { Amount as AmountNode, Automation as AutomationNode } from "#genera
 
 import type { From } from "./problem.ts";
 
-/** @hime5 fumx.automation.units Suffixes an automation amount may carry, each with the unit it names and how to read its value. */
+/** @hime5 fumx.automation.units */
 const UNITS = [
   { suffix: "Hz", unit: "hertz", read: hertzOf },
   { suffix: "dB", unit: "decibels", read: decibelsOf },

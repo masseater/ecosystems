@@ -16,7 +16,7 @@ export interface PseudoBigInt {
 
 export type LiteralValue = string | number | boolean | PseudoBigInt;
 
-/** @hime5 oxlint-typed-rules.compat-type.zero Bigint against which a literal is compared to find its sign. */
+/** @hime5 oxlint-typed-rules.compat-type.zero */
 const ZERO = 0n;
 
 const pseudoBigInt = (value: bigint): PseudoBigInt => ({

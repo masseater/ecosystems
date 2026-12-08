@@ -2,17 +2,17 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { formatted } from "./layout.ts";
 
-/** @hime5 agent-effect-plugins.test.layout.short Pretty-printed JSON whose short primitive arrays should collapse to one line. */
+/** @hime5 agent-effect-plugins.test.layout.short */
 const SHORT =
   '{\n  "args": [\n    "a",\n    "b"\n  ],\n  "nested": {\n    "keys": [\n      1,\n      2\n    ]\n  }\n}';
 
-/** @hime5 agent-effect-plugins.test.layout.objects Pretty-printed JSON with an array of objects that must stay expanded. */
+/** @hime5 agent-effect-plugins.test.layout.objects */
 const OBJECTS = '{\n  "hooks": [\n    {\n      "type": "command"\n    }\n  ]\n}';
 
-/** @hime5 agent-effect-plugins.test.layout.long-item String long enough that two of them on one line pass the width. */
+/** @hime5 agent-effect-plugins.test.layout.long-item */
 const LONG_ITEM = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
 
-/** @hime5 agent-effect-plugins.test.layout.long Pretty-printed JSON whose array would pass the width on one line and so stays expanded. */
+/** @hime5 agent-effect-plugins.test.layout.long */
 const LONG = `{\n  "args": [\n    "${LONG_ITEM}",\n    "${LONG_ITEM}"\n  ]\n}`;
 
 describe("formatted", () => {

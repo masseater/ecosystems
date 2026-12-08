@@ -13,10 +13,10 @@ const Count = ({
     onSome: (shown) => <span className={headingCountVariants({ variant })}>{shown}</span>,
   });
 
-/** @hime5 react-ui.heading.mark Decorative bar placed before a marked heading and hidden from screen readers. */
+/** @hime5 react-ui.heading.mark */
 const MARK = <span aria-hidden="true" className={HEADING_MARK_CLASS} data-slot="heading-mark" />;
 
-/** @hime5 react-ui.heading.marks Leading decoration each heading style shows: the bar for marked headings and nothing for ruled ones. */
+/** @hime5 react-ui.heading.marks */
 const MARKS = { marked: MARK, ruled: false } as const satisfies Record<HeadingVariant, ReactNode>;
 
 export const Heading = ({

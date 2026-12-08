@@ -9,7 +9,7 @@ import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 import { ancestors, parentOf, sameNode } from "./node.ts";
 
-/** @hime5 fu4.shell-words.numeric-parameters Special parameters that always hold numbers or flags, so word splitting cannot hurt them unquoted. */
+/** @hime5 fu4.shell-words.numeric-parameters */
 const NUMERIC = new Set(["$#", "$?", "$$", "$!", "$-"]);
 
 const isNumeric = (expansion: string): boolean =>
@@ -18,19 +18,19 @@ const isNumeric = (expansion: string): boolean =>
 const isArray = (expansion: string): boolean =>
   expansion === "$@" || Str.endsWith("[@]}")(expansion);
 
-/** @hime5 fu4.shell-words.quoted-alternative Matches an alternate-value expansion, which is commonly left unquoted on purpose to drop an empty argument. */
+/** @hime5 fu4.shell-words.quoted-alternative */
 const QUOTED_ALTERNATIVE = /^\$\{[^:+]*(?:\[[^\]]*\])?:?\+/u;
 
-/** @hime5 fu4.shell-words.assignment-like Matches a word that looks like an assignment to an expanded name. */
+/** @hime5 fu4.shell-words.assignment-like */
 const ASSIGNMENT_LIKE = /^\$\{?\w+\}?=/u;
 
-/** @hime5 fu4.shell-words.escaped-quote Backslash-escaped double quote that surrounds an expansion inside quoted backticks. */
+/** @hime5 fu4.shell-words.escaped-quote */
 const ESCAPED_QUOTE = String.raw`\"`;
 
-/** @hime5 fu4.shell-words.split-commands Commands whose substituted output is meant to be split into words. */
+/** @hime5 fu4.shell-words.split-commands */
 const SPLIT_COMMANDS = new Set(["seq", "pgrep"]);
 
-/** @hime5 fu4.shell-words.one Count of a single named child and the step to an adjacent sibling. */
+/** @hime5 fu4.shell-words.one */
 const ONE = 1;
 
 const wordOf = (node: SyntaxNode): SyntaxNode =>

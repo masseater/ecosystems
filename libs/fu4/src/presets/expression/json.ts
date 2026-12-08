@@ -16,37 +16,37 @@ interface Scanner {
 
 type Step = Option.Option<JsonError>;
 
-/** @hime5 fu4.json.ok Successful parsing outcome, carrying no error. */
+/** @hime5 fu4.json.ok */
 const OK: Step = Option.none();
 
-/** @hime5 fu4.json.next Step from one byte to the following one while scanning JSON. */
+/** @hime5 fu4.json.next */
 const NEXT = 1;
 
-/** @hime5 fu4.json.first Position the JSON scanner starts at, and the code point index read from a character. */
+/** @hime5 fu4.json.first */
 const FIRST = 0;
 
-/** @hime5 fu4.json.hex-digits Number of hexadecimal digits a \u escape in a JSON string must have. */
+/** @hime5 fu4.json.hex-digits */
 const HEX_DIGITS = 4;
 
-/** @hime5 fu4.json.control-end First code point above the control characters that a JSON string may not hold raw. */
+/** @hime5 fu4.json.control-end */
 const CONTROL_END = 0x20;
 
-/** @hime5 fu4.json.spaces Whitespace characters JSON allows between tokens. */
+/** @hime5 fu4.json.spaces */
 const SPACES = new Set([" ", "\t", "\r", "\n"]);
 
-/** @hime5 fu4.json.escapes Characters that may follow a backslash in a JSON string besides u. */
+/** @hime5 fu4.json.escapes */
 const ESCAPES = new Set(["b", "f", "n", "r", "t", "\\", "/", '"']);
 
-/** @hime5 fu4.json.digit Matches one decimal digit of a JSON number. */
+/** @hime5 fu4.json.digit */
 const DIGIT = /^\d$/u;
 
-/** @hime5 fu4.json.hex Matches one hexadecimal digit of a \u escape. */
+/** @hime5 fu4.json.hex */
 const HEX = /^[\dA-Fa-f]$/u;
 
-/** @hime5 fu4.json.number-start Matches a character that can begin a JSON number: a minus sign or a digit. */
+/** @hime5 fu4.json.number-start */
 const NUMBER_START = /^[-\d]$/u;
 
-/** @hime5 fu4.json.nonzero Matches a digit that may lead the integer part of a JSON number without being a lone zero. */
+/** @hime5 fu4.json.nonzero */
 const NONZERO = /^[1-9]$/u;
 
 const at = (scan: Scanner, char: string): boolean =>
@@ -261,7 +261,7 @@ const objectAfter = (scan: Scanner): Option.Option<Step> =>
     }),
   );
 
-/** @hime5 fu4.json.starts Parser to use for a JSON value by its first character, apart from numbers. */
+/** @hime5 fu4.json.starts */
 const STARTS: ReadonlyMap<string, (value: Value) => Value> = new Map<
   string,
   (value: Value) => Value

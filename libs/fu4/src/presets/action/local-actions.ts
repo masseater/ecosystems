@@ -18,16 +18,16 @@ export interface LocalAction {
 
 export type Loaded = Option.Option<Result.Result<LocalAction, string>>;
 
-/** @hime5 fu4.local-actions.metadata-files Metadata file names GitHub looks for in an action directory, in order. */
+/** @hime5 fu4.local-actions.metadata-files */
 const FILES: readonly string[] = ["action.yaml", "action.yml"];
 
-/** @hime5 fu4.local-actions.parent-segment Path segment that goes up one directory. */
+/** @hime5 fu4.local-actions.parent-segment */
 const PARENT = "..";
 
-/** @hime5 fu4.local-actions.skipped-segments Path segments that do not change the directory and are dropped when normalizing. */
+/** @hime5 fu4.local-actions.skipped-segments */
 const SKIPPED: readonly string[] = ["", "."];
 
-/** @hime5 fu4.local-actions.cache Local actions already loaded in each project, so each action.yml is parsed once per run. */
+/** @hime5 fu4.local-actions.cache */
 const actions = projectCache<Option.Option<LocalAction>>();
 
 export const cleanJoin = (relative: string): string => {

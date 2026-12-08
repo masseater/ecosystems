@@ -3,7 +3,7 @@ import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
-/** @hime5 veltrion.vite-config.cargo-inputs Rust source files whose changes invalidate the cached cargo and native build tasks. */
+/** @hime5 veltrion.vite-config.cargo-inputs */
 const inputs = await cargoInputs({ directory: import.meta.dirname });
 
 export default defineConfig({

@@ -8,28 +8,28 @@ import { renderDocs } from "./liquid.ts";
 import { codeAt, parseMarkdown } from "./markdown.ts";
 import { CONTEXTS, RUNNER_GITHUB_CONTEXT } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.contexts.path-separator Character separating the segments of a context property path. */
+/** @hime5 fu4.generate-data.contexts.path-separator */
 const SEPARATOR = ".";
 
-/** @hime5 fu4.generate-data.contexts.path-column Position of the property path column in a contexts docs table. */
+/** @hime5 fu4.generate-data.contexts.path-column */
 const PATH_COLUMN = 0;
 
-/** @hime5 fu4.generate-data.contexts.type-column Position of the value type column in a contexts docs table and in a row. */
+/** @hime5 fu4.generate-data.contexts.type-column */
 const TYPE_COLUMN = 1;
 
-/** @hime5 fu4.generate-data.contexts.single-segment Path length of a bare context name, which describes the whole context rather than a property. */
+/** @hime5 fu4.generate-data.contexts.single-segment */
 const SINGLE = 1;
 
-/** @hime5 fu4.generate-data.contexts.github-context Name of the github context, under which the runner allowlist adds properties. */
+/** @hime5 fu4.generate-data.contexts.github-context */
 const GITHUB = "github";
 
-/** @hime5 fu4.generate-data.contexts.string-type Value type given to github context properties taken from the runner source. */
+/** @hime5 fu4.generate-data.contexts.string-type */
 const STRING = "string";
 
-/** @hime5 fu4.generate-data.contexts.allowlist Matches the github context allowlist in the runner source and captures its body. */
+/** @hime5 fu4.generate-data.contexts.allowlist */
 const ALLOWLIST = /_contextEnvAllowlist[^{]*\{(?<body>[^}]*)\}/u;
 
-/** @hime5 fu4.generate-data.contexts.quoted-name Matches each quoted property name in the runner allowlist body. */
+/** @hime5 fu4.generate-data.contexts.quoted-name */
 const QUOTED = /"(?<name>[^"]+)"/gu;
 
 export interface ContextTree {
@@ -43,10 +43,10 @@ const splitPath = Str.split(SEPARATOR);
 const rowOf = (row: TableRow): Option.Option<Row> =>
   Option.all([pipe(codeAt(PATH_COLUMN)(row), Option.map(splitPath)), codeAt(TYPE_COLUMN)(row)]);
 
-/** @hime5 fu4.generate-data.contexts.type-name Matches a plain lowercase type name, so rows with compound or descriptive types are left out. */
+/** @hime5 fu4.generate-data.contexts.type-name */
 const TYPE_NAME = /^[a-z]+$/u;
 
-/** @hime5 fu4.generate-data.contexts.next-step Count of segments or rows to step past, such as a table's header row or a path's first segment. */
+/** @hime5 fu4.generate-data.contexts.next-step */
 const NEXT = 1;
 
 const treeOf = (rows: readonly Row[]): ContextTree =>
@@ -93,7 +93,7 @@ const runnerRows = (source: string): readonly Row[] =>
     Arr.map((name): Row => [[GITHUB, name], STRING]),
   );
 
-/** @hime5 fu4.generate-data.contexts.contexts Generates the expression context tree from the GitHub docs and the runner source. @internal */
+/** @hime5 fu4.generate-data.contexts.contexts @internal */
 export const contexts: Effect.Effect<ContextTree, GenerateDataError, HttpClient.HttpClient> =
   Effect.gen(function* contexts() {
     const [docs, runner] = yield* Effect.all(

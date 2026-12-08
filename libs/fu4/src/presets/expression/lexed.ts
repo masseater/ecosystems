@@ -19,17 +19,17 @@ export interface Unexpected {
   readonly expected: string;
 }
 
-/** @hime5 fu4.lexed.punctuation Characters the expression lexer expects after an operator start, quoted for error messages. */
+/** @hime5 fu4.lexed.punctuation */
 export const PUNCT =
   "''', '}', '(', ')', '[', ']', '.', '!', '<', '>', '=', '&', '|', '*', ',', ' '";
 
-/** @hime5 fu4.lexed.digits Digit range quoted for error messages about numbers. */
+/** @hime5 fu4.lexed.digits */
 export const DIGITS = "'0'..'9'";
 
-/** @hime5 fu4.lexed.double-quote Character people mistake for a string delimiter in workflow expressions. */
+/** @hime5 fu4.lexed.double-quote */
 const DOUBLE_QUOTE = '"';
 
-/** @hime5 fu4.lexed.double-quote-note Hint added when a double quote appears, telling that only single quotes delimit strings. */
+/** @hime5 fu4.lexed.double-quote-note */
 const DOUBLE_QUOTE_NOTE =
   ". do you mean string literals? only single quotes are available for string delimiter";
 

@@ -32,7 +32,7 @@ const missingRules = (
     Arr.filter((key) => !Arr.contains(ruleIds, Str.replace(`${pluginName}/`, "")(key))),
   );
 
-/** @hime5 oxlint-typed-rules.test.upstream-plugin.names-configured-rules Checks that the wrapped TanStack configs prefix rule ids with the plugin name. */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.names-configured-rules */
 const namesConfiguredRulesAfterThePlugin = Effect.sync(() => {
   deepStrictEqual(
     Arr.contains(
@@ -52,7 +52,7 @@ const namesConfiguredRulesAfterThePlugin = Effect.sync(() => {
   );
 });
 
-/** @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-drizzle-configs Checks that the Drizzle recommended config keeps its two where-clause rules. */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-drizzle-configs */
 const keepsDrizzleConfigs = Effect.sync(() => {
   deepStrictEqual(drizzle.configs.recommended, {
     rules: {
@@ -62,7 +62,7 @@ const keepsDrizzleConfigs = Effect.sync(() => {
   });
 });
 
-/** @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-remotion-rules Checks that the Remotion wrapper keeps the upstream name, recommended rules and rule ids. */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.keeps-remotion-rules */
 const keepsRemotionRuleIdsAndConfigs = Effect.sync(() => {
   deepStrictEqual(
     [remotion.meta.name, remotion.configs.recommended.rules, Record.keys(remotion.rules)],
@@ -70,7 +70,7 @@ const keepsRemotionRuleIdsAndConfigs = Effect.sync(() => {
   );
 });
 
-/** @hime5 oxlint-typed-rules.test.upstream-plugin.indexes-known-configs Checks that known config names index to defined rules without an undefined check. */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.indexes-known-configs */
 const indexesKnownConfigsWithoutUndefined = Effect.sync(() => {
   const reactRules: Readonly<Record<string, unknown>> | undefined =
     eslintReact.configs["strict-typescript"].rules;
@@ -84,7 +84,7 @@ const indexesKnownConfigsWithoutUndefined = Effect.sync(() => {
   );
 });
 
-/** @hime5 oxlint-typed-rules.test.upstream-plugin.configures-existing-rules Checks that no wrapped plugin's config turns on a rule the plugin lacks. */
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.configures-existing-rules */
 const configuresOnlyExistingRules = Effect.sync(() => {
   deepStrictEqual(
     [

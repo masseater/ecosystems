@@ -2,10 +2,10 @@ import { Array as Arr, Option } from "effect";
 
 import type { Span } from "./parser.ts";
 
-/** @hime5 injection-bisect.parts.one-sentence Width of a part that holds a single sentence, where bisection stops. */
+/** @hime5 injection-bisect.parts.one-sentence */
 const ONE_SENTENCE = 1;
 
-/** @hime5 injection-bisect.parts.first-offset Offset used when a range has no sentence to take a location from. */
+/** @hime5 injection-bisect.parts.first-offset */
 const FIRST = 0;
 
 export interface Part {

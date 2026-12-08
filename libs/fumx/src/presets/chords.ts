@@ -1,7 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 import { Chord } from "tonal";
 
-/** @hime5 fumx.chords.common-qualities Chord qualities found in everyday pop harmony, so voicings outside them can be treated as clashes. */
+/** @hime5 fumx.chords.common-qualities */
 const COMMON = [
   "M",
   "m",
@@ -28,7 +28,7 @@ const COMMON = [
   "5",
 ];
 
-/** @hime5 fumx.chords.dyad Fewest distinct pitch classes needed to judge a chord; fewer than that always pass. */
+/** @hime5 fumx.chords.dyad */
 const DYAD = 2;
 
 const isCommonName = (name: string): boolean =>

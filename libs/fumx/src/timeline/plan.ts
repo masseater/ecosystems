@@ -8,16 +8,16 @@ import { groupsOf, isDrumPart, linesOf } from "./groups.ts";
 import type { Line } from "./groups.ts";
 import { nameFrom, uniqueAmong } from "./names.ts";
 
-/** @hime5 fumx.plan.none Zero, used as the tick of a drum part's program and the neutral level and pan. */
+/** @hime5 fumx.plan.none */
 const NONE = 0;
 
-/** @hime5 fumx.plan.next Offset from a zero-based index to the next item or to a one-based number shown to people. */
+/** @hime5 fumx.plan.next */
 const NEXT = 1;
 
-/** @hime5 fumx.plan.shared Most parts that may carry the same name before their names get a channel number added. */
+/** @hime5 fumx.plan.shared */
 const SHARED = 1;
 
-/** @hime5 fumx.plan.default-program General MIDI program a part without a program change plays, the acoustic grand piano. */
+/** @hime5 fumx.plan.default-program */
 const DEFAULT_PROGRAM = 0;
 
 export type Source =
@@ -186,7 +186,7 @@ interface Naming {
   readonly mixes: Timeline["mix"]["tracks"];
 }
 
-/** @hime5 fumx.plan.unmixed Mixer settings for a track that has none in the source: unity level, centered, unmuted, no sends or automation. */
+/** @hime5 fumx.plan.unmixed */
 const UNMIXED: TrackMix = {
   level: { decibels: NONE, pan: NONE, muted: false },
   sends: [],
@@ -195,7 +195,7 @@ const UNMIXED: TrackMix = {
 
 type Reducer<State, Item> = (state: State, item: Item) => State;
 
-/** @hime5 fumx.plan.no-parts Planned parts before the first part is planned. */
+/** @hime5 fumx.plan.no-parts */
 const NO_PARTS: readonly PlannedPart[] = [];
 
 const nextPart: From<Naming, Reducer<readonly PlannedPart[], Part>> =

@@ -23,25 +23,25 @@ import {
 } from "./decode.ts";
 import type { Decoder, Fields } from "./decode.ts";
 
-/** @hime5 fu4.common.open Opening delimiter of a GitHub Actions expression. */
+/** @hime5 fu4.common.open */
 const OPEN = "${{";
 
-/** @hime5 fu4.common.close Closing delimiter of a GitHub Actions expression. */
+/** @hime5 fu4.common.close */
 const CLOSE = "}}";
 
-/** @hime5 fu4.common.slug-parts Path components at which an action reference has a subpath after owner and repo. */
+/** @hime5 fu4.common.slug-parts */
 const SLUG_PARTS = 3;
 
-/** @hime5 fu4.common.owner-repo Path components taken by the owner and repo of an action reference. */
+/** @hime5 fu4.common.owner-repo */
 const OWNER_REPO = 2;
 
-/** @hime5 fu4.common.next Step past the at sign to the git ref of an action reference. */
+/** @hime5 fu4.common.next */
 const NEXT = 1;
 
-/** @hime5 fu4.common.falsy Number an if condition treats as false, also used as the start offset of slices. */
+/** @hime5 fu4.common.falsy */
 const FALSY = 0;
 
-/** @hime5 fu4.common.docker Scheme prefix of a uses reference to a container image. */
+/** @hime5 fu4.common.docker */
 const DOCKER = "docker://";
 
 const PERMISSION_LEVELS = record(literal(["read", "write", "none"]));
@@ -93,7 +93,7 @@ export const permissions: Decoder<Permissions> = untagged<Permissions>(
   })),
 );
 
-/** @hime5 fu4.common.default-permissions Permissions a workflow or job gets when it sets none. */
+/** @hime5 fu4.common.default-permissions */
 export const DEFAULT_PERMISSIONS: Permissions = { type: "base", base: "default" };
 
 const isRegistry = (registry: string): boolean =>

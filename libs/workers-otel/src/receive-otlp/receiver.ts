@@ -16,7 +16,7 @@ export interface Receiver {
   readonly clear: Effect.Effect<void>;
 }
 
-/** @hime5 workers-otel.receiver.nothing-received Empty record of received exports a receiver starts from and returns to when cleared. */
+/** @hime5 workers-otel.receiver.nothing-received */
 const NOTHING_RECEIVED: Requests = { traces: [], logs: [], metrics: [] };
 
 export const startReceiver = (

@@ -15,7 +15,7 @@ export interface Parsed {
 
 type Level = (stream: Stream) => Option.Option<Expr>;
 
-/** @hime5 fu4.expression-parser.compare Comparison operator tokens of the GitHub Actions expression language mapped to their syntax tree operators. */
+/** @hime5 fu4.expression-parser.compare */
 const COMPARE: Readonly<Record<string, CompareOp>> = {
   "<": "<",
   "<=": "<=",
@@ -25,11 +25,11 @@ const COMPARE: Readonly<Record<string, CompareOp>> = {
   "!=": "!=",
 };
 
-/** @hime5 fu4.expression-parser.deref-place Description of the construct being parsed, used in the error for a bad token after a dot. */
+/** @hime5 fu4.expression-parser.deref-place */
 const DEREF_PLACE =
   "object property dereference like 'a.b' or array element dereference like 'a.*'";
 
-/** @hime5 fu4.expression-parser.deref-expected Tokens allowed after a dot: a property name or the * filter. */
+/** @hime5 fu4.expression-parser.deref-expected */
 const DEREF_EXPECTED: readonly TokenKind[] = ["IDENT", "*"];
 
 const parseDeref = (stream: Stream, receiver: Expr): Option.Option<Expr> => {

@@ -7,13 +7,13 @@ import type { LintError } from "#/errors.ts";
 
 import { lintText } from "./run-lint.ts";
 
-/** @hime5 fumx.test.lint.high MIDI note C5, the default highest pitch the test range rule allows. */
+/** @hime5 fumx.test.lint.high */
 const HIGH = 72;
 
-/** @hime5 fumx.test.lint.low MIDI note C3, the lowest pitch the test range rule allows. */
+/** @hime5 fumx.test.lint.low */
 const LOW = 48;
 
-/** @hime5 fumx.test.lint.path Path the linted test songs are reported under. */
+/** @hime5 fumx.test.lint.path */
 export const PATH = "/song.fumx";
 
 const maxOf = (options: Readonly<Record<string, unknown>>): number =>
@@ -23,7 +23,7 @@ const maxOf = (options: Readonly<Record<string, unknown>>): number =>
     Option.getOrElse(() => HIGH),
   );
 
-/** @hime5 fumx.test.lint.too-high Test rule that reports notes above the allowed maximum pitch, with a fix hint. */
+/** @hime5 fumx.test.lint.too-high */
 const tooHigh: Rule = defineRule({
   meta: { description: "Notes stay at or below C5 unless max says otherwise" },
   check: (context) => {
@@ -40,7 +40,7 @@ const tooHigh: Rule = defineRule({
   },
 });
 
-/** @hime5 fumx.test.lint.too-low Test rule that reports notes below C3. */
+/** @hime5 fumx.test.lint.too-low */
 const tooLow: Rule = defineRule({
   meta: { description: "Notes stay at or above C3" },
   check: (context) => {
@@ -56,7 +56,7 @@ const tooLow: Rule = defineRule({
   },
 });
 
-/** @hime5 fumx.test.lint.bars Test rule that reports the bar count, to check rules can read the song structure. */
+/** @hime5 fumx.test.lint.bars */
 const bars: Rule = defineRule({
   meta: { description: "Reports the number of bars on the first line" },
   check: (context) => {
@@ -64,7 +64,7 @@ const bars: Rule = defineRule({
   },
 });
 
-/** @hime5 fumx.test.lint.broken Test rule that throws, to check that a failing rule is reported as an error. */
+/** @hime5 fumx.test.lint.broken */
 const broken: Rule = defineRule({
   meta: { description: "Throws" },
   check: () => {
@@ -72,13 +72,13 @@ const broken: Rule = defineRule({
   },
 });
 
-/** @hime5 fumx.test.lint.range Test plugin holding the pitch range rules. */
+/** @hime5 fumx.test.lint.range */
 export const range = definePlugin({ rules: { "too-high": tooHigh, "too-low": tooLow } });
 
-/** @hime5 fumx.test.lint.extra Test plugin holding the bar count and throwing rules. */
+/** @hime5 fumx.test.lint.extra */
 export const extra = definePlugin({ rules: { bars, broken } });
 
-/** @hime5 fumx.test.lint.config Lint config that enables both range rules as warnings. */
+/** @hime5 fumx.test.lint.config */
 export const CONFIG: LintConfig = {
   plugins: { range },
   rules: { "range/too-high": "warn", "range/too-low": "warn" },

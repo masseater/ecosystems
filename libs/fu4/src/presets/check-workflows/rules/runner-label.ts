@@ -19,10 +19,10 @@ import type { Job, Matrix } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.runner-label.config-name Where users declare custom self-hosted runner labels, named in the unknown label message. */
+/** @hime5 fu4.runner-label.config-name */
 const CONFIG_NAME = "the fu4 section of vite.config.ts";
 
-/** @hime5 fu4.runner-label.single Label count of a runs-on with one label, which is only verified and never checked for conflicts. */
+/** @hime5 fu4.runner-label.single */
 const SINGLE = 1;
 
 interface Seen {
@@ -181,7 +181,7 @@ const checkJob =
     }
   };
 
-/** @hime5 fu4.check-runner-label.rule Actionlint check that reports runs-on labels no runner provides and labels that cannot run together. */
+/** @hime5 fu4.check-runner-label.rule */
 export const runnerLabel = workflowRule({
   description: "Reports runs-on labels that no runner provides and labels that cannot run together",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-runner-labels",

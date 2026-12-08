@@ -3,13 +3,13 @@ import { Array as Arr, Match, Option, Order, String as Str, pipe } from "effect"
 import type { Parser, Span } from "./parser.ts";
 import { DEFAULT_PARSERS } from "./parsers.ts";
 
-/** @hime5 injection-bisect.segment.first-offset Offset where a document or a match starts. */
+/** @hime5 injection-bisect.segment.first-offset */
 const FIRST = 0;
 
-/** @hime5 injection-bisect.segment.auto-format Format value asking to detect the format of a document from its content. */
+/** @hime5 injection-bisect.segment.auto-format */
 export const AUTO = "auto";
 
-/** @hime5 injection-bisect.segment.sentence Matches one sentence of prose in English or Japanese, ending at a terminator or a paragraph or list break. */
+/** @hime5 injection-bisect.segment.sentence */
 const SENTENCE =
   /(?:[^\n。．！？.!?]|[.!?](?!\s|$)|(?<![>\n])\n(?![^\S\n]*(?:\n|[-*#<>|]|\d+[.)]|$)))+[。．！？.!?]*[^\S\n]*\n*/gu;
 
@@ -26,7 +26,7 @@ const proseSentencesOf = (text: string): readonly Span[] =>
     Arr.flatMap((match) => spanOf(match[FIRST], match.index ?? FIRST)),
   );
 
-/** @hime5 injection-bisect.segment.plain-parser Fallback reader treating the whole text as prose, used when no format is detected. */
+/** @hime5 injection-bisect.segment.plain-parser */
 export const plainParser: Parser = {
   format: "plain",
   extensions: [".txt", ".text", ".log", ".tex", ".rst", ".adoc", ".org", ".textile"],

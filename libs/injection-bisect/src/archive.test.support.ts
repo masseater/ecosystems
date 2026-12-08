@@ -5,10 +5,10 @@ import type { AsyncZippable } from "fflate";
 
 export type Files = Readonly<Record<string, string | Uint8Array>>;
 
-/** @hime5 injection-bisect.test.archive.stored Zip compression level that leaves an entry uncompressed, as EPUB requires for its mimetype file. */
+/** @hime5 injection-bisect.test.archive.stored */
 const STORED = 0;
 
-/** @hime5 injection-bisect.test.archive.mimetype Entry name of the EPUB media type file that must be stored uncompressed. */
+/** @hime5 injection-bisect.test.archive.mimetype */
 const MIMETYPE = "mimetype";
 
 const bytesOf = (content: string | Uint8Array): Uint8Array => {

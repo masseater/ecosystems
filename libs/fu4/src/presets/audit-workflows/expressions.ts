@@ -8,25 +8,25 @@ import { offsetInsideComment, queryPretty } from "#/presets/yamlpath/index.ts";
 
 import { displayEnv } from "./common.ts";
 
-/** @hime5 fu4.expressions.open-fence Opening fence of a GitHub Actions expression. */
+/** @hime5 fu4.expressions.open-fence */
 const OPEN = "${{";
 
-/** @hime5 fu4.expressions.close-fence Closing fence of a GitHub Actions expression. */
+/** @hime5 fu4.expressions.close-fence */
 const CLOSE = "}}";
 
-/** @hime5 fu4.expressions.string-quote Quote that starts and ends a string literal in an expression, inside which braces do not close the fence. */
+/** @hime5 fu4.expressions.string-quote */
 const QUOTE = "'";
 
-/** @hime5 fu4.expressions.closing-brace Character that, doubled outside a string, ends an expression fence. */
+/** @hime5 fu4.expressions.closing-brace */
 const BRACE = "}";
 
-/** @hime5 fu4.expressions.scan-start Offset where scanning a text for fenced expressions begins. */
+/** @hime5 fu4.expressions.scan-start */
 const START = 0;
 
-/** @hime5 fu4.expressions.scan-step Step from one character to the following one while scanning. */
+/** @hime5 fu4.expressions.scan-step */
 const NEXT = 1;
 
-/** @hime5 fu4.expressions.static-flag-index Position in a default environment variable entry of the flag saying whether its value is fixed by the runner. */
+/** @hime5 fu4.expressions.static-flag-index */
 const STATIC_FLAG = 2;
 
 export interface Extracted {
@@ -147,7 +147,7 @@ export const fencedInRoute =
   (route: Route): readonly FencedAt[] =>
     fencedInFeature(document, Result.getOrThrow(queryPretty(document)(route)))(START);
 
-/** @hime5 fu4.expressions.default-environment-variables Variables the runner sets for every job, with the context that mirrors each and whether its value is fixed rather than controlled by the triggering event. */
+/** @hime5 fu4.expressions.default-environment-variables */
 export const DEFAULT_ENVIRONMENT_VARIABLES: readonly (readonly [
   string,
   Option.Option<string>,

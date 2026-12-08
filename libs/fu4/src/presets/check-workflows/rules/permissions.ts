@@ -6,10 +6,10 @@ import { quote, quotes, sortedQuotes } from "#/presets/text/index.ts";
 import scopes from "#/presets/upstream/permissions.json" with { type: "json" };
 import type { Permissions } from "#/presets/workflow/index.ts";
 
-/** @hime5 fu4.check-permissions.scopes Permission scopes GitHub knows, each with the access levels it accepts, read from the upstream data. */
+/** @hime5 fu4.check-permissions.scopes */
 const SCOPES: Readonly<Record<string, readonly string[]>> = scopes;
 
-/** @hime5 fu4.check-permissions.all Values that set the same permission for every scope at once. */
+/** @hime5 fu4.check-permissions.all */
 const ALL = new Set(["write-all", "read-all"]);
 
 const checkScopes = (fail: Fail, permissions: Permissions): void => {
@@ -45,7 +45,7 @@ const check =
     }
   };
 
-/** @hime5 fu4.check-permissions.rule Actionlint check that reports unknown permission scopes and invalid permission values. */
+/** @hime5 fu4.check-permissions.rule */
 export const permissions = workflowRule({
   description: "Reports unknown permission scopes and invalid permission values",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#permissions",

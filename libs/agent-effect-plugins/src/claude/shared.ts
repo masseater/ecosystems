@@ -2,7 +2,7 @@ import { Schema } from "effect";
 
 import type { Decodes, SdkBackgroundTaskSummary, SdkSessionCronSummary } from "./decodes.ts";
 
-/** @hime5 agent-effect-plugins.shared.base-fields Payload fields every hook event carries, such as the session, transcript and working directory. */
+/** @hime5 agent-effect-plugins.shared.base-fields */
 export const baseFields = {
   session_id: Schema.String,
   transcript_path: Schema.String,
@@ -42,14 +42,14 @@ const PermissionRuleValue = Schema.Struct({
   ruleContent: Schema.optionalKey(Schema.String),
 });
 
-/** @hime5 agent-effect-plugins.shared.rules-fields Fields of a permission change that adds, replaces or removes rules. */
+/** @hime5 agent-effect-plugins.shared.rules-fields */
 const rulesFields = {
   rules: Schema.Array(PermissionRuleValue),
   behavior: PermissionBehavior,
   destination: PermissionUpdateDestination,
 };
 
-/** @hime5 agent-effect-plugins.shared.directories-fields Fields of a permission change that adds or removes working directories. */
+/** @hime5 agent-effect-plugins.shared.directories-fields */
 const directoriesFields = {
   directories: Schema.Array(Schema.String),
   destination: PermissionUpdateDestination,

@@ -24,30 +24,30 @@ import {
 } from "./actionlint-harness.test.support.ts";
 import type { Outcome } from "./actionlint-harness.test.support.ts";
 
-/** @hime5 fu4.test.actionlint-conformance.services Node runtime the conformance test runs on, disposed after the tests. */
+/** @hime5 fu4.test.actionlint-conformance.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.actionlint-conformance.skipped Fixture name fragment for actionlint cases the preset does not reproduce, left out of the comparison. */
+/** @hime5 fu4.test.actionlint-conformance.skipped */
 const SKIPPED = "pyflakes";
 
-/** @hime5 fu4.test.actionlint-conformance.workflow Matches workflow fixture files and strips their extension to get the case stem. */
+/** @hime5 fu4.test.actionlint-conformance.workflow */
 const WORKFLOW = /\.ya?ml$/u;
 
-/** @hime5 fu4.test.actionlint-conformance.groups Fixture folders of actionlint's test suite that are compared. */
+/** @hime5 fu4.test.actionlint-conformance.groups */
 const GROUPS = ["err", "examples", "ok"];
 
-/** @hime5 fu4.test.actionlint-conformance.passing Fixture folder whose workflows should produce no findings. */
+/** @hime5 fu4.test.actionlint-conformance.passing */
 const PASSING = "ok";
 
-/** @hime5 fu4.test.actionlint-conformance.shellcheck Rule and fixture name fragment for shellcheck findings, kept only where the case is about shellcheck. */
+/** @hime5 fu4.test.actionlint-conformance.shellcheck */
 const SHELLCHECK = "shellcheck";
 
-/** @hime5 fu4.test.actionlint-conformance.sequential Runs fixtures one at a time so lint runs do not overlap. */
+/** @hime5 fu4.test.actionlint-conformance.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/** @hime5 fu4.test.actionlint-conformance.here Folder of the test file, from which the fixtures and known-differences file are found. */
+/** @hime5 fu4.test.actionlint-conformance.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));

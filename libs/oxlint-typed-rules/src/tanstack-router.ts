@@ -5,7 +5,7 @@ import type { UpstreamPlugin } from "#/upstream-plugin/index.ts";
 
 export type ConfigName = "recommended" | "flat/recommended";
 
-/** @hime5 oxlint-typed-rules.tanstack-router.plugin The TanStack Router lint rules wrapped for oxlint. */
+/** @hime5 oxlint-typed-rules.tanstack-router.plugin */
 const plugin: UpstreamPlugin<ConfigName> = upstreamPlugin(
   "tanstack-router",
   tanstackRouter,

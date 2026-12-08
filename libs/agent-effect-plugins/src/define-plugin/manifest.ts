@@ -30,7 +30,7 @@ export type UserConfigOption = typeof UserConfigOptionSchema.Type;
 
 const Author = Schema.Struct({ name: Schema.String, email: OptionalString, url: OptionalString });
 
-/** @hime5 agent-effect-plugins.manifest.manifest-fields Optional plugin metadata a definition may give, shared by the definition schema and the Claude Code manifest. */
+/** @hime5 agent-effect-plugins.manifest.manifest-fields */
 const manifestFields = {
   author: Author.pipe(Schema.optionalKey),
   homepage: OptionalString,

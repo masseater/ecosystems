@@ -1,9 +1,9 @@
 import { Array as Arr, pipe } from "effect";
 
-/** @hime5 desktop-shell.keys.field-selector Elements that take keyboard input themselves, where shortcuts must not fire. */
+/** @hime5 desktop-shell.keys.field-selector */
 const FIELD = "input, textarea, select, button, [contenteditable]";
 
-/** @hime5 desktop-shell.keys.modifiers Event flags that mean a key belongs to a system shortcut or an input method. */
+/** @hime5 desktop-shell.keys.modifiers */
 const MODIFIERS = ["ctrlKey", "metaKey", "altKey", "isComposing"] as const;
 
 const inField = ({ target }: KeyboardEvent): boolean =>

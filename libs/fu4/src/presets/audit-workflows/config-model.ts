@@ -4,15 +4,15 @@ import type { UsesPattern } from "#/presets/audit-workflows/uses.ts";
 
 import type { Severity } from "./finding-model.ts";
 
-/** @hime5 fu4.config-model.uses-policies How strictly a uses clause must be pinned: anything, a ref, or a full commit hash. */
+/** @hime5 fu4.config-model.uses-policies */
 export const USES_POLICIES = ["any", "ref-pin", "hash-pin"] as const;
 
 export type UsesPolicy = (typeof USES_POLICIES)[number];
 
-/** @hime5 fu4.config-model.access-by-name Forbidden-uses modes keyed by themselves, so a config names whether it allows or denies rather than spelling it. */
+/** @hime5 fu4.config-model.access-by-name */
 export const ACCESS = { allow: "allow", deny: "deny" } as const;
 
-/** @hime5 fu4.config-model.allow-deny Whether a list of action patterns is the only ones allowed or the ones forbidden. */
+/** @hime5 fu4.config-model.allow-deny */
 export const ALLOW_DENY = [ACCESS.allow, ACCESS.deny] as const;
 
 export type AllowDeny = (typeof ALLOW_DENY)[number];

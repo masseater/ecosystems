@@ -4,7 +4,7 @@ import { ruleCases } from "#/presets/rule-cases.test.support.ts";
 
 import { popPlugin } from "./preset.ts";
 
-/** @hime5 fumx.test.breath.quarters Bar of four quarter notes sung without a rest. */
+/** @hime5 fumx.test.breath.quarters */
 const QUARTERS = "C4 1/4, D4 1/4, E4 1/4, F4 1/4";
 
 const opening = (tempo: string, track = "lead", line = QUARTERS): string =>
@@ -14,19 +14,19 @@ const bar = (track = "lead", line = QUARTERS): string => `bar {\n  ${track}: ${l
 
 const song = (...bars: readonly string[]): string => Arr.join(bars, "\n");
 
-/** @hime5 fumx.test.breath.fast-opening Opening bar at 120 bpm, where four bars last eight seconds. */
+/** @hime5 fumx.test.breath.fast-opening */
 const FAST = opening("120bpm");
 
-/** @hime5 fumx.test.breath.slow-opening Opening bar at 60 bpm, where each bar lasts four seconds. */
+/** @hime5 fumx.test.breath.slow-opening */
 const SLOW = opening("60bpm");
 
-/** @hime5 fumx.test.breath.next-bar Following bar of unbroken quarter notes on the lead track. */
+/** @hime5 fumx.test.breath.next-bar */
 const NEXT = bar();
 
-/** @hime5 fumx.test.breath.held-note Whole note held through a bar. */
+/** @hime5 fumx.test.breath.held-note */
 const HELD = "C4 1/1";
 
-/** @hime5 fumx.test.breath.tied-note Whole note tied into the next bar, to check a long note spanning bars counts as one breath. */
+/** @hime5 fumx.test.breath.tied-note */
 const TIED = "C4 1/1 tie";
 
 ruleCases({

@@ -13,10 +13,10 @@ import { REACHABLE_FILE, reachabilityOf } from "./reachability.ts";
 import { AGENT } from "./transport.ts";
 import type { Exchange, Reply, Transport } from "./transport.ts";
 
-/** @hime5 fu4.platform.retries Times a failed GitHub request is retried before giving up. */
+/** @hime5 fu4.platform.retries */
 const RETRIES = 3;
 
-/** @hime5 fu4.platform.runtime Runtime that supplies the HTTP client and Node services to the GitHub client. */
+/** @hime5 fu4.platform.runtime */
 const platform = ManagedRuntime.make(Layer.mergeAll(FetchHttpClient.layer, nodeServices));
 
 const failure = (cause: { readonly message: string }): GitHubError =>

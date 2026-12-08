@@ -11,7 +11,7 @@ import { linkAtom, openLinkAtom } from "#/open-media/open.ts";
 import { Refusal } from "#/open-media/refusal.tsx";
 import { useFileDrop } from "#/open-media/use-file-drop.ts";
 
-/** @hime5 desktop-shell.open-bar.open-label Japanese label of the button that opens the entered link. */
+/** @hime5 desktop-shell.open-bar.open-label */
 const OPEN = "開く";
 
 export const OpenBar = ({

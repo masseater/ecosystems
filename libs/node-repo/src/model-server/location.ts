@@ -3,16 +3,16 @@ import { Config, Effect, Option, Path, pipe } from "effect";
 import { cacheRootEffect } from "#/cache.ts";
 import type { CacheRootError } from "#/cache.ts";
 
-/** @hime5 node-repo.model-server-location.protocol-version Version of the RPC protocol, put in the socket name so clients and servers of different versions never meet. */
+/** @hime5 node-repo.model-server-location.protocol-version */
 const PROTOCOL_VERSION = 1;
 
-/** @hime5 node-repo.model-server-location.name Name of the model server used for its socket and cache directories. */
+/** @hime5 node-repo.model-server-location.name */
 const NAME = "model-server";
 
-/** @hime5 node-repo.model-server-location.fallback-temporary Temporary directory used for the socket when TMPDIR is not set. */
+/** @hime5 node-repo.model-server-location.fallback-temporary */
 const FALLBACK_TEMPORARY = "/tmp";
 
-/** @hime5 node-repo.model-server-location.fallback-user User part of the socket directory on platforms without user ids. */
+/** @hime5 node-repo.model-server-location.fallback-user */
 const FALLBACK_USER = "user";
 
 export interface Location {

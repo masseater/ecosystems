@@ -15,25 +15,25 @@ import type { StyleTable } from "#/presets/style-table.ts";
 
 import { tokensOf } from "./chordonomicon.ts";
 
-/** @hime5 fumx.genre-tables.one Step for counting a transition or a song, and the shortest context length. */
+/** @hime5 fumx.genre-tables.one */
 const ONE = 1;
 
-/** @hime5 fumx.genre-tables.none Starting count for a transition and for the number of songs read. */
+/** @hime5 fumx.genre-tables.none */
 const NONE = 0;
 
-/** @hime5 fumx.genre-tables.all-genres Pseudo-genre that collects every song, building the table over the whole corpus. */
+/** @hime5 fumx.genre-tables.all-genres */
 const ALL = "all";
 
-/** @hime5 fumx.genre-tables.corpus-name Corpus name that every built table's title starts with. */
+/** @hime5 fumx.genre-tables.corpus-name */
 const NAME = "Chordonomicon";
 
-/** @hime5 fumx.genre-tables.chords-column CSV column of the corpus holding a song's chord string. */
+/** @hime5 fumx.genre-tables.chords-column */
 const CHORDS = "chords";
 
-/** @hime5 fumx.genre-tables.genre-column CSV column of the corpus holding a song's main genre. */
+/** @hime5 fumx.genre-tables.genre-column */
 const GENRE = "main_genre";
 
-/** @hime5 fumx.genre-tables.chordonomicon-source Dataset page recorded as the source of every generated style table. */
+/** @hime5 fumx.genre-tables.chordonomicon-source */
 export const CHORDONOMICON_SOURCE = "https://huggingface.co/datasets/ailsntua/Chordonomicon";
 
 const taggedError = Schema.TaggedError;

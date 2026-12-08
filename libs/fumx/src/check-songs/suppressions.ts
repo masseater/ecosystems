@@ -3,29 +3,29 @@ import { Array as Arr, Match, Option, String as Str, pipe } from "effect";
 
 import type { SourceComment } from "#/read-song/index.ts";
 
-/** @hime5 fumx.suppressions.directive-pattern Pattern of a fumx-ignore, fumx-disable or fumx-enable comment, capturing its kind and the rule list after it. */
+/** @hime5 fumx.suppressions.directive-pattern */
 const DIRECTIVE =
   /^fumx-(?<kind>ignore-next-line|ignore-file|ignore|disable|enable)(?:\s(?<rest>[\s\S]*))?$/u;
 
-/** @hime5 fumx.suppressions.reason-separator Separator of two or more dashes after which a suppression comment gives its reason. */
+/** @hime5 fumx.suppressions.reason-separator */
 const REASON = /\s-{2,}(?:\s|$)/u;
 
-/** @hime5 fumx.suppressions.line-comment-mark Opening of a line comment in a song. */
+/** @hime5 fumx.suppressions.line-comment-mark */
 const LINE_MARK = "//";
 
-/** @hime5 fumx.suppressions.block-comment-start Opening of a block comment in a song. */
+/** @hime5 fumx.suppressions.block-comment-start */
 const BLOCK_START = "/*";
 
-/** @hime5 fumx.suppressions.block-comment-end Closing of a block comment in a song. */
+/** @hime5 fumx.suppressions.block-comment-end */
 const BLOCK_END = "*/";
 
-/** @hime5 fumx.suppressions.rule-list-separator Separator between rule names in a suppression comment. */
+/** @hime5 fumx.suppressions.rule-list-separator */
 const LIST = ",";
 
-/** @hime5 fumx.suppressions.next-line-offset Line offset of the line that an ignore-next-line comment covers. */
+/** @hime5 fumx.suppressions.next-line-offset */
 const NEXT = 1;
 
-/** @hime5 fumx.suppressions.line-start-column Column assumed for a finding that has none, so a range comment on the same line counts as before it only when it opens the line. */
+/** @hime5 fumx.suppressions.line-start-column */
 const LINE_START = 0;
 
 type Kind = "ignore" | "ignore-next-line" | "ignore-file" | "disable" | "enable";

@@ -4,7 +4,7 @@ import { Argument, Command, Flag } from "effect/cli";
 import { convertLiveSetFile } from "./als-to-fumx.ts";
 import { convertMidiFile } from "./midi-to-fumx.ts";
 
-/** @hime5 fumx.convert-command.indent Spaces per nesting level in the printed JSON summary of a conversion, so the summary stays readable in a terminal. */
+/** @hime5 fumx.convert-command.indent */
 const INDENT = 2;
 
 const taggedError = Schema.TaggedError;
@@ -25,7 +25,7 @@ interface Source {
   readonly path: string;
 }
 
-/** @hime5 fumx.convert-command.live-set-extension File extension of an Ableton Live Set, which picks the Live Set converter instead of the MIDI one. */
+/** @hime5 fumx.convert-command.live-set-extension */
 const LIVE_SET = ".als";
 
 const convertSource = Effect.fn("convertSource")(function* convertSource(
@@ -67,7 +67,7 @@ const convertFile = Effect.fn("convertFile")(function* convertFile(
   };
 });
 
-/** @hime5 fumx.convert-command.command The `convert` subcommand: writes a MIDI file or Live Set as .fumx and fails when reading it back loses any event. @internal */
+/** @hime5 fumx.convert-command.command @internal */
 export const convertCommand = Command.make(
   "convert",
   {

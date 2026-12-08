@@ -12,10 +12,10 @@ import { PREREQUISITES, isSkillUrl } from "#/skill/index.ts";
 
 import type { Finding } from "./finding.ts";
 
-/** @hime5 mdlct.check-headings.none Empty result of a heading check that found nothing. */
+/** @hime5 mdlct.check-headings.none */
 const NONE: readonly Finding[] = [];
 
-/** @hime5 mdlct.check-headings.title-level Heading depth of the document title, which the fixed section checks skip. */
+/** @hime5 mdlct.check-headings.title-level */
 const TITLE_LEVEL = 1;
 
 interface FixedSection {
@@ -23,7 +23,7 @@ interface FixedSection {
   readonly words: readonly string[];
 }
 
-/** @hime5 mdlct.check-headings.sections Sections a skill document must spell exactly, prerequisites and sources. */
+/** @hime5 mdlct.check-headings.sections */
 const SECTIONS: readonly FixedSection[] = [
   { title: PREREQUISITES, words: [PREREQUISITES, "prerequisite"] },
   { title: "出典", words: ["出典"] },

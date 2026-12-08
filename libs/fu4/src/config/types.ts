@@ -8,7 +8,7 @@ export interface Position {
   readonly column: number;
 }
 
-/** @hime5 fu4.config-types.yaml-kind-by-name Shapes a YAML node can take keyed by themselves, so code names the shape it checks rather than spelling it. */
+/** @hime5 fu4.config-types.yaml-kind-by-name */
 export const YAML_KIND = {
   scalar: "scalar",
   sequence: "sequence",
@@ -16,7 +16,7 @@ export const YAML_KIND = {
   alias: "alias",
 } as const;
 
-/** @hime5 fu4.config-types.yaml-kinds Shapes a YAML node can take, in the order the native parser numbers them. */
+/** @hime5 fu4.config-types.yaml-kinds */
 export const YAML_KINDS = [
   YAML_KIND.scalar,
   YAML_KIND.sequence,
@@ -26,7 +26,7 @@ export const YAML_KINDS = [
 
 export type YamlKind = (typeof YAML_KINDS)[number];
 
-/** @hime5 fu4.config-types.yaml-styles Ways a YAML scalar can be written, in the order the native parser numbers them. */
+/** @hime5 fu4.config-types.yaml-styles */
 export const YAML_STYLES = [
   "plain",
   "single-quoted",
@@ -79,7 +79,7 @@ export interface Source {
   readonly positionOf: (offset: number) => Position;
 }
 
-/** @hime5 fu4.config-types.input-kind-by-name Kinds of linted GitHub file keyed by themselves, so code names the kind it handles rather than spelling it. */
+/** @hime5 fu4.config-types.input-kind-by-name */
 export const INPUT_KIND = {
   workflow: "workflow",
   action: "action",
@@ -87,7 +87,7 @@ export const INPUT_KIND = {
   "pre-commit": "pre-commit",
 } as const;
 
-/** @hime5 fu4.config-types.input-kinds Kinds of GitHub files fu4 lints: workflows, actions, Dependabot and pre-commit configs. */
+/** @hime5 fu4.config-types.input-kinds */
 export const INPUT_KINDS = [
   INPUT_KIND.workflow,
   INPUT_KIND.action,
@@ -97,7 +97,7 @@ export const INPUT_KINDS = [
 
 export type InputKind = (typeof INPUT_KINDS)[number];
 
-/** @hime5 fu4.config-types.script-language-by-name Shell languages that run steps can be parsed as, keyed by themselves so code names the language it parses rather than spelling it. */
+/** @hime5 fu4.config-types.script-language-by-name */
 export const SCRIPT_LANGUAGE = { bash: "bash", powershell: "powershell" } as const;
 
 export type ScriptLanguage = (typeof SCRIPT_LANGUAGE)[keyof typeof SCRIPT_LANGUAGE];

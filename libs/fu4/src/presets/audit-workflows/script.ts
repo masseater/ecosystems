@@ -23,7 +23,7 @@ export interface Command {
 
 export type Original = (node: SyntaxNode) => string;
 
-/** @hime5 fu4.script.dialects Maps every shell name a step may declare to the family whose syntax its script follows. */
+/** @hime5 fu4.script.dialects */
 const DIALECTS: ReadonlyMap<string, Dialect> = new Map([
   ["bash", "bash"],
   ["sh", "bash"],
@@ -33,13 +33,13 @@ const DIALECTS: ReadonlyMap<string, Dialect> = new Map([
   ["powershell", "pwsh"],
 ]);
 
-/** @hime5 fu4.script.languages Parser language to use for each parsable shell family. */
+/** @hime5 fu4.script.languages */
 const LANGUAGES = { bash: SCRIPT_LANGUAGE.bash, pwsh: SCRIPT_LANGUAGE.powershell } as const;
 
-/** @hime5 fu4.script.pwsh-args PowerShell syntax node types that count as arguments of a command. */
+/** @hime5 fu4.script.pwsh-args */
 const PWSH_ARGS = ["command_argument", "command_parameter"] as const;
 
-/** @hime5 fu4.script.pwsh-elements PowerShell syntax node types that can follow a command name, used to skip commands that have nothing after them. */
+/** @hime5 fu4.script.pwsh-elements */
 const PWSH_ELEMENTS = [
   ...PWSH_ARGS,
   "redirection",
@@ -62,10 +62,10 @@ export const treeOf =
   (dialect: ScriptDialect, text: string): Option.Option<SyntaxNode> =>
     Option.fromNullishOr(parse(LANGUAGES[dialect], text).syntax);
 
-/** @hime5 fu4.script.mask Character that overwrites expression fences in a script so the shell parser sees plain words of the same length. */
+/** @hime5 fu4.script.mask */
 const MASK = "x";
 
-/** @hime5 fu4.script.start Offset of the beginning of the script, where the unmasked prefix starts. */
+/** @hime5 fu4.script.start */
 const START = 0;
 
 const masked = (text: string): string =>
@@ -133,7 +133,7 @@ const pwshCommand =
     );
   };
 
-/** @hime5 fu4.script.command-readers Command reader to use for each parsable shell family. */
+/** @hime5 fu4.script.command-readers */
 const COMMANDS = { bash: bashCommand, pwsh: pwshCommand } as const;
 
 const commandsOf =

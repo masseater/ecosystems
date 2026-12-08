@@ -5,28 +5,28 @@ import type { ParseError, Position, Source, SyntaxNode, YamlNode } from "#/confi
 import { CONCRETE, FLAG, NONE, SEMANTIC } from "#/native/index.ts";
 import type { SourceView } from "#/native/index.ts";
 
-/** @hime5 fu4.source.first Offset that turns a zero-based index into a one-based line or column and steps past a matched newline. */
+/** @hime5 fu4.source.first */
 const FIRST = 1;
 
-/** @hime5 fu4.source.first-line Index of the first line, where the list of line start offsets begins. */
+/** @hime5 fu4.source.first-line */
 const FIRST_LINE = 0;
 
-/** @hime5 fu4.source.half Divisor that picks the midpoint during the binary search for the line containing an offset. */
+/** @hime5 fu4.source.half */
 const HALF = 2;
 
-/** @hime5 fu4.source.bit Base used to isolate one bit of the native node flags word. */
+/** @hime5 fu4.source.bit */
 const BIT = 2;
 
-/** @hime5 fu4.source.set Remainder that marks a flag bit as on when testing the native node flags. */
+/** @hime5 fu4.source.set */
 const SET = 1;
 
-/** @hime5 fu4.source.error-field Slots of a parse error record in the native source view: line, column and message. */
+/** @hime5 fu4.source.error-field */
 const ERROR_FIELD = { line: 0, column: 1, message: 2 } as const;
 
-/** @hime5 fu4.source.line-break Matches any of the CRLF, CR and LF line endings when splitting the source into lines. */
+/** @hime5 fu4.source.line-break */
 const LINE_BREAK = /\r\n|\r|\n/u;
 
-/** @hime5 fu4.source.newlines Finds every LF so the offsets where lines start can be computed. */
+/** @hime5 fu4.source.newlines */
 const NEWLINES = /\n/gu;
 
 const pick = <Value>(values: readonly Value[], index: number, fallback: Value): Value =>

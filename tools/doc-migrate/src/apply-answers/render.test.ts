@@ -3,16 +3,16 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { renderDoc } from "./render.ts";
 
-/** @hime5 doc-migrate.test.line-width The longest line a rendered JSDoc may take. */
+/** @hime5 doc-migrate.test.line-width */
 const LINE_WIDTH = 100;
 
-/** @hime5 doc-migrate.test.wrapped-lines The lines that thirty short words and the opening and closing take. */
+/** @hime5 doc-migrate.test.wrapped-lines */
 const WRAPPED_LINES = 4;
 
-/** @hime5 doc-migrate.test.word-count How many words the long description has. */
+/** @hime5 doc-migrate.test.word-count */
 const WORD_COUNT = 30;
 
-/** @hime5 doc-migrate.test.long-description A description longer than one line. */
+/** @hime5 doc-migrate.test.long-description */
 const LONG_DESCRIPTION = Arr.join(Arr.replicate("word", WORD_COUNT), " ");
 
 describe("renderDoc", () => {

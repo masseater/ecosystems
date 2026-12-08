@@ -38,19 +38,19 @@ interface FileItems {
   readonly unplaced: number;
 }
 
-/** @hime5 doc-migrate.batch-digits The digits of the number in the name of a batch file. */
+/** @hime5 doc-migrate.batch-digits */
 const BATCH_DIGITS = 4;
 
-/** @hime5 doc-migrate.read-concurrency How many files are read at once. */
+/** @hime5 doc-migrate.read-concurrency */
 const READ_CONCURRENCY = 8;
 
-/** @hime5 doc-migrate.root-package The package name given to a file that no package.json holds. */
+/** @hime5 doc-migrate.root-package */
 const ROOT_PACKAGE = "root";
 
-/** @hime5 doc-migrate.encode-batch Writes a batch as the JSON that a model reads. */
+/** @hime5 doc-migrate.encode-batch */
 const encodeBatch = Schema.encodeEffect(Schema.fromJsonString(BatchSchema));
 
-/** @hime5 doc-migrate.encode-extract-summary Writes the summary of an extraction as one line of JSON. */
+/** @hime5 doc-migrate.encode-extract-summary */
 const encodeSummary = Schema.encodeEffect(
   Schema.fromJsonString(
     Schema.Struct({
@@ -63,7 +63,7 @@ const encodeSummary = Schema.encodeEffect(
   ),
 );
 
-/** @hime5 doc-migrate.by-start Orders reported definitions by where they start in their file. */
+/** @hime5 doc-migrate.by-start */
 const BY_START = Order.mapInput(Order.Number, ([definition]: Reported) => definition.start);
 
 const packageOf = Effect.fn("packageOf")(function* packageOf(root: string, file: string) {

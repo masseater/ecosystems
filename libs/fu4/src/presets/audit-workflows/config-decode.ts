@@ -27,25 +27,25 @@ export type ParsedConfig<Value> = Result.Result<Value, string>;
 
 type Mapping = Readonly<Record<string, unknown>>;
 
-/** @hime5 fu4.config-decode.default-cooldown Days a Dependabot update must wait when the dependabot-cooldown audit sets none. */
+/** @hime5 fu4.config-decode.default-cooldown */
 const DEFAULT_COOLDOWN = 7;
 
-/** @hime5 fu4.config-decode.none Lower bound a positive integer setting must exceed. */
+/** @hime5 fu4.config-decode.none */
 const NONE = 0;
 
-/** @hime5 fu4.config-decode.one-based Parts dropped before the line and column of an ignore entry, which are counted from one. */
+/** @hime5 fu4.config-decode.one-based */
 const ONE_BASED = 1;
 
-/** @hime5 fu4.config-decode.position-parts Most trailing parts of an ignore entry read as its line and column. */
+/** @hime5 fu4.config-decode.position-parts */
 const POSITION_PARTS = 2;
 
-/** @hime5 fu4.config-decode.yaml-file Shape of a workflow filename an ignore entry must name. */
+/** @hime5 fu4.config-decode.yaml-file */
 const YAML_FILE = /\.ya?ml$/u;
 
-/** @hime5 fu4.config-decode.positive Text of a positive integer without leading zeros, required for ignore line and column. */
+/** @hime5 fu4.config-decode.positive */
 const POSITIVE = /^[1-9]\d*$/u;
 
-/** @hime5 fu4.config-decode.strict Decode options that reject keys the schema does not list, as zizmor does. */
+/** @hime5 fu4.config-decode.strict */
 const STRICT = { onExcessProperty: "error" } as const;
 
 const Strings = Schema.Array(Schema.String);

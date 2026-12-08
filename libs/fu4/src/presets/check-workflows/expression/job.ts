@@ -19,10 +19,10 @@ import {
 } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
-/** @hime5 fu4.job.runs-on-section Path of the runs-on section, named in findings about its expressions. */
+/** @hime5 fu4.job.runs-on-section */
 const RUNS_ON = "jobs.<job_id>.runs-on";
 
-/** @hime5 fu4.job.label-kinds Expression types accepted as runner labels in runs-on. */
+/** @hime5 fu4.job.label-kinds */
 const LABEL_KINDS = new Set(["array", "string", "any"]);
 
 const checkLabels = (env: ExprEnv, runner: Runner): void => {

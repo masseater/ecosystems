@@ -18,13 +18,13 @@ import { actionlint } from "#/presets/presets.ts";
 import { FIXTURES, PREFIX, normalize, verdictOf } from "./actionlint-harness.test.support.ts";
 import type { Outcome } from "./actionlint-harness.test.support.ts";
 
-/** @hime5 fu4.test.actionlint-lint-calls.calls-fixture Recorded workflows and expected findings taken from actionlint's Go tests outside testdata. */
+/** @hime5 fu4.test.actionlint-lint-calls.calls-fixture */
 const CALLS = `${FIXTURES}/lint-calls.json`;
 
-/** @hime5 fu4.test.actionlint-lint-calls.known-failures List of recorded cases expected to differ from actionlint, so only new differences or fixes fail the test. */
+/** @hime5 fu4.test.actionlint-lint-calls.known-failures */
 const KNOWN = "fixtures/actionlint-lint-calls-known-failures.txt";
 
-/** @hime5 fu4.test.actionlint-lint-calls.sequential Lints the recorded workflows one at a time. */
+/** @hime5 fu4.test.actionlint-lint-calls.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
 const ErrorSchema = Schema.Struct({
@@ -46,7 +46,7 @@ type Call = typeof CallSchema.Type;
 
 const Recorded = CallSchema.pipe(Schema.Array, Schema.fromJsonString);
 
-/** @hime5 fu4.test.actionlint-lint-calls.here Directory of the test file, against which the fixtures are resolved. */
+/** @hime5 fu4.test.actionlint-lint-calls.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
@@ -83,7 +83,7 @@ const outcomeOf = Effect.fn("outcomeOf")(function* outcomeOf(dir: string, call: 
   return { id: call.id, want: wantOf(call), have: pipe(found, Arr.map(shown)) } satisfies Outcome;
 });
 
-/** @hime5 fu4.test.actionlint-lint-calls.services Node runtime that the test runs its effects on and disposes afterward. */
+/** @hime5 fu4.test.actionlint-lint-calls.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

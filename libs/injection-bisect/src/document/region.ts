@@ -2,7 +2,7 @@ import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 
 import type { Span } from "./parser.ts";
 
-/** @hime5 injection-bisect.region.merged-count How many earlier regions one merge replaces, the last joined one. */
+/** @hime5 injection-bisect.region.merged-count */
 const MERGED = 1;
 
 export interface Region extends Span {

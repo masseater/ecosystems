@@ -4,13 +4,13 @@ import { Effect, Option, Result, Array as Arr, pipe } from "effect";
 
 import { ReadError, readErrorOf } from "#/document/index.ts";
 
-/** @hime5 injection-bisect.cfb.bit-radix Radix used to pick one bit out of a flag word. */
+/** @hime5 injection-bisect.cfb.bit-radix */
 const BIT = 2;
 
-/** @hime5 injection-bisect.cfb.set-bit Value of a bit that is on. */
+/** @hime5 injection-bisect.cfb.set-bit */
 const SET = 1;
 
-/** @hime5 injection-bisect.cfb.utf16le Decodes the UTF-16 little-endian text stored in Office binary formats. */
+/** @hime5 injection-bisect.cfb.utf16le */
 export const utf16le = new TextDecoder("utf-16le");
 
 export const viewOf = (bytes: Uint8Array): DataView =>

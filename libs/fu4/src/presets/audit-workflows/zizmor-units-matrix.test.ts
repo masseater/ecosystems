@@ -24,7 +24,7 @@ import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
 
-/** @hime5 fu4.test.zizmor-units-matrix.input-kinds Maps zizmor's input kinds to the file names fu4 gives the recorded source. */
+/** @hime5 fu4.test.zizmor-units-matrix.input-kinds */
 const KINDS = { Action: "action", Workflow: "workflow" } as const;
 
 const fencedOf = (input: AuditInput): unknown =>
@@ -108,14 +108,14 @@ const matrixOutcome =
       }),
     );
 
-/** @hime5 fu4.test.zizmor-units-matrix.here Directory of the test file, where the recorded zizmor unit fixture lives. */
+/** @hime5 fu4.test.zizmor-units-matrix.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-units-matrix.services Node runtime the matrix and fenced expression comparisons run on. */
+/** @hime5 fu4.test.zizmor-units-matrix.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

@@ -1,4 +1,4 @@
-/** @hime5 fumx.measures.measure-by-name Units a value can carry keyed by themselves, so code names a unit rather than spelling it. */
+/** @hime5 fumx.measures.measure-by-name */
 export const MEASURE = {
   decibels: "decibels",
   percent: "percent",
@@ -7,7 +7,7 @@ export const MEASURE = {
   semitones: "semitones",
 } as const;
 
-/** @hime5 fumx.measures.measures Value kinds that carry a unit and so take part in arithmetic like plain numbers. */
+/** @hime5 fumx.measures.measures */
 export const MEASURES = [
   MEASURE.decibels,
   MEASURE.percent,

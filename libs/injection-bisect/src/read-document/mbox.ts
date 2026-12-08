@@ -6,28 +6,28 @@ import { partsInside, withUnreadable } from "#/document/index.ts";
 
 import { emailOf, emailReader, looksLikeEmail } from "./email.ts";
 
-/** @hime5 injection-bisect.mbox.separator Pattern of the first From line that begins an mbox file, stripped before checking that an email follows. */
+/** @hime5 injection-bisect.mbox.separator */
 const SEPARATOR = /^From .*\r?\n/mu;
 
-/** @hime5 injection-bisect.mbox.separators Pattern of every From line that starts a message in an mbox file. */
+/** @hime5 injection-bisect.mbox.separators */
 const SEPARATORS = /^From .*\r?\n/gmu;
 
-/** @hime5 injection-bisect.mbox.from-escape Greater-than sign quoting a From line inside a message body, removed to restore the original line. */
+/** @hime5 injection-bisect.mbox.from-escape */
 const ESCAPE = /^>(?=>*From )/gmu;
 
-/** @hime5 injection-bisect.mbox.from-line Text every mbox file begins with. */
+/** @hime5 injection-bisect.mbox.from-line */
 const FROM_LINE = "From ";
 
-/** @hime5 injection-bisect.mbox.start Offset of the first message and fallback offset of a match. */
+/** @hime5 injection-bisect.mbox.start */
 const START = 0;
 
-/** @hime5 injection-bisect.mbox.numbered-from First number given to messages when naming them in unreadable parts. */
+/** @hime5 injection-bisect.mbox.numbered-from */
 const NUMBERED_FROM = 1;
 
-/** @hime5 injection-bisect.mbox.encoder Encodes the head of the file back to bytes so the email check can run on its first message. */
+/** @hime5 injection-bisect.mbox.encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 injection-bisect.mbox.latin1 Decoder that maps every byte to one character, so text offsets equal byte offsets. */
+/** @hime5 injection-bisect.mbox.latin1 */
 const latin1 = new TextDecoder("latin1");
 
 interface Message {
@@ -101,7 +101,7 @@ const messageOf = (bytes: Uint8Array, index: number): Effect.Effect<Message> => 
   );
 };
 
-/** @hime5 injection-bisect.mbox.reader Reader of mailbox files that joins every message into one HTML document. */
+/** @hime5 injection-bisect.mbox.reader */
 export const mboxReader: Reader = {
   format: "mbox",
   extensions: [".mbox", ".mbx"],
@@ -125,5 +125,5 @@ export const mboxReader: Reader = {
     ),
 };
 
-/** @hime5 injection-bisect.mbox.mail-readers Readers of mail files, mailboxes before single emails. */
+/** @hime5 injection-bisect.mbox.mail-readers */
 export const MAIL_READERS: readonly Reader[] = [mboxReader, emailReader];

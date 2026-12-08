@@ -2,13 +2,13 @@ import { Array as Arr, Duration, Effect, Schema, Stream, String as Str } from "e
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/** @hime5 node-repo.process.success Exit code with which a child process reports that it finished without error. */
+/** @hime5 node-repo.process.success */
 const SUCCESS = 0;
 
-/** @hime5 node-repo.process.force-kill-after-seconds Seconds a child process gets to stop after being asked before it is killed outright. */
+/** @hime5 node-repo.process.force-kill-after-seconds */
 const FORCE_KILL_AFTER_SECONDS = 10;
 
-/** @hime5 node-repo.process.force-kill-after Default grace period before an interrupted child process is killed outright, so a hung command cannot block shutdown. */
+/** @hime5 node-repo.process.force-kill-after */
 const FORCE_KILL_AFTER = Duration.seconds(FORCE_KILL_AFTER_SECONDS);
 
 const taggedError = Schema.TaggedError;

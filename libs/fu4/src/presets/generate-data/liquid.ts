@@ -11,10 +11,10 @@ import { IF_VERSION } from "./if-version.ts";
 import { Octicon } from "./octicon.ts";
 import { DOCS_ROOT } from "./sources.ts";
 
-/** @hime5 fu4.liquid.empty-row Matches a table row left with only blank cells after Liquid conditions dropped its content, so it can be removed. */
+/** @hime5 fu4.liquid.empty-row */
 const EMPTY_ROW = /^\|\s*\|\s*$/u;
 
-/** @hime5 fu4.liquid.reusables-group Data group whose entries are Markdown snippets rather than YAML values, fetched as files of their own. */
+/** @hime5 fu4.liquid.reusables-group */
 const REUSABLES = "reusables";
 
 type Run = <Value>(

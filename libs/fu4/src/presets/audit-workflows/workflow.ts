@@ -15,13 +15,13 @@ import { keepsRunning } from "./conditions.ts";
 import { annotated, keyOnly, rootLocation, withKeys } from "./location.ts";
 import { matrixView } from "./matrix.ts";
 
-/** @hime5 fu4.workflow.single-trigger-count Count of triggers a workflow has when it reacts to exactly one event. */
+/** @hime5 fu4.workflow.single-trigger-count */
 const SINGLE = 1;
 
-/** @hime5 fu4.workflow.dangerous-triggers Events that run a workflow with the base repository's privileges while handling content an outsider controls. */
+/** @hime5 fu4.workflow.dangerous-triggers */
 export const DANGEROUS_TRIGGERS = ["pull_request_target", "workflow_run", "issue_comment"] as const;
 
-/** @hime5 fu4.workflow.cache-write-events Events whose runs may write to the shared Actions cache, so a job under them defaults to writing it. */
+/** @hime5 fu4.workflow.cache-write-events */
 const CACHE_WRITE_EVENTS = [
   "push",
   "workflow_dispatch",

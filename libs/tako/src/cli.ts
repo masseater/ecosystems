@@ -9,10 +9,10 @@ import type { Format } from "#/figure/index.ts";
 
 import { renderFigure } from "./render.ts";
 
-/** @hime5 tako.cli.default-format Figure format written when the render command is given none. */
+/** @hime5 tako.cli.default-format */
 const DEFAULT_FORMAT: Format = "svg";
 
-/** @hime5 tako.cli.sequential Renders the themes one after another rather than in parallel. */
+/** @hime5 tako.cli.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
 const writeFigures = Effect.fn("tako.render")(function* writeFigures(input: {
@@ -39,7 +39,7 @@ const writeFigures = Effect.fn("tako.render")(function* writeFigures(input: {
   );
 });
 
-/** @hime5 tako.cli.render-command Subcommand that draws a figure file in every theme in the chosen format. */
+/** @hime5 tako.cli.render-command */
 const render = Command.make(
   "render",
   {
@@ -52,7 +52,7 @@ const render = Command.make(
   writeFigures,
 ).pipe(Command.withDescription("Draws the figure next to the file, once for each theme"));
 
-/** @hime5 tako.cli.root-command Root command line that holds the render subcommand. */
+/** @hime5 tako.cli.root-command */
 const tako = Command.make("tako").pipe(
   Command.withDescription(manifest.description),
   Command.withSubcommands([render]),

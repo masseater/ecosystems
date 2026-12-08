@@ -4,7 +4,7 @@ import { Name, OptionalNumber, Share, Ticks, kind } from "./fields.ts";
 import { PluginArgumentSchema } from "./plugin.ts";
 import { PlayParamSchema } from "./sound.ts";
 
-/** @hime5 fumx.events.timed-fields Fields every timed event shares: its track, where it is written, its bar and tick position, its length and its timing nudge. */
+/** @hime5 fumx.events.timed-fields */
 const timedFields = {
   track: Name,
   line: Schema.Int,

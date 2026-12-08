@@ -5,25 +5,25 @@ import path from "node:path";
 
 import { EXIT_FAILURE, env, field, isRecord, optionalEnv, run } from "../shared/runner.ts";
 
-/** @hime5 ecosystems.verify.success Exit status of a process that passed. */
+/** @hime5 ecosystems.verify.success */
 const SUCCESS = 0;
 
-/** @hime5 ecosystems.verify.none Zero, used as an empty duration, a starting sum and a slice start. */
+/** @hime5 ecosystems.verify.none */
 const NONE = 0;
 
-/** @hime5 ecosystems.verify.single One shard, the default when sharding is off, and the fallback weight of an unknown task. */
+/** @hime5 ecosystems.verify.single */
 const SINGLE = 1;
 
-/** @hime5 ecosystems.verify.decimal Radix for parsing shard numbers from the environment. */
+/** @hime5 ecosystems.verify.decimal */
 const DECIMAL = 10;
 
-/** @hime5 ecosystems.verify.half Divisor that finds the middle of a sorted list for the median. */
+/** @hime5 ecosystems.verify.half */
 const HALF = 2;
 
-/** @hime5 ecosystems.verify.separator Character between a package and its task name in a vp task id. */
+/** @hime5 ecosystems.verify.separator */
 const SEPARATOR = "#";
 
-/** @hime5 ecosystems.verify.verify-task Name of the root task to run, taken from the action's input. */
+/** @hime5 ecosystems.verify.verify-task */
 const VERIFY = env("VERIFY_TASK");
 
 interface PlannedTask {
@@ -288,7 +288,7 @@ const verify = (count: number): boolean => {
   return verifyWhole();
 };
 
-/** @hime5 ecosystems.verify.passed Outcome of the verification that sets the process exit code. */
+/** @hime5 ecosystems.verify.passed */
 const passed = verify(Number.parseInt(optionalEnv("VERIFY_SHARDS") ?? String(SINGLE), DECIMAL));
 if (!passed) {
   process.exitCode = EXIT_FAILURE;

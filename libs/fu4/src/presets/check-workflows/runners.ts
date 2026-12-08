@@ -10,19 +10,19 @@ interface Hosted {
 
 export type Compat = readonly string[];
 
-/** @hime5 fu4.runners.invalid Runner images of a label that matches no machine. */
+/** @hime5 fu4.runners.invalid */
 export const INVALID: Compat = [];
 
-/** @hime5 fu4.runners.hosted GitHub-hosted runner labels from the upstream runner list. */
+/** @hime5 fu4.runners.hosted */
 const HOSTED: readonly Hosted[] = runners.hosted;
 
-/** @hime5 fu4.runners.self-os Operating system labels a self-hosted runner carries. */
+/** @hime5 fu4.runners.self-os */
 const SELF_OS: readonly string[] = runners.selfHosted.os;
 
-/** @hime5 fu4.runners.self-other Self-hosted runner labels that are not an operating system, such as self-hosted and the architectures. */
+/** @hime5 fu4.runners.self-other */
 export const SELF_OTHER: readonly string[] = runners.selfHosted.other;
 
-/** @hime5 fu4.runners.known-labels Every runner label GitHub knows, so an unknown one can be reported unless it is configured as custom. */
+/** @hime5 fu4.runners.known-labels */
 export const KNOWN_LABELS: readonly string[] = [
   ...pipe(
     HOSTED,
@@ -32,7 +32,7 @@ export const KNOWN_LABELS: readonly string[] = [
   ...SELF_OS,
 ];
 
-/** @hime5 fu4.runners.hosted-compats Image each GitHub-hosted label runs on, keyed by the lowercased label. */
+/** @hime5 fu4.runners.hosted-compats */
 const hostedCompats: Readonly<Record<string, Compat>> = Rec.fromEntries(
   pipe(
     HOSTED,
@@ -40,7 +40,7 @@ const hostedCompats: Readonly<Record<string, Compat>> = Rec.fromEntries(
   ),
 );
 
-/** @hime5 fu4.runners.os-compats Images of each self-hosted operating system label, gathered from the hosted runners of that system. */
+/** @hime5 fu4.runners.os-compats */
 const osCompats: Readonly<Record<string, Compat>> = Rec.fromEntries(
   pipe(
     SELF_OS,

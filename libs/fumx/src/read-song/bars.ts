@@ -20,10 +20,10 @@ import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 import { voiceOf } from "./voices.ts";
 
-/** @hime5 fumx.bars.song-start Tick position where the first bar starts. */
+/** @hime5 fumx.bars.song-start */
 const NONE = 0;
 
-/** @hime5 fumx.bars.first-bar Number of the first bar, since bars are counted from one. */
+/** @hime5 fumx.bars.first-bar */
 const FIRST = 1;
 
 export interface PlacedItem {
@@ -179,7 +179,7 @@ interface Walk {
   readonly problems: readonly Problem[];
 }
 
-/** @hime5 fumx.bars.walk-start State before the first bar, with no meter or tempo yet and time at zero. */
+/** @hime5 fumx.bars.walk-start */
 const START: Walk = {
   carry: { meter: Option.none(), tempo: Option.none(), start: NONE },
   bars: [],

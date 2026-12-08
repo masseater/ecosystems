@@ -16,16 +16,16 @@ import {
 import { isRepositoryBody } from "#/presets/audit-workflows/step.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 
-/** @hime5 fu4.dangerous-checkout.meta Identifier and summary of the audit that flags actions/checkout steps opting into checking out untrusted pull request code. */
+/** @hime5 fu4.dangerous-checkout.meta */
 const meta = { ident: "unsafe-checkout", desc: "unsafe Git checkout" } as const;
 
-/** @hime5 fu4.dangerous-checkout.enables-annotation Annotation placed on an input that definitely turns on unsafe pull request checkouts. */
+/** @hime5 fu4.dangerous-checkout.enables-annotation */
 const ENABLES = "enables unsafe checkouts here";
 
-/** @hime5 fu4.dangerous-checkout.may-enable-annotation Annotation placed on an expression-driven input that might turn on unsafe pull request checkouts. */
+/** @hime5 fu4.dangerous-checkout.may-enable-annotation */
 const MAY_ENABLE = "may enable unsafe checkouts here";
 
-/** @hime5 fu4.dangerous-checkout.unsafe-checkout-input Coordinate of the actions/checkout input that opts into checking out pull request code, off unless set. */
+/** @hime5 fu4.dangerous-checkout.unsafe-checkout-input */
 const UNSAFE_CHECKOUT = configurable("actions/checkout")(
   field("opt-in")("allow-unsafe-pr-checkout")({ type: "boolean" })(false),
 );
@@ -35,7 +35,7 @@ type Placed = readonly [
   (location: SymbolicLocation) => SymbolicLocation,
 ];
 
-/** @hime5 fu4.dangerous-checkout.single-origin Origin count at which a conditional opt-in has one clear source worth pointing at. */
+/** @hime5 fu4.dangerous-checkout.single-origin */
 const SINGLE = 1;
 
 const conditionalKeys = (origin: ControlOrigin): readonly string[] => {
@@ -99,7 +99,7 @@ const checkoutFindings = (step: StepView): Drafts => {
   );
 };
 
-/** @hime5 fu4.dangerous-checkout.audit Audit reporting checkout steps that opt into fetching untrusted pull request code. */
+/** @hime5 fu4.dangerous-checkout.audit */
 export const dangerousCheckout: Audit = {
   ...meta,
   step: checkoutFindings,

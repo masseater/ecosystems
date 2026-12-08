@@ -7,13 +7,13 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { noNiAruFile } from "./no-ni-aru-file.ts";
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.markdown File name the text is linted as, so textlint parses it as Markdown. */
+/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.markdown */
 const MARKDOWN = "doc.md";
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.second-paragraph-line Line where the flagged sentence sits after a first paragraph and a blank line. */
+/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.second-paragraph-line */
 const SECOND_PARAGRAPH_LINE = 3;
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.linter Textlint instance with the built-in Markdown plugin and only the file-location phrasing rule enabled. */
+/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.linter */
 const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   createLinter({
     descriptor: new TextlintKernelDescriptor({
@@ -43,7 +43,7 @@ const textsOf = (text: string): Effect.Effect<readonly string[]> =>
     ),
   );
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.flagged Sentences that say a topic is found in a file or link with にある, which should be rewritten. */
+/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.flagged */
 const FLAGGED = [
   ["詳細は [foo.md](references/foo.md) にある。\n"],
   ["詳細は[`foo`](../references/foo.md)にある。\n"],
@@ -59,7 +59,7 @@ const FLAGGED = [
   ["手順は [setup.md](setup.md) にある\n"],
 ] as const;
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.allowed Sentences that use にある for a real place, a URL, a definition or code, or that say it another way, which pass. */
+/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.allowed */
 const ALLOWED = [
   ["詳細は [foo.md](references/foo.md) に書いてある。\n"],
   ["詳細は [foo.md](references/foo.md) を読む。\n"],

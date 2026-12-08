@@ -88,7 +88,7 @@ const urlMatched = (found: Case<"usesPatternMatchesUrl">): Outcome => {
   return { id: found.id, want: found.result, have: patternMatches(patternOf(found.pattern))(ref) };
 };
 
-/** @hime5 fu4.test.zizmor-units-uses.known-audits Identifiers of every audit fu4 implements, which a config may name in its rules. */
+/** @hime5 fu4.test.zizmor-units-uses.known-audits */
 const KNOWN_AUDITS = pipe(
   AUDITS,
   Arr.map((audit) => audit.ident),
@@ -115,14 +115,14 @@ const outcomesOf = (units: Units): readonly Outcome[] => [
   ...pipe(units.configSchema, Arr.map(configLoaded)),
 ];
 
-/** @hime5 fu4.test.zizmor-units-uses.here Directory of the test file, where the fixture path is resolved from. */
+/** @hime5 fu4.test.zizmor-units-uses.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-units-uses.services Runtime with the Node services the test reads the fixture through. */
+/** @hime5 fu4.test.zizmor-units-uses.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

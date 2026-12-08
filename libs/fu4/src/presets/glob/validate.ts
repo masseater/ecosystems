@@ -5,34 +5,34 @@ import { invalidRefChar, unexpected } from "./messages.ts";
 import { globOf } from "./scanner.ts";
 import type { Glob, InvalidGlob } from "./scanner.ts";
 
-/** @hime5 fu4.glob-validate.range-reason Explanation attached to a ref pattern error when a character git forbids in branch and tag names appears. */
+/** @hime5 fu4.glob-validate.range-reason */
 const RANGE_REASON = "ref name cannot contain spaces, ~, ^, :, [, ?, *";
 
-/** @hime5 fu4.glob-validate.special-reason Explanation given when a repetition operator such as ? or + follows another special character instead of a literal. */
+/** @hime5 fu4.glob-validate.special-reason */
 const SPECIAL_REASON = "the preceding character must not be special character";
 
-/** @hime5 fu4.glob-validate.newline-reason Explanation given when a line break appears inside a filter pattern, where GitHub Actions does not allow one. */
+/** @hime5 fu4.glob-validate.newline-reason */
 const NEWLINE_REASON = "newline cannot be contained";
 
-/** @hime5 fu4.glob-validate.ref-invalid Characters git refuses in ref names, reported when they appear unescaped in a branch or tag filter. */
+/** @hime5 fu4.glob-validate.ref-invalid */
 const REF_INVALID: readonly string[] = [" ", "\t", "~", "^", ":"];
 
-/** @hime5 fu4.glob-validate.escapable Wildcard characters that a backslash turns into literals but that still cannot appear in a ref name. */
+/** @hime5 fu4.glob-validate.escapable */
 const ESCAPABLE: readonly string[] = ["[", "?", "*"];
 
-/** @hime5 fu4.glob-validate.self-escaped Characters a backslash escapes to themselves without any further check. */
+/** @hime5 fu4.glob-validate.self-escaped */
 const SELF_ESCAPED: readonly string[] = ["+", "\\", "!"];
 
-/** @hime5 fu4.glob-validate.endings Final characters git forbids at the end of a ref name, checked when a branch or tag filter ends. */
+/** @hime5 fu4.glob-validate.endings */
 const ENDINGS: readonly string[] = ["/", "."];
 
-/** @hime5 fu4.glob-validate.path-errors Messages for path filters that have surrounding whitespace or are only a relative directory reference. */
+/** @hime5 fu4.glob-validate.path-errors */
 const PATH_ERRORS = {
   spaces: "leading and trailing spaces are not allowed in glob path",
   relative: "'.' and '..' are not allowed in glob path",
 };
 
-/** @hime5 fu4.glob-validate.start Column reported for path filter errors that concern the whole pattern rather than one character. */
+/** @hime5 fu4.glob-validate.start */
 const START = 0;
 
 const is = (char: Option.Option<string>, expected: string): boolean =>
@@ -85,7 +85,7 @@ const carriage = (glob: Glob, char: Option.Option<string>): Option.Option<string
   return last;
 };
 
-/** @hime5 fu4.glob-validate.handlers Per-character checks for the special characters of the GitHub Actions filter pattern syntax. */
+/** @hime5 fu4.glob-validate.handlers */
 const HANDLERS: Readonly<
   Record<string, (glob: Glob, char: Option.Option<string>) => Option.Option<Option.Option<string>>>
 > = {
@@ -101,7 +101,7 @@ const HANDLERS: Readonly<
   },
 };
 
-/** @hime5 fu4.glob-validate.non-preceding Operators after which a repetition operator is not allowed, because they do not count as a preceding literal. */
+/** @hime5 fu4.glob-validate.non-preceding */
 const NON_PRECEDING: readonly string[] = ["?", "+", "*"];
 
 const step = (glob: Glob, char: Option.Option<string>): Option.Option<Option.Option<string>> => {
@@ -174,7 +174,7 @@ const validate = (pattern: string, isRef: boolean): readonly InvalidGlob[] => {
   return glob.errors();
 };
 
-/** @hime5 fu4.glob-validate.relative Directory references that a path filter may not consist of. */
+/** @hime5 fu4.glob-validate.relative */
 const RELATIVE: readonly string[] = [".", ".."];
 
 const isRelative = (body: string): boolean =>

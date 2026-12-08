@@ -7,19 +7,19 @@ import { isNull, isQuoted, valueAt } from "./node.ts";
 
 export type Sink = (message: string) => void;
 
-/** @hime5 fu4.yaml-decoder.shown-characters How many characters of a scalar an unmarshal error quotes before cutting it off with an ellipsis. */
+/** @hime5 fu4.yaml-decoder.shown-characters */
 const SHOWN = 10;
 
-/** @hime5 fu4.yaml-decoder.yaml11-true-words Plain YAML 1.1 words that go-yaml reads as true for a boolean field, beyond the tagged true spellings. */
+/** @hime5 fu4.yaml-decoder.yaml11-true-words */
 const TRUE = new Set(["y", "Y", "yes", "Yes", "YES", "on", "On", "ON"]);
 
-/** @hime5 fu4.yaml-decoder.yaml11-false-words Plain YAML 1.1 words that go-yaml reads as false for a boolean field. */
+/** @hime5 fu4.yaml-decoder.yaml11-false-words */
 const FALSE = new Set(["n", "N", "no", "No", "NO", "off", "Off", "OFF"]);
 
-/** @hime5 fu4.yaml-decoder.tagged-true-spellings Spellings of a scalar already resolved as a bool tag that mean true. */
+/** @hime5 fu4.yaml-decoder.tagged-true-spellings */
 const TRUE_TAGGED = new Set(["true", "True", "TRUE"]);
 
-/** @hime5 fu4.yaml-decoder.kind-tags Tag printed for each node kind in an unmarshal error, since collections carry no tag of their own on the node. */
+/** @hime5 fu4.yaml-decoder.kind-tags */
 const TAGS: Readonly<Record<YamlKind, string>> = {
   mapping: "!!map",
   sequence: "!!seq",

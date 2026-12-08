@@ -2,7 +2,7 @@ export interface Entry {
   readonly key: string;
 }
 
-/** @hime5 ecosystems.stale-caches.run-and-attempt Matches the run id and attempt number in a cache key, so caches from different runs of the same job compare equal. */
+/** @hime5 ecosystems.stale-caches.run-and-attempt */
 const RUN_AND_ATTEMPT = /-\d{6,}(?:-\d+)?/gu;
 
 export const sameKind = (): string => "";

@@ -26,7 +26,7 @@ const keysOf = (line: string): Effect.Effect<readonly Note[]> =>
 
 const pitchOf = (note: Note): string => `${String(note.midi)} ${String(note.cents)}`;
 
-/** @hime5 fumx.test.conformance.pitches Pitch spellings, from the MIDI range edges to enharmonics, double accidentals and cent offsets, with the MIDI number each must read as. */
+/** @hime5 fumx.test.conformance.pitches */
 const PITCHES: readonly NoteCase[] = [
   ["the lowest MIDI note", "C-1", ["0 0"]],
   ["the highest MIDI note", "G9", ["127 0"]],
@@ -53,7 +53,7 @@ for (const [name, pitch, expected] of PITCHES) {
 
 const timingOf = (note: Note): string => `${fractionOf(note.offset)}+${fractionOf(note.length)}`;
 
-/** @hime5 fumx.test.conformance.timings Tuplets, nested tuplets, dotted values and chords with the start and length each note must get. */
+/** @hime5 fumx.test.conformance.timings */
 const TIMINGS: readonly NoteCase[] = [
   [
     "a triplet of eighths in the time of two",
@@ -104,7 +104,7 @@ const attributesOf = (note: Note): string =>
     " ",
   );
 
-/** @hime5 fumx.test.conformance.attributes Note lines with velocity, gate, release velocity or articulation, and the values each must read as. */
+/** @hime5 fumx.test.conformance.attributes */
 const ATTRIBUTES: readonly NoteCase[] = [
   ["a velocity", "  keys: C4 1/1 vel 0.5", ["vel 0.5 gate 1 off - art -"]],
   ["the loudest velocity", "  keys: C4 1/1 vel 1", ["vel 1 gate 1 off - art -"]],
@@ -121,7 +121,7 @@ for (const [name, line, expected] of ATTRIBUTES) {
   );
 }
 
-/** @hime5 fumx.test.conformance.problems Note lines that break a range or bar rule, each of which the reader must report. */
+/** @hime5 fumx.test.conformance.problems */
 const PROBLEMS: readonly (readonly [string, string])[] = [
   ["a pitch above the highest MIDI note", "  keys: G#9 1/1"],
   ["a pitch below the lowest MIDI note", "  keys: Cb-1 1/1"],
@@ -163,7 +163,7 @@ const issuesOf = (text: string): Effect.Effect<readonly string[]> =>
     );
   });
 
-/** @hime5 fumx.test.conformance.placed-problems Invalid note lines with the exact line, column and message the reader must report for each. */
+/** @hime5 fumx.test.conformance.placed-problems */
 const PLACED_PROBLEMS: readonly (readonly [string, string, readonly string[]])[] = [
   [
     "a velocity above 1 at its value",

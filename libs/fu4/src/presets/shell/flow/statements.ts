@@ -8,7 +8,7 @@ import { STATUS, joinAll, mergeAll, scopeOf, setStatus } from "./scope.ts";
 import type { Scope, Status } from "./scope.ts";
 import { valueStatus } from "./values.ts";
 
-/** @hime5 fu4.statements.branch-clauses Node types of the elif and else parts of an if statement, which are handled as separate branches rather than as statements of the main branch. */
+/** @hime5 fu4.statements.branch-clauses */
 const CLAUSES = new Set(["elif_clause", "else_clause"]);
 
 interface Split {
@@ -163,7 +163,7 @@ const list: Execute = (analysis, flow, node) => {
   return joinAll([first, second]);
 };
 
-/** @hime5 fu4.statements.handlers Flow handlers for compound shell statements by node type, used by the variable safety analysis. */
+/** @hime5 fu4.statements.handlers */
 export const STATEMENT_HANDLERS: ReadonlyMap<string, Execute> = new Map<string, Execute>([
   ["if_statement", branch],
   ["while_statement", loop],

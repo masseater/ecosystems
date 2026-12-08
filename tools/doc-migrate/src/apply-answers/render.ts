@@ -13,28 +13,28 @@ interface DocParts {
   readonly tags: readonly string[];
 }
 
-/** @hime5 doc-migrate.line-width The longest line a rendered JSDoc may take, as the formatter of the repositories sets it. */
+/** @hime5 doc-migrate.line-width */
 const LINE_WIDTH = 100;
 
-/** @hime5 doc-migrate.doc-margin The columns that ` * ` takes before the text of a JSDoc line. */
+/** @hime5 doc-migrate.doc-margin */
 const DOC_MARGIN = 3;
 
-/** @hime5 doc-migrate.minimum-words The fewest words a wrapped line takes, so that a word longer than the width still gets a line. */
+/** @hime5 doc-migrate.minimum-words */
 const MINIMUM_WORDS = 1;
 
-/** @hime5 doc-migrate.word-gap The columns that the space between two words takes. */
+/** @hime5 doc-migrate.word-gap */
 const WORD_GAP = 1;
 
-/** @hime5 doc-migrate.tag-line The start of a line of a JSDoc that begins its tags. */
+/** @hime5 doc-migrate.tag-line */
 const TAG_LINE = /^\s*@/u;
 
-/** @hime5 doc-migrate.paragraph-break The paragraph break in a description. */
+/** @hime5 doc-migrate.paragraph-break */
 const PARAGRAPH_BREAK = /\n\s*\n/u;
 
-/** @hime5 doc-migrate.whitespace-run A run of whitespace inside a paragraph. */
+/** @hime5 doc-migrate.whitespace-run */
 const WHITESPACE_RUN = /\s+/u;
 
-/** @hime5 doc-migrate.line-star The stars and space that open a line inside a JSDoc. */
+/** @hime5 doc-migrate.line-star */
 const LINE_STAR = /^\s*\*\s?/u;
 
 const linesOf = (doc: string): readonly string[] =>

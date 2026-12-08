@@ -4,18 +4,18 @@ import { Csv } from "effect/encoding";
 import { proseUnitsOf } from "./located.ts";
 import type { Parser, Unit } from "./parser.ts";
 
-/** @hime5 injection-bisect.csv.delimiters Field separator character of each supported table format, comma for CSV and tab for TSV. */
+/** @hime5 injection-bisect.csv.delimiters */
 const DELIMITERS = { comma: ",", tab: "\t" } as const;
 
 type Delimiter = keyof typeof DELIMITERS;
 
-/** @hime5 injection-bisect.csv.rows Fewest body rows after the header a text needs to count as a table, stricter for comma because commas are common in prose. */
+/** @hime5 injection-bisect.csv.rows */
 const ROWS = { comma: 2, tab: 1 } as const;
 
-/** @hime5 injection-bisect.csv.columns Fewest header columns a text needs to count as a table. */
+/** @hime5 injection-bisect.csv.columns */
 const COLUMNS = 2;
 
-/** @hime5 injection-bisect.csv.start Offset of the beginning of the text, used for the single prose unit when the table cannot be decoded. */
+/** @hime5 injection-bisect.csv.start */
 const START = 0;
 
 const recordsOf = (
@@ -69,7 +69,7 @@ const fieldsOf = (text: string, delimiter: Delimiter): readonly Unit[] =>
       ),
   });
 
-/** @hime5 injection-bisect.csv.csv-parser Recognizes comma-separated tables and splits them into one unit per field. */
+/** @hime5 injection-bisect.csv.csv-parser */
 export const csvParser: Parser = {
   format: "csv",
   extensions: [".csv"],
@@ -77,7 +77,7 @@ export const csvParser: Parser = {
   unitsOf: (text) => fieldsOf(text, "comma"),
 };
 
-/** @hime5 injection-bisect.csv.tsv-parser Recognizes tab-separated tables and splits them into one unit per field. */
+/** @hime5 injection-bisect.csv.tsv-parser */
 export const tsvParser: Parser = {
   format: "tsv",
   extensions: [".tsv", ".tab"],

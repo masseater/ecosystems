@@ -16,24 +16,24 @@ import {
 import { matchingCommands, scriptDialectOf } from "#/presets/audit-workflows/script.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 
-/** @hime5 fu4.adhoc-packages.meta Identifier and summary of the audit for packages installed in a step outside a lockfile. */
+/** @hime5 fu4.adhoc-packages.meta */
 const meta = { ident: "adhoc-packages", desc: "ad-hoc installation of packages" } as const;
 
 type Installer = (args: readonly string[]) => boolean;
 
-/** @hime5 fu4.adhoc-packages.value-options Options of each package manager that take a separate value, so that value is not mistaken for the subcommand. */
+/** @hime5 fu4.adhoc-packages.value-options */
 const VALUE_OPTIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["pnpm", new Set(["-C", "--dir", "-F", "--filter", "--filter-prod"])],
   ["yarn", new Set(["--cwd", "--mutex", "--cache-folder"])],
 ]);
 
-/** @hime5 fu4.adhoc-packages.wrappers Subcommands of each package manager that wrap another subcommand, such as `yarn global add`. */
+/** @hime5 fu4.adhoc-packages.wrappers */
 const WRAPPERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["yarn", new Set(["global"])],
   ["pnpm", new Set(["recursive", "multi", "m"])],
 ]);
 
-/** @hime5 fu4.adhoc-packages.npm-installs Spellings npm accepts for its install command, including its typo aliases. */
+/** @hime5 fu4.adhoc-packages.npm-installs */
 const NPM_INSTALLS = new Set([
   "install",
   "i",
@@ -100,7 +100,7 @@ const npm: Installer = (args) =>
     ({ value, rest }) => NPM_INSTALLS.has(value) && pipe(rest, Arr.some(isOperand)),
   );
 
-/** @hime5 fu4.adhoc-packages.installers Package manager commands mapped to the test that recognizes an ad hoc install with them. */
+/** @hime5 fu4.adhoc-packages.installers */
 const INSTALLERS: ReadonlyMap<string, Installer> = new Map([
   ["gem", reaches(is("install", "i"), isOperand)],
   ["bundle", reaches(is("add"), isOperand)],
@@ -145,5 +145,5 @@ const check = (step: StepView, context: AuditContext): Drafts => {
   );
 };
 
-/** @hime5 fu4.adhoc-packages.audit Audit that flags run steps installing packages without a lockfile, which leaves their versions unpinned. */
+/** @hime5 fu4.adhoc-packages.audit */
 export const adhocPackages: Audit = { ...meta, step: check, compositeStep: check };

@@ -5,16 +5,16 @@ import { descendants, fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 
 import { literalOf } from "./command-name.ts";
 
-/** @hime5 fu4.options.end-of-flags Argument that ends a command's options, and the prefix of a long option. */
+/** @hime5 fu4.options.end-of-flags */
 const END_OF_FLAGS = "--";
 
-/** @hime5 fu4.options.long-prefix-length Length of the double dash in front of a long option. */
+/** @hime5 fu4.options.long-prefix-length */
 const LONG_PREFIX = 2;
 
-/** @hime5 fu4.options.short-prefix-length Length of the single dash in front of short option letters. */
+/** @hime5 fu4.options.short-prefix-length */
 const SHORT_PREFIX = 1;
 
-/** @hime5 fu4.options.name-count Count of leading words that are the command name rather than its arguments. */
+/** @hime5 fu4.options.name-count */
 const NAME = 1;
 
 const wordsOf = (command: SyntaxNode): readonly string[] =>

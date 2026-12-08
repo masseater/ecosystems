@@ -14,13 +14,13 @@ import {
   workflowLocation,
 } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.dangerous-triggers.meta Identifier and summary of the audit for workflow triggers that run with privileges on untrusted input. */
+/** @hime5 fu4.dangerous-triggers.meta */
 const meta = {
   ident: "dangerous-triggers",
   desc: "use of fundamentally insecure workflow trigger",
 } as const;
 
-/** @hime5 fu4.dangerous-triggers.labeler Reference to actions/labeler, the one action that makes pull_request_target acceptable on its own. */
+/** @hime5 fu4.dangerous-triggers.labeler */
 const LABELER = fixed("actions/labeler");
 
 const onlyOne = <Value>(items: readonly Value[]): Option.Option<Value> =>
@@ -41,7 +41,7 @@ const isLabelerOnly = (workflow: WorkflowInput): boolean =>
     Option.exists((step) => Option.isSome(usageOf(LABELER)(stepView(step)))),
   );
 
-/** @hime5 fu4.dangerous-triggers.audit Audit that flags workflows triggered by pull_request_target or workflow_run, which are almost always used insecurely. */
+/** @hime5 fu4.dangerous-triggers.audit */
 export const dangerousTriggers: Audit = {
   ...meta,
   workflow: (workflow) => {

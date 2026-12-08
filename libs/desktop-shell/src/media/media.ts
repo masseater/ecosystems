@@ -3,7 +3,7 @@ import { Atom } from "effect/reactivity";
 
 import type { Opened, Source } from "#/media-notes/index.ts";
 
-/** @hime5 desktop-shell.media.opened-atom Media currently opened in the shell, if any; state tied to one media resets when it changes. @internal */
+/** @hime5 desktop-shell.media.opened-atom @internal */
 export const openedAtom = Atom.make(Option.none<Opened>()).pipe(Atom.keepAlive);
 
 export const keyOf = ({ site, id }: Source): string => `${site}:${id}`;

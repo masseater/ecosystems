@@ -36,14 +36,14 @@ const tag = (found: Case<"bestTag">): Outcome => ({
 
 const outcomesOf = (units: Units): readonly Outcome[] => [...pipe(units.bestTag, Arr.map(tag))];
 
-/** @hime5 fu4.test.zizmor-units-remote.here Directory of the test file, where the recorded zizmor unit fixture lives. */
+/** @hime5 fu4.test.zizmor-units-remote.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-units-remote.services Node runtime the tag selection comparisons run on. */
+/** @hime5 fu4.test.zizmor-units-remote.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

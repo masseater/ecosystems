@@ -1,4 +1,4 @@
-/** @hime5 fu4.internal-variables.names Variable names conventionally used as throwaways, which the unused variable check does not report. */
+/** @hime5 fu4.internal-variables.names */
 export const INTERNAL_VARIABLES: ReadonlySet<string> = new Set([
   "",
   "_",

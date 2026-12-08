@@ -10,37 +10,37 @@ import { invocationOf } from "./tail-events.ts";
 import type { TailEvent } from "./tail-events.ts";
 import { tracesOf } from "./tail-otlp.ts";
 
-/** @hime5 workers-otel.test.tail-otlp.trace-id Trace the fixture invocation belongs to. */
+/** @hime5 workers-otel.test.tail-otlp.trace-id */
 const TRACE_ID = "0af7651916cd43dd8448eb211c80319c";
 
-/** @hime5 workers-otel.test.tail-otlp.span-id Span the Worker's onset opens and the later events attach to. */
+/** @hime5 workers-otel.test.tail-otlp.span-id */
 const SPAN_ID = "b7ad6b7169203331";
 
-/** @hime5 workers-otel.test.tail-otlp.linked-trace-id Trace of the span the Worker span links to. */
+/** @hime5 workers-otel.test.tail-otlp.linked-trace-id */
 const LINKED_TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 
-/** @hime5 workers-otel.test.tail-otlp.linked-span-id Span the Worker span links to. */
+/** @hime5 workers-otel.test.tail-otlp.linked-span-id */
 const LINKED_SPAN_ID = "00f067aa0ba902b7";
 
-/** @hime5 workers-otel.test.tail-otlp.sampled Trace flags of the linked span, marking it sampled. */
+/** @hime5 workers-otel.test.tail-otlp.sampled */
 const SAMPLED = 1;
 
-/** @hime5 workers-otel.test.tail-otlp.dropped Attributes the link reports as dropped, which must reach the OTLP link. */
+/** @hime5 workers-otel.test.tail-otlp.dropped */
 const DROPPED = 2;
 
-/** @hime5 workers-otel.test.tail-otlp.epoch Millisecond timestamp every event of the fixture happens at. */
+/** @hime5 workers-otel.test.tail-otlp.epoch */
 const EPOCH = 0;
 
-/** @hime5 workers-otel.test.tail-otlp.at Date every fixture event is stamped with. */
+/** @hime5 workers-otel.test.tail-otlp.at */
 const AT = DateTime.toDateUtc(DateTime.makeUnsafe(EPOCH));
 
-/** @hime5 workers-otel.test.tail-otlp.parent-context Context of the onset event, which carries only the trace. */
+/** @hime5 workers-otel.test.tail-otlp.parent-context */
 const parent: TailStream.SpanContext = { traceId: TRACE_ID };
 
-/** @hime5 workers-otel.test.tail-otlp.own-context Context of events that belong to the Worker's own span. */
+/** @hime5 workers-otel.test.tail-otlp.own-context */
 const own: TailStream.SpanContext = { traceId: TRACE_ID, spanId: SPAN_ID };
 
-/** @hime5 workers-otel.test.tail-otlp.onset Fetch onset that opens the Worker span. */
+/** @hime5 workers-otel.test.tail-otlp.onset */
 const onset: TailStream.Onset = {
   type: "onset",
   spanId: SPAN_ID,
@@ -59,7 +59,7 @@ const linksWith = (attributes: readonly TailStream.Attribute[]): TailStream.Span
   ],
 });
 
-/** @hime5 workers-otel.test.tail-otlp.outcome Successful outcome that closes the Worker span. */
+/** @hime5 workers-otel.test.tail-otlp.outcome */
 const outcome: TailStream.Outcome = { type: "outcome", outcome: "ok", cpuTime: 0, wallTime: 0 };
 
 const linkedOf = (

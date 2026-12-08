@@ -9,7 +9,7 @@ import {
   pipe,
 } from "effect";
 
-/** @hime5 node-repo.report.tag Field that names the kind of a tagged error, left out of the field list. */
+/** @hime5 node-repo.report.tag */
 const TAG = "_tag";
 
 const fieldsOf = (failure: unknown): string =>

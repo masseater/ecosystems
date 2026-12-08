@@ -8,13 +8,13 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import { checkInputs } from "./action-inputs.ts";
 
-/** @hime5 fu4.action-remote.docker-prefix Prefix of an action reference that runs a Docker image. */
+/** @hime5 fu4.action-remote.docker-prefix */
 const DOCKER = "docker://";
 
-/** @hime5 fu4.action-remote.next Offset past a separator to the text after it. */
+/** @hime5 fu4.action-remote.next */
 const NEXT = 1;
 
-/** @hime5 fu4.action-remote.start Index where text begins, the start of the part before a separator. */
+/** @hime5 fu4.action-remote.start */
 const START = 0;
 
 const invalidFormat = (fail: Fail, uses: Text, why: string): void => {

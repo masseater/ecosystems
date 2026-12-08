@@ -1,7 +1,7 @@
 import { Array as Arr, String as Str, pipe } from "effect";
 import { Minimatch } from "minimatch";
 
-/** @hime5 path-kit.glob.negation Prefix of a glob that excludes paths. */
+/** @hime5 path-kit.glob.negation */
 const NEGATION = "!";
 
 export type Matcher = (path: string) => boolean;

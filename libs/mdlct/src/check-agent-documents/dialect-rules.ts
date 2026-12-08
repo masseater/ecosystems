@@ -19,19 +19,19 @@ import { checkLinks } from "./check-links.ts";
 import { checkReachability } from "./check-reachability.ts";
 import type { Finding, RuleId } from "./finding.ts";
 
-/** @hime5 mdlct.dialect-rules.separator Path delimiter used to split document paths and to join the installed skill location. */
+/** @hime5 mdlct.dialect-rules.separator */
 const SEPARATOR = "/";
 
-/** @hime5 mdlct.dialect-rules.root Repository root, under which every local skill file is collected. */
+/** @hime5 mdlct.dialect-rules.root */
 const ROOT = "";
 
-/** @hime5 mdlct.dialect-rules.node-modules Directory where installed packages, and the skills they ship, live. */
+/** @hime5 mdlct.dialect-rules.node-modules */
 const NODE_MODULES = "node_modules";
 
-/** @hime5 mdlct.dialect-rules.skills Directory inside a package that holds its skill folders. */
+/** @hime5 mdlct.dialect-rules.skills */
 const SKILLS = "skills";
 
-/** @hime5 mdlct.dialect-rules.skill-md File name of a skill's entry document, used to tell skills from use cases and references. */
+/** @hime5 mdlct.dialect-rules.skill-md */
 const SKILL_MD = "SKILL.md";
 
 const nameOf = (context: RuleContext, file: string): Option.Option<string> =>
@@ -67,7 +67,7 @@ const installed = (context: RuleContext, reference: SkillReference): boolean => 
   return Option.isSome(Option.fromUndefinedOr(text));
 };
 
-/** @hime5 mdlct.dialect-rules.local-skill-index-cache Caches the local skill keys per file listing, so they are collected once per lint run rather than once per document. */
+/** @hime5 mdlct.dialect-rules.local-skill-index-cache */
 const indexes = new WeakMap<RuleContext["filesUnder"], ReadonlySet<string>>();
 
 const indexOf = (context: RuleContext): SkillIndex => {
@@ -104,7 +104,7 @@ const findingsOf = (context: RuleContext): readonly Finding[] =>
     ],
   });
 
-/** @hime5 mdlct.dialect-rules.findings-cache Caches the findings per document root, so the shared checks run once while each dialect rule reports only its own share. */
+/** @hime5 mdlct.dialect-rules.findings-cache */
 const found = new WeakMap<object, readonly Finding[]>();
 
 const dialectRule = (id: RuleId, description: string): Rule =>
@@ -123,7 +123,7 @@ const dialectRule = (id: RuleId, description: string): Rule =>
     }),
   });
 
-/** @hime5 mdlct.dialect-rules.dialect-rules Rules enforcing the skill document dialect, from frontmatter and headings to skill reference form and targets. */
+/** @hime5 mdlct.dialect-rules.dialect-rules */
 export const DIALECT_RULES: Readonly<Record<RuleId, Rule>> = {
   frontmatter: dialectRule(
     "frontmatter",

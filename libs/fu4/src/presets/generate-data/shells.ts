@@ -8,19 +8,19 @@ import { renderDocs } from "./liquid.ts";
 import { bodyRows, codeAt, parseMarkdown } from "./markdown.ts";
 import { SHELLS } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.shells.every-platform Platform cell text of a shell available on every runner operating system. */
+/** @hime5 fu4.generate-data.shells.every-platform */
 const EVERY_PLATFORM = "All";
 
-/** @hime5 fu4.generate-data.shells.unix-platform Platform cell text of shells available on Linux and macOS runners. */
+/** @hime5 fu4.generate-data.shells.unix-platform */
 const UNIX = "Linux / macOS";
 
-/** @hime5 fu4.generate-data.shells.windows-platform Platform cell text of shells available on Windows runners. */
+/** @hime5 fu4.generate-data.shells.windows-platform */
 const WINDOWS = "Windows";
 
-/** @hime5 fu4.generate-data.shells.platform-column Position of the platform column in the supported shells table. */
+/** @hime5 fu4.generate-data.shells.platform-column */
 const PLATFORM_COLUMN = 0;
 
-/** @hime5 fu4.generate-data.shells.shell-column Position of the shell keyword column in the supported shells table. */
+/** @hime5 fu4.generate-data.shells.shell-column */
 const SHELL_COLUMN = 1;
 
 interface PlatformShell {
@@ -50,7 +50,7 @@ const supported =
       Arr.sortBy(Str.Order),
     );
 
-/** @hime5 fu4.generate-data.shells.shells Generates the shell keywords per platform from the GitHub docs table of supported shells. @internal */
+/** @hime5 fu4.generate-data.shells.shells @internal */
 export const shells: Effect.Effect<Shells, GenerateDataError, HttpClient.HttpClient> = Effect.gen(
   function* shells() {
     const source = yield* renderDocs(SHELLS);

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync } from "node:fs";
 
-/** @hime5 ecosystems.runner.max-output-bytes Largest command output an action reads, set to 256 MiB so large gh api responses are not cut off. */
+/** @hime5 ecosystems.runner.max-output-bytes */
 const MAX_OUTPUT_BYTES = 268_435_456;
 
 export const env = (name: string): string => {
@@ -69,7 +69,7 @@ export interface Request {
   readonly body?: string;
 }
 
-/** @hime5 ecosystems.runner.exit-failure Process exit code an action uses to fail its step. */
+/** @hime5 ecosystems.runner.exit-failure */
 export const EXIT_FAILURE = 1;
 
 const brokerOk = async (path: string, init: Request): Promise<Response> => {
@@ -85,13 +85,13 @@ const brokerJson = async (path: string, init: Request): Promise<unknown> => {
   return response.json();
 };
 
-/** @hime5 ecosystems.runner.attempts How many times a credential broker call is tried before its error is raised. */
+/** @hime5 ecosystems.runner.attempts */
 const ATTEMPTS = 4;
 
-/** @hime5 ecosystems.runner.first-attempt Number of the initial credential broker call in the retry count. */
+/** @hime5 ecosystems.runner.first-attempt */
 const FIRST_ATTEMPT = 1;
 
-/** @hime5 ecosystems.runner.next-attempt Step by which the retry count advances after a failed broker call. */
+/** @hime5 ecosystems.runner.next-attempt */
 const NEXT = 1;
 
 export const brokerJsonWithRetry = async (

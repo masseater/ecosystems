@@ -16,7 +16,7 @@ export type Mapped =
   | Readonly<{ status: "ok"; segments: readonly Segment[] }>
   | Readonly<{ status: "error"; fallback: string; issues: readonly Issue[] }>;
 
-/** @hime5 node-repo.map-content.parse-error-code Diagnostic code given to every problem reported from a source that failed to parse. */
+/** @hime5 node-repo.map-content.parse-error-code */
 const PARSE_ERROR = 1;
 
 const built = (

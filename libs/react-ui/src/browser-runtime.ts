@@ -4,16 +4,16 @@ import { OtlpSerialization, OtlpTracer } from "effect/observability";
 
 import { portfolio, tracesUrl } from "#/portfolio.ts";
 
-/** @hime5 react-ui.browser-runtime.export-interval How often the browser flushes buffered spans to the trace collector. */
+/** @hime5 react-ui.browser-runtime.export-interval */
 const EXPORT_INTERVAL = Duration.fromInputUnsafe("2 seconds");
 
-/** @hime5 react-ui.browser-runtime.max-batch Most spans the browser sends in one export request. */
+/** @hime5 react-ui.browser-runtime.max-batch */
 const MAX_BATCH = 64;
 
-/** @hime5 react-ui.browser-runtime.keep-alive Makes trace export requests keepalive so spans still reach the collector when the page unloads. */
+/** @hime5 react-ui.browser-runtime.keep-alive */
 const keepAlive = Layer.succeed(FetchHttpClient.RequestInit, { keepalive: true });
 
-/** @hime5 react-ui.browser-runtime.tracer OTLP trace exporter pointed at the site's own trace route, built when the page loads so it reads the current URL. */
+/** @hime5 react-ui.browser-runtime.tracer */
 const tracer = Layer.unwrap(
   Effect.sync(() =>
     OtlpTracer.layer({
@@ -25,12 +25,12 @@ const tracer = Layer.unwrap(
   ),
 );
 
-/** @hime5 react-ui.browser-runtime.browser-telemetry Trace exporter wired to JSON serialization and the fetch client so it can run in a browser. */
+/** @hime5 react-ui.browser-runtime.browser-telemetry */
 const browserTelemetry = tracer.pipe(
   Layer.provide(OtlpSerialization.layerJson),
   Layer.provide(FetchHttpClient.layer),
   Layer.provide(keepAlive),
 );
 
-/** @hime5 react-ui.browser-runtime.runtime Shared runtime that browser code runs effects on so their spans are exported to the site. */
+/** @hime5 react-ui.browser-runtime.runtime */
 export const browserRuntime = ManagedRuntime.make(browserTelemetry);

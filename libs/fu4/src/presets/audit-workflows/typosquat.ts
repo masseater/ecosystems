@@ -3,16 +3,16 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import popularActions from "#/presets/upstream/zizmor/popular-actions.json" with { type: "json" };
 import popularPreCommit from "#/presets/upstream/zizmor/popular-pre-commit-repos.json" with { type: "json" };
 
-/** @hime5 fu4.typosquat.slug-alphabet Characters a slug may contain, inserted one at a time to find popular slugs that a name drops a character from. */
+/** @hime5 fu4.typosquat.slug-alphabet */
 const ALPHABET = Arr.fromIterable("abcdefghijklmnopqrstuvwxyz0123456789-_./");
 
-/** @hime5 fu4.typosquat.word-delimiters Separators tried when joining reordered words, so a reordering with a different separator still matches. */
+/** @hime5 fu4.typosquat.word-delimiters */
 const DELIMITERS = Arr.fromIterable("-_/");
 
-/** @hime5 fu4.typosquat.max-words Cap on how many words are reordered, keeping the permutation count bounded for long slugs. */
+/** @hime5 fu4.typosquat.max-words */
 const MAX_WORDS = 5;
 
-/** @hime5 fu4.typosquat.typo-map Keyboard neighbours and look-alike glyphs for each character, the common mistakes a typosquatter imitates. */
+/** @hime5 fu4.typosquat.typo-map */
 const TYPOS: ReadonlyMap<string, readonly string[]> = new Map([
   ["1", ["2", "q", "i", "l"]],
   ["2", ["1", "q", "w", "3"]],
@@ -56,28 +56,28 @@ const TYPOS: ReadonlyMap<string, readonly string[]> = new Map([
   ["/", ["-", "_"]],
 ]);
 
-/** @hime5 fu4.typosquat.none Zero, used as a start index, an insertion width and the end of permutation recursion. */
+/** @hime5 fu4.typosquat.none */
 const NONE = 0;
 
-/** @hime5 fu4.typosquat.next One, the step to the following character or word. */
+/** @hime5 fu4.typosquat.next */
 const NEXT = 1;
 
-/** @hime5 fu4.typosquat.pair-width Width of two adjacent characters replaced when collapsing or swapping them. */
+/** @hime5 fu4.typosquat.pair-width */
 const PAIR = 2;
 
-/** @hime5 fu4.typosquat.ascii-limit Highest ASCII code point; repeated characters above it are not collapsed. */
+/** @hime5 fu4.typosquat.ascii-limit */
 const ASCII_LIMIT = 127;
 
-/** @hime5 fu4.typosquat.first-code-point Index of the code point read from a single character. */
+/** @hime5 fu4.typosquat.first-code-point */
 const FIRST = 0;
 
-/** @hime5 fu4.typosquat.version-suffix Trailing digits stripped to see whether a name differs from a popular slug only by a version number. */
+/** @hime5 fu4.typosquat.version-suffix */
 const VERSION_SUFFIX = /[0-9]+$/u;
 
-/** @hime5 fu4.typosquat.dash-suffix Trailing dashes left behind after the version digits are stripped. */
+/** @hime5 fu4.typosquat.dash-suffix */
 const DASH_SUFFIX = /-+$/u;
 
-/** @hime5 fu4.typosquat.word-delimiter Splits a slug into words that can be reordered. */
+/** @hime5 fu4.typosquat.word-delimiter */
 const WORD_DELIMITER = /[-_/]/u;
 
 const isAscii = (char: string): boolean =>
@@ -90,7 +90,7 @@ const joined = (chars: readonly string[]): string => Arr.join(chars, "");
 const ownerOf = (slug: string): string =>
   Option.getOrElse(Arr.head(Str.split("/")(slug)), () => slug);
 
-/** @hime5 fu4.typosquat.popular-corpus Popular actions and pre-commit repositories mapped to their owners, the names a squatter would imitate. */
+/** @hime5 fu4.typosquat.popular-corpus */
 const CORPUS: ReadonlyMap<string, string> = new Map(
   pipe(
     Arr.appendAll(popularActions, popularPreCommit),
@@ -223,7 +223,7 @@ const typos = (name: string): readonly string[] => {
   );
 };
 
-/** @hime5 fu4.typosquat.checks Typo generators paired with the kind each reports, tried in order until one finds a popular slug. */
+/** @hime5 fu4.typosquat.checks */
 const CHECKS: readonly (readonly [Kind, (name: string) => readonly string[]])[] = [
   ["repeats characters in", repeated],
   ["swaps characters in", swappedCharacters],
@@ -233,7 +233,7 @@ const CHECKS: readonly (readonly [Kind, (name: string) => readonly string[]])[] 
   ["uses a common typo for", typos],
 ];
 
-/** @hime5 fu4.typosquat.squat-cache Memo of search results by owner and name, so each action is checked once per run. */
+/** @hime5 fu4.typosquat.squat-cache */
 const squats = new Map<string, Option.Option<string>>();
 
 const searched = (name: string, owner: string): Option.Option<string> => {

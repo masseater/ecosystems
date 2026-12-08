@@ -10,13 +10,13 @@ import { channelReadOf } from "./channel.ts";
 import type { ChannelRead } from "./channel.ts";
 import type { PlacedEvent } from "./placed.ts";
 
-/** @hime5 fumx.midi-timeline.quarters-per-whole Quarter notes in a whole note, used to turn MIDI pulses per quarter into fumx ticks. */
+/** @hime5 fumx.midi-timeline.quarters-per-whole */
 const QUARTERS_PER_WHOLE = 4;
 
-/** @hime5 fumx.midi-timeline.none Starting tick and fallback when a file or track has no events. */
+/** @hime5 fumx.midi-timeline.none */
 const NONE = 0;
 
-/** @hime5 fumx.midi-timeline.next Offset from an event to its running total, since the scan starts with the initial zero. */
+/** @hime5 fumx.midi-timeline.next */
 const NEXT = 1;
 
 interface Placed {

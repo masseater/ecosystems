@@ -3,24 +3,24 @@ import { expect, test, vi } from "vite-plus/test";
 
 import worker from "./workers-tracing-trace-sink.ts";
 
-/** @hime5 workers-otel.test.workers-tracing-trace-sink.token Bearer token the trace sink is configured to accept. */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.token */
 const TOKEN = "0123456789abcdef0123456789abcdef";
 
-/** @hime5 workers-otel.test.workers-tracing-trace-sink.same-length-token Wrong token as long as the right one, so the comparison cannot reject it by length alone. */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.same-length-token */
 const SAME_LENGTH_TOKEN = "0123456789abcdef0123456789abcdeX";
 
-/** @hime5 workers-otel.test.workers-tracing-trace-sink.url-path Address the test posts OTLP traces to. */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.url-path */
 const URL_PATH = "https://sink.example/v1/traces";
 
-/** @hime5 workers-otel.test.workers-tracing-trace-sink.one-span Span count logged when the sink accepts a send carrying one span. */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.one-span */
 const ONE = 1;
 
-/** @hime5 workers-otel.test.workers-tracing-trace-sink.no-spans Span count logged when the sink refuses a send. */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.no-spans */
 const NONE = 0;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 workers-otel.test.workers-tracing-trace-sink.body OTLP JSON body holding one span, sent to the sink in each test. */
+/** @hime5 workers-otel.test.workers-tracing-trace-sink.body */
 const body = encodeJson({
   resourceSpans: [
     {

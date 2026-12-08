@@ -9,13 +9,13 @@ export interface OcrOptions {
   readonly worker?: Partial<WorkerOptions>;
 }
 
-/** @hime5 injection-bisect.ocr.default-languages Recognition languages used when none are given, Japanese and English. */
+/** @hime5 injection-bisect.ocr.default-languages */
 const DEFAULT_LANGUAGES = ["jpn", "eng"] as const;
 
-/** @hime5 injection-bisect.ocr.page-break Separator between the texts of pages or images joined into one document. */
+/** @hime5 injection-bisect.ocr.page-break */
 export const PAGE_BREAK = "\n\n";
 
-/** @hime5 injection-bisect.ocr.one-at-a-time Runs recognition sequentially so one Tesseract worker handles images in turn. */
+/** @hime5 injection-bisect.ocr.one-at-a-time */
 export const ONE_AT_A_TIME = { concurrency: 1 } as const;
 
 export const recognizedText =

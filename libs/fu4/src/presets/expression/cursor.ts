@@ -13,13 +13,13 @@ export interface Scan {
   readonly start: Cursor;
 }
 
-/** @hime5 fu4.cursor.first Number lines and columns start from and advance by. */
+/** @hime5 fu4.cursor.first */
 const FIRST = 1;
 
-/** @hime5 fu4.cursor.newline Character that moves the position to the next line. */
+/** @hime5 fu4.cursor.newline */
 const NEWLINE = "\n";
 
-/** @hime5 fu4.cursor.origin Position at the start of the source. */
+/** @hime5 fu4.cursor.origin */
 export const ORIGIN: Cursor = { offset: 0, line: FIRST, column: FIRST };
 
 export const peek =

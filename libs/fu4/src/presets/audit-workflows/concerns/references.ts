@@ -7,7 +7,7 @@ import {
   staleActionRefs,
 } from "#/presets/audit-workflows/rules/index.ts";
 
-/** @hime5 fu4.audit-concerns.references Audits of action refs: impostor commits, ambiguous or mismatched versions, stale refs and known vulnerable actions. */
+/** @hime5 fu4.audit-concerns.references */
 export const REFERENCES: readonly Audit[] = [
   impostorCommit,
   refConfusion,

@@ -35,7 +35,7 @@ export const AntigravityHooksFileSchema = Schema.Record(Schema.String, Antigravi
 
 export type AntigravityHooksFile = typeof AntigravityHooksFileSchema.Type;
 
-/** @hime5 agent-effect-plugins.hooks-file.flat-event-by-name Antigravity events without tool matchers keyed by themselves, so a hook names its event rather than spelling it. */
+/** @hime5 agent-effect-plugins.hooks-file.flat-event-by-name */
 export const FLAT_EVENT = {
   SessionStart: "SessionStart",
   PreInvocation: "PreInvocation",
@@ -43,7 +43,7 @@ export const FLAT_EVENT = {
   Stop: "Stop",
 } as const;
 
-/** @hime5 agent-effect-plugins.hooks-file.flat-events Antigravity events that fire without a tool and so take plain command lists. */
+/** @hime5 agent-effect-plugins.hooks-file.flat-events */
 export const FLAT_EVENTS = [
   FLAT_EVENT.SessionStart,
   FLAT_EVENT.PreInvocation,
@@ -51,10 +51,10 @@ export const FLAT_EVENTS = [
   FLAT_EVENT.Stop,
 ] as const;
 
-/** @hime5 agent-effect-plugins.hooks-file.tool-event-by-name Antigravity tool-call events keyed by themselves, so a hook names its event rather than spelling it. */
+/** @hime5 agent-effect-plugins.hooks-file.tool-event-by-name */
 export const TOOL_EVENT = { PreToolUse: "PreToolUse", PostToolUse: "PostToolUse" } as const;
 
-/** @hime5 agent-effect-plugins.hooks-file.tool-events Antigravity events that fire around a tool call and so take matcher groups. */
+/** @hime5 agent-effect-plugins.hooks-file.tool-events */
 export const TOOL_EVENTS = [TOOL_EVENT.PreToolUse, TOOL_EVENT.PostToolUse] as const;
 
 export type FlatEvent = (typeof FLAT_EVENTS)[number];

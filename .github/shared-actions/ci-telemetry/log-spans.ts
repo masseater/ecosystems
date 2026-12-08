@@ -44,43 +44,43 @@ interface Transition {
   readonly apply: (state: State, line: Line, found: Groups) => State;
 }
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.stamped-line Matches a job log line with its timestamp at 100-nanosecond precision and the text after it. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.stamped-line */
 const STAMPED =
   /^\uFEFF?(?<seconds>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(?<ticks>\d{7})Z (?<body>.*)$/u;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.action-start Matches the marker GitHub writes when a composite action step starts, with its display name and id. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.action-start */
 const ACTION_START = /^##\[start-action display=(?<display>.*);id=(?<id>[^;\]]+)\]$/u;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.action-end Matches the marker GitHub writes when a composite action step ends, with its id and conclusion. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.action-end */
 const ACTION_END =
   /^##\[end-action id=(?<id>[^;\]]+);outcome=[^;]+;conclusion=(?<conclusion>[^;]+);duration_ms=\d+\]$/u;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.task-start Matches the line Vite+ prints when a task starts, with its command and cache status. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.task-start */
 const TASK_START =
   /^\[(?<name>[^\]]+)\] (?:~\S*)?\$ (?<command>.*) [◉○⊘] (?<cache>(?:remote )?cache (?:hit|miss|disabled))(?:: (?<reason>.*?))?(?:, (?:replaying|executing))?$/u;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.task-end Matches the line Vite+ prints when a task's output ends. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.task-end */
 const TASK_END = /^── \[(?<name>[^\]]+)\] ──$/u;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.nanos-per-milli Nanoseconds in a millisecond, for converting the parsed second of a timestamp. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.nanos-per-milli */
 const NANOS_PER_MILLI = 1_000_000n;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.nanos-per-tick Nanoseconds in one of the seven fractional digits of a log timestamp. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.nanos-per-tick */
 const NANOS_PER_TICK = 100n;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.step-start-slack One second of tolerance, because the API's step start times are rounded and a step's first lines can precede them. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.step-start-slack */
 const STEP_START_SLACK = 1_000_000_000n;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.not-found Index a search returns when no step started before a line, which places the line under the job itself. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.not-found */
 const NOT_FOUND = -1;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.last Index of the innermost open action, which encloses the current line. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.last */
 const LAST = -1;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.first Start index for keeping the open actions that came before one that ended. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.first */
 const FIRST = 0;
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.action-id-attribute Span attribute that carries the id of a composite action step, used to pair its start and end markers. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.action-id-attribute */
 const ACTION_ID = "github.action.id";
 
 const groupsOf =
@@ -171,7 +171,7 @@ const taskStarted = (state: State, line: Line, found: Groups): State => {
   return { ...before, tasks: [...before.tasks, task] };
 };
 
-/** @hime5 ecosystems.ci-telemetry.log-spans.transitions Log line patterns tried in order, each with the change to the state it makes. */
+/** @hime5 ecosystems.ci-telemetry.log-spans.transitions */
 const TRANSITIONS: readonly Transition[] = [
   { pattern: ACTION_START, apply: actionStarted },
   { pattern: ACTION_END, apply: actionEnded },

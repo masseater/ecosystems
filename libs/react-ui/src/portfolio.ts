@@ -1,22 +1,22 @@
 import { Option, Record as Rec } from "effect";
 
-/** @hime5 react-ui.portfolio.x-user Handle of the owner's account on X. */
+/** @hime5 react-ui.portfolio.x-user */
 const xUser = "r_masseater";
 
-/** @hime5 react-ui.portfolio.url Origin of the owner's portfolio site. */
+/** @hime5 react-ui.portfolio.url */
 const url = "https://masseater.dev";
 
-/** @hime5 react-ui.portfolio.traces-path Route on the site where browsers post their spans. */
+/** @hime5 react-ui.portfolio.traces-path */
 const tracesPath = "/otlp/v1/traces";
 
-/** @hime5 react-ui.portfolio.external-sections Sections of the portfolio served by separate apps, with their full addresses. */
+/** @hime5 react-ui.portfolio.external-sections */
 const externalSections: Readonly<Record<string, string>> = {
   sloppedia: `${url}/sloppedia/`,
   nikogori: `${url}/nikogori/`,
   "ai-produced": `${url}/ai-produced/`,
 };
 
-/** @hime5 react-ui.portfolio.site Identity, links, sections and tracing settings of the owner's portfolio site, shared by its apps. */
+/** @hime5 react-ui.portfolio.site */
 export const portfolio = {
   url,
   name: "masseater",

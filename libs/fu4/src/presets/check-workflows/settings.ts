@@ -18,7 +18,7 @@ export interface Settings {
 
 const decode = Schema.decodeUnknownOption(ActionlintSettings);
 
-/** @hime5 fu4.settings.parsed-cache Cache of settings already read, keyed by the settings object so each lint run reads them once. */
+/** @hime5 fu4.settings.parsed-cache */
 const parsed = new WeakMap<object, Settings>();
 
 const parse = (raw: RuleContext["settings"]): Settings => {

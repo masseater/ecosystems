@@ -6,19 +6,19 @@ import type { LinkResolver } from "#/render-markdown.ts";
 
 type Target = readonly [string, string];
 
-/** @hime5 intent-book.links.leading-slash Matches the slash a route starts with, removed before a route is joined to a base or used as a file path. */
+/** @hime5 intent-book.links.leading-slash */
 const LEADING_SLASH = /^\//u;
 
-/** @hime5 intent-book.links.placeholder-origin Placeholder origin that lets relative links in a document be resolved with the URL parser without touching a real host. */
+/** @hime5 intent-book.links.placeholder-origin */
 const ORIGIN = "https://intent-book.invalid/";
 
-/** @hime5 intent-book.links.skills-root Directory the skills sit in, which links must point inside to be rewritten to site pages. */
+/** @hime5 intent-book.links.skills-root */
 const SKILLS_ROOT = "skills/";
 
-/** @hime5 intent-book.links.github-prefix Prefix of repository URLs that can be linked to a file view, so links outside the skills open the file on GitHub. */
+/** @hime5 intent-book.links.github-prefix */
 const GITHUB = "https://github.com/";
 
-/** @hime5 intent-book.links.skill-file File name of a skill's main document inside its directory. */
+/** @hime5 intent-book.links.skill-file */
 const SKILL_FILE = "SKILL.md";
 
 export const withBase =

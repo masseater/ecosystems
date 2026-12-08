@@ -8,7 +8,7 @@ import { COMMIT, usesRef } from "#/presets/audit-workflows/uses.ts";
 import { isModernTag } from "./artipacked-steps.ts";
 import type { Checkout } from "./artipacked-steps.ts";
 
-/** @hime5 fu4.artipacked-online.unbounded-concurrency Lets all checkout tag lookups run at once. */
+/** @hime5 fu4.artipacked-online.unbounded-concurrency */
 const UNBOUNDED = { concurrency: "unbounded" } as const;
 
 const isUnresolved = (checkout: Checkout): boolean =>

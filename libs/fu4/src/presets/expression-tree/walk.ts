@@ -13,16 +13,16 @@ type CallExpr = Extract<Expr, { readonly type: "call" }>;
 
 type Equals = (left: Expr, right: Expr) => boolean;
 
-/** @hime5 fu4.walk.commutative-operators Binary operators whose operands may be swapped without changing the result, so swapped conditions count as the same. */
+/** @hime5 fu4.walk.commutative-operators */
 const COMMUTATIVE = new Set(["and", "or", "eq", "neq"]);
 
-/** @hime5 fu4.walk.dataflow-calls Functions whose result carries their arguments' values through, so a context passed to them still flows into the output. */
+/** @hime5 fu4.walk.dataflow-calls */
 const DATAFLOW_CALLS = new Set(["tojson", "fromjson", "format", "join"]);
 
-/** @hime5 fu4.walk.case-pair-size Size of a condition and value pair in the arguments of case(). */
+/** @hime5 fu4.walk.case-pair-size */
 const PAIR = 2;
 
-/** @hime5 fu4.walk.case-value-position Position of the value within each condition and value pair of case(). */
+/** @hime5 fu4.walk.case-value-position */
 const VALUE = 1;
 
 const noSpanned = (): readonly Spanned[] => [];

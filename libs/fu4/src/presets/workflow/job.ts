@@ -13,7 +13,7 @@ import { parseMapping } from "./mapping.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.job.job-keys Keys a job mapping may hold, listed in the error that rejects an unknown key. */
+/** @hime5 fu4.job.job-keys */
 const JOB_KEYS = [
   "name",
   "needs",

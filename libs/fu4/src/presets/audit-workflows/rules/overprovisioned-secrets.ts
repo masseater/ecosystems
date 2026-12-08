@@ -6,7 +6,7 @@ import type { Spanned } from "#/presets/expression-tree/index.ts";
 
 const isSecrets = matchesPattern("secrets");
 
-/** @hime5 fu4.overprovisioned-secrets.one Count given to a secrets lookup with a computed key, which exposes one secret rather than all of them. */
+/** @hime5 fu4.overprovisioned-secrets.one */
 const ONE = 1;
 
 const isSecretsHead = (head: Spanned): boolean =>
@@ -26,7 +26,7 @@ const isDynamicSecretIndex = (parts: readonly Spanned[]): boolean =>
       }),
   });
 
-/** @hime5 fu4.overprovisioned-secrets.rule Workflow audit that reports passing the entire secrets context to toJSON, which hands every secret to the runner. */
+/** @hime5 fu4.overprovisioned-secrets.rule */
 export const overprovisionedSecrets = secretAudit({
   ident: "overprovisioned-secrets",
   desc: "excessively provisioned secrets",

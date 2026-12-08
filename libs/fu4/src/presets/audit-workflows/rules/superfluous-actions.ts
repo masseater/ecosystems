@@ -22,19 +22,19 @@ import { isRepositoryBody } from "#/presets/audit-workflows/step.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { parsePattern, patternMatches, usesRef } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.superfluous-actions.meta Identifier and summary of the audit for actions that only wrap tools the runner already has. */
+/** @hime5 fu4.superfluous-actions.meta */
 const meta = {
   ident: "superfluous-actions",
   desc: "action functionality is already included by the runner",
 } as const;
 
-/** @hime5 fu4.superfluous-actions.git-commit-advice Advice to commit and push with git directly instead of an action. */
+/** @hime5 fu4.superfluous-actions.git-commit-advice */
 const GIT_COMMIT = "use `git add`, `git commit`, and `git push` in a script step";
 
-/** @hime5 fu4.superfluous-actions.gh-release-advice Advice to publish releases with the gh CLI instead of an action. */
+/** @hime5 fu4.superfluous-actions.gh-release-advice */
 const GH_RELEASE = "use `gh release` in a script step";
 
-/** @hime5 fu4.superfluous-actions.superfluous Third-party actions replaceable by a runner tool, each with its recommendation, persona and confidence. */
+/** @hime5 fu4.superfluous-actions.superfluous */
 const SUPERFLUOUS: readonly (readonly [string, string, Persona, Confidence])[] = [
   ["ncipollo/release-action", GH_RELEASE, "regular", SEVERITY.high],
   ["softprops/action-gh-release", GH_RELEASE, "regular", SEVERITY.high],
@@ -93,7 +93,7 @@ const SUPERFLUOUS: readonly (readonly [string, string, Persona, Confidence])[] =
   ["EndBug/add-and-commit", GIT_COMMIT, "pedantic", SEVERITY.low],
 ];
 
-/** @hime5 fu4.superfluous-actions.patterns Superfluous action entries with their repository pattern parsed once for matching. */
+/** @hime5 fu4.superfluous-actions.patterns */
 const PATTERNS = pipe(
   SUPERFLUOUS,
   Arr.map(([pattern, ...rest]) => [Result.getOrThrow(parsePattern(pattern)), ...rest] as const),
@@ -128,5 +128,5 @@ const step = (view: StepView): Drafts => {
   );
 };
 
-/** @hime5 fu4.superfluous-actions.audit Audit that suggests replacing actions whose work a script step with preinstalled tools can do, cutting third-party code. */
+/** @hime5 fu4.superfluous-actions.audit */
 export const superfluousActions: Audit = { ...meta, step, compositeStep: step };

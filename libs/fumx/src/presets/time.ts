@@ -3,13 +3,13 @@ import { Array as Arr, pipe } from "effect";
 import type { Bar, Song } from "#/index.ts";
 import { TICKS_PER_WHOLE } from "#/index.ts";
 
-/** @hime5 fumx.time.seconds-per-minute Seconds in a minute, used to convert beats per minute into seconds per tick. */
+/** @hime5 fumx.time.seconds-per-minute */
 const SECONDS_PER_MINUTE = 60;
 
-/** @hime5 fumx.time.quarters-per-whole Quarter notes in a whole note, since tempo is counted in quarter-note beats. */
+/** @hime5 fumx.time.quarters-per-whole */
 const QUARTERS_PER_WHOLE = 4;
 
-/** @hime5 fumx.time.zero-seconds Starting elapsed time before any tempo segment is counted. */
+/** @hime5 fumx.time.zero-seconds */
 const NONE = 0;
 
 interface Segment {

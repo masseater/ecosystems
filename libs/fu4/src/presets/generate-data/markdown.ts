@@ -9,10 +9,10 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
-/** @hime5 fu4.markdown.header-rows Number of leading rows in a Markdown table that hold column titles rather than data. */
+/** @hime5 fu4.markdown.header-rows */
 const HEADER_ROWS = 1;
 
-/** @hime5 fu4.markdown.single-child Child count of a table cell holding exactly one inline element, the shape that marks a code-only cell. */
+/** @hime5 fu4.markdown.single-child */
 const SINGLE = 1;
 
 export interface Section {

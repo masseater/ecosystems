@@ -5,7 +5,7 @@ import type { BatchItem } from "#/batch.ts";
 
 import { batchesOf } from "./split.ts";
 
-/** @hime5 doc-migrate.test.batch-size The most items a batch holds in these cases. */
+/** @hime5 doc-migrate.test.batch-size */
 const SIZE = 2;
 
 const itemIn = (file: string): BatchItem => ({

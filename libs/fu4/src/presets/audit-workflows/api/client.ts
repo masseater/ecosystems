@@ -19,10 +19,10 @@ type Pair = readonly [string, string];
 
 type Lookup<Key, Value, Failure> = (key: Key) => Effect.Effect<Value, Failure>;
 
-/** @hime5 fu4.client.cache-capacity Cache size with no practical limit, since one run looks up few repositories. */
+/** @hime5 fu4.client.cache-capacity */
 const CAPACITY = Number.MAX_SAFE_INTEGER;
 
-/** @hime5 fu4.client.no-query Empty query string parameters for REST calls that take none. */
+/** @hime5 fu4.client.no-query */
 const NO_QUERY = {};
 
 const Repo = Schema.Struct({ default_branch: Schema.String });

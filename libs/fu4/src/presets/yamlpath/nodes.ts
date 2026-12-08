@@ -2,19 +2,19 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import type { SyntaxNode } from "#/config/index.ts";
 
-/** @hime5 fu4.nodes.mappings Tree-sitter node types of YAML mappings in block and flow style. */
+/** @hime5 fu4.nodes.mappings */
 const MAPPINGS = new Set(["block_mapping", "flow_mapping"]);
 
-/** @hime5 fu4.nodes.sequences Tree-sitter node types of YAML sequences in block and flow style. */
+/** @hime5 fu4.nodes.sequences */
 const SEQUENCES = new Set(["block_sequence", "flow_sequence"]);
 
-/** @hime5 fu4.nodes.pairs Tree-sitter node types of key-value entries in block and flow mappings. */
+/** @hime5 fu4.nodes.pairs */
 const PAIRS = new Set(["block_mapping_pair", "flow_pair"]);
 
-/** @hime5 fu4.nodes.containers Tree-sitter node types that wrap a YAML value with its anchors, tags and comments. */
+/** @hime5 fu4.nodes.containers */
 const CONTAINERS = new Set(["block_node", "flow_node"]);
 
-/** @hime5 fu4.nodes.quoted Tree-sitter node types of single and double quoted YAML scalars. */
+/** @hime5 fu4.nodes.quoted */
 const QUOTED = new Set(["single_quote_scalar", "double_quote_scalar"]);
 
 export const isMapping = (node: SyntaxNode): boolean => MAPPINGS.has(node.type);

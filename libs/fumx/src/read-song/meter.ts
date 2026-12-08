@@ -45,7 +45,7 @@ export const tempoOf: From<TempoNode, Tempo> = (node) => ({
   ),
 });
 
-/** @hime5 fumx.meter.last-bar Bars left in a ramp when it reaches its target on the next bar. */
+/** @hime5 fumx.meter.last-bar */
 const LAST_BAR = 1;
 
 export const tempoAfter: From<Tempo, Tempo> = (tempo) =>

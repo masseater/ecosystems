@@ -1,7 +1,7 @@
-/** @hime5 agent-effect-plugins.install-deps.file Path in the plugin where the dependency installing launcher script is written. */
+/** @hime5 agent-effect-plugins.install-deps.file */
 export const INSTALL_DEPS_FILE = "hooks/install-deps.sh";
 
-/** @hime5 agent-effect-plugins.install-deps.script Shell launcher that installs the plugin's npm dependencies once into the plugin data folder under a lock, links them into the plugin, then runs the hook script with node. */
+/** @hime5 agent-effect-plugins.install-deps.script */
 export const INSTALL_DEPS_SCRIPT = `#!/bin/sh
 set -u
 root="\${CLAUDE_PLUGIN_ROOT:-\${PLUGIN_ROOT:-$(dirname "$(dirname "$0")")}}"

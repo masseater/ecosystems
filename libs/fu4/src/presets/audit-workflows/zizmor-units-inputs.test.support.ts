@@ -11,10 +11,10 @@ import type { Outcome } from "./zizmor-units.test.support.ts";
 
 export type Checked = Effect.Effect<Outcome, Fu4Error>;
 
-/** @hime5 fu4.test.zizmor-units-inputs.captured Audit inputs that the capturing rule saw, by file path. */
+/** @hime5 fu4.test.zizmor-units-inputs.captured */
 const captured = new Map<string, AuditInput>();
 
-/** @hime5 fu4.test.zizmor-units-inputs.capture Rule that records the audit input fu4 builds for each linted file, so tests can inspect it. */
+/** @hime5 fu4.test.zizmor-units-inputs.capture */
 const capture = defineRule({
   meta: { description: "Keeps the audit input fu4 builds", kinds: ["workflow", "action"] },
   check: (context: RuleContext) =>
@@ -25,7 +25,7 @@ const capture = defineRule({
     }),
 });
 
-/** @hime5 fu4.test.zizmor-units-inputs.config Config that turns on only the capturing rule. */
+/** @hime5 fu4.test.zizmor-units-inputs.config */
 const CONFIG: Fu4Config = {
   plugins: { capture: { rules: { capture } } },
   rules: { "capture/capture": "error" },
@@ -38,7 +38,7 @@ export interface Lintable {
   readonly text: string;
 }
 
-/** @hime5 fu4.test.zizmor-units-inputs.not-built Failure message for a test when fu4 produced no audit input for the file. */
+/** @hime5 fu4.test.zizmor-units-inputs.not-built */
 export const NOT_BUILT = "fu4 built no input";
 
 export const inputFor = Effect.fn("inputFor")(function* inputFor(lintable: Lintable) {
@@ -53,5 +53,5 @@ export const workflowOf = (input: AuditInput): Option.Option<WorkflowInput> => {
   return Option.none();
 };
 
-/** @hime5 fu4.test.zizmor-units-inputs.sequential Runs the cases one at a time, since they share the captured inputs. */
+/** @hime5 fu4.test.zizmor-units-inputs.sequential */
 export const SEQUENTIAL = { concurrency: 1 } as const;

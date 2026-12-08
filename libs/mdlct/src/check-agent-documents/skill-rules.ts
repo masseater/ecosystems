@@ -17,25 +17,25 @@ import {
 import type { Frontmatter, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-/** @hime5 mdlct.skill-rules.first-line First line of a document, where findings about the whole skill are reported. */
+/** @hime5 mdlct.skill-rules.first-line */
 const ONE = 1;
 
-/** @hime5 mdlct.skill-rules.ordered-max Default largest ordered list allowed in a skill before it counts as a procedure that belongs in a use case. */
+/** @hime5 mdlct.skill-rules.ordered-max */
 const ORDERED_MAX = 5;
 
-/** @hime5 mdlct.skill-rules.person First and second person pronouns in English and Japanese, which a skill description must avoid so it reads as third person. */
+/** @hime5 mdlct.skill-rules.person */
 const PERSON = /\b(?:I|me|my|we|us|our)\b|\b(?:you|your)\b|私|僕|あなた|我々/u;
 
-/** @hime5 mdlct.skill-rules.usecases Default heading of the section that must link every use case file. */
+/** @hime5 mdlct.skill-rules.usecases */
 const USECASES: readonly string[] = ["Use cases"];
 
-/** @hime5 mdlct.skill-rules.list-sections Default headings of sections that must open with a list or table. */
+/** @hime5 mdlct.skill-rules.list-sections */
 const LIST_SECTIONS: readonly string[] = ["Use cases", "References"];
 
-/** @hime5 mdlct.skill-rules.list-types Block kinds allowed to open a list section. */
+/** @hime5 mdlct.skill-rules.list-types */
 const LIST_TYPES: readonly string[] = ["list", "table"];
 
-/** @hime5 mdlct.skill-rules.markdown Extension that marks a file under usecases as a use case document. */
+/** @hime5 mdlct.skill-rules.markdown */
 const MARKDOWN = ".md";
 
 const frontmatterOf = (context: RuleContext): Frontmatter =>
@@ -49,7 +49,7 @@ const fieldOf = (context: RuleContext, key: string): Option.Option<string> =>
 
 const skillDirectory = (context: RuleContext): string => directoryOf(context.filename);
 
-/** @hime5 mdlct.skill-rules.skill-title Requires a skill document's level 1 title to equal the name in its frontmatter. */
+/** @hime5 mdlct.skill-rules.skill-title */
 export const skillTitle: Rule = defineRule({
   meta: { description: "The level 1 title of SKILL.md is its name" },
   create: (context) => ({
@@ -67,7 +67,7 @@ export const skillTitle: Rule = defineRule({
   }),
 });
 
-/** @hime5 mdlct.skill-rules.skill-purpose-first Requires the first level 2 heading of a skill document to be one of the configured purpose headings, so every skill opens the same way. */
+/** @hime5 mdlct.skill-rules.skill-purpose-first */
 export const skillPurposeFirst: Rule = defineRule({
   meta: { description: "The first level 2 heading of SKILL.md is the fixed purpose heading" },
   create: (context) => ({
@@ -97,7 +97,7 @@ const linkedTargets = (context: RuleContext): readonly string[] =>
     Arr.flatMap((node) => Option.toArray(localTargetOf(context)(node))),
   );
 
-/** @hime5 mdlct.skill-rules.skill-usecases Requires a skill that has use case files to have a use case section linking every one of them. */
+/** @hime5 mdlct.skill-rules.skill-usecases */
 export const skillUsecases: Rule = defineRule({
   meta: { description: "A skill with a usecases directory links every use case" },
   create: (context) => ({
@@ -123,7 +123,7 @@ export const skillUsecases: Rule = defineRule({
   }),
 });
 
-/** @hime5 mdlct.skill-rules.skill-list-first Requires a list section of a skill to start straight with its list or table, with no introductory sentence. */
+/** @hime5 mdlct.skill-rules.skill-list-first */
 export const skillListFirst: Rule = defineRule({
   meta: {
     description:
@@ -154,7 +154,7 @@ export const skillListFirst: Rule = defineRule({
   }),
 });
 
-/** @hime5 mdlct.skill-rules.skill-description-person Requires a skill description to be written in the third person, since agents read it to choose the skill. */
+/** @hime5 mdlct.skill-rules.skill-description-person */
 export const skillDescriptionPerson: Rule = defineRule({
   meta: { description: "The description is written in the third person" },
   create: (context) => ({
@@ -170,17 +170,17 @@ export const skillDescriptionPerson: Rule = defineRule({
   }),
 });
 
-/** @hime5 mdlct.skill-rules.skill-no-when-section Forbids a when-to-use section, because an agent decides from the description before reading the body. */
+/** @hime5 mdlct.skill-rules.skill-no-when-section */
 export const skillNoWhenSection: Rule = bannedHeading({
   pattern: /when to use|when to load|使うとき|使用するとき|使いどころ|いつ使う|使用タイミング/iu,
   description: "SKILL.md has no when-to-use section",
   message: "the agent decides from the description before reading the body",
 });
 
-/** @hime5 mdlct.skill-rules.step-heading Matches headings numbered as procedure steps in English or Japanese. */
+/** @hime5 mdlct.skill-rules.step-heading */
 const isStepHeading = /^(?:step|ステップ|手順)\s*\d+|^\d+[.)．]/iu;
 
-/** @hime5 mdlct.skill-rules.skill-no-steps Forbids numbered step headings and long ordered lists in a skill, moving procedures into use cases. */
+/** @hime5 mdlct.skill-rules.skill-no-steps */
 export const skillNoSteps: Rule = defineRule({
   meta: { description: "SKILL.md has no numbered steps; procedures go to usecases" },
   create: (context) => ({

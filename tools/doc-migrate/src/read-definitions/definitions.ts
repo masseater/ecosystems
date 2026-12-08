@@ -28,10 +28,10 @@ export interface Definition {
   readonly code: string;
 }
 
-/** @hime5 doc-migrate.code-lines How many lines of a definition the materials show before cutting it short. */
+/** @hime5 doc-migrate.code-lines */
 const CODE_LINES = 30;
 
-/** @hime5 doc-migrate.trailing-doc A JSDoc block followed by nothing but whitespace, at the end of the text before a definition. */
+/** @hime5 doc-migrate.trailing-doc */
 const TRAILING_DOC = /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*$/u;
 
 const isDefinition = (node: Node): boolean =>

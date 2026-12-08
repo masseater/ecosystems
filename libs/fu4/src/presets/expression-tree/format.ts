@@ -14,22 +14,22 @@ interface Step {
   readonly next: number;
 }
 
-/** @hime5 fu4.format.start Offset where scanning of the format string begins. */
+/** @hime5 fu4.format.start */
 const START = 0;
 
-/** @hime5 fu4.format.next Step past one character, and the shift from a placeholder number to its argument after the format string. */
+/** @hime5 fu4.format.next */
 const NEXT = 1;
 
-/** @hime5 fu4.format.pair Length of a doubled brace escape. */
+/** @hime5 fu4.format.pair */
 const PAIR = 2;
 
-/** @hime5 fu4.format.brace Finds the next opening or closing brace in the format string. */
+/** @hime5 fu4.format.brace */
 const BRACE = /[{}]/u;
 
-/** @hime5 fu4.format.digits Reads the argument number at the start of a placeholder. */
+/** @hime5 fu4.format.digits */
 const DIGITS = /^\d+/u;
 
-/** @hime5 fu4.format.escapes Doubled braces that stand for one literal brace in a format string. */
+/** @hime5 fu4.format.escapes */
 const ESCAPES = new Set(["{{", "}}"]);
 
 const after =

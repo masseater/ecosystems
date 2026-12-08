@@ -5,34 +5,34 @@ export type Packet =
   | { readonly type: "flush" }
   | { readonly type: "delim" };
 
-/** @hime5 fu4.pkt-line.prefix Number of hexadecimal characters that give a pkt-line's length, which the length counts too. */
+/** @hime5 fu4.pkt-line.prefix */
 const PREFIX = 4;
 
-/** @hime5 fu4.pkt-line.hex Radix the pkt-line length is written in. */
+/** @hime5 fu4.pkt-line.hex */
 const HEX = 16;
 
-/** @hime5 fu4.pkt-line.flush Length value marking a flush packet, which ends a message section. */
+/** @hime5 fu4.pkt-line.flush */
 const FLUSH = 0;
 
-/** @hime5 fu4.pkt-line.delim Length value marking a delimiter packet, which separates sections in protocol v2. */
+/** @hime5 fu4.pkt-line.delim */
 const DELIM = 1;
 
-/** @hime5 fu4.pkt-line.smallest-data Smallest length a data packet can have: the prefix and one byte. */
+/** @hime5 fu4.pkt-line.smallest-data */
 const SMALLEST_DATA = 5;
 
-/** @hime5 fu4.pkt-line.start Byte offset decoding starts at. */
+/** @hime5 fu4.pkt-line.start */
 const START = 0;
 
-/** @hime5 fu4.pkt-line.error Prefix with which a server reports an error in a data packet. */
+/** @hime5 fu4.pkt-line.error */
 const ERROR = "ERR ";
 
-/** @hime5 fu4.pkt-line.length Matches a well-formed four-digit hexadecimal length prefix. */
+/** @hime5 fu4.pkt-line.length */
 const LENGTH = /^[0-9a-f]{4}$/iu;
 
-/** @hime5 fu4.pkt-line.encoder Turns packet text into UTF-8 bytes for measuring and sending. */
+/** @hime5 fu4.pkt-line.encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 fu4.pkt-line.decoder Turns received bytes back into packet text. */
+/** @hime5 fu4.pkt-line.decoder */
 const decoder = new TextDecoder();
 
 const hexLength = (length: number): string => Str.padStart(PREFIX, "0")(length.toString(HEX));

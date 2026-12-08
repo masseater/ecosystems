@@ -10,7 +10,7 @@ import type { Span } from "./layout.ts";
 import { controllerKeyOf } from "./plan.ts";
 import type { PlannedPart } from "./plan.ts";
 
-/** @hime5 fumx.control-lines.next-control Offset from one controller event to the following one, whose tick ends the current step. */
+/** @hime5 fumx.control-lines.next-control */
 const NEXT = 1;
 
 const valueText: From<TimelineControl, string> = (control) => {

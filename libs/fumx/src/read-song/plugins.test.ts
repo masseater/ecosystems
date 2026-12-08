@@ -5,7 +5,7 @@ import type { Song } from "#/song/index.ts";
 
 import { ENTRY, filesOf, messagesOf, songIn, validSong } from "./read-song.test.support.ts";
 
-/** @hime5 fumx.test.plugins.declarations Plugin declarations with typed parameters and defaults that every song in the plugin tests starts from. */
+/** @hime5 fumx.test.plugins.declarations */
 const PLUGINS = `plugin ott from "./plugins/ott.ts" {
   depth: percent = 50%
   time: time = 10ms

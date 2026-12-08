@@ -1,13 +1,13 @@
 import { Number as Num } from "effect";
 import type { ReactNode } from "react";
 
-/** @hime5 desktop-shell.span-rect.whole-percent Percentage that covers the whole timeline width. */
+/** @hime5 desktop-shell.span-rect.whole-percent */
 const WHOLE = 100;
 
-/** @hime5 desktop-shell.span-rect.none Zero, for an empty duration or a width that would be negative. */
+/** @hime5 desktop-shell.span-rect.none */
 const NONE = 0;
 
-/** @hime5 desktop-shell.span-rect.full-fraction Largest fraction of a duration a position can reach. */
+/** @hime5 desktop-shell.span-rect.full-fraction */
 const FULL = 1;
 
 const percent = (seconds: number, duration: number): number => {

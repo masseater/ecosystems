@@ -9,7 +9,7 @@ import { caselessSection, entryText } from "./mapping.ts";
 import type { Entry } from "./mapping.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.exec.common-step-keys Keys allowed on every step, whether it runs a command or uses an action. */
+/** @hime5 fu4.exec.common-step-keys */
 const COMMON = ["id", "if", "name", "env", "continue-on-error", "timeout-minutes"];
 
 const common = <State>(): Handlers<State> =>

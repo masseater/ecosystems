@@ -42,7 +42,7 @@ export const BatchedToolCall = Schema.Struct({
 
 export const SkillCommand = Schema.Struct({ command: Schema.String });
 
-/** @hime5 agent-effect-plugins.event-parts.tool-call Fields every tool-related hook input carries: tool name, input, call id and the MCP server. */
+/** @hime5 agent-effect-plugins.event-parts.tool-call */
 export const toolCall = {
   tool_name: Schema.String,
   tool_input: Schema.Unknown,
@@ -50,7 +50,7 @@ export const toolCall = {
   mcp_server: OptionalMcpServer,
 };
 
-/** @hime5 agent-effect-plugins.event-parts.model-switch Fields reported when the model changes: both models, context size, cache state and estimated cache write cost. */
+/** @hime5 agent-effect-plugins.event-parts.model-switch */
 export const modelSwitch = {
   from_model: Schema.String,
   to_model: Schema.String,
@@ -62,7 +62,7 @@ export const modelSwitch = {
   pricing: Schema.Literals(["configured", "catalog", "default"]),
 };
 
-/** @hime5 agent-effect-plugins.event-parts.stopping Fields of a stop hook input: whether a stop hook is already active, the last reply and background tasks and crons still running. */
+/** @hime5 agent-effect-plugins.event-parts.stopping */
 export const stopping = {
   stop_hook_active: Schema.Boolean,
   last_assistant_message: OptionalString,
@@ -70,10 +70,10 @@ export const stopping = {
   session_crons: SessionCronSummary.pipe(Schema.Array, Schema.optionalKey),
 };
 
-/** @hime5 agent-effect-plugins.event-parts.subagent Fields identifying a subagent by id and type. */
+/** @hime5 agent-effect-plugins.event-parts.subagent */
 export const subagent = { agent_id: Schema.String, agent_type: Schema.String };
 
-/** @hime5 agent-effect-plugins.event-parts.task Fields describing a task and the teammate and team it belongs to. */
+/** @hime5 agent-effect-plugins.event-parts.task */
 export const task = {
   task_id: Schema.String,
   task_subject: Schema.String,

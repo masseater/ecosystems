@@ -12,16 +12,16 @@ import {
 
 import { environmentOf, manifest } from "#/publish-updates/manifest.ts";
 
-/** @hime5 desktop-shell.key.signing-secret Environment secret holding the private key Tauri signs updater bundles with. */
+/** @hime5 desktop-shell.key.signing-secret */
 const SECRET = "TAURI_SIGNING_PRIVATE_KEY";
 
-/** @hime5 desktop-shell.key.private-key-file File the Tauri signer writes the new private key to in a temporary folder. */
+/** @hime5 desktop-shell.key.private-key-file */
 const KEY = "updater.key";
 
-/** @hime5 desktop-shell.key.public-extension Extension the Tauri signer adds for the public half of a generated key. */
+/** @hime5 desktop-shell.key.public-extension */
 const PUBLIC = ".pub";
 
-/** @hime5 desktop-shell.key.secrets-file Temporary env file that passes the private key to the GitHub CLI without putting it on the command line. */
+/** @hime5 desktop-shell.key.secrets-file */
 const SECRETS_FILE = "secrets.env";
 
 const hasKey = Effect.fn("updaterKey.hasKey")(function* hasKey(environment: string) {
@@ -32,7 +32,7 @@ const hasKey = Effect.fn("updaterKey.hasKey")(function* hasKey(environment: stri
   return pipe(present, Str.split("\n"), Arr.contains(SECRET));
 });
 
-/** @hime5 desktop-shell.key.generate Creates a new updater key pair with the Tauri signer and reads both halves back. */
+/** @hime5 desktop-shell.key.generate */
 const generate = Effect.gen(function* generate() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -80,7 +80,7 @@ const ensureKey = Effect.fn("updaterKey.ensureKey")(function* ensureKey(name: st
   return Option.some(publicKey);
 });
 
-/** @hime5 desktop-shell.key.updater-key Release step that gives an app an updater signing key once and never replaces it, since installed apps trust the existing one. @internal */
+/** @hime5 desktop-shell.key.updater-key @internal */
 export const updaterKey = Effect.gen(function* updaterKey() {
   const { name } = yield* manifest;
   const created = yield* ensureKey(name);

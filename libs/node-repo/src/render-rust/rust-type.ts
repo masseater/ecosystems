@@ -4,16 +4,16 @@ import { Array, Match, Option, pipe } from "effect";
 import { prim } from "#/rust-item/index.ts";
 import type { Ty } from "#/rust-item/index.ts";
 
-/** @hime5 node-repo.rust-type.wide-integers Rust integers wider than a JavaScript number can hold exactly, which specta refuses to export as is. */
+/** @hime5 node-repo.rust-type.wide-integers */
 const WIDE_INTEGERS = new Set(["i64", "u64"]);
 
-/** @hime5 node-repo.rust-type.specta-number Specta override that exports a wide integer as a TypeScript number. */
+/** @hime5 node-repo.rust-type.specta-number */
 const SPECTA_NUMBER = "specta_typescript::Number";
 
-/** @hime5 node-repo.rust-type.specta-unknown Specta override that exports arbitrary JSON as TypeScript unknown. */
+/** @hime5 node-repo.rust-type.specta-unknown */
 const SPECTA_UNKNOWN = "specta_typescript::Unknown";
 
-/** @hime5 node-repo.rust-type.single Length of a one-element tuple, which Rust writes with a trailing comma. */
+/** @hime5 node-repo.rust-type.single */
 const SINGLE = 1;
 
 const tupleType = (items: readonly string[]): string =>

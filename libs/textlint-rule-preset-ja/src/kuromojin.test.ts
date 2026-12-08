@@ -3,16 +3,16 @@ import { expect, it } from "vite-plus/test";
 
 import { getTokenizer, tokenize } from "./kuromojin.ts";
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.sample Classic tongue twister whose segmentation into morphemes shows the tokenizer splits repeated kana correctly. */
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.sample */
 const SAMPLE = "すもももももももものうち";
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.second Index of the second token, a particle in the sample and the space in the emoji sentence. */
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.second */
 const SECOND = 1;
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.third Index of the third token, the particle after the emoji and space. */
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.third */
 const THIRD = 2;
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.after-emoji-and-space Position of the particle in UTF-16 units, counting the emoji as two units and the space as one. */
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.after-emoji-and-space */
 const AFTER_EMOJI_AND_SPACE = 4;
 
 it("tokenize splits Japanese into kuromoji-shaped morphemes", () =>

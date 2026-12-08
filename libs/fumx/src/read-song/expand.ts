@@ -32,7 +32,7 @@ export interface Env {
   readonly fail: From<Failure, void>;
 }
 
-/** @hime5 fumx.expand.unreadable Pitch text written in place of a computed head that did not yield a pitch. */
+/** @hime5 fumx.expand.unreadable */
 const UNREADABLE = "?";
 
 const noteFrom: From<Head, From<Value, Note>> = (head) => (value) => {

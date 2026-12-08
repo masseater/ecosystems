@@ -6,7 +6,7 @@ import type { Opened } from "#/media-notes/index.ts";
 import { openedAtom } from "#/media/index.ts";
 import { runtime } from "#/runtime.ts";
 
-/** @hime5 desktop-shell.open.link Text the user is typing into the field for a media link, kept while no component reads it. @internal */
+/** @hime5 desktop-shell.open.link @internal */
 export const linkAtom = Atom.make("").pipe(Atom.keepAlive);
 
 const shown = (
@@ -22,15 +22,15 @@ const shown = (
     ),
   );
 
-/** @hime5 desktop-shell.open.open-link Opens the media at a web link and shows it in the player. @internal */
+/** @hime5 desktop-shell.open.open-link @internal */
 export const openLinkAtom = runtime.fn((link: string) =>
   openLink(link).pipe(Effect.asSome, Effect.flatMap(shown)),
 );
 
-/** @hime5 desktop-shell.open.open-file Opens a local media file at a path and shows it in the player. @internal */
+/** @hime5 desktop-shell.open.open-file @internal */
 export const openFileAtom = runtime.fn((path: string) =>
   openFile(path).pipe(Effect.asSome, Effect.flatMap(shown)),
 );
 
-/** @hime5 desktop-shell.open.choose-file Lets the user pick a local media file in a dialog and shows it, doing nothing when the dialog is cancelled. @internal */
+/** @hime5 desktop-shell.open.choose-file @internal */
 export const chooseFileAtom = runtime.fn(() => chooseFile.pipe(Effect.flatMap(shown)));

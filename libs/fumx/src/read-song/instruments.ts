@@ -10,7 +10,7 @@ import type { Compiled, From } from "./problem.ts";
 
 type SourceOf = Song["instruments"][number]["source"];
 
-/** @hime5 fumx.instruments.none Placeholder root note used when a sample root cannot be read, so compiling can continue. */
+/** @hime5 fumx.instruments.none */
 const NONE = 0;
 
 const rootOf: From<Zone | SingleSample, Compiled<number>> = (node) =>

@@ -5,7 +5,7 @@ import { containsExpression, isExpressionAssigned } from "#/presets/workflow/ind
 import type { Matrix, MatrixAssign, RawValue } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.matrix-labels.open Length of the opening of an expression, skipped to read what is inside it. */
+/** @hime5 fu4.matrix-labels.open */
 const OPEN = 3;
 
 const matrixProperty = (label: Text): Option.Option<string> => {

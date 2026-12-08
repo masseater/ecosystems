@@ -18,16 +18,16 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { NotUtf8Error } from "#/fail.ts";
 import type { FailWith } from "#/fail.ts";
 
-/** @hime5 lint-host.cli.config-files Config files a linter reads its section from, in order. */
+/** @hime5 lint-host.cli.config-files */
 const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 
-/** @hime5 lint-host.cli.failed Exit code of a run that found errors. */
+/** @hime5 lint-host.cli.failed */
 const FAILED = 1;
 
-/** @hime5 lint-host.cli.data-first-arity Argument count that marks a call of a dual function as data first. */
+/** @hime5 lint-host.cli.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
-/** @hime5 lint-host.cli.strict-utf8 Decodes text and fails on invalid UTF-8. */
+/** @hime5 lint-host.cli.strict-utf8 */
 const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
 
 export interface Reported {

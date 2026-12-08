@@ -12,7 +12,7 @@ import { parseConcurrency, parseDefaults, parseEnv, parsePermissions } from "./s
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.workflow.parse.workflow-keys Top-level keys a workflow file may have, listed in the error for an unknown key. */
+/** @hime5 fu4.workflow.parse.workflow-keys */
 const WORKFLOW_KEYS = [
   "name",
   "run-name",
@@ -24,10 +24,10 @@ const WORKFLOW_KEYS = [
   "jobs",
 ];
 
-/** @hime5 fu4.workflow.parse.first Line and column of the error reported for an empty workflow file. */
+/** @hime5 fu4.workflow.parse.first */
 const FIRST = 1;
 
-/** @hime5 fu4.workflow.parse.empty-workflow Workflow with nothing in it, the starting point of parsing and the result for an empty file. */
+/** @hime5 fu4.workflow.parse.empty-workflow */
 export const EMPTY_WORKFLOW: Workflow = {};
 
 const parseRoot =

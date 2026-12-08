@@ -15,19 +15,19 @@ import {
 
 import { feedOf, manifest } from "#/publish-updates/manifest.ts";
 
-/** @hime5 desktop-shell.feed.assets-directory Folder the release job downloads built installers and their signatures into. */
+/** @hime5 desktop-shell.feed.assets-directory */
 const ASSETS = "release-assets";
 
-/** @hime5 desktop-shell.feed.latest-file Manifest file the Tauri updater fetches to learn the newest version. */
+/** @hime5 desktop-shell.feed.latest-file */
 const LATEST = "latest.json";
 
-/** @hime5 desktop-shell.feed.signature-extension Extension of the signature file that sits beside each signed installer. */
+/** @hime5 desktop-shell.feed.signature-extension */
 const SIGNATURE = ".sig";
 
-/** @hime5 desktop-shell.feed.slice-start Offset from which an installer path is cut out of its signature file name. */
+/** @hime5 desktop-shell.feed.slice-start */
 const START = 0;
 
-/** @hime5 desktop-shell.feed.targets Installer file endings paired with the updater platform each one serves. */
+/** @hime5 desktop-shell.feed.targets */
 const TARGETS: readonly (readonly [suffix: string, platform: string])[] = [
   ["_x64-setup.exe", "windows-x86_64"],
   ["_aarch64.app.tar.gz", "darwin-aarch64"],
@@ -53,7 +53,7 @@ export const platformOf = (file: string): Option.Option<string> =>
     Option.map(([, platform]) => platform),
   );
 
-/** @hime5 desktop-shell.feed.signed-installers Lists the installers in the release assets that have a signature next to them. */
+/** @hime5 desktop-shell.feed.signed-installers */
 const signed = Effect.gen(function* signed() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -139,7 +139,7 @@ const writeLatest = Effect.fn("updaterFeed.writeLatest")(function* writeLatest(
   return file;
 });
 
-/** @hime5 desktop-shell.feed.updater-feed Release step that publishes the new updater manifest to the app's feed release, replacing the previous one. @internal */
+/** @hime5 desktop-shell.feed.updater-feed @internal */
 export const updaterFeed = Effect.gen(function* updaterFeed() {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const tag = yield* Config.String("RELEASE_TAG");

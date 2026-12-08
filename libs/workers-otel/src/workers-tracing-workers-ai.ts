@@ -1,27 +1,27 @@
 import { Array, Effect, Option, Predicate, Schedule, Schema, pipe } from "effect";
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.provider Provider name recorded on Workers AI spans. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.provider */
 const PROVIDER = "cloudflare.workers_ai";
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.default-gateway AI Gateway used when the call names none. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.default-gateway */
 const DEFAULT_GATEWAY = "default";
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.out-of-capacity Workers AI error code for exceeded capacity, the one error retried. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.out-of-capacity */
 const OUT_OF_CAPACITY = "3040";
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.error-code Pattern of the four-digit code at the start of a Workers AI error message. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.error-code */
 const ERROR_CODE = /(?<!\d)(?<code>\d{4}): /u;
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.retry-times How many retries a call out of capacity gets. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.retry-times */
 const RETRY_TIMES = 4;
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.retry-base First delay of the exponential backoff between retries. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.retry-base */
 const RETRY_BASE = "2 seconds";
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.complete-reasons Finish reasons of an answer that was not cut off. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.complete-reasons */
 const COMPLETE_REASONS: ReadonlySet<string> = new Set(["stop", "tool_calls"]);
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.exception-events Log event name of a failed call for each operation. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.exception-events */
 const EXCEPTION_EVENTS = {
   chat: "gen_ai.client.inference.exception",
   embeddings: "gen_ai.client.embeddings.exception",
@@ -153,7 +153,7 @@ const requestAttributes = ({
   ...attribute("gen_ai.prompt.name", Option.fromUndefinedOr(prompt)),
 });
 
-/** @hime5 workers-otel.workers-tracing-workers-ai.trace-id-of Gateway metadata carrying the current trace id, so gateway logs join the trace. */
+/** @hime5 workers-otel.workers-tracing-workers-ai.trace-id-of */
 const traceIdOf: Effect.Effect<GatewayMetadata> = Effect.currentSpan.pipe(
   Effect.map(({ traceId }) => ({ trace_id: traceId })),
   Effect.orElseSucceed(() => ({})),

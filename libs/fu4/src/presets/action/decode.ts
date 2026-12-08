@@ -10,7 +10,7 @@ import type { Sink } from "#/presets/yaml/index.ts";
 import { decodeInputs, decodeOutputs } from "./decode-inputs.ts";
 import { decodeBranding, decodeRuns } from "./decode-runs.ts";
 
-/** @hime5 fu4.decode.single-error-count Error count at which the decoder reports the lone message as is instead of joining a list the way the Go YAML decoder does. */
+/** @hime5 fu4.decode.single-error-count */
 const SINGLE = 1;
 
 const section =

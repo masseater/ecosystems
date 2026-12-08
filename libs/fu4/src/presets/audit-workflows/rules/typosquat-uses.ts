@@ -21,7 +21,7 @@ import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { refSlug } from "#/presets/audit-workflows/uses.ts";
 import type { RepoRef } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.typosquat-uses.meta Identifier and summary of the audit for references that imitate popular action repositories. */
+/** @hime5 fu4.typosquat-uses.meta */
 const meta = {
   ident: "typosquat-uses",
   desc: "repository reference resembles a popular repository",
@@ -85,7 +85,7 @@ const check = (target: UsesTarget, context: AuditContext): Produced =>
 
 const step = stepTargetCheck(check);
 
-/** @hime5 fu4.typosquat-uses.audit Audit that flags action references whose owner or name resembles a popular repository. */
+/** @hime5 fu4.typosquat-uses.audit */
 export const typosquatUses: Audit = {
   ...meta,
   step,

@@ -52,13 +52,13 @@ const Frontmatter = Schema.Struct({
 
 type FrontmatterData = typeof Frontmatter.Type;
 
-/** @hime5 intent-book.skill.frontmatter-pattern Matches a SKILL.md and captures its YAML header and the Markdown body after it. */
+/** @hime5 intent-book.skill.frontmatter-pattern */
 const FRONTMATTER = /^---[ \t]*\r?\n(?<yaml>[\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)(?<body>[\s\S]*)$/u;
 
-/** @hime5 intent-book.skill.whitespace Matches runs of whitespace collapsed into one space in a skill description. */
+/** @hime5 intent-book.skill.whitespace */
 const WHITESPACE = /\s+/gu;
 
-/** @hime5 intent-book.skill.no-entries Empty requires or sources list for a skill that declares none. */
+/** @hime5 intent-book.skill.no-entries */
 const NO_ENTRIES: readonly string[] = [];
 
 const decodeFrontmatter = Schema.decodeUnknownEffect(Frontmatter);

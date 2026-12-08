@@ -9,16 +9,16 @@ import {
 
 import type { PackageJson } from "./package-json.ts";
 
-/** @hime5 node-repo.entries.data-first-arity Argument count that marks a call of a dual function as data first. */
+/** @hime5 node-repo.entries.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
-/** @hime5 node-repo.entries.scope Recognizes the scope of a package name. */
+/** @hime5 node-repo.entries.scope */
 const SCOPE = /^@[^/]+\//u;
 
-/** @hime5 node-repo.entries.root-subpath Export subpath of a package's main entry. */
+/** @hime5 node-repo.entries.root-subpath */
 export const ROOT_SUBPATH = ".";
 
-/** @hime5 node-repo.entries.subpath-prefix Prefix of every export subpath other than the main entry. */
+/** @hime5 node-repo.entries.subpath-prefix */
 export const SUBPATH_PREFIX = "./";
 
 export const unscopedNameOf = (name: string): string => Str.replace(SCOPE, "")(name);

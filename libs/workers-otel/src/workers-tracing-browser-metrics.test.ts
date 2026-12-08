@@ -2,46 +2,46 @@ import { browserMetrics } from "@r_masseater/workers-otel/workers-tracing/browse
 import { Array, Effect, Predicate, Schema, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.service Service the receiver accepts metrics for, so metrics naming another service are dropped. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.service */
 const SERVICE = "todo-web";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.url Endpoint the browser posts its OTLP metrics to. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.url */
 const URL_PATH = "https://app.example/_otlp/v1/metrics";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.origin Same-site origin the test requests come from, which the receiver allows. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.origin */
 const ORIGIN = "https://app.example";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.accepted Status of a metrics post the receiver took in. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.accepted */
 const ACCEPTED = 202;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.rejected Status of a post whose body is not OTLP JSON. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.rejected */
 const REJECTED = 400;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.too-large Status of a post with more data points than the receiver allows. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.too-large */
 const TOO_LARGE = 413;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.many Data point count above the receiver's limit, used to check the oversize refusal. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.many */
 const MANY = 300;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.added Counter increase a sample data point reports, expected back as the logged value. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.added */
 const ADDED = 3;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-count Observations in the sample wait histogram. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-count */
 const WAIT_COUNT = 2;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-sum Total milliseconds of the sample wait histogram. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-sum */
 const WAIT_SUM = 120;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-max Longest wait in the sample histogram. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-max */
 const WAIT_MAX = 80;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-bound Bucket boundary splitting the sample histogram into two buckets. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-bound */
 const WAIT_BOUND = 50;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.delta OTLP aggregation temporality code for values that cover only the last interval. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.delta */
 const DELTA = 1;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.one Single item, the count of each histogram bucket and of the lines left after unchanged points are dropped. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.one */
 const ONE = 1;
 
 const receive = browserMetrics({ service: SERVICE });
@@ -64,7 +64,7 @@ const added = (name: string): Readonly<Record<string, unknown>> => ({
   asInt: String(ADDED),
 });
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-histogram Sample delta histogram of list wait times, checked to be logged with its buckets and bounds. */
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-histogram */
 const wait: Readonly<Record<string, unknown>> = {
   name: "plover.list.wait",
   unit: "ms",

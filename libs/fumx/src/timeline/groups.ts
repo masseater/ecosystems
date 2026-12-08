@@ -5,10 +5,10 @@ import type { From } from "#/from.ts";
 import type { Part, TimelineNote } from "./events.ts";
 import { DRUM_CHANNEL } from "./general-midi.ts";
 
-/** @hime5 fumx.groups.none End assumed for a line that holds no group yet, so any group fits into it. */
+/** @hime5 fumx.groups.none */
 const NONE = 0;
 
-/** @hime5 fumx.groups.next Step back to the previous group when deciding whether a group leads its start tick and takes the lyric. */
+/** @hime5 fumx.groups.next */
 const NEXT = 1;
 
 export const isDrumPart: From<Part, boolean> = (part) => part.channel === DRUM_CHANNEL;

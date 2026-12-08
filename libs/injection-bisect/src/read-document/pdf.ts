@@ -7,10 +7,10 @@ import { readErrorOf } from "#/document/index.ts";
 import { ONE_AT_A_TIME, PAGE_BREAK, recognizedText } from "./ocr.ts";
 import type { OcrOptions } from "./ocr.ts";
 
-/** @hime5 injection-bisect.pdf.no-images Image count of a page with nothing to recognize. */
+/** @hime5 injection-bisect.pdf.no-images */
 const NO_IMAGES = 0;
 
-/** @hime5 injection-bisect.pdf.first-page Number of the first page, since PDF pages count from one. */
+/** @hime5 injection-bisect.pdf.first-page */
 const FIRST_PAGE = 1;
 
 type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;

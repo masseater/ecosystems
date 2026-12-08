@@ -4,13 +4,13 @@ import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Tool } from "#/bench/index.ts";
 import { containing, fromJson, indexKeys, keyOf, matching } from "#/findings.ts";
 
-/** @hime5 lint-bench.workflows.offline Command prefix that drops GitHub tokens so workflow linters run without network lookups. */
+/** @hime5 lint-bench.workflows.offline */
 const OFFLINE = "env -u GH_TOKEN -u GITHUB_TOKEN";
 
-/** @hime5 lint-bench.workflows.split NUL separator between the actionlint and zizmor output of the combined run. */
+/** @hime5 lint-bench.workflows.split */
 const SPLIT = "\u0000";
 
-/** @hime5 lint-bench.workflows.all-files Scope label for tools that check workflows, action files and the Dependabot config offline with default rules. */
+/** @hime5 lint-bench.workflows.all-files */
 const ALL_FILES =
   "Workflows, action.yml files and the Dependabot config, offline, recommended or default rules";
 
@@ -42,10 +42,10 @@ const Poutine = Schema.Struct({ findings: Schema.Array(Schema.Unknown) });
 
 const Sisakulint = Schema.Array(Schema.Unknown);
 
-/** @hime5 lint-bench.workflows.primary Kind of the zizmor location that marks where a finding is reported. */
+/** @hime5 lint-bench.workflows.primary */
 const PRIMARY = "Primary";
 
-/** @hime5 lint-bench.workflows.line-of-row Offset from zizmor's zero-based rows to one-based lines, also the number of primary locations kept per finding. */
+/** @hime5 lint-bench.workflows.line-of-row */
 const LINE_OF_ROW = 1;
 
 const actionlintKeys = fromJson(Schema.decodeUnknownOption(Actionlint))(
@@ -85,20 +85,20 @@ const poutineKeys = fromJson(Schema.decodeUnknownOption(Poutine))((report) =>
 
 const sisakulintKeys = fromJson(Schema.decodeUnknownOption(Sisakulint))(indexKeys);
 
-/** @hime5 lint-bench.workflows.actionlint actionlint command that prints findings as JSON. */
+/** @hime5 lint-bench.workflows.actionlint */
 const ACTIONLINT = "actionlint -format '{{json .}}'";
 
-/** @hime5 lint-bench.workflows.fu4-files git command listing the workflow, action and Dependabot files fu4 checks, without vendored or generated files. */
+/** @hime5 lint-bench.workflows.fu4-files */
 const FU4_FILES =
   "git ls-files -z -- '.github/workflows/*.yml' '.github/workflows/*.yaml' ':(glob)**/action.yml' ':(glob)**/action.yaml' '.github/dependabot.yml' '.github/dependabot.yaml' ':(exclude,attr:linguist-vendored)' ':(exclude,attr:linguist-generated)'";
 
-/** @hime5 lint-bench.workflows.zizmor zizmor command run offline on the same files fu4 checks, printing JSON. */
+/** @hime5 lint-bench.workflows.zizmor */
 const ZIZMOR = `${FU4_FILES} | xargs -0 ${OFFLINE} zizmor --offline --format json`;
 
 export const fu4Config = (presets: string): string =>
   `import { recommended } from "${presets}";\nexport default { fu4: recommended() };\n`;
 
-/** @hime5 lint-bench.workflows.tools Workflow linters compared in the benchmark, fu4 against actionlint, zizmor, poutine, ghalint and sisakulint, with how to run each and read its findings. */
+/** @hime5 lint-bench.workflows.tools */
 const TOOLS: readonly Tool[] = [
   {
     tool: "fu4",
@@ -161,5 +161,5 @@ const TOOLS: readonly Tool[] = [
   },
 ];
 
-/** @hime5 lint-bench.workflows.cases Benchmark cases of the workflows family. */
+/** @hime5 lint-bench.workflows.cases */
 export const workflowCases = casesOf(FAMILY.workflows)(TOOLS);

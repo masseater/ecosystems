@@ -21,7 +21,7 @@ export type Permissions =
   | { readonly type: "base"; readonly base: BasePermission }
   | { readonly type: "explicit"; readonly permissions: ReadonlyMap<string, Permission> };
 
-/** @hime5 fu4.common-model.cache-modes Access levels a workflow can give, including write without read, shared by caches and token scopes. */
+/** @hime5 fu4.common-model.cache-modes */
 export const CACHE_MODES = ["read", "write", "write-only", "none"] as const;
 
 export type CacheMode = (typeof CACHE_MODES)[number];

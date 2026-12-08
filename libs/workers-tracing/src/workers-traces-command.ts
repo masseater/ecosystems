@@ -21,25 +21,25 @@ import { markedAt, missingOf, render, spanOf, traceIdsOf, traceOf } from "#/span
 import type { ReceivedSpan } from "#/span/index.ts";
 import packageJson from "#package.json" with { type: "json" };
 
-/** @hime5 workers-tracing.workers-traces-command.default-sink Name of the Worker that logs received spans, used when neither a flag nor the environment gives one. */
+/** @hime5 workers-tracing.workers-traces-command.default-sink */
 const DEFAULT_SINK = "workers-tracing-sink";
 
-/** @hime5 workers-tracing.workers-traces-command.default-minutes How far back spans are read when no request marks the start. */
+/** @hime5 workers-tracing.workers-traces-command.default-minutes */
 const DEFAULT_MINUTES = 15;
 
-/** @hime5 workers-tracing.workers-traces-command.default-limit Most span events read from the observability query. */
+/** @hime5 workers-tracing.workers-traces-command.default-limit */
 const DEFAULT_LIMIT = 500;
 
-/** @hime5 workers-tracing.workers-traces-command.default-wait-seconds Retry window when not asked to wait, so missing spans fail at once. */
+/** @hime5 workers-tracing.workers-traces-command.default-wait-seconds */
 const DEFAULT_WAIT_SECONDS = 0;
 
-/** @hime5 workers-tracing.workers-traces-command.retry-seconds Pause between attempts while waiting for late spans. */
+/** @hime5 workers-tracing.workers-traces-command.retry-seconds */
 const RETRY_SECONDS = 10;
 
-/** @hime5 workers-tracing.workers-traces-command.fewest-expected Lower bound on the expected span flags, so none may be given. */
+/** @hime5 workers-tracing.workers-traces-command.fewest-expected */
 const FEWEST_EXPECTED = 0;
 
-/** @hime5 workers-tracing.workers-traces-command.clock-skew-seconds Margin before the request's send time that the query starts from, covering clock differences with Cloudflare. */
+/** @hime5 workers-tracing.workers-traces-command.clock-skew-seconds */
 const CLOCK_SKEW_SECONDS = 30;
 
 const taggedError = Schema.TaggedError;
@@ -156,19 +156,19 @@ const check = Effect.fn("workers-traces.check")(function* check(
   return spans;
 });
 
-/** @hime5 workers-tracing.workers-traces-command.retry-interval Fixed spacing between checks while waiting for late spans. */
+/** @hime5 workers-tracing.workers-traces-command.retry-interval */
 const retryInterval = Schedule.spaced(Duration.seconds(RETRY_SECONDS));
 
 const retryFor = (seconds: number): Schedule.Schedule<number> =>
   retryInterval.pipe(Schedule.upTo({ duration: Duration.seconds(seconds) }));
 
-/** @hime5 workers-tracing.workers-traces-command.account-config Environment variable the account flag falls back to. */
+/** @hime5 workers-tracing.workers-traces-command.account-config */
 const accountConfig = Config.String("CLOUDFLARE_ACCOUNT_ID");
 
-/** @hime5 workers-tracing.workers-traces-command.sink-config Environment variable the sink flag falls back to. */
+/** @hime5 workers-tracing.workers-traces-command.sink-config */
 const sinkConfig = Config.String("WORKERS_TRACES_SINK");
 
-/** @hime5 workers-tracing.workers-traces-command.command CLI that reads the spans a Worker sent to the trace sink, optionally triggering a request first and requiring named spans. */
+/** @hime5 workers-tracing.workers-traces-command.command */
 const command = Command.make(
   "workers-traces",
   {

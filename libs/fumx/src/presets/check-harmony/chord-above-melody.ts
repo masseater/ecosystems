@@ -7,7 +7,7 @@ import { numberOption } from "#/presets/options.ts";
 import { hasRole, overlappingPairs, reporterOf } from "#/presets/voices.ts";
 import type { Pair, Reporter } from "#/presets/voices.ts";
 
-/** @hime5 fumx.chord-above-melody.unison Semitone distance of zero, where melody and chord share a pitch; also the default room required below the melody. */
+/** @hime5 fumx.chord-above-melody.unison */
 const UNISON = 0;
 
 const within = numberOption({ key: "within", fallback: UNISON });
@@ -47,7 +47,7 @@ const checkPair =
 
 const isPart = (sounding: Sounding): boolean => isMelody(sounding) || isHarmony(sounding);
 
-/** @hime5 fumx.chord-above-melody.rule Lint rule that flags accompaniment voicings rising over or crowding the lead line, so the melody stays on top. */
+/** @hime5 fumx.chord-above-melody.rule */
 export const chordAboveMelody: Rule = defineRule({
   meta: { description: "Chord parts stay below the lead melody" },
   check: (context) => {

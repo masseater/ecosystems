@@ -11,7 +11,7 @@ import type { SiteFile } from "#/site-file.ts";
 
 import { buildSite } from "./build-site.ts";
 
-/** @hime5 intent-book.test.build-site.setup Skill text of a core server-setup skill that other skills require. */
+/** @hime5 intent-book.test.build-site.setup */
 const SETUP = pipe(
   [
     "---",
@@ -29,7 +29,7 @@ const SETUP = pipe(
   Arr.join("\n"),
 );
 
-/** @hime5 intent-book.test.build-site.auth Skill text of a composition skill with requirements, sources, links of every kind and a mistakes section. */
+/** @hime5 intent-book.test.build-site.auth */
 export const AUTH = pipe(
   [
     "---",
@@ -68,7 +68,7 @@ export const AUTH = pipe(
   Arr.join("\n"),
 );
 
-/** @hime5 intent-book.test.build-site.cors Reference document bundled with the auth skill, linked by heading. */
+/** @hime5 intent-book.test.build-site.cors */
 const CORS = "# Client CORS\n\n## Headers\n\nSet them.\n";
 
 const authSkill = (): Effect.Effect<Skill, Schema.SchemaError | Error> =>
@@ -78,7 +78,7 @@ const authSkill = (): Effect.Effect<Skill, Schema.SchemaError | Error> =>
     references: [{ file: "references/client-cors.md", text: CORS }],
   });
 
-/** @hime5 intent-book.test.build-site.book Package of two skills the site tests build from. */
+/** @hime5 intent-book.test.build-site.book */
 const book = Effect.gen(function* makeBook() {
   const setup = yield* parseSkill({ name: "server-setup", text: SETUP, references: [] });
   const auth = yield* authSkill();
@@ -94,7 +94,7 @@ const book = Effect.gen(function* makeBook() {
   return value;
 });
 
-/** @hime5 intent-book.test.build-site.auth-page Path of the page the site writes for the auth skill. */
+/** @hime5 intent-book.test.build-site.auth-page */
 export const AUTH_PAGE = "@trpc/server/auth/index.html";
 
 export const build = (

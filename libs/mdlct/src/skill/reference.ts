@@ -1,9 +1,9 @@
 import { Option, Record as Rec, String as Str, pipe } from "effect";
 
-/** @hime5 mdlct.reference.scheme Prefix that marks a link as pointing to an agent skill instead of a web page or file. */
+/** @hime5 mdlct.reference.scheme */
 const SCHEME = "skill:";
 
-/** @hime5 mdlct.reference.pattern Shape of a link to an agent skill: an npm package name, a hash and a kebab-case skill name. */
+/** @hime5 mdlct.reference.pattern */
 const REFERENCE =
   /^skill:(?<package>(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*)#(?<skill>[a-z0-9]+(?:-[a-z0-9]+)*)$/u;
 

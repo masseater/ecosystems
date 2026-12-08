@@ -32,59 +32,59 @@ import { matchingCommands, scriptDialectOf } from "#/presets/audit-workflows/scr
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { hasIdToken } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.use-trusted-publishing.meta Identifier and summary of the audit recommending trusted publishing over stored credentials. */
+/** @hime5 fu4.use-trusted-publishing.meta */
 const meta = {
   ident: "use-trusted-publishing",
   desc: "prefer trusted publishing for authentication",
 } as const;
 
-/** @hime5 fu4.use-trusted-publishing.manual-login-note Annotation on the input that carries a hand-configured publishing credential. */
+/** @hime5 fu4.use-trusted-publishing.manual-login-note */
 const MANUAL_LOGIN_NOTE = "uses a manually-configured credential instead of Trusted Publishing";
 
-/** @hime5 fu4.use-trusted-publishing.python-indices PyPI upload endpoints that support trusted publishing. */
+/** @hime5 fu4.use-trusted-publishing.python-indices */
 const PYTHON_INDICES = ["https://upload.pypi.org/legacy/", "https://test.pypi.org/legacy/"];
 
-/** @hime5 fu4.use-trusted-publishing.ruby-indices RubyGems servers that support trusted publishing. */
+/** @hime5 fu4.use-trusted-publishing.ruby-indices */
 const RUBY_INDICES = ["https://rubygems.org"];
 
-/** @hime5 fu4.use-trusted-publishing.npm-indices npm registry addresses that support trusted publishing. */
+/** @hime5 fu4.use-trusted-publishing.npm-indices */
 const NPM_INDICES = ["https://registry.npmjs.org", "https://registry.npmjs.org/"];
 
-/** @hime5 fu4.use-trusted-publishing.free-string Input kind accepting any string value. */
+/** @hime5 fu4.use-trusted-publishing.free-string */
 const FREE = { type: "free-string" } as const;
 
-/** @hime5 fu4.use-trusted-publishing.boolean Input kind accepting true or false. */
+/** @hime5 fu4.use-trusted-publishing.boolean */
 const BOOLEAN = { type: "boolean" } as const;
 
 const exact = (items: readonly string[]) => ({ type: "exact", items }) as const;
 
 const optIn = field("opt-in");
 
-/** @hime5 fu4.use-trusted-publishing.pypi-password Condition met when the PyPI publish action is given a password. */
+/** @hime5 fu4.use-trusted-publishing.pypi-password */
 const PYPI_PASSWORD = optIn("password")(FREE)(false);
 
-/** @hime5 fu4.use-trusted-publishing.pypi-index Condition met when the PyPI publish action targets a trusted-publishing index under either input spelling. */
+/** @hime5 fu4.use-trusted-publishing.pypi-index */
 const PYPI_INDEX = all(
   optIn("repository-url")(exact(PYTHON_INDICES))(true),
   optIn("repository_url")(exact(PYTHON_INDICES))(true),
 );
 
-/** @hime5 fu4.use-trusted-publishing.ruby-trusted Condition met when the gem release action sets up a trusted publisher. */
+/** @hime5 fu4.use-trusted-publishing.ruby-trusted */
 const RUBY_TRUSTED = optIn("setup-trusted-publisher")(BOOLEAN)(true);
 
-/** @hime5 fu4.use-trusted-publishing.ruby-token Condition met when RubyGems credentials are configured with an API token. */
+/** @hime5 fu4.use-trusted-publishing.ruby-token */
 const RUBY_TOKEN = optIn("api-token")(FREE)(false);
 
-/** @hime5 fu4.use-trusted-publishing.ruby-server Condition met when RubyGems credentials target the public gem server. */
+/** @hime5 fu4.use-trusted-publishing.ruby-server */
 const RUBY_SERVER = optIn("gem-server")(exact(RUBY_INDICES))(true);
 
-/** @hime5 fu4.use-trusted-publishing.npm-registry Condition met when setup-node points at the public npm registry. */
+/** @hime5 fu4.use-trusted-publishing.npm-registry */
 const NPM_REGISTRY = optIn("registry-url")(exact(NPM_INDICES))(true);
 
-/** @hime5 fu4.use-trusted-publishing.npm-auth Condition met when setup-node turns on always-auth. */
+/** @hime5 fu4.use-trusted-publishing.npm-auth */
 const NPM_AUTH = optIn("always-auth")(BOOLEAN)(false);
 
-/** @hime5 fu4.use-trusted-publishing.actions Publishing actions configured with a manual credential, each with the input to point at in a finding. */
+/** @hime5 fu4.use-trusted-publishing.actions */
 const ACTIONS: readonly (readonly [Coordinate, readonly string[]])[] = [
   [
     configurable("pypa/gh-action-pypi-publish")(all(PYPI_PASSWORD, PYPI_INDEX)),
@@ -134,7 +134,7 @@ const isNpm: Predicate = (arg) => arg === "npm" || Str.startsWith("npm@")(arg);
 const bunx: Publisher = (args) =>
   Option.exists(take(isNpm)(args), ({ rest }) => withoutDryRun(is("publish"))(rest));
 
-/** @hime5 fu4.use-trusted-publishing.publishers Publishing command recognizers keyed by the executable name. */
+/** @hime5 fu4.use-trusted-publishing.publishers */
 const PUBLISHERS: ReadonlyMap<string, Publisher> = new Map([
   ["cargo", withoutDryRunOrN(is("publish"))],
   ["uv", uv],
@@ -212,7 +212,7 @@ const commandFindings = (step: StepView, run: string, context: AuditContext): Dr
     ),
   );
 
-/** @hime5 fu4.use-trusted-publishing.audit Audit pointing out publishing steps that could use OIDC trusted publishing instead of a long-lived credential. */
+/** @hime5 fu4.use-trusted-publishing.audit */
 export const useTrustedPublishing: Audit = {
   ...meta,
   step: (step, context) => {

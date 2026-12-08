@@ -22,7 +22,7 @@ const checkEvent = (fail: Fail): ((event: Event) => void) =>
     }),
   );
 
-/** @hime5 fu4.check-events.rule Actionlint check that reports invalid triggers, filters, schedules and inputs in the on section. */
+/** @hime5 fu4.check-events.rule */
 export const events = workflowRule({
   description: "Reports invalid triggers, filters, schedules and inputs in the on section",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-unknown-webhook-event-and-activity-types",

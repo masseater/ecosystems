@@ -1,15 +1,15 @@
 import { stringField } from "../shared/runner.ts";
 
-/** @hime5 ecosystems.durations.key-prefix Start shared by every cache key that stores the recorded check timings of a verify run. */
+/** @hime5 ecosystems.durations.key-prefix */
 const PREFIX = "verify-durations-";
 
-/** @hime5 ecosystems.durations.restore-prefix Key start the verify action restores timing caches by, exposed so the workflow can match them. */
+/** @hime5 ecosystems.durations.restore-prefix */
 export const DURATIONS_PREFIX = PREFIX;
 
-/** @hime5 ecosystems.durations.none-key Key reported when no earlier timing cache qualifies, so the run starts without recorded timings. */
+/** @hime5 ecosystems.durations.none-key */
 export const NO_DURATIONS = `${PREFIX}none`;
 
-/** @hime5 ecosystems.durations.first-attempt Number of the first attempt of a workflow run, whose start time bounds which caches count as earlier. */
+/** @hime5 ecosystems.durations.first-attempt */
 const FIRST_ATTEMPT = 1;
 
 export interface Run {
