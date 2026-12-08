@@ -8,12 +8,18 @@ import { reporterOf } from "#/presets/voices.ts";
 
 import { occasionsOf } from "./occasions.ts";
 
+/** How a habit kind describes its rule, when it reports, and what its message says. */
 type Wording = Readonly<{
   description: (name: string) => string;
   reportsWhen: boolean;
   message: (name: string, key: string) => string;
 }>;
 
+/**
+ * Wording of each habit kind: kept habits and suggestions report where the habit is missing, fixed
+ * habits where it appears.
+ * @hime5 fumx.habit-rule.wordings
+ */
 const WORDINGS: Readonly<Record<HabitKind, Wording>> = {
   keep: {
     description: (name) => `Songs keep the habits of ${name}`,
@@ -32,6 +38,7 @@ const WORDINGS: Readonly<Record<HabitKind, Wording>> = {
   },
 };
 
+/** Detail of a finding: the habit's aim, followed by its reason when one is given. */
 const detailOf = (habit: HabitRule): string =>
   pipe(
     Option.fromNullishOr(habit.reason),
@@ -41,8 +48,12 @@ const detailOf = (habit: HabitRule): string =>
     }),
   );
 
+/** Style rules and the habit kind a generated lint rule checks. */
 export type HabitRuleInput = Readonly<{ rules: StyleRules; kind: HabitKind }>;
 
+/**
+ * Builds a lint rule that reports each occasion where a song breaks the style's habits of one kind.
+ */
 export const habitRuleOf = ({ rules, kind }: HabitRuleInput): Rule => {
   const wording = WORDINGS[kind];
   const habits = pipe(

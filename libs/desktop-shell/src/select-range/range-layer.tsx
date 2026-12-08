@@ -6,6 +6,7 @@ import { HEAD, WHOLE_LANE } from "#/select-range/lanes.ts";
 import { rangeAtom } from "#/select-range/range.ts";
 import { SpanRect } from "#/select-range/span-rect.tsx";
 
+/** Highlights the range currently selected on the timeline, if any. */
 export const RangeLayer = ({ duration }: Readonly<{ duration: number }>): ReactNode =>
   Option.match(useAtomValue(rangeAtom), {
     onNone: () => false,

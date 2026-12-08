@@ -14,6 +14,8 @@ import {
   AntigravityManifestSchema,
   TOOL_EVENTS,
   MANIFEST_SCHEMA_URL,
+  FLAT_EVENT,
+  TOOL_EVENT,
 } from "#/antigravity/index.ts";
 import type {
   AntigravityEvent,
@@ -44,48 +46,108 @@ import { INSTALL_DEPS_FILE } from "./install-deps.ts";
 import { formatted } from "./layout.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
 
+/**
+ * Path inside a plugin where Antigravity reads the plugin manifest.
+ * @hime5 agent-effect-plugins.antigravity-files.manifest-file
+ */
 export const ANTIGRAVITY_MANIFEST_FILE = ".antigravity-plugin/plugin.json";
+
+/**
+ * Path inside a plugin where Antigravity reads hook registrations.
+ * @hime5 agent-effect-plugins.antigravity-files.hooks-file
+ */
 export const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
+
+/**
+ * Spaces per nesting level in the generated Antigravity JSON files.
+ * @hime5 agent-effect-plugins.antigravity-files.indent
+ */
 const INDENT = 2;
+
+/**
+ * Relative path of the dependency install script that Antigravity hook commands run first.
+ * @hime5 agent-effect-plugins.antigravity-files.installer
+ */
 const INSTALLER = `./${INSTALL_DEPS_FILE}`;
+
+/**
+ * Hook group name for the session start entry that only installs dependencies.
+ * @hime5 agent-effect-plugins.antigravity-files.install-group
+ */
 const INSTALL_GROUP = "hooks/install-deps";
+
+/**
+ * Characters a shell word may hold without quoting in a generated command line.
+ * @hime5 agent-effect-plugins.antigravity-files.plain-word
+ */
 const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
+
+/**
+ * Script file extension stripped from a hook module path to name its hook group.
+ * @hime5 agent-effect-plugins.antigravity-files.module-extension
+ */
 const MODULE_EXTENSION = /\.[cm]?[jt]sx?$/u;
+
+/**
+ * Matches single quotes that must be escaped when a shell word is wrapped in single quotes.
+ * @hime5 agent-effect-plugins.antigravity-files.single-quote
+ */
 const SINGLE_QUOTE = /'/gu;
 
+/**
+ * Maps Claude Code hook events to the Antigravity events that fire at the same moment; events
+ * without a counterpart are left out.
+ * @hime5 agent-effect-plugins.antigravity-files.events
+ */
 const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
-  SessionStart: "SessionStart",
-  PreToolUse: "PreToolUse",
-  PostToolUse: "PostToolUse",
-  UserPromptSubmit: "PreInvocation",
-  Stop: "Stop",
+  SessionStart: FLAT_EVENT.SessionStart,
+  PreToolUse: TOOL_EVENT.PreToolUse,
+  PostToolUse: TOOL_EVENT.PostToolUse,
+  UserPromptSubmit: FLAT_EVENT.PreInvocation,
+  Stop: FLAT_EVENT.Stop,
 };
 
+/**
+ * Antigravity events tied to a tool call, which need a matcher choosing the tools.
+ * @hime5 agent-effect-plugins.antigravity-files.tool-event-set
+ */
 const TOOL_EVENT_SET: ReadonlySet<AntigravityEvent> = new Set(TOOL_EVENTS);
 
+/**
+ * One Antigravity hook registration before grouping: its event, command handler and optional tool
+ * matcher.
+ */
 type Entry = Readonly<{
   event: AntigravityEvent;
   handler: AntigravityHandler;
   matcher: Option.Option<string>;
 }>;
 
+/** Hook registrations gathered under the group name they are written with. */
 type Named = readonly [string, readonly Entry[]];
 
+/** Shell-quotes a word unless it is made only of safe characters. */
 const quoted = (word: string): string =>
   Option.match(when(PLAIN_WORD.test(word)), {
     onNone: () => `'${Str.replaceAll(SINGLE_QUOTE, String.raw`'\''`)(word)}'`,
     onSome: () => word,
   });
 
+/** Joins words into one shell command line, quoting where needed. */
 const commandLine = (words: readonly string[]): string =>
   pipe(words, Arr.map(quoted), Arr.join(" "));
 
+/** Builds the command handler Antigravity runs, with a timeout when one is set. */
 const handlerOf = (command: string, timeout: Option.Option<number>): AntigravityHandler => ({
   type: "command",
   command,
   ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
 });
 
+/**
+ * Shell command for a hook, either running its module with Node or first going through the
+ * dependency installer.
+ */
 const commandOf = (hook: HookData, module: string, installs: boolean): string =>
   Option.match(when(installs), {
     onNone: () => {
@@ -95,6 +157,10 @@ const commandOf = (hook: HookData, module: string, installs: boolean): string =>
     onSome: () => commandLine(["sh", INSTALLER, fromHooksDir(module), ...(hook.node ?? [])]),
   });
 
+/**
+ * Builds a registration for an event, dropping a tool event whose trigger cannot be expressed as a
+ * matcher.
+ */
 const entryOf = (
   event: AntigravityEvent,
   trigger: TriggerData,
@@ -105,6 +171,7 @@ const entryOf = (
     onSome: () => Option.map(matcherOf(trigger), (matcher): Entry => ({ event, handler, matcher })),
   });
 
+/** Picks the handlers registered for an event that takes no matcher. */
 const handlersOf = (entries: readonly Entry[], event: FlatEvent): readonly AntigravityHandler[] =>
   pipe(
     entries,
@@ -112,6 +179,7 @@ const handlersOf = (entries: readonly Entry[], event: FlatEvent): readonly Antig
     Arr.map(({ handler }) => handler),
   );
 
+/** Picks the registrations for a tool event together with their matchers. */
 const matchedOf = (
   entries: readonly Entry[],
   event: AntigravityToolEvent,
@@ -125,6 +193,7 @@ const matchedOf = (
     })),
   );
 
+/** Adds a field to a hook group only when it has items, so empty events are left out. */
 const present = <Item>(
   items: readonly Item[],
   field: (list: readonly Item[]) => AntigravityHookGroup,
@@ -134,16 +203,22 @@ const present = <Item>(
     Option.match({ onNone: () => ({}), onSome: field }),
   );
 
+/** Arranges registrations into the per-event structure of an Antigravity hook group. */
 const groupOf = (entries: readonly Entry[]): AntigravityHookGroup => ({
-  ...present(handlersOf(entries, "SessionStart"), (list) => ({ SessionStart: list })),
-  ...present(matchedOf(entries, "PreToolUse"), (list) => ({ PreToolUse: list })),
-  ...present(matchedOf(entries, "PostToolUse"), (list) => ({ PostToolUse: list })),
-  ...present(handlersOf(entries, "PreInvocation"), (list) => ({ PreInvocation: list })),
-  ...present(handlersOf(entries, "Stop"), (list) => ({ Stop: list })),
+  ...present(handlersOf(entries, FLAT_EVENT.SessionStart), (list) => ({ SessionStart: list })),
+  ...present(matchedOf(entries, TOOL_EVENT.PreToolUse), (list) => ({ PreToolUse: list })),
+  ...present(matchedOf(entries, TOOL_EVENT.PostToolUse), (list) => ({ PostToolUse: list })),
+  ...present(handlersOf(entries, FLAT_EVENT.PreInvocation), (list) => ({ PreInvocation: list })),
+  ...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list })),
 });
 
+/** Derives a hook group name from a module path without its script extension. */
 const groupNameOf = (module: string): string => Str.replace(MODULE_EXTENSION, "")(module);
 
+/**
+ * Turns each trigger of a hook into Antigravity registrations, with installer timeouts when
+ * dependencies are installed first.
+ */
 const entriesOf = (hook: HookData, command: string, installs: boolean): readonly Entry[] =>
   pipe(
     triggersOf(hook.on),
@@ -163,6 +238,10 @@ const entriesOf = (hook: HookData, command: string, installs: boolean): readonly
     ),
   );
 
+/**
+ * Resolves a hook's module and returns its registrations under the group name derived from that
+ * module.
+ */
 const namedEntriesOf = Effect.fn("namedEntriesOf")(function* namedEntriesOf(
   root: string,
   installs: boolean,
@@ -174,6 +253,10 @@ const namedEntriesOf = Effect.fn("namedEntriesOf")(function* namedEntriesOf(
   return named;
 });
 
+/**
+ * Session start registration that only installs dependencies, present when no hook installs them
+ * itself.
+ */
 const installEntries = (plugin: PluginData): readonly Named[] =>
   pipe(
     when(needsInstallOnly(plugin)),
@@ -181,7 +264,7 @@ const installEntries = (plugin: PluginData): readonly Named[] =>
       INSTALL_GROUP,
       [
         {
-          event: "SessionStart",
+          event: FLAT_EVENT.SessionStart,
           handler: handlerOf(commandLine(["sh", INSTALLER]), Option.some(INSTALL_TIMEOUT)),
           matcher: Option.none(),
         },
@@ -190,6 +273,7 @@ const installEntries = (plugin: PluginData): readonly Named[] =>
     Option.toArray,
   );
 
+/** Builds the Antigravity hooks file from all hooks of a plugin, grouped by module. */
 const hooksFileOf = Effect.fn("hooksFileOf")(function* hooksFileOf(plugin: PluginData) {
   const named = yield* perHook(plugin, namedEntriesOf);
   const file: AntigravityHooksFile = pipe(
@@ -202,13 +286,20 @@ const hooksFileOf = Effect.fn("hooksFileOf")(function* hooksFileOf(plugin: Plugi
   return file;
 });
 
+/** Serializes an Antigravity plugin manifest as indented JSON text. */
 const encodeManifest = Schema.encodeEffect(
   Schema.fromJsonString(AntigravityManifestSchema, { space: INDENT }),
 );
+
+/** Serializes an Antigravity hooks file as indented JSON text. */
 const encodeHooks = Schema.encodeEffect(
   Schema.fromJsonString(AntigravityHooksFileSchema, { space: INDENT }),
 );
 
+/**
+ * Assembles the Antigravity manifest from package fields and the optional metadata of a plugin
+ * definition.
+ */
 const manifestOf = (
   plugin: PluginData,
   { name, description }: PackageFields,
@@ -221,6 +312,10 @@ const manifestOf = (
   return { $schema: MANIFEST_SCHEMA_URL, name, ...optional };
 };
 
+/**
+ * Renders the files an Antigravity plugin needs: the manifest, and the hooks file when there are
+ * hooks.
+ */
 export const antigravityFiles = Effect.fn("antigravityFiles")(function* antigravityFiles(
   plugin: PluginData,
   fields: PackageFields,

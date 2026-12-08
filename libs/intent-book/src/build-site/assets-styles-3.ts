@@ -1,3 +1,7 @@
+/**
+ * Stylesheet part for article content such as the pager between pages, tables and code.
+ * @hime5 intent-book.assets-styles.page-styles
+ */
 export const PAGE_STYLES = String.raw`.pager {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

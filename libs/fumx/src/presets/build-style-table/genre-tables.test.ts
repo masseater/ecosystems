@@ -5,6 +5,10 @@ import type { Transitions } from "#/presets/style-table.ts";
 
 import { genreTablesOf } from "./genre-tables.ts";
 
+/**
+ * Small Chordonomicon extract with pop, rock, jazz and genreless songs.
+ * @hime5 fumx.test.genre-tables.csv
+ */
 const CSV = Arr.join(
   [
     "id,chords,release_date,genres,decade,rock_genre,artist_id,main_genre,spotify_song_id,spotify_artist_id",
@@ -17,14 +21,20 @@ const CSV = Arr.join(
   "\n",
 );
 
+/**
+ * Short contexts and a low count threshold so the tiny extract yields changes.
+ * @hime5 fumx.test.genre-tables.limits
+ */
 const LIMITS = { order: 2, minCount: 2 };
 
+/** One counted chord change: the preceding chords, the chord that follows and how often. */
 interface Change {
   readonly context: string;
   readonly chord: string;
   readonly count: number;
 }
 
+/** Flattens a transition table into a list of counted changes for comparison. */
 const changesOf = (transitions: Transitions): readonly Change[] =>
   pipe(
     Rec.toEntries(transitions),

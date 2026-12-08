@@ -22,6 +22,7 @@ export type { MixHabit } from "#/presets/mix-habit.ts";
 export type { StyleTable, Transitions } from "#/presets/style-table.ts";
 export { harmony, harmonyPlugin } from "#/presets/check-harmony/index.ts";
 
+/** Default lint config for songs, combining the pop range checks with the harmony checks. */
 export const recommended = (options: PopOptions = {}): LintConfig => ({
   extends: [pop(options), harmony()],
 });

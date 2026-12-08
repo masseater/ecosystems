@@ -4,8 +4,10 @@ import { Duration, Effect, FileSystem, Layer, Schedule } from "effect";
 import { Engine } from "#/model-engine/index.ts";
 import { ModelServerError } from "#/model-server/index.ts";
 
+/** @hime5 node-repo.test.gated-engine.check-interval */
 const CHECK = Duration.millis(20);
 
+/** @hime5 node-repo.test.gated-engine.layer */
 export const layer = Layer.effect(
   Engine,
   Effect.gen(function* gatedEngine() {

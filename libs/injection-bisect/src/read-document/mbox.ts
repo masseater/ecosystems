@@ -6,27 +6,63 @@ import { partsInside, withUnreadable } from "#/document/index.ts";
 
 import { emailOf, emailReader, looksLikeEmail } from "./email.ts";
 
+/**
+ * Pattern of the first From line that begins an mbox file, stripped before checking that an email
+ * follows.
+ * @hime5 injection-bisect.mbox.separator
+ */
 const SEPARATOR = /^From .*\r?\n/mu;
 
+/**
+ * Pattern of every From line that starts a message in an mbox file.
+ * @hime5 injection-bisect.mbox.separators
+ */
 const SEPARATORS = /^From .*\r?\n/gmu;
 
+/**
+ * Greater-than sign quoting a From line inside a message body, removed to restore the original
+ * line.
+ * @hime5 injection-bisect.mbox.from-escape
+ */
 const ESCAPE = /^>(?=>*From )/gmu;
 
+/**
+ * Text every mbox file begins with.
+ * @hime5 injection-bisect.mbox.from-line
+ */
 const FROM_LINE = "From ";
 
+/**
+ * Offset of the first message and fallback offset of a match.
+ * @hime5 injection-bisect.mbox.start
+ */
 const START = 0;
 
+/**
+ * First number given to messages when naming them in unreadable parts.
+ * @hime5 injection-bisect.mbox.numbered-from
+ */
 const NUMBERED_FROM = 1;
 
+/**
+ * Encodes the head of the file back to bytes so the email check can run on its first message.
+ * @hime5 injection-bisect.mbox.encoder
+ */
 const encoder = new TextEncoder();
 
+/**
+ * Decoder that maps every byte to one character, so text offsets equal byte offsets.
+ * @hime5 injection-bisect.mbox.latin1
+ */
 const latin1 = new TextDecoder("latin1");
 
+/** One mailbox message as HTML fragments and the parts of it that could not be read. */
 interface Message {
   readonly html: readonly string[];
   readonly unreadable: readonly Unreadable[];
 }
 
+/** Message text as HTML, wrapping each plain text line in a paragraph. */
 const htmlOf = ({ text, format }: Document): string => {
   if (format === "html") {
     return text;
@@ -39,6 +75,7 @@ const htmlOf = ({ text, format }: Document): string => {
   );
 };
 
+/** Ranges of each message between the From lines, leaving out blank ones. */
 const spansOf = (head: string): readonly Span[] => {
   const separators = Array.from(Str.matchAll(SEPARATORS)(head), (match) => {
     const [line] = match;
@@ -60,6 +97,7 @@ const spansOf = (head: string): readonly Span[] => {
   );
 };
 
+/** Splits a mailbox into the bytes of each message with From escapes removed. */
 const messagesOf = (bytes: Uint8Array): readonly Uint8Array[] => {
   const head = latin1.decode(bytes);
   return pipe(
@@ -72,6 +110,7 @@ const messagesOf = (bytes: Uint8Array): readonly Uint8Array[] => {
   );
 };
 
+/** Recognizes a mailbox by its leading From line followed by an email. */
 const looksLikeMbox = (bytes: Uint8Array): boolean => {
   const head = latin1.decode(bytes);
   return (
@@ -80,6 +119,7 @@ const looksLikeMbox = (bytes: Uint8Array): boolean => {
   );
 };
 
+/** Reads one mailbox message, recording it as unreadable instead of failing the whole mailbox. */
 const messageOf = (bytes: Uint8Array, index: number): Effect.Effect<Message> => {
   const name = `message ${index + NUMBERED_FROM}`;
   return emailOf(bytes).pipe(
@@ -93,6 +133,10 @@ const messageOf = (bytes: Uint8Array, index: number): Effect.Effect<Message> => 
   );
 };
 
+/**
+ * Reader of mailbox files that joins every message into one HTML document.
+ * @hime5 injection-bisect.mbox.reader
+ */
 export const mboxReader: Reader = {
   format: "mbox",
   extensions: [".mbox", ".mbx"],
@@ -116,4 +160,8 @@ export const mboxReader: Reader = {
     ),
 };
 
+/**
+ * Readers of mail files, mailboxes before single emails.
+ * @hime5 injection-bisect.mbox.mail-readers
+ */
 export const MAIL_READERS: readonly Reader[] = [mboxReader, emailReader];

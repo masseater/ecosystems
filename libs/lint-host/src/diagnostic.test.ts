@@ -2,6 +2,11 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { formatDiagnostic as format } from "./diagnostic.ts";
 
+/**
+ * Markdown line-length finding without a column, from which each formatting case derives its
+ * variant.
+ * @hime5 lint-host.test.diagnostic.base
+ */
 const BASE = {
   path: "docs/guide.md",
   line: 12,

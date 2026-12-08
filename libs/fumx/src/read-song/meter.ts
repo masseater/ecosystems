@@ -8,6 +8,7 @@ import type { Meter as MeterNode, Tempo as TempoNode } from "#generated/langium/
 import { problemAt } from "./problem.ts";
 import type { Compiled, From } from "./problem.ts";
 
+/** Reports beat groupings whose sum disagrees with the time signature's numerator. */
 const groupingProblemsOf: From<MeterNode, Compiled<Meter>["problems"]> = (node) => {
   const sum = Num.sumAll(node.groups);
   return pipe(
@@ -22,6 +23,7 @@ const groupingProblemsOf: From<MeterNode, Compiled<Meter>["problems"]> = (node) 
   );
 };
 
+/** Reads a time signature and its beat groupings, reporting a signature that cannot be parsed. */
 export const meterOf: From<MeterNode, Compiled<Option.Option<Meter>>> = (node) =>
   Option.match(partsOf(node.signature), {
     onNone: () => ({
@@ -34,6 +36,7 @@ export const meterOf: From<MeterNode, Compiled<Option.Option<Meter>>> = (node) =
     }),
   });
 
+/** Reads a tempo marking with its optional ramp towards a target over some bars. */
 export const tempoOf: From<TempoNode, Tempo> = (node) => ({
   bpm: bpmOf(node.bpm),
   ramp: pipe(
@@ -45,8 +48,16 @@ export const tempoOf: From<TempoNode, Tempo> = (node) => ({
   ),
 });
 
+/**
+ * Bars left in a ramp when it reaches its target on the next bar.
+ * @hime5 fumx.meter.last-bar
+ */
 const LAST_BAR = 1;
 
+/**
+ * Advances a tempo ramp by one bar, moving linearly towards its target and ending it on the last
+ * bar.
+ */
 export const tempoAfter: From<Tempo, Tempo> = (tempo) =>
   Option.match(tempo.ramp, {
     onNone: () => tempo,

@@ -5,6 +5,7 @@ import { sentencesOf } from "#/document/index.ts";
 
 import { INJECTION, cleanedOf } from "./fake-judge.test.support.ts";
 
+/** Cuts a subtitle file into the sentence texts the injection search would examine. */
 const textsOf = (text: string): readonly string[] =>
   pipe(
     sentencesOf({ text }),

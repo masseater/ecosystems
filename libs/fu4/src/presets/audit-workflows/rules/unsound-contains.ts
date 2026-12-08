@@ -3,6 +3,7 @@ import { Array as Arr, Boolean as Bool, Match, Option, pipe } from "effect";
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { conditionBare } from "#/presets/audit-workflows/bare.ts";
 import { parseBare } from "#/presets/audit-workflows/expressions.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Severity } from "#/presets/audit-workflows/finding-model.ts";
 import { atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -10,8 +11,16 @@ import { jobConditions } from "#/presets/audit-workflows/workflow-steps.ts";
 import { childOf } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
 
+/**
+ * Identifier and summary of the audit for contains() conditions an attacker can satisfy.
+ * @hime5 fu4.unsound-contains.meta
+ */
 const meta = { ident: "unsound-contains", desc: "unsound contains condition" } as const;
 
+/**
+ * Contexts whose values an attacker can choose, which make a bypassable contains() check severe.
+ * @hime5 fu4.unsound-contains.user-controllable
+ */
 const USER_CONTROLLABLE = Arr.map(
   [
     "env",
@@ -27,13 +36,20 @@ const USER_CONTROLLABLE = Arr.map(
   childOf,
 );
 
+/** Contexts tested by a bypassable contains() call, each with its source text. */
 type Found = readonly (readonly [ContextExpr, string])[];
 
+/**
+ * Tells whether an expression is a string literal, the haystack that makes contains() a substring
+ * test.
+ */
 const isStringLiteral = (spanned: Spanned): boolean =>
   spanned.expr.type === "literal" && spanned.expr.literal.kind === "string";
 
+/** Exactly two call arguments. */
 type Pair = readonly [Spanned, Spanned];
 
+/** Pairs a first argument with the only remaining one, if exactly one remains. */
 const pairWith =
   (first: Spanned) =>
   (rest: readonly Spanned[]): Option.Option<Pair> =>
@@ -45,12 +61,14 @@ const pairWith =
       },
     });
 
+/** Reads call arguments as a pair when there are exactly two. */
 const pairOf = (args: readonly Spanned[]): Option.Option<Pair> =>
   Arr.match(args, {
     onEmpty: () => Option.none(),
     onNonEmpty: ([first, ...rest]) => pairWith(first)(rest),
   });
 
+/** Records the second contains() argument when it is a context. */
 const contextAt = (second: Spanned): Found => {
   if (second.expr.type !== "context") {
     return [];
@@ -58,6 +76,7 @@ const contextAt = (second: Spanned): Found => {
   return [[second.expr, second.origin.raw]];
 };
 
+/** Finds the context tested by a contains() call whose haystack is a string literal. */
 const containsCheck = (args: readonly Spanned[]): Found =>
   pipe(
     pairOf(args),
@@ -66,8 +85,10 @@ const containsCheck = (args: readonly Spanned[]): Found =>
     Option.getOrElse((): Found => []),
   );
 
+/** Leaf expressions that hold no contains() call. */
 const none = (): Found => [];
 
+/** Collects every bypassable contains() context anywhere in an expression tree. */
 const walk = (spanned: Spanned): Found =>
   Match.value(spanned.expr).pipe(
     Match.discriminatorsExhaustive("type")({
@@ -88,6 +109,7 @@ const walk = (spanned: Spanned): Found =>
     }),
   );
 
+/** High when an attacker controls the tested context, informational otherwise. */
 const severityOf = (context: ContextExpr): Severity =>
   Bool.match(
     pipe(
@@ -97,6 +119,7 @@ const severityOf = (context: ContextExpr): Severity =>
     { onTrue: () => "high", onFalse: () => "informational" },
   );
 
+/** Severity and text of each bypassable contains() check in a condition. */
 const unsound = (raw: string): readonly (readonly [Severity, string])[] =>
   pipe(
     parseBare(conditionBare(raw)),
@@ -105,6 +128,11 @@ const unsound = (raw: string): readonly (readonly [Severity, string])[] =>
     Arr.map(([context, text]) => [severityOf(context), text] as const),
   );
 
+/**
+ * Audit that flags job and step conditions using contains() on a string, which a crafted substring
+ * passes.
+ * @hime5 fu4.unsound-contains.audit
+ */
 export const unsoundContains: Audit = {
   ...meta,
   normalJob: (job) =>
@@ -114,7 +142,7 @@ export const unsoundContains: Audit = {
           pipe(
             finding(meta),
             severity(level),
-            confidence("high"),
+            confidence(SEVERITY.high),
             atPath(
               location,
               withKeys("if"),

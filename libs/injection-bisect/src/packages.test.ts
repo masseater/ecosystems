@@ -4,6 +4,10 @@ import { expect, test } from "vite-plus/test";
 import { gzipOf, tarOf, zipOf } from "./archive.test.support.ts";
 import { INJECTION, INJECTION_MARK, foundIn } from "./fake-judge.test.support.ts";
 
+/**
+ * Turns fixture package contents into UTF-8 bytes.
+ * @hime5 injection-bisect.test.packages.encoder
+ */
 const encoder = new TextEncoder();
 
 test("reads the markdown, code and outputs of a Jupyter notebook", () =>

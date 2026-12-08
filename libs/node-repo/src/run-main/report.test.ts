@@ -3,6 +3,9 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { reportOf } from "./report.ts";
 
+/**
+ * Alias of the Schema tagged error constructor, used to declare the usage error the tests report.
+ */
 const taggedError = Schema.TaggedError;
 
 class UsageError extends taggedError<UsageError, { readonly brand: unique symbol }>()(
@@ -10,6 +13,7 @@ class UsageError extends taggedError<UsageError, { readonly brand: unique symbol
   { message: Schema.String },
 ) {}
 
+/** Failure reporter for a tool named "tool", whose output lines the tests compare. */
 const report = reportOf("tool");
 
 describe("failure report", () => {

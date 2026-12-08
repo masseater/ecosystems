@@ -4,6 +4,11 @@ import { Array as Arr, Effect, pipe } from "effect";
 import { ENTRY, filesOf } from "./read-song.test.support.ts";
 import { readSong } from "./read-song.ts";
 
+/**
+ * Song with line and block comments in many positions, including comment markers inside a string
+ * that must not count.
+ * @hime5 fumx.test.comments.commented-song
+ */
 const commented = `// zero
 song "a // not a comment"
 // first
@@ -17,6 +22,7 @@ bar meter 4/4 tempo 120bpm {
 // last
 `;
 
+/** Reads a song and lists each comment it found with its line and column. */
 const commentsIn = (text: string): Effect.Effect<readonly string[]> =>
   Effect.map(readSong(filesOf({ [ENTRY]: text })), (source) =>
     pipe(

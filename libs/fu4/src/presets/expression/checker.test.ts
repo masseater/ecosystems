@@ -6,6 +6,10 @@ import { describe } from "#/presets/expression/types.ts";
 import { checkerOf } from "./checker.ts";
 import { parse } from "./parser.ts";
 
+/**
+ * Parses and type-checks an Actions expression under a workflow key and gives its type and error
+ * messages.
+ */
 const run = (
   src: string,
   key = "jobs.<job_id>.steps.run",

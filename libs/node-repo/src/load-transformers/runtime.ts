@@ -7,17 +7,43 @@ import { ModelServerError } from "#/model-server/index.ts";
 import runtimeLock from "./runtime-lock.json" with { type: "json" };
 import runtimeManifest from "./runtime-manifest.json" with { type: "json" };
 
+/**
+ * Name of the file written last into an installed runtime, whose presence shows the install
+ * finished.
+ * @hime5 node-repo.load-transformers-runtime.ready-marker
+ */
 const READY_MARKER = ".ready";
+
+/**
+ * Exit code of an npm install that succeeded.
+ * @hime5 node-repo.load-transformers-runtime.success
+ */
 const SUCCESS = 0;
+
+/**
+ * Radix used to write the lockfile hash into the runtime directory name.
+ * @hime5 node-repo.load-transformers-runtime.hex
+ */
 const HEX = 16;
 
-/** @internal */
+/**
+ * Platform services needed to install the transformers runtime: files, paths and child processes.
+ * @internal
+ */
 export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
-/** @internal */
+/**
+ * Ways installing the transformers runtime can fail.
+ * @internal
+ */
 export type Failure = ModelServerError | PlatformError.PlatformError | Schema.SchemaError;
 
+/** Encodes JSON data as text for the manifest and lockfile of the runtime. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Json));
 
+/**
+ * Command that installs the pinned runtime packages from the lockfile without running their
+ * scripts.
+ */
 const npmCi = (directory: string): ChildProcess.Command =>
   ChildProcess.make("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], {
     cwd: directory,
@@ -26,6 +52,7 @@ const npmCi = (directory: string): ChildProcess.Command =>
     stderr: "inherit",
   });
 
+/** Recreates a staging directory holding only the runtime's package.json and package-lock.json. */
 const writeManifests = Effect.fnUntraced(function* writeManifests(staging: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -37,6 +64,7 @@ const writeManifests = Effect.fnUntraced(function* writeManifests(staging: strin
   yield* fs.writeFileString(path.join(staging, "package-lock.json"), lock);
 });
 
+/** Installs the runtime into a staging directory and marks it ready once npm succeeds. */
 const install = Effect.fnUntraced(function* install(
   staging: string,
 ): Effect.fn.Return<void, Failure, Services> {
@@ -53,12 +81,20 @@ const install = Effect.fnUntraced(function* install(
   yield* fs.writeFileString(path.join(staging, READY_MARKER), "");
 });
 
+/**
+ * Cache directory of the runtime, named after the lockfile hash so a changed lockfile gets a fresh
+ * install.
+ */
 const runtimeDirectory = Effect.fnUntraced(function* runtimeDirectory(cache: string) {
   const path = yield* Path.Path;
   const lock = yield* encodeJson(runtimeLock);
   return path.join(cache, "runtime", Hash.string(lock).toString(HEX));
 });
 
+/**
+ * Installs the runtime beside its directory and then moves it into place, so a half-finished
+ * install never looks ready.
+ */
 const installInto = Effect.fnUntraced(function* installInto(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const staging = `${directory}.staging-${globalThis.process.pid}`;
@@ -67,7 +103,11 @@ const installInto = Effect.fnUntraced(function* installInto(directory: string) {
   yield* fs.rename(staging, directory);
 });
 
-/** @internal */
+/**
+ * Returns the directory of the transformers runtime in the cache, installing it first when no
+ * finished install is there.
+ * @internal
+ */
 export const ensureRuntime = Effect.fnUntraced(function* ensureRuntime(
   cache: string,
 ): Effect.fn.Return<string, Failure, Services> {

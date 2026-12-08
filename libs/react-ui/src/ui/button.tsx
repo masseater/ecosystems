@@ -5,6 +5,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { buttonVariants } from "#/button-variants.ts";
 import { cn } from "#/cn.ts";
 
+/**
+ * Clickable control styled by variant and size, which can also lend its styling to a child element
+ * such as a link.
+ */
 export const Button = ({
   className,
   variant = "default",

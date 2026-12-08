@@ -7,16 +7,32 @@ import { expect, test } from "vite-plus/test";
 
 import { appNamed } from "./app-name.ts";
 
+/**
+ * App name the stack and its resources must start with in the naming cases.
+ * @hime5 workers-otel.test.app-name.app-name
+ */
 const APP_NAME = "example";
 
+/**
+ * Check yielded at the end of each test stack that fails the deploy when a resource or the stack
+ * itself is not named after the app.
+ */
 const { requireAppPrefix } = appNamed(APP_NAME);
 
+/**
+ * One Cloudflare resource a test stack declares: a D1 database, an IP list, a zone or an Access
+ * organization, each with the name under test.
+ */
 type Resource =
   | Readonly<{ type: "database"; props: Readonly<{ name?: string }> }>
   | Readonly<{ type: "list"; name: string }>
   | Readonly<{ type: "zone"; name: string }>
   | Readonly<{ type: "organization"; name: string }>;
 
+/**
+ * Deploys a throwaway in-memory stack holding one resource and reports whether the app prefix check
+ * let it through.
+ */
 const deploys = (stackName: string, resource: Resource): Promise<boolean> =>
   Effect.runPromise(
     Stack(

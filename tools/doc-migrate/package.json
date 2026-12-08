@@ -1,0 +1,27 @@
+{
+  "name": "@r_masseater/doc-migrate",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Brings a repository up to the description JSDoc and the concept tag that msch and hime5 require: lists every definition that lint and hime5 report, writes the materials for a model to describe them in batches, and writes the answers back as JSDoc.",
+  "bin": {
+    "doc-migrate": "./bin/doc-migrate.ts"
+  },
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*",
+    "#package.json": "./package.json"
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@r_masseater/hime5": "workspace:*",
+    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/repo-kit": "workspace:*",
+    "effect": "catalog:stack",
+    "tsrs": "catalog:stack"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:stack"
+  }
+}

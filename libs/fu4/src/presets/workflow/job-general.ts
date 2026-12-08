@@ -11,6 +11,10 @@ import { parseConcurrency, parsePermissions } from "./sections.ts";
 import type { Sink } from "./sink.ts";
 import { parseStrategy } from "./strategy.ts";
 
+/**
+ * Readers of the job keys valid both in a steps job and a reusable-workflow call job, such as name,
+ * needs, permissions, if and strategy.
+ */
 export const generalHandlers = (sink: Sink): Handlers<JobState> => {
   const { set, setSome } = setters<Job>();
   const call = setters<WorkflowCall>();

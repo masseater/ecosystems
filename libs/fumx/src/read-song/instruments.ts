@@ -8,10 +8,16 @@ import { pluginUseOf } from "./plugins.ts";
 import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From } from "./problem.ts";
 
+/** Sound source of a compiled instrument: samples or a plugin. */
 type SourceOf = Song["instruments"][number]["source"];
 
+/**
+ * Placeholder root note used when a sample root cannot be read, so compiling can continue.
+ * @hime5 fumx.instruments.none
+ */
 const NONE = 0;
 
+/** Reads the MIDI root note of a sample, reporting a pitch that cannot be read. */
 const rootOf: From<Zone | SingleSample, Compiled<number>> = (node) =>
   Option.match(pitchOf(node.root), {
     onNone: () => ({
@@ -21,6 +27,7 @@ const rootOf: From<Zone | SingleSample, Compiled<number>> = (node) =>
     onSome: (pitch) => ({ value: pitch.midi, problems: [] }),
   });
 
+/** Compiles sample zones into a sample source with their root notes. */
 const samplesOf: From<readonly (Zone | SingleSample)[], Compiled<SourceOf>> = (zones) => {
   const roots = pipe(
     zones,
@@ -38,6 +45,7 @@ const samplesOf: From<readonly (Zone | SingleSample)[], Compiled<SourceOf>> = (z
   };
 };
 
+/** Compiles an instrument declaration into its name and sound source with any problems. */
 export const instrumentOf: From<Instrument, Compiled<Song["instruments"][number]>> = (node) => {
   const source: Compiled<SourceOf> = Match.value(node.source).pipe(
     Match.discriminatorsExhaustive("$type")({

@@ -1,3 +1,7 @@
+/**
+ * Stylesheet part with the color variables for light and dark themes and the page layout.
+ * @hime5 intent-book.assets-styles.base-styles
+ */
 export const BASE_STYLES = String.raw`:root {
   --bg: #ffffff;
   --bg-soft: #f7f7f5;

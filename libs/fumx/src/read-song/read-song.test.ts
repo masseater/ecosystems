@@ -13,9 +13,11 @@ import {
   withLine,
 } from "./read-song.test.support.ts";
 
+/** Writes a bar's beat grouping as numbers joined with plus signs, as the song text does. */
 const groupingOf = (groups: readonly number[]): string =>
   pipe(groups, Arr.map(String), Arr.join("+"));
 
+/** Keeps the timed items belonging to one track. */
 const onTrack =
   (track: string) =>
   <Timed extends { readonly track: string }>(items: readonly Timed[]): readonly Timed[] =>
@@ -225,6 +227,7 @@ it.effect("reports automation of a parameter the target does not have", () =>
   }),
 );
 
+/** Reads a song and lists the keys track notes with their source column and spelling. */
 const writtenNotes = (text: string): Effect.Effect<readonly string[]> =>
   Effect.map(validSong(text), (song) =>
     pipe(

@@ -1,6 +1,9 @@
+import type { HookEvent } from "./events.ts";
 import type { HookOutput } from "./outputs.ts";
 
-export type ContextEvent =
+/** Claude Code hook events whose answer can carry additional context for the model. */
+export type ContextEvent = Extract<
+  HookEvent,
   | "PreToolUse"
   | "PostToolUse"
   | "PostToolUseFailure"
@@ -13,12 +16,15 @@ export type ContextEvent =
   | "Stop"
   | "SubagentStart"
   | "SubagentStop"
-  | "PostModelSwitch";
+  | "PostModelSwitch"
+>;
 
+/** Hook answer that adds text to the model's context for one of those events. */
 export type ContextAnswer<Event extends ContextEvent> = Readonly<{
   hookSpecificOutput: Readonly<{ hookEventName: Event; additionalContext: string }>;
 }>;
 
+/** Answers a tool call before it runs by approving it, with the reason shown to Claude. */
 export const allow = (reason: string): HookOutput<"PreToolUse"> => ({
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
@@ -27,6 +33,7 @@ export const allow = (reason: string): HookOutput<"PreToolUse"> => ({
   },
 });
 
+/** Answers a tool call before it runs by refusing it, with the reason shown to Claude. */
 export const deny = (reason: string): HookOutput<"PreToolUse"> => ({
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
@@ -35,6 +42,7 @@ export const deny = (reason: string): HookOutput<"PreToolUse"> => ({
   },
 });
 
+/** Builds the answer that hands extra text to the model for an event that accepts context. */
 export const addContext = <Event extends ContextEvent>(
   event: Event,
   text: string,

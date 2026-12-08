@@ -3,6 +3,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { DockerUses, LoE } from "#/presets/audit-workflows/common-model.ts";
 import { parseDocker } from "#/presets/audit-workflows/common.ts";
 import { parseBare } from "#/presets/audit-workflows/expressions.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   Confidence,
   Persona,
@@ -14,8 +15,17 @@ import type { MatrixView } from "#/presets/audit-workflows/step.ts";
 import { childOf, leafExpressions, matchesPattern } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
 
+/**
+ * Count of leaf expressions at which the image location is used as is, without narrowing to the
+ * leaf text.
+ * @hime5 fu4.unpinned-images-candidates.single
+ */
 const SINGLE = 1;
 
+/**
+ * Possible unpinned container image finding, with its annotation, confidence, persona and related
+ * places.
+ */
 export interface Candidate {
   readonly annotation: string;
   readonly confidence: Confidence;
@@ -24,6 +34,10 @@ export interface Candidate {
   readonly related: readonly SymbolicLocation[];
 }
 
+/**
+ * Rates a parsed image reference by whether it lacks a tag, floats on latest or is tagged without a
+ * digest.
+ */
 const concrete = (
   image: DockerUses,
   location: SymbolicLocation,
@@ -44,18 +58,25 @@ const concrete = (
   return Option.some({ annotation, confidence: "high", persona: level, location, related });
 };
 
+/** Low-confidence finding for an image whose value cannot be analyzed. */
 const opaque = (location: SymbolicLocation, related: readonly SymbolicLocation[]): Candidate => ({
   annotation: "container image may be unpinned",
-  confidence: "low",
-  persona: "regular",
+  confidence: SEVERITY.low,
+  persona: PERSONA.regular,
   location,
   related,
 });
 
+/** Tells whether an expression reads a matrix value. */
 const isMatrix = childOf("matrix");
 
+/** Image reference, literal or expression, with the place it is written. */
 export type ImageAt = readonly [LoE<DockerUses>, SymbolicLocation];
 
+/**
+ * Checks each static matrix value an image expression expands to, adding a low-confidence finding
+ * when the matrix has unanalyzable combinations.
+ */
 const fromMatrix = (
   context: ContextExpr,
   location: SymbolicLocation,
@@ -96,6 +117,10 @@ const fromMatrix = (
   ];
 };
 
+/**
+ * Finds candidates for one leaf of an image expression, from a string literal, a matrix read or an
+ * opaque value.
+ */
 const forLeaf = (
   leaf: Spanned,
   location: SymbolicLocation,
@@ -117,6 +142,7 @@ const forLeaf = (
   return [opaque(location, [])];
 };
 
+/** Narrows the image location to the leaf text when the expression has more than one leaf. */
 const leafLocation =
   (single: boolean, location: SymbolicLocation) =>
   (leaf: Spanned): SymbolicLocation => {
@@ -126,6 +152,9 @@ const leafLocation =
     return withinText(leaf.origin.raw)(location);
   };
 
+/**
+ * Lists the unpinned image candidates of an image reference, expanding matrix reads where it can.
+ */
 export const candidatesOf =
   (matrix: Option.Option<MatrixView>) =>
   ([image, location]: ImageAt): readonly Candidate[] => {

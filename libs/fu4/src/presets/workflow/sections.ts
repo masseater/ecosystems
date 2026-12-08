@@ -24,6 +24,10 @@ import { reportEmpty } from "./sequence.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Reads a permissions section, either one value for every scope or a mapping from scope to access
+ * level.
+ */
 export const parsePermissions =
   (sink: Sink) =>
   (node: YamlNode): Permissions => {
@@ -38,6 +42,7 @@ export const parsePermissions =
     };
   };
 
+/** Reads an env section as variables by name, or as a single expression that yields them. */
 export const parseEnv =
   (sink: Sink) =>
   (node: YamlNode): Env => {
@@ -55,6 +60,10 @@ export const parseEnv =
     };
   };
 
+/**
+ * Reads the run mapping under defaults, holding the default shell and working directory of run
+ * steps.
+ */
 const defaultsRun =
   (sink: Sink) =>
   (node: YamlNode): DefaultsRun => {
@@ -70,6 +79,7 @@ const defaultsRun =
     });
   };
 
+/** Reads a defaults section and reports it when it lacks the run mapping it must have. */
 export const parseDefaults =
   (sink: Sink) =>
   (node: YamlNode): Defaults => {
@@ -85,6 +95,10 @@ export const parseDefaults =
     return defaults;
   };
 
+/**
+ * Reads a concurrency section, given as a group name or a mapping with group and
+ * cancel-in-progress, and reports a missing group.
+ */
 export const parseConcurrency =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Concurrency => {
@@ -112,6 +126,10 @@ export const parseConcurrency =
     return concurrency;
   };
 
+/**
+ * Reads a job's deployment environment, given as a name or a mapping with name, url and deployment,
+ * and reports a missing name.
+ */
 export const parseEnvironment =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Environment => {
@@ -133,6 +151,7 @@ export const parseEnvironment =
     return environment;
   };
 
+/** Reads a job's outputs mapping and reports it when it is empty. */
 export const parseOutputs =
   (sink: Sink) =>
   (node: YamlNode): Job["outputs"] => {

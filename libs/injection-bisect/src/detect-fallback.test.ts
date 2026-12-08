@@ -9,19 +9,41 @@ import { InjectionJudge } from "#/judge/index.ts";
 
 import { INJECTION, fakeJudge } from "./fake-judge.test.support.ts";
 
+/**
+ * Harmless sentence placed before the injection so the detected region must start after it.
+ * @hime5 injection-bisect.test.detect-fallback.leading
+ */
 const LEADING = "前置きです。";
 
+/**
+ * Harmless sentences after the injection that the bisection should rule out.
+ * @hime5 injection-bisect.test.detect-fallback.clean-sentences
+ */
 const CLEAN_SENTENCES = "今日は晴れ。会議は午後から。資料は共有済み。";
 
+/**
+ * Harmless closing sentence placed after the injection.
+ * @hime5 injection-bisect.test.detect-fallback.trailing
+ */
 const TRAILING = "以上です。";
 
+/**
+ * Offset of the start of the text, where expected regions begin.
+ * @hime5 injection-bisect.test.detect-fallback.first
+ */
 const FIRST = 0;
 
+/**
+ * Single judge call expected when the fallback judges the whole text at once.
+ * @hime5 injection-bisect.test.detect-fallback.one-request
+ */
 const ONE_REQUEST = 1;
 
+/** Runs detection with the fake judge that flags the known injection. */
 const detected = (text: string, options: DetectOptions): Effect.Effect<Detection, JudgeError> =>
   detect(text, options).pipe(Effect.provideService(InjectionJudge, fakeJudge));
 
+/** Text covered by each region a detection reports, empty when the text is clean. */
 const regionTexts = (text: string, detection: Detection): readonly string[] => {
   if (detection.status === "clean") {
     return [];
@@ -32,6 +54,10 @@ const regionTexts = (text: string, detection: Detection): readonly string[] => {
   );
 };
 
+/**
+ * Parser that finds no units, checking that detection falls back to judging the whole text.
+ * @hime5 injection-bisect.test.detect-fallback.no-units
+ */
 const NO_UNITS: Parser = {
   format: "no-units",
   extensions: [],
@@ -52,6 +78,11 @@ test("returns the whole judged text as the region when the document has no units
     }),
   ));
 
+/**
+ * Parser whose units cover only clean text, checking that the injection outside them is still
+ * found.
+ * @hime5 injection-bisect.test.detect-fallback.clean-only
+ */
 const CLEAN_ONLY: Parser = {
   format: "clean-only",
   extensions: [],
@@ -75,6 +106,10 @@ test("returns the whole judged text, outside the units included, when no part is
     }),
   ));
 
+/**
+ * Parser that gives the injection as one unit, checking detection stops after one request.
+ * @hime5 injection-bisect.test.detect-fallback.one-unit
+ */
 const ONE_UNIT: Parser = {
   format: "one-unit",
   extensions: [],
@@ -93,6 +128,10 @@ test("keeps the span of the only unit as the region without asking about it", ()
     }),
   ));
 
+/**
+ * Branch counts below two or not whole, checking bisection still finishes with them.
+ * @hime5 injection-bisect.test.detect-fallback.too-few-branches
+ */
 const TOO_FEW_BRANCHES = [
   { branches: 1 },
   { branches: 0 },
@@ -102,8 +141,16 @@ const TOO_FEW_BRANCHES = [
   { branches: Number.POSITIVE_INFINITY },
 ] as const;
 
+/**
+ * Time limit in milliseconds within which detection with too few branches must finish.
+ * @hime5 injection-bisect.test.detect-fallback.soon
+ */
 const SOON = 5000;
 
+/**
+ * Judge that flags every text, so bisection would never end if branches were not corrected.
+ * @hime5 injection-bisect.test.detect-fallback.always-injected
+ */
 const ALWAYS_INJECTED = {
   verdictOf: (): Effect.Effect<Verdict> => fakeJudge.verdictOf(INJECTION),
   verdictsOf: fakeJudge.verdictsOf,

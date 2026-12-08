@@ -9,10 +9,18 @@ import { FumxLanguageMetaData } from "#generated/langium/module.ts";
 import { song } from "./fixtures/two-five-one.fumx";
 import { songModuleOf } from "./song-module.ts";
 
+/** File extension of song files, used to find fixtures and their written declaration files. */
 const [EXTENSION] = FumxLanguageMetaData.fileExtensions;
 
+/**
+ * Folder of fixture songs whose written declarations are compared with the mapper's output.
+ * @hime5 fumx.test.song-module.fixtures
+ */
 const FIXTURES = new URL("./fixtures/", import.meta.url).pathname;
 
+/**
+ * Renders the type declaration the content mapper produces for a song, nothing when mapping fails.
+ */
 const declarationOf = (path: string, content: string): Effect.Effect<Option.Option<string>> =>
   songModuleOf({ path, content, read: () => Effect.succeed("") }).pipe(
     Effect.map(({ mapped }) => {
@@ -23,6 +31,10 @@ const declarationOf = (path: string, content: string): Effect.Effect<Option.Opti
     }),
   );
 
+/**
+ * Reads a fixture's written declaration and the one generated now, so the test can tell whether
+ * they still match.
+ */
 const pairOf = Effect.fn("pairOf")(function* pairOf(path: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const content = yield* fileSystem.readFileString(path);

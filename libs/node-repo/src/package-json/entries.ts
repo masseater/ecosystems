@@ -9,15 +9,34 @@ import {
 
 import type { PackageJson } from "./package-json.ts";
 
+/**
+ * Argument count that marks a call of a dual function as data first.
+ * @hime5 node-repo.entries.data-first-arity
+ */
 const DATA_FIRST_ARITY = 2;
+
+/**
+ * Recognizes the scope of a package name.
+ * @hime5 node-repo.entries.scope
+ */
 const SCOPE = /^@[^/]+\//u;
 
+/**
+ * Export subpath of a package's main entry.
+ * @hime5 node-repo.entries.root-subpath
+ */
 export const ROOT_SUBPATH = ".";
 
+/**
+ * Prefix of every export subpath other than the main entry.
+ * @hime5 node-repo.entries.subpath-prefix
+ */
 export const SUBPATH_PREFIX = "./";
 
+/** Drops the scope from a package name. */
 export const unscopedNameOf = (name: string): string => Str.replace(SCOPE, "")(name);
 
+/** Builds the specifier code imports an export subpath with. */
 export const importSpecifierOf: {
   (subpath: string): (importName: string) => string;
   (importName: string, subpath: string): string;
@@ -28,6 +47,10 @@ export const importSpecifierOf: {
   return `${importName}/${Str.slice(SUBPATH_PREFIX.length)(subpath)}`;
 });
 
+/**
+ * Lists the export subpaths of a package with their targets, whichever form the field is written
+ * in.
+ */
 export const exportEntriesOf = (exportsField: unknown): readonly (readonly [string, unknown])[] => {
   if (!Predicate.isObject(exportsField)) {
     return [[ROOT_SUBPATH, exportsField]];
@@ -44,6 +67,7 @@ export const exportEntriesOf = (exportsField: unknown): readonly (readonly [stri
   return [[ROOT_SUBPATH, exportsField]];
 };
 
+/** Lists every path an export target names under any condition. */
 export const targetsIn = (held: unknown): readonly string[] => {
   if (Predicate.isString(held)) {
     return [held];
@@ -54,6 +78,7 @@ export const targetsIn = (held: unknown): readonly string[] => {
   return pipe(Rec.values(held), Arr.flatMap(targetsIn));
 };
 
+/** Lists the commands a package installs with their paths. */
 export const binEntriesOf = ({
   name,
   bin,

@@ -20,11 +20,31 @@ import {
 import type { MarkdownNode, Rule, RuleContext, Section } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, pipe } from "effect";
 
+/**
+ * Count that a single-sentence section and the first line both use.
+ * @hime5 mdlct.agents-rules.one
+ */
 const ONE = 1;
+
+/**
+ * Matches box-drawing branches that mark a hand-drawn directory tree.
+ * @hime5 mdlct.agents-rules.directory-tree
+ */
 const TREE = /[├└]──/u;
+
+/**
+ * Default heading names of the section that lists commands.
+ * @hime5 mdlct.agents-rules.commands-headings
+ */
 const COMMANDS: readonly string[] = ["Commands"];
+
+/**
+ * Default heading names of the section that states the tech stack.
+ * @hime5 mdlct.agents-rules.stack-headings
+ */
 const STACK: readonly string[] = ["Tech stack"];
 
+/** Gives the package name an AGENTS.md beside a package manifest must open with. */
 const expectedTitle = (context: RuleContext): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(context.manifest),
@@ -43,11 +63,19 @@ const expectedTitle = (context: RuleContext): Option.Option<string> =>
     ),
   );
 
+/**
+ * Rule that AGENTS.md opens with the package or repository name as its title.
+ * @hime5 mdlct.agents-rules.agents-title
+ */
 export const agentsTitle: Rule = titleRule({
   description: "AGENTS.md opens with the package or repository name as its title",
   expected: expectedTitle,
 });
 
+/**
+ * Rule that a paragraph right after the title says what the package or repository is.
+ * @hime5 mdlct.agents-rules.agents-opening
+ */
 export const agentsOpening: Rule = defineRule({
   meta: { description: "A paragraph right after the title says what this is" },
   create: (context) => ({
@@ -66,6 +94,7 @@ export const agentsOpening: Rule = defineRule({
   }),
 });
 
+/** Writes the expected sections as text for a message, joining alternatives with or. */
 const describeSections = (sections: readonly (readonly string[])[]): string =>
   pipe(
     sections,
@@ -73,6 +102,7 @@ const describeSections = (sections: readonly (readonly string[])[]): string =>
     Arr.join(", "),
   );
 
+/** Lists the texts of the level 2 headings of a document. */
 const sectionHeadings = (context: RuleContext): readonly string[] =>
   pipe(
     subHeadingsOf(context),
@@ -80,6 +110,10 @@ const sectionHeadings = (context: RuleContext): readonly string[] =>
     Arr.map(({ text }) => text),
   );
 
+/**
+ * Rule that the level 2 headings are exactly the configured sections, in order.
+ * @hime5 mdlct.agents-rules.agents-sections
+ */
 export const agentsSections: Rule = defineRule({
   meta: { description: "The level 2 headings are exactly the configured sections, in order" },
   create: (context) => ({
@@ -102,6 +136,7 @@ export const agentsSections: Rule = defineRule({
   }),
 });
 
+/** Finds the first section whose heading is one of the given names. */
 const sectionNamed =
   (names: readonly string[]) =>
   (context: RuleContext): Option.Option<Section> =>
@@ -112,6 +147,7 @@ const sectionNamed =
       ),
     );
 
+/** Tells whether a section contains a code block or inline code. */
 const hasCode = (section: Section): boolean =>
   pipe(
     section.blocks,
@@ -119,6 +155,10 @@ const hasCode = (section: Section): boolean =>
     Arr.some((node) => node.type === "codeBlock" || node.type === "code"),
   );
 
+/**
+ * Rule that the commands section shows at least one command in code.
+ * @hime5 mdlct.agents-rules.agents-commands
+ */
 export const agentsCommands: Rule = defineRule({
   meta: { description: "The commands section shows at least one command in code" },
   create: (context) => ({
@@ -135,6 +175,10 @@ export const agentsCommands: Rule = defineRule({
   }),
 });
 
+/**
+ * Rule that a workspace AGENTS.md is a short paragraph and rules, with no sections.
+ * @hime5 mdlct.agents-rules.agents-workspace-shape
+ */
 export const agentsWorkspaceShape: Rule = defineRule({
   meta: { description: "A workspace AGENTS.md is a short paragraph and rules, without sections" },
   create: (context) => ({
@@ -149,6 +193,11 @@ export const agentsWorkspaceShape: Rule = defineRule({
   }),
 });
 
+/**
+ * Rule that keeps pull requests, commits, code style and testing out of AGENTS.md, since skills own
+ * them.
+ * @hime5 mdlct.agents-rules.agents-skill-owned
+ */
 export const agentsSkillOwned: Rule = bannedHeading({
   pattern:
     /pull request|\bPRs?\b|commit|code style|coding (?:standards|style|conventions)|testing|test (?:policy|guidelines)|プルリクエスト|コミット|コードスタイル|コーディング規約|テスト方針/iu,
@@ -156,6 +205,10 @@ export const agentsSkillOwned: Rule = bannedHeading({
   message: "a skill owns this; leave it out of AGENTS.md",
 });
 
+/**
+ * Rule that bans headings about repository structure or package lists, which go stale.
+ * @hime5 mdlct.agents-rules.agents-no-structure-heading
+ */
 export const agentsNoStructureHeading: Rule = bannedHeading({
   pattern:
     /structure|director(?:y|ies)|layout|^packages$|^workspaces$|構成|ディレクトリ|パッケージ一覧/iu,
@@ -163,6 +216,10 @@ export const agentsNoStructureHeading: Rule = bannedHeading({
   message: "agents can list the files themselves, and a hand-kept list goes stale",
 });
 
+/**
+ * Rule that AGENTS.md has neither a structure heading nor a drawn directory tree.
+ * @hime5 mdlct.agents-rules.agents-no-structure
+ */
 export const agentsNoStructure: Rule = defineRule({
   meta: { description: "AGENTS.md has no repository structure or directory tree" },
   create: (context) => {
@@ -178,6 +235,10 @@ export const agentsNoStructure: Rule = defineRule({
   },
 });
 
+/**
+ * Rule that the tech stack section is a single sentence.
+ * @hime5 mdlct.agents-rules.agents-stack-sentence
+ */
 export const agentsStackSentence: Rule = defineRule({
   meta: { description: "The tech stack section is one sentence" },
   create: (context) => ({
@@ -207,13 +268,22 @@ export const agentsStackSentence: Rule = defineRule({
   }),
 });
 
+/**
+ * Matches Hiragana, Katakana or Han characters that mark prose as Japanese.
+ * @hime5 mdlct.agents-rules.japanese
+ */
 const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 
+/** Gives the line a node starts on. */
 const lineOf =
   (context: RuleContext) =>
   (node: MarkdownNode): number =>
     context.positionOf(node.start).line;
 
+/**
+ * Rule that AGENTS.md is written in English, which costs agents fewer tokens.
+ * @hime5 mdlct.agents-rules.agents-english
+ */
 export const agentsEnglish: Rule = defineRule({
   meta: { description: "AGENTS.md is written in English, which costs agents fewer tokens" },
   create: (context) => ({

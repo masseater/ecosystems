@@ -6,18 +6,49 @@ import { rustType } from "#/render-rust/rust-type.ts";
 import type { Item, Struct, Tagged, Ty, Variant } from "#/rust-item/index.ts";
 import { attribute, docLines, escape } from "#/rust-text.ts";
 
+/**
+ * How items in one module are written: the derive line builder, the specta type transform and the
+ * float lookup.
+ */
 export interface Style {
   readonly derive: (base: readonly string[]) => string;
   readonly specta: (ty: Ty) => Ty;
   readonly hasFloat: (name: string) => boolean;
 }
 
+/**
+ * Traits every generated data type derives, enough for types holding floats.
+ * @hime5 node-repo.render-items.comparable-derives
+ */
 const COMPARABLE = ["Debug", "Clone", "PartialEq"];
+
+/**
+ * Traits derived by data types without floats, adding full equality.
+ * @hime5 node-repo.render-items.eq-derives
+ */
 const EQ = [...COMPARABLE, "Eq"];
+
+/**
+ * Traits derived by plain string enumerations, which are cheap to copy and usable as map keys.
+ * @hime5 node-repo.render-items.copy-derives
+ */
 const COPY = ["Debug", "Clone", "Copy", "PartialEq", "Eq", "Hash"];
+
+/**
+ * Indentation of a struct field or enum variant line.
+ * @hime5 node-repo.render-items.field-indent
+ */
 const FIELD = "    ";
+
+/**
+ * Indentation of a field inside a struct-like enum variant.
+ * @hime5 node-repo.render-items.variant-field-indent
+ */
 const VARIANT_FIELD = "        ";
 
+/**
+ * Writes the derive line of a struct or tagged enum, leaving out Eq when the item holds a float.
+ */
 const dataDerive =
   (style: Style) =>
   (name: string): string =>
@@ -28,6 +59,7 @@ const dataDerive =
       ),
     );
 
+/** Writes a Rust struct with its doc, derives, serde renaming and fields. */
 const struct =
   (style: Style) =>
   (item: Struct): readonly string[] => {
@@ -43,18 +75,48 @@ const struct =
     ];
   };
 
+/**
+ * One tagged-enum variant prepared for layout: its leading doc and attributes, its name and its
+ * field lines.
+ */
 interface Laid {
   readonly head: readonly string[];
   readonly name: string;
   readonly fields: readonly (readonly string[])[];
 }
 
+/**
+ * Longest field text that rustfmt keeps on one line inside a struct-like variant.
+ * @hime5 node-repo.render-items.struct-variant-width
+ */
 const STRUCT_VARIANT_WIDTH = 35;
+
+/**
+ * Maximum line width rustfmt allows, which a one-line variant must fit.
+ * @hime5 node-repo.render-items.max-width
+ */
 const MAX_WIDTH = 100;
+
+/**
+ * Characters of braces, spaces and comma added around a variant written on one line.
+ * @hime5 node-repo.render-items.one-line-punctuation
+ */
 const ONE_LINE_PUNCTUATION = " {  },".length;
+
+/**
+ * Line count of a field written without attributes or doc, the only kind that can join a one-line
+ * variant.
+ * @hime5 node-repo.render-items.single-line
+ */
 const SINGLE_LINE = 1;
+
+/**
+ * Matches the comma that ends a field line, removed when fields are joined onto one line.
+ * @hime5 node-repo.render-items.trailing-comma
+ */
 const TRAILING_COMMA = /,$/u;
 
+/** Prepares a variant for layout, collecting its doc, serde attributes and field lines. */
 const laidOut =
   (style: Style, perVariant: (value: string) => readonly string[]) =>
   ([entry, name]: readonly [Variant, string]): Laid => {
@@ -78,6 +140,7 @@ const laidOut =
     };
   };
 
+/** Joins a variant's fields into the comma-separated text used when it fits on one line. */
 const oneLineText = ({ fields }: Laid): string =>
   pipe(
     fields,
@@ -86,8 +149,13 @@ const oneLineText = ({ fields }: Laid): string =>
     Array.join(", "),
   );
 
+/** Tells whether a variant carries no fields. */
 const isUnit = ({ fields }: Laid): boolean => Array.isReadonlyArrayEmpty(fields);
 
+/**
+ * Tells whether rustfmt would keep a variant's fields on a single line, mirroring its width
+ * heuristics.
+ */
 const fitsOneLine = (laid: Laid): boolean => {
   const text = oneLineText(laid);
   const plain = pipe(
@@ -98,9 +166,17 @@ const fitsOneLine = (laid: Laid): boolean => {
   return plain && text.length <= STRUCT_VARIANT_WIDTH && width <= MAX_WIDTH;
 };
 
+/**
+ * Tells whether a variant must span several lines because it has attributes or its fields do not
+ * fit on one.
+ */
 const isMultiLine = (laid: Laid): boolean =>
   Array.isReadonlyArrayNonEmpty(laid.head) || (!isUnit(laid) && !fitsOneLine(laid));
 
+/**
+ * Writes a variant as a unit, one-line or multi-line body, forcing the vertical form when the enum
+ * mixes layouts.
+ */
 const bodyOf =
   (vertical: boolean) =>
   (laid: Laid): readonly string[] =>
@@ -117,6 +193,10 @@ const bodyOf =
       ]),
     );
 
+/**
+ * Writes an internally tagged Rust enum whose variants carry the fields of each struct sharing the
+ * tag.
+ */
 const tagged =
   (style: Style) =>
   (item: Tagged): readonly string[] => {
@@ -150,6 +230,10 @@ const tagged =
     ];
   };
 
+/**
+ * Picks the Rust writer for each kind of item, so a module renders structs, tagged enums, string
+ * enums and aliases alike.
+ */
 export const itemLines = (style: Style): ((item: Item) => readonly string[]) => {
   const enumeration = enumLines(style.derive(COPY));
   const structure = struct(style);

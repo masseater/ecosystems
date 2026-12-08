@@ -11,11 +11,34 @@ import { mixOf } from "./mix.ts";
 import { locatorsOf, metersOf, tempoPointsOf, tempoSegmentsOf } from "./tempo-map.ts";
 import { tickOf } from "./ticks.ts";
 
+/**
+ * MIDI channel given to parts played by ordinary instruments.
+ * @hime5 fumx.convert-als-timeline.melodic-channel
+ */
 const MELODIC_CHANNEL = 0;
+
+/**
+ * MIDI channel given to parts played by a Drum Rack, the General MIDI percussion channel.
+ * @hime5 fumx.convert-als-timeline.drum-channel
+ */
 const DRUM_CHANNEL = 9;
+
+/**
+ * Starting value for the song end and the off-grid count before any note or point is seen.
+ * @hime5 fumx.convert-als-timeline.none
+ */
 const NONE = 0;
+
+/**
+ * Tick offset that makes a marker, tempo or meter point end one tick after where it sits.
+ * @hime5 fumx.convert-als-timeline.next-tick
+ */
 const NEXT = 1;
 
+/**
+ * Reads a track's visible name from a Live label, preferring the effective name and skipping empty
+ * ones.
+ */
 const nameOf: From<AlsMidiTrack["Name"], Option.Option<string>> = (label) =>
   pipe(
     [label.EffectiveName, label.UserName],
@@ -25,6 +48,7 @@ const nameOf: From<AlsMidiTrack["Name"], Option.Option<string>> = (label) =>
     Arr.findFirst((name) => name !== ""),
   );
 
+/** Tells whether a Live MIDI track holds a Drum Rack, so its part goes on the drum channel. */
 const isDrumRack: From<AlsMidiTrack, boolean> = (track) =>
   pipe(
     Option.fromUndefinedOr(track.DeviceChain.DeviceChain),
@@ -33,11 +57,19 @@ const isDrumRack: From<AlsMidiTrack, boolean> = (track) =>
     Option.isSome,
   );
 
+/**
+ * Notes read from a Live track's arrangement clips with the count of notes that fell off the tick
+ * grid.
+ */
 interface TrackNotes {
   readonly notes: readonly TimelineNote[];
   readonly offGrid: number;
 }
 
+/**
+ * Places every note of a track's arrangement clips on the tick grid and counts those that did not
+ * land exactly.
+ */
 const trackNotesOf: From<AlsMidiTrack, TrackNotes> = (track) => {
   const played: readonly PlayedNote[] = pipe(
     track.DeviceChain.MainSequencer.ClipTimeable.ArrangerAutomation.Events.MidiClip ?? [],
@@ -68,11 +100,13 @@ const trackNotesOf: From<AlsMidiTrack, TrackNotes> = (track) => {
   };
 };
 
+/** Part made from one Live track together with how many of its notes fell off the grid. */
 interface PartRead {
   readonly part: Part;
   readonly offGrid: number;
 }
 
+/** Turns one Live MIDI track into a timeline part on the melodic or drum channel. */
 const partOf = (track: AlsMidiTrack, index: number): PartRead => {
   const read = trackNotesOf(track);
   return {
@@ -92,6 +126,7 @@ const partOf = (track: AlsMidiTrack, index: number): PartRead => {
   };
 };
 
+/** Converts the tempo automation of a Live Set into tempo changes on the tick grid. */
 const temposOf: From<LiveSet, readonly TempoChange[]> = (liveSet) =>
   pipe(
     tempoSegmentsOf(tempoPointsOf(liveSet)),
@@ -102,9 +137,14 @@ const temposOf: From<LiveSet, readonly TempoChange[]> = (liveSet) =>
     })),
   );
 
+/** Picks the latest tick among the given ones, or zero for none. */
 const lastOf: From<readonly number[], number> = (ticks) =>
   Arr.reduce(ticks, NONE, (latest, tick) => Math.max(latest, tick));
 
+/**
+ * Builds the timeline of a Live Set from its non-empty MIDI tracks, locators, tempos, meters and
+ * mix, so it can be written as fumx.
+ */
 export const timelineOf: From<LiveSet, Timeline> = (liveSet) => {
   const reads = pipe(
     liveSet.Tracks.MidiTrack ?? [],

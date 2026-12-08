@@ -6,9 +6,15 @@ import type { ReactNode } from "react";
 import { keyOf, openedAtom } from "#/media/index.ts";
 import { stageAtom, usePlayer } from "#/play-media/player.ts";
 
+/**
+ * Classes that make the embedded iframe or video fill the stage without borders, letterboxing
+ * video.
+ * @hime5 desktop-shell.media-player.frame
+ */
 const FRAME =
   "size-full [&>iframe]:size-full [&>iframe]:border-0 [&>video]:size-full [&>video]:object-contain";
 
+/** Element the player mounts into, registering itself while attached. */
 const Stage = (): ReactNode => {
   const setStage = useAtomSet(stageAtom);
   usePlayer();
@@ -28,6 +34,9 @@ const Stage = (): ReactNode => {
   );
 };
 
+/**
+ * Video-shaped frame showing the opened media, remounted whenever another source or location opens.
+ */
 export const MediaPlayer = (): ReactNode =>
   Option.match(useAtomValue(openedAtom), {
     onNone: () => false,

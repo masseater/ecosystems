@@ -7,17 +7,29 @@ import { quote } from "#/presets/text/index.ts";
 
 import type { Scope } from "./scope.ts";
 
+/**
+ * An index expression being checked, with its operand, its index and the type the index evaluated
+ * to.
+ */
 interface Access {
   readonly expr: Expr;
   readonly index: Expr;
   readonly key: ExprType;
 }
 
+/**
+ * Reports an index whose type cannot select from the operand and gives up with the any type so
+ * checking continues.
+ */
 const wrongKey = (scope: Scope, access: Access, what: string): ExprType => {
   scope.fail(access.index, `${what} but got ${quote(describe(access.key))}`);
   return ANY;
 };
 
+/**
+ * Resolves a string literal index against an object's declared properties, reporting a property the
+ * object does not define; a computed key falls back to the object's mapped element type.
+ */
 const literalProperty = (scope: Scope, access: Access, object: ObjectType): ExprType => {
   if (access.index.type !== "string") {
     return Option.getOrElse(object.mapped, () => ANY);
@@ -35,6 +47,7 @@ const literalProperty = (scope: Scope, access: Access, object: ObjectType): Expr
   );
 };
 
+/** Types indexing into an object, which accepts only string keys. */
 const fromObject = (scope: Scope, access: Access, object: ObjectType): ExprType => {
   if (access.key.kind === "any") {
     return ANY;
@@ -45,6 +58,10 @@ const fromObject = (scope: Scope, access: Access, object: ObjectType): ExprType 
   return wrongKey(scope, access, "property access of object must be type of string");
 };
 
+/**
+ * Types an index access by what is being indexed: arrays need number keys, objects need string
+ * keys, and anything else is reported.
+ */
 const fromOperand = (scope: Scope, access: Access, operand: ExprType): ExprType => {
   if (operand.kind === "any") {
     return ANY;
@@ -65,6 +82,7 @@ const fromOperand = (scope: Scope, access: Access, operand: ExprType): ExprType 
   return ANY;
 };
 
+/** Type checker for the bracket index syntax of a workflow expression. */
 export const checkIndex =
   (scope: Scope) =>
   (expr: Expr, operand: Expr, index: Expr): ExprType => {

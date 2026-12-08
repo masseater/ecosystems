@@ -6,9 +6,28 @@ import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 
+/**
+ * Fewest consecutive appends to one file that SC2129 suggests grouping.
+ * @hime5 fu4.shell-sequences.minimum-appends
+ */
 const MINIMUM_APPENDS = 3;
+
+/**
+ * Step to the next statement and the single statement count of a substitution.
+ * @hime5 fu4.shell-sequences.next
+ */
 const NEXT = 1;
+
+/**
+ * elif and else clauses, which hold their own statement lists.
+ * @hime5 fu4.shell-sequences.clauses
+ */
 const CLAUSES = new Set(["elif_clause", "else_clause"]);
+
+/**
+ * Node types whose children form one run of statements.
+ * @hime5 fu4.shell-sequences.blocks
+ */
 const BLOCKS = new Set([
   "program",
   "compound_statement",
@@ -17,14 +36,21 @@ const BLOCKS = new Set([
   "command_substitution",
   "else_clause",
 ]);
+
+/**
+ * Commands that may read ls output in a pipeline without SC2012.
+ * @hime5 fu4.shell-sequences.ls-sinks
+ */
 const LS_SINKS = new Set(["grep", "xargs"]);
 
+/** Named statements among child nodes, skipping comments and clauses. */
 const statementsOf = (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
   pipe(
     nodes,
     Arr.filter((node) => node.named && node.type !== "comment" && !CLAUSES.has(node.type)),
   );
 
+/** Splits an if or elif node into its condition and body statements. */
 const splitAtThen = (node: SyntaxNode): readonly (readonly SyntaxNode[])[] => {
   const index = Arr.findFirstIndex(node.children, (child) => !child.named && child.type === "then");
   return Option.match(index, {
@@ -36,6 +62,7 @@ const splitAtThen = (node: SyntaxNode): readonly (readonly SyntaxNode[])[] => {
   });
 };
 
+/** Runs of consecutive statements inside a node. */
 const sequencesOf = (node: SyntaxNode): readonly (readonly SyntaxNode[])[] => {
   if (BLOCKS.has(node.type)) {
     return [statementsOf(node.children)];
@@ -49,6 +76,7 @@ const sequencesOf = (node: SyntaxNode): readonly (readonly SyntaxNode[])[] => {
   return [];
 };
 
+/** Tells whether a redirect appends to a file. */
 const isAppend = (redirect: SyntaxNode): boolean =>
   redirect.type === "file_redirect" &&
   pipe(
@@ -56,11 +84,13 @@ const isAppend = (redirect: SyntaxNode): boolean =>
     Arr.some((child) => !child.named && child.type === ">>"),
   );
 
+/** File a statement appends to and the statement doing it. */
 interface Target {
   readonly file: string;
   readonly at: SyntaxNode;
 }
 
+/** File a statement or the last stage of its pipeline appends to. */
 const targetOf = (node: SyntaxNode): Option.Option<Target> => {
   if (node.type === "pipeline") {
     return pipe(Arr.last(statementsOf(node.children)), Option.flatMap(targetOf));
@@ -76,9 +106,11 @@ const targetOf = (node: SyntaxNode): Option.Option<Target> => {
   );
 };
 
+/** Tells whether two statements append to the same file. */
 const sameFile = (left: Option.Option<Target>, right: Option.Option<Target>): boolean =>
   Option.isSome(left) && Option.isSome(right) && left.value.file === right.value.file;
 
+/** First statement of every run of enough consecutive appends to one file. */
 const appendGroups = (statements: readonly SyntaxNode[]): readonly SyntaxNode[] => {
   const targets = pipe(statements, Arr.map(targetOf));
   if (!Arr.isReadonlyArrayNonEmpty(targets)) {
@@ -93,6 +125,7 @@ const appendGroups = (statements: readonly SyntaxNode[]): readonly SyntaxNode[] 
   );
 };
 
+/** Reports repeated appends to one file, as SC2129 does. */
 export const checkSequence =
   (state: State) =>
   (node: SyntaxNode): void => {
@@ -103,6 +136,7 @@ export const checkSequence =
     }
   };
 
+/** Tells whether a statement is the only one in a command substitution. */
 const isInExpansion = (node: SyntaxNode): boolean =>
   Option.exists(
     Option.fromNullishOr(node.parent),
@@ -110,6 +144,7 @@ const isInExpansion = (node: SyntaxNode): boolean =>
       parent.type === "command_substitution" && statementsOf(parent.children).length === NEXT,
   );
 
+/** Reports a redirect with no command, as SC2188 does. */
 export const checkRedirect =
   (state: State) =>
   (node: SyntaxNode): void => {
@@ -125,6 +160,7 @@ export const checkRedirect =
     }
   };
 
+/** Simple command a statement runs, through redirects. */
 const commandOf = (node: SyntaxNode): Option.Option<SyntaxNode> => {
   if (node.type === "command") {
     return Option.some(node);
@@ -135,6 +171,7 @@ const commandOf = (node: SyntaxNode): Option.Option<SyntaxNode> => {
   return Option.none();
 };
 
+/** Name of the command a statement runs. */
 const firstWordOf = (node: SyntaxNode): string =>
   pipe(
     commandOf(node),
@@ -143,6 +180,7 @@ const firstWordOf = (node: SyntaxNode): string =>
     Option.getOrElse(() => ""),
   );
 
+/** Tells whether ls is given a flag that keeps its output safe to parse. */
 const hasNoSort = (node: SyntaxNode): boolean =>
   pipe(
     commandOf(node),
@@ -150,6 +188,7 @@ const hasNoSort = (node: SyntaxNode): boolean =>
     Option.exists(Arr.some((arg) => Str.startsWith("-")(arg.text) && Str.includes("N")(arg.text))),
   );
 
+/** Reports ls piped into another command, as SC2012 does. */
 export const checkPipeline =
   (state: State) =>
   (node: SyntaxNode): void => {

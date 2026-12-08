@@ -5,6 +5,10 @@ import type { ReactNode } from "react";
 
 import { chooseFileAtom, openFileAtom, openLinkAtom } from "#/open-media/open.ts";
 
+/**
+ * Alert paragraph showing why the last attempt to open a link, a file or a chosen file failed, and
+ * nothing when none failed.
+ */
 export const Refusal = ({ id }: Readonly<{ id: string }>): ReactNode => {
   const link = useAtomValue(openLinkAtom).pipe(AsyncResult.error);
   const file = useAtomValue(openFileAtom).pipe(AsyncResult.error);

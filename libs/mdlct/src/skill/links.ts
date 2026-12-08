@@ -4,13 +4,19 @@ import { visit } from "unist-util-visit";
 import { lineOf } from "./skill-document.ts";
 import type { SkillDocument } from "./skill-document.ts";
 
-/** @internal */
+/**
+ * Where a link in a skill points and the file line it is written on.
+ * @internal
+ */
 export interface LinkTarget {
   readonly url: string;
   readonly line: number;
 }
 
-/** @internal */
+/**
+ * Collects every inline link and link definition in a skill document with its line.
+ * @internal
+ */
 export const linksOf = (document: SkillDocument): readonly LinkTarget[] => {
   const found: LinkTarget[] = [];
   const add = (linked: Link | Definition): void => {

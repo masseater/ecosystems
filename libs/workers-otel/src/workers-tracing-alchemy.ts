@@ -6,20 +6,33 @@ import { Array as Arr, Effect, Layer, Option, Order, Predicate, Record as Rec, p
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
+/**
+ * Picks the later of two ISO compatibility dates, so a worker never goes below the date tracing
+ * needs.
+ */
 const laterDate = Order.max(Order.String);
 
+/**
+ * Settings for Cloudflare Workers observability: extra trace destinations and the head sampling
+ * rates of traces and logs.
+ */
 export interface TracingOptions {
   readonly destinations?: readonly string[];
   readonly traceSampleRate?: number;
   readonly logSampleRate?: number;
 }
 
+/**
+ * Gives the head sampling setting for a rate, or nothing when no rate is given so Cloudflare's
+ * default applies.
+ */
 const sampledAt = (rate: number | undefined): Readonly<{ headSamplingRate?: number }> =>
   pipe(
     Option.fromUndefinedOr(rate),
     Option.match({ onNone: () => ({}), onSome: (headSamplingRate) => ({ headSamplingRate }) }),
   );
 
+/** Appends the shared trace destinations to a worker's own, without duplicates. */
 const withDestinations =
   (added: readonly string[]) =>
   (own: readonly string[] | null | undefined): string[] =>
@@ -30,12 +43,17 @@ const withDestinations =
       Arr.dedupe,
     );
 
+/**
+ * Tells whether the props describe a version of a parent worker, whose observability the parent
+ * owns.
+ */
 const isVersionOfAnotherWorker = ({ version }: WorkerProps): boolean =>
   pipe(
     Option.fromUndefinedOr(version),
     Option.exists(({ parent }) => Predicate.isNotUndefined(parent)),
   );
 
+/** Tells whether a worker has turned traces off explicitly. */
 const optsOutOfTraces = ({ observability }: WorkerProps): boolean =>
   pipe(
     Option.fromUndefinedOr(observability),
@@ -43,6 +61,7 @@ const optsOutOfTraces = ({ observability }: WorkerProps): boolean =>
     Option.exists(({ enabled }) => enabled === false),
   );
 
+/** Turns on Cloudflare issue reporting for a worker unless it configures that itself. */
 const withIssues = (props: WorkerProps): WorkerProps => {
   const { observability = {} } = props;
   return {
@@ -51,6 +70,10 @@ const withIssues = (props: WorkerProps): WorkerProps => {
   };
 };
 
+/**
+ * Turns on persisted logs and traces at the requested sampling, adds the shared destinations and
+ * raises the compatibility date to the one tracing needs, keeping the worker's own settings.
+ */
 const withTraces =
   (options: TracingOptions) =>
   (props: WorkerProps): WorkerProps => {
@@ -88,6 +111,10 @@ const withTraces =
     };
   };
 
+/**
+ * Gives worker props the observability every deployed worker should have, leaving versions alone
+ * and respecting a worker that opts out of traces.
+ */
 export const traced =
   (options: TracingOptions = {}) =>
   (props: WorkerProps): WorkerProps => {
@@ -101,10 +128,16 @@ export const traced =
     return withTraces(options)(issued);
   };
 
+/** Alchemy provider service that creates and updates Cloudflare Workers. */
 export type WorkerService = ProviderService<Worker>;
 
+/** Provider input holding the new worker props and, on update, the previous ones. */
 type Tunable = Readonly<{ news: WorkerProps; olds?: WorkerProps | undefined }>;
 
+/**
+ * Applies the tracing settings to both the new and the previous props of a provider input, so diffs
+ * compare like with like.
+ */
 const tracedInput =
   (options: TracingOptions) =>
   <Input extends Tunable>(input: Input): Input => ({
@@ -116,6 +149,7 @@ const tracedInput =
     ),
   });
 
+/** Wraps a provider's reconcile so each worker it deploys gets the tracing settings. */
 const tunedReconcile =
   (options: TracingOptions) =>
   <Input extends Tunable, Output>(
@@ -124,6 +158,7 @@ const tunedReconcile =
     reconcile: (input) => service.reconcile(tracedInput(options)(input)),
   });
 
+/** Wraps a provider's optional precreate so precreated workers also get the tracing settings. */
 const tunedPrecreate =
   (options: TracingOptions) =>
   <Input extends Tunable, Output>(
@@ -139,6 +174,10 @@ const tunedPrecreate =
       }),
     );
 
+/**
+ * Wraps the Worker provider service, including each of its modes, so every worker it handles is
+ * deployed with tracing.
+ */
 export const tuneService =
   (options: TracingOptions) =>
   <Service extends WorkerService>(service: Service): Service => ({
@@ -157,6 +196,9 @@ export const tuneService =
     ),
   });
 
+/**
+ * Layer that replaces the registered Worker provider with one that applies the tracing settings.
+ */
 const tracingProvider = (options: TracingOptions): Layer.Layer<never> => {
   const tune = tuneService(options);
   return providerLayer(
@@ -169,6 +211,10 @@ const tracingProvider = (options: TracingOptions): Layer.Layer<never> => {
   );
 };
 
+/**
+ * Adds tracing to every Worker an Alchemy stack deploys by layering the tuned provider over the
+ * given providers.
+ */
 export const withWorkersTracing =
   (options: TracingOptions = {}) =>
   <Out, Error, In>(providers: Layer.Layer<Out, Error, In>): Layer.Layer<Out, Error, In> =>

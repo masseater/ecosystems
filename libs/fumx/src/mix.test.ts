@@ -8,8 +8,16 @@ import { lintText } from "#/run-lint.ts";
 import { styleRules } from "./presets/index.ts";
 import type { StyleRules } from "./presets/index.ts";
 
+/**
+ * Path the mix song is linted as.
+ * @hime5 fumx.test.mix.path
+ */
 const PATH = "/song.fumx";
 
+/**
+ * Song with a panned pad, a send and a volume move before a section change.
+ * @hime5 fumx.test.mix.song
+ */
 const SONG = `song "mix"
 
 instrument keys sample "keys.flac" root C4
@@ -27,6 +35,10 @@ bar section chorus {
 }
 `;
 
+/**
+ * Mixing habits of a style, some to keep and one being fixed.
+ * @hime5 fumx.test.mix.style-rules
+ */
 const RULES: StyleRules = {
   name: "test style",
   habits: [
@@ -40,6 +52,10 @@ const RULES: StyleRules = {
   ],
 };
 
+/**
+ * Lint config built from the style's habits under a plugin name.
+ * @hime5 fumx.test.mix.mix-config
+ */
 const MIX: LintConfig = styleRules({ plugin: "mine", rules: RULES });
 
 it.effect("mix rules check placement and the moves around a section change", () =>

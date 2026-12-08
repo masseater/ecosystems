@@ -6,19 +6,23 @@ import { ForwardFailed } from "./forward-failed.ts";
 import { GrpcStatus, frame } from "./grpc.ts";
 import type { Endpoint } from "./protocol.ts";
 
+/** Error naming the collector a forward to failed and why. */
 const failure =
   (origin: string) =>
   (reason: string): ForwardFailed =>
     ForwardFailed.make({ message: `${origin}: ${reason}` });
 
+/** Error for a collector whose connection or stream broke. */
 const causedBy =
   (origin: string) =>
   (cause: unknown): ForwardFailed =>
     failure(origin)(String(cause));
 
+/** Reads the gRPC status from response headers or trailers. */
 const statusOf = (headers: Readonly<Record<string, unknown>>): Option.Option<string> =>
   Option.map(Option.fromNullishOr(headers["grpc-status"]), String);
 
+/** Fails unless the collector answered with an OK gRPC status. */
 const outcome =
   (origin: string) =>
   (status: Option.Option<string>): Effect.Effect<void, ForwardFailed> =>
@@ -31,6 +35,7 @@ const outcome =
       Effect.asVoid,
     );
 
+/** HTTP/2 headers of a gRPC export call to a collector's endpoint. */
 const requestHeaders = (endpoint: Endpoint): Readonly<Record<string, string>> => ({
   ":method": "POST",
   ":path": endpoint.grpcPath,
@@ -38,6 +43,7 @@ const requestHeaders = (endpoint: Endpoint): Readonly<Record<string, string>> =>
   te: "trailers",
 });
 
+/** Sends one export to a collector over gRPC and checks the status it returns. */
 const exportTo =
   (origin: string, endpoint: Endpoint) =>
   (message: Uint8Array): Effect.Effect<void, ForwardFailed> =>
@@ -73,6 +79,7 @@ const exportTo =
         }),
     );
 
+/** Sends an export to every configured collector in turn. */
 export const forwardTo =
   (origins: readonly string[]) =>
   (endpoint: Endpoint) =>

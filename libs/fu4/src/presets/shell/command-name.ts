@@ -3,12 +3,41 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { SyntaxNode } from "#/config/index.ts";
 import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 
+/**
+ * Backslash escape in an unquoted word, which stands for the escaped character.
+ * @hime5 fu4.command-name.word-escape
+ */
 const WORD_ESCAPE = /\\(?<char>.)/gsu;
+
+/**
+ * Backslash escapes that a double-quoted string resolves; other backslashes stay literal.
+ * @hime5 fu4.command-name.string-escape
+ */
 const STRING_ESCAPE = /\\(?<char>[$`"\\\n])/gu;
+
+/**
+ * Length of the quote around a single-quoted string.
+ * @hime5 fu4.command-name.quote-length
+ */
 const QUOTE = 1;
+
+/**
+ * Commands that run the command given as their first argument, so that argument is the real command
+ * name.
+ * @hime5 fu4.command-name.wrappers
+ */
 const WRAPPERS = new Set(["busybox", "builtin", "command", "run"]);
+
+/**
+ * Options of exec that take an argument, skipped when finding the command it runs.
+ * @hime5 fu4.command-name.exec-options-with-value
+ */
 const EXEC_OPTIONS_WITH_VALUE = new Set(["-a"]);
 
+/**
+ * Text a word stands for once quotes and escapes are resolved, or none when it contains an
+ * expansion.
+ */
 const literalPart = (node: SyntaxNode): Option.Option<string> => {
   switch (node.type) {
     case "word":
@@ -32,6 +61,7 @@ const literalPart = (node: SyntaxNode): Option.Option<string> => {
   }
 };
 
+/** Text a word or command name stands for when it holds no expansion. */
 export const literalOf = (node: SyntaxNode): Option.Option<string> => {
   if (node.type === "command_name") {
     return pipe(Arr.head(node.namedChildren), Option.flatMap(literalPart));
@@ -39,8 +69,10 @@ export const literalOf = (node: SyntaxNode): Option.Option<string> => {
   return literalPart(node);
 };
 
+/** Tells whether an argument is an option. */
 const isFlag = (text: string): boolean => Str.startsWith("-")(text);
 
+/** Command that exec runs, skipping its options. */
 const execTarget = (args: readonly SyntaxNode[]): Option.Option<SyntaxNode> => {
   let skip = false;
   for (const arg of args) {
@@ -56,6 +88,7 @@ const execTarget = (args: readonly SyntaxNode[]): Option.Option<SyntaxNode> => {
   return Option.none();
 };
 
+/** Command a wrapper or exec runs in place of itself. */
 const effectiveName = (name: string, args: readonly SyntaxNode[]): Option.Option<SyntaxNode> => {
   if (WRAPPERS.has(name)) {
     return pipe(
@@ -69,12 +102,14 @@ const effectiveName = (name: string, args: readonly SyntaxNode[]): Option.Option
   return Option.none();
 };
 
+/** A command's name node, its literal text, and the command it runs through a wrapper. */
 interface CommandTarget {
   readonly name: SyntaxNode;
   readonly text: Option.Option<string>;
   readonly wrapped: Option.Option<SyntaxNode>;
 }
 
+/** Reads the name of a command and the command it runs through a wrapper. */
 const targetOf = (node: SyntaxNode): Option.Option<CommandTarget> =>
   pipe(
     fieldOf("name")(node),
@@ -91,6 +126,7 @@ const targetOf = (node: SyntaxNode): Option.Option<CommandTarget> =>
     }),
   );
 
+/** Word that names the command actually run, looking through wrappers such as command and exec. */
 export const effectiveWordOf = (node: SyntaxNode): Option.Option<SyntaxNode> =>
   pipe(
     targetOf(node),
@@ -99,6 +135,7 @@ export const effectiveWordOf = (node: SyntaxNode): Option.Option<SyntaxNode> =>
     ),
   );
 
+/** Name of the command actually run, looking through wrappers such as command and exec. */
 export const commandNameOf = (node: SyntaxNode): Option.Option<string> =>
   pipe(
     targetOf(node),
@@ -116,6 +153,7 @@ export const commandNameOf = (node: SyntaxNode): Option.Option<string> =>
     ),
   );
 
+/** Last path segment of a command name, so a command given by path matches its plain name. */
 export const basenameOf = (name: string): string =>
   pipe(
     Str.split("/")(name),

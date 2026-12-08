@@ -12,12 +12,25 @@ import { installCommands, isAdhocInstall } from "./adhoc-packages.ts";
 import { environmentWrites } from "./github-env.ts";
 import { isPublishCommand, publishCommands } from "./use-trusted-publishing.ts";
 
+/**
+ * Runtime with Node services that runs the lint which captures the script parser, disposed after
+ * the tests.
+ * @hime5 fu4.test.script-commands.services
+ */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
+/**
+ * Script parsers captured from a lint run, so the cases can call the real parser outside a rule.
+ * @hime5 fu4.test.script-commands.parsers
+ */
 const parsers: ScriptParser[] = [];
 
+/**
+ * Throwaway rule that records the script parser its context hands out.
+ * @hime5 fu4.test.script-commands.capture-rule
+ */
 const capture = defineRule({
   meta: { description: "Captures the script parser" },
   check: (context: RuleContext) => {
@@ -35,8 +48,13 @@ beforeAll(() =>
   }).pipe(Effect.asVoid, services.runPromise),
 );
 
+/** Fixture cases pairing a script with whether it should match. */
 const ScriptCases = Schema.Array(Schema.Tuple([Schema.String, Schema.Boolean]));
+
+/** Fixture cases pairing a command's arguments with whether it should match. */
 const ArgsCases = Schema.Array(Schema.Tuple([Schema.Array(Schema.String), Schema.Boolean]));
+
+/** Layout of the shared fixture file of shell, cmd and PowerShell command cases. */
 const Cases = Schema.Struct({
   BASH_WRITES: ScriptCases,
   CMD_WRITES: Schema.Array(Schema.String),
@@ -47,6 +65,10 @@ const Cases = Schema.Struct({
   PWSH_INSTALLS: ScriptCases,
 });
 
+/**
+ * Command cases decoded from the shared fixture file, grouped by the checker and shell dialect they
+ * exercise.
+ */
 const {
   BASH_WRITES,
   CMD_WRITES,
@@ -57,13 +79,16 @@ const {
   PWSH_INSTALLS,
 } = Result.getOrThrow(Schema.decodeUnknownResult(Cases)(RAW_CASES));
 
+/** Script parser captured before the tests ran. */
 const parser = (): ScriptParser => Option.getOrThrow(Arr.head(parsers));
 
+/** Tells whether a script in a shell dialect writes to the GitHub environment files. */
 const writes =
   (dialect: Dialect) =>
   (script: string): boolean =>
     Arr.isReadonlyArrayNonEmpty(environmentWrites(parser())(dialect, script));
 
+/** Spans a finder should return for a line: the line itself when it matches, none otherwise. */
 const expectedSpans = (line: string, expected: boolean): readonly string[] => {
   if (expected) {
     return [line];
@@ -85,14 +110,20 @@ describe("github-env", () => {
   });
 });
 
+/**
+ * Surrounds a line with unrelated PowerShell so the finder must locate the command inside a longer
+ * script.
+ */
 const wrapped = (line: string): string => `Write-Host '🦀'\n${line}\nWrite-Host done`;
 
+/** Source text of every command found. */
 const spans = (commands: readonly { readonly text: string }[]): readonly string[] =>
   pipe(
     commands,
     Arr.map((command) => command.text),
   );
 
+/** Runs a command finder over a line inside a PowerShell script and returns the matched text. */
 const pwshSpans =
   (find: typeof publishCommands) =>
   (line: string): readonly string[] =>

@@ -6,6 +6,9 @@ import { useEffect } from "react";
 
 import { openFileAtom } from "#/open-media/open.ts";
 
+/**
+ * Opens the first file dropped on the webview until interrupted, removing the listener afterwards.
+ */
 const listening = (open: (path: string) => void): Effect.Effect<never> =>
   Effect.acquireRelease(
     Effect.promise(() =>
@@ -18,6 +21,7 @@ const listening = (open: (path: string) => void): Effect.Effect<never> =>
     (stop) => Effect.sync(stop),
   ).pipe(Effect.andThen(Effect.never), Effect.scoped);
 
+/** Opens a file dropped onto the window while enabled. */
 export const useFileDrop = (enabled: boolean): void => {
   const open = useAtomSet(openFileAtom);
   useEffect(() => {

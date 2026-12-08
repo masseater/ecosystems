@@ -15,6 +15,7 @@ import {
   textsOf,
 } from "./build-site.test.support.ts";
 
+/** One page in the search index the site ships for client-side search. */
 const IndexEntry = Schema.Struct({
   title: Schema.String,
   name: Schema.String,
@@ -23,9 +24,20 @@ const IndexEntry = Schema.Struct({
   text: Schema.String,
 });
 
+/** Parses the search index JSON so tests can check what each entry holds. */
 const decodeIndex = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(IndexEntry)));
 
+/**
+ * Sources the fixture skill lists, both the linked file and the glob left as text.
+ * @hime5 intent-book.test.build-site.source-items
+ */
 const SOURCE_ITEMS = 2;
+
+/**
+ * Sources of the fixture skill that become links into the repository, since a glob stays plain
+ * text.
+ * @hime5 intent-book.test.build-site.linked-sources
+ */
 const LINKED_SOURCES = 1;
 
 it.effect("writes a page per overview, skill and reference, plus raw files and assets", () =>

@@ -2,8 +2,13 @@ import { Effect } from "effect";
 import type { Scope } from "effect";
 import { serve } from "srvx";
 
+/** Fetch-style function answering a web request. */
 export type WebHandler = (request: Request) => Promise<Response>;
 
+/**
+ * Serves a fetch handler on a host and port for the scope's lifetime and gives the URL it listens
+ * on.
+ */
 export const serveWeb = ({
   handler,
   port,

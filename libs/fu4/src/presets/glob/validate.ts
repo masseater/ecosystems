@@ -5,24 +5,81 @@ import { invalidRefChar, unexpected } from "./messages.ts";
 import { globOf } from "./scanner.ts";
 import type { Glob, InvalidGlob } from "./scanner.ts";
 
+/**
+ * Explanation attached to a ref pattern error when a character git forbids in branch and tag names
+ * appears.
+ * @hime5 fu4.glob-validate.range-reason
+ */
 const RANGE_REASON = "ref name cannot contain spaces, ~, ^, :, [, ?, *";
+
+/**
+ * Explanation given when a repetition operator such as ? or + follows another special character
+ * instead of a literal.
+ * @hime5 fu4.glob-validate.special-reason
+ */
 const SPECIAL_REASON = "the preceding character must not be special character";
+
+/**
+ * Explanation given when a line break appears inside a filter pattern, where GitHub Actions does
+ * not allow one.
+ * @hime5 fu4.glob-validate.newline-reason
+ */
 const NEWLINE_REASON = "newline cannot be contained";
+
+/**
+ * Characters git refuses in ref names, reported when they appear unescaped in a branch or tag
+ * filter.
+ * @hime5 fu4.glob-validate.ref-invalid
+ */
 const REF_INVALID: readonly string[] = [" ", "\t", "~", "^", ":"];
+
+/**
+ * Wildcard characters that a backslash turns into literals but that still cannot appear in a ref
+ * name.
+ * @hime5 fu4.glob-validate.escapable
+ */
 const ESCAPABLE: readonly string[] = ["[", "?", "*"];
+
+/**
+ * Characters a backslash escapes to themselves without any further check.
+ * @hime5 fu4.glob-validate.self-escaped
+ */
 const SELF_ESCAPED: readonly string[] = ["+", "\\", "!"];
+
+/**
+ * Final characters git forbids at the end of a ref name, checked when a branch or tag filter ends.
+ * @hime5 fu4.glob-validate.endings
+ */
 const ENDINGS: readonly string[] = ["/", "."];
+
+/**
+ * Messages for path filters that have surrounding whitespace or are only a relative directory
+ * reference.
+ * @hime5 fu4.glob-validate.path-errors
+ */
 const PATH_ERRORS = {
   spaces: "leading and trailing spaces are not allowed in glob path",
   relative: "'.' and '..' are not allowed in glob path",
 };
+
+/**
+ * Column reported for path filter errors that concern the whole pattern rather than one character.
+ * @hime5 fu4.glob-validate.start
+ */
 const START = 0;
 
+/** Tells whether the scanned character is present and equals the expected one. */
 const is = (char: Option.Option<string>, expected: string): boolean =>
   Option.exists(char, (found) => found === expected);
+
+/** Tells whether the scanned character is present and belongs to the given character set. */
 const within = (char: Option.Option<string>, set: readonly string[]): boolean =>
   Option.exists(char, (found) => Arr.contains(set, found));
 
+/**
+ * Consumes a backslash-escaped wildcard and, in a ref filter, reports it because git forbids that
+ * character in ref names.
+ */
 const escapedSpecial = (glob: Glob): Option.Option<string> => {
   const char = glob.next();
   if (glob.isRef) {
@@ -31,6 +88,10 @@ const escapedSpecial = (glob: Glob): Option.Option<string> => {
   return char;
 };
 
+/**
+ * Handles the character after a backslash, accepting valid escapes and reporting escapes a ref
+ * filter does not allow.
+ */
 const escaped = (glob: Glob, backslash: Option.Option<string>): Option.Option<string> => {
   if (within(glob.peek(), ESCAPABLE)) {
     return escapedSpecial(glob);
@@ -48,6 +109,9 @@ const escaped = (glob: Glob, backslash: Option.Option<string>): Option.Option<st
   return glob.next();
 };
 
+/**
+ * Builds the handler for ? and +, which report an error unless a literal character precedes them.
+ */
 const repeating =
   (char: string, what: string) =>
   (glob: Glob): Option.Option<Option.Option<string>> => {
@@ -57,6 +121,7 @@ const repeating =
     return Option.some(Option.some(char));
   };
 
+/** Handles a carriage return, consuming a following line feed and reporting the line break. */
 const carriage = (glob: Glob, char: Option.Option<string>): Option.Option<string> => {
   const last = pipe(
     glob.peek(),
@@ -67,6 +132,10 @@ const carriage = (glob: Glob, char: Option.Option<string>): Option.Option<string
   return last;
 };
 
+/**
+ * Per-character checks for the special characters of the GitHub Actions filter pattern syntax.
+ * @hime5 fu4.glob-validate.handlers
+ */
 const HANDLERS: Readonly<
   Record<string, (glob: Glob, char: Option.Option<string>) => Option.Option<Option.Option<string>>>
 > = {
@@ -82,8 +151,17 @@ const HANDLERS: Readonly<
   },
 };
 
+/**
+ * Operators after which a repetition operator is not allowed, because they do not count as a
+ * preceding literal.
+ * @hime5 fu4.glob-validate.non-preceding
+ */
 const NON_PRECEDING: readonly string[] = ["?", "+", "*"];
 
+/**
+ * Checks one scanned character with its special handler or the ref name rules, returning the last
+ * consumed character.
+ */
 const step = (glob: Glob, char: Option.Option<string>): Option.Option<Option.Option<string>> => {
   const handler = pipe(
     char,
@@ -98,6 +176,10 @@ const step = (glob: Glob, char: Option.Option<string>): Option.Option<Option.Opt
   return Option.some(char);
 };
 
+/**
+ * Advances the scan by one character and says whether more input remains, checking ref endings at
+ * the end.
+ */
 const validateNext = (glob: Glob): boolean => {
   const char = glob.next();
   const last = step(glob, char);
@@ -114,6 +196,7 @@ const validateNext = (glob: Glob): boolean => {
   return false;
 };
 
+/** Consumes a leading ! negation and reports it when nothing follows. */
 const negated = (glob: Glob): boolean => {
   glob.next();
   if (Option.isNone(glob.peek())) {
@@ -128,6 +211,10 @@ const negated = (glob: Glob): boolean => {
   return true;
 };
 
+/**
+ * Checks the first character of a pattern, where a ref filter may not start with / and a ! marks
+ * negation.
+ */
 const validateStart = (glob: Glob): boolean => {
   if (glob.isRef && is(glob.peek(), "/")) {
     glob.next();
@@ -141,6 +228,7 @@ const validateStart = (glob: Glob): boolean => {
   return negated(glob);
 };
 
+/** Scans a whole filter pattern and collects every syntax error found in it. */
 const validate = (pattern: string, isRef: boolean): readonly InvalidGlob[] => {
   const glob = globOf({ pattern, isRef });
   if (Str.isEmpty(pattern)) {
@@ -154,13 +242,28 @@ const validate = (pattern: string, isRef: boolean): readonly InvalidGlob[] => {
   return glob.errors();
 };
 
+/**
+ * Directory references that a path filter may not consist of.
+ * @hime5 fu4.glob-validate.relative
+ */
 const RELATIVE: readonly string[] = [".", ".."];
 
+/**
+ * Tells whether a path filter names the current or parent directory, which GitHub Actions rejects.
+ */
 const isRelative = (body: string): boolean =>
   Arr.contains(RELATIVE, body) || Str.startsWith("./")(body) || Str.startsWith("../")(body);
 
+/**
+ * Checks a branch or tag filter of a workflow trigger against the glob syntax and git ref name
+ * rules.
+ */
 export const validateRef = (pattern: string): readonly InvalidGlob[] => validate(pattern, true);
 
+/**
+ * Checks a paths filter of a workflow trigger for surrounding whitespace, relative references and
+ * glob syntax errors.
+ */
 export const validatePath = (pattern: string): readonly InvalidGlob[] => {
   const trimmed = Str.trim(pattern);
   const errors: InvalidGlob[] = [];

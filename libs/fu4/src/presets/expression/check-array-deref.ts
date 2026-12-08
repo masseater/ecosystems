@@ -7,8 +7,15 @@ import { quote } from "#/presets/text/index.ts";
 
 import type { Scope } from "./scope.ts";
 
+/**
+ * Result of object filtering on an unknown receiver: an array of anything.
+ * @hime5 fu4.check-array-deref.deref-any
+ */
 const DEREF_ANY = filteredOf(ANY);
 
+/**
+ * Infers object filtering over an object with a mapped element type, reporting non-object elements.
+ */
 const fromMapped =
   (scope: Scope, expr: Expr) =>
   (object: ObjectType, mapped: ExprType): ExprType => {
@@ -25,6 +32,7 @@ const fromMapped =
     return ANY;
   };
 
+/** Infers object filtering over an object type, reporting one with no object properties. */
 const fromObject = (scope: Scope, expr: Expr, object: ObjectType): ExprType => {
   if (Option.isSome(object.mapped)) {
     return fromMapped(scope, expr)(object, object.mapped.value);
@@ -39,6 +47,10 @@ const fromObject = (scope: Scope, expr: Expr, object: ObjectType): ExprType => {
   return ANY;
 };
 
+/**
+ * Infers the type of an object filter expression such as foo.*, reporting receivers that are
+ * neither arrays nor objects.
+ */
 export const checkArrayDeref =
   (scope: Scope) =>
   (expr: Expr, receiver: Expr): ExprType => {

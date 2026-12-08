@@ -14,16 +14,24 @@ import type { TypeEnv, Scope } from "./scope.ts";
 import { untrusted } from "./untrusted.ts";
 import type { Untrusted } from "./untrusted.ts";
 
+/** Result of type checking one workflow expression: its inferred type and the problems found. */
 export interface Checked {
   readonly type: ExprType;
   readonly errors: readonly ExprError[];
 }
 
+/**
+ * Settings of a checker: whether to flag untrusted inputs and which configuration variables exist.
+ */
 export interface CheckerOptions {
   readonly untrusted: boolean;
   readonly configVars: Option.Option<readonly string[]>;
 }
 
+/**
+ * Stateful type checker for workflow expressions, updated with the variables and contexts in scope
+ * at each place.
+ */
 export interface Checker {
   readonly setVar: (name: string, type: ExprType) => void;
   readonly removeVar: (name: string) => void;
@@ -35,6 +43,10 @@ export interface Checker {
   readonly check: (expr: Expr) => Checked;
 }
 
+/**
+ * Contexts available to every workflow expression before job or step specific ones are added.
+ * @hime5 fu4.expression-checker.globals
+ */
 const GLOBALS: Readonly<Record<string, ExprType>> = {
   github: documented("github"),
   job: documented("job"),
@@ -49,12 +61,20 @@ const GLOBALS: Readonly<Record<string, ExprType>> = {
   inputs: strict(),
 };
 
+/**
+ * Secrets GitHub Actions provides to every workflow without declaring them.
+ * @hime5 fu4.expression-checker.default-secrets
+ */
 const DEFAULT_SECRETS: Readonly<Record<string, ExprType>> = {
   github_token: STRING,
   actions_step_debug: STRING,
   actions_runner_debug: STRING,
 };
 
+/**
+ * Merges newly declared inputs into the inputs context already known, replacing an empty strict
+ * one.
+ */
 const mergedInputs = (current: Option.Option<ExprType>, type: ObjectType): ExprType =>
   pipe(
     current,
@@ -64,6 +84,7 @@ const mergedInputs = (current: Option.Option<ExprType>, type: ObjectType): ExprT
     Option.match({ onNone: () => type, onSome: (found) => merge(found)(type) }),
   );
 
+/** Adds workflow_dispatch inputs to github.event.inputs as string properties. */
 const withEventInputs = (github: ExprType, type: ObjectType): ExprType => {
   if (github.kind !== "object") {
     return github;
@@ -82,6 +103,10 @@ const withEventInputs = (github: ExprType, type: ObjectType): ExprType => {
   return objectOf({ ...github.props, event: updated })(github.mapped);
 };
 
+/**
+ * Type checks one expression in an environment, collecting errors and optional untrusted input
+ * findings.
+ */
 const run = (env: TypeEnv, tracker: Option.Option<Untrusted>, expr: Expr): Checked => {
   const errors: ExprError[] = [];
   const scope: Scope = {
@@ -106,6 +131,10 @@ const run = (env: TypeEnv, tracker: Option.Option<Untrusted>, expr: Expr): Check
   return { type, errors: [...errors, ...extra] };
 };
 
+/**
+ * Creates a checker whose environment starts with the global contexts and changes as the workflow
+ * is walked.
+ */
 export const checkerOf = (options: CheckerOptions): Checker => {
   let env: TypeEnv = { vars: GLOBALS, contexts: [], special: [], configVars: options.configVars };
   const setVar = (name: string, type: ExprType): void => {

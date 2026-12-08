@@ -3,12 +3,17 @@ import { Array as Arr, Option, Order, pipe } from "effect";
 import type { Sounding } from "#/analysis.ts";
 import { MELODIC, hasRole, highest, lowest, soundingAt } from "#/presets/voices.ts";
 
+/**
+ * The melody's top note and the bass's bottom note sounding at one tick, as compared by classical
+ * voice-leading rules.
+ */
 export interface OuterPair {
   readonly tick: number;
   readonly melody: Sounding;
   readonly bass: Sounding;
 }
 
+/** Chooses one note among those sounding at a tick, or nothing when none sound. */
 const pickAt =
   (
     soundings: readonly Sounding[],
@@ -20,6 +25,10 @@ const pickAt =
       Arr.match({ onEmpty: () => Option.none(), onNonEmpty: (found) => Option.some(pick(found)) }),
     );
 
+/**
+ * Lists the soprano and bass notes at every attack where both a melodic part and a bass part are
+ * sounding.
+ */
 export const outerVoicesOf = (soundings: readonly Sounding[]): readonly OuterPair[] => {
   const melodic = pipe(soundings, Arr.filter(hasRole(MELODIC)));
   const low = pipe(soundings, Arr.filter(hasRole(["bass"])));

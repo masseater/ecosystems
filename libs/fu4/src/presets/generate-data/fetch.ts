@@ -4,7 +4,10 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import { failedWith } from "./errors.ts";
 import type { GenerateDataError } from "./errors.ts";
 
-/** @internal */
+/**
+ * Downloads a source document over HTTP inside a traced span, failing on a non-OK status.
+ * @internal
+ */
 export const fetchText = (
   url: string,
 ): Effect.Effect<string, GenerateDataError, HttpClient.HttpClient> =>

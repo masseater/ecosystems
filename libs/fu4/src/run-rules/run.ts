@@ -13,6 +13,10 @@ import { failedWith } from "#/errors.ts";
 import type { Fu4Error } from "#/errors.ts";
 import type { ActiveRule } from "#/rule/index.ts";
 
+/**
+ * One workflow or action file to check, with its parsed source, the rules that are on and the
+ * project it belongs to.
+ */
 export interface FileInput {
   readonly path: string;
   readonly kind: InputKind;
@@ -23,8 +27,17 @@ export interface FileInput {
   readonly parseScript: (language: ScriptLanguage, text: string) => Source;
 }
 
+/**
+ * Lets every rule on a file run at the same time, since rules only read the file and collect their
+ * own reports.
+ * @hime5 fu4.run.concurrent
+ */
 const CONCURRENT = { concurrency: "unbounded" } as const;
 
+/**
+ * Keeps a rule only when it checks this kind of input, treating rules that name no kinds as
+ * workflow rules.
+ */
 const appliesTo =
   (kind: InputKind) =>
   ({ rule }: ActiveRule): boolean =>
@@ -33,6 +46,10 @@ const appliesTo =
       Arr.some((each) => each === kind),
     );
 
+/**
+ * Turns a rule's report into a finding on the file, stamped with the rule id and its configured
+ * severity.
+ */
 const diagnosticOf =
   (input: FileInput, active: ActiveRule) =>
   ({ rule, ...report }: Report): Diagnostic => ({
@@ -42,6 +59,10 @@ const diagnosticOf =
     severity: active.severity,
   });
 
+/**
+ * Runs a rule's check whether it returns an Effect or nothing, so synchronous and effectful rules
+ * are handled alike.
+ */
 const checked = (active: ActiveRule, context: RuleContext): Effect.Effect<void> =>
   Effect.suspend(() => {
     const result = active.rule.check(context);
@@ -51,6 +72,10 @@ const checked = (active: ActiveRule, context: RuleContext): Effect.Effect<void> 
     return Effect.void;
   });
 
+/**
+ * Runs one rule on a file inside its own span, collects what it reports, and fails with the rule
+ * and path when the rule throws.
+ */
 const runRule =
   (input: FileInput) =>
   (active: ActiveRule): Effect.Effect<readonly Diagnostic[], Fu4Error> => {
@@ -78,6 +103,10 @@ const runRule =
     );
   };
 
+/**
+ * Runs every rule that applies to a file's kind concurrently and returns all of their findings
+ * together.
+ */
 export const runFile = Effect.fn("fu4.runFile")(function* runFile(input: FileInput) {
   const active = pipe(input.rules, Arr.filter(appliesTo(input.kind)));
   const results = yield* Effect.forEach(active, runRule(input), CONCURRENT);

@@ -19,9 +19,22 @@ import {
 } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
+/**
+ * Path of the runs-on section, named in findings about its expressions.
+ * @hime5 fu4.job.runs-on-section
+ */
 const RUNS_ON = "jobs.<job_id>.runs-on";
+
+/**
+ * Expression types accepted as runner labels in runs-on.
+ * @hime5 fu4.job.label-kinds
+ */
 const LABEL_KINDS = new Set(["array", "string", "any"]);
 
+/**
+ * Checks runner labels in runs-on, requiring an expression there to evaluate to a string or an
+ * array.
+ */
 const checkLabels = (env: ExprEnv, runner: Runner): void => {
   const expression = Option.fromNullishOr(runner.labelsExpression);
   if (Option.isNone(expression)) {
@@ -40,6 +53,7 @@ const checkLabels = (env: ExprEnv, runner: Runner): void => {
   }
 };
 
+/** Checks the expressions of a job's runner labels and runner group. */
 const checkRunsOn = (env: ExprEnv, job: Job): void => {
   for (const runner of Option.toArray(Option.fromNullishOr(job.runsOn))) {
     checkLabels(env, runner);
@@ -47,6 +61,10 @@ const checkRunsOn = (env: ExprEnv, job: Job): void => {
   }
 };
 
+/**
+ * Checks that fail-fast and max-parallel expressions in a job strategy have boolean and number
+ * types.
+ */
 const checkStrategy = (env: ExprEnv, job: Job): void => {
   for (const strategy of Option.toArray(Option.fromNullishOr(job.strategy))) {
     checkBool(env)(strategy.failFast, "jobs.<job_id>.strategy");
@@ -54,6 +72,7 @@ const checkStrategy = (env: ExprEnv, job: Job): void => {
   }
 };
 
+/** Checks the expressions of a job's service containers. */
 const checkServices = (env: ExprEnv, job: Job): void => {
   for (const services of Option.toArray(Option.fromNullishOr(job.services))) {
     checkObjectExpr(env)(services.expression, "services", "jobs.<job_id>.services");
@@ -63,6 +82,10 @@ const checkServices = (env: ExprEnv, job: Job): void => {
   }
 };
 
+/**
+ * Checks expressions controlling how a job runs: continue-on-error, timeout, container, services
+ * and strategy.
+ */
 const checkRuntime = (env: ExprEnv, job: Job): void => {
   checkBool(env)(job.continueOnError, "jobs.<job_id>.continue-on-error");
   checkNumber(env)(job.timeoutMinutes, "float number value", "jobs.<job_id>.timeout-minutes");
@@ -71,6 +94,7 @@ const checkRuntime = (env: ExprEnv, job: Job): void => {
   checkStrategy(env, job);
 };
 
+/** Condition of a job's snapshot section, if it has one. */
 const snapshotIf = (job: Job): Maybe<Text> =>
   pipe(
     Option.fromNullishOr(job.snapshot),
@@ -78,6 +102,7 @@ const snapshotIf = (job: Job): Maybe<Text> =>
     Option.getOrUndefined,
   );
 
+/** Checks expressions in a job's concurrency, env, defaults and if sections. */
 const checkSections = (env: ExprEnv, job: Job): void => {
   checkConcurrency(env)(job.concurrency, "jobs.<job_id>.concurrency");
   checkEnv(env)(job.env, "jobs.<job_id>.env");
@@ -85,6 +110,10 @@ const checkSections = (env: ExprEnv, job: Job): void => {
   checkIf(env)(job.condition, "jobs.<job_id>.if");
 };
 
+/**
+ * Checks a job's expressions that are evaluated before its steps run, when step outputs are not yet
+ * available.
+ */
 export const checkJobPre =
   (scope: Scope) =>
   (job: Job): void => {
@@ -98,6 +127,10 @@ export const checkJobPre =
     checkIf(env)(snapshotIf(job), "jobs.<job_id>.snapshot.if");
   };
 
+/**
+ * Checks a job's expressions evaluated after its steps, such as environment and outputs, which may
+ * read step results.
+ */
 export const checkJobPost =
   (env: ExprEnv) =>
   (job: Job): void => {

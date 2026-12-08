@@ -2,6 +2,7 @@ import { Array, Cause, Effect, Inspectable, Option, Predicate, Schema, pipe } fr
 
 import { failures, isServerError, responseStatus } from "#/failure.ts";
 
+/** Local alias of the tagged error constructor of Schema. */
 const taggedError = Schema.TaggedError;
 
 class HandlerFailed extends taggedError<HandlerFailed, { readonly brand: unique symbol }>()(
@@ -9,10 +10,16 @@ class HandlerFailed extends taggedError<HandlerFailed, { readonly brand: unique 
   { cause: Schema.Unknown },
 ) {}
 
+/** Fields of an error that are recorded on a span as an exception event. */
 type Exception = Readonly<Pick<Error, "name" | "message" | "stack">>;
 
+/**
+ * Server span opened for each incoming request, so later code can annotate it.
+ * @hime5 workers-otel.span.request-spans
+ */
 export const requestSpans = new WeakMap<Request, Span>();
 
+/** Turns anything thrown into an exception record, keeping the stack when there is one. */
 const exceptionOf = (error: unknown): Exception =>
   pipe(
     Option.liftPredicate(error, Predicate.isError),
@@ -29,6 +36,7 @@ const exceptionOf = (error: unknown): Exception =>
     }),
   );
 
+/** Marks a span as failed with an error and records it as an exception. */
 export const markFailed =
   (error: unknown) =>
   (span: Span): void => {
@@ -38,6 +46,7 @@ export const markFailed =
     span.recordException(exception);
   };
 
+/** Marks a span as failed with the first error of an Effect failure cause, if it has one. */
 export const markCause =
   (cause: Cause.Cause<unknown>) =>
   (span: Span): void => {
@@ -50,6 +59,7 @@ export const markCause =
     }
   };
 
+/** Records an HTTP response status on a span and marks it failed on a server error. */
 export const recordStatus =
   (status: number) =>
   (span: Span): void => {
@@ -60,6 +70,7 @@ export const recordStatus =
     }
   };
 
+/** Records a thrown response as its status and anything else as a failure. */
 const markThrown =
   (thrown: unknown) =>
   (span: Span): void => {
@@ -69,6 +80,9 @@ const markThrown =
     )(span);
   };
 
+/**
+ * Runs a handler and records its result or what it threw on a span before handing the result back.
+ */
 export const traced =
   <Result>(observe: (result: Result) => (span: Span) => void) =>
   (run: () => PromiseLike<Result> | Result) =>

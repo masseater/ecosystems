@@ -14,8 +14,13 @@ import {
 } from "./read-song.test.support.ts";
 import { readSong } from "./read-song.ts";
 
+/**
+ * A conformance case: its description, the fumx text to read, and the expected rendering of each
+ * keys note.
+ */
 type NoteCase = readonly [string, string, readonly string[]];
 
+/** Reads a song with one extra line and keeps only the notes on the keys track. */
 const keysOf = (line: string): Effect.Effect<readonly Note[]> =>
   Effect.map(validSong(withLine(line)), (song) =>
     pipe(
@@ -24,8 +29,14 @@ const keysOf = (line: string): Effect.Effect<readonly Note[]> =>
     ),
   );
 
+/** Renders a note's MIDI number and cent offset so pitch cases compare as text. */
 const pitchOf = (note: Note): string => `${String(note.midi)} ${String(note.cents)}`;
 
+/**
+ * Pitch spellings, from the MIDI range edges to enharmonics, double accidentals and cent offsets,
+ * with the MIDI number each must read as.
+ * @hime5 fumx.test.conformance.pitches
+ */
 const PITCHES: readonly NoteCase[] = [
   ["the lowest MIDI note", "C-1", ["0 0"]],
   ["the highest MIDI note", "G9", ["127 0"]],
@@ -50,8 +61,13 @@ for (const [name, pitch, expected] of PITCHES) {
   );
 }
 
+/** Renders a note's start and length as whole-note fractions so timing cases compare as text. */
 const timingOf = (note: Note): string => `${fractionOf(note.offset)}+${fractionOf(note.length)}`;
 
+/**
+ * Tuplets, nested tuplets, dotted values and chords with the start and length each note must get.
+ * @hime5 fumx.test.conformance.timings
+ */
 const TIMINGS: readonly NoteCase[] = [
   [
     "a triplet of eighths in the time of two",
@@ -84,6 +100,7 @@ for (const [name, line, expected] of TIMINGS) {
   );
 }
 
+/** Renders a note's velocity, gate, release velocity and articulation as one comparable line. */
 const attributesOf = (note: Note): string =>
   Arr.join(
     [
@@ -102,6 +119,11 @@ const attributesOf = (note: Note): string =>
     " ",
   );
 
+/**
+ * Note lines with velocity, gate, release velocity or articulation, and the values each must read
+ * as.
+ * @hime5 fumx.test.conformance.attributes
+ */
 const ATTRIBUTES: readonly NoteCase[] = [
   ["a velocity", "  keys: C4 1/1 vel 0.5", ["vel 0.5 gate 1 off - art -"]],
   ["the loudest velocity", "  keys: C4 1/1 vel 1", ["vel 1 gate 1 off - art -"]],
@@ -118,6 +140,10 @@ for (const [name, line, expected] of ATTRIBUTES) {
   );
 }
 
+/**
+ * Note lines that break a range or bar rule, each of which the reader must report.
+ * @hime5 fumx.test.conformance.problems
+ */
 const PROBLEMS: readonly (readonly [string, string])[] = [
   ["a pitch above the highest MIDI note", "  keys: G#9 1/1"],
   ["a pitch below the lowest MIDI note", "  keys: Cb-1 1/1"],
@@ -140,6 +166,10 @@ for (const [name, line] of PROBLEMS) {
   );
 }
 
+/**
+ * Wraps note lines in a minimal song with one keys instrument and one 4/4 bar, so reported
+ * positions are predictable.
+ */
 const tiny = (body: string): string => `song "t"
 instrument keys sample "keys.flac" root C4
 track keys instrument keys
@@ -148,6 +178,10 @@ ${body}
 }
 `;
 
+/**
+ * Reads a song and lists each issue as its line, column and message, or nothing when the song is
+ * valid.
+ */
 const issuesOf = (text: string): Effect.Effect<readonly string[]> =>
   Effect.map(readSong(filesOf({ [ENTRY]: text })), (source) => {
     if (source.status === "valid") {
@@ -159,6 +193,10 @@ const issuesOf = (text: string): Effect.Effect<readonly string[]> =>
     );
   });
 
+/**
+ * Invalid note lines with the exact line, column and message the reader must report for each.
+ * @hime5 fumx.test.conformance.placed-problems
+ */
 const PLACED_PROBLEMS: readonly (readonly [string, string, readonly string[]])[] = [
   [
     "a velocity above 1 at its value",

@@ -6,6 +6,10 @@ import { quote } from "#/presets/text/index.ts";
 import { isExpressionAssigned } from "#/presets/workflow/index.ts";
 import type { Container, Job, Service } from "#/presets/workflow/index.ts";
 
+/**
+ * Reports a container or service password written as a literal instead of an expression reading a
+ * secret.
+ */
 const checkContainer =
   (fail: Fail) =>
   (place: string, container: Container): void => {
@@ -22,12 +26,17 @@ const checkContainer =
     }
   };
 
+/** Lists the service containers a job declares, empty when it has none. */
 export const servicesOf = (job: Job): readonly Service[] =>
   pipe(
     Option.fromNullishOr(job.services),
     Option.match({ onNone: () => [], onSome: (services) => Rec.values(services.value) }),
   );
 
+/**
+ * Actionlint check that reports container passwords written directly instead of through secrets.
+ * @hime5 fu4.check-credentials.rule
+ */
 export const credentials = workflowRule({
   description: "Reports container passwords written directly instead of through secrets",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-hardcoded-credentials",

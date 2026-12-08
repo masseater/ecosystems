@@ -2,24 +2,34 @@ import { Result, pipe } from "effect";
 import type { Option } from "effect";
 
 import type { TokenKind } from "#/presets/expression/ast.ts";
+import { TOKEN } from "#/presets/expression/ast.ts";
 
 import { advance, isAlnum, isChar, peek, textOf } from "./cursor.ts";
 import type { Cursor, Scan } from "./cursor.ts";
 import { PUNCT, digitsFrom, finished, hexDigitsFrom, optionally, unexpected } from "./lexed.ts";
 import type { Lexed } from "./lexed.ts";
 
+/** Progress of lexing a number: where it ends so far and whether it has become a float. */
 interface Num {
   readonly at: Cursor;
   readonly float: boolean;
 }
 
+/** A lexing step that consumes digits from a position, or fails with a lexing error. */
 type Digits = (at: Cursor) => Result.Result<Cursor, Lexed>;
 
+/**
+ * An optional part of a float, such as the fraction or the exponent: the character that starts it
+ * and how its digits are read.
+ */
 interface FloatPart {
   readonly starts: (char: Option.Option<string>) => boolean;
   readonly digits: (scan: Scan) => Digits;
 }
 
+/**
+ * Lexes an optional float part when its starting character is next, marking the number as a float.
+ */
 const floatPart =
   ({ starts, digits }: FloatPart) =>
   (scan: Scan) =>
@@ -34,6 +44,7 @@ const floatPart =
     );
   };
 
+/** Accepts a single zero, or otherwise digits, since a number may not have leading zeros. */
 const zeroOr =
   (scan: Scan, digits: Digits): Digits =>
   (at) => {
@@ -43,6 +54,7 @@ const zeroOr =
     return digits(at);
   };
 
+/** Reads the digits of an exponent after an optional minus sign. */
 const exponentDigits =
   (scan: Scan): Digits =>
   (signed) => {
@@ -50,16 +62,19 @@ const exponentDigits =
     return zeroOr(scan, digits)(optionally("-")(scan)(signed));
   };
 
+/** Lexes the decimal fraction after a dot. */
 const fraction = floatPart({
   starts: isChar("."),
   digits: digitsFrom("fraction part of float number"),
 });
 
+/** Lexes the exponent after an e or E. */
 const exponent = floatPart({
   starts: (char) => isChar("e")(char) || isChar("E")(char),
   digits: exponentDigits,
 });
 
+/** Rejects a letter or digit right after a number, which would make it an invalid token. */
 const trailing =
   (scan: Scan, what: string) =>
   (at: Cursor): Result.Result<Cursor, Lexed> => {
@@ -75,8 +90,10 @@ const trailing =
     return Result.succeed(at);
   };
 
+/** Reads the digits of a hexadecimal integer. */
 const hexDigits = hexDigitsFrom("hex integer");
 
+/** Lexes a hexadecimal integer after its 0x prefix. */
 const lexHex = (scan: Scan, from: Cursor): Lexed => {
   const digits = pipe(
     zeroOr(scan, hexDigits(scan))(from),
@@ -84,10 +101,11 @@ const lexHex = (scan: Scan, from: Cursor): Lexed => {
   );
   return Result.match(digits, {
     onFailure: (lexed) => lexed,
-    onSuccess: (end) => finished(scan)("INTEGER", end),
+    onSuccess: (end) => finished(scan)(TOKEN.integer, end),
   });
 };
 
+/** Lexes the integer part of a decimal number. */
 const integerOf = (scan: Scan, at: Cursor): Result.Result<Num, Lexed> => {
   const digits = digitsFrom("integer part of number")(scan);
   return pipe(
@@ -96,13 +114,15 @@ const integerOf = (scan: Scan, at: Cursor): Result.Result<Num, Lexed> => {
   );
 };
 
+/** Token kind of a lexed number: float when it had a fraction or exponent, integer otherwise. */
 const kindOf = (num: Num): TokenKind => {
   if (num.float) {
-    return "FLOAT";
+    return TOKEN.float;
   }
-  return "INTEGER";
+  return TOKEN.integer;
 };
 
+/** Lexes a decimal number with its integer, optional fraction and optional exponent. */
 const lexDecimal = (scan: Scan, at: Cursor): Lexed => {
   const number = pipe(
     integerOf(scan, at),
@@ -121,6 +141,10 @@ const lexDecimal = (scan: Scan, at: Cursor): Lexed => {
   });
 };
 
+/**
+ * Lexes a number token in an expression, with an optional minus sign, as a hexadecimal or decimal
+ * number.
+ */
 export const lexNum = (scan: Scan): Lexed => {
   const at = optionally("-")(scan)(scan.start);
   const next = advance(scan.src)(at);

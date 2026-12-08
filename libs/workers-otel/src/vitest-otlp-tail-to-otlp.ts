@@ -11,14 +11,22 @@ import {
   ExportTraceServiceRequestSchema,
 } from "#/otlp-proto/index.ts";
 
-/** @internal */
+/**
+ * Bindings the tail worker reads: the OTLP receiver endpoint and the service name to report.
+ * @internal
+ */
 export interface Env {
   readonly OTEL_EXPORTER_OTLP_ENDPOINT: string;
   readonly OTEL_SERVICE_NAME: string;
 }
 
+/**
+ * Media type OTLP over HTTP expects for binary protobuf payloads.
+ * @hime5 workers-otel.vitest-otlp-tail-to-otlp.protobuf-content-type
+ */
 const PROTOBUF_CONTENT_TYPE = "application/x-protobuf";
 
+/** Encodes an OTLP message as protobuf and sends it to the receiver. */
 const post = <Desc extends DescMessage>(
   url: string,
   schema: Desc,
@@ -30,6 +38,10 @@ const post = <Desc extends DescMessage>(
   );
 };
 
+/**
+ * Sends the spans and logs of one Worker invocation to the receiver's traces and logs paths at
+ * once.
+ */
 const exportInvocation = (
   endpoint: string,
   invocation: Invocation,
@@ -42,8 +54,13 @@ const exportInvocation = (
     { concurrency: "unbounded" },
   );
 
+/**
+ * Effect runtime with the fetch HTTP client that the tail handlers run on.
+ * @hime5 workers-otel.vitest-otlp-tail-to-otlp.runtime
+ */
 const runtime = ManagedRuntime.make(FetchHttpClient.layer);
 
+/** Collects the tail events of one invocation and exports them once its outcome arrives. */
 const tailStream = (onset: TailEvent, env: Env): ((event: TailEvent) => Promise<unknown>) => {
   const events: TailEvent[] = [onset];
   const exportAll = Effect.suspend(() =>
@@ -57,6 +74,11 @@ const tailStream = (onset: TailEvent, env: Env): ((event: TailEvent) => Promise<
   };
 };
 
+/**
+ * Streaming tail Worker module that forwards a tested Worker's telemetry to the test's OTLP
+ * receiver.
+ * @hime5 workers-otel.vitest-otlp-tail-to-otlp.tail-worker
+ */
 const tailWorker = { tailStream };
 
 export default tailWorker;

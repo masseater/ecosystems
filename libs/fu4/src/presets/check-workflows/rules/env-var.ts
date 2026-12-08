@@ -7,8 +7,16 @@ import { quote } from "#/presets/text/index.ts";
 import { containsExpression } from "#/presets/workflow/index.ts";
 import type { Container, Env } from "#/presets/workflow/index.ts";
 
+/**
+ * Characters an environment variable name may not contain: tab, space, ampersand and equals sign.
+ * @hime5 fu4.check-env-var.invalid
+ */
 const INVALID = /[\t &=]/u;
 
+/**
+ * Reports literal environment variable names that contain forbidden characters, skipping
+ * expression-built ones.
+ */
 const checkEnv =
   (fail: Fail) =>
   (env: Env | undefined): void => {
@@ -28,6 +36,7 @@ const checkEnv =
     }
   };
 
+/** Checks the environment variables of a job or service container. */
 const checkContainer =
   (fail: Fail) =>
   (container: Container | undefined): void => {
@@ -36,6 +45,11 @@ const checkContainer =
     }
   };
 
+/**
+ * Actionlint check that reports environment variable names containing ampersands, equals signs or
+ * spaces.
+ * @hime5 fu4.check-env-var.rule
+ */
 export const envVar = workflowRule({
   description: "Reports environment variable names containing '&', '=' or spaces",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-env-var-names",

@@ -14,16 +14,30 @@ import { searchText } from "./search-index.ts";
 import type { SearchEntryData } from "./search-index.ts";
 import { renderShell } from "./shell.ts";
 
+/** Output of rendering pages: the site files and the search entries they add. */
 export interface Built {
   readonly files: readonly SiteFile[];
   readonly entries: readonly SearchEntryData[];
 }
 
+/**
+ * File name each page route is written to, so routes end in a directory.
+ * @hime5 intent-book.render-book.index-file-name
+ */
 const INDEX = "index.html";
+
+/**
+ * How many pages of a book are rendered at once.
+ * @hime5 intent-book.render-book.render-concurrency
+ */
 const RENDER_CONCURRENCY = 8;
 
+/** Output path of the HTML file served for a route. */
 const indexFile = (route: string): string => `${fileOf(route)}${INDEX}`;
 
+/**
+ * Renders one skill or reference page into its HTML file, its raw source copy and its search entry.
+ */
 const renderDocument = Effect.fn("renderDocument")(function* renderDocument(
   context: BookContext,
   document: Document,
@@ -62,6 +76,7 @@ const renderDocument = Effect.fn("renderDocument")(function* renderDocument(
   return built;
 });
 
+/** HTML file of a book's overview page listing its skills. */
 const overviewFile = (context: BookContext): SiteFile => ({
   path: indexFile(routeOf(context.slug, { kind: "overview" })),
   content: renderShell({
@@ -76,6 +91,7 @@ const overviewFile = (context: BookContext): SiteFile => ({
   }),
 });
 
+/** Renders every page of a book and collects their search entries. */
 export const renderBook = Effect.fn("renderBook")(function* renderBook(input: {
   readonly books: readonly Book[];
   readonly book: Book;

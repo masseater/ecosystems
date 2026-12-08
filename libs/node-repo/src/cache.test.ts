@@ -5,6 +5,7 @@ import { expect } from "vite-plus/test";
 import { cacheRootEffect } from "./cache.ts";
 import type { CacheRootError } from "./cache.ts";
 
+/** Resolves the cache folder with only the given environment variables visible. */
 const rootIn = (
   env: Readonly<Record<string, string>>,
   segments: readonly string[],

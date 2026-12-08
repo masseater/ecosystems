@@ -2,6 +2,7 @@ import { Array as Arr, Result, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { Permissions } from "#/presets/audit-workflows/common-model.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, persona, severity } from "#/presets/audit-workflows/finding.ts";
 import {
@@ -14,11 +15,17 @@ import {
 import { jobLocation, jobsOf, workflowLocation } from "#/presets/audit-workflows/workflow.ts";
 import type { Document } from "#/presets/yamlpath/index.ts";
 
+/**
+ * Identifier and summary reported with findings about permission grants that lack an explanatory
+ * comment.
+ * @hime5 fu4.undocumented-permissions.meta
+ */
 const meta = {
   ident: "undocumented-permissions",
   desc: "permissions without explanatory comments",
 } as const;
 
+/** Tells whether a permission entry carries a meaningful comment. */
 const documented =
   (document: Document) =>
   (location: SymbolicLocation): boolean =>
@@ -28,8 +35,16 @@ const documented =
       Result.getOrElse(() => false),
     );
 
+/**
+ * Count of an empty permission map, which needs no comments.
+ * @hime5 fu4.undocumented-permissions.none
+ */
 const NONE = 0;
 
+/**
+ * Reports granted permissions other than read on contents that lack a comment, as one pedantic
+ * finding.
+ */
 const check = (
   document: Document,
   permissions: Permissions,
@@ -53,14 +68,18 @@ const check = (
   return [
     pipe(
       finding(meta),
-      severity("low"),
-      confidence("high"),
-      persona("pedantic"),
+      severity(SEVERITY.low),
+      confidence(SEVERITY.high),
+      persona(PERSONA.pedantic),
       at(...undocumented),
     ),
   ];
 };
 
+/**
+ * Audit that asks for a comment on every permission a workflow or job grants.
+ * @hime5 fu4.undocumented-permissions.audit
+ */
 export const undocumentedPermissions: Audit = {
   ...meta,
   workflow: (workflow) => [

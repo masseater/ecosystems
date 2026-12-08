@@ -15,19 +15,44 @@ import {
 
 import { feedOf, manifest } from "#/publish-updates/manifest.ts";
 
+/**
+ * Folder the release job downloads built installers and their signatures into.
+ * @hime5 desktop-shell.feed.assets-directory
+ */
 const ASSETS = "release-assets";
+
+/**
+ * Manifest file the Tauri updater fetches to learn the newest version.
+ * @hime5 desktop-shell.feed.latest-file
+ */
 const LATEST = "latest.json";
+
+/**
+ * Extension of the signature file that sits beside each signed installer.
+ * @hime5 desktop-shell.feed.signature-extension
+ */
 const SIGNATURE = ".sig";
+
+/**
+ * Offset from which an installer path is cut out of its signature file name.
+ * @hime5 desktop-shell.feed.slice-start
+ */
 const START = 0;
 
+/**
+ * Installer file endings paired with the updater platform each one serves.
+ * @hime5 desktop-shell.feed.targets
+ */
 const TARGETS: readonly (readonly [suffix: string, platform: string])[] = [
   ["_x64-setup.exe", "windows-x86_64"],
   ["_aarch64.app.tar.gz", "darwin-aarch64"],
   ["_amd64.AppImage", "linux-x86_64"],
 ];
 
+/** Download address and signature of one platform's installer in the updater manifest. */
 const Platform = Schema.Struct({ url: Schema.String, signature: Schema.String });
 
+/** Shape of the updater manifest, encoded as the JSON text the Tauri updater reads. */
 const LatestJson = Schema.fromJsonString(
   Schema.Struct({
     version: Schema.String,
@@ -37,7 +62,10 @@ const LatestJson = Schema.fromJsonString(
   }),
 );
 
-/** @internal */
+/**
+ * Finds which updater platform an installer serves from its file ending, if any.
+ * @internal
+ */
 export const platformOf = (file: string): Option.Option<string> =>
   pipe(
     TARGETS,
@@ -45,6 +73,10 @@ export const platformOf = (file: string): Option.Option<string> =>
     Option.map(([, platform]) => platform),
   );
 
+/**
+ * Lists the installers in the release assets that have a signature next to them.
+ * @hime5 desktop-shell.feed.signed-installers
+ */
 const signed = Effect.gen(function* signed() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -56,6 +88,10 @@ const signed = Effect.gen(function* signed() {
   );
 });
 
+/**
+ * Builds the manifest entry of one installer from its signature and download address, when its
+ * platform is known.
+ */
 const entryOf = Effect.fn("updaterFeed.entryOf")(function* entryOf(file: string, download: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -66,6 +102,7 @@ const entryOf = Effect.fn("updaterFeed.entryOf")(function* entryOf(file: string,
   );
 });
 
+/** Builds the updater manifest of a release, failing when no signed installer was found. */
 const latestFor = Effect.fn("updaterFeed.latestFor")(function* latestFor(
   tag: string,
   version: string,
@@ -89,6 +126,9 @@ const latestFor = Effect.fn("updaterFeed.latestFor")(function* latestFor(
   });
 });
 
+/**
+ * Creates the app's fixed feed release on first use so the updater always has one address to poll.
+ */
 const ensureFeed = Effect.fn("updaterFeed.ensureFeed")(function* ensureFeed(
   feed: string,
   title: string,
@@ -118,6 +158,7 @@ const ensureFeed = Effect.fn("updaterFeed.ensureFeed")(function* ensureFeed(
   });
 });
 
+/** Writes the updater manifest of a release into the assets folder and returns its path. */
 const writeLatest = Effect.fn("updaterFeed.writeLatest")(function* writeLatest(
   tag: string,
   version: string,
@@ -130,7 +171,12 @@ const writeLatest = Effect.fn("updaterFeed.writeLatest")(function* writeLatest(
   return file;
 });
 
-/** @internal */
+/**
+ * Release step that publishes the new updater manifest to the app's feed release, replacing the
+ * previous one.
+ * @internal
+ * @hime5 desktop-shell.feed.updater-feed
+ */
 export const updaterFeed = Effect.gen(function* updaterFeed() {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const tag = yield* Config.String("RELEASE_TAG");

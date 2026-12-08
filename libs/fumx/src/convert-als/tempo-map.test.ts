@@ -8,13 +8,29 @@ import type { LiveSet } from "./live-set.ts";
 import { secondsAt } from "./tempo-map.test.support.ts";
 import { locatorsOf, tempoEnvelopeOf, tempoPointsOf, tempoSegmentsOf } from "./tempo-map.ts";
 
+/**
+ * Decimal places to which tempo values and marker times must match the dawtool fixture
+ * expectations.
+ * @hime5 fumx.test.tempo-map.digits
+ */
 const DIGITS = 5;
 
+/**
+ * Node file system and path services the fixture Live Sets are read through.
+ * @hime5 fumx.test.tempo-map.files
+ */
 const files = Layer.mergeAll(NodeFileSystem.layer, NodePath.layer);
 
+/** A beat and BPM pair from the dawtool fixture list's expected tempo envelope. */
 const TempoPointSchema = Schema.Tuple([Schema.Finite, Schema.Finite]);
+
+/** A seconds and name pair from the dawtool fixture list's expected locators. */
 const MarkerSchema = Schema.Tuple([Schema.Finite, Schema.String]);
 
+/**
+ * One entry of the dawtool fixture list: the Live Set file, whether it should be rejected, and the
+ * tempo and markers expected from it.
+ */
 const CaseSchema = Schema.Struct({
   name: Schema.String,
   file: Schema.String,
@@ -24,15 +40,23 @@ const CaseSchema = Schema.Struct({
   markers: MarkerSchema.pipe(Schema.Array, Schema.NullOr),
 });
 
+/** One dawtool fixture entry after decoding. */
 type Case = typeof CaseSchema.Type;
 
+/** Checks that the imported fixture JSON matches the expected list shape. */
 const isCases = Schema.is(Schema.Array(CaseSchema));
 
+/**
+ * Fixture entries narrowed to their checked shape, or none when the JSON does not match, so every
+ * case becomes a test.
+ * @hime5 fumx.test.tempo-map.typed-cases
+ */
 const typedCases: readonly Case[] = pipe(
   Option.liftPredicate(cases, isCases),
   Option.getOrElse((): readonly Case[] => []),
 );
 
+/** Reads a dawtool fixture Live Set from disk as raw bytes. */
 const bytesOf = Effect.fn("bytesOf")(function* bytesOf(file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -40,6 +64,7 @@ const bytesOf = Effect.fn("bytesOf")(function* bytesOf(file: string) {
   return yield* fileSystem.readFile(fixture);
 });
 
+/** Asserts that a Live Set's tempo envelope has the fixture's beats and BPM values. */
 const expectTempo = (liveSet: LiveSet, tempo: Case["tempo"]): void => {
   for (const expected of Option.toArray(Option.fromNullishOr(tempo))) {
     const envelope = tempoEnvelopeOf(liveSet);
@@ -62,6 +87,10 @@ const expectTempo = (liveSet: LiveSet, tempo: Case["tempo"]): void => {
   }
 };
 
+/**
+ * Asserts that a Live Set's locators carry the fixture's names and, for theoretical cases, fall at
+ * the fixture's seconds.
+ */
 const expectMarkers = (liveSet: LiveSet, test: Case): void => {
   for (const expected of Option.toArray(Option.fromNullishOr(test.markers))) {
     const locators = locatorsOf(liveSet);
@@ -87,13 +116,53 @@ const expectMarkers = (liveSet: LiveSet, test: Case): void => {
   }
 };
 
+/**
+ * Count of alternating tempo points that segment building must handle within the time limit.
+ * @hime5 fumx.test.tempo-map.many-points
+ */
 const MANY_POINTS = 50_000;
+
+/**
+ * Slower tempo used in segment tests, both for flat runs and for alternation.
+ * @hime5 fumx.test.tempo-map.low-bpm
+ */
 const LOW_BPM = 100;
+
+/**
+ * Faster tempo that alternates with the slower one so no segment repeats its predecessor.
+ * @hime5 fumx.test.tempo-map.high-bpm
+ */
 const HIGH_BPM = 120;
+
+/**
+ * Milliseconds within which tens of thousands of tempo points must turn into segments, guarding
+ * against quadratic work.
+ * @hime5 fumx.test.tempo-map.time-limit-ms
+ */
 const TIME_LIMIT_MS = 2000;
+
+/**
+ * Modulus that switches the large test's tempo between slow and fast on every other beat.
+ * @hime5 fumx.test.tempo-map.alternate
+ */
 const ALTERNATE = 2;
+
+/**
+ * Beat at which the test envelopes start.
+ * @hime5 fumx.test.tempo-map.first-beat
+ */
 const FIRST_BEAT = 0;
+
+/**
+ * Beat one bar of four in, where the test envelopes place their second point.
+ * @hime5 fumx.test.tempo-map.second-beat
+ */
 const SECOND_BEAT = 4;
+
+/**
+ * Beat two bars of four in, where the test envelopes place their third point.
+ * @hime5 fumx.test.tempo-map.third-beat
+ */
 const THIRD_BEAT = 8;
 
 layer(files)("dawtool Live Sets", (it) => {

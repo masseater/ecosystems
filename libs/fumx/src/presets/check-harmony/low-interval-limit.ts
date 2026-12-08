@@ -6,6 +6,10 @@ import { nameOf } from "#/presets/pitch.ts";
 import { isPitched, overlappingPairs, reporterOf } from "#/presets/voices.ts";
 import type { Pair, Reporter } from "#/presets/voices.ts";
 
+/**
+ * Lowest MIDI pitch each interval in semitones may sit at before it sounds muddy.
+ * @hime5 fumx.low-interval-limit.limits
+ */
 const LIMITS: Readonly<Record<string, number>> = {
   "1": 52,
   "2": 51,
@@ -22,6 +26,7 @@ const LIMITS: Readonly<Record<string, number>> = {
   "14": 39,
 };
 
+/** Reports two overlapping notes whose interval sits below its low limit. */
 const checkPair =
   (report: Reporter) =>
   (pair: Pair): void => {
@@ -41,6 +46,10 @@ const checkPair =
     }
   };
 
+/**
+ * Song rule that flags close intervals placed low enough to turn muddy.
+ * @hime5 fumx.low-interval-limit.rule
+ */
 export const lowIntervalLimit: Rule = defineRule({
   meta: { description: "Close intervals stay above the pitch where they turn muddy" },
   check: (context) => {

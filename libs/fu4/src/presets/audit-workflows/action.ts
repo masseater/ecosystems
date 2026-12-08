@@ -11,15 +11,19 @@ import { keepsRunning } from "./conditions.ts";
 import { envIsStatic } from "./expressions.ts";
 import { annotated, rootLocation, withKeys } from "./location.ts";
 
+/** Root of an action file, where findings in it are anchored. */
 export const actionLocation = (_action: ActionInput): SymbolicLocation =>
   rootLocation("this action");
 
+/** Points at the runs section of a Docker action. */
 export const dockerLocation = (action: ActionInput): SymbolicLocation =>
   withKeys("runs")(annotated("this Docker action")(actionLocation(action)));
 
+/** Points at one step of a composite action. */
 const compositeLocation = (action: ActionInput, index: number): SymbolicLocation =>
   withKeys("runs", "steps", index)(annotated("this step")(actionLocation(action)));
 
+/** Reduces a composite step body to the uses or run fields every audit reads. */
 const bodyOf = (model: ActionStepModel): StepBodyCommon => {
   if (model.body.type === "uses") {
     return model.body;
@@ -27,6 +31,10 @@ const bodyOf = (model: ActionStepModel): StepBodyCommon => {
   return { type: "run", run: model.body.run };
 };
 
+/**
+ * Narrows a composite step location to its name, or its id, so a finding underlines something
+ * short.
+ */
 const gripOf = (location: SymbolicLocation, model: ActionStepModel): SymbolicLocation => {
   if (Option.isSome(model.name)) {
     return withKeys("name")(location);
@@ -37,6 +45,7 @@ const gripOf = (location: SymbolicLocation, model: ActionStepModel): SymbolicLoc
   return location;
 };
 
+/** Shell a composite run step declares as a literal, with where it is written. */
 const shellOf = (
   location: SymbolicLocation,
   model: ActionStepModel,
@@ -50,6 +59,7 @@ const shellOf = (
   ] as const);
 };
 
+/** Presents a composite action step in the shape the audits share with workflow steps. */
 const compositeView = (action: ActionInput, model: ActionStepModel, index: number): StepView => {
   const location = compositeLocation(action, index);
   return {
@@ -75,6 +85,7 @@ const compositeView = (action: ActionInput, model: ActionStepModel, index: numbe
   };
 };
 
+/** Lists the runnable steps of a composite action, or nothing for other kinds of action. */
 export const compositeSteps = (action: ActionInput): Option.Option<readonly StepView[]> => {
   const { runs } = action.model;
   if (runs.type !== "composite") {
@@ -93,6 +104,7 @@ export const compositeSteps = (action: ActionInput): Option.Option<readonly Step
   );
 };
 
+/** Lists the if conditions of a composite action's steps with where each is written. */
 export const actionConditions = (
   action: ActionInput,
 ): readonly (readonly [If, SymbolicLocation])[] =>

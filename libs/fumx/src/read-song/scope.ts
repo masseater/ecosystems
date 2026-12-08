@@ -14,17 +14,21 @@ import type { Import } from "#generated/langium/ast.ts";
 
 import type { From } from "./problem.ts";
 
+/** Resolves the path in an import statement against the folder of the file that contains it. */
 export const importedUriOf: From<Import, URI> = (node) =>
   UriUtils.resolvePath(UriUtils.dirname(AstUtils.getDocument(node).uri), node.path);
 
+/** Identifies a name within one file, so imported names can be matched against index entries. */
 const keyOf: From<URI, From<string, string>> = (uri) => (name) => `${uri.toString()}#${name}`;
 
+/** Names an import statement makes visible, each tied to the file it comes from. */
 const keysOf: From<Import, readonly string[]> = (node) =>
   pipe(
     node.symbols,
     Arr.map((symbol) => keyOf(importedUriOf(node))(symbol.target.$refText)),
   );
 
+/** Every name a document makes visible from other files through its imports. */
 const visibleOf: From<LangiumDocument, ReadonlySet<string>> = (document) => {
   const root = document.parseResult.value;
   if (!isSong(root)) {
@@ -38,6 +42,7 @@ const visibleOf: From<LangiumDocument, ReadonlySet<string>> = (document) => {
   );
 };
 
+/** Wraps a scope so that only the elements a predicate accepts can be resolved. */
 const narrowed: From<From<AstNodeDescription, boolean>, From<Scope, Scope>> =
   (keep) => (scope) => ({
     getElement: (name) =>
@@ -49,6 +54,10 @@ const narrowed: From<From<AstNodeDescription, boolean>, From<Scope, Scope>> =
     getAllElements: () => scope.getAllElements().filter((description) => keep(description)),
   });
 
+/**
+ * Langium scope provider that lets a reference resolve only to names in its own file or names that
+ * file explicitly imports.
+ */
 export const scopeProviderOf: From<LangiumCoreServices, ScopeProvider> = (services) => {
   const base = new DefaultScopeProvider(services);
   const { IndexManager } = services.shared.workspace;

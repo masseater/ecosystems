@@ -9,6 +9,7 @@ export {
 } from "./package-json.ts";
 export type { PackageJson, VersionedPackageJson } from "./package-json.ts";
 export {
+  DEPENDENCY_SECTION,
   DEPENDENCY_SECTIONS,
   RUNTIME_SECTIONS,
   namesIn,

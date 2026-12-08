@@ -6,8 +6,10 @@ import { TableHead } from "#/ui/table/table-head.tsx";
 import { TableHeader } from "#/ui/table/table-header.tsx";
 import { TableRow } from "#/ui/table/table-row.tsx";
 
+/** One column's label, optional React key and optional classes. */
 export type ColumnHeading = Readonly<{ key?: string; label: string; className?: string }>;
 
+/** Header row built from a list of column labels, each marked as a column header. */
 export const ColumnHeadings = ({
   columns,
   variant,

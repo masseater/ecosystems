@@ -1,13 +1,19 @@
 import { Option, pipe } from "effect";
 
+import { YAML_KIND } from "#/config/index.ts";
 import type { YamlNode } from "#/config/index.ts";
 import { EMPTY_RUNS } from "#/presets/action/types.ts";
 import type { ActionRuns, Branding } from "#/presets/action/types.ts";
 import { decodeString, isPresent, valueAt } from "#/presets/yaml/index.ts";
 import type { Sink } from "#/presets/yaml/index.ts";
 
+/**
+ * Go type name of a generic list, which actionlint names when a runs key should be a sequence.
+ * @hime5 fu4.decode-runs.any-list-type
+ */
 const ANY_LIST = "[]interface {}";
 
+/** Reads a string under a key of a mapping, giving an empty string when the key is absent. */
 const stringAt =
   (sink: Sink, node: YamlNode) =>
   (key: string): string =>
@@ -17,13 +23,15 @@ const stringAt =
       Option.getOrElse(() => ""),
     );
 
+/** Counts the steps of a composite action, when its runs section has a steps sequence. */
 const stepsOf = (sink: Sink, node: YamlNode): Option.Option<number> =>
   pipe(
     valueAt("steps")(node),
-    Option.filter((steps) => isPresent(sink)(steps, "sequence", ANY_LIST)),
+    Option.filter((steps) => isPresent(sink)(steps, YAML_KIND.sequence, ANY_LIST)),
     Option.map((steps) => steps.children.length),
   );
 
+/** Tells whether the runs section sets args or env with the shape each must have. */
 const presentAt = (sink: Sink, node: YamlNode, key: "args" | "env"): boolean => {
   const expected = {
     args: ["sequence", ANY_LIST],
@@ -33,10 +41,14 @@ const presentAt = (sink: Sink, node: YamlNode, key: "args" | "env"): boolean => 
   return Option.exists(valueAt(key)(node), (value) => isPresent(sink)(value, kind, target));
 };
 
+/**
+ * Decodes the runs section of action.yml, which says how the action executes, into the fields the
+ * checks look at.
+ */
 export const decodeRuns =
   (sink: Sink) =>
   (node: YamlNode): ActionRuns => {
-    if (!isPresent(sink)(node, "mapping", "actionlint.ActionMetadataRuns")) {
+    if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ActionMetadataRuns")) {
       return EMPTY_RUNS;
     }
     const text = stringAt(sink, node);
@@ -57,10 +69,11 @@ export const decodeRuns =
     };
   };
 
+/** Decodes the branding section of action.yml into its icon and color. */
 export const decodeBranding =
   (sink: Sink) =>
   (node: YamlNode): Branding => {
-    if (!isPresent(sink)(node, "mapping", "actionlint.ActionMetadataBranding")) {
+    if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ActionMetadataBranding")) {
       return { icon: "", color: "" };
     }
     const text = stringAt(sink, node);

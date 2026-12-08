@@ -2,21 +2,36 @@ import { expect, test } from "vite-plus/test";
 
 import { NO_DURATIONS, chosenKey, firstAttemptPath } from "./durations.ts";
 
+/**
+ * Ref of the default branch that durations caches are saved on.
+ * @hime5 ecosystems.test.durations.main
+ */
 const MAIN = "refs/heads/main";
+
+/**
+ * Start time of the workflow attempt that caches saved later must not be read from.
+ * @hime5 ecosystems.test.durations.started-at
+ */
 const STARTED_AT = Date.parse("2026-11-27T08:44:43Z");
 
+/** Cache entry as the GitHub API lists it, with key, ref and creation time. */
 interface Listed {
   readonly key: string;
   readonly ref: string;
   readonly created_at: string;
 }
 
+/** Builds a listed cache entry. */
 const cache = (key: string, ref: string, createdAt: string): Listed => ({
   key,
   ref,
   created_at: createdAt,
 });
 
+/**
+ * Refs the run may restore caches from.
+ * @hime5 ecosystems.test.durations.refs
+ */
 const refs = new Set([MAIN]);
 
 test("skips durations saved after the attempt started, so shards that start later read the same ones", () => {

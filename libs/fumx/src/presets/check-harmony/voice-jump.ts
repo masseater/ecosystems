@@ -9,17 +9,43 @@ import { numberOption } from "#/presets/options.ts";
 import { hasRole, neighborsOf, onsetsOf, reporterOf, tracksOf } from "#/presets/voices.ts";
 import type { Onset, Reporter } from "#/presets/voices.ts";
 
+/**
+ * Default largest step in semitones a chord voice may move to the next chord.
+ * @hime5 fumx.voice-jump.major-third
+ */
 const MAJOR_THIRD = 4;
+
+/**
+ * Fewest distinct pitches an onset needs to be treated as a chord whose voice leading is checked.
+ * @hime5 fumx.voice-jump.min-voices
+ */
 const MIN_VOICES = 3;
+
+/**
+ * Length in whole notes within which two chords are close enough for their voice leading to matter.
+ * @hime5 fumx.voice-jump.nearby-wholes
+ */
 const NEARBY_WHOLES = 1.5;
+
+/**
+ * Distance in ticks between chord onsets within which voice leading is checked.
+ * @hime5 fumx.voice-jump.nearby
+ */
 const NEARBY = NEARBY_WHOLES * TICKS_PER_WHOLE;
+
+/** Reads the largest allowed voice movement in semitones from the rule's options. */
 const maxMove = numberOption({ key: "max", fallback: MAJOR_THIRD });
 
+/**
+ * Notes struck together on one accompaniment track, with the first note for reporting and the
+ * distinct pitches.
+ */
 interface Chord {
   readonly first: Sounding;
   readonly pitches: readonly number[];
 }
 
+/** Builds a chord from the notes starting at one onset. */
 const chordOf = (onset: Onset): Chord => ({
   first: Arr.headNonEmpty(onset),
   pitches: pipe(
@@ -29,22 +55,27 @@ const chordOf = (onset: Onset): Chord => ({
   ),
 });
 
+/** Converts a note name into its MIDI pitch, if tonal can read it. */
 const midiOf = (note: string): Option.Option<number> => Option.fromNullishOr(Note.midi(note));
 
+/** Measures in semitones how far one voice moves between two note names. */
 const sizeOf = ([from, to]: readonly [string, string]): Option.Option<number> =>
   Option.map(Option.all([midiOf(from), midiOf(to)]), ([start, end]) => Math.abs(end - start));
 
+/** Spells each pitch of a chord as a note name for tonal's voice leading. */
 const namesOf = (chord: Chord): string[] =>
   pipe(
     chord.pitches,
     Arr.map((midi) => Note.fromMidi(midi)),
   );
 
+/** Sizes of each voice movement in the smoothest leading from one chord to the next. */
 const movesOf = (previous: Chord, next: Chord): readonly number[] => {
   const { moves } = VoiceLeading.get(namesOf(previous), namesOf(next));
   return pipe(moves, Arr.map(sizeOf), Arr.getSomes);
 };
 
+/** Reports a chord change close in time where some voices leap farther than the allowed step. */
 const checkChange =
   (report: Reporter, max: number) =>
   ([previous, next]: readonly [Chord, Chord]): void => {
@@ -62,6 +93,7 @@ const checkChange =
     }
   };
 
+/** Groups an accompaniment track into chords with enough voices to judge their leading. */
 const chordsOf = (track: readonly Sounding[]): readonly Chord[] =>
   pipe(
     onsetsOf(track),
@@ -69,6 +101,11 @@ const chordsOf = (track: readonly Sounding[]): readonly Chord[] =>
     Arr.filter((chord) => chord.pitches.length >= MIN_VOICES),
   );
 
+/**
+ * Lint rule that flags accompaniment voices leaping instead of moving to the nearest note of the
+ * next chord.
+ * @hime5 fumx.voice-jump.rule
+ */
 export const voiceJump: Rule = defineRule({
   meta: { description: "Chord voices move to the nearest note of the next chord" },
   check: (context) => {

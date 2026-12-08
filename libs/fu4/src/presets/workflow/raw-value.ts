@@ -8,6 +8,9 @@ import { parseMapping } from "./mapping.ts";
 import type { Entry } from "./mapping.ts";
 import type { Sink } from "./sink.ts";
 
+/**
+ * Collects the mapping entries a parser accepts into a record keyed by entry id and sorted by key.
+ */
 export const rawEntries =
   <Value>(parse: (entry: Entry) => Option.Option<Value>) =>
   (entries: readonly Entry[]): Readonly<Record<string, Value>> =>
@@ -24,8 +27,13 @@ export const rawEntries =
       ),
     );
 
+/**
+ * A parser that reads a YAML node into an untyped matrix value, or nothing when the node cannot be
+ * read.
+ */
 type Parse = (node: YamlNode) => Option.Option<RawValue>;
 
+/** Reads a YAML sequence in a matrix row into an array value of the elements that parse. */
 const rawArray = (node: YamlNode, parse: Parse): RawValue => ({
   line: node.line,
   column: node.column,
@@ -36,6 +44,10 @@ const rawArray = (node: YamlNode, parse: Parse): RawValue => ({
   ),
 });
 
+/**
+ * Reads a YAML mapping in a matrix row into an object value, with keys compared case-insensitively
+ * and an empty mapping allowed.
+ */
 const rawObject = (sink: Sink, node: YamlNode, parse: Parse): RawValue => {
   const entries = parseMapping(sink)({
     place: "matrix row value",
@@ -51,6 +63,10 @@ const rawObject = (sink: Sink, node: YamlNode, parse: Parse): RawValue => {
   };
 };
 
+/**
+ * Reads a matrix row value of any shape into an untyped value that keeps its position, reporting
+ * nodes of an unexpected kind.
+ */
 export const parseRawValue =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<RawValue> => {

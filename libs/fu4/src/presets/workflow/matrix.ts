@@ -12,6 +12,7 @@ import { combinations, row } from "./matrix-values.ts";
 import { parseExpression } from "./scalar.ts";
 import type { Sink } from "./sink.ts";
 
+/** Adds a matrix key other than include or exclude as a row of values. */
 const addRow =
   (sink: Sink): Handler<Matrix> =>
   (state, entry) =>
@@ -20,8 +21,13 @@ const addRow =
       onSome: (value): Matrix => ({ ...state, rows: { ...state.rows, [entry.id]: value } }),
     });
 
+/** Matrix with no rows, placed at a position. */
 const emptyMatrix = (at: Position): Matrix => ({ rows: {}, line: at.line, column: at.column });
 
+/**
+ * Reads a job strategy matrix, either as one expression or as rows with include and exclude
+ * combinations.
+ */
 export const parseMatrix =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Matrix => {

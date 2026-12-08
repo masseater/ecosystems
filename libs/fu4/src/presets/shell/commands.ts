@@ -7,16 +7,32 @@ import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 import { firstNamed } from "./node.ts";
 
+/**
+ * Count of exactly one argument, also the shortest command name that may end with a dot.
+ * @hime5 fu4.shell-commands.single
+ */
 const SINGLE = 1;
+
+/**
+ * Number of quote characters around a quoted substitution.
+ * @hime5 fu4.shell-commands.quotes
+ */
 const QUOTES = 2;
+
+/**
+ * Commands that take a bare equals sign as a comparison operator, not as a misspaced assignment.
+ * @hime5 fu4.shell-commands.comparisons
+ */
 const COMPARISONS = new Set(["test", "expr"]);
 
+/** A simple command split into its node, name and arguments. */
 interface Command {
   readonly node: SyntaxNode;
   readonly name: Option.Option<SyntaxNode>;
   readonly arguments: readonly SyntaxNode[];
 }
 
+/** Source text of a command's name. */
 const nameText = (command: Command): string =>
   pipe(
     command.name,
@@ -24,12 +40,14 @@ const nameText = (command: Command): string =>
     Option.getOrElse(() => ""),
   );
 
+/** Argument of a command given exactly one. */
 const onlyArgument = (command: Command): Option.Option<SyntaxNode> =>
   pipe(
     Arr.head(command.arguments),
     Option.filter(() => command.arguments.length === SINGLE),
   );
 
+/** Reports a command name ending with a dot, as SC2288 does. */
 const checkTrailingDot = (state: State, command: Command): void => {
   const name = nameText(command);
   const dotted = pipe(
@@ -42,6 +60,7 @@ const checkTrailingDot = (state: State, command: Command): void => {
   }
 };
 
+/** Reports an assignment written with spaces around the equals sign, as SC2283 does. */
 const checkSpacedAssignment = (state: State, command: Command): void => {
   const first = pipe(
     Arr.head(command.arguments),
@@ -53,6 +72,7 @@ const checkSpacedAssignment = (state: State, command: Command): void => {
   }
 };
 
+/** Tells whether a string holds only a command substitution. */
 const isQuotedSubstitution = (node: SyntaxNode): boolean =>
   node.type === "string" &&
   node.namedChildren.length === SINGLE &&
@@ -62,6 +82,7 @@ const isQuotedSubstitution = (node: SyntaxNode): boolean =>
       child.type === "command_substitution" && node.text.length === child.text.length + QUOTES,
   );
 
+/** Reports echo of a lone command substitution, as SC2005 does. */
 const checkUselessEcho = (state: State, command: Command): void => {
   const only = pipe(
     onlyArgument(command),
@@ -73,6 +94,7 @@ const checkUselessEcho = (state: State, command: Command): void => {
   }
 };
 
+/** Runs every per-command check on a simple command. */
 export const checkCommand =
   (state: State) =>
   (node: SyntaxNode): void => {

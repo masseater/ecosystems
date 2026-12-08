@@ -7,6 +7,7 @@ import { SITE_NAMES } from "#/config/index.ts";
 import type { Media } from "#/media-notes/index.ts";
 import { pageOf } from "#/media/media.ts";
 
+/** Icon link to the media's original page, shown only when it has one. */
 const PageLink = ({ media }: Readonly<{ media: Media }>): ReactNode =>
   Option.match(pageOf(media.source), {
     onNone: () => false,
@@ -23,6 +24,7 @@ const PageLink = ({ media }: Readonly<{ media: Media }>): ReactNode =>
     ),
   });
 
+/** Header with the media's site, title, artist, length and a link to its page. */
 export const MediaMeta = ({
   media,
   duration,

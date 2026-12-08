@@ -24,8 +24,13 @@ import {
 } from "./decode.ts";
 import type { Decoder } from "./decode.ts";
 
+/** Literal empty environment used when a step gives no with block. */
 const emptyEnv = (): LoE<ReadonlyMap<string, EnvValue>> => ({ type: "literal", value: new Map() });
 
+/**
+ * Validates one entry of an action's inputs: its description, whether it is required and its
+ * default.
+ */
 const input = struct((fields) =>
   Result.all([
     optional("description")(anyScalar)(fields),
@@ -34,10 +39,12 @@ const input = struct((fields) =>
   ]),
 );
 
+/** Validates one entry of an action's outputs: its description and value. */
 const output = struct((fields) =>
   Result.all([optional("description")(anyScalar)(fields), optional("value")(anyScalar)(fields)]),
 );
 
+/** Reads a composite action step that calls another action, with its with arguments. */
 const usesBody: Decoder<ActionStepModel["body"]> = struct((fields) =>
   Result.gen(function* decode() {
     const uses = yield* required("uses")(stepUses)(fields);
@@ -46,6 +53,7 @@ const usesBody: Decoder<ActionStepModel["body"]> = struct((fields) =>
   }),
 );
 
+/** Reads a composite action step that runs a shell command, which must name its shell. */
 const runBody: Decoder<ActionStepModel["body"]> = struct((fields) =>
   Result.gen(function* decode() {
     const run = yield* required("run")(string)(fields);
@@ -60,6 +68,7 @@ const runBody: Decoder<ActionStepModel["body"]> = struct((fields) =>
   }),
 );
 
+/** Reads one step of a composite action, either calling an action or running a command. */
 const step: Decoder<ActionStepModel> = struct((fields) =>
   Result.gen(function* decode() {
     const head = yield* stepHead(fields);
@@ -72,8 +81,12 @@ const step: Decoder<ActionStepModel> = struct((fields) =>
   }),
 );
 
+/** Reads a docker reference given as a string into an image description. */
 const dockerUses = map(string)(parseDocker);
 
+/**
+ * Reads the image of a Docker container action, either the local Dockerfile or a docker reference.
+ */
 const dockerImage: Decoder<DockerImage> = untagged<DockerImage>(
   (node) =>
     Result.liftPredicate(
@@ -84,6 +97,7 @@ const dockerImage: Decoder<DockerImage> = untagged<DockerImage>(
   map(loe(dockerUses))((image): DockerImage => ({ type: "image", image })),
 );
 
+/** Reads how an action runs: as JavaScript, as composite steps or in a Docker container. */
 const runs: Decoder<Runs> = untagged<Runs>(
   struct((fields) =>
     Result.gen(function* decode() {
@@ -118,6 +132,7 @@ const runs: Decoder<Runs> = untagged<Runs>(
   ),
 );
 
+/** Reads an action metadata file into the model the workflow audit checks. */
 export const decodeAction: Decoder<ActionModel> = struct((fields) =>
   Result.gen(function* decode() {
     const name = yield* optional("name")(anyScalar)(fields);

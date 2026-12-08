@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { receiverEnvironment } from "./environment.ts";
 
+/** Environment rewrite that points OTLP export at a local test receiver. */
 const toReceiver = receiverEnvironment({
   httpEndpoint: "http://127.0.0.1:1",
   grpcEndpoint: "http://127.0.0.1:2",

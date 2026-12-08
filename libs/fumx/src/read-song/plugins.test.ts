@@ -5,6 +5,11 @@ import type { Song } from "#/song/index.ts";
 
 import { ENTRY, filesOf, messagesOf, songIn, validSong } from "./read-song.test.support.ts";
 
+/**
+ * Plugin declarations with typed parameters and defaults that every song in the plugin tests starts
+ * from.
+ * @hime5 fumx.test.plugins.declarations
+ */
 const PLUGINS = `plugin ott from "./plugins/ott.ts" {
   depth: percent = 50%
   time: time = 10ms
@@ -16,6 +21,10 @@ plugin surge from "./plugins/surge.ts" {
 }
 `;
 
+/**
+ * Writes a song that declares the test plugins, uses one as an instrument and one as an effect,
+ * with extra lines inserted.
+ */
 const songWith = (body: string): string => `song "plugins"
 ${PLUGINS}
 instrument lead plugin surge patch "Pluck" cutoff 1200Hz
@@ -26,6 +35,7 @@ bar meter 4/4 tempo 120bpm {
 }
 `;
 
+/** Picks the effects that come from declared plugins out of every track of a song. */
 const trackFx = (song: Song): readonly unknown[] =>
   pipe(
     song.tracks,

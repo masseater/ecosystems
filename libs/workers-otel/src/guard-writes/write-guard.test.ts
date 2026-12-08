@@ -4,18 +4,43 @@ import { expect, test } from "vite-plus/test";
 
 import { writesFromAnotherSite, writesWithoutJson } from "./write-guard.ts";
 
+/**
+ * Origin the guarded app serves, from which writes are allowed.
+ * @hime5 workers-otel.test.write-guard.site
+ */
 const SITE = "https://site.example";
 
+/**
+ * Foreign origin whose writes must be refused.
+ * @hime5 workers-otel.test.write-guard.other-site
+ */
 const OTHER_SITE = "https://evil.example";
 
+/**
+ * Read-only HTTP methods that are never blocked.
+ * @hime5 workers-otel.test.write-guard.safe-methods
+ */
 const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 
+/**
+ * State-changing HTTP methods subject to the cross-site and JSON checks.
+ * @hime5 workers-otel.test.write-guard.write-methods
+ */
 const WRITE_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
 
+/**
+ * Fixed seed so the property test over arbitrary header values is reproducible.
+ * @hime5 workers-otel.test.write-guard.fuzz-seed
+ */
 const FUZZ_SEED = 20_261_129;
 
+/**
+ * Number of generated header combinations the property test tries.
+ * @hime5 workers-otel.test.write-guard.fuzz-runs
+ */
 const FUZZ_RUNS = 300;
 
+/** Builds a request to the app's API with a method and headers. */
 const requestOf = (method: string, headers: Readonly<Record<string, string>> = {}): Request =>
   new Request(`${SITE}/api`, { method, headers });
 
@@ -72,6 +97,7 @@ test.each(SAFE_METHODS)("%s は本体が無くても止めない", (method) => {
   expect(writesWithoutJson(requestOf(method))).toBe(false);
 });
 
+/** Generator of printable ASCII strings usable as Origin and Content-Type values. */
 const HeaderValues = Schema.String.check(Schema.isPattern(/^[!-~]*$/u));
 
 it.prop(

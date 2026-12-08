@@ -6,9 +6,19 @@ import { quote } from "#/presets/text/index.ts";
 import type { ScheduleEvent } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/**
+ * Shortest interval GitHub allows between scheduled runs, in seconds.
+ * @hime5 fu4.schedule.min-interval
+ */
 const MIN_INTERVAL = 300;
+
+/**
+ * Lowercase zone names that Intl accepts but GitHub rejects as a schedule timezone.
+ * @hime5 fu4.schedule.reserved-zones
+ */
 const RESERVED = new Set(["utc", "local"]);
 
+/** Reports a cron expression that does not parse or fires more often than every five minutes. */
 const checkCron =
   (fail: Fail) =>
   (spec: Text): void => {
@@ -29,12 +39,15 @@ const checkCron =
     }
   };
 
+/** Tells whether the runtime recognizes a timezone name. */
 const isKnownZone = (name: string): boolean =>
   Result.isSuccess(Result.try(() => new Intl.DateTimeFormat("en", { timeZone: name })));
 
+/** Tells whether a schedule timezone is a non-empty IANA name GitHub accepts. */
 const isValidZone = (name: string): boolean =>
   Str.isNonEmpty(name) && !RESERVED.has(Str.toLowerCase(name)) && isKnownZone(name);
 
+/** Reports a schedule timezone that is not a valid IANA name. */
 const checkTimezone =
   (fail: Fail) =>
   (timezone: Text): void => {
@@ -46,6 +59,7 @@ const checkTimezone =
     }
   };
 
+/** Checks every cron expression and timezone of a schedule event. */
 export const checkSchedule =
   (fail: Fail) =>
   (event: ScheduleEvent): void => {

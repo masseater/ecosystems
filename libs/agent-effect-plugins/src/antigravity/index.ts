@@ -1,4 +1,4 @@
-export { AntigravityHooksFileSchema, TOOL_EVENTS } from "./hooks-file.ts";
+export { AntigravityHooksFileSchema, FLAT_EVENT, TOOL_EVENT, TOOL_EVENTS } from "./hooks-file.ts";
 export type {
   AntigravityEvent,
   AntigravityHandler,

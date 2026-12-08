@@ -6,7 +6,17 @@ import { expect, test } from "vite-plus/test";
 import { shutDownAndUnregister } from "./node-sdk.test.support.ts";
 import { clearTelemetry, receivedSpans, waitForSpans } from "./vitest-otlp.ts";
 
+/**
+ * Milliseconds the timeout case waits for spans that never arrive, kept short so the test finishes
+ * quickly.
+ * @hime5 workers-otel.test.vitest-otlp-wait.short-wait-millis
+ */
 const SHORT_WAIT_MILLIS = 50;
+
+/**
+ * Timeout after which waiting for missing spans must fail with a count of what arrived.
+ * @hime5 workers-otel.test.vitest-otlp-wait.short-wait
+ */
 const SHORT_WAIT = Duration.millis(SHORT_WAIT_MILLIS);
 
 test("waiting reports how much arrived when the expected telemetry never comes", () =>

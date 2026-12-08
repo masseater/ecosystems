@@ -7,24 +7,84 @@ import type { ModelServerError } from "#/model-server/index.ts";
 
 import { acquireLock } from "./lock.ts";
 
+/**
+ * Process id near the 32-bit maximum that no running process holds, written into a lock file to
+ * make it look abandoned.
+ * @hime5 node-repo.test.lock.dead-pid
+ */
 const DEAD_PID = "2147483646";
+
+/**
+ * Milliseconds the quick acquisition waits before giving up on a held lock.
+ * @hime5 node-repo.test.lock.short-millis
+ */
 const SHORT_MILLIS = 200;
+
+/**
+ * Seconds the patient acquisition waits, long enough for every concurrent holder to get its turn.
+ * @hime5 node-repo.test.lock.long-seconds
+ */
 const LONG_SECONDS = 5;
+
+/**
+ * Milliseconds each concurrent holder keeps the lock, so overlapping holders would be observed.
+ * @hime5 node-repo.test.lock.hold-millis
+ */
 const HOLD_MILLIS = 100;
+
+/**
+ * Acquisition that gives up quickly, used to check release, stale takeover and the timeout against
+ * a live holder.
+ */
 const SHORT = acquireLock(Duration.millis(SHORT_MILLIS));
+
+/** Acquisition that waits long enough for the serial-holders case to finish without timing out. */
 const LONG = acquireLock(Duration.seconds(LONG_SECONDS));
+
+/**
+ * Time each holder sleeps inside the lock before leaving.
+ * @hime5 node-repo.test.lock.hold
+ */
 const HOLD = Duration.millis(HOLD_MILLIS);
+
+/**
+ * Amount a holder adds to the inside counter on entering and removes on leaving.
+ * @hime5 node-repo.test.lock.step
+ */
 const STEP = 1;
+
+/**
+ * Starting value of the counters of current and peak holders.
+ * @hime5 node-repo.test.lock.nobody
+ */
 const NOBODY = 0;
+
+/**
+ * Peak number of simultaneous holders expected when the lock serializes them.
+ * @hime5 node-repo.test.lock.alone
+ */
 const ALONE = 1;
+
+/**
+ * Number of holders that race for the lock at once.
+ * @hime5 node-repo.test.lock.holders
+ */
 const HOLDERS = 3;
 
+/**
+ * Lock path inside a scoped temporary directory, so every case starts without a lock file.
+ * @hime5 node-repo.test.lock.fresh-lock
+ */
 const freshLock = Effect.gen(function* freshLock() {
   const fs = yield* FileSystem.FileSystem;
   const directory = yield* fs.makeTempDirectoryScoped();
   return `${directory}/lock`;
 });
 
+/**
+ * Takes the lock, records how many holders are inside at the peak, waits and leaves, to detect
+ * overlapping holders.
+ */
 const holdOnce = (
   path: string,
   inside: Ref.Ref<number>,

@@ -1,5 +1,6 @@
 export {
   Bin,
+  DEPENDENCY_SECTION,
   DEPENDENCY_SECTIONS,
   Native,
   PACKAGE_JSON_FILE,

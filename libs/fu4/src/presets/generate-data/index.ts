@@ -10,11 +10,19 @@ import { shells } from "./shells.ts";
 import { webhooks } from "./webhooks.ts";
 import { zizmorData } from "./zizmor.ts";
 
+/**
+ * Spaces each level of the generated JSON data files is indented by.
+ * @hime5 fu4.generate-data.indent
+ */
 const INDENT = 2;
 
+/** Writes a value as indented JSON text. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
-/** @internal */
+/**
+ * Fetches the GitHub Actions reference data the rules need and writes it as JSON files.
+ * @internal
+ */
 export const generateData = Effect.fn("fu4.generate-data")(function* generateData(output: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

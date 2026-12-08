@@ -3,27 +3,71 @@ import { Array as Arr, Effect } from "effect";
 
 import { linesOf, song, titled } from "./lint.test.support.ts";
 
+/**
+ * Expected finding text for the lead note that is too high.
+ * @hime5 fumx.test.suppressions.high
+ */
 const HIGH = "warn range/too-high lead is too high [Move it down an octave]";
+
+/**
+ * Expected too-high finding when the note sits on line 8 of the song.
+ * @hime5 fumx.test.suppressions.at-8
+ */
 const AT_8 = `/song.fumx:8:9 ${HIGH}`;
+
+/**
+ * Expected too-high finding when one comment line above the song pushes the note to line 9.
+ * @hime5 fumx.test.suppressions.at-9
+ */
 const AT_9 = `/song.fumx:9:9 ${HIGH}`;
+
+/**
+ * Expected too-high finding when two lines above push the note to line 10.
+ * @hime5 fumx.test.suppressions.at-10
+ */
 const AT_10 = `/song.fumx:10:9 ${HIGH}`;
+
+/**
+ * Expected too-low finding for the low note on line 9.
+ * @hime5 fumx.test.suppressions.low-at-9
+ */
 const LOW_AT_9 = "/song.fumx:9:17 warn range/too-low lead is too low";
 
+/**
+ * Bar line with one note above the allowed range, the finding every suppression targets.
+ * @hime5 fumx.test.suppressions.note
+ */
 const NOTE = "  lead: D6 1/1";
+
+/**
+ * Bar line with one note too high and one too low, to check suppressions per rule.
+ * @hime5 fumx.test.suppressions.both
+ */
 const BOTH = "  lead: D6 1/2, C2 1/2";
 
+/** Suppression scenario: its name, the song text and the findings that should remain. */
 interface Case {
   readonly name: string;
   readonly text: string;
   readonly found: readonly string[];
 }
 
+/** Builds a song whose offending note carries the comment on the same line. */
 const onNote = (comment: string): string => song(`${NOTE} ${comment}`);
+
+/** Builds a song with the comment lines placed just before the offending note. */
 const beforeNote = (...comments: readonly string[]): string =>
   song(Arr.join([...comments, NOTE], "\n"));
+
+/** Builds a song with comment lines above the song header. */
 const atTop = (comments: readonly string[], body = NOTE): string =>
   `${Arr.join(comments, "\n")}\n${song(body)}`;
 
+/**
+ * Scenarios for fumx-ignore comments on the line of the finding, including rule lists, reasons and
+ * comments that must not count.
+ * @hime5 fumx.test.suppressions.same-line
+ */
 const SAME_LINE: readonly Case[] = [
   { name: "fumx-ignore without rule names", text: onNote("// fumx-ignore"), found: [] },
   {
@@ -105,6 +149,10 @@ const SAME_LINE: readonly Case[] = [
   },
 ];
 
+/**
+ * Scenarios for fumx-ignore-next-line comments, which suppress only the line right after them.
+ * @hime5 fumx.test.suppressions.next-line
+ */
 const NEXT_LINE: readonly Case[] = [
   { name: "fumx-ignore-next-line", text: beforeNote("  // fumx-ignore-next-line"), found: [] },
   {
@@ -134,6 +182,10 @@ const NEXT_LINE: readonly Case[] = [
   },
 ];
 
+/**
+ * Scenarios for fumx-ignore-file comments, which suppress the named rules in the whole file.
+ * @hime5 fumx.test.suppressions.file
+ */
 const FILE: readonly Case[] = [
   { name: "fumx-ignore-file", text: atTop(["// fumx-ignore-file"]), found: [] },
   {
@@ -153,6 +205,10 @@ const FILE: readonly Case[] = [
   },
 ];
 
+/**
+ * Scenarios for fumx-disable and fumx-enable comments, which suppress rules between them.
+ * @hime5 fumx.test.suppressions.range
+ */
 const RANGE: readonly Case[] = [
   { name: "fumx-disable without rule names", text: atTop(["// fumx-disable"]), found: [] },
   {

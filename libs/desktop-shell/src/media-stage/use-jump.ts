@@ -6,6 +6,10 @@ import { usePlayer } from "#/play-media/index.ts";
 import { rangeAtom } from "#/select-range/index.ts";
 import type { Range } from "#/select-range/index.ts";
 
+/**
+ * Gives a callback that selects a time range and seeks the player to its start, for jumping to a
+ * marked passage.
+ */
 export const useJump = (): ((range: Range) => void) => {
   const player = usePlayer();
   const setRange = useAtomSet(rangeAtom);

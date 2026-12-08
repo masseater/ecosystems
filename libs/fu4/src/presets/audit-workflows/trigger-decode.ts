@@ -29,6 +29,10 @@ import {
 import type { Decoder, Fields } from "./decode.ts";
 import { noStrings, strings } from "./workflow-shared.ts";
 
+/**
+ * Workflow events that may be named alone in on, as a scalar or in a list.
+ * @hime5 fu4.trigger-decode.bare-events
+ */
 const BARE_EVENTS = [
   "branch_protection_rule",
   "check_run",
@@ -66,16 +70,25 @@ const BARE_EVENTS = [
   "workflow_dispatch",
   "workflow_run",
 ] as const;
+
+/**
+ * Every event key recognized in an on mapping, including schedule, which needs a body.
+ * @hime5 fu4.trigger-decode.events
+ */
 const EVENTS = new Set<string>([...BARE_EVENTS, "schedule"]);
 
+/** Decodes the activity types an event is filtered to, none when absent. */
 const typesOf: Decoder<readonly string[]> = struct((fields) =>
   defaulted("types")(strings)(noStrings)(fields),
 );
 
+/** Decoder for events whose body only filters by activity types. */
 const genericBody: Decoder<readonly string[]> = typesOf;
 
+/** Decoder of a list of strings. */
 const sequenceString = sequence(string);
 
+/** Validates an image_version event body, which must name images and versions. */
 const imageVersion: Decoder<readonly string[]> = struct((fields) =>
   Result.map(
     Result.all([
@@ -86,10 +99,12 @@ const imageVersion: Decoder<readonly string[]> = struct((fields) =>
   ),
 );
 
+/** Validates a workflow_run body, which must name the workflows it follows, and reads its types. */
 const workflowRun: Decoder<readonly string[]> = struct((fields) =>
   Result.flatMap(required("workflows")(sequence(string))(fields), () => typesOf(fields.node)),
 );
 
+/** Validates a schedule body, a list of cron expressions with optional time zones. */
 const cron: Decoder<readonly string[]> = map(
   sequence(
     struct((fields) =>
@@ -98,6 +113,9 @@ const cron: Decoder<readonly string[]> = map(
   ),
 )(noStrings);
 
+/**
+ * Reads the description and required flag shared by call inputs, call secrets and dispatch inputs.
+ */
 const described = (
   fields: Fields,
 ): Result.Result<readonly [Option.Option<string>, boolean], string> =>
@@ -106,6 +124,7 @@ const described = (
     defaulted("required")(boolean)(() => false)(fields),
   ]);
 
+/** Decodes one input of a reusable workflow into its declared type. */
 const callInput = struct((fields) =>
   Result.gen(function* decode() {
     yield* described(fields);
@@ -114,6 +133,7 @@ const callInput = struct((fields) =>
   }),
 );
 
+/** Decodes one output of a reusable workflow into the expression giving its value. */
 const callOutput = struct((fields) =>
   Result.gen(function* decode() {
     yield* optional("description")(string)(fields);
@@ -122,20 +142,28 @@ const callOutput = struct((fields) =>
   }),
 );
 
+/** Validates one secret declared by a reusable workflow. */
 const callSecret = struct(described);
 
+/** Decodes an empty YAML value as true, for secrets declared without settings. */
 export const nullAsTrue = map(unit)(() => true);
 
+/** Decodes a secret declared with settings as true after validating them. */
 const secretAsTrue = map(callSecret)(() => true);
 
+/** Decodes the secrets a reusable workflow declares, by name. */
 const callSecrets = record(untagged<boolean>(nullAsTrue, secretAsTrue));
 
+/** Decodes the inputs a reusable workflow declares, by name. */
 const callInputs = record(callInput);
 
+/** Decodes the outputs a reusable workflow declares, by name. */
 const callOutputs = record(callOutput);
 
+/** Default for missing inputs, outputs or secrets: none declared. */
 const emptyMap = <Key, Value>(): ReadonlyMap<Key, Value> => new Map();
 
+/** Decodes the workflow_call body: the interface a reusable workflow exposes to its callers. */
 const workflowCall: Decoder<WorkflowCallEvent> = struct((fields) =>
   Result.gen(function* decode() {
     const inputs = yield* defaulted("inputs")(callInputs)(emptyMap)(fields);
@@ -145,6 +173,7 @@ const workflowCall: Decoder<WorkflowCallEvent> = struct((fields) =>
   }),
 );
 
+/** Decodes one manual dispatch input into its type, string when not stated. */
 const dispatchInput = struct((fields) =>
   Result.gen(function* decode() {
     yield* described(fields);
@@ -156,12 +185,17 @@ const dispatchInput = struct((fields) =>
   }),
 );
 
+/** Decodes the workflow_dispatch body with the inputs offered when run by hand. */
 const workflowDispatch: Decoder<WorkflowDispatchEvent> = struct((fields) =>
   Result.map(nullDefaulted("inputs")(record(dispatchInput))(() => new Map())(fields), (inputs) => ({
     inputs,
   })),
 );
 
+/**
+ * Body validators for events whose settings go beyond activity types.
+ * @hime5 fu4.trigger-decode.event-bodies
+ */
 const BODIES: Readonly<Record<string, Decoder<readonly string[]>>> = {
   image_version: imageVersion,
   workflow_run: workflowRun,
@@ -170,6 +204,7 @@ const BODIES: Readonly<Record<string, Decoder<readonly string[]>>> = {
   workflow_dispatch: map(workflowDispatch)(noStrings),
 };
 
+/** Decodes the settings under one event, an empty value meaning the defaults. */
 const eventBody =
   (name: string): Decoder<EventBody> =>
   (node) => {
@@ -180,6 +215,7 @@ const eventBody =
     return Result.map(decoder(node), (types) => ({ type: "body", node, types }));
   };
 
+/** Decodes the body of a named event from the on mapping. */
 const namedBody =
   (fields: Fields) =>
   (name: string): Result.Result<readonly [string, EventBody], string> =>
@@ -189,6 +225,7 @@ const namedBody =
       Result.map((body) => [name, body] as const),
     );
 
+/** Decodes every recognized event of an on mapping. */
 const eventsOf = (
   fields: Fields,
 ): Result.Result<readonly (readonly [string, EventBody])[], string> =>
@@ -199,6 +236,7 @@ const eventsOf = (
     Result.all,
   );
 
+/** Decodes an on written as a mapping of events, keeping the call and dispatch interfaces. */
 const mappingTrigger: Decoder<Trigger> = struct((fields) =>
   pipe(
     eventsOf(fields),
@@ -217,8 +255,10 @@ const mappingTrigger: Decoder<Trigger> = struct((fields) =>
   ),
 );
 
+/** Decoder of an event name allowed without a body. */
 const bareEvent = literal(BARE_EVENTS);
 
+/** Builds triggers for events named without settings, all with default bodies. */
 const bareTrigger = (names: readonly string[], syntax: Trigger["syntax"]): Trigger => ({
   events: new Map(
     pipe(
@@ -231,6 +271,10 @@ const bareTrigger = (names: readonly string[], syntax: Trigger["syntax"]): Trigg
   workflowDispatch: Option.none(),
 });
 
+/**
+ * Gives empty call and dispatch interfaces when an event list names workflow_call or
+ * workflow_dispatch.
+ */
 const defaultCall = (
   names: readonly string[],
 ): Pick<Trigger, "workflowCall" | "workflowDispatch"> => ({
@@ -242,6 +286,7 @@ const defaultCall = (
   ),
 });
 
+/** Decodes a workflow's on field, written as one event, a list of events or a mapping. */
 export const trigger: Decoder<Trigger> = untagged<Trigger>(
   mappingTrigger,
   map(bareEvent)((name) => ({

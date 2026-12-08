@@ -2,6 +2,7 @@ import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import { parseNumber } from "./number.ts";
 
+/** Kinds of token an Actions expression is made of. */
 export type Tok =
   | "("
   | ")"
@@ -26,6 +27,7 @@ export type Tok =
   | "false"
   | "null";
 
+/** One lexed piece of an expression with its source range, numeric value and identifier text. */
 export interface Token {
   readonly tok: Tok;
   readonly start: number;
@@ -34,20 +36,55 @@ export interface Token {
   readonly text: string;
 }
 
+/** Why the source could not be split into tokens, and at which offset. */
 export interface LexError {
   readonly message: string;
   readonly offset: number;
 }
 
+/** Outcome of reading one token. */
 type Lexed = Result.Result<Token, LexError>;
 
+/**
+ * Width of one character, the step the lexer advances by.
+ * @hime5 fu4.expression-tree-lexer.next
+ */
 const NEXT = 1;
+
+/**
+ * Width of a two-character operator or an escaped quote.
+ * @hime5 fu4.expression-tree-lexer.pair-width
+ */
 const PAIR = 2;
+
+/**
+ * Numeric value given to tokens that are not numbers, and the source start.
+ * @hime5 fu4.expression-tree-lexer.no-value
+ */
 const NO_VALUE = 0;
+
+/**
+ * Character that delimits string literals and, doubled, escapes itself.
+ * @hime5 fu4.expression-tree-lexer.quote
+ */
 const QUOTE = "'";
 
+/**
+ * Characters skipped between tokens.
+ * @hime5 fu4.expression-tree-lexer.whitespace
+ */
 const WHITESPACE = new Set([" ", "\t", "\n", "\f", "\r"]);
+
+/**
+ * Punctuation that ends a word or number, besides whitespace.
+ * @hime5 fu4.expression-tree-lexer.boundary
+ */
 const BOUNDARY = new Set(["(", ")", "[", "]", ",", ".", "!", "<", ">", "=", "&", "|"]);
+
+/**
+ * Characters that always form a token on their own.
+ * @hime5 fu4.expression-tree-lexer.single-tokens
+ */
 const SINGLE: ReadonlyMap<string, Tok> = new Map<string, Tok>([
   ["(", "("],
   [")", ")"],
@@ -56,6 +93,12 @@ const SINGLE: ReadonlyMap<string, Tok> = new Map<string, Tok>([
   [",", ","],
   ["*", "*"],
 ]);
+
+/**
+ * Operator characters that may pair with a second one, with the token for each form and the error
+ * when the lone form is invalid.
+ * @hime5 fu4.expression-tree-lexer.paired-operators
+ */
 const PAIRED: Readonly<Record<string, readonly [Tok, Tok | "error", string]>> = {
   "!": ["!=", "!", ""],
   "<": ["<=", "<", ""],
@@ -64,22 +107,50 @@ const PAIRED: Readonly<Record<string, readonly [Tok, Tok | "error", string]>> = 
   "&": ["&&", "error", "expected `&&`"],
   "|": ["||", "error", "expected `||`"],
 };
+
+/**
+ * Tokens after which a dot reads as property access rather than the start of a number.
+ * @hime5 fu4.expression-tree-lexer.dot-after
+ */
 const DOT_AFTER = new Set<Tok>(["ident", "]", ")", "*"]);
+
+/**
+ * Characters that begin a numeric literal.
+ * @hime5 fu4.expression-tree-lexer.number-start
+ */
 const NUMBER_START = /^[.+\-0-9]$/u;
+
+/**
+ * Shape of a valid identifier, which may contain dashes.
+ * @hime5 fu4.expression-tree-lexer.identifier
+ */
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/u;
+
+/**
+ * Words that lex as literal tokens rather than identifiers.
+ * @hime5 fu4.expression-tree-lexer.keywords
+ */
 const KEYWORDS: Readonly<Record<string, Tok>> = { true: "true", false: "false", null: "null" };
+
+/**
+ * Words that lex as the non-finite numbers NaN and Infinity.
+ * @hime5 fu4.expression-tree-lexer.special-numbers
+ */
 const SPECIAL_NUMBERS: Readonly<Record<string, number>> = {
   NaN: Number.NaN,
   Infinity: Number.POSITIVE_INFINITY,
 };
 
+/** Gives the character at an index, empty past the end. */
 const charAt =
   (src: string) =>
   (index: number): string =>
     Option.getOrElse(Str.charAt(index)(src), () => "");
 
+/** Tells whether a character ends a word. */
 const isBoundary = (char: string): boolean => WHITESPACE.has(char) || BOUNDARY.has(char);
 
+/** Makes a token with no value or text. */
 const simple = (tok: Tok, start: number, end: number): Token => ({
   tok,
   start,
@@ -88,6 +159,7 @@ const simple = (tok: Tok, start: number, end: number): Token => ({
   text: "",
 });
 
+/** Finds where a run of characters accepted by a test ends. */
 const runEnd = (src: string, from: number, keep: (char: string) => boolean): number => {
   let end = from;
   while (end < src.length && keep(charAt(src)(end))) {
@@ -96,6 +168,7 @@ const runEnd = (src: string, from: number, keep: (char: string) => boolean): num
   return end;
 };
 
+/** Finds the end of a string literal, stepping over doubled quotes. */
 const stringEnd = (src: string, start: number): Option.Option<number> => {
   const at = charAt(src);
   let index = start + NEXT;
@@ -111,12 +184,14 @@ const stringEnd = (src: string, start: number): Option.Option<number> => {
   return Option.none();
 };
 
+/** Reads a quoted string, failing when it is not closed. */
 const lexString = (src: string, start: number): Lexed =>
   stringEnd(src, start).pipe(
     Option.map((end) => simple("string", start, end)),
     Result.fromOption(() => ({ message: "unterminated string literal", offset: start })),
   );
 
+/** Reads a numeric literal, failing when its text is not a valid number. */
 const lexNumber = (src: string, start: number): Lexed => {
   const end = runEnd(src, start, (char) => !isBoundary(char) || char === ".");
   const value = parseNumber(Str.slice(start, end)(src));
@@ -126,6 +201,7 @@ const lexNumber = (src: string, start: number): Lexed => {
   return Result.succeed({ tok: "number", start, end, value, text: "" });
 };
 
+/** Classifies a word as a literal keyword, a special number or an identifier. */
 const keywordToken = (lexeme: string, start: number, end: number): Token => {
   const keyword = Option.fromNullishOr(KEYWORDS[lexeme]);
   if (Option.isSome(keyword)) {
@@ -138,6 +214,7 @@ const keywordToken = (lexeme: string, start: number, end: number): Token => {
   return { tok: "ident", start, end, value: NO_VALUE, text: lexeme };
 };
 
+/** Reads a word, keeping it a plain identifier after a dot so keywords can be property names. */
 const lexIdentifier = (src: string, start: number, previous: Option.Option<Tok>): Lexed => {
   const end = runEnd(src, start, (char) => !isBoundary(char));
   const lexeme = Str.slice(start, end)(src);
@@ -150,6 +227,7 @@ const lexIdentifier = (src: string, start: number, previous: Option.Option<Tok>)
   return Result.succeed(keywordToken(lexeme, start, end));
 };
 
+/** Reads a one- or two-character operator. */
 const lexPaired = (src: string, start: number): Option.Option<Lexed> =>
   pipe(
     Option.fromNullishOr(PAIRED[charAt(src)(start)]),
@@ -164,6 +242,7 @@ const lexPaired = (src: string, start: number): Option.Option<Lexed> =>
     }),
   );
 
+/** Reads a dot as property access when it follows something that can have properties. */
 const lexDot = (start: number, previous: Option.Option<Tok>): Option.Option<Lexed> =>
   Option.map(
     pipe(
@@ -173,6 +252,7 @@ const lexDot = (start: number, previous: Option.Option<Tok>): Option.Option<Lexe
     () => Result.succeed(simple(".", start, start + NEXT)),
   );
 
+/** Reads punctuation, an operator, a string or an access dot when one starts here. */
 const lexSymbol = (
   src: string,
   start: number,
@@ -198,6 +278,7 @@ const lexSymbol = (
   );
 };
 
+/** Reads the next token, falling back to a number or a word. */
 const lexOne = (src: string, start: number, previous: Option.Option<Tok>): Lexed =>
   Option.getOrElse(lexSymbol(src, start, previous), () => {
     if (NUMBER_START.test(charAt(src)(start))) {
@@ -206,6 +287,7 @@ const lexOne = (src: string, start: number, previous: Option.Option<Tok>): Lexed
     return lexIdentifier(src, start, previous);
   });
 
+/** Splits an expression's source into tokens, stopping at the first error. */
 export const lex = (src: string): Result.Result<readonly Token[], LexError> => {
   const tokens: Token[] = [];
   for (let start = runEnd(src, NO_VALUE, (char) => WHITESPACE.has(char)); start < src.length;) {

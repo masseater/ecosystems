@@ -10,13 +10,38 @@ import {
 import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
+/**
+ * Character whose presence makes a skill name distinctive enough to match without the word skill
+ * after it.
+ * @hime5 mdlct.skill-names.hyphen
+ */
 const HYPHEN = "-";
+
+/**
+ * Matches regular expression metacharacters so a skill name can be escaped into a pattern.
+ * @hime5 mdlct.skill-names.regex-special
+ */
 const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
+
+/**
+ * Matches backticks, stripped from inline code before comparing it with skill names.
+ * @hime5 mdlct.skill-names.backticks
+ */
 const BACKTICKS = /`/gu;
+
+/**
+ * Prefix of a link destination that already points at a skill, so a name inside it is allowed.
+ * @hime5 mdlct.skill-names.skill-link
+ */
 const SKILL_LINK = "skill:";
 
+/**
+ * Cache of compiled mention patterns per skill name.
+ * @hime5 mdlct.skill-names.pattern-cache
+ */
 const patterns = new Map<string, RegExp>();
 
+/** Builds the pattern that finds a skill name mentioned in prose. */
 const compile = (name: string): RegExp => {
   const escaped = Str.replaceAll(SPECIAL, String.raw`\$&`)(name);
   return pipe(
@@ -28,10 +53,16 @@ const compile = (name: string): RegExp => {
   );
 };
 
+/** Gives the cached mention pattern of a skill name, compiling it on first use. */
 const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
+/**
+ * Matches the skills directory a file sits in, to learn the skill's own name.
+ * @hime5 mdlct.skill-names.skill-directory
+ */
 const SKILL_DIRECTORY = /(?:^|\/)skills\/(?<skill>[^/]+)\//u;
 
+/** Reads the skill a file belongs to from its directory path. */
 const directorySkill = (context: RuleContext): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(SKILL_DIRECTORY.exec(context.filename)),
@@ -39,6 +70,7 @@ const directorySkill = (context: RuleContext): Option.Option<string> =>
     Option.flatMap((groups) => Rec.get(groups, "skill")),
   );
 
+/** Finds the name of the skill a document belongs to, so it may name itself. */
 const ownName = (context: RuleContext): readonly string[] =>
   pipe(
     Option.fromNullishOr(context.frontmatter),
@@ -48,6 +80,7 @@ const ownName = (context: RuleContext): readonly string[] =>
     Option.toArray,
   );
 
+/** Lists the skill names a document must not mention, leaving out allowed ones and its own. */
 const namesIn = (context: RuleContext): readonly string[] => {
   const allowed = [...stringsOption({ key: "allow", fallback: [] })(context), ...ownName(context)];
   return pipe(
@@ -57,6 +90,7 @@ const namesIn = (context: RuleContext): readonly string[] => {
   );
 };
 
+/** Tells whether a document is the index skill, the one allowed to route to others. */
 const isIndex = (context: RuleContext): boolean =>
   pipe(
     Option.all({
@@ -66,9 +100,11 @@ const isIndex = (context: RuleContext): boolean =>
     Option.exists(({ index, frontmatter }) => frontmatter["name"] === index),
   );
 
+/** Message telling the writer to link a mentioned skill instead of naming it. */
 const messageOf = (name: string): string =>
   `Names the skill ${name} in prose; link it as <skill:package#${name}> instead`;
 
+/** Reports skill names that appear in a prose node. */
 const textMentions =
   (context: RuleContext, names: readonly string[]) =>
   (node: MarkdownNode): readonly Report[] =>
@@ -78,6 +114,7 @@ const textMentions =
       Arr.map((name): Report => ({ node, message: messageOf(name) })),
     );
 
+/** Reports inline code that is exactly a skill name. */
 const codeMentions =
   (context: RuleContext, names: readonly string[]) =>
   (node: MarkdownNode): readonly Report[] => {
@@ -89,6 +126,7 @@ const codeMentions =
     );
   };
 
+/** Tells whether a node sits inside a skill: link, where naming the skill is expected. */
 const isInSkillLink = (node: MarkdownNode): boolean =>
   pipe(
     Option.fromNullishOr(node.parent),
@@ -99,6 +137,7 @@ const isInSkillLink = (node: MarkdownNode): boolean =>
     ),
   );
 
+/** Finds every unlinked mention of another skill in a document. */
 const reportsOf = (context: RuleContext): readonly Report[] => {
   const names = namesIn(context);
   const nodes = descendants(context.root);
@@ -116,6 +155,10 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
   ];
 };
 
+/**
+ * Rule that only the index skill may mention other skills, and others must link them.
+ * @hime5 mdlct.skill-names.no-skill-names
+ */
 export const noSkillNames: Rule = defineRule({
   meta: { description: "Only the index skill names other skills" },
   create: (context) => ({

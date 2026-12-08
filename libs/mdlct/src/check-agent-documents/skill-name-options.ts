@@ -1,10 +1,17 @@
 import { Option, pipe } from "effect";
 
+/**
+ * Settings for the rule against naming skills in documents: an index skill that may be named and
+ * extra known names.
+ */
 export interface SkillNameOptions {
   readonly index?: string;
   readonly names?: readonly string[];
 }
 
+/**
+ * Turns those settings into rule options, allowing the index skill to be named when one is given.
+ */
 export const skillNameOptions = ({
   index,
   names = [],

@@ -13,8 +13,16 @@ import type { Finding, Severity } from "#/presets/audit-workflows/finding-model.
 import { patternMatches, usesRef } from "./uses.ts";
 import type { UsesPattern } from "./uses.ts";
 
+/**
+ * Offset from the zero-based rows and columns of findings to the one-based ones in ignore rules.
+ * @hime5 fu4.audit-config.one-based
+ */
 const ONE_BASED = 1;
 
+/**
+ * Finds the unpinned uses policy for an action reference and the pattern that chose it, or the
+ * fallback policy.
+ */
 export const policyFor =
   (policies: UnpinnedUsesPolicies) =>
   (uses: RepositoryUses): readonly [Option.Option<UsesPattern>, UsesPolicy] =>
@@ -27,11 +35,13 @@ export const policyFor =
       }),
     );
 
+/** Reads the settings configured for one audit rule. */
 const ruleFor =
   (config: Config) =>
   (ident: string): Option.Option<RuleConfig> =>
     Option.fromNullishOr(config.rules.get(ident));
 
+/** Tells whether the config turns an audit rule off. */
 export const disables =
   (config: Config) =>
   (ident: string): boolean =>
@@ -40,6 +50,7 @@ export const disables =
       Option.exists((rule) => rule.disable),
     );
 
+/** Gives the severity the config assigns to a finding's rule instead of its own, if any. */
 export const severityRemap =
   (config: Config) =>
   (found: Finding): Option.Option<Severity> =>
@@ -48,6 +59,9 @@ export const severityRemap =
       Option.flatMap((rule) => rule.remap),
     );
 
+/**
+ * Tells whether a zero-based position matches an optional one-based position from an ignore rule.
+ */
 const matchesAt =
   (actual: number) =>
   (wanted: Option.Option<number>): boolean =>
@@ -56,12 +70,14 @@ const matchesAt =
       onSome: (value) => value === actual + ONE_BASED,
     });
 
+/** Tells whether an ignore rule covers a finding location by line and column. */
 const ignoresLocation =
   (location: Finding["locations"][number]) =>
   (rule: IgnoreRule): boolean =>
     matchesAt(location.concrete.start.row)(rule.line) &&
     (Option.isNone(rule.line) || matchesAt(location.concrete.start.column)(rule.column));
 
+/** Tells whether the config ignores a finding in a file at one of its locations. */
 export const configIgnores =
   (config: Config) =>
   (filename: string) =>

@@ -3,6 +3,7 @@ import { Array as Arr, Record as Rec, pipe } from "effect";
 import { mergedRules } from "./setting.ts";
 import type { RuleEntry } from "./setting.ts";
 
+/** One config layer of a linter: plugins, rules, ignores and overrides. */
 export interface Layer<Plugin, Override> {
   readonly plugins?: Readonly<Record<string, Plugin>>;
   readonly rules?: Readonly<Record<string, RuleEntry>>;
@@ -10,6 +11,7 @@ export interface Layer<Plugin, Override> {
   readonly overrides?: readonly Override[];
 }
 
+/** A linter's config after its layers are merged. */
 export interface Merged<Plugin, Override> {
   readonly plugins: Readonly<Record<string, Plugin>>;
   readonly rules: Readonly<Record<string, RuleEntry>>;
@@ -17,6 +19,7 @@ export interface Merged<Plugin, Override> {
   readonly overrides: readonly Override[];
 }
 
+/** Merges records, later entries winning. */
 export const mergedRecords = <Value>(
   records: readonly (Readonly<Record<string, Value>> | undefined)[],
 ): Readonly<Record<string, Value>> =>
@@ -26,6 +29,7 @@ export const mergedRecords = <Value>(
     Rec.fromEntries,
   );
 
+/** Lists the layers of a config with the configs it extends first. */
 export const layersOf = <Config extends { readonly extends?: readonly Config[] }>(
   config: Config,
 ): readonly Omit<Config, "extends">[] => {
@@ -33,6 +37,7 @@ export const layersOf = <Config extends { readonly extends?: readonly Config[] }
   return [...pipe(bases, Arr.flatMap(layersOf)), own];
 };
 
+/** Merges config layers into one config. */
 export const mergedLayers = <Plugin, Override>(
   layers: readonly Layer<Plugin, Override>[],
 ): Merged<Plugin, Override> => ({

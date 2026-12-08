@@ -7,6 +7,7 @@ import type { Cursor } from "./cursor.ts";
 import type { Lexed } from "./lexed.ts";
 import { nextToken } from "./lexer.ts";
 
+/** Token cursor the expression parser reads from, keeping the first lex and parse errors. */
 export interface Stream {
   readonly current: () => Token;
   readonly peek: () => TokenKind;
@@ -19,24 +20,28 @@ export interface Stream {
   readonly drain: () => readonly TokenKind[];
 }
 
+/** Mutable position of a token cursor and the first errors it has seen. */
 interface State {
   cur: Lexed;
   lexError: Option.Option<ExprError>;
   parseError: Option.Option<ExprError>;
 }
 
+/** Keeps the earliest lexing error, taking the new token's error only when none was seen before. */
 const firstOf = (seen: Option.Option<ExprError>, lexed: Lexed): Option.Option<ExprError> =>
   pipe(
     seen,
     Option.orElse(() => Option.fromNullishOr(lexed.error)),
   );
 
+/** Error located at a token's line and column. */
 const errorAt = (token: Token, message: string): ExprError => ({
   message,
   line: token.line,
   column: token.column,
 });
 
+/** Starts tokenizing an expression source and returns the cursor the parser reads from. */
 export const streamOf = (src: string): Stream => {
   const lex = nextToken(src);
   const first = lex(ORIGIN);

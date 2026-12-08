@@ -9,15 +9,27 @@ import { quote } from "#/presets/text/index.ts";
 import type { Job } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 
+/**
+ * A job in the dependency graph, with its lowercased id, the jobs it waits for and where it is
+ * declared.
+ */
 interface Node {
   readonly id: string;
   readonly needs: readonly string[];
   readonly position: Position;
 }
 
+/**
+ * Tells whether one source position comes earlier in the file than another, so a cycle is reported
+ * at its first job.
+ */
 const isBefore = (left: Position, right: Position): boolean =>
   left.line < right.line || (left.line === right.line && left.column < right.column);
 
+/**
+ * Collects the lowercased job ids a job waits for, reporting each id repeated in its needs since
+ * job ids ignore case.
+ */
 const uniqueNeeds = (fail: Fail, job: Job): readonly string[] => {
   const needs: string[] = [];
   for (const need of job.needs) {
@@ -34,6 +46,9 @@ const uniqueNeeds = (fail: Fail, job: Job): readonly string[] => {
   return needs;
 };
 
+/**
+ * Picks the job of a dependency cycle declared first in the file, where the cycle report starts.
+ */
 const startOf = (nodes: readonly Node[], cycle: Cycle): number => {
   let start = cycle.from;
   for (const node of cycle.members) {
@@ -44,6 +59,7 @@ const startOf = (nodes: readonly Node[], cycle: Cycle): number => {
   return start;
 };
 
+/** Builds the position and text of a cyclic needs report, listing the job ids around the cycle. */
 const cycleMessage = (nodes: readonly Node[], cycle: Cycle): readonly [Position, string] => {
   const start = startOf(nodes, cycle);
   const idOf = (node: number): string => quote(Arr.getUnsafe(nodes, node).id);
@@ -60,6 +76,10 @@ const cycleMessage = (nodes: readonly Node[], cycle: Cycle): readonly [Position,
   ];
 };
 
+/**
+ * Turns the needs of one job into graph indexes, reporting every needed job missing from the
+ * workflow.
+ */
 const targetsOf =
   (fail: Fail, lookup: (dep: string) => Option.Option<number>) =>
   (node: Node): Option.Option<readonly number[]> => {
@@ -82,6 +102,10 @@ const targetsOf =
     );
   };
 
+/**
+ * Builds the whole needs graph as index lists, or nothing when any job needs a job that does not
+ * exist.
+ */
 const resolve = (
   fail: Fail,
   nodes: readonly Node[],
@@ -94,6 +118,11 @@ const resolve = (
   return Option.all(graph);
 };
 
+/**
+ * Actionlint check that reports duplicated, missing and cyclic job dependencies in the needs
+ * section.
+ * @hime5 fu4.check-job-needs.rule
+ */
 export const jobNeeds = workflowRule({
   description: "Reports duplicated, missing and cyclic job dependencies in needs",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-job-deps",

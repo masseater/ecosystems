@@ -13,13 +13,23 @@ import { REACHABLE_FILE, reachabilityOf } from "./reachability.ts";
 import { AGENT } from "./transport.ts";
 import type { Exchange, Reply, Transport } from "./transport.ts";
 
+/**
+ * Times a failed GitHub request is retried before giving up.
+ * @hime5 fu4.platform.retries
+ */
 const RETRIES = 3;
 
+/**
+ * Runtime that supplies the HTTP client and Node services to the GitHub client.
+ * @hime5 fu4.platform.runtime
+ */
 const platform = ManagedRuntime.make(Layer.mergeAll(FetchHttpClient.layer, nodeServices));
 
+/** Turns a transport or read failure into the GitHub error the audit reports. */
 const failure = (cause: { readonly message: string }): GitHubError =>
   GitHubError.make({ message: cause.message });
 
+/** Builds the HTTP request for one GitHub exchange, adding the user agent and any body. */
 const requestOf = (exchange: Exchange): HttpClientRequest.HttpClientRequest => {
   const base = HttpClientRequest.make(exchange.method)(exchange.url).pipe(
     HttpClientRequest.setHeaders({ ...exchange.headers, "User-Agent": AGENT }),
@@ -30,6 +40,7 @@ const requestOf = (exchange: Exchange): HttpClientRequest.HttpClientRequest => {
   });
 };
 
+/** Reads the status and body bytes of a GitHub response. */
 const replyOf = (
   response: HttpClientResponse.HttpClientResponse,
 ): Effect.Effect<Reply, GitHubError> =>
@@ -40,6 +51,7 @@ const replyOf = (
     }),
   );
 
+/** Sends GitHub exchanges through an HTTP client, each in its own span. */
 const transportOf =
   (client: HttpClient.HttpClient): Transport =>
   (exchange) =>
@@ -51,6 +63,10 @@ const transportOf =
       }),
     );
 
+/**
+ * Loads which GitHub resources were already found reachable from the file under the root and
+ * appends new results to it.
+ */
 const savedReachability = Effect.fn("fu4.github.reachability")(function* savedReachability(
   root: string,
 ) {
@@ -66,6 +82,7 @@ const savedReachability = Effect.fn("fu4.github.reachability")(function* savedRe
   return reachability;
 });
 
+/** Builds the GitHub client for a host with retrying transport and the saved reachability. */
 const started = Effect.fn("fu4.github.start")(function* started(
   host: string,
   root: string,
@@ -79,12 +96,14 @@ const started = Effect.fn("fu4.github.start")(function* started(
   return yield* makeClient({ endpoints: endpointsOf(host), token, transport }, reachability);
 });
 
+/** Host, root folder and token needed to start a GitHub client. */
 export interface Start {
   readonly host: string;
   readonly root: string;
   readonly token: Redacted.Redacted;
 }
 
+/** Starts a GitHub client for the audit with HTTP and Node services already provided. */
 export const startClient = ({ host, root, token }: Start): Effect.Effect<GitHubClient> =>
   platform.contextEffect.pipe(
     Effect.flatMap((context) => Effect.provideContext(started(host, root, token), context)),

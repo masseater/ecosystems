@@ -8,14 +8,31 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { RenderError, failWith } from "#/errors.ts";
 import type { Format, Rendered, Theme } from "#/figure/index.ts";
 
+/**
+ * Turns the SVG text from Typst into bytes, so every format renders to the same byte output.
+ * @hime5 tako.render.encoder
+ */
 const encoder = new TextEncoder();
+
+/**
+ * Runs file mounts one by one, since the Typst compiler is not safe to call concurrently.
+ * @hime5 tako.render.sequential
+ */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
+/**
+ * File placed into the Typst compiler's virtual file system before compiling, such as data a figure
+ * reads.
+ */
 export interface Mounted {
   readonly path: string;
   readonly content: Uint8Array;
 }
 
+/**
+ * Everything needed to compile one figure: its file and project root, theme, output format and
+ * extra files.
+ */
 export interface CompileRequest {
   readonly file: string;
   readonly root: string;
@@ -24,8 +41,13 @@ export interface CompileRequest {
   readonly mounted: readonly Mounted[];
 }
 
+/** Shape of the diagnostics Typst returns on failure, each with a path and a message. */
 const Diagnostics = Schema.Array(Schema.Struct({ path: Schema.String, message: Schema.String }));
 
+/**
+ * Exports a compiled Typst document in each supported output format.
+ * @hime5 tako.render.renderers
+ */
 const renderers: Readonly<
   Record<Format, (compiler: NodeCompiler, document: NodeTypstDocument) => Rendered>
 > = {
@@ -33,6 +55,7 @@ const renderers: Readonly<
   pdf: (compiler, document) => compiler.pdf(document),
 };
 
+/** Formats Typst diagnostics as one line per problem, or empty text if they cannot be read. */
 const describeFailure = (raw: readonly unknown[]): string =>
   pipe(
     Schema.decodeUnknownOption(Diagnostics)(raw),
@@ -41,6 +64,7 @@ const describeFailure = (raw: readonly unknown[]): string =>
     Arr.join("\n"),
   );
 
+/** Collects the diagnostics of a failed compilation as readable text. */
 const diagnosticsOf = (compiler: NodeCompiler, compiled: NodeTypstCompileResult): string =>
   pipe(
     Option.fromNullishOr(compiled.takeDiagnostics()),
@@ -48,6 +72,10 @@ const diagnosticsOf = (compiler: NodeCompiler, compiled: NodeTypstCompileResult)
     Option.match({ onNone: () => "", onSome: describeFailure }),
   );
 
+/**
+ * Places each extra file into the compiler's virtual file system, failing on the first that cannot
+ * be placed.
+ */
 const mapShadows = (
   compiler: NodeCompiler,
   mounted: readonly Mounted[],
@@ -64,6 +92,10 @@ const mapShadows = (
     SEQUENTIAL,
   ).pipe(Effect.asVoid);
 
+/**
+ * Compiles a Typst figure with the given theme and files and renders it as SVG or PDF, failing with
+ * the compiler's diagnostics.
+ */
 export const compileFigure = (request: CompileRequest): Effect.Effect<Rendered, RenderError> =>
   Effect.gen(function* compileDocument() {
     const compiler = yield* Effect.try({

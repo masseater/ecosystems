@@ -11,20 +11,30 @@ import type { Outcome, Units } from "#/presets/audit-workflows/zizmor-units.test
 
 import { endpointsOf } from "./endpoints.ts";
 
+/** One recorded zizmor unit test case of a given kind. */
 type Case<Kind extends keyof Units> = Units[Kind][number];
 
+/** Compares the API endpoint zizmor expects for a GitHub host with the one the port derives. */
 const host = (found: Case<"githubHost">): Outcome => ({
   id: found.id,
   want: found.api,
   have: endpointsOf(found.host).api,
 });
 
+/**
+ * Directory of the audit-workflows preset, where the recorded zizmor fixture is looked up.
+ * @hime5 fu4.test.endpoints-zizmor.here
+ */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(path.dirname(file));
 });
 
+/**
+ * Node runtime the zizmor conformance test reads its fixture with.
+ * @hime5 fu4.test.endpoints-zizmor.services
+ */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

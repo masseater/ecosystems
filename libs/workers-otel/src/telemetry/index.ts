@@ -1,4 +1,5 @@
-export { decodeLogs, decodeMetrics, decodeSpans } from "./otlp-schema.ts";
+export { METRIC_TYPE, decodeLogs, decodeMetrics, decodeSpans } from "./otlp-schema.ts";
+export type { METRIC_TYPES } from "./otlp-schema.ts";
 export type {
   Attributes,
   InstrumentationScope,

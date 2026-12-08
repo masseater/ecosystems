@@ -20,8 +20,18 @@ import type { ExprEnv } from "./env.ts";
 import { checkBool, checkString, checkStrings } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
+/**
+ * Count of embedded expressions a workflow_call input default must hold for its type to be
+ * compared.
+ * @hime5 fu4.check-workflows-events.single-expression
+ */
 const SINGLE = 1;
 
+/**
+ * Expression type each workflow_dispatch input kind exposes through the github.event.inputs
+ * context.
+ * @hime5 fu4.check-workflows-events.dispatch-types
+ */
 const DISPATCH_TYPES: Readonly<Record<DispatchInputType, ExprType>> = {
   boolean: BOOL,
   number: NUMBER,
@@ -31,20 +41,31 @@ const DISPATCH_TYPES: Readonly<Record<DispatchInputType, ExprType>> = {
   none: ANY,
 };
 
+/**
+ * Names of the expression types a workflow_call input default of a boolean or number kind must
+ * have.
+ * @hime5 fu4.check-workflows-events.expected-default-types
+ */
 const EXPECTED: Readonly<Record<string, string>> = { boolean: "bool", number: "number" };
 
+/** Context types the triggers declare for inputs, dispatch inputs and secrets. */
 export interface EventVars {
   readonly inputs: Option.Option<ObjectType>;
   readonly dispatchInputs: Option.Option<ObjectType>;
   readonly secrets: Option.Option<ObjectType>;
 }
 
+/**
+ * Event context before any trigger declares inputs or secrets.
+ * @hime5 fu4.check-workflows-events.no-vars
+ */
 const NO_VARS: EventVars = {
   inputs: Option.none(),
   dispatchInputs: Option.none(),
   secrets: Option.none(),
 };
 
+/** Extends an expression environment with the contexts the triggers declared. */
 export const withEventVars =
   (env: ExprEnv) =>
   (vars: EventVars): ExprEnv => ({
@@ -52,6 +73,7 @@ export const withEventVars =
     vars: () => ({ ...env.vars(), ...vars }),
   });
 
+/** Expression type a workflow_call input exposes, or any when its kind is invalid. */
 const callType = (input: CallEventInput): ExprType => {
   if (input.kind === "invalid") {
     return ANY;
@@ -59,6 +81,10 @@ const callType = (input: CallEventInput): ExprType => {
   return CALL_TYPES[input.kind];
 };
 
+/**
+ * Reports a workflow_call input default expression whose type does not match the input's declared
+ * kind.
+ */
 const checkCallDefault = (env: ExprEnv, input: CallEventInput): void => {
   const typed = checkString(env)(input.default, "on.workflow_call.inputs.<inputs_id>.default");
   const expected = Rec.get(EXPECTED, input.kind);
@@ -76,6 +102,10 @@ const checkCallDefault = (env: ExprEnv, input: CallEventInput): void => {
   }
 };
 
+/**
+ * Type-checks workflow_call inputs in order, each seeing the inputs declared before it, and returns
+ * the inputs context.
+ */
 const checkCallInputs = (env: ExprEnv, call: WorkflowCallEvent, current: EventVars): ObjectType => {
   let inputs = strict();
   for (const input of call.inputs) {
@@ -87,6 +117,7 @@ const checkCallInputs = (env: ExprEnv, call: WorkflowCallEvent, current: EventVa
   return inputs;
 };
 
+/** Type-checks a workflow_call trigger's inputs, secrets and outputs and adds their contexts. */
 const checkCallEvent = (env: ExprEnv, call: WorkflowCallEvent, current: EventVars): EventVars => {
   const inputs = checkCallInputs(env, call, current);
   const after = withEventVars(env)({ ...current, inputs: Option.some(inputs) });
@@ -114,6 +145,7 @@ const checkCallEvent = (env: ExprEnv, call: WorkflowCallEvent, current: EventVar
   };
 };
 
+/** Type-checks a workflow_dispatch trigger's inputs and adds their context. */
 const checkDispatchEvent = (
   env: ExprEnv,
   dispatch: WorkflowDispatchEvent,
@@ -135,6 +167,7 @@ const checkDispatchEvent = (
   };
 };
 
+/** Gives the patterns of an optional branch, tag or path filter. */
 const valuesOf = (filter: Maybe<EventFilter>): readonly Text[] =>
   pipe(
     Option.fromNullishOr(filter),
@@ -142,6 +175,9 @@ const valuesOf = (filter: Maybe<EventFilter>): readonly Text[] =>
     Option.getOrElse((): readonly Text[] => []),
   );
 
+/**
+ * Collects every text of a webhook trigger that may hold expressions: types, filters and workflows.
+ */
 const webhookTexts = (event: WebhookEvent): readonly Maybe<Text>[] => [
   ...event.types,
   ...pipe(
@@ -158,6 +194,7 @@ const webhookTexts = (event: WebhookEvent): readonly Maybe<Text>[] => [
   ...event.workflows,
 ];
 
+/** Collects the texts of any trigger that may hold expressions. */
 const textsOf = (event: Event): readonly Maybe<Text>[] => {
   if (event.type === "webhook") {
     return webhookTexts(event);
@@ -177,6 +214,7 @@ const textsOf = (event: Event): readonly Maybe<Text>[] => {
   return [];
 };
 
+/** Type-checks one trigger and returns the contexts it adds. */
 const checkEvent = (env: ExprEnv, event: Event, current: EventVars): EventVars => {
   for (const text of textsOf(event)) {
     checkString(env)(text, "");
@@ -190,6 +228,7 @@ const checkEvent = (env: ExprEnv, event: Event, current: EventVars): EventVars =
   return current;
 };
 
+/** Type-checks every trigger of a workflow and accumulates the contexts they declare for jobs. */
 export const checkEvents =
   (env: ExprEnv) =>
   (events: readonly Event[]): EventVars => {

@@ -12,9 +12,19 @@ import type {
   Severity,
 } from "#/config/index.ts";
 
+/**
+ * Character between the plugin name and the rule name in a qualified rule id.
+ * @hime5 fu4.resolve.rule-id-separator
+ */
 const SEPARATOR = "/";
+
+/**
+ * Index where the plugin name begins inside a qualified rule id.
+ * @hime5 fu4.resolve.plugin-name-start
+ */
 const START = 0;
 
+/** A rule that will run on a file, with the severity and options its config gave it. */
 export interface ActiveRule {
   readonly id: string;
   readonly rule: Rule;
@@ -22,12 +32,14 @@ export interface ActiveRule {
   readonly options: RuleOptions;
 }
 
+/** A rule id the config turns on for a file, before its implementation is looked up. */
 interface Enabled {
   readonly id: string;
   readonly severity: Exclude<Severity, "off">;
   readonly options: RuleOptions;
 }
 
+/** Keeps a configured rule only when its severity is not off, reading its severity and options. */
 const enabled = ([id, entry]: readonly [string, RuleEntry]): readonly Enabled[] => {
   const { severity, options } = settingOf(entry);
   if (severity === "off") {
@@ -36,16 +48,21 @@ const enabled = ([id, entry]: readonly [string, RuleEntry]): readonly Enabled[] 
   return [{ id, severity, options }];
 };
 
+/** Tells whether an override's file patterns select the given path. */
 const applies =
   (path: string) =>
   (override: Override): boolean =>
     selects(override.files)(path);
 
+/** Tells whether a path matches the config's ignore patterns, so no rule runs on it. */
 export const isIgnored =
   (config: Fu4Config) =>
   (path: string): boolean =>
     matcher(config.ignores ?? [])(path);
 
+/**
+ * Merges the base rule entries with every override that selects the path, later overrides winning.
+ */
 export const entriesFor =
   (config: Fu4Config) =>
   (path: string): Readonly<Record<string, RuleEntry>> => {
@@ -56,10 +73,14 @@ export const entriesFor =
     return merged;
   };
 
+/**
+ * Wraps the configured plugins once per plugin set so each rule use is counted by the usage meter.
+ */
 const meteredPlugins = Fn.memoize((plugins: NonNullable<Fu4Config["plugins"]>) =>
   usageMeter(import.meta.url).plugins(plugins),
 );
 
+/** Looks up a rule implementation from its plugin-qualified id among the metered plugins. */
 const ruleOf =
   (config: Fu4Config) =>
   (id: string): Option.Option<Rule> =>
@@ -73,6 +94,7 @@ const ruleOf =
       ),
     );
 
+/** Pairs an enabled entry with its rule implementation, dropping ids no plugin provides. */
 const activate =
   (config: Fu4Config) =>
   (entry: Enabled): readonly ActiveRule[] =>
@@ -82,6 +104,10 @@ const activate =
       Option.toArray,
     );
 
+/**
+ * Lists the rules that run on a path with their severity and options, after applying overrides and
+ * dropping rules turned off.
+ */
 export const activeRules =
   (config: Fu4Config) =>
   (path: string): readonly ActiveRule[] =>

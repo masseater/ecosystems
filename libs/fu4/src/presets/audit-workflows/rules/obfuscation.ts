@@ -1,6 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, Persona } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -26,17 +27,28 @@ import { computedIndices, consteval, constevalSubexprs } from "#/presets/express
 import type { Evaluation, Origin, Spanned } from "#/presets/expression-tree/index.ts";
 import { subfeatureOf } from "#/presets/subfeature/index.ts";
 
+/**
+ * Identifier and summary of the audit for hidden or roundabout uses of Actions features.
+ * @hime5 fu4.obfuscation.meta
+ */
 const meta = { ident: "obfuscation", desc: "obfuscated usage of GitHub Actions features" } as const;
 
+/** A note on obfuscated text, where it is and the persona that sees it. */
 type Annotation = readonly [string, Origin, Persona];
 
+/**
+ * Opening of an expression template, whose presence makes a constant string unfit to inline.
+ * @hime5 fu4.obfuscation.template-open
+ */
 const TEMPLATE_OPEN = "${{";
 
+/** Tells whether a constant value could be written in place of the expression that computes it. */
 const replaceable = (evaluation: Evaluation): boolean =>
   evaluation.type !== "array" &&
   evaluation.type !== "object" &&
   !(evaluation.type === "string" && pipe(evaluation.value, Str.includes(TEMPLATE_OPEN)));
 
+/** Notes a path component of an action reference that is empty, a dot or a double dot. */
 const componentAnnotation = (component: string): readonly string[] => {
   if (component === ".") {
     return ["actions reference contains '.'"];
@@ -50,9 +62,11 @@ const componentAnnotation = (component: string): readonly string[] => {
   return [];
 };
 
+/** Notes every suspicious path component of an action reference's subpath. */
 const repoAnnotations = (subpath: Option.Option<string>): readonly string[] =>
   pipe(Option.toArray(subpath), Arr.flatMap(Str.split("/")), Arr.flatMap(componentAnnotation));
 
+/** Notes subexpressions that evaluate to constants. */
 const reducible = (spanned: Spanned): readonly Annotation[] =>
   pipe(
     constevalSubexprs(spanned),
@@ -60,6 +74,7 @@ const reducible = (spanned: Spanned): readonly Annotation[] =>
     Arr.map(([subexpr]): Annotation => ["can be reduced to a constant", subexpr.origin, "regular"]),
   );
 
+/** Notes an expression that is constant as a whole, or else its constant parts. */
 const wholeAnnotations = (spanned: Spanned): readonly Annotation[] => {
   if (Option.exists(consteval(spanned.expr), replaceable)) {
     return [["can be replaced by its static evaluation", spanned.origin, "regular"]];
@@ -67,6 +82,7 @@ const wholeAnnotations = (spanned: Spanned): readonly Annotation[] => {
   return reducible(spanned);
 };
 
+/** Notes everything obfuscated in an expression, including computed indices. */
 const exprAnnotations = (spanned: Spanned): readonly Annotation[] => [
   ...wholeAnnotations(spanned),
   ...Arr.map(computedIndices(spanned), (index): Annotation => [
@@ -76,6 +92,7 @@ const exprAnnotations = (spanned: Spanned): readonly Annotation[] => [
   ]),
 ];
 
+/** Reports the suspicious path components of a step's action reference. */
 const repoFindings = (view: StepView, annotations: readonly string[]): Drafts => {
   if (Arr.isReadonlyArrayEmpty(annotations)) {
     return [];
@@ -85,15 +102,16 @@ const repoFindings = (view: StepView, annotations: readonly string[]): Drafts =>
     annotations,
     Arr.map((annotation) => annotated(annotation)(uses)),
   );
-  return [pipe(finding(meta), confidence("high"), severity("low"), at(...locations))];
+  return [pipe(finding(meta), confidence(SEVERITY.high), severity(SEVERITY.low), at(...locations))];
 };
 
+/** Reports a step whose with inputs come from one expression and so cannot be analyzed. */
 const opaqueWith = (view: StepView): FindingDraft =>
   pipe(
     finding(meta),
-    confidence("high"),
-    severity("informational"),
-    persona("regular"),
+    confidence(SEVERITY.high),
+    severity(SEVERITY.informational),
+    persona(PERSONA.regular),
     atPath(view.location, withKeys("uses"), annotated("this action")),
     atPath(
       view.location,
@@ -103,6 +121,7 @@ const opaqueWith = (view: StepView): FindingDraft =>
     ),
   );
 
+/** Reports the obfuscated reference and inputs of a step. */
 const step = (view: StepView): Drafts => {
   const { body } = view;
   if (!isRepositoryBody(body)) {
@@ -115,6 +134,7 @@ const step = (view: StepView): Drafts => {
   return [...repo, opaqueWith(view)];
 };
 
+/** Adds one note to a finding at the expression text it concerns. */
 const annotate =
   (input: AuditInput, start: number) =>
   (draft: FindingDraft, [annotation, origin, level]: Annotation): FindingDraft => {
@@ -126,6 +146,11 @@ const annotate =
     return pipe(draft, persona(level), atRaw(location));
   };
 
+/**
+ * Audit that flags action paths with dot segments, constant expressions written the long way,
+ * computed indices and opaque inputs.
+ * @hime5 fu4.obfuscation.audit
+ */
 export const obfuscation: Audit = {
   ...meta,
   step,
@@ -139,7 +164,7 @@ export const obfuscation: Audit = {
       if (Arr.isReadonlyArrayEmpty(annotations)) {
         return [];
       }
-      const base = pipe(finding(meta), confidence("high"), severity("low"));
+      const base = pipe(finding(meta), confidence(SEVERITY.high), severity(SEVERITY.low));
       return [Arr.reduce(annotations, base, annotate(input, span.start))];
     });
   },

@@ -2,6 +2,10 @@ import { ruleCases } from "#/presets/rule-cases.test.support.ts";
 
 import { popPlugin } from "./preset.ts";
 
+/**
+ * Four bars of I, IV, V and I in C major that establish the key before the bars a case appends.
+ * @hime5 fumx.test.out-of-key.c-major-cadence
+ */
 const C_MAJOR = `bar meter 4/4 tempo 120bpm {
   lead: E4 1/4, D4 1/4, C4 1/2
   pad: [C3 E3 G3] 1/1
@@ -23,6 +27,7 @@ bar {
   bass: C2 1/1
 }`;
 
+/** Appends bars to the C major opening, so a case is judged against an established key. */
 const after = (bars: string): string => `${C_MAJOR}\n${bars}`;
 
 ruleCases({

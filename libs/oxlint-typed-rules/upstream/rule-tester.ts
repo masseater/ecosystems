@@ -21,8 +21,10 @@ export interface UpstreamConfig {
     | undefined;
 }
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.jsx-filename */
 const JSX_FILENAME = "react.tsx";
 
+/** @hime5 oxlint-typed-rules.test.upstream-rule-tester.ts-filename */
 const TS_FILENAME = "file.ts";
 
 const parserOptionsOf = (config: UpstreamConfig | TestCase): Option.Option<UpstreamParserOptions> =>

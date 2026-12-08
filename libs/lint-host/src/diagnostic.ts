@@ -1,5 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 
+/** A problem a linter reports, ready to print. */
 export interface Reportable {
   readonly path: string;
   readonly line: number;
@@ -11,6 +12,7 @@ export interface Reportable {
   readonly severity: string;
 }
 
+/** Writes the detail and context of a problem in brackets. */
 export const diagnosticDetail = (diagnostic: Reportable): string =>
   pipe(
     [diagnostic.detail, diagnostic.context],
@@ -20,6 +22,7 @@ export const diagnosticDetail = (diagnostic: Reportable): string =>
     Arr.join(""),
   );
 
+/** Writes a problem as one line with its place, severity, rule and message. */
 export const formatDiagnostic = (diagnostic: Reportable): string => {
   const column = pipe(
     Option.fromNullishOr(diagnostic.column),
@@ -29,6 +32,7 @@ export const formatDiagnostic = (diagnostic: Reportable): string => {
   return `${diagnostic.path}:${String(diagnostic.line)}${column} ${diagnostic.severity} ${diagnostic.rule} ${diagnostic.message}${diagnosticDetail(diagnostic)}`;
 };
 
+/** A problem with a file that is not valid UTF-8. */
 export interface NotUtf8 {
   readonly path: string;
   readonly line: number;
@@ -38,6 +42,7 @@ export interface NotUtf8 {
   readonly severity: "error";
 }
 
+/** Reports a file a linter cannot read because it is not UTF-8. */
 export const notUtf8 =
   (tool: string) =>
   (path: string): NotUtf8 => ({
