@@ -26,7 +26,7 @@ import {
 import type { RunTask } from "#/workspace/index.ts";
 
 import { COMMAND_KIND } from "./command-kinds.ts";
-import type { CommandKind } from "./command-kinds.ts";
+import type { CommandSource } from "./command-kinds.ts";
 import { docSources } from "./doc-sources.ts";
 
 /** @hime5 msch.command-sources.root-directory */
@@ -76,14 +76,6 @@ const FIRST = 1;
 
 /** @hime5 msch.command-sources.line */
 const LINE = "\n";
-
-export interface CommandSource {
-  readonly kind: CommandKind;
-  readonly file: string;
-  readonly position: Pick<Problem, "line" | "column">;
-  readonly name: string;
-  readonly text: string;
-}
 
 const CommandText = Schema.Union([Schema.String, Schema.Array(Schema.String)]);
 

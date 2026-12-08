@@ -4,7 +4,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { positionOf } from "#/text-position.ts";
 
 import { COMMAND_KIND } from "./command-kinds.ts";
-import type { CommandSource } from "./command-sources.ts";
+import type { CommandSource } from "./command-kinds.ts";
 
 /** @hime5 msch.doc-sources.fence */
 const FENCE = /^(?<open>```(?:sh|bash|shell|console|zsh)?[ \t]*\n)(?<body>[\s\S]*?)^```[ \t]*$/gmu;

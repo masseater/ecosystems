@@ -1,7 +1,7 @@
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, pipe } from "effect";
 
-import type { CommandSource } from "./command-sources.ts";
+import type { CommandSource } from "./command-kinds.ts";
 
 /** @hime5 msch.package-scripts.rule */
 const RULE: RuleName = "package-script";
