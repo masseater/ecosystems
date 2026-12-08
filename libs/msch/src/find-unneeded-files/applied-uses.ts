@@ -1,6 +1,7 @@
 import { matcher } from "@r_masseater/path-kit";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
 import { parse as parseScript } from "rolldown/utils";
+import type { ESTree } from "rolldown/utils";
 import { isMap, isPair, isScalar, isSeq, parseDocument } from "yaml";
 import type { Document } from "yaml";
 
@@ -112,11 +113,7 @@ const commandUses =
     pipe(shellWordsIn(bash)(command), Arr.flatMap(usesBy(applied, runsBin)));
 
 /** @hime5 msch.applied-uses.string-literal */
-interface StringLiteral {
-  readonly type: "Literal";
-  readonly value: string;
-  readonly start: number;
-}
+type StringLiteral = Pick<ESTree.StringLiteral, "type" | "value" | "start">;
 
 const isStringLiteral = (value: unknown): value is StringLiteral =>
   isRecord(value) &&
