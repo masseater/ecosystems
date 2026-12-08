@@ -34,11 +34,6 @@ runs:
         gh auth setup-git
         commits="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq .total_commits)"
         git fetch --no-tags --depth="$((commits + 1))" origin "$HEAD_SHA"
-    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: node_modules/.cache/oxlint-plugin-decision
-        key: oxlint-plugin-decision-${{ github.sha }}
-        restore-keys: oxlint-plugin-decision-
     - id: durations
       if: inputs.shards != '1'
       shell: bash
@@ -104,11 +99,6 @@ runs:
         export PATH="${PATH//"$GITHUB_WORKSPACE"/$root}"
         "$moved" || vp install --frozen-lockfile
         node "$GITHUB_ACTION_PATH/verify.ts"
-    - if: always() && steps.verify.outcome != 'skipped'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: node_modules/.cache/oxlint-plugin-decision
-        key: oxlint-plugin-decision-${{ github.sha }}
     - if: always() && steps.verify.outcome != 'skipped'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
