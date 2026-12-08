@@ -8,6 +8,7 @@ import { kindOf, sourceOf } from "#/source/index.ts";
 
 import { projectOf, scriptParser } from "./project.ts";
 
+/** @hime5 fu4.test.lint-text.lint-text-input */
 export interface LintTextInput {
   readonly root: string;
   readonly path: string;

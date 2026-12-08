@@ -40,6 +40,7 @@ export interface BrowserSignal<Payload> {
   readonly record: (payload: Payload) => Effect.Effect<void>;
 }
 
+/** @hime5 workers-otel.receive.browser-options */
 export interface BrowserOptions {
   readonly service: string;
 }
@@ -69,6 +70,7 @@ const isSameOrigin = (request: Request): boolean =>
     Option.exists((host) => host === new URL(request.url).host),
   );
 
+/** @hime5 workers-otel.receive.read */
 interface Read {
   readonly bytes: number;
   readonly chunks: readonly Uint8Array[];

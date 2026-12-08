@@ -17,6 +17,7 @@ const DIGIT = /^\d$/u;
 /** @hime5 fu4.format-placeholders.number */
 const NUMBER = /^\d+$/u;
 
+/** @hime5 fu4.format-placeholders.scan */
 interface Scan {
   readonly start: Option.Option<number>;
   readonly end: Option.Option<number>;
@@ -48,6 +49,7 @@ const inside = (start: number, char: string, index: number): Scan => {
   return opened(char, index);
 };
 
+/** @hime5 fu4.format-placeholders.span */
 interface Span {
   readonly start: number;
   readonly end: number;

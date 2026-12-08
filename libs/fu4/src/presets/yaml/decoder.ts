@@ -5,6 +5,7 @@ import { codePoints } from "#/presets/text/index.ts";
 
 import { isNull, isQuoted, valueAt } from "./node.ts";
 
+/** @hime5 fu4.yaml-decoder.sink */
 export type Sink = (message: string) => void;
 
 /** @hime5 fu4.yaml-decoder.shown-characters */

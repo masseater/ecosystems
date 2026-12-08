@@ -60,6 +60,7 @@ const matcherOf = (trigger: TriggerData): Option.Option<string> =>
     Option.orElse(() => Option.fromUndefinedOr(trigger.matcher)),
   );
 
+/** @hime5 agent-effect-plugins.claude-files.command */
 type Command = Readonly<{
   command: string;
   args: readonly string[];

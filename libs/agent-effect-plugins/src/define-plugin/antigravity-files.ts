@@ -82,12 +82,14 @@ const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
 /** @hime5 agent-effect-plugins.antigravity-files.tool-event-set */
 const TOOL_EVENT_SET: ReadonlySet<AntigravityEvent> = new Set(TOOL_EVENTS);
 
+/** @hime5 agent-effect-plugins.antigravity-files.entry */
 type Entry = Readonly<{
   event: AntigravityEvent;
   handler: AntigravityHandler;
   matcher: Option.Option<string>;
 }>;
 
+/** @hime5 agent-effect-plugins.antigravity-files.named */
 type Named = readonly [string, readonly Entry[]];
 
 const quoted = (word: string): string =>

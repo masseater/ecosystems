@@ -11,6 +11,7 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 workers-otel.app-name.app-named */
 export type AppNamed = Readonly<{
   prefix: string;
   requireAppPrefix: Effect.Effect<readonly string[], never, Stack>;

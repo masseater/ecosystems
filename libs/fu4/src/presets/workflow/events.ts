@@ -22,6 +22,7 @@ import type { Sink } from "./sink.ts";
 /** @hime5 fu4.events.schedule-element */
 const SCHEDULE_ELEMENT = 'element of "schedule" section';
 
+/** @hime5 fu4.events.schedule-state */
 interface ScheduleState {
   readonly cron?: Text;
   readonly timezone?: Text;

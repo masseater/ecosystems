@@ -3,6 +3,7 @@ import { Mac } from "effect/crypto";
 
 import { TraceRequest, UnreadableBody, bodyOf, logTraceRequest } from "#/span/index.ts";
 
+/** @hime5 workers-otel.workers-tracing-trace-sink.trace-sink-env */
 type TraceSinkEnv = Readonly<{ TRACE_SINK_TOKEN: string }>;
 
 /** @hime5 workers-otel.workers-tracing-trace-sink.runtime */

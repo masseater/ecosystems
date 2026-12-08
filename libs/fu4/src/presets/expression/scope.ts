@@ -3,6 +3,7 @@ import type { Option } from "effect";
 import type { Expr } from "#/presets/expression/ast.ts";
 import type { ExprType } from "#/presets/expression/types.ts";
 
+/** @hime5 fu4.expression-scope.type-env */
 export interface TypeEnv {
   readonly vars: Readonly<Record<string, ExprType>>;
   readonly contexts: readonly string[];
@@ -10,6 +11,7 @@ export interface TypeEnv {
   readonly configVars: Option.Option<readonly string[]>;
 }
 
+/** @hime5 fu4.expression-scope.scope */
 export interface Scope {
   readonly env: TypeEnv;
   readonly fail: (expr: Expr, message: string) => void;

@@ -28,6 +28,7 @@ const REGISTRIES: readonly string[] = [
 /** @hime5 fu4.action-runs.dockerfile */
 const DOCKERFILE = "Dockerfile";
 
+/** @hime5 fu4.action-runs.prop */
 type Prop = keyof ActionRuns;
 
 /** @hime5 fu4.action-runs.props */
@@ -75,6 +76,7 @@ const JAVASCRIPT_INVALID: readonly string[] = [
   "env",
 ];
 
+/** @hime5 fu4.action-runs.local */
 export interface Local {
   readonly fail: Fail;
   readonly project: Project;

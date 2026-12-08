@@ -4,6 +4,7 @@ import { routeOf } from "#/book/index.ts";
 import type { Book, Skill } from "#/book/index.ts";
 import type { LinkResolver } from "#/render-markdown.ts";
 
+/** @hime5 intent-book.links.target */
 type Target = readonly [string, string];
 
 /** @hime5 intent-book.links.leading-slash */

@@ -16,6 +16,7 @@ const isCheckout = usesMatches("actions/checkout");
 
 const isUpload = usesMatches("actions/upload-artifact");
 
+/** @hime5 fu4.artipacked-steps.checkout */
 export interface Checkout {
   readonly step: StepView;
   readonly uses: RepositoryUses;

@@ -55,6 +55,7 @@ const isCreateToken = usesMatches("actions/create-github-app-token");
 const base = (level: Confidence): FindingDraft =>
   pipe(finding(meta), confidence(level), severity(SEVERITY.high), persona(PERSONA.regular));
 
+/** @hime5 fu4.github-app.token-step */
 interface TokenStep {
   readonly view: StepView;
   readonly inputs: ReadonlyMap<string, EnvValue>;

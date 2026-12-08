@@ -24,6 +24,7 @@ export const rawEntries =
       ),
     );
 
+/** @hime5 fu4.raw-value.parse */
 type Parse = (node: YamlNode) => Option.Option<RawValue>;
 
 const rawArray = (node: YamlNode, parse: Parse): RawValue => ({

@@ -11,22 +11,26 @@ import type { Named } from "./declarations.ts";
 import type { From } from "./problem.ts";
 import { importedUriOf } from "./scope.ts";
 
+/** @hime5 fumx.outline.span */
 export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
+/** @hime5 fumx.outline.named-span */
 export interface NamedSpan {
   readonly type: Named["$type"];
   readonly name: string;
   readonly span: Span;
 }
 
+/** @hime5 fumx.outline.import-span */
 export interface ImportSpan {
   readonly path: string;
   readonly span: Span;
 }
 
+/** @hime5 fumx.outline.outline */
 export interface Outline {
   readonly title: Option.Option<Span>;
   readonly names: readonly NamedSpan[];

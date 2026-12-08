@@ -1,10 +1,12 @@
 import { Option, Record as Rec, pipe } from "effect";
 
+/** @hime5 fu4.input-tree.input-node */
 export interface InputNode {
   readonly path: string;
   readonly children: Readonly<Record<string, InputNode>>;
 }
 
+/** @hime5 fu4.input-tree.spec */
 interface Spec {
   readonly [name: string]: Spec;
 }

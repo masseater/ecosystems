@@ -10,12 +10,14 @@ import type { API, Node, SourceFile } from "@r_masseater/repo-kit/compiler";
 import { descendantsOf, POSITION_BASE } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
+/** @hime5 doc-migrate.doc-block */
 export interface DocBlock {
   readonly start: number;
   readonly end: number;
   readonly text: string;
 }
 
+/** @hime5 doc-migrate.definition */
 export interface Definition {
   readonly line: number;
   readonly docLine: number;

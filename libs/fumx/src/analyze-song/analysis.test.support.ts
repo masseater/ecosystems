@@ -19,6 +19,7 @@ const BEATS = 4;
 /** @hime5 fumx.test.analysis.bpm */
 const BPM = 120;
 
+/** @hime5 fumx.test.analysis.bar-spec */
 export interface BarSpec {
   readonly bass: string;
   readonly keys: string;

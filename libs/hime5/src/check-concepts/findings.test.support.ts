@@ -110,6 +110,7 @@ export const findingsAfterEdit = Effect.fn("findingsAfterEdit")(function* findin
   return [describe(before), describe(after)] as const;
 });
 
+/** @hime5 hime5.test.findings.change */
 export type Change = (root: string) => Effect.Effect<void, never, FixtureFiles | RepositoryFiles>;
 
 const cacheEntries = Effect.fn("cacheEntries")(function* cacheEntries(root: string) {

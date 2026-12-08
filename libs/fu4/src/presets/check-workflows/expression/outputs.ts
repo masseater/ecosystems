@@ -84,6 +84,7 @@ export const actionOutputsOf =
       },
     });
 
+/** @hime5 fu4.outputs.job-info */
 export type JobInfo =
   | { readonly type: "steps"; readonly outputs: readonly string[] }
   | { readonly type: "call"; readonly uses: Option.Option<Text> };

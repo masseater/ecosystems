@@ -31,6 +31,7 @@ const CALL_TYPES: Readonly<Record<string, CallInputType>> = {
   string: "string",
 };
 
+/** @hime5 fu4.workflow-call.input-state */
 interface InputState {
   readonly input: CallEventInput;
   readonly typed: boolean;

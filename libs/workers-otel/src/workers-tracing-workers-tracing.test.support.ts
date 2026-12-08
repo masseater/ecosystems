@@ -115,6 +115,7 @@ export const oneSpan = (
 ): Effect.Effect<ReceivedSpan, WaitError> =>
   waitForSpans({ where }).pipe(Effect.flatMap((spans) => Effect.fromOption(Array.head(spans))));
 
+/** @hime5 workers-otel.test.workers-tracing.request-tree */
 export interface RequestTree {
   readonly root: ReceivedSpan;
   readonly put: ReceivedSpan;

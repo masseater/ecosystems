@@ -18,6 +18,7 @@ export class CommandFailed extends taggedError<CommandFailed, { readonly brand: 
   { message: Schema.String },
 ) {}
 
+/** @hime5 node-repo.process.command */
 export interface Command {
   readonly command: string;
   readonly args: readonly string[];
@@ -101,11 +102,13 @@ const outputWith = (command: Command): Spawned<string> =>
     Effect.map(({ output }) => Str.trim(output)),
   );
 
+/** @hime5 node-repo.process.captured */
 export interface Captured {
   readonly valid: boolean;
   readonly output: string;
 }
 
+/** @hime5 node-repo.process.captured-command */
 export type CapturedCommand = Command & Readonly<{ output?: "all" | "stdout" }>;
 
 const capturedWith = ({

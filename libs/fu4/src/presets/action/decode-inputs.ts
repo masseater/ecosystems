@@ -17,8 +17,10 @@ import {
 } from "#/presets/yaml/index.ts";
 import type { Sink, Pair } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.decode-inputs.inputs */
 export type Inputs = Readonly<Record<string, ActionInput>>;
 
+/** @hime5 fu4.decode-inputs.fields */
 interface Fields {
   readonly required: boolean;
   readonly defaulted: boolean;
@@ -78,6 +80,7 @@ const inputOf = (name: string, node: YamlNode, fields: Fields): ActionInput => (
   deprecationMessage: Str.trim(fields.message),
 });
 
+/** @hime5 fu4.decode-inputs.progress */
 interface Progress {
   readonly inputs: Inputs;
   readonly unexpected: Option.Option<string>;

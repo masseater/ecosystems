@@ -6,6 +6,7 @@ import { rustType } from "#/render-rust/rust-type.ts";
 import type { Item, Struct, Tagged, Ty, Variant } from "#/rust-item/index.ts";
 import { attribute, docLines, escape } from "#/rust-text.ts";
 
+/** @hime5 node-repo.render-items.style */
 export interface Style {
   readonly derive: (base: readonly string[]) => string;
   readonly specta: (ty: Ty) => Ty;
@@ -52,6 +53,7 @@ const struct =
     ];
   };
 
+/** @hime5 node-repo.render-items.laid */
 interface Laid {
   readonly head: readonly string[];
   readonly name: string;

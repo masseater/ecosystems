@@ -1,3 +1,4 @@
+/** @hime5 fu4.shell-codes.code */
 export interface Code {
   readonly number: number;
   readonly level: "error" | "info" | "style" | "warning";

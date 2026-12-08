@@ -29,6 +29,7 @@ const DECIMALS = 9;
 /** @hime5 fumx.compare.shown */
 const SHOWN = 20;
 
+/** @hime5 fumx.compare.tally */
 export interface Tally {
   readonly expected: number;
   readonly actual: number;
@@ -36,6 +37,7 @@ export interface Tally {
   readonly extra: readonly string[];
 }
 
+/** @hime5 fumx.compare.comparison */
 export interface Comparison {
   readonly notes: Tally;
   readonly controls: Tally;
@@ -172,6 +174,7 @@ const actualControlsOf: From<Song, readonly string[]> = (song) =>
     ),
   );
 
+/** @hime5 fumx.compare.tempo-point */
 interface TempoPoint {
   readonly tick: number;
   readonly microseconds: number;
@@ -291,6 +294,7 @@ const actualMarksOf: From<Song, readonly string[]> = (song) =>
 const isClean: From<Tally, boolean> = (tally) =>
   !Arr.isReadonlyArrayNonEmpty(tally.missing) && !Arr.isReadonlyArrayNonEmpty(tally.extra);
 
+/** @hime5 fumx.compare.compare-input */
 export interface CompareInput {
   readonly plan: Plan;
   readonly bars: readonly LaidBar[];

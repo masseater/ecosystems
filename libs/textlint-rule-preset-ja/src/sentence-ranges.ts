@@ -4,6 +4,7 @@ import { SentenceSplitterSyntax, split } from "sentence-splitter";
 /** @hime5 textlint-rule-preset-ja.sentence-ranges.separators */
 const SEPARATORS = ["。", "．", "！", "？"];
 
+/** @hime5 textlint-rule-preset-ja.sentence-ranges.range */
 export type Range = readonly [number, number];
 
 export const sentenceRanges = (text: string): readonly Range[] =>

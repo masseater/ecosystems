@@ -5,6 +5,7 @@ import type { FieldName } from "./bounds.ts";
 import { fieldOf } from "./field.ts";
 import type { Field } from "./field.ts";
 
+/** @hime5 fu4.cron-schedule.schedule */
 export type Schedule = Readonly<Record<FieldName, Field>>;
 
 /** @hime5 fu4.cron-schedule.whitespace */

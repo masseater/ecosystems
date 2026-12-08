@@ -3,8 +3,10 @@ import { Base64 } from "effect/encoding";
 
 import { ASSET_CACHE_CONTROL, SECURITY_HEADERS } from "#/policy/index.ts";
 
+/** @hime5 workers-otel.static.page-headers */
 export type PageHeaders = Readonly<{ path: string; headers: Readonly<Record<string, string>> }>;
 
+/** @hime5 workers-otel.static.page-hashes */
 export type PageHashes = Readonly<{ page: string; hashes: readonly string[] }>;
 
 /** @hime5 workers-otel.static.utf8-encoder */
@@ -109,6 +111,7 @@ export const sourceHash = (body: string): Effect.Effect<string> =>
     Effect.map((digest) => `'sha256-${Base64.encode(new Uint8Array(digest))}'`),
   );
 
+/** @hime5 workers-otel.static.inline */
 type Inline = Readonly<{ attributes: string; body: string }>;
 
 const groupOf = (groups: Readonly<Record<string, string>> | undefined, name: string): string =>

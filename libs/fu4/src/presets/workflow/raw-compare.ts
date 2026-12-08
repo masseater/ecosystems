@@ -5,6 +5,7 @@ import type { RawValue } from "#/presets/workflow/job-types.ts";
 
 import { containsExpression } from "./expression-text.ts";
 
+/** @hime5 fu4.raw-compare.compare */
 export type Compare = (left: RawValue) => (right: RawValue) => boolean;
 
 const sameProps = (

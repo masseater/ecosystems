@@ -1,16 +1,19 @@
 import { Array as Arr, Option, String, pipe } from "effect";
 
+/** @hime5 node-repo.copies.rust-file */
 export interface RustFile {
   readonly path: string;
   readonly source: string;
 }
 
+/** @hime5 node-repo.copies.copy */
 export interface Copy {
   readonly path: string;
   readonly line: number;
   readonly name: string;
 }
 
+/** @hime5 node-repo.copies.declared */
 interface Declared {
   readonly name: string;
   readonly index: number;

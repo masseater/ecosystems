@@ -10,11 +10,13 @@ const NONE = 0;
 /** @hime5 fumx.sounding.first-bar */
 const FIRST = 1;
 
+/** @hime5 fumx.sounding.span */
 export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
+/** @hime5 fumx.sounding.sounding */
 export interface Sounding extends Span {
   readonly track: string;
   readonly line: number;

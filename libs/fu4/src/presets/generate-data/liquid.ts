@@ -17,10 +17,12 @@ const EMPTY_ROW = /^\|\s*\|\s*$/u;
 /** @hime5 fu4.liquid.reusables-group */
 const REUSABLES = "reusables";
 
+/** @hime5 fu4.liquid.run */
 type Run = <Value>(
   effect: Effect.Effect<Value, GenerateDataError, HttpClient.HttpClient>,
 ) => Promise<Value>;
 
+/** @hime5 fu4.liquid.render */
 type Render = (source: string) => Effect.Effect<string, GenerateDataError>;
 
 const decodeString = Schema.decodeUnknownEffect(Schema.String);

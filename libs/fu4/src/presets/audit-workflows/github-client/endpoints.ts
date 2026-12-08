@@ -1,5 +1,6 @@
 import { String as Str } from "effect";
 
+/** @hime5 fu4.endpoints.endpoints */
 export interface Endpoints {
   readonly api: string;
   readonly web: string;

@@ -5,6 +5,7 @@ import { withMix } from "./als-mix.test.support.ts";
 import type { MixSpec } from "./als-mix.test.support.ts";
 import { FIRST, indexIn, timeOf } from "./als-xml.test.support.ts";
 
+/** @hime5 fumx.test.als-to-fumx.note-spec */
 export interface NoteSpec {
   readonly time: number;
   readonly duration: number;
@@ -14,6 +15,7 @@ export interface NoteSpec {
   readonly enabled?: boolean;
 }
 
+/** @hime5 fumx.test.als-to-fumx.clip-spec */
 export interface ClipSpec {
   readonly start: number;
   readonly end: number;
@@ -25,28 +27,33 @@ export interface ClipSpec {
   readonly notes: readonly NoteSpec[];
 }
 
+/** @hime5 fumx.test.als-to-fumx.track-spec */
 export interface TrackSpec {
   readonly name?: string;
   readonly clips: readonly ClipSpec[];
   readonly mix?: MixSpec;
 }
 
+/** @hime5 fumx.test.als-to-fumx.tempo-spec */
 export interface TempoSpec {
   readonly beat: number;
   readonly bpm: number;
 }
 
+/** @hime5 fumx.test.als-to-fumx.meter-spec */
 export interface MeterSpec {
   readonly beat: number;
   readonly numerator: number;
   readonly denominator: number;
 }
 
+/** @hime5 fumx.test.als-to-fumx.locator-spec */
 export interface LocatorSpec {
   readonly beat: number;
   readonly name: string;
 }
 
+/** @hime5 fumx.test.als-to-fumx.set-spec */
 export interface SetSpec {
   readonly tracks: readonly TrackSpec[];
   readonly tempo?: readonly TempoSpec[];

@@ -24,6 +24,7 @@ const DEFAULT_MICROSECONDS = 500_000;
 /** @hime5 fumx.layout.max-decimals */
 const MAX_DECIMALS = 9;
 
+/** @hime5 fumx.layout.laid-tempo */
 export interface LaidTempo {
   readonly offset: number;
   readonly length: number;
@@ -31,17 +32,20 @@ export interface LaidTempo {
   readonly target: Option.Option<number>;
 }
 
+/** @hime5 fumx.layout.span */
 export interface Span {
   readonly start: number;
   readonly length: number;
 }
 
+/** @hime5 fumx.layout.laid-bar */
 export interface LaidBar extends Span {
   readonly meter: string;
   readonly tempo: readonly LaidTempo[];
   readonly marks: readonly string[];
 }
 
+/** @hime5 fumx.layout.signature */
 interface Signature {
   readonly numerator: number;
   readonly denominator: number;
@@ -71,6 +75,7 @@ const meterText =
     return fractionOf(length);
   };
 
+/** @hime5 fumx.layout.ramp */
 interface Ramp {
   readonly start: TempoChange;
   readonly end: number;

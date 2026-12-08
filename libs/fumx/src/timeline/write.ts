@@ -19,12 +19,14 @@ const SINGLE = 1;
 /** @hime5 fumx.write.indent */
 const INDENT = "  ";
 
+/** @hime5 fumx.write.written */
 export interface Written {
   readonly text: string;
   readonly plan: Plan;
   readonly bars: readonly LaidBar[];
 }
 
+/** @hime5 fumx.write.previous */
 interface Previous {
   readonly meter: Option.Option<string>;
   readonly microseconds: Option.Option<number>;
@@ -101,6 +103,7 @@ const barBodyOf: From<Plan, From<LaidBar, readonly string[]>> = (plan) => (bar) 
   ),
 ];
 
+/** @hime5 fumx.write.walk */
 interface Walk {
   readonly lines: readonly string[];
   readonly previous: Previous;
@@ -167,6 +170,7 @@ const trackLineOf =
       " ",
     );
 
+/** @hime5 fumx.write.heading */
 interface Heading {
   readonly plan: Plan;
   readonly title: string;
@@ -184,6 +188,7 @@ const headerOf: From<Heading, readonly string[]> = ({ plan, title }) => [
   ...pipe(plan.parts, Arr.map(trackLineOf(plan))),
 ];
 
+/** @hime5 fumx.write.write-input */
 export interface WriteInput {
   readonly timeline: Timeline;
   readonly title: string;

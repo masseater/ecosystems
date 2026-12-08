@@ -7,8 +7,10 @@ import type { EnvValue, If, LoE, RepositoryUses, Uses } from "./common-model.ts"
 import type { SymbolicLocation } from "./finding-model.ts";
 import type { ActionInput, AuditInput, NormalJob } from "./input-model.ts";
 
+/** @hime5 fu4.step.capability */
 export type Capability = "arbitrary" | "structured" | "fixed";
 
+/** @hime5 fu4.step.step-body-common */
 export type StepBodyCommon =
   | {
       readonly type: "uses";
@@ -17,6 +19,7 @@ export type StepBodyCommon =
     }
   | { readonly type: "run"; readonly run: string };
 
+/** @hime5 fu4.step.repository-body */
 export interface RepositoryBody {
   readonly type: "uses";
   readonly uses: RepositoryUses;
@@ -26,12 +29,14 @@ export interface RepositoryBody {
 export const isRepositoryBody = (body: StepBodyCommon): body is RepositoryBody =>
   body.type === "uses" && body.uses.type === "repository";
 
+/** @hime5 fu4.step.expansion */
 export interface Expansion {
   readonly path: string;
   readonly value: string;
   readonly location: SymbolicLocation;
 }
 
+/** @hime5 fu4.step.matrix-view */
 export interface MatrixView {
   readonly location: SymbolicLocation;
   readonly expansions: readonly Expansion[];
@@ -40,6 +45,7 @@ export interface MatrixView {
   readonly indirectExclusions: Option.Option<SymbolicLocation>;
 }
 
+/** @hime5 fu4.step.step-view */
 export interface StepView {
   readonly kind: "workflow" | "composite";
   readonly input: AuditInput;

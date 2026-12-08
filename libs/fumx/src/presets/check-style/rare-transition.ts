@@ -44,6 +44,7 @@ const suggestionsOf = (context: Context): string =>
     Arr.join(", "),
   );
 
+/** @hime5 fumx.rare-transition.limits */
 interface Limits {
   readonly share: number;
   readonly seen: number;

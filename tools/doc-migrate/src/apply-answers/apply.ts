@@ -22,17 +22,20 @@ import type { Definition } from "#/read-definitions/index.ts";
 
 import { renderDoc } from "./render.ts";
 
+/** @hime5 doc-migrate.answered */
 interface Answered {
   readonly item: BatchItem;
   readonly answer: Answer;
 }
 
+/** @hime5 doc-migrate.edit */
 interface Edit {
   readonly start: number;
   readonly end: number;
   readonly text: string;
 }
 
+/** @hime5 doc-migrate.apply-context */
 interface ApplyContext {
   readonly api: API;
   readonly root: string;

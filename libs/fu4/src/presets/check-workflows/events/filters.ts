@@ -5,6 +5,7 @@ import { quote } from "#/presets/text/index.ts";
 import type { EventFilter } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.filters.exclusive */
 export interface Exclusive {
   readonly filter: EventFilter | undefined;
   readonly ignore: EventFilter | undefined;

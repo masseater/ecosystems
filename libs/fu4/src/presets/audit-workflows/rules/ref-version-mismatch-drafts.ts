@@ -26,6 +26,7 @@ export const meta = {
   desc: "action's hash pin has mismatched or missing version comment",
 } as const;
 
+/** @hime5 fu4.ref-version-mismatch-drafts.wording */
 interface Wording {
   readonly annotation: string;
   readonly advice: string;

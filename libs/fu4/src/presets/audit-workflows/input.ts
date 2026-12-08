@@ -19,6 +19,7 @@ const EMPTY = (): string => "empty input";
 /** @hime5 fu4.input.decoded-cache */
 const cache = new WeakMap<Source, Option.Option<AuditInput>>();
 
+/** @hime5 fu4.input.base */
 interface Base {
   readonly filename: string;
   readonly path: string;
@@ -26,6 +27,7 @@ interface Base {
   readonly document: Document;
 }
 
+/** @hime5 fu4.input.build */
 type Build = (base: Base) => (node: YamlNode) => Result.Result<AuditInput, string>;
 
 const preCommit: Build = (base) => (node) => {

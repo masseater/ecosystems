@@ -4,10 +4,13 @@ import { RuleTester as OxlintRuleTester } from "vite-plus/lint/plugins-dev";
 
 import { distinct } from "./test-cases.ts";
 
+/** @hime5 oxlint-typed-rules.test.react-testkit.valid-case */
 export type ValidCase = OxlintRuleTester.ValidTestCase;
 
+/** @hime5 oxlint-typed-rules.test.react-testkit.invalid-case */
 export type InvalidCase = OxlintRuleTester.InvalidTestCase;
 
+/** @hime5 oxlint-typed-rules.test.react-testkit.upstream-cases */
 export interface UpstreamCases {
   readonly valid: readonly (ValidCase | string)[];
   readonly invalid: readonly InvalidCase[];

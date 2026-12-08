@@ -5,6 +5,7 @@ import type { Checker, CompilerOptions, Program as NativeProgram, Project } from
 import { CompatSymbol } from "./compat-symbol.ts";
 import { CompatType } from "./compat-type.ts";
 
+/** @hime5 oxlint-typed-rules.compat.compat-checker */
 export interface CompatChecker {
   readonly getSymbolAtLocation: (node: Node) => CompatSymbol | undefined;
   readonly getAliasedSymbol: (symbol: CompatSymbol) => CompatSymbol;
@@ -16,6 +17,7 @@ export interface CompatChecker {
   readonly typeToString: (type: CompatType) => string;
 }
 
+/** @hime5 oxlint-typed-rules.compat.compat-program */
 export interface CompatProgram {
   readonly native: Project;
   readonly getSourceFile: (fileName: string) => SourceFile | undefined;

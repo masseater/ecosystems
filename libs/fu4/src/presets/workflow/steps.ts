@@ -13,8 +13,10 @@ import { parseEnv } from "./sections.ts";
 import { checkSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
+/** @hime5 fu4.steps.shape */
 type Shape = "unknown" | "action" | "docker" | "run";
 
+/** @hime5 fu4.steps.step-state */
 interface StepState {
   readonly step: Step;
   readonly shape: Shape;

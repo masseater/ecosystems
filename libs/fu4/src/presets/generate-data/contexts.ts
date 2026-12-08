@@ -32,10 +32,12 @@ const ALLOWLIST = /_contextEnvAllowlist[^{]*\{(?<body>[^}]*)\}/u;
 /** @hime5 fu4.generate-data.contexts.quoted-name */
 const QUOTED = /"(?<name>[^"]+)"/gu;
 
+/** @hime5 fu4.generate-data.contexts.context-tree */
 export interface ContextTree {
   readonly [key: string]: string | ContextTree;
 }
 
+/** @hime5 fu4.generate-data.contexts.row */
 type Row = readonly [readonly string[], string];
 
 const splitPath = Str.split(SEPARATOR);

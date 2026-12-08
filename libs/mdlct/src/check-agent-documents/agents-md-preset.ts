@@ -76,6 +76,7 @@ export const agentsMdPlugin: Plugin = definePlugin({
   rules: { ...EVERY.rules, ...ROOT.rules, ...WORKSPACE.rules },
 });
 
+/** @hime5 mdlct.agents-md-preset.agents-md-options */
 export interface AgentsMdOptions {
   readonly rootTitle?: string;
   readonly sections?: readonly (readonly string[])[];

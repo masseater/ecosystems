@@ -14,6 +14,7 @@ export type Trigger<Event extends HookEvent> = Readonly<{
       >
     : Readonly<{ matcher?: string; tools?: never }>);
 
+/** @hime5 agent-effect-plugins.define-hook.triggers */
 export type Triggers = Readonly<{ [Event in HookEvent]?: Trigger<Event> }>;
 
 export type Named<Event extends ToolEvent, Name extends ToolName> = Name extends ToolName
@@ -47,6 +48,7 @@ export type Hook<On extends Triggers, Failure, Requirements> = Readonly<{
   run: (input: InputOf<On>) => Effect.Effect<OutputOf<On>, Failure, Requirements>;
 }>;
 
+/** @hime5 agent-effect-plugins.define-hook.any-hook */
 export type AnyHook = Readonly<{
   entry: string;
   on: Triggers;

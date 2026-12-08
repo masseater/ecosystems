@@ -65,6 +65,7 @@ const isAppend = (redirect: SyntaxNode): boolean =>
     Arr.some((child) => !child.named && child.type === ">>"),
   );
 
+/** @hime5 fu4.shell-sequences.target */
 interface Target {
   readonly file: string;
   readonly at: SyntaxNode;

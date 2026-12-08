@@ -9,6 +9,7 @@ import { renderMarkdown } from "./render-markdown.ts";
 /** @hime5 intent-book.test.render-markdown.script-scheme */
 const SCRIPT_SCHEME = Arr.join(["java", "script:"], "");
 
+/** @hime5 intent-book.test.render-markdown.html-page */
 type HtmlPage = RenderedMarkdown & { readonly html: string };
 
 const html = (

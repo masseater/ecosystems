@@ -55,18 +55,23 @@ const HEADER = 4;
 /** @hime5 fu4.test.zizmor-online.hex-radix */
 const HEX = 16;
 
+/** @hime5 fu4.test.zizmor-online.respond */
 export type Respond = () => Response;
 
+/** @hime5 fu4.test.zizmor-online.routes */
 export type Routes = Readonly<Record<string, Respond>>;
 
+/** @hime5 fu4.test.zizmor-online.ref-line */
 export type RefLine = readonly [string, string];
 
+/** @hime5 fu4.test.zizmor-online.server */
 export interface Server {
   readonly routes: Routes;
   readonly calls: () => readonly string[];
   readonly record: (key: string) => void;
 }
 
+/** @hime5 fu4.test.zizmor-online.run */
 export interface Run {
   readonly uses: string;
   readonly server: Server;

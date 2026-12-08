@@ -29,11 +29,13 @@ const NEXT = 1;
 /** @hime5 fu4.expressions.static-flag-index */
 const STATIC_FLAG = 2;
 
+/** @hime5 fu4.expressions.extracted */
 export interface Extracted {
   readonly raw: string;
   readonly fenced: boolean;
 }
 
+/** @hime5 fu4.expressions.fenced-at */
 export interface FencedAt {
   readonly expr: Extracted;
   readonly start: number;
@@ -119,6 +121,7 @@ export const extractAllFenced = (text: string): readonly FencedAt[] =>
     },
   });
 
+/** @hime5 fu4.expressions.feature */
 interface Feature {
   readonly text: string;
   readonly start: number;

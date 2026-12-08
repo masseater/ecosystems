@@ -22,6 +22,7 @@ export class MalformedExport extends taggedError<
   { readonly brand: unique symbol }
 >()("MalformedExport", { message: Schema.String }) {}
 
+/** @hime5 workers-otel.protocol.endpoint */
 export interface Endpoint {
   readonly key: SignalKey;
   readonly httpPath: string;
@@ -110,6 +111,7 @@ export const gunzipWhen =
       },
     );
 
+/** @hime5 workers-otel.protocol.store */
 export type Store = (
   endpoint: Endpoint,
 ) => (message: Message) => Effect.Effect<void, MalformedExport | ForwardFailed>;

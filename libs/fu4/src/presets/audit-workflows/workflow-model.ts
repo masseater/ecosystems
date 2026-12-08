@@ -12,29 +12,36 @@ import type {
   Uses,
 } from "./common-model.ts";
 
+/** @hime5 fu4.workflow-model.dispatch-input-type */
 export type DispatchInputType = "boolean" | "choice" | "environment" | "number" | "string";
 
+/** @hime5 fu4.workflow-model.call-input-type */
 export type CallInputType = Exclude<DispatchInputType, "choice" | "environment">;
 
+/** @hime5 fu4.workflow-model.workflow-call-event */
 export interface WorkflowCallEvent {
   readonly inputs: ReadonlyMap<string, CallInputType>;
   readonly outputs: ReadonlyMap<string, string>;
   readonly secrets: readonly string[];
 }
 
+/** @hime5 fu4.workflow-model.workflow-dispatch-event */
 export interface WorkflowDispatchEvent {
   readonly inputs: ReadonlyMap<string, DispatchInputType>;
 }
 
+/** @hime5 fu4.workflow-model.event-body */
 export type EventBody =
   | { readonly type: "default" }
   | { readonly type: "body"; readonly node: YamlNode; readonly types: readonly string[] };
 
+/** @hime5 fu4.workflow-model.trigger-syntax */
 export type TriggerSyntax =
   | { readonly type: "scalar" }
   | { readonly type: "sequence"; readonly events: readonly string[] }
   | { readonly type: "mapping" };
 
+/** @hime5 fu4.workflow-model.trigger */
 export interface Trigger {
   readonly events: ReadonlyMap<string, EventBody>;
   readonly syntax: TriggerSyntax;
@@ -42,19 +49,23 @@ export interface Trigger {
   readonly workflowDispatch: Option.Option<WorkflowDispatchEvent>;
 }
 
+/** @hime5 fu4.workflow-model.run-defaults */
 export interface RunDefaults {
   readonly shell: Option.Option<LoE<string>>;
   readonly workingDirectory: Option.Option<string>;
 }
 
+/** @hime5 fu4.workflow-model.defaults */
 export interface Defaults {
   readonly run: Option.Option<RunDefaults>;
 }
 
+/** @hime5 fu4.workflow-model.concurrency */
 export type Concurrency =
   | { readonly type: "bare"; readonly group: string }
   | { readonly type: "rich"; readonly group: string; readonly cancelInProgress: LoE<boolean> };
 
+/** @hime5 fu4.workflow-model.runs-on */
 export type RunsOn =
   | { readonly type: "target"; readonly labels: readonly string[] }
   | {
@@ -63,10 +74,12 @@ export type RunsOn =
       readonly labels: readonly string[];
     };
 
+/** @hime5 fu4.workflow-model.deployment-environment */
 export type DeploymentEnvironment =
   | { readonly type: "name"; readonly name: string }
   | { readonly type: "name-url"; readonly name: string; readonly url: Option.Option<string> };
 
+/** @hime5 fu4.workflow-model.shared-step-fields */
 export interface SharedStepFields {
   readonly id: Option.Option<string>;
   readonly if: Option.Option<If>;
@@ -74,6 +87,7 @@ export interface SharedStepFields {
   readonly env: LoE<ReadonlyMap<string, EnvValue>>;
 }
 
+/** @hime5 fu4.workflow-model.step-body */
 export type StepBody =
   | {
       readonly type: "uses";
@@ -87,38 +101,46 @@ export type StepBody =
       readonly shell: Option.Option<LoE<string>>;
     };
 
+/** @hime5 fu4.workflow-model.step-model */
 export interface StepModel extends SharedStepFields {
   readonly body: StepBody;
 }
 
+/** @hime5 fu4.workflow-model.raw-step */
 export type RawStep =
   | { readonly type: "step"; readonly step: StepModel }
   | { readonly type: "parallel"; readonly steps: readonly StepModel[] }
   | { readonly type: "control" };
 
+/** @hime5 fu4.workflow-model.matrix-value */
 export type MatrixValue =
   | { readonly kind: "null" }
   | { readonly kind: "scalar"; readonly text: string }
   | { readonly kind: "array"; readonly items: readonly MatrixValue[] }
   | { readonly kind: "object"; readonly entries: readonly (readonly [string, MatrixValue])[] };
 
+/** @hime5 fu4.workflow-model.matrix-row */
 export type MatrixRow = readonly (readonly [string, MatrixValue])[];
 
+/** @hime5 fu4.workflow-model.matrix */
 export interface Matrix {
   readonly include: LoE<readonly MatrixRow[]>;
   readonly exclude: LoE<readonly MatrixRow[]>;
   readonly dimensions: LoE<readonly (readonly [string, LoE<readonly MatrixValue[]>])[]>;
 }
 
+/** @hime5 fu4.workflow-model.strategy */
 export interface Strategy {
   readonly matrix: Option.Option<LoE<Matrix>>;
 }
 
+/** @hime5 fu4.workflow-model.docker-credentials */
 export interface DockerCredentials {
   readonly username: Option.Option<string>;
   readonly password: Option.Option<string>;
 }
 
+/** @hime5 fu4.workflow-model.container */
 export type Container =
   | { readonly type: "name"; readonly image: LoE<DockerUses> }
   | {
@@ -128,6 +150,7 @@ export type Container =
       readonly env: LoE<ReadonlyMap<string, EnvValue>>;
     };
 
+/** @hime5 fu4.workflow-model.normal-job-model */
 export interface NormalJobModel {
   readonly type: "normal";
   readonly name: Option.Option<string>;
@@ -146,10 +169,12 @@ export interface NormalJobModel {
   readonly services: LoE<readonly (readonly [string, Container])[]>;
 }
 
+/** @hime5 fu4.workflow-model.secrets */
 export type Secrets =
   | { readonly type: "inherit" }
   | { readonly type: "env"; readonly env: ReadonlyMap<string, EnvValue> };
 
+/** @hime5 fu4.workflow-model.reusable-job-model */
 export interface ReusableJobModel {
   readonly type: "reusable";
   readonly name: Option.Option<string>;
@@ -162,8 +187,10 @@ export interface ReusableJobModel {
   readonly secrets: Option.Option<Secrets>;
 }
 
+/** @hime5 fu4.workflow-model.job-model */
 export type JobModel = NormalJobModel | ReusableJobModel;
 
+/** @hime5 fu4.workflow-model.workflow-model */
 export interface WorkflowModel {
   readonly name: Option.Option<string>;
   readonly runName: Option.Option<string>;

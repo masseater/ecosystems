@@ -17,12 +17,14 @@ export const ALLOW_DENY = [ACCESS.allow, ACCESS.deny] as const;
 
 export type AllowDeny = (typeof ALLOW_DENY)[number];
 
+/** @hime5 fu4.config-model.ignore-rule */
 export interface IgnoreRule {
   readonly filename: string;
   readonly line: Option.Option<number>;
   readonly column: Option.Option<number>;
 }
 
+/** @hime5 fu4.config-model.rule-config */
 export interface RuleConfig {
   readonly disable: boolean;
   readonly ignore: readonly IgnoreRule[];
@@ -30,13 +32,16 @@ export interface RuleConfig {
   readonly remap: Option.Option<Severity>;
 }
 
+/** @hime5 fu4.config-model.policy-entry */
 export type PolicyEntry = readonly [UsesPattern, UsesPolicy];
 
+/** @hime5 fu4.config-model.unpinned-uses-policies */
 export interface UnpinnedUsesPolicies {
   readonly tree: ReadonlyMap<string, readonly PolicyEntry[]>;
   readonly fallback: UsesPolicy;
 }
 
+/** @hime5 fu4.config-model.config */
 export interface Config {
   readonly rules: ReadonlyMap<string, RuleConfig>;
   readonly cooldownDays: number;

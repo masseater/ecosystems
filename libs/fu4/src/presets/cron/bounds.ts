@@ -1,9 +1,11 @@
+/** @hime5 fu4.bounds.bounds */
 export interface Bounds {
   readonly min: number;
   readonly max: number;
   readonly names: readonly string[];
 }
 
+/** @hime5 fu4.bounds.field-name */
 export type FieldName = "minute" | "hour" | "day" | "month" | "weekday";
 
 /** @hime5 fu4.bounds.cron-field-bounds */

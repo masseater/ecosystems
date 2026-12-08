@@ -26,6 +26,7 @@ const NONE = 0;
 /** @hime5 fumx.bars.first-bar */
 const FIRST = 1;
 
+/** @hime5 fumx.bars.placed-item */
 export interface PlacedItem {
   readonly item: Item;
   readonly track: string;
@@ -34,6 +35,7 @@ export interface PlacedItem {
   readonly start: number;
 }
 
+/** @hime5 fumx.bars.bar-result */
 export interface BarResult {
   readonly bar: Bar;
   readonly items: readonly PlacedItem[];
@@ -41,12 +43,14 @@ export interface BarResult {
   readonly controls: Song["controls"];
 }
 
+/** @hime5 fumx.bars.carry */
 interface Carry {
   readonly meter: Option.Option<Meter>;
   readonly tempo: Option.Option<Tempo>;
   readonly start: number;
 }
 
+/** @hime5 fumx.bars.where */
 interface Where {
   readonly kits: Song["kits"];
   readonly bar: number;
@@ -55,6 +59,7 @@ interface Where {
   readonly line: number;
 }
 
+/** @hime5 fumx.bars.settings */
 interface Settings {
   readonly meter: Meter;
   readonly tempo: Tempo;
@@ -173,6 +178,7 @@ const contentOf =
     };
   };
 
+/** @hime5 fumx.bars.walk */
 interface Walk {
   readonly carry: Carry;
   readonly bars: readonly BarResult[];

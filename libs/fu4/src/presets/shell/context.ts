@@ -4,6 +4,7 @@ import type { SyntaxNode } from "#/config/index.ts";
 
 import { ancestors } from "./node.ts";
 
+/** @hime5 fu4.shell-context.context */
 export type Context = "arithmetic" | "array" | "quiet" | "word";
 
 /** @hime5 fu4.shell-context.node-contexts */

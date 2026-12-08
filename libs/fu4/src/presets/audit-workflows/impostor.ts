@@ -7,6 +7,7 @@ import type {
   RepoRefs,
 } from "#/presets/audit-workflows/github.ts";
 
+/** @hime5 fu4.impostor.determination */
 type Determination = "impostor" | "genuine" | "unknown";
 
 const taggedError = Schema.TaggedError;

@@ -18,6 +18,7 @@ const SEPARATOR = "/";
 /** @hime5 fu4.resolve.plugin-name-start */
 const START = 0;
 
+/** @hime5 fu4.resolve.active-rule */
 export interface ActiveRule {
   readonly id: string;
   readonly rule: Rule;
@@ -25,6 +26,7 @@ export interface ActiveRule {
   readonly options: RuleOptions;
 }
 
+/** @hime5 fu4.resolve.enabled */
 interface Enabled {
   readonly id: string;
   readonly severity: Exclude<Severity, "off">;

@@ -78,10 +78,13 @@ const TAIGENDOME_MESSAGE =
 const TOPIC_MESSAGE =
   "短い主題の直後で読点を打つ変な区切りです。読点を外してください。たとえば「人は、」「OSSでは、」がこれに当たります。";
 
+/** @hime5 textlint-rule-preset-ja.no-taigendome.token */
 type Token = Morpheme;
 
+/** @hime5 textlint-rule-preset-ja.no-taigendome.finding */
 type Finding = Readonly<{ message: string; range: Range }>;
 
+/** @hime5 textlint-rule-preset-ja.no-taigendome.check */
 type Check = Readonly<{ message: string; test: (sentence: string) => Effect.Effect<boolean> }>;
 
 const contentTokens = (text: string): Effect.Effect<readonly Token[]> =>

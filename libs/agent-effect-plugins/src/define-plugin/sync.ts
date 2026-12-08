@@ -31,6 +31,7 @@ export class PluginUnloadable extends taggedError<
   { readonly brand: unique symbol }
 >()("PluginUnloadable", { directory: Schema.String, reason: Schema.String }) {}
 
+/** @hime5 agent-effect-plugins.sync.plugin-sync */
 export type PluginSync = Readonly<{ directory: string; stale: readonly PluginFile[] }>;
 
 const isDefinitionDirectory = Effect.fn("isDefinitionDirectory")(function* isDefinitionDirectory(

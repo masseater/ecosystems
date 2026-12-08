@@ -81,6 +81,7 @@ const started = Effect.fn("fu4.github.start")(function* started(
   return yield* makeClient({ endpoints: endpointsOf(host), token, transport }, reachability);
 });
 
+/** @hime5 fu4.platform.start */
 export interface Start {
   readonly host: string;
   readonly root: string;

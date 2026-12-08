@@ -15,6 +15,7 @@ const HEADER_ROWS = 1;
 /** @hime5 fu4.markdown.single-child */
 const SINGLE = 1;
 
+/** @hime5 fu4.markdown.section */
 export interface Section {
   readonly title: string;
   readonly depth: number;

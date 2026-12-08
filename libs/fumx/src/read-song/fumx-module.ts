@@ -20,6 +20,7 @@ import type { From } from "./problem.ts";
 import { scopeProviderOf } from "./scope.ts";
 import { SyntaxMessagesModule } from "./syntax-messages.ts";
 
+/** @hime5 fumx.fumx-module.fumx-services */
 export interface FumxServices {
   readonly shared: LangiumSharedCoreServices;
   readonly fumx: LangiumCoreServices;

@@ -51,6 +51,7 @@ const RELATIVE_MAJOR = 3;
 /** @hime5 fumx.degrees.previous-offset */
 const FIRST = 1;
 
+/** @hime5 fumx.degrees.step */
 export interface Step {
   readonly token: string;
   readonly bar: number;
@@ -71,6 +72,7 @@ const majorTonicOf = (key: Pick<KeySpan, "mode" | "pitchClass">): number => {
   return key.pitchClass;
 };
 
+/** @hime5 fumx.degrees.read-chord */
 export interface ReadChord {
   readonly chroma: number;
   readonly kind: string;

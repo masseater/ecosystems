@@ -15,6 +15,7 @@ const VERSION = /^v?(?<major>\d+)(?:\.(?<minor>\d+))?(?:\.(?<patch>\d+))?$/u;
 /** @hime5 fu4.version.missing-part */
 const MISSING = 0;
 
+/** @hime5 fu4.version.version */
 export interface Version {
   readonly raw: string;
   readonly major: number;

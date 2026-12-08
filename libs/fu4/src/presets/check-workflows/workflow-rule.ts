@@ -5,6 +5,7 @@ import { workflowOf } from "#/presets/workflow/index.ts";
 import type { Job, Step, Workflow, Event } from "#/presets/workflow/index.ts";
 import { defineRule } from "#/rule/index.ts";
 
+/** @hime5 fu4.check-workflows.visitor */
 export interface Visitor {
   readonly workflowPre: (workflow: Workflow) => void;
   readonly jobPre: (job: Job) => void;
@@ -22,6 +23,7 @@ export const NOOP: Visitor = {
   workflowPost: Fn.constVoid,
 };
 
+/** @hime5 fu4.check-workflows.fail */
 export type Fail = (at: Position, message: string) => void;
 
 export const eachEvent =
@@ -32,6 +34,7 @@ export const eachEvent =
     }
   };
 
+/** @hime5 fu4.check-workflows.workflow-rule */
 export interface WorkflowRule {
   readonly description: string;
   readonly docs?: string | undefined;

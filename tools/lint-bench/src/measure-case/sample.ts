@@ -28,6 +28,7 @@ const NOTHING = 0;
 /** @hime5 lint-bench.sample.rss-line */
 const RSS = /^VmRSS:\s+(?<kilobytes>\d+) kB$/mu;
 
+/** @hime5 lint-bench.sample.run */
 export type Run = Readonly<{ command: string; cwd: string }>;
 
 const read = Effect.fn(function* read(file: string) {

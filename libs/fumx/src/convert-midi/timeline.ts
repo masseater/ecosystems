@@ -19,6 +19,7 @@ const NONE = 0;
 /** @hime5 fumx.midi-timeline.next */
 const NEXT = 1;
 
+/** @hime5 fumx.midi-timeline.placed */
 interface Placed {
   readonly tick: number;
   readonly exact: boolean;
@@ -46,10 +47,13 @@ const channelEventOf: From<Placed, Option.Option<PlacedEvent>> = ({ tick, event 
   return Option.none();
 };
 
+/** @hime5 fumx.midi-timeline.text-kind */
 type TextKind = "name" | "lyric" | "marker";
 
+/** @hime5 fumx.midi-timeline.kinded-text */
 type KindedText = readonly [TextKind, Text];
 
+/** @hime5 fumx.midi-timeline.track-read */
 interface TrackRead {
   readonly name: Option.Option<string>;
   readonly end: number;

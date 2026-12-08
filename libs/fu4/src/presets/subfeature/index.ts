@@ -9,15 +9,18 @@ const RUNS = /\s+/gu;
 /** @hime5 fu4.subfeature.regex-special */
 const SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
+/** @hime5 fu4.subfeature.fragment */
 export type Fragment =
   | { readonly type: "raw"; readonly text: string }
   | { readonly type: "pattern"; readonly pattern: RegExp };
 
+/** @hime5 fu4.subfeature.span */
 export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
+/** @hime5 fu4.subfeature.subfeature */
 export interface Subfeature {
   readonly after: number;
   readonly fragment: Fragment;

@@ -3,6 +3,7 @@ import type { Effect } from "effect";
 
 import type { JudgeError } from "./judge-error.ts";
 
+/** @hime5 injection-bisect.judge.verdict */
 export interface Verdict {
   readonly probability: number;
   readonly cost: number;
@@ -10,6 +11,7 @@ export interface Verdict {
   readonly inputTokens: number;
 }
 
+/** @hime5 injection-bisect.judge.verdicts */
 export interface Verdicts {
   readonly probabilities: readonly number[];
   readonly cost: number;

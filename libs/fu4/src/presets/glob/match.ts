@@ -2,17 +2,20 @@ import { Option, pipe } from "effect";
 
 import { codePoints } from "#/presets/text/index.ts";
 
+/** @hime5 fu4.match.class-match */
 interface ClassMatch {
   readonly matched: boolean;
   readonly used: number;
 }
 
+/** @hime5 fu4.match.bounds */
 interface Bounds {
   readonly low: string;
   readonly high: string;
   readonly end: number;
 }
 
+/** @hime5 fu4.match.cursor */
 interface Cursor {
   readonly pattern: readonly string[];
   readonly name: readonly string[];
@@ -20,6 +23,7 @@ interface Cursor {
   readonly at: number;
 }
 
+/** @hime5 fu4.match.recurse */
 type Recurse = (cursor: Cursor) => boolean;
 
 /** @hime5 fu4.match.next */

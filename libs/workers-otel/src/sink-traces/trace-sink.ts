@@ -5,6 +5,7 @@ import { Effect, Redacted } from "effect";
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
+/** @hime5 workers-otel.trace-sink.trace-sink-props */
 export interface TraceSinkProps {
   readonly destination?: string;
   readonly workerName?: string;

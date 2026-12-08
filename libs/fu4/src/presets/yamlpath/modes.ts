@@ -8,6 +8,7 @@ import { isPair, namedWhere, parentOf } from "./nodes.ts";
 import { resolveTarget, walk } from "./query.ts";
 import type { Route } from "./query.ts";
 
+/** @hime5 fu4.modes.resolved */
 interface Resolved {
   readonly target: SyntaxNode;
   readonly structural: SyntaxNode;

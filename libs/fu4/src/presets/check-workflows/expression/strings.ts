@@ -76,6 +76,7 @@ export const checkOne =
     return Option.map(Arr.last(typed.value), (last) => last.type);
   };
 
+/** @hime5 fu4.check-workflows-strings.expected */
 export interface Expected {
   readonly what: string;
   readonly name: string;

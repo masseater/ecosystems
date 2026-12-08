@@ -74,6 +74,7 @@ const isLogLine = (line: unknown): boolean =>
 const lines = (calls: readonly (readonly unknown[])[]): readonly unknown[] =>
   pipe(calls, Array.flatten, Array.filter(isLogLine));
 
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.received */
 interface Received {
   readonly status: number;
   readonly info: readonly unknown[];

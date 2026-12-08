@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
+/** @hime5 lint-bench.markdown.cells */
 export type Cells = Readonly<Record<string, string | number>>;
 
 const line = (cells: readonly string[]): string => `| ${Arr.join(cells, " | ")} |`;

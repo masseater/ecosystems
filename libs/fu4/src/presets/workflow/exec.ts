@@ -18,6 +18,7 @@ const common = <State>(): Handlers<State> =>
     Arr.map((key): readonly [string, Handler<State>] => [key, keep]),
   );
 
+/** @hime5 fu4.exec.with-state */
 interface WithState {
   readonly action: ExecAction;
   readonly inputs: readonly (readonly [string, Input])[];

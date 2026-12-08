@@ -7,7 +7,7 @@ const SCHEME = "skill:";
 const REFERENCE =
   /^skill:(?<package>(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*)#(?<skill>[a-z0-9]+(?:-[a-z0-9]+)*)$/u;
 
-/** @internal */
+/** @hime5 mdlct.reference.skill-reference @internal */
 export interface SkillReference {
   readonly package: string;
   readonly skill: string;

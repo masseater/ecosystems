@@ -72,10 +72,12 @@ const Results = Schema.Struct({ meta: Meta, rows: Schema.Array(Schema.Unknown) }
 
 const encodeResults = Schema.encodeEffect(Schema.fromJsonString(Results));
 
+/** @hime5 lint-bench.cli.corpora */
 type Corpora = Readonly<{ own: Corpus; node: Corpus; repository: Corpus }>;
 
 type Report = Readonly<{ meta: typeof Meta.Type; rows: ReturnType<typeof rowsOf> }>;
 
+/** @hime5 lint-bench.cli.input */
 type Input = Readonly<{ family: readonly string[]; budget: number; out: string }>;
 
 /** @hime5 lint-bench.cli.linters */
@@ -142,6 +144,7 @@ const reportOf = ({ meta, rows }: Report): string =>
       `# Lint benchmark\n\nMeasured ${meta.measuredAt} on ${meta.machine}. masseater.dev at ${meta.ownCommit}, nodejs/node at ${meta.nodeCommit}. Cold runs ${coldNote(meta.pageCacheDropped)} first.\n\n${body}\n`,
   );
 
+/** @hime5 lint-bench.cli.setup */
 type Setup = Readonly<{
   corpora: Corpora;
   npm: string;

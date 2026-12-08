@@ -5,6 +5,7 @@ import type { Song } from "#/song/index.ts";
 
 export type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 
+/** @hime5 fumx.types.report */
 export interface Report {
   readonly message: string;
   readonly line: number;
@@ -12,6 +13,7 @@ export interface Report {
   readonly detail?: string;
 }
 
+/** @hime5 fumx.types.rule-context */
 export interface RuleContext {
   readonly filename: string;
   readonly song: Song;
@@ -20,15 +22,18 @@ export interface RuleContext {
   readonly report: (report: Report) => void;
 }
 
+/** @hime5 fumx.types.rule */
 export interface Rule {
   readonly meta: { readonly description: string };
   readonly check: (context: RuleContext) => void;
 }
 
+/** @hime5 fumx.types.plugin */
 export interface Plugin {
   readonly rules: Readonly<Record<string, Rule>>;
 }
 
+/** @hime5 fumx.types.lint-config */
 export interface LintConfig {
   readonly extends?: readonly LintConfig[];
   readonly plugins?: Readonly<Record<string, Plugin>>;
@@ -36,10 +41,12 @@ export interface LintConfig {
   readonly ignores?: readonly string[];
 }
 
+/** @hime5 fumx.types.fumx-config */
 export interface FumxConfig {
   readonly lint?: LintConfig;
 }
 
+/** @hime5 fumx.types.diagnostic */
 export interface Diagnostic {
   readonly path: string;
   readonly line: number;
