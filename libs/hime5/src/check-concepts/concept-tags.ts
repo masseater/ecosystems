@@ -1,6 +1,5 @@
 import {
   getJSDocTags,
-  getTextOfJSDocComment,
   isIdentifier,
   isInterfaceDeclaration,
   isSourceFile,
@@ -24,6 +23,8 @@ import type {
 import { problemAt } from "@r_masseater/repo-kit/problem";
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { descendantsOf } from "@r_masseater/repo-kit/syntax";
+import { parse as parseJsdoc } from "comment-parser";
+import type { Spec } from "comment-parser";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { CONCEPT_TAG } from "#/tool-name.ts";
@@ -41,19 +42,25 @@ export const OWNER_TAG = CONCEPT_TAG;
 /** @hime5 hime5.concept-tags.rule */
 export const CONCEPT_TAG_RULE: RuleName = "concept-tag";
 
-/** @hime5 hime5.concept-tags.word-gap */
-const WORD_GAP = /\s+/u;
-
-const annotationOf = (node: Node, text: string): Annotated => {
-  const [conceptId, ...words] = Str.split(Str.trim(text), WORD_GAP);
-  return { node, conceptId, description: Arr.join(words, " ") };
-};
+const ownerTagsIn = (block: Node): readonly Spec[] =>
+  pipe(
+    parseJsdoc(block.getText()),
+    Arr.flatMap(({ tags }) => tags),
+    Arr.filter(({ tag }) => tag === OWNER_TAG),
+  );
 
 export const annotationsOf = (node: Node): readonly Annotated[] =>
   pipe(
     getJSDocTags(node),
     Arr.filter((tag) => tag.tagName.text === OWNER_TAG),
-    Arr.map((tag) => annotationOf(node, getTextOfJSDocComment(tag.comment) ?? "")),
+    Arr.map(({ parent }) => parent),
+    Arr.dedupeWith((left, right) => left === right),
+    Arr.flatMap(ownerTagsIn),
+    Arr.map(({ name, type, description }) => ({
+      node,
+      conceptId: name,
+      description: Arr.join(Arr.filter([type, description], Str.isNonEmpty), " "),
+    })),
   );
 
 const isConstList = (list: VariableDeclarationList): boolean =>
@@ -91,8 +98,8 @@ const holdsValue =
   (declaration: VariableDeclaration): boolean =>
     !isCallable(checker)(checker.getTypeAtLocation(declaration.name));
 
-/** @hime5 hime5.concept-tags.one-line */
-const ONE_LINE = `/** @${OWNER_TAG} <concept-id> */`;
+/** @hime5 hime5.concept-tags.tag-form */
+const TAG_FORM = `/** @${OWNER_TAG} <concept-id> */`;
 
 /** @hime5 hime5.concept-tags.module-type */
 export type ModuleType = InterfaceDeclaration | TypeAliasDeclaration;
@@ -114,13 +121,6 @@ const queriesAValue = (node: Node): boolean =>
 export const isDerivedType = (node: ModuleType): boolean =>
   isTypeAliasDeclaration(node) && queriesAValue(node.type);
 
-const spansLines = (declaration: Node): boolean =>
-  pipe(
-    getJSDocTags(declaration),
-    Arr.filter((tag) => tag.tagName.text === OWNER_TAG),
-    Arr.some((tag) => Str.includes("\n")(tag.parent.getText())),
-  );
-
 const tagProblemOf = (
   declaration: VariableDeclaration | ModuleType,
   missing: string,
@@ -128,7 +128,7 @@ const tagProblemOf = (
   const name = declaration.name.getText();
   const annotations = annotationsOf(declaration);
   if (Arr.isReadonlyArrayEmpty(annotations)) {
-    return Option.some(`${name} ${missing} Write ${ONE_LINE} on the line above it.`);
+    return Option.some(`${name} ${missing} Write ${TAG_FORM} on the line above it.`);
   }
   if (
     pipe(
@@ -137,12 +137,7 @@ const tagProblemOf = (
     )
   ) {
     return Option.some(
-      `The concept tag of ${name} has a description. Write ${ONE_LINE} with nothing after the id, and let the id name what the value means.`,
-    );
-  }
-  if (spansLines(declaration)) {
-    return Option.some(
-      `The concept tag of ${name} spans several lines. Write it as ${ONE_LINE} on one line with nothing else in the comment.`,
+      `The concept tag of ${name} has a description. Write ${TAG_FORM} with nothing after the id, and let the id name what the value means.`,
     );
   }
   return Option.none();

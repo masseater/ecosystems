@@ -9,7 +9,7 @@ description: >
 
 # fix-concept-findings
 
-hime5 keeps each concept in one place. Every module-scope constant that holds a value, and every module-scope type that no value derives, names its concept with `/** @hime5 <concept-id> */` on the one line above it, with no description, and a finite value set or an object shape is written only by the constant that owns it. Every other place derives from that owner.
+hime5 keeps each concept in one place. Every module-scope constant that holds a value, and every module-scope type that no value derives, names its concept with `@hime5 <concept-id>` in the JSDoc block above it, on a line of its own and with no description, and a finite value set or an object shape is written only by the constant that owns it. Every other place derives from that owner.
 
 ```ts
 /** @hime5 fu4.finding-model.severities */
@@ -27,7 +27,15 @@ A concept id is lowercase kebab-case segments joined by dots, starting with the 
 
 ## Findings
 
-- `concept-tag`: a module-scope constant holding a value or a module-scope type that no value derives has no `@hime5` tag, a type derived with `typeof` has one, its tag has a description after the id, or the comment spans several lines. Write the tag on one line with an id of its own and nothing after it, and put what the value means into the id.
+- `concept-tag`: a module-scope constant holding a value or a module-scope type that no value derives has no `@hime5` tag, a type derived with `typeof` has one, or its tag has a description after the id. Write the tag with an id of its own and nothing after it, and put what the value means into the id. Other tags such as `@internal` or `@stability` go in the same block, one tag per line:
+
+  ```ts
+  /**
+   * @hime5 page.limit
+   * @stability experimental
+   */
+  ```
+
 - `owner-annotation`: the tag is on something other than a module-scope const or a module-scope type that no value derives, has no id, or repeats an id defined elsewhere. Move the tag or give the constant its own id.
 - `owner-value-set`: a type or set spells out values an owner holds. Derive it from the owner: `(typeof OWNER)[number]`, `Exclude` or `Extract` of the owner's type, or a copy of the owner's array. When the restating set is the more basic one, make it the owner and derive the other from it.
 - `owner-extension`: a set adds values to an owner. Add the values to the owner, or tag the wider set as its own concept and derive the narrower one from it.

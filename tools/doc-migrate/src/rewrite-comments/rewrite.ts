@@ -71,7 +71,12 @@ const editOf =
   (source: string, tag: string) =>
   (range: readonly [number, number]): Edit => {
     const [start, end] = range;
-    return Option.match(rewrittenDoc(tag)(Str.slice(start, end)(source)), {
+    const indent = pipe(
+      Str.slice(lineStartOf(source, start), start)(source),
+      Option.liftPredicate((before) => Str.isEmpty(Str.trim(before))),
+      Option.getOrElse(() => ""),
+    );
+    return Option.match(rewrittenDoc(tag)(Str.slice(start, end)(source), indent), {
       onNone: () => wholeLine(source, range),
       onSome: (text) => ({ start, end, text }),
     });
