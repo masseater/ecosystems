@@ -88,6 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,13 +99,17 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           cache: "true"
-          session-path: "false"
+          session-path: "true"
           native: "true"
           tools: ""
           telemetry: "false"
-      - run: vp exec msch publish compat "$DIRECTORY"
+      - uses: $/.github/shared-actions/credentials
+        with:
+          only: ""
+      - working-directory: /home/user/${{ github.event.repository.name }}
         env:
           DIRECTORY: ${{ matrix.directory }}
+        run: vp run --ignore-depends-on "compat:$DIRECTORY"
 
   finished:
     needs: [verify, compat-plan, compat]
