@@ -6,16 +6,16 @@ import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 
-/** @hime5 fu4.shell-sequences.minimum-appends Fewest consecutive appends to one file that SC2129 suggests grouping. */
+/** @hime5 fu4.shell-sequences.minimum-appends */
 const MINIMUM_APPENDS = 3;
 
-/** @hime5 fu4.shell-sequences.next Step to the next statement and the single statement count of a substitution. */
+/** @hime5 fu4.shell-sequences.next */
 const NEXT = 1;
 
-/** @hime5 fu4.shell-sequences.clauses elif and else clauses, which hold their own statement lists. */
+/** @hime5 fu4.shell-sequences.clauses */
 const CLAUSES = new Set(["elif_clause", "else_clause"]);
 
-/** @hime5 fu4.shell-sequences.blocks Node types whose children form one run of statements. */
+/** @hime5 fu4.shell-sequences.blocks */
 const BLOCKS = new Set([
   "program",
   "compound_statement",
@@ -25,7 +25,7 @@ const BLOCKS = new Set([
   "else_clause",
 ]);
 
-/** @hime5 fu4.shell-sequences.ls-sinks Commands that may read ls output in a pipeline without SC2012. */
+/** @hime5 fu4.shell-sequences.ls-sinks */
 const LS_SINKS = new Set(["grep", "xargs"]);
 
 const statementsOf = (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>

@@ -35,12 +35,12 @@ export const MixHabitSchema = Schema.Union([MoveSchema, LevelSchema, PanSchema, 
 
 export type MixHabit = typeof MixHabitSchema.Type;
 
-/** @hime5 fumx.mix-habit.percent Factor that shows a share between zero and one as a percentage. */
+/** @hime5 fumx.mix-habit.percent */
 const PERCENT = 100;
 
 const percentOf = (share: number): string => `${String(Math.round(share * PERCENT))}%`;
 
-/** @hime5 fumx.mix-habit.arrows Arrow symbols that show the direction of an automated move in a habit key. */
+/** @hime5 fumx.mix-habit.arrows */
 const ARROWS = { up: "↑", down: "↓" } as const;
 
 export const mixKeyOf: (habit: MixHabit) => string = Match.type<MixHabit>().pipe(

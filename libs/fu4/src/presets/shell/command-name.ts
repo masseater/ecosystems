@@ -3,19 +3,19 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { SyntaxNode } from "#/config/index.ts";
 import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 
-/** @hime5 fu4.command-name.word-escape Backslash escape in an unquoted word, which stands for the escaped character. */
+/** @hime5 fu4.command-name.word-escape */
 const WORD_ESCAPE = /\\(?<char>.)/gsu;
 
-/** @hime5 fu4.command-name.string-escape Backslash escapes that a double-quoted string resolves; other backslashes stay literal. */
+/** @hime5 fu4.command-name.string-escape */
 const STRING_ESCAPE = /\\(?<char>[$`"\\\n])/gu;
 
-/** @hime5 fu4.command-name.quote-length Length of the quote around a single-quoted string. */
+/** @hime5 fu4.command-name.quote-length */
 const QUOTE = 1;
 
-/** @hime5 fu4.command-name.wrappers Commands that run the command given as their first argument, so that argument is the real command name. */
+/** @hime5 fu4.command-name.wrappers */
 const WRAPPERS = new Set(["busybox", "builtin", "command", "run"]);
 
-/** @hime5 fu4.command-name.exec-options-with-value Options of exec that take an argument, skipped when finding the command it runs. */
+/** @hime5 fu4.command-name.exec-options-with-value */
 const EXEC_OPTIONS_WITH_VALUE = new Set(["-a"]);
 
 const literalPart = (node: SyntaxNode): Option.Option<string> => {

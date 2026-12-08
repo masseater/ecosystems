@@ -12,11 +12,11 @@ export type Tally = typeof TallyFields.Type;
 
 export const TallyList = Schema.Array(TallyFields);
 
-/** @hime5 node-repo.usage-tally.spool-env Environment variable that turns usage metering on and names where tallies go. */
+/** @hime5 node-repo.usage-tally.spool-env */
 export const SPOOL_ENV = "USAGE_METER_SPOOL";
 
-/** @hime5 node-repo.usage-tally.calls-metric Metric that reports usage calls. */
+/** @hime5 node-repo.usage-tally.calls-metric */
 export const CALLS_METRIC = "code.usage.calls";
 
-/** @hime5 node-repo.usage-tally.no-calls Count of a rule or function that was never called. */
+/** @hime5 node-repo.usage-tally.no-calls */
 export const NO_CALLS = 0;

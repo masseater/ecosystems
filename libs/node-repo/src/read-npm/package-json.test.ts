@@ -10,10 +10,10 @@ import {
   writePackageJson,
 } from "./package-json.ts";
 
-/** @hime5 node-repo.test.package-json.manifest File name of the npm manifest the temporary directory holds. */
+/** @hime5 node-repo.test.package-json.manifest */
 const MANIFEST = "package.json";
 
-/** @hime5 node-repo.test.package-json.temp-manifest Makes a scoped temporary directory and gives the path of the manifest inside it. */
+/** @hime5 node-repo.test.package-json.temp-manifest */
 const tempManifest = Effect.gen(function* tempManifest() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -39,7 +39,7 @@ describe("decodeVersionedPackageJson", () => {
   });
 });
 
-/** @hime5 node-repo.test.package-json.round-trip Checks that writing, updating and reading a manifest keep the added dependencies and end the file with a newline. */
+/** @hime5 node-repo.test.package-json.round-trip */
 const roundTrip = Effect.gen(function* roundTrip() {
   const fileSystem = yield* FileSystem.FileSystem;
   const { root, file } = yield* tempManifest;
@@ -52,7 +52,7 @@ const roundTrip = Effect.gen(function* roundTrip() {
   expect(Str.endsWith("}\n")(text)).toBe(true);
 }).pipe(Effect.scoped);
 
-/** @hime5 node-repo.test.package-json.keeps-indentation Checks that an update keeps the four-space indentation the file was written with. */
+/** @hime5 node-repo.test.package-json.keeps-indentation */
 const keepsIndentation = Effect.gen(function* keepsIndentation() {
   const fileSystem = yield* FileSystem.FileSystem;
   const { root, file } = yield* tempManifest;

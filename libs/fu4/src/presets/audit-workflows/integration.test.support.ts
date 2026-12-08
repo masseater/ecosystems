@@ -1,55 +1,55 @@
 import { groupOf } from "@r_masseater/node-repo/text";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** @hime5 fu4.test.integration.zizmor-audit-dir Directory of zizmor's upstream audit snapshot tests that the integration test replays against fu4. */
+/** @hime5 fu4.test.integration.zizmor-audit-dir */
 export const ZIZMOR_TESTS = "fixtures/zizmor-tests/audit";
 
-/** @hime5 fu4.test.integration.known-failures-file File listing the zizmor snapshot cases that fu4 is known not to reproduce yet. */
+/** @hime5 fu4.test.integration.known-failures-file */
 export const KNOWN = "fixtures/zizmor-tests-known-failures.txt";
 
-/** @hime5 fu4.test.integration.rust-function-pattern Matches the start of each Rust test function in a zizmor test source so its body can be cut out. */
+/** @hime5 fu4.test.integration.rust-function-pattern */
 const FUNCTION = /\nfn (?<name>\w+)\(\)/gu;
 
-/** @hime5 fu4.test.integration.snapshot-assert-marker Marker of an insta snapshot assertion, where each expected zizmor output begins. */
+/** @hime5 fu4.test.integration.snapshot-assert-marker */
 const ASSERT = "insta::assert_snapshot!(";
 
-/** @hime5 fu4.test.integration.snapshot-literal-pattern Matches the opening of the inline snapshot string literal, plain or raw with hashes. */
+/** @hime5 fu4.test.integration.snapshot-literal-pattern */
 const SNAPSHOT = /@(?<raw>r#*)?"/u;
 
-/** @hime5 fu4.test.integration.input-pattern Captures every workflow or action file a zizmor test passes as input under test. */
+/** @hime5 fu4.test.integration.input-pattern */
 const INPUT = /\.input\(\s*input_under_test\(\s*"(?<path>[^"]+)"/gu;
 
-/** @hime5 fu4.test.integration.config-pattern Captures the zizmor configuration file a test passes, if any. */
+/** @hime5 fu4.test.integration.config-pattern */
 const CONFIG = /\.config\(\s*input_under_test\(\s*"(?<path>[^"]+)"/u;
 
-/** @hime5 fu4.test.integration.args-pattern Captures the command-line argument lists a zizmor test passes. */
+/** @hime5 fu4.test.integration.args-pattern */
 const ARGS = /\.args\(\[(?<list>[^\]]*)\]\)/gu;
 
-/** @hime5 fu4.test.integration.quoted-pattern Picks each double-quoted string out of an argument list. */
+/** @hime5 fu4.test.integration.quoted-pattern */
 const QUOTED = /"(?<text>[^"]*)"/gu;
 
-/** @hime5 fu4.test.integration.finding-header-pattern Matches the first line of a zizmor finding, with its level and audit identifier. */
+/** @hime5 fu4.test.integration.finding-header-pattern */
 const HEADER = /^\s*(?<level>error|warning|help|info)\[(?<ident>[\w-]+)\]:/u;
 
-/** @hime5 fu4.test.integration.finding-location-pattern Matches the location line under a zizmor finding header, giving path, line and column. */
+/** @hime5 fu4.test.integration.finding-location-pattern */
 const ARROW = /^\s*-->\s+(?<path>\S+):(?<line>\d+):(?<column>\d+)\s*$/u;
 
-/** @hime5 fu4.test.integration.input-placeholder Placeholder zizmor prints in front of input paths, removed so paths compare with fu4's. */
+/** @hime5 fu4.test.integration.input-placeholder */
 const INPUT_MARK = /^@@INPUT@@\/?/u;
 
-/** @hime5 fu4.test.integration.escape-pattern Matches a backslash escape inside a plain Rust string so it can be unescaped. */
+/** @hime5 fu4.test.integration.escape-pattern */
 const ESCAPE = /\\(?<char>.)/gsu;
 
-/** @hime5 fu4.test.integration.start-index Index of the whole match in a regular expression result and the start of a slice. */
+/** @hime5 fu4.test.integration.start-index */
 const START = 0;
 
-/** @hime5 fu4.test.integration.raw-prefix-length Characters to skip before the hashes of a raw string prefix, which starts with r. */
+/** @hime5 fu4.test.integration.raw-prefix-length */
 const PREFIX = 1;
 
-/** @hime5 fu4.test.integration.next-step Step to the following line, function or character while scanning. */
+/** @hime5 fu4.test.integration.next-step */
 const NEXT = 1;
 
-/** @hime5 fu4.test.integration.severity-levels Maps zizmor's diagnostic levels to the severity names fu4 reports. */
+/** @hime5 fu4.test.integration.severity-levels */
 const LEVELS: ReadonlyMap<string, string> = new Map([
   ["error", "High"],
   ["warning", "Medium"],
@@ -79,7 +79,7 @@ const groupsOf = (pattern: RegExp, text: string, group: string): readonly string
 const firstGroup = (pattern: RegExp, text: string, group: string): Option.Option<string> =>
   groupOf(group)(pattern.exec(text));
 
-/** @hime5 fu4.test.integration.unsupported-features Test harness features zizmor uses that fu4 cannot replay, each with the reason a case is skipped. */
+/** @hime5 fu4.test.integration.unsupported-features */
 const UNSUPPORTED: readonly (readonly [string, string])[] = [
   [".diff(", "fix"],
   ["workspace.path()", "workspace"],

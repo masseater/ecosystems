@@ -12,7 +12,7 @@ import { tempoAfter } from "./meter.ts";
 import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 
-/** @hime5 fumx.bar-lines.first Count of tempo lines allowed per bar, past which the rest are reported. */
+/** @hime5 fumx.bar-lines.first */
 const FIRST = 1;
 
 const tempoLinesOf: From<BarNode, readonly TempoLine[]> = (node) =>

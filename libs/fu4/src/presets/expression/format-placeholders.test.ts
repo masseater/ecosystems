@@ -2,13 +2,13 @@ import { expect, test } from "vite-plus/test";
 
 import { formatPlaceholders } from "./format-placeholders.ts";
 
-/** @hime5 fu4.test.format-placeholders.first-index Index of the `{0}` placeholder expected in format strings. */
+/** @hime5 fu4.test.format-placeholders.first-index */
 const FIRST = 0;
 
-/** @hime5 fu4.test.format-placeholders.second-index Index of the `{1}` placeholder expected in format strings. */
+/** @hime5 fu4.test.format-placeholders.second-index */
 const SECOND = 1;
 
-/** @hime5 fu4.test.format-placeholders.third-index Index of the `{2}` placeholder, found after multibyte text. */
+/** @hime5 fu4.test.format-placeholders.third-index */
 const THIRD = 2;
 
 const holders = (format: string): readonly number[] => [...formatPlaceholders(format)];

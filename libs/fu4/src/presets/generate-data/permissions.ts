@@ -6,10 +6,10 @@ import type { GenerateDataError } from "./errors.ts";
 import { fetchText } from "./fetch.ts";
 import { WORKFLOW_SCHEMA } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.permissions.reference-prefix Prefix of a JSON schema reference to a definition in the same schema. */
+/** @hime5 fu4.generate-data.permissions.reference-prefix */
 const REFERENCE_PREFIX = "#/definitions/";
 
-/** @hime5 fu4.generate-data.permissions.scopes-definition Name of the schema definition that lists every permission scope a job or workflow can request. */
+/** @hime5 fu4.generate-data.permissions.scopes-definition */
 const SCOPES = "permissions-event";
 
 const Levels = Schema.String.pipe(Schema.Array, Schema.optionalKey);
@@ -50,7 +50,7 @@ const levelsOf =
       Option.getOrElse(Arr.empty<string>),
     );
 
-/** @hime5 fu4.generate-data.permissions.permissions Generates the permission scopes and their access levels from the SchemaStore workflow schema. @internal */
+/** @hime5 fu4.generate-data.permissions.permissions @internal */
 export const permissions: Effect.Effect<
   Record<string, readonly string[]>,
   GenerateDataError,

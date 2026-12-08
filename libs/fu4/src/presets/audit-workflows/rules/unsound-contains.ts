@@ -11,10 +11,10 @@ import { jobConditions } from "#/presets/audit-workflows/workflow-steps.ts";
 import { childOf } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
 
-/** @hime5 fu4.unsound-contains.meta Identifier and summary of the audit for contains() conditions an attacker can satisfy. */
+/** @hime5 fu4.unsound-contains.meta */
 const meta = { ident: "unsound-contains", desc: "unsound contains condition" } as const;
 
-/** @hime5 fu4.unsound-contains.user-controllable Contexts whose values an attacker can choose, which make a bypassable contains() check severe. */
+/** @hime5 fu4.unsound-contains.user-controllable */
 const USER_CONTROLLABLE = Arr.map(
   [
     "env",
@@ -108,7 +108,7 @@ const unsound = (raw: string): readonly (readonly [Severity, string])[] =>
     Arr.map(([context, text]) => [severityOf(context), text] as const),
   );
 
-/** @hime5 fu4.unsound-contains.audit Audit that flags job and step conditions using contains() on a string, which a crafted substring passes. */
+/** @hime5 fu4.unsound-contains.audit */
 export const unsoundContains: Audit = {
   ...meta,
   normalJob: (job) =>

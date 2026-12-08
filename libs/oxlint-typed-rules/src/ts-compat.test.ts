@@ -15,7 +15,7 @@ const fromTypescriptPackage = Str.includes("/node_modules/typescript/");
 
 const isCompatLayer = Str.endsWith("src/ts-compat.ts");
 
-/** @hime5 oxlint-typed-rules.test.ts-compat.bundled-sources Every original source file named by the source maps in dist, read from the built output of the package. */
+/** @hime5 oxlint-typed-rules.test.ts-compat.bundled-sources */
 const bundledSources = Effect.gen(function* bundledSources() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -37,7 +37,7 @@ const bundledSources = Effect.gen(function* bundledSources() {
   );
 });
 
-/** @hime5 oxlint-typed-rules.test.ts-compat.bundles-compat-layer Checks that the packed plugins carry the compatibility layer instead of code from the typescript package, and that it still exposes the enum and guard they use. */
+/** @hime5 oxlint-typed-rules.test.ts-compat.bundles-compat-layer */
 const bundlesTheCompatLayerForTypescript = Effect.gen(
   function* bundlesTheCompatLayerForTypescript() {
     const sources = yield* bundledSources;

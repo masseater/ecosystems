@@ -47,31 +47,31 @@ export type ReactPlugin = Plugin & {
   readonly configs: Configs;
 };
 
-/** @hime5 oxlint-typed-rules.react.prefix Plugin prefix stripped from rule ids to find the upstream rule. */
+/** @hime5 oxlint-typed-rules.react.prefix */
 const PREFIX = "@eslint-react/";
 
-/** @hime5 oxlint-typed-rules.react.upstream-configs Configs of `@eslint-react` as shipped, before reduction to their rules. */
+/** @hime5 oxlint-typed-rules.react.upstream-configs */
 const upstreamConfigs: Readonly<Record<ConfigName, unknown>> = eslintReact.configs;
 
-/** @hime5 oxlint-typed-rules.react.configs Upstream React lint configs reduced to their rules, as oxlint reads them. */
+/** @hime5 oxlint-typed-rules.react.configs */
 const configs: Configs = pipe(
   upstreamConfigs,
   Record.map((config) => ({ rules: Option.getOrUndefined(rulesOf(config)) })),
 );
 
-/** @hime5 oxlint-typed-rules.react.upstream-rules Rule modules of `@eslint-react` by id, empty when it ships none. */
+/** @hime5 oxlint-typed-rules.react.upstream-rules */
 const upstreamRules: Readonly<Record<string, unknown>> = Option.fromNullishOr(
   eslintReact.rules,
 ).pipe(Option.getOrElse(() => ({})));
 
-/** @hime5 oxlint-typed-rules.react.type-checked-ids Ids of the rules the disable-type-checked config turns off, which need type information. */
+/** @hime5 oxlint-typed-rules.react.type-checked-ids */
 const typeCheckedIds = Option.fromNullishOr(configs["disable-type-checked"].rules).pipe(
   Option.map(Record.keys),
   Option.getOrElse((): readonly string[] => []),
   Arr.map(Str.replace(PREFIX, "")),
 );
 
-/** @hime5 oxlint-typed-rules.react.type-checked-rules Rule modules that require type information, so only they demand a program. */
+/** @hime5 oxlint-typed-rules.react.type-checked-rules */
 const typeCheckedRules: ReadonlySet<unknown> = new Set(
   pipe(
     typeCheckedIds,
@@ -84,7 +84,7 @@ const withTypes = (rule: TypedRule): CreateRule =>
     Option.match({ onSome: withTypeInformation, onNone: () => withOptionalTypeInformation(rule) }),
   );
 
-/** @hime5 oxlint-typed-rules.react.plugin The `@eslint-react` rules wrapped for oxlint with type information and usage metering. */
+/** @hime5 oxlint-typed-rules.react.plugin */
 const plugin: ReactPlugin = {
   meta: { name: "@eslint-react" },
   configs,

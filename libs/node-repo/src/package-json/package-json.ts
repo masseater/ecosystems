@@ -24,7 +24,7 @@ export const PublishConfig = Schema.Struct({
   bin: Schema.optional(Bin),
 });
 
-/** @hime5 node-repo.package-json.fields Manifest entries the toolchain reads, all optional, shared by the loose and the versioned manifest shapes. */
+/** @hime5 node-repo.package-json.fields */
 const fields = {
   name: Schema.optional(Schema.String),
   version: Schema.optional(Schema.String),
@@ -68,5 +68,5 @@ export const VersionedPackageJsonSchema = Schema.Struct({
 
 export type VersionedPackageJson = typeof VersionedPackageJsonSchema.Type;
 
-/** @hime5 node-repo.package-json.file-name File name npm reads a package manifest from in each package directory. */
+/** @hime5 node-repo.package-json.file-name */
 export const PACKAGE_JSON_FILE = "package.json";

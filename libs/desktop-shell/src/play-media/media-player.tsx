@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { keyOf, openedAtom } from "#/media/index.ts";
 import { stageAtom, usePlayer } from "#/play-media/player.ts";
 
-/** @hime5 desktop-shell.media-player.frame Classes that make the embedded iframe or video fill the stage without borders, letterboxing video. */
+/** @hime5 desktop-shell.media-player.frame */
 const FRAME =
   "size-full [&>iframe]:size-full [&>iframe]:border-0 [&>video]:size-full [&>video]:object-contain";
 

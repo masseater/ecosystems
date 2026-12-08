@@ -4,10 +4,10 @@ import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Context, Tool } from "#/bench/index.ts";
 import { linesOf, matching } from "#/findings.ts";
 
-/** @hime5 lint-bench.markdown.tracked-files Shell prefix that passes every Markdown file git tracks to a linter command. */
+/** @hime5 lint-bench.markdown.tracked-files */
 const MARKDOWN = "git ls-files -z '*.md' | xargs -0";
 
-/** @hime5 lint-bench.markdown.scope What the Markdown linters are compared on, shown in the benchmark report. */
+/** @hime5 lint-bench.markdown.scope */
 const SCOPE = "Markdown files git tracks, markdownlint's default rules";
 
 const y8Lines = matching(/^(?<path>\S+?):(?<line>\d+)(?::\d+)? \w+ markdownlint\/(?<rule>MD\d+) /u);
@@ -32,7 +32,7 @@ const joinedWith =
   (messages: readonly string[]): string =>
     pipe(messages, Arr.map(withPath(path)), Arr.join("\n"));
 
-/** @hime5 lint-bench.markdown.no-findings Result for a remark output block with no lines, which reports nothing. */
+/** @hime5 lint-bench.markdown.no-findings */
 const NO_FINDINGS: readonly string[] = [];
 
 const remarkFile = (block: string): readonly string[] =>
@@ -44,7 +44,7 @@ const remarkFile = (block: string): readonly string[] =>
 const remarkFindings = (text: string): readonly string[] =>
   pipe(Str.split(text, /\n\s*\n/u), Arr.flatMap(remarkFile));
 
-/** @hime5 lint-bench.markdown.config-files Config files written for the benchmark so remark runs its recommended preset and markdownlint its default rules. */
+/** @hime5 lint-bench.markdown.config-files */
 export const markdownConfig = {
   "remarkrc.json": '{"plugins":["remark-preset-lint-recommended"]}',
   "markdownlint.json": "{}",
@@ -52,7 +52,7 @@ export const markdownConfig = {
 
 const npmBin = (context: Context, name: string): string => `${context.npm}/.bin/${name}`;
 
-/** @hime5 lint-bench.markdown.tools The Markdown linters compared in the benchmark, with how each is run and how its findings are read. */
+/** @hime5 lint-bench.markdown.tools */
 const TOOLS: readonly Tool[] = [
   {
     tool: "y8",
@@ -96,5 +96,5 @@ const TOOLS: readonly Tool[] = [
   },
 ];
 
-/** @hime5 lint-bench.markdown.cases Benchmark cases that run each Markdown linter over the corpora. */
+/** @hime5 lint-bench.markdown.cases */
 export const markdownCases = casesOf(FAMILY.markdown)(TOOLS);

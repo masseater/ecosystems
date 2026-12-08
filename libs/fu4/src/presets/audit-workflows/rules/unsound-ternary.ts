@@ -14,7 +14,7 @@ import { asBoolean, childrenOf, consteval } from "#/presets/expression-tree/inde
 import type { Spanned } from "#/presets/expression-tree/index.ts";
 import { subfeatureOf } from "#/presets/subfeature/index.ts";
 
-/** @hime5 fu4.unsound-ternary.meta Identifier and summary of the audit for a && b || c expressions whose b can be falsy. */
+/** @hime5 fu4.unsound-ternary.meta */
 const meta = { ident: "unsound-ternary", desc: "unsound pseudo-ternary expression" } as const;
 
 const isConstant = (spanned: Spanned): boolean => Option.isSome(consteval(spanned.expr));
@@ -30,13 +30,13 @@ const orOperands = (spanned: Spanned): readonly Spanned[] => {
   return [spanned];
 };
 
-/** @hime5 fu4.unsound-ternary.last Number of trailing or operands that are the else value and cannot be a true value. */
+/** @hime5 fu4.unsound-ternary.last */
 const LAST = 1;
 
-/** @hime5 fu4.unsound-ternary.single Operand count of an expression with no or chain to inspect. */
+/** @hime5 fu4.unsound-ternary.single */
 const SINGLE = 1;
 
-/** @hime5 fu4.unsound-ternary.annotation Label placed on the falsy true value of a pseudo-ternary. */
+/** @hime5 fu4.unsound-ternary.annotation */
 const ANNOTATION = pipe(
   rootLocation(""),
   annotated("pseudo-ternary has falsy true value"),
@@ -63,7 +63,7 @@ const unsoundTrueValues = (spanned: Spanned): readonly Spanned[] => {
   return pipe(childrenOf(spanned.expr), Arr.flatMap(unsoundTrueValues));
 };
 
-/** @hime5 fu4.unsound-ternary.audit Audit that flags pseudo-ternaries whose true branch is falsy, so they always yield the else branch. */
+/** @hime5 fu4.unsound-ternary.audit */
 export const unsoundTernary: Audit = {
   ...meta,
   raw: (input) => {

@@ -5,7 +5,7 @@ import type { Expr } from "#/presets/expression/ast.ts";
 
 import { parse } from "./parser.ts";
 
-/** @hime5 fu4.test.parser.end-marker-offset Offset just past the closing braces, which the parser must report as where the expression ended. */
+/** @hime5 fu4.test.parser.end-marker-offset */
 const END_MARKER = 4;
 
 const tree = (src: string): Expr => Result.getOrThrow(parse(src).result);

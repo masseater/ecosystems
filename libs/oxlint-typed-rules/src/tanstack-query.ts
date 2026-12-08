@@ -10,7 +10,7 @@ export type ConfigName =
   | "flat/recommended"
   | "flat/recommended-strict";
 
-/** @hime5 oxlint-typed-rules.tanstack-query.plugin The TanStack Query lint rules wrapped for oxlint, using type information when available. */
+/** @hime5 oxlint-typed-rules.tanstack-query.plugin */
 const plugin: UpstreamPlugin<ConfigName> = upstreamPlugin(
   "tanstack-query",
   tanstackQuery,

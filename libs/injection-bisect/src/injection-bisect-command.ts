@@ -30,7 +30,7 @@ import pkg from "#package.json" with { type: "json" };
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 injection-bisect.injection-bisect-command.text-encoder Converts text given on the command line into bytes, so it goes through the same document reader as a file. */
+/** @hime5 injection-bisect.injection-bisect-command.text-encoder */
 const encoder = new TextEncoder();
 
 type Region = Extract<Detection, Readonly<{ regions: unknown }>>["regions"][number];
@@ -66,7 +66,7 @@ const bytesOf = (
     onNone: () => Effect.succeed(encoder.encode(Option.getOrElse(text, () => ""))),
   });
 
-/** @hime5 injection-bisect.injection-bisect-command.cache-directory Creates and returns the folder where document readers keep their downloaded workers. */
+/** @hime5 injection-bisect.injection-bisect-command.cache-directory */
 const cacheDirectory = Effect.gen(function* cache() {
   const directory = yield* cacheRootEffect([PRODUCT_NAME]);
   const fs = yield* FileSystem.FileSystem;
@@ -74,7 +74,7 @@ const cacheDirectory = Effect.gen(function* cache() {
   return directory;
 });
 
-/** @hime5 injection-bisect.injection-bisect-command.command CLI that reads a document, detects prompt injections in it and prints the result as JSON. */
+/** @hime5 injection-bisect.injection-bisect-command.command */
 const command = Command.make(
   PRODUCT_NAME,
   {
@@ -103,7 +103,7 @@ const command = Command.make(
     }),
 );
 
-/** @hime5 injection-bisect.injection-bisect-command.program Runs the CLI against the process arguments, answering the version flag with the package version. */
+/** @hime5 injection-bisect.injection-bisect-command.program */
 const program = Command.run(command, { version: pkg.version });
 
 export const runInjectionBisect = (): void => {

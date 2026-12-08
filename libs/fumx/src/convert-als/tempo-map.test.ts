@@ -8,10 +8,10 @@ import type { LiveSet } from "./live-set.ts";
 import { secondsAt } from "./tempo-map.test.support.ts";
 import { locatorsOf, tempoEnvelopeOf, tempoPointsOf, tempoSegmentsOf } from "./tempo-map.ts";
 
-/** @hime5 fumx.test.tempo-map.digits Decimal places to which tempo values and marker times must match the dawtool fixture expectations. */
+/** @hime5 fumx.test.tempo-map.digits */
 const DIGITS = 5;
 
-/** @hime5 fumx.test.tempo-map.files Node file system and path services the fixture Live Sets are read through. */
+/** @hime5 fumx.test.tempo-map.files */
 const files = Layer.mergeAll(NodeFileSystem.layer, NodePath.layer);
 
 const TempoPointSchema = Schema.Tuple([Schema.Finite, Schema.Finite]);
@@ -31,7 +31,7 @@ type Case = typeof CaseSchema.Type;
 
 const isCases = Schema.is(Schema.Array(CaseSchema));
 
-/** @hime5 fumx.test.tempo-map.typed-cases Fixture entries narrowed to their checked shape, or none when the JSON does not match, so every case becomes a test. */
+/** @hime5 fumx.test.tempo-map.typed-cases */
 const typedCases: readonly Case[] = pipe(
   Option.liftPredicate(cases, isCases),
   Option.getOrElse((): readonly Case[] => []),
@@ -91,28 +91,28 @@ const expectMarkers = (liveSet: LiveSet, test: Case): void => {
   }
 };
 
-/** @hime5 fumx.test.tempo-map.many-points Count of alternating tempo points that segment building must handle within the time limit. */
+/** @hime5 fumx.test.tempo-map.many-points */
 const MANY_POINTS = 50_000;
 
-/** @hime5 fumx.test.tempo-map.low-bpm Slower tempo used in segment tests, both for flat runs and for alternation. */
+/** @hime5 fumx.test.tempo-map.low-bpm */
 const LOW_BPM = 100;
 
-/** @hime5 fumx.test.tempo-map.high-bpm Faster tempo that alternates with the slower one so no segment repeats its predecessor. */
+/** @hime5 fumx.test.tempo-map.high-bpm */
 const HIGH_BPM = 120;
 
-/** @hime5 fumx.test.tempo-map.time-limit-ms Milliseconds within which tens of thousands of tempo points must turn into segments, guarding against quadratic work. */
+/** @hime5 fumx.test.tempo-map.time-limit-ms */
 const TIME_LIMIT_MS = 2000;
 
-/** @hime5 fumx.test.tempo-map.alternate Modulus that switches the large test's tempo between slow and fast on every other beat. */
+/** @hime5 fumx.test.tempo-map.alternate */
 const ALTERNATE = 2;
 
-/** @hime5 fumx.test.tempo-map.first-beat Beat at which the test envelopes start. */
+/** @hime5 fumx.test.tempo-map.first-beat */
 const FIRST_BEAT = 0;
 
-/** @hime5 fumx.test.tempo-map.second-beat Beat one bar of four in, where the test envelopes place their second point. */
+/** @hime5 fumx.test.tempo-map.second-beat */
 const SECOND_BEAT = 4;
 
-/** @hime5 fumx.test.tempo-map.third-beat Beat two bars of four in, where the test envelopes place their third point. */
+/** @hime5 fumx.test.tempo-map.third-beat */
 const THIRD_BEAT = 8;
 
 layer(files)("dawtool Live Sets", (it) => {

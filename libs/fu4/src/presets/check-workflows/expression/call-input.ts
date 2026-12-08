@@ -16,10 +16,10 @@ import type { ExprEnv, Typed } from "./env.ts";
 import { literalType } from "./matrix-type.ts";
 import { checkString } from "./strings.ts";
 
-/** @hime5 fu4.call-input.single-expression Count of expressions a reusable workflow input must hold for its value to take that expression's type. */
+/** @hime5 fu4.call-input.single-expression */
 const SINGLE = 1;
 
-/** @hime5 fu4.call-input.call-types Expression type each declared kind of a reusable workflow input accepts, used to check the values a caller passes in with. */
+/** @hime5 fu4.call-input.call-types */
 export const CALL_TYPES: Readonly<Record<CallInputKind, ExprType>> = {
   any: ANY,
   boolean: BOOL,

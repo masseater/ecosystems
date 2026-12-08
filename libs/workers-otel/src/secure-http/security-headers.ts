@@ -6,10 +6,10 @@ import type { HttpBody } from "effect/http";
 import { SITE_RESOURCE_HEADERS, serverPageHeaders } from "#/policy/index.ts";
 import type { PageSources } from "#/policy/index.ts";
 
-/** @hime5 workers-otel.security-headers.content-type Header name read when a response body does not declare its media type. */
+/** @hime5 workers-otel.security-headers.content-type */
 const CONTENT_TYPE = "content-type";
 
-/** @hime5 workers-otel.security-headers.html Media type prefix of responses that get the page policy instead of the plain server policy. */
+/** @hime5 workers-otel.security-headers.html */
 const HTML = "text/html";
 
 const declaredType = (body: HttpBody.HttpBody.Proto): Option.Option<string> =>

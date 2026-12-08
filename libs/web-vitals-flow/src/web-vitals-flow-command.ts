@@ -5,16 +5,16 @@ import { Argument, Command, Flag } from "effect/cli";
 import { measureFlow } from "#/measure-flow/index.ts";
 import { summarize } from "#/web-vitals/index.ts";
 
-/** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-urls At least one page must be given to measure. */
+/** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-urls */
 const MINIMUM_URLS = 1;
 
-/** @hime5 web-vitals-flow.web-vitals-flow-command.first-run Number of the first run, used in report file names. */
+/** @hime5 web-vitals-flow.web-vitals-flow-command.first-run */
 const FIRST_RUN = 1;
 
-/** @hime5 web-vitals-flow.web-vitals-flow-command.default-runs Runs made when --runs is not given, enough for a stable median. */
+/** @hime5 web-vitals-flow.web-vitals-flow-command.default-runs */
 const DEFAULT_RUNS = 5;
 
-/** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-runs Fewest runs whose median is meaningful for judging each step. */
+/** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-runs */
 const MINIMUM_RUNS = 3;
 
 const taggedError = Schema.TaggedError;
@@ -32,7 +32,7 @@ const AtLeastMinimumRuns = Schema.Int.check(
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 web-vitals-flow.web-vitals-flow-command.command CLI that runs the page flow several times, writes HTML and JSON reports and fails when a median vital is poor. */
+/** @hime5 web-vitals-flow.web-vitals-flow-command.command */
 const command = Command.make(
   "web-vitals-flow",
   {

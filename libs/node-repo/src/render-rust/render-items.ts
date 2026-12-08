@@ -12,19 +12,19 @@ export interface Style {
   readonly hasFloat: (name: string) => boolean;
 }
 
-/** @hime5 node-repo.render-items.comparable-derives Traits every generated data type derives, enough for types holding floats. */
+/** @hime5 node-repo.render-items.comparable-derives */
 const COMPARABLE = ["Debug", "Clone", "PartialEq"];
 
-/** @hime5 node-repo.render-items.eq-derives Traits derived by data types without floats, adding full equality. */
+/** @hime5 node-repo.render-items.eq-derives */
 const EQ = [...COMPARABLE, "Eq"];
 
-/** @hime5 node-repo.render-items.copy-derives Traits derived by plain string enumerations, which are cheap to copy and usable as map keys. */
+/** @hime5 node-repo.render-items.copy-derives */
 const COPY = ["Debug", "Clone", "Copy", "PartialEq", "Eq", "Hash"];
 
-/** @hime5 node-repo.render-items.field-indent Indentation of a struct field or enum variant line. */
+/** @hime5 node-repo.render-items.field-indent */
 const FIELD = "    ";
 
-/** @hime5 node-repo.render-items.variant-field-indent Indentation of a field inside a struct-like enum variant. */
+/** @hime5 node-repo.render-items.variant-field-indent */
 const VARIANT_FIELD = "        ";
 
 const dataDerive =
@@ -58,19 +58,19 @@ interface Laid {
   readonly fields: readonly (readonly string[])[];
 }
 
-/** @hime5 node-repo.render-items.struct-variant-width Longest field text that rustfmt keeps on one line inside a struct-like variant. */
+/** @hime5 node-repo.render-items.struct-variant-width */
 const STRUCT_VARIANT_WIDTH = 35;
 
-/** @hime5 node-repo.render-items.max-width Maximum line width rustfmt allows, which a one-line variant must fit. */
+/** @hime5 node-repo.render-items.max-width */
 const MAX_WIDTH = 100;
 
-/** @hime5 node-repo.render-items.one-line-punctuation Characters of braces, spaces and comma added around a variant written on one line. */
+/** @hime5 node-repo.render-items.one-line-punctuation */
 const ONE_LINE_PUNCTUATION = " {  },".length;
 
-/** @hime5 node-repo.render-items.single-line Line count of a field written without attributes or doc, the only kind that can join a one-line variant. */
+/** @hime5 node-repo.render-items.single-line */
 const SINGLE_LINE = 1;
 
-/** @hime5 node-repo.render-items.trailing-comma Matches the comma that ends a field line, removed when fields are joined onto one line. */
+/** @hime5 node-repo.render-items.trailing-comma */
 const TRAILING_COMMA = /,$/u;
 
 const laidOut =

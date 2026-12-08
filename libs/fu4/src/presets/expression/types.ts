@@ -25,7 +25,7 @@ export type ExprType =
 
 export type Describe = (type: ExprType) => string;
 
-/** @hime5 fu4.expression-types.any Type of a value that could be anything, which every check accepts. */
+/** @hime5 fu4.expression-types.any */
 export const ANY: ExprType = { kind: "any" };
 
 export const propertyOf =
@@ -36,19 +36,19 @@ export const propertyOf =
       Option.orElse(() => object.mapped),
     );
 
-/** @hime5 fu4.expression-types.null Type of the null literal. */
+/** @hime5 fu4.expression-types.null */
 export const NULL: ExprType = { kind: "null" };
 
-/** @hime5 fu4.expression-types.number Type of integer and float values. */
+/** @hime5 fu4.expression-types.number */
 export const NUMBER: ExprType = { kind: "number" };
 
-/** @hime5 fu4.expression-types.bool Type of true, false and conditions. */
+/** @hime5 fu4.expression-types.bool */
 export const BOOL: ExprType = { kind: "bool" };
 
-/** @hime5 fu4.expression-types.string Type of text values. */
+/** @hime5 fu4.expression-types.string */
 export const STRING: ExprType = { kind: "string" };
 
-/** @hime5 fu4.expression-types.empty Property set with no entries, the default for object types. */
+/** @hime5 fu4.expression-types.empty */
 const EMPTY: Props = Rec.empty();
 
 export const objectOf =

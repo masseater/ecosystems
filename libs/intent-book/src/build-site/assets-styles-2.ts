@@ -1,4 +1,4 @@
-/** @hime5 intent-book.assets-styles.component-styles Stylesheet part for the sidebar tree, search dialog and other interactive pieces of the generated documentation site. */
+/** @hime5 intent-book.assets-styles.component-styles */
 export const COMPONENT_STYLES = String.raw`.side details[open] > summary::after {
   transform: rotate(45deg);
 }

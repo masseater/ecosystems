@@ -5,7 +5,7 @@ import { constVoid } from "effect/Function";
 
 import type { Mount, Player } from "#/player.ts";
 
-/** @hime5 desktop-shell.play-media.file.start Position reported while the video element does not yet know its time or duration. */
+/** @hime5 desktop-shell.play-media.file.start */
 const START = 0;
 
 const seconds = (value: number): number => {

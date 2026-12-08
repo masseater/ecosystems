@@ -13,7 +13,7 @@ export interface ParsedWorkflow {
   readonly errors: readonly Problem[];
 }
 
-/** @hime5 fu4.parsed.parse-cache Cache of each source's parse result, so every workflow rule reuses one parse. */
+/** @hime5 fu4.parsed.parse-cache */
 const parsed = new WeakMap<Source, ParsedWorkflow>();
 
 const parse = (source: Source): ParsedWorkflow => {

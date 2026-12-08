@@ -5,7 +5,7 @@ import { configOf } from "#/lapse-config.ts";
 
 export { OTEL_ENV, withOtelEnv } from "#/lapse-config.ts";
 
-/** @hime5 workers-otel.lapse.endpoint Optional OTLP collector address read from the environment, which turns trace export on for test runs. */
+/** @hime5 workers-otel.lapse.endpoint */
 const endpoint = Config.option(Config.String("OTEL_EXPORTER_OTLP_ENDPOINT"));
 
 export const lapse = (): Plugin => ({

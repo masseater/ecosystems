@@ -11,10 +11,10 @@ import { problemAt } from "./problem.ts";
 import type { Combine, Compiled, From } from "./problem.ts";
 import { sourceOf } from "./source.ts";
 
-/** @hime5 fumx.line.none Zero length or offset, used for a line that has no duration yet. */
+/** @hime5 fumx.line.none */
 const NONE = 0;
 
-/** @hime5 fumx.line.full Unit factor of a ratio that leaves durations unchanged. */
+/** @hime5 fumx.line.full */
 const FULL = 1;
 
 export interface LineResult {
@@ -32,10 +32,10 @@ export interface LineSetting {
   readonly scale: Scale;
 }
 
-/** @hime5 fumx.line.straight Ratio for notes outside any tuplet, leaving their written durations as they are. */
+/** @hime5 fumx.line.straight */
 export const STRAIGHT: Scale = { times: FULL, over: FULL };
 
-/** @hime5 fumx.line.empty Starting point when joining events, with nothing placed and no problems. */
+/** @hime5 fumx.line.empty */
 const EMPTY: Compiled<LineResult> = { value: { items: [], length: NONE }, problems: [] };
 
 const durationOf =

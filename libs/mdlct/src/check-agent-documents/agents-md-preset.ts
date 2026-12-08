@@ -26,22 +26,22 @@ import {
 } from "./agents-rules.ts";
 import { codePathExists } from "./code-path-rules.ts";
 
-/** @hime5 mdlct.agents-md-preset.plugin Plugin name under which every AGENTS.md rule is registered and configured. */
+/** @hime5 mdlct.agents-md-preset.plugin */
 const PLUGIN = "agents-md";
 
-/** @hime5 mdlct.agents-md-preset.root-lines Line limit for the repository's root agent instructions, which may hold more than a workspace's. */
+/** @hime5 mdlct.agents-md-preset.root-lines */
 const ROOT_LINES = 100;
 
-/** @hime5 mdlct.agents-md-preset.workspace-lines Line limit for a workspace's agent instructions, which should describe only that workspace. */
+/** @hime5 mdlct.agents-md-preset.workspace-lines */
 const WORKSPACE_LINES = 20;
 
-/** @hime5 mdlct.agents-md-preset.agents-length Rule that keeps agent instructions short, since the code and skills hold the details. */
+/** @hime5 mdlct.agents-md-preset.agents-length */
 const agentsLength = maxLines({
   fallback: ROOT_LINES,
   description: "Agent instructions stay short: the code and the skills hold the details",
 });
 
-/** @hime5 mdlct.agents-md-preset.every Rules applied to every AGENTS.md and CLAUDE.md, at the root and in workspaces. */
+/** @hime5 mdlct.agents-md-preset.every */
 const EVERY: RuleSet = {
   plugin: PLUGIN,
   rules: {
@@ -58,7 +58,7 @@ const EVERY: RuleSet = {
   },
 };
 
-/** @hime5 mdlct.agents-md-preset.root Rules applied only to the repository's root agent instructions, such as required sections and commands. */
+/** @hime5 mdlct.agents-md-preset.root */
 const ROOT: RuleSet = {
   plugin: PLUGIN,
   rules: {
@@ -68,10 +68,10 @@ const ROOT: RuleSet = {
   },
 };
 
-/** @hime5 mdlct.agents-md-preset.workspace Rules applied only to a workspace's agent instructions, which must keep a workspace shape. */
+/** @hime5 mdlct.agents-md-preset.workspace */
 const WORKSPACE: RuleSet = { plugin: PLUGIN, rules: { "workspace-shape": agentsWorkspaceShape } };
 
-/** @hime5 mdlct.agents-md-preset.agents-md-plugin Plugin bundling every agent instructions rule so a config can register them under one name. */
+/** @hime5 mdlct.agents-md-preset.agents-md-plugin */
 export const agentsMdPlugin: Plugin = definePlugin({
   rules: { ...EVERY.rules, ...ROOT.rules, ...WORKSPACE.rules },
 });

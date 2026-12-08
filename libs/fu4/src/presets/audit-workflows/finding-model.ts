@@ -3,15 +3,15 @@ import type { Option } from "effect";
 import type { Subfeature } from "#/presets/subfeature/index.ts";
 import type { Point, Route } from "#/presets/yamlpath/index.ts";
 
-/** @hime5 fu4.finding-model.persona-by-name Audiences a finding can be meant for keyed by themselves, so a rule names the audience of a finding rather than spelling it. */
+/** @hime5 fu4.finding-model.persona-by-name */
 export const PERSONA = { auditor: "auditor", pedantic: "pedantic", regular: "regular" } as const;
 
-/** @hime5 fu4.finding-model.personas Audiences a finding can be meant for, from the strict auditor down to everyday users, so noisier findings can be hidden by default. Ordered from the most to the least findings. */
+/** @hime5 fu4.finding-model.personas */
 export const PERSONAS = [PERSONA.auditor, PERSONA.pedantic, PERSONA.regular] as const;
 
 export type Persona = (typeof PERSONAS)[number];
 
-/** @hime5 fu4.finding-model.severity-by-name Steps of the harm scale keyed by themselves, so a rule rates a finding by naming a step rather than spelling it. */
+/** @hime5 fu4.finding-model.severity-by-name */
 export const SEVERITY = {
   informational: "informational",
   low: "low",
@@ -19,7 +19,7 @@ export const SEVERITY = {
   high: "high",
 } as const;
 
-/** @hime5 fu4.finding-model.severities Ordered scale of how much harm a finding can cause, from merely informational up to high, used to rank and filter findings. */
+/** @hime5 fu4.finding-model.severities */
 export const SEVERITIES = [
   SEVERITY.informational,
   SEVERITY.low,

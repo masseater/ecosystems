@@ -22,10 +22,10 @@ interface Failure {
   readonly message: string;
 }
 
-/** @hime5 fu4.check-call.ordinal-offset Offset from a zero-based argument position to the one-based ordinal used in messages. */
+/** @hime5 fu4.check-call.ordinal-offset */
 const NEXT = 1;
 
-/** @hime5 fu4.check-call.at-least-wording Wording put before the parameter count in arity messages, keyed by whether the function is variadic. */
+/** @hime5 fu4.check-call.at-least-wording */
 const AT_LEAST: Readonly<Record<string, string>> = { true: "at least ", false: "" };
 
 const arityOk = (sig: Signature, given: number): boolean => {

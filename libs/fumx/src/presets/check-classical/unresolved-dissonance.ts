@@ -17,7 +17,7 @@ import type { Reporter } from "#/presets/voices.ts";
 
 import { outerVoicesOf } from "./outer-voices.ts";
 
-/** @hime5 fumx.unresolved-dissonance.dissonant-steps Intervals above the bass, in semitones, that classical harmony treats as dissonant, named for reading. */
+/** @hime5 fumx.unresolved-dissonance.dissonant-steps */
 const DISSONANT_STEPS = {
   minorSecond: 1,
   majorSecond: 2,
@@ -27,16 +27,16 @@ const DISSONANT_STEPS = {
   majorSeventh: 11,
 };
 
-/** @hime5 fumx.unresolved-dissonance.dissonant Semitone distances above the bass that count as dissonant. */
+/** @hime5 fumx.unresolved-dissonance.dissonant */
 const DISSONANT = Rec.values(DISSONANT_STEPS);
 
-/** @hime5 fumx.unresolved-dissonance.step-down Melodic moves of a half or whole step down that resolve a dissonance. */
+/** @hime5 fumx.unresolved-dissonance.step-down */
 const STEP_DOWN = Rec.values({ halfStep: -1, wholeStep: -2 });
 
-/** @hime5 fumx.unresolved-dissonance.halves Number of halves a bar with an even meter numerator splits into, each starting a strong beat. */
+/** @hime5 fumx.unresolved-dissonance.halves */
 const HALVES = 2;
 
-/** @hime5 fumx.unresolved-dissonance.on-beat Remainder of a position that falls exactly on a strong beat. */
+/** @hime5 fumx.unresolved-dissonance.on-beat */
 const ON_BEAT = 0;
 
 const strongLength = (length: number, numerator: number): number => {
@@ -106,7 +106,7 @@ const withNext = (
   ),
 ];
 
-/** @hime5 fumx.unresolved-dissonance.rule Classical rule that a dissonant melody note on a strong beat must resolve by stepping down. */
+/** @hime5 fumx.unresolved-dissonance.rule */
 export const unresolvedDissonance: Rule = defineRule({
   meta: { description: "A dissonant melody note on a strong beat steps down to resolve" },
   check: (context) => {

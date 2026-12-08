@@ -7,13 +7,13 @@ import { assetOf, executableOf, suffixOf, targetOf } from "./target.ts";
 
 const taggedError = Schema.TaggedError;
 
-/** @hime5 veltrion.build-native.crate Rust package that cargo builds into the veltrion executable. */
+/** @hime5 veltrion.build-native.crate */
 const CRATE = "veltrion";
 
-/** @hime5 veltrion.build-native.success-code Exit code of a cargo run that finished without error. */
+/** @hime5 veltrion.build-native.success-code */
 const SUCCESS = 0;
 
-/** @hime5 veltrion.build-native.executable-mode File permissions given to the copied executable so it can run. */
+/** @hime5 veltrion.build-native.executable-mode */
 const EXECUTABLE_MODE = 0o755;
 
 class BuildFailed extends taggedError<BuildFailed, { readonly brand: unique symbol }>()(
@@ -28,7 +28,7 @@ interface Mode {
   readonly nameOf: (target: string) => string;
 }
 
-/** @hime5 veltrion.build-native.modes Build kinds: dev for local runs, release for the npm packages, and asset for GitHub Release attachments. */
+/** @hime5 veltrion.build-native.modes */
 const MODES = {
   dev: { cargoArgs: [], profileDir: "debug", outputDir: "native", nameOf: executableOf },
   release: {
@@ -65,7 +65,7 @@ const cargo = Effect.fn("veltrion.cargo")(function* cargo(workspaceDir: string, 
   );
 });
 
-/** @hime5 veltrion.build-native.host-target Native target of the current machine, failing the build when veltrion supports none for it. */
+/** @hime5 veltrion.build-native.host-target */
 const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).pipe(
   Effect.mapError(() =>
     BuildFailed.make({ message: `no veltrion target for ${process.platform}-${process.arch}` }),

@@ -6,13 +6,13 @@ import { useCallback, useMemo } from "react";
 import { rangeAtom, spanOf } from "#/select-range/range.ts";
 import type { Range } from "#/select-range/range.ts";
 
-/** @hime5 desktop-shell.use-scrub.drag-threshold Pointer travel that turns a click into a range drag. */
+/** @hime5 desktop-shell.use-scrub.drag-threshold */
 const DRAG_PIXELS = 4;
 
-/** @hime5 desktop-shell.use-scrub.track-start Start of the track as a fraction of its width. */
+/** @hime5 desktop-shell.use-scrub.track-start */
 const NONE = 0;
 
-/** @hime5 desktop-shell.use-scrub.track-end End of the track as a fraction of its width, also a floor for a zero width. */
+/** @hime5 desktop-shell.use-scrub.track-end */
 const FULL = 1;
 
 type Press = Readonly<{ seconds: number; x: number; dragged: boolean }>;
@@ -62,7 +62,7 @@ const up = (scrubbing: Scrubbing, event: PointerEvent): void => {
   scrubbing.press(Option.none());
 };
 
-/** @hime5 desktop-shell.use-scrub.pointer-handlers Gesture steps run for each pointer event the track listens to. */
+/** @hime5 desktop-shell.use-scrub.pointer-handlers */
 const POINTER_HANDLERS = {
   pointerdown: down,
   pointermove: move,

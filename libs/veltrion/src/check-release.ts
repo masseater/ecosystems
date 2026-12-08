@@ -17,28 +17,28 @@ import { assetOf, executableOf, targetOf } from "./target.ts";
 
 const taggedError = Schema.TaggedError;
 
-/** @hime5 veltrion.check-release.cli-name Name given to the wrapped test client when checking a release executable. */
+/** @hime5 veltrion.check-release.cli-name */
 const CLI = "check-cli";
 
-/** @hime5 veltrion.check-release.server-url Placeholder MCP server address baked into the wrapped test client. */
+/** @hime5 veltrion.check-release.server-url */
 const URL = "https://mcp.example.com/mcp";
 
-/** @hime5 veltrion.check-release.server-host Host of the placeholder server, which the help output must not leak. */
+/** @hime5 veltrion.check-release.server-host */
 const HOST = "mcp.example.com";
 
-/** @hime5 veltrion.check-release.client-id-variable Environment variable the wrapped client reads its Access client id from, which must be reported as missing. */
+/** @hime5 veltrion.check-release.client-id-variable */
 const VARIABLE = "CHECK_CLIENT_ID";
 
-/** @hime5 veltrion.check-release.success-code Exit code of a process that finished without error. */
+/** @hime5 veltrion.check-release.success-code */
 const SUCCESS = 0;
 
-/** @hime5 veltrion.check-release.missing-env-code Exit code the wrapped client must return when its required variable is unset. */
+/** @hime5 veltrion.check-release.missing-env-code */
 const MISSING_ENV = 2;
 
-/** @hime5 veltrion.check-release.executable-mode File permissions that let the downloaded release asset run. */
+/** @hime5 veltrion.check-release.executable-mode */
 const EXECUTABLE_MODE = 0o755;
 
-/** @hime5 veltrion.check-release.codesign Path of the macOS tool that verifies the code signature of the wrapped client. */
+/** @hime5 veltrion.check-release.codesign */
 const CODESIGN = "/usr/bin/codesign";
 
 class ReleaseCheckFailed extends taggedError<
@@ -100,7 +100,7 @@ const signingProblems = (wrapped: string): Spawned<readonly string[]> =>
     Effect.map((problems) => Arr.flatten(Arr.getSomes([problems]))),
   );
 
-/** @hime5 veltrion.check-release.host-target Release target of the current machine, failing the check when veltrion builds none for it. */
+/** @hime5 veltrion.check-release.host-target */
 const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).pipe(
   Effect.mapError(() =>
     ReleaseCheckFailed.make({

@@ -8,10 +8,10 @@ import { LINES, SAVED, documentOf, spreadsheetOf } from "./office.test.support.t
 
 const [TEXT, INJECTION] = LINES;
 
-/** @hime5 injection-bisect.test.office.slide Slide title that must survive cleaning in presentation formats. */
+/** @hime5 injection-bisect.test.office.slide */
 const SLIDE = "売上報告";
 
-/** @hime5 injection-bisect.test.office.files Office and ebook formats with their document bytes and the text expected to remain after the injection is removed. */
+/** @hime5 injection-bisect.test.office.files */
 const FILES = {
   docx: { bytes: documentOf("docx"), kept: TEXT },
   odt: { bytes: documentOf("odt"), kept: TEXT },

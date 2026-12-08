@@ -24,7 +24,7 @@ type Rejected = {
   [Event in SdkHookEvent]: SdkInput<Event> extends HookInput<Event> ? never : Event;
 }[SdkHookEvent];
 
-/** @hime5 agent-effect-plugins.test.events.keeps-unknown-fields Checks that decoding a Stop input with a field Claude Code added later succeeds and drops that field. */
+/** @hime5 agent-effect-plugins.test.events.keeps-unknown-fields */
 const keepsUnknownFields = Effect.gen(function* keepsUnknownFields() {
   const decoded = yield* Schema.decodeUnknownEffect(HookInputs.Stop)({
     session_id: "s",

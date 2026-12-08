@@ -34,7 +34,7 @@ export interface Document {
 
 type Reference = Skill["references"][number];
 
-/** @hime5 intent-book.documents.markdown-suffix Matches the .md extension so a reference file without a heading gets its file name as the title. */
+/** @hime5 intent-book.documents.markdown-suffix */
 const MARKDOWN_SUFFIX = /\.md$/u;
 
 const skillDocument = (context: BookContext, skill: Skill): Document => ({

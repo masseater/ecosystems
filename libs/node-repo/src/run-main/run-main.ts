@@ -18,7 +18,7 @@ export type Run<Provided> = <Success, Failure>(
   program: Effect.Effect<Success, Failure, Platform | Provided>,
 ) => void;
 
-/** @hime5 node-repo.run-main.platform Provides the Node services and an HTTP client to an entry point. */
+/** @hime5 node-repo.run-main.platform */
 const platform = Layer.mergeAll(nodeServices, FetchHttpClient.layer);
 
 const runWithTracingAnd =

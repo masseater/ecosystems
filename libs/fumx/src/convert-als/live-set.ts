@@ -9,7 +9,7 @@ export class UnreadableAls extends taggedError<UnreadableAls, { readonly brand: 
   { identifier: "UnreadableAls" },
 ) {}
 
-/** @hime5 fumx.live-set.repeated-elements XML elements that may occur many times, so the parser always reads them as arrays even when one is present. */
+/** @hime5 fumx.live-set.repeated-elements */
 const REPEATED = new Set([
   "MidiTrack",
   "AudioTrack",
@@ -27,10 +27,10 @@ const REPEATED = new Set([
   "TrackSendHolder",
 ]);
 
-/** @hime5 fumx.live-set.attributes-key Key under which the XML parser groups an element's attributes before they are merged into the element. */
+/** @hime5 fumx.live-set.attributes-key */
 const ATTRIBUTES = "@";
 
-/** @hime5 fumx.live-set.xml-parser XML reader configured for Ableton's format: keeps attributes and values as text and reads repeatable elements as arrays. */
+/** @hime5 fumx.live-set.xml-parser */
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: "",

@@ -8,22 +8,22 @@ import { bodyRows, parseHtml, parseMarkdown, sections, tablesOf } from "./markdo
 import type { Section } from "./markdown.ts";
 import { EVENTS } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.webhooks.introduction-heading Heading of the docs section that comes before the event sections on the events page. */
+/** @hime5 fu4.generate-data.webhooks.introduction-heading */
 const INTRODUCTION = "About events that trigger workflows";
 
-/** @hime5 fu4.generate-data.webhooks.event-depth Heading level at which each workflow trigger event is documented. */
+/** @hime5 fu4.generate-data.webhooks.event-depth */
 const EVENT_DEPTH = 2;
 
-/** @hime5 fu4.generate-data.webhooks.custom-cell Cell text the docs use for an event whose activity types are user-defined. */
+/** @hime5 fu4.generate-data.webhooks.custom-cell */
 const CUSTOM = "Custom";
 
-/** @hime5 fu4.generate-data.webhooks.not-applicable-cell Cell text the docs use for an event that has no activity types. */
+/** @hime5 fu4.generate-data.webhooks.not-applicable-cell */
 const NOT_APPLICABLE = "Not applicable";
 
-/** @hime5 fu4.generate-data.webhooks.activity-column Position of the activity types column in an event's table. */
+/** @hime5 fu4.generate-data.webhooks.activity-column */
 const ACTIVITY_COLUMN = 1;
 
-/** @hime5 fu4.generate-data.webhooks.introduction-sections Number of sections at the start of the events page that describe triggers in general rather than one event. */
+/** @hime5 fu4.generate-data.webhooks.introduction-sections */
 const INTRODUCTION_SECTIONS = 1;
 
 export type ActivityTypes = readonly string[] | "custom";
@@ -47,7 +47,7 @@ const eventOf = (section: Section): Option.Option<readonly [string, ActivityType
     Option.map((cell) => [section.title, activityTypes(Str.trim(textOf(cell)))] as const),
   );
 
-/** @hime5 fu4.generate-data.webhooks.webhooks Generates the trigger events and their activity types from the GitHub docs page on workflow events. @internal */
+/** @hime5 fu4.generate-data.webhooks.webhooks @internal */
 export const webhooks: Effect.Effect<
   Record<string, ActivityTypes>,
   GenerateDataError,

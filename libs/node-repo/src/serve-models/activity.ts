@@ -3,16 +3,16 @@ import { Clock, Duration, Effect, Ref, Schedule } from "effect";
 import { modelName } from "#/model-server/index.ts";
 import type { ModelKey } from "#/model-server/index.ts";
 
-/** @hime5 node-repo.activity.idle-check-millis Milliseconds between checks of whether the server has become idle. */
+/** @hime5 node-repo.activity.idle-check-millis */
 const IDLE_CHECK_MILLIS = 100;
 
-/** @hime5 node-repo.activity.idle-check Interval at which the server checks whether it has become idle. */
+/** @hime5 node-repo.activity.idle-check */
 const IDLE_CHECK = Duration.millis(IDLE_CHECK_MILLIS);
 
-/** @hime5 node-repo.activity.step Amount the in-flight request count changes by when a request starts or ends. */
+/** @hime5 node-repo.activity.step */
 const STEP = 1;
 
-/** @hime5 node-repo.activity.none In-flight request count of a server that is handling nothing. */
+/** @hime5 node-repo.activity.none */
 const NONE = 0;
 
 /** @internal */

@@ -9,16 +9,16 @@ import type { Stream } from "./stream.ts";
 
 export type Parse = (stream: Stream) => Option.Option<Expr>;
 
-/** @hime5 fu4.expression-primary.start-tokens Token kinds that can start a primary expression, listed when something else is found. */
+/** @hime5 fu4.expression-primary.start-tokens */
 const PRIMARY: readonly TokenKind[] = ["IDENT", "(", "INTEGER", "FLOAT", "STRING"];
 
-/** @hime5 fu4.expression-primary.string-delimiters Single quotes that open and close a string literal, stripped to get its content. */
+/** @hime5 fu4.expression-primary.string-delimiters */
 const STRING_DELIMITERS = /^'|'$/gu;
 
-/** @hime5 fu4.expression-primary.escaped-quote Doubled single quote standing for one quote inside a string literal. */
+/** @hime5 fu4.expression-primary.escaped-quote */
 const ESCAPED_QUOTE = /''/gu;
 
-/** @hime5 fu4.expression-primary.quote Single quote an escaped pair turns back into. */
+/** @hime5 fu4.expression-primary.quote */
 const QUOTE = "'";
 
 const describe = (stream: Stream): string => {
@@ -132,7 +132,7 @@ const parseString = (stream: Stream): Option.Option<Expr> => {
   return Option.some({ type: "string", value: Str.replaceAll(ESCAPED_QUOTE, QUOTE)(inner), token });
 };
 
-/** @hime5 fu4.expression-primary.parsers Parser for each token kind that starts a primary expression. */
+/** @hime5 fu4.expression-primary.parsers */
 const PARSERS: Readonly<Record<string, (parseOr: Parse) => Parse>> = {
   IDENT: parseIdent,
   "(": parseNested,

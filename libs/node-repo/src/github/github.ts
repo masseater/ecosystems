@@ -3,10 +3,10 @@ import type { Schema } from "effect";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import type { HttpBody, HttpClientError, HttpMethod } from "effect/http";
 
-/** @hime5 node-repo.github.api-base-url Base URL of the GitHub REST API that every repository request is built on. */
+/** @hime5 node-repo.github.api-base-url */
 const API = "https://api.github.com";
 
-/** @hime5 node-repo.github.request-headers Headers sent with every GitHub REST call, pinning the JSON media type, the client identity and the API version so responses stay stable. */
+/** @hime5 node-repo.github.request-headers */
 const HEADERS = {
   accept: "application/vnd.github+json",
   "user-agent": "@r_masseater/node-repo/github-workflow",

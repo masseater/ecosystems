@@ -3,10 +3,10 @@ import { expect, test } from "vite-plus/test";
 
 import { bundleHeaders } from "./static-page-headers.ts";
 
-/** @hime5 workers-otel.test.static-page-headers.style-html Page markup with one inline style, enough to make the headers include a style hash. */
+/** @hime5 workers-otel.test.static-page-headers.style-html */
 const STYLE_HTML = "<style>a{color:red}</style>";
 
-/** @hime5 workers-otel.test.static-page-headers.options Header settings for the tests, with a custom permissions policy for the work page only. */
+/** @hime5 workers-otel.test.static-page-headers.options */
 const OPTIONS = {
   assetsDir: "assets",
   scriptSources: {},
@@ -14,10 +14,10 @@ const OPTIONS = {
   headTags: [],
 } as const;
 
-/** @hime5 workers-otel.test.static-page-headers.pages Root and nested pages whose header rules the tests compare. */
+/** @hime5 workers-otel.test.static-page-headers.pages */
 const PAGES = ["index.html", "work/index.html"] as const;
 
-/** @hime5 workers-otel.test.static-page-headers.default-policy Permissions-Policy line expected for pages that set no permissions of their own. */
+/** @hime5 workers-otel.test.static-page-headers.default-policy */
 const DEFAULT_POLICY =
   "  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()";
 
@@ -64,10 +64,10 @@ const homeRules = (): Promise<readonly string[]> =>
 test("a home page under a base directory gets an exact rule that its sub pages do not share", () =>
   expect(homeRules()).resolves.toStrictEqual(["/site/", "/site/work/*", "/site/assets/*"]));
 
-/** @hime5 workers-otel.test.static-page-headers.many-styles Count of inline styles that makes the policy line pass Cloudflare's header length limit. */
+/** @hime5 workers-otel.test.static-page-headers.many-styles */
 const MANY_STYLES = 50;
 
-/** @hime5 workers-otel.test.static-page-headers.many-styles-html Page markup with so many inline styles that its header must be rejected as too long. */
+/** @hime5 workers-otel.test.static-page-headers.many-styles-html */
 const manyStylesHtml = pipe(
   Arr.makeBy(MANY_STYLES, (index) => `<style>a${index}{color:red}</style>`),
   Arr.join(""),

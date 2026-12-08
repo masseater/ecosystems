@@ -8,7 +8,7 @@ import {
   pipe,
 } from "effect";
 
-/** @hime5 fu4.text-quote.escapes Backslash escapes Go's strconv.Quote writes for control characters and the backslash. */
+/** @hime5 fu4.text-quote.escapes */
 const ESCAPES: Readonly<Record<string, string>> = {
   "\u0007": String.raw`\a`,
   "\b": String.raw`\b`,
@@ -20,34 +20,34 @@ const ESCAPES: Readonly<Record<string, string>> = {
   "\\": String.raw`\\`,
 };
 
-/** @hime5 fu4.text-quote.ascii-end Code points below this are escaped with two hex digits. */
+/** @hime5 fu4.text-quote.ascii-end */
 const ASCII_END = 0x80;
 
-/** @hime5 fu4.text-quote.bmp-end Code points below this, past ASCII, are escaped with four hex digits. */
+/** @hime5 fu4.text-quote.bmp-end */
 const BMP_END = 0x1_00_00;
 
-/** @hime5 fu4.text-quote.byte-digits Hex digit count of an escape for an ASCII character. */
+/** @hime5 fu4.text-quote.byte-digits */
 const BYTE_DIGITS = 2;
 
-/** @hime5 fu4.text-quote.short-digits Hex digit count of an escape for a character in the Basic Multilingual Plane. */
+/** @hime5 fu4.text-quote.short-digits */
 const SHORT_DIGITS = 4;
 
-/** @hime5 fu4.text-quote.long-digits Hex digit count of an escape for a character beyond the Basic Multilingual Plane. */
+/** @hime5 fu4.text-quote.long-digits */
 const LONG_DIGITS = 8;
 
-/** @hime5 fu4.text-quote.hex-radix Radix that escaped code points are written in. */
+/** @hime5 fu4.text-quote.hex-radix */
 const HEX = 16;
 
-/** @hime5 fu4.text-quote.first Index of the code point read from a single character, and the fallback when none is read. */
+/** @hime5 fu4.text-quote.first */
 const FIRST = 0;
 
-/** @hime5 fu4.text-quote.unprintable Characters Go treats as not printable and so escapes inside quotes. */
+/** @hime5 fu4.text-quote.unprintable */
 const UNPRINTABLE = /[\p{Cc}\p{Z}\uFEFF\uFFF9-\uFFFB\uE000-\uF8FF\u2028\u2029]/u;
 
-/** @hime5 fu4.text-quote.space Plain space, the one separator character left unescaped. */
+/** @hime5 fu4.text-quote.space */
 const SPACE = " ";
 
-/** @hime5 fu4.text-quote.separator Text placed between quoted items in a list. */
+/** @hime5 fu4.text-quote.separator */
 const SEPARATOR = ", ";
 
 const hex = (code: number, digits: number): string => Str.padStart(digits, "0")(code.toString(HEX));
@@ -99,19 +99,19 @@ export const quotes = (items: readonly string[]): string =>
 export const sortedQuotes = (items: readonly string[]): string =>
   quotes(Arr.sort(items, Order.String));
 
-/** @hime5 fu4.text-quote.teen-start First remainder modulo one hundred that takes the th suffix despite its last digit. */
+/** @hime5 fu4.text-quote.teen-start */
 const TEEN_START = 11;
 
-/** @hime5 fu4.text-quote.teen-end Last remainder modulo one hundred that takes the th suffix despite its last digit. */
+/** @hime5 fu4.text-quote.teen-end */
 const TEEN_END = 13;
 
-/** @hime5 fu4.text-quote.ten Divisor giving the last digit that picks an English ordinal suffix. */
+/** @hime5 fu4.text-quote.ten */
 const TEN = 10;
 
-/** @hime5 fu4.text-quote.hundred Divisor giving the last two digits, used to spot eleventh through thirteenth. */
+/** @hime5 fu4.text-quote.hundred */
 const HUNDRED = 100;
 
-/** @hime5 fu4.text-quote.ordinal-suffixes English ordinal suffixes for numbers ending in one, two and three. */
+/** @hime5 fu4.text-quote.ordinal-suffixes */
 const SUFFIXES: Readonly<Record<string, string>> = { 1: "st", 2: "nd", 3: "rd" };
 
 export const ordinal = (value: number): string => {

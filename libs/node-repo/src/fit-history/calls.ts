@@ -2,22 +2,22 @@ import { Array as Arr, Option, Record as Rec, Schema, String as Str, pipe } from
 
 import type { HistoryEntry, HistoryToolCall, Message, ToolCall } from "./types.ts";
 
-/** @hime5 node-repo.fit-history-calls.first Index of the first message, which states the task and is always kept. */
+/** @hime5 node-repo.fit-history-calls.first */
 const FIRST = 0;
 
-/** @hime5 node-repo.fit-history-calls.one Room left for the ellipsis when a text is cut. */
+/** @hime5 node-repo.fit-history-calls.one */
 const ONE = 1;
 
-/** @hime5 node-repo.fit-history-calls.ellipsis Marks where a text was cut. */
+/** @hime5 node-repo.fit-history-calls.ellipsis */
 const ELLIPSIS = "…";
 
-/** @hime5 node-repo.fit-history-calls.value-chars Longest a single input value of a compacted tool call may be. */
+/** @hime5 node-repo.fit-history-calls.value-chars */
 const VALUE_CHARS = 200;
 
-/** @hime5 node-repo.fit-history-calls.compact-input-chars Longest the inputs of a one-line tool call may be. */
+/** @hime5 node-repo.fit-history-calls.compact-input-chars */
 const COMPACT_INPUT_CHARS = 60;
 
-/** @hime5 node-repo.fit-history-calls.spaces Finds runs of whitespace, collapsed to one space in one-line calls. */
+/** @hime5 node-repo.fit-history-calls.spaces */
 const SPACES = /\s+/gu;
 
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));

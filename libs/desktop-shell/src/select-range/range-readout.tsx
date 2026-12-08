@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 import { preciseClock } from "#/clock.ts";
 import { rangeAtom } from "#/select-range/range.ts";
 
-/** @hime5 desktop-shell.range-readout.digits Decimal places shown for a selection's length in seconds. */
+/** @hime5 desktop-shell.range-readout.digits */
 const DIGITS = 1;
 
-/** @hime5 desktop-shell.range-readout.empty Dash shown when no stretch of the media is selected. */
+/** @hime5 desktop-shell.range-readout.empty */
 const EMPTY = "–";
 
 export const RangeReadout = (): ReactNode =>

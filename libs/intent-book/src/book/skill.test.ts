@@ -4,10 +4,10 @@ import { expect } from "vite-plus/test";
 
 import { parseSkill, SkillFormatError } from "./skill.ts";
 
-/** @hime5 intent-book.test.skill.line Line separator that joins the lines of the sample skill files. */
+/** @hime5 intent-book.test.skill.line */
 const LINE = "\n";
 
-/** @hime5 intent-book.test.skill.nested Skill file in the current format, with library details under metadata and requires and sources lists. */
+/** @hime5 intent-book.test.skill.nested */
 const NESTED = Arr.join(
   [
     "---",
@@ -33,7 +33,7 @@ const NESTED = Arr.join(
   LINE,
 );
 
-/** @hime5 intent-book.test.skill.legacy Skill file in the older format, with type and library fields at the top level of the frontmatter. */
+/** @hime5 intent-book.test.skill.legacy */
 const LEGACY = Arr.join(
   [
     "---",

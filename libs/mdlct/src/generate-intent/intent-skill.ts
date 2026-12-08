@@ -12,40 +12,40 @@ import {
 } from "#/skill/index.ts";
 import type { SkillDocument } from "#/skill/index.ts";
 
-/** @hime5 mdlct.intent-skill.frontmatter-fence Delimiter line that opens and closes YAML frontmatter in a skill file. */
+/** @hime5 mdlct.intent-skill.frontmatter-fence */
 const FENCE = "---";
 
-/** @hime5 mdlct.intent-skill.line-break Newline joining the frontmatter fences and the skill body into the rewritten text. */
+/** @hime5 mdlct.intent-skill.line-break */
 const LINE_BREAK = "\n";
 
-/** @hime5 mdlct.intent-skill.path-separator Forward slash splitting and joining package-relative paths of skills and their links. */
+/** @hime5 mdlct.intent-skill.path-separator */
 const SEPARATOR = "/";
 
-/** @hime5 mdlct.intent-skill.parent-prefix Relative path prefix that points above the package, used to drop links leaving it. */
+/** @hime5 mdlct.intent-skill.parent-prefix */
 const PARENT = "..";
 
-/** @hime5 mdlct.intent-skill.skills-directory Directory of a package that holds its skills, used to keep links to other skills out of sources. */
+/** @hime5 mdlct.intent-skill.skills-directory */
 const SKILLS = "skills";
 
-/** @hime5 mdlct.intent-skill.skill-file Entry file name of a skill, used to recognize links that point at another skill. */
+/** @hime5 mdlct.intent-skill.skill-file */
 const SKILL_FILE = "SKILL.md";
 
-/** @hime5 mdlct.intent-skill.url-scheme Pattern for a URL scheme, so absolute links such as https are not treated as package sources. */
+/** @hime5 mdlct.intent-skill.url-scheme */
 const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
 
-/** @hime5 mdlct.intent-skill.link-suffix Pattern for a query or fragment trailing a link, stripped before resolving the target file. */
+/** @hime5 mdlct.intent-skill.link-suffix */
 const SUFFIX = /[?#].*$/u;
 
-/** @hime5 mdlct.intent-skill.top-level-segments Path depth of a top-level skill file; deeper files are sub-skills. */
+/** @hime5 mdlct.intent-skill.top-level-segments */
 const TOP_LEVEL_SEGMENTS = 3;
 
-/** @hime5 mdlct.intent-skill.core-type Intent skill type given to a top-level skill of a package. */
+/** @hime5 mdlct.intent-skill.core-type */
 const CORE = "core";
 
-/** @hime5 mdlct.intent-skill.spec-keys Frontmatter keys defined by the Agent Skills specification, kept at the top level while other keys move into metadata. */
+/** @hime5 mdlct.intent-skill.spec-keys */
 const SPEC_KEYS = new Set(["name", "description", "license", "compatibility", "allowed-tools"]);
 
-/** @hime5 mdlct.intent-skill.sub-skill-type Intent skill type given to a skill nested below a top-level one. */
+/** @hime5 mdlct.intent-skill.sub-skill-type */
 const SUB_SKILL = "sub-skill";
 
 /** @internal */

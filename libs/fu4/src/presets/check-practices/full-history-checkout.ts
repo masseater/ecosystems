@@ -3,13 +3,13 @@ import { Option, Record as Rec, pipe } from "effect";
 import { actionOf, NOOP, workflowRule } from "#/presets/check-workflows/index.ts";
 import type { Visitor } from "#/presets/check-workflows/index.ts";
 
-/** @hime5 fu4.full-history-checkout.depth Checkout input that sets how many commits are fetched. */
+/** @hime5 fu4.full-history-checkout.depth */
 const DEPTH = "fetch-depth";
 
-/** @hime5 fu4.full-history-checkout.whole-history Fetch depth that downloads every commit. */
+/** @hime5 fu4.full-history-checkout.whole-history */
 const WHOLE_HISTORY = "0";
 
-/** @hime5 fu4.full-history-checkout.rule Rule against checking out the whole history, which grows the download on every run. @internal */
+/** @hime5 fu4.full-history-checkout.rule @internal */
 export const fullHistoryCheckout = workflowRule({
   description:
     "Reports fetch-depth: 0, because the whole history is downloaded on every run and grows with the repository",

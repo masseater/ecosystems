@@ -9,10 +9,10 @@ import type { Text } from "#/presets/yaml/index.ts";
 import type { ExprEnv, Typed } from "./env.ts";
 import { checkExprsIn } from "./scan.ts";
 
-/** @hime5 fu4.check-workflows-strings.single-expression Count of embedded expressions a value must hold when it has to resolve to exactly one typed result. */
+/** @hime5 fu4.check-workflows-strings.single-expression */
 const SINGLE = 1;
 
-/** @hime5 fu4.check-workflows-strings.evaluated-badly Expression result kinds that print badly when interpolated into a template, so they are reported. */
+/** @hime5 fu4.check-workflows-strings.evaluated-badly */
 const EVALUATED_BADLY: readonly string[] = ["object", "array", "null"];
 
 export type Maybe<Value> = Value | undefined;

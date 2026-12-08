@@ -35,7 +35,7 @@ export interface Checker {
   readonly check: (expr: Expr) => Checked;
 }
 
-/** @hime5 fu4.expression-checker.globals Contexts available to every workflow expression before job or step specific ones are added. */
+/** @hime5 fu4.expression-checker.globals */
 const GLOBALS: Readonly<Record<string, ExprType>> = {
   github: documented("github"),
   job: documented("job"),
@@ -50,7 +50,7 @@ const GLOBALS: Readonly<Record<string, ExprType>> = {
   inputs: strict(),
 };
 
-/** @hime5 fu4.expression-checker.default-secrets Secrets GitHub Actions provides to every workflow without declaring them. */
+/** @hime5 fu4.expression-checker.default-secrets */
 const DEFAULT_SECRETS: Readonly<Record<string, ExprType>> = {
   github_token: STRING,
   actions_step_debug: STRING,

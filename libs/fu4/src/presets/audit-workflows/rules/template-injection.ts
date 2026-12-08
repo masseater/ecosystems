@@ -21,7 +21,7 @@ import { scriptsOf } from "./template-injection-sinks.ts";
 import { classify } from "./template-injection-verdict.ts";
 import type { Verdict } from "./template-injection-verdict.ts";
 
-/** @hime5 fu4.template-injection.meta Identifier and summary of the audit for expressions expanded into code. */
+/** @hime5 fu4.template-injection.meta */
 const meta = {
   ident: "template-injection",
   desc: "code injection via template expansion",
@@ -74,5 +74,5 @@ const step = (view: StepView): Drafts =>
     ),
   );
 
-/** @hime5 fu4.template-injection.audit Audit that flags `${{ }}` expressions expanded into run scripts or script inputs, where untrusted text becomes code. */
+/** @hime5 fu4.template-injection.audit */
 export const templateInjection: Audit = { ...meta, step, compositeStep: step };

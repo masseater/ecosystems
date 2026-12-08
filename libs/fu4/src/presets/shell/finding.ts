@@ -5,13 +5,13 @@ import type { SyntaxNode } from "#/config/index.ts";
 import { CODES } from "./codes.ts";
 import type { CodeName } from "./codes.ts";
 
-/** @hime5 fu4.shell-finding.tab-width Column stride of a tab stop, so reported columns match how ShellCheck counts tabs. */
+/** @hime5 fu4.shell-finding.tab-width */
 const TAB_WIDTH = 8;
 
-/** @hime5 fu4.shell-finding.one-based Offset that turns zero-based counts into the one-based columns a report shows. */
+/** @hime5 fu4.shell-finding.one-based */
 const FIRST = 1;
 
-/** @hime5 fu4.shell-finding.zero Starting column of a line and the fallback rank of an unknown code. */
+/** @hime5 fu4.shell-finding.zero */
 const NONE = 0;
 
 export interface Finding {
@@ -71,7 +71,7 @@ export const messageOf = (finding: Finding): string => {
   return `${finding.subject} ${message}`;
 };
 
-/** @hime5 fu4.shell-finding.code-order Declaration order of diagnostic codes, used to break ties between findings at one position. */
+/** @hime5 fu4.shell-finding.code-order */
 const ORDER = Rec.keys(CODES);
 
 const rankOf = (finding: Finding): number =>

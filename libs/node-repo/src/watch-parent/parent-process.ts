@@ -1,9 +1,9 @@
 import { Duration, Effect, Option, Schedule, pipe } from "effect";
 
-/** @hime5 node-repo.parent-process.check-interval How often a child process checks whether its parent is still alive. */
+/** @hime5 node-repo.parent-process.check-interval */
 const PARENT_CHECK_INTERVAL = Duration.fromInputUnsafe("2 seconds");
 
-/** @hime5 node-repo.parent-process.signal-probe Signal that only checks a process exists without affecting it. */
+/** @hime5 node-repo.parent-process.signal-probe */
 const SIGNAL_PROBE = 0;
 
 const isAlive = (pid: number): boolean => {

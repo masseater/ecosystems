@@ -4,10 +4,10 @@ import { Note as TonalNote } from "tonal";
 import type { Note, Role, Song } from "#/song/index.ts";
 import { fractionOf } from "#/ticks.ts";
 
-/** @hime5 fumx.sounding.none Overlap reported when two time ranges do not meet. */
+/** @hime5 fumx.sounding.none */
 const NONE = 0;
 
-/** @hime5 fumx.sounding.first-bar Bar reported for a tick before the first bar starts. */
+/** @hime5 fumx.sounding.first-bar */
 const FIRST = 1;
 
 export interface Span {
@@ -26,7 +26,7 @@ export interface Sounding extends Span {
   readonly pitchClass: string;
 }
 
-/** @hime5 fumx.sounding.cents Microtonal cents suffix of a written spelling, removed before reading the pitch class. */
+/** @hime5 fumx.sounding.cents */
 const CENTS = /[+-]\d+c$/u;
 
 const pitchClassOf = (note: Note): string => {

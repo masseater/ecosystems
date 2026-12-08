@@ -7,7 +7,7 @@ import type { ActionRuns, Branding } from "#/presets/action/types.ts";
 import { decodeString, isPresent, valueAt } from "#/presets/yaml/index.ts";
 import type { Sink } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.decode-runs.any-list-type Go type name of a generic list, which actionlint names when a runs key should be a sequence. */
+/** @hime5 fu4.decode-runs.any-list-type */
 const ANY_LIST = "[]interface {}";
 
 const stringAt =

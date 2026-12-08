@@ -10,19 +10,19 @@ import type { Session } from "./rest.ts";
 import { AGENT } from "./transport.ts";
 import type { Reply } from "./transport.ts";
 
-/** @hime5 fu4.audit-workflows-refs.heads-prefix Ref prefix that marks branches. */
+/** @hime5 fu4.audit-workflows-refs.heads-prefix */
 const HEADS = "refs/heads/";
 
-/** @hime5 fu4.audit-workflows-refs.tags-prefix Ref prefix that marks tags. */
+/** @hime5 fu4.audit-workflows-refs.tags-prefix */
 const TAGS = "refs/tags/";
 
-/** @hime5 fu4.audit-workflows-refs.peeled-suffix Suffix git adds to an annotated tag's ref when advertising the commit it points to. */
+/** @hime5 fu4.audit-workflows-refs.peeled-suffix */
 const PEELED = "^{}";
 
-/** @hime5 fu4.audit-workflows-refs.slice-start Offset from which a peeled tag's name is sliced. */
+/** @hime5 fu4.audit-workflows-refs.slice-start */
 const START = 0;
 
-/** @hime5 fu4.audit-workflows-refs.ls-refs-request Git protocol v2 ls-refs request body sent to list a repository's refs. */
+/** @hime5 fu4.audit-workflows-refs.ls-refs-request */
 const REQUEST = lsRefsRequest(AGENT);
 
 const basic = (token: Redacted.Redacted): string =>
@@ -82,10 +82,10 @@ const parsed =
     });
   };
 
-/** @hime5 fu4.audit-workflows-refs.unauthorized HTTP status that makes the ref listing retry without credentials. */
+/** @hime5 fu4.audit-workflows-refs.unauthorized */
 const UNAUTHORIZED = 401;
 
-/** @hime5 fu4.audit-workflows-refs.protocol-header Header that asks the git server for protocol version 2. */
+/** @hime5 fu4.audit-workflows-refs.protocol-header */
 const PROTOCOL = { "Git-Protocol": "version=2" } as const;
 
 const upload =

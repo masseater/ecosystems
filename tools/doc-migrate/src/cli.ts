@@ -7,13 +7,13 @@ import { applyAnswers } from "#/apply-answers/index.ts";
 import { rewriteComments } from "#/rewrite-comments/index.ts";
 import { writeBatches } from "#/write-batches/index.ts";
 
-/** @hime5 doc-migrate.default-batch-size How many definitions a batch holds at most when the command does not say. */
+/** @hime5 doc-migrate.default-batch-size */
 const DEFAULT_BATCH_SIZE = 120;
 
-/** @hime5 doc-migrate.root-argument The repository the command works on. */
+/** @hime5 doc-migrate.root-argument */
 const root = Argument.String("root").pipe(Argument.withDescription("Repository root"));
 
-/** @hime5 doc-migrate.extract-command The command that lists every reported definition and writes the batch files. */
+/** @hime5 doc-migrate.extract-command */
 const extract = Command.make(
   "extract",
   {
@@ -32,7 +32,7 @@ const extract = Command.make(
     }).pipe(Effect.scoped),
 );
 
-/** @hime5 doc-migrate.apply-command The command that writes the answers next to the batch files back into the repository. */
+/** @hime5 doc-migrate.apply-command */
 const apply = Command.make(
   "apply",
   {
@@ -48,7 +48,7 @@ const apply = Command.make(
     }).pipe(Effect.scoped),
 );
 
-/** @hime5 doc-migrate.rewrite-command The command that rewrites every JSDoc block to the one-line concept tag, a bare internal tag, or nothing. */
+/** @hime5 doc-migrate.rewrite-command */
 const rewrite = Command.make("rewrite", { root }, (input) =>
   Effect.gen(function* rewriteDocs() {
     const path = yield* Path.Path;
@@ -57,7 +57,7 @@ const rewrite = Command.make("rewrite", { root }, (input) =>
   }).pipe(Effect.scoped),
 );
 
-/** @hime5 doc-migrate.cli The doc-migrate command and its subcommands. @internal */
+/** @hime5 doc-migrate.cli @internal */
 export const cli = Command.make("doc-migrate").pipe(
   Command.withSubcommands([extract, apply, rewrite]),
 );

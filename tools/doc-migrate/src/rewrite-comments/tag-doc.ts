@@ -1,25 +1,17 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
-/** @hime5 doc-migrate.rewrite-doc-margin The JSDoc delimiters and the asterisks that open its lines, stripped to get the text. */
+/** @hime5 doc-migrate.rewrite-doc-margin */
 const DOC_MARGIN = /^\/\*\*|\*\/$|^\s*\*(?!\/) ?/gmu;
 
-/** @hime5 doc-migrate.rewrite-tag-line A line of a JSDoc block that starts a tag, split into the tag name and its text. */
+/** @hime5 doc-migrate.rewrite-tag-line */
 const TAG_LINE = /^@(?<name>[\w-]+)\s*(?<text>.*)$/u;
 
-/** @hime5 doc-migrate.bare-at A word that starts with an at sign outside backticks, which the JSDoc parser would read as a new tag. */
-const BARE_AT = /(?<=^|\s)(?<word>@\S+)/gu;
-
-/** @hime5 doc-migrate.kept-tags The tags a JSDoc keeps besides the concept tag: internal keeps a test-only export alive in fallow, and stability lets an export of the Effect language service's stability check expose an unstable API. */
+/** @hime5 doc-migrate.kept-tags */
 const KEPT_TAGS = ["internal", "stability"];
 
 interface Tag {
   readonly name: string;
   readonly text: string;
-}
-
-interface ReadDoc {
-  readonly prose: string;
-  readonly tags: readonly Tag[];
 }
 
 const oneLine = (lines: readonly string[]): string =>
@@ -52,7 +44,7 @@ const tagsOf = (lines: readonly string[]): readonly Tag[] =>
 const tagStartOf = (tag: string): RegExp =>
   new RegExp(String.raw`\s+(?=@(?:${Arr.join([tag, ...KEPT_TAGS], "|")})(?:\s|$))`, "u");
 
-const readDoc = (text: string, tag: string): ReadDoc => {
+const readTags = (text: string, tag: string): readonly Tag[] => {
   const tagStart = tagStartOf(tag);
   const lines = pipe(
     text,
@@ -61,38 +53,30 @@ const readDoc = (text: string, tag: string): ReadDoc => {
     Arr.flatMap((line) => Str.split(line, tagStart)),
     Arr.map(Str.trim),
   );
-  const [proseLines, tagLines] = pipe(
+  return pipe(
     lines,
     Arr.findFirstIndex((line) => Option.isSome(tagOf(line))),
     Option.match({
-      onNone: () => [lines, []] as const,
-      onSome: (index) => Arr.splitAt(lines, index),
+      onNone: () => [],
+      onSome: (index) => tagsOf(Arr.drop(lines, index)),
     }),
   );
-  return { prose: oneLine(proseLines), tags: tagsOf(tagLines) };
 };
-
-const quotedAts = (text: string): string =>
-  Option.match(Option.liftPredicate(text, Str.includes("`")), {
-    onNone: () => Str.replaceAll(BARE_AT, "`$<word>`")(text),
-    onSome: () => text,
-  });
 
 const tagText = ({ name, text }: Tag): string => oneLine([`@${name}`, text]);
 
 const conceptText =
-  (tag: string, prose: string) =>
+  (tag: string) =>
   (concept: Tag): string => {
-    const [id, ...rest] = Str.split(Str.trim(concept.text), " ");
-    const written = Arr.match(rest, { onEmpty: () => prose, onNonEmpty: Arr.join(" ") });
-    return oneLine([`@${tag}`, id, quotedAts(written)]);
+    const [id] = Str.split(Str.trim(concept.text), " ");
+    return oneLine([`@${tag}`, id]);
   };
 
 /** @internal */
 export const rewrittenDoc =
   (tag: string) =>
   (text: string): Option.Option<string> => {
-    const { prose, tags } = readDoc(text, tag);
+    const tags = readTags(text, tag);
     const kept = pipe(
       tags,
       Arr.filter(({ name }) => pipe(KEPT_TAGS, Arr.contains(name))),
@@ -101,7 +85,7 @@ export const rewrittenDoc =
     const concept = pipe(
       tags,
       Arr.findFirst(({ name }) => name === tag),
-      Option.map(conceptText(tag, prose)),
+      Option.map(conceptText(tag)),
       Option.toArray,
     );
     return Arr.match([...concept, ...kept], {

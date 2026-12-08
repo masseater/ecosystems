@@ -47,13 +47,13 @@ export type Measurement = Readonly<{
 export type Tool = Omit<Case, "family" | "corpus" | "files" | "caches"> &
   Partial<Pick<Case, "files" | "caches">>;
 
-/** @hime5 lint-bench.case.corpus-by-name Benchmark corpora keyed by themselves, so a case names the repository it reads rather than spelling it. */
+/** @hime5 lint-bench.case.corpus-by-name */
 export const CORPUS = { "masseater.dev": "masseater.dev", "nodejs/node": "nodejs/node" } as const;
 
-/** @hime5 lint-bench.case.corpora Repositories every tool is benchmarked on, a small personal one and a large public one. */
+/** @hime5 lint-bench.case.corpora */
 const CORPORA = [CORPUS["masseater.dev"], CORPUS["nodejs/node"]] as const;
 
-/** @hime5 lint-bench.case.family-by-name Benchmark families keyed by themselves, so a case set names its family rather than spelling it. */
+/** @hime5 lint-bench.case.family-by-name */
 export const FAMILY = {
   markdown: "markdown",
   structure: "structure",
@@ -61,7 +61,7 @@ export const FAMILY = {
   secrets: "secrets",
 } as const;
 
-/** @hime5 lint-bench.case.families Linter families in the order their sections appear in the benchmark report. */
+/** @hime5 lint-bench.case.families */
 export const FAMILIES = [
   FAMILY.markdown,
   FAMILY.structure,
@@ -69,10 +69,10 @@ export const FAMILIES = [
   FAMILY.secrets,
 ] as const;
 
-/** @hime5 lint-bench.case.no-files Empty set of setup files for tools that need no configuration written before running. */
+/** @hime5 lint-bench.case.no-files */
 const NO_FILES: Readonly<Record<string, string>> = {};
 
-/** @hime5 lint-bench.case.no-caches Empty list of cache paths for tools that keep no cache between runs. */
+/** @hime5 lint-bench.case.no-caches */
 const NO_CACHES: readonly string[] = [];
 
 export const caseOf =

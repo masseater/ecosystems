@@ -4,13 +4,13 @@ import type { From } from "#/from.ts";
 
 import type { TempoSegment } from "./tempo-map.ts";
 
-/** @hime5 fumx.test.tempo-map.seconds-per-minute Turns beats per minute into seconds per beat. */
+/** @hime5 fumx.test.tempo-map.seconds-per-minute */
 const SECONDS_PER_MINUTE = 60;
 
-/** @hime5 fumx.test.tempo-map.next Offset to the segment that follows, whose beat ends the current one. */
+/** @hime5 fumx.test.tempo-map.next */
 const NEXT = 1;
 
-/** @hime5 fumx.test.tempo-map.none Time contributed by a segment that starts at or after the beat. */
+/** @hime5 fumx.test.tempo-map.none */
 const NONE = 0;
 
 const secondsIn =

@@ -12,19 +12,19 @@ import {
 import { cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
 
-/** @hime5 injection-bisect.detect.default-model Judge model used when the caller names none. */
+/** @hime5 injection-bisect.detect.default-model */
 export const DEFAULT_MODEL = "respan/span-01-lite";
 
-/** @hime5 injection-bisect.detect.min-branches Fewest parts a suspicious range is split into at each step of the search. */
+/** @hime5 injection-bisect.detect.min-branches */
 const MIN_BRANCHES = 2;
 
-/** @hime5 injection-bisect.detect.separating-providers Model providers whose judges score every sentence in one request instead of being asked by bisection. */
+/** @hime5 injection-bisect.detect.separating-providers */
 const SEPARATING_PROVIDERS = ["typesafe/", "inception/"] as const;
 
-/** @hime5 injection-bisect.detect.one-sentence Size of a range that cannot be split further, also used as the step of depth and probe ids. */
+/** @hime5 injection-bisect.detect.one-sentence */
 const ONE_SENTENCE = 1;
 
-/** @hime5 injection-bisect.detect.first Start offset, first index and zero value used across the search. */
+/** @hime5 injection-bisect.detect.first */
 const FIRST = 0;
 
 export interface DetectOptions {

@@ -10,19 +10,19 @@ type Node = DefaultTreeAdapterMap["node"];
 
 type Element = DefaultTreeAdapterMap["element"];
 
-/** @hime5 injection-bisect.html.tag Matches a start tag, end tag, comment or doctype, which marks the text as markup. */
+/** @hime5 injection-bisect.html.tag */
 const TAG = /<(?:[a-z][\w-]*[\s/>]|\/[a-z]|!--|!doctype)/iu;
 
-/** @hime5 injection-bisect.html.comment-open Width of the opening of an HTML comment, skipped so the span covers only its text. */
+/** @hime5 injection-bisect.html.comment-open */
 const COMMENT_OPEN = "<!--".length;
 
-/** @hime5 injection-bisect.html.comment-close Width of the closing of an HTML comment, cut from the end of its span. */
+/** @hime5 injection-bisect.html.comment-close */
 const COMMENT_CLOSE = "-->".length;
 
-/** @hime5 injection-bisect.html.line-by-line Elements whose text is code, so it is split into lines rather than kept as one span. */
+/** @hime5 injection-bisect.html.line-by-line */
 const LINE_BY_LINE = new Set(["script", "style"]);
 
-/** @hime5 injection-bisect.html.markup-attributes Attributes that hold styling or geometry rather than prose and are therefore never checked. */
+/** @hime5 injection-bisect.html.markup-attributes */
 const MARKUP_ATTRIBUTES = new Set([
   "class",
   "style",
@@ -33,13 +33,13 @@ const MARKUP_ATTRIBUTES = new Set([
   "transform",
 ]);
 
-/** @hime5 injection-bisect.html.quote Matches the quote that may surround an attribute value in the source. */
+/** @hime5 injection-bisect.html.quote */
 const QUOTE = /["']/u;
 
-/** @hime5 injection-bisect.html.not-found Position used when a search for a character finds nothing. */
+/** @hime5 injection-bisect.html.not-found */
 const NOT_FOUND = -1;
 
-/** @hime5 injection-bisect.html.no-spans Empty result for a node that contributes no text. */
+/** @hime5 injection-bisect.html.no-spans */
 const NO_SPANS: readonly Span[] = [];
 
 const linesIn = (text: string, { start, end }: Span): readonly Span[] => {
@@ -144,7 +144,7 @@ const htmlUnitsOf = (text: string): readonly Span[] => {
   return inSourceOrder(spans);
 };
 
-/** @hime5 injection-bisect.html.parser Recognizes HTML and component templates such as Vue, Svelte and Astro and splits them into text, comment and attribute units. */
+/** @hime5 injection-bisect.html.parser */
 export const htmlParser: Parser = {
   format: "html",
   extensions: [".html", ".htm", ".xhtml", ".vue", ".svelte", ".astro"],

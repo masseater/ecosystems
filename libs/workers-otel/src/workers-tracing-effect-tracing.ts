@@ -13,10 +13,10 @@ interface Mirror {
   readonly span: Span;
 }
 
-/** @hime5 workers-otel.workers-tracing-effect-tracing.mirrors Links each Effect span to the Workers span that mirrors it. */
+/** @hime5 workers-otel.workers-tracing-effect-tracing.mirrors */
 const mirrors = new WeakMap<Tracer.AnySpan, Mirror>();
 
-/** @hime5 workers-otel.workers-tracing-effect-tracing.fiber-contexts Remembers the Workers context captured for each fiber that runs outside any mirrored span. */
+/** @hime5 workers-otel.workers-tracing-effect-tracing.fiber-contexts */
 const fiberContexts = new WeakMap<Fiber.Fiber<unknown, unknown>, RunInContext>();
 
 const nearestMirror = (span: Option.Option<Tracer.AnySpan>): Option.Option<Mirror> =>
@@ -70,7 +70,7 @@ const mirrored = (native: Tracer.NativeSpan, mirror: Mirror): Tracer.Span => {
   });
 };
 
-/** @hime5 workers-otel.workers-tracing-effect-tracing.workers-tracer Effect tracer that opens a Workers span for every sampled Effect span and runs fibers inside it. */
+/** @hime5 workers-otel.workers-tracing-effect-tracing.workers-tracer */
 const workersTracer = Tracer.make({
   span: (options) => {
     const native = new Tracer.NativeSpan(options);
@@ -99,10 +99,10 @@ const inSpanContext = <Message>(
     });
   });
 
-/** @hime5 workers-otel.workers-tracing-effect-tracing.console-logger Structured console logger whose lines are tied to the active Workers span. */
+/** @hime5 workers-otel.workers-tracing-effect-tracing.console-logger */
 const consoleLogger = Logger.formatStructured.pipe(Logger.withLeveledConsole, inSpanContext);
 
-/** @hime5 workers-otel.workers-tracing-effect-tracing.layer Provides the Workers tracer and the span-aware console logger to Effect programs. */
+/** @hime5 workers-otel.workers-tracing-effect-tracing.layer */
 export const layer: Layer.Layer<never> = Layer.mergeAll(
   Layer.succeed(Tracer.Tracer, workersTracer),
   Logger.layer([consoleLogger]),

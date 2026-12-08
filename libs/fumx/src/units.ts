@@ -2,22 +2,22 @@ import { groupsOf } from "@r_masseater/node-repo/text";
 import { Option, String as Str, pipe } from "effect";
 import { Note } from "tonal";
 
-/** @hime5 fumx.units.kilo Factor that turns kilohertz into hertz. */
+/** @hime5 fumx.units.kilo */
 const KILO = 1000;
 
-/** @hime5 fumx.units.start First character index, where a slice begins. */
+/** @hime5 fumx.units.start */
 const START = 0;
 
-/** @hime5 fumx.units.pitch Matches a note name with octave and an optional cents offset, such as C4+20c. */
+/** @hime5 fumx.units.pitch */
 const PITCH = /^(?<name>[A-G](?:##|#|bb|b)?-?\d)(?<cents>[+-]\d+)?c?$/u;
 
-/** @hime5 fumx.units.ratio Matches two amounts separated by a colon, such as 4:1. */
+/** @hime5 fumx.units.ratio */
 const RATIO = /^(?<left>[\d.]+):(?<right>[\d.]+)$/u;
 
-/** @hime5 fumx.units.decimal Matches a signed decimal number split into sign, whole part and fraction. */
+/** @hime5 fumx.units.decimal */
 const DECIMAL = /^(?<sign>[+-]?)(?<whole>\d+)(?:\.(?<fraction>\d+))?$/u;
 
-/** @hime5 fumx.units.zero Digit used to pad a moved decimal point and to stand in for a missing whole part. */
+/** @hime5 fumx.units.zero */
 const ZERO = "0";
 
 const textBefore =
@@ -46,10 +46,10 @@ const pointMoved =
       Option.getOrElse(() => Number.NaN),
     );
 
-/** @hime5 fumx.units.milli-places Decimal places between milliseconds and seconds. */
+/** @hime5 fumx.units.milli-places */
 const MILLI_PLACES = 3;
 
-/** @hime5 fumx.units.percent-places Decimal places between a percentage and a fraction of one. */
+/** @hime5 fumx.units.percent-places */
 const PERCENT_PLACES = 2;
 
 export const millisecondsOf = amountBefore("ms");

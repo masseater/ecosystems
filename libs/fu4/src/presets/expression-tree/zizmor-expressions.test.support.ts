@@ -11,14 +11,14 @@ import type {
   Spanned,
 } from "#/presets/expression-tree/types.ts";
 
-/** @hime5 fu4.test.zizmor-expressions.special-numbers Recorded spellings of non-finite numbers mapped to their values, since JSON cannot hold them. */
+/** @hime5 fu4.test.zizmor-expressions.special-numbers */
 const SPECIALS: Readonly<Record<string, number>> = {
   NaN: Number.NaN,
   inf: Infinity,
   "-inf": -Infinity,
 };
 
-/** @hime5 fu4.test.zizmor-expressions.functions Every function name an expression call may use, so recorded call nodes decode only with known names. */
+/** @hime5 fu4.test.zizmor-expressions.functions */
 const FUNCTIONS: readonly FunctionName[] = [
   "contains",
   "startswith",
@@ -35,7 +35,7 @@ const FUNCTIONS: readonly FunctionName[] = [
   "failure",
 ];
 
-/** @hime5 fu4.test.zizmor-expressions.binary-operators Every binary operator a recorded expression may use. */
+/** @hime5 fu4.test.zizmor-expressions.binary-operators */
 const OPS: readonly BinaryOp[] = ["and", "or", "eq", "neq", "gt", "ge", "lt", "le"];
 
 export type RecordedEvaluation =

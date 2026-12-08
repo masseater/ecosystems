@@ -11,25 +11,25 @@ import {
   pipe,
 } from "effect";
 
-/** @hime5 workers-otel.receive.max-bytes Largest OTLP body accepted from a browser, so a page cannot flood the Worker. */
+/** @hime5 workers-otel.receive.max-bytes */
 const MAX_BYTES = 65_536;
 
-/** @hime5 workers-otel.receive.max-items Most spans, logs or metrics one browser request may carry. */
+/** @hime5 workers-otel.receive.max-items */
 const MAX_ITEMS = 256;
 
-/** @hime5 workers-otel.receive.accepted HTTP status answered when the telemetry was recorded. */
+/** @hime5 workers-otel.receive.accepted */
 const ACCEPTED = 202;
 
-/** @hime5 workers-otel.receive.rejected HTTP status answered when the body cannot be read or decoded as OTLP JSON. */
+/** @hime5 workers-otel.receive.rejected */
 const REJECTED = 400;
 
-/** @hime5 workers-otel.receive.too-large HTTP status answered when the body or its item count passes the limits. */
+/** @hime5 workers-otel.receive.too-large */
 const TOO_LARGE = 413;
 
-/** @hime5 workers-otel.receive.not-allowed HTTP status answered to anything other than a POST. */
+/** @hime5 workers-otel.receive.not-allowed */
 const NOT_ALLOWED = 405;
 
-/** @hime5 workers-otel.receive.forbidden HTTP status answered when the request does not come from the same origin. */
+/** @hime5 workers-otel.receive.forbidden */
 const FORBIDDEN = 403;
 
 export interface BrowserSignal<Payload> {
@@ -74,7 +74,7 @@ interface Read {
   readonly chunks: readonly Uint8Array[];
 }
 
-/** @hime5 workers-otel.receive.nothing-read Starting point of a body read, before any chunk arrives. */
+/** @hime5 workers-otel.receive.nothing-read */
 const NOTHING_READ: Read = { bytes: 0, chunks: [] };
 
 const isOver = ({ bytes }: Read): boolean => bytes > MAX_BYTES;
@@ -145,7 +145,7 @@ const receive = <Payload>(
     return kept;
   });
 
-/** @hime5 workers-otel.receive.runtime Effect runtime the receiver runs on, logging structured lines to the console. */
+/** @hime5 workers-otel.receive.runtime */
 const runtime = ManagedRuntime.make(
   Logger.layer([Logger.withLeveledConsole(Logger.formatStructured)]),
 );
@@ -170,7 +170,7 @@ const ClientCf = Schema.Struct({
 
 const decodeClientCf = Schema.decodeUnknownOption(Schema.Struct({ cf: ClientCf }));
 
-/** @hime5 workers-otel.receive.no-cf Client properties used when the request carries no cf object. */
+/** @hime5 workers-otel.receive.no-cf */
 const NO_CF: typeof ClientCf.Type = {};
 
 const clientOf = (request: Request): Readonly<Record<string, string>> => {

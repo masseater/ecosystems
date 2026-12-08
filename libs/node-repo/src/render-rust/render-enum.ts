@@ -45,7 +45,7 @@ export const variantNaming = (variants: readonly Renamed[]): VariantNaming => {
   };
 };
 
-/** @hime5 node-repo.render-enum.match-arm-indent Indentation of a match arm inside a generated impl method. */
+/** @hime5 node-repo.render-enum.match-arm-indent */
 const ARM = "            ";
 
 const asStr = (variants: readonly Renamed[]): readonly string[] => [

@@ -6,22 +6,22 @@ import { Array as Arr, Console, Effect, Option, Order, String as Str, pipe } fro
 
 import { rewrittenDoc } from "./tag-doc.ts";
 
-/** @hime5 doc-migrate.script-file The files whose JSDoc the rewrite reads. */
+/** @hime5 doc-migrate.script-file */
 const SCRIPT_FILE = /\.(?:[cm]?ts|tsx|[cm]?js)$/u;
 
-/** @hime5 doc-migrate.left-alone Directories copied from elsewhere or generated, which the comment check skips and the rewrite leaves alone. */
+/** @hime5 doc-migrate.left-alone */
 const LEFT_ALONE = /(?:^|\/)(?:upstream|fixtures|generated|node_modules)\//u;
 
-/** @hime5 doc-migrate.doc-opening The opening of a JSDoc block. */
+/** @hime5 doc-migrate.doc-opening */
 const DOC_OPENING = "/**";
 
-/** @hime5 doc-migrate.file-start The offset of the start of a file. */
+/** @hime5 doc-migrate.file-start */
 const FILE_START = 0;
 
-/** @hime5 doc-migrate.line-break The end of a line, removed with a deleted block that stands alone on its line. */
+/** @hime5 doc-migrate.line-break */
 const LINE_BREAK = "\n";
 
-/** @hime5 doc-migrate.empty-doc The shortest text that is a JSDoc block rather than an empty comment, written as its opening and closing. */
+/** @hime5 doc-migrate.empty-doc */
 const EMPTY_DOC = "/***/";
 
 interface Edit {

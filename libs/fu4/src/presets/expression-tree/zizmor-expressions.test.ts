@@ -52,15 +52,15 @@ import type {
   PatternCase,
 } from "./zizmor-expressions.test.support.ts";
 
-/** @hime5 fu4.test.zizmor-expressions.fixture-path Gzipped recording of the expressions zizmor's own unit tests evaluate, relative to the test directory. */
+/** @hime5 fu4.test.zizmor-expressions.fixture-path */
 const FIXTURE = "fixtures/zizmor/expressions.json.gz";
 
-/** @hime5 fu4.test.zizmor-expressions.parse-failed Marker that stands for an expression that did not parse, on both the recorded and the computed side. */
+/** @hime5 fu4.test.zizmor-expressions.parse-failed */
 const PARSE_FAILED = "parse failed";
 
 const byKey = Order.mapInput(Order.String, ([key]: readonly [string, unknown]) => key);
 
-/** @hime5 fu4.test.zizmor-expressions.zero Number added to results to turn negative zero into zero and the sign threshold for infinities. */
+/** @hime5 fu4.test.zizmor-expressions.zero */
 const ZERO = 0;
 
 const unsigned = (value: number): number => value + ZERO;
@@ -225,14 +225,14 @@ const commutativeOutcome = (found: CommutativeCase): Outcome => ({
   have: commutativeMatches(found.lhs)(found.rhs),
 });
 
-/** @hime5 fu4.test.zizmor-expressions.test-directory Directory of the test file, where the gzipped zizmor recording is looked up. */
+/** @hime5 fu4.test.zizmor-expressions.test-directory */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-expressions.recorded-cases Reads, decompresses and decodes the zizmor expression recording. */
+/** @hime5 fu4.test.zizmor-expressions.recorded-cases */
 const recorded = Effect.gen(function* recorded() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -245,7 +245,7 @@ const recorded = Effect.gen(function* recorded() {
   return yield* Schema.decodeEffect(Recorded)(text);
 });
 
-/** @hime5 fu4.test.zizmor-expressions.node-runtime Node runtime that supplies the file system and path services to the test and is disposed after it. */
+/** @hime5 fu4.test.zizmor-expressions.node-runtime */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

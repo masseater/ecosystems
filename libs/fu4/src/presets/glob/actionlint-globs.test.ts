@@ -14,10 +14,10 @@ import { afterAll, expect, test } from "vite-plus/test";
 import { validatePath, validateRef } from "./index.ts";
 import type { InvalidGlob } from "./index.ts";
 
-/** @hime5 fu4.test.actionlint-globs.fixture Recorded glob patterns and expected errors taken from actionlint's tests. */
+/** @hime5 fu4.test.actionlint-globs.fixture */
 const FIXTURE = "fixtures/actionlint/globs.json";
 
-/** @hime5 fu4.test.actionlint-globs.ref-kind Marks a recorded pattern as a branch or tag filter rather than a path filter. */
+/** @hime5 fu4.test.actionlint-globs.ref-kind */
 const REF = "ref";
 
 const InvalidSchema = Schema.Struct({ message: Schema.String, column: Schema.Int });
@@ -61,14 +61,14 @@ const outcomeOf = (glob: Glob): Outcome => ({
 const differs = (outcome: Outcome): boolean =>
   !Arr.makeEquivalence(Str.Equivalence)(outcome.want, outcome.have);
 
-/** @hime5 fu4.test.actionlint-globs.here Directory of the test file, against which the glob fixture is resolved. */
+/** @hime5 fu4.test.actionlint-globs.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.actionlint-globs.services Node runtime that the glob test runs its effects on and disposes afterward. */
+/** @hime5 fu4.test.actionlint-globs.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

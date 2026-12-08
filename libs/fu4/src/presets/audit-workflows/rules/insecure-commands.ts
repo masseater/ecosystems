@@ -16,7 +16,7 @@ import { annotated, primary, withKeys } from "#/presets/audit-workflows/location
 import { stepLocation, stepsOf } from "#/presets/audit-workflows/workflow-steps.ts";
 import { jobLocation, normalJobsOf, workflowLocation } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.insecure-commands.meta Identifier and summary of the audit for workflows that turn insecure workflow commands back on. */
+/** @hime5 fu4.insecure-commands.meta */
 const meta = {
   ident: "insecure-commands",
   desc: "execution of insecure workflow commands is enabled",
@@ -57,7 +57,7 @@ const check = (env: LoE<ReadonlyMap<string, EnvValue>>, location: SymbolicLocati
   ];
 };
 
-/** @hime5 fu4.insecure-commands.audit Audit that flags workflows, jobs and run steps that re-enable the deprecated set-env and add-path commands. */
+/** @hime5 fu4.insecure-commands.audit */
 export const insecureCommands: Audit = {
   ...meta,
   workflow: (workflow) => [

@@ -20,7 +20,7 @@ import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { commentLocation, flagged, suggested } from "./ref-version-mismatch-parts.ts";
 import type { CommentState, Pin } from "./ref-version-mismatch-parts.ts";
 
-/** @hime5 fu4.ref-version-mismatch-drafts.meta Identifier and summary of the audit that flags a hash-pinned action whose version comment is missing or names another commit. */
+/** @hime5 fu4.ref-version-mismatch-drafts.meta */
 export const meta = {
   ident: "ref-version-mismatch",
   desc: "action's hash pin has mismatched or missing version comment",

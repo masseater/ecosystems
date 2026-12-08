@@ -26,7 +26,7 @@ type NamedField = {
     : never;
 }[keyof Song];
 
-/** @hime5 fumx.song-module.named-fields Pairs each list of named entries in a song with the outline entry type, so the declaration can map every name back to where it is written. */
+/** @hime5 fumx.song-module.named-fields */
 const NAMED_FIELDS = {
   samples: "Sample",
   kits: "Kit",
@@ -36,10 +36,10 @@ const NAMED_FIELDS = {
   plugins: "Plugin",
 } as const satisfies Readonly<Record<NamedField, Named["$type"]>>;
 
-/** @hime5 fumx.song-module.package-specifier Package specifier the generated song modules import the Song type and schema from. */
+/** @hime5 fumx.song-module.package-specifier */
 const SONG_MODULE = "@r_masseater/fumx";
 
-/** @hime5 fumx.song-module.never-song Fallback declaration used when a song file fails to read, so the import still type-checks while the errors are reported. */
+/** @hime5 fumx.song-module.never-song */
 const NEVER_SONG = "export declare const song: never;\n";
 
 const titleSegments = (song: Song, outline: Outline): readonly Segment[] =>

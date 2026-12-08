@@ -46,31 +46,31 @@ import { INSTALL_DEPS_FILE } from "./install-deps.ts";
 import { formatted } from "./layout.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
 
-/** @hime5 agent-effect-plugins.antigravity-files.manifest-file Path inside a plugin where Antigravity reads the plugin manifest. */
+/** @hime5 agent-effect-plugins.antigravity-files.manifest-file */
 export const ANTIGRAVITY_MANIFEST_FILE = ".antigravity-plugin/plugin.json";
 
-/** @hime5 agent-effect-plugins.antigravity-files.hooks-file Path inside a plugin where Antigravity reads hook registrations. */
+/** @hime5 agent-effect-plugins.antigravity-files.hooks-file */
 export const ANTIGRAVITY_HOOKS_FILE = "hooks.json";
 
-/** @hime5 agent-effect-plugins.antigravity-files.indent Spaces per nesting level in the generated Antigravity JSON files. */
+/** @hime5 agent-effect-plugins.antigravity-files.indent */
 const INDENT = 2;
 
-/** @hime5 agent-effect-plugins.antigravity-files.installer Relative path of the dependency install script that Antigravity hook commands run first. */
+/** @hime5 agent-effect-plugins.antigravity-files.installer */
 const INSTALLER = `./${INSTALL_DEPS_FILE}`;
 
-/** @hime5 agent-effect-plugins.antigravity-files.install-group Hook group name for the session start entry that only installs dependencies. */
+/** @hime5 agent-effect-plugins.antigravity-files.install-group */
 const INSTALL_GROUP = "hooks/install-deps";
 
-/** @hime5 agent-effect-plugins.antigravity-files.plain-word Characters a shell word may hold without quoting in a generated command line. */
+/** @hime5 agent-effect-plugins.antigravity-files.plain-word */
 const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
 
-/** @hime5 agent-effect-plugins.antigravity-files.module-extension Script file extension stripped from a hook module path to name its hook group. */
+/** @hime5 agent-effect-plugins.antigravity-files.module-extension */
 const MODULE_EXTENSION = /\.[cm]?[jt]sx?$/u;
 
-/** @hime5 agent-effect-plugins.antigravity-files.single-quote Matches single quotes that must be escaped when a shell word is wrapped in single quotes. */
+/** @hime5 agent-effect-plugins.antigravity-files.single-quote */
 const SINGLE_QUOTE = /'/gu;
 
-/** @hime5 agent-effect-plugins.antigravity-files.events Maps Claude Code hook events to the Antigravity events that fire at the same moment; events without a counterpart are left out. */
+/** @hime5 agent-effect-plugins.antigravity-files.events */
 const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
   SessionStart: FLAT_EVENT.SessionStart,
   PreToolUse: TOOL_EVENT.PreToolUse,
@@ -79,7 +79,7 @@ const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
   Stop: FLAT_EVENT.Stop,
 };
 
-/** @hime5 agent-effect-plugins.antigravity-files.tool-event-set Antigravity events tied to a tool call, which need a matcher choosing the tools. */
+/** @hime5 agent-effect-plugins.antigravity-files.tool-event-set */
 const TOOL_EVENT_SET: ReadonlySet<AntigravityEvent> = new Set(TOOL_EVENTS);
 
 type Entry = Readonly<{

@@ -2,16 +2,16 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { ContextExpr, Expr } from "#/presets/expression-tree/types.ts";
 
-/** @hime5 fu4.expression-context.pattern-syntax Shape of a valid context pattern: dotted names whose later segments may be a star wildcard. */
+/** @hime5 fu4.expression-context.pattern-syntax */
 const PATTERN = /^[A-Za-z0-9_-]+(?:\.(?:[A-Za-z0-9_-]+|\*))*$/u;
 
-/** @hime5 fu4.expression-context.pair-length Part count of a context reference made of a head and a single property. */
+/** @hime5 fu4.expression-context.pair-length */
 const PAIR = 2;
 
-/** @hime5 fu4.expression-context.head-position Position of the leading name of a context reference. */
+/** @hime5 fu4.expression-context.head-position */
 const HEAD = 0;
 
-/** @hime5 fu4.expression-context.tail-position Position of the property after the head of a two-part context reference. */
+/** @hime5 fu4.expression-context.tail-position */
 const TAIL = 1;
 
 type Comparison = "child" | "match";
@@ -88,7 +88,7 @@ const partPattern = (part: Expr): Option.Option<string> =>
     ),
   );
 
-/** @hime5 fu4.expression-context.ascii-upper One ASCII capital letter, the only characters lowered when a context is written as a pattern. */
+/** @hime5 fu4.expression-context.ascii-upper */
 const ASCII_UPPER = /^[A-Z]$/u;
 
 const asciiLower = (char: string): string => {

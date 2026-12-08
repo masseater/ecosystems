@@ -1,21 +1,21 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** @hime5 fumx.pitch.class-names Pitch class spellings from C upward, indexed by semitone. */
+/** @hime5 fumx.pitch.class-names */
 const NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
-/** @hime5 fumx.pitch.name-pattern Pattern of a scientific pitch name such as C#4 or Bb-1, capturing letter, accidentals and octave. */
+/** @hime5 fumx.pitch.name-pattern */
 const PITCH = /^(?<letter>[A-G])(?<accidental>##|#|bb|b)?(?<octave>-?\d+)$/u;
 
-/** @hime5 fumx.pitch.octave-semitones Semitones in an octave. */
+/** @hime5 fumx.pitch.octave-semitones */
 const OCTAVE = 12;
 
-/** @hime5 fumx.pitch.octave-offset Shift between MIDI octave numbering and scientific pitch octaves, where MIDI 60 is C4. */
+/** @hime5 fumx.pitch.octave-offset */
 const OCTAVE_OFFSET = 1;
 
-/** @hime5 fumx.pitch.sharp Accidental mark that raises a pitch by a semitone. */
+/** @hime5 fumx.pitch.sharp */
 const SHARP = "#";
 
-/** @hime5 fumx.pitch.flat Accidental mark that lowers a pitch by a semitone. */
+/** @hime5 fumx.pitch.flat */
 const FLAT = "b";
 
 export const pitchClassOf = (midi: number): number => ((midi % OCTAVE) + OCTAVE) % OCTAVE;

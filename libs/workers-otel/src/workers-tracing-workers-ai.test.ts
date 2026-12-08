@@ -3,52 +3,52 @@ import type { GatewayOptions } from "@r_masseater/workers-otel/workers-tracing/w
 import { Array, Effect, Fiber, Inspectable, Record, Result, String, Tracer, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.model Chat model named in the calls and expected in the span name and attributes. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.model */
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.embed-model Embeddings model of the call that keeps running out of capacity. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.embed-model */
 const EMBED_MODEL = "@cf/baai/bge-m3";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.prompt Prompt name expected as an attribute and kept out of the cut-off warning text. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.prompt */
 const PROMPT = "daily-summary";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.caller Caller passed to the gateway metadata of each call. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.caller */
 const CALLER = "digest.daily-summary";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.gateway AI Gateway id the gateway test routes its call through. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.gateway */
 const GATEWAY = "digest";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.trace-id Shape of a trace id the gateway metadata must carry. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.trace-id */
 const TRACE_ID = /^[\da-f]+$/u;
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.busy Error message of the binding when Workers AI is out of capacity, which makes the call retry. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.busy */
 const BUSY = "3040: Capacity temporarily exceeded, please try again.";
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.answer Chat answer that finished normally, with its token usage. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.answer */
 const ANSWER = {
   choices: [{ finish_reason: "stop" }],
   usage: { prompt_tokens: 30, completion_tokens: 12 },
 };
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.cut-off Chat answer stopped by the length limit, which must log a warning. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.cut-off */
 const CUT_OFF = {
   choices: [{ finish_reason: "length" }],
   usage: { prompt_tokens: 30, completion_tokens: 120 },
 };
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.all-backoff-ms Fake time advanced so every retry backoff elapses. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.all-backoff-ms */
 const ALL_BACKOFF_MS = 60_000;
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.no-logs Count of log lines expected to mention the prompt. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.no-logs */
 const NO_LOGS = 0;
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.one-call Calls made when an error that is not out of capacity ends the call at once. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.one-call */
 const ONE_CALL = 1;
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.three-calls Calls made when capacity returns on the third try. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.three-calls */
 const THREE_CALLS = 3;
 
-/** @hime5 workers-otel.test.workers-tracing-workers-ai.five-calls Calls made when capacity never returns: the first try and every retry. */
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.five-calls */
 const FIVE_CALLS = 5;
 
 type Model = (options: GatewayOptions) => Promise<typeof ANSWER>;

@@ -4,16 +4,16 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { parse as parseYaml } from "yaml";
 
-/** @hime5 mdlct.skill-document.fence Line that opens and closes YAML frontmatter. */
+/** @hime5 mdlct.skill-document.fence */
 const FENCE = "---";
 
-/** @hime5 mdlct.skill-document.line-break Line ending a document is normalized to before splitting. */
+/** @hime5 mdlct.skill-document.line-break */
 const LINE_BREAK = "\n";
 
-/** @hime5 mdlct.skill-document.no-offset Line shift of a body that has no frontmatter before it. */
+/** @hime5 mdlct.skill-document.no-offset */
 const NO_OFFSET = 0;
 
-/** @hime5 mdlct.skill-document.opening-lines Lines taken by the opening fence of frontmatter. */
+/** @hime5 mdlct.skill-document.opening-lines */
 const OPENING_LINES = 1;
 
 /** @internal */
@@ -74,7 +74,7 @@ export const readSkillDocument = (text: string): SkillDocument => {
   };
 };
 
-/** @hime5 mdlct.skill-document.frontmatter-line Line findings fall back to when a node carries no position. @internal */
+/** @hime5 mdlct.skill-document.frontmatter-line @internal */
 export const FRONTMATTER_LINE = 1;
 
 /** @internal */

@@ -1,12 +1,12 @@
 import { Array, Boolean, Match, Option, String, pipe } from "effect";
 
-/** @hime5 node-repo.rust-text.control-limit First code point that is printable, below which characters are escaped as Unicode in Rust strings. */
+/** @hime5 node-repo.rust-text.control-limit */
 const CONTROL_LIMIT = 0x20;
 
-/** @hime5 node-repo.rust-text.hex-radix Radix used to write escaped code points in Rust Unicode escapes. */
+/** @hime5 node-repo.rust-text.hex-radix */
 const HEX = 16;
 
-/** @hime5 node-repo.rust-text.first-index Position of the only code point of a single character. */
+/** @hime5 node-repo.rust-text.first-index */
 const FIRST = 0;
 
 const { raw } = globalThis.String;

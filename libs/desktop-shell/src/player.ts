@@ -10,5 +10,5 @@ export type Player = Readonly<{
 
 export type Mount = Readonly<{ stage: HTMLElement; opened: Opened }>;
 
-/** @hime5 desktop-shell.player.still Position before any media has loaded. */
+/** @hime5 desktop-shell.player.still */
 export const STILL: Position = { current: 0, duration: 0 };

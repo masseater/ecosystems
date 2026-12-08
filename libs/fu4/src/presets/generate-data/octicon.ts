@@ -2,7 +2,7 @@ import { Option, Predicate, pipe } from "effect";
 import { Hash, Tag } from "liquidjs";
 import type { Context, Emitter, Tokenizer } from "liquidjs";
 
-/** @hime5 fu4.octicon.aria-label Octicon argument holding the accessible text that stands in for the icon. */
+/** @hime5 fu4.octicon.aria-label */
 const LABEL = "aria-label";
 
 const afterIcon = (tokenizer: Tokenizer): Tokenizer => {

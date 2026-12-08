@@ -54,37 +54,37 @@ export interface SetSpec {
   readonly locators?: readonly LocatorSpec[];
 }
 
-/** @hime5 fumx.test.als-to-fumx.live-eleven-template Gzipped empty Ableton Live 11 set that fixtures are generated from. */
+/** @hime5 fumx.test.als-to-fumx.live-eleven-template */
 export const LIVE_ELEVEN_TEMPLATE = "./convert-als/fixtures/als-parser/live11-template.als";
 
-/** @hime5 fumx.test.als-to-fumx.tempo-envelope Envelope target reference of the master tempo automation in the template. */
+/** @hime5 fumx.test.als-to-fumx.tempo-envelope */
 const TEMPO_ENVELOPE = '<PointeeId Value="8" />';
 
-/** @hime5 fumx.test.als-to-fumx.meter-envelope Envelope target reference of the time signature automation in the template. */
+/** @hime5 fumx.test.als-to-fumx.meter-envelope */
 const METER_ENVELOPE = '<PointeeId Value="10" />';
 
-/** @hime5 fumx.test.als-to-fumx.empty-events Matches the empty arrangement event list that clips are inserted into. */
+/** @hime5 fumx.test.als-to-fumx.empty-events */
 const EMPTY_EVENTS = /<Events \/>/u;
 
-/** @hime5 fumx.test.als-to-fumx.midi-track Matches the opening tag of each MIDI track in the template. */
+/** @hime5 fumx.test.als-to-fumx.midi-track */
 const MIDI_TRACK = /<MidiTrack Id="\d+">/gu;
 
-/** @hime5 fumx.test.als-to-fumx.unnamed Matches a track's name elements while the user has not named it, so a given name can replace them. */
+/** @hime5 fumx.test.als-to-fumx.unnamed */
 const UNNAMED = /<EffectiveName Value="[^"]*" \/>\s*<UserName Value="" \/>/u;
 
-/** @hime5 fumx.test.als-to-fumx.empty-locators Empty locator list of the template that generated markers replace. */
+/** @hime5 fumx.test.als-to-fumx.empty-locators */
 const EMPTY_LOCATORS = "<Locators>\n\t\t\t<Locators />";
 
-/** @hime5 fumx.test.als-to-fumx.default-velocity Velocity a fixture note gets when the spec gives none. */
+/** @hime5 fumx.test.als-to-fumx.default-velocity */
 const DEFAULT_VELOCITY = 100;
 
-/** @hime5 fumx.test.als-to-fumx.no-offset Zero used for an absent release velocity or clip start offset. */
+/** @hime5 fumx.test.als-to-fumx.no-offset */
 const NO_OFFSET = 0;
 
-/** @hime5 fumx.test.als-to-fumx.first-id Lowest id Live gives a note, which also offsets meter enum values. */
+/** @hime5 fumx.test.als-to-fumx.first-id */
 const FIRST_ID = 1;
 
-/** @hime5 fumx.test.als-to-fumx.meter-ids-per-denominator Count of numerator values Live's meter enum holds per power-of-two denominator. */
+/** @hime5 fumx.test.als-to-fumx.meter-ids-per-denominator */
 const METER_IDS_PER_DENOMINATOR = 99;
 
 const noteXml = (note: NoteSpec, id: number): string =>

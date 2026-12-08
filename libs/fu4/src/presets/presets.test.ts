@@ -9,12 +9,12 @@ import { lintText } from "#/lint-text.test.support.ts";
 
 import { actionlint, recommended, zizmor } from "./presets.ts";
 
-/** @hime5 fu4.test.presets.services Runtime with the Node services that runs each preset test, disposed after the file. */
+/** @hime5 fu4.test.presets.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.presets.unpinned-workflow Workflow with an unpinned action and a custom runner label, which the presets' audits should report. */
+/** @hime5 fu4.test.presets.unpinned-workflow */
 const UNPINNED =
   "name: ci\non: push\npermissions: {}\njobs:\n  test:\n    name: test\n    runs-on: gpu\n    steps:\n      - uses: actions/checkout@v4\n";
 

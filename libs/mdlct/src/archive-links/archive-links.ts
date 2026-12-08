@@ -6,7 +6,7 @@ import type { SkillDocumentFile } from "#/skill/index.ts";
 
 import { withSnapshots } from "./rewrite.ts";
 
-/** @hime5 mdlct.archive-links.one-at-a-time Concurrency of one, so archive lookups and file rewrites run in sequence and do not overload the archive service. */
+/** @hime5 mdlct.archive-links.one-at-a-time */
 const ONE_AT_A_TIME = 1;
 
 /** @internal */

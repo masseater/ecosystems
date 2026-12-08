@@ -2,25 +2,25 @@ import { env, field, ghJson, optionalEnv, run } from "../shared/runner.ts";
 import { sameKind, sameRun, staleOf } from "./stale-caches.ts";
 import type { Entry } from "./stale-caches.ts";
 
-/** @hime5 ecosystems.prune-caches.token GitHub token used to list and delete Actions caches. */
+/** @hime5 ecosystems.prune-caches.token */
 const token = env("GH_TOKEN");
 
-/** @hime5 ecosystems.prune-caches.repository Owner and name of the repository whose caches are pruned. */
+/** @hime5 ecosystems.prune-caches.repository */
 const repository = env("GITHUB_REPOSITORY");
 
-/** @hime5 ecosystems.prune-caches.default-ref Git ref of the default branch, whose caches are kept while caches of other refs are deleted. */
+/** @hime5 ecosystems.prune-caches.default-ref */
 const defaultRef = `refs/heads/${optionalEnv("DEFAULT_BRANCH") ?? "main"}`;
 
-/** @hime5 ecosystems.prune-caches.per-page Most caches the API returns in one listing. */
+/** @hime5 ecosystems.prune-caches.per-page */
 const PER_PAGE = 100;
 
-/** @hime5 ecosystems.prune-caches.first Start of the slice that keeps the biggest caches for the report. */
+/** @hime5 ecosystems.prune-caches.first */
 const FIRST = 0;
 
-/** @hime5 ecosystems.prune-caches.top-by-size How many of the biggest caches are printed after pruning. */
+/** @hime5 ecosystems.prune-caches.top-by-size */
 const TOP_BY_SIZE = 20;
 
-/** @hime5 ecosystems.prune-caches.bytes-per-megabyte Divisor turning byte sizes into the megabytes shown in the log. */
+/** @hime5 ecosystems.prune-caches.bytes-per-megabyte */
 const BYTES_PER_MEGABYTE = 1_048_576;
 
 interface Cache extends Entry {
@@ -56,7 +56,7 @@ const remove = ({ id }: Cache): void => {
 
 const megabytes = (bytes: number): string => `${String(Math.round(bytes / BYTES_PER_MEGABYTE))}MB`;
 
-/** @hime5 ecosystems.prune-caches.kinds Cache key prefixes on the default branch, each with the grouping that decides which older entries are stale. */
+/** @hime5 ecosystems.prune-caches.kinds */
 const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string }>[] = [
   { prefix: "pnpm-store-", group: sameKind },
   { prefix: "vpa-tools-", group: sameKind },
@@ -66,7 +66,7 @@ const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string
   { prefix: "pnpm-metadata-", group: sameRun },
 ];
 
-/** @hime5 ecosystems.prune-caches.retired Key prefixes of caches no workflow writes any more, deleted outright. */
+/** @hime5 ecosystems.prune-caches.retired */
 const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-"];
 
 for (const { prefix, group } of KINDS) {
@@ -90,17 +90,17 @@ for (const entry of cachesOf("").filter(({ ref }) => ref !== defaultRef)) {
   remove(entry);
 }
 
-/** @hime5 ecosystems.prune-caches.usage Cache usage of the repository after pruning. */
+/** @hime5 ecosystems.prune-caches.usage */
 const usage = ghJson([`repos/${repository}/actions/cache/usage`], token);
 
-/** @hime5 ecosystems.prune-caches.count Number of caches left, for the log. */
+/** @hime5 ecosystems.prune-caches.count */
 const count = String(field(usage, "active_caches_count"));
 
-/** @hime5 ecosystems.prune-caches.size Total size of the caches left, for the log. */
+/** @hime5 ecosystems.prune-caches.size */
 const size = megabytes(Number(field(usage, "active_caches_size_in_bytes")));
 console.log(`${count} caches, ${size}`);
 
-/** @hime5 ecosystems.prune-caches.largest Biggest caches left, printed so their growth can be spotted. */
+/** @hime5 ecosystems.prune-caches.largest */
 const largest = cachesOf("sort=size_in_bytes&direction=desc").slice(FIRST, TOP_BY_SIZE);
 for (const { key, ref, sizeInBytes, lastAccessedAt } of largest) {
   console.log(`${megabytes(sizeInBytes)} ${ref} ${key} ${lastAccessedAt}`);

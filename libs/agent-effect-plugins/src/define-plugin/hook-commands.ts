@@ -15,13 +15,13 @@ import type { HookEvent } from "#/claude/index.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import { HookOutsidePlugin } from "./errors.ts";
 
-/** @hime5 agent-effect-plugins.hook-commands.install-timeout Seconds a SessionStart hook is given at least, so installing the plugin's dependencies can finish. */
+/** @hime5 agent-effect-plugins.hook-commands.install-timeout */
 export const INSTALL_TIMEOUT = 120;
 
-/** @hime5 agent-effect-plugins.hook-commands.hooks-dir Plugin folder that holds the hook scripts and the generated hook configuration. */
+/** @hime5 agent-effect-plugins.hook-commands.hooks-dir */
 const HOOKS_DIR = "hooks/";
 
-/** @hime5 agent-effect-plugins.hook-commands.hooks-dir-length Characters to drop from a module path to make it relative to the hooks folder. */
+/** @hime5 agent-effect-plugins.hook-commands.hooks-dir-length */
 const HOOKS_DIR_LENGTH = Str.length(HOOKS_DIR);
 
 export type EventTrigger = readonly [HookEvent, TriggerData];

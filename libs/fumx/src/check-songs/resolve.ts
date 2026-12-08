@@ -4,13 +4,13 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import type { LintConfig, Plugin, Rule } from "./types.ts";
 
-/** @hime5 fumx.resolve.separator Character between plugin name and rule name in a rule id. */
+/** @hime5 fumx.resolve.separator */
 const SEPARATOR = "/";
 
-/** @hime5 fumx.resolve.start Offset of the plugin name at the beginning of a rule id. */
+/** @hime5 fumx.resolve.start */
 const START = 0;
 
-/** @hime5 fumx.resolve.enabled Default for a rule the config does not mention: it runs and reports errors. */
+/** @hime5 fumx.resolve.enabled */
 const ENABLED: Setting = settingOf("error");
 
 export interface ResolvedRule {

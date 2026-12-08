@@ -2,13 +2,13 @@ import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } f
 
 import { intentSkillText } from "./intent-skill.ts";
 
-/** @hime5 mdlct.generate-intent.skills-directory Directory under a package root where its agent skills live, scanned for files to rewrite. */
+/** @hime5 mdlct.generate-intent.skills-directory */
 const SKILLS = "skills";
 
-/** @hime5 mdlct.generate-intent.skill-file File name that marks a skill entry point, so only those files get Intent frontmatter. */
+/** @hime5 mdlct.generate-intent.skill-file */
 const SKILL_FILE = "SKILL.md";
 
-/** @hime5 mdlct.generate-intent.path-separator Forward slash used to build package-relative skill paths independent of the operating system. */
+/** @hime5 mdlct.generate-intent.path-separator */
 const SEPARATOR = "/";
 
 const Manifest = Schema.fromJsonString(

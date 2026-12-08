@@ -23,23 +23,23 @@ interface Stepped {
   readonly error: Option.Option<ExprError>;
 }
 
-/** @hime5 fu4.expression-untrusted.advice Pointer to GitHub's guidance on preventing script injection, appended to every finding. */
+/** @hime5 fu4.expression-untrusted.advice */
 const ADVICE =
   "see https://docs.github.com/en/actions/reference/security/secure-use#good-practices-for-mitigating-script-injection-attacks for more details";
 
-/** @hime5 fu4.expression-untrusted.safe-functions Functions whose result is a boolean, so untrusted data passed to them cannot inject into a script. */
+/** @hime5 fu4.expression-untrusted.safe-functions */
 const SAFE = new Set(["contains", "startswith", "endswith"]);
 
-/** @hime5 fu4.expression-untrusted.depth-step Amount the depth of nested safe calls changes on entering or leaving one. */
+/** @hime5 fu4.expression-untrusted.depth-step */
 const STEP = 1;
 
-/** @hime5 fu4.expression-untrusted.no-safe-calls Safe-call depth meaning the walk is outside any safe function. */
+/** @hime5 fu4.expression-untrusted.no-safe-calls */
 const NONE = 0;
 
-/** @hime5 fu4.expression-untrusted.single-input Number of reached inputs that selects the message for one direct property rather than an object filter. */
+/** @hime5 fu4.expression-untrusted.single-input */
 const SINGLE = 1;
 
-/** @hime5 fu4.expression-untrusted.idle-walk Walk state that is not following any path into event data. */
+/** @hime5 fu4.expression-untrusted.idle-walk */
 const IDLE: Walk = { filtering: false, cur: [], start: Option.none() };
 
 const isSafeCall = (expr: Expr): boolean =>

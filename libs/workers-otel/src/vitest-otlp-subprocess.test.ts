@@ -7,12 +7,12 @@ import { afterAll, expect, test } from "vite-plus/test";
 import type { ReadError, ReceivedSpan, TelemetryNotReceived } from "./vitest-otlp.ts";
 import { receiverAddress, waitForSpans } from "./vitest-otlp.ts";
 
-/** @hime5 workers-otel.test.vitest-otlp-subprocess.services Node runtime the tests run their effects on, disposed after all tests finish. */
+/** @hime5 workers-otel.test.vitest-otlp-subprocess.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 workers-otel.test.vitest-otlp-subprocess.child-script Node program that starts the OpenTelemetry SDK from environment settings and records one span, standing in for a child process that exports telemetry. */
+/** @hime5 workers-otel.test.vitest-otlp-subprocess.child-script */
 const CHILD_SCRIPT = `
   const { trace } = require("@opentelemetry/api");
   const { NodeSDK } = require("@opentelemetry/sdk-node");

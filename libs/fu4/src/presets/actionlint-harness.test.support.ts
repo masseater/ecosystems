@@ -3,19 +3,19 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 import { isPorted, kindOf, sameLines } from "./actionlint-expected.test.support.ts";
 import { actionlint } from "./presets.ts";
 
-/** @hime5 fu4.test.actionlint-harness.comment Marker that starts a comment on a line of the known-failures list. */
+/** @hime5 fu4.test.actionlint-harness.comment */
 const COMMENT = " #";
 
-/** @hime5 fu4.test.actionlint-harness.fields Separator between the fixture id and the rule kind on a known-failures line. */
+/** @hime5 fu4.test.actionlint-harness.fields */
 const FIELDS = " ";
 
-/** @hime5 fu4.test.actionlint-harness.fixtures Directory of the fixtures copied from actionlint's test suite. */
+/** @hime5 fu4.test.actionlint-harness.fixtures */
 export const FIXTURES = "fixtures/actionlint";
 
-/** @hime5 fu4.test.actionlint-harness.prefix Prefix of the ported rule names in the preset. */
+/** @hime5 fu4.test.actionlint-harness.prefix */
 export const PREFIX = "actionlint/";
 
-/** @hime5 fu4.test.actionlint-harness.ported Rules of the actionlint port in the fu4 preset, which the expected findings are filtered to. */
+/** @hime5 fu4.test.actionlint-harness.ported */
 export const PORTED = pipe(
   Rec.get(actionlint().plugins ?? {}, "actionlint"),
   Option.map((plugin) => Rec.keys(plugin.rules)),
@@ -90,7 +90,7 @@ const fixedOf =
     );
   };
 
-/** @hime5 fu4.test.actionlint-harness.known File listing the fixtures expected to fail. */
+/** @hime5 fu4.test.actionlint-harness.known */
 export const KNOWN = "fixtures/actionlint-known-failures.txt";
 
 export const verdictOf =
@@ -106,7 +106,7 @@ export const verdictOf =
     };
   };
 
-/** @hime5 fu4.test.actionlint-harness.config-name How the port names its config in messages, which is rewritten to actionlint's wording before comparing. */
+/** @hime5 fu4.test.actionlint-harness.config-name */
 const CONFIG_NAME = "the fu4 section of vite.config.ts";
 
 export const normalize = (message: string): string =>

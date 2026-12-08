@@ -5,13 +5,13 @@ import type { Finding } from "#/presets/shell/index.ts";
 import type { ExecRun, Job, Defaults } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.shellcheck.expression Matches a workflow expression inside a run script, which must be hidden before shellcheck reads the script. */
+/** @hime5 fu4.shellcheck.expression */
 const EXPRESSION = /\$\{\{[\s\S]*?\}\}/gu;
 
-/** @hime5 fu4.shellcheck.checked-shells Shells whose scripts are checked with shellcheck. */
+/** @hime5 fu4.shellcheck.checked-shells */
 const CHECKED = new Set(["bash", "sh"]);
 
-/** @hime5 fu4.shellcheck.encoder Encodes text as UTF-8 to measure an expression in bytes. */
+/** @hime5 fu4.shellcheck.encoder */
 const encoder = new TextEncoder();
 
 const masked = (found: string): string => Str.repeat(encoder.encode(found).length)("_");

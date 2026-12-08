@@ -6,7 +6,7 @@ import { expect } from "vite-plus/test";
 import type { LinkResolver, MarkdownRenderError, RenderedMarkdown } from "./render-markdown.ts";
 import { renderMarkdown } from "./render-markdown.ts";
 
-/** @hime5 intent-book.test.render-markdown.script-scheme Script URL scheme, assembled from pieces so the source itself has no such link, used to check that unsafe links are dropped. */
+/** @hime5 intent-book.test.render-markdown.script-scheme */
 const SCRIPT_SCHEME = Arr.join(["java", "script:"], "");
 
 type HtmlPage = RenderedMarkdown & { readonly html: string };

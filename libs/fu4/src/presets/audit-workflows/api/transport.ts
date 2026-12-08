@@ -16,5 +16,5 @@ export interface Reply {
 
 export type Transport = (exchange: Exchange) => GitHubEffect<Reply>;
 
-/** @hime5 fu4.transport.user-agent User-Agent sent with GitHub API requests, which GitHub requires. */
+/** @hime5 fu4.transport.user-agent */
 export const AGENT = "fu4-presets";

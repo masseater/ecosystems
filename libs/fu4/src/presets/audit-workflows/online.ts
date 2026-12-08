@@ -6,7 +6,7 @@ import type { GitHubClient, GitHubEffect } from "#/presets/audit-workflows/githu
 
 import type { UsesTarget } from "./uses-targets.ts";
 
-/** @hime5 fu4.online.reported-failures GitHub failure messages already logged, so each online warning appears once per process. */
+/** @hime5 fu4.online.reported-failures */
 const reported = new Set<string>();
 
 const warned = (message: string): Effect.Effect<Drafts> => {

@@ -1,9 +1,9 @@
 import { String as Str } from "effect";
 
-/** @hime5 mdlct.rewrite.regex-special Characters that carry meaning in a regular expression and must be escaped to match a URL literally. */
+/** @hime5 mdlct.rewrite.regex-special */
 const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 
-/** @hime5 mdlct.rewrite.archive-prefix Pattern of the Wayback Machine path in front of an archived URL, so links already pointing at a snapshot are left alone. */
+/** @hime5 mdlct.rewrite.archive-prefix */
 const ARCHIVE_PREFIX = String.raw`web\.archive\.org/web/\d{14}/`;
 
 const escaped = (text: string): string => Str.replaceAll(SPECIAL, String.raw`\$&`)(text);

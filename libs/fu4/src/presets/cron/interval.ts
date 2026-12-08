@@ -3,31 +3,31 @@ import { Array as Arr, DateTime, Option, pipe } from "effect";
 import type { Field } from "./field.ts";
 import type { Schedule } from "./schedule.ts";
 
-/** @hime5 fu4.cron-interval.search-days Days scanned, about five years, while looking for two firing times of a schedule. */
+/** @hime5 fu4.cron-interval.search-days */
 const SEARCH_DAYS = 1830;
 
-/** @hime5 fu4.cron-interval.hours Hours in a day. */
+/** @hime5 fu4.cron-interval.hours */
 const HOURS = 24;
 
-/** @hime5 fu4.cron-interval.minutes Minutes in an hour. */
+/** @hime5 fu4.cron-interval.minutes */
 const MINUTES = 60;
 
-/** @hime5 fu4.cron-interval.seconds Seconds in a minute. */
+/** @hime5 fu4.cron-interval.seconds */
 const SECONDS = 60;
 
-/** @hime5 fu4.cron-interval.day-ms Milliseconds in a day. */
+/** @hime5 fu4.cron-interval.day-ms */
 const DAY_MS = 86_400_000;
 
-/** @hime5 fu4.cron-interval.ms Milliseconds in a second. */
+/** @hime5 fu4.cron-interval.ms */
 const MS = 1000;
 
-/** @hime5 fu4.cron-interval.none Starting index and zero time used in the scan. */
+/** @hime5 fu4.cron-interval.none */
 const NONE = 0;
 
-/** @hime5 fu4.cron-interval.next Step to the following day or index. */
+/** @hime5 fu4.cron-interval.next */
 const NEXT = 1;
 
-/** @hime5 fu4.cron-interval.fires Firing times needed to measure the gap between runs. */
+/** @hime5 fu4.cron-interval.fires */
 const FIRES = 2;
 
 const has = (field: Field, value: number): boolean => Arr.contains(field.values, value);

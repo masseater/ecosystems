@@ -13,7 +13,7 @@ import type { Finding, Severity } from "#/presets/audit-workflows/finding-model.
 import { patternMatches, usesRef } from "./uses.ts";
 import type { UsesPattern } from "./uses.ts";
 
-/** @hime5 fu4.audit-config.one-based Offset from the zero-based rows and columns of findings to the one-based ones in ignore rules. */
+/** @hime5 fu4.audit-config.one-based */
 const ONE_BASED = 1;
 
 export const policyFor =

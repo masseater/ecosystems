@@ -9,7 +9,7 @@ import { parsePattern, patternMatches, usesRef } from "#/presets/audit-workflows
 import type { UsesPattern } from "#/presets/audit-workflows/uses.ts";
 import codeqlSinks from "#/presets/upstream/zizmor/codeql-injection-sinks.json" with { type: "json" };
 
-/** @hime5 fu4.template-injection-sinks.extra-sinks Actions outside the CodeQL list whose named inputs run arbitrary code. */
+/** @hime5 fu4.template-injection-sinks.extra-sinks */
 const EXTRA_SINKS: readonly (readonly [string, readonly string[]])[] = [
   ["amadevus/pwsh-script", ["script"]],
   ["jannekem/run-python-script-action", ["script"]],
@@ -19,7 +19,7 @@ const EXTRA_SINKS: readonly (readonly [string, readonly string[]])[] = [
 
 const SinkTable = Schema.Array(Schema.Tuple([Schema.String, Schema.Array(Schema.String)]));
 
-/** @hime5 fu4.template-injection-sinks.codeql-sinks Actions and code-running inputs taken from the vendored CodeQL injection sink list. */
+/** @hime5 fu4.template-injection-sinks.codeql-sinks */
 const CODEQL_SINKS = Result.getOrThrow(Schema.decodeUnknownResult(SinkTable)(codeqlSinks));
 
 const sinkOf = ([pattern, inputs]: readonly [string, readonly string[]]): readonly [
@@ -27,7 +27,7 @@ const sinkOf = ([pattern, inputs]: readonly [string, readonly string[]]): readon
   readonly string[],
 ] => [Result.getOrThrow(parsePattern(pattern)), inputs];
 
-/** @hime5 fu4.template-injection-sinks.sinks Every known action whose inputs execute code, with its patterns parsed for matching. */
+/** @hime5 fu4.template-injection-sinks.sinks */
 const SINKS: readonly (readonly [UsesPattern, readonly string[]])[] = pipe(
   [...CODEQL_SINKS, ...EXTRA_SINKS],
   Arr.map(sinkOf),

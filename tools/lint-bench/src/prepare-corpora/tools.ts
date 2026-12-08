@@ -1,7 +1,7 @@
 import { Effect, FileSystem, Path, Record as Rec } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/** @hime5 lint-bench.tools.npm-packages Pinned npm linters the benchmark installs once into its cache so every run compares the same versions. */
+/** @hime5 lint-bench.tools.npm-packages */
 const PACKAGES = [
   "markdownlint-cli2@0.24.1",
   "remark-cli@12.0.1",

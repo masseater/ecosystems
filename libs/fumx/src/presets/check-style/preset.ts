@@ -5,7 +5,7 @@ import type { StyleTable } from "#/presets/style-table.ts";
 
 import { rareTransitionOf } from "./rare-transition.ts";
 
-/** @hime5 fumx.preset.bach-plugin Lint plugin that flags chord transitions rare in Bach's chorales, so a song can be checked against that style. */
+/** @hime5 fumx.preset.bach-plugin */
 export const bachPlugin: Plugin = definePlugin({
   rules: { "rare-transition": rareTransitionOf(BACH_CHORALES) },
 });

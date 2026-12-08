@@ -41,7 +41,7 @@ const valueUnitsOf = (text: string): readonly Unit[] =>
     proseUnitsOf({ text, folded: true }),
   );
 
-/** @hime5 injection-bisect.calendar.ics-parser Recognizes iCalendar files and splits them into units for their text properties such as summaries and descriptions. */
+/** @hime5 injection-bisect.calendar.ics-parser */
 export const icsParser: Parser = {
   format: "ics",
   extensions: [".ics", ".ical", ".ifb"],
@@ -50,7 +50,7 @@ export const icsParser: Parser = {
   unitsOf: valueUnitsOf,
 };
 
-/** @hime5 injection-bisect.calendar.vcard-parser Recognizes vCard contact files and splits them into units for their text properties. */
+/** @hime5 injection-bisect.calendar.vcard-parser */
 export const vcardParser: Parser = {
   format: "vcard",
   extensions: [".vcf", ".vcard"],
@@ -59,5 +59,5 @@ export const vcardParser: Parser = {
   unitsOf: valueUnitsOf,
 };
 
-/** @hime5 injection-bisect.calendar.parsers Readers of calendar and contact formats, registered together with the other document parsers. */
+/** @hime5 injection-bisect.calendar.parsers */
 export const CALENDAR_PARSERS: readonly Parser[] = [icsParser, vcardParser];

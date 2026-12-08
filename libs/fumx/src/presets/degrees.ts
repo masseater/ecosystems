@@ -9,7 +9,7 @@ import { keyAt, keysOf } from "./keys.ts";
 import { pitchClassOf } from "./pitch.ts";
 import { isPitched, sortByStart } from "./voices.ts";
 
-/** @hime5 fumx.degrees.roman-numerals Roman numerals for each scale step, including the chromatic ones borrowed from parallel keys. */
+/** @hime5 fumx.degrees.roman-numerals */
 const DEGREES = {
   first: "I",
   flatSecond: "bII",
@@ -25,10 +25,10 @@ const DEGREES = {
   seventh: "VII",
 };
 
-/** @hime5 fumx.degrees.numerals-by-semitone Roman numerals in semitone order from the tonic, indexed by pitch class. */
+/** @hime5 fumx.degrees.numerals-by-semitone */
 const DEGREE_NAMES = Rec.values(DEGREES);
 
-/** @hime5 fumx.degrees.seventh-suffixes Suffix written after the numeral for each seventh chord type. */
+/** @hime5 fumx.degrees.seventh-suffixes */
 const SEVENTHS: Readonly<Record<string, string>> = {
   "dominant seventh": "7",
   "major seventh": "M7",
@@ -37,7 +37,7 @@ const SEVENTHS: Readonly<Record<string, string>> = {
   "diminished seventh": "dim7",
 };
 
-/** @hime5 fumx.degrees.triad-suffixes Suffix written after the numeral for each triad quality. */
+/** @hime5 fumx.degrees.triad-suffixes */
 const TRIADS: Readonly<Record<string, string>> = {
   Major: "",
   Minor: "m",
@@ -45,10 +45,10 @@ const TRIADS: Readonly<Record<string, string>> = {
   Augmented: "aug",
 };
 
-/** @hime5 fumx.degrees.relative-major-offset Semitones from a minor tonic up to its relative major, so minor keys are numbered from the major tonic. */
+/** @hime5 fumx.degrees.relative-major-offset */
 const RELATIVE_MAJOR = 3;
 
-/** @hime5 fumx.degrees.previous-offset Distance back to the preceding step when checking whether the chord changed. */
+/** @hime5 fumx.degrees.previous-offset */
 const FIRST = 1;
 
 export interface Step {

@@ -8,13 +8,13 @@ export interface RemoteRef {
   readonly oid: string;
 }
 
-/** @hime5 fu4.ls-refs.ref-line Shape of a line in an ls-refs response: an object id, a ref name and an optional peeled id for an annotated tag. */
+/** @hime5 fu4.ls-refs.ref-line */
 const LINE = /^(?<oid>[0-9a-f]{40}) (?<name>\S+)(?: peeled:(?<peeled>[0-9a-f]{40}))?$/u;
 
-/** @hime5 fu4.ls-refs.newline Line ending that ends a data packet of the response. */
+/** @hime5 fu4.ls-refs.newline */
 const NEWLINE = "\n";
 
-/** @hime5 fu4.ls-refs.line-start Index where the text kept from a line begins. */
+/** @hime5 fu4.ls-refs.line-start */
 const START = 0;
 
 const data = (text: string): Packet => ({ type: "data", data: text });

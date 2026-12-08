@@ -9,7 +9,7 @@ const Point = Schema.Struct({ x: Schema.Finite, label: Schema.String }).annotate
 
 const Kind = Schema.Literals(["circle", "square"]);
 
-/** @hime5 node-repo.test.effect2cs.one-root Number of names expected after generating types for a single root. */
+/** @hime5 node-repo.test.effect2cs.one-root */
 const ONE_ROOT = 1;
 
 describe("csharpTypes", () => {

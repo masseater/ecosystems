@@ -4,7 +4,7 @@ import { parseOffice } from "officeparser";
 import type { Reader, ReadError } from "#/document/index.ts";
 import { readErrorOf } from "#/document/index.ts";
 
-/** @hime5 injection-bisect.office.kinds Office and e-book formats officeparser reads, each with the extensions it is recognized by. */
+/** @hime5 injection-bisect.office.kinds */
 const KINDS = {
   docx: [".docx", ".docm", ".dotx"],
   pptx: [".pptx", ".pptm", ".ppsx"],
@@ -31,7 +31,7 @@ const markdownOf = (bytes: Uint8Array, fileType: Kind): Effect.Effect<string, Re
     Effect.withSpan("injection-bisect.office"),
   );
 
-/** @hime5 injection-bisect.office.readers Readers that turn office documents and e-books into Markdown text. */
+/** @hime5 injection-bisect.office.readers */
 export const OFFICE_READERS: readonly Reader[] = Arr.map(
   Record.toEntries(KINDS),
   ([format, extensions]) => ({

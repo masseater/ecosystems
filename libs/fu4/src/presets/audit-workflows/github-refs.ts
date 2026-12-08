@@ -10,7 +10,7 @@ import type {
 import { refSlug } from "./uses.ts";
 import type { RepoRef } from "./uses.ts";
 
-/** @hime5 fu4.github-refs.separator Character that splits a tag name or an action subpath into segments. */
+/** @hime5 fu4.github-refs.separator */
 const SEPARATOR = "/";
 
 const leafOf = (subpath: string): string =>

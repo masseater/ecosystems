@@ -33,37 +33,37 @@ export interface Step<Value> {
 
 export type Parsed<Value> = Result.Result<Step<Value>, ParseError>;
 
-/** @hime5 fu4.expression-tree-parser.nesting-budget Deepest nesting an expression may reach, so a hostile expression cannot exhaust the stack. */
+/** @hime5 fu4.expression-tree-parser.nesting-budget */
 export const BUDGET = 50;
 
-/** @hime5 fu4.expression-tree-parser.dual-arity Parameter count of the data-first forms of the dual helpers. */
+/** @hime5 fu4.expression-tree-parser.dual-arity */
 const DATA_FIRST = 2;
 
-/** @hime5 fu4.expression-tree-parser.next Step from one token to the following one. */
+/** @hime5 fu4.expression-tree-parser.next */
 export const NEXT = 1;
 
-/** @hime5 fu4.expression-tree-parser.start Index of the first token. */
+/** @hime5 fu4.expression-tree-parser.start */
 export const START = 0;
 
-/** @hime5 fu4.expression-tree-parser.lowest Binding power that accepts any operator, and the depth at which nesting is exhausted. */
+/** @hime5 fu4.expression-tree-parser.lowest */
 export const LOWEST = 0;
 
-/** @hime5 fu4.expression-tree-parser.quote-width Width of the quote on each side of a string literal. */
+/** @hime5 fu4.expression-tree-parser.quote-width */
 const QUOTE_WIDTH = 1;
 
-/** @hime5 fu4.expression-tree-parser.or-precedence Binding power of logical or, the loosest operator. */
+/** @hime5 fu4.expression-tree-parser.or-precedence */
 export const OR = 1;
 
-/** @hime5 fu4.expression-tree-parser.and-precedence Binding power of logical and, binding tighter than or. */
+/** @hime5 fu4.expression-tree-parser.and-precedence */
 export const AND = 2;
 
-/** @hime5 fu4.expression-tree-parser.equality-precedence Binding power of equal and not-equal comparisons. */
+/** @hime5 fu4.expression-tree-parser.equality-precedence */
 export const EQUALITY = 3;
 
-/** @hime5 fu4.expression-tree-parser.comparison-precedence Binding power of ordering comparisons, the tightest binary operators. */
+/** @hime5 fu4.expression-tree-parser.comparison-precedence */
 export const COMPARISON = 4;
 
-/** @hime5 fu4.expression-tree-parser.binary-operators Operator and binding power that each binary token stands for. */
+/** @hime5 fu4.expression-tree-parser.binary-operators */
 export const BINARY: Partial<Readonly<Record<Tok, readonly [BinaryOp, number]>>> = {
   "||": ["or", OR],
   "&&": ["and", AND],
@@ -75,7 +75,7 @@ export const BINARY: Partial<Readonly<Record<Tok, readonly [BinaryOp, number]>>>
   "<=": ["le", COMPARISON],
 };
 
-/** @hime5 fu4.expression-tree-parser.keyword-literals Literal value that each keyword token stands for. */
+/** @hime5 fu4.expression-tree-parser.keyword-literals */
 export const LITERALS: Partial<Readonly<Record<Tok, Literal>>> = {
   true: { kind: "boolean", value: true },
   false: { kind: "boolean", value: false },
@@ -122,7 +122,7 @@ const quotedIn =
   (token: Token): string =>
     Str.slice(token.start + QUOTE_WIDTH, token.end - QUOTE_WIDTH)(src);
 
-/** @hime5 fu4.expression-tree-parser.end-error Error given when the expression stops while a token is still expected. */
+/** @hime5 fu4.expression-tree-parser.end-error */
 const END = { message: "unexpected end of expression" };
 
 export const cursorOf =

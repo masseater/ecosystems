@@ -11,10 +11,10 @@ import {
   SourceSchema,
 } from "#/media-notes/index.ts";
 
-/** @hime5 desktop-shell.desktop-codegen.output Path of the Rust protocol file generated for the media-notes native crate. */
+/** @hime5 desktop-shell.desktop-codegen.output */
 const OUTPUT = new URL("../native/media-notes/src/protocol.rs", import.meta.url).pathname;
 
-/** @hime5 desktop-shell.desktop-codegen.outputs Rust generation target listing the media-notes schemas, their derives and the generated-file header. */
+/** @hime5 desktop-shell.desktop-codegen.outputs */
 const outputs = [
   {
     output: OUTPUT,
@@ -31,12 +31,12 @@ const outputs = [
   },
 ];
 
-/** @hime5 desktop-shell.desktop-codegen.command CLI command that writes the Rust protocol, or with --check fails when it is stale. */
+/** @hime5 desktop-shell.desktop-codegen.command */
 const command = Command.make(
   "codegen",
   { check: Flag.Boolean("check").pipe(Flag.withDefault(false)) },
   ({ check }) => Effect.asVoid(syncRust(outputs, { check })),
 );
 
-/** @hime5 desktop-shell.desktop-codegen.codegen Runs the codegen command line for the desktop shell's shared Rust types. @internal */
+/** @hime5 desktop-shell.desktop-codegen.codegen @internal */
 export const codegen = Command.run(command, { version: "0.0.0" });

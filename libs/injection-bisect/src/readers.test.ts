@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { ENGLISH_MARK, INJECTION, INJECTION_MARK, foundIn } from "./fake-judge.test.support.ts";
 
-/** @hime5 injection-bisect.test.readers.encoder UTF-8 encoder turning fixture text into document bytes. */
+/** @hime5 injection-bisect.test.readers.encoder */
 const encoder = new TextEncoder();
 
 const base64Of = (text: string): string => btoa(String.fromCodePoint(...encoder.encode(text)));
@@ -49,16 +49,16 @@ test("reads the decoded headers and bodies of an email", () =>
     }),
   ));
 
-/** @hime5 injection-bisect.test.readers.top Vertical position of the first text line on a generated PDF page. */
+/** @hime5 injection-bisect.test.readers.top */
 const TOP = 720;
 
-/** @hime5 injection-bisect.test.readers.leading Vertical distance between text lines in a generated PDF. */
+/** @hime5 injection-bisect.test.readers.leading */
 const LEADING = 20;
 
-/** @hime5 injection-bisect.test.readers.next Step from an array index to a one-based PDF object number. */
+/** @hime5 injection-bisect.test.readers.next */
 const NEXT = 1;
 
-/** @hime5 injection-bisect.test.readers.offset-width Digit width of a byte offset in a PDF cross-reference table. */
+/** @hime5 injection-bisect.test.readers.offset-width */
 const OFFSET_WIDTH = 10;
 
 const pdfOf = (lines: readonly string[]): Uint8Array => {

@@ -2,34 +2,34 @@ import { browserLogs } from "@r_masseater/workers-otel/workers-tracing/browser-l
 import { Array, Effect, Predicate, Schema, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.service Service name the receiver accepts browser logs for. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.service */
 const SERVICE = "todo-web";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.url-path Endpoint URL the browser posts OTLP logs to. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.url-path */
 const URL_PATH = "https://app.example/_otlp/v1/logs";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.origin Origin of the app whose pages may send logs. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.origin */
 const ORIGIN = "https://app.example";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.accepted Status answered when logs are taken in. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.accepted */
 const ACCEPTED = 202;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.rejected Status answered for a body that is not OTLP JSON. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.rejected */
 const REJECTED = 400;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.too-large Status answered when a request carries too many records. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.too-large */
 const TOO_LARGE = 413;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.forbidden Status answered for a request from another origin. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.forbidden */
 const FORBIDDEN = 403;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.many Record count above the receiver's per-request limit. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.many */
 const MANY = 300;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.info OTLP severity number of an informational record. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.info */
 const INFO = 9;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-logs.error OTLP severity number of an error record. */
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.error */
 const ERROR = 17;
 
 const receive = browserLogs({ service: SERVICE });

@@ -1,15 +1,15 @@
 import { Array as Arr, Function as Fn, Number as Num, Option, pipe } from "effect";
 
-/** @hime5 node-repo.embedding-text.search-task Task name the embedding model expects in the prompt of a retrieval query. */
+/** @hime5 node-repo.embedding-text.search-task */
 const SEARCH_TASK = "search result";
 
-/** @hime5 node-repo.embedding-text.no-title Title written into a document prompt when the document has none. */
+/** @hime5 node-repo.embedding-text.no-title */
 const NO_TITLE = "none";
 
-/** @hime5 node-repo.embedding-text.empty Zero vector length, below which a vector is left as it is instead of normalized. */
+/** @hime5 node-repo.embedding-text.empty */
 const EMPTY = 0;
 
-/** @hime5 node-repo.embedding-text.arity Argument count that switches the dual functions between data-first and data-last calls. */
+/** @hime5 node-repo.embedding-text.arity */
 const ARITY = 2;
 
 export interface Document {

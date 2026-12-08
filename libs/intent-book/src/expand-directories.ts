@@ -1,6 +1,6 @@
 import { Array as Arr, Boolean as Bool, Effect, FileSystem, Path, pipe } from "effect";
 
-/** @hime5 intent-book.expand-directories.check-concurrency How many glob matches are checked at once when deciding which are folders. */
+/** @hime5 intent-book.expand-directories.check-concurrency */
 const CHECK_CONCURRENCY = 4;
 
 const matchingDirectories = Effect.fn("matchingDirectories")(function* matchingDirectories(

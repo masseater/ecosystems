@@ -13,25 +13,25 @@ import { Chord, Note } from "tonal";
 import { chordOf, degreeOf } from "#/presets/degrees.ts";
 import type { ReadChord } from "#/presets/degrees.ts";
 
-/** @hime5 fumx.chordonomicon.pitch-classes Number of semitones in an octave, one candidate major key per pitch class. */
+/** @hime5 fumx.chordonomicon.pitch-classes */
 const PITCH_CLASSES = 12;
 
-/** @hime5 fumx.chordonomicon.default-tonic Pitch class C, assumed as the tonic when a song's first chord has no readable root. */
+/** @hime5 fumx.chordonomicon.default-tonic */
 const DEFAULT_TONIC = 0;
 
-/** @hime5 fumx.chordonomicon.section-marker Section markers such as verse or chorus in Chordonomicon chord strings, which are skipped. */
+/** @hime5 fumx.chordonomicon.section-marker */
 const SECTION = /^<[^>]+>$/u;
 
-/** @hime5 fumx.chordonomicon.chord-spelling Splits a Chordonomicon chord symbol into root letter, accidental and quality, ignoring a slash bass. */
+/** @hime5 fumx.chordonomicon.chord-spelling */
 const SPELLING = /^(?<root>[A-G])(?<accidental>s|b)?(?<rest>[^/]*)/u;
 
-/** @hime5 fumx.chordonomicon.accidentals Maps Chordonomicon's letter accidentals to the sharp and flat signs tonal reads. */
+/** @hime5 fumx.chordonomicon.accidentals */
 const ACCIDENTALS: Readonly<Record<string, string>> = Rec.fromEntries([
   ["s", "#"],
   ["b", "b"],
 ]);
 
-/** @hime5 fumx.chordonomicon.diatonic-degrees Scale-degree chords native to a major key, counted to choose the key a song fits best. */
+/** @hime5 fumx.chordonomicon.diatonic-degrees */
 const DIATONIC: ReadonlySet<string> = new Set([
   "I",
   "IM7",
@@ -85,7 +85,7 @@ const readOnce = (symbol: string): Option.Option<Reading> =>
     })),
   );
 
-/** @hime5 fumx.chordonomicon.readings-cache Memo of chord symbol readings, since the corpus repeats the same symbols across many songs. */
+/** @hime5 fumx.chordonomicon.readings-cache */
 const readings = new Map<string, Option.Option<Reading>>();
 
 const read = (symbol: string): Option.Option<Reading> =>
@@ -101,7 +101,7 @@ interface Fit {
   readonly tokens: readonly string[];
 }
 
-/** @hime5 fumx.chordonomicon.major-keys The twelve major keys tried when guessing a song's key. */
+/** @hime5 fumx.chordonomicon.major-keys */
 const majorKeys: readonly MajorKey[] = Arr.makeBy(PITCH_CLASSES, (pitchClass) => ({
   pitchClass,
   mode: "major",

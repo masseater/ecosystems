@@ -112,14 +112,14 @@ const outcomesOf = (units: Units): readonly Outcome[] => [
   ...pipe(units.versionCompare, Arr.map(compared)),
 ];
 
-/** @hime5 fu4.test.zizmor-units-text.here Directory of the test file, where the recorded zizmor fixture lives. */
+/** @hime5 fu4.test.zizmor-units-text.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-units-text.services Node runtime the test runs its Effect programs on and disposes after all tests. */
+/** @hime5 fu4.test.zizmor-units-text.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

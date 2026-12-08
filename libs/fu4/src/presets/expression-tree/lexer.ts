@@ -41,25 +41,25 @@ export interface LexError {
 
 type Lexed = Result.Result<Token, LexError>;
 
-/** @hime5 fu4.expression-tree-lexer.next Width of one character, the step the lexer advances by. */
+/** @hime5 fu4.expression-tree-lexer.next */
 const NEXT = 1;
 
-/** @hime5 fu4.expression-tree-lexer.pair-width Width of a two-character operator or an escaped quote. */
+/** @hime5 fu4.expression-tree-lexer.pair-width */
 const PAIR = 2;
 
-/** @hime5 fu4.expression-tree-lexer.no-value Numeric value given to tokens that are not numbers, and the source start. */
+/** @hime5 fu4.expression-tree-lexer.no-value */
 const NO_VALUE = 0;
 
-/** @hime5 fu4.expression-tree-lexer.quote Character that delimits string literals and, doubled, escapes itself. */
+/** @hime5 fu4.expression-tree-lexer.quote */
 const QUOTE = "'";
 
-/** @hime5 fu4.expression-tree-lexer.whitespace Characters skipped between tokens. */
+/** @hime5 fu4.expression-tree-lexer.whitespace */
 const WHITESPACE = new Set([" ", "\t", "\n", "\f", "\r"]);
 
-/** @hime5 fu4.expression-tree-lexer.boundary Punctuation that ends a word or number, besides whitespace. */
+/** @hime5 fu4.expression-tree-lexer.boundary */
 const BOUNDARY = new Set(["(", ")", "[", "]", ",", ".", "!", "<", ">", "=", "&", "|"]);
 
-/** @hime5 fu4.expression-tree-lexer.single-tokens Characters that always form a token on their own. */
+/** @hime5 fu4.expression-tree-lexer.single-tokens */
 const SINGLE: ReadonlyMap<string, Tok> = new Map<string, Tok>([
   ["(", "("],
   [")", ")"],
@@ -69,7 +69,7 @@ const SINGLE: ReadonlyMap<string, Tok> = new Map<string, Tok>([
   ["*", "*"],
 ]);
 
-/** @hime5 fu4.expression-tree-lexer.paired-operators Operator characters that may pair with a second one, with the token for each form and the error when the lone form is invalid. */
+/** @hime5 fu4.expression-tree-lexer.paired-operators */
 const PAIRED: Readonly<Record<string, readonly [Tok, Tok | "error", string]>> = {
   "!": ["!=", "!", ""],
   "<": ["<=", "<", ""],
@@ -79,19 +79,19 @@ const PAIRED: Readonly<Record<string, readonly [Tok, Tok | "error", string]>> = 
   "|": ["||", "error", "expected `||`"],
 };
 
-/** @hime5 fu4.expression-tree-lexer.dot-after Tokens after which a dot reads as property access rather than the start of a number. */
+/** @hime5 fu4.expression-tree-lexer.dot-after */
 const DOT_AFTER = new Set<Tok>(["ident", "]", ")", "*"]);
 
-/** @hime5 fu4.expression-tree-lexer.number-start Characters that begin a numeric literal. */
+/** @hime5 fu4.expression-tree-lexer.number-start */
 const NUMBER_START = /^[.+\-0-9]$/u;
 
-/** @hime5 fu4.expression-tree-lexer.identifier Shape of a valid identifier, which may contain dashes. */
+/** @hime5 fu4.expression-tree-lexer.identifier */
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/u;
 
-/** @hime5 fu4.expression-tree-lexer.keywords Words that lex as literal tokens rather than identifiers. */
+/** @hime5 fu4.expression-tree-lexer.keywords */
 const KEYWORDS: Readonly<Record<string, Tok>> = { true: "true", false: "false", null: "null" };
 
-/** @hime5 fu4.expression-tree-lexer.special-numbers Words that lex as the non-finite numbers NaN and Infinity. */
+/** @hime5 fu4.expression-tree-lexer.special-numbers */
 const SPECIAL_NUMBERS: Readonly<Record<string, number>> = {
   NaN: Number.NaN,
   Infinity: Number.POSITIVE_INFINITY,

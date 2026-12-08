@@ -28,10 +28,10 @@ import type { From, Problem } from "./problem.ts";
 
 export type Attributes = readonly Attribute[];
 
-/** @hime5 fumx.attributes.full Maximum of a velocity or gate share, and the default when none is written. */
+/** @hime5 fumx.attributes.full */
 const FULL = 1;
 
-/** @hime5 fumx.attributes.none Zero used as the default nudge and the exclusive lower bound of velocity and gate. */
+/** @hime5 fumx.attributes.none */
 const NONE = 0;
 
 export const velocityOf: From<Attributes, number> = (attributes) =>

@@ -7,7 +7,7 @@ import { failedWith } from "#/errors.ts";
 import { lint } from "./run-lint.ts";
 import { lintSection, songPathspecs } from "./section.ts";
 
-/** @hime5 fumx.lint-command.linter How the shared lint host runs fumx: its config section, song pathspecs, lint function and finding format. */
+/** @hime5 fumx.lint-command.linter */
 const linter = {
   name: "fumx.lint",
   version: manifest.version,
@@ -20,7 +20,7 @@ const linter = {
   failWith: failedWith,
 };
 
-/** @hime5 fumx.lint-command.command The `lint` subcommand that checks .fumx songs with the rules set in vite.config.ts. @internal */
+/** @hime5 fumx.lint-command.command @internal */
 export const lintCommand = Command.make(
   "lint",
   { pathspecs: pathspecArgument() },

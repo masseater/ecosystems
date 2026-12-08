@@ -4,10 +4,10 @@ import type { Song } from "#/song/index.ts";
 
 import type { BarRange } from "./keys.ts";
 
-/** @hime5 fumx.repeats.first Offset from a one-based bar number to its index, and the bar before the current one. */
+/** @hime5 fumx.repeats.first */
 const FIRST = 1;
 
-/** @hime5 fumx.repeats.second Offset to the bar two before, and the first bar that can repeat its predecessor. */
+/** @hime5 fumx.repeats.second */
 const SECOND = 2;
 
 const fingerprintOf =

@@ -67,7 +67,7 @@ const scenarioFindings = (job: NormalJob): Drafts => {
   });
 };
 
-/** @hime5 fu4.cache-poisoning.audit Audit reporting jobs whose cache could be poisoned by untrusted triggers or reused in release builds. */
+/** @hime5 fu4.cache-poisoning.audit */
 export const cachePoisoning: Audit = {
   ...meta,
   normalJob: (job) => {

@@ -7,28 +7,28 @@ export type PageHeaders = Readonly<{ path: string; headers: Readonly<Record<stri
 
 export type PageHashes = Readonly<{ page: string; hashes: readonly string[] }>;
 
-/** @hime5 workers-otel.static.utf8-encoder Turns inline element bodies into UTF-8 bytes before hashing them. */
+/** @hime5 workers-otel.static.utf8-encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 workers-otel.static.index-page Matches an index.html file name, which the site serves at its directory path. */
+/** @hime5 workers-otel.static.index-page */
 const INDEX_PAGE = /(?<=^|\/)index\.html$/u;
 
-/** @hime5 workers-otel.static.html-extension Matches the .html ending that the served page path leaves out. */
+/** @hime5 workers-otel.static.html-extension */
 const HTML_EXTENSION = /\.html$/u;
 
-/** @hime5 workers-otel.static.inline-script Captures the attributes and body of each script element in a page. */
+/** @hime5 workers-otel.static.inline-script */
 const INLINE_SCRIPT = /<script(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/script>/gu;
 
-/** @hime5 workers-otel.static.inline-style Captures the attributes and body of each style element in a page. */
+/** @hime5 workers-otel.static.inline-style */
 const INLINE_STYLE = /<style(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/style>/gu;
 
-/** @hime5 workers-otel.static.external-script Detects a script that loads its code from a URL, whose body needs no hash. */
+/** @hime5 workers-otel.static.external-script */
 const EXTERNAL = /\ssrc=/u;
 
-/** @hime5 workers-otel.static.script-type Reads the declared type attribute of a script element. */
+/** @hime5 workers-otel.static.script-type */
 const SCRIPT_TYPE = /\stype=["']?(?<type>[^"'\s>]+)/u;
 
-/** @hime5 workers-otel.static.executed-script-types Script types the browser runs, so only their bodies need a hash in the policy; data blocks are left out. */
+/** @hime5 workers-otel.static.executed-script-types */
 const EXECUTED_TYPES: ReadonlySet<string> = new Set([
   "module",
   "importmap",
@@ -36,16 +36,16 @@ const EXECUTED_TYPES: ReadonlySet<string> = new Set([
   "application/javascript",
 ]);
 
-/** @hime5 workers-otel.static.max-header-rules Most rules Cloudflare accepts in one _headers file. */
+/** @hime5 workers-otel.static.max-header-rules */
 const MAX_RULES = 100;
 
-/** @hime5 workers-otel.static.max-header-line-length Longest line Cloudflare keeps in a _headers file; a longer line is dropped and its header never sent. */
+/** @hime5 workers-otel.static.max-header-line-length */
 const MAX_LINE_LENGTH = 2000;
 
-/** @hime5 workers-otel.static.preview-start Offset where the excerpt of an overlong _headers line starts in the error message. */
+/** @hime5 workers-otel.static.preview-start */
 const PREVIEW_START = 0;
 
-/** @hime5 workers-otel.static.preview-length Characters of an overlong _headers line quoted in the error message. */
+/** @hime5 workers-otel.static.preview-length */
 const PREVIEW_LENGTH = 60;
 
 export const headerLines = (headers: Readonly<Record<string, string>>): readonly string[] =>

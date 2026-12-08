@@ -27,7 +27,7 @@ type Manifest = typeof ManifestFields.Type;
 
 type Services = FileSystem.FileSystem | Path.Path;
 
-/** @hime5 node-repo.usage-spool.manifest File name of a package manifest. */
+/** @hime5 node-repo.usage-spool.manifest */
 const MANIFEST = "package.json";
 
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(ManifestFields));
@@ -91,7 +91,7 @@ class NodeServicesMissing extends taggedError<
   { readonly brand: unique symbol }
 >()("NodeServicesMissing", { message: Schema.String }) {}
 
-/** @hime5 node-repo.usage-spool.node-services Loads the Node services only when usage is written, so metered packages need no platform dependency. */
+/** @hime5 node-repo.usage-spool.node-services */
 const nodeServices = Effect.tryPromise({
   try: () => import("@effect/platform-node/NodeServices"),
   catch: () => NodeServicesMissing.make({ message: "@effect/platform-node could not be loaded" }),

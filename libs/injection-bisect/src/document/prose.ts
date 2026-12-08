@@ -2,7 +2,7 @@ import { Array as Arr, String as Str, pipe } from "effect";
 
 import type { Span, Unit } from "./parser.ts";
 
-/** @hime5 injection-bisect.prose.pattern Matches whitespace or a non-ASCII character, which tells natural-language text apart from identifiers and numbers. */
+/** @hime5 injection-bisect.prose.pattern */
 export const PROSE = /\s|[^ -~]/u;
 
 export const proseUnitsIn =

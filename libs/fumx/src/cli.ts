@@ -7,7 +7,7 @@ import { languageServerCommand } from "./language-server.ts";
 import { lintCommand } from "./lint-command.ts";
 import { reportCommand } from "./song-report-command.ts";
 
-/** @hime5 fumx.cli.root-command Root command line that groups linting, reporting, conversion and the language server. */
+/** @hime5 fumx.cli.root-command */
 const command = Command.make("fumx").pipe(
   Command.withDescription(manifest.description),
   Command.withSubcommands([lintCommand, reportCommand, convertCommand, languageServerCommand]),

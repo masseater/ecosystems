@@ -18,7 +18,7 @@ const literalValue = (literal: Literal): Evaluation => {
   return booleanOf(literal.value);
 };
 
-/** @hime5 fu4.consteval.equal-order Comparison result meaning equal, against which the ordering operators test. */
+/** @hime5 fu4.consteval.equal-order */
 const EQUAL = 0;
 
 const ordered =
@@ -26,7 +26,7 @@ const ordered =
   (left: Evaluation, right: Evaluation): Evaluation =>
     semaCompare(left)(right).pipe(Option.exists(test), booleanOf);
 
-/** @hime5 fu4.consteval.binary-operators Evaluation of each binary operator, with and and or returning an operand by truthiness as GitHub Actions does. */
+/** @hime5 fu4.consteval.binary-operators */
 const OPERATORS: Readonly<Record<BinaryOp, (left: Evaluation, right: Evaluation) => Evaluation>> = {
   and: (left, right) => {
     if (asBoolean(left)) {

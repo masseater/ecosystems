@@ -34,10 +34,10 @@ export interface Invocation {
   readonly logs: readonly LogDraft[];
 }
 
-/** @hime5 workers-otel.tail-events.nanos-per-milli Converts tail stream millisecond timestamps to OTLP nanoseconds. */
+/** @hime5 workers-otel.tail-events.nanos-per-milli */
 const NANOS_PER_MILLI = 1_000_000n;
 
-/** @hime5 workers-otel.tail-events.severities OTLP severity of each console level. */
+/** @hime5 workers-otel.tail-events.severities */
 const SEVERITIES: Readonly<Record<TailStream.Log["level"], SeverityNumber>> = {
   debug: SeverityNumber.DEBUG,
   info: SeverityNumber.INFO,
@@ -46,7 +46,7 @@ const SEVERITIES: Readonly<Record<TailStream.Log["level"], SeverityNumber>> = {
   error: SeverityNumber.ERROR,
 };
 
-/** @hime5 workers-otel.tail-events.span-statuses OTLP status code of each tail stream span status. */
+/** @hime5 workers-otel.tail-events.span-statuses */
 const SPAN_STATUSES: Readonly<Record<TailStream.SpanStatusCode, Status_StatusCode>> = {
   unset: Status_StatusCode.UNSET,
   ok: Status_StatusCode.OK,

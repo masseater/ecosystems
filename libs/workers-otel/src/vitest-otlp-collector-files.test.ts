@@ -3,16 +3,16 @@ import { expect, test } from "vite-plus/test";
 
 import { logsInFile, spansInFile } from "./vitest-otlp-collector-files.ts";
 
-/** @hime5 workers-otel.test.vitest-otlp-collector-files.trace-id Trace id of the exported span the collector file reader must keep. */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.trace-id */
 const TRACE_ID = "5b8efff798038103d269b633813fc60c";
 
-/** @hime5 workers-otel.test.vitest-otlp-collector-files.span-id Span id of the exported span the collector file reader must keep. */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.span-id */
 const SPAN_ID = "eee19b7ec3c1b174";
 
-/** @hime5 workers-otel.test.vitest-otlp-collector-files.tool-millis Tool call duration in the exported log, sent as a string integer and expected back as a number. */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.tool-millis */
 const TOOL_MILLIS = 42;
 
-/** @hime5 workers-otel.test.vitest-otlp-collector-files.span-export OTLP JSON trace export as a collector's file exporter writes it, with numeric kind and status codes. */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.span-export */
 const spanExport = {
   resourceSpans: [
     {
@@ -38,7 +38,7 @@ const spanExport = {
   ],
 };
 
-/** @hime5 workers-otel.test.vitest-otlp-collector-files.log-export OTLP JSON log export of a Claude Code tool result, as a collector's file exporter writes it. */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.log-export */
 const logExport = {
   resourceLogs: [
     {

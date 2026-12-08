@@ -13,10 +13,10 @@ import type { MixFact } from "#/presets/mix-facts.ts";
 import { longestContext } from "#/presets/style-table.ts";
 import type { StyleTable } from "#/presets/style-table.ts";
 
-/** @hime5 fumx.habits.first Index of the first step that has a preceding context. */
+/** @hime5 fumx.habits.first */
 const FIRST = 1;
 
-/** @hime5 fumx.habits.never Baseline count of a chord that never follows the context. */
+/** @hime5 fumx.habits.never */
 const NEVER = 0;
 
 export interface StyleSong {
@@ -32,7 +32,7 @@ export interface HabitLimits {
   readonly seen: number;
 }
 
-/** @hime5 fumx.habits.default-limits Thresholds habit finding uses unless the caller gives its own. */
+/** @hime5 fumx.habits.default-limits */
 export const DEFAULT_LIMITS: HabitLimits = { songs: 2, share: 0.3, baseline: 0.03, seen: 8 };
 
 export interface Place {

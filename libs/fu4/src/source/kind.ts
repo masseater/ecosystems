@@ -3,19 +3,19 @@ import { Option, String as Str } from "effect";
 
 import type { InputKind } from "#/config/index.ts";
 
-/** @hime5 fu4.kind.workflows-directory Directory where GitHub Actions workflow files live. */
+/** @hime5 fu4.kind.workflows-directory */
 const WORKFLOWS = ".github/workflows/";
 
-/** @hime5 fu4.kind.yaml-extension Matches the .yml and .yaml extensions. */
+/** @hime5 fu4.kind.yaml-extension */
 const YAML = /\.ya?ml$/u;
 
-/** @hime5 fu4.kind.action-file Matches the file name of a composite or JavaScript action's metadata file. */
+/** @hime5 fu4.kind.action-file */
 const ACTION = /^action\.ya?ml$/u;
 
-/** @hime5 fu4.kind.dependabot-file Matches the path of the Dependabot configuration file. */
+/** @hime5 fu4.kind.dependabot-file */
 const DEPENDABOT = /^\.github\/dependabot\.ya?ml$/u;
 
-/** @hime5 fu4.kind.pre-commit-file Matches the pre-commit configuration and hooks files. */
+/** @hime5 fu4.kind.pre-commit-file */
 const PRE_COMMIT = /^\.pre-commit-(?:config|hooks)\.yaml$/u;
 
 export const kindOf = (path: string): Option.Option<InputKind> => {

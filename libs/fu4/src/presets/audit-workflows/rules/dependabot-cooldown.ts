@@ -13,16 +13,16 @@ import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/f
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
 
-/** @hime5 fu4.dependabot-cooldown.meta Identifier and summary of the audit for Dependabot updates that do not wait long enough before proposing new releases. */
+/** @hime5 fu4.dependabot-cooldown.meta */
 const meta = {
   ident: "dependabot-cooldown",
   desc: "insufficient cooldown in Dependabot updates",
 } as const;
 
-/** @hime5 fu4.dependabot-cooldown.default-days Cooldown days Dependabot applies when an update sets none. */
+/** @hime5 fu4.dependabot-cooldown.default-days */
 const DEFAULT_DAYS = 3;
 
-/** @hime5 fu4.dependabot-cooldown.semver-ecosystems Package ecosystems where Dependabot honors per-semver cooldown settings. */
+/** @hime5 fu4.dependabot-cooldown.semver-ecosystems */
 const SEMVER_ECOSYSTEMS: ReadonlySet<string> = new Set([
   "apm",
   "bun",
@@ -50,7 +50,7 @@ const SEMVER_ECOSYSTEMS: ReadonlySet<string> = new Set([
 
 type SemverKey = readonly [string, (cooldown: Cooldown) => Option.Option<number>];
 
-/** @hime5 fu4.dependabot-cooldown.semver-keys Major, minor and patch cooldown settings, by their names in dependabot.yml. */
+/** @hime5 fu4.dependabot-cooldown.semver-keys */
 const SEMVER_KEYS: readonly SemverKey[] = [
   ["semver-major-days", ({ semverMajorDays }): Option.Option<number> => semverMajorDays],
   ["semver-minor-days", ({ semverMinorDays }): Option.Option<number> => semverMinorDays],
@@ -134,7 +134,7 @@ const draftsOf =
       ),
     );
 
-/** @hime5 fu4.dependabot-cooldown.audit Audit that flags Dependabot updates whose cooldown is shorter than required, so fresh malicious releases are not pulled in at once. */
+/** @hime5 fu4.dependabot-cooldown.audit */
 export const dependabotCooldown: Audit = {
   ...meta,
   dependabot: (dependabot, context) =>

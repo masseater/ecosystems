@@ -16,7 +16,7 @@ import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { patternMatches, targetRef, targetText, usesRef } from "#/presets/audit-workflows/uses.ts";
 import type { RepoRef } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.forbidden-uses.meta Identifier and summary of the audit for actions the configuration denies. */
+/** @hime5 fu4.forbidden-uses.meta */
 const meta = { ident: "forbidden-uses", desc: "forbidden action or repository used" } as const;
 
 const denied = (context: AuditContext, ref: RepoRef): Option.Option<boolean> =>
@@ -56,7 +56,7 @@ const step = (view: StepView, context: AuditContext): Drafts => {
   ];
 };
 
-/** @hime5 fu4.forbidden-uses.audit Audit that flags steps and pre-commit repositories using actions the configured allow or deny list rejects. */
+/** @hime5 fu4.forbidden-uses.audit */
 export const forbiddenUses: Audit = {
   ...meta,
   step,

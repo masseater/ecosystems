@@ -11,10 +11,10 @@ import { ancestors, keywordOf, parentOf, sameNode } from "./node.ts";
 import { hasAllexport } from "./options.ts";
 import { commandWrites, descriptorOf } from "./writes.ts";
 
-/** @hime5 fu4.variables.named-kinds Syntax node kinds whose name field is the target of an assignment. */
+/** @hime5 fu4.variables.named-kinds */
 const NAMED = new Set(["variable_assignment", "subscript"]);
 
-/** @hime5 fu4.variables.flag-offset Length of the leading dash, or count of leading operands, skipped when reading declaration flags and test operands. */
+/** @hime5 fu4.variables.flag-offset */
 const FLAG = 1;
 
 const declarationFlags = (node: SyntaxNode): string =>
@@ -111,16 +111,16 @@ export const checkDeclaration =
     }
   };
 
-/** @hime5 fu4.variables.declaring-builtins Builtins that declare variables and whose own exit status hides that of a command substitution in the value. */
+/** @hime5 fu4.variables.declaring-builtins */
 const DECLARING = new Set(["local", "declare", "export", "readonly", "typeset"]);
 
-/** @hime5 fu4.variables.scoped-builtins Declaration builtins that make a function-local variable unless given the g flag. */
+/** @hime5 fu4.variables.scoped-builtins */
 const SCOPED = new Set(["local", "declare", "typeset"]);
 
-/** @hime5 fu4.variables.substitution-kinds Node kinds that run a command whose exit status a declaration would mask. */
+/** @hime5 fu4.variables.substitution-kinds */
 const SUBSTITUTIONS = new Set(["command_substitution"]);
 
-/** @hime5 fu4.variables.compound-word-kinds Compound word node kinds searched for a nested command substitution. */
+/** @hime5 fu4.variables.compound-word-kinds */
 const WORDS = new Set(["string", "concatenation"]);
 
 const hasSubstitution = (node: SyntaxNode): boolean =>
@@ -179,10 +179,10 @@ export const checkCommandWrites =
     }
   };
 
-/** @hime5 fu4.variables.set-test-operators Test operators that check whether a variable is set, so their operand counts as a use. */
+/** @hime5 fu4.variables.set-test-operators */
 const TESTED = new Set(["-v", "-R"]);
 
-/** @hime5 fu4.variables.subscript-name Leading variable name of a test operand, before any array subscript. */
+/** @hime5 fu4.variables.subscript-name */
 const SUBSCRIPT = /^(?<name>[A-Za-z_]\w*)/u;
 
 export const checkTestUse =

@@ -13,7 +13,7 @@ const taggedError = Schema.TaggedError;
 
 class Found extends taggedError<Found, { readonly brand: unique symbol }>()("Found", {}) {}
 
-/** @hime5 fu4.impostor.compare-concurrency How many branch and tag comparisons run at once when looking for a commit. */
+/** @hime5 fu4.impostor.compare-concurrency */
 const COMPARE_CONCURRENCY = { concurrency: 8 } as const;
 
 const listed =

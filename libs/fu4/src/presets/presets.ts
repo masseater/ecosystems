@@ -38,7 +38,7 @@ const presetOf =
     rules: enabled(name)(rules),
   });
 
-/** @hime5 fu4.presets.all-concerns Every zizmor concern, audited when the preset is not narrowed. */
+/** @hime5 fu4.presets.all-concerns */
 const ALL_CONCERNS = Rec.keys(ZIZMOR_CONCERNS);
 
 export const actionlint = (settings: ActionlintOptions = {}): Fu4Config => ({

@@ -9,7 +9,7 @@ import { lintText } from "#/run-lint.ts";
 import { bach, progressions, styleRules, stylePluginOf } from "./presets/index.ts";
 import type { StyleRules, StyleTable } from "./presets/index.ts";
 
-/** @hime5 fumx.test.presets-style.path Made-up file name the style tests lint their songs under, which appears in every formatted finding. */
+/** @hime5 fumx.test.presets-style.path */
 const PATH = "/song.fumx";
 
 const song = (chords: readonly string[]): string => `song "test"
@@ -37,7 +37,7 @@ const messagesOf = (
     Effect.map(Arr.map((diagnostic) => diagnostic.message)),
   );
 
-/** @hime5 fumx.test.presets-style.oudou Song whose chords run through the IV-V-IIIm-VIm royal road progression and into a Komuro progression, so the progression preset names both. */
+/** @hime5 fumx.test.presets-style.oudou */
 const OUDOU = song([
   "F3 A3 C4",
   "G3 B3 D4",
@@ -48,7 +48,7 @@ const OUDOU = song([
   "C3 E3 G3",
 ]);
 
-/** @hime5 fumx.test.presets-style.marusa Song that plays the Just the Two of Us progression with seventh chords, which the progression preset must recognize. */
+/** @hime5 fumx.test.presets-style.marusa */
 const MARUSA = song(["F3 A3 C4 E4", "E3 G#3 B3 D4", "A3 C4 E4 G4", "D3 F3 A3 C4", "C3 E3 G3"]);
 
 it.effect("progressions names the progressions a song uses", () =>
@@ -66,16 +66,16 @@ it.effect("progressions names the progressions a song uses", () =>
   }),
 );
 
-/** @hime5 fumx.test.presets-style.usual-count Count of the common I to IV move in the test style table, making it ninety percent of moves from I. */
+/** @hime5 fumx.test.presets-style.usual-count */
 const USUAL = 9;
 
-/** @hime5 fumx.test.presets-style.rare-count Count of the uncommon I to V move in the test style table, making it ten percent and so worth a warning. */
+/** @hime5 fumx.test.presets-style.rare-count */
 const RARE = 1;
 
-/** @hime5 fumx.test.presets-style.after-cadence-count Count of the move to IV after a V-I cadence, giving the table a context longer than one chord. */
+/** @hime5 fumx.test.presets-style.after-cadence-count */
 const AFTER_CADENCE = 2;
 
-/** @hime5 fumx.test.presets-style.table Small hand-written style table of chord moves and their counts, so the rare-transition rule can be checked without a real corpus. */
+/** @hime5 fumx.test.presets-style.table */
 const TABLE: StyleTable = {
   name: "test style",
   source: "test",
@@ -92,7 +92,7 @@ const TABLE: StyleTable = {
   ]),
 };
 
-/** @hime5 fumx.test.presets-style.style-config Lint config that runs the rare-transition rule of the test style table with thresholds the test song crosses. */
+/** @hime5 fumx.test.presets-style.style-config */
 const STYLE: LintConfig = {
   plugins: { style: stylePluginOf(TABLE) },
   rules: { "style/rare-transition": ["warn", { share: 0.2, seen: 5 }] },
@@ -122,7 +122,7 @@ it.effect("bach leaves a plain cadence alone", () =>
   }),
 );
 
-/** @hime5 fumx.test.presets-style.rules Style habits to keep, fix and suggest, used to check that each kind of habit is reported as intended. */
+/** @hime5 fumx.test.presets-style.rules */
 const RULES: StyleRules = {
   name: "test style",
   habits: [
@@ -141,7 +141,7 @@ const RULES: StyleRules = {
   ],
 };
 
-/** @hime5 fumx.test.presets-style.habits-config Lint config built from the test habits under a plugin named mine, as a user would write their own style rules. */
+/** @hime5 fumx.test.presets-style.habits-config */
 const HABITS: LintConfig = styleRules({ plugin: "mine", rules: RULES });
 
 it.effect("style rules flag a kept habit the song skips and name the aim", () =>

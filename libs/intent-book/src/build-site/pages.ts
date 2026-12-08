@@ -29,22 +29,22 @@ export interface BookPage {
   readonly book: Book;
 }
 
-/** @hime5 intent-book.pages.source-pattern Matches a skill source written as owner/repo:path, capturing the repository and file. */
+/** @hime5 intent-book.pages.source-pattern */
 const SOURCE = /^(?<repository>[^/:\s]+\/[^:\s]+):(?<file>.+)$/u;
 
-/** @hime5 intent-book.pages.first-sentence Matches the first sentence of a description, ending in a Latin or Japanese full stop. */
+/** @hime5 intent-book.pages.first-sentence */
 const FIRST_SENTENCE = /^.*?[.。](?=\s|$)/u;
 
-/** @hime5 intent-book.pages.behind Step back to the previous skill in reading order. */
+/** @hime5 intent-book.pages.behind */
 const BEHIND = 1;
 
-/** @hime5 intent-book.pages.ahead Step forward to the next skill in reading order. */
+/** @hime5 intent-book.pages.ahead */
 const AHEAD = 1;
 
-/** @hime5 intent-book.pages.crumb-separator Text placed between breadcrumb parts. */
+/** @hime5 intent-book.pages.crumb-separator */
 const CRUMB_SEPARATOR = " › ";
 
-/** @hime5 intent-book.pages.glob Wildcard that marks a source as a pattern, which gets no link. */
+/** @hime5 intent-book.pages.glob */
 const GLOB = "*";
 
 const contentOf = (tree: Root): readonly ElementContent[] =>
@@ -264,7 +264,7 @@ const landingRow =
   (book: Book): Element =>
     rowLink(overviewRoute(base, book), book.name, book.description);
 
-/** @hime5 intent-book.pages.single-book Book count at which the landing page redirects straight to that book. */
+/** @hime5 intent-book.pages.single-book */
 const SINGLE_BOOK = 1;
 
 const redirectTarget = (input: {

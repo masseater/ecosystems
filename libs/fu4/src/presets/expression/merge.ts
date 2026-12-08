@@ -5,7 +5,7 @@ import type { ArrayType, ExprType, ObjectType } from "./types.ts";
 
 export type Merge = (type: ExprType) => (other: ExprType) => ExprType;
 
-/** @hime5 fu4.expression-merge.stringy Scalar kinds that combine with each other into a string, since GitHub Actions coerces them to text. */
+/** @hime5 fu4.expression-merge.stringy */
 const STRINGY: Readonly<Record<string, readonly string[]>> = {
   number: ["string"],
   bool: ["string"],

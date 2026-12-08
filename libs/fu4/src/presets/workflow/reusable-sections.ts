@@ -22,7 +22,7 @@ export type Inputs = Readonly<Record<string, CallInput>>;
 
 export type Secrets = Readonly<Record<string, CallSecret>>;
 
-/** @hime5 fu4.reusable-sections.input-kinds Input types a reusable workflow may declare that the checker can verify; any other type is treated as unchecked. */
+/** @hime5 fu4.reusable-sections.input-kinds */
 const KINDS: Readonly<Record<string, CallInputKind>> = {
   boolean: "boolean",
   number: "number",

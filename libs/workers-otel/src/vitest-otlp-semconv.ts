@@ -32,28 +32,28 @@ class SemconvCheckFailed extends taggedError<
   { readonly brand: unique symbol }
 >()("SemconvCheckFailed", { message: Schema.String }) {}
 
-/** @hime5 workers-otel.vitest-otlp-semconv.advice-key Field of the Weaver live-check report that holds a list of advice. */
+/** @hime5 workers-otel.vitest-otlp-semconv.advice-key */
 const ADVICE_KEY = "all_advice";
 
-/** @hime5 workers-otel.vitest-otlp-semconv.ready-poll-millis Milliseconds between checks of the Weaver log for its listening addresses. */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-poll-millis */
 const READY_POLL_MILLIS = 100;
 
-/** @hime5 workers-otel.vitest-otlp-semconv.ready-timeout-seconds Seconds Weaver has to start listening before the check fails. */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-timeout-seconds */
 const READY_TIMEOUT_SECONDS = 120;
 
-/** @hime5 workers-otel.vitest-otlp-semconv.ready-poll Retry schedule for reading the Weaver addresses from its log. */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-poll */
 const READY_POLL = Schedule.spaced(Duration.millis(READY_POLL_MILLIS));
 
-/** @hime5 workers-otel.vitest-otlp-semconv.ready-timeout Time limit for Weaver to report its addresses. */
+/** @hime5 workers-otel.vitest-otlp-semconv.ready-timeout */
 const READY_TIMEOUT = Duration.seconds(READY_TIMEOUT_SECONDS);
 
-/** @hime5 workers-otel.vitest-otlp-semconv.report-indent Separator that puts each failing finding on its own indented line of the error message. */
+/** @hime5 workers-otel.vitest-otlp-semconv.report-indent */
 const REPORT_INDENT = "\n  ";
 
-/** @hime5 workers-otel.vitest-otlp-semconv.grpc-listener Weaver log line giving the address of its OTLP gRPC receiver. */
+/** @hime5 workers-otel.vitest-otlp-semconv.grpc-listener */
 const GRPC_LISTENER = /OTLP gRPC listener started on (?<address>[\d.]+:\d+)/v;
 
-/** @hime5 workers-otel.vitest-otlp-semconv.admin Weaver log line giving the base URL of its admin endpoints. */
+/** @hime5 workers-otel.vitest-otlp-semconv.admin */
 const ADMIN = /POST to (?<admin>http:\/\/[\d.]+:\d+)\/stop/v;
 
 interface Weaver {
@@ -218,7 +218,7 @@ const judge =
         ),
     });
 
-/** @hime5 workers-otel.vitest-otlp-semconv.runtime Runtime with Node services and a fetch HTTP client that the Vitest global setup runs its effects on. */
+/** @hime5 workers-otel.vitest-otlp-semconv.runtime */
 const runtime = ManagedRuntime.make(Layer.mergeAll(nodeServices, FetchHttpClient.layer));
 
 type Teardown = () => Promise<void>;

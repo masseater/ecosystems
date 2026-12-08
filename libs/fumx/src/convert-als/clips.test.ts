@@ -18,13 +18,13 @@ interface Played {
   readonly midi: number;
 }
 
-/** @hime5 fumx.test.clips.default-velocity Velocity given to a test note that does not set one, matching a typical Live note strike. */
+/** @hime5 fumx.test.clips.default-velocity */
 const DEFAULT_VELOCITY = 100;
 
-/** @hime5 fumx.test.clips.default-release Off velocity written on every test note, the neutral value Live stores when no release is set. */
+/** @hime5 fumx.test.clips.default-release */
 const DEFAULT_RELEASE = 64;
 
-/** @hime5 fumx.test.clips.no-offset Loop start offset used when a test clip does not shift where its loop begins playing. */
+/** @hime5 fumx.test.clips.no-offset */
 const NO_OFFSET = 0;
 
 const flagOf = (value: boolean): "true" | "false" =>

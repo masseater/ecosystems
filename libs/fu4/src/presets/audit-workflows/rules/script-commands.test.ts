@@ -12,15 +12,15 @@ import { installCommands, isAdhocInstall } from "./adhoc-packages.ts";
 import { environmentWrites } from "./github-env.ts";
 import { isPublishCommand, publishCommands } from "./use-trusted-publishing.ts";
 
-/** @hime5 fu4.test.script-commands.services Runtime with Node services that runs the lint which captures the script parser, disposed after the tests. */
+/** @hime5 fu4.test.script-commands.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.script-commands.parsers Script parsers captured from a lint run, so the cases can call the real parser outside a rule. */
+/** @hime5 fu4.test.script-commands.parsers */
 const parsers: ScriptParser[] = [];
 
-/** @hime5 fu4.test.script-commands.capture-rule Throwaway rule that records the script parser its context hands out. */
+/** @hime5 fu4.test.script-commands.capture-rule */
 const capture = defineRule({
   meta: { description: "Captures the script parser" },
   check: (context: RuleContext) => {

@@ -26,19 +26,19 @@ import { UNKNOWN, listOf, scalar, typeName, typeOfRef, typeOfValue } from "./typ
 import type { Type } from "./types.ts";
 import { literalValue } from "./values.ts";
 
-/** @hime5 fumx.check.number-type Type of a plain number, expected by arithmetic builtins and indices. */
+/** @hime5 fumx.check.number-type */
 const NUMBER = scalar("number");
 
-/** @hime5 fumx.check.bool-type Type of a truth value, expected by the not operator. */
+/** @hime5 fumx.check.bool-type */
 const BOOL = scalar("bool");
 
-/** @hime5 fumx.check.push-list-index Position of the list argument passed to push. */
+/** @hime5 fumx.check.push-list-index */
 const ZERO = 0;
 
-/** @hime5 fumx.check.push-item-index Position of the value passed to push, and the fewest arguments range takes. */
+/** @hime5 fumx.check.push-item-index */
 const ONE = 1;
 
-/** @hime5 fumx.check.range-max-args Most arguments range takes. */
+/** @hime5 fumx.check.range-max-args */
 const TWO = 2;
 
 const expectIn: From<Context, From<Expected, void>> = (context) => (expected) => {

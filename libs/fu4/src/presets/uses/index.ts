@@ -3,10 +3,10 @@ import { Option, String as Str } from "effect";
 
 import { quote } from "#/presets/text/index.ts";
 
-/** @hime5 fu4.uses.local Prefix of a uses reference to an action in the same repository relative to the checkout. */
+/** @hime5 fu4.uses.local */
 const LOCAL = "./";
 
-/** @hime5 fu4.uses.self-repository Prefix of a uses reference to the repository of the running workflow, at the commit being run. */
+/** @hime5 fu4.uses.self-repository */
 const SELF_REPOSITORY = "$/";
 
 export const localPath = (spec: string): Option.Option<string> =>

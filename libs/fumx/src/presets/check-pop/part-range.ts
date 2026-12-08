@@ -11,7 +11,7 @@ export type Range = readonly [string, string];
 
 export type Ranges = Readonly<Record<string, Range>>;
 
-/** @hime5 fumx.part-range.default-ranges Playable spans assumed for the melody, countermelody and bass when the options do not override them. */
+/** @hime5 fumx.part-range.default-ranges */
 export const DEFAULT_RANGES: Ranges = {
   melody: ["C3", "C6"],
   countermelody: ["C3", "C6"],
@@ -24,7 +24,7 @@ interface Bounds {
   readonly name: string;
 }
 
-/** @hime5 fumx.part-range.range-length Number of entries a configured span must have: its low and high note. */
+/** @hime5 fumx.part-range.range-length */
 const RANGE_LENGTH = 2;
 
 const isRange = (value: unknown): value is Range =>
@@ -83,7 +83,7 @@ const checkNote =
     }
   };
 
-/** @hime5 fumx.check-pop.part-range Lint rule that flags notes beyond what the singer or instrument of their part can reach. */
+/** @hime5 fumx.check-pop.part-range */
 export const partRange: Rule = defineRule({
   meta: { description: "Each part stays inside the range its singer or instrument can play" },
   check: (context) => {

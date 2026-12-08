@@ -48,8 +48,8 @@ export const traceServerFn = <Result>({
     return traced<Result>(() => Function.constVoid)(next)(span);
   });
 
-/** @hime5 workers-otel.workers-tracing-tanstack-start.request-span TanStack Start request middleware that records a span for each incoming request. */
+/** @hime5 workers-otel.workers-tracing-tanstack-start.request-span */
 export const requestSpan = createMiddleware().server(traceRequest);
 
-/** @hime5 workers-otel.workers-tracing-tanstack-start.server-fn-span TanStack Start function middleware that records a span for each server function call. */
+/** @hime5 workers-otel.workers-tracing-tanstack-start.server-fn-span */
 export const serverFnSpan = createMiddleware({ type: "function" }).server(traceServerFn);

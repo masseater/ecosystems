@@ -28,7 +28,7 @@ const writeManifest = Effect.fn("writeManifest")(function* writeManifest(
   yield* write(root, "package.json", text);
 });
 
-/** @hime5 intent-book.test.read-book.temp-root A scoped temporary folder that each case builds its package in. */
+/** @hime5 intent-book.test.read-book.temp-root */
 const tempRoot = Effect.gen(function* tempRoot() {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.makeTempDirectoryScoped();
@@ -48,7 +48,7 @@ const writeSkills = Effect.fn("writeSkills")(function* writeSkills(root: string)
   yield* write(root, "skills/group/notes.txt", "not a skill");
 });
 
-/** @hime5 intent-book.test.read-book.reads-nested-skills Checks that a package's repository, description, nested skills and references are read. */
+/** @hime5 intent-book.test.read-book.reads-nested-skills */
 const readsNestedSkills = Effect.gen(function* readsNestedSkills() {
   const root = yield* tempRoot;
   yield* writeManifest(root, {
@@ -73,7 +73,7 @@ const readsNestedSkills = Effect.gen(function* readsNestedSkills() {
   expect(references).toStrictEqual(Option.some([{ file: "references/deep.md", text: "# Deep\n" }]));
 }).pipe(Effect.scoped);
 
-/** @hime5 intent-book.test.read-book.reads-shorthand Checks that a github shorthand repository becomes a full GitHub URL. */
+/** @hime5 intent-book.test.read-book.reads-shorthand */
 const readsShorthand = Effect.gen(function* readsShorthand() {
   const root = yield* tempRoot;
   yield* writeManifest(root, { repository: "github:o/r" });
@@ -83,7 +83,7 @@ const readsShorthand = Effect.gen(function* readsShorthand() {
   expect(book.repository).toStrictEqual(Option.some("https://github.com/o/r"));
 }).pipe(Effect.scoped);
 
-/** @hime5 intent-book.test.read-book.fails-without-skills Checks that a package with no skills folder fails with NoSkillsError. */
+/** @hime5 intent-book.test.read-book.fails-without-skills */
 const failsWithoutSkills = Effect.gen(function* failsWithoutSkills() {
   const root = yield* tempRoot;
   yield* writeManifest(root, {});
@@ -92,7 +92,7 @@ const failsWithoutSkills = Effect.gen(function* failsWithoutSkills() {
   expect(failure).toBeInstanceOf(NoSkillsError);
 }).pipe(Effect.scoped);
 
-/** @hime5 intent-book.test.read-book.fails-on-malformed-skill Checks that a SKILL.md without frontmatter fails naming the skill. */
+/** @hime5 intent-book.test.read-book.fails-on-malformed-skill */
 const failsOnMalformedSkill = Effect.gen(function* failsOnMalformedSkill() {
   const root = yield* tempRoot;
   yield* writeManifest(root, {});
@@ -117,7 +117,7 @@ const writeMarkdownSkills = Effect.fn("writeMarkdownSkills")(function* writeMark
   yield* write(root, "skills/_artifacts/skill_spec.md", "# Spec\n");
 });
 
-/** @hime5 intent-book.test.read-book.reads-every-markdown Checks that a skill's references are all its Markdown files except those of nested skills and _artifacts, and that the repository directory is kept. */
+/** @hime5 intent-book.test.read-book.reads-every-markdown */
 const readsEveryMarkdownOfASkill = Effect.gen(function* readsEveryMarkdownOfASkill() {
   const root = yield* tempRoot;
   yield* writeMarkdownSkills(root);
@@ -136,7 +136,7 @@ const readsEveryMarkdownOfASkill = Effect.gen(function* readsEveryMarkdownOfASki
   expect(book.directory).toStrictEqual(Option.some("packages/pkg"));
 }).pipe(Effect.scoped);
 
-/** @hime5 intent-book.test.read-book.manifest A minimal package.json shared by the two fixture packages. */
+/** @hime5 intent-book.test.read-book.manifest */
 const MANIFEST = '{"name":"@scope/pkg","version":"1.0.0"}';
 
 const writeTwoPackages = Effect.fn("writeTwoPackages")(function* writeTwoPackages(root: string) {
@@ -145,7 +145,7 @@ const writeTwoPackages = Effect.fn("writeTwoPackages")(function* writeTwoPackage
   yield* write(root, "without/package.json", MANIFEST);
 });
 
-/** @hime5 intent-book.test.read-book.skips-packages-without-skills Checks that reading several packages skips and reports those without skills. */
+/** @hime5 intent-book.test.read-book.skips-packages-without-skills */
 const skipsPackagesWithoutSkills = Effect.gen(function* skipsPackagesWithoutSkills() {
   const root = yield* tempRoot;
   yield* writeTwoPackages(root);
@@ -156,7 +156,7 @@ const skipsPackagesWithoutSkills = Effect.gen(function* skipsPackagesWithoutSkil
   expect(read.skipped).toStrictEqual([`${root}/without`]);
 }).pipe(Effect.scoped);
 
-/** @hime5 intent-book.test.read-book.fails-when-no-package-ships-skills Checks that reading fails with NoSkillsError when none of the given packages ships skills. */
+/** @hime5 intent-book.test.read-book.fails-when-no-package-ships-skills */
 const failsWhenNoPackageShipsSkills = Effect.gen(function* failsWhenNoPackageShipsSkills() {
   const root = yield* tempRoot;
   yield* writeTwoPackages(root);

@@ -27,12 +27,12 @@ import { computedIndices, consteval, constevalSubexprs } from "#/presets/express
 import type { Evaluation, Origin, Spanned } from "#/presets/expression-tree/index.ts";
 import { subfeatureOf } from "#/presets/subfeature/index.ts";
 
-/** @hime5 fu4.obfuscation.meta Identifier and summary of the audit for hidden or roundabout uses of Actions features. */
+/** @hime5 fu4.obfuscation.meta */
 const meta = { ident: "obfuscation", desc: "obfuscated usage of GitHub Actions features" } as const;
 
 type Annotation = readonly [string, Origin, Persona];
 
-/** @hime5 fu4.obfuscation.template-open Opening of an expression template, whose presence makes a constant string unfit to inline. */
+/** @hime5 fu4.obfuscation.template-open */
 const TEMPLATE_OPEN = "${{";
 
 const replaceable = (evaluation: Evaluation): boolean =>
@@ -129,7 +129,7 @@ const annotate =
     return pipe(draft, persona(level), atRaw(location));
   };
 
-/** @hime5 fu4.obfuscation.audit Audit that flags action paths with dot segments, constant expressions written the long way, computed indices and opaque inputs. */
+/** @hime5 fu4.obfuscation.audit */
 export const obfuscation: Audit = {
   ...meta,
   step,

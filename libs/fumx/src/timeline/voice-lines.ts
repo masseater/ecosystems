@@ -9,13 +9,13 @@ import { endOfSpan } from "./layout.ts";
 import type { Span } from "./layout.ts";
 import type { Plan, PlannedPart } from "./plan.ts";
 
-/** @hime5 fumx.voice-lines.full-velocity Maximum MIDI velocity, at which no vel attribute is written. */
+/** @hime5 fumx.voice-lines.full-velocity */
 const FULL = 127;
 
-/** @hime5 fumx.voice-lines.default-release Release velocity assumed when a note gives none, so the off attribute is written only when it differs. */
+/** @hime5 fumx.voice-lines.default-release */
 const DEFAULT_RELEASE = 64;
 
-/** @hime5 fumx.voice-lines.single-pitch Count of pitches written bare, without chord brackets. */
+/** @hime5 fumx.voice-lines.single-pitch */
 const SINGLE = 1;
 
 interface Segment {

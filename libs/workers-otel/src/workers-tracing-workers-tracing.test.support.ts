@@ -12,22 +12,22 @@ import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
 const require = createRequire(import.meta.url);
 
-/** @hime5 workers-otel.test.workers-tracing.fixture Path of the fixture Worker that the tracing tests bundle. */
+/** @hime5 workers-otel.test.workers-tracing.fixture */
 const FIXTURE = require.resolve("./workers-tracing-fixture.test.support.ts");
 
-/** @hime5 workers-otel.test.workers-tracing.fixture-handler Entry module re-exporting the bundled fixture as the Worker's default handler. */
+/** @hime5 workers-otel.test.workers-tracing.fixture-handler */
 const FIXTURE_HANDLER = `export { worker as default } from "./fixture.mjs";`;
 
-/** @hime5 workers-otel.test.workers-tracing.temporary-redirect HTTP status the fixture answers with for a redirect route. */
+/** @hime5 workers-otel.test.workers-tracing.temporary-redirect */
 export const TEMPORARY_REDIRECT = 307;
 
-/** @hime5 workers-otel.test.workers-tracing.not-found HTTP status the fixture answers with for an unknown route. */
+/** @hime5 workers-otel.test.workers-tracing.not-found */
 export const NOT_FOUND = 404;
 
-/** @hime5 workers-otel.test.workers-tracing.worker-conditions Export conditions used to resolve packages as workerd would. */
+/** @hime5 workers-otel.test.workers-tracing.worker-conditions */
 const WORKER_CONDITIONS = ["workerd", "worker", "browser", "import", "default"];
 
-/** @hime5 workers-otel.test.workers-tracing.bundle Builds the fixture Worker into one ES module for Miniflare. */
+/** @hime5 workers-otel.test.workers-tracing.bundle */
 const bundle = Effect.promise(() =>
   build({
     configFile: false,
@@ -58,7 +58,7 @@ const bundle = Effect.promise(() =>
   Effect.flatMap(Effect.fromOption),
 );
 
-/** @hime5 workers-otel.test.workers-tracing.with-miniflare Scoped Miniflare running the fixture Worker with a KV namespace and a tail Worker forwarding its telemetry. */
+/** @hime5 workers-otel.test.workers-tracing.with-miniflare */
 export const withMiniflare = Effect.acquireRelease(
   Effect.all([bundle, tailWorker({ serviceName: "app" })], { concurrency: 1 }).pipe(
     Effect.map(

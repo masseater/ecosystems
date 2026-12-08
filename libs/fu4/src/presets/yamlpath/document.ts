@@ -6,13 +6,13 @@ import { lineStartsOf } from "#/source/index.ts";
 
 import { isAnchor, isComment, isContainer, isContent, namedWhere, parentOf } from "./nodes.ts";
 
-/** @hime5 fu4.yamlpath-document.none Row and offset used when no earlier line start is found. */
+/** @hime5 fu4.yamlpath-document.none */
 const NONE = 0;
 
-/** @hime5 fu4.yamlpath-document.name-start Offset past the ampersand that starts an anchor, where its name begins. */
+/** @hime5 fu4.yamlpath-document.name-start */
 const NAME_START = 1;
 
-/** @hime5 fu4.yamlpath-document.utf8-encoder Turns text into UTF-8 so columns count bytes, as the original tool reports them. */
+/** @hime5 fu4.yamlpath-document.utf8-encoder */
 const encoder = new TextEncoder();
 
 export interface Anchor {
@@ -54,7 +54,7 @@ const topOf = (root: SyntaxNode): Result.Result<SyntaxNode, string> =>
 
 const hasError = anyWithin((node) => node.isError || node.isMissing);
 
-/** @hime5 fu4.yamlpath-document.cache Keeps each source's built document so repeated queries parse it once. */
+/** @hime5 fu4.yamlpath-document.cache */
 const cache = new WeakMap<Source, Result.Result<Document, string>>();
 
 const build = (source: Source): Result.Result<Document, string> => {

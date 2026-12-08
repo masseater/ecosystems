@@ -17,13 +17,13 @@ import type { From, Problem } from "./problem.ts";
 
 export type Mixable = Bus | TrackNode;
 
-/** @hime5 fumx.mixer.unity-gain Volume in decibels when a channel leaves it unset, so the signal passes unchanged. */
+/** @hime5 fumx.mixer.unity-gain */
 const UNITY = 0;
 
-/** @hime5 fumx.mixer.center-pan Pan position when a channel leaves it unset. */
+/** @hime5 fumx.mixer.center-pan */
 const CENTER = 0;
 
-/** @hime5 fumx.mixer.unit-of Unit each built-in mixer parameter must be written in when it is automated. */
+/** @hime5 fumx.mixer.unit-of */
 const UNIT_OF: Readonly<Record<string, string>> = { volume: "dB", pan: "%" };
 
 export const mixerOf: From<Mixable, Mixer> = (node) => ({

@@ -10,7 +10,7 @@ export interface Fields {
   readonly entries: ReadonlyMap<string, YamlNode>;
 }
 
-/** @hime5 fu4.decode.numeric-tags YAML tags of scalars that hold numbers. */
+/** @hime5 fu4.decode.numeric-tags */
 const NUMERIC = new Set(["!!int", "!!float"]);
 
 export const isString = (node: YamlNode): boolean => node.kind === "scalar" && node.tag === "!!str";

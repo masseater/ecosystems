@@ -15,7 +15,7 @@ import { LintError } from "#/errors.ts";
 import { readSong } from "#/index.ts";
 import type { SourceIssue } from "#/index.ts";
 
-/** @hime5 fumx.run-lint.parse-rule Rule name reported for a song that cannot be read, so syntax errors show up like any other finding. */
+/** @hime5 fumx.run-lint.parse-rule */
 const PARSE_RULE = "fumx/parse";
 
 export interface LintInput {

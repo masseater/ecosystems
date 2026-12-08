@@ -38,7 +38,7 @@ const floatText = (raw: string): string => {
   return String(value);
 };
 
-/** @hime5 fu4.job-decode.text-by-tag How matrix scalars of each YAML core tag are rendered as text, matching how GitHub Actions expands them. */
+/** @hime5 fu4.job-decode.text-by-tag */
 const TEXT_BY_TAG: Readonly<Record<string, (raw: string) => string>> = {
   "!!int": (raw) => String(Number(raw)),
   "!!float": floatText,
@@ -82,7 +82,7 @@ const matrixRow: Decoder<MatrixRow> = (node) =>
     ),
   );
 
-/** @hime5 fu4.job-decode.reserved-matrix-keys Matrix keys that add or remove combinations rather than define a dimension. */
+/** @hime5 fu4.job-decode.reserved-matrix-keys */
 const RESERVED = new Set(["include", "exclude"]);
 
 const dimensionValues = loe(sequence(anyValue));
@@ -123,7 +123,7 @@ const matrix: Decoder<Matrix> = struct((fields) =>
   }),
 );
 
-/** @hime5 fu4.job-decode.unsigned-minimum Smallest value max-parallel accepts, since it must be an unsigned integer. */
+/** @hime5 fu4.job-decode.unsigned-minimum */
 const MINIMUM = 0;
 
 const unsigned: Decoder<number> = (node) =>

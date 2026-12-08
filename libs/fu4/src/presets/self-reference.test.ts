@@ -14,19 +14,19 @@ import { lintText } from "#/lint-text.test.support.ts";
 
 import { actionlint } from "./presets.ts";
 
-/** @hime5 fu4.test.self-reference.services Runtime with Node services that the tests run their effects on. */
+/** @hime5 fu4.test.self-reference.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.self-reference.both-uses Number of findings expected when both the action and the reusable workflow reference carry a ref. */
+/** @hime5 fu4.test.self-reference.both-uses */
 const BOTH_USES = 2;
 
-/** @hime5 fu4.test.self-reference.action Composite action the fixture repository holds, so a self reference to it resolves. */
+/** @hime5 fu4.test.self-reference.action */
 const ACTION =
   "name: install\ndescription: install\nruns:\n  using: composite\n  steps:\n    - run: echo hi\n      shell: bash\n";
 
-/** @hime5 fu4.test.self-reference.called Reusable workflow the fixture repository holds, so a self reference to it resolves. */
+/** @hime5 fu4.test.self-reference.called */
 const CALLED =
   "on:\n  workflow_call:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo hi\n";
 

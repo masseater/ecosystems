@@ -4,24 +4,24 @@ import { Effect, Exit, Option, Schema } from "effect";
 import type { HandWrittenCopies, StaleRust, UnsupportedSchema, RustFile } from "./effect2rs.ts";
 import { checkRust, effect2rs } from "./effect2rs.ts";
 
-/** @hime5 node-repo.test.effect2rs-check-rust.header Generated-file header the Rust output starts with. */
+/** @hime5 node-repo.test.effect2rs-check-rust.header */
 const HEADER = "// @generated";
 
-/** @hime5 node-repo.test.effect2rs-check-rust.path Path of the generated Rust file being checked. */
+/** @hime5 node-repo.test.effect2rs-check-rust.path */
 const PATH = "src/protocol.rs";
 
-/** @hime5 node-repo.test.effect2rs-check-rust.model-line Line where the hand-written model file declares a copy of the generated struct. */
+/** @hime5 node-repo.test.effect2rs-check-rust.model-line */
 const MODEL_LINE = 3;
 
-/** @hime5 node-repo.test.effect2rs-check-rust.first-line Line of the hand-written copy of the generated constant in the state file. */
+/** @hime5 node-repo.test.effect2rs-check-rust.first-line */
 const FIRST_LINE = 1;
 
-/** @hime5 node-repo.test.effect2rs-check-rust.second-line Line of the hand-written copy of the generated enum in the state file. */
+/** @hime5 node-repo.test.effect2rs-check-rust.second-line */
 const SECOND_LINE = 2;
 
 const Note = Schema.Struct({ text: Schema.String }).annotate({ identifier: "Note" });
 
-/** @hime5 node-repo.test.effect2rs-check-rust.input Generator input with a constant and a struct for the stale and copy checks. */
+/** @hime5 node-repo.test.effect2rs-check-rust.input */
 const input = { header: HEADER, definitions: { NOTE_ORIGIN: "https://example.test", Note } };
 
 const check = (

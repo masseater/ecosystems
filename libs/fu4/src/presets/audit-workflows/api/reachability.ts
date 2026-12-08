@@ -2,7 +2,7 @@ import { Array as Arr, Effect, String as Str, pipe } from "effect";
 
 import type { Reachability } from "#/presets/audit-workflows/github.ts";
 
-/** @hime5 fu4.reachability.cache-file Path under the project of the cache that remembers commits already found reachable from their repository. */
+/** @hime5 fu4.reachability.cache-file */
 export const REACHABLE_FILE = [
   "node_modules",
   ".cache",

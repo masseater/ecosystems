@@ -15,21 +15,21 @@ import { Argument, Command } from "effect/cli";
 
 import { updaterFeed, updaterKey } from "#/publish-updates/index.ts";
 
-/** @hime5 desktop-shell.desktop-release-cli.assets Directory the release assets are collected into for upload. */
+/** @hime5 desktop-shell.desktop-release-cli.assets */
 const ASSETS = "release-assets";
 
-/** @hime5 desktop-shell.desktop-release-cli.at-least-one Minimum number of bundle kinds the collect command takes. */
+/** @hime5 desktop-shell.desktop-release-cli.at-least-one */
 const AT_LEAST_ONE = 1;
 
-/** @hime5 desktop-shell.desktop-release-cli.separator Character after which a Tauri bundle file name carries its version and platform, kept when the file is renamed. */
+/** @hime5 desktop-shell.desktop-release-cli.separator */
 const SEPARATOR = "_";
 
-/** @hime5 desktop-shell.desktop-release-cli.signature Extension of the updater signature file Tauri writes beside each bundle. */
+/** @hime5 desktop-shell.desktop-release-cli.signature */
 const SIGNATURE = ".sig";
 
 const Manifest = Schema.Struct({ name: Schema.String });
 
-/** @hime5 desktop-shell.desktop-release-cli.extensions File extension of each Tauri bundle kind that ships as a single file. */
+/** @hime5 desktop-shell.desktop-release-cli.extensions */
 const EXTENSIONS: Readonly<Record<string, string>> = {
   appimage: ".AppImage",
   deb: ".deb",
@@ -98,7 +98,7 @@ const collectKind = Effect.fn("collect.kind")(function* collectKind(
   );
 });
 
-/** @hime5 desktop-shell.desktop-release-cli.bundle-collect-command Subcommand that gathers the built bundles of the given kinds from the Rust target directory into the release assets. */
+/** @hime5 desktop-shell.desktop-release-cli.bundle-collect-command */
 const bundleCollectCommand = Command.make(
   "bundle-collect",
   { kinds: Argument.String("kind").pipe(Argument.atLeast(AT_LEAST_ONE)) },
@@ -115,7 +115,7 @@ const bundleCollectCommand = Command.make(
     }),
 );
 
-/** @hime5 desktop-shell.desktop-release-cli.release Release CLI of a desktop app, grouping bundle collection with the updater feed and key commands. */
+/** @hime5 desktop-shell.desktop-release-cli.release */
 const release = Command.make("desktop-release").pipe(
   Command.withSubcommands([
     bundleCollectCommand,

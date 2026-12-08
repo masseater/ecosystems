@@ -118,7 +118,7 @@ interface Context {
   readonly scope: InstrumentationScope;
 }
 
-/** @hime5 workers-otel.otlp-schema.metric-type-by-name OTLP metric data kinds keyed by themselves, so an encoder names the kind it writes rather than spelling it. */
+/** @hime5 workers-otel.otlp-schema.metric-type-by-name */
 export const METRIC_TYPE = {
   sum: "sum",
   gauge: "gauge",
@@ -127,7 +127,7 @@ export const METRIC_TYPE = {
   summary: "summary",
 } as const;
 
-/** @hime5 workers-otel.otlp-schema.metric-types OTLP metric kinds, checked in order to find which one a metric holds its data under. */
+/** @hime5 workers-otel.otlp-schema.metric-types */
 export const METRIC_TYPES = [
   METRIC_TYPE.sum,
   METRIC_TYPE.gauge,

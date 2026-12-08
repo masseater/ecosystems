@@ -7,13 +7,13 @@ import { BarRangeSchema, KeySpanSchema, keyIn } from "./keys.ts";
 import type { BarRange } from "./keys.ts";
 import { repeatsOf } from "./repeats.ts";
 
-/** @hime5 fumx.analysis.first One-based number of the opening bar, also used to turn zero-based phrase numbers into bar numbers. */
+/** @hime5 fumx.analysis.first */
 const FIRST = 1;
 
-/** @hime5 fumx.analysis.none Bar count of an empty song, which has nothing to analyze. */
+/** @hime5 fumx.analysis.none */
 const NONE = 0;
 
-/** @hime5 fumx.analysis.phrase-bars Bars in a phrase when a song is split into phrases for key detection. */
+/** @hime5 fumx.analysis.phrase-bars */
 const PHRASE_BARS = 4;
 
 export const AnalysisSchema = Schema.Struct({

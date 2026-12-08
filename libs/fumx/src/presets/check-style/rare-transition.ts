@@ -10,22 +10,22 @@ import type { Context, StyleTable } from "#/presets/style-table.ts";
 import { reporterOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/** @hime5 fumx.rare-transition.default-share Fraction of a context's continuations below which a chord change counts as rare when the rule has no share option. */
+/** @hime5 fumx.rare-transition.default-share */
 const DEFAULT_SHARE = 0.03;
 
-/** @hime5 fumx.rare-transition.default-seen Fewest times a preceding progression must appear in the style table before it is trusted to judge what follows, when no seen option is given. */
+/** @hime5 fumx.rare-transition.default-seen */
 const DEFAULT_SEEN = 8;
 
-/** @hime5 fumx.rare-transition.percent Multiplier turning a ratio into the whole percentage shown in findings. */
+/** @hime5 fumx.rare-transition.percent */
 const PERCENT = 100;
 
-/** @hime5 fumx.rare-transition.suggestions How many of the style's most common next chords a finding lists as alternatives. */
+/** @hime5 fumx.rare-transition.suggestions */
 const SUGGESTIONS = 3;
 
-/** @hime5 fumx.rare-transition.first Steps skipped at the start of a progression, since the opening chord has nothing before it to judge against. */
+/** @hime5 fumx.rare-transition.first */
 const FIRST = 1;
 
-/** @hime5 fumx.rare-transition.never Count used for a chord the style table never saw after the context. */
+/** @hime5 fumx.rare-transition.never */
 const NEVER = 0;
 
 const minShare = numberOption({ key: "share", fallback: DEFAULT_SHARE });

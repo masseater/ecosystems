@@ -13,10 +13,10 @@ import {
   valueOf,
 } from "#/otlp.ts";
 
-/** @hime5 workers-otel.otlp-logs.error-severity Lowest OTLP severity number in the ERROR range, from which a received log is printed as an error. */
+/** @hime5 workers-otel.otlp-logs.error-severity */
 const ERROR_SEVERITY = 17;
 
-/** @hime5 workers-otel.otlp-logs.warn-severity Lowest OTLP severity number in the WARN range, from which a received log is printed as a warning. */
+/** @hime5 workers-otel.otlp-logs.warn-severity */
 const WARN_SEVERITY = 13;
 
 const LogRecord = Schema.Struct({

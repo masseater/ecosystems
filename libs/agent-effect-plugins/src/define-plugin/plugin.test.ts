@@ -6,15 +6,15 @@ import { defineHook } from "#/claude/index.ts";
 import type { PluginFile } from "./plugin-file.ts";
 import { definePlugin, moduleFiles, pluginFiles } from "./plugin.ts";
 
-/** @hime5 agent-effect-plugins.test.plugin.root URL of the fixture plugin's directory that hook entries sit under. */
+/** @hime5 agent-effect-plugins.test.plugin.root */
 const ROOT = "file:///repo/plugins/guard/";
 
-/** @hime5 agent-effect-plugins.test.plugin.plugin-root Placeholder Claude Code expands to the installed plugin's directory in hook commands. */
+/** @hime5 agent-effect-plugins.test.plugin.plugin-root */
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
 
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 agent-effect-plugins.test.plugin.guard Fixture hook on tool use events with a tool list, a matcher and a timeout. */
+/** @hime5 agent-effect-plugins.test.plugin.guard */
 const guard = defineHook({
   entry: `${ROOT}hooks/guard.ts`,
   on: { PreToolUse: { tools: ["Bash", "mcp__x__a.b"] }, PostToolUse: { matcher: "^Read$" } },
@@ -22,7 +22,7 @@ const guard = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.telemetry Fixture Stop hook with its own timeout and a Node flag. */
+/** @hime5 agent-effect-plugins.test.plugin.telemetry */
 const telemetry = defineHook({
   entry: `${ROOT}hooks/telemetry.ts`,
   on: { Stop: { timeout: 20 } },
@@ -30,7 +30,7 @@ const telemetry = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.guard-command Expected hooks.json command entry that runs the guard hook with Node. */
+/** @hime5 agent-effect-plugins.test.plugin.guard-command */
 const guardCommand = {
   type: "command",
   command: "node",
@@ -43,7 +43,7 @@ const contentsOf = (
 ): Effect.Effect<readonly unknown[], Schema.SchemaError> =>
   Effect.forEach(files, ({ text }) => decodeJson(text), { concurrency: 1 });
 
-/** @hime5 agent-effect-plugins.test.plugin.writes-both-files Checks that a plugin with hooks gets manifests and hooks files for both agents with matchers and commands. */
+/** @hime5 agent-effect-plugins.test.plugin.writes-both-files */
 const writesBothFiles = Effect.gen(function* writesBothFiles() {
   const plugin = definePlugin({
     entry: `${ROOT}plugin.ts`,
@@ -85,7 +85,7 @@ const writesBothFiles = Effect.gen(function* writesBothFiles() {
   });
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.names-another-hooks-file Checks that a custom hooks file path is written and named in the manifest. */
+/** @hime5 agent-effect-plugins.test.plugin.names-another-hooks-file */
 const namesAnotherHooksFile = Effect.gen(function* namesAnotherHooksFile() {
   const plugin = definePlugin({
     entry: `${ROOT}plugin.ts`,
@@ -104,7 +104,7 @@ const namesAnotherHooksFile = Effect.gen(function* namesAnotherHooksFile() {
   ).toContain("related/hooks.json");
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.writes-only-the-manifest-without-hooks Checks that a plugin with no hooks gets only its manifests. */
+/** @hime5 agent-effect-plugins.test.plugin.writes-only-the-manifest-without-hooks */
 const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheManifest() {
   const files = yield* pluginFiles(definePlugin({ entry: `${ROOT}plugin.ts` }), { name: "guard" });
 
@@ -116,7 +116,7 @@ const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheMani
   ).toStrictEqual([".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]);
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.writes-the-version-it-is-given Checks that a version among the package fields reaches both manifests. */
+/** @hime5 agent-effect-plugins.test.plugin.writes-the-version-it-is-given */
 const writesTheVersionItIsGiven = Effect.gen(function* writesTheVersionItIsGiven() {
   const files = yield* pluginFiles(definePlugin({ entry: `${ROOT}plugin.ts` }), {
     name: "guard",
@@ -128,7 +128,7 @@ const writesTheVersionItIsGiven = Effect.gen(function* writesTheVersionItIsGiven
   expect(antigravity).toMatchObject({ name: "guard", version: "1.2.0" });
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.refuses-a-hook-outside-the-plugin Checks that a hook whose entry lies outside the plugin directory fails generation. */
+/** @hime5 agent-effect-plugins.test.plugin.refuses-a-hook-outside-the-plugin */
 const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() {
   const plugin = definePlugin({ entry: "file:///repo/plugins/other/plugin.ts", hooks: [guard] });
   const exit = yield* Effect.exit(pluginFiles(plugin, { name: "other" }));
@@ -136,7 +136,7 @@ const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() 
   expect(Exit.isFailure(exit)).toBe(true);
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.reads-a-loaded-module Checks that files made from a module's plugin export equal those made from the plugin itself. */
+/** @hime5 agent-effect-plugins.test.plugin.reads-a-loaded-module */
 const readsALoadedModule = Effect.gen(function* readsALoadedModule() {
   const plugin = definePlugin({ entry: `${ROOT}plugin.ts`, hooks: [telemetry] });
   const fromModule = yield* moduleFiles({ plugin, other: 1 }, { name: "guard" });
@@ -145,7 +145,7 @@ const readsALoadedModule = Effect.gen(function* readsALoadedModule() {
   expect(fromModule).toStrictEqual(fromPlugin);
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.session-start Fixture SessionStart hook with a long timeout and a Node flag. */
+/** @hime5 agent-effect-plugins.test.plugin.session-start */
 const sessionStart = defineHook({
   entry: `${ROOT}hooks/session-start.ts`,
   on: { SessionStart: {} },
@@ -154,13 +154,13 @@ const sessionStart = defineHook({
   run: () => Effect.succeed({}),
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.installer Path of the dependency installer script that hook commands go through. */
+/** @hime5 agent-effect-plugins.test.plugin.installer */
 const INSTALLER = `${PLUGIN_ROOT}/hooks/install-deps.sh`;
 
-/** @hime5 agent-effect-plugins.test.plugin.json-files Count of leading generated files that are JSON and can be parsed. */
+/** @hime5 agent-effect-plugins.test.plugin.json-files */
 const JSON_FILES = 2;
 
-/** @hime5 agent-effect-plugins.test.plugin.installed-guard Expected command entry that runs the guard hook through the installer. */
+/** @hime5 agent-effect-plugins.test.plugin.installed-guard */
 const installedGuard = {
   type: "command",
   command: "sh",
@@ -168,7 +168,7 @@ const installedGuard = {
   timeout: 10,
 };
 
-/** @hime5 agent-effect-plugins.test.plugin.starts-the-session-hook-through-the-installer Checks that with dependency installation on, the session start hook runs through the installer with its Node flags. */
+/** @hime5 agent-effect-plugins.test.plugin.starts-the-session-hook-through-the-installer */
 const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThroughInstaller() {
   const plugin = definePlugin({
     entry: `${ROOT}plugin.ts`,
@@ -202,7 +202,7 @@ const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThrou
   });
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.adds-an-installer-without-a-session-hook Checks that every hook runs through the installer and a bare installer session hook is added when none exists. */
+/** @hime5 agent-effect-plugins.test.plugin.adds-an-installer-without-a-session-hook */
 const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller() {
   const plugin = definePlugin({
     entry: `${ROOT}plugin.ts`,
@@ -223,7 +223,7 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
   });
 });
 
-/** @hime5 agent-effect-plugins.test.plugin.refuses-a-module-without-a-plugin Checks that a module with no plugin export fails. */
+/** @hime5 agent-effect-plugins.test.plugin.refuses-a-module-without-a-plugin */
 const refusesAModuleWithoutAPlugin = Effect.gen(function* refusesAModuleWithoutAPlugin() {
   const exit = yield* Effect.exit(moduleFiles({ other: {} }, { name: "guard" }));
 

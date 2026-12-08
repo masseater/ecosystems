@@ -16,7 +16,7 @@ const answersBelowServerError = (error: unknown): boolean =>
   Predicate.isNumber(error.status) &&
   !isServerError(error.status);
 
-/** @hime5 workers-otel.workers-tracing-elysia.route-names Elysia plugin that renames the active span to the matched route and marks it failed on server errors. */
+/** @hime5 workers-otel.workers-tracing-elysia.route-names */
 const routeNames = new PlainElysia({
   name: "@r_masseater/workers-otel/workers-tracing/app/elysia",
 })

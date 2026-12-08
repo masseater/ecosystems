@@ -40,7 +40,7 @@ const scanOnly: Execute = (analysis, flow, node) => {
   return flow;
 };
 
-/** @hime5 fu4.shell-flow.handlers Dispatch table from syntax node type to the data flow step that interprets it. */
+/** @hime5 fu4.shell-flow.handlers */
 const HANDLERS: ReadonlyMap<string, Execute> = new Map<string, Execute>([
   ["comment", (_analysis, flow): Option.Option<Scope> => flow],
   ["program", sequence],

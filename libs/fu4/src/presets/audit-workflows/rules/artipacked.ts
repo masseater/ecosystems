@@ -20,7 +20,7 @@ import { resolving } from "./artipacked-online.ts";
 import { checkoutOf, isVulnerableUpload } from "./artipacked-steps.ts";
 import type { Checkout } from "./artipacked-steps.ts";
 
-/** @hime5 fu4.artipacked.meta Identifier and summary of the audit for checkout credentials persisted where an artifact upload can leak them. */
+/** @hime5 fu4.artipacked.meta */
 const meta = {
   ident: "artipacked",
   desc: "credential persistence through GitHub Actions artifacts",
@@ -98,7 +98,7 @@ const process = (steps: readonly StepView[], context: AuditContext): Produced =>
   });
 };
 
-/** @hime5 fu4.artipacked.audit Audit that flags checkouts persisting git credentials that a later artifact upload could publish. */
+/** @hime5 fu4.artipacked.audit */
 export const artipacked: Audit = {
   ...meta,
   action: (action, context) =>

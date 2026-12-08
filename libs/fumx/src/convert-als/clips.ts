@@ -4,7 +4,7 @@ import type { From } from "#/from.ts";
 
 import type { AlsClip } from "./live-set.ts";
 
-/** @hime5 fumx.clips.none Zero, used both as a loop length that means no loop and as an off velocity Live writes when none was set. */
+/** @hime5 fumx.clips.none */
 const NONE = 0;
 
 export interface PlayedNote {
@@ -29,7 +29,7 @@ interface SourceNote {
   readonly release: number;
 }
 
-/** @hime5 fumx.clips.default-release Release velocity given to a note whose off velocity is missing or zero, Live's neutral note-off value. */
+/** @hime5 fumx.clips.default-release */
 const DEFAULT_RELEASE = 64;
 
 const modulo = (value: number, size: number): number => ((value % size) + size) % size;

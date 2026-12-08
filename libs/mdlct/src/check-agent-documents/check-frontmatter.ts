@@ -18,11 +18,11 @@ const decodeDocument = Schema.decodeUnknownResult(DocumentFrontmatterSchema, {
 
 const formatIssue = SchemaIssue.makeFormatterDefault();
 
-/** @hime5 mdlct.check-frontmatter.no-frontmatter Message for a SKILL.md that does not open with frontmatter. */
+/** @hime5 mdlct.check-frontmatter.no-frontmatter */
 const NO_FRONTMATTER =
   "SKILL.md must start with frontmatter, valid YAML that holds name and description.";
 
-/** @hime5 mdlct.check-frontmatter.allowed Message listing the keys SKILL.md frontmatter may hold. */
+/** @hime5 mdlct.check-frontmatter.allowed */
 const ALLOWED =
   "Only name, description and the Claude Code fields disable-model-invocation, argument-hint and allowed-tools are allowed.";
 
@@ -60,19 +60,19 @@ export const checkFrontmatter = (context: RuleContext, directory: string): reado
     onSome: (value) => decodedFindings(directory, value),
   });
 
-/** @hime5 mdlct.check-frontmatter.use-case-allowed Message listing the keys a use case's frontmatter may hold. */
+/** @hime5 mdlct.check-frontmatter.use-case-allowed */
 const USE_CASE_ALLOWED =
   "The frontmatter of a use case, and of a reference in a package that is not published, holds description, and metadata.keywords when the document has search words.";
 
-/** @hime5 mdlct.check-frontmatter.no-use-case-frontmatter Message for a use case, or a reference of an unpublished package, that does not open with frontmatter. */
+/** @hime5 mdlct.check-frontmatter.no-use-case-frontmatter */
 const NO_USE_CASE_FRONTMATTER =
   "A use case, and a reference in a package that is not published, must start with frontmatter, valid YAML that holds description.";
 
-/** @hime5 mdlct.check-frontmatter.reference-frontmatter Message for a reference file of a published package that has frontmatter, which TanStack Intent forbids. */
+/** @hime5 mdlct.check-frontmatter.reference-frontmatter */
 const REFERENCE_FRONTMATTER =
   "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
 
-/** @hime5 mdlct.check-frontmatter.reference Path of a file under a skill's references folder. */
+/** @hime5 mdlct.check-frontmatter.reference */
 const REFERENCE = /(?:^|\/)skills\/[^/]+\/references\//u;
 
 const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>

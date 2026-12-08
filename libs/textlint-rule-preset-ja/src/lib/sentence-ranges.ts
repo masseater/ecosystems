@@ -1,7 +1,7 @@
 import { Array as Arr, pipe } from "effect";
 import { SentenceSplitterSyntax, split } from "sentence-splitter";
 
-/** @hime5 textlint-rule-preset-ja.sentence-ranges.separators Characters that end a Japanese sentence. */
+/** @hime5 textlint-rule-preset-ja.sentence-ranges.separators */
 const SEPARATORS = ["。", "．", "！", "？"];
 
 export type Range = readonly [number, number];

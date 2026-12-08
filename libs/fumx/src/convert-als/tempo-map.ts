@@ -12,7 +12,7 @@ import type {
   Parameter,
 } from "./live-set.ts";
 
-/** @hime5 fumx.tempo-map.song-start Beat at which the arrangement begins; anything automated before it is clamped to the start. */
+/** @hime5 fumx.tempo-map.song-start */
 export const SONG_START = 0;
 
 export interface Point {
@@ -100,10 +100,10 @@ export const envelopeOf =
     );
   };
 
-/** @hime5 fumx.tempo-map.single-event Count of a lone automation event, which Live writes even when nothing is automated, so the manual value is used instead. */
+/** @hime5 fumx.tempo-map.single-event */
 const SINGLE = 1;
 
-/** @hime5 fumx.tempo-map.next-offset Offset from a breakpoint to the one following it, used to pair each tempo point with where its ramp ends. */
+/** @hime5 fumx.tempo-map.next-offset */
 const NEXT = 1;
 
 interface Automation {

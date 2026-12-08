@@ -10,7 +10,7 @@ import { annotated, primary, withinText, withKeys } from "#/presets/audit-workfl
 import { isRepositoryBody } from "#/presets/audit-workflows/step.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 
-/** @hime5 fu4.unpinned-tools.meta Identifier and summary of the audit that flags setup actions installing an external tool at a floating version. */
+/** @hime5 fu4.unpinned-tools.meta */
 const meta = {
   ident: "unpinned-tools",
   desc: "action installs an unpinned external tool",
@@ -18,7 +18,7 @@ const meta = {
 
 const USES = withKeys("uses");
 
-/** @hime5 fu4.unpinned-tools.coordinates Setup actions and the version inputs whose latest or wildcard value, or absence, installs an unpinned tool. */
+/** @hime5 fu4.unpinned-tools.coordinates */
 const COORDINATES = [
   ...Arr.map(["aquasecurity/setup-trivy", "1password/load-secrets-action"], (pattern) =>
     configurable(pattern)(field("opt-in")("version")({ type: "exact", items: ["latest"] })(true)),
@@ -93,5 +93,5 @@ const step = (view: StepView): Drafts => {
   );
 };
 
-/** @hime5 fu4.unpinned-tools.audit Audit reporting setup actions that install external tools without a pinned version. */
+/** @hime5 fu4.unpinned-tools.audit */
 export const unpinnedTools: Audit = { ...meta, step, compositeStep: step };

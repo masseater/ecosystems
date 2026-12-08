@@ -14,10 +14,10 @@ const SearchEntry = Schema.Struct({
 
 export type SearchEntryData = typeof SearchEntry.Type;
 
-/** @hime5 intent-book.search-index.search-text-start Offset where the indexed text of a page begins. */
+/** @hime5 intent-book.search-index.search-text-start */
 const SEARCH_TEXT_START = 0;
 
-/** @hime5 intent-book.search-index.search-text-limit Maximum characters of a page kept in the search index, so the index stays small. */
+/** @hime5 intent-book.search-index.search-text-limit */
 const SEARCH_TEXT_LIMIT = 6000;
 
 const encodeEntries = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(SearchEntry)));

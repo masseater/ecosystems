@@ -2,19 +2,19 @@ import { Array as Arr, Option } from "effect";
 
 import { codePoints } from "#/presets/text/index.ts";
 
-/** @hime5 fu4.format-placeholders.next Step from one code point to the following one while scanning a format string. */
+/** @hime5 fu4.format-placeholders.next */
 const NEXT = 1;
 
-/** @hime5 fu4.format-placeholders.first Index the scan of a format string starts at. */
+/** @hime5 fu4.format-placeholders.first */
 const FIRST = 0;
 
-/** @hime5 fu4.format-placeholders.odd Divisor that tells whether a run of closing braces after a placeholder has an odd count, since a doubled brace is an escape. */
+/** @hime5 fu4.format-placeholders.odd */
 const ODD = 2;
 
-/** @hime5 fu4.format-placeholders.digit Matches one decimal digit, the only character allowed between the braces of a placeholder. */
+/** @hime5 fu4.format-placeholders.digit */
 const DIGIT = /^\d$/u;
 
-/** @hime5 fu4.format-placeholders.number Matches the whole digit run of a placeholder index such as the 0 in {0}. */
+/** @hime5 fu4.format-placeholders.number */
 const NUMBER = /^\d+$/u;
 
 interface Scan {
@@ -22,7 +22,7 @@ interface Scan {
   readonly end: Option.Option<number>;
 }
 
-/** @hime5 fu4.format-placeholders.idle Scan state outside any placeholder, used at the start and after an escaped or broken brace. */
+/** @hime5 fu4.format-placeholders.idle */
 const IDLE: Scan = { start: Option.none(), end: Option.none() };
 
 const opened = (char: string, index: number): Scan => {

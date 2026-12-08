@@ -3,7 +3,7 @@ import { Schema } from "effect";
 import { Name, OptionalNumber, OptionalShare, Share, Ticks, kind } from "./fields.ts";
 import { PluginUseSchema } from "./plugin.ts";
 
-/** @hime5 fumx.sound.duration-fields Fields of a time length given both in milliseconds and in seconds. */
+/** @hime5 fumx.sound.duration-fields */
 const Duration = { milliseconds: Schema.Finite, seconds: Schema.Finite };
 
 export const SendSchema = Schema.Struct({ bus: Name, amount: Share });

@@ -6,7 +6,7 @@ import { lintText } from "#/lint-text.test.support.ts";
 
 import { practicesPlugin } from "./index.ts";
 
-/** @hime5 fu4.test.practices.services Node runtime the workflow practice tests run their effects on. */
+/** @hime5 fu4.test.practices.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
