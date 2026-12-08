@@ -1,13 +1,8 @@
 import {
-  isBinaryExpression,
-  isCallExpression,
-  isNewExpression,
   isNumericLiteral,
-  isPropertyAssignment,
   isStringLiteral,
   isTypeAliasDeclaration,
   isVariableDeclaration,
-  SyntaxKind,
 } from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
@@ -34,10 +29,10 @@ import { formatValues, isSubsetOf, vocabularyOf } from "@r_masseater/repo-kit/va
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Flow } from "./flows.ts";
-import { ownerKeyOf } from "./owners.ts";
+import { hasOwnerTag, ownerKeyOf } from "./owners.ts";
 import type { Owner } from "./owners.ts";
 import type { ValueSite } from "./sites.ts";
-import { contextSymbolsOf } from "./slots.ts";
+import { expectedContextOf, isValuePosition } from "./slots.ts";
 
 /** @hime5 hime5.value-checks.value-context */
 export interface ValueContext {
@@ -74,9 +69,11 @@ const directOwners =
     );
   };
 
-const isFollowable = (declaration: Declaration): boolean =>
-  !declaration.getSourceFile().isDeclarationFile &&
-  (isTypeAliasDeclaration(declaration) || isVariableDeclaration(declaration));
+const isFollowable = (declaration: Declaration): boolean => {
+  const sourceFile = declaration.getSourceFile();
+  const allowedFile = !sourceFile.isDeclarationFile || hasOwnerTag(sourceFile.text);
+  return allowedFile && (isTypeAliasDeclaration(declaration) || isVariableDeclaration(declaration));
+};
 
 const ownersBehind =
   (context: ValueContext) =>
@@ -202,51 +199,18 @@ export const siteVerdict =
     return originalVerdict(context)(site);
   };
 
-/** @hime5 hime5.value-checks.value-parent-kinds */
-const VALUE_PARENT_KINDS: ReadonlySet<SyntaxKind> = new Set([
-  SyntaxKind.ReturnStatement,
-  SyntaxKind.ArrayLiteralExpression,
-  SyntaxKind.ConditionalExpression,
-  SyntaxKind.ParenthesizedExpression,
-  SyntaxKind.ArrowFunction,
-  SyntaxKind.JsxExpression,
-]);
-
-const isCallArgument = (node: Node, parent: Node): boolean =>
-  (isCallExpression(parent) || isNewExpression(parent)) && parent.expression !== node;
-
-const isInitializer = (node: Node, parent: Node): boolean =>
-  (isPropertyAssignment(parent) || isVariableDeclaration(parent)) && parent.initializer === node;
-
-const isRightOperand = (node: Node, parent: Node): boolean =>
-  isBinaryExpression(parent) && parent.right === node;
-
-/** @hime5 hime5.value-checks.value-slots */
-const VALUE_SLOTS = [isCallArgument, isInitializer, isRightOperand];
-
-const isValuePosition = (node: Node): boolean => {
-  const { parent } = node;
-  return (
-    VALUE_PARENT_KINDS.has(parent.kind) ||
-    pipe(
-      VALUE_SLOTS,
-      Arr.some((isSlot) => isSlot(node, parent)),
-    )
-  );
-};
-
 const ownedLiteralProblem =
   (context: ValueContext) =>
   (literal: StringLiteral | NumericLiteral): Option.Option<Problem> =>
-    Option.fromUndefinedOr(context.checker.getContextualType(literal)).pipe(
-      Option.filter((contextual) =>
-        vocabularyOf(context.checker)(contextual).pipe(
+    expectedContextOf(context.checker)(literal).pipe(
+      Option.filter(({ type }) =>
+        vocabularyOf(context.checker)(type).pipe(
           Option.exists((vocabulary) => !vocabulary.admitsUnnamedValues),
         ),
       ),
-      Option.map(() =>
+      Option.map(({ symbols }) =>
         pipe(
-          contextSymbolsOf(context.checker)(literal),
+          symbols,
           Arr.flatMap((symbol) => ownersBehind(context)(symbol, [])),
           uniqueByReference,
           Arr.filter((owner) => isSubsetOf([literal.text], pipe(owner.values, Arr.map(String)))),
