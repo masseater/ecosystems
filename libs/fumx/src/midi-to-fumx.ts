@@ -5,6 +5,7 @@ import type { MidiFile } from "#/convert-midi/index.ts";
 
 import { roundTrip } from "./round-trip.ts";
 
+/** @hime5 fumx.midi-to-fumx.midi-source */
 export interface MidiSource extends MidiFile {
   readonly path: string;
 }

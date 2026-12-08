@@ -33,6 +33,7 @@ const COMMENT = "#".length;
 /** @hime5 injection-bisect.yaml.quote */
 const QUOTE = '"'.length;
 
+/** @hime5 injection-bisect.yaml.source-token */
 interface SourceToken {
   readonly type: string;
   readonly offset: number;

@@ -14,6 +14,7 @@ import {
 } from "./read-song.test.support.ts";
 import { readSong } from "./read-song.ts";
 
+/** @hime5 fumx.test.conformance.note-case */
 type NoteCase = readonly [string, string, readonly string[]];
 
 const keysOf = (line: string): Effect.Effect<readonly Note[]> =>

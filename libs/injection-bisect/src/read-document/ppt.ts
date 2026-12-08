@@ -41,6 +41,7 @@ const DECODERS = new Map<number, TextDecoder>([
   [ATOM.textBytes, latin1],
 ]);
 
+/** @hime5 injection-bisect.ppt.atom-type */
 interface Atom {
   readonly next: number;
   readonly text: readonly string[];

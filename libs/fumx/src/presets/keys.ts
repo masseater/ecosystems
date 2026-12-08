@@ -7,6 +7,7 @@ import type { Bar, Song } from "#/index.ts";
 /** @hime5 fumx.keys.unlabeled */
 const UNLABELED = "#song";
 
+/** @hime5 fumx.keys.labeled */
 interface Labeled {
   readonly bar: Bar;
   readonly label: string;

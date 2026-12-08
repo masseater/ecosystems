@@ -55,6 +55,7 @@ const formatProblem = (spec: string): Option.Option<string> =>
     onSome: ([path, reference]) => ownedProblem(path, reference),
   });
 
+/** @hime5 fu4.action-remote.remote */
 export interface Remote {
   readonly fail: Fail;
   readonly uses: Text;

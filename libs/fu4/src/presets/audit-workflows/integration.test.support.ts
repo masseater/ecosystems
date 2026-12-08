@@ -57,6 +57,7 @@ const LEVELS: ReadonlyMap<string, string> = new Map([
   ["info", "Informational"],
 ]);
 
+/** @hime5 fu4.test.integration.invocation */
 export interface Invocation {
   readonly inputs: readonly string[];
   readonly config: Option.Option<string>;
@@ -64,6 +65,7 @@ export interface Invocation {
   readonly unsupported: readonly string[];
 }
 
+/** @hime5 fu4.test.integration.snapshot-case */
 export interface SnapshotCase {
   readonly id: string;
   readonly invocation: Invocation;
@@ -114,6 +116,7 @@ const quotedEnd = (text: string, start: number): number => {
   return at;
 };
 
+/** @hime5 fu4.test.integration.literal */
 interface Literal {
   readonly chain: string;
   readonly body: string;

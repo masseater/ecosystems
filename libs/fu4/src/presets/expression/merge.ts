@@ -3,6 +3,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 import { ANY, STRING, arrayOf, isLoose, objectOf, sortedNames } from "./types.ts";
 import type { ArrayType, ExprType, ObjectType } from "./types.ts";
 
+/** @hime5 fu4.expression-merge.merge */
 export type Merge = (type: ExprType) => (other: ExprType) => ExprType;
 
 /** @hime5 fu4.expression-merge.stringy */

@@ -28,8 +28,10 @@ const NEXT = 1;
 /** @hime5 fumx.suppressions.line-start-column */
 const LINE_START = 0;
 
+/** @hime5 fumx.suppressions.kind */
 type Kind = "ignore" | "ignore-next-line" | "ignore-file" | "disable" | "enable";
 
+/** @hime5 fumx.suppressions.directive */
 interface Directive {
   readonly line: number;
   readonly column: number;
@@ -37,6 +39,7 @@ interface Directive {
   readonly rules: readonly string[];
 }
 
+/** @hime5 fumx.suppressions.suppressed */
 export interface Suppressed {
   readonly line: number;
   readonly column?: number;

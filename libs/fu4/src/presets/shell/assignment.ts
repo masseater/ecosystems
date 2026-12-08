@@ -3,6 +3,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { SyntaxNode } from "#/config/index.ts";
 import { fieldOf } from "#/presets/syntax/index.ts";
 
+/** @hime5 fu4.assignment.target */
 export interface Target {
   readonly name: string;
   readonly subscript: boolean;

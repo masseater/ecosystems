@@ -59,6 +59,7 @@ const escapeChar = (char: string): string =>
 export const escape = (value: string): string =>
   pipe(Array.fromIterable(value), Array.map(escapeChar), Array.join(""));
 
+/** @hime5 node-repo.rust-text.attribute */
 export interface Attribute {
   readonly name: string;
   readonly parts: readonly string[];

@@ -36,6 +36,7 @@ const DISPATCH_TYPES: Readonly<Record<DispatchInputType, ExprType>> = {
 /** @hime5 fu4.check-workflows-events.expected-default-types */
 const EXPECTED: Readonly<Record<string, string>> = { boolean: "bool", number: "number" };
 
+/** @hime5 fu4.check-workflows-events.event-vars */
 export interface EventVars {
   readonly inputs: Option.Option<ObjectType>;
   readonly dispatchInputs: Option.Option<ObjectType>;

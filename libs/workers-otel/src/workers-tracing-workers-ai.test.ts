@@ -53,6 +53,7 @@ const FIVE_CALLS = 5;
 
 type Model = (options: GatewayOptions) => Promise<typeof ANSWER>;
 
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.recorded */
 interface Recorded {
   readonly name: string;
   readonly kind: Tracer.SpanKind;

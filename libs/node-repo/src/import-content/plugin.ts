@@ -2,18 +2,21 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, ManagedRuntime, Option, String as Str, pipe } from "effect";
 import type { Plugin } from "vite-plus";
 
+/** @hime5 node-repo.import-content.source */
 export type Source = Readonly<{
   id: string;
   content: string;
   read: (path: string) => Effect.Effect<string, unknown>;
 }>;
 
+/** @hime5 node-repo.import-content.loaded */
 export type Loaded = Readonly<{
   code: string;
   declaration: Option.Option<string>;
   watchFiles: readonly string[];
 }>;
 
+/** @hime5 node-repo.import-content.content-import */
 export type ContentImport = Readonly<{
   name: string;
   extension: string;

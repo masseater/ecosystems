@@ -31,6 +31,7 @@ const ZERO = 0;
 /** @hime5 fumx.runtime.one */
 const ONE = 1;
 
+/** @hime5 fumx.runtime.state */
 export interface State {
   steps: number;
   depth: number;
@@ -41,13 +42,16 @@ export interface State {
   readonly globals: Map<AstNode, Value>;
 }
 
+/** @hime5 fumx.runtime.frames */
 export type Frames = readonly Map<AstNode, Value>[];
 
+/** @hime5 fumx.runtime.scope */
 export interface Scope {
   readonly state: State;
   readonly frames: Frames;
 }
 
+/** @hime5 fumx.runtime.fault */
 export interface Fault {
   readonly node: AstNode;
   readonly message: string;

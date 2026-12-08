@@ -7,6 +7,7 @@ import type { Spanned } from "#/presets/expression-tree/index.ts";
 import { fencedInRoute, parseBare } from "./expressions.ts";
 import { annotated, primary, rootLocation, spanFeature } from "./location.ts";
 
+/** @hime5 fu4.raw.parsed-fenced */
 export interface ParsedFenced {
   readonly parsed: Spanned;
   readonly start: number;

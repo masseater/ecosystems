@@ -13,6 +13,7 @@ import { failedWith } from "#/errors.ts";
 import type { Fu4Error } from "#/errors.ts";
 import type { ActiveRule } from "#/rule/index.ts";
 
+/** @hime5 fu4.run.file-input */
 export interface FileInput {
   readonly path: string;
   readonly kind: InputKind;

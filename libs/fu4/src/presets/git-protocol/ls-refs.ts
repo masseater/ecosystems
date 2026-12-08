@@ -3,6 +3,7 @@ import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 import { decodePackets, encodePackets } from "./pkt-line.ts";
 import type { Packet } from "./pkt-line.ts";
 
+/** @hime5 fu4.ls-refs.remote-ref */
 export interface RemoteRef {
   readonly name: string;
   readonly oid: string;

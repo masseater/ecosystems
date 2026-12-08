@@ -9,6 +9,7 @@ import { outOfKey } from "./out-of-key.ts";
 import { partRange } from "./part-range.ts";
 import type { Ranges } from "./part-range.ts";
 
+/** @hime5 fumx.check-pop.pop-options */
 export interface PopOptions {
   readonly ranges?: Ranges;
   readonly maxLeap?: number;

@@ -5,6 +5,7 @@ import { expect } from "vite-plus/test";
 
 import { readSection } from "./cli.ts";
 
+/** @hime5 lint-host.test.cli.failed */
 interface Failed {
   readonly message: string;
 }

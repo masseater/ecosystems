@@ -24,17 +24,20 @@ const FIRST_COLUMN = 1;
 /** @hime5 fumx.mix-facts.copy-suffix */
 const COPY = /-\d+$/u;
 
+/** @hime5 fumx.mix-facts.mix-place */
 export interface MixPlace {
   readonly bar: number;
   readonly line: number;
   readonly column: number;
 }
 
+/** @hime5 fumx.mix-facts.mix-fact */
 export interface MixFact {
   readonly habit: MixHabit;
   readonly place: MixPlace;
 }
 
+/** @hime5 fumx.mix-facts.track */
 type Track = Song["tracks"][number];
 
 export const trackKeyOf = (name: string): string => Str.replace(COPY, "")(name);
@@ -94,6 +97,7 @@ const sectionStartsOf = (song: Song): readonly number[] =>
     Arr.map((bar) => bar.index),
   );
 
+/** @hime5 fumx.mix-facts.automation */
 type Automation = Song["automations"][number];
 
 const isMove = (
@@ -109,6 +113,7 @@ const directionOf = (automation: Automation): "up" | "down" => {
   return "down";
 };
 
+/** @hime5 fumx.mix-facts.moved */
 type Moved = Readonly<{ habit: MixHabit; bar: number; target: string }>;
 
 const movesOf =

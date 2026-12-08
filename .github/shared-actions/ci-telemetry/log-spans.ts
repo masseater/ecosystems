@@ -1,3 +1,4 @@
+/** @hime5 ecosystems.ci-telemetry.log-spans.step */
 export interface Step {
   readonly name: string;
   readonly conclusion: string;
@@ -5,6 +6,7 @@ export interface Step {
   readonly end: bigint;
 }
 
+/** @hime5 ecosystems.ci-telemetry.log-spans.span */
 export interface Span {
   readonly key: string;
   readonly parent: string | undefined;
@@ -15,6 +17,7 @@ export interface Span {
   readonly failed: boolean;
 }
 
+/** @hime5 ecosystems.ci-telemetry.log-spans.open */
 interface Open {
   readonly key: string;
   readonly parent: string;
@@ -23,12 +26,14 @@ interface Open {
   readonly attributes: Readonly<Record<string, string | number>>;
 }
 
+/** @hime5 ecosystems.ci-telemetry.log-spans.state */
 interface State {
   readonly spans: readonly Span[];
   readonly actions: readonly Open[];
   readonly tasks: readonly Open[];
 }
 
+/** @hime5 ecosystems.ci-telemetry.log-spans.line */
 interface Line {
   readonly job: string;
   readonly time: bigint;
@@ -37,8 +42,10 @@ interface Line {
   readonly sequence: string;
 }
 
+/** @hime5 ecosystems.ci-telemetry.log-spans.groups */
 type Groups = (name: string) => string;
 
+/** @hime5 ecosystems.ci-telemetry.log-spans.transition */
 interface Transition {
   readonly pattern: RegExp;
   readonly apply: (state: State, line: Line, found: Groups) => State;

@@ -3,6 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { securedResponse } from "./response.ts";
 
+/** @hime5 workers-otel.test.response.summary */
 type Summary = Readonly<{
   status: number;
   body: string;

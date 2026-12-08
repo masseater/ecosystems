@@ -6,11 +6,13 @@ import type { Unzipped } from "fflate";
 import type { Document, Reader, Unreadable, ReadError } from "#/document/index.ts";
 import { readErrorOf, BINARY, isBinary, partsInside, withUnreadable } from "#/document/index.ts";
 
+/** @hime5 injection-bisect.archive.entry */
 export interface Entry {
   readonly bytes: Uint8Array;
   readonly name: string;
 }
 
+/** @hime5 injection-bisect.archive.read-entry */
 export type ReadEntry = (entry: Entry) => Effect.Effect<Document, ReadError>;
 
 /** @hime5 injection-bisect.archive.fence */
@@ -37,6 +39,7 @@ const METADATA = [
 /** @hime5 injection-bisect.archive.latin1 */
 const latin1 = new TextDecoder("latin1");
 
+/** @hime5 injection-bisect.archive.section */
 interface Section {
   readonly lines: readonly string[];
   readonly unreadable: readonly Unreadable[];

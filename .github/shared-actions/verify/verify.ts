@@ -26,16 +26,20 @@ const SEPARATOR = "#";
 /** @hime5 ecosystems.verify.verify-task */
 const VERIFY = env("VERIFY_TASK");
 
+/** @hime5 ecosystems.verify.planned-task */
 interface PlannedTask {
   readonly dependsOn: readonly string[];
   readonly durationMs: number;
   readonly runs: boolean;
 }
 
+/** @hime5 ecosystems.verify.plan */
 type Plan = Readonly<Record<string, PlannedTask>>;
 
+/** @hime5 ecosystems.verify.durations */
 type Durations = Readonly<Record<string, number>>;
 
+/** @hime5 ecosystems.verify.split */
 interface Split {
   readonly plan: Plan;
   readonly durations: Durations;
@@ -253,6 +257,7 @@ const measured = (roots: readonly string[]): Durations => {
   return Object.fromEntries([...tasks].map((task) => [task, durationOf(after, task)]));
 };
 
+/** @hime5 ecosystems.verify.shard-run */
 interface ShardRun {
   readonly index: number;
   readonly assignment: readonly (readonly string[])[];

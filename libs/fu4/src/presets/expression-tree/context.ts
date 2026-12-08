@@ -14,6 +14,7 @@ const HEAD = 0;
 /** @hime5 fu4.expression-context.tail-position */
 const TAIL = 1;
 
+/** @hime5 fu4.expression-context.comparison */
 type Comparison = "child" | "match";
 
 const stringIndex = (part: Expr): Option.Option<string> => {

@@ -65,6 +65,7 @@ const isRead = ({ properties }: Element): boolean =>
     Arr.some((name) => READ.test(String(name))),
   );
 
+/** @hime5 injection-bisect.code.leaf */
 interface Leaf {
   readonly length: number;
   readonly read: boolean;

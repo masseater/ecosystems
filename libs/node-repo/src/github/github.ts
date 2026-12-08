@@ -13,7 +13,7 @@ const HEADERS = {
   "x-github-api-version": "2022-11-28",
 };
 
-/** @internal */
+/** @hime5 node-repo.github.failure @internal */
 export type Failure = Config.ConfigError | HttpBody.HttpBodyError | HttpClientError.HttpClientError;
 
 /** @internal */
@@ -77,7 +77,7 @@ const postJsonOf =
   > =>
     withBody("POST", path, body).pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(schema)));
 
-/** @internal */
+/** @hime5 node-repo.github.write @internal */
 export interface Write {
   readonly path: string;
   readonly body: unknown;

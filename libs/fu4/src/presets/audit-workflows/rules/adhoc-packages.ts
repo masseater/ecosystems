@@ -19,6 +19,7 @@ import type { StepView } from "#/presets/audit-workflows/step.ts";
 /** @hime5 fu4.adhoc-packages.meta */
 const meta = { ident: "adhoc-packages", desc: "ad-hoc installation of packages" } as const;
 
+/** @hime5 fu4.adhoc-packages.installer */
 type Installer = (args: readonly string[]) => boolean;
 
 /** @hime5 fu4.adhoc-packages.value-options */

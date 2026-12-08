@@ -21,4 +21,5 @@ export const headingCountVariants = cva("font-sans", {
 /** @hime5 react-ui.heading-class.mark */
 export const HEADING_MARK_CLASS = "bg-primary h-6 w-1.5 rounded-full";
 
+/** @hime5 react-ui.heading-class.heading-variant */
 export type HeadingVariant = "marked" | "ruled";

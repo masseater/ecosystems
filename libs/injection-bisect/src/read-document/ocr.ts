@@ -4,6 +4,7 @@ import type { WorkerOptions } from "tesseract.js";
 import type { Reader, ReadError } from "#/document/index.ts";
 import { readErrorOf } from "#/document/index.ts";
 
+/** @hime5 injection-bisect.ocr.ocr-options */
 export interface OcrOptions {
   readonly languages?: readonly string[];
   readonly worker?: Partial<WorkerOptions>;

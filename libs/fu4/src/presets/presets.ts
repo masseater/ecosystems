@@ -6,11 +6,13 @@ import type { Concern, Confidence, Persona, Severity } from "#/presets/audit-wor
 import { practicesPlugin } from "#/presets/check-practices/index.ts";
 import { actionlintPlugin } from "#/presets/check-workflows/index.ts";
 
+/** @hime5 fu4.presets.actionlint-options */
 export interface ActionlintOptions {
   readonly "self-hosted-runner"?: { readonly labels?: readonly string[] };
   readonly "config-variables"?: readonly string[] | null;
 }
 
+/** @hime5 fu4.presets.zizmor-options */
 export interface ZizmorOptions {
   readonly concerns?: readonly Concern[];
   readonly persona?: Persona;

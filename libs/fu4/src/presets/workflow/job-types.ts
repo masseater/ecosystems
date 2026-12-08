@@ -11,6 +11,7 @@ import type {
 } from "#/presets/workflow/types.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.job-types.exec-run */
 export interface ExecRun {
   readonly type: "run";
   readonly run?: Text;
@@ -19,11 +20,13 @@ export interface ExecRun {
   readonly runPosition?: Position;
 }
 
+/** @hime5 fu4.job-types.input */
 export interface Input {
   readonly name: Text;
   readonly value: Text;
 }
 
+/** @hime5 fu4.job-types.exec-action */
 export interface ExecAction {
   readonly type: "action";
   readonly uses?: Text;
@@ -32,34 +35,41 @@ export interface ExecAction {
   readonly args?: Text;
 }
 
+/** @hime5 fu4.job-types.exec */
 export type Exec = ExecAction | ExecRun;
 
+/** @hime5 fu4.job-types.raw-value */
 export type RawValue =
   | (Position & { readonly type: "object"; readonly props: Readonly<Record<string, RawValue>> })
   | (Position & { readonly type: "array"; readonly elems: readonly RawValue[] })
   | (Position & { readonly type: "string"; readonly value: string });
 
+/** @hime5 fu4.job-types.matrix-row */
 export interface MatrixRow {
   readonly name?: Text;
   readonly values: readonly RawValue[];
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.matrix-assign */
 export interface MatrixAssign {
   readonly key: Text;
   readonly value: RawValue;
 }
 
+/** @hime5 fu4.job-types.matrix-combination */
 export interface MatrixCombination {
   readonly assigns: Readonly<Record<string, MatrixAssign>>;
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.matrix-combinations */
 export interface MatrixCombinations {
   readonly combinations: readonly MatrixCombination[];
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.matrix */
 export interface Matrix extends Position {
   readonly rows: Readonly<Record<string, MatrixRow>>;
   readonly include?: MatrixCombinations;
@@ -67,22 +77,26 @@ export interface Matrix extends Position {
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.strategy */
 export interface Strategy {
   readonly matrix?: Matrix;
   readonly failFast?: Bool;
   readonly maxParallel?: Int;
 }
 
+/** @hime5 fu4.job-types.env-var */
 export interface EnvVar {
   readonly name: Text;
   readonly value: Text;
 }
 
+/** @hime5 fu4.job-types.env */
 export interface Env {
   readonly vars: Readonly<Record<string, EnvVar>>;
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.step */
 export interface Step {
   readonly id?: Text;
   readonly condition?: Text;
@@ -93,12 +107,14 @@ export interface Step {
   readonly timeoutMinutes?: Float;
 }
 
+/** @hime5 fu4.job-types.credentials */
 export interface Credentials {
   readonly username?: Text;
   readonly password?: Text;
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.container */
 export interface Container {
   readonly image?: Text;
   readonly credentials?: Credentials;
@@ -108,27 +124,32 @@ export interface Container {
   readonly options?: Text;
 }
 
+/** @hime5 fu4.job-types.service */
 export interface Service {
   readonly name: Text;
   readonly container: Container;
 }
 
+/** @hime5 fu4.job-types.services */
 export interface Services {
   readonly value: Readonly<Record<string, Service>>;
   readonly expression?: Text;
 }
 
+/** @hime5 fu4.job-types.runner */
 export interface Runner {
   readonly labels: readonly Text[];
   readonly labelsExpression?: Text;
   readonly group?: Text;
 }
 
+/** @hime5 fu4.job-types.call-value */
 export interface CallValue {
   readonly name: Text;
   readonly value: Text;
 }
 
+/** @hime5 fu4.job-types.workflow-call */
 export interface WorkflowCall {
   readonly uses?: Text;
   readonly inputs: Readonly<Record<string, CallValue>>;
@@ -136,12 +157,14 @@ export interface WorkflowCall {
   readonly inheritSecrets: boolean;
 }
 
+/** @hime5 fu4.job-types.snapshot */
 export interface Snapshot {
   readonly imageName?: Text;
   readonly version?: Text;
   readonly condition?: Text;
 }
 
+/** @hime5 fu4.job-types.job */
 export interface Job extends Position {
   readonly id: Text;
   readonly name?: Text;
@@ -164,6 +187,7 @@ export interface Job extends Position {
   readonly snapshot?: Snapshot;
 }
 
+/** @hime5 fu4.job-types.workflow */
 export interface Workflow {
   readonly name?: Text;
   readonly runName?: Text;

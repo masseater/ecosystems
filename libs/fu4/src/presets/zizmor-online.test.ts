@@ -32,6 +32,7 @@ const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
+/** @hime5 fu4.test.zizmor-online.failure */
 type Failure = Fu4Error | PlatformError;
 
 /** @hime5 fu4.test.zizmor-online.temp-root */

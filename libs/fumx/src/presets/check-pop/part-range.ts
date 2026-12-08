@@ -7,8 +7,10 @@ import { midiOf } from "#/presets/pitch.ts";
 import { reporterOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
+/** @hime5 fumx.part-range.range */
 export type Range = readonly [string, string];
 
+/** @hime5 fumx.part-range.ranges */
 export type Ranges = Readonly<Record<string, Range>>;
 
 /** @hime5 fumx.part-range.default-ranges */
@@ -18,6 +20,7 @@ export const DEFAULT_RANGES: Ranges = {
   bass: ["E1", "C4"],
 };
 
+/** @hime5 fumx.part-range.bounds */
 interface Bounds {
   readonly low: number;
   readonly high: number;

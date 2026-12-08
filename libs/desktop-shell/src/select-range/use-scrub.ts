@@ -15,8 +15,10 @@ const NONE = 0;
 /** @hime5 desktop-shell.use-scrub.track-end */
 const FULL = 1;
 
+/** @hime5 desktop-shell.use-scrub.press */
 type Press = Readonly<{ seconds: number; x: number; dragged: boolean }>;
 
+/** @hime5 desktop-shell.use-scrub.scrubbing */
 type Scrubbing = Readonly<{
   element: HTMLDivElement;
   duration: number;

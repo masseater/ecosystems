@@ -13,8 +13,10 @@ import { jobLocation, matrixOf } from "./workflow.ts";
 /** @hime5 fu4.runners.github-hosted-labels */
 const HOSTED: ReadonlySet<string> = new Set(hosted);
 
+/** @hime5 fu4.runners.runner-evidence */
 export type RunnerEvidence = "classic-sentinel" | "runner-group" | "explicitly-flagged";
 
+/** @hime5 fu4.runners.runner */
 export type Runner =
   | { readonly type: "github-owned" }
   | { readonly type: "third-party" }
@@ -31,17 +33,20 @@ export type Runner =
       readonly fromMatrix: boolean;
     };
 
+/** @hime5 fu4.runners.runner-policy */
 export interface RunnerPolicy {
   readonly denyRunners: ReadonlySet<string>;
   readonly allowGroups: ReadonlySet<string>;
 }
 
+/** @hime5 fu4.runners.scope */
 interface Scope {
   readonly job: NormalJob;
   readonly policy: RunnerPolicy;
   readonly fromMatrix: boolean;
 }
 
+/** @hime5 fu4.runners.expanded */
 type Expanded = readonly [boolean, string];
 
 const sameText =

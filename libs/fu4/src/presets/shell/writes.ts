@@ -5,6 +5,7 @@ import { fieldsOf } from "#/presets/syntax/index.ts";
 
 import { commandNameOf } from "./command-name.ts";
 
+/** @hime5 fu4.writes.write */
 export interface Write {
   readonly node: SyntaxNode;
   readonly name: string;

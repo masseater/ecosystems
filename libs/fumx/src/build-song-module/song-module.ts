@@ -14,12 +14,14 @@ export interface SongModuleSource<Failure> {
   readonly read: (path: string) => Effect.Effect<string, Failure>;
 }
 
+/** @hime5 fumx.song-module.song-module */
 export interface SongModule {
   readonly mapped: Mapped;
   readonly song: Option.Option<Song>;
   readonly files: readonly string[];
 }
 
+/** @hime5 fumx.song-module.named-field */
 type NamedField = {
   readonly [Field in keyof Song]: Song[Field] extends readonly { readonly name: string }[]
     ? Field

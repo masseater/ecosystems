@@ -17,16 +17,19 @@ const NONE = 0;
 /** @hime5 fumx.line.full */
 const FULL = 1;
 
+/** @hime5 fumx.line.line-result */
 export interface LineResult {
   readonly items: readonly Item[];
   readonly length: number;
 }
 
+/** @hime5 fumx.line.scale */
 export interface Scale {
   readonly times: number;
   readonly over: number;
 }
 
+/** @hime5 fumx.line.line-setting */
 export interface LineSetting {
   readonly kind: LineKind;
   readonly scale: Scale;

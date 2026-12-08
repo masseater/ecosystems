@@ -19,6 +19,7 @@ const OK_CEILING = 300;
 /** @hime5 fu4.audit-workflows-rest.not-found */
 export const NOT_FOUND = 404;
 
+/** @hime5 fu4.audit-workflows-rest.session */
 export interface Session {
   readonly endpoints: Endpoints;
   readonly token: Redacted.Redacted;

@@ -34,6 +34,7 @@ const BOOL = scalar("bool");
 /** @hime5 fumx.statement-check.pitch */
 const PITCH = scalar("pitch");
 
+/** @hime5 fumx.statement-check.site */
 export interface Site {
   readonly context: Context;
   readonly node: AstNode;

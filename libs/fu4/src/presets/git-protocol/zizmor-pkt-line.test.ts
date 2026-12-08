@@ -48,6 +48,7 @@ const Recorded = Schema.fromJsonString(
 
 type Units = typeof Recorded.Type;
 
+/** @hime5 fu4.test.zizmor-pkt-line.outcome */
 interface Outcome {
   readonly id: string;
   readonly want: unknown;

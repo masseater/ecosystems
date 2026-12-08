@@ -16,6 +16,7 @@ export const configOf = (endpoint: Option.Option<string>): Readonly<Record<strin
     }),
   });
 
+/** @hime5 workers-otel.lapse-config.tasks */
 type Tasks = Readonly<Record<string, unknown>>;
 
 const recordOr = (value: unknown): Tasks =>

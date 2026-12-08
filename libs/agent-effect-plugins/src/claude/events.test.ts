@@ -16,10 +16,12 @@ type SameKeys<Left, Right> = [keyof Left] extends [keyof Right]
     : false
   : false;
 
+/** @hime5 agent-effect-plugins.test.events.key-mismatches */
 type KeyMismatches = {
   [Event in SdkHookEvent]: SameKeys<SdkInput<Event>, HookInput<Event>> extends true ? never : Event;
 }[SdkHookEvent];
 
+/** @hime5 agent-effect-plugins.test.events.rejected */
 type Rejected = {
   [Event in SdkHookEvent]: SdkInput<Event> extends HookInput<Event> ? never : Event;
 }[SdkHookEvent];

@@ -26,6 +26,7 @@ const NO_SPREAD = 0;
 /** @hime5 lint-bench.hyperfine.empty-timing */
 const NONE: Timing = { mean: 0, stddev: 0, runs: 0 };
 
+/** @hime5 lint-bench.hyperfine.plan */
 export type Plan = Readonly<{ runs: number; warmup: number; prepare?: string }>;
 
 const prepareOf = (plan: Plan): readonly string[] =>

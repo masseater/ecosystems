@@ -26,6 +26,7 @@ const ACTIVITY_COLUMN = 1;
 /** @hime5 fu4.generate-data.webhooks.introduction-sections */
 const INTRODUCTION_SECTIONS = 1;
 
+/** @hime5 fu4.generate-data.webhooks.activity-types */
 export type ActivityTypes = readonly string[] | "custom";
 
 const activityTypes = (cell: string): ActivityTypes => {

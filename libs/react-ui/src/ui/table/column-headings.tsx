@@ -6,6 +6,7 @@ import { TableHead } from "#/ui/table/table-head.tsx";
 import { TableHeader } from "#/ui/table/table-header.tsx";
 import { TableRow } from "#/ui/table/table-row.tsx";
 
+/** @hime5 react-ui.column-headings.column-heading */
 export type ColumnHeading = Readonly<{ key?: string; label: string; className?: string }>;
 
 export const ColumnHeadings = ({

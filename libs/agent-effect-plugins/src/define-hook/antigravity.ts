@@ -4,10 +4,13 @@ import { claudeToolInputOf, claudeToolOf } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
 import type { HookEvent, HookOutput } from "#/claude/index.ts";
 
+/** @hime5 agent-effect-plugins.antigravity.fields-type */
 type Fields = Readonly<Record<string, unknown>>;
 
+/** @hime5 agent-effect-plugins.antigravity.any-output */
 type AnyOutput = HookOutput<HookEvent>;
 
+/** @hime5 agent-effect-plugins.antigravity.answer */
 type Answer = (output: AnyOutput, input: AntigravityInput) => AntigravityOutput;
 
 /** @hime5 agent-effect-plugins.antigravity.events */

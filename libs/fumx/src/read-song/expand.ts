@@ -21,11 +21,13 @@ import type { From } from "./problem.ts";
 import { pitchText } from "./values.ts";
 import type { Value } from "./values.ts";
 
+/** @hime5 fumx.expand.failure */
 export interface Failure {
   readonly node: Expression;
   readonly message: string;
 }
 
+/** @hime5 fumx.expand.env */
 export interface Env {
   readonly value: From<Expression, Value>;
   readonly with: From<readonly [Binding, Value], Env>;

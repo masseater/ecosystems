@@ -6,6 +6,7 @@ import { screamingSnakeCase } from "#/rust-item/index.ts";
 import type { Constant, Item, Ty } from "#/rust-item/index.ts";
 import { escape, when } from "#/rust-text.ts";
 
+/** @hime5 node-repo.render.rendering */
 export interface Rendering {
   readonly header: string;
   readonly derive: readonly string[];

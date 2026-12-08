@@ -1,5 +1,6 @@
 import { Option } from "effect";
 
+/** @hime5 fu4.action-types.action-input */
 export interface ActionInput {
   readonly name: string;
   readonly required: boolean;
@@ -7,6 +8,7 @@ export interface ActionInput {
   readonly deprecationMessage: string;
 }
 
+/** @hime5 fu4.action-types.action-runs */
 export interface ActionRuns {
   readonly using: string;
   readonly main: string;
@@ -23,11 +25,13 @@ export interface ActionRuns {
   readonly env: boolean;
 }
 
+/** @hime5 fu4.action-types.branding */
 export interface Branding {
   readonly icon: string;
   readonly color: string;
 }
 
+/** @hime5 fu4.action-types.action-metadata */
 export interface ActionMetadata {
   readonly name: string;
   readonly description: string;

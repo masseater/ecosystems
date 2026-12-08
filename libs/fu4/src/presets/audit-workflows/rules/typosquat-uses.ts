@@ -27,6 +27,7 @@ const meta = {
   desc: "repository reference resembles a popular repository",
 } as const;
 
+/** @hime5 fu4.typosquat-uses.squat */
 interface Squat {
   readonly slug: string;
   readonly annotation: string;

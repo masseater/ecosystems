@@ -5,11 +5,13 @@ import { quote, sortedQuotes } from "#/presets/text/index.ts";
 import type { WorkflowCall, ReusableMetadata } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.reusable-call.declared */
 interface Declared {
   readonly name: string;
   readonly required: boolean;
 }
 
+/** @hime5 fu4.reusable-call.section */
 interface Section {
   readonly kind: "input" | "secret";
   readonly declared: Readonly<Record<string, Declared>>;

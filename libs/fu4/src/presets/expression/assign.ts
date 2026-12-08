@@ -2,6 +2,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
 import type { ExprType, ObjectType, Props } from "./types.ts";
 
+/** @hime5 fu4.expression-assign.assignable */
 export type Assignable = (type: ExprType) => (other: ExprType) => boolean;
 
 const allOf =

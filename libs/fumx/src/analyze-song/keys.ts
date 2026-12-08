@@ -82,6 +82,7 @@ export const KeySpanSchema = Schema.Struct({
 
 export type KeySpan = typeof KeySpanSchema.Type;
 
+/** @hime5 fumx.keys.candidate */
 interface Candidate {
   readonly tonic: string;
   readonly pitchClass: number;

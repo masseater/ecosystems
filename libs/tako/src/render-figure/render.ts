@@ -14,11 +14,13 @@ const encoder = new TextEncoder();
 /** @hime5 tako.render.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
+/** @hime5 tako.render.mounted */
 export interface Mounted {
   readonly path: string;
   readonly content: Uint8Array;
 }
 
+/** @hime5 tako.render.compile-request */
 export interface CompileRequest {
   readonly file: string;
   readonly root: string;

@@ -7,6 +7,7 @@ const HALF = 2;
 /** @hime5 react-ui.chip-offset.page-ratio */
 const PAGE_RATIO = 0.8;
 
+/** @hime5 react-ui.chip-offset.placement */
 export type Placement = Readonly<{
   chipStart: number;
   chipWidth: number;

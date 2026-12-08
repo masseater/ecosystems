@@ -34,6 +34,7 @@ export const loadAddon = <Addon, Failure>({
   );
 };
 
+/** @hime5 lint-host.load.telemetered */
 export interface Telemetered {
   readonly flushTelemetry: () => Promise<void>;
 }

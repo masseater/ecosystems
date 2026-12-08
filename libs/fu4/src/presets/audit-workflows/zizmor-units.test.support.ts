@@ -51,6 +51,7 @@ const FieldTypeSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literal("exact"), items: Schema.Array(Schema.String) }),
 ]);
 
+/** @hime5 fu4.test.zizmor-units.lazy-control */
 type LazyControl = () => Schema.Codec<ControlExpr>;
 
 const groupMember =
@@ -265,6 +266,7 @@ export const Recorded = Schema.fromJsonString(
 
 export type Units = typeof Recorded.Type;
 
+/** @hime5 fu4.test.zizmor-units.outcome */
 export interface Outcome {
   readonly id: string;
   readonly want: unknown;

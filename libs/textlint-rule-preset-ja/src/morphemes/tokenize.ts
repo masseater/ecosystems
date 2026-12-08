@@ -6,6 +6,7 @@ import type { Token } from "lindera";
 
 import { dictionaryPath } from "./dictionary.ts";
 
+/** @hime5 textlint-rule-preset-ja.tokenize.morpheme */
 export interface Morpheme {
   readonly word_id: number;
   readonly word_type: "KNOWN" | "UNKNOWN";
@@ -22,6 +23,7 @@ export interface Morpheme {
   readonly word_position: number;
 }
 
+/** @hime5 textlint-rule-preset-ja.tokenize.tokenizer */
 export interface Tokenizer {
   readonly tokenize: (text: string) => readonly Morpheme[];
   readonly tokenizeForSentence: (text: string) => readonly Morpheme[];
@@ -75,6 +77,7 @@ const field = (details: readonly string[], index: number): string =>
     Option.getOrElse(() => NONE),
   );
 
+/** @hime5 textlint-rule-preset-ja.tokenize.spoken */
 type Spoken = Pick<Morpheme, "reading" | "pronunciation">;
 
 const spokenOf = (token: Token): Spoken =>
@@ -107,6 +110,7 @@ const morphemeOf = (token: Token, position: number): Morpheme => ({
   word_position: position,
 });
 
+/** @hime5 textlint-rule-preset-ja.tokenize.walk */
 interface Walk {
   readonly offset: number;
   readonly position: number;

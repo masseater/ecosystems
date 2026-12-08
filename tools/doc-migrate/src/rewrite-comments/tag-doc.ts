@@ -9,6 +9,7 @@ const TAG_LINE = /^@(?<name>[\w-]+)\s*(?<text>.*)$/u;
 /** @hime5 doc-migrate.kept-tags */
 const KEPT_TAGS = ["internal", "stability"];
 
+/** @hime5 doc-migrate.tag */
 interface Tag {
   readonly name: string;
   readonly text: string;

@@ -4,6 +4,7 @@ import { Minimatch } from "minimatch";
 /** @hime5 path-kit.glob.negation */
 const NEGATION = "!";
 
+/** @hime5 path-kit.glob.matcher */
 export type Matcher = (path: string) => boolean;
 
 export const matcher = (patterns: readonly string[]): Matcher => {

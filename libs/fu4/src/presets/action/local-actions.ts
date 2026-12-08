@@ -8,6 +8,7 @@ import { localPath } from "#/presets/uses/index.ts";
 
 import { decodeAction } from "./decode.ts";
 
+/** @hime5 fu4.local-actions.local-action */
 export interface LocalAction {
   readonly metadata: ActionMetadata;
   readonly dir: string;
@@ -16,6 +17,7 @@ export interface LocalAction {
   readonly cached: boolean;
 }
 
+/** @hime5 fu4.local-actions.loaded */
 export type Loaded = Option.Option<Result.Result<LocalAction, string>>;
 
 /** @hime5 fu4.local-actions.metadata-files */

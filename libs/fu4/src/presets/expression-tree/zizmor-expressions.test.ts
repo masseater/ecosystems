@@ -114,6 +114,7 @@ const literalJson = (literal: Literal): unknown => {
   return literal;
 };
 
+/** @hime5 fu4.test.zizmor-expressions.recur */
 type Recur = (spanned: Spanned) => unknown;
 
 const exprJson =

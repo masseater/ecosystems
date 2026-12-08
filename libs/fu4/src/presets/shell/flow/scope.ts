@@ -8,6 +8,7 @@ export type Status = (typeof STATUS)[keyof typeof STATUS];
 /** @hime5 fu4.shell-flow-scope.empty-status */
 const EMPTY_STATUS = STATUS.empty;
 
+/** @hime5 fu4.shell-flow-scope.scope */
 export interface Scope {
   readonly statuses: ReadonlyMap<string, Status>;
 }
@@ -140,6 +141,7 @@ export const joinAll = (flows: readonly Option.Option<Scope>[]): Option.Option<S
   return joined;
 };
 
+/** @hime5 fu4.shell-flow-scope.change */
 export interface Change {
   readonly name: string;
   readonly status: Status;

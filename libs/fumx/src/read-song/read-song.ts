@@ -27,6 +27,7 @@ const VALIDATION = {
   stopAfterParsingErrors: true,
 };
 
+/** @hime5 fumx.read-song.source-issue */
 export interface SourceIssue {
   readonly path: string;
   readonly line: number;
@@ -36,6 +37,7 @@ export interface SourceIssue {
   readonly message: string;
 }
 
+/** @hime5 fumx.read-song.song-source */
 export type SongSource =
   | {
       readonly status: "invalid";
@@ -56,6 +58,7 @@ const messageOf: From<Diagnostic["message"], string> = (message) => {
   return message.value;
 };
 
+/** @hime5 fumx.read-song.reader */
 type Reader = From<string, Effect.Effect<Option.Option<string>>>;
 
 const loader: From<FumxServices, From<Reader, From<URI, Effect.Effect<void>>>> =

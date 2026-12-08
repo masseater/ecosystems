@@ -48,6 +48,7 @@ const SEMVER_ECOSYSTEMS: ReadonlySet<string> = new Set([
   "uv",
 ]);
 
+/** @hime5 fu4.dependabot-cooldown.semver-key */
 type SemverKey = readonly [string, (cooldown: Cooldown) => Option.Option<number>];
 
 /** @hime5 fu4.dependabot-cooldown.semver-keys */
@@ -57,6 +58,7 @@ const SEMVER_KEYS: readonly SemverKey[] = [
   ["semver-patch-days", ({ semverPatchDays }): Option.Option<number> => semverPatchDays],
 ];
 
+/** @hime5 fu4.dependabot-cooldown.configured */
 interface Configured {
   readonly minimum: number;
   readonly update: UpdateView;

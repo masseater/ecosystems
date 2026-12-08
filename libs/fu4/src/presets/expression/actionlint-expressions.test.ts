@@ -40,23 +40,27 @@ const NEXT = 1;
 /** @hime5 fu4.test.actionlint-expressions.custom-functions */
 const CUSTOM_FUNCTIONS = "not run: custom function signatures";
 
+/** @hime5 fu4.test.actionlint-expressions.recorded-object */
 interface RecordedObject {
   readonly kind: "object";
   readonly props: Readonly<Record<string, RecordedType>>;
   readonly mapped: RecordedType | null;
 }
 
+/** @hime5 fu4.test.actionlint-expressions.recorded-array */
 interface RecordedArray {
   readonly kind: "array";
   readonly elem: RecordedType;
   readonly deref: boolean;
 }
 
+/** @hime5 fu4.test.actionlint-expressions.recorded-type */
 type RecordedType =
   | { readonly kind: "any" | "null" | "number" | "bool" | "string" }
   | RecordedObject
   | RecordedArray;
 
+/** @hime5 fu4.test.actionlint-expressions.lazy */
 type Lazy = () => Schema.Codec<RecordedType>;
 
 const objectMember = (lazy: Lazy): Schema.Codec<RecordedObject> =>
@@ -122,6 +126,7 @@ const Recorded = Schema.fromJsonString(
   Schema.Struct({ parses: Schema.Array(ParseSchema), checks: Schema.Array(CheckSchema) }),
 );
 
+/** @hime5 fu4.test.actionlint-expressions.outcome */
 interface Outcome {
   readonly id: string;
   readonly want: readonly string[];
@@ -161,6 +166,7 @@ const followsDispatch = (updates: readonly Update[], index: number): boolean =>
     Option.exists((before) => before.name === DISPATCH),
   );
 
+/** @hime5 fu4.test.actionlint-expressions.updater */
 type Updater = (checker: Checker) => (type: ObjectType) => void;
 
 /** @hime5 fu4.test.actionlint-expressions.updaters */

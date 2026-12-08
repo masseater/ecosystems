@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import type { Scope } from "effect";
 import { serve } from "srvx";
 
+/** @hime5 node-repo.serve-web.web-handler */
 export type WebHandler = (request: Request) => Promise<Response>;
 
 export const serveWeb = ({

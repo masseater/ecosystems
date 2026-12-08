@@ -1,9 +1,12 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+/** @hime5 fu4.args.predicate */
 export type Predicate = (arg: string) => boolean;
 
+/** @hime5 fu4.args.rest */
 export type Rest = Option.Option<readonly string[]>;
 
+/** @hime5 fu4.args.taken */
 export interface Taken {
   readonly value: string;
   readonly rest: readonly string[];

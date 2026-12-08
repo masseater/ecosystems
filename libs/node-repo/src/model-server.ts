@@ -18,17 +18,20 @@ export const EMBEDDING_GEMMA_2 = {
   dimensions: 768,
 } as const;
 
+/** @hime5 node-repo.model-server.server-options */
 export interface ServerOptions extends LocationOptions {
   readonly timeoutMillis?: number;
   readonly idleMillis?: number;
   readonly engine?: string;
 }
 
+/** @hime5 node-repo.model-server.model-options */
 export interface ModelOptions extends ServerOptions {
   readonly model?: string;
   readonly dtype?: string;
 }
 
+/** @hime5 node-repo.model-server.embed-options */
 export interface EmbedOptions extends ModelOptions {
   readonly texts: readonly string[];
   readonly dimensions?: number;
@@ -115,6 +118,7 @@ export const prepare = (options: ModelOptions): Promise<void> =>
 export const warm = (options: ModelOptions): Promise<void> =>
   using(options, (client) => client.Warm(keyOf(options)));
 
+/** @hime5 node-repo.model-server.server-state */
 export type ServerState = { readonly running: false } | ({ readonly running: true } & Status);
 
 const stateOf = (found: Option.Option<Status>): ServerState =>

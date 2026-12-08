@@ -11,6 +11,7 @@ import { valueStatus } from "./values.ts";
 /** @hime5 fu4.statements.branch-clauses */
 const CLAUSES = new Set(["elif_clause", "else_clause"]);
 
+/** @hime5 fu4.statements.split */
 interface Split {
   readonly condition: readonly SyntaxNode[];
   readonly body: readonly SyntaxNode[];
@@ -30,6 +31,7 @@ const splitAtThen = (node: SyntaxNode): Split => {
   };
 };
 
+/** @hime5 fu4.statements.clauses */
 interface Clauses {
   readonly analysis: Analysis;
   readonly node: SyntaxNode;

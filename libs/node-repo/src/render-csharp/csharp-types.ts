@@ -14,8 +14,10 @@ import { FetchingJSONSchemaStore, InputData, JSONSchemaInput, quicktype } from "
 
 import { NotAnObject } from "./not-an-object.ts";
 
+/** @hime5 node-repo.csharp-types.root-type */
 export type Root = Readonly<{ name: string; object: boolean; ast: SchemaAST.AST }>;
 
+/** @hime5 node-repo.csharp-types.target */
 export type Target = Readonly<{
   namespace: string;
   framework: "NewtonSoft" | "SystemTextJson";

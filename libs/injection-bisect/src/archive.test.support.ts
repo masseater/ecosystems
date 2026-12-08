@@ -3,6 +3,7 @@ import { Tar } from "effect/encoding";
 import { strToU8, zip } from "fflate";
 import type { AsyncZippable } from "fflate";
 
+/** @hime5 injection-bisect.test.archive.files */
 export type Files = Readonly<Record<string, string | Uint8Array>>;
 
 /** @hime5 injection-bisect.test.archive.stored */

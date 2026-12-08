@@ -24,8 +24,10 @@ const maxSeconds = numberOption({ key: "seconds", fallback: DEFAULT_SECONDS });
 
 const minRest = numberOption({ key: "rest", fallback: DEFAULT_REST });
 
+/** @hime5 fumx.breath.clock */
 type Clock = (tick: number) => number;
 
+/** @hime5 fumx.breath.phrase */
 type Phrase = Arr.NonEmptyReadonlyArray<Sounding>;
 
 const phrasesOf =

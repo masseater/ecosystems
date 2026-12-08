@@ -56,6 +56,7 @@ const inScale =
   (midi: number): boolean =>
     Arr.contains(stepsOf(key), pitchClassOf(midi - key.pitchClass));
 
+/** @hime5 fumx.out-of-key.fits */
 type Fits = (sounding: Sounding) => boolean;
 
 const inChordOf = (soundings: readonly Sounding[]): Fits => {
@@ -122,6 +123,7 @@ const fitsOf =
       Option.match({ onNone: () => true, onSome: (key) => inScale(key)(sounding.midi) }),
     );
 
+/** @hime5 fumx.out-of-key.note-check */
 interface NoteCheck {
   readonly report: Reporter;
   readonly keys: readonly KeySpan[];

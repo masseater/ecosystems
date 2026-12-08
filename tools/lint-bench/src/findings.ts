@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
+/** @hime5 lint-bench.findings.location */
 export interface Location {
   readonly path: string;
   readonly line: number | string;

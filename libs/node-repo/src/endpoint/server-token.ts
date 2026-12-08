@@ -10,6 +10,7 @@ const TOKEN_BYTES = 32;
 /** @hime5 node-repo.server-token.query-mark */
 const QUERY_MARK = "?";
 
+/** @hime5 node-repo.server-token.handshake */
 interface Handshake {
   readonly req: { readonly url?: string | undefined };
 }

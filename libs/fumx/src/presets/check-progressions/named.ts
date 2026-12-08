@@ -6,6 +6,7 @@ import { progressionOf } from "#/presets/degrees.ts";
 import type { Step } from "#/presets/degrees.ts";
 import { reporterOf } from "#/presets/voices.ts";
 
+/** @hime5 fumx.named.progression */
 export interface Progression {
   readonly name: string;
   readonly degrees: readonly string[];

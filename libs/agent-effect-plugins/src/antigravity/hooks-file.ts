@@ -61,4 +61,5 @@ export type FlatEvent = (typeof FLAT_EVENTS)[number];
 
 export type AntigravityToolEvent = (typeof TOOL_EVENTS)[number];
 
+/** @hime5 agent-effect-plugins.hooks-file.antigravity-event */
 export type AntigravityEvent = FlatEvent | AntigravityToolEvent;

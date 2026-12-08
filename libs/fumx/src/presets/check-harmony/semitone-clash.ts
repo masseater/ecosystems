@@ -31,6 +31,7 @@ const MINOR_SEVENTH = 10;
 
 const isBass = hasRole(["bass"]);
 
+/** @hime5 fumx.semitone-clash.excused */
 type Excused = (bottom: Sounding, top: Sounding) => boolean;
 
 const dominantOver =

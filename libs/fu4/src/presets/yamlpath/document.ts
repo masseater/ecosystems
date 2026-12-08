@@ -15,17 +15,20 @@ const NAME_START = 1;
 /** @hime5 fu4.yamlpath-document.utf8-encoder */
 const encoder = new TextEncoder();
 
+/** @hime5 fu4.yamlpath-document.anchor */
 export interface Anchor {
   readonly name: string;
   readonly start: number;
   readonly target: SyntaxNode;
 }
 
+/** @hime5 fu4.yamlpath-document.point */
 export interface Point {
   readonly row: number;
   readonly column: number;
 }
 
+/** @hime5 fu4.yamlpath-document.document */
 export interface Document {
   readonly text: string;
   readonly root: SyntaxNode;

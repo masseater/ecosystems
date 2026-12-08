@@ -6,18 +6,21 @@ import { quote, sortedQuotes } from "#/presets/text/index.ts";
 import { ROOTS, childOf, elementsOf, isLeaf } from "./input-tree.ts";
 import type { InputNode } from "./input-tree.ts";
 
+/** @hime5 fu4.expression-untrusted.untrusted */
 export interface Untrusted {
   readonly enter: (expr: Expr) => void;
   readonly leave: (expr: Expr) => void;
   readonly finish: () => readonly ExprError[];
 }
 
+/** @hime5 fu4.expression-untrusted.walk */
 interface Walk {
   readonly filtering: boolean;
   readonly cur: readonly InputNode[];
   readonly start: Option.Option<Token>;
 }
 
+/** @hime5 fu4.expression-untrusted.stepped */
 interface Stepped {
   readonly walk: Walk;
   readonly error: Option.Option<ExprError>;
