@@ -6,6 +6,7 @@ import { fileChecksOf } from "./file-checks.ts";
 import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";
 import type { FileFacts } from "./free-literals.ts";
+import { TEST_FILE } from "./name-lists.ts";
 import { ownerDeclarationsIn } from "./owners.ts";
 import type { Owner } from "./owners.ts";
 import { sitesOutside } from "./sites.ts";
@@ -45,6 +46,22 @@ const nodesOf = (sites: readonly ValueSite[]): readonly ValueSite["node"][] =>
     sites,
     Arr.map((site) => site.node),
   );
+
+/** Source files of a project other than tests, which may spell the values they pin as literals. */
+const productionFilesOf = (project: Project): Project["sourceFiles"] =>
+  pipe(
+    project.sourceFiles,
+    Arr.filter((sourceFile) => !TEST_FILE.test(sourceFile.fileName)),
+  );
+
+/** Runs every per-file check on one source file. */
+const runChecks =
+  (checks: ReturnType<typeof fileChecksOf>) =>
+  (sourceFile: Project["sourceFiles"][number]): readonly Problem[] =>
+    pipe(
+      checks,
+      Arr.flatMap((check) => check(sourceFile)),
+    );
 
 /**
  * Input that checks a project: the owners known across the repository and extra per-file checks.
@@ -90,15 +107,10 @@ export const analyzeProject =
           Arr.flatMap((found) => found.problems),
         ),
         ...pipe(
-          project.sourceFiles,
-          Arr.flatMap((sourceFile) => [
-            ...ownedLiteralProblems(context)(sourceFile, excluded),
-            ...pipe(
-              fileChecks,
-              Arr.flatMap((check) => check(sourceFile)),
-            ),
-          ]),
+          productionFilesOf(project),
+          Arr.flatMap((sourceFile) => ownedLiteralProblems(context)(sourceFile, excluded)),
         ),
+        ...pipe(project.sourceFiles, Arr.flatMap(runChecks(fileChecks))),
       ],
       unowned: pipe(
         verdicts,

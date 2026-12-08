@@ -1,10 +1,4 @@
-export {
-  dependencyEntries,
-  installedManifest,
-  readManifest,
-  workspaceDependencies,
-} from "@r_masseater/repo-kit/package-dependencies";
-export type { DependencyEntry } from "@r_masseater/repo-kit/package-dependencies";
+export { installedManifest, readManifest } from "@r_masseater/repo-kit/package-dependencies";
 export { renovatePresetOf } from "./model/renovate-preset.ts";
 export { STACK_CATALOG } from "./model/stack-catalog.ts";
 export { entryNameOf, isBinEntry, publicEntriesOf } from "./model/public-entries.ts";

@@ -12,7 +12,7 @@ import {
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { SCRIPT_LANGUAGE, INPUT_KIND } from "#/config/index.ts";
+import { SCRIPT_LANGUAGE } from "#/config/index.ts";
 
 import { format } from "./format.ts";
 import { definePlugin, defineRule, fu4Section, lint, workflowPathspecs } from "./index.ts";
@@ -263,7 +263,7 @@ test("lints a text with an explicit input kind", () =>
     const diagnostics = yield* lintText({
       root: ".",
       path: "test.yaml",
-      kind: INPUT_KIND.workflow,
+      kind: "workflow",
       text: SOURCE,
       config: configWith({ "example/first-key": "error" }),
     });

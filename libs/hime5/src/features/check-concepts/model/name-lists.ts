@@ -24,7 +24,8 @@ export const MINIMUM_NAMES = 2;
 export const MISSING_ALLOWANCE = 1;
 
 /**
- * Path pattern of test files, whose hand-written lists are expected and never reported.
+ * Path pattern of test files, which spell the values they pin, so their hand-written lists and
+ * owned literals are never reported.
  * @hime5 hime5.name-lists.test-file
  */
 export const TEST_FILE = /\.test(?:\.[\w-]+)?\.[cm]?tsx?$/u;

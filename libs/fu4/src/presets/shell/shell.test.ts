@@ -12,7 +12,7 @@ import {
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { SCRIPT_LANGUAGE, INPUT_KIND } from "#/config/index.ts";
+import { SCRIPT_LANGUAGE } from "#/config/index.ts";
 import type { Fu4Config } from "#/config/index.ts";
 import { lintText } from "#/lint-text.test.support.ts";
 import { defineRule } from "#/rule/index.ts";
@@ -147,7 +147,7 @@ const compare = Effect.fn("compare")(function* compare(dir: string, name: string
   const found = yield* lintText({
     root: dir,
     path: "test.yaml",
-    kind: INPUT_KIND.workflow,
+    kind: "workflow",
     text: "",
     config: configOf(script),
   });

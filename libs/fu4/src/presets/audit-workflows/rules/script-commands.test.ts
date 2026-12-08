@@ -2,7 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Effect, ManagedRuntime, Option, Result, Schema, pipe } from "effect";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
-import { lintText, INPUT_KIND } from "#/lint-text.test.support.ts";
+import { lintText } from "#/lint-text.test.support.ts";
 import RAW_CASES from "#/presets/audit-workflows/fixtures/script-cases.json" with { type: "json" };
 import type { Dialect, ScriptParser } from "#/presets/audit-workflows/script.ts";
 import { defineRule } from "#/rule/index.ts";
@@ -42,7 +42,7 @@ beforeAll(() =>
   lintText({
     root: ".",
     path: "capture.yml",
-    kind: INPUT_KIND.workflow,
+    kind: "workflow",
     text: "",
     config: { plugins: { capture: { rules: { capture } } }, rules: { "capture/capture": "error" } },
   }).pipe(Effect.asVoid, services.runPromise),

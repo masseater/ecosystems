@@ -15,7 +15,7 @@ const inputs = [...LOCKED.input, ...(await ignoredDirectories(`${import.meta.dir
 export default defineConfig({
   msch: {
     kind: "vertical-slice-architecture",
-    fallow: { ignoreDependencies: ["oxlint-plugin-eslint"] },
+    fallow: { ignoreDependencies: ["eslint-plugin-jsdoc", "oxlint-plugin-eslint"] },
     publish: { installSize: "350 MB", anyOwner: true },
   },
   plugins: [otlp()],

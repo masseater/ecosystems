@@ -17,13 +17,7 @@ import type { MatrixView } from "#/presets/audit-workflows/step.ts";
 import { fencedInRoute } from "./expressions.ts";
 import { expandsToStaticValues } from "./matrix.ts";
 import { matrixOf, normalJobsOf } from "./workflow.ts";
-import {
-  NOT_BUILT,
-  SEQUENTIAL,
-  inputFor,
-  workflowOf,
-  INPUT_KIND,
-} from "./zizmor-units-inputs.test.support.ts";
+import { NOT_BUILT, SEQUENTIAL, inputFor, workflowOf } from "./zizmor-units-inputs.test.support.ts";
 import type { Checked } from "./zizmor-units-inputs.test.support.ts";
 import { FIXTURE, Recorded, contextOf, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
@@ -108,7 +102,7 @@ const matrixOutcome =
       inputFor({
         root,
         path: `.github/workflows/${found.id}.yml`,
-        kind: INPUT_KIND.workflow,
+        kind: "workflow",
         text: found.source,
       }),
       (input): Outcome => ({

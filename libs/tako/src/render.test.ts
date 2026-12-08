@@ -4,7 +4,6 @@ import { expect } from "vite-plus/test";
 
 import { failWith } from "#/errors.ts";
 import type { RenderError } from "#/errors.ts";
-import { FORMAT, THEME } from "#/figure/index.ts";
 import type { Format, Theme } from "#/figure/index.ts";
 
 import { renderFigure } from "./render.ts";
@@ -33,7 +32,7 @@ const render = (name: string, theme: Theme, format: Format): Effect.Effect<strin
 
 it.effect("a flow with a hero number renders to an SVG", () =>
   Effect.gen(function* heroFlow() {
-    const svg = yield* render("hero-flow.typ", THEME.light, FORMAT.svg);
+    const svg = yield* render("hero-flow.typ", "light", "svg");
 
     expect(svg).toContain("<svg");
   }),
@@ -41,8 +40,8 @@ it.effect("a flow with a hero number renders to an SVG", () =>
 
 it.effect("the same source renders in light and dark with different backgrounds", () =>
   Effect.gen(function* bothThemes() {
-    const light = yield* render("bars.typ", THEME.light, FORMAT.svg);
-    const dark = yield* render("bars.typ", THEME.dark, FORMAT.svg);
+    const light = yield* render("bars.typ", "light", "svg");
+    const dark = yield* render("bars.typ", "dark", "svg");
 
     expect(light).toContain(String.raw`fill="#fff"`);
     expect(dark).toContain("#14181c");
@@ -52,7 +51,7 @@ it.effect("the same source renders in light and dark with different backgrounds"
 
 it.effect("the PDF output starts with the PDF header", () =>
   Effect.gen(function* pdfHeader() {
-    const pdf = yield* render("bars.typ", THEME.light, FORMAT.pdf);
+    const pdf = yield* render("bars.typ", "light", "pdf");
 
     expect(Str.startsWith(PDF_HEADER)(pdf)).toBe(true);
   }),
@@ -60,7 +59,7 @@ it.effect("the PDF output starts with the PDF header", () =>
 
 it.effect("a kind that does not exist fails with the Typst message", () =>
   Effect.gen(function* unknownKind() {
-    const failure = yield* Effect.flip(render("unknown-kind.typ", THEME.light, FORMAT.svg));
+    const failure = yield* Effect.flip(render("unknown-kind.typ", "light", "svg"));
 
     expect(failure.message).toMatch(/stranger/v);
   }),
@@ -86,8 +85,8 @@ const FIGURES = [
 for (const figure of FIGURES) {
   it.effect(`the ${figure} part renders in both themes`, () =>
     Effect.gen(function* figureRenders() {
-      const light = yield* render(`${figure}.typ`, THEME.light, FORMAT.svg);
-      const dark = yield* render(`${figure}.typ`, THEME.dark, FORMAT.svg);
+      const light = yield* render(`${figure}.typ`, "light", "svg");
+      const dark = yield* render(`${figure}.typ`, "dark", "svg");
 
       expect(light).toContain("<svg");
       expect(dark).toContain("#14181c");
@@ -128,7 +127,7 @@ for (const name of EXAMPLES) {
       const themes: readonly Theme[] = ["light", "dark"];
       for (const theme of themes) {
         const bytes = yield* Effect.tryPromise({
-          try: () => renderFigure({ file: example(name), theme, format: FORMAT.svg }),
+          try: () => renderFigure({ file: example(name), theme, format: "svg" }),
           catch: failWith,
         });
 

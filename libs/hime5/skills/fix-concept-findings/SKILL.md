@@ -21,7 +21,7 @@ export const SEVERITIES = ["informational", "low", "medium", "high"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 ```
 
-A concept id is lowercase kebab-case segments joined by dots, starting with the short name of the package. An id is defined once in a repository. Functions and classes are not concepts. A constant in a test file is a concept but never an owner.
+A concept id is lowercase kebab-case segments joined by dots, starting with the short name of the package. An id is defined once in a repository. Functions and classes are not concepts. A constant in a test file is a concept but never an owner, and a test may spell an owner's value as a literal.
 
 ## Findings
 

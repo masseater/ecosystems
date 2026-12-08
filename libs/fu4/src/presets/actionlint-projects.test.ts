@@ -11,7 +11,6 @@ import {
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import { INPUT_KIND } from "#/config/index.ts";
 import type { Diagnostic } from "#/config/index.ts";
 import { lintText } from "#/lint-text.test.support.ts";
 
@@ -98,7 +97,7 @@ const lintFile = Effect.fn("lintFile")(function* lintFile(
   const found = yield* lintText({
     root: dir,
     path: file,
-    kind: INPUT_KIND.workflow,
+    kind: "workflow",
     text,
     config: project.config,
   });

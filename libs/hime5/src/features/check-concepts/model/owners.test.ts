@@ -20,6 +20,27 @@ const STATUS_OWNER = pipe(
 );
 
 /**
+ * Checks that a test may spell an owner's value, since the test pins the value it expects.
+ * @hime5 hime5.test.owners.leaves-owned-literals-in-tests-alone
+ */
+const leavesOwnedLiteralsInTestsAlone = Effect.gen(function* leavesOwnedLiteralsInTestsAlone() {
+  const findings = yield* findingsIn({
+    "src/status.ts": STATUS_OWNER,
+    "src/status.test.ts": pipe(
+      [
+        'import type { OrderStatus } from "./status.ts";',
+        "export const set = (status: OrderStatus): OrderStatus => status;",
+        'set("draft");',
+        "",
+      ],
+      Arr.join("\n"),
+    ),
+  });
+
+  expect(findings).toStrictEqual([]);
+});
+
+/**
  * Checks that a local union restating, widening or spelling out an owner's values is reported.
  * @hime5 hime5.test.owners.reports-sets-that-restate-extend-or-spell-out-an-owner
  */
@@ -331,12 +352,16 @@ layer(fixtureLayer)("repository owners", (it) => {
   it.effect("ignores files marked as generated", () => ignoresFilesMarkedAsGenerated);
 
   it.effect(
+    "reports duplicates only between packages that can derive from each other",
+    () => reportsDuplicatesOnlyBetweenPackagesTha,
+  );
+});
+
+layer(fixtureLayer)("test files", (it) => {
+  it.effect(
     "leaves constants in test files out of the owners",
     () => leavesTestConstantsOutOfOwners,
   );
 
-  it.effect(
-    "reports duplicates only between packages that can derive from each other",
-    () => reportsDuplicatesOnlyBetweenPackagesTha,
-  );
+  it.effect("leaves owned literals in test files alone", () => leavesOwnedLiteralsInTestsAlone);
 });

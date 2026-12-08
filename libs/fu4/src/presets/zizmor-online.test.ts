@@ -5,7 +5,6 @@ import { afterAll, expect, test } from "vite-plus/test";
 
 import type { Diagnostic } from "#/config/index.ts";
 import type { Fu4Error } from "#/errors.ts";
-import { PERSONA } from "#/presets/audit-workflows/index.ts";
 
 import {
   ADVISORY,
@@ -106,7 +105,7 @@ test(
     Effect.gen(function* tagged() {
       const server = serverOf(checkoutRefs([]));
       const uses = `actions/checkout@${TAGGED} # v4.2.0`;
-      const found = yield* lintedFresh({ uses, server, zizmor: { persona: PERSONA.auditor } });
+      const found = yield* lintedFresh({ uses, server, zizmor: { persona: "auditor" } });
 
       expect(rules(found)).not.toContain("zizmor/impostor-commit");
       expect(rules(found)).not.toContain("zizmor/stale-action-refs");
@@ -121,7 +120,7 @@ test(
     Effect.gen(function* stale() {
       const server = serverOf(checkoutRefs([]));
       const uses = `actions/checkout@${BRANCH_HEAD}`;
-      const found = yield* lintedFresh({ uses, server, zizmor: { persona: PERSONA.auditor } });
+      const found = yield* lintedFresh({ uses, server, zizmor: { persona: "auditor" } });
 
       expect(rules(found)).toContain("zizmor/stale-action-refs");
       expect(rules(found)).not.toContain("zizmor/impostor-commit");
