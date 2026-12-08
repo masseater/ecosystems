@@ -7,7 +7,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^libs/msch/src/app/repository-tasks\\.ts$/"],
+      "managerFilePatterns": ["/^libs/msch/src/repository-tasks\\.ts$/"],
       "matchStrings": [
         "\"(?<depName>[\\w.-]+/[\\w.-]+)\": \\{\\s*version: \"(?<currentValue>[0-9][^\"]*)\""
       ],
