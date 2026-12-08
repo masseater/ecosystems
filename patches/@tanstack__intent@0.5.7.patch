@@ -1,8 +1,8 @@
-diff --git a/dist/blocks-LWaO8Rg8.mjs b/dist/blocks-LWaO8Rg8.mjs
-index e09476c5464efe48b84e8bdb46b438c23e5555fb..6e637c547b28c9acbd87cd619eec398fbf641815 100644
---- a/dist/blocks-LWaO8Rg8.mjs
-+++ b/dist/blocks-LWaO8Rg8.mjs
-@@ -102,15 +102,16 @@ function loadTypeScript(root) {
+diff --git a/dist/blocks-B8iFKKRw.mjs b/dist/blocks-B8iFKKRw.mjs
+index 14b90da..2435b2d 100644
+--- a/dist/blocks-B8iFKKRw.mjs
++++ b/dist/blocks-B8iFKKRw.mjs
+@@ -155,15 +155,16 @@ function loadInstalled(load, name) {
  }
  const hasCompilerApi = (ts) => typeof ts.createProgram === "function";
  async function loadNativeTypeScript(root) {
@@ -22,8 +22,8 @@ index e09476c5464efe48b84e8bdb46b438c23e5555fb..6e637c547b28c9acbd87cd619eec398f
  			};
  		} catch {}
  	}
-@@ -121,7 +122,16 @@ async function withNativeCompiler(native, root, virtualDir, run) {
- 	let projects = 0;
+@@ -175,7 +176,16 @@ function startNativeCompiler(native, root, virtualDir) {
+ 	let previousConfig;
  	const api = new native.api.API({
  		cwd: root,
 -		fs: {
@@ -40,17 +40,24 @@ index e09476c5464efe48b84e8bdb46b438c23e5555fb..6e637c547b28c9acbd87cd619eec398f
  			readFile: (path) => files.get(slash(path)),
  			fileExists: (path) => files.has(slash(path)) || void 0,
  			directoryExists: (path) => `${virtualDir}/`.startsWith(`${slash(path)}/`) || void 0
-@@ -140,11 +150,11 @@ async function withNativeCompiler(native, root, virtualDir, run) {
- 			if (first) process.chdir(dirname(root));
- 			let snapshot;
- 			try {
--				snapshot = await api.updateSnapshot({ openProjects: [config] });
-+				snapshot = await (native.serverFS ? api.createSnapshot({ openProjects: [config] }) : api.updateSnapshot({ openProjects: [config] }));
- 			} finally {
- 				if (first) process.chdir(cwd);
- 			}
--			const project = snapshot.getProject(config);
-+			const project = native.serverFS ? snapshot.getConfiguredProject(config) : snapshot.getProject(config);
- 			if (!project) throw new Error(`could not open ${config}`);
- 			return project;
- 		});
+@@ -195,14 +205,17 @@ function startNativeCompiler(native, root, virtualDir) {
+ 		if (first) process.chdir(dirname(root));
+ 		let snapshot;
+ 		try {
+-			snapshot = await api.updateSnapshot({
++			snapshot = await (native.serverFS ? api.createSnapshot({
++				openProjects: [config],
++				closeProjects
++			}) : api.updateSnapshot({
+ 				openProjects: [config],
+ 				closeProjects
+-			});
++			}));
+ 		} finally {
+ 			if (first) process.chdir(cwd);
+ 		}
+-		const project = snapshot.getProject(config);
++		const project = native.serverFS ? snapshot.getConfiguredProject(config) : snapshot.getProject(config);
+ 		if (!project) throw new Error(`could not open ${config}`);
+ 		return project;
+ 	};
