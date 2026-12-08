@@ -564,6 +564,9 @@ catalogs:
     parse5:
       specifier: 8.1.1
       version: 8.1.1
+    pathe:
+      specifier: 2.0.3
+      version: 2.0.3
     playwright:
       specifier: 1.65.2
       version: 1.65.2
@@ -1069,6 +1072,9 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:>=0.1.0
         version: link:../node-repo
+      pathe:
+        specifier: 'catalog:'
+        version: 2.0.3
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
@@ -1452,6 +1458,9 @@ importers:
       oxlint-plugin-eslint:
         specifier: 'catalog:'
         version: 1.96.0
+      pathe:
+        specifier: 'catalog:'
+        version: 2.0.3
       rolldown:
         specifier: 'catalog:'
         version: 1.4.0
@@ -1847,6 +1856,9 @@ importers:
       effect:
         specifier: catalog:stack
         version: 4.2.1
+      pathe:
+        specifier: 'catalog:'
+        version: 2.0.3
       tsrs:
         specifier: catalog:stack
         version: 7.1.0-beta.tsrs9
