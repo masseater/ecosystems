@@ -9,6 +9,7 @@ export type RuleId =
   | "reference-target"
   | "heading-form"
   | "empty-prerequisites"
+  | "unreachable-document"
   | "absolute-path"
   | "unpinned-url"
   | "unarchived-url";

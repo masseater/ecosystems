@@ -27,12 +27,13 @@ const DOCUMENTS: RuleSet = {
     "document-frontmatter",
     "heading-form",
     "empty-prerequisites",
+    "unreachable-document",
   ]),
 };
 
 const SKILL: RuleSet = {
   plugin: DIALECT.plugin,
-  rules: Struct.omit(DIALECT_RULES, ["document-frontmatter"]),
+  rules: Struct.omit(DIALECT_RULES, ["document-frontmatter", "unreachable-document"]),
 };
 
 export const dialectPlugin: Plugin = definePlugin({ rules: DIALECT.rules });

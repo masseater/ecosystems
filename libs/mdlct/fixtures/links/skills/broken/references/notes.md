@@ -1,3 +1,7 @@
+---
+description: Read when a fixture needs a reference whose links the dialect rejects.
+---
+
 # notes
 
 - [absolute](/skills/broken/SKILL.md)

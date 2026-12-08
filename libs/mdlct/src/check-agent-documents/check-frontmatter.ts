@@ -1,3 +1,4 @@
+import { isPublished } from "@r_masseater/y8/rules";
 import type { RuleContext } from "@r_masseater/y8/rules";
 import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
@@ -57,11 +58,11 @@ export const checkFrontmatter = (context: RuleContext, directory: string): reado
   });
 
 const USE_CASE_ALLOWED =
-  "The frontmatter of a use case holds description, and metadata.keywords when the use case has search words.";
+  "The frontmatter of a use case, and of a reference in a package that is not published, holds description, and metadata.keywords when the document has search words.";
 const NO_USE_CASE_FRONTMATTER =
-  "A use case must start with frontmatter, valid YAML that holds description.";
+  "A use case, and a reference in a package that is not published, must start with frontmatter, valid YAML that holds description.";
 const REFERENCE_FRONTMATTER =
-  "A file under references/ is plain Markdown without frontmatter, as TanStack Intent requires.";
+  "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
 const REFERENCE = /(?:^|\/)skills\/[^/]+\/references\//u;
 
 const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
@@ -95,12 +96,16 @@ const checkReference = (context: RuleContext): readonly Finding[] =>
     ],
   });
 
+const isPublishedReference = (context: RuleContext): boolean =>
+  REFERENCE.test(context.filename) &&
+  pipe(
+    Option.fromNullishOr(context.manifestOf(context.filename)),
+    Option.exists((manifest) => isPublished(manifest.data)),
+  );
+
 /** @internal */
 export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
-  Option.match(
-    Option.liftPredicate(context.filename, (file) => REFERENCE.test(file)),
-    {
-      onNone: () => checkUseCase(context),
-      onSome: () => checkReference(context),
-    },
-  );
+  Option.match(Option.liftPredicate(context, isPublishedReference), {
+    onNone: () => checkUseCase(context),
+    onSome: () => checkReference(context),
+  });
