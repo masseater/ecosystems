@@ -7,6 +7,7 @@ import {
   isStringLiteral,
   isTypeAliasDeclaration,
   isTypeLiteralNode,
+  isUnionTypeNode,
   isVariableDeclaration,
 } from "@r_masseater/repo-kit/compiler";
 import type {
@@ -37,6 +38,8 @@ import { Array as Arr, Option, Order, pipe } from "effect";
 import { derivedDeclarationsOf } from "./derivation.ts";
 import { declaredBy, openTypeIdsOf, sameProperty } from "./property-match.ts";
 import type { OpenTypeIds } from "./property-match.ts";
+import { shapeFlowsIn } from "./shape-flows.ts";
+import type { ShapeFlow } from "./shape-flows.ts";
 
 /** @hime5 hime5.shapes.shape-context */
 export interface ShapeContext {
@@ -106,19 +109,35 @@ const schemaShapeOf =
     );
   };
 
+const unionMemberShapesOf =
+  (checker: Checker) =>
+  (node: Node): readonly ShapeSite[] => {
+    if (
+      !isTypeAliasDeclaration(node) ||
+      isGenericDeclaration(node) ||
+      !isUnionTypeNode(node.type)
+    ) {
+      return [];
+    }
+    return pipe(
+      node.type.types,
+      Arr.filter(isTypeLiteralNode),
+      Arr.map((member) => ({ node: member, type: checker.getTypeFromTypeNode(member) })),
+    );
+  };
+
 const shapeSitesIn =
   (checker: Checker) =>
   (sourceFile: SourceFile): readonly ShapeSite[] =>
-    Arr.getSomes(
-      pipe(
-        descendantsOf(sourceFile),
-        Arr.map((node) =>
-          declaredShapeOf(checker)(node).pipe(
-            Option.orElse(() => schemaShapeOf(checker)(node)),
-            Option.map((type) => ({ node, type })),
-          ),
-        ),
-      ),
+    pipe(
+      descendantsOf(sourceFile),
+      Arr.flatMap((node) => {
+        const direct = declaredShapeOf(checker)(node).pipe(
+          Option.orElse(() => schemaShapeOf(checker)(node)),
+          Option.map((type) => ({ node, type })),
+        );
+        return [...Option.toArray(direct), ...unionMemberShapesOf(checker)(node)];
+      }),
     );
 
 /** @hime5 hime5.shapes.local-property */
@@ -254,8 +273,23 @@ const candidatesOf =
     return Arr.sort(candidates, matchOrder);
   };
 
+const flowProblem = (site: ShapeSite, flows: readonly ShapeFlow[]): Option.Option<Problem> =>
+  pipe(
+    flows,
+    Arr.filter((flow) => flow.declaration === site.node),
+    Arr.map((flow) => flow.target),
+    Arr.dedupe,
+    Option.liftPredicate(Arr.isReadonlyArrayNonEmpty),
+    Option.map((targets) =>
+      problemAt({
+        rule: "library-shape",
+        message: `This shape copies ${Arr.join(Arr.take(targets, CANDIDATE_LIMIT), ", ")}. Derive it from the library type instead of copying its properties.`,
+      })(site.node),
+    ),
+  );
+
 const shapeProblemOf =
-  (context: ShapeContext, open: OpenTypeIds) =>
+  (context: ShapeContext, open: OpenTypeIds, flows: readonly ShapeFlow[]) =>
   (site: ShapeSite): Option.Option<Problem> => {
     const symbols = context.checker.getPropertiesOfType(site.type);
     if (symbols.length < MINIMUM_SHAPE_PROPERTIES) {
@@ -265,7 +299,10 @@ const shapeProblemOf =
     return Option.liftPredicate(
       candidatesOf(context, open)(site, locals),
       Arr.isReadonlyArrayNonEmpty,
-    ).pipe(Option.map((found) => shapeProblem(site, found)));
+    ).pipe(
+      Option.map((found) => shapeProblem(site, found)),
+      Option.orElse(() => flowProblem(site, flows)),
+    );
   };
 
 export const shapeProblemsIn =
@@ -276,10 +313,16 @@ export const shapeProblemsIn =
       return [];
     }
     const open = openTypeIdsOf(context.checker);
+    const flows = shapeFlowsIn({
+      checker: context.checker,
+      program: context.program,
+      open,
+      minimumProperties: MINIMUM_SHAPE_PROPERTIES,
+    })(sourceFile);
     return Arr.getSomes(
       pipe(
         sites,
-        Arr.map((site) => shapeProblemOf(context, open)(site)),
+        Arr.map((site) => shapeProblemOf(context, open, flows)(site)),
       ),
     );
   };
