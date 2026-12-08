@@ -70,7 +70,7 @@ export const plugin = definePlugin({
 });
 ```
 
-`pluginFiles(plugin, { name, description })` returns the text of `.claude-plugin/plugin.json` and the hooks file for Claude Code, and of `.antigravity-plugin/plugin.json` and the root `hooks.json` for Antigravity. The name and description come from the caller, usually the plugin's `package.json`. plugin.json gets no `version`, so Claude Code takes each commit as a new version. `modules` lists Claude Code's function hooks. A plugin that ships its hooks bundled, such as a command published to npm, sets `command` on the hook to the file under the plugin root and its arguments, like `["dist/main.mjs", "hook"]`, and runs `handleHook` there.
+`pluginFiles(plugin, { name, description, version })` returns the text of `.claude-plugin/plugin.json` and the hooks file for Claude Code, and of `.antigravity-plugin/plugin.json` and the root `hooks.json` for Antigravity. The fields come from the caller, usually the plugin's `package.json`. Pass `version` only for a package published on npm, whose installed copies Claude Code knows by that version; without it, plugin.json gets no `version`, so Claude Code takes each commit of a plugin installed from the repository as a new version. `agent-effect-plugins sync` and msch pass it unless the package is private. `modules` lists Claude Code's function hooks. A plugin that ships its hooks bundled, such as a command published to npm, sets `command` on the hook to the file under the plugin root and its arguments, like `["dist/main.mjs", "hook"]`, and runs `handleHook` there.
 
 Write the files with the command, or let `@r_masseater/msch` write them and report them when they are stale:
 

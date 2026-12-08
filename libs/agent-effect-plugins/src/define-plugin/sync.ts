@@ -9,7 +9,7 @@ import { pluginNameOf, staleFiles } from "./stale.ts";
 /** @hime5 agent-effect-plugins.sync.definition-file File whose presence, next to a package manifest, marks a directory as a plugin to generate. */
 const DEFINITION = "plugin.ts";
 
-/** @hime5 agent-effect-plugins.sync.manifest-file Package manifest file a plugin directory must have and that supplies the plugin name and summary. */
+/** @hime5 agent-effect-plugins.sync.manifest-file Package manifest file a plugin directory must have and that supplies the plugin name, its summary and, unless the package is private, its version. */
 const MANIFEST = "package.json";
 
 /** @hime5 agent-effect-plugins.sync.skipped-directories Directory names the plugin search never descends into, because they hold dependencies or version control data. */
@@ -18,6 +18,8 @@ const SKIPPED = new Set(["node_modules", ".git"]);
 const PackageFieldsSchema = Schema.Struct({
   name: Schema.String,
   description: Schema.optionalKey(Schema.String),
+  version: Schema.optionalKey(Schema.String),
+  private: Schema.optionalKey(Schema.Boolean),
 });
 
 const decodePackage = Schema.decodeUnknownEffect(Schema.fromJsonString(PackageFieldsSchema));
@@ -86,12 +88,17 @@ const generated = Effect.fn("generated")(function* generated(directory: string) 
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(directory, MANIFEST));
-  const fields = yield* decodePackage(text);
+  const { private: unpublished, version, ...fields } = yield* decodePackage(text);
   const loaded = yield* Effect.tryPromise({
     try: (): Promise<unknown> => import(pathToFileURL(path.join(directory, DEFINITION)).href),
     catch: unloadable(directory),
   });
-  return yield* moduleFiles(loaded, { ...fields, name: pluginNameOf(fields.name) });
+  const published = pipe(
+    Option.fromUndefinedOr(version),
+    Option.filter(() => unpublished !== true),
+    Option.match({ onNone: () => ({}), onSome: (shipped) => ({ version: shipped }) }),
+  );
+  return yield* moduleFiles(loaded, { ...fields, ...published, name: pluginNameOf(fields.name) });
 });
 
 /** @internal */

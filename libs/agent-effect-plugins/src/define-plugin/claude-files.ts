@@ -1,4 +1,13 @@
-import { Array as Arr, Effect, Option, Record, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Option,
+  Predicate,
+  Record,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
 import type { HookEvent } from "#/claude/index.ts";
 
@@ -147,14 +156,11 @@ const encodeHooks = Schema.encodeEffect(Schema.fromJsonString(HooksFileSchema, {
 
 const manifestOf = (
   plugin: PluginData,
-  { name, description }: PackageFields,
+  { name, description, version }: PackageFields,
   named: Option.Option<string>,
 ): PluginManifest => ({
   name,
-  ...Option.match(Option.fromUndefinedOr(description), {
-    onNone: () => ({}),
-    onSome: (text) => ({ description: text }),
-  }),
+  ...pipe({ description, version }, Record.filter(Predicate.isNotUndefined)),
   ...plugin.manifest,
   ...Option.match(named, { onNone: () => ({}), onSome: (path) => ({ hooks: `./${path}` }) }),
 });
