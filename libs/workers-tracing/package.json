@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/workers-tracing",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Reads the spans that Cloudflare Workers recorded back through the Workers Observability API and fails when an expected span is missing, so CI can check that tracing still works after a deploy.",
   "keywords": [
     "cloudflare-workers",
