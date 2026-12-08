@@ -22,7 +22,7 @@ npx -p @r_masseater/injection-bisect -p @effect/platform-node -p effect injectio
 It needs Node.js and an OpenRouter API key.
 
 ```sh
-npm install @r_masseater/injection-bisect effect
+npm install @r_masseater/injection-bisect effect @effect/ai-openrouter
 export OPENROUTER_API_KEY=sk-or-...
 ```
 
