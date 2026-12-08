@@ -1,10 +1,13 @@
 import { Option, Record as Rec, String as Str, pipe } from "effect";
 import semver from "semver";
+import type { ReleaseType } from "semver";
+
+const RANK = { patch: 0, minor: 1, major: 2 } as const satisfies Partial<
+  Record<ReleaseType, number>
+>;
 
 /** @internal */
-export type Bump = "patch" | "minor" | "major";
-
-const RANK: Readonly<Record<Bump, number>> = { patch: 0, minor: 1, major: 2 };
+export type Bump = keyof typeof RANK;
 const HEADER = /^(?<type>[a-z]+)(?:\([^)]*\))?(?<breaking>!)?:/u;
 const BREAKING_FOOTER = /^BREAKING[ -]CHANGE:/mu;
 const FEATURE = "feat";

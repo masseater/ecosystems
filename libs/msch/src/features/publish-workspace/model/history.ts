@@ -58,11 +58,7 @@ const missingOf = (
 ): Effect.Effect<readonly string[], Effect.Error<Lookup>, Effect.Services<Lookup>> =>
   Effect.filter(commits, isMissing, { concurrency: LOOKUP_CONCURRENCY });
 
-/**
- * Fetches a shallow checkout's history back to the given commits, doubling the depth on each try,
- * so a release reads the commits since each tag without downloading the whole history.
- * @internal
- */
+/** @internal */
 export const reachCommits = Effect.fn("publish.reachCommits")(function* reachCommits(
   head: string,
   commits: readonly string[],

@@ -44,6 +44,17 @@ const versionLine = (text: string): number =>
 const message = ({ name, version }: Package, before: string): string =>
   `the version of ${name} changed from ${before} to ${version} by hand. \`msch publish propose\` raises the versions of changed workspaces in its own pull request when they are published, so two changes never claim the same version. Keep ${before} here.`;
 
+const packagesIn = (
+  root: string,
+): Effect.Effect<
+  readonly Package[],
+  Effect.Error<ReturnType<typeof manifestTexts>>,
+  Effect.Services<ReturnType<typeof manifestTexts>>
+> =>
+  manifestTexts(root).pipe(
+    Effect.map(Arr.flatMap(({ file, text }) => Option.toArray(packageAt(file, text)))),
+  );
+
 /** @internal */
 export const checkPackageVersions = Effect.fn("checkPackageVersions")(
   function* checkPackageVersions(root: string) {
@@ -52,11 +63,7 @@ export const checkPackageVersions = Effect.fn("checkPackageVersions")(
     if (Option.isNone(base)) {
       return [];
     }
-    const manifests = yield* manifestTexts(root);
-    const packages = pipe(
-      manifests,
-      Arr.flatMap(({ file, text }) => Option.toArray(packageAt(file, text))),
-    );
+    const packages = yield* packagesIn(root);
     const found = yield* Effect.forEach(
       packages,
       (pack) =>
