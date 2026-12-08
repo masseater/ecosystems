@@ -59,7 +59,3 @@ jobs:
         env:
           VPA_BASE: HEAD^1
         run: vp exec msch
-      - if: github.event_name == 'pull_request'
-        env:
-          VPA_BASE: HEAD^1
-        run: vp exec msch unbumped

@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/veltrion",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "Wrap one remote MCP server into a standalone CLI executable: tools, schemas, calls, MCP Skills sync, resources and prompts over Streamable HTTP (2026-07-28 and 2025-11-25), with credentials read from environment variables such as Network Secret placeholders.",
   "keywords": [
     "cli",

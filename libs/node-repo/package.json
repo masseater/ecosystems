@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/node-repo",
-  "version": "0.3.0",
+  "version": "0.2.0",
   "description": "Effect building blocks for Node.js tools and repository automation: an Effect entry point with OTLP, Claude Code plugin helpers, readers of npm and pnpm files, GitHub Actions steps, commands, file import mapping, Rust and C# types generated from Effect Schema, a resident local model server, and call counting for library exports.",
   "keywords": [
     "actions",

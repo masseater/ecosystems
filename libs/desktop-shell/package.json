@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/desktop-shell",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "description": "What masseater's Tauri desktop apps share: screen telemetry, Vite settings and release commands, the media-notes screens, and the Rust crates desktop-shell and media-notes.",
   "keywords": [
     "desktop",

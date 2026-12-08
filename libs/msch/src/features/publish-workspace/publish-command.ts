@@ -6,6 +6,7 @@ import { writeCompatPlan } from "./model/compat-plan.ts";
 import { checkCompat } from "./model/compat.ts";
 import { publishToNpm } from "./model/npm.ts";
 import { dispatchPending, planOf, writePlan } from "./model/plan.ts";
+import { proposeRelease } from "./model/propose.ts";
 import { publishRelease } from "./model/release.ts";
 
 /**
@@ -95,12 +96,35 @@ const dispatch = Command.make(
 );
 
 /**
- * Entry of the release path, grouping every planning, npm, GitHub Release and compatibility
- * subcommand.
+ * Subcommand that opens the release pull request raising the versions of changed workspaces.
+ * @hime5 msch.publish-command.propose
+ */
+const propose = Command.make(
+  "propose",
+  { ref: Argument.String("ref").pipe(Argument.withDescription("The branch to raise versions on")) },
+  (input) => proposeRelease(input.ref),
+).pipe(
+  Command.withDescription(
+    "Opens the pull request that raises the version of every workspace changed since its release",
+  ),
+);
+
+/**
+ * Entry of the release path, grouping every planning, npm, GitHub Release, compatibility, dispatch
+ * and proposal subcommand.
  * @internal
  * @hime5 msch.publish-command.publish
  */
 export const publishCommand = Command.make("publish").pipe(
   Command.withDescription("Plans and publishes a workspace to npm and GitHub Releases"),
-  Command.withSubcommands([plan, npm, release, compat, compatPlan, compatChanged, dispatch]),
+  Command.withSubcommands([
+    plan,
+    npm,
+    release,
+    compat,
+    compatPlan,
+    compatChanged,
+    dispatch,
+    propose,
+  ]),
 );
