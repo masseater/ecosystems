@@ -6,11 +6,11 @@ import { quote, sortedQuotes } from "#/presets/text/index.ts";
 import { CONFIG_NAME } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 
-/** @hime5 fu4.check-config-variable.naming-note Pointer to GitHub's naming conventions for configuration variables, appended to messages about a bad name. */
+/** @hime5 fu4.check-config-variable.naming-note */
 const NOTE =
   "note: see the convention at https://docs.github.com/en/actions/learn-github-actions/variables#naming-conventions-for-configuration-variables";
 
-/** @hime5 fu4.check-config-variable.name-pattern Characters a lower-cased configuration variable name may contain. */
+/** @hime5 fu4.check-config-variable.name-pattern */
 const NAME = /^[\d_a-z]*$/u;
 
 const definedError = (property: string, defined: readonly string[]): Option.Option<string> => {

@@ -4,10 +4,10 @@ import { expect, test } from "vite-plus/test";
 import { compoundOf, utf16Of } from "./compound.test.support.ts";
 import { INJECTION, foundIn } from "./fake-judge.test.support.ts";
 
-/** @hime5 injection-bisect.test.compound.little-endian Byte order of the binary Office formats. */
+/** @hime5 injection-bisect.test.compound.little-endian */
 const LITTLE_ENDIAN = true;
 
-/** @hime5 injection-bisect.test.compound.start Zero offset used for the first byte and empty fields. */
+/** @hime5 injection-bisect.test.compound.start */
 const START = 0;
 
 const concat = (parts: readonly Uint8Array[]): Uint8Array =>
@@ -53,19 +53,19 @@ test("reads the sender, subject and body of an Outlook message", () =>
     }),
   ));
 
-/** @hime5 injection-bisect.test.compound.text-at Offset in the Word stream where the document text begins, right after the file information block. */
+/** @hime5 injection-bisect.test.compound.text-at */
 const TEXT_AT = 512;
 
-/** @hime5 injection-bisect.test.compound.fc-clx Offset in the file information block of the piece table's position in the table stream. */
+/** @hime5 injection-bisect.test.compound.fc-clx */
 const FC_CLX = 418;
 
-/** @hime5 injection-bisect.test.compound.lcb-clx Offset in the file information block of the piece table's size. */
+/** @hime5 injection-bisect.test.compound.lcb-clx */
 const LCB_CLX = 422;
 
-/** @hime5 injection-bisect.test.compound.pcdt Marker byte that starts the piece table in a Word document. */
+/** @hime5 injection-bisect.test.compound.pcdt */
 const PCDT = 2;
 
-/** @hime5 injection-bisect.test.compound.no-properties Empty piece descriptor flags and property modifier. */
+/** @hime5 injection-bisect.test.compound.no-properties */
 const NO_PROPERTIES = 0;
 
 const pieceTableOf = (text: string): Uint8Array => {
@@ -110,16 +110,16 @@ test("reads the text of a Word 97-2003 document without its field codes", () =>
     }),
   ));
 
-/** @hime5 injection-bisect.test.compound.prc Marker byte of a property block that may precede the piece table. */
+/** @hime5 injection-bisect.test.compound.prc */
 const PRC = 1;
 
-/** @hime5 injection-bisect.test.compound.body Japanese meeting-notes sentence used as a Word document's text. */
+/** @hime5 injection-bisect.test.compound.body */
 const BODY = "議事録です。";
 
-/** @hime5 injection-bisect.test.compound.one-property Property block holding one two-byte property, to be skipped before the piece table. */
+/** @hime5 injection-bisect.test.compound.one-property */
 const ONE_PROPERTY = concat([Uint8Array.of(PRC), u16(Uint16Array.BYTES_PER_ELEMENT), u16(START)]);
 
-/** @hime5 injection-bisect.test.compound.with-property Table stream where a property block precedes the piece table. */
+/** @hime5 injection-bisect.test.compound.with-property */
 const WITH_PROPERTY = concat([ONE_PROPERTY, pieceTableOf(BODY)]);
 
 test("skips the properties before the piece table of a Word 97-2003 document", () =>
@@ -131,16 +131,16 @@ test("skips the properties before the piece table of a Word 97-2003 document", (
     }),
   ));
 
-/** @hime5 injection-bisect.test.compound.back-to-itself Negative property length that would send the reader back over the same bytes forever. */
+/** @hime5 injection-bisect.test.compound.back-to-itself */
 const BACK_TO_ITSELF = -3;
 
-/** @hime5 injection-bisect.test.compound.malformed-properties Table streams whose property length is negative or cut off, which must yield no text rather than hang. */
+/** @hime5 injection-bisect.test.compound.malformed-properties */
 const MALFORMED_PROPERTIES = [
   concat([Uint8Array.of(PRC), u16(BACK_TO_ITSELF), pieceTableOf(BODY)]),
   Uint8Array.of(PRC),
 ] as const;
 
-/** @hime5 injection-bisect.test.compound.soon Time limit that catches a reader looping on malformed properties. */
+/** @hime5 injection-bisect.test.compound.soon */
 const SOON = 5000;
 
 test(
@@ -166,10 +166,10 @@ test(
     ),
 );
 
-/** @hime5 injection-bisect.test.compound.atom PowerPoint record types for UTF-16 text, single-byte text and the document container. */
+/** @hime5 injection-bisect.test.compound.atom */
 const ATOM = { textChars: 4000, textBytes: 4008, document: 1000 } as const;
 
-/** @hime5 injection-bisect.test.compound.version PowerPoint record versions of a plain atom and a container. */
+/** @hime5 injection-bisect.test.compound.version */
 const VERSION = { atom: 0, container: 15 } as const;
 
 const atomOf = (version: number, type: number, data: Uint8Array): Uint8Array =>

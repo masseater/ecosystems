@@ -6,22 +6,22 @@ import type { MixerParameter, Song } from "#/index.ts";
 
 import type { MixHabit } from "./mix-habit.ts";
 
-/** @hime5 fumx.mix-facts.decibel-step Coarseness, in decibels, to which relative track levels are rounded so similar mixes match. */
+/** @hime5 fumx.mix-facts.decibel-step */
 const DECIBEL_STEP = 3;
 
-/** @hime5 fumx.mix-facts.pan-steps Number of steps per unit that pan positions are rounded to so similar mixes match. */
+/** @hime5 fumx.mix-facts.pan-steps */
 const PAN_STEPS = 4;
 
-/** @hime5 fumx.mix-facts.send-steps Number of steps per unit that send amounts are rounded to so similar mixes match. */
+/** @hime5 fumx.mix-facts.send-steps */
 const SEND_STEPS = 10;
 
-/** @hime5 fumx.mix-facts.first-line Line reported when a track has no sounding to point at, and the count of leading bars skipped when finding section starts. */
+/** @hime5 fumx.mix-facts.first-line */
 const FIRST_LINE = 1;
 
-/** @hime5 fumx.mix-facts.first-column Column reported when a track has no sounding to point at. */
+/** @hime5 fumx.mix-facts.first-column */
 const FIRST_COLUMN = 1;
 
-/** @hime5 fumx.mix-facts.copy-suffix Numeric suffix a duplicated track gets, removed so copies share the habits of the original. */
+/** @hime5 fumx.mix-facts.copy-suffix */
 const COPY = /-\d+$/u;
 
 export interface MixPlace {

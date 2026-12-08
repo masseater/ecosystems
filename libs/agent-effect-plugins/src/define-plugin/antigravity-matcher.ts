@@ -4,13 +4,13 @@ import { ANY_MCP_TOOL, KNOWN_CLAUDE_TOOLS, antigravityToolsOf } from "#/antigrav
 
 import type { TriggerData } from "./definition.ts";
 
-/** @hime5 agent-effect-plugins.antigravity-matcher.all-tools Claude hook matchers that already mean every tool. */
+/** @hime5 agent-effect-plugins.antigravity-matcher.all-tools */
 const ALL_TOOLS: ReadonlySet<string> = new Set(["", "*"]);
 
-/** @hime5 agent-effect-plugins.antigravity-matcher.mcp-word Detects a Claude matcher aimed at MCP tools, so the Antigravity MCP tool names are added. */
+/** @hime5 agent-effect-plugins.antigravity-matcher.mcp-word */
 const MCP_WORD = /mcp/iu;
 
-/** @hime5 agent-effect-plugins.antigravity-matcher.regex-special Characters to escape when an Antigravity tool name goes into a regular expression. */
+/** @hime5 agent-effect-plugins.antigravity-matcher.regex-special */
 const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
 export type Matcher = Option.Option<Option.Option<string>>;
@@ -32,7 +32,7 @@ const anchored = (names: readonly string[]): Option.Option<string> =>
     Option.map((list) => `^(${pipe(list, Arr.map(patternOf), Arr.join("|"))})$`),
   );
 
-/** @hime5 agent-effect-plugins.antigravity-matcher.every-tool Matcher result for a hook that runs on every tool. */
+/** @hime5 agent-effect-plugins.antigravity-matcher.every-tool */
 const EVERY_TOOL: Matcher = Option.some(Option.none());
 
 const someMatcher = (names: readonly string[]): Matcher => Option.map(anchored(names), Option.some);

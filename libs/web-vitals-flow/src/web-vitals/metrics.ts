@@ -1,29 +1,29 @@
 import { Array, Number, Option, String, pipe } from "effect";
 import type { FlowResult } from "lighthouse";
 
-/** @hime5 web-vitals-flow.metrics.passing-score Lighthouse score a core web vital must reach to count as good; anything lower fails the run. */
+/** @hime5 web-vitals-flow.metrics.passing-score */
 const PASSING_SCORE = 0.9;
 
-/** @hime5 web-vitals-flow.metrics.score-digits Decimal places printed for a Lighthouse score in the summary table. */
+/** @hime5 web-vitals-flow.metrics.score-digits */
 const SCORE_DIGITS = 2;
 
-/** @hime5 web-vitals-flow.metrics.shift-digits Decimal places printed for a unitless layout shift value. */
+/** @hime5 web-vitals-flow.metrics.shift-digits */
 const SHIFT_DIGITS = 3;
 
-/** @hime5 web-vitals-flow.metrics.label-width Column width the metric abbreviation is padded to so table rows line up. */
+/** @hime5 web-vitals-flow.metrics.label-width */
 const LABEL_WIDTH = 4;
 
-/** @hime5 web-vitals-flow.metrics.value-width Column width the formatted measurement is right-aligned in so table rows line up. */
+/** @hime5 web-vitals-flow.metrics.value-width */
 const VALUE_WIDTH = 9;
 
-/** @hime5 web-vitals-flow.metrics.halves Divisor that finds the middle index of sorted runs when taking a median. */
+/** @hime5 web-vitals-flow.metrics.halves */
 const HALVES = 2;
 
 const milliseconds = (value: number): string => `${Math.round(value).toString()}ms`;
 
 const unitless = (value: number): string => value.toFixed(SHIFT_DIGITS);
 
-/** @hime5 web-vitals-flow.metrics.metrics Lighthouse audits reported per step, with their short label, whether they are core web vitals that can fail the run, and how to print them. */
+/** @hime5 web-vitals-flow.metrics.metrics */
 const METRICS = [
   { audit: "largest-contentful-paint", label: "LCP", core: true, format: milliseconds },
   { audit: "interaction-to-next-paint", label: "INP", core: true, format: milliseconds },

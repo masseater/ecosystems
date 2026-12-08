@@ -14,22 +14,22 @@ import type { Case, Context, Measurement } from "#/bench/index.ts";
 import { hyperfine } from "./hyperfine.ts";
 import { sampleRun } from "./sample.ts";
 
-/** @hime5 lint-bench.measure.maximum-runs Most warm runs a case gets even when it is fast. */
+/** @hime5 lint-bench.measure.maximum-runs */
 const MAXIMUM_RUNS = 10;
 
-/** @hime5 lint-bench.measure.cold-runs Most cold runs a case gets, since each clears caches first. */
+/** @hime5 lint-bench.measure.cold-runs */
 const COLD_RUNS = 3;
 
-/** @hime5 lint-bench.measure.drop-caches Shell command that flushes the kernel page cache before a cold run. */
+/** @hime5 lint-bench.measure.drop-caches */
 const DROP_CACHES = "sync; echo 3 > /proc/sys/vm/drop_caches";
 
-/** @hime5 lint-bench.measure.half Factor of the probe time that must fit in the budget for a warmup run. */
+/** @hime5 lint-bench.measure.half */
 const HALF = 2;
 
-/** @hime5 lint-bench.measure.at-least-one Floor for runs and probe time, so a case always runs and the division never divides by zero. */
+/** @hime5 lint-bench.measure.at-least-one */
 const AT_LEAST_ONE = 1;
 
-/** @hime5 lint-bench.measure.no-warmup Warmup count of cold runs, which must start with empty caches. */
+/** @hime5 lint-bench.measure.no-warmup */
 const NO_WARMUP = 0;
 
 export type Settings = Readonly<{ budgetMillis: number; dropCaches: boolean }>;

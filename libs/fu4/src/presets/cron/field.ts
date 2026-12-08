@@ -16,19 +16,19 @@ interface Span {
   readonly step: number;
 }
 
-/** @hime5 fu4.field.one Value one, the default step of a range and the index of the second part of a split range. */
+/** @hime5 fu4.field.one */
 const ONE = 1;
 
-/** @hime5 fu4.field.pair Most parts a range may split into at a hyphen or a slash. */
+/** @hime5 fu4.field.pair */
 const PAIR = 2;
 
-/** @hime5 fu4.field.none Zero, the lowest number a field accepts, the index of the first part and the step that is rejected. */
+/** @hime5 fu4.field.none */
 const NONE = 0;
 
-/** @hime5 fu4.field.uint32-max Largest number a cron field may hold, matching the unsigned 32-bit limit of the Go cron parser. */
+/** @hime5 fu4.field.uint32-max */
 const UINT32_MAX = 4_294_967_295;
 
-/** @hime5 fu4.field.wildcards Characters that stand for the whole range of a cron field. */
+/** @hime5 fu4.field.wildcards */
 const WILDCARDS: readonly string[] = ["*", "?"];
 
 const parseNumber = (expr: string): Result.Result<number, string> => {

@@ -6,40 +6,40 @@ import type { TimelineControl, TimelineNote } from "#/timeline/index.ts";
 
 import type { ChannelEvent, PlacedEvent } from "./placed.ts";
 
-/** @hime5 fumx.channel.none Zero, used as the note-on velocity that MIDI treats as a note-off and as the empty bend cents. */
+/** @hime5 fumx.channel.none */
 const NONE = 0;
 
-/** @hime5 fumx.channel.next Step from one item to the next, used to drop the oldest open note. */
+/** @hime5 fumx.channel.next */
 const NEXT = 1;
 
-/** @hime5 fumx.channel.default-release Release velocity given when a note-off carries none or a note never ends, the MIDI middle value. */
+/** @hime5 fumx.channel.default-release */
 const DEFAULT_RELEASE = 64;
 
-/** @hime5 fumx.channel.default-bend-range Pitch bend range in semitones that General MIDI assumes until an RPN sets another. */
+/** @hime5 fumx.channel.default-bend-range */
 const DEFAULT_BEND_RANGE = 2;
 
-/** @hime5 fumx.channel.cents-per-semitone Cents in a semitone, for adding the fine part of the bend range. */
+/** @hime5 fumx.channel.cents-per-semitone */
 const CENTS_PER_SEMITONE = 100;
 
-/** @hime5 fumx.channel.bend-half Half the 14-bit pitch bend span, the raw value that means a full bend in one direction. */
+/** @hime5 fumx.channel.bend-half */
 const BEND_HALF = 8192;
 
-/** @hime5 fumx.channel.rpn-msb Controller number that selects the high byte of a registered parameter. */
+/** @hime5 fumx.channel.rpn-msb */
 const RPN_MSB = 101;
 
-/** @hime5 fumx.channel.rpn-lsb Controller number that selects the low byte of a registered parameter. */
+/** @hime5 fumx.channel.rpn-lsb */
 const RPN_LSB = 100;
 
-/** @hime5 fumx.channel.data-msb Controller number of data entry coarse, which sets the selected parameter in whole units. */
+/** @hime5 fumx.channel.data-msb */
 const DATA_MSB = 6;
 
-/** @hime5 fumx.channel.data-lsb Controller number of data entry fine, which sets the selected parameter's fine part. */
+/** @hime5 fumx.channel.data-lsb */
 const DATA_LSB = 38;
 
-/** @hime5 fumx.channel.pitch-bend-rpn Registered parameter number of the pitch bend sensitivity. */
+/** @hime5 fumx.channel.pitch-bend-rpn */
 const PITCH_BEND_RPN = 0;
 
-/** @hime5 fumx.channel.unset Value of an RPN byte before any is selected, which MIDI uses to mean no parameter. */
+/** @hime5 fumx.channel.unset */
 const UNSET = 127;
 
 interface Edge {
@@ -73,7 +73,7 @@ const releaseOf: From<Edge, number> = (edge) => {
   return edge.velocity;
 };
 
-/** @hime5 fumx.channel.start-pairing State before any edge on a key, with nothing open or completed. */
+/** @hime5 fumx.channel.start-pairing */
 const START_PAIRING: Pairing = { open: [], notes: [] };
 
 const pairStep =
@@ -146,7 +146,7 @@ interface Rpn {
   readonly cents: number;
 }
 
-/** @hime5 fumx.channel.start-rpn Channel state before any RPN message, with no parameter selected and the General MIDI bend range. */
+/** @hime5 fumx.channel.start-rpn */
 const START_RPN: Rpn = { msb: UNSET, lsb: UNSET, semitones: DEFAULT_BEND_RANGE, cents: NONE };
 
 const isBendRange: From<Rpn, boolean> = (rpn) =>

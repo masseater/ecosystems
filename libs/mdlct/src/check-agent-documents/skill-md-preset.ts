@@ -23,7 +23,7 @@ import {
   skillUsecases,
 } from "./skill-rules.ts";
 
-/** @hime5 mdlct.skill-md-preset.skill Rules applied to a skill's SKILL.md, such as its title, purpose first and no step lists. */
+/** @hime5 mdlct.skill-md-preset.skill */
 const SKILL: RuleSet = {
   plugin: "skill-md",
   rules: {
@@ -41,7 +41,7 @@ const SKILL: RuleSet = {
   },
 };
 
-/** @hime5 mdlct.skill-md-preset.skill-md-plugin Plugin bundling the SKILL.md rules so configs can register them under one name. */
+/** @hime5 mdlct.skill-md-preset.skill-md-plugin */
 export const skillMdPlugin: Plugin = definePlugin({ rules: SKILL.rules });
 
 export interface SkillMdOptions {

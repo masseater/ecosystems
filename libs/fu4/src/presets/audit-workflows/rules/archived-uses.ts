@@ -19,13 +19,13 @@ import { refSlug } from "#/presets/audit-workflows/uses.ts";
 import type { RepoRef } from "#/presets/audit-workflows/uses.ts";
 import archived from "#/presets/upstream/zizmor/archived-repos.json" with { type: "json" };
 
-/** @hime5 fu4.archived-uses.meta Identifier and summary of the audit for actions and reusable workflows taken from archived repositories. */
+/** @hime5 fu4.archived-uses.meta */
 const meta = {
   ident: "archived-uses",
   desc: "action or reusable workflow from archived repository",
 } as const;
 
-/** @hime5 fu4.archived-uses.archived-repositories Lowercase owner/repo names of archived repositories, from zizmor's data. */
+/** @hime5 fu4.archived-uses.archived-repositories */
 const ARCHIVED: ReadonlySet<string> = new Set(archived);
 
 const isArchived = (ref: RepoRef): boolean =>
@@ -49,7 +49,7 @@ const check = (target: UsesTarget): Drafts => {
 
 const step = stepTargetCheck(check);
 
-/** @hime5 fu4.archived-uses.audit Audit that flags dependencies on archived repositories in steps, reusable jobs and pre-commit hooks. */
+/** @hime5 fu4.archived-uses.audit */
 export const archivedUses: Audit = {
   ...meta,
   step,

@@ -3,13 +3,13 @@ import path from "node:path";
 
 import { EXIT_FAILURE, env, isRecord } from "../shared/runner.ts";
 
-/** @hime5 ecosystems.verify-shards.single At most one distinct value, used to require that every shard reports the same shard count and the same task split. */
+/** @hime5 ecosystems.verify-shards.single */
 const SINGLE = 1;
 
-/** @hime5 ecosystems.verify-shards.entry-value-index Position of the value inside an object entry pair, used to keep only numeric durations. */
+/** @hime5 ecosystems.verify-shards.entry-value-index */
 const VALUE = 1;
 
-/** @hime5 ecosystems.verify-shards.none Zero, the count of reports or problems that means nothing was found. */
+/** @hime5 ecosystems.verify-shards.none */
 const NONE = 0;
 
 interface Report {
@@ -102,18 +102,18 @@ const assignmentProblems = (reports: readonly Report[]): readonly string[] => {
   return ["the shards split the tasks in different ways"];
 };
 
-/** @hime5 ecosystems.verify-shards.reports Every shard report downloaded for this verify run. */
+/** @hime5 ecosystems.verify-shards.reports */
 const reports = reportsIn(env("VERIFY_REPORTS"));
 
-/** @hime5 ecosystems.verify-shards.durations-target Path the merged task durations are written to, so the next run can balance its shards. */
+/** @hime5 ecosystems.verify-shards.durations-target */
 const target = env("VERIFY_DURATIONS");
 
-/** @hime5 ecosystems.verify-shards.merged-durations Task durations from all shards combined into one record. */
+/** @hime5 ecosystems.verify-shards.merged-durations */
 const merged = Object.fromEntries(reports.flatMap((report) => Object.entries(report.durations)));
 mkdirSync(path.dirname(target), { recursive: true });
 writeFileSync(target, JSON.stringify(merged));
 
-/** @hime5 ecosystems.verify-shards.problems Every reason the sharded verify run failed, printed before the job exits with failure. */
+/** @hime5 ecosystems.verify-shards.problems */
 const problems = [
   ...resultProblems(env("VERIFY_RESULT")),
   ...countProblems(reports),

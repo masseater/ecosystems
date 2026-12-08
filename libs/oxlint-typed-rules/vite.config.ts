@@ -19,29 +19,29 @@ const checkWithVpTools = (
     ),
   );
 
-/** @hime5 oxlint-typed-rules.vite-config.attw-module Stand-in for the attw module that the library pack step calls, routing its checks through vite-plus-adopt instead of a direct dependency. */
+/** @hime5 oxlint-typed-rules.vite-config.attw-module */
 const attwModule = {
   createPackageFromTarballData: Function.identity,
   checkPackage: (tarball: Uint8Array, options: CheckPackageOptions): Promise<CheckResult> =>
     Effect.runPromise(checkWithVpTools(tarball, options)),
 };
 
-/** @hime5 oxlint-typed-rules.vite-config.virtual-typescript Virtual module id that bare imports of typescript resolve to, so bundled upstream rules get the tsrs compatibility layer. */
+/** @hime5 oxlint-typed-rules.vite-config.virtual-typescript */
 const VIRTUAL_TYPESCRIPT = "\0typescript-default";
 
-/** @hime5 oxlint-typed-rules.vite-config.ts-compat Quoted path of the tsrs compatibility module, ready to be placed inside generated import statements. */
+/** @hime5 oxlint-typed-rules.vite-config.ts-compat */
 const TS_COMPAT = toJson(local("src/ts-compat.ts"));
 
 const moduleSource = (...lines: readonly string[]): string => Arr.join(lines, "\n");
 
-/** @hime5 oxlint-typed-rules.vite-config.typescript-default-module Generated source served for the virtual typescript module, re-exporting the compatibility layer and adding the default export that upstream rules import. */
+/** @hime5 oxlint-typed-rules.vite-config.typescript-default-module */
 const TYPESCRIPT_DEFAULT_MODULE = moduleSource(
   `import { ts } from ${TS_COMPAT};`,
   `export * from ${TS_COMPAT};`,
   "export default ts;",
 );
 
-/** @hime5 oxlint-typed-rules.vite-config.shims Upstream packages replaced by local implementations when bundling and testing the typed rules, keyed by package name. */
+/** @hime5 oxlint-typed-rules.vite-config.shims */
 const shims: Readonly<Record<string, string>> = {
   "ts-api-utils": local("src/ts-api-utils.ts"),
   "@typescript-eslint/utils": local("src/typescript-eslint-utils.ts"),
@@ -50,7 +50,7 @@ const shims: Readonly<Record<string, string>> = {
   ),
 };
 
-/** @hime5 oxlint-typed-rules.vite-config.shim-aliases Resolver aliases that match each shimmed package name exactly and point it at its local replacement, for the test resolver. */
+/** @hime5 oxlint-typed-rules.vite-config.shim-aliases */
 const shimAliases = pipe(
   Rec.toEntries(shims),
   Arr.map(([name, replacement]) => ({
@@ -59,7 +59,7 @@ const shimAliases = pipe(
   })),
 );
 
-/** @hime5 oxlint-typed-rules.vite-config.typescript-default-plugin Vite plugin that redirects imports of typescript to the virtual module with a default export, used by both the pack build and the tests. */
+/** @hime5 oxlint-typed-rules.vite-config.typescript-default-plugin */
 const typescriptDefault = {
   name: "typescript-default-export",
   enforce: "pre",

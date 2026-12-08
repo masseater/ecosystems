@@ -4,10 +4,10 @@ import { NOOP, workflowRule } from "#/presets/check-workflows/index.ts";
 import type { Visitor } from "#/presets/check-workflows/index.ts";
 import type { Event } from "#/presets/workflow/index.ts";
 
-/** @hime5 fu4.workflow-cancel.push-event Webhook event name that starts a workflow on every push, whose runs a newer push must not cancel. */
+/** @hime5 fu4.workflow-cancel.push-event */
 const PUSH = "push";
 
-/** @hime5 fu4.workflow-cancel.rule Rule reporting cancel-in-progress on a push-triggered workflow, because a newer push would stop a running deploy halfway. @internal */
+/** @hime5 fu4.workflow-cancel.rule @internal */
 export const workflowCancel = workflowRule({
   description:
     "Reports cancel-in-progress on the concurrency of a workflow that a push starts, because a newer push then stops a deploy that is running and leaves it half done",

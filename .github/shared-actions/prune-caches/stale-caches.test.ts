@@ -2,13 +2,13 @@ import { expect, it } from "vite-plus/test";
 
 import { sameKind, sameRun, staleOf } from "./stale-caches.ts";
 
-/** @hime5 ecosystems.test.stale-caches.newest-run Run id of the latest workflow run in the cache keys. */
+/** @hime5 ecosystems.test.stale-caches.newest-run */
 const NEWEST = "3000000000";
 
-/** @hime5 ecosystems.test.stale-caches.middle-run Run id of an older run whose cache entries are stale. */
+/** @hime5 ecosystems.test.stale-caches.middle-run */
 const MIDDLE = "2000000000";
 
-/** @hime5 ecosystems.test.stale-caches.oldest-run Run id of the oldest run in the cache keys. */
+/** @hime5 ecosystems.test.stale-caches.oldest-run */
 const OLDEST = "1000000000";
 
 const staleKeys = (

@@ -4,7 +4,7 @@ export interface Code {
   readonly message: string;
 }
 
-/** @hime5 fu4.shell-codes.catalog Catalog of the ShellCheck diagnostics the shell preset reproduces, keyed by an internal name. */
+/** @hime5 fu4.shell-codes.catalog */
 export const CODES = {
   unquotedExpansion: {
     number: 2086,

@@ -24,7 +24,7 @@ import { checkString, parseBool, parseString } from "./scalar.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.workflow-call.input-types Input types a reusable workflow may declare for a workflow_call input. */
+/** @hime5 fu4.workflow-call.input-types */
 const CALL_TYPES: Readonly<Record<string, CallInputType>> = {
   boolean: "boolean",
   number: "number",

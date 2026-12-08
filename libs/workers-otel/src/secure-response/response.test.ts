@@ -10,7 +10,7 @@ type Summary = Readonly<{
   headers: Readonly<Record<string, string>>;
 }>;
 
-/** @hime5 workers-otel.test.response.server-headers Security headers expected on every server response when it sets none itself. */
+/** @hime5 workers-otel.test.response.server-headers */
 const SERVER_HEADERS = {
   "content-security-policy": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
   "permissions-policy": "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
@@ -20,32 +20,32 @@ const SERVER_HEADERS = {
   "x-frame-options": "DENY",
 };
 
-/** @hime5 workers-otel.test.response.cross-origin-headers Isolation headers that must not be added, since they would break embedding and cross-origin loads. */
+/** @hime5 workers-otel.test.response.cross-origin-headers */
 const CROSS_ORIGIN_HEADERS = [
   "Cross-Origin-Opener-Policy",
   "Cross-Origin-Embedder-Policy",
   "Cross-Origin-Resource-Policy",
 ];
 
-/** @hime5 workers-otel.test.response.created-status Non-default status that must survive securing a response. */
+/** @hime5 workers-otel.test.response.created-status */
 const CREATED = 201;
 
-/** @hime5 workers-otel.test.response.found-status Redirect status whose Location and cookies must be preserved. */
+/** @hime5 workers-otel.test.response.found-status */
 const FOUND = 302;
 
-/** @hime5 workers-otel.test.response.callback-url Redirect target such as an OAuth callback, kept intact by securing. */
+/** @hime5 workers-otel.test.response.callback-url */
 const CALLBACK = "https://client.example/callback?code=1";
 
-/** @hime5 workers-otel.test.response.body-chunks Pieces of a streamed body, checked to arrive whole and in order. */
+/** @hime5 workers-otel.test.response.body-chunks */
 const CHUNKS = ["<p>前半</p>", "<p>後半</p>"];
 
-/** @hime5 workers-otel.test.response.cookies Several cookies on one response, checked to stay separate. */
+/** @hime5 workers-otel.test.response.cookies */
 const COOKIES = ["session=a; Path=/", "state=b; Path=/"];
 
-/** @hime5 workers-otel.test.response.empty-body Empty body for responses whose content does not matter. */
+/** @hime5 workers-otel.test.response.empty-body */
 const EMPTY = new Uint8Array();
 
-/** @hime5 workers-otel.test.response.encoder UTF-8 encoder producing the streamed body bytes. */
+/** @hime5 workers-otel.test.response.encoder */
 const encoder = new TextEncoder();
 
 const streamed = (): ReadableStream<Uint8Array> =>

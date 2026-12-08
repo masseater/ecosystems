@@ -45,12 +45,12 @@ export const openLink = (link: string): Effect.Effect<Opened, ApiFailed> =>
 export const openFile = (path: string): Effect.Effect<Opened, ApiFailed> =>
   called(decodeOpened, "open_file", { path });
 
-/** @hime5 desktop-shell.media.choose-file Shows the native file picker and opens the picked media, or yields nothing when cancelled. */
+/** @hime5 desktop-shell.media.choose-file */
 export const chooseFile: Effect.Effect<Option.Option<Opened>, ApiFailed> = Effect.suspend(() =>
   called(decodeChosen, "choose_file", {}),
 ).pipe(Effect.map(Option.fromNullishOr));
 
-/** @hime5 desktop-shell.media.mcp-access Fetches the address and token agents use to reach the app's MCP server. */
+/** @hime5 desktop-shell.media.mcp-access */
 export const mcpAccess: Effect.Effect<McpAccess, ApiFailed> = Effect.suspend(() =>
   called(decodeAccess, "mcp_access", {}),
 );

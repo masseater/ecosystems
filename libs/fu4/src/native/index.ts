@@ -25,7 +25,7 @@ export interface Native {
   readonly flushTelemetry: () => Promise<void>;
 }
 
-/** @hime5 fu4.native.native-functions Exports a loaded module must have to count as the fu4 native addon. */
+/** @hime5 fu4.native.native-functions */
 const NATIVE_FUNCTIONS = [
   "parsePaths",
   "parseText",
@@ -37,7 +37,7 @@ const NATIVE_FUNCTIONS = [
 
 const isNative = exposes<Native>(NATIVE_FUNCTIONS);
 
-/** @hime5 fu4.native.addon Loads the fu4 native addon for this platform, failing with a fu4 error when it cannot. */
+/** @hime5 fu4.native.addon */
 export const native: Effect.Effect<Native, Fu4Error> = loadAddon({
   packageName: "@r_masseater/fu4",
   binary: "fu4",

@@ -10,7 +10,7 @@ import { shells } from "./shells.ts";
 import { webhooks } from "./webhooks.ts";
 import { zizmorData } from "./zizmor.ts";
 
-/** @hime5 fu4.generate-data.indent Spaces each level of the generated JSON data files is indented by. */
+/** @hime5 fu4.generate-data.indent */
 const INDENT = 2;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));

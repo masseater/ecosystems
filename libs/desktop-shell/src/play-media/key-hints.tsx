@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export type Hint = Readonly<{ key: string; meaning: string }>;
 
-/** @hime5 desktop-shell.key-hints.hints Shortcuts every media screen offers, marking start and end points and toggling playback. */
+/** @hime5 desktop-shell.key-hints.hints */
 const HINTS: readonly Hint[] = [
   { key: "M", meaning: "始点・終点" },
   { key: "Space", meaning: "再生・一時停止" },

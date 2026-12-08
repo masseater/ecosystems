@@ -1,11 +1,11 @@
-/** @hime5 mdlct.web-links.web-url Matches links that go to the web over HTTP or HTTPS. @internal */
+/** @hime5 mdlct.web-links.web-url @internal */
 export const WEB_URL = /^https?:\/\//iu;
 
-/** @hime5 mdlct.web-links.github-url Matches links to GitHub, which keeps its own history and so needs no archived copy. @internal */
+/** @hime5 mdlct.web-links.github-url @internal */
 export const GITHUB_URL =
   /^https:\/\/(?:github\.com|raw\.githubusercontent\.com|gist\.github\.com)\//u;
 
-/** @hime5 mdlct.web-links.archived-url Matches links that already point to a dated Wayback Machine snapshot. @internal */
+/** @hime5 mdlct.web-links.archived-url @internal */
 export const ARCHIVED_URL = /^https:\/\/web\.archive\.org\/web\/\d{14}\/https?:\/\//u;
 
 /** @internal */

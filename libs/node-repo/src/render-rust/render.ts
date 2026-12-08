@@ -15,10 +15,10 @@ export interface Rendering {
   readonly constants: readonly Constant[];
 }
 
-/** @hime5 node-repo.render.specta-type Derive path that switches type output to the specta-compatible form when a module asks for it. */
+/** @hime5 node-repo.render.specta-type */
 const SPECTA_TYPE = "specta::Type";
 
-/** @hime5 node-repo.render.path-separator Rust module path separator, used to tell full derive paths from bare names and to take a path's last segment. */
+/** @hime5 node-repo.render.path-separator */
 const PATH_SEPARATOR = "::";
 
 const tysOf = (item: Item): readonly Ty[] =>

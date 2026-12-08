@@ -26,22 +26,22 @@ export interface TailWorkerOptions {
   readonly serviceName?: string;
 }
 
-/** @hime5 workers-otel.vitest-otlp-workers.tail-runtime-env Bindings that turn off direct OTLP export in the tested Worker, so its telemetry goes only through the tail worker. */
+/** @hime5 workers-otel.vitest-otlp-workers.tail-runtime-env */
 export const tailRuntimeEnv: Record<string, string> = { OTEL_EXPORTER_OTLP_ENDPOINT: "" };
 
-/** @hime5 workers-otel.vitest-otlp-workers.default-name Worker name of the tail worker in Miniflare unless the caller names it. */
+/** @hime5 workers-otel.vitest-otlp-workers.default-name */
 const DEFAULT_NAME = "vitest-otlp-tail";
 
-/** @hime5 workers-otel.vitest-otlp-workers.default-service-name OpenTelemetry service name the forwarded telemetry carries unless the caller sets one. */
+/** @hime5 workers-otel.vitest-otlp-workers.default-service-name */
 const DEFAULT_SERVICE_NAME = "worker";
 
-/** @hime5 workers-otel.vitest-otlp-workers.default-compatibility-date Workers runtime compatibility date of the tail worker unless the caller sets one. */
+/** @hime5 workers-otel.vitest-otlp-workers.default-compatibility-date */
 const DEFAULT_COMPATIBILITY_DATE = "2026-07-01";
 
-/** @hime5 workers-otel.vitest-otlp-workers.entry Package export holding the tail worker source that gets bundled. */
+/** @hime5 workers-otel.vitest-otlp-workers.entry */
 const ENTRY = "@r_masseater/workers-otel/vitest-otlp/tail-worker";
 
-/** @hime5 workers-otel.vitest-otlp-workers.worker-conditions Export conditions used to resolve dependencies as the Workers runtime would. */
+/** @hime5 workers-otel.vitest-otlp-workers.worker-conditions */
 const WORKER_CONDITIONS = ["workerd", "worker", "browser", "import", "default"];
 
 const failed = (message: string): TailWorkerBuildFailed => TailWorkerBuildFailed.make({ message });
@@ -58,7 +58,7 @@ const chunkCode = (output: unknown): Option.Option<string> =>
     Option.filter(Predicate.isString),
   );
 
-/** @hime5 workers-otel.vitest-otlp-workers.bundle Bundles the tail worker into one ES module in memory with Vite. */
+/** @hime5 workers-otel.vitest-otlp-workers.bundle */
 const bundle: Effect.Effect<string, TailWorkerBuildFailed> = Effect.tryPromise({
   try: () =>
     build({

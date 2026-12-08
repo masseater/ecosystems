@@ -22,15 +22,15 @@ import type { ExprEnv } from "./env.ts";
 import { checkExprsIn } from "./scan.ts";
 import { checkArrayExpr, checkObjectExpr, checkObjectType, checkOne } from "./strings.ts";
 
-/** @hime5 fu4.check-workflows-matrix-type.strategy-key Workflow context key under which matrix expressions are checked. */
+/** @hime5 fu4.check-workflows-matrix-type.strategy-key */
 const KEY = "jobs.<job_id>.strategy";
 
 const isSet = (value: unknown): boolean => !Predicate.isUndefined(value);
 
-/** @hime5 fu4.check-workflows-matrix-type.single-expression Count of embedded expressions a matrix string must hold for its type to come from that expression. */
+/** @hime5 fu4.check-workflows-matrix-type.single-expression */
 const SINGLE = 1;
 
-/** @hime5 fu4.check-workflows-matrix-type.literals YAML keywords in matrix values that stand for bool and null rather than strings. */
+/** @hime5 fu4.check-workflows-matrix-type.literals */
 const LITERALS: Readonly<Record<string, ExprType>> = { true: BOOL, false: BOOL, null: NULL };
 
 export const literalType = (value: string): ExprType => {

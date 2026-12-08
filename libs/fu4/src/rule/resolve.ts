@@ -12,10 +12,10 @@ import type {
   Severity,
 } from "#/config/index.ts";
 
-/** @hime5 fu4.resolve.rule-id-separator Character between the plugin name and the rule name in a qualified rule id. */
+/** @hime5 fu4.resolve.rule-id-separator */
 const SEPARATOR = "/";
 
-/** @hime5 fu4.resolve.plugin-name-start Index where the plugin name begins inside a qualified rule id. */
+/** @hime5 fu4.resolve.plugin-name-start */
 const START = 0;
 
 export interface ActiveRule {

@@ -8,22 +8,22 @@ import { gfm } from "micromark-extension-gfm";
 
 import type { Parser, Span, Unit } from "./parser.ts";
 
-/** @hime5 injection-bisect.markdown.signs Matches headings, fences and links or images, the marks that make text look like Markdown. */
+/** @hime5 injection-bisect.markdown.signs */
 const SIGNS = /^(?:#{1,6}\s|```|~~~)|!?\[[^\]\n]*\]\(/mu;
 
-/** @hime5 injection-bisect.markdown.markup-start Matches text that opens with a tag, which is HTML or XML rather than Markdown. */
+/** @hime5 injection-bisect.markdown.markup-start */
 const MARKUP_START = /^\s*</u;
 
-/** @hime5 injection-bisect.markdown.fence Matches the fence line that opens a fenced code block, whose body is read without its fences. */
+/** @hime5 injection-bisect.markdown.fence */
 const FENCE = /^\s*(?:```|~~~)/u;
 
-/** @hime5 injection-bisect.markdown.newline Line break that separates a fence or frontmatter delimiter from the body it wraps. */
+/** @hime5 injection-bisect.markdown.newline */
 const NEWLINE = "\n";
 
-/** @hime5 injection-bisect.markdown.frontmatter Name of the YAML frontmatter node, also the format its body is read as. */
+/** @hime5 injection-bisect.markdown.frontmatter */
 const FRONTMATTER = "yaml";
 
-/** @hime5 injection-bisect.markdown.no-nodes Children of a node that has none. */
+/** @hime5 injection-bisect.markdown.no-nodes */
 const NO_NODES: readonly Nodes[] = [];
 
 const looksLikeMarkdown = (text: string): boolean => SIGNS.test(text) && !MARKUP_START.test(text);
@@ -109,7 +109,7 @@ const blockUnits = (block: Nodes, span: Span): readonly Unit[] => {
   ];
 };
 
-/** @hime5 injection-bisect.markdown.html Node type and format of raw HTML in Markdown, which is read by the HTML reader. */
+/** @hime5 injection-bisect.markdown.html */
 const HTML = "html";
 
 const nestedUnits = (format: string, span: Span): readonly Unit[] => [
@@ -166,7 +166,7 @@ const markdownUnitsOf = (text: string): readonly Unit[] =>
     }),
   );
 
-/** @hime5 injection-bisect.markdown.parser Reader for Markdown documents that checks prose and hands code, HTML and frontmatter to their own readers. */
+/** @hime5 injection-bisect.markdown.parser */
 export const markdownParser: Parser = {
   format: "markdown",
   extensions: [".md", ".markdown", ".mdx", ".mdown", ".mkd"],

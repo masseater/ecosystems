@@ -24,7 +24,7 @@ const skill = (
 const typed = (name: string, type: string, requires: readonly string[] = []): Skill =>
   skill(name, Option.some(type), requires);
 
-/** @hime5 intent-book.test.book.skills Fixture skills covering every documented type, an unknown type, an untyped skill and requirements between them. */
+/** @hime5 intent-book.test.book.skills */
 const SKILLS: readonly Skill[] = [
   typed("auth", "composition", ["server-setup", "middlewares"]),
   typed("middlewares", "core", ["server-setup"]),

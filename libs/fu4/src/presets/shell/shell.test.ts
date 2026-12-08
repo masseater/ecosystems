@@ -20,30 +20,30 @@ import { defineRule } from "#/rule/index.ts";
 import { CODES, checkShell, messageOf, parseableScript } from "./index.ts";
 import type { Finding } from "./index.ts";
 
-/** @hime5 fu4.test.shell.services Runtime with Node services that the corpus tests run in, disposed after them. */
+/** @hime5 fu4.test.shell.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.shell.corpus Directory of shellcheck's recorded scripts and outputs. */
+/** @hime5 fu4.test.shell.corpus */
 const CORPUS = "fixtures/shellcheck";
 
-/** @hime5 fu4.test.shell.upstream Directory of scripts taken from shellcheck's own unit tests. */
+/** @hime5 fu4.test.shell.upstream */
 const UPSTREAM = "fixtures/shellcheck-upstream";
 
-/** @hime5 fu4.test.shell.script-extension Matches the input extension of a corpus script, replaced to find its recorded output. */
+/** @hime5 fu4.test.shell.script-extension */
 const SCRIPT = /\.in$/u;
 
-/** @hime5 fu4.test.shell.minimum-scripts Fewest recorded scripts the corpus must hold, so a lost fixture directory cannot pass. */
+/** @hime5 fu4.test.shell.minimum-scripts */
 const MINIMUM_SCRIPTS = 300;
 
-/** @hime5 fu4.test.shell.minimum-upstream Fewest upstream unit test scripts the corpus must hold. */
+/** @hime5 fu4.test.shell.minimum-upstream */
 const MINIMUM_UPSTREAM = 100;
 
-/** @hime5 fu4.test.shell.sequential Runs the corpus comparisons one at a time. */
+/** @hime5 fu4.test.shell.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/** @hime5 fu4.test.shell.implemented Shellcheck codes the checker implements, so recorded findings of other codes are ignored. */
+/** @hime5 fu4.test.shell.implemented */
 const IMPLEMENTED = new Set(
   pipe(
     Rec.values(CODES),
@@ -63,7 +63,7 @@ const scriptIn = (settings: Readonly<Record<string, unknown>>): string =>
     Option.getOrElse(() => ""),
   );
 
-/** @hime5 fu4.test.shell.probe Rule that runs the shell checker on the script from settings and reports each finding. */
+/** @hime5 fu4.test.shell.probe */
 const probe = defineRule({
   meta: { description: "Runs the shell checker on the script in the settings" },
   check: (context) => {
@@ -94,7 +94,7 @@ const isImplemented = (line: string): boolean =>
 const recorded = (text: string): readonly string[] =>
   sortedLines(pipe(Str.split("\n")(text), Arr.filter(isImplemented)));
 
-/** @hime5 fu4.test.shell.here Directory of the test file, where the corpus directories sit. */
+/** @hime5 fu4.test.shell.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));

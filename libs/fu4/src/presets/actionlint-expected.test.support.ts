@@ -1,30 +1,30 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** @hime5 fu4.test.actionlint-expected.backslash Escape character in actionlint's expected output and in regular expressions. */
+/** @hime5 fu4.test.actionlint-expected.backslash */
 const BACKSLASH = "\\";
 
-/** @hime5 fu4.test.actionlint-expected.closing-regex Ending of an expected line whose message is a regular expression that closes with an escaped kind bracket. */
+/** @hime5 fu4.test.actionlint-expected.closing-regex */
 const CLOSING_REGEX = `${BACKSLASH}]/`;
 
-/** @hime5 fu4.test.actionlint-expected.slash Delimiter that marks an expected line as a regular expression. */
+/** @hime5 fu4.test.actionlint-expected.slash */
 const SLASH = "/";
 
-/** @hime5 fu4.test.actionlint-expected.start Offset where a slice of an expected line begins. */
+/** @hime5 fu4.test.actionlint-expected.start */
 const START = 0;
 
-/** @hime5 fu4.test.actionlint-expected.next Step of one character, to skip a delimiter or look at a neighbor. */
+/** @hime5 fu4.test.actionlint-expected.next */
 const NEXT = 1;
 
-/** @hime5 fu4.test.actionlint-expected.digit Character after an opening brace that makes it a repetition count rather than a literal brace. */
+/** @hime5 fu4.test.actionlint-expected.digit */
 const DIGIT = /\d/u;
 
-/** @hime5 fu4.test.actionlint-expected.repeat-end Character before a closing brace that makes it end a repetition count. */
+/** @hime5 fu4.test.actionlint-expected.repeat-end */
 const REPEAT_END = /[\d,]/u;
 
-/** @hime5 fu4.test.actionlint-expected.trailing-backslashes Escapes left at the end of a kind taken from an escaped bracket. */
+/** @hime5 fu4.test.actionlint-expected.trailing-backslashes */
 const TRAILING_BACKSLASHES = /\\+$/u;
 
-/** @hime5 fu4.test.actionlint-expected.flags Regular expression flags to try, unicode first and then none for Go patterns that unicode mode rejects. */
+/** @hime5 fu4.test.actionlint-expected.flags */
 const FLAGS = ["u", ""];
 
 const labelled = (line: string): string => {

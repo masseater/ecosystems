@@ -1,9 +1,9 @@
 import { Array, Cause, Function, Option, Predicate, pipe } from "effect";
 
-/** @hime5 workers-otel.failure.not-found-status Status given to a thrown not-found error from the router. */
+/** @hime5 workers-otel.failure.not-found-status */
 const NOT_FOUND = 404;
 
-/** @hime5 workers-otel.failure.server-error-status Lowest status that counts as a server failure in traces. */
+/** @hime5 workers-otel.failure.server-error-status */
 const SERVER_ERROR = 500;
 
 const isNotFound = (thrown: unknown): boolean =>

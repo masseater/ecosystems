@@ -9,10 +9,10 @@ import type { Scalar, Type } from "./types.ts";
 import { boolValue, numberValue, sameValue } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/** @hime5 fumx.operators.cents Cents in a semitone, for turning a fractional pitch into midi and cents. */
+/** @hime5 fumx.operators.cents */
 const CENTS = 100;
 
-/** @hime5 fumx.operators.empty Zero ticks, the bound a computed duration must exceed. */
+/** @hime5 fumx.operators.empty */
 const EMPTY = 0;
 
 export type Operator = Binary["operator"];
@@ -49,7 +49,7 @@ const amountOf: From<Value, number> = (value) =>
     Match.orElse(() => Number.NaN),
   );
 
-/** @hime5 fumx.operators.arithmetic Number functions behind the arithmetic operators. */
+/** @hime5 fumx.operators.arithmetic */
 const ARITHMETIC: Readonly<Record<string, From<readonly [number, number], number>>> = {
   "+": ([left, right]) => left + right,
   "-": ([left, right]) => left - right,
@@ -58,7 +58,7 @@ const ARITHMETIC: Readonly<Record<string, From<readonly [number, number], number
   mod: ([left, right]) => left % right,
 };
 
-/** @hime5 fumx.operators.compare Number functions behind the ordering comparisons. */
+/** @hime5 fumx.operators.compare */
 const COMPARE: Readonly<Record<string, From<readonly [number, number], boolean>>> = {
   "<": ([left, right]) => left < right,
   "<=": ([left, right]) => left <= right,
@@ -105,7 +105,7 @@ const numeric: From<Operator, From<Scalar, From<Pair, Outcome>>> =
       }),
     );
 
-/** @hime5 fumx.operators.countable Kinds that may be added, subtracted and scaled. */
+/** @hime5 fumx.operators.countable */
 const COUNTABLE: readonly string[] = ["number", ...MEASURES, "duration"];
 
 const scalarOf: From<Type, Option.Option<Scalar>> = (type) => {
@@ -228,7 +228,7 @@ const logicRule: From<Operands, Option.Option<Rule>> = ({ operator, left, right 
   );
 };
 
-/** @hime5 fumx.operators.rules Rule finders tried in turn to type and evaluate an infix operation. */
+/** @hime5 fumx.operators.rules */
 const RULES: readonly From<Operands, Option.Option<Rule>>[] = [
   additiveRule,
   scalingRule,

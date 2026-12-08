@@ -4,7 +4,7 @@ import { Option, Result, Array as Arr, pipe } from "effect";
 import { proseUnitsOf } from "./located.ts";
 import type { Parser, Unit } from "./parser.ts";
 
-/** @hime5 injection-bisect.ass.script-info Matches the section header every Advanced SubStation Alpha subtitle file starts with, used to detect the format. */
+/** @hime5 injection-bisect.ass.script-info */
 const SCRIPT_INFO = /^\[Script Info\]/mu;
 
 const textsOf = (text: string): readonly string[] =>
@@ -24,7 +24,7 @@ const textsOf = (text: string): readonly string[] =>
 
 const assUnitsOf = (text: string): readonly Unit[] => proseUnitsOf({ text })(textsOf(text));
 
-/** @hime5 injection-bisect.ass.parser Reader for ASS and SSA subtitle files, checking only their spoken lines and comments for injected instructions. */
+/** @hime5 injection-bisect.ass.parser */
 export const assParser: Parser = {
   format: "ass",
   extensions: [".ass", ".ssa"],

@@ -2,13 +2,13 @@ import { Array as Arr, Option, Result, pipe } from "effect";
 
 import type { Position, Source, YamlNode } from "#/config/index.ts";
 
-/** @hime5 fu4.yaml-node.entry-width Number of children each key and value entry takes in a mapping's flat child list. */
+/** @hime5 fu4.yaml-node.entry-width */
 const PAIR = 2;
 
-/** @hime5 fu4.yaml-node.key-offset Offset of the key inside one mapping entry. */
+/** @hime5 fu4.yaml-node.key-offset */
 const KEY = 0;
 
-/** @hime5 fu4.yaml-node.value-offset Offset of the value inside one mapping entry. */
+/** @hime5 fu4.yaml-node.value-offset */
 const VALUE = 1;
 
 export interface Pair {

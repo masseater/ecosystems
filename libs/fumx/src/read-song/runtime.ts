@@ -10,25 +10,25 @@ import type { From, Problem } from "./problem.ts";
 import { NOTHING, numberValue } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/** @hime5 fumx.runtime.step-limit Evaluation budget that stops scripts with endless loops or recursion. */
+/** @hime5 fumx.runtime.step-limit */
 export const STEP_LIMIT = 1_000_000;
 
-/** @hime5 fumx.runtime.depth-limit Deepest function nesting allowed before a call is refused. */
+/** @hime5 fumx.runtime.depth-limit */
 export const DEPTH_LIMIT = 256;
 
-/** @hime5 fumx.runtime.seed Fixed starting point of the random sequence so every reading of a song gives the same result. */
+/** @hime5 fumx.runtime.seed */
 const SEED = 20_260_916;
 
-/** @hime5 fumx.runtime.multiplier Multiplier of the Park-Miller generator behind random. */
+/** @hime5 fumx.runtime.multiplier */
 const MULTIPLIER = 48_271;
 
-/** @hime5 fumx.runtime.modulus Prime modulus of the Park-Miller generator, 2^31 - 1. */
+/** @hime5 fumx.runtime.modulus */
 const MODULUS = 2_147_483_647;
 
-/** @hime5 fumx.runtime.zero Starting count and index of the first argument. */
+/** @hime5 fumx.runtime.zero */
 const ZERO = 0;
 
-/** @hime5 fumx.runtime.one Step increment and index of the second argument. */
+/** @hime5 fumx.runtime.one */
 const ONE = 1;
 
 export interface State {

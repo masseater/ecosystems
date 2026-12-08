@@ -8,25 +8,25 @@ import { controllerKeyOf } from "./plan.ts";
 import type { Plan } from "./plan.ts";
 import { microsecondsOf } from "./tempo-units.ts";
 
-/** @hime5 fumx.compare.none Count of a key absent from a tally. */
+/** @hime5 fumx.compare.none */
 const NONE = 0;
 
-/** @hime5 fumx.compare.next Offset to the previous tempo point when dropping repeats. */
+/** @hime5 fumx.compare.next */
 const NEXT = 1;
 
-/** @hime5 fumx.compare.unknown-voice MIDI number given to a drum hit whose voice the plan does not map. */
+/** @hime5 fumx.compare.unknown-voice */
 const UNKNOWN = -1;
 
-/** @hime5 fumx.compare.full-velocity Largest MIDI velocity, which a share between zero and one is scaled to. */
+/** @hime5 fumx.compare.full-velocity */
 const FULL = 127;
 
-/** @hime5 fumx.compare.default-release Release velocity MIDI assumes when a note sets none. */
+/** @hime5 fumx.compare.default-release */
 const DEFAULT_RELEASE = 64;
 
-/** @hime5 fumx.compare.decimals Decimal places control values are rounded to so float noise does not count as a difference. */
+/** @hime5 fumx.compare.decimals */
 const DECIMALS = 9;
 
-/** @hime5 fumx.compare.shown Most missing or extra keys listed per tally, to keep reports short. */
+/** @hime5 fumx.compare.shown */
 const SHOWN = 20;
 
 export interface Tally {
@@ -178,7 +178,7 @@ interface TempoPoint {
   readonly target: Option.Option<number>;
 }
 
-/** @hime5 fumx.compare.flat Placeholder in a tempo key for a step that does not ramp. */
+/** @hime5 fumx.compare.flat */
 const FLAT = "-";
 
 const isFlatRepeat = (point: TempoPoint, previous: TempoPoint): boolean =>

@@ -39,13 +39,13 @@ export interface UsageWindow {
   readonly endNanos: bigint;
 }
 
-/** @hime5 node-repo.usage-report.delta-temporality OTLP aggregation temporality code meaning each count covers only its own window, not a running total. */
+/** @hime5 node-repo.usage-report.delta-temporality */
 const DELTA = 1;
 
-/** @hime5 node-repo.usage-report.scope Instrumentation scope name under which the usage counters are reported. */
+/** @hime5 node-repo.usage-report.scope */
 const SCOPE = "usage-meter";
 
-/** @hime5 node-repo.usage-report.call-unit UCUM annotation unit stating that the usage metric counts calls. */
+/** @hime5 node-repo.usage-report.call-unit */
 const CALL_UNIT = "{call}";
 
 const decodeTallies = Schema.decodeUnknownOption(Schema.fromJsonString(TallyList));

@@ -4,7 +4,7 @@ import { keyIn } from "#/analysis.ts";
 import type { BarRange, KeySpan } from "#/analysis.ts";
 import type { Bar, Song } from "#/index.ts";
 
-/** @hime5 fumx.keys.unlabeled Label given to bars before any section mark, so they form one range of their own. */
+/** @hime5 fumx.keys.unlabeled */
 const UNLABELED = "#song";
 
 interface Labeled {

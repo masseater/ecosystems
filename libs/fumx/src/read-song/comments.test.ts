@@ -4,7 +4,7 @@ import { Array as Arr, Effect, pipe } from "effect";
 import { ENTRY, filesOf } from "./read-song.test.support.ts";
 import { readSong } from "./read-song.ts";
 
-/** @hime5 fumx.test.comments.commented-song Song with line and block comments in many positions, including comment markers inside a string that must not count. */
+/** @hime5 fumx.test.comments.commented-song */
 const commented = `// zero
 song "a // not a comment"
 // first

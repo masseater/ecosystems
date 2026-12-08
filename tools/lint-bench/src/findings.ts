@@ -6,7 +6,7 @@ export interface Location {
   readonly rule: string;
 }
 
-/** @hime5 lint-bench.findings.no-findings Result when a linter output could not be read, which counts as no findings. */
+/** @hime5 lint-bench.findings.no-findings */
 const NO_FINDINGS: readonly string[] = [];
 
 const decodeJson = Schema.decodeOption(Schema.fromJsonString(Schema.Unknown));

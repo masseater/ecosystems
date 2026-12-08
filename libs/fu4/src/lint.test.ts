@@ -19,21 +19,21 @@ import { definePlugin, defineRule, fu4Section, lint, workflowPathspecs } from ".
 import type { Diagnostic, Fu4Config, Fu4Error, RuleContext } from "./index.ts";
 import { lintText } from "./lint-text.test.support.ts";
 
-/** @hime5 fu4.test.lint.services Node file system and path runtime shared by the fu4 lint tests. */
+/** @hime5 fu4.test.lint.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.lint.workflow-path Path of the workflow file the fixtures write. */
+/** @hime5 fu4.test.lint.workflow-path */
 const WORKFLOW = ".github/workflows/ci.yml";
 
-/** @hime5 fu4.test.lint.action-path Path of the composite action file the fixtures write. */
+/** @hime5 fu4.test.lint.action-path */
 const ACTION = "actions/setup/action.yml";
 
-/** @hime5 fu4.test.lint.workflow-source Minimal workflow that runs one job on push. */
+/** @hime5 fu4.test.lint.workflow-source */
 const SOURCE = "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n";
 
-/** @hime5 fu4.test.lint.top First line and column, where every example rule reports. */
+/** @hime5 fu4.test.lint.top */
 const TOP = 1;
 
 const firstKey = (context: RuleContext): string =>
@@ -44,7 +44,7 @@ const firstKey = (context: RuleContext): string =>
     Option.getOrElse(() => ""),
   );
 
-/** @hime5 fu4.test.lint.example-plugin Plugin of rules that exercise each part of the rule context, plus one that throws. */
+/** @hime5 fu4.test.lint.example-plugin */
 const example = definePlugin({
   rules: {
     "first-key": defineRule({

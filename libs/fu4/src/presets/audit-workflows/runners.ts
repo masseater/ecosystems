@@ -10,7 +10,7 @@ import { asBare, extracted, parseBare } from "./expressions.ts";
 import { isStaticExpansion } from "./matrix.ts";
 import { jobLocation, matrixOf } from "./workflow.ts";
 
-/** @hime5 fu4.runners.github-hosted-labels Labels of the runners GitHub hosts. */
+/** @hime5 fu4.runners.github-hosted-labels */
 const HOSTED: ReadonlySet<string> = new Set(hosted);
 
 export type RunnerEvidence = "classic-sentinel" | "runner-group" | "explicitly-flagged";

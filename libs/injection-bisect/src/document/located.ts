@@ -3,16 +3,16 @@ import { Option, Array as Arr, String as Str, pipe } from "effect";
 import type { Span, Unit } from "./parser.ts";
 import { PROSE } from "./prose.ts";
 
-/** @hime5 injection-bisect.located.start Offset where searching for the first occurrence of a value begins. */
+/** @hime5 injection-bisect.located.start */
 const START = 0;
 
-/** @hime5 injection-bisect.located.next Step between the offset of the last character and the exclusive end of a span. */
+/** @hime5 injection-bisect.located.next */
 const NEXT = 1;
 
-/** @hime5 injection-bisect.located.fold Matches a folded line break of iCalendar and vCard, a newline followed by a space or tab, which readers remove. */
+/** @hime5 injection-bisect.located.fold */
 const FOLD = /(?:\r\n|\r|\n)[ \t]/gu;
 
-/** @hime5 injection-bisect.located.nothing Pattern that never matches, used when the text is not folded. */
+/** @hime5 injection-bisect.located.nothing */
 const NOTHING = /(?!)/gu;
 
 export interface Located {

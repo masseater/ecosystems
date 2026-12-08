@@ -11,7 +11,7 @@ class HandlerFailed extends taggedError<HandlerFailed, { readonly brand: unique 
 
 type Exception = Readonly<Pick<Error, "name" | "message" | "stack">>;
 
-/** @hime5 workers-otel.span.request-spans Server span opened for each incoming request, so later code can annotate it. */
+/** @hime5 workers-otel.span.request-spans */
 export const requestSpans = new WeakMap<Request, Span>();
 
 const exceptionOf = (error: unknown): Exception =>

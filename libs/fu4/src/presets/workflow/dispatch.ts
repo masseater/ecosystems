@@ -24,7 +24,7 @@ import { checkString, parseBool } from "./scalar.ts";
 import { parseStringSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.dispatch.input-types Input types a workflow_dispatch input may declare for a manual run. */
+/** @hime5 fu4.dispatch.input-types */
 const DISPATCH_TYPES: Readonly<Record<string, DispatchInputType>> = {
   string: "string",
   number: "number",
@@ -113,7 +113,7 @@ export const parseWorkflowDispatch =
       unknown: rejecting({ sink, section: "workflow_dispatch", expected: ["inputs"] }),
     });
 
-/** @hime5 fu4.dispatch.empty-image-version image_version trigger with no image names or versions, the starting point for reading it. */
+/** @hime5 fu4.dispatch.empty-image-version */
 export const EMPTY_IMAGE_VERSION: ImageVersionEvent = {
   type: "image_version",
   names: [],

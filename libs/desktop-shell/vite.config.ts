@@ -3,7 +3,7 @@ import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
-/** @hime5 desktop-shell.vite-config.cargo-cache Cache inputs of the Rust test task: the source files of both native crates, so cargo tests rerun only when they change. */
+/** @hime5 desktop-shell.vite-config.cargo-cache */
 const cargo = {
   input: [
     ...(await cargoInputs({ directory: `${import.meta.dirname}/native/desktop-shell` })),

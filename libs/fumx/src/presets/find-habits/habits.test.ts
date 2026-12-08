@@ -8,19 +8,19 @@ import { habitsOf } from "./habits.ts";
 import type { Habit, HabitLimits, StyleSong } from "./habits.ts";
 import { styleSongFromText } from "./read.ts";
 
-/** @hime5 fumx.test.habits.often Baseline count of the common I to IV change. */
+/** @hime5 fumx.test.habits.often */
 const OFTEN = 18;
 
-/** @hime5 fumx.test.habits.rare Baseline count of the uncommon changes after I. */
+/** @hime5 fumx.test.habits.rare */
 const RARE = 1;
 
-/** @hime5 fumx.test.habits.always Baseline count of the only change after IV or V. */
+/** @hime5 fumx.test.habits.always */
 const ALWAYS = 10;
 
-/** @hime5 fumx.test.habits.percent Scale from a share to a percentage in the summaries. */
+/** @hime5 fumx.test.habits.percent */
 const PERCENT = 100;
 
-/** @hime5 fumx.test.habits.baseline Small style table in which I mostly moves to IV, so I to V and I to VIm stand out as rare. */
+/** @hime5 fumx.test.habits.baseline */
 const BASELINE: StyleTable = {
   name: "baseline",
   source: "test",
@@ -39,7 +39,7 @@ const BASELINE: StyleTable = {
   ]),
 };
 
-/** @hime5 fumx.test.habits.limits Thresholds the cases use, with a looser baseline share and fewer required sightings than the defaults. */
+/** @hime5 fumx.test.habits.limits */
 const LIMITS: HabitLimits = { songs: 2, share: 0.3, baseline: 0.1, seen: 5 };
 
 const songOf = (name: string, chords: readonly string[]): Effect.Effect<StyleSong> =>

@@ -4,19 +4,19 @@ import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "eff
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
-/** @hime5 mdlct.read-repository.separator Character that splits a repository path into its directories. */
+/** @hime5 mdlct.read-repository.separator */
 const SEPARATOR = "/";
 
-/** @hime5 mdlct.read-repository.nul Character git puts between file names when listing them with -z. */
+/** @hime5 mdlct.read-repository.nul */
 const NUL = "\0";
 
-/** @hime5 mdlct.read-repository.read-concurrency How many skill documents are read from disk at once. */
+/** @hime5 mdlct.read-repository.read-concurrency */
 const READ_CONCURRENCY = 16;
 
-/** @hime5 mdlct.read-repository.skill-document Matches Markdown files inside a skill folder under a skills directory. */
+/** @hime5 mdlct.read-repository.skill-document */
 const SKILL_DOCUMENT = /(?:^|\/)skills\/[^/]+\/.+\.md$/u;
 
-/** @hime5 mdlct.read-repository.fixtures Directory name of test inputs, whose Markdown is not a real skill. */
+/** @hime5 mdlct.read-repository.fixtures */
 const FIXTURES = "fixtures";
 
 const segmentsOf = (path: string): readonly string[] =>

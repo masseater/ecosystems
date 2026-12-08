@@ -2,13 +2,13 @@ import { Array as Arr, String as Str, pipe } from "effect";
 
 import type { Document, Unreadable } from "./parser.ts";
 
-/** @hime5 injection-bisect.unreadable.itself Name an unreadable entry gets when the whole document, not a part inside it, could not be read. */
+/** @hime5 injection-bisect.unreadable.itself */
 const ITSELF = "";
 
-/** @hime5 injection-bisect.unreadable.nul Zero byte whose presence marks text as binary rather than readable. */
+/** @hime5 injection-bisect.unreadable.nul */
 const NUL = "\0";
 
-/** @hime5 injection-bisect.unreadable.binary Reason given when content is skipped because it is binary. */
+/** @hime5 injection-bisect.unreadable.binary */
 export const BINARY = "binary data";
 
 export const itself = (reason: string): Unreadable => ({ name: ITSELF, reason });

@@ -1,33 +1,33 @@
 import { Option, String as Str, pipe } from "effect";
 
-/** @hime5 fu4.text-number.zero Sign boundary and zero fraction digits when formatting floats the way Go prints them. */
+/** @hime5 fu4.text-number.zero */
 const ZERO = 0;
 
-/** @hime5 fu4.text-number.exponent-above Magnitude from which Go switches a float to exponent notation. */
+/** @hime5 fu4.text-number.exponent-above */
 const EXPONENT_ABOVE = 1e21;
 
-/** @hime5 fu4.text-number.exponent-below Magnitude below which a nonzero float is printed in exponent notation, as Go does. */
+/** @hime5 fu4.text-number.exponent-below */
 const EXPONENT_BELOW = 1e-4;
 
-/** @hime5 fu4.text-number.signs Leading run of plus and minus signs stripped before a float literal is examined. */
+/** @hime5 fu4.text-number.signs */
 const SIGNS = /^[+-]*/u;
 
-/** @hime5 fu4.text-number.float-chars Characters a decimal float literal may consist of after its sign. */
+/** @hime5 fu4.text-number.float-chars */
 const FLOAT_CHARS = /^[\d.eE+-]+$/u;
 
-/** @hime5 fu4.text-number.infinite Lowercase spellings that Go's float parser accepts for infinity. */
+/** @hime5 fu4.text-number.infinite */
 const INFINITE = new Set(["inf", "infinity"]);
 
-/** @hime5 fu4.text-number.digits Shape of a decimal integer with an optional sign, as Go's Atoi accepts it. */
+/** @hime5 fu4.text-number.digits */
 const DIGITS = /^[+-]?\d+$/u;
 
-/** @hime5 fu4.text-number.max-signs Most signs a float literal may start with before parsing rejects it. */
+/** @hime5 fu4.text-number.max-signs */
 const MAX_SIGNS = 1;
 
-/** @hime5 fu4.text-number.int64-min Smallest value a 64-bit signed integer holds, below which Atoi reports out of range. */
+/** @hime5 fu4.text-number.int64-min */
 const INT64_MIN = BigInt("-9223372036854775808");
 
-/** @hime5 fu4.text-number.int64-max Largest value a 64-bit signed integer holds, above which Atoi reports out of range. */
+/** @hime5 fu4.text-number.int64-max */
 const INT64_MAX = 9_223_372_036_854_775_807n;
 
 const nonFinite = (value: number): string => {

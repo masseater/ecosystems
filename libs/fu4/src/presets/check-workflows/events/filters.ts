@@ -11,10 +11,10 @@ export interface Exclusive {
   readonly available: readonly string[];
 }
 
-/** @hime5 fu4.filters.single-count Count at which the message names one event rather than several. */
+/** @hime5 fu4.filters.single-count */
 const SINGLE = 1;
 
-/** @hime5 fu4.filters.event-noun Singular or plural word for the events a filter is available for. */
+/** @hime5 fu4.filters.event-noun */
 const NOUN: Readonly<Record<string, string>> = { true: "event", false: "events" };
 
 const isBefore = (left: Text, right: Text): boolean =>

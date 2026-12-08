@@ -39,20 +39,20 @@ interface ApplyContext {
   readonly tag: string;
 }
 
-/** @hime5 doc-migrate.decode-batch Reads a batch file. */
+/** @hime5 doc-migrate.decode-batch */
 const decodeBatch = Schema.decodeUnknownEffect(Schema.fromJsonString(BatchSchema));
 
-/** @hime5 doc-migrate.decode-answers Reads an answers file. */
+/** @hime5 doc-migrate.decode-answers */
 const decodeAnswers = Schema.decodeUnknownEffect(Schema.fromJsonString(AnswersSchema));
 
-/** @hime5 doc-migrate.encode-apply-summary Writes the summary of a run as one line of JSON. */
+/** @hime5 doc-migrate.encode-apply-summary */
 const encodeSummary = Schema.encodeEffect(
   Schema.fromJsonString(
     Schema.Struct({ files: Schema.Int, written: Schema.Int, skipped: Schema.Int }),
   ),
 );
 
-/** @hime5 doc-migrate.last-edit-first Orders edits from the last offset of a file to the first. */
+/** @hime5 doc-migrate.last-edit-first */
 const LAST_EDIT_FIRST = Order.flip(Order.mapInput(Order.Number, (edit: Edit) => edit.start));
 
 const answeredIn = Effect.fn("answeredIn")(function* answeredIn(directory: string, name: string) {
@@ -112,10 +112,10 @@ const isIncomplete = ({ item, answer }: Answered): boolean =>
   (item.needs.includes("doc") && Option.isNone(filled(answer.description))) ||
   (item.needs.includes("tag") && Option.isNone(filled(answer.concept)));
 
-/** @hime5 doc-migrate.opening-line The end of a line that opens a block, a call or a list, below which a JSDoc needs no blank line. */
+/** @hime5 doc-migrate.opening-line */
 const OPENING_LINE = /[{([,]$/u;
 
-/** @hime5 doc-migrate.definition-line The line a definition starts on, dropped to leave the lines above it. */
+/** @hime5 doc-migrate.definition-line */
 const DEFINITION_LINE = 1;
 
 const spacingBefore = (source: string, lineStart: number): string => {

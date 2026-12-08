@@ -5,13 +5,13 @@ import { isChecked } from "./compat-plan.ts";
 import { checkCompatPacking } from "./compat.ts";
 import { graphTasks, workspacesOf } from "./plan.ts";
 
-/** @hime5 msch.compat-changed.local-only Reason printed when the compat check is skipped in CI, where the compat jobs cover the packages a push changed. */
+/** @hime5 msch.compat-changed.local-only */
 const LOCAL_ONLY = "the compat jobs of the verify workflow run it for the packages a push changed";
 
-/** @hime5 msch.compat-changed.arity Argument count at which the workspace selection is applied directly instead of curried. */
+/** @hime5 msch.compat-changed.arity */
 const ARITY = 2;
 
-/** @hime5 msch.compat-changed.single Permit count letting only one package be packed at a time. */
+/** @hime5 msch.compat-changed.single */
 const SINGLE = 1;
 
 const selected = (

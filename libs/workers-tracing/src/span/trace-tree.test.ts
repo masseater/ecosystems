@@ -7,7 +7,7 @@ const event = (annotations: Readonly<Record<string, unknown>>): unknown => ({
   source: { message: "otlp.span", annotations },
 });
 
-/** @hime5 workers-tracing.test.trace-tree.spans Spans read from sample log events, two in one trace, one in another, and a non-span event dropped. */
+/** @hime5 workers-tracing.test.trace-tree.spans */
 const spans = pipe(
   [
     event({
@@ -44,7 +44,7 @@ test("only otlp.span events become spans", () => {
   expect(spanOf({ source: "plain text" })).toStrictEqual(Option.none());
 });
 
-/** @hime5 workers-tracing.test.trace-tree.sent Spans of the trace started by the request sent with the trace marker. */
+/** @hime5 workers-tracing.test.trace-tree.sent */
 const sent = traceOf("https://example.com/?workers-traces=1")(spans);
 
 test("a sent request selects only the trace it started", () => {
@@ -64,10 +64,10 @@ test("expected span names that never arrived are reported", () => {
   expect(missingOf(["GET /", "d1_all", "todo.list"])(sent)).toStrictEqual(["todo.list"]);
 });
 
-/** @hime5 workers-tracing.test.trace-tree.sent-at Fixed send time in milliseconds that the marked URL encodes. */
+/** @hime5 workers-tracing.test.trace-tree.sent-at */
 const SENT_AT = 1_794_277_886_000;
 
-/** @hime5 workers-tracing.test.trace-tree.marked Expected URL with the send time encoded in the added query parameter name. */
+/** @hime5 workers-tracing.test.trace-tree.marked */
 const MARKED = "https://example.com/?page=2&workers-traces.mwa2q5gw=1";
 
 test("a marked URL carries the send time in the name of an added parameter", () => {
@@ -75,7 +75,7 @@ test("a marked URL carries the send time in the name of an added parameter", () 
   expect(MARKED).not.toMatch(/\d{13,}/u);
 });
 
-/** @hime5 workers-tracing.test.trace-tree.exported Spans whose URLs were redacted, marked at another time, unmarked or relative, as an exporter may send them. */
+/** @hime5 workers-tracing.test.trace-tree.exported */
 const exported = pipe(
   [
     event({
@@ -107,7 +107,7 @@ const exported = pipe(
   Arr.getSomes,
 );
 
-/** @hime5 workers-tracing.test.trace-tree.found Span ids selected as the marked request among the exported spans. */
+/** @hime5 workers-tracing.test.trace-tree.found */
 const found = pipe(
   traceOf(MARKED)(exported),
   Arr.map(({ spanId }) => spanId),

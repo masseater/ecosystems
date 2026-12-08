@@ -6,13 +6,13 @@ import { pointOf } from "./document.ts";
 import type { Document, Point } from "./document.ts";
 import { isComment } from "./nodes.ts";
 
-/** @hime5 fu4.yamlpath-feature.none Start of the document text, from which the text before a node is cut. */
+/** @hime5 fu4.yamlpath-feature.none */
 const NONE = 0;
 
-/** @hime5 fu4.yamlpath-feature.next Step past a newline to the start of the following line. */
+/** @hime5 fu4.yamlpath-feature.next */
 const NEXT = 1;
 
-/** @hime5 fu4.yamlpath-feature.spaces Shape of a line prefix made only of spaces, so the indent can be included. */
+/** @hime5 fu4.yamlpath-feature.spaces */
 const SPACES = /^ *$/u;
 
 const indentStart = (before: string, lineStart: number, fallback: number): number => {

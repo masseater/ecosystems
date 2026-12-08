@@ -23,7 +23,7 @@ export interface FileInput {
   readonly parseScript: (language: ScriptLanguage, text: string) => Source;
 }
 
-/** @hime5 fu4.run.concurrent Lets every rule on a file run at the same time, since rules only read the file and collect their own reports. */
+/** @hime5 fu4.run.concurrent */
 const CONCURRENT = { concurrency: "unbounded" } as const;
 
 const appliesTo =

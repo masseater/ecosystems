@@ -2,59 +2,59 @@ import { browserSpans } from "@r_masseater/workers-otel/workers-tracing/browser-
 import { Array, Effect, MutableRef, Option, Predicate, Schema, String, pipe } from "effect";
 import { expect, test, vi } from "vite-plus/test";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.service Service name the browser span receiver accepts and that well-formed test payloads claim. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.service */
 const SERVICE = "mosaic-web";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.url-path Endpoint URL every test request is posted to. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.url-path */
 const URL_PATH = "https://masseater.dev/mosaic/otlp/v1/traces";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.accepted Status the receiver answers when it takes a payload. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.accepted */
 const ACCEPTED = 202;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.rejected Status expected for a body that is not valid OTLP JSON. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.rejected */
 const REJECTED = 400;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.too-large Status expected when the body or its span count goes past the limit. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.too-large */
 const TOO_LARGE = 413;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.not-allowed Status expected for a request that is not a POST. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.not-allowed */
 const NOT_ALLOWED = 405;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.forbidden Status expected for a post from another origin or with no Origin header. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.forbidden */
 const FORBIDDEN = 403;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.chunk Byte size of each piece the streamed body produces. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.chunk */
 const CHUNK = 16_384;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.chunks How many pieces the streamed body could produce in total, far past the size limit. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.chunks */
 const CHUNKS = 64;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.read-at-most Bound on pieces the receiver may pull before it stops reading an oversized body without Content-Length. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.read-at-most */
 const READ_AT_MOST = 8;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.wide Count of multibyte characters in a span name that fits in characters but passes the limit in bytes. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.wide */
 const WIDE = 30_000;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.space Byte value of an ASCII space used to fill the streamed pieces. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.space */
 const SPACE = 32;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.many Number of spans in a payload that goes past the allowed span count. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.many */
 const MANY = 300;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.large Length of a body that passes the byte limit. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.large */
 const LARGE = 70_000;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.one Number of span logs expected when one accepted span arrives. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.one */
 const ONE = 1;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.none Number of span logs expected when nothing is logged, also the starting count of pulled pieces. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.none */
 const NONE = 0;
 
 const receive = browserSpans({ service: SERVICE });
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.origin Site origin the receiver trusts, sent on every well-formed post. */
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.origin */
 const ORIGIN = "https://masseater.dev";
 
 const postFrom = (headers: Readonly<Record<string, string>>, body: string): Request =>

@@ -22,33 +22,33 @@ import { KNOWN, ZIZMOR_TESTS, casesIn, knownIds } from "./integration.test.suppo
 import type { Invocation, SnapshotCase } from "./integration.test.support.ts";
 import { isAuditable, kindOf } from "./workflow-paths.test.support.ts";
 
-/** @hime5 fu4.test.integration.node-runtime Runtime with the Node file system and path services that the zizmor integration run executes in. */
+/** @hime5 fu4.test.integration.node-runtime */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.integration.inputs-directory Directory of zizmor's upstream workflow inputs, relative to this test, that the cases lint. */
+/** @hime5 fu4.test.integration.inputs-directory */
 const INPUTS = "fixtures/inputs";
 
-/** @hime5 fu4.test.integration.sequential Option that runs the cases and their files one at a time so findings keep a stable order. */
+/** @hime5 fu4.test.integration.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/** @hime5 fu4.test.integration.minimum-cases Lowest number of upstream cases the run must find, so a broken case reader cannot pass by finding almost none. */
+/** @hime5 fu4.test.integration.minimum-cases */
 const MINIMUM_CASES = 280;
 
-/** @hime5 fu4.test.integration.one-based Offset that turns a zero-based character column into the one-based column zizmor prints. */
+/** @hime5 fu4.test.integration.one-based */
 const ONE_BASED = 1;
 
-/** @hime5 fu4.test.integration.persona-flag Matches the zizmor command-line flag that chooses the audit persona and captures its value. */
+/** @hime5 fu4.test.integration.persona-flag */
 const PERSONA = /^--persona=(?<value>\w+)$/u;
 
-/** @hime5 fu4.test.integration.min-severity-flag Matches the zizmor command-line flag that sets the lowest reported severity and captures its value. */
+/** @hime5 fu4.test.integration.min-severity-flag */
 const MIN_SEVERITY = /^--min-severity=(?<value>\w+)$/u;
 
-/** @hime5 fu4.test.integration.min-confidence-flag Matches the zizmor command-line flag that sets the lowest reported confidence and captures its value. */
+/** @hime5 fu4.test.integration.min-confidence-flag */
 const MIN_CONFIDENCE = /^--min-confidence=(?<value>\w+)$/u;
 
-/** @hime5 fu4.test.integration.handled-flags Flags of an upstream invocation that the run translates into settings; any other argument makes the case unrunnable. */
+/** @hime5 fu4.test.integration.handled-flags */
 const HANDLED = [PERSONA, MIN_SEVERITY, MIN_CONFIDENCE];
 
 const valueOf =
@@ -205,7 +205,7 @@ interface Outcome {
 const differs = (outcome: Outcome): boolean =>
   !Arr.makeEquivalence(Str.Equivalence)(outcome.want, outcome.have);
 
-/** @hime5 fu4.test.integration.rust-extension Matches the Rust source extension that is stripped from an upstream test file name to name its cases. */
+/** @hime5 fu4.test.integration.rust-extension */
 const RUST = /\.rs$/u;
 
 const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {

@@ -12,10 +12,10 @@ import { inputOf } from "./input.ts";
 import { findingsOf } from "./run.ts";
 import type { SettingsOf, ZizmorSettings } from "./settings.ts";
 
-/** @hime5 fu4.audit-workflows.rule.one-based Offset from zizmor's zero-based rows and columns to the one-based ones a finding is reported with. */
+/** @hime5 fu4.audit-workflows.rule.one-based */
 const ONE_BASED = 1;
 
-/** @hime5 fu4.audit-workflows.rule.unbounded Runs the audits of every input of a file at the same time. */
+/** @hime5 fu4.audit-workflows.rule.unbounded */
 const UNBOUNDED = { concurrency: "unbounded" } as const;
 
 const githubOf = (

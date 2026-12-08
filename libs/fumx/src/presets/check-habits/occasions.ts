@@ -9,7 +9,7 @@ import { mixKeyOf } from "#/presets/mix-habit.ts";
 import type { MixHabit } from "#/presets/mix-habit.ts";
 import type { Subject } from "#/presets/style-rules.ts";
 
-/** @hime5 fumx.occasions.first Index of the first step or bar after the opening one, which has something before it. */
+/** @hime5 fumx.occasions.first */
 const FIRST = 1;
 
 export interface Occasion {

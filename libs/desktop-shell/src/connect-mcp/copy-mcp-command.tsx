@@ -7,19 +7,19 @@ import type { ReactNode } from "react";
 
 import { copyAtom } from "#/connect-mcp/access.ts";
 
-/** @hime5 desktop-shell.copy-mcp-command.label Button text naming what the copied command connects. */
+/** @hime5 desktop-shell.copy-mcp-command.label */
 const LABEL = "MCP";
 
-/** @hime5 desktop-shell.copy-mcp-command.hint Tooltip explaining that the button copies the command that adds the server to Claude Code. */
+/** @hime5 desktop-shell.copy-mcp-command.hint */
 const HINT = "Claude Code に追加するコマンドをコピー";
 
-/** @hime5 desktop-shell.copy-mcp-command.copied Screen reader announcement after the command was copied. */
+/** @hime5 desktop-shell.copy-mcp-command.copied */
 const COPIED = "コピーしました";
 
-/** @hime5 desktop-shell.copy-mcp-command.failed Screen reader announcement when copying failed. */
+/** @hime5 desktop-shell.copy-mcp-command.failed */
 const FAILED = "コピーできませんでした";
 
-/** @hime5 desktop-shell.copy-mcp-command.silent Empty announcement before any copy attempt. */
+/** @hime5 desktop-shell.copy-mcp-command.silent */
 const SILENT = "";
 
 const iconOf = (done: boolean): ReactNode => {

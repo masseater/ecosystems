@@ -29,10 +29,10 @@ import type {
 import { pluginUseOf } from "./plugins.ts";
 import type { From } from "./problem.ts";
 
-/** @hime5 fumx.params.unity-ratio Ratio used when a compressor ratio cannot be read, leaving the signal uncompressed. */
+/** @hime5 fumx.params.unity-ratio */
 const UNITY = 1;
 
-/** @hime5 fumx.params.none Zero, the delay time when none is given and the denominator a ratio must avoid. */
+/** @hime5 fumx.params.none */
 const NONE = 0;
 
 const optional =

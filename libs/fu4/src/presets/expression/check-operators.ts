@@ -13,22 +13,22 @@ export interface Binary<Op> {
   readonly right: Expr;
 }
 
-/** @hime5 fu4.check-operators.scalar-kinds Value kinds that are single primitive values. */
+/** @hime5 fu4.check-operators.scalar-kinds */
 const SCALAR = new Set(["number", "bool", "string"]);
 
-/** @hime5 fu4.check-operators.container-kinds Value kinds that hold other values. */
+/** @hime5 fu4.check-operators.container-kinds */
 const CONTAINER = new Set(["object", "array"]);
 
-/** @hime5 fu4.check-operators.ordered-kinds Left operand kinds that the ordering comparisons accept. */
+/** @hime5 fu4.check-operators.ordered-kinds */
 const ORDERED = new Set(["any", "number", "string"]);
 
-/** @hime5 fu4.check-operators.unordered-right-kinds Right operand kinds that cannot take part in an ordering comparison. */
+/** @hime5 fu4.check-operators.unordered-right-kinds */
 const UNORDERED_RIGHT = new Set(["null", "bool", "object", "array"]);
 
-/** @hime5 fu4.check-operators.equality-ops Comparison operators that test equality rather than order. */
+/** @hime5 fu4.check-operators.equality-ops */
 const EQUALITY = new Set(["==", "!="]);
 
-/** @hime5 fu4.check-operators.loose-kinds Left operand kinds that can be equated with any value. */
+/** @hime5 fu4.check-operators.loose-kinds */
 const LOOSE = new Set(["any", "null"]);
 
 const equalable = (left: ExprType, right: ExprType): boolean => {

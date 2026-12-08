@@ -11,7 +11,7 @@ const tags = (names: readonly (readonly [string, string])[]): readonly NamedRef[
     Arr.map(([name, commit]) => ({ name, commit })),
   );
 
-/** @hime5 fu4.test.github-refs.monorepo-tags Tags of a monorepo that releases each action under its own subpath prefix, with a major and a full version per action pointing at one commit. */
+/** @hime5 fu4.test.github-refs.monorepo-tags */
 const MONOREPO = tags([
   ["allowlist-check/v1", "abcd"],
   ["allowlist-check/v1.0.0", "abcd"],

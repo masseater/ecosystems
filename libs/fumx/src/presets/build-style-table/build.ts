@@ -12,13 +12,13 @@ import type { StyleTable, Transitions } from "#/presets/style-table.ts";
 import { BACH_SOURCE, bachChorales } from "./corpus.ts";
 import type { Score } from "./corpus.ts";
 
-/** @hime5 fumx.build.order Longest chord context, in steps, that the style table records. */
+/** @hime5 fumx.build.order */
 const ORDER = 3;
 
-/** @hime5 fumx.build.min-count Times a chord must follow a context before the table keeps it, to drop one-off changes. */
+/** @hime5 fumx.build.min-count */
 const MIN_COUNT = 2;
 
-/** @hime5 fumx.build.first Index of the first step that has a preceding chord to serve as context. */
+/** @hime5 fumx.build.first */
 const FIRST = 1;
 
 const taggedError = Schema.TaggedError;

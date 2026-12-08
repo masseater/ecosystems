@@ -10,7 +10,7 @@ import { parseMatrix } from "./matrix.ts";
 import { parseBool, parseInteger } from "./scalar.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.strategy.zero Bound max-parallel must exceed, since a matrix that runs no jobs at once never finishes. */
+/** @hime5 fu4.strategy.zero */
 const ZERO = 0;
 
 const maxParallel =

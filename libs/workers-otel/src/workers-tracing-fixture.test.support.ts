@@ -21,16 +21,16 @@ class GreetingFailed extends taggedError<GreetingFailed, { readonly brand: uniqu
   { message: Schema.String },
 ) {}
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.server-error Status a failed greeting answers with. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.server-error */
 const SERVER_ERROR = 500;
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.not-found Status answered when a thrown value is not a response. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.not-found */
 const NOT_FOUND = 404;
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.gate-fn Server function metadata of a sign-in gate that redirects. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.gate-fn */
 const GATE_FN = { id: "fn-2", name: "requireSignInFn", filename: "src/sign-in-gate.ts" };
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.server-fn Server function metadata of the greeting save. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.server-fn */
 const SERVER_FN = { id: "fn-1", name: "saveGreetingFn", filename: "src/greeting.ts" };
 
 const saveGreeting = (env: Env, key: string): Effect.Effect<string> =>
@@ -55,7 +55,7 @@ const app = (env: Env): { readonly handle: Handle } =>
 
 const items = (env: Env, request: Request): Promise<Response> => app(env).handle(request);
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.compiled Elysia app compiled ahead of time, to check tracing of a compiled handler. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.compiled */
 const compiled = new Elysia({ adapter: CloudflareAdapter })
   .get("/compiled/:id", ({ params }) =>
     run(Effect.succeed(params.id).pipe(Effect.withSpan("compiled.load"))),
@@ -136,7 +136,7 @@ const viaBroken: Route = (_env, request) =>
     run(Effect.die(new TypeError("kaput")).pipe(Effect.withSpan("entry.break"))),
   );
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.routes Path prefixes of the fixture Worker and the handler each one is served by. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.routes */
 const ROUTES: readonly (readonly [string, Route])[] = [
   ["/api/", viaStartRoute],
   ["/items/", (env, request): Effect.Effect<Response> => Effect.promise(() => items(env, request))],
@@ -165,7 +165,7 @@ const route: Route = (env, request) => {
   );
 };
 
-/** @hime5 workers-otel.test.workers-tracing-fixture.worker Worker under test whose fetch runs every route through the traced runner. */
+/** @hime5 workers-otel.test.workers-tracing-fixture.worker */
 export const worker = {
   fetch: (request: Request, env: Readonly<{ CACHE: KVNamespace }>): Promise<Response> =>
     run(route(env, request)),

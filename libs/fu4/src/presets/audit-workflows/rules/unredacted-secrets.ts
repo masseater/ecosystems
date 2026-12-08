@@ -4,7 +4,7 @@ import type { Spanned } from "#/presets/expression-tree/index.ts";
 
 const isSecret = childOf("secrets");
 
-/** @hime5 fu4.unredacted-secrets.audit Audit that flags secrets passed through fromJSON, whose derived values escape GitHub's log redaction. */
+/** @hime5 fu4.unredacted-secrets.audit */
 export const unredactedSecrets = secretAudit({
   ident: "unredacted-secrets",
   desc: "leaked secret values",

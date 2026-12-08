@@ -15,13 +15,13 @@ export interface UpstreamCases {
 
 const local = (path: string): string => new URL(path, import.meta.url).pathname;
 
-/** @hime5 oxlint-typed-rules.test.react-testkit.samples Directory of the sample projects the upstream React rule tests type-check against. */
+/** @hime5 oxlint-typed-rules.test.react-testkit.samples */
 const SAMPLES = local("react/testing/samples");
 
-/** @hime5 oxlint-typed-rules.test.react-testkit.jsx-filename File name a React rule test case gets when it holds JSX. */
+/** @hime5 oxlint-typed-rules.test.react-testkit.jsx-filename */
 const JSX_FILENAME = "react.tsx";
 
-/** @hime5 oxlint-typed-rules.test.react-testkit.ts-filename File name a React rule test case gets when it holds plain TypeScript. */
+/** @hime5 oxlint-typed-rules.test.react-testkit.ts-filename */
 const TS_FILENAME = "file.ts";
 
 const defaultFilename = ({ languageOptions }: ValidCase): string =>
@@ -86,7 +86,7 @@ class RuleTester {
   }
 }
 
-/** @hime5 oxlint-typed-rules.test.react-testkit.projects The tsconfig of each sample project the React rule tests use. */
+/** @hime5 oxlint-typed-rules.test.react-testkit.projects */
 const PROJECTS = {
   preact: Option.some("jsx-preact"),
   preserve: Option.some("jsx-preserve"),
@@ -97,10 +97,10 @@ const PROJECTS = {
 
 export type TsconfigFixtureName = keyof typeof PROJECTS;
 
-/** @hime5 oxlint-typed-rules.test.react-testkit.rule-tester The rule tester the upstream React rule tests run with. */
+/** @hime5 oxlint-typed-rules.test.react-testkit.rule-tester */
 export const ruleTester = new RuleTester(SAMPLES);
 
-/** @hime5 oxlint-typed-rules.test.react-testkit.rule-tester-with-types The rule tester the upstream React rule tests use when a rule needs type information. */
+/** @hime5 oxlint-typed-rules.test.react-testkit.rule-tester-with-types */
 export const ruleTesterWithTypes = ruleTester;
 
 export const createRuleTesterForTsconfig = (name: TsconfigFixtureName): RuleTester =>

@@ -28,7 +28,7 @@ export const servicesOf = (job: Job): readonly Service[] =>
     Option.match({ onNone: () => [], onSome: (services) => Rec.values(services.value) }),
   );
 
-/** @hime5 fu4.check-credentials.rule Actionlint check that reports container passwords written directly instead of through secrets. */
+/** @hime5 fu4.check-credentials.rule */
 export const credentials = workflowRule({
   description: "Reports container passwords written directly instead of through secrets",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-hardcoded-credentials",

@@ -17,22 +17,22 @@ import {
   originOf,
 } from "./protocol.ts";
 
-/** @hime5 workers-otel.grpc.frame-header-bytes Size of the gRPC message prefix: a compression flag and a four-byte length. */
+/** @hime5 workers-otel.grpc.frame-header-bytes */
 const FRAME_HEADER_BYTES = 5;
 
-/** @hime5 workers-otel.grpc.length-offset Byte where the message length starts in a gRPC frame prefix. */
+/** @hime5 workers-otel.grpc.length-offset */
 const LENGTH_OFFSET = 1;
 
-/** @hime5 workers-otel.grpc.compressed-flag Flag value marking a gRPC message as compressed. */
+/** @hime5 workers-otel.grpc.compressed-flag */
 const COMPRESSED_FLAG = 1;
 
-/** @hime5 workers-otel.grpc.first-byte Position of the compression flag in a gRPC frame. */
+/** @hime5 workers-otel.grpc.first-byte */
 const FIRST_BYTE = 0;
 
-/** @hime5 workers-otel.grpc.any-free-port Port number that lets the system pick an unused port for the gRPC endpoint. */
+/** @hime5 workers-otel.grpc.any-free-port */
 const ANY_FREE_PORT = 0;
 
-/** @hime5 workers-otel.grpc.status gRPC status codes the receiver answers with and checks on forwarded calls. */
+/** @hime5 workers-otel.grpc.status */
 export const GrpcStatus = {
   ok: "0",
   invalidArgument: "3",

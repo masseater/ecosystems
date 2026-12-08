@@ -2,7 +2,7 @@ import { Option } from "effect";
 
 import { asBare, extractFenced, extracted } from "./expressions.ts";
 
-/** @hime5 fu4.bare.start-offset Offset from which the first fenced expression is searched. */
+/** @hime5 fu4.bare.start-offset */
 const START = 0;
 
 export const conditionBare = (raw: string): string =>

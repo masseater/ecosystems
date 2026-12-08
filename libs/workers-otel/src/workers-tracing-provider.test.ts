@@ -13,19 +13,19 @@ import {
   withWorkersTracing,
 } from "./workers-tracing-alchemy.ts";
 
-/** @hime5 workers-otel.test.workers-tracing-provider.trace-destination Name of the observability destination traces are sent to. */
+/** @hime5 workers-otel.test.workers-tracing-provider.trace-destination */
 const TRACE_DESTINATION = "traces";
 
-/** @hime5 workers-otel.test.workers-tracing-provider.options Tracing options used across the tests, sending traces to that destination. */
+/** @hime5 workers-otel.test.workers-tracing-provider.options */
 const OPTIONS = { destinations: [TRACE_DESTINATION] };
 
-/** @hime5 workers-otel.test.workers-tracing-provider.old-date Compatibility date older than required, which must be raised. */
+/** @hime5 workers-otel.test.workers-tracing-provider.old-date */
 const OLD_DATE = "2026-01-01";
 
-/** @hime5 workers-otel.test.workers-tracing-provider.new-date Compatibility date newer than required, which must be kept. */
+/** @hime5 workers-otel.test.workers-tracing-provider.new-date */
 const NEW_DATE = "2026-12-01";
 
-/** @hime5 workers-otel.test.workers-tracing-provider.modes Count of provider entry points checked: the default plus live and local modes. */
+/** @hime5 workers-otel.test.workers-tracing-provider.modes */
 const MODES = 3;
 
 test("a Worker gets logs, traces, Issues, the trace destination and a new enough compatibility date", () => {
@@ -102,7 +102,7 @@ type WorkerService = ProviderService<Worker>;
 type ReconcileInput =
   Parameters<WorkerService["reconcile"]> extends readonly [infer Input] ? Input : never;
 
-/** @hime5 workers-otel.test.workers-tracing-provider.reconcile-input Reconcile call for a new Worker, used to see what props reach the provider. */
+/** @hime5 workers-otel.test.workers-tracing-provider.reconcile-input */
 const reconcileInput: ReconcileInput = {
   id: "app",
   fqn: "app",
@@ -114,14 +114,14 @@ const reconcileInput: ReconcileInput = {
   bindings: [],
 };
 
-/** @hime5 workers-otel.test.workers-tracing-provider.fake-variant Stand-in provider whose reconcile fails with the props it got, so a test can read them. */
+/** @hime5 workers-otel.test.workers-tracing-provider.fake-variant */
 const fakeVariant = {
   list: (): Effect.Effect<[]> => Effect.succeed([]),
   delete: (): Effect.Effect<void> => Effect.void,
   reconcile: ({ news }): Effect.Effect<never> => Effect.die(news),
 } satisfies WorkerService;
 
-/** @hime5 workers-otel.test.workers-tracing-provider.fake-provider Stand-in Worker provider with live and local modes, each the props-capturing fake. */
+/** @hime5 workers-otel.test.workers-tracing-provider.fake-provider */
 const fakeProvider = {
   ...fakeVariant,
   modes: { live: Effect.succeed(fakeVariant), local: Effect.succeed(fakeVariant) },
@@ -151,10 +151,10 @@ test("every mode of the Worker provider reconciles traced props", () =>
     );
   }).pipe(Effect.runPromise));
 
-/** @hime5 workers-otel.test.workers-tracing-provider.registration Layer registering the fake provider for Worker resources. */
+/** @hime5 workers-otel.test.workers-tracing-provider.registration */
 const registration = providerLayer(Worker, Effect.succeed(fakeProvider));
 
-/** @hime5 workers-otel.test.workers-tracing-provider.stack Runtime with the fake registration wrapped by workers tracing, to see which provider a stack resolves. */
+/** @hime5 workers-otel.test.workers-tracing-provider.stack */
 const stack = registration.pipe(withWorkersTracing(OPTIONS), ManagedRuntime.make);
 
 test("a stack's providers answer for Workers with the traced provider", () =>

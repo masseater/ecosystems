@@ -11,12 +11,12 @@ import { decodeDependabot } from "./dependabot-decode.ts";
 import { decodePreCommitConfig, decodePreCommitHooks } from "./pre-commit-decode.ts";
 import { decodeWorkflow } from "./workflow-decode.ts";
 
-/** @hime5 fu4.input.pre-commit-hooks-file File name that marks a pre-commit file as a hook definition list rather than a pre-commit config. */
+/** @hime5 fu4.input.pre-commit-hooks-file */
 const HOOKS = ".pre-commit-hooks.yaml";
 
 const EMPTY = (): string => "empty input";
 
-/** @hime5 fu4.input.decoded-cache Decoded audit input per parsed source, so every audit rule on the same file shares one decode. */
+/** @hime5 fu4.input.decoded-cache */
 const cache = new WeakMap<Source, Option.Option<AuditInput>>();
 
 interface Base {
@@ -43,7 +43,7 @@ const preCommit: Build = (base) => (node) => {
   }));
 };
 
-/** @hime5 fu4.input.builders Decoder for each input kind, used to give the audit rules a typed model of the file. */
+/** @hime5 fu4.input.builders */
 const BUILDERS: Readonly<Record<InputKind, Build>> = {
   workflow: (base) => (node) =>
     Result.map(decodeWorkflow(node), (model): AuditInput => ({ ...base, kind: "workflow", model })),

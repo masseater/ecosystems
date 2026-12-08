@@ -5,7 +5,7 @@ import type { ButtonSample } from "./button-row.test.support.tsx";
 import { LinkButton } from "./link-button.test.support.tsx";
 import { Shot } from "./shot.test.support.tsx";
 
-/** @hime5 ui-gallery.test.button-shot.variants Samples of every button style, from primary to link. */
+/** @hime5 ui-gallery.test.button-shot.variants */
 const VARIANTS: readonly ButtonSample[] = [
   { label: "Save" },
   { label: "Draft", variant: "secondary" },
@@ -15,7 +15,7 @@ const VARIANTS: readonly ButtonSample[] = [
   { label: "Details", variant: "link" },
 ];
 
-/** @hime5 ui-gallery.test.button-shot.sizes Samples of every button height plus a disabled one. */
+/** @hime5 ui-gallery.test.button-shot.sizes */
 const SIZES: readonly ButtonSample[] = [
   { label: "xs", size: "xs" },
   { label: "sm", size: "sm" },

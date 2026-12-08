@@ -12,7 +12,7 @@ const parseJson = Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 const fetched = (name: string): ReturnType<typeof fetchText> => fetchText(`${ZIZMOR_DATA}/${name}`);
 
-/** @hime5 fu4.generate-data.zizmor.zizmor-data Generates the reference data the zizmor audits read, such as archived repositories and injection sinks, from zizmor's own data files. @internal */
+/** @hime5 fu4.generate-data.zizmor.zizmor-data @internal */
 export const zizmorData = Effect.all(
   {
     "zizmor/archived-repos.json": Effect.map(fetched("archived-repos.txt"), lines),

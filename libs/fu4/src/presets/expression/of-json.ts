@@ -4,7 +4,7 @@ import { mergeAll } from "./merge.ts";
 import { ANY, BOOL, NULL, NUMBER, STRING, arrayOf, strict } from "./types.ts";
 import type { ExprType } from "./types.ts";
 
-/** @hime5 fu4.of-json.scalars Expression types of the JSON scalar kinds, keyed by their typeof name. */
+/** @hime5 fu4.of-json.scalars */
 const SCALARS: Readonly<Record<string, ExprType>> = {
   boolean: BOOL,
   number: NUMBER,

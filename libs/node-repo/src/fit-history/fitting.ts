@@ -12,10 +12,10 @@ import type {
   ToolCall,
 } from "./types.ts";
 
-/** @hime5 node-repo.fitting.one Tokens added for the separator after each entry. */
+/** @hime5 node-repo.fitting.one */
 const ONE = 1;
 
-/** @hime5 node-repo.fitting.none Tokens of a dropped entry. */
+/** @hime5 node-repo.fitting.none */
 const NONE = 0;
 
 export const entryTokens = (entry: HistoryEntry): number =>

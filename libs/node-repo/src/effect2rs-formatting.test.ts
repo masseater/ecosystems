@@ -6,10 +6,10 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { conformance } from "./effect2rs-conformance.test.support.ts";
 import { effect2rs } from "./effect2rs.ts";
 
-/** @hime5 node-repo.test.effect2rs-formatting.rustfmt-timeout Milliseconds each case may take, since rustfmt runs as a child process. */
+/** @hime5 node-repo.test.effect2rs-formatting.rustfmt-timeout */
 const RUSTFMT_TIMEOUT = 60_000;
 
-/** @hime5 node-repo.test.effect2rs-formatting.rustfmt-arguments Arguments that make rustfmt print the 2024-edition formatting of standard input. */
+/** @hime5 node-repo.test.effect2rs-formatting.rustfmt-arguments */
 const RUSTFMT = ["--edition", "2024", "--emit", "stdout", "--quiet"];
 
 const rustfmt = Effect.fn("rustfmt")(function* rustfmt(source: string) {
@@ -54,7 +54,7 @@ const Exactly = Schema.Union([
   Schema.TaggedStruct("Empty", {}),
 ]).annotate({ identifier: "Exactly" });
 
-/** @hime5 node-repo.test.effect2rs-formatting.cases Every schema group whose generated Rust must already match rustfmt output. */
+/** @hime5 node-repo.test.effect2rs-formatting.cases */
 const cases = {
   conformance,
   short: { Short },

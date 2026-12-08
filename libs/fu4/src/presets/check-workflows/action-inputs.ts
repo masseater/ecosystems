@@ -6,10 +6,10 @@ import { quote, sortedQuotes } from "#/presets/text/index.ts";
 import type { ExecAction } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.action-inputs.newline-with-indent Line break with surrounding indentation, folded into one space in a deprecation note. */
+/** @hime5 fu4.action-inputs.newline-with-indent */
 const NEWLINE_WITH_INDENT = /\s*\r?\n\s*/gu;
 
-/** @hime5 fu4.action-inputs.trailing Trailing periods and spaces removed from a deprecation message before it is quoted. */
+/** @hime5 fu4.action-inputs.trailing */
 const TRAILING = /[. ]+$/u;
 
 export interface InputCheck {

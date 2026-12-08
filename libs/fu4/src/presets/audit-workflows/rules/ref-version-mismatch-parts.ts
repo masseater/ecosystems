@@ -18,10 +18,10 @@ import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { rawVersionOf } from "#/presets/audit-workflows/version.ts";
 import { subfeatureOf } from "#/presets/subfeature/index.ts";
 
-/** @hime5 fu4.ref-version-mismatch-parts.short-hash-length Number of hex digits a commit hash is shortened to in an annotation. */
+/** @hime5 fu4.ref-version-mismatch-parts.short-hash-length */
 const SHORT = 12;
 
-/** @hime5 fu4.ref-version-mismatch-parts.start Offset the shortened commit hash starts from. */
+/** @hime5 fu4.ref-version-mismatch-parts.start */
 const START = 0;
 
 export type CommentState =

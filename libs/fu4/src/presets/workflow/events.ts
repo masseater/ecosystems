@@ -19,7 +19,7 @@ import { parseString } from "./scalar.ts";
 import { checkSequence, parseStringOrSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.events.schedule-element Place named in errors about one entry of the schedule trigger. */
+/** @hime5 fu4.events.schedule-element */
 const SCHEDULE_ELEMENT = 'element of "schedule" section';
 
 interface ScheduleState {
@@ -94,7 +94,7 @@ export const parseRepositoryDispatch =
       unknown: rejecting({ sink, section: "repository_dispatch", expected: ["types"] }),
     });
 
-/** @hime5 fu4.events.webhook-filters Pairs of branch, tag and path filter keys of a webhook trigger with the event fields they are stored in. */
+/** @hime5 fu4.events.webhook-filters */
 const WEBHOOK_FILTERS = [
   ["branches", "branches"],
   ["branches-ignore", "branchesIgnore"],
@@ -104,7 +104,7 @@ const WEBHOOK_FILTERS = [
   ["paths-ignore", "pathsIgnore"],
 ] as const;
 
-/** @hime5 fu4.events.webhook-keys Keys a webhook trigger accepts, listed in the error about an unknown key. */
+/** @hime5 fu4.events.webhook-keys */
 const WEBHOOK_KEYS = [
   "types",
   "branches",

@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-/** @hime5 fumx.fields.earliest-tick Smallest tick position allowed, since time in a song cannot start before its beginning. */
+/** @hime5 fumx.fields.earliest-tick */
 const EARLIEST = 0;
 
 export const Ticks = Schema.Int.check(Schema.isGreaterThanOrEqualTo(EARLIEST));

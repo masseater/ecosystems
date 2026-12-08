@@ -7,7 +7,7 @@ import { expect, test } from "vite-plus/test";
 
 import { appNamed } from "./app-name.ts";
 
-/** @hime5 workers-otel.test.app-name.app-name App name the stack and its resources must start with in the naming cases. */
+/** @hime5 workers-otel.test.app-name.app-name */
 const APP_NAME = "example";
 
 const { requireAppPrefix } = appNamed(APP_NAME);

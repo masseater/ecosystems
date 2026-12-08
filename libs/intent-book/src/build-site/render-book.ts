@@ -19,10 +19,10 @@ export interface Built {
   readonly entries: readonly SearchEntryData[];
 }
 
-/** @hime5 intent-book.render-book.index-file-name File name each page route is written to, so routes end in a directory. */
+/** @hime5 intent-book.render-book.index-file-name */
 const INDEX = "index.html";
 
-/** @hime5 intent-book.render-book.render-concurrency How many pages of a book are rendered at once. */
+/** @hime5 intent-book.render-book.render-concurrency */
 const RENDER_CONCURRENCY = 8;
 
 const indexFile = (route: string): string => `${fileOf(route)}${INDEX}`;

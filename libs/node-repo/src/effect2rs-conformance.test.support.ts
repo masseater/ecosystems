@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-/** @hime5 node-repo.test.effect2rs-conformance.minimum-total Lowest total a sample point may hold, so the generated Rust carries a lower-bound check. */
+/** @hime5 node-repo.test.effect2rs-conformance.minimum-total */
 const MINIMUM = 0;
 
 const Kind = Schema.Literals(["first-kind", "second-kind"]).annotate({
@@ -93,7 +93,7 @@ export const Samples = Schema.Struct({
   odd: Schema.Array(Odd),
 }).annotate({ identifier: "Samples" });
 
-/** @hime5 node-repo.test.effect2rs-conformance.module Module of constants and schemas that the effect2rs conformance test translates to Rust and compares. */
+/** @hime5 node-repo.test.effect2rs-conformance.module */
 export const conformance = {
   CONFORMANCE_ORIGIN: "https://example.test",
   retryCount: 3,

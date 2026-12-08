@@ -13,7 +13,7 @@ const unexpected = (actual: readonly Readonly<{ image: string }>[]): string =>
     }),
   );
 
-/** @hime5 fumx.syntax-messages.syntax-messages-module Langium module that replaces the default parser and lexer error messages with short ones naming the unexpected token or character. */
+/** @hime5 fumx.syntax-messages.syntax-messages-module */
 export const SyntaxMessagesModule: Module<LangiumCoreServices, PartialLangiumCoreServices> = {
   parser: {
     ParserErrorMessageProvider: () => {

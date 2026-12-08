@@ -17,16 +17,16 @@ import { unzip } from "fflate";
 import type { UnzipCallback, Unzipped } from "fflate";
 import { version } from "lindera";
 
-/** @hime5 textlint-rule-preset-ja.dictionary.cache Cache directory of this preset. */
+/** @hime5 textlint-rule-preset-ja.dictionary.cache */
 const CACHE = "textlint-rule-preset-ja";
 
-/** @hime5 textlint-rule-preset-ja.dictionary.dictionary Name of the Japanese dictionary Lindera tokenizes with. */
+/** @hime5 textlint-rule-preset-ja.dictionary.dictionary */
 const DICTIONARY = "lindera-ipadic";
 
-/** @hime5 textlint-rule-preset-ja.dictionary.ready File whose presence shows the dictionary is fully unpacked. */
+/** @hime5 textlint-rule-preset-ja.dictionary.ready */
 const READY = "metadata.json";
 
-/** @hime5 textlint-rule-preset-ja.dictionary.directory-entry Ending of an archive entry that is a directory. */
+/** @hime5 textlint-rule-preset-ja.dictionary.directory-entry */
 const DIRECTORY_ENTRY = "/";
 
 const taggedError = Schema.TaggedError;

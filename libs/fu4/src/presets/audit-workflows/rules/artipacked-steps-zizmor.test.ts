@@ -19,14 +19,14 @@ const split = (found: Case<"splitPatterns">): Outcome => ({
   have: splitPatterns(found.input),
 });
 
-/** @hime5 fu4.test.artipacked-steps-zizmor.preset-directory Directory of the audit-workflows preset, which the recorded zizmor fixture path is relative to. */
+/** @hime5 fu4.test.artipacked-steps-zizmor.preset-directory */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(path.dirname(file));
 });
 
-/** @hime5 fu4.test.artipacked-steps-zizmor.services Runtime providing the Node file system and path services to the test, disposed after all tests. */
+/** @hime5 fu4.test.artipacked-steps-zizmor.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

@@ -10,13 +10,13 @@ import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
 
-/** @hime5 fu4.dependabot-execution.meta Identifier and summary of the audit that flags Dependabot updates allowed to run external code. */
+/** @hime5 fu4.dependabot-execution.meta */
 const meta = {
   ident: "dependabot-execution",
   desc: "external code execution in Dependabot updates",
 } as const;
 
-/** @hime5 fu4.dependabot-execution.audit Audit reporting Dependabot update entries that set insecure-external-code-execution to allow. */
+/** @hime5 fu4.dependabot-execution.audit */
 export const dependabotExecution: Audit = {
   ...meta,
   dependabot: (dependabot) =>

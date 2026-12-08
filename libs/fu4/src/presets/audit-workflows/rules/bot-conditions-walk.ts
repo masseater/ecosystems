@@ -18,16 +18,16 @@ type Walker = (dominating: boolean) => (spanned: Spanned) => Walk;
 
 type Both = (dominating: boolean) => (lhs: Spanned, rhs: Spanned) => Walk;
 
-/** @hime5 fu4.bot-conditions-walk.name-contexts Contexts holding the login of the actor who triggered a run, which another user can make look like a bot. */
+/** @hime5 fu4.bot-conditions-walk.name-contexts */
 const NAME_CONTEXTS = Arr.map(["github.actor", "github.triggering_actor"], matchesPattern);
 
-/** @hime5 fu4.bot-conditions-walk.id-contexts Contexts holding the numeric id of the triggering actor. */
+/** @hime5 fu4.bot-conditions-walk.id-contexts */
 const ID_CONTEXTS = Arr.map(["github.actor_id"], matchesPattern);
 
-/** @hime5 fu4.bot-conditions-walk.bot-ids Account ids of well-known bots such as Dependabot, which a condition may compare the actor id with. */
+/** @hime5 fu4.bot-conditions-walk.bot-ids */
 const BOT_IDS = new Set(["29110", "49699333", "27856297", "29139614"]);
 
-/** @hime5 fu4.bot-conditions-walk.bot-suffix Suffix that marks a GitHub App bot login. */
+/** @hime5 fu4.bot-conditions-walk.bot-suffix */
 const BOT_SUFFIX = "[bot]";
 
 const literalText = (literal: Literal): string => {

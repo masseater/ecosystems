@@ -5,7 +5,7 @@ import type { UpstreamPlugin } from "#/upstream-plugin/index.ts";
 
 export type ConfigName = "all" | "recommended";
 
-/** @hime5 oxlint-typed-rules.drizzle.plugin The Drizzle lint rules wrapped for oxlint. */
+/** @hime5 oxlint-typed-rules.drizzle.plugin */
 const plugin: UpstreamPlugin<ConfigName> = upstreamPlugin(
   "drizzle",
   { configs, rules },

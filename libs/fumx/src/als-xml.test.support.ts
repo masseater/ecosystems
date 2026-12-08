@@ -1,9 +1,9 @@
 import { Option, String as Str, pipe } from "effect";
 
-/** @hime5 fumx.test.als-xml.song-start Time Live stores for the first automation event, which holds the value before the song begins. */
+/** @hime5 fumx.test.als-xml.song-start */
 const SONG_START = -63_072_000;
 
-/** @hime5 fumx.test.als-xml.first Start of a text and id of the first event. */
+/** @hime5 fumx.test.als-xml.first */
 export const FIRST = 0;
 
 export type Search = Readonly<{ text: string; search: string; from: number }>;

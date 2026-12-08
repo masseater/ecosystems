@@ -110,7 +110,7 @@ const defineFunction: Execute = (analysis, flow, node) => {
   return setStatus({ name: functionKey(name), status: STATUS.clean })(flow);
 };
 
-/** @hime5 fu4.shell-flow-calls.call-handlers Executor for each syntax node kind that runs commands or defines functions. */
+/** @hime5 fu4.shell-flow-calls.call-handlers */
 export const CALL_HANDLERS: ReadonlyMap<string, Execute> = new Map<string, Execute>([
   ["command", command],
   ["function_definition", defineFunction],

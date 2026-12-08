@@ -4,10 +4,10 @@ import type { AstNode, CstNode, LeafCstNode } from "langium";
 
 import type { From } from "./problem.ts";
 
-/** @hime5 fumx.comments.comment-token-kinds Token types of single-line and multi-line comments in the fumx grammar. */
+/** @hime5 fumx.comments.comment-token-kinds */
 const KINDS = ["SL_COMMENT", "ML_COMMENT"];
 
-/** @hime5 fumx.comments.first Offset that turns zero-based Langium positions into the one-based lines and columns people read. */
+/** @hime5 fumx.comments.first */
 const FIRST = 1;
 
 export interface SourceComment {

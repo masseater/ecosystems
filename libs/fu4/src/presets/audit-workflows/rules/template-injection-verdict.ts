@@ -20,10 +20,10 @@ const isGithub = childOf("github");
 
 const isMatrix = childOf("matrix");
 
-/** @hime5 fu4.template-injection-verdict.safe Patterns of job results and step outcomes, whose values come from a fixed set and cannot inject code. */
+/** @hime5 fu4.template-injection-verdict.safe */
 const SAFE = Arr.map(["needs.*.result", "steps.*.outcome", "steps.*.conclusion"], matchesPattern);
 
-/** @hime5 fu4.template-injection-verdict.unknown Verdict for an expression whose source cannot be analyzed, reported only as informational. */
+/** @hime5 fu4.template-injection-verdict.unknown */
 const UNKNOWN: Verdict = ["informational", "low", "regular"];
 
 const isSafe = (context: ContextExpr): boolean =>
@@ -73,7 +73,7 @@ const matrixVerdict: Judge = (context, view) =>
     Option.map((): Verdict => ["medium", SEVERITY.medium, "regular"]),
   );
 
-/** @hime5 fu4.template-injection-verdict.judges Context tests paired with the judge that rates expressions of that context, tried in order. */
+/** @hime5 fu4.template-injection-verdict.judges */
 const JUDGES: readonly (readonly [(context: ContextExpr) => boolean, Judge])[] = [
   [
     (context): boolean => isSecret(context) || isSafe(context),

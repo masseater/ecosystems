@@ -16,7 +16,7 @@ import { SUPPORTED, executableOf, targetOf } from "./target.ts";
 
 const taggedError = Schema.TaggedError;
 
-/** @hime5 veltrion.launcher.success-code Exit code of a native run that finished without error. */
+/** @hime5 veltrion.launcher.success-code */
 const SUCCESS = 0;
 
 class Exited extends taggedError<Exited, { readonly brand: unique symbol }>()("Exited", {
@@ -28,10 +28,10 @@ class Exited extends taggedError<Exited, { readonly brand: unique symbol }>()("E
   }
 }
 
-/** @hime5 veltrion.launcher.no-executable-code Exit code the launcher returns when no executable exists for the machine. */
+/** @hime5 veltrion.launcher.no-executable-code */
 const NO_EXECUTABLE = 1;
 
-/** @hime5 veltrion.launcher.exited-without-executable Exit failure raised when the launcher cannot find an executable to run. */
+/** @hime5 veltrion.launcher.exited-without-executable */
 const exitedWithoutExecutable = Exited.make({ code: NO_EXECUTABLE });
 
 const noExecutable = (message: string): Effect.Effect<never, Exited> =>

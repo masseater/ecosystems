@@ -9,7 +9,7 @@ import { annotated, primary, withinText, withKeys } from "#/presets/audit-workfl
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { jobLocation, jobLocationWithGrip } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.self-repository.meta Identifier and summary of the audit recommending GitHub's `$/` syntax for actions in the same repository. */
+/** @hime5 fu4.self-repository.meta */
 const meta = {
   ident: "self-repository",
   desc: "use GitHub's dedicated self-repository syntax",
@@ -43,7 +43,7 @@ const step = (view: StepView): Drafts => {
   return check(view.location, view.locationWithGrip, view.body.uses);
 };
 
-/** @hime5 fu4.self-repository.audit Audit that flags `./` references to local actions and workflows that GitHub's `$/` syntax expresses more precisely. */
+/** @hime5 fu4.self-repository.audit */
 export const selfRepository: Audit = {
   ...meta,
   reusableJob: (job) => check(jobLocation(job), jobLocationWithGrip(job), job.model.uses),

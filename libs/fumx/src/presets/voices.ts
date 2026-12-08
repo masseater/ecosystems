@@ -6,13 +6,13 @@ import type { Report, RuleContext } from "#/check-songs/index.ts";
 import type { Role } from "#/index.ts";
 import { TICKS_PER_WHOLE } from "#/index.ts";
 
-/** @hime5 fumx.voices.sixteenths-per-whole Number of sixteenth notes in a whole note, used to derive the shortest overlap that counts. */
+/** @hime5 fumx.voices.sixteenths-per-whole */
 const SIXTEENTHS_PER_WHOLE = 16;
 
-/** @hime5 fumx.voices.sixteenth Length of a sixteenth note in ticks, the minimum overlap for two notes to be held together. */
+/** @hime5 fumx.voices.sixteenth */
 const SIXTEENTH = TICKS_PER_WHOLE / SIXTEENTHS_PER_WHOLE;
 
-/** @hime5 fumx.voices.melodic-roles Roles that carry a melodic line, which voice-leading rules treat as the upper voice. */
+/** @hime5 fumx.voices.melodic-roles */
 export const MELODIC: readonly Role[] = ["melody", "countermelody"];
 
 export const hasRole =
@@ -108,7 +108,7 @@ export const onsetsOf = (soundings: readonly Sounding[]): readonly Onset[] =>
 export const topLineOf = (soundings: readonly Sounding[]): readonly Sounding[] =>
   pipe(onsetsOf(soundings), Arr.map(highest));
 
-/** @hime5 fumx.voices.next-offset Offset from an item to the one after it when pairing adjacent values. */
+/** @hime5 fumx.voices.next-offset */
 export const NEXT = 1;
 
 export const neighborsOf = <Value>(

@@ -17,7 +17,7 @@ const check = onlineCheck((target) =>
 
 const steps = stepTargetCheck(check);
 
-/** @hime5 fu4.ref-version-mismatch.audit Audit reporting hash-pinned actions whose version comment is missing or names a different commit. */
+/** @hime5 fu4.ref-version-mismatch.audit */
 export const refVersionMismatch: Audit = {
   ...meta,
   step: unlessLocked(steps),

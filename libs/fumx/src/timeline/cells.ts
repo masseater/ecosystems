@@ -4,19 +4,19 @@ import { Midi } from "tonal";
 import type { From } from "#/from.ts";
 import { fractionOf } from "#/ticks.ts";
 
-/** @hime5 fumx.cells.none Zero length, at which no rest is written and a duration is spelled 0/1. */
+/** @hime5 fumx.cells.none */
 const NONE = 0;
 
-/** @hime5 fumx.cells.full-velocity Maximum MIDI velocity, the denominator that turns a velocity into a 0 to 1 share. */
+/** @hime5 fumx.cells.full-velocity */
 const FULL = 127;
 
-/** @hime5 fumx.cells.share-decimals Fraction digits kept when writing a velocity share. */
+/** @hime5 fumx.cells.share-decimals */
 const SHARE_DECIMALS = 3;
 
-/** @hime5 fumx.cells.semitone-decimals Fraction digits kept when writing a bend in semitones, enough to hide floating point noise. */
+/** @hime5 fumx.cells.semitone-decimals */
 const SEMITONE_DECIMALS = 12;
 
-/** @hime5 fumx.cells.last Count of trailing cells replaced when two rests in a row are merged. */
+/** @hime5 fumx.cells.last */
 const LAST = 1;
 
 export interface Cell {
@@ -56,7 +56,7 @@ const mergeRests = (merged: readonly Cell[], cell: Cell): readonly Cell[] =>
     }),
   );
 
-/** @hime5 fumx.cells.no-cells Empty starting point for merging the entries of a line. */
+/** @hime5 fumx.cells.no-cells */
 const NO_CELLS: readonly Cell[] = [];
 
 const cellText: From<Cell, string> = (cell) =>

@@ -4,22 +4,22 @@ import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 
 import { snapshotUrlOf } from "./rewrite.ts";
 
-/** @hime5 mdlct.wayback.availability-endpoint Wayback Machine endpoint that answers whether a URL already has an archived snapshot. */
+/** @hime5 mdlct.wayback.availability-endpoint */
 const AVAILABILITY = "https://archive.org/wayback/available";
 
-/** @hime5 mdlct.wayback.save-endpoint Wayback Machine endpoint prefix that asks the archive to capture a URL now. */
+/** @hime5 mdlct.wayback.save-endpoint */
 const SAVE = "https://web.archive.org/save/";
 
-/** @hime5 mdlct.wayback.poll-interval Wait between checks for a snapshot that a save request has not produced yet. */
+/** @hime5 mdlct.wayback.poll-interval */
 const POLL_INTERVAL = "15 seconds";
 
-/** @hime5 mdlct.wayback.polls How many times to check for a requested snapshot before giving up. */
+/** @hime5 mdlct.wayback.polls */
 const POLLS = 12;
 
-/** @hime5 mdlct.wayback.poll Schedule of checks for a snapshot after a save request. */
+/** @hime5 mdlct.wayback.poll */
 const POLL = Schedule.spaced(POLL_INTERVAL);
 
-/** @hime5 mdlct.wayback.snapshot-path Pattern of a snapshot URL path, capturing its fourteen-digit capture timestamp. */
+/** @hime5 mdlct.wayback.snapshot-path */
 const SNAPSHOT_PATH = /\/web\/(?<timestamp>\d{14})\//u;
 
 const Closest = Schema.Struct({ available: Schema.Boolean, timestamp: Schema.String });
@@ -100,5 +100,5 @@ export const snapshotOf = Effect.fn("snapshotOf")(function* snapshotOf(url: stri
   return yield* archived(url).pipe(Effect.retry({ schedule: POLL, times: POLLS }), Effect.option);
 });
 
-/** @hime5 mdlct.wayback.client HTTP client the archive requests are sent through. @internal */
+/** @hime5 mdlct.wayback.client @internal */
 export const WaybackClient = FetchHttpClient.layer;

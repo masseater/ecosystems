@@ -6,13 +6,13 @@ import { visit } from "unist-util-visit";
 import { isSkillUrl } from "./reference.ts";
 import type { SkillDocument } from "./skill-document.ts";
 
-/** @hime5 mdlct.sections.section-depth Heading level that opens a top section of a skill document. */
+/** @hime5 mdlct.sections.section-depth */
 const SECTION_DEPTH = 2;
 
-/** @hime5 mdlct.sections.next-node Offset from a heading to the first node of its section. */
+/** @hime5 mdlct.sections.next-node */
 const NEXT_NODE = 1;
 
-/** @hime5 mdlct.sections.prerequisites Japanese heading under which a skill lists the skills to read first. @internal */
+/** @hime5 mdlct.sections.prerequisites @internal */
 export const PREREQUISITES = "前提";
 
 const isTitled = (heading: Heading, title: string): boolean =>

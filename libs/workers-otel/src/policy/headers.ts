@@ -2,7 +2,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
 import { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";
 
-/** @hime5 workers-otel.headers.security-base Hardening headers every response carries: HTTPS only, no MIME sniffing, no framing, a strict referrer and no powerful device APIs. */
+/** @hime5 workers-otel.headers.security-base */
 const SECURITY_HEADERS_BASE = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "X-Content-Type-Options": "nosniff",
@@ -11,7 +11,7 @@ const SECURITY_HEADERS_BASE = {
   "Permissions-Policy": "camera=(), geolocation=(), microphone=(), payment=(), usb=()",
 } as const;
 
-/** @hime5 workers-otel.headers.security Hardening headers plus strict cross-origin isolation, so pages can use shared memory and only load resources that opt in. */
+/** @hime5 workers-otel.headers.security */
 export const SECURITY_HEADERS = {
   ...SECURITY_HEADERS_BASE,
   "Cross-Origin-Opener-Policy": "same-origin",
@@ -19,41 +19,41 @@ export const SECURITY_HEADERS = {
   "Cross-Origin-Resource-Policy": "same-origin",
 } as const;
 
-/** @hime5 workers-otel.headers.security-credentialless Cross-origin isolation that still loads third-party resources without credentials instead of requiring them to opt in. */
+/** @hime5 workers-otel.headers.security-credentialless */
 export const SECURITY_HEADERS_CREDENTIALLESS = {
   ...SECURITY_HEADERS,
   "Cross-Origin-Embedder-Policy": "credentialless",
 } as const;
 
-/** @hime5 workers-otel.headers.security-embedding Hardening headers for pages that embed third-party frames, leaving out the embedder policy those frames would break. */
+/** @hime5 workers-otel.headers.security-embedding */
 const SECURITY_HEADERS_EMBEDDING = {
   ...SECURITY_HEADERS_BASE,
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
 } as const;
 
-/** @hime5 workers-otel.headers.asset-cache-control Caching rule for fingerprinted build assets, which never change at a given URL and so may be cached for a year. */
+/** @hime5 workers-otel.headers.asset-cache-control */
 export const ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
-/** @hime5 workers-otel.headers.object-src-none Content policy directive that forbids plugins and embedded objects. */
+/** @hime5 workers-otel.headers.object-src-none */
 const OBJECT_SOURCE_NONE = "object-src 'none'";
 
-/** @hime5 workers-otel.headers.base-uri-none Content policy directive that stops injected base elements from redirecting relative URLs. */
+/** @hime5 workers-otel.headers.base-uri-none */
 const BASE_URI_NONE = "base-uri 'none'";
 
-/** @hime5 workers-otel.headers.frame-ancestors-none Content policy directive that forbids other sites from framing the page, against clickjacking. */
+/** @hime5 workers-otel.headers.frame-ancestors-none */
 const FRAME_ANCESTORS_NONE = "frame-ancestors 'none'";
 
-/** @hime5 workers-otel.headers.report-endpoint Reporting group that policy violations and network errors are sent to. */
+/** @hime5 workers-otel.headers.report-endpoint */
 const REPORT_ENDPOINT = "default";
 
-/** @hime5 workers-otel.headers.report-to Content policy directive that sends violations to the reporting group. */
+/** @hime5 workers-otel.headers.report-to */
 const REPORT_TO = `report-to ${REPORT_ENDPOINT}`;
 
-/** @hime5 workers-otel.headers.report-max-age Seconds, thirty days, that browsers remember the reporting and network error logging settings. */
+/** @hime5 workers-otel.headers.report-max-age */
 const REPORT_MAX_AGE = 2_592_000;
 
-/** @hime5 workers-otel.headers.server-response Headers for non-page responses of a server, such as API answers, which never run scripts or get framed. */
+/** @hime5 workers-otel.headers.server-response */
 export const SERVER_RESPONSE_HEADERS = {
   ...SECURITY_HEADERS_BASE,
   "Content-Security-Policy": pipe(
@@ -62,7 +62,7 @@ export const SERVER_RESPONSE_HEADERS = {
   ),
 } as const;
 
-/** @hime5 workers-otel.headers.site-resource Headers for resources a site serves to its own pages only, refusing cross-origin loads. */
+/** @hime5 workers-otel.headers.site-resource */
 export const SITE_RESOURCE_HEADERS = {
   ...SERVER_RESPONSE_HEADERS,
   "Cross-Origin-Resource-Policy": "same-origin",
@@ -127,7 +127,7 @@ export const contentSecurityPolicy = ({
     Arr.join("; "),
   );
 
-/** @hime5 workers-otel.headers.static-page Headers of a static site's pages, which run WebAssembly and blob workers under strict isolation. */
+/** @hime5 workers-otel.headers.static-page */
 export const STATIC_PAGE_HEADERS = {
   ...SECURITY_HEADERS,
   "Content-Security-Policy": contentSecurityPolicy({
@@ -200,14 +200,14 @@ export const serverPageHeaders = ({
   }),
 });
 
-/** @hime5 workers-otel.headers.embedded-video-sources Origins that YouTube and Niconico players and thumbnails load from, for pages that embed those videos. */
+/** @hime5 workers-otel.headers.embedded-video-sources */
 export const EMBEDDED_VIDEO_SOURCES = {
   image: ["https://i.ytimg.com", "https://nicovideo.cdn.nimg.jp"],
   frame: ["https://embed.nicovideo.jp", "https://www.youtube-nocookie.com"],
   font: ["data:"],
 } as const satisfies PageSources;
 
-/** @hime5 workers-otel.headers.speculation-rules-file Path of the speculation rules file a site serves for prefetching links. */
+/** @hime5 workers-otel.headers.speculation-rules-file */
 export const SPECULATION_RULES_FILE = "_speculation-rules";
 
 export const assetHeaders = ({

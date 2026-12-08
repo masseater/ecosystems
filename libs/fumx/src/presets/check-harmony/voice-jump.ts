@@ -9,16 +9,16 @@ import { numberOption } from "#/presets/options.ts";
 import { hasRole, neighborsOf, onsetsOf, reporterOf, tracksOf } from "#/presets/voices.ts";
 import type { Onset, Reporter } from "#/presets/voices.ts";
 
-/** @hime5 fumx.voice-jump.major-third Default largest step in semitones a chord voice may move to the next chord. */
+/** @hime5 fumx.voice-jump.major-third */
 const MAJOR_THIRD = 4;
 
-/** @hime5 fumx.voice-jump.min-voices Fewest distinct pitches an onset needs to be treated as a chord whose voice leading is checked. */
+/** @hime5 fumx.voice-jump.min-voices */
 const MIN_VOICES = 3;
 
-/** @hime5 fumx.voice-jump.nearby-wholes Length in whole notes within which two chords are close enough for their voice leading to matter. */
+/** @hime5 fumx.voice-jump.nearby-wholes */
 const NEARBY_WHOLES = 1.5;
 
-/** @hime5 fumx.voice-jump.nearby Distance in ticks between chord onsets within which voice leading is checked. */
+/** @hime5 fumx.voice-jump.nearby */
 const NEARBY = NEARBY_WHOLES * TICKS_PER_WHOLE;
 
 const maxMove = numberOption({ key: "max", fallback: MAJOR_THIRD });
@@ -77,7 +77,7 @@ const chordsOf = (track: readonly Sounding[]): readonly Chord[] =>
     Arr.filter((chord) => chord.pitches.length >= MIN_VOICES),
   );
 
-/** @hime5 fumx.voice-jump.rule Lint rule that flags accompaniment voices leaping instead of moving to the nearest note of the next chord. */
+/** @hime5 fumx.voice-jump.rule */
 export const voiceJump: Rule = defineRule({
   meta: { description: "Chord voices move to the nearest note of the next chord" },
   check: (context) => {

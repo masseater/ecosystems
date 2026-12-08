@@ -7,14 +7,14 @@ import type { InvalidGlob } from "#/presets/glob/index.ts";
 import type { Event, EventFilter, WebhookEvent } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.check-glob.note Pointer to GitHub's filter pattern cheat sheet appended to every glob error. */
+/** @hime5 fu4.check-glob.note */
 const NOTE =
   "note: filter pattern syntax is explained at https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#filter-pattern-cheat-sheet";
 
-/** @hime5 fu4.check-glob.next Correction from a one-based error column to an offset within the text. */
+/** @hime5 fu4.check-glob.next */
 const NEXT = 1;
 
-/** @hime5 fu4.check-glob.none Error column meaning the glob error has no position inside the pattern, and the length of an empty pattern. */
+/** @hime5 fu4.check-glob.none */
 const NONE = 0;
 
 const shiftOf = (text: Text, error: InvalidGlob): number => {
@@ -78,7 +78,7 @@ const checkEvent =
     }
   };
 
-/** @hime5 fu4.check-glob.rule Actionlint check that reports invalid branch, tag and path filter patterns. */
+/** @hime5 fu4.check-glob.rule */
 export const glob = workflowRule({
   description: "Reports invalid branch, tag and path filter patterns",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-glob-pattern",

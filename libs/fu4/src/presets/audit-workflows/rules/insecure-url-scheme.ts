@@ -6,19 +6,19 @@ import { atPath, confidence, finding, severity } from "#/presets/audit-workflows
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
 import { repoLocation } from "#/presets/audit-workflows/pre-commit.ts";
 
-/** @hime5 fu4.insecure-url-scheme.meta Identifier and summary of the audit for pre-commit repositories fetched over an unencrypted scheme. */
+/** @hime5 fu4.insecure-url-scheme.meta */
 const meta = {
   ident: "insecure-url-scheme",
   desc: "use of an insecure scheme within a URL",
 } as const;
 
-/** @hime5 fu4.insecure-url-scheme.insecure-schemes URL schemes that fetch code without transport security. */
+/** @hime5 fu4.insecure-url-scheme.insecure-schemes */
 const INSECURE = new Set(["http", "git"]);
 
-/** @hime5 fu4.insecure-url-scheme.trailing-colon Colon that ends a URL protocol, removed to compare the bare scheme. */
+/** @hime5 fu4.insecure-url-scheme.trailing-colon */
 const TRAILING_COLON = /:$/u;
 
-/** @hime5 fu4.insecure-url-scheme.audit Audit that flags pre-commit repositories cloned over http or git, where the code can be tampered with in transit. */
+/** @hime5 fu4.insecure-url-scheme.audit */
 export const insecureUrlScheme: Audit = {
   ...meta,
   preCommitRepo: (repo) => {

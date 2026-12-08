@@ -6,13 +6,13 @@ import contexts from "#/presets/upstream/contexts.json" with { type: "json" };
 
 type Doc = string | { readonly [key: string]: Doc };
 
-/** @hime5 fu4.expression-contexts.documented Upstream description of the properties of each GitHub Actions context. */
+/** @hime5 fu4.expression-contexts.documented */
 const DOCUMENTED: Readonly<Record<string, Doc>> = contexts;
 
-/** @hime5 fu4.expression-contexts.placeholder-prefix Leading character of a documented key standing for any name, which makes the object a map. */
+/** @hime5 fu4.expression-contexts.placeholder-prefix */
 const PLACEHOLDER = "<";
 
-/** @hime5 fu4.expression-contexts.scalar-types Expression type for each scalar type name used in the upstream context description. */
+/** @hime5 fu4.expression-contexts.scalar-types */
 const SCALARS: Readonly<Record<string, ExprType>> = {
   string: STRING,
   number: NUMBER,

@@ -53,7 +53,7 @@ const strings =
       allowElementEmpty: false,
     });
 
-/** @hime5 fu4.container.container-keys Keys a job or service container section accepts, listed when an unknown key is reported. */
+/** @hime5 fu4.container.container-keys */
 const CONTAINER_KEYS = ["image", "credentials", "env", "ports", "volumes", "options"];
 
 export const parseContainer =

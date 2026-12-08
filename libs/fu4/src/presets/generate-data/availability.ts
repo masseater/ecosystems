@@ -7,22 +7,22 @@ import { renderDocs } from "./liquid.ts";
 import { bodyRows, cellsOf, listOf, parseMarkdown, sectionTitled, tablesOf } from "./markdown.ts";
 import { CONTEXTS, WORKFLOW_PARSER_SCHEMA } from "./sources.ts";
 
-/** @hime5 fu4.availability.placeholder Matches an angle-bracketed segment such as <job_id> in a documented key, so documented keys can be compared with schema paths. */
+/** @hime5 fu4.availability.placeholder */
 const PLACEHOLDER = /<[^>]+>/gu;
 
-/** @hime5 fu4.availability.wildcard Segment that stands for any key under a mapping with loose values, both in schema paths and in documented keys with placeholders. */
+/** @hime5 fu4.availability.wildcard */
 const WILDCARD = "*";
 
-/** @hime5 fu4.availability.function-call Marks an entry of a parser schema context list as a function rather than a context, since functions are written with an opening parenthesis. */
+/** @hime5 fu4.availability.function-call */
 const FUNCTION_CALL = "(";
 
-/** @hime5 fu4.availability.root Definition in the workflow parser schema where the walk over every workflow key begins. */
+/** @hime5 fu4.availability.root */
 const ROOT = "workflow-root";
 
-/** @hime5 fu4.availability.separator Joins the segments of a workflow key path such as jobs.*.steps. */
+/** @hime5 fu4.availability.separator */
 const SEPARATOR = ".";
 
-/** @hime5 fu4.availability.next Offset from a segment's index to the number of segments a key prefix keeps, so every prefix includes its own segment. */
+/** @hime5 fu4.availability.next */
 const NEXT = 1;
 
 export interface Availability {
@@ -190,7 +190,7 @@ const documentedKeys = (
 
 const decodeParserSchema = Schema.decodeEffect(Schema.fromJsonString(ParserSchema));
 
-/** @hime5 fu4.availability.availability Contexts and functions allowed in every workflow key, from the documentation table plus the keys only the runner's parser schema declares. @internal */
+/** @hime5 fu4.availability.availability @internal */
 export const availability: Effect.Effect<
   Record<string, Availability>,
   GenerateDataError,

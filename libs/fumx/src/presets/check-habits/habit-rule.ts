@@ -14,7 +14,7 @@ type Wording = Readonly<{
   message: (name: string, key: string) => string;
 }>;
 
-/** @hime5 fumx.habit-rule.wordings Wording of each habit kind: kept habits and suggestions report where the habit is missing, fixed habits where it appears. */
+/** @hime5 fumx.habit-rule.wordings */
 const WORDINGS: Readonly<Record<HabitKind, Wording>> = {
   keep: {
     description: (name) => `Songs keep the habits of ${name}`,

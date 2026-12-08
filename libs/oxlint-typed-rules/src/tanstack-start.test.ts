@@ -7,7 +7,7 @@ import { RuleTester } from "vite-plus/lint/plugins-dev";
 
 import plugin from "./tanstack-start.ts";
 
-/** @hime5 oxlint-typed-rules.test.tanstack-start.fixtures Small React project of server and client components written to disk so the type-aware TanStack Start rules have real types to read. */
+/** @hime5 oxlint-typed-rules.test.tanstack-start.fixtures */
 const FIXTURES = {
   "tsconfig.json": toJson({
     compilerOptions: {
@@ -43,10 +43,10 @@ const FIXTURES = {
 
 type FixtureName = Exclude<keyof typeof FIXTURES, "tsconfig.json">;
 
-/** @hime5 oxlint-typed-rules.test.tanstack-start.fixture-directory Folder where the fixture project is written before the rules run. */
+/** @hime5 oxlint-typed-rules.test.tanstack-start.fixture-directory */
 const FIXTURE_DIRECTORY = new URL("../.fixtures/", import.meta.url).pathname;
 
-/** @hime5 oxlint-typed-rules.test.tanstack-start.write-fixtures Writes every fixture file to disk so the type checker can resolve imports between them. */
+/** @hime5 oxlint-typed-rules.test.tanstack-start.write-fixtures */
 const writeFixtures = Effect.gen(function* writeFixtures() {
   const fs = yield* FileSystem.FileSystem;
   yield* fs.makeDirectory(FIXTURE_DIRECTORY, { recursive: true });
@@ -74,7 +74,7 @@ const runImmediately = (_name: string, body: () => void): void => {
 
 type Hooks = Readonly<{ describe: typeof RuleTester.describe; it: typeof RuleTester.it }>;
 
-/** @hime5 oxlint-typed-rules.test.tanstack-start.immediate-hooks Swaps RuleTester's describe and it for immediate runners and returns the originals. */
+/** @hime5 oxlint-typed-rules.test.tanstack-start.immediate-hooks */
 const immediateHooks = Effect.sync((): Hooks => {
   const previous = { describe: RuleTester.describe, it: RuleTester.it };
   RuleTester.describe = runImmediately;
@@ -100,7 +100,7 @@ const runRuleTests = (
     Effect.andThen(Effect.acquireUseRelease(immediateHooks, () => runWith(run), restoreHooks)),
   );
 
-/** @hime5 oxlint-typed-rules.test.tanstack-start.flags-client-code-in-server-components Checks that rendering a component with hooks and event handlers as a server component is flagged while a plain one passes. */
+/** @hime5 oxlint-typed-rules.test.tanstack-start.flags-client-code-in-server-components */
 const flagsClientCodeInServerComponents = runRuleTests((tester) => {
   tester.run("no-client-code-in-server-component", rule("no-client-code-in-server-component"), {
     valid: [fixture("render-plain.tsx"), fixture("plain-widget.tsx")],
@@ -116,7 +116,7 @@ const flagsClientCodeInServerComponents = runRuleTests((tester) => {
   });
 });
 
-/** @hime5 oxlint-typed-rules.test.tanstack-start.flags-async-client-components Checks that an async component, both where defined and where a client page renders it, is flagged. */
+/** @hime5 oxlint-typed-rules.test.tanstack-start.flags-async-client-components */
 const flagsAsyncClientComponents = runRuleTests((tester) => {
   tester.run("no-async-client-component", rule("no-async-client-component"), {
     valid: [fixture("plain-widget.tsx")],

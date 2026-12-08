@@ -15,7 +15,7 @@ import type { MatrixView } from "#/presets/audit-workflows/step.ts";
 import { childOf, leafExpressions, matchesPattern } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
 
-/** @hime5 fu4.unpinned-images-candidates.single Count of leaf expressions at which the image location is used as is, without narrowing to the leaf text. */
+/** @hime5 fu4.unpinned-images-candidates.single */
 const SINGLE = 1;
 
 export interface Candidate {

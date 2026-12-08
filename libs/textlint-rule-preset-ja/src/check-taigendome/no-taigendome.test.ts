@@ -8,16 +8,16 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { noTaigendome } from "./no-taigendome.ts";
 
-/** @hime5 textlint-rule-preset-ja.test.no-taigendome.markdown Default file path that makes textlint parse a sample as Markdown. */
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.markdown */
 const MARKDOWN = "doc.md";
 
-/** @hime5 textlint-rule-preset-ja.test.no-taigendome.slide File path that makes textlint parse a sample as a TSX slide. */
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.slide */
 const SLIDE = "slide.tsx";
 
-/** @hime5 textlint-rule-preset-ja.test.no-taigendome.markdown-plugin Plugin id of the built-in Markdown processor that the test extends to slides. */
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.markdown-plugin */
 const MARKDOWN_PLUGIN = "@textlint/textlint-plugin-markdown";
 
-/** @hime5 textlint-rule-preset-ja.test.no-taigendome.second-paragraph-line Line where the flagged sentence of the second paragraph starts, used to check the reported position. */
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.second-paragraph-line */
 const SECOND_PARAGRAPH_LINE = 3;
 
 const readsSlides = (plugin: TextlintKernelPlugin): TextlintKernelPlugin => {
@@ -32,7 +32,7 @@ const pluginsOf = (
 ): readonly TextlintKernelPlugin[] =>
   pipe(builtIn.toKernelOptions().plugins ?? [], Arr.map(readsSlides));
 
-/** @hime5 textlint-rule-preset-ja.test.no-taigendome.linter Textlint instance that runs only the noun-ending rule over Markdown and slides. */
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.linter */
 const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
   createLinter({
     descriptor: new TextlintKernelDescriptor({

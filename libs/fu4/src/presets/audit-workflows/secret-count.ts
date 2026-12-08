@@ -17,10 +17,10 @@ export interface SecretCounter {
   readonly context: (count: Count) => (expr: ContextExpr) => number;
 }
 
-/** @hime5 fu4.secret-count.none Zero, the count for an expression without the secret call and the start of a sum. */
+/** @hime5 fu4.secret-count.none */
 const NONE = 0;
 
-/** @hime5 fu4.secret-count.one Count for a single matching call. */
+/** @hime5 fu4.secret-count.one */
 const ONE = 1;
 
 const none = (): number => NONE;

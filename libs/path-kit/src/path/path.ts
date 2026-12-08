@@ -1,21 +1,21 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** @hime5 path-kit.path.separator Separates the parts of a POSIX path. */
+/** @hime5 path-kit.path.separator */
 export const SEPARATOR = "/";
 
-/** @hime5 path-kit.path.root Path of the current directory. */
+/** @hime5 path-kit.path.root */
 const ROOT = ".";
 
-/** @hime5 path-kit.path.extension Separates a file's name from its extensions. */
+/** @hime5 path-kit.path.extension */
 const EXTENSION = ".";
 
-/** @hime5 path-kit.path.backslash Separates the parts of a Windows path. */
+/** @hime5 path-kit.path.backslash */
 const BACKSLASH = "\\";
 
-/** @hime5 path-kit.path.none Count of no path segments. */
+/** @hime5 path-kit.path.none */
 const NONE = 0;
 
-/** @hime5 path-kit.path.one One path segment, the last one dropped to get a parent. */
+/** @hime5 path-kit.path.one */
 const ONE = 1;
 
 export const toPosix = Str.replaceAll(BACKSLASH, SEPARATOR);

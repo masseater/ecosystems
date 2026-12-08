@@ -15,7 +15,7 @@ export interface PopOptions {
   readonly breathSeconds?: number;
 }
 
-/** @hime5 fumx.check-pop.plugin Song lint rules for pop writing: notes outside the key, parts beyond their range, wide melody leaps and missing breaths. */
+/** @hime5 fumx.check-pop.plugin */
 export const popPlugin: Plugin = definePlugin({
   rules: {
     "out-of-key": outOfKey,

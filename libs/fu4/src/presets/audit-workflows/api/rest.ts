@@ -7,16 +7,16 @@ import type { GitHubEffect } from "#/presets/audit-workflows/github.ts";
 import type { Endpoints } from "./endpoints.ts";
 import type { Reply, Transport } from "./transport.ts";
 
-/** @hime5 fu4.audit-workflows-rest.api-version GitHub REST API version pinned in every request header. */
+/** @hime5 fu4.audit-workflows-rest.api-version */
 const API_VERSION = "2022-11-28";
 
-/** @hime5 fu4.audit-workflows-rest.ok-floor Lowest HTTP status counted as success. */
+/** @hime5 fu4.audit-workflows-rest.ok-floor */
 const OK_FLOOR = 200;
 
-/** @hime5 fu4.audit-workflows-rest.ok-ceiling First HTTP status past the success range. */
+/** @hime5 fu4.audit-workflows-rest.ok-ceiling */
 const OK_CEILING = 300;
 
-/** @hime5 fu4.audit-workflows-rest.not-found HTTP status GitHub answers for a missing repository or resource, treated as absent rather than an error. */
+/** @hime5 fu4.audit-workflows-rest.not-found */
 export const NOT_FOUND = 404;
 
 export interface Session {
@@ -27,7 +27,7 @@ export interface Session {
 
 export type Decode<Value> = (text: string) => Effect.Effect<Value, Schema.SchemaError>;
 
-/** @hime5 fu4.audit-workflows-rest.utf8-decoder Turns response bytes into text before decoding JSON. */
+/** @hime5 fu4.audit-workflows-rest.utf8-decoder */
 const decoder = new TextDecoder();
 
 export const isOk = (reply: Reply): boolean =>

@@ -102,7 +102,7 @@ export interface Constant {
 
 export const prim = (name: string): Ty => ({ _tag: "Prim", name });
 
-/** @hime5 node-repo.types.json Arbitrary JSON value type, shared because it carries no parameters. */
+/** @hime5 node-repo.types.json */
 export const json: Ty = { _tag: "Json" };
 
 export const named = (name: string): Ty => ({ _tag: "Named", name });

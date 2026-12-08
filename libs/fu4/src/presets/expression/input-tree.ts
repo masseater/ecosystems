@@ -9,19 +9,19 @@ interface Spec {
   readonly [name: string]: Spec;
 }
 
-/** @hime5 fu4.input-tree.leaf Spec of an input with no further fields. */
+/** @hime5 fu4.input-tree.leaf */
 const LEAF: Spec = {};
 
-/** @hime5 fu4.input-tree.author Spec of a commit author, whose name and email are user controlled. */
+/** @hime5 fu4.input-tree.author */
 const AUTHOR: Spec = { email: LEAF, name: LEAF };
 
-/** @hime5 fu4.input-tree.body Spec of an event payload with an untrusted body, such as a comment or review. */
+/** @hime5 fu4.input-tree.body */
 const BODY: Spec = { body: LEAF };
 
-/** @hime5 fu4.input-tree.text Spec of an event payload with an untrusted title and body, such as an issue or discussion. */
+/** @hime5 fu4.input-tree.text */
 const TEXT: Spec = { title: LEAF, body: LEAF };
 
-/** @hime5 fu4.input-tree.github Spec of the github context fields that an outside user can control and that are unsafe to inline into a script. */
+/** @hime5 fu4.input-tree.github */
 const GITHUB: Spec = {
   event: {
     issue: TEXT,
@@ -50,7 +50,7 @@ const build =
     ),
   });
 
-/** @hime5 fu4.input-tree.roots Untrusted input trees by context name, where lookups of a dotted expression begin. */
+/** @hime5 fu4.input-tree.roots */
 export const ROOTS: Readonly<Record<string, InputNode>> = { github: build("github")(GITHUB) };
 
 export const childOf =

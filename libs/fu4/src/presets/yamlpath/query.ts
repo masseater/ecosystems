@@ -22,13 +22,13 @@ export type Component = number | string;
 
 export type Route = readonly Component[];
 
-/** @hime5 fu4.yamlpath-query.quote-width Width of the quote mark removed from each end of a quoted key. */
+/** @hime5 fu4.yamlpath-query.quote-width */
 const QUOTE_WIDTH = 1;
 
-/** @hime5 fu4.yamlpath-query.name-start Offset past the asterisk that starts an alias, where its anchor name begins. */
+/** @hime5 fu4.yamlpath-query.name-start */
 const NAME_START = 1;
 
-/** @hime5 fu4.yamlpath-query.first Index of the child checked for an alias or anchor in front of a node. */
+/** @hime5 fu4.yamlpath-query.first */
 const FIRST = 0;
 
 const resolved = (
@@ -70,7 +70,7 @@ const descendMapping = (node: SyntaxNode, expected: string): Result.Result<Synta
     Result.fromOption(() => `mapping has no key \`${expected}\``),
   );
 
-/** @hime5 fu4.yamlpath-query.sequence-items Syntax node kinds that stand for entries of a block or flow sequence. */
+/** @hime5 fu4.yamlpath-query.sequence-items */
 const ITEMS = new Set(["block_sequence_item", "flow_node", "flow_pair"]);
 
 export const flattenSequence = (node: SyntaxNode): Result.Result<readonly SyntaxNode[], string> =>

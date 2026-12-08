@@ -9,10 +9,10 @@ import { runMainWith } from "#/run-main/index.ts";
 import { serve } from "#/serve-models/index.ts";
 import { ServerArguments } from "#/start-server/index.ts";
 
-/** @hime5 node-repo.model-server-process.argument-index Position in the process argv where the parent passes the JSON-encoded server settings, after the Node executable and the script path. */
+/** @hime5 node-repo.model-server-process.argument-index */
 const ARGUMENT_INDEX = 2;
 
-/** @hime5 node-repo.model-server-process.options Decodes the settings the starting process handed over, failing when the argument is missing or malformed. */
+/** @hime5 node-repo.model-server-process.options */
 const options = Schema.decodeUnknownEffect(Schema.fromJsonString(ServerArguments))(
   globalThis.process.argv[ARGUMENT_INDEX],
 );
@@ -50,10 +50,10 @@ const engineOf = ({
     onSome: engineModule,
   });
 
-/** @hime5 node-repo.model-server-process.engine Inference engine Layer chosen from the decoded startup settings. */
+/** @hime5 node-repo.model-server-process.engine */
 const engine = Layer.unwrap(options.pipe(Effect.map(engineOf)));
 
-/** @hime5 node-repo.model-server-process.program Serves models on the requested socket until the server stays idle for the configured time. */
+/** @hime5 node-repo.model-server-process.program */
 const program = options.pipe(
   Effect.flatMap(({ socket, cache, idleMillis }) =>
     serve({ location: { socket, cache }, idle: Duration.millis(idleMillis) }),

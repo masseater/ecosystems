@@ -9,7 +9,7 @@ import { REFERENCES } from "./references.ts";
 import { SUPPLY_CHAIN } from "./supply-chain.ts";
 import { WORKFLOW } from "./workflow.ts";
 
-/** @hime5 fu4.audit-workflows.concerns Zizmor audits grouped by the kind of risk they look for, so a preset can turn on one group. */
+/** @hime5 fu4.audit-workflows.concerns */
 export const CONCERNS = {
   injection: INJECTION,
   "supply-chain": SUPPLY_CHAIN,
@@ -21,5 +21,5 @@ export const CONCERNS = {
 
 export type Concern = keyof typeof CONCERNS;
 
-/** @hime5 fu4.audit-workflows.audits Every zizmor audit fu4 runs, across all groups. */
+/** @hime5 fu4.audit-workflows.audits */
 export const AUDITS: readonly Audit[] = Arr.flatten(Rec.values(CONCERNS));

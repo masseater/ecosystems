@@ -8,26 +8,26 @@ import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 import { ancestors, assignmentNameOf, keywordOf } from "./node.ts";
 
-/** @hime5 fu4.shell-quotes.quote-length Length of the quote character stripped from each end of a single-quoted string, also the offset of the command after a find exec flag. */
+/** @hime5 fu4.shell-quotes.quote-length */
 const QUOTE = 1;
 
-/** @hime5 fu4.shell-quotes.path-depth How many ancestors are searched for an assignment or test that excuses a single-quoted expression. */
+/** @hime5 fu4.shell-quotes.path-depth */
 const PATH_DEPTH = 2;
 
-/** @hime5 fu4.shell-quotes.expression Detects a parameter expansion, command substitution or backtick inside single quotes, where it will not expand. */
+/** @hime5 fu4.shell-quotes.expression */
 const EXPRESSION = /\$[{(0-9a-zA-Z_]|`[^`]+`/u;
 
-/** @hime5 fu4.shell-quotes.sed-contra Detects sed idioms such as an end-of-line address or a dollar followed by a sed command letter, where a dollar in single quotes is intended. */
+/** @hime5 fu4.shell-quotes.sed-contra */
 const SED_CONTRA =
   /\$[acdgGilpPsxy](?:$|[^a-zA-Z])|\$\{[ \t\n\v\f\r]*(?:$|\/|[acdgGilpPsxy](?:$|[^a-zA-Z]))/u;
 
-/** @hime5 fu4.shell-quotes.commonly-quoted Prompt variables that are normally assigned single-quoted text meant to expand later. */
+/** @hime5 fu4.shell-quotes.commonly-quoted */
 const COMMONLY_QUOTED = new Set(["PS1", "PS2", "PS3", "PS4", "PROMPT_COMMAND"]);
 
-/** @hime5 fu4.shell-quotes.exec-flags find options whose following word is the command it runs. */
+/** @hime5 fu4.shell-quotes.exec-flags */
 const EXEC_FLAGS = new Set(["-exec", "-execdir", "-ok", "-okdir"]);
 
-/** @hime5 fu4.shell-quotes.statements Syntax node types that end the upward search for the command owning a single-quoted string. */
+/** @hime5 fu4.shell-quotes.statements */
 const STATEMENTS = new Set([
   "variable_assignment",
   "test_command",
@@ -44,7 +44,7 @@ const STATEMENTS = new Set([
   "program",
 ]);
 
-/** @hime5 fu4.shell-quotes.ok-commands Commands that commonly take single-quoted code for another interpreter, so literal dollars there are intended. */
+/** @hime5 fu4.shell-quotes.ok-commands */
 const OK_COMMANDS = new Set([
   "trap",
   "sh",
@@ -72,7 +72,7 @@ const OK_COMMANDS = new Set([
   "mumps -run LOOP%XCMD",
 ]);
 
-/** @hime5 fu4.shell-quotes.shells Shell executables whose -c argument is a script, so single-quoted expressions passed to them are intended. */
+/** @hime5 fu4.shell-quotes.shells */
 const SHELLS = new Set([
   "sh",
   "bash",
@@ -86,13 +86,13 @@ const SHELLS = new Set([
   "zsh",
 ]);
 
-/** @hime5 fu4.shell-quotes.dash-c Matches a short option cluster that includes the c flag of a shell. */
+/** @hime5 fu4.shell-quotes.dash-c */
 const DASH_C = /^-[a-zA-Z]*c[a-zA-Z]*$/u;
 
-/** @hime5 fu4.shell-quotes.valued-flags Shell options that consume the next word as their value. */
+/** @hime5 fu4.shell-quotes.valued-flags */
 const VALUED_FLAGS = new Set(["-o", "+o", "-O", "+O"]);
 
-/** @hime5 fu4.shell-quotes.value-step Number of words skipped past a command or a valued option. */
+/** @hime5 fu4.shell-quotes.value-step */
 const VALUE = 1;
 
 const literalTexts = (node: SyntaxNode): readonly Option.Option<string>[] =>

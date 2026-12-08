@@ -4,62 +4,62 @@ import type { Reader } from "#/document/index.ts";
 
 import { hasFlag, hasStream, streamOf, utf16le, viewOf } from "./cfb.ts";
 
-/** @hime5 injection-bisect.doc.word-document-stream Name of the compound file stream that holds the text and file information block of a Word 97-2003 document. */
+/** @hime5 injection-bisect.doc.word-document-stream */
 const WORD_DOCUMENT = "WordDocument";
 
-/** @hime5 injection-bisect.doc.fib-offsets Byte offsets in the file information block of the flags word and of the location and size of the piece table. */
+/** @hime5 injection-bisect.doc.fib-offsets */
 const FIB = { flags: 10, fcClx: 418, lcbClx: 422 } as const;
 
-/** @hime5 injection-bisect.doc.table-1-flag Flag bit telling that the piece table lives in the 1Table stream instead of 0Table. */
+/** @hime5 injection-bisect.doc.table-1-flag */
 const TABLE_1 = 512;
 
 const usesTable1 = hasFlag(TABLE_1);
 
-/** @hime5 injection-bisect.doc.prc-marker Marker byte of a property modifier block that precedes the piece table in the CLX. */
+/** @hime5 injection-bisect.doc.prc-marker */
 const PRC = 1;
 
-/** @hime5 injection-bisect.doc.pcdt-marker Marker byte that starts the piece table in the CLX. */
+/** @hime5 injection-bisect.doc.pcdt-marker */
 const PCDT = 2;
 
-/** @hime5 injection-bisect.doc.compressed-flag Bit of a piece's file offset telling that its text is stored as single-byte Windows-1252 rather than UTF-16. */
+/** @hime5 injection-bisect.doc.compressed-flag */
 const COMPRESSED = 1_073_741_824;
 
 const isCompressed = hasFlag(COMPRESSED);
 
-/** @hime5 injection-bisect.doc.none Zero, used as the starting position and as an absent index or skip. */
+/** @hime5 injection-bisect.doc.none */
 const NONE = 0;
 
-/** @hime5 injection-bisect.doc.byte Size in bytes of a one-byte field of the binary format, also used as a step of one. */
+/** @hime5 injection-bisect.doc.byte */
 const BYTE = 1;
 
-/** @hime5 injection-bisect.doc.short Size in bytes of a 16-bit field or of a UTF-16 code unit. */
+/** @hime5 injection-bisect.doc.short */
 const SHORT = 2;
 
-/** @hime5 injection-bisect.doc.long Size in bytes of a 32-bit field such as a character position. */
+/** @hime5 injection-bisect.doc.long */
 const LONG = 4;
 
-/** @hime5 injection-bisect.doc.piece-size Size in bytes of one piece descriptor in the piece table. */
+/** @hime5 injection-bisect.doc.piece-size */
 const PIECE = 8;
 
-/** @hime5 injection-bisect.doc.piece-fc Offset within a piece descriptor of the file position of its text. */
+/** @hime5 injection-bisect.doc.piece-fc */
 const PIECE_FC = 2;
 
-/** @hime5 injection-bisect.doc.little-endian Byte order of every number in the Word binary format. */
+/** @hime5 injection-bisect.doc.little-endian */
 const LITTLE_ENDIAN = true;
 
-/** @hime5 injection-bisect.doc.field-marks Control characters that open a field, separate its instruction from its result, and close it. */
+/** @hime5 injection-bisect.doc.field-marks */
 const FIELD = { begin: "\u0013", separator: "\u0014", end: "\u0015" } as const;
 
-/** @hime5 injection-bisect.doc.cell-end Character that ends a table cell, turned into a tab in the extracted text. */
+/** @hime5 injection-bisect.doc.cell-end */
 const CELL_END = "\u0007";
 
-/** @hime5 injection-bisect.doc.last-control Highest code point of the C0 control characters, which are dropped from the text. */
+/** @hime5 injection-bisect.doc.last-control */
 const LAST_CONTROL = 31;
 
-/** @hime5 injection-bisect.doc.kept-controls Control characters kept in the extracted text because they shape its layout. */
+/** @hime5 injection-bisect.doc.kept-controls */
 const KEPT_CONTROLS = new Set(["\t", "\n"]);
 
-/** @hime5 injection-bisect.doc.windows-1252 Decoder for pieces whose text is stored one byte per character. */
+/** @hime5 injection-bisect.doc.windows-1252 */
 const windows1252 = new TextDecoder("windows-1252");
 
 interface Piece {
@@ -181,7 +181,7 @@ const textOf = (word: Uint8Array, table: Uint8Array): string => {
   );
 };
 
-/** @hime5 injection-bisect.doc.reader Reader of legacy Word .doc and .dot files from their WordDocument stream. */
+/** @hime5 injection-bisect.doc.reader */
 export const docReader: Reader = {
   format: "doc",
   extensions: [".doc", ".dot"],

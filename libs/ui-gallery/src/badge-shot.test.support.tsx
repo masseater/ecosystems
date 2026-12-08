@@ -14,7 +14,7 @@ const Badge = badgeOf({
   fallback: "default",
 });
 
-/** @hime5 ui-gallery.test.badge-shot.samples Labels shown in the badge screenshot, one per look. */
+/** @hime5 ui-gallery.test.badge-shot.samples */
 const SAMPLES = [
   { label: "Published", variant: "default" },
   { label: "Draft", variant: "secondary" },

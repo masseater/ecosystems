@@ -5,16 +5,16 @@ import { assParser } from "./ass.ts";
 import { proseUnitsOf } from "./located.ts";
 import type { Parser, Unit } from "./parser.ts";
 
-/** @hime5 injection-bisect.subtitles.none Count of cues at which a text is not taken as a subtitle file. */
+/** @hime5 injection-bisect.subtitles.none */
 const NONE = 0;
 
-/** @hime5 injection-bisect.subtitles.line-break Matches Windows and old Mac line endings so they can be normalized before parsing. */
+/** @hime5 injection-bisect.subtitles.line-break */
 const LINE_BREAK = /\r\n?/gu;
 
-/** @hime5 injection-bisect.subtitles.vtt-header Matches the WEBVTT signature that tells WebVTT apart from SRT. */
+/** @hime5 injection-bisect.subtitles.vtt-header */
 const VTT_HEADER = /^\s*WEBVTT\b/u;
 
-/** @hime5 injection-bisect.subtitles.note Matches a WebVTT NOTE block together with its following lines, since the cue parser drops these comments. */
+/** @hime5 injection-bisect.subtitles.note */
 const NOTE = /^NOTE\b.*(?:\r\n?|\n)?(?:.+(?:\r\n?|\n)?)*/gmu;
 
 const cuesOf = (text: string): readonly string[] =>
@@ -38,7 +38,7 @@ const subtitleUnitsOf = (text: string): readonly Unit[] =>
 
 const hasCues = (text: string): boolean => cuesOf(text).length > NONE;
 
-/** @hime5 injection-bisect.subtitles.vtt-parser Recognizes WebVTT files by their header and splits them into note and cue units. */
+/** @hime5 injection-bisect.subtitles.vtt-parser */
 export const vttParser: Parser = {
   format: "vtt",
   extensions: [".vtt"],
@@ -46,7 +46,7 @@ export const vttParser: Parser = {
   unitsOf: subtitleUnitsOf,
 };
 
-/** @hime5 injection-bisect.subtitles.srt-parser Recognizes SubRip files, which have cues but no WebVTT header, and splits them into cue units. */
+/** @hime5 injection-bisect.subtitles.srt-parser */
 export const srtParser: Parser = {
   format: "srt",
   extensions: [".srt"],
@@ -54,5 +54,5 @@ export const srtParser: Parser = {
   unitsOf: subtitleUnitsOf,
 };
 
-/** @hime5 injection-bisect.subtitles.parsers Readers of subtitle formats, registered together with the other document parsers. */
+/** @hime5 injection-bisect.subtitles.parsers */
 export const SUBTITLE_PARSERS: readonly Parser[] = [vttParser, srtParser, assParser];

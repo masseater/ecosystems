@@ -27,7 +27,7 @@ const checkUses = (env: LocalActionEnv, uses: Text, exec: ExecAction): void => {
 const usesOf = (exec: ExecAction): Option.Option<Text> =>
   Option.filter(Option.fromNullishOr(exec.uses), (found) => !containsExpression(found.value));
 
-/** @hime5 fu4.check-action.rule Actionlint check that reports malformed uses, unknown action inputs and invalid local action metadata. */
+/** @hime5 fu4.check-action.rule */
 export const action = workflowRule({
   description: "Reports malformed uses, unknown action inputs and invalid local action metadata",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-popular-action-inputs",

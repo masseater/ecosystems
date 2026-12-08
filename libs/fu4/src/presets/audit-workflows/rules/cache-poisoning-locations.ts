@@ -13,7 +13,7 @@ import { workflowLocation } from "#/presets/audit-workflows/workflow.ts";
 import { cacheUsage } from "./cache-poisoning-control.ts";
 import type { Scenario } from "./cache-poisoning-control.ts";
 
-/** @hime5 fu4.cache-poisoning-locations.meta Identity and summary of the audit that flags cache-using steps in workflows that publish runtime artifacts. */
+/** @hime5 fu4.cache-poisoning-locations.meta */
 export const meta = {
   ident: "cache-poisoning",
   desc: "runtime artifacts potentially vulnerable to a cache poisoning attack",

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Shot } from "./shot.test.support.tsx";
 
-/** @hime5 ui-gallery.test.input-shot.option Text of the single choice in the native select of the input screenshot. */
+/** @hime5 ui-gallery.test.input-shot.option */
 const OPTION = "A select option";
 
 export const InputShot = (): ReactNode => (

@@ -15,15 +15,15 @@ import {
   StyleTableSchema,
 } from "./presets/index.ts";
 
-/** @hime5 fumx.find-habits-command.indent Spaces of indentation in the JSON the command prints. */
+/** @hime5 fumx.find-habits-command.indent */
 const INDENT = 2;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
-/** @hime5 fumx.find-habits-command.bach Baseline name that selects the bundled Bach chorale table instead of a cached genre table. */
+/** @hime5 fumx.find-habits-command.bach */
 const BACH = "bach";
 
-/** @hime5 fumx.find-habits-command.min-files Least number of songs the command needs to find habits in. */
+/** @hime5 fumx.find-habits-command.min-files */
 const MIN_FILES = 1;
 
 const decodeTable = Schema.decodeUnknownEffect(Schema.fromJsonString(StyleTableSchema));
@@ -56,7 +56,7 @@ const styleSongOf = Effect.fn("styleSongOf")(function* styleSongOf(file: string)
   return yield* styleSongFromText({ name, text });
 });
 
-/** @hime5 fumx.find-habits-command.command CLI that reports which chord changes a set of songs uses far more than a baseline style does. */
+/** @hime5 fumx.find-habits-command.command */
 const command = Command.make(
   "find-habits",
   {

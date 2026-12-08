@@ -1,4 +1,4 @@
-/** @hime5 fu4.expression-ast.token Every kind of token the expression lexer produces keyed by a name, so code names a kind rather than spelling its text. */
+/** @hime5 fu4.expression-ast.token */
 export const TOKEN = {
   end: "END",
   ident: "IDENT",
@@ -23,12 +23,12 @@ export const TOKEN = {
   comma: ",",
 } as const;
 
-/** @hime5 fu4.expression-ast.compare-ops Comparison operators of the expression language, each also lexed as a token of its own. */
+/** @hime5 fu4.expression-ast.compare-ops */
 const COMPARE_OPS = [TOKEN.lt, TOKEN.le, TOKEN.gt, TOKEN.ge, TOKEN.eq, TOKEN.ne] as const;
 
 export type CompareOp = (typeof COMPARE_OPS)[number];
 
-/** @hime5 fu4.expression-ast.logical-ops Boolean combinators of the expression language, each also lexed as a token of its own. */
+/** @hime5 fu4.expression-ast.logical-ops */
 const LOGICAL_OPS = [TOKEN.and, TOKEN.or] as const;
 
 export type LogicalOp = (typeof LOGICAL_OPS)[number];

@@ -17,12 +17,12 @@ import type { Project, Snapshot } from "tsrs/sync";
 import { internProgram } from "./compat.ts";
 import type { CompatProgram } from "./compat.ts";
 
-/** @hime5 oxlint-typed-rules.program.tracing Layer that exports spans of the typed rules over OTLP, configured from the environment. */
+/** @hime5 oxlint-typed-rules.program.tracing */
 const tracing = OtlpTracer.layerFromConfig({
   resource: { serviceName: "oxlint-typed-rules" },
 }).pipe(Layer.provide(OtlpSerialization.layerJson), Layer.provide(FetchHttpClient.layer));
 
-/** @hime5 oxlint-typed-rules.program.runtime Runtime with tracing that runs the program lookups and is disposed when the process ends. */
+/** @hime5 oxlint-typed-rules.program.runtime */
 const runtime = ManagedRuntime.make(tracing);
 
 export interface Overlay {
@@ -39,10 +39,10 @@ const startApi = (): API => {
   return started;
 };
 
-/** @hime5 oxlint-typed-rules.program.api Shared tsrs API that every typed rule asks for programs. */
+/** @hime5 oxlint-typed-rules.program.api */
 const api = startApi();
 
-/** @hime5 oxlint-typed-rules.program.snapshots Latest snapshot of the tsrs API, replaced each time a file is opened with new text. */
+/** @hime5 oxlint-typed-rules.program.snapshots */
 const snapshots = new Map<API, Snapshot>([[api, api.createSnapshot()]]);
 
 const currentSnapshot = (): Snapshot =>

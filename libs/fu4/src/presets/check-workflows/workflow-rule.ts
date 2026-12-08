@@ -13,7 +13,7 @@ export interface Visitor {
   readonly workflowPost: (workflow: Workflow) => void;
 }
 
-/** @hime5 fu4.check-workflows.noop-visitor Visitor whose callbacks all do nothing, spread by rules that only care about some of the walk. */
+/** @hime5 fu4.check-workflows.noop-visitor */
 export const NOOP: Visitor = {
   workflowPre: Fn.constVoid,
   jobPre: Fn.constVoid,

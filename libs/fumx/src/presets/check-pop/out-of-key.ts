@@ -10,22 +10,22 @@ import { pitchClassOf } from "#/presets/pitch.ts";
 import { hasRole, isPitched, reporterOf, soundingAt, tracksOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/** @hime5 fumx.out-of-key.eighths-per-whole Eighth notes in a whole note, used to derive the longest note treated as an ornament. */
+/** @hime5 fumx.out-of-key.eighths-per-whole */
 const EIGHTHS_PER_WHOLE = 8;
 
-/** @hime5 fumx.out-of-key.ornament-length Longest duration, an eighth note in ticks, that a passing or neighbor note may have to be excused from the key check. */
+/** @hime5 fumx.out-of-key.ornament-length */
 const ORNAMENT = TICKS_PER_WHOLE / EIGHTHS_PER_WHOLE;
 
-/** @hime5 fumx.out-of-key.half-step Smallest interval, in semitones, that counts as stepwise motion around an ornament. */
+/** @hime5 fumx.out-of-key.half-step */
 const HALF_STEP = 1;
 
-/** @hime5 fumx.out-of-key.whole-step Largest interval, in semitones, that still counts as stepwise motion around an ornament. */
+/** @hime5 fumx.out-of-key.whole-step */
 const WHOLE_STEP = 2;
 
-/** @hime5 fumx.out-of-key.major-steps Semitone offsets from the tonic of each degree of the major scale. */
+/** @hime5 fumx.out-of-key.major-steps */
 const MAJOR_STEPS = { tonic: 0, second: 2, third: 4, fourth: 5, fifth: 7, sixth: 9, seventh: 11 };
 
-/** @hime5 fumx.out-of-key.minor-steps Semitone offsets from the tonic of minor scale degrees, including both natural and raised sixth and seventh so harmonic and melodic minor pass. */
+/** @hime5 fumx.out-of-key.minor-steps */
 const MINOR_STEPS = {
   tonic: 0,
   second: 2,
@@ -38,10 +38,10 @@ const MINOR_STEPS = {
   leadingTone: 11,
 };
 
-/** @hime5 fumx.out-of-key.major-pitch-classes Pitch classes, relative to the tonic, that belong to a major key. */
+/** @hime5 fumx.out-of-key.major-pitch-classes */
 const MAJOR = Rec.values(MAJOR_STEPS);
 
-/** @hime5 fumx.out-of-key.minor-pitch-classes Pitch classes, relative to the tonic, that belong to a minor key in any of its common forms. */
+/** @hime5 fumx.out-of-key.minor-pitch-classes */
 const MINOR = Rec.values(MINOR_STEPS);
 
 const stepsOf = (key: KeySpan): readonly number[] => {
@@ -159,7 +159,7 @@ const checkNote =
     }
   };
 
-/** @hime5 fumx.check-pop.out-of-key Lint rule that flags notes outside both the implied key and the chord sounding under them. */
+/** @hime5 fumx.check-pop.out-of-key */
 export const outOfKey: Rule = defineRule({
   meta: { description: "Notes stay in the key the notes around them imply" },
   check: (context) => {

@@ -11,7 +11,7 @@ import { envIsStatic } from "./expressions.ts";
 import { annotated, withKeys } from "./location.ts";
 import { jobLocation, matrixOf, workflowInput, workflowLocation } from "./workflow.ts";
 
-/** @hime5 fu4.workflow-steps.not-parallel Second sort key of a step outside a parallel group, so it orders before the steps of a group at the same index. */
+/** @hime5 fu4.workflow-steps.not-parallel */
 const NOT_PARALLEL = -1;
 
 const shellForLabel = (label: string): Option.Option<string> => {
@@ -100,7 +100,7 @@ const defaultShellOf = (
     }),
   );
 
-/** @hime5 fu4.workflow-steps.default-shell-path Key path of the default shell in a job's or workflow's defaults section. */
+/** @hime5 fu4.workflow-steps.default-shell-path */
 const DEFAULT_SHELL = ["defaults", "run", "shell"] as const;
 
 const shellIn = (defaults: Option.Option<Defaults>): Option.Option<LoE<string>> =>

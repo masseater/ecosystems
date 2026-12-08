@@ -3,7 +3,7 @@ import { usageMeter } from "@r_masseater/node-repo/usage-meter";
 import { noNiAruFile } from "#/check-ni-aru-file/index.ts";
 import { noTaigendome } from "#/check-taigendome/index.ts";
 
-/** @hime5 textlint-rule-preset-ja.preset Japanese writing rules that catch stiff phrasing, with usage metering on each rule. */
+/** @hime5 textlint-rule-preset-ja.preset */
 const preset = {
   rules: usageMeter(import.meta.url).rules({
     "no-taigendome": noTaigendome,

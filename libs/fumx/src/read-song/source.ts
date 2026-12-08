@@ -3,10 +3,10 @@ import type { AstNode } from "langium";
 
 import type { From } from "#/from.ts";
 
-/** @hime5 fumx.source.first Offset that turns zero-based parser positions into the one-based lines and columns shown to people. */
+/** @hime5 fumx.source.first */
 const FIRST = 1;
 
-/** @hime5 fumx.source.unknown Line and column reported for a node that has no place in the source text. */
+/** @hime5 fumx.source.unknown */
 const UNKNOWN = 0;
 
 export interface SourcePosition {

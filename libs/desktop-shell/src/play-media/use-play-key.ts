@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { ignoredKey } from "#/keys.ts";
 import type { Player } from "#/player.ts";
 
-/** @hime5 desktop-shell.use-play-key.key Key that toggles playback, the space bar as in common media players. */
+/** @hime5 desktop-shell.use-play-key.key */
 const KEY = " ";
 
 export const usePlayKey = (player: Option.Option<Player>): void => {

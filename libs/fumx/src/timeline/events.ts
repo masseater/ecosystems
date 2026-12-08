@@ -81,7 +81,7 @@ export interface Mix {
   readonly buses: readonly BusMix[];
 }
 
-/** @hime5 fumx.events.no-mix Empty mixer state used when the source holds no mixer settings, so every track gets the defaults. */
+/** @hime5 fumx.events.no-mix */
 export const NO_MIX: Mix = { tracks: new Map(), buses: [] };
 
 export interface Timeline {

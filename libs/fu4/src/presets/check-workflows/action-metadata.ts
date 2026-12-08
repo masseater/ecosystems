@@ -7,10 +7,10 @@ import data from "#/presets/upstream/action.json" with { type: "json" };
 import { DOCS, checkRuns } from "./action-runs.ts";
 import type { Local } from "./action-runs.ts";
 
-/** @hime5 fu4.action-metadata.branding-icons Feather icon names GitHub accepts for an action's branding, from the upstream action data. */
+/** @hime5 fu4.action-metadata.branding-icons */
 const ICONS: readonly string[] = data.icons;
 
-/** @hime5 fu4.action-metadata.branding-colors Badge colors GitHub accepts for an action's branding, from the upstream action data. */
+/** @hime5 fu4.action-metadata.branding-colors */
 const COLORS: readonly string[] = data.colors;
 
 const isUnknown = (value: string, known: readonly string[]): boolean =>

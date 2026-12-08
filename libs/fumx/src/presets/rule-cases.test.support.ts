@@ -4,13 +4,13 @@ import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from
 import type { Diagnostic, Plugin, RuleEntry, RuleOptions } from "#/check-songs/index.ts";
 import { lintText } from "#/run-lint.ts";
 
-/** @hime5 fumx.test.rule-cases.path Virtual file path every rule case song is linted under. */
+/** @hime5 fumx.test.rule-cases.path */
 const PATH = "/song.fumx";
 
-/** @hime5 fumx.test.rule-cases.namespace Plugin namespace the rule under test is registered under. */
+/** @hime5 fumx.test.rule-cases.namespace */
 const NAMESPACE = "under-test";
 
-/** @hime5 fumx.test.rule-cases.header Song header with an instrument and one track per role, prepended to every case body. */
+/** @hime5 fumx.test.rule-cases.header */
 const HEADER = `song "test"
 
 instrument keys sample "keys.flac" root C4
@@ -24,7 +24,7 @@ track free instrument keys
 
 `;
 
-/** @hime5 fumx.test.rule-cases.header-lines Number of lines the shared header adds, subtracted so expected lines count from the case body. */
+/** @hime5 fumx.test.rule-cases.header-lines */
 const HEADER_LINES = pipe(
   HEADER,
   Str.split(""),
@@ -110,7 +110,7 @@ export const ruleCases = (cases: RuleCases): void => {
   }
 };
 
-/** @hime5 fumx.test.rule-cases.chords Chord names mapped to a bass note and a pad voicing, used to write progressions in tests. */
+/** @hime5 fumx.test.rule-cases.chords */
 const CHORDS: ReadonlyMap<string, readonly [string, string]> = new Map([
   ["C", ["C2", "[C3 E3 G3]"]],
   ["Dm", ["D2", "[D3 F3 A3]"]],

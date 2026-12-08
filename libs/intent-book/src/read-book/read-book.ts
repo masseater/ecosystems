@@ -33,34 +33,34 @@ export class BookReadError extends taggedError<BookReadError, { readonly brand: 
 
 type Repository = NonNullable<VersionedPackageJson["repository"]>;
 
-/** @hime5 intent-book.read-book.skills-directory Directory of a package that holds its agent skills. */
+/** @hime5 intent-book.read-book.skills-directory */
 const SKILLS_DIRECTORY = "skills";
 
-/** @hime5 intent-book.read-book.skill-file Entry file of each skill directory. */
+/** @hime5 intent-book.read-book.skill-file */
 const SKILL_FILE = "SKILL.md";
 
-/** @hime5 intent-book.read-book.markdown Extension of the reference files a skill includes. */
+/** @hime5 intent-book.read-book.markdown */
 const MARKDOWN = ".md";
 
-/** @hime5 intent-book.read-book.root-entry Directory name a skill file at the skills root reports, which is not a skill. */
+/** @hime5 intent-book.read-book.root-entry */
 const ROOT_ENTRY = ".";
 
-/** @hime5 intent-book.read-book.git-prefix Protocol prefix stripped from git repository URLs. */
+/** @hime5 intent-book.read-book.git-prefix */
 const GIT_PREFIX = /^git\+/u;
 
-/** @hime5 intent-book.read-book.git-suffix Extension stripped from the end of git repository URLs. */
+/** @hime5 intent-book.read-book.git-suffix */
 const GIT_SUFFIX = /\.git$/u;
 
-/** @hime5 intent-book.read-book.shorthand Pattern of a GitHub owner and repository written without a URL. */
+/** @hime5 intent-book.read-book.shorthand */
 const SHORTHAND = /^(?:github:)?(?<slug>[\w.-]+\/[\w.-]+)$/u;
 
-/** @hime5 intent-book.read-book.file-concurrency How many skill files are read at once. */
+/** @hime5 intent-book.read-book.file-concurrency */
 const FILE_CONCURRENCY = 16;
 
-/** @hime5 intent-book.read-book.read-concurrency How many packages are read at once. */
+/** @hime5 intent-book.read-book.read-concurrency */
 const READ_CONCURRENCY = 4;
 
-/** @hime5 intent-book.read-book.one-directory Count dropped to tell whether more than one package was asked for, so one without skills can be skipped. */
+/** @hime5 intent-book.read-book.one-directory */
 const ONE_DIRECTORY = 1;
 
 const githubSlug = (value: string): Option.Option<string> =>

@@ -20,10 +20,10 @@ import type { ExprEnv } from "./env.ts";
 import { checkBool, checkString, checkStrings } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
-/** @hime5 fu4.check-workflows-events.single-expression Count of embedded expressions a workflow_call input default must hold for its type to be compared. */
+/** @hime5 fu4.check-workflows-events.single-expression */
 const SINGLE = 1;
 
-/** @hime5 fu4.check-workflows-events.dispatch-types Expression type each workflow_dispatch input kind exposes through the github.event.inputs context. */
+/** @hime5 fu4.check-workflows-events.dispatch-types */
 const DISPATCH_TYPES: Readonly<Record<DispatchInputType, ExprType>> = {
   boolean: BOOL,
   number: NUMBER,
@@ -33,7 +33,7 @@ const DISPATCH_TYPES: Readonly<Record<DispatchInputType, ExprType>> = {
   none: ANY,
 };
 
-/** @hime5 fu4.check-workflows-events.expected-default-types Names of the expression types a workflow_call input default of a boolean or number kind must have. */
+/** @hime5 fu4.check-workflows-events.expected-default-types */
 const EXPECTED: Readonly<Record<string, string>> = { boolean: "bool", number: "number" };
 
 export interface EventVars {
@@ -42,7 +42,7 @@ export interface EventVars {
   readonly secrets: Option.Option<ObjectType>;
 }
 
-/** @hime5 fu4.check-workflows-events.no-vars Event context before any trigger declares inputs or secrets. */
+/** @hime5 fu4.check-workflows-events.no-vars */
 const NO_VARS: EventVars = {
   inputs: Option.none(),
   dispatchInputs: Option.none(),

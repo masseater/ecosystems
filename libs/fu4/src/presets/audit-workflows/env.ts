@@ -2,10 +2,10 @@ import { Option, String as Str } from "effect";
 
 import type { EnvValue } from "#/presets/audit-workflows/common-model.ts";
 
-/** @hime5 fu4.env.toolkit-true-spellings Spellings that the Actions toolkit reads as true in an environment variable. */
+/** @hime5 fu4.env.toolkit-true-spellings */
 const TRUE = new Set(["true", "True", "TRUE"]);
 
-/** @hime5 fu4.env.toolkit-false-spellings Spellings that the Actions toolkit reads as false in an environment variable. */
+/** @hime5 fu4.env.toolkit-false-spellings */
 const FALSE = new Set(["false", "False", "FALSE"]);
 
 export const csharpBool = (value: EnvValue): boolean => {

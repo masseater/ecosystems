@@ -10,16 +10,16 @@ import {
   pipe,
 } from "effect";
 
-/** @hime5 workers-tracing.trace-tree.nanos-per-milli Nanoseconds in one millisecond, used to print span durations in milliseconds from OTLP nanosecond timestamps. */
+/** @hime5 workers-tracing.trace-tree.nanos-per-milli */
 const NANOS_PER_MILLI = 1_000_000n;
 
-/** @hime5 workers-tracing.trace-tree.unknown-start Start time given to a span that reports none, so such spans sort before every timed sibling. */
+/** @hime5 workers-tracing.trace-tree.unknown-start */
 const UNKNOWN_START = 0n;
 
-/** @hime5 workers-tracing.trace-tree.root-depth Indentation level of the top spans of a trace and the step added for each nested child. */
+/** @hime5 workers-tracing.trace-tree.root-depth */
 const ROOT_DEPTH = 1;
 
-/** @hime5 workers-tracing.trace-tree.indent Whitespace repeated once per nesting level when printing the span tree. */
+/** @hime5 workers-tracing.trace-tree.indent */
 const INDENT = "  ";
 
 const UnixNano = Schema.Union([Schema.String, Schema.Finite]).pipe(
@@ -136,13 +136,13 @@ const RequestUrl = Schema.Struct({ url: Schema.Struct({ full: Schema.String }) }
 
 const decodeRequestUrl = Schema.decodeUnknownOption(RequestUrl);
 
-/** @hime5 workers-tracing.trace-tree.marker Query parameter prefix that tags a request sent by the checker so its trace can be found later. */
+/** @hime5 workers-tracing.trace-tree.marker */
 const MARKER = "workers-traces";
 
-/** @hime5 workers-tracing.trace-tree.marked Value set on the tagging query parameter of a checker request. */
+/** @hime5 workers-tracing.trace-tree.marked */
 const MARKED = "1";
 
-/** @hime5 workers-tracing.trace-tree.id-radix Base used to write the send time into the tagging parameter name, keeping it short. */
+/** @hime5 workers-tracing.trace-tree.id-radix */
 const ID_RADIX = 36;
 
 export const markedAt =
@@ -153,7 +153,7 @@ export const markedAt =
     return marked.href;
   };
 
-/** @hime5 workers-tracing.trace-tree.unread-value Value put in place of every query value so two URLs compare by origin, path and parameter names only. */
+/** @hime5 workers-tracing.trace-tree.unread-value */
 const UNREAD_VALUE = "";
 
 const requestOf = Option.liftThrowable((url: string): string => {

@@ -6,10 +6,10 @@ import type { ReactNode } from "react";
 import { SampleRow } from "./sample-row.test.support.tsx";
 import type { Sample } from "./sample-row.test.support.tsx";
 
-/** @hime5 ui-gallery.test.sample-table.columns Column headings of the gallery table, with the count right-aligned. */
+/** @hime5 ui-gallery.test.sample-table.columns */
 const COLUMNS = [{ label: "Name" }, { label: "Kind" }, { label: "Count", className: "text-right" }];
 
-/** @hime5 ui-gallery.test.sample-table.rows Example component rows filling the gallery table. */
+/** @hime5 ui-gallery.test.sample-table.rows */
 const ROWS: readonly Sample[] = [
   { name: "Button", kind: "Action", count: "71" },
   { name: "Badge", kind: "Label", count: "2" },

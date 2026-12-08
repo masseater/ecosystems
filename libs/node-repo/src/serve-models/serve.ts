@@ -29,16 +29,16 @@ import { makeActivity, remember, tracked, untilIdle } from "./activity.ts";
 import type { Activity } from "./activity.ts";
 import { acquireLock } from "./lock.ts";
 
-/** @hime5 node-repo.serve.lock-timeout-seconds Seconds a starting server waits for another process to release the socket lock. */
+/** @hime5 node-repo.serve.lock-timeout-seconds */
 const LOCK_TIMEOUT_SECONDS = 10;
 
-/** @hime5 node-repo.serve.lock-timeout How long a starting server waits for the socket lock before giving up. */
+/** @hime5 node-repo.serve.lock-timeout */
 const LOCK_TIMEOUT = Duration.seconds(LOCK_TIMEOUT_SECONDS);
 
-/** @hime5 node-repo.serve.private-directory Permissions of the socket directory, so only the owner can reach the model server. */
+/** @hime5 node-repo.serve.private-directory */
 const PRIVATE_DIRECTORY = 0o700;
 
-/** @hime5 node-repo.serve.single Permit count that lets only one model operation use the engine at a time. */
+/** @hime5 node-repo.serve.single */
 const SINGLE = 1;
 
 /** @internal */

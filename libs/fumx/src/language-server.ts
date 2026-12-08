@@ -27,7 +27,7 @@ const startServer = (): void => {
   startLanguageServer(shared);
 };
 
-/** @hime5 fumx.language-server.command The `language-server` subcommand an editor starts to get diagnostics for .fumx songs over standard input and output. @internal */
+/** @hime5 fumx.language-server.command @internal */
 export const languageServerCommand = Command.make(
   "language-server",
   {

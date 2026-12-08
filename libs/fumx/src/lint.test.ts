@@ -9,7 +9,7 @@ import { CONFIG, extra, linesOf, linesWith, range, song } from "./lint.test.supp
 import { lint } from "./run-lint.ts";
 import { lintSection, songPathspecs } from "./section.ts";
 
-/** @hime5 fumx.test.lint.too-high-message Message and hint the range rule reports for a note above its limit. */
+/** @hime5 fumx.test.lint.too-high-message */
 const HIGH = "lead is too high [Move it down an octave]";
 
 it.effect("reports what a rule finds with the configured severity and position", () =>
@@ -28,7 +28,7 @@ it.effect("turns a rule on as an error when the config does not name it", () =>
   }),
 );
 
-/** @hime5 fumx.test.lint.settings-cases Configs that combine severities, options and extended configs, each with the findings it must give. */
+/** @hime5 fumx.test.lint.settings-cases */
 const SETTINGS: readonly (readonly [string, LintConfig, readonly string[]])[] = [
   [
     "a severity in a tuple",
@@ -164,13 +164,13 @@ it.effect("reports a file that does not parse at the problem and runs no rule on
   }),
 );
 
-/** @hime5 fumx.test.lint.files Songs inside a fake repository root that the lint reads by path. */
+/** @hime5 fumx.test.lint.files */
 const FILES: Readonly<Record<string, string>> = {
   "/repo/a.fumx": song("  lead: D6 1/1"),
   "/repo/songs/b.fumx": song("  lead: C4 1/2, D6 1/2"),
 };
 
-/** @hime5 fumx.test.lint.not-utf8-path Path whose read fails as not UTF-8. */
+/** @hime5 fumx.test.lint.not-utf8-path */
 const NOT_UTF8 = "/repo/bytes.fumx";
 
 const readFile = (path: string): Effect.Effect<string, LintError | NotUtf8Error> => {

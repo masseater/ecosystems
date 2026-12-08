@@ -125,7 +125,7 @@ const fieldsOf = <Point>(
     Option.getOrElse(() => []),
   );
 
-/** @hime5 workers-otel.otlp-metrics.unchanged-value Value of a reading that did not change during the interval, which is left out of the logs. */
+/** @hime5 workers-otel.otlp-metrics.unchanged-value */
 const NOTHING = 0;
 
 const isChange = ({ kind, fields }: Readonly<{ kind: Kind; fields: Fields }>): boolean =>

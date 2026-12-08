@@ -17,22 +17,22 @@ import { refractor } from "refractor/all";
 import type { Parser, Span, Unit } from "./parser.ts";
 import { proseUnitsIn } from "./prose.ts";
 
-/** @hime5 injection-bisect.code.read-tokens Matches the highlighter token classes whose text an agent reads as language, comments, strings and attribute values, where an injection can hide. */
+/** @hime5 injection-bisect.code.read-tokens */
 const READ = /comment|string|attr-value/u;
 
-/** @hime5 injection-bisect.code.first-offset Offset where a highlighted text starts. */
+/** @hime5 injection-bisect.code.first-offset */
 const FIRST = 0;
 
-/** @hime5 injection-bisect.code.fence Matches a Markdown code fence, which shows that the text is Markdown with code inside rather than source code. */
+/** @hime5 injection-bisect.code.fence */
 const FENCE = /^\s*(?:```|~~~)/mu;
 
-/** @hime5 injection-bisect.code.never Pattern that matches no text, for languages without a signature. */
+/** @hime5 injection-bisect.code.never */
 const NEVER = /(?!)/u;
 
-/** @hime5 injection-bisect.code.shebang Matches a shebang line and captures the interpreter, so a script without extension can be recognized by it. */
+/** @hime5 injection-bisect.code.shebang */
 const SHEBANG = /^#!\s*(?:\S*\/)?(?:env\s+(?:-\S+\s+)*)?(?<interpreter>[^\s/]+)/u;
 
-/** @hime5 injection-bisect.code.signatures Line patterns typical of a few common languages that detect source code without a file name, checked in this order. */
+/** @hime5 injection-bisect.code.signatures */
 const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
   ["typescript", /^(?:export )?(?:interface \w+(?:<[^>\n]*>)? \{|type \w+(?:<[^>\n]*>)? = )/mu],
   [
@@ -180,21 +180,21 @@ const merged = (parsers: Arr.NonEmptyReadonlyArray<Parser>): Parser => {
   };
 };
 
-/** @hime5 injection-bisect.code.language-parsers One reader per Linguist programming, data or markup language the highlighter supports. */
+/** @hime5 injection-bisect.code.language-parsers */
 const LANGUAGE_PARSERS = pipe(
   Rec.values(LINGUIST),
   Arr.filter(({ type }) => type !== "prose"),
   Arr.flatMap((language) => Option.toArray(parserOf(language))),
 );
 
-/** @hime5 injection-bisect.code.merged-parsers Source code readers with one entry per highlighter grammar. */
+/** @hime5 injection-bisect.code.merged-parsers */
 const MERGED_PARSERS = pipe(
   Arr.groupBy(LANGUAGE_PARSERS, ({ format }) => format),
   Rec.values,
   Arr.map((parsers) => merged(parsers)),
 );
 
-/** @hime5 injection-bisect.code.parsers Every source code reader, ordered so languages with a signature are detected first. */
+/** @hime5 injection-bisect.code.parsers */
 export const CODE_PARSERS: readonly Parser[] = Arr.sortWith(
   MERGED_PARSERS,
   bySignature,

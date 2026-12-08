@@ -5,25 +5,25 @@ import type { Song } from "#/song/index.ts";
 import { overlapOf, soundingsOf } from "./sounding.ts";
 import type { Sounding, Span } from "./sounding.ts";
 
-/** @hime5 fumx.keys.first Step from a count to the last index, used to stop the tonic range at eleven. */
+/** @hime5 fumx.keys.first */
 const FIRST = 1;
 
-/** @hime5 fumx.keys.none Zero weight that starts each pitch-class bin and stands in when a window has no spread. */
+/** @hime5 fumx.keys.none */
 const NONE = 0;
 
-/** @hime5 fumx.keys.octave Number of pitch classes in an octave, the size of the key histogram. */
+/** @hime5 fumx.keys.octave */
 const OCTAVE = 12;
 
-/** @hime5 fumx.keys.square Exponent that squares each deviation when measuring the spread of a profile or histogram. */
+/** @hime5 fumx.keys.square */
 const SQUARE = 2;
 
-/** @hime5 fumx.keys.correlation-digits Decimal places kept in a reported key correlation, so results stay stable and readable. */
+/** @hime5 fumx.keys.correlation-digits */
 const CORRELATION_DIGITS = 3;
 
-/** @hime5 fumx.keys.unknown-tonic Tonic name shown when a pitch class has no spelling in the tonic tables. */
+/** @hime5 fumx.keys.unknown-tonic */
 const UNKNOWN = "?";
 
-/** @hime5 fumx.keys.major-profile Krumhansl-Kessler weights of how strongly each interval above the tonic belongs to a major key. */
+/** @hime5 fumx.keys.major-profile */
 const MAJOR_PROFILE = {
   tonic: 6.35,
   minorSecond: 2.23,
@@ -39,7 +39,7 @@ const MAJOR_PROFILE = {
   majorSeventh: 2.88,
 };
 
-/** @hime5 fumx.keys.minor-profile Krumhansl-Kessler weights of how strongly each interval above the tonic belongs to a minor key. */
+/** @hime5 fumx.keys.minor-profile */
 const MINOR_PROFILE = {
   tonic: 6.33,
   minorSecond: 2.68,
@@ -55,17 +55,17 @@ const MINOR_PROFILE = {
   majorSeventh: 3.17,
 };
 
-/** @hime5 fumx.keys.major-tonics Conventional spelling of each pitch class when it is the tonic of a major key. */
+/** @hime5 fumx.keys.major-tonics */
 const MAJOR_TONICS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
-/** @hime5 fumx.keys.minor-tonics Conventional spelling of each pitch class when it is the tonic of a minor key. */
+/** @hime5 fumx.keys.minor-tonics */
 const MINOR_TONICS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
 
 const ModeSchema = Schema.Literals(["major", "minor"]);
 
 type Mode = typeof ModeSchema.Type;
 
-/** @hime5 fumx.keys.bar-range-fields First and last bar of a stretch of the song, shared by bar ranges and key spans. */
+/** @hime5 fumx.keys.bar-range-fields */
 const barRangeFields = { fromBar: Schema.Int, toBar: Schema.Int };
 
 export const BarRangeSchema = Schema.Struct(barRangeFields);

@@ -1,12 +1,12 @@
 import { Schema } from "effect";
 
-/** @hime5 mdlct.frontmatter.name-pattern Kebab-case form a skill's identifier must take. */
+/** @hime5 mdlct.frontmatter.name-pattern */
 const NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-/** @hime5 mdlct.frontmatter.name-max-length Longest identifier Claude Code accepts for a skill. */
+/** @hime5 mdlct.frontmatter.name-max-length */
 const NAME_MAX_LENGTH = 64;
 
-/** @hime5 mdlct.frontmatter.description-max-length Longest summary Claude Code accepts in a skill's frontmatter. */
+/** @hime5 mdlct.frontmatter.description-max-length */
 const DESCRIPTION_MAX_LENGTH = 1024;
 
 const SkillName = Schema.String.check(

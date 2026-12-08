@@ -13,28 +13,28 @@ export interface Entry {
 
 export type ReadEntry = (entry: Entry) => Effect.Effect<Document, ReadError>;
 
-/** @hime5 injection-bisect.archive.fence Matches runs of backticks so a fence longer than any of them can be chosen. */
+/** @hime5 injection-bisect.archive.fence */
 const FENCE = /`+/gu;
 
-/** @hime5 injection-bisect.archive.shortest-fence Fewest backticks a Markdown code fence may have. */
+/** @hime5 injection-bisect.archive.shortest-fence */
 const SHORTEST_FENCE = 3;
 
-/** @hime5 injection-bisect.archive.longer How many backticks the fence adds over the longest run inside the text. */
+/** @hime5 injection-bisect.archive.longer */
 const LONGER = 1;
 
-/** @hime5 injection-bisect.archive.formats Archive formats whose entries are read one by one. */
+/** @hime5 injection-bisect.archive.formats */
 export const ARCHIVE_FORMATS = ["zip", "tar", "gzip"] as const;
 
-/** @hime5 injection-bisect.archive.start Offset where the magic bytes of an entry are compared. */
+/** @hime5 injection-bisect.archive.start */
 const START = 0;
 
-/** @hime5 injection-bisect.archive.metadata macOS metadata files recognized by path and magic bytes, which are left out of archives. */
+/** @hime5 injection-bisect.archive.metadata */
 const METADATA = [
   { named: /(?:^|\/)\._[^/]*$/u, magic: "\u0000\u0005\u0016\u0007" },
   { named: /(?:^|\/)\.DS_Store$/u, magic: "\u0000\u0000\u0000\u0001Bud1" },
 ] as const;
 
-/** @hime5 injection-bisect.archive.latin1 Decodes entry bytes one to one so they can be compared with magic strings. */
+/** @hime5 injection-bisect.archive.latin1 */
 const latin1 = new TextDecoder("latin1");
 
 interface Section {

@@ -59,13 +59,13 @@ const DenyRequest = Schema.Struct({
   interrupt: OptionalBoolean,
 });
 
-/** @hime5 agent-effect-plugins.outputs.context-fields Answer field that adds text to the model's context, shared by many events. */
+/** @hime5 agent-effect-plugins.outputs.context-fields */
 const context = { additionalContext: OptionalString };
 
-/** @hime5 agent-effect-plugins.outputs.watch-fields Answer field listing paths Claude Code should watch for changes. */
+/** @hime5 agent-effect-plugins.outputs.watch-fields */
 const watch = { watchPaths: Schema.String.pipe(Schema.Array, Schema.optionalKey) };
 
-/** @hime5 agent-effect-plugins.outputs.elicitation-fields Answer fields that accept, decline or cancel an MCP elicitation and fill in its content. */
+/** @hime5 agent-effect-plugins.outputs.elicitation-fields */
 const elicitation = {
   action: ElicitationAction.pipe(Schema.optionalKey),
   content: OptionalObject,
@@ -73,7 +73,7 @@ const elicitation = {
 
 const OptionalDecision = PermissionDecision.pipe(Schema.optionalKey);
 
-/** @hime5 agent-effect-plugins.outputs.hook-specific-outputs Encoders for the event-specific part of each hook answer, checked against the SDK's output types. */
+/** @hime5 agent-effect-plugins.outputs.hook-specific-outputs */
 export const HookSpecificOutputs = {
   PreToolUse: specific("PreToolUse", {
     permissionDecision: OptionalDecision,
@@ -158,7 +158,7 @@ export const HookSpecificOutputs = {
 
 export type SpecificEvent = keyof typeof HookSpecificOutputs;
 
-/** @hime5 agent-effect-plugins.outputs.common-fields Answer fields every hook event accepts, such as stopping Claude, hiding output or blocking with a reason. */
+/** @hime5 agent-effect-plugins.outputs.common-fields */
 const commonFields = {
   continue: OptionalBoolean,
   suppressOutput: OptionalBoolean,

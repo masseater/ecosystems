@@ -1,15 +1,15 @@
 import { Array as Arr, Match, String as Str, pipe } from "effect";
 
-/** @hime5 mdlct.paths.separator Character that splits a repository path into its directories. */
+/** @hime5 mdlct.paths.separator */
 const SEPARATOR = "/";
 
-/** @hime5 mdlct.paths.parent Path segment that climbs to the enclosing directory. */
+/** @hime5 mdlct.paths.parent */
 const PARENT = "..";
 
-/** @hime5 mdlct.paths.current Path segment that stays in the same directory. */
+/** @hime5 mdlct.paths.current */
 const CURRENT = ".";
 
-/** @hime5 mdlct.paths.last-segment Count of trailing segments dropped to go up one directory. */
+/** @hime5 mdlct.paths.last-segment */
 const LAST_SEGMENT = 1;
 
 const stepInto = (parts: readonly string[], part: string): readonly string[] =>

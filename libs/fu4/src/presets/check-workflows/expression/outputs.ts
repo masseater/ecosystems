@@ -12,7 +12,7 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import type { ExprEnv } from "./env.ts";
 
-/** @hime5 fu4.outputs.github-script-uses Uses prefix of actions/github-script, whose outputs are arbitrary and whose script input is JavaScript. */
+/** @hime5 fu4.outputs.github-script-uses */
 export const GITHUB_SCRIPT = "actions/github-script@";
 
 const stringMap = (): ObjectType => mapOf(STRING);

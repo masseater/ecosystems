@@ -22,13 +22,13 @@ interface Cursor {
 
 type Recurse = (cursor: Cursor) => boolean;
 
-/** @hime5 fu4.match.next Step over one code point in the pattern or the path. */
+/** @hime5 fu4.match.next */
 const NEXT = 1;
 
-/** @hime5 fu4.match.second Step over an escape and the character it escapes. */
+/** @hime5 fu4.match.second */
 const SECOND = 2;
 
-/** @hime5 fu4.match.start Position where matching begins in both the pattern and the path. */
+/** @hime5 fu4.match.start */
 const START = 0;
 
 const at = (chars: readonly string[], index: number): Option.Option<string> =>

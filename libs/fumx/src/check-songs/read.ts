@@ -5,7 +5,7 @@ import type { LintError } from "#/errors.ts";
 import { readSong } from "#/read-song/index.ts";
 import type { SongSource } from "#/read-song/index.ts";
 
-/** @hime5 fumx.read.separator Path separator joining the root folder and a song's relative path. */
+/** @hime5 fumx.read.separator */
 const SEPARATOR = "/";
 
 export interface SongFile {

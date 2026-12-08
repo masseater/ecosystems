@@ -50,7 +50,7 @@ const ownSourceFiles = Fn.memoize((program: NativeProgram): readonly SourceFile[
   ),
 );
 
-/** @hime5 oxlint-typed-rules.compat.compat-programs Cache of adapted programs so each tsrs program is wrapped only once. */
+/** @hime5 oxlint-typed-rules.compat.compat-programs */
 const compatPrograms = new WeakMap<NativeProgram, CompatProgram>();
 
 export const internProgram = (project: Project): CompatProgram =>

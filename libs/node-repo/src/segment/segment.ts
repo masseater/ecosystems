@@ -12,10 +12,10 @@ export type Rendering = Readonly<{ content: string; segments: readonly Segment[]
 
 export type Named = Readonly<{ name: string; span: Option.Option<Span> }>;
 
-/** @hime5 node-repo.segment.plain-name Names without quotes, backslashes or line breaks, which can be copied from the source between quotes unchanged. */
+/** @hime5 node-repo.segment.plain-name */
 const PLAIN_NAME = /^[^"\\\r\n]*$/u;
 
-/** @hime5 node-repo.segment.quote Double quote that delimits string literals in generated declarations. */
+/** @hime5 node-repo.segment.quote */
 const QUOTE = '"';
 
 const encodeString = Schema.encodeOption(Schema.fromJsonString(Schema.String));

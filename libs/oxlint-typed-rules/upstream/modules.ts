@@ -18,11 +18,11 @@ const pairOf = (payload: string): readonly [string, string] => {
   return [plugin, rule];
 };
 
-/** @hime5 oxlint-typed-rules.upstream-modules.react-spec Matches an upstream React rule test file and names the rule it tests. */
+/** @hime5 oxlint-typed-rules.upstream-modules.react-spec */
 const REACT_SPEC =
   /\/upstream\/react\/plugins\/eslint-plugin-react-(?<plugin>[a-z-]+)\/src\/rules\/(?<rule>[^/]+)\/[^/]+\.spec\.ts$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.react The upstream React rule tests and the modules they import, mapped onto the ported rules. */
+/** @hime5 oxlint-typed-rules.upstream-modules.react */
 const react = upstreamModules({
   name: "react",
   resolve: (id, importer) =>
@@ -43,13 +43,13 @@ const react = upstreamModules({
   },
 });
 
-/** @hime5 oxlint-typed-rules.upstream-modules.tanstack-test Matches an upstream TanStack Query or Router rule test file and names its plugin. */
+/** @hime5 oxlint-typed-rules.upstream-modules.tanstack-test */
 const TANSTACK_TEST = /\/upstream\/tanstack-(?<plugin>query|router)\/src\/__tests__\/[^/]+\.ts$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.tanstack-rule Matches the import of a TanStack rule from its test and names the rule. */
+/** @hime5 oxlint-typed-rules.upstream-modules.tanstack-rule */
 const TANSTACK_RULE = /^\.\.\/rules\/(?<rule>[^/]+)\/\k<rule>\.rule$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.parser The module name upstream tests import their parser from. */
+/** @hime5 oxlint-typed-rules.upstream-modules.parser */
 const PARSER = "parser";
 
 const tanstackSource = (plugin: string, path: string): string =>
@@ -70,7 +70,7 @@ const tanstackModuleOf = (plugin: string, id: string) =>
     ),
   );
 
-/** @hime5 oxlint-typed-rules.upstream-modules.tanstack The upstream TanStack rule tests and the modules they import, mapped onto the ported rules. */
+/** @hime5 oxlint-typed-rules.upstream-modules.tanstack */
 const tanstack = upstreamModules({
   name: "tanstack",
   resolve: (id, importer) =>
@@ -92,13 +92,13 @@ const tanstack = upstreamModules({
 const pluginRule = (path: string) => (rule: string) =>
   moduleSource(pluginImport(path), `export default plugin.rules[${toJson(rule)}];`);
 
-/** @hime5 oxlint-typed-rules.upstream-modules.drizzle-test Matches an upstream Drizzle rule test file. */
+/** @hime5 oxlint-typed-rules.upstream-modules.drizzle-test */
 const DRIZZLE_TEST = /\/upstream\/drizzle\/tests\/[^/]+\.ts$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.drizzle-rule Matches the import of a Drizzle rule from its test and names the rule. */
+/** @hime5 oxlint-typed-rules.upstream-modules.drizzle-rule */
 const DRIZZLE_RULE = /^\.\.\/src\/(?<rule>[a-z-]+)$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.drizzle The upstream Drizzle rule tests and the modules they import, mapped onto the ported rules. */
+/** @hime5 oxlint-typed-rules.upstream-modules.drizzle */
 const drizzle = upstreamModules({
   name: "drizzle",
   resolve: (id, importer) =>
@@ -109,20 +109,20 @@ const drizzle = upstreamModules({
   load: pluginRule("src/drizzle.ts"),
 });
 
-/** @hime5 oxlint-typed-rules.upstream-modules.remotion-test Matches an upstream Remotion rule test file. */
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion-test */
 const REMOTION_TEST = /\/upstream\/remotion\/src\/tests\/[^/]+\.test\.ts$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.remotion-rule Matches the import of a Remotion rule from its test and names the file. */
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion-rule */
 const REMOTION_RULE = /^\.\.\/rules\/(?<file>[a-z0-9-]+)$/u;
 
-/** @hime5 oxlint-typed-rules.upstream-modules.remotion-rule-ids Remotion rule ids keyed by the file that defines each rule upstream. */
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion-rule-ids */
 const REMOTION_RULE_IDS: Readonly<Record<string, string>> = {
   "no-duration-frames-infinity": "duration-in-frames",
   "no-from-0": "from-0",
   "v4-import": "v4-config-import",
 };
 
-/** @hime5 oxlint-typed-rules.upstream-modules.remotion The upstream Remotion rule tests and the modules they import, mapped onto the ported rules. */
+/** @hime5 oxlint-typed-rules.upstream-modules.remotion */
 const remotion = upstreamModules({
   name: "remotion",
   resolve: (id, importer) =>
@@ -135,5 +135,5 @@ const remotion = upstreamModules({
   load: pluginRule("src/remotion.ts"),
 });
 
-/** @hime5 oxlint-typed-rules.upstream-modules.upstream-plugins Every upstream plugin whose rule tests run against the ported rules. */
+/** @hime5 oxlint-typed-rules.upstream-modules.upstream-plugins */
 export const upstreamPlugins = [react, tanstack, drizzle, remotion] as const;

@@ -271,7 +271,7 @@ export interface Outcome {
   readonly have: unknown;
 }
 
-/** @hime5 fu4.test.zizmor-units.fixture Path of the JSON file that holds the unit cases recorded from zizmor. */
+/** @hime5 fu4.test.zizmor-units.fixture */
 export const FIXTURE = "fixtures/zizmor-units/units.json";
 
 const differs = (outcome: Outcome): boolean => !isDeepStrictEqual(outcome.want, outcome.have);

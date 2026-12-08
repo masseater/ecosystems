@@ -7,10 +7,10 @@ import type { Field } from "./field.ts";
 
 export type Schedule = Readonly<Record<FieldName, Field>>;
 
-/** @hime5 fu4.cron-schedule.whitespace Separator between cron fields. */
+/** @hime5 fu4.cron-schedule.whitespace */
 const WHITESPACE = /\s+/u;
 
-/** @hime5 fu4.cron-schedule.field-count Number of fields a standard cron expression has. */
+/** @hime5 fu4.cron-schedule.field-count */
 const FIELDS = 5;
 
 const fieldsOf = (spec: string): readonly string[] =>

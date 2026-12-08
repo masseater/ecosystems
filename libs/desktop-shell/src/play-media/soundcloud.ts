@@ -24,7 +24,7 @@ declare global {
   const SC: WidgetApi;
 }
 
-/** @hime5 desktop-shell.soundcloud.milliseconds Milliseconds in a second, converting between the widget's units and the player's seconds. */
+/** @hime5 desktop-shell.soundcloud.milliseconds */
 const MILLISECONDS = 1000;
 
 const widgetUrl = ({ media, location }: Opened): string =>

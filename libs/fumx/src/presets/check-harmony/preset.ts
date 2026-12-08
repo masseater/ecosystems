@@ -7,7 +7,7 @@ import { lowIntervalLimit } from "./low-interval-limit.ts";
 import { semitoneClash } from "./semitone-clash.ts";
 import { voiceJump } from "./voice-jump.ts";
 
-/** @hime5 fumx.preset.harmony-plugin Bundles the rules that flag clashing, muddy or awkward voicings in a song so a lint config can register them under one plugin name. */
+/** @hime5 fumx.preset.harmony-plugin */
 export const harmonyPlugin: Plugin = definePlugin({
   rules: {
     "semitone-clash": semitoneClash,

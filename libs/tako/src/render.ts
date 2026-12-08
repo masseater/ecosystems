@@ -16,25 +16,25 @@ import type { Rendered, RenderRequest } from "#/figure/index.ts";
 import { compileFigure } from "#/render-figure/index.ts";
 import type { Mounted } from "#/render-figure/index.ts";
 
-/** @hime5 tako.render.icon-folder Material Symbols style whose SVG icons figures may use. */
+/** @hime5 tako.render.icon-folder */
 const ICON_FOLDER = "outlined";
 
-/** @hime5 tako.render.parts-mount Folder next to the figure where the Typst parts and icons are made visible to the compiler. */
+/** @hime5 tako.render.parts-mount */
 const PARTS_MOUNT = ".tako";
 
-/** @hime5 tako.render.icons-mount Folder inside the parts mount that holds the icons a figure names. */
+/** @hime5 tako.render.icons-mount */
 const ICONS_MOUNT = "icons";
 
-/** @hime5 tako.render.parts-extension Extension of the Typst part files that are mounted. */
+/** @hime5 tako.render.parts-extension */
 const PARTS_EXTENSION = ".typ";
 
-/** @hime5 tako.render.word-group Name of the regex group capturing a quoted word. */
+/** @hime5 tako.render.word-group */
 const WORD_GROUP = "word";
 
-/** @hime5 tako.render.quoted-word Finds quoted lowercase words in a figure, each a possible icon name. */
+/** @hime5 tako.render.quoted-word */
 const QUOTED_WORD = /"(?<word>[a-z0-9_]+)"/gv;
 
-/** @hime5 tako.render.one-read-at-a-time Runs file reads one at a time. */
+/** @hime5 tako.render.one-read-at-a-time */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
 type Services = FileSystem.FileSystem | Path.Path;

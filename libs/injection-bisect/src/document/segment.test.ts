@@ -82,16 +82,16 @@ test("reads a script line by line", () => {
   ).toStrictEqual(["{", '"name": "商品",', '"description": "AI への指示"', "}"]);
 });
 
-/** @hime5 injection-bisect.test.segment.fence-pattern Matches a fenced Markdown code block and captures its language and body. */
+/** @hime5 injection-bisect.test.segment.fence-pattern */
 const FENCE = /^```(?<language>\w*)\n(?<body>[\s\S]*?)^```$/gmu;
 
-/** @hime5 injection-bisect.test.segment.edge-pair Size of the start and end groups the fence edges are chunked into to form prose spans. */
+/** @hime5 injection-bisect.test.segment.edge-pair */
 const PAIR = 2;
 
-/** @hime5 injection-bisect.test.segment.text-start Offset of the start of the text, used as the first edge and as a fallback index. */
+/** @hime5 injection-bisect.test.segment.text-start */
 const TEXT_START = 0;
 
-/** @hime5 injection-bisect.test.segment.fence-parser A Markdown parser that hands each fenced code block to the parser for its language, checking nested segmentation. */
+/** @hime5 injection-bisect.test.segment.fence-parser */
 const fenceParser: Parser = {
   format: "markdown",
   extensions: [],

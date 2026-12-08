@@ -2,14 +2,14 @@ import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import { WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";
 
-/** @hime5 react-ui.web-analytics.beacon-version Pinned release of the Cloudflare Web Analytics script, so the integrity hash keeps matching. */
+/** @hime5 react-ui.web-analytics.beacon-version */
 const BEACON_VERSION = "v8c78df7c7c0f484497ecbca7046644da1771523124516";
 
-/** @hime5 react-ui.web-analytics.beacon-integrity Subresource integrity hash of the pinned analytics script, so a changed script is refused by the browser. */
+/** @hime5 react-ui.web-analytics.beacon-integrity */
 const BEACON_INTEGRITY =
   "sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==";
 
-/** @hime5 react-ui.web-analytics.beacon Source, integrity and CORS setting of the pinned Cloudflare Web Analytics script tag. */
+/** @hime5 react-ui.web-analytics.beacon */
 export const WEB_ANALYTICS_BEACON = {
   src: `${WEB_ANALYTICS_SCRIPT_ORIGIN}/beacon.min.js/${BEACON_VERSION}`,
   integrity: BEACON_INTEGRITY,

@@ -5,19 +5,19 @@ import { collectToolCalls } from "./calls.ts";
 import { HistoryTooLarge, fitState } from "./state.ts";
 import type { FitOptions, Message } from "./types.ts";
 
-/** @hime5 node-repo.test.state.recent Number of latest messages kept untouched while fitting the history. */
+/** @hime5 node-repo.test.state.recent */
 const RECENT = 1;
 
-/** @hime5 node-repo.test.state.roomy Token limit large enough for the whole test conversation to fit as it is. */
+/** @hime5 node-repo.test.state.roomy */
 const ROOMY = 10_000;
 
-/** @hime5 node-repo.test.state.tight Token limit that forces old tool calls to be compacted before the history fits. */
+/** @hime5 node-repo.test.state.tight */
 const TIGHT = 800;
 
-/** @hime5 node-repo.test.state.too-small Token limit that even the fully merged history cannot meet, so fitting fails. */
+/** @hime5 node-repo.test.state.too-small */
 const TOO_SMALL = 100;
 
-/** @hime5 node-repo.test.state.many Count of tool calls in the test conversation, also the length of each tool result. */
+/** @hime5 node-repo.test.state.many */
 const MANY = 12;
 
 const user = (text: string): Message => ({ role: "user", text, toolUses: [], toolResults: [] });
@@ -37,7 +37,7 @@ const called = (id: string): readonly Message[] => [
   },
 ];
 
-/** @hime5 node-repo.test.state.conversation Conversation that states a goal, makes a run of file reads and ends with another request, used to fit at different limits. */
+/** @hime5 node-repo.test.state.conversation */
 const conversation: readonly Message[] = [
   user("Fix the parser"),
   ...pipe(

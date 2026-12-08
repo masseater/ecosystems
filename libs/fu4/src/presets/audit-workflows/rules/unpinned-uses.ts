@@ -17,7 +17,7 @@ import { unlessLocked } from "#/presets/audit-workflows/lock.ts";
 import { displayPattern, isUnhashed, isUnpinned } from "#/presets/audit-workflows/uses.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.unpinned-uses.meta Identifier and summary of the audit for action references not pinned as policy requires. */
+/** @hime5 fu4.unpinned-uses.meta */
 const meta = { ident: "unpinned-uses", desc: "unpinned action reference" } as const;
 
 const annotationOf = (uses: Uses, context: AuditContext): Option.Option<string> => {
@@ -67,7 +67,7 @@ const compositeStep: NonNullable<Audit["compositeStep"]> = (view, context) => {
   return [];
 };
 
-/** @hime5 fu4.unpinned-uses.audit Audit that flags action references not pinned to a ref or hash as the configured policy demands. */
+/** @hime5 fu4.unpinned-uses.audit */
 export const unpinnedUses: Audit = {
   ...meta,
   step: unlessLocked(compositeStep),

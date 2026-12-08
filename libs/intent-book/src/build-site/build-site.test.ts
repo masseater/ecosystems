@@ -25,10 +25,10 @@ const IndexEntry = Schema.Struct({
 
 const decodeIndex = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(IndexEntry)));
 
-/** @hime5 intent-book.test.build-site.source-items Sources the fixture skill lists, both the linked file and the glob left as text. */
+/** @hime5 intent-book.test.build-site.source-items */
 const SOURCE_ITEMS = 2;
 
-/** @hime5 intent-book.test.build-site.linked-sources Sources of the fixture skill that become links into the repository, since a glob stays plain text. */
+/** @hime5 intent-book.test.build-site.linked-sources */
 const LINKED_SOURCES = 1;
 
 it.effect("writes a page per overview, skill and reference, plus raw files and assets", () =>

@@ -9,7 +9,7 @@ import { SUBTITLE_PARSERS } from "./subtitles.ts";
 import { xmlParser } from "./xml.ts";
 import { yamlParser } from "./yaml.ts";
 
-/** @hime5 injection-bisect.parsers.own Readers written for specific formats, whose names and extensions the generic source code readers must not take over. */
+/** @hime5 injection-bisect.parsers.own */
 const OWN_PARSERS: readonly Parser[] = [
   jsonParser,
   jsonLinesParser,
@@ -23,7 +23,7 @@ const OWN_PARSERS: readonly Parser[] = [
   htmlParser,
 ];
 
-/** @hime5 injection-bisect.parsers.default Every built-in format reader, in the order formats are detected. */
+/** @hime5 injection-bisect.parsers.default */
 export const DEFAULT_PARSERS: readonly Parser[] = [
   jsonParser,
   jsonLinesParser,

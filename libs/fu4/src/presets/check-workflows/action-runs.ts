@@ -9,14 +9,14 @@ import { quote } from "#/presets/text/index.ts";
 import data from "#/presets/upstream/action.json" with { type: "json" };
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.action-runs.docs-url GitHub documentation page on action metadata, linked from messages about the runs section. */
+/** @hime5 fu4.action-runs.docs-url */
 export const DOCS =
   "https://docs.github.com/en/actions/creating-actions/metadata-syntax-for-github-actions";
 
-/** @hime5 fu4.action-runs.runtimes Node.js runner names GitHub accepts in runs.using, taken from upstream data. */
+/** @hime5 fu4.action-runs.runtimes */
 const RUNTIMES: readonly string[] = data.runtimes;
 
-/** @hime5 fu4.action-runs.registries Prefixes of a Docker image that is pulled from a registry rather than built from a local file. */
+/** @hime5 fu4.action-runs.registries */
 const REGISTRIES: readonly string[] = [
   "docker://",
   "gcr.io/",
@@ -25,12 +25,12 @@ const REGISTRIES: readonly string[] = [
   "docker.io/",
 ];
 
-/** @hime5 fu4.action-runs.dockerfile File name a local image of a Docker action must have. */
+/** @hime5 fu4.action-runs.dockerfile */
 const DOCKERFILE = "Dockerfile";
 
 type Prop = keyof ActionRuns;
 
-/** @hime5 fu4.action-runs.props Runs section keys as written in action.yml, paired with where the decoded metadata keeps them. */
+/** @hime5 fu4.action-runs.props */
 const PROPS: readonly (readonly [string, Prop])[] = [
   ["main", "main"],
   ["pre", "pre"],
@@ -46,10 +46,10 @@ const PROPS: readonly (readonly [string, Prop])[] = [
   ["env", "env"],
 ];
 
-/** @hime5 fu4.action-runs.docker-invalid Runs section keys a Docker action may not set. */
+/** @hime5 fu4.action-runs.docker-invalid */
 const DOCKER_INVALID: readonly string[] = ["main", "pre", "pre-if", "post", "post-if", "steps"];
 
-/** @hime5 fu4.action-runs.composite-invalid Runs section keys a composite action may not set. */
+/** @hime5 fu4.action-runs.composite-invalid */
 const COMPOSITE_INVALID: readonly string[] = [
   "main",
   "pre",
@@ -64,7 +64,7 @@ const COMPOSITE_INVALID: readonly string[] = [
   "env",
 ];
 
-/** @hime5 fu4.action-runs.javascript-invalid Runs section keys a JavaScript action may not set. */
+/** @hime5 fu4.action-runs.javascript-invalid */
 const JAVASCRIPT_INVALID: readonly string[] = [
   "steps",
   "image",
@@ -82,10 +82,10 @@ export interface Local {
   readonly uses: Text;
 }
 
-/** @hime5 fu4.action-runs.last-count Count of the final item kept apart when listing runner names with a closing and. */
+/** @hime5 fu4.action-runs.last-count */
 const LAST = 1;
 
-/** @hime5 fu4.action-runs.no-steps Step count at or below which a composite action has no steps. */
+/** @hime5 fu4.action-runs.no-steps */
 const NONE = 0;
 
 const listed = (rest: readonly string[], last: string): string => {
@@ -220,7 +220,7 @@ const checkUnknownRunner = (local: Local, using: string): void => {
   }
 };
 
-/** @hime5 fu4.action-runs.runners Check to run for each runner name in runs.using. */
+/** @hime5 fu4.action-runs.runners */
 const RUNNERS: Readonly<Record<string, (local: Local) => void>> = {
   ...Rec.fromIterableWith(RUNTIMES, (runtime) => [runtime, checkJavaScript]),
   docker: checkDocker,

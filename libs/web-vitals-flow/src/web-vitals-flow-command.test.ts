@@ -19,25 +19,25 @@ import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.services Node platform runtime the command tests run their effects in, disposed after the tests. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.http-not-found Status the test site answers for a path it has no page for. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.http-not-found */
 const HTTP_NOT_FOUND = 404;
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.refused-exit-code Exit code the command returns when a measurement fails its gate. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.refused-exit-code */
 const REFUSED_EXIT_CODE = 1;
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.exit-codes Exit code expected for each OpenTelemetry span status the command reports. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.exit-codes */
 const EXIT_CODES: Readonly<Record<string, number>> = {
   STATUS_CODE_UNSET: 0,
   STATUS_CODE_OK: 0,
   STATUS_CODE_ERROR: 1,
 };
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.pages HTML of the test site by path: a home page with a visible link, a folded link and a hidden link, and the page the visible link leads to. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.pages */
 const PAGES: Readonly<Record<string, string>> = {
   "/": pipe(
     [
@@ -52,7 +52,7 @@ const PAGES: Readonly<Record<string, string>> = {
   "/next": '<!doctype html><html lang="en"><title>next</title><h1>Next</h1></html>',
 };
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.page Request handler of the test site that answers each known path with its HTML and anything else with a not found status. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.page */
 const page = HttpServerRequest.HttpServerRequest.pipe(
   Effect.map((request) =>
     Option.match(Option.fromNullishOr(PAGES[request.url]), {
@@ -62,7 +62,7 @@ const page = HttpServerRequest.HttpServerRequest.pipe(
   ),
 );
 
-/** @hime5 web-vitals-flow.test.web-vitals-flow-command.serve-site Starts the test site on a local server and yields the origin it listens on. */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.serve-site */
 const serveSite = Layer.build(layerTest).pipe(
   Effect.orDie,
   Effect.map(Context.get(HttpServer.HttpServer)),

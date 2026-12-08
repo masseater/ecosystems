@@ -19,7 +19,7 @@ import {
 } from "./decode.ts";
 import type { Decoder, Fields } from "./decode.ts";
 
-/** @hime5 fu4.dependabot-decode.package-ecosystems Package ecosystems Dependabot accepts in package-ecosystem. */
+/** @hime5 fu4.dependabot-decode.package-ecosystems */
 const ECOSYSTEMS = [
   "apm",
   "bazel",
@@ -57,7 +57,7 @@ const ECOSYSTEMS = [
   "vcpkg",
 ] as const;
 
-/** @hime5 fu4.dependabot-decode.schedule-intervals Schedule intervals Dependabot accepts for checking updates. */
+/** @hime5 fu4.dependabot-decode.schedule-intervals */
 const INTERVALS = [
   "daily",
   "weekly",
@@ -68,7 +68,7 @@ const INTERVALS = [
   "cron",
 ] as const;
 
-/** @hime5 fu4.dependabot-decode.schedule-days Weekdays a weekly Dependabot schedule may run on. */
+/** @hime5 fu4.dependabot-decode.schedule-days */
 const DAYS = [
   "monday",
   "tuesday",
@@ -79,16 +79,16 @@ const DAYS = [
   "sunday",
 ] as const;
 
-/** @hime5 fu4.dependabot-decode.dependency-types Kinds of dependency that allow rules and groups can select. */
+/** @hime5 fu4.dependabot-decode.dependency-types */
 const DEPENDENCY_TYPES = ["direct", "indirect", "all", "production", "development"] as const;
 
-/** @hime5 fu4.dependabot-decode.minimum-count Smallest value a count in a Dependabot config may take. */
+/** @hime5 fu4.dependabot-decode.minimum-count */
 const MINIMUM = 0;
 
-/** @hime5 fu4.dependabot-decode.default-open-pull-requests-limit Default open pull request limit used when the config sets none. */
+/** @hime5 fu4.dependabot-decode.default-open-pull-requests-limit */
 const NO_LIMIT = 0;
 
-/** @hime5 fu4.dependabot-decode.digits Pattern of a version given as text that still counts as a whole number. */
+/** @hime5 fu4.dependabot-decode.digits */
 const DIGITS = /^\d+$/u;
 
 const noStrings = (): readonly string[] => [];

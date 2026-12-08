@@ -22,10 +22,10 @@ export interface MappingInput {
   readonly caseSensitive: boolean;
 }
 
-/** @hime5 fu4.mapping.merge-key YAML merge key, which GitHub Actions rejects and the parser reports. */
+/** @hime5 fu4.mapping.merge-key */
 const MERGE_KEY = "<<";
 
-/** @hime5 fu4.mapping.empty Entry count of a mapping with no keys, which a non-emptyable section reports. */
+/** @hime5 fu4.mapping.empty */
 const EMPTY = 0;
 
 const emptyMessage = (place: string): string =>

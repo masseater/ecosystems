@@ -30,7 +30,7 @@ export interface Endpoint {
   readonly response: DescMessage;
 }
 
-/** @hime5 workers-otel.protocol.endpoints The traces, metrics and logs exports the local OTLP receiver serves, with the standard collector paths and message schemas of each. */
+/** @hime5 workers-otel.protocol.endpoints */
 export const ENDPOINTS: readonly Endpoint[] = [
   {
     key: "traces",
@@ -114,7 +114,7 @@ export type Store = (
   endpoint: Endpoint,
 ) => (message: Message) => Effect.Effect<void, MalformedExport | ForwardFailed>;
 
-/** @hime5 workers-otel.protocol.loopback Local IPv4 address the receiver listens on and advertises in its origin. */
+/** @hime5 workers-otel.protocol.loopback */
 export const LOOPBACK = "127.0.0.1";
 
 export const originOf = (address: object): string =>

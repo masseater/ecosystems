@@ -22,13 +22,13 @@ export type Target = Readonly<{
   roots: () => readonly Root[];
 }>;
 
-/** @hime5 node-repo.csharp-types.json-schema-dialect JSON Schema draft the combined document declares for quicktype. */
+/** @hime5 node-repo.csharp-types.json-schema-dialect */
 const JSON_SCHEMA_DIALECT = "https://json-schema.org/draft/2020-12/schema";
 
-/** @hime5 node-repo.csharp-types.root Title of the wrapper object that holds every top-level schema as a property. */
+/** @hime5 node-repo.csharp-types.root */
 const ROOT = "ProtocolRoots";
 
-/** @hime5 node-repo.csharp-types.definition-prefix JSON pointer prefix of references into the shared definitions. */
+/** @hime5 node-repo.csharp-types.definition-prefix */
 const DEFINITION_PREFIX = "#/$defs/";
 
 const ObjectSchema = Schema.Union([

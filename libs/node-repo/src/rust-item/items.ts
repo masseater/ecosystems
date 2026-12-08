@@ -13,7 +13,7 @@ type Built = Effect.Effect<Item, UnsupportedSchema>;
 
 type Entry = readonly [string, SchemaRepresentation.Representation];
 
-/** @hime5 node-repo.items.min-variants Fewest union members worth turning into an internally tagged Rust enum. */
+/** @hime5 node-repo.items.min-variants */
 const MIN_VARIANTS = 2;
 
 const resolve =

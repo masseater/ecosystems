@@ -27,46 +27,46 @@ export interface Tokenizer {
   readonly tokenizeForSentence: (text: string) => readonly Morpheme[];
 }
 
-/** @hime5 textlint-rule-preset-ja.tokenize.none Stands for a detail the dictionary does not give. */
+/** @hime5 textlint-rule-preset-ja.tokenize.none */
 const NONE = "*";
 
-/** @hime5 textlint-rule-preset-ja.tokenize.pos Position of the part of speech among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.pos */
 const POS = 0;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.detail-1 Position of the first part of speech subtype among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.detail-1 */
 const DETAIL_1 = 1;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.detail-2 Position of the second part of speech subtype among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.detail-2 */
 const DETAIL_2 = 2;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.detail-3 Position of the third part of speech subtype among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.detail-3 */
 const DETAIL_3 = 3;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.conjugated-type Position of the conjugation type among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.conjugated-type */
 const CONJUGATED_TYPE = 4;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.conjugated-form Position of the conjugation form among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.conjugated-form */
 const CONJUGATED_FORM = 5;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.basic-form Position of the dictionary form among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.basic-form */
 const BASIC_FORM = 6;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.reading Position of the reading among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.reading */
 const READING = 7;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.pronunciation Position of the pronunciation among a word's details. */
+/** @hime5 textlint-rule-preset-ja.tokenize.pronunciation */
 const PRONUNCIATION = 8;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.first-position Words are numbered from one, as kuromojin numbers them. */
+/** @hime5 textlint-rule-preset-ja.tokenize.first-position */
 const FIRST_POSITION = 1;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.cache-size Most texts whose words are remembered before the memory is cleared. */
+/** @hime5 textlint-rule-preset-ja.tokenize.cache-size */
 const CACHE_SIZE = 10_000;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.encoder Turns text into UTF-8 bytes, the offsets Lindera reports in. */
+/** @hime5 textlint-rule-preset-ja.tokenize.encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 textlint-rule-preset-ja.tokenize.decoder Turns UTF-8 bytes back into text. */
+/** @hime5 textlint-rule-preset-ja.tokenize.decoder */
 const decoder = new TextDecoder();
 
 const field = (details: readonly string[], index: number): string =>
@@ -126,10 +126,10 @@ const morphemesIn = (text: string, tokens: readonly Token[]): readonly Morpheme[
   return morphemes;
 };
 
-/** @hime5 textlint-rule-preset-ja.tokenize.platform Runs the dictionary download with an HTTP client and Node services. */
+/** @hime5 textlint-rule-preset-ja.tokenize.platform */
 const platform = ManagedRuntime.make(Layer.mergeAll(FetchHttpClient.layer, nodeServices));
 
-/** @hime5 textlint-rule-preset-ja.tokenize.lindera Lindera tokenizer built once with the downloaded dictionary. */
+/** @hime5 textlint-rule-preset-ja.tokenize.lindera */
 const lindera = Effect.cached(
   dictionaryPath().pipe(
     Effect.map((path) =>
@@ -138,7 +138,7 @@ const lindera = Effect.cached(
   ),
 ).pipe(Effect.runSync);
 
-/** @hime5 textlint-rule-preset-ja.tokenize.cache Words of recently tokenized texts, since rules tokenize the same sentence many times. */
+/** @hime5 textlint-rule-preset-ja.tokenize.cache */
 const cache = new Map<string, readonly Morpheme[]>();
 
 const remember = (text: string, morphemes: readonly Morpheme[]): readonly Morpheme[] => {
@@ -158,7 +158,7 @@ const tokenizerOf = (split: (text: string) => readonly Token[]): Tokenizer => {
   return { tokenize, tokenizeForSentence: tokenize };
 };
 
-/** @hime5 textlint-rule-preset-ja.tokenize.loaded The tokenizer, built once from Lindera. */
+/** @hime5 textlint-rule-preset-ja.tokenize.loaded */
 const loaded = lindera.pipe(Effect.map((built) => tokenizerOf((text) => built.tokenize(text))));
 
 export const getTokenizer = (): Promise<Tokenizer> => platform.runPromise(loaded);

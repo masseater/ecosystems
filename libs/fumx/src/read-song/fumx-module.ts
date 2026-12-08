@@ -25,7 +25,7 @@ export interface FumxServices {
   readonly fumx: LangiumCoreServices;
 }
 
-/** @hime5 fumx.fumx-module.language-module Hand-written Langium overrides for fumx, so imported songs resolve references through the custom scope provider. */
+/** @hime5 fumx.fumx-module.language-module */
 export const FumxModule: Module<LangiumCoreServices, PartialLangiumCoreServices> = {
   references: { ScopeProvider: scopeProviderOf },
 };

@@ -2,7 +2,7 @@ import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
-/** @hime5 react-ui.vite-config.dom-tests Test file that needs a browser-like DOM, so it runs in the happy-dom project and is left out of the Node project. */
+/** @hime5 react-ui.vite-config.dom-tests */
 const DOM_TESTS = "src/backdrop-palette.test.ts";
 
 export default defineConfig({
