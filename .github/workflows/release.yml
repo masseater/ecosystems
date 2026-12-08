@@ -21,10 +21,12 @@ jobs:
     permissions:
       actions: write
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: $/.github/shared-actions/setup
         with:
           save: "false"
@@ -38,6 +40,12 @@ jobs:
       - run: vp exec msch publish dispatch main
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: $/.github/shared-actions/credentials
+        with:
+          only: github
+      - run: vp exec msch publish propose main
+        env:
+          GH_TOKEN: ${{ env.GITHUB_APP_TOKEN }}
 
   finished:
     needs: [dispatch]
