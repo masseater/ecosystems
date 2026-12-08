@@ -1,3 +1,4 @@
+import { isPublished } from "@r_masseater/y8/rules";
 import type { RuleContext } from "@r_masseater/y8/rules";
 import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
@@ -81,21 +82,21 @@ export const checkFrontmatter = (context: RuleContext, directory: string): reado
  * @hime5 mdlct.check-frontmatter.use-case-allowed
  */
 const USE_CASE_ALLOWED =
-  "The frontmatter of a use case holds description, and metadata.keywords when the use case has search words.";
+  "The frontmatter of a use case, and of a reference in a package that is not published, holds description, and metadata.keywords when the document has search words.";
 
 /**
- * Message for a use case that does not open with frontmatter.
+ * Message for a use case, or a reference of an unpublished package, that does not open with frontmatter.
  * @hime5 mdlct.check-frontmatter.no-use-case-frontmatter
  */
 const NO_USE_CASE_FRONTMATTER =
-  "A use case must start with frontmatter, valid YAML that holds description.";
+  "A use case, and a reference in a package that is not published, must start with frontmatter, valid YAML that holds description.";
 
 /**
- * Message for a reference file that has frontmatter, which TanStack Intent forbids.
+ * Message for a reference file of a published package that has frontmatter, which TanStack Intent forbids.
  * @hime5 mdlct.check-frontmatter.reference-frontmatter
  */
 const REFERENCE_FRONTMATTER =
-  "A file under references/ is plain Markdown without frontmatter, as TanStack Intent requires.";
+  "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
 
 /**
  * Path of a file under a skill's references folder.
@@ -137,15 +138,20 @@ const checkReference = (context: RuleContext): readonly Finding[] =>
     ],
   });
 
+/** Tells whether a file is a reference of a skill in a package published to npm, where TanStack Intent forbids frontmatter. */
+const isPublishedReference = (context: RuleContext): boolean =>
+  REFERENCE.test(context.filename) &&
+  pipe(
+    Option.fromNullishOr(context.manifestOf(context.filename)),
+    Option.exists((manifest) => isPublished(manifest.data)),
+  );
+
 /**
  * Findings about the frontmatter of a skill's use case or reference document, chosen by its path.
  * @internal
  */
 export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
-  Option.match(
-    Option.liftPredicate(context.filename, (file) => REFERENCE.test(file)),
-    {
-      onNone: () => checkUseCase(context),
-      onSome: () => checkReference(context),
-    },
-  );
+  Option.match(Option.liftPredicate(context, isPublishedReference), {
+    onNone: () => checkUseCase(context),
+    onSome: () => checkReference(context),
+  });

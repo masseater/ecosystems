@@ -2,8 +2,9 @@ import { Array as Arr, Match, Option, pipe } from "effect";
 
 import type { Binary } from "#generated/langium/ast.ts";
 
+import { MEASURE, MEASURES } from "./measures.ts";
 import type { From } from "./problem.ts";
-import { MEASURE, MEASURES, fits, scalar } from "./types.ts";
+import { fits, scalar } from "./types.ts";
 import type { Scalar, Type } from "./types.ts";
 import { boolValue, numberValue, sameValue } from "./values.ts";
 import type { Value } from "./values.ts";

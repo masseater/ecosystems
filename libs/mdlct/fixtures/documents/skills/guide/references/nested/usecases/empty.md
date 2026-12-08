@@ -1,3 +1,7 @@
+---
+description: Read when a fixture needs a nested document with an empty prerequisites section.
+---
+
 # empty
 
 ## 前提

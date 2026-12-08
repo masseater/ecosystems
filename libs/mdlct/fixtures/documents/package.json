@@ -1,1 +1,1 @@
-{ "name": "pkg-f" }
+{ "name": "pkg-f", "private": true }

@@ -5,7 +5,7 @@ import { afterAll, expect, test } from "vite-plus/test";
 
 import type { Diagnostic } from "#/config/index.ts";
 import type { Fu4Error } from "#/errors.ts";
-import { PERSONA } from "#/presets/audit-workflows/finding-model.ts";
+import { PERSONA } from "#/presets/audit-workflows/index.ts";
 
 import {
   ADVISORY,

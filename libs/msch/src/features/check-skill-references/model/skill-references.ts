@@ -9,6 +9,8 @@ import { INDEX_SKILL } from "#/shared/lib/index-skill.ts";
 import { namesSkill, pluginsIn } from "#/shared/workspace/index.ts";
 import type { PluginSkill } from "#/shared/workspace/index.ts";
 
+import { skillLinkProblems } from "./skill-links.ts";
+
 /**
  * Rule reporting broken or misplaced references between skills.
  * @hime5 msch.skill-references.rule
@@ -267,6 +269,7 @@ export const checkSkillReferences = Effect.fn("checkSkillReferences")(
       onNone: () => Effect.succeed<readonly Problem[]>([]),
       onSome: (found) => referencesFrom(found, skills),
     });
-    return [...owners, ...hubbed];
+    const linked = yield* skillLinkProblems(skills);
+    return [...owners, ...hubbed, ...linked];
   },
 );

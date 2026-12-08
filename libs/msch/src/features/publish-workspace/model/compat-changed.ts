@@ -6,11 +6,10 @@ import { checkCompatPacking } from "./compat.ts";
 import { graphTasks, workspacesOf } from "./plan.ts";
 
 /**
- * Reason printed when the compat check is skipped in CI, where dedicated jobs already cover every
- * package.
+ * Reason printed when the compat check is skipped in CI, where the compat jobs cover the packages a push changed.
  * @hime5 msch.compat-changed.local-only
  */
-const LOCAL_ONLY = "the compat jobs of the verify workflow run it for every package in CI";
+const LOCAL_ONLY = "the compat jobs of the verify workflow run it for the packages a push changed";
 
 /**
  * Argument count at which the workspace selection is applied directly instead of curried.

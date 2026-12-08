@@ -62,7 +62,7 @@ const acceptsSetsDerivedFromTheOwner = Effect.gen(function* acceptsSetsDerivedFr
         'export type Published = Exclude<OrderStatus, "draft">;',
         'export type Early = Extract<OrderStatus, "draft" | "published">;',
         "export const copy = [...ORDER_STATUSES] as const;",
-        "export type Phase = OrderStatus | `${OrderStatus}:done`;",
+        `export type Phase = OrderStatus | \`\${OrderStatus}:done\`;`,
         "",
       ],
       Arr.join("\n"),

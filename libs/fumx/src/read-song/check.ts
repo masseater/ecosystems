@@ -17,11 +17,12 @@ import type {
 
 import { mismatchOf, returnTypeOf } from "./check-context.ts";
 import type { Context, Expected } from "./check-context.ts";
+import { MEASURES } from "./measures.ts";
 import { elementOf, ruleOf } from "./operators.ts";
 import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 import { statementProblemsOf } from "./statement-check.ts";
-import { MEASURES, UNKNOWN, listOf, scalar, typeName, typeOfRef, typeOfValue } from "./types.ts";
+import { UNKNOWN, listOf, scalar, typeName, typeOfRef, typeOfValue } from "./types.ts";
 import type { Type } from "./types.ts";
 import { literalValue } from "./values.ts";
 

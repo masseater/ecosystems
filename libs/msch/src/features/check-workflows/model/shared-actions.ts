@@ -6,7 +6,7 @@ import { SELF_REPOSITORY } from "#/shared/config/index.ts";
  * Commit of the ecosystems repository that shared actions and workflows are pinned to.
  * @hime5 msch.shared-actions.ref
  */
-export const ACTIONS_REF = "090acd3382c2f18db79072bec0889369305fecc5";
+export const ACTIONS_REF = "aa2ce3cb6cd98b40a55964761d5648caa7380d13";
 
 /**
  * Path in the ecosystems repository under which shared actions and reusable workflows live.

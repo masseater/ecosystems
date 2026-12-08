@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 
 import { Attributes, Resource, Scope, UnixNano, flatten, scopeNameOf, serviceOf } from "#/otlp.ts";
-import { METRIC_TYPE } from "#/telemetry/otlp-schema.ts";
-import type { METRIC_TYPES } from "#/telemetry/otlp-schema.ts";
+import { METRIC_TYPE } from "#/telemetry/index.ts";
+import type { METRIC_TYPES } from "#/telemetry/index.ts";
 
 /** 64-bit integer as OTLP JSON sends it, either as a decimal string or as a number. */
 const Int64 = Schema.Union([Schema.String, Schema.Finite]);

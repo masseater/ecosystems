@@ -5,8 +5,8 @@ import { fractionOf, ticksOf } from "#/ticks.ts";
 import { decibelsOf, hertzOf, millisecondsOf, percentOf, pitchOf, semitonesOf } from "#/units.ts";
 import type { Literal } from "#generated/langium/ast.ts";
 
+import type { MEASURES } from "./measures.ts";
 import type { From } from "./problem.ts";
-import type { MEASURES } from "./types.ts";
 
 /**
  * Cent offset of a pitch that sits exactly on a semitone.

@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/mdlct",
-  "version": "0.10.3",
+  "version": "0.11.0",
   "description": "Agent skill and AGENTS.md rules for y8: the mdlct dialect (frontmatter with only name and description, skill references written as <skill:package#skill>, fixed section headings, links pinned to a commit or an archived copy) and the shape of SKILL.md and AGENTS.md, plus commands that archive links and write TanStack Intent frontmatter.",
   "keywords": [
     "agent-skills",

@@ -134,6 +134,43 @@ const flagsOwnerEntryThatIsAProcedure = Effect.gen(function* flagsOwnerEntryThat
   ]);
 });
 
+/**
+ * Links into another skill's use case or SKILL.md are reported in the document that writes them.
+ * @hime5 msch.test.skill-references.flags-a-link-into-another-skill
+ */
+const flagsALinkIntoAnotherSkill = Effect.gen(function* flagsALinkIntoAnotherSkill() {
+  const found = yield* findingsFor({
+    "plugins/sample/skills/alpha-check/usecases/run.md":
+      "Read [beta](../../beta-check/usecases/run.md).\n",
+    "plugins/sample/skills/sample/usecases/route.md":
+      "Read [alpha](../../alpha-check/SKILL.md#top).\n",
+  });
+
+  expect(found).toStrictEqual([
+    "plugins/sample/skills/alpha-check/usecases/run.md",
+    "plugins/sample/skills/sample/usecases/route.md",
+  ]);
+});
+
+/**
+ * Links to the skill's own files, to URLs and outside every skill are not reported.
+ * @hime5 msch.test.skill-references.passes-links-that-stay-inside
+ */
+const passesLinksThatStayInside = Effect.gen(function* passesLinksThatStayInside() {
+  const found = yield* findingsFor({
+    "plugins/sample/skills/alpha-check/usecases/run.md": Arr.join(
+      [
+        "Read [own](../references/own.md), [site](https://example.com/a.md),",
+        "[source](github:owner/repo/file.ts) and [plugin](../../../README.md).",
+        "",
+      ],
+      "\n",
+    ),
+  });
+
+  expect(found).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("skills name each other only through the hub", (it) => {
   it.effect("passes the base layout", () => passesTheBaseLayout);
 
@@ -147,4 +184,8 @@ layer(fixtureLayer)("skills name each other only through the hub", (it) => {
   );
 
   it.effect("flags an owner entry that is a procedure", () => flagsOwnerEntryThatIsAProcedure);
+
+  it.effect("flags a link into another skill", () => flagsALinkIntoAnotherSkill);
+
+  it.effect("passes links that stay inside the skill", () => passesLinksThatStayInside);
 });

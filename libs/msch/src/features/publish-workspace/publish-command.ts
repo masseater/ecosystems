@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { Argument, Command } from "effect/cli";
+import { Argument, Command, Flag } from "effect/cli";
 
 import { checkChangedCompat } from "./model/compat-changed.ts";
 import { writeCompatPlan } from "./model/compat-plan.ts";
@@ -53,9 +53,18 @@ const compat = Command.make("compat", { directory }, (input) => checkCompat(inpu
  * Subcommand that lists the workspaces whose compatibility CI must check.
  * @hime5 msch.publish-command.compat-plan
  */
-const compatPlan = Command.make("compat-plan", {}, () => writeCompatPlan()).pipe(
-  Command.withDescription("Lists the workspaces whose compatibility is checked"),
-);
+const compatPlan = Command.make(
+  "compat-plan",
+  {
+    since: Flag.String("since").pipe(
+      Flag.withDescription(
+        "Lists only the workspaces that changed since this commit, or every one when the root dependencies changed or the commit is unknown",
+      ),
+      Flag.optional,
+    ),
+  },
+  (input) => writeCompatPlan(input.since),
+).pipe(Command.withDescription("Lists the workspaces whose compatibility is checked"));
 
 /**
  * Subcommand that runs the compatibility check only on the workspaces a change touched.

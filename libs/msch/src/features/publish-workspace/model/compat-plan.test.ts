@@ -1,9 +1,9 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import { Effect, FileSystem, Path } from "effect";
-import { expect } from "vite-plus/test";
+import { expect, test } from "vite-plus/test";
 
-import { isChecked } from "./compat-plan.ts";
+import { isChecked, touchedBy } from "./compat-plan.ts";
 
 /** Creates a temporary workspace directory holding the given package manifest. */
 const workspaceWith = Effect.fn("workspaceWith")(function* workspaceWith(manifest: string) {
@@ -23,4 +23,42 @@ layer(nodeServicesLayer)("isChecked", (it) => {
       expect(checked).toBe(false);
     }).pipe(Effect.scoped),
   );
+});
+
+/**
+ * Three workspaces where msch depends on node-repo and msch-extra stands alone.
+ * @hime5 msch.test.compat-plan.reaches
+ */
+const REACHES = [
+  { workspace: "libs/msch", closure: ["libs/msch", "libs/node-repo"] },
+  { workspace: "libs/msch-extra", closure: ["libs/msch-extra"] },
+  { workspace: "libs/node-repo", closure: ["libs/node-repo"] },
+];
+
+/**
+ * Every workspace of the reach fixture.
+ * @hime5 msch.test.compat-plan.all
+ */
+const ALL = ["libs/msch", "libs/msch-extra", "libs/node-repo"];
+
+test("lists only the workspaces that hold a changed file", () => {
+  expect(
+    touchedBy(REACHES, ["libs/msch/src/cli.ts", ".github/workflows/verify.yml"]),
+  ).toStrictEqual(["libs/msch"]);
+});
+
+test("lists the workspaces that depend on a changed workspace", () => {
+  expect(touchedBy(REACHES, ["libs/node-repo/src/process.ts"])).toStrictEqual([
+    "libs/msch",
+    "libs/node-repo",
+  ]);
+});
+
+test("lists every workspace when a root dependency or config file changed", () => {
+  expect(touchedBy(REACHES, ["pnpm-lock.yaml"])).toStrictEqual(ALL);
+  expect(touchedBy(REACHES, ["vite.config.ts"])).toStrictEqual(ALL);
+});
+
+test("lists nothing when only files outside the workspaces changed", () => {
+  expect(touchedBy(REACHES, ["AGENTS.md", "docs/a.md"])).toStrictEqual([]);
 });

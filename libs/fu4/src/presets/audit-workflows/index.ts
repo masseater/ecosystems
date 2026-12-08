@@ -50,4 +50,5 @@ export const ZIZMOR_CONCERNS: Readonly<Record<Concern, readonly string[]>> = pip
 );
 
 export type { Concern } from "./concerns/index.ts";
+export { PERSONA } from "./finding-model.ts";
 export type { Confidence, Persona, Severity } from "./finding-model.ts";

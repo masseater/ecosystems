@@ -40,6 +40,7 @@ const DOCUMENTS: RuleSet = {
     "document-frontmatter",
     "heading-form",
     "empty-prerequisites",
+    "unreachable-document",
   ]),
 };
 
@@ -49,7 +50,7 @@ const DOCUMENTS: RuleSet = {
  */
 const SKILL: RuleSet = {
   plugin: DIALECT.plugin,
-  rules: Struct.omit(DIALECT_RULES, ["document-frontmatter"]),
+  rules: Struct.omit(DIALECT_RULES, ["document-frontmatter", "unreachable-document"]),
 };
 
 /**

@@ -97,4 +97,8 @@ layer(nodeServices)("the mdlct dialect", (it) => {
   it.effect("reports the frontmatter and sections of the documents a skill bundles", () =>
     reportsExpected("documents"),
   );
+
+  it.effect("keeps the references of a published package free of frontmatter", () =>
+    reportsExpected("published"),
+  );
 });
