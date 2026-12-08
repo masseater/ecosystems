@@ -157,6 +157,8 @@ const liveCheck = (semconv: ResolvedSemconv): ChildProcess.Command =>
     "otlp",
     "--otlp-grpc-port",
     "0",
+    "--otlp-http-port",
+    "0",
     "--admin-port",
     "0",
     "--format",
