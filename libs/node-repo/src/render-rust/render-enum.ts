@@ -4,6 +4,7 @@ import { distinct, variantIdentifier, variantRule } from "#/rust-item/index.ts";
 import type { Renamed, Enumeration } from "#/rust-item/index.ts";
 import { attribute, docLines, escape } from "#/rust-text.ts";
 
+/** @hime5 node-repo.render-enum.variant-naming */
 export interface VariantNaming {
   readonly renameAll: readonly string[];
   readonly perVariant: (value: string) => readonly string[];

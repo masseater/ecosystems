@@ -19,6 +19,7 @@ import type {
 import type { RepoModel } from "./pre-commit-model.ts";
 import type { StepView } from "./step.ts";
 
+/** @hime5 fu4.audit.audit-context */
 export interface AuditContext {
   readonly config: Config;
   readonly project: Project;
@@ -26,16 +27,20 @@ export interface AuditContext {
   readonly github: Option.Option<GitHubClient>;
 }
 
+/** @hime5 fu4.audit.drafts */
 export type Drafts = readonly FindingDraft[];
 
+/** @hime5 fu4.audit.produced */
 export type Produced = Drafts | Effect.Effect<Drafts>;
 
+/** @hime5 fu4.audit.repo-view */
 export interface RepoView {
   readonly index: number;
   readonly model: RepoModel;
   readonly input: PreCommitConfigInput;
 }
 
+/** @hime5 fu4.audit.audit */
 export interface Audit {
   readonly ident: string;
   readonly desc: string;

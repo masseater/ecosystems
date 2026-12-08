@@ -4,10 +4,12 @@ import { parseWorkflow } from "#/presets/workflow/parse.ts";
 
 import type { Workflow } from "./job-types.ts";
 
+/** @hime5 fu4.parsed.problem */
 export interface Problem extends Position {
   readonly message: string;
 }
 
+/** @hime5 fu4.parsed.parsed-workflow */
 export interface ParsedWorkflow {
   readonly workflow?: Workflow;
   readonly errors: readonly Problem[];

@@ -25,6 +25,7 @@ const PARALLEL = 16;
 /** @hime5 fumx.corpus.bach-source */
 export const BACH_SOURCE = `https://github.com/craigsapp/bach-370-chorales/tree/${BACH_COMMIT}`;
 
+/** @hime5 fumx.corpus.score */
 export interface Score {
   readonly name: string;
   readonly kern: string;

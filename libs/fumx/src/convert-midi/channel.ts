@@ -42,12 +42,14 @@ const PITCH_BEND_RPN = 0;
 /** @hime5 fumx.channel.unset */
 const UNSET = 127;
 
+/** @hime5 fumx.channel.edge */
 interface Edge {
   readonly tick: number;
   readonly on: boolean;
   readonly velocity: number;
 }
 
+/** @hime5 fumx.channel.pitch-edge */
 type PitchEdge = readonly [number, Edge];
 
 const edgeOf: From<PlacedEvent, Option.Option<PitchEdge>> = ({ tick, event }) =>
@@ -61,6 +63,7 @@ const edgeOf: From<PlacedEvent, Option.Option<PitchEdge>> = ({ tick, event }) =>
     Match.orElse(() => Option.none<PitchEdge>()),
   );
 
+/** @hime5 fumx.channel.pairing */
 interface Pairing {
   readonly open: readonly Edge[];
   readonly notes: readonly TimelineNote[];
@@ -139,6 +142,7 @@ const notesOf =
     return sortedNotes(notes);
   };
 
+/** @hime5 fumx.channel.rpn */
 interface Rpn {
   readonly msb: number;
   readonly lsb: number;
@@ -152,6 +156,7 @@ const START_RPN: Rpn = { msb: UNSET, lsb: UNSET, semitones: DEFAULT_BEND_RANGE, 
 const isBendRange: From<Rpn, boolean> = (rpn) =>
   rpn.msb === PITCH_BEND_RPN && rpn.lsb === PITCH_BEND_RPN;
 
+/** @hime5 fumx.channel.controller-event */
 type ControllerEvent = Extract<ChannelEvent, { readonly type: "controller" }>;
 
 const rpnAfter =
@@ -232,6 +237,7 @@ const controlsOf: From<readonly PlacedEvent[], readonly TimelineControl[]> = (ev
     Arr.getSomes,
   );
 
+/** @hime5 fumx.channel.channel-read */
 export interface ChannelRead {
   readonly channel: number;
   readonly notes: readonly TimelineNote[];

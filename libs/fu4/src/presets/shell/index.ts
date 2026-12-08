@@ -31,6 +31,7 @@ export const parseableScript = (script: string): string =>
 export type { Finding } from "./finding.ts";
 export { messageOf } from "./finding.ts";
 
+/** @hime5 fu4.shell.check */
 type Check = (state: State) => (node: SyntaxNode) => void;
 
 /** @hime5 fu4.shell.checks */

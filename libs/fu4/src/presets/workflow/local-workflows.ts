@@ -9,6 +9,7 @@ import type { ReusableMetadata } from "#/presets/workflow/reusable-model.ts";
 import { containsExpression } from "./expression-text.ts";
 import { reusableOf } from "./reusable.ts";
 
+/** @hime5 fu4.local-workflows.found */
 export type Found = Result.Result<ReusableMetadata, string>;
 
 /** @hime5 fu4.local-workflows.reusables */

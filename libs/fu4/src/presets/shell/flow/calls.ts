@@ -9,6 +9,7 @@ import type { Analysis, Execute } from "./analysis.ts";
 import { STATUS, functionKey, joinAll, scopeOf, setAll, setStatus, statusOf } from "./scope.ts";
 import type { Change, Scope, Status } from "./scope.ts";
 
+/** @hime5 fu4.shell-flow-calls.callee */
 interface Callee {
   readonly name: string;
   readonly body: SyntaxNode;

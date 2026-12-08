@@ -30,6 +30,7 @@ import { subfeatureOf } from "#/presets/subfeature/index.ts";
 /** @hime5 fu4.obfuscation.meta */
 const meta = { ident: "obfuscation", desc: "obfuscated usage of GitHub Actions features" } as const;
 
+/** @hime5 fu4.obfuscation.annotation */
 type Annotation = readonly [string, Origin, Persona];
 
 /** @hime5 fu4.obfuscation.template-open */

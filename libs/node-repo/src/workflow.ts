@@ -10,7 +10,7 @@ import {
 } from "effect";
 import type { PlatformError } from "effect";
 
-/** @internal */
+/** @hime5 node-repo.workflow.appended @internal */
 export type Appended = Effect.Effect<
   void,
   Config.ConfigError | PlatformError.PlatformError,

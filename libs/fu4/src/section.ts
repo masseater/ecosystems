@@ -4,6 +4,7 @@ import type { PathspecRequest } from "@r_masseater/lint-host";
 import type { Fu4Config } from "#/config/index.ts";
 import { flattenConfig } from "#/rule/index.ts";
 
+/** @hime5 fu4.section.pathspec-input */
 export type PathspecInput = PathspecRequest<Fu4Config>;
 
 export const fu4Section = sectionOf<Fu4Config>({

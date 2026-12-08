@@ -9,6 +9,7 @@ import { parseString } from "./scalar.ts";
 import { parseStringSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
+/** @hime5 fu4.job-fields.job-state */
 export interface JobState {
   readonly job: Job;
   readonly call: WorkflowCall;

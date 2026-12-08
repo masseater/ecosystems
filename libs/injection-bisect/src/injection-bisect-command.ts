@@ -33,6 +33,7 @@ const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unkno
 /** @hime5 injection-bisect.injection-bisect-command.text-encoder */
 const encoder = new TextEncoder();
 
+/** @hime5 injection-bisect.injection-bisect-command.region */
 type Region = Extract<Detection, Readonly<{ regions: unknown }>>["regions"][number];
 
 const withTextOf =

@@ -25,14 +25,17 @@ import type { Definition } from "#/read-definitions/index.ts";
 
 import { batchesOf } from "./split.ts";
 
+/** @hime5 doc-migrate.batch-plan */
 export interface BatchPlan {
   readonly root: string;
   readonly out: string;
   readonly size: number;
 }
 
+/** @hime5 doc-migrate.reported */
 type Reported = readonly [Definition, readonly Need[]];
 
+/** @hime5 doc-migrate.file-items */
 interface FileItems {
   readonly items: readonly BatchItem[];
   readonly unplaced: number;

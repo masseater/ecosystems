@@ -1,5 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 
+/** @hime5 lint-host.diagnostic.reportable */
 export interface Reportable {
   readonly path: string;
   readonly line: number;
@@ -29,6 +30,7 @@ export const formatDiagnostic = (diagnostic: Reportable): string => {
   return `${diagnostic.path}:${String(diagnostic.line)}${column} ${diagnostic.severity} ${diagnostic.rule} ${diagnostic.message}${diagnosticDetail(diagnostic)}`;
 };
 
+/** @hime5 lint-host.diagnostic.not-utf8 */
 export interface NotUtf8 {
   readonly path: string;
   readonly line: number;

@@ -153,8 +153,10 @@ const mergeRuns = (plan: Plan, history: readonly HistoryEntry[]): readonly Histo
   );
 };
 
+/** @hime5 node-repo.fit-history-state.staged */
 type Staged = readonly [Fitting, boolean];
 
+/** @hime5 node-repo.fit-history-state.stage */
 type Stage = readonly [string, (fitting: Fitting) => Staged];
 
 const rebuilt = (plan: Plan, inputChars: number) => (): readonly [Fitting, boolean] => {

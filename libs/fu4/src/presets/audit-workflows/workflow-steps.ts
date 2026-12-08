@@ -110,6 +110,7 @@ const shellIn = (defaults: Option.Option<Defaults>): Option.Option<LoE<string>> 
     Option.flatMap((run) => run.shell),
   );
 
+/** @hime5 fu4.workflow-steps.located */
 type Located = readonly [string, SymbolicLocation];
 
 const declaredShell = (

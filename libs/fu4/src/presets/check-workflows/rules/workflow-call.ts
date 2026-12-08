@@ -45,6 +45,7 @@ const isRepoFormat = (uses: string): boolean => {
   return Str.isNonEmpty(rest);
 };
 
+/** @hime5 fu4.check-workflow-call.env */
 interface Env {
   readonly fail: Fail;
   readonly project: Project;

@@ -12,6 +12,7 @@ import type { ResolvedRule } from "./resolve.ts";
 import { suppressionsOf } from "./suppressions.ts";
 import type { Diagnostic, Report } from "./types.ts";
 
+/** @hime5 fumx.run.run-input */
 export interface RunInput {
   readonly path: string;
   readonly comments: readonly SourceComment[];

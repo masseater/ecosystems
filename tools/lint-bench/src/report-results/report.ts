@@ -13,8 +13,10 @@ import type { Family, Measurement } from "#/bench/index.ts";
 import { table } from "#/markdown.ts";
 import type { Cells } from "#/markdown.ts";
 
+/** @hime5 lint-bench.report.overlap */
 export type Overlap = Readonly<{ shared: number; onlyOwn: number; onlyThis: number }>;
 
+/** @hime5 lint-bench.report.row */
 export type Row = Omit<Measurement, "found"> & Readonly<{ overlap?: Overlap }>;
 
 /** @hime5 lint-bench.report.none */

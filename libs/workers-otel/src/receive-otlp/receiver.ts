@@ -10,6 +10,7 @@ import { serveHttp } from "./http.ts";
 import type { Store } from "./protocol.ts";
 import { encoded, normalized } from "./protocol.ts";
 
+/** @hime5 workers-otel.receiver.receiver */
 export interface Receiver {
   readonly address: ReceiverAddress;
   readonly requests: Effect.Effect<Requests>;

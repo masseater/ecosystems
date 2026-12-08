@@ -33,6 +33,7 @@ const SINKS: readonly (readonly [UsesPattern, readonly string[]])[] = pipe(
   Arr.map(sinkOf),
 );
 
+/** @hime5 fu4.template-injection-sinks.script */
 export interface Script {
   readonly text: string;
   readonly location: SymbolicLocation;

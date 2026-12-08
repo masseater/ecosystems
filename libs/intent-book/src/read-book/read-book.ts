@@ -31,6 +31,7 @@ export class BookReadError extends taggedError<BookReadError, { readonly brand: 
   },
 ) {}
 
+/** @hime5 intent-book.read-book.repository */
 type Repository = NonNullable<VersionedPackageJson["repository"]>;
 
 /** @hime5 intent-book.read-book.skills-directory */

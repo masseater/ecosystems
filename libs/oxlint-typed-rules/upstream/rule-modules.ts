@@ -1,9 +1,11 @@
 import { Option, String as Str } from "effect";
 
+/** @hime5 oxlint-typed-rules.rule-modules.resolution */
 export type Resolution =
   | { readonly type: "virtual"; readonly payload: string }
   | { readonly type: "file"; readonly path: string };
 
+/** @hime5 oxlint-typed-rules.rule-modules.upstream-modules */
 export interface UpstreamModules {
   readonly name: string;
   readonly resolve: (id: string, importer: string) => Option.Option<Resolution>;

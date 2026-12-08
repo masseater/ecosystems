@@ -18,8 +18,10 @@ import {
 } from "#/presets/yaml/index.ts";
 import type { Sink } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.reusable-sections.inputs */
 export type Inputs = Readonly<Record<string, CallInput>>;
 
+/** @hime5 fu4.reusable-sections.secrets */
 export type Secrets = Readonly<Record<string, CallSecret>>;
 
 /** @hime5 fu4.reusable-sections.input-kinds */
@@ -29,6 +31,7 @@ const KINDS: Readonly<Record<string, CallInputKind>> = {
   string: "string",
 };
 
+/** @hime5 fu4.reusable-sections.fields */
 interface Fields {
   readonly required: boolean;
   readonly defaulted: boolean;

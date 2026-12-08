@@ -11,6 +11,7 @@ import { referenceMain, skillMain } from "./pages.ts";
 import type { SkillPage } from "./pages.ts";
 import type { Current } from "./shell.ts";
 
+/** @hime5 intent-book.documents.book-context */
 export interface BookContext {
   readonly books: readonly Book[];
   readonly book: Book;
@@ -19,6 +20,7 @@ export interface BookContext {
   readonly resolveFrom: (document: string) => LinkResolver;
 }
 
+/** @hime5 intent-book.documents.document */
 export interface Document {
   readonly skill: Skill;
   readonly body: string;
@@ -32,6 +34,7 @@ export interface Document {
   readonly lead: string;
 }
 
+/** @hime5 intent-book.documents.reference */
 type Reference = Skill["references"][number];
 
 /** @hime5 intent-book.documents.markdown-suffix */

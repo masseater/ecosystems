@@ -132,8 +132,10 @@ const THIRTY_SECONDS = 8;
 
 type WithoutDelta<Event> = Event extends MidiEvent ? Omit<Event, "deltaTime"> : never;
 
+/** @hime5 fumx.test.midi-to-fumx.event-body */
 type EventBody = WithoutDelta<MidiEvent>;
 
+/** @hime5 fumx.test.midi-to-fumx.at */
 interface At {
   readonly at: number;
   readonly event: EventBody;
@@ -155,6 +157,7 @@ const relative: From<readonly At[], readonly MidiEvent[]> = (events) => {
   );
 };
 
+/** @hime5 fumx.test.midi-to-fumx.note-spec */
 interface NoteSpec {
   readonly channel: number;
   readonly at: number;
@@ -174,6 +177,7 @@ const note: From<NoteSpec, readonly At[]> = ({ channel, at, length, pitch, veloc
 
 const meta: From<readonly [number, EventBody], At> = ([at, event]) => ({ at, event });
 
+/** @hime5 fumx.test.midi-to-fumx.signature */
 interface Signature {
   readonly numerator: number;
   readonly denominator: number;

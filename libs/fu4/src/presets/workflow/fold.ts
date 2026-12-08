@@ -22,6 +22,7 @@ export const foldEntries = <State>(input: FoldInput<State>): State => {
   );
 };
 
+/** @hime5 fu4.fold.reject-input */
 export interface RejectInput {
   readonly sink: Sink;
   readonly section: string;

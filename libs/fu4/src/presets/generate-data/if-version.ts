@@ -2,9 +2,11 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { Parser } from "liquidjs";
 import type { Liquid, TagToken, Template } from "liquidjs";
 
+/** @hime5 fu4.if-version.registered */
 type Registered =
   Parameters<Liquid["registerTag"]> extends readonly [string, infer Tag] ? Tag : never;
 
+/** @hime5 fu4.if-version.tag-options */
 type TagOptions = Exclude<Registered, new (...args: never) => unknown>;
 
 /** @hime5 fu4.if-version.enterprise-versions */
@@ -13,6 +15,7 @@ const ENTERPRISE = new Set(["ghes", "ghae"]);
 /** @hime5 fu4.if-version.negation */
 const NEGATION = "not";
 
+/** @hime5 fu4.if-version.branch */
 interface Branch {
   readonly enabled: boolean;
   readonly templates: Template[];

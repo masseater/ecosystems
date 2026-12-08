@@ -8,12 +8,14 @@ const ONE_SENTENCE = 1;
 /** @hime5 injection-bisect.parts.first-offset */
 const FIRST = 0;
 
+/** @hime5 injection-bisect.parts.part */
 export interface Part {
   readonly from: number;
   readonly to: number;
   readonly span: Span;
 }
 
+/** @hime5 injection-bisect.parts.range */
 type Range = Pick<Part, "from" | "to">;
 
 const spanOfRange = (sentences: readonly Span[], { from, to }: Range): Span => ({

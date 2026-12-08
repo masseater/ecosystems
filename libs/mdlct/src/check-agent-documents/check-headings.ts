@@ -18,6 +18,7 @@ const NONE: readonly Finding[] = [];
 /** @hime5 mdlct.check-headings.title-level */
 const TITLE_LEVEL = 1;
 
+/** @hime5 mdlct.check-headings.fixed-section */
 interface FixedSection {
   readonly title: string;
   readonly words: readonly string[];

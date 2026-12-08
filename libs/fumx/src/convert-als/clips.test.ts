@@ -4,6 +4,7 @@ import { Array as Arr, Boolean as Bool, pipe } from "effect";
 import { notesOfClip } from "./clips.ts";
 import type { AlsClip } from "./live-set.ts";
 
+/** @hime5 fumx.test.clips.note-spec */
 interface NoteSpec {
   readonly time: number;
   readonly duration: number;
@@ -12,6 +13,7 @@ interface NoteSpec {
   readonly enabled?: boolean;
 }
 
+/** @hime5 fumx.test.clips.played */
 interface Played {
   readonly beat: number;
   readonly length: number;
@@ -30,6 +32,7 @@ const NO_OFFSET = 0;
 const flagOf = (value: boolean): "true" | "false" =>
   Bool.match(value, { onFalse: () => "false", onTrue: () => "true" });
 
+/** @hime5 fumx.test.clips.clip-spec */
 interface ClipSpec {
   readonly start: number;
   readonly end: number;

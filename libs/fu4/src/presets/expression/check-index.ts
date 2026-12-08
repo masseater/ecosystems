@@ -7,6 +7,7 @@ import { quote } from "#/presets/text/index.ts";
 
 import type { Scope } from "./scope.ts";
 
+/** @hime5 fu4.check-index.access */
 interface Access {
   readonly expr: Expr;
   readonly index: Expr;

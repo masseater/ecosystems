@@ -1,11 +1,15 @@
 import { Array as Arr, Match, Option, Record as Rec, pipe } from "effect";
 
+/** @hime5 lint-host.setting.severity */
 export type Severity = "off" | "warn" | "error";
 
+/** @hime5 lint-host.setting.rule-options */
 export type RuleOptions = Readonly<Record<string, unknown>>;
 
+/** @hime5 lint-host.setting.rule-entry */
 export type RuleEntry = Severity | readonly [Severity] | readonly [Severity, RuleOptions];
 
+/** @hime5 lint-host.setting.setting */
 export interface Setting {
   readonly severity: Severity;
   readonly options: RuleOptions;

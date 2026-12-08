@@ -13,6 +13,7 @@ const NONE = 0;
 
 export type Measure = (typeof MEASURES)[number];
 
+/** @hime5 fumx.values.value */
 export type Value =
   | { readonly kind: "number"; readonly value: number }
   | { readonly [Kind in Measure]: { readonly kind: Kind; readonly value: number } }[Measure]
@@ -44,6 +45,7 @@ const durationValue: From<string, Option.Option<Value>> = (text) =>
     Option.map((ticks) => ({ kind: "duration", ticks })),
   );
 
+/** @hime5 fumx.values.reader */
 type Reader = readonly [From<Literal, Option.Option<string>>, From<string, Option.Option<Value>>];
 
 /** @hime5 fumx.values.literal-readers */

@@ -41,8 +41,10 @@ const SEPARATOR = "/";
 /** @hime5 mdlct.check-links.none */
 const NONE: readonly Finding[] = [];
 
+/** @hime5 mdlct.check-links.report */
 type Report = (rule: RuleId, message: string) => Finding;
 
+/** @hime5 mdlct.check-links.place */
 interface Place {
   readonly index: SkillIndex;
   readonly report: Report;

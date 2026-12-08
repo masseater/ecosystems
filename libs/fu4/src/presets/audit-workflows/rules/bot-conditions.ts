@@ -15,8 +15,10 @@ import type { Spoof } from "./bot-conditions-walk.ts";
 /** @hime5 fu4.bot-conditions.meta */
 const meta = { ident: "bot-conditions", desc: "spoofable bot actor check" } as const;
 
+/** @hime5 fu4.bot-conditions.draft */
 type Draft = Drafts[number];
 
+/** @hime5 fu4.bot-conditions.condition */
 type Condition = readonly [If, SymbolicLocation, SymbolicLocation];
 
 const confidenceOf = (dominating: boolean): Exclude<Confidence, "low"> =>

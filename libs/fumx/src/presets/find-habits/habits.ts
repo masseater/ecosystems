@@ -19,12 +19,14 @@ const FIRST = 1;
 /** @hime5 fumx.habits.never */
 const NEVER = 0;
 
+/** @hime5 fumx.habits.style-song */
 export interface StyleSong {
   readonly name: string;
   readonly steps: readonly Step[];
   readonly mix: readonly MixFact[];
 }
 
+/** @hime5 fumx.habits.habit-limits */
 export interface HabitLimits {
   readonly songs: number;
   readonly share: number;
@@ -35,6 +37,7 @@ export interface HabitLimits {
 /** @hime5 fumx.habits.default-limits */
 export const DEFAULT_LIMITS: HabitLimits = { songs: 2, share: 0.3, baseline: 0.03, seen: 8 };
 
+/** @hime5 fumx.habits.place */
 export interface Place {
   readonly song: string;
   readonly bar: number;
@@ -42,6 +45,7 @@ export interface Place {
   readonly column: number;
 }
 
+/** @hime5 fumx.habits.habit */
 export interface Habit {
   readonly context: string;
   readonly next: string;
@@ -52,12 +56,14 @@ export interface Habit {
   readonly evidence: readonly Place[];
 }
 
+/** @hime5 fumx.habits.habit-input */
 export interface HabitInput {
   readonly songs: readonly StyleSong[];
   readonly baseline: StyleTable;
   readonly limits: HabitLimits;
 }
 
+/** @hime5 fumx.habits.occurrence */
 interface Occurrence {
   readonly context: string;
   readonly next: string;

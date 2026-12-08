@@ -13,6 +13,7 @@ const NEXT = 1;
 
 export const isDrumPart: From<Part, boolean> = (part) => part.channel === DRUM_CHANNEL;
 
+/** @hime5 fumx.groups.group */
 export interface Group {
   readonly start: number;
   readonly end: number;
@@ -22,6 +23,7 @@ export interface Group {
   readonly lyric: Option.Option<string>;
 }
 
+/** @hime5 fumx.groups.line */
 export type Line = readonly Group[];
 
 const chordKeyOf: From<TimelineNote, string> = (note) =>

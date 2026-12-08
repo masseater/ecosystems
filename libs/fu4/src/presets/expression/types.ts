@@ -1,19 +1,23 @@
 import { Array as Arr, Option, Order, Record as Rec, pipe } from "effect";
 
+/** @hime5 fu4.expression-types.props */
 export type Props = Readonly<Record<string, ExprType>>;
 
+/** @hime5 fu4.expression-types.object-type */
 export interface ObjectType {
   readonly kind: "object";
   readonly props: Props;
   readonly mapped: Option.Option<ExprType>;
 }
 
+/** @hime5 fu4.expression-types.array-type */
 export interface ArrayType {
   readonly kind: "array";
   readonly elem: ExprType;
   readonly deref: boolean;
 }
 
+/** @hime5 fu4.expression-types.expr-type */
 export type ExprType =
   | { readonly kind: "any" }
   | { readonly kind: "null" }
@@ -23,6 +27,7 @@ export type ExprType =
   | ObjectType
   | ArrayType;
 
+/** @hime5 fu4.expression-types.describe */
 export type Describe = (type: ExprType) => string;
 
 /** @hime5 fu4.expression-types.any */

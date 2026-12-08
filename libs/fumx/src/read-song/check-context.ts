@@ -8,6 +8,7 @@ import type { From, Problem } from "./problem.ts";
 import { fits, scalar, typeName, typeOfRef } from "./types.ts";
 import type { Type } from "./types.ts";
 
+/** @hime5 fumx.check-context.expected */
 export interface Expected {
   readonly node: AstNode;
   readonly property: string;
@@ -15,6 +16,7 @@ export interface Expected {
   readonly actual: Type;
 }
 
+/** @hime5 fumx.check-context.context */
 export interface Context {
   readonly typeOf: From<Expression, Type>;
   readonly bindingType: From<Binding, Type>;

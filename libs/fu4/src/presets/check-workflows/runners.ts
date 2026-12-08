@@ -2,12 +2,14 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import runners from "#/presets/upstream/runners.json" with { type: "json" };
 
+/** @hime5 fu4.runners.hosted-type */
 interface Hosted {
   readonly label: string;
   readonly os: string;
   readonly image: string;
 }
 
+/** @hime5 fu4.runners.compat */
 export type Compat = readonly string[];
 
 /** @hime5 fu4.runners.invalid */

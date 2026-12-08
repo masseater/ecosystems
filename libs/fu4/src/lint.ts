@@ -11,6 +11,7 @@ import { kindOf, sourceOf } from "#/source/index.ts";
 
 import { projectOf, scriptParser } from "./project.ts";
 
+/** @hime5 fu4.lint.lint-input */
 export interface LintInput {
   readonly root: string;
   readonly files: readonly string[];

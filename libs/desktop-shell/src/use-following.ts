@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { Effect, Fiber } from "effect";
 import { useEffect } from "react";
 
+/** @hime5 desktop-shell.use-following.following */
 export type Following = Readonly<{ event: string; refresh: () => void }>;
 
 const following = ({ event, refresh }: Following): Effect.Effect<never> =>

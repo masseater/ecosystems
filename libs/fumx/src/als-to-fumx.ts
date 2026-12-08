@@ -5,6 +5,7 @@ import type { LiveSetFile } from "#/convert-als/index.ts";
 
 import { roundTrip } from "./round-trip.ts";
 
+/** @hime5 fumx.als-to-fumx.live-set-source */
 export interface LiveSetSource extends LiveSetFile {
   readonly path: string;
 }

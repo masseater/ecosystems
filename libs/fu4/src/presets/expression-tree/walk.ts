@@ -4,13 +4,16 @@ import type { ContextExpr, Evaluation, Expr, Spanned } from "#/presets/expressio
 
 import { consteval } from "./consteval.ts";
 
+/** @hime5 fu4.walk.context-at */
 export interface ContextAt {
   readonly context: ContextExpr;
   readonly spanned: Spanned;
 }
 
+/** @hime5 fu4.walk.call-expr */
 type CallExpr = Extract<Expr, { readonly type: "call" }>;
 
+/** @hime5 fu4.walk.equals */
 type Equals = (left: Expr, right: Expr) => boolean;
 
 /** @hime5 fu4.walk.commutative-operators */

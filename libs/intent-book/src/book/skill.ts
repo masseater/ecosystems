@@ -1,11 +1,13 @@
 import { Effect, Option, pipe, Record, Schema, String as Str } from "effect";
 import { parse } from "yaml";
 
+/** @hime5 intent-book.skill.reference */
 export interface Reference {
   readonly file: string;
   readonly text: string;
 }
 
+/** @hime5 intent-book.skill.skill */
 export interface Skill {
   readonly name: string;
   readonly description: string;

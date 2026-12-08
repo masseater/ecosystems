@@ -88,6 +88,7 @@ const plainFloat = (text: string): Option.Option<number> => {
 export const parseGoFloat = (text: string): Option.Option<number> =>
   Option.orElse(special(text), () => plainFloat(text));
 
+/** @hime5 fu4.text-number.atoi */
 export type Atoi = number | "invalid syntax" | "value out of range";
 
 export const atoi = (text: string): Atoi => {

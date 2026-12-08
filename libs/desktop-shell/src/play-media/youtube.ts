@@ -34,6 +34,7 @@ const whenApiReady: Effect.Effect<void> = Effect.callback((resume) => {
   });
 });
 
+/** @hime5 desktop-shell.youtube.embedded */
 type Embedded = Readonly<{ player: Readonly<YT.Player>; host: HTMLElement }>;
 
 const removed = ({ player, host }: Embedded): Effect.Effect<void> =>

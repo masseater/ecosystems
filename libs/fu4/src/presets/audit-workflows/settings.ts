@@ -6,6 +6,7 @@ import type { Confidence, Persona, Severity } from "#/presets/audit-workflows/fi
 
 import { loadConfig } from "./config-decode.ts";
 
+/** @hime5 fu4.audit-workflows.settings.zizmor-settings */
 export interface ZizmorSettings {
   readonly config: Config;
   readonly persona: Persona;
@@ -15,6 +16,7 @@ export interface ZizmorSettings {
   readonly githubHost: string;
 }
 
+/** @hime5 fu4.audit-workflows.settings.parsed-settings */
 export type ParsedSettings = Result.Result<ZizmorSettings, string>;
 
 /** @hime5 fu4.audit-workflows.settings.confidences */
@@ -58,6 +60,7 @@ const parse =
       Result.flatMap(withConfig(known)),
     );
 
+/** @hime5 fu4.audit-workflows.settings.settings-of */
 export type SettingsOf = (settings: Readonly<Record<string, unknown>>) => ParsedSettings;
 
 export const settingsOf = (known: readonly string[]): SettingsOf => {

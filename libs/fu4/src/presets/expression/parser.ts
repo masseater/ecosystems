@@ -8,11 +8,13 @@ import { parsePrimary, unexpected } from "./primary.ts";
 import { streamOf } from "./stream.ts";
 import type { Stream } from "./stream.ts";
 
+/** @hime5 fu4.expression-parser.parsed */
 export interface Parsed {
   readonly result: Result.Result<Expr, ExprError>;
   readonly offset: number;
 }
 
+/** @hime5 fu4.expression-parser.level */
 type Level = (stream: Stream) => Option.Option<Expr>;
 
 /** @hime5 fu4.expression-parser.compare */

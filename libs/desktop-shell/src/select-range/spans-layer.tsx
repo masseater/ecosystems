@@ -5,6 +5,7 @@ import { MARK_LANE, PLAY_LANE } from "#/select-range/lanes.ts";
 import type { Span, Tone } from "#/select-range/range.ts";
 import { SpanRect } from "#/select-range/span-rect.tsx";
 
+/** @hime5 desktop-shell.spans-layer.lane */
 type Lane = Readonly<{ y: string; height: string }>;
 
 /** @hime5 desktop-shell.spans-layer.guess-style */

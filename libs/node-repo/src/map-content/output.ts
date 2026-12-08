@@ -4,14 +4,17 @@ import type { PositionEncoding, TransformResult } from "ts-content-mapper";
 
 import type { Segment, Span } from "#/segment/index.ts";
 
+/** @hime5 node-repo.map-content.request */
 export type Request = Readonly<{
   fileName: string;
   content: string;
   positionEncoding: PositionEncoding;
 }>;
 
+/** @hime5 node-repo.map-content.issue */
 export type Issue = Span & Readonly<{ message: string }>;
 
+/** @hime5 node-repo.map-content.mapped */
 export type Mapped =
   | Readonly<{ status: "ok"; segments: readonly Segment[] }>
   | Readonly<{ status: "error"; fallback: string; issues: readonly Issue[] }>;

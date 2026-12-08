@@ -14,16 +14,19 @@ import type { TypeEnv, Scope } from "./scope.ts";
 import { untrusted } from "./untrusted.ts";
 import type { Untrusted } from "./untrusted.ts";
 
+/** @hime5 fu4.expression-checker.checked */
 export interface Checked {
   readonly type: ExprType;
   readonly errors: readonly ExprError[];
 }
 
+/** @hime5 fu4.expression-checker.checker-options */
 export interface CheckerOptions {
   readonly untrusted: boolean;
   readonly configVars: Option.Option<readonly string[]>;
 }
 
+/** @hime5 fu4.expression-checker.checker */
 export interface Checker {
   readonly setVar: (name: string, type: ExprType) => void;
   readonly removeVar: (name: string) => void;

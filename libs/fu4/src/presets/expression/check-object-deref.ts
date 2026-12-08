@@ -8,6 +8,7 @@ import { quote } from "#/presets/text/index.ts";
 import { checkConfigVariable } from "./check-config-variable.ts";
 import type { Scope } from "./scope.ts";
 
+/** @hime5 fu4.check-object-deref.deref */
 export interface Deref {
   readonly expr: Expr;
   readonly receiver: Expr;

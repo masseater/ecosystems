@@ -29,6 +29,7 @@ export const ChordSpanSchema = Schema.Struct({
 
 export type ChordSpan = typeof ChordSpanSchema.Type;
 
+/** @hime5 fumx.chords.beat-chord */
 interface BeatChord extends Span {
   readonly symbol: string;
   readonly notes: readonly string[];

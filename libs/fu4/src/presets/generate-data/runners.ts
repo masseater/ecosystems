@@ -33,17 +33,20 @@ const DEFAULT_LABELS = "Using default labels to route jobs";
 /** @hime5 fu4.generate-data.runners.operating-system */
 const OPERATING_SYSTEM = "operating system";
 
+/** @hime5 fu4.generate-data.runners.hosted-label */
 export interface HostedLabel {
   readonly label: string;
   readonly os: string;
   readonly image: string;
 }
 
+/** @hime5 fu4.generate-data.runners.self-hosted-labels */
 export interface SelfHostedLabels {
   readonly os: readonly string[];
   readonly other: readonly string[];
 }
 
+/** @hime5 fu4.generate-data.runners.runners-type */
 export interface Runners {
   readonly hosted: readonly HostedLabel[];
   readonly selfHosted: SelfHostedLabels;

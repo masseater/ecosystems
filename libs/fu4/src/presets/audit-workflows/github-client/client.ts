@@ -15,6 +15,7 @@ import { apiGet, decoded, isOk, unlessMissing } from "./rest.ts";
 import type { Session } from "./rest.ts";
 import type { Reply } from "./transport.ts";
 
+/** @hime5 fu4.client.pair */
 type Pair = readonly [string, string];
 
 type Lookup<Key, Value, Failure> = (key: Key) => Effect.Effect<Value, Failure>;

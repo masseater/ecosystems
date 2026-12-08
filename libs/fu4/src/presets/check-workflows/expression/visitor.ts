@@ -26,6 +26,7 @@ const EMPTY_VARS: Vars = {
 /** @hime5 fu4.visitor.job-reset */
 const JOB_RESET = { matrix: Option.none(), steps: Option.none(), needs: Option.none() } as const;
 
+/** @hime5 fu4.visitor.target */
 export interface Target {
   readonly fail: Fail;
   readonly context: RuleContext;

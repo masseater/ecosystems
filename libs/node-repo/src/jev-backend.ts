@@ -8,8 +8,10 @@ import {
   pipe,
 } from "effect";
 
+/** @hime5 node-repo.jev-backend.place */
 export type Place = "ci" | "cloud" | "local";
 
+/** @hime5 node-repo.jev-backend.origin */
 export interface Origin {
   readonly place: Place;
   readonly project: string;
@@ -17,6 +19,7 @@ export interface Origin {
   readonly sessionId: string;
 }
 
+/** @hime5 node-repo.jev-backend.jev-settings */
 export interface JevSettings {
   readonly openRouterKey: string;
   readonly openRouterModel: string;
@@ -24,6 +27,7 @@ export interface JevSettings {
   readonly attribution: Readonly<Record<string, string>>;
 }
 
+/** @hime5 node-repo.jev-backend.jev-backend */
 export interface JevBackend {
   readonly apiKey: string;
   readonly baseURL: string;
@@ -33,11 +37,13 @@ export interface JevBackend {
   readonly textState: boolean;
 }
 
+/** @hime5 node-repo.jev-backend.place-env */
 export interface PlaceEnv {
   readonly githubActions: string;
   readonly remote: string;
 }
 
+/** @hime5 node-repo.jev-backend.jev-state */
 export type JevState = Readonly<Record<string, string>>;
 
 /** @hime5 node-repo.jev-backend.default-model */

@@ -69,6 +69,7 @@ const linksOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
     ),
   );
 
+/** @hime5 web-vitals-flow.flow.session */
 interface Session {
   readonly page: Page;
   readonly flow: Awaited<ReturnType<typeof startFlow>>;

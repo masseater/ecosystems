@@ -27,6 +27,7 @@ import {
 import type { At, Context, ParseError, Parsed, Step } from "./parser-core.ts";
 import { postfixOf } from "./parser-parts.ts";
 
+/** @hime5 fu4.parser.args */
 interface Args {
   readonly args: readonly Spanned[];
   readonly end: number;
@@ -115,6 +116,7 @@ const parseIdentifier = (context: Context, at: At, token: Token): Parsed<Spanned
   );
 };
 
+/** @hime5 fu4.parser.primary */
 interface Primary {
   readonly head: Spanned;
   readonly accessible: boolean;

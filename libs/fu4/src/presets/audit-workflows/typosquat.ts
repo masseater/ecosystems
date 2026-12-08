@@ -99,6 +99,7 @@ const CORPUS: ReadonlyMap<string, string> = new Map(
   ),
 );
 
+/** @hime5 fu4.typosquat.kind */
 type Kind =
   | "omits characters in"
   | "repeats characters in"

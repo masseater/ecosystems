@@ -10,6 +10,7 @@ import {
 
 import type { Skill } from "./skill.ts";
 
+/** @hime5 intent-book.book.book */
 export interface Book {
   readonly name: string;
   readonly version: string;
@@ -20,17 +21,20 @@ export interface Book {
   readonly skills: readonly Skill[];
 }
 
+/** @hime5 intent-book.book.group */
 export interface Group {
   readonly type: string;
   readonly skills: readonly Skill[];
 }
 
+/** @hime5 intent-book.book.page */
 export type Page =
   | { readonly kind: "overview" }
   | { readonly kind: "skill"; readonly name: string }
   | { readonly kind: "source"; readonly name: string }
   | { readonly kind: "reference"; readonly name: string; readonly file: string };
 
+/** @hime5 intent-book.book.skills */
 type Skills = Readonly<Record<string, Skill>>;
 
 /** @hime5 intent-book.book.type-order */

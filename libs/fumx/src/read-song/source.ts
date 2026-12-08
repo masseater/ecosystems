@@ -9,6 +9,7 @@ const FIRST = 1;
 /** @hime5 fumx.source.unknown */
 const UNKNOWN = 0;
 
+/** @hime5 fumx.source.source-position */
 export interface SourcePosition {
   readonly sourceLine: number;
   readonly sourceColumn: number;

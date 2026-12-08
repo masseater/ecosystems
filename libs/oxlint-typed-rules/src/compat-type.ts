@@ -9,11 +9,13 @@ import type {
 
 import { CompatSymbol } from "./compat-symbol.ts";
 
+/** @hime5 oxlint-typed-rules.compat-type.pseudo-big-int */
 export interface PseudoBigInt {
   readonly negative: boolean;
   readonly base10Value: string;
 }
 
+/** @hime5 oxlint-typed-rules.compat-type.literal-value */
 export type LiteralValue = string | number | boolean | PseudoBigInt;
 
 /** @hime5 oxlint-typed-rules.compat-type.zero */
@@ -43,11 +45,13 @@ const constituentsOf = (native: NativeType): readonly NativeType[] =>
     Option.getOrElse((): readonly NativeType[] => []),
   );
 
+/** @hime5 oxlint-typed-rules.compat-type.compat-signature */
 export interface CompatSignature {
   readonly native: NativeSignature;
   readonly getReturnType: () => CompatType;
 }
 
+/** @hime5 oxlint-typed-rules.compat-type.legacy-type */
 export interface LegacyType {
   readonly symbol: CompatSymbol | undefined;
   readonly aliasSymbol: CompatSymbol | undefined;

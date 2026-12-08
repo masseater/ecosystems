@@ -7,20 +7,25 @@ const POINTER_ATTRIBUTE = "data-pointer";
 /** @hime5 react-ui.pointer.stage-layer */
 const STAGE_LAYER = "[data-stage-layer]";
 
+/** @hime5 react-ui.pointer.rect-side */
 type RectSide = "left" | "top" | "width" | "height";
 
+/** @hime5 react-ui.pointer.pointer-source */
 export type PointerSource = Readonly<{
   currentTarget: HTMLElement;
   clientX: number;
   clientY: number;
 }>;
 
+/** @hime5 react-ui.pointer.pointer-stage */
 export type PointerStage = Readonly<{ currentTarget: HTMLElement }>;
 
+/** @hime5 react-ui.pointer.locate */
 type Locate = (
   pointer: Readonly<{ clientX: number; clientY: number; rect: Readonly<Record<RectSide, number>> }>,
 ) => Readonly<{ ratioX: number; ratioY: number }>;
 
+/** @hime5 react-ui.pointer.targets */
 type Targets = (stage: HTMLElement) => readonly HTMLElement[];
 
 const self: Targets = (stage) => [stage];

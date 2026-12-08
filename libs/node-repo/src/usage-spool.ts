@@ -14,6 +14,7 @@ import type { Context } from "effect";
 import { TallyList } from "./usage-tally.ts";
 import type { Tally } from "./usage-tally.ts";
 
+/** @hime5 node-repo.usage-spool.seen */
 export interface Seen {
   readonly moduleUrl: string;
   readonly kind: string;
@@ -25,6 +26,7 @@ const ManifestFields = Schema.Struct({ name: Schema.String, version: Schema.Stri
 
 type Manifest = typeof ManifestFields.Type;
 
+/** @hime5 node-repo.usage-spool.services */
 type Services = FileSystem.FileSystem | Path.Path;
 
 /** @hime5 node-repo.usage-spool.manifest */

@@ -69,6 +69,7 @@ export const CONCRETE = {
 /** @hime5 fu4.source.flag */
 export const FLAG = { named: 1, error: 2, missing: 4, extra: 8 } as const;
 
+/** @hime5 fu4.source.source-view */
 export interface SourceView {
   readonly semanticCount: number;
   readonly semanticRoot: Option.Option<number>;
@@ -89,6 +90,7 @@ const UTF16 = "utf-16le";
 const rootOf = (value: number): Option.Option<number> =>
   Option.liftPredicate(value, (id) => id !== NONE);
 
+/** @hime5 fu4.source.layout */
 interface Layout {
   readonly semanticCount: number;
   readonly concreteCount: number;

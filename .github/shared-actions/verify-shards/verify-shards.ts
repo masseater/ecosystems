@@ -12,6 +12,7 @@ const VALUE = 1;
 /** @hime5 ecosystems.verify-shards.none */
 const NONE = 0;
 
+/** @hime5 ecosystems.verify-shards.report */
 interface Report {
   readonly shard: number;
   readonly shards: number;

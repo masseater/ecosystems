@@ -7,6 +7,7 @@ import { quote, quotes } from "#/presets/text/index.ts";
 import { intLiteralError } from "./int-literal.ts";
 import type { Stream } from "./stream.ts";
 
+/** @hime5 fu4.expression-primary.parse */
 export type Parse = (stream: Stream) => Option.Option<Expr>;
 
 /** @hime5 fu4.expression-primary.start-tokens */

@@ -2,6 +2,7 @@ import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import { parseNumber } from "./number.ts";
 
+/** @hime5 fu4.expression-tree-lexer.tok */
 export type Tok =
   | "("
   | ")"
@@ -26,6 +27,7 @@ export type Tok =
   | "false"
   | "null";
 
+/** @hime5 fu4.expression-tree-lexer.token */
 export interface Token {
   readonly tok: Tok;
   readonly start: number;
@@ -34,11 +36,13 @@ export interface Token {
   readonly text: string;
 }
 
+/** @hime5 fu4.expression-tree-lexer.lex-error */
 export interface LexError {
   readonly message: string;
   readonly offset: number;
 }
 
+/** @hime5 fu4.expression-tree-lexer.lexed */
 type Lexed = Result.Result<Token, LexError>;
 
 /** @hime5 fu4.expression-tree-lexer.next */

@@ -21,6 +21,7 @@ const Severities: Schema.Literals<readonly ["error", "warn", "off"]> = Schema.Li
 
 export type Severity = typeof Severities.Type;
 
+/** @hime5 oxlint-typed-rules.upstream-plugin.config */
 export interface Config {
   readonly rules?: Readonly<Record<string, Severity>> | undefined;
 }
@@ -35,6 +36,7 @@ export interface Upstream<ConfigName extends string> {
   readonly configs: Readonly<Record<ConfigName, unknown>>;
 }
 
+/** @hime5 oxlint-typed-rules.upstream-plugin.rules-of */
 export type RulesOf = (
   rules: Readonly<Record<string, unknown>>,
 ) => Readonly<Record<string, CreateRule>>;

@@ -4,19 +4,24 @@ export type LoE<Value> =
   | { readonly type: "expr"; readonly raw: string }
   | { readonly type: "literal"; readonly value: Value };
 
+/** @hime5 fu4.common-model.env-value */
 export type EnvValue =
   | { readonly type: "string"; readonly value: string }
   | { readonly type: "number"; readonly value: number }
   | { readonly type: "boolean"; readonly value: boolean };
 
+/** @hime5 fu4.common-model.if */
 export type If =
   | { readonly type: "bool"; readonly value: boolean }
   | { readonly type: "expr"; readonly raw: string };
 
+/** @hime5 fu4.common-model.base-permission */
 export type BasePermission = "default" | "read-all" | "write-all";
 
+/** @hime5 fu4.common-model.permission */
 export type Permission = Exclude<CacheMode, "write-only">;
 
+/** @hime5 fu4.common-model.permissions */
 export type Permissions =
   | { readonly type: "base"; readonly base: BasePermission }
   | { readonly type: "explicit"; readonly permissions: ReadonlyMap<string, Permission> };
@@ -26,6 +31,7 @@ export const CACHE_MODES = ["read", "write", "write-only", "none"] as const;
 
 export type CacheMode = (typeof CACHE_MODES)[number];
 
+/** @hime5 fu4.common-model.repository-uses */
 export interface RepositoryUses {
   readonly type: "repository";
   readonly raw: string;
@@ -36,6 +42,7 @@ export interface RepositoryUses {
   readonly gitRef: string;
 }
 
+/** @hime5 fu4.common-model.docker-uses */
 export interface DockerUses {
   readonly type: "docker";
   readonly raw: string;
@@ -45,9 +52,11 @@ export interface DockerUses {
   readonly hash: Option.Option<string>;
 }
 
+/** @hime5 fu4.common-model.local-uses */
 export interface LocalUses {
   readonly type: "local";
   readonly raw: string;
 }
 
+/** @hime5 fu4.common-model.uses */
 export type Uses = RepositoryUses | DockerUses | LocalUses;

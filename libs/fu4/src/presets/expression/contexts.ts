@@ -4,6 +4,7 @@ import { BOOL, NUMBER, STRING, loose, mapOf, strict } from "#/presets/expression
 import type { ExprType } from "#/presets/expression/types.ts";
 import contexts from "#/presets/upstream/contexts.json" with { type: "json" };
 
+/** @hime5 fu4.expression-contexts.doc */
 type Doc = string | { readonly [key: string]: Doc };
 
 /** @hime5 fu4.expression-contexts.documented */

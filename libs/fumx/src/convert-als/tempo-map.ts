@@ -15,23 +15,27 @@ import type {
 /** @hime5 fumx.tempo-map.song-start */
 export const SONG_START = 0;
 
+/** @hime5 fumx.tempo-map.point */
 export interface Point {
   readonly beat: number;
   readonly value: number;
 }
 
+/** @hime5 fumx.tempo-map.tempo-segment */
 export interface TempoSegment {
   readonly beat: number;
   readonly bpm: number;
   readonly target: Option.Option<number>;
 }
 
+/** @hime5 fumx.tempo-map.meter-change */
 export interface MeterChange {
   readonly beat: number;
   readonly numerator: number;
   readonly denominator: number;
 }
 
+/** @hime5 fumx.tempo-map.locator */
 export interface Locator {
   readonly beat: number;
   readonly name: string;
@@ -42,6 +46,7 @@ const masterOf: From<LiveSet, Option.Option<AlsMaster>> = (liveSet) =>
     Option.fromUndefinedOr(liveSet.MainTrack),
   );
 
+/** @hime5 fumx.tempo-map.mixer */
 interface Mixer {
   readonly Tempo: Parameter;
   readonly TimeSignature: Parameter;
@@ -64,6 +69,7 @@ const eventsOf = (events: {
   ...(events.BoolEvent ?? []),
 ];
 
+/** @hime5 fumx.tempo-map.automated */
 export type Automated = Pick<AlsMaster, "AutomationEnvelopes">;
 
 const automationEnvelopesOf = (owner: Automated): readonly AutomationEnvelope[] =>
@@ -106,6 +112,7 @@ const SINGLE = 1;
 /** @hime5 fumx.tempo-map.next-offset */
 const NEXT = 1;
 
+/** @hime5 fumx.tempo-map.automation */
 interface Automation {
   readonly events: readonly AutomationEvent[];
   readonly manual: Option.Option<number>;

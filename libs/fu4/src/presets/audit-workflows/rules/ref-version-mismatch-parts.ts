@@ -24,11 +24,13 @@ const SHORT = 12;
 /** @hime5 fu4.ref-version-mismatch-parts.start */
 const START = 0;
 
+/** @hime5 fu4.ref-version-mismatch-parts.comment-state */
 export type CommentState =
   | { readonly type: "missing" }
   | { readonly type: "unrelated" }
   | { readonly type: "version"; readonly version: string; readonly comment: Comment };
 
+/** @hime5 fu4.ref-version-mismatch-parts.pin */
 export interface Pin {
   readonly target: UsesTarget;
   readonly client: GitHubClient;
@@ -83,6 +85,7 @@ const pointsTo = (found: Option.Option<ResolvedRef>): string =>
     onSome: (ref) => `${ref.kind} points to commit ${Str.slice(START, SHORT)(ref.commit)}`,
   });
 
+/** @hime5 fu4.ref-version-mismatch-parts.version-comment */
 export interface VersionComment {
   readonly target: UsesTarget;
   readonly version: string;

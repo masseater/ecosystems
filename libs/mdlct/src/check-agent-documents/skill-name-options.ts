@@ -1,5 +1,6 @@
 import { Option, pipe } from "effect";
 
+/** @hime5 mdlct.skill-name-options.skill-name-options */
 export interface SkillNameOptions {
   readonly index?: string;
   readonly names?: readonly string[];
