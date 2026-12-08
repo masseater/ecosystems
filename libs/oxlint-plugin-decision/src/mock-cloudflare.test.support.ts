@@ -56,7 +56,10 @@ const RunBody = Schema.Struct({
 /** @internal */
 export type Body = typeof RunBody.Type;
 
-/** @hime5 oxlint-plugin-decision.test.mock-cloudflare.logged-run @internal */
+/**
+ * @hime5 oxlint-plugin-decision.test.mock-cloudflare.logged-run
+ * @internal
+ */
 export interface LoggedRun {
   readonly url: string;
   readonly authorization: string;
@@ -206,13 +209,19 @@ const routes = Layer.unwrap(
   }),
 );
 
-/** @hime5 oxlint-plugin-decision.test.mock-cloudflare.layer @internal */
+/**
+ * @hime5 oxlint-plugin-decision.test.mock-cloudflare.layer
+ * @internal
+ */
 export const MockCloudflareLayer = routes.pipe(
   Layer.provideMerge(MockLive),
   Layer.provideMerge(layerTest),
 );
 
-/** @hime5 oxlint-plugin-decision.test.mock-cloudflare.logged-runs @internal */
+/**
+ * @hime5 oxlint-plugin-decision.test.mock-cloudflare.logged-runs
+ * @internal
+ */
 export const loggedRuns: Effect.Effect<readonly LoggedRun[], TestError, MockCloudflare> =
   Effect.gen(function* logged() {
     const { log } = yield* MockCloudflare;

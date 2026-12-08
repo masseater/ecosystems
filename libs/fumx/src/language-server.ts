@@ -27,7 +27,10 @@ const startServer = (): void => {
   startLanguageServer(shared);
 };
 
-/** @hime5 fumx.language-server.command @internal */
+/**
+ * @hime5 fumx.language-server.command
+ * @internal
+ */
 export const languageServerCommand = Command.make(
   "language-server",
   {

@@ -52,7 +52,10 @@ const supported =
       Arr.sortBy(Str.Order),
     );
 
-/** @hime5 fu4.generate-data.shells.shells @internal */
+/**
+ * @hime5 fu4.generate-data.shells.shells
+ * @internal
+ */
 export const shells: Effect.Effect<Shells, GenerateDataError, HttpClient.HttpClient> = Effect.gen(
   function* shells() {
     const source = yield* renderDocs(SHELLS);

@@ -7,7 +7,10 @@ import type { Event } from "#/presets/workflow/index.ts";
 /** @hime5 fu4.workflow-cancel.push-event */
 const PUSH = "push";
 
-/** @hime5 fu4.workflow-cancel.rule @internal */
+/**
+ * @hime5 fu4.workflow-cancel.rule
+ * @internal
+ */
 export const workflowCancel = workflowRule({
   description:
     "Reports cancel-in-progress on the concurrency of a workflow that a push starts, because a newer push then stops a deploy that is running and leaves it half done",

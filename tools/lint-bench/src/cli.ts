@@ -233,7 +233,10 @@ const run = Effect.fn("lint-bench.run")(function* run(input: Input) {
   yield* writeResults(input.out, { meta, rows: rowsOf(measurements) });
 });
 
-/** @hime5 lint-bench.cli.command @internal */
+/**
+ * @hime5 lint-bench.cli.command
+ * @internal
+ */
 export const cli = Command.make(
   "lint-bench",
   {

@@ -21,7 +21,10 @@ export const isHookBlocked = Schema.is(HookBlocked);
 export const blockHook = (reason: string): Effect.Effect<never, HookBlocked> =>
   Effect.fail(HookBlocked.make({ reason }));
 
-/** @hime5 node-repo.hook-io.read-stdin @internal */
+/**
+ * @hime5 node-repo.hook-io.read-stdin
+ * @internal
+ */
 export const readStdin: Effect.Effect<string, never, Stdio.Stdio> = Effect.gen(
   function* readStdin() {
     const stdio = yield* Stdio.Stdio;

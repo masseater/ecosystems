@@ -57,7 +57,10 @@ const rewrite = Command.make("rewrite", { root }, (input) =>
   }).pipe(Effect.scoped),
 );
 
-/** @hime5 doc-migrate.cli @internal */
+/**
+ * @hime5 doc-migrate.cli
+ * @internal
+ */
 export const cli = Command.make("doc-migrate").pipe(
   Command.withSubcommands([extract, apply, rewrite]),
 );

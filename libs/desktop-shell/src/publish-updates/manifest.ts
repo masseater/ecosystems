@@ -4,7 +4,10 @@ const Manifest = Schema.fromJsonString(
   Schema.Struct({ name: Schema.String, version: Schema.String }),
 );
 
-/** @hime5 desktop-shell.publish-updates.manifest @internal */
+/**
+ * @hime5 desktop-shell.publish-updates.manifest
+ * @internal
+ */
 export const manifest = Effect.gen(function* manifest() {
   const fileSystem = yield* FileSystem.FileSystem;
   const text = yield* fileSystem.readFileString("package.json");

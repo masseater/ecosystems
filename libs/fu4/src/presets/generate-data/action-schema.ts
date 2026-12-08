@@ -29,7 +29,10 @@ export interface ActionVocabulary {
   readonly runtimes: readonly string[];
 }
 
-/** @hime5 fu4.generate-data.action-schema.action-vocabulary @internal */
+/**
+ * @hime5 fu4.generate-data.action-schema.action-vocabulary
+ * @internal
+ */
 export const actionVocabulary: Effect.Effect<
   ActionVocabulary,
   GenerateDataError,

@@ -9,7 +9,10 @@ const DEPTH = "fetch-depth";
 /** @hime5 fu4.full-history-checkout.whole-history */
 const WHOLE_HISTORY = "0";
 
-/** @hime5 fu4.full-history-checkout.rule @internal */
+/**
+ * @hime5 fu4.full-history-checkout.rule
+ * @internal
+ */
 export const fullHistoryCheckout = workflowRule({
   description:
     "Reports fetch-depth: 0, because the whole history is downloaded on every run and grows with the repository",

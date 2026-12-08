@@ -9,13 +9,19 @@ import { withSnapshots } from "./rewrite.ts";
 /** @hime5 mdlct.archive-links.one-at-a-time */
 const ONE_AT_A_TIME = 1;
 
-/** @hime5 mdlct.archive-links.archived @internal */
+/**
+ * @hime5 mdlct.archive-links.archived
+ * @internal
+ */
 export interface Archived {
   readonly url: string;
   readonly snapshot: Option.Option<string>;
 }
 
-/** @hime5 mdlct.archive-links.snapshot-of @internal */
+/**
+ * @hime5 mdlct.archive-links.snapshot-of
+ * @internal
+ */
 export type SnapshotOf = (
   url: string,
 ) => Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient>;

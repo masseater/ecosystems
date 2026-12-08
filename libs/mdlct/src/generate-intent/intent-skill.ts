@@ -48,7 +48,10 @@ const SPEC_KEYS = new Set(["name", "description", "license", "compatibility", "a
 /** @hime5 mdlct.intent-skill.sub-skill-type */
 const SUB_SKILL = "sub-skill";
 
-/** @hime5 mdlct.intent-skill.intent-input @internal */
+/**
+ * @hime5 mdlct.intent-skill.intent-input
+ * @internal
+ */
 export interface IntentInput {
   readonly text: string;
   readonly file: string;

@@ -100,5 +100,8 @@ export const snapshotOf = Effect.fn("snapshotOf")(function* snapshotOf(url: stri
   return yield* archived(url).pipe(Effect.retry({ schedule: POLL, times: POLLS }), Effect.option);
 });
 
-/** @hime5 mdlct.wayback.client @internal */
+/**
+ * @hime5 mdlct.wayback.client
+ * @internal
+ */
 export const WaybackClient = FetchHttpClient.layer;

@@ -48,7 +48,10 @@ const eventOf = (section: Section): Option.Option<readonly [string, ActivityType
     Option.map((cell) => [section.title, activityTypes(Str.trim(textOf(cell)))] as const),
   );
 
-/** @hime5 fu4.generate-data.webhooks.webhooks @internal */
+/**
+ * @hime5 fu4.generate-data.webhooks.webhooks
+ * @internal
+ */
 export const webhooks: Effect.Effect<
   Record<string, ActivityTypes>,
   GenerateDataError,

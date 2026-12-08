@@ -1,6 +1,9 @@
 import { Schema } from "effect";
 
-/** @hime5 oxlint-plugin-decision.test.mock-body.location-suffix @internal */
+/**
+ * @hime5 oxlint-plugin-decision.test.mock-body.location-suffix
+ * @internal
+ */
 export const LOCATION_SUFFIX = "_location";
 
 const QuestionSchema = Schema.Struct({

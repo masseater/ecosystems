@@ -68,7 +68,10 @@ const convertFile = Effect.fn("convertFile")(function* convertFile(
   };
 });
 
-/** @hime5 fumx.convert-command.command @internal */
+/**
+ * @hime5 fumx.convert-command.command
+ * @internal
+ */
 export const convertCommand = Command.make(
   "convert",
   {

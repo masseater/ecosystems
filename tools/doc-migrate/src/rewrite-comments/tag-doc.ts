@@ -1,96 +1,117 @@
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
-
-/** @hime5 doc-migrate.rewrite-doc-margin */
-const DOC_MARGIN = /^\/\*\*|\*\/$|^\s*\*(?!\/) ?/gmu;
-
-/** @hime5 doc-migrate.rewrite-tag-line */
-const TAG_LINE = /^@(?<name>[\w-]+)\s*(?<text>.*)$/u;
+import { parse as parseJsdoc } from "comment-parser";
+import type { Spec } from "comment-parser";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 doc-migrate.kept-tags */
 const KEPT_TAGS = ["internal", "stability"];
 
+/** @hime5 doc-migrate.valueless-tags */
+const VALUELESS_TAGS = ["internal"];
+
+/** @hime5 doc-migrate.tag-mark */
+const TAG_MARK = "@";
+
+/** @hime5 doc-migrate.word-separator */
+const WORD_SEPARATOR = " ";
+
+/** @hime5 doc-migrate.next-word */
+const NEXT = 1;
+
+/** @hime5 doc-migrate.line-break */
+export const LINE_BREAK = "\n";
+
 /** @hime5 doc-migrate.tag */
 interface Tag {
   readonly name: string;
-  readonly text: string;
+  readonly value: string;
 }
 
-const oneLine = (lines: readonly string[]): string =>
-  pipe(lines, Arr.join(" "), Str.replaceAll(/\s+/gu, " "), Str.trim);
-
-const tagOf = (line: string): Option.Option<Tag> =>
+const tagOf = (word: string): Option.Option<string> =>
   pipe(
-    Option.fromNullishOr(TAG_LINE.exec(line)),
-    Option.flatMapNullishOr(({ groups }) => groups),
-    Option.map((groups) => ({
-      name: Option.getOrElse(Rec.get(groups, "name"), () => ""),
-      text: Option.getOrElse(Rec.get(groups, "text"), () => ""),
-    })),
+    Option.liftPredicate(word, Str.startsWith(TAG_MARK)),
+    Option.map(Str.slice(TAG_MARK.length)),
   );
 
-const continued = (found: readonly Tag[], line: string): readonly Tag[] =>
-  Arr.match(found, {
-    onEmpty: () => found,
-    onNonEmpty: Arr.modifyLastNonEmpty((last) => ({ ...last, text: `${last.text} ${line}` })),
-  });
+const wordsOf = (text: string): readonly string[] =>
+  pipe(Str.split(text, WORD_SEPARATOR), Arr.filter(Str.isNonEmpty));
 
-const tagsOf = (lines: readonly string[]): readonly Tag[] =>
-  Arr.reduce(lines, Arr.empty<Tag>() as readonly Tag[], (found, line) =>
-    Option.match(tagOf(line), {
-      onNone: () => continued(found, line),
-      onSome: (tag) => [...found, tag],
-    }),
+const valueAfter = (words: readonly string[], index: number): string =>
+  pipe(
+    Arr.get(words, index + NEXT),
+    Option.filter((next) => Option.isNone(tagOf(next))),
+    Option.getOrElse(() => ""),
   );
 
-const tagStartOf = (tag: string): RegExp =>
-  new RegExp(String.raw`\s+(?=@(?:${Arr.join([tag, ...KEPT_TAGS], "|")})(?:\s|$))`, "u");
-
-const readTags = (text: string, tag: string): readonly Tag[] => {
-  const tagStart = tagStartOf(tag);
-  const lines = pipe(
-    text,
-    Str.replaceAll(DOC_MARGIN, ""),
-    Str.split("\n"),
-    Arr.flatMap((line) => Str.split(line, tagStart)),
-    Arr.map(Str.trim),
-  );
-  return pipe(
-    lines,
-    Arr.findFirstIndex((line) => Option.isSome(tagOf(line))),
-    Option.match({
-      onNone: () => [],
-      onSome: (index) => tagsOf(Arr.drop(lines, index)),
-    }),
-  );
+const valueOf = (name: string, words: readonly string[], index: number): string => {
+  if (pipe(VALUELESS_TAGS, Arr.contains(name))) {
+    return "";
+  }
+  return valueAfter(words, index);
 };
 
-const tagText = ({ name, text }: Tag): string => oneLine([`@${name}`, text]);
+const tagsIn =
+  (known: readonly string[]) =>
+  (words: readonly string[]): readonly Tag[] =>
+    pipe(
+      words,
+      Arr.map((word, index) => [word, index] as const),
+      Arr.flatMap(([word, index]) =>
+        pipe(
+          tagOf(word),
+          Option.filter((name) => pipe(known, Arr.contains(name))),
+          Option.map((name) => ({ name, value: valueOf(name, words, index) })),
+          Option.toArray,
+        ),
+      ),
+    );
 
-const conceptText =
-  (tag: string) =>
-  (concept: Tag): string => {
-    const [id] = Str.split(Str.trim(concept.text), " ");
-    return oneLine([`@${tag}`, id]);
-  };
+const tagsOf =
+  (known: readonly string[]) =>
+  (spec: Spec): readonly Tag[] =>
+    tagsIn(known)([`${TAG_MARK}${spec.tag}`, ...wordsOf(spec.name), ...wordsOf(spec.description)]);
+
+const tagText = ({ name, value }: Tag): string =>
+  pipe([`${TAG_MARK}${name}`, value], Arr.filter(Str.isNonEmpty), Arr.join(WORD_SEPARATOR));
+
+const blockOf = (indent: string, lines: readonly [string, ...string[]]): string => {
+  const [first, ...rest] = lines;
+  if (Arr.isReadonlyArrayEmpty(rest)) {
+    return `/** ${first} */`;
+  }
+  return pipe(
+    [
+      "/**",
+      ...pipe(
+        lines,
+        Arr.map((line) => `${indent} * ${line}`),
+      ),
+      `${indent} */`,
+    ],
+    Arr.join(LINE_BREAK),
+  );
+};
 
 /** @internal */
 export const rewrittenDoc =
   (tag: string) =>
-  (text: string): Option.Option<string> => {
-    const tags = readTags(text, tag);
-    const kept = pipe(
-      tags,
-      Arr.filter(({ name }) => pipe(KEPT_TAGS, Arr.contains(name))),
-      Arr.map(tagText),
+  (text: string, indent = ""): Option.Option<string> => {
+    const tags = pipe(
+      parseJsdoc(text),
+      Arr.flatMap((block) => block.tags),
+      Arr.flatMap(tagsOf([tag, ...KEPT_TAGS])),
     );
     const concept = pipe(
       tags,
       Arr.findFirst(({ name }) => name === tag),
-      Option.map(conceptText(tag)),
       Option.toArray,
     );
-    return Arr.match([...concept, ...kept], {
+    const kept = pipe(
+      tags,
+      Arr.filter(({ name }) => pipe(KEPT_TAGS, Arr.contains(name))),
+      Arr.dedupeWith((left, right) => left.name === right.name),
+    );
+    return Arr.match(pipe([...concept, ...kept], Arr.map(tagText)), {
       onEmpty: () => Option.none(),
-      onNonEmpty: (parts) => Option.some(`/** ${Arr.join(parts, " ")} */`),
+      onNonEmpty: (lines) => Option.some(blockOf(indent, lines)),
     });
   };

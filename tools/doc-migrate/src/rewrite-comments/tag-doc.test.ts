@@ -12,20 +12,23 @@ describe("rewrittenDoc", () => {
     ).toStrictEqual(Option.some("/** @hime5 theme.mode */"));
   });
 
-  it("drops a description written after the id and keeps the internal tag", () => {
-    expect(rewrite("/**\n * @internal\n * @hime5 a.b What b means.\n */")).toStrictEqual(
-      Option.some("/** @hime5 a.b @internal */"),
+  it("drops a description written after the id and keeps the internal tag on its own line", () => {
+    expect(rewrite("/**\n * @internal\n * @hime5 a.b What b means.\n */", "  ")).toStrictEqual(
+      Option.some("/**\n   * @hime5 a.b\n   * @internal\n   */"),
     );
   });
 
-  it("drops the description of a block already on one line", () => {
+  it("splits the tags of a block written on one line", () => {
     expect(rewrite("/** @hime5 a.b What b means. @internal */")).toStrictEqual(
-      Option.some("/** @hime5 a.b @internal */"),
+      Option.some("/**\n * @hime5 a.b\n * @internal\n */"),
+    );
+    expect(rewrite("/** @hime5 a.b @stability experimental */")).toStrictEqual(
+      Option.some("/**\n * @hime5 a.b\n * @stability experimental\n */"),
     );
   });
 
   it("leaves a block it already wrote as it is", () => {
-    const written = "/** @hime5 a.b @internal */";
+    const written = "/**\n * @hime5 a.b\n * @internal\n */";
 
     expect(rewrite(written)).toStrictEqual(Option.some(written));
   });

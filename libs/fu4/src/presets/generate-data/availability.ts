@@ -193,7 +193,10 @@ const documentedKeys = (
 
 const decodeParserSchema = Schema.decodeEffect(Schema.fromJsonString(ParserSchema));
 
-/** @hime5 fu4.availability.availability @internal */
+/**
+ * @hime5 fu4.availability.availability
+ * @internal
+ */
 export const availability: Effect.Effect<
   Record<string, Availability>,
   GenerateDataError,

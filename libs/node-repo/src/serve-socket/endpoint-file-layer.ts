@@ -17,7 +17,10 @@ const endpointText = Effect.gen(function* endpointText() {
   return yield* encodeEndpoint({ port, token: Redacted.value(token) });
 });
 
-/** @hime5 node-repo.endpoint-file-layer.layer @internal */
+/**
+ * @hime5 node-repo.endpoint-file-layer.layer
+ * @internal
+ */
 export const endpointFileLayer = Layer.effectDiscard(
   Effect.gen(function* endpointFile() {
     const dataDirectory = yield* EndpointDirectory;

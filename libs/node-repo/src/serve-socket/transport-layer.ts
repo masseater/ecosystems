@@ -20,7 +20,10 @@ const socketServerLayer = Layer.unwrap(
   }),
 );
 
-/** @hime5 node-repo.transport-layer.transport-layer @internal */
+/**
+ * @hime5 node-repo.transport-layer.transport-layer
+ * @internal
+ */
 export const transportLayer = Layer.mergeAll(
   RpcServer.layerProtocolSocketServer,
   endpointFileLayer,
