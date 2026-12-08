@@ -1103,9 +1103,6 @@ importers:
 
   libs/injection-bisect:
     dependencies:
-      '@effect/ai-openrouter':
-        specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)
       '@jupyterlab/nbformat':
         specifier: 'catalog:'
         version: 4.6.7
@@ -1179,6 +1176,9 @@ importers:
         specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
+      '@effect/ai-openrouter':
+        specifier: 'catalog:'
+        version: 4.2.1(effect@4.2.1)
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0))
