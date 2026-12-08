@@ -8,16 +8,16 @@
 - 使う人が誰かは固定しない。名前、npm スコープ、リポジトリ、URL、パスは msch が動くリポジトリから読む。
 - コメントは既定で次だけを許す。
   - `/** @hime5 <id> <説明> */`
-    - TypeScript のファイルで、値を持つ const の直上
-    - TypeScript のファイルで、値から導けない type・interface の直上
+    - TypeScript のファイルで値を持つ const の直上
+    - TypeScript のファイルで値から導けない type・interface の直上
   - `/** @internal */`
-    - TypeScript のファイルで、パッケージ内部向けの export の直上
+    - TypeScript のファイルでパッケージ内部向けの export の直上
   - `/** @stability experimental */`、`/** @stability unstable */`
-    - TypeScript のファイルで、公開 export の直上
+    - TypeScript のファイルで公開 export の直上
   - シバン（`#!`）
     - 実行するスクリプトの 1 行目
   - `# v<版>`
-    - GitHub Actions のワークフローと action で、sha に固定した `uses:` の行末
+    - GitHub Actions のワークフローと action で sha に固定した `uses:` の行末
   - `# exit: <外す条件>`
     - ルートの pnpm-workspace.yaml の overrides・patchedDependencies・packageExtensions の各行末
     - ルートの Cargo.toml の [patch] の各行末
