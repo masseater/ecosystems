@@ -4,6 +4,7 @@ import type { UserConfig } from "vite-plus";
 import { describe, expect, it } from "vite-plus/test";
 
 import { exempt } from "#/config/index.ts";
+import { decisionTestRules } from "#/define-lint-preset/index.ts";
 
 import { WORKSPACE } from "./repository-config.test.support.ts";
 import { configOf } from "./repository-config.ts";
@@ -302,5 +303,34 @@ describe("repositoryConfig keeps what msch builds", () => {
     const kept = builtWith({ run: { tasks: { check: "true" } } });
 
     expect(kept).not.toHaveProperty(["run", "tasks", "check", "command"], "true");
+  });
+});
+
+const lastOverrideIn = (inCi: boolean): unknown =>
+  pipe(
+    configOf({
+      workspace: WORKSPACE,
+      cargo: NO_CARGO,
+      units: UNITS,
+      compat: { workspaces: [], inCi },
+      treeShaking: [],
+    }).lint?.overrides ?? [],
+    Arr.last,
+    Option.getOrUndefined,
+  );
+
+describe("repositoryConfig decision rules", () => {
+  it("turns every decision rule off in GitHub Actions, so CI asks no decision model", () => {
+    expect(lastOverrideIn(true)).toStrictEqual({
+      files: ["**/*.{ts,tsx}"],
+      rules: decisionTestRules,
+    });
+  });
+
+  it("keeps the decision rules outside GitHub Actions", () => {
+    expect(lastOverrideIn(false)).toStrictEqual({
+      files: ["**/*.test.ts"],
+      rules: decisionTestRules,
+    });
   });
 });

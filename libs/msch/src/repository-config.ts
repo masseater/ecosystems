@@ -94,9 +94,13 @@ const added = ({ files, excludeFiles, rules }: AddedOverride): OxlintOverride =>
     }),
   );
 
+/** @hime5 msch.repository-config.decision-sources */
+const DECISION_SOURCES = ["**/*.{ts,tsx}"];
+
 const lintOf = ({
   workspace,
   overrides = [],
+  compat,
 }: DerivedOptions): NonNullable<UserConfig["lint"]> => ({
   ...preset,
   ignorePatterns: exempt,
@@ -127,6 +131,7 @@ const lintOf = ({
     ...pipe(overrides, Arr.map(added)),
     ...workspace.lint.overrides,
     { files: ["**/*.test.ts"], rules: decisionTestRules },
+    ...Arr.filter([{ files: DECISION_SOURCES, rules: decisionTestRules }], () => compat.inCi),
   ],
 });
 
