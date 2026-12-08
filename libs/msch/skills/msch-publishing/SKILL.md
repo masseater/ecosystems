@@ -16,7 +16,7 @@ A version raised on main is the only release request, and only the release pull 
 2. `msch publish propose` raises the version of every workspace whose shipped files, or those of a private workspace it bundles, changed since the tag of its current version. The largest change among those commits decides the step: a breaking change (`!` or a `BREAKING CHANGE:` footer) is major, which stays minor before 1.0.0, `feat` is minor, and anything else is a patch. It raises the `Cargo.toml` and `src-tauri/Cargo.toml` of the workspace and their `Cargo.lock` entries with it. It writes the commit through the GitHub API with `GH_TOKEN`, which must be a token whose pull requests start the checks, such as the `GITHUB_APP_TOKEN` of the credentials action, and closes the release pull request when nothing waits.
 3. Merge the release pull request. The `release` workflow starts `publish` for each raised workspace.
 
-The job that runs `msch publish propose` checks out the whole history and its tags (`fetch-depth: 0`), because it reads the commits since each tag.
+`msch publish propose` reads the commits since each tag. It finds each tag through the GitHub API and deepens a shallow checkout until it reaches them, so the job keeps the default checkout depth and gives it a token in `GH_TOKEN` that can read the repository and open pull requests.
 
 To publish one workspace by hand, dispatch the `publish` workflow on main with its directory, such as `libs/y8` or `apps/yakusu`.
 

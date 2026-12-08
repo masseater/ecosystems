@@ -29,7 +29,7 @@ export const releasePlease = workflowRule({
 const DISPATCH = /\bmsch\s+publish\s+dispatch\b/u;
 const PROPOSE = /\bmsch\s+publish\s+propose\b/u;
 const PROPOSAL_MESSAGE =
-  "publishes with `msch publish dispatch` but never runs `msch publish propose`. Changes keep the versions main holds, and `msch publish propose` opens the pull request that raises them, so without it a change is never published. Run it after the dispatch, from a checkout with the whole history and tags.";
+  "publishes with `msch publish dispatch` but never runs `msch publish propose`. Changes keep the versions main holds, and `msch publish propose` opens the pull request that raises them, so without it a change is never published. Run it after the dispatch.";
 
 /** @internal */
 export const releaseProposal = workflowRule({

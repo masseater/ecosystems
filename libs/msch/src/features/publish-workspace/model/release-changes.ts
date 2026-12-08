@@ -8,6 +8,7 @@ import type { ManifestText } from "#/shared/lib/manifest-texts.ts";
 
 import { bumpOf, nextVersion, strongestOf } from "./bump.ts";
 import type { Edit, Moved } from "./crate-versions.ts";
+import { reachCommits, tagCommit } from "./history.ts";
 import { isVersioned, tagOf } from "./manifest.ts";
 
 const UNSHIPPED =
@@ -27,6 +28,11 @@ interface Package {
   readonly version: string;
   readonly text: string;
   readonly depends: readonly string[];
+}
+
+interface Released {
+  readonly pack: Package;
+  readonly since: string;
 }
 
 interface Hidden {
@@ -147,13 +153,6 @@ export const withVersion = (text: string, version: string): string =>
 const git = (args: readonly string[]): ReturnType<typeof outputOf> =>
   outputOf({ command: "git", args });
 
-const tagCommit = Effect.fn("publish.tagCommit")(function* tagCommit(tag: string) {
-  return yield* git(["rev-parse", "--quiet", "--verify", `refs/tags/${tag}^{commit}`]).pipe(
-    Effect.asSome,
-    Effect.orElseSucceed(() => Option.none<string>()),
-  );
-});
-
 const raiseFor =
   (pack: Package) =>
   (to: string): Raise => ({
@@ -164,19 +163,25 @@ const raiseFor =
     manifest: { path: pack.file, text: withVersion(pack.text, to) },
   });
 
-const raiseOf = Effect.fn("publish.raiseOf")(function* raiseOf(
-  hidden: HiddenPackages,
-  head: string,
-  pack: Package,
-) {
+const releasedOf = Effect.fn("publish.releasedOf")(function* releasedOf(pack: Package) {
   const since = yield* tagCommit(tagOf(pack));
   if (Option.isNone(since)) {
     yield* Effect.logInfo(`${pack.name} ${pack.version} is not out yet, so it is released first`);
-    return Option.none<Raise>();
   }
+  return pipe(
+    since,
+    Option.map((commit): Released => ({ pack, since: commit })),
+  );
+});
+
+const raiseOf = Effect.fn("publish.raiseOf")(function* raiseOf(
+  hidden: HiddenPackages,
+  head: string,
+  { pack, since }: Released,
+) {
   const paths = [pack.directory, ...bundledDirectories(hidden, pack)];
   const format = `--format=${RECORD}%B${UNIT}`;
-  const log = yield* git(["log", format, "--name-only", `${since.value}..${head}`, "--", ...paths]);
+  const log = yield* git(["log", format, "--name-only", `${since}..${head}`, "--", ...paths]);
   const bumps = pipe(shippedMessages(log, paths), Arr.map(bumpOf));
   return pipe(
     strongestOf(bumps),
@@ -198,7 +203,16 @@ export const raisesAt = Effect.fn("publish.raisesAt")(function* raisesAt(head: s
     manifests,
     Arr.flatMap((manifest) => Option.toArray(packageAt(manifest))),
   );
-  const found = yield* Effect.forEach(packages, (pack) => raiseOf(hidden, head, pack), {
+  const looked = yield* Effect.forEach(packages, releasedOf, { concurrency: LOOKUP_CONCURRENCY });
+  const released = Arr.getSomes(looked);
+  yield* reachCommits(
+    head,
+    pipe(
+      released,
+      Arr.map(({ since }) => since),
+    ),
+  );
+  const found = yield* Effect.forEach(released, (entry) => raiseOf(hidden, head, entry), {
     concurrency: LOOKUP_CONCURRENCY,
   });
   return Arr.getSomes(found);
