@@ -20,6 +20,8 @@ export OPENROUTER_API_KEY=sk-or-...
 
 `openRouter` reads `OPENROUTER_API_KEY`. Use `withApiKey` to pass the key from your own config instead.
 
+In a browser page, add `BROWSER_SOURCES` to the page's Content Security Policy. It lists the WebAssembly permission, the OCR scripts and language data that tesseract.js loads from jsDelivr, the blob worker it starts and OpenRouter.
+
 ## Check a text
 
 ```ts

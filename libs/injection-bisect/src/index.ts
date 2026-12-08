@@ -43,6 +43,7 @@ export { pptReader } from "#/read-document/index.ts";
 export { SPREADSHEET_READERS } from "#/read-document/index.ts";
 export type { Document, Parser, Reader, Span, Unit, Unreadable } from "#/document/index.ts";
 export { imageReaderOf } from "#/read-document/index.ts";
+export { BROWSER_SOURCES } from "#/read-document/index.ts";
 export type { OcrOptions } from "#/read-document/index.ts";
 export { pdfReaderOf } from "#/read-document/index.ts";
 export { ReadError } from "#/document/index.ts";
