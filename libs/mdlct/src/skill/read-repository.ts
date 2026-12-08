@@ -38,7 +38,10 @@ const listFiles = (
 const isSkillDocument = (file: string): boolean =>
   SKILL_DOCUMENT.test(file) && !Arr.contains(segmentsOf(file), FIXTURES);
 
-/** @hime5 mdlct.read-repository.skill-document-file @internal */
+/**
+ * @hime5 mdlct.read-repository.skill-document-file
+ * @internal
+ */
 export interface SkillDocumentFile {
   readonly file: string;
   readonly text: string;

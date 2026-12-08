@@ -45,7 +45,10 @@ const LOOKUP_CONCURRENCY = 4;
 /** @hime5 msch.published-dependencies.sections */
 const SECTIONS = ["dependencies", "optionalDependencies"] as const;
 
-/** @hime5 msch.published-dependencies.missing-version @internal */
+/**
+ * @hime5 msch.published-dependencies.missing-version
+ * @internal
+ */
 export interface MissingVersion {
   readonly file: string;
   readonly line: number;
@@ -275,7 +278,10 @@ const wantedIn = Effect.fn("wantedIn")(function* wantedIn(root: string) {
   return pipe(packages, Arr.flatMap(wantedBy({ siblings, catalog, routes })));
 });
 
-/** @hime5 msch.published-dependencies.reach @internal */
+/**
+ * @hime5 msch.published-dependencies.reach
+ * @internal
+ */
 export type Reach = "change" | "landed";
 
 const dueIn = (reach: Reach, due: Due): ReturnType<typeof overdue> => {

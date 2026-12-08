@@ -10,10 +10,16 @@ import type { Player, Position } from "#/player.ts";
 /** @hime5 desktop-shell.play-media.player.tick */
 const TICK = "200 millis";
 
-/** @hime5 desktop-shell.play-media.player.stage @internal */
+/**
+ * @hime5 desktop-shell.play-media.player.stage
+ * @internal
+ */
 export const stageAtom = Atom.make(Option.none<HTMLElement>());
 
-/** @hime5 desktop-shell.play-media.player.player @internal */
+/**
+ * @hime5 desktop-shell.play-media.player.player
+ * @internal
+ */
 export const playerAtom = Atom.make(
   Effect.fnUntraced(function* player(get) {
     const stage = yield* Effect.fromOption(get(stageAtom));

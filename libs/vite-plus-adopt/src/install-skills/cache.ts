@@ -9,7 +9,10 @@ export const SkillCacheDirectory = Context.Reference<Option.Option<string>>(
   { defaultValue: Option.none },
 );
 
-/** @hime5 vite-plus-adopt.install-skills.skill-cache-directory @internal */
+/**
+ * @hime5 vite-plus-adopt.install-skills.skill-cache-directory
+ * @internal
+ */
 export const skillCacheDirectory: Effect.Effect<string, VpToolsError, Path.Path> = Effect.gen(
   function* skillCache() {
     const configured = yield* SkillCacheDirectory;

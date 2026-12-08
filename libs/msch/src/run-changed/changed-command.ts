@@ -39,7 +39,10 @@ const changed = Effect.fn("changed")(function* changed(input: {
   return yield* Effect.void;
 });
 
-/** @hime5 msch.changed-command.command @internal */
+/**
+ * @hime5 msch.changed-command.command
+ * @internal
+ */
 export const changedCommand = Command.make(
   "changed",
   {

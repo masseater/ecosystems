@@ -11,14 +11,14 @@ const VALUELESS_TAGS = ["internal"];
 /** @hime5 doc-migrate.tag-mark */
 const TAG_MARK = "@";
 
-/** @hime5 doc-migrate.word-gap */
-const WORD_GAP = " ";
+/** @hime5 doc-migrate.word-separator */
+const WORD_SEPARATOR = " ";
 
 /** @hime5 doc-migrate.next-word */
 const NEXT = 1;
 
 /** @hime5 doc-migrate.line-break */
-const LINE_BREAK = "\n";
+export const LINE_BREAK = "\n";
 
 /** @hime5 doc-migrate.tag */
 interface Tag {
@@ -33,7 +33,7 @@ const tagOf = (word: string): Option.Option<string> =>
   );
 
 const wordsOf = (text: string): readonly string[] =>
-  pipe(Str.split(text, WORD_GAP), Arr.filter(Str.isNonEmpty));
+  pipe(Str.split(text, WORD_SEPARATOR), Arr.filter(Str.isNonEmpty));
 
 const valueAfter = (words: readonly string[], index: number): string =>
   pipe(
@@ -71,7 +71,7 @@ const tagsOf =
     tagsIn(known)([`${TAG_MARK}${spec.tag}`, ...wordsOf(spec.name), ...wordsOf(spec.description)]);
 
 const tagText = ({ name, value }: Tag): string =>
-  pipe([`${TAG_MARK}${name}`, value], Arr.filter(Str.isNonEmpty), Arr.join(WORD_GAP));
+  pipe([`${TAG_MARK}${name}`, value], Arr.filter(Str.isNonEmpty), Arr.join(WORD_SEPARATOR));
 
 const blockOf = (indent: string, lines: readonly [string, ...string[]]): string => {
   const [first, ...rest] = lines;

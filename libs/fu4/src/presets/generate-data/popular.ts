@@ -157,7 +157,10 @@ const fetchAction =
 const isOutdated = ({ action }: Fetched): boolean =>
   Str.isEmpty(action.using) || isRetiredRuntime(action.using);
 
-/** @hime5 fu4.generate-data.popular.popular-actions @internal */
+/**
+ * @hime5 fu4.generate-data.popular.popular-actions
+ * @internal
+ */
 export const popularActions: Effect.Effect<
   PopularActions,
   GenerateDataError,

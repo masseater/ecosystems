@@ -16,9 +16,15 @@ const SUCCESS = 0;
 /** @hime5 node-repo.load-transformers-runtime.hex */
 const HEX = 16;
 
-/** @hime5 node-repo.load-transformers-runtime.services @internal */
+/**
+ * @hime5 node-repo.load-transformers-runtime.services
+ * @internal
+ */
 export type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
-/** @hime5 node-repo.load-transformers-runtime.failure @internal */
+/**
+ * @hime5 node-repo.load-transformers-runtime.failure
+ * @internal
+ */
 export type Failure = ModelServerError | PlatformError.PlatformError | Schema.SchemaError;
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Json));

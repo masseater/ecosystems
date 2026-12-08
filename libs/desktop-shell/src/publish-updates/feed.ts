@@ -139,7 +139,10 @@ const writeLatest = Effect.fn("updaterFeed.writeLatest")(function* writeLatest(
   return file;
 });
 
-/** @hime5 desktop-shell.feed.updater-feed @internal */
+/**
+ * @hime5 desktop-shell.feed.updater-feed
+ * @internal
+ */
 export const updaterFeed = Effect.gen(function* updaterFeed() {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const tag = yield* Config.String("RELEASE_TAG");

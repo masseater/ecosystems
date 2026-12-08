@@ -24,10 +24,16 @@ export const perMedia = <Value>(initial: Value): Atom.Writable<Value> =>
     },
   ).pipe(Atom.keepAlive);
 
-/** @hime5 desktop-shell.range.range-atom @internal */
+/**
+ * @hime5 desktop-shell.range.range-atom
+ * @internal
+ */
 export const rangeAtom = perMedia(Option.none<Range>());
 
-/** @hime5 desktop-shell.range.anchor-atom @internal */
+/**
+ * @hime5 desktop-shell.range.anchor-atom
+ * @internal
+ */
 export const anchorAtom = perMedia(Option.none<number>());
 
 export const spanOf = ([one, other]: readonly [number, number]): Range => ({

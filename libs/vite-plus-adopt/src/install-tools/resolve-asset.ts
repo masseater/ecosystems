@@ -18,7 +18,10 @@ import { PLATFORMS, pickAsset } from "./pick-asset.ts";
 import { releaseBase } from "./plan.ts";
 import type { Planned } from "./plan.ts";
 
-/** @hime5 vite-plus-adopt.resolve-asset.resolved @internal */
+/**
+ * @hime5 vite-plus-adopt.resolve-asset.resolved
+ * @internal
+ */
 export interface Resolved {
   readonly planned: Planned;
   readonly url: string;

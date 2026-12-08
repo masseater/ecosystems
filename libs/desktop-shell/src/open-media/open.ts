@@ -6,7 +6,10 @@ import type { Opened } from "#/media-notes/index.ts";
 import { openedAtom } from "#/media/index.ts";
 import { runtime } from "#/runtime.ts";
 
-/** @hime5 desktop-shell.open.link @internal */
+/**
+ * @hime5 desktop-shell.open.link
+ * @internal
+ */
 export const linkAtom = Atom.make("").pipe(Atom.keepAlive);
 
 const shown = (
@@ -22,15 +25,24 @@ const shown = (
     ),
   );
 
-/** @hime5 desktop-shell.open.open-link @internal */
+/**
+ * @hime5 desktop-shell.open.open-link
+ * @internal
+ */
 export const openLinkAtom = runtime.fn((link: string) =>
   openLink(link).pipe(Effect.asSome, Effect.flatMap(shown)),
 );
 
-/** @hime5 desktop-shell.open.open-file @internal */
+/**
+ * @hime5 desktop-shell.open.open-file
+ * @internal
+ */
 export const openFileAtom = runtime.fn((path: string) =>
   openFile(path).pipe(Effect.asSome, Effect.flatMap(shown)),
 );
 
-/** @hime5 desktop-shell.open.choose-file @internal */
+/**
+ * @hime5 desktop-shell.open.choose-file
+ * @internal
+ */
 export const chooseFileAtom = runtime.fn(() => chooseFile.pipe(Effect.flatMap(shown)));

@@ -24,7 +24,10 @@ const TREE_ENTRY = /^\d+ blob (?<oid>[0-9a-f]+)\t(?<name>.+)$/u;
 const oidOf = groupOf("oid");
 const nameOf = groupOf("name");
 
-/** @hime5 msch.pinned-catalog.pinned-services @internal */
+/**
+ * @hime5 msch.pinned-catalog.pinned-services
+ * @internal
+ */
 export type PinnedServices = FileSystem.FileSystem | Path.Path | RepositoryFiles;
 
 /** @hime5 msch.pinned-catalog.done */

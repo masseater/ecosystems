@@ -50,7 +50,10 @@ const SPEAKER = String.raw`/^:::[\w-]+\n[\s\S]*?\n:::$/m`;
 /** @hime5 msch.repository-text.ellipsis */
 const ELLIPSIS = "…";
 
-/** @hime5 msch.repository-text.built-allowances @internal */
+/**
+ * @hime5 msch.repository-text.built-allowances
+ * @internal
+ */
 export const BUILT_ALLOWANCES: readonly string[] = [QUOTATION, SPEAKER];
 
 const filtersOf = (properNouns: readonly string[]): Readonly<Record<string, object | boolean>> => ({

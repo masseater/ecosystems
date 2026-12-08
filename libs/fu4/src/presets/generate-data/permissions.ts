@@ -50,7 +50,10 @@ const levelsOf =
       Option.getOrElse(Arr.empty<string>),
     );
 
-/** @hime5 fu4.generate-data.permissions.permissions @internal */
+/**
+ * @hime5 fu4.generate-data.permissions.permissions
+ * @internal
+ */
 export const permissions: Effect.Effect<
   Record<string, readonly string[]>,
   GenerateDataError,

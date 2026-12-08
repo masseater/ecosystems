@@ -1,6 +1,9 @@
 import type { Report } from "@r_masseater/y8/rules";
 
-/** @hime5 mdlct.finding.rule-id @internal */
+/**
+ * @hime5 mdlct.finding.rule-id
+ * @internal
+ */
 export type RuleId =
   | "frontmatter"
   | "document-frontmatter"
@@ -14,7 +17,10 @@ export type RuleId =
   | "unpinned-url"
   | "unarchived-url";
 
-/** @hime5 mdlct.finding.finding @internal */
+/**
+ * @hime5 mdlct.finding.finding
+ * @internal
+ */
 export interface Finding extends Report {
   readonly rule: RuleId;
 }

@@ -28,7 +28,10 @@ const ROOT_INPUT =
 /** @hime5 msch.compat-plan.separator */
 const SEPARATOR = "/";
 
-/** @hime5 msch.compat-plan.reach @internal */
+/**
+ * @hime5 msch.compat-plan.reach
+ * @internal
+ */
 export interface Reach {
   readonly workspace: string;
   readonly closure: readonly string[];
