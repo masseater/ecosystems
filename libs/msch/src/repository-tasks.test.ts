@@ -139,6 +139,15 @@ const tasksWithUsage = (
     treeShaking: [],
   });
 
+describe("msch", () => {
+  it("runs beside the checks of the units instead of after them", () => {
+    expect(tasksWithUsage(Option.none())).toHaveProperty(
+      "msch.dependsOn",
+      expect.not.arrayContaining(["check"]),
+    );
+  });
+});
+
 describe("usage", () => {
   it("leaves the checks unmetered and adds no usage task without usage", () => {
     const tasks = tasksWithUsage(Option.none());

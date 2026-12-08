@@ -12,6 +12,7 @@ export type TaskInputs = NonNullable<Extract<NonNullable<Task["cache"]>, object>
 export interface PackageUnit {
   readonly directory: string;
   readonly unrelated: readonly string[];
+  readonly unrelatedPackages: readonly string[];
 }
 
 export interface CompatUnits {
@@ -93,10 +94,12 @@ const SKILL_LINKS = ["!.agents/skills/*/**", "!.claude/skills/*/**"];
 
 const notUnder = (directory: string): string => `!${directory}/**`;
 
+const notLinked = (packageName: string): string => `!**/node_modules/${packageName}/**`;
+
 interface Chain {
   readonly prefix: string;
   readonly command: string;
-  readonly after: string;
+  readonly after: readonly string[];
   readonly inputs: Readonly<TaskInputs>;
 }
 
@@ -105,16 +108,25 @@ const chainedUnitsOf = (packages: readonly PackageUnit[], chain: Chain): Tasks =
     packages,
     Arr.map(({ directory }) => `${chain.prefix}${directory}`),
   );
+  const before = pipe(
+    names,
+    Arr.map((name) => [name]),
+  );
   return pipe(
-    Arr.zip(names, [chain.after, ...names]),
+    Arr.zip(names, [chain.after, ...before]),
     Arr.zip(packages),
-    Arr.map(([[name, before], { directory, unrelated }]): readonly [string, Task] => [
+    Arr.map(([[name, after], unit]): readonly [string, Task] => [
       name,
       {
-        command: `${chain.command} ${quoted(directory)}`,
-        dependsOn: [before],
+        command: `${chain.command} ${quoted(unit.directory)}`,
+        dependsOn: [...after],
         cache: {
-          input: [...chain.inputs, ...SKILL_LINKS, ...pipe(unrelated, Arr.map(notUnder))],
+          input: [
+            ...chain.inputs,
+            ...SKILL_LINKS,
+            ...pipe(unit.unrelated, Arr.map(notUnder)),
+            ...pipe(unit.unrelatedPackages, Arr.map(notLinked)),
+          ],
           output: [],
           untrackedEnv: UNTRACKED_ENV,
         },
@@ -137,6 +149,7 @@ export interface UnitOptions {
   readonly treeShaking: readonly PackageUnit[];
   readonly run: (command: string) => string;
   readonly inputs: Readonly<TaskInputs>;
+  readonly builds: readonly string[];
 }
 
 export interface UnitTasks {
@@ -152,18 +165,19 @@ export const unitTasksOf = ({
   treeShaking,
   run,
   inputs,
+  builds,
 }: UnitOptions): UnitTasks => {
   const checkUnits = checkUnitsOf(units, run, inputs);
   const compatUnits = chainedUnitsOf(compat.workspaces, {
     prefix: COMPAT_UNIT,
     command: COMPAT,
-    after: "msch",
+    after: ["msch"],
     inputs: [...inputs, ...COMPAT_ROOT_INPUTS],
   });
   const treeShakingUnits = chainedUnitsOf(treeShaking, {
     prefix: TREE_SHAKING_UNIT,
     command: run(TREE_SHAKING),
-    after: "msch",
+    after: builds,
     inputs,
   });
   return {

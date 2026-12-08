@@ -4,8 +4,8 @@ import { unitTasksOf } from "./unit-tasks.ts";
 
 /** @hime5 msch.test.unit-tasks.packages */
 const PACKAGES = [
-  { directory: "libs/app", unrelated: [] },
-  { directory: "libs/kit", unrelated: ["libs/app"] },
+  { directory: "libs/app", unrelated: [], unrelatedPackages: [] },
+  { directory: "libs/kit", unrelated: ["libs/app"], unrelatedPackages: ["@scope/app"] },
 ];
 
 /** @hime5 msch.test.unit-tasks.options */
@@ -15,6 +15,7 @@ const OPTIONS = {
   treeShaking: PACKAGES,
   run: (command: string): string => command,
   inputs: [{ auto: true }],
+  builds: ["libs/app#native", "libs/app#verify"],
 };
 
 describe("compat", () => {
@@ -32,7 +33,12 @@ describe("compat", () => {
 
     expect(units).toHaveProperty(
       ["compat:libs/kit", "cache", "input"],
-      expect.arrayContaining(["!libs/app/**", "!.agents/skills/*/**", "pnpm-lock.yaml"]),
+      expect.arrayContaining([
+        "!libs/app/**",
+        "!**/node_modules/@scope/app/**",
+        "!.agents/skills/*/**",
+        "pnpm-lock.yaml",
+      ]),
     );
   });
 
@@ -54,18 +60,21 @@ describe("compat", () => {
 });
 
 describe("tree-shaking", () => {
-  it("checks each packed workspace in a task of its own after msch, keyed on no workspace outside what it bundles", () => {
+  it("checks each packed workspace in a task of its own once the workspaces are built, keyed on no workspace outside what it bundles", () => {
     const { units, treeShaking } = unitTasksOf(OPTIONS);
 
     expect(treeShaking.dependsOn).toStrictEqual(["tree-shaking:libs/app", "tree-shaking:libs/kit"]);
-    expect(units).toHaveProperty(["tree-shaking:libs/app", "dependsOn"], ["msch"]);
+    expect(units).toHaveProperty(
+      ["tree-shaking:libs/app", "dependsOn"],
+      ["libs/app#native", "libs/app#verify"],
+    );
     expect(units).toHaveProperty(
       ["tree-shaking:libs/kit", "command"],
       "msch tree-shaking 'libs/kit'",
     );
     expect(units).toHaveProperty(
       ["tree-shaking:libs/kit", "cache", "input"],
-      expect.arrayContaining(["!libs/app/**"]),
+      expect.arrayContaining(["!libs/app/**", "!**/node_modules/@scope/app/**"]),
     );
   });
 });

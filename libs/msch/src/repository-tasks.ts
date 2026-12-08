@@ -151,13 +151,14 @@ export const tasksOf = ({
 }: TaskOptions): NonNullable<NonNullable<UserConfig["run"]>["tasks"]> => {
   const inputs: TaskInputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
   const run = commandOf(usage);
-  const unitTasks = unitTasksOf({ units, compat, treeShaking, run, inputs });
+  const builds = [...workspace.tasks.native, ...workspace.tasks.verify];
+  const unitTasks = unitTasksOf({ units, compat, treeShaking, run, inputs, builds });
   const checks: Tasks = {
     ...commands,
     check: unitTasks.check,
     msch: {
       command: run(MSCH_VERIFY_COMMANDS.msch),
-      dependsOn: ["check", ...workspace.tasks.native],
+      dependsOn: [...workspace.tasks.native],
       cache: false,
     },
     audit: { command: AUDIT, cache: false },

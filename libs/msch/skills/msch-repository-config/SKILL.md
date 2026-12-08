@@ -61,7 +61,8 @@ Each runs `vp check` on its own paths and is cached on the files it reads, so th
 Every `check:*` task runs after the `entries` task, which writes the deploy and site entries to `node_modules/.msch/entries.json`.
 The config reads that file instead of the sources, so a change to one source does not count as a change to every task that loads the config.
 The root `tree-shaking` and `compat` tasks work the same way, with one `tree-shaking:<workspace>` task for each packed workspace and one `compat:<workspace>` task for each package that declares `engines.node`.
-Each runs one after another after `msch`, and its cache leaves out the workspaces outside the workspace's dependency closure, so a change reruns only the packages that reach it.
+Each runs one after another, the `tree-shaking:*` tasks once the workspace builds are done and the `compat:*` tasks after `msch`, and its cache leaves out the workspaces outside the workspace's dependency closure and their links under `node_modules`, so a change or a version bump reruns only the packages that reach it.
+The `msch` task does not wait for `check`, so the two run side by side.
 The root `test` task runs through `msch changed`.
 It passes it only the workspaces whose files, dependencies or installed packages changed since the last pass.
 It records passes under `node_modules/.cache/msch/changed`; delete that directory to test everything again.
