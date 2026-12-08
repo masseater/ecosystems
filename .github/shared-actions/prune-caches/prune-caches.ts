@@ -62,13 +62,12 @@ const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string
   { prefix: "pnpm-store-", group: sameKind },
   { prefix: "vpa-tools-", group: sameKind },
   { prefix: "vite-task-", group: sameKind },
-  { prefix: "oxlint-plugin-decision-", group: sameKind },
   { prefix: "msch-", group: sameRun },
   { prefix: "pnpm-metadata-", group: sameRun },
 ];
 
 /** @hime5 ecosystems.prune-caches.retired */
-const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-"];
+const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-", "oxlint-plugin-decision-"];
 
 for (const { prefix, group } of KINDS) {
   const onDefault = cachesOf(
