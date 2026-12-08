@@ -84,8 +84,11 @@ export const workspacesBeside = Effect.fn("compat.workspaces")(function* workspa
 
 type Entry = readonly [string, string];
 
+/** @hime5 msch.compat-workspace.build-args */
+const BUILD_ARGS = ["run", "--no-cache", "build"];
+
 const builtTarball = Effect.fn("compat.pack")(function* builtTarball(directory: string) {
-  yield* mustSucceed({ command: "vp", args: ["run", "build"], cwd: directory });
+  yield* mustSucceed({ command: "vp", args: BUILD_ARGS, cwd: directory });
   return yield* pack(directory);
 });
 

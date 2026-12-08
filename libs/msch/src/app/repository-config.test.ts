@@ -17,8 +17,13 @@ const NO_CARGO = Option.none<CargoInputs>();
 /** @hime5 msch.test.repository-config.units */
 const UNITS = [{ name: ".", paths: ["README.md"] }];
 
-const builtWith = (options: Omit<DerivedOptions, "workspace" | "cargo" | "units">): UserConfig =>
-  configOf({ ...options, workspace: WORKSPACE, cargo: NO_CARGO, units: UNITS });
+/** @hime5 msch.test.repository-config.no-compat */
+const NO_COMPAT = { workspaces: [], inCi: false };
+
+const builtWith = (
+  options: Omit<DerivedOptions, "workspace" | "cargo" | "units" | "compat">,
+): UserConfig =>
+  configOf({ ...options, workspace: WORKSPACE, cargo: NO_CARGO, units: UNITS, compat: NO_COMPAT });
 
 /** @hime5 msch.test.repository-config.config */
 const config = builtWith({
@@ -117,6 +122,7 @@ describe("repositoryConfig daily", () => {
     const native = configOf({
       cargo: NO_CARGO,
       units: UNITS,
+      compat: NO_COMPAT,
       workspace: {
         ...WORKSPACE,
         tasks: { verify: [], test: [], native: ["@r_masseater/y8#native"] },
@@ -131,11 +137,8 @@ describe("repositoryConfig daily", () => {
 });
 
 describe("repositoryConfig compat task", () => {
-  it("runs compat only for the workspaces whose inputs changed since it last passed", () => {
-    expect(config).toHaveProperty(
-      ["run", "tasks", "compat", "command"],
-      "msch changed -- msch publish compat-changed",
-    );
+  it("runs no compat task in a repository without a package to check", () => {
+    expect(config).toHaveProperty(["run", "tasks", "compat", "dependsOn"], []);
   });
 });
 
