@@ -3,31 +3,16 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import popularActions from "#/presets/upstream/zizmor/popular-actions.json" with { type: "json" };
 import popularPreCommit from "#/presets/upstream/zizmor/popular-pre-commit-repos.json" with { type: "json" };
 
-/**
- * Characters a slug may contain, inserted one at a time to find popular slugs that a name drops a
- * character from.
- * @hime5 fu4.typosquat.slug-alphabet
- */
+/** @hime5 fu4.typosquat.slug-alphabet Characters a slug may contain, inserted one at a time to find popular slugs that a name drops a character from. */
 const ALPHABET = Arr.fromIterable("abcdefghijklmnopqrstuvwxyz0123456789-_./");
 
-/**
- * Separators tried when joining reordered words, so a reordering with a different separator still
- * matches.
- * @hime5 fu4.typosquat.word-delimiters
- */
+/** @hime5 fu4.typosquat.word-delimiters Separators tried when joining reordered words, so a reordering with a different separator still matches. */
 const DELIMITERS = Arr.fromIterable("-_/");
 
-/**
- * Cap on how many words are reordered, keeping the permutation count bounded for long slugs.
- * @hime5 fu4.typosquat.max-words
- */
+/** @hime5 fu4.typosquat.max-words Cap on how many words are reordered, keeping the permutation count bounded for long slugs. */
 const MAX_WORDS = 5;
 
-/**
- * Keyboard neighbours and look-alike glyphs for each character, the common mistakes a typosquatter
- * imitates.
- * @hime5 fu4.typosquat.typo-map
- */
+/** @hime5 fu4.typosquat.typo-map Keyboard neighbours and look-alike glyphs for each character, the common mistakes a typosquatter imitates. */
 const TYPOS: ReadonlyMap<string, readonly string[]> = new Map([
   ["1", ["2", "q", "i", "l"]],
   ["2", ["1", "q", "w", "3"]],
@@ -71,74 +56,41 @@ const TYPOS: ReadonlyMap<string, readonly string[]> = new Map([
   ["/", ["-", "_"]],
 ]);
 
-/**
- * Zero, used as a start index, an insertion width and the end of permutation recursion.
- * @hime5 fu4.typosquat.none
- */
+/** @hime5 fu4.typosquat.none Zero, used as a start index, an insertion width and the end of permutation recursion. */
 const NONE = 0;
 
-/**
- * One, the step to the following character or word.
- * @hime5 fu4.typosquat.next
- */
+/** @hime5 fu4.typosquat.next One, the step to the following character or word. */
 const NEXT = 1;
 
-/**
- * Width of two adjacent characters replaced when collapsing or swapping them.
- * @hime5 fu4.typosquat.pair-width
- */
+/** @hime5 fu4.typosquat.pair-width Width of two adjacent characters replaced when collapsing or swapping them. */
 const PAIR = 2;
 
-/**
- * Highest ASCII code point; repeated characters above it are not collapsed.
- * @hime5 fu4.typosquat.ascii-limit
- */
+/** @hime5 fu4.typosquat.ascii-limit Highest ASCII code point; repeated characters above it are not collapsed. */
 const ASCII_LIMIT = 127;
 
-/**
- * Index of the code point read from a single character.
- * @hime5 fu4.typosquat.first-code-point
- */
+/** @hime5 fu4.typosquat.first-code-point Index of the code point read from a single character. */
 const FIRST = 0;
 
-/**
- * Trailing digits stripped to see whether a name differs from a popular slug only by a version
- * number.
- * @hime5 fu4.typosquat.version-suffix
- */
+/** @hime5 fu4.typosquat.version-suffix Trailing digits stripped to see whether a name differs from a popular slug only by a version number. */
 const VERSION_SUFFIX = /[0-9]+$/u;
 
-/**
- * Trailing dashes left behind after the version digits are stripped.
- * @hime5 fu4.typosquat.dash-suffix
- */
+/** @hime5 fu4.typosquat.dash-suffix Trailing dashes left behind after the version digits are stripped. */
 const DASH_SUFFIX = /-+$/u;
 
-/**
- * Splits a slug into words that can be reordered.
- * @hime5 fu4.typosquat.word-delimiter
- */
+/** @hime5 fu4.typosquat.word-delimiter Splits a slug into words that can be reordered. */
 const WORD_DELIMITER = /[-_/]/u;
 
-/** Tells whether a character is plain ASCII, so only such repeats count as doubled letters. */
 const isAscii = (char: string): boolean =>
   Option.exists(pipe(char, Str.codePointAt(FIRST)), (code) => code <= ASCII_LIMIT);
 
-/** Splits text into its characters, keeping surrogate pairs together. */
 const charsOf = (text: string): readonly string[] => Arr.fromIterable(text);
 
-/** Joins characters back into one string. */
 const joined = (chars: readonly string[]): string => Arr.join(chars, "");
 
-/** Owner part of an owner/repo slug, or the whole slug when it has no slash. */
 const ownerOf = (slug: string): string =>
   Option.getOrElse(Arr.head(Str.split("/")(slug)), () => slug);
 
-/**
- * Popular actions and pre-commit repositories mapped to their owners, the names a squatter would
- * imitate.
- * @hime5 fu4.typosquat.popular-corpus
- */
+/** @hime5 fu4.typosquat.popular-corpus Popular actions and pre-commit repositories mapped to their owners, the names a squatter would imitate. */
 const CORPUS: ReadonlyMap<string, string> = new Map(
   pipe(
     Arr.appendAll(popularActions, popularPreCommit),
@@ -147,9 +99,6 @@ const CORPUS: ReadonlyMap<string, string> = new Map(
   ),
 );
 
-/**
- * The kind of mistake that links a name to a popular slug, worded to complete the finding message.
- */
 type Kind =
   | "omits characters in"
   | "repeats characters in"
@@ -158,7 +107,6 @@ type Kind =
   | "uses a common typo for"
   | "only changes the version from";
 
-/** Tells whether a candidate is a popular slug owned by someone other than the name's owner. */
 const isKnownElsewhere =
   (owner: string) =>
   (candidate: string): boolean =>
@@ -167,10 +115,6 @@ const isKnownElsewhere =
       Option.exists((known) => known !== owner),
     );
 
-/**
- * Reports a candidate as a squat of the kind given when it is popular under another owner and
- * differs from the name.
- */
 const squatOf =
   (name: string, owner: string, kind: Kind) =>
   (candidate: string): Option.Option<string> =>
@@ -179,26 +123,17 @@ const squatOf =
       () => candidate !== name && isKnownElsewhere(owner)(candidate),
     );
 
-/**
- * Rebuilds a name with a span of characters replaced by others, the shared step of every typo
- * generator.
- */
 const replaced =
   (chars: readonly string[], index: number, width: number) =>
   (inserted: readonly string[]): string =>
     joined(Arr.flatten([Arr.take(chars, index), inserted, Arr.drop(chars, index + width)]));
 
-/** Each pair of neighbouring characters with the index of the first. */
 const adjacentPairs = (chars: readonly string[]): readonly (readonly [number, string, string])[] =>
   pipe(
     Arr.zip(chars, Arr.drop(chars, NEXT)),
     Arr.map(([left, right], index) => [index, left, right] as const),
   );
 
-/**
- * Variants of a name with a doubled ASCII letter collapsed to one, catching names that repeat a
- * character of a popular slug.
- */
 const repeated = (name: string): readonly string[] => {
   const chars = charsOf(name);
   return pipe(
@@ -208,7 +143,6 @@ const repeated = (name: string): readonly string[] => {
   );
 };
 
-/** Variants of a name with two neighbouring characters exchanged. */
 const swappedCharacters = (name: string): readonly string[] => {
   const chars = charsOf(name);
   return pipe(
@@ -218,16 +152,11 @@ const swappedCharacters = (name: string): readonly string[] => {
   );
 };
 
-/** The name without its trailing version number, when that differs from the name. */
 const version = (name: string): readonly string[] => {
   const trimmed = pipe(name, Str.replace(VERSION_SUFFIX, ""), Str.replace(DASH_SUFFIX, ""));
   return Arr.filter([trimmed], (each) => Str.isNonEmpty(each) && each !== name);
 };
 
-/**
- * Variants of a name with one character inserted anywhere, catching names that leave out a
- * character of a popular slug.
- */
 const omitted = (name: string): readonly string[] => {
   const chars = charsOf(name);
   return pipe(
@@ -241,11 +170,9 @@ const omitted = (name: string): readonly string[] => {
   );
 };
 
-/** Items with the one at an index left out. */
 const without = <Value>(items: readonly Value[], index: number): readonly Value[] =>
   Arr.appendAll(Arr.take(items, index), Arr.drop(items, index + NEXT));
 
-/** Every ordered selection of a given size from items. */
 const permutations = <Value>(
   items: readonly Value[],
   size: number,
@@ -264,7 +191,6 @@ const permutations = <Value>(
   );
 };
 
-/** Every reordering of a name's words, joined with each delimiter. */
 const swappedWords = (name: string): readonly string[] => {
   const tokens = Str.split(WORD_DELIMITER)(name);
   if (tokens.length === NEXT) {
@@ -281,11 +207,9 @@ const swappedWords = (name: string): readonly string[] => {
   );
 };
 
-/** Common typos for one character, or none when it has no entry. */
 const typosOf = (char: string): readonly string[] =>
   Option.getOrElse(Option.fromNullishOr(TYPOS.get(char)), (): readonly string[] => []);
 
-/** Variants of a name with one character replaced by a common typo. */
 const typos = (name: string): readonly string[] => {
   const chars = charsOf(name);
   return pipe(
@@ -299,10 +223,7 @@ const typos = (name: string): readonly string[] => {
   );
 };
 
-/**
- * Typo generators paired with the kind each reports, tried in order until one finds a popular slug.
- * @hime5 fu4.typosquat.checks
- */
+/** @hime5 fu4.typosquat.checks Typo generators paired with the kind each reports, tried in order until one finds a popular slug. */
 const CHECKS: readonly (readonly [Kind, (name: string) => readonly string[]])[] = [
   ["repeats characters in", repeated],
   ["swaps characters in", swappedCharacters],
@@ -312,13 +233,9 @@ const CHECKS: readonly (readonly [Kind, (name: string) => readonly string[]])[] 
   ["uses a common typo for", typos],
 ];
 
-/**
- * Memo of search results by owner and name, so each action is checked once per run.
- * @hime5 fu4.typosquat.squat-cache
- */
+/** @hime5 fu4.typosquat.squat-cache Memo of search results by owner and name, so each action is checked once per run. */
 const squats = new Map<string, Option.Option<string>>();
 
-/** Finds the first popular slug a name looks like a typo of, unless the name is itself popular. */
 const searched = (name: string, owner: string): Option.Option<string> => {
   if (CORPUS.has(name)) {
     return Option.none();
@@ -331,10 +248,6 @@ const searched = (name: string, owner: string): Option.Option<string> => {
   );
 };
 
-/**
- * Describes which popular action or pre-commit repository a name imitates, for the typosquatting
- * audit.
- */
 export const firstSquat =
   (name: string) =>
   (owner: string): Option.Option<string> => {

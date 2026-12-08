@@ -2,16 +2,10 @@ import { describe, expect, it } from "@effect/vitest";
 
 import { snapshotUrlOf, withSnapshots } from "./rewrite.ts";
 
-/**
- * Live page whose links the tests point at its archived copy.
- * @hime5 mdlct.test.rewrite.page
- */
+/** @hime5 mdlct.test.rewrite.page Live page whose links the tests point at its archived copy. */
 const PAGE = "https://example.com/article";
 
-/**
- * Wayback Machine copy of the page that links are rewritten to.
- * @hime5 mdlct.test.rewrite.snapshot
- */
+/** @hime5 mdlct.test.rewrite.snapshot Wayback Machine copy of the page that links are rewritten to. */
 const SNAPSHOT = snapshotUrlOf(PAGE, "20260101000000");
 
 describe("withSnapshots", () => {

@@ -23,31 +23,17 @@ import { isRepositoryBody } from "#/presets/audit-workflows/step.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { usesMatches } from "#/presets/audit-workflows/uses.ts";
 
-/**
- * Identifier and summary of the audit for GitHub Actions features that are best avoided.
- * @hime5 fu4.misfeature.meta
- */
+/** @hime5 fu4.misfeature.meta Identifier and summary of the audit for GitHub Actions features that are best avoided. */
 const meta = { ident: "misfeature", desc: "usage of GitHub Actions misfeatures" } as const;
 
-/**
- * Shells GitHub Actions knows, whose scripts the other audits can analyze.
- * @hime5 fu4.misfeature.well-known-shells
- */
+/** @hime5 fu4.misfeature.well-known-shells Shells GitHub Actions knows, whose scripts the other audits can analyze. */
 const WELL_KNOWN = new Set(["bash", "pwsh", "python", "sh", "powershell"]);
 
-/**
- * Names of the Windows CMD shell, which limits script analysis.
- * @hime5 fu4.misfeature.cmd-shells
- */
+/** @hime5 fu4.misfeature.cmd-shells Names of the Windows CMD shell, which limits script analysis. */
 const CMD = new Set(["cmd", "cmd.exe"]);
 
-/** Recognizes a step that uses actions/setup-python. */
 const isSetupPython = usesMatches("actions/setup-python");
 
-/**
- * Finding for setup-python's pip-install input, which installs packages outside a virtual
- * environment.
- */
 const uses = (view: StepView): Drafts => {
   const { body } = view;
   if (
@@ -75,7 +61,6 @@ const uses = (view: StepView): Drafts => {
   ];
 };
 
-/** Findings for a run step using CMD or a shell GitHub Actions does not know. */
 const run = (view: StepView): Drafts =>
   pipe(
     view.shell(),
@@ -111,7 +96,6 @@ const run = (view: StepView): Drafts =>
     }),
   );
 
-/** Picks the run or uses check by the kind of step. */
 const step = (view: StepView): Drafts => {
   if (view.body.type === "run") {
     return run(view);
@@ -119,8 +103,5 @@ const step = (view: StepView): Drafts => {
   return uses(view);
 };
 
-/**
- * Audit that flags brittle features such as setup-python's pip-install and unusual or CMD shells.
- * @hime5 fu4.misfeature.audit
- */
+/** @hime5 fu4.misfeature.audit Audit that flags brittle features such as setup-python's pip-install and unusual or CMD shells. */
 export const misfeature: Audit = { ...meta, step, compositeStep: step };

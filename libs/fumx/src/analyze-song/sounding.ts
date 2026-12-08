@@ -4,28 +4,17 @@ import { Note as TonalNote } from "tonal";
 import type { Note, Role, Song } from "#/song/index.ts";
 import { fractionOf } from "#/ticks.ts";
 
-/**
- * Overlap reported when two time ranges do not meet.
- * @hime5 fumx.sounding.none
- */
+/** @hime5 fumx.sounding.none Overlap reported when two time ranges do not meet. */
 const NONE = 0;
 
-/**
- * Bar reported for a tick before the first bar starts.
- * @hime5 fumx.sounding.first-bar
- */
+/** @hime5 fumx.sounding.first-bar Bar reported for a tick before the first bar starts. */
 const FIRST = 1;
 
-/** Range of ticks a sound occupies, from start up to end. */
 export interface Span {
   readonly start: number;
   readonly end: number;
 }
 
-/**
- * A note as heard: its track, source position, bar, role, pitch and the ticks it actually sounds
- * for after the gate.
- */
 export interface Sounding extends Span {
   readonly track: string;
   readonly line: number;
@@ -37,13 +26,9 @@ export interface Sounding extends Span {
   readonly pitchClass: string;
 }
 
-/**
- * Microtonal cents suffix of a written spelling, removed before reading the pitch class.
- * @hime5 fumx.sounding.cents
- */
+/** @hime5 fumx.sounding.cents Microtonal cents suffix of a written spelling, removed before reading the pitch class. */
 const CENTS = /[+-]\d+c$/u;
 
-/** Pitch class of a note as written, falling back to the one implied by its MIDI number. */
 const pitchClassOf = (note: Note): string => {
   const written = TonalNote.pitchClass(Str.replace(CENTS, "")(note.spelling));
   if (Str.isNonEmpty(written)) {
@@ -52,13 +37,11 @@ const pitchClassOf = (note: Note): string => {
   return TonalNote.pitchClass(TonalNote.fromMidi(note.midi));
 };
 
-/** Number of ticks two ranges share, used to weigh how much notes sound together. */
 export const overlapOf =
   (left: Span) =>
   (right: Span): number =>
     Math.max(NONE, Math.min(left.end, right.end) - Math.max(left.start, right.start));
 
-/** Notes of unmuted tracks as they actually sound, for harmonic analysis. */
 export const soundingsOf = (song: Song): readonly Sounding[] => {
   const audible = pipe(
     song.tracks,
@@ -88,7 +71,6 @@ export const soundingsOf = (song: Song): readonly Sounding[] => {
   );
 };
 
-/** Bar and offset within it at which a tick falls, for reporting findings in musical terms. */
 export const positionOf =
   (song: Song) =>
   (tick: number): { readonly bar: number; readonly offset: string } =>

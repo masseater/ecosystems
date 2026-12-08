@@ -1,67 +1,37 @@
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
-/**
- * Pinned commit of the Bach chorale collection so the style table is rebuilt from the same scores.
- * @hime5 fumx.corpus.bach-commit
- */
+/** @hime5 fumx.corpus.bach-commit Pinned commit of the Bach chorale collection so the style table is rebuilt from the same scores. */
 const BACH_COMMIT = "a95574f9e93b4d72a96cd390a059df4f8471ddb6";
 
-/**
- * Raw file location of the kern scores at the pinned commit.
- * @hime5 fumx.corpus.bach-base
- */
+/** @hime5 fumx.corpus.bach-base Raw file location of the kern scores at the pinned commit. */
 const BACH_BASE = `https://raw.githubusercontent.com/craigsapp/bach-370-chorales/${BACH_COMMIT}/kern`;
 
-/**
- * Highest chorale number in the collection, the end of the range fetched.
- * @hime5 fumx.corpus.bach-numbers
- */
+/** @hime5 fumx.corpus.bach-numbers Highest chorale number in the collection, the end of the range fetched. */
 const BACH_NUMBERS = 371;
 
-/**
- * Width the chorale number is zero-padded to in score file names.
- * @hime5 fumx.corpus.digits
- */
+/** @hime5 fumx.corpus.digits Width the chorale number is zero-padded to in score file names. */
 const DIGITS = 3;
 
-/**
- * Number of the first chorale in the collection.
- * @hime5 fumx.corpus.first
- */
+/** @hime5 fumx.corpus.first Number of the first chorale in the collection. */
 const FIRST = 1;
 
-/**
- * HTTP status meaning a chorale number has no score, which is skipped rather than failing.
- * @hime5 fumx.corpus.not-found
- */
+/** @hime5 fumx.corpus.not-found HTTP status meaning a chorale number has no score, which is skipped rather than failing. */
 const NOT_FOUND = 404;
 
-/**
- * Number of score downloads in flight at once.
- * @hime5 fumx.corpus.parallel
- */
+/** @hime5 fumx.corpus.parallel Number of score downloads in flight at once. */
 const PARALLEL = 16;
 
-/**
- * Browsable link to the pinned chorale collection, cited as the source of the style table.
- * @hime5 fumx.corpus.bach-source
- */
+/** @hime5 fumx.corpus.bach-source Browsable link to the pinned chorale collection, cited as the source of the style table. */
 export const BACH_SOURCE = `https://github.com/craigsapp/bach-370-chorales/tree/${BACH_COMMIT}`;
 
-/** One chorale from the corpus with its file name and Humdrum kern text. */
 export interface Score {
   readonly name: string;
   readonly kern: string;
 }
 
-/** File name of a chorale from its number, zero-padded as in the collection. */
 const nameOf = (number: number): string => `chor${Str.padStart(DIGITS, "0")(String(number))}`;
 
-/**
- * Downloads one chorale's kern file, giving nothing when the collection has no score of that
- * number.
- */
 const fetchScore = Effect.fn("fetchScore")(function* fetchScore(name: string) {
   const client = yield* HttpClient.HttpClient;
   const response = yield* client.get(`${BACH_BASE}/${name}.krn`);
@@ -73,11 +43,7 @@ const fetchScore = Effect.fn("fetchScore")(function* fetchScore(name: string) {
   return Option.some({ name, kern });
 });
 
-/**
- * Downloads every Bach chorale that exists in the pinned collection, the corpus the style table is
- * built from.
- * @internal
- */
+/** @internal */
 export const bachChorales = Effect.fn("bachChorales")(function* bachChorales() {
   const names = pipe(Arr.range(FIRST, BACH_NUMBERS), Arr.map(nameOf));
   const scores = yield* Effect.forEach(names, fetchScore, { concurrency: PARALLEL });

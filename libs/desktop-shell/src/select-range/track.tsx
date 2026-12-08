@@ -7,13 +7,9 @@ import type { Span } from "#/select-range/range.ts";
 import { SpanRect } from "#/select-range/span-rect.tsx";
 import { SpansLayer } from "#/select-range/spans-layer.tsx";
 
-/**
- * Beginning of the song, where the full-length lane starts.
- * @hime5 desktop-shell.track.start
- */
+/** @hime5 desktop-shell.track.start Beginning of the song, where the full-length lane starts. */
 const START = 0;
 
-/** Timeline bar showing the song length, marked spans, the selected range and the playhead. */
 export const Track = ({
   position,
   spans,

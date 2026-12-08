@@ -3,29 +3,15 @@ import path from "node:path";
 
 import { EXIT_FAILURE, env, isRecord } from "../shared/runner.ts";
 
-/**
- * At most one distinct value, used to require that every shard reports the same shard count and the
- * same task split.
- * @hime5 ecosystems.verify-shards.single
- */
+/** @hime5 ecosystems.verify-shards.single At most one distinct value, used to require that every shard reports the same shard count and the same task split. */
 const SINGLE = 1;
 
-/**
- * Position of the value inside an object entry pair, used to keep only numeric durations.
- * @hime5 ecosystems.verify-shards.entry-value-index
- */
+/** @hime5 ecosystems.verify-shards.entry-value-index Position of the value inside an object entry pair, used to keep only numeric durations. */
 const VALUE = 1;
 
-/**
- * Zero, the count of reports or problems that means nothing was found.
- * @hime5 ecosystems.verify-shards.none
- */
+/** @hime5 ecosystems.verify-shards.none Zero, the count of reports or problems that means nothing was found. */
 const NONE = 0;
 
-/**
- * What one verify shard job recorded: its index, how many shards ran, how the tasks were assigned
- * and how long each task took.
- */
 interface Report {
   readonly shard: number;
   readonly shards: number;
@@ -33,10 +19,6 @@ interface Report {
   readonly durations: Readonly<Record<string, number>>;
 }
 
-/**
- * Keeps only the entries of a parsed object whose values are numbers, dropping anything malformed
- * in a shard's durations.
- */
 const numbers = (value: unknown): Readonly<Record<string, number>> => {
   if (!isRecord(value)) {
     return {};
@@ -48,14 +30,9 @@ const numbers = (value: unknown): Readonly<Record<string, number>> => {
   );
 };
 
-/**
- * Tells whether parsed fields carry a shard index, a shard count and an assignment of the right
- * kinds.
- */
 const isShard = (shard: unknown, shards: unknown, assignment: unknown): boolean =>
   typeof shard === "number" && typeof shards === "number" && typeof assignment === "string";
 
-/** Turns parsed JSON into a shard report, or nothing when it lacks the expected fields. */
 const reportFrom = (parsed: unknown): readonly Report[] => {
   if (!isRecord(parsed)) {
     return [];
@@ -74,7 +51,6 @@ const reportFrom = (parsed: unknown): readonly Report[] => {
   ];
 };
 
-/** Reads the report a shard job left in a file, or nothing when the file is absent. */
 const reportOf = (file: string): readonly Report[] => {
   if (!existsSync(file)) {
     return [];
@@ -82,7 +58,6 @@ const reportOf = (file: string): readonly Report[] => {
   return reportFrom(JSON.parse(readFileSync(file, "utf8")));
 };
 
-/** Collects the reports of every shard artifact downloaded under a directory. */
 const reportsIn = (directory: string): readonly Report[] => {
   if (!existsSync(directory)) {
     return [];
@@ -92,7 +67,6 @@ const reportsIn = (directory: string): readonly Report[] => {
   );
 };
 
-/** Reports a failure when the shard jobs did not all end successfully. */
 const resultProblems = (result: string): readonly string[] => {
   if (result === "success") {
     return [];
@@ -100,10 +74,6 @@ const resultProblems = (result: string): readonly string[] => {
   return [`the shard jobs ended with ${result}`];
 };
 
-/**
- * Reports a failure unless exactly as many reports arrived as the shards they all claim to be part
- * of.
- */
 const countProblems = (reports: readonly Report[]): readonly string[] => {
   const counts = new Set(reports.map((report) => report.shards));
   const [count = NONE] = counts;
@@ -113,7 +83,6 @@ const countProblems = (reports: readonly Report[]): readonly string[] => {
   return [`${String(reports.length)} reports came from shards of counts ${[...counts].join(", ")}`];
 };
 
-/** Lists the shard indexes that left no report behind. */
 const missingProblems = (reports: readonly Report[]): readonly string[] => {
   const [count = NONE] = reports.map((report) => report.shards);
   const seen = new Set(reports.map((report) => report.shard));
@@ -126,7 +95,6 @@ const missingProblems = (reports: readonly Report[]): readonly string[] => {
   return [`no report from shards ${missing.join(", ")}`];
 };
 
-/** Reports a failure when shards disagree on how the tasks were split among them. */
 const assignmentProblems = (reports: readonly Report[]): readonly string[] => {
   if (new Set(reports.map((report) => report.assignment)).size <= SINGLE) {
     return [];
@@ -134,30 +102,18 @@ const assignmentProblems = (reports: readonly Report[]): readonly string[] => {
   return ["the shards split the tasks in different ways"];
 };
 
-/**
- * Every shard report downloaded for this verify run.
- * @hime5 ecosystems.verify-shards.reports
- */
+/** @hime5 ecosystems.verify-shards.reports Every shard report downloaded for this verify run. */
 const reports = reportsIn(env("VERIFY_REPORTS"));
 
-/**
- * Path the merged task durations are written to, so the next run can balance its shards.
- * @hime5 ecosystems.verify-shards.durations-target
- */
+/** @hime5 ecosystems.verify-shards.durations-target Path the merged task durations are written to, so the next run can balance its shards. */
 const target = env("VERIFY_DURATIONS");
 
-/**
- * Task durations from all shards combined into one record.
- * @hime5 ecosystems.verify-shards.merged-durations
- */
+/** @hime5 ecosystems.verify-shards.merged-durations Task durations from all shards combined into one record. */
 const merged = Object.fromEntries(reports.flatMap((report) => Object.entries(report.durations)));
 mkdirSync(path.dirname(target), { recursive: true });
 writeFileSync(target, JSON.stringify(merged));
 
-/**
- * Every reason the sharded verify run failed, printed before the job exits with failure.
- * @hime5 ecosystems.verify-shards.problems
- */
+/** @hime5 ecosystems.verify-shards.problems Every reason the sharded verify run failed, printed before the job exits with failure. */
 const problems = [
   ...resultProblems(env("VERIFY_RESULT")),
   ...countProblems(reports),

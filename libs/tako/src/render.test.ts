@@ -8,22 +8,14 @@ import type { Format, Theme } from "#/figure/index.ts";
 
 import { renderFigure } from "./render.ts";
 
-/**
- * Magic bytes every PDF output must begin with.
- * @hime5 tako.test.render.pdf-header
- */
+/** @hime5 tako.test.render.pdf-header Magic bytes every PDF output must begin with. */
 const PDF_HEADER = "%PDF";
 
-/**
- * Turns rendered bytes into text so the SVG or PDF output can be inspected.
- * @hime5 tako.test.render.decoder
- */
+/** @hime5 tako.test.render.decoder Turns rendered bytes into text so the SVG or PDF output can be inspected. */
 const decoder = new TextDecoder();
 
-/** Resolves a Typst fixture next to the tests to its absolute path. */
 const fixture = (name: string): string => new URL(`fixtures/${name}`, import.meta.url).pathname;
 
-/** Renders a fixture with a theme and output format and returns the output as text. */
 const render = (name: string, theme: Theme, format: Format): Effect.Effect<string, RenderError> =>
   Effect.tryPromise({
     try: () => renderFigure({ file: fixture(name), theme, format }),
@@ -65,10 +57,7 @@ it.effect("a kind that does not exist fails with the Typst message", () =>
   }),
 );
 
-/**
- * Figure parts that must each render in both the light and the dark theme.
- * @hime5 tako.test.render.figures
- */
+/** @hime5 tako.test.render.figures Figure parts that must each render in both the light and the dark theme. */
 const FIGURES = [
   "cycle",
   "tree",
@@ -94,10 +83,7 @@ for (const figure of FIGURES) {
   );
 }
 
-/**
- * Examples shipped with the draw-infographic skill that must each render in both themes.
- * @hime5 tako.test.render.examples
- */
+/** @hime5 tako.test.render.examples Examples shipped with the draw-infographic skill that must each render in both themes. */
 const EXAMPLES = [
   "annotated",
   "bars",
@@ -117,7 +103,6 @@ const EXAMPLES = [
   "trend",
 ] as const;
 
-/** Resolves an example of the draw-infographic skill to its absolute path. */
 const example = (name: string): string =>
   new URL(`../skills/draw-infographic/assets/${name}.typ`, import.meta.url).pathname;
 

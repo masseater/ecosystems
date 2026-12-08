@@ -5,11 +5,7 @@ import {
   insecureUrlScheme,
 } from "#/presets/audit-workflows/rules/index.ts";
 
-/**
- * Audits of repository configuration beside workflows, such as Dependabot settings and insecure URL
- * schemes.
- * @hime5 fu4.audit-concerns.config
- */
+/** @hime5 fu4.audit-concerns.config Audits of repository configuration beside workflows, such as Dependabot settings and insecure URL schemes. */
 export const CONFIG: readonly Audit[] = [
   dependabotExecution,
   dependabotCooldown,

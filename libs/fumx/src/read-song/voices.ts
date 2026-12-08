@@ -6,13 +6,11 @@ import type { TrackSource, VoiceLine } from "#generated/langium/ast.ts";
 import type { LineKind } from "./items.ts";
 import type { From } from "./problem.ts";
 
-/** Track a voice line writes to and the kind of source that track plays. */
 export interface Voice {
   readonly track: string;
   readonly kind: LineKind;
 }
 
-/** Lists the voice names a drum kit declares, or none when the kit is unknown. */
 const voicesOf =
   (kits: Song["kits"]) =>
   (name: string): readonly string[] =>
@@ -29,7 +27,6 @@ const voicesOf =
       }),
     );
 
-/** Classifies a track by its source as a kit with its voices, an instrument or audio. */
 const sourceKindOf =
   (kits: Song["kits"]): From<TrackSource, LineKind> =>
   (source) =>
@@ -45,10 +42,6 @@ const sourceKindOf =
       }),
     );
 
-/**
- * Resolves the track a voice line targets, treating the master line specially, or none when the
- * track is unresolved.
- */
 export const voiceOf =
   (kits: Song["kits"]): From<VoiceLine, Option.Option<Voice>> =>
   (line) => {

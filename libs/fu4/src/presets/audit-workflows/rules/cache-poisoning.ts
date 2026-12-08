@@ -24,7 +24,6 @@ import {
 import { cacheAware, meta } from "./cache-poisoning-locations.ts";
 import { scenarioOf } from "./cache-poisoning-scenario.ts";
 
-/** Finds where a job enables cache writes, if its effective cache mode can write. */
 const writesCache = (job: NormalJob | ReusableJob): Option.Option<SymbolicLocation> => {
   const cache = effectiveCacheMode(job);
   if (cache.mode !== "write" && cache.mode !== "write-only") {
@@ -33,10 +32,6 @@ const writesCache = (job: NormalJob | ReusableJob): Option.Option<SymbolicLocati
   return cache.location;
 };
 
-/**
- * Reports a job that can write to the cache while its workflow runs on a trigger external actors
- * control.
- */
 const dangerousWrite = (job: NormalJob | ReusableJob): Drafts => {
   const trigger = pipe(
     DANGEROUS_TRIGGERS,
@@ -60,10 +55,6 @@ const dangerousWrite = (job: NormalJob | ReusableJob): Drafts => {
   ];
 };
 
-/**
- * Reports cache-using steps of a job when the job matches a publishing scenario a poisoned cache
- * could tamper with.
- */
 const scenarioFindings = (job: NormalJob): Drafts => {
   const steps = pipe(stepsOf(job), Arr.map(stepView));
   return Option.match(scenarioOf(job)(steps), {
@@ -76,11 +67,7 @@ const scenarioFindings = (job: NormalJob): Drafts => {
   });
 };
 
-/**
- * Audit reporting jobs whose cache could be poisoned by untrusted triggers or reused in release
- * builds.
- * @hime5 fu4.cache-poisoning.audit
- */
+/** @hime5 fu4.cache-poisoning.audit Audit reporting jobs whose cache could be poisoned by untrusted triggers or reused in release builds. */
 export const cachePoisoning: Audit = {
   ...meta,
   normalJob: (job) => {

@@ -4,23 +4,16 @@ import type { Document, YAMLMap } from "yaml";
 
 import { reportsFinish } from "./finish-jobs.ts";
 import { stepEdits } from "./rewrite-steps.ts";
+import type { SetupDefaults } from "./rewrite-steps.ts";
 import { MAINTAIN_WORKFLOW, SETUP_ACTION, ACTIONS_REF, ACTIONS_USE } from "./shared-actions.ts";
 import { telemetryEdit, tokenEdit } from "./step-inputs.ts";
-import { applyEdits, itemsOf, scalarText, usesOf } from "./yaml-nodes.ts";
+import { applyEdits, itemsOf, scalarText, stepsOf, usesOf } from "./yaml-nodes.ts";
 import type { Edit } from "./yaml-nodes.ts";
 
-/**
- * Matches the ref after the at sign of a uses value, so a shared action reference can be repinned
- * to the current sha.
- * @hime5 msch.rewrite-document.after-ref
- */
+/** @hime5 msch.rewrite-document.after-ref Matches the ref after the at sign of a uses value, so a shared action reference can be repinned to the current sha. */
 const AFTER_REF = /@.*$/u;
 
-/**
- * Result of rewriting a workflow or action file: the new text plus facts about it that later checks
- * need, such as whether it runs setup and which jobs it has.
- * @internal
- */
+/** @internal */
 export interface Rewritten {
   readonly source: string;
   readonly includesSetup: boolean;
@@ -28,17 +21,13 @@ export interface Rewritten {
   readonly jobs: readonly string[];
 }
 
-/**
- * Workflow or action text to rewrite, together with the setup actions the repository defines
- * locally.
- * @internal
- */
+/** @internal */
 export interface Original {
   readonly source: string;
   readonly localSetups: ReadonlySet<string>;
+  readonly setupDefaults?: SetupDefaults;
 }
 
-/** Edits that repin every uses reference to a shared action onto the current shared actions sha. */
 const pinEdits = (document: Document, source: string): readonly Edit[] => {
   const found: Edit[] = [];
   visit(document, {
@@ -64,10 +53,6 @@ const pinEdits = (document: Document, source: string): readonly Edit[] => {
   return found;
 };
 
-/**
- * Reads the key and value pairs of a YAML mapping at a path, empty when nothing or a non-mapping
- * sits there.
- */
 const tableAt = (
   document: Document,
   path: readonly string[],
@@ -83,7 +68,6 @@ const tableAt = (
     Option.getOrElse((): readonly (readonly [string, unknown])[] => []),
   );
 
-/** Lists the job mappings of a workflow document. */
 const jobsOf = (document: Document): readonly YAMLMap[] =>
   pipe(
     tableAt(document, ["jobs"]),
@@ -91,61 +75,44 @@ const jobsOf = (document: Document): readonly YAMLMap[] =>
     Arr.filter(isMap),
   );
 
-/** Lists the steps of one workflow job, empty for anything that is not a mapping. */
-const stepsOf = (job: unknown): readonly unknown[] =>
-  pipe(
-    Option.liftPredicate(job, isMap),
-    Option.map((map) => itemsOf(map.get("steps", true))),
-    Option.getOrElse((): readonly unknown[] => []),
-  );
-
-/** Lists the steps of a composite action's runs section. */
 const actionSteps = (document: Document): readonly unknown[] => {
   const steps: unknown = document.getIn(["runs", "steps"], true);
   return itemsOf(steps);
 };
 
-/** Gathers every step of a document, from workflow jobs and from a composite action alike. */
 const allSteps = (document: Document): readonly unknown[] =>
   pipe(jobsOf(document), Arr.flatMap(stepsOf), Arr.appendAll(actionSteps(document)));
 
-/** Tells whether any step in the document uses the shared setup action. */
 const includesSetup = (document: Document): boolean =>
   pipe(
     allSteps(document),
     Arr.some((step) => pipe(usesOf(step), Str.startsWith(`${SETUP_ACTION}@`))),
   );
 
-/** Tells whether any job calls the shared reusable workflow that maintains caches. */
 const callsMaintain = (document: Document): boolean =>
   pipe(
     jobsOf(document),
     Arr.some((job) => pipe(usesOf(job), Str.startsWith(`${MAINTAIN_WORKFLOW}@`))),
   );
 
-/** Edits that bring the token inputs of each step in line with the shared actions' conventions. */
 const tokenEdits = (document: Document, source: string): readonly Edit[] =>
   pipe(allSteps(document), Arr.map(tokenEdit(source)), Arr.getSomes);
 
-/**
- * Edits that bring the telemetry inputs of each step in line with the shared actions' conventions.
- */
-const telemetryEdits = (document: Document, source: string): readonly Edit[] =>
-  pipe(allSteps(document), Arr.map(telemetryEdit(source)), Arr.getSomes);
+const telemetryEdits = (document: Document): readonly Edit[] =>
+  pipe(allSteps(document), Arr.map(telemetryEdit), Arr.getSomes);
 
-/** Names of the inputs the workflow or action declares, so step rewrites can refer to them. */
 const inputNames = (document: Document): readonly string[] =>
   pipe(
     tableAt(document, ["inputs"]),
     Arr.map(([name]) => name),
   );
 
-/**
- * Rewrites a workflow or action file to the shared actions' conventions in one pass and reports its
- * setup use, cache maintenance call and reporting jobs.
- * @internal
- */
-export const rewriteDocument = ({ source, localSetups }: Original): Rewritten => {
+/** @internal */
+export const rewriteDocument = ({
+  source,
+  localSetups,
+  setupDefaults = new Map(),
+}: Original): Rewritten => {
   const document = parseDocument(source);
   const inputs = inputNames(document);
   const edits = pipe(
@@ -156,10 +123,10 @@ export const rewriteDocument = ({ source, localSetups }: Original): Rewritten =>
       ),
       document.getIn(["runs", "steps"], true),
     ],
-    Arr.flatMap((steps) => stepEdits({ steps, source, localSetups, inputs })),
+    Arr.flatMap((steps) => stepEdits({ steps, source, localSetups, setupDefaults, inputs })),
     Arr.appendAll(pinEdits(document, source)),
     Arr.appendAll(tokenEdits(document, source)),
-    Arr.appendAll(telemetryEdits(document, source)),
+    Arr.appendAll(telemetryEdits(document)),
   );
   const rewritten = applyEdits({ source, edits });
   const result = parseDocument(rewritten);
@@ -174,3 +141,44 @@ export const rewriteDocument = ({ source, localSetups }: Original): Rewritten =>
     ),
   };
 };
+
+const defaultOf = (input: unknown): Option.Option<string> =>
+  pipe(
+    Option.liftPredicate(input, isMap),
+    Option.map((declared) => declared.get("default", true)),
+    Option.filter(isScalar),
+    Option.map(({ value }) => `"${String(value)}"`),
+  );
+
+const declaredInputs = (source: string): YAMLMap["items"] =>
+  pipe(
+    Option.liftPredicate(parseDocument(source).get("inputs", true), isMap),
+    Option.map(({ items }) => items),
+    Option.getOrElse((): YAMLMap["items"] => []),
+  );
+
+const defaultEntry = ({
+  key,
+  value,
+}: YAMLMap["items"][number]): readonly (readonly [string, string])[] =>
+  pipe(
+    Option.liftPredicate(key, isScalar),
+    Option.zipWith(defaultOf(value), (name, fallback) => [String(name.value), fallback] as const),
+    Option.toArray,
+  );
+
+const declaredDefaults = (source: string): ReadonlyMap<string, string> =>
+  new Map(pipe(declaredInputs(source), Arr.flatMap(defaultEntry)));
+
+/** @internal */
+export const setupDefaultsOf = (
+  actions: readonly { readonly name: string; readonly source: string }[],
+  localSetups: ReadonlySet<string>,
+): SetupDefaults =>
+  new Map(
+    pipe(
+      actions,
+      Arr.filter(({ name }) => localSetups.has(name)),
+      Arr.map(({ name, source }) => [name, declaredDefaults(source)] as const),
+    ),
+  );

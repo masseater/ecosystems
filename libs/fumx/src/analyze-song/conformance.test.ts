@@ -5,14 +5,12 @@ import { songOf } from "./analysis.test.support.ts";
 import type { BarSpec } from "./analysis.test.support.ts";
 import { analyze } from "./analysis.ts";
 
-/** Analyzes bars and returns the chord symbols found in them. */
 const symbolsOf = (bars: readonly BarSpec[]): readonly string[] =>
   pipe(
     analyze(songOf(bars)).chords,
     Arr.map((chord) => chord.symbol),
   );
 
-/** Analyzes bars and returns the detected key as tonic and mode, or none. */
 const keyOf = (bars: readonly BarSpec[]): string =>
   pipe(
     analyze(songOf(bars)).key,
@@ -20,11 +18,7 @@ const keyOf = (bars: readonly BarSpec[]): string =>
     Option.getOrElse(() => "none"),
   );
 
-/**
- * Cases checking that the analysis names triads, inversions, suspensions and seventh chords from
- * their voicing.
- * @hime5 fumx.test.conformance.chords
- */
+/** @hime5 fumx.test.conformance.chords Cases checking that the analysis names triads, inversions, suspensions and seventh chords from their voicing. */
 const CHORDS: readonly (readonly [string, BarSpec, string])[] = [
   ["a major triad", { bass: "C2", keys: "E3 G3" }, "CM"],
   ["a major triad in first inversion", { bass: "E2", keys: "G3 C4" }, "CM/E"],
@@ -54,10 +48,7 @@ describe("chord names", () => {
   });
 });
 
-/**
- * Cases checking that the analysis finds the key of a cadence in major and minor.
- * @hime5 fumx.test.conformance.keys
- */
+/** @hime5 fumx.test.conformance.keys Cases checking that the analysis finds the key of a cadence in major and minor. */
 const KEYS: readonly (readonly [string, readonly BarSpec[], string])[] = [
   [
     "I IV V I in G major",

@@ -5,25 +5,17 @@ import { descriptionOf, field, lower, partsOf } from "#/rust-item/lower.ts";
 import { distinct } from "#/rust-item/names.ts";
 import type { Field, Item, UnsupportedSchema, Variant } from "#/rust-item/types.ts";
 
-/** Schema representation a generated Rust item is built from. */
 type Representation = SchemaRepresentation.Representation;
 
-/** Struct-like schema representation with named properties. */
 type Objects = SchemaRepresentation.Objects;
 
-/** Rust item being produced, which fails when the schema cannot be expressed in Rust. */
 type Built = Effect.Effect<Item, UnsupportedSchema>;
 
-/** A named schema definition waiting to become a Rust item. */
 type Entry = readonly [string, SchemaRepresentation.Representation];
 
-/**
- * Fewest union members worth turning into an internally tagged Rust enum.
- * @hime5 node-repo.items.min-variants
- */
+/** @hime5 node-repo.items.min-variants Fewest union members worth turning into an internally tagged Rust enum. */
 const MIN_VARIANTS = 2;
 
-/** Replaces a schema reference by the definition it points at, when that definition is known. */
 const resolve =
   (references: SchemaRepresentation.References) =>
   (representation: Representation): Representation =>
@@ -37,14 +29,12 @@ const resolve =
       Match.orElse(() => representation),
     );
 
-/** Text of a schema that is a string literal, if it is one. */
 const stringLiteral = (representation: Representation): Option.Option<string> =>
   Match.value(representation).pipe(
     Match.tag("Literal", ({ literal }) => Option.liftPredicate(literal, Predicate.isString)),
     Match.orElse(() => Option.none<string>()),
   );
 
-/** Schema viewed as a struct with fixed properties, if it has no index signatures. */
 const asObjects = (representation: Representation): Option.Option<Objects> =>
   Match.value(representation).pipe(
     Match.tag("Objects", (objects) =>
@@ -55,7 +45,6 @@ const asObjects = (representation: Representation): Option.Option<Objects> =>
     Match.orElse(() => Option.none<Objects>()),
   );
 
-/** Collects every value only when all options hold one. */
 const allSome = <Value>(
   options: readonly Option.Option<Value>[],
 ): Option.Option<readonly Value[]> => {
@@ -63,7 +52,6 @@ const allSome = <Value>(
   return Option.liftPredicate(values, (found) => found.length === options.length);
 };
 
-/** Literal value a struct holds under a key, used to recognize a union discriminator. */
 const tagValue =
   (key: string) =>
   (objects: Objects): Option.Option<string> =>
@@ -73,7 +61,6 @@ const tagValue =
       Option.flatMap(({ type }) => stringLiteral(type)),
     );
 
-/** Tells whether every union member holds a different literal under a key. */
 const distinctTags =
   (members: readonly Objects[]) =>
   (key: string): boolean => {
@@ -84,7 +71,6 @@ const distinctTags =
     );
   };
 
-/** Finds the property that tells union members apart, when the union has enough members. */
 const discriminator = (members: readonly Objects[]): Option.Option<string> =>
   pipe(
     Array.head(members),
@@ -99,7 +85,6 @@ const discriminator = (members: readonly Objects[]): Option.Option<string> =>
     ),
   );
 
-/** Renames fields whose Rust identifiers would collide so each one is unique. */
 const withDistinctNames = (fields: readonly Field[]): readonly Field[] => {
   const names = pipe(
     fields,
@@ -112,7 +97,6 @@ const withDistinctNames = (fields: readonly Field[]): readonly Field[] => {
   );
 };
 
-/** Lowers the properties of a struct to Rust fields, leaving out the discriminator when given. */
 const fieldsOf =
   (path: string, skip: Option.Option<string>) =>
   (objects: Objects): Effect.Effect<readonly Field[], UnsupportedSchema> =>
@@ -123,7 +107,6 @@ const fieldsOf =
       Effect.map(withDistinctNames),
     );
 
-/** Builds one tagged enum variant from a union member, keyed by its discriminator value. */
 const variantOf =
   (path: string, tag: string) =>
   (member: Objects): Effect.Effect<Variant, UnsupportedSchema> =>
@@ -139,14 +122,12 @@ const variantOf =
       })),
     );
 
-/** Falls back to a Rust type alias for a definition that is not a struct or enum. */
 const alias = ([name, representation]: Entry): Built =>
   pipe(
     lower(name)(representation),
     Effect.map((ty) => ({ _tag: "Alias", name, doc: descriptionOf(representation), ty }) as const),
   );
 
-/** Builds an internally tagged Rust enum from a union of structs that share a discriminator. */
 const tagged =
   ([name, representation]: Entry) =>
   (members: readonly Objects[]): Option.Option<Built> =>
@@ -167,7 +148,6 @@ const tagged =
       ),
     );
 
-/** Builds a unit Rust enum from string literals, when every member is one. */
 const enumeration =
   ([name, representation]: Entry) =>
   (values: readonly Option.Option<string>[]): Option.Option<Built> =>
@@ -184,7 +164,6 @@ const enumeration =
       ),
     );
 
-/** Turns a union schema into a unit enum, tagged enum or alias, whichever fits. */
 const unionItem =
   (references: SchemaRepresentation.References) =>
   (entry: Entry): Built => {
@@ -201,7 +180,6 @@ const unionItem =
     );
   };
 
-/** Turns a TypeScript enum schema into a unit Rust enum when all its values are strings. */
 const enumItem =
   (entry: Entry) =>
   ({ enums }: SchemaRepresentation.Enum): Built => {
@@ -215,7 +193,6 @@ const enumItem =
     );
   };
 
-/** Turns an object schema into a Rust struct, or an alias when it is not a plain struct. */
 const structItem = (entry: Entry): Built => {
   const [name, representation] = entry;
   return pipe(
@@ -236,7 +213,6 @@ const structItem = (entry: Entry): Built => {
   );
 };
 
-/** Builds the Rust item of a named schema definition, choosing the item kind from the schema. */
 export const itemOf =
   (references: SchemaRepresentation.References) =>
   (

@@ -7,25 +7,15 @@ import type { LintError } from "#/errors.ts";
 
 import { lintText } from "./run-lint.ts";
 
-/**
- * MIDI note C5, the default highest pitch the test range rule allows.
- * @hime5 fumx.test.lint.high
- */
+/** @hime5 fumx.test.lint.high MIDI note C5, the default highest pitch the test range rule allows. */
 const HIGH = 72;
 
-/**
- * MIDI note C3, the lowest pitch the test range rule allows.
- * @hime5 fumx.test.lint.low
- */
+/** @hime5 fumx.test.lint.low MIDI note C3, the lowest pitch the test range rule allows. */
 const LOW = 48;
 
-/**
- * Path the linted test songs are reported under.
- * @hime5 fumx.test.lint.path
- */
+/** @hime5 fumx.test.lint.path Path the linted test songs are reported under. */
 export const PATH = "/song.fumx";
 
-/** Reads the highest allowed pitch from the rule options, falling back to C5. */
 const maxOf = (options: Readonly<Record<string, unknown>>): number =>
   pipe(
     Option.fromUndefinedOr(options["max"]),
@@ -33,10 +23,7 @@ const maxOf = (options: Readonly<Record<string, unknown>>): number =>
     Option.getOrElse(() => HIGH),
   );
 
-/**
- * Test rule that reports notes above the allowed maximum pitch, with a fix hint.
- * @hime5 fumx.test.lint.too-high
- */
+/** @hime5 fumx.test.lint.too-high Test rule that reports notes above the allowed maximum pitch, with a fix hint. */
 const tooHigh: Rule = defineRule({
   meta: { description: "Notes stay at or below C5 unless max says otherwise" },
   check: (context) => {
@@ -53,10 +40,7 @@ const tooHigh: Rule = defineRule({
   },
 });
 
-/**
- * Test rule that reports notes below C3.
- * @hime5 fumx.test.lint.too-low
- */
+/** @hime5 fumx.test.lint.too-low Test rule that reports notes below C3. */
 const tooLow: Rule = defineRule({
   meta: { description: "Notes stay at or above C3" },
   check: (context) => {
@@ -72,10 +56,7 @@ const tooLow: Rule = defineRule({
   },
 });
 
-/**
- * Test rule that reports the bar count, to check rules can read the song structure.
- * @hime5 fumx.test.lint.bars
- */
+/** @hime5 fumx.test.lint.bars Test rule that reports the bar count, to check rules can read the song structure. */
 const bars: Rule = defineRule({
   meta: { description: "Reports the number of bars on the first line" },
   check: (context) => {
@@ -83,10 +64,7 @@ const bars: Rule = defineRule({
   },
 });
 
-/**
- * Test rule that throws, to check that a failing rule is reported as an error.
- * @hime5 fumx.test.lint.broken
- */
+/** @hime5 fumx.test.lint.broken Test rule that throws, to check that a failing rule is reported as an error. */
 const broken: Rule = defineRule({
   meta: { description: "Throws" },
   check: () => {
@@ -94,28 +72,18 @@ const broken: Rule = defineRule({
   },
 });
 
-/**
- * Test plugin holding the pitch range rules.
- * @hime5 fumx.test.lint.range
- */
+/** @hime5 fumx.test.lint.range Test plugin holding the pitch range rules. */
 export const range = definePlugin({ rules: { "too-high": tooHigh, "too-low": tooLow } });
 
-/**
- * Test plugin holding the bar count and throwing rules.
- * @hime5 fumx.test.lint.extra
- */
+/** @hime5 fumx.test.lint.extra Test plugin holding the bar count and throwing rules. */
 export const extra = definePlugin({ rules: { bars, broken } });
 
-/**
- * Lint config that enables both range rules as warnings.
- * @hime5 fumx.test.lint.config
- */
+/** @hime5 fumx.test.lint.config Lint config that enables both range rules as warnings. */
 export const CONFIG: LintConfig = {
   plugins: { range },
   rules: { "range/too-high": "warn", "range/too-low": "warn" },
 };
 
-/** Wraps bar contents in a minimal song with a lead track and the given title. */
 export const titled =
   (title: string) =>
   (body: string): string =>
@@ -130,14 +98,11 @@ ${body}
 }
 `;
 
-/** Wraps bar contents in a minimal song titled "test". */
 export const song = titled("test");
 
-/** Lints a song text with a config and formats each finding as a line. */
 export const linesWith =
   (config: LintConfig) =>
   (text: string): Effect.Effect<readonly string[], LintError> =>
     pipe(lintText({ path: PATH, text, config }), Effect.map(Arr.map(format)));
 
-/** Lints a song text with the range rules and formats each finding as a line. */
 export const linesOf = linesWith(CONFIG);

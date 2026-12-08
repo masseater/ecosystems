@@ -3,17 +3,9 @@ import { constVoid } from "effect/Function";
 import { useCallback } from "react";
 import type { ReactNode, RefCallback } from "react";
 
-/**
- * Observer margin that fires one viewport height before the sentinel scrolls into view, so the next
- * page loads early.
- * @hime5 react-ui.next-page-trigger.lookahead-margin
- */
+/** @hime5 react-ui.next-page-trigger.lookahead-margin Observer margin that fires one viewport height before the sentinel scrolls into view, so the next page loads early. */
 const AHEAD = { rootMargin: "0px 0px 100% 0px" } as const;
 
-/**
- * Invisible sentinel at the end of a list that calls back when it nears the viewport, for infinite
- * scrolling.
- */
 export const NextPageTrigger = ({ onVisible }: Readonly<{ onVisible: () => void }>): ReactNode => {
   const watch: RefCallback<HTMLDivElement> = useCallback(
     (element) => {

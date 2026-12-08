@@ -21,52 +21,34 @@ import {
 import type { Section } from "./markdown.ts";
 import { LARGER_RUNNERS, SELF_HOSTED, STANDARD_RUNNERS } from "./sources.ts";
 
-/**
- * Matches a larger runners docs heading and captures the operating system it covers.
- * @hime5 fu4.generate-data.runners.available-heading
- */
+/** @hime5 fu4.generate-data.runners.available-heading Matches a larger runners docs heading and captures the operating system it covers. */
 const AVAILABLE = /^Available (?<os>\S+) /u;
 
-/**
- * Matches everything up to the last slash of a runner image link, leaving the image name.
- * @hime5 fu4.generate-data.runners.image-path
- */
+/** @hime5 fu4.generate-data.runners.image-path Matches everything up to the last slash of a runner image link, leaving the image name. */
 const IMAGE_PATH = /^.*\//u;
 
-/**
- * Heading of the self-hosted runner docs section that lists the default labels.
- * @hime5 fu4.generate-data.runners.default-labels-heading
- */
+/** @hime5 fu4.generate-data.runners.default-labels-heading Heading of the self-hosted runner docs section that lists the default labels. */
 const DEFAULT_LABELS = "Using default labels to route jobs";
 
-/**
- * Words that mark a default label list item as describing the operating system.
- * @hime5 fu4.generate-data.runners.operating-system
- */
+/** @hime5 fu4.generate-data.runners.operating-system Words that mark a default label list item as describing the operating system. */
 const OPERATING_SYSTEM = "operating system";
 
-/** A runs-on label of a GitHub-hosted runner with its operating system and runner image. */
 export interface HostedLabel {
   readonly label: string;
   readonly os: string;
   readonly image: string;
 }
 
-/**
- * Labels every self-hosted runner gets by default, split into operating system labels and the rest.
- */
 export interface SelfHostedLabels {
   readonly os: readonly string[];
   readonly other: readonly string[];
 }
 
-/** Generated runner labels: the GitHub-hosted ones and the defaults of self-hosted runners. */
 export interface Runners {
   readonly hosted: readonly HostedLabel[];
   readonly selfHosted: SelfHostedLabels;
 }
 
-/** Gives the link target of an HTML anchor, or empty text when it has none. */
 const hrefOf = (link: Element): string =>
   pipe(
     Option.liftPredicate(link.properties, Predicate.hasProperty("href")),
@@ -75,10 +57,6 @@ const hrefOf = (link: Element): string =>
     Option.getOrElse(() => ""),
   );
 
-/**
- * Reads the hosted labels in one row of the standard runners table, with the row's operating system
- * and the image each label links to.
- */
 const standardRow = (row: Element): readonly HostedLabel[] => {
   const cells = selectAll("td", row);
   const os = pipe(
@@ -98,18 +76,11 @@ const standardRow = (row: Element): readonly HostedLabel[] => {
   );
 };
 
-/**
- * Collects the labels of the standard GitHub-hosted runners from the HTML table in their docs page.
- */
 const standardRunners = (root: Root): readonly HostedLabel[] => {
   const html = parseHtml(pipe(root.children, Arr.map(htmlOf), Arr.join("")));
   return pipe(selectAll("tr", html), Arr.flatMap(standardRow));
 };
 
-/**
- * Reads the labels in one larger runners table cell, naming a synthetic image from the operating
- * system and position.
- */
 const largerLabels =
   (os: string) =>
   (cell: RootContent, index: number): readonly HostedLabel[] =>
@@ -123,7 +94,6 @@ const largerLabels =
       })),
     );
 
-/** Collects the larger runner labels documented in a section about one operating system. */
 const largerSection = (section: Section): readonly HostedLabel[] =>
   pipe(
     Option.fromNullishOr(AVAILABLE.exec(section.title)),
@@ -145,14 +115,11 @@ const largerSection = (section: Section): readonly HostedLabel[] =>
     Option.getOrElse(Arr.empty<HostedLabel>),
   );
 
-/** Tells whether a default label list item describes the operating system label. */
 const isOperatingSystem = (item: ListItem): boolean => Str.includes(OPERATING_SYSTEM)(textOf(item));
 
-/** Gives the inline code labels in list items, in lowercase. */
 const codesOf = (items: readonly ListItem[]): readonly string[] =>
   pipe(items, Arr.flatMap(inlineCodes), Arr.map(Str.toLowerCase));
 
-/** Reads the default labels of self-hosted runners from their docs page. */
 const selfHostedRunners = (root: Root): SelfHostedLabels => {
   const items = pipe(
     sectionTitled(DEFAULT_LABELS)(root),
@@ -171,12 +138,7 @@ const selfHostedRunners = (root: Root): SelfHostedLabels => {
   };
 };
 
-/**
- * Generates the runner labels from the GitHub docs pages on standard, larger and self-hosted
- * runners.
- * @internal
- * @hime5 fu4.generate-data.runners.runners
- */
+/** @hime5 fu4.generate-data.runners.runners Generates the runner labels from the GitHub docs pages on standard, larger and self-hosted runners. @internal */
 export const runners: Effect.Effect<Runners, GenerateDataError, HttpClient.HttpClient> = Effect.gen(
   function* runners() {
     const [standard, larger, selfHosted] = yield* Effect.all(

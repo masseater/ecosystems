@@ -1,18 +1,18 @@
-import { Array as Arr, Effect, FileSystem, Path, Record as Rec, pipe } from "effect";
+import { nodeRepositoryFiles, nodeServicesLayer } from "@r_masseater/repo-kit/repository-files";
+import { Array as Arr, Effect, FileSystem, Layer, Path, Record as Rec, pipe } from "effect";
 import type { Scope } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/**
- * Services that workflow fixtures need.
- * @internal
- */
+/** @internal */
 export type FixtureServices =
   | ChildProcessSpawner.ChildProcessSpawner
   | FileSystem.FileSystem
   | Path.Path
   | Scope.Scope;
 
-/** Writes fixture files under a directory. */
+/** @hime5 msch.test.workflow-fixture.layer The repository files and platform services the msch ci tests run with. @internal */
+export const fixtureLayer = Layer.provideMerge(nodeRepositoryFiles, nodeServicesLayer);
+
 const writeFiles = (
   root: string,
   files: Readonly<Record<string, string>>,
@@ -37,10 +37,7 @@ const writeFiles = (
     );
   });
 
-/**
- * Creates a temporary git repository holding the given files.
- * @internal
- */
+/** @internal */
 export const directoryWith = (
   files: Readonly<Record<string, string>>,
 ): Effect.Effect<string, never, FixtureServices> =>
@@ -55,8 +52,5 @@ export const directoryWith = (
     return root;
   });
 
-/**
- * Joins rows into a text that ends with a newline.
- * @internal
- */
+/** @internal */
 export const lines = (...rows: readonly string[]): string => `${Arr.join(rows, "\n")}\n`;

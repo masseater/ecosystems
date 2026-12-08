@@ -8,22 +8,13 @@ class Greeting extends Context.Service<Greeting, string>()(
   "@r_masseater/workers-otel/workers-tracing-plain.test/Greeting",
 ) {}
 
-/**
- * Value the Effects and the Elysia route return, compared after a plain run.
- * @hime5 workers-otel.test.workers-tracing-plain.greeting
- */
+/** @hime5 workers-otel.test.workers-tracing-plain.greeting Value the Effects and the Elysia route return, compared after a plain run. */
 const GREETING = "hello";
 
-/**
- * Console calls expected after a redirect and a notFound, which are answers and not failures.
- * @hime5 workers-otel.test.workers-tracing-plain.no-logs
- */
+/** @hime5 workers-otel.test.workers-tracing-plain.no-logs Console calls expected after a redirect and a notFound, which are answers and not failures. */
 const NO_LOGS = 0;
 
-/**
- * Console calls expected once a real failure is run.
- * @hime5 workers-otel.test.workers-tracing-plain.one-log
- */
+/** @hime5 workers-otel.test.workers-tracing-plain.one-log Console calls expected once a real failure is run. */
 const ONE_LOG = 1;
 
 test("in Node.js, run and runner run Effects without tracing", () =>
@@ -45,7 +36,6 @@ test("in Node.js, Elysia is the plain class", () =>
     expect(body).toBe(GREETING);
   }).pipe(Effect.runPromise));
 
-/** Runs an Effect that fails and waits for it to settle without rejecting. */
 const settled = <Failure>(effect: Effect.Effect<never, Failure>): Effect.Effect<unknown> =>
   Effect.promise(() => Promise.allSettled([run(effect)]));
 

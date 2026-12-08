@@ -3,14 +3,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "#/cn.ts";
 import { TABLE_CLASS, TABLE_CONTAINER_CLASS } from "#/table-class.ts";
 
-/**
- * Tab index that puts the scrolling table container in the keyboard order, so keyboard users can
- * scroll it.
- * @hime5 react-ui.table.focusable
- */
+/** @hime5 react-ui.table.focusable Tab index that puts the scrolling table container in the keyboard order, so keyboard users can scroll it. */
 const FOCUSABLE = 0;
 
-/** Table attributes plus container classes and an accessible name given as text or by reference. */
 export type TableProps = ComponentProps<"table"> &
   Readonly<{ containerClassName?: string }> &
   (
@@ -18,7 +13,6 @@ export type TableProps = ComponentProps<"table"> &
     | Readonly<{ labelledBy: string; label?: never }>
   );
 
-/** Labelled scrolling region holding a table in the shared style. */
 export const Table = ({
   className,
   containerClassName,

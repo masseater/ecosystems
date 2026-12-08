@@ -15,16 +15,11 @@ import {
 
 import { HookBlocked, blockHook, readHookInput, writeHookOutput } from "./hook-io.ts";
 
-/**
- * Exit code Claude Code treats as a blocked hook whose stderr it reads.
- * @hime5 node-repo.test.hook-io.exit-blocking
- */
+/** @hime5 node-repo.test.hook-io.exit-blocking Exit code Claude Code treats as a blocked hook whose stderr it reads. */
 const EXIT_BLOCKING = 2;
 
-/** Minimal hook payload carrying only the tool name. */
 const Input = Schema.Struct({ tool_name: Schema.String });
 
-/** Standard IO that discards output and reads nothing, with selected streams replaced. */
 const stdioWith = (overrides: Partial<Stdio.Stdio>): Stdio.Stdio =>
   Stdio.make({
     args: Effect.succeed([]),
@@ -34,13 +29,9 @@ const stdioWith = (overrides: Partial<Stdio.Stdio>): Stdio.Stdio =>
     ...overrides,
   });
 
-/** Standard input stream that yields one text as bytes. */
 const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEncoder().encode(text));
 
-/**
- * Checks that hook input JSON is decoded with the schema and unknown keys are dropped.
- * @hime5 node-repo.test.hook-io.reads-input
- */
+/** @hime5 node-repo.test.hook-io.reads-input Checks that hook input JSON is decoded with the schema and unknown keys are dropped. */
 const readsInput = Effect.gen(function* readsInput() {
   const stdio = stdioWith({ stdin: stdinOf(`{"tool_name":"Bash","extra":1}`) });
   const input = yield* readHookInput(Input).pipe(Effect.provideService(Stdio.Stdio, stdio));
@@ -48,10 +39,7 @@ const readsInput = Effect.gen(function* readsInput() {
   expect(input).toStrictEqual({ tool_name: "Bash" });
 });
 
-/**
- * Checks that non-JSON stdin makes reading the hook input fail.
- * @hime5 node-repo.test.hook-io.fails-on-bad-input
- */
+/** @hime5 node-repo.test.hook-io.fails-on-bad-input Checks that non-JSON stdin makes reading the hook input fail. */
 const failsOnBadInput = Effect.gen(function* failsOnBadInput() {
   const stdio = stdioWith({ stdin: stdinOf("not json") });
   const exit = yield* readHookInput(Input).pipe(
@@ -62,10 +50,7 @@ const failsOnBadInput = Effect.gen(function* failsOnBadInput() {
   expect(Exit.isFailure(exit)).toBe(true);
 });
 
-/**
- * Checks that a hook output value is encoded and written to stdout as one JSON line.
- * @hime5 node-repo.test.hook-io.writes-output
- */
+/** @hime5 node-repo.test.hook-io.writes-output Checks that a hook output value is encoded and written to stdout as one JSON line. */
 const writesOutput = Effect.gen(function* writesOutput() {
   const written = yield* Ref.make<readonly string[]>([]);
   const record = (chunks: readonly (string | Uint8Array)[]): Effect.Effect<void> => {
@@ -81,10 +66,7 @@ const writesOutput = Effect.gen(function* writesOutput() {
   expect(lines).toStrictEqual([`{"tool_name":"Edit"}`]);
 });
 
-/**
- * Checks that blocking a hook fails with the reason and maps to the blocking exit code.
- * @hime5 node-repo.test.hook-io.blocks-with-exit-code
- */
+/** @hime5 node-repo.test.hook-io.blocks-with-exit-code Checks that blocking a hook fails with the reason and maps to the blocking exit code. */
 const blocksWithExitCode = Effect.gen(function* blocksWithExitCode() {
   const exit = yield* Effect.exit(blockHook("use vp"));
 

@@ -2,25 +2,15 @@ import { expect, it } from "vite-plus/test";
 
 import { sameKind, sameRun, staleOf } from "./stale-caches.ts";
 
-/**
- * Run id of the latest workflow run in the cache keys.
- * @hime5 ecosystems.test.stale-caches.newest-run
- */
+/** @hime5 ecosystems.test.stale-caches.newest-run Run id of the latest workflow run in the cache keys. */
 const NEWEST = "3000000000";
 
-/**
- * Run id of an older run whose cache entries are stale.
- * @hime5 ecosystems.test.stale-caches.middle-run
- */
+/** @hime5 ecosystems.test.stale-caches.middle-run Run id of an older run whose cache entries are stale. */
 const MIDDLE = "2000000000";
 
-/**
- * Run id of the oldest run in the cache keys.
- * @hime5 ecosystems.test.stale-caches.oldest-run
- */
+/** @hime5 ecosystems.test.stale-caches.oldest-run Run id of the oldest run in the cache keys. */
 const OLDEST = "1000000000";
 
-/** Lists which of the given cache keys, newest first, are stale when grouped the given way. */
 const staleKeys = (
   keys: readonly string[],
   group: (entry: { readonly key: string }) => string,

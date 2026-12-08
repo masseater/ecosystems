@@ -12,7 +12,6 @@ import type { JobInfo } from "./outputs.ts";
 import { checkConcurrency, checkDefaults, checkEnv } from "./sections.ts";
 import { checkString } from "./strings.ts";
 
-/** Checks workflow-level expressions and returns the context types its trigger events provide. */
 export const checkWorkflow =
   (env: ExprEnv) =>
   (workflow: Workflow): EventVars => {
@@ -26,14 +25,12 @@ export const checkWorkflow =
     return vars;
   };
 
-/** Workflow_call trigger of a workflow, when it can be called by another. */
 const callEventOf = (workflow: Workflow): Option.Option<WorkflowCallEvent> =>
   pipe(
     workflow.on ?? [],
     Arr.findFirst((event): event is WorkflowCallEvent => event.type === "workflow_call"),
   );
 
-/** Outputs a dependent job sees from a job, open-ended when that job calls a reusable workflow. */
 const outputsType = (info: JobInfo): ObjectType => {
   if (info.type === "call") {
     return loose();
@@ -41,7 +38,6 @@ const outputsType = (info: JobInfo): ObjectType => {
   return strict(Rec.fromIterableWith(info.outputs, (name) => [name, STRING]));
 };
 
-/** Jobs context of a reusable workflow, giving each job's outputs. */
 const jobsType = (infos: Readonly<Record<string, JobInfo>>): ObjectType =>
   strict(
     pipe(
@@ -50,10 +46,6 @@ const jobsType = (infos: Readonly<Record<string, JobInfo>>): ObjectType =>
     ),
   );
 
-/**
- * Jobs context for a reusable workflow's output values, present only when it declares outputs and
- * has jobs.
- */
 export const callOutputsJobs = (workflow: Workflow): Option.Option<ObjectType> =>
   pipe(
     callEventOf(workflow),
@@ -63,7 +55,6 @@ export const callOutputsJobs = (workflow: Workflow): Option.Option<ObjectType> =
     Option.map(jobsType),
   );
 
-/** Checks the value expressions of a reusable workflow's outputs. */
 export const checkCallOutputs =
   (env: ExprEnv) =>
   (workflow: Workflow): void => {

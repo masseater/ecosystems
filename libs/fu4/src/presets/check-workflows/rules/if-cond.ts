@@ -7,32 +7,18 @@ import { isConstant, parse } from "#/presets/expression/index.ts";
 import { quote } from "#/presets/text/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/**
- * Opening delimiter of an expression placeholder.
- * @hime5 fu4.check-if-cond.open
- */
+/** @hime5 fu4.check-if-cond.open Opening delimiter of an expression placeholder. */
 const OPEN = "${{";
 
-/**
- * Closing delimiter of an expression placeholder.
- * @hime5 fu4.check-if-cond.close
- */
+/** @hime5 fu4.check-if-cond.close Closing delimiter of an expression placeholder. */
 const CLOSE = "}}";
 
-/**
- * Index where a condition must begin its placeholder to have no text before it.
- * @hime5 fu4.check-if-cond.start
- */
+/** @hime5 fu4.check-if-cond.start Index where a condition must begin its placeholder to have no text before it. */
 const START = 0;
 
-/**
- * Piece count from splitting on the opening delimiter when a condition holds exactly one
- * placeholder.
- * @hime5 fu4.check-if-cond.single
- */
+/** @hime5 fu4.check-if-cond.single Piece count from splitting on the opening delimiter when a condition holds exactly one placeholder. */
 const SINGLE = 2;
 
-/** Reports a condition whose expression is constant, so the if section serves no purpose. */
 const checkExpression =
   (fail: Fail) =>
   (at: Position, input: string): void => {
@@ -47,10 +33,6 @@ const checkExpression =
     }
   };
 
-/**
- * Reports a condition with text around its placeholder, which makes it always true, and otherwise
- * checks the expression inside.
- */
 const checkPlaceholder =
   (fail: Fail) =>
   (condition: Text, start: number, end: number): void => {
@@ -67,7 +49,6 @@ const checkPlaceholder =
     checkExpression(fail)(condition, Str.slice(start + OPEN.length, end)(value));
   };
 
-/** Checks an optional if condition, written with or without a placeholder. */
 const checkCondition =
   (fail: Fail) =>
   (condition: Text | undefined): void => {
@@ -83,10 +64,7 @@ const checkCondition =
     }
   };
 
-/**
- * Actionlint check that reports if conditions that are always true or constant.
- * @hime5 fu4.check-if-cond.rule
- */
+/** @hime5 fu4.check-if-cond.rule Actionlint check that reports if conditions that are always true or constant. */
 export const ifCond = workflowRule({
   description: "Reports if: conditions that are always true or constant",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#if-cond-constant",

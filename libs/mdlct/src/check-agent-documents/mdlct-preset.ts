@@ -8,16 +8,10 @@ import { DIALECT_RULES } from "./dialect-rules.ts";
 import { skillMd } from "./skill-md-preset.ts";
 import type { SkillMdOptions } from "./skill-md-preset.ts";
 
-/**
- * Every rule of the skill document dialect, registered under the mdlct plugin.
- * @hime5 mdlct.mdlct-preset.dialect
- */
+/** @hime5 mdlct.mdlct-preset.dialect Every rule of the skill document dialect, registered under the mdlct plugin. */
 const DIALECT: RuleSet = { plugin: "mdlct", rules: DIALECT_RULES };
 
-/**
- * Dialect rules about link form and targets, applied to every Markdown file of a skill.
- * @hime5 mdlct.mdlct-preset.links
- */
+/** @hime5 mdlct.mdlct-preset.links Dialect rules about link form and targets, applied to every Markdown file of a skill. */
 const LINKS: RuleSet = {
   plugin: DIALECT.plugin,
   rules: Struct.pick(DIALECT_RULES, [
@@ -29,11 +23,7 @@ const LINKS: RuleSet = {
   ]),
 };
 
-/**
- * Dialect rules about frontmatter and headings, applied to usecase and reference documents of a
- * skill.
- * @hime5 mdlct.mdlct-preset.documents
- */
+/** @hime5 mdlct.mdlct-preset.documents Dialect rules about frontmatter and headings, applied to usecase and reference documents of a skill. */
 const DOCUMENTS: RuleSet = {
   plugin: DIALECT.plugin,
   rules: Struct.pick(DIALECT_RULES, [
@@ -44,22 +34,15 @@ const DOCUMENTS: RuleSet = {
   ]),
 };
 
-/**
- * Dialect rules applied to a SKILL.md entry file, all but the document frontmatter rule.
- * @hime5 mdlct.mdlct-preset.skill
- */
+/** @hime5 mdlct.mdlct-preset.skill Dialect rules applied to a SKILL.md entry file, all but the document frontmatter rule. */
 const SKILL: RuleSet = {
   plugin: DIALECT.plugin,
   rules: Struct.omit(DIALECT_RULES, ["document-frontmatter", "unreachable-document"]),
 };
 
-/**
- * Plugin bundling the dialect rules so configs can register them under one name.
- * @hime5 mdlct.mdlct-preset.dialect-plugin
- */
+/** @hime5 mdlct.mdlct-preset.dialect-plugin Plugin bundling the dialect rules so configs can register them under one name. */
 export const dialectPlugin: Plugin = definePlugin({ rules: DIALECT.rules });
 
-/** Config that turns dialect rules on for the skill files each group of rules is meant for. */
 const dialect = (): Y8Config => ({
   plugins: { [DIALECT.plugin]: dialectPlugin },
   rules: turned("off")(DIALECT),
@@ -73,22 +56,16 @@ const dialect = (): Y8Config => ({
   ],
 });
 
-/**
- * Config that enables the agnix agent configuration checks, minus two that do not fit these
- * repositories.
- */
 const agentConfig = (): Y8Config => ({
   plugins: { agnix },
   rules: { "agnix/REF-002": "off", "agnix/AS-013": "off" },
 });
 
-/** Settings for the whole preset, split between the agent instructions part and the skill part. */
 export interface MdlctOptions {
   readonly agents?: AgentsMdOptions;
   readonly skills?: SkillMdOptions;
 }
 
-/** Preset that checks agent instructions, skills and agent configuration together. */
 export const mdlct = (options: MdlctOptions = {}): Y8Config => ({
   extends: [dialect(), agentsMd(options.agents), skillMd(options.skills), agentConfig()],
 });

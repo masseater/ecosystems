@@ -5,10 +5,6 @@ import { sentencesOf } from "#/document/index.ts";
 
 import { INJECTION, cleanedOf } from "./fake-judge.test.support.ts";
 
-/**
- * Cuts out the text of every sentence found in an XML document, so tests compare the readable nodes
- * and attributes.
- */
 const textsOf = (text: string): readonly string[] =>
   pipe(
     sentencesOf({ text }),

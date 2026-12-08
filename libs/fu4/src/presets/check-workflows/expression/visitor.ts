@@ -12,10 +12,7 @@ import type { JobInfo } from "./outputs.ts";
 import { checkStep } from "./step.ts";
 import { callOutputsJobs, checkCallOutputs, checkWorkflow } from "./workflow.ts";
 
-/**
- * Expression contexts with nothing known yet, before the workflow is read.
- * @hime5 fu4.visitor.empty-vars
- */
+/** @hime5 fu4.visitor.empty-vars Expression contexts with nothing known yet, before the workflow is read. */
 const EMPTY_VARS: Vars = {
   matrix: Option.none(),
   steps: Option.none(),
@@ -26,22 +23,14 @@ const EMPTY_VARS: Vars = {
   jobs: Option.none(),
 };
 
-/**
- * Contexts that belong to one job and are cleared when the job ends.
- * @hime5 fu4.visitor.job-reset
- */
+/** @hime5 fu4.visitor.job-reset Contexts that belong to one job and are cleared when the job ends. */
 const JOB_RESET = { matrix: Option.none(), steps: Option.none(), needs: Option.none() } as const;
 
-/** Reporter and rule context the expression check runs with. */
 export interface Target {
   readonly fail: Fail;
   readonly context: RuleContext;
 }
 
-/**
- * Checks the expressions of a workflow while walking it, tracking which contexts each workflow, job
- * and step makes available.
- */
 export const expressionVisitor = ({ fail, context }: Target): Visitor => {
   let vars = EMPTY_VARS;
   let infos: Readonly<Record<string, JobInfo>> = {};

@@ -29,73 +29,51 @@ import type {
 import type { HookEvent } from "./events.ts";
 import { ElicitationAction, PermissionBehavior, PermissionUpdate } from "./shared.ts";
 
-/** Free-form JSON object, used for rewritten tool input and elicitation content. */
 const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 
-/** Verdict a pre-tool hook may give: allow, deny, ask, or defer to the normal permission flow. */
 const PermissionDecision = Schema.Literals([...PermissionBehavior.literals, "defer"]);
 
-/** Builds the event-specific part of a hook answer, tagged with the event it answers. */
 const specific = <Name extends HookEvent, Fields extends Schema.Struct.Fields>(
   name: Name,
   fields: Fields,
 ): Schema.Struct<{ readonly hookEventName: Schema.Literal<Name> } & Fields> =>
   Schema.Struct({ hookEventName: Schema.Literal(name), ...fields });
 
-/** Text field a hook answer may leave out. */
 const OptionalString = Schema.optionalKey(Schema.String);
 
-/** Flag a hook answer may leave out. */
 const OptionalBoolean = Schema.optionalKey(Schema.Boolean);
 
-/** Field of any shape a hook answer may leave out, such as a replaced tool result. */
 const OptionalUnknown = Schema.optionalKey(Schema.Unknown);
 
-/** JSON object field a hook answer may leave out. */
 const OptionalObject = JsonObject.pipe(Schema.optionalKey);
 
-/** Approval of a permission request, optionally rewriting the input or adding permission rules. */
 const AllowRequest = Schema.Struct({
   behavior: Schema.Literal("allow"),
   updatedInput: OptionalObject,
   updatedPermissions: PermissionUpdate.pipe(Schema.Array, Schema.optionalKey),
 });
 
-/** Refusal of a permission request, with a message and whether to stop Claude. */
 const DenyRequest = Schema.Struct({
   behavior: Schema.Literal("deny"),
   message: OptionalString,
   interrupt: OptionalBoolean,
 });
 
-/**
- * Answer field that adds text to the model's context, shared by many events.
- * @hime5 agent-effect-plugins.outputs.context-fields
- */
+/** @hime5 agent-effect-plugins.outputs.context-fields Answer field that adds text to the model's context, shared by many events. */
 const context = { additionalContext: OptionalString };
 
-/**
- * Answer field listing paths Claude Code should watch for changes.
- * @hime5 agent-effect-plugins.outputs.watch-fields
- */
+/** @hime5 agent-effect-plugins.outputs.watch-fields Answer field listing paths Claude Code should watch for changes. */
 const watch = { watchPaths: Schema.String.pipe(Schema.Array, Schema.optionalKey) };
 
-/**
- * Answer fields that accept, decline or cancel an MCP elicitation and fill in its content.
- * @hime5 agent-effect-plugins.outputs.elicitation-fields
- */
+/** @hime5 agent-effect-plugins.outputs.elicitation-fields Answer fields that accept, decline or cancel an MCP elicitation and fill in its content. */
 const elicitation = {
   action: ElicitationAction.pipe(Schema.optionalKey),
   content: OptionalObject,
 };
 
-/** Permission verdict a pre-tool hook may leave out. */
 const OptionalDecision = PermissionDecision.pipe(Schema.optionalKey);
 
-/**
- * Encoders for the event-specific part of each hook answer, checked against the SDK's output types.
- * @hime5 agent-effect-plugins.outputs.hook-specific-outputs
- */
+/** @hime5 agent-effect-plugins.outputs.hook-specific-outputs Encoders for the event-specific part of each hook answer, checked against the SDK's output types. */
 export const HookSpecificOutputs = {
   PreToolUse: specific("PreToolUse", {
     permissionDecision: OptionalDecision,
@@ -178,14 +156,9 @@ export const HookSpecificOutputs = {
   }) satisfies Decodes<PreSkillShellCommandHookSpecificOutput>,
 };
 
-/** Hook events that have an event-specific answer part. */
 export type SpecificEvent = keyof typeof HookSpecificOutputs;
 
-/**
- * Answer fields every hook event accepts, such as stopping Claude, hiding output or blocking with a
- * reason.
- * @hime5 agent-effect-plugins.outputs.common-fields
- */
+/** @hime5 agent-effect-plugins.outputs.common-fields Answer fields every hook event accepts, such as stopping Claude, hiding output or blocking with a reason. */
 const commonFields = {
   continue: OptionalBoolean,
   suppressOutput: OptionalBoolean,
@@ -196,25 +169,20 @@ const commonFields = {
   reason: OptionalString,
 };
 
-/** Encoder for the whole JSON a hook writes to stdout. */
 export const HookOutputSchema = Schema.Struct({
   ...commonFields,
   hookSpecificOutput: Schema.Union(Record.values(HookSpecificOutputs)).pipe(Schema.optionalKey),
 });
 
-/** Part of a hook answer every event accepts. */
 export type CommonOutput = Schema.Struct<typeof commonFields>["Type"];
 
-/** Event-specific answer part of any event. */
 export type AnySpecificOutput = (typeof HookSpecificOutputs)[SpecificEvent]["Type"];
 
-/** Event-specific answer part for one event. */
 export type HookSpecificOutput<Event extends HookEvent> = Extract<
   AnySpecificOutput,
   { readonly hookEventName: Event }
 >;
 
-/** Full answer a hook gives for an event: the common fields plus that event's specific part. */
 export type HookOutput<Event extends HookEvent> = CommonOutput & {
   readonly hookSpecificOutput?: HookSpecificOutput<Event>;
 };

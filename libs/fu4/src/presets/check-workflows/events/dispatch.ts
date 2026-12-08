@@ -7,13 +7,9 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import { floatError, isBoolean } from "./defaults.ts";
 
-/**
- * Largest number of inputs GitHub accepts on a workflow_dispatch event.
- * @hime5 fu4.dispatch.max-inputs
- */
+/** @hime5 fu4.dispatch.max-inputs Largest number of inputs GitHub accepts on a workflow_dispatch event. */
 const MAX_INPUTS = 25;
 
-/** Reports repeated options of a choice input and returns the distinct options seen. */
 const checkDuplicates = (fail: Fail, name: string, input: DispatchInput): readonly string[] => {
   const seen: string[] = [];
   for (const option of input.options) {
@@ -29,7 +25,6 @@ const checkDuplicates = (fail: Fail, name: string, input: DispatchInput): readon
   return seen;
 };
 
-/** Checks that a choice input lists options and that its default is among them. */
 const checkChoice = (fail: Fail, name: string, input: DispatchInput): void => {
   if (Arr.isReadonlyArrayEmpty(input.options)) {
     fail(input.name, `input type of ${quote(name)} is "choice" but "options" is not set`);
@@ -54,9 +49,6 @@ const checkChoice = (fail: Fail, name: string, input: DispatchInput): void => {
   }
 };
 
-/**
- * Reports a dispatch input default that does not fit the number or boolean type the input declares.
- */
 const checkDefault =
   (fail: Fail, name: string) =>
   (input: DispatchInput, value: Text): void => {
@@ -76,7 +68,6 @@ const checkDefault =
     }
   };
 
-/** Checks one dispatch input, rejecting options on non-choice inputs. */
 const checkInput = (fail: Fail, name: string, input: DispatchInput): void => {
   if (input.kind === "choice") {
     checkChoice(fail, name, input);
@@ -93,7 +84,6 @@ const checkInput = (fail: Fail, name: string, input: DispatchInput): void => {
   }
 };
 
-/** Checks every input of a workflow_dispatch event and the limit on how many there are. */
 export const checkDispatch =
   (fail: Fail) =>
   (event: WorkflowDispatchEvent): void => {

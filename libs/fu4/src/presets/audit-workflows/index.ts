@@ -9,20 +9,12 @@ import type { Concern } from "./concerns/index.ts";
 import { auditRule } from "./rule.ts";
 import { settingsOf } from "./settings.ts";
 
-/**
- * Lists the rule identifiers of a group of zizmor audits, so settings and concern groups can refer
- * to them.
- */
 const identsOf = (audits: readonly Audit[]): readonly string[] =>
   pipe(
     audits,
     Arr.map((audit) => audit.ident),
   );
 
-/**
- * Builds the rule table of a plugin, keyed by audit identifier, with every audit sharing settings
- * read for the whole set.
- */
 const rulesOf = (audits: readonly Audit[]): Plugin["rules"] => {
   const ruleOf = auditRule(settingsOf(identsOf(audits)));
   return Rec.fromEntries(
@@ -33,17 +25,10 @@ const rulesOf = (audits: readonly Audit[]): Plugin["rules"] => {
   );
 };
 
-/**
- * Lint plugin that runs every ported zizmor audit against GitHub Actions workflows.
- * @hime5 fu4.audit-workflows.zizmor-plugin
- */
+/** @hime5 fu4.audit-workflows.zizmor-plugin Lint plugin that runs every ported zizmor audit against GitHub Actions workflows. */
 export const zizmorPlugin = definePlugin({ rules: rulesOf(AUDITS) });
 
-/**
- * Audit identifiers grouped by the concern they guard against, so presets can turn on one area of
- * workflow security at a time.
- * @hime5 fu4.audit-workflows.zizmor-concerns
- */
+/** @hime5 fu4.audit-workflows.zizmor-concerns Audit identifiers grouped by the concern they guard against, so presets can turn on one area of workflow security at a time. */
 export const ZIZMOR_CONCERNS: Readonly<Record<Concern, readonly string[]>> = pipe(
   CONCERNS,
   Rec.map(identsOf),

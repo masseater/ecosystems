@@ -5,46 +5,26 @@ import { quoteChar } from "#/presets/text/index.ts";
 import { unexpected } from "./messages.ts";
 import type { Glob } from "./scanner.ts";
 
-/**
- * Weight of a lone character inside a bracket class, used to spot a class holding just one
- * character.
- * @hime5 fu4.glob-class.single-weight
- */
+/** @hime5 fu4.glob-class.single-weight Weight of a lone character inside a bracket class, used to spot a class holding just one character. */
 const SINGLE = 1;
 
-/**
- * Weight a from-to range adds to the members counted inside a bracket class.
- * @hime5 fu4.glob-class.range-weight
- */
+/** @hime5 fu4.glob-class.range-weight Weight a from-to range adds to the members counted inside a bracket class. */
 const RANGE = 2;
 
-/**
- * Starting point for counting members and the position of the code point read from a character.
- * @hime5 fu4.glob-class.first-index
- */
+/** @hime5 fu4.glob-class.first-index Starting point for counting members and the position of the code point read from a character. */
 const FIRST = 0;
 
-/**
- * Place named in errors about a malformed from-to range inside a bracket class.
- * @hime5 fu4.glob-class.range-place
- */
+/** @hime5 fu4.glob-class.range-place Place named in errors about a malformed from-to range inside a bracket class. */
 const RANGE_PLACE = "character range in []";
 
-/**
- * Outcome of reading a bracket class: none when the pattern ended before the closing bracket,
- * otherwise the last character read.
- */
 export type ClassEnd = Option.Option<Option.Option<string>>;
 
-/** Tells whether an optional character is present and equals the expected one. */
 const is = (char: Option.Option<string>, expected: string): boolean =>
   Option.exists(char, (found) => found === expected);
 
-/** Unicode code point of a character, so range bounds can be compared numerically. */
 const codeOf = (char: string): number =>
   Option.getOrElse(Str.codePointAt(FIRST)(char), () => FIRST);
 
-/** Reports a range whose start comes after its end, passing the end character through. */
 const reversed = (glob: Glob, start: string, end: Option.Option<string>): Option.Option<string> => {
   const larger = pipe(
     end,
@@ -60,9 +40,6 @@ const reversed = (glob: Glob, start: string, end: Option.Option<string>): Option
   return end;
 };
 
-/**
- * Reads the character after a dash in a bracket class and reports a missing or reversed range end.
- */
 const rangeEnd = (glob: Glob, start: string): Option.Option<string> => {
   glob.next();
   if (is(glob.peek(), "]")) {
@@ -76,17 +53,12 @@ const rangeEnd = (glob: Glob, start: string): Option.Option<string> => {
   return reversed(glob, start, glob.next());
 };
 
-/**
- * One step through a bracket class: the character reached, how much it adds to the member count,
- * and whether the class closed.
- */
 interface Member {
   readonly last: Option.Option<string>;
   readonly count: number;
   readonly done: boolean;
 }
 
-/** Reads the next single character or range of a bracket class, reporting a class left unclosed. */
 const member = (glob: Glob): Option.Option<Member> => {
   const char = glob.next();
   if (Option.isNone(char)) {
@@ -103,7 +75,6 @@ const member = (glob: Glob): Option.Option<Member> => {
   return Option.some({ last, count: RANGE, done: is(last, "]") });
 };
 
-/** Reads a bracket class up to its closing bracket and warns when it holds only one character. */
 const members = (glob: Glob): ClassEnd => {
   let count = FIRST;
   for (;;) {
@@ -125,10 +96,6 @@ const members = (glob: Glob): ClassEnd => {
   }
 };
 
-/**
- * Checks a bracket character class in a branch or tag filter, rejecting empty, unclosed,
- * single-character and reversed-range classes the way GitHub does.
- */
 export const validateClass = (glob: Glob): ClassEnd => {
   if (is(glob.peek(), "]")) {
     const char = glob.next();

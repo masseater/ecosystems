@@ -11,38 +11,20 @@ import { IF_VERSION } from "./if-version.ts";
 import { Octicon } from "./octicon.ts";
 import { DOCS_ROOT } from "./sources.ts";
 
-/**
- * Matches a table row left with only blank cells after Liquid conditions dropped its content, so it
- * can be removed.
- * @hime5 fu4.liquid.empty-row
- */
+/** @hime5 fu4.liquid.empty-row Matches a table row left with only blank cells after Liquid conditions dropped its content, so it can be removed. */
 const EMPTY_ROW = /^\|\s*\|\s*$/u;
 
-/**
- * Data group whose entries are Markdown snippets rather than YAML values, fetched as files of their
- * own.
- * @hime5 fu4.liquid.reusables-group
- */
+/** @hime5 fu4.liquid.reusables-group Data group whose entries are Markdown snippets rather than YAML values, fetched as files of their own. */
 const REUSABLES = "reusables";
 
-/**
- * Runs a fetching effect to a promise, so Liquid tags, which are promise based, can call back into
- * Effect.
- */
 type Run = <Value>(
   effect: Effect.Effect<Value, GenerateDataError, HttpClient.HttpClient>,
 ) => Promise<Value>;
 
-/** Turns Liquid docs source into its rendered Markdown, failing with a generator error. */
 type Render = (source: string) => Effect.Effect<string, GenerateDataError>;
 
-/** Checks that Liquid returned text rather than some other value. */
 const decodeString = Schema.decodeUnknownEffect(Schema.String);
 
-/**
- * Walks nested YAML data along a dotted key path and returns the text found there, or empty text
- * when it is missing.
- */
 const valueAt = (data: unknown, keys: readonly string[]): string => {
   if (!Arr.isReadonlyArrayNonEmpty(keys)) {
     return pipe(
@@ -58,10 +40,6 @@ const valueAt = (data: unknown, keys: readonly string[]): string => {
   );
 };
 
-/**
- * Builds a Liquid engine with the GitHub docs tags for versions, octicons and data lookups, caching
- * every fetched data file.
- */
 const makeEngine = (run: Run): Render => {
   const engine = new Liquid();
   const cache = new Map<string, Promise<string>>();
@@ -99,11 +77,7 @@ const makeEngine = (run: Run): Render => {
   return render;
 };
 
-/**
- * Downloads a GitHub docs page and renders its Liquid markup into plain Markdown, dropping rows
- * left empty.
- * @internal
- */
+/** @internal */
 export const renderDocs = (
   url: string,
 ): Effect.Effect<string, GenerateDataError, HttpClient.HttpClient> =>

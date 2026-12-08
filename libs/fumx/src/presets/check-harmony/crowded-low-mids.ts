@@ -9,46 +9,26 @@ import { numberOption } from "#/presets/options.ts";
 import { hasRole, isPitched, reporterOf, soundingAt } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/**
- * Sixteenth notes in a whole note, the grid the bar is sampled on.
- * @hime5 fumx.crowded-low-mids.sixteenths-per-whole
- */
+/** @hime5 fumx.crowded-low-mids.sixteenths-per-whole Sixteenth notes in a whole note, the grid the bar is sampled on. */
 const SIXTEENTHS_PER_WHOLE = 16;
 
-/**
- * Ticks in a sixteenth note, the step between sampled moments.
- * @hime5 fumx.crowded-low-mids.sixteenth
- */
+/** @hime5 fumx.crowded-low-mids.sixteenth Ticks in a sixteenth note, the step between sampled moments. */
 const SIXTEENTH = TICKS_PER_WHOLE / SIXTEENTHS_PER_WHOLE;
 
-/**
- * Lowest MIDI pitch counted in the low mids, A2.
- * @hime5 fumx.crowded-low-mids.low-mid-floor
- */
+/** @hime5 fumx.crowded-low-mids.low-mid-floor Lowest MIDI pitch counted in the low mids, A2. */
 const LOW_MID_FLOOR = 45;
 
-/**
- * Lowest MIDI pitch counted in the low mids for a bass part, which plays lower by design.
- * @hime5 fumx.crowded-low-mids.bass-floor
- */
+/** @hime5 fumx.crowded-low-mids.bass-floor Lowest MIDI pitch counted in the low mids for a bass part, which plays lower by design. */
 const BASS_FLOOR = 40;
 
-/**
- * Highest MIDI pitch counted in the low mids, B3.
- * @hime5 fumx.crowded-low-mids.low-mid-ceiling
- */
+/** @hime5 fumx.crowded-low-mids.low-mid-ceiling Highest MIDI pitch counted in the low mids, B3. */
 const LOW_MID_CEILING = 59;
 
-/**
- * Notes allowed to sound at once in the low mids when the rule is not configured.
- * @hime5 fumx.crowded-low-mids.default-max
- */
+/** @hime5 fumx.crowded-low-mids.default-max Notes allowed to sound at once in the low mids when the rule is not configured. */
 const DEFAULT_MAX = 3;
 
-/** Reads the configured limit of simultaneous low-mid notes, falling back to the default. */
 const maxNotes = numberOption({ key: "max", fallback: DEFAULT_MAX });
 
-/** Lowest pitch at which a note counts toward the low mids, lower for bass parts. */
 const floorOf = (sounding: Sounding): number => {
   if (hasRole(["bass"])(sounding)) {
     return BASS_FLOOR;
@@ -56,15 +36,12 @@ const floorOf = (sounding: Sounding): number => {
   return LOW_MID_FLOOR;
 };
 
-/** Tells whether a pitched note sits in the low-mid band. */
 const inLowMids = (sounding: Sounding): boolean =>
   isPitched(sounding) && sounding.midi <= LOW_MID_CEILING && sounding.midi >= floorOf(sounding);
 
-/** Sixteenth-note moments of a bar at which crowding is checked. */
 const stepsOf = (bar: Bar): readonly number[] =>
   Arr.makeBy(Math.ceil(bar.length / SIXTEENTH), (index) => bar.start + index * SIXTEENTH);
 
-/** Distinct low-mid notes sounding at a moment, counting a repeated pitch on one track once. */
 const crowdAt =
   (low: readonly Sounding[]) =>
   (tick: number): readonly Sounding[] =>
@@ -73,7 +50,6 @@ const crowdAt =
       Arr.dedupeWith((left, right) => left.track === right.track && left.midi === right.midi),
     );
 
-/** Lists note names for a finding's message. */
 const spellingsOf = (notes: readonly Sounding[]): string =>
   pipe(
     notes,
@@ -81,7 +57,6 @@ const spellingsOf = (notes: readonly Sounding[]): string =>
     Arr.join(", "),
   );
 
-/** Reports the first moment in a bar where more low-mid notes sound than allowed. */
 const checkBar =
   (report: Reporter, low: readonly Sounding[], max: number) =>
   (bar: Bar): void => {
@@ -102,10 +77,7 @@ const checkBar =
     }
   };
 
-/**
- * Song rule that flags too many notes sounding together between A2 and B3.
- * @hime5 fumx.crowded-low-mids.rule
- */
+/** @hime5 fumx.crowded-low-mids.rule Song rule that flags too many notes sounding together between A2 and B3. */
 export const crowdedLowMids: Rule = defineRule({
   meta: { description: "Few notes pile up between A2 and B3 at once" },
   check: (context) => {

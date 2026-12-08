@@ -15,16 +15,11 @@ import {
 } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/**
- * Twelve semitones, the default widest jump allowed between neighboring melody notes.
- * @hime5 fumx.melody-leap.octave
- */
+/** @hime5 fumx.melody-leap.octave Twelve semitones, the default widest jump allowed between neighboring melody notes. */
 const OCTAVE = 12;
 
-/** Reads the widest allowed jump in semitones from the rule options, defaulting to an octave. */
 const maxLeap = numberOption({ key: "max", fallback: OCTAVE });
 
-/** Reports a pair of close melody notes whose interval is wider than the allowed jump. */
 const checkStep =
   (report: Reporter, max: number) =>
   ([previous, next]: readonly [Sounding, Sounding]): void => {
@@ -39,10 +34,7 @@ const checkStep =
     }
   };
 
-/**
- * Lint rule that flags melodies jumping more than an octave between adjacent notes.
- * @hime5 fumx.check-pop.melody-leap
- */
+/** @hime5 fumx.check-pop.melody-leap Lint rule that flags melodies jumping more than an octave between adjacent notes. */
 export const melodyLeap: Rule = defineRule({
   meta: { description: "A melody does not jump further than an octave from one note to the next" },
   check: (context) => {

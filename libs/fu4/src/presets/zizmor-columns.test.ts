@@ -6,25 +6,15 @@ import { lintText } from "#/lint-text.test.support.ts";
 
 import { zizmor } from "./presets.ts";
 
-/**
- * Node services the column test reads fixtures and runs zizmor with.
- * @hime5 fu4.test.zizmor-columns.services
- */
+/** @hime5 fu4.test.zizmor-columns.services Node services the column test reads fixtures and runs zizmor with. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/**
- * Workflow fixture whose template injections sit after multibyte characters, so byte and character
- * columns differ.
- * @hime5 fu4.test.zizmor-columns.input
- */
+/** @hime5 fu4.test.zizmor-columns.input Workflow fixture whose template injections sit after multibyte characters, so byte and character columns differ. */
 const INPUT = "template-injection/issue-988-repro.yml";
 
-/**
- * Line and character column of each template injection, as zizmor itself prints them.
- * @hime5 fu4.test.zizmor-columns.expected
- */
+/** @hime5 fu4.test.zizmor-columns.expected Line and character column of each template injection, as zizmor itself prints them. */
 const EXPECTED = ["19:29", "30:57"];
 
 test("reports zizmor findings at character columns, as zizmor prints them", () =>

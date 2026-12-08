@@ -37,7 +37,6 @@ import { pluginUseOf, pluginsOf } from "./plugins.ts";
 import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 
-/** Parts of a song that come from its top-level declarations rather than its bars. */
 export type Declarations = Pick<
   Song,
   | "groove"
@@ -53,14 +52,12 @@ export type Declarations = Pick<
   | "plugins"
 >;
 
-/** Reads the effects of an optional fx chain, empty when there is none. */
 const effectsOf: From<FxChain | undefined, Declarations["master"]> = (chain) =>
   pipe(
     Option.fromNullishOr(chain),
     Option.match({ onNone: () => [], onSome: (fx) => pipe(fx.effects, Arr.map(effectOf)) }),
   );
 
-/** Reads whether a track plays a kit, an instrument or a plugin. */
 const trackSourceOf: From<TrackSource, Track["source"]> = (source) =>
   Match.value(source).pipe(
     Match.discriminatorsExhaustive("$type")({
@@ -73,7 +70,6 @@ const trackSourceOf: From<TrackSource, Track["source"]> = (source) =>
     }),
   );
 
-/** Converts a parsed track declaration into the song's track model. */
 const trackOf: From<TrackNode, Track> = (node) => ({
   name: node.name,
   source: trackSourceOf(node.source),
@@ -88,7 +84,6 @@ const trackOf: From<TrackNode, Track> = (node) => ({
   sends: pipe(node.sends, Arr.map(sendOf)),
 });
 
-/** Converts a sidechain duck declaration, reporting depths given for tracks it does not target. */
 const duckOf: From<Duck, Compiled<Declarations["ducks"][number]>> = (node) => {
   const targets = pipe(
     node.targets,
@@ -115,10 +110,6 @@ const duckOf: From<Duck, Compiled<Declarations["ducks"][number]>> = (node) => {
   };
 };
 
-/**
- * Reads the song's swing grid and amount from its first groove declaration, reporting a grid too
- * fine for ticks.
- */
 const grooveOf: From<readonly Declaration[], Compiled<Declarations["groove"]>> = (declarations) =>
   pipe(
     declarations,
@@ -140,7 +131,6 @@ const grooveOf: From<readonly Declaration[], Compiled<Declarations["groove"]>> =
     }),
   );
 
-/** Collects the fx chain a track, bus or master declaration carries. */
 const chainsOf: From<Declaration, readonly FxChain[]> = (declaration) => {
   if (isTrack(declaration) || isBus(declaration) || isMaster(declaration)) {
     return pipe(Option.fromNullishOr(declaration.fx), Option.toArray);
@@ -148,7 +138,6 @@ const chainsOf: From<Declaration, readonly FxChain[]> = (declaration) => {
   return [];
 };
 
-/** Reports delay effects whose beat length is too fine to express in ticks. */
 const delayProblemsOf: From<readonly Declaration[], readonly Problem[]> = (declarations) =>
   pipe(
     declarations,
@@ -165,13 +154,8 @@ const delayProblemsOf: From<readonly Declaration[], readonly Problem[]> = (decla
     ),
   );
 
-/** Declarations that introduce a name others can refer to. */
 export type Named = Sample | Kit | Instrument | Bus | TrackNode | PluginNode;
 
-/**
- * Gives the namespace a declared name lives in, where buses and tracks share one because both can
- * be mixed into.
- */
 export const namespaceOf: From<Named, string> = (node) => {
   if (isBus(node) || isTrack(node)) {
     return "mixable";
@@ -179,7 +163,6 @@ export const namespaceOf: From<Named, string> = (node) => {
   return node.$type;
 };
 
-/** Tells whether a declaration introduces a name. */
 export const isNamed: Predicate.Refinement<Declaration, Named> = (declaration) =>
   isSample(declaration) ||
   isKit(declaration) ||
@@ -188,7 +171,6 @@ export const isNamed: Predicate.Refinement<Declaration, Named> = (declaration) =
   isTrack(declaration) ||
   isPlugin(declaration);
 
-/** Reports a name declared again in the same namespace. */
 const duplicateProblemsOf: From<readonly Declaration[], readonly Problem[]> = (declarations) => {
   const named = pipe(declarations, Arr.filter(isNamed));
   return pipe(
@@ -203,7 +185,6 @@ const duplicateProblemsOf: From<readonly Declaration[], readonly Problem[]> = (d
   );
 };
 
-/** Reads how a sample is cut into slices: at detected onsets, into a fixed count, or not at all. */
 const slicesOf: From<Sample, Declarations["samples"][number]["slices"]> = (sample) => {
   if (sample.onsets) {
     return Option.some({ kind: "onsets" });
@@ -214,7 +195,6 @@ const slicesOf: From<Sample, Declarations["samples"][number]["slices"]> = (sampl
   );
 };
 
-/** Converts a drum kit declaration with its voices, files, plugins and play parameters. */
 const kitOf: From<Kit, Declarations["kits"][number]> = (kit) => ({
   name: kit.name,
   voices: pipe(
@@ -231,7 +211,6 @@ const kitOf: From<Kit, Declarations["kits"][number]> = (kit) => ({
   ),
 });
 
-/** Converts a mix bus declaration with its mixer, effects and sends. */
 const busOf: From<Bus, Declarations["buses"][number]> = (bus) => ({
   name: bus.name,
   mixer: mixerOf(bus),
@@ -239,10 +218,6 @@ const busOf: From<Bus, Declarations["buses"][number]> = (bus) => ({
   sends: pipe(bus.sends, Arr.map(sendOf)),
 });
 
-/**
- * Reads the master chain, the mixing plugin and the tail length from the song's master
- * declarations.
- */
 const masterOf: From<
   readonly Declaration[],
   Pick<Declarations, "master" | "mix" | "tailSeconds">
@@ -266,7 +241,6 @@ const masterOf: From<
   };
 };
 
-/** Compiles every top-level declaration of a song into its model, with all problems found. */
 export const declarationsOf: From<readonly Declaration[], Compiled<Declarations>> = (
   declarations,
 ) => {

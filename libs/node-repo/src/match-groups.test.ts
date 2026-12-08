@@ -3,10 +3,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { groupOf, groupsOf } from "./match-groups.ts";
 
-/**
- * Pattern with named key and value groups that the group extraction tests match against.
- * @hime5 node-repo.test.match-groups.pair
- */
+/** @hime5 node-repo.test.match-groups.pair Pattern with named key and value groups that the group extraction tests match against. */
 const PAIR = /(?<key>\w+)=(?<value>\w+)/u;
 
 describe("groupsOf", () => {

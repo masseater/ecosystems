@@ -24,17 +24,10 @@ import { usesMatches } from "#/presets/audit-workflows/uses.ts";
 
 import { revocation } from "./github-app-revocation.ts";
 
-/**
- * Identifier and summary of the audit for risky GitHub App token requests.
- * @hime5 fu4.github-app.meta
- */
+/** @hime5 fu4.github-app.meta Identifier and summary of the audit for risky GitHub App token requests. */
 const meta = { ident: "github-app", desc: "dangerous use of GitHub App tokens" } as const;
 
-/**
- * Token permission inputs that apply only to an organization, so a token asking for nothing else
- * may span the owner's installation.
- * @hime5 fu4.github-app.org-only-permissions
- */
+/** @hime5 fu4.github-app.org-only-permissions Token permission inputs that apply only to an organization, so a token asking for nothing else may span the owner's installation. */
 const ORG_ONLY = new Set([
   "permission-custom-properties-for-organizations",
   "permission-enterprise-custom-properties-for-organizations",
@@ -57,20 +50,11 @@ const ORG_ONLY = new Set([
   "permission-organization-user-blocking",
 ]);
 
-/** Recognizes a step that uses actions/create-github-app-token. */
 const isCreateToken = usesMatches("actions/create-github-app-token");
 
-/**
- * Starting finding shared by every GitHub App token problem, at high severity for regular users and
- * the given confidence.
- */
 const base = (level: Confidence): FindingDraft =>
   pipe(finding(meta), confidence(level), severity(SEVERITY.high), persona(PERSONA.regular));
 
-/**
- * A create-github-app-token step with its literal inputs, requested permissions and a way to point
- * at its `uses`.
- */
 interface TokenStep {
   readonly view: StepView;
   readonly inputs: ReadonlyMap<string, EnvValue>;
@@ -78,7 +62,6 @@ interface TokenStep {
   readonly permissions: readonly string[];
 }
 
-/** Findings for a token step that turns off revoking the token when the job ends. */
 const revokedFindings = ({ view, inputs, requested }: TokenStep): Drafts =>
   pipe(
     Option.fromNullishOr(inputs.get("skip-token-revoke")),
@@ -98,10 +81,6 @@ const revokedFindings = ({ view, inputs, requested }: TokenStep): Drafts =>
     Option.toArray,
   );
 
-/**
- * Tells whether every requested permission is an organization-level one, which excuses an
- * owner-wide token.
- */
 const isOrgOnly = (permissions: readonly string[]): boolean =>
   Arr.isReadonlyArrayNonEmpty(permissions) &&
   pipe(
@@ -109,10 +88,6 @@ const isOrgOnly = (permissions: readonly string[]): boolean =>
     Arr.every((each) => ORG_ONLY.has(each)),
   );
 
-/**
- * Findings for a token scoped to an owner without naming repositories, which grants access to every
- * repository of the installation.
- */
 const ownerFindings = ({ view, inputs, requested, permissions }: TokenStep): Drafts => {
   if (!inputs.has("owner") || inputs.has("repositories") || isOrgOnly(permissions)) {
     return [];
@@ -132,10 +107,6 @@ const ownerFindings = ({ view, inputs, requested, permissions }: TokenStep): Dra
   ];
 };
 
-/**
- * Findings for a token requested without any permission input, which inherits all permissions of
- * the installation.
- */
 const blanketFindings = ({ requested, permissions }: TokenStep): Drafts => {
   if (Arr.isReadonlyArrayNonEmpty(permissions)) {
     return [];
@@ -149,14 +120,9 @@ const blanketFindings = ({ requested, permissions }: TokenStep): Drafts => {
   ];
 };
 
-/** Names of the `permission-*` inputs a token step passes. */
 const permissionInputs = (inputs: ReadonlyMap<string, EnvValue>): readonly string[] =>
   pipe(Arr.fromIterable(inputs.keys()), Arr.filter(Str.startsWith("permission-")));
 
-/**
- * Reads a step as a GitHub App token request when it uses create-github-app-token with literal
- * inputs.
- */
 const tokenStepOf = (view: StepView): Option.Option<TokenStep> => {
   const { body } = view;
   if (!isRepositoryBody(body) || !isCreateToken(body.uses) || body.with.type !== "literal") {
@@ -172,7 +138,6 @@ const tokenStepOf = (view: StepView): Option.Option<TokenStep> => {
   });
 };
 
-/** Runs every GitHub App token check on one workflow or composite step. */
 const step = (view: StepView): Drafts =>
   Option.match(tokenStepOf(view), {
     onNone: () => [],
@@ -183,9 +148,5 @@ const step = (view: StepView): Drafts =>
     ],
   });
 
-/**
- * Audit that flags GitHub App tokens left unrevoked, scoped to a whole owner, or holding blanket
- * permissions.
- * @hime5 fu4.github-app.audit
- */
+/** @hime5 fu4.github-app.audit Audit that flags GitHub App tokens left unrevoked, scoped to a whole owner, or holding blanket permissions. */
 export const githubApp: Audit = { ...meta, step, compositeStep: step };

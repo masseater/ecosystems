@@ -2,52 +2,28 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { pageDistance, revealOffset } from "./chip-offset.ts";
 
-/**
- * Visible row width and fade margin shared by the scroll cases.
- * @hime5 react-ui.test.chip-offset.view
- */
+/** @hime5 react-ui.test.chip-offset.view Visible row width and fade margin shared by the scroll cases. */
 const VIEW = { viewWidth: 400, margin: 48 };
 
-/**
- * Scroll position that puts an offscreen chip in the middle of the row.
- * @hime5 react-ui.test.chip-offset.centered
- */
+/** @hime5 react-ui.test.chip-offset.centered Scroll position that puts an offscreen chip in the middle of the row. */
 const CENTERED = 350;
 
-/**
- * Distance one arrow press scrolls a row, eight tenths of its width.
- * @hime5 react-ui.test.chip-offset.page
- */
+/** @hime5 react-ui.test.chip-offset.page Distance one arrow press scrolls a row, eight tenths of its width. */
 const PAGE = 400;
 
-/**
- * Row width the arrow distance is computed from.
- * @hime5 react-ui.test.chip-offset.width
- */
+/** @hime5 react-ui.test.chip-offset.width Row width the arrow distance is computed from. */
 const WIDTH = 500;
 
-/**
- * Leftmost scroll position, which a chip near the start must not go below.
- * @hime5 react-ui.test.chip-offset.start
- */
+/** @hime5 react-ui.test.chip-offset.start Leftmost scroll position, which a chip near the start must not go below. */
 const START = 0;
 
-/**
- * Scroll position the row is already at before a chip is revealed.
- * @hime5 react-ui.test.chip-offset.scrolled
- */
+/** @hime5 react-ui.test.chip-offset.scrolled Scroll position the row is already at before a chip is revealed. */
 const SCROLLED = 120;
 
-/**
- * Chip position fully inside the unfaded part of the view, where the row should not move.
- * @hime5 react-ui.test.chip-offset.visible-start
- */
+/** @hime5 react-ui.test.chip-offset.visible-start Chip position fully inside the unfaded part of the view, where the row should not move. */
 const VISIBLE_START = 200;
 
-/**
- * Chip position under the fading edge, which should bring the chip toward the center.
- * @hime5 react-ui.test.chip-offset.in-fade
- */
+/** @hime5 react-ui.test.chip-offset.in-fade Chip position under the fading edge, which should bring the chip toward the center. */
 const IN_FADE = 130;
 
 describe("チップ列のスクロール量", () => {

@@ -3,7 +3,6 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { present } from "./present.ts";
 
-/** Builds the fields an optional name contributes when it is present. */
 const named = (name: string): { readonly name: string } => ({ name });
 
 describe("present", () => {

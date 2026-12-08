@@ -21,22 +21,17 @@ import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { refSlug } from "#/presets/audit-workflows/uses.ts";
 import type { RepoRef } from "#/presets/audit-workflows/uses.ts";
 
-/**
- * Identifier and summary of the audit for references that imitate popular action repositories.
- * @hime5 fu4.typosquat-uses.meta
- */
+/** @hime5 fu4.typosquat-uses.meta Identifier and summary of the audit for references that imitate popular action repositories. */
 const meta = {
   ident: "typosquat-uses",
   desc: "repository reference resembles a popular repository",
 } as const;
 
-/** A reference that resembles a popular repository, with the note describing the resemblance. */
 interface Squat {
   readonly slug: string;
   readonly annotation: string;
 }
 
-/** Finds the popular repository a reference imitates, if any. */
 const squat = (ref: RepoRef): Option.Option<Squat> =>
   Option.flatMap(refSlug(ref), (slug) => {
     const normalized = Str.toLowerCase(slug.full);
@@ -46,7 +41,6 @@ const squat = (ref: RepoRef): Option.Option<Squat> =>
     }));
   });
 
-/** Builds a high severity finding at a uses reference with a confidence and note. */
 const base =
   (target: UsesTarget) =>
   (level: Confidence, annotation: string): FindingDraft =>
@@ -59,7 +53,6 @@ const base =
       at(target.at(annotation)),
     );
 
-/** Reports a lookalike at low confidence when no GitHub token can tell whether it exists. */
 const offline = (target: UsesTarget, found: Squat): Drafts => [
   pipe(
     base(target)(SEVERITY.low, found.annotation),
@@ -67,10 +60,6 @@ const offline = (target: UsesTarget, found: Squat): Drafts => [
   ),
 ];
 
-/**
- * Reports a lookalike with high confidence when it resolves to a live repository, and low
- * otherwise.
- */
 const checked =
   (target: UsesTarget, found: Squat) =>
   (exists: boolean): Drafts => {
@@ -80,7 +69,6 @@ const checked =
     return [base(target)(SEVERITY.low, `${found.annotation} (currently unregistered)`)];
   };
 
-/** Looks for a lookalike reference and asks GitHub whether it exists when possible. */
 const check = (target: UsesTarget, context: AuditContext): Produced =>
   Option.match(squat(target.ref), {
     onNone: (): Produced => [],
@@ -95,13 +83,9 @@ const check = (target: UsesTarget, context: AuditContext): Produced =>
       }),
   });
 
-/** Applies the check to the uses reference of a step. */
 const step = stepTargetCheck(check);
 
-/**
- * Audit that flags action references whose owner or name resembles a popular repository.
- * @hime5 fu4.typosquat-uses.audit
- */
+/** @hime5 fu4.typosquat-uses.audit Audit that flags action references whose owner or name resembles a popular repository. */
 export const typosquatUses: Audit = {
   ...meta,
   step,

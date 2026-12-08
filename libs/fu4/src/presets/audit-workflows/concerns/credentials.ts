@@ -10,10 +10,7 @@ import {
   useTrustedPublishing,
 } from "#/presets/audit-workflows/rules/index.ts";
 
-/**
- * Audits about how secrets and tokens are exposed, inherited, hardcoded or overprovisioned.
- * @hime5 fu4.audit-concerns.credentials
- */
+/** @hime5 fu4.audit-concerns.credentials Audits about how secrets and tokens are exposed, inherited, hardcoded or overprovisioned. */
 export const CREDENTIALS: readonly Audit[] = [
   artipacked,
   secretsInherit,

@@ -6,15 +6,9 @@ import { ignoredKey } from "#/keys.ts";
 import type { Player } from "#/player.ts";
 import { anchorAtom, rangeAtom, spanOf } from "#/select-range/range.ts";
 
-/**
- * Keyboard key that marks the start and then the end of a selection.
- * @hime5 desktop-shell.use-range-key.key
- */
+/** @hime5 desktop-shell.use-range-key.key Keyboard key that marks the start and then the end of a selection. */
 const KEY = "m";
 
-/**
- * Lets the person press a key once to start a selection at the playback time and again to close it.
- */
 export const useRangeKey = (player: Option.Option<Player>): void => {
   const anchor = useAtomValue(anchorAtom);
   const setAnchor = useAtomSet(anchorAtom);

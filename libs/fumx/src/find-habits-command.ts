@@ -15,34 +15,19 @@ import {
   StyleTableSchema,
 } from "./presets/index.ts";
 
-/**
- * Spaces of indentation in the JSON the command prints.
- * @hime5 fumx.find-habits-command.indent
- */
+/** @hime5 fumx.find-habits-command.indent Spaces of indentation in the JSON the command prints. */
 const INDENT = 2;
 
-/** Serializes the command's result as indented JSON. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
-/**
- * Baseline name that selects the bundled Bach chorale table instead of a cached genre table.
- * @hime5 fumx.find-habits-command.bach
- */
+/** @hime5 fumx.find-habits-command.bach Baseline name that selects the bundled Bach chorale table instead of a cached genre table. */
 const BACH = "bach";
 
-/**
- * Least number of songs the command needs to find habits in.
- * @hime5 fumx.find-habits-command.min-files
- */
+/** @hime5 fumx.find-habits-command.min-files Least number of songs the command needs to find habits in. */
 const MIN_FILES = 1;
 
-/** Parses a cached genre table from JSON text. */
 const decodeTable = Schema.decodeUnknownEffect(Schema.fromJsonString(StyleTableSchema));
 
-/**
- * Loads the baseline chord-change table: the bundled Bach one or a cached Chordonomicon genre
- * table.
- */
 const baselineOf = Effect.fn("baselineOf")(function* baselineOf(name: string) {
   if (name === BACH) {
     return BACH_TABLE;
@@ -54,7 +39,6 @@ const baselineOf = Effect.fn("baselineOf")(function* baselineOf(name: string) {
   return yield* decodeTable(text);
 });
 
-/** Reads a song as fumx text, converting a Live Set first. */
 const textOf = Effect.fn("textOf")(function* textOf(file: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   if (Str.endsWith(".als")(file)) {
@@ -65,7 +49,6 @@ const textOf = Effect.fn("textOf")(function* textOf(file: string, name: string) 
   return yield* fileSystem.readFileString(file);
 });
 
-/** Reads one song file into the form the style analysis compares. */
 const styleSongOf = Effect.fn("styleSongOf")(function* styleSongOf(file: string) {
   const path = yield* Path.Path;
   const { name } = path.parse(file);
@@ -73,10 +56,7 @@ const styleSongOf = Effect.fn("styleSongOf")(function* styleSongOf(file: string)
   return yield* styleSongFromText({ name, text });
 });
 
-/**
- * CLI that reports which chord changes a set of songs uses far more than a baseline style does.
- * @hime5 fumx.find-habits-command.command
- */
+/** @hime5 fumx.find-habits-command.command CLI that reports which chord changes a set of songs uses far more than a baseline style does. */
 const command = Command.make(
   "find-habits",
   {
@@ -109,10 +89,7 @@ const command = Command.make(
     }),
 );
 
-/**
- * Runs the find-habits CLI as the program's entry point.
- * @internal
- */
+/** @internal */
 export const runFindHabits = (): void => {
   command.pipe(Command.run({ version: manifest.version }), runMain("find-habits"));
 };

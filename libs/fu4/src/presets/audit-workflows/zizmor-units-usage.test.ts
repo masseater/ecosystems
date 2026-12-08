@@ -22,13 +22,8 @@ import type { Checked } from "./zizmor-units-inputs.test.support.ts";
 import { FIXTURE, Recorded, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
-/** One recorded zizmor unit test case of a given kind, as decoded from the fixture. */
 type Case<Kind extends keyof Units> = Units[Kind][number];
 
-/**
- * Builds the action coordinate a recorded usage case describes, either a fixed pattern or one
- * controlled by an input.
- */
 const coordinateOf = (found: Case<"coordinateUsage">): Coordinate => {
   if (found.coordinate.type === "fixed") {
     return fixed(found.coordinate.pattern);
@@ -36,10 +31,6 @@ const coordinateOf = (found: Case<"coordinateUsage">): Coordinate => {
   return configurable(found.coordinate.pattern)(found.coordinate.control);
 };
 
-/**
- * Runs the coordinate against the recorded step of the workflow's first normal job and shows the
- * usage it finds, so it compares with what zizmor recorded.
- */
 const usageJson =
   (found: Case<"coordinateUsage">) =>
   (input: AuditInput): unknown =>
@@ -51,10 +42,6 @@ const usageJson =
       Option.getOrElse((): unknown => NOT_BUILT),
     );
 
-/**
- * Builds the workflow a recorded usage case describes and pairs zizmor's recorded result with the
- * one computed here.
- */
 const usageOutcome =
   (root: string) =>
   (found: Case<"coordinateUsage">): Checked =>
@@ -72,21 +59,14 @@ const usageOutcome =
       }),
     );
 
-/**
- * Directory of the test file, where the recorded zizmor fixture is looked up.
- * @hime5 fu4.test.zizmor-units-usage.test-directory
- */
+/** @hime5 fu4.test.zizmor-units-usage.test-directory Directory of the test file, where the recorded zizmor fixture is looked up. */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/**
- * Node runtime that supplies the file system and path services to the test and is disposed after
- * it.
- * @hime5 fu4.test.zizmor-units-usage.node-runtime
- */
+/** @hime5 fu4.test.zizmor-units-usage.node-runtime Node runtime that supplies the file system and path services to the test and is disposed after it. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

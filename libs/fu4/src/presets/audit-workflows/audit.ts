@@ -19,7 +19,6 @@ import type {
 import type { RepoModel } from "./pre-commit-model.ts";
 import type { StepView } from "./step.ts";
 
-/** Settings, project and services every audit can draw on while it inspects an input. */
 export interface AuditContext {
   readonly config: Config;
   readonly project: Project;
@@ -27,23 +26,16 @@ export interface AuditContext {
   readonly github: Option.Option<GitHubClient>;
 }
 
-/** Findings an audit produced for one input, not yet resolved against the document. */
 export type Drafts = readonly FindingDraft[];
 
-/** Findings an audit returns, either at once or from an effect when it needs network or parsing. */
 export type Produced = Drafts | Effect.Effect<Drafts>;
 
-/** One repository entry of a pre-commit config with its position and the config it came from. */
 export interface RepoView {
   readonly index: number;
   readonly model: RepoModel;
   readonly input: PreCommitConfigInput;
 }
 
-/**
- * Check of workflows, actions, Dependabot or pre-commit files, with a handler for each kind of
- * input it inspects.
- */
 export interface Audit {
   readonly ident: string;
   readonly desc: string;

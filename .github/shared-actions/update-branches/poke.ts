@@ -1,21 +1,12 @@
 import { brokerJsonWithRetry, oidcToken } from "../shared/runner.ts";
 
-/**
- * Credential broker endpoint that wakes the branch update queue.
- * @hime5 ecosystems.poke.queue
- */
+/** @hime5 ecosystems.poke.queue Credential broker endpoint that wakes the branch update queue. */
 const QUEUE = "/queue/wake";
 
-/**
- * GitHub Actions OIDC token issued for the credential broker, proving which workflow calls it.
- * @hime5 ecosystems.poke.oidc
- */
+/** @hime5 ecosystems.poke.oidc GitHub Actions OIDC token issued for the credential broker, proving which workflow calls it. */
 const oidc = await oidcToken("masseater-dev-credential-broker");
 
-/**
- * Broker reply to the wake request, printed so the job log shows what the queue did.
- * @hime5 ecosystems.poke.landed
- */
+/** @hime5 ecosystems.poke.landed Broker reply to the wake request, printed so the job log shows what the queue did. */
 const landed = await brokerJsonWithRetry(QUEUE, {
   method: "POST",
   headers: { authorization: `Bearer ${oidc}` },

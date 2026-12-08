@@ -5,10 +5,6 @@ import type { Checker, CompilerOptions, Program as NativeProgram, Project } from
 import { CompatSymbol } from "./compat-symbol.ts";
 import { CompatType } from "./compat-type.ts";
 
-/**
- * Type checker surface that typed lint rules written for the TypeScript compiler API expect, backed
- * by tsrs.
- */
 export interface CompatChecker {
   readonly getSymbolAtLocation: (node: Node) => CompatSymbol | undefined;
   readonly getAliasedSymbol: (symbol: CompatSymbol) => CompatSymbol;
@@ -20,7 +16,6 @@ export interface CompatChecker {
   readonly typeToString: (type: CompatType) => string;
 }
 
-/** Program surface that typed lint rules expect, wrapping a tsrs project. */
 export interface CompatProgram {
   readonly native: Project;
   readonly getSourceFile: (fileName: string) => SourceFile | undefined;
@@ -29,7 +24,6 @@ export interface CompatProgram {
   readonly getCompilerOptions: () => CompilerOptions;
 }
 
-/** Adapts a tsrs checker to the compiler API shape, wrapping its symbols and types. */
 const compatChecker = (project: Project, checker: Checker): CompatChecker => ({
   getSymbolAtLocation: (node) => CompatSymbol.optional(project, checker.getSymbolAtLocation(node)),
   getAliasedSymbol: (symbol) =>
@@ -43,11 +37,9 @@ const compatChecker = (project: Project, checker: Checker): CompatChecker => ({
   typeToString: (type) => checker.typeToString(type.native),
 });
 
-/** Tells whether a file belongs to the project rather than to dependencies or declarations. */
 const isOwnSourceFile = (fileName: string): boolean =>
   !Str.includes("/node_modules/")(fileName) && !Str.endsWith(".d.ts")(fileName);
 
-/** Lists the project's own source files of a program, computed once per program. */
 const ownSourceFiles = Fn.memoize((program: NativeProgram): readonly SourceFile[] =>
   pipe(
     program.getSourceFileNames(),
@@ -58,13 +50,9 @@ const ownSourceFiles = Fn.memoize((program: NativeProgram): readonly SourceFile[
   ),
 );
 
-/**
- * Cache of adapted programs so each tsrs program is wrapped only once.
- * @hime5 oxlint-typed-rules.compat.compat-programs
- */
+/** @hime5 oxlint-typed-rules.compat.compat-programs Cache of adapted programs so each tsrs program is wrapped only once. */
 const compatPrograms = new WeakMap<NativeProgram, CompatProgram>();
 
-/** Gives the single compiler API adapter of a tsrs project, creating it on first use. */
 export const internProgram = (project: Project): CompatProgram =>
   Option.fromNullishOr(compatPrograms.get(project.program)).pipe(
     Option.getOrElse(() => {

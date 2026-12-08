@@ -17,10 +17,6 @@ import { checkNotEmpty } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 import { emptyCall, parseWorkflowCall } from "./workflow-call.ts";
 
-/**
- * Turns an event given only by name into its trigger, rejecting schedule, which needs a mapping,
- * and skipping an empty name.
- */
 const withoutConfig =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Event> => {
@@ -51,10 +47,6 @@ const withoutConfig =
     }
   };
 
-/**
- * Reads one entry of the on mapping into the trigger its event name selects, with that event's
- * filters and inputs.
- */
 const configured =
   (sink: Sink) =>
   (entry: Entry): Option.Option<Event> => {
@@ -80,7 +72,6 @@ const configured =
     }
   };
 
-/** Parses a list of items into triggers, dropping those that yield none. */
 const each =
   <Item>(parse: (item: Item) => Option.Option<Event>) =>
   (items: readonly Item[]): readonly Event[] =>
@@ -89,10 +80,6 @@ const each =
       Arr.flatMap((item) => Option.toArray(parse(item))),
     );
 
-/**
- * Reads the on section of a workflow, given as a scalar, a sequence or a mapping, into the triggers
- * it declares.
- */
 export const parseEvents =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<readonly Event[]> => {

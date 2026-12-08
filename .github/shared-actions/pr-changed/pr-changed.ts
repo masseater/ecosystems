@@ -1,15 +1,9 @@
 import { appendTo, env, run } from "../shared/runner.ts";
 
-/**
- * Repository path the step asks about.
- * @hime5 ecosystems.pr-changed.file
- */
+/** @hime5 ecosystems.pr-changed.file Repository path the step asks about. */
 const file = env("FILE");
 
-/**
- * Whether the pull request touches the asked file, from the GitHub API list of its changed files.
- * @hime5 ecosystems.pr-changed.changed
- */
+/** @hime5 ecosystems.pr-changed.changed Whether the pull request touches the asked file, from the GitHub API list of its changed files. */
 const changed = run(
   "gh",
   [

@@ -6,17 +6,11 @@ import { expect } from "vite-plus/test";
 import type { LinkResolver, MarkdownRenderError, RenderedMarkdown } from "./render-markdown.ts";
 import { renderMarkdown } from "./render-markdown.ts";
 
-/**
- * Script URL scheme, assembled from pieces so the source itself has no such link, used to check
- * that unsafe links are dropped.
- * @hime5 intent-book.test.render-markdown.script-scheme
- */
+/** @hime5 intent-book.test.render-markdown.script-scheme Script URL scheme, assembled from pieces so the source itself has no such link, used to check that unsafe links are dropped. */
 const SCRIPT_SCHEME = Arr.join(["java", "script:"], "");
 
-/** A rendered page together with its tree serialized to HTML for assertions. */
 type HtmlPage = RenderedMarkdown & { readonly html: string };
 
-/** Renders Markdown and adds the HTML of its tree, with links resolved by the given resolver. */
 const html = (
   body: string,
   resolve: LinkResolver = Option.none,

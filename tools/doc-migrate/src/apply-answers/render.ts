@@ -1,6 +1,5 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** What a rendered JSDoc holds and where it goes. */
 export interface DocContent {
   readonly indent: string;
   readonly description: Option.Option<string>;
@@ -9,61 +8,35 @@ export interface DocContent {
   readonly concept: Option.Option<string>;
 }
 
-/** The description lines and the tag lines of a JSDoc. */
 interface DocParts {
   readonly body: readonly string[];
   readonly tags: readonly string[];
 }
 
-/**
- * The longest line a rendered JSDoc may take, as the formatter of the repositories sets it.
- * @hime5 doc-migrate.line-width
- */
+/** @hime5 doc-migrate.line-width The longest line a rendered JSDoc may take, as the formatter of the repositories sets it. */
 const LINE_WIDTH = 100;
 
-/**
- * The columns that ` * ` takes before the text of a JSDoc line.
- * @hime5 doc-migrate.doc-margin
- */
+/** @hime5 doc-migrate.doc-margin The columns that ` * ` takes before the text of a JSDoc line. */
 const DOC_MARGIN = 3;
 
-/**
- * The fewest words a wrapped line takes, so that a word longer than the width still gets a line.
- * @hime5 doc-migrate.minimum-words
- */
+/** @hime5 doc-migrate.minimum-words The fewest words a wrapped line takes, so that a word longer than the width still gets a line. */
 const MINIMUM_WORDS = 1;
 
-/**
- * The columns that the space between two words takes.
- * @hime5 doc-migrate.word-gap
- */
+/** @hime5 doc-migrate.word-gap The columns that the space between two words takes. */
 const WORD_GAP = 1;
 
-/**
- * The start of a line of a JSDoc that begins its tags.
- * @hime5 doc-migrate.tag-line
- */
+/** @hime5 doc-migrate.tag-line The start of a line of a JSDoc that begins its tags. */
 const TAG_LINE = /^\s*@/u;
 
-/**
- * The paragraph break in a description.
- * @hime5 doc-migrate.paragraph-break
- */
+/** @hime5 doc-migrate.paragraph-break The paragraph break in a description. */
 const PARAGRAPH_BREAK = /\n\s*\n/u;
 
-/**
- * A run of whitespace inside a paragraph.
- * @hime5 doc-migrate.whitespace-run
- */
+/** @hime5 doc-migrate.whitespace-run A run of whitespace inside a paragraph. */
 const WHITESPACE_RUN = /\s+/u;
 
-/**
- * The stars and space that open a line inside a JSDoc.
- * @hime5 doc-migrate.line-star
- */
+/** @hime5 doc-migrate.line-star The stars and space that open a line inside a JSDoc. */
 const LINE_STAR = /^\s*\*\s?/u;
 
-/** Reads the lines of a JSDoc block without its opening, closing and leading stars. */
 const linesOf = (doc: string): readonly string[] =>
   pipe(
     doc,
@@ -73,11 +46,9 @@ const linesOf = (doc: string): readonly string[] =>
     Arr.map((line) => Str.trimEnd(Str.replace(LINE_STAR, "")(line))),
   );
 
-/** Drops the empty lines at both ends. */
 const trimmed = (lines: readonly string[]): readonly string[] =>
   pipe(lines, Arr.dropWhile(Str.isEmpty), Arr.reverse, Arr.dropWhile(Str.isEmpty), Arr.reverse);
 
-/** Splits a JSDoc into the description lines and the tag lines. */
 const partsOf = (doc: string): DocParts => {
   const lines = linesOf(doc);
   return pipe(
@@ -93,7 +64,6 @@ const partsOf = (doc: string): DocParts => {
   );
 };
 
-/** Counts how many of the next words fit on one line. */
 const fittingCount = (width: number, words: readonly string[]): number => {
   const ends = Arr.drop(
     Arr.scan(words, -WORD_GAP, (length, word) => length + WORD_GAP + word.length),
@@ -106,7 +76,6 @@ const fittingCount = (width: number, words: readonly string[]): number => {
   return Math.max(MINIMUM_WORDS, fitting.length);
 };
 
-/** Puts words on lines that fit the width. */
 const wrapWords =
   (width: number) =>
   (words: readonly string[]): readonly string[] => {
@@ -120,7 +89,6 @@ const wrapWords =
     );
   };
 
-/** Breaks a description into lines that fit the width, keeping its paragraphs apart. */
 export const wrapDescription = (description: string, width: number): readonly string[] =>
   pipe(
     Str.split(Str.trim(description), PARAGRAPH_BREAK),
@@ -129,13 +97,11 @@ export const wrapDescription = (description: string, width: number): readonly st
     Arr.flatten,
   );
 
-/** Tells whether a tag line names a concept with the given tag. */
 const isConceptLine =
   (tag: string) =>
   (line: string): boolean =>
     Str.startsWith(`@${tag} `)(Str.trimStart(line));
 
-/** Puts a line of a JSDoc after its star, leaving an empty line as the star alone. */
 const starred =
   (indent: string) =>
   (line: string): string => {
@@ -145,7 +111,6 @@ const starred =
     return `${indent} * ${line}`;
   };
 
-/** Chooses the description lines: the new description wrapped, or the old ones. */
 const bodyOf = (
   { indent, description }: DocContent,
   parts: Option.Option<DocParts>,
@@ -155,7 +120,6 @@ const bodyOf = (
     onSome: (text) => wrapDescription(text, LINE_WIDTH - indent.length - DOC_MARGIN),
   });
 
-/** Chooses the tag lines: the old ones without the concept tag, then the new concept tag. */
 const tagsOf = (
   { tag, concept }: DocContent,
   parts: Option.Option<DocParts>,
@@ -174,7 +138,6 @@ const tagsOf = (
   });
 };
 
-/** Renders the JSDoc of a definition: the new description or the old one, the old tags, and the concept tag. */
 export const renderDoc = (content: DocContent): string => {
   const parts = content.existing.pipe(Option.map(partsOf));
   const lines = Arr.appendAll(bodyOf(content, parts), tagsOf(content, parts));

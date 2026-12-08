@@ -15,13 +15,10 @@ import { combined, producedBy } from "./produced.ts";
 import { stepView, stepsOf } from "./workflow-steps.ts";
 import { jobsOf } from "./workflow.ts";
 
-/** An audit hook for one kind of input, giving findings now or as an effect. */
 type Handler<Input> = (input: Input, context: AuditContext) => Produced;
 
-/** Audit hook that finds nothing, used where an audit leaves an input kind alone. */
 const none = (): Produced => [];
 
-/** Uses the hook an audit defines for an input kind, or the fallback when it defines none. */
 const orElse =
   <Input>(handler: Handler<Input> | undefined, fallback: Handler<Input>): Handler<Input> =>
   (input, context) =>
@@ -30,7 +27,6 @@ const orElse =
       onSome: (run) => run(input, context),
     });
 
-/** Audits a normal job by running the step hook on each of its steps. */
 export const defaultNormalJob =
   (audit: Audit) =>
   (job: NormalJob) =>
@@ -40,7 +36,6 @@ export const defaultNormalJob =
       producedBy((each) => orElse(audit.step, none)(stepView(each), context)),
     );
 
-/** Audits a workflow by running the normal and reusable job hooks on each job. */
 export const defaultWorkflow =
   (audit: Audit) =>
   (workflow: WorkflowInput) =>
@@ -60,13 +55,8 @@ export const defaultWorkflow =
     );
   };
 
-/** Hook an audit runs on Docker actions, or nothing when it defines none. */
 const dockerOf = (audit: Audit): Handler<ActionInput> => orElse(audit.dockerAction, none);
 
-/**
- * Audits an action by running the Docker hook on a Docker action and the composite step hook on
- * each step.
- */
 export const defaultAction =
   (audit: Audit) =>
   (action: ActionInput) =>
@@ -86,7 +76,6 @@ export const defaultAction =
     ]);
   };
 
-/** Audits a pre-commit config by running the repository hook on each repository entry. */
 const defaultPreCommit =
   (audit: Audit): Handler<PreCommitConfigInput> =>
   (config, context) => {
@@ -99,10 +88,6 @@ const defaultPreCommit =
     );
   };
 
-/**
- * Routes an input to the audit hook for its kind, falling back to the default walk into jobs, steps
- * or repositories.
- */
 const structured = (audit: Audit, context: AuditContext): ((input: AuditInput) => Produced) =>
   Match.type<AuditInput>().pipe(
     Match.discriminatorsExhaustive("kind")({
@@ -123,7 +108,6 @@ const structured = (audit: Audit, context: AuditContext): ((input: AuditInput) =
     }),
   );
 
-/** Runs an audit on one input, combining its structured hooks with its raw text hook. */
 export const runAudit =
   (audit: Audit) =>
   (input: AuditInput) =>

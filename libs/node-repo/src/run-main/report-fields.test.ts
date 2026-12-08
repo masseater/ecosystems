@@ -3,10 +3,6 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { reportOf } from "./report.ts";
 
-/**
- * Local alias of the Effect tagged error constructor, used to declare a sample error without a
- * message.
- */
 const taggedError = Schema.TaggedError;
 
 class ReadError extends taggedError<ReadError, { readonly brand: unique symbol }>()("ReadError", {
@@ -14,9 +10,6 @@ class ReadError extends taggedError<ReadError, { readonly brand: unique symbol }
   reason: Schema.String,
 }) {}
 
-/**
- * Failure reporter for a tool named in the report lines, used to check errors without a message.
- */
 const report = reportOf("tool");
 
 describe("failure report without a message", () => {

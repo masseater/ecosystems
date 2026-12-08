@@ -12,16 +12,9 @@ import { GITHUB_SCRIPT, actionOutputsOf } from "./outputs.ts";
 import { checkEnv, checkIf } from "./sections.ts";
 import { checkBool, checkNumber, checkScript, checkString } from "./strings.ts";
 
-/**
- * Path of a step's with section, named in findings about its inputs.
- * @hime5 fu4.step.with-section
- */
+/** @hime5 fu4.step.with-section Path of a step's with section, named in findings about its inputs. */
 const WITH = "jobs.<job_id>.steps.with";
 
-/**
- * Checks the expressions in a step that uses an action, treating the script input of github-script
- * as JavaScript.
- */
 const checkAction = (env: ExprEnv, action: ExecAction): Option.Option<Text> => {
   const uses = Option.fromNullishOr(action.uses);
   checkString(env)(action.uses, "");
@@ -38,7 +31,6 @@ const checkAction = (env: ExprEnv, action: ExecAction): Option.Option<Text> => {
   return uses;
 };
 
-/** Checks the run or uses part of a step and returns the action it uses, if any. */
 const checkExec = (env: ExprEnv, step: Step): Option.Option<Text> => {
   const exec = Option.fromNullishOr(step.exec);
   if (Option.isNone(exec)) {
@@ -53,7 +45,6 @@ const checkExec = (env: ExprEnv, step: Step): Option.Option<Text> => {
   return Option.none();
 };
 
-/** Steps context to extend, made open to any key when the step id is itself an expression. */
 const baseOf = (steps: ObjectType, id: Text): ObjectType => {
   if (containsExpression(id.value)) {
     return { ...steps, mapped: Option.some(ANY) };
@@ -61,7 +52,6 @@ const baseOf = (steps: ObjectType, id: Text): ObjectType => {
   return steps;
 };
 
-/** Checks a step id written as an expression as a string. */
 const checkId = (env: ExprEnv, id: Option.Option<Text>): void => {
   const dynamic = pipe(
     id,
@@ -72,7 +62,6 @@ const checkId = (env: ExprEnv, id: Option.Option<Text>): void => {
   }
 };
 
-/** Adds a step's outputs, conclusion and outcome to the steps context under its id. */
 const withStep =
   (scope: Scope, id: Text, uses: Option.Option<Text>) =>
   (steps: ObjectType): ObjectType => {
@@ -88,7 +77,6 @@ const withStep =
     };
   };
 
-/** Checks expressions in a step's env, continue-on-error and timeout. */
 const checkStepRuntime = (env: ExprEnv, step: Step): void => {
   checkEnv(env)(step.env, "jobs.<job_id>.steps.env");
   checkBool(env)(step.continueOnError, "jobs.<job_id>.steps.continue-on-error");
@@ -99,7 +87,6 @@ const checkStepRuntime = (env: ExprEnv, step: Step): void => {
   );
 };
 
-/** Checks all expressions of a step and returns the steps context that later steps see. */
 export const checkStep =
   (scope: Scope) =>
   (step: Step, steps: Option.Option<ObjectType>): Option.Option<ObjectType> => {

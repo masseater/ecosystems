@@ -6,40 +6,23 @@ import type { Parser, Span } from "./parser.ts";
 import { PROSE } from "./prose.ts";
 import { inSourceOrder, spansOf } from "./span-tree.ts";
 
-/** Any node of the parse5 HTML tree. */
 type Node = DefaultTreeAdapterMap["node"];
 
-/** HTML element node of the parse5 tree, with attributes and source locations. */
 type Element = DefaultTreeAdapterMap["element"];
 
-/**
- * Matches a start tag, end tag, comment or doctype, which marks the text as markup.
- * @hime5 injection-bisect.html.tag
- */
+/** @hime5 injection-bisect.html.tag Matches a start tag, end tag, comment or doctype, which marks the text as markup. */
 const TAG = /<(?:[a-z][\w-]*[\s/>]|\/[a-z]|!--|!doctype)/iu;
 
-/**
- * Width of the opening of an HTML comment, skipped so the span covers only its text.
- * @hime5 injection-bisect.html.comment-open
- */
+/** @hime5 injection-bisect.html.comment-open Width of the opening of an HTML comment, skipped so the span covers only its text. */
 const COMMENT_OPEN = "<!--".length;
 
-/**
- * Width of the closing of an HTML comment, cut from the end of its span.
- * @hime5 injection-bisect.html.comment-close
- */
+/** @hime5 injection-bisect.html.comment-close Width of the closing of an HTML comment, cut from the end of its span. */
 const COMMENT_CLOSE = "-->".length;
 
-/**
- * Elements whose text is code, so it is split into lines rather than kept as one span.
- * @hime5 injection-bisect.html.line-by-line
- */
+/** @hime5 injection-bisect.html.line-by-line Elements whose text is code, so it is split into lines rather than kept as one span. */
 const LINE_BY_LINE = new Set(["script", "style"]);
 
-/**
- * Attributes that hold styling or geometry rather than prose and are therefore never checked.
- * @hime5 injection-bisect.html.markup-attributes
- */
+/** @hime5 injection-bisect.html.markup-attributes Attributes that hold styling or geometry rather than prose and are therefore never checked. */
 const MARKUP_ATTRIBUTES = new Set([
   "class",
   "style",
@@ -50,25 +33,15 @@ const MARKUP_ATTRIBUTES = new Set([
   "transform",
 ]);
 
-/**
- * Matches the quote that may surround an attribute value in the source.
- * @hime5 injection-bisect.html.quote
- */
+/** @hime5 injection-bisect.html.quote Matches the quote that may surround an attribute value in the source. */
 const QUOTE = /["']/u;
 
-/**
- * Position used when a search for a character finds nothing.
- * @hime5 injection-bisect.html.not-found
- */
+/** @hime5 injection-bisect.html.not-found Position used when a search for a character finds nothing. */
 const NOT_FOUND = -1;
 
-/**
- * Empty result for a node that contributes no text.
- * @hime5 injection-bisect.html.no-spans
- */
+/** @hime5 injection-bisect.html.no-spans Empty result for a node that contributes no text. */
 const NO_SPANS: readonly Span[] = [];
 
-/** Splits a range of the text into one span for each non-blank line. */
 const linesIn = (text: string, { start, end }: Span): readonly Span[] => {
   const spans: Span[] = [];
   let from = start;
@@ -81,7 +54,6 @@ const linesIn = (text: string, { start, end }: Span): readonly Span[] => {
   return spans;
 };
 
-/** Narrows an attribute's source range to its value, without the name, equals sign or quotes. */
 const valueSpan = (text: string, { start, end }: Span): Span => {
   const equals =
     pipe(
@@ -97,10 +69,6 @@ const valueSpan = (text: string, { start, end }: Span): Span => {
   return { start: leading, end };
 };
 
-/**
- * Gives the value span of every attribute of an element that reads like prose and is not a markup
- * attribute.
- */
 const attributeSpans = (text: string, element: Element): readonly Span[] =>
   pipe(
     element.attrs,
@@ -117,13 +85,11 @@ const attributeSpans = (text: string, element: Element): readonly Span[] =>
     ),
   );
 
-/** Gives the source range of a node when the parser recorded one. */
 const locationOf = (node: Node): Option.Option<Span> =>
   Option.fromNullishOr(node.sourceCodeLocation).pipe(
     Option.map(({ startOffset, endOffset }) => ({ start: startOffset, end: endOffset })),
   );
 
-/** Gives the tag name of a node's parent, or an empty string for a node without one. */
 const parentTagOf = (node: Node): string =>
   Match.value(node).pipe(
     Match.when({ parentNode: Match.defined }, ({ parentNode }) =>
@@ -135,10 +101,6 @@ const parentTagOf = (node: Node): string =>
     Match.orElse(() => ""),
   );
 
-/**
- * Gives the text spans a node holds itself: comment text, non-blank text split by line inside
- * script and style, or attribute values.
- */
 const ownSpans = (text: string, node: Node): readonly Span[] =>
   Match.value(node).pipe(
     Match.when({ nodeName: "#comment" }, (comment) =>
@@ -165,7 +127,6 @@ const ownSpans = (text: string, node: Node): readonly Span[] =>
     Match.orElse(() => NO_SPANS),
   );
 
-/** Gives the child nodes of an HTML node, including the content of a template element. */
 const childrenOf = (node: Node): readonly Node[] =>
   Match.value(node).pipe(
     Match.when({ content: Match.defined }, ({ content }) => content.childNodes),
@@ -173,10 +134,8 @@ const childrenOf = (node: Node): readonly Node[] =>
     Match.orElse(() => []),
   );
 
-/** Collects the text spans of every node in an HTML tree. */
 const spansIn = spansOf<Node>({ own: ownSpans, children: childrenOf });
 
-/** Parses HTML with source locations and gives its non-blank text spans in source order. */
 const htmlUnitsOf = (text: string): readonly Span[] => {
   const spans = pipe(
     spansIn(text, parse(text, { sourceCodeLocationInfo: true })),
@@ -185,11 +144,7 @@ const htmlUnitsOf = (text: string): readonly Span[] => {
   return inSourceOrder(spans);
 };
 
-/**
- * Recognizes HTML and component templates such as Vue, Svelte and Astro and splits them into text,
- * comment and attribute units.
- * @hime5 injection-bisect.html.parser
- */
+/** @hime5 injection-bisect.html.parser Recognizes HTML and component templates such as Vue, Svelte and Astro and splits them into text, comment and attribute units. */
 export const htmlParser: Parser = {
   format: "html",
   extensions: [".html", ".htm", ".xhtml", ".vue", ".svelte", ".astro"],

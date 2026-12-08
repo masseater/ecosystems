@@ -5,117 +5,64 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { sentenceRanges } from "#/lib/index.ts";
 import type { Range } from "#/lib/index.ts";
 
-/**
- * File extensions that make a word read as a file name.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.extensions
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.extensions File extensions that make a word read as a file name. */
 const EXTENSIONS =
   "md|mdx|ts|tsx|js|jsx|mjs|cjs|json|jsonc|yaml|yml|toml|rs|css|html|txt|sh|typ|cs|lock|sql|svg|xml|csv|ini|env";
 
-/**
- * Pattern of a file name or path with a known extension.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.file-name
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.file-name Pattern of a file name or path with a known extension. */
 const FILE_NAME = `[\\w@.~/-]*[\\w-]\\.(?:${EXTENSIONS})(?![\\w-])`;
 
-/**
- * Pattern of a Markdown link to a local file.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-ref
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-ref Pattern of a Markdown link to a local file. */
 const LINK_REF = `\\[[^\\]]*\\]\\((?![a-z][a-z0-9+.-]*:)[^)\\s#]*\\.(?:${EXTENSIONS})(?:#[^)\\s]*)?(?:\\s[^)]*)?\\)`;
 
-/**
- * Pattern of a file name written as inline code.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.code-ref
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.code-ref Pattern of a file name written as inline code. */
 const CODE_REF = `\`${FILE_NAME}\``;
 
-/**
- * Pattern of a file name written as plain text.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.bare-ref
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.bare-ref Pattern of a file name written as plain text. */
 const BARE_REF = `(?<![\\w/.~-])${FILE_NAME}`;
 
-/**
- * Pattern of a reference to a file in any of its written forms.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.ref
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.ref Pattern of a reference to a file in any of its written forms. */
 const REF = `(?:${LINK_REF}|${CODE_REF}|${BARE_REF})`;
 
-/**
- * Recognizes a sentence ending in にある, which states where something is.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.located
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.located Recognizes a sentence ending in にある, which states where something is. */
 const LOCATED = /\s*にあ(?:る|ります)$/u;
 
-/**
- * Recognizes a sentence ending in a file reference followed by にある.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.located-at-ref
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.located-at-ref Recognizes a sentence ending in a file reference followed by にある. */
 const LOCATED_AT_REF = new RegExp(`${REF}${LOCATED.source}`, "iu");
 
-/**
- * Finds a list of file references joined by commas or と at the end of a clause.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.ref-chain
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.ref-chain Finds a list of file references joined by commas or と at the end of a clause. */
 const REF_CHAIN = new RegExp(`(?:${REF}\\s*[、と]\\s*)+$`, "iu");
 
-/**
- * Recognizes any file reference in a text.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.any-ref-test
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.any-ref-test Recognizes any file reference in a text. */
 const ANY_REF_TEST = new RegExp(REF, "iu");
 
-/**
- * Finds punctuation at the end of a sentence, which is dropped before matching.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.trailing-symbols
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.trailing-symbols Finds punctuation at the end of a sentence, which is dropped before matching. */
 const TRAILING_SYMBOLS = /[\s。．.！!？?」』）)】]+$/u;
 
-/**
- * Finds inline code, whose text is not prose.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.code-span
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.code-span Finds inline code, whose text is not prose. */
 const CODE_SPAN = /`[^`]*`/gu;
 
-/**
- * Finds the destination of a Markdown link, which is not prose.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-destination
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-destination Finds the destination of a Markdown link, which is not prose. */
 const LINK_DESTINATION = /\]\([^)]*\)/gu;
 
-/**
- * Recognizes the topic particle は, which makes the sentence state where a topic lives.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic Recognizes the topic particle は, which makes the sentence state where a topic lives. */
 const TOPIC = /は/u;
 
-/**
- * Separates clauses of a sentence.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.clause-break
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.clause-break Separates clauses of a sentence. */
 const CLAUSE_BREAK = /、/u;
 
-/**
- * Offset where a sentence begins.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.no-offset
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.no-offset Offset where a sentence begins. */
 const NO_OFFSET = 0;
 
-/**
- * Asks to state with a verb what a file does for the topic instead of saying the topic is in it.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.message
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.message Asks to state with a verb what a file does for the topic instead of saying the topic is in it. */
 const MESSAGE =
   "内容の置き場所を「〜は〜にある」と書くのは不自然な日本語です。「〜は [ファイル] に書いてある」「〜は [ファイル] を読む」のように、動詞で書き直してください。";
 
-/** Tells whether a clause has a topic outside links and code. */
 const hasTopic = (head: string): boolean =>
   pipe(head, Str.replaceAll(LINK_DESTINATION, "]"), Str.replaceAll(CODE_SPAN, ""), (rest) =>
     TOPIC.test(rest),
   );
 
-/** Finds the clause just before the file references. */
 const lastClause = (head: string): string =>
   pipe(
     Str.split(Str.replace(REF_CHAIN, "")(head), CLAUSE_BREAK),
@@ -124,7 +71,6 @@ const lastClause = (head: string): string =>
     Option.getOrElse(() => head),
   );
 
-/** Tells whether a sentence says its topic is in a file. */
 const isLocatedAtFile = (sentence: string): boolean => {
   const trimmed = Str.replace(TRAILING_SYMBOLS, "")(sentence);
   const found = LOCATED_AT_REF.exec(trimmed);
@@ -135,14 +81,10 @@ const isLocatedAtFile = (sentence: string): boolean => {
   return hasTopic(clause) && !ANY_REF_TEST.test(clause);
 };
 
-/** Lists the sentences of a text that say a topic is in a file. */
 const violations = (text: string): readonly Range[] =>
   Arr.filter(sentenceRanges(text), (range) => isLocatedAtFile(Str.slice(...range)(text)));
 
-/**
- * Rule that flags sentences saying content is in a file, which read unnaturally in Japanese.
- * @hime5 textlint-rule-preset-ja.no-ni-aru-file.rule
- */
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.rule Rule that flags sentences saying content is in a file, which read unnaturally in Japanese. */
 export const noNiAruFile: TextlintRuleModule = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
   return {

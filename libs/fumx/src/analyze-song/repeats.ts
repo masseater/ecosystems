@@ -4,22 +4,12 @@ import type { Song } from "#/song/index.ts";
 
 import type { BarRange } from "./keys.ts";
 
-/**
- * Offset from a one-based bar number to its index, and the bar before the current one.
- * @hime5 fumx.repeats.first
- */
+/** @hime5 fumx.repeats.first Offset from a one-based bar number to its index, and the bar before the current one. */
 const FIRST = 1;
 
-/**
- * Offset to the bar two before, and the first bar that can repeat its predecessor.
- * @hime5 fumx.repeats.second
- */
+/** @hime5 fumx.repeats.second Offset to the bar two before, and the first bar that can repeat its predecessor. */
 const SECOND = 2;
 
-/**
- * Summarizes the notes, hits and slices in a bar as text, so two bars with identical content
- * compare equal.
- */
 const fingerprintOf =
   (song: Song) =>
   (bar: number): string => {
@@ -46,7 +36,6 @@ const fingerprintOf =
     return pipe(Arr.sort([...notes, ...hits, ...slices], Order.String), Arr.join("|"));
   };
 
-/** Tells whether a bar has the same non-empty content as the bar before it. */
 const repeatOf =
   (prints: readonly string[]) =>
   (bar: number): boolean => {
@@ -54,7 +43,6 @@ const repeatOf =
     return print !== "" && print === prints[bar - SECOND];
   };
 
-/** Extends the last run of repeated bars when a bar continues it, or starts a new run. */
 const joinRun = (runs: readonly BarRange[], bar: number): readonly BarRange[] =>
   Option.match(Arr.last(runs), {
     onNone: () => [{ fromBar: bar - FIRST, toBar: bar }],
@@ -66,10 +54,6 @@ const joinRun = (runs: readonly BarRange[], bar: number): readonly BarRange[] =>
     },
   });
 
-/**
- * Finds the ranges of consecutive bars that play the same content again, so a reviewer can spot
- * copy-pasted bars.
- */
 export const repeatsOf = (song: Song): readonly BarRange[] => {
   const bars = song.bars.length;
   const prints = pipe(Arr.range(FIRST, bars), Arr.map(fingerprintOf(song)));

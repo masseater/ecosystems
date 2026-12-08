@@ -4,45 +4,29 @@ import { CORPUS, FAMILY, caseOf } from "#/bench/index.ts";
 import type { Case, Context, Tool } from "#/bench/index.ts";
 import { containing, fromJson, indexKeys, linesOf, orNone } from "#/findings.ts";
 
-/**
- * Shell expansion listing every app source directory the structure linters scan.
- * @hime5 lint-bench.structure.sources
- */
+/** @hime5 lint-bench.structure.sources Shell expansion listing every app source directory the structure linters scan. */
 const SOURCES = "$(ls -d apps/*/src)";
 
-/**
- * Vertical-slice layer names from top to bottom, embedded into each generated tool config.
- * @hime5 lint-bench.structure.layers
- */
+/** @hime5 lint-bench.structure.layers Vertical-slice layer names from top to bottom, embedded into each generated tool config. */
 const LAYERS = '["app", "features", "shared"]';
 
-/**
- * Scope label shared by the tools that check vertical-slice layer imports in app sources.
- * @hime5 lint-bench.structure.slice-scope
- */
+/** @hime5 lint-bench.structure.slice-scope Scope label shared by the tools that check vertical-slice layer imports in app sources. */
 const SLICE_SCOPE = "Vertical slice layer imports in apps/*/src";
 
-/** Path of an executable installed in the benchmark's npm directory. */
 const npmBin = (context: Context, name: string): string => `${context.npm}/.bin/${name}`;
 
-/** Summary block of a dependency-cruiser report, holding its violations. */
 const CruiseSummary = Schema.Struct({ violations: Schema.Array(Schema.Unknown) });
 
-/** JSON report of dependency-cruiser as far as the benchmark reads it. */
 const Cruise = Schema.Struct({ summary: CruiseSummary });
 
-/** One file entry of an ESLint JSON report with its messages. */
 const EslintFile = Schema.Struct({ messages: Schema.Array(Schema.Unknown) });
 
-/** ESLint JSON report as a list of file entries. */
 const EslintReport = Schema.Array(EslintFile);
 
-/** Turns a dependency-cruiser report into one finding key per violation. */
 const cruiseKeys = fromJson(Schema.decodeUnknownOption(Cruise))((cruise) =>
   indexKeys(cruise.summary.violations),
 );
 
-/** Turns an ESLint report into one finding key per message across all files. */
 const eslintKeys = fromJson(Schema.decodeUnknownOption(EslintReport))((files) =>
   indexKeys(
     pipe(
@@ -52,11 +36,7 @@ const eslintKeys = fromJson(Schema.decodeUnknownOption(EslintReport))((files) =>
   ),
 );
 
-/**
- * dependency-cruiser config that forbids imports from a lower layer to a higher one and across
- * feature slices.
- * @hime5 lint-bench.structure.depcruise-config
- */
+/** @hime5 lint-bench.structure.depcruise-config dependency-cruiser config that forbids imports from a lower layer to a higher one and across feature slices. */
 const depcruiseConfig = `const ws = "^apps/[^/]+/src/";
 const layers = ${LAYERS};
 module.exports = {
@@ -78,10 +58,6 @@ module.exports = {
 };
 `;
 
-/**
- * ESLint flat config that enforces the slice layers with eslint-plugin-boundaries, loading the
- * plugin from the benchmark's npm directory.
- */
 const eslintConfig = (
   npm: string,
 ): string => `import boundaries from "${npm}/eslint-plugin-boundaries/dist/index.js";
@@ -110,11 +86,7 @@ export default [
 ];
 `;
 
-/**
- * Sheriff config that tags each app source layer and lets a layer depend only on itself and the
- * layers below.
- * @hime5 lint-bench.structure.sheriff-config
- */
+/** @hime5 lint-bench.structure.sheriff-config Sheriff config that tags each app source layer and lets a layer depend only on itself and the layers below. */
 const sheriffConfig = `import { execSync } from "node:child_process";
 const files = execSync("git ls-files 'apps/*/src/app/*.ts' 'apps/*/src/app/*.tsx'", { encoding: "utf8" })
   .split("\\n")
@@ -133,10 +105,7 @@ export const config = {
 };
 `;
 
-/**
- * ls-lint config enforcing kebab-case and snake_case file and directory names in source trees.
- * @hime5 lint-bench.structure.ls-lint-config
- */
+/** @hime5 lint-bench.structure.ls-lint-config ls-lint config enforcing kebab-case and snake_case file and directory names in source trees. */
 const lsLintConfig = `ls:
   "{apps,libs,tools}/*/src":
     .dir: kebab-case | snake_case
@@ -151,24 +120,16 @@ ignore:
   - "{apps,libs,tools}/*/target"
 `;
 
-/**
- * Config files the benchmark writes before running the structure tools, keyed by file name.
- * @hime5 lint-bench.structure.structure-config
- */
+/** @hime5 lint-bench.structure.structure-config Config files the benchmark writes before running the structure tools, keyed by file name. */
 export const structureConfig = {
   "depcruise.cjs": depcruiseConfig,
 };
 
-/**
- * Matches an indented line of Sheriff output, which is how it lists each violation.
- * @hime5 lint-bench.structure.indented
- */
+/** @hime5 lint-bench.structure.indented Matches an indented line of Sheriff output, which is how it lists each violation. */
 const INDENTED = /^\s{2,}\S/u;
 
-/** Tells whether Sheriff output lacks its success message. */
 const failed = Predicate.not(Str.includes("All projects validated successfully"));
 
-/** Extracts the violation lines from Sheriff output when the verification failed. */
 const sheriffFindings = (text: string): readonly string[] =>
   orNone(
     pipe(
@@ -177,11 +138,7 @@ const sheriffFindings = (text: string): readonly string[] =>
     ),
   );
 
-/**
- * Structure linters compared in the benchmark, wism against dependency-cruiser,
- * eslint-plugin-boundaries, Sheriff and ls-lint, with how to run each and read its findings.
- * @hime5 lint-bench.structure.tools
- */
+/** @hime5 lint-bench.structure.tools Structure linters compared in the benchmark, wism against dependency-cruiser, eslint-plugin-boundaries, Sheriff and ls-lint, with how to run each and read its findings. */
 const TOOLS: readonly Tool[] = [
   {
     tool: "wism",
@@ -236,10 +193,7 @@ const TOOLS: readonly Tool[] = [
   },
 ];
 
-/**
- * Benchmark cases of the structure family, each tool run on the masseater.dev corpus.
- * @hime5 lint-bench.structure.cases
- */
+/** @hime5 lint-bench.structure.cases Benchmark cases of the structure family, each tool run on the masseater.dev corpus. */
 export const structureCases: readonly Case[] = pipe(
   TOOLS,
   Arr.map(caseOf({ family: FAMILY.structure, corpus: CORPUS["masseater.dev"] })),

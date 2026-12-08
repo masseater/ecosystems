@@ -3,27 +3,16 @@ import { Array as Arr, Match, Option, Order, String as Str, pipe } from "effect"
 import type { Parser, Span } from "./parser.ts";
 import { DEFAULT_PARSERS } from "./parsers.ts";
 
-/**
- * Offset where a document or a match starts.
- * @hime5 injection-bisect.segment.first-offset
- */
+/** @hime5 injection-bisect.segment.first-offset Offset where a document or a match starts. */
 const FIRST = 0;
 
-/**
- * Format value asking to detect the format of a document from its content.
- * @hime5 injection-bisect.segment.auto-format
- */
+/** @hime5 injection-bisect.segment.auto-format Format value asking to detect the format of a document from its content. */
 export const AUTO = "auto";
 
-/**
- * Matches one sentence of prose in English or Japanese, ending at a terminator or a paragraph or
- * list break.
- * @hime5 injection-bisect.segment.sentence
- */
+/** @hime5 injection-bisect.segment.sentence Matches one sentence of prose in English or Japanese, ending at a terminator or a paragraph or list break. */
 const SENTENCE =
   /(?:[^\n。．！？.!?]|[.!?](?!\s|$)|(?<![>\n])\n(?![^\S\n]*(?:\n|[-*#<>|]|\d+[.)]|$)))+[。．！？.!?]*[^\S\n]*\n*/gu;
 
-/** Location of a sentence in its text, or nothing when it is only whitespace. */
 const spanOf = (sentence: string, index: number): readonly Span[] => {
   if (Str.trim(sentence) === "") {
     return [];
@@ -31,17 +20,13 @@ const spanOf = (sentence: string, index: number): readonly Span[] => {
   return [{ start: index, end: index + sentence.length }];
 };
 
-/** Splits prose into the locations of its sentences. */
 const proseSentencesOf = (text: string): readonly Span[] =>
   pipe(
     [...Str.matchAll(SENTENCE)(text)],
     Arr.flatMap((match) => spanOf(match[FIRST], match.index ?? FIRST)),
   );
 
-/**
- * Fallback reader treating the whole text as prose, used when no format is detected.
- * @hime5 injection-bisect.segment.plain-parser
- */
+/** @hime5 injection-bisect.segment.plain-parser Fallback reader treating the whole text as prose, used when no format is detected. */
 export const plainParser: Parser = {
   format: "plain",
   extensions: [".txt", ".text", ".log", ".tex", ".rst", ".adoc", ".org", ".textile"],
@@ -49,7 +34,6 @@ export const plainParser: Parser = {
   unitsOf: (text) => [{ kind: "prose", start: FIRST, end: text.length }],
 };
 
-/** Tells whether a reader handles a format given by name or alias, ignoring case. */
 export const isNamed =
   (name: string) =>
   ({ format, aliases = [] }: Parser): boolean => {
@@ -57,13 +41,8 @@ export const isNamed =
     return format === lowered || aliases.includes(lowered);
   };
 
-/** Orders sentence locations by where they begin. */
 const byStart = Order.mapInput(Order.Number, ({ start }: Span) => start);
 
-/**
- * Builds the function that splits a document into sentences using a set of format readers,
- * detecting the format when it is not given.
- */
 export const segmenterOf = (
   parsers: readonly Parser[],
 ): ((document: Readonly<{ text: string; format?: string }>) => readonly Span[]) => {
@@ -102,5 +81,4 @@ export const segmenterOf = (
   return ({ text, format = AUTO }) => Arr.sort(segmentsOf(chosen(format, text), text), byStart);
 };
 
-/** Splits a document into sentences with every built-in format reader. */
 export const sentencesOf = segmenterOf(DEFAULT_PARSERS);

@@ -6,33 +6,21 @@ import { quote, sortedQuotes } from "#/presets/text/index.ts";
 import type { ExecAction } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/**
- * Line break with surrounding indentation, folded into one space in a deprecation note.
- * @hime5 fu4.action-inputs.newline-with-indent
- */
+/** @hime5 fu4.action-inputs.newline-with-indent Line break with surrounding indentation, folded into one space in a deprecation note. */
 const NEWLINE_WITH_INDENT = /\s*\r?\n\s*/gu;
 
-/**
- * Trailing periods and spaces removed from a deprecation message before it is quoted.
- * @hime5 fu4.action-inputs.trailing
- */
+/** @hime5 fu4.action-inputs.trailing Trailing periods and spaces removed from a deprecation message before it is quoted. */
 const TRAILING = /[. ]+$/u;
 
-/**
- * Context for validating a workflow step's inputs against an action: how to fail, where uses is
- * written, and how to name the action.
- */
 export interface InputCheck {
   readonly fail: Fail;
   readonly uses: Text;
   readonly describe: string;
 }
 
-/** Normalizes an action's deprecation message for one-line output. */
 const deprecationNote = (message: string): string =>
   pipe(message, Str.replace(TRAILING, ""), Str.replaceAll(NEWLINE_WITH_INDENT, " "));
 
-/** Appends a deprecation note after a colon when there is one. */
 const suffixOf = (note: string): string => {
   if (Str.isEmpty(note)) {
     return "";
@@ -40,7 +28,6 @@ const suffixOf = (note: string): string => {
   return `: ${note}`;
 };
 
-/** Reports step inputs an action does not define or has deprecated. */
 const checkGiven = (
   check: InputCheck,
   metadata: ActionMetadata,
@@ -67,10 +54,6 @@ const checkGiven = (
   }
 };
 
-/**
- * Validates a step's inputs against its action's metadata, reporting unknown, deprecated and
- * missing required ones.
- */
 export const checkInputs =
   (check: InputCheck) =>
   (metadata: ActionMetadata, exec: ExecAction): void => {

@@ -2,18 +2,10 @@ import { expect, test } from "vite-plus/test";
 
 import { mergeTallies, talliesIn, usageMetricsOf } from "./usage-report.ts";
 
-/**
- * One counter record of a metered library export, used to check merging, spool reading and metric
- * building.
- * @hime5 node-repo.test.usage-report.tally
- */
+/** @hime5 node-repo.test.usage-report.tally One counter record of a metered library export, used to check merging, spool reading and metric building. */
 const TALLY = { library: "lib", version: "1.0.0", kind: "rule", name: "a", calls: 2 };
 
-/**
- * JSON spelling of the sample counter record as a spool file stores it, so reading a spool can be
- * checked against the record.
- * @hime5 node-repo.test.usage-report.tally-text
- */
+/** @hime5 node-repo.test.usage-report.tally-text JSON spelling of the sample counter record as a spool file stores it, so reading a spool can be checked against the record. */
 const TALLY_TEXT = '{"library":"lib","version":"1.0.0","kind":"rule","name":"a","calls":2}';
 
 test("merging adds up the calls of the same exported name", () => {

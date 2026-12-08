@@ -22,23 +22,17 @@ import type { Checked } from "./zizmor-units-inputs.test.support.ts";
 import { FIXTURE, Recorded, contextOf, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
-/** One recorded zizmor unit test case of the given kind. */
 type Case<Kind extends keyof Units> = Units[Kind][number];
 
-/**
- * Maps zizmor's input kinds to the file names fu4 gives the recorded source.
- * @hime5 fu4.test.zizmor-units-matrix.input-kinds
- */
+/** @hime5 fu4.test.zizmor-units-matrix.input-kinds Maps zizmor's input kinds to the file names fu4 gives the recorded source. */
 const KINDS = { Action: "action", Workflow: "workflow" } as const;
 
-/** Lists the fenced expressions fu4 finds in an input, in the shape zizmor recorded. */
 const fencedOf = (input: AuditInput): unknown =>
   pipe(
     fencedInRoute(input.document)([]),
     Arr.map(({ expr, start, end }) => ({ raw: expr.raw, start, end })),
   );
 
-/** Reports whether a matrix context expands only to static values, as zizmor recorded it. */
 const staticOf =
   (matrix: MatrixView) =>
   ({ context }: { readonly context: string }): unknown => ({
@@ -46,7 +40,6 @@ const staticOf =
     result: pipe(contextOf(context), Option.map(expandsToStaticValues(matrix)), Option.getOrNull),
   });
 
-/** Renders fu4's matrix view in the shape zizmor recorded for comparison. */
 const viewJson =
   (found: Case<"matrix">) =>
   (matrix: MatrixView): unknown => ({
@@ -60,7 +53,6 @@ const viewJson =
     static: pipe(found.static, Arr.map(staticOf(matrix))),
   });
 
-/** Builds the matrix of the recorded job from an input, or reports it was not built. */
 const matrixJson =
   (found: Case<"matrix">) =>
   (input: AuditInput): unknown =>
@@ -76,7 +68,6 @@ const matrixJson =
       Option.match({ onNone: () => NOT_BUILT, onSome: viewJson(found) }),
     );
 
-/** Compares fu4's fenced expressions in a recorded input with zizmor's expected result. */
 const fencedOutcome =
   (root: string) =>
   (found: Case<"fencedInInput">): Checked =>
@@ -94,7 +85,6 @@ const fencedOutcome =
       }),
     );
 
-/** Compares fu4's matrix expansion of a recorded workflow with zizmor's expected result. */
 const matrixOutcome =
   (root: string) =>
   (found: Case<"matrix">): Checked =>
@@ -118,20 +108,14 @@ const matrixOutcome =
       }),
     );
 
-/**
- * Directory of the test file, where the recorded zizmor unit fixture lives.
- * @hime5 fu4.test.zizmor-units-matrix.here
- */
+/** @hime5 fu4.test.zizmor-units-matrix.here Directory of the test file, where the recorded zizmor unit fixture lives. */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/**
- * Node runtime the matrix and fenced expression comparisons run on.
- * @hime5 fu4.test.zizmor-units-matrix.services
- */
+/** @hime5 fu4.test.zizmor-units-matrix.services Node runtime the matrix and fenced expression comparisons run on. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

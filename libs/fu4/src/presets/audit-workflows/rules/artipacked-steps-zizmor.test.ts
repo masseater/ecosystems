@@ -11,33 +11,22 @@ import type { Outcome, Units } from "#/presets/audit-workflows/zizmor-units.test
 
 import { splitPatterns } from "./artipacked-steps.ts";
 
-/** One recorded zizmor unit test of the given kind. */
 type Case<Kind extends keyof Units> = Units[Kind][number];
 
-/**
- * Runs one recorded upload path case through the pattern splitter and pairs the result with what
- * zizmor expects.
- */
 const split = (found: Case<"splitPatterns">): Outcome => ({
   id: found.id,
   want: found.output,
   have: splitPatterns(found.input),
 });
 
-/**
- * Directory of the audit-workflows preset, which the recorded zizmor fixture path is relative to.
- * @hime5 fu4.test.artipacked-steps-zizmor.preset-directory
- */
+/** @hime5 fu4.test.artipacked-steps-zizmor.preset-directory Directory of the audit-workflows preset, which the recorded zizmor fixture path is relative to. */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(path.dirname(file));
 });
 
-/**
- * Runtime providing the Node file system and path services to the test, disposed after all tests.
- * @hime5 fu4.test.artipacked-steps-zizmor.services
- */
+/** @hime5 fu4.test.artipacked-steps-zizmor.services Runtime providing the Node file system and path services to the test, disposed after all tests. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

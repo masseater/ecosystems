@@ -15,24 +15,13 @@ import { keepsRunning } from "./conditions.ts";
 import { annotated, keyOnly, rootLocation, withKeys } from "./location.ts";
 import { matrixView } from "./matrix.ts";
 
-/**
- * Count of triggers a workflow has when it reacts to exactly one event.
- * @hime5 fu4.workflow.single-trigger-count
- */
+/** @hime5 fu4.workflow.single-trigger-count Count of triggers a workflow has when it reacts to exactly one event. */
 const SINGLE = 1;
 
-/**
- * Events that run a workflow with the base repository's privileges while handling content an
- * outsider controls.
- * @hime5 fu4.workflow.dangerous-triggers
- */
+/** @hime5 fu4.workflow.dangerous-triggers Events that run a workflow with the base repository's privileges while handling content an outsider controls. */
 export const DANGEROUS_TRIGGERS = ["pull_request_target", "workflow_run", "issue_comment"] as const;
 
-/**
- * Events whose runs may write to the shared Actions cache, so a job under them defaults to writing
- * it.
- * @hime5 fu4.workflow.cache-write-events
- */
+/** @hime5 fu4.workflow.cache-write-events Events whose runs may write to the shared Actions cache, so a job under them defaults to writing it. */
 const CACHE_WRITE_EVENTS = [
   "push",
   "workflow_dispatch",
@@ -43,17 +32,14 @@ const CACHE_WRITE_EVENTS = [
   "schedule",
 ] as const;
 
-/** Root of a workflow document, annotated so a finding can point at the workflow as a whole. */
 export const workflowLocation = (_workflow: WorkflowInput): SymbolicLocation =>
   rootLocation("this workflow");
 
-/** Tells whether a workflow is triggered by an event. */
 export const hasEvent =
   (workflow: WorkflowInput) =>
   (event: string): boolean =>
     workflow.model.on.events.has(event);
 
-/** Points at the event under the on key, highlighting the key when the triggers are a mapping. */
 const triggerLocation = (workflow: WorkflowInput, event: string): SymbolicLocation => {
   const parent = withKeys("on")(workflowLocation(workflow));
   const { syntax } = workflow.model.on;
@@ -66,31 +52,23 @@ const triggerLocation = (workflow: WorkflowInput, event: string): SymbolicLocati
   return withKeys(syntax.events.indexOf(event))(parent);
 };
 
-/** Location of an event under the on key, present only when the workflow listens for that event. */
 export const triggerAt =
   (event: string) =>
   (workflow: WorkflowInput): Option.Option<SymbolicLocation> =>
     Option.liftPredicate(triggerLocation(workflow, event), () => hasEvent(workflow)(event));
 
-/** Tells whether a workflow reacts to exactly one event. */
 export const hasSingleTrigger = (workflow: WorkflowInput): boolean =>
   workflow.model.on.events.size === SINGLE;
 
-/**
- * Tells whether a workflow can only be called by other workflows, since its sole trigger is
- * workflow_call.
- */
 export const isReusableOnly = (workflow: WorkflowInput): boolean =>
   hasEvent(workflow)("workflow_call") && hasSingleTrigger(workflow);
 
-/** Tells whether any trigger of a workflow lets its runs write to the Actions cache. */
 export const isCacheWriteTrigger = (workflow: WorkflowInput): boolean =>
   pipe(
     CACHE_WRITE_EVENTS,
     Arr.some((event) => hasEvent(workflow)(event)),
   );
 
-/** How freely a caller can shape a workflow_call input, where only strings carry arbitrary text. */
 const callCapability = (type: CallInputType): Capability => {
   if (type === "string") {
     return "arbitrary";
@@ -98,10 +76,6 @@ const callCapability = (type: CallInputType): Capability => {
   return "fixed";
 };
 
-/**
- * How freely a person dispatching a workflow can shape an input, where only strings carry arbitrary
- * text.
- */
 const dispatchCapability = (type: DispatchInputType): Capability => {
   if (type === "string") {
     return "arbitrary";
@@ -109,10 +83,6 @@ const dispatchCapability = (type: DispatchInputType): Capability => {
   return "fixed";
 };
 
-/**
- * Combines two capabilities into the most permissive one, so an input reachable both ways is judged
- * by its worst case.
- */
 export const unify =
   (left: Capability) =>
   (right: Capability): Capability => {
@@ -125,10 +95,6 @@ export const unify =
     return left;
   };
 
-/**
- * Capability of a named input across workflow_call and workflow_dispatch, or nothing when neither
- * declares it.
- */
 export const workflowInput =
   (workflow: WorkflowInput) =>
   (name: string): Option.Option<Capability> => {
@@ -148,14 +114,9 @@ export const workflowInput =
     return Option.orElse(call, () => dispatch);
   };
 
-/** Points at a job's entry under jobs, annotated for findings about the job. */
 export const jobLocation = (job: NormalJob | ReusableJob): SymbolicLocation =>
   withKeys("jobs", job.id)(annotated("this job")(workflowLocation(job.workflow)));
 
-/**
- * Points at a job's name when it has one, or else only at its key, so a finding highlights a short
- * span.
- */
 export const jobLocationWithGrip = (job: NormalJob | ReusableJob): SymbolicLocation => {
   if (Option.isSome(job.model.name)) {
     return withKeys("name")(jobLocation(job));
@@ -163,9 +124,6 @@ export const jobLocationWithGrip = (job: NormalJob | ReusableJob): SymbolicLocat
   return keyOnly(jobLocation(job));
 };
 
-/**
- * Jobs of a workflow that can still run, as normal or reusable jobs tied back to their workflow.
- */
 export const jobsOf = (workflow: WorkflowInput): readonly Job[] =>
   pipe(
     workflow.model.jobs,
@@ -178,7 +136,6 @@ export const jobsOf = (workflow: WorkflowInput): readonly Job[] =>
     }),
   );
 
-/** Jobs of a workflow that run steps themselves, leaving out calls to reusable workflows. */
 export const normalJobsOf = (workflow: WorkflowInput): readonly NormalJob[] =>
   Arr.flatMap(jobsOf(workflow), (job) => {
     if (job.type === "normal") {
@@ -187,7 +144,6 @@ export const normalJobsOf = (workflow: WorkflowInput): readonly NormalJob[] =>
     return [];
   });
 
-/** Permissions a job actually runs with, falling back to the workflow's when the job sets none. */
 export const effectivePermissions = (job: NormalJob | ReusableJob): Permissions => {
   if (job.model.permissions.type === "base" && job.model.permissions.base === "default") {
     return job.workflow.model.permissions;
@@ -195,10 +151,6 @@ export const effectivePermissions = (job: NormalJob | ReusableJob): Permissions 
   return job.model.permissions;
 };
 
-/**
- * Tells whether a job can mint an OIDC token, either through write-all or an explicit id-token
- * write grant.
- */
 export const hasIdToken = (job: NormalJob): boolean => {
   const permissions = effectivePermissions(job);
   if (permissions.type === "base") {
@@ -207,7 +159,6 @@ export const hasIdToken = (job: NormalJob): boolean => {
   return permissions.permissions.get("id-token") === "write";
 };
 
-/** View of a job's strategy matrix with its location, when the job expands into a matrix. */
 export const matrixOf = (job: NormalJob): Option.Option<MatrixView> =>
   pipe(
     job.model.strategy,
@@ -219,10 +170,6 @@ export const matrixOf = (job: NormalJob): Option.Option<MatrixView> =>
     ),
   );
 
-/**
- * Cache mode a job runs under and where it is set, falling back to the workflow and then to the
- * triggers.
- */
 export const effectiveCacheMode = (
   job: NormalJob | ReusableJob,
 ): { readonly mode: string; readonly location: Option.Option<SymbolicLocation> } => {

@@ -9,23 +9,13 @@ import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { COMMIT, usesMatches } from "#/presets/audit-workflows/uses.ts";
 import { isAtLeast, parseVersion } from "#/presets/audit-workflows/version.ts";
 
-/**
- * First actions/checkout major version that no longer leaves credentials where an uploaded artifact
- * can pick them up.
- * @hime5 fu4.artipacked-steps.v6
- */
+/** @hime5 fu4.artipacked-steps.v6 First actions/checkout major version that no longer leaves credentials where an uploaded artifact can pick them up. */
 const V6 = Option.getOrThrow(parseVersion("v6"));
 
-/** Recognizes a step that uses actions/checkout. */
 const isCheckout = usesMatches("actions/checkout");
 
-/** Recognizes a step that uses actions/upload-artifact. */
 const isUpload = usesMatches("actions/upload-artifact");
 
-/**
- * A checkout step with how strictly its credential persistence is audited and whether its version
- * is past the fix.
- */
 export interface Checkout {
   readonly step: StepView;
   readonly uses: RepositoryUses;
@@ -33,14 +23,9 @@ export interface Checkout {
   readonly modern: Option.Option<boolean>;
 }
 
-/**
- * Tells whether a checkout version tag is at or past the one that stopped exposing credentials,
- * when the tag is a version.
- */
 export const isModernTag = (tag: string): Option.Option<boolean> =>
   Option.map(parseVersion(tag), (version) => isAtLeast(V6)(version));
 
-/** Tells whether a checkout reference is a modern version, leaving commit pins undecided. */
 const isModern = (uses: RepositoryUses): Option.Option<boolean> => {
   if (COMMIT.test(uses.gitRef)) {
     return Option.none();
@@ -48,7 +33,6 @@ const isModern = (uses: RepositoryUses): Option.Option<boolean> => {
   return isModernTag(uses.gitRef);
 };
 
-/** Splits a multi-line upload path into its patterns, dropping blank and comment lines. */
 export const splitPatterns = (patterns: string): readonly string[] =>
   pipe(
     Str.split("\n")(patterns),
@@ -56,13 +40,9 @@ export const splitPatterns = (patterns: string): readonly string[] =>
     Arr.filter((line) => Str.isNonEmpty(line) && !Str.startsWith("#")(line)),
   );
 
-/**
- * Relative paths that upload the whole checkout, credentials included.
- * @hime5 fu4.artipacked-steps.dots
- */
+/** @hime5 fu4.artipacked-steps.dots Relative paths that upload the whole checkout, credentials included. */
 const DOTS = new Set([".", "./", "..", "../"]);
 
-/** Tells whether an upload path covers the workspace root, where persisted credentials live. */
 const isDangerousPath = (path: string): boolean => {
   if (DOTS.has(path)) {
     return true;
@@ -71,10 +51,6 @@ const isDangerousPath = (path: string): boolean => {
   return expr.fenced && Str.includes("github.workspace")(asBare(expr));
 };
 
-/**
- * Maps the persist-credentials input to the audit persona at which leaving credentials is reported,
- * or none when it is turned off.
- */
 const personaOf = (value: Option.Option<string>): Option.Option<Persona> => {
   if (Option.contains(value, "false")) {
     return Option.none();
@@ -88,7 +64,6 @@ const personaOf = (value: Option.Option<string>): Option.Option<Persona> => {
   return Option.some("regular");
 };
 
-/** Reads the checkout step of a view that may persist credentials, if it is one. */
 export const checkoutOf = (view: StepView): readonly Checkout[] => {
   const { body } = view;
   if (!isRepositoryBody(body) || !isCheckout(body.uses) || body.with.type !== "literal") {
@@ -107,10 +82,6 @@ export const checkoutOf = (view: StepView): readonly Checkout[] => {
   );
 };
 
-/**
- * Tells whether an upload step sends the workspace root, so persisted credentials end up in an
- * artifact.
- */
 export const isVulnerableUpload = (view: StepView): boolean => {
   const { body } = view;
   if (!isRepositoryBody(body) || !isUpload(body.uses) || body.with.type !== "literal") {

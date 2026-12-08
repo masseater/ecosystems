@@ -10,19 +10,11 @@ import { asBare, extracted, parseBare } from "./expressions.ts";
 import { isStaticExpansion } from "./matrix.ts";
 import { jobLocation, matrixOf } from "./workflow.ts";
 
-/**
- * Labels of the runners GitHub hosts.
- * @hime5 fu4.runners.github-hosted-labels
- */
+/** @hime5 fu4.runners.github-hosted-labels Labels of the runners GitHub hosts. */
 const HOSTED: ReadonlySet<string> = new Set(hosted);
 
-/**
- * Why a job is considered self-hosted: the self-hosted label, a runner group, or a label the policy
- * denies.
- */
 export type RunnerEvidence = "classic-sentinel" | "runner-group" | "explicitly-flagged";
 
-/** Who owns the machine a job runs on, as far as the workflow tells. */
 export type Runner =
   | { readonly type: "github-owned" }
   | { readonly type: "third-party" }
@@ -39,29 +31,24 @@ export type Runner =
       readonly fromMatrix: boolean;
     };
 
-/** Labels to treat as self-hosted and runner groups to trust. */
 export interface RunnerPolicy {
   readonly denyRunners: ReadonlySet<string>;
   readonly allowGroups: ReadonlySet<string>;
 }
 
-/** The job and policy a runs-on value is judged in, and whether it came from a matrix. */
 interface Scope {
   readonly job: NormalJob;
   readonly policy: RunnerPolicy;
   readonly fromMatrix: boolean;
 }
 
-/** A matrix value with whether it is fixed in the workflow. */
 type Expanded = readonly [boolean, string];
 
-/** Compares labels ignoring case. */
 const sameText =
   (left: string) =>
   (right: string): boolean =>
     Str.toLowerCase(left) === Str.toLowerCase(right);
 
-/** A self-hosted runner finding located at the job. */
 const selfHosted =
   (evidence: RunnerEvidence) =>
   ({ job, fromMatrix }: Scope): Runner => ({
@@ -71,7 +58,6 @@ const selfHosted =
     fromMatrix,
   });
 
-/** Classifies one runner label as denied, GitHub-hosted or third-party. */
 const evaluateRunner =
   (scope: Scope) =>
   (label: string): Runner => {
@@ -84,7 +70,6 @@ const evaluateRunner =
     return { type: "third-party" };
   };
 
-/** Tells whether text hints at a self-hosted runner by naming it or a denied label. */
 const selfHostedEvidence =
   (policy: RunnerPolicy) =>
   (input: string): boolean =>
@@ -94,7 +79,6 @@ const selfHostedEvidence =
       Arr.some((runner) => Str.includes(runner)(input)),
     );
 
-/** A runner that cannot be classified statically, noting any self-hosted hint. */
 const indeterminate =
   ({ job, fromMatrix }: Scope) =>
   (evidence: boolean): Runner => ({
@@ -104,7 +88,6 @@ const indeterminate =
     fromMatrix,
   });
 
-/** Text of an expression literal as it would appear as a label. */
 const literalText: (literal: Literal) => string = Match.type<Literal>().pipe(
   Match.discriminatorsExhaustive("kind")({
     string: (literal) => literal.value,
@@ -114,10 +97,8 @@ const literalText: (literal: Literal) => string = Match.type<Literal>().pipe(
   }),
 );
 
-/** Tells whether an expression reads from the matrix context. */
 const isMatrix = childOf("matrix");
 
-/** Classifies the runners a matrix can supply, flagging self-hosted when any fixed value is. */
 const matrixRunners =
   (scope: Scope) =>
   (expanded: readonly Expanded[]): readonly Runner[] => {
@@ -143,7 +124,6 @@ const matrixRunners =
     );
   };
 
-/** Runners a matrix reference in runs-on can produce. */
 const fromMatrix =
   (scope: Scope) =>
   (context: ContextExpr): readonly Runner[] =>
@@ -158,7 +138,6 @@ const fromMatrix =
         ),
     });
 
-/** Runners one leaf of a runs-on expression can produce. */
 const expand =
   (scope: Scope) =>
   (leaf: Spanned): readonly Runner[] => {
@@ -172,7 +151,6 @@ const expand =
     return [indeterminate(scope)(selfHostedEvidence(scope.policy)(leaf.origin.raw))];
   };
 
-/** Runners of a runner group, trusted only when the policy allows the group. */
 const groupRunners =
   (scope: Scope) =>
   (group: string): readonly Runner[] => {
@@ -182,7 +160,6 @@ const groupRunners =
     return [selfHosted("runner-group")(scope)];
   };
 
-/** A runner from an expression that does not parse. */
 const opaqueRunner =
   (scope: Scope) =>
   (bare: string): Runner => {
@@ -190,7 +167,6 @@ const opaqueRunner =
     return indeterminate(scope)(evidence);
   };
 
-/** Runners a runs-on expression can produce. */
 const expressionRunners =
   (scope: Scope) =>
   (raw: string): readonly Runner[] =>
@@ -199,7 +175,6 @@ const expressionRunners =
       onSome: (parsed) => pipe(leafExpressions(parsed), Arr.flatMap(expand(scope))),
     });
 
-/** Every runner a job can run on, classified by who owns it, for the self-hosted runner audit. */
 export const runnersOf =
   (job: NormalJob) =>
   (policy: RunnerPolicy): readonly Runner[] => {

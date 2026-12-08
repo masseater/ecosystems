@@ -11,7 +11,6 @@ import type { ContextExpr } from "#/presets/expression-tree/index.ts";
 import { extractAllFenced } from "./expressions.ts";
 import { annotated, withKeys } from "./location.ts";
 
-/** Flattens a matrix value into its leaf entries, each with its matrix path and location. */
 const walkPath =
   (path: string, base: SymbolicLocation) =>
   (tree: MatrixValue): readonly Expansion[] =>
@@ -32,7 +31,6 @@ const walkPath =
       }),
     );
 
-/** Expands one matrix row into every value it can give its keys. */
 const expand = (values: MatrixRow, base: SymbolicLocation): readonly Expansion[] =>
   pipe(
     values,
@@ -41,14 +39,9 @@ const expand = (values: MatrixRow, base: SymbolicLocation): readonly Expansion[]
     ),
   );
 
-/**
- * Tells whether two expansions give the same matrix path the same value, for removing excluded
- * combinations.
- */
 const sameExpansion = (left: Expansion, right: Expansion): boolean =>
   left.path === right.path && left.value === right.value;
 
-/** Turns matrix dimensions into a row, keeping an expression dimension as a single scalar. */
 const dimensionRow = (
   dimensions: readonly (readonly [string, LoE<readonly MatrixValue[]>])[],
 ): MatrixRow =>
@@ -62,10 +55,6 @@ const dimensionRow = (
     }),
   );
 
-/**
- * Lists the values a written matrix gives each path, after exclusions and inclusions, and notes
- * parts set by expressions.
- */
 const literalMatrix = (inner: Matrix, location: SymbolicLocation): MatrixView => {
   if (inner.dimensions.type === "expr") {
     return {
@@ -110,7 +99,6 @@ const literalMatrix = (inner: Matrix, location: SymbolicLocation): MatrixView =>
   };
 };
 
-/** Summarizes a job's matrix, which may itself be an expression whose values are unknown. */
 export const matrixView =
   (matrix: LoE<Matrix>) =>
   (location: SymbolicLocation): MatrixView => {
@@ -126,18 +114,12 @@ export const matrixView =
     return literalMatrix(matrix.value, location);
   };
 
-/** Tells whether a matrix value contains no expressions. */
 export const isStaticExpansion = (expansion: Expansion): boolean =>
   Arr.isReadonlyArrayEmpty(extractAllFenced(expansion.value));
 
-/** Tells whether some matrix values come from expressions and so cannot be known before a run. */
 export const hasIndirectExpansions = (matrix: MatrixView): boolean =>
   Option.isSome(matrix.indirectlyExpanded) || Option.isSome(matrix.indirectInclusions);
 
-/**
- * Tells whether every matrix value an expression can refer to is fixed, so it cannot inject
- * untrusted text.
- */
 export const expandsToStaticValues =
   (matrix: MatrixView) =>
   (context: ContextExpr): boolean => {

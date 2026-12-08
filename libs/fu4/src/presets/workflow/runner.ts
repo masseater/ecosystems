@@ -12,7 +12,6 @@ import { parseStringOrSequence } from "./sequence.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/** Reads runner labels from a string or a list. */
 const labels =
   (sink: Sink) =>
   (name: string, node: YamlNode): readonly Text[] =>
@@ -23,7 +22,6 @@ const labels =
       allowElementEmpty: false,
     });
 
-/** Reads the labels key of a runs-on section, keeping an expression when one is given. */
 const labelsHandler =
   (sink: Sink): Handler<Runner> =>
   (state, entry) =>
@@ -32,7 +30,6 @@ const labelsHandler =
       onNone: (): Runner => ({ ...state, labels: labels(sink)("labels", entry.value) }),
     });
 
-/** Reads which runners a job may run on, from labels, a group or an expression. */
 export const parseRunsOn =
   (sink: Sink) =>
   (node: YamlNode): Runner => {
@@ -54,7 +51,6 @@ export const parseRunsOn =
     });
   };
 
-/** Reads a snapshot section given as a mapping, requiring its image name. */
 const snapshotMapping =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Snapshot => {
@@ -77,7 +73,6 @@ const snapshotMapping =
     return snapshot;
   };
 
-/** Reads the custom image a job saves its runner as, given as a name or a mapping. */
 export const parseSnapshot =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Option.Option<Snapshot> => {
@@ -94,7 +89,6 @@ export const parseSnapshot =
     return Option.none();
   };
 
-/** Reads the inputs or secrets passed to a reusable workflow. */
 export const parseCallValues =
   (sink: Sink) =>
   (name: string, node: YamlNode): Readonly<Record<string, CallValue>> =>

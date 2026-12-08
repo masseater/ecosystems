@@ -3,29 +3,16 @@ import { expect, test } from "vite-plus/test";
 
 import { logsInFile, spansInFile } from "./vitest-otlp-collector-files.ts";
 
-/**
- * Trace id of the exported span the collector file reader must keep.
- * @hime5 workers-otel.test.vitest-otlp-collector-files.trace-id
- */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.trace-id Trace id of the exported span the collector file reader must keep. */
 const TRACE_ID = "5b8efff798038103d269b633813fc60c";
 
-/**
- * Span id of the exported span the collector file reader must keep.
- * @hime5 workers-otel.test.vitest-otlp-collector-files.span-id
- */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.span-id Span id of the exported span the collector file reader must keep. */
 const SPAN_ID = "eee19b7ec3c1b174";
 
-/**
- * Tool call duration in the exported log, sent as a string integer and expected back as a number.
- * @hime5 workers-otel.test.vitest-otlp-collector-files.tool-millis
- */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.tool-millis Tool call duration in the exported log, sent as a string integer and expected back as a number. */
 const TOOL_MILLIS = 42;
 
-/**
- * OTLP JSON trace export as a collector's file exporter writes it, with numeric kind and status
- * codes.
- * @hime5 workers-otel.test.vitest-otlp-collector-files.span-export
- */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.span-export OTLP JSON trace export as a collector's file exporter writes it, with numeric kind and status codes. */
 const spanExport = {
   resourceSpans: [
     {
@@ -51,10 +38,7 @@ const spanExport = {
   ],
 };
 
-/**
- * OTLP JSON log export of a Claude Code tool result, as a collector's file exporter writes it.
- * @hime5 workers-otel.test.vitest-otlp-collector-files.log-export
- */
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.log-export OTLP JSON log export of a Claude Code tool result, as a collector's file exporter writes it. */
 const logExport = {
   resourceLogs: [
     {
@@ -78,7 +62,6 @@ const logExport = {
   ],
 };
 
-/** Serializes an export object into one JSON line of a collector file. */
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 test("reads every export in a file that the file exporter of a collector wrote", () =>

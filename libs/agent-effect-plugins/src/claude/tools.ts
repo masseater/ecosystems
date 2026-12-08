@@ -42,7 +42,6 @@ import type {
   WorkflowInput,
 } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
 
-/** Input each built-in Claude Code tool receives, keyed by tool name, as the SDK describes it. */
 export interface ToolInputs {
   Agent: AgentInput;
   Artifact: ArtifactInput;
@@ -87,10 +86,8 @@ export interface ToolInputs {
   propose_skills: ProposeSkillsInput;
 }
 
-/** Name of a built-in tool or of an MCP tool, which a hook can list in its triggers. */
 export type ToolName = keyof ToolInputs | `mcp__${string}`;
 
-/** Input of a named tool, or a free-form record for an MCP tool. */
 export type ToolInput<Name extends ToolName> = Name extends keyof ToolInputs
   ? ToolInputs[Name]
   : Readonly<Record<string, unknown>>;

@@ -12,56 +12,41 @@ import type {
   Parameter,
 } from "./live-set.ts";
 
-/**
- * Beat at which the arrangement begins; anything automated before it is clamped to the start.
- * @hime5 fumx.tempo-map.song-start
- */
+/** @hime5 fumx.tempo-map.song-start Beat at which the arrangement begins; anything automated before it is clamped to the start. */
 export const SONG_START = 0;
 
-/** One automation breakpoint: a value reached at a beat. */
 export interface Point {
   readonly beat: number;
   readonly value: number;
 }
 
-/**
- * Part of the tempo map starting at a beat, holding a fixed tempo or ramping toward a later one.
- */
 export interface TempoSegment {
   readonly beat: number;
   readonly bpm: number;
   readonly target: Option.Option<number>;
 }
 
-/** Time signature that takes effect at a beat. */
 export interface MeterChange {
   readonly beat: number;
   readonly numerator: number;
   readonly denominator: number;
 }
 
-/** Named marker placed at a beat of the arrangement, such as a section label. */
 export interface Locator {
   readonly beat: number;
   readonly name: string;
 }
 
-/**
- * Finds the main track of a Live Set, which older versions call MasterTrack and newer ones
- * MainTrack.
- */
 const masterOf: From<LiveSet, Option.Option<AlsMaster>> = (liveSet) =>
   Option.orElse(Option.fromUndefinedOr(liveSet.MasterTrack), () =>
     Option.fromUndefinedOr(liveSet.MainTrack),
   );
 
-/** Global mixer parameters of the main track that carry tempo and time signature. */
 interface Mixer {
   readonly Tempo: Parameter;
   readonly TimeSignature: Parameter;
 }
 
-/** Finds the mixer of the main track under either chain name that Live versions use. */
 const mixerOf: From<AlsMaster, Option.Option<Mixer>> = (master) =>
   pipe(
     Option.fromUndefinedOr(master.DeviceChain),
@@ -69,7 +54,6 @@ const mixerOf: From<AlsMaster, Option.Option<Mixer>> = (master) =>
     Option.map((chain) => chain.Mixer),
   );
 
-/** Gathers the float, enum and boolean automation events of an envelope into one list. */
 const eventsOf = (events: {
   readonly FloatEvent?: readonly AutomationEvent[];
   readonly EnumEvent?: readonly AutomationEvent[];
@@ -80,10 +64,8 @@ const eventsOf = (events: {
   ...(events.BoolEvent ?? []),
 ];
 
-/** Anything in a Live Set that may carry automation envelopes. */
 export type Automated = Pick<AlsMaster, "AutomationEnvelopes">;
 
-/** Lists the automation envelopes a track holds, empty when it has none. */
 const automationEnvelopesOf = (owner: Automated): readonly AutomationEnvelope[] =>
   pipe(
     Option.fromUndefinedOr(owner.AutomationEnvelopes),
@@ -91,13 +73,8 @@ const automationEnvelopesOf = (owner: Automated): readonly AutomationEnvelope[] 
     Option.getOrElse((): readonly AutomationEnvelope[] => []),
   );
 
-/** Orders automation events from earliest to latest. */
 const byTime = Order.mapInput(Order.Number, (event: AutomationEvent) => event.Time);
 
-/**
- * Collects the automation events of a parameter, from its arranger automation or from the envelope
- * that targets it, sorted by time.
- */
 export const envelopeOf =
   (owner: Automated): From<Parameter, readonly AutomationEvent[]> =>
   (parameter) => {
@@ -123,27 +100,17 @@ export const envelopeOf =
     );
   };
 
-/**
- * Count of a lone automation event, which Live writes even when nothing is automated, so the manual
- * value is used instead.
- * @hime5 fumx.tempo-map.single-event
- */
+/** @hime5 fumx.tempo-map.single-event Count of a lone automation event, which Live writes even when nothing is automated, so the manual value is used instead. */
 const SINGLE = 1;
 
-/**
- * Offset from a breakpoint to the one following it, used to pair each tempo point with where its
- * ramp ends.
- * @hime5 fumx.tempo-map.next-offset
- */
+/** @hime5 fumx.tempo-map.next-offset Offset from a breakpoint to the one following it, used to pair each tempo point with where its ramp ends. */
 const NEXT = 1;
 
-/** Automation events of a main-track parameter together with its manual value. */
 interface Automation {
   readonly events: readonly AutomationEvent[];
   readonly manual: Option.Option<number>;
 }
 
-/** Reads the automation and manual value of a chosen main-track mixer parameter from a Live Set. */
 const automationOf =
   (select: From<Mixer, Parameter>): From<LiveSet, Option.Option<Automation>> =>
   (liveSet) =>
@@ -166,19 +133,14 @@ const automationOf =
       ),
     );
 
-/** Reads the tempo automation and manual tempo of a Live Set. */
 const tempoAutomationOf = automationOf((mixer) => mixer.Tempo);
 
-/** Turns automation events into numeric breakpoints by beat. */
 const pointsOf = (events: readonly AutomationEvent[]): readonly Point[] =>
   pipe(
     events,
     Arr.map((event): Point => ({ beat: event.Time, value: Number(event.Value) })),
   );
 
-/**
- * Derives tempo breakpoints from the tempo automation of a Live Set, empty when the set has none.
- */
 const tempoFrom =
   (resolve: From<Automation, readonly Point[]>): From<LiveSet, readonly Point[]> =>
   (liveSet) =>
@@ -188,12 +150,10 @@ const tempoFrom =
       Option.getOrElse((): readonly Point[] => []),
     );
 
-/** Tempo breakpoints written in the tempo automation of a Live Set. */
 export const tempoEnvelopeOf: From<LiveSet, readonly Point[]> = tempoFrom(({ events }) =>
   pointsOf(events),
 );
 
-/** Fixed tempo set by hand on the main track, as a single breakpoint at the song start. */
 const manualPointsOf = tempoFrom(({ manual }) =>
   pipe(
     manual,
@@ -202,10 +162,6 @@ const manualPointsOf = tempoFrom(({ manual }) =>
   ),
 );
 
-/**
- * Tempo breakpoints of a Live Set, using the manual tempo when the automation holds no real
- * changes.
- */
 export const tempoPointsOf: From<LiveSet, readonly Point[]> = (liveSet) => {
   const envelope = tempoEnvelopeOf(liveSet);
   const manual = manualPointsOf(liveSet);
@@ -215,7 +171,6 @@ export const tempoPointsOf: From<LiveSet, readonly Point[]> = (liveSet) => {
   return manual;
 };
 
-/** Interpolates linearly between two breakpoints at a beat, as Live ramps tempo. */
 const valueAt =
   (from: Point, to: Point): From<number, number> =>
   (beat) => {
@@ -225,10 +180,6 @@ const valueAt =
     return from.value + ((to.value - from.value) * (beat - from.beat)) / (to.beat - from.beat);
   };
 
-/**
- * Turns a breakpoint and the one after it into a tempo-map entry, clamped to the song start,
- * ramping only when the tempo actually changes.
- */
 const segmentOf = (from: Point, next: Option.Option<Point>): TempoSegment => {
   const start = Math.max(from.beat, SONG_START);
   return Option.match(next, {
@@ -243,10 +194,6 @@ const segmentOf = (from: Point, next: Option.Option<Point>): TempoSegment => {
   });
 };
 
-/**
- * Adds an entry to the tempo map, replacing an earlier one at the same beat and dropping it when it
- * repeats a steady tempo.
- */
 const keptWith = (
   kept: Chunk.Chunk<TempoSegment>,
   segment: TempoSegment,
@@ -269,10 +216,6 @@ const keptWith = (
   return Chunk.append(earlier, segment);
 };
 
-/**
- * Removes entries that share a beat or repeat the tempo before them, so the map lists only real
- * changes.
- */
 const withoutRepeats = (segments: readonly TempoSegment[]): readonly TempoSegment[] => {
   let kept = Chunk.empty<TempoSegment>();
   for (const segment of segments) {
@@ -281,7 +224,6 @@ const withoutRepeats = (segments: readonly TempoSegment[]): readonly TempoSegmen
   return Chunk.toReadonlyArray(kept);
 };
 
-/** Builds the tempo map from breakpoints, dropping those that end before the song starts. */
 export const tempoSegmentsOf: From<readonly Point[], readonly TempoSegment[]> = (points) =>
   pipe(
     points,
@@ -293,7 +235,6 @@ export const tempoSegmentsOf: From<readonly Point[], readonly TempoSegment[]> = 
     withoutRepeats,
   );
 
-/** Decodes Live's numeric time-signature id into a meter change at a beat. */
 const meterOfId = (beat: number, id: number): Option.Option<MeterChange> =>
   pipe(
     Option.fromNullishOr(decodeTimeSignatureId(id)),
@@ -304,10 +245,6 @@ const meterOfId = (beat: number, id: number): Option.Option<MeterChange> =>
     })),
   );
 
-/**
- * Time-signature changes of a Live Set, keeping the last change at each beat or the manual meter
- * when nothing is automated.
- */
 export const metersOf: From<LiveSet, readonly MeterChange[]> = (liveSet) =>
   pipe(
     automationOf((mixer) => mixer.TimeSignature)(liveSet),
@@ -327,10 +264,8 @@ export const metersOf: From<LiveSet, readonly MeterChange[]> = (liveSet) =>
     Option.getOrElse((): readonly MeterChange[] => []),
   );
 
-/** Orders locators from earliest to latest. */
 const byBeat = Order.mapInput(Order.Number, (locator: Locator) => locator.beat);
 
-/** Arrangement markers of a Live Set in beat order. */
 export const locatorsOf: From<LiveSet, readonly Locator[]> = (liveSet) =>
   pipe(
     Option.fromUndefinedOr(liveSet.Locators),

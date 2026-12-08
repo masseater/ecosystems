@@ -6,19 +6,14 @@ import { lintText } from "#/lint-text.test.support.ts";
 
 import { practicesPlugin } from "./index.ts";
 
-/**
- * Node runtime the workflow practice tests run their effects on.
- * @hime5 fu4.test.practices.services
- */
+/** @hime5 fu4.test.practices.services Node runtime the workflow practice tests run their effects on. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** Builds a minimal GitHub Actions workflow with the given trigger section and checkout options. */
 const workflow = (head: string, checkout = ""): string =>
   `name: ci\n${head}jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n${checkout}`;
 
-/** Lints a workflow text with the practices rules and lists each finding as rule and line. */
 const reported = Effect.fn("reported")(function* reported(text: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const root = yield* fileSystem.makeTempDirectory({ prefix: "fu4-practices-" });

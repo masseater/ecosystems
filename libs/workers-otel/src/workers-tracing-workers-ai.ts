@@ -1,61 +1,35 @@
 import { Array, Effect, Option, Predicate, Schedule, Schema, pipe } from "effect";
 
-/**
- * Provider name recorded on Workers AI spans.
- * @hime5 workers-otel.workers-tracing-workers-ai.provider
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.provider Provider name recorded on Workers AI spans. */
 const PROVIDER = "cloudflare.workers_ai";
 
-/**
- * AI Gateway used when the call names none.
- * @hime5 workers-otel.workers-tracing-workers-ai.default-gateway
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.default-gateway AI Gateway used when the call names none. */
 const DEFAULT_GATEWAY = "default";
 
-/**
- * Workers AI error code for exceeded capacity, the one error retried.
- * @hime5 workers-otel.workers-tracing-workers-ai.out-of-capacity
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.out-of-capacity Workers AI error code for exceeded capacity, the one error retried. */
 const OUT_OF_CAPACITY = "3040";
 
-/**
- * Pattern of the four-digit code at the start of a Workers AI error message.
- * @hime5 workers-otel.workers-tracing-workers-ai.error-code
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.error-code Pattern of the four-digit code at the start of a Workers AI error message. */
 const ERROR_CODE = /(?<!\d)(?<code>\d{4}): /u;
 
-/**
- * How many retries a call out of capacity gets.
- * @hime5 workers-otel.workers-tracing-workers-ai.retry-times
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.retry-times How many retries a call out of capacity gets. */
 const RETRY_TIMES = 4;
 
-/**
- * First delay of the exponential backoff between retries.
- * @hime5 workers-otel.workers-tracing-workers-ai.retry-base
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.retry-base First delay of the exponential backoff between retries. */
 const RETRY_BASE = "2 seconds";
 
-/**
- * Finish reasons of an answer that was not cut off.
- * @hime5 workers-otel.workers-tracing-workers-ai.complete-reasons
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.complete-reasons Finish reasons of an answer that was not cut off. */
 const COMPLETE_REASONS: ReadonlySet<string> = new Set(["stop", "tool_calls"]);
 
-/**
- * Log event name of a failed call for each operation.
- * @hime5 workers-otel.workers-tracing-workers-ai.exception-events
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.exception-events Log event name of a failed call for each operation. */
 const EXCEPTION_EVENTS = {
   chat: "gen_ai.client.inference.exception",
   embeddings: "gen_ai.client.embeddings.exception",
   decision: "gen_ai.client.decision.exception",
 } as const;
 
-/** Kind of Workers AI call: chat, embeddings or decision. */
 export type Operation = keyof typeof EXCEPTION_EVENTS;
 
-/** Schema base for tagged errors. */
 const taggedError = Schema.TaggedError;
 
 export class WorkersAiError extends taggedError<
@@ -67,33 +41,25 @@ export class WorkersAiError extends taggedError<
   cause: Schema.Unknown,
 }) {}
 
-/** Error body the Workers AI API returns, with its codes. */
 const ApiErrors = Schema.Struct({
   errors: Schema.NonEmptyArray(Schema.Struct({ code: Schema.Finite })),
 });
 
-/** One choice of a chat answer, by why it finished. */
 const Choice = Schema.Struct({ finish_reason: Schema.String });
 
-/** Optional token count of the usage. */
 const Tokens = Schema.optional(Schema.Finite);
 
-/** Input and output token counts of an answer. */
 const Usage = Schema.Struct({ prompt_tokens: Tokens, completion_tokens: Tokens });
 
-/** Parts of a Workers AI answer that the span records. */
 const Answer = Schema.Struct({
   choices: Choice.pipe(Schema.Array, Schema.optional),
   usage: Schema.optional(Usage),
 });
 
-/** Reads an API error body if the failure is one. */
 const decodeApiErrors = Schema.decodeUnknownOption(ApiErrors);
 
-/** Reads the recorded parts of an answer if it has them. */
 const decodeAnswer = Schema.decodeUnknownOption(Answer);
 
-/** Takes the error code out of an error message. */
 const messageCode = ({ message }: Readonly<Pick<Error, "message">>): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(ERROR_CODE.exec(message)),
@@ -101,10 +67,6 @@ const messageCode = ({ message }: Readonly<Pick<Error, "message">>): Option.Opti
     Option.flatMap(({ code }) => Option.fromNullishOr(code)),
   );
 
-/**
- * Gives the error type of a failed call: the API code, the code in the message, the error name, or
- * _OTHER.
- */
 const errorTypeOf = (cause: unknown): string =>
   pipe(
     decodeApiErrors(cause),
@@ -121,7 +83,6 @@ const errorTypeOf = (cause: unknown): string =>
     Option.getOrElse(() => "_OTHER"),
   );
 
-/** Exception attributes of a failure that is an Error. */
 const exceptionOf = (cause: unknown): Readonly<Record<string, string>> =>
   pipe(
     Option.liftPredicate(cause, Predicate.isError),
@@ -131,25 +92,20 @@ const exceptionOf = (cause: unknown): Readonly<Record<string, string>> =>
     }),
   );
 
-/** Span or log attributes by key. */
 type Attributes = Readonly<Record<string, unknown>>;
 
-/** Single attribute when its value is present, else none. */
 const attribute = <Value>(key: string, value: Option.Option<Value>): Attributes =>
   pipe(value, Option.match({ onNone: () => ({}), onSome: (present) => ({ [key]: present }) }));
 
-/** Why each choice of an answer finished. */
 const finishReasons = ({ choices }: typeof Answer.Type): Option.Option<readonly string[]> =>
   pipe(
     Option.fromUndefinedOr(choices),
     Option.map(Array.map(({ finish_reason }) => finish_reason)),
   );
 
-/** Token usage of an answer, if given. */
 const usageOf = ({ usage }: typeof Answer.Type): Option.Option<typeof Usage.Type> =>
   Option.fromUndefinedOr(usage);
 
-/** GenAI semantic convention attributes of an answer: finish reasons and token usage. */
 const answerAttributes = (answer: typeof Answer.Type): Attributes => ({
   ...attribute("gen_ai.response.finish_reasons", finishReasons(answer)),
   ...attribute(
@@ -168,22 +124,15 @@ const answerAttributes = (answer: typeof Answer.Type): Attributes => ({
   ),
 });
 
-/** Tells whether any choice stopped for a reason other than completion. */
 const isCutOff = (answer: typeof Answer.Type): boolean =>
   pipe(finishReasons(answer), Option.exists(Array.some((reason) => !COMPLETE_REASONS.has(reason))));
 
-/** Metadata attached to a call through the AI Gateway. */
 export type GatewayMetadata = Readonly<Record<string, string>>;
 
-/** Options a Workers AI binding call gets to route it through an AI Gateway. */
 export interface GatewayOptions {
   readonly gateway: Readonly<{ id: string; metadata: GatewayMetadata }>;
 }
 
-/**
- * Workers AI call to trace: its operation, model, caller, gateway, prompt name and the binding
- * call.
- */
 export interface WorkersAiCall<Output> {
   readonly operation: Operation;
   readonly model: string;
@@ -193,7 +142,6 @@ export interface WorkersAiCall<Output> {
   readonly call: (options: GatewayOptions) => PromiseLike<Output>;
 }
 
-/** GenAI semantic convention attributes of the request. */
 const requestAttributes = ({
   operation,
   model,
@@ -205,22 +153,17 @@ const requestAttributes = ({
   ...attribute("gen_ai.prompt.name", Option.fromUndefinedOr(prompt)),
 });
 
-/**
- * Gateway metadata carrying the current trace id, so gateway logs join the trace.
- * @hime5 workers-otel.workers-tracing-workers-ai.trace-id-of
- */
+/** @hime5 workers-otel.workers-tracing-workers-ai.trace-id-of Gateway metadata carrying the current trace id, so gateway logs join the trace. */
 const traceIdOf: Effect.Effect<GatewayMetadata> = Effect.currentSpan.pipe(
   Effect.map(({ traceId }) => ({ trace_id: traceId })),
   Effect.orElseSucceed(() => ({})),
 );
 
-/** Routes a call through a gateway with the caller and trace id as metadata. */
 const gatewayOptions = (caller: string, gateway: string): Effect.Effect<GatewayOptions> =>
   traceIdOf.pipe(
     Effect.map((trace) => ({ gateway: { id: gateway, metadata: { caller, ...trace } } })),
   );
 
-/** Records an answer's attributes on the span and warns when it was cut off. */
 const recordAnswer =
   (attributes: Attributes) =>
   (output: unknown): Effect.Effect<void> =>
@@ -242,10 +185,6 @@ const recordAnswer =
       }),
     );
 
-/**
- * Runs a Workers AI call in a GenAI client span, retrying while out of capacity and recording
- * errors and answer usage.
- */
 export const runWorkersAi = <Output>({
   call,
   caller,

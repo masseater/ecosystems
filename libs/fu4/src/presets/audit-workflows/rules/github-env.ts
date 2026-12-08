@@ -19,49 +19,27 @@ import {
   ofType,
 } from "#/presets/syntax/index.ts";
 
-/**
- * Identifier and summary of the audit that flags run steps writing to GITHUB_ENV or GITHUB_PATH.
- * @hime5 fu4.github-env.meta
- */
+/** @hime5 fu4.github-env.meta Identifier and summary of the audit that flags run steps writing to GITHUB_ENV or GITHUB_PATH. */
 const meta = { ident: "github-env", desc: "dangerous use of environment file" } as const;
 
-/**
- * Bash variable names of the environment files that change later steps' environment or PATH.
- * @hime5 fu4.github-env.bash-destination
- */
+/** @hime5 fu4.github-env.bash-destination Bash variable names of the environment files that change later steps' environment or PATH. */
 const BASH_DESTINATION = /^(?:GITHUB_ENV|GITHUB_PATH)$/u;
 
-/**
- * PowerShell spellings of the environment files that change later steps' environment or PATH.
- * @hime5 fu4.github-env.pwsh-destination
- */
+/** @hime5 fu4.github-env.pwsh-destination PowerShell spellings of the environment files that change later steps' environment or PATH. */
 const PWSH_DESTINATION = /ENV:GITHUB_ENV|ENV:GITHUB_PATH/iu;
 
-/**
- * PowerShell cmdlets that write to a file.
- * @hime5 fu4.github-env.pwsh-writer
- */
+/** @hime5 fu4.github-env.pwsh-writer PowerShell cmdlets that write to a file. */
 const PWSH_WRITER = /out-file|add-content|set-content|tee-object/iu;
 
-/**
- * Command name that copies its input into a file.
- * @hime5 fu4.github-env.tee
- */
+/** @hime5 fu4.github-env.tee Command name that copies its input into a file. */
 const TEE = /tee/u;
 
-/**
- * Windows cmd redirection into an environment file, capturing which file.
- * @hime5 fu4.github-env.cmd-write
- */
+/** @hime5 fu4.github-env.cmd-write Windows cmd redirection into an environment file, capturing which file. */
 const CMD_WRITE = /^.+\s*>>?\s*"?%(?<destination>GITHUB_ENV|GITHUB_PATH)%"?.*$/gimu;
 
-/**
- * Commands that print their arguments, safe to redirect when every argument is static.
- * @hime5 fu4.github-env.echoes
- */
+/** @hime5 fu4.github-env.echoes Commands that print their arguments, safe to redirect when every argument is static. */
 const ECHOES = new Set(["echo", "printf"]);
 
-/** Keeps the syntax nodes whose text fits a pattern. */
 const matching =
   (pattern: RegExp) =>
   (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
@@ -70,7 +48,6 @@ const matching =
       Arr.filter((node) => pattern.test(node.text)),
     );
 
-/** Collects the variable names referenced in a Bash string or expansion. */
 const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
   if (node.type === "string") {
     return pipe(node.namedChildren, Arr.flatMap(namedOfType("variable_name")));
@@ -81,27 +58,16 @@ const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
   return [];
 };
 
-/** Finds the environment file variables among the targets of Bash nodes. */
 const bashDestinations = (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
   matching(BASH_DESTINATION)(pipe(nodes, Arr.flatMap(bashTargets)));
 
-/**
- * Child count of a quoted argument made of one literal piece, which counts as static.
- * @hime5 fu4.github-env.single-child
- */
+/** @hime5 fu4.github-env.single-child Child count of a quoted argument made of one literal piece, which counts as static. */
 const SINGLE = 1;
 
-/**
- * Offset from a command to the redirections that follow it in the same statement.
- * @hime5 fu4.github-env.next
- */
+/** @hime5 fu4.github-env.next Offset from a command to the redirections that follow it in the same statement. */
 const NEXT = 1;
 
-/**
- * Runner-provided variables whose expansion inside an echoed path is considered not
- * attacker-controlled.
- * @hime5 fu4.github-env.runner-variables
- */
+/** @hime5 fu4.github-env.runner-variables Runner-provided variables whose expansion inside an echoed path is considered not attacker-controlled. */
 const RUNNER_VARIABLES = new Set([
   "GITHUB_WORKSPACE",
   "GITHUB_ACTION_PATH",
@@ -110,7 +76,6 @@ const RUNNER_VARIABLES = new Set([
   "HOME",
 ]);
 
-/** Tells whether an expansion reads only runner-provided variables. */
 const isRunnerExpansion = (node: SyntaxNode): boolean =>
   node.type === "simple_expansion" &&
   pipe(
@@ -118,7 +83,6 @@ const isRunnerExpansion = (node: SyntaxNode): boolean =>
     Arr.every((name) => RUNNER_VARIABLES.has(name.text)),
   );
 
-/** Tells whether a quoted argument is built only from literal text and runner variables. */
 const isRunnerPath = (arg: SyntaxNode): boolean =>
   arg.type === "string" &&
   pipe(
@@ -126,17 +90,12 @@ const isRunnerPath = (arg: SyntaxNode): boolean =>
     Arr.every((child) => isType("string_content")(child) || isRunnerExpansion(child)),
   );
 
-/** Tells whether an echoed argument holds no attacker-controlled content. */
 const isSafeArg = (arg: SyntaxNode): boolean =>
   isType("word", "raw_string")(arg) ||
   (arg.namedChildren.length === SINGLE &&
     pipe(arg.namedChildren, Arr.every(isType("string_content")))) ||
   isRunnerPath(arg);
 
-/**
- * Tells whether a command only prints static text, so redirecting it cannot inject environment
- * values.
- */
 const isStaticEcho = (command: SyntaxNode): boolean =>
   Option.exists(fieldTextOf("name")(command), (name) => ECHOES.has(name)) &&
   pipe(
@@ -145,13 +104,11 @@ const isStaticEcho = (command: SyntaxNode): boolean =>
     Arr.every(isSafeArg),
   );
 
-/** Tells whether a command's redirected output may carry untrusted content. */
 const isFlaggedCommand = (command: SyntaxNode): boolean =>
   command.type === "command" &&
   fieldOf("name")(command).pipe(ofType("command_name"), Option.isSome) &&
   !isStaticEcho(command);
 
-/** Finds environment files that untrusted Bash commands redirect into. */
 const bashRedirects = (statement: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     statement.namedChildren,
@@ -167,7 +124,6 @@ const bashRedirects = (statement: SyntaxNode): readonly SyntaxNode[] =>
     }),
   );
 
-/** Tells whether a command's name fits a pattern. */
 const namedMatching =
   (pattern: RegExp) =>
   (command: SyntaxNode): boolean =>
@@ -177,7 +133,6 @@ const namedMatching =
       Option.exists((name) => pattern.test(name.text)),
     );
 
-/** Finds environment files a Bash pipeline copies into through tee. */
 const bashTees = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     namedOfType("command")(pipeline),
@@ -185,7 +140,6 @@ const bashTees = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
     Arr.flatMap((command) => bashDestinations(fieldsOf("argument")(command))),
   );
 
-/** Collects the PowerShell variables in a node or an expandable string. */
 const pwshVariables = (node: SyntaxNode): readonly SyntaxNode[] => {
   if (node.type === "expandable_string") {
     return namedOfType("variable")(node);
@@ -193,7 +147,6 @@ const pwshVariables = (node: SyntaxNode): readonly SyntaxNode[] => {
   return Arr.filter([node], isType("variable"));
 };
 
-/** Collects the variables of a PowerShell argument, looking inside array literals. */
 const pwshArgument = (argument: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     argument.namedChildren,
@@ -207,7 +160,6 @@ const pwshArgument = (argument: SyntaxNode): readonly SyntaxNode[] =>
     }),
   );
 
-/** Finds environment files a PowerShell file redirection writes into. */
 const pwshRedirects = (redirection: SyntaxNode): readonly SyntaxNode[] => {
   if (fieldOf("operator")(redirection).pipe(ofType("file_redirection_operator"), Option.isNone)) {
     return [];
@@ -220,7 +172,6 @@ const pwshRedirects = (redirection: SyntaxNode): readonly SyntaxNode[] => {
   );
 };
 
-/** Gives the argument of a PowerShell command child, whether positional or a parameter value. */
 const pwshParameterArgument = (child: SyntaxNode): readonly SyntaxNode[] => {
   if (child.type === "command_argument") {
     return [child];
@@ -231,11 +182,9 @@ const pwshParameterArgument = (child: SyntaxNode): readonly SyntaxNode[] => {
   return [];
 };
 
-/** Collects the variables of all arguments of a PowerShell command. */
 const pwshArguments = (command: SyntaxNode): readonly SyntaxNode[] =>
   pipe(command.namedChildren, Arr.flatMap(pwshParameterArgument), Arr.flatMap(pwshArgument));
 
-/** Finds environment files PowerShell writer cmdlets in a pipeline write into. */
 const pwshWriters = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     fieldsOf("elements")(pipeline),
@@ -243,21 +192,16 @@ const pwshWriters = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
     Arr.flatMap((command) => matching(PWSH_DESTINATION)(pwshArguments(command))),
   );
 
-/** Finds every environment file write in a Bash script through redirects or tee. */
 const bashWrites = (root: SyntaxNode): readonly SyntaxNode[] => [
   ...Arr.flatMap(descendantsOfType("redirected_statement")(root), bashRedirects),
   ...Arr.flatMap(descendantsOfType("pipeline")(root), bashTees),
 ];
 
-/**
- * Finds every environment file write in a PowerShell script through redirects or writer cmdlets.
- */
 const pwshWrites = (root: SyntaxNode): readonly SyntaxNode[] => [
   ...Arr.flatMap(descendantsOfType("redirection")(root), pwshRedirects),
   ...Arr.flatMap(descendantsOfType("pipeline")(root), pwshWriters),
 ];
 
-/** Finds every environment file a Windows cmd script redirects into. */
 const cmdWrites = (run: string): readonly string[] =>
   Arr.flatMap([...Str.matchAll(CMD_WRITE)(run)], (match) =>
     pipe(
@@ -267,16 +211,12 @@ const cmdWrites = (run: string): readonly string[] =>
     ),
   );
 
-/**
- * Per shell dialect, how to parse a script and find its environment file writes.
- * @hime5 fu4.github-env.tree-writes
- */
+/** @hime5 fu4.github-env.tree-writes Per shell dialect, how to parse a script and find its environment file writes. */
 const TREE_WRITES = {
   bash: { tree: treeOf, writes: bashWrites },
   pwsh: { tree: maskedTreeOf, writes: pwshWrites },
 } as const;
 
-/** Lists the environment files a run script writes to, in the step's shell dialect. */
 export const environmentWrites =
   (parse: ScriptParser) =>
   (dialect: Dialect, run: string): readonly string[] => {
@@ -291,7 +231,6 @@ export const environmentWrites =
     );
   };
 
-/** Reports each environment file write in a run step as a possible code execution. */
 const check = (step: StepView, context: AuditContext): Drafts => {
   const { body } = step;
   if (body.type !== "run") {
@@ -316,10 +255,6 @@ const check = (step: StepView, context: AuditContext): Drafts => {
   );
 };
 
-/**
- * Tells whether a step's workflow runs on workflow_run or pull_request_target, where untrusted data
- * reaches it.
- */
 const hasDangerousTrigger = (step: StepView): boolean =>
   Option.exists(
     step.job,
@@ -327,10 +262,7 @@ const hasDangerousTrigger = (step: StepView): boolean =>
       hasEvent(job.workflow)("workflow_run") || hasEvent(job.workflow)("pull_request_target"),
   );
 
-/**
- * Audit reporting environment file writes that could let untrusted input run code in later steps.
- * @hime5 fu4.github-env.audit
- */
+/** @hime5 fu4.github-env.audit Audit reporting environment file writes that could let untrusted input run code in later steps. */
 export const githubEnv: Audit = {
   ...meta,
   step: (step, context) => {

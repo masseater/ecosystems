@@ -5,10 +5,7 @@ import type { ButtonSample } from "./button-row.test.support.tsx";
 import { LinkButton } from "./link-button.test.support.tsx";
 import { Shot } from "./shot.test.support.tsx";
 
-/**
- * Samples of every button style, from primary to link.
- * @hime5 ui-gallery.test.button-shot.variants
- */
+/** @hime5 ui-gallery.test.button-shot.variants Samples of every button style, from primary to link. */
 const VARIANTS: readonly ButtonSample[] = [
   { label: "Save" },
   { label: "Draft", variant: "secondary" },
@@ -18,10 +15,7 @@ const VARIANTS: readonly ButtonSample[] = [
   { label: "Details", variant: "link" },
 ];
 
-/**
- * Samples of every button height plus a disabled one.
- * @hime5 ui-gallery.test.button-shot.sizes
- */
+/** @hime5 ui-gallery.test.button-shot.sizes Samples of every button height plus a disabled one. */
 const SIZES: readonly ButtonSample[] = [
   { label: "xs", size: "xs" },
   { label: "sm", size: "sm" },
@@ -30,7 +24,6 @@ const SIZES: readonly ButtonSample[] = [
   { label: "Disabled", disabled: true },
 ];
 
-/** Screenshot scene showing buttons in every style and size, with a link rendered as a button. */
 export const ButtonShot = (): ReactNode => (
   <Shot width="w-160">
     <ButtonRow samples={VARIANTS} />

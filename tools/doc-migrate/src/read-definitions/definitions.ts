@@ -10,14 +10,12 @@ import type { API, Node, SourceFile } from "@r_masseater/repo-kit/compiler";
 import { descendantsOf, POSITION_BASE } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
-/** A JSDoc block that sits right above a definition, by its offsets in the file. */
 export interface DocBlock {
   readonly start: number;
   readonly end: number;
   readonly text: string;
 }
 
-/** A definition that the description and concept-tag checks look at, with the text around it. */
 export interface Definition {
   readonly line: number;
   readonly docLine: number;
@@ -30,19 +28,12 @@ export interface Definition {
   readonly code: string;
 }
 
-/**
- * How many lines of a definition the materials show before cutting it short.
- * @hime5 doc-migrate.code-lines
- */
+/** @hime5 doc-migrate.code-lines How many lines of a definition the materials show before cutting it short. */
 const CODE_LINES = 30;
 
-/**
- * A JSDoc block followed by nothing but whitespace, at the end of the text before a definition.
- * @hime5 doc-migrate.trailing-doc
- */
+/** @hime5 doc-migrate.trailing-doc A JSDoc block followed by nothing but whitespace, at the end of the text before a definition. */
 const TRAILING_DOC = /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*$/u;
 
-/** Tells whether a node is a definition that the checks require a JSDoc on. */
 const isDefinition = (node: Node): boolean =>
   (isVariableStatement(node) && isSourceFile(node.parent)) ||
   isFunctionDeclaration(node) ||
@@ -50,7 +41,6 @@ const isDefinition = (node: Node): boolean =>
   isTypeAliasDeclaration(node) ||
   isEnumDeclaration(node);
 
-/** Names the keyword that declares a definition, such as const, function or interface. */
 const kindOf = (node: Node): string => {
   if (isVariableStatement(node)) {
     return Option.fromUndefinedOr(node.declarationList.getFirstToken()).pipe(
@@ -69,7 +59,6 @@ const kindOf = (node: Node): string => {
   return "enum";
 };
 
-/** Names what a definition declares, joining the names of a statement that declares several. */
 const nameOf = (node: Node): string => {
   if (isVariableStatement(node)) {
     return pipe(
@@ -91,7 +80,6 @@ const nameOf = (node: Node): string => {
   return "default";
 };
 
-/** Finds the JSDoc block right above a definition, if there is one. */
 const docOf = (source: string, node: Node, start: number): Option.Option<DocBlock> => {
   const leading = Str.slice(node.pos, start)(source);
   return pipe(
@@ -105,7 +93,6 @@ const docOf = (source: string, node: Node, start: number): Option.Option<DocBloc
   );
 };
 
-/** Shows the first lines of a definition, with a note of how many lines were cut. */
 const codeOf = (text: string): string => {
   const lines = Str.split(text, "\n");
   if (lines.length <= CODE_LINES) {
@@ -115,7 +102,6 @@ const codeOf = (text: string): string => {
   return Arr.join(Arr.append(shown, `… (${lines.length - CODE_LINES} more lines)`), "\n");
 };
 
-/** Reads a definition node into the place, names and text that the migration needs. */
 const definitionOf =
   (sourceFile: SourceFile) =>
   (node: Node): Definition => {
@@ -142,10 +128,7 @@ const definitionOf =
     };
   };
 
-/**
- * Lists the definitions of a file that the description and concept-tag checks look at.
- * @internal
- */
+/** @internal */
 export const definitionsIn =
   (api: API) =>
   (file: string, source: string): readonly Definition[] => {
@@ -159,11 +142,7 @@ export const definitionsIn =
     return definitions;
   };
 
-/**
- * Finds the definition that a check reports at a line: the one that starts there or whose JSDoc
- * covers it, else the innermost one around it.
- * @internal
- */
+/** @internal */
 export const definitionAt =
   (definitions: readonly Definition[]) =>
   (line: number): Option.Option<Definition> =>

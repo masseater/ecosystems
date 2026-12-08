@@ -10,7 +10,6 @@ import type { ExprEnv } from "./env.ts";
 import { checkString } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
-/** Inputs the called reusable workflow declares, reporting it when its file cannot be read. */
 const inputsOf = (
   env: ExprEnv,
   project: Project,
@@ -28,17 +27,12 @@ const inputsOf = (
       }),
   });
 
-/** Pairs a job that calls a reusable workflow with its uses value, if it has one. */
 const usesOf = (call: WorkflowCall): Option.Option<readonly [WorkflowCall, Text]> =>
   pipe(
     Option.fromNullishOr(call.uses),
     Option.map((uses) => [call, uses] as const),
   );
 
-/**
- * Checks the expressions in a reusable workflow call: its uses value, its inputs against the
- * declared ones, and its secrets.
- */
 export const checkCall =
   (env: ExprEnv) =>
   (project: Project) =>

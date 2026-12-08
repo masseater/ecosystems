@@ -16,38 +16,24 @@ import {
 import { matchingCommands, scriptDialectOf } from "#/presets/audit-workflows/script.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 
-/**
- * Identifier and summary of the audit for packages installed in a step outside a lockfile.
- * @hime5 fu4.adhoc-packages.meta
- */
+/** @hime5 fu4.adhoc-packages.meta Identifier and summary of the audit for packages installed in a step outside a lockfile. */
 const meta = { ident: "adhoc-packages", desc: "ad-hoc installation of packages" } as const;
 
-/** Tells whether the arguments of a package manager command add a package. */
 type Installer = (args: readonly string[]) => boolean;
 
-/**
- * Options of each package manager that take a separate value, so that value is not mistaken for the
- * subcommand.
- * @hime5 fu4.adhoc-packages.value-options
- */
+/** @hime5 fu4.adhoc-packages.value-options Options of each package manager that take a separate value, so that value is not mistaken for the subcommand. */
 const VALUE_OPTIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["pnpm", new Set(["-C", "--dir", "-F", "--filter", "--filter-prod"])],
   ["yarn", new Set(["--cwd", "--mutex", "--cache-folder"])],
 ]);
 
-/**
- * Subcommands of each package manager that wrap another subcommand, such as `yarn global add`.
- * @hime5 fu4.adhoc-packages.wrappers
- */
+/** @hime5 fu4.adhoc-packages.wrappers Subcommands of each package manager that wrap another subcommand, such as `yarn global add`. */
 const WRAPPERS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["yarn", new Set(["global"])],
   ["pnpm", new Set(["recursive", "multi", "m"])],
 ]);
 
-/**
- * Spellings npm accepts for its install command, including its typo aliases.
- * @hime5 fu4.adhoc-packages.npm-installs
- */
+/** @hime5 fu4.adhoc-packages.npm-installs Spellings npm accepts for its install command, including its typo aliases. */
 const NPM_INSTALLS = new Set([
   "install",
   "i",
@@ -63,17 +49,14 @@ const NPM_INSTALLS = new Set([
   "add",
 ]);
 
-/** Tells whether a value appears in a package manager's entry of a lookup table. */
 const listed =
   (table: ReadonlyMap<string, ReadonlySet<string>>, name: string) =>
   (value: string): boolean =>
     Option.exists(Option.fromNullishOr(table.get(name)), (values) => values.has(value));
 
-/** Tells whether an option consumes the following argument as its value. */
 const skipsValue = (name: string, option: string): boolean =>
   !Str.includes("=")(option) && listed(VALUE_OPTIONS, name)(option);
 
-/** Finds the first operand of a command line, stepping over options and their values. */
 const subcommand =
   (name: string) =>
   (args: readonly string[]): Option.Option<Taken> =>
@@ -90,7 +73,6 @@ const subcommand =
       return Option.flatMap(next(rest), (skipped) => subcommand(name)(skipped.rest));
     });
 
-/** Finds the effective subcommand behind yarn workspace scopes and wrapper subcommands. */
 const scopedSubcommand =
   (name: string) =>
   (args: readonly string[]): Option.Option<Taken> =>
@@ -104,7 +86,6 @@ const scopedSubcommand =
       return Option.some(first);
     });
 
-/** Recognizes a yarn or pnpm invocation that adds at least one named package. */
 const addsPackage =
   (name: string): Installer =>
   (args) =>
@@ -113,17 +94,13 @@ const addsPackage =
       ({ value, rest }) => value === "add" && pipe(rest, Arr.some(isOperand)),
     );
 
-/** Recognizes an npm invocation that installs at least one named package. */
 const npm: Installer = (args) =>
   Option.exists(
     take(isOperand)(args),
     ({ value, rest }) => NPM_INSTALLS.has(value) && pipe(rest, Arr.some(isOperand)),
   );
 
-/**
- * Package manager commands mapped to the test that recognizes an ad hoc install with them.
- * @hime5 fu4.adhoc-packages.installers
- */
+/** @hime5 fu4.adhoc-packages.installers Package manager commands mapped to the test that recognizes an ad hoc install with them. */
 const INSTALLERS: ReadonlyMap<string, Installer> = new Map([
   ["gem", reaches(is("install", "i"), isOperand)],
   ["bundle", reaches(is("add"), isOperand)],
@@ -132,18 +109,15 @@ const INSTALLERS: ReadonlyMap<string, Installer> = new Map([
   ["pnpm", addsPackage("pnpm")],
 ]);
 
-/** Tells whether a command installs a package directly rather than from a lockfile. */
 export const isAdhocInstall =
   (name: string) =>
   (args: readonly string[]): boolean =>
     Option.exists(Option.fromNullishOr(INSTALLERS.get(name)), (installer) => installer(args));
 
-/** Finds the commands of a run script that install packages ad hoc. */
 export const installCommands = matchingCommands((command) =>
   isAdhocInstall(command.name)(command.args),
 );
 
-/** Low-severity findings at each ad hoc install command in a run step. */
 const check = (step: StepView, context: AuditContext): Drafts => {
   const { body } = step;
   if (body.type !== "run") {
@@ -171,9 +145,5 @@ const check = (step: StepView, context: AuditContext): Drafts => {
   );
 };
 
-/**
- * Audit that flags run steps installing packages without a lockfile, which leaves their versions
- * unpinned.
- * @hime5 fu4.adhoc-packages.audit
- */
+/** @hime5 fu4.adhoc-packages.audit Audit that flags run steps installing packages without a lockfile, which leaves their versions unpinned. */
 export const adhocPackages: Audit = { ...meta, step: check, compositeStep: check };

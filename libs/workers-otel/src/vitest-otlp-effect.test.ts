@@ -5,31 +5,19 @@ import { expect, test } from "vite-plus/test";
 
 import { waitForLogs, waitForMetrics, waitForSpans } from "./vitest-otlp.ts";
 
-/**
- * Effect OTLP exporters configured from the environment, sending JSON over fetch.
- * @hime5 workers-otel.test.vitest-otlp-effect.telemetry
- */
+/** @hime5 workers-otel.test.vitest-otlp-effect.telemetry Effect OTLP exporters configured from the environment, sending JSON over fetch. */
 const telemetry = Otlp.layerFromConfig({ resource: { serviceName: "effect-test" } }).pipe(
   Layer.provide(OtlpSerialization.layerJson),
   Layer.provide(FetchHttpClient.layer),
 );
 
-/**
- * Amount the order counter grows by for each placed order.
- * @hime5 workers-otel.test.vitest-otlp-effect.one-order
- */
+/** @hime5 workers-otel.test.vitest-otlp-effect.one-order Amount the order counter grows by for each placed order. */
 const ONE_ORDER = 1;
 
-/**
- * Counter metric of placed orders that the test expects to see exported.
- * @hime5 workers-otel.test.vitest-otlp-effect.orders
- */
+/** @hime5 workers-otel.test.vitest-otlp-effect.orders Counter metric of placed orders that the test expects to see exported. */
 const orders = Metric.counter("effect_orders");
 
-/**
- * Sample traced work that logs, counts an order and opens a span with an order id.
- * @hime5 workers-otel.test.vitest-otlp-effect.place-order
- */
+/** @hime5 workers-otel.test.vitest-otlp-effect.place-order Sample traced work that logs, counts an order and opens a span with an order id. */
 const placeOrder = Effect.gen(function* placeOrder() {
   yield* Effect.logInfo("order placed");
   yield* Metric.update(orders, ONE_ORDER);

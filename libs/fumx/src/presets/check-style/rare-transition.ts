@@ -10,62 +10,31 @@ import type { Context, StyleTable } from "#/presets/style-table.ts";
 import { reporterOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/**
- * Fraction of a context's continuations below which a chord change counts as rare when the rule has
- * no share option.
- * @hime5 fumx.rare-transition.default-share
- */
+/** @hime5 fumx.rare-transition.default-share Fraction of a context's continuations below which a chord change counts as rare when the rule has no share option. */
 const DEFAULT_SHARE = 0.03;
 
-/**
- * Fewest times a preceding progression must appear in the style table before it is trusted to judge
- * what follows, when no seen option is given.
- * @hime5 fumx.rare-transition.default-seen
- */
+/** @hime5 fumx.rare-transition.default-seen Fewest times a preceding progression must appear in the style table before it is trusted to judge what follows, when no seen option is given. */
 const DEFAULT_SEEN = 8;
 
-/**
- * Multiplier turning a ratio into the whole percentage shown in findings.
- * @hime5 fumx.rare-transition.percent
- */
+/** @hime5 fumx.rare-transition.percent Multiplier turning a ratio into the whole percentage shown in findings. */
 const PERCENT = 100;
 
-/**
- * How many of the style's most common next chords a finding lists as alternatives.
- * @hime5 fumx.rare-transition.suggestions
- */
+/** @hime5 fumx.rare-transition.suggestions How many of the style's most common next chords a finding lists as alternatives. */
 const SUGGESTIONS = 3;
 
-/**
- * Steps skipped at the start of a progression, since the opening chord has nothing before it to
- * judge against.
- * @hime5 fumx.rare-transition.first
- */
+/** @hime5 fumx.rare-transition.first Steps skipped at the start of a progression, since the opening chord has nothing before it to judge against. */
 const FIRST = 1;
 
-/**
- * Count used for a chord the style table never saw after the context.
- * @hime5 fumx.rare-transition.never
- */
+/** @hime5 fumx.rare-transition.never Count used for a chord the style table never saw after the context. */
 const NEVER = 0;
 
-/** Reads the rarity threshold from the rule options, falling back to the default share. */
 const minShare = numberOption({ key: "share", fallback: DEFAULT_SHARE });
 
-/**
- * Reads from the rule options how often a context must have been seen before it is used, falling
- * back to the default.
- */
 const minSeen = numberOption({ key: "seen", fallback: DEFAULT_SEEN });
 
-/** Formats how often a continuation occurs within a context as a rounded percentage. */
 const percentOf = (count: number, total: number): string =>
   `${String(Math.round((count / total) * PERCENT))}%`;
 
-/**
- * Lists the chords the style most often plays next in a context, with their percentages, for the
- * finding's detail.
- */
 const suggestionsOf = (context: Context): string =>
   pipe(
     Rec.toEntries(context.next),
@@ -75,16 +44,11 @@ const suggestionsOf = (context: Context): string =>
     Arr.join(", "),
   );
 
-/** Thresholds deciding when a chord change is reported as unusual for the style. */
 interface Limits {
   readonly share: number;
   readonly seen: number;
 }
 
-/**
- * Reports the chord at one position when the style table rarely follows the longest known preceding
- * context with it.
- */
 const checkStep =
   (report: Reporter, table: StyleTable, { share, seen }: Limits) =>
   (steps: readonly Step[], index: number): void => {
@@ -104,10 +68,6 @@ const checkStep =
     }
   };
 
-/**
- * Builds a song rule that flags chord changes a given musical style seldom makes, suggesting what
- * it usually plays instead.
- */
 export const rareTransitionOf = (table: StyleTable): Rule =>
   defineRule({
     meta: { description: `Chord changes follow what ${table.name} usually does next` },

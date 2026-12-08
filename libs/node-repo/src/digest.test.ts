@@ -3,10 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { sha256Of } from "./digest.ts";
 
-/**
- * Turns test strings into bytes for hashing.
- * @hime5 node-repo.test.digest.encoder
- */
+/** @hime5 node-repo.test.digest.encoder Turns test strings into bytes for hashing. */
 const encoder = new TextEncoder();
 
 test("hashing the empty input gives the well-known empty digest", () =>

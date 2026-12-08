@@ -19,17 +19,12 @@ import { fits, scalar, typeName, typeOfValue } from "./types.ts";
 import { literalValue } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/**
- * Divisor that turns a percent argument into a fraction of one.
- * @hime5 fumx.plugins.hundred
- */
+/** @hime5 fumx.plugins.hundred Divisor that turns a percent argument into a fraction of one. */
 const HUNDRED = 100;
 
-/** Rewrites a path relative to one document so it is relative to another document instead. */
 export const pathFrom: From<URI, From<URI, From<string, string>>> = (home) => (module) => (path) =>
   UriUtils.relative(UriUtils.dirname(home), UriUtils.resolvePath(UriUtils.dirname(module), path));
 
-/** Resolves where a plugin's module lives as seen from the song that uses it. */
 const moduleFor: From<PluginUseNode, From<PluginNode, string>> = (use) => (plugin) => {
   const home = AstUtils.getDocument(use).uri;
   const there = AstUtils.getDocument(plugin).uri;
@@ -39,15 +34,11 @@ const moduleFor: From<PluginUseNode, From<PluginNode, string>> = (use) => (plugi
   return pathFrom(home)(there)(plugin.module);
 };
 
-/** Turns an amount into a plugin value of a kind that keeps its number unchanged. */
 const plain =
   (kind: "number" | "decibels" | "hertz" | "milliseconds" | "semitones") =>
   (amount: { readonly value: number }): Option.Option<PluginValue> =>
     Option.some({ kind, value: amount.value });
 
-/**
- * Converts a literal into the value passed to a plugin, or nothing for kinds plugins cannot take.
- */
 const pluginValueOf: From<Value, Option.Option<PluginValue>> = (value) =>
   Match.value(value).pipe(
     Match.discriminators("kind")({
@@ -67,7 +58,6 @@ const pluginValueOf: From<Value, Option.Option<PluginValue>> = (value) =>
     Match.orElse(() => Option.none<PluginValue>()),
   );
 
-/** Converts a literal for a plugin parameter, reporting a value whose type does not fit. */
 const typedValueOf: From<readonly [PluginParam, Literal], Compiled<Option.Option<PluginValue>>> = ([
   param,
   literal,
@@ -99,7 +89,6 @@ const typedValueOf: From<readonly [PluginParam, Literal], Compiled<Option.Option
   };
 };
 
-/** Compiles a plugin parameter with its type and checked default. */
 const paramOf: From<PluginParam, Compiled<Plugin["params"][number]>> = (param) => {
   const fallback = pipe(
     Option.fromNullishOr(param.default),
@@ -118,7 +107,6 @@ const paramOf: From<PluginParam, Compiled<Plugin["params"][number]>> = (param) =
   };
 };
 
-/** Compiles a plugin declaration with its parameters and their problems. */
 const pluginOf: From<PluginNode, Compiled<Plugin>> = (node) => {
   const params = pipe(
     node.params,
@@ -140,10 +128,8 @@ const pluginOf: From<PluginNode, Compiled<Plugin>> = (node) => {
   };
 };
 
-/** One named value passed to a plugin. */
 type Argument = PluginUse["arguments"][number];
 
-/** Finds the value given for a parameter or its default, reporting a missing or mistyped one. */
 const argumentOf: From<PluginUseNode, From<PluginParam, Compiled<Option.Option<Argument>>>> =
   (use) => (param) =>
     pipe(
@@ -179,7 +165,6 @@ const argumentOf: From<PluginUseNode, From<PluginParam, Compiled<Option.Option<A
       }),
     );
 
-/** Reports arguments a plugin does not declare or that are given twice. */
 const strayProblemsOf: From<
   readonly [PluginNode, readonly PluginArgument[]],
   readonly Problem[]
@@ -202,7 +187,6 @@ const strayProblemsOf: From<
     ),
   );
 
-/** Converts the given arguments to plugin values without checking them against parameters. */
 export const argumentsOf: From<readonly PluginArgument[], PluginUse["arguments"]> = (given) =>
   pipe(
     given,
@@ -216,7 +200,6 @@ export const argumentsOf: From<readonly PluginArgument[], PluginUse["arguments"]
     ),
   );
 
-/** Compiles a use of a plugin with its module, checked arguments and problems. */
 export const pluginUseOf: From<PluginUseNode, Compiled<PluginUse>> = (use) =>
   pipe(
     Option.fromNullishOr(use.plugin.ref),
@@ -252,13 +235,11 @@ export const pluginUseOf: From<PluginUseNode, Compiled<PluginUse>> = (use) =>
     }),
   );
 
-/** Finds every plugin use anywhere inside a declaration. */
 const usesIn: From<Declaration, readonly PluginUseNode[]> = (declaration) =>
   AstUtils.streamAst(declaration)
     .filter((node) => isPluginUse(node))
     .toArray();
 
-/** Compiles all plugin declarations and checks every plugin use in the song. */
 export const pluginsOf: From<readonly Declaration[], Compiled<readonly Plugin[]>> = (
   declarations,
 ) => {

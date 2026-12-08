@@ -29,49 +29,29 @@ import { makeActivity, remember, tracked, untilIdle } from "./activity.ts";
 import type { Activity } from "./activity.ts";
 import { acquireLock } from "./lock.ts";
 
-/**
- * Seconds a starting server waits for another process to release the socket lock.
- * @hime5 node-repo.serve.lock-timeout-seconds
- */
+/** @hime5 node-repo.serve.lock-timeout-seconds Seconds a starting server waits for another process to release the socket lock. */
 const LOCK_TIMEOUT_SECONDS = 10;
 
-/**
- * How long a starting server waits for the socket lock before giving up.
- * @hime5 node-repo.serve.lock-timeout
- */
+/** @hime5 node-repo.serve.lock-timeout How long a starting server waits for the socket lock before giving up. */
 const LOCK_TIMEOUT = Duration.seconds(LOCK_TIMEOUT_SECONDS);
 
-/**
- * Permissions of the socket directory, so only the owner can reach the model server.
- * @hime5 node-repo.serve.private-directory
- */
+/** @hime5 node-repo.serve.private-directory Permissions of the socket directory, so only the owner can reach the model server. */
 const PRIVATE_DIRECTORY = 0o700;
 
-/**
- * Permit count that lets only one model operation use the engine at a time.
- * @hime5 node-repo.serve.single
- */
+/** @hime5 node-repo.serve.single Permit count that lets only one model operation use the engine at a time. */
 const SINGLE = 1;
 
-/**
- * Where the model server listens and how long it may stay idle before exiting.
- * @internal
- */
+/** @internal */
 export interface ServeOptions {
   readonly location: Location;
   readonly idle: Duration.Duration;
 }
 
-/** Reports the server's process id and the models it has loaded. */
 const statusOf = (activity: Activity): Effect.Effect<Status> =>
   Ref.get(activity.models).pipe(
     Effect.map((models) => ({ pid: globalThis.process.pid, models: [...models] })),
   );
 
-/**
- * Builds the RPC handlers that load, warm and embed with the engine one request at a time while
- * tracking activity.
- */
 const makeHandlers = Effect.fnUntraced(function* makeHandlers(activity: Activity) {
   const engine = yield* Engine;
   const serial = yield* Semaphore.make(SINGLE);
@@ -97,7 +77,6 @@ const makeHandlers = Effect.fnUntraced(function* makeHandlers(activity: Activity
   });
 });
 
-/** Layer that answers the model RPCs as newline-delimited JSON over a Unix socket. */
 const serverLayer = (
   socket: string,
   activity: Activity,
@@ -111,10 +90,6 @@ const serverLayer = (
   );
 };
 
-/**
- * Takes the socket lock and starts the server unless another live server already answers on the
- * socket.
- */
 const listen = Effect.fnUntraced(function* listen(
   location: Location,
   activity: Activity,
@@ -131,11 +106,7 @@ const listen = Effect.fnUntraced(function* listen(
   return true;
 }, Effect.scoped);
 
-/**
- * Runs the model server until it has been idle long enough, telling whether this process was the
- * one that started it.
- * @internal
- */
+/** @internal */
 export const serve = Effect.fnUntraced(function* serve({ location, idle }: ServeOptions) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

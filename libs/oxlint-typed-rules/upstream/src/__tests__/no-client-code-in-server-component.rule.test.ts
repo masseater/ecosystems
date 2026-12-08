@@ -13,7 +13,7 @@ RuleTester.it = ((name, fn) =>
 RuleTester.itOnly = vitest.it.only
 RuleTester.describe = vitest.describe
 
-/** @hime5 oxlint-typed-rules.test.no-client-code-in-server-component-rule.rule-tester */
+/** @hime5 oxlint-typed-rules.test.no-client-code-in-server-component-rule.rule-tester The rule tester the upstream test of the client code in server component rule runs with. */
 const ruleTester = new RuleTester({
   languageOptions: {
     parserOptions: {

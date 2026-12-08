@@ -5,19 +5,12 @@ import { MARK_LANE, PLAY_LANE } from "#/select-range/lanes.ts";
 import type { Span, Tone } from "#/select-range/range.ts";
 import { SpanRect } from "#/select-range/span-rect.tsx";
 
-/** Vertical position and height of a strip on the timeline. */
 type Lane = Readonly<{ y: string; height: string }>;
 
-/**
- * Dashed outline that sets guessed spans apart from confirmed ones.
- * @hime5 desktop-shell.spans-layer.guess-style
- */
+/** @hime5 desktop-shell.spans-layer.guess-style Dashed outline that sets guessed spans apart from confirmed ones. */
 const GUESS = "fill-none [stroke-dasharray:4_3] stroke-[1.5]";
 
-/**
- * Lane and styling for each tone of span on the timeline.
- * @hime5 desktop-shell.spans-layer.tone-look
- */
+/** @hime5 desktop-shell.spans-layer.tone-look Lane and styling for each tone of span on the timeline. */
 const LOOK: Readonly<Record<Tone, Readonly<{ lane: Lane; className: string }>>> = {
   plain: { lane: MARK_LANE, className: "fill-foreground/70" },
   warn: { lane: MARK_LANE, className: "fill-destructive/70" },
@@ -26,7 +19,6 @@ const LOOK: Readonly<Record<Tone, Readonly<{ lane: Lane; className: string }>>> 
   "guess-warn": { lane: PLAY_LANE, className: `${GUESS} stroke-destructive` },
 };
 
-/** Draws every span on the timeline in the lane and style of its tone. */
 export const SpansLayer = ({
   spans,
   duration,

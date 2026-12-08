@@ -19,41 +19,25 @@ import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
-/**
- * Node platform runtime the command tests run their effects in, disposed after the tests.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.services
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.services Node platform runtime the command tests run their effects in, disposed after the tests. */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/**
- * Status the test site answers for a path it has no page for.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.http-not-found
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.http-not-found Status the test site answers for a path it has no page for. */
 const HTTP_NOT_FOUND = 404;
 
-/**
- * Exit code the command returns when a measurement fails its gate.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.refused-exit-code
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.refused-exit-code Exit code the command returns when a measurement fails its gate. */
 const REFUSED_EXIT_CODE = 1;
 
-/**
- * Exit code expected for each OpenTelemetry span status the command reports.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.exit-codes
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.exit-codes Exit code expected for each OpenTelemetry span status the command reports. */
 const EXIT_CODES: Readonly<Record<string, number>> = {
   STATUS_CODE_UNSET: 0,
   STATUS_CODE_OK: 0,
   STATUS_CODE_ERROR: 1,
 };
 
-/**
- * HTML of the test site by path: a home page with a visible link, a folded link and a hidden link,
- * and the page the visible link leads to.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.pages
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.pages HTML of the test site by path: a home page with a visible link, a folded link and a hidden link, and the page the visible link leads to. */
 const PAGES: Readonly<Record<string, string>> = {
   "/": pipe(
     [
@@ -68,11 +52,7 @@ const PAGES: Readonly<Record<string, string>> = {
   "/next": '<!doctype html><html lang="en"><title>next</title><h1>Next</h1></html>',
 };
 
-/**
- * Request handler of the test site that answers each known path with its HTML and anything else
- * with a not found status.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.page
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.page Request handler of the test site that answers each known path with its HTML and anything else with a not found status. */
 const page = HttpServerRequest.HttpServerRequest.pipe(
   Effect.map((request) =>
     Option.match(Option.fromNullishOr(PAGES[request.url]), {
@@ -82,10 +62,7 @@ const page = HttpServerRequest.HttpServerRequest.pipe(
   ),
 );
 
-/**
- * Starts the test site on a local server and yields the origin it listens on.
- * @hime5 web-vitals-flow.test.web-vitals-flow-command.serve-site
- */
+/** @hime5 web-vitals-flow.test.web-vitals-flow-command.serve-site Starts the test site on a local server and yields the origin it listens on. */
 const serveSite = Layer.build(layerTest).pipe(
   Effect.orDie,
   Effect.map(Context.get(HttpServer.HttpServer)),
@@ -93,10 +70,6 @@ const serveSite = Layer.build(layerTest).pipe(
   Effect.map((server) => HttpServer.formatAddress(server.address)),
 );
 
-/**
- * Runs the web-vitals-flow command against an origin in a child process and collects its output and
- * exit code.
- */
 const measure = (
   origin: string,
   reportDirectory: string,
@@ -133,10 +106,6 @@ const measure = (
     );
   }).pipe(Effect.scoped);
 
-/**
- * Checks that the output lists the folded and hidden links as not measured and measures the visible
- * link.
- */
 const expectSkippedLinksListed = (output: string, origin: string): void => {
   expect(output).toContain(
     pipe(
@@ -151,7 +120,6 @@ const expectSkippedLinksListed = (output: string, origin: string): void => {
   expect(output).toContain(`\n${origin}/ -> ${origin}/next\n`);
 };
 
-/** Checks that the run wrote the HTML and JSON reports of the first flow. */
 const expectReportsWritten = (
   reportDirectory: string,
 ): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem> =>
@@ -162,7 +130,6 @@ const expectReportsWritten = (
     expect(files).toStrictEqual(expect.arrayContaining(["flow-1.html", "flow-1.json"]));
   });
 
-/** Checks that the run exported the spans of each measuring step. */
 const expectSpansTraced = (spans: readonly ReceivedSpan[], origin: string): void => {
   expect(
     pipe(

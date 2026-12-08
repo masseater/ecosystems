@@ -3,10 +3,7 @@ import { Effect, Schema } from "effect";
 
 import { rust, rustWith } from "./effect2rs.test.support.ts";
 
-/**
- * Lower bound on an integer, checking that a non-negative int becomes an unsigned Rust integer.
- * @hime5 node-repo.test.effect2rs.minimum
- */
+/** @hime5 node-repo.test.effect2rs.minimum Lower bound on an integer, checking that a non-negative int becomes an unsigned Rust integer. */
 const MINIMUM = 0;
 
 it.effect("a struct renames camelCase keys and keeps keyword fields valid", () =>

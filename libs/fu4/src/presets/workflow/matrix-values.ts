@@ -16,9 +16,6 @@ import { parseExpression } from "./scalar.ts";
 import { checkSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
-/**
- * Parses one include or exclude element, either an expression or a mapping of matrix assignments.
- */
 const combination =
   (sink: Sink, section: string) =>
   (child: YamlNode): Option.Option<MatrixCombination> => {
@@ -40,7 +37,6 @@ const combination =
     return Option.some({ assigns });
   };
 
-/** Parses an include or exclude section, either one expression or a list of combinations. */
 export const combinations =
   (sink: Sink) =>
   (section: string, entry: Entry): Option.Option<MatrixCombinations> => {
@@ -62,7 +58,6 @@ export const combinations =
     });
   };
 
-/** Parses one matrix variable, either an expression or its list of values. */
 export const row =
   (sink: Sink) =>
   (entry: Entry): Option.Option<MatrixRow> => {

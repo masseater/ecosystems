@@ -4,20 +4,14 @@ import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { definitionAt, definitionsIn } from "./definitions.ts";
 
-/**
- * The compiler that parses the cases.
- * @hime5 doc-migrate.test.api
- */
+/** @hime5 doc-migrate.test.api The compiler that parses the cases. */
 const api = new API({});
 
 afterAll(() => {
   api.close();
 });
 
-/**
- * A module with a documented constant, a function with a nested function, and an interface.
- * @hime5 doc-migrate.test.source
- */
+/** @hime5 doc-migrate.test.source A module with a documented constant, a function with a nested function, and an interface. */
 const SOURCE = Arr.join(
   [
     "/** The answer. */",
@@ -38,10 +32,7 @@ const SOURCE = Arr.join(
   "\n",
 );
 
-/**
- * The lines of the cases: where each definition starts, a line inside ask, and the empty line between.
- * @hime5 doc-migrate.test.lines
- */
+/** @hime5 doc-migrate.test.lines The lines of the cases: where each definition starts, a line inside ask, and the empty line between. */
 const LINES = {
   answerDoc: 1,
   answer: 2,

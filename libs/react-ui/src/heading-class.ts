@@ -1,6 +1,5 @@
 import { cva } from "class-variance-authority";
 
-/** Class names of a section heading in the marked or ruled style. */
 export const headingVariants = cva("", {
   variants: {
     variant: {
@@ -10,7 +9,6 @@ export const headingVariants = cva("", {
   },
 });
 
-/** Class names of the count after a heading, a pill when marked and muted text when ruled. */
 export const headingCountVariants = cva("font-sans", {
   variants: {
     variant: {
@@ -20,11 +18,7 @@ export const headingCountVariants = cva("font-sans", {
   },
 });
 
-/**
- * Classes of the rounded bar drawn before a marked heading.
- * @hime5 react-ui.heading-class.mark
- */
+/** @hime5 react-ui.heading-class.mark Classes of the rounded bar drawn before a marked heading. */
 export const HEADING_MARK_CLASS = "bg-primary h-6 w-1.5 rounded-full";
 
-/** Styles a section heading can take. */
 export type HeadingVariant = "marked" | "ruled";

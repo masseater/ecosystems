@@ -8,63 +8,37 @@ import type { InlineEdge } from "#/scroll-chip-row/inline-edge.ts";
 
 import { ChipRowArrow } from "./chip-row-arrow.tsx";
 
-/**
- * Selector for the selected chip, marked by aria-current or a pressed toggle.
- * @hime5 react-ui.scroll-chip-row.current-selector
- */
+/** @hime5 react-ui.scroll-chip-row.current-selector Selector for the selected chip, marked by aria-current or a pressed toggle. */
 const CURRENT = '[aria-current]:not([aria-current="false"]), [aria-pressed="true"]';
 
-/**
- * Mutation observer options that watch for chips being added or changing their selected state.
- * @hime5 react-ui.scroll-chip-row.observed
- */
+/** @hime5 react-ui.scroll-chip-row.observed Mutation observer options that watch for chips being added or changing their selected state. */
 const OBSERVED = {
   subtree: true,
   childList: true,
   attributeFilter: ["aria-current", "aria-pressed"],
 };
 
-/**
- * Selector for the row wrapper an arrow button belongs to.
- * @hime5 react-ui.scroll-chip-row.row-selector
- */
+/** @hime5 react-ui.scroll-chip-row.row-selector Selector for the row wrapper an arrow button belongs to. */
 const ROW = '[data-slot="skerm-row"]';
 
-/**
- * Selector for the scrolling list inside a row.
- * @hime5 react-ui.scroll-chip-row.scroller-selector
- */
+/** @hime5 react-ui.scroll-chip-row.scroller-selector Selector for the scrolling list inside a row. */
 const SCROLLER = '[data-slot="skerm-scroller"]';
 
-/**
- * Unit suffix stripped from the computed scroll padding to read it as a number.
- * @hime5 react-ui.scroll-chip-row.pixels
- */
+/** @hime5 react-ui.scroll-chip-row.pixels Unit suffix stripped from the computed scroll padding to read it as a number. */
 const PIXELS = "px";
 
-/**
- * Sign of a scroll toward the inline start.
- * @hime5 react-ui.scroll-chip-row.backward
- */
+/** @hime5 react-ui.scroll-chip-row.backward Sign of a scroll toward the inline start. */
 const BACKWARD = -1;
 
-/**
- * Sign of a scroll toward the inline end.
- * @hime5 react-ui.scroll-chip-row.forward
- */
+/** @hime5 react-ui.scroll-chip-row.forward Sign of a scroll toward the inline end. */
 const FORWARD = 1;
 
-/**
- * Scroll sign for each arrow side.
- * @hime5 react-ui.scroll-chip-row.directions
- */
+/** @hime5 react-ui.scroll-chip-row.directions Scroll sign for each arrow side. */
 const DIRECTIONS = { start: BACKWARD, end: FORWARD } as const;
 
-/** Reads the scroll padding of the list, which is the width of its faded edge. */
 const marginOf = (scroller: HTMLElement): number =>
   pipe(getComputedStyle(scroller).scrollPaddingInlineStart, Str.replace(PIXELS, ""), Number);
 
-/** Scrolls the list so a chip is out of the faded edge, centering it when needed. */
 const revealChip = (scroller: HTMLElement, chip: HTMLElement): void => {
   scroller.scrollTo({
     left: revealOffset({
@@ -77,10 +51,6 @@ const revealChip = (scroller: HTMLElement, chip: HTMLElement): void => {
   });
 };
 
-/**
- * Finds the chip that became selected in a mutation, or the currently selected chip when the
- * mutation did not select one.
- */
 const activatedBy = (scroller: HTMLElement, record: MutationRecord): Element | null => {
   if (
     record.type === "attributes" &&
@@ -92,17 +62,12 @@ const activatedBy = (scroller: HTMLElement, record: MutationRecord): Element | n
   return scroller.querySelector(CURRENT);
 };
 
-/** Scrolls to the selected chip when one exists. */
 const revealCurrent = (scroller: HTMLElement, chip: Element | null): void => {
   if (chip instanceof HTMLElement) {
     revealChip(scroller, chip);
   }
 };
 
-/**
- * Horizontally scrolling navigation row of filter chips with arrow buttons that keeps the selected
- * chip in view.
- */
 export const ScrollChipRow = ({
   label,
   children,

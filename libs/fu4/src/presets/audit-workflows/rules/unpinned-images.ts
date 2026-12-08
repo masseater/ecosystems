@@ -19,16 +19,9 @@ import { jobLocation, matrixOf } from "#/presets/audit-workflows/workflow.ts";
 import { candidatesOf } from "./unpinned-images-candidates.ts";
 import type { ImageAt } from "./unpinned-images-candidates.ts";
 
-/**
- * Identifier and summary of the audit for container images referenced without a digest.
- * @hime5 fu4.unpinned-images.meta
- */
+/** @hime5 fu4.unpinned-images.meta Identifier and summary of the audit for container images referenced without a digest. */
 const meta = { ident: "unpinned-images", desc: "unpinned image references" } as const;
 
-/**
- * Turns image references into findings with the confidence and persona their pinning deserves,
- * expanding matrix values.
- */
 const classify = (images: readonly ImageAt[], matrix: Option.Option<MatrixView>): Drafts =>
   pipe(
     images,
@@ -46,11 +39,7 @@ const classify = (images: readonly ImageAt[], matrix: Option.Option<MatrixView>)
     ),
   );
 
-/**
- * Audit that flags job containers, services, docker steps and docker actions whose image is not
- * pinned by digest.
- * @hime5 fu4.unpinned-images.audit
- */
+/** @hime5 fu4.unpinned-images.audit Audit that flags job containers, services, docker steps and docker actions whose image is not pinned by digest. */
 export const unpinnedImages: Audit = {
   ...meta,
   dockerAction: (action) => {

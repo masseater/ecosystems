@@ -2,10 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { pathMatch, validatePath, validateRef } from "./index.ts";
 
-/**
- * Column of the space in an invalid ref pattern, where the error must point.
- * @hime5 fu4.test.glob.space-column
- */
+/** @hime5 fu4.test.glob.space-column Column of the space in an invalid ref pattern, where the error must point. */
 const SPACE_COLUMN = 4;
 
 test("reports ref errors with columns", () => {
