@@ -11,7 +11,7 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@anthropic-ai/claude-agent-sdk": 0.3.335
+  "@anthropic-ai/claude-agent-sdk": 0.3.337
   "@pnpm/deps.path": 1101.0.11
   "@pnpm/lockfile.fs": 1100.2.20
   "@pnpm/logger": 1100.0.0
@@ -25,13 +25,13 @@ catalog:
   "@opentelemetry/sdk-logs": 3.1.2
   "@opentelemetry/exporter-logs-otlp-http": 0.302.0
   "@vitejs/plugin-react": 6.3.1
-  lucide-react: 1.86.0
+  lucide-react: 1.87.0
   niconico-embed-player: 0.1.2
   "@types/youtube": 0.3.0
   "@tailwindcss/vite": 4.3.5
   "@tauri-apps/api": 2.13.0
   "@opentelemetry/exporter-trace-otlp-http": 0.302.0
-  "@effect/sql-sqlite-node": 4.2.0
+  "@effect/sql-sqlite-node": 4.2.1
   srvx: 1.0.8
   "@vitest/browser-playwright": 5.1.2
   playwright: 1.65.2
@@ -52,13 +52,13 @@ catalog:
   textlint-rule-preset-ja-technical-writing: 12.1.0
   "@textlint/ast-node-types": 16.1.4
   "@textlint/types": 16.1.4
-  "@bufbuild/buf": 1.75.0
+  "@bufbuild/buf": 1.76.0
   "@bufbuild/protobuf": 2.17.0
   "@opentelemetry/api": 1.10.0
   "@opentelemetry/sdk-node": 0.302.0
   miniflare: 4.20260730.0
   tonal: 6.19.1
-  "@material-symbols/svg-400": 0.49.0
+  "@material-symbols/svg-400": 0.50.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   midi-file: 1.2.4
   langium: 4.4.2
@@ -67,10 +67,10 @@ catalog:
   "@r_masseater/oxlint-typed-rules": 0.7.11
   "@r_masseater/vite-plus-adopt": 0.37.4
   oxlint-plugin-eslint: 1.96.0
-  "@cloudflare/workers-types": 5.20261201.1
-  "@effect/platform-node": 4.2.0
-  "@effect/platform-node-shared": 4.2.0
-  "@effect/vitest": 4.2.0
+  "@cloudflare/workers-types": 5.20261203.1
+  "@effect/platform-node": 4.2.1
+  "@effect/platform-node-shared": 4.2.1
+  "@effect/vitest": 4.2.1
   "@shadcn/lint": 0.2.5
   "@types/node": 26.6.11
   eslint-plugin-react-hooks: 7.1.1
@@ -78,7 +78,7 @@ catalog:
   eslint-plugin-baseline-js: 0.7.7
   "@html-eslint/eslint-plugin-react": 0.69.0
   "@commitlint/config-conventional": 21.3.0
-  "@tanstack/intent": 0.5.6
+  "@tanstack/intent": 0.5.7
   "@types/hast": 3.0.5
   remark-gfm: 4.0.1
   rolldown: 1.4.0
@@ -149,8 +149,8 @@ catalog:
   hastscript: 9.0.3
   rehype-slug: 6.0.0
   remark-rehype: 11.1.2
-  "@effect/ai-openrouter": 4.2.0
-  "@jupyterlab/nbformat": 4.6.6
+  "@effect/ai-openrouter": 4.2.1
+  "@jupyterlab/nbformat": 4.6.7
   "@kenjiuno/msgreader": 1.29.0
   "@plussub/srt-vtt-parser": 2.0.5
   "@tesseract.js-data/eng": 1.0.0
@@ -185,11 +185,11 @@ catalogs:
     "@tanstack/react-start": 1.170.0
     alchemy: 2.0.0-beta.88
     elysia: 1.4.32
-    "@effect/atom-react": 4.2.0
-    radix-ui: 1.8.1
+    "@effect/atom-react": 4.2.1
+    radix-ui: 1.8.2
     tailwindcss: 4.3.5
     "@effect/tsgo": 0.76.0
-    effect: 4.2.0
+    effect: 4.2.1
     fallow: 3.54.0
     fallow-type-aware: 3.54.0
     tsrs: 7.1.0-beta.tsrs9
@@ -197,7 +197,7 @@ catalogs:
     vite-plus: 1.9.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
-  workerd: 1.20261201.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
+  workerd: 1.20261203.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
   "langium>vscode-languageserver": "catalog:" # exit: npm:langium allows vscode-languageserver@>=11
   "@remotion/eslint-plugin>@typescript-eslint/utils": "-" # exit: npm:@remotion/eslint-plugin allows @typescript-eslint/utils@>=8
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
@@ -281,7 +281,7 @@ patchedDependencies:
   "@tanstack/eslint-plugin-start@0.1.0": patches/@tanstack__eslint-plugin-start@0.1.0.patch # exit: npm:@tanstack/eslint-plugin-start@>0.1.0
   eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
   eslint-plugin-react-jsx@^5.30.1: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.8
-  "@tanstack/intent@0.5.6": patches/@tanstack__intent@0.5.6.patch # exit: npm:@tanstack/intent@>0.5.7
+  "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
   "fallow-type-aware@3.54.0": patches/fallow-type-aware@3.54.0.patch # exit: npm:fallow-type-aware@>3.54.0
 catalogPrune: true
 minimumReleaseAgeExcludePrune: true
