@@ -2,6 +2,7 @@ import { Array as Arr, Effect, Option, Order, pipe } from "effect";
 
 import { compositeSteps } from "#/presets/audit-workflows/action.ts";
 import type { Audit, AuditContext, Drafts, Produced } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Severity } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -65,7 +66,7 @@ const drafted =
           pipe(
             finding(meta),
             severity(severityOf(checkout.modern, true)),
-            confidence("low"),
+            confidence(SEVERITY.low),
             persona(checkout.persona),
             atPath(
               checkout.step.location,
@@ -86,7 +87,7 @@ const drafted =
             pipe(
               finding(meta),
               severity(severityOf(checkout.modern, false)),
-              confidence("high"),
+              confidence(SEVERITY.high),
               persona(checkout.persona),
               atPath(
                 checkout.step.location,

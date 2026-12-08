@@ -1,10 +1,10 @@
 import { Array as Arr, pipe } from "effect";
 
 /** Kind of linting a benchmarked tool does, used to compare tools that check the same things. */
-export type Family = "markdown" | "structure" | "workflows" | "secrets";
+export type Family = (typeof FAMILIES)[number];
 
 /** Repository whose files a benchmark run lints. */
-export type CorpusName = "masseater.dev" | "nodejs/node";
+export type CorpusName = (typeof CORPORA)[number];
 
 /**
  * Paths and settings a benchmark case needs at run time: the corpus checkout, installed binaries
@@ -61,10 +61,38 @@ export type Tool = Omit<Case, "family" | "corpus" | "files" | "caches"> &
   Partial<Pick<Case, "files" | "caches">>;
 
 /**
+ * Benchmark corpora keyed by themselves, so a case names the repository it reads rather than spelling it.
+ * @hime5 lint-bench.case.corpus-by-name
+ */
+export const CORPUS = { "masseater.dev": "masseater.dev", "nodejs/node": "nodejs/node" } as const;
+
+/**
  * Repositories every tool is benchmarked on, a small personal one and a large public one.
  * @hime5 lint-bench.case.corpora
  */
-const CORPORA: readonly CorpusName[] = ["masseater.dev", "nodejs/node"];
+const CORPORA = [CORPUS["masseater.dev"], CORPUS["nodejs/node"]] as const;
+
+/**
+ * Benchmark families keyed by themselves, so a case set names its family rather than spelling it.
+ * @hime5 lint-bench.case.family-by-name
+ */
+export const FAMILY = {
+  markdown: "markdown",
+  structure: "structure",
+  workflows: "workflows",
+  secrets: "secrets",
+} as const;
+
+/**
+ * Linter families in the order their sections appear in the benchmark report.
+ * @hime5 lint-bench.case.families
+ */
+export const FAMILIES = [
+  FAMILY.markdown,
+  FAMILY.structure,
+  FAMILY.workflows,
+  FAMILY.secrets,
+] as const;
 
 /**
  * Empty set of setup files for tools that need no configuration written before running.

@@ -3,6 +3,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { EnvValue, LoE } from "#/presets/audit-workflows/common-model.ts";
 import { csharpBool } from "#/presets/audit-workflows/env.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import {
   atPath,
@@ -33,9 +34,9 @@ const check = (env: LoE<ReadonlyMap<string, EnvValue>>, location: SymbolicLocati
     return [
       pipe(
         finding(meta),
-        confidence("low"),
-        severity("high"),
-        persona("auditor"),
+        confidence(SEVERITY.low),
+        severity(SEVERITY.high),
+        persona(PERSONA.auditor),
         atPath(
           location,
           primary,
@@ -56,8 +57,8 @@ const check = (env: LoE<ReadonlyMap<string, EnvValue>>, location: SymbolicLocati
   return [
     pipe(
       finding(meta),
-      confidence("high"),
-      severity("high"),
+      confidence(SEVERITY.high),
+      severity(SEVERITY.high),
       atPath(location, primary, withKeys("env"), annotated("insecure commands enabled here")),
     ),
   ];

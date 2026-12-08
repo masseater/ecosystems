@@ -28,7 +28,7 @@ const YES = "yes";
  * Lowest severity a severity rule reports when it sets no minimum, so mere notes pass silently.
  * @hime5 oxlint-plugin-decision.answer.default-minimum
  */
-const DEFAULT_MINIMUM: Severity = "warn";
+const DEFAULT_MINIMUM = "warn" satisfies Severity;
 
 /**
  * Labels and their meanings offered to the model when it rates how serious a problem is, listed

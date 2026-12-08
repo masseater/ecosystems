@@ -1,6 +1,7 @@
 import { Effect, Option, String as Str, pipe } from "effect";
 
 import type { Audit, AuditContext, Drafts, Produced } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Confidence, FindingDraft } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -51,8 +52,8 @@ const base =
   (level: Confidence, annotation: string): FindingDraft =>
     pipe(
       finding(meta),
-      severity("high"),
-      persona("regular"),
+      severity(SEVERITY.high),
+      persona(PERSONA.regular),
       confidence(level),
       at(target.grip),
       at(target.at(annotation)),
@@ -61,7 +62,7 @@ const base =
 /** Reports a lookalike at low confidence when no GitHub token can tell whether it exists. */
 const offline = (target: UsesTarget, found: Squat): Drafts => [
   pipe(
-    base(target)("low", found.annotation),
+    base(target)(SEVERITY.low, found.annotation),
     tip("run with a GitHub token to check whether this repository actually exists"),
   ),
 ];
@@ -74,9 +75,9 @@ const checked =
   (target: UsesTarget, found: Squat) =>
   (exists: boolean): Drafts => {
     if (exists) {
-      return [base(target)("high", `${found.annotation} and resolves to a live repository`)];
+      return [base(target)(SEVERITY.high, `${found.annotation} and resolves to a live repository`)];
     }
-    return [base(target)("low", `${found.annotation} (currently unregistered)`)];
+    return [base(target)(SEVERITY.low, `${found.annotation} (currently unregistered)`)];
   };
 
 /** Looks for a lookalike reference and asks GitHub whether it exists when possible. */
@@ -89,7 +90,7 @@ const check = (target: UsesTarget, context: AuditContext): Produced =>
         onSome: (client) =>
           client.exists(found.slug).pipe(
             Effect.map(checked(target, found)),
-            Effect.orElseSucceed((): Drafts => [base(target)("low", found.annotation)]),
+            Effect.orElseSucceed((): Drafts => [base(target)(SEVERITY.low, found.annotation)]),
           ),
       }),
   });

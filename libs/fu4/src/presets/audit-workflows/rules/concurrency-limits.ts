@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, persona, severity } from "#/presets/audit-workflows/finding.ts";
 import type { AuditMeta } from "#/presets/audit-workflows/finding.ts";
@@ -25,7 +26,13 @@ const meta: AuditMeta = {
 
 /** Builds a pedantic low severity finding at a location. */
 const base = (location: SymbolicLocation): FindingDraft =>
-  pipe(finding(meta), confidence("high"), severity("low"), persona("pedantic"), at(location));
+  pipe(
+    finding(meta),
+    confidence(SEVERITY.high),
+    severity(SEVERITY.low),
+    persona(PERSONA.pedantic),
+    at(location),
+  );
 
 /**
  * Reports a workflow without a concurrency setting, pointing at the jobs that set one without

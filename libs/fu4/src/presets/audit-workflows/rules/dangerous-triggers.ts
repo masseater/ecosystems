@@ -2,6 +2,7 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { fixed, usageOf } from "#/presets/audit-workflows/coordinate.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import type { Job, WorkflowInput } from "#/presets/audit-workflows/input-model.ts";
 import { annotated, hidden, primary, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -69,8 +70,8 @@ export const dangerousTriggers: Audit = {
           Arr.map((location) =>
             pipe(
               finding(meta),
-              confidence("medium"),
-              severity("high"),
+              confidence(SEVERITY.medium),
+              severity(SEVERITY.high),
               at(hidden(on)),
               atPath(location, primary, annotated(`${event} is almost always used insecurely`)),
             ),

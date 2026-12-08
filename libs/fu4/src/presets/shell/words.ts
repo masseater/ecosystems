@@ -2,6 +2,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { SyntaxNode } from "#/config/index.ts";
 
+import type { CodeName } from "./codes.ts";
 import { commandNameOf, effectiveWordOf } from "./command-name.ts";
 import { contextOf } from "./context.ts";
 import { report } from "./finding.ts";
@@ -163,11 +164,10 @@ const wordCode = (
 };
 
 /** Diagnostics an expansion can raise, by the context it appears in. */
-type ExpansionCode =
-  | "arithmeticDollar"
-  | "unquotedArray"
-  | "unquotedArrayElement"
-  | "unquotedExpansion";
+type ExpansionCode = Extract<
+  CodeName,
+  "arithmeticDollar" | "unquotedArray" | "unquotedArrayElement" | "unquotedExpansion"
+>;
 
 /** Diagnostic an expansion raises in its context, if any. */
 const expansionCode = (state: State, node: SyntaxNode): Option.Option<ExpansionCode> => {

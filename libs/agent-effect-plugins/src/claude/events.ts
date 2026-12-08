@@ -260,9 +260,7 @@ export type HookEvent = keyof typeof HookInputs;
 export type HookInput<Event extends HookEvent> = (typeof HookInputs)[Event]["Type"];
 
 /** Hook events that concern a single tool call and so carry a tool name and input. */
-export type ToolEvent =
-  | "PreToolUse"
-  | "PostToolUse"
-  | "PostToolUseFailure"
-  | "PermissionRequest"
-  | "PermissionDenied";
+export type ToolEvent = Extract<
+  HookEvent,
+  "PreToolUse" | "PostToolUse" | "PostToolUseFailure" | "PermissionRequest" | "PermissionDenied"
+>;

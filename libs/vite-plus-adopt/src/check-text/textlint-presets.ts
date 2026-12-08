@@ -64,8 +64,8 @@ export interface FilterInput {
 }
 
 /**
- * Filter that honors textlint-disable comments, which gets wrapped so unused directives can be
- * reported.
+ * Filter that honors comments switching textlint off for a range, wrapped so that switches hiding
+ * nothing can be reported.
  * @hime5 vite-plus-adopt.textlint-presets.directive-filter
  */
 const DIRECTIVE_FILTER = "comments";

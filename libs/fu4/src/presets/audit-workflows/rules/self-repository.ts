@@ -2,6 +2,7 @@ import { String as Str, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { Uses } from "#/presets/audit-workflows/common-model.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -28,8 +29,8 @@ const check = (location: SymbolicLocation, grip: SymbolicLocation, uses: Uses): 
   return [
     pipe(
       finding(meta),
-      severity("low"),
-      confidence("high"),
+      severity(SEVERITY.low),
+      confidence(SEVERITY.high),
       at(grip),
       atPath(
         location,

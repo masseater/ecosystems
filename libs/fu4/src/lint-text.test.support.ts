@@ -8,6 +8,8 @@ import { kindOf, sourceOf } from "#/source/index.ts";
 
 import { projectOf, scriptParser } from "./project.ts";
 
+export { INPUT_KIND } from "#/config/index.ts";
+
 /**
  * What a test lints: YAML text at a path under a project root, with an optional input kind and
  * config.

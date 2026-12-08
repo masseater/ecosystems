@@ -1,6 +1,7 @@
 import { Effect, FileSystem, Path, String as Str } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+import { CORPUS } from "#/bench/index.ts";
 import type { CorpusName } from "#/bench/index.ts";
 
 /**
@@ -65,7 +66,7 @@ const nodeCorpus = Effect.fn("corpus.node")(function* nodeCorpus(cache: string) 
     yield* git(root, ["checkout", "--quiet", "--detach", NODE_COMMIT]);
   }
   const base = yield* git(root, ["rev-parse", `HEAD~${NODE_RANGE}`]);
-  return { name: "nodejs/node", root, base, commit: NODE_COMMIT } satisfies Corpus;
+  return { name: CORPUS["nodejs/node"], root, base, commit: NODE_COMMIT } satisfies Corpus;
 });
 
 /**
@@ -83,7 +84,7 @@ const ownCorpus = Effect.fn("corpus.own")(function* ownCorpus(repository: string
   yield* git(root, ["checkout", "--quiet", "--detach", "--force", commit]);
   yield* fileSystem.remove(path.join(root, "vite.config.ts"), { force: true });
   const base = yield* git(root, ["rev-parse", `HEAD~${OWN_RANGE}`]);
-  return { name: "masseater.dev", root, base, commit } satisfies Corpus;
+  return { name: CORPUS["masseater.dev"], root, base, commit } satisfies Corpus;
 });
 
 /**

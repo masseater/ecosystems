@@ -2,6 +2,7 @@ import { Result, pipe } from "effect";
 import type { Option } from "effect";
 
 import type { TokenKind } from "#/presets/expression/ast.ts";
+import { TOKEN } from "#/presets/expression/ast.ts";
 
 import { advance, isAlnum, isChar, peek, textOf } from "./cursor.ts";
 import type { Cursor, Scan } from "./cursor.ts";
@@ -100,7 +101,7 @@ const lexHex = (scan: Scan, from: Cursor): Lexed => {
   );
   return Result.match(digits, {
     onFailure: (lexed) => lexed,
-    onSuccess: (end) => finished(scan)("INTEGER", end),
+    onSuccess: (end) => finished(scan)(TOKEN.integer, end),
   });
 };
 
@@ -116,9 +117,9 @@ const integerOf = (scan: Scan, at: Cursor): Result.Result<Num, Lexed> => {
 /** Token kind of a lexed number: float when it had a fraction or exponent, integer otherwise. */
 const kindOf = (num: Num): TokenKind => {
   if (num.float) {
-    return "FLOAT";
+    return TOKEN.float;
   }
-  return "INTEGER";
+  return TOKEN.integer;
 };
 
 /** Lexes a decimal number with its integer, optional fraction and optional exponent. */

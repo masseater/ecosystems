@@ -1,6 +1,7 @@
 import { Option, Record as Rec, String as Str, pipe } from "effect";
 
 import type { Expr, TokenKind } from "#/presets/expression/ast.ts";
+import { TOKEN } from "#/presets/expression/ast.ts";
 import { quote, quotes } from "#/presets/text/index.ts";
 
 import { intLiteralError } from "./int-literal.ts";
@@ -58,7 +59,7 @@ export const unexpected =
  */
 const argEnd = (stream: Stream): Option.Option<boolean> => {
   if (stream.peek() !== "," && stream.peek() !== ")") {
-    unexpected(stream)("arguments of function call", [",", ")"]);
+    unexpected(stream)("arguments of function call", [TOKEN.comma, TOKEN.closeParen]);
     return Option.none();
   }
   return Option.some(stream.next().kind === ")");
@@ -118,7 +119,7 @@ const parseNested =
       return nested;
     }
     if (stream.peek() !== ")") {
-      return unexpected(stream)("closing ')' of nested expression (...)", [")"]);
+      return unexpected(stream)("closing ')' of nested expression (...)", [TOKEN.closeParen]);
     }
     stream.next();
     return nested;

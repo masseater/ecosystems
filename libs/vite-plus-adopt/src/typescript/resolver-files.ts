@@ -3,6 +3,7 @@ import { Array as Arr, Option, String as Str, pipe, Function as Fn } from "effec
 import { dual3 } from "#/dual.ts";
 
 import {
+  EXTENSION_KIND,
   Extension,
   isDeclarationFileName,
   isTSFileExtensionForPackageField,
@@ -87,8 +88,8 @@ const cjsAttempts = family(
 
 /** Probe order for a JSON import: a declaration for the JSON file, then the JSON file itself. */
 const jsonAttempts = (): readonly ExtensionAttempt[] => [
-  attempt("Declaration", ".d.json.ts"),
-  attempt("Json", Extension.Json),
+  attempt(EXTENSION_KIND.Declaration, ".d.json.ts"),
+  attempt(EXTENSION_KIND.Json, Extension.Json),
 ];
 
 /**
@@ -145,7 +146,7 @@ const arbitraryAttempts = (candidate: string, original: string): readonly Extens
   Option.liftPredicate(`${candidate}${original}`, (path) => !isDeclarationFileName(path)).pipe(
     Option.match({
       onNone: (): readonly ExtensionAttempt[] => [],
-      onSome: () => [attempt("Declaration", `.d${original}.ts`)],
+      onSome: () => [attempt(EXTENSION_KIND.Declaration, `.d${original}.ts`)],
     }),
   );
 

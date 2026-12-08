@@ -3,6 +3,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { DockerUses, LoE } from "#/presets/audit-workflows/common-model.ts";
 import { parseDocker } from "#/presets/audit-workflows/common.ts";
 import { parseBare } from "#/presets/audit-workflows/expressions.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   Confidence,
   Persona,
@@ -60,8 +61,8 @@ const concrete = (
 /** Low-confidence finding for an image whose value cannot be analyzed. */
 const opaque = (location: SymbolicLocation, related: readonly SymbolicLocation[]): Candidate => ({
   annotation: "container image may be unpinned",
-  confidence: "low",
-  persona: "regular",
+  confidence: SEVERITY.low,
+  persona: PERSONA.regular,
   location,
   related,
 });

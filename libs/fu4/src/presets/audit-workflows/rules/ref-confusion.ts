@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import type { NamedRef } from "#/presets/audit-workflows/github.ts";
@@ -55,7 +56,12 @@ const locations = (target: UsesTarget): readonly SymbolicLocation[] => {
 
 /** Builds the finding for one ambiguous reference. */
 const draft = (target: UsesTarget): FindingDraft =>
-  pipe(finding(meta), severity("medium"), confidence("high"), at(...locations(target)));
+  pipe(
+    finding(meta),
+    severity(SEVERITY.medium),
+    confidence(SEVERITY.high),
+    at(...locations(target)),
+  );
 
 /** Tells whether a list of refs contains one with the given name. */
 const named =

@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Severity } from "#/presets/audit-workflows/finding-model.ts";
 import { atPath, confidence, severity, singleDraft } from "#/presets/audit-workflows/finding.ts";
 import { longestTag, lookupRef } from "#/presets/audit-workflows/github-refs.ts";
@@ -80,7 +81,7 @@ const draftOf =
   (advisory: Advisory): Drafts =>
     singleDraft(
       meta,
-      confidence("high"),
+      confidence(SEVERITY.high),
       severity(severityOf(advisory)),
       atPath(
         target.location,

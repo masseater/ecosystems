@@ -1,5 +1,26 @@
+/**
+ * Weaver finding levels keyed by themselves, so a check names the level it compares against rather than spelling it.
+ * @hime5 workers-otel.context.semconv-level-by-name
+ */
+export const SEMCONV_LEVEL = {
+  information: "information",
+  improvement: "improvement",
+  violation: "violation",
+} as const;
+
+/**
+ * Weaver advice levels in increasing severity, used to compare a finding with the configured
+ * failure level.
+ * @hime5 workers-otel.context.semconv-levels
+ */
+export const SEMCONV_LEVELS = [
+  SEMCONV_LEVEL.information,
+  SEMCONV_LEVEL.improvement,
+  SEMCONV_LEVEL.violation,
+] as const;
+
 /** Severity of a Weaver semantic convention finding, used to decide which findings fail a test. */
-export type SemconvLevel = "violation" | "improvement" | "information";
+export type SemconvLevel = (typeof SEMCONV_LEVELS)[number];
 
 /** Settings for checking exported telemetry against a semantic convention registry with Weaver. */
 export interface SemconvOptions {

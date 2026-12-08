@@ -1,6 +1,6 @@
 import { Array as Arr, Schema, pipe } from "effect";
 
-import { casesOf } from "#/bench/index.ts";
+import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Tool } from "#/bench/index.ts";
 import { fromJson, indexKeys, keyOf, linesOf, matching } from "#/findings.ts";
 
@@ -116,4 +116,4 @@ const TOOLS: readonly Tool[] = [
  * Benchmark cases of the secret scanners.
  * @hime5 lint-bench.secrets.secret-cases
  */
-export const secretCases = casesOf("secrets")(TOOLS);
+export const secretCases = casesOf(FAMILY.secrets)(TOOLS);

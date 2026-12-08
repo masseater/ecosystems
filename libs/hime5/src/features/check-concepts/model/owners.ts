@@ -17,6 +17,7 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import { annotationsOf, isModuleConst, OWNER_TAG } from "./concept-tags.ts";
 import type { Annotated } from "./concept-tags.ts";
+import { TEST_FILE } from "./name-lists.ts";
 
 /**
  * A concept registered by a tag on a module constant, with where it is defined and the package it
@@ -95,10 +96,16 @@ const objectValuesOf =
       ),
     );
 
-/** Literal values a tagged constant holds, as a finite union or as the properties of an object. */
+/**
+ * Literal values a tagged constant holds, as a finite union or as the properties of an object, none
+ * for a constant in a test file, which other code cannot derive from.
+ */
 const ownerValuesOf =
   (checker: Checker) =>
   (declaration: VariableDeclaration): Option.Option<readonly Value[]> => {
+    if (TEST_FILE.test(declaration.getSourceFile().fileName)) {
+      return Option.none();
+    }
     const type = checker.getTypeAtLocation(declaration.name);
     return finiteValuesOf(checker)(type).pipe(Option.orElse(() => objectValuesOf(checker)(type)));
   };

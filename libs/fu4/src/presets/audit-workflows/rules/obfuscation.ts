@@ -1,6 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, Persona } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -101,16 +102,16 @@ const repoFindings = (view: StepView, annotations: readonly string[]): Drafts =>
     annotations,
     Arr.map((annotation) => annotated(annotation)(uses)),
   );
-  return [pipe(finding(meta), confidence("high"), severity("low"), at(...locations))];
+  return [pipe(finding(meta), confidence(SEVERITY.high), severity(SEVERITY.low), at(...locations))];
 };
 
 /** Reports a step whose with inputs come from one expression and so cannot be analyzed. */
 const opaqueWith = (view: StepView): FindingDraft =>
   pipe(
     finding(meta),
-    confidence("high"),
-    severity("informational"),
-    persona("regular"),
+    confidence(SEVERITY.high),
+    severity(SEVERITY.informational),
+    persona(PERSONA.regular),
     atPath(view.location, withKeys("uses"), annotated("this action")),
     atPath(
       view.location,
@@ -163,7 +164,7 @@ export const obfuscation: Audit = {
       if (Arr.isReadonlyArrayEmpty(annotations)) {
         return [];
       }
-      const base = pipe(finding(meta), confidence("high"), severity("low"));
+      const base = pipe(finding(meta), confidence(SEVERITY.high), severity(SEVERITY.low));
       return [Arr.reduce(annotations, base, annotate(input, span.start))];
     });
   },

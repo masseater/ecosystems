@@ -1,7 +1,7 @@
 import { Array, Duration, Effect, Option, Predicate, Schedule, Schema, pipe } from "effect";
 import type { Plugin } from "vite-plus";
 
-import { SEMCONV_KEY } from "#/semconv/index.ts";
+import { SEMCONV_KEY, SEMCONV_LEVEL } from "#/semconv/index.ts";
 import type { ResolvedSemconv, SemconvOptions } from "#/semconv/index.ts";
 import { decodeLogs, decodeMetrics, decodeSpans } from "#/telemetry/index.ts";
 import type {
@@ -82,7 +82,7 @@ const ONE = 1;
 const DEFAULT_SEMCONV: ResolvedSemconv = {
   registry: "https://github.com/open-telemetry/semantic-conventions.git@v1.45.0[model]",
   weaver: "weaver",
-  failOn: "violation",
+  failOn: SEMCONV_LEVEL.violation,
 };
 
 /**

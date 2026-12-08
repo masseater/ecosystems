@@ -26,8 +26,8 @@ const WHOLE_MATCH = 0;
 const ORIGINS = "file|lib|package";
 
 /**
- * Pattern that finds a `from: "file" / "lib" / "package"` entry, the mark of a type exempted from a
- * lint rule by its name.
+ * Pattern that finds an entry naming where an exempted type is declared, the mark of a type
+ * exempted from a lint rule by its name.
  * @hime5 msch.type-exemptions.specifier
  */
 const SPECIFIER = new RegExp(`["']?\\bfrom["']?\\s*:\\s*["'](?:${ORIGINS})["']`, "gu");

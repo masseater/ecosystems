@@ -17,7 +17,13 @@ import type { AuditInput } from "#/presets/audit-workflows/input-model.ts";
 import { configurable, fixed, usageOf } from "./coordinate.ts";
 import { stepView, stepsOf } from "./workflow-steps.ts";
 import { normalJobsOf } from "./workflow.ts";
-import { NOT_BUILT, SEQUENTIAL, inputFor, workflowOf } from "./zizmor-units-inputs.test.support.ts";
+import {
+  NOT_BUILT,
+  SEQUENTIAL,
+  inputFor,
+  workflowOf,
+  INPUT_KIND,
+} from "./zizmor-units-inputs.test.support.ts";
 import type { Checked } from "./zizmor-units-inputs.test.support.ts";
 import { FIXTURE, Recorded, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
@@ -62,7 +68,7 @@ const usageOutcome =
       inputFor({
         root,
         path: `.github/workflows/${found.id}.yml`,
-        kind: "workflow",
+        kind: INPUT_KIND.workflow,
         text: found.source,
       }),
       (input): Outcome => ({

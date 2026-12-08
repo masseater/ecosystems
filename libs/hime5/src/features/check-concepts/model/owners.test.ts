@@ -49,7 +49,8 @@ const reportsSetsThatRestateExtendOrSpellOutAn = Effect.gen(
 );
 
 /**
- * Checks that types built with Exclude, Extract or a copy of the owner's array raise nothing.
+ * Checks that types built with Exclude, Extract, a template over the owner's type or a copy of the
+ * owner's array raise nothing.
  * @hime5 hime5.test.owners.accepts-sets-derived-from-the-owner
  */
 const acceptsSetsDerivedFromTheOwner = Effect.gen(function* acceptsSetsDerivedFromTheOwner() {
@@ -61,6 +62,7 @@ const acceptsSetsDerivedFromTheOwner = Effect.gen(function* acceptsSetsDerivedFr
         'export type Published = Exclude<OrderStatus, "draft">;',
         'export type Early = Extract<OrderStatus, "draft" | "published">;',
         "export const copy = [...ORDER_STATUSES] as const;",
+        "export type Phase = OrderStatus | `${OrderStatus}:done`;",
         "",
       ],
       Arr.join("\n"),
@@ -272,6 +274,30 @@ const reportsDuplicatesOnlyBetweenPackagesTha = Effect.gen(
   },
 );
 
+/**
+ * Checks that a tagged constant in a test file is not an owner, so production code that spells the
+ * same values is told to register its own owner instead of deriving from a test.
+ * @hime5 hime5.test.owners.leaves-test-constants-out-of-owners
+ */
+const leavesTestConstantsOutOfOwners = Effect.gen(function* leavesTestConstantsOutOfOwners() {
+  const findings = yield* findingsIn({
+    "src/statuses.test.ts": pipe(
+      [
+        "/** @hime5 order.test.statuses */",
+        'export const STATUSES = ["draft", "published", "archived"] as const;',
+        "",
+      ],
+      Arr.join("\n"),
+    ),
+    "src/use.ts": 'export type Status = "draft" | "published" | "archived";\n',
+  });
+
+  expect(findings).toStrictEqual([
+    "src/statuses.test.ts:2 duplicate-value-set",
+    "src/use.ts:1 duplicate-value-set",
+  ]);
+});
+
 layer(fixtureLayer)("repository owners", (it) => {
   it.effect(
     "reports sets that restate, extend or spell out an owner's values",
@@ -303,6 +329,11 @@ layer(fixtureLayer)("repository owners", (it) => {
   it.effect("accepts arrays built from named values", () => acceptsArraysBuiltFromNamedValues);
 
   it.effect("ignores files marked as generated", () => ignoresFilesMarkedAsGenerated);
+
+  it.effect(
+    "leaves constants in test files out of the owners",
+    () => leavesTestConstantsOutOfOwners,
+  );
 
   it.effect(
     "reports duplicates only between packages that can derive from each other",

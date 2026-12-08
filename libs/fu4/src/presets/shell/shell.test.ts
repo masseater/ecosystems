@@ -12,6 +12,7 @@ import {
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
+import { SCRIPT_LANGUAGE, INPUT_KIND } from "#/config/index.ts";
 import type { Fu4Config } from "#/config/index.ts";
 import { lintText } from "#/lint-text.test.support.ts";
 import { defineRule } from "#/rule/index.ts";
@@ -95,7 +96,10 @@ const scriptIn = (settings: Readonly<Record<string, unknown>>): string =>
 const probe = defineRule({
   meta: { description: "Runs the shell checker on the script in the settings" },
   check: (context) => {
-    const parsed = context.parseScript("bash", parseableScript(scriptIn(context.settings)));
+    const parsed = context.parseScript(
+      SCRIPT_LANGUAGE.bash,
+      parseableScript(scriptIn(context.settings)),
+    );
     for (const finding of checkShell(parsed)) {
       context.report({ line: 1, column: 1, message: rendered(finding) });
     }
@@ -143,7 +147,7 @@ const compare = Effect.fn("compare")(function* compare(dir: string, name: string
   const found = yield* lintText({
     root: dir,
     path: "test.yaml",
-    kind: "workflow",
+    kind: INPUT_KIND.workflow,
     text: "",
     config: configOf(script),
   });

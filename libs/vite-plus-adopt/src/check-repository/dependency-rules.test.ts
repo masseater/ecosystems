@@ -1,5 +1,6 @@
 import { layer } from "@effect/vitest";
 import { deepStrictEqual } from "@effect/vitest/utils";
+import { DEPENDENCY_SECTION } from "@r_masseater/node-repo/kestrion";
 import { Effect, Layer } from "effect";
 
 import type { Dependency } from "#/workspace.ts";
@@ -9,7 +10,7 @@ import { checkDependencies } from "./dependency-rules.ts";
 /** Builds a runtime dependency entry of a manifest. */
 const used = (manifest: string, name: string, specifier: string): Dependency => ({
   manifest,
-  field: "dependencies",
+  field: DEPENDENCY_SECTION.dependencies,
   name,
   specifier,
 });
@@ -17,7 +18,7 @@ const used = (manifest: string, name: string, specifier: string): Dependency => 
 /** Builds a vite-plus peer dependency entry of a manifest. */
 const peer = (manifest: string, specifier: string): Dependency => ({
   manifest,
-  field: "peerDependencies",
+  field: DEPENDENCY_SECTION.peerDependencies,
   name: "vite-plus",
   specifier,
 });
@@ -139,7 +140,10 @@ const requiresExactVersionsInStandaloneWorkspaces = Effect.sync(() => {
 const checksOtherFieldsOfStandaloneWorkspaces = Effect.sync(() => {
   deepStrictEqual(
     checkDependencies({ exactDependencies: EXACT }, [
-      { ...used("libs/ui/package.json", "effect", "catalog:"), field: "devDependencies" },
+      {
+        ...used("libs/ui/package.json", "effect", "catalog:"),
+        field: DEPENDENCY_SECTION.devDependencies,
+      },
       used("apps/web/package.json", "effect", "4.1.2"),
     ]),
     [
@@ -178,7 +182,7 @@ const allowsBannedDependenciesInChosenWorkspaces = Effect.sync(() => {
     checkDependencies(rules, [
       {
         ...used("libs/vitest-otlp/package.json", "@opentelemetry/sdk-node", "0.301.0"),
-        field: "devDependencies",
+        field: DEPENDENCY_SECTION.devDependencies,
       },
       used("libs/vitest-otlp/package.json", "@opentelemetry/sdk-trace-base", "2.0.0"),
       used("apps/web/package.json", "@opentelemetry/sdk-node", "0.301.0"),
@@ -216,7 +220,10 @@ const allowsBannedDependenciesInTheRootWorkspace = Effect.sync(() => {
   };
   deepStrictEqual(
     checkDependencies(rules, [
-      { ...used("package.json", "@opentelemetry/sdk-node", "0.301.0"), field: "devDependencies" },
+      {
+        ...used("package.json", "@opentelemetry/sdk-node", "0.301.0"),
+        field: DEPENDENCY_SECTION.devDependencies,
+      },
     ]),
     [],
   );

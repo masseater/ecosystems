@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Predicate, Schema, String as Str, pipe } from "effect";
 
-import { caseOf } from "#/bench/index.ts";
+import { CORPUS, FAMILY, caseOf } from "#/bench/index.ts";
 import type { Case, Context, Tool } from "#/bench/index.ts";
 import { containing, fromJson, indexKeys, linesOf, orNone } from "#/findings.ts";
 
@@ -242,5 +242,5 @@ const TOOLS: readonly Tool[] = [
  */
 export const structureCases: readonly Case[] = pipe(
   TOOLS,
-  Arr.map(caseOf({ family: "structure", corpus: "masseater.dev" })),
+  Arr.map(caseOf({ family: FAMILY.structure, corpus: CORPUS["masseater.dev"] })),
 );

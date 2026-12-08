@@ -6,7 +6,7 @@ import { commandWrites } from "#/presets/shell/writes.ts";
 import { fieldOf } from "#/presets/syntax/index.ts";
 
 import type { Analysis, Execute } from "./analysis.ts";
-import { functionKey, joinAll, scopeOf, setAll, setStatus, statusOf } from "./scope.ts";
+import { STATUS, functionKey, joinAll, scopeOf, setAll, setStatus, statusOf } from "./scope.ts";
 import type { Change, Scope, Status } from "./scope.ts";
 
 /** Shell function about to be run: its name and body. */
@@ -79,9 +79,9 @@ const isAssignmentOnly = (node: SyntaxNode): boolean =>
 /** Status a command write gives a variable, clean only for integer values. */
 const writeStatus = (integer: boolean): Status => {
   if (integer) {
-    return "clean";
+    return STATUS.clean;
   }
-  return "dirty";
+  return STATUS.dirty;
 };
 
 /**
@@ -120,7 +120,7 @@ const defineFunction: Execute = (analysis, flow, node) => {
     analysis.define(name, body);
     callFunction(analysis, flow, { name, body });
   }
-  return setStatus({ name: functionKey(name), status: "clean" })(flow);
+  return setStatus({ name: functionKey(name), status: STATUS.clean })(flow);
 };
 
 /**

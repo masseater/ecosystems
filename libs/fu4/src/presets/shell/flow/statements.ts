@@ -4,7 +4,7 @@ import type { SyntaxNode } from "#/config/index.ts";
 import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 
 import type { Analysis, Execute } from "./analysis.ts";
-import { joinAll, mergeAll, scopeOf, setStatus } from "./scope.ts";
+import { STATUS, joinAll, mergeAll, scopeOf, setStatus } from "./scope.ts";
 import type { Scope, Status } from "./scope.ts";
 import { valueStatus } from "./values.ts";
 
@@ -118,7 +118,7 @@ const loop: Execute = (analysis, flow, node) => {
  */
 const valuesStatus = (flow: Option.Option<Scope>, values: readonly SyntaxNode[]): Status => {
   if (!Arr.isReadonlyArrayNonEmpty(values)) {
-    return "dirty";
+    return STATUS.dirty;
   }
   const statusIn = valueStatus(scopeOf(flow));
   return mergeAll(pipe(values, Arr.map(statusIn)));

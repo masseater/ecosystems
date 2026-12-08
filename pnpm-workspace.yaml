@@ -228,6 +228,8 @@ permissions:
     skills: true
   "@r_masseater/h56m":
     skills: true
+  "@r_masseater/hime5":
+    skills: true
   "@r_masseater/injection-bisect":
     skills: true
   "@r_masseater/intent-book":

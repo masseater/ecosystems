@@ -3,6 +3,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { positionOf } from "#/shared/lib/text-position.ts";
 
+import { COMMAND_KIND } from "./command-kinds.ts";
 import type { CommandSource } from "./command-sources.ts";
 
 /**
@@ -72,7 +73,7 @@ export const docSources =
     return pipe(
       [...fences, ...inline],
       Arr.map(({ text, start }): CommandSource => ({
-        kind: "doc",
+        kind: COMMAND_KIND.doc,
         file,
         position: positionOf(source)(start),
         name: "code",

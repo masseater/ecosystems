@@ -3,6 +3,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { ControlOrigin, Usage } from "#/presets/audit-workflows/coordinate-model.ts";
 import { configurable, field, usageOf } from "#/presets/audit-workflows/coordinate.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, Severity } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -63,7 +64,7 @@ const draftOf = (view: StepView, raw: string, usage: Usage): Option.Option<Findi
       pipe(
         finding(meta),
         confidence(level),
-        severity("medium"),
+        severity(SEVERITY.medium),
         at(annotated("this action")(uses)),
         atPath(view.location, primary, withKeys("with", name), annotated(annotation)),
       );
@@ -73,7 +74,7 @@ const draftOf = (view: StepView, raw: string, usage: Usage): Option.Option<Findi
   if (usage.type === "conditional") {
     return Option.map(
       fieldOf(usage.origins, "input"),
-      viaInput("low", "tool version may be unpinned"),
+      viaInput(SEVERITY.low, "tool version may be unpinned"),
     );
   }
   return Option.match(fieldOf(usage.origins, "default"), {
@@ -81,12 +82,14 @@ const draftOf = (view: StepView, raw: string, usage: Usage): Option.Option<Findi
       const usesAt = withinText(raw);
       const omitted = annotated(`omitting \`${name}\` implicitly selects an unpinned tool version`);
       const located = atPath(view.location, primary, USES, usesAt, omitted);
-      return Option.some(pipe(finding(meta), confidence("high"), severity("medium"), located));
+      return Option.some(
+        pipe(finding(meta), confidence(SEVERITY.high), severity(SEVERITY.medium), located),
+      );
     },
     onNone: () =>
       Option.map(
         fieldOf(usage.origins, "input"),
-        viaInput("high", "selects an unpinned tool version"),
+        viaInput(SEVERITY.high, "selects an unpinned tool version"),
       ),
   });
 };

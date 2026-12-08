@@ -3,7 +3,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import type { SyntaxNode } from "#/config/index.ts";
 import { fieldOf } from "#/presets/syntax/index.ts";
 
-import { appendAll, valueOf } from "./scope.ts";
+import { STATUS, appendAll, valueOf } from "./scope.ts";
 import type { Scope, Status } from "./scope.ts";
 
 /**
@@ -39,12 +39,12 @@ const QUOTE = 1;
 /** Rates literal text as empty, safe to leave unquoted, or unsafe because it splits or globs. */
 export const literalStatus = (text: string): Status => {
   if (Str.isEmpty(text)) {
-    return "empty";
+    return STATUS.empty;
   }
   if (SPACEFUL.test(text)) {
-    return "dirty";
+    return STATUS.dirty;
   }
-  return "clean";
+  return STATUS.clean;
 };
 
 /** Variable name a child node refers to, including the array name of a subscript. */
@@ -80,7 +80,7 @@ const variableStatus = (scope: Scope, node: SyntaxNode): Status =>
     variableOf(node),
     Option.filter((name) => isUnmodified(node, name)),
     Option.match({
-      onNone: (): Status => "dirty",
+      onNone: (): Status => STATUS.dirty,
       onSome: (name) => valueOf(name)(scope),
     }),
   );
@@ -106,7 +106,7 @@ const RATES: ReadonlyMap<string, Rate> = new Map<string, Rate>([
   ],
   ["simple_expansion", variableStatus],
   ["expansion", variableStatus],
-  ["arithmetic_expansion", (): Status => "clean"],
+  ["arithmetic_expansion", (): Status => STATUS.clean],
 ]);
 
 /**
@@ -120,7 +120,7 @@ const rated = (scope: Scope, node: SyntaxNode): Status =>
   pipe(
     Option.fromNullishOr(RATES.get(node.type)),
     Option.match({
-      onNone: (): Status => "dirty",
+      onNone: (): Status => STATUS.dirty,
       onSome: (rate) => rate(scope, node),
     }),
   );

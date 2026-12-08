@@ -1,6 +1,7 @@
 import { Option, Array as Arr, pipe, Function as Fn } from "effect";
 
 import {
+  EXTENSION_KIND,
   PRIORITY_KINDS,
   extensionsOf,
   formatExtensions,
@@ -144,7 +145,7 @@ const loadFromTypesDirectory = (
   const atTypesExists = folder.exists && !directoryMissing(atTypes, state);
   return loadModuleFromSpecificNodeModulesDirectory(
     {
-      extensions: extensionsOf("Declaration"),
+      extensions: extensionsOf(EXTENSION_KIND.Declaration),
       moduleName: mangleScopedPackageNameWithTrace(folder.moduleName, state),
       nodeModulesDirectory: atTypes,
       nodeModulesDirectoryExists: atTypesExists,

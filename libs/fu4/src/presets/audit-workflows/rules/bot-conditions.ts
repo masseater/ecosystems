@@ -2,6 +2,7 @@ import { Array as Arr, Boolean as Bool, Option, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { If } from "#/presets/audit-workflows/common-model.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation, Confidence } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -39,7 +40,7 @@ const draftOf =
   ({ raw, dominating }: Spoof): Draft =>
     pipe(
       finding(meta),
-      severity("high"),
+      severity(SEVERITY.high),
       confidence(confidenceOf(dominating)),
       at(parent),
       spoofedAt(ifLocation)(raw),

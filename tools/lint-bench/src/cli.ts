@@ -17,6 +17,7 @@ import {
 import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+import { FAMILIES } from "#/bench/index.ts";
 import type { Case, Context, Family } from "#/bench/index.ts";
 import {
   markdownCases,
@@ -30,12 +31,6 @@ import { measureCase } from "#/measure-case/index.ts";
 import { NODE_COMMIT, installNpmTools, prepareCorpora } from "#/prepare-corpora/index.ts";
 import type { Corpus } from "#/prepare-corpora/index.ts";
 import { rowsOf, sectionOf } from "#/report-results/index.ts";
-
-/**
- * Linter families in the order their sections appear in the benchmark report.
- * @hime5 lint-bench.cli.families
- */
-const FAMILIES: readonly Family[] = ["markdown", "structure", "workflows", "secrets"];
 
 /**
  * Every benchmark case of all families, filtered later by the families asked for on the command

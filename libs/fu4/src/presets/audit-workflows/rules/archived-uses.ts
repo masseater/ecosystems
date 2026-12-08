@@ -1,6 +1,7 @@
 import { Option, String as Str } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
   confidence,
@@ -50,9 +51,9 @@ const check = (target: UsesTarget): Drafts => {
   }
   return singleDraft(
     meta,
-    confidence("high"),
-    severity("medium"),
-    persona("regular"),
+    confidence(SEVERITY.high),
+    severity(SEVERITY.medium),
+    persona(PERSONA.regular),
     at(target.grip),
     at(target.at("repository is archived")),
   );

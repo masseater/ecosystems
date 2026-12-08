@@ -180,14 +180,29 @@ const filtersBy =
   };
 
 /**
- * Reads the literals of a union type node unless the union merely selects keys or filters another
- * type.
+ * Tells whether a union has a template literal member, such as `${Kind}:exit`, whose values are
+ * computed from other types rather than written out.
+ */
+const hasTemplateMember = (node: UnionTypeNode): boolean =>
+  pipe(
+    node.types,
+    Arr.some((member) => member.kind === SyntaxKind.TemplateLiteralType),
+  );
+
+/**
+ * Reads the literals of a union type node unless the union merely selects keys, filters another
+ * type or computes members from a template.
  */
 const unionValuesOf =
   (checker: Checker) =>
   (node: UnionTypeNode): Option.Option<readonly Value[]> =>
     literalUnionOf(checker.getTypeFromTypeNode(node)).pipe(
-      Option.filter((values) => !selectsKeys(checker)(node, values) && !filtersBy(checker)(node)),
+      Option.filter(
+        (values) =>
+          !hasTemplateMember(node) &&
+          !selectsKeys(checker)(node, values) &&
+          !filtersBy(checker)(node),
+      ),
     );
 
 /**

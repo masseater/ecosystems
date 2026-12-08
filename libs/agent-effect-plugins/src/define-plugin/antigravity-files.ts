@@ -14,6 +14,8 @@ import {
   AntigravityManifestSchema,
   TOOL_EVENTS,
   MANIFEST_SCHEMA_URL,
+  FLAT_EVENT,
+  TOOL_EVENT,
 } from "#/antigravity/index.ts";
 import type {
   AntigravityEvent,
@@ -98,11 +100,11 @@ const SINGLE_QUOTE = /'/gu;
  * @hime5 agent-effect-plugins.antigravity-files.events
  */
 const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
-  SessionStart: "SessionStart",
-  PreToolUse: "PreToolUse",
-  PostToolUse: "PostToolUse",
-  UserPromptSubmit: "PreInvocation",
-  Stop: "Stop",
+  SessionStart: FLAT_EVENT.SessionStart,
+  PreToolUse: TOOL_EVENT.PreToolUse,
+  PostToolUse: TOOL_EVENT.PostToolUse,
+  UserPromptSubmit: FLAT_EVENT.PreInvocation,
+  Stop: FLAT_EVENT.Stop,
 };
 
 /**
@@ -203,11 +205,11 @@ const present = <Item>(
 
 /** Arranges registrations into the per-event structure of an Antigravity hook group. */
 const groupOf = (entries: readonly Entry[]): AntigravityHookGroup => ({
-  ...present(handlersOf(entries, "SessionStart"), (list) => ({ SessionStart: list })),
-  ...present(matchedOf(entries, "PreToolUse"), (list) => ({ PreToolUse: list })),
-  ...present(matchedOf(entries, "PostToolUse"), (list) => ({ PostToolUse: list })),
-  ...present(handlersOf(entries, "PreInvocation"), (list) => ({ PreInvocation: list })),
-  ...present(handlersOf(entries, "Stop"), (list) => ({ Stop: list })),
+  ...present(handlersOf(entries, FLAT_EVENT.SessionStart), (list) => ({ SessionStart: list })),
+  ...present(matchedOf(entries, TOOL_EVENT.PreToolUse), (list) => ({ PreToolUse: list })),
+  ...present(matchedOf(entries, TOOL_EVENT.PostToolUse), (list) => ({ PostToolUse: list })),
+  ...present(handlersOf(entries, FLAT_EVENT.PreInvocation), (list) => ({ PreInvocation: list })),
+  ...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list })),
 });
 
 /** Derives a hook group name from a module path without its script extension. */
@@ -262,7 +264,7 @@ const installEntries = (plugin: PluginData): readonly Named[] =>
       INSTALL_GROUP,
       [
         {
-          event: "SessionStart",
+          event: FLAT_EVENT.SessionStart,
           handler: handlerOf(commandLine(["sh", INSTALLER]), Option.some(INSTALL_TIMEOUT)),
           matcher: Option.none(),
         },

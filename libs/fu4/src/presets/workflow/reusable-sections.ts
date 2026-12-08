@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
+import { YAML_KIND } from "#/config/index.ts";
 import type { YamlNode } from "#/config/index.ts";
 import type { CallInput, CallInputKind, CallSecret } from "#/presets/workflow/reusable-model.ts";
 import {
@@ -99,7 +100,7 @@ export const inputsOf =
 
 /** Reads whether a workflow_call secret must be passed, with none when the entry is malformed. */
 const secretRequired = (sink: Sink, node: YamlNode): Option.Option<boolean> => {
-  if (!isPresent(sink)(node, "mapping", "actionlint.ReusableWorkflowMetadataSecret")) {
+  if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ReusableWorkflowMetadataSecret")) {
     return Option.liftPredicate(false, () => isNull(node));
   }
   let required = false;

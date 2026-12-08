@@ -1,6 +1,7 @@
 import { Option, Result } from "effect";
 
 import type { ExprError, Token, TokenKind } from "#/presets/expression/ast.ts";
+import { TOKEN } from "#/presets/expression/ast.ts";
 import { quoteChar } from "#/presets/text/index.ts";
 
 import { advance, isChar, isDigit, isHex, peek, tokenAt } from "./cursor.ts";
@@ -51,7 +52,7 @@ const DOUBLE_QUOTE_NOTE =
 
 /** Token marking the end of the input at the current lexing start. */
 export const eof = (scan: Scan): Token => ({
-  kind: "END",
+  kind: TOKEN.end,
   value: "",
   line: scan.start.line,
   column: scan.start.column,

@@ -1,7 +1,7 @@
 import { Array as Arr, Effect, Option, Result, pipe } from "effect";
 
 import type { Audit, AuditContext } from "#/presets/audit-workflows/audit.ts";
-import { SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
+import { PERSONAS, SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
 import type { Finding } from "#/presets/audit-workflows/finding-model.ts";
 import type { AuditInput } from "#/presets/audit-workflows/input-model.ts";
 
@@ -9,7 +9,7 @@ import { configIgnores, disables, severityRemap } from "./config.ts";
 import { runAudit } from "./dispatch.ts";
 import { build } from "./finding.ts";
 import { pending } from "./produced.ts";
-import { CONFIDENCES, PERSONAS } from "./settings.ts";
+import { CONFIDENCES } from "./settings.ts";
 import type { ZizmorSettings } from "./settings.ts";
 
 /**

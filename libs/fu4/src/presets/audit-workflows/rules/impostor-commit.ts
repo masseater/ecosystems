@@ -1,6 +1,7 @@
 import { Effect, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { isImpostor } from "#/presets/audit-workflows/impostor.ts";
@@ -50,7 +51,13 @@ const flagged = (target: UsesTarget): SymbolicLocation => {
 
 /** High-severity finding at a reference whose commit turned out to be an impostor. */
 const draft = (target: UsesTarget): FindingDraft =>
-  pipe(finding(meta), severity("high"), confidence("high"), at(target.grip), at(flagged(target)));
+  pipe(
+    finding(meta),
+    severity(SEVERITY.high),
+    confidence(SEVERITY.high),
+    at(target.grip),
+    at(flagged(target)),
+  );
 
 /**
  * Online check that asks GitHub whether a commit-pinned reference really belongs to its repository.

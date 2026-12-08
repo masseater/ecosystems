@@ -1,6 +1,7 @@
 import { Array as Arr, Result, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Confidence, Persona } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -48,46 +49,61 @@ const GH_RELEASE = "use `gh release` in a script step";
  * @hime5 fu4.superfluous-actions.superfluous
  */
 const SUPERFLUOUS: readonly (readonly [string, string, Persona, Confidence])[] = [
-  ["ncipollo/release-action", GH_RELEASE, "regular", "high"],
-  ["softprops/action-gh-release", GH_RELEASE, "regular", "high"],
-  ["elgohr/Github-Release-Action", GH_RELEASE, "regular", "high"],
-  ["peter-evans/create-pull-request", "use `gh pr create` in a script step", "pedantic", "low"],
+  ["ncipollo/release-action", GH_RELEASE, "regular", SEVERITY.high],
+  ["softprops/action-gh-release", GH_RELEASE, "regular", SEVERITY.high],
+  ["elgohr/Github-Release-Action", GH_RELEASE, "regular", SEVERITY.high],
+  [
+    "peter-evans/create-pull-request",
+    "use `gh pr create` in a script step",
+    "pedantic",
+    SEVERITY.low,
+  ],
   [
     "peter-evans/create-or-update-comment",
     "use `gh pr comment` or `gh issue comment` in a script step",
     "pedantic",
-    "low",
+    SEVERITY.low,
   ],
-  ["dacbd/create-issue-action", "use `gh issue create` in a script step", "regular", "high"],
+  ["dacbd/create-issue-action", "use `gh issue create` in a script step", "regular", SEVERITY.high],
   [
     "actions-ecosystem/action-add-labels",
     "use `gh issue edit --add-label` or `gh pr edit --add-label` in a script step",
     "regular",
-    "high",
+    SEVERITY.high,
   ],
   [
     "actions-ecosystem/action-remove-labels",
     "use `gh issue edit --remove-label` or `gh pr edit --remove-label` in a script step",
     "regular",
-    "high",
+    SEVERITY.high,
   ],
   [
     "svenstaro/upload-release-action",
     "use `gh release create` and `gh release upload` in a script step",
     "regular",
-    "high",
+    SEVERITY.high,
   ],
-  ["robinraju/release-downloader", "use `gh release download` in a script step", "regular", "high"],
+  [
+    "robinraju/release-downloader",
+    "use `gh release download` in a script step",
+    "regular",
+    SEVERITY.high,
+  ],
   [
     "addnab/docker-run-action",
     "use `docker run` in a script step, or use a container step",
     "regular",
-    "high",
+    SEVERITY.high,
   ],
-  ["sergeysova/jq-action", "use `jq` in a script step", "regular", "high"],
-  ["dtolnay/rust-toolchain", "use `rustup` and/or `cargo` in a script step", "pedantic", "medium"],
-  ["stefanzweifel/git-auto-commit-action", GIT_COMMIT, "pedantic", "low"],
-  ["EndBug/add-and-commit", GIT_COMMIT, "pedantic", "low"],
+  ["sergeysova/jq-action", "use `jq` in a script step", "regular", SEVERITY.high],
+  [
+    "dtolnay/rust-toolchain",
+    "use `rustup` and/or `cargo` in a script step",
+    "pedantic",
+    SEVERITY.medium,
+  ],
+  ["stefanzweifel/git-auto-commit-action", GIT_COMMIT, "pedantic", SEVERITY.low],
+  ["EndBug/add-and-commit", GIT_COMMIT, "pedantic", SEVERITY.low],
 ];
 
 /**
@@ -116,7 +132,7 @@ const step = (view: StepView): Drafts => {
       pipe(
         finding(meta),
         confidence(certainty),
-        severity("informational"),
+        severity(SEVERITY.informational),
         persona(level),
         at(view.locationWithGrip),
         atPath(

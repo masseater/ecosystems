@@ -3,6 +3,7 @@ import { Array as Arr, Boolean as Bool, Match, Option, pipe } from "effect";
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { conditionBare } from "#/presets/audit-workflows/bare.ts";
 import { parseBare } from "#/presets/audit-workflows/expressions.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Severity } from "#/presets/audit-workflows/finding-model.ts";
 import { atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -141,7 +142,7 @@ export const unsoundContains: Audit = {
           pipe(
             finding(meta),
             severity(level),
-            confidence("high"),
+            confidence(SEVERITY.high),
             atPath(
               location,
               withKeys("if"),

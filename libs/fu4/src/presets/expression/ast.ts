@@ -1,26 +1,52 @@
+/**
+ * Every kind of token the expression lexer produces keyed by a name, so code names a kind rather
+ * than spelling its text.
+ * @hime5 fu4.expression-ast.token
+ */
+export const TOKEN = {
+  end: "END",
+  ident: "IDENT",
+  string: "STRING",
+  integer: "INTEGER",
+  float: "FLOAT",
+  openParen: "(",
+  closeParen: ")",
+  openBracket: "[",
+  closeBracket: "]",
+  dot: ".",
+  not: "!",
+  lt: "<",
+  le: "<=",
+  gt: ">",
+  ge: ">=",
+  eq: "==",
+  ne: "!=",
+  and: "&&",
+  or: "||",
+  star: "*",
+  comma: ",",
+} as const;
+
+/**
+ * Comparison operators of the expression language, each also lexed as a token of its own.
+ * @hime5 fu4.expression-ast.compare-ops
+ */
+const COMPARE_OPS = [TOKEN.lt, TOKEN.le, TOKEN.gt, TOKEN.ge, TOKEN.eq, TOKEN.ne] as const;
+
+/** Comparison operators of the expression language. */
+export type CompareOp = (typeof COMPARE_OPS)[number];
+
+/**
+ * Boolean combinators of the expression language, each also lexed as a token of its own.
+ * @hime5 fu4.expression-ast.logical-ops
+ */
+const LOGICAL_OPS = [TOKEN.and, TOKEN.or] as const;
+
+/** Boolean combinators of the expression language. */
+export type LogicalOp = (typeof LOGICAL_OPS)[number];
+
 /** Kinds of tokens the expression lexer produces. */
-export type TokenKind =
-  | "END"
-  | "IDENT"
-  | "STRING"
-  | "INTEGER"
-  | "FLOAT"
-  | "("
-  | ")"
-  | "["
-  | "]"
-  | "."
-  | "!"
-  | "<"
-  | "<="
-  | ">"
-  | ">="
-  | "=="
-  | "!="
-  | "&&"
-  | "||"
-  | "*"
-  | ",";
+export type TokenKind = (typeof TOKEN)[keyof typeof TOKEN];
 
 /** One lexed piece of an expression with its text and source position. */
 export interface Token {
@@ -36,12 +62,6 @@ export interface ExprError {
   readonly line: number;
   readonly column: number;
 }
-
-/** Comparison operators of the expression language. */
-export type CompareOp = "<" | "<=" | ">" | ">=" | "==" | "!=";
-
-/** Boolean combinators of the expression language. */
-export type LogicalOp = "&&" | "||";
 
 /** Syntax tree of a GitHub Actions expression. */
 export type Expr =

@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
+import { YAML_KIND } from "#/config/index.ts";
 import type { Source, YamlNode } from "#/config/index.ts";
 import { EMPTY_METADATA } from "#/presets/workflow/reusable-model.ts";
 import type { ReusableMetadata } from "#/presets/workflow/reusable-model.ts";
@@ -19,7 +20,7 @@ const isCall = (node: YamlNode): boolean => Str.toLowerCase(node.value) === CALL
 
 /** Reads the inputs, outputs and secrets that a reusable workflow declares under its event. */
 const metadataOf = (sink: Sink, node: YamlNode): ReusableMetadata => {
-  if (!isPresent(sink)(node, "mapping", "actionlint.ReusableWorkflowMetadata")) {
+  if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ReusableWorkflowMetadata")) {
     return EMPTY_METADATA;
   }
   const section = (key: string): Option.Option<YamlNode> => valueAt(key)(node);

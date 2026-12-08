@@ -23,7 +23,8 @@
   },
   "files": [
     "LICENSE",
-    "dist"
+    "dist",
+    "skills/fix-concept-findings"
   ],
   "type": "module",
   "sideEffects": false,

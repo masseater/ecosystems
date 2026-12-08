@@ -1,16 +1,28 @@
 import { Schema } from "effect";
 
 /**
+ * Figure color themes keyed by themselves, so a request names its theme rather than spelling it.
+ * @hime5 tako.request.theme-by-name
+ */
+export const THEME = { light: "light", dark: "dark" } as const;
+
+/**
  * Color themes a figure can be rendered in.
  * @hime5 tako.request.themes
  */
-export const THEMES = ["light", "dark"] as const;
+export const THEMES = [THEME.light, THEME.dark] as const;
+
+/**
+ * Figure output formats keyed by themselves, so a request names its format rather than spelling it.
+ * @hime5 tako.request.format-by-name
+ */
+export const FORMAT = { svg: "svg", pdf: "pdf" } as const;
 
 /**
  * Output file formats a figure can be rendered to.
  * @hime5 tako.request.formats
  */
-export const FORMATS = ["svg", "pdf"] as const;
+export const FORMATS = [FORMAT.svg, FORMAT.pdf] as const;
 
 /** Validates a requested figure theme against the supported ones. */
 const ThemeSchema = Schema.Literals(THEMES);

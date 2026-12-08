@@ -1,6 +1,7 @@
 import { Effect, Option, pipe } from "effect";
 
 import type { Audit, AuditContext, Produced } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -30,9 +31,9 @@ const meta = {
 const draft = (target: UsesTarget): FindingDraft =>
   pipe(
     finding(meta),
-    confidence("high"),
-    severity("low"),
-    persona("pedantic"),
+    confidence(SEVERITY.high),
+    severity(SEVERITY.low),
+    persona(PERSONA.pedantic),
     at(hidden(target.location)),
     atPath(target.location, primary, withKeys("uses"), withinText(target.raw)),
   );

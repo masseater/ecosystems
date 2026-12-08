@@ -2,6 +2,7 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import type { SyntaxNode } from "#/config/index.ts";
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
 import { dialectOf, maskedTreeOf, originalOf, treeOf } from "#/presets/audit-workflows/script.ts";
@@ -302,8 +303,8 @@ const check = (step: StepView, context: AuditContext): Drafts => {
     Arr.map((destination) =>
       pipe(
         finding(meta),
-        severity("high"),
-        confidence("low"),
+        severity(SEVERITY.high),
+        confidence(SEVERITY.low),
         atPath(
           step.location,
           primary,

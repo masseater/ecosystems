@@ -2,6 +2,7 @@ import { Array as Arr, Result, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { Permissions } from "#/presets/audit-workflows/common-model.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, persona, severity } from "#/presets/audit-workflows/finding.ts";
 import {
@@ -67,9 +68,9 @@ const check = (
   return [
     pipe(
       finding(meta),
-      severity("low"),
-      confidence("high"),
-      persona("pedantic"),
+      severity(SEVERITY.low),
+      confidence(SEVERITY.high),
+      persona(PERSONA.pedantic),
       at(...undocumented),
     ),
   ];

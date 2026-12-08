@@ -1,5 +1,6 @@
 import { Option, pipe } from "effect";
 
+import { SCRIPT_LANGUAGE } from "#/config/index.ts";
 import type { Position } from "#/config/index.ts";
 import {
   isChecked,
@@ -57,7 +58,7 @@ export const shellcheck = workflowRule({
       step: (step): void => {
         for (const [script, at] of Option.toArray(checkedRun(shells)(step))) {
           const parseable = parseableScript(sanitize(script.value));
-          for (const finding of checkShell(context.parseScript("bash", parseable))) {
+          for (const finding of checkShell(context.parseScript(SCRIPT_LANGUAGE.bash, parseable))) {
             fail(at, shown(finding));
           }
         }

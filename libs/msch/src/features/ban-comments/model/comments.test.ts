@@ -141,7 +141,7 @@ const flagsSuppressions = Effect.gen(function* flagsSuppressions() {
 });
 
 /**
- * Directives no repository uses, such as v8 ignore and a Vitest environment, are flagged.
+ * Directives no repository uses, such as coverage pragmas and test environment pragmas, are flagged.
  * @hime5 msch.test.comments.flags-directives-that-nothing-uses
  */
 const flagsDirectivesThatNothingUses = Effect.gen(function* flagsDirectivesThatNothingUses() {

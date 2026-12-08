@@ -1,6 +1,6 @@
 import { Array as Arr, String as Str, pipe } from "effect";
 
-import { casesOf } from "#/bench/index.ts";
+import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Context, Tool } from "#/bench/index.ts";
 import { linesOf, matching } from "#/findings.ts";
 
@@ -135,4 +135,4 @@ const TOOLS: readonly Tool[] = [
  * Benchmark cases that run each Markdown linter over the corpora.
  * @hime5 lint-bench.markdown.cases
  */
-export const markdownCases = casesOf("markdown")(TOOLS);
+export const markdownCases = casesOf(FAMILY.markdown)(TOOLS);

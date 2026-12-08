@@ -1,7 +1,9 @@
+import type { HookEvent } from "./events.ts";
 import type { HookOutput } from "./outputs.ts";
 
 /** Claude Code hook events whose answer can carry additional context for the model. */
-export type ContextEvent =
+export type ContextEvent = Extract<
+  HookEvent,
   | "PreToolUse"
   | "PostToolUse"
   | "PostToolUseFailure"
@@ -14,7 +16,8 @@ export type ContextEvent =
   | "Stop"
   | "SubagentStart"
   | "SubagentStop"
-  | "PostModelSwitch";
+  | "PostModelSwitch"
+>;
 
 /** Hook answer that adds text to the model's context for one of those events. */
 export type ContextAnswer<Event extends ContextEvent> = Readonly<{

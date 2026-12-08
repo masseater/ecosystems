@@ -1,7 +1,5 @@
 import { STRING_WORDS, WORD, aligned, fieldsOf, spanText, wordsOf } from "@r_masseater/lint-host";
 
-import type { NodeType } from "./index.ts";
-
 /**
  * Word offset where the header starts and the index of the first word of a string span.
  * @hime5 y8.source.empty
@@ -57,7 +55,7 @@ export const FIELD = {
  * Markdown node kinds in the order of the numeric tags the native parser writes.
  * @hime5 y8.source.tags
  */
-export const TAGS: readonly NodeType[] = [
+export const TAGS = [
   "document",
   "paragraph",
   "heading",
@@ -88,7 +86,7 @@ export const TAGS: readonly NodeType[] = [
   "footnoteReference",
   "taskListMarker",
   "other",
-];
+] as const;
 
 /**
  * Read access to the buffer the native Markdown parser returns: node table, line starts, text and

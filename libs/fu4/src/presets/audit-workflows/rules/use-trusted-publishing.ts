@@ -12,7 +12,14 @@ import type { Predicate, Taken } from "#/presets/audit-workflows/args.ts";
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { Coordinate } from "#/presets/audit-workflows/coordinate-model.ts";
 import { all, configurable, field, not, usageOf } from "#/presets/audit-workflows/coordinate.ts";
-import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
+import {
+  at,
+  atPath,
+  confidence,
+  finding,
+  severity,
+  SEVERITY,
+} from "#/presets/audit-workflows/finding.ts";
 import {
   annotated,
   hidden,
@@ -239,8 +246,8 @@ const actionFindings = (step: StepView): Drafts =>
       return [
         pipe(
           finding(meta),
-          severity("informational"),
-          confidence("high"),
+          severity(SEVERITY.informational),
+          confidence(SEVERITY.high),
           at(hidden(step.location)),
           atPath(step.location, primary, withKeys("uses"), annotated("this step")),
           atPath(step.location, primary, withKeys(...keys), annotated(MANUAL_LOGIN_NOTE)),
@@ -257,8 +264,8 @@ const commandFindings = (step: StepView, run: string, context: AuditContext): Dr
     Arr.map((command) =>
       pipe(
         finding(meta),
-        severity("informational"),
-        confidence("high"),
+        severity(SEVERITY.informational),
+        confidence(SEVERITY.high),
         at(hidden(step.location)),
         atPath(step.location, withKeys("run"), keyOnly, annotated("this step")),
         atPath(

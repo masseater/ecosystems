@@ -7,7 +7,7 @@ import { assignmentNameOf } from "#/presets/shell/node.ts";
 import { fieldOf } from "#/presets/syntax/index.ts";
 
 import type { Analysis, Execute } from "./analysis.ts";
-import { appendAll, integerKey, isInteger, setAll, setStatus, statusOf } from "./scope.ts";
+import { STATUS, appendAll, integerKey, isInteger, setAll, setStatus, statusOf } from "./scope.ts";
 import type { Scope, Status } from "./scope.ts";
 import { valueStatus } from "./values.ts";
 
@@ -36,10 +36,10 @@ interface Assignment {
  */
 const assignedStatus = (scope: Scope, { node, integer }: Assignment, name: string): Status => {
   if (integer || isInteger(name)(scope)) {
-    return "clean";
+    return STATUS.clean;
   }
   return Option.match(fieldOf("value")(node), {
-    onNone: (): Status => "empty",
+    onNone: (): Status => STATUS.empty,
     onSome: valueStatus(scope),
   });
 };
@@ -50,7 +50,7 @@ const assignedStatus = (scope: Scope, { node, integer }: Assignment, name: strin
  */
 const nextStatus = (scope: Scope, assignment: Assignment, target: Target): Status => {
   if (target.subscript) {
-    return "dirty";
+    return STATUS.dirty;
   }
   const status = assignedStatus(scope, assignment, target.name);
   if (isAppending(assignment.node)) {

@@ -3,6 +3,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { ControlOrigin, Usage } from "#/presets/audit-workflows/coordinate-model.ts";
 import { configurable, field, usageOf } from "#/presets/audit-workflows/coordinate.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import {
@@ -89,7 +90,7 @@ const placedOf = (usage: Usage): Option.Option<Placed> => {
     return pipe(
       soleOrigin(usage.origins),
       Option.map((origin): Placed => [
-        "low",
+        SEVERITY.low,
         (location): SymbolicLocation =>
           pipe(location, primary, withKeys(...conditionalKeys(origin)), annotated(MAY_ENABLE)),
       ]),
@@ -110,7 +111,7 @@ const checkoutFindings = (step: StepView): Drafts => {
     Option.map(([level, place]) =>
       pipe(
         finding(meta),
-        severity("high"),
+        severity(SEVERITY.high),
         confidence(level),
         at(hidden(step.location)),
         atPath(

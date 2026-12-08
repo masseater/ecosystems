@@ -20,4 +20,11 @@ export type {
   YamlNode,
   YamlStyle,
 } from "./types.ts";
-export { INPUT_KINDS } from "./types.ts";
+export {
+  INPUT_KIND,
+  INPUT_KINDS,
+  SCRIPT_LANGUAGE,
+  YAML_KIND,
+  YAML_KINDS,
+  YAML_STYLES,
+} from "./types.ts";

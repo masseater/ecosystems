@@ -30,22 +30,34 @@ export const Extension = {
   Dcts: ".d.cts",
 } as const;
 
+/**
+ * Kinds of source file a module can resolve to, keyed by themselves, so the resolver names a kind rather than spelling it.
+ * @hime5 vite-plus-adopt.extensions.extension-kind-by-name
+ */
+export const EXTENSION_KIND = {
+  TypeScript: "TypeScript",
+  JavaScript: "JavaScript",
+  Declaration: "Declaration",
+  Json: "Json",
+} as const;
+
+/**
+ * Every family of files a module resolution may accept, in the canonical order used to normalize
+ * and print sets of them.
+ * @hime5 vite-plus-adopt.extensions.kind-order
+ */
+const EXTENSION_KIND_ORDER = [
+  EXTENSION_KIND.TypeScript,
+  EXTENSION_KIND.JavaScript,
+  EXTENSION_KIND.Declaration,
+  EXTENSION_KIND.Json,
+] as const;
+
 /** Families of files a module resolution may accept. */
-export type ExtensionKind = "TypeScript" | "JavaScript" | "Declaration" | "Json";
+export type ExtensionKind = (typeof EXTENSION_KIND_ORDER)[number];
 
 /** Set of file families a resolution step accepts, kept in canonical order. */
 export type Extensions = readonly ExtensionKind[];
-
-/**
- * Canonical order of file families, used to normalize and print sets of them.
- * @hime5 vite-plus-adopt.extensions.kind-order
- */
-const EXTENSION_KIND_ORDER: readonly ExtensionKind[] = [
-  "TypeScript",
-  "JavaScript",
-  "Declaration",
-  "Json",
-];
 
 /**
  * Human-readable label of each file family for messages.

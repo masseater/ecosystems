@@ -2,6 +2,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { EnvValue } from "#/presets/audit-workflows/common-model.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   Confidence,
   FindingDraft,
@@ -64,7 +65,7 @@ const isCreateToken = usesMatches("actions/create-github-app-token");
  * the given confidence.
  */
 const base = (level: Confidence): FindingDraft =>
-  pipe(finding(meta), confidence(level), severity("high"), persona("regular"));
+  pipe(finding(meta), confidence(level), severity(SEVERITY.high), persona(PERSONA.regular));
 
 /**
  * A create-github-app-token step with its literal inputs, requested permissions and a way to point
@@ -118,7 +119,7 @@ const ownerFindings = ({ view, inputs, requested, permissions }: TokenStep): Dra
   }
   return [
     pipe(
-      base("high"),
+      base(SEVERITY.high),
       at(requested("app token requested here")),
       atPath(
         view.location,
@@ -141,7 +142,7 @@ const blanketFindings = ({ requested, permissions }: TokenStep): Drafts => {
   }
   return [
     pipe(
-      base("high"),
+      base(SEVERITY.high),
       at(requested("app token inherits blanket installation permissions")),
       tip("specify at least one `permission-<name>` input to limit the token's permissions"),
     ),

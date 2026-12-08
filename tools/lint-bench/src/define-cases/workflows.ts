@@ -1,6 +1,6 @@
 import { Array as Arr, Schema, String as Str, pipe } from "effect";
 
-import { casesOf } from "#/bench/index.ts";
+import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Tool } from "#/bench/index.ts";
 import { containing, fromJson, indexKeys, keyOf, matching } from "#/findings.ts";
 
@@ -213,4 +213,4 @@ const TOOLS: readonly Tool[] = [
  * Benchmark cases of the workflows family.
  * @hime5 lint-bench.workflows.cases
  */
-export const workflowCases = casesOf("workflows")(TOOLS);
+export const workflowCases = casesOf(FAMILY.workflows)(TOOLS);

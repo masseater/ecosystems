@@ -3,10 +3,16 @@ import { Match, Schema } from "effect";
 import { MixHabitSchema, mixKeyOf } from "./mix-habit.ts";
 
 /**
+ * Ways a style relates to a habit keyed by themselves, so a rule names its relation rather than spelling it.
+ * @hime5 fumx.style-rules.habit-kind-by-name
+ */
+export const HABIT_KIND = { keep: "keep", fix: "fix", suggest: "suggest" } as const;
+
+/**
  * Whether a style keeps a habit, is fixing it, or would suit it.
  * @hime5 fumx.style-rules.habit-kinds
  */
-export const HABIT_KINDS = ["keep", "fix", "suggest"] as const;
+export const HABIT_KINDS = [HABIT_KIND.keep, HABIT_KIND.fix, HABIT_KIND.suggest] as const;
 
 /** One of the ways a style relates to a habit. */
 export type HabitKind = (typeof HABIT_KINDS)[number];

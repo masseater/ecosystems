@@ -4,42 +4,14 @@ import type { Effect } from "effect";
 import { failedWith } from "#/errors.ts";
 import type { Y8Error } from "#/errors.ts";
 
+import type { TAGS } from "./source.ts";
+
 export { FIELD, NODE_WORDS, TAGS, sourceView } from "./source.ts";
 export type { SourceView } from "./source.ts";
 export { nativeDiagnosticsIn } from "./diagnostics.ts";
 
 /** Kinds of Markdown nodes the native parser produces. */
-export type NodeType =
-  | "document"
-  | "paragraph"
-  | "heading"
-  | "blockQuote"
-  | "codeBlock"
-  | "htmlBlock"
-  | "list"
-  | "listItem"
-  | "footnoteDefinition"
-  | "table"
-  | "tableHead"
-  | "tableRow"
-  | "tableCell"
-  | "emphasis"
-  | "strong"
-  | "strikethrough"
-  | "link"
-  | "image"
-  | "text"
-  | "code"
-  | "html"
-  | "inlineHtml"
-  | "softBreak"
-  | "hardBreak"
-  | "thematicBreak"
-  | "math"
-  | "mathBlock"
-  | "footnoteReference"
-  | "taskListMarker"
-  | "other";
+export type NodeType = (typeof TAGS)[number];
 
 /** Severity the native linter assigns to a finding. */
 export type Level = "error" | "warning" | "info";

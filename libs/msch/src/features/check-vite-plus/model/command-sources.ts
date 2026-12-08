@@ -25,6 +25,8 @@ import {
 } from "#/shared/workspace/index.ts";
 import type { RunTask } from "#/shared/workspace/index.ts";
 
+import { COMMAND_KIND } from "./command-kinds.ts";
+import type { CommandKind } from "./command-kinds.ts";
 import { docSources } from "./doc-sources.ts";
 
 /**
@@ -114,11 +116,6 @@ const FIRST = 1;
  */
 const LINE = "\n";
 
-/**
- * Where a command was written: a script, task, workflow step, git hook, agent setting or document.
- */
-export type CommandKind = "script" | "task" | "step" | "hook" | "agent" | "doc";
-
 /** A command found in a repository with where it was written, so checks can report on it. */
 export interface CommandSource {
   readonly kind: CommandKind;
@@ -164,7 +161,13 @@ const scriptSources =
       Option.getOrElse((): readonly (readonly [string, string])[] => []),
       Arr.map(([name, text]): CommandSource => {
         const offset = offsetOf(source, `"${name}"`);
-        return { kind: "script", file, position: positionOf(source)(offset), name, text };
+        return {
+          kind: COMMAND_KIND.script,
+          file,
+          position: positionOf(source)(offset),
+          name,
+          text,
+        };
       }),
     );
 
@@ -175,7 +178,7 @@ const stepSources =
     pipe(
       runScriptsOf(source),
       Arr.map(({ text, start }): CommandSource => ({
-        kind: "step",
+        kind: COMMAND_KIND.step,
         file,
         position: positionOf(source)(start),
         name: "run",
@@ -190,7 +193,7 @@ const hookSources =
     pipe(
       Str.split(source, LINE),
       Arr.map((text, index): CommandSource => ({
-        kind: "hook",
+        kind: COMMAND_KIND.hook,
         file,
         position: { line: index + FIRST, column: FIRST },
         name,
@@ -236,7 +239,7 @@ const agentSources =
         const program = Arr.headNonEmpty(Str.split(text, " "));
         const offset = offsetOf(source, `"${program}"`);
         return {
-          kind: "agent",
+          kind: COMMAND_KIND.agent,
           file,
           position: positionOf(source)(offset),
           name: COMMAND_KEY,
@@ -262,7 +265,7 @@ const taskSource =
     pipe(
       taskCommand(task.value),
       Option.map((text) => ({
-        kind: "task",
+        kind: COMMAND_KIND.task,
         file,
         position: positionOf(source)(task.start),
         name: keyName(task.key),

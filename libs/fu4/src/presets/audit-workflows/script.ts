@@ -1,5 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import { SCRIPT_LANGUAGE } from "#/config/index.ts";
 import type { ScriptLanguage, Source, SyntaxNode } from "#/config/index.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { descendants, fieldOf, fieldsOf, isType, ofType } from "#/presets/syntax/index.ts";
@@ -59,7 +60,7 @@ const DIALECTS: ReadonlyMap<string, Dialect> = new Map([
  * Parser language to use for each parsable shell family.
  * @hime5 fu4.script.languages
  */
-const LANGUAGES = { bash: "bash", pwsh: "powershell" } as const;
+const LANGUAGES = { bash: SCRIPT_LANGUAGE.bash, pwsh: SCRIPT_LANGUAGE.powershell } as const;
 
 /**
  * PowerShell syntax node types that count as arguments of a command.

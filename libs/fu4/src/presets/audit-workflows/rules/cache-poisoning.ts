@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -49,9 +50,9 @@ const dangerousWrite = (job: NormalJob | ReusableJob): Drafts => {
   return [
     pipe(
       finding(meta),
-      confidence("high"),
-      severity("high"),
-      persona("regular"),
+      confidence(SEVERITY.high),
+      severity(SEVERITY.high),
+      persona(PERSONA.regular),
       at(jobAt),
       at(annotated("trigger provides elevated access to external actors")(trigger.value)),
       atPath(cache.value, primary, annotated("cache writes enabled here")),

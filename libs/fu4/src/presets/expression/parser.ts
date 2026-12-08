@@ -1,6 +1,7 @@
 import { Option, Record as Rec, Result, String as Str, pipe } from "effect";
 
 import type { CompareOp, Expr, ExprError, LogicalOp, TokenKind } from "#/presets/expression/ast.ts";
+import { TOKEN } from "#/presets/expression/ast.ts";
 import { quotes } from "#/presets/text/index.ts";
 
 import { parsePrimary, unexpected } from "./primary.ts";
@@ -73,7 +74,7 @@ const parseIndex =
       return index;
     }
     if (stream.peek() !== "]") {
-      return unexpected(stream)("closing bracket ']' for index access", ["]"]);
+      return unexpected(stream)("closing bracket ']' for index access", [TOKEN.closeBracket]);
     }
     stream.next();
     return Option.some({ type: "index", operand, index: index.value });
@@ -151,7 +152,8 @@ const logical =
   };
 
 /** Entry point of the precedence climb, parsing || chains over && chains over comparisons. */
-const parseOr: Level = (stream) => logical("||", logical("&&", parseCompare(parseOr)))(stream);
+const parseOr: Level = (stream) =>
+  logical(TOKEN.or, logical(TOKEN.and, parseCompare(parseOr)))(stream);
 
 /** Builds the error reported when tokens remain after a complete expression. */
 const remaining = (stream: Stream): ExprError => {

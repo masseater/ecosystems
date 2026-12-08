@@ -1,14 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type {
-  ParseError,
-  Position,
-  Source,
-  SyntaxNode,
-  YamlKind,
-  YamlNode,
-  YamlStyle,
-} from "#/config/index.ts";
+import { YAML_KINDS, YAML_STYLES } from "#/config/index.ts";
+import type { ParseError, Position, Source, SyntaxNode, YamlNode } from "#/config/index.ts";
 import { CONCRETE, FLAG, NONE, SEMANTIC } from "#/native/index.ts";
 import type { SourceView } from "#/native/index.ts";
 
@@ -60,24 +53,6 @@ const LINE_BREAK = /\r\n|\r|\n/u;
  * @hime5 fu4.source.newlines
  */
 const NEWLINES = /\n/gu;
-
-/**
- * YAML node kinds in the order the native parser numbers them.
- * @hime5 fu4.source.yaml-kinds
- */
-const KINDS: readonly YamlKind[] = ["scalar", "sequence", "mapping", "alias"];
-
-/**
- * YAML scalar styles in the order the native parser numbers them.
- * @hime5 fu4.source.yaml-styles
- */
-const STYLES: readonly YamlStyle[] = [
-  "plain",
-  "single-quoted",
-  "double-quoted",
-  "literal",
-  "folded",
-];
 
 /**
  * Looks up an entry by the index the native parser reported, falling back when the index is out of
@@ -132,10 +107,10 @@ const yamlTree = (view: SourceView): ((id: number) => YamlNode) => {
     const children = lazy(() => childrenOf(view, at)(field("childStart"), field("childCount")));
     return {
       id,
-      kind: pick(KINDS, field("kind"), "scalar"),
+      kind: pick(YAML_KINDS, field("kind"), "scalar"),
       tag: view.stringAt(field("tag")),
       value: view.stringAt(field("value")),
-      style: pick(STYLES, field("style"), "plain"),
+      style: pick(YAML_STYLES, field("style"), "plain"),
       line: field("line"),
       column: field("column"),
       get children(): readonly YamlNode[] {

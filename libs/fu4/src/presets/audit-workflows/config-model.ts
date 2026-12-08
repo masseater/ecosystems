@@ -14,10 +14,16 @@ export const USES_POLICIES = ["any", "ref-pin", "hash-pin"] as const;
 export type UsesPolicy = (typeof USES_POLICIES)[number];
 
 /**
+ * Forbidden-uses modes keyed by themselves, so a config names whether it allows or denies rather than spelling it.
+ * @hime5 fu4.config-model.access-by-name
+ */
+export const ACCESS = { allow: "allow", deny: "deny" } as const;
+
+/**
  * Whether a list of action patterns is the only ones allowed or the ones forbidden.
  * @hime5 fu4.config-model.allow-deny
  */
-export const ALLOW_DENY = ["allow", "deny"] as const;
+export const ALLOW_DENY = [ACCESS.allow, ACCESS.deny] as const;
 
 /** Whether forbidden-uses patterns allow or deny the actions they match. */
 export type AllowDeny = (typeof ALLOW_DENY)[number];

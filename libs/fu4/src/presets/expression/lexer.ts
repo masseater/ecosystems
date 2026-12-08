@@ -1,6 +1,7 @@
 import { Option, Record as Rec, pipe } from "effect";
 
 import type { TokenKind } from "#/presets/expression/ast.ts";
+import { TOKEN } from "#/presets/expression/ast.ts";
 import { quoteChar } from "#/presets/text/index.ts";
 
 import { advance, isAlnum, isAlpha, isChar, isDigit, peek } from "./cursor.ts";
@@ -43,13 +44,13 @@ const QUOTE = "'";
  * @hime5 fu4.lexer.single
  */
 const SINGLE: Readonly<Record<string, TokenKind>> = {
-  "(": "(",
-  ")": ")",
-  "[": "[",
-  "]": "]",
-  ".": ".",
-  "*": "*",
-  ",": ",",
+  "(": TOKEN.openParen,
+  ")": TOKEN.closeParen,
+  "[": TOKEN.openBracket,
+  "]": TOKEN.closeBracket,
+  ".": TOKEN.dot,
+  "*": TOKEN.star,
+  ",": TOKEN.comma,
 };
 
 /**
@@ -57,13 +58,13 @@ const SINGLE: Readonly<Record<string, TokenKind>> = {
  * @hime5 fu4.lexer.pairs
  */
 const PAIRS: Readonly<Record<string, Pair>> = {
-  "}": { second: "}", double: "END", place: "end marker }}" },
-  "!": { second: "=", double: "!=", single: "!", place: "" },
-  "<": { second: "=", double: "<=", single: "<", place: "" },
-  ">": { second: "=", double: ">=", single: ">", place: "" },
-  "=": { second: "=", double: "==", place: "== operator" },
-  "&": { second: "&", double: "&&", place: "&& operator" },
-  "|": { second: "|", double: "||", place: "|| operator" },
+  "}": { second: "}", double: TOKEN.end, place: "end marker }}" },
+  "!": { second: "=", double: TOKEN.ne, single: TOKEN.not, place: "" },
+  "<": { second: "=", double: TOKEN.le, single: TOKEN.lt, place: "" },
+  ">": { second: "=", double: TOKEN.ge, single: TOKEN.gt, place: "" },
+  "=": { second: "=", double: TOKEN.eq, place: "== operator" },
+  "&": { second: "&", double: TOKEN.and, place: "&& operator" },
+  "|": { second: "|", double: TOKEN.or, place: "|| operator" },
 };
 
 /** Tests for a character that may continue an identifier, which includes hyphens. */
@@ -72,7 +73,7 @@ const isIdentChar = (char: Option.Option<string>): boolean =>
 
 /** Lexes an identifier such as a context or property name. */
 const lexIdent = (scan: Scan): Lexed =>
-  finished(scan)("IDENT", skipWhile(isIdentChar)(scan.src)(advance(scan.src)(scan.start)));
+  finished(scan)(TOKEN.ident, skipWhile(isIdentChar)(scan.src)(advance(scan.src)(scan.start)));
 
 /** Lexes a single quoted string, where a doubled quote escapes itself. */
 const lexString = (scan: Scan): Lexed => {
@@ -84,7 +85,7 @@ const lexString = (scan: Scan): Lexed => {
     }
     at = advance(scan.src)(at);
     if (isChar(QUOTE)(char) && !isChar(QUOTE)(peek(scan.src)(at))) {
-      return finished(scan)("STRING", at);
+      return finished(scan)(TOKEN.string, at);
     }
     if (isChar(QUOTE)(char)) {
       at = advance(scan.src)(at);

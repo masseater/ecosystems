@@ -1,5 +1,6 @@
 import { Option, pipe } from "effect";
 
+import { YAML_KIND } from "#/config/index.ts";
 import type { YamlNode } from "#/config/index.ts";
 import { EMPTY_RUNS } from "#/presets/action/types.ts";
 import type { ActionRuns, Branding } from "#/presets/action/types.ts";
@@ -26,7 +27,7 @@ const stringAt =
 const stepsOf = (sink: Sink, node: YamlNode): Option.Option<number> =>
   pipe(
     valueAt("steps")(node),
-    Option.filter((steps) => isPresent(sink)(steps, "sequence", ANY_LIST)),
+    Option.filter((steps) => isPresent(sink)(steps, YAML_KIND.sequence, ANY_LIST)),
     Option.map((steps) => steps.children.length),
   );
 
@@ -47,7 +48,7 @@ const presentAt = (sink: Sink, node: YamlNode, key: "args" | "env"): boolean => 
 export const decodeRuns =
   (sink: Sink) =>
   (node: YamlNode): ActionRuns => {
-    if (!isPresent(sink)(node, "mapping", "actionlint.ActionMetadataRuns")) {
+    if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ActionMetadataRuns")) {
       return EMPTY_RUNS;
     }
     const text = stringAt(sink, node);
@@ -72,7 +73,7 @@ export const decodeRuns =
 export const decodeBranding =
   (sink: Sink) =>
   (node: YamlNode): Branding => {
-    if (!isPresent(sink)(node, "mapping", "actionlint.ActionMetadataBranding")) {
+    if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ActionMetadataBranding")) {
       return { icon: "", color: "" };
     }
     const text = stringAt(sink, node);

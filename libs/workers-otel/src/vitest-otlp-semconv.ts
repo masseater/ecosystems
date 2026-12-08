@@ -22,7 +22,7 @@ import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import type { TestProject } from "vite-plus/test/node";
 
-import { FORWARD_KEY, SEMCONV_KEY } from "#/semconv/index.ts";
+import { FORWARD_KEY, SEMCONV_KEY, SEMCONV_LEVELS } from "#/semconv/index.ts";
 import type { ResolvedSemconv, SemconvLevel } from "#/semconv/index.ts";
 
 /** Schema constructor for the tagged error raised when the semantic convention check fails. */
@@ -32,13 +32,6 @@ class SemconvCheckFailed extends taggedError<
   SemconvCheckFailed,
   { readonly brand: unique symbol }
 >()("SemconvCheckFailed", { message: Schema.String }) {}
-
-/**
- * Weaver advice levels in increasing severity, used to compare a finding with the configured
- * failure level.
- * @hime5 workers-otel.vitest-otlp-semconv.levels
- */
-const LEVELS: readonly SemconvLevel[] = ["information", "improvement", "violation"];
 
 /**
  * Field of the Weaver live-check report that holds a list of advice.
@@ -97,7 +90,7 @@ interface Weaver {
 /** One piece of advice in the Weaver report, with its level, message and the signal it concerns. */
 const Advice = Schema.Struct({
   id: Schema.String,
-  level: Schema.Literals(LEVELS),
+  level: Schema.Literals(SEMCONV_LEVELS),
   message: Schema.String,
   signal_name: Schema.NullOr(Schema.String),
 });
@@ -145,7 +138,7 @@ const adviceIn = (json: unknown): readonly unknown[] =>
 const atLeast =
   (failOn: SemconvLevel) =>
   (finding: Finding): boolean =>
-    LEVELS.indexOf(finding.level) >= LEVELS.indexOf(failOn);
+    SEMCONV_LEVELS.indexOf(finding.level) >= SEMCONV_LEVELS.indexOf(failOn);
 
 /** Parenthesized signal name appended to a finding description when the advice names one. */
 const signalSuffix = (finding: Finding): string =>

@@ -3,6 +3,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { is, isOperand, next, reaches, take } from "#/presets/audit-workflows/args.ts";
 import type { Taken } from "#/presets/audit-workflows/args.ts";
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import {
   annotated,
@@ -154,8 +155,8 @@ const check = (step: StepView, context: AuditContext): Drafts => {
     Arr.map((command) =>
       pipe(
         finding(meta),
-        severity("low"),
-        confidence("high"),
+        severity(SEVERITY.low),
+        confidence(SEVERITY.high),
         at(hidden(step.location)),
         atPath(step.location, withKeys("run"), keyOnly, annotated("this step")),
         atPath(

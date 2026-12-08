@@ -1,6 +1,7 @@
 import { Effect, Option, pipe } from "effect";
 
 import type { Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Comment, FindingDraft } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
@@ -63,9 +64,9 @@ const missingVersion =
     return [
       pipe(
         finding(meta),
-        severity("low"),
-        confidence("high"),
-        persona("pedantic"),
+        severity(SEVERITY.low),
+        confidence(SEVERITY.high),
+        persona(PERSONA.pedantic),
         at(hidden(pin.target.location)),
         at(flagged(annotation)(pin)),
         tip(advice),
@@ -104,8 +105,8 @@ const mismatch =
   (found: Option.Option<ResolvedRef>): GitHubEffect<Drafts> => {
     const draft = pipe(
       finding(meta),
-      severity("medium"),
-      confidence("high"),
+      severity(SEVERITY.medium),
+      confidence(SEVERITY.high),
       at(hidden(pin.target.location)),
       atRaw(commentLocation({ target: pin.target, version, comment })(found)),
     );

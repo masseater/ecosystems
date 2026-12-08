@@ -1,6 +1,6 @@
 import { Option, Array as Arr, pipe, Function as Fn } from "effect";
 
-import { extensionsOf } from "./extensions.ts";
+import { EXTENSION_KIND, extensionsOf } from "./extensions.ts";
 import type { Extensions } from "./extensions.ts";
 import { Messages, emitTrace, formatMessage, traceMessage } from "./messages.ts";
 import { packageIdToString } from "./package-json.ts";
@@ -151,9 +151,9 @@ export const resolveNestedModule: {
 /** File kinds to look for, leaving out declaration files when they are not wanted. */
 const extensionsFor = (options: ResolverOptions): Extensions => {
   if (options.noDtsResolution) {
-    return extensionsOf("TypeScript", "JavaScript", "Json");
+    return extensionsOf(EXTENSION_KIND.TypeScript, "JavaScript", "Json");
   }
-  return extensionsOf("TypeScript", "JavaScript", "Declaration", "Json");
+  return extensionsOf(EXTENSION_KIND.TypeScript, "JavaScript", "Declaration", "Json");
 };
 
 /** Which package.json features apply in a directory, by resolution kind and import mode. */

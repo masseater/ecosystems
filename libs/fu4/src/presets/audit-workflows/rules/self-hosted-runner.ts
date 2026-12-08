@@ -1,6 +1,7 @@
 import { Array as Arr, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   FindingDraft,
   SymbolicLocation,
@@ -35,8 +36,8 @@ const base = (
   pipe(
     finding(meta),
     confidence(level),
-    severity("medium"),
-    persona("auditor"),
+    severity(SEVERITY.medium),
+    persona(PERSONA.auditor),
     atPath(jobLocation(job), primary, withKeys("runs-on"), annotated(annotation)),
   );
 
@@ -62,13 +63,13 @@ const reported =
   (runner: Runner): Drafts => {
     if (runner.type === "self-hosted") {
       if (runner.evidence === "runner-group") {
-        return [base(job, "runner group used here", "high")];
+        return [base(job, "runner group used here", SEVERITY.high)];
       }
       return [
         withMatrix(
           "matrix declares self-hosted runner",
           runner,
-        )(base(job, "self-hosted runner used here", "high")),
+        )(base(job, "self-hosted runner used here", SEVERITY.high)),
       ];
     }
     if (runner.type === "indeterminate" && runner.selfHostedEvidence) {
@@ -76,7 +77,7 @@ const reported =
         withMatrix(
           "matrix may use self-hosted runners",
           runner,
-        )(base(job, "expression may expand into a self-hosted runner", "low")),
+        )(base(job, "expression may expand into a self-hosted runner", SEVERITY.low)),
       ];
     }
     return [];

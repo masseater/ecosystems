@@ -140,10 +140,28 @@ interface Context {
 }
 
 /**
+ * OTLP metric data kinds keyed by themselves, so an encoder names the kind it writes rather than spelling it.
+ * @hime5 workers-otel.otlp-schema.metric-type-by-name
+ */
+export const METRIC_TYPE = {
+  sum: "sum",
+  gauge: "gauge",
+  histogram: "histogram",
+  exponentialHistogram: "exponentialHistogram",
+  summary: "summary",
+} as const;
+
+/**
  * OTLP metric kinds, checked in order to find which one a metric holds its data under.
  * @hime5 workers-otel.otlp-schema.metric-types
  */
-const METRIC_TYPES = ["sum", "gauge", "histogram", "exponentialHistogram", "summary"] as const;
+export const METRIC_TYPES = [
+  METRIC_TYPE.sum,
+  METRIC_TYPE.gauge,
+  METRIC_TYPE.histogram,
+  METRIC_TYPE.exponentialHistogram,
+  METRIC_TYPE.summary,
+] as const;
 
 /**
  * Flattens a metric into its kind, data points and origin, marking it unknown when no kind is

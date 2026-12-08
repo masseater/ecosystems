@@ -15,14 +15,56 @@ import type { ChildProcessSpawner } from "effect/process";
 
 import { assetOf, executableOf, targetOf } from "./target.ts";
 
+/** Local alias of the Schema tagged error constructor used to declare the release check failure. */
 const taggedError = Schema.TaggedError;
+
+/**
+ * Name given to the wrapped test client when checking a release executable.
+ * @hime5 veltrion.check-release.cli-name
+ */
 const CLI = "check-cli";
+
+/**
+ * Placeholder MCP server address baked into the wrapped test client.
+ * @hime5 veltrion.check-release.server-url
+ */
 const URL = "https://mcp.example.com/mcp";
+
+/**
+ * Host of the placeholder server, which the help output must not leak.
+ * @hime5 veltrion.check-release.server-host
+ */
 const HOST = "mcp.example.com";
+
+/**
+ * Environment variable the wrapped client reads its Access client id from, which must be reported
+ * as missing.
+ * @hime5 veltrion.check-release.client-id-variable
+ */
 const VARIABLE = "CHECK_CLIENT_ID";
+
+/**
+ * Exit code of a process that finished without error.
+ * @hime5 veltrion.check-release.success-code
+ */
 const SUCCESS = 0;
+
+/**
+ * Exit code the wrapped client must return when its required variable is unset.
+ * @hime5 veltrion.check-release.missing-env-code
+ */
 const MISSING_ENV = 2;
+
+/**
+ * File permissions that let the downloaded release asset run.
+ * @hime5 veltrion.check-release.executable-mode
+ */
 const EXECUTABLE_MODE = 0o755;
+
+/**
+ * Path of the macOS tool that verifies the code signature of the wrapped client.
+ * @hime5 veltrion.check-release.codesign
+ */
 const CODESIGN = "/usr/bin/codesign";
 
 class ReleaseCheckFailed extends taggedError<
@@ -30,18 +72,21 @@ class ReleaseCheckFailed extends taggedError<
   { readonly brand: unique symbol }
 >()("ReleaseCheckFailed", { message: Schema.String }) {}
 
+/** Exit code and captured output of a finished child process. */
 interface Ran {
   readonly code: number;
   readonly stdout: string;
   readonly stderr: string;
 }
 
+/** Effect that spawns child processes and may fail with a platform error. */
 type Spawned<Value> = Effect.Effect<
   Value,
   PlatformError.PlatformError,
   ChildProcessSpawner.ChildProcessSpawner
 >;
 
+/** Runs an executable without the parent environment and captures its exit code and output. */
 const run = (file: string, args: readonly string[]): Spawned<Ran> =>
   Effect.gen(function* ran() {
     const handle = yield* ChildProcess.make(file, args, { extendEnv: false, stdin: "ignore" });
@@ -56,6 +101,7 @@ const run = (file: string, args: readonly string[]): Spawned<Ran> =>
     return { code: Number(code), stdout, stderr };
   }).pipe(Effect.scoped);
 
+/** Lists the expectations that the help, auth and tools runs of the wrapped client failed. */
 const problemsOf = ([help, auth, tools]: readonly [Ran, Ran, Ran]): readonly string[] =>
   pipe(
     [
@@ -71,6 +117,7 @@ const problemsOf = ([help, auth, tools]: readonly [Ran, Ran, Ran]): readonly str
     Arr.map(([, problem]) => problem),
   );
 
+/** Reports a problem when codesign rejects the wrapped client. */
 const unsigned = (wrapped: string): Spawned<readonly string[]> =>
   run(CODESIGN, ["--verify", "--strict", wrapped]).pipe(
     Effect.map(({ code, stderr }) =>
@@ -78,12 +125,17 @@ const unsigned = (wrapped: string): Spawned<readonly string[]> =>
     ),
   );
 
+/** Checks the code signature only on macOS, where release executables must be signed. */
 const signingProblems = (wrapped: string): Spawned<readonly string[]> =>
   unsigned(wrapped).pipe(
     Effect.when(Effect.sync(() => process.platform === "darwin")),
     Effect.map((problems) => Arr.flatten(Arr.getSomes([problems]))),
   );
 
+/**
+ * Release target of the current machine, failing the check when veltrion builds none for it.
+ * @hime5 veltrion.check-release.host-target
+ */
 const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).pipe(
   Effect.mapError(() =>
     ReleaseCheckFailed.make({
@@ -92,6 +144,9 @@ const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).p
   ),
 );
 
+/**
+ * Makes the built release asset executable and uses it to wrap a test client in a temporary folder.
+ */
 const wrapAsset = Effect.fn("veltrion.wrapAsset")(function* wrapAsset(packageDir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -118,6 +173,10 @@ const wrapAsset = Effect.fn("veltrion.wrapAsset")(function* wrapAsset(packageDir
   return wrapped;
 });
 
+/**
+ * Wraps a test client with the release asset and fails with every problem found running and
+ * verifying it.
+ */
 const checkRelease = Effect.fn("veltrion.checkRelease")(function* checkRelease(packageDir: string) {
   const wrapped = yield* wrapAsset(packageDir);
   const ran = yield* Effect.all(
@@ -131,6 +190,7 @@ const checkRelease = Effect.fn("veltrion.checkRelease")(function* checkRelease(p
   );
 }, Effect.scoped);
 
+/** Entry point that checks a release asset of a package directory as a Node.js program. */
 export const runCheckRelease = (packageDir: string): void => {
   checkRelease(packageDir).pipe(runMain("veltrion-check-release"));
 };

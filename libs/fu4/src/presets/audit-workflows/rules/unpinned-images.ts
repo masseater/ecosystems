@@ -3,7 +3,14 @@ import { Array as Arr, Option, pipe } from "effect";
 import { dockerLocation } from "#/presets/audit-workflows/action.ts";
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import { literalItems } from "#/presets/audit-workflows/common.ts";
-import { at, confidence, finding, persona, severity } from "#/presets/audit-workflows/finding.ts";
+import {
+  at,
+  confidence,
+  finding,
+  persona,
+  severity,
+  SEVERITY,
+} from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
 import type { MatrixView } from "#/presets/audit-workflows/step.ts";
 import { stepLocation, stepsOf } from "#/presets/audit-workflows/workflow-steps.ts";
@@ -29,7 +36,7 @@ const classify = (images: readonly ImageAt[], matrix: Option.Option<MatrixView>)
       Arr.map(candidatesOf(matrix)(entry), (candidate) =>
         pipe(
           finding(meta),
-          severity("high"),
+          severity(SEVERITY.high),
           confidence(candidate.confidence),
           persona(candidate.persona),
           at(annotated(candidate.annotation)(candidate.location)),

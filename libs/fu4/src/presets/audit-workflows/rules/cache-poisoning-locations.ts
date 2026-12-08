@@ -2,6 +2,7 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import type { Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { ControlOrigin, Usage } from "#/presets/audit-workflows/coordinate-model.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import type { WorkflowInput } from "#/presets/audit-workflows/input-model.ts";
@@ -161,8 +162,8 @@ export const cacheAware =
       Option.map((usage) =>
         pipe(
           finding(meta),
-          confidence("low"),
-          severity("high"),
+          confidence(SEVERITY.low),
+          severity(SEVERITY.high),
           at(origin),
           at(...locationsOf(step)(usage)),
           at(hidden(step.location)),

@@ -1,6 +1,7 @@
 import { String as Str, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
 import { repoLocation } from "#/presets/audit-workflows/pre-commit.ts";
@@ -48,8 +49,8 @@ export const insecureUrlScheme: Audit = {
     return [
       pipe(
         finding(meta),
-        confidence("high"),
-        severity("high"),
+        confidence(SEVERITY.high),
+        severity(SEVERITY.high),
         atPath(repoLocation(repo), primary, withKeys("repo"), annotated(annotation), url),
       ),
     ];

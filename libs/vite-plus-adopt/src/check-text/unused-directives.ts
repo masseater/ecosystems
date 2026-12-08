@@ -34,7 +34,7 @@ const FIRST = 1;
 const START = 0;
 
 /**
- * A range a textlint-disable comment asked to hide, with the rule it names and where the comment
+ * A range a comment switching textlint off asked to hide, with the rule it names and where the comment
  * sits.
  */
 export interface Ignored {
@@ -51,7 +51,7 @@ export interface Recording {
   readonly ignored: () => readonly Ignored[];
 }
 
-/** A textlint-disable comment that hides nothing, with its place and the message to report. */
+/** A comment switching textlint off that hides nothing, with its place and the message to report. */
 export interface Unused {
   readonly file: string;
   readonly line: number;

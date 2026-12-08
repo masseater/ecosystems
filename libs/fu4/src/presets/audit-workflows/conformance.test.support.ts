@@ -55,7 +55,7 @@ const FIRST = 1;
 
 /**
  * Runs audits one at a time so findings are reported in a stable order.
- * @hime5 fu4.test.conformance.sequential
+ * @hime5 fu4.test.conformance-support.sequential
  */
 const SEQUENTIAL = { concurrency: 1 } as const;
 

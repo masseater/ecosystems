@@ -6,6 +6,7 @@ import {
   updateLocationWithGrip,
   updatesOf,
 } from "#/presets/audit-workflows/dependabot.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
 
@@ -36,8 +37,8 @@ export const dependabotExecution: Audit = {
       Arr.map((update) =>
         pipe(
           finding(meta),
-          confidence("high"),
-          severity("high"),
+          confidence(SEVERITY.high),
+          severity(SEVERITY.high),
           atPath(
             updateLocation(update),
             withKeys("insecure-external-code-execution"),

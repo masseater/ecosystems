@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
   atPath,
@@ -68,8 +69,8 @@ const uses = (view: StepView): Drafts => {
         annotated("installs packages in a brittle manner"),
       ),
       tip("always use a virtual environment to manage Python packages"),
-      severity("low"),
-      confidence("high"),
+      severity(SEVERITY.low),
+      confidence(SEVERITY.high),
     ),
   ];
 };
@@ -88,8 +89,8 @@ const run = (view: StepView): Drafts =>
         return [
           pipe(
             finding(meta),
-            confidence("high"),
-            severity("low"),
+            confidence(SEVERITY.high),
+            severity(SEVERITY.low),
             at(annotated("Windows CMD shell limits analysis")(view.locationWithGrip)),
             at(primary(location)),
             tip("use 'shell: pwsh' or 'shell: bash' for improved analysis"),
@@ -99,9 +100,9 @@ const run = (view: StepView): Drafts =>
       return [
         pipe(
           finding(meta),
-          confidence("high"),
-          severity("low"),
-          persona("auditor"),
+          confidence(SEVERITY.high),
+          severity(SEVERITY.low),
+          persona(PERSONA.auditor),
           atPath(view.location, withKeys("run"), keyOnly, annotated("uses a non-well-known shell")),
           at(primary(location)),
           tip("use a shell that's well-known to GitHub Actions, like 'bash' or 'pwsh'"),

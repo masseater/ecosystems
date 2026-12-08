@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import {
   atPath,
   confidence,
@@ -49,9 +50,9 @@ const step = (view: StepView, context: AuditContext): Drafts => {
   return [
     pipe(
       finding(meta),
-      confidence("high"),
-      severity("high"),
-      persona("regular"),
+      confidence(SEVERITY.high),
+      severity(SEVERITY.high),
+      persona(PERSONA.regular),
       atPath(
         view.location,
         primary,
@@ -84,9 +85,9 @@ export const forbiddenUses: Audit = {
     return [
       pipe(
         finding(meta),
-        confidence("high"),
-        severity("high"),
-        persona("regular"),
+        confidence(SEVERITY.high),
+        severity(SEVERITY.high),
+        persona(PERSONA.regular),
         atPath(
           repoLocation(repo),
           withKeys("repo"),

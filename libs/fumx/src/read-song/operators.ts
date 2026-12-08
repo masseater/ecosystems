@@ -3,7 +3,7 @@ import { Array as Arr, Match, Option, pipe } from "effect";
 import type { Binary } from "#generated/langium/ast.ts";
 
 import type { From } from "./problem.ts";
-import { MEASURES, fits, scalar } from "./types.ts";
+import { MEASURE, MEASURES, fits, scalar } from "./types.ts";
 import type { Scalar, Type } from "./types.ts";
 import { boolValue, numberValue, sameValue } from "./values.ts";
 import type { Value } from "./values.ts";
@@ -171,7 +171,7 @@ const additiveRule: From<Operands, Option.Option<Rule>> = ({ operator, left, rig
     return Option.some(ruled("pitch")(operator));
   }
   if (operator === "-" && left.kind === "pitch" && right.kind === "pitch") {
-    return Option.some(ruled("semitones")(operator));
+    return Option.some(ruled(MEASURE.semitones)(operator));
   }
   return pipe(
     scalarOf(left),

@@ -18,7 +18,7 @@ import type {
   UsesPolicy,
   AllowDeny,
 } from "#/presets/audit-workflows/config-model.ts";
-import { USES_POLICIES } from "#/presets/audit-workflows/config-model.ts";
+import { USES_POLICIES, ACCESS } from "#/presets/audit-workflows/config-model.ts";
 import { SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
 
 import { parsePattern, patternKey } from "./uses.ts";
@@ -259,9 +259,9 @@ const forbiddenOf = settingOf(
   (): Config["forbiddenUses"] => Option.none(),
 )((each) => {
   if ("allow" in each) {
-    return patternsOf("allow")(each.allow);
+    return patternsOf(ACCESS.allow)(each.allow);
   }
-  return patternsOf("deny")(each.deny);
+  return patternsOf(ACCESS.deny)(each.deny);
 });
 
 /** Reads the allow list of an audit's settings, empty when not configured. */

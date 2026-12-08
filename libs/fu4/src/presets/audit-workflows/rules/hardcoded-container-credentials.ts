@@ -3,6 +3,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { literalItems } from "#/presets/audit-workflows/common.ts";
 import { extracted } from "#/presets/audit-workflows/expressions.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -31,7 +32,7 @@ const hardcoded = (container: Container): boolean =>
 
 /** Builds a high severity finding at a location. */
 const draft = (location: SymbolicLocation): FindingDraft =>
-  pipe(finding(meta), severity("high"), confidence("high"), at(location));
+  pipe(finding(meta), severity(SEVERITY.high), confidence(SEVERITY.high), at(location));
 
 /**
  * Audit that flags job and service containers whose registry password is written into the workflow.

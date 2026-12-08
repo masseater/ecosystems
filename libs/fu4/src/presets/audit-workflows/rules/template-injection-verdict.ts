@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import { capabilityOf } from "#/presets/audit-workflows/capabilities.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Confidence, Persona, Severity } from "#/presets/audit-workflows/finding-model.ts";
 import { expandsToStaticValues } from "#/presets/audit-workflows/matrix.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
@@ -48,17 +49,17 @@ const isSafe = (context: ContextExpr): boolean =>
 /** Rates an environment variable read lower when the step sets it to a static value. */
 const envVerdict = (context: ContextExpr, view: StepView): Verdict => {
   if (view.envIsStatic(context)) {
-    return ["low", "high", "pedantic"];
+    return ["low", SEVERITY.high, "pedantic"];
   }
-  return ["low", "high", "regular"];
+  return ["low", SEVERITY.high, "regular"];
 };
 
 /** Rates a known attacker-controlled context by whether its value is structured or free text. */
 const controlledVerdict = (capability: string): Verdict => {
   if (capability === "structured") {
-    return ["medium", "high", "regular"];
+    return ["medium", SEVERITY.high, "regular"];
   }
-  return ["high", "high", "regular"];
+  return ["high", SEVERITY.high, "regular"];
 };
 
 /** Rates an input by what the step knows about its capability, from fixed to free text. */
@@ -67,15 +68,15 @@ const inputVerdict = (context: ContextExpr, view: StepView): Verdict =>
     singleTail(context),
     Option.flatMap(view.getInput),
     Option.match({
-      onNone: (): Verdict => ["low", "low", "regular"],
+      onNone: (): Verdict => ["low", SEVERITY.low, "regular"],
       onSome: (capability): Verdict => {
         if (capability === "fixed") {
-          return ["low", "high", "pedantic"];
+          return ["low", SEVERITY.high, "pedantic"];
         }
         if (capability === "structured") {
-          return ["medium", "high", "regular"];
+          return ["medium", SEVERITY.high, "regular"];
         }
-        return ["high", "high", "regular"];
+        return ["high", SEVERITY.high, "regular"];
       },
     }),
   );
@@ -88,7 +89,7 @@ const matrixVerdict: Judge = (context, view) =>
   pipe(
     view.matrix,
     Option.filter((matrix) => !expandsToStaticValues(matrix)(context)),
-    Option.map((): Verdict => ["medium", "medium", "regular"]),
+    Option.map((): Verdict => ["medium", SEVERITY.medium, "regular"]),
   );
 
 /**

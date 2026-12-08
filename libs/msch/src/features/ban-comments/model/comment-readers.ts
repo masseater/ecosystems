@@ -19,29 +19,67 @@ import { commentsFrom, unreadable } from "./found-comment.ts";
 import type { CommentsUnreadable, Found, FoundComment } from "./found-comment.ts";
 
 /**
+ * Tree-sitter grammars keyed by themselves, so a file type picks its comment reader by naming a grammar rather than spelling it.
+ * @hime5 msch.comment-readers.grammar-by-name
+ */
+export const GRAMMAR = {
+  bash: "bash",
+  "c-sharp": "c-sharp",
+  cpp: "cpp",
+  css: "css",
+  javascript: "javascript",
+  powershell: "powershell",
+  rust: "rust",
+  tsx: "tsx",
+  typescript: "typescript",
+} as const;
+
+/**
  * Languages whose comments are read with a tree-sitter grammar.
  * @hime5 msch.comment-readers.grammars
  */
 const GRAMMARS = [
-  "bash",
-  "c-sharp",
-  "cpp",
-  "css",
-  "javascript",
-  "powershell",
-  "rust",
-  "tsx",
-  "typescript",
+  GRAMMAR.bash,
+  GRAMMAR["c-sharp"],
+  GRAMMAR.cpp,
+  GRAMMAR.css,
+  GRAMMAR.javascript,
+  GRAMMAR.powershell,
+  GRAMMAR.rust,
+  GRAMMAR.tsx,
+  GRAMMAR.typescript,
 ] as const;
 
 /** Language read with a tree-sitter grammar. */
 export type Grammar = (typeof GRAMMARS)[number];
 
+/**
+ * Markup languages keyed by themselves, read with an HTML or XML parser, so the reader table names
+ * them rather than spelling them.
+ * @hime5 msch.comment-readers.markup-by-name
+ */
+const MARKUP = { html: "html", xml: "xml" } as const;
+
 /** Markup language read with an HTML or XML parser. */
-export type Markup = "html" | "xml";
+export type Markup = (typeof MARKUP)[keyof typeof MARKUP];
+
+/**
+ * Every way of reading a file's comments: the tree-sitter grammars, the markup parsers, and the
+ * readers of config and query formats.
+ * @hime5 msch.comment-readers.readers
+ */
+const READERS = [
+  ...GRAMMARS,
+  MARKUP.html,
+  MARKUP.xml,
+  "dockerfile",
+  "sql",
+  "toml",
+  "yaml",
+] as const;
 
 /** Every way of reading a file's comments. */
-export type Reader = Grammar | Markup | "yaml" | "toml" | "sql" | "dockerfile";
+export type Reader = (typeof READERS)[number];
 
 /** Lookup of the loaded tree-sitter languages. */
 export type Grammars = (grammar: Grammar) => Option.Option<Language>;
@@ -240,8 +278,8 @@ export const commentsWith =
       return syntaxComments(grammars, reader)(source);
     }
     const readers = {
-      html: markupComments(grammars, "html"),
-      xml: markupComments(grammars, "xml"),
+      html: markupComments(grammars, MARKUP.html),
+      xml: markupComments(grammars, MARKUP.xml),
       yaml: yamlComments,
       toml: tomlComments,
       sql: sqlComments,

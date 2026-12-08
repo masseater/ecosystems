@@ -2,6 +2,7 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Effect, FileSystem, ManagedRuntime, Path, pipe } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
+import { INPUT_KIND } from "#/config/index.ts";
 import { lintText } from "#/lint-text.test.support.ts";
 
 import { zizmor } from "./presets.ts";
@@ -37,7 +38,7 @@ test("reports zizmor findings at character columns, as zizmor prints them", () =
     const found = yield* lintText({
       root,
       path: INPUT,
-      kind: "workflow",
+      kind: INPUT_KIND.workflow,
       text,
       config: zizmor({ persona: "pedantic", online: false }),
     });

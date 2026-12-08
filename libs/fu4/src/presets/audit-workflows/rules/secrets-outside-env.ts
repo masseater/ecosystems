@@ -2,6 +2,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { asBare, fencedInRoute, parseBare } from "#/presets/audit-workflows/expressions.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
   atRaw,
@@ -71,9 +72,9 @@ export const secretsOutsideEnv: Audit = {
             const within = subfeatureOf(fenced.start + spanned.origin.start)(spanned.origin.raw);
             return pipe(
               finding(meta),
-              persona("auditor"),
-              severity("medium"),
-              confidence("high"),
+              persona(PERSONA.auditor),
+              severity(SEVERITY.medium),
+              confidence(SEVERITY.high),
               at(hidden(location)),
               at(keyOnly(location)),
               atRaw(subfeatureLocation(document)(symbolic, within)),

@@ -10,7 +10,7 @@ const RELEASE_PLEASE = /^googleapis\/release-please-action(?:@|$)/u;
 
 /**
  * Explains that releases are manual and points to the publish workflow instead of release-please.
- * @hime5 msch.release-please.message
+ * @hime5 msch.guard-release-please.message
  */
 const MESSAGE =
   "releases with release-please. Releases are manual: bump the version in a PR, then run the publish workflow, which runs `msch publish` for the workspace.";
@@ -19,7 +19,7 @@ const MESSAGE =
  * Workflow rule that reports the release-please action, since releases are bumped by hand and
  * published through msch.
  * @internal
- * @hime5 msch.release-please.rule
+ * @hime5 msch.guard-release-please.rule
  */
 export const releasePlease = workflowRule({
   description: "Reports the release-please action, because releases here are manual",

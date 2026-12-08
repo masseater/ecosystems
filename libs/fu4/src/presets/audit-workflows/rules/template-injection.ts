@@ -9,6 +9,7 @@ import {
   finding,
   persona,
   severity,
+  SEVERITY,
 } from "#/presets/audit-workflows/finding.ts";
 import { annotated, hidden, primary, withSubfeature } from "#/presets/audit-workflows/location.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
@@ -52,7 +53,7 @@ const injectable = (text: string, view: StepView): readonly (readonly [Subfeatur
         return [
           [
             subfeatureOf(fenced.start)(parsed.origin.raw),
-            ["low", "high", "pedantic"] as Verdict,
+            ["low", SEVERITY.high, "pedantic"] as Verdict,
           ] as const,
         ];
       }

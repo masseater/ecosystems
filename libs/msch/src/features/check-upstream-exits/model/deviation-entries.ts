@@ -34,8 +34,15 @@ const KEY_SEPARATOR = ".";
  */
 const PATCH_SOURCE_DEPTH = 2;
 
+/**
+ * Config sections that hold a deviation from upstream: the pnpm workspace sections and the Cargo
+ * patch table.
+ * @hime5 msch.deviation-entries.sections
+ */
+const SECTIONS = [...WORKSPACE_SECTIONS, CARGO_PATCH] as const;
+
 /** Config section that holds a deviation from upstream. */
-export type Section = (typeof WORKSPACE_SECTIONS)[number] | typeof CARGO_PATCH;
+export type Section = (typeof SECTIONS)[number];
 
 /** One override, patch or extension of an upstream package, with where it is written. */
 export interface DeviationEntry {

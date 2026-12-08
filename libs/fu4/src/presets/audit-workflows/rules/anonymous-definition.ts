@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import {
   at,
   atPath,
@@ -40,9 +41,9 @@ export const anonymousDefinition: Audit = {
       onNone: () => [
         pipe(
           finding(meta),
-          severity("low"),
-          confidence("high"),
-          persona("pedantic"),
+          severity(SEVERITY.low),
+          confidence(SEVERITY.high),
+          persona(PERSONA.pedantic),
           at(workflowAt),
           tip("use 'name: ...' to give this workflow a name"),
         ),
@@ -54,9 +55,9 @@ export const anonymousDefinition: Audit = {
       Arr.map((job) =>
         pipe(
           finding(meta),
-          severity("informational"),
-          confidence("high"),
-          persona("pedantic"),
+          severity(SEVERITY.informational),
+          confidence(SEVERITY.high),
+          persona(PERSONA.pedantic),
           atPath(jobLocationWithGrip(job), primary),
           tip("use 'name: ...' to give this job a name"),
         ),

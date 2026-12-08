@@ -7,15 +7,12 @@ import { EffectSchema, PlayParamSchema, SendSchema } from "./sound.ts";
 
 /**
  * Musical roles a track can be marked with, which analysis uses to judge harmony and voice leading.
+ * @hime5 fumx.song.roles
  */
-const RoleSchema = Schema.Literals([
-  "melody",
-  "countermelody",
-  "bass",
-  "harmony",
-  "drums",
-  "texture",
-]);
+const ROLES = ["melody", "countermelody", "bass", "harmony", "drums", "texture"] as const;
+
+/** Schema that accepts only the musical roles a track can be marked with. */
+const RoleSchema = Schema.Literals(ROLES);
 
 /** Musical role of a track in the arrangement, such as melody or bass. */
 export type Role = typeof RoleSchema.Type;

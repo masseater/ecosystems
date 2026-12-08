@@ -6,6 +6,7 @@ import { decibelsOf, hertzOf, millisecondsOf, percentOf, pitchOf, semitonesOf } 
 import type { Literal } from "#generated/langium/ast.ts";
 
 import type { From } from "./problem.ts";
+import type { MEASURES } from "./types.ts";
 
 /**
  * Cent offset of a pitch that sits exactly on a semitone.
@@ -14,7 +15,7 @@ import type { From } from "./problem.ts";
 const NONE = 0;
 
 /** Units a value in the song language can be written in. */
-export type Measure = "decibels" | "percent" | "hertz" | "time" | "semitones";
+export type Measure = (typeof MEASURES)[number];
 
 /** Value an expression in the song language evaluates to. */
 export type Value =

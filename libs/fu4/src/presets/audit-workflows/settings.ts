@@ -1,7 +1,7 @@
 import { Option, Predicate, Result, Schema, pipe } from "effect";
 
 import type { Config } from "#/presets/audit-workflows/config-model.ts";
-import { SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
+import { PERSONAS, SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
 import type { Confidence, Persona, Severity } from "#/presets/audit-workflows/finding-model.ts";
 
 import { loadConfig } from "./config-decode.ts";
@@ -21,12 +21,6 @@ export interface ZizmorSettings {
 
 /** The zizmor settings, or why they are invalid. */
 export type ParsedSettings = Result.Result<ZizmorSettings, string>;
-
-/**
- * Personas zizmor accepts, from the most to the least findings.
- * @hime5 fu4.audit-workflows.settings.personas
- */
-export const PERSONAS: readonly Persona[] = ["auditor", "pedantic", "regular"];
 
 /**
  * Confidence levels a zizmor finding can have, lowest first.

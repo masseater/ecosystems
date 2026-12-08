@@ -1,6 +1,6 @@
 import { Option, Function as Fn } from "effect";
 
-import { extensionsOf } from "./extensions.ts";
+import { EXTENSION_KIND, extensionsOf } from "./extensions.ts";
 import type { Extensions } from "./extensions.ts";
 import { Messages, traceMessage } from "./messages.ts";
 import { readPackageJsonMainField, readPackageJsonTypesFields } from "./package-json-fields.ts";
@@ -91,7 +91,7 @@ const INDEX = "index";
  */
 const expandDeclarationOnly = (extensions: Extensions): Extensions => {
   if (extensions.length === DECLARATION_ONLY_SIZE && extensions.includes("Declaration")) {
-    return extensionsOf("TypeScript", "Declaration");
+    return extensionsOf(EXTENSION_KIND.TypeScript, "Declaration");
   }
   return extensions;
 };

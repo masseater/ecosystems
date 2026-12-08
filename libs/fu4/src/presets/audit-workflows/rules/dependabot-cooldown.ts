@@ -8,6 +8,7 @@ import {
   updatesOf,
 } from "#/presets/audit-workflows/dependabot.ts";
 import type { UpdateView } from "#/presets/audit-workflows/dependabot.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { FindingDraft, SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -83,7 +84,7 @@ const implicit = (minimum: number): string =>
 
 /** Medium-severity cooldown finding at a location. */
 const draftAt = (location: SymbolicLocation): FindingDraft =>
-  pipe(finding(meta), at(location), confidence("high"), severity("medium"));
+  pipe(finding(meta), at(location), confidence(SEVERITY.high), severity(SEVERITY.medium));
 
 /** Findings for each semver cooldown setting below the minimum. */
 const semverDrafts = ({ minimum, update, cooldown }: Configured): readonly FindingDraft[] =>

@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { atRaw, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import {
   annotated,
@@ -99,8 +100,8 @@ export const unsoundTernary: Audit = {
         const at = subfeatureOf(span.start + value.origin.start)(value.origin.raw);
         return pipe(
           finding(meta),
-          confidence("high"),
-          severity("low"),
+          confidence(SEVERITY.high),
+          severity(SEVERITY.low),
           atRaw(locate(ANNOTATION, at)),
         );
       }),

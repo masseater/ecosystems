@@ -1,6 +1,7 @@
 import { Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, primary, withinText, withKeys } from "#/presets/audit-workflows/location.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
@@ -36,8 +37,8 @@ export const secretsInherit: Audit = {
           annotated("this reusable workflow"),
         ),
         atPath(jobLocation(job), withKeys("secrets"), annotated("inherits all parent secrets")),
-        confidence("high"),
-        severity("medium"),
+        confidence(SEVERITY.high),
+        severity(SEVERITY.medium),
       ),
     ];
   },

@@ -3,6 +3,7 @@ import { Option, pipe } from "effect";
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { Uses } from "#/presets/audit-workflows/common-model.ts";
 import { policyFor } from "#/presets/audit-workflows/config.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import {
@@ -57,8 +58,8 @@ const check = (uses: Uses, location: SymbolicLocation, context: AuditContext): D
     Option.map((annotation) =>
       pipe(
         finding(meta),
-        confidence("high"),
-        severity("high"),
+        confidence(SEVERITY.high),
+        severity(SEVERITY.high),
         at(hidden(location)),
         atPath(location, primary, withKeys("uses"), withinText(uses.raw), annotated(annotation)),
       ),

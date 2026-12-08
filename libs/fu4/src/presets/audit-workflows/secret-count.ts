@@ -1,6 +1,7 @@
 import { Array as Arr, Boolean as Bool, Match, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import { atRaw, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { parsedFenced, spanLocation, supportsTemplates } from "#/presets/audit-workflows/raw.ts";
 import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
@@ -84,8 +85,8 @@ export const secretAudit = (counter: SecretCounter): Audit => {
         Array.from({ length: count(span.parsed) }, () =>
           pipe(
             finding(meta),
-            confidence("high"),
-            severity("medium"),
+            confidence(SEVERITY.high),
+            severity(SEVERITY.medium),
             atRaw(spanLocation(input)(counter.message)(span)),
           ),
         ),

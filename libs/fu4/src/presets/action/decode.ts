@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Result, pipe } from "effect";
 
+import { YAML_KIND } from "#/config/index.ts";
 import type { Source, YamlNode } from "#/config/index.ts";
 import { EMPTY_ACTION } from "#/presets/action/types.ts";
 import type { ActionMetadata } from "#/presets/action/types.ts";
@@ -30,7 +31,7 @@ const section =
  * mapping and leaving the empty action in its place.
  */
 const metadataOf = (sink: Sink, node: YamlNode): ActionMetadata => {
-  if (!isPresent(sink)(node, "mapping", "actionlint.ActionMetadata")) {
+  if (!isPresent(sink)(node, YAML_KIND.mapping, "actionlint.ActionMetadata")) {
     return EMPTY_ACTION;
   }
   const at = section(node);

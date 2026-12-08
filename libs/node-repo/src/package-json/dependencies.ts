@@ -9,14 +9,25 @@ import type { PackageJson } from "./package-json.ts";
 const DATA_FIRST_ARITY = 2;
 
 /**
+ * package.json dependency fields keyed by themselves, so code names the field it reads rather than spelling it.
+ * @hime5 node-repo.dependencies.dependency-section-by-name
+ */
+export const DEPENDENCY_SECTION = {
+  dependencies: "dependencies",
+  devDependencies: "devDependencies",
+  optionalDependencies: "optionalDependencies",
+  peerDependencies: "peerDependencies",
+} as const;
+
+/**
  * Manifest sections that declare dependencies.
  * @hime5 node-repo.dependencies.sections
  */
 export const DEPENDENCY_SECTIONS = [
-  "dependencies",
-  "devDependencies",
-  "optionalDependencies",
-  "peerDependencies",
+  DEPENDENCY_SECTION.dependencies,
+  DEPENDENCY_SECTION.devDependencies,
+  DEPENDENCY_SECTION.optionalDependencies,
+  DEPENDENCY_SECTION.peerDependencies,
 ] as const;
 
 /** One manifest section that declares dependencies. */

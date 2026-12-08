@@ -2,6 +2,7 @@ import { Array as Arr, Boolean as Bool, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import type { Permissions, BasePermission } from "#/presets/audit-workflows/common-model.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   Confidence,
   Persona,
@@ -74,13 +75,13 @@ const baseVerdict = (
   if (base === "read-all") {
     return [
       "medium",
-      "high",
+      SEVERITY.high,
       annotated("uses read-all permissions")(withKeys("permissions")(location)),
     ];
   }
   return [
     "high",
-    "high",
+    SEVERITY.high,
     annotated("uses write-all permissions")(withKeys("permissions")(location)),
   ];
 };
@@ -95,7 +96,7 @@ const workflowVerdicts = (
 ): readonly Verdict[] => {
   if (permissions.type === "base") {
     if (permissions.base === "default") {
-      return [["medium", "medium", annotated(DEFAULT_PERMISSIONS)(location)]];
+      return [["medium", SEVERITY.medium, annotated(DEFAULT_PERMISSIONS)(location)]];
     }
     return [baseVerdict(permissions.base, location)];
   }
@@ -104,7 +105,7 @@ const workflowVerdicts = (
     Arr.filter(([, permission]) => permission === "write"),
     Arr.map(([name]): Verdict => [
       KNOWN.get(name) ?? "medium",
-      "high",
+      SEVERITY.high,
       annotated(`${name}: write is overly broad at the workflow level`)(
         withKeys("permissions", name)(location),
       ),
@@ -126,7 +127,7 @@ const jobVerdict = (
   }
   if (permissions.base === "default") {
     return Option.liftPredicate<Verdict>(
-      ["medium", "medium", annotated(DEFAULT_PERMISSIONS)(location)],
+      ["medium", SEVERITY.medium, annotated(DEFAULT_PERMISSIONS)(location)],
       () => !explicitParent,
     );
   }

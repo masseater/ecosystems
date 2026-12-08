@@ -1,15 +1,20 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 /**
- * Whether a shell variable is known safe on every path, possibly attacker-controlled, or never set.
+ * Whether a shell variable is known safe on every path, possibly attacker-controlled, or never set,
+ * keyed by themselves so code names a status rather than spelling it.
+ * @hime5 fu4.shell-flow-scope.status-by-name
  */
-export type Status = "clean" | "dirty" | "empty";
+export const STATUS = { clean: "clean", dirty: "dirty", empty: "empty" } as const;
+
+/** Safety of one shell variable at one point of a script. */
+export type Status = (typeof STATUS)[keyof typeof STATUS];
 
 /**
  * Starting point when combining statuses, which leaves the first real status unchanged.
  * @hime5 fu4.shell-flow-scope.empty-status
  */
-const EMPTY_STATUS: Status = "empty";
+const EMPTY_STATUS = STATUS.empty;
 
 /** Status of every shell variable at one point of a script. */
 export interface Scope {
@@ -65,7 +70,7 @@ export const initialScope = (): Scope => ({
   statuses: new Map(
     pipe(
       CLEAN_VARIABLES,
-      Arr.map((name): readonly [string, Status] => [name, "clean"]),
+      Arr.map((name): readonly [string, Status] => [name, STATUS.clean]),
     ),
   ),
 });
@@ -78,7 +83,7 @@ const joinStatus = (left: Status, right: Status): Status => {
   if (right === "empty" || left === right) {
     return left;
   }
-  return "dirty";
+  return STATUS.dirty;
 };
 
 /** Combines the statuses of parts concatenated into one value, clean only when every part is. */
@@ -90,9 +95,9 @@ const append = (left: Status, right: Status): Status => {
     return left;
   }
   if (left === "clean" && right === "clean") {
-    return "clean";
+    return STATUS.clean;
   }
-  return "dirty";
+  return STATUS.dirty;
 };
 
 /** Reduces many statuses with a combining rule, starting from the neutral status. */
@@ -111,7 +116,7 @@ export const appendAll = foldStatuses(append);
 export const statusOf =
   (name: string) =>
   (scope: Scope): Status =>
-    scope.statuses.get(name) ?? "dirty";
+    scope.statuses.get(name) ?? STATUS.dirty;
 
 /** Scope entry recording that a variable was declared as an integer. */
 export const integerKey = (name: string): string => `%${name}`;
@@ -130,7 +135,7 @@ export const valueOf =
   (name: string) =>
   (scope: Scope): Status => {
     if (isInteger(name)(scope)) {
-      return "clean";
+      return STATUS.clean;
     }
     return statusOf(name)(scope);
   };

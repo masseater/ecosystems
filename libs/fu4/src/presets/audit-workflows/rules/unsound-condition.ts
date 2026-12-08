@@ -4,6 +4,7 @@ import { actionConditions } from "#/presets/audit-workflows/action.ts";
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { If } from "#/presets/audit-workflows/common-model.ts";
 import { extractFenced } from "#/presets/audit-workflows/expressions.ts";
+import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, atPath, confidence, finding, severity } from "#/presets/audit-workflows/finding.ts";
 import { annotated, hidden, primary, withKeys } from "#/presets/audit-workflows/location.ts";
@@ -41,8 +42,8 @@ const process = (conditions: readonly (readonly [If, SymbolicLocation])[]): Draf
     Arr.map(([, location]) =>
       pipe(
         finding(meta),
-        severity("high"),
-        confidence("high"),
+        severity(SEVERITY.high),
+        confidence(SEVERITY.high),
         at(hidden(location)),
         atPath(location, withKeys("if"), primary, annotated("condition always evaluates to true")),
       ),

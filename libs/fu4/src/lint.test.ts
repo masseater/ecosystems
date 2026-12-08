@@ -12,6 +12,8 @@ import {
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
+import { SCRIPT_LANGUAGE, INPUT_KIND } from "#/config/index.ts";
+
 import { format } from "./format.ts";
 import { definePlugin, defineRule, fu4Section, lint, workflowPathspecs } from "./index.ts";
 import type { Diagnostic, Fu4Config, Fu4Error, RuleContext } from "./index.ts";
@@ -90,7 +92,7 @@ const example = definePlugin({
       meta: { description: "Parses a bash script" },
       check: (context) => {
         const root = pipe(
-          Option.fromNullishOr(context.parseScript("bash", "echo hi\n").syntax),
+          Option.fromNullishOr(context.parseScript(SCRIPT_LANGUAGE.bash, "echo hi\n").syntax),
           Option.map((syntax) => syntax.type),
           Option.getOrElse(() => "none"),
         );
@@ -261,7 +263,7 @@ test("lints a text with an explicit input kind", () =>
     const diagnostics = yield* lintText({
       root: ".",
       path: "test.yaml",
-      kind: "workflow",
+      kind: INPUT_KIND.workflow,
       text: SOURCE,
       config: configWith({ "example/first-key": "error" }),
     });

@@ -1,5 +1,6 @@
 import { Array as Arr, Option, Result, pipe, String as Str } from "effect";
 
+import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   Confidence,
   Finding,
@@ -13,6 +14,8 @@ import { characterColumnOf } from "#/presets/text/index.ts";
 import type { Document } from "#/presets/yamlpath/index.ts";
 
 import { commentIgnores, concretize } from "./location.ts";
+
+export { SEVERITY } from "./finding-model.ts";
 
 /** Identifier and description of a workflow audit, shared by all its findings. */
 export interface AuditMeta {
@@ -28,9 +31,9 @@ export const finding = (meta: AuditMeta): FindingDraft => ({
   ident: meta.ident,
   desc: meta.desc,
   url: `https://docs.zizmor.sh/audits/#${meta.ident}`,
-  severity: "low",
-  confidence: "low",
-  persona: "regular",
+  severity: SEVERITY.low,
+  confidence: SEVERITY.low,
+  persona: PERSONA.regular,
   locations: [],
   rawLocations: [],
   tip: Option.none(),
