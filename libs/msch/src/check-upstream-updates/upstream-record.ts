@@ -25,7 +25,10 @@ const LINE_OFFSET = 1;
 /** @hime5 msch.upstream-record.first-column */
 const FIRST_COLUMN = 1;
 
-/** @hime5 msch.upstream-record.verdicts @internal */
+/**
+ * @hime5 msch.upstream-record.verdicts
+ * @internal
+ */
 export const VERDICTS = ["adopted", "skipped", "changed"] as const;
 
 const Entry = Schema.Struct({
@@ -56,7 +59,10 @@ const VERDICT_CHOICES = pipe(
 /** @hime5 msch.upstream-record.shape */
 const SHAPE = `Write \`"<source>": { "reviewed": "<version>", "verdict": ${VERDICT_CHOICES}, "reason": "<why>" }\``;
 
-/** @hime5 msch.upstream-record.upstream-record @internal */
+/**
+ * @hime5 msch.upstream-record.upstream-record
+ * @internal
+ */
 export interface UpstreamRecord {
   readonly file: string;
   readonly line: number;
@@ -65,7 +71,10 @@ export interface UpstreamRecord {
   readonly reviewed: string;
 }
 
-/** @hime5 msch.upstream-record.upstream-records @internal */
+/**
+ * @hime5 msch.upstream-record.upstream-records
+ * @internal
+ */
 export interface UpstreamRecords {
   readonly records: readonly UpstreamRecord[];
   readonly problems: readonly Problem[];

@@ -9,10 +9,16 @@ export const AgentAnswer = Schema.Struct({
   reason: Schema.String,
 });
 
-/** @hime5 msch.agent-prompt.agent-schema @internal */
+/**
+ * @hime5 msch.agent-prompt.agent-schema
+ * @internal
+ */
 export const AGENT_SCHEMA = Schema.toJsonSchemaDocument(AgentAnswer).schema;
 
-/** @hime5 msch.agent-prompt.agent-prompt-version @internal */
+/**
+ * @hime5 msch.agent-prompt.agent-prompt-version
+ * @internal
+ */
 export const AGENT_PROMPT_VERSION = 1;
 
 const listOf = (names: readonly string[]): string =>

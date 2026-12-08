@@ -43,7 +43,10 @@ const Repository = Schema.Struct({
 
 const decodeRepository = Schema.decodeUnknownOption(Schema.fromJsonString(Repository));
 
-/** @hime5 msch.consumer-repositories.consumer @internal */
+/**
+ * @hime5 msch.consumer-repositories.consumer
+ * @internal
+ */
 export interface Consumer {
   readonly fullName: string;
 }

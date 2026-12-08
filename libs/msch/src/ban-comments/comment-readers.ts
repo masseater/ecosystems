@@ -182,7 +182,10 @@ const markupComment =
       {
         index: node.startIndex,
         text: Str.slice(node.startIndex, node.endIndex + NEXT)(source),
+        body: node.data,
         places: [],
+        path: [],
+        hashbang: false,
       },
     ];
   };
