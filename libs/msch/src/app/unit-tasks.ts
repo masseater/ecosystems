@@ -19,7 +19,7 @@ export interface CompatUnits {
   readonly inCi: boolean;
 }
 
-/** @hime5 msch.unit-tasks.untracked-env Environment variables that differ between machines and agents but must not invalidate cached check results. */
+/** @hime5 msch.unit-tasks.untracked-env */
 export const UNTRACKED_ENV = [
   "CLOUDFLARE_ACCOUNT_ID",
   "CLOUDFLARE_AI_GATEWAY_ID",
@@ -35,32 +35,32 @@ export const UNTRACKED_ENV = [
   "NODE_EXTRA_CA_CERTS",
 ];
 
-/** @hime5 msch.unit-tasks.check-command Shell command that runs format, lint and type checks on the paths appended to it without stopping at the first error. */
+/** @hime5 msch.unit-tasks.check-command */
 export const CHECK =
   "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --deny-warnings --continue-on-error --no-error-on-unmatched-pattern";
 
-/** @hime5 msch.unit-tasks.entries-task Task that finds the deploy and site entries before the checks whose config lists them, so that loading the config reads one file instead of every source. */
+/** @hime5 msch.unit-tasks.entries-task */
 export const ENTRIES_TASK = "entries";
 
-/** @hime5 msch.unit-tasks.check-unit-prefix Prefix of the task that checks one unit, a workspace or the files outside every workspace, so that the task cache and the remote cache keep each unit's pass apart. */
+/** @hime5 msch.unit-tasks.check-unit-prefix */
 const CHECK_UNIT = "check:";
 
-/** @hime5 msch.unit-tasks.compat-command Shell command checking the publish compatibility of the workspace appended to it. */
+/** @hime5 msch.unit-tasks.compat-command */
 const COMPAT = "msch publish compat";
 
-/** @hime5 msch.unit-tasks.compat-unit-prefix Prefix of the task that checks the publish compatibility of one workspace, so that the compat jobs of CI fill the remote cache that a push reads. */
+/** @hime5 msch.unit-tasks.compat-unit-prefix */
 const COMPAT_UNIT = "compat:";
 
-/** @hime5 msch.unit-tasks.tree-shaking-command Shell command checking that the package of the workspace appended to it tree-shakes for a consumer. */
+/** @hime5 msch.unit-tasks.tree-shaking-command */
 const TREE_SHAKING = "msch tree-shaking";
 
-/** @hime5 msch.unit-tasks.tree-shaking-unit-prefix Prefix of the task that checks the tree-shaking of one packed workspace, so that a pass on main skips the bundling in every session. */
+/** @hime5 msch.unit-tasks.tree-shaking-unit-prefix */
 const TREE_SHAKING_UNIT = "tree-shaking:";
 
-/** @hime5 msch.unit-tasks.compat-root-inputs Root files that every compat task reads, since a change to the dependencies or the workspace list can break a package without touching its files. */
+/** @hime5 msch.unit-tasks.compat-root-inputs */
 const COMPAT_ROOT_INPUTS = ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", ".npmrc"];
 
-/** @hime5 msch.unit-tasks.quote Single quote that wraps a path in a shell command. */
+/** @hime5 msch.unit-tasks.quote */
 const QUOTE = "'";
 
 const quoted = (path: string): string =>
@@ -88,7 +88,7 @@ const checkUnitsOf = (
     Rec.fromEntries,
   );
 
-/** @hime5 msch.unit-tasks.skill-links Exclusions of the agent skill links that the install makes, which loading the root config reads and no package build or bundle does, so a skill edit reruns no package task. */
+/** @hime5 msch.unit-tasks.skill-links */
 const SKILL_LINKS = ["!.agents/skills/*/**", "!.claude/skills/*/**"];
 
 const notUnder = (directory: string): string => `!${directory}/**`;

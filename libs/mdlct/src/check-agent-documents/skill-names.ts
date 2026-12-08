@@ -10,19 +10,19 @@ import {
 import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
-/** @hime5 mdlct.skill-names.hyphen Character whose presence makes a skill name distinctive enough to match without the word skill after it. */
+/** @hime5 mdlct.skill-names.hyphen */
 const HYPHEN = "-";
 
-/** @hime5 mdlct.skill-names.regex-special Matches regular expression metacharacters so a skill name can be escaped into a pattern. */
+/** @hime5 mdlct.skill-names.regex-special */
 const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 
-/** @hime5 mdlct.skill-names.backticks Matches backticks, stripped from inline code before comparing it with skill names. */
+/** @hime5 mdlct.skill-names.backticks */
 const BACKTICKS = /`/gu;
 
-/** @hime5 mdlct.skill-names.skill-link Prefix of a link destination that already points at a skill, so a name inside it is allowed. */
+/** @hime5 mdlct.skill-names.skill-link */
 const SKILL_LINK = "skill:";
 
-/** @hime5 mdlct.skill-names.pattern-cache Cache of compiled mention patterns per skill name. */
+/** @hime5 mdlct.skill-names.pattern-cache */
 const patterns = new Map<string, RegExp>();
 
 const compile = (name: string): RegExp => {
@@ -38,7 +38,7 @@ const compile = (name: string): RegExp => {
 
 const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
-/** @hime5 mdlct.skill-names.skill-directory Matches the skills directory a file sits in, to learn the skill's own name. */
+/** @hime5 mdlct.skill-names.skill-directory */
 const SKILL_DIRECTORY = /(?:^|\/)skills\/(?<skill>[^/]+)\//u;
 
 const directorySkill = (context: RuleContext): Option.Option<string> =>
@@ -125,7 +125,7 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
   ];
 };
 
-/** @hime5 mdlct.skill-names.no-skill-names Rule that only the index skill may mention other skills, and others must link them. */
+/** @hime5 mdlct.skill-names.no-skill-names */
 export const noSkillNames: Rule = defineRule({
   meta: { description: "Only the index skill names other skills" },
   create: (context) => ({

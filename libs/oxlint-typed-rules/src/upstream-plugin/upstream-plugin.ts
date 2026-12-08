@@ -59,7 +59,7 @@ const configOf =
     ),
   });
 
-/** @hime5 oxlint-typed-rules.upstream-plugin.data-first-arity Argument count at which upstreamPlugin is called data-first rather than curried. */
+/** @hime5 oxlint-typed-rules.upstream-plugin.data-first-arity */
 const DATA_FIRST_ARITY_3 = 3;
 
 export const upstreamPlugin: {

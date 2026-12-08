@@ -1,15 +1,15 @@
 import { appendTo, env, field, ghJson, stringField } from "../shared/runner.ts";
 
-/** @hime5 ecosystems.latest-verified.token GitHub token the action queries the Actions API with. */
+/** @hime5 ecosystems.latest-verified.token */
 const token = env("GH_TOKEN");
 
-/** @hime5 ecosystems.latest-verified.repository Owner and name of the repository whose runs are compared. */
+/** @hime5 ecosystems.latest-verified.repository */
 const repository = env("GITHUB_REPOSITORY");
 
-/** @hime5 ecosystems.latest-verified.verify-job Name of the job whose success counts as verified. */
+/** @hime5 ecosystems.latest-verified.verify-job */
 const verifyJob = env("VERIFY_JOB");
 
-/** @hime5 ecosystems.latest-verified.run-number Number of the current run, against which later pushes are compared. */
+/** @hime5 ecosystems.latest-verified.run-number */
 const runNumber = Number(env("GITHUB_RUN_NUMBER"));
 
 const arrayField = (value: unknown, key: string): readonly unknown[] => {
@@ -20,16 +20,16 @@ const arrayField = (value: unknown, key: string): readonly unknown[] => {
   return found;
 };
 
-/** @hime5 ecosystems.latest-verified.current API record of the run this action is part of. */
+/** @hime5 ecosystems.latest-verified.current */
 const current = ghJson([`repos/${repository}/actions/runs/${env("GITHUB_RUN_ID")}`], token);
 
-/** @hime5 ecosystems.latest-verified.workflow Workflow id of the current run, so only runs of the same workflow are compared. */
+/** @hime5 ecosystems.latest-verified.workflow */
 const workflow = String(field(current, "workflow_id"));
 
-/** @hime5 ecosystems.latest-verified.branch URL-encoded branch the current run was pushed to. */
+/** @hime5 ecosystems.latest-verified.branch */
 const branch = encodeURIComponent(env("GITHUB_REF_NAME"));
 
-/** @hime5 ecosystems.latest-verified.runs Recent push runs of the same workflow on the same branch. */
+/** @hime5 ecosystems.latest-verified.runs */
 const runs = ghJson(
   [
     `repos/${repository}/actions/workflows/${workflow}/runs?branch=${branch}&event=push&per_page=100`,
@@ -37,7 +37,7 @@ const runs = ghJson(
   token,
 );
 
-/** @hime5 ecosystems.latest-verified.newer Runs on the branch started by pushes after the current one. */
+/** @hime5 ecosystems.latest-verified.newer */
 const newer = arrayField(runs, "workflow_runs").filter(
   (candidate) => Number(field(candidate, "run_number")) > runNumber,
 );
@@ -55,7 +55,7 @@ const passed = (run: unknown): boolean =>
     (job) => stringField(job, "name") === verifyJob && field(job, "conclusion") === "success",
   );
 
-/** @hime5 ecosystems.latest-verified.superseding First later push whose verify job passed, which makes the current run stale. */
+/** @hime5 ecosystems.latest-verified.superseding */
 const superseding = newer.find((run) => passed(run));
 if (superseding === undefined) {
   appendTo("GITHUB_OUTPUT", { latest: "true" });

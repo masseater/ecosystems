@@ -101,7 +101,7 @@ export const normalize = mapTree({ ...idsAs(toHex), attributes, body: anyValue }
 
 export const hexIdsToBase64 = mapTree(idsAs(toBase64));
 
-/** @hime5 workers-otel.normalize.span-kinds OTLP span kind names in enum order, so numeric kinds can be shown by name. */
+/** @hime5 workers-otel.normalize.span-kinds */
 const SPAN_KINDS = [
   "SPAN_KIND_UNSPECIFIED",
   "SPAN_KIND_INTERNAL",
@@ -111,7 +111,7 @@ const SPAN_KINDS = [
   "SPAN_KIND_CONSUMER",
 ];
 
-/** @hime5 workers-otel.normalize.status-codes OTLP span status code names in enum order, so numeric codes can be shown by name. */
+/** @hime5 workers-otel.normalize.status-codes */
 const STATUS_CODES = ["STATUS_CODE_UNSET", "STATUS_CODE_OK", "STATUS_CODE_ERROR"];
 
 const enumOf =

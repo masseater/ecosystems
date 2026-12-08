@@ -18,7 +18,7 @@ import {
 import { ARCHIVE_FORMATS, archiveReadersOf } from "./archive.ts";
 import { DEFAULT_READERS } from "./readers.ts";
 
-/** @hime5 injection-bisect.document.not-found Position used when a name has no slash, so the whole name is the file name. */
+/** @hime5 injection-bisect.document.not-found */
 const NOT_FOUND = -1;
 
 export interface Formats {
@@ -32,13 +32,13 @@ export interface ReadInput extends Formats {
   readonly name?: string;
 }
 
-/** @hime5 injection-bisect.document.not-utf8 Reason recorded when bytes read as text are not valid UTF-8 and were decoded with replacement characters. */
+/** @hime5 injection-bisect.document.not-utf8 */
 const NOT_UTF8 = "not valid UTF-8 text";
 
-/** @hime5 injection-bisect.document.lossy-decoder Decoder that replaces invalid bytes so text can still be produced from malformed input. */
+/** @hime5 injection-bisect.document.lossy-decoder */
 const lossy = new TextDecoder();
 
-/** @hime5 injection-bisect.document.strict-decoder Decoder that fails on invalid UTF-8, used to detect whether bytes are proper text. */
+/** @hime5 injection-bisect.document.strict-decoder */
 const strict = new TextDecoder("utf-8", { fatal: true });
 
 const strictTextOf = Option.liftThrowable((bytes: Uint8Array) => strict.decode(bytes));

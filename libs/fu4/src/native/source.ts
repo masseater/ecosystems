@@ -9,28 +9,28 @@ import {
 } from "@r_masseater/lint-host";
 import { Option } from "effect";
 
-/** @hime5 fu4.source.source-text-index String index of the whole source text in the encoded buffer. */
+/** @hime5 fu4.source.source-text-index */
 const EMPTY = 0;
 
-/** @hime5 fu4.source.buffer-start Offset where the encoded buffer begins. */
+/** @hime5 fu4.source.buffer-start */
 const START = 0;
 
-/** @hime5 fu4.source.none Word value the native parser writes where a node id is absent. */
+/** @hime5 fu4.source.none */
 export const NONE = 4_294_967_295;
 
-/** @hime5 fu4.source.header-words Size in 32-bit words of the header at the start of the encoded buffer. */
+/** @hime5 fu4.source.header-words */
 export const HEADER_WORDS = 8;
 
-/** @hime5 fu4.source.semantic-words Size in words of one semantic node record. */
+/** @hime5 fu4.source.semantic-words */
 export const SEMANTIC_WORDS = 8;
 
-/** @hime5 fu4.source.concrete-words Size in words of one concrete syntax node record. */
+/** @hime5 fu4.source.concrete-words */
 export const CONCRETE_WORDS = 8;
 
-/** @hime5 fu4.source.error-words Size in words of one parse error record. */
+/** @hime5 fu4.source.error-words */
 export const ERROR_WORDS = 3;
 
-/** @hime5 fu4.source.header Word positions of the counts and roots in the buffer header. */
+/** @hime5 fu4.source.header */
 export const HEADER = {
   version: 0,
   semanticCount: 1,
@@ -42,7 +42,7 @@ export const HEADER = {
   stringCount: 7,
 } as const;
 
-/** @hime5 fu4.source.semantic Word positions of the fields of a semantic node record. */
+/** @hime5 fu4.source.semantic */
 export const SEMANTIC = {
   kind: 0,
   tag: 1,
@@ -54,7 +54,7 @@ export const SEMANTIC = {
   childCount: 7,
 } as const;
 
-/** @hime5 fu4.source.concrete Word positions of the fields of a concrete syntax node record. */
+/** @hime5 fu4.source.concrete */
 export const CONCRETE = {
   kind: 0,
   flags: 1,
@@ -66,7 +66,7 @@ export const CONCRETE = {
   childCount: 7,
 } as const;
 
-/** @hime5 fu4.source.flag Bits of a concrete node's flags word: named, error, missing and extra. */
+/** @hime5 fu4.source.flag */
 export const FLAG = { named: 1, error: 2, missing: 4, extra: 8 } as const;
 
 export interface SourceView {
@@ -83,7 +83,7 @@ export interface SourceView {
   readonly text: string;
 }
 
-/** @hime5 fu4.source.utf16 Encoding of the string blob at the end of the buffer. */
+/** @hime5 fu4.source.utf16 */
 const UTF16 = "utf-16le";
 
 const rootOf = (value: number): Option.Option<number> =>

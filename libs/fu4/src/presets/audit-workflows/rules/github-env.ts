@@ -19,25 +19,25 @@ import {
   ofType,
 } from "#/presets/syntax/index.ts";
 
-/** @hime5 fu4.github-env.meta Identifier and summary of the audit that flags run steps writing to GITHUB_ENV or GITHUB_PATH. */
+/** @hime5 fu4.github-env.meta */
 const meta = { ident: "github-env", desc: "dangerous use of environment file" } as const;
 
-/** @hime5 fu4.github-env.bash-destination Bash variable names of the environment files that change later steps' environment or PATH. */
+/** @hime5 fu4.github-env.bash-destination */
 const BASH_DESTINATION = /^(?:GITHUB_ENV|GITHUB_PATH)$/u;
 
-/** @hime5 fu4.github-env.pwsh-destination PowerShell spellings of the environment files that change later steps' environment or PATH. */
+/** @hime5 fu4.github-env.pwsh-destination */
 const PWSH_DESTINATION = /ENV:GITHUB_ENV|ENV:GITHUB_PATH/iu;
 
-/** @hime5 fu4.github-env.pwsh-writer PowerShell cmdlets that write to a file. */
+/** @hime5 fu4.github-env.pwsh-writer */
 const PWSH_WRITER = /out-file|add-content|set-content|tee-object/iu;
 
-/** @hime5 fu4.github-env.tee Command name that copies its input into a file. */
+/** @hime5 fu4.github-env.tee */
 const TEE = /tee/u;
 
-/** @hime5 fu4.github-env.cmd-write Windows cmd redirection into an environment file, capturing which file. */
+/** @hime5 fu4.github-env.cmd-write */
 const CMD_WRITE = /^.+\s*>>?\s*"?%(?<destination>GITHUB_ENV|GITHUB_PATH)%"?.*$/gimu;
 
-/** @hime5 fu4.github-env.echoes Commands that print their arguments, safe to redirect when every argument is static. */
+/** @hime5 fu4.github-env.echoes */
 const ECHOES = new Set(["echo", "printf"]);
 
 const matching =
@@ -61,13 +61,13 @@ const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
 const bashDestinations = (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
   matching(BASH_DESTINATION)(pipe(nodes, Arr.flatMap(bashTargets)));
 
-/** @hime5 fu4.github-env.single-child Child count of a quoted argument made of one literal piece, which counts as static. */
+/** @hime5 fu4.github-env.single-child */
 const SINGLE = 1;
 
-/** @hime5 fu4.github-env.next Offset from a command to the redirections that follow it in the same statement. */
+/** @hime5 fu4.github-env.next */
 const NEXT = 1;
 
-/** @hime5 fu4.github-env.runner-variables Runner-provided variables whose expansion inside an echoed path is considered not attacker-controlled. */
+/** @hime5 fu4.github-env.runner-variables */
 const RUNNER_VARIABLES = new Set([
   "GITHUB_WORKSPACE",
   "GITHUB_ACTION_PATH",
@@ -211,7 +211,7 @@ const cmdWrites = (run: string): readonly string[] =>
     ),
   );
 
-/** @hime5 fu4.github-env.tree-writes Per shell dialect, how to parse a script and find its environment file writes. */
+/** @hime5 fu4.github-env.tree-writes */
 const TREE_WRITES = {
   bash: { tree: treeOf, writes: bashWrites },
   pwsh: { tree: maskedTreeOf, writes: pwshWrites },
@@ -262,7 +262,7 @@ const hasDangerousTrigger = (step: StepView): boolean =>
       hasEvent(job.workflow)("workflow_run") || hasEvent(job.workflow)("pull_request_target"),
   );
 
-/** @hime5 fu4.github-env.audit Audit reporting environment file writes that could let untrusted input run code in later steps. */
+/** @hime5 fu4.github-env.audit */
 export const githubEnv: Audit = {
   ...meta,
   step: (step, context) => {

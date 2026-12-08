@@ -12,27 +12,27 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 export type Platform = "any" | "unix" | "windows";
 
-/** @hime5 fu4.shell-name.upstream-shells Shell names GitHub Actions accepts on Unix and Windows runners, taken from the upstream shell list. */
+/** @hime5 fu4.shell-name.upstream-shells */
 const SHELLS: Readonly<Record<Exclude<Platform, "any">, readonly string[]>> = shells;
 
-/** @hime5 fu4.shell-name.available-shells Sorted, deduplicated shell names accepted on each platform, with any allowing the union of both. */
+/** @hime5 fu4.shell-name.available-shells */
 const AVAILABLE: Readonly<Record<Platform, readonly string[]>> = {
   unix: Arr.dedupe(Arr.sort(SHELLS.unix, Order.String)),
   windows: Arr.dedupe(Arr.sort(SHELLS.windows, Order.String)),
   any: Arr.dedupe(Arr.sort([...SHELLS.unix, ...SHELLS.windows], Order.String)),
 };
 
-/** @hime5 fu4.shell-name.platform-suffix Platform phrase appended to the invalid shell message when the shell exists only elsewhere. */
+/** @hime5 fu4.shell-name.platform-suffix */
 const ON: Readonly<Record<Platform, string>> = {
   any: "",
   unix: " on macOS or Linux",
   windows: " on Windows",
 };
 
-/** @hime5 fu4.shell-name.windows-label Pattern of runner labels that run on Windows. */
+/** @hime5 fu4.shell-name.windows-label */
 const WINDOWS = /^windows(?:-|$)/u;
 
-/** @hime5 fu4.shell-name.unix-label Pattern of runner labels that run on macOS or Linux. */
+/** @hime5 fu4.shell-name.unix-label */
 const UNIX = /^(?:macos-|ubuntu-|macos$|linux$)/u;
 
 const kindOf = (label: Text): Option.Option<Platform> => {
@@ -89,7 +89,7 @@ const check =
     }
   };
 
-/** @hime5 fu4.check-shell-name.rule Actionlint check that reports shell names the runner of a workflow, job or step does not provide. */
+/** @hime5 fu4.check-shell-name.rule */
 export const shellName = workflowRule({
   description: "Reports shell names that the runner does not provide",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-shell-names",

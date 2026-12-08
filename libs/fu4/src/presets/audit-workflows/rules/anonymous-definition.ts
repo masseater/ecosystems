@@ -18,13 +18,13 @@ import {
   workflowLocation,
 } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.anonymous-definition.meta Identifier and summary of the pedantic audit that flags workflows and jobs lacking a human-readable title. */
+/** @hime5 fu4.anonymous-definition.meta */
 const meta = {
   ident: "anonymous-definition",
   desc: "workflow or action definition without a name",
 } as const;
 
-/** @hime5 fu4.anonymous-definition.audit Audit reporting workflows and normal jobs without a name key, suggesting one for readability. */
+/** @hime5 fu4.anonymous-definition.audit */
 export const anonymousDefinition: Audit = {
   ...meta,
   workflow: (workflow) => {

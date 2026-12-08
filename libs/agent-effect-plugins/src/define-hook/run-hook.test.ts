@@ -22,7 +22,7 @@ import type { InputOf } from "#/claude/index.ts";
 
 import { handleHook as handle } from "./run-hook.ts";
 
-/** @hime5 agent-effect-plugins.test.run-hook.base Common Claude Code hook payload fields every test input shares. */
+/** @hime5 agent-effect-plugins.test.run-hook.base */
 const base = { session_id: "s", transcript_path: "/t.jsonl", cwd: "/" };
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
@@ -50,7 +50,7 @@ const written = Effect.fn("written")(function* written<Failure>(
   return Arr.join(all, "");
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.guard Fixture hook on Bash and Write calls that denies commands starting with rm. */
+/** @hime5 agent-effect-plugins.test.run-hook.guard */
 const guard = defineHook({
   entry: "file:///plugin/hooks/guard.ts",
   on: { PreToolUse: { tools: ["Bash", "Write"] } },
@@ -62,7 +62,7 @@ const guard = defineHook({
   },
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.both Fixture hook on session start and prompt submit that echoes the source or prompt as context. */
+/** @hime5 agent-effect-plugins.test.run-hook.both */
 const both = defineHook({
   entry: "file:///plugin/hooks/both.ts",
   on: { SessionStart: {}, UserPromptSubmit: {} },
@@ -82,7 +82,7 @@ const toolCall = (tool: string, toolInput: object): object => ({
   tool_use_id: "t",
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.answers-with-the-decision Checks that a denying hook writes a PreToolUse permission decision with its reason. */
+/** @hime5 agent-effect-plugins.test.run-hook.answers-with-the-decision */
 const answersWithTheDecision = Effect.gen(function* answersWithTheDecision() {
   const text = yield* written(toolCall("Bash", { command: "rm -r build" }), handle(guard));
   const answer = yield* decodeJson(text);
@@ -96,14 +96,14 @@ const answersWithTheDecision = Effect.gen(function* answersWithTheDecision() {
   });
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.writes-nothing-when-silent Checks that a hook returning an empty answer prints nothing. */
+/** @hime5 agent-effect-plugins.test.run-hook.writes-nothing-when-silent */
 const writesNothingWhenSilent = Effect.gen(function* writesNothingWhenSilent() {
   const text = yield* written(toolCall("Write", { file_path: "/a", content: "" }), handle(guard));
 
   expect(text).toBe("");
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.takes-each-of-its-events Checks that a hook on several events answers the prompt submit event with its context. */
+/** @hime5 agent-effect-plugins.test.run-hook.takes-each-of-its-events */
 const takesEachOfItsEvents = Effect.gen(function* takesEachOfItsEvents() {
   const text = yield* written(
     { ...base, hook_event_name: "UserPromptSubmit", prompt: "hi" },
@@ -116,7 +116,7 @@ const takesEachOfItsEvents = Effect.gen(function* takesEachOfItsEvents() {
   });
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.conversation Common Antigravity hook payload fields every Antigravity test input shares. */
+/** @hime5 agent-effect-plugins.test.run-hook.conversation */
 const conversation = {
   conversationId: "c1",
   transcriptPath: "/t.jsonl",
@@ -135,7 +135,7 @@ const decidedIn = Effect.fn("decidedIn")(function* decidedIn(input: object) {
   return yield* decodeJson(text);
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.answers-antigravity-tool-calls Checks that Antigravity tool names map to Claude Code ones so the guard denies, allows and passes unlisted tools. */
+/** @hime5 agent-effect-plugins.test.run-hook.answers-antigravity-tool-calls */
 const answersAntigravityToolCalls = Effect.gen(function* answersAntigravityToolCalls() {
   const denied = yield* decidedIn(antigravityCall("run_command", { CommandLine: "rm -r build" }));
   const allowed = yield* decidedIn(antigravityCall("write_file", { Path: "/a", Content: "" }));
@@ -160,7 +160,7 @@ const promptAnswer = Effect.fn("promptAnswer")(function* promptAnswer(input: obj
   return yield* decodeJson(text);
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.injects-once-per-prompt Checks that a repeated Antigravity prompt gets its context injected only the first time. */
+/** @hime5 agent-effect-plugins.test.run-hook.injects-once-per-prompt */
 const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   const fs = yield* FileSystem.FileSystem;
   const cache = yield* fs.makeTempDirectoryScoped({ prefix: "agent-effect-plugins-" });
@@ -184,7 +184,7 @@ const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   ]);
 });
 
-/** @hime5 agent-effect-plugins.test.run-hook.starts-the-session-in-antigravity Checks that an Antigravity session start is answered with the context as a system message. */
+/** @hime5 agent-effect-plugins.test.run-hook.starts-the-session-in-antigravity */
 const startsTheSessionInAntigravity = Effect.gen(function* startsTheSessionInAntigravity() {
   const text = yield* written({ ...conversation, hookEventName: "SessionStart" }, handle(both));
   const answer = yield* decodeJson(text);

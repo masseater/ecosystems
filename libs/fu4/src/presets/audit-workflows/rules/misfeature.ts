@@ -23,13 +23,13 @@ import { isRepositoryBody } from "#/presets/audit-workflows/step.ts";
 import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { usesMatches } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.misfeature.meta Identifier and summary of the audit for GitHub Actions features that are best avoided. */
+/** @hime5 fu4.misfeature.meta */
 const meta = { ident: "misfeature", desc: "usage of GitHub Actions misfeatures" } as const;
 
-/** @hime5 fu4.misfeature.well-known-shells Shells GitHub Actions knows, whose scripts the other audits can analyze. */
+/** @hime5 fu4.misfeature.well-known-shells */
 const WELL_KNOWN = new Set(["bash", "pwsh", "python", "sh", "powershell"]);
 
-/** @hime5 fu4.misfeature.cmd-shells Names of the Windows CMD shell, which limits script analysis. */
+/** @hime5 fu4.misfeature.cmd-shells */
 const CMD = new Set(["cmd", "cmd.exe"]);
 
 const isSetupPython = usesMatches("actions/setup-python");
@@ -103,5 +103,5 @@ const step = (view: StepView): Drafts => {
   return uses(view);
 };
 
-/** @hime5 fu4.misfeature.audit Audit that flags brittle features such as setup-python's pip-install and unusual or CMD shells. */
+/** @hime5 fu4.misfeature.audit */
 export const misfeature: Audit = { ...meta, step, compositeStep: step };

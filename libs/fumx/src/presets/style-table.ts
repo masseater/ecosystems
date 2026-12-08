@@ -19,7 +19,7 @@ export interface Context {
   readonly total: number;
 }
 
-/** @hime5 fumx.style-table.first Shortest context length tried, one step. */
+/** @hime5 fumx.style-table.first */
 const FIRST = 1;
 
 const contextOf =

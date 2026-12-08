@@ -33,7 +33,7 @@ export type Page =
 
 type Skills = Readonly<Record<string, Skill>>;
 
-/** @hime5 intent-book.book.type-order Order in which skill types are listed, from lifecycle skills to security skills; unknown types follow. */
+/** @hime5 intent-book.book.type-order */
 const TYPE_ORDER: readonly string[] = [
   "lifecycle",
   "core",
@@ -43,22 +43,22 @@ const TYPE_ORDER: readonly string[] = [
   "security",
 ];
 
-/** @hime5 intent-book.book.untyped-skill-type Type heading for skills whose frontmatter declares no type. */
+/** @hime5 intent-book.book.untyped-skill-type */
 const OTHER = "other";
 
-/** @hime5 intent-book.book.markdown-suffix Matches the extension removed from a reference file to form its route. */
+/** @hime5 intent-book.book.markdown-suffix */
 const MARKDOWN_SUFFIX = /\.md$/u;
 
-/** @hime5 intent-book.book.require-separator Separates the package part from the skill name in a requires entry. */
+/** @hime5 intent-book.book.require-separator */
 const REQUIRE_SEPARATOR = "#";
 
-/** @hime5 intent-book.book.no-depth Depth of a skill that requires no other skill of the book. */
+/** @hime5 intent-book.book.no-depth */
 const NO_DEPTH = 0;
 
-/** @hime5 intent-book.book.one-level Depth a skill gains over each skill it requires. */
+/** @hime5 intent-book.book.one-level */
 const ONE_LEVEL = 1;
 
-/** @hime5 intent-book.book.data-first-arity Argument count at which the route builder is called data first rather than curried. */
+/** @hime5 intent-book.book.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
 export const requiredName = (requirement: string): string =>

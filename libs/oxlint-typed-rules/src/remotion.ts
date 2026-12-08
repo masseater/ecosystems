@@ -5,7 +5,7 @@ import type { UpstreamPlugin } from "#/upstream-plugin/index.ts";
 
 export type ConfigName = "recommended";
 
-/** @hime5 oxlint-typed-rules.remotion.plugin The Remotion lint rules wrapped for oxlint. */
+/** @hime5 oxlint-typed-rules.remotion.plugin */
 const plugin: UpstreamPlugin<ConfigName> = upstreamPlugin("@remotion", remotion, plainRules);
 
 export default plugin;

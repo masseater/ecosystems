@@ -24,7 +24,7 @@ import type {
   ToolCall,
 } from "./types.ts";
 
-/** @hime5 node-repo.fit-history-state.context Tells the model what the compaction history is and what its questions decide. */
+/** @hime5 node-repo.fit-history-state.context */
 export const STATE_CONTEXT =
   "A coding assistant conversation is being compacted to free context. `history` is the whole conversation so far, oldest first; tool outputs are replaced by a short `result` note and long texts may be abridged. Each question asks whether one tool call, or the full output of that call, still needs to stay in the history verbatim. Whatever is not kept is deleted permanently, but the assistant can always re-run a tool or re-read a file.";
 
@@ -35,34 +35,34 @@ export class HistoryTooLarge extends taggedError<
   { readonly brand: unique symbol }
 >()("HistoryTooLarge", { reason: Schema.String }) {}
 
-/** @hime5 node-repo.fit-history-state.full-input-chars Longest the inputs of a tool call may be before any shortening. */
+/** @hime5 node-repo.fit-history-state.full-input-chars */
 const FULL_INPUT_CHARS = 1000;
 
-/** @hime5 node-repo.fit-history-state.short-input-chars Length tool inputs are cut to in the first shortening stage. */
+/** @hime5 node-repo.fit-history-state.short-input-chars */
 const SHORT_INPUT_CHARS = 200;
 
-/** @hime5 node-repo.fit-history-state.shortest-input-chars Length tool inputs are cut to in the second shortening stage. */
+/** @hime5 node-repo.fit-history-state.shortest-input-chars */
 const SHORTEST_INPUT_CHARS = 60;
 
-/** @hime5 node-repo.fit-history-state.shorter-input-chars Lengths tool inputs are cut to, one stage after another. */
+/** @hime5 node-repo.fit-history-state.shorter-input-chars */
 const SHORTER_INPUT_CHARS = [SHORT_INPUT_CHARS, SHORTEST_INPUT_CHARS] as const;
 
-/** @hime5 node-repo.fit-history-state.text-head Characters kept from the start of an abridged message. */
+/** @hime5 node-repo.fit-history-state.text-head */
 const TEXT_HEAD = 400;
 
-/** @hime5 node-repo.fit-history-state.text-tail Characters kept from the end of an abridged message. */
+/** @hime5 node-repo.fit-history-state.text-tail */
 const TEXT_TAIL = 150;
 
-/** @hime5 node-repo.fit-history-state.abridge-margin Abridging must save at least this much to be worth the marker it adds. */
+/** @hime5 node-repo.fit-history-state.abridge-margin */
 const ABRIDGE_MARGIN = 40;
 
-/** @hime5 node-repo.fit-history-state.recent-goals How many recent requests of the person make up the goal. */
+/** @hime5 node-repo.fit-history-state.recent-goals */
 const RECENT_GOALS = 3;
 
-/** @hime5 node-repo.fit-history-state.goal-chars Longest the goal may be. */
+/** @hime5 node-repo.fit-history-state.goal-chars */
 const GOAL_CHARS = 500;
 
-/** @hime5 node-repo.fit-history-state.one A run of a single entry needs no merging. */
+/** @hime5 node-repo.fit-history-state.one */
 const ONE = 1;
 
 const abridge = (text: string): string => {

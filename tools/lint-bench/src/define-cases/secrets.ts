@@ -4,7 +4,7 @@ import { FAMILY, casesOf } from "#/bench/index.ts";
 import type { Tool } from "#/bench/index.ts";
 import { fromJson, indexKeys, keyOf, linesOf, matching } from "#/findings.ts";
 
-/** @hime5 lint-bench.secrets.scope What the secret scanners that share Betterleaks rules look at in the benchmark. */
+/** @hime5 lint-bench.secrets.scope */
 const SCOPE = "Commits from the base to HEAD, Betterleaks default rules, no live validation";
 
 const BetterleaksLocation = Schema.Struct({ path: Schema.String, start_line: Schema.Finite });
@@ -43,7 +43,7 @@ const kingfisherKeys = fromJson(Schema.decodeUnknownOption(Kingfisher))((report)
 export const h56mConfig = (presets: string): string =>
   `import { betterleaks } from "${presets}";\nexport default { h56m: { extend: { path: betterleaks } } };\n`;
 
-/** @hime5 lint-bench.secrets.tools Secret scanners benchmarked against each other with their versions, commands and how their findings are read. */
+/** @hime5 lint-bench.secrets.tools */
 const TOOLS: readonly Tool[] = [
   {
     tool: "h56m",
@@ -95,5 +95,5 @@ const TOOLS: readonly Tool[] = [
   },
 ];
 
-/** @hime5 lint-bench.secrets.secret-cases Benchmark cases of the secret scanners. */
+/** @hime5 lint-bench.secrets.secret-cases */
 export const secretCases = casesOf(FAMILY.secrets)(TOOLS);

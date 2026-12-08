@@ -4,17 +4,17 @@ import { HttpRouter, HttpServerResponse } from "effect/http";
 
 import { securityHeadersFor } from "./security-headers.ts";
 
-/** @hime5 workers-otel.test.security-headers.own-policy Content security policy a route sets itself, which the middleware must leave in place. */
+/** @hime5 workers-otel.test.security-headers.own-policy */
 const OWN_POLICY = "default-src 'self'";
 
-/** @hime5 workers-otel.test.security-headers.own Response carrying its own content security policy. */
+/** @hime5 workers-otel.test.security-headers.own */
 const OWN = HttpServerResponse.setHeader(
   HttpServerResponse.text("own"),
   "content-security-policy",
   OWN_POLICY,
 );
 
-/** @hime5 workers-otel.test.security-headers.routes Router with a plain route, a route with its own policy, a failing route and the default header middleware. */
+/** @hime5 workers-otel.test.security-headers.routes */
 const routes = Layer.mergeAll(
   HttpRouter.add("GET", "/plain", HttpServerResponse.text("plain")),
   HttpRouter.add("GET", "/own", OWN),
@@ -22,7 +22,7 @@ const routes = Layer.mergeAll(
   securityHeadersFor({}),
 );
 
-/** @hime5 workers-otel.test.security-headers.open-handler Opens a web handler over the test routes without request logging. */
+/** @hime5 workers-otel.test.security-headers.open-handler */
 const openHandler = Effect.sync(() => HttpRouter.toWebHandler(routes, { disableLogger: true }));
 
 const headersOf = (path: string): Effect.Effect<Headers> =>
@@ -64,13 +64,13 @@ it.effect("ルートが自分で付けたヘッダーは上書きしない", () 
   }),
 );
 
-/** @hime5 workers-otel.test.security-headers.page-routes Router serving one HTML page behind the default header middleware. */
+/** @hime5 workers-otel.test.security-headers.page-routes */
 const pageRoutes = Layer.mergeAll(
   HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
   securityHeadersFor({}),
 );
 
-/** @hime5 workers-otel.test.security-headers.page-headers Response headers of the HTML page, used to check the full page policy. */
+/** @hime5 workers-otel.test.security-headers.page-headers */
 const pageHeaders = Effect.acquireUseRelease(
   Effect.sync(() => HttpRouter.toWebHandler(pageRoutes, { disableLogger: true })),
   ({ handler }) =>
@@ -92,13 +92,13 @@ it.effect("HTML の応答にはページの方針を丸ごと付ける", () =>
   }),
 );
 
-/** @hime5 workers-otel.test.security-headers.embedding-routes Router serving an HTML page whose middleware allows framing one external source. */
+/** @hime5 workers-otel.test.security-headers.embedding-routes */
 const embeddingRoutes = Layer.mergeAll(
   HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
   securityHeadersFor({ frame: ["https://embed.example"] }),
 );
 
-/** @hime5 workers-otel.test.security-headers.embedding-headers Response headers of the page that declares a frame source, used to check the declared source reaches the policy. */
+/** @hime5 workers-otel.test.security-headers.embedding-headers */
 const embeddingHeaders = Effect.acquireUseRelease(
   Effect.sync(() => HttpRouter.toWebHandler(embeddingRoutes, { disableLogger: true })),
   ({ handler }) =>

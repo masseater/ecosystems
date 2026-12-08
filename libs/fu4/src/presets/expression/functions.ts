@@ -17,13 +17,13 @@ interface Shape {
   readonly constant?: boolean;
 }
 
-/** @hime5 fu4.expression-functions.strings Array of strings, the parameter type of join. */
+/** @hime5 fu4.expression-functions.strings */
 const STRINGS = arrayOf(STRING);
 
-/** @hime5 fu4.expression-functions.pure Overload flags of functions whose result depends only on their arguments. */
+/** @hime5 fu4.expression-functions.pure */
 const PURE: Shape = { constant: true };
 
-/** @hime5 fu4.expression-functions.impure Overload flags of functions whose result depends on the run state, such as job status checks. */
+/** @hime5 fu4.expression-functions.impure */
 const IMPURE: Shape = { constant: false };
 
 const signature =
@@ -36,7 +36,7 @@ const signature =
     constant: shape.constant ?? false,
   });
 
-/** @hime5 fu4.expression-functions.functions Built-in functions of GitHub Actions expressions keyed by lowercase name, with their overloads. */
+/** @hime5 fu4.expression-functions.functions */
 export const FUNCTIONS: Readonly<Record<string, readonly Signature[]>> = {
   contains: [
     signature("contains", BOOL, STRING, STRING)(PURE),
@@ -62,7 +62,7 @@ export const FUNCTIONS: Readonly<Record<string, readonly Signature[]>> = {
 export const signaturesOf = (callee: string): Option.Option<readonly Signature[]> =>
   Rec.get(FUNCTIONS, Str.toLowerCase(callee));
 
-/** @hime5 fu4.expression-functions.dots Suffix shown after the parameters of a variadic overload in messages. */
+/** @hime5 fu4.expression-functions.dots */
 const DOTS: Readonly<Record<string, string>> = { true: "...", false: "" };
 
 export const describeSignature = (sig: Signature): string => {
@@ -70,7 +70,7 @@ export const describeSignature = (sig: Signature): string => {
   return `${sig.name}(${params}${DOTS[String(sig.variadic)] ?? ""}) -> ${describe(sig.ret)}`;
 };
 
-/** @hime5 fu4.expression-functions.literals Syntax tree node kinds that are literal values known without running the workflow. */
+/** @hime5 fu4.expression-functions.literals */
 const LITERALS = new Set(["null", "bool", "int", "float", "string"]);
 
 export const isConstant = (expr: Expr): boolean => {

@@ -5,13 +5,13 @@ import { expect } from "vite-plus/test";
 
 import { generateIntent } from "./generate-intent.ts";
 
-/** @hime5 mdlct.test.generate-intent.fixture Directory holding the input skills and the expected Intent output. */
+/** @hime5 mdlct.test.generate-intent.fixture */
 const FIXTURE = new URL("../../fixtures/intent", import.meta.url).pathname;
 
-/** @hime5 mdlct.test.generate-intent.msch Directory of the msch package, used as a real package with published skills. */
+/** @hime5 mdlct.test.generate-intent.msch */
 const MSCH = new URL("../../../msch", import.meta.url).pathname;
 
-/** @hime5 mdlct.test.generate-intent.skills Skill files the fixture is expected to produce, in sorted order. */
+/** @hime5 mdlct.test.generate-intent.skills */
 const SKILLS = [
   "skills/setup-pkg/SKILL.md",
   "skills/use-pkg/SKILL.md",

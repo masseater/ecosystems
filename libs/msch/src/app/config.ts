@@ -13,7 +13,7 @@ import type { CargoInputs } from "./repository-tasks.ts";
 
 export type { AddedOverride, RepositoryOptions } from "./repository-config.ts";
 
-/** @hime5 msch.config.cargo-manifest Rust manifest whose presence at the root makes the config add Cargo inputs to tasks. */
+/** @hime5 msch.config.cargo-manifest */
 const CARGO_MANIFEST = "Cargo.toml";
 
 const derivedCargo = Effect.fn("derivedCargo")(function* derivedCargo(root: string) {

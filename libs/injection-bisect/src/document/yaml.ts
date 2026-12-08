@@ -5,10 +5,10 @@ import type { Parser, Span, Unit } from "./parser.ts";
 import { PROSE } from "./prose.ts";
 import { inSourceOrder, spansOf } from "./span-tree.ts";
 
-/** @hime5 injection-bisect.yaml.entries Fewest top-level entries a document needs before it is taken as YAML, since almost any text parses as a YAML scalar. */
+/** @hime5 injection-bisect.yaml.entries */
 const ENTRIES = 2;
 
-/** @hime5 injection-bisect.yaml.structure Matches a line that looks like YAML structure, such as a key, a list item, a comment or a document marker. */
+/** @hime5 injection-bisect.yaml.structure */
 const STRUCTURE = /^(?:\s|- |#|---$|\.\.\.$|[^\s:#][^:\n]*:(?:\s|$))/u;
 
 const looksLikeYaml = (text: string): boolean => {
@@ -27,10 +27,10 @@ const looksLikeYaml = (text: string): boolean => {
   );
 };
 
-/** @hime5 injection-bisect.yaml.comment Width of the comment marker, skipped so a comment span covers only its text. */
+/** @hime5 injection-bisect.yaml.comment */
 const COMMENT = "#".length;
 
-/** @hime5 injection-bisect.yaml.quote Width of the quote around a quoted scalar, trimmed so a span covers only its content. */
+/** @hime5 injection-bisect.yaml.quote */
 const QUOTE = '"'.length;
 
 interface SourceToken {
@@ -101,7 +101,7 @@ const yamlUnitsOf = (text: string): readonly Unit[] => {
   );
 };
 
-/** @hime5 injection-bisect.yaml.parser Recognizes YAML documents and splits them into scalar and comment units. */
+/** @hime5 injection-bisect.yaml.parser */
 export const yamlParser: Parser = {
   format: "yaml",
   extensions: [".yaml", ".yml"],

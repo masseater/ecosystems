@@ -4,17 +4,17 @@ import type { GitHubClient } from "#/presets/audit-workflows/github.ts";
 
 import { startClient } from "./platform.ts";
 
-/** @hime5 fu4.session.key-separator Character joining the root, host and token of a cache key, which none of them can contain. */
+/** @hime5 fu4.session.key-separator */
 const SEPARATOR = "\u0000";
 
-/** @hime5 fu4.session.github-token GitHub token for online audits, read from ZIZMOR_GITHUB_TOKEN, GH_TOKEN or GITHUB_TOKEN in that order. */
+/** @hime5 fu4.session.github-token */
 const TOKEN = Config.Redacted("ZIZMOR_GITHUB_TOKEN").pipe(
   Config.orElse(() => Config.Redacted("GH_TOKEN")),
   Config.orElse(() => Config.Redacted("GITHUB_TOKEN")),
   Config.option,
 );
 
-/** @hime5 fu4.session.clients GitHub API clients already started, shared per root, host and token so concurrent audits reuse one. */
+/** @hime5 fu4.session.clients */
 const clients = new Map<string, Deferred.Deferred<GitHubClient>>();
 
 const fresh = (key: string, start: Effect.Effect<GitHubClient>): Effect.Effect<GitHubClient> => {

@@ -15,13 +15,13 @@ import { afterAll, expect, test } from "vite-plus/test";
 
 import { encodePackets, packetAt } from "./pkt-line.ts";
 
-/** @hime5 fu4.test.zizmor-pkt-line.fixture Path to the recorded zizmor unit cases, relative to the test file. */
+/** @hime5 fu4.test.zizmor-pkt-line.fixture */
 const FIXTURE = "../audit-workflows/fixtures/zizmor-units/units.json";
 
-/** @hime5 fu4.test.zizmor-pkt-line.error Marker that stands for a decode failure when comparing outcomes. */
+/** @hime5 fu4.test.zizmor-pkt-line.error */
 const ERROR = "error";
 
-/** @hime5 fu4.test.zizmor-pkt-line.first Offset of the first packet in a byte sequence. */
+/** @hime5 fu4.test.zizmor-pkt-line.first */
 const FIRST = 0;
 
 const PacketSchema = Schema.Union([
@@ -54,7 +54,7 @@ interface Outcome {
   readonly have: unknown;
 }
 
-/** @hime5 fu4.test.zizmor-pkt-line.text-decoder Decoder turning encoded packet bytes into text to compare with the recording. */
+/** @hime5 fu4.test.zizmor-pkt-line.text-decoder */
 const textDecoder = new TextDecoder();
 
 const encoded = (found: Units["pktEncode"][number]): Outcome => ({
@@ -83,14 +83,14 @@ const decoded = (found: Units["pktDecode"][number]): Outcome => ({
 
 const differs = (outcome: Outcome): boolean => !isDeepStrictEqual(outcome.want, outcome.have);
 
-/** @hime5 fu4.test.zizmor-pkt-line.here Directory holding the test file, used to resolve the fixture path. */
+/** @hime5 fu4.test.zizmor-pkt-line.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-pkt-line.services Runtime with Node services that runs the test and is disposed after all tests. */
+/** @hime5 fu4.test.zizmor-pkt-line.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

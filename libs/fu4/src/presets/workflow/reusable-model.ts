@@ -17,5 +17,5 @@ export interface ReusableMetadata {
   readonly secrets: Readonly<Record<string, CallSecret>>;
 }
 
-/** @hime5 fu4.reusable-model.empty-metadata Interface of a reusable workflow that declares nothing, used when its workflow_call trigger has no settings. */
+/** @hime5 fu4.reusable-model.empty-metadata */
 export const EMPTY_METADATA: ReusableMetadata = { inputs: {}, outputs: {}, secrets: {} };

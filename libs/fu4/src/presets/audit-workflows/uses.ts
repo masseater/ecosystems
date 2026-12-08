@@ -33,14 +33,14 @@ export type RepoRef =
   | { readonly type: "uses"; readonly uses: RepositoryUses }
   | { readonly type: "url"; readonly slug: Option.Option<Slug>; readonly gitRef: string };
 
-/** @hime5 fu4.uses.pattern-syntax Matches the owner/repo[/subpath][@ref] text of a uses pattern, allowing * for the repository or subpath. */
+/** @hime5 fu4.uses.pattern-syntax */
 const PATTERN =
   /^(?<owner>[\p{L}\p{N}_-]+)\/(?<repo>[\p{L}\p{N}_.-]+|\*)(?:\/(?<subpath>(?:(?![@*])[!-~])+|\*))?(?:@(?<ref>(?:(?!\*)[!-~])+))?$/iu;
 
-/** @hime5 fu4.uses.commit-sha Matches a full 40 character commit SHA, the only ref that pins an action immutably. */
+/** @hime5 fu4.uses.commit-sha */
 export const COMMIT = /^[0-9a-fA-F]{40}$/u;
 
-/** @hime5 fu4.uses.pattern-ranks Pattern kinds from most to least specific, so the most specific matching pattern decides. */
+/** @hime5 fu4.uses.pattern-ranks */
 const RANKS: readonly UsesPattern["type"][] = [
   "exact-with-ref",
   "exact-path",
@@ -50,16 +50,16 @@ const RANKS: readonly UsesPattern["type"][] = [
   "any",
 ];
 
-/** @hime5 fu4.uses.git-suffix Suffix a repository URL may end with, removed before reading its owner and repository. */
+/** @hime5 fu4.uses.git-suffix */
 const GIT_SUFFIX = ".git";
 
-/** @hime5 fu4.uses.url-parts Number of pieces a GitHub URL path splits into on slashes: an empty leading piece, the owner and the repository. */
+/** @hime5 fu4.uses.url-parts */
 const URL_PARTS = 3;
 
-/** @hime5 fu4.uses.leading-slash Length of the slash that starts a URL path, cut off to form the owner/repo text. */
+/** @hime5 fu4.uses.leading-slash */
 const LEADING_SLASH = 1;
 
-/** @hime5 fu4.uses.slice-start Index the URL path is sliced from when dropping its .git suffix. */
+/** @hime5 fu4.uses.slice-start */
 const START = 0;
 
 const same = (left: string, right: string): boolean =>

@@ -29,7 +29,7 @@ import {
 import type { Decoder, Fields } from "./decode.ts";
 import { noStrings, strings } from "./workflow-shared.ts";
 
-/** @hime5 fu4.trigger-decode.bare-events Workflow events that may be named alone in on, as a scalar or in a list. */
+/** @hime5 fu4.trigger-decode.bare-events */
 const BARE_EVENTS = [
   "branch_protection_rule",
   "check_run",
@@ -68,7 +68,7 @@ const BARE_EVENTS = [
   "workflow_run",
 ] as const;
 
-/** @hime5 fu4.trigger-decode.events Every event key recognized in an on mapping, including schedule, which needs a body. */
+/** @hime5 fu4.trigger-decode.events */
 const EVENTS = new Set<string>([...BARE_EVENTS, "schedule"]);
 
 const typesOf: Decoder<readonly string[]> = struct((fields) =>
@@ -165,7 +165,7 @@ const workflowDispatch: Decoder<WorkflowDispatchEvent> = struct((fields) =>
   })),
 );
 
-/** @hime5 fu4.trigger-decode.event-bodies Body validators for events whose settings go beyond activity types. */
+/** @hime5 fu4.trigger-decode.event-bodies */
 const BODIES: Readonly<Record<string, Decoder<readonly string[]>>> = {
   image_version: imageVersion,
   workflow_run: workflowRun,

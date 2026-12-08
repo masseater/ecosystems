@@ -5,7 +5,7 @@ import { Name, Share, Ticks, kind } from "./fields.ts";
 import { PluginSchema, PluginUseSchema } from "./plugin.ts";
 import { EffectSchema, PlayParamSchema, SendSchema } from "./sound.ts";
 
-/** @hime5 fumx.song.roles Musical roles a track can be marked with, which analysis uses to judge harmony and voice leading. */
+/** @hime5 fumx.song.roles */
 const ROLES = ["melody", "countermelody", "bass", "harmony", "drums", "texture"] as const;
 
 const RoleSchema = Schema.Literals(ROLES);
@@ -128,7 +128,7 @@ const AmountSchema = Schema.Struct({
 
 export type Amount = typeof AmountSchema.Type;
 
-/** @hime5 fumx.song.mixer-parameters Mixer settings that automation can target directly instead of an effect parameter. */
+/** @hime5 fumx.song.mixer-parameters */
 export const MIXER_PARAMETERS = ["volume", "pan"] as const;
 
 export type MixerParameter = (typeof MIXER_PARAMETERS)[number];

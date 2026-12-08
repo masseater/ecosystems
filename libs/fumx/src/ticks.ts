@@ -1,13 +1,13 @@
 import { groupsOf } from "@r_masseater/node-repo/text";
 import { Option, pipe } from "effect";
 
-/** @hime5 fumx.ticks.ticks-per-whole Resolution of song time, chosen so that common tuplets and fine grid divisions of a whole note land on whole ticks. */
+/** @hime5 fumx.ticks.ticks-per-whole */
 export const TICKS_PER_WHOLE = 129_024_000;
 
-/** @hime5 fumx.ticks.fraction-pattern Pattern of a note length written as numerator/denominator of a whole note. */
+/** @hime5 fumx.ticks.fraction-pattern */
 const FRACTION = /^(?<numerator>\d+)\/(?<denominator>\d+)$/u;
 
-/** @hime5 fumx.ticks.zero Zero length, which ends the gcd recursion and prints as 0. */
+/** @hime5 fumx.ticks.zero */
 const NONE = 0;
 
 export interface Fraction {

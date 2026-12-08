@@ -5,19 +5,19 @@ import type { StyleTable } from "#/presets/style-table.ts";
 
 import { bachPlugin, stylePluginOf } from "./preset.ts";
 
-/** @hime5 fumx.test.rare-transition.usual-count Count of a chord change the test style makes often, so the rule accepts it. */
+/** @hime5 fumx.test.rare-transition.usual-count */
 const USUAL = 9;
 
-/** @hime5 fumx.test.rare-transition.rare-count Count of a chord change the test style seldom makes, so the rule reports it as rare. */
+/** @hime5 fumx.test.rare-transition.rare-count */
 const RARE = 1;
 
-/** @hime5 fumx.test.rare-transition.always-count Count of the only change seen after IV, so that change is never rare. */
+/** @hime5 fumx.test.rare-transition.always-count */
 const ALWAYS = 10;
 
-/** @hime5 fumx.test.rare-transition.few-count Count of the change seen after a two-chord context, too low to trust, so the rule falls back to the shorter context. */
+/** @hime5 fumx.test.rare-transition.few-count */
 const FEW = 2;
 
-/** @hime5 fumx.test.rare-transition.style-table Small second-order style table of chord transitions that the rare-transition cases are judged against. */
+/** @hime5 fumx.test.rare-transition.style-table */
 const TABLE: StyleTable = {
   name: "test style",
   source: "test",
@@ -35,7 +35,7 @@ const TABLE: StyleTable = {
   ]),
 };
 
-/** @hime5 fumx.test.rare-transition.limits Rule options: a change under 20 percent is rare, and a context needs five observations before it is trusted. */
+/** @hime5 fumx.test.rare-transition.limits */
 const LIMITS = { share: 0.2, seen: 5 };
 
 ruleCases({

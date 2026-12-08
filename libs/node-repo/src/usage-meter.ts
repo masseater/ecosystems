@@ -39,25 +39,25 @@ interface Declared {
 
 type Callable = (...args: readonly unknown[]) => unknown;
 
-/** @hime5 node-repo.usage-meter.rule-entries Properties through which a linter runs a rule, which are the calls to count. */
+/** @hime5 node-repo.usage-meter.rule-entries */
 const RULE_ENTRIES = ["create", "createOnce", "check", "linter", "fixer"] as const;
 
-/** @hime5 node-repo.usage-meter.rule-kind Kind of a counted lint rule. */
+/** @hime5 node-repo.usage-meter.rule-kind */
 const RULE = "rule";
 
-/** @hime5 node-repo.usage-meter.function-kind Kind of a counted function. */
+/** @hime5 node-repo.usage-meter.function-kind */
 const FUNCTION = "function";
 
-/** @hime5 node-repo.usage-meter.one-call Count added for each call. */
+/** @hime5 node-repo.usage-meter.one-call */
 const ONE_CALL = 1;
 
-/** @hime5 node-repo.usage-meter.prefix-separator Separates a plugin name from a rule name. */
+/** @hime5 node-repo.usage-meter.prefix-separator */
 const PREFIX_SEPARATOR = "/";
 
-/** @hime5 node-repo.usage-meter.key-separator Separates the parts of a usage key, chosen so it never appears in them. */
+/** @hime5 node-repo.usage-meter.key-separator */
 const KEY_SEPARATOR = "\u0000";
 
-/** @hime5 node-repo.usage-meter.idle Meter used when no spool is configured, which counts nothing. */
+/** @hime5 node-repo.usage-meter.idle */
 const idle: UsageMeter = {
   rules: (rules) => rules,
   functions: (functions) => functions,
@@ -65,16 +65,16 @@ const idle: UsageMeter = {
   within: () => idle,
 };
 
-/** @hime5 node-repo.usage-meter.declared Every rule and function wrapped in this process, by key. */
+/** @hime5 node-repo.usage-meter.declared */
 const declared = new Map<string, Declared>();
 
-/** @hime5 node-repo.usage-meter.calls How many times each wrapped rule or function was called, by key. */
+/** @hime5 node-repo.usage-meter.calls */
 const calls = new Map<string, number>();
 
-/** @hime5 node-repo.usage-meter.state Whether usage was already written and whether writing on exit is scheduled. */
+/** @hime5 node-repo.usage-meter.state */
 const state = { flushed: false, scheduled: false };
 
-/** @hime5 node-repo.usage-meter.spool-setting Directory usage is written to, when metering is turned on. */
+/** @hime5 node-repo.usage-meter.spool-setting */
 const spoolSetting = Config.NonEmptyString(SPOOL_ENV).pipe(
   Config.option,
   Effect.runSyncExit,
@@ -131,7 +131,7 @@ const functionCounted = <Value>(key: string, value: Value): Value => {
   return value;
 };
 
-/** @hime5 node-repo.usage-meter.flush-usage Writes the declared rules and functions with their call counts to the spool, once. */
+/** @hime5 node-repo.usage-meter.flush-usage */
 export const flushUsage: Effect.Effect<void> = Effect.suspend(() => {
   if (state.flushed || Option.isNone(spoolSetting)) {
     return Effect.void;

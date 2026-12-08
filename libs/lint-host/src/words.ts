@@ -1,15 +1,15 @@
 import { Option, Record as Rec, pipe } from "effect";
 
-/** @hime5 lint-host.words.word Bytes in one word of the native addon's output. */
+/** @hime5 lint-host.words.word */
 export const WORD = 4;
 
-/** @hime5 lint-host.words.string-words Words that describe one string: its offset and length. */
+/** @hime5 lint-host.words.string-words */
 export const STRING_WORDS = 2;
 
-/** @hime5 lint-host.words.empty Value of a missing word. */
+/** @hime5 lint-host.words.empty */
 const EMPTY = 0;
 
-/** @hime5 lint-host.words.length Position of a string's length after its offset. */
+/** @hime5 lint-host.words.length */
 const LENGTH = 1;
 
 export const aligned = (buffer: Uint8Array): Uint8Array =>

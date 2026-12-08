@@ -1,18 +1,18 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** @hime5 agent-effect-plugins.layout.width Longest line a JSON array may be folded into. */
+/** @hime5 agent-effect-plugins.layout.width */
 const WIDTH = 100;
 
-/** @hime5 agent-effect-plugins.layout.step Spaces each nesting level adds in the generated JSON. */
+/** @hime5 agent-effect-plugins.layout.step */
 const STEP = 2;
 
-/** @hime5 agent-effect-plugins.layout.after-close Lines to skip past the closing bracket once an array is folded. */
+/** @hime5 agent-effect-plugins.layout.after-close */
 const AFTER_CLOSE = 1;
 
-/** @hime5 agent-effect-plugins.layout.closing Line that closes a JSON array. */
+/** @hime5 agent-effect-plugins.layout.closing */
 const CLOSING = /^\s*\]/u;
 
-/** @hime5 agent-effect-plugins.layout.trailing-comma Comma that ends an array item line, removed when items are joined. */
+/** @hime5 agent-effect-plugins.layout.trailing-comma */
 const TRAILING_COMMA = /,$/u;
 
 const indentOf = (line: string): number => Str.length(line) - Str.length(Str.trimStart(line));

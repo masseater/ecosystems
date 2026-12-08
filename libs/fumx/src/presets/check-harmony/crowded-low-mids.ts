@@ -9,22 +9,22 @@ import { numberOption } from "#/presets/options.ts";
 import { hasRole, isPitched, reporterOf, soundingAt } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/** @hime5 fumx.crowded-low-mids.sixteenths-per-whole Sixteenth notes in a whole note, the grid the bar is sampled on. */
+/** @hime5 fumx.crowded-low-mids.sixteenths-per-whole */
 const SIXTEENTHS_PER_WHOLE = 16;
 
-/** @hime5 fumx.crowded-low-mids.sixteenth Ticks in a sixteenth note, the step between sampled moments. */
+/** @hime5 fumx.crowded-low-mids.sixteenth */
 const SIXTEENTH = TICKS_PER_WHOLE / SIXTEENTHS_PER_WHOLE;
 
-/** @hime5 fumx.crowded-low-mids.low-mid-floor Lowest MIDI pitch counted in the low mids, A2. */
+/** @hime5 fumx.crowded-low-mids.low-mid-floor */
 const LOW_MID_FLOOR = 45;
 
-/** @hime5 fumx.crowded-low-mids.bass-floor Lowest MIDI pitch counted in the low mids for a bass part, which plays lower by design. */
+/** @hime5 fumx.crowded-low-mids.bass-floor */
 const BASS_FLOOR = 40;
 
-/** @hime5 fumx.crowded-low-mids.low-mid-ceiling Highest MIDI pitch counted in the low mids, B3. */
+/** @hime5 fumx.crowded-low-mids.low-mid-ceiling */
 const LOW_MID_CEILING = 59;
 
-/** @hime5 fumx.crowded-low-mids.default-max Notes allowed to sound at once in the low mids when the rule is not configured. */
+/** @hime5 fumx.crowded-low-mids.default-max */
 const DEFAULT_MAX = 3;
 
 const maxNotes = numberOption({ key: "max", fallback: DEFAULT_MAX });
@@ -77,7 +77,7 @@ const checkBar =
     }
   };
 
-/** @hime5 fumx.crowded-low-mids.rule Song rule that flags too many notes sounding together between A2 and B3. */
+/** @hime5 fumx.crowded-low-mids.rule */
 export const crowdedLowMids: Rule = defineRule({
   meta: { description: "Few notes pile up between A2 and B3 at once" },
   check: (context) => {

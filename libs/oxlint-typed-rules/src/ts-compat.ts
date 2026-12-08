@@ -51,7 +51,7 @@ import {
 } from "tsrs/ast/is";
 import { JsxEmit, SymbolFlags, TypeFlags } from "tsrs/sync";
 
-/** @hime5 oxlint-typed-rules.ts-compat.function-like-kinds Syntax kinds TypeScript's own isFunctionLike accepts, which tsrs does not provide. */
+/** @hime5 oxlint-typed-rules.ts-compat.function-like-kinds */
 const FUNCTION_LIKE_KINDS: ReadonlySet<SyntaxKind> = new Set([
   SyntaxKind.FunctionDeclaration,
   SyntaxKind.MethodDeclaration,
@@ -82,7 +82,7 @@ export const forEachChild: {
     node.forEachChild(visit),
 );
 
-/** @hime5 oxlint-typed-rules.ts-compat.ts-namespace Stand-in for the typescript namespace, built from tsrs, so typed rules written against TypeScript's API run on tsrs. */
+/** @hime5 oxlint-typed-rules.ts-compat.ts-namespace */
 export const ts = {
   forEachChild,
   isArrayBindingPattern,

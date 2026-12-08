@@ -6,7 +6,7 @@ import { Argument, Command } from "effect/cli";
 import { findPlugins, planPlugin, writePlugin } from "#/define-plugin/index.ts";
 import type { PluginSync } from "#/define-plugin/index.ts";
 
-/** @hime5 agent-effect-plugins.cli.current-directory Directory searched for plugins when the command is given none. */
+/** @hime5 agent-effect-plugins.cli.current-directory */
 const CURRENT_DIRECTORY = ".";
 
 const taggedError = Schema.TaggedError;
@@ -16,7 +16,7 @@ class StalePlugins extends taggedError<StalePlugins, { readonly brand: unique sy
   { count: Schema.Finite },
 ) {}
 
-/** @hime5 agent-effect-plugins.cli.directories-argument Positional arguments naming the directories to search for plugin definitions. */
+/** @hime5 agent-effect-plugins.cli.directories-argument */
 const directories = Argument.String("directory").pipe(
   Argument.withDescription("Directory to look for plugins under (default: .)"),
   Argument.variadic(),
@@ -52,7 +52,7 @@ const report = (plans: readonly PluginSync[], verb: string): Effect.Effect<reado
   }).pipe(Effect.as(lines));
 };
 
-/** @hime5 agent-effect-plugins.cli.sync-command Subcommand that writes the generated files of every plugin definition. */
+/** @hime5 agent-effect-plugins.cli.sync-command */
 const sync = Command.make("sync", { directories }, ({ directories: given }) =>
   Effect.gen(function* syncPlugins() {
     const plans = yield* plansIn(given);
@@ -61,7 +61,7 @@ const sync = Command.make("sync", { directories }, ({ directories: given }) =>
   }),
 ).pipe(Command.withDescription("Write the generated files of every plugin.ts"));
 
-/** @hime5 agent-effect-plugins.cli.check-command Subcommand that fails when a generated file no longer matches its plugin definition, for use in verify. */
+/** @hime5 agent-effect-plugins.cli.check-command */
 const check = Command.make("check", { directories }, ({ directories: given }) =>
   Effect.gen(function* checkPlugins() {
     const plans = yield* plansIn(given);
@@ -73,7 +73,7 @@ const check = Command.make("check", { directories }, ({ directories: given }) =>
   }),
 ).pipe(Command.withDescription("Fail when a generated file differs from its plugin.ts"));
 
-/** @hime5 agent-effect-plugins.cli.root-command Root command of the agent-effect-plugins executable, grouping sync and check. */
+/** @hime5 agent-effect-plugins.cli.root-command */
 const command = Command.make("agent-effect-plugins").pipe(
   Command.withDescription(manifest.description),
   Command.withSubcommands([sync, check]),

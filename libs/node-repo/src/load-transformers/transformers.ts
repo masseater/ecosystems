@@ -7,16 +7,16 @@ import type { EmbedPayload, ModelKey, Vectors } from "#/model-server/index.ts";
 import { ensureRuntime } from "./runtime.ts";
 import type { Services } from "./runtime.ts";
 
-/** @hime5 node-repo.transformers.entry Path of the Node.js build of transformers.js inside the installed runtime. */
+/** @hime5 node-repo.transformers.entry */
 const ENTRY = "node_modules/@huggingface/transformers/dist/transformers.node.mjs";
 
-/** @hime5 node-repo.transformers.model-capacity How many loaded embedding models are kept in memory at once. */
+/** @hime5 node-repo.transformers.model-capacity */
 const MODEL_CAPACITY = 4;
 
-/** @hime5 node-repo.transformers.library-capacity Only one copy of the transformers.js library is cached. */
+/** @hime5 node-repo.transformers.library-capacity */
 const LIBRARY_CAPACITY = 1;
 
-/** @hime5 node-repo.transformers.library-key Cache key of the single loaded transformers.js library. */
+/** @hime5 node-repo.transformers.library-key */
 const LIBRARY_KEY = "transformers";
 
 interface Tensor {

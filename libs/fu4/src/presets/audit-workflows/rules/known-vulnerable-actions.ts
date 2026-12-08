@@ -12,7 +12,7 @@ import { stepTargetCheck } from "#/presets/audit-workflows/uses-targets.ts";
 import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { commitRef, refSlug, symbolicRef } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.known-vulnerable-actions.meta Identifier and summary reported with findings about actions that have published security advisories. */
+/** @hime5 fu4.known-vulnerable-actions.meta */
 const meta = {
   ident: "known-vulnerable-actions",
   desc: "action has a known vulnerability",
@@ -101,7 +101,7 @@ const check = onlineCheck((target) => refSlug(target.ref))(
 
 const step = stepTargetCheck(check);
 
-/** @hime5 fu4.known-vulnerable-actions.audit Audit that reports steps using an action version with a published security advisory. */
+/** @hime5 fu4.known-vulnerable-actions.audit */
 export const knownVulnerableActions: Audit = {
   ...meta,
   step,

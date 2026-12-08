@@ -13,10 +13,10 @@ import { planOf } from "./plan.ts";
 import type { Plan, PlannedPart } from "./plan.ts";
 import { voiceLinesOf } from "./voice-lines.ts";
 
-/** @hime5 fumx.write.single Most tempo steps a bar may have and still be written with its tempo in the bar header. */
+/** @hime5 fumx.write.single */
 const SINGLE = 1;
 
-/** @hime5 fumx.write.indent Leading whitespace for lines nested inside a bar or kit block of the written song. */
+/** @hime5 fumx.write.indent */
 const INDENT = "  ";
 
 export interface Written {
@@ -30,7 +30,7 @@ interface Previous {
   readonly microseconds: Option.Option<number>;
 }
 
-/** @hime5 fumx.write.start State before the first bar, with no meter or tempo written yet so the first bar states both. */
+/** @hime5 fumx.write.start */
 const START: Previous = { meter: Option.none(), microseconds: Option.none() };
 
 const isRamp: From<LaidTempo, boolean> = (step) => Option.isSome(step.target);

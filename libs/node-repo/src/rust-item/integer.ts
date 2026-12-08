@@ -1,22 +1,22 @@
 import { Array, Match, Option, Predicate, Schema, pipe } from "effect";
 import type { SchemaRepresentation } from "effect";
 
-/** @hime5 node-repo.integer.is-int-check Identifier of the Effect Schema check that restricts a number to integers. */
+/** @hime5 node-repo.integer.is-int-check */
 const IS_INT = "effect/schema/isInt";
 
-/** @hime5 node-repo.integer.zero Lower bound of unsigned types and the no-shift step for exclusive bounds of floats. */
+/** @hime5 node-repo.integer.zero */
 const ZERO = 0;
 
-/** @hime5 node-repo.integer.step Distance between adjacent integers, used to turn exclusive bounds into inclusive ones. */
+/** @hime5 node-repo.integer.step */
 const STEP = 1;
 
-/** @hime5 node-repo.integer.u32-max Largest value an unsigned 32-bit Rust integer holds. */
+/** @hime5 node-repo.integer.u32-max */
 const U32_MAX = 4_294_967_295;
 
-/** @hime5 node-repo.integer.i32-min Smallest value a signed 32-bit Rust integer holds. */
+/** @hime5 node-repo.integer.i32-min */
 const I32_MIN = -2_147_483_648;
 
-/** @hime5 node-repo.integer.i32-max Largest value a signed 32-bit Rust integer holds. */
+/** @hime5 node-repo.integer.i32-max */
 const I32_MAX = 2_147_483_647;
 
 const BoundsPayload = Schema.Struct({

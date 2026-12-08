@@ -2,65 +2,65 @@ import { Array as Arr, Order, pipe } from "effect";
 import { writeMidi } from "midi-file";
 import type { MidiEvent } from "midi-file";
 
-/** @hime5 fumx.test.midi-edges.ppq Ticks per quarter note written into the header of the generated MIDI files. */
+/** @hime5 fumx.test.midi-edges.ppq */
 const PPQ = 960;
 
-/** @hime5 fumx.test.midi-edges.quintuplet Five notes squeezed into one beat, the tuplet the edge fixture uses to test uneven subdivisions. */
+/** @hime5 fumx.test.midi-edges.quintuplet */
 const QUINTUPLET = 5;
 
-/** @hime5 fumx.test.midi-edges.fifth Tick length of one quintuplet note, a fifth of a beat. */
+/** @hime5 fumx.test.midi-edges.fifth */
 const FIFTH = PPQ / QUINTUPLET;
 
-/** @hime5 fumx.test.midi-edges.count Small multipliers used to derive beat positions and lengths from the tick resolution. */
+/** @hime5 fumx.test.midi-edges.count */
 const COUNT = { two: 2, three: 3, four: 4, six: 6 } as const;
 
-/** @hime5 fumx.test.midi-edges.eighth Tick length of an eighth note, half a beat. */
+/** @hime5 fumx.test.midi-edges.eighth */
 const EIGHTH = PPQ / COUNT.two;
 
-/** @hime5 fumx.test.midi-edges.beat Tick offsets of the beats where the fixture notes start. */
+/** @hime5 fumx.test.midi-edges.beat */
 const BEAT = { first: 0, second: PPQ, third: PPQ * COUNT.two, seventh: PPQ * COUNT.six } as const;
 
-/** @hime5 fumx.test.midi-edges.fifths Tick offsets of the second, third and fourth quintuplet notes within a beat. */
+/** @hime5 fumx.test.midi-edges.fifths */
 const FIFTHS = {
   second: FIFTH * COUNT.two,
   third: FIFTH * COUNT.three,
   fourth: FIFTH * COUNT.four,
 } as const;
 
-/** @hime5 fumx.test.midi-edges.length Note durations in ticks spanning one, two and four beats. */
+/** @hime5 fumx.test.midi-edges.length */
 const LENGTH = { beat: PPQ, twoBeats: PPQ * COUNT.two, fourBeats: PPQ * COUNT.four } as const;
 
-/** @hime5 fumx.test.midi-edges.waltz-bar Tick length of one 3/4 bar, where the fixture switches to the second meter. */
+/** @hime5 fumx.test.midi-edges.waltz-bar */
 const WALTZ_BAR = PPQ * COUNT.three;
 
-/** @hime5 fumx.test.midi-edges.channel MIDI channel every fixture note plays on. */
+/** @hime5 fumx.test.midi-edges.channel */
 const CHANNEL = 0;
 
-/** @hime5 fumx.test.midi-edges.release Release velocity written on every note-off event. */
+/** @hime5 fumx.test.midi-edges.release */
 const RELEASE = 64;
 
-/** @hime5 fumx.test.midi-edges.tempo-120 Microseconds per beat for a tempo of 120 BPM in the conductor track. */
+/** @hime5 fumx.test.midi-edges.tempo-120 */
 const TEMPO_120 = 500_000;
 
-/** @hime5 fumx.test.midi-edges.clicks MIDI clocks per metronome click written into the time signature events. */
+/** @hime5 fumx.test.midi-edges.clicks */
 const CLICKS = 24;
 
-/** @hime5 fumx.test.midi-edges.thirty-seconds Thirty-second notes per quarter note written into the time signature events. */
+/** @hime5 fumx.test.midi-edges.thirty-seconds */
 const THIRTY_SECONDS = 8;
 
-/** @hime5 fumx.test.midi-edges.no-delay Zero delta time for events that happen at the same tick as the previous one. */
+/** @hime5 fumx.test.midi-edges.no-delay */
 const NO_DELAY = 0;
 
-/** @hime5 fumx.test.midi-edges.format Standard MIDI file format 1, with a conductor track followed by note tracks. */
+/** @hime5 fumx.test.midi-edges.format */
 const FORMAT = 1;
 
-/** @hime5 fumx.test.midi-edges.pitch MIDI note numbers used by the fixtures, including the lowest and highest the format allows. */
+/** @hime5 fumx.test.midi-edges.pitch */
 const PITCH = { lowest: 0, c4: 60, d4: 62, e4: 64, f4: 65, g4: 67, c5: 72, highest: 127 } as const;
 
-/** @hime5 fumx.test.midi-edges.velocity Note-on velocities used by the fixtures, including the quietest and loudest the format allows. */
+/** @hime5 fumx.test.midi-edges.velocity */
 const VELOCITY = { quietest: 1, soft: 70, medium: 90, warm: 80, loudest: 127 } as const;
 
-/** @hime5 fumx.test.midi-edges.meter Time signatures the conductor track switches between, a 3/4 waltz then a 6/8 jig. */
+/** @hime5 fumx.test.midi-edges.meter */
 const METER = {
   waltz: { numerator: 3, denominator: 4 },
   jig: { numerator: 6, denominator: 8 },
@@ -119,7 +119,7 @@ const meterAt = (
   },
 });
 
-/** @hime5 fumx.test.midi-edges.conductor Conductor track with the track name, the waltz meter, the tempo and the switch to the jig meter. */
+/** @hime5 fumx.test.midi-edges.conductor */
 const conductor: readonly At[] = [
   { at: BEAT.first, event: { type: "trackName", meta: true, text: "Edges" } },
   meterAt(BEAT.first, METER.waltz),
@@ -127,7 +127,7 @@ const conductor: readonly At[] = [
   meterAt(WALTZ_BAR, METER.jig),
 ];
 
-/** @hime5 fumx.test.midi-edges.end End-of-track meta event appended to every track. */
+/** @hime5 fumx.test.midi-edges.end */
 const END: MidiEvent = { deltaTime: NO_DELAY, meta: true, type: "endOfTrack" };
 
 const fileOf = (notes: readonly NoteSpec[]): Uint8Array => {
@@ -140,7 +140,7 @@ const fileOf = (notes: readonly NoteSpec[]): Uint8Array => {
   );
 };
 
-/** @hime5 fumx.test.midi-edges.extreme-notes Notes at the pitch and velocity limits, a quintuplet run, a long note and repeated eighths, to check the reader at its edges. */
+/** @hime5 fumx.test.midi-edges.extreme-notes */
 export const EXTREME_NOTES: readonly NoteSpec[] = [
   { at: BEAT.first, length: LENGTH.beat, pitch: PITCH.lowest, velocity: VELOCITY.quietest },
   { at: BEAT.first, length: LENGTH.beat, pitch: PITCH.highest, velocity: VELOCITY.loudest },
@@ -154,7 +154,7 @@ export const EXTREME_NOTES: readonly NoteSpec[] = [
   { at: BEAT.seventh + EIGHTH, length: EIGHTH, pitch: PITCH.c4, velocity: VELOCITY.soft },
 ];
 
-/** @hime5 fumx.test.midi-edges.overlapping-notes Two notes of the same pitch where the second starts before the first ends, to check how overlaps are read. */
+/** @hime5 fumx.test.midi-edges.overlapping-notes */
 export const OVERLAPPING_NOTES: readonly NoteSpec[] = [
   { at: BEAT.first, length: LENGTH.twoBeats, pitch: PITCH.c4, velocity: VELOCITY.medium },
   { at: BEAT.second, length: LENGTH.twoBeats, pitch: PITCH.c4, velocity: VELOCITY.soft },

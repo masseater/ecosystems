@@ -25,13 +25,13 @@ import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 import { fits, listOf, scalar, typeName, typeOfRef } from "./types.ts";
 
-/** @hime5 fumx.statement-check.number Plain numeric type required by velocities and repeat counts. */
+/** @hime5 fumx.statement-check.number */
 const NUMBER = scalar("number");
 
-/** @hime5 fumx.statement-check.bool Truth type required by if and while conditions. */
+/** @hime5 fumx.statement-check.bool */
 const BOOL = scalar("bool");
 
-/** @hime5 fumx.statement-check.pitch Pitch type a computed note head must produce, alone or in a list. */
+/** @hime5 fumx.statement-check.pitch */
 const PITCH = scalar("pitch");
 
 export interface Site {

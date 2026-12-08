@@ -35,7 +35,7 @@ const objectInto =
     return strictInto(recurse)(mine, other);
   };
 
-/** @hime5 fu4.expression-assign.scalars Scalar kinds that each scalar kind accepts, where a string also accepts a number. */
+/** @hime5 fu4.expression-assign.scalars */
 const SCALARS: Readonly<Record<string, readonly string[]>> = {
   null: ["null"],
   number: ["number"],

@@ -6,7 +6,7 @@ export const sortedRecord = <Value>(
   entries: readonly (readonly [string, Value])[],
 ): Readonly<Record<string, Value>> => Rec.fromEntries(Arr.sort(entries, byKey));
 
-/** @hime5 lint-host.collections.next Offset from a head to the first item after it. */
+/** @hime5 lint-host.collections.next */
 const NEXT = 1;
 
 export interface Grouped<Head, Item> {

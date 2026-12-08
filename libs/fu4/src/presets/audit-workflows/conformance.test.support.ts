@@ -34,13 +34,13 @@ const ProbeMessage = Schema.fromJsonString(
   }),
 );
 
-/** @hime5 fu4.test.conformance.one-based Offset that turns zero-based rows and columns into the one-based ones zizmor prints. */
+/** @hime5 fu4.test.conformance.one-based */
 const ONE_BASED = 1;
 
-/** @hime5 fu4.test.conformance.first Line and column every probe report is attached to, since the real location travels in the message. */
+/** @hime5 fu4.test.conformance.first */
 const FIRST = 1;
 
-/** @hime5 fu4.test.conformance-support.sequential Runs audits one at a time so findings are reported in a stable order. */
+/** @hime5 fu4.test.conformance-support.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
 const titled = (word: string): string => Str.capitalize(word);
@@ -61,7 +61,7 @@ const rendered = (found: Finding): Expected => {
 const encodeMessage = (message: typeof ProbeMessage.Type): string =>
   Result.getOrThrow(Schema.encodeResult(ProbeMessage)(message));
 
-/** @hime5 fu4.test.conformance.known-audits Identifiers of every ported audit, used to validate the zizmor settings. */
+/** @hime5 fu4.test.conformance.known-audits */
 const KNOWN_AUDITS = pipe(
   AUDITS,
   Arr.map((audit) => audit.ident),
@@ -97,7 +97,7 @@ const reportAll =
       github: Option.none(),
     }).pipe(Effect.map(reportedBy(context, audit)));
 
-/** @hime5 fu4.test.conformance.probe Test rule that runs every ported zizmor audit and reports each finding so it can be compared with zizmor's output. */
+/** @hime5 fu4.test.conformance.probe */
 export const probe = defineRule({
   meta: {
     description: "Runs every ported zizmor audit",

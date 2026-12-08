@@ -7,13 +7,13 @@ import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 import { firstNamed } from "./node.ts";
 
-/** @hime5 fu4.shell-commands.single Count of exactly one argument, also the shortest command name that may end with a dot. */
+/** @hime5 fu4.shell-commands.single */
 const SINGLE = 1;
 
-/** @hime5 fu4.shell-commands.quotes Number of quote characters around a quoted substitution. */
+/** @hime5 fu4.shell-commands.quotes */
 const QUOTES = 2;
 
-/** @hime5 fu4.shell-commands.comparisons Commands that take a bare equals sign as a comparison operator, not as a misspaced assignment. */
+/** @hime5 fu4.shell-commands.comparisons */
 const COMPARISONS = new Set(["test", "expr"]);
 
 interface Command {

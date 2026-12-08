@@ -8,18 +8,18 @@ import { expect } from "vite-plus/test";
 
 import { mdlct } from "./mdlct-preset.ts";
 
-/** @hime5 mdlct.test.dialect-rules.fixtures Directory of sample skill folders, each with the findings it should produce. */
+/** @hime5 mdlct.test.dialect-rules.fixtures */
 const FIXTURES = new URL("../../fixtures", import.meta.url).pathname;
 
-/** @hime5 mdlct.test.dialect-rules.expected File in each fixture that lists its expected findings. */
+/** @hime5 mdlct.test.dialect-rules.expected */
 const EXPECTED = "expected.json";
 
 const isMarkdown = Str.endsWith(".md");
 
-/** @hime5 mdlct.test.dialect-rules.config Lint configuration of the recommended preset with the mdlct rules, without a cache. */
+/** @hime5 mdlct.test.dialect-rules.config */
 const CONFIG: Y8Config = { extends: [recommended(), mdlct()], cache: false };
 
-/** @hime5 mdlct.test.dialect-rules.shown Rules whose findings the fixtures compare, leaving out other presets. */
+/** @hime5 mdlct.test.dialect-rules.shown */
 const SHOWN = /^(?:mdlct\/|docs\/link-target-exists$)/u;
 
 const Reported = Schema.Struct({ rule: Schema.String, file: Schema.String, line: Schema.Finite });

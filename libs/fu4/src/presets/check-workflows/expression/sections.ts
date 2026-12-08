@@ -12,10 +12,10 @@ import { checkNode, report } from "./scan.ts";
 import { checkBool, checkObjectExpr, checkString, checkStrings } from "./strings.ts";
 import type { Maybe } from "./strings.ts";
 
-/** @hime5 fu4.check-workflows-sections.close-braces Closing braces appended to a bare if condition so it parses like a full embedded expression. */
+/** @hime5 fu4.check-workflows-sections.close-braces */
 const CLOSE = "}}";
 
-/** @hime5 fu4.check-workflows-sections.single-expression Count of embedded expressions an if condition must hold for its type to be taken from it. */
+/** @hime5 fu4.check-workflows-sections.single-expression */
 const SINGLE = 1;
 
 export const checkEnv =

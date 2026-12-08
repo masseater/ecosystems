@@ -6,13 +6,13 @@ import type { PluginFile } from "./plugin-file.ts";
 import { moduleFiles } from "./plugin.ts";
 import { pluginNameOf, staleFiles } from "./stale.ts";
 
-/** @hime5 agent-effect-plugins.sync.definition-file File whose presence, next to a package manifest, marks a directory as a plugin to generate. */
+/** @hime5 agent-effect-plugins.sync.definition-file */
 const DEFINITION = "plugin.ts";
 
-/** @hime5 agent-effect-plugins.sync.manifest-file Package manifest file a plugin directory must have and that supplies the plugin name, its summary and, unless the package is private, its version. */
+/** @hime5 agent-effect-plugins.sync.manifest-file */
 const MANIFEST = "package.json";
 
-/** @hime5 agent-effect-plugins.sync.skipped-directories Directory names the plugin search never descends into, because they hold dependencies or version control data. */
+/** @hime5 agent-effect-plugins.sync.skipped-directories */
 const SKIPPED = new Set(["node_modules", ".git"]);
 
 const PackageFieldsSchema = Schema.Struct({

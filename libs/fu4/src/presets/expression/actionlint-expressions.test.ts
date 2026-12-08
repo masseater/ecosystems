@@ -22,22 +22,22 @@ import { checkerOf } from "./checker.ts";
 import type { Checker } from "./checker.ts";
 import { parse } from "./parser.ts";
 
-/** @hime5 fu4.test.actionlint-expressions.fixture Gzipped JSON of the expressions recorded from actionlint's tests. */
+/** @hime5 fu4.test.actionlint-expressions.fixture */
 const FIXTURE = "fixtures/actionlint/expressions.json.gz";
 
-/** @hime5 fu4.test.actionlint-expressions.known-failures List of recorded case ids that are known to differ from actionlint. */
+/** @hime5 fu4.test.actionlint-expressions.known-failures */
 const KNOWN = "fixtures/actionlint/expressions-known-failures.txt";
 
-/** @hime5 fu4.test.actionlint-expressions.dispatch-update Name of the recorded update that sets the workflow_dispatch inputs. */
+/** @hime5 fu4.test.actionlint-expressions.dispatch-update */
 const DISPATCH = "dispatchInputs";
 
-/** @hime5 fu4.test.actionlint-expressions.inputs-update Name of the recorded update that sets the inputs context. */
+/** @hime5 fu4.test.actionlint-expressions.inputs-update */
 const INPUTS = "inputs";
 
-/** @hime5 fu4.test.actionlint-expressions.next Step back to the update recorded just before the current one. */
+/** @hime5 fu4.test.actionlint-expressions.next */
 const NEXT = 1;
 
-/** @hime5 fu4.test.actionlint-expressions.custom-functions Result reported for cases that need custom function signatures, which the checker does not support. */
+/** @hime5 fu4.test.actionlint-expressions.custom-functions */
 const CUSTOM_FUNCTIONS = "not run: custom function signatures";
 
 interface RecordedObject {
@@ -163,7 +163,7 @@ const followsDispatch = (updates: readonly Update[], index: number): boolean =>
 
 type Updater = (checker: Checker) => (type: ObjectType) => void;
 
-/** @hime5 fu4.test.actionlint-expressions.updaters Checker methods for the recorded updates that set a special context rather than a plain variable. */
+/** @hime5 fu4.test.actionlint-expressions.updaters */
 const UPDATERS: Readonly<Record<string, Updater>> = {
   [DISPATCH]: (checker) => checker.updateDispatchInputs,
   [INPUTS]: (checker) => checker.updateInputs,
@@ -244,14 +244,14 @@ const knownIds = (text: string): readonly string[] =>
     Arr.filter(Str.isNonEmpty),
   );
 
-/** @hime5 fu4.test.actionlint-expressions.here Directory of the test file, where fixture paths are resolved from. */
+/** @hime5 fu4.test.actionlint-expressions.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.actionlint-expressions.recorded Reads, unzips and decodes the recorded actionlint cases. */
+/** @hime5 fu4.test.actionlint-expressions.recorded */
 const recorded = Effect.gen(function* recorded() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -264,7 +264,7 @@ const recorded = Effect.gen(function* recorded() {
   return yield* Schema.decodeEffect(Recorded)(text);
 });
 
-/** @hime5 fu4.test.actionlint-expressions.services Runtime with the Node services the test reads fixtures through. */
+/** @hime5 fu4.test.actionlint-expressions.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

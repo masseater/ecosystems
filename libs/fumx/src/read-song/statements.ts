@@ -21,7 +21,7 @@ import type { Frames, Scope } from "./runtime.ts";
 import { NOTHING } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/** @hime5 fumx.statements.zero Lowest repeat count a song may ask for, and where the repeat counter starts. */
+/** @hime5 fumx.statements.zero */
 const ZERO = 0;
 
 export type Signal = { readonly kind: "next" } | { readonly kind: "return"; readonly value: Value };
@@ -36,7 +36,7 @@ export interface Machine {
   readonly run: From<readonly Statement[], Signal>;
 }
 
-/** @hime5 fumx.statements.next Outcome of a statement after which execution simply continues with the following one. */
+/** @hime5 fumx.statements.next */
 export const NEXT: Signal = { kind: "next" };
 
 type Frame = Map<AstNode, Value>;

@@ -15,25 +15,25 @@ import type { Evaluation } from "#/presets/expression-tree/types.ts";
 
 import { parseNumber } from "./number.ts";
 
-/** @hime5 fu4.evaluation.dotless-i Turkish dotless i, which GitHub's case-insensitive comparison leaves unchanged when upper-casing, so strings are split around it. */
+/** @hime5 fu4.evaluation.dotless-i */
 const DOTLESS = "ı";
 
-/** @hime5 fu4.evaluation.display-digits Fraction digits a number is rounded to before display, matching how the Actions runner prints floating point results. */
+/** @hime5 fu4.evaluation.display-digits */
 const DIGITS = 15;
 
-/** @hime5 fu4.evaluation.falsy-number Numeric value that coerces to false in an Actions expression. */
+/** @hime5 fu4.evaluation.falsy-number */
 const FALSY = 0;
 
-/** @hime5 fu4.evaluation.null-number Number that null coerces to when an Actions expression needs a numeric operand. */
+/** @hime5 fu4.evaluation.null-number */
 const NULL_NUMBER = 0;
 
-/** @hime5 fu4.evaluation.equal-order Comparison result meaning both operands are equal under Actions expression semantics. */
+/** @hime5 fu4.evaluation.equal-order */
 const EQUAL = 0;
 
-/** @hime5 fu4.evaluation.json-indent Spaces of indentation used when toJSON pretty-prints a value, as the runner does. */
+/** @hime5 fu4.evaluation.json-indent */
 const INDENT = 2;
 
-/** @hime5 fu4.evaluation.json-null JSON null that non-finite numbers and null values become when serialized. */
+/** @hime5 fu4.evaluation.json-null */
 const JSON_NULL: Schema.Json = Option.getOrNull(Option.none());
 
 const JsonText = Schema.fromJsonString(Schema.Json, { space: INDENT });

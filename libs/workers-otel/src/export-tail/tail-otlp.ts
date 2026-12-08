@@ -28,7 +28,7 @@ type Attribute = TailStream.Attribute;
 
 type Scalar = string | boolean | number | bigint;
 
-/** @hime5 workers-otel.tail-otlp.scope-name Instrumentation scope that every exported span and log record is attributed to, naming Cloudflare Workers as their source. */
+/** @hime5 workers-otel.tail-otlp.scope-name */
 const SCOPE_NAME = "cloudflare-workers";
 
 const stringValue = (value: string): AnyValueInit => ({ value: { case: "stringValue", value } });

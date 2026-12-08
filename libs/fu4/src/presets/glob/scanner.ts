@@ -17,25 +17,25 @@ export interface Glob {
   readonly errors: () => readonly InvalidGlob[];
 }
 
-/** @hime5 fu4.glob-scanner.first-line Number of the first line of a pattern, as reported positions count from one. */
+/** @hime5 fu4.glob-scanner.first-line */
 const FIRST_LINE = 1;
 
-/** @hime5 fu4.glob-scanner.start Index and column where scanning begins. */
+/** @hime5 fu4.glob-scanner.start */
 const START = 0;
 
-/** @hime5 fu4.glob-scanner.next Step the cursor moves for each consumed character. */
+/** @hime5 fu4.glob-scanner.next */
 const NEXT = 1;
 
-/** @hime5 fu4.glob-scanner.newline Line feed, which moves the cursor to a new line. */
+/** @hime5 fu4.glob-scanner.newline */
 const NEWLINE = "\n";
 
-/** @hime5 fu4.glob-scanner.nul Null character, which a pattern may never contain. */
+/** @hime5 fu4.glob-scanner.nul */
 const NUL = "\0";
 
-/** @hime5 fu4.glob-scanner.replacement Character shown in messages when the input ended where a character was expected. */
+/** @hime5 fu4.glob-scanner.replacement */
 const REPLACEMENT = "�";
 
-/** @hime5 fu4.glob-scanner.printed-length Length of a quoted single printable character, used to tell printable characters from escaped ones. */
+/** @hime5 fu4.glob-scanner.printed-length */
 const PRINTED_LENGTH = 3;
 
 export const isPrint = (char: string): boolean =>
@@ -58,7 +58,7 @@ export interface GlobInput {
   readonly isRef: boolean;
 }
 
-/** @hime5 fu4.glob-scanner.origin Cursor position before the first character. */
+/** @hime5 fu4.glob-scanner.origin */
 const ORIGIN: Place = { at: START, line: FIRST_LINE, column: START };
 
 const after = (place: Place, char: string): Place => {

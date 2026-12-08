@@ -38,7 +38,7 @@ const isConstant = Predicate.or(
   Predicate.or(Predicate.isNumber, Predicate.isBoolean),
 );
 
-/** @hime5 node-repo.effect2rs.named-by-export Kinds of schema that take their Rust type name from the export key when they have no identifier. */
+/** @hime5 node-repo.effect2rs.named-by-export */
 const NAMED_BY_EXPORT: readonly Predicate.Predicate<SchemaAST.AST>[] = [
   SchemaAST.isObjects,
   SchemaAST.isUnion,
@@ -190,7 +190,7 @@ export interface RustOutput extends Effect2rsInput {
   readonly output: string;
 }
 
-/** @hime5 node-repo.effect2rs.rust-file Extension of the Rust source files searched for hand-written copies. */
+/** @hime5 node-repo.effect2rs.rust-file */
 const RUST_FILE = ".rs";
 
 const readRust = Effect.fn("effect2rs.readRust")(function* readRust(file: string) {

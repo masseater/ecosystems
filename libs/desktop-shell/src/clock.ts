@@ -1,18 +1,18 @@
 import { String as Str } from "effect";
 
-/** @hime5 desktop-shell.clock.seconds-per-minute Seconds counted before the minute digit rolls over. */
+/** @hime5 desktop-shell.clock.seconds-per-minute */
 const SECONDS_PER_MINUTE = 60;
 
-/** @hime5 desktop-shell.clock.start Earliest time shown, so negative positions display as zero. */
+/** @hime5 desktop-shell.clock.start */
 const START = 0;
 
-/** @hime5 desktop-shell.clock.seconds-width Width the seconds part is zero padded to. */
+/** @hime5 desktop-shell.clock.seconds-width */
 const CLOCK_DIGITS = 2;
 
-/** @hime5 desktop-shell.clock.tenths-per-second Fractions a second is split into for the precise display. */
+/** @hime5 desktop-shell.clock.tenths-per-second */
 const TENTHS = 10;
 
-/** @hime5 desktop-shell.clock.tenth-width Width of the fraction shown after the seconds. */
+/** @hime5 desktop-shell.clock.tenth-width */
 const TENTH_DIGITS = 1;
 
 const whole = (seconds: number): number => Math.max(Math.floor(seconds), START);

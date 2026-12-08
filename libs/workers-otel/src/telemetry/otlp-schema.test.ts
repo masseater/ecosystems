@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 
 import { decodeLogs, decodeMetrics, decodeSpans } from "./otlp-schema.ts";
 
-/** @hime5 workers-otel.test.otlp-schema.bare-span Span with only its ids and name, checking the defaults filled in for omitted fields. */
+/** @hime5 workers-otel.test.otlp-schema.bare-span */
 const bareSpan = { traceId: "a", spanId: "b", name: "bare" };
 
 test("fields an exporter leaves out get empty defaults", () =>

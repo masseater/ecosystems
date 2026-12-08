@@ -8,7 +8,7 @@ import { ReadError, readErrorOf } from "#/document/index.ts";
 
 import { hasStream } from "./cfb.ts";
 
-/** @hime5 injection-bisect.outlook.property-stream Prefix of the property streams an Outlook message file holds, used to recognize one. */
+/** @hime5 injection-bisect.outlook.property-stream */
 const PROPERTY_STREAM = "__substg1.0_";
 
 const isMsgReader = (candidate: unknown): candidate is typeof MsgReaderModule =>
@@ -82,7 +82,7 @@ const documentOf = (fields: FieldsData): Document => {
   });
 };
 
-/** @hime5 injection-bisect.outlook.reader Reads an Outlook message file into its headers and body. */
+/** @hime5 injection-bisect.outlook.reader */
 export const outlookReader: Reader = {
   format: "msg",
   extensions: [".msg"],

@@ -18,7 +18,7 @@ import { reusableTargetCheck, stepTargetCheck } from "#/presets/audit-workflows/
 import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { commitRef } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.stale-action-refs.meta Identifier and summary of the audit for actions pinned to a commit no tag points at. */
+/** @hime5 fu4.stale-action-refs.meta */
 const meta = {
   ident: "stale-action-refs",
   desc: "commit hash does not point to a Git tag",
@@ -47,7 +47,7 @@ const check = (target: UsesTarget, context: AuditContext): Produced =>
 
 const step = stepTargetCheck(check);
 
-/** @hime5 fu4.stale-action-refs.audit Audit that flags action references pinned to commits that no released tag marks. */
+/** @hime5 fu4.stale-action-refs.audit */
 export const staleActionRefs: Audit = {
   ...meta,
   step,

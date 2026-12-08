@@ -17,7 +17,7 @@ export interface Env {
   readonly OTEL_SERVICE_NAME: string;
 }
 
-/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.protobuf-content-type Media type OTLP over HTTP expects for binary protobuf payloads. */
+/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.protobuf-content-type */
 const PROTOBUF_CONTENT_TYPE = "application/x-protobuf";
 
 const post = <Desc extends DescMessage>(
@@ -43,7 +43,7 @@ const exportInvocation = (
     { concurrency: "unbounded" },
   );
 
-/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.runtime Effect runtime with the fetch HTTP client that the tail handlers run on. */
+/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.runtime */
 const runtime = ManagedRuntime.make(FetchHttpClient.layer);
 
 const tailStream = (onset: TailEvent, env: Env): ((event: TailEvent) => Promise<unknown>) => {
@@ -59,7 +59,7 @@ const tailStream = (onset: TailEvent, env: Env): ((event: TailEvent) => Promise<
   };
 };
 
-/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.tail-worker Streaming tail Worker module that forwards a tested Worker's telemetry to the test's OTLP receiver. */
+/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.tail-worker */
 const tailWorker = { tailStream };
 
 export default tailWorker;

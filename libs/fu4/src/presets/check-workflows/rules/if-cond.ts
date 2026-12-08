@@ -7,16 +7,16 @@ import { isConstant, parse } from "#/presets/expression/index.ts";
 import { quote } from "#/presets/text/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.check-if-cond.open Opening delimiter of an expression placeholder. */
+/** @hime5 fu4.check-if-cond.open */
 const OPEN = "${{";
 
-/** @hime5 fu4.check-if-cond.close Closing delimiter of an expression placeholder. */
+/** @hime5 fu4.check-if-cond.close */
 const CLOSE = "}}";
 
-/** @hime5 fu4.check-if-cond.start Index where a condition must begin its placeholder to have no text before it. */
+/** @hime5 fu4.check-if-cond.start */
 const START = 0;
 
-/** @hime5 fu4.check-if-cond.single Piece count from splitting on the opening delimiter when a condition holds exactly one placeholder. */
+/** @hime5 fu4.check-if-cond.single */
 const SINGLE = 2;
 
 const checkExpression =
@@ -64,7 +64,7 @@ const checkCondition =
     }
   };
 
-/** @hime5 fu4.check-if-cond.rule Actionlint check that reports if conditions that are always true or constant. */
+/** @hime5 fu4.check-if-cond.rule */
 export const ifCond = workflowRule({
   description: "Reports if: conditions that are always true or constant",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#if-cond-constant",

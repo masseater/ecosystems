@@ -7,10 +7,10 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { parseString } from "./scalar.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.sequence.empty Child count of a section with no entries, which most sections report. */
+/** @hime5 fu4.sequence.empty */
 const EMPTY = 0;
 
-/** @hime5 fu4.sequence.one-expected Count of expected keys at which the message names the single key instead of listing them. */
+/** @hime5 fu4.sequence.one-expected */
 const ONE = 1;
 
 export interface UnexpectedInput {

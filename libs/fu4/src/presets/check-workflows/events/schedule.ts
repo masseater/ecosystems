@@ -6,10 +6,10 @@ import { quote } from "#/presets/text/index.ts";
 import type { ScheduleEvent } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.schedule.min-interval Shortest interval GitHub allows between scheduled runs, in seconds. */
+/** @hime5 fu4.schedule.min-interval */
 const MIN_INTERVAL = 300;
 
-/** @hime5 fu4.schedule.reserved-zones Lowercase zone names that Intl accepts but GitHub rejects as a schedule timezone. */
+/** @hime5 fu4.schedule.reserved-zones */
 const RESERVED = new Set(["utc", "local"]);
 
 const checkCron =

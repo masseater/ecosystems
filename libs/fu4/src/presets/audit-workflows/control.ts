@@ -25,10 +25,10 @@ type FieldExpr = Extract<ControlExpr, { readonly type: "field" }>;
 
 type Combine = (left: ControlEvaluation, right: ControlEvaluation) => ControlEvaluation;
 
-/** @hime5 fu4.control.uses-ref-origins Origin list blaming the ref in uses for a verdict. */
+/** @hime5 fu4.control.uses-ref-origins */
 const USES_REF: readonly ControlOrigin[] = [{ type: "uses-ref" }];
 
-/** @hime5 fu4.control.commit-sha Full commit hash, whose version must be read from a comment instead of the ref. */
+/** @hime5 fu4.control.commit-sha */
 const COMMIT_SHA = /^[0-9a-fA-F]{40}$/u;
 
 const sameOrigin = (left: ControlOrigin, right: ControlOrigin): boolean => {
@@ -160,10 +160,10 @@ const versionEvaluation =
       onSome: (version) => ({ verdict: verdictOf(isBefore(limit)(version)), origins: USES_REF }),
     });
 
-/** @hime5 fu4.control.satisfied Identity of a conjunction, before any part is evaluated. */
+/** @hime5 fu4.control.satisfied */
 const SATISFIED: ControlEvaluation = { verdict: "satisfied", origins: [] };
 
-/** @hime5 fu4.control.not-satisfied Identity of a disjunction, before any part is evaluated. */
+/** @hime5 fu4.control.not-satisfied */
 const NOT_SATISFIED: ControlEvaluation = { verdict: "not-satisfied", origins: [] };
 
 export const evaluateControl =

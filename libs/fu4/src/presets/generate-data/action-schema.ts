@@ -28,7 +28,7 @@ export interface ActionVocabulary {
   readonly runtimes: readonly string[];
 }
 
-/** @hime5 fu4.generate-data.action-schema.action-vocabulary Generates the allowed branding colors, icons and current JavaScript runtimes from the SchemaStore action schema. @internal */
+/** @hime5 fu4.generate-data.action-schema.action-vocabulary @internal */
 export const actionVocabulary: Effect.Effect<
   ActionVocabulary,
   GenerateDataError,

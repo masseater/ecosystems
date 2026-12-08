@@ -1,10 +1,10 @@
-/** @hime5 react-ui.chip-offset.floor Smallest scroll position, so centering a chip near the row's start never scrolls before it. */
+/** @hime5 react-ui.chip-offset.floor */
 const FLOOR = 0;
 
-/** @hime5 react-ui.chip-offset.half Divisor that splits the leftover row width evenly on both sides of a centered chip. */
+/** @hime5 react-ui.chip-offset.half */
 const HALF = 2;
 
-/** @hime5 react-ui.chip-offset.page-ratio Share of the visible row width an arrow press scrolls, leaving some chips in view for context. */
+/** @hime5 react-ui.chip-offset.page-ratio */
 const PAGE_RATIO = 0.8;
 
 export type Placement = Readonly<{

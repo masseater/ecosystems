@@ -7,7 +7,7 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import { floatError, isBoolean } from "./defaults.ts";
 
-/** @hime5 fu4.dispatch.max-inputs Largest number of inputs GitHub accepts on a workflow_dispatch event. */
+/** @hime5 fu4.dispatch.max-inputs */
 const MAX_INPUTS = 25;
 
 const checkDuplicates = (fail: Fail, name: string, input: DispatchInput): readonly string[] => {

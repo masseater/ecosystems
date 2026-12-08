@@ -7,10 +7,10 @@ import { SpanRect } from "#/select-range/span-rect.tsx";
 
 type Lane = Readonly<{ y: string; height: string }>;
 
-/** @hime5 desktop-shell.spans-layer.guess-style Dashed outline that sets guessed spans apart from confirmed ones. */
+/** @hime5 desktop-shell.spans-layer.guess-style */
 const GUESS = "fill-none [stroke-dasharray:4_3] stroke-[1.5]";
 
-/** @hime5 desktop-shell.spans-layer.tone-look Lane and styling for each tone of span on the timeline. */
+/** @hime5 desktop-shell.spans-layer.tone-look */
 const LOOK: Readonly<Record<Tone, Readonly<{ lane: Lane; className: string }>>> = {
   plain: { lane: MARK_LANE, className: "fill-foreground/70" },
   warn: { lane: MARK_LANE, className: "fill-destructive/70" },

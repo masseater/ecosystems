@@ -11,7 +11,7 @@ import {
   undocumentedPermissions,
 } from "#/presets/audit-workflows/rules/index.ts";
 
-/** @hime5 fu4.audit-concerns.workflow Audits of workflow structure: dangerous triggers and checkouts, cache poisoning, permissions, runners and concurrency. */
+/** @hime5 fu4.audit-concerns.workflow */
 export const WORKFLOW: readonly Audit[] = [
   dangerousCheckout,
   dangerousTriggers,

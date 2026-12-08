@@ -4,7 +4,7 @@ import type { Project } from "#/config/index.ts";
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import { valueAt } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.lock.lockfile-path Path of the lockfile that pins the actions of each workflow. */
+/** @hime5 fu4.lock.lockfile-path */
 const LOCKFILE = ".github/workflows/actions.lock";
 
 export const isLocked =

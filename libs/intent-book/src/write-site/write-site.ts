@@ -2,7 +2,7 @@ import { Effect, FileSystem, Path } from "effect";
 
 import type { SiteFile } from "#/site-file.ts";
 
-/** @hime5 intent-book.write-site.file-concurrency How many site files are written at once. */
+/** @hime5 intent-book.write-site.file-concurrency */
 const FILE_CONCURRENCY = 16;
 
 const writeFile = Effect.fn("writeFile")(function* writeFile(directory: string, file: SiteFile) {

@@ -12,14 +12,14 @@ class AddonBuildFailed extends taggedError<AddonBuildFailed, { readonly brand: u
   { message: Schema.String },
 ) {}
 
-/** @hime5 lint-host.build.library File name cargo gives a shared library on each platform. */
+/** @hime5 lint-host.build.library */
 const LIBRARY: Readonly<Record<string, (name: string) => string>> = {
   linux: (name) => `lib${name}.so`,
   darwin: (name) => `lib${name}.dylib`,
   win32: (name) => `${name}.dll`,
 };
 
-/** @hime5 lint-host.build.success Exit code of a cargo run that worked. */
+/** @hime5 lint-host.build.success */
 const SUCCESS = 0;
 
 interface Profile {
@@ -28,17 +28,17 @@ interface Profile {
   readonly outputDir: string;
 }
 
-/** @hime5 lint-host.build.dev Build that the repository's checks and tests load. */
+/** @hime5 lint-host.build.dev */
 const DEV: Profile = { cargoArgs: [], targetDir: "debug", outputDir: "native" };
 
-/** @hime5 lint-host.build.release Optimized build that is published. */
+/** @hime5 lint-host.build.release */
 const RELEASE: Profile = {
   cargoArgs: ["--release"],
   targetDir: "release",
   outputDir: "native/release",
 };
 
-/** @hime5 lint-host.build.profiles Builds by the name the command takes. */
+/** @hime5 lint-host.build.profiles */
 const PROFILES = { dev: DEV, release: RELEASE } as const;
 
 export interface AddonBuild {

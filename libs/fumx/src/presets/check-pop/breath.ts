@@ -8,16 +8,16 @@ import { clockOf } from "#/presets/time.ts";
 import { MELODIC, hasRole, reporterOf, topLineOf, tracksOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";
 
-/** @hime5 fumx.breath.default-seconds Longest stretch a singer is expected to hold a phrase before needing air, used when the song sets no limit of its own. */
+/** @hime5 fumx.breath.default-seconds */
 const DEFAULT_SECONDS = 8;
 
-/** @hime5 fumx.breath.default-rest Shortest gap, in seconds, that counts as a breath between two sung notes unless the rule options give another. */
+/** @hime5 fumx.breath.default-rest */
 const DEFAULT_REST = 0.15;
 
-/** @hime5 fumx.breath.message-digits Decimal places shown for the phrase length in the reported message. */
+/** @hime5 fumx.breath.message-digits */
 const DIGITS = 1;
 
-/** @hime5 fumx.breath.last-phrase-count How many trailing phrases are dropped when the newest phrase is replaced with its extended copy. */
+/** @hime5 fumx.breath.last-phrase-count */
 const LAST = 1;
 
 const maxSeconds = numberOption({ key: "seconds", fallback: DEFAULT_SECONDS });
@@ -64,7 +64,7 @@ const checkPhrase =
     }
   };
 
-/** @hime5 fumx.check-pop.breath Lint rule that flags sung lines running too long without a rest for the singer to breathe. */
+/** @hime5 fumx.check-pop.breath */
 export const breath: Rule = defineRule({
   meta: { description: "A sung line leaves room to breathe" },
   check: (context) => {

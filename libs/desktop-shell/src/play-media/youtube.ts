@@ -3,7 +3,7 @@ import type { Scope } from "effect";
 
 import type { Mount, Player } from "#/player.ts";
 
-/** @hime5 desktop-shell.youtube.loaded Value of the YouTube API's loaded flag once the iframe script has finished loading. */
+/** @hime5 desktop-shell.youtube.loaded */
 const LOADED = 1;
 
 const isCallback = (value: unknown): value is () => void => Predicate.isFunction(value);
@@ -15,7 +15,7 @@ const apiReady = (): boolean =>
     Option.exists(({ loaded }) => loaded === LOADED),
   );
 
-/** @hime5 desktop-shell.youtube.when-api-ready Completes once the YouTube iframe API is loaded, chaining any ready handler installed before. */
+/** @hime5 desktop-shell.youtube.when-api-ready */
 const whenApiReady: Effect.Effect<void> = Effect.callback((resume) => {
   if (apiReady()) {
     resume(Effect.void);

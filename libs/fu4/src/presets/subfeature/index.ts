@@ -1,12 +1,12 @@
 import { Option, String as Str, pipe } from "effect";
 
-/** @hime5 fu4.subfeature.whitespace Detects whether a searched text has whitespace, which decides between a plain and a flexible match. */
+/** @hime5 fu4.subfeature.whitespace */
 const WHITESPACE = /\s/u;
 
-/** @hime5 fu4.subfeature.whitespace-runs Matches each stretch of whitespace so it can match any amount of whitespace in the feature. */
+/** @hime5 fu4.subfeature.whitespace-runs */
 const RUNS = /\s+/gu;
 
-/** @hime5 fu4.subfeature.regex-special Characters with a meaning in regular expressions, escaped before searched text becomes a pattern. */
+/** @hime5 fu4.subfeature.regex-special */
 const SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
 export type Fragment =
@@ -42,7 +42,7 @@ export const subfeatureOf =
     fragment: fragmentOf(text),
   });
 
-/** @hime5 fu4.subfeature.whole-match Index of the entire match in a regular expression result. */
+/** @hime5 fu4.subfeature.whole-match */
 const WHOLE = 0;
 
 const found = (fragment: Fragment, focus: string): Option.Option<Span> => {
@@ -69,7 +69,7 @@ export const locateWithin =
       })),
     );
 
-/** @hime5 fu4.subfeature.start Offset from which a search covers the whole feature. */
+/** @hime5 fu4.subfeature.start */
 const START = 0;
 
 export const subfeature = subfeatureOf(START);

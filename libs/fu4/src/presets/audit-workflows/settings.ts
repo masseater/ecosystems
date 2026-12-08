@@ -17,7 +17,7 @@ export interface ZizmorSettings {
 
 export type ParsedSettings = Result.Result<ZizmorSettings, string>;
 
-/** @hime5 fu4.audit-workflows.settings.confidences Confidence levels a zizmor finding can have, lowest first. */
+/** @hime5 fu4.audit-workflows.settings.confidences */
 export const CONFIDENCES: readonly Confidence[] = ["low", "medium", "high"];
 
 const RawSettings = Schema.Struct({
@@ -31,7 +31,7 @@ const RawSettings = Schema.Struct({
 
 const decodeSettings = Schema.decodeUnknownResult(RawSettings);
 
-/** @hime5 fu4.audit-workflows.settings.no-settings Stands in for a missing zizmor block, so the defaults apply and the cache has one key for it. */
+/** @hime5 fu4.audit-workflows.settings.no-settings */
 const NO_SETTINGS = {};
 
 const withConfig =

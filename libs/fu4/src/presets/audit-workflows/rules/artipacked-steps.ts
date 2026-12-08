@@ -9,7 +9,7 @@ import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { COMMIT, usesMatches } from "#/presets/audit-workflows/uses.ts";
 import { isAtLeast, parseVersion } from "#/presets/audit-workflows/version.ts";
 
-/** @hime5 fu4.artipacked-steps.v6 First actions/checkout major version that no longer leaves credentials where an uploaded artifact can pick them up. */
+/** @hime5 fu4.artipacked-steps.v6 */
 const V6 = Option.getOrThrow(parseVersion("v6"));
 
 const isCheckout = usesMatches("actions/checkout");
@@ -40,7 +40,7 @@ export const splitPatterns = (patterns: string): readonly string[] =>
     Arr.filter((line) => Str.isNonEmpty(line) && !Str.startsWith("#")(line)),
   );
 
-/** @hime5 fu4.artipacked-steps.dots Relative paths that upload the whole checkout, credentials included. */
+/** @hime5 fu4.artipacked-steps.dots */
 const DOTS = new Set([".", "./", "..", "../"]);
 
 const isDangerousPath = (path: string): boolean => {

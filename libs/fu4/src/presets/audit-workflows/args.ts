@@ -9,7 +9,7 @@ export interface Taken {
   readonly rest: readonly string[];
 }
 
-/** @hime5 fu4.args.next-offset Offset from a matched argument to the first one after it. */
+/** @hime5 fu4.args.next-offset */
 const NEXT = 1;
 
 export const is =

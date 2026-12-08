@@ -8,16 +8,16 @@ import type { Socket } from "effect/socket";
 import { ModelRpcs } from "./rpc.ts";
 import type { Status } from "./rpc.ts";
 
-/** @hime5 node-repo.model-server-client.retry-millis Milliseconds between attempts to reach a model server that is starting. */
+/** @hime5 node-repo.model-server-client.retry-millis */
 const RETRY_MILLIS = 50;
 
-/** @hime5 node-repo.model-server-client.probe-timeout-seconds Seconds a status probe waits before deciding no server answers. */
+/** @hime5 node-repo.model-server-client.probe-timeout-seconds */
 const PROBE_TIMEOUT_SECONDS = 2;
 
-/** @hime5 node-repo.model-server-client.retry Interval between attempts to reach a model server that is starting. */
+/** @hime5 node-repo.model-server-client.retry */
 const RETRY = Duration.millis(RETRY_MILLIS);
 
-/** @hime5 node-repo.model-server-client.probe-timeout Time a status probe waits before deciding no server answers. */
+/** @hime5 node-repo.model-server-client.probe-timeout */
 const PROBE_TIMEOUT = Duration.seconds(PROBE_TIMEOUT_SECONDS);
 
 /** @internal */

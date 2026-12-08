@@ -25,10 +25,10 @@ const rulesOf = (audits: readonly Audit[]): Plugin["rules"] => {
   );
 };
 
-/** @hime5 fu4.audit-workflows.zizmor-plugin Lint plugin that runs every ported zizmor audit against GitHub Actions workflows. */
+/** @hime5 fu4.audit-workflows.zizmor-plugin */
 export const zizmorPlugin = definePlugin({ rules: rulesOf(AUDITS) });
 
-/** @hime5 fu4.audit-workflows.zizmor-concerns Audit identifiers grouped by the concern they guard against, so presets can turn on one area of workflow security at a time. */
+/** @hime5 fu4.audit-workflows.zizmor-concerns */
 export const ZIZMOR_CONCERNS: Readonly<Record<Concern, readonly string[]>> = pipe(
   CONCERNS,
   Rec.map(identsOf),

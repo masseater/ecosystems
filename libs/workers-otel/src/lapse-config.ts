@@ -2,10 +2,10 @@ import { fileURLToPath } from "node:url";
 
 import { Option, Predicate } from "effect";
 
-/** @hime5 workers-otel.lapse-config.sdk Path of the OpenTelemetry SDK setup that Vitest loads when tracing tests. */
+/** @hime5 workers-otel.lapse-config.sdk */
 const SDK = fileURLToPath(import.meta.resolve("@r_masseater/workers-otel/lapse/sdk"));
 
-/** @hime5 workers-otel.lapse-config.otel-env Environment variables that configure export but must not invalidate the test task's cache. */
+/** @hime5 workers-otel.lapse-config.otel-env */
 export const OTEL_ENV: string[] = ["OTEL_*"];
 
 export const configOf = (endpoint: Option.Option<string>): Readonly<Record<string, unknown>> =>

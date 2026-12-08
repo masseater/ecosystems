@@ -23,18 +23,18 @@ import { ExpectedFinding, expectedOf, probe } from "./conformance.test.support.t
 import type { Expected } from "./conformance.test.support.ts";
 import { kindOf } from "./workflow-paths.test.support.ts";
 
-/** @hime5 fu4.test.conformance.services Runtime with the Node services that the corpus comparison reads fixtures through. */
+/** @hime5 fu4.test.conformance.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.conformance.fixtures Directory beside the test that holds the zizmor corpus recorded for comparison. */
+/** @hime5 fu4.test.conformance.fixtures */
 const FIXTURES = "fixtures";
 
-/** @hime5 fu4.test.conformance.sequential Runs corpus cases one at a time. */
+/** @hime5 fu4.test.conformance.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/** @hime5 fu4.test.conformance.ported Idents of zizmor audits that fu4 implements, so expected findings of other audits are left out of the comparison. */
+/** @hime5 fu4.test.conformance.ported */
 const PORTED = new Set(
   pipe(
     AUDITS,

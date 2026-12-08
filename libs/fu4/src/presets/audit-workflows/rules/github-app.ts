@@ -24,10 +24,10 @@ import { usesMatches } from "#/presets/audit-workflows/uses.ts";
 
 import { revocation } from "./github-app-revocation.ts";
 
-/** @hime5 fu4.github-app.meta Identifier and summary of the audit for risky GitHub App token requests. */
+/** @hime5 fu4.github-app.meta */
 const meta = { ident: "github-app", desc: "dangerous use of GitHub App tokens" } as const;
 
-/** @hime5 fu4.github-app.org-only-permissions Token permission inputs that apply only to an organization, so a token asking for nothing else may span the owner's installation. */
+/** @hime5 fu4.github-app.org-only-permissions */
 const ORG_ONLY = new Set([
   "permission-custom-properties-for-organizations",
   "permission-enterprise-custom-properties-for-organizations",
@@ -148,5 +148,5 @@ const step = (view: StepView): Drafts =>
     ],
   });
 
-/** @hime5 fu4.github-app.audit Audit that flags GitHub App tokens left unrevoked, scoped to a whole owner, or holding blanket permissions. */
+/** @hime5 fu4.github-app.audit */
 export const githubApp: Audit = { ...meta, step, compositeStep: step };

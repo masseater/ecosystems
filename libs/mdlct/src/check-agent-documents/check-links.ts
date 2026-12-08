@@ -14,31 +14,31 @@ import type { SkillIndex } from "#/skill/index.ts";
 
 import type { Finding, RuleId } from "./finding.ts";
 
-/** @hime5 mdlct.check-links.scheme URL scheme prefix that marks a link as external rather than a relative path. */
+/** @hime5 mdlct.check-links.scheme */
 const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
 
-/** @hime5 mdlct.check-links.github-file GitHub file, tree or raw link, capturing the branch, tag or commit it points to. */
+/** @hime5 mdlct.check-links.github-file */
 const GITHUB_FILE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)\/(?<ref>[^/#?]+)/u;
 
-/** @hime5 mdlct.check-links.github-raw raw.githubusercontent.com link, capturing the revision it points to. */
+/** @hime5 mdlct.check-links.github-raw */
 const GITHUB_RAW = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/(?<ref>[^/#?]+)/u;
 
-/** @hime5 mdlct.check-links.github-gist Gist link, capturing the revision when the link names one. */
+/** @hime5 mdlct.check-links.github-gist */
 const GITHUB_GIST = /^https:\/\/gist\.github\.com\/[^/]+\/[0-9a-f]+(?:\/(?<ref>[^/#?]+))?/u;
 
-/** @hime5 mdlct.check-links.no-ref Wording used in the finding for a gist link that names no revision. */
+/** @hime5 mdlct.check-links.no-ref */
 const NO_REF = "the latest revision";
 
-/** @hime5 mdlct.check-links.commit Full 40-character commit SHA, the only pin accepted for a GitHub link. */
+/** @hime5 mdlct.check-links.commit */
 const COMMIT = /^[0-9a-f]{40}$/u;
 
-/** @hime5 mdlct.check-links.suffix Query or fragment at the end of a link, stripped before judging the path. */
+/** @hime5 mdlct.check-links.suffix */
 const SUFFIX = /[?#].*$/u;
 
-/** @hime5 mdlct.check-links.separator Leading slash that marks a link path as absolute. */
+/** @hime5 mdlct.check-links.separator */
 const SEPARATOR = "/";
 
-/** @hime5 mdlct.check-links.none Empty result of a link check that found nothing. */
+/** @hime5 mdlct.check-links.none */
 const NONE: readonly Finding[] = [];
 
 type Report = (rule: RuleId, message: string) => Finding;

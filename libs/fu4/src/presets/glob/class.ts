@@ -5,16 +5,16 @@ import { quoteChar } from "#/presets/text/index.ts";
 import { unexpected } from "./messages.ts";
 import type { Glob } from "./scanner.ts";
 
-/** @hime5 fu4.glob-class.single-weight Weight of a lone character inside a bracket class, used to spot a class holding just one character. */
+/** @hime5 fu4.glob-class.single-weight */
 const SINGLE = 1;
 
-/** @hime5 fu4.glob-class.range-weight Weight a from-to range adds to the members counted inside a bracket class. */
+/** @hime5 fu4.glob-class.range-weight */
 const RANGE = 2;
 
-/** @hime5 fu4.glob-class.first-index Starting point for counting members and the position of the code point read from a character. */
+/** @hime5 fu4.glob-class.first-index */
 const FIRST = 0;
 
-/** @hime5 fu4.glob-class.range-place Place named in errors about a malformed from-to range inside a bracket class. */
+/** @hime5 fu4.glob-class.range-place */
 const RANGE_PLACE = "character range in []";
 
 export type ClassEnd = Option.Option<Option.Option<string>>;

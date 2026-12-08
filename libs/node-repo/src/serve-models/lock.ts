@@ -3,16 +3,16 @@ import type { Scope } from "effect";
 
 import { ModelServerError } from "#/model-server/index.ts";
 
-/** @hime5 node-repo.lock.retry-millis Milliseconds between attempts to take a held lock file. */
+/** @hime5 node-repo.lock.retry-millis */
 const RETRY_MILLIS = 50;
 
-/** @hime5 node-repo.lock.retry Interval between attempts to take a held lock file. */
+/** @hime5 node-repo.lock.retry */
 const RETRY = Duration.millis(RETRY_MILLIS);
 
-/** @hime5 node-repo.lock.signal-probe Signal number that only checks whether a process exists, without affecting it. */
+/** @hime5 node-repo.lock.signal-probe */
 const SIGNAL_PROBE = 0;
 
-/** @hime5 node-repo.lock.unknown-holder Text naming the lock holder when the lock file holds no readable process id. */
+/** @hime5 node-repo.lock.unknown-holder */
 const UNKNOWN_HOLDER = "unknown";
 
 const isAlive = (pid: number): boolean => {

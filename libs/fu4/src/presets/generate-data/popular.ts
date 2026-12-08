@@ -17,19 +17,19 @@ import { fetchText } from "./fetch.ts";
 import { isRetiredRuntime } from "./runtime.ts";
 import { POPULAR_SEED, rawFile } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.popular.fetch-concurrency How many popular action metadata files are downloaded at once, to stay polite to GitHub. */
+/** @hime5 fu4.generate-data.popular.fetch-concurrency */
 const FETCH_CONCURRENCY = 8;
 
-/** @hime5 fu4.generate-data.popular.empty-default Default for a missing text field in the registry or action metadata. */
+/** @hime5 fu4.generate-data.popular.empty-default */
 const EMPTY = Effect.succeed("");
 
-/** @hime5 fu4.generate-data.popular.not-skipped Default for a registry entry that does not say to skip checking inputs or outputs. */
+/** @hime5 fu4.generate-data.popular.not-skipped */
 const NOT_SKIPPED = Effect.succeed(false);
 
-/** @hime5 fu4.generate-data.popular.yml-extension Default file extension of an action metadata file when the registry does not name one. */
+/** @hime5 fu4.generate-data.popular.yml-extension */
 const YML = Effect.succeed("yml");
 
-/** @hime5 fu4.generate-data.popular.no-fields Default for an action metadata file that declares no inputs or outputs. */
+/** @hime5 fu4.generate-data.popular.no-fields */
 const NO_FIELDS = Effect.succeed({});
 
 const Text = Schema.String.pipe(Schema.withDecodingDefaultKey(EMPTY));
@@ -153,7 +153,7 @@ const fetchAction =
 const isOutdated = ({ action }: Fetched): boolean =>
   Str.isEmpty(action.using) || isRetiredRuntime(action.using);
 
-/** @hime5 fu4.generate-data.popular.popular-actions Generates the metadata of popular actions from their registry, separating current releases from those on retired runtimes. @internal */
+/** @hime5 fu4.generate-data.popular.popular-actions @internal */
 export const popularActions: Effect.Effect<
   PopularActions,
   GenerateDataError,

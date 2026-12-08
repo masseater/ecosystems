@@ -12,7 +12,7 @@ export type Type =
   | { readonly kind: "list"; readonly element: Type }
   | { readonly kind: "unknown" };
 
-/** @hime5 fumx.types.unknown Type that fits anything, used when an expression's type cannot be determined so the checker does not report twice. */
+/** @hime5 fumx.types.unknown */
 export const UNKNOWN: Type = { kind: "unknown" };
 
 export const scalar: From<Scalar, Type> = (kind) => ({ kind });

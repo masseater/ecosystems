@@ -94,7 +94,7 @@ const resolve = (
   return Option.all(graph);
 };
 
-/** @hime5 fu4.check-job-needs.rule Actionlint check that reports duplicated, missing and cyclic job dependencies in the needs section. */
+/** @hime5 fu4.check-job-needs.rule */
 export const jobNeeds = workflowRule({
   description: "Reports duplicated, missing and cyclic job dependencies in needs",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-job-deps",

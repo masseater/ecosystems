@@ -11,7 +11,7 @@ import { startServer } from "#/start-server/index.ts";
 export { asDocument, asQuery, dot } from "#/embedding/index.ts";
 export type { Document } from "#/embedding/index.ts";
 
-/** @hime5 node-repo.model-server.embedding-gemma-2 Default embedding model, its quantization and vector size used when callers name no model. */
+/** @hime5 node-repo.model-server.embedding-gemma-2 */
 export const EMBEDDING_GEMMA_2 = {
   model: "onnx-community/embeddinggemma-2-ONNX",
   dtype: "q4",
@@ -36,22 +36,22 @@ export interface EmbedOptions extends ModelOptions {
   readonly batchSize?: number;
 }
 
-/** @hime5 node-repo.model-server.default-timeout-millis How long a call to the model server may take when the caller sets no limit. */
+/** @hime5 node-repo.model-server.default-timeout-millis */
 const DEFAULT_TIMEOUT_MILLIS = 30_000;
 
-/** @hime5 node-repo.model-server.default-idle-millis How long the model server stays up without requests before it exits, unless the caller says otherwise. */
+/** @hime5 node-repo.model-server.default-idle-millis */
 const DEFAULT_IDLE_MILLIS = 900_000;
 
-/** @hime5 node-repo.model-server.default-max-tokens Token count each text is cut to before embedding when the caller sets no limit. */
+/** @hime5 node-repo.model-server.default-max-tokens */
 const DEFAULT_MAX_TOKENS = 512;
 
-/** @hime5 node-repo.model-server.default-batch-size Number of texts sent to the server in one embedding request when the caller sets no size. */
+/** @hime5 node-repo.model-server.default-batch-size */
 const DEFAULT_BATCH_SIZE = 8;
 
-/** @hime5 node-repo.model-server.server-entry Package export of the script that runs the model server as its own process. */
+/** @hime5 node-repo.model-server.server-entry */
 const SERVER_ENTRY = "@r_masseater/node-repo/model-server/process";
 
-/** @hime5 node-repo.model-server.node-runtime Runtime with the Node.js services that the promise-returning functions of this module run their effects on. */
+/** @hime5 node-repo.model-server.node-runtime */
 const node = ManagedRuntime.make(nodeServices);
 
 const serverEntry = Effect.fnUntraced(function* serverEntry() {

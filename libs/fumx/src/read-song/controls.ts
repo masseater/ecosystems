@@ -18,13 +18,13 @@ import type {
 import { problemAt } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 
-/** @hime5 fumx.controls.none Zero used as the starting length, the default controller number and the value given to an unreadable amount. */
+/** @hime5 fumx.controls.none */
 const NONE = 0;
 
-/** @hime5 fumx.controls.lowest Smallest value a MIDI data byte can carry. */
+/** @hime5 fumx.controls.lowest */
 const LOWEST = 0;
 
-/** @hime5 fumx.controls.highest Largest value a MIDI data byte can carry. */
+/** @hime5 fumx.controls.highest */
 const HIGHEST = 127;
 
 export interface Span {

@@ -35,13 +35,13 @@ const archive = Effect.fn("archive")(function* archive(directory: string) {
   });
 });
 
-/** @hime5 mdlct.cli.directory-argument Positional repository directory read by the archive command, defaulting to the current one. */
+/** @hime5 mdlct.cli.directory-argument */
 const directoryArgument = Argument.String("directory").pipe(
   Argument.withDescription("Repository to read (default: .)"),
   Argument.withDefault("."),
 );
 
-/** @hime5 mdlct.cli.intent-command Subcommand that fills in the Intent frontmatter of a packed package's skills. */
+/** @hime5 mdlct.cli.intent-command */
 const intentCommand = Command.make(
   "intent",
   {
@@ -52,12 +52,12 @@ const intentCommand = Command.make(
   (input) => intent(input.directory),
 );
 
-/** @hime5 mdlct.cli.archive-command Subcommand that saves the pages a repository links to in the Wayback Machine. */
+/** @hime5 mdlct.cli.archive-command */
 const archiveCommand = Command.make("archive", { directory: directoryArgument }, (input) =>
   archive(input.directory),
 );
 
-/** @hime5 mdlct.cli.root-command Root command line that groups the archive and intent subcommands. */
+/** @hime5 mdlct.cli.root-command */
 const command = Command.make("mdlct").pipe(
   Command.withSubcommands([archiveCommand, intentCommand]),
 );

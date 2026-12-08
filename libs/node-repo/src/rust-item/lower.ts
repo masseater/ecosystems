@@ -20,7 +20,7 @@ type Representation = SchemaRepresentation.Representation;
 
 export type Lowered = Effect.Effect<Ty, UnsupportedSchema>;
 
-/** @hime5 node-repo.lower.single Count of exactly one, used for unions with one non-absent member and arrays with one rest element. */
+/** @hime5 node-repo.lower.single */
 const SINGLE = 1;
 
 const refuse =
@@ -82,7 +82,7 @@ export type Lower = (
   path: string,
 ) => (representation: SchemaRepresentation.Representation) => Lowered;
 
-/** @hime5 node-repo.lower.union-reason Explanation given when an anonymous union cannot become a Rust type, naming the unions that do become enums. */
+/** @hime5 node-repo.lower.union-reason */
 const UNION_REASON =
   "only an identified union of string literals, or of structs sharing a literal tag, becomes a Rust enum";
 

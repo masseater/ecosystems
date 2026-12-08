@@ -7,10 +7,10 @@ type Registered =
 
 type TagOptions = Exclude<Registered, new (...args: never) => unknown>;
 
-/** @hime5 fu4.if-version.enterprise-versions GitHub Enterprise version names, whose content the generated data leaves out because it targets github.com. */
+/** @hime5 fu4.if-version.enterprise-versions */
 const ENTERPRISE = new Set(["ghes", "ghae"]);
 
-/** @hime5 fu4.if-version.negation Word that inverts a version condition in an ifversion tag. */
+/** @hime5 fu4.if-version.negation */
 const NEGATION = "not";
 
 interface Branch {
@@ -32,10 +32,10 @@ export const onDotcom = (expression: string): boolean =>
     Arr.some((alternative) => pipe(Str.split(alternative, " and "), Arr.every(atomEnabled))),
   );
 
-/** @hime5 fu4.if-version.branches Parsed branches of each ifversion tag instance, kept outside the tag since Liquid owns its fields. */
+/** @hime5 fu4.if-version.branches */
 const branchesOf = new WeakMap<object, Branch[]>();
 
-/** @hime5 fu4.if-version.tag Liquid tag that renders only the ifversion branch meant for github.com while generating data from the GitHub docs. */
+/** @hime5 fu4.if-version.tag */
 export const IF_VERSION = {
   parse(token, remaining): void {
     const branches: Branch[] = [];

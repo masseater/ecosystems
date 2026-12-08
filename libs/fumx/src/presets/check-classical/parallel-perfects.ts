@@ -9,13 +9,13 @@ import type { Reporter } from "#/presets/voices.ts";
 import { outerVoicesOf } from "./outer-voices.ts";
 import type { OuterPair } from "./outer-voices.ts";
 
-/** @hime5 fumx.parallel-perfects.unison Pitch class distance of an octave or unison between melody and bass. */
+/** @hime5 fumx.parallel-perfects.unison */
 const UNISON = 0;
 
-/** @hime5 fumx.parallel-perfects.fifth Pitch class distance of a perfect fifth between melody and bass, in semitones. */
+/** @hime5 fumx.parallel-perfects.fifth */
 const FIFTH = 7;
 
-/** @hime5 fumx.parallel-perfects.still Direction value of a voice that does not move, which never counts as parallel motion. */
+/** @hime5 fumx.parallel-perfects.still */
 const STILL = 0;
 
 const perfectName = (interval: number): Option.Option<string> =>
@@ -50,7 +50,7 @@ const checkMove =
     }
   };
 
-/** @hime5 fumx.parallel-perfects.rule Classical voice-leading rule that forbids parallel fifths and octaves between the outer voices. */
+/** @hime5 fumx.parallel-perfects.rule */
 export const parallelPerfects: Rule = defineRule({
   meta: { description: "Melody and bass do not move in parallel fifths or octaves" },
   check: (context) => {

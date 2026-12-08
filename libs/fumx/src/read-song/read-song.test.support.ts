@@ -5,7 +5,7 @@ import type { Song } from "#/song/index.ts";
 import { readSong } from "./read-song.ts";
 import type { SongFiles } from "./read-song.ts";
 
-/** @hime5 fumx.test.read-song.header Song preamble shared by test songs, declaring a kit, instruments, a sample, a bus and tracks with every kind of setting. */
+/** @hime5 fumx.test.read-song.header */
 export const header = `song "two five one"
 
 kit studio {
@@ -25,7 +25,7 @@ track bass  instrument bass role bass volume -4.5dB pan -20% mute
 track loop  audio
 `;
 
-/** @hime5 fumx.test.read-song.two-five-one Four-bar ii-V-I progression exercising chords, ties, rests, section and mark on a valid song. */
+/** @hime5 fumx.test.read-song.two-five-one */
 export const twoFiveOne = `${header}
 bar meter 4/4 tempo 120bpm section verse mark "start" {
   drums: kick 1/4, snare 1/4, kick 1/4, snare 1/4
@@ -48,7 +48,7 @@ bar {
 }
 `;
 
-/** @hime5 fumx.test.read-song.odd-meter Song in odd meters with grouped beats, a tuplet and sample slices, checking non-4/4 timing. */
+/** @hime5 fumx.test.read-song.odd-meter */
 export const oddMeter = `${header}
 bar meter 7/8 (2+2+3) tempo 150bpm {
   drums: kick 1/4, kick 1/4, snare 3/8
@@ -65,7 +65,7 @@ ${line}
 }
 `;
 
-/** @hime5 fumx.test.read-song.entry Path of the main song file that tests read from. */
+/** @hime5 fumx.test.read-song.entry */
 export const ENTRY = "/songs/main.fumx";
 
 export const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
@@ -73,7 +73,7 @@ export const filesOf = (files: Readonly<Record<string, string>>): SongFiles<stri
   read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
 });
 
-/** @hime5 fumx.test.read-song.library Library file content declaring a kit, instrument, bus and track for import tests. */
+/** @hime5 fumx.test.read-song.library */
 export const library = `kit studio {
   kick "kick.flac"
 }

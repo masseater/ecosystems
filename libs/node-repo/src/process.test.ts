@@ -7,10 +7,10 @@ import { expect } from "vite-plus/test";
 import type { Command } from "./process.ts";
 import { CommandFailed, captured, finished, mustSucceed, outputOf, succeeds } from "./process.ts";
 
-/** @hime5 node-repo.test.process.force-kill-after Grace period after which a child that ignores termination is killed forcibly in the interruption tests. */
+/** @hime5 node-repo.test.process.force-kill-after */
 const FORCE_KILL_AFTER = Duration.fromInputUnsafe("300 millis");
 
-/** @hime5 node-repo.test.process.interrupt-after Delay before the tests interrupt a running command. */
+/** @hime5 node-repo.test.process.interrupt-after */
 const INTERRUPT_AFTER = Duration.fromInputUnsafe("500 millis");
 
 const node = (script: string): Command => ({ command: "node", args: ["-e", script] });

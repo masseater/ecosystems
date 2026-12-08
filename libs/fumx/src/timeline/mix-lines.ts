@@ -7,16 +7,16 @@ import { endOfSpan } from "./layout.ts";
 import type { Span } from "./layout.ts";
 import type { PlannedBus, PlannedPart } from "./plan.ts";
 
-/** @hime5 fumx.mix-lines.decimals Fraction digits kept when writing a decibel or percent amount. */
+/** @hime5 fumx.mix-lines.decimals */
 const DECIMALS = 1;
 
-/** @hime5 fumx.mix-lines.percent Scale from a 0 to 1 share to the percent written in mix lines. */
+/** @hime5 fumx.mix-lines.percent */
 const PERCENT = 100;
 
-/** @hime5 fumx.mix-lines.none Neutral amount, at which a level, pan or send is left out of the text. */
+/** @hime5 fumx.mix-lines.none */
 const NONE = 0;
 
-/** @hime5 fumx.mix-lines.next-point Smallest number of points beyond one that an envelope needs before it can ramp. */
+/** @hime5 fumx.mix-lines.next-point */
 const NEXT = 1;
 
 const amountText = (value: number, unit: string): string => {
@@ -27,7 +27,7 @@ const amountText = (value: number, unit: string): string => {
   return `${String(text)}${unit}`;
 };
 
-/** @hime5 fumx.mix-lines.units Formatter of each mix parameter: volume in decibels and pan in percent. */
+/** @hime5 fumx.mix-lines.units */
 const UNITS: Readonly<Record<MixParameter, From<number, string>>> = {
   volume: (decibels) => amountText(decibels, "dB"),
   pan: (pan) => amountText(pan * PERCENT, "%"),

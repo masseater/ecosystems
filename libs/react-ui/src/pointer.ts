@@ -1,10 +1,10 @@
-/** @hime5 react-ui.pointer.center Ratio the pointer position returns to when it leaves, so effects rest in the middle. */
+/** @hime5 react-ui.pointer.center */
 const CENTER = "0.5";
 
-/** @hime5 react-ui.pointer.attribute Attribute present while the pointer is over a stage, letting CSS switch hover effects on. */
+/** @hime5 react-ui.pointer.attribute */
 const POINTER_ATTRIBUTE = "data-pointer";
 
-/** @hime5 react-ui.pointer.stage-layer Selector of the layers inside a stage that follow the pointer across the viewport. */
+/** @hime5 react-ui.pointer.stage-layer */
 const STAGE_LAYER = "[data-stage-layer]";
 
 type RectSide = "left" | "top" | "width" | "height";

@@ -13,19 +13,19 @@ import {
 } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-/** @hime5 lint-bench.sample.kilobyte Bytes in a kilobyte, used to turn the kB figures of /proc status into bytes. */
+/** @hime5 lint-bench.sample.kilobyte */
 const KILOBYTE = 1024;
 
-/** @hime5 lint-bench.sample.megabyte Bytes in a megabyte, used to report peak resident memory in megabytes. */
+/** @hime5 lint-bench.sample.megabyte */
 const MEGABYTE = KILOBYTE * KILOBYTE;
 
-/** @hime5 lint-bench.sample.interval Pause between memory samples of the running process tree. */
+/** @hime5 lint-bench.sample.interval */
 const INTERVAL = "10 millis";
 
-/** @hime5 lint-bench.sample.nothing Starting peak and the fallback when a status file holds no resident set size. */
+/** @hime5 lint-bench.sample.nothing */
 const NOTHING = 0;
 
-/** @hime5 lint-bench.sample.rss-line Matches the VmRSS line of a /proc status file and captures its kilobytes. */
+/** @hime5 lint-bench.sample.rss-line */
 const RSS = /^VmRSS:\s+(?<kilobytes>\d+) kB$/mu;
 
 export type Run = Readonly<{ command: string; cwd: string }>;

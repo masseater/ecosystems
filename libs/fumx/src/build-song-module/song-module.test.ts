@@ -11,7 +11,7 @@ import { songModuleOf } from "./song-module.ts";
 
 const [EXTENSION] = FumxLanguageMetaData.fileExtensions;
 
-/** @hime5 fumx.test.song-module.fixtures Folder of fixture songs whose written declarations are compared with the mapper's output. */
+/** @hime5 fumx.test.song-module.fixtures */
 const FIXTURES = new URL("./fixtures/", import.meta.url).pathname;
 
 const declarationOf = (path: string, content: string): Effect.Effect<Option.Option<string>> =>

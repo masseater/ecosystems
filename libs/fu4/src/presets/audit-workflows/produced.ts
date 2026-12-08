@@ -2,7 +2,7 @@ import { Array as Arr, Effect, pipe } from "effect";
 
 import type { Drafts, Produced } from "#/presets/audit-workflows/audit.ts";
 
-/** @hime5 fu4.produced.unbounded Runs every pending part of an audit result at once. */
+/** @hime5 fu4.produced.unbounded */
 const UNBOUNDED = { concurrency: "unbounded" } as const;
 
 const isReady = (part: Drafts | Effect.Effect<Drafts>): part is Drafts => !Effect.isEffect(part);

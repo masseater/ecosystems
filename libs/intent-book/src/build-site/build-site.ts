@@ -8,7 +8,7 @@ import { landingPage } from "./pages.ts";
 import { renderBook } from "./render-book.ts";
 import { searchIndexFile } from "./search-index.ts";
 
-/** @hime5 intent-book.build-site.render-concurrency How many books are rendered at the same time. */
+/** @hime5 intent-book.build-site.render-concurrency */
 const RENDER_CONCURRENCY = 8;
 
 const landingFiles = (input: {

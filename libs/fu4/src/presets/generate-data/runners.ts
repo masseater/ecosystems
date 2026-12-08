@@ -21,16 +21,16 @@ import {
 import type { Section } from "./markdown.ts";
 import { LARGER_RUNNERS, SELF_HOSTED, STANDARD_RUNNERS } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.runners.available-heading Matches a larger runners docs heading and captures the operating system it covers. */
+/** @hime5 fu4.generate-data.runners.available-heading */
 const AVAILABLE = /^Available (?<os>\S+) /u;
 
-/** @hime5 fu4.generate-data.runners.image-path Matches everything up to the last slash of a runner image link, leaving the image name. */
+/** @hime5 fu4.generate-data.runners.image-path */
 const IMAGE_PATH = /^.*\//u;
 
-/** @hime5 fu4.generate-data.runners.default-labels-heading Heading of the self-hosted runner docs section that lists the default labels. */
+/** @hime5 fu4.generate-data.runners.default-labels-heading */
 const DEFAULT_LABELS = "Using default labels to route jobs";
 
-/** @hime5 fu4.generate-data.runners.operating-system Words that mark a default label list item as describing the operating system. */
+/** @hime5 fu4.generate-data.runners.operating-system */
 const OPERATING_SYSTEM = "operating system";
 
 export interface HostedLabel {
@@ -138,7 +138,7 @@ const selfHostedRunners = (root: Root): SelfHostedLabels => {
   };
 };
 
-/** @hime5 fu4.generate-data.runners.runners Generates the runner labels from the GitHub docs pages on standard, larger and self-hosted runners. @internal */
+/** @hime5 fu4.generate-data.runners.runners @internal */
 export const runners: Effect.Effect<Runners, GenerateDataError, HttpClient.HttpClient> = Effect.gen(
   function* runners() {
     const [standard, larger, selfHosted] = yield* Effect.all(

@@ -15,7 +15,7 @@ import {
 import { jobLocation, jobsOf, workflowLocation } from "#/presets/audit-workflows/workflow.ts";
 import type { Document } from "#/presets/yamlpath/index.ts";
 
-/** @hime5 fu4.undocumented-permissions.meta Identifier and summary reported with findings about permission grants that lack an explanatory comment. */
+/** @hime5 fu4.undocumented-permissions.meta */
 const meta = {
   ident: "undocumented-permissions",
   desc: "permissions without explanatory comments",
@@ -30,7 +30,7 @@ const documented =
       Result.getOrElse(() => false),
     );
 
-/** @hime5 fu4.undocumented-permissions.none Count of an empty permission map, which needs no comments. */
+/** @hime5 fu4.undocumented-permissions.none */
 const NONE = 0;
 
 const check = (
@@ -64,7 +64,7 @@ const check = (
   ];
 };
 
-/** @hime5 fu4.undocumented-permissions.audit Audit that asks for a comment on every permission a workflow or job grants. */
+/** @hime5 fu4.undocumented-permissions.audit */
 export const undocumentedPermissions: Audit = {
   ...meta,
   workflow: (workflow) => [

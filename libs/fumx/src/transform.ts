@@ -16,7 +16,7 @@ const transformSong = Effect.fn("transformSong")(function* transformSong(request
   return mappedOutput({ request, mapped });
 });
 
-/** @hime5 fumx.transform.runtime Long-lived runtime with the Node file system that serves every transform request. */
+/** @hime5 fumx.transform.runtime */
 const runtime = ManagedRuntime.make(NodeFileSystem.layer);
 
 export const transform = (request: Request): Promise<TransformResult> =>

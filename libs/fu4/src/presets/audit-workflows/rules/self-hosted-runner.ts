@@ -21,7 +21,7 @@ import { runnersOf } from "#/presets/audit-workflows/runners.ts";
 import type { Runner } from "#/presets/audit-workflows/runners.ts";
 import { jobLocation } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.self-hosted-runner.meta Identifier and summary of the audit for jobs on self-hosted runners. */
+/** @hime5 fu4.self-hosted-runner.meta */
 const meta = { ident: "self-hosted-runner", desc: "runs on a self-hosted runner" } as const;
 
 const base = (
@@ -76,7 +76,7 @@ const reported =
     return [];
   };
 
-/** @hime5 fu4.self-hosted-runner.audit Audit that flags jobs that run, or may run, on self-hosted runners, which keep state between untrusted runs. */
+/** @hime5 fu4.self-hosted-runner.audit */
 export const selfHostedRunner: Audit = {
   ...meta,
   normalJob: (job, context) =>

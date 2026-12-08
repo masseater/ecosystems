@@ -26,24 +26,24 @@ import type { Outcome } from "./actionlint-harness.test.support.ts";
 import { projectConfigOf } from "./actionlint-projects.test.support.ts";
 import type { ProjectConfig } from "./actionlint-projects.test.support.ts";
 
-/** @hime5 fu4.test.actionlint-projects.services Node runtime the project fixture comparison runs on, disposed after the test. */
+/** @hime5 fu4.test.actionlint-projects.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.actionlint-projects.workflow-pattern Extension of a workflow file inside a project fixture. */
+/** @hime5 fu4.test.actionlint-projects.workflow-pattern */
 const WORKFLOW = /\.ya?ml$/u;
 
-/** @hime5 fu4.test.actionlint-projects.not-project-pattern Fixture entries that are expected outputs or notes rather than project directories. */
+/** @hime5 fu4.test.actionlint-projects.not-project-pattern */
 const NOT_PROJECT = /\.(?:out|md)$/u;
 
-/** @hime5 fu4.test.actionlint-projects.config-file File name of actionlint's own configuration inside a project fixture. */
+/** @hime5 fu4.test.actionlint-projects.config-file */
 const CONFIG = "actionlint.yaml";
 
-/** @hime5 fu4.test.actionlint-projects.sequential Runs fixtures one at a time so the results keep a stable order. */
+/** @hime5 fu4.test.actionlint-projects.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-/** @hime5 fu4.test.actionlint-projects.here Directory of the test file, from which the fixtures are found. */
+/** @hime5 fu4.test.actionlint-projects.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));

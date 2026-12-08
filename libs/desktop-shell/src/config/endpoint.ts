@@ -1,7 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { String as Text } from "effect";
 
-/** @hime5 desktop-shell.endpoint.regex-special Characters with special meaning in a regular expression, escaped when a custom-scheme URL is turned into a pattern. */
+/** @hime5 desktop-shell.endpoint.regex-special */
 const SPECIAL = /[$()*+.?[\\\]^{|}/]/gu;
 
 const origin = (scheme: string): RegExp => {

@@ -26,22 +26,22 @@ export interface Shell {
   readonly headings: readonly Heading[];
 }
 
-/** @hime5 intent-book.shell.icon-bars Path data of the hamburger glyph on the navigation toggle. */
+/** @hime5 intent-book.shell.icon-bars */
 const ICON_BARS = ["M3 6h18", "M3 12h18", "M3 18h18"];
 
-/** @hime5 intent-book.shell.icon-contrast Path data of the half-filled circle glyph on the theme toggle. */
+/** @hime5 intent-book.shell.icon-contrast */
 const ICON_CONTRAST = ["M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z", "M12 3v18"];
 
-/** @hime5 intent-book.shell.icon-size Width and height in pixels of the toolbar glyphs. */
+/** @hime5 intent-book.shell.icon-size */
 const ICON_SIZE = "18";
 
-/** @hime5 intent-book.shell.single-book Book count at which the sidebar hides its switcher between books. */
+/** @hime5 intent-book.shell.single-book */
 const SINGLE_BOOK = 1;
 
-/** @hime5 intent-book.shell.references-prefix Folder prefix removed from reference file names in the sidebar. */
+/** @hime5 intent-book.shell.references-prefix */
 const REFERENCES_PREFIX = /^references\//u;
 
-/** @hime5 intent-book.shell.markdown-suffix File extension removed from reference file names in the sidebar. */
+/** @hime5 intent-book.shell.markdown-suffix */
 const MARKDOWN_SUFFIX = /\.md$/u;
 
 const stroke = (data: string): Element => h("path", Rec.singleton("d", data));

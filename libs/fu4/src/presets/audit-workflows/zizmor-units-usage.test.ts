@@ -59,14 +59,14 @@ const usageOutcome =
       }),
     );
 
-/** @hime5 fu4.test.zizmor-units-usage.test-directory Directory of the test file, where the recorded zizmor fixture is looked up. */
+/** @hime5 fu4.test.zizmor-units-usage.test-directory */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(file);
 });
 
-/** @hime5 fu4.test.zizmor-units-usage.node-runtime Node runtime that supplies the file system and path services to the test and is disposed after it. */
+/** @hime5 fu4.test.zizmor-units-usage.node-runtime */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

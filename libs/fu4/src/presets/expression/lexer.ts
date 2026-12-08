@@ -17,16 +17,16 @@ interface Pair {
   readonly place: string;
 }
 
-/** @hime5 fu4.lexer.alpha Characters that may start an identifier, quoted for error messages. */
+/** @hime5 fu4.lexer.alpha */
 const ALPHA = "'a'..'z', 'A'..'Z', '_'";
 
-/** @hime5 fu4.lexer.white Whitespace skipped between tokens. */
+/** @hime5 fu4.lexer.white */
 const WHITE = /^[\t\n\r ]$/u;
 
-/** @hime5 fu4.lexer.quote Delimiter of string literals in workflow expressions. */
+/** @hime5 fu4.lexer.quote */
 const QUOTE = "'";
 
-/** @hime5 fu4.lexer.single Punctuation that always forms a token by itself. */
+/** @hime5 fu4.lexer.single */
 const SINGLE: Readonly<Record<string, TokenKind>> = {
   "(": TOKEN.openParen,
   ")": TOKEN.closeParen,
@@ -37,7 +37,7 @@ const SINGLE: Readonly<Record<string, TokenKind>> = {
   ",": TOKEN.comma,
 };
 
-/** @hime5 fu4.lexer.pairs Punctuation that may form a two-character operator, with what follows when it does not. */
+/** @hime5 fu4.lexer.pairs */
 const PAIRS: Readonly<Record<string, Pair>> = {
   "}": { second: "}", double: TOKEN.end, place: "end marker }}" },
   "!": { second: "=", double: TOKEN.ne, single: TOKEN.not, place: "" },

@@ -8,10 +8,10 @@ import type { Format, Theme } from "#/figure/index.ts";
 
 import { renderFigure } from "./render.ts";
 
-/** @hime5 tako.test.render.pdf-header Magic bytes every PDF output must begin with. */
+/** @hime5 tako.test.render.pdf-header */
 const PDF_HEADER = "%PDF";
 
-/** @hime5 tako.test.render.decoder Turns rendered bytes into text so the SVG or PDF output can be inspected. */
+/** @hime5 tako.test.render.decoder */
 const decoder = new TextDecoder();
 
 const fixture = (name: string): string => new URL(`fixtures/${name}`, import.meta.url).pathname;
@@ -57,7 +57,7 @@ it.effect("a kind that does not exist fails with the Typst message", () =>
   }),
 );
 
-/** @hime5 tako.test.render.figures Figure parts that must each render in both the light and the dark theme. */
+/** @hime5 tako.test.render.figures */
 const FIGURES = [
   "cycle",
   "tree",
@@ -83,7 +83,7 @@ for (const figure of FIGURES) {
   );
 }
 
-/** @hime5 tako.test.render.examples Examples shipped with the draw-infographic skill that must each render in both themes. */
+/** @hime5 tako.test.render.examples */
 const EXAMPLES = [
   "annotated",
   "bars",

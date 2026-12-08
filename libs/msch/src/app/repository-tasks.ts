@@ -30,7 +30,7 @@ export interface TaskOptions {
 
 export type CargoInputs = readonly CargoInput[];
 
-/** @hime5 msch.repository-tasks.not-inputs Glob exclusions keeping package stores, temporary files, build output and caches out of task cache keys. */
+/** @hime5 msch.repository-tasks.not-inputs */
 const NOT_INPUTS = [
   "!node_modules/.pnpm-store",
   "!node_modules/.pnpm-store/**",
@@ -41,22 +41,22 @@ const NOT_INPUTS = [
   "!node_modules/.cache/**",
 ];
 
-/** @hime5 msch.repository-tasks.msch-command Shell command running the msch repository checks with the tsrs type-aware backend. */
+/** @hime5 msch.repository-tasks.msch-command */
 const MSCH = "FALLOW_TYPE_AWARE_BACKEND=tsrs msch";
 
-/** @hime5 msch.repository-tasks.y8-command Shell command running the y8 linter from its installed bin. */
+/** @hime5 msch.repository-tasks.y8-command */
 const Y8 = `node ${TOOL_BINS.y8}`;
 
-/** @hime5 msch.repository-tasks.wism-command Shell command running the wism linter from its installed bin. */
+/** @hime5 msch.repository-tasks.wism-command */
 const WISM = `node ${TOOL_BINS.wism}`;
 
-/** @hime5 msch.repository-tasks.fu4-command Shell command running the fu4 linter from its installed bin. */
+/** @hime5 msch.repository-tasks.fu4-command */
 const FU4 = `node ${TOOL_BINS.fu4}`;
 
-/** @hime5 msch.repository-tasks.audit-files Manifest and lock files copied to a scratch folder so the audit fix runs without touching the real repository. */
+/** @hime5 msch.repository-tasks.audit-files */
 const AUDIT_FILES = ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml", ".npmrc"];
 
-/** @hime5 msch.repository-tasks.audit-command Shell script that runs the audit fix on a copy and fails with instructions when it would add overrides for vulnerable versions. */
+/** @hime5 msch.repository-tasks.audit-command */
 const AUDIT = Arr.join(
   [
     'copy="$(mktemp -d)"',
@@ -71,16 +71,16 @@ const AUDIT = Arr.join(
   "; ",
 );
 
-/** @hime5 msch.repository-tasks.broker-token Shell prefix preferring the GitHub App token from the credential broker over the default GitHub token. */
+/** @hime5 msch.repository-tasks.broker-token */
 const BROKER_TOKEN = `GH_TOKEN="\${GITHUB_APP_TOKEN:-$GH_TOKEN}"`;
 
-/** @hime5 msch.repository-tasks.daily-command Shell command for the daily maintenance checks of exits, landed publishes, upstream and references. */
+/** @hime5 msch.repository-tasks.daily-command */
 const DAILY = `msch exits; msch published --landed; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch refs`;
 
-/** @hime5 msch.repository-tasks.test-command Shell command running Vitest only for the workspaces a change touched, passing when none have tests. */
+/** @hime5 msch.repository-tasks.test-command */
 const TEST = "msch changed -- vp test run --passWithNoTests";
 
-/** @hime5 msch.repository-tasks.cargo-command Shell command checking Rust formatting and clippy lints across the cargo workspace, treating warnings as errors. */
+/** @hime5 msch.repository-tasks.cargo-command */
 const CARGO =
   "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings";
 
@@ -95,7 +95,7 @@ const cargoTasks = (cargo: Option.Option<CargoInputs>): Tasks =>
     }),
   });
 
-/** @hime5 msch.repository-tasks.verify-commands Commands of each check that verify runs, keyed by task name, so callers can reuse them outside the task graph. */
+/** @hime5 msch.repository-tasks.verify-commands */
 export const MSCH_VERIFY_COMMANDS = {
   check: CHECK,
   msch: MSCH,
@@ -106,16 +106,16 @@ export const MSCH_VERIFY_COMMANDS = {
   fu4: FU4,
 } as const;
 
-/** @hime5 msch.repository-tasks.task-commands Verify commands together with the test command, covering every task msch defines. */
+/** @hime5 msch.repository-tasks.task-commands */
 export const MSCH_TASK_COMMANDS = { ...MSCH_VERIFY_COMMANDS, test: TEST } as const;
 
-/** @hime5 msch.repository-tasks.ci-tasks Tasks the ci task depends on: all checks followed by the tests. */
+/** @hime5 msch.repository-tasks.ci-tasks */
 export const CI_TASKS = [TASK_NAMES.verify, TASK_NAMES.test] as const;
 
-/** @hime5 msch.repository-tasks.usage-task Name of the task that reports metered tool usage after the checks. */
+/** @hime5 msch.repository-tasks.usage-task */
 const USAGE_TASK = "usage";
 
-/** @hime5 msch.repository-tasks.metered-tasks Checks whose tool usage is recorded and that the usage report waits for. */
+/** @hime5 msch.repository-tasks.metered-tasks */
 const METERED_TASKS = ["check", "msch", "tree-shaking", "y8", "wism", "fu4"] as const;
 
 export const meteredCommand = (command: string): string =>
@@ -188,10 +188,10 @@ export const tasksOf = ({
   };
 };
 
-/** @hime5 msch.repository-tasks.reinstall-command Command that reinstalls dependencies after git changes the checked-out tree. */
+/** @hime5 msch.repository-tasks.reinstall-command */
 const REINSTALL = "vp install";
 
-/** @hime5 msch.repository-tasks.git-hooks Default git hooks: staged checks before commit, commit message check, verify before push, and reinstall after checkout, merge or rewrite. */
+/** @hime5 msch.repository-tasks.git-hooks */
 export const GIT_HOOKS = {
   "pre-commit": ["vp staged", "vp exec msch --staged"],
   "commit-msg": ['vp exec msch --commit-msg "$1"'],

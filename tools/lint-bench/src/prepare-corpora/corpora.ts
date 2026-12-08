@@ -4,19 +4,19 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { CORPUS } from "#/bench/index.ts";
 import type { CorpusName } from "#/bench/index.ts";
 
-/** @hime5 lint-bench.corpora.node-commit Pinned nodejs/node commit the benchmark lints, so runs measure the same code every time. */
+/** @hime5 lint-bench.corpora.node-commit */
 export const NODE_COMMIT = "dd425b79bfd39e2f6f0d17cbc68aeeea8e6d9e00";
 
-/** @hime5 lint-bench.corpora.node-remote Git URL the Node.js corpus is fetched from. */
+/** @hime5 lint-bench.corpora.node-remote */
 const NODE_REMOTE = "https://github.com/nodejs/node.git";
 
-/** @hime5 lint-bench.corpora.node-depth How many commits of Node.js history are fetched, enough to reach the diff base. */
+/** @hime5 lint-bench.corpora.node-depth */
 const NODE_DEPTH = 300;
 
-/** @hime5 lint-bench.corpora.node-range How many commits back from the pinned commit the changed-files base of the Node.js corpus lies. */
+/** @hime5 lint-bench.corpora.node-range */
 const NODE_RANGE = 200;
 
-/** @hime5 lint-bench.corpora.own-range How many commits back from HEAD the changed-files base of the masseater.dev and repository corpora lies. */
+/** @hime5 lint-bench.corpora.own-range */
 const OWN_RANGE = 20;
 
 export type Corpus = Readonly<{ name: CorpusName; root: string; base: string; commit: string }>;

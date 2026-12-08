@@ -1,6 +1,6 @@
 import { Effect, Runtime, Schema, Stdio, Stream } from "effect";
 
-/** @hime5 node-repo.hook-io.exit-blocking Exit code that tells Claude Code a hook blocked the action. */
+/** @hime5 node-repo.hook-io.exit-blocking */
 const EXIT_BLOCKING = 2;
 
 const taggedError = Schema.TaggedError;
@@ -21,7 +21,7 @@ export const isHookBlocked = Schema.is(HookBlocked);
 export const blockHook = (reason: string): Effect.Effect<never, HookBlocked> =>
   Effect.fail(HookBlocked.make({ reason }));
 
-/** @hime5 node-repo.hook-io.read-stdin Reads everything on standard input as text. @internal */
+/** @hime5 node-repo.hook-io.read-stdin @internal */
 export const readStdin: Effect.Effect<string, never, Stdio.Stdio> = Effect.gen(
   function* readStdin() {
     const stdio = yield* Stdio.Stdio;

@@ -13,10 +13,10 @@ interface PopularAction {
   readonly using: string;
 }
 
-/** @hime5 fu4.action-popular.actions Well-known actions by their uses spec, so workflow checks can verify inputs and outputs without fetching action.yml. */
+/** @hime5 fu4.action-popular.actions */
 const ACTIONS: Readonly<Record<string, PopularAction>> = data.actions;
 
-/** @hime5 fu4.action-popular.outdated Uses specs of well-known actions pinned to a version whose runner GitHub no longer supports. */
+/** @hime5 fu4.action-popular.outdated */
 export const OUTDATED = new Set<string>(data.outdated);
 
 const metadataOf = (action: PopularAction): ActionMetadata => ({

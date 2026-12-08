@@ -19,14 +19,14 @@ const host = (found: Case<"githubHost">): Outcome => ({
   have: endpointsOf(found.host).api,
 });
 
-/** @hime5 fu4.test.endpoints-zizmor.here Directory of the audit-workflows preset, where the recorded zizmor fixture is looked up. */
+/** @hime5 fu4.test.endpoints-zizmor.here */
 const here = Effect.gen(function* here() {
   const path = yield* Path.Path;
   const file = yield* path.fromFileUrl(new URL(import.meta.url));
   return path.dirname(path.dirname(file));
 });
 
-/** @hime5 fu4.test.endpoints-zizmor.services Node runtime the zizmor conformance test reads its fixture with. */
+/** @hime5 fu4.test.endpoints-zizmor.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());

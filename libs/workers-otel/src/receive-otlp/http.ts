@@ -15,19 +15,19 @@ import {
   originOf,
 } from "./protocol.ts";
 
-/** @hime5 workers-otel.http.bad-request Status answered when an export body cannot be decoded. */
+/** @hime5 workers-otel.http.bad-request */
 const HTTP_BAD_REQUEST = 400;
 
-/** @hime5 workers-otel.http.not-found Status answered for a path that is not an OTLP export endpoint. */
+/** @hime5 workers-otel.http.not-found */
 const HTTP_NOT_FOUND = 404;
 
-/** @hime5 workers-otel.http.service-unavailable Status answered when forwarding an export to another collector failed. */
+/** @hime5 workers-otel.http.service-unavailable */
 const HTTP_SERVICE_UNAVAILABLE = 503;
 
-/** @hime5 workers-otel.http.json-content-type Content type of OTLP exports sent as JSON. */
+/** @hime5 workers-otel.http.json-content-type */
 const JSON_CONTENT_TYPE = "application/json";
 
-/** @hime5 workers-otel.http.protobuf-content-type Content type of OTLP exports sent as protobuf. */
+/** @hime5 workers-otel.http.protobuf-content-type */
 const PROTOBUF_CONTENT_TYPE = "application/x-protobuf";
 
 interface Encoding {
@@ -37,13 +37,13 @@ interface Encoding {
   readonly respond: (endpoint: Endpoint) => HttpServerResponse.HttpServerResponse;
 }
 
-/** @hime5 workers-otel.http.json-encoding Decodes OTLP JSON exports and answers with an empty JSON object. */
+/** @hime5 workers-otel.http.json-encoding */
 const JSON_ENCODING: Encoding = {
   decode: fromOtlpJson,
   respond: () => HttpServerResponse.text("{}", { contentType: JSON_CONTENT_TYPE }),
 };
 
-/** @hime5 workers-otel.http.protobuf-encoding Decodes OTLP protobuf exports and answers with an empty protobuf response. */
+/** @hime5 workers-otel.http.protobuf-encoding */
 const PROTOBUF_ENCODING: Encoding = {
   decode: fromProtobuf,
   respond: (endpoint) =>

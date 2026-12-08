@@ -17,7 +17,7 @@ export type Overlap = Readonly<{ shared: number; onlyOwn: number; onlyThis: numb
 
 export type Row = Omit<Measurement, "found"> & Readonly<{ overlap?: Overlap }>;
 
-/** @hime5 lint-bench.report.none Count used when our tool never reports a key the other tool does. */
+/** @hime5 lint-bench.report.none */
 const NONE = 0;
 
 const countsOf = (keys: readonly string[]): Readonly<Record<string, number>> =>
@@ -68,10 +68,10 @@ const rowOf =
 export const rowsOf = (measurements: readonly Measurement[]): readonly Row[] =>
   pipe(measurements, Arr.map(rowOf(measurements)));
 
-/** @hime5 lint-bench.report.millis Milliseconds in a second, the threshold for showing a time in seconds. */
+/** @hime5 lint-bench.report.millis */
 const MILLIS = 1000;
 
-/** @hime5 lint-bench.report.decimals Digits shown after the point for times in seconds. */
+/** @hime5 lint-bench.report.decimals */
 const DECIMALS = 2;
 
 const timeOf = (millis: number): string =>
@@ -98,7 +98,7 @@ const overlapCell =
       Option.getOrElse(() => ""),
     );
 
-/** @hime5 lint-bench.report.columns Headings of the benchmark table, from timing and memory to the overlap counts. */
+/** @hime5 lint-bench.report.columns */
 const COLUMNS = [
   "Tool",
   "Version",

@@ -23,7 +23,7 @@ import { checkExpansion, checkSubstitution } from "./words.ts";
 
 export { CODES } from "./codes.ts";
 
-/** @hime5 fu4.shell.literal-dollar Matches a dollar sign followed by a backslash, which the shell grammar cannot parse. */
+/** @hime5 fu4.shell.literal-dollar */
 const LITERAL_DOLLAR = /\$(?=\\)/gu;
 
 export const parseableScript = (script: string): string =>
@@ -33,7 +33,7 @@ export { messageOf } from "./finding.ts";
 
 type Check = (state: State) => (node: SyntaxNode) => void;
 
-/** @hime5 fu4.shell.checks Shellcheck-style checks to run for each kind of shell syntax node. */
+/** @hime5 fu4.shell.checks */
 const CHECKS: Readonly<Record<string, Check>> = {
   simple_expansion: checkExpansion,
   expansion: checkExpansion,

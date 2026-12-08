@@ -82,7 +82,7 @@ export const atRaw =
     rawLocations: [...draft.rawLocations, location],
   });
 
-/** @hime5 fu4.finding.single Count of locations at which the lone one becomes primary without being marked. */
+/** @hime5 fu4.finding.single */
 const SINGLE = 1;
 
 const asPrimary = (only: Location): Location => ({

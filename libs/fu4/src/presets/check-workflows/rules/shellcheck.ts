@@ -29,7 +29,7 @@ const checkedRun =
       ),
     );
 
-/** @hime5 fu4.check-shellcheck.rule Actionlint check that reports shellcheck findings in bash and sh run scripts. */
+/** @hime5 fu4.check-shellcheck.rule */
 export const shellcheck = workflowRule({
   description: "Reports shellcheck findings in bash and sh run scripts",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-shellcheck-integ",

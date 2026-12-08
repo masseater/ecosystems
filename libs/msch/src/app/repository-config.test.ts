@@ -11,13 +11,13 @@ import type { DerivedOptions } from "./repository-config.ts";
 import type { CargoInputs } from "./repository-tasks.ts";
 import { secretsOf, TEXT_IGNORES } from "./repository-text.ts";
 
-/** @hime5 msch.test.repository-config.no-cargo Absent Rust crate inputs, so the tested configs are built for a repository without Rust. */
+/** @hime5 msch.test.repository-config.no-cargo */
 const NO_CARGO = Option.none<CargoInputs>();
 
-/** @hime5 msch.test.repository-config.units Units of a repository with only files outside every workspace. */
+/** @hime5 msch.test.repository-config.units */
 const UNITS = [{ name: ".", paths: ["README.md"] }];
 
-/** @hime5 msch.test.repository-config.no-compat No workspace to check for publish compatibility, outside CI. */
+/** @hime5 msch.test.repository-config.no-compat */
 const NO_COMPAT = { workspaces: [], inCi: false };
 
 const builtWith = (
@@ -32,7 +32,7 @@ const builtWith = (
     treeShaking: [],
   });
 
-/** @hime5 msch.test.repository-config.config Reference config with proper nouns and an extra database check task, which most tests inspect. */
+/** @hime5 msch.test.repository-config.config */
 const config = builtWith({
   textlint: { properNouns: ["個人情報保護法", "超かぐや姫!"] },
   run: { tasks: { "db-check-all": "vp run -r db:check" } },
@@ -150,7 +150,7 @@ describe("repositoryConfig compat task", () => {
   });
 });
 
-/** @hime5 msch.test.repository-config.verify-dependencies Every root task verify must depend on, with test left out. */
+/** @hime5 msch.test.repository-config.verify-dependencies */
 const VERIFY_DEPENDENCIES = [
   "web#verify",
   "db-check-all",

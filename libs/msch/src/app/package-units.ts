@@ -8,7 +8,7 @@ import { packedWorkspaces } from "#/shared/package/index.ts";
 
 import type { CompatUnits, PackageUnit } from "./unit-tasks.ts";
 
-/** @hime5 msch.package-units.root-unit Name of the unit that holds the files outside every workspace, which has no package to check for compatibility. */
+/** @hime5 msch.package-units.root-unit */
 const ROOT_UNIT = ".";
 
 const unrelatedTo = Effect.fn("unrelatedTo")(function* unrelatedTo(

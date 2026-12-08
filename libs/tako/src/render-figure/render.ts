@@ -8,10 +8,10 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { RenderError, failWith } from "#/errors.ts";
 import type { Format, Rendered, Theme } from "#/figure/index.ts";
 
-/** @hime5 tako.render.encoder Turns the SVG text from Typst into bytes, so every format renders to the same byte output. */
+/** @hime5 tako.render.encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 tako.render.sequential Runs file mounts one by one, since the Typst compiler is not safe to call concurrently. */
+/** @hime5 tako.render.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
 export interface Mounted {
@@ -29,7 +29,7 @@ export interface CompileRequest {
 
 const Diagnostics = Schema.Array(Schema.Struct({ path: Schema.String, message: Schema.String }));
 
-/** @hime5 tako.render.renderers Exports a compiled Typst document in each supported output format. */
+/** @hime5 tako.render.renderers */
 const renderers: Readonly<
   Record<Format, (compiler: NodeCompiler, document: NodeTypstDocument) => Rendered>
 > = {

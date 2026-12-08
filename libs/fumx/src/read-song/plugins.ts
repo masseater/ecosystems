@@ -19,7 +19,7 @@ import { fits, scalar, typeName, typeOfValue } from "./types.ts";
 import { literalValue } from "./values.ts";
 import type { Value } from "./values.ts";
 
-/** @hime5 fumx.plugins.hundred Divisor that turns a percent argument into a fraction of one. */
+/** @hime5 fumx.plugins.hundred */
 const HUNDRED = 100;
 
 export const pathFrom: From<URI, From<URI, From<string, string>>> = (home) => (module) => (path) =>

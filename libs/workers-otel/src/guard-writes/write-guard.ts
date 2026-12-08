@@ -1,9 +1,9 @@
 import { Option, pipe } from "effect";
 
-/** @hime5 workers-otel.write-guard.read-methods HTTP methods that only read, so a request with one of them changes nothing and needs no write guard. */
+/** @hime5 workers-otel.write-guard.read-methods */
 const READS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/** @hime5 workers-otel.write-guard.json-content-type Matches a content type that declares a JSON body, with or without parameters, which a browser cannot send cross-site without a preflight. */
+/** @hime5 workers-otel.write-guard.json-content-type */
 const JSON_BODY = /^application\/json[\t ]*(?:;|$)/iu;
 
 const headerOf = (request: Request, name: string): Option.Option<string> =>

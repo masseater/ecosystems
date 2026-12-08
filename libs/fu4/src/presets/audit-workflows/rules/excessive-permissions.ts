@@ -18,10 +18,10 @@ import {
   workflowLocation,
 } from "#/presets/audit-workflows/workflow.ts";
 
-/** @hime5 fu4.excessive-permissions.meta Identifier and summary of the audit that flags workflows and jobs granted broader GitHub token permissions than they need. */
+/** @hime5 fu4.excessive-permissions.meta */
 const meta = { ident: "excessive-permissions", desc: "overly broad permissions" } as const;
 
-/** @hime5 fu4.excessive-permissions.scope-severities Severity each GitHub token permission scope carries when a workflow grants write access to it at the top level. */
+/** @hime5 fu4.excessive-permissions.scope-severities */
 const KNOWN: ReadonlyMap<string, Severity> = new Map<string, Severity>([
   ["actions", "high"],
   ["artifact-metadata", "medium"],
@@ -44,7 +44,7 @@ const KNOWN: ReadonlyMap<string, Severity> = new Map<string, Severity>([
 
 type Verdict = readonly [Severity, Confidence, SymbolicLocation];
 
-/** @hime5 fu4.excessive-permissions.default-annotation Annotation for a workflow or job that omits a permissions block and so runs with the repository's default token scopes. */
+/** @hime5 fu4.excessive-permissions.default-annotation */
 const DEFAULT_PERMISSIONS = "default permissions used due to no permissions: block";
 
 const isDefault = (permissions: Permissions): boolean =>
@@ -108,13 +108,13 @@ const jobVerdict = (
   return Option.some(baseVerdict(permissions.base, location));
 };
 
-/** @hime5 fu4.excessive-permissions.single-job Job count of a single-job workflow, where workflow-level permissions concern only that job and the finding is pedantic. */
+/** @hime5 fu4.excessive-permissions.single-job */
 const SINGLE = 1;
 
 const personaFor = (pedantic: boolean): Persona =>
   Bool.match(pedantic, { onTrue: () => "pedantic", onFalse: () => "regular" });
 
-/** @hime5 fu4.excessive-permissions.audit Audit reporting overly broad or defaulted GitHub token permissions on workflows and their jobs. */
+/** @hime5 fu4.excessive-permissions.audit */
 export const excessivePermissions: Audit = {
   ...meta,
   workflow: (workflow) => {

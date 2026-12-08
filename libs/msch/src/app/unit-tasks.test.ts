@@ -2,13 +2,13 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { unitTasksOf } from "./unit-tasks.ts";
 
-/** @hime5 msch.test.unit-tasks.packages Two packages, the second of which reaches nothing of the first. */
+/** @hime5 msch.test.unit-tasks.packages */
 const PACKAGES = [
   { directory: "libs/app", unrelated: [] },
   { directory: "libs/kit", unrelated: ["libs/app"] },
 ];
 
-/** @hime5 msch.test.unit-tasks.options Options with no check unit and the two packages to check outside CI. */
+/** @hime5 msch.test.unit-tasks.options */
 const OPTIONS = {
   units: [],
   compat: { workspaces: PACKAGES, inCi: false },

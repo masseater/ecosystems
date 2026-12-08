@@ -18,7 +18,7 @@ const treeShaking = Effect.fn("treeShaking")(function* treeShaking(input: {
   return yield* failWhenAny(problems.length);
 });
 
-/** @hime5 msch.tree-shaking-command.command CLI subcommand that checks that the packages of the given workspaces, or of every packed workspace, tree-shake for a consumer. @internal */
+/** @hime5 msch.tree-shaking-command.command @internal */
 export const treeShakingCommand = Command.make(
   "tree-shaking",
   {

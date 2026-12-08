@@ -5,10 +5,10 @@ import { FooterLinks } from "./footer-links.test.support.tsx";
 import { Labeled } from "./labeled.test.support.tsx";
 import { Shot } from "./shot.test.support.tsx";
 
-/** @hime5 ui-gallery.test.page-footer-shot.rule Sample site tagline shown in the footer variant with a rule. */
+/** @hime5 ui-gallery.test.page-footer-shot.rule */
 const RULE = "Site name, what the site is";
 
-/** @hime5 ui-gallery.test.page-footer-shot.credit Sample credit line shown in the credit footer variant. */
+/** @hime5 ui-gallery.test.page-footer-shot.credit */
 const CREDIT = "Illustration by someone";
 
 export const PageFooterShot = (): ReactNode => (

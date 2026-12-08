@@ -11,10 +11,10 @@ import { STATUS, appendAll, integerKey, isInteger, setAll, setStatus, statusOf }
 import type { Scope, Status } from "./scope.ts";
 import { valueStatus } from "./values.ts";
 
-/** @hime5 fu4.shell-assign.local-keywords Declaration commands that make a variable local when used inside a function. */
+/** @hime5 fu4.shell-assign.local-keywords */
 const LOCAL_KEYWORDS = new Set(["local", "declare", "typeset"]);
 
-/** @hime5 fu4.shell-assign.flag-prefix-length Length of the dash or plus sign in front of declaration options, dropped to read the option letters. */
+/** @hime5 fu4.shell-assign.flag-prefix-length */
 const FLAG = 1;
 
 interface Assignment {
@@ -172,7 +172,7 @@ const declare: Execute = (analysis, flow, node) => {
   );
 };
 
-/** @hime5 fu4.shell-assign.handlers Flow handlers for assignments and declaration commands by node type, used by the variable safety analysis. */
+/** @hime5 fu4.shell-assign.handlers */
 export const ASSIGN_HANDLERS: ReadonlyMap<string, Execute> = new Map<string, Execute>([
   [
     "variable_assignment",

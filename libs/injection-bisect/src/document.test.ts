@@ -7,16 +7,16 @@ import { formatsOf, readDocument } from "#/read-document/index.ts";
 
 import { INJECTION_MARK, cleanedOf } from "./fake-judge.test.support.ts";
 
-/** @hime5 injection-bisect.test.document.encoder Turns fixture strings into UTF-8 bytes for the document reader. */
+/** @hime5 injection-bisect.test.document.encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 injection-bisect.test.document.magic First byte by which the fake reader recognizes its format. */
+/** @hime5 injection-bisect.test.document.magic */
 const MAGIC = 127;
 
-/** @hime5 injection-bisect.test.document.first Index of the leading byte checked for the magic value. */
+/** @hime5 injection-bisect.test.document.first */
 const FIRST = 0;
 
-/** @hime5 injection-bisect.test.document.upper-reader Fake reader that claims bytes starting with the magic byte or named with its extension and upper-cases them. */
+/** @hime5 injection-bisect.test.document.upper-reader */
 const upperReader: Reader = {
   format: "upper",
   extensions: [".up"],

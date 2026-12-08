@@ -36,22 +36,22 @@ interface Signal<Item> {
   readonly received: Effect.Effect<readonly Item[], ReadError>;
 }
 
-/** @hime5 workers-otel.vitest-otlp.default-timeout-seconds Seconds a wait polls before failing when the caller sets no timeout. */
+/** @hime5 workers-otel.vitest-otlp.default-timeout-seconds */
 const DEFAULT_TIMEOUT_SECONDS = 5;
 
-/** @hime5 workers-otel.vitest-otlp.default-interval-millis Milliseconds between polls when the caller sets no interval. */
+/** @hime5 workers-otel.vitest-otlp.default-interval-millis */
 const DEFAULT_INTERVAL_MILLIS = 20;
 
-/** @hime5 workers-otel.vitest-otlp.default-timeout Duration a wait polls before failing by default. */
+/** @hime5 workers-otel.vitest-otlp.default-timeout */
 const DEFAULT_TIMEOUT = Duration.seconds(DEFAULT_TIMEOUT_SECONDS);
 
-/** @hime5 workers-otel.vitest-otlp.default-interval Pause between polls by default. */
+/** @hime5 workers-otel.vitest-otlp.default-interval */
 const DEFAULT_INTERVAL = Duration.millis(DEFAULT_INTERVAL_MILLIS);
 
-/** @hime5 workers-otel.vitest-otlp.default-count Matching items a wait expects when the caller sets no count. */
+/** @hime5 workers-otel.vitest-otlp.default-count */
 const ONE = 1;
 
-/** @hime5 workers-otel.vitest-otlp.default-semconv Semantic conventions registry, Weaver binary and failure level used when semconv checking is turned on without settings. */
+/** @hime5 workers-otel.vitest-otlp.default-semconv */
 const DEFAULT_SEMCONV: ResolvedSemconv = {
   registry: "https://github.com/open-telemetry/semantic-conventions.git@v1.45.0[model]",
   weaver: "weaver",
@@ -99,13 +99,13 @@ const signal = <Item>(
   ),
 });
 
-/** @hime5 workers-otel.vitest-otlp.spans-signal Span telemetry decoded from the trace requests received. */
+/** @hime5 workers-otel.vitest-otlp.spans-signal */
 const spans = signal<ReceivedSpan>("spans", "traces", decodeSpans);
 
-/** @hime5 workers-otel.vitest-otlp.logs-signal Log record telemetry decoded from the log requests received. */
+/** @hime5 workers-otel.vitest-otlp.logs-signal */
 const logs = signal<ReceivedLogRecord>("log records", "logs", decodeLogs);
 
-/** @hime5 workers-otel.vitest-otlp.metrics-signal Metric telemetry decoded from the metric requests received. */
+/** @hime5 workers-otel.vitest-otlp.metrics-signal */
 const metrics = signal<ReceivedMetric>("metrics", "metrics", decodeMetrics);
 
 const everything = (): boolean => true;
@@ -136,17 +136,17 @@ const waitFor =
     return received.pipe(Effect.flatMap(check), Effect.retry({ while: isNotReceived, schedule }));
   };
 
-/** @hime5 workers-otel.vitest-otlp.receiver-address Endpoints of the OTLP receiver for the current test file, to point the code under test at. */
+/** @hime5 workers-otel.vitest-otlp.receiver-address */
 export const receiverAddress: Effect.Effect<ReceiverAddress, ReceiverNotRunning> =
   currentReceiver.pipe(Effect.map((receiver) => receiver.address));
 
-/** @hime5 workers-otel.vitest-otlp.received-spans Every span the receiver has got so far. */
+/** @hime5 workers-otel.vitest-otlp.received-spans */
 export const receivedSpans = spans.received;
 
-/** @hime5 workers-otel.vitest-otlp.received-logs Every log record the receiver has got so far. */
+/** @hime5 workers-otel.vitest-otlp.received-logs */
 export const receivedLogs = logs.received;
 
-/** @hime5 workers-otel.vitest-otlp.received-metrics Every metric the receiver has got so far. */
+/** @hime5 workers-otel.vitest-otlp.received-metrics */
 export const receivedMetrics = metrics.received;
 
 export const waitForSpans = waitFor(spans);
@@ -155,7 +155,7 @@ export const waitForLogs = waitFor(logs);
 
 export const waitForMetrics = waitFor(metrics);
 
-/** @hime5 workers-otel.vitest-otlp.clear-telemetry Forgets everything received so far, so a test sees only the telemetry it causes. */
+/** @hime5 workers-otel.vitest-otlp.clear-telemetry */
 export const clearTelemetry: Effect.Effect<void, ReceiverNotRunning> = currentReceiver.pipe(
   Effect.flatMap((receiver) => receiver.clear),
 );

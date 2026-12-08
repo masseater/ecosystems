@@ -11,16 +11,16 @@ import { mixOf } from "./mix.ts";
 import { locatorsOf, metersOf, tempoPointsOf, tempoSegmentsOf } from "./tempo-map.ts";
 import { tickOf } from "./ticks.ts";
 
-/** @hime5 fumx.convert-als-timeline.melodic-channel MIDI channel given to parts played by ordinary instruments. */
+/** @hime5 fumx.convert-als-timeline.melodic-channel */
 const MELODIC_CHANNEL = 0;
 
-/** @hime5 fumx.convert-als-timeline.drum-channel MIDI channel given to parts played by a Drum Rack, the General MIDI percussion channel. */
+/** @hime5 fumx.convert-als-timeline.drum-channel */
 const DRUM_CHANNEL = 9;
 
-/** @hime5 fumx.convert-als-timeline.none Starting value for the song end and the off-grid count before any note or point is seen. */
+/** @hime5 fumx.convert-als-timeline.none */
 const NONE = 0;
 
-/** @hime5 fumx.convert-als-timeline.next-tick Tick offset that makes a marker, tempo or meter point end one tick after where it sits. */
+/** @hime5 fumx.convert-als-timeline.next-tick */
 const NEXT = 1;
 
 const nameOf: From<AlsMidiTrack["Name"], Option.Option<string>> = (label) =>

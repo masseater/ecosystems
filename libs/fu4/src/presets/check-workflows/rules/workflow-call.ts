@@ -10,13 +10,13 @@ import { containsExpression, findReusable, skipReusable } from "#/presets/workfl
 import type { WorkflowCall } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
-/** @hime5 fu4.check-workflow-call.separators Separators that must appear in order in an owner/repo/path@ref reusable workflow reference. */
+/** @hime5 fu4.check-workflow-call.separators */
 const SEPARATORS: readonly string[] = ["/", "/", "@"];
 
-/** @hime5 fu4.check-workflow-call.none Index a separator must not sit at, since the part before it would be empty. */
+/** @hime5 fu4.check-workflow-call.none */
 const NONE = 0;
 
-/** @hime5 fu4.check-workflow-call.next Offset that skips past a matched separator. */
+/** @hime5 fu4.check-workflow-call.next */
 const NEXT = 1;
 
 const isLocalFormat = (uses: string): boolean =>
@@ -95,7 +95,7 @@ const usesOf = (call: WorkflowCall): Option.Option<Text> =>
     Option.filter((uses) => Str.isNonEmpty(uses.value) && !containsExpression(uses.value)),
   );
 
-/** @hime5 fu4.check-workflow-call.rule Actionlint check that reports malformed reusable workflow calls and inputs or secrets the callee does not declare. */
+/** @hime5 fu4.check-workflow-call.rule */
 export const workflowCall = workflowRule({
   description:
     "Reports reusable workflow calls with a malformed uses or inputs and secrets that the callee does not declare",

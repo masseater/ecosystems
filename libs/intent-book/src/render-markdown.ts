@@ -18,13 +18,13 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { CONTINUE, SKIP, visit } from "unist-util-visit";
 
-/** @hime5 intent-book.render-markdown.second-depth Outline level of section headings listed in the page's table of contents. */
+/** @hime5 intent-book.render-markdown.second-depth */
 const SECOND_DEPTH = 2;
 
-/** @hime5 intent-book.render-markdown.third-depth Outline level of subsection headings listed in the page's table of contents. */
+/** @hime5 intent-book.render-markdown.third-depth */
 const THIRD_DEPTH = 3;
 
-/** @hime5 intent-book.render-markdown.one-node Number of tree children removed when a title is taken out or a table is replaced by its wrapper. */
+/** @hime5 intent-book.render-markdown.one-node */
 const ONE_NODE = 1;
 
 export interface Heading {
@@ -48,34 +48,34 @@ export class MarkdownRenderError extends taggedError<
   { readonly brand: unique symbol }
 >()("MarkdownRenderError", { reason: Schema.String }) {}
 
-/** @hime5 intent-book.render-markdown.severity Matches a subsection that opens with a severity word, so the page can badge it. */
+/** @hime5 intent-book.render-markdown.severity */
 const SEVERITY = /^(?<word>CRITICAL|HIGH|MEDIUM|LOW)\b/u;
 
-/** @hime5 intent-book.render-markdown.scheme Matches links that already carry a scheme, are protocol-relative or point to an anchor, which are left unresolved. */
+/** @hime5 intent-book.render-markdown.scheme */
 const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/iu;
 
-/** @hime5 intent-book.render-markdown.anchor-or-protocol-relative Matches in-page anchors and protocol-relative links, which stay even without an allowed scheme. */
+/** @hime5 intent-book.render-markdown.anchor-or-protocol-relative */
 const ANCHOR_OR_PROTOCOL_RELATIVE = /^(?:\/\/|#)/u;
 
-/** @hime5 intent-book.render-markdown.second-level Element name of section headings. */
+/** @hime5 intent-book.render-markdown.second-level */
 const SECOND_LEVEL = "h2";
 
-/** @hime5 intent-book.render-markdown.third-level Element name of subsection headings, also checked for severity words. */
+/** @hime5 intent-book.render-markdown.third-level */
 const THIRD_LEVEL = "h3";
 
-/** @hime5 intent-book.render-markdown.title-level Element name of the heading taken out as the page title. */
+/** @hime5 intent-book.render-markdown.title-level */
 const TITLE_LEVEL = "h1";
 
-/** @hime5 intent-book.render-markdown.anchor Element name of links rewritten or removed when unsafe. */
+/** @hime5 intent-book.render-markdown.anchor */
 const ANCHOR = "a";
 
-/** @hime5 intent-book.render-markdown.table Element name of tables that get a scrolling wrapper. */
+/** @hime5 intent-book.render-markdown.table */
 const TABLE = "table";
 
-/** @hime5 intent-book.render-markdown.safe-scheme Link schemes kept in the output; any other scheme, such as javascript, is dropped. */
+/** @hime5 intent-book.render-markdown.safe-scheme */
 const SAFE_SCHEME = /^(?:https?|mailto):/iu;
 
-/** @hime5 intent-book.render-markdown.scroll-class Class of the wrapper that lets wide tables scroll sideways. */
+/** @hime5 intent-book.render-markdown.scroll-class */
 const SCROLL_CLASS = "table-scroll";
 
 const processor = unified()
@@ -128,13 +128,13 @@ const resolvedHref = (node: Element, resolveLink: LinkResolver): Option.Option<s
     Option.flatMap(resolveLink),
   );
 
-/** @hime5 intent-book.render-markdown.blob Path part of a GitHub address that shows a file in the browser. */
+/** @hime5 intent-book.render-markdown.blob */
 const BLOB = "/blob/HEAD/";
 
-/** @hime5 intent-book.render-markdown.raw Path part of a GitHub address that serves the raw file, used so images load. */
+/** @hime5 intent-book.render-markdown.raw */
 const RAW = "/raw/HEAD/";
 
-/** @hime5 intent-book.render-markdown.image Element name of images whose relative sources are rewritten. */
+/** @hime5 intent-book.render-markdown.image */
 const IMAGE = "img";
 
 const rewriteImages = (tree: Root, resolveLink: LinkResolver): void => {

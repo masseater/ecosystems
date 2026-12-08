@@ -29,10 +29,10 @@ export type Execute = (
   node: SyntaxNode,
 ) => Option.Option<Scope>;
 
-/** @hime5 fu4.shell-flow-analysis.expansion-nodes Syntax nodes that read a shell variable, whose cleanliness the pass records. */
+/** @hime5 fu4.shell-flow-analysis.expansion-nodes */
 const EXPANSIONS = new Set(["simple_expansion", "expansion"]);
 
-/** @hime5 fu4.shell-flow-analysis.subshell-nodes Syntax nodes whose commands run in a nested shell and are analyzed as their own block. */
+/** @hime5 fu4.shell-flow-analysis.subshell-nodes */
 const SUBSHELLS = new Set(["command_substitution", "process_substitution"]);
 
 type Calls = Pick<

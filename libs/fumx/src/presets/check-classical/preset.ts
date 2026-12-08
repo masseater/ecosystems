@@ -4,7 +4,7 @@ import type { LintConfig, Plugin } from "#/check-songs/index.ts";
 import { parallelPerfects } from "./parallel-perfects.ts";
 import { unresolvedDissonance } from "./unresolved-dissonance.ts";
 
-/** @hime5 fumx.preset.classical-plugin Rules of classical voice leading, such as parallel perfect intervals and unresolved dissonance. */
+/** @hime5 fumx.preset.classical-plugin */
 export const classicalPlugin: Plugin = definePlugin({
   rules: {
     "parallel-perfects": parallelPerfects,

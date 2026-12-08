@@ -8,7 +8,7 @@ import { lintText } from "#/run-lint.ts";
 
 import { classical, harmony, pop, recommended } from "./index.ts";
 
-/** @hime5 fumx.test.presets-index.path Made-up file name the preset tests lint their songs under, which appears in every formatted finding. */
+/** @hime5 fumx.test.presets-index.path */
 const PATH = "/song.fumx";
 
 const song = (bars: string): string => `song "test"
@@ -31,7 +31,7 @@ const rulesOf = (text: string, config: LintConfig): Effect.Effect<readonly strin
 const linesOf = (text: string, config: LintConfig): Effect.Effect<readonly string[], LintError> =>
   pipe(lintText({ path: PATH, text, config }), Effect.map(Arr.map(format)));
 
-/** @hime5 fumx.test.presets-index.clean-song Two-bar song of a plain I-V progression in range and in key, which the recommended and classical presets must leave alone. */
+/** @hime5 fumx.test.presets-index.clean-song */
 const CLEAN = song(`bar meter 4/4 tempo 120bpm {
   lead: E4 1/4, D4 1/4, C4 1/2
   pad:  [C3 E3 G3] 1/1

@@ -12,7 +12,7 @@ import { jobLocation, jobLocationWithGrip } from "#/presets/audit-workflows/work
 import { spoofsIn } from "./bot-conditions-walk.ts";
 import type { Spoof } from "./bot-conditions-walk.ts";
 
-/** @hime5 fu4.bot-conditions.meta Identifier and summary of the audit for conditions that trust the actor name to tell a bot apart. */
+/** @hime5 fu4.bot-conditions.meta */
 const meta = { ident: "bot-conditions", desc: "spoofable bot actor check" } as const;
 
 type Draft = Drafts[number];
@@ -48,7 +48,7 @@ const conditionDrafts = ([condition, parent, ifLocation]: Condition): Drafts => 
 const process = (conditions: readonly Condition[]): Drafts =>
   pipe(conditions, Arr.flatMap(conditionDrafts));
 
-/** @hime5 fu4.bot-conditions.audit Audit that flags job and step conditions comparing github.actor with a bot name, which anyone can match by naming an account that way. */
+/** @hime5 fu4.bot-conditions.audit */
 export const botConditions: Audit = {
   ...meta,
   normalJob: (job) =>

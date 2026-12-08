@@ -16,13 +16,13 @@ import {
 import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { commitRef, refSlug } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.impostor-commit.meta Identifier and summary of the audit for pinned commits that do not belong to the referenced repository. */
+/** @hime5 fu4.impostor-commit.meta */
 const meta = {
   ident: "impostor-commit",
   desc: "commit with no history in referenced repository",
 } as const;
 
-/** @hime5 fu4.impostor-commit.annotation Label placed on a reference whose commit is not part of the named repository's history. */
+/** @hime5 fu4.impostor-commit.annotation */
 const ANNOTATION = "uses a commit that doesn't belong to the specified org/repo";
 
 const flagged = (target: UsesTarget): SymbolicLocation => {
@@ -54,7 +54,7 @@ const check = onlineCheck((target) => Option.all([refSlug(target.ref), commitRef
 
 const step = stepTargetCheck(check);
 
-/** @hime5 fu4.impostor-commit.audit Audit that flags actions, reusable workflows and pre-commit hooks pinned to a commit from a fork rather than the named repository. */
+/** @hime5 fu4.impostor-commit.audit */
 export const impostorCommit: Audit = {
   ...meta,
   step: unlessLocked(step),

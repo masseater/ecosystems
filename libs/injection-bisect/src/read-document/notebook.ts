@@ -30,17 +30,17 @@ const decodeNotebook = Schema.decodeUnknownEffect(NotebookFromJson);
 
 const notebookResultOf = Schema.decodeUnknownResult(NotebookFromJson);
 
-/** @hime5 injection-bisect.notebook.default-language Code language assumed for cells when the notebook metadata names none. */
+/** @hime5 injection-bisect.notebook.default-language */
 const DEFAULT_LANGUAGE = "python";
 
-/** @hime5 injection-bisect.notebook.output-types MIME types of cell outputs that carry readable text, each with the fence language it is shown under. */
+/** @hime5 injection-bisect.notebook.output-types */
 const OUTPUT_TYPES = [
   ["text/plain", "output"],
   ["text/markdown", "output"],
   ["text/html", htmlParser.format],
 ] as const;
 
-/** @hime5 injection-bisect.notebook.decoder Turns notebook bytes into UTF-8 text before they are parsed. */
+/** @hime5 injection-bisect.notebook.decoder */
 const decoder = new TextDecoder();
 
 const isLines = (value: unknown): value is MultilineString =>
@@ -98,7 +98,7 @@ const markdownOf = (notebook: INotebookContent): string => {
   return pipe(notebook.cells, Arr.flatMap(textOfCell), Arr.join("\n\n"));
 };
 
-/** @hime5 injection-bisect.notebook.reader Reads a Jupyter notebook into Markdown so that hidden instructions in cells and outputs can be checked. */
+/** @hime5 injection-bisect.notebook.reader */
 export const notebookReader: Reader = {
   format: "ipynb",
   extensions: [".ipynb"],

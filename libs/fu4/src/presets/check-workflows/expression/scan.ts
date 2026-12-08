@@ -7,13 +7,13 @@ import type { Text } from "#/presets/yaml/index.ts";
 
 import type { ExprEnv, Typed, Vars } from "./env.ts";
 
-/** @hime5 fu4.scan.expression-open Opening delimiter that starts an embedded expression in a workflow string. */
+/** @hime5 fu4.scan.expression-open */
 const OPEN = "${{";
 
-/** @hime5 fu4.scan.position-base Offset between one-based positions, used to place an error found inside an expression at its position in the file. */
+/** @hime5 fu4.scan.position-base */
 const BASE = 1;
 
-/** @hime5 fu4.scan.zero-offset Zero offset, both where scanning starts and the parsed length that marks an empty expression. */
+/** @hime5 fu4.scan.zero-offset */
 const NONE = 0;
 
 export interface Site {
@@ -105,7 +105,7 @@ interface Scan {
   readonly text: Text;
 }
 
-/** @hime5 fu4.scan.start-cursor Cursor at the very beginning of a string, before any expression has been scanned. */
+/** @hime5 fu4.scan.start-cursor */
 const START: Cursor = { rest: "", offset: NONE };
 
 const scanAt = ({ env, site, text }: Scan, cursor: Cursor, start: number): Scanned => {

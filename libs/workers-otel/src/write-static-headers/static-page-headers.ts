@@ -12,10 +12,10 @@ import {
   renderHeadersFile,
 } from "#/write-static-headers/static.ts";
 
-/** @hime5 workers-otel.static-page-headers.headers-file Name of the Cloudflare static assets file that sets response headers per path. */
+/** @hime5 workers-otel.static-page-headers.headers-file */
 const HEADERS_FILE = "_headers";
 
-/** @hime5 workers-otel.static-page-headers.page-html Matches a built page's index.html and captures the page directory, empty for the root page. */
+/** @hime5 workers-otel.static-page-headers.page-html */
 const PAGE_HTML = /^(?:(?<page>.+)\/)?index\.html$/u;
 
 export type StaticPageHeadersOptions = Readonly<{

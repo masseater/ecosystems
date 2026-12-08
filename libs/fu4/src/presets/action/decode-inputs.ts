@@ -25,10 +25,10 @@ interface Fields {
   readonly message: string;
 }
 
-/** @hime5 fu4.decode-inputs.known-keys Keys an input definition may hold besides the deprecation message. */
+/** @hime5 fu4.decode-inputs.known-keys */
 const KNOWN_KEYS: readonly string[] = ["description", "required", "default"];
 
-/** @hime5 fu4.decode-inputs.deprecation-key Key of an input definition that marks the input deprecated and explains why. */
+/** @hime5 fu4.decode-inputs.deprecation-key */
 const DEPRECATION = "deprecationMessage";
 
 const defaulted = (sink: Sink, node: YamlNode): boolean => {
@@ -84,7 +84,7 @@ interface Progress {
   readonly done: boolean;
 }
 
-/** @hime5 fu4.decode-inputs.initial-progress Reading state before any input has been read. */
+/** @hime5 fu4.decode-inputs.initial-progress */
 const INITIAL: Progress = { inputs: {}, unexpected: Option.none(), done: false };
 
 const advance =

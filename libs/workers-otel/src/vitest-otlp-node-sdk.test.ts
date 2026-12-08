@@ -6,13 +6,13 @@ import { expect, test } from "vite-plus/test";
 import { shutDownAndUnregister } from "./node-sdk.test.support.ts";
 import { waitForLogs, waitForMetrics, waitForSpans } from "./vitest-otlp.ts";
 
-/** @hime5 workers-otel.test.vitest-otlp-node-sdk.order Attributes attached to every emitted signal so the test can recognize them on the receiver. */
+/** @hime5 workers-otel.test.vitest-otlp-node-sdk.order */
 const ORDER = { "order.id": "o-1" };
 
-/** @hime5 workers-otel.test.vitest-otlp-node-sdk.one-order Amount the orders counter is incremented by. */
+/** @hime5 workers-otel.test.vitest-otlp-node-sdk.one-order */
 const ONE_ORDER = 1;
 
-/** @hime5 workers-otel.test.vitest-otlp-node-sdk.emit-checkout Emits a span, a log and a counter for a card payment through the global OpenTelemetry API. */
+/** @hime5 workers-otel.test.vitest-otlp-node-sdk.emit-checkout */
 const emitCheckout = Effect.sync(() => {
   trace.getTracer("checkout").startActiveSpan("charge card", (span) => {
     span.setAttributes(ORDER);

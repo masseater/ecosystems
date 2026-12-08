@@ -16,7 +16,7 @@ import { describePosition } from "#/presets/yaml/index.ts";
 
 type Rows = Readonly<Record<string, readonly RawValue[]>>;
 
-/** @hime5 fu4.matrix.no-combinations Combination count of an empty exclude section, which is skipped. */
+/** @hime5 fu4.matrix.no-combinations */
 const NONE = 0;
 
 const rowName = (row: MatrixRow): string =>
@@ -153,7 +153,7 @@ const checkMatrix = (fail: Fail, found: Matrix): void => {
   }
 };
 
-/** @hime5 fu4.check-matrix.rule Actionlint check that reports duplicated matrix values and exclude entries that match nothing. */
+/** @hime5 fu4.check-matrix.rule */
 export const matrix = workflowRule({
   description: "Reports duplicated matrix values and exclude entries that match nothing",
   docs: "https://github.com/rhysd/actionlint/blob/main/docs/checks.md#check-matrix-values",

@@ -7,13 +7,13 @@ import { ModelServerError } from "#/model-server/index.ts";
 import runtimeLock from "./runtime-lock.json" with { type: "json" };
 import runtimeManifest from "./runtime-manifest.json" with { type: "json" };
 
-/** @hime5 node-repo.load-transformers-runtime.ready-marker Name of the file written last into an installed runtime, whose presence shows the install finished. */
+/** @hime5 node-repo.load-transformers-runtime.ready-marker */
 const READY_MARKER = ".ready";
 
-/** @hime5 node-repo.load-transformers-runtime.success Exit code of an npm install that succeeded. */
+/** @hime5 node-repo.load-transformers-runtime.success */
 const SUCCESS = 0;
 
-/** @hime5 node-repo.load-transformers-runtime.hex Radix used to write the lockfile hash into the runtime directory name. */
+/** @hime5 node-repo.load-transformers-runtime.hex */
 const HEX = 16;
 
 /** @internal */

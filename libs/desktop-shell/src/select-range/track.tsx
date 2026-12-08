@@ -7,7 +7,7 @@ import type { Span } from "#/select-range/range.ts";
 import { SpanRect } from "#/select-range/span-rect.tsx";
 import { SpansLayer } from "#/select-range/spans-layer.tsx";
 
-/** @hime5 desktop-shell.track.start Beginning of the song, where the full-length lane starts. */
+/** @hime5 desktop-shell.track.start */
 const START = 0;
 
 export const Track = ({

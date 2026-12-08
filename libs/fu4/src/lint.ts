@@ -17,7 +17,7 @@ export interface LintInput {
   readonly config?: Fu4Config;
 }
 
-/** @hime5 fu4.lint.concurrent Lets every parsed file be checked at once, since rules on different files are independent. */
+/** @hime5 fu4.lint.concurrent */
 const CONCURRENT = { concurrency: "unbounded" } as const;
 
 const targetsOf = (config: Fu4Config, files: readonly string[]): readonly string[] =>

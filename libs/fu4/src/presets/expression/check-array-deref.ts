@@ -7,7 +7,7 @@ import { quote } from "#/presets/text/index.ts";
 
 import type { Scope } from "./scope.ts";
 
-/** @hime5 fu4.check-array-deref.deref-any Result of object filtering on an unknown receiver: an array of anything. */
+/** @hime5 fu4.check-array-deref.deref-any */
 const DEREF_ANY = filteredOf(ANY);
 
 const fromMapped =

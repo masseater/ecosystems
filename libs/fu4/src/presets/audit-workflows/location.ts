@@ -19,7 +19,7 @@ import {
 } from "#/presets/yamlpath/index.ts";
 import type { Component, Document } from "#/presets/yamlpath/index.ts";
 
-/** @hime5 fu4.location.ignore Pattern of a zizmor ignore comment and the comma-separated audits it silences. */
+/** @hime5 fu4.location.ignore */
 const IGNORE = /# zizmor: ignore\[(?<rules>.+)\](?:\s+.*)?$/u;
 
 export const rootLocation = (annotation: string): SymbolicLocation => ({
@@ -156,25 +156,25 @@ export const commentIgnores =
       ),
     );
 
-/** @hime5 fu4.location.leading-hash Hash sign that opens a YAML comment. */
+/** @hime5 fu4.location.leading-hash */
 const LEADING_HASH = /^#/u;
 
 export const isMeaningful = (comment: Comment): boolean =>
   Str.isNonEmpty(Str.trim(Str.replace(LEADING_HASH, "")(comment.raw)));
 
-/** @hime5 fu4.location.any-comment YAML comment from its hash to the end of the line. */
+/** @hime5 fu4.location.any-comment */
 const ANY_COMMENT = /#.*$/u;
 
-/** @hime5 fu4.location.next-row Step from a row to the row after it. */
+/** @hime5 fu4.location.next-row */
 const NEXT_ROW = 1;
 
-/** @hime5 fu4.location.newline Width of the line break ending each row. */
+/** @hime5 fu4.location.newline */
 const NEWLINE = 1;
 
-/** @hime5 fu4.location.whole Index of the whole match in a regular expression result. */
+/** @hime5 fu4.location.whole */
 const WHOLE = 0;
 
-/** @hime5 fu4.location.inclusive Added to a row difference so both the first and last rows count. */
+/** @hime5 fu4.location.inclusive */
 const INCLUSIVE = 1;
 
 const lineComment =

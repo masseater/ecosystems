@@ -16,13 +16,13 @@ import {
 import type { UsesTarget } from "#/presets/audit-workflows/uses-targets.ts";
 import { refSlug, symbolicRef } from "#/presets/audit-workflows/uses.ts";
 
-/** @hime5 fu4.ref-confusion.meta Identifier and summary of the audit that flags action references whose name exists as both a branch and a tag. */
+/** @hime5 fu4.ref-confusion.meta */
 const meta = {
   ident: "ref-confusion",
   desc: "git ref for action with ambiguous ref type",
 } as const;
 
-/** @hime5 fu4.ref-confusion.annotation Annotation explaining that the referenced name resolves in both the branch and tag namespaces. */
+/** @hime5 fu4.ref-confusion.annotation */
 const ANNOTATION = "uses a ref that's provided by both the branch and tag namespaces";
 
 const locations = (target: UsesTarget): readonly SymbolicLocation[] => {
@@ -69,7 +69,7 @@ const check = onlineCheck((target) => Option.all([refSlug(target.ref), symbolicR
 
 const step = stepTargetCheck(check);
 
-/** @hime5 fu4.ref-confusion.audit Audit reporting uses references that could resolve to a branch or a tag of the same name. */
+/** @hime5 fu4.ref-confusion.audit */
 export const refConfusion: Audit = {
   ...meta,
   step: unlessLocked(step),

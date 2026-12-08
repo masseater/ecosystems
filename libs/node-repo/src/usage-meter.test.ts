@@ -15,21 +15,21 @@ import { usageMeter } from "./usage-meter.ts";
 import { talliesIn } from "./usage-report.ts";
 import { SPOOL_ENV } from "./usage-tally.ts";
 
-/** @hime5 node-repo.test.usage-meter.services Runtime with the Node file system, path and process spawner that runs each spool test, disposed after the file. */
+/** @hime5 node-repo.test.usage-meter.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 node-repo.test.usage-meter.meter-url URL of the meter module that the spawned test programs import, so they load the same source as the test. */
+/** @hime5 node-repo.test.usage-meter.meter-url */
 const METER = new URL("./usage-meter.ts", import.meta.url).href;
 
-/** @hime5 node-repo.test.usage-meter.one-file Number of spool files a metered process is expected to leave, one per process. */
+/** @hime5 node-repo.test.usage-meter.one-file */
 const ONE_FILE = 1;
 
-/** @hime5 node-repo.test.usage-meter.success Exit code a spawned test program must end with for its spool to be read. */
+/** @hime5 node-repo.test.usage-meter.success */
 const SUCCESS = 0;
 
-/** @hime5 node-repo.test.usage-meter.counting-program Program that wraps rules, functions and nested plugins and calls some of them, checking that each exported name gets its own call counter, zero for unused ones. */
+/** @hime5 node-repo.test.usage-meter.counting-program */
 const COUNTING = `
 import { usageMeter } from "${METER}";
 const meter = usageMeter(import.meta.url);
@@ -47,7 +47,7 @@ rules.textlint(3);
 functions.add(1, 2);
 `;
 
-/** @hime5 node-repo.test.usage-meter.keeping-program Program that fails unless a wrapped rule keeps its meta object and passes through what its create function returns. */
+/** @hime5 node-repo.test.usage-meter.keeping-program */
 const KEEPING = `
 import { usageMeter } from "${METER}";
 const meta = { type: "problem" };

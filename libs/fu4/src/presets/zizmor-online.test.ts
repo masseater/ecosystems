@@ -27,14 +27,14 @@ import {
 } from "./zizmor-online.test.support.ts";
 import type { Routes, Run, Server } from "./zizmor-online.test.support.ts";
 
-/** @hime5 fu4.test.zizmor-online.services Node runtime shared by every online zizmor test and disposed after them. */
+/** @hime5 fu4.test.zizmor-online.services */
 const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
 type Failure = Fu4Error | PlatformError;
 
-/** @hime5 fu4.test.zizmor-online.temp-root Creates a fresh temporary repository root for one lint run. */
+/** @hime5 fu4.test.zizmor-online.temp-root */
 const tempRoot = FileSystem.FileSystem.pipe(
   Effect.flatMap((fileSystem) => fileSystem.makeTempDirectory({ prefix: "fu4-online-" })),
 );
@@ -232,10 +232,10 @@ test(
   ),
 );
 
-/** @hime5 fu4.test.zizmor-online.lockfile Path of the actions lockfile that exempts covered workflows from ref and commit checks. */
+/** @hime5 fu4.test.zizmor-online.lockfile */
 const LOCKFILE = ".github/workflows/actions.lock";
 
-/** @hime5 fu4.test.zizmor-online.locked-root Creates a temporary root with an actions lockfile that covers the CI workflow. */
+/** @hime5 fu4.test.zizmor-online.locked-root */
 const lockedRoot = FileSystem.FileSystem.pipe(
   Effect.flatMap((fileSystem) =>
     tempRoot.pipe(

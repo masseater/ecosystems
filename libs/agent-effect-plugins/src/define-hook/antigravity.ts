@@ -10,7 +10,7 @@ type AnyOutput = HookOutput<HookEvent>;
 
 type Answer = (output: AnyOutput, input: AntigravityInput) => AntigravityOutput;
 
-/** @hime5 agent-effect-plugins.antigravity.events Antigravity hook events and the Claude events a hook written for Claude handles for them. */
+/** @hime5 agent-effect-plugins.antigravity.events */
 const EVENTS: Readonly<Record<string, HookEvent>> = {
   SessionStart: "SessionStart",
   PreToolUse: "PreToolUse",
@@ -19,13 +19,13 @@ const EVENTS: Readonly<Record<string, HookEvent>> = {
   Stop: "Stop",
 };
 
-/** @hime5 agent-effect-plugins.antigravity.silent Antigravity reply that changes nothing. */
+/** @hime5 agent-effect-plugins.antigravity.silent */
 const SILENT: AntigravityOutput = {};
 
-/** @hime5 agent-effect-plugins.antigravity.allow Antigravity reply that lets a tool call go ahead. */
+/** @hime5 agent-effect-plugins.antigravity.allow */
 const ALLOW: AntigravityOutput = { decision: "allow" };
 
-/** @hime5 agent-effect-plugins.antigravity.decisions Claude permission decisions mapped to Antigravity ones, with defer treated as allow. */
+/** @hime5 agent-effect-plugins.antigravity.decisions */
 const DECISIONS: Readonly<Record<string, NonNullable<AntigravityOutput["decision"]>>> = {
   allow: "allow",
   deny: "deny",
@@ -63,7 +63,7 @@ const responseOf = (input: AntigravityInput): Fields => ({
   tool_response: fieldOf("error", nonEmpty(Option.fromUndefinedOr(input.error))),
 });
 
-/** @hime5 agent-effect-plugins.antigravity.fields Event-specific Claude input fields built from an Antigravity input for each supported event. */
+/** @hime5 agent-effect-plugins.antigravity.fields */
 const FIELDS: Readonly<Partial<Record<HookEvent, (input: AntigravityInput) => Fields>>> = {
   SessionStart: (input) => ({
     source: "startup",
@@ -90,7 +90,7 @@ export const claudeInputOf = (
   ),
 });
 
-/** @hime5 agent-effect-plugins.antigravity.neutral Reply per event when a hook says nothing, allowing tool calls explicitly. */
+/** @hime5 agent-effect-plugins.antigravity.neutral */
 const NEUTRAL: Readonly<Partial<Record<HookEvent, AntigravityOutput>>> = { PreToolUse: ALLOW };
 
 export const neutralOutputOf = (event: HookEvent): AntigravityOutput => NEUTRAL[event] ?? SILENT;
@@ -151,7 +151,7 @@ const contextAnswer: Answer = (output) =>
 const blocks = (output: AnyOutput): boolean =>
   output.decision === "block" || output.continue === false;
 
-/** @hime5 agent-effect-plugins.antigravity.answers How each supported event's Claude output becomes an Antigravity reply. */
+/** @hime5 agent-effect-plugins.antigravity.answers */
 const ANSWERS: Readonly<Partial<Record<HookEvent, Answer>>> = {
   PreToolUse: (output) => Option.getOrElse(permissionOf(output), () => legacyDecisionOf(output)),
   UserPromptSubmit: (output, input) =>
@@ -178,7 +178,7 @@ export const antigravityOutputOf = (
     Option.getOrElse(() => SILENT),
   );
 
-/** @hime5 agent-effect-plugins.antigravity.blocked Antigravity reply per event when a hook blocks with a reason, such as a failure. */
+/** @hime5 agent-effect-plugins.antigravity.blocked */
 const BLOCKED: Readonly<
   Partial<Record<HookEvent, (reason: string, input: AntigravityInput) => AntigravityOutput>>
 > = {

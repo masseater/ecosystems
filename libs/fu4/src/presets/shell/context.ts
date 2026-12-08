@@ -6,7 +6,7 @@ import { ancestors } from "./node.ts";
 
 export type Context = "arithmetic" | "array" | "quiet" | "word";
 
-/** @hime5 fu4.shell-context.node-contexts Kind of place each enclosing node type sets for an expansion inside it, such as quiet in strings and assignments and word in commands. */
+/** @hime5 fu4.shell-context.node-contexts */
 const CONTEXTS: Readonly<Record<string, Context>> = {
   string: "quiet",
   heredoc_body: "quiet",

@@ -16,43 +16,43 @@ import { lintText } from "#/lint-text.test.support.ts";
 import { zizmor } from "./presets.ts";
 import type { ZizmorOptions } from "./presets.ts";
 
-/** @hime5 fu4.test.zizmor-online.tagged-commit Commit that the fake checkout repository tags as v4.2.0 and v4. */
+/** @hime5 fu4.test.zizmor-online.tagged-commit */
 export const TAGGED = "1111111111111111111111111111111111111111";
 
-/** @hime5 fu4.test.zizmor-online.branch-head-commit Commit at the head of main in the fake checkout repository. */
+/** @hime5 fu4.test.zizmor-online.branch-head-commit */
 export const BRANCH_HEAD = "2222222222222222222222222222222222222222";
 
-/** @hime5 fu4.test.zizmor-online.orphan-commit Commit no tag or branch points at, used to test impostor and stale pin checks. */
+/** @hime5 fu4.test.zizmor-online.orphan-commit */
 export const ORPHAN = "3333333333333333333333333333333333333333";
 
-/** @hime5 fu4.test.zizmor-online.other-tag-commit Commit given a newer release tag by individual tests. */
+/** @hime5 fu4.test.zizmor-online.other-tag-commit */
 export const OTHER_TAG = "4444444444444444444444444444444444444444";
 
-/** @hime5 fu4.test.zizmor-online.advisory Security advisory id the fake GitHub API returns for a vulnerable action. */
+/** @hime5 fu4.test.zizmor-online.advisory */
 export const ADVISORY = "GHSA-aaaa-bbbb-cccc";
 
-/** @hime5 fu4.test.zizmor-online.not-found-status Status the fake server answers for a request no route handles. */
+/** @hime5 fu4.test.zizmor-online.not-found-status */
 export const NOT_FOUND = 404;
 
-/** @hime5 fu4.test.zizmor-online.once Expected call count when a cached request is made only on the first lint. */
+/** @hime5 fu4.test.zizmor-online.once */
 export const ONCE = 1;
 
-/** @hime5 fu4.test.zizmor-online.never Expected call count when a warm cache avoids the request entirely. */
+/** @hime5 fu4.test.zizmor-online.never */
 export const NEVER = 0;
 
-/** @hime5 fu4.test.zizmor-online.upload-pack-route Route of the git smart HTTP request that lists the refs of actions/checkout. */
+/** @hime5 fu4.test.zizmor-online.upload-pack-route */
 export const UPLOAD_PACK = "POST github.com/actions/checkout.git/git-upload-pack";
 
-/** @hime5 fu4.test.zizmor-online.compare-main-route Route of the API request that compares main with the orphan commit. */
+/** @hime5 fu4.test.zizmor-online.compare-main-route */
 export const COMPARE_MAIN = `GET api.github.com/repos/actions/checkout/compare/refs/heads/main...${ORPHAN}`;
 
-/** @hime5 fu4.test.zizmor-online.flush-packet Git packet line that ends a ref listing. */
+/** @hime5 fu4.test.zizmor-online.flush-packet */
 const FLUSH = "0000";
 
-/** @hime5 fu4.test.zizmor-online.packet-header-width Width of the hexadecimal length prefix of a git packet line. */
+/** @hime5 fu4.test.zizmor-online.packet-header-width */
 const HEADER = 4;
 
-/** @hime5 fu4.test.zizmor-online.hex-radix Radix of the packet line length prefix. */
+/** @hime5 fu4.test.zizmor-online.hex-radix */
 const HEX = 16;
 
 export type Respond = () => Response;
@@ -95,7 +95,7 @@ export const refsBody =
   () =>
     new Response(packetsOf(refs));
 
-/** @hime5 fu4.test.zizmor-online.base-refs Tags and branch that the fake checkout repository always advertises. */
+/** @hime5 fu4.test.zizmor-online.base-refs */
 export const BASE_REFS: readonly RefLine[] = [
   [TAGGED, "refs/tags/v4.2.0"],
   [TAGGED, "refs/tags/v4"],

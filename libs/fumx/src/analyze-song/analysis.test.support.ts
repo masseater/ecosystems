@@ -4,19 +4,19 @@ import { Note as TonalNote } from "tonal";
 import type { Bar, Note, Song } from "#/song/index.ts";
 import { TICKS_PER_WHOLE } from "#/ticks.ts";
 
-/** @hime5 fumx.test.analysis.first-bar Offset from a zero-based position to the one-based bar number. */
+/** @hime5 fumx.test.analysis.first-bar */
 const FIRST = 1;
 
-/** @hime5 fumx.test.analysis.none Zero filled into note fields the analysis ignores. */
+/** @hime5 fumx.test.analysis.none */
 const NONE = 0;
 
-/** @hime5 fumx.test.analysis.full Full velocity and gate given to every fixture note. */
+/** @hime5 fumx.test.analysis.full */
 const FULL = 1;
 
-/** @hime5 fumx.test.analysis.beats Four-four meter of every fixture bar. */
+/** @hime5 fumx.test.analysis.beats */
 const BEATS = 4;
 
-/** @hime5 fumx.test.analysis.bpm Tempo of every fixture bar. */
+/** @hime5 fumx.test.analysis.bpm */
 const BPM = 120;
 
 export interface BarSpec {
@@ -117,7 +117,7 @@ export const songOf = (specs: readonly BarSpec[]): Song => {
   };
 };
 
-/** @hime5 fumx.test.analysis.two-five-one A ii-V-I progression in C major ending on a held tonic, for checking chord and key detection. */
+/** @hime5 fumx.test.analysis.two-five-one */
 export const twoFiveOne = songOf([
   { bass: "D2", keys: "F3 A3 C4" },
   { bass: "G2", keys: "F3 B3 D4" },

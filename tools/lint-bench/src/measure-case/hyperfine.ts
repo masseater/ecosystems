@@ -17,13 +17,13 @@ const Export = Schema.Struct({ results: Schema.Array(Result) });
 
 const decodeExport = Schema.decodeEffect(Schema.fromJsonString(Export));
 
-/** @hime5 lint-bench.hyperfine.millis Factor that turns hyperfine's seconds into the milliseconds the bench reports. */
+/** @hime5 lint-bench.hyperfine.millis */
 const MILLIS = 1000;
 
-/** @hime5 lint-bench.hyperfine.no-spread Standard deviation assumed when hyperfine reports none, as after a single run. */
+/** @hime5 lint-bench.hyperfine.no-spread */
 const NO_SPREAD = 0;
 
-/** @hime5 lint-bench.hyperfine.empty-timing Empty timing returned when the export holds no result for the command. */
+/** @hime5 lint-bench.hyperfine.empty-timing */
 const NONE: Timing = { mean: 0, stddev: 0, runs: 0 };
 
 export type Plan = Readonly<{ runs: number; warmup: number; prepare?: string }>;

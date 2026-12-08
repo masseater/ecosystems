@@ -12,10 +12,10 @@ export interface TraceSinkProps {
   readonly cpuMs?: number;
 }
 
-/** @hime5 workers-otel.trace-sink.default-destination Name of the Workers observability destination that traces go to when none is given. */
+/** @hime5 workers-otel.trace-sink.default-destination */
 export const DEFAULT_DESTINATION = "workers-tracing";
 
-/** @hime5 workers-otel.trace-sink.default-cpu-ms CPU time limit in milliseconds given to the sink Worker when none is set. */
+/** @hime5 workers-otel.trace-sink.default-cpu-ms */
 const DEFAULT_CPU_MS = 1000;
 
 const sinkMain = (): string =>

@@ -4,37 +4,37 @@ import type { Reader } from "#/document/index.ts";
 
 import { hasStream, streamOf, utf16le, viewOf } from "./cfb.ts";
 
-/** @hime5 injection-bisect.ppt.stream Compound file stream that holds the slides of a legacy PowerPoint file. */
+/** @hime5 injection-bisect.ppt.stream */
 const STREAM = "PowerPoint Document";
 
-/** @hime5 injection-bisect.ppt.header Byte size of a record header in a PowerPoint stream. */
+/** @hime5 injection-bisect.ppt.header */
 const HEADER = 8;
 
-/** @hime5 injection-bisect.ppt.type Offset of the record type within a record header. */
+/** @hime5 injection-bisect.ppt.type */
 const TYPE = 2;
 
-/** @hime5 injection-bisect.ppt.length Offset of the record body length within a record header. */
+/** @hime5 injection-bisect.ppt.length */
 const LENGTH = 4;
 
-/** @hime5 injection-bisect.ppt.versions Modulus that extracts the 4-bit record version from the first header field. */
+/** @hime5 injection-bisect.ppt.versions */
 const VERSIONS = 16;
 
-/** @hime5 injection-bisect.ppt.container Record version that marks a container whose children follow its header. */
+/** @hime5 injection-bisect.ppt.container */
 const CONTAINER = 15;
 
-/** @hime5 injection-bisect.ppt.none Offset where walking the records of a stream starts. */
+/** @hime5 injection-bisect.ppt.none */
 const NONE = 0;
 
-/** @hime5 injection-bisect.ppt.little-endian Byte order of numbers in PowerPoint record headers. */
+/** @hime5 injection-bisect.ppt.little-endian */
 const LITTLE_ENDIAN = true;
 
-/** @hime5 injection-bisect.ppt.latin1 Decodes slide text stored as one byte per character. */
+/** @hime5 injection-bisect.ppt.latin1 */
 const latin1 = new TextDecoder("latin1");
 
-/** @hime5 injection-bisect.ppt.atom Record types of the atoms that carry slide text. */
+/** @hime5 injection-bisect.ppt.atom */
 const ATOM = { textChars: 4000, textBytes: 4008, cString: 4026 } as const;
 
-/** @hime5 injection-bisect.ppt.decoders Text decoder for each text atom type, by how the atom stores characters. */
+/** @hime5 injection-bisect.ppt.decoders */
 const DECODERS = new Map<number, TextDecoder>([
   [ATOM.textChars, utf16le],
   [ATOM.cString, utf16le],
@@ -80,7 +80,7 @@ const textsOf = (stream: Uint8Array): readonly string[] => {
 const tidied = (text: string): string =>
   pipe(text, Str.replaceAll("\r", "\n"), Str.replaceAll("\u000B", "\n"), Str.trim);
 
-/** @hime5 injection-bisect.ppt.reader Reads a legacy binary PowerPoint file into its slide text. */
+/** @hime5 injection-bisect.ppt.reader */
 export const pptReader: Reader = {
   format: "ppt",
   extensions: [".ppt", ".pps", ".pot"],

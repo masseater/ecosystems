@@ -30,22 +30,22 @@ import { HooksFileSchema, PluginManifestSchema } from "./manifest.ts";
 import type { HookGroup, HooksFile, PluginManifest } from "./manifest.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
 
-/** @hime5 agent-effect-plugins.claude-files.default-hooks-file Hooks file location Claude Code reads without the manifest pointing to it. */
+/** @hime5 agent-effect-plugins.claude-files.default-hooks-file */
 export const DEFAULT_HOOKS_FILE = "hooks/hooks.json";
 
-/** @hime5 agent-effect-plugins.claude-files.manifest-file Path inside a plugin where Claude Code reads the plugin manifest. */
+/** @hime5 agent-effect-plugins.claude-files.manifest-file */
 const MANIFEST_FILE = ".claude-plugin/plugin.json";
 
-/** @hime5 agent-effect-plugins.claude-files.plugin-root Variable reference Claude Code expands to the installed plugin folder in hook commands. */
+/** @hime5 agent-effect-plugins.claude-files.plugin-root */
 const PLUGIN_ROOT = `\${CLAUDE_PLUGIN_ROOT}`;
 
-/** @hime5 agent-effect-plugins.claude-files.indent Spaces per nesting level in the generated Claude Code JSON files. */
+/** @hime5 agent-effect-plugins.claude-files.indent */
 const INDENT = 2;
 
-/** @hime5 agent-effect-plugins.claude-files.installer Path of the dependency install script as Claude Code hook commands reference it. */
+/** @hime5 agent-effect-plugins.claude-files.installer */
 const INSTALLER = `${PLUGIN_ROOT}/${INSTALL_DEPS_FILE}`;
 
-/** @hime5 agent-effect-plugins.claude-files.regex-special Regular expression metacharacters escaped when tool names become a matcher pattern. */
+/** @hime5 agent-effect-plugins.claude-files.regex-special */
 const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
 
 const escaped = Str.replaceAll(REGEX_SPECIAL, String.raw`\$&`);

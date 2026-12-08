@@ -21,7 +21,7 @@ const withManual = (xml: string, element: string, value: number): string => {
   return `${pipe(xml, Str.slice(FIRST, at))}<Manual Value="${String(value)}" ${pipe(xml, Str.slice(end))}`;
 };
 
-/** @hime5 fumx.test.als-mix.target-id Matches an automation target and captures its id, so an envelope can point at the volume. */
+/** @hime5 fumx.test.als-mix.target-id */
 const TARGET_ID = /<AutomationTarget Id="(?<id>\d+)">/u;
 
 const floatEvent = (point: GainPoint, event: number): string => {

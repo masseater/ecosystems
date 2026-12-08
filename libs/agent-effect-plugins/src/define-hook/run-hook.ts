@@ -48,7 +48,7 @@ const schemaOf =
       Option.map((): InputSchema => HookInputs[event]),
     );
 
-/** @hime5 agent-effect-plugins.run-hook.events Every hook event Claude Code can fire, in declaration order. */
+/** @hime5 agent-effect-plugins.run-hook.events */
 const EVENTS = Record.keys(HookInputs);
 
 const inputSchemaOf = (on: Triggers): Schema.Union<readonly InputSchema[]> => {
@@ -60,7 +60,7 @@ const writeOutput = writeHookOutput(HookOutputSchema);
 
 const answerOf = (output: HookOutput<HookEvent>): (typeof HookOutputSchema)["Type"] => output;
 
-/** @hime5 agent-effect-plugins.run-hook.silent-answer Encoded answer with nothing in it, which is not written so Claude Code sees no output. */
+/** @hime5 agent-effect-plugins.run-hook.silent-answer */
 const SILENT = "{}";
 
 const encodeAnswer = Schema.encodeEffect(Schema.fromJsonString(HookOutputSchema));
@@ -131,12 +131,12 @@ const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 
 const writeAntigravity = writeHookOutput(AntigravityOutputSchema);
 
-/** @hime5 agent-effect-plugins.run-hook.unsafe-file-characters Characters that may not appear in a state file name and are replaced. */
+/** @hime5 agent-effect-plugins.run-hook.unsafe-file-characters */
 const SAFE = /[^\w.-]/gu;
 
 const safe = Str.replaceAll(SAFE, "_");
 
-/** @hime5 agent-effect-plugins.run-hook.state-directory Cache folder where the last prompt each hook saw per Antigravity conversation is kept. */
+/** @hime5 agent-effect-plugins.run-hook.state-directory */
 const STATE_DIRECTORY = ["agent-effect-plugins", "pre-invocation"];
 
 const stateFileOf = Effect.fn("stateFileOf")(function* stateFileOf(

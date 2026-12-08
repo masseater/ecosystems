@@ -10,10 +10,10 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { isExpressionAssigned } from "./expression-text.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.scalar.zero Placeholder numeric value for an integer or float given by an expression, and the bound timeout-minutes must exceed. */
+/** @hime5 fu4.scalar.zero */
 const ZERO = 0;
 
-/** @hime5 fu4.scalar.float-tags YAML tags accepted where a float is expected, since integers and expression strings also qualify. */
+/** @hime5 fu4.scalar.float-tags */
 const FLOAT_TAGS = new Set(["!!float", "!!int", "!!str"]);
 
 const nodeShape = (node: YamlNode): string => `${node.kind} node with ${quote(node.tag)} tag`;

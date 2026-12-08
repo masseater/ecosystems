@@ -12,7 +12,7 @@ import type {
 import { anyScalar, required, sequence, string, struct } from "./decode.ts";
 import type { Decoder } from "./decode.ts";
 
-/** @hime5 fu4.pre-commit-decode.special-repos Repository names in a pre-commit config that refer to built-in hook sources instead of a remote repository. */
+/** @hime5 fu4.pre-commit-decode.special-repos */
 const SPECIAL = new Set(["local", "meta", "builtin"]);
 
 const nonEmpty =

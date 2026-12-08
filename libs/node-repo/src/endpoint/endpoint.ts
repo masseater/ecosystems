@@ -1,15 +1,15 @@
 import { Duration, Effect, Schedule, Schema } from "effect";
 
-/** @hime5 node-repo.endpoint.endpoint-file File where a running local server records its port and token for clients to find it. */
+/** @hime5 node-repo.endpoint.endpoint-file */
 export const ENDPOINT_FILE = "endpoint.json";
 
-/** @hime5 node-repo.endpoint.host Loopback address the local server binds to, keeping it off the network. */
+/** @hime5 node-repo.endpoint.host */
 export const HOST = "127.0.0.1";
 
-/** @hime5 node-repo.endpoint.token-parameter Query parameter carrying the access token on the connection URL. */
+/** @hime5 node-repo.endpoint.token-parameter */
 export const TOKEN_PARAMETER = "token";
 
-/** @hime5 node-repo.endpoint.read-interval Wait between attempts to read the endpoint file while the server is starting. */
+/** @hime5 node-repo.endpoint.read-interval */
 const READ_INTERVAL = Duration.fromInputUnsafe("1 second");
 
 export const ServerEndpoint = Schema.Struct({ port: Schema.Int, token: Schema.String }).annotate({

@@ -40,10 +40,10 @@ export interface PlaceEnv {
 
 export type JevState = Readonly<Record<string, string>>;
 
-/** @hime5 node-repo.jev-backend.default-model Model the hooks call when no model is configured. */
+/** @hime5 node-repo.jev-backend.default-model */
 const DEFAULT_OPENROUTER_MODEL = "respan/span-01-lite";
 
-/** @hime5 node-repo.jev-backend.text-state-prefix Prefix of models that take their context as text rather than as an object. */
+/** @hime5 node-repo.jev-backend.text-state-prefix */
 const TEXT_STATE_PREFIX = "respan/";
 
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));

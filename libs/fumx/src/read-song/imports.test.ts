@@ -10,7 +10,7 @@ import {
   songIn,
 } from "./read-song.test.support.ts";
 
-/** @hime5 fumx.test.imports.library-path Path of the imported library song that the entry file pulls instruments from in the import tests. */
+/** @hime5 fumx.test.imports.library-path */
 const LIBRARY = "/lib/kit.fumx";
 
 it.effect("brings in what a song imports and what that needs", () =>

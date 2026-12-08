@@ -1,6 +1,6 @@
 import { Array, Boolean, Option, String, pipe } from "effect";
 
-/** @hime5 node-repo.names.keywords Rust reserved words that a field name must be written as a raw identifier to use. */
+/** @hime5 node-repo.names.keywords */
 const KEYWORDS = new Set([
   "as",
   "async",
@@ -42,28 +42,28 @@ const KEYWORDS = new Set([
   "yield",
 ]);
 
-/** @hime5 node-repo.names.lower-to-upper Finds a lowercase letter or digit followed by a capital, where a camel-case word starts. */
+/** @hime5 node-repo.names.lower-to-upper */
 const LOWER_TO_UPPER = /(?<before>[a-z0-9])(?<after>[A-Z])/gu;
 
-/** @hime5 node-repo.names.acronym-end Finds where an acronym ends and the next capitalized word starts. */
+/** @hime5 node-repo.names.acronym-end */
 const ACRONYM_END = /(?<acronym>[A-Z]+)(?<next>[A-Z][a-z])/gu;
 
-/** @hime5 node-repo.names.separator Runs of characters other than letters and digits that split words. */
+/** @hime5 node-repo.names.separator */
 const SEPARATOR = /[^A-Za-z0-9]+/u;
 
-/** @hime5 node-repo.names.leading-digit Detects a name starting with a digit, which no Rust identifier may. */
+/** @hime5 node-repo.names.leading-digit */
 const LEADING_DIGIT = /^[0-9]/u;
 
-/** @hime5 node-repo.names.screaming Detects a name already written in uppercase with underscores. */
+/** @hime5 node-repo.names.screaming */
 const SCREAMING = /^[A-Z][A-Z0-9_]*$/u;
 
-/** @hime5 node-repo.names.inner-upper Capitals after the first letter, where serde rename rules insert separators. */
+/** @hime5 node-repo.names.inner-upper */
 const INNER_UPPER = /(?<!^)(?<upper>[A-Z])/gu;
 
-/** @hime5 node-repo.names.raw-prefix Marker that turns a Rust keyword into a raw identifier. */
+/** @hime5 node-repo.names.raw-prefix */
 const RAW_PREFIX = /^r#/u;
 
-/** @hime5 node-repo.names.trailing-underscores Underscores at the end of a name, dropped before a numeric suffix is added. */
+/** @hime5 node-repo.names.trailing-underscores */
 const TRAILING_UNDERSCORES = /_+$/u;
 
 const words = (value: string): readonly string[] =>
@@ -100,13 +100,13 @@ export const screamingSnakeCase = (value: string): string =>
 export const plainIdentifier = (identifier: string): string =>
   pipe(identifier, String.replace(RAW_PREFIX, ""));
 
-/** @hime5 node-repo.names.unrawable Rust keywords that cannot be raw identifiers and so get a suffix instead. */
+/** @hime5 node-repo.names.unrawable */
 const UNRAWABLE = new Set(["self", "super", "crate", "Self"]);
 
-/** @hime5 node-repo.names.first-suffix First number appended to a name that collides with one already taken. */
+/** @hime5 node-repo.names.first-suffix */
 const FIRST_SUFFIX = 2;
 
-/** @hime5 node-repo.names.next-step Step between successive numbers tried for a colliding name. */
+/** @hime5 node-repo.names.next-step */
 const NEXT = 1;
 
 const orFallback =
@@ -173,7 +173,7 @@ const snakeVariant =
   (variant: string): string =>
     pipe(variant, String.replaceAll(INNER_UPPER, `${separator}$<upper>`), String.toLowerCase);
 
-/** @hime5 node-repo.names.variant-rules Serde rename_all rules for enums paired with how each rewrites a variant name. */
+/** @hime5 node-repo.names.variant-rules */
 const VARIANT_RULES: readonly (readonly [string, (variant: string) => string])[] = [
   ["lowercase", String.toLowerCase],
   ["kebab-case", snakeVariant("-")],

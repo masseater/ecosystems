@@ -1,28 +1,28 @@
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
-/** @hime5 fumx.corpus.bach-commit Pinned commit of the Bach chorale collection so the style table is rebuilt from the same scores. */
+/** @hime5 fumx.corpus.bach-commit */
 const BACH_COMMIT = "a95574f9e93b4d72a96cd390a059df4f8471ddb6";
 
-/** @hime5 fumx.corpus.bach-base Raw file location of the kern scores at the pinned commit. */
+/** @hime5 fumx.corpus.bach-base */
 const BACH_BASE = `https://raw.githubusercontent.com/craigsapp/bach-370-chorales/${BACH_COMMIT}/kern`;
 
-/** @hime5 fumx.corpus.bach-numbers Highest chorale number in the collection, the end of the range fetched. */
+/** @hime5 fumx.corpus.bach-numbers */
 const BACH_NUMBERS = 371;
 
-/** @hime5 fumx.corpus.digits Width the chorale number is zero-padded to in score file names. */
+/** @hime5 fumx.corpus.digits */
 const DIGITS = 3;
 
-/** @hime5 fumx.corpus.first Number of the first chorale in the collection. */
+/** @hime5 fumx.corpus.first */
 const FIRST = 1;
 
-/** @hime5 fumx.corpus.not-found HTTP status meaning a chorale number has no score, which is skipped rather than failing. */
+/** @hime5 fumx.corpus.not-found */
 const NOT_FOUND = 404;
 
-/** @hime5 fumx.corpus.parallel Number of score downloads in flight at once. */
+/** @hime5 fumx.corpus.parallel */
 const PARALLEL = 16;
 
-/** @hime5 fumx.corpus.bach-source Browsable link to the pinned chorale collection, cited as the source of the style table. */
+/** @hime5 fumx.corpus.bach-source */
 export const BACH_SOURCE = `https://github.com/craigsapp/bach-370-chorales/tree/${BACH_COMMIT}`;
 
 export interface Score {

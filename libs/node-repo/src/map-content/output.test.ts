@@ -4,7 +4,7 @@ import { text } from "#/segment/index.ts";
 
 import { mappedOutput } from "./output.ts";
 
-/** @hime5 node-repo.test.output.request File request the mapped output cases answer, a two-line custom-format file with UTF-16 positions. */
+/** @hime5 node-repo.test.output.request */
 const request = { fileName: "a.my", content: "hello\nworld", positionEncoding: "utf-16" } as const;
 
 test("a successful result becomes mapped TypeScript code", () => {

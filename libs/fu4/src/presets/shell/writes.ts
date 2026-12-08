@@ -11,19 +11,19 @@ export interface Write {
   readonly integer: boolean;
 }
 
-/** @hime5 fu4.writes.next-offset Offset from an option to the argument it takes, and from the getopts option string to its variable. */
+/** @hime5 fu4.writes.next-offset */
 const NEXT = 1;
 
-/** @hime5 fu4.writes.identifier Pattern of a valid shell variable name. */
+/** @hime5 fu4.writes.identifier */
 const IDENTIFIER = /^[A-Za-z_]\w*$/u;
 
-/** @hime5 fu4.writes.descriptor Pattern of a redirection that stores a new file descriptor number into a variable, such as {fd}. */
+/** @hime5 fu4.writes.descriptor */
 const DESCRIPTOR = /^\{(?<name>[A-Za-z_]\w*)\}$/u;
 
-/** @hime5 fu4.writes.read-options-with-value Options of read that take an argument, which therefore is not a variable to store into. */
+/** @hime5 fu4.writes.read-options-with-value */
 const READ_OPTIONS_WITH_VALUE = new Set(["-a", "-d", "-i", "-n", "-N", "-p", "-t", "-u"]);
 
-/** @hime5 fu4.writes.mapfile-options-with-value Options of mapfile and readarray that take an argument, which therefore is not the target array. */
+/** @hime5 fu4.writes.mapfile-options-with-value */
 const MAPFILE_OPTIONS_WITH_VALUE = new Set(["-d", "-n", "-O", "-s", "-u", "-C", "-c"]);
 
 const isIdentifier = (node: SyntaxNode): boolean =>

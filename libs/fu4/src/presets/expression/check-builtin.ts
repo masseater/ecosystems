@@ -19,13 +19,13 @@ export interface Builtin {
   readonly ret: ExprType;
 }
 
-/** @hime5 fu4.check-builtin.next-step Step of one, used to skip the format string among the arguments and to walk placeholder indexes. */
+/** @hime5 fu4.check-builtin.next-step */
 const NEXT = 1;
 
-/** @hime5 fu4.check-builtin.case-pair Size of a predicate and value pair among the arguments of case(). */
+/** @hime5 fu4.check-builtin.case-pair */
 const PAIR = 2;
 
-/** @hime5 fu4.check-builtin.even-remainder Remainder that shows case() was given an even number of arguments, which leaves no default. */
+/** @hime5 fu4.check-builtin.even-remainder */
 const EVEN = 0;
 
 const checkSpecial = (scope: Scope, call: Builtin): void => {

@@ -41,7 +41,7 @@ const writeIfChanged = Effect.fn("writeIfChanged")(function* writeIfChanged(
   }
 });
 
-/** @hime5 node-repo.import-content.runtime Node services runtime that the Vite plugin hooks run their file-system effects on. */
+/** @hime5 node-repo.import-content.runtime */
 const runtime = ManagedRuntime.make(nodeServices);
 
 export const contentImport = ({ name, extension, load }: ContentImport): Plugin => {

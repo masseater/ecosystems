@@ -1,7 +1,7 @@
 import type { EffortLevel, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { Effect, Option, Schema, Stream, pipe } from "effect";
 
-/** @hime5 node-repo.agent-query.sdk-package Package specifier of the Claude Agent SDK, loaded lazily so repositories that never run agents need not install it. */
+/** @hime5 node-repo.agent-query.sdk-package */
 const SDK = "@anthropic-ai/claude-agent-sdk";
 
 /** @internal */
@@ -37,7 +37,7 @@ const reasonOf = (failure: unknown): string => {
   return String(failure);
 };
 
-/** @hime5 node-repo.agent-query.load-sdk Imports the agent SDK on demand and fails with advice to add it to the root devDependencies when it is missing. */
+/** @hime5 node-repo.agent-query.load-sdk */
 const loadSdk = Effect.tryPromise({
   try: () => import("@anthropic-ai/claude-agent-sdk"),
   catch: () =>

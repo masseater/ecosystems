@@ -16,7 +16,7 @@ interface Section {
   readonly given: WorkflowCall["inputs"];
 }
 
-/** @hime5 fu4.reusable-call.single Count of declared names at which the hint uses the singular wording. */
+/** @hime5 fu4.reusable-call.single */
 const SINGLE = 1;
 
 const note = (kind: string, names: readonly string[]): string => {
