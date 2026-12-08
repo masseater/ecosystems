@@ -5,6 +5,7 @@ import { Effect, Order, Record as Rec, Schema, Array as Arr, pipe } from "effect
 
 import { checkRepository } from "./check.ts";
 import { CONCEPT_TAG_RULE } from "./concept-tags.ts";
+import { similarShapes } from "./similar-shapes.ts";
 
 const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
@@ -82,6 +83,19 @@ export const findingsIn = (
 export const conceptTagFindingsIn = (
   files: Readonly<Record<string, string>>,
 ): ReturnType<typeof findingsWhere> => findingsWhere(files, isConceptTag);
+
+export const similarPairsIn = Effect.fn("similarPairsIn")(function* similarPairsIn(
+  files: Readonly<Record<string, string>>,
+) {
+  const fixtures = yield* FixtureFiles;
+  const root = yield* fixtureRepository(files);
+  yield* fixtures.commitAll(root);
+  const pairs = yield* similarShapes(root);
+  return pipe(
+    pairs,
+    Arr.map((pair) => `${pair.left.conceptId} ~ ${pair.right.conceptId}`),
+  );
+});
 
 export const findingsAfterEdit = Effect.fn("findingsAfterEdit")(function* findingsAfterEdit(
   files: Readonly<Record<string, string>>,

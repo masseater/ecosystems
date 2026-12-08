@@ -56,4 +56,6 @@ A concept id is lowercase kebab-case segments joined by dots, starting with the 
 - `library-value-set` and `library-shape`: the values or the shape copy a type of a dependency. Import and derive from that type.
 - `hand-written-names`: a list of names is written by hand where the names can be read from their source. Derive the list.
 
+`hime5 similar` lists pairs of types with nearly the same own properties. When the two name one concept, keep one and derive the other from it with `Pick`, `Omit` or `extends`. When they name different concepts, leave them.
+
 Do not turn a check off with a comment or a config. When a finding is wrong, fix hime5.

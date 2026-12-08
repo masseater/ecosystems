@@ -11,6 +11,8 @@ Keeps every concept of a TypeScript repository in one place.
 hime5 .
 ```
 
+`hime5 similar` lists pairs of tagged types whose own properties are nearly the same, as candidates for one concept. It never fails.
+
 ## Agent skills
 
 The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/hime5": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
