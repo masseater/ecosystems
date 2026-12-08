@@ -19,7 +19,7 @@ export { ignoredKey } from "#/keys.ts";
 export { runtime } from "#/runtime.ts";
 export { MediaStage, useJump } from "#/media-stage/index.ts";
 /** @internal */
-export { savedRange } from "#/desktop-media-notes-model-save-range.ts";
+export { savedRange } from "#/desktop-media-notes-save-range.ts";
 /** @internal */
 export { useSubmit } from "#/use-submit.ts";
 export { useFollowing } from "#/use-following.ts";

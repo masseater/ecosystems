@@ -1,10 +1,6 @@
-export { Button } from "./button.tsx";
 export { badgeOf } from "./badge.tsx";
 export type { BadgeProps, BadgeStyle } from "./badge.tsx";
-export { Heading } from "./heading.tsx";
-export { NextPageTrigger } from "./next-page-trigger.tsx";
-export { PageFooter } from "./page-footer.tsx";
-export { PageHeader } from "./page-header.tsx";
+export { Button } from "./button.tsx";
 export {
   ColumnHeadings,
   Table,

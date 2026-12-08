@@ -1,8 +1,8 @@
 use tauri::{Builder, Wry};
 
+use crate::app_window::{browser_keys_plugin, japanese_menu, log_plugin, show, state_plugin};
 use crate::record_telemetry::telemetry_plugin;
 use crate::serve_screen::served;
-use crate::ui::{browser_keys_plugin, japanese_menu, log_plugin, show, state_plugin};
 use crate::update_app::updates_plugin;
 
 pub struct Shell {
