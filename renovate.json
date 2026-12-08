@@ -20,6 +20,12 @@
       "description": "公開ライブラリの engines.node は対応する下限を範囲で書く。Renovate が現在の版に固定すると、その版でしか動かない宣言になる。更新しない。",
       "matchDepTypes": ["engines"],
       "enabled": false
+    },
+    {
+      "description": "@distilled.cloud/cloudflare 1.0.0-rc.21 以降は peer に effect ~4.1.7 を求め、effect 4.2 と合わない。workers-tracing の peer の上限 <1.0.0-rc.21 は意図したもので、広げると公開時の compat 検査の npm install が ERESOLVE で落ちる。effect 4.2 を受ける版が出るまで peer の範囲を更新しない。",
+      "matchDepTypes": ["peerDependencies"],
+      "matchPackageNames": ["@distilled.cloud/cloudflare"],
+      "enabled": false
     }
   ]
 }
