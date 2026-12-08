@@ -25,6 +25,15 @@ const isSliced =
   (directory: string): boolean =>
     Option.contains(Rec.get(kinds, directory), VERTICAL_SLICE_ARCHITECTURE);
 
+/** @hime5 msch.structure-config.root Repository root as a member directory, whose nested glob would match every file. */
+const ROOT = ".";
+
+const withNested = (directory: string): readonly string[] =>
+  pipe(
+    [directory, `${directory}/**`],
+    Arr.filter((path) => path !== `${ROOT}/**`),
+  );
+
 export const structureOf = ({
   members,
   plugins,
@@ -34,12 +43,15 @@ export const structureOf = ({
   const sliced = isSliced(kinds);
   const slices = pipe(members, Arr.filter(sliced));
   const trees = pipe(members, Arr.filter(Predicate.not(sliced)));
+  const sliceCrates = pipe(slices, Arr.flatMap(withNested));
+  const treeCrates = pipe(trees, Arr.flatMap(withNested));
   return structure({
     kinds: [
       verticalSliceArchitecture({ paths: slices }),
+      verticalSliceArchitecture({ paths: sliceCrates, language: "rust" }),
       moduleTree({ paths: trees }),
       moduleTree({ paths: plugins, dir: "" }),
-      moduleTree({ language: "rust" }),
+      moduleTree({ paths: treeCrates, language: "rust" }),
       skill(),
     ],
     ignores: pipe(ignorePatterns, Arr.filter(isIgnore)),
