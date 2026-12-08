@@ -27,18 +27,21 @@ const THIRD_DEPTH = 3;
 /** @hime5 intent-book.render-markdown.one-node */
 const ONE_NODE = 1;
 
+/** @hime5 intent-book.render-markdown.heading */
 export interface Heading {
   readonly depth: typeof SECOND_DEPTH | typeof THIRD_DEPTH;
   readonly id: string;
   readonly text: string;
 }
 
+/** @hime5 intent-book.render-markdown.rendered-markdown */
 export interface RenderedMarkdown {
   readonly tree: Root;
   readonly title: Option.Option<string>;
   readonly headings: readonly Heading[];
 }
 
+/** @hime5 intent-book.render-markdown.link-resolver */
 export type LinkResolver = (href: string) => Option.Option<string>;
 
 const taggedError = Schema.TaggedError;

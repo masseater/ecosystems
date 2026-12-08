@@ -92,6 +92,7 @@ const exceptionOf = (cause: unknown): Readonly<Record<string, string>> =>
     }),
   );
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.attributes */
 type Attributes = Readonly<Record<string, unknown>>;
 
 const attribute = <Value>(key: string, value: Option.Option<Value>): Attributes =>
@@ -127,8 +128,10 @@ const answerAttributes = (answer: typeof Answer.Type): Attributes => ({
 const isCutOff = (answer: typeof Answer.Type): boolean =>
   pipe(finishReasons(answer), Option.exists(Array.some((reason) => !COMPLETE_REASONS.has(reason))));
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.gateway-metadata */
 export type GatewayMetadata = Readonly<Record<string, string>>;
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.gateway-options */
 export interface GatewayOptions {
   readonly gateway: Readonly<{ id: string; metadata: GatewayMetadata }>;
 }

@@ -1,5 +1,6 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+/** @hime5 doc-migrate.doc-content */
 export interface DocContent {
   readonly indent: string;
   readonly description: Option.Option<string>;
@@ -8,6 +9,7 @@ export interface DocContent {
   readonly concept: Option.Option<string>;
 }
 
+/** @hime5 doc-migrate.doc-parts */
 interface DocParts {
   readonly body: readonly string[];
   readonly tags: readonly string[];

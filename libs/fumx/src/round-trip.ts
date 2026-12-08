@@ -13,16 +13,19 @@ export class InvalidOutput extends taggedError<InvalidOutput, { readonly brand: 
   { identifier: "InvalidOutput" },
 ) {}
 
+/** @hime5 fumx.round-trip.adjustments */
 export interface Adjustments {
   readonly offGrid: number;
 }
 
+/** @hime5 fumx.round-trip.converted */
 export interface Converted {
   readonly text: string;
   readonly comparison: Comparison;
   readonly adjustments: Adjustments;
 }
 
+/** @hime5 fumx.round-trip.checked */
 export interface Checked extends Written {
   readonly offGrid: number;
 }

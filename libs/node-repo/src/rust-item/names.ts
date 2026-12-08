@@ -186,6 +186,7 @@ const VARIANT_RULES: readonly (readonly [string, (variant: string) => string])[]
   ["UPPERCASE", String.toUpperCase],
 ];
 
+/** @hime5 node-repo.names.renamed */
 export type Renamed = Readonly<{ variant: string; value: string }>;
 
 export const variantRule = (variants: readonly Renamed[]): Option.Option<string> =>

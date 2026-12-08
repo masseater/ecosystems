@@ -2,6 +2,7 @@ import type { JsonObject, JsonValue } from "@bufbuild/protobuf";
 import { Array, Option, Predicate, Record, Result, identity, pipe } from "effect";
 import { Base64, Hex } from "effect/encoding";
 
+/** @hime5 workers-otel.normalize.reader */
 type Reader = (value: JsonValue) => JsonValue;
 
 const isObject = (value: JsonValue): value is JsonObject => Predicate.isObject(value);

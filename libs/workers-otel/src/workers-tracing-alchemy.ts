@@ -8,6 +8,7 @@ import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
 const laterDate = Order.max(Order.String);
 
+/** @hime5 workers-otel.workers-tracing-alchemy.tracing-options */
 export interface TracingOptions {
   readonly destinations?: readonly string[];
   readonly traceSampleRate?: number;
@@ -101,8 +102,10 @@ export const traced =
     return withTraces(options)(issued);
   };
 
+/** @hime5 workers-otel.workers-tracing-alchemy.worker-service */
 export type WorkerService = ProviderService<Worker>;
 
+/** @hime5 workers-otel.workers-tracing-alchemy.tunable */
 type Tunable = Readonly<{ news: WorkerProps; olds?: WorkerProps | undefined }>;
 
 const tracedInput =

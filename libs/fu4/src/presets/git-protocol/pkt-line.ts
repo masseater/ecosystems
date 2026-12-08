@@ -1,5 +1,6 @@
 import { Array as Arr, Match, Result, String as Str, pipe } from "effect";
 
+/** @hime5 fu4.pkt-line.packet */
 export type Packet =
   | { readonly type: "data"; readonly data: string }
   | { readonly type: "flush" }
@@ -48,6 +49,7 @@ const encodeOne: (packet: Packet) => string = Match.type<Packet>().pipe(
 export const encodePackets = (packets: readonly Packet[]): Uint8Array =>
   encoder.encode(pipe(packets, Arr.map(encodeOne), Arr.join("")));
 
+/** @hime5 fu4.pkt-line.step */
 export type Step = readonly [Packet, number];
 
 const lengthAt =

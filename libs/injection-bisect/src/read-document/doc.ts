@@ -62,6 +62,7 @@ const KEPT_CONTROLS = new Set(["\t", "\n"]);
 /** @hime5 injection-bisect.doc.windows-1252 */
 const windows1252 = new TextDecoder("windows-1252");
 
+/** @hime5 injection-bisect.doc.piece */
 interface Piece {
   readonly length: number;
   readonly fc: number;

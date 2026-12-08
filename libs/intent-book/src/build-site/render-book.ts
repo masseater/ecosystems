@@ -14,6 +14,7 @@ import { searchText } from "./search-index.ts";
 import type { SearchEntryData } from "./search-index.ts";
 import { renderShell } from "./shell.ts";
 
+/** @hime5 intent-book.render-book.built */
 export interface Built {
   readonly files: readonly SiteFile[];
   readonly entries: readonly SearchEntryData[];

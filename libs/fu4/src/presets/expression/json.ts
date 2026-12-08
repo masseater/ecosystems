@@ -2,11 +2,13 @@ import { Option, String as Str, pipe } from "effect";
 
 import { quoteChar } from "#/presets/text/index.ts";
 
+/** @hime5 fu4.json.json-error */
 export interface JsonError {
   readonly offset: number;
   readonly message: string;
 }
 
+/** @hime5 fu4.json.scanner */
 interface Scanner {
   readonly peek: () => Option.Option<string>;
   readonly skip: () => void;
@@ -14,6 +16,7 @@ interface Scanner {
   readonly size: number;
 }
 
+/** @hime5 fu4.json.step */
 type Step = Option.Option<JsonError>;
 
 /** @hime5 fu4.json.ok */
@@ -189,6 +192,7 @@ const string = (scan: Scanner): Step => {
   return done.value;
 };
 
+/** @hime5 fu4.json.value */
 type Value = (scan: Scanner) => Step;
 
 const member =

@@ -1,17 +1,22 @@
 import { Array as Arr, Option, pipe } from "effect";
 
+/** @hime5 fu4.cycle.status */
 type Status = "new" | "active" | "finished";
 
+/** @hime5 fu4.cycle.edge */
 type Edge = readonly [number, number];
 
+/** @hime5 fu4.cycle.graph */
 export type Graph = readonly (readonly number[])[];
 
+/** @hime5 fu4.cycle.cycle */
 export interface Cycle {
   readonly from: number;
   readonly members: readonly number[];
   readonly next: (node: number) => number;
 }
 
+/** @hime5 fu4.cycle.search */
 interface Search {
   readonly visit: (from: number) => Option.Option<Edge>;
   readonly edge: (from: number, to: number) => Option.Option<Edge>;

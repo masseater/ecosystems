@@ -11,7 +11,7 @@ import {
   ExportTraceServiceRequestSchema,
 } from "#/otlp-proto/index.ts";
 
-/** @internal */
+/** @hime5 workers-otel.vitest-otlp-tail-to-otlp.env @internal */
 export interface Env {
   readonly OTEL_EXPORTER_OTLP_ENDPOINT: string;
   readonly OTEL_SERVICE_NAME: string;

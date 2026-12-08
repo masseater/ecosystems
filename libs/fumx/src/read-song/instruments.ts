@@ -8,6 +8,7 @@ import { pluginUseOf } from "./plugins.ts";
 import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From } from "./problem.ts";
 
+/** @hime5 fumx.instruments.source-of */
 type SourceOf = Song["instruments"][number]["source"];
 
 /** @hime5 fumx.instruments.none */

@@ -19,6 +19,7 @@ const encodeSummary = Schema.encodeUnknownEffect(
   Schema.fromJsonString(Schema.Unknown, { space: INDENT }),
 );
 
+/** @hime5 fumx.convert-command.source */
 interface Source {
   readonly bytes: Uint8Array;
   readonly title: string;

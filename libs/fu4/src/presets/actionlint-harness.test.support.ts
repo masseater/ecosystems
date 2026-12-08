@@ -22,11 +22,13 @@ export const PORTED = pipe(
   Option.getOrElse((): readonly string[] => []),
 );
 
+/** @hime5 fu4.test.actionlint-harness.known-type */
 interface Known {
   readonly id: string;
   readonly kind: string;
 }
 
+/** @hime5 fu4.test.actionlint-harness.outcome */
 export interface Outcome {
   readonly id: string;
   readonly want: readonly string[];

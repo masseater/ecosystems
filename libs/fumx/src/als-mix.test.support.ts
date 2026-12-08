@@ -2,11 +2,13 @@ import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect
 
 import { FIRST, indexIn, timeOf } from "./als-xml.test.support.ts";
 
+/** @hime5 fumx.test.als-mix.gain-point */
 export interface GainPoint {
   readonly beat: number;
   readonly gain: number;
 }
 
+/** @hime5 fumx.test.als-mix.mix-spec */
 export interface MixSpec {
   readonly volume: number;
   readonly pan: number;
@@ -53,6 +55,7 @@ const mixed =
     return withAutomation(sent, given.automation);
   };
 
+/** @hime5 fumx.test.als-mix.mixing */
 export type Mixing = Readonly<{ xml: string; mix: Option.Option<MixSpec> }>;
 
 export const withMix = ({ xml, mix }: Mixing): string =>

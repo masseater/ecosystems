@@ -43,21 +43,25 @@ export class UnreadableCorpus extends taggedError<
   { readonly brand: unique symbol }
 >()("UnreadableCorpus", { message: Schema.String }, { identifier: "UnreadableCorpus" }) {}
 
+/** @hime5 fumx.genre-tables.table-limits */
 export interface TableLimits {
   readonly order: number;
   readonly minCount: number;
 }
 
+/** @hime5 fumx.genre-tables.genre-table */
 export interface GenreTable {
   readonly genre: string;
   readonly table: StyleTable;
 }
 
+/** @hime5 fumx.genre-tables.genre-tables */
 export interface GenreTables {
   readonly songs: number;
   readonly tables: readonly GenreTable[];
 }
 
+/** @hime5 fumx.genre-tables.cell */
 interface Cell {
   count: number;
 }
@@ -69,6 +73,7 @@ const nameOf = (genre: string): string =>
     Option.match({ onNone: () => NAME, onSome: (name) => `${NAME} ${name}` }),
   );
 
+/** @hime5 fumx.genre-tables.counter */
 interface Counter {
   readonly add: (genre: string, tokens: readonly string[]) => void;
   readonly tableOf: (genre: string) => GenreTable;

@@ -61,6 +61,7 @@ const agentConfig = (): Y8Config => ({
   rules: { "agnix/REF-002": "off", "agnix/AS-013": "off" },
 });
 
+/** @hime5 mdlct.mdlct-preset.mdlct-options */
 export interface MdlctOptions {
   readonly agents?: AgentsMdOptions;
   readonly skills?: SkillMdOptions;

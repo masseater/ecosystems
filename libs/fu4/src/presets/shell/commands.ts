@@ -16,6 +16,7 @@ const QUOTES = 2;
 /** @hime5 fu4.shell-commands.comparisons */
 const COMPARISONS = new Set(["test", "expr"]);
 
+/** @hime5 fu4.shell-commands.command */
 interface Command {
   readonly node: SyntaxNode;
   readonly name: Option.Option<SyntaxNode>;

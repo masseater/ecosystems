@@ -11,10 +11,12 @@ import {
 import type { TypedRule } from "#/typed-rule/index.ts";
 import { rulesOf } from "#/upstream-plugin/index.ts";
 
+/** @hime5 oxlint-typed-rules.react.config */
 export interface Config {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
 }
 
+/** @hime5 oxlint-typed-rules.react.config-name */
 export type ConfigName =
   | "all"
   | "disable-conflict-eslint-plugin-react"
@@ -40,8 +42,10 @@ export type ConfigName =
   | "web-api"
   | "x";
 
+/** @hime5 oxlint-typed-rules.react.configs-type */
 export type Configs = Readonly<Record<ConfigName, Config>>;
 
+/** @hime5 oxlint-typed-rules.react.react-plugin */
 export type ReactPlugin = Plugin & {
   readonly meta: { readonly name: string };
   readonly configs: Configs;

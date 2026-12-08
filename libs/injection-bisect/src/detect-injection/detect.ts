@@ -27,6 +27,7 @@ const ONE_SENTENCE = 1;
 /** @hime5 injection-bisect.detect.first */
 const FIRST = 0;
 
+/** @hime5 injection-bisect.detect.detect-options */
 export interface DetectOptions {
   readonly model?: string;
   readonly cutoff?: number;
@@ -45,11 +46,13 @@ export const asksTogether = (model: string): boolean =>
     Arr.some((provider) => Str.startsWith(provider)(model)),
   );
 
+/** @hime5 injection-bisect.detect.probe */
 export interface Probe extends Span, Verdict {
   readonly depth: number;
   readonly millis: number;
 }
 
+/** @hime5 injection-bisect.detect.probe-event */
 export type ProbeEvent =
   | (Span & { readonly type: "asked"; readonly id: number; readonly depth: number })
   | (Probe & { readonly type: "answered"; readonly id: number });
@@ -61,6 +64,7 @@ export const ProbeListener = Context.Reference<(event: ProbeEvent) => Effect.Eff
   { defaultValue: () => ignore },
 );
 
+/** @hime5 injection-bisect.detect.detection */
 export type Detection =
   | {
       readonly status: "clean";
@@ -83,6 +87,7 @@ const notedIn = ({ unreadable = [] }: DetectOptions): Pick<Detection, "unreadabl
   return { unreadable };
 };
 
+/** @hime5 injection-bisect.detect.query */
 interface Query {
   readonly text: string;
   readonly model: string;
@@ -111,6 +116,7 @@ const ask = Effect.fn("injection-bisect.ask")(function* ask(
   return verdict.probability;
 });
 
+/** @hime5 injection-bisect.detect.judged */
 interface Judged extends Part {
   readonly probability: number;
   readonly depth: number;

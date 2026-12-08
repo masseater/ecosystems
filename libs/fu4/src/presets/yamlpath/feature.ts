@@ -22,6 +22,7 @@ const indentStart = (before: string, lineStart: number, fallback: number): numbe
   return fallback;
 };
 
+/** @hime5 fu4.yamlpath-feature.span */
 export interface Span {
   readonly start: Point;
   readonly end: Point;

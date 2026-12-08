@@ -5,6 +5,7 @@ import { Option, pipe } from "effect";
 import { flattenConfig } from "#/check-songs/index.ts";
 import type { FumxConfig, LintConfig } from "#/check-songs/index.ts";
 
+/** @hime5 fumx.section.pathspec-input */
 export type PathspecInput = PathspecRequest<LintConfig>;
 
 const fumxSection = sectionOf<FumxConfig>({ name: "fumx", fallback: {} });

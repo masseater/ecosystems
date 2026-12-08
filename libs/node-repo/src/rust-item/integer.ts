@@ -30,6 +30,7 @@ type Payload = typeof BoundsPayload.Type;
 
 const decodePayload = Schema.decodeUnknownOption(BoundsPayload);
 
+/** @hime5 node-repo.integer.bounds */
 type Bounds = Readonly<{ int: boolean; min: number; max: number }>;
 
 const filters = (

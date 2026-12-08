@@ -77,6 +77,7 @@ export const hertzOf = (text: string): number => {
   return amountBefore("Hz")(text);
 };
 
+/** @hime5 fumx.units.ratio-type */
 export interface Ratio {
   readonly left: number;
   readonly right: number;
@@ -91,6 +92,7 @@ export const ratioOf = (text: string): Option.Option<Ratio> =>
     Option.map(({ left, right }) => ({ left: Number(left), right: Number(right) })),
   );
 
+/** @hime5 fumx.units.pitch-type */
 export interface Pitch {
   readonly midi: number;
   readonly cents: number;

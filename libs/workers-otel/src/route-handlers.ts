@@ -1,7 +1,10 @@
+/** @hime5 workers-otel.route-handlers.handle */
 export type Handle = (request: Request) => Promise<Response>;
 
+/** @hime5 workers-otel.route-handlers.route-handler */
 export type RouteHandler = (context: Readonly<{ request: Request }>) => Promise<Response>;
 
+/** @hime5 workers-otel.route-handlers.route-handlers */
 export interface RouteHandlers {
   readonly GET: RouteHandler;
   readonly POST: RouteHandler;

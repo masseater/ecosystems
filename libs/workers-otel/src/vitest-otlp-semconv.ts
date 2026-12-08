@@ -56,6 +56,7 @@ const GRPC_LISTENER = /OTLP gRPC listener started on (?<address>[\d.]+:\d+)/v;
 /** @hime5 workers-otel.vitest-otlp-semconv.admin */
 const ADMIN = /POST to (?<admin>http:\/\/[\d.]+:\d+)\/stop/v;
 
+/** @hime5 workers-otel.vitest-otlp-semconv.weaver */
 interface Weaver {
   readonly grpc: string;
   readonly admin: string;
@@ -221,6 +222,7 @@ const judge =
 /** @hime5 workers-otel.vitest-otlp-semconv.runtime */
 const runtime = ManagedRuntime.make(Layer.mergeAll(nodeServices, FetchHttpClient.layer));
 
+/** @hime5 workers-otel.vitest-otlp-semconv.teardown */
 type Teardown = () => Promise<void>;
 
 const noTeardown: Teardown = () => runtime.runPromise(Effect.void);

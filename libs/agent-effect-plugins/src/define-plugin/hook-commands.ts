@@ -24,6 +24,7 @@ const HOOKS_DIR = "hooks/";
 /** @hime5 agent-effect-plugins.hook-commands.hooks-dir-length */
 const HOOKS_DIR_LENGTH = Str.length(HOOKS_DIR);
 
+/** @hime5 agent-effect-plugins.hook-commands.event-trigger */
 export type EventTrigger = readonly [HookEvent, TriggerData];
 
 export const rootOf = (entry: string): string => new URL(".", entry).href;
@@ -80,6 +81,7 @@ export const installTimeoutOf = (
 
 const bundled = (hook: HookData): boolean => Option.isSome(Option.fromUndefinedOr(hook.command));
 
+/** @hime5 agent-effect-plugins.hook-commands.launch */
 export interface Launch {
   readonly file: string;
   readonly args: readonly string[];

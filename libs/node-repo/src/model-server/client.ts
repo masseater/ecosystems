@@ -23,6 +23,7 @@ const PROBE_TIMEOUT = Duration.seconds(PROBE_TIMEOUT_SECONDS);
 /** @internal */
 export type ModelClient = RpcClient.FromGroup<typeof ModelRpcs, RpcClientError.RpcClientError>;
 
+/** @hime5 node-repo.model-server-client.retrying */
 interface Retrying {
   readonly retryTransientErrors: boolean;
   readonly retryPolicy: Schedule.Schedule<number>;

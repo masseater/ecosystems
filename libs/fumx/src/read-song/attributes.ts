@@ -26,6 +26,7 @@ import { argumentsOf } from "./plugins.ts";
 import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 
+/** @hime5 fumx.attributes.attributes */
 export type Attributes = readonly Attribute[];
 
 /** @hime5 fumx.attributes.full */

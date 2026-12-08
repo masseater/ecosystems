@@ -25,6 +25,7 @@ const tracing = OtlpTracer.layerFromConfig({
 /** @hime5 oxlint-typed-rules.program.runtime */
 const runtime = ManagedRuntime.make(tracing);
 
+/** @hime5 oxlint-typed-rules.program.overlay */
 export interface Overlay {
   readonly fileName: string;
   readonly text: string;

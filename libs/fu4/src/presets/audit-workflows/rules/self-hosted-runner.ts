@@ -37,6 +37,7 @@ const base = (
     atPath(jobLocation(job), primary, withKeys("runs-on"), annotated(annotation)),
   );
 
+/** @hime5 fu4.self-hosted-runner.located */
 interface Located {
   readonly fromMatrix: boolean;
   readonly location: SymbolicLocation;

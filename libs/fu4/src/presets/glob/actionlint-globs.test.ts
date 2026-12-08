@@ -33,6 +33,7 @@ type Glob = typeof GlobSchema.Type;
 
 const Recorded = GlobSchema.pipe(Schema.Array, Schema.fromJsonString);
 
+/** @hime5 fu4.test.actionlint-globs.outcome */
 interface Outcome {
   readonly id: string;
   readonly want: readonly string[];

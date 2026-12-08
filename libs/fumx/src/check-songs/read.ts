@@ -8,13 +8,16 @@ import type { SongSource } from "#/read-song/index.ts";
 /** @hime5 fumx.read.separator */
 const SEPARATOR = "/";
 
+/** @hime5 fumx.read.song-file */
 export interface SongFile {
   readonly file: string;
   readonly source: SongSource;
 }
 
+/** @hime5 fumx.read.read */
 export type Read = (path: string) => Effect.Effect<string, LintError | NotUtf8Error>;
 
+/** @hime5 fumx.read.read-input */
 export interface ReadInput {
   readonly root: string;
   readonly file: string;

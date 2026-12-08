@@ -2,6 +2,7 @@ import { Option, Predicate, pipe } from "effect";
 
 import type { RuleOptions } from "#/check-songs/index.ts";
 
+/** @hime5 fumx.options.number-option */
 export interface NumberOption {
   readonly key: string;
   readonly fallback: number;

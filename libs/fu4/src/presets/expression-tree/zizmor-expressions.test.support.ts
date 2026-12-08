@@ -38,6 +38,7 @@ const FUNCTIONS: readonly FunctionName[] = [
 /** @hime5 fu4.test.zizmor-expressions.binary-operators */
 const OPS: readonly BinaryOp[] = ["and", "or", "eq", "neq", "gt", "ge", "lt", "le"];
 
+/** @hime5 fu4.test.zizmor-expressions.recorded-evaluation */
 export type RecordedEvaluation =
   | { readonly type: "string"; readonly value: string }
   | { readonly type: "number"; readonly value: number }
@@ -50,6 +51,7 @@ export type RecordedEvaluation =
       readonly entries: readonly (readonly [string, RecordedEvaluation])[];
     };
 
+/** @hime5 fu4.test.zizmor-expressions.lazy-evaluation */
 type LazyEvaluation = () => Schema.Codec<RecordedEvaluation>;
 
 const itemsMember = (lazy: LazyEvaluation): Schema.Codec<RecordedEvaluation> =>
@@ -80,6 +82,7 @@ const LiteralSchema: Schema.Codec<Literal> = Schema.Union([
 
 const OriginSchema = Schema.Struct({ start: Schema.Int, end: Schema.Int, raw: Schema.String });
 
+/** @hime5 fu4.test.zizmor-expressions.lazy-expr */
 type LazyExpr = () => Schema.Codec<Expr>;
 
 const spannedOf = (lazy: LazyExpr): Schema.Codec<Spanned> =>
@@ -179,6 +182,7 @@ export const Recorded = Schema.fromJsonString(
   }),
 );
 
+/** @hime5 fu4.test.zizmor-expressions.outcome */
 export interface Outcome {
   readonly id: string;
   readonly want: unknown;

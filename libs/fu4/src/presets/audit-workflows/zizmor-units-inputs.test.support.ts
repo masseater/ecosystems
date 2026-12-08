@@ -9,6 +9,7 @@ import { defineRule } from "#/rule/index.ts";
 import { inputOf } from "./input.ts";
 import type { Outcome } from "./zizmor-units.test.support.ts";
 
+/** @hime5 fu4.test.zizmor-units-inputs.checked */
 export type Checked = Effect.Effect<Outcome, Fu4Error>;
 
 /** @hime5 fu4.test.zizmor-units-inputs.captured */
@@ -31,6 +32,7 @@ const CONFIG: Fu4Config = {
   rules: { "capture/capture": "error" },
 };
 
+/** @hime5 fu4.test.zizmor-units-inputs.lintable */
 export interface Lintable {
   readonly root: string;
   readonly path: string;

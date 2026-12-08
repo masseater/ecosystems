@@ -6,6 +6,7 @@ import type { TrackSource, VoiceLine } from "#generated/langium/ast.ts";
 import type { LineKind } from "./items.ts";
 import type { From } from "./problem.ts";
 
+/** @hime5 fumx.voices.voice */
 export interface Voice {
   readonly track: string;
   readonly kind: LineKind;

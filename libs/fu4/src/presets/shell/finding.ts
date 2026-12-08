@@ -14,6 +14,7 @@ const FIRST = 1;
 /** @hime5 fu4.shell-finding.zero */
 const NONE = 0;
 
+/** @hime5 fu4.shell-finding.finding */
 export interface Finding {
   readonly code: CodeName;
   readonly line: number;
@@ -21,6 +22,7 @@ export interface Finding {
   readonly subject: string;
 }
 
+/** @hime5 fu4.shell-finding.state */
 export interface State {
   readonly source: string;
   readonly cleanReads: ReadonlySet<number>;
@@ -44,6 +46,7 @@ const widthOf = (text: string): number => {
   return column;
 };
 
+/** @hime5 fu4.shell-finding.at */
 export interface At {
   readonly state: State;
   readonly code: CodeName;

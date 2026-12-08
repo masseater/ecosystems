@@ -17,6 +17,7 @@ const LOCAL_KEYWORDS = new Set(["local", "declare", "typeset"]);
 /** @hime5 fu4.shell-assign.flag-prefix-length */
 const FLAG = 1;
 
+/** @hime5 fu4.shell-assign.assignment */
 interface Assignment {
   readonly node: SyntaxNode;
   readonly integer: boolean;
@@ -78,6 +79,7 @@ const declaredName = (child: SyntaxNode): Option.Option<string> => {
   return assignmentNameOf(child);
 };
 
+/** @hime5 fu4.shell-assign.declaration */
 interface Declaration {
   readonly integer: boolean;
   readonly local: boolean;
@@ -119,6 +121,7 @@ const declaredStatus = (
   return Option.none();
 };
 
+/** @hime5 fu4.shell-assign.step */
 type Step = (flow: Option.Option<Scope>) => Option.Option<Scope>;
 
 const declareChild = (analysis: Analysis, declaration: Declaration, child: SyntaxNode): Step => {

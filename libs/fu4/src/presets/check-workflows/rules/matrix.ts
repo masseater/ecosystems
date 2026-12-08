@@ -14,6 +14,7 @@ import type {
 } from "#/presets/workflow/index.ts";
 import { describePosition } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.matrix.rows */
 type Rows = Readonly<Record<string, readonly RawValue[]>>;
 
 /** @hime5 fu4.matrix.no-combinations */

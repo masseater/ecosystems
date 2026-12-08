@@ -11,6 +11,7 @@ import remotion from "./remotion.ts";
 import tanstackQuery from "./tanstack-query.ts";
 import tanstackRouter from "./tanstack-router.ts";
 
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.configs */
 type Configs = Readonly<Record<string, Config>>;
 
 const configuredRules = (configs: Configs, name: string): readonly string[] =>

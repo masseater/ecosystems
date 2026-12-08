@@ -25,6 +25,7 @@ import { parsePattern, patternKey } from "./uses.ts";
 
 export type ParsedConfig<Value> = Result.Result<Value, string>;
 
+/** @hime5 fu4.config-decode.mapping */
 type Mapping = Readonly<Record<string, unknown>>;
 
 /** @hime5 fu4.config-decode.default-cooldown */

@@ -45,6 +45,7 @@ const LIMITS: HabitLimits = { songs: 2, share: 0.3, baseline: 0.1, seen: 5 };
 const songOf = (name: string, chords: readonly string[]): Effect.Effect<StyleSong> =>
   styleSongFromText({ name, text: songText(chordBars(chords)) }).pipe(Effect.orDie);
 
+/** @hime5 fumx.test.habits.summary */
 interface Summary {
   readonly context: string;
   readonly next: string;

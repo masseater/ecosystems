@@ -6,10 +6,12 @@ import type { Fu4Config } from "#/config/index.ts";
 
 import { actionlint } from "./presets.ts";
 
+/** @hime5 fu4.test.actionlint-projects.path-rule */
 interface PathRule {
   readonly ignore?: readonly string[];
 }
 
+/** @hime5 fu4.test.actionlint-projects.project-config */
 export interface ProjectConfig {
   readonly config: Fu4Config;
   readonly ignored: (file: string, message: string) => boolean;

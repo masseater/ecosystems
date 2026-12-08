@@ -10,6 +10,7 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { checkInputs } from "./action-inputs.ts";
 import { checkMetadata } from "./action-metadata.ts";
 
+/** @hime5 fu4.action-local.local-action-env */
 export interface LocalActionEnv {
   readonly fail: Fail;
   readonly project: Project;

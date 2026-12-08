@@ -35,6 +35,7 @@ export type LogicalOp = (typeof LOGICAL_OPS)[number];
 
 export type TokenKind = (typeof TOKEN)[keyof typeof TOKEN];
 
+/** @hime5 fu4.expression-ast.token-type */
 export interface Token {
   readonly kind: TokenKind;
   readonly value: string;
@@ -42,12 +43,14 @@ export interface Token {
   readonly column: number;
 }
 
+/** @hime5 fu4.expression-ast.expr-error */
 export interface ExprError {
   readonly message: string;
   readonly line: number;
   readonly column: number;
 }
 
+/** @hime5 fu4.expression-ast.expr */
 export type Expr =
   | { readonly type: "variable"; readonly name: string; readonly token: Token }
   | { readonly type: "null"; readonly token: Token }

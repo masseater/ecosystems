@@ -31,6 +31,7 @@ const countOf =
       Arr.filter((character) => character === mark),
     ).length;
 
+/** @hime5 fumx.pitch.pitch-parts */
 interface PitchParts {
   readonly letter: string;
   readonly accidental: string;

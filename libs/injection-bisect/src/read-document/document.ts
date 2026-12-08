@@ -21,11 +21,13 @@ import { DEFAULT_READERS } from "./readers.ts";
 /** @hime5 injection-bisect.document.not-found */
 const NOT_FOUND = -1;
 
+/** @hime5 injection-bisect.document.formats */
 export interface Formats {
   readonly parsers?: readonly Parser[];
   readonly readers?: readonly Reader[];
 }
 
+/** @hime5 injection-bisect.document.read-input */
 export interface ReadInput extends Formats {
   readonly bytes: Uint8Array;
   readonly format?: string;

@@ -8,6 +8,7 @@ const MAIN = "refs/heads/main";
 /** @hime5 ecosystems.test.durations.started-at */
 const STARTED_AT = Date.parse("2026-11-27T08:44:43Z");
 
+/** @hime5 ecosystems.test.durations.listed */
 interface Listed {
   readonly key: string;
   readonly ref: string;

@@ -8,6 +8,7 @@ import { reporterOf } from "#/presets/voices.ts";
 
 import { occasionsOf } from "./occasions.ts";
 
+/** @hime5 fumx.habit-rule.wording */
 type Wording = Readonly<{
   description: (name: string) => string;
   reportsWhen: boolean;
@@ -42,6 +43,7 @@ const detailOf = (habit: HabitRule): string =>
     }),
   );
 
+/** @hime5 fumx.habit-rule.habit-rule-input */
 export type HabitRuleInput = Readonly<{ rules: StyleRules; kind: HabitKind }>;
 
 export const habitRuleOf = ({ rules, kind }: HabitRuleInput): Rule => {

@@ -9,11 +9,13 @@ import { matrixType } from "./matrix-type.ts";
 import { needsType } from "./outputs.ts";
 import type { JobInfo } from "./outputs.ts";
 
+/** @hime5 fu4.job-vars.scope */
 export interface Scope {
   readonly env: ExprEnv;
   readonly project: Project;
 }
 
+/** @hime5 fu4.job-vars.job-vars */
 export type JobVars = Pick<Vars, "matrix" | "needs" | "steps">;
 
 export const jobVars =

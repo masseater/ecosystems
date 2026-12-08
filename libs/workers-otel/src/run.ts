@@ -6,6 +6,7 @@ export type Run<Services> = <Success, Failure>(
   effect: Effect.Effect<Success, Failure, Services>,
 ) => Promise<Success>;
 
+/** @hime5 workers-otel.run.runner */
 export type Runner = <Services, LayerError>(
   services: Layer.Layer<Services, LayerError>,
 ) => Run<Services>;

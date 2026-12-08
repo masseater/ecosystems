@@ -4,6 +4,7 @@ import type { Expr } from "#/presets/expression/ast.ts";
 import { ANY, BOOL, STRING, arrayOf, describe } from "#/presets/expression/types.ts";
 import type { ExprType } from "#/presets/expression/types.ts";
 
+/** @hime5 fu4.expression-functions.signature */
 export interface Signature {
   readonly name: string;
   readonly ret: ExprType;
@@ -12,6 +13,7 @@ export interface Signature {
   readonly constant: boolean;
 }
 
+/** @hime5 fu4.expression-functions.shape */
 interface Shape {
   readonly variadic?: boolean;
   readonly constant?: boolean;

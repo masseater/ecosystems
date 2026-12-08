@@ -5,6 +5,7 @@ import { plainIdentifier, serdeCamelField } from "#/rust-item/index.ts";
 import type { Field, Ty } from "#/rust-item/index.ts";
 import { attribute, docLines, escape, when } from "#/rust-text.ts";
 
+/** @hime5 node-repo.render-fields.field-style */
 export interface FieldStyle {
   readonly specta: (ty: Ty) => Ty;
   readonly visibility: string;

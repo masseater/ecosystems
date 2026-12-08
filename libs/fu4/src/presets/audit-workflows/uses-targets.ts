@@ -11,8 +11,10 @@ import { targetRef, targetText, usesRef } from "./uses.ts";
 import type { RepoRef } from "./uses.ts";
 import { jobLocation, jobLocationWithGrip } from "./workflow.ts";
 
+/** @hime5 fu4.uses-targets.target-kind */
 export type TargetKind = "step" | "reusable" | "repo";
 
+/** @hime5 fu4.uses-targets.uses-target */
 export interface UsesTarget {
   readonly kind: TargetKind;
   readonly input: AuditInput;
@@ -24,10 +26,13 @@ export interface UsesTarget {
   readonly at: (annotation: string) => SymbolicLocation;
 }
 
+/** @hime5 fu4.uses-targets.uses */
 type Uses = ReusableJob["model"]["uses"];
 
+/** @hime5 fu4.uses-targets.check */
 export type Check = (target: UsesTarget, context: AuditContext) => Produced;
 
+/** @hime5 fu4.uses-targets.written */
 interface Written {
   readonly key: string;
   readonly text: string;
@@ -35,6 +40,7 @@ interface Written {
   readonly repo: string;
 }
 
+/** @hime5 fu4.uses-targets.place */
 interface Place {
   readonly kind: TargetKind;
   readonly input: AuditInput;

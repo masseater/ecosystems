@@ -5,6 +5,7 @@ import type { DependabotInput } from "#/presets/audit-workflows/input-model.ts";
 
 import { annotated, rootLocation, withKeys } from "./location.ts";
 
+/** @hime5 fu4.dependabot.update-view */
 export interface UpdateView {
   readonly index: number;
   readonly input: DependabotInput;

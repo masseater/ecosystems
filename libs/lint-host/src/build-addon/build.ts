@@ -22,6 +22,7 @@ const LIBRARY: Readonly<Record<string, (name: string) => string>> = {
 /** @hime5 lint-host.build.success */
 const SUCCESS = 0;
 
+/** @hime5 lint-host.build.profile */
 interface Profile {
   readonly cargoArgs: readonly string[];
   readonly targetDir: string;
@@ -41,6 +42,7 @@ const RELEASE: Profile = {
 /** @hime5 lint-host.build.profiles */
 const PROFILES = { dev: DEV, release: RELEASE } as const;
 
+/** @hime5 lint-host.build.addon-build */
 export interface AddonBuild {
   readonly crate: string;
   readonly binary: string;

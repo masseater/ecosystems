@@ -32,16 +32,19 @@ const HEADER_LINES = pipe(
   Arr.length,
 );
 
+/** @hime5 fumx.test.rule-cases.rule-case */
 export interface RuleCase {
   readonly name: string;
   readonly song: string;
   readonly options?: RuleOptions;
 }
 
+/** @hime5 fumx.test.rule-cases.invalid-case */
 export interface InvalidCase extends RuleCase {
   readonly errors: readonly string[];
 }
 
+/** @hime5 fumx.test.rule-cases.rule-cases */
 export interface RuleCases {
   readonly plugin: Plugin;
   readonly rule: string;

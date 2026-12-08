@@ -7,6 +7,7 @@ const SAMPLED = "01";
 /** @hime5 lint-host.trace.not-sampled */
 const NOT_SAMPLED = "00";
 
+/** @hime5 lint-host.trace.positioned */
 export interface Positioned {
   readonly path: string;
   readonly line: number;

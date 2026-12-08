@@ -11,12 +11,14 @@ import { FUNCTIONS, describeSignature, signaturesOf } from "./functions.ts";
 import type { Signature } from "./functions.ts";
 import type { Scope } from "./scope.ts";
 
+/** @hime5 fu4.check-call.call */
 export interface Call {
   readonly expr: Expr;
   readonly callee: string;
   readonly args: readonly Expr[];
 }
 
+/** @hime5 fu4.check-call.failure */
 interface Failure {
   readonly at: Expr;
   readonly message: string;

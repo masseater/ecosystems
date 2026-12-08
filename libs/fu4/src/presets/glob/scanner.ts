@@ -2,11 +2,13 @@ import { Option } from "effect";
 
 import { codePoints, quote, quoteChar } from "#/presets/text/index.ts";
 
+/** @hime5 fu4.glob-scanner.invalid-glob */
 export interface InvalidGlob {
   readonly message: string;
   readonly column: number;
 }
 
+/** @hime5 fu4.glob-scanner.glob */
 export interface Glob {
   readonly isRef: boolean;
   readonly peek: () => Option.Option<string>;
@@ -47,12 +49,14 @@ export const describeChar = (char: Option.Option<string>): string =>
     quoteChar,
   );
 
+/** @hime5 fu4.glob-scanner.place */
 interface Place {
   readonly at: number;
   readonly line: number;
   readonly column: number;
 }
 
+/** @hime5 fu4.glob-scanner.glob-input */
 export interface GlobInput {
   readonly pattern: string;
   readonly isRef: boolean;

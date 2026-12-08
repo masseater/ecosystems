@@ -70,6 +70,7 @@ export const symbolOf = (symbol: string): string =>
     Option.match({ onNone: () => symbol, onSome: spelled }),
   );
 
+/** @hime5 fumx.chordonomicon.reading */
 interface Reading {
   readonly root: Option.Option<number>;
   readonly chord: Option.Option<ReadChord>;
@@ -91,11 +92,13 @@ const readings = new Map<string, Option.Option<Reading>>();
 const read = (symbol: string): Option.Option<Reading> =>
   readings.getOrInsertComputed(symbol, readOnce);
 
+/** @hime5 fumx.chordonomicon.major-key */
 interface MajorKey {
   readonly pitchClass: number;
   readonly mode: "major";
 }
 
+/** @hime5 fumx.chordonomicon.fit */
 interface Fit {
   readonly key: MajorKey;
   readonly tokens: readonly string[];
