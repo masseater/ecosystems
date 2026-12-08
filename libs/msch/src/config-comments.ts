@@ -118,12 +118,12 @@ const yamlEntries =
           onNone: () => [],
           onSome: (name) => {
             const keyPath = [...path, name];
-            const end = Option.orElse(rangeAt(value, VALUE_END), () => rangeAt(key, KEY_END));
             return [
-              ...Option.match(end, {
-                onNone: () => [],
-                onSome: (at) => [{ path: keyPath, end: at }],
-              }),
+              ...pipe(
+                [rangeAt(key, KEY_END), rangeAt(value, VALUE_END)],
+                Arr.getSomes,
+                Arr.map((at) => ({ path: keyPath, end: at })),
+              ),
               ...yamlEntries(keyPath)(value),
             ];
           },

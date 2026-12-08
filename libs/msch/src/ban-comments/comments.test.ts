@@ -254,7 +254,7 @@ const PLACED_FILES: Readonly<Record<string, string>> = {
     'declare module "kit" {\n  /** @hime5 kit.shape */\n  interface Shape {\n    readonly size: number;\n  }\n}\n',
   "scripts/run.sh": "echo start\n#!/bin/sh\n",
   "pnpm-workspace.yaml":
-    "overrides:\n  a: 1.0.0 # exit: upstream fixes it\ncatalog:\n  b: 1.0.0 # exit: misplaced\n# exit: alone\n",
+    "overrides:\n  a: 1.0.0 # exit: upstream fixes it\ncatalog:\n  b: 1.0.0 # exit: misplaced\n# exit: alone\npackageExtensions:\n  c@^1.0.0: # exit: upstream fixes it\n    dependencies:\n      d: 1.0.0\n",
   "Cargo.toml":
     '[patch.crates-io]\nfoo = { git = "x" } # exit: upstream fixes it\n[dependencies]\nbar = "1" # exit: misplaced\n',
 };
