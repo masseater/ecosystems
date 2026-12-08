@@ -231,11 +231,11 @@ const encodeHooks = Schema.encodeEffect(
 
 const manifestOf = (
   plugin: PluginData,
-  { name, description }: PackageFields,
+  { name, description, version }: PackageFields,
 ): AntigravityManifest => {
   const { author, homepage, repository, license, keywords } = plugin.manifest ?? {};
   const optional = pipe(
-    { description, author, homepage, repository, license, keywords },
+    { description, version, author, homepage, repository, license, keywords },
     Record.filter(Predicate.isNotUndefined),
   );
   return { $schema: MANIFEST_SCHEMA_URL, name, ...optional };

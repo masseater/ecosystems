@@ -116,6 +116,18 @@ const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheMani
   ).toStrictEqual([".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json"]);
 });
 
+/** @hime5 agent-effect-plugins.test.plugin.writes-the-version-it-is-given Checks that a version among the package fields reaches both manifests. */
+const writesTheVersionItIsGiven = Effect.gen(function* writesTheVersionItIsGiven() {
+  const files = yield* pluginFiles(definePlugin({ entry: `${ROOT}plugin.ts` }), {
+    name: "guard",
+    version: "1.2.0",
+  });
+  const [claude, antigravity] = yield* contentsOf(files);
+
+  expect(claude).toStrictEqual({ name: "guard", version: "1.2.0" });
+  expect(antigravity).toMatchObject({ name: "guard", version: "1.2.0" });
+});
+
 /** @hime5 agent-effect-plugins.test.plugin.refuses-a-hook-outside-the-plugin Checks that a hook whose entry lies outside the plugin directory fails generation. */
 const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() {
   const plugin = definePlugin({ entry: "file:///repo/plugins/other/plugin.ts", hooks: [guard] });
@@ -250,4 +262,6 @@ describe("pluginFiles", () => {
   );
 
   it.effect("refuses a hook outside the plugin", () => refusesAHookOutsideThePlugin);
+
+  it.effect("writes the version it is given into both manifests", () => writesTheVersionItIsGiven);
 });
