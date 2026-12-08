@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/react-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "masseater's shared React UI: buttons, badges, headings, tables, the theme and its stylesheets, a horizontally scrolling chip row, and the Vite settings of screenshot tests.",
   "keywords": [
     "react",
