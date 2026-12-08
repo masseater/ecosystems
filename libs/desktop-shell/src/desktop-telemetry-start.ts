@@ -1,7 +1,7 @@
 import { startBrowserSdk } from "@opentelemetry/browser-sdk";
 
-import { instrumentations } from "#/desktop-telemetry-config-instrumentations.ts";
-import { logProcessors, spanProcessors } from "#/desktop-telemetry-config-processors.ts";
+import { instrumentations } from "#/desktop-telemetry-instrumentations.ts";
+import { logProcessors, spanProcessors } from "#/desktop-telemetry-processors.ts";
 
 export type ScreenTelemetry = ReturnType<typeof startBrowserSdk>;
 
