@@ -308,14 +308,17 @@ describe("repositoryConfig keeps what msch builds", () => {
 
 const lastOverrideIn = (inCi: boolean): unknown =>
   pipe(
-    configOf({
-      workspace: WORKSPACE,
-      cargo: NO_CARGO,
-      units: UNITS,
-      compat: { workspaces: [], inCi },
-      treeShaking: [],
-    }).lint?.overrides ?? [],
-    Arr.last,
+    Option.fromNullishOr(
+      configOf({
+        workspace: WORKSPACE,
+        cargo: NO_CARGO,
+        units: UNITS,
+        compat: { workspaces: [], inCi },
+        treeShaking: [],
+      }).lint,
+    ),
+    Option.flatMap(({ overrides }) => Option.fromNullishOr(overrides)),
+    Option.flatMap(Arr.last),
     Option.getOrUndefined,
   );
 
