@@ -12,10 +12,8 @@ export interface PlacedStatement {
   readonly places: readonly Place[];
 }
 
-/** @hime5 msch.declaration-places.statement */
 type Statement = ESTree.Program["body"][number];
 
-/** @hime5 msch.declaration-places.declaration */
 type Declaration = NonNullable<ESTree.ExportNamedDeclaration["declaration"]>;
 
 /** @hime5 msch.declaration-places.callable-values */

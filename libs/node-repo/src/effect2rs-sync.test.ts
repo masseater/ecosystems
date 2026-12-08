@@ -4,6 +4,7 @@ import { Effect, FileSystem, Path, Schema } from "effect";
 
 import { HandWrittenCopies, RustFileFailed, StaleRust, syncRust } from "./effect2rs.ts";
 
+/** @hime5 node-repo.test.effect2rs-sync.point */
 const Point = Schema.Struct({ x: Schema.Finite }).annotate({ identifier: "Point" });
 
 /** @hime5 node-repo.test.effect2rs-sync.header */

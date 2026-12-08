@@ -1,6 +1,7 @@
 import { Option, Predicate } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { quote } from "#/presets/text/index.ts";
 import type { Container, Credentials, Services } from "#/presets/workflow/job-types.ts";
 
@@ -59,7 +60,7 @@ const CONTAINER_KEYS = ["image", "credentials", "env", "ports", "volumes", "opti
 export const parseContainer =
   (sink: Sink) =>
   (name: string, at: Position, node: YamlNode): Container => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return { ports: [], volumes: [], image: parseString(sink)(node, false) };
     }
     const { set, setSome } = setters<Container>();

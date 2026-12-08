@@ -18,6 +18,7 @@ import { HookBlocked, blockHook, readHookInput, writeHookOutput } from "./hook-i
 /** @hime5 node-repo.test.hook-io.exit-blocking */
 const EXIT_BLOCKING = 2;
 
+/** @hime5 node-repo.test.hook-io.input */
 const Input = Schema.Struct({ tool_name: Schema.String });
 
 const stdioWith = (overrides: Partial<Stdio.Stdio>): Stdio.Stdio =>

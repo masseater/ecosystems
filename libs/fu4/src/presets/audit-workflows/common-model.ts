@@ -18,7 +18,6 @@ export type If =
 /** @hime5 fu4.common-model.base-permission */
 export type BasePermission = "default" | "read-all" | "write-all";
 
-/** @hime5 fu4.common-model.permission */
 export type Permission = Exclude<CacheMode, "write-only">;
 
 /** @hime5 fu4.common-model.permissions */
@@ -26,8 +25,21 @@ export type Permissions =
   | { readonly type: "base"; readonly base: BasePermission }
   | { readonly type: "explicit"; readonly permissions: ReadonlyMap<string, Permission> };
 
+/** @hime5 fu4.common-model.cache-mode-by-name */
+export const CACHE_MODE = {
+  read: "read",
+  write: "write",
+  writeOnly: "write-only",
+  none: "none",
+} as const;
+
 /** @hime5 fu4.common-model.cache-modes */
-export const CACHE_MODES = ["read", "write", "write-only", "none"] as const;
+export const CACHE_MODES = [
+  CACHE_MODE.read,
+  CACHE_MODE.write,
+  CACHE_MODE.writeOnly,
+  CACHE_MODE.none,
+] as const;
 
 export type CacheMode = (typeof CACHE_MODES)[number];
 

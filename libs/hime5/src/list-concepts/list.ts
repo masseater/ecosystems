@@ -1,9 +1,4 @@
-import {
-  listConfigFiles,
-  mentions,
-  typeScriptCompiler,
-  withProject,
-} from "@r_masseater/repo-kit/project";
+import { mentions, openWorkspace, withProject } from "@r_masseater/repo-kit/project";
 import type { Workspace } from "@r_masseater/repo-kit/project";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, pipe } from "effect";
@@ -142,10 +137,7 @@ const scanRepositoryConcepts = Effect.fn("scanRepositoryConcepts")(function* sca
 
 export const listConcepts = Effect.fn("listConcepts")(function* listConcepts(root: string) {
   const files = yield* RepositoryFiles;
-  const compiler = yield* typeScriptCompiler;
-  const generated = yield* files.generatedFiles(root);
-  const workspace: Workspace = { compiler, root, generated };
-  const configPaths = yield* listConfigFiles(root);
+  const { workspace, configPaths } = yield* openWorkspace(root);
   const collected = yield* scanRepositoryConcepts(workspace, configPaths);
   const usageByConceptId = yield* collectUsageAcrossConfigs(workspace, configPaths, collected);
   const definitions = pipe(collected, Arr.map(toConceptDefinition(usageByConceptId)));

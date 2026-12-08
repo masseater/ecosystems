@@ -33,10 +33,12 @@ const NO_RUNNER = 0;
 /** @hime5 msch.dispatch.no-attempt */
 const NO_ATTEMPT = 0;
 
+/** @hime5 msch.dispatch.dispatched */
 const Dispatched = Schema.fromJsonString(
   Schema.Struct({ workflow_run_id: Schema.Finite, html_url: Schema.String }),
 );
 
+/** @hime5 msch.dispatch.run-state */
 const RunState = Schema.fromJsonString(
   Schema.Struct({
     status: Schema.String,
@@ -45,11 +47,13 @@ const RunState = Schema.fromJsonString(
   }),
 );
 
+/** @hime5 msch.dispatch.job */
 const Job = Schema.Struct({
   conclusion: Schema.NullOr(Schema.String),
   runner_id: Schema.NullOr(Schema.Finite),
 });
 
+/** @hime5 msch.dispatch.jobs */
 const Jobs = Schema.fromJsonString(Schema.Struct({ jobs: Schema.Array(Job) }));
 
 /**

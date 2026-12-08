@@ -14,10 +14,8 @@ import type { Compiled, From, Problem } from "./problem.ts";
 import { programOf } from "./program.ts";
 import { joined, tieChains } from "./ties.ts";
 
-/** @hime5 fumx.compile.item */
 type Item = PlacedItem["item"];
 
-/** @hime5 fumx.compile.note-item */
 type NoteItem = Extract<Item, { readonly kind: "note" }>;
 
 type PlacedOf<Kind extends Item["kind"]> = PlacedItem & {
@@ -27,7 +25,6 @@ type PlacedOf<Kind extends Item["kind"]> = PlacedItem & {
 /** @hime5 fumx.compile.placed-note */
 type PlacedNote = PlacedOf<"note">;
 
-/** @hime5 fumx.compile.timed */
 type Timed = Pick<
   Note,
   | "track"

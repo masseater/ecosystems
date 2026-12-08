@@ -5,7 +5,6 @@ import { DERIVATION_READS, cargoInputs } from "#/derive-cargo-inputs/index.ts";
 import type { CargoInput } from "#/derive-cargo-inputs/index.ts";
 import { LOCKED } from "#/locked-inputs.ts";
 
-/** @hime5 msch.addon-tasks.addon-tasks */
 export type AddonTasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
 
 /** @hime5 msch.addon-tasks.addon-task-options */

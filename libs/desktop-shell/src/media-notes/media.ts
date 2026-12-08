@@ -11,6 +11,7 @@ export class ApiFailed extends taggedError<ApiFailed, { readonly brand: unique s
   { message: Schema.String },
 ) {}
 
+/** @hime5 desktop-shell.media.refusal-schema */
 const RefusalSchema = Schema.Struct({ message: Schema.String });
 
 const failed = (cause: unknown): ApiFailed =>

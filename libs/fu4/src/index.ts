@@ -4,6 +4,7 @@ export { fu4Section, workflowPathspecs } from "./section.ts";
 export type { PathspecInput } from "./section.ts";
 export { definePlugin, defineRule } from "#/rule/index.ts";
 export { Fu4Error } from "#/errors.ts";
+export { YAML_KIND } from "#/config/index.ts";
 export type {
   Diagnostic,
   Fu4Config,

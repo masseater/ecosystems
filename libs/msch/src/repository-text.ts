@@ -8,10 +8,8 @@ import type { Allowance } from "#/ban-comments/index.ts";
 import { exempt } from "#/config/index.ts";
 import { textlintFilters, textlintPresets } from "#/define-lint-preset/index.ts";
 
-/** @hime5 msch.repository-text.textlint-section */
 export type TextlintSection = NonNullable<ToolSections["textlint"]>;
 
-/** @hime5 msch.repository-text.source */
 type Source = NonNullable<TextlintSection["sources"]>[number];
 
 /** @hime5 msch.repository-text.style */

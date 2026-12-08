@@ -20,10 +20,8 @@ import { conceptsReferencedIn, directConceptsOfSymbol, ownDeclarationNodesIn } f
 import type { ConceptLookup, ConceptTarget, LookupContext } from "./lookup.ts";
 import { isDeclarationNameNode, isInTypeOrImportPosition, typedSlotNodesIn } from "./positions.ts";
 
-/** @hime5 hime5.list-usage.usage-scope */
 export type UsageScope = keyof UsageCounts;
 
-/** @hime5 hime5.list-usage.usage-category */
 export type UsageCategory = keyof ConceptUsage;
 
 /** @hime5 hime5.list-usage.usage-hit */

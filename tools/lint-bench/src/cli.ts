@@ -60,6 +60,7 @@ const ANY_COUNT = 0;
 /** @hime5 lint-bench.cli.default-budget-seconds */
 const DEFAULT_BUDGET_SECONDS = 60;
 
+/** @hime5 lint-bench.cli.meta-schema */
 const Meta = Schema.Struct({
   measuredAt: Schema.String,
   machine: Schema.String,
@@ -68,6 +69,7 @@ const Meta = Schema.Struct({
   pageCacheDropped: Schema.Boolean,
 });
 
+/** @hime5 lint-bench.cli.results-schema */
 const Results = Schema.Struct({ meta: Meta, rows: Schema.Array(Schema.Unknown) });
 
 const encodeResults = Schema.encodeEffect(Schema.fromJsonString(Results));

@@ -3,18 +3,24 @@ import { Schema } from "effect";
 /** @hime5 node-repo.test.effect2rs-conformance.minimum-total */
 const MINIMUM = 0;
 
+/** @hime5 node-repo.test.effect2rs-conformance.kind */
 const Kind = Schema.Literals(["first-kind", "second-kind"]).annotate({
   identifier: "Kind",
 });
 
+/** @hime5 node-repo.test.effect2rs-conformance.mixed */
 const Mixed = Schema.Literals(["a-b", "c_d", "plain"]).annotate({ identifier: "Mixed" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.level */
 const Level = Schema.Literals(["LOW", "VERY_HIGH"]).annotate({ identifier: "Level" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.user-id */
 const UserId = Schema.String.pipe(Schema.brand("UserId")).annotate({ identifier: "UserId" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.timestamp */
 const Timestamp = Schema.Int.annotate({ identifier: "Timestamp" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.shape */
 const Shape = Schema.Union([
   Schema.TaggedStruct("Circle", { radius: Schema.Finite }),
   Schema.TaggedStruct("Label", { textValue: Schema.String, level: Level }),
@@ -28,11 +34,13 @@ interface TreeType {
   readonly children: readonly TreeType[];
 }
 
+/** @hime5 node-repo.test.effect2rs-conformance.tree */
 const Tree = Schema.Struct({
   label: Schema.String,
   children: Schema.Array(Schema.suspend((): Schema.Codec<TreeType> => Tree)),
 }).annotate({ identifier: "Tree" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.awkward */
 const Awkward = Schema.Literals([
   "self",
   "Self",
@@ -43,6 +51,7 @@ const Awkward = Schema.Literals([
   "type",
 ]).annotate({ identifier: "Awkward" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.keys */
 const Keys = Schema.Struct({
   "1st": Schema.String,
   self: Schema.String,
@@ -56,11 +65,13 @@ const Keys = Schema.Struct({
   super: Schema.String,
 }).annotate({ identifier: "Keys" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.odd */
 const Odd = Schema.Union([
   Schema.TaggedStruct("self", {}),
   Schema.TaggedStruct("Self", { self: Schema.String }),
 ]).annotate({ identifier: "Odd" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.point */
 const Point = Schema.Struct({
   updatedAt: Schema.Int,
   type: Schema.String,
@@ -82,6 +93,7 @@ const Point = Schema.Struct({
   maybeKind: Schema.NullOr(Kind),
 }).annotate({ identifier: "Point" });
 
+/** @hime5 node-repo.test.effect2rs-conformance.samples-schema */
 export const Samples = Schema.Struct({
   points: Schema.Array(Point),
   shapes: Schema.Array(Shape),

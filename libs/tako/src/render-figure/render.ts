@@ -29,6 +29,7 @@ export interface CompileRequest {
   readonly mounted: readonly Mounted[];
 }
 
+/** @hime5 tako.render.diagnostics-schema */
 const Diagnostics = Schema.Array(Schema.Struct({ path: Schema.String, message: Schema.String }));
 
 /** @hime5 tako.render.renderers */

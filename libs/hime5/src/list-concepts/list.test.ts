@@ -137,6 +137,7 @@ const fixtureWorkspace = Effect.fn("fixtureWorkspace")(function* fixtureWorkspac
   return root;
 });
 
+/** @hime5 hime5.test.list.workspace-report-fixture */
 const workspaceReportFixture = Effect.gen(function* workspaceReportFixture() {
   const tsconfig = yield* encodeJson(TSCONFIG);
   const corePkg = yield* encodeJson({

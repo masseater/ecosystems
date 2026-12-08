@@ -17,6 +17,7 @@ const decodeContent = Schema.decodeUnknownOption(PackageJsonSchema);
 
 const decodeVersionedContent = Schema.decodeUnknownOption(VersionedPackageJsonSchema);
 
+/** @hime5 node-repo.read-npm.raw-package-json */
 const RawPackageJson = Schema.Record(Schema.String, Schema.Json);
 
 export type PackageJsonFields = typeof RawPackageJson.Type;

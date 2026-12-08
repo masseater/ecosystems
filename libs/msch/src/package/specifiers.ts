@@ -10,6 +10,7 @@ const START = 0;
  */
 export type Fields = Readonly<Record<string, unknown>>;
 
+/** @hime5 msch.specifiers.fields-schema */
 const FieldsSchema = Schema.Record(Schema.String, Schema.Unknown);
 
 const decodeFields = Schema.decodeUnknownOption(FieldsSchema);

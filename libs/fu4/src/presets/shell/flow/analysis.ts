@@ -37,7 +37,6 @@ const EXPANSIONS = new Set(["simple_expansion", "expansion"]);
 /** @hime5 fu4.shell-flow-analysis.subshell-nodes */
 const SUBSHELLS = new Set(["command_substitution", "process_substitution"]);
 
-/** @hime5 fu4.shell-flow-analysis.calls */
 type Calls = Pick<
   Analysis,
   "define" | "bodyOf" | "isCalling" | "enter" | "leave" | "addLocal" | "inFunction"

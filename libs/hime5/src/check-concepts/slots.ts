@@ -92,6 +92,16 @@ export const annotationOf = (declaration: Declaration): Option.Option<TypeNode> 
     Option.flatMap((annotated) => Option.fromUndefinedOr(annotated.type)),
   );
 
+const resolvedSignatureOf = (
+  checker: Checker,
+  call: Parameters<typeof checker.getResolvedSignature> extends readonly [infer Call, ...unknown[]]
+    ? Call
+    : never,
+): Option.Option<Declaration> =>
+  Option.fromUndefinedOr(checker.getResolvedSignature(call).declaration).pipe(
+    Option.flatMap((handle) => Option.fromUndefinedOr(handle.resolve())),
+  );
+
 const argumentSlot =
   (checker: Checker) =>
   (expression: Expression): Option.Option<Declaration> => {
@@ -102,8 +112,7 @@ const argumentSlot =
     const { arguments: listed } = call;
     const callArguments: readonly Expression[] = listed ?? [];
     const index = callArguments.indexOf(expression);
-    return Option.fromUndefinedOr(checker.getResolvedSignature(call).declaration).pipe(
-      Option.flatMap((handle) => Option.fromUndefinedOr(handle.resolve())),
+    return resolvedSignatureOf(checker, call).pipe(
       Option.filter(isSignatureDeclaration),
       Option.flatMap((declaration) => Arr.get(declaration.parameters, index)),
     );
@@ -254,10 +263,7 @@ const expressionSymbolsOf =
     const type = checker.getTypeAtLocation(expression);
     const alias = Option.toArray(Option.fromUndefinedOr(type.getAliasSymbol()));
     if (isCallExpression(expression)) {
-      const returnSymbols = Option.fromUndefinedOr(
-        checker.getResolvedSignature(expression).declaration,
-      ).pipe(
-        Option.flatMap((handle) => Option.fromUndefinedOr(handle.resolve())),
+      const returnSymbols = resolvedSignatureOf(checker, expression).pipe(
         Option.filter(isSignatureDeclaration),
         Option.flatMap((declaration) => Option.fromUndefinedOr(declaration.type)),
         Option.map((returnType) => referencedSymbols(checker)(returnType)),

@@ -33,6 +33,7 @@ const ROOT = "ProtocolRoots";
 /** @hime5 node-repo.csharp-types.definition-prefix */
 const DEFINITION_PREFIX = "#/$defs/";
 
+/** @hime5 node-repo.csharp-types.object-schema */
 const ObjectSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literal("object") }),
   Schema.Struct({ $ref: Schema.String }),
@@ -40,6 +41,7 @@ const ObjectSchema = Schema.Union([
 
 const isObjectSchema = Schema.is(ObjectSchema);
 
+/** @hime5 node-repo.csharp-types.ref-schema */
 const RefSchema = Schema.Struct({ $ref: Schema.String });
 
 const isRefSchema = Schema.is(RefSchema);

@@ -4,6 +4,7 @@ import type { Path } from "effect";
 import { vpaCacheDirectory } from "#/cache.ts";
 import type { VpToolsError } from "#/errors.ts";
 
+/** @hime5 vite-plus-adopt.install-skills.skill-cache-directory-ref */
 export const SkillCacheDirectory = Context.Reference<Option.Option<string>>(
   "vite-plus-adopt/SkillCacheDirectory",
   { defaultValue: Option.none },

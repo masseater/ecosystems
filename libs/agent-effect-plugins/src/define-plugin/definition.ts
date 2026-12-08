@@ -4,6 +4,7 @@ import { HookInputs } from "#/claude/index.ts";
 
 import { ManifestFieldsSchema } from "./manifest.ts";
 
+/** @hime5 agent-effect-plugins.definition.trigger-schema */
 const TriggerSchema = Schema.Struct({
   timeout: Schema.optionalKey(Schema.Finite),
   tools: Schema.String.pipe(Schema.NonEmptyArray, Schema.optionalKey),
@@ -13,8 +14,10 @@ const TriggerSchema = Schema.Struct({
 const optionalTrigger = (): Schema.optionalKey<typeof TriggerSchema> =>
   Schema.optionalKey(TriggerSchema);
 
+/** @hime5 agent-effect-plugins.definition.triggers-schema */
 const TriggersSchema = Schema.Struct(pipe(HookInputs, Record.map(optionalTrigger)));
 
+/** @hime5 agent-effect-plugins.definition.hook-data-schema */
 const HookDataSchema = Schema.Struct({
   entry: Schema.String,
   on: TriggersSchema,
@@ -24,6 +27,7 @@ const HookDataSchema = Schema.Struct({
   async: Schema.optionalKey(Schema.Boolean),
 });
 
+/** @hime5 agent-effect-plugins.definition.plugin-data-schema */
 export const PluginDataSchema = Schema.Struct({
   entry: Schema.String,
   hooks: HookDataSchema.pipe(Schema.Array, Schema.optionalKey),
@@ -39,4 +43,5 @@ export type HookData = typeof HookDataSchema.Type;
 
 export type TriggerData = typeof TriggerSchema.Type;
 
+/** @hime5 agent-effect-plugins.definition.plugin-module-schema */
 export const PluginModuleSchema = Schema.Struct({ plugin: PluginDataSchema });

@@ -16,8 +16,10 @@ const HELD_SHARE = 0.25;
 /** @hime5 fumx.chords.unknown-symbol */
 const UNKNOWN = "?";
 
+/** @hime5 fumx.chords.position-schema */
 const PositionSchema = Schema.Struct({ bar: Schema.Int, offset: Schema.String });
 
+/** @hime5 fumx.chords.chord-span-schema */
 export const ChordSpanSchema = Schema.Struct({
   from: PositionSchema,
   to: PositionSchema,

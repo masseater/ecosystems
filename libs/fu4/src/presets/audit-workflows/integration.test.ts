@@ -85,6 +85,7 @@ const unhandledArgs = (args: readonly string[]): readonly string[] =>
     ),
   );
 
+/** @hime5 fu4.test.integration.rules-file */
 const RulesFile = Schema.Struct({ rules: Schema.optional(Schema.Unknown) });
 
 const rulesOf = (text: Option.Option<string>): Option.Option<unknown> =>

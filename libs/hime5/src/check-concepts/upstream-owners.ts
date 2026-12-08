@@ -1,6 +1,5 @@
-import { isIdentifier, isVariableDeclaration, SyntaxKind } from "@r_masseater/repo-kit/compiler";
+import { isIdentifier, SyntaxKind } from "@r_masseater/repo-kit/compiler";
 import type {
-  Declaration,
   InterfaceDeclaration,
   Node,
   SourceFile,
@@ -63,13 +62,6 @@ const DECLARATION_KINDS: ReadonlySet<SyntaxKind> = new Set([
 /** @hime5 hime5.upstream-owners.empty */
 const EMPTY: UpstreamScan = { concepts: [], owners: [] };
 
-const declarationKey = (declaration: Declaration): Option.Option<string> => {
-  if (!isVariableDeclaration(declaration) || !isIdentifier(declaration.name)) {
-    return Option.none();
-  }
-  return Option.some(`${declaration.getSourceFile().fileName}#${declaration.name.text}`);
-};
-
 const upstreamConceptOf = (
   node: VariableDeclaration | InterfaceDeclaration | TypeAliasDeclaration,
   conceptId: string,
@@ -97,23 +89,23 @@ const upstreamTypeOf =
 
 const upstreamConstOf =
   (project: Project) =>
-  (node: VariableDeclaration, conceptId: string): UpstreamScan =>
-    Option.match(declarationKey(node), {
-      onNone: () => EMPTY,
-      onSome: (key) => {
-        const concept = upstreamConceptOf(node, conceptId, key);
-        const values = finiteOrObjectValuesOf(project.checker)(
-          project.checker.getTypeAtLocation(node.name),
-        );
-        return {
-          concepts: [concept],
-          owners: Option.match(values, {
-            onNone: () => [],
-            onSome: (found) => [{ ...concept, values: found }],
-          }),
-        };
-      },
-    });
+  (node: VariableDeclaration, conceptId: string): UpstreamScan => {
+    if (!isIdentifier(node.name)) {
+      return EMPTY;
+    }
+    const key = `${node.getSourceFile().fileName}#${node.name.text}`;
+    const concept = upstreamConceptOf(node, conceptId, key);
+    const values = finiteOrObjectValuesOf(project.checker)(
+      project.checker.getTypeAtLocation(node.name),
+    );
+    return {
+      concepts: [concept],
+      owners: Option.match(values, {
+        onNone: () => [],
+        onSome: (found) => [{ ...concept, values: found }],
+      }),
+    };
+  };
 
 const upstreamOwnerOf =
   (project: Project) =>
@@ -138,10 +130,40 @@ const annotatedIn = (sourceFile: SourceFile): readonly Annotated[] =>
     Arr.flatMap((node) => annotationsOf(node)),
   );
 
-const externalTaggedFilesOf = (project: Project): readonly SourceFile[] => {
+/** @hime5 hime5.upstream-owners.declaration-suffixes */
+const DECLARATION_SUFFIXES = [".d.ts", ".d.mts", ".d.cts"] as const;
+
+/** @hime5 hime5.upstream-owners.node-modules-segment */
+const NODE_MODULES_SEGMENT = "/node_modules/";
+
+export const isExternalDeclarationPath = (fileName: string): boolean =>
+  Str.includes(NODE_MODULES_SEGMENT)(fileName) &&
+  pipe(
+    DECLARATION_SUFFIXES,
+    Arr.some((suffix) => Str.endsWith(suffix)(fileName)),
+  );
+
+const candidatePathsOf = (
+  project: Project,
+  taggedFiles?: ReadonlySet<string>,
+): readonly string[] => {
+  const predicate = Option.match(Option.fromUndefinedOr(taggedFiles), {
+    onNone: () => isExternalDeclarationPath,
+    onSome:
+      (tagged) =>
+      (fileName: string): boolean =>
+        tagged.has(fileName),
+  });
+  return pipe(project.program.getSourceFileNames(), Arr.filter(predicate));
+};
+
+const externalTaggedFilesOf = (
+  project: Project,
+  taggedFiles?: ReadonlySet<string>,
+): readonly SourceFile[] => {
   const tag = `@${OWNER_TAG}`;
   return pipe(
-    project.program.getSourceFileNames(),
+    candidatePathsOf(project, taggedFiles),
     Arr.flatMap((fileName) =>
       Option.toArray(Option.fromUndefinedOr(project.program.getSourceFile(fileName))),
     ),
@@ -154,9 +176,12 @@ const externalTaggedFilesOf = (project: Project): readonly SourceFile[] => {
   );
 };
 
-export const upstreamOwnersIn = (project: Project): UpstreamScan => {
+export const upstreamOwnersIn = (
+  project: Project,
+  taggedFiles?: ReadonlySet<string>,
+): UpstreamScan => {
   const results = pipe(
-    externalTaggedFilesOf(project),
+    externalTaggedFilesOf(project, taggedFiles),
     Arr.flatMap((sourceFile) =>
       pipe(
         annotatedIn(sourceFile),

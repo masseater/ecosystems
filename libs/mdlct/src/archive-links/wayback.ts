@@ -22,10 +22,13 @@ const POLL = Schedule.spaced(POLL_INTERVAL);
 /** @hime5 mdlct.wayback.snapshot-path */
 const SNAPSHOT_PATH = /\/web\/(?<timestamp>\d{14})\//u;
 
+/** @hime5 mdlct.wayback.closest-schema */
 const Closest = Schema.Struct({ available: Schema.Boolean, timestamp: Schema.String });
 
+/** @hime5 mdlct.wayback.snapshots-schema */
 const Snapshots = Schema.Struct({ closest: Schema.optionalKey(Closest) });
 
+/** @hime5 mdlct.wayback.availability-schema */
 const Availability = Schema.Struct({ archived_snapshots: Snapshots });
 
 /** @internal */

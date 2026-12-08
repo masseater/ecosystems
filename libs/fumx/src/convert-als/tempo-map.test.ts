@@ -14,10 +14,13 @@ const DIGITS = 5;
 /** @hime5 fumx.test.tempo-map.files */
 const files = Layer.mergeAll(NodeFileSystem.layer, NodePath.layer);
 
+/** @hime5 fumx.test.tempo-map.tempo-point-schema */
 const TempoPointSchema = Schema.Tuple([Schema.Finite, Schema.Finite]);
 
+/** @hime5 fumx.test.tempo-map.marker-schema */
 const MarkerSchema = Schema.Tuple([Schema.Finite, Schema.String]);
 
+/** @hime5 fumx.test.tempo-map.case-schema */
 const CaseSchema = Schema.Struct({
   name: Schema.String,
   file: Schema.String,

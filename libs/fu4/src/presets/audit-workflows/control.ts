@@ -22,7 +22,6 @@ export interface ControlSubject {
   readonly inputs: ReadonlyMap<string, EnvValue>;
 }
 
-/** @hime5 fu4.control.field-expr */
 type FieldExpr = Extract<ControlExpr, { readonly type: "field" }>;
 
 /** @hime5 fu4.control.combine */

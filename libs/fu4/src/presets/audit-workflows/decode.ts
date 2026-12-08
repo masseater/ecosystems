@@ -1,6 +1,7 @@
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { isNull, pairsOf } from "#/presets/yaml/index.ts";
 
 export type Decoder<Value> = (node: YamlNode) => Result.Result<Value, string>;
@@ -14,7 +15,8 @@ export interface Fields {
 /** @hime5 fu4.decode.numeric-tags */
 const NUMERIC = new Set(["!!int", "!!float"]);
 
-export const isString = (node: YamlNode): boolean => node.kind === "scalar" && node.tag === "!!str";
+export const isString = (node: YamlNode): boolean =>
+  node.kind === YAML_KIND.scalar && node.tag === "!!str";
 
 const mismatch = (node: YamlNode, expected: string): string =>
   `invalid type at line ${String(node.line)}: expected ${expected}`;
@@ -29,21 +31,21 @@ export const string: Decoder<string> = (node) =>
 export const anyScalar: Decoder<string> = (node) =>
   Result.liftPredicate(
     node.value,
-    () => node.kind === "scalar" && !isNull(node),
+    () => node.kind === YAML_KIND.scalar && !isNull(node),
     () => mismatch(node, "a string"),
   );
 
 export const boolean: Decoder<boolean> = (node) =>
   Result.liftPredicate(
     Str.toLowerCase(node.value) === "true",
-    () => node.kind === "scalar" && node.tag === "!!bool",
+    () => node.kind === YAML_KIND.scalar && node.tag === "!!bool",
     () => mismatch(node, "a boolean"),
   );
 
 export const number: Decoder<number> = (node) =>
   Result.liftPredicate(
     Number(node.value),
-    () => node.kind === "scalar" && NUMERIC.has(node.tag),
+    () => node.kind === YAML_KIND.scalar && NUMERIC.has(node.tag),
     () => mismatch(node, "a number"),
   );
 
@@ -67,7 +69,7 @@ export const literal =
 export const sequence =
   <Value>(item: Decoder<Value>): Decoder<readonly Value[]> =>
   (node) => {
-    if (node.kind !== "sequence") {
+    if (node.kind !== YAML_KIND.sequence) {
       return Result.fail(mismatch(node, "a sequence"));
     }
     return Result.all(pipe(node.children, Arr.map(item)));
@@ -76,7 +78,7 @@ export const sequence =
 export const entriesOf = (
   node: YamlNode,
 ): Result.Result<readonly (readonly [string, YamlNode])[], string> => {
-  if (node.kind !== "mapping") {
+  if (node.kind !== YAML_KIND.mapping) {
     return Result.fail(mismatch(node, "a mapping"));
   }
   return Result.all(

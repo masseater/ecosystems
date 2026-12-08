@@ -8,18 +8,22 @@ import { EffectSchema, PlayParamSchema, SendSchema } from "./sound.ts";
 /** @hime5 fumx.song.roles */
 const ROLES = ["melody", "countermelody", "bass", "harmony", "drums", "texture"] as const;
 
+/** @hime5 fumx.song.role-schema */
 const RoleSchema = Schema.Literals(ROLES);
 
 export type Role = typeof RoleSchema.Type;
 
+/** @hime5 fumx.song.slicing-schema */
 const SlicingSchema = Schema.Union([kind("onsets")({}), kind("count")({ count: Schema.Int })]);
 
+/** @hime5 fumx.song.sample-schema */
 const SampleSchema = Schema.Struct({
   name: Name,
   path: Schema.String,
   slices: Schema.OptionFromNullOr(SlicingSchema),
 });
 
+/** @hime5 fumx.song.kit-voice-schema */
 const KitVoiceSchema = Schema.Struct({
   name: Name,
   path: Schema.String,
@@ -27,23 +31,29 @@ const KitVoiceSchema = Schema.Struct({
   params: Schema.Array(PlayParamSchema),
 });
 
+/** @hime5 fumx.song.kit-schema */
 const KitSchema = Schema.Struct({ name: Name, voices: Schema.Array(KitVoiceSchema) });
 
+/** @hime5 fumx.song.zone-schema */
 const ZoneSchema = Schema.Struct({ path: Schema.String, root: Schema.Int });
 
+/** @hime5 fumx.song.samples-schema */
 const SamplesSchema = kind("samples")({ zones: Schema.Array(ZoneSchema) });
 
+/** @hime5 fumx.song.instrument-schema */
 const InstrumentSchema = Schema.Struct({
   name: Name,
   source: Schema.Union([SamplesSchema, PluginUseSchema]),
 });
 
+/** @hime5 fumx.song.track-source-schema */
 const TrackSourceSchema = Schema.Union([
   kind("kit")({ kit: Name }),
   kind("instrument")({ instrument: Name }),
   kind("audio")({}),
 ]);
 
+/** @hime5 fumx.song.mixer-schema */
 const MixerSchema = Schema.Struct({
   volumeDecibels: Schema.Finite,
   pan: Share,
@@ -52,6 +62,7 @@ const MixerSchema = Schema.Struct({
 
 export type Mixer = typeof MixerSchema.Type;
 
+/** @hime5 fumx.song.track-schema */
 const TrackSchema = Schema.Struct({
   name: Name,
   source: TrackSourceSchema,
@@ -65,6 +76,7 @@ const TrackSchema = Schema.Struct({
 
 export type Track = typeof TrackSchema.Type;
 
+/** @hime5 fumx.song.bus-schema */
 const BusSchema = Schema.Struct({
   name: Name,
   mixer: MixerSchema,
@@ -72,8 +84,10 @@ const BusSchema = Schema.Struct({
   sends: Schema.Array(SendSchema),
 });
 
+/** @hime5 fumx.song.duck-depth-schema */
 const DuckDepthSchema = Schema.Struct({ target: Name, amount: Share });
 
+/** @hime5 fumx.song.duck-schema */
 const DuckSchema = Schema.Struct({
   targets: Schema.Array(Name),
   source: Name,
@@ -82,6 +96,7 @@ const DuckSchema = Schema.Struct({
   depths: Schema.Array(DuckDepthSchema),
 });
 
+/** @hime5 fumx.song.meter-schema */
 const MeterSchema = Schema.Struct({
   numerator: Schema.Int,
   denominator: Schema.Int,
@@ -90,8 +105,10 @@ const MeterSchema = Schema.Struct({
 
 export type Meter = typeof MeterSchema.Type;
 
+/** @hime5 fumx.song.ramp-schema */
 const RampSchema = Schema.Struct({ bpm: Schema.Finite, bars: Schema.Int });
 
+/** @hime5 fumx.song.tempo-schema */
 const TempoSchema = Schema.Struct({
   bpm: Schema.Finite,
   ramp: Schema.OptionFromNullOr(RampSchema),
@@ -99,6 +116,7 @@ const TempoSchema = Schema.Struct({
 
 export type Tempo = typeof TempoSchema.Type;
 
+/** @hime5 fumx.song.tempo-step-schema */
 const TempoStepSchema = Schema.Struct({
   offset: Ticks,
   length: Ticks,
@@ -108,6 +126,7 @@ const TempoStepSchema = Schema.Struct({
 
 export type TempoStep = typeof TempoStepSchema.Type;
 
+/** @hime5 fumx.song.bar-schema */
 const BarSchema = Schema.Struct({
   index: Schema.Int,
   start: Ticks,
@@ -121,6 +140,7 @@ const BarSchema = Schema.Struct({
 
 export type Bar = typeof BarSchema.Type;
 
+/** @hime5 fumx.song.amount-schema */
 const AmountSchema = Schema.Struct({
   unit: Schema.Literals(["hertz", "decibels", "share", "milliseconds", "semitones", "number"]),
   value: Schema.Finite,
@@ -133,6 +153,7 @@ export const MIXER_PARAMETERS = ["volume", "pan"] as const;
 
 export type MixerParameter = (typeof MIXER_PARAMETERS)[number];
 
+/** @hime5 fumx.song.automation-schema */
 const AutomationSchema = Schema.Struct({
   target: Name,
   parameter: Name,
@@ -146,6 +167,7 @@ const AutomationSchema = Schema.Struct({
 
 export type Automation = typeof AutomationSchema.Type;
 
+/** @hime5 fumx.song.controller-schema */
 const ControllerSchema = Schema.Union([
   kind("cc")({ number: Schema.Int }),
   kind("pressure")({ midi: Schema.OptionFromNullOr(Schema.Int) }),
@@ -155,6 +177,7 @@ const ControllerSchema = Schema.Union([
 
 export type Controller = typeof ControllerSchema.Type;
 
+/** @hime5 fumx.song.control-schema */
 const ControlSchema = Schema.Struct({
   track: Name,
   controller: ControllerSchema,
@@ -167,8 +190,10 @@ const ControlSchema = Schema.Struct({
 
 export type Control = typeof ControlSchema.Type;
 
+/** @hime5 fumx.song.groove-schema */
 const GrooveSchema = Schema.Struct({ grid: Ticks, amount: Share });
 
+/** @hime5 fumx.song.song-schema */
 export const SongSchema = Schema.Struct({
   title: Schema.String,
   groove: Schema.OptionFromNullOr(GrooveSchema),

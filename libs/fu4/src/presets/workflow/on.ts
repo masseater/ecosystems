@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import type { Event } from "#/presets/workflow/types.ts";
 
 import {
@@ -83,14 +84,14 @@ const each =
 export const parseEvents =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<readonly Event[]> => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return withoutConfig(sink)(node).pipe(Option.toArray, Option.some);
     }
-    if (node.kind === "mapping") {
+    if (node.kind === YAML_KIND.mapping) {
       const entries = section(sink)("on", node);
       return Option.some(each(configured(sink))(entries));
     }
-    if (node.kind === "sequence") {
+    if (node.kind === YAML_KIND.sequence) {
       checkNotEmpty(sink)("on", node);
       return Option.some(each(withoutConfig(sink))(node.children));
     }

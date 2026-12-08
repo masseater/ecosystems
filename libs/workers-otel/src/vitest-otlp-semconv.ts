@@ -62,6 +62,7 @@ interface Weaver {
   readonly admin: string;
 }
 
+/** @hime5 workers-otel.vitest-otlp-semconv.advice */
 const Advice = Schema.Struct({
   id: Schema.String,
   level: Schema.Literals(SEMCONV_LEVELS),

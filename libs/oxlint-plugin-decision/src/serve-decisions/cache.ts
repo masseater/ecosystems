@@ -52,6 +52,7 @@ const cacheFile = Effect.fn("cacheFile")(function* cacheFile(key: unknown) {
   return path.resolve(CACHE_DIR, `${hash}.json`);
 });
 
+/** @hime5 oxlint-plugin-decision.cache.cached-answer-schema */
 const CachedAnswerSchema = Schema.Struct({ model: Schema.NonEmptyString, answer: AnswerSchema });
 
 /**

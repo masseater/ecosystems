@@ -6,7 +6,6 @@ import type { Liquid, TagToken, Template } from "liquidjs";
 type Registered =
   Parameters<Liquid["registerTag"]> extends readonly [string, infer Tag] ? Tag : never;
 
-/** @hime5 fu4.if-version.tag-options */
 type TagOptions = Exclude<Registered, new (...args: never) => unknown>;
 
 /** @hime5 fu4.if-version.enterprise-versions */

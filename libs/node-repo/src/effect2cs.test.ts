@@ -3,10 +3,12 @@ import { Array as Arr, Effect, HashMap, Schema } from "effect";
 
 import { NotAnObject, csharpTypes } from "./effect2cs.ts";
 
+/** @hime5 node-repo.test.effect2cs.point */
 const Point = Schema.Struct({ x: Schema.Finite, label: Schema.String }).annotate({
   identifier: "Point",
 });
 
+/** @hime5 node-repo.test.effect2cs.kind */
 const Kind = Schema.Literals(["circle", "square"]);
 
 /** @hime5 node-repo.test.effect2cs.one-root */

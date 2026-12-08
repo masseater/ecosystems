@@ -27,6 +27,7 @@ const SEPARATOR = "_";
 /** @hime5 desktop-shell.desktop-release-cli.signature */
 const SIGNATURE = ".sig";
 
+/** @hime5 desktop-shell.desktop-release-cli.manifest-schema */
 const Manifest = Schema.Struct({ name: Schema.String });
 
 /** @hime5 desktop-shell.desktop-release-cli.extensions */

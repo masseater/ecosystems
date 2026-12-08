@@ -171,13 +171,24 @@ const listCandidates = (candidates: readonly string[]): string => {
   return shown;
 };
 
+const matchingOwnersOf = (context: ValueContext, site: ValueSite): readonly Owner[] => {
+  const hasString = pipe(
+    site.values,
+    Arr.some((value) => typeof value === "string"),
+  );
+  const file = site.node.getSourceFile().fileName;
+  return pipe(
+    context.owners,
+    Arr.filter(
+      (owner) => (hasString || owner.file === file) && isSubsetOf(site.values, owner.values),
+    ),
+  );
+};
+
 const originalVerdict =
   (context: ValueContext) =>
   (site: ValueSite): SiteVerdict => {
-    const owners = pipe(
-      context.owners,
-      Arr.filter((owner) => isSubsetOf(site.values, owner.values)),
-    );
+    const owners = matchingOwnersOf(context, site);
     if (Arr.isReadonlyArrayNonEmpty(owners)) {
       const message = `The values ${formatValues(site.values)} are owned by ${describeOwners(owners)}. Derive this set from the owner instead of restating it.`;
       return verdict([problemAt({ rule: "owner-value-set", message })(site.node)], []);

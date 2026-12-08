@@ -1,35 +1,19 @@
-import {
-  getNameOfDeclaration,
-  isClassDeclaration,
-  isElementAccessExpression,
-  isIdentifier,
-  isInterfaceDeclaration,
-  isPropertyAccessExpression,
-  isSignatureDeclaration,
-  isTypeAliasDeclaration,
-} from "@r_masseater/repo-kit/compiler";
+import { isInterfaceDeclaration, isTypeAliasDeclaration } from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
-  ClassDeclaration,
-  Declaration,
   Expression,
-  InterfaceDeclaration,
   Node,
   Program,
-  SignatureDeclaration,
   SourceFile,
   Type,
 } from "@r_masseater/repo-kit/compiler";
+import { CANDIDATE_LIMIT, problemAt } from "@r_masseater/repo-kit/problem";
+import type { Problem } from "@r_masseater/repo-kit/problem";
 import { isObjectType } from "@r_masseater/repo-kit/project";
-import {
-  declarationsOf,
-  descendantsOf,
-  isExternalDeclaration,
-  packageOf,
-  symbolAt,
-} from "@r_masseater/repo-kit/syntax";
+import { declarationsOf, isExternalDeclaration, symbolAt } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, Option, pipe } from "effect";
 
+import { describeSlot, flowSourcesIn } from "./flows.ts";
 import { sameProperty } from "./property-match.ts";
 import type { OpenTypeIds } from "./property-match.ts";
 import { annotationOf, slotOf } from "./slots.ts";
@@ -47,14 +31,6 @@ export interface ShapeFlowContext {
   readonly open: OpenTypeIds;
   readonly minimumProperties: number;
 }
-
-const isNamedContainer = (
-  node: Node,
-): node is SignatureDeclaration | InterfaceDeclaration | ClassDeclaration =>
-  isSignatureDeclaration(node) || isInterfaceDeclaration(node) || isClassDeclaration(node);
-
-const isFlowSource = (node: Node): node is Expression =>
-  isIdentifier(node) || isPropertyAccessExpression(node) || isElementAccessExpression(node);
 
 const shapeDeclarationOf =
   (checker: Checker) =>
@@ -111,19 +87,6 @@ const matchesSlotShape =
     );
   };
 
-const describeSlot = (slot: Declaration): string => {
-  const owner = Option.liftPredicate(slot.parent, isNamedContainer).pipe(
-    Option.flatMap((container) => Option.fromUndefinedOr(getNameOfDeclaration(container))),
-    Option.map((name) => ` of ${name.getText()}`),
-    Option.getOrElse(() => ""),
-  );
-  const name = Option.fromUndefinedOr(getNameOfDeclaration(slot)).pipe(
-    Option.map((found) => found.getText()),
-    Option.getOrElse(() => "value"),
-  );
-  return `${name}${owner} from ${packageOf(slot.getSourceFile().fileName)}`;
-};
-
 const flowOf =
   (context: ShapeFlowContext) =>
   (expression: Expression): Option.Option<ShapeFlow> =>
@@ -143,11 +106,26 @@ const flowOf =
 
 export const shapeFlowsIn =
   (context: ShapeFlowContext) =>
-  (sourceFile: SourceFile): readonly ShapeFlow[] =>
-    Arr.getSomes(
-      pipe(
-        descendantsOf(sourceFile),
-        Arr.filter((node) => isFlowSource(node)),
-        Arr.map((node) => flowOf(context)(node)),
-      ),
-    );
+  (sourceFile: SourceFile): readonly ShapeFlow[] => {
+    const sources = flowSourcesIn(sourceFile);
+    const flow = flowOf(context);
+    return Arr.getSomes(pipe(sources, Arr.map(flow)));
+  };
+
+export const flowProblemOf = (node: Node, flows: readonly ShapeFlow[]): Option.Option<Problem> =>
+  Option.liftPredicate(
+    pipe(
+      flows,
+      Arr.filter((flow) => flow.declaration === node),
+      Arr.map((flow) => flow.target),
+      Arr.dedupe,
+    ),
+    Arr.isReadonlyArrayNonEmpty,
+  ).pipe(
+    Option.map((targets) =>
+      problemAt({
+        rule: "library-shape",
+        message: `This shape copies ${Arr.join(Arr.take(targets, CANDIDATE_LIMIT), ", ")}. Derive it from the library type instead of copying its properties.`,
+      })(node),
+    ),
+  );

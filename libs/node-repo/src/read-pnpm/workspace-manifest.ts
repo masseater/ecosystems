@@ -7,7 +7,6 @@ import { PnpmUnreadable } from "./unreadable.ts";
 
 export type { WorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 
-/** @hime5 node-repo.workspace-manifest.workspace-fields */
 export type WorkspaceFields = Partial<WorkspaceManifest>;
 
 const unreadable =

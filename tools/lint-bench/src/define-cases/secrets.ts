@@ -7,20 +7,26 @@ import { fromJson, indexKeys, keyOf, linesOf, matching } from "#/findings.ts";
 /** @hime5 lint-bench.secrets.scope */
 const SCOPE = "Commits from the base to HEAD, Betterleaks default rules, no live validation";
 
+/** @hime5 lint-bench.secrets.betterleaks-location-schema */
 const BetterleaksLocation = Schema.Struct({ path: Schema.String, start_line: Schema.Finite });
 
+/** @hime5 lint-bench.secrets.betterleaks-finding-schema */
 const BetterleaksFinding = Schema.Struct({ rule_id: Schema.String, location: BetterleaksLocation });
 
+/** @hime5 lint-bench.secrets.betterleaks-schema */
 const Betterleaks = Schema.Struct({ findings: Schema.Array(BetterleaksFinding) });
 
+/** @hime5 lint-bench.secrets.gitleaks-finding-schema */
 const GitleaksFinding = Schema.Struct({
   RuleID: Schema.String,
   File: Schema.String,
   StartLine: Schema.Finite,
 });
 
+/** @hime5 lint-bench.secrets.gitleaks-schema */
 const Gitleaks = Schema.Array(GitleaksFinding);
 
+/** @hime5 lint-bench.secrets.kingfisher-schema */
 const Kingfisher = Schema.Struct({ findings: Schema.Array(Schema.Unknown) });
 
 const betterleaksKeys = fromJson(Schema.decodeUnknownOption(Betterleaks))((report) =>

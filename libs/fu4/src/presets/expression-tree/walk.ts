@@ -10,7 +10,6 @@ export interface ContextAt {
   readonly spanned: Spanned;
 }
 
-/** @hime5 fu4.walk.call-expr */
 type CallExpr = Extract<Expr, { readonly type: "call" }>;
 
 /** @hime5 fu4.walk.equals */

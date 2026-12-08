@@ -48,12 +48,14 @@ const RELEASE_URL =
 /** @hime5 vite-plus-adopt.resolve-asset.api */
 const API = "https://api.github.com/repos";
 
+/** @hime5 vite-plus-adopt.resolve-asset.asset-schema */
 const AssetSchema = Schema.Struct({
   name: Schema.String,
   browser_download_url: Schema.String,
   digest: Schema.String.pipe(Schema.NullOr, Schema.optional),
 });
 
+/** @hime5 vite-plus-adopt.resolve-asset.release-schema */
 const ReleaseSchema = Schema.Struct({ assets: Schema.Array(AssetSchema) });
 
 const fileOf = (url: string): string =>

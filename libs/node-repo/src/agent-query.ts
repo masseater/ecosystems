@@ -25,6 +25,7 @@ export interface AgentRequest {
  */
 export type AgentQuery = (request: AgentRequest) => Effect.Effect<unknown, string>;
 
+/** @hime5 node-repo.agent-query.result-message */
 const ResultMessage = Schema.Struct({
   type: Schema.Literal("result"),
   subtype: Schema.String,

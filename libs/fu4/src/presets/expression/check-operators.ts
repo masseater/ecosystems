@@ -5,6 +5,7 @@ import { BOOL, describe } from "#/presets/expression/types.ts";
 import type { ExprType } from "#/presets/expression/types.ts";
 import { quote } from "#/presets/text/index.ts";
 
+import { TOKEN } from "./ast.ts";
 import type { Scope } from "./scope.ts";
 
 export interface Binary<Op> {
@@ -90,11 +91,11 @@ const narrowed =
     if (expr.type !== "logical") {
       return scope.check(expr);
     }
-    if ((expr.op === "&&") === truthy) {
+    if ((expr.op === TOKEN.and) === truthy) {
       scope.check(expr.left);
       return scope.check(expr.right);
     }
-    return merge(narrowed(scope)(expr.left, expr.op === "||"))(scope.check(expr.right));
+    return merge(narrowed(scope)(expr.left, expr.op === TOKEN.or))(scope.check(expr.right));
   };
 
 export const checkLogical =

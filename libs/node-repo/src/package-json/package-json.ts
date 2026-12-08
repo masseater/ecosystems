@@ -1,24 +1,31 @@
 import { Schema } from "effect";
 
+/** @hime5 node-repo.package-json.string-map */
 const StringMap = Schema.Record(Schema.String, Schema.String);
 
+/** @hime5 node-repo.package-json.strings */
 const Strings = Schema.Array(Schema.String);
 
+/** @hime5 node-repo.package-json.peer-meta */
 const PeerMeta = Schema.Struct({ optional: Schema.optional(Schema.Boolean) });
 
+/** @hime5 node-repo.package-json.bin */
 export const Bin = Schema.Union([Schema.String, StringMap]);
 
+/** @hime5 node-repo.package-json.repository */
 export const Repository = Schema.Union([
   Schema.String,
   Schema.Struct({ url: Schema.String, directory: Schema.optional(Schema.String) }),
 ]);
 
+/** @hime5 node-repo.package-json.native */
 export const Native = Schema.Struct({
   binary: Schema.String,
   targets: Strings,
   executable: Schema.optional(Schema.Boolean),
 });
 
+/** @hime5 node-repo.package-json.publish-config */
 export const PublishConfig = Schema.Struct({
   exports: Schema.optional(Schema.Unknown),
   bin: Schema.optional(Bin),
@@ -56,10 +63,12 @@ const fields = {
   "size-limit": Schema.optional(Schema.Unknown),
 };
 
+/** @hime5 node-repo.package-json.package-json-schema */
 export const PackageJsonSchema = Schema.Struct(fields);
 
 export type PackageJson = typeof PackageJsonSchema.Type;
 
+/** @hime5 node-repo.package-json.versioned-package-json-schema */
 export const VersionedPackageJsonSchema = Schema.Struct({
   ...fields,
   name: Schema.String,

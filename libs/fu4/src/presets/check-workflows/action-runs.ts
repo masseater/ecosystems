@@ -28,7 +28,6 @@ const REGISTRIES: readonly string[] = [
 /** @hime5 fu4.action-runs.dockerfile */
 const DOCKERFILE = "Dockerfile";
 
-/** @hime5 fu4.action-runs.prop */
 type Prop = keyof ActionRuns;
 
 /** @hime5 fu4.action-runs.props */

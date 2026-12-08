@@ -1,6 +1,7 @@
 import { Array as Arr, Option, Result, pipe } from "effect";
 
 import type { Position, Source, YamlNode } from "#/config/index.ts";
+import { YAML_KIND, YAML_STYLE } from "#/config/index.ts";
 
 /** @hime5 fu4.yaml-node.entry-width */
 const PAIR = 2;
@@ -24,12 +25,13 @@ export interface Text extends Position {
 }
 
 export const isQuoted = (node: YamlNode): boolean =>
-  node.style === "single-quoted" || node.style === "double-quoted";
+  node.style === YAML_STYLE.singleQuoted || node.style === YAML_STYLE.doubleQuoted;
 
-export const isNull = (node: YamlNode): boolean => node.kind === "scalar" && node.tag === "!!null";
+export const isNull = (node: YamlNode): boolean =>
+  node.kind === YAML_KIND.scalar && node.tag === "!!null";
 
 export const pairsOf = (node: YamlNode): readonly Pair[] => {
-  if (node.kind !== "mapping") {
+  if (node.kind !== YAML_KIND.mapping) {
     return [];
   }
   return pipe(

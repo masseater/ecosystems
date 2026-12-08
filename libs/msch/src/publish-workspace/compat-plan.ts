@@ -9,6 +9,7 @@ import { compatCasesOf } from "./compat-manifest.ts";
 import { goesToNpm } from "./manifest.ts";
 import { graphTasks, workspacesOf } from "./plan.ts";
 
+/** @hime5 msch.compat-plan.directories */
 const Directories = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
 
 /** @internal */

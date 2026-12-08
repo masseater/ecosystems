@@ -13,6 +13,7 @@ const UNVERSIONED = "0.0.0";
 /** @hime5 msch.tags.lookup-concurrency */
 const LOOKUP_CONCURRENCY = 4;
 
+/** @hime5 msch.tags.versions */
 const Versions = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
 
 /**

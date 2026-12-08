@@ -2,6 +2,7 @@ import { sortedRecord } from "@r_masseater/lint-host/collections";
 import { Option, Record as Rec } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { optional } from "#/presets/record/index.ts";
 import type { Matrix } from "#/presets/workflow/job-types.ts";
 
@@ -25,7 +26,7 @@ const emptyMatrix = (at: Position): Matrix => ({ rows: {}, line: at.line, column
 export const parseMatrix =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Matrix => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return {
         ...emptyMatrix(node),
         ...optional("expression")(parseExpression(sink)(node, "matrix")),

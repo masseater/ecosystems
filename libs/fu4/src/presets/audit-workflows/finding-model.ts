@@ -29,7 +29,6 @@ export const SEVERITIES = [
 
 export type Severity = (typeof SEVERITIES)[number];
 
-/** @hime5 fu4.finding-model.confidence */
 export type Confidence = Exclude<Severity, "informational">;
 
 /** @hime5 fu4.finding-model.feature-kind */

@@ -167,7 +167,6 @@ const updated =
       }),
     );
 
-/** @hime5 workers-otel.tail-events.opening */
 type Opening = Pick<Draft, "spanId" | "name" | "kind">;
 
 const opened = (tail: TailEvent, opening: Opening): Draft => ({

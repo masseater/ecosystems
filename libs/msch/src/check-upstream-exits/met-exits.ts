@@ -21,6 +21,7 @@ const LOOKUP_CONCURRENCY = 4;
 /** @hime5 msch.met-exits.range-options */
 const RANGE_OPTIONS = { includePrerelease: true } as const;
 
+/** @hime5 msch.met-exits.issue */
 const Issue = Schema.Struct({ state: Schema.String });
 
 /**

@@ -20,7 +20,6 @@ export interface Occasion {
   readonly holds: boolean;
 }
 
-/** @hime5 fumx.occasions.chord */
 type Chord = Extract<Subject, { readonly type: "chord" }>;
 
 const follows = (before: readonly Step[], context: string): boolean => {

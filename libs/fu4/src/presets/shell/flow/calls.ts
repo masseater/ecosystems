@@ -50,7 +50,7 @@ const call = (analysis: Analysis, flow: Option.Option<Scope>, name: string): Opt
       onNone: () => flow,
       onSome: (body) => {
         const called = callFunction(analysis, flow, { name, body });
-        if (Option.exists(flow, (scope) => statusOf(functionKey(name))(scope) === "clean")) {
+        if (Option.exists(flow, (scope) => statusOf(functionKey(name))(scope) === STATUS.clean)) {
           return called;
         }
         return joinAll([flow, called]);

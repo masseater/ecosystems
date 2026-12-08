@@ -25,10 +25,7 @@ export interface StepSetup {
   readonly stateDirectory: string;
 }
 
-/**
- * @hime5 msch.step.step-request
- * @internal
- */
+/** @internal */
 export type StepRequest = Omit<AgentRequest, "schema">;
 
 /** @internal */

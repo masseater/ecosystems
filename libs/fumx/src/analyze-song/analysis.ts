@@ -16,6 +16,7 @@ const NONE = 0;
 /** @hime5 fumx.analysis.phrase-bars */
 const PHRASE_BARS = 4;
 
+/** @hime5 fumx.analysis.analysis-schema */
 export const AnalysisSchema = Schema.Struct({
   bars: Schema.Int,
   key: Schema.OptionFromNullOr(KeySpanSchema),

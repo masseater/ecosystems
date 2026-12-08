@@ -28,20 +28,26 @@ export class SkillFormatError extends taggedError<
   { readonly brand: unique symbol }
 >()("SkillFormatError", { skill: Schema.String, reason: Schema.String }) {}
 
+/** @hime5 intent-book.skill.scalar-schema */
 const Scalar = Schema.Union([Schema.String, Schema.Finite]);
 
+/** @hime5 intent-book.skill.optional-text-schema */
 const OptionalText = Schema.String.pipe(Schema.optionalKey);
 
+/** @hime5 intent-book.skill.optional-scalar-schema */
 const OptionalScalar = Scalar.pipe(Schema.optionalKey);
 
+/** @hime5 intent-book.skill.optional-list-schema */
 const OptionalList = Schema.Array(Schema.String).pipe(Schema.optionalKey);
 
+/** @hime5 intent-book.skill.metadata-schema */
 const Metadata = Schema.Struct({
   type: OptionalText,
   framework: OptionalText,
   library_version: OptionalScalar,
 });
 
+/** @hime5 intent-book.skill.frontmatter-schema */
 const Frontmatter = Schema.Struct({
   description: Schema.String,
   type: OptionalText,

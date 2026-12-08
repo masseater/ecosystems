@@ -12,8 +12,10 @@ export const FORMAT = { svg: "svg", pdf: "pdf" } as const;
 /** @hime5 tako.request.formats */
 export const FORMATS = [FORMAT.svg, FORMAT.pdf] as const;
 
+/** @hime5 tako.request.theme-schema */
 const ThemeSchema = Schema.Literals(THEMES);
 
+/** @hime5 tako.request.format-schema */
 const FormatSchema = Schema.Literals(FORMATS);
 
 export type Theme = typeof ThemeSchema.Type;

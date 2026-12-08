@@ -2,10 +2,13 @@ import { Option, Record as Rec, Schema, pipe } from "effect";
 
 import type { RuleContext } from "#/config/index.ts";
 
+/** @hime5 fu4.check-workflows.settings.names */
 const Names = Schema.String.pipe(Schema.Array, Schema.NullOr);
 
+/** @hime5 fu4.check-workflows.settings.runner */
 const Runner = Schema.Struct({ labels: Schema.optional(Names) });
 
+/** @hime5 fu4.check-workflows.settings.actionlint-settings */
 const ActionlintSettings = Schema.Struct({
   "self-hosted-runner": Runner.pipe(Schema.NullOr, Schema.optional),
   "config-variables": Schema.optional(Names),

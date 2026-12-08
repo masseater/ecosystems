@@ -29,14 +29,14 @@ const meta = {
 const severityOf = (modern: Option.Option<boolean>, noUploads: boolean): Severity => {
   if (Option.contains(modern, true)) {
     if (noUploads) {
-      return "low";
+      return SEVERITY.low;
     }
-    return "medium";
+    return SEVERITY.medium;
   }
   if (noUploads) {
-    return "medium";
+    return SEVERITY.medium;
   }
-  return "high";
+  return SEVERITY.high;
 };
 
 const before = (left: readonly number[], right: readonly number[]): boolean =>

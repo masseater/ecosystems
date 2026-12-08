@@ -107,5 +107,5 @@ export const isCleanRead =
   (node: SyntaxNode): boolean =>
     pipe(
       variableOf(node),
-      Option.exists((name) => valueOf(name)(scope) === "clean"),
+      Option.exists((name) => valueOf(name)(scope) === STATUS.clean),
     );

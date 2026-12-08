@@ -31,12 +31,14 @@ const FIRST_COLUMN = 1;
  */
 export const VERDICTS = ["adopted", "skipped", "changed"] as const;
 
+/** @hime5 msch.upstream-record.entry */
 const Entry = Schema.Struct({
   reviewed: Schema.String,
   verdict: Schema.Literals(VERDICTS),
   reason: Schema.String.check(Schema.isNonEmpty()),
 });
 
+/** @hime5 msch.upstream-record.manifest */
 const Manifest = Schema.Struct({
   upstream: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
 });

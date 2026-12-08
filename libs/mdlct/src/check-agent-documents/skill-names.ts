@@ -1,3 +1,4 @@
+import { TAG } from "@r_masseater/y8";
 import {
   defineRule,
   descendants,
@@ -119,7 +120,7 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
     ),
     ...pipe(
       nodes,
-      Arr.filter((node) => node.type === "code"),
+      Arr.filter((node) => node.type === TAG.code),
       Arr.flatMap(codeMentions(context, names)),
     ),
   ];

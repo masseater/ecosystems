@@ -2,6 +2,7 @@ import { Array as Arr, Boolean as Bool, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
 import type { Permissions, BasePermission } from "#/presets/audit-workflows/common-model.ts";
+import { CACHE_MODE } from "#/presets/audit-workflows/common-model.ts";
 import { SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type {
   Confidence,
@@ -81,7 +82,7 @@ const workflowVerdicts = (
   }
   return pipe(
     [...permissions.permissions],
-    Arr.filter(([, permission]) => permission === "write"),
+    Arr.filter(([, permission]) => permission === CACHE_MODE.write),
     Arr.map(([name]): Verdict => [
       KNOWN.get(name) ?? "medium",
       SEVERITY.high,

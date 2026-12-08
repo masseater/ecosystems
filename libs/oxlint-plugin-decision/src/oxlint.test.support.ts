@@ -277,6 +277,7 @@ export const decisionLines = (run: OxlintRun): readonly string[] =>
     ),
   );
 
+/** @hime5 oxlint-plugin-decision.test.oxlint.span-schema */
 const Span = Schema.Struct({
   offset: Schema.Finite,
   line: Schema.Finite,
@@ -284,12 +285,14 @@ const Span = Schema.Struct({
   length: Schema.Finite,
 });
 
+/** @hime5 oxlint-plugin-decision.test.oxlint.diagnostic-schema */
 const Diagnostic = Schema.Struct({
   code: Schema.String,
   message: Schema.String,
   labels: Schema.Array(Schema.Struct({ span: Span })),
 });
 
+/** @hime5 oxlint-plugin-decision.test.oxlint.report-schema */
 const Report = Schema.fromJsonString(Schema.Struct({ diagnostics: Schema.Array(Diagnostic) }));
 
 /** @internal */

@@ -2,7 +2,10 @@ import { Array as Arr, Schema, pipe } from "effect";
 
 import type { AgentInput } from "./judge-input.ts";
 
-/** @internal */
+/**
+ * @hime5 msch.agent-prompt.agent-answer
+ * @internal
+ */
 export const AgentAnswer = Schema.Struct({
   verdict: Schema.Literals(["violation", "pass", "unknown"]),
   quote: Schema.String,

@@ -5,10 +5,8 @@ import { parseBare } from "#/presets/audit-workflows/expressions.ts";
 import { matchesPattern } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr, Expr, Literal, Spanned } from "#/presets/expression-tree/index.ts";
 
-/** @hime5 fu4.bot-conditions-walk.literal-expr */
 type LiteralExpr = Extract<Expr, { readonly type: "literal" }>;
 
-/** @hime5 fu4.bot-conditions-walk.binary-expr */
 type BinaryExpr = Extract<Expr, { readonly type: "binary" }>;
 
 /** @hime5 fu4.bot-conditions-walk.walk */

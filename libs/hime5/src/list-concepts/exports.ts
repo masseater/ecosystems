@@ -1,5 +1,4 @@
 import {
-  PACKAGE_JSON_FILE,
   ROOT_SUBPATH,
   SUBPATH_PREFIX,
   exportEntriesOf,
@@ -8,6 +7,7 @@ import {
 import { getNameOfDeclaration } from "@r_masseater/repo-kit/compiler";
 import type { Checker, Declaration } from "@r_masseater/repo-kit/compiler";
 import { readManifest } from "@r_masseater/repo-kit/package-dependencies";
+import { packageDirectoryOf } from "@r_masseater/repo-kit/project";
 import type { Project } from "@r_masseater/repo-kit/project";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { declarationsOf, resolvedSymbol } from "@r_masseater/repo-kit/syntax";
@@ -95,20 +95,6 @@ const groupSubpaths = (
   );
 };
 
-const nearestPackageDirectory = (
-  directory: string,
-  root: string,
-): Effect.Effect<string, never, RepositoryFiles> =>
-  Effect.gen(function* findPackageDir() {
-    const files = yield* RepositoryFiles;
-    const hasManifest = yield* files.exists(files.join(directory, PACKAGE_JSON_FILE));
-    const parent = files.dirname(directory);
-    if (hasManifest || directory === root || parent === directory) {
-      return directory;
-    }
-    return yield* nearestPackageDirectory(parent, root);
-  });
-
 const collectTargetRecords = Effect.fn("collectTargetRecords")(function* collectTargetRecords(
   project: Project,
   context: { readonly root: string; readonly packageDir: string },
@@ -153,7 +139,7 @@ const buildExportIndex = (records: readonly ExportRecord[]): ExportIndex => {
 export const exportIndexForProject = Effect.fn("exportIndexForProject")(
   function* exportIndexForProject(root: string, configPath: string, project: Project) {
     const files = yield* RepositoryFiles;
-    const packageDir = yield* nearestPackageDirectory(files.dirname(configPath), root);
+    const packageDir = yield* packageDirectoryOf(root)(files.dirname(configPath));
     const manifest = yield* readManifest(packageDir);
     if (Option.isNone(manifest) || !Predicate.isNotNullish(manifest.value.exports)) {
       return buildExportIndex([]);

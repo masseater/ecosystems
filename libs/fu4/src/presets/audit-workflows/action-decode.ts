@@ -1,5 +1,6 @@
 import { Result } from "effect";
 
+import { YAML_KIND } from "#/config/index.ts";
 import type {
   ActionModel,
   ActionStepModel,
@@ -78,7 +79,7 @@ const dockerImage: Decoder<DockerImage> = untagged<DockerImage>(
   (node) =>
     Result.liftPredicate(
       { type: "dockerfile" } as const,
-      () => node.kind === "scalar" && node.value === "Dockerfile",
+      () => node.kind === YAML_KIND.scalar && node.value === "Dockerfile",
       () => "not Dockerfile",
     ),
   map(loe(dockerUses))((image): DockerImage => ({ type: "image", image })),

@@ -9,6 +9,7 @@ export class UnreadableBody extends taggedError<
   { readonly brand: unique symbol }
 >()("UnreadableBody", { message: Schema.String }) {}
 
+/** @hime5 workers-otel.otlp-spans.span */
 const Span = Schema.Struct({
   traceId: Schema.String,
   spanId: Schema.String,
@@ -19,16 +20,19 @@ const Span = Schema.Struct({
   attributes: Attributes,
 });
 
+/** @hime5 workers-otel.otlp-spans.scope-spans */
 const ScopeSpans = Schema.Struct({
   scope: Schema.optional(Scope),
   spans: Schema.Array(Span),
 });
 
+/** @hime5 workers-otel.otlp-spans.resource-spans */
 export const ResourceSpans = Schema.Struct({
   resource: Schema.optional(Resource),
   scopeSpans: Schema.Array(ScopeSpans),
 });
 
+/** @hime5 workers-otel.otlp-spans.trace-request */
 export const TraceRequest = Schema.Struct({ resourceSpans: Schema.Array(ResourceSpans) });
 
 type ReceivedSpan = Readonly<{

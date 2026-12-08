@@ -39,14 +39,17 @@ const LIKELY = 0.95;
 /** @hime5 oxlint-plugin-decision.test.mock-cloudflare.unlikely */
 const UNLIKELY = 0.05;
 
+/** @hime5 oxlint-plugin-decision.test.mock-cloudflare.criteria-schema */
 const Criteria = Schema.Record(Schema.String, Schema.NullOr(Schema.String));
 
+/** @hime5 oxlint-plugin-decision.test.mock-cloudflare.question-schema */
 const Question = Schema.Struct({
   type: Schema.String,
   instructions: Schema.String,
   criteria: Schema.optional(Criteria),
 });
 
+/** @hime5 oxlint-plugin-decision.test.mock-cloudflare.run-body-schema */
 const RunBody = Schema.Struct({
   model: Schema.String,
   state: Schema.Unknown,

@@ -41,6 +41,7 @@ export type SourceServices = FileSystem.FileSystem | Path.Path | HttpClient.Http
  */
 export type SourceError = VpToolsError | PlatformError.PlatformError;
 
+/** @hime5 vite-plus-adopt.source.index */
 const Index = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
 
 const readIndex = (

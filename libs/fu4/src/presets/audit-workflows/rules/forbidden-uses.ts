@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
+import { ACCESS } from "#/presets/audit-workflows/config-model.ts";
 import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import {
   atPath,
@@ -27,7 +28,7 @@ const denied = (context: AuditContext, ref: RepoRef): Option.Option<boolean> =>
         config.patterns,
         Arr.some((pattern) => patternMatches(pattern)(ref)),
       );
-      if (config.type === "allow") {
+      if (config.type === ACCESS.allow) {
         return !matched;
       }
       return matched;

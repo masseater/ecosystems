@@ -12,10 +12,12 @@ const MAX_TOKENS = 2048;
 /** @hime5 node-repo.model-server-rpc.min-tokens */
 const MIN_TOKENS = 1;
 
+/** @hime5 node-repo.model-server-rpc.model-key-schema */
 export const ModelKeySchema = Schema.Struct({ model: Schema.String, dtype: Schema.String });
 
 export type ModelKey = typeof ModelKeySchema.Type;
 
+/** @hime5 node-repo.model-server-rpc.embed-payload-schema */
 const EmbedPayloadSchema = Schema.Struct({
   model: Schema.String,
   dtype: Schema.String,
@@ -25,10 +27,12 @@ const EmbedPayloadSchema = Schema.Struct({
 
 export type EmbedPayload = typeof EmbedPayloadSchema.Type;
 
+/** @hime5 node-repo.model-server-rpc.vectors-schema */
 export const VectorsSchema = Schema.Finite.pipe(Schema.Array, Schema.Array);
 
 export type Vectors = typeof VectorsSchema.Type;
 
+/** @hime5 node-repo.model-server-rpc.status-schema */
 const StatusSchema = Schema.Struct({ pid: Schema.Int, models: Schema.Array(Schema.String) });
 
 export type Status = typeof StatusSchema.Type;

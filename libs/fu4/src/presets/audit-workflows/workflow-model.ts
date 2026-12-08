@@ -15,7 +15,6 @@ import type {
 /** @hime5 fu4.workflow-model.dispatch-input-type */
 export type DispatchInputType = "boolean" | "choice" | "environment" | "number" | "string";
 
-/** @hime5 fu4.workflow-model.call-input-type */
 export type CallInputType = Exclude<DispatchInputType, "choice" | "environment">;
 
 /** @hime5 fu4.workflow-model.workflow-call-event */

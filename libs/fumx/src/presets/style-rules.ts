@@ -10,16 +10,19 @@ export const HABIT_KINDS = [HABIT_KIND.keep, HABIT_KIND.fix, HABIT_KIND.suggest]
 
 export type HabitKind = (typeof HABIT_KINDS)[number];
 
+/** @hime5 fumx.style-rules.chord-habit-schema */
 export const ChordHabitSchema = Schema.Struct({
   type: Schema.Literal("chord"),
   context: Schema.String,
   next: Schema.String,
 });
 
+/** @hime5 fumx.style-rules.subject-schema */
 export const SubjectSchema = Schema.Union([ChordHabitSchema, MixHabitSchema]);
 
 export type Subject = typeof SubjectSchema.Type;
 
+/** @hime5 fumx.style-rules.habit-rule-schema */
 export const HabitRuleSchema = Schema.Struct({
   habit: SubjectSchema,
   kind: Schema.Literals(HABIT_KINDS),
@@ -29,6 +32,7 @@ export const HabitRuleSchema = Schema.Struct({
 
 export type HabitRule = typeof HabitRuleSchema.Type;
 
+/** @hime5 fumx.style-rules.style-rules-schema */
 export const StyleRulesSchema = Schema.Struct({
   name: Schema.String,
   habits: Schema.Array(HabitRuleSchema),

@@ -32,10 +32,13 @@ const YML = Effect.succeed("yml");
 /** @hime5 fu4.generate-data.popular.no-fields */
 const NO_FIELDS = Effect.succeed({});
 
+/** @hime5 fu4.generate-data.popular.text */
 const Text = Schema.String.pipe(Schema.withDecodingDefaultKey(EMPTY));
 
+/** @hime5 fu4.generate-data.popular.skip */
 const Skip = Schema.Boolean.pipe(Schema.withDecodingDefaultKey(NOT_SKIPPED));
 
+/** @hime5 fu4.generate-data.popular.registry-entry */
 const RegistryEntry = Schema.Struct({
   slug: Schema.String,
   path: Text,
@@ -49,16 +52,21 @@ const decodeRegistry = Schema.decodeEffect(Schema.fromJsonString(Schema.Array(Re
 
 type Entry = typeof RegistryEntry.Type;
 
+/** @hime5 fu4.generate-data.popular.fields */
 const Fields = Schema.Record(Schema.String, Schema.Unknown);
 
+/** @hime5 fu4.generate-data.popular.input */
 const Input = Schema.NullOr(Fields);
 
+/** @hime5 fu4.generate-data.popular.inputs */
 const Inputs = Schema.NullOr(Schema.Record(Schema.String, Input)).pipe(
   Schema.withDecodingDefaultKey(NO_FIELDS),
 );
 
+/** @hime5 fu4.generate-data.popular.outputs */
 const Outputs = Schema.NullOr(Fields).pipe(Schema.withDecodingDefaultKey(NO_FIELDS));
 
+/** @hime5 fu4.generate-data.popular.action-yaml */
 const ActionYaml = Schema.Struct({
   name: Text,
   inputs: Inputs,

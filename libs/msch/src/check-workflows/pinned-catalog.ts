@@ -33,7 +33,6 @@ export type PinnedServices = FileSystem.FileSystem | Path.Path | RepositoryFiles
 /** @hime5 msch.pinned-catalog.done */
 type Done = Effect.Effect<void>;
 
-/** @hime5 msch.pinned-catalog.git-output */
 type GitOutput = RepositoryFiles["Service"]["gitOutput"];
 
 /** @hime5 msch.pinned-catalog.entry */

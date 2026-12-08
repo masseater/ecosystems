@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Schema } from "effect";
 
+/** @hime5 desktop-shell.publish-updates.manifest-schema */
 const Manifest = Schema.fromJsonString(
   Schema.Struct({ name: Schema.String, version: Schema.String }),
 );

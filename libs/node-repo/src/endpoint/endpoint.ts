@@ -12,10 +12,12 @@ export const TOKEN_PARAMETER = "token";
 /** @hime5 node-repo.endpoint.read-interval */
 const READ_INTERVAL = Duration.fromInputUnsafe("1 second");
 
+/** @hime5 node-repo.endpoint.server-endpoint */
 export const ServerEndpoint = Schema.Struct({ port: Schema.Int, token: Schema.String }).annotate({
   identifier: "ServerEndpoint",
 });
 
+/** @hime5 node-repo.endpoint.server-endpoint-json */
 const ServerEndpointJson = Schema.fromJsonString(ServerEndpoint);
 
 const decodeEndpoint = Schema.decodeUnknownEffect(ServerEndpointJson);

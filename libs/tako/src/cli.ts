@@ -4,13 +4,13 @@ import { Console, Effect, FileSystem, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
 import { failWith } from "#/errors.ts";
-import { FORMATS, THEMES } from "#/figure/index.ts";
+import { FORMAT, FORMATS, THEMES } from "#/figure/index.ts";
 import type { Format } from "#/figure/index.ts";
 
 import { renderFigure } from "./render.ts";
 
 /** @hime5 tako.cli.default-format */
-const DEFAULT_FORMAT: Format = "svg";
+const DEFAULT_FORMAT: Format = FORMAT.svg;
 
 /** @hime5 tako.cli.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;

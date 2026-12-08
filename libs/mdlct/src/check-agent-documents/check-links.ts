@@ -1,3 +1,4 @@
+import { TAG } from "@r_masseater/y8";
 import { descendants, destinationOf } from "@r_masseater/y8/rules";
 import type { MarkdownNode, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Boolean as Bool, Match, Option, String as Str, pipe } from "effect";
@@ -140,6 +141,6 @@ const checkLink =
 export const checkLinks = (context: RuleContext, index: SkillIndex): readonly Finding[] =>
   pipe(
     descendants(context.root),
-    Arr.filter((node) => node.type === "link"),
+    Arr.filter((node) => node.type === TAG.link),
     Arr.flatMap(checkLink(index)),
   );

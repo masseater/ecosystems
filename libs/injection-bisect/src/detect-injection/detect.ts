@@ -59,6 +59,7 @@ export type ProbeEvent =
 
 const ignore = (): Effect.Effect<void> => Effect.void;
 
+/** @hime5 injection-bisect.detect.probe-listener */
 export const ProbeListener = Context.Reference<(event: ProbeEvent) => Effect.Effect<void>>(
   "@r_masseater/injection-bisect/detect-injection/detect/ProbeListener",
   { defaultValue: () => ignore },

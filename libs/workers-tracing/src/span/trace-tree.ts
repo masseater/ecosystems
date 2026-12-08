@@ -22,6 +22,7 @@ const ROOT_DEPTH = 1;
 /** @hime5 workers-tracing.trace-tree.indent */
 const INDENT = "  ";
 
+/** @hime5 workers-tracing.trace-tree.unix-nano */
 const UnixNano = Schema.Union([Schema.String, Schema.Finite]).pipe(
   Schema.decodeTo(Schema.BigInt, {
     decode: SchemaGetter.transform(BigInt),
@@ -29,6 +30,7 @@ const UnixNano = Schema.Union([Schema.String, Schema.Finite]).pipe(
   }),
 );
 
+/** @hime5 workers-tracing.trace-tree.span-annotations */
 const SpanAnnotations = Schema.Struct({
   service: Schema.optional(Schema.String),
   traceId: Schema.String,
@@ -42,6 +44,7 @@ const SpanAnnotations = Schema.Struct({
 
 export type ReceivedSpan = typeof SpanAnnotations.Type;
 
+/** @hime5 workers-tracing.trace-tree.span-event */
 const SpanEvent = Schema.Struct({
   source: Schema.Struct({ message: Schema.Literal("otlp.span"), annotations: SpanAnnotations }),
 });
@@ -132,6 +135,7 @@ const isSeenIn =
       Arr.some((span) => span.spanName === name),
     );
 
+/** @hime5 workers-tracing.trace-tree.request-url */
 const RequestUrl = Schema.Struct({ url: Schema.Struct({ full: Schema.String }) });
 
 const decodeRequestUrl = Schema.decodeUnknownOption(RequestUrl);

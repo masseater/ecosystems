@@ -20,8 +20,10 @@ const FIXTURE = "fixtures/actionlint/globs.json";
 /** @hime5 fu4.test.actionlint-globs.ref-kind */
 const REF = "ref";
 
+/** @hime5 fu4.test.actionlint-globs.invalid-schema */
 const InvalidSchema = Schema.Struct({ message: Schema.String, column: Schema.Int });
 
+/** @hime5 fu4.test.actionlint-globs.glob-schema */
 const GlobSchema = Schema.Struct({
   id: Schema.String,
   glob: Schema.Literals(["ref", "path"]),
@@ -31,6 +33,7 @@ const GlobSchema = Schema.Struct({
 
 type Glob = typeof GlobSchema.Type;
 
+/** @hime5 fu4.test.actionlint-globs.recorded */
 const Recorded = GlobSchema.pipe(Schema.Array, Schema.fromJsonString);
 
 /** @hime5 fu4.test.actionlint-globs.outcome */

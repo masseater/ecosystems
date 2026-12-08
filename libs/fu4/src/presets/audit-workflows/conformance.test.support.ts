@@ -13,6 +13,7 @@ import { findingsOf } from "./run.ts";
 import { settingsOf } from "./settings.ts";
 import type { ZizmorSettings } from "./settings.ts";
 
+/** @hime5 fu4.test.conformance-support.expected-finding */
 export const ExpectedFinding = Schema.Struct({
   ident: Schema.String,
   line: Schema.Finite,
@@ -25,6 +26,7 @@ export const ExpectedFinding = Schema.Struct({
 
 export type Expected = typeof ExpectedFinding.Type;
 
+/** @hime5 fu4.test.conformance-support.probe-message */
 const ProbeMessage = Schema.fromJsonString(
   Schema.Struct({
     audit: Schema.String,

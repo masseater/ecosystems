@@ -5,14 +5,8 @@ import type {
   TypeSymbol,
   VariableDeclaration,
 } from "@r_masseater/repo-kit/compiler";
-import {
-  isObjectType,
-  listConfigFiles,
-  mentions,
-  typeScriptCompiler,
-  withProject,
-} from "@r_masseater/repo-kit/project";
-import type { Project, Workspace } from "@r_masseater/repo-kit/project";
+import { isObjectType, mentions, openWorkspace, withProject } from "@r_masseater/repo-kit/project";
+import type { Project } from "@r_masseater/repo-kit/project";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { declarationsOf, descendantsOf, lineOf } from "@r_masseater/repo-kit/syntax";
 import { schemaTypeOf } from "@r_masseater/repo-kit/values";
@@ -164,11 +158,11 @@ const describePair =
 
 export const similarShapes = Effect.fn("similarShapes")(function* similarShapes(root: string) {
   const files = yield* RepositoryFiles;
-  const compiler = yield* typeScriptCompiler;
-  const generated = yield* files.generatedFiles(root);
-  const workspace: Workspace = { compiler, root, generated };
-  const configPaths = yield* listConfigFiles(root);
-  const tagged = yield* pipe(configPaths, Effect.filter(mentions(`@${OWNER_TAG}`)(compiler)));
+  const { workspace, configPaths } = yield* openWorkspace(root);
+  const tagged = yield* pipe(
+    configPaths,
+    Effect.filter(mentions(`@${OWNER_TAG}`)(workspace.compiler)),
+  );
   const found = yield* Effect.forEach(
     tagged,
     (configPath) =>

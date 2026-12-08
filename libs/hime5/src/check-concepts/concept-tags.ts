@@ -210,6 +210,11 @@ const constantProblemOf =
     return tagProblemOf(declaration, "holds a value, so it names a concept.");
   };
 
+const conceptTagProblem =
+  (node: Node) =>
+  (message: string): Problem =>
+    problemAt({ rule: CONCEPT_TAG_RULE, message })(node);
+
 export const untaggedConstantsIn =
   (checker: Checker, program: Program) =>
   (sourceFile: SourceFile): readonly Problem[] =>
@@ -221,11 +226,9 @@ export const untaggedConstantsIn =
       Arr.filter((declaration) => isModuleConst(declaration)),
       Arr.filter((declaration) => holdsValue(checker)(declaration)),
       Arr.map((declaration) =>
-        constantProblemOf(
-          checker,
-          program,
-        )(declaration).pipe(
-          Option.map((message) => problemAt({ rule: CONCEPT_TAG_RULE, message })(declaration)),
+        Option.map(
+          constantProblemOf(checker, program)(declaration),
+          conceptTagProblem(declaration),
         ),
       ),
       Arr.getSomes,
@@ -256,12 +259,7 @@ export const untaggedTypesIn =
       Arr.fromIterable,
       Arr.filter((statement) => isModuleType(statement)),
       Arr.map((declaration) =>
-        typeProblemOf(
-          checker,
-          program,
-        )(declaration).pipe(
-          Option.map((message) => problemAt({ rule: CONCEPT_TAG_RULE, message })(declaration)),
-        ),
+        Option.map(typeProblemOf(checker, program)(declaration), conceptTagProblem(declaration)),
       ),
       Arr.getSomes,
     );

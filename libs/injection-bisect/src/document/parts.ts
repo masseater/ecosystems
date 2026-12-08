@@ -15,7 +15,6 @@ export interface Part {
   readonly span: Span;
 }
 
-/** @hime5 injection-bisect.parts.range */
 type Range = Pick<Part, "from" | "to">;
 
 const spanOfRange = (sentences: readonly Span[], { from, to }: Range): Span => ({

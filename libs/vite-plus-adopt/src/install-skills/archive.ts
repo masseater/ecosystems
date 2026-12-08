@@ -64,6 +64,7 @@ const SINGLE = 1;
 /** @hime5 vite-plus-adopt.archive.short-commit */
 const SHORT_COMMIT = 7;
 
+/** @hime5 vite-plus-adopt.archive.frontmatter */
 const Frontmatter = Schema.Struct({ name: Schema.String });
 
 const decodeFrontmatter = Schema.decodeUnknownOption(Frontmatter);

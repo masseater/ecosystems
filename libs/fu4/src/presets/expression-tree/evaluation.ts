@@ -36,6 +36,7 @@ const INDENT = 2;
 /** @hime5 fu4.evaluation.json-null */
 const JSON_NULL: Schema.Json = Option.getOrNull(Option.none());
 
+/** @hime5 fu4.evaluation.json-text */
 const JsonText = Schema.fromJsonString(Schema.Json, { space: INDENT });
 
 const parseJson = Schema.decodeUnknownOption(JsonText);

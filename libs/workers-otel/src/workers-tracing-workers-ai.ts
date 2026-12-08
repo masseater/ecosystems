@@ -41,16 +41,21 @@ export class WorkersAiError extends taggedError<
   cause: Schema.Unknown,
 }) {}
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.api-errors */
 const ApiErrors = Schema.Struct({
   errors: Schema.NonEmptyArray(Schema.Struct({ code: Schema.Finite })),
 });
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.choice */
 const Choice = Schema.Struct({ finish_reason: Schema.String });
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.tokens */
 const Tokens = Schema.optional(Schema.Finite);
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.usage */
 const Usage = Schema.Struct({ prompt_tokens: Tokens, completion_tokens: Tokens });
 
+/** @hime5 workers-otel.workers-tracing-workers-ai.answer */
 const Answer = Schema.Struct({
   choices: Choice.pipe(Schema.Array, Schema.optional),
   usage: Schema.optional(Usage),

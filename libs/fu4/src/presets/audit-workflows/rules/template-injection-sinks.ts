@@ -17,6 +17,7 @@ const EXTRA_SINKS: readonly (readonly [string, readonly string[]])[] = [
   ["addnab/docker-run-action", ["options", "run"]],
 ];
 
+/** @hime5 fu4.template-injection-sinks.sink-table */
 const SinkTable = Schema.Array(Schema.Tuple([Schema.String, Schema.Array(Schema.String)]));
 
 /** @hime5 fu4.template-injection-sinks.codeql-sinks */

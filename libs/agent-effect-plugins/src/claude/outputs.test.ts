@@ -3,10 +3,8 @@ import { describe, expectTypeOf, it } from "@effect/vitest";
 
 import type { HookSpecificOutputs, HookOutputSchema } from "./outputs.ts";
 
-/** @hime5 agent-effect-plugins.test.outputs.sdk-specific */
 type SdkSpecific = NonNullable<SyncHookJSONOutput["hookSpecificOutput"]>;
 
-/** @hime5 agent-effect-plugins.test.outputs.sdk-specific-event */
 type SdkSpecificEvent = SdkSpecific["hookEventName"];
 
 type Ours = typeof HookSpecificOutputs;

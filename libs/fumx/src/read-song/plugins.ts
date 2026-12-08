@@ -128,7 +128,6 @@ const pluginOf: From<PluginNode, Compiled<Plugin>> = (node) => {
   };
 };
 
-/** @hime5 fumx.plugins.argument */
 type Argument = PluginUse["arguments"][number];
 
 const argumentOf: From<PluginUseNode, From<PluginParam, Compiled<Option.Option<Argument>>>> =

@@ -14,12 +14,16 @@ const orEmpty = <Self extends Schema.Top>(
 ): Schema.withDecodingDefault<Self> =>
   schema.pipe(Schema.withDecodingDefault(Effect.succeed(empty)));
 
+/** @hime5 workers-otel.otlp-schema.attributes-schema */
 const AttributesSchema = Schema.Record(Schema.String, Schema.Unknown);
 
+/** @hime5 workers-otel.otlp-schema.optional-string */
 const OptionalString = Schema.optionalKey(Schema.String);
 
+/** @hime5 workers-otel.otlp-schema.resource-schema */
 const ResourceSchema = orEmpty(Schema.Struct({ attributes: orEmpty(AttributesSchema, {}) }), {});
 
+/** @hime5 workers-otel.otlp-schema.scope-schema */
 const ScopeSchema = orEmpty(
   Schema.Struct({
     name: orEmpty(Schema.String, ""),
@@ -29,10 +33,13 @@ const ScopeSchema = orEmpty(
   {},
 );
 
+/** @hime5 workers-otel.otlp-schema.unknown-array */
 const UnknownArray = orEmpty(Schema.Array(Schema.Unknown), []);
 
+/** @hime5 workers-otel.otlp-schema.status-schema */
 const StatusSchema = Schema.Struct({ code: OptionalString, message: OptionalString });
 
+/** @hime5 workers-otel.otlp-schema.span-schema */
 const SpanSchema = Schema.Struct({
   traceId: Schema.String,
   spanId: Schema.String,
@@ -47,6 +54,7 @@ const SpanSchema = Schema.Struct({
   status: orEmpty(StatusSchema, {}),
 });
 
+/** @hime5 workers-otel.otlp-schema.log-record-schema */
 const LogRecordSchema = Schema.Struct({
   timeUnixNano: OptionalString,
   observedTimeUnixNano: OptionalString,
@@ -58,8 +66,10 @@ const LogRecordSchema = Schema.Struct({
   spanId: OptionalString,
 });
 
+/** @hime5 workers-otel.otlp-schema.data-schema */
 const DataSchema = Schema.optionalKey(Schema.Struct({ dataPoints: UnknownArray }));
 
+/** @hime5 workers-otel.otlp-schema.metric-schema */
 const MetricSchema = Schema.Struct({
   name: Schema.String,
   description: OptionalString,
@@ -71,44 +81,53 @@ const MetricSchema = Schema.Struct({
   summary: DataSchema,
 });
 
+/** @hime5 workers-otel.otlp-schema.scope-spans-schema */
 const ScopeSpansSchema = Schema.Struct({
   scope: ScopeSchema,
   spans: orEmpty(Schema.Array(SpanSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.resource-spans-schema */
 const ResourceSpansSchema = Schema.Struct({
   resource: ResourceSchema,
   scopeSpans: orEmpty(Schema.Array(ScopeSpansSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.trace-request-schema */
 const TraceRequestSchema = Schema.Struct({
   resourceSpans: orEmpty(Schema.Array(ResourceSpansSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.scope-logs-schema */
 const ScopeLogsSchema = Schema.Struct({
   scope: ScopeSchema,
   logRecords: orEmpty(Schema.Array(LogRecordSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.resource-logs-schema */
 const ResourceLogsSchema = Schema.Struct({
   resource: ResourceSchema,
   scopeLogs: orEmpty(Schema.Array(ScopeLogsSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.logs-request-schema */
 const LogsRequestSchema = Schema.Struct({
   resourceLogs: orEmpty(Schema.Array(ResourceLogsSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.scope-metrics-schema */
 const ScopeMetricsSchema = Schema.Struct({
   scope: ScopeSchema,
   metrics: orEmpty(Schema.Array(MetricSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.resource-metrics-schema */
 const ResourceMetricsSchema = Schema.Struct({
   resource: ResourceSchema,
   scopeMetrics: orEmpty(Schema.Array(ScopeMetricsSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.metrics-request-schema */
 const MetricsRequestSchema = Schema.Struct({
   resourceMetrics: orEmpty(Schema.Array(ResourceMetricsSchema), []),
 });

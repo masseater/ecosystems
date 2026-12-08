@@ -24,6 +24,7 @@ const isNotebook = (value: unknown): value is INotebookContent =>
   Predicate.hasProperty(value, "cells") &&
   Arr.isArray(value.cells);
 
+/** @hime5 injection-bisect.notebook.notebook-from-json */
 const NotebookFromJson = Schema.fromJsonString(Schema.declare(isNotebook));
 
 const decodeNotebook = Schema.decodeUnknownEffect(NotebookFromJson);

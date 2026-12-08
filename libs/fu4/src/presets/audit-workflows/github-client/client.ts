@@ -26,18 +26,23 @@ const CAPACITY = Number.MAX_SAFE_INTEGER;
 /** @hime5 fu4.client.no-query */
 const NO_QUERY = {};
 
+/** @hime5 fu4.client.repo */
 const Repo = Schema.Struct({ default_branch: Schema.String });
 
+/** @hime5 fu4.client.tag-lookup */
 const TagLookup = Schema.Struct({
   object: Schema.Struct({ sha: Schema.String, type: Schema.Literals(["commit", "tag"]) }),
 });
 
+/** @hime5 fu4.client.comparison */
 const Comparison = Schema.Struct({
   status: Schema.Literals(["ahead", "behind", "diverged", "identical"]),
 });
 
+/** @hime5 fu4.client.advisories */
 const Advisories = Schema.Array(Schema.Struct({ ghsa_id: Schema.String, severity: Schema.String }));
 
+/** @hime5 fu4.client.branch-commits */
 const BranchCommits = Schema.Struct({
   branches: Schema.Array(Schema.Struct({ branch: Schema.String })),
   tags: Schema.Array(Schema.String),

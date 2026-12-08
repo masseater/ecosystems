@@ -56,6 +56,7 @@ export interface MissingVersion {
   readonly reason: string;
 }
 
+/** @hime5 msch.published-dependencies.packument */
 const Packument = Schema.Struct({ versions: Schema.Record(Schema.String, Schema.Unknown) });
 
 /** @hime5 msch.published-dependencies.package */

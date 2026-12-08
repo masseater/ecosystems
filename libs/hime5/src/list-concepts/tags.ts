@@ -2,16 +2,13 @@ import {
   getJSDocTags,
   getTextOfJSDocComment,
   isCallExpression,
-  isIdentifier,
   isInterfaceDeclaration,
   isObjectLiteralExpression,
   isPropertyAssignment,
   isSourceFile,
   isTypeAliasDeclaration,
   isVariableDeclaration,
-  isVariableDeclarationList,
   isVariableStatement,
-  SyntaxKind,
 } from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
@@ -22,12 +19,12 @@ import type {
   TypeAliasDeclaration,
   TypeSymbol,
   VariableDeclaration,
-  VariableDeclarationList,
 } from "@r_masseater/repo-kit/compiler";
 import { columnOf, declarationsOf, descendantsOf, lineOf } from "@r_masseater/repo-kit/syntax";
 import { finiteValuesOf, literalValuesOf, schemaTypeOf } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 
+import { isModuleConst } from "#/check-concepts/index.ts";
 import { ConceptKindSchema } from "#/concept-report.ts";
 import type { ConceptKind, ConceptValue } from "#/concept-report.ts";
 import { CONCEPT_TAG } from "#/tool-name.ts";
@@ -78,29 +75,6 @@ export const conceptIdsOn = (node: Node): readonly string[] =>
     Arr.map((tag) => firstTokenOf(getTextOfJSDocComment(tag.comment) ?? "")),
     Arr.filter(Str.isNonEmpty),
   );
-
-const isConstList = (list: VariableDeclarationList): boolean =>
-  Option.fromUndefinedOr(list.getFirstToken()).pipe(
-    Option.exists((token) => token.kind === SyntaxKind.ConstKeyword),
-  );
-
-const isModuleStatementList = (list: VariableDeclarationList): boolean =>
-  isVariableStatement(list.parent) && isSourceFile(list.parent.parent);
-
-const isAmbientStatement = ({ parent }: VariableDeclarationList): boolean =>
-  isVariableStatement(parent) &&
-  pipe(
-    Arr.fromIterable(parent.modifiers ?? []),
-    Arr.some((modifier) => modifier.kind === SyntaxKind.DeclareKeyword),
-  );
-
-const isModuleConst = (node: Node): node is VariableDeclaration =>
-  isVariableDeclaration(node) &&
-  isIdentifier(node.name) &&
-  isVariableDeclarationList(node.parent) &&
-  isModuleStatementList(node.parent) &&
-  isConstList(node.parent) &&
-  !isAmbientStatement(node.parent);
 
 const hasTypeParameters = (node: InterfaceDeclaration | TypeAliasDeclaration): boolean =>
   Arr.isReadonlyArrayNonEmpty(Arr.fromIterable(node.typeParameters ?? []));

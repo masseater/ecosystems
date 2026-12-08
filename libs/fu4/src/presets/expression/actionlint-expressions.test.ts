@@ -77,6 +77,7 @@ const arrayMember = (lazy: Lazy): Schema.Codec<RecordedArray> =>
     deref: Schema.Boolean,
   });
 
+/** @hime5 fu4.test.actionlint-expressions.primitive-schema */
 const PrimitiveSchema = Schema.Struct({
   kind: Schema.Literals(["any", "null", "number", "bool", "string"]),
 });
@@ -87,20 +88,24 @@ const TypeSchema: Schema.Codec<RecordedType> = Schema.Union([
   arrayMember(() => TypeSchema),
 ]);
 
+/** @hime5 fu4.test.actionlint-expressions.error-schema */
 const ErrorSchema = Schema.Struct({
   message: Schema.String,
   line: Schema.Int,
   column: Schema.Int,
 });
 
+/** @hime5 fu4.test.actionlint-expressions.parse-schema */
 const ParseSchema = Schema.Struct({
   id: Schema.String,
   src: Schema.String,
   error: Schema.NullOr(ErrorSchema),
 });
 
+/** @hime5 fu4.test.actionlint-expressions.update-schema */
 const UpdateSchema = Schema.Struct({ name: Schema.String, type: TypeSchema });
 
+/** @hime5 fu4.test.actionlint-expressions.check-schema */
 const CheckSchema = Schema.Struct({
   id: Schema.String,
   src: Schema.String,
@@ -122,6 +127,7 @@ type CheckCase = typeof CheckSchema.Type;
 
 type Update = typeof UpdateSchema.Type;
 
+/** @hime5 fu4.test.actionlint-expressions.recorded-schema */
 const Recorded = Schema.fromJsonString(
   Schema.Struct({ parses: Schema.Array(ParseSchema), checks: Schema.Array(CheckSchema) }),
 );

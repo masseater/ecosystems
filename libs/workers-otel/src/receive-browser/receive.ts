@@ -163,6 +163,7 @@ const rejected = ({
     Effect.as(empty(status)),
   );
 
+/** @hime5 workers-otel.receive.client-cf */
 const ClientCf = Schema.Struct({
   verifiedBotCategory: Schema.optional(Schema.String),
   asOrganization: Schema.optional(Schema.String),

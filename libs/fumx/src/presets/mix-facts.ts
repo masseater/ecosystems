@@ -37,7 +37,6 @@ export interface MixFact {
   readonly place: MixPlace;
 }
 
-/** @hime5 fumx.mix-facts.track */
 type Track = Song["tracks"][number];
 
 export const trackKeyOf = (name: string): string => Str.replace(COPY, "")(name);
@@ -97,7 +96,6 @@ const sectionStartsOf = (song: Song): readonly number[] =>
     Arr.map((bar) => bar.index),
   );
 
-/** @hime5 fumx.mix-facts.automation */
 type Automation = Song["automations"][number];
 
 const isMove = (

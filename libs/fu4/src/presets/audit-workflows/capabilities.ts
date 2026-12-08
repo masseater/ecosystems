@@ -3,6 +3,7 @@ import { Option, Result, Schema } from "effect";
 import type { Capability } from "#/presets/audit-workflows/step.ts";
 import rows from "#/presets/upstream/zizmor/context-capabilities.json" with { type: "json" };
 
+/** @hime5 fu4.capabilities.rows */
 const Rows = Schema.Array(
   Schema.Tuple([Schema.String, Schema.Literals(["arbitrary", "structured", "fixed"])]),
 );

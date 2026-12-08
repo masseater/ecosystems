@@ -4,6 +4,7 @@ import type { Copy } from "#/check-rust/copies.ts";
 
 const taggedError = Schema.TaggedError;
 
+/** @hime5 node-repo.hand-written-copies.copy-location */
 const CopyLocation = Schema.Struct({
   path: Schema.String,
   line: Schema.Finite,

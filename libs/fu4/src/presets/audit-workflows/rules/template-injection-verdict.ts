@@ -25,7 +25,7 @@ const isMatrix = childOf("matrix");
 const SAFE = Arr.map(["needs.*.result", "steps.*.outcome", "steps.*.conclusion"], matchesPattern);
 
 /** @hime5 fu4.template-injection-verdict.unknown */
-const UNKNOWN: Verdict = ["informational", "low", "regular"];
+const UNKNOWN: Verdict = ["informational", SEVERITY.low, "regular"];
 
 const isSafe = (context: ContextExpr): boolean =>
   pipe(

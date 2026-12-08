@@ -34,7 +34,6 @@ export interface Document {
   readonly lead: string;
 }
 
-/** @hime5 intent-book.documents.reference */
 type Reference = Skill["references"][number];
 
 /** @hime5 intent-book.documents.markdown-suffix */

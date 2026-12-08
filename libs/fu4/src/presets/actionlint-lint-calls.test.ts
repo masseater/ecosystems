@@ -27,6 +27,7 @@ const KNOWN = "fixtures/actionlint-lint-calls-known-failures.txt";
 /** @hime5 fu4.test.actionlint-lint-calls.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
+/** @hime5 fu4.test.actionlint-lint-calls.error-schema */
 const ErrorSchema = Schema.Struct({
   line: Schema.Int,
   column: Schema.Int,
@@ -34,6 +35,7 @@ const ErrorSchema = Schema.Struct({
   rule: Schema.String,
 });
 
+/** @hime5 fu4.test.actionlint-lint-calls.call-schema */
 const CallSchema = Schema.Struct({
   id: Schema.String,
   content: Schema.String,
@@ -44,6 +46,7 @@ const CallSchema = Schema.Struct({
 
 type Call = typeof CallSchema.Type;
 
+/** @hime5 fu4.test.actionlint-lint-calls.recorded */
 const Recorded = CallSchema.pipe(Schema.Array, Schema.fromJsonString);
 
 /** @hime5 fu4.test.actionlint-lint-calls.here */

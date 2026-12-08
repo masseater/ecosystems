@@ -55,7 +55,6 @@ export interface RepositoryOptions {
   readonly comments?: CommentOptions;
 }
 
-/** @hime5 msch.repository-config.oxlint-override */
 type OxlintOverride = NonNullable<NonNullable<UserConfig["lint"]>["overrides"]>[number];
 
 /** @hime5 msch.repository-config.shared-cache */

@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+/** @hime5 agent-effect-plugins.antigravity-hooks-file.command-handler */
 const CommandHandler = Schema.Struct({
   type: Schema.Literal("command"),
   command: Schema.String,
@@ -8,6 +9,7 @@ const CommandHandler = Schema.Struct({
 
 export type AntigravityHandler = typeof CommandHandler.Type;
 
+/** @hime5 agent-effect-plugins.antigravity-hooks-file.matched-handlers */
 const MatchedHandlers = Schema.Struct({
   matcher: Schema.optionalKey(Schema.String),
   hooks: Schema.Array(CommandHandler),
@@ -15,10 +17,13 @@ const MatchedHandlers = Schema.Struct({
 
 export type AntigravityMatched = typeof MatchedHandlers.Type;
 
+/** @hime5 agent-effect-plugins.antigravity-hooks-file.handlers */
 const Handlers = Schema.Array(CommandHandler).pipe(Schema.optionalKey);
 
+/** @hime5 agent-effect-plugins.antigravity-hooks-file.matched */
 const Matched = Schema.Array(MatchedHandlers).pipe(Schema.optionalKey);
 
+/** @hime5 agent-effect-plugins.antigravity-hooks-file.hook-group-schema */
 export const AntigravityHookGroupSchema = Schema.Struct({
   enabled: Schema.optionalKey(Schema.Boolean),
   SessionStart: Handlers,
@@ -31,6 +36,7 @@ export const AntigravityHookGroupSchema = Schema.Struct({
 
 export type AntigravityHookGroup = typeof AntigravityHookGroupSchema.Type;
 
+/** @hime5 agent-effect-plugins.antigravity-hooks-file.hooks-file-schema */
 export const AntigravityHooksFileSchema = Schema.Record(Schema.String, AntigravityHookGroupSchema);
 
 export type AntigravityHooksFile = typeof AntigravityHooksFileSchema.Type;

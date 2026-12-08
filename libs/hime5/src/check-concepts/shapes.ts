@@ -38,7 +38,7 @@ import { Array as Arr, Option, Order, pipe } from "effect";
 import { derivedDeclarationsOf } from "./derivation.ts";
 import { declaredBy, openTypeIdsOf, sameProperty } from "./property-match.ts";
 import type { OpenTypeIds } from "./property-match.ts";
-import { shapeFlowsIn } from "./shape-flows.ts";
+import { flowProblemOf, shapeFlowsIn } from "./shape-flows.ts";
 import type { ShapeFlow } from "./shape-flows.ts";
 
 /** @hime5 hime5.shapes.shape-context */
@@ -273,36 +273,39 @@ const candidatesOf =
     return Arr.sort(candidates, matchOrder);
   };
 
-const flowProblem = (site: ShapeSite, flows: readonly ShapeFlow[]): Option.Option<Problem> =>
-  pipe(
-    flows,
-    Arr.filter((flow) => flow.declaration === site.node),
-    Arr.map((flow) => flow.target),
-    Arr.dedupe,
-    Option.liftPredicate(Arr.isReadonlyArrayNonEmpty),
-    Option.map((targets) =>
-      problemAt({
-        rule: "library-shape",
-        message: `This shape copies ${Arr.join(Arr.take(targets, CANDIDATE_LIMIT), ", ")}. Derive it from the library type instead of copying its properties.`,
-      })(site.node),
-    ),
-  );
-
-const shapeProblemOf =
-  (context: ShapeContext, open: OpenTypeIds, flows: readonly ShapeFlow[]) =>
-  (site: ShapeSite): Option.Option<Problem> => {
+const directMatchOf =
+  (context: ShapeContext, open: OpenTypeIds) =>
+  (site: ShapeSite): Option.Option<readonly [ShapeSite, Option.Option<Problem>]> => {
     const symbols = context.checker.getPropertiesOfType(site.type);
     if (symbols.length < MINIMUM_SHAPE_PROPERTIES) {
       return Option.none();
     }
-    const locals = localPropertiesOf(context.checker)(symbols);
-    return Option.liftPredicate(
-      candidatesOf(context, open)(site, locals),
-      Arr.isReadonlyArrayNonEmpty,
-    ).pipe(
-      Option.map((found) => shapeProblem(site, found)),
-      Option.orElse(() => flowProblem(site, flows)),
+    const found = candidatesOf(context, open)(site, localPropertiesOf(context.checker)(symbols));
+    const problem = Option.liftPredicate(found, Arr.isReadonlyArrayNonEmpty).pipe(
+      Option.map((matches) => shapeProblem(site, matches)),
     );
+    return Option.some([site, problem] as const);
+  };
+
+const flowsFor =
+  (context: ShapeContext, open: OpenTypeIds) =>
+  (
+    sourceFile: SourceFile,
+    matched: readonly (readonly [ShapeSite, Option.Option<Problem>])[],
+  ): readonly ShapeFlow[] => {
+    const hasUnmatched = pipe(
+      matched,
+      Arr.some(([, problem]) => Option.isNone(problem)),
+    );
+    if (!hasUnmatched) {
+      return [];
+    }
+    return shapeFlowsIn({
+      checker: context.checker,
+      program: context.program,
+      open,
+      minimumProperties: MINIMUM_SHAPE_PROPERTIES,
+    })(sourceFile);
   };
 
 export const shapeProblemsIn =
@@ -313,16 +316,16 @@ export const shapeProblemsIn =
       return [];
     }
     const open = openTypeIdsOf(context.checker);
-    const flows = shapeFlowsIn({
-      checker: context.checker,
-      program: context.program,
-      open,
-      minimumProperties: MINIMUM_SHAPE_PROPERTIES,
-    })(sourceFile);
+    const matchSite = directMatchOf(context, open);
+    const matched = Arr.getSomes(pipe(sites, Arr.map(matchSite)));
+    if (!Arr.isReadonlyArrayNonEmpty(matched)) {
+      return [];
+    }
+    const flows = flowsFor(context, open)(sourceFile, matched);
     return Arr.getSomes(
       pipe(
-        sites,
-        Arr.map((site) => shapeProblemOf(context, open, flows)(site)),
+        matched,
+        Arr.map(([site, problem]) => Option.orElse(problem, () => flowProblemOf(site.node, flows))),
       ),
     );
   };

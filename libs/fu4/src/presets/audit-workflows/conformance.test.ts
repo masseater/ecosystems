@@ -42,12 +42,14 @@ const PORTED = new Set(
   ),
 );
 
+/** @hime5 fu4.test.conformance.case */
 const Case = Schema.Struct({
   input: Schema.String,
   config: Schema.NullOr(Schema.String),
   findings: Schema.Array(ExpectedFinding),
 });
 
+/** @hime5 fu4.test.conformance.expected-json */
 const ExpectedJson = Schema.fromJsonString(ExpectedFinding);
 
 const keyOf = (entry: Expected): string =>
@@ -56,6 +58,7 @@ const keyOf = (entry: Expected): string =>
 const sorted = (entries: readonly Expected[]): readonly string[] =>
   Arr.sort(pipe(entries, Arr.map(keyOf)), Order.String);
 
+/** @hime5 fu4.test.conformance.rules-file */
 const RulesFile = Schema.Struct({ rules: Schema.optional(Schema.Unknown) });
 
 const rulesOf = (text: Option.Option<string>): Option.Option<unknown> =>

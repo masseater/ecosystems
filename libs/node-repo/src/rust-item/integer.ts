@@ -19,6 +19,7 @@ const I32_MIN = -2_147_483_648;
 /** @hime5 node-repo.integer.i32-max */
 const I32_MAX = 2_147_483_647;
 
+/** @hime5 node-repo.integer.bounds-payload */
 const BoundsPayload = Schema.Struct({
   minimum: Schema.optionalKey(Schema.Finite),
   maximum: Schema.optionalKey(Schema.Finite),

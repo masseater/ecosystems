@@ -32,12 +32,12 @@ const DEREF_PLACE =
   "object property dereference like 'a.b' or array element dereference like 'a.*'";
 
 /** @hime5 fu4.expression-parser.deref-expected */
-const DEREF_EXPECTED: readonly TokenKind[] = ["IDENT", "*"];
+const DEREF_EXPECTED: readonly TokenKind[] = [TOKEN.ident, TOKEN.star];
 
 const parseDeref = (stream: Stream, receiver: Expr): Option.Option<Expr> => {
   stream.next();
   const kind = stream.peek();
-  if (kind === "*") {
+  if (kind === TOKEN.star) {
     stream.next();
     return Option.some({ type: "array-deref", receiver });
   }
@@ -59,7 +59,7 @@ const parseIndex =
     if (Option.isNone(index)) {
       return index;
     }
-    if (stream.peek() !== "]") {
+    if (stream.peek() !== TOKEN.closeBracket) {
       return unexpected(stream)("closing bracket ']' for index access", [TOKEN.closeBracket]);
     }
     stream.next();
@@ -69,13 +69,14 @@ const parseIndex =
 const postfixStep =
   (parseOr: Level) =>
   (stream: Stream, receiver: Expr): Option.Option<Expr> => {
-    if (stream.peek() === ".") {
+    if (stream.peek() === TOKEN.dot) {
       return parseDeref(stream, receiver);
     }
     return parseIndex(parseOr)(stream, receiver);
   };
 
-const isPostfix = (stream: Stream): boolean => stream.peek() === "." || stream.peek() === "[";
+const isPostfix = (stream: Stream): boolean =>
+  stream.peek() === TOKEN.dot || stream.peek() === TOKEN.openBracket;
 
 const parsePostfix =
   (parseOr: Level): Level =>
@@ -90,7 +91,7 @@ const parsePostfix =
 const parsePrefix =
   (parseOr: Level): Level =>
   (stream) => {
-    if (stream.peek() !== "!") {
+    if (stream.peek() !== TOKEN.not) {
       return parsePostfix(parseOr)(stream);
     }
     const token = stream.next();
@@ -151,7 +152,7 @@ const outcome = (stream: Stream, root: Option.Option<Expr>): Result.Result<Expr,
     const token = stream.current();
     return Result.fail({ message: "unknown parse error", line: token.line, column: token.column });
   }
-  if (stream.peek() !== "END") {
+  if (stream.peek() !== TOKEN.end) {
     return Result.fail(remaining(stream));
   }
   return Result.succeed(root.value);

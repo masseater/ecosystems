@@ -1,6 +1,7 @@
 import { Array as Arr, Result, String as Str, pipe, Option, identity } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import type { LoE } from "#/presets/audit-workflows/common-model.ts";
 import type {
   Container,
@@ -57,10 +58,10 @@ const scalarText = (node: YamlNode): MatrixValue => {
 };
 
 export const matrixValue = (node: YamlNode): MatrixValue => {
-  if (node.kind === "sequence") {
+  if (node.kind === YAML_KIND.sequence) {
     return { kind: "array", items: pipe(node.children, Arr.map(matrixValue)) };
   }
-  if (node.kind === "mapping") {
+  if (node.kind === YAML_KIND.mapping) {
     return {
       kind: "object",
       entries: pipe(

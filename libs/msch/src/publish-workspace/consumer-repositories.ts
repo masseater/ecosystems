@@ -35,6 +35,7 @@ const OWNED = "/user/repos?affiliation=owner";
 /** @hime5 msch.consumer-repositories.repository-fields */
 const REPOSITORY_FIELDS = "{full_name,archived,fork}|tojson";
 
+/** @hime5 msch.consumer-repositories.repository */
 const Repository = Schema.Struct({
   full_name: Schema.String,
   archived: Schema.Boolean,

@@ -6,10 +6,8 @@ import type { Parser, Span } from "./parser.ts";
 import { PROSE } from "./prose.ts";
 import { inSourceOrder, spansOf } from "./span-tree.ts";
 
-/** @hime5 injection-bisect.html.node */
 type Node = DefaultTreeAdapterMap["node"];
 
-/** @hime5 injection-bisect.html.element */
 type Element = DefaultTreeAdapterMap["element"];
 
 /** @hime5 injection-bisect.html.tag */

@@ -15,6 +15,7 @@ const MANIFEST = "package.json";
 /** @hime5 agent-effect-plugins.sync.skipped-directories */
 const SKIPPED = new Set(["node_modules", ".git"]);
 
+/** @hime5 agent-effect-plugins.sync.package-fields-schema */
 const PackageFieldsSchema = Schema.Struct({
   name: Schema.String,
   description: Schema.optionalKey(Schema.String),

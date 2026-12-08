@@ -53,7 +53,6 @@ export interface Spanned {
   readonly expr: Expr;
 }
 
-/** @hime5 fu4.types.context-expr */
 export type ContextExpr = Extract<Expr, { readonly type: "context" }>;
 
 /** @hime5 fu4.types.evaluation */

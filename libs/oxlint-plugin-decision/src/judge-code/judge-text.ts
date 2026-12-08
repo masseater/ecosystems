@@ -4,6 +4,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import {
   BOOLEAN_ANSWER,
   buildRequest,
+  CiBehaviorSchema,
   isReported,
   missingEnvOf,
   nowMs,
@@ -11,6 +12,7 @@ import {
   offInCi,
   refAt,
   resolveModel,
+  TargetSchema,
 } from "#/decision/index.ts";
 import type {
   CiBehavior,
@@ -72,7 +74,7 @@ const unknownBecause = (reason: string): JudgedText => ({ status: "unknown", rea
 const matchOf = ({ rule, text }: JudgeTextInput, model: ModelRef): Match => ({
   rule: {
     id: rule.id,
-    target: "file",
+    target: TargetSchema.enums.file,
     question: rule.question,
     cutoff: rule.cutoff,
     location: rule.location ?? DEFAULT_LOCATION,
@@ -109,7 +111,10 @@ const judgeWith = (input: JudgeTextInput, model: ModelRef): JudgedText => {
 export const judgeTextWith =
   (providers: Readonly<Record<string, DecisionProvider>>) =>
   (input: JudgeTextInput): JudgedText => {
-    const ci = Option.getOrElse(Option.fromUndefinedOr(input.ci), (): CiBehavior => "off");
+    const ci = Option.getOrElse(
+      Option.fromUndefinedOr(input.ci),
+      (): CiBehavior => CiBehaviorSchema.enums.off,
+    );
     if (offInCi({ ci })) {
       return unknownBecause(OFF_IN_CI);
     }

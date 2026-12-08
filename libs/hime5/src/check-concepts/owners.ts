@@ -201,8 +201,8 @@ const mergeScans = (results: readonly OwnerScan[]): OwnerScan => ({
   ),
 });
 
-export const ownersIn = (project: Project): OwnerScan => {
-  const upstream = upstreamOwnersIn(project);
+export const ownersIn = (project: Project, taggedFiles?: ReadonlySet<string>): OwnerScan => {
+  const upstream = upstreamOwnersIn(project, taggedFiles);
   const local = pipe(
     project.sourceFiles,
     Arr.flatMap((sourceFile) =>

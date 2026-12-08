@@ -5,14 +5,17 @@ import type { Timing } from "#/bench/index.ts";
 
 import type { Run } from "./sample.ts";
 
+/** @hime5 lint-bench.hyperfine.summary-schema */
 const Summary = Schema.Struct({
   mean: Schema.Finite,
   stddev: Schema.NullOr(Schema.Finite),
   count: Schema.Finite,
 });
 
+/** @hime5 lint-bench.hyperfine.result-schema */
 const Result = Schema.Struct({ summary: Schema.Struct({ time_wall_clock: Summary }) });
 
+/** @hime5 lint-bench.hyperfine.export-schema */
 const Export = Schema.Struct({ results: Schema.Array(Result) });
 
 const decodeExport = Schema.decodeEffect(Schema.fromJsonString(Export));

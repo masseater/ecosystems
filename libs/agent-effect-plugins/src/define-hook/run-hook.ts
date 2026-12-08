@@ -65,6 +65,7 @@ const SILENT = "{}";
 
 const encodeAnswer = Schema.encodeEffect(Schema.fromJsonString(HookOutputSchema));
 
+/** @hime5 agent-effect-plugins.run-hook.event-call */
 const EventCall = Schema.Struct({
   hook_event_name: Schema.Literals(EVENTS),
   tool_name: Schema.optionalKey(Schema.String),

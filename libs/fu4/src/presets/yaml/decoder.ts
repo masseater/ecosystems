@@ -1,6 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { YamlKind, YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { codePoints } from "#/presets/text/index.ts";
 
 import { isNull, isQuoted, valueAt } from "./node.ts";
@@ -29,14 +30,14 @@ const TAGS: Readonly<Record<YamlKind, string>> = {
 };
 
 const tagOf = (node: YamlNode): string => {
-  if (node.kind === "mapping" || node.kind === "sequence") {
+  if (node.kind === YAML_KIND.mapping || node.kind === YAML_KIND.sequence) {
     return TAGS[node.kind];
   }
   return node.tag;
 };
 
 const shown = (node: YamlNode): string => {
-  if (node.kind !== "scalar") {
+  if (node.kind !== YAML_KIND.scalar) {
     return tagOf(node);
   }
   const chars = codePoints(node.value);
@@ -63,7 +64,7 @@ export const typeError = reporter(
 export const decodeString =
   (sink: Sink) =>
   (node: YamlNode): string => {
-    if (node.kind !== "scalar") {
+    if (node.kind !== YAML_KIND.scalar) {
       typeError(sink)(node, "string");
       return "";
     }
@@ -101,7 +102,7 @@ export const decodeBoolean =
   (sink: Sink) =>
   (node: YamlNode): boolean => {
     const found = pipe(
-      Option.liftPredicate(node, (each) => each.kind === "scalar"),
+      Option.liftPredicate(node, (each) => each.kind === YAML_KIND.scalar),
       Option.flatMap(scalarBoolean),
     );
     if (Option.isNone(found)) {
@@ -136,7 +137,7 @@ export const isPresent =
 export const isMappingOrError =
   (sink: Sink) =>
   (node: YamlNode, where: string): boolean => {
-    if (node.kind === "mapping") {
+    if (node.kind === YAML_KIND.mapping) {
       return true;
     }
     custom(sink)(

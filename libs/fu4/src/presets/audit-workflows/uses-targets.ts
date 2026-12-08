@@ -26,7 +26,6 @@ export interface UsesTarget {
   readonly at: (annotation: string) => SymbolicLocation;
 }
 
-/** @hime5 fu4.uses-targets.uses */
 type Uses = ReusableJob["model"]["uses"];
 
 /** @hime5 fu4.uses-targets.check */

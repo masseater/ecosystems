@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { optional } from "#/presets/record/index.ts";
 import { quote } from "#/presets/text/index.ts";
 import type {
@@ -19,7 +20,7 @@ import type { Sink } from "./sink.ts";
 const combination =
   (sink: Sink, section: string) =>
   (child: YamlNode): Option.Option<MatrixCombination> => {
-    if (child.kind === "scalar") {
+    if (child.kind === YAML_KIND.scalar) {
       return Option.map(
         parseExpression(sink)(child, "mapping of matrix combination"),
         (expression): MatrixCombination => ({ assigns: {}, expression }),
@@ -41,7 +42,7 @@ export const combinations =
   (sink: Sink) =>
   (section: string, entry: Entry): Option.Option<MatrixCombinations> => {
     const node = entry.value;
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return Option.some({
         combinations: [],
         ...optional("expression")(parseExpression(sink)(node, "array of matrix combination")),
@@ -61,7 +62,7 @@ export const combinations =
 export const row =
   (sink: Sink) =>
   (entry: Entry): Option.Option<MatrixRow> => {
-    if (entry.value.kind === "scalar") {
+    if (entry.value.kind === YAML_KIND.scalar) {
       const expression = parseExpression(sink)(entry.value, "array value for matrix variations");
       return Option.some({ values: [], ...optional("expression")(expression) });
     }

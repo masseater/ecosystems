@@ -37,7 +37,6 @@ import { pluginUseOf, pluginsOf } from "./plugins.ts";
 import { problemAt, problemsOf } from "./problem.ts";
 import type { Compiled, From, Problem } from "./problem.ts";
 
-/** @hime5 fumx.declarations.declarations */
 export type Declarations = Pick<
   Song,
   | "groove"

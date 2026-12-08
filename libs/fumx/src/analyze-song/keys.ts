@@ -61,17 +61,20 @@ const MAJOR_TONICS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb"
 /** @hime5 fumx.keys.minor-tonics */
 const MINOR_TONICS = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"];
 
-const ModeSchema = Schema.Literals(["major", "minor"]);
+/** @hime5 fumx.keys.mode-schema */
+const ModeSchema = Schema.Enum({ major: "major", minor: "minor" } as const);
 
 type Mode = typeof ModeSchema.Type;
 
 /** @hime5 fumx.keys.bar-range-fields */
 const barRangeFields = { fromBar: Schema.Int, toBar: Schema.Int };
 
+/** @hime5 fumx.keys.bar-range-schema */
 export const BarRangeSchema = Schema.Struct(barRangeFields);
 
 export type BarRange = typeof BarRangeSchema.Type;
 
+/** @hime5 fumx.keys.key-span-schema */
 export const KeySpanSchema = Schema.Struct({
   ...barRangeFields,
   tonic: Schema.String,
@@ -163,13 +166,13 @@ const candidatesAt =
     {
       tonic: MAJOR_TONICS[tonic] ?? UNKNOWN,
       pitchClass: tonic,
-      mode: "major",
+      mode: ModeSchema.enums.major,
       correlation: correlationOf(rotated(tonic)(MAJOR_PROFILE))(histogram),
     },
     {
       tonic: MINOR_TONICS[tonic] ?? UNKNOWN,
       pitchClass: tonic,
-      mode: "minor",
+      mode: ModeSchema.enums.minor,
       correlation: correlationOf(rotated(tonic)(MINOR_PROFILE))(histogram),
     },
   ];
