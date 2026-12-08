@@ -10,7 +10,7 @@ import { raisesAt } from "./release-changes.ts";
 const RELEASE_BRANCH = "msch/release";
 
 /** @hime5 msch.propose.title */
-const TITLE = "chore(release): raise the versions to publish";
+const TITLE = "chore(release): 公開する版を上げる";
 
 /** @hime5 msch.propose.file-mode */
 const FILE_MODE = "100644";

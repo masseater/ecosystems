@@ -1,16 +1,21 @@
 import type { ToolSections, GitHooksSection } from "@r_masseater/vite-plus-adopt";
-import { Array as Arr, Option, Record as Rec } from "effect";
+import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 
 import type { WorkspaceSettings } from "#/features/build-workspace-settings/index.ts";
 import type { CargoInput } from "#/features/derive-cargo-inputs/index.ts";
+import type { UnitPaths } from "#/features/run-changed/index.ts";
 import { USAGE_SPOOL } from "#/shared/config/index.ts";
 import { TOOL_BINS } from "#/shared/lib/tool-bins.ts";
-import { TASK_NAMES } from "#/shared/workspace/index.ts";
+import { ENTRIES_FILE, TASK_NAMES } from "#/shared/workspace/index.ts";
 
 export type { GitHooksSection } from "@r_masseater/vite-plus-adopt";
 
 type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
+
+type Task = Extract<Tasks[string], { readonly command: unknown }>;
+
+type TaskInputs = NonNullable<Extract<NonNullable<Task["cache"]>, object>["input"]>;
 
 export interface UsageOptions {
   readonly endpoint: string;
@@ -21,6 +26,7 @@ export interface TaskOptions {
   readonly commands: Readonly<Record<string, string>>;
   readonly usage: Option.Option<UsageOptions>;
   readonly cargo: Option.Option<CargoInputs>;
+  readonly units: readonly UnitPaths[];
 }
 
 export type CargoInputs = readonly CargoInput[];
@@ -55,11 +61,15 @@ const UNTRACKED_ENV = [
 /** @hime5 msch.repository-tasks.msch-command */
 const MSCH = "FALLOW_TYPE_AWARE_BACKEND=tsrs msch";
 
-/** @hime5 msch.repository-tasks.check-batch-sources */
-const CHECK_BATCH_SOURCES = 1000;
-
 /** @hime5 msch.repository-tasks.check-command */
-const CHECK = `TSRS_LINT_RUN_EXTERNAL_CODE=1 msch changed --batch-sources ${String(CHECK_BATCH_SOURCES)} -- vp check --deny-warnings --continue-on-error --no-error-on-unmatched-pattern`;
+const CHECK =
+  "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --deny-warnings --continue-on-error --no-error-on-unmatched-pattern";
+
+/** @hime5 msch.repository-tasks.entries-task */
+const ENTRIES_TASK = "entries";
+
+/** @hime5 msch.repository-tasks.check-unit-prefix */
+const CHECK_UNIT = "check:";
 
 /** @hime5 msch.repository-tasks.compat-command */
 const COMPAT = "msch changed -- msch publish compat-changed";
@@ -161,20 +171,47 @@ const usageTasks = (usage: Option.Option<UsageOptions>): Tasks =>
     }),
   });
 
+/** @hime5 msch.repository-tasks.quote */
+const QUOTE = "'";
+
+const quoted = (path: string): string =>
+  `${QUOTE}${Str.replaceAll(QUOTE, `${QUOTE}\\${QUOTE}${QUOTE}`)(path)}${QUOTE}`;
+
+const checkUnitsOf = (
+  units: readonly UnitPaths[],
+  run: (command: string) => string,
+  inputs: Readonly<TaskInputs>,
+): Tasks =>
+  pipe(
+    units,
+    Arr.filter(({ paths }) => Arr.isReadonlyArrayNonEmpty(paths)),
+    Arr.map(({ name, paths }): readonly [string, Task] => {
+      const command = Arr.join([CHECK, ...pipe(paths, Arr.map(quoted))], " ");
+      return [
+        `${CHECK_UNIT}${name}`,
+        {
+          command: run(command),
+          dependsOn: [ENTRIES_TASK],
+          cache: { input: [...inputs], untrackedEnv: UNTRACKED_ENV },
+        },
+      ];
+    }),
+    Rec.fromEntries,
+  );
+
 export const tasksOf = ({
   workspace,
   commands,
   usage,
   cargo,
+  units,
 }: TaskOptions): NonNullable<NonNullable<UserConfig["run"]>["tasks"]> => {
-  const inputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
+  const inputs: TaskInputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
   const run = commandOf(usage);
+  const checkUnits = checkUnitsOf(units, run, inputs);
   const checks: Tasks = {
     ...commands,
-    check: {
-      command: run(CHECK),
-      cache: { input: inputs, untrackedEnv: UNTRACKED_ENV },
-    },
+    check: { command: [], dependsOn: Rec.keys(checkUnits) },
     msch: {
       command: run(MSCH_VERIFY_COMMANDS.msch),
       dependsOn: ["check", ...workspace.tasks.native],
@@ -190,6 +227,11 @@ export const tasksOf = ({
     ...usageTasks(usage),
   };
   return {
+    [ENTRIES_TASK]: {
+      command: "msch entries",
+      cache: { input: [...inputs], output: [ENTRIES_FILE], untrackedEnv: UNTRACKED_ENV },
+    },
+    ...checkUnits,
     ...checks,
     test: {
       command: TEST,
@@ -224,6 +266,6 @@ export type ToolsSection = NonNullable<ToolSections["tools"]>;
 
 export const toolsOf = (tools: ToolsSection = {}): ToolsSection => ({
   "open-telemetry/opentelemetry-collector-releases": { version: "0.166.0", bin: ["otelcol"] },
-  "open-telemetry/weaver": { version: "0.28.0" },
+  "open-telemetry/weaver": { version: "0.29.0" },
   ...tools,
 });
