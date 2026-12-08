@@ -6,7 +6,6 @@ import { Array as Arr, Console, Effect, Path } from "effect";
 import { Argument, Command } from "effect/cli";
 
 import { checkRepository, similarShapes } from "#/check-concepts/index.ts";
-import type { SimilarPair } from "#/check-concepts/index.ts";
 import { TOOL_NAME } from "#/tool-name.ts";
 
 const failWhenAny = (problems: readonly unknown[]): Effect.Effect<void, string> => {
@@ -29,21 +28,10 @@ const check = Effect.fn("check")(function* check(directory: string) {
   return yield* failWhenAny(problems);
 });
 
-const describePair =
-  (relative: (file: string) => string) =>
-  ({ left, right, shared }: SimilarPair): string =>
-    `${left.conceptId} (${relative(left.file)}:${String(left.line)}) ~ ${right.conceptId} (${relative(right.file)}:${String(right.line)}): ${Arr.join(shared, "; ")}`;
-
 const listSimilar = Effect.fn("listSimilar")(function* listSimilar(directory: string) {
   const path = yield* Path.Path;
-  const files = yield* RepositoryFiles;
-  const root = path.resolve(directory);
-  const pairs = yield* similarShapes(root);
-  yield* Effect.forEach(
-    pairs,
-    (pair) => Console.log(describePair((file) => files.relative(root, file))(pair)),
-    { concurrency: 1, discard: true },
-  );
+  const lines = yield* similarShapes(path.resolve(directory));
+  yield* Effect.forEach(lines, (line) => Console.log(line), { concurrency: 1, discard: true });
 });
 
 /** @hime5 hime5.cli.directory */

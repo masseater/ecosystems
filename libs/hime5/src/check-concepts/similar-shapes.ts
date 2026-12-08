@@ -16,12 +16,12 @@ import { TEST_FILE } from "./name-lists.ts";
 import type { Concept } from "./owners.ts";
 
 /** @hime5 hime5.similar-shapes.type-shape */
-export interface TypeShape extends Pick<Concept, "conceptId" | "key" | "file" | "line"> {
+interface TypeShape extends Pick<Concept, "conceptId" | "key" | "file" | "line"> {
   readonly properties: readonly string[];
 }
 
 /** @hime5 hime5.similar-shapes.similar-pair */
-export interface SimilarPair {
+interface SimilarPair {
   readonly left: TypeShape;
   readonly right: TypeShape;
   readonly shared: readonly string[];
@@ -124,6 +124,11 @@ const pairOrder = Order.combine(
 
 const byKey = Order.mapInput(Order.String, (shape: TypeShape) => shape.key);
 
+const describePair =
+  (relative: (file: string) => string) =>
+  ({ left, right, shared }: SimilarPair): string =>
+    `${left.conceptId} (${relative(left.file)}:${String(left.line)}) ~ ${right.conceptId} (${relative(right.file)}:${String(right.line)}): ${Arr.join(shared, "; ")}`;
+
 export const similarShapes = Effect.fn("similarShapes")(function* similarShapes(root: string) {
   const files = yield* RepositoryFiles;
   const compiler = yield* typeScriptCompiler;
@@ -142,5 +147,9 @@ export const similarShapes = Effect.fn("similarShapes")(function* similarShapes(
     Arr.flatten,
     Arr.dedupeWith((left, right) => left.key === right.key),
   );
-  return Arr.sort(pairsOf(Arr.sort(shapes, byKey)), pairOrder);
+  const pairs = pairsOf(Arr.sort(shapes, byKey));
+  return pipe(
+    Arr.sort(pairs, pairOrder),
+    Arr.map(describePair((file) => files.relative(root, file))),
+  );
 }, Effect.scoped);

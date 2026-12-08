@@ -1,7 +1,7 @@
 import type { Problem } from "@r_masseater/repo-kit/problem";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { FixtureFiles, directoryWith } from "@r_masseater/repo-kit/repository-fixtures";
-import { Effect, Order, Record as Rec, Schema, Array as Arr, pipe } from "effect";
+import { Effect, Order, Record as Rec, Schema, String as Str, Array as Arr, pipe } from "effect";
 
 import { checkRepository } from "./check.ts";
 import { CONCEPT_TAG_RULE } from "./concept-tags.ts";
@@ -84,17 +84,17 @@ export const conceptTagFindingsIn = (
   files: Readonly<Record<string, string>>,
 ): ReturnType<typeof findingsWhere> => findingsWhere(files, isConceptTag);
 
+/** @hime5 hime5.test.findings.pair-detail */
+const PAIR_DETAIL = / \([^)]*\)|: .*$/gu;
+
 export const similarPairsIn = Effect.fn("similarPairsIn")(function* similarPairsIn(
   files: Readonly<Record<string, string>>,
 ) {
   const fixtures = yield* FixtureFiles;
   const root = yield* fixtureRepository(files);
   yield* fixtures.commitAll(root);
-  const pairs = yield* similarShapes(root);
-  return pipe(
-    pairs,
-    Arr.map((pair) => `${pair.left.conceptId} ~ ${pair.right.conceptId}`),
-  );
+  const lines = yield* similarShapes(root);
+  return pipe(lines, Arr.map(Str.replaceAll(PAIR_DETAIL, "")));
 });
 
 export const findingsAfterEdit = Effect.fn("findingsAfterEdit")(function* findingsAfterEdit(
