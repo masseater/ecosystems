@@ -61,7 +61,10 @@ export type Plan = typeof PlanSchema.Type;
 
 const AssetCount = Schema.fromJsonString(Schema.Finite);
 
-/** @hime5 msch.plan.graph-tasks @internal */
+/**
+ * @hime5 msch.plan.graph-tasks
+ * @internal
+ */
 export const graphTasks = outputOf({ command: "vp", args: ["run", "--json"] }).pipe(
   Effect.flatMap(Schema.decodeEffect(TaskGraph)),
   Effect.map(({ tasks }) => Rec.values(tasks)),

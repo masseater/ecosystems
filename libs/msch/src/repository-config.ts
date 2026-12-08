@@ -134,7 +134,10 @@ const lintOf = ({
   ],
 });
 
-/** @hime5 msch.repository-config.derived-options @internal */
+/**
+ * @hime5 msch.repository-config.derived-options
+ * @internal
+ */
 export interface DerivedOptions extends Omit<RepositoryOptions, "root"> {
   readonly workspace: WorkspaceSettings;
   readonly cargo: Option.Option<CargoInputs>;

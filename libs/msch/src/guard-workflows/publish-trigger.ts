@@ -37,7 +37,10 @@ const triggersOf = (node: YamlNode): readonly string[] => {
   return keysOf(node);
 };
 
-/** @hime5 msch.publish-trigger.rule @internal */
+/**
+ * @hime5 msch.publish-trigger.rule
+ * @internal
+ */
 export const publishTrigger = workflowRule({
   description:
     "Reports msch publish steps, or a call of the shared publish workflow, in a workflow that something other than workflow_dispatch starts",

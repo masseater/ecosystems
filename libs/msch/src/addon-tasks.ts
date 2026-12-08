@@ -17,7 +17,10 @@ export interface AddonTaskOptions {
   readonly untrackedEnv?: readonly string[];
 }
 
-/** @hime5 msch.addon-tasks.addon-task-source @internal */
+/**
+ * @hime5 msch.addon-tasks.addon-task-source
+ * @internal
+ */
 export interface AddonTaskSource extends Omit<AddonTaskOptions, "directory"> {
   readonly inputs: readonly CargoInput[];
 }

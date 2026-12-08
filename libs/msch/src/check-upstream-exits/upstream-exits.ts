@@ -119,7 +119,10 @@ export const checkUpstreamExits = Effect.fn("checkUpstreamExits")(function* chec
   );
 });
 
-/** @hime5 msch.upstream-exits.file-exit @internal */
+/**
+ * @hime5 msch.upstream-exits.file-exit
+ * @internal
+ */
 export interface FileExit {
   readonly file: string;
   readonly met: MetExit;

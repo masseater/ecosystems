@@ -28,7 +28,10 @@ const SEPARATOR = "/";
 /** @hime5 msch.resolve-reference.latest */
 const LATEST = "latest";
 
-/** @hime5 msch.resolve-reference.outcome @internal */
+/**
+ * @hime5 msch.resolve-reference.outcome
+ * @internal
+ */
 export type Outcome =
   | { readonly kind: "found" }
   | { readonly kind: "broken"; readonly reason: string }
