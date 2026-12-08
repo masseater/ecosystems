@@ -88,6 +88,9 @@ const checkUnitsOf = (
     Rec.fromEntries,
   );
 
+/** @hime5 msch.unit-tasks.skill-links Exclusions of the agent skill links that the install makes, which loading the root config reads and no package build or bundle does, so a skill edit reruns no package task. */
+const SKILL_LINKS = ["!.agents/skills/*/**", "!.claude/skills/*/**"];
+
 const notUnder = (directory: string): string => `!${directory}/**`;
 
 interface Chain {
@@ -111,7 +114,8 @@ const chainedUnitsOf = (packages: readonly PackageUnit[], chain: Chain): Tasks =
         command: `${chain.command} ${quoted(directory)}`,
         dependsOn: [before],
         cache: {
-          input: [...chain.inputs, ...pipe(unrelated, Arr.map(notUnder))],
+          input: [...chain.inputs, ...SKILL_LINKS, ...pipe(unrelated, Arr.map(notUnder))],
+          output: [],
           untrackedEnv: UNTRACKED_ENV,
         },
       },

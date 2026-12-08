@@ -32,8 +32,14 @@ describe("compat", () => {
 
     expect(units).toHaveProperty(
       ["compat:libs/kit", "cache", "input"],
-      expect.arrayContaining(["!libs/app/**", "pnpm-lock.yaml"]),
+      expect.arrayContaining(["!libs/app/**", "!.agents/skills/*/**", "pnpm-lock.yaml"]),
     );
+  });
+
+  it("archives no output, so the builds and tarballs a check leaves behind stay out of the remote cache", () => {
+    const { units } = unitTasksOf(OPTIONS);
+
+    expect(units).toHaveProperty(["compat:libs/kit", "cache", "output"], []);
   });
 
   it("leaves the workspace tasks out of compat in CI, where the compat jobs run them", () => {
