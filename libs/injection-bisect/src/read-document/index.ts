@@ -1,3 +1,4 @@
+export { BROWSER_SOURCES } from "./browser-sources.ts";
 export { docReader } from "./doc.ts";
 export { formatsOf, readDocument } from "./document.ts";
 export type { Formats, ReadInput } from "./document.ts";
