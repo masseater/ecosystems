@@ -48,6 +48,7 @@
     "provenance": true
   },
   "dependencies": {
+    "@npmcli/package-json": "catalog:",
     "@r_masseater/node-repo": "workspace:>=0.1.0"
   },
   "devDependencies": {

@@ -1066,6 +1066,9 @@ importers:
 
   libs/hime5:
     dependencies:
+      '@npmcli/package-json':
+        specifier: 'catalog:'
+        version: 8.0.1
       '@r_masseater/node-repo':
         specifier: workspace:>=0.1.0
         version: link:../node-repo
