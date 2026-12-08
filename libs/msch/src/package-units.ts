@@ -13,6 +13,7 @@ import type { CompatUnits, PackageUnit } from "./unit-tasks.ts";
 /** @hime5 msch.package-units.root-unit */
 const ROOT_UNIT = ".";
 
+/** @hime5 msch.package-units.member */
 type Member = Pick<WorkspaceProject, "directory" | "packageName">;
 
 const unrelatedTo = Effect.fn("unrelatedTo")(function* unrelatedTo(

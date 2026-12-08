@@ -53,6 +53,7 @@ const levelWords: From<Level, readonly string[]> = (level) => [
   ),
 ];
 
+/** @hime5 fumx.mix-lines.mixing */
 export type Mixing = Readonly<{ mix: TrackMix; buses: readonly PlannedBus[] }>;
 
 export const trackMixWords: From<Mixing, readonly string[]> = ({ mix, buses }) => [

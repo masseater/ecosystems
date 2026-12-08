@@ -24,12 +24,14 @@ export const entryTokens = (entry: HistoryEntry): number =>
     estimateTokens,
   ) + ONE;
 
+/** @hime5 node-repo.fitting.fitting */
 export interface Fitting {
   readonly history: readonly Option.Option<HistoryEntry>[];
   readonly perEntry: readonly number[];
   readonly tokens: number;
 }
 
+/** @hime5 node-repo.fitting.plan */
 export interface Plan {
   readonly messages: readonly Message[];
   readonly calls: readonly ToolCall[];
@@ -39,6 +41,7 @@ export interface Plan {
   readonly byMessage: ReadonlyMap<number, readonly ToolCall[]>;
 }
 
+/** @hime5 node-repo.fitting.change */
 export type Change = (entry: HistoryEntry) => Option.Option<Option.Option<HistoryEntry>>;
 
 export const fittingOf = (plan: Plan, history: readonly HistoryEntry[]): Fitting => {
@@ -89,6 +92,7 @@ const orderOf = (plan: Plan, fitting: Fitting): readonly number[] => {
   );
 };
 
+/** @hime5 node-repo.fitting.step */
 interface Step {
   readonly index: number;
   readonly entry: Option.Option<HistoryEntry>;

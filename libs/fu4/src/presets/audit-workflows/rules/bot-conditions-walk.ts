@@ -5,17 +5,22 @@ import { parseBare } from "#/presets/audit-workflows/expressions.ts";
 import { matchesPattern } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr, Expr, Literal, Spanned } from "#/presets/expression-tree/index.ts";
 
+/** @hime5 fu4.bot-conditions-walk.literal-expr */
 type LiteralExpr = Extract<Expr, { readonly type: "literal" }>;
 
+/** @hime5 fu4.bot-conditions-walk.binary-expr */
 type BinaryExpr = Extract<Expr, { readonly type: "binary" }>;
 
+/** @hime5 fu4.bot-conditions-walk.walk */
 interface Walk {
   readonly found: Option.Option<Spanned>;
   readonly dominating: boolean;
 }
 
+/** @hime5 fu4.bot-conditions-walk.walker */
 type Walker = (dominating: boolean) => (spanned: Spanned) => Walk;
 
+/** @hime5 fu4.bot-conditions-walk.both */
 type Both = (dominating: boolean) => (lhs: Spanned, rhs: Spanned) => Walk;
 
 /** @hime5 fu4.bot-conditions-walk.name-contexts */
@@ -138,6 +143,7 @@ const walk: Walker = (dominating) => (spanned) => {
   );
 };
 
+/** @hime5 fu4.bot-conditions-walk.spoof */
 export interface Spoof {
   readonly raw: string;
   readonly dominating: boolean;

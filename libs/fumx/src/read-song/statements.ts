@@ -24,8 +24,10 @@ import type { Value } from "./values.ts";
 /** @hime5 fumx.statements.zero */
 const ZERO = 0;
 
+/** @hime5 fumx.statements.signal */
 export type Signal = { readonly kind: "next" } | { readonly kind: "return"; readonly value: Value };
 
+/** @hime5 fumx.statements.machine */
 export interface Machine {
   readonly scope: Scope;
   readonly value: From<Expression, Value>;
@@ -39,6 +41,7 @@ export interface Machine {
 /** @hime5 fumx.statements.next */
 export const NEXT: Signal = { kind: "next" };
 
+/** @hime5 fumx.statements.frame */
 type Frame = Map<AstNode, Value>;
 
 const passIn: From<Machine, From<readonly [readonly Statement[], Frame], Option.Option<Signal>>> =

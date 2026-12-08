@@ -8,12 +8,16 @@ import { descendants, fieldOf, fieldsOf, isType, ofType } from "#/presets/syntax
 import { extractAllFenced } from "./expressions.ts";
 import { normalizeShell } from "./shell.ts";
 
+/** @hime5 fu4.script.script-parser */
 export type ScriptParser = (language: ScriptLanguage, text: string) => Source;
 
+/** @hime5 fu4.script.dialect */
 export type Dialect = "bash" | "pwsh" | "cmd";
 
+/** @hime5 fu4.script.script-dialect */
 export type ScriptDialect = Exclude<Dialect, "cmd">;
 
+/** @hime5 fu4.script.command */
 export interface Command {
   readonly name: string;
   readonly args: readonly string[];
@@ -21,6 +25,7 @@ export interface Command {
   readonly text: string;
 }
 
+/** @hime5 fu4.script.original */
 export type Original = (node: SyntaxNode) => string;
 
 /** @hime5 fu4.script.dialects */

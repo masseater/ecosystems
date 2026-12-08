@@ -24,8 +24,10 @@ type AnyValueInit = MessageInitShape<typeof AnyValueSchema>;
 
 type KeyValueInit = MessageInitShape<typeof KeyValueSchema>;
 
+/** @hime5 workers-otel.tail-otlp.attribute */
 type Attribute = TailStream.Attribute;
 
+/** @hime5 workers-otel.tail-otlp.scalar */
 type Scalar = string | boolean | number | bigint;
 
 /** @hime5 workers-otel.tail-otlp.scope-name */

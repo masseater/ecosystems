@@ -30,6 +30,7 @@ const DATA_FIRST_ARITY = 2;
 /** @hime5 lint-host.cli.strict-utf8 */
 const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
 
+/** @hime5 lint-host.cli.reported */
 export interface Reported {
   readonly severity: string;
 }
@@ -64,11 +65,13 @@ export interface Cli<Config, Found extends Reported, Failure> extends SectionSou
   readonly format: (found: Found) => string;
 }
 
+/** @hime5 lint-host.cli.tool-parameter */
 export interface ToolParameter {
   readonly name: string;
   readonly description: string;
 }
 
+/** @hime5 lint-host.cli.tool-input */
 export interface ToolInput {
   readonly flags: ReadonlySet<string>;
   readonly args: readonly string[];
@@ -87,7 +90,7 @@ export interface Tool<Config, Found, Failure> extends SectionSource<Config, Fail
   readonly format: (found: Found) => string;
 }
 
-/** @internal */
+/** @hime5 lint-host.cli.cli-services @internal */
 export type CliServices =
   | FileSystem.FileSystem
   | Path.Path

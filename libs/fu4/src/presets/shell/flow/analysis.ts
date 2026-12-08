@@ -6,6 +6,7 @@ import { scopeOf } from "./scope.ts";
 import type { Scope } from "./scope.ts";
 import { isCleanRead } from "./values.ts";
 
+/** @hime5 fu4.shell-flow-analysis.analysis */
 export interface Analysis {
   readonly exec: (flow: Option.Option<Scope>, node: SyntaxNode) => Option.Option<Scope>;
   readonly block: (
@@ -23,6 +24,7 @@ export interface Analysis {
   readonly cleanReads: () => ReadonlySet<number>;
 }
 
+/** @hime5 fu4.shell-flow-analysis.execute */
 export type Execute = (
   analysis: Analysis,
   flow: Option.Option<Scope>,
@@ -35,6 +37,7 @@ const EXPANSIONS = new Set(["simple_expansion", "expansion"]);
 /** @hime5 fu4.shell-flow-analysis.subshell-nodes */
 const SUBSHELLS = new Set(["command_substitution", "process_substitution"]);
 
+/** @hime5 fu4.shell-flow-analysis.calls */
 type Calls = Pick<
   Analysis,
   "define" | "bodyOf" | "isCalling" | "enter" | "leave" | "addLocal" | "inFunction"
@@ -67,6 +70,7 @@ const callsOf = (): Calls => {
   };
 };
 
+/** @hime5 fu4.shell-flow-analysis.reads */
 interface Reads {
   readonly record: (node: SyntaxNode, clean: boolean) => void;
   readonly cleanReads: () => ReadonlySet<number>;

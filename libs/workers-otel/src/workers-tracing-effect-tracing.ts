@@ -8,6 +8,7 @@ import { runnerWith } from "#/run.ts";
 import type { Run, Runner } from "#/run.ts";
 import { markCause } from "#/span/index.ts";
 
+/** @hime5 workers-otel.workers-tracing-effect-tracing.mirror */
 interface Mirror {
   readonly runInContext: RunInContext;
   readonly span: Span;

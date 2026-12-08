@@ -11,8 +11,10 @@ export const StyleTableSchema = Schema.Struct({
 
 export type StyleTable = typeof StyleTableSchema.Type;
 
+/** @hime5 fumx.style-table.transitions */
 export type Transitions = StyleTable["transitions"];
 
+/** @hime5 fumx.style-table.context */
 export interface Context {
   readonly words: string;
   readonly next: Readonly<Record<string, number>>;
@@ -37,6 +39,7 @@ const contextOf =
     );
   };
 
+/** @hime5 fumx.style-table.judge */
 export interface Judge {
   readonly table: StyleTable;
   readonly seen: number;

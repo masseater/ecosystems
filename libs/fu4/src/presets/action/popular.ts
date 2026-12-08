@@ -4,6 +4,7 @@ import { EMPTY_ACTION, EMPTY_RUNS } from "#/presets/action/types.ts";
 import type { ActionInput, ActionMetadata } from "#/presets/action/types.ts";
 import data from "#/presets/upstream/popular-actions.json" with { type: "json" };
 
+/** @hime5 fu4.action-popular.popular-action */
 interface PopularAction {
   readonly name: string;
   readonly inputs: Readonly<Record<string, ActionInput>>;

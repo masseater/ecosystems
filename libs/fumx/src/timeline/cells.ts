@@ -19,6 +19,7 @@ const SEMITONE_DECIMALS = 12;
 /** @hime5 fumx.cells.last */
 const LAST = 1;
 
+/** @hime5 fumx.cells.cell */
 export interface Cell {
   readonly head: string;
   readonly attributes: readonly string[];

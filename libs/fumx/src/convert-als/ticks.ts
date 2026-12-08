@@ -7,6 +7,7 @@ const QUARTERS_PER_WHOLE = 4;
 /** @hime5 fumx.ticks.ticks-per-beat */
 const TICKS_PER_BEAT = TICKS_PER_WHOLE / QUARTERS_PER_WHOLE;
 
+/** @hime5 fumx.ticks.tick */
 export interface Tick {
   readonly tick: number;
   readonly exact: boolean;

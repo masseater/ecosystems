@@ -15,11 +15,13 @@ const FALLBACK_TEMPORARY = "/tmp";
 /** @hime5 node-repo.model-server-location.fallback-user */
 const FALLBACK_USER = "user";
 
+/** @hime5 node-repo.model-server-location.location */
 export interface Location {
   readonly socket: string;
   readonly cache: string;
 }
 
+/** @hime5 node-repo.model-server-location.location-options */
 export interface LocationOptions {
   readonly socket?: string;
   readonly cache?: string;

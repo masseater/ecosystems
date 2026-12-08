@@ -24,6 +24,7 @@ const LINE_BREAK = "\n";
 /** @hime5 doc-migrate.empty-doc */
 const EMPTY_DOC = "/***/";
 
+/** @hime5 doc-migrate.edit-type */
 interface Edit {
   readonly start: number;
   readonly end: number;

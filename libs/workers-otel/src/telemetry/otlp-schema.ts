@@ -113,6 +113,7 @@ const MetricsRequestSchema = Schema.Struct({
   resourceMetrics: orEmpty(Schema.Array(ResourceMetricsSchema), []),
 });
 
+/** @hime5 workers-otel.otlp-schema.context */
 interface Context {
   readonly resource: Attributes;
   readonly scope: InstrumentationScope;

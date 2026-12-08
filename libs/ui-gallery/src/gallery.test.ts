@@ -11,6 +11,7 @@ import { SHOTS } from "./gallery.test.support.ts";
 
 import styles from "./styles.test.support.css?inline";
 
+/** @hime5 ui-gallery.test.gallery.mounted */
 type Mounted = Readonly<{ style: HTMLStyleElement; host: HTMLElement; root: Root }>;
 
 const mounted = (name: string, shot: ComponentType): Effect.Effect<Mounted, never, Scope.Scope> =>

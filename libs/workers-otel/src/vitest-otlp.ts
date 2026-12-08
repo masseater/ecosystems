@@ -22,6 +22,7 @@ export class TelemetryNotReceived extends taggedError<
   { readonly brand: unique symbol }
 >()("TelemetryNotReceived", { message: Schema.String }) {}
 
+/** @hime5 workers-otel.vitest-otlp.read-error */
 export type ReadError = ReceiverNotRunning | Schema.SchemaError;
 
 export interface WaitOptions<Item> {
@@ -58,6 +59,7 @@ const DEFAULT_SEMCONV: ResolvedSemconv = {
   failOn: SEMCONV_LEVEL.violation,
 };
 
+/** @hime5 workers-otel.vitest-otlp.otlp-options */
 export interface OtlpOptions {
   readonly semconv?: SemconvOptions | true;
 }

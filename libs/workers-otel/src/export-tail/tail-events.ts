@@ -3,10 +3,13 @@ import { Array, Match, Option, Predicate, Record, Schema, pipe } from "effect";
 
 import { SeverityNumber, Span_SpanKind, Status_StatusCode } from "#/otlp-proto/index.ts";
 
+/** @hime5 workers-otel.tail-events.tail-event */
 export type TailEvent = TailStream.TailEvent<TailStream.EventType>;
 
+/** @hime5 workers-otel.tail-events.attribute */
 type Attribute = TailStream.Attribute;
 
+/** @hime5 workers-otel.tail-events.draft */
 export interface Draft {
   readonly spanId: string;
   readonly parentSpanId: string;
@@ -19,6 +22,7 @@ export interface Draft {
   readonly status: Status_StatusCode;
 }
 
+/** @hime5 workers-otel.tail-events.log-draft */
 export interface LogDraft {
   readonly spanId: string;
   readonly time: bigint;
@@ -27,6 +31,7 @@ export interface LogDraft {
   readonly body: string;
 }
 
+/** @hime5 workers-otel.tail-events.invocation */
 export interface Invocation {
   readonly traceId: string;
   readonly serviceName: string;
@@ -162,6 +167,7 @@ const updated =
       }),
     );
 
+/** @hime5 workers-otel.tail-events.opening */
 type Opening = Pick<Draft, "spanId" | "name" | "kind">;
 
 const opened = (tail: TailEvent, opening: Opening): Draft => ({

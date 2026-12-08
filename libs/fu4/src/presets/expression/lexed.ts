@@ -7,12 +7,14 @@ import { quoteChar } from "#/presets/text/index.ts";
 import { advance, isChar, isDigit, isHex, peek, tokenAt } from "./cursor.ts";
 import type { Cursor, Scan } from "./cursor.ts";
 
+/** @hime5 fu4.lexed.lexed */
 export interface Lexed {
   readonly token: Token;
   readonly end: Cursor;
   readonly error?: ExprError;
 }
 
+/** @hime5 fu4.lexed.unexpected */
 export interface Unexpected {
   readonly at: Cursor;
   readonly place: string;

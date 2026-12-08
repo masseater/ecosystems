@@ -3,18 +3,23 @@ import type { UserConfig } from "vite-plus";
 
 import type { UnitPaths } from "#/run-changed/index.ts";
 
+/** @hime5 msch.unit-tasks.tasks */
 export type Tasks = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>;
 
+/** @hime5 msch.unit-tasks.task */
 export type Task = Extract<Tasks[string], { readonly command: unknown }>;
 
+/** @hime5 msch.unit-tasks.task-inputs */
 export type TaskInputs = NonNullable<Extract<NonNullable<Task["cache"]>, object>["input"]>;
 
+/** @hime5 msch.unit-tasks.package-unit */
 export interface PackageUnit {
   readonly directory: string;
   readonly unrelated: readonly string[];
   readonly unrelatedPackages: readonly string[];
 }
 
+/** @hime5 msch.unit-tasks.compat-units */
 export interface CompatUnits {
   readonly workspaces: readonly PackageUnit[];
   readonly inCi: boolean;
@@ -96,6 +101,7 @@ const notUnder = (directory: string): string => `!${directory}/**`;
 
 const notLinked = (packageName: string): string => `!**/node_modules/${packageName}/**`;
 
+/** @hime5 msch.unit-tasks.chain */
 interface Chain {
   readonly prefix: string;
   readonly command: string;
@@ -143,6 +149,7 @@ const compatOf = ({ inCi }: CompatUnits, units: Tasks): Task => {
   return { command: [], dependsOn: Rec.keys(units) };
 };
 
+/** @hime5 msch.unit-tasks.unit-options */
 export interface UnitOptions {
   readonly units: readonly UnitPaths[];
   readonly compat: CompatUnits;
@@ -152,6 +159,7 @@ export interface UnitOptions {
   readonly builds: readonly string[];
 }
 
+/** @hime5 msch.unit-tasks.unit-tasks */
 export interface UnitTasks {
   readonly units: Tasks;
   readonly check: Task;

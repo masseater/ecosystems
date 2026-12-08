@@ -10,6 +10,7 @@ const KINDS = ["SL_COMMENT", "ML_COMMENT"];
 /** @hime5 fumx.comments.first */
 const FIRST = 1;
 
+/** @hime5 fumx.comments.source-comment */
 export interface SourceComment {
   readonly line: number;
   readonly column: number;

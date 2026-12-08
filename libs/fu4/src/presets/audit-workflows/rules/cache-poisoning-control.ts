@@ -14,12 +14,15 @@ import type { Expr, Spanned } from "#/presets/expression-tree/index.ts";
 
 import { CACHE_AWARE } from "./cache-poisoning-coordinates.ts";
 
+/** @hime5 fu4.cache-poisoning-control.release-trigger */
 export type ReleaseTrigger = "tag-push" | "release-branch-push" | "release-event";
 
+/** @hime5 fu4.cache-poisoning-control.scenario */
 export type Scenario =
   | { readonly type: "triggers"; readonly triggers: readonly ReleaseTrigger[] }
   | { readonly type: "action"; readonly publisher: StepView };
 
+/** @hime5 fu4.cache-poisoning-control.control */
 type Control =
   | { readonly type: "bool"; readonly value: boolean }
   | { readonly type: "tag" }

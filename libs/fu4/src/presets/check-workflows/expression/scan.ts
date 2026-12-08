@@ -16,6 +16,7 @@ const BASE = 1;
 /** @hime5 fu4.scan.zero-offset */
 const NONE = 0;
 
+/** @hime5 fu4.scan.site */
 export interface Site {
   readonly untrusted: boolean;
   readonly key: string;
@@ -69,6 +70,7 @@ export const checkNode =
     return Option.liftPredicate(checked.type, () => Arr.isReadonlyArrayEmpty(checked.errors));
   };
 
+/** @hime5 fu4.scan.semantics */
 export interface Semantics {
   readonly type: Option.Option<ExprType>;
   readonly offset: number;
@@ -88,17 +90,20 @@ export const checkSource =
 
 const startColumn = (text: Text): number => text.column + Number(text.quoted);
 
+/** @hime5 fu4.scan.cursor */
 interface Cursor {
   readonly rest: string;
   readonly offset: number;
 }
 
+/** @hime5 fu4.scan.scanned */
 type Scanned =
   | { readonly kind: "end" }
   | { readonly kind: "invalid" }
   | { readonly kind: "empty" }
   | { readonly kind: "typed"; readonly typed: Typed; readonly cursor: Cursor };
 
+/** @hime5 fu4.scan.scan */
 interface Scan {
   readonly env: ExprEnv;
   readonly site: Site;

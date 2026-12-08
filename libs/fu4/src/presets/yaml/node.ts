@@ -11,11 +11,13 @@ const KEY = 0;
 /** @hime5 fu4.yaml-node.value-offset */
 const VALUE = 1;
 
+/** @hime5 fu4.yaml-node.pair */
 export interface Pair {
   readonly key: YamlNode;
   readonly value: YamlNode;
 }
 
+/** @hime5 fu4.yaml-node.text */
 export interface Text extends Position {
   readonly value: string;
   readonly quoted: boolean;

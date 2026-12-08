@@ -15,22 +15,27 @@ const CENTS = 100;
 /** @hime5 fumx.operators.empty */
 const EMPTY = 0;
 
+/** @hime5 fumx.operators.operator */
 export type Operator = Binary["operator"];
 
+/** @hime5 fumx.operators.outcome */
 export type Outcome =
   | { readonly ok: true; readonly value: Value }
   | { readonly ok: false; readonly message: string };
 
+/** @hime5 fumx.operators.pair */
 export interface Pair {
   readonly left: Value;
   readonly right: Value;
 }
 
+/** @hime5 fumx.operators.rule */
 export interface Rule {
   readonly result: Type;
   readonly apply: From<Pair, Outcome>;
 }
 
+/** @hime5 fumx.operators.operands */
 export interface Operands {
   readonly operator: Operator;
   readonly left: Type;

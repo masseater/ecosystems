@@ -78,6 +78,7 @@ const effectiveName = (name: string, args: readonly SyntaxNode[]): Option.Option
   return Option.none();
 };
 
+/** @hime5 fu4.command-name.command-target */
 interface CommandTarget {
   readonly name: SyntaxNode;
   readonly text: Option.Option<string>;

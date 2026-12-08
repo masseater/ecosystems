@@ -6,8 +6,10 @@ import { atRaw, confidence, finding, severity } from "#/presets/audit-workflows/
 import { parsedFenced, spanLocation, supportsTemplates } from "#/presets/audit-workflows/raw.ts";
 import type { ContextExpr, Spanned } from "#/presets/expression-tree/index.ts";
 
+/** @hime5 fu4.secret-count.count */
 export type Count = (spanned: Spanned) => number;
 
+/** @hime5 fu4.secret-count.secret-counter */
 export interface SecretCounter {
   readonly ident: string;
   readonly desc: string;

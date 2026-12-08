@@ -18,6 +18,7 @@ const HEADERS_FILE = "_headers";
 /** @hime5 workers-otel.static-page-headers.page-html */
 const PAGE_HTML = /^(?:(?<page>.+)\/)?index\.html$/u;
 
+/** @hime5 workers-otel.static-page-headers.static-page-headers-options */
 export type StaticPageHeadersOptions = Readonly<{
   assetsDir: string;
   home?: string;
@@ -27,8 +28,10 @@ export type StaticPageHeadersOptions = Readonly<{
   headTags: readonly HtmlTagDescriptor[];
 }>;
 
+/** @hime5 workers-otel.static-page-headers.page-styles */
 type PageStyles = Readonly<{ page: string; hashes: readonly string[] }>;
 
+/** @hime5 workers-otel.static-page-headers.html-file */
 export type HtmlFile = Readonly<{ fileName: string; html: string }>;
 
 const scriptSourcesOf =

@@ -12,6 +12,7 @@ const APP_NAME = "example";
 
 const { requireAppPrefix } = appNamed(APP_NAME);
 
+/** @hime5 workers-otel.test.app-name.resource */
 type Resource =
   | Readonly<{ type: "database"; props: Readonly<{ name?: string }> }>
   | Readonly<{ type: "list"; name: string }>

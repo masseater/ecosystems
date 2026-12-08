@@ -102,6 +102,7 @@ const configWith = (rules: NonNullable<Fu4Config["rules"]>, extra: Fu4Config = {
   ...extra,
 });
 
+/** @hime5 fu4.test.lint.linted */
 type Linted = Effect.Effect<
   readonly Diagnostic[],
   Fu4Error | PlatformError,

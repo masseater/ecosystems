@@ -35,12 +35,14 @@ const METRICS = [
 
 type Metric = (typeof METRICS)[number];
 
+/** @hime5 web-vitals-flow.metrics.measurement */
 interface Measurement {
   readonly metric: Metric;
   readonly value: number;
   readonly score: number;
 }
 
+/** @hime5 web-vitals-flow.metrics.step-vitals */
 interface StepVitals {
   readonly name: string;
   readonly measurements: readonly Measurement[];

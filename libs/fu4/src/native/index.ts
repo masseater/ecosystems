@@ -7,11 +7,13 @@ import type { Fu4Error } from "#/errors.ts";
 export { CONCRETE, FLAG, NONE, SEMANTIC, sourceView } from "./source.ts";
 export type { SourceView } from "./source.ts";
 
+/** @hime5 fu4.native.parsed-file */
 export interface ParsedFile {
   readonly path: string;
   readonly source?: Uint8Array;
 }
 
+/** @hime5 fu4.native.native */
 export interface Native {
   readonly parsePaths: (
     root: string,

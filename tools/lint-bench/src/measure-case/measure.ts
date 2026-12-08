@@ -32,8 +32,10 @@ const AT_LEAST_ONE = 1;
 /** @hime5 lint-bench.measure.no-warmup */
 const NO_WARMUP = 0;
 
+/** @hime5 lint-bench.measure.settings */
 export type Settings = Readonly<{ budgetMillis: number; dropCaches: boolean }>;
 
+/** @hime5 lint-bench.measure.budget */
 export type Budget = Readonly<{ probeMillis: number; budgetMillis: number }>;
 
 const write = Effect.fn(function* write(cwd: string, files: Readonly<Record<string, string>>) {

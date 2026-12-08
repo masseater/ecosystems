@@ -24,6 +24,7 @@ const NOTE = "  lead: D6 1/1";
 /** @hime5 fumx.test.suppressions.both */
 const BOTH = "  lead: D6 1/2, C2 1/2";
 
+/** @hime5 fumx.test.suppressions.case */
 interface Case {
   readonly name: string;
   readonly text: string;

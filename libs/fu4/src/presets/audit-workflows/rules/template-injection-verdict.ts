@@ -8,6 +8,7 @@ import type { StepView } from "#/presets/audit-workflows/step.ts";
 import { asPattern, childOf, matchesPattern, singleTail } from "#/presets/expression-tree/index.ts";
 import type { ContextExpr } from "#/presets/expression-tree/index.ts";
 
+/** @hime5 fu4.template-injection-verdict.verdict */
 export type Verdict = readonly [Severity, Confidence, Persona];
 
 const isSecret = childOf("secrets");
@@ -64,6 +65,7 @@ const inputVerdict = (context: ContextExpr, view: StepView): Verdict =>
     }),
   );
 
+/** @hime5 fu4.template-injection-verdict.judge */
 type Judge = (context: ContextExpr, view: StepView) => Option.Option<Verdict>;
 
 const matrixVerdict: Judge = (context, view) =>

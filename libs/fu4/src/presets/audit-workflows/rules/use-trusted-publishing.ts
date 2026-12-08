@@ -98,6 +98,7 @@ const ACTIONS: readonly (readonly [Coordinate, readonly string[]])[] = [
   [configurable("actions/setup-node")(all(NPM_REGISTRY, NPM_AUTH)), ["with", "always-auth"]],
 ];
 
+/** @hime5 fu4.use-trusted-publishing.publisher */
 type Publisher = (args: readonly string[]) => boolean;
 
 const DRY_RUN = isNot("--dry-run");

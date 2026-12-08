@@ -60,6 +60,7 @@ const variableStatus = (scope: Scope, node: SyntaxNode): Status =>
     }),
   );
 
+/** @hime5 fu4.values.rate */
 type Rate = (scope: Scope, node: SyntaxNode) => Status;
 
 const wordStatus: Rate = (_scope, node) =>

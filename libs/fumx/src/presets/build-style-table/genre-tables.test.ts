@@ -21,6 +21,7 @@ const CSV = Arr.join(
 /** @hime5 fumx.test.genre-tables.limits */
 const LIMITS = { order: 2, minCount: 2 };
 
+/** @hime5 fumx.test.genre-tables.change */
 interface Change {
   readonly context: string;
   readonly chord: string;

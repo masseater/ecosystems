@@ -15,11 +15,13 @@ const FOLD = /(?:\r\n|\r|\n)[ \t]/gu;
 /** @hime5 injection-bisect.located.nothing */
 const NOTHING = /(?!)/gu;
 
+/** @hime5 injection-bisect.located.located */
 export interface Located {
   readonly text: string;
   readonly folded?: boolean;
 }
 
+/** @hime5 injection-bisect.located.view */
 interface View {
   readonly text: string;
   readonly offsets: readonly number[];

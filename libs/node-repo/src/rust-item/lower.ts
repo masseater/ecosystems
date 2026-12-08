@@ -16,8 +16,10 @@ import {
 } from "#/rust-item/types.ts";
 import type { Field, Ty } from "#/rust-item/types.ts";
 
+/** @hime5 node-repo.lower.representation */
 type Representation = SchemaRepresentation.Representation;
 
+/** @hime5 node-repo.lower.lowered */
 export type Lowered = Effect.Effect<Ty, UnsupportedSchema>;
 
 /** @hime5 node-repo.lower.single */
@@ -37,6 +39,7 @@ const isUndefined = (representation: Representation): boolean =>
 const isAbsent = (representation: Representation): boolean =>
   isNull(representation) || isUndefined(representation);
 
+/** @hime5 node-repo.lower.parts */
 export interface Parts {
   readonly members: readonly SchemaRepresentation.Representation[];
   readonly nullable: boolean;
@@ -78,6 +81,7 @@ const literal =
       Match.orElse(() => refuse(path)("bigint literals have no JSON form")),
     );
 
+/** @hime5 node-repo.lower.lower */
 export type Lower = (
   path: string,
 ) => (representation: SchemaRepresentation.Representation) => Lowered;

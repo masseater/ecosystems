@@ -17,6 +17,7 @@ const FIRST = 0;
 /** @hime5 fu4.glob-class.range-place */
 const RANGE_PLACE = "character range in []";
 
+/** @hime5 fu4.glob-class.class-end */
 export type ClassEnd = Option.Option<Option.Option<string>>;
 
 const is = (char: Option.Option<string>, expected: string): boolean =>
@@ -53,6 +54,7 @@ const rangeEnd = (glob: Glob, start: string): Option.Option<string> => {
   return reversed(glob, start, glob.next());
 };
 
+/** @hime5 fu4.glob-class.member */
 interface Member {
   readonly last: Option.Option<string>;
   readonly count: number;

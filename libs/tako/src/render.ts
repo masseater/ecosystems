@@ -37,6 +37,7 @@ const QUOTED_WORD = /"(?<word>[a-z0-9_]+)"/gv;
 /** @hime5 tako.render.one-read-at-a-time */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
+/** @hime5 tako.render.services */
 type Services = FileSystem.FileSystem | Path.Path;
 
 const folderContaining = (resolved: string): Effect.Effect<string, RenderError, Path.Path> =>

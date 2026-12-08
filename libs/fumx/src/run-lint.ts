@@ -18,6 +18,7 @@ import type { SourceIssue } from "#/index.ts";
 /** @hime5 fumx.run-lint.parse-rule */
 const PARSE_RULE = "fumx/parse";
 
+/** @hime5 fumx.run-lint.lint-input */
 export interface LintInput {
   readonly root: string;
   readonly files: readonly string[];
@@ -25,6 +26,7 @@ export interface LintInput {
   readonly config?: LintConfig;
 }
 
+/** @hime5 fumx.run-lint.text-input */
 export interface TextInput {
   readonly path: string;
   readonly text: string;

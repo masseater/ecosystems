@@ -5,12 +5,16 @@ import { descriptionOf, field, lower, partsOf } from "#/rust-item/lower.ts";
 import { distinct } from "#/rust-item/names.ts";
 import type { Field, Item, UnsupportedSchema, Variant } from "#/rust-item/types.ts";
 
+/** @hime5 node-repo.items.representation */
 type Representation = SchemaRepresentation.Representation;
 
+/** @hime5 node-repo.items.objects */
 type Objects = SchemaRepresentation.Objects;
 
+/** @hime5 node-repo.items.built */
 type Built = Effect.Effect<Item, UnsupportedSchema>;
 
+/** @hime5 node-repo.items.entry */
 type Entry = readonly [string, SchemaRepresentation.Representation];
 
 /** @hime5 node-repo.items.min-variants */

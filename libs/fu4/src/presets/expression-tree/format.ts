@@ -4,11 +4,13 @@ import type { Evaluation } from "#/presets/expression-tree/types.ts";
 
 import { display } from "./evaluation.ts";
 
+/** @hime5 fu4.format.template */
 interface Template {
   readonly text: string;
   readonly args: readonly Evaluation[];
 }
 
+/** @hime5 fu4.format.step */
 interface Step {
   readonly text: string;
   readonly next: number;

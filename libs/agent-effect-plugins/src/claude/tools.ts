@@ -42,6 +42,7 @@ import type {
   WorkflowInput,
 } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
 
+/** @hime5 agent-effect-plugins.tools.tool-inputs */
 export interface ToolInputs {
   Agent: AgentInput;
   Artifact: ArtifactInput;
@@ -86,6 +87,7 @@ export interface ToolInputs {
   propose_skills: ProposeSkillsInput;
 }
 
+/** @hime5 agent-effect-plugins.tools.tool-name */
 export type ToolName = keyof ToolInputs | `mcp__${string}`;
 
 export type ToolInput<Name extends ToolName> = Name extends keyof ToolInputs

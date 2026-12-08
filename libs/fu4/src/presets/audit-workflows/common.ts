@@ -209,6 +209,7 @@ export const reusableUses: Decoder<Uses> = (node) =>
 
 export const boolOrString: Decoder<string> = untagged<string>(map(boolean)(String), string);
 
+/** @hime5 fu4.common.step-head */
 export interface StepHead {
   readonly id: Option.Option<string>;
   readonly if: Option.Option<If>;

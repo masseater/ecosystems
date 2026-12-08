@@ -12,6 +12,7 @@ const NEWLINE_WITH_INDENT = /\s*\r?\n\s*/gu;
 /** @hime5 fu4.action-inputs.trailing */
 const TRAILING = /[. ]+$/u;
 
+/** @hime5 fu4.action-inputs.input-check */
 export interface InputCheck {
   readonly fail: Fail;
   readonly uses: Text;

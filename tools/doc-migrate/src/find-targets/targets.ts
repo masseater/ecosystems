@@ -3,8 +3,10 @@ import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Schema, pipe } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+/** @hime5 doc-migrate.need */
 export type Need = "doc" | "tag";
 
+/** @hime5 doc-migrate.target */
 export interface Target {
   readonly file: string;
   readonly line: number;

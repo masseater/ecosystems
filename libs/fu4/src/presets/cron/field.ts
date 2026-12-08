@@ -4,11 +4,13 @@ import { atoi, quote } from "#/presets/text/index.ts";
 
 import type { Bounds } from "./bounds.ts";
 
+/** @hime5 fu4.field.field */
 export interface Field {
   readonly values: readonly number[];
   readonly star: boolean;
 }
 
+/** @hime5 fu4.field.span */
 interface Span {
   readonly start: number;
   readonly end: number;

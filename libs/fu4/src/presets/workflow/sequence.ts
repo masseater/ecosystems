@@ -13,6 +13,7 @@ const EMPTY = 0;
 /** @hime5 fu4.sequence.one-expected */
 const ONE = 1;
 
+/** @hime5 fu4.sequence.unexpected-input */
 export interface UnexpectedInput {
   readonly key: Text;
   readonly section: string;
@@ -61,12 +62,14 @@ export const checkNotEmpty =
     return true;
   };
 
+/** @hime5 fu4.sequence.sequence-input */
 export interface SequenceInput {
   readonly section: string;
   readonly node: YamlNode;
   readonly allowEmpty: boolean;
 }
 
+/** @hime5 fu4.sequence.strings-input */
 export interface StringsInput extends SequenceInput {
   readonly allowElementEmpty: boolean;
 }

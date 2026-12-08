@@ -18,8 +18,10 @@ import {
   namedWhere,
 } from "./nodes.ts";
 
+/** @hime5 fu4.yamlpath-query.component */
 export type Component = number | string;
 
+/** @hime5 fu4.yamlpath-query.route */
 export type Route = readonly Component[];
 
 /** @hime5 fu4.yamlpath-query.quote-width */

@@ -6,11 +6,13 @@ import type { Written } from "#/timeline/index.ts";
 import { readAlsDocument } from "./live-set.ts";
 import { timelineOf } from "./timeline.ts";
 
+/** @hime5 fumx.convert.live-set-file */
 export interface LiveSetFile {
   readonly bytes: Uint8Array;
   readonly title: string;
 }
 
+/** @hime5 fumx.convert.fumx */
 export interface Fumx extends Written {
   readonly offGrid: number;
 }

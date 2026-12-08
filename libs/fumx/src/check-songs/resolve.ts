@@ -13,12 +13,14 @@ const START = 0;
 /** @hime5 fumx.resolve.enabled */
 const ENABLED: Setting = settingOf("error");
 
+/** @hime5 fumx.resolve.resolved-rule */
 export interface ResolvedRule {
   readonly id: string;
   readonly rule: Rule;
   readonly setting: Setting;
 }
 
+/** @hime5 fumx.resolve.plugin-entry */
 type PluginEntry = readonly [string, Plugin];
 
 const idOf = (plugin: string, name: string): string => `${plugin}${SEPARATOR}${name}`;

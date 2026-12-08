@@ -6,6 +6,7 @@ import viteReact from "@vitejs/plugin-react";
 import { Array as Arr, Option, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 
+/** @hime5 desktop-shell.desktop-tauri-vite.cargo-input */
 export type CargoInput =
   | { readonly pattern: string; readonly base: "workspace" }
   | { readonly auto: true };
@@ -17,6 +18,7 @@ export const tauriAppTasks = (): NonNullable<NonNullable<UserConfig["run"]>["tas
   screen: { command: "vp build" },
 });
 
+/** @hime5 desktop-shell.desktop-tauri-vite.task */
 export type Task = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>[string];
 
 export const tauriCargoTest = ({

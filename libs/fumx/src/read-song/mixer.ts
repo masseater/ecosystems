@@ -15,6 +15,7 @@ import { parameterOf } from "./automation.ts";
 import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 
+/** @hime5 fumx.mixer.mixable */
 export type Mixable = Bus | TrackNode;
 
 /** @hime5 fumx.mixer.unity-gain */

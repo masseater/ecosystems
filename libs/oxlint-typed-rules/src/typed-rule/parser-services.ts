@@ -8,16 +8,19 @@ import type { CompatType } from "#/compat-type.ts";
 import type { CompatProgram } from "#/compat.ts";
 import { lazily } from "#/memo.ts";
 
+/** @hime5 oxlint-typed-rules.parser-services.ranged-node */
 export interface RangedNode {
   readonly range: Readonly<Range>;
 }
 
+/** @hime5 oxlint-typed-rules.parser-services.mapped-node */
 export interface MappedNode {
   readonly type: string;
   readonly range: Readonly<Range>;
   readonly loc: Location;
 }
 
+/** @hime5 oxlint-typed-rules.parser-services.parser-services */
 export interface ParserServices {
   readonly program: CompatProgram;
   readonly esTreeNodeToTSNodeMap: { readonly get: (node: RangedNode) => Node };
@@ -28,6 +31,7 @@ export interface ParserServices {
   readonly getSymbolAtLocation: (node: RangedNode) => CompatSymbol | undefined;
 }
 
+/** @hime5 oxlint-typed-rules.parser-services.file-program */
 export interface FileProgram {
   readonly context: Context;
   readonly program: CompatProgram;

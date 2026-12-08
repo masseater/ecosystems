@@ -58,6 +58,7 @@ const isStrongBeat =
       ),
     );
 
+/** @hime5 fumx.unresolved-dissonance.bass-at */
 type BassAt = (tick: number) => Option.Option<Sounding>;
 
 const bassOf = (soundings: readonly Sounding[]): BassAt => {

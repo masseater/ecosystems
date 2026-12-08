@@ -12,6 +12,7 @@ const EMPTY = 0;
 /** @hime5 node-repo.embedding-text.arity */
 const ARITY = 2;
 
+/** @hime5 node-repo.embedding-text.document */
 export interface Document {
   readonly text: string;
   readonly title?: string;

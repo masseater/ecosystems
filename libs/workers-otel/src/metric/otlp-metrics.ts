@@ -61,6 +61,7 @@ const ResourceMetrics = Schema.Struct({
 
 export const MetricsRequest = Schema.Struct({ resourceMetrics: Schema.Array(ResourceMetrics) });
 
+/** @hime5 workers-otel.otlp-metrics.fields */
 type Fields = Readonly<Record<string, unknown>>;
 
 type Kind = Exclude<(typeof METRIC_TYPES)[number], "exponentialHistogram">;

@@ -14,6 +14,7 @@ import { spoolWritten } from "./usage-spool.ts";
 import type { Seen } from "./usage-spool.ts";
 import { NO_CALLS, SPOOL_ENV } from "./usage-tally.ts";
 
+/** @hime5 node-repo.usage-meter.usage-meter */
 export interface UsageMeter {
   readonly rules: <Name extends string, Rule>(
     rules: Readonly<Record<Name, Rule>>,
@@ -27,16 +28,19 @@ export interface UsageMeter {
   readonly within: (prefix: string) => UsageMeter;
 }
 
+/** @hime5 node-repo.usage-meter.rule-plugin */
 export interface RulePlugin {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
 }
 
+/** @hime5 node-repo.usage-meter.declared-type */
 interface Declared {
   readonly moduleUrl: string;
   readonly kind: string;
   readonly name: string;
 }
 
+/** @hime5 node-repo.usage-meter.callable */
 type Callable = (...args: readonly unknown[]) => unknown;
 
 /** @hime5 node-repo.usage-meter.rule-entries */

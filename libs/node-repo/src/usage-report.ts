@@ -3,11 +3,13 @@ import { Array as Arr, Option, Record as Rec, Schema, pipe } from "effect";
 import { CALLS_METRIC, NO_CALLS, TallyList } from "./usage-tally.ts";
 import type { Tally } from "./usage-tally.ts";
 
+/** @hime5 node-repo.usage-report.attribute */
 export interface Attribute {
   readonly key: string;
   readonly value: { readonly stringValue: string };
 }
 
+/** @hime5 node-repo.usage-report.data-point */
 export interface DataPoint {
   readonly attributes: readonly Attribute[];
   readonly startTimeUnixNano: string;
@@ -15,6 +17,7 @@ export interface DataPoint {
   readonly asInt: string;
 }
 
+/** @hime5 node-repo.usage-report.usage-metrics */
 export interface UsageMetrics {
   readonly resourceMetrics: readonly {
     readonly resource: { readonly attributes: readonly Attribute[] };
@@ -33,6 +36,7 @@ export interface UsageMetrics {
   }[];
 }
 
+/** @hime5 node-repo.usage-report.usage-window */
 export interface UsageWindow {
   readonly resource: Readonly<Record<string, string>>;
   readonly startNanos: bigint;

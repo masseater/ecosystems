@@ -39,6 +39,7 @@ export const highest = (soundings: Arr.NonEmptyReadonlyArray<Sounding>): Soundin
 export const lowest = (soundings: Arr.NonEmptyReadonlyArray<Sounding>): Sounding =>
   Arr.min(soundings, byPitch);
 
+/** @hime5 fumx.voices.pair */
 export type Pair = readonly [Sounding, Sounding];
 
 const stillSounding =
@@ -64,6 +65,7 @@ export const overlappingPairs = (soundings: readonly Sounding[]): readonly Pair[
   return pairs;
 };
 
+/** @hime5 fumx.voices.reporter */
 export type Reporter = (key: string, report: Report) => void;
 
 export const reporterOf = (context: RuleContext): Reporter => {
@@ -95,6 +97,7 @@ export const soundingAt =
       Arr.filter((sounding) => sounding.start <= tick && tick < sounding.end),
     );
 
+/** @hime5 fumx.voices.onset */
 export type Onset = Arr.NonEmptyReadonlyArray<Sounding>;
 
 const byOnset = Order.mapInput(byStart, (group: Onset) => Arr.headNonEmpty(group));

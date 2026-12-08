@@ -9,12 +9,14 @@ import type { Text } from "#/presets/yaml/index.ts";
 import { parseString } from "./scalar.ts";
 import type { Sink } from "./sink.ts";
 
+/** @hime5 fu4.mapping.entry */
 export interface Entry {
   readonly id: string;
   readonly key: Text;
   readonly value: YamlNode;
 }
 
+/** @hime5 fu4.mapping.mapping-input */
 export interface MappingInput {
   readonly place: string;
   readonly node: YamlNode;
@@ -50,6 +52,7 @@ const idOf = (input: MappingInput, key: Text): string => {
   return Str.toLowerCase(key.value);
 };
 
+/** @hime5 fu4.mapping.collected */
 interface Collected {
   readonly seen: Readonly<Record<string, Position>>;
   readonly entries: readonly Entry[];

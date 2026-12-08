@@ -46,6 +46,7 @@ class ReleaseCheckFailed extends taggedError<
   { readonly brand: unique symbol }
 >()("ReleaseCheckFailed", { message: Schema.String }) {}
 
+/** @hime5 veltrion.check-release.ran */
 interface Ran {
   readonly code: number;
   readonly stdout: string;

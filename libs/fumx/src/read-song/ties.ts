@@ -10,11 +10,13 @@ export const joined = <Value extends Joinable>([head, tail]: readonly [Value, Va
   releaseVelocity: tail.releaseVelocity,
 });
 
+/** @hime5 fumx.ties.joinable */
 export interface Joinable {
   readonly length: number;
   readonly releaseVelocity: Option.Option<number>;
 }
 
+/** @hime5 fumx.ties.tieable */
 export interface Tieable {
   readonly track: string;
   readonly start: number;

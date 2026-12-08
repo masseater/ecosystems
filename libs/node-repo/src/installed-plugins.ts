@@ -12,6 +12,7 @@ const InstalledPlugins = Schema.Struct({
 
 const decodeInstalled = Schema.decodeUnknownEffect(Schema.fromJsonString(InstalledPlugins));
 
+/** @hime5 node-repo.installed-plugins.installed-plugin */
 export interface InstalledPlugin {
   readonly id: string;
   readonly installPath: string;

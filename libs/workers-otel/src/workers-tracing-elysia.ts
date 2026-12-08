@@ -7,6 +7,7 @@ import { isServerError } from "#/failure.ts";
 import type { Handle } from "#/route-handlers.ts";
 import { markFailed, recordStatus, requestSpans, traced } from "#/span/index.ts";
 
+/** @hime5 workers-otel.workers-tracing-elysia.fetch */
 type Fetch = PlainElysia["fetch"];
 
 const activeSpan = (): Option.Option<Span> => Option.fromUndefinedOr(tracing.getActiveSpan());

@@ -13,11 +13,13 @@ export class UnreadableMidi extends taggedError<
   { readonly brand: unique symbol }
 >()("UnreadableMidi", { message: Schema.String }, { identifier: "UnreadableMidi" }) {}
 
+/** @hime5 fumx.convert.midi-file */
 export interface MidiFile {
   readonly bytes: Uint8Array;
   readonly title: string;
 }
 
+/** @hime5 fumx.convert.fumx-type */
 export interface Fumx extends Written {
   readonly offGrid: number;
 }

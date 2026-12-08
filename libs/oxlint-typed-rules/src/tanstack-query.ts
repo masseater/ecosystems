@@ -4,6 +4,7 @@ import { optionallyTypedRules } from "#/typed-rule/index.ts";
 import { upstreamPlugin } from "#/upstream-plugin/index.ts";
 import type { UpstreamPlugin } from "#/upstream-plugin/index.ts";
 
+/** @hime5 oxlint-typed-rules.tanstack-query.config-name */
 export type ConfigName =
   | "recommended"
   | "recommendedStrict"

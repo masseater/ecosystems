@@ -23,6 +23,7 @@ const TOP_BY_SIZE = 20;
 /** @hime5 ecosystems.prune-caches.bytes-per-megabyte */
 const BYTES_PER_MEGABYTE = 1_048_576;
 
+/** @hime5 ecosystems.prune-caches.cache */
 interface Cache extends Entry {
   readonly id: number;
   readonly ref: string;

@@ -49,6 +49,7 @@ class MissingSpans extends taggedError<MissingSpans, { readonly brand: unique sy
   { missing: Schema.Array(Schema.String), message: Schema.String },
 ) {}
 
+/** @hime5 workers-tracing.workers-traces-command.query */
 type Query = Readonly<{
   account: string;
   sink: string;
@@ -120,8 +121,10 @@ const query = Effect.fn("workers-traces.query")(function* query(
   return Arr.flatten(traces);
 });
 
+/** @hime5 workers-tracing.workers-traces-command.select */
 type Select = (spans: readonly ReceivedSpan[]) => readonly ReceivedSpan[];
 
+/** @hime5 workers-tracing.workers-traces-command.sent */
 type Sent = Readonly<{
   select: Select;
   since: Option.Option<number>;

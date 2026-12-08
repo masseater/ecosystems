@@ -34,6 +34,7 @@ export const truncate = (text: string, limit: number): string => {
 export const isPinned = (index: number, total: number, preserveRecentMessages: number): boolean =>
   index === FIRST || index >= total - preserveRecentMessages;
 
+/** @hime5 node-repo.fit-history-calls.found */
 interface Found {
   readonly index: number;
   readonly chars: number;

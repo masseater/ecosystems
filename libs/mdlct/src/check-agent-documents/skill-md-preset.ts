@@ -44,6 +44,7 @@ const SKILL: RuleSet = {
 /** @hime5 mdlct.skill-md-preset.skill-md-plugin */
 export const skillMdPlugin: Plugin = definePlugin({ rules: SKILL.rules });
 
+/** @hime5 mdlct.skill-md-preset.skill-md-options */
 export interface SkillMdOptions {
   readonly purpose?: readonly string[];
   readonly usecases?: readonly string[];

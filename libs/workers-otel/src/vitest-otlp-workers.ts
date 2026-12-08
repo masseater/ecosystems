@@ -13,6 +13,7 @@ export class TailWorkerBuildFailed extends taggedError<
   { readonly brand: unique symbol }
 >()("TailWorkerBuildFailed", { message: Schema.String }) {}
 
+/** @hime5 workers-otel.vitest-otlp-workers.tail-worker */
 export interface TailWorker {
   name: string;
   compatibilityDate: string;
@@ -20,6 +21,7 @@ export interface TailWorker {
   bindings: Record<string, string>;
 }
 
+/** @hime5 workers-otel.vitest-otlp-workers.tail-worker-options */
 export interface TailWorkerOptions {
   readonly name?: string;
   readonly compatibilityDate?: string;
