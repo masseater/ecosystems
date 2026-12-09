@@ -7,7 +7,6 @@ import type { Severity } from "./finding-model.ts";
 /** @hime5 fu4.config-model.uses-policy-by-name */
 export const USES_POLICY = { any: "any", refPin: "ref-pin", hashPin: "hash-pin" } as const;
 
-/** @hime5 fu4.config-model.uses-policies */
 export const USES_POLICIES = [USES_POLICY.any, USES_POLICY.refPin, USES_POLICY.hashPin] as const;
 
 export type UsesPolicy = (typeof USES_POLICIES)[number];
@@ -15,7 +14,6 @@ export type UsesPolicy = (typeof USES_POLICIES)[number];
 /** @hime5 fu4.config-model.access-by-name */
 export const ACCESS = { allow: "allow", deny: "deny" } as const;
 
-/** @hime5 fu4.config-model.allow-deny */
 export const ALLOW_DENY = [ACCESS.allow, ACCESS.deny] as const;
 
 export type AllowDeny = (typeof ALLOW_DENY)[number];

@@ -77,6 +77,7 @@ type Fields = Readonly<Record<string, unknown>>;
 
 type Kind = Exclude<(typeof METRIC_TYPES)[number], "exponentialHistogram">;
 
+/** @hime5 workers-otel.otlp-metrics.context */
 type Context = Readonly<{
   service: unknown;
   scope: string | undefined;

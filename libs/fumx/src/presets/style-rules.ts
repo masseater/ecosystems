@@ -5,7 +5,6 @@ import { MixHabitSchema, mixKeyOf } from "./mix-habit.ts";
 /** @hime5 fumx.style-rules.habit-kind-by-name */
 export const HABIT_KIND = { keep: "keep", fix: "fix", suggest: "suggest" } as const;
 
-/** @hime5 fumx.style-rules.habit-kinds */
 export const HABIT_KINDS = [HABIT_KIND.keep, HABIT_KIND.fix, HABIT_KIND.suggest] as const;
 
 export type HabitKind = (typeof HABIT_KINDS)[number];

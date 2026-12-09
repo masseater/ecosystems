@@ -27,13 +27,22 @@ import type {
   WorktreeCreateHookSpecificOutput,
 } from "./decodes.ts";
 import type { HookEvent } from "./events.ts";
-import { ElicitationAction, PermissionBehavior, PermissionUpdate } from "./shared.ts";
+import {
+  ElicitationAction,
+  PERMISSION_DECISION,
+  PermissionBehavior,
+  PermissionUpdate,
+} from "./shared.ts";
 
 /** @hime5 agent-effect-plugins.outputs.json-object */
 const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 
-/** @hime5 agent-effect-plugins.outputs.permission-decision */
-const PermissionDecision = Schema.Literals([...PermissionBehavior.literals, "defer"]);
+const PermissionDecision = Schema.Literals([
+  PERMISSION_DECISION.allow,
+  PERMISSION_DECISION.deny,
+  PERMISSION_DECISION.ask,
+  PERMISSION_DECISION.defer,
+]);
 
 const specific = <Name extends HookEvent, Fields extends Schema.Struct.Fields>(
   name: Name,
@@ -79,7 +88,6 @@ const elicitation = {
   content: OptionalObject,
 };
 
-/** @hime5 agent-effect-plugins.outputs.optional-decision */
 const OptionalDecision = PermissionDecision.pipe(Schema.optionalKey);
 
 /** @hime5 agent-effect-plugins.outputs.hook-specific-outputs */

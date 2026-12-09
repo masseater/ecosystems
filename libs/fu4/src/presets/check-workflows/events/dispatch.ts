@@ -2,6 +2,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
 import type { Fail } from "#/presets/check-workflows/workflow-rule.ts";
 import { quote, quotes } from "#/presets/text/index.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/index.ts";
 import type { DispatchInput, WorkflowDispatchEvent } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
@@ -52,7 +53,7 @@ const checkChoice = (fail: Fail, name: string, input: DispatchInput): void => {
 const checkDefault =
   (fail: Fail, name: string) =>
   (input: DispatchInput, value: Text): void => {
-    if (input.kind === "number") {
+    if (input.kind === DISPATCH_INPUT_TYPE.number) {
       for (const error of Option.toArray(floatError(value.value))) {
         fail(
           value,
@@ -60,7 +61,7 @@ const checkDefault =
         );
       }
     }
-    if (input.kind === "boolean" && !isBoolean(value.value)) {
+    if (input.kind === DISPATCH_INPUT_TYPE.boolean && !isBoolean(value.value)) {
       fail(
         value,
         `type of ${quote(name)} input is "boolean". its default value ${quote(value.value)} must be "true" or "false"`,
@@ -69,7 +70,7 @@ const checkDefault =
   };
 
 const checkInput = (fail: Fail, name: string, input: DispatchInput): void => {
-  if (input.kind === "choice") {
+  if (input.kind === DISPATCH_INPUT_TYPE.choice) {
     checkChoice(fail, name, input);
     return;
   }

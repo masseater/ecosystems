@@ -35,6 +35,7 @@ export const ResourceSpans = Schema.Struct({
 /** @hime5 workers-otel.otlp-spans.trace-request */
 export const TraceRequest = Schema.Struct({ resourceSpans: Schema.Array(ResourceSpans) });
 
+/** @hime5 workers-otel.otlp-spans.received-span */
 type ReceivedSpan = Readonly<{
   service: unknown;
   scope: string | undefined;

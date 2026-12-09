@@ -37,20 +37,20 @@ const DIALECTS: ReadonlyMap<string, Dialect> = new Map([
   ["powershell", "pwsh"],
 ]);
 
-/** @hime5 fu4.script.languages */
 const LANGUAGES = { bash: SCRIPT_LANGUAGE.bash, pwsh: SCRIPT_LANGUAGE.powershell } as const;
 
 /** @hime5 fu4.script.pwsh-args */
 const PWSH_ARGS = ["command_argument", "command_parameter"] as const;
 
-/** @hime5 fu4.script.pwsh-elements */
-const PWSH_ELEMENTS = [
-  ...PWSH_ARGS,
+/** @hime5 fu4.script.pwsh-extra-elements */
+const PWSH_EXTRA_ELEMENTS = [
   "redirection",
   "comment",
   "line_continuation",
   "verbatim_arguments",
 ] as const;
+
+const PWSH_ELEMENTS = [...PWSH_ARGS, ...PWSH_EXTRA_ELEMENTS] as const;
 
 export const shellOf = (step: StepView): string =>
   Option.match(step.shell(), { onNone: () => "bash", onSome: ([shell]) => shell });

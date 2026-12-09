@@ -1,17 +1,1 @@
-/** @hime5 fumx.measures.measure-by-name */
-export const MEASURE = {
-  decibels: "decibels",
-  percent: "percent",
-  hertz: "hertz",
-  time: "time",
-  semitones: "semitones",
-} as const;
-
-/** @hime5 fumx.measures.measures */
-export const MEASURES = [
-  MEASURE.decibels,
-  MEASURE.percent,
-  MEASURE.hertz,
-  MEASURE.time,
-  MEASURE.semitones,
-] as const;
+export { MEASURE, MEASURES } from "#/song/index.ts";

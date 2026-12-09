@@ -2,6 +2,23 @@ import { Schema } from "effect";
 
 import { Name, Share, Ticks, kind } from "./fields.ts";
 
+/** @hime5 fumx.measures.measure-by-name */
+export const MEASURE = {
+  decibels: "decibels",
+  percent: "percent",
+  hertz: "hertz",
+  time: "time",
+  semitones: "semitones",
+} as const;
+
+export const MEASURES = [
+  MEASURE.decibels,
+  MEASURE.percent,
+  MEASURE.hertz,
+  MEASURE.time,
+  MEASURE.semitones,
+] as const;
+
 /** @hime5 fumx.plugin.plugin-value-schema */
 const PluginValueSchema = Schema.Union([
   kind("number")({ value: Schema.Finite }),
@@ -18,19 +35,10 @@ const PluginValueSchema = Schema.Union([
 
 export type PluginValue = typeof PluginValueSchema.Type;
 
-/** @hime5 fumx.plugin.plugin-type-schema */
-const PluginTypeSchema = Schema.Literals([
-  "number",
-  "pitch",
-  "duration",
-  "decibels",
-  "percent",
-  "hertz",
-  "time",
-  "semitones",
-  "string",
-  "bool",
-]);
+/** @hime5 fumx.plugin.non-measure-types */
+const NON_MEASURE_TYPES = ["number", "pitch", "duration", "string", "bool"] as const;
+
+const PluginTypeSchema = Schema.Literals([...NON_MEASURE_TYPES, ...MEASURES]);
 
 /** @hime5 fumx.plugin.plugin-param-schema */
 const PluginParamSchema = Schema.Struct({

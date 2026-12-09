@@ -33,7 +33,6 @@ export const CACHE_MODE = {
   none: "none",
 } as const;
 
-/** @hime5 fu4.common-model.cache-modes */
 export const CACHE_MODES = [
   CACHE_MODE.read,
   CACHE_MODE.write,

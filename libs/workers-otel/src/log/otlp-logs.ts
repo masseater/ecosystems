@@ -47,6 +47,7 @@ const ResourceLogs = Schema.Struct({
 /** @hime5 workers-otel.otlp-logs.logs-request */
 export const LogsRequest = Schema.Struct({ resourceLogs: Schema.Array(ResourceLogs) });
 
+/** @hime5 workers-otel.otlp-logs.received-log */
 type ReceivedLog = Readonly<{
   service: unknown;
   scope: string | undefined;

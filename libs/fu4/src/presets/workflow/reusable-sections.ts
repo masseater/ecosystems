@@ -3,6 +3,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 import { YAML_KIND } from "#/config/index.ts";
 import type { YamlNode } from "#/config/index.ts";
 import type { CallInput, CallInputKind, CallSecret } from "#/presets/workflow/reusable-model.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/types.ts";
 import {
   decodeBoolean,
   decodeOptionalString,
@@ -24,11 +25,10 @@ export type Inputs = Readonly<Record<string, CallInput>>;
 /** @hime5 fu4.reusable-sections.secrets */
 export type Secrets = Readonly<Record<string, CallSecret>>;
 
-/** @hime5 fu4.reusable-sections.input-kinds */
 const KINDS: Readonly<Record<string, CallInputKind>> = {
-  boolean: "boolean",
-  number: "number",
-  string: "string",
+  [DISPATCH_INPUT_TYPE.boolean]: DISPATCH_INPUT_TYPE.boolean,
+  [DISPATCH_INPUT_TYPE.number]: DISPATCH_INPUT_TYPE.number,
+  [DISPATCH_INPUT_TYPE.string]: DISPATCH_INPUT_TYPE.string,
 };
 
 /** @hime5 fu4.reusable-sections.fields */

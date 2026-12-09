@@ -2,6 +2,7 @@ import { Array as Arr, Option, Record as Rec } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
 import { quote } from "#/presets/text/index.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/types.ts";
 import type {
   CallEventInput,
   CallEventOutput,
@@ -24,11 +25,10 @@ import { checkString, parseBool, parseString } from "./scalar.ts";
 import { reportMissing } from "./sink.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.workflow-call.input-types */
 const CALL_TYPES: Readonly<Record<string, CallInputType>> = {
-  boolean: "boolean",
-  number: "number",
-  string: "string",
+  [DISPATCH_INPUT_TYPE.boolean]: DISPATCH_INPUT_TYPE.boolean,
+  [DISPATCH_INPUT_TYPE.number]: DISPATCH_INPUT_TYPE.number,
+  [DISPATCH_INPUT_TYPE.string]: DISPATCH_INPUT_TYPE.string,
 };
 
 /** @hime5 fu4.workflow-call.input-state */

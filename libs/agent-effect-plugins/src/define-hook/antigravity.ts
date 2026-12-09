@@ -1,6 +1,6 @@
 import { Array as Arr, Option, Predicate, Record, String as Str, pipe } from "effect";
 
-import { claudeToolInputOf, claudeToolOf } from "#/antigravity/index.ts";
+import { FLAT_EVENT, TOOL_EVENT, claudeToolInputOf, claudeToolOf } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
 import type { HookEvent, HookOutput } from "#/claude/index.ts";
 
@@ -13,13 +13,15 @@ type AnyOutput = HookOutput<HookEvent>;
 /** @hime5 agent-effect-plugins.antigravity.answer */
 type Answer = (output: AnyOutput, input: AntigravityInput) => AntigravityOutput;
 
-/** @hime5 agent-effect-plugins.antigravity.events */
+/** @hime5 agent-effect-plugins.antigravity.user-prompt-submit */
+const USER_PROMPT_SUBMIT = "UserPromptSubmit";
+
 const EVENTS: Readonly<Record<string, HookEvent>> = {
-  SessionStart: "SessionStart",
-  PreToolUse: "PreToolUse",
-  PostToolUse: "PostToolUse",
-  PreInvocation: "UserPromptSubmit",
-  Stop: "Stop",
+  [FLAT_EVENT.SessionStart]: FLAT_EVENT.SessionStart,
+  [TOOL_EVENT.PreToolUse]: TOOL_EVENT.PreToolUse,
+  [TOOL_EVENT.PostToolUse]: TOOL_EVENT.PostToolUse,
+  [FLAT_EVENT.PreInvocation]: USER_PROMPT_SUBMIT,
+  [FLAT_EVENT.Stop]: FLAT_EVENT.Stop,
 };
 
 /** @hime5 agent-effect-plugins.antigravity.silent */

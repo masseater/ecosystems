@@ -1,6 +1,7 @@
 import type { Option } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/index.ts";
 
 import type {
   CacheMode,
@@ -12,8 +13,17 @@ import type {
   Uses,
 } from "./common-model.ts";
 
-/** @hime5 fu4.workflow-model.dispatch-input-type */
-export type DispatchInputType = "boolean" | "choice" | "environment" | "number" | "string";
+export { DISPATCH_INPUT_TYPE } from "#/presets/workflow/index.ts";
+
+export const DISPATCH_INPUT_TYPES = [
+  DISPATCH_INPUT_TYPE.boolean,
+  DISPATCH_INPUT_TYPE.choice,
+  DISPATCH_INPUT_TYPE.environment,
+  DISPATCH_INPUT_TYPE.number,
+  DISPATCH_INPUT_TYPE.string,
+] as const;
+
+export type DispatchInputType = (typeof DISPATCH_INPUT_TYPES)[number];
 
 export type CallInputType = Exclude<DispatchInputType, "choice" | "environment">;
 

@@ -1,5 +1,6 @@
-import { Array as Arr, Option, Result, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, Result, pipe } from "effect";
 
+import { DISPATCH_INPUT_TYPES } from "#/presets/audit-workflows/workflow-model.ts";
 import type {
   DispatchInputType,
   EventBody,
@@ -7,6 +8,7 @@ import type {
   WorkflowCallEvent,
   WorkflowDispatchEvent,
 } from "#/presets/audit-workflows/workflow-model.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/index.ts";
 import { isNull } from "#/presets/yaml/index.ts";
 
 import { envValue } from "./common.ts";
@@ -29,44 +31,46 @@ import {
 import type { Decoder, Fields } from "./decode.ts";
 import { noStrings, strings } from "./workflow-shared.ts";
 
-/** @hime5 fu4.trigger-decode.bare-events */
-const BARE_EVENTS = [
-  "branch_protection_rule",
-  "check_run",
-  "check_suite",
-  "create",
-  "delete",
-  "deployment",
-  "deployment_status",
-  "discussion",
-  "discussion_comment",
-  "fork",
-  "gollum",
-  "image_version",
-  "issue_comment",
-  "issues",
-  "label",
-  "merge_group",
-  "milestone",
-  "page_build",
-  "project",
-  "project_card",
-  "project_column",
-  "public",
-  "pull_request",
-  "pull_request_review",
-  "pull_request_review_comment",
-  "pull_request_target",
-  "push",
-  "registry_package",
-  "release",
-  "repository_dispatch",
-  "status",
-  "watch",
-  "workflow_call",
-  "workflow_dispatch",
-  "workflow_run",
-] as const;
+/** @hime5 fu4.trigger-decode.bare-event-by-name */
+export const BARE_EVENT = {
+  branch_protection_rule: "branch_protection_rule",
+  check_run: "check_run",
+  check_suite: "check_suite",
+  create: "create",
+  delete: "delete",
+  deployment: "deployment",
+  deployment_status: "deployment_status",
+  discussion: "discussion",
+  discussion_comment: "discussion_comment",
+  fork: "fork",
+  gollum: "gollum",
+  image_version: "image_version",
+  issue_comment: "issue_comment",
+  issues: "issues",
+  label: "label",
+  merge_group: "merge_group",
+  milestone: "milestone",
+  page_build: "page_build",
+  project: "project",
+  project_card: "project_card",
+  project_column: "project_column",
+  public: "public",
+  pull_request: "pull_request",
+  pull_request_review: "pull_request_review",
+  pull_request_review_comment: "pull_request_review_comment",
+  pull_request_target: "pull_request_target",
+  push: "push",
+  registry_package: "registry_package",
+  release: "release",
+  repository_dispatch: "repository_dispatch",
+  status: "status",
+  watch: "watch",
+  workflow_call: "workflow_call",
+  workflow_dispatch: "workflow_dispatch",
+  workflow_run: "workflow_run",
+} as const;
+
+const BARE_EVENTS = Rec.values(BARE_EVENT);
 
 /** @hime5 fu4.trigger-decode.events */
 const EVENTS = new Set<string>([...BARE_EVENTS, "schedule"]);
@@ -151,9 +155,9 @@ const workflowCall: Decoder<WorkflowCallEvent> = struct((fields) =>
 const dispatchInput = struct((fields) =>
   Result.gen(function* decode() {
     yield* described(fields);
-    const type = yield* defaulted("type")(
-      literal(["boolean", "choice", "environment", "number", "string"]),
-    )((): DispatchInputType => "string")(fields);
+    const type = yield* defaulted("type")(literal(DISPATCH_INPUT_TYPES))(
+      (): DispatchInputType => DISPATCH_INPUT_TYPE.string,
+    )(fields);
     yield* defaulted("options")(sequence(envValue))(() => [])(fields);
     return type;
   }),

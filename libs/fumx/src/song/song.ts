@@ -8,7 +8,6 @@ import { EffectSchema, PlayParamSchema, SendSchema } from "./sound.ts";
 /** @hime5 fumx.song.roles */
 const ROLES = ["melody", "countermelody", "bass", "harmony", "drums", "texture"] as const;
 
-/** @hime5 fumx.song.role-schema */
 const RoleSchema = Schema.Literals(ROLES);
 
 export type Role = typeof RoleSchema.Type;

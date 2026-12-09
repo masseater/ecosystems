@@ -1,4 +1,4 @@
-import { Option, Record as Rec, Result, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, Result, String as Str, pipe } from "effect";
 
 import type { CompareOp, Expr, ExprError, LogicalOp, TokenKind } from "#/presets/expression/ast.ts";
 import { TOKEN } from "#/presets/expression/ast.ts";
@@ -17,14 +17,13 @@ export interface Parsed {
 /** @hime5 fu4.expression-parser.level */
 type Level = (stream: Stream) => Option.Option<Expr>;
 
-/** @hime5 fu4.expression-parser.compare */
 const COMPARE: Readonly<Record<string, CompareOp>> = {
-  "<": "<",
-  "<=": "<=",
-  ">": ">",
-  ">=": ">=",
-  "==": "==",
-  "!=": "!=",
+  [TOKEN.lt]: TOKEN.lt,
+  [TOKEN.le]: TOKEN.le,
+  [TOKEN.gt]: TOKEN.gt,
+  [TOKEN.ge]: TOKEN.ge,
+  [TOKEN.eq]: TOKEN.eq,
+  [TOKEN.ne]: TOKEN.ne,
 };
 
 /** @hime5 fu4.expression-parser.deref-place */
@@ -135,7 +134,7 @@ const parseOr: Level = (stream) =>
 
 const remaining = (stream: Stream): ExprError => {
   const token = stream.current();
-  const names = [token.kind, ...stream.drain()];
+  const names = Arr.prepend(stream.drain(), token.kind);
   return {
     message: `parser did not reach end of input after parsing the expression. ${names.length} remaining token(s) in the input: ${quotes(names)}`,
     line: token.line,

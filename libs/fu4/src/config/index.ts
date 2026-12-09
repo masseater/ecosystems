@@ -21,6 +21,7 @@ export type {
   YamlStyle,
 } from "./types.ts";
 export {
+  INPUT_KIND,
   INPUT_KINDS,
   SCRIPT_LANGUAGE,
   YAML_KIND,

@@ -77,6 +77,7 @@ const encodeResults = Schema.encodeEffect(Schema.fromJsonString(Results));
 /** @hime5 lint-bench.cli.corpora */
 type Corpora = Readonly<{ own: Corpus; node: Corpus; repository: Corpus }>;
 
+/** @hime5 lint-bench.cli.report */
 type Report = Readonly<{ meta: typeof Meta.Type; rows: ReturnType<typeof rowsOf> }>;
 
 /** @hime5 lint-bench.cli.input */
