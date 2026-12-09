@@ -1,11 +1,8 @@
 import {
-  getJSDocTags,
-  getTextOfJSDocComment,
   isCallExpression,
   isInterfaceDeclaration,
   isObjectLiteralExpression,
   isPropertyAssignment,
-  isSourceFile,
   isTypeAliasDeclaration,
   isVariableDeclaration,
   isVariableStatement,
@@ -21,13 +18,12 @@ import type {
   VariableDeclaration,
 } from "@r_masseater/repo-kit/compiler";
 import { columnOf, declarationsOf, descendantsOf, lineOf } from "@r_masseater/repo-kit/syntax";
-import { finiteValuesOf, literalValuesOf, schemaTypeOf } from "@r_masseater/repo-kit/values";
+import { finiteOrObjectValuesOf, finiteValuesOf, schemaTypeOf } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 
-import { isModuleConst } from "#/check-concepts/index.ts";
+import { annotationsOf, isModuleConst, isModuleType } from "#/check-concepts/index.ts";
 import { ConceptKindSchema } from "#/concept-report.ts";
 import type { ConceptKind, ConceptValue } from "#/concept-report.ts";
-import { CONCEPT_TAG } from "#/tool-name.ts";
 
 /** @hime5 hime5.list-tags.scanned-concept */
 export interface ScannedConcept {
@@ -47,56 +43,22 @@ export interface ScannedConcept {
 /** @hime5 hime5.list-tags.concept-declaration */
 export type ConceptDeclaration = VariableDeclaration | InterfaceDeclaration | TypeAliasDeclaration;
 
-/** @hime5 hime5.list-tags.whitespace-chars */
-const WHITESPACE_CHARS: ReadonlySet<string> = new Set([" ", "\t", "\n", "\r"]);
-
 /** @hime5 hime5.list-tags.start-index */
 const START_INDEX = 0;
 
 /** @hime5 hime5.list-tags.fields-property */
 const FIELDS_PROPERTY = "fields";
 
-const firstTokenOf = (raw: string): string => {
-  const trimmed = Str.trim(raw);
-  const chars = Str.split("")(trimmed);
-  return Option.match(
-    Arr.findFirstIndex(chars, (ch) => WHITESPACE_CHARS.has(ch)),
-    {
-      onNone: () => trimmed,
-      onSome: (index) => pipe(chars, Arr.take(index), Arr.join("")),
-    },
-  );
-};
-
 export const conceptIdsOn = (node: Node): readonly string[] =>
   pipe(
-    getJSDocTags(node),
-    Arr.filter((tag) => tag.tagName.text === CONCEPT_TAG),
-    Arr.map((tag) => firstTokenOf(getTextOfJSDocComment(tag.comment) ?? "")),
+    annotationsOf(node),
+    Arr.map(({ conceptId }) => conceptId),
     Arr.filter(Str.isNonEmpty),
   );
-
-const hasTypeParameters = (node: InterfaceDeclaration | TypeAliasDeclaration): boolean =>
-  Arr.isReadonlyArrayNonEmpty(Arr.fromIterable(node.typeParameters ?? []));
-
-const isModuleType = (node: Node): node is InterfaceDeclaration | TypeAliasDeclaration =>
-  (isInterfaceDeclaration(node) || isTypeAliasDeclaration(node)) &&
-  isSourceFile(node.parent) &&
-  !hasTypeParameters(node);
 
 export const declarationPosKey = (file: string, pos: number): string => `${file}#${String(pos)}`;
 
 export const symbolConceptKey = (file: string, name: string): string => `${file}#${name}`;
-
-const objectValuesOf =
-  (checker: Checker) =>
-  (type: Type): Option.Option<readonly ConceptValue[]> =>
-    literalValuesOf(
-      pipe(
-        checker.getPropertiesOfType(type),
-        Arr.map((property) => checker.getTypeOfSymbol(property)),
-      ),
-    );
 
 const valuesOfDeclaration =
   (checker: Checker) =>
@@ -108,10 +70,7 @@ const valuesOfDeclaration =
     if (isTypeAliasDeclaration(node)) {
       return Option.getOrElse(finiteValuesOf(checker)(type), () => []);
     }
-    return Option.getOrElse(
-      finiteValuesOf(checker)(type).pipe(Option.orElse(() => objectValuesOf(checker)(type))),
-      () => [],
-    );
+    return Option.getOrElse(finiteOrObjectValuesOf(checker)(type), () => []);
   };
 
 const isDeclaredInside =

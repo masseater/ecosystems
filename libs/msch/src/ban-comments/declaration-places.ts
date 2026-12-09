@@ -1,6 +1,8 @@
 import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 import type { ESTree } from "rolldown/utils";
 
+import { isRecord } from "#/config-comments.ts";
+
 /** @hime5 msch.declaration-places.places */
 export const PLACES = ["value-const", "underived-type", "export"] as const;
 
@@ -37,13 +39,12 @@ const containsTypeQuery = (value: unknown): boolean => {
   if (Arr.isArray(value)) {
     return pipe(value, Arr.some(containsTypeQuery));
   }
-  if (!Predicate.isObject(value)) {
+  if (!isRecord(value)) {
     return false;
   }
-  const fields = value as Readonly<Record<string, unknown>>;
   return (
-    Option.contains(Rec.get(fields, "type"), TYPE_QUERY) ||
-    pipe(Rec.values(fields), Arr.some(containsTypeQuery))
+    Option.contains(Rec.get(value, "type"), TYPE_QUERY) ||
+    pipe(Rec.values(value), Arr.some(containsTypeQuery))
   );
 };
 

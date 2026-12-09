@@ -227,7 +227,12 @@ export const collectProjectUsage = (
   relative: (file: string) => string,
 ): readonly UsageHit[] => {
   const usagePackage = Option.getOrNull(project.packageName);
-  const lookupContext: LookupContext = { checker: project.checker, lookup, relative };
+  const lookupContext: LookupContext = {
+    checker: project.checker,
+    lookup,
+    relative,
+    aliasCache: new Map(),
+  };
   return pipe(
     project.sourceFiles,
     Arr.flatMap((sourceFile) => collectFileUsage(lookupContext, usagePackage, sourceFile)),

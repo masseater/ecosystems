@@ -2,11 +2,12 @@ import type { Problem } from "@r_masseater/repo-kit/problem";
 import type { Project, SourceCheck } from "@r_masseater/repo-kit/project";
 import { Option, Array as Arr, pipe } from "effect";
 
+import { isTestFilePath } from "#/concept-report.ts";
+
 import { fileChecksOf } from "./file-checks.ts";
 import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";
 import type { FileFacts } from "./free-literals.ts";
-import { TEST_FILE } from "./name-lists.ts";
 import { ownerDeclarationsIn } from "./owners.ts";
 import type { Owner } from "./owners.ts";
 import { sitesOutside } from "./sites.ts";
@@ -43,7 +44,7 @@ const nodesOf = (sites: readonly ValueSite[]): readonly ValueSite["node"][] =>
 const productionFilesOf = (project: Project): Project["sourceFiles"] =>
   pipe(
     project.sourceFiles,
-    Arr.filter((sourceFile) => !TEST_FILE.test(sourceFile.fileName)),
+    Arr.filter((sourceFile) => !isTestFilePath(sourceFile.fileName)),
   );
 
 const runChecks =

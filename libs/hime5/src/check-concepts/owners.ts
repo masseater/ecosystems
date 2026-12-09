@@ -15,9 +15,10 @@ import { finiteOrObjectValuesOf } from "@r_masseater/repo-kit/values";
 import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import { isTestFilePath } from "#/concept-report.ts";
+
 import { annotationsOf, isModuleConst, isModuleType, OWNER_TAG } from "./concept-tags.ts";
 import type { Annotated } from "./concept-tags.ts";
-import { TEST_FILE } from "./name-lists.ts";
 import { isContractedConst, isDerivedType } from "./type-derivation.ts";
 import type { ModuleType } from "./type-derivation.ts";
 import { upstreamOwnersIn } from "./upstream-owners.ts";
@@ -77,7 +78,7 @@ const ownerValuesOf =
   (checker: Checker, program: Program) =>
   (declaration: VariableDeclaration): Option.Option<readonly Value[]> => {
     if (
-      TEST_FILE.test(declaration.getSourceFile().fileName) ||
+      isTestFilePath(declaration.getSourceFile().fileName) ||
       isContractedConst(checker, program)(declaration)
     ) {
       return Option.none();
