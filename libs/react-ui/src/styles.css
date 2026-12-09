@@ -4,6 +4,8 @@
 @import "./view-transition.css";
 
 @source "./ui";
+@source "./*.tsx";
+@source "./scroll-chip-row/*.tsx";
 @source "./*-class.ts";
 @source "./button-variants.ts";
 @source "../dist";
