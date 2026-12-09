@@ -110,14 +110,16 @@ runs:
       env:
         METADATA_FILES: ${{ runner.temp }}/pnpm-metadata-files
       run: |
-        after="$({ find ~/.cache/pnpm -path '*/v*/*' -type f 2>/dev/null || true; } | wc -l)"
+        cache="$(vp env exec pnpm cache path)"
+        echo "cache=$cache" >> "$GITHUB_OUTPUT"
+        after="$({ find "$cache" -path '*/v*/*' -type f 2>/dev/null || true; } | wc -l)"
         if [ "$after" != "$(cat "$METADATA_FILES")" ]; then
           echo "changed=true" >> "$GITHUB_OUTPUT"
         fi
     - if: always() && steps.metadata.outputs.changed == 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.cache/pnpm/v*/
+        path: ${{ steps.metadata.outputs.cache }}/v*/
         key: pnpm-metadata-${{ github.run_id }}-${{ github.run_attempt }}
     - if: always() && inputs.save-caches == 'true' && steps.verify.outcome != 'skipped' && steps.task-cache.outcome == 'success'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
