@@ -16,10 +16,13 @@ export const baseFields = {
 
 export type BaseFields = typeof baseFields;
 
+/** @hime5 agent-effect-plugins.shared.mcp-server-provenance */
 export const McpServerProvenance = Schema.Struct({ name: Schema.String, source: Schema.String });
 
+/** @hime5 agent-effect-plugins.shared.permission-behavior */
 export const PermissionBehavior = Schema.Literals(["allow", "deny", "ask"]);
 
+/** @hime5 agent-effect-plugins.shared.permission-update-destination */
 const PermissionUpdateDestination = Schema.Literals([
   "userSettings",
   "projectSettings",
@@ -28,6 +31,7 @@ const PermissionUpdateDestination = Schema.Literals([
   "cliArg",
 ]);
 
+/** @hime5 agent-effect-plugins.shared.permission-mode */
 const PermissionMode = Schema.Literals([
   "default",
   "acceptEdits",
@@ -37,6 +41,7 @@ const PermissionMode = Schema.Literals([
   "auto",
 ]);
 
+/** @hime5 agent-effect-plugins.shared.permission-rule-value */
 const PermissionRuleValue = Schema.Struct({
   toolName: Schema.String,
   ruleContent: Schema.optionalKey(Schema.String),
@@ -55,6 +60,7 @@ const directoriesFields = {
   destination: PermissionUpdateDestination,
 };
 
+/** @hime5 agent-effect-plugins.shared.permission-update */
 export const PermissionUpdate = Schema.Union([
   Schema.Struct({ type: Schema.Literal("addRules"), ...rulesFields }),
   Schema.Struct({ type: Schema.Literal("replaceRules"), ...rulesFields }),
@@ -87,14 +93,20 @@ export const SessionCronSummary = Schema.Struct({
   prompt: Schema.String,
 }) satisfies Decodes<SdkSessionCronSummary>;
 
+/** @hime5 agent-effect-plugins.shared.elicitation-action */
 export const ElicitationAction = Schema.Literals(["accept", "decline", "cancel"]);
 
+/** @hime5 agent-effect-plugins.shared.elicitation-mode */
 export const ElicitationMode = Schema.Literals(["form", "url"]);
 
+/** @hime5 agent-effect-plugins.shared.json-object */
 export const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 
+/** @hime5 agent-effect-plugins.shared.compact-trigger */
 export const CompactTrigger = Schema.Literals(["manual", "auto"]);
 
+/** @hime5 agent-effect-plugins.shared.optional-string */
 export const OptionalString = Schema.optionalKey(Schema.String);
 
+/** @hime5 agent-effect-plugins.shared.optional-finite */
 export const OptionalFinite = Schema.optionalKey(Schema.Finite);

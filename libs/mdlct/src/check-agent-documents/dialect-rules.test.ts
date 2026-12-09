@@ -22,8 +22,10 @@ const CONFIG: Y8Config = { extends: [recommended(), mdlct()], cache: false };
 /** @hime5 mdlct.test.dialect-rules.shown */
 const SHOWN = /^(?:mdlct\/|docs\/link-target-exists$)/u;
 
+/** @hime5 mdlct.test.dialect-rules.reported-schema */
 const Reported = Schema.Struct({ rule: Schema.String, file: Schema.String, line: Schema.Finite });
 
+/** @hime5 mdlct.test.dialect-rules.expected-schema */
 const Expected = Reported.pipe(Schema.Array, Schema.fromJsonString);
 
 const byPlace = Order.combine(

@@ -129,7 +129,6 @@ const wordCode = (
   );
 };
 
-/** @hime5 fu4.shell-words.expansion-code */
 type ExpansionCode = Extract<
   CodeName,
   "arithmeticDollar" | "unquotedArray" | "unquotedArrayElement" | "unquotedExpansion"

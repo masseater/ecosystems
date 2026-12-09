@@ -11,6 +11,7 @@ const SKILL_FILE = "SKILL.md";
 /** @hime5 mdlct.generate-intent.path-separator */
 const SEPARATOR = "/";
 
+/** @hime5 mdlct.generate-intent.manifest-schema */
 const Manifest = Schema.fromJsonString(
   Schema.Struct({ name: Schema.String, version: Schema.String }),
 );

@@ -5,7 +5,6 @@ import type { TypeRef } from "#generated/langium/ast.ts";
 import type { From } from "./problem.ts";
 import type { Value } from "./values.ts";
 
-/** @hime5 fumx.types.scalar */
 export type Scalar = Exclude<Value["kind"], "list">;
 
 /** @hime5 fumx.types.type */

@@ -5,6 +5,7 @@ import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } f
 
 import { ts } from "./ts-compat.ts";
 
+/** @hime5 oxlint-typed-rules.test.ts-compat.source-map-schema */
 const SourceMap = Schema.Struct({ sources: Schema.Array(Schema.String) });
 
 const decodeSourceMap = Schema.decodeUnknownEffect(Schema.fromJsonString(SourceMap));

@@ -29,8 +29,10 @@ import type {
 import type { HookEvent } from "./events.ts";
 import { ElicitationAction, PermissionBehavior, PermissionUpdate } from "./shared.ts";
 
+/** @hime5 agent-effect-plugins.outputs.json-object */
 const JsonObject = Schema.Record(Schema.String, Schema.Unknown);
 
+/** @hime5 agent-effect-plugins.outputs.permission-decision */
 const PermissionDecision = Schema.Literals([...PermissionBehavior.literals, "defer"]);
 
 const specific = <Name extends HookEvent, Fields extends Schema.Struct.Fields>(
@@ -39,20 +41,26 @@ const specific = <Name extends HookEvent, Fields extends Schema.Struct.Fields>(
 ): Schema.Struct<{ readonly hookEventName: Schema.Literal<Name> } & Fields> =>
   Schema.Struct({ hookEventName: Schema.Literal(name), ...fields });
 
+/** @hime5 agent-effect-plugins.outputs.optional-string */
 const OptionalString = Schema.optionalKey(Schema.String);
 
+/** @hime5 agent-effect-plugins.outputs.optional-boolean */
 const OptionalBoolean = Schema.optionalKey(Schema.Boolean);
 
+/** @hime5 agent-effect-plugins.outputs.optional-unknown */
 const OptionalUnknown = Schema.optionalKey(Schema.Unknown);
 
+/** @hime5 agent-effect-plugins.outputs.optional-object */
 const OptionalObject = JsonObject.pipe(Schema.optionalKey);
 
+/** @hime5 agent-effect-plugins.outputs.allow-request */
 const AllowRequest = Schema.Struct({
   behavior: Schema.Literal("allow"),
   updatedInput: OptionalObject,
   updatedPermissions: PermissionUpdate.pipe(Schema.Array, Schema.optionalKey),
 });
 
+/** @hime5 agent-effect-plugins.outputs.deny-request */
 const DenyRequest = Schema.Struct({
   behavior: Schema.Literal("deny"),
   message: OptionalString,
@@ -71,6 +79,7 @@ const elicitation = {
   content: OptionalObject,
 };
 
+/** @hime5 agent-effect-plugins.outputs.optional-decision */
 const OptionalDecision = PermissionDecision.pipe(Schema.optionalKey);
 
 /** @hime5 agent-effect-plugins.outputs.hook-specific-outputs */
@@ -169,6 +178,7 @@ const commonFields = {
   reason: OptionalString,
 };
 
+/** @hime5 agent-effect-plugins.outputs.hook-output-schema */
 export const HookOutputSchema = Schema.Struct({
   ...commonFields,
   hookSpecificOutput: Schema.Union(Record.values(HookSpecificOutputs)).pipe(Schema.optionalKey),

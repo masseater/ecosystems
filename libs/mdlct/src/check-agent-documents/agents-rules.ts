@@ -1,3 +1,4 @@
+import { TAG } from "@r_masseater/y8";
 import {
   afterTitle,
   bannedHeading,
@@ -63,7 +64,7 @@ export const agentsOpening: Rule = defineRule({
     document: (): void => {
       const opens = pipe(
         afterTitle(context),
-        Option.exists((node) => node.type === "paragraph"),
+        Option.exists((node) => node.type === TAG.paragraph),
       );
       if (Option.isSome(titleOf(context)) && !opens) {
         context.report({
@@ -126,7 +127,7 @@ const hasCode = (section: Section): boolean =>
   pipe(
     section.blocks,
     Arr.flatMap((block) => [block, ...descendants(block)]),
-    Arr.some((node) => node.type === "codeBlock" || node.type === "code"),
+    Arr.some((node) => node.type === TAG.codeBlock || node.type === TAG.code),
   );
 
 /** @hime5 mdlct.agents-rules.agents-commands */
@@ -208,7 +209,7 @@ export const agentsStackSentence: Rule = defineRule({
               Arr.head(blocks),
               Option.exists(
                 (block) =>
-                  block.type !== "paragraph" || sentenceCount(plainText(context)(block)) > ONE,
+                  block.type !== TAG.paragraph || sentenceCount(plainText(context)(block)) > ONE,
               ),
             ),
         ),

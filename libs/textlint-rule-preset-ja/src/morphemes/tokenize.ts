@@ -77,7 +77,6 @@ const field = (details: readonly string[], index: number): string =>
     Option.getOrElse(() => NONE),
   );
 
-/** @hime5 textlint-rule-preset-ja.tokenize.spoken */
 type Spoken = Pick<Morpheme, "reading" | "pronunciation">;
 
 const spokenOf = (token: Token): Spoken =>

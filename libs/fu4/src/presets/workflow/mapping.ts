@@ -2,6 +2,7 @@ import { sortedRecord } from "@r_masseater/lint-host/collections";
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { quote } from "#/presets/text/index.ts";
 import { describePosition, pairsOf } from "#/presets/yaml/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
@@ -81,13 +82,13 @@ const collectPair =
 
 const nonMapping = (sink: Sink, input: MappingInput): boolean => {
   const { node, place } = input;
-  if (node.kind === "scalar" && node.tag === "!!null") {
+  if (node.kind === YAML_KIND.scalar && node.tag === "!!null") {
     if (!input.allowEmpty) {
       sink.error(node, emptyMessage(place));
     }
     return true;
   }
-  if (node.kind !== "mapping") {
+  if (node.kind !== YAML_KIND.mapping) {
     sink.error(node, `${place} is ${node.kind} node but mapping node is expected`);
     return true;
   }

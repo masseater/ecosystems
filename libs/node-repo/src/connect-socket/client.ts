@@ -12,7 +12,10 @@ const socketLayer = Layer.unwrap(
   }),
 );
 
-/** @hime5 node-repo.client.socket-protocol-layer @internal */
+/**
+ * @hime5 node-repo.client.socket-protocol-layer
+ * @internal
+ */
 export const socketProtocolLayer = RpcClient.layerProtocolSocket({
   retryTransientErrors: true,
 }).pipe(

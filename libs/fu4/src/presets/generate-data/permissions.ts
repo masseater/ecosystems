@@ -12,15 +12,19 @@ const REFERENCE_PREFIX = "#/definitions/";
 /** @hime5 fu4.generate-data.permissions.scopes-definition */
 const SCOPES = "permissions-event";
 
+/** @hime5 fu4.generate-data.permissions.levels */
 const Levels = Schema.String.pipe(Schema.Array, Schema.optionalKey);
 
+/** @hime5 fu4.generate-data.permissions.scope */
 const Scope = Schema.Struct({ enum: Levels, $ref: Schema.optionalKey(Schema.String) });
 
+/** @hime5 fu4.generate-data.permissions.definition */
 const Definition = Schema.Struct({
   enum: Levels,
   properties: Schema.optionalKey(Schema.Record(Schema.String, Scope)),
 });
 
+/** @hime5 fu4.generate-data.permissions.workflow-schema */
 const WorkflowSchema = Schema.Struct({ definitions: Schema.Record(Schema.String, Definition) });
 
 type Definitions = (typeof WorkflowSchema.Type)["definitions"];
@@ -50,7 +54,10 @@ const levelsOf =
       Option.getOrElse(Arr.empty<string>),
     );
 
-/** @hime5 fu4.generate-data.permissions.permissions @internal */
+/**
+ * @hime5 fu4.generate-data.permissions.permissions
+ * @internal
+ */
 export const permissions: Effect.Effect<
   Record<string, readonly string[]>,
   GenerateDataError,

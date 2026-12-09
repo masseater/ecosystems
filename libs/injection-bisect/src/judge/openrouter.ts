@@ -32,10 +32,8 @@ const NO_COST = 0;
 
 type Answer = typeof AnswerSchema.Type;
 
-/** @hime5 injection-bisect.openrouter.answer-tag */
 type AnswerTag = Readonly<Pick<Answer, "type">>;
 
-/** @hime5 injection-bisect.openrouter.noul-answer */
 type NoulAnswer = Extract<Answer, Readonly<{ type: "noul" }>>;
 
 const isNoul = (answer: AnswerTag): answer is NoulAnswer => answer.type === "noul";

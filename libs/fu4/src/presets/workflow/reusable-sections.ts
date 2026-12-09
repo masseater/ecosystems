@@ -52,7 +52,7 @@ const inputOf =
     if (isNull(node)) {
       return Option.some({ name, required: false, kind: "any" });
     }
-    if (node.kind !== "mapping") {
+    if (node.kind !== YAML_KIND.mapping) {
       typeError(sink)(node, "actionlint.metadata");
       return Option.none();
     }

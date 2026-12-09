@@ -22,6 +22,7 @@ export interface Seen {
   readonly calls: number;
 }
 
+/** @hime5 node-repo.usage-spool.manifest-fields */
 const ManifestFields = Schema.Struct({ name: Schema.String, version: Schema.String });
 
 type Manifest = typeof ManifestFields.Type;

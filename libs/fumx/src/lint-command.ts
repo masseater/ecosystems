@@ -20,7 +20,10 @@ const linter = {
   failWith: failedWith,
 };
 
-/** @hime5 fumx.lint-command.command @internal */
+/**
+ * @hime5 fumx.lint-command.command
+ * @internal
+ */
 export const lintCommand = Command.make(
   "lint",
   { pathspecs: pathspecArgument() },

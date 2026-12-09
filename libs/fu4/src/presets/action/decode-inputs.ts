@@ -1,6 +1,7 @@
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import type { ActionInput } from "#/presets/action/types.ts";
 import { quote } from "#/presets/text/index.ts";
 import {
@@ -34,7 +35,7 @@ const KNOWN_KEYS: readonly string[] = ["description", "required", "default"];
 const DEPRECATION = "deprecationMessage";
 
 const defaulted = (sink: Sink, node: YamlNode): boolean => {
-  if (node.kind !== "scalar") {
+  if (node.kind !== YAML_KIND.scalar) {
     typeError(sink)(node, "string");
   }
   return !isNull(node);
@@ -53,7 +54,7 @@ const fieldsFor = (sink: Sink, node: YamlNode): Option.Option<Fields> => {
   if (isNull(node)) {
     return Option.some({ required: false, defaulted: false, message: "" });
   }
-  if (node.kind !== "mapping") {
+  if (node.kind !== YAML_KIND.mapping) {
     typeError(sink)(node, "actionlint.actionInputMetadata");
     return Option.none();
   }

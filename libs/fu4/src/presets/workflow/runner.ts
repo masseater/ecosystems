@@ -1,6 +1,7 @@
 import { Option } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import type { CallValue, Runner, Snapshot } from "#/presets/workflow/job-types.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
@@ -37,7 +38,7 @@ export const parseRunsOn =
     if (Option.isSome(expression)) {
       return { labels: [], labelsExpression: expression.value };
     }
-    if (node.kind === "scalar" || node.kind === "sequence") {
+    if (node.kind === YAML_KIND.scalar || node.kind === YAML_KIND.sequence) {
       return { labels: labels(sink)("runs-on", node) };
     }
     return foldEntries<Runner>({
@@ -76,10 +77,10 @@ const snapshotMapping =
 export const parseSnapshot =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Option.Option<Snapshot> => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return Option.some({ imageName: parseString(sink)(node, false) });
     }
-    if (node.kind === "mapping") {
+    if (node.kind === YAML_KIND.mapping) {
       return Option.some(snapshotMapping(sink)(at, node));
     }
     sink.error(

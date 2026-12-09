@@ -22,8 +22,10 @@ export const event = <Name extends string, Fields extends Schema.Struct.Fields>(
     identifier: `${name}Input`,
   });
 
+/** @hime5 agent-effect-plugins.event-parts.optional-mcp-server */
 export const OptionalMcpServer = Schema.optionalKey(McpServerProvenance);
 
+/** @hime5 agent-effect-plugins.event-parts.prompt-source */
 export const PromptSource = Schema.Literals([
   "user",
   "sdk",
@@ -33,6 +35,7 @@ export const PromptSource = Schema.Literals([
   "poll_event",
 ]).pipe(Schema.optionalKey);
 
+/** @hime5 agent-effect-plugins.event-parts.batched-tool-call */
 export const BatchedToolCall = Schema.Struct({
   tool_name: Schema.String,
   tool_input: Schema.Unknown,
@@ -40,6 +43,7 @@ export const BatchedToolCall = Schema.Struct({
   tool_response: Schema.optionalKey(Schema.Unknown),
 });
 
+/** @hime5 agent-effect-plugins.event-parts.skill-command */
 export const SkillCommand = Schema.Struct({ command: Schema.String });
 
 /** @hime5 agent-effect-plugins.event-parts.tool-call */

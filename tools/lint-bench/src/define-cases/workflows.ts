@@ -14,32 +14,41 @@ const SPLIT = "\u0000";
 const ALL_FILES =
   "Workflows, action.yml files and the Dependabot config, offline, recommended or default rules";
 
+/** @hime5 lint-bench.workflows.actionlint-finding-schema */
 const ActionlintFinding = Schema.Struct({
   filepath: Schema.String,
   line: Schema.Finite,
   kind: Schema.String,
 });
 
+/** @hime5 lint-bench.workflows.actionlint-schema */
 const Actionlint = Schema.Array(ActionlintFinding);
 
+/** @hime5 lint-bench.workflows.zizmor-key-schema */
 const ZizmorKey = Schema.Struct({ Local: Schema.Struct({ verbatim_path: Schema.String }) });
 
+/** @hime5 lint-bench.workflows.zizmor-point-schema */
 const ZizmorPoint = Schema.Struct({ start_point: Schema.Struct({ row: Schema.Finite }) });
 
+/** @hime5 lint-bench.workflows.zizmor-location-schema */
 const ZizmorLocation = Schema.Struct({
   symbolic: Schema.Struct({ kind: Schema.String, key: ZizmorKey }),
   concrete: Schema.Struct({ location: ZizmorPoint }),
 });
 
+/** @hime5 lint-bench.workflows.zizmor-finding-schema */
 const ZizmorFinding = Schema.Struct({
   ident: Schema.String,
   locations: Schema.Array(ZizmorLocation),
 });
 
+/** @hime5 lint-bench.workflows.zizmor-schema */
 const Zizmor = Schema.Array(ZizmorFinding);
 
+/** @hime5 lint-bench.workflows.poutine-schema */
 const Poutine = Schema.Struct({ findings: Schema.Array(Schema.Unknown) });
 
+/** @hime5 lint-bench.workflows.sisakulint-schema */
 const Sisakulint = Schema.Array(Schema.Unknown);
 
 /** @hime5 lint-bench.workflows.primary */

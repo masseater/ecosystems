@@ -27,13 +27,22 @@ export const YAML_KINDS = [
 
 export type YamlKind = (typeof YAML_KINDS)[number];
 
+/** @hime5 fu4.config-types.yaml-style-by-name */
+export const YAML_STYLE = {
+  plain: "plain",
+  singleQuoted: "single-quoted",
+  doubleQuoted: "double-quoted",
+  literal: "literal",
+  folded: "folded",
+} as const;
+
 /** @hime5 fu4.config-types.yaml-styles */
 export const YAML_STYLES = [
-  "plain",
-  "single-quoted",
-  "double-quoted",
-  "literal",
-  "folded",
+  YAML_STYLE.plain,
+  YAML_STYLE.singleQuoted,
+  YAML_STYLE.doubleQuoted,
+  YAML_STYLE.literal,
+  YAML_STYLE.folded,
 ] as const;
 
 export type YamlStyle = (typeof YAML_STYLES)[number];

@@ -38,5 +38,8 @@ const command = Command.make(
   ({ check }) => Effect.asVoid(syncRust(outputs, { check })),
 );
 
-/** @hime5 desktop-shell.desktop-codegen.codegen @internal */
+/**
+ * @hime5 desktop-shell.desktop-codegen.codegen
+ * @internal
+ */
 export const codegen = Command.run(command, { version: "0.0.0" });

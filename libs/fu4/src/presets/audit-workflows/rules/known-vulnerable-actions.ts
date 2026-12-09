@@ -20,12 +20,12 @@ const meta = {
 
 const severityOf = (advisory: Advisory): Severity => {
   if (advisory.severity === "low") {
-    return "low";
+    return SEVERITY.low;
   }
   if (advisory.severity === "medium") {
-    return "medium";
+    return SEVERITY.medium;
   }
-  return "high";
+  return SEVERITY.high;
 };
 
 const symbolicVersion =

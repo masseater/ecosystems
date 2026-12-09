@@ -8,13 +8,10 @@ import { PnpmUnreadable } from "./unreadable.ts";
 
 export type WantedLockfile = NonNullable<Awaited<ReturnType<typeof readLockfile>>>;
 
-/** @hime5 node-repo.lockfile.project-snapshot */
 export type ProjectSnapshot = WantedLockfile["importers"][keyof WantedLockfile["importers"]];
 
-/** @hime5 node-repo.lockfile.resolved-dependencies */
 export type ResolvedDependencies = Readonly<NonNullable<ProjectSnapshot["dependencies"]>>;
 
-/** @hime5 node-repo.lockfile.resolved-sections */
 type ResolvedSections = Readonly<
   Partial<Pick<ProjectSnapshot, "dependencies" | "devDependencies" | "optionalDependencies">>
 >;

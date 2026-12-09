@@ -2,6 +2,7 @@ import { Schema } from "effect";
 
 import { Name, Share, Ticks, kind } from "./fields.ts";
 
+/** @hime5 fumx.plugin.plugin-value-schema */
 const PluginValueSchema = Schema.Union([
   kind("number")({ value: Schema.Finite }),
   kind("decibels")({ value: Schema.Finite }),
@@ -17,6 +18,7 @@ const PluginValueSchema = Schema.Union([
 
 export type PluginValue = typeof PluginValueSchema.Type;
 
+/** @hime5 fumx.plugin.plugin-type-schema */
 const PluginTypeSchema = Schema.Literals([
   "number",
   "pitch",
@@ -30,12 +32,14 @@ const PluginTypeSchema = Schema.Literals([
   "bool",
 ]);
 
+/** @hime5 fumx.plugin.plugin-param-schema */
 const PluginParamSchema = Schema.Struct({
   name: Name,
   type: PluginTypeSchema,
   default: Schema.OptionFromNullOr(PluginValueSchema),
 });
 
+/** @hime5 fumx.plugin.plugin-schema */
 export const PluginSchema = Schema.Struct({
   name: Name,
   module: Schema.String,
@@ -44,10 +48,12 @@ export const PluginSchema = Schema.Struct({
 
 export type Plugin = typeof PluginSchema.Type;
 
+/** @hime5 fumx.plugin.plugin-argument-schema */
 export const PluginArgumentSchema = Schema.Struct({ name: Name, value: PluginValueSchema });
 
 export type PluginArgument = typeof PluginArgumentSchema.Type;
 
+/** @hime5 fumx.plugin.plugin-use-schema */
 export const PluginUseSchema = kind("plugin")({
   plugin: Name,
   module: Schema.String,

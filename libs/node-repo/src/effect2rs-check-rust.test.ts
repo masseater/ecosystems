@@ -19,6 +19,7 @@ const FIRST_LINE = 1;
 /** @hime5 node-repo.test.effect2rs-check-rust.second-line */
 const SECOND_LINE = 2;
 
+/** @hime5 node-repo.test.effect2rs-check-rust.note */
 const Note = Schema.Struct({ text: Schema.String }).annotate({ identifier: "Note" });
 
 /** @hime5 node-repo.test.effect2rs-check-rust.input */

@@ -24,24 +24,29 @@ const ERROR = "error";
 /** @hime5 fu4.test.zizmor-pkt-line.first */
 const FIRST = 0;
 
+/** @hime5 fu4.test.zizmor-pkt-line.packet-schema */
 const PacketSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literal("data"), data: Schema.String }),
   Schema.Struct({ type: Schema.Literals(["flush", "delim"]) }),
 ]);
 
+/** @hime5 fu4.test.zizmor-pkt-line.decoded */
 const Decoded = Schema.Union([
   Schema.Struct({ packet: PacketSchema }),
   Schema.Struct({ error: Schema.String }),
 ]);
 
+/** @hime5 fu4.test.zizmor-pkt-line.encode-case */
 const EncodeCase = Schema.Struct({ id: Schema.String, packet: PacketSchema, bytes: Schema.String });
 
+/** @hime5 fu4.test.zizmor-pkt-line.decode-case */
 const DecodeCase = Schema.Struct({
   id: Schema.String,
   bytes: Schema.Array(Schema.Int),
   result: Decoded,
 });
 
+/** @hime5 fu4.test.zizmor-pkt-line.recorded */
 const Recorded = Schema.fromJsonString(
   Schema.Struct({ pktEncode: Schema.Array(EncodeCase), pktDecode: Schema.Array(DecodeCase) }),
 );

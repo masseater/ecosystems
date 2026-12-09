@@ -11,7 +11,13 @@ import type { Stream } from "./stream.ts";
 export type Parse = (stream: Stream) => Option.Option<Expr>;
 
 /** @hime5 fu4.expression-primary.start-tokens */
-const PRIMARY: readonly TokenKind[] = ["IDENT", "(", "INTEGER", "FLOAT", "STRING"];
+const PRIMARY: readonly TokenKind[] = [
+  TOKEN.ident,
+  TOKEN.openParen,
+  TOKEN.integer,
+  TOKEN.float,
+  TOKEN.string,
+];
 
 /** @hime5 fu4.expression-primary.string-delimiters */
 const STRING_DELIMITERS = /^'|'$/gu;
@@ -23,7 +29,7 @@ const ESCAPED_QUOTE = /''/gu;
 const QUOTE = "'";
 
 const describe = (stream: Stream): string => {
-  if (stream.peek() === "END") {
+  if (stream.peek() === TOKEN.end) {
     return "end of input";
   }
   return `token ${quote(stream.peek())}`;
@@ -41,18 +47,18 @@ export const unexpected =
   };
 
 const argEnd = (stream: Stream): Option.Option<boolean> => {
-  if (stream.peek() !== "," && stream.peek() !== ")") {
+  if (stream.peek() !== TOKEN.comma && stream.peek() !== TOKEN.closeParen) {
     unexpected(stream)("arguments of function call", [TOKEN.comma, TOKEN.closeParen]);
     return Option.none();
   }
-  return Option.some(stream.next().kind === ")");
+  return Option.some(stream.next().kind === TOKEN.closeParen);
 };
 
 const parseArgs =
   (parseOr: Parse) =>
   (stream: Stream): Option.Option<readonly Expr[]> => {
     const args: Expr[] = [];
-    if (stream.peek() === ")") {
+    if (stream.peek() === TOKEN.closeParen) {
       stream.next();
       return Option.some(args);
     }
@@ -74,7 +80,7 @@ const parseIdent =
   (parseOr: Parse) =>
   (stream: Stream): Option.Option<Expr> => {
     const token = stream.next();
-    if (stream.peek() === "(") {
+    if (stream.peek() === TOKEN.openParen) {
       stream.next();
       return pipe(
         parseArgs(parseOr)(stream),
@@ -98,7 +104,7 @@ const parseNested =
     if (Option.isNone(nested)) {
       return nested;
     }
-    if (stream.peek() !== ")") {
+    if (stream.peek() !== TOKEN.closeParen) {
       return unexpected(stream)("closing ')' of nested expression (...)", [TOKEN.closeParen]);
     }
     stream.next();

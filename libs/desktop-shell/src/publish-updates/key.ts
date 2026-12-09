@@ -80,7 +80,10 @@ const ensureKey = Effect.fn("updaterKey.ensureKey")(function* ensureKey(name: st
   return Option.some(publicKey);
 });
 
-/** @hime5 desktop-shell.key.updater-key @internal */
+/**
+ * @hime5 desktop-shell.key.updater-key
+ * @internal
+ */
 export const updaterKey = Effect.gen(function* updaterKey() {
   const { name } = yield* manifest;
   const created = yield* ensureKey(name);

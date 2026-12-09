@@ -2,6 +2,7 @@ import { Array as Arr, Result, pipe } from "effect";
 
 import type { Audit, Drafts } from "#/presets/audit-workflows/audit.ts";
 import type { Permissions } from "#/presets/audit-workflows/common-model.ts";
+import { CACHE_MODE } from "#/presets/audit-workflows/common-model.ts";
 import { PERSONA, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { SymbolicLocation } from "#/presets/audit-workflows/finding-model.ts";
 import { at, confidence, finding, persona, severity } from "#/presets/audit-workflows/finding.ts";
@@ -44,8 +45,8 @@ const check = (
   const base = primary(location);
   const undocumented = pipe(
     [...permissions.permissions],
-    Arr.filter(([, permission]) => permission !== "none"),
-    Arr.filter(([name, permission]) => !(name === "contents" && permission === "read")),
+    Arr.filter(([, permission]) => permission !== CACHE_MODE.none),
+    Arr.filter(([name, permission]) => !(name === "contents" && permission === CACHE_MODE.read)),
     Arr.map(([name]) => withKeys("permissions", name)(base)),
     Arr.filter((each) => !documented(document)(each)),
     Arr.map(annotated("needs an explanatory comment")),

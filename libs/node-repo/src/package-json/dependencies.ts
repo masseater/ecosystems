@@ -30,7 +30,6 @@ export const RUNTIME_SECTIONS = [
   "optionalDependencies",
 ] as const satisfies readonly DependencySection[];
 
-/** @hime5 node-repo.dependencies.dependency-manifest */
 export type DependencyManifest = Pick<PackageJson, DependencySection>;
 
 export const namesIn: {

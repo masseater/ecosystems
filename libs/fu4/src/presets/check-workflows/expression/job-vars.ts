@@ -15,7 +15,6 @@ export interface Scope {
   readonly project: Project;
 }
 
-/** @hime5 fu4.job-vars.job-vars */
 export type JobVars = Pick<Vars, "matrix" | "needs" | "steps">;
 
 export const jobVars =

@@ -24,6 +24,7 @@ class PoorVitals extends taggedError<PoorVitals, { readonly brand: unique symbol
   { message: Schema.String },
 ) {}
 
+/** @hime5 web-vitals-flow.web-vitals-flow-command.at-least-minimum-runs */
 const AtLeastMinimumRuns = Schema.Int.check(
   Schema.isGreaterThanOrEqualTo(MINIMUM_RUNS, {
     message: `--runs is too few; the median needs at least ${MINIMUM_RUNS.toString()} runs`,

@@ -1,4 +1,5 @@
 import { segments } from "@r_masseater/path-kit";
+import { TAG } from "@r_masseater/y8";
 import { defineRule, descendants, directoryOf, joinPath, normalized } from "@r_masseater/y8/rules";
 import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
@@ -71,7 +72,7 @@ export const codePathExists: Rule = defineRule({
     document: (): void => {
       const spans = pipe(
         descendants(context.root),
-        Arr.filter((node) => node.type === "code"),
+        Arr.filter((node) => node.type === TAG.code),
         Arr.map((node) => ({ node, path: spanText(context)(node) })),
         Arr.filter(({ path }) => looksLikePath(path)),
       );

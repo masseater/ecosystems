@@ -38,10 +38,13 @@ beforeAll(() =>
   }).pipe(Effect.asVoid, services.runPromise),
 );
 
+/** @hime5 fu4.test.script-commands.script-cases */
 const ScriptCases = Schema.Array(Schema.Tuple([Schema.String, Schema.Boolean]));
 
+/** @hime5 fu4.test.script-commands.args-cases */
 const ArgsCases = Schema.Array(Schema.Tuple([Schema.Array(Schema.String), Schema.Boolean]));
 
+/** @hime5 fu4.test.script-commands.cases */
 const Cases = Schema.Struct({
   BASH_WRITES: ScriptCases,
   CMD_WRITES: Schema.Array(Schema.String),

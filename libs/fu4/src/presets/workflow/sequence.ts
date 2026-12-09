@@ -1,6 +1,7 @@
 import { Array as Arr, Predicate, String as Str, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { quote, sortedQuotes } from "#/presets/text/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
@@ -78,7 +79,7 @@ export const checkSequence =
   (sink: Sink) =>
   (input: SequenceInput): boolean => {
     const { node, section } = input;
-    if (node.kind !== "sequence") {
+    if (node.kind !== YAML_KIND.sequence) {
       sink.error(
         node,
         `${quote(section)} section must be sequence node but got ${node.kind} node with ${quote(node.tag)} tag`,
@@ -104,7 +105,7 @@ export const parseStringOrSequence =
   (sink: Sink) =>
   (input: StringsInput): readonly Text[] => {
     const { node } = input;
-    if (node.kind !== "scalar") {
+    if (node.kind !== YAML_KIND.scalar) {
       return parseStringSequence(sink)(input);
     }
     if (input.allowEmpty && node.tag === "!!null") {

@@ -2,6 +2,7 @@ import { Option, pipe } from "effect";
 
 import type { ExprError, Token, TokenKind } from "#/presets/expression/ast.ts";
 
+import { TOKEN } from "./ast.ts";
 import { ORIGIN } from "./cursor.ts";
 import type { Cursor } from "./cursor.ts";
 import type { Lexed } from "./lexed.ts";
@@ -71,7 +72,7 @@ export const streamOf = (src: string): Stream => {
       const kinds: TokenKind[] = [];
       for (
         state.cur = lex(state.cur.end);
-        state.cur.token.kind !== "END";
+        state.cur.token.kind !== TOKEN.end;
         state.cur = lex(state.cur.end)
       ) {
         kinds.push(state.cur.token.kind);

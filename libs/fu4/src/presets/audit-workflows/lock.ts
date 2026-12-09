@@ -18,7 +18,6 @@ export const isLocked =
       Option.isSome,
     );
 
-/** @hime5 fu4.lock.step-audit */
 export type StepAudit = NonNullable<Audit["step"]>;
 
 export const unlessLocked =

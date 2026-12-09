@@ -1,15 +1,19 @@
 import { Schema } from "effect";
 
+/** @hime5 agent-effect-plugins.antigravity-inputs.optional-string */
 const OptionalString = Schema.optionalKey(Schema.String);
 
+/** @hime5 agent-effect-plugins.antigravity-inputs.optional-boolean */
 const OptionalBoolean = Schema.optionalKey(Schema.Boolean);
 
+/** @hime5 agent-effect-plugins.antigravity-inputs.tool-call */
 export const AntigravityToolCall = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   args: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optionalKey),
 });
 
+/** @hime5 agent-effect-plugins.antigravity-inputs.input-schema */
 export const AntigravityInputSchema = Schema.Struct({
   hookEventName: Schema.String,
   conversationId: OptionalString,
@@ -32,6 +36,7 @@ export const AntigravityInputSchema = Schema.Struct({
 
 export type AntigravityInput = typeof AntigravityInputSchema.Type;
 
+/** @hime5 agent-effect-plugins.antigravity-inputs.event-call */
 const EventCall = Schema.Struct({ hookEventName: Schema.String });
 
 export const isAntigravityInput = Schema.is(EventCall);

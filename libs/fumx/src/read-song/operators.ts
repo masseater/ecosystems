@@ -15,7 +15,6 @@ const CENTS = 100;
 /** @hime5 fumx.operators.empty */
 const EMPTY = 0;
 
-/** @hime5 fumx.operators.operator */
 export type Operator = Binary["operator"];
 
 /** @hime5 fumx.operators.outcome */
@@ -134,7 +133,7 @@ const additiveRule: From<Operands, Option.Option<Rule>> = ({ operator, left, rig
   if (operator !== "+" && operator !== "-") {
     return Option.none();
   }
-  if (left.kind === "pitch" && right.kind === "semitones") {
+  if (left.kind === "pitch" && right.kind === MEASURE.semitones) {
     return Option.some(ruled("pitch")(operator));
   }
   if (operator === "-" && left.kind === "pitch" && right.kind === "pitch") {

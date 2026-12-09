@@ -61,23 +61,23 @@ export const initialScope = (): Scope => ({
 });
 
 const joinStatus = (left: Status, right: Status): Status => {
-  if (left === "empty") {
+  if (left === STATUS.empty) {
     return right;
   }
-  if (right === "empty" || left === right) {
+  if (right === STATUS.empty || left === right) {
     return left;
   }
   return STATUS.dirty;
 };
 
 const append = (left: Status, right: Status): Status => {
-  if (left === "empty") {
+  if (left === STATUS.empty) {
     return right;
   }
-  if (right === "empty") {
+  if (right === STATUS.empty) {
     return left;
   }
-  if (left === "clean" && right === "clean") {
+  if (left === STATUS.clean && right === STATUS.clean) {
     return STATUS.clean;
   }
   return STATUS.dirty;
@@ -104,7 +104,7 @@ export const functionKey = (name: string): string => `()${name}`;
 export const isInteger =
   (name: string) =>
   (scope: Scope): boolean =>
-    statusOf(integerKey(name))(scope) === "clean";
+    statusOf(integerKey(name))(scope) === STATUS.clean;
 
 export const valueOf =
   (name: string) =>

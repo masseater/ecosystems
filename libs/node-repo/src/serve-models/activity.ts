@@ -15,7 +15,10 @@ const STEP = 1;
 /** @hime5 node-repo.activity.none */
 const NONE = 0;
 
-/** @hime5 node-repo.activity.activity @internal */
+/**
+ * @hime5 node-repo.activity.activity
+ * @internal
+ */
 export interface Activity {
   readonly active: Ref.Ref<number>;
   readonly last: Ref.Ref<number>;

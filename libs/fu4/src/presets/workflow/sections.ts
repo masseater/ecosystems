@@ -1,6 +1,7 @@
 import { Record as Rec } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { optional } from "#/presets/record/index.ts";
 import type { Env, Job } from "#/presets/workflow/job-types.ts";
 import type {
@@ -27,7 +28,7 @@ import type { Sink } from "./sink.ts";
 export const parsePermissions =
   (sink: Sink) =>
   (node: YamlNode): Permissions => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return { all: parseString(sink)(node, false), scopes: {} };
     }
     const entries = emptyableCaselessSection(sink)("permissions", node);
@@ -41,7 +42,7 @@ export const parsePermissions =
 export const parseEnv =
   (sink: Sink) =>
   (node: YamlNode): Env => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return {
         vars: {},
         ...optional("expression")(parseExpression(sink)(node, 'mapping value for "env" section')),
@@ -88,7 +89,7 @@ export const parseDefaults =
 export const parseConcurrency =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Concurrency => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return { group: parseString(sink)(node, false) };
     }
     const { set, setSome } = setters<Concurrency>();
@@ -115,7 +116,7 @@ export const parseConcurrency =
 export const parseEnvironment =
   (sink: Sink) =>
   (at: Position, node: YamlNode): Environment => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return { name: parseString(sink)(node, false) };
     }
     const { set, setSome } = setters<Environment>();

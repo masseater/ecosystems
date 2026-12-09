@@ -18,7 +18,7 @@ import type {
   UsesPolicy,
   AllowDeny,
 } from "#/presets/audit-workflows/config-model.ts";
-import { USES_POLICIES, ACCESS } from "#/presets/audit-workflows/config-model.ts";
+import { ACCESS, USES_POLICIES, USES_POLICY } from "#/presets/audit-workflows/config-model.ts";
 import { SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
 
 import { parsePattern, patternKey } from "./uses.ts";
@@ -49,20 +49,27 @@ const POSITIVE = /^[1-9]\d*$/u;
 /** @hime5 fu4.config-decode.strict */
 const STRICT = { onExcessProperty: "error" } as const;
 
+/** @hime5 fu4.config-decode.strings */
 const Strings = Schema.Array(Schema.String);
 
+/** @hime5 fu4.config-decode.severities */
 const Severities = Schema.Literals(SEVERITIES);
 
+/** @hime5 fu4.config-decode.policies */
 const Policies = Schema.Literals(USES_POLICIES);
 
+/** @hime5 fu4.config-decode.positive-int */
 const PositiveInt = Schema.Int.check(Schema.isGreaterThan(NONE));
 
+/** @hime5 fu4.config-decode.raw-mapping */
 const RawMapping = Schema.Record(Schema.String, Schema.Unknown);
 
+/** @hime5 fu4.config-decode.remap */
 const Remap = Schema.Struct({
   severity: Severities.pipe(Schema.NullOr, Schema.optionalKey),
 });
 
+/** @hime5 fu4.config-decode.raw-rule */
 const RawRule = Schema.Struct({
   disable: Schema.optionalKey(Schema.Boolean),
   ignore: Schema.optionalKey(Strings),
@@ -70,23 +77,29 @@ const RawRule = Schema.Struct({
   remap: Remap.pipe(Schema.NullOr, Schema.optionalKey),
 });
 
+/** @hime5 fu4.config-decode.raw-rules */
 const RawRules = Schema.NullishOr(Schema.Record(Schema.String, RawRule));
 
+/** @hime5 fu4.config-decode.cooldown */
 const Cooldown = Schema.Struct({
   days: Schema.optionalKey(PositiveInt),
 });
 
+/** @hime5 fu4.config-decode.forbidden */
 const Forbidden = Schema.Union([
   Schema.Struct({ allow: Strings }),
   Schema.Struct({ deny: Strings }),
 ]);
 
+/** @hime5 fu4.config-decode.allow */
 const Allow = Schema.Struct({ allow: Schema.optionalKey(Strings) });
 
+/** @hime5 fu4.config-decode.unpinned */
 const Unpinned = Schema.Struct({
   policies: Schema.optionalKey(Schema.Record(Schema.String, Policies)),
 });
 
+/** @hime5 fu4.config-decode.runner */
 const Runner = Schema.Struct({
   "deny-runners": Schema.optionalKey(Strings),
   "allow-groups": Schema.optionalKey(Strings),
@@ -262,7 +275,7 @@ const fallbackOf = (entries: readonly PolicyEntry[]): UsesPolicy =>
     entries,
     Arr.findLast(([pattern]) => pattern.type === "any"),
     Option.map(([, policy]) => policy),
-    Option.getOrElse((): UsesPolicy => "hash-pin"),
+    Option.getOrElse((): UsesPolicy => USES_POLICY.hashPin),
   );
 
 const treeOf = (entries: readonly PolicyEntry[]): UnpinnedUsesPolicies["tree"] =>

@@ -1,6 +1,7 @@
 import { Option, Predicate, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import { optional } from "#/presets/record/index.ts";
 import { atoi, goFloat, parseGoFloat, quote } from "#/presets/text/index.ts";
 import type { Bool, Float, Int } from "#/presets/workflow/types.ts";
@@ -28,7 +29,7 @@ const emptyText = (node: YamlNode): Text => ({
 export const checkString =
   (sink: Sink) =>
   (node: YamlNode, allowEmpty: boolean): boolean => {
-    if (node.kind !== "scalar") {
+    if (node.kind !== YAML_KIND.scalar) {
       sink.error(node, `expected scalar node for string value but found ${nodeShape(node)}`);
       return false;
     }
@@ -73,7 +74,7 @@ export const mayParseExpression = (node: YamlNode): Option.Option<Text> =>
 export const parseBool =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Bool> => {
-    if (node.kind !== "scalar" || (node.tag !== "!!bool" && node.tag !== "!!str")) {
+    if (node.kind !== YAML_KIND.scalar || (node.tag !== "!!bool" && node.tag !== "!!str")) {
       sink.error(node, `expected bool value but found ${nodeShape(node)}`);
       return Option.none();
     }
@@ -109,7 +110,7 @@ const integerLiteral =
 export const parseInteger =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Int> => {
-    if (node.kind !== "scalar" || (node.tag !== "!!int" && node.tag !== "!!str")) {
+    if (node.kind !== YAML_KIND.scalar || (node.tag !== "!!int" && node.tag !== "!!str")) {
       sink.error(node, `expected scalar node for integer value but found ${nodeShape(node)}`);
       return Option.none();
     }
@@ -122,7 +123,7 @@ export const parseInteger =
 export const parseNumber =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<Float> => {
-    if (node.kind !== "scalar" || !FLOAT_TAGS.has(node.tag)) {
+    if (node.kind !== YAML_KIND.scalar || !FLOAT_TAGS.has(node.tag)) {
       sink.error(node, `expected scalar node for float value but found ${nodeShape(node)}`);
       return Option.none();
     }

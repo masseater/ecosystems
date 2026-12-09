@@ -1,11 +1,13 @@
 import { Array as Arr, Effect, FileSystem, Path, Record as Rec, Schema, pipe } from "effect";
 
+/** @hime5 node-repo.installed-plugins.installed-entry */
 const InstalledEntry = Schema.Struct({
   installPath: Schema.String,
   version: Schema.Unknown,
   gitCommitSha: Schema.Unknown,
 });
 
+/** @hime5 node-repo.installed-plugins.installed-plugins */
 const InstalledPlugins = Schema.Struct({
   plugins: Schema.Record(Schema.String, Schema.Array(InstalledEntry)),
 });

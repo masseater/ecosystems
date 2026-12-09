@@ -1,7 +1,7 @@
 import { Option, Predicate, Result, Schema, pipe } from "effect";
 
 import type { Config } from "#/presets/audit-workflows/config-model.ts";
-import { PERSONAS, SEVERITIES } from "#/presets/audit-workflows/finding-model.ts";
+import { PERSONAS, SEVERITIES, SEVERITY } from "#/presets/audit-workflows/finding-model.ts";
 import type { Confidence, Persona, Severity } from "#/presets/audit-workflows/finding-model.ts";
 
 import { loadConfig } from "./config-decode.ts";
@@ -20,8 +20,9 @@ export interface ZizmorSettings {
 export type ParsedSettings = Result.Result<ZizmorSettings, string>;
 
 /** @hime5 fu4.audit-workflows.settings.confidences */
-export const CONFIDENCES: readonly Confidence[] = ["low", "medium", "high"];
+export const CONFIDENCES: readonly Confidence[] = [SEVERITY.low, SEVERITY.medium, SEVERITY.high];
 
+/** @hime5 fu4.audit-workflows.settings.raw-settings */
 const RawSettings = Schema.Struct({
   rules: Schema.optionalKey(Schema.Unknown),
   persona: Schema.optionalKey(Schema.Literals(PERSONAS)),

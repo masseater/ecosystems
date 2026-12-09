@@ -69,7 +69,6 @@ const eventsOf = (events: {
   ...(events.BoolEvent ?? []),
 ];
 
-/** @hime5 fumx.tempo-map.automated */
 export type Automated = Pick<AlsMaster, "AutomationEnvelopes">;
 
 const automationEnvelopesOf = (owner: Automated): readonly AutomationEnvelope[] =>

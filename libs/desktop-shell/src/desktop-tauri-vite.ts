@@ -18,7 +18,6 @@ export const tauriAppTasks = (): NonNullable<NonNullable<UserConfig["run"]>["tas
   screen: { command: "vp build" },
 });
 
-/** @hime5 desktop-shell.desktop-tauri-vite.task */
 export type Task = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>[string];
 
 export const tauriCargoTest = ({

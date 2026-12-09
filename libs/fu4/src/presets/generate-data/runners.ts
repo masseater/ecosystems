@@ -141,7 +141,10 @@ const selfHostedRunners = (root: Root): SelfHostedLabels => {
   };
 };
 
-/** @hime5 fu4.generate-data.runners.runners @internal */
+/**
+ * @hime5 fu4.generate-data.runners.runners
+ * @internal
+ */
 export const runners: Effect.Effect<Runners, GenerateDataError, HttpClient.HttpClient> = Effect.gen(
   function* runners() {
     const [standard, larger, selfHosted] = yield* Effect.all(

@@ -253,7 +253,6 @@ export type HookEvent = keyof typeof HookInputs;
 
 export type HookInput<Event extends HookEvent> = (typeof HookInputs)[Event]["Type"];
 
-/** @hime5 agent-effect-plugins.events.tool-event */
 export type ToolEvent = Extract<
   HookEvent,
   "PreToolUse" | "PostToolUse" | "PostToolUseFailure" | "PermissionRequest" | "PermissionDenied"

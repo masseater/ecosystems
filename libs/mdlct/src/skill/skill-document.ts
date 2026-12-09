@@ -16,7 +16,10 @@ const NO_OFFSET = 0;
 /** @hime5 mdlct.skill-document.opening-lines */
 const OPENING_LINES = 1;
 
-/** @hime5 mdlct.skill-document.skill-document @internal */
+/**
+ * @hime5 mdlct.skill-document.skill-document
+ * @internal
+ */
 export interface SkillDocument {
   readonly frontmatter: Option.Option<Result.Result<unknown, string>>;
   readonly bodyOffset: number;
@@ -75,10 +78,16 @@ export const readSkillDocument = (text: string): SkillDocument => {
   };
 };
 
-/** @hime5 mdlct.skill-document.frontmatter-line @internal */
+/**
+ * @hime5 mdlct.skill-document.frontmatter-line
+ * @internal
+ */
 export const FRONTMATTER_LINE = 1;
 
-/** @hime5 mdlct.skill-document.positioned @internal */
+/**
+ * @hime5 mdlct.skill-document.positioned
+ * @internal
+ */
 export interface Positioned {
   readonly position?: { readonly start: { readonly line: number } } | undefined;
 }

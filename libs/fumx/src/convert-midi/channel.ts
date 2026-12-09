@@ -156,7 +156,6 @@ const START_RPN: Rpn = { msb: UNSET, lsb: UNSET, semitones: DEFAULT_BEND_RANGE, 
 const isBendRange: From<Rpn, boolean> = (rpn) =>
   rpn.msb === PITCH_BEND_RPN && rpn.lsb === PITCH_BEND_RPN;
 
-/** @hime5 fumx.channel.controller-event */
 type ControllerEvent = Extract<ChannelEvent, { readonly type: "controller" }>;
 
 const rpnAfter =

@@ -34,8 +34,10 @@ const TARGETS: readonly (readonly [suffix: string, platform: string])[] = [
   ["_amd64.AppImage", "linux-x86_64"],
 ];
 
+/** @hime5 desktop-shell.publish-updates.platform-schema */
 const Platform = Schema.Struct({ url: Schema.String, signature: Schema.String });
 
+/** @hime5 desktop-shell.publish-updates.latest-json-schema */
 const LatestJson = Schema.fromJsonString(
   Schema.Struct({
     version: Schema.String,
@@ -139,7 +141,10 @@ const writeLatest = Effect.fn("updaterFeed.writeLatest")(function* writeLatest(
   return file;
 });
 
-/** @hime5 desktop-shell.feed.updater-feed @internal */
+/**
+ * @hime5 desktop-shell.feed.updater-feed
+ * @internal
+ */
 export const updaterFeed = Effect.gen(function* updaterFeed() {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const tag = yield* Config.String("RELEASE_TAG");

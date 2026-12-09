@@ -4,7 +4,10 @@ import { Effect, Option, Schema, Stream, pipe } from "effect";
 /** @hime5 node-repo.agent-query.sdk-package */
 const SDK = "@anthropic-ai/claude-agent-sdk";
 
-/** @hime5 node-repo.agent-query.agent-request @internal */
+/**
+ * @hime5 node-repo.agent-query.agent-request
+ * @internal
+ */
 export interface AgentRequest {
   readonly directory: string;
   readonly prompt: string;
@@ -16,9 +19,13 @@ export interface AgentRequest {
   readonly maxTurns: number;
 }
 
-/** @hime5 node-repo.agent-query.agent-query @internal */
+/**
+ * @hime5 node-repo.agent-query.agent-query
+ * @internal
+ */
 export type AgentQuery = (request: AgentRequest) => Effect.Effect<unknown, string>;
 
+/** @hime5 node-repo.agent-query.result-message */
 const ResultMessage = Schema.Struct({
   type: Schema.Literal("result"),
   subtype: Schema.String,

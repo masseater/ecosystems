@@ -1,3 +1,4 @@
+import { TAG } from "@r_masseater/y8";
 import {
   descendants,
   destinationOf,
@@ -66,7 +67,7 @@ const listsSkill = (section: Section): boolean =>
   pipe(
     section.blocks,
     Arr.flatMap(descendants),
-    Arr.filter((node) => node.type === "link"),
+    Arr.filter((node) => node.type === TAG.link),
     Arr.some((node) => pipe(destinationOf(node), Option.exists(isSkillUrl))),
   );
 

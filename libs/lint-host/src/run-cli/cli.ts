@@ -90,7 +90,10 @@ export interface Tool<Config, Found, Failure> extends SectionSource<Config, Fail
   readonly format: (found: Found) => string;
 }
 
-/** @hime5 lint-host.cli.cli-services @internal */
+/**
+ * @hime5 lint-host.cli.cli-services
+ * @internal
+ */
 export type CliServices =
   | FileSystem.FileSystem
   | Path.Path

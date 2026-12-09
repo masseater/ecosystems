@@ -19,7 +19,10 @@ class InvalidSong extends taggedError<InvalidSong, { readonly brand: unique symb
   { identifier: "InvalidSong" },
 ) {}
 
-/** @hime5 fumx.song-report-command.report-command @internal */
+/**
+ * @hime5 fumx.song-report-command.report-command
+ * @internal
+ */
 export const reportCommand = Command.make(
   "report",
   {

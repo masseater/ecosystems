@@ -9,7 +9,6 @@ class HandlerFailed extends taggedError<HandlerFailed, { readonly brand: unique 
   { cause: Schema.Unknown },
 ) {}
 
-/** @hime5 workers-otel.span.exception */
 type Exception = Readonly<Pick<Error, "name" | "message" | "stack">>;
 
 /** @hime5 workers-otel.span.request-spans */

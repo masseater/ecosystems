@@ -1,11 +1,15 @@
 import { Schema } from "effect";
 
+/** @hime5 agent-effect-plugins.manifest.optional-string */
 const OptionalString = Schema.optionalKey(Schema.String);
 
+/** @hime5 agent-effect-plugins.manifest.optional-boolean */
 const OptionalBoolean = Schema.optionalKey(Schema.Boolean);
 
+/** @hime5 agent-effect-plugins.manifest.optional-finite */
 const OptionalFinite = Schema.optionalKey(Schema.Finite);
 
+/** @hime5 agent-effect-plugins.manifest.default-value */
 const DefaultValue = Schema.Union([
   Schema.String,
   Schema.Finite,
@@ -13,6 +17,7 @@ const DefaultValue = Schema.Union([
   Schema.Array(Schema.String),
 ]);
 
+/** @hime5 agent-effect-plugins.manifest.user-config-option-schema */
 export const UserConfigOptionSchema = Schema.Struct({
   type: Schema.Literals(["string", "number", "boolean", "directory", "file"]),
   title: Schema.String,
@@ -28,6 +33,7 @@ export const UserConfigOptionSchema = Schema.Struct({
 
 export type UserConfigOption = typeof UserConfigOptionSchema.Type;
 
+/** @hime5 agent-effect-plugins.manifest.author */
 const Author = Schema.Struct({ name: Schema.String, email: OptionalString, url: OptionalString });
 
 /** @hime5 agent-effect-plugins.manifest.manifest-fields */
@@ -42,10 +48,12 @@ const manifestFields = {
   mcpServers: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optionalKey),
 };
 
+/** @hime5 agent-effect-plugins.manifest.manifest-fields-schema */
 export const ManifestFieldsSchema = Schema.Struct(manifestFields);
 
 export type ManifestFields = typeof ManifestFieldsSchema.Type;
 
+/** @hime5 agent-effect-plugins.manifest.plugin-manifest-schema */
 export const PluginManifestSchema = Schema.Struct({
   name: Schema.String,
   description: OptionalString,
@@ -56,6 +64,7 @@ export const PluginManifestSchema = Schema.Struct({
 
 export type PluginManifest = typeof PluginManifestSchema.Type;
 
+/** @hime5 agent-effect-plugins.manifest.command-hook */
 const CommandHook = Schema.Struct({
   type: Schema.Literal("command"),
   command: Schema.String,
@@ -64,11 +73,13 @@ const CommandHook = Schema.Struct({
   async: Schema.optionalKey(Schema.Literal(true)),
 });
 
+/** @hime5 agent-effect-plugins.manifest.hook-group-schema */
 const HookGroupSchema = Schema.Struct({
   matcher: OptionalString,
   hooks: Schema.Array(CommandHook),
 });
 
+/** @hime5 agent-effect-plugins.manifest.hooks-file-schema */
 export const HooksFileSchema = Schema.Struct({
   modules: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   hooks: Schema.Record(Schema.String, Schema.Array(HookGroupSchema)),

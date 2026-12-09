@@ -14,7 +14,6 @@ export type ScriptParser = (language: ScriptLanguage, text: string) => Source;
 /** @hime5 fu4.script.dialect */
 export type Dialect = "bash" | "pwsh" | "cmd";
 
-/** @hime5 fu4.script.script-dialect */
 export type ScriptDialect = Exclude<Dialect, "cmd">;
 
 /** @hime5 fu4.script.command */

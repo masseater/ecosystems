@@ -1,3 +1,4 @@
+import { YAML_KIND } from "#/config/index.ts";
 import { quote } from "#/presets/text/index.ts";
 import type { Job, WorkflowCall } from "#/presets/workflow/job-types.ts";
 import type { Text } from "#/presets/yaml/index.ts";
@@ -32,7 +33,7 @@ export const callOnly =
 export const needs =
   (sink: Sink) =>
   (entry: Entry): readonly Text[] => {
-    if (entry.value.kind === "scalar") {
+    if (entry.value.kind === YAML_KIND.scalar) {
       return [parseString(sink)(entry.value, false)];
     }
     return parseStringSequence(sink)({
@@ -47,7 +48,7 @@ export const callSecrets =
   (sink: Sink): Handler<WorkflowCall> =>
   (call, entry) => {
     const node = entry.value;
-    if (node.kind !== "scalar") {
+    if (node.kind !== YAML_KIND.scalar) {
       return { ...call, secrets: parseCallValues(sink)("secrets", node) };
     }
     if (node.value === "inherit") {

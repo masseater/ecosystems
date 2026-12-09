@@ -1,7 +1,6 @@
 import type { HookEvent } from "./events.ts";
 import type { HookOutput } from "./outputs.ts";
 
-/** @hime5 agent-effect-plugins.answers.context-event */
 export type ContextEvent = Extract<
   HookEvent,
   | "PreToolUse"

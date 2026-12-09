@@ -7,7 +7,10 @@ import { runtime } from "#/runtime.ts";
 const commandOf = (name: string, { url, token }: McpAccess): string =>
   `claude mcp add --transport http ${name} ${url} --header "Authorization: Bearer ${token}"`;
 
-/** @hime5 desktop-shell.access.copy-command @internal */
+/**
+ * @hime5 desktop-shell.access.copy-command
+ * @internal
+ */
 export const copyAtom = runtime.fn((name: string) =>
   mcpAccess.pipe(
     Effect.flatMap((access) =>

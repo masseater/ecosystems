@@ -164,7 +164,6 @@ const step: Decoder<RawStep> = untagged<RawStep>(
   ),
 );
 
-/** @hime5 fu4.workflow-decode.job-common */
 type JobCommon = Pick<NormalJobModel, "name" | "cacheMode" | "permissions" | "needs" | "if">;
 
 const jobCommon = (fields: Fields): Result.Result<JobCommon, string> =>

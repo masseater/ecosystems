@@ -12,7 +12,10 @@ const SECTION_DEPTH = 2;
 /** @hime5 mdlct.sections.next-node */
 const NEXT_NODE = 1;
 
-/** @hime5 mdlct.sections.prerequisites @internal */
+/**
+ * @hime5 mdlct.sections.prerequisites
+ * @internal
+ */
 export const PREREQUISITES = "前提";
 
 const isTitled = (heading: Heading, title: string): boolean =>
@@ -40,7 +43,10 @@ export const skillUrlsIn = (node: RootContent): readonly string[] => {
   return pipe(urls, Arr.filter(isSkillUrl));
 };
 
-/** @hime5 mdlct.sections.prerequisite-section @internal */
+/**
+ * @hime5 mdlct.sections.prerequisite-section
+ * @internal
+ */
 export interface PrerequisiteSection {
   readonly heading: Heading;
   readonly urls: readonly string[];

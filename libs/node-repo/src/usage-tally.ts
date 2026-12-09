@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 
+/** @hime5 node-repo.usage-tally.tally-fields */
 const TallyFields = Schema.Struct({
   library: Schema.String,
   version: Schema.String,
@@ -10,6 +11,7 @@ const TallyFields = Schema.Struct({
 
 export type Tally = typeof TallyFields.Type;
 
+/** @hime5 node-repo.usage-tally.tally-list */
 export const TallyList = Schema.Array(TallyFields);
 
 /** @hime5 node-repo.usage-tally.spool-env */

@@ -54,12 +54,12 @@ const fromOn = (on: YamlNode): Result.Result<ReusableMetadata, string> => {
     pairsOf(on),
     Arr.findFirst((pair) => isCall(pair.key)),
   );
-  if (on.kind === "mapping" && Option.isSome(call)) {
+  if (on.kind === YAML_KIND.mapping && Option.isSome(call)) {
     return decodeCall(call.value.value);
   }
   if (
-    (on.kind === "scalar" && isCall(on)) ||
-    (on.kind === "sequence" && pipe(on.children, Arr.some(isCall)))
+    (on.kind === YAML_KIND.scalar && isCall(on)) ||
+    (on.kind === YAML_KIND.sequence && pipe(on.children, Arr.some(isCall)))
   ) {
     return Result.succeed(EMPTY_METADATA);
   }
@@ -71,7 +71,7 @@ const fromOn = (on: YamlNode): Result.Result<ReusableMetadata, string> => {
 export const reusableOf = readYaml((source: Source): Result.Result<ReusableMetadata, string> => {
   const on = pipe(
     Option.fromNullishOr(source.yaml),
-    Option.filter((root) => root.kind === "mapping"),
+    Option.filter((root) => root.kind === YAML_KIND.mapping),
     Option.flatMap(valueAt("on")),
   );
   if (Option.isNone(on)) {

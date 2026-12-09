@@ -95,7 +95,10 @@ const runnerRows = (source: string): readonly Row[] =>
     Arr.map((name): Row => [[GITHUB, name], STRING]),
   );
 
-/** @hime5 fu4.generate-data.contexts.contexts @internal */
+/**
+ * @hime5 fu4.generate-data.contexts.contexts
+ * @internal
+ */
 export const contexts: Effect.Effect<ContextTree, GenerateDataError, HttpClient.HttpClient> =
   Effect.gen(function* contexts() {
     const [docs, runner] = yield* Effect.all(

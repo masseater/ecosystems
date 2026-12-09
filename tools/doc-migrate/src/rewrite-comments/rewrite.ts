@@ -4,7 +4,7 @@ import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { descendantsOf } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, Console, Effect, Option, Order, String as Str, pipe } from "effect";
 
-import { rewrittenDoc } from "./tag-doc.ts";
+import { LINE_BREAK, rewrittenDoc } from "./tag-doc.ts";
 
 /** @hime5 doc-migrate.script-file */
 const SCRIPT_FILE = /\.(?:[cm]?ts|tsx|[cm]?js)$/u;
@@ -17,9 +17,6 @@ const DOC_OPENING = "/**";
 
 /** @hime5 doc-migrate.file-start */
 const FILE_START = 0;
-
-/** @hime5 doc-migrate.line-break */
-const LINE_BREAK = "\n";
 
 /** @hime5 doc-migrate.empty-doc */
 const EMPTY_DOC = "/***/";
@@ -71,7 +68,12 @@ const editOf =
   (source: string, tag: string) =>
   (range: readonly [number, number]): Edit => {
     const [start, end] = range;
-    return Option.match(rewrittenDoc(tag)(Str.slice(start, end)(source)), {
+    const indent = pipe(
+      Str.slice(lineStartOf(source, start), start)(source),
+      Option.liftPredicate((before) => Str.isEmpty(Str.trim(before))),
+      Option.getOrElse(() => ""),
+    );
+    return Option.match(rewrittenDoc(tag)(Str.slice(start, end)(source), indent), {
       onNone: () => wholeLine(source, range),
       onSome: (text) => ({ start, end, text }),
     });

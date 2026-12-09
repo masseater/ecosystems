@@ -4,8 +4,10 @@ import { Attributes, Resource, Scope, UnixNano, flatten, scopeNameOf, serviceOf 
 import { METRIC_TYPE } from "#/telemetry/index.ts";
 import type { METRIC_TYPES } from "#/telemetry/index.ts";
 
+/** @hime5 workers-otel.otlp-metrics.int64 */
 const Int64 = Schema.Union([Schema.String, Schema.Finite]);
 
+/** @hime5 workers-otel.otlp-metrics.number-point */
 const NumberPoint = Schema.Struct({
   attributes: Attributes,
   startTimeUnixNano: Schema.optional(UnixNano),
@@ -14,6 +16,7 @@ const NumberPoint = Schema.Struct({
   asInt: Schema.optional(Int64),
 });
 
+/** @hime5 workers-otel.otlp-metrics.histogram-point */
 const HistogramPoint = Schema.Struct({
   attributes: Attributes,
   startTimeUnixNano: Schema.optional(UnixNano),
@@ -26,6 +29,7 @@ const HistogramPoint = Schema.Struct({
   explicitBounds: Schema.Finite.pipe(Schema.Array, Schema.optional),
 });
 
+/** @hime5 workers-otel.otlp-metrics.summary-point */
 const SummaryPoint = Schema.Struct({
   attributes: Attributes,
   startTimeUnixNano: Schema.optional(UnixNano),
@@ -34,12 +38,16 @@ const SummaryPoint = Schema.Struct({
   sum: Schema.optional(Schema.Finite),
 });
 
+/** @hime5 workers-otel.otlp-metrics.number-points */
 const NumberPoints = Schema.Struct({ dataPoints: Schema.Array(NumberPoint) });
 
+/** @hime5 workers-otel.otlp-metrics.histogram-points */
 const HistogramPoints = Schema.Struct({ dataPoints: Schema.Array(HistogramPoint) });
 
+/** @hime5 workers-otel.otlp-metrics.summary-points */
 const SummaryPoints = Schema.Struct({ dataPoints: Schema.Array(SummaryPoint) });
 
+/** @hime5 workers-otel.otlp-metrics.metric */
 const Metric = Schema.Struct({
   name: Schema.String,
   unit: Schema.optional(Schema.String),
@@ -49,16 +57,19 @@ const Metric = Schema.Struct({
   summary: Schema.optional(SummaryPoints),
 });
 
+/** @hime5 workers-otel.otlp-metrics.scope-metrics */
 const ScopeMetrics = Schema.Struct({
   scope: Schema.optional(Scope),
   metrics: Schema.Array(Metric),
 });
 
+/** @hime5 workers-otel.otlp-metrics.resource-metrics */
 const ResourceMetrics = Schema.Struct({
   resource: Schema.optional(Resource),
   scopeMetrics: Schema.Array(ScopeMetrics),
 });
 
+/** @hime5 workers-otel.otlp-metrics.metrics-request */
 export const MetricsRequest = Schema.Struct({ resourceMetrics: Schema.Array(ResourceMetrics) });
 
 /** @hime5 workers-otel.otlp-metrics.fields */
@@ -130,7 +141,7 @@ const fieldsOf = <Point>(
 const NOTHING = 0;
 
 const isChange = ({ kind, fields }: Readonly<{ kind: Kind; fields: Fields }>): boolean =>
-  kind === "gauge" || (fields["value"] ?? fields["count"]) !== NOTHING;
+  kind === METRIC_TYPE.gauge || (fields["value"] ?? fields["count"]) !== NOTHING;
 
 const pointsOf = ({
   sum,

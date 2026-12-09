@@ -1,6 +1,9 @@
 import { Flag } from "effect/cli";
 
-/** @hime5 node-repo.hook-flags.hook-flags @internal */
+/**
+ * @hime5 node-repo.hook-flags.hook-flags
+ * @internal
+ */
 export const hookFlags = {
   prepare: Flag.Boolean("prepare").pipe(
     Flag.withDescription("Installs the skills and tools in vite.config.ts (prepare)"),

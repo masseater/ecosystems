@@ -15,12 +15,16 @@ const SLICE_SCOPE = "Vertical slice layer imports in apps/*/src";
 
 const npmBin = (context: Context, name: string): string => `${context.npm}/.bin/${name}`;
 
+/** @hime5 lint-bench.structure.cruise-summary-schema */
 const CruiseSummary = Schema.Struct({ violations: Schema.Array(Schema.Unknown) });
 
+/** @hime5 lint-bench.structure.cruise-schema */
 const Cruise = Schema.Struct({ summary: CruiseSummary });
 
+/** @hime5 lint-bench.structure.eslint-file-schema */
 const EslintFile = Schema.Struct({ messages: Schema.Array(Schema.Unknown) });
 
+/** @hime5 lint-bench.structure.eslint-report-schema */
 const EslintReport = Schema.Array(EslintFile);
 
 const cruiseKeys = fromJson(Schema.decodeUnknownOption(Cruise))((cruise) =>

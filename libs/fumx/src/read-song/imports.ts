@@ -13,7 +13,6 @@ import { problemAt } from "./problem.ts";
 import type { From, Problem } from "./problem.ts";
 import { importedUriOf } from "./scope.ts";
 
-/** @hime5 fumx.imports.shared */
 export type Shared = Pick<
   Declarations,
   "samples" | "kits" | "instruments" | "buses" | "tracks" | "plugins"
@@ -91,7 +90,6 @@ const effectsWith: From<From<string, string>, From<readonly Effect[], readonly E
       Arr.map((effect) => effectWith(fix)(effect)),
     );
 
-/** @hime5 fumx.imports.source */
 type Source = Shared["instruments"][number]["source"];
 
 const sourceWith: From<From<string, string>, From<Source, Source>> = (fix) => (source) => {

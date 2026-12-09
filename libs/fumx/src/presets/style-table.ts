@@ -2,6 +2,7 @@ import { Array as Arr, Number as Num, Option, Record as Rec, Schema, pipe } from
 
 import type { Step } from "./degrees.ts";
 
+/** @hime5 fumx.style-table.style-table-schema */
 export const StyleTableSchema = Schema.Struct({
   name: Schema.String,
   source: Schema.String,
@@ -11,7 +12,6 @@ export const StyleTableSchema = Schema.Struct({
 
 export type StyleTable = typeof StyleTableSchema.Type;
 
-/** @hime5 fumx.style-table.transitions */
 export type Transitions = StyleTable["transitions"];
 
 /** @hime5 fumx.style-table.context */

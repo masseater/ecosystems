@@ -78,6 +78,7 @@ test.each(SAFE_METHODS)("%s は本体が無くても止めない", (method) => {
   expect(writesWithoutJson(requestOf(method))).toBe(false);
 });
 
+/** @hime5 workers-otel.test.write-guard.header-values */
 const HeaderValues = Schema.String.check(Schema.isPattern(/^[!-~]*$/u));
 
 it.prop(

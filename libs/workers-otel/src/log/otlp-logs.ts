@@ -19,6 +19,7 @@ const ERROR_SEVERITY = 17;
 /** @hime5 workers-otel.otlp-logs.warn-severity */
 const WARN_SEVERITY = 13;
 
+/** @hime5 workers-otel.otlp-logs.log-record */
 const LogRecord = Schema.Struct({
   timeUnixNano: Schema.optional(UnixNano),
   observedTimeUnixNano: Schema.optional(UnixNano),
@@ -31,16 +32,19 @@ const LogRecord = Schema.Struct({
   spanId: Schema.optional(Schema.String),
 });
 
+/** @hime5 workers-otel.otlp-logs.scope-logs */
 const ScopeLogs = Schema.Struct({
   scope: Schema.optional(Scope),
   logRecords: Schema.Array(LogRecord),
 });
 
+/** @hime5 workers-otel.otlp-logs.resource-logs */
 const ResourceLogs = Schema.Struct({
   resource: Schema.optional(Resource),
   scopeLogs: Schema.Array(ScopeLogs),
 });
 
+/** @hime5 workers-otel.otlp-logs.logs-request */
 export const LogsRequest = Schema.Struct({ resourceLogs: Schema.Array(ResourceLogs) });
 
 type ReceivedLog = Readonly<{

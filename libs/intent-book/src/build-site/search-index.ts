@@ -4,6 +4,7 @@ import type { SiteFile } from "#/site-file.ts";
 
 import { INDEX_PATH } from "./asset-paths.ts";
 
+/** @hime5 intent-book.search-index.search-entry-schema */
 const SearchEntry = Schema.Struct({
   title: Schema.String,
   name: Schema.String,

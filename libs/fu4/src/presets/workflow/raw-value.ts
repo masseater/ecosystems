@@ -2,6 +2,7 @@ import { sortedRecord } from "@r_masseater/lint-host/collections";
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
+import { YAML_KIND } from "#/config/index.ts";
 import type { RawValue } from "#/presets/workflow/job-types.ts";
 
 import { parseMapping } from "./mapping.ts";
@@ -55,7 +56,7 @@ const rawObject = (sink: Sink, node: YamlNode, parse: Parse): RawValue => {
 export const parseRawValue =
   (sink: Sink) =>
   (node: YamlNode): Option.Option<RawValue> => {
-    if (node.kind === "scalar") {
+    if (node.kind === YAML_KIND.scalar) {
       return Option.some({
         line: node.line,
         column: node.column,
@@ -63,10 +64,10 @@ export const parseRawValue =
         value: node.value,
       });
     }
-    if (node.kind === "sequence") {
+    if (node.kind === YAML_KIND.sequence) {
       return Option.some(rawArray(node, parseRawValue(sink)));
     }
-    if (node.kind === "mapping") {
+    if (node.kind === YAML_KIND.mapping) {
       return Option.some(rawObject(sink, node, parseRawValue(sink)));
     }
     sink.error(node, `unexpected ${node.kind} node on parsing value in matrix row`);

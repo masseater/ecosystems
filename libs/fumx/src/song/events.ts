@@ -18,18 +18,22 @@ const timedFields = {
   nudgeSeconds: Schema.Finite,
 };
 
+/** @hime5 fumx.events.lyric-schema */
 const LyricSchema = Schema.Union([kind("syllable")({ text: Schema.String }), kind("melisma")({})]);
 
 export type Lyric = typeof LyricSchema.Type;
 
+/** @hime5 fumx.events.articulation-schema */
 const ArticulationSchema = Schema.Literals(["staccato", "legato", "accent"]);
 
+/** @hime5 fumx.events.bend-point-schema */
 const BendPointSchema = Schema.Struct({
   milliseconds: Schema.Finite,
   seconds: Schema.Finite,
   semitones: Schema.Finite,
 });
 
+/** @hime5 fumx.events.note-schema */
 export const NoteSchema = Schema.Struct({
   ...timedFields,
   midi: Schema.Int,
@@ -47,6 +51,7 @@ export const NoteSchema = Schema.Struct({
 
 export type Note = typeof NoteSchema.Type;
 
+/** @hime5 fumx.events.hit-schema */
 export const HitSchema = Schema.Struct({
   ...timedFields,
   voice: Name,
@@ -59,6 +64,7 @@ export const HitSchema = Schema.Struct({
 
 export type Hit = typeof HitSchema.Type;
 
+/** @hime5 fumx.events.slice-schema */
 export const SliceSchema = Schema.Struct({
   ...timedFields,
   sample: Name,
@@ -69,10 +75,13 @@ export const SliceSchema = Schema.Struct({
 
 export type Slice = typeof SliceSchema.Type;
 
+/** @hime5 fumx.events.edit-kind-schema */
 const EditKindSchema = Schema.Literals(["mute", "stutter", "tapestop", "reverse-slice"]);
 
+/** @hime5 fumx.events.repeat-schema */
 const RepeatSchema = Schema.Struct({ ticks: Ticks, count: Schema.OptionFromNullOr(Schema.Int) });
 
+/** @hime5 fumx.events.edit-schema */
 export const EditSchema = Schema.Struct({
   ...timedFields,
   edit: EditKindSchema,

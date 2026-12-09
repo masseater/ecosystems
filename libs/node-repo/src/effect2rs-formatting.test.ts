@@ -18,11 +18,13 @@ const rustfmt = Effect.fn("rustfmt")(function* rustfmt(source: string) {
   return yield* spawner.string(ChildProcess.make("rustfmt", RUSTFMT, { stdin }));
 });
 
+/** @hime5 node-repo.test.effect2rs-formatting.short */
 const Short = Schema.Union([
   Schema.TaggedStruct("Unit", {}),
   Schema.TaggedStruct("Point", { x: Schema.Finite, y: Schema.Finite }),
 ]).annotate({ identifier: "Short" });
 
+/** @hime5 node-repo.test.effect2rs-formatting.forced */
 const Forced = Schema.Union([
   Schema.TaggedStruct("Point", { x: Schema.Finite }),
   Schema.TaggedStruct("Wide", {
@@ -31,11 +33,13 @@ const Forced = Schema.Union([
   }),
 ]).annotate({ identifier: "Forced" });
 
+/** @hime5 node-repo.test.effect2rs-formatting.attributed */
 const Attributed = Schema.Union([
   Schema.TaggedStruct("self", {}),
   Schema.TaggedStruct("Self", { note: Schema.String }),
 ]).annotate({ identifier: "Attributed" });
 
+/** @hime5 node-repo.test.effect2rs-formatting.documented */
 const Documented = Schema.Union([
   Schema.TaggedStruct("Plain", { x: Schema.Finite }),
   Schema.TaggedStruct("Noted", {
@@ -43,11 +47,13 @@ const Documented = Schema.Union([
   }).annotate({ description: "A noted variant." }),
 ]).annotate({ identifier: "Documented", description: "Variants with docs." });
 
+/** @hime5 node-repo.test.effect2rs-formatting.widened */
 const Widened = Schema.Union([
   Schema.TaggedStruct("At", { at: Schema.Int }),
   Schema.TaggedStruct("Free", { value: Schema.Unknown }),
 ]).annotate({ identifier: "Widened" });
 
+/** @hime5 node-repo.test.effect2rs-formatting.exactly */
 const Exactly = Schema.Union([
   Schema.TaggedStruct("Fits", { aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: Schema.Boolean }),
   Schema.TaggedStruct("Overflows", { aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: Schema.Boolean }),

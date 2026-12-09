@@ -41,7 +41,10 @@ const PRIVATE_DIRECTORY = 0o700;
 /** @hime5 node-repo.serve.single */
 const SINGLE = 1;
 
-/** @hime5 node-repo.serve.serve-options @internal */
+/**
+ * @hime5 node-repo.serve.serve-options
+ * @internal
+ */
 export interface ServeOptions {
   readonly location: Location;
   readonly idle: Duration.Duration;

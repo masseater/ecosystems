@@ -15,8 +15,10 @@ export const contextOf = (text: string): Option.Option<ContextExpr> =>
     Option.filter(isContext),
   );
 
+/** @hime5 fu4.test.zizmor-units.fenced */
 const Fenced = Schema.Struct({ raw: Schema.String, start: Schema.Int, end: Schema.Int });
 
+/** @hime5 fu4.test.zizmor-units.pattern-schema */
 const PatternSchema = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("exact-with-ref"),
@@ -39,6 +41,7 @@ const PatternSchema = Schema.Union([
 
 export type RecordedPattern = typeof PatternSchema.Type;
 
+/** @hime5 fu4.test.zizmor-units.version-schema */
 const VersionSchema = Schema.Struct({
   raw: Schema.String,
   major: Schema.Int,
@@ -46,6 +49,7 @@ const VersionSchema = Schema.Struct({
   patch: Schema.Int,
 });
 
+/** @hime5 fu4.test.zizmor-units.field-type-schema */
 const FieldTypeSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literals(["boolean", "free-string"]) }),
   Schema.Struct({ type: Schema.Literal("exact"), items: Schema.Array(Schema.String) }),
@@ -76,69 +80,91 @@ const ControlSchema: Schema.Codec<ControlExpr> = Schema.Union([
   notMember(() => ControlSchema),
 ]);
 
+/** @hime5 fu4.test.zizmor-units.origin-schema */
 const OriginSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literals(["default", "input"]), field: Schema.String }),
   Schema.Struct({ type: Schema.Literals(["uses-ref", "with-expression"]) }),
 ]);
 
+/** @hime5 fu4.test.zizmor-units.env-schema */
 const EnvSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literal("string"), value: Schema.String }),
   Schema.Struct({ type: Schema.Literal("number"), value: Schema.Finite }),
   Schema.Struct({ type: Schema.Literal("boolean"), value: Schema.Boolean }),
 ]);
 
+/** @hime5 fu4.test.zizmor-units.packet-schema */
 const PacketSchema = Schema.Union([
   Schema.Struct({ type: Schema.Literal("data"), data: Schema.String }),
   Schema.Struct({ type: Schema.Literals(["flush", "delim"]) }),
 ]);
 
+/** @hime5 fu4.test.zizmor-units.id */
 const id = Schema.String;
 
+/** @hime5 fu4.test.zizmor-units.strings */
 const Strings = Schema.Array(Schema.String);
 
+/** @hime5 fu4.test.zizmor-units.capture */
 const Capture = Schema.Struct({
   id,
   comment: Schema.String,
   capture: Schema.NullOr(Schema.String),
 });
 
+/** @hime5 fu4.test.zizmor-units.fences */
 const Fences = Schema.Array(Fenced);
 
+/** @hime5 fu4.test.zizmor-units.parsed-version */
 const ParsedVersion = Schema.Struct({ major: Schema.Int, minor: Schema.Int, patch: Schema.Int });
 
+/** @hime5 fu4.test.zizmor-units.patterns */
 const Patterns = Schema.Array(PatternSchema);
 
+/** @hime5 fu4.test.zizmor-units.route */
 const Route = Schema.Array(Schema.Union([Schema.String, Schema.Int]));
 
+/** @hime5 fu4.test.zizmor-units.expansion-schema */
 const ExpansionSchema = Schema.Struct({ path: Schema.String, value: Schema.String, route: Route });
 
+/** @hime5 fu4.test.zizmor-units.static-schema */
 const StaticSchema = Schema.Struct({ context: Schema.String, result: Schema.Boolean });
 
+/** @hime5 fu4.test.zizmor-units.input */
 const Input = Schema.Tuple([Schema.String, EnvSchema]);
 
+/** @hime5 fu4.test.zizmor-units.origins */
 const Origins = Schema.Array(OriginSchema);
 
+/** @hime5 fu4.test.zizmor-units.evaluation-schema */
 const EvaluationSchema = Schema.Struct({ verdict: Schema.String, origins: Origins });
 
+/** @hime5 fu4.test.zizmor-units.fixed-schema */
 const FixedSchema = Schema.Struct({ type: Schema.Literal("fixed"), pattern: Schema.String });
 
+/** @hime5 fu4.test.zizmor-units.configurable-schema */
 const ConfigurableSchema = Schema.Struct({
   type: Schema.Literal("configurable"),
   pattern: Schema.String,
   control: ControlSchema,
 });
 
+/** @hime5 fu4.test.zizmor-units.instance */
 const Instance = Schema.Struct({ rules: Schema.Unknown });
 
+/** @hime5 fu4.test.zizmor-units.decoded */
 const Decoded = Schema.Union([
   Schema.Struct({ packet: PacketSchema }),
   Schema.Struct({ error: Schema.String }),
 ]);
 
+/** @hime5 fu4.test.zizmor-units.tag */
 const Tag = Schema.Tuple([Schema.String, Schema.String]);
 
+/** @hime5 fu4.test.zizmor-units.split-case */
 const SplitCase = Schema.Struct({ id, input: Schema.String, output: Strings });
 
+/** @hime5 fu4.test.zizmor-units.fenced-case */
 const FencedCase = Schema.Struct({
   id,
   text: Schema.String,
@@ -149,8 +175,10 @@ const FencedCase = Schema.Struct({
   end: Schema.Int,
 });
 
+/** @hime5 fu4.test.zizmor-units.all-fenced-case */
 const AllFencedCase = Schema.Struct({ id, text: Schema.String, result: Fences });
 
+/** @hime5 fu4.test.zizmor-units.input-fenced-case */
 const InputFencedCase = Schema.Struct({
   id,
   input: Schema.Literals(["Action", "Workflow"]),
@@ -158,12 +186,16 @@ const InputFencedCase = Schema.Struct({
   result: Fences,
 });
 
+/** @hime5 fu4.test.zizmor-units.shell-case */
 const ShellCase = Schema.Struct({ id, input: Schema.String, output: Schema.String });
 
+/** @hime5 fu4.test.zizmor-units.env-case */
 const EnvCase = Schema.Struct({ id, context: Schema.String, result: Schema.Boolean });
 
+/** @hime5 fu4.test.zizmor-units.parse-case */
 const ParseCase = Schema.Struct({ id, input: Schema.String, result: Schema.NullOr(ParsedVersion) });
 
+/** @hime5 fu4.test.zizmor-units.compare-case */
 const CompareCase = Schema.Struct({
   id,
   lhs: Schema.String,
@@ -171,14 +203,17 @@ const CompareCase = Schema.Struct({
   ordering: Schema.Literals(["Less", "Equal", "Greater"]),
 });
 
+/** @hime5 fu4.test.zizmor-units.pattern-parse-case */
 const PatternParseCase = Schema.Struct({
   id,
   input: Schema.String,
   result: Schema.NullOr(PatternSchema),
 });
 
+/** @hime5 fu4.test.zizmor-units.pattern-order-case */
 const PatternOrderCase = Schema.Struct({ id, input: Patterns, output: Patterns });
 
+/** @hime5 fu4.test.zizmor-units.url-case */
 const UrlCase = Schema.Struct({
   id,
   url: Schema.String,
@@ -187,6 +222,7 @@ const UrlCase = Schema.Struct({
   result: Schema.Boolean,
 });
 
+/** @hime5 fu4.test.zizmor-units.uses-case */
 const UsesCase = Schema.Struct({
   id,
   uses: Schema.String,
@@ -194,6 +230,7 @@ const UsesCase = Schema.Struct({
   result: Schema.Boolean,
 });
 
+/** @hime5 fu4.test.zizmor-units.matrix-case */
 const MatrixCase = Schema.Struct({
   id,
   source: Schema.String,
@@ -205,6 +242,7 @@ const MatrixCase = Schema.Struct({
   static: Schema.Array(StaticSchema),
 });
 
+/** @hime5 fu4.test.zizmor-units.control-case */
 const ControlCase = Schema.Struct({
   id,
   control: ControlSchema,
@@ -213,6 +251,7 @@ const ControlCase = Schema.Struct({
   result: EvaluationSchema,
 });
 
+/** @hime5 fu4.test.zizmor-units.usage-case */
 const UsageCase = Schema.Struct({
   id,
   source: Schema.String,
@@ -221,12 +260,16 @@ const UsageCase = Schema.Struct({
   result: Schema.NullOr(Schema.Unknown),
 });
 
+/** @hime5 fu4.test.zizmor-units.config-case */
 const ConfigCase = Schema.Struct({ id, instance: Instance, valid: Schema.Boolean });
 
+/** @hime5 fu4.test.zizmor-units.encode-case */
 const EncodeCase = Schema.Struct({ id, packet: PacketSchema, bytes: Schema.String });
 
+/** @hime5 fu4.test.zizmor-units.decode-case */
 const DecodeCase = Schema.Struct({ id, bytes: Schema.Array(Schema.Int), result: Decoded });
 
+/** @hime5 fu4.test.zizmor-units.tag-case */
 const TagCase = Schema.Struct({
   id,
   tags: Schema.Array(Tag),
@@ -235,8 +278,10 @@ const TagCase = Schema.Struct({
   result: Schema.NullOr(Schema.String),
 });
 
+/** @hime5 fu4.test.zizmor-units.host-case */
 const HostCase = Schema.Struct({ id, host: Schema.String, api: Schema.String });
 
+/** @hime5 fu4.test.zizmor-units.recorded */
 export const Recorded = Schema.fromJsonString(
   Schema.Struct({
     splitPatterns: Schema.Array(SplitCase),

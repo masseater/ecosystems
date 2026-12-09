@@ -1,3 +1,4 @@
+import { TAG } from "@r_masseater/y8";
 import {
   bannedHeading,
   defineRule,
@@ -194,7 +195,7 @@ export const skillNoSteps: Rule = defineRule({
       }
       const lists = pipe(
         descendants(context.root),
-        Arr.filter((node) => node.type === "list" && node.data["ordered"] === true),
+        Arr.filter((node) => node.type === TAG.list && node.data["ordered"] === true),
         Arr.filter((node) => node.children.length > max),
       );
       for (const node of lists) {

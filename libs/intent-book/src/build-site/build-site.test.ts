@@ -15,6 +15,7 @@ import {
   textsOf,
 } from "./build-site.test.support.ts";
 
+/** @hime5 intent-book.test.build-site.index-entry-schema */
 const IndexEntry = Schema.Struct({
   title: Schema.String,
   name: Schema.String,

@@ -34,13 +34,16 @@ export interface Availability {
 /** @hime5 fu4.availability.entry */
 type Entry = readonly [string, Availability];
 
+/** @hime5 fu4.availability.property */
 const Property = Schema.Union([Schema.String, Schema.Struct({ type: Schema.String })]);
 
+/** @hime5 fu4.availability.mapping */
 const Mapping = Schema.Struct({
   properties: Schema.optionalKey(Schema.Record(Schema.String, Property)),
   "loose-value-type": Schema.optionalKey(Schema.String),
 });
 
+/** @hime5 fu4.availability.definition */
 const Definition = Schema.Struct({
   context: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   mapping: Schema.optionalKey(Mapping),
@@ -48,6 +51,7 @@ const Definition = Schema.Struct({
   "one-of": Schema.String.pipe(Schema.Array, Schema.optionalKey),
 });
 
+/** @hime5 fu4.availability.parser-schema */
 const ParserSchema = Schema.Struct({ definitions: Schema.Record(Schema.String, Definition) });
 
 type Definitions = (typeof ParserSchema.Type)["definitions"];
@@ -193,7 +197,10 @@ const documentedKeys = (
 
 const decodeParserSchema = Schema.decodeEffect(Schema.fromJsonString(ParserSchema));
 
-/** @hime5 fu4.availability.availability @internal */
+/**
+ * @hime5 fu4.availability.availability
+ * @internal
+ */
 export const availability: Effect.Effect<
   Record<string, Availability>,
   GenerateDataError,

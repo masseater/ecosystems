@@ -1,6 +1,7 @@
 import { Array as Arr, Option, pipe } from "effect";
 
 import type { Audit } from "#/presets/audit-workflows/audit.ts";
+import { ACCESS } from "#/presets/audit-workflows/config-model.ts";
 import {
   updateLocation,
   updateLocationWithGrip,
@@ -25,7 +26,7 @@ export const dependabotExecution: Audit = {
       Arr.filter((update) =>
         Option.exists(
           Arr.get(dependabot.model.updates, update.index),
-          (model) => model.insecureExternalCodeExecution === "allow",
+          (model) => model.insecureExternalCodeExecution === ACCESS.allow,
         ),
       ),
       Arr.map((update) =>

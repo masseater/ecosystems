@@ -4,7 +4,10 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import type { Location } from "#/model-server/index.ts";
 
-/** @internal */
+/**
+ * @hime5 node-repo.start.server-arguments
+ * @internal
+ */
 export const ServerArguments = Schema.Struct({
   socket: Schema.String,
   cache: Schema.String,
@@ -14,7 +17,10 @@ export const ServerArguments = Schema.Struct({
 
 const encodeArguments = Schema.encodeEffect(Schema.fromJsonString(ServerArguments));
 
-/** @hime5 node-repo.start.start-options @internal */
+/**
+ * @hime5 node-repo.start.start-options
+ * @internal
+ */
 export interface StartOptions {
   readonly server: string;
   readonly idleMillis: number;

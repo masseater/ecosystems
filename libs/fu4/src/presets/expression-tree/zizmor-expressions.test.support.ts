@@ -80,6 +80,7 @@ const LiteralSchema: Schema.Codec<Literal> = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("null") }),
 ]);
 
+/** @hime5 fu4.test.zizmor-expressions.origin-schema */
 const OriginSchema = Schema.Struct({ start: Schema.Int, end: Schema.Int, raw: Schema.String });
 
 /** @hime5 fu4.test.zizmor-expressions.lazy-expr */
@@ -122,6 +123,7 @@ const ExprSchema: Schema.Codec<Expr> = Schema.Union([
   binaryMember(() => ExprSchema),
 ]);
 
+/** @hime5 fu4.test.zizmor-expressions.parse-schema */
 const ParseSchema = Schema.Struct({
   id: Schema.String,
   src: Schema.String,
@@ -135,6 +137,7 @@ const ParseSchema = Schema.Struct({
   constevalSubexprs: Schema.optionalKey(Schema.Unknown),
 });
 
+/** @hime5 fu4.test.zizmor-expressions.pattern-schema */
 const PatternSchema = Schema.Struct({
   id: Schema.String,
   pattern: Schema.String,
@@ -142,18 +145,21 @@ const PatternSchema = Schema.Struct({
   result: Schema.Boolean,
 });
 
+/** @hime5 fu4.test.zizmor-expressions.boolean-schema */
 const BooleanSchema = Schema.Struct({
   id: Schema.String,
   value: EvaluationSchema,
   result: Schema.Boolean,
 });
 
+/** @hime5 fu4.test.zizmor-expressions.number-schema */
 const NumberSchema = Schema.Struct({
   id: Schema.String,
   value: EvaluationSchema,
   result: Schema.String,
 });
 
+/** @hime5 fu4.test.zizmor-expressions.commutative-schema */
 const CommutativeSchema = Schema.Struct({
   id: Schema.String,
   lhs: ExprSchema,
@@ -171,6 +177,7 @@ export type NumberCase = typeof NumberSchema.Type;
 
 export type CommutativeCase = typeof CommutativeSchema.Type;
 
+/** @hime5 fu4.test.zizmor-expressions.recorded */
 export const Recorded = Schema.fromJsonString(
   Schema.Struct({
     parse: Schema.Array(ParseSchema),

@@ -7,14 +7,18 @@ import { fetchText } from "./fetch.ts";
 import { isRetiredRuntime } from "./runtime.ts";
 import { ACTION_SCHEMA } from "./sources.ts";
 
+/** @hime5 fu4.generate-data.action-schema.enumerated */
 const Enumerated = Schema.Struct({ enum: Schema.Array(Schema.String) });
 
+/** @hime5 fu4.generate-data.action-schema.branding */
 const Branding = Schema.Struct({
   properties: Schema.Struct({ color: Enumerated, icon: Enumerated }),
 });
 
+/** @hime5 fu4.generate-data.action-schema.java-script-runs */
 const JavaScriptRuns = Schema.Struct({ properties: Schema.Struct({ using: Enumerated }) });
 
+/** @hime5 fu4.generate-data.action-schema.action-schema */
 const ActionSchema = Schema.Struct({
   properties: Schema.Struct({ branding: Branding }),
   definitions: Schema.Struct({ "runs-javascript": JavaScriptRuns }),
@@ -29,7 +33,10 @@ export interface ActionVocabulary {
   readonly runtimes: readonly string[];
 }
 
-/** @hime5 fu4.generate-data.action-schema.action-vocabulary @internal */
+/**
+ * @hime5 fu4.generate-data.action-schema.action-vocabulary
+ * @internal
+ */
 export const actionVocabulary: Effect.Effect<
   ActionVocabulary,
   GenerateDataError,
