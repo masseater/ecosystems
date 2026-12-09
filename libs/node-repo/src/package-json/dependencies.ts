@@ -13,7 +13,6 @@ export const DEPENDENCY_SECTION = {
   peerDependencies: "peerDependencies",
 } as const;
 
-/** @hime5 node-repo.dependencies.sections */
 export const DEPENDENCY_SECTIONS = [
   DEPENDENCY_SECTION.dependencies,
   DEPENDENCY_SECTION.devDependencies,

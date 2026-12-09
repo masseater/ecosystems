@@ -74,13 +74,13 @@ const SINGLE: ReadonlyMap<string, Tok> = new Map<string, Tok>([
 ]);
 
 /** @hime5 fu4.expression-tree-lexer.paired-operators */
-const PAIRED: Readonly<Record<string, readonly [Tok, Tok | "error", string]>> = {
-  "!": ["!=", "!", ""],
-  "<": ["<=", "<", ""],
-  ">": [">=", ">", ""],
-  "=": ["==", "error", "expected `==`"],
-  "&": ["&&", "error", "expected `&&`"],
-  "|": ["||", "error", "expected `||`"],
+const PAIRED: Readonly<Record<string, readonly [Tok, Option.Option<Tok>, string]>> = {
+  "!": ["!=", Option.some("!"), ""],
+  "<": ["<=", Option.some("<"), ""],
+  ">": [">=", Option.some(">"), ""],
+  "=": ["==", Option.none(), "expected `==`"],
+  "&": ["&&", Option.none(), "expected `&&`"],
+  "|": ["||", Option.none(), "expected `||`"],
 };
 
 /** @hime5 fu4.expression-tree-lexer.dot-after */
@@ -93,7 +93,11 @@ const NUMBER_START = /^[.+\-0-9]$/u;
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/u;
 
 /** @hime5 fu4.expression-tree-lexer.keywords */
-const KEYWORDS: Readonly<Record<string, Tok>> = { true: "true", false: "false", null: "null" };
+const KEYWORDS: ReadonlyMap<string, Tok> = new Map<string, Tok>([
+  ["true", "true"],
+  ["false", "false"],
+  ["null", "null"],
+]);
 
 /** @hime5 fu4.expression-tree-lexer.special-numbers */
 const SPECIAL_NUMBERS: Readonly<Record<string, number>> = {
@@ -155,7 +159,7 @@ const lexNumber = (src: string, start: number): Lexed => {
 };
 
 const keywordToken = (lexeme: string, start: number, end: number): Token => {
-  const keyword = Option.fromNullishOr(KEYWORDS[lexeme]);
+  const keyword = Option.fromNullishOr(KEYWORDS.get(lexeme));
   if (Option.isSome(keyword)) {
     return simple(keyword.value, start, end);
   }
@@ -185,10 +189,10 @@ const lexPaired = (src: string, start: number): Option.Option<Lexed> =>
       if (charAt(src)(start + NEXT) === charAt(double)(NEXT)) {
         return Result.succeed(simple(double, start, start + PAIR));
       }
-      if (single === "error") {
-        return Result.fail({ message, offset: start });
-      }
-      return Result.succeed(simple(single, start, start + NEXT));
+      return Option.match(single, {
+        onNone: () => Result.fail({ message, offset: start }),
+        onSome: (token) => Result.succeed(simple(token, start, start + NEXT)),
+      });
     }),
   );
 

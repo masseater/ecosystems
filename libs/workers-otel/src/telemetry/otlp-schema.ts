@@ -147,7 +147,6 @@ export const METRIC_TYPE = {
   summary: "summary",
 } as const;
 
-/** @hime5 workers-otel.otlp-schema.metric-types */
 export const METRIC_TYPES = [
   METRIC_TYPE.sum,
   METRIC_TYPE.gauge,

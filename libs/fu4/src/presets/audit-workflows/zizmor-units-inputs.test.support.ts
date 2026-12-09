@@ -9,6 +9,8 @@ import { defineRule } from "#/rule/index.ts";
 import { inputOf } from "./input.ts";
 import type { Outcome } from "./zizmor-units.test.support.ts";
 
+export { INPUT_KIND } from "#/config/index.ts";
+
 /** @hime5 fu4.test.zizmor-units-inputs.checked */
 export type Checked = Effect.Effect<Outcome, Fu4Error>;
 

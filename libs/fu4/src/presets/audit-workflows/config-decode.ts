@@ -52,10 +52,8 @@ const STRICT = { onExcessProperty: "error" } as const;
 /** @hime5 fu4.config-decode.strings */
 const Strings = Schema.Array(Schema.String);
 
-/** @hime5 fu4.config-decode.severities */
 const Severities = Schema.Literals(SEVERITIES);
 
-/** @hime5 fu4.config-decode.policies */
 const Policies = Schema.Literals(USES_POLICIES);
 
 /** @hime5 fu4.config-decode.positive-int */

@@ -49,7 +49,6 @@ export const FLAT_EVENT = {
   Stop: "Stop",
 } as const;
 
-/** @hime5 agent-effect-plugins.hooks-file.flat-events */
 export const FLAT_EVENTS = [
   FLAT_EVENT.SessionStart,
   FLAT_EVENT.PreInvocation,
@@ -60,7 +59,6 @@ export const FLAT_EVENTS = [
 /** @hime5 agent-effect-plugins.hooks-file.tool-event-by-name */
 export const TOOL_EVENT = { PreToolUse: "PreToolUse", PostToolUse: "PostToolUse" } as const;
 
-/** @hime5 agent-effect-plugins.hooks-file.tool-events */
 export const TOOL_EVENTS = [TOOL_EVENT.PreToolUse, TOOL_EVENT.PostToolUse] as const;
 
 export type FlatEvent = (typeof FLAT_EVENTS)[number];

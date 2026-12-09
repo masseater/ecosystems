@@ -19,8 +19,20 @@ export type BaseFields = typeof baseFields;
 /** @hime5 agent-effect-plugins.shared.mcp-server-provenance */
 export const McpServerProvenance = Schema.Struct({ name: Schema.String, source: Schema.String });
 
-/** @hime5 agent-effect-plugins.shared.permission-behavior */
-export const PermissionBehavior = Schema.Literals(["allow", "deny", "ask"]);
+/** @hime5 agent-effect-plugins.shared.permission-decision-by-name */
+export const PERMISSION_DECISION = {
+  allow: "allow",
+  deny: "deny",
+  ask: "ask",
+  defer: "defer",
+  continue: "continue",
+} as const;
+
+export const PermissionBehavior = Schema.Literals([
+  PERMISSION_DECISION.allow,
+  PERMISSION_DECISION.deny,
+  PERMISSION_DECISION.ask,
+]);
 
 /** @hime5 agent-effect-plugins.shared.permission-update-destination */
 const PermissionUpdateDestination = Schema.Literals([

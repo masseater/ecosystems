@@ -6,7 +6,6 @@ import type { Point, Route } from "#/presets/yamlpath/index.ts";
 /** @hime5 fu4.finding-model.persona-by-name */
 export const PERSONA = { auditor: "auditor", pedantic: "pedantic", regular: "regular" } as const;
 
-/** @hime5 fu4.finding-model.personas */
 export const PERSONAS = [PERSONA.auditor, PERSONA.pedantic, PERSONA.regular] as const;
 
 export type Persona = (typeof PERSONAS)[number];
@@ -19,7 +18,6 @@ export const SEVERITY = {
   high: "high",
 } as const;
 
-/** @hime5 fu4.finding-model.severities */
 export const SEVERITIES = [
   SEVERITY.informational,
   SEVERITY.low,

@@ -51,6 +51,7 @@ const THREE_CALLS = 3;
 /** @hime5 workers-otel.test.workers-tracing-workers-ai.five-calls */
 const FIVE_CALLS = 5;
 
+/** @hime5 workers-otel.test.workers-tracing-workers-ai.model-fn */
 type Model = (options: GatewayOptions) => Promise<typeof ANSWER>;
 
 /** @hime5 workers-otel.test.workers-tracing-workers-ai.recorded */

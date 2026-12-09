@@ -7,29 +7,41 @@ import type { From } from "#/from.ts";
 /** @hime5 fumx.test.midi-to-fumx.ppq */
 const PPQ = 960;
 
-/** @hime5 fumx.test.midi-to-fumx.beats */
-const BEATS = { bar: 4, half: 2, dottedHalf: 3 } as const;
+/** @hime5 fumx.test.midi-to-fumx.beats-per-bar */
+const BEATS_PER_BAR = 4;
 
-/** @hime5 fumx.test.midi-to-fumx.per-beat */
-const PER_BEAT = { triplet: 3, eighths: 2, sixteenths: 4 } as const;
+/** @hime5 fumx.test.midi-to-fumx.beats-per-half */
+const BEATS_PER_HALF = 2;
+
+/** @hime5 fumx.test.midi-to-fumx.beats-per-dotted-half */
+const BEATS_PER_DOTTED_HALF = 3;
+
+/** @hime5 fumx.test.midi-to-fumx.triplets-per-beat */
+const TRIPLETS_PER_BEAT = 3;
+
+/** @hime5 fumx.test.midi-to-fumx.eighths-per-beat */
+const EIGHTHS_PER_BEAT = 2;
+
+/** @hime5 fumx.test.midi-to-fumx.sixteenths-per-beat */
+const SIXTEENTHS_PER_BEAT = 4;
 
 /** @hime5 fumx.test.midi-to-fumx.bar */
-const BAR = PPQ * BEATS.bar;
+const BAR = PPQ * BEATS_PER_BAR;
 
 /** @hime5 fumx.test.midi-to-fumx.half */
-const HALF = PPQ * BEATS.half;
+const HALF = PPQ * BEATS_PER_HALF;
 
 /** @hime5 fumx.test.midi-to-fumx.dotted-half */
-const DOTTED_HALF = PPQ * BEATS.dottedHalf;
+const DOTTED_HALF = PPQ * BEATS_PER_DOTTED_HALF;
 
 /** @hime5 fumx.test.midi-to-fumx.third */
-const THIRD = PPQ / PER_BEAT.triplet;
+const THIRD = PPQ / TRIPLETS_PER_BEAT;
 
 /** @hime5 fumx.test.midi-to-fumx.eighth */
-const EIGHTH = PPQ / PER_BEAT.eighths;
+const EIGHTH = PPQ / EIGHTHS_PER_BEAT;
 
 /** @hime5 fumx.test.midi-to-fumx.sixteenth */
-const SIXTEENTH = PPQ / PER_BEAT.sixteenths;
+const SIXTEENTH = PPQ / SIXTEENTHS_PER_BEAT;
 
 /** @hime5 fumx.test.midi-to-fumx.tiny */
 const TINY = 7;

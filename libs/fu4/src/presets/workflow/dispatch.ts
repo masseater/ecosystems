@@ -2,6 +2,7 @@ import { Option, Record as Rec } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
 import { quote } from "#/presets/text/index.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/types.ts";
 import type {
   DispatchInput,
   DispatchInputType,
@@ -24,13 +25,12 @@ import { checkString, parseBool } from "./scalar.ts";
 import { parseStringSequence } from "./sequence.ts";
 import type { Sink } from "./sink.ts";
 
-/** @hime5 fu4.dispatch.input-types */
 const DISPATCH_TYPES: Readonly<Record<string, DispatchInputType>> = {
-  string: "string",
-  number: "number",
-  boolean: "boolean",
-  choice: "choice",
-  environment: "environment",
+  [DISPATCH_INPUT_TYPE.string]: DISPATCH_INPUT_TYPE.string,
+  [DISPATCH_INPUT_TYPE.number]: DISPATCH_INPUT_TYPE.number,
+  [DISPATCH_INPUT_TYPE.boolean]: DISPATCH_INPUT_TYPE.boolean,
+  [DISPATCH_INPUT_TYPE.choice]: DISPATCH_INPUT_TYPE.choice,
+  [DISPATCH_INPUT_TYPE.environment]: DISPATCH_INPUT_TYPE.environment,
 };
 
 const dispatchType =
@@ -73,7 +73,7 @@ const dispatchInput =
         allowEmpty: true,
         caseSensitive: true,
       }),
-      initial: { name: input.key, kind: "none", options: [] },
+      initial: { name: input.key, kind: DISPATCH_INPUT_TYPE.none, options: [] },
       handlers: [
         ["description", set("description", entryText(sink)(true))],
         ["required", setSome("required", (entry) => parseBool(sink)(entry.value))],

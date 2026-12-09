@@ -23,12 +23,10 @@ export const TOKEN = {
   comma: ",",
 } as const;
 
-/** @hime5 fu4.expression-ast.compare-ops */
 const COMPARE_OPS = [TOKEN.lt, TOKEN.le, TOKEN.gt, TOKEN.ge, TOKEN.eq, TOKEN.ne] as const;
 
 export type CompareOp = (typeof COMPARE_OPS)[number];
 
-/** @hime5 fu4.expression-ast.logical-ops */
 const LOGICAL_OPS = [TOKEN.and, TOKEN.or] as const;
 
 export type LogicalOp = (typeof LOGICAL_OPS)[number];

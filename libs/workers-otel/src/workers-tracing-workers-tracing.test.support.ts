@@ -108,6 +108,7 @@ export const get = (miniflare: Miniflare, path: string): Effect.Effect<string> =
     Effect.flatMap((response) => Effect.promise(() => response.text())),
   );
 
+/** @hime5 workers-otel.test.workers-tracing.wait-error */
 export type WaitError = Effect.Error<ReturnType<typeof waitForSpans>> | Cause.NoSuchElementError;
 
 export const oneSpan = (

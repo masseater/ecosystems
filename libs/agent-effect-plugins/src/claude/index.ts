@@ -12,5 +12,5 @@ export type {
   HookSpecificOutput,
   SpecificEvent,
 } from "./outputs.ts";
-export { PermissionUpdate } from "./shared.ts";
+export { PERMISSION_DECISION, PermissionUpdate } from "./shared.ts";
 export type { ToolInput, ToolInputs, ToolName } from "./tools.ts";

@@ -72,6 +72,7 @@ const runImmediately = (_name: string, body: () => void): void => {
   body();
 };
 
+/** @hime5 oxlint-typed-rules.test.tanstack-start.hooks */
 type Hooks = Readonly<{ describe: typeof RuleTester.describe; it: typeof RuleTester.it }>;
 
 /** @hime5 oxlint-typed-rules.test.tanstack-start.immediate-hooks */

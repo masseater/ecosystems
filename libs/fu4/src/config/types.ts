@@ -17,7 +17,6 @@ export const YAML_KIND = {
   alias: "alias",
 } as const;
 
-/** @hime5 fu4.config-types.yaml-kinds */
 export const YAML_KINDS = [
   YAML_KIND.scalar,
   YAML_KIND.sequence,
@@ -36,7 +35,6 @@ export const YAML_STYLE = {
   folded: "folded",
 } as const;
 
-/** @hime5 fu4.config-types.yaml-styles */
 export const YAML_STYLES = [
   YAML_STYLE.plain,
   YAML_STYLE.singleQuoted,
@@ -101,7 +99,6 @@ export const INPUT_KIND = {
   "pre-commit": "pre-commit",
 } as const;
 
-/** @hime5 fu4.config-types.input-kinds */
 export const INPUT_KINDS = [
   INPUT_KIND.workflow,
   INPUT_KIND.action,

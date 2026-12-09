@@ -36,5 +36,6 @@ export type {
   WorkflowCallEvent,
   WorkflowDispatchEvent,
 } from "./types.ts";
+export { DISPATCH_INPUT_TYPE } from "./types.ts";
 export type { CallInput, CallInputKind, ReusableMetadata } from "./reusable-model.ts";
 export { isSubset, rawDescribe, rawEquals } from "./raw-compare.ts";

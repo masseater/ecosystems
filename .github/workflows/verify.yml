@@ -14,13 +14,18 @@ env:
   VP_REMOTE_CACHE: ${{ github.event_name == 'schedule' && 'off' || 'read-write' }}
 
 jobs:
-  verify:
+  shard:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     concurrency:
-      group: verify-${{ github.ref }}
+      group: verify-${{ github.ref }}-${{ matrix.shard }}
     env:
       OTEL_TRACES_EXPORTER: otlp
       OTEL_EXPORTER_OTLP_ENDPOINT: http://127.0.0.1:4318
@@ -43,14 +48,28 @@ jobs:
         with:
           full-history: "true"
           task: ci
-          save-caches: "true"
-          share: "true"
-          shard: "0"
-          shards: "1"
+          save-caches: "false"
+          share: ${{ strategy.job-index == 0 }}
+          shard: ${{ strategy.job-index }}
+          shards: ${{ strategy.job-total }}
       - if: always()
         uses: $/.github/shared-actions/telemetry-files
         with:
-          suffix: ""
+          suffix: -${{ matrix.shard }}
+
+  verify:
+    needs: shard
+    if: always() && needs.shard.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/shared-actions/verify-shards
+        with:
+          result: ${{ needs.shard.result }}
 
   compat-plan:
     runs-on: ubuntu-latest
@@ -112,7 +131,7 @@ jobs:
         run: vp run --ignore-depends-on "compat:$DIRECTORY"
 
   finished:
-    needs: [verify, compat-plan, compat]
+    needs: [shard, verify, compat-plan, compat]
     if: always()
     permissions:
       actions: read

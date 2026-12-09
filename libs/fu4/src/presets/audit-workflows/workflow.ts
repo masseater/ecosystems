@@ -9,17 +9,22 @@ import type {
   WorkflowInput,
 } from "#/presets/audit-workflows/input-model.ts";
 import type { Capability, MatrixView } from "#/presets/audit-workflows/step.ts";
+import { DISPATCH_INPUT_TYPE } from "#/presets/audit-workflows/workflow-model.ts";
 import type { CallInputType, DispatchInputType } from "#/presets/audit-workflows/workflow-model.ts";
 
 import { keepsRunning } from "./conditions.ts";
 import { annotated, keyOnly, rootLocation, withKeys } from "./location.ts";
 import { matrixView } from "./matrix.ts";
+import { BARE_EVENT } from "./trigger-decode.ts";
 
 /** @hime5 fu4.workflow.single-trigger-count */
 const SINGLE = 1;
 
-/** @hime5 fu4.workflow.dangerous-triggers */
-export const DANGEROUS_TRIGGERS = ["pull_request_target", "workflow_run", "issue_comment"] as const;
+export const DANGEROUS_TRIGGERS = [
+  BARE_EVENT.pull_request_target,
+  BARE_EVENT.workflow_run,
+  BARE_EVENT.issue_comment,
+] as const;
 
 /** @hime5 fu4.workflow.cache-write-events */
 const CACHE_WRITE_EVENTS = [
@@ -70,14 +75,14 @@ export const isCacheWriteTrigger = (workflow: WorkflowInput): boolean =>
   );
 
 const callCapability = (type: CallInputType): Capability => {
-  if (type === "string") {
+  if (type === DISPATCH_INPUT_TYPE.string) {
     return "arbitrary";
   }
   return "fixed";
 };
 
 const dispatchCapability = (type: DispatchInputType): Capability => {
-  if (type === "string") {
+  if (type === DISPATCH_INPUT_TYPE.string) {
     return "arbitrary";
   }
   return "fixed";

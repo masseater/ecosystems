@@ -5,7 +5,6 @@ export const SEMCONV_LEVEL = {
   violation: "violation",
 } as const;
 
-/** @hime5 workers-otel.context.semconv-levels */
 export const SEMCONV_LEVELS = [
   SEMCONV_LEVEL.information,
   SEMCONV_LEVEL.improvement,

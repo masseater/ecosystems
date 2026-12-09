@@ -51,8 +51,17 @@ export interface ScheduleEvent {
   readonly schedules: readonly ScheduleEntry[];
 }
 
-/** @hime5 fu4.types.dispatch-input-type */
-export type DispatchInputType = "none" | "string" | "number" | "boolean" | "choice" | "environment";
+/** @hime5 fu4.types.dispatch-input-type-by-name */
+export const DISPATCH_INPUT_TYPE = {
+  none: "none",
+  string: "string",
+  number: "number",
+  boolean: "boolean",
+  choice: "choice",
+  environment: "environment",
+} as const;
+
+export type DispatchInputType = (typeof DISPATCH_INPUT_TYPE)[keyof typeof DISPATCH_INPUT_TYPE];
 
 /** @hime5 fu4.types.dispatch-input */
 export interface DispatchInput {

@@ -17,15 +17,20 @@ import type { MatrixView } from "#/presets/audit-workflows/step.ts";
 import { fencedInRoute } from "./expressions.ts";
 import { expandsToStaticValues } from "./matrix.ts";
 import { matrixOf, normalJobsOf } from "./workflow.ts";
-import { NOT_BUILT, SEQUENTIAL, inputFor, workflowOf } from "./zizmor-units-inputs.test.support.ts";
+import {
+  INPUT_KIND,
+  NOT_BUILT,
+  SEQUENTIAL,
+  inputFor,
+  workflowOf,
+} from "./zizmor-units-inputs.test.support.ts";
 import type { Checked } from "./zizmor-units-inputs.test.support.ts";
 import { FIXTURE, Recorded, contextOf, verdictOf } from "./zizmor-units.test.support.ts";
 import type { Outcome, Units } from "./zizmor-units.test.support.ts";
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
 
-/** @hime5 fu4.test.zizmor-units-matrix.input-kinds */
-const KINDS = { Action: "action", Workflow: "workflow" } as const;
+const KINDS = { Action: INPUT_KIND.action, Workflow: INPUT_KIND.workflow } as const;
 
 const fencedOf = (input: AuditInput): unknown =>
   pipe(

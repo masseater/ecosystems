@@ -55,7 +55,6 @@ export type Tool = Omit<Case, "family" | "corpus" | "files" | "caches"> &
 /** @hime5 lint-bench.case.corpus-by-name */
 export const CORPUS = { "masseater.dev": "masseater.dev", "nodejs/node": "nodejs/node" } as const;
 
-/** @hime5 lint-bench.case.corpora */
 const CORPORA = [CORPUS["masseater.dev"], CORPUS["nodejs/node"]] as const;
 
 /** @hime5 lint-bench.case.family-by-name */
@@ -66,7 +65,6 @@ export const FAMILY = {
   secrets: "secrets",
 } as const;
 
-/** @hime5 lint-bench.case.families */
 export const FAMILIES = [
   FAMILY.markdown,
   FAMILY.structure,
