@@ -2,6 +2,8 @@
 
 This workspace is `vpa`. It brings outside tools that cannot read `vite.config.ts` themselves, such as fallow, textlint, commitlint and attw, into Vite+: vpa types their sections of `vite.config.ts`, runs them, and reports each of their config files left outside `vite.config.ts`. It also owns its own features: `dependencyRules`, `gitHooks`, `tools`, `skills` and the generated `.git/info/exclude`.
 
+vpa does not reimplement what Vite+ or pnpm does itself, such as the `.vite-hooks` dispatcher, `vp staged`, the task cache or pnpm's catalogs: it builds on them and adds only what they lack. Before adding a feature, check the docs that come with the installed `vite-plus` in `node_modules/vite-plus/docs` and the pnpm docs.
+
 A tool the owner writes, such as h56m, y8, wism, fu4 or fumx, is not brought in by vpa. It types its own key of `vite.config.ts` with `declare module "vite"`, its CLI reads that key itself, and it holds the checks on its own settings, such as a config file of its own left outside `vite.config.ts`. vpa does not import or run it.
 
 vpa has no subcommands. One run with no arguments does every configured check.
