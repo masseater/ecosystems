@@ -1,6 +1,7 @@
 import { baseName } from "@r_masseater/path-kit";
 import { Option, Result, pipe } from "effect";
 
+import { INPUT_KIND } from "#/config/index.ts";
 import type { InputKind, Source, YamlNode } from "#/config/index.ts";
 import type { AuditInput } from "#/presets/audit-workflows/input-model.ts";
 import { documentOf } from "#/presets/yamlpath/index.ts";
@@ -47,17 +48,17 @@ const preCommit: Build = (base) => (node) => {
 
 /** @hime5 fu4.input.builders */
 const BUILDERS: Readonly<Record<InputKind, Build>> = {
-  workflow: (base) => (node) =>
+  [INPUT_KIND.workflow]: (base) => (node) =>
     Result.map(decodeWorkflow(node), (model): AuditInput => ({ ...base, kind: "workflow", model })),
-  action: (base) => (node) =>
+  [INPUT_KIND.action]: (base) => (node) =>
     Result.map(decodeAction(node), (model): AuditInput => ({ ...base, kind: "action", model })),
-  dependabot: (base) => (node) =>
+  [INPUT_KIND.dependabot]: (base) => (node) =>
     Result.map(decodeDependabot(node), (model): AuditInput => ({
       ...base,
       kind: "dependabot",
       model,
     })),
-  "pre-commit": preCommit,
+  [INPUT_KIND["pre-commit"]]: preCommit,
 };
 
 const decoded = (

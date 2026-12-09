@@ -231,12 +231,20 @@ const groupRun = (roots: readonly string[]): readonly (readonly string[])[] => {
   return [...filtered, ...atRoot];
 };
 
-const runAll = (roots: readonly string[]): boolean => {
-  const results = groupRun(roots).map((args) => passes(args));
+const minimalRoots = (plan: Plan, roots: readonly string[]): readonly string[] => {
+  const entries = roots.map((root) => ({ root, closure: closureOf(plan, root) }));
+  return roots.filter(
+    (root) => !entries.some(({ root: other, closure }) => other !== root && closure.has(root)),
+  );
+};
+
+const runAll = (plan: Plan, roots: readonly string[]): boolean => {
+  const minimal = minimalRoots(plan, roots);
+  const results = groupRun(minimal).map((args) => passes(args));
   if (results.every(Boolean)) {
     return true;
   }
-  const failed = roots.filter((root) => !passes(selectorOf(root)));
+  const failed = minimal.filter((root) => !passes(selectorOf(root)));
   console.error(
     `verify failed. Tasks that still fail when each runs on its own: ${failed.join(", ")}`,
   );
@@ -275,16 +283,23 @@ const report = ({ index, assignment }: ShardRun): void => {
 };
 
 const verifyShard = (index: number, count: number): boolean => {
+  const plan = readPlan();
   const durations = readDurations(env("VERIFY_DURATIONS"));
-  const assignment = partition({ plan: readPlan(), durations, count });
+  const assignment = partition({ plan, durations, count });
   const roots = assignment[index] ?? [];
   console.log(`shard ${String(index)} of ${String(count)} runs ${roots.join(", ")}`);
-  const passed = runAll(roots);
+  const passed = runAll(plan, roots);
   report({ index, assignment });
   return passed;
 };
 
-const verifyWhole = (): boolean => passes([VERIFY]) || runAll(rootsOf(readPlan()));
+const verifyWhole = (): boolean => {
+  if (passes([VERIFY])) {
+    return true;
+  }
+  const plan = readPlan();
+  return runAll(plan, rootsOf(plan));
+};
 
 const verify = (count: number): boolean => {
   if (count > SINGLE) {
