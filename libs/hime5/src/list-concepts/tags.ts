@@ -5,12 +5,12 @@ import {
   isPropertyAssignment,
   isTypeAliasDeclaration,
   isVariableDeclaration,
-  isVariableStatement,
 } from "@r_masseater/repo-kit/compiler";
 import type {
   Checker,
   InterfaceDeclaration,
   Node,
+  Program,
   SourceFile,
   Type,
   TypeAliasDeclaration,
@@ -18,10 +18,16 @@ import type {
   VariableDeclaration,
 } from "@r_masseater/repo-kit/compiler";
 import { columnOf, declarationsOf, descendantsOf, lineOf } from "@r_masseater/repo-kit/syntax";
-import { finiteOrObjectValuesOf, finiteValuesOf, schemaTypeOf } from "@r_masseater/repo-kit/values";
+import { finiteValuesOf, schemaTypeOf } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 
-import { annotationsOf, isModuleConst, isModuleType } from "#/check-concepts/index.ts";
+import {
+  annotationsOf,
+  declaredConstValuesOf,
+  isDerivedType,
+  isDerivedValueConst,
+  moduleDeclarationsIn,
+} from "#/check-concepts/index.ts";
 import { ConceptKindSchema } from "#/concept-report.ts";
 import type { ConceptKind, ConceptValue } from "#/concept-report.ts";
 
@@ -66,11 +72,11 @@ const valuesOfDeclaration =
     if (isInterfaceDeclaration(node)) {
       return [];
     }
-    const type = checker.getTypeAtLocation(node.name);
     if (isTypeAliasDeclaration(node)) {
+      const type = checker.getTypeAtLocation(node.name);
       return Option.getOrElse(finiteValuesOf(checker)(type), () => []);
     }
-    return Option.getOrElse(finiteOrObjectValuesOf(checker)(type), () => []);
+    return Option.getOrElse(declaredConstValuesOf(checker)(node), () => []);
   };
 
 const isDeclaredInside =
@@ -184,30 +190,21 @@ const kindOfDeclaration = (node: ConceptDeclaration): ConceptKind => {
   return ConceptKindSchema.enums.type;
 };
 
-const conceptDeclarationsIn = (sourceFile: SourceFile): readonly ConceptDeclaration[] =>
-  pipe(
-    sourceFile.statements,
-    Arr.fromIterable,
-    Arr.flatMap((statement): readonly ConceptDeclaration[] => {
-      if (isVariableStatement(statement)) {
-        return pipe(
-          statement.declarationList.declarations,
-          Arr.fromIterable,
-          Arr.filter(isModuleConst),
-        );
-      }
-      if (isModuleType(statement)) {
-        return [statement];
-      }
-      return [];
-    }),
-  );
+const isDerivedDeclaration =
+  (checker: Checker, program: Program) =>
+  (node: ConceptDeclaration): boolean => {
+    if (isVariableDeclaration(node)) {
+      return isDerivedValueConst(checker, program)(node);
+    }
+    return isDerivedType(checker, program)(node);
+  };
 
 export const scanConceptsInFile =
-  (checker: Checker) =>
+  (checker: Checker, program: Program) =>
   (sourceFile: SourceFile, normalizedFile: string): readonly ScannedConcept[] =>
     pipe(
-      conceptDeclarationsIn(sourceFile),
+      moduleDeclarationsIn(sourceFile),
+      Arr.filter((node) => !isDerivedDeclaration(checker, program)(node)),
       Arr.flatMap((node) => {
         const ids = conceptIdsOn(node);
         const firstId = Arr.get(ids, START_INDEX);

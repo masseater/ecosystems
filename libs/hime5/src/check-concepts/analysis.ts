@@ -10,9 +10,9 @@ import { fileFactsIn } from "./free-literals.ts";
 import type { FileFacts } from "./free-literals.ts";
 import { ownerDeclarationsIn } from "./owners.ts";
 import type { Owner } from "./owners.ts";
-import { sitesOutside } from "./sites.ts";
+import { sitesIn } from "./sites.ts";
 import type { ValueSite } from "./sites.ts";
-import { ownedLiteralProblems, siteVerdict } from "./value-checks.ts";
+import { checkOwnedLiterals, siteVerdict } from "./value-checks.ts";
 
 /** @hime5 hime5.analysis.project-analysis */
 export interface ProjectAnalysis {
@@ -21,7 +21,7 @@ export interface ProjectAnalysis {
   readonly literals: readonly FileFacts[];
 }
 
-const isVisibleTo =
+export const isVisibleOwnerTo =
   (project: Project) =>
   (owner: Owner): boolean =>
     pipe(
@@ -29,6 +29,9 @@ const isVisibleTo =
       Arr.some((sourceFile) => sourceFile.fileName === owner.file),
     ) ||
     Option.isSome(Option.fromUndefinedOr(project.program.getSourceFile(owner.file))) ||
+    (owner.upstream !== true &&
+      Option.isNone(owner.packageName) &&
+      Option.isNone(project.packageName)) ||
     Option.exists(
       owner.packageName,
       (name) =>
@@ -66,14 +69,11 @@ export const analyzeProject =
   (project: Project): ProjectAnalysis => {
     const { checker } = project;
     const ownerDeclarations = ownerDeclarationsIn(owners)(project);
-    const sites = sitesOutside(checker)(project, ownerDeclarations);
+    const sites = sitesIn(checker)(project);
     const flowContext = { checker, program: project.program, sites };
     const context = {
       checker,
-      owners: pipe(
-        owners,
-        Arr.filter((owner) => isVisibleTo(project)(owner)),
-      ),
+      owners: pipe(owners, Arr.filter(isVisibleOwnerTo(project))),
       vocabularies: project.library.vocabularies,
       flows: pipe(
         project.sourceFiles,
@@ -94,7 +94,7 @@ export const analyzeProject =
         ),
         ...pipe(
           productionFilesOf(project),
-          Arr.flatMap((sourceFile) => ownedLiteralProblems(context)(sourceFile, excluded)),
+          Arr.flatMap((sourceFile) => checkOwnedLiterals(context)(sourceFile)),
         ),
         ...pipe(project.sourceFiles, Arr.flatMap(runChecks(fileChecks))),
       ],
