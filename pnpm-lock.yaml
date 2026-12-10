@@ -1377,9 +1377,6 @@ importers:
       '@commitlint/config-conventional':
         specifier: 'catalog:'
         version: 21.3.0
-      '@eslint-community/regexpp':
-        specifier: 'catalog:'
-        version: 4.12.2
       '@html-eslint/eslint-plugin-react':
         specifier: 'catalog:'
         version: 0.69.0(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1531,6 +1528,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+      '@eslint-community/regexpp':
+        specifier: 'catalog:'
+        version: 4.12.2
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m
