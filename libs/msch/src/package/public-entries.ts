@@ -49,8 +49,18 @@ const binsOf = (manifest: EntryManifest): readonly (readonly [string, unknown])[
     Arr.map(([name, target]) => [`${BIN_LABEL} ${name}`, target] as const),
   );
 
+/** @hime5 msch.public-entries.relative-prefix */
+const RELATIVE_PREFIX = "./";
+
+const stripRelative = (target: string): string => {
+  if (Str.startsWith(RELATIVE_PREFIX)(target)) {
+    return Str.slice(RELATIVE_PREFIX.length)(target);
+  }
+  return target;
+};
+
 const withoutOutDirectory = (target: string): string => {
-  const parts = segments(target);
+  const parts = segments(stripRelative(target));
   const tail = Arr.drop(parts, FIRST_SEGMENT);
   if (Arr.isReadonlyArrayEmpty(tail)) {
     return target;
