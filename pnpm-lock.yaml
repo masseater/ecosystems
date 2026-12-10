@@ -2062,6 +2062,9 @@ importers:
       '@commitlint/types':
         specifier: 'catalog:'
         version: 21.3.0
+      '@npmcli/package-json':
+        specifier: 'catalog:'
+        version: 8.0.1
       '@pnpm/logger':
         specifier: 'catalog:'
         version: 1100.0.0
