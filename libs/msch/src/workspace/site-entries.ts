@@ -1,8 +1,8 @@
-import { DECLARATION_SUFFIXES as DECLARATION_EXTENSIONS } from "@r_masseater/hime5";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { extname } from "pathe";
-import { parse } from "vite-plus";
+
+import { isSkipped, parseScript } from "./deploy-entries.ts";
 
 /** @hime5 msch.site-entries.read-concurrency */
 const READ_CONCURRENCY = 16;
@@ -12,20 +12,6 @@ const SCRIPT_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
 /** @hime5 msch.site-entries.server-entry-import */
 const SERVER_ENTRY_MODULE = "@effect/ui/html/HtmlServerHttp";
-
-const isSkipped = (file: string): boolean =>
-  Str.includes(".test.")(file) ||
-  pipe(
-    DECLARATION_EXTENSIONS,
-    Arr.some((extension) => Str.endsWith(extension)(file)),
-  );
-
-const parseScript = (file: string, source: string): ReturnType<typeof parse> => {
-  if (extname(file) === ".tsx") {
-    return parse(file, source, { lang: "tsx" });
-  }
-  return parse(file, source, { lang: "ts" });
-};
 
 const importsServerEntry = Effect.fn("importsServerEntry")(function* importsServerEntry(
   file: string,

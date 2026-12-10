@@ -17,25 +17,26 @@ const COMMAND_PATTERNS: readonly RegExp[] = [
   /\buses:\s*["']?docker(?:\/[\w.-]+|:\/\/)/gu,
 ];
 
+const isDockerfile = (lower: string): boolean =>
+  lower === "dockerfile" ||
+  Str.startsWith("dockerfile.")(lower) ||
+  Str.endsWith(".dockerfile")(lower);
+
+const isComposeFile = (base: string): boolean =>
+  base === "docker-compose.yml" ||
+  base === "docker-compose.yaml" ||
+  (Str.startsWith("docker-compose.")(base) &&
+    (Str.endsWith(".yml")(base) || Str.endsWith(".yaml")(base)));
+
 const renameOf = ({ name }: Listed): Option.Option<string> => {
   const base = baseName(name);
-  const lower = Str.toLowerCase(base);
-  if (
-    lower === "dockerfile" ||
-    Str.startsWith("dockerfile.")(lower) ||
-    Str.endsWith(".dockerfile")(lower)
-  ) {
+  if (isDockerfile(Str.toLowerCase(base))) {
     return Option.some("Containerfile");
   }
   if (Str.endsWith(".dockerignore")(base)) {
     return Option.some(".containerignore");
   }
-  if (
-    base === "docker-compose.yml" ||
-    base === "docker-compose.yaml" ||
-    (Str.startsWith("docker-compose.")(base) &&
-      (Str.endsWith(".yml")(base) || Str.endsWith(".yaml")(base)))
-  ) {
+  if (isComposeFile(base)) {
     return Option.some("compose.yaml");
   }
   return Option.none();

@@ -1,16 +1,13 @@
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
-import { positionOf } from "#/text-position.ts";
+import { positionOf, startOffsetOf } from "#/text-position.ts";
 
 import { COMMAND_KIND } from "./command-kinds.ts";
 import type { CommandSource } from "./command-kinds.ts";
 
 /** @hime5 msch.doc-sources.shell-langs */
 const SHELL_LANGS = new Set(["sh", "bash", "shell", "console", "zsh"]);
-
-/** @hime5 msch.doc-sources.start */
-const START = 0;
 
 /** @hime5 msch.doc-sources.code-span */
 interface CodeSpan {
@@ -33,18 +30,6 @@ const bodyStartOf = (source: string, fenceStart: number): number =>
       onSome: (offset) => fenceStart + offset + "\n".length,
     }),
   );
-
-const startOffsetOf = (node: Readonly<Record<string, unknown>>): number => {
-  const { position } = node;
-  if (!Predicate.isReadonlyObject(position)) {
-    return START;
-  }
-  const { start } = position;
-  if (!Predicate.isReadonlyObject(start) || typeof start["offset"] !== "number") {
-    return START;
-  }
-  return start["offset"];
-};
 
 const stringProp = (
   node: Readonly<Record<string, unknown>>,

@@ -12,7 +12,7 @@ import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, Predicate, String as Str, pipe } from "effect";
 
-import { problemAtIndex } from "#/text-position.ts";
+import { extname, problemAtIndex } from "#/text-position.ts";
 
 import type { Located } from "./optional-peers.ts";
 import type { Used } from "./usage.ts";
@@ -36,14 +36,6 @@ const STATEMENT_MESSAGE =
 
 /** @hime5 msch.top-level-effects.start */
 const START = 0;
-
-const extensionOf = (base: string): string =>
-  pipe(
-    Str.lastIndexOf(".")(base),
-    Option.filter((index) => index > START),
-    Option.map((index) => Str.slice(index)(base)),
-    Option.getOrElse(() => ""),
-  );
 
 const isEffect = (statement: Node): boolean => {
   if (isExpressionStatement(statement)) {
@@ -90,7 +82,7 @@ export const topLevelEffects = Effect.fn("topLevelEffects")(function* topLevelEf
   );
   const sources = pipe(
     modules,
-    Arr.filter((file) => owned.has(file) && CODE_EXTENSIONS.has(extensionOf(files.basename(file)))),
+    Arr.filter((file) => owned.has(file) && CODE_EXTENSIONS.has(extname(files.basename(file)))),
   );
   const found = yield* Effect.forEach(
     sources,

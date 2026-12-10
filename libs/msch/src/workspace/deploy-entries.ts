@@ -27,7 +27,8 @@ const isAlchemyModule = (specifier: string): boolean =>
     Arr.some((pkg) => specifier === pkg || Str.startsWith(`${pkg}/`)(specifier)),
   );
 
-const isSkipped = (file: string): boolean =>
+/** @internal */
+export const isSkipped = (file: string): boolean =>
   Str.includes(".test.")(file) ||
   pipe(
     DECLARATION_EXTENSIONS,
@@ -95,7 +96,8 @@ interface Declaring {
   readonly skip: Skip;
 }
 
-const parseScript = (file: string, source: string): ReturnType<typeof parse> => {
+/** @internal */
+export const parseScript = (file: string, source: string): ReturnType<typeof parse> => {
   if (extname(file) === ".tsx") {
     return parse(file, source, { lang: "tsx" });
   }

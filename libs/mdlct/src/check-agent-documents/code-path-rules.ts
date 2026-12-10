@@ -13,16 +13,18 @@ const ONE = 1;
 /** @hime5 mdlct.code-path-rules.nested-segments */
 const TWO = 2;
 
+/** @hime5 mdlct.code-path-rules.zero */
+const ZERO = 0;
+
 const stripEdgeBackticks = (text: string): string => {
-  let start = 0;
-  let end = text.length;
-  while (start < end && text[start] === BACKTICK) {
-    start += ONE;
+  let trimmed = text;
+  while (Str.startsWith(BACKTICK)(trimmed)) {
+    trimmed = Str.slice(ONE)(trimmed);
   }
-  while (end > start && text[end - ONE] === BACKTICK) {
-    end -= ONE;
+  while (Str.endsWith(BACKTICK)(trimmed)) {
+    trimmed = Str.slice(ZERO, trimmed.length - ONE)(trimmed);
   }
-  return Str.slice(start, end)(text);
+  return trimmed;
 };
 
 /** @hime5 mdlct.code-path-rules.not-a-path */

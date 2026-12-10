@@ -98,11 +98,11 @@ const firstEntryProblem = (
   );
 
 const problemsIn = (entry: Listed, source: string): readonly Problem[] => {
-  if (isManifest(entry.name)) {
-    return manifestProblems(entry, source);
-  }
   if (Str.endsWith(NESTED_WORKSPACE)(entry.name)) {
     return firstEntryProblem(entry, source, workspaceDeviations(source));
+  }
+  if (isManifest(entry.name)) {
+    return manifestProblems(entry, source);
   }
   return firstEntryProblem(entry, source, cargoDeviations(source));
 };

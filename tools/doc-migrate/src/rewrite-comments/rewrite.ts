@@ -6,14 +6,14 @@ import { Array as Arr, Console, Effect, Option, Order, String as Str, pipe } fro
 
 import { LINE_BREAK, rewrittenDoc } from "./tag-doc.ts";
 
+/** @hime5 doc-migrate.script-extensions */
+const SCRIPT_EXTENSIONS: readonly string[] = [".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs"];
+
 const isScriptFile = (file: string): boolean =>
-  Str.endsWith(".ts")(file) ||
-  Str.endsWith(".mts")(file) ||
-  Str.endsWith(".cts")(file) ||
-  Str.endsWith(".tsx")(file) ||
-  Str.endsWith(".js")(file) ||
-  Str.endsWith(".mjs")(file) ||
-  Str.endsWith(".cjs")(file);
+  pipe(
+    SCRIPT_EXTENSIONS,
+    Arr.some((ext) => Str.endsWith(ext)(file)),
+  );
 
 /** @hime5 doc-migrate.left-alone */
 const LEFT_ALONE = /(?:^|\/)(?:upstream|fixtures|generated|node_modules)\//u;

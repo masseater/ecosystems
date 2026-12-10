@@ -2,6 +2,8 @@ import { NOOP, runOf, workflowRule } from "@r_masseater/fu4/rules";
 import type { Visitor } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import { charAtOrEmpty, indexFrom } from "#/text-position.ts";
+
 /** @hime5 msch.workflow-script.comment */
 const COMMENT = "#";
 
@@ -25,16 +27,6 @@ const EXPR_OPEN = "${{";
 
 /** @hime5 msch.workflow-script.expr-close */
 const EXPR_CLOSE = "}}";
-
-const charAtOrEmpty = (text: string, index: number): string =>
-  Option.getOrElse(Str.charAt(index)(text), () => "");
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
-  );
 
 const escapeStep = (line: string, end: number): number => {
   if (charAtOrEmpty(line, end) === "\\" && end + ONE_COMMAND < line.length) {

@@ -5,17 +5,13 @@ import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 import { extname } from "pathe";
 
+import { shebangTokens } from "#/text-position.ts";
+
 /** @hime5 msch.shell-scripts.shell-extensions */
 const SHELL_EXTENSIONS = new Set([".sh", ".bash", ".zsh", ".ksh", ".fish", ".command"]);
 
 /** @hime5 msch.shell-scripts.shell-interpreters */
 const SHELL_INTERPRETERS = new Set(["sh", "bash", "zsh", "ksh", "dash", "fish"]);
-
-/** @hime5 msch.shell-scripts.shebang */
-const SHEBANG = "#!";
-
-/** @hime5 msch.shell-scripts.whitespace */
-const WHITESPACE = /\s+/u;
 
 /** @hime5 msch.shell-scripts.settings-file */
 const SETTINGS_FILE = ".claude/settings.json";
@@ -80,23 +76,15 @@ const NO_TEXT: readonly string[] = [];
 
 const isShellFile = (name: string): boolean => SHELL_EXTENSIONS.has(extname(name));
 
-const isShellShebang = (source: string): boolean => {
-  if (!Str.startsWith(SHEBANG)(source)) {
-    return false;
-  }
-  const firstLine = Arr.headNonEmpty(Str.split("\n")(source));
-  const tokens = pipe(
-    Str.slice(SHEBANG.length)(firstLine),
-    Str.trim,
-    Str.split(WHITESPACE),
-    Arr.filter((token) => !Str.startsWith("-")(token)),
-    Arr.map(baseName),
+const isShellShebang = (source: string): boolean =>
+  Option.exists(shebangTokens(source), (tokens) =>
+    pipe(
+      tokens,
+      Arr.filter((token) => !Str.startsWith("-")(token)),
+      Arr.map(baseName),
+      Arr.some((token) => SHELL_INTERPRETERS.has(token)),
+    ),
   );
-  return pipe(
-    tokens,
-    Arr.some((token) => SHELL_INTERPRETERS.has(token)),
-  );
-};
 
 const isPluginHooks = (name: string): boolean =>
   name === PLUGIN_HOOKS || Str.endsWith(PLUGIN_HOOKS_SUFFIX)(name);

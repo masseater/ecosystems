@@ -22,17 +22,7 @@ const isNonRelative = (url: string): boolean =>
   Str.startsWith("#")(url);
 
 const stripSuffix = (url: string): string =>
-  pipe(
-    Str.split(url, "#"),
-    Arr.head,
-    Option.getOrElse(() => ""),
-    (withoutHash) =>
-      pipe(
-        Str.split(withoutHash, "?"),
-        Arr.head,
-        Option.getOrElse(() => ""),
-      ),
-  );
+  pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);
 
 /** @hime5 mdlct.check-reachability.lower */
 const SKILLS_DIR = "skills";

@@ -2,11 +2,10 @@ import { baseName, parent } from "@r_masseater/path-kit";
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 import { extname } from "pathe";
 
+import { shebangTokens } from "#/text-position.ts";
+
 import { GRAMMAR } from "./comment-readers.ts";
 import type { Reader } from "./comment-readers.ts";
-
-/** @hime5 msch.reader-of.shebang */
-const SHEBANG = "#!";
 
 /** @hime5 msch.reader-of.readers-by-extension */
 const READERS_BY_EXTENSION: Readonly<Record<string, Reader>> = {
@@ -85,9 +84,6 @@ const SHEBANG_INTERPRETERS: Readonly<Record<string, Reader>> = {
   pwsh: GRAMMAR.powershell,
 };
 
-/** @hime5 msch.reader-of.whitespace */
-const WHITESPACE = /\s+/u;
-
 /** @hime5 msch.reader-of.project-xml-suffix */
 const PROJECT_XML_SUFFIX = ".proj";
 
@@ -129,24 +125,19 @@ const readerByPath = (name: string): Option.Option<Reader> => {
   );
 };
 
-const shebangReader = (source: string): Option.Option<Reader> => {
-  if (!Str.startsWith(SHEBANG)(source)) {
-    return Option.none();
-  }
-  const firstLine = Arr.headNonEmpty(Str.split("\n")(source));
-  const tokens = pipe(
-    Str.slice(SHEBANG.length)(firstLine),
-    Str.trim,
-    Str.split(WHITESPACE),
-    Arr.map(baseName),
+const shebangReader = (source: string): Option.Option<Reader> =>
+  pipe(
+    shebangTokens(source),
+    Option.flatMap((tokens) =>
+      pipe(
+        tokens,
+        Arr.map(baseName),
+        Arr.map((token) => Rec.get(SHEBANG_INTERPRETERS, token)),
+        Arr.getSomes,
+        Arr.head,
+      ),
+    ),
   );
-  return pipe(
-    tokens,
-    Arr.map((token) => Rec.get(SHEBANG_INTERPRETERS, token)),
-    Arr.getSomes,
-    Arr.head,
-  );
-};
 
 export const readerOf =
   (name: string) =>

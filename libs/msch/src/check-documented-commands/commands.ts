@@ -11,7 +11,7 @@ import {
 } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
-import { positionOf } from "#/text-position.ts";
+import { positionOf, startOffsetOf } from "#/text-position.ts";
 
 import { GivenTaskGraph, listedTasks } from "./task-graph.ts";
 import type { TaskGraph } from "./task-graph.ts";
@@ -75,9 +75,6 @@ const ROOT_FLAGS: ReadonlySet<string> = new Set(["-w", "--workspace-root"]);
 
 /** @hime5 msch.commands.one */
 const ONE = 1;
-
-/** @hime5 msch.commands.start */
-const START = 0;
 
 /** @hime5 msch.commands.scope */
 type Scope =
@@ -241,18 +238,6 @@ const isMissing =
   (graph: TaskGraph, file: string) =>
   ({ task, scope }: Invocation): boolean =>
     !pipe(packagesOf(graph, file)(scope), Arr.some(hasTask(graph, task)));
-
-const startOffsetOf = (node: Readonly<Record<string, unknown>>): number => {
-  const { position } = node;
-  if (!Predicate.isReadonlyObject(position)) {
-    return START;
-  }
-  const { start } = position;
-  if (!Predicate.isReadonlyObject(start) || typeof start["offset"] !== "number") {
-    return START;
-  }
-  return start["offset"];
-};
 
 const inlineCommandsIn = (
   node: unknown,

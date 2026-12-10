@@ -76,44 +76,52 @@ const replaceRange = (
     Option.map((encoded) => `${Str.slice(START, start)(text)}${encoded}${Str.slice(end)(text)}`),
   );
 
-/** @internal */
-export const packageNameIn = (text: string): Option.Option<string> =>
+const packageTableIn = (text: string): Option.Option<ReturnType<typeof tablesIn>[number]> =>
   pipe(
     tablesIn(text),
     Arr.findFirst(
       (table) =>
         table.resolvedKey.length === SINGLE_KEY && table.resolvedKey[START] === PACKAGE_SECTION,
     ),
+  );
+
+const replaceTableVersion = (
+  text: string,
+  table: Option.Option<ReturnType<typeof tablesIn>[number]>,
+  change: { readonly from: string; readonly to: string },
+): string =>
+  pipe(
+    table,
+    Option.flatMap((found) => fieldIn(found, VERSION_KEY)),
+    Option.filter(({ value }) => value === change.from),
+    Option.flatMap(({ range }) => replaceRange(text, range, change.to)),
+    Option.getOrElse(() => text),
+  );
+
+/** @internal */
+export const packageNameIn = (text: string): Option.Option<string> =>
+  pipe(
+    packageTableIn(text),
     Option.flatMap((table) => fieldIn(table, NAME_KEY)),
     Option.map(({ value }) => value),
   );
 
 /** @internal */
 export const replacePackageVersion = (text: string, from: string, to: string): string =>
-  pipe(
-    tablesIn(text),
-    Arr.findFirst(
-      (table) =>
-        table.resolvedKey.length === SINGLE_KEY && table.resolvedKey[START] === PACKAGE_SECTION,
-    ),
-    Option.flatMap((table) => fieldIn(table, VERSION_KEY)),
-    Option.filter(({ value }) => value === from),
-    Option.flatMap(({ range }) => replaceRange(text, range, to)),
-    Option.getOrElse(() => text),
-  );
+  replaceTableVersion(text, packageTableIn(text), { from, to });
 
 /** @internal */
 export const replaceLockedPackageVersion = (
   ...[text, crate, from, to]: readonly [text: string, crate: string, from: string, to: string]
 ): string =>
-  pipe(
-    tablesIn(text),
-    Arr.filter((table) => table.resolvedKey[START] === PACKAGE_SECTION),
-    Arr.findFirst((table) =>
-      Option.exists(fieldIn(table, NAME_KEY), ({ value }) => value === crate),
+  replaceTableVersion(
+    text,
+    pipe(
+      tablesIn(text),
+      Arr.filter((table) => table.resolvedKey[START] === PACKAGE_SECTION),
+      Arr.findFirst((table) =>
+        Option.exists(fieldIn(table, NAME_KEY), ({ value }) => value === crate),
+      ),
     ),
-    Option.flatMap((table) => fieldIn(table, VERSION_KEY)),
-    Option.filter(({ value }) => value === from),
-    Option.flatMap(({ range }) => replaceRange(text, range, to)),
-    Option.getOrElse(() => text),
+    { from, to },
   );

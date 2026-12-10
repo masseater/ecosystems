@@ -1,5 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import { indexFrom } from "#/text-position.ts";
+
 /** @hime5 msch.caller-context.contexts */
 const CALLER_CONTEXTS = ["inputs.", "matrix.", "needs.", "steps.", "strategy."] as const;
 
@@ -26,13 +28,6 @@ const isIdentChar = (char: string): boolean =>
   (char >= "A" && char <= "Z") ||
   (char >= "0" && char <= "9") ||
   char === "_";
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
-  );
 
 const hasContextInExpr = (expr: string, ctx: string): boolean => {
   let cursor = START;

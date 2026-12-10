@@ -19,7 +19,11 @@ const STEP = 1;
 /** @hime5 msch.release-please.third-offset */
 const THIRD_OFFSET = 2;
 
-const runsPublishSubcommand = (script: string, subcommand: string): boolean =>
+/** @internal */
+export const runsPublishMatching = (
+  script: string,
+  matches: (subcommand: string) => boolean,
+): boolean =>
   pipe(
     simpleCommands(script),
     Arr.some((words) =>
@@ -29,11 +33,14 @@ const runsPublishSubcommand = (script: string, subcommand: string): boolean =>
           (word, index) =>
             word === "msch" &&
             Option.exists(Arr.get(words, index + STEP), (next) => next === "publish") &&
-            Option.exists(Arr.get(words, index + THIRD_OFFSET), (third) => third === subcommand),
+            Option.exists(Arr.get(words, index + THIRD_OFFSET), matches),
         ),
       ),
     ),
   );
+
+const runsPublishSubcommand = (script: string, subcommand: string): boolean =>
+  runsPublishMatching(script, (third) => third === subcommand);
 
 /**
  * @hime5 msch.guard-release-please.rule

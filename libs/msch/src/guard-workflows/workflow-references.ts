@@ -2,6 +2,8 @@ import type { YamlNode } from "@r_masseater/fu4";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { extname } from "pathe";
 
+import { indexFrom } from "#/text-position.ts";
+
 import { childOf, descend, entriesOf, itemsOf, scalarsIn, stringOf } from "./yaml.ts";
 import type { Located } from "./yaml.ts";
 
@@ -41,15 +43,10 @@ const SCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts", ".sh"]);
 /** @hime5 msch.workflow-references.token-separator */
 const SEPARATOR_CHARS = new Set(Str.split("")(" \t\r\n;&|()<>\"'`="));
 
-const isScriptChar = (char: string): boolean =>
-  (char >= "a" && char <= "z") ||
-  (char >= "A" && char <= "Z") ||
-  (char >= "0" && char <= "9") ||
-  char === "_" ||
-  char === "." ||
-  char === "@" ||
-  char === "/" ||
-  char === "-";
+/** @hime5 msch.workflow-references.script-chars */
+const SCRIPT_CHARS = new Set(
+  Str.split("")("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.@/-"),
+);
 
 /** @hime5 msch.workflow-references.start */
 const START = 0;
@@ -66,7 +63,7 @@ const isScriptToken = (token: string): boolean => {
     return false;
   }
   const stem = Str.slice(START, token.length - ext.length)(token);
-  return Str.isNonEmpty(stem) && Arr.every(Arr.fromIterable(stem), isScriptChar);
+  return Str.isNonEmpty(stem) && Arr.every(Arr.fromIterable(stem), (ch) => SCRIPT_CHARS.has(ch));
 };
 
 const splitTokens = (text: string): readonly string[] => {
@@ -82,13 +79,6 @@ const splitTokens = (text: string): readonly string[] => {
   }
   return tokens;
 };
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
-  );
 
 const nextDelimited =
   (text: string, open: string, close: string): ((from: number) => Option.Option<DelimitedSpan>) =>

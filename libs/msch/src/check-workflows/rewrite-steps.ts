@@ -1,6 +1,8 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { isMap, isNode, isSeq } from "yaml";
 
+import { indexFrom } from "#/text-position.ts";
+
 import { SETUP_ACTION, VERIFY_ACTION, pinned } from "./shared-actions.ts";
 import { endOf, fieldOf, lineStart, scalarText, startOf, usesOf } from "./yaml-nodes.ts";
 import type { Edit } from "./yaml-nodes.ts";
@@ -103,13 +105,6 @@ const SCAN_START = 0;
 
 /** @hime5 msch.rewrite-steps.scan-step */
 const SCAN_STEP = 1;
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
-  );
 
 const isCommandAt = (run: string, cmd: string, at: number): boolean => {
   const beforeOk =

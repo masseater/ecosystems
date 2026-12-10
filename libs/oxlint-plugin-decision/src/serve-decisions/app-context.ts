@@ -97,18 +97,29 @@ const parseUrlAssignment = (line: string): Option.Option<string> =>
     Option.filter(Str.isNonEmpty),
   );
 
-const originUrlIn = (config: string): Option.Option<string> => {
-  let inOrigin = false;
-  let found: Option.Option<string> = Option.none();
-  for (const rawLine of Str.split(Str.replaceAll("\r\n", "\n")(config), "\n")) {
-    const line = Str.trim(rawLine);
-    if (Str.startsWith("[")(line)) {
-      inOrigin = line === ORIGIN_SECTION;
-    } else if (inOrigin && Option.isNone(found)) {
-      found = parseUrlAssignment(line);
-    }
+/** @hime5 oxlint-plugin-decision.app-context.origin-scan */
+interface OriginScan {
+  readonly inOrigin: boolean;
+  readonly found: Option.Option<string>;
+}
+
+const stepOriginLine = (state: OriginScan, rawLine: string): OriginScan => {
+  const line = Str.trim(rawLine);
+  if (Str.startsWith("[")(line)) {
+    return { inOrigin: line === ORIGIN_SECTION, found: state.found };
   }
-  return found;
+  if (!state.inOrigin || Option.isSome(state.found)) {
+    return state;
+  }
+  return { inOrigin: state.inOrigin, found: parseUrlAssignment(line) };
+};
+
+const originUrlIn = (config: string): Option.Option<string> => {
+  let state: OriginScan = { inOrigin: false, found: Option.none() };
+  for (const rawLine of Str.split(Str.replaceAll("\r\n", "\n")(config), "\n")) {
+    state = stepOriginLine(state, rawLine);
+  }
+  return state.found;
 };
 
 const linkedGitDir = Effect.fn("linkedGitDir")(function* linkedGitDir(dir: string, dotGit: string) {

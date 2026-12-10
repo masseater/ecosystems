@@ -16,6 +16,14 @@ const ANY_OWNER_KEY = "anyOwner";
 /** @hime5 msch.any-owner-config.single-concurrency */
 const SINGLE_CONCURRENCY = 1;
 
+const isAnyOwnerKey = (key: unknown): boolean =>
+  Predicate.isReadonlyObject(key) &&
+  ((key["type"] === "Identifier" && key["name"] === ANY_OWNER_KEY) ||
+    (key["type"] === "Literal" && key["value"] === ANY_OWNER_KEY));
+
+const isTrueLiteral = (value: unknown): boolean =>
+  Predicate.isReadonlyObject(value) && value["type"] === "Literal" && value["value"] === true;
+
 const hasAnyOwnerTrue = (node: unknown): boolean => {
   if (Arr.isArray(node)) {
     return pipe(node, Arr.some(hasAnyOwnerTrue));
@@ -23,15 +31,7 @@ const hasAnyOwnerTrue = (node: unknown): boolean => {
   if (!Predicate.isReadonlyObject(node)) {
     return false;
   }
-  if (
-    node["type"] === "Property" &&
-    Predicate.isReadonlyObject(node["key"]) &&
-    ((node["key"]["type"] === "Identifier" && node["key"]["name"] === ANY_OWNER_KEY) ||
-      (node["key"]["type"] === "Literal" && node["key"]["value"] === ANY_OWNER_KEY)) &&
-    Predicate.isReadonlyObject(node["value"]) &&
-    node["value"]["type"] === "Literal" &&
-    node["value"]["value"] === true
-  ) {
+  if (node["type"] === "Property" && isAnyOwnerKey(node["key"]) && isTrueLiteral(node["value"])) {
     return true;
   }
   return pipe(Rec.values(node), Arr.some(hasAnyOwnerTrue));

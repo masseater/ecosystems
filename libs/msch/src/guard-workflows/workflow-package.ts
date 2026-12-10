@@ -5,6 +5,7 @@ import { segments } from "@r_masseater/path-kit";
 import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
 import { extname } from "pathe";
 
+import { charAtOrEmpty, indexFrom } from "#/text-position.ts";
 import { namedWorkspaces, patternOf } from "#/workspace/index.ts";
 import type { NamedWorkspace } from "#/workspace/index.ts";
 
@@ -84,16 +85,6 @@ const actionNameOf = (filename: string): Option.Option<string> => {
 
 const isWhitespace = (char: string): boolean =>
   char === " " || char === "\t" || char === "\r" || char === "\n";
-
-const charAtOrEmpty = (text: string, index: number): string =>
-  Option.getOrElse(Str.charAt(index)(text), () => "");
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
-  );
 
 const earliestFlag = (text: string, cursor: number): Option.Option<FlagMatch> => {
   const candidates = pipe(

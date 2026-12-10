@@ -5,7 +5,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 
 import type { Listed } from "#/scanned-files.ts";
 import { scanText } from "#/scanned-files.ts";
-import { problemAtIndex } from "#/text-position.ts";
+import { problemAtIndex, startOffsetOf } from "#/text-position.ts";
 
 /** @hime5 msch.directives.rule */
 const RULE: RuleName = "markdown-directive";
@@ -99,18 +99,6 @@ const commentOffsetsIn = (htmlValue: string, baseOffset: number): readonly numbe
     cursor = comment.value.next;
   }
   return found;
-};
-
-const startOffsetOf = (node: Readonly<Record<string, unknown>>): number => {
-  const { position } = node;
-  if (!Predicate.isReadonlyObject(position)) {
-    return START;
-  }
-  const { start } = position;
-  if (!Predicate.isReadonlyObject(start) || typeof start["offset"] !== "number") {
-    return START;
-  }
-  return start["offset"];
 };
 
 const collectDirectiveOffsets = (node: unknown): readonly number[] => {

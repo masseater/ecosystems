@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Predicate, Schema, pipe } from "effect";
+import { Option, Predicate, Schema, pipe } from "effect";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
 import { frontmatter } from "micromark-extension-frontmatter";
@@ -18,23 +18,19 @@ const decodeFrontmatter = Schema.decodeUnknownOption(SkillFrontmatter);
 const parseYaml = Option.liftThrowable((yaml: string): unknown => parse(yaml));
 
 const frontmatterYamlOf = (markdown: string): Option.Option<string> => {
-  const tree = fromMarkdown(markdown, {
+  const [first] = fromMarkdown(markdown, {
     extensions: [frontmatter([FRONTMATTER_KIND])],
     mdastExtensions: [frontmatterFromMarkdown([FRONTMATTER_KIND])],
-  });
-  return pipe(
-    Arr.head(tree.children),
-    Option.flatMap((node) => {
-      if (
-        node.type !== FRONTMATTER_KIND ||
-        Predicate.isUndefined(node.position) ||
-        node.position.start.offset !== START
-      ) {
-        return Option.none();
-      }
-      return Option.some(node.value);
-    }),
-  );
+  }).children;
+  if (
+    Predicate.isUndefined(first) ||
+    first.type !== FRONTMATTER_KIND ||
+    Predicate.isUndefined(first.position) ||
+    first.position.start.offset !== START
+  ) {
+    return Option.none();
+  }
+  return Option.some(first.value);
 };
 
 /** @internal */

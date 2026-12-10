@@ -6,6 +6,7 @@ import type { WireRequest } from "#/decision/index.ts";
 
 import { appContext } from "./app-context.ts";
 import { sendSystemOne } from "./system-one.ts";
+import { stripTrailingSlashes } from "./typesafe.ts";
 
 /** @hime5 oxlint-plugin-decision.workers-ai.default-gateway */
 const DEFAULT_GATEWAY = "default";
@@ -15,20 +16,6 @@ const DEFAULT_API_URL = "https://api.cloudflare.com/client/v4";
 
 /** @hime5 oxlint-plugin-decision.workers-ai.run-path */
 const RUN_PATH = "/ai/run";
-
-/** @hime5 oxlint-plugin-decision.workers-ai.trailing-slashes */
-const ZERO = 0;
-
-/** @hime5 oxlint-plugin-decision.workers-ai.step */
-const ONE = 1;
-
-const stripTrailingSlashes = (url: string): string => {
-  let end = url.length;
-  while (end > ZERO && url[end - ONE] === "/") {
-    end -= ONE;
-  }
-  return Str.slice(ZERO, end)(url);
-};
 
 /** @hime5 oxlint-plugin-decision.workers-ai.model-name */
 const SEPARATOR = "/";

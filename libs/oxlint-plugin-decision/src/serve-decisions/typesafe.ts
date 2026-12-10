@@ -16,7 +16,8 @@ const ZERO = 0;
 /** @hime5 oxlint-plugin-decision.typesafe.step */
 const ONE = 1;
 
-const stripTrailingSlashes = (url: string): string => {
+/** @internal */
+export const stripTrailingSlashes = (url: string): string => {
   let end = url.length;
   while (end > ZERO && url[end - ONE] === "/") {
     end -= ONE;

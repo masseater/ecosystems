@@ -19,15 +19,17 @@ const extractFrontmatter = (text: string): Option.Option<string> => {
   });
   return pipe(
     Arr.head(tree.children),
+    Option.filter(
+      (node) =>
+        node.type === FRONTMATTER_KIND &&
+        !Predicate.isUndefined(node.position) &&
+        node.position.start.offset === START,
+    ),
     Option.flatMap((node) => {
-      if (
-        node.type !== FRONTMATTER_KIND ||
-        Predicate.isUndefined(node.position) ||
-        node.position.start.offset !== START
-      ) {
-        return Option.none();
+      if ("value" in node && typeof node.value === "string") {
+        return Option.some(node.value);
       }
-      return Option.some(node.value);
+      return Option.none();
     }),
   );
 };

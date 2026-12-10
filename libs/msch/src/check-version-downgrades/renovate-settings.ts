@@ -231,6 +231,19 @@ const offsetOf = (start: unknown): number => {
   return START;
 };
 
+const isAutomergeFalse = (name: Option.Option<string>, value: unknown): boolean =>
+  Option.exists(name, (prop) => prop === "platformAutomerge") &&
+  Predicate.isReadonlyObject(value) &&
+  value["type"] === "Literal" &&
+  value["value"] === false;
+
+const isAllowedVersionsCap = (name: Option.Option<string>, value: unknown): boolean =>
+  Option.exists(name, (prop) => prop === "allowedVersions") &&
+  Predicate.isReadonlyObject(value) &&
+  value["type"] === "Literal" &&
+  typeof value["value"] === "string" &&
+  Str.includes("<")(value["value"]);
+
 const propertyOffsetsIn = Effect.fn("propertyOffsetsIn")(function* propertyOffsetsIn(
   file: string,
   source: string,
@@ -243,21 +256,10 @@ const propertyOffsetsIn = Effect.fn("propertyOffsetsIn")(function* propertyOffse
       const { key, value, start } = node;
       const name = pipe(decodeAstKey(key), Option.map(keyName));
       const offset = offsetOf(start);
-      if (
-        Option.exists(name, (prop) => prop === "platformAutomerge") &&
-        Predicate.isReadonlyObject(value) &&
-        value["type"] === "Literal" &&
-        value["value"] === false
-      ) {
+      if (isAutomergeFalse(name, value)) {
         automergeOffsets.push(offset);
       }
-      if (
-        Option.exists(name, (prop) => prop === "allowedVersions") &&
-        Predicate.isReadonlyObject(value) &&
-        value["type"] === "Literal" &&
-        typeof value["value"] === "string" &&
-        Str.includes("<")(value["value"])
-      ) {
+      if (isAllowedVersionsCap(name, value)) {
         capOffsets.push(offset);
       }
     }

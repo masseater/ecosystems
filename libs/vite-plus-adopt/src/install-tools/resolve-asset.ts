@@ -195,6 +195,48 @@ const parseUrl = Option.liftThrowable((raw: string): URL => new URL(raw));
 const isNonEmptyPart = (part: string | undefined): part is string =>
   Predicate.isNotUndefined(part) && Str.isNonEmpty(part);
 
+const isReleaseRoute = (route: {
+  readonly length: number;
+  readonly leading: string | undefined;
+  readonly releases: string | undefined;
+  readonly download: string | undefined;
+}): boolean =>
+  route.length === RELEASE_SEGMENT_COUNT &&
+  route.leading === "" &&
+  route.releases === "releases" &&
+  route.download === "download";
+
+const decodeReleaseParts = (parts: {
+  readonly owner: string | undefined;
+  readonly name: string | undefined;
+  readonly tag: string | undefined;
+  readonly file: string | undefined;
+}): Option.Option<ReleaseUrl> => {
+  if (
+    !isNonEmptyPart(parts.owner) ||
+    !isNonEmptyPart(parts.name) ||
+    !isNonEmptyPart(parts.tag) ||
+    !Str.startsWith(TAG_PREFIX)(parts.tag) ||
+    !isNonEmptyPart(parts.file)
+  ) {
+    return Option.none();
+  }
+  const version = Str.slice(TAG_PREFIX.length)(parts.tag);
+  return Option.liftPredicate(
+    { repo: `${parts.owner}/${parts.name}`, version, file: parts.file },
+    ({ version: value }) => Str.isNonEmpty(value),
+  );
+};
+
+const parseReleasePath = (pathname: string): Option.Option<ReleaseUrl> => {
+  const parts = Str.split(SEPARATOR)(pathname);
+  const [leading, owner, name, releases, download, tag, file] = parts;
+  if (!isReleaseRoute({ length: parts.length, leading, releases, download })) {
+    return Option.none();
+  }
+  return decodeReleaseParts({ owner, name, tag, file });
+};
+
 const releaseUrlOf = (url: string): Option.Option<ReleaseUrl> =>
   pipe(
     parseUrl(url),
@@ -208,28 +250,7 @@ const releaseUrlOf = (url: string): Option.Option<ReleaseUrl> =>
         parsed.search === "" &&
         parsed.hash === "",
     ),
-    Option.flatMap((parsed) => {
-      const parts = Str.split(SEPARATOR)(parsed.pathname);
-      const [leading, owner, name, releases, download, tag, file] = parts;
-      if (
-        parts.length !== RELEASE_SEGMENT_COUNT ||
-        leading !== "" ||
-        !isNonEmptyPart(owner) ||
-        !isNonEmptyPart(name) ||
-        releases !== "releases" ||
-        download !== "download" ||
-        !isNonEmptyPart(tag) ||
-        !Str.startsWith(TAG_PREFIX)(tag) ||
-        !isNonEmptyPart(file)
-      ) {
-        return Option.none();
-      }
-      const version = Str.slice(TAG_PREFIX.length)(tag);
-      return Option.liftPredicate(
-        { repo: `${owner}/${name}`, version, file },
-        ({ version: value }) => Str.isNonEmpty(value),
-      );
-    }),
+    Option.flatMap((parsed) => parseReleasePath(parsed.pathname)),
   );
 
 const followed =

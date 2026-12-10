@@ -4,8 +4,7 @@ import { NOOP, keysOf, runOf, workflowRule } from "@r_masseater/fu4/rules";
 import type { Visitor } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { simpleCommands } from "#/check-vite-plus/index.ts";
-
+import { runsPublishMatching } from "./release-please.ts";
 import { childOf, keyNodeOf, rootOf } from "./yaml.ts";
 
 /** @hime5 msch.publish-trigger.publish */
@@ -38,29 +37,8 @@ const isPublishWorkflow = (uses: string): boolean => {
   );
 };
 
-/** @hime5 msch.publish-trigger.step */
-const STEP = 1;
-
-/** @hime5 msch.publish-trigger.third-offset */
-const THIRD_OFFSET = 2;
-
 const runsPublishCommand = (script: string): boolean =>
-  pipe(
-    simpleCommands(script),
-    Arr.some((words) =>
-      pipe(
-        words,
-        Arr.some(
-          (word, index) =>
-            word === "msch" &&
-            Option.exists(Arr.get(words, index + STEP), (next) => next === "publish") &&
-            Option.exists(Arr.get(words, index + THIRD_OFFSET), (third) =>
-              PUBLISH_SUBCOMMANDS.has(third),
-            ),
-        ),
-      ),
-    ),
-  );
+  runsPublishMatching(script, (third) => PUBLISH_SUBCOMMANDS.has(third));
 
 const triggersOf = (node: YamlNode): readonly string[] => {
   if (node.kind === YAML_KIND.scalar) {

@@ -1,6 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { SELF_REPOSITORY } from "#/config/index.ts";
+import { indexFrom } from "#/text-position.ts";
 
 /** @hime5 msch.shared-actions.ref */
 export const ACTIONS_REF = "9bfc082c4d5eaf6aa39f2c0e4db0c3ec43aec690";
@@ -110,13 +111,6 @@ interface PrefixMatch {
   readonly start: number;
   readonly afterPrefix: number;
 }
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
-  );
 
 const earliestPrefix = (source: string, cursor: number): Option.Option<PrefixMatch> => {
   const candidates = pipe(

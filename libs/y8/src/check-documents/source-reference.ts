@@ -220,38 +220,49 @@ const pathOf = (rest: readonly string[]): string => {
   return NO_PATH;
 };
 
+const isValidBranchHeader = (
+  owner: string | undefined,
+  repo: string | undefined,
+  kind: string | undefined,
+): owner is string =>
+  Predicate.isString(owner) &&
+  Predicate.isString(repo) &&
+  Predicate.isString(kind) &&
+  OWNER_PATTERN.test(owner) &&
+  REPO_PATTERN.test(repo) &&
+  BRANCH_KINDS.has(kind);
+
+const isValidBranchRef = (ref: string | undefined): ref is string =>
+  Predicate.isString(ref) && Str.isNonEmpty(ref) && !COMMIT.test(ref);
+
+const branchReferenceOf = (url: URL): Option.Option<Reference> => {
+  if (url.protocol !== "https:" || url.hostname !== GITHUB_HOST) {
+    return Option.none();
+  }
+  const rawParts = Str.split(url.pathname, SEPARATOR);
+  const [, owner, repo, kind, ref, ...rest] = rawParts;
+  if (
+    rawParts.length <= MIN_BRANCH_SEGMENTS ||
+    !isValidBranchHeader(owner, repo, kind) ||
+    !Predicate.isString(repo) ||
+    !isValidBranchRef(ref)
+  ) {
+    return Option.none();
+  }
+  return Option.some({
+    kind: "github",
+    owner,
+    repo,
+    path: pathOf(rest),
+    symbol: Option.none(),
+    ref: Option.some(ref),
+  });
+};
+
 export const branchLinkReference = (destination: string): Option.Option<Reference> =>
   pipe(
     Option.liftThrowable((raw: string) => new URL(raw))(destination),
-    Option.flatMap((url): Option.Option<Reference> => {
-      if (url.protocol !== "https:" || url.hostname !== GITHUB_HOST) {
-        return Option.none();
-      }
-      const rawParts = Str.split(url.pathname, SEPARATOR);
-      const [, owner, repo, kind, ref, ...rest] = rawParts;
-      if (
-        rawParts.length <= MIN_BRANCH_SEGMENTS ||
-        Predicate.isUndefined(owner) ||
-        Predicate.isUndefined(repo) ||
-        Predicate.isUndefined(kind) ||
-        Predicate.isUndefined(ref) ||
-        !OWNER_PATTERN.test(owner) ||
-        !REPO_PATTERN.test(repo) ||
-        !BRANCH_KINDS.has(kind) ||
-        Str.isEmpty(ref) ||
-        COMMIT.test(ref)
-      ) {
-        return Option.none();
-      }
-      return Option.some({
-        kind: "github",
-        owner,
-        repo,
-        path: pathOf(rest),
-        symbol: Option.none(),
-        ref: Option.some(ref),
-      });
-    }),
+    Option.flatMap(branchReferenceOf),
   );
 
 export const referenceOf = (destination: string): Option.Option<Reference> =>

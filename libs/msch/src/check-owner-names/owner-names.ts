@@ -9,7 +9,7 @@ import { scopeOfName } from "#/registries.ts";
 import { repositoryOrigin } from "#/repository-origin.ts";
 import { scanText } from "#/scanned-files.ts";
 import type { Listed } from "#/scanned-files.ts";
-import { positionOf } from "#/text-position.ts";
+import { extname, positionOf } from "#/text-position.ts";
 
 import { CONFIG_FILE, anyOwnerDirectories } from "./any-owner-config.ts";
 
@@ -52,14 +52,6 @@ const DECLARED = [
   DEPENDENCY_SECTION.devDependencies,
   DEPENDENCY_SECTION.peerDependencies,
 ] as const;
-
-const extensionOf = (base: string): string =>
-  pipe(
-    Str.lastIndexOf(".")(base),
-    Option.filter((index) => index > START),
-    Option.map((index) => Str.slice(index)(base)),
-    Option.getOrElse(() => ""),
-  );
 
 const escaped = (text: string): string => Str.replaceAll(REGEX_SPECIAL, String.raw`\$&`)(text);
 
@@ -165,7 +157,7 @@ const workspaceProblems = Effect.fn("workspaceProblems")(function* workspaceProb
     Arr.filter(
       (name) =>
         Str.startsWith(prefix)(name) &&
-        TEXT_EXTENSIONS.has(extensionOf(files.basename(name))) &&
+        TEXT_EXTENSIONS.has(extname(files.basename(name))) &&
         files.basename(name) !== PACKAGE_JSON_FILE &&
         files.basename(name) !== CONFIG_FILE,
     ),

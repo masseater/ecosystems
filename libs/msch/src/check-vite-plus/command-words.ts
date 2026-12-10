@@ -1,5 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import { charAtOrEmpty, indexFrom } from "#/text-position.ts";
+
 /** @hime5 msch.command-words.quote */
 const QUOTE = '""';
 
@@ -54,16 +56,6 @@ const isAssignment = (word: string): boolean =>
         return isIdentStart(first) && pipe(rest, Arr.every(isIdentChar));
       },
     }),
-  );
-
-const charAtOrEmpty = (text: string, index: number): string =>
-  Option.getOrElse(Str.charAt(index)(text), () => "");
-
-const indexFrom = (text: string, needle: string, from: number): Option.Option<number> =>
-  pipe(
-    Str.slice(from)(text),
-    Str.indexOf(needle),
-    Option.map((offset) => from + offset),
   );
 
 const escapeStep = (text: string, end: number): number => {
