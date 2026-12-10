@@ -13,12 +13,11 @@ export {
 } from "./published.ts";
 export type { PackEntrySource, PackedWorkspace, PublishedWorkspace } from "./published.ts";
 export {
+  entryOffsetIn,
   fieldsOf,
-  manifestPattern,
+  manifestOffsetIn,
   manifestSpecifiers,
   namedCatalogsOf,
-  offsetIn,
-  quoted,
   specifiedIn,
 } from "./specifiers.ts";
 export type { Fields, Specified } from "./specifiers.ts";

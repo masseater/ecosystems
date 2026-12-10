@@ -51,13 +51,20 @@ const TYPE_ORDER: readonly string[] = [
 const OTHER = "other";
 
 /** @hime5 intent-book.book.markdown-suffix */
-const MARKDOWN_SUFFIX = /\.md$/u;
+const MARKDOWN_SUFFIX = ".md";
 
 /** @hime5 intent-book.book.require-separator */
 const REQUIRE_SEPARATOR = "#";
 
 /** @hime5 intent-book.book.no-depth */
 const NO_DEPTH = 0;
+
+const stripMarkdownSuffix = (file: string): string => {
+  if (Str.endsWith(MARKDOWN_SUFFIX)(file)) {
+    return Str.slice(NO_DEPTH, file.length - MARKDOWN_SUFFIX.length)(file);
+  }
+  return file;
+};
 
 /** @hime5 intent-book.book.one-level */
 const ONE_LEVEL = 1;
@@ -154,7 +161,7 @@ const pageRoute = (page: Page): string => {
       return `${page.name}.md`;
     }
     case "reference": {
-      return `${page.name}/${Str.replace(MARKDOWN_SUFFIX, "")(page.file)}/`;
+      return `${page.name}/${stripMarkdownSuffix(page.file)}/`;
     }
     default: {
       return page satisfies never;

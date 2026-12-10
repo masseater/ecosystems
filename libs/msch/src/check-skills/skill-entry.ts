@@ -1,7 +1,17 @@
 import { resolvedViteConfig as resolvedConfig } from "@r_masseater/node-repo/vite-config";
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
-import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Option,
+  Predicate,
+  Record as Rec,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+import { parse } from "rolldown/utils";
 
 import { repositoryOrigin } from "#/repository-origin.ts";
 import { positionOf } from "#/text-position.ts";
@@ -24,8 +34,8 @@ const START = 0;
 /** @hime5 msch.skill-entry.local-prefix */
 const LOCAL_PREFIX = "./";
 
-/** @hime5 msch.skill-entry.regex-special */
-const REGEX_SPECIAL = /[.*+?^${}()|[\]\\/]/gu;
+/** @hime5 msch.skill-entry.commit-key */
+const COMMIT_KEY = "commit";
 
 /** @hime5 msch.skill-entry.source */
 const Source = Schema.Struct({
@@ -105,17 +115,66 @@ const entryProblems = (owner: string, { file, text, sources }: Declared): readon
   );
 };
 
-const literalPattern = (repository: string, commit: string): RegExp =>
-  new RegExp(
-    `"${Str.replaceAll(REGEX_SPECIAL, String.raw`\$&`)(repository)}": \\{\\s*commit: "${commit}"`,
-    "u",
-  );
+const propertyKeyName = (node: unknown): Option.Option<string> => {
+  if (!Predicate.isReadonlyObject(node)) {
+    return Option.none();
+  }
+  if (node["type"] === "Identifier" && Predicate.isString(node["name"])) {
+    return Option.some(node["name"]);
+  }
+  if (node["type"] === "Literal" && Predicate.isString(node["value"])) {
+    return Option.some(node["value"]);
+  }
+  return Option.none();
+};
 
-const visibleProblems = ({ file, text, sources }: Declared): readonly Problem[] =>
-  pipe(
+const hasVisibleEntry = (node: unknown, repository: string, commit: string): boolean => {
+  if (Arr.isArray(node)) {
+    return pipe(
+      node,
+      Arr.some((item) => hasVisibleEntry(item, repository, commit)),
+    );
+  }
+  if (!Predicate.isReadonlyObject(node)) {
+    return false;
+  }
+  if (
+    node["type"] === "Property" &&
+    Option.contains(propertyKeyName(node["key"]), repository) &&
+    Predicate.isReadonlyObject(node["value"]) &&
+    node["value"]["type"] === "ObjectExpression" &&
+    Arr.isArray(node["value"]["properties"])
+  ) {
+    const first = node["value"]["properties"][START];
+    if (
+      Predicate.isReadonlyObject(first) &&
+      first["type"] === "Property" &&
+      Option.contains(propertyKeyName(first["key"]), COMMIT_KEY) &&
+      Predicate.isReadonlyObject(first["value"]) &&
+      first["value"]["type"] === "Literal" &&
+      first["value"]["value"] === commit
+    ) {
+      return true;
+    }
+  }
+  return pipe(
+    Rec.values(node),
+    Arr.some((value) => hasVisibleEntry(value, repository, commit)),
+  );
+};
+
+const visibleProblems = Effect.fn("visibleProblems")(function* visibleProblems({
+  file,
+  text,
+  sources,
+}: Declared) {
+  const parsed = yield* Effect.promise(() => parse(file, text, { lang: "ts" }));
+  return pipe(
     Rec.toEntries(sources),
     Arr.filter(([repository]) => !Str.startsWith(LOCAL_PREFIX)(repository)),
-    Arr.filter(([repository, { commit }]) => !literalPattern(repository, commit ?? "").test(text)),
+    Arr.filter(
+      ([repository, { commit }]) => !hasVisibleEntry(parsed.program, repository, commit ?? ""),
+    ),
     Arr.map(([repository]) =>
       problemAt(
         VISIBLE_RULE,
@@ -127,6 +186,7 @@ const visibleProblems = ({ file, text, sources }: Declared): readonly Problem[] 
       ),
     ),
   );
+});
 
 /** @internal */
 export const checkSkillEntry = Effect.fn("checkSkillEntry")(function* checkSkillEntry(
@@ -142,5 +202,6 @@ export const checkSkillEntry = Effect.fn("checkSkillEntry")(function* checkSkill
     Option.map(({ owner }) => entryProblems(owner, declared.value)),
     Option.getOrElse((): readonly Problem[] => []),
   );
-  return [...entries, ...visibleProblems(declared.value)];
+  const visible = yield* visibleProblems(declared.value);
+  return [...entries, ...visible];
 });

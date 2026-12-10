@@ -21,7 +21,7 @@ import type { Used } from "./usage.ts";
 const RULE: RuleName = "top-level-effect";
 
 /** @hime5 msch.top-level-effects.code-file */
-const CODE = /\.[cm]?[jt]sx?$/u;
+const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]);
 
 /** @hime5 msch.top-level-effects.read-concurrency */
 const READ_CONCURRENCY = 16;
@@ -33,6 +33,17 @@ const IMPORT_MESSAGE =
 /** @hime5 msch.top-level-effects.statement-message */
 const STATEMENT_MESSAGE =
   "runs a statement at the top level for its effect, but sideEffects in package.json does not list this file, so a bundler drops the module when nothing it exports is used. Move the statement into a function that the caller runs, or list the entry that exists for its effect in sideEffects.";
+
+/** @hime5 msch.top-level-effects.start */
+const START = 0;
+
+const extensionOf = (base: string): string =>
+  pipe(
+    Str.lastIndexOf(".")(base),
+    Option.filter((index) => index > START),
+    Option.map((index) => Str.slice(index)(base)),
+    Option.getOrElse(() => ""),
+  );
 
 const isEffect = (statement: Node): boolean => {
   if (isExpressionStatement(statement)) {
@@ -79,7 +90,7 @@ export const topLevelEffects = Effect.fn("topLevelEffects")(function* topLevelEf
   );
   const sources = pipe(
     modules,
-    Arr.filter((file) => owned.has(file) && CODE.test(file)),
+    Arr.filter((file) => owned.has(file) && CODE_EXTENSIONS.has(extensionOf(files.basename(file)))),
   );
   const found = yield* Effect.forEach(
     sources,
@@ -100,9 +111,6 @@ export const topLevelEffects = Effect.fn("topLevelEffects")(function* topLevelEf
 
 /** @hime5 msch.top-level-effects.bundled-rule */
 const BUNDLED_RULE: RuleName = "bundled-side-effects";
-
-/** @hime5 msch.top-level-effects.start */
-const START = 0;
 
 /** @hime5 msch.top-level-effects.name-key */
 const NAME_KEY = '"name"';

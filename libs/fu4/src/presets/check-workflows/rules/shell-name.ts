@@ -30,18 +30,28 @@ const ON: Readonly<Record<Platform, string>> = {
   windows: " on Windows",
 };
 
-/** @hime5 fu4.shell-name.windows-label */
-const WINDOWS = /^windows(?:-|$)/u;
+/** @hime5 fu4.shell-name.unix-exact-labels */
+const UNIX_EXACT = new Set(["macos", "linux"]);
 
-/** @hime5 fu4.shell-name.unix-label */
-const UNIX = /^(?:macos-|ubuntu-|macos$|linux$)/u;
+/** @hime5 fu4.shell-name.unix-prefixes */
+const UNIX_PREFIXES: readonly string[] = ["macos-", "ubuntu-"];
+
+const isWindows = (lower: string): boolean =>
+  lower === "windows" || Str.startsWith("windows-")(lower);
+
+const isUnix = (lower: string): boolean =>
+  UNIX_EXACT.has(lower) ||
+  pipe(
+    UNIX_PREFIXES,
+    Arr.some((prefix) => Str.startsWith(prefix)(lower)),
+  );
 
 const kindOf = (label: Text): Option.Option<Platform> => {
   const lower = Str.toLowerCase(label.value);
-  if (WINDOWS.test(lower)) {
+  if (isWindows(lower)) {
     return Option.some("windows");
   }
-  if (UNIX.test(lower)) {
+  if (isUnix(lower)) {
     return Option.some("unix");
   }
   return Option.none();

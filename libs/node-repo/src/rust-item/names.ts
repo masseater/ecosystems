@@ -61,7 +61,7 @@ const SCREAMING = /^[A-Z][A-Z0-9_]*$/u;
 const INNER_UPPER = /(?<!^)(?<upper>[A-Z])/gu;
 
 /** @hime5 node-repo.names.raw-prefix */
-const RAW_PREFIX = /^r#/u;
+const RAW_PREFIX = "r#";
 
 /** @hime5 node-repo.names.trailing-underscores */
 const TRAILING_UNDERSCORES = /_+$/u;
@@ -98,7 +98,10 @@ export const screamingSnakeCase = (value: string): string =>
   });
 
 export const plainIdentifier = (identifier: string): string =>
-  pipe(identifier, String.replace(RAW_PREFIX, ""));
+  Boolean.match(String.startsWith(RAW_PREFIX)(identifier), {
+    onTrue: () => String.slice(RAW_PREFIX.length)(identifier),
+    onFalse: () => identifier,
+  });
 
 /** @hime5 node-repo.names.unrawable */
 const UNRAWABLE = new Set(["self", "super", "crate", "Self"]);

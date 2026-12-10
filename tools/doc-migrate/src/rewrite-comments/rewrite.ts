@@ -6,8 +6,14 @@ import { Array as Arr, Console, Effect, Option, Order, String as Str, pipe } fro
 
 import { LINE_BREAK, rewrittenDoc } from "./tag-doc.ts";
 
-/** @hime5 doc-migrate.script-file */
-const SCRIPT_FILE = /\.(?:[cm]?ts|tsx|[cm]?js)$/u;
+const isScriptFile = (file: string): boolean =>
+  Str.endsWith(".ts")(file) ||
+  Str.endsWith(".mts")(file) ||
+  Str.endsWith(".cts")(file) ||
+  Str.endsWith(".tsx")(file) ||
+  Str.endsWith(".js")(file) ||
+  Str.endsWith(".mjs")(file) ||
+  Str.endsWith(".cjs")(file);
 
 /** @hime5 doc-migrate.left-alone */
 const LEFT_ALONE = /(?:^|\/)(?:upstream|fixtures|generated|node_modules)\//u;
@@ -125,7 +131,7 @@ export const rewriteComments = Effect.fn("rewriteComments")(function* rewriteCom
   const listed = yield* files.listedFiles(root);
   const scripts = pipe(
     listed,
-    Arr.filter((file) => SCRIPT_FILE.test(file) && !LEFT_ALONE.test(file)),
+    Arr.filter((file) => isScriptFile(file) && !LEFT_ALONE.test(file)),
   );
   const changed = yield* Effect.forEach(
     scripts,

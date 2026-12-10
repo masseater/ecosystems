@@ -1,16 +1,14 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
-import { groupOf } from "@r_masseater/node-repo/text";
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 import semver from "semver";
 
 import {
-  manifestSpecifiers,
+  entryOffsetIn,
   fieldsOf,
-  manifestPattern,
-  offsetIn,
-  quoted,
+  manifestOffsetIn,
+  manifestSpecifiers,
   specifiedIn,
 } from "#/package/index.ts";
 import type { Fields, Specified } from "#/package/index.ts";
@@ -25,14 +23,17 @@ const RULE: RuleName = "version-range";
 /** @hime5 msch.exact-versions.workspace-file */
 const WORKSPACE_FILE = "pnpm-workspace.yaml";
 
-/** @hime5 msch.exact-versions.alias */
-const ALIAS = /^npm:(?:@[^/@]+\/)?[^@]+@(?<version>.+)$/u;
-
-/** @hime5 msch.exact-versions.protocol */
-const PROTOCOL = /^[a-z+]+:/u;
+/** @hime5 msch.exact-versions.npm-prefix */
+const NPM_PREFIX = "npm:";
 
 /** @hime5 msch.exact-versions.path-like */
 const PATH_LIKE = "/";
+
+/** @hime5 msch.exact-versions.start */
+const START = 0;
+
+/** @hime5 msch.exact-versions.one */
+const ONE = 1;
 
 /** @hime5 msch.exact-versions.excluded */
 const EXCLUDED: readonly string[] = [
@@ -44,36 +45,64 @@ const EXCLUDED: readonly string[] = [
 const MESSAGE =
   "is a range. The lockfile decides the version anyway, so a range only lets the next install move it without a diff. Write the exact version the lockfile resolves; `msch publish` widens `dependencies` and `peerDependencies` to `^` in the published package.";
 
-const versionOf = (specifier: string): string =>
-  Option.getOrElse(groupOf("version")(ALIAS.exec(specifier)), () => specifier);
+/** @hime5 msch.exact-versions.scheme-characters */
+const SCHEME_CHARACTERS = new Set(Str.split("")("abcdefghijklmnopqrstuvwxyz+"));
+
+const versionOf = (specifier: string): string => {
+  if (!Str.startsWith(NPM_PREFIX)(specifier)) {
+    return specifier;
+  }
+  const rest = Str.slice(NPM_PREFIX.length)(specifier);
+  const separator = Str.lastIndexOf("@")(rest);
+  if (Option.isNone(separator) || separator.value === START) {
+    return specifier;
+  }
+  const version = Str.slice(separator.value + ONE)(rest);
+  if (Str.isNonEmpty(version)) {
+    return version;
+  }
+  return specifier;
+};
+
+const hasProtocol = (specifier: string): boolean => {
+  if (URL.canParse(specifier)) {
+    return true;
+  }
+  const colon = Str.indexOf(":")(specifier);
+  if (Option.isNone(colon) || colon.value === START) {
+    return false;
+  }
+  const scheme = Str.slice(START, colon.value)(specifier);
+  return pipe(
+    Str.split("")(scheme),
+    Arr.every((character) => SCHEME_CHARACTERS.has(character)),
+  );
+};
 
 /** @internal */
 export const isRange = (specifier: string): boolean => {
   const version = versionOf(specifier);
   return (
-    !PROTOCOL.test(version) && !Str.includes(PATH_LIKE)(version) && semver.valid(version) === null
+    !hasProtocol(version) && !Str.includes(PATH_LIKE)(version) && semver.valid(version) === null
   );
 };
 
 const problemsFor =
-  (file: string, source: string, pattern: (found: Specified) => RegExp) =>
+  (file: string, source: string, offsetOf: (found: Specified) => number) =>
   (found: readonly Specified[]): readonly Problem[] =>
     pipe(
       found,
       Arr.filter(({ specifier }) => isRange(specifier)),
       Arr.map((range): Problem => ({
         file,
-        ...positionOf(source)(offsetIn(source)(pattern(range))),
+        ...positionOf(source)(offsetOf(range)),
         rule: RULE,
         message: `\`${range.name}\` \`${range.specifier}\` ${MESSAGE}`,
       })),
     );
 
-const catalogPattern = ({ name }: Specified): RegExp =>
-  new RegExp(`^\\s+["']?${quoted(name)}["']?:`, "mu");
-
 const manifestProblems = (entry: Listed, source: string): readonly Problem[] =>
-  problemsFor(entry.file, source, manifestPattern)(manifestSpecifiers(source));
+  problemsFor(entry.file, source, manifestOffsetIn(source))(manifestSpecifiers(source));
 
 const catalogSpecifiers = (settings: Fields): readonly Specified[] => [
   ...specifiedIn(settings["catalog"]),
@@ -88,7 +117,9 @@ const catalogProblems = Effect.fn("catalogProblems")(function* catalogProblems(r
   return pipe(
     Option.all({ settings, source }),
     Option.map(({ settings: held, source: text }) =>
-      problemsFor(file, text, catalogPattern)(catalogSpecifiers(fieldsOf(held))),
+      problemsFor(file, text, ({ name }) => entryOffsetIn(text)(name))(
+        catalogSpecifiers(fieldsOf(held)),
+      ),
     ),
     Option.getOrElse((): readonly Problem[] => []),
   );

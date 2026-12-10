@@ -18,13 +18,13 @@ import type { Parser, Span, Unit } from "./parser.ts";
 import { proseUnitsIn } from "./prose.ts";
 
 /** @hime5 injection-bisect.code.read-tokens */
-const READ = /comment|string|attr-value/u;
+const READ_TOKENS: readonly string[] = ["comment", "string", "attr-value"];
 
 /** @hime5 injection-bisect.code.first-offset */
 const FIRST = 0;
 
-/** @hime5 injection-bisect.code.fence */
-const FENCE = /^\s*(?:```|~~~)/mu;
+/** @hime5 injection-bisect.code.fences */
+const FENCES: readonly string[] = ["```", "~~~"];
 
 /** @hime5 injection-bisect.code.never */
 const NEVER = /(?!)/u;
@@ -51,7 +51,6 @@ const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
   ["cpp", /^(?:#include <(?:iostream|vector|string|memory)>|using namespace std;)/mu],
   ["c", /^#include\s*[<"]/mu],
   ["csharp", /^(?:using System[\w.]*;|namespace [\w.]+)/mu],
-  ["php", /^<\?php/u],
   [
     "sql",
     /^(?:SELECT .+ FROM |INSERT INTO |CREATE (?:TABLE|INDEX|VIEW) |UPDATE \w+ SET |DELETE FROM )/mu,
@@ -59,10 +58,31 @@ const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
   ["swift", /^import (?:SwiftUI|Foundation|UIKit)$/mu],
 ]);
 
+/** @hime5 injection-bisect.code.php-open */
+const PHP_OPEN = "<?php";
+
+const hasFenceLine = (text: string): boolean =>
+  pipe(
+    Str.split("\n")(text),
+    Arr.some((line) => {
+      const trimmed = Str.trimStart(line);
+      return pipe(
+        FENCES,
+        Arr.some((fence) => Str.startsWith(fence)(trimmed)),
+      );
+    }),
+  );
+
 const isRead = ({ properties }: Element): boolean =>
   pipe(
     Arr.ensure(properties.className),
-    Arr.some((name) => READ.test(String(name))),
+    Arr.some((name) => {
+      const text = String(name);
+      return pipe(
+        READ_TOKENS,
+        Arr.some((token) => Str.includes(token)(text)),
+      );
+    }),
   );
 
 /** @hime5 injection-bisect.code.leaf */
@@ -129,8 +149,14 @@ const detectorOf = (
   { interpreters = [] }: Language,
 ): ((text: string) => boolean) => {
   const signature = SIGNATURES.get(format) ?? NEVER;
+  const matchesFormat = (text: string): boolean => {
+    if (format === "php") {
+      return Str.startsWith(PHP_OPEN)(text);
+    }
+    return signature.test(text);
+  };
   return (text) =>
-    (signature.test(text) || interpreters.includes(interpreterOf(text))) && !FENCE.test(text);
+    (matchesFormat(text) || interpreters.includes(interpreterOf(text))) && !hasFenceLine(text);
 };
 
 const parserOf = (language: Language): Option.Option<Parser> =>
@@ -149,7 +175,7 @@ const parserOf = (language: Language): Option.Option<Parser> =>
   );
 
 const bySignature = (parser: Parser): number => {
-  const formats = [...SIGNATURES.keys()];
+  const formats = [...SIGNATURES.keys(), "php"];
   return Option.getOrElse(
     Arr.findFirstIndex(formats, (format) => format === parser.format),
     () => formats.length,

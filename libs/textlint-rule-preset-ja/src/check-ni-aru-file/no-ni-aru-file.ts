@@ -46,10 +46,10 @@ const CODE_SPAN = /`[^`]*`/gu;
 const LINK_DESTINATION = /\]\([^)]*\)/gu;
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic */
-const TOPIC = /は/u;
+const TOPIC = "は";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.clause-break */
-const CLAUSE_BREAK = /、/u;
+const CLAUSE_BREAK = "、";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.no-offset */
 const NO_OFFSET = 0;
@@ -59,8 +59,11 @@ const MESSAGE =
   "内容の置き場所を「〜は〜にある」と書くのは不自然な日本語です。「〜は [ファイル] に書いてある」「〜は [ファイル] を読む」のように、動詞で書き直してください。";
 
 const hasTopic = (head: string): boolean =>
-  pipe(head, Str.replaceAll(LINK_DESTINATION, "]"), Str.replaceAll(CODE_SPAN, ""), (rest) =>
-    TOPIC.test(rest),
+  pipe(
+    head,
+    Str.replaceAll(LINK_DESTINATION, "]"),
+    Str.replaceAll(CODE_SPAN, ""),
+    Str.includes(TOPIC),
   );
 
 const lastClause = (head: string): string =>

@@ -1,6 +1,6 @@
 import { isPublished } from "@r_masseater/y8/rules";
 import type { RuleContext } from "@r_masseater/y8/rules";
-import { Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
 import { DocumentFrontmatterSchema, FRONTMATTER_LINE, FrontmatterSchema } from "#/skill/index.ts";
 
@@ -73,7 +73,27 @@ const REFERENCE_FRONTMATTER =
   "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
 
 /** @hime5 mdlct.check-frontmatter.reference */
-const REFERENCE = /(?:^|\/)skills\/[^/]+\/references\//u;
+const SKILLS_DIR = "skills";
+
+/** @hime5 mdlct.check-frontmatter.references-dir */
+const REFERENCES_DIR = "references";
+
+/** @hime5 mdlct.check-frontmatter.skill-name-offset */
+const ONE = 1;
+
+/** @hime5 mdlct.check-frontmatter.references-offset */
+const TWO = 2;
+
+const isReferencePath = (filename: string): boolean => {
+  const parts = Str.split(filename, "/");
+  return Option.exists(
+    Arr.findFirstIndex(parts, (part) => part === SKILLS_DIR),
+    (index) =>
+      parts.length > index + TWO &&
+      Option.contains(Arr.get(parts, index + TWO), REFERENCES_DIR) &&
+      Option.exists(Arr.get(parts, index + ONE), Str.isNonEmpty),
+  );
+};
 
 const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
   pipe(
@@ -107,7 +127,7 @@ const checkReference = (context: RuleContext): readonly Finding[] =>
   });
 
 const isPublishedReference = (context: RuleContext): boolean =>
-  REFERENCE.test(context.filename) &&
+  isReferencePath(context.filename) &&
   pipe(
     Option.fromNullishOr(context.manifestOf(context.filename)),
     Option.exists((manifest) => isPublished(manifest.data)),

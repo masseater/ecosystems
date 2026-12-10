@@ -48,13 +48,13 @@ const errorsOf = (src: string): readonly string[] => {
 
 test("detects direct access", () => {
   expect(errorsOf("github.event.issue.title }}")).toStrictEqual([
-    expect.stringMatching(/^"github\.event\.issue\.title" is potentially untrusted/u),
+    expect.stringContaining('"github.event.issue.title" is potentially untrusted'),
   ]);
 });
 
 test("detects array and filter access", () => {
   expect(errorsOf("github.event.commits[0].message }}")).toStrictEqual([
-    expect.stringMatching(/^"github\.event\.commits\.\*\.message" is potentially untrusted/u),
+    expect.stringContaining('"github.event.commits.*.message" is potentially untrusted'),
   ]);
   expect(errorsOf("github.event.commits.*.author }}")).toStrictEqual([]);
   expect(errorsOf("github.event.commits.*.author.* }}")).toStrictEqual([

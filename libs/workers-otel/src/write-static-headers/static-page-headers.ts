@@ -16,7 +16,10 @@ import {
 const HEADERS_FILE = "_headers";
 
 /** @hime5 workers-otel.static-page-headers.page-html */
-const PAGE_HTML = /^(?:(?<page>.+)\/)?index\.html$/u;
+const INDEX_HTML = "index.html";
+
+/** @hime5 workers-otel.static-page-headers.start */
+const ZERO = 0;
 
 /** @hime5 workers-otel.static-page-headers.static-page-headers-options */
 export type StaticPageHeadersOptions = Readonly<{
@@ -90,18 +93,16 @@ const headersFile = (options: StaticPageHeadersOptions, pages: readonly PageStyl
   return renderHeadersFile([...rules, assetsRule(options.assetsDir)]);
 };
 
-const pageOf = (fileName: string): Option.Option<string> =>
-  pipe(
-    Option.fromNullishOr(PAGE_HTML.exec(fileName)),
-    Option.map(({ groups }) =>
-      pipe(
-        Option.fromNullishOr(groups),
-        Option.flatMap(Rec.get("page")),
-        Option.flatMap(Option.fromNullishOr),
-        Option.getOrElse(() => ""),
-      ),
-    ),
-  );
+const pageOf = (fileName: string): Option.Option<string> => {
+  if (fileName === INDEX_HTML) {
+    return Option.some("");
+  }
+  const suffix = `/${INDEX_HTML}`;
+  if (Str.endsWith(suffix)(fileName)) {
+    return Option.some(Str.slice(ZERO, fileName.length - suffix.length)(fileName));
+  }
+  return Option.none();
+};
 
 const pageStyles = ({ fileName, html }: HtmlFile): Option.Option<Effect.Effect<PageStyles>> =>
   pipe(

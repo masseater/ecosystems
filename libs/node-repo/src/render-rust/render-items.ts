@@ -73,7 +73,18 @@ const ONE_LINE_PUNCTUATION = " {  },".length;
 const SINGLE_LINE = 1;
 
 /** @hime5 node-repo.render-items.trailing-comma */
-const TRAILING_COMMA = /,$/u;
+const TRAILING_COMMA = ",";
+
+/** @hime5 node-repo.render-items.start */
+const START = 0;
+
+const withoutTrailingComma = (line: string): string => {
+  const trimmed = String.trim(line);
+  if (String.endsWith(TRAILING_COMMA)(trimmed)) {
+    return String.slice(START, trimmed.length - TRAILING_COMMA.length)(trimmed);
+  }
+  return trimmed;
+};
 
 const laidOut =
   (style: Style, perVariant: (value: string) => readonly string[]) =>
@@ -102,7 +113,7 @@ const oneLineText = ({ fields }: Laid): string =>
   pipe(
     fields,
     Array.flatMap((lines) => lines),
-    Array.map((line) => pipe(line, String.trim, String.replace(TRAILING_COMMA, ""))),
+    Array.map(withoutTrailingComma),
     Array.join(", "),
   );
 

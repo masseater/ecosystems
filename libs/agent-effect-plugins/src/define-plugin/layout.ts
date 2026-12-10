@@ -10,10 +10,13 @@ const STEP = 2;
 const AFTER_CLOSE = 1;
 
 /** @hime5 agent-effect-plugins.layout.closing */
-const CLOSING = /^\s*\]/u;
+const CLOSING = "]";
 
 /** @hime5 agent-effect-plugins.layout.trailing-comma */
-const TRAILING_COMMA = /,$/u;
+const TRAILING_COMMA = ",";
+
+/** @hime5 agent-effect-plugins.layout.start */
+const START = 0;
 
 const indentOf = (line: string): number => Str.length(line) - Str.length(Str.trimStart(line));
 
@@ -23,7 +26,18 @@ const isPrimitiveAt =
     indentOf(line) === indent && !Str.endsWith("{")(line) && !Str.endsWith("[")(line);
 
 const closeOf = (rest: readonly string[], indent: number): Option.Option<number> =>
-  Arr.findFirstIndex(rest, (line) => indentOf(line) === indent && CLOSING.test(line));
+  Arr.findFirstIndex(
+    rest,
+    (line) => indentOf(line) === indent && Str.startsWith(CLOSING)(Str.trimStart(line)),
+  );
+
+const withoutTrailingComma = (item: string): string => {
+  const trimmed = Str.trim(item);
+  if (Str.endsWith(TRAILING_COMMA)(trimmed)) {
+    return Str.slice(START, trimmed.length - TRAILING_COMMA.length)(trimmed);
+  }
+  return trimmed;
+};
 
 const inlineOf = (head: string, rest: readonly string[], close: number): Option.Option<string> => {
   const items = Arr.take(rest, close);
@@ -31,13 +45,9 @@ const inlineOf = (head: string, rest: readonly string[], close: number): Option.
   const closing = pipe(
     Arr.get(rest, close),
     Option.map(Str.trim),
-    Option.getOrElse(() => "]"),
+    Option.getOrElse(() => CLOSING),
   );
-  const line = `${head}${pipe(
-    items,
-    Arr.map((item) => pipe(Str.trim(item), Str.replace(TRAILING_COMMA, ""))),
-    Arr.join(", "),
-  )}${closing}`;
+  const line = `${head}${pipe(items, Arr.map(withoutTrailingComma), Arr.join(", "))}${closing}`;
   return Option.liftPredicate(
     line,
     () =>

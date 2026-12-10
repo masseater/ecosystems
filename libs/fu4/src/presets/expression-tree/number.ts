@@ -58,8 +58,18 @@ const decimal = (text: string): Option.Option<number> =>
     Option.filter(Number.isFinite),
   );
 
+/** @hime5 fu4.expression-tree-number.sign-length */
+const SIGN_LENGTH = 1;
+
+const stripSign = (text: string): string => {
+  if (Str.startsWith("+")(text) || Str.startsWith("-")(text)) {
+    return Str.slice(SIGN_LENGTH)(text);
+  }
+  return text;
+};
+
 const infinity = (text: string): number => {
-  const unsigned = Str.replace(/^[+-]/u, "")(text);
+  const unsigned = stripSign(text);
   if (Str.toLowerCase(unsigned) !== INFINITY) {
     return Number.NaN;
   }

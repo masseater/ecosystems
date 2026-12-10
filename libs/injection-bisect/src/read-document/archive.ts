@@ -31,10 +31,13 @@ export const ARCHIVE_FORMATS = ["zip", "tar", "gzip"] as const;
 const START = 0;
 
 /** @hime5 injection-bisect.archive.metadata */
-const METADATA = [
-  { named: /(?:^|\/)\._[^/]*$/u, magic: "\u0000\u0005\u0016\u0007" },
-  { named: /(?:^|\/)\.DS_Store$/u, magic: "\u0000\u0000\u0000\u0001Bud1" },
-] as const;
+const METADATA: readonly {
+  readonly matchesName: (baseName: string) => boolean;
+  readonly magic: string;
+}[] = [
+  { matchesName: Str.startsWith("._"), magic: "\u0000\u0005\u0016\u0007" },
+  { matchesName: (baseName) => baseName === ".DS_Store", magic: "\u0000\u0000\u0000\u0001Bud1" },
+];
 
 /** @hime5 injection-bisect.archive.latin1 */
 const latin1 = new TextDecoder("latin1");
@@ -47,14 +50,23 @@ interface Section {
 
 const isFile = (name: string): boolean => !Str.endsWith("/")(name);
 
-const isMetadata = ({ name, bytes }: Entry): boolean =>
+const baseNameOf = (name: string): string =>
   pipe(
+    Str.split("/")(name),
+    Arr.last,
+    Option.getOrElse(() => name),
+  );
+
+const isMetadata = ({ name, bytes }: Entry): boolean => {
+  const baseName = baseNameOf(name);
+  return pipe(
     METADATA,
     Arr.some(
-      ({ named, magic }) =>
-        named.test(name) && latin1.decode(bytes.subarray(START, magic.length)) === magic,
+      ({ matchesName, magic }) =>
+        matchesName(baseName) && latin1.decode(bytes.subarray(START, magic.length)) === magic,
     ),
   );
+};
 
 const fenceFor = (text: string): string => {
   const runs = Array.from(Str.matchAll(FENCE)(text), ([run]) => run.length + LONGER);

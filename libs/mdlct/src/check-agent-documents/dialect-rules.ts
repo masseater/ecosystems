@@ -1,14 +1,6 @@
-import { SKILL_FILE, defineRule, directoryOf } from "@r_masseater/y8/rules";
+import { defineRule, directoryOf, skillNameFromPath } from "@r_masseater/y8/rules";
 import type { Rule, RuleContext } from "@r_masseater/y8/rules";
-import {
-  Array as Arr,
-  Option,
-  Predicate,
-  Record as Rec,
-  String as Str,
-  Struct,
-  pipe,
-} from "effect";
+import { Array as Arr, Option, Predicate, String as Str, Struct, pipe } from "effect";
 
 import { keyOf } from "#/skill/index.ts";
 import type { SkillIndex, SkillReference } from "#/skill/index.ts";
@@ -47,9 +39,7 @@ const localKeysOf = (context: RuleContext): ReadonlySet<string> =>
       context.filesUnder(ROOT),
       Arr.flatMap((file) =>
         pipe(
-          Option.fromNullishOr(SKILL_FILE.exec(file)),
-          Option.flatMapNullishOr((found) => found.groups),
-          Option.flatMap((groups) => Rec.get(groups, "name")),
+          skillNameFromPath(file),
           Option.flatMap((skill) =>
             Option.map(nameOf(context, file), (owner) => `${owner}#${skill}`),
           ),

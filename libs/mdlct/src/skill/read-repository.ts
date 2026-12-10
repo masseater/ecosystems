@@ -1,6 +1,6 @@
 import { outputOf } from "@r_masseater/node-repo/process";
 import type { CommandFailed } from "@r_masseater/node-repo/process";
-import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
@@ -14,7 +14,13 @@ const NUL = "\0";
 const READ_CONCURRENCY = 16;
 
 /** @hime5 mdlct.read-repository.skill-document */
-const SKILL_DOCUMENT = /(?:^|\/)skills\/[^/]+\/.+\.md$/u;
+const SKILLS = "skills";
+
+/** @hime5 mdlct.read-repository.markdown */
+const MARKDOWN = ".md";
+
+/** @hime5 mdlct.read-repository.min-depth */
+const TWO = 2;
 
 /** @hime5 mdlct.read-repository.fixtures */
 const FIXTURES = "fixtures";
@@ -35,8 +41,19 @@ const listFiles = (
     cwd: root,
   }).pipe(Effect.map((output) => pipe(output, Str.split(NUL), Arr.filter(Str.isNonEmpty))));
 
-const isSkillDocument = (file: string): boolean =>
-  SKILL_DOCUMENT.test(file) && !Arr.contains(segmentsOf(file), FIXTURES);
+const isSkillDocument = (file: string): boolean => {
+  if (!Str.endsWith(MARKDOWN)(file)) {
+    return false;
+  }
+  const parts = segmentsOf(file);
+  if (Arr.contains(parts, FIXTURES)) {
+    return false;
+  }
+  return Option.exists(
+    Arr.findFirstIndex(parts, (part) => part === SKILLS),
+    (index) => parts.length > index + TWO,
+  );
+};
 
 /**
  * @hime5 mdlct.read-repository.skill-document-file

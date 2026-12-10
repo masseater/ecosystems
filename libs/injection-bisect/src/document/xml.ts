@@ -1,18 +1,14 @@
-import { groupOf } from "@r_masseater/node-repo/text";
-import { Option, String as Str, Array as Arr, pipe } from "effect";
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import { Parser as XmlParser } from "htmlparser2";
 
-import type { Parser, Span, Unit } from "./parser.ts";
+import type { Parser, Unit } from "./parser.ts";
 import { PROSE } from "./prose.ts";
 
-/** @hime5 injection-bisect.xml.no-offset */
-const NO_OFFSET = 0;
+/** @hime5 injection-bisect.xml.declarations */
+const DECLARATIONS: readonly string[] = ["<?xml", "<rss", "<feed", "<rdf:RDF"];
 
-/** @hime5 injection-bisect.xml.declaration */
-const DECLARATION = /^\s*(?:<\?xml\b|<(?:rss|feed|rdf:RDF)\b)/u;
-
-/** @hime5 injection-bisect.xml.attribute */
-const ATTRIBUTE = /\s[\w:.-]+\s*=\s*(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/gu;
+/** @hime5 injection-bisect.xml.boundary-characters */
+const BOUNDARY_CHARACTERS: ReadonlySet<string> = new Set([" ", "\t", "\r", "\n", ">", "/"]);
 
 /** @hime5 injection-bisect.xml.cdata-open */
 const CDATA_OPEN = "<![CDATA[".length;
@@ -29,35 +25,47 @@ const COMMENT_CLOSE = "-->".length;
 /** @hime5 injection-bisect.xml.inclusive */
 const INCLUSIVE = 1;
 
-const attributeUnits = (text: string, { start, end }: Span): readonly Unit[] =>
+const hasDeclarationPrefix = (trimmed: string): boolean =>
   pipe(
-    [...pipe(text, Str.slice(start, end), Str.matchAll(ATTRIBUTE))],
-    Arr.flatMap((match) => {
-      const [whole] = match;
-      const value = groupOf("double")(match).pipe(
-        Option.orElse(() => groupOf("single")(match)),
-        Option.getOrElse(() => ""),
-      );
-      if (!PROSE.test(value)) {
-        return [];
+    DECLARATIONS,
+    Arr.some((prefix) => {
+      if (!Str.startsWith(prefix)(trimmed)) {
+        return false;
       }
-      const from = start + (match.index ?? NO_OFFSET) + whole.length - value.length - "'".length;
-      return [{ kind: "prose", start: from, end: from + value.length } satisfies Unit];
+      const next = trimmed[prefix.length];
+      return Predicate.isUndefined(next) || BOUNDARY_CHARACTERS.has(next);
     }),
   );
+
+const looksLikeXml = (text: string): boolean => hasDeclarationPrefix(Str.trimStart(text));
+
+const attributeUnit = (
+  text: string,
+  parser: XmlParser,
+  attribute: { readonly value: string; readonly quote: string | boolean | null | undefined },
+): Option.Option<Unit> => {
+  const { value, quote } = attribute;
+  if (!PROSE.test(value) || typeof quote !== "string") {
+    return Option.none();
+  }
+  const raw = Str.slice(parser.startIndex, parser.endIndex + INCLUSIVE)(text);
+  return pipe(
+    Str.indexOf(quote)(raw),
+    Option.map((quoteOffset) => parser.startIndex + quoteOffset + quote.length),
+    Option.map((from): Unit => ({ kind: "prose", start: from, end: from + value.length })),
+  );
+};
 
 const xmlUnitsOf = (text: string): readonly Unit[] => {
   const units: Unit[] = [];
   let inCdata = false;
   const parser = new XmlParser(
     {
-      onopentag: (): void => {
-        units.push(
-          ...attributeUnits(text, {
-            start: parser.startIndex,
-            end: parser.endIndex + INCLUSIVE,
-          }),
-        );
+      onattribute: (_name, value, quote): void => {
+        const unit = attributeUnit(text, parser, { value, quote });
+        if (Option.isSome(unit)) {
+          units.push(unit.value);
+        }
       },
       oncdatastart: (): void => {
         inCdata = true;
@@ -109,6 +117,6 @@ export const xmlParser: Parser = {
     ".opml",
     ".resx",
   ],
-  accepts: (text) => DECLARATION.test(text),
+  accepts: looksLikeXml,
   unitsOf: xmlUnitsOf,
 };

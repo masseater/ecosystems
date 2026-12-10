@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Record as Rec, Result, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import type { SyntaxNode } from "#/config/index.ts";
 import type {
@@ -19,8 +19,34 @@ import {
 } from "#/presets/yamlpath/index.ts";
 import type { Component, Document } from "#/presets/yamlpath/index.ts";
 
-/** @hime5 fu4.location.ignore */
-const IGNORE = /# zizmor: ignore\[(?<rules>.+)\](?:\s+.*)?$/u;
+/** @hime5 fu4.location.ignore-prefix */
+const IGNORE_PREFIX = "# zizmor: ignore[";
+
+/** @hime5 fu4.location.close-bracket */
+const CLOSE_BRACKET = "]";
+
+/** @hime5 fu4.location.hash */
+const HASH = "#";
+
+/** @hime5 fu4.location.whole */
+const WHOLE = 0;
+
+const parseIgnoreRules = (raw: string): Option.Option<string> =>
+  pipe(
+    Str.indexOf(IGNORE_PREFIX)(raw),
+    Option.map((start) => Str.slice(start + IGNORE_PREFIX.length)(raw)),
+    Option.flatMap((after) =>
+      pipe(
+        Str.lastIndexOf(CLOSE_BRACKET)(after),
+        Option.filter((close) => {
+          const trailing = Str.slice(close + CLOSE_BRACKET.length)(after);
+          return Str.isEmpty(trailing) || Str.trimStart(trailing) !== trailing;
+        }),
+        Option.map((close) => Str.slice(WHOLE, close)(after)),
+        Option.filter(Str.isNonEmpty),
+      ),
+    ),
+  );
 
 export const rootLocation = (annotation: string): SymbolicLocation => ({
   annotation,
@@ -145,9 +171,7 @@ export const commentIgnores =
   (ident: string) =>
   (comment: Comment): boolean =>
     pipe(
-      Option.fromNullishOr(IGNORE.exec(comment.raw)),
-      Option.flatMap((match) => Option.fromNullishOr(match.groups)),
-      Option.flatMap(Rec.get("rules")),
+      parseIgnoreRules(comment.raw),
       Option.exists((rules) =>
         pipe(
           Str.split(",")(rules),
@@ -156,23 +180,21 @@ export const commentIgnores =
       ),
     );
 
-/** @hime5 fu4.location.leading-hash */
-const LEADING_HASH = /^#/u;
+const stripHash = (raw: string): string => {
+  if (Str.startsWith(HASH)(raw)) {
+    return Str.slice(HASH.length)(raw);
+  }
+  return raw;
+};
 
 export const isMeaningful = (comment: Comment): boolean =>
-  Str.isNonEmpty(Str.trim(Str.replace(LEADING_HASH, "")(comment.raw)));
-
-/** @hime5 fu4.location.any-comment */
-const ANY_COMMENT = /#.*$/u;
+  Str.isNonEmpty(Str.trim(stripHash(comment.raw)));
 
 /** @hime5 fu4.location.next-row */
 const NEXT_ROW = 1;
 
 /** @hime5 fu4.location.newline */
 const NEWLINE = 1;
-
-/** @hime5 fu4.location.whole */
-const WHOLE = 0;
 
 /** @hime5 fu4.location.inclusive */
 const INCLUSIVE = 1;
@@ -187,11 +209,11 @@ const lineComment =
     );
     const line = Str.trimEnd(Str.slice(start, next - NEWLINE)(document.text));
     return pipe(
-      Option.fromNullishOr(ANY_COMMENT.exec(line)),
-      Option.map((match) => ({
-        raw: match[WHOLE],
-        start: pointOf(document)(start + match.index),
-        offset: start + match.index,
+      Str.indexOf(HASH)(line),
+      Option.map((index) => ({
+        raw: Str.slice(index)(line),
+        start: pointOf(document)(start + index),
+        offset: start + index,
       })),
       Option.toArray,
     );

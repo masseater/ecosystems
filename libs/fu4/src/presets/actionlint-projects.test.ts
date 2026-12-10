@@ -31,11 +31,8 @@ const services = ManagedRuntime.make(nodeServices);
 
 afterAll(() => services.dispose());
 
-/** @hime5 fu4.test.actionlint-projects.workflow-pattern */
-const WORKFLOW = /\.ya?ml$/u;
-
 /** @hime5 fu4.test.actionlint-projects.not-project-pattern */
-const NOT_PROJECT = /\.(?:out|md)$/u;
+const NOT_PROJECT_EXTENSIONS = [".out", ".md"] as const;
 
 /** @hime5 fu4.test.actionlint-projects.config-file */
 const CONFIG = "actionlint.yaml";
@@ -104,7 +101,7 @@ const workflowsIn = Effect.fn("workflowsIn")(function* workflowsIn(dir: string) 
   const sorted = Arr.sort(
     pipe(
       entries,
-      Arr.filter((entry) => WORKFLOW.test(entry)),
+      Arr.filter((entry) => Str.endsWith(".yml")(entry) || Str.endsWith(".yaml")(entry)),
     ),
     Str.Order,
   );
@@ -138,7 +135,13 @@ test("matches actionlint on its project fixtures", () =>
     const names = Arr.sort(
       pipe(
         entries,
-        Arr.filter((entry) => !NOT_PROJECT.test(entry)),
+        Arr.filter(
+          (entry) =>
+            !pipe(
+              NOT_PROJECT_EXTENSIONS,
+              Arr.some((ext) => Str.endsWith(ext)(entry)),
+            ),
+        ),
       ),
       Str.Order,
     );

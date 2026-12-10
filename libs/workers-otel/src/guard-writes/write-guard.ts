@@ -1,10 +1,17 @@
-import { Option, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 workers-otel.write-guard.read-methods */
 const READS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /** @hime5 workers-otel.write-guard.json-content-type */
-const JSON_BODY = /^application\/json[\t ]*(?:;|$)/iu;
+const JSON_MEDIA_TYPE = "application/json";
+
+const isJsonContentType = (contentType: string): boolean =>
+  pipe(
+    Str.split(contentType, ";"),
+    Arr.head,
+    Option.exists((essence) => Str.toLowerCase(Str.trim(essence)) === JSON_MEDIA_TYPE),
+  );
 
 const headerOf = (request: Request, name: string): Option.Option<string> =>
   Option.fromNullishOr(request.headers.get(name));
@@ -19,8 +26,4 @@ export const writesFromAnotherSite = (request: Request): boolean =>
   );
 
 export const writesWithoutJson = (request: Request): boolean =>
-  writes(request) &&
-  !pipe(
-    headerOf(request, "content-type"),
-    Option.exists((type) => JSON_BODY.test(type)),
-  );
+  writes(request) && !pipe(headerOf(request, "content-type"), Option.exists(isJsonContentType));

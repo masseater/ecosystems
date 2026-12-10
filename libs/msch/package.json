@@ -80,6 +80,7 @@
   },
   "dependencies": {
     "@commitlint/config-conventional": "catalog:",
+    "@eslint-community/regexpp": "catalog:",
     "@html-eslint/eslint-plugin-react": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@pnpm/deps.path": "catalog:",
@@ -108,6 +109,9 @@
     "eslint-plugin-baseline-js": "catalog:",
     "eslint-plugin-react-hooks": "catalog:",
     "htmlparser2": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-frontmatter": "catalog:",
+    "micromark-extension-frontmatter": "catalog:",
     "modern-web-guidance": "catalog:",
     "oxlint-plugin-eslint": "catalog:",
     "pathe": "catalog:",

@@ -1,13 +1,21 @@
 import { TAG } from "@r_masseater/y8";
 import { descendants, destinationOf } from "@r_masseater/y8/rules";
 import type { MarkdownNode, RuleContext } from "@r_masseater/y8/rules";
-import { Array as Arr, Boolean as Bool, Match, Option, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Boolean as Bool,
+  Match,
+  Option,
+  Predicate,
+  String as Str,
+  pipe,
+} from "effect";
 
 import {
-  ARCHIVED_URL,
-  GITHUB_URL,
-  WEB_URL,
+  isArchivedUrl,
+  isGithubUrl,
   isSkillUrl,
+  isWebUrl,
   keyOf,
   parseSkillUrl,
 } from "#/skill/index.ts";
@@ -15,17 +23,20 @@ import type { SkillIndex } from "#/skill/index.ts";
 
 import type { Finding, RuleId } from "./finding.ts";
 
-/** @hime5 mdlct.check-links.scheme */
-const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
-
 /** @hime5 mdlct.check-links.github-file */
-const GITHUB_FILE = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)\/(?<ref>[^/#?]+)/u;
+const GITHUB_FILE_HOST = "github.com";
+
+/** @hime5 mdlct.check-links.github-file-kinds */
+const GITHUB_FILE_KINDS: ReadonlySet<string> = new Set(["blob", "tree", "raw"]);
 
 /** @hime5 mdlct.check-links.github-raw */
-const GITHUB_RAW = /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/(?<ref>[^/#?]+)/u;
+const GITHUB_RAW_HOST = "raw.githubusercontent.com";
 
 /** @hime5 mdlct.check-links.github-gist */
-const GITHUB_GIST = /^https:\/\/gist\.github\.com\/[^/]+\/[0-9a-f]+(?:\/(?<ref>[^/#?]+))?/u;
+const GITHUB_GIST_HOST = "gist.github.com";
+
+/** @hime5 mdlct.check-links.gist-id */
+const GIST_ID = /^[0-9a-f]+$/u;
 
 /** @hime5 mdlct.check-links.no-ref */
 const NO_REF = "the latest revision";
@@ -33,8 +44,18 @@ const NO_REF = "the latest revision";
 /** @hime5 mdlct.check-links.commit */
 const COMMIT = /^[0-9a-f]{40}$/u;
 
-/** @hime5 mdlct.check-links.suffix */
-const SUFFIX = /[?#].*$/u;
+const stripSuffix = (url: string): string =>
+  pipe(
+    Str.split(url, "#"),
+    Arr.head,
+    Option.getOrElse(() => ""),
+    (withoutHash) =>
+      pipe(
+        Str.split(withoutHash, "?"),
+        Arr.head,
+        Option.getOrElse(() => ""),
+      ),
+  );
 
 /** @hime5 mdlct.check-links.separator */
 const SEPARATOR = "/";
@@ -71,7 +92,7 @@ const checkSkillUrl = ({ index, report }: Place, url: string): readonly Finding[
   });
 
 const checkRelative = (place: Place, url: string): readonly Finding[] => {
-  const path = Str.replace(SUFFIX, "")(url);
+  const path = stripSuffix(url);
   return Match.value(path).pipe(
     Match.when("", () => NONE),
     Match.when(Str.startsWith(SEPARATOR), () => [
@@ -81,11 +102,59 @@ const checkRelative = (place: Place, url: string): readonly Finding[] => {
   );
 };
 
+const isNonEmptySegment = (part: string | undefined): part is string =>
+  Predicate.isNotUndefined(part) && Str.isNonEmpty(part);
+
+const githubFileRef = (parts: readonly string[]): Option.Option<string> => {
+  const [, first, second, third, fourth] = parts;
+  if (
+    isNonEmptySegment(first) &&
+    isNonEmptySegment(second) &&
+    Predicate.isNotUndefined(third) &&
+    GITHUB_FILE_KINDS.has(third) &&
+    isNonEmptySegment(fourth)
+  ) {
+    return Option.some(fourth);
+  }
+  return Option.none();
+};
+
+const githubRawRef = (parts: readonly string[]): Option.Option<string> => {
+  const [, first, second, third] = parts;
+  if (isNonEmptySegment(first) && isNonEmptySegment(second) && isNonEmptySegment(third)) {
+    return Option.some(third);
+  }
+  return Option.none();
+};
+
+const githubGistRef = (parts: readonly string[]): Option.Option<string> => {
+  const [, first, second, third] = parts;
+  if (!isNonEmptySegment(first) || !Predicate.isNotUndefined(second) || !GIST_ID.test(second)) {
+    return Option.none();
+  }
+  if (isNonEmptySegment(third)) {
+    return Option.some(third);
+  }
+  return Option.some(NO_REF);
+};
+
 const refOf = (url: string): Option.Option<string> =>
   pipe(
-    Option.fromNullishOr(GITHUB_FILE.exec(url) ?? GITHUB_RAW.exec(url) ?? GITHUB_GIST.exec(url)),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.map((groups) => groups["ref"] ?? NO_REF),
+    Option.liftThrowable((raw: string) => new URL(raw))(url),
+    Option.filter((parsed) => parsed.protocol === "https:"),
+    Option.flatMap((parsed): Option.Option<string> => {
+      const parts = Str.split(parsed.pathname, SEPARATOR);
+      if (parsed.hostname === GITHUB_FILE_HOST) {
+        return githubFileRef(parts);
+      }
+      if (parsed.hostname === GITHUB_RAW_HOST) {
+        return githubRawRef(parts);
+      }
+      if (parsed.hostname === GITHUB_GIST_HOST) {
+        return githubGistRef(parts);
+      }
+      return Option.none();
+    }),
   );
 
 const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
@@ -101,7 +170,7 @@ const checkGithub = ({ report }: Place, url: string): readonly Finding[] =>
   );
 
 const checkPage = ({ report }: Place, url: string): readonly Finding[] =>
-  Bool.match(ARCHIVED_URL.test(url), {
+  Bool.match(isArchivedUrl(url), {
     onTrue: () => NONE,
     onFalse: () => [
       report(
@@ -120,16 +189,10 @@ const checkLink =
       onSome: (destination) =>
         Match.value(destination).pipe(
           Match.when(isSkillUrl, (url) => checkSkillUrl(place, url)),
+          Match.when(isGithubUrl, (url) => checkGithub(place, url)),
+          Match.when(isWebUrl, (url) => checkPage(place, url)),
           Match.when(
-            (url) => GITHUB_URL.test(url),
-            (url) => checkGithub(place, url),
-          ),
-          Match.when(
-            (url) => WEB_URL.test(url),
-            (url) => checkPage(place, url),
-          ),
-          Match.when(
-            (url) => SCHEME.test(url),
+            (url) => URL.canParse(url),
             () => NONE,
           ),
           Match.orElse((url) => checkRelative(place, url)),

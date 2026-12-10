@@ -1,5 +1,6 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { baseName, parent } from "@r_masseater/path-kit";
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
@@ -20,7 +21,10 @@ const NESTED_WORKSPACE = "/pnpm-workspace.yaml";
 const NESTED_CARGO = "/Cargo.toml";
 
 /** @hime5 msch.scattered-deviations.cargo-config */
-const CARGO_CONFIG = /(?:^|\/)\.cargo\/config(?:\.toml)?$/u;
+const CARGO_CONFIG_NAMES = new Set(["config", "config.toml"]);
+
+const isCargoConfig = (name: string): boolean =>
+  baseName(parent(name)) === ".cargo" && CARGO_CONFIG_NAMES.has(baseName(name));
 
 /** @hime5 msch.scattered-deviations.manager-fields */
 const MANAGER_FIELDS = ["overrides", "resolutions"] as const;
@@ -107,7 +111,7 @@ const isScanned = ({ name }: Listed): boolean =>
   isManifest(name) ||
   Str.endsWith(NESTED_WORKSPACE)(name) ||
   Str.endsWith(NESTED_CARGO)(name) ||
-  CARGO_CONFIG.test(name);
+  isCargoConfig(name);
 
 /** @internal */
 export const checkScatteredDeviations = Effect.fn("checkScatteredDeviations")(

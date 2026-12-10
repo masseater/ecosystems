@@ -8,7 +8,7 @@ import type { TriggerData } from "./definition.ts";
 const ALL_TOOLS: ReadonlySet<string> = new Set(["", "*"]);
 
 /** @hime5 agent-effect-plugins.antigravity-matcher.mcp-word */
-const MCP_WORD = /mcp/iu;
+const MCP_WORD = "mcp";
 
 /** @hime5 agent-effect-plugins.antigravity-matcher.regex-special */
 const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
@@ -47,8 +47,10 @@ const fromRegex = (matcher: string, regex: RegExp): Matcher => {
     Arr.filter((tool) => regex.test(tool)),
     Arr.flatMap(antigravityToolsOf),
   );
+  const lower = Str.toLowerCase(matcher);
+  const hasMcp = Str.includes(MCP_WORD)(lower);
   const mcp = pipe(
-    when(MCP_WORD.test(matcher)),
+    when(hasMcp),
     Option.map(() => ANY_MCP_TOOL),
     Option.getOrElse((): readonly string[] => []),
   );

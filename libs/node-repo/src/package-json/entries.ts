@@ -1,6 +1,7 @@
 import {
   Array as Arr,
   Function as Fn,
+  Option,
   Predicate,
   Record as Rec,
   String as Str,
@@ -12,8 +13,11 @@ import type { PackageJson } from "./package-json.ts";
 /** @hime5 node-repo.entries.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
-/** @hime5 node-repo.entries.scope */
-const SCOPE = /^@[^/]+\//u;
+/** @hime5 node-repo.entries.scope-prefix */
+const SCOPE_PREFIX = "@";
+
+/** @hime5 node-repo.entries.scope-separator */
+const SCOPE_SEPARATOR = "/";
 
 /** @hime5 node-repo.entries.root-subpath */
 export const ROOT_SUBPATH = ".";
@@ -21,7 +25,20 @@ export const ROOT_SUBPATH = ".";
 /** @hime5 node-repo.entries.subpath-prefix */
 export const SUBPATH_PREFIX = "./";
 
-export const unscopedNameOf = (name: string): string => Str.replace(SCOPE, "")(name);
+export const unscopedNameOf = (name: string): string => {
+  if (!Str.startsWith(SCOPE_PREFIX)(name)) {
+    return name;
+  }
+  return Option.match(Str.indexOf(SCOPE_SEPARATOR)(name), {
+    onNone: () => name,
+    onSome: (slash) => {
+      if (slash > SCOPE_PREFIX.length) {
+        return Str.slice(slash + SCOPE_SEPARATOR.length)(name);
+      }
+      return name;
+    },
+  });
+};
 
 export const importSpecifierOf: {
   (subpath: string): (importName: string) => string;

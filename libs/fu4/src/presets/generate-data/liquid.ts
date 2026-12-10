@@ -11,8 +11,11 @@ import { IF_VERSION } from "./if-version.ts";
 import { Octicon } from "./octicon.ts";
 import { DOCS_ROOT } from "./sources.ts";
 
-/** @hime5 fu4.liquid.empty-row */
-const EMPTY_ROW = /^\|\s*\|\s*$/u;
+/** @hime5 fu4.liquid.pipe-char */
+const PIPE = "|";
+
+const isEmptyRow = (line: string): boolean =>
+  Str.startsWith(PIPE)(line) && Str.trim(Str.slice(PIPE.length)(line)) === PIPE;
 
 /** @hime5 fu4.liquid.reusables-group */
 const REUSABLES = "reusables";
@@ -90,7 +93,7 @@ export const renderDocs = (
     const output = yield* render(source);
     return pipe(
       Str.split(output, "\n"),
-      Arr.filter((line) => !EMPTY_ROW.test(line)),
+      Arr.filter((line) => !isEmptyRow(line)),
       Arr.join("\n"),
     );
   });

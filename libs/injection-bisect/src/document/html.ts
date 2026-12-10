@@ -10,9 +10,6 @@ type Node = DefaultTreeAdapterMap["node"];
 
 type Element = DefaultTreeAdapterMap["element"];
 
-/** @hime5 injection-bisect.html.tag */
-const TAG = /<(?:[a-z][\w-]*[\s/>]|\/[a-z]|!--|!doctype)/iu;
-
 /** @hime5 injection-bisect.html.comment-open */
 const COMMENT_OPEN = "<!--".length;
 
@@ -33,14 +30,32 @@ const MARKUP_ATTRIBUTES = new Set([
   "transform",
 ]);
 
-/** @hime5 injection-bisect.html.quote */
-const QUOTE = /["']/u;
+/** @hime5 injection-bisect.html.quotes */
+const QUOTES: ReadonlySet<string> = new Set(['"', "'"]);
 
 /** @hime5 injection-bisect.html.not-found */
 const NOT_FOUND = -1;
 
 /** @hime5 injection-bisect.html.no-spans */
 const NO_SPANS: readonly Span[] = [];
+
+const hasExplicitMarkup = (node: Node): boolean => {
+  if (
+    node.nodeName !== "#document" &&
+    node.nodeName !== "#text" &&
+    "sourceCodeLocation" in node &&
+    node.sourceCodeLocation !== null
+  ) {
+    return true;
+  }
+  if ("childNodes" in node) {
+    return pipe(node.childNodes, Arr.some(hasExplicitMarkup));
+  }
+  return false;
+};
+
+const looksLikeHtml = (text: string): boolean =>
+  hasExplicitMarkup(parse(text, { sourceCodeLocationInfo: true }));
 
 const linesIn = (text: string, { start, end }: Span): readonly Span[] => {
   const spans: Span[] = [];
@@ -54,6 +69,13 @@ const linesIn = (text: string, { start, end }: Span): readonly Span[] => {
   return spans;
 };
 
+const leadingOffset = (value: string, trimmed: string): number => {
+  if (Str.isEmpty(trimmed)) {
+    return NOT_FOUND;
+  }
+  return value.length - trimmed.length;
+};
+
 const valueSpan = (text: string, { start, end }: Span): Span => {
   const equals =
     pipe(
@@ -62,8 +84,9 @@ const valueSpan = (text: string, { start, end }: Span): Span => {
       Option.match({ onNone: () => NOT_FOUND, onSome: (at) => at + start }),
     ) + "=".length;
   const value = Str.slice(equals, end)(text);
-  const leading = Option.getOrElse(Str.search(/\S/u)(value), () => NOT_FOUND) + equals;
-  if (QUOTE.test(text[leading] ?? "")) {
+  const trimmed = Str.trimStart(value);
+  const leading = leadingOffset(value, trimmed) + equals;
+  if (QUOTES.has(text[leading] ?? "")) {
     return { start: leading + "'".length, end: end - "'".length };
   }
   return { start: leading, end };
@@ -148,7 +171,7 @@ const htmlUnitsOf = (text: string): readonly Span[] => {
 export const htmlParser: Parser = {
   format: "html",
   extensions: [".html", ".htm", ".xhtml", ".vue", ".svelte", ".astro"],
-  accepts: (text) => TAG.test(text),
+  accepts: looksLikeHtml,
   unitsOf: (text) =>
     pipe(
       htmlUnitsOf(text),

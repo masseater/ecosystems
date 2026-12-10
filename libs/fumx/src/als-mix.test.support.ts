@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { FIRST, indexIn, timeOf } from "./als-xml.test.support.ts";
 
@@ -23,8 +23,8 @@ const withManual = (xml: string, element: string, value: number): string => {
   return `${pipe(xml, Str.slice(FIRST, at))}<Manual Value="${String(value)}" ${pipe(xml, Str.slice(end))}`;
 };
 
-/** @hime5 fumx.test.als-mix.target-id */
-const TARGET_ID = /<AutomationTarget Id="(?<id>\d+)">/u;
+/** @hime5 fumx.test.als-mix.target-id-prefix */
+const TARGET_ID_PREFIX = '<AutomationTarget Id="';
 
 const floatEvent = (point: GainPoint, event: number): string => {
   const time = timeOf({ beat: point.beat, id: event });
@@ -33,14 +33,10 @@ const floatEvent = (point: GainPoint, event: number): string => {
 
 const withAutomation = (xml: string, points: readonly GainPoint[]): string => {
   const volume = indexIn({ text: xml, search: "<Volume>", from: FIRST });
-  const id = pipe(
-    xml,
-    Str.slice(volume),
-    Str.match(TARGET_ID),
-    Option.flatMap((match) => Option.fromUndefinedOr(match.groups)),
-    Option.flatMap(Rec.get("id")),
-    Option.getOrThrowWith(() => new Error("The template has no volume target")),
-  );
+  const idStart =
+    indexIn({ text: xml, search: TARGET_ID_PREFIX, from: volume }) + TARGET_ID_PREFIX.length;
+  const idEnd = indexIn({ text: xml, search: '">', from: idStart });
+  const id = Str.slice(idStart, idEnd)(xml);
   const events = pipe(points, Arr.map(floatEvent), Arr.join(""));
   const envelope = `<Envelopes><AutomationEnvelope Id="0"><EnvelopeTarget><PointeeId Value="${id}" /></EnvelopeTarget><Automation><Events>${events}</Events><AutomationTransformViewState><IsTransformPending Value="false" /><TimeAndValueTransforms /></AutomationTransformViewState></Automation></AutomationEnvelope></Envelopes>`;
   return pipe(xml, Str.replace("<Envelopes />", envelope));

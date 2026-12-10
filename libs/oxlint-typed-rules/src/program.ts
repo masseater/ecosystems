@@ -7,6 +7,7 @@ import {
   ManagedRuntime,
   Option,
   String as Str,
+  pipe,
 } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { OtlpSerialization, OtlpTracer } from "effect/observability";
@@ -54,7 +55,17 @@ const matchesText = (project: Project, overlay: Overlay): boolean =>
     Option.exists((sourceFile) => sourceFile.text === overlay.text),
   );
 
-const directoryOf = (fileName: string): string => Str.replace(/[\\/][^\\/]*$/u, "")(fileName);
+/** @hime5 oxlint-typed-rules.program.start */
+const START = 0;
+
+const directoryOf = (fileName: string): string =>
+  pipe(
+    Str.lastIndexOf("/")(fileName),
+    Option.match({
+      onNone: () => ".",
+      onSome: (slash) => Str.slice(START, slash)(fileName),
+    }),
+  );
 
 const directoryProjects = Fn.memoize(
   (_snapshot: Snapshot): Map<string, Project> => new Map<string, Project>(),

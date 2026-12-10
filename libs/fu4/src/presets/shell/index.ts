@@ -24,10 +24,13 @@ import { checkExpansion, checkSubstitution } from "./words.ts";
 export { CODES } from "./codes.ts";
 
 /** @hime5 fu4.shell.literal-dollar */
-const LITERAL_DOLLAR = /\$(?=\\)/gu;
+const LITERAL_DOLLAR = "$\\";
+
+/** @hime5 fu4.shell.masked-dollar */
+const MASKED_DOLLAR = "_\\";
 
 export const parseableScript = (script: string): string =>
-  Str.replaceAll(LITERAL_DOLLAR, "_")(script);
+  Str.replaceAll(LITERAL_DOLLAR, MASKED_DOLLAR)(script);
 export type { Finding } from "./finding.ts";
 export { messageOf } from "./finding.ts";
 

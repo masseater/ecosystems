@@ -35,7 +35,10 @@ const HEADER = /^\s*(?<level>error|warning|help|info)\[(?<ident>[\w-]+)\]:/u;
 const ARROW = /^\s*-->\s+(?<path>\S+):(?<line>\d+):(?<column>\d+)\s*$/u;
 
 /** @hime5 fu4.test.integration.input-placeholder */
-const INPUT_MARK = /^@@INPUT@@\/?/u;
+const INPUT_MARK = "@@INPUT@@";
+
+/** @hime5 fu4.test.integration.slash */
+const SLASH = "/";
 
 /** @hime5 fu4.test.integration.escape-pattern */
 const ESCAPE = /\\(?<char>.)/gsu;
@@ -144,7 +147,16 @@ const literalIn = (chunk: string): Option.Option<Literal> =>
     }),
   );
 
-const pathKey = (path: string): string => Str.replace(INPUT_MARK, "")(path);
+const pathKey = (path: string): string => {
+  if (!Str.startsWith(INPUT_MARK)(path)) {
+    return path;
+  }
+  const rest = Str.slice(INPUT_MARK.length)(path);
+  if (Str.startsWith(SLASH)(rest)) {
+    return Str.slice(SLASH.length)(rest);
+  }
+  return rest;
+};
 
 const lineAt = (lines: readonly string[], index: number): string =>
   Option.getOrElse(Arr.get(lines, index), () => "");

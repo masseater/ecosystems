@@ -37,7 +37,17 @@ export interface Document {
 type Reference = Skill["references"][number];
 
 /** @hime5 intent-book.documents.markdown-suffix */
-const MARKDOWN_SUFFIX = /\.md$/u;
+const MARKDOWN_SUFFIX = ".md";
+
+/** @hime5 intent-book.documents.start */
+const ZERO = 0;
+
+const stripMarkdownSuffix = (file: string): string => {
+  if (Str.endsWith(MARKDOWN_SUFFIX)(file)) {
+    return Str.slice(ZERO, file.length - MARKDOWN_SUFFIX.length)(file);
+  }
+  return file;
+};
 
 const skillDocument = (context: BookContext, skill: Skill): Document => ({
   skill,
@@ -63,7 +73,7 @@ const referenceDocument =
       skill,
       body: reference.text,
       from: path,
-      fallbackTitle: Str.replace(MARKDOWN_SUFFIX, "")(reference.file),
+      fallbackTitle: stripMarkdownSuffix(reference.file),
       current: { kind: "reference", skill, file: reference.file },
       route: routeOf(context.slug, { kind: "reference", name: skill.name, file: reference.file }),
       main: referenceMain,

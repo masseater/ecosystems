@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Predicate, Record, pipe } from "effect";
+import { Array as Arr, Option, Predicate, Record, String as Str, pipe } from "effect";
 
 /** @hime5 agent-effect-plugins.tools.claude-mcp-prefix */
 const MCP_PREFIX = "mcp__";
@@ -46,25 +46,40 @@ const CLAUDE_NAMES: Readonly<Record<string, string>> = {
 /** @hime5 agent-effect-plugins.tools.known-claude-tools */
 export const KNOWN_CLAUDE_TOOLS: readonly string[] = Record.keys(NAMES);
 
-/** @hime5 agent-effect-plugins.tools.claude-mcp-name-pattern */
-const MCP_NAME = /^mcp__(?<server>.+?)__(?<tool>.+)$/u;
+/** @hime5 agent-effect-plugins.tools.start */
+const START = 0;
 
-/** @hime5 agent-effect-plugins.tools.eager-mcp-name-pattern */
-const EAGER_MCP_NAME = /^mcp_(?<server>[^_]+)_(?<tool>.+)$/u;
+/** @hime5 agent-effect-plugins.tools.eager-mcp-separator */
+const EAGER_MCP_SEPARATOR = "_";
 
-const partsOf = (pattern: RegExp, tool: string): Option.Option<readonly [string, string]> =>
-  pipe(
-    Option.fromNullishOr(pattern.exec(tool)),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.map(({ server = "", tool: name = "" }): readonly [string, string] => [server, name]),
+const splitPrefixed = (
+  prefix: string,
+  separator: string,
+  tool: string,
+): Option.Option<readonly [string, string]> => {
+  if (!Str.startsWith(prefix)(tool)) {
+    return Option.none();
+  }
+  const rest = Str.slice(prefix.length)(tool);
+  return pipe(
+    Str.indexOf(separator)(rest),
+    Option.flatMap((at) => {
+      const server = Str.slice(START, at)(rest);
+      const name = Str.slice(at + separator.length)(rest);
+      return Option.liftPredicate(
+        [server, name] as const,
+        () => Str.isNonEmpty(server) && Str.isNonEmpty(name),
+      );
+    }),
   );
+};
 
 export const antigravityToolsOf = (tool: string): readonly string[] =>
   pipe(
     Record.get(NAMES, tool),
     Option.orElse(() =>
       pipe(
-        partsOf(MCP_NAME, tool),
+        splitPrefixed(MCP_PREFIX, MCP_SEPARATOR, tool),
         Option.map(([server, name]) => [LAZY_MCP, `${EAGER_MCP_PREFIX}${server}_${name}`]),
       ),
     ),
@@ -83,7 +98,7 @@ const stringArg = (args: Readonly<Record<string, unknown>>, key: string): string
 
 const eagerMcpName = (tool: string): Option.Option<string> =>
   Option.map(
-    partsOf(EAGER_MCP_NAME, tool),
+    splitPrefixed(EAGER_MCP_PREFIX, EAGER_MCP_SEPARATOR, tool),
     ([server, name]) => `${MCP_PREFIX}${server}${MCP_SEPARATOR}${name}`,
   );
 

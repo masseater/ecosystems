@@ -1,5 +1,15 @@
-import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Option,
+  Predicate,
+  Record as Rec,
+  Result,
+  String as Str,
+  pipe,
+} from "effect";
 import { Base64 } from "effect/encoding";
+import { parse } from "parse5";
 
 import { ASSET_CACHE_CONTROL, SECURITY_HEADERS } from "#/policy/index.ts";
 
@@ -13,22 +23,22 @@ export type PageHashes = Readonly<{ page: string; hashes: readonly string[] }>;
 const encoder = new TextEncoder();
 
 /** @hime5 workers-otel.static.index-page */
-const INDEX_PAGE = /(?<=^|\/)index\.html$/u;
+const INDEX_PAGE = "index.html";
 
 /** @hime5 workers-otel.static.html-extension */
-const HTML_EXTENSION = /\.html$/u;
+const HTML_EXTENSION = ".html";
 
 /** @hime5 workers-otel.static.inline-script */
-const INLINE_SCRIPT = /<script(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/script>/gu;
+const SCRIPT_TAG = "script";
 
 /** @hime5 workers-otel.static.inline-style */
-const INLINE_STYLE = /<style(?<attributes>[^>]*)>(?<body>[\s\S]*?)<\/style>/gu;
+const STYLE_TAG = "style";
 
 /** @hime5 workers-otel.static.external-script */
-const EXTERNAL = /\ssrc=/u;
+const SRC_ATTRIBUTE = "src";
 
 /** @hime5 workers-otel.static.script-type */
-const SCRIPT_TYPE = /\stype=["']?(?<type>[^"'\s>]+)/u;
+const TYPE_ATTRIBUTE = "type";
 
 /** @hime5 workers-otel.static.executed-script-types */
 const EXECUTED_TYPES: ReadonlySet<string> = new Set([
@@ -112,55 +122,89 @@ export const sourceHash = (body: string): Effect.Effect<string> =>
   );
 
 /** @hime5 workers-otel.static.inline */
-type Inline = Readonly<{ attributes: string; body: string }>;
+type Inline = Readonly<{
+  attrs: readonly Readonly<{ name: string; value: string }>[];
+  body: string;
+}>;
 
-const groupOf = (groups: Readonly<Record<string, string>> | undefined, name: string): string =>
-  pipe(
-    Option.fromNullishOr(groups),
-    Option.flatMap(Rec.get(name)),
-    Option.getOrElse(() => ""),
+/** @hime5 workers-otel.static.parse-node */
+interface ParseNode {
+  readonly nodeName: string;
+  readonly tagName?: string;
+  readonly value?: string;
+  readonly attrs?: readonly Readonly<{ name: string; value: string }>[];
+  readonly childNodes?: readonly ParseNode[];
+}
+
+const textOf = (child: ParseNode): Result.Result<string, void> => {
+  if (child.nodeName === "#text" && Predicate.isNotUndefined(child.value)) {
+    return Result.succeed(child.value);
+  }
+  return Result.failVoid;
+};
+
+const textContent = (node: ParseNode): string =>
+  pipe(node.childNodes ?? [], Arr.filterMap(textOf), Arr.join(""));
+
+const collectElements = (node: ParseNode, tagName: string): readonly Inline[] => {
+  const children = pipe(
+    node.childNodes ?? [],
+    Arr.flatMap((child) => collectElements(child, tagName)),
   );
+  if (node.tagName === tagName) {
+    return [{ attrs: node.attrs ?? [], body: textContent(node) }, ...children];
+  }
+  return children;
+};
 
 const inlineElements =
-  (pattern: RegExp) =>
+  (tagName: string) =>
   (html: string): readonly Inline[] =>
-    pipe(
-      html,
-      Str.matchAll(pattern),
-      Arr.fromIterable,
-      Arr.map(({ groups }) => ({
-        attributes: groupOf(groups, "attributes"),
-        body: groupOf(groups, "body"),
-      })),
-    );
+    collectElements(parse(html), tagName);
 
-const isExecutedScript = ({ attributes }: Inline): boolean =>
-  !EXTERNAL.test(attributes) &&
+const isExecutedScript = ({ attrs }: Inline): boolean =>
+  !pipe(
+    attrs,
+    Arr.some((attr) => attr.name === SRC_ATTRIBUTE),
+  ) &&
   pipe(
-    Str.match(SCRIPT_TYPE)(attributes),
+    attrs,
+    Arr.findFirst((attr) => attr.name === TYPE_ATTRIBUTE),
     Option.match({
       onNone: () => true,
-      onSome: ({ groups }) => EXECUTED_TYPES.has(Str.toLowerCase(groupOf(groups, "type"))),
+      onSome: (attr) => EXECUTED_TYPES.has(Str.toLowerCase(Str.trim(attr.value))),
     }),
   );
 
 const inlineHashes =
-  (pattern: RegExp, keep: (inline: Inline) => boolean) =>
+  (tagName: string, keep: (inline: Inline) => boolean) =>
   (html: string): Effect.Effect<readonly string[]> =>
     pipe(
-      inlineElements(pattern)(html),
+      inlineElements(tagName)(html),
       Arr.filter(keep),
       Arr.map(({ body }) => body),
       Arr.dedupe,
       (items) => Effect.forEach(items, sourceHash, { concurrency: 1 }),
     );
 
-export const inlineScriptHashes = inlineHashes(INLINE_SCRIPT, isExecutedScript);
+export const inlineScriptHashes = inlineHashes(SCRIPT_TAG, isExecutedScript);
 
-export const inlineStyleHashes = inlineHashes(INLINE_STYLE, () => true);
+export const inlineStyleHashes = inlineHashes(STYLE_TAG, () => true);
 
-export const pageSlug = (page: string): string =>
-  pipe(page, Str.replace(INDEX_PAGE, ""), Str.replace(HTML_EXTENSION, ""));
+const stripIndexPage = (page: string): string => {
+  if (page === INDEX_PAGE || Str.endsWith(`/${INDEX_PAGE}`)(page)) {
+    return Str.slice(PREVIEW_START, page.length - INDEX_PAGE.length)(page);
+  }
+  return page;
+};
+
+export const pageSlug = (page: string): string => {
+  const withoutIndex = stripIndexPage(page);
+  if (Str.endsWith(HTML_EXTENSION)(withoutIndex)) {
+    return Str.slice(PREVIEW_START, withoutIndex.length - HTML_EXTENSION.length)(withoutIndex);
+  }
+  return withoutIndex;
+};
 
 export const pageHashes = <Failure, Requirements>({
   entries,
