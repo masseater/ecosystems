@@ -32,9 +32,6 @@ afterAll(() => services.dispose());
 /** @hime5 fu4.test.actionlint-conformance.skipped */
 const SKIPPED = "pyflakes";
 
-/** @hime5 fu4.test.actionlint-conformance.workflow */
-const WORKFLOW = /\.ya?ml$/u;
-
 /** @hime5 fu4.test.actionlint-conformance.groups */
 const GROUPS = ["err", "examples", "ok"];
 
@@ -63,7 +60,8 @@ const readIn = Effect.fn("readIn")(function* readIn(dir: string, name: string) {
 const shown = (diagnostic: Diagnostic): string =>
   `test.yaml:${diagnostic.line}:${diagnostic.column}: ${normalize(diagnostic.message)} [${Str.replace(PREFIX, "")(diagnostic.rule)}]`;
 
-const isWorkflow = (name: string): boolean => WORKFLOW.test(name) && !Str.includes(SKIPPED)(name);
+const isWorkflow = (name: string): boolean =>
+  (Str.endsWith(".yml")(name) || Str.endsWith(".yaml")(name)) && !Str.includes(SKIPPED)(name);
 
 const expectedIn = Effect.fn("expectedIn")(function* expectedIn(
   dir: string,
@@ -78,7 +76,8 @@ const expectedIn = Effect.fn("expectedIn")(function* expectedIn(
 });
 
 const compare = Effect.fn("compare")(function* compare(dir: string, group: string, name: string) {
-  const stem = Str.replace(WORKFLOW, "")(name);
+  const path = yield* Path.Path;
+  const stem = path.basename(name, path.extname(name));
   const text = yield* readIn(dir, name);
   const found = yield* lintText({
     root: dir,

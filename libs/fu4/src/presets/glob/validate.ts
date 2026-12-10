@@ -182,13 +182,21 @@ const isRelative = (body: string): boolean =>
 
 export const validateRef = (pattern: string): readonly InvalidGlob[] => validate(pattern, true);
 
+const stripNegation = (trimmed: string): string => {
+  if (Str.startsWith("!")(trimmed)) {
+    return Str.slice("!".length)(trimmed);
+  }
+  return trimmed;
+};
+
 export const validatePath = (pattern: string): readonly InvalidGlob[] => {
   const trimmed = Str.trim(pattern);
   const errors: InvalidGlob[] = [];
   if (trimmed !== pattern) {
     errors.push({ message: PATH_ERRORS.spaces, column: START });
   }
-  if (isRelative(Str.replace(/^!/u, "")(trimmed))) {
+  const unnegated = stripNegation(trimmed);
+  if (isRelative(unnegated)) {
     errors.push({ message: PATH_ERRORS.relative, column: START });
   }
   if (errors.length > START) {

@@ -8,7 +8,7 @@ import type { LinkResolver } from "#/render-markdown.ts";
 type Target = readonly [string, string];
 
 /** @hime5 intent-book.links.leading-slash */
-const LEADING_SLASH = /^\//u;
+const LEADING_SLASH = "/";
 
 /** @hime5 intent-book.links.placeholder-origin */
 const ORIGIN = "https://intent-book.invalid/";
@@ -22,12 +22,17 @@ const GITHUB = "https://github.com/";
 /** @hime5 intent-book.links.skill-file */
 const SKILL_FILE = "SKILL.md";
 
+export const fileOf = (route: string): string => {
+  if (Str.startsWith(LEADING_SLASH)(route)) {
+    return Str.slice(LEADING_SLASH.length)(route);
+  }
+  return route;
+};
+
 export const withBase =
   (base: string) =>
   (route: string): string =>
-    `${base}${Str.replace(LEADING_SLASH, "")(route)}`;
-
-export const fileOf = (route: string): string => Str.replace(LEADING_SLASH, "")(route);
+    `${base}${fileOf(route)}`;
 
 export const sourcePath = (skill: Skill): string => `${skill.name}/${SKILL_FILE}`;
 

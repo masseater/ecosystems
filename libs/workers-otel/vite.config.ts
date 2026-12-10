@@ -34,13 +34,7 @@ export default defineConfig({
         subpaths: ["./app-name", "./workers-tracing/*"],
         platform: "neutral",
         deps: {
-          neverBundle: [
-            /^cloudflare:/u,
-            /^node:/u,
-            /^alchemy/u,
-            /^@alchemy\.run\//u,
-            /^@effect\/platform-node/u,
-          ],
+          neverBundle: [/^(?:cloudflare:|node:|alchemy|@alchemy\.run\/|@effect\/platform-node)/u],
         },
       },
     ],

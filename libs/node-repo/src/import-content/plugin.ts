@@ -23,15 +23,27 @@ export type ContentImport = Readonly<{
   load: (source: Source) => Effect.Effect<Loaded>;
 }>;
 
+/** @hime5 node-repo.import-content.start */
+const START = 0;
+
 const escaped = (value: string): string =>
   pipe(value, Str.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`));
 
 const extensionPattern = (extension: string): RegExp => new RegExp(`${escaped(extension)}$`, "iu");
 
+const hasExtension =
+  (extension: string) =>
+  (id: string): boolean =>
+    Str.endsWith(Str.toLowerCase(extension))(Str.toLowerCase(id));
+
 export const declarationPathOf =
   (extension: string) =>
-  (id: string): string =>
-    pipe(id, Str.replace(extensionPattern(extension), `.d${extension}.ts`));
+  (id: string): string => {
+    if (hasExtension(extension)(id)) {
+      return `${Str.slice(START, id.length - extension.length)(id)}.d${extension}.ts`;
+    }
+    return id;
+  };
 
 const writeIfChanged = Effect.fn("writeIfChanged")(function* writeIfChanged(
   path: string,
@@ -49,6 +61,7 @@ const runtime = ManagedRuntime.make(nodeServices);
 
 export const contentImport = ({ name, extension, load }: ContentImport): Plugin => {
   const pattern = extensionPattern(extension);
+  const matchesExtension = hasExtension(extension);
   const declarationPath = declarationPathOf(extension);
   const loaded = Effect.fn("contentImport.load")(function* loadSource(id: string, content: string) {
     const fileSystem = yield* FileSystem.FileSystem;
@@ -78,7 +91,7 @@ export const contentImport = ({ name, extension, load }: ContentImport): Plugin 
     },
     configureVitest: ({ defineCacheKeyGenerator }): void => {
       defineCacheKeyGenerator(({ id }) => {
-        if (pattern.test(id)) {
+        if (matchesExtension(id)) {
           return false;
         }
         return "";

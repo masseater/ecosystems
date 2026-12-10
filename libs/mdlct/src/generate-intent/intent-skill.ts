@@ -30,11 +30,8 @@ const SKILLS = "skills";
 /** @hime5 mdlct.intent-skill.skill-file */
 const SKILL_FILE = "SKILL.md";
 
-/** @hime5 mdlct.intent-skill.url-scheme */
-const SCHEME = /^[a-z][a-z0-9+.-]*:/iu;
-
-/** @hime5 mdlct.intent-skill.link-suffix */
-const SUFFIX = /[?#].*$/u;
+const stripSuffix = (url: string): string =>
+  pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);
 
 /** @hime5 mdlct.intent-skill.top-level-segments */
 const TOP_LEVEL_SEGMENTS = 3;
@@ -89,9 +86,9 @@ const sourcesOf = (document: SkillDocument, file: string): readonly string[] => 
   const skillDirectory = directoryOf(file);
   return pipe(
     linksOf(document),
-    Arr.map((target) => Str.replace(SUFFIX, "")(target.url)),
+    Arr.map((target) => stripSuffix(target.url)),
     Arr.filter(
-      (url) => Str.isNonEmpty(url) && !SCHEME.test(url) && !Str.startsWith(SEPARATOR)(url),
+      (url) => Str.isNonEmpty(url) && !URL.canParse(url) && !Str.startsWith(SEPARATOR)(url),
     ),
     Arr.map((url) => joinPath(skillDirectory, url)),
     Arr.filter(

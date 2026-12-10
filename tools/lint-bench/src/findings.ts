@@ -15,8 +15,18 @@ const decodeJson = Schema.decodeOption(Schema.fromJsonString(Schema.Unknown));
 export const linesOf = (text: string): readonly string[] =>
   pipe(Str.split(text, "\n"), Arr.map(Str.trimEnd), Arr.filter(Str.isNonEmpty));
 
+/** @hime5 lint-bench.findings.current-prefix */
+const CURRENT_PREFIX = "./";
+
+const stripCurrentPrefix = (path: string): string => {
+  if (Str.startsWith(CURRENT_PREFIX)(path)) {
+    return Str.slice(CURRENT_PREFIX.length)(path);
+  }
+  return path;
+};
+
 export const keyOf = ({ path, line, rule }: Location): string =>
-  `${Str.replace(/^\.\//u, "")(path)}:${line}:${rule}`;
+  `${stripCurrentPrefix(path)}:${line}:${rule}`;
 
 const groupOf =
   (groups: Readonly<Record<string, string | undefined>>) =>

@@ -1,4 +1,4 @@
-import { Effect, Option, pipe, Record, Schema, String as Str } from "effect";
+import { Array as Arr, Effect, Option, pipe, Schema, String as Str } from "effect";
 import { parse } from "yaml";
 
 /** @hime5 intent-book.skill.reference */
@@ -61,7 +61,10 @@ const Frontmatter = Schema.Struct({
 type FrontmatterData = typeof Frontmatter.Type;
 
 /** @hime5 intent-book.skill.frontmatter-pattern */
-const FRONTMATTER = /^---[ \t]*\r?\n(?<yaml>[\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)(?<body>[\s\S]*)$/u;
+const DELIMITER = "---";
+
+/** @hime5 intent-book.skill.delimiter-line-count */
+const ONE = 1;
 
 /** @hime5 intent-book.skill.whitespace */
 const WHITESPACE = /\s+/gu;
@@ -71,15 +74,24 @@ const NO_ENTRIES: readonly string[] = [];
 
 const decodeFrontmatter = Schema.decodeUnknownEffect(Frontmatter);
 
+const isDelimiterLine = (line: string): boolean => Str.trimEnd(line) === DELIMITER;
+
 const splitFrontmatter = (
   text: string,
-): Option.Option<{ readonly yaml: string; readonly body: string }> =>
-  Str.match(FRONTMATTER)(text).pipe(
-    Option.flatMap((found) => Option.fromNullishOr(found.groups)),
-    Option.flatMap((groups) =>
-      Option.all({ yaml: Record.get(groups, "yaml"), body: Record.get(groups, "body") }),
-    ),
+): Option.Option<{ readonly yaml: string; readonly body: string }> => {
+  const lines = Str.split(Str.replaceAll("\r\n", "\n")(text), "\n");
+  if (!Option.exists(Arr.head(lines), isDelimiterLine)) {
+    return Option.none();
+  }
+  const rest = Arr.drop(lines, ONE);
+  return pipe(
+    Arr.findFirstIndex(rest, isDelimiterLine),
+    Option.map((index) => ({
+      yaml: Arr.join(Arr.take(rest, index), "\n"),
+      body: Arr.join(Arr.drop(rest, index + ONE), "\n"),
+    })),
   );
+};
 
 const failed = (skill: string, reason: string): SkillFormatError =>
   SkillFormatError.make({ skill, reason });

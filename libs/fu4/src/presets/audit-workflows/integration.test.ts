@@ -209,7 +209,7 @@ const differs = (outcome: Outcome): boolean =>
   !Arr.makeEquivalence(Str.Equivalence)(outcome.want, outcome.have);
 
 /** @hime5 fu4.test.integration.rust-extension */
-const RUST = /\.rs$/u;
+const RUST = ".rs";
 
 const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -220,7 +220,7 @@ const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {
     names,
     (name) =>
       Effect.map(fileSystem.readFileString(path.join(dir, name)), (source) =>
-        casesIn(Str.replace(RUST, "")(name))(source),
+        casesIn(path.basename(name, RUST))(source),
       ),
     SEQUENTIAL,
   );

@@ -1,14 +1,5 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Result,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "effect";
 
 import type { RenderError } from "#/errors.ts";
 import { failWith } from "#/errors.ts";
@@ -28,11 +19,17 @@ const ICONS_MOUNT = "icons";
 /** @hime5 tako.render.parts-extension */
 const PARTS_EXTENSION = ".typ";
 
-/** @hime5 tako.render.word-group */
-const WORD_GROUP = "word";
+/** @hime5 tako.render.quote-delimiter */
+const QUOTE_DELIMITER = '"';
 
-/** @hime5 tako.render.quoted-word */
-const QUOTED_WORD = /"(?<word>[a-z0-9_]+)"/gv;
+/** @hime5 tako.render.quote-stride */
+const QUOTE_STRIDE = 2;
+
+/** @hime5 tako.render.quote-offset */
+const QUOTE_OFFSET = 0;
+
+/** @hime5 tako.render.quote-edge */
+const QUOTE_EDGE = 1;
 
 /** @hime5 tako.render.one-read-at-a-time */
 const SEQUENTIAL = { concurrency: 1 } as const;
@@ -47,16 +44,19 @@ const folderContaining = (resolved: string): Effect.Effect<string, RenderError, 
     return path.dirname(file);
   }).pipe(Effect.mapError(failWith));
 
+const isWordChar = (ch: string): boolean =>
+  (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch === "_";
+
+const isIconWord = (part: string): boolean =>
+  Str.isNonEmpty(part) && pipe(Arr.fromIterable(part), Arr.every(isWordChar));
+
 const quotedWords = (source: string): readonly string[] =>
   pipe(
-    Arr.fromIterable(Str.matchAll(QUOTED_WORD)(source)),
-    Arr.filterMap((match) =>
-      pipe(
-        Option.fromNullishOr(match.groups),
-        Option.flatMap((groups) => Option.fromNullishOr(groups[WORD_GROUP])),
-        Option.match({ onNone: () => Result.fail(match), onSome: Result.succeed }),
-      ),
-    ),
+    Str.split(QUOTE_DELIMITER)(source),
+    Arr.drop(QUOTE_EDGE),
+    Arr.dropRight(QUOTE_EDGE),
+    Arr.filter((_part, index) => index % QUOTE_STRIDE === QUOTE_OFFSET),
+    Arr.filter(isIconWord),
     Arr.dedupe,
   );
 

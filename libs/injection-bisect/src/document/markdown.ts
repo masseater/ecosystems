@@ -8,14 +8,11 @@ import { gfm } from "micromark-extension-gfm";
 
 import type { Parser, Span, Unit } from "./parser.ts";
 
-/** @hime5 injection-bisect.markdown.signs */
-const SIGNS = /^(?:#{1,6}\s|```|~~~)|!?\[[^\]\n]*\]\(/mu;
-
 /** @hime5 injection-bisect.markdown.markup-start */
-const MARKUP_START = /^\s*</u;
+const MARKUP_START = "<";
 
-/** @hime5 injection-bisect.markdown.fence */
-const FENCE = /^\s*(?:```|~~~)/u;
+/** @hime5 injection-bisect.markdown.fences */
+const FENCES: readonly string[] = ["```", "~~~"];
 
 /** @hime5 injection-bisect.markdown.newline */
 const NEWLINE = "\n";
@@ -26,7 +23,20 @@ const FRONTMATTER = "yaml";
 /** @hime5 injection-bisect.markdown.no-nodes */
 const NO_NODES: readonly Nodes[] = [];
 
-const looksLikeMarkdown = (text: string): boolean => SIGNS.test(text) && !MARKUP_START.test(text);
+const isFenced = (slice: string): boolean => {
+  const trimmed = Str.trimStart(slice);
+  return pipe(
+    FENCES,
+    Arr.some((fence) => Str.startsWith(fence)(trimmed)),
+  );
+};
+
+const childrenOf = (node: Nodes): readonly Nodes[] => {
+  if ("children" in node) {
+    return node.children;
+  }
+  return NO_NODES;
+};
 
 const spanOf = (node: Nodes): Option.Option<Span> =>
   Option.fromNullishOr(node.position).pipe(
@@ -36,6 +46,29 @@ const spanOf = (node: Nodes): Option.Option<Span> =>
         end: Option.fromNullishOr(end.offset),
       }),
     ),
+  );
+
+const hasMarkdownNode = (node: Nodes, text: string): boolean => {
+  if (node.type === "heading" || node.type === "link" || node.type === "image") {
+    return true;
+  }
+  if (node.type === "code") {
+    return Option.exists(spanOf(node), (span) => isFenced(Str.slice(span.start, span.end)(text)));
+  }
+  return pipe(
+    childrenOf(node),
+    Arr.some((child) => hasMarkdownNode(child, text)),
+  );
+};
+
+const looksLikeMarkdown = (text: string): boolean =>
+  !Str.startsWith(MARKUP_START)(Str.trimStart(text)) &&
+  hasMarkdownNode(
+    fromMarkdown(text, {
+      extensions: [gfm(), frontmatter([FRONTMATTER])],
+      mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown([FRONTMATTER])],
+    }),
+    text,
   );
 
 const bodyOf = (text: string, { start, end }: Span): Span => {
@@ -57,7 +90,7 @@ const bodyOf = (text: string, { start, end }: Span): Span => {
 };
 
 const fencedBodyOf = (text: string, span: Span): Span => {
-  if (FENCE.test(Str.slice(span.start, span.end)(text))) {
+  if (isFenced(Str.slice(span.start, span.end)(text))) {
     return bodyOf(text, span);
   }
   return span;
@@ -66,13 +99,6 @@ const fencedBodyOf = (text: string, span: Span): Span => {
 const codeUnits = (text: string, code: Code, span: Span): readonly Unit[] => [
   { kind: "nested", format: code.lang ?? "", ...fencedBodyOf(text, span) },
 ];
-
-const childrenOf = (node: Nodes): readonly Nodes[] => {
-  if ("children" in node) {
-    return node.children;
-  }
-  return NO_NODES;
-};
 
 const imagesIn = (node: Nodes): readonly Span[] => {
   if (node.type === "image" || node.type === "imageReference") {

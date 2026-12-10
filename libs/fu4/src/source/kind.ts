@@ -1,34 +1,40 @@
 import { baseName } from "@r_masseater/path-kit";
-import { Option, String as Str } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { InputKind } from "#/config/index.ts";
 
 /** @hime5 fu4.kind.workflows-directory */
 const WORKFLOWS = ".github/workflows/";
 
-/** @hime5 fu4.kind.yaml-extension */
-const YAML = /\.ya?ml$/u;
+/** @hime5 fu4.kind.yaml-extensions */
+const YAML_EXTENSIONS: readonly string[] = [".yml", ".yaml"];
 
-/** @hime5 fu4.kind.action-file */
-const ACTION = /^action\.ya?ml$/u;
+/** @hime5 fu4.kind.action-files */
+const ACTION_FILES = new Set(["action.yml", "action.yaml"]);
 
-/** @hime5 fu4.kind.dependabot-file */
-const DEPENDABOT = /^\.github\/dependabot\.ya?ml$/u;
+/** @hime5 fu4.kind.dependabot-files */
+const DEPENDABOT_FILES = new Set([".github/dependabot.yml", ".github/dependabot.yaml"]);
 
-/** @hime5 fu4.kind.pre-commit-file */
-const PRE_COMMIT = /^\.pre-commit-(?:config|hooks)\.yaml$/u;
+/** @hime5 fu4.kind.pre-commit-files */
+const PRE_COMMIT_FILES = new Set([".pre-commit-config.yaml", ".pre-commit-hooks.yaml"]);
+
+const isYaml = (path: string): boolean =>
+  pipe(
+    YAML_EXTENSIONS,
+    Arr.some((ext) => Str.endsWith(ext)(path)),
+  );
 
 export const kindOf = (path: string): Option.Option<InputKind> => {
-  if (DEPENDABOT.test(path)) {
+  if (DEPENDABOT_FILES.has(path)) {
     return Option.some("dependabot");
   }
-  if (PRE_COMMIT.test(path)) {
+  if (PRE_COMMIT_FILES.has(path)) {
     return Option.some("pre-commit");
   }
-  if (ACTION.test(baseName(path))) {
+  if (ACTION_FILES.has(baseName(path))) {
     return Option.some("action");
   }
-  if (Str.includes(WORKFLOWS)(path) && YAML.test(path)) {
+  if (Str.includes(WORKFLOWS)(path) && isYaml(path)) {
     return Option.some("workflow");
   }
   return Option.none();

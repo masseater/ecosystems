@@ -15,12 +15,46 @@ import type { Finding } from "./finding.ts";
 const SKILL_MD = "SKILL.md";
 /** @hime5 mdlct.check-reachability.markdown */
 const MARKDOWN = ".md";
-/** @hime5 mdlct.check-reachability.scheme */
-const SCHEME = /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/iu;
-/** @hime5 mdlct.check-reachability.suffix */
-const SUFFIX = /[?#].*$/u;
+const isNonRelative = (url: string): boolean =>
+  URL.canParse(url) ||
+  Str.startsWith("//")(url) ||
+  Str.startsWith("/")(url) ||
+  Str.startsWith("#")(url);
+
+const stripSuffix = (url: string): string =>
+  pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);
+
 /** @hime5 mdlct.check-reachability.lower */
-const LOWER = /^(?<skill>(?:.*\/)?skills\/[^/]+)\/(?:usecases|references)\/.+\.md$/u;
+const SKILLS_DIR = "skills";
+
+/** @hime5 mdlct.check-reachability.lower-dirs */
+const LOWER_DIRS: ReadonlySet<string> = new Set(["usecases", "references"]);
+
+/** @hime5 mdlct.check-reachability.skill-name-offset */
+const ONE = 1;
+
+/** @hime5 mdlct.check-reachability.lower-dir-offset */
+const TWO = 2;
+
+/** @hime5 mdlct.check-reachability.lower-doc-offset */
+const THREE = 3;
+
+const skillRootOfLowerDocument = (filename: string): Option.Option<string> => {
+  if (!Str.endsWith(MARKDOWN)(filename)) {
+    return Option.none();
+  }
+  const parts = Str.split(filename, "/");
+  return pipe(
+    Arr.findFirstIndex(parts, (part) => part === SKILLS_DIR),
+    Option.filter(
+      (index) =>
+        parts.length > index + THREE &&
+        Option.exists(Arr.get(parts, index + ONE), Str.isNonEmpty) &&
+        Option.exists(Arr.get(parts, index + TWO), (dir) => LOWER_DIRS.has(dir)),
+    ),
+    Option.map((index) => Arr.join(Arr.take(parts, index + TWO), "/")),
+  );
+};
 /** @hime5 mdlct.check-reachability.unreachable */
 const UNREACHABLE =
   "Link this document from SKILL.md, or from a use case or reference that SKILL.md reaches through relative links.";
@@ -32,8 +66,8 @@ const targetsOf = (context: RuleContext, file: string, skill: string): readonly 
     Option.getOrElse(() => []),
     Arr.flatMap((link) =>
       pipe(
-        Option.liftPredicate(link.url, (url) => !SCHEME.test(url)),
-        Option.map((url) => joinPath(directoryOf(file), Str.replace(SUFFIX, "")(url))),
+        Option.liftPredicate(link.url, (url) => !isNonRelative(url)),
+        Option.map((url) => joinPath(directoryOf(file), stripSuffix(url))),
         Option.filter(
           (target) => Str.endsWith(MARKDOWN)(target) && Str.startsWith(`${skill}/`)(target),
         ),
@@ -67,9 +101,7 @@ const reachableOf = (context: RuleContext, skill: string): ReadonlySet<string> =
 /** @internal */
 export const checkReachability = (context: RuleContext): readonly Finding[] =>
   pipe(
-    Option.fromNullishOr(LOWER.exec(context.filename)),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.flatMapNullishOr((groups) => groups["skill"]),
+    skillRootOfLowerDocument(context.filename),
     Option.filter((skill) => !reachableOf(context, skill).has(context.filename)),
     Option.match({
       onNone: (): readonly Finding[] => [],

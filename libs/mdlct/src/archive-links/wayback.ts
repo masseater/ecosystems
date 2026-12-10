@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Schedule, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schedule, Schema, String as Str, pipe } from "effect";
 import type { Cause } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 
@@ -20,7 +20,13 @@ const POLLS = 12;
 const POLL = Schedule.spaced(POLL_INTERVAL);
 
 /** @hime5 mdlct.wayback.snapshot-path */
-const SNAPSHOT_PATH = /\/web\/(?<timestamp>\d{14})\//u;
+const TIMESTAMP_PATTERN = /^\d{14}$/u;
+
+/** @hime5 mdlct.wayback.web-segment */
+const WEB_SEGMENT = "web";
+
+/** @hime5 mdlct.wayback.timestamp-offset */
+const ONE = 1;
 
 /** @hime5 mdlct.wayback.closest-schema */
 const Closest = Schema.Struct({ available: Schema.Boolean, timestamp: Schema.String });
@@ -40,12 +46,18 @@ export const timestampIn = (body: unknown): Option.Option<string> =>
     Option.map((closest) => closest.timestamp),
   );
 
-const timestampAt = (place: string): Option.Option<string> =>
-  pipe(
-    Option.fromNullishOr(SNAPSHOT_PATH.exec(place)),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.flatMapNullishOr((groups) => groups["timestamp"]),
+const timestampAt = (place: string): Option.Option<string> => {
+  const pathname = Option.match(Option.liftThrowable((raw: string) => new URL(raw))(place), {
+    onNone: () => place,
+    onSome: (url) => url.pathname,
+  });
+  const parts = Str.split(pathname, "/");
+  return pipe(
+    Arr.findFirstIndex(parts, (part) => part === WEB_SEGMENT),
+    Option.flatMap((index) => Arr.get(parts, index + ONE)),
+    Option.filter((segment) => TIMESTAMP_PATTERN.test(segment)),
   );
+};
 
 /** @internal */
 export const savedTimestamp = (places: readonly string[]): Option.Option<string> =>

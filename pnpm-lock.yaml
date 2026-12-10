@@ -225,6 +225,9 @@ catalogs:
     '@effect/vitest':
       specifier: 4.2.1
       version: 4.2.1
+    '@eslint-community/regexpp':
+      specifier: 4.12.2
+      version: 4.12.2
     '@eslint-react/eslint-plugin':
       specifier: 5.30.8
       version: 5.30.8
@@ -1458,6 +1461,15 @@ importers:
       htmlparser2:
         specifier: 'catalog:'
         version: 12.0.0
+      mdast-util-from-markdown:
+        specifier: 'catalog:'
+        version: 2.1.0(supports-color@10.2.2)
+      mdast-util-frontmatter:
+        specifier: 'catalog:'
+        version: 2.0.1(supports-color@10.2.2)
+      micromark-extension-frontmatter:
+        specifier: 'catalog:'
+        version: 2.0.0
       modern-web-guidance:
         specifier: 'catalog:'
         version: 1.0.3
@@ -1516,6 +1528,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+      '@eslint-community/regexpp':
+        specifier: 'catalog:'
+        version: 4.12.2
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m
@@ -2047,6 +2062,9 @@ importers:
       '@commitlint/types':
         specifier: 'catalog:'
         version: 21.3.0
+      '@npmcli/package-json':
+        specifier: 'catalog:'
+        version: 8.0.1
       '@pnpm/logger':
         specifier: 'catalog:'
         version: 1100.0.0
@@ -2065,6 +2083,15 @@ importers:
       '@textlint/utils':
         specifier: 'catalog:'
         version: 16.1.4
+      mdast-util-from-markdown:
+        specifier: 'catalog:'
+        version: 2.1.0(supports-color@10.2.2)
+      mdast-util-frontmatter:
+        specifier: 'catalog:'
+        version: 2.0.1(supports-color@10.2.2)
+      micromark-extension-frontmatter:
+        specifier: 'catalog:'
+        version: 2.0.0
       minimatch:
         specifier: 'catalog:'
         version: 11.0.10
@@ -2251,6 +2278,9 @@ importers:
       miniflare:
         specifier: 'catalog:'
         version: 4.20260730.0(@types/node@26.6.11)
+      parse5:
+        specifier: 'catalog:'
+        version: 8.1.1
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -2293,9 +2323,21 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:>=0.1.0
         version: link:../node-repo
+      mdast-util-from-markdown:
+        specifier: 'catalog:'
+        version: 2.1.0(supports-color@10.2.2)
+      mdast-util-frontmatter:
+        specifier: 'catalog:'
+        version: 2.0.1(supports-color@10.2.2)
+      micromark-extension-frontmatter:
+        specifier: 'catalog:'
+        version: 2.0.0
       minimatch:
         specifier: 'catalog:'
         version: 11.0.10
+      parse5:
+        specifier: 'catalog:'
+        version: 8.1.1
       yaml:
         specifier: 'catalog:'
         version: 2.9.1

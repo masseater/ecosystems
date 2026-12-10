@@ -79,7 +79,7 @@ test("rejects integers outside the 32-bit range", () => {
 });
 
 test("names the expected tokens after a dot", () => {
-  expect(message("a.1 }}")).toMatch(
-    /^unexpected token "INTEGER" while parsing object property dereference/u,
+  expect(message("a.1 }}")).toContain(
+    'unexpected token "INTEGER" while parsing object property dereference',
   );
 });

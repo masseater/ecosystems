@@ -54,11 +54,11 @@ export class MarkdownRenderError extends taggedError<
 /** @hime5 intent-book.render-markdown.severity */
 const SEVERITY = /^(?<word>CRITICAL|HIGH|MEDIUM|LOW)\b/u;
 
-/** @hime5 intent-book.render-markdown.scheme */
-const SCHEME = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/iu;
+const isAnchorOrProtocolRelative = (value: string): boolean =>
+  Str.startsWith("//")(value) || Str.startsWith("#")(value);
 
-/** @hime5 intent-book.render-markdown.anchor-or-protocol-relative */
-const ANCHOR_OR_PROTOCOL_RELATIVE = /^(?:\/\/|#)/u;
+const hasScheme = (value: string): boolean =>
+  URL.canParse(value) || isAnchorOrProtocolRelative(value);
 
 /** @hime5 intent-book.render-markdown.second-level */
 const SECOND_LEVEL = "h2";
@@ -76,7 +76,12 @@ const ANCHOR = "a";
 const TABLE = "table";
 
 /** @hime5 intent-book.render-markdown.safe-scheme */
-const SAFE_SCHEME = /^(?:https?|mailto):/iu;
+const SAFE_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:", "mailto:"]);
+
+const hasSafeScheme = (value: string): boolean =>
+  Option.exists(Option.liftThrowable((raw: string) => new URL(raw))(value), (url) =>
+    SAFE_PROTOCOLS.has(url.protocol),
+  );
 
 /** @hime5 intent-book.render-markdown.scroll-class */
 const SCROLL_CLASS = "table-scroll";
@@ -127,7 +132,7 @@ const markSeverity = (tree: Root): void => {
 const resolvedHref = (node: Element, resolveLink: LinkResolver): Option.Option<string> =>
   pipe(
     stringProperty(node, "href"),
-    Option.filter((href) => !SCHEME.test(href)),
+    Option.filter((href) => !hasScheme(href)),
     Option.flatMap(resolveLink),
   );
 
@@ -144,7 +149,7 @@ const rewriteImages = (tree: Root, resolveLink: LinkResolver): void => {
   for (const node of elementsOf(tree, IMAGE)) {
     const target = pipe(
       stringProperty(node, "src"),
-      Option.filter((src) => !SCHEME.test(src)),
+      Option.filter((src) => !hasScheme(src)),
       Option.flatMap(resolveLink),
       Option.map(Str.replace(BLOB, RAW)),
     );
@@ -163,7 +168,7 @@ const rewriteLinks = (tree: Root, resolveLink: LinkResolver): void => {
 };
 
 const isUnsafeHref = (href: string): boolean =>
-  SCHEME.test(href) && !SAFE_SCHEME.test(href) && !ANCHOR_OR_PROTOCOL_RELATIVE.test(href);
+  hasScheme(href) && !hasSafeScheme(href) && !isAnchorOrProtocolRelative(href);
 
 const dropUnsafeLinks = (tree: Root): void => {
   for (const node of elementsOf(tree, ANCHOR)) {

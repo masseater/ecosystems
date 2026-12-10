@@ -19,14 +19,29 @@ const PRIMARY: readonly TokenKind[] = [
   TOKEN.string,
 ];
 
-/** @hime5 fu4.expression-primary.string-delimiters */
-const STRING_DELIMITERS = /^'|'$/gu;
-
 /** @hime5 fu4.expression-primary.escaped-quote */
-const ESCAPED_QUOTE = /''/gu;
+const ESCAPED_QUOTE = "''";
 
 /** @hime5 fu4.expression-primary.quote */
 const QUOTE = "'";
+
+/** @hime5 fu4.expression-primary.start */
+const START = 0;
+
+const stripLeadingQuote = (value: string): string => {
+  if (Str.startsWith(QUOTE)(value)) {
+    return Str.slice(QUOTE.length)(value);
+  }
+  return value;
+};
+
+const stripQuotes = (value: string): string => {
+  const withoutLeading = stripLeadingQuote(value);
+  if (Str.endsWith(QUOTE)(withoutLeading)) {
+    return Str.slice(START, -QUOTE.length)(withoutLeading);
+  }
+  return withoutLeading;
+};
 
 const describe = (stream: Stream): string => {
   if (stream.peek() === TOKEN.end) {
@@ -135,7 +150,7 @@ const parseFloat = (stream: Stream): Option.Option<Expr> => {
 
 const parseString = (stream: Stream): Option.Option<Expr> => {
   const token = stream.next();
-  const inner = Str.replaceAll(STRING_DELIMITERS, "")(token.value);
+  const inner = stripQuotes(token.value);
   return Option.some({ type: "string", value: Str.replaceAll(ESCAPED_QUOTE, QUOTE)(inner), token });
 };
 

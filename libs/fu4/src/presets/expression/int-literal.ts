@@ -26,12 +26,15 @@ const NEGATIVE = "-";
 /** @hime5 fu4.int-literal.octal-prefix */
 const OCTAL_PREFIX = "0o";
 
+/** @hime5 fu4.int-literal.octal-zero */
+const OCTAL_ZERO = "0";
+
 const magnitudeOf = (body: string): Option.Option<bigint> => {
   if (HEX.test(body)) {
     return Option.some(BigInt(body));
   }
   if (OCTAL.test(body)) {
-    return Option.some(BigInt(Str.replace(/^0/u, OCTAL_PREFIX)(body)));
+    return Option.some(BigInt(`${OCTAL_PREFIX}${Str.slice(OCTAL_ZERO.length)(body)}`));
   }
   if (DECIMAL.test(body)) {
     return Option.some(BigInt(body));
@@ -48,8 +51,15 @@ const signed = (text: string, magnitude: bigint): bigint => {
   return magnitude;
 };
 
+const stripNegative = (text: string): string => {
+  if (Str.startsWith(NEGATIVE)(text)) {
+    return Str.slice(NEGATIVE.length)(text);
+  }
+  return text;
+};
+
 export const intLiteralError = (text: string): Option.Option<string> => {
-  const body = Str.replace(/^-/u, "")(text);
+  const body = stripNegative(text);
   const magnitude = Option.filter(magnitudeOf(body), fits);
   if (Option.isNone(magnitude)) {
     return Option.some(`strconv.ParseInt: parsing ${quote(text)}: invalid syntax`);

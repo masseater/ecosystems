@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { SyntaxNode } from "#/config/index.ts";
 import type { Audit, AuditContext, Drafts } from "#/presets/audit-workflows/audit.ts";
@@ -22,30 +22,60 @@ import {
 /** @hime5 fu4.github-env.meta */
 const meta = { ident: "github-env", desc: "dangerous use of environment file" } as const;
 
-/** @hime5 fu4.github-env.bash-destination */
-const BASH_DESTINATION = /^(?:GITHUB_ENV|GITHUB_PATH)$/u;
+/** @hime5 fu4.github-env.bash-destinations */
+const BASH_DESTINATIONS = new Set(["GITHUB_ENV", "GITHUB_PATH"]);
 
-/** @hime5 fu4.github-env.pwsh-destination */
-const PWSH_DESTINATION = /ENV:GITHUB_ENV|ENV:GITHUB_PATH/iu;
+/** @hime5 fu4.github-env.pwsh-destinations */
+const PWSH_DESTINATIONS: readonly string[] = ["ENV:GITHUB_ENV", "ENV:GITHUB_PATH"];
 
-/** @hime5 fu4.github-env.pwsh-writer */
-const PWSH_WRITER = /out-file|add-content|set-content|tee-object/iu;
+/** @hime5 fu4.github-env.pwsh-writers */
+const PWSH_WRITERS: readonly string[] = ["out-file", "add-content", "set-content", "tee-object"];
 
-/** @hime5 fu4.github-env.tee */
-const TEE = /tee/u;
+/** @hime5 fu4.github-env.cmd-destinations */
+const CMD_DESTINATIONS: readonly string[] = ["GITHUB_ENV", "GITHUB_PATH"];
 
-/** @hime5 fu4.github-env.cmd-write */
-const CMD_WRITE = /^.+\s*>>?\s*"?%(?<destination>GITHUB_ENV|GITHUB_PATH)%"?.*$/gimu;
+/** @hime5 fu4.github-env.tee-command */
+const TEE_COMMAND = "tee";
 
 /** @hime5 fu4.github-env.echoes */
 const ECHOES = new Set(["echo", "printf"]);
 
+/** @hime5 fu4.github-env.start */
+const START = 0;
+
+/** @hime5 fu4.github-env.redirect-char */
+const REDIRECT = ">";
+
+/** @hime5 fu4.github-env.quote-char */
+const DOUBLE_QUOTE = '"';
+
+/** @hime5 fu4.github-env.percent-char */
+const PERCENT = "%";
+
+const isPwshDestination = (text: string): boolean => {
+  const upper = Str.toUpperCase(text);
+  return pipe(
+    PWSH_DESTINATIONS,
+    Arr.some((destination) => Str.includes(destination)(upper)),
+  );
+};
+
+const isPwshWriter = (text: string): boolean => {
+  const lower = Str.toLowerCase(text);
+  return pipe(
+    PWSH_WRITERS,
+    Arr.some((writer) => Str.includes(writer)(lower)),
+  );
+};
+
+const isTee = (text: string): boolean => Str.includes(TEE_COMMAND)(text);
+
 const matching =
-  (pattern: RegExp) =>
+  (predicate: (text: string) => boolean) =>
   (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
     pipe(
       nodes,
-      Arr.filter((node) => pattern.test(node.text)),
+      Arr.filter((node) => predicate(node.text)),
     );
 
 const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
@@ -59,7 +89,7 @@ const bashTargets = (node: SyntaxNode): readonly SyntaxNode[] => {
 };
 
 const bashDestinations = (nodes: readonly SyntaxNode[]): readonly SyntaxNode[] =>
-  matching(BASH_DESTINATION)(pipe(nodes, Arr.flatMap(bashTargets)));
+  matching((text) => BASH_DESTINATIONS.has(text))(pipe(nodes, Arr.flatMap(bashTargets)));
 
 /** @hime5 fu4.github-env.single-child */
 const SINGLE = 1;
@@ -125,18 +155,18 @@ const bashRedirects = (statement: SyntaxNode): readonly SyntaxNode[] =>
   );
 
 const namedMatching =
-  (pattern: RegExp) =>
+  (predicate: (text: string) => boolean) =>
   (command: SyntaxNode): boolean =>
     command.type === "command" &&
     fieldOf("name")(command).pipe(
       ofType("command_name"),
-      Option.exists((name) => pattern.test(name.text)),
+      Option.exists((name) => predicate(name.text)),
     );
 
 const bashTees = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     namedOfType("command")(pipeline),
-    Arr.filter(namedMatching(TEE)),
+    Arr.filter(namedMatching(isTee)),
     Arr.flatMap((command) => bashDestinations(fieldsOf("argument")(command))),
   );
 
@@ -168,7 +198,7 @@ const pwshRedirects = (redirection: SyntaxNode): readonly SyntaxNode[] => {
     ofType("command_argument")(fieldOf("destination")(redirection)),
     Option.toArray,
     Arr.flatMap((destination) => pipe(destination.namedChildren, Arr.flatMap(pwshVariables))),
-    matching(PWSH_DESTINATION),
+    matching(isPwshDestination),
   );
 };
 
@@ -188,8 +218,8 @@ const pwshArguments = (command: SyntaxNode): readonly SyntaxNode[] =>
 const pwshWriters = (pipeline: SyntaxNode): readonly SyntaxNode[] =>
   pipe(
     fieldsOf("elements")(pipeline),
-    Arr.filter(namedMatching(PWSH_WRITER)),
-    Arr.flatMap((command) => matching(PWSH_DESTINATION)(pwshArguments(command))),
+    Arr.filter(namedMatching(isPwshWriter)),
+    Arr.flatMap((command) => matching(isPwshDestination)(pwshArguments(command))),
   );
 
 const bashWrites = (root: SyntaxNode): readonly SyntaxNode[] => [
@@ -202,14 +232,54 @@ const pwshWrites = (root: SyntaxNode): readonly SyntaxNode[] => [
   ...Arr.flatMap(descendantsOfType("pipeline")(root), pwshWriters),
 ];
 
-const cmdWrites = (run: string): readonly string[] =>
-  Arr.flatMap([...Str.matchAll(CMD_WRITE)(run)], (match) =>
-    pipe(
-      Option.fromNullishOr(match.groups),
-      Option.flatMap(Rec.get("destination")),
-      Option.toArray,
+const stripLeadingQuote = (trimmed: string): string => {
+  if (Str.startsWith(DOUBLE_QUOTE)(trimmed)) {
+    return Str.slice(DOUBLE_QUOTE.length)(trimmed);
+  }
+  return trimmed;
+};
+
+const cmdDestinationAfterRedirect = (after: string): Option.Option<string> => {
+  const unquoted = stripLeadingQuote(Str.trimStart(after));
+  if (!Str.startsWith(PERCENT)(unquoted)) {
+    return Option.none();
+  }
+  const rest = Str.slice(PERCENT.length)(unquoted);
+  const upper = Str.toUpperCase(rest);
+  return pipe(
+    CMD_DESTINATIONS,
+    Arr.findFirst((destination) => Str.startsWith(`${destination}${PERCENT}`)(upper)),
+    Option.map((destination) => Str.slice(START, destination.length)(rest)),
+  );
+};
+
+const afterRedirect = (line: string, found: number): number => {
+  if (line[found + NEXT] === REDIRECT) {
+    return found + NEXT + NEXT;
+  }
+  return found + NEXT;
+};
+
+const nextRedirect = (line: string, offset: number): Option.Option<number> =>
+  pipe(
+    Str.indexOf(REDIRECT)(Str.slice(offset)(line)),
+    Option.map((relFound) => afterRedirect(line, offset + relFound)),
+  );
+
+const cmdLineWriteFrom = (line: string, offset: number): Option.Option<string> =>
+  pipe(
+    nextRedirect(line, offset),
+    Option.flatMap((afterStart) =>
+      Option.orElse(cmdDestinationAfterRedirect(Str.slice(afterStart)(line)), () =>
+        cmdLineWriteFrom(line, afterStart),
+      ),
     ),
   );
+
+const cmdLineWrite = (line: string): Option.Option<string> => cmdLineWriteFrom(line, NEXT);
+
+const cmdWrites = (run: string): readonly string[] =>
+  pipe(Str.split("\n")(run), Arr.map(cmdLineWrite), Arr.getSomes);
 
 /** @hime5 fu4.github-env.tree-writes */
 const TREE_WRITES = {

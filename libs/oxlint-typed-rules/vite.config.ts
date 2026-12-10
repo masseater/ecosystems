@@ -133,7 +133,7 @@ export default defineConfig({
         find: "../rules/no-client-code-in-server-component/no-client-code-in-server-component.rule",
         replacement: local("upstream/rules/no-client-code-in-server-component.ts"),
       },
-      { find: /^vitest$/u, replacement: "vite-plus/test" },
+      { find: "vitest", replacement: "vite-plus/test" },
     ],
   },
   test: {
@@ -143,11 +143,9 @@ export default defineConfig({
     server: {
       deps: {
         inline: [
-          /@tanstack\/eslint-plugin-/u,
+          /(?:@tanstack\/eslint-plugin-|@eslint-react\/|eslint-plugin-react-)/u,
           "eslint-plugin-drizzle",
           "@remotion/eslint-plugin",
-          /@eslint-react\//u,
-          /eslint-plugin-react-/u,
         ],
       },
     },

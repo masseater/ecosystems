@@ -9,7 +9,7 @@ import {
   stringsOption,
 } from "@r_masseater/y8/rules";
 import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8/rules";
-import { Array as Arr, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 /** @hime5 mdlct.skill-names.hyphen */
 const HYPHEN = "-";
@@ -18,7 +18,7 @@ const HYPHEN = "-";
 const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
 
 /** @hime5 mdlct.skill-names.backticks */
-const BACKTICKS = /`/gu;
+const BACKTICKS = "`";
 
 /** @hime5 mdlct.skill-names.skill-link */
 const SKILL_LINK = "skill:";
@@ -40,14 +40,23 @@ const compile = (name: string): RegExp => {
 const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
 /** @hime5 mdlct.skill-names.skill-directory */
-const SKILL_DIRECTORY = /(?:^|\/)skills\/(?<skill>[^/]+)\//u;
+const SKILLS_DIR = "skills";
 
-const directorySkill = (context: RuleContext): Option.Option<string> =>
-  pipe(
-    Option.fromNullishOr(SKILL_DIRECTORY.exec(context.filename)),
-    Option.flatMapNullishOr((found) => found.groups),
-    Option.flatMap((groups) => Rec.get(groups, "skill")),
+/** @hime5 mdlct.skill-names.skill-name-offset */
+const ONE = 1;
+
+/** @hime5 mdlct.skill-names.skill-doc-offset */
+const TWO = 2;
+
+const directorySkill = (context: RuleContext): Option.Option<string> => {
+  const parts = Str.split(context.filename, "/");
+  return pipe(
+    Arr.findFirstIndex(parts, (part) => part === SKILLS_DIR),
+    Option.filter((index) => parts.length > index + TWO),
+    Option.flatMap((index) => Arr.get(parts, index + ONE)),
+    Option.filter(Str.isNonEmpty),
   );
+};
 
 const ownName = (context: RuleContext): readonly string[] =>
   pipe(

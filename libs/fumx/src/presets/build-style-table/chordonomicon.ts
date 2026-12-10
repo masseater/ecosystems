@@ -19,8 +19,14 @@ const PITCH_CLASSES = 12;
 /** @hime5 fumx.chordonomicon.default-tonic */
 const DEFAULT_TONIC = 0;
 
-/** @hime5 fumx.chordonomicon.section-marker */
-const SECTION = /^<[^>]+>$/u;
+/** @hime5 fumx.chordonomicon.section-open */
+const SECTION_OPEN = "<";
+
+/** @hime5 fumx.chordonomicon.section-close */
+const SECTION_CLOSE = ">";
+
+/** @hime5 fumx.chordonomicon.min-prefix */
+const MIN_PREFIX = "min";
 
 /** @hime5 fumx.chordonomicon.chord-spelling */
 const SPELLING = /^(?<root>[A-G])(?<accidental>s|b)?(?<rest>[^/]*)/u;
@@ -49,6 +55,19 @@ const DIATONIC: ReadonlySet<string> = new Set([
   "VIIm7b5",
 ]);
 
+const isSection = (word: string): boolean =>
+  Str.startsWith(SECTION_OPEN)(word) &&
+  Str.endsWith(SECTION_CLOSE)(word) &&
+  word.length > SECTION_OPEN.length + SECTION_CLOSE.length &&
+  !Str.includes(SECTION_CLOSE)(Str.slice(SECTION_OPEN.length, -SECTION_CLOSE.length)(word));
+
+const normalizeRest = (rawRest: string): string => {
+  if (Str.startsWith(MIN_PREFIX)(rawRest)) {
+    return `m${Str.slice(MIN_PREFIX.length)(rawRest)}`;
+  }
+  return rawRest;
+};
+
 const spelled = (groups: Readonly<Record<string, string | undefined>>): string => {
   const group = (name: string): string =>
     pipe(
@@ -59,7 +78,7 @@ const spelled = (groups: Readonly<Record<string, string | undefined>>): string =
     Rec.get(ACCIDENTALS, group("accidental")),
     Option.getOrElse(() => ""),
   );
-  const rest = pipe(group("rest"), Str.replace(/^min/u, "m"));
+  const rest = normalizeRest(group("rest"));
   return `${group("root")}${accidental}${rest}`;
 };
 
@@ -122,7 +141,7 @@ export const tokensOf = (chords: string): readonly string[] => {
   const symbols = pipe(
     chords,
     Str.split(" "),
-    Arr.filter((word) => word !== "" && !SECTION.test(word)),
+    Arr.filter((word) => word !== "" && !isSection(word)),
     Arr.map((word) => read(symbolOf(word))),
     Arr.getSomes,
   );

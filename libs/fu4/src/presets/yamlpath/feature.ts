@@ -12,11 +12,11 @@ const NONE = 0;
 /** @hime5 fu4.yamlpath-feature.next */
 const NEXT = 1;
 
-/** @hime5 fu4.yamlpath-feature.spaces */
-const SPACES = /^ *$/u;
+/** @hime5 fu4.yamlpath-feature.space */
+const SPACE = " ";
 
 const indentStart = (before: string, lineStart: number, fallback: number): number => {
-  if (SPACES.test(Str.slice(lineStart)(before))) {
+  if (Str.isEmpty(Str.replaceAll(SPACE, "")(Str.slice(lineStart)(before)))) {
     return lineStart;
   }
   return fallback;

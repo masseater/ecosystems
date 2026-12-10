@@ -26,8 +26,8 @@ const ERROR_FIELD = { line: 0, column: 1, message: 2 } as const;
 /** @hime5 fu4.source.line-break */
 const LINE_BREAK = /\r\n|\r|\n/u;
 
-/** @hime5 fu4.source.newlines */
-const NEWLINES = /\n/gu;
+/** @hime5 fu4.source.newline */
+const NEWLINE = "\n";
 
 const pick = <Value>(values: readonly Value[], index: number, fallback: Value): Value =>
   pipe(
@@ -127,10 +127,19 @@ const syntaxTree = (view: SourceView): ((id: number) => SyntaxNode) => {
   return at;
 };
 
-export const lineStartsOf = (text: string): readonly number[] => [
-  FIRST_LINE,
-  ...Array.from(Str.matchAll(NEWLINES)(text), (match) => (match.index ?? FIRST_LINE) + FIRST),
-];
+export const lineStartsOf = (text: string): readonly number[] => {
+  const starts: number[] = [FIRST_LINE];
+  let offset = FIRST_LINE;
+  for (;;) {
+    const found = Str.indexOf(NEWLINE)(Str.slice(offset)(text));
+    if (Option.isNone(found)) {
+      return starts;
+    }
+    const next = offset + found.value + FIRST;
+    starts.push(next);
+    offset = next;
+  }
+};
 
 const lineAt = (starts: readonly number[], offset: number): number => {
   let low = FIRST_LINE;

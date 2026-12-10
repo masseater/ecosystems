@@ -40,8 +40,14 @@ const ONE_BASED = 1;
 /** @hime5 fu4.config-decode.position-parts */
 const POSITION_PARTS = 2;
 
-/** @hime5 fu4.config-decode.yaml-file */
-const YAML_FILE = /\.ya?ml$/u;
+/** @hime5 fu4.config-decode.yaml-extensions */
+const YAML_EXTENSIONS: readonly string[] = [".yml", ".yaml"];
+
+const isYamlFile = (filename: string): boolean =>
+  pipe(
+    YAML_EXTENSIONS,
+    Arr.some((ext) => Str.endsWith(ext)(filename)),
+  );
 
 /** @hime5 fu4.config-decode.positive */
 const POSITIVE = /^[1-9]\d*$/u;
@@ -123,7 +129,7 @@ const ignoreRule = (value: string): ParsedConfig<IgnoreRule> => {
   const positions = Arr.takeRight(Arr.drop(parts, ONE_BASED), POSITION_PARTS);
   const filename = Arr.join(Arr.dropRight(parts, positions.length), ":");
   const [line, column] = positions;
-  if (!YAML_FILE.test(filename)) {
+  if (!isYamlFile(filename)) {
     return Result.fail(`invalid workflow filename: ${filename}`);
   }
   return Result.gen(function* decode() {

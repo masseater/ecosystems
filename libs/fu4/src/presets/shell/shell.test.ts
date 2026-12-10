@@ -32,7 +32,7 @@ const CORPUS = "fixtures/shellcheck";
 const UPSTREAM = "fixtures/shellcheck-upstream";
 
 /** @hime5 fu4.test.shell.script-extension */
-const SCRIPT = /\.in$/u;
+const SCRIPT = ".in";
 
 /** @hime5 fu4.test.shell.minimum-scripts */
 const MINIMUM_SCRIPTS = 300;
@@ -105,7 +105,7 @@ const compare = Effect.fn("compare")(function* compare(dir: string, name: string
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const script = yield* fileSystem.readFileString(path.join(dir, name));
-  const out = Str.replace(SCRIPT, ".out")(name);
+  const out = `${path.basename(name, SCRIPT)}.out`;
   const expected = yield* fileSystem.readFileString(path.join(dir, out));
   const found = yield* lintText({
     root: dir,

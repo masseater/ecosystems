@@ -46,10 +46,13 @@ const MARKDOWN = ".md";
 const ROOT_ENTRY = ".";
 
 /** @hime5 intent-book.read-book.git-prefix */
-const GIT_PREFIX = /^git\+/u;
+const GIT_PREFIX = "git+";
 
 /** @hime5 intent-book.read-book.git-suffix */
-const GIT_SUFFIX = /\.git$/u;
+const GIT_SUFFIX = ".git";
+
+/** @hime5 intent-book.read-book.start */
+const ZERO = 0;
 
 /** @hime5 intent-book.read-book.shorthand */
 const SHORTHAND = /^(?:github:)?(?<slug>[\w.-]+\/[\w.-]+)$/u;
@@ -71,11 +74,26 @@ const githubSlug = (value: string): Option.Option<string> =>
     Option.flatMap((groups) => Rec.get(groups, "slug")),
   );
 
+const stripGitPrefix = (value: string): string => {
+  if (Str.startsWith(GIT_PREFIX)(value)) {
+    return Str.slice(GIT_PREFIX.length)(value);
+  }
+  return value;
+};
+
+const stripGitAffixes = (value: string): string => {
+  const withoutPrefix = stripGitPrefix(value);
+  if (Str.endsWith(GIT_SUFFIX)(withoutPrefix)) {
+    return Str.slice(ZERO, withoutPrefix.length - GIT_SUFFIX.length)(withoutPrefix);
+  }
+  return withoutPrefix;
+};
+
 const repositoryUrl = (value: string): string =>
   pipe(
     githubSlug(value),
     Option.match({
-      onNone: () => pipe(value, Str.replace(GIT_PREFIX, ""), Str.replace(GIT_SUFFIX, "")),
+      onNone: () => stripGitAffixes(value),
       onSome: (slug) => `https://github.com/${slug}`,
     }),
   );

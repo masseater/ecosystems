@@ -140,6 +140,7 @@
     "effect": "catalog:stack",
     "elysia": "catalog:stack",
     "miniflare": "catalog:",
+    "parse5": "catalog:",
     "publint": "catalog:",
     "typescript": "catalog:stack",
     "vite-plus": "catalog:stack"
@@ -155,6 +156,7 @@
     "alchemy": "^2.0.0-beta.85",
     "effect": "^4.1.0",
     "elysia": "^1.4.30",
+    "parse5": ">=8.1.1",
     "vite-plus": "^1.8.0"
   },
   "peerDependenciesMeta": {
@@ -183,6 +185,9 @@
       "optional": true
     },
     "elysia": {
+      "optional": true
+    },
+    "parse5": {
       "optional": true
     },
     "vite-plus": {

@@ -26,11 +26,20 @@ const GITHUB = "github";
 /** @hime5 fu4.generate-data.contexts.string-type */
 const STRING = "string";
 
-/** @hime5 fu4.generate-data.contexts.allowlist */
-const ALLOWLIST = /_contextEnvAllowlist[^{]*\{(?<body>[^}]*)\}/u;
+/** @hime5 fu4.generate-data.contexts.allowlist-marker */
+const ALLOWLIST_MARKER = "_contextEnvAllowlist";
 
-/** @hime5 fu4.generate-data.contexts.quoted-name */
-const QUOTED = /"(?<name>[^"]+)"/gu;
+/** @hime5 fu4.generate-data.contexts.open-brace */
+const OPEN_BRACE = "{";
+
+/** @hime5 fu4.generate-data.contexts.close-brace */
+const CLOSE_BRACE = "}";
+
+/** @hime5 fu4.generate-data.contexts.quote */
+const QUOTE = '"';
+
+/** @hime5 fu4.generate-data.contexts.start */
+const START = 0;
 
 /** @hime5 fu4.generate-data.contexts.context-tree */
 export interface ContextTree {
@@ -78,20 +87,60 @@ const documentedRows = (source: string): readonly Row[] =>
     Arr.filter(([path, type]) => path.length > SINGLE && TYPE_NAME.test(type)),
   );
 
-const runnerRows = (source: string): readonly Row[] =>
+const allowlistBody = (source: string): Option.Option<string> =>
   pipe(
-    Option.fromNullishOr(ALLOWLIST.exec(source)),
-    Option.flatMap((match) => Option.fromNullishOr(match.groups)),
-    Option.flatMap((groups) => Rec.get(groups, "body")),
-    Option.map((body) => [...Str.matchAll(QUOTED)(body)]),
-    Option.getOrElse(Arr.empty<RegExpMatchArray>),
-    Arr.map((match) =>
+    Str.indexOf(ALLOWLIST_MARKER)(source),
+    Option.flatMap((marker) => {
+      const afterMarker = Str.slice(marker + ALLOWLIST_MARKER.length)(source);
+      return pipe(
+        Str.indexOf(OPEN_BRACE)(afterMarker),
+        Option.flatMap((open) => {
+          const afterOpen = Str.slice(open + OPEN_BRACE.length)(afterMarker);
+          return pipe(
+            Str.indexOf(CLOSE_BRACE)(afterOpen),
+            Option.map((close) => Str.slice(START, close)(afterOpen)),
+          );
+        }),
+      );
+    }),
+  );
+
+const nextQuoted = (body: string, offset: number): Option.Option<readonly [string, number]> =>
+  pipe(
+    Str.indexOf(QUOTE)(Str.slice(offset)(body)),
+    Option.map((relOpen) => offset + relOpen + QUOTE.length),
+    Option.flatMap((contentStart) =>
       pipe(
-        Option.fromNullishOr(match.groups),
-        Option.flatMap((groups) => Rec.get(groups, "name")),
+        Str.indexOf(QUOTE)(Str.slice(contentStart)(body)),
+        Option.map((relClose): readonly [string, number] => [
+          Str.slice(contentStart, contentStart + relClose)(body),
+          contentStart + relClose + QUOTE.length,
+        ]),
       ),
     ),
-    Arr.getSomes,
+  );
+
+const quotedStrings = (body: string): readonly string[] => {
+  const names: string[] = [];
+  let offset = START;
+  for (;;) {
+    const found = nextQuoted(body, offset);
+    if (Option.isNone(found)) {
+      return names;
+    }
+    const [name, nextOffset] = found.value;
+    if (Str.isNonEmpty(name)) {
+      names.push(name);
+    }
+    offset = nextOffset;
+  }
+};
+
+const runnerRows = (source: string): readonly Row[] =>
+  pipe(
+    allowlistBody(source),
+    Option.map(quotedStrings),
+    Option.getOrElse(Arr.empty<string>),
     Arr.map((name): Row => [[GITHUB, name], STRING]),
   );
 

@@ -1,4 +1,4 @@
-import { Effect, Array as Arr, String as Str, pipe } from "effect";
+import { Effect, Option, Array as Arr, String as Str, pipe } from "effect";
 import { escapeText } from "entities/escape";
 
 import type { Document, Reader, Span, Unreadable } from "#/document/index.ts";
@@ -6,17 +6,14 @@ import { partsInside, withUnreadable } from "#/document/index.ts";
 
 import { emailOf, emailReader, looksLikeEmail } from "./email.ts";
 
-/** @hime5 injection-bisect.mbox.separator */
-const SEPARATOR = /^From .*\r?\n/mu;
-
-/** @hime5 injection-bisect.mbox.separators */
-const SEPARATORS = /^From .*\r?\n/gmu;
-
-/** @hime5 injection-bisect.mbox.from-escape */
-const ESCAPE = /^>(?=>*From )/gmu;
-
 /** @hime5 injection-bisect.mbox.from-line */
 const FROM_LINE = "From ";
+
+/** @hime5 injection-bisect.mbox.escape-prefix */
+const ESCAPE_PREFIX = ">";
+
+/** @hime5 injection-bisect.mbox.newline */
+const NEWLINE = "\n";
 
 /** @hime5 injection-bisect.mbox.start */
 const START = 0;
@@ -42,18 +39,41 @@ const htmlOf = ({ text, format }: Document): string => {
   }
   return pipe(
     text,
-    Str.split("\n"),
+    Str.split(NEWLINE),
     Arr.map((line) => `<p>${escapeText(line)}</p>`),
-    Arr.join("\n"),
+    Arr.join(NEWLINE),
   );
 };
 
+const newlineWidth = (hasNewline: boolean): number => {
+  if (hasNewline) {
+    return NEWLINE.length;
+  }
+  return START;
+};
+
+const lineSpansOf = (text: string): readonly Span[] => {
+  const spans: Span[] = [];
+  let offset = START;
+  const lines = Str.split(NEWLINE)(text);
+  for (let index = START; index < lines.length; index += NUMBERED_FROM) {
+    const line = lines[index] ?? "";
+    const hasNewline = index + NUMBERED_FROM < lines.length;
+    const end = offset + line.length + newlineWidth(hasNewline);
+    spans.push({ start: offset, end });
+    offset = end;
+  }
+  return spans;
+};
+
 const spansOf = (head: string): readonly Span[] => {
-  const separators = Array.from(Str.matchAll(SEPARATORS)(head), (match) => {
-    const [line] = match;
-    const start = match.index ?? START;
-    return { start, end: start + line.length };
-  });
+  const separators = pipe(
+    lineSpansOf(head),
+    Arr.filter(({ start, end }) => {
+      const slice = Str.slice(start, end)(head);
+      return Str.startsWith(FROM_LINE)(slice) && Str.endsWith(NEWLINE)(slice);
+    }),
+  );
   const starts = pipe(
     separators,
     Arr.map(({ end }) => end),
@@ -69,13 +89,30 @@ const spansOf = (head: string): readonly Span[] => {
   );
 };
 
+const isEscapedFromLine = (line: string): boolean => {
+  if (!Str.startsWith(ESCAPE_PREFIX)(line)) {
+    return false;
+  }
+  let index = START;
+  while (line[index] === ESCAPE_PREFIX) {
+    index += NUMBERED_FROM;
+  }
+  return Str.startsWith(FROM_LINE)(Str.slice(index)(line));
+};
+
 const messagesOf = (bytes: Uint8Array): readonly Uint8Array[] => {
   const head = latin1.decode(bytes);
   return pipe(
     spansOf(head),
     Arr.map(({ start, end }) => {
-      const escaped = Str.matchAll(ESCAPE)(Str.slice(start, end)(head));
-      const escapes = new Set(Array.from(escaped, (match) => match.index ?? START));
+      const slice = Str.slice(start, end)(head);
+      const escapes = new Set(
+        pipe(
+          lineSpansOf(slice),
+          Arr.filter((line) => isEscapedFromLine(Str.slice(line.start, line.end)(slice))),
+          Arr.map((line) => line.start),
+        ),
+      );
       return bytes.subarray(start, end).filter((_byte, at) => !escapes.has(at));
     }),
   );
@@ -83,10 +120,14 @@ const messagesOf = (bytes: Uint8Array): readonly Uint8Array[] => {
 
 const looksLikeMbox = (bytes: Uint8Array): boolean => {
   const head = latin1.decode(bytes);
-  return (
-    Str.startsWith(FROM_LINE)(head) &&
-    looksLikeEmail(encoder.encode(Str.replace(SEPARATOR, "")(head)))
-  );
+  if (!Str.startsWith(FROM_LINE)(head)) {
+    return false;
+  }
+  const withoutFirstLine = Option.match(Str.indexOf(NEWLINE)(head), {
+    onNone: () => head,
+    onSome: (index) => Str.slice(index + NEWLINE.length)(head),
+  });
+  return looksLikeEmail(encoder.encode(withoutFirstLine));
 };
 
 const messageOf = (bytes: Uint8Array, index: number): Effect.Effect<Message> => {

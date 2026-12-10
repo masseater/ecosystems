@@ -54,11 +54,26 @@ export const kindOf = (line: string): Option.Option<string> => {
   return Option.none();
 };
 
+const stripOpenParen = (kind: string): string => {
+  if (Str.startsWith("(")(kind)) {
+    return Str.slice(NEXT)(kind);
+  }
+  return kind;
+};
+
+const stripParens = (kind: string): string => {
+  const withoutOpen = stripOpenParen(kind);
+  if (Str.endsWith(")")(withoutOpen)) {
+    return Str.slice(START, -NEXT)(withoutOpen);
+  }
+  return withoutOpen;
+};
+
 export const isPorted =
   (ported: readonly string[]) =>
   (kind: string): boolean =>
     pipe(
-      Str.replaceAll(/^\(|\)$/gu, "")(kind),
+      stripParens(kind),
       Str.split("|"),
       Arr.some((each) => Arr.contains(ported, each)),
     );

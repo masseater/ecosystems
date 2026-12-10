@@ -71,13 +71,16 @@ const TEMPO_ENVELOPE = '<PointeeId Value="8" />';
 const METER_ENVELOPE = '<PointeeId Value="10" />';
 
 /** @hime5 fumx.test.als-to-fumx.empty-events */
-const EMPTY_EVENTS = /<Events \/>/u;
+const EMPTY_EVENTS = "<Events />";
 
-/** @hime5 fumx.test.als-to-fumx.midi-track */
-const MIDI_TRACK = /<MidiTrack Id="\d+">/gu;
+/** @hime5 fumx.test.als-to-fumx.midi-track-prefix */
+const MIDI_TRACK_PREFIX = '<MidiTrack Id="';
 
-/** @hime5 fumx.test.als-to-fumx.unnamed */
-const UNNAMED = /<EffectiveName Value="[^"]*" \/>\s*<UserName Value="" \/>/u;
+/** @hime5 fumx.test.als-to-fumx.effective-name-prefix */
+const EFFECTIVE_NAME_PREFIX = '<EffectiveName Value="';
+
+/** @hime5 fumx.test.als-to-fumx.empty-user-name */
+const EMPTY_USER_NAME = '<UserName Value="" />';
 
 /** @hime5 fumx.test.als-to-fumx.empty-locators */
 const EMPTY_LOCATORS = "<Locators>\n\t\t\t<Locators />";
@@ -163,23 +166,32 @@ const clipXml = (clip: ClipSpec, id: number): string =>
 const withName = (rest: string, name: Option.Option<string>): string =>
   Option.match(name, {
     onNone: () => rest,
-    onSome: (given) =>
-      pipe(
-        rest,
-        Str.replace(
-          UNNAMED,
-          `<EffectiveName Value="${escapeXml(given)}" /><UserName Value="${escapeXml(given)}" />`,
-        ),
-      ),
+    onSome: (given) => {
+      const start = indexIn({ text: rest, search: EFFECTIVE_NAME_PREFIX, from: FIRST });
+      const userNameStart = indexIn({ text: rest, search: EMPTY_USER_NAME, from: start });
+      const end = userNameStart + EMPTY_USER_NAME.length;
+      const replacement = `<EffectiveName Value="${escapeXml(given)}" /><UserName Value="${escapeXml(given)}" />`;
+      return `${pipe(rest, Str.slice(FIRST, start))}${replacement}${pipe(rest, Str.slice(end))}`;
+    },
   });
 
+const nthMidiTrack = (xml: string, index: number): number => {
+  let offset = FIRST;
+  for (let current = FIRST; current <= index; current += FIRST_ID) {
+    const found = Str.indexOf(MIDI_TRACK_PREFIX)(Str.slice(offset)(xml));
+    if (Option.isNone(found)) {
+      throw new Error(`The template has no MIDI track ${String(index)}`);
+    }
+    if (current === index) {
+      return offset + found.value;
+    }
+    offset = offset + found.value + MIDI_TRACK_PREFIX.length;
+  }
+  throw new Error(`The template has no MIDI track ${String(index)}`);
+};
+
 const withTrack = (xml: string, track: TrackSpec, index: number): string => {
-  const opening = pipe(
-    Arr.fromIterable(Str.matchAll(MIDI_TRACK)(xml)),
-    Arr.get(index),
-    Option.flatMap((match) => Option.fromUndefinedOr(match.index)),
-    Option.getOrThrowWith(() => new Error(`The template has no MIDI track ${String(index)}`)),
-  );
+  const opening = nthMidiTrack(xml, index);
   const rest = pipe(xml, Str.slice(opening));
   const renamed = withName(rest, Option.fromUndefinedOr(track.name));
   const named = withMix({ xml: renamed, mix: Option.fromUndefinedOr(track.mix) });

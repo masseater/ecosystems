@@ -5,8 +5,8 @@ import type { ParseError } from "jsonc-parser";
 import type { Parser, Span, Unit } from "./parser.ts";
 import { proseUnitsIn } from "./prose.ts";
 
-/** @hime5 injection-bisect.json.opening */
-const OPENING = /^\s*[[{]/u;
+/** @hime5 injection-bisect.json.openings */
+const OPENINGS: readonly string[] = ["{", "["];
 
 /** @hime5 injection-bisect.json.quote */
 const QUOTE = '"'.length;
@@ -20,8 +20,19 @@ const COMMENT_MARK = "//".length;
 /** @hime5 injection-bisect.json.block-end */
 const BLOCK_END = "*/".length;
 
+/** @hime5 injection-bisect.json.newline */
+const NEWLINE = "\n";
+
+const hasJsonOpening = (text: string): boolean => {
+  const trimmed = Str.trimStart(text);
+  return pipe(
+    OPENINGS,
+    Arr.some((opening) => Str.startsWith(opening)(trimmed)),
+  );
+};
+
 const looksLikeJson = (text: string): boolean => {
-  if (!OPENING.test(text)) {
+  if (!hasJsonOpening(text)) {
     return false;
   }
   const errors: ParseError[] = [];
@@ -59,20 +70,21 @@ export const jsonParser: Parser = {
   unitsOf: jsonUnitsOf,
 };
 
-/** @hime5 injection-bisect.json.line */
-const LINE = /[^\n]+/gu;
-
 /** @hime5 injection-bisect.json.min-records */
 const MIN_RECORDS = 2;
 
-const recordsOf = (text: string): readonly Span[] =>
-  pipe(
-    Array.from(Str.matchAll(LINE)(text), (match) => {
-      const start = match.index ?? FIRST;
-      return { start, end: start + match[FIRST].length };
-    }),
-    Arr.filter(({ start, end }) => pipe(text, Str.slice(start, end), Str.trim) !== ""),
-  );
+const recordsOf = (text: string): readonly Span[] => {
+  const spans: Span[] = [];
+  let start = FIRST;
+  for (const line of Str.split(NEWLINE)(text)) {
+    const end = start + line.length;
+    if (Str.trim(line) !== "") {
+      spans.push({ start, end });
+    }
+    start = end + NEWLINE.length;
+  }
+  return spans;
+};
 
 const looksLikeJsonLines = (text: string): boolean => {
   const records = recordsOf(text);

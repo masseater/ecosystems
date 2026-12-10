@@ -39,7 +39,7 @@ const bundle = Effect.promise(() =>
       minify: false,
       target: "esnext",
       ssr: FIXTURE,
-      rolldownOptions: { external: [/^cloudflare:/u, /^node:/u], output: { format: "es" } },
+      rolldownOptions: { external: [/^(?:cloudflare:|node:)/u], output: { format: "es" } },
     },
   }),
 ).pipe(

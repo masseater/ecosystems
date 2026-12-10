@@ -38,7 +38,7 @@ const CONTINUED = /[、，]$/u;
 const FIRST_LEAD = /^(?<lead>[^、，]*)[、，]/u;
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.jsx-file */
-const JSX_FILE = /\.[jt]sx?$/u;
+const JSX_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx"] as const;
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.last */
 const LAST = -1;
@@ -211,7 +211,11 @@ const isCitation = (node: TxtNode): boolean =>
 /** @hime5 textlint-rule-preset-ja.no-taigendome.rule */
 export const noTaigendome: TextlintRuleModule = (context) => {
   const { Syntax, RuleError, report, getSource, locator } = context;
-  const inJsx = JSX_FILE.test(context.getFilePath() ?? "");
+  const filePath = context.getFilePath() ?? "";
+  const inJsx = pipe(
+    JSX_EXTENSIONS,
+    Arr.some((ext) => Str.endsWith(ext)(filePath)),
+  );
   const checks = pipe(
     CHECKS,
     Arr.filter(({ slideOnly }) => inJsx || !slideOnly),

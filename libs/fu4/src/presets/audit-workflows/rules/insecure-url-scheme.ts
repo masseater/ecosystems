@@ -15,8 +15,18 @@ const meta = {
 /** @hime5 fu4.insecure-url-scheme.insecure-schemes */
 const INSECURE = new Set(["http", "git"]);
 
-/** @hime5 fu4.insecure-url-scheme.trailing-colon */
-const TRAILING_COLON = /:$/u;
+/** @hime5 fu4.insecure-url-scheme.colon */
+const COLON = ":";
+
+/** @hime5 fu4.insecure-url-scheme.start */
+const START = 0;
+
+const stripColon = (protocol: string): string => {
+  if (Str.endsWith(COLON)(protocol)) {
+    return Str.slice(START, -COLON.length)(protocol);
+  }
+  return protocol;
+};
 
 /** @hime5 fu4.insecure-url-scheme.audit */
 export const insecureUrlScheme: Audit = {
@@ -26,7 +36,7 @@ export const insecureUrlScheme: Audit = {
       return [];
     }
     const { url: remote } = repo.model.target;
-    const scheme = Str.replace(TRAILING_COLON, "")(remote.protocol);
+    const scheme = stripColon(remote.protocol);
     if (!INSECURE.has(scheme)) {
       return [];
     }

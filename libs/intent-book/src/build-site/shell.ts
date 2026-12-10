@@ -41,10 +41,13 @@ const ICON_SIZE = "18";
 const SINGLE_BOOK = 1;
 
 /** @hime5 intent-book.shell.references-prefix */
-const REFERENCES_PREFIX = /^references\//u;
+const REFERENCES_PREFIX = "references/";
 
 /** @hime5 intent-book.shell.markdown-suffix */
-const MARKDOWN_SUFFIX = /\.md$/u;
+const MARKDOWN_SUFFIX = ".md";
+
+/** @hime5 intent-book.shell.start */
+const ZERO = 0;
 
 const stroke = (data: string): Element => h("path", Rec.singleton("d", data));
 
@@ -86,8 +89,20 @@ const skillLink = (shell: Shell, skill: Skill): Element => {
   return h("a", { href: withBase(shell.base)(route), ...mark }, skill.name);
 };
 
-const referenceLabel = (file: string): string =>
-  pipe(file, Str.replace(REFERENCES_PREFIX, ""), Str.replace(MARKDOWN_SUFFIX, ""));
+const stripReferencesPrefix = (file: string): string => {
+  if (Str.startsWith(REFERENCES_PREFIX)(file)) {
+    return Str.slice(REFERENCES_PREFIX.length)(file);
+  }
+  return file;
+};
+
+const referenceLabel = (file: string): string => {
+  const withoutPrefix = stripReferencesPrefix(file);
+  if (Str.endsWith(MARKDOWN_SUFFIX)(withoutPrefix)) {
+    return Str.slice(ZERO, withoutPrefix.length - MARKDOWN_SUFFIX.length)(withoutPrefix);
+  }
+  return withoutPrefix;
+};
 
 const referenceLink = (shell: Shell, skill: Skill, file: string): Element => {
   const route = routeOf(shell.book.name, { kind: "reference", name: skill.name, file });

@@ -64,11 +64,27 @@ const INSTALL_GROUP = "hooks/install-deps";
 /** @hime5 agent-effect-plugins.antigravity-files.plain-word */
 const PLAIN_WORD = /^[\w@%+=:,./-]+$/u;
 
-/** @hime5 agent-effect-plugins.antigravity-files.module-extension */
-const MODULE_EXTENSION = /\.[cm]?[jt]sx?$/u;
+/** @hime5 agent-effect-plugins.antigravity-files.module-extensions */
+const MODULE_EXTENSIONS: readonly string[] = [
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".mtsx",
+  ".cts",
+  ".ctsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".mjsx",
+  ".cjs",
+  ".cjsx",
+];
+
+/** @hime5 agent-effect-plugins.antigravity-files.start */
+const START = 0;
 
 /** @hime5 agent-effect-plugins.antigravity-files.single-quote */
-const SINGLE_QUOTE = /'/gu;
+const SINGLE_QUOTE = "'";
 
 /** @hime5 agent-effect-plugins.antigravity-files.events */
 const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
@@ -163,7 +179,15 @@ const groupOf = (entries: readonly Entry[]): AntigravityHookGroup => ({
   ...present(handlersOf(entries, FLAT_EVENT.Stop), (list) => ({ Stop: list })),
 });
 
-const groupNameOf = (module: string): string => Str.replace(MODULE_EXTENSION, "")(module);
+const groupNameOf = (module: string): string =>
+  pipe(
+    MODULE_EXTENSIONS,
+    Arr.findFirst((extension) => Str.endsWith(extension)(module)),
+    Option.match({
+      onNone: () => module,
+      onSome: (extension) => Str.slice(START, module.length - extension.length)(module),
+    }),
+  );
 
 const entriesOf = (hook: HookData, command: string, installs: boolean): readonly Entry[] =>
   pipe(

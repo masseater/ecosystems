@@ -9,4 +9,4 @@ export type { SkillDocument } from "./skill-document.ts";
 export type { SkillIndex } from "./skill-file.ts";
 export { PREREQUISITES, prerequisitesOf } from "./sections.ts";
 export { directoryOf, joinPath } from "./paths.ts";
-export { ARCHIVED_URL, GITHUB_URL, WEB_URL, needsArchive } from "./web-links.ts";
+export { isArchivedUrl, isGithubUrl, isWebUrl, needsArchive } from "./web-links.ts";

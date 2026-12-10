@@ -14,10 +14,17 @@ const HEAD = { start: 0, end: 4096 } as const;
 const HEADER_START = /^[\w-]+:/u;
 
 /** @hime5 injection-bisect.email.from-header */
-const FROM = /^From:/imu;
+const FROM_HEADER = "from:";
 
-/** @hime5 injection-bisect.email.other-header */
-const OTHER_HEADER = /^(?:Subject|Date|To|MIME-Version|Message-ID|Received):/imu;
+/** @hime5 injection-bisect.email.other-headers */
+const OTHER_HEADERS: readonly string[] = [
+  "subject:",
+  "date:",
+  "to:",
+  "mime-version:",
+  "message-id:",
+  "received:",
+];
 
 /** @hime5 injection-bisect.email.not-read */
 const NOT_READ = "attachment is not read";
@@ -25,9 +32,24 @@ const NOT_READ = "attachment is not read";
 /** @hime5 injection-bisect.email.latin1 */
 const latin1 = new TextDecoder("latin1");
 
+const hasHeaderPrefix = (lines: readonly string[], prefixes: readonly string[]): boolean =>
+  pipe(
+    lines,
+    Arr.some((line) =>
+      pipe(
+        prefixes,
+        Arr.some((prefix) => Str.startsWith(prefix)(line)),
+      ),
+    ),
+  );
+
 export const looksLikeEmail = (bytes: Uint8Array): boolean => {
   const head = latin1.decode(bytes.subarray(HEAD.start, HEAD.end));
-  return HEADER_START.test(head) && FROM.test(head) && OTHER_HEADER.test(head);
+  if (!HEADER_START.test(head)) {
+    return false;
+  }
+  const lowerLines = pipe(Str.split("\n")(head), Arr.map(Str.toLowerCase));
+  return hasHeaderPrefix(lowerLines, [FROM_HEADER]) && hasHeaderPrefix(lowerLines, OTHER_HEADERS);
 };
 
 const addressOf = (address: Address): string =>

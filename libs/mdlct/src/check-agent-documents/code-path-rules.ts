@@ -5,13 +5,32 @@ import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 /** @hime5 mdlct.code-path-rules.backticks */
-const BACKTICKS = /^`+|`+$/gu;
+const BACKTICK = "`";
+
+/** @hime5 mdlct.code-path-rules.step */
+const ONE = 1;
+
+/** @hime5 mdlct.code-path-rules.nested-segments */
+const TWO = 2;
+
+/** @hime5 mdlct.code-path-rules.zero */
+const ZERO = 0;
+
+const stripEdgeBackticks = (text: string): string => {
+  let trimmed = text;
+  while (Str.startsWith(BACKTICK)(trimmed)) {
+    trimmed = Str.slice(ONE)(trimmed);
+  }
+  while (Str.endsWith(BACKTICK)(trimmed)) {
+    trimmed = Str.slice(ZERO, trimmed.length - ONE)(trimmed);
+  }
+  return trimmed;
+};
 
 /** @hime5 mdlct.code-path-rules.not-a-path */
 const NOT_A_PATH = /[\s<>*{}$~:@#?=,;'"|\\]/u;
 
-/** @hime5 mdlct.code-path-rules.nested */
-const NESTED = /[^/]\/[^/]/u;
+const isNestedPath = (text: string): boolean => segments(text).length >= TWO;
 
 /** @hime5 mdlct.code-path-rules.separator */
 const SEPARATOR = "/";
@@ -28,10 +47,10 @@ const FROM_ROOT = "fromRoot";
 const spanText =
   (context: RuleContext) =>
   (node: MarkdownNode): string =>
-    Str.replaceAll(BACKTICKS, "")(context.textOf(node));
+    stripEdgeBackticks(context.textOf(node));
 
 const looksLikePath = (text: string): boolean =>
-  NESTED.test(text) &&
+  isNestedPath(text) &&
   !NOT_A_PATH.test(text) &&
   !Str.startsWith(SEPARATOR)(text) &&
   !Str.startsWith(EXPORT_PREFIX)(text);

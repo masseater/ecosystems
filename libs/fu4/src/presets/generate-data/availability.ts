@@ -7,8 +7,14 @@ import { renderDocs } from "./liquid.ts";
 import { bodyRows, cellsOf, listOf, parseMarkdown, sectionTitled, tablesOf } from "./markdown.ts";
 import { CONTEXTS, WORKFLOW_PARSER_SCHEMA } from "./sources.ts";
 
-/** @hime5 fu4.availability.placeholder */
-const PLACEHOLDER = /<[^>]+>/gu;
+/** @hime5 fu4.availability.open-placeholder */
+const OPEN_PLACEHOLDER = "<";
+
+/** @hime5 fu4.availability.close-placeholder */
+const CLOSE_PLACEHOLDER = ">";
+
+/** @hime5 fu4.availability.start */
+const START = 0;
 
 /** @hime5 fu4.availability.wildcard */
 const WILDCARD = "*";
@@ -140,7 +146,46 @@ const schemaKeys =
       Option.getOrElse(Arr.empty<Entry>),
     );
 
-const wildcarded = Str.replaceAll(PLACEHOLDER, WILDCARD);
+const nextPlaceholder = (key: string, offset: number): Option.Option<readonly [number, number]> =>
+  pipe(
+    Str.indexOf(OPEN_PLACEHOLDER)(Str.slice(offset)(key)),
+    Option.map((relOpen) => offset + relOpen),
+    Option.flatMap((open) =>
+      pipe(
+        Str.indexOf(CLOSE_PLACEHOLDER)(Str.slice(open + OPEN_PLACEHOLDER.length)(key)),
+        Option.map((relClose): readonly [number, number] => [
+          open,
+          open + OPEN_PLACEHOLDER.length + relClose,
+        ]),
+      ),
+    ),
+  );
+
+const placeholderSegment = (
+  key: string,
+  offset: number,
+  bounds: readonly [number, number],
+): string => {
+  const [open, close] = bounds;
+  if (close > open + OPEN_PLACEHOLDER.length) {
+    return `${Str.slice(offset, open)(key)}${WILDCARD}`;
+  }
+  return Str.slice(offset, close + CLOSE_PLACEHOLDER.length)(key);
+};
+
+const wildcarded = (key: string): string => {
+  let result = "";
+  let offset = START;
+  for (;;) {
+    const found = nextPlaceholder(key, offset);
+    if (Option.isNone(found)) {
+      return `${result}${Str.slice(offset)(key)}`;
+    }
+    const [, close] = found.value;
+    result += placeholderSegment(key, offset, found.value);
+    offset = close + CLOSE_PLACEHOLDER.length;
+  }
+};
 
 const prefixesOf = (key: string): readonly string[] => {
   const segments = Str.split(key, SEPARATOR);

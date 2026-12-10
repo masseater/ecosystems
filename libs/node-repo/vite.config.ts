@@ -15,7 +15,7 @@ export default defineConfig({
     groups: [
       {
         subpaths: ["./model-server", "./model-server/process"],
-        deps: { alwaysBundle: [/^effect(?:\/|$)/u, /^@effect\//u] },
+        deps: { alwaysBundle: [/^(?:effect(?:\/|$)|@effect\/)/u] },
       },
     ],
   }),

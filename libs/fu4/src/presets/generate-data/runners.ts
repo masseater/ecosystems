@@ -21,11 +21,11 @@ import {
 import type { Section } from "./markdown.ts";
 import { LARGER_RUNNERS, SELF_HOSTED, STANDARD_RUNNERS } from "./sources.ts";
 
-/** @hime5 fu4.generate-data.runners.available-heading */
-const AVAILABLE = /^Available (?<os>\S+) /u;
+/** @hime5 fu4.generate-data.runners.available-prefix */
+const AVAILABLE_PREFIX = "Available ";
 
-/** @hime5 fu4.generate-data.runners.image-path */
-const IMAGE_PATH = /^.*\//u;
+/** @hime5 fu4.generate-data.runners.start */
+const START = 0;
 
 /** @hime5 fu4.generate-data.runners.default-labels-heading */
 const DEFAULT_LABELS = "Using default labels to route jobs";
@@ -60,6 +60,12 @@ const hrefOf = (link: Element): string =>
     Option.getOrElse(() => ""),
   );
 
+const fileNameOf = (href: string): string =>
+  Option.match(Str.lastIndexOf("/")(href), {
+    onNone: () => href,
+    onSome: (slash) => Str.slice(slash + "/".length)(href),
+  });
+
 const standardRow = (row: Element): readonly HostedLabel[] => {
   const cells = selectAll("td", row);
   const os = pipe(
@@ -74,7 +80,7 @@ const standardRow = (row: Element): readonly HostedLabel[] => {
     Arr.map((link) => ({
       label: textOfHtml(link),
       os: Str.toLowerCase(os),
-      image: Str.replace(IMAGE_PATH, "")(hrefOf(link)),
+      image: fileNameOf(hrefOf(link)),
     })),
   );
 };
@@ -97,11 +103,21 @@ const largerLabels =
       })),
     );
 
+const availableOsOf = (title: string): Option.Option<string> => {
+  if (!Str.startsWith(AVAILABLE_PREFIX)(title)) {
+    return Option.none();
+  }
+  const rest = Str.slice(AVAILABLE_PREFIX.length)(title);
+  return pipe(
+    Str.indexOf(" ")(rest),
+    Option.map((space) => Str.slice(START, space)(rest)),
+    Option.filter((os) => Str.isNonEmpty(os) && Str.trim(os) === os),
+  );
+};
+
 const largerSection = (section: Section): readonly HostedLabel[] =>
   pipe(
-    Option.fromNullishOr(AVAILABLE.exec(section.title)),
-    Option.flatMap((match) => Option.fromNullishOr(match.groups)),
-    Option.flatMap((groups) => Option.fromNullishOr(groups["os"])),
+    availableOsOf(section.title),
     Option.map((os) =>
       pipe(
         tablesOf(section),

@@ -53,7 +53,7 @@ it.effect("a kind that does not exist fails with the Typst message", () =>
   Effect.gen(function* unknownKind() {
     const failure = yield* Effect.flip(render("unknown-kind.typ", "light", "svg"));
 
-    expect(failure.message).toMatch(/stranger/v);
+    expect(failure.message).toContain("stranger");
   }),
 );
 
