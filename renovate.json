@@ -17,8 +17,9 @@
   ],
   "packageRules": [
     {
-      "description": "公開ライブラリの engines.node は対応する下限を範囲で書く。Renovate が現在の版に固定すると、その版でしか動かない宣言になる。更新しない。",
+      "description": "公開ライブラリの engines.node は対応する下限を範囲で書く。Renovate が現在の版に固定すると、その版でしか動かない宣言になる。範囲だけを更新しない。ルートや private のワークスペースが固定した版まで止めると、Node のセキュリティリリースに追従できなかった（26.13.1 のまま 26.15.0 が出た）。",
       "matchDepTypes": ["engines"],
+      "matchCurrentValue": "/^[<>=^~]/",
       "enabled": false
     },
     {
