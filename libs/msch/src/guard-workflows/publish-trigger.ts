@@ -4,7 +4,7 @@ import { NOOP, keysOf, runOf, workflowRule } from "@r_masseater/fu4/rules";
 import type { Visitor } from "@r_masseater/fu4/rules";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { simpleCommands } from "#/check-vite-plus/command-words.ts";
+import { simpleCommands } from "#/check-vite-plus/index.ts";
 
 import { childOf, keyNodeOf, rootOf } from "./yaml.ts";
 

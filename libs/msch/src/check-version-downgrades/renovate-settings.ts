@@ -16,7 +16,7 @@ import { parse } from "vite-plus";
 import { RENOVATE_PRESET, RENOVATE_PRESET_SETTINGS } from "#/config/index.ts";
 import { renovatePresetOf } from "#/package/index.ts";
 import { positionOf } from "#/text-position.ts";
-import { KeySchema, childrenOf, keyName } from "#/workspace/config-literal.ts";
+import { KeySchema, childrenOf, keyName } from "#/workspace/index.ts";
 
 /** @hime5 msch.renovate-settings.renovate-file */
 const RENOVATE_DIRS = new Set(["", ".github", ".gitlab"]);
