@@ -1,14 +1,14 @@
 import type { Plugin } from "vite-plus/lint/plugins";
 
-import { noDisabledOracle } from "./oracle-rules/no-disabled-oracle.ts";
-import { noProductionInOracleSlots } from "./oracle-rules/no-production-in-oracle-slots.ts";
-import { noTautologicalCheck } from "./oracle-rules/no-tautological-check.ts";
-import { noTestExportsOrImports } from "./oracle-rules/no-test-exports-or-imports.ts";
-import { oracleFileOnly } from "./oracle-rules/oracle-file-only.ts";
-import { probeForm } from "./oracle-rules/probe-form.ts";
-import { pureOracleSlots } from "./oracle-rules/pure-oracle-slots.ts";
-import { replayableSeed } from "./oracle-rules/replayable-seed.ts";
-import { requireBoundaryWitness } from "./oracle-rules/require-boundary-witness.ts";
+import { noDisabledOracle } from "./no-disabled-oracle.ts";
+import { noProductionInOracleSlots } from "./no-production-in-oracle-slots.ts";
+import { noTautologicalCheck } from "./no-tautological-check.ts";
+import { noTestExportsOrImports } from "./no-test-exports-or-imports.ts";
+import { oracleFileOnly } from "./oracle-file-only.ts";
+import { probeForm } from "./probe-form.ts";
+import { pureOracleSlots } from "./pure-oracle-slots.ts";
+import { replayableSeed } from "./replayable-seed.ts";
+import { requireBoundaryWitness } from "./require-boundary-witness.ts";
 
 /** @hime5 msch.oracle-rules.plugin */
 const oracleLintPlugin: Plugin & { readonly meta: { readonly name: "msch-oracle" } } = {

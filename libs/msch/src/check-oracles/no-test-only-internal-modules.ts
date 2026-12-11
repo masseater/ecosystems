@@ -14,7 +14,7 @@ import {
   pipe,
 } from "effect";
 
-import { publicEntryFiles } from "#/build-workspace-settings/workspace-public-entries.ts";
+import { publicEntryFiles } from "#/build-workspace-settings/index.ts";
 import { literalOf, nestedValues, recordedEntries } from "#/workspace/index.ts";
 
 import {

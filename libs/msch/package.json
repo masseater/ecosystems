@@ -49,7 +49,7 @@
     "./decision-rules": "./src/decision-rules.ts",
     "./baseline-rules": "./src/baseline-rules.ts",
     "./lint-rules": "./src/define-lint-rules/index.ts",
-    "./oracle-rules": "./src/oracle-rules.ts",
+    "./oracle-rules": "./src/oracle-rules/index.ts",
     "./oxlint": "./src/oxlint.ts",
     "./vite": {
       "types": "./src/vite.d.ts"

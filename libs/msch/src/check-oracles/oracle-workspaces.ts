@@ -13,7 +13,7 @@ import {
 import { extname } from "pathe";
 import { parse } from "vite-plus";
 
-import { MSCH_ORACLES } from "#/build-workspace-settings/workspace-settings.ts";
+import { MSCH_ORACLES } from "#/build-workspace-settings/index.ts";
 import { literalSettings, workspaceConfigOf, workspaceDirectories } from "#/workspace/index.ts";
 
 /** @hime5 msch.oracle-workspaces.read-concurrency */
