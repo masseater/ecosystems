@@ -7,7 +7,7 @@ import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 import { extname } from "pathe";
 
-import { isScriptFile, isTsExtension } from "./oracle-workspaces.ts";
+import { isScriptFile, TS_EXTENSION_SET } from "./oracle-workspaces.ts";
 import type { OracleWorkspace } from "./oracle-workspaces.ts";
 
 /** @hime5 msch.allowed-src-files.rule */
@@ -92,7 +92,7 @@ const isAllowedStem = (stem: string, extension: string, allowsServer: boolean): 
 
 const isAllowedScriptName = (name: string, allowsServer: boolean): boolean => {
   const extension = extname(name);
-  if (!isTsExtension(extension)) {
+  if (!TS_EXTENSION_SET.has(extension)) {
     return false;
   }
   return isAllowedStem(stripSuffix(name, extension), extension, allowsServer);

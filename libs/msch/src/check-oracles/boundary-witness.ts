@@ -247,16 +247,14 @@ const mergeAnalyses = (items: readonly BoundaryAnalysis[]): BoundaryAnalysis => 
   ),
 });
 
-const walkAnalysis = (node: unknown): BoundaryAnalysis => {
+export const analyzeBoundaryAst = (node: unknown): BoundaryAnalysis => {
   if (Arr.isArray(node)) {
-    return mergeAnalyses(pipe(node, Arr.map(walkAnalysis)));
+    return mergeAnalyses(pipe(node, Arr.map(analyzeBoundaryAst)));
   }
   if (!isAstNode(node)) {
     return EMPTY_ANALYSIS;
   }
   const own = nodeAnalysisOf(node);
-  const children = pipe(childrenOf(node), Arr.map(walkAnalysis));
+  const children = pipe(childrenOf(node), Arr.map(analyzeBoundaryAst));
   return mergeAnalyses([own, ...children]);
 };
-
-export const analyzeBoundaryAst = (program: AstNode): BoundaryAnalysis => walkAnalysis(program);

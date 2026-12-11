@@ -31,7 +31,7 @@ const SCRIPT_EXTENSIONS = new Set(
 export const TS_EXTENSIONS: readonly string[] = [".ts", ".tsx"];
 
 /** @hime5 msch.oracle-workspaces.ts-extension-set */
-const TS_EXTENSION_SET = new Set(TS_EXTENSIONS);
+export const TS_EXTENSION_SET = new Set(TS_EXTENSIONS);
 
 /** @hime5 msch.oracle-workspaces.jsx-extensions */
 const JSX_EXTENSIONS = new Set([".tsx", ".jsx", ".mtsx", ".mjsx", ".ctsx", ".cjsx"]);
@@ -75,8 +75,6 @@ export const numberField = (node: AstNode, key: string): Option.Option<number> =
 };
 
 export const isScriptFile = (filePath: string): boolean => SCRIPT_EXTENSIONS.has(extname(filePath));
-
-export const isTsExtension = (extension: string): boolean => TS_EXTENSION_SET.has(extension);
 
 export const isDeclarationFile = (filePath: string): boolean =>
   Str.endsWith(DECLARATION_SUFFIX)(baseName(filePath));
