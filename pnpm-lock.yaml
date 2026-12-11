@@ -1558,6 +1558,9 @@ importers:
       '@r_masseater/workers-otel':
         specifier: workspace:>=0.1.0
         version: link:../workers-otel
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.6(fast-check@4.11.0)(vitest@5.1.2)
       '@textlint/kernel':
         specifier: 'catalog:'
         version: 16.1.4(supports-color@10.2.2)
@@ -1573,6 +1576,9 @@ importers:
       effect:
         specifier: catalog:stack
         version: 4.2.1
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       oxlint:
         specifier: 'catalog:'
         version: 1.96.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.9.0(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.65.2)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))
@@ -2147,6 +2153,9 @@ importers:
       '@size-limit/file':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.6(fast-check@4.11.0)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -2159,6 +2168,9 @@ importers:
       effect:
         specifier: catalog:stack
         version: 4.2.1
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       fflate:
         specifier: 'catalog:'
         version: 0.8.3
