@@ -1329,7 +1329,7 @@ importers:
         specifier: workspace:>=0.6.0
         version: link:../node-repo
       '@r_masseater/y8':
-        specifier: workspace:>=0.16.0
+        specifier: workspace:>=0.18.0
         version: link:../y8
       mdast-util-to-string:
         specifier: 'catalog:'

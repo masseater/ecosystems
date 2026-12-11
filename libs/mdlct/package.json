@@ -51,7 +51,7 @@
   },
   "dependencies": {
     "@r_masseater/node-repo": "workspace:>=0.6.0",
-    "@r_masseater/y8": "workspace:>=0.16.0",
+    "@r_masseater/y8": "workspace:>=0.18.0",
     "mdast-util-to-string": "catalog:",
     "remark-parse": "catalog:",
     "unified": "catalog:",
