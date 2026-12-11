@@ -1341,7 +1341,7 @@ importers:
         specifier: workspace:>=0.6.0
         version: link:../node-repo
       '@r_masseater/y8':
-        specifier: workspace:>=0.16.0
+        specifier: workspace:>=0.18.0
         version: link:../y8
       mdast-util-to-string:
         specifier: 'catalog:'
@@ -1420,7 +1420,7 @@ importers:
         specifier: workspace:*
         version: link:../fu4
       '@r_masseater/hime5':
-        specifier: workspace:>=0.5.0
+        specifier: workspace:>=0.7.0
         version: link:../hime5
       '@r_masseater/mdlct':
         specifier: workspace:>=0.15.0
