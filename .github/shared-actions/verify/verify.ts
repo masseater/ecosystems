@@ -23,27 +23,25 @@ const HALF = 2;
 /** @hime5 ecosystems.verify.separator */
 const SEPARATOR = "#";
 
-/** @hime5 ecosystems.verify.verify-task */
-const VERIFY = env("VERIFY_TASK");
-
 /** @hime5 ecosystems.verify.planned-task */
-interface PlannedTask {
+export interface PlannedTask {
   readonly dependsOn: readonly string[];
   readonly durationMs: number;
   readonly runs: boolean;
 }
 
 /** @hime5 ecosystems.verify.plan */
-type Plan = Readonly<Record<string, PlannedTask>>;
+export type Plan = Readonly<Record<string, PlannedTask>>;
 
 /** @hime5 ecosystems.verify.durations */
-type Durations = Readonly<Record<string, number>>;
+export type Durations = Readonly<Record<string, number>>;
 
 /** @hime5 ecosystems.verify.split */
-interface Split {
+export interface Split {
   readonly plan: Plan;
   readonly durations: Durations;
   readonly count: number;
+  readonly verifyTask: string;
 }
 
 const passes = (args: readonly string[]): boolean =>
@@ -107,8 +105,8 @@ const plannedTaskOf = (task: unknown): PlannedTask => {
   };
 };
 
-const readPlan = (): Plan => {
-  const plan = field(JSON.parse(run("vp", ["run", "--dry-run", "--json", VERIFY])), "plan");
+const readPlan = (verifyTask: string): Plan => {
+  const plan = field(JSON.parse(run("vp", ["run", "--dry-run", "--json", verifyTask])), "plan");
   if (!isRecord(plan)) {
     return {};
   }
@@ -123,7 +121,7 @@ const dependenciesOf = (plan: Plan, id: string): readonly string[] => {
   return task.dependsOn;
 };
 
-const closureOf = (plan: Plan, root: string): ReadonlySet<string> => {
+export const closureOf = (plan: Plan, root: string): ReadonlySet<string> => {
   const seen = new Set<string>();
   const pending = [root];
   for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
@@ -170,8 +168,8 @@ const expanded = (plan: Plan, id: string): readonly string[] => {
   return dependenciesOf(plan, id).flatMap((dependency) => expanded(plan, dependency));
 };
 
-const rootsOf = (plan: Plan): readonly string[] => [
-  ...new Set(dependenciesOf(plan, VERIFY).flatMap((root) => expanded(plan, root))),
+export const rootsOf = (plan: Plan, verifyTask: string): readonly string[] => [
+  ...new Set(dependenciesOf(plan, verifyTask).flatMap((root) => expanded(plan, root))),
 ];
 
 const weigher = (durations: Durations): ((task: string) => number) => {
@@ -179,8 +177,12 @@ const weigher = (durations: Durations): ((task: string) => number) => {
   return (task) => durations[task] ?? fallback;
 };
 
-const heaviestFirst = (plan: Plan, weightOf: (task: string) => number): readonly string[] =>
-  rootsOf(plan)
+const heaviestFirst = (
+  plan: Plan,
+  verifyTask: string,
+  weightOf: (task: string) => number,
+): readonly string[] =>
+  rootsOf(plan, verifyTask)
     .map((root) => ({
       root,
       weight: total([...closureOf(plan, root)].map((task) => weightOf(task))),
@@ -190,7 +192,12 @@ const heaviestFirst = (plan: Plan, weightOf: (task: string) => number): readonly
     )
     .map(({ root }) => root);
 
-const partition = ({ plan, durations, count }: Split): readonly (readonly string[])[] => {
+export const partition = ({
+  plan,
+  durations,
+  count,
+  verifyTask,
+}: Split): readonly (readonly string[])[] => {
   const weightOf = weigher(durations);
   const shards = Array.from({ length: count }, () => ({
     roots: new Array<string>(),
@@ -210,7 +217,7 @@ const partition = ({ plan, durations, count }: Split): readonly (readonly string
       }
     }
   };
-  for (const root of heaviestFirst(plan, weightOf)) {
+  for (const root of heaviestFirst(plan, verifyTask, weightOf)) {
     place(root);
   }
   return shards.map((shard) => shard.roots.toSorted());
@@ -231,7 +238,7 @@ const groupRun = (roots: readonly string[]): readonly (readonly string[])[] => {
   return [...filtered, ...atRoot];
 };
 
-const minimalRoots = (plan: Plan, roots: readonly string[]): readonly string[] => {
+export const minimalRoots = (plan: Plan, roots: readonly string[]): readonly string[] => {
   const entries = roots.map((root) => ({ root, closure: closureOf(plan, root) }));
   return roots.filter(
     (root) => !entries.some(({ root: other, closure }) => other !== root && closure.has(root)),
@@ -259,8 +266,8 @@ const durationOf = (plan: Plan, task: string): number => {
   return planned.durationMs;
 };
 
-const measured = (roots: readonly string[]): Durations => {
-  const after = readPlan();
+const measured = (verifyTask: string, roots: readonly string[]): Durations => {
+  const after = readPlan(verifyTask);
   const tasks = new Set(roots.flatMap((root) => [...closureOf(after, root)]));
   return Object.fromEntries([...tasks].map((task) => [task, durationOf(after, task)]));
 };
@@ -269,12 +276,13 @@ const measured = (roots: readonly string[]): Durations => {
 interface ShardRun {
   readonly index: number;
   readonly assignment: readonly (readonly string[])[];
+  readonly verifyTask: string;
 }
 
-const report = ({ index, assignment }: ShardRun): void => {
+const report = ({ index, assignment, verifyTask }: ShardRun): void => {
   const file = env("VERIFY_SHARD_REPORT");
   const hash = createHash("sha256").update(JSON.stringify(assignment)).digest("hex");
-  const durations = measured(assignment[index] ?? []);
+  const durations = measured(verifyTask, assignment[index] ?? []);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(
     file,
@@ -282,34 +290,38 @@ const report = ({ index, assignment }: ShardRun): void => {
   );
 };
 
-const verifyShard = (index: number, count: number): boolean => {
-  const plan = readPlan();
+const verifyShard = (verifyTask: string, index: number, count: number): boolean => {
+  const plan = readPlan(verifyTask);
   const durations = readDurations(env("VERIFY_DURATIONS"));
-  const assignment = partition({ plan, durations, count });
+  const assignment = partition({ plan, durations, count, verifyTask });
   const roots = assignment[index] ?? [];
   console.log(`shard ${String(index)} of ${String(count)} runs ${roots.join(", ")}`);
   const passed = runAll(plan, roots);
-  report({ index, assignment });
+  report({ index, assignment, verifyTask });
   return passed;
 };
 
-const verifyWhole = (): boolean => {
-  if (passes([VERIFY])) {
+const verifyWhole = (verifyTask: string): boolean => {
+  if (passes([verifyTask])) {
     return true;
   }
-  const plan = readPlan();
-  return runAll(plan, rootsOf(plan));
+  const plan = readPlan(verifyTask);
+  return runAll(plan, rootsOf(plan, verifyTask));
 };
 
-const verify = (count: number): boolean => {
+const verify = (verifyTask: string, count: number): boolean => {
   if (count > SINGLE) {
-    return verifyShard(Number.parseInt(env("VERIFY_SHARD"), DECIMAL), count);
+    return verifyShard(verifyTask, Number.parseInt(env("VERIFY_SHARD"), DECIMAL), count);
   }
-  return verifyWhole();
+  return verifyWhole(verifyTask);
 };
 
-/** @hime5 ecosystems.verify.passed */
-const passed = verify(Number.parseInt(optionalEnv("VERIFY_SHARDS") ?? String(SINGLE), DECIMAL));
-if (!passed) {
-  process.exitCode = EXIT_FAILURE;
+if (import.meta.main) {
+  const passed = verify(
+    env("VERIFY_TASK"),
+    Number.parseInt(optionalEnv("VERIFY_SHARDS") ?? String(SINGLE), DECIMAL),
+  );
+  if (!passed) {
+    process.exitCode = EXIT_FAILURE;
+  }
 }

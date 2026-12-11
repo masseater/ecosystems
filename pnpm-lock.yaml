@@ -339,6 +339,9 @@ catalogs:
     '@tanstack/intent':
       specifier: 0.5.7
       version: 0.5.7
+    '@tanstack/oracles':
+      specifier: 0.0.6
+      version: 0.0.6
     '@tanstack/router-core':
       specifier: 1.171.39
       version: 1.171.39
@@ -468,6 +471,9 @@ catalogs:
     eslint-plugin-react-hooks:
       specifier: 7.1.1
       version: 7.1.1
+    fast-check:
+      specifier: 4.11.0
+      version: 4.11.0
     fast-xml-parser:
       specifier: 5.12.1
       version: 5.12.1
@@ -772,6 +778,9 @@ importers:
       '@r_masseater/msch':
         specifier: workspace:*
         version: link:libs/msch
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.6(fast-check@4.11.0)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -784,6 +793,9 @@ importers:
       fallow-type-aware:
         specifier: catalog:stack
         version: 3.54.0(patch_hash=dda15d55fd2db95a7de9a8a97ab410ada140ee1f317b2238dea7939a27d6ed7f)(tsrs@7.1.0-beta.tsrs9)
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.0.2009
@@ -1778,12 +1790,18 @@ importers:
       '@r_masseater/workers-otel':
         specifier: workspace:>=0.1.0
         version: link:../workers-otel
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.6(fast-check@4.11.0)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       effect:
         specifier: catalog:stack
         version: 4.2.1
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       minimatch:
         specifier: 'catalog:'
         version: 11.0.10
@@ -5704,6 +5722,14 @@ packages:
     engines: {node: '>=20.12.0'}
     hasBin: true
 
+  '@tanstack/oracles@0.0.6':
+    resolution: {integrity: sha512-Wi6AFxDtRBTmOqwtgiuQEgpzREd0PL+QpGgnXJbATimMYM5UIWufh0ObbPo0lbQFSZjUSGDclsFanoQLpKbugA==}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      fast-check: ^4.0.0
+      vitest: ^4.1.0 || ^5.0.0
+
   '@tanstack/react-router@1.170.46':
     resolution: {integrity: sha512-ez1iNIhsPjGlaDHg3BXWs67EWVIYzB2tbopEHYDESdkO7owgkGb5de52+5Kv2v1fxdkggcNzo35bdk4arTVGQw==}
     engines: {node: '>=20.19'}
@@ -7580,6 +7606,10 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
+  fast-check@4.11.0:
+    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
+    engines: {node: '>=12.17.0'}
+
   fast-decode-uri-component@1.0.1:
     resolution: {integrity: sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg==}
 
@@ -9136,6 +9166,9 @@ packages:
   puppeteer-core@26.0.0:
     resolution: {integrity: sha512-GNnGKv4g7uXepoXMsQGt8ghgongs9MKF/lzN5RDlbpEY0IOY9G46NfHZmw1IcEUyB9ufeAZh+PZ6NdvJkHzvBQ==}
     engines: {node: '>=22.12.0'}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   qified@0.10.1:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
@@ -13422,6 +13455,11 @@ snapshots:
 
   '@tanstack/intent@0.5.7(patch_hash=e09eeb3df3fb1c5b10b27f0ef53445abc6f7156232f6ae9b0075bc6be689a681)': {}
 
+  '@tanstack/oracles@0.0.6(fast-check@4.11.0)(vitest@5.1.2)':
+    dependencies:
+      fast-check: 4.11.0
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(happy-dom@21.0.4)
+
   '@tanstack/react-router@1.170.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/history': 1.162.5
@@ -15473,6 +15511,10 @@ snapshots:
       '@fallow-cli/win32-arm64-msvc': 3.54.0
       '@fallow-cli/win32-x64-msvc': 3.54.0
 
+  fast-check@4.11.0:
+    dependencies:
+      pure-rand: 8.4.2
+
   fast-decode-uri-component@1.0.1: {}
 
   fast-deep-equal@3.1.3: {}
@@ -17303,6 +17345,8 @@ snapshots:
       - proxy-agent
       - utf-8-validate
       - yauzl
+
+  pure-rand@8.4.2: {}
 
   qified@0.10.1:
     dependencies:
