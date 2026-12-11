@@ -23,7 +23,7 @@ const built = await repositoryConfig({
         ],
       },
     ],
-    ignoreDependencies: ["@effect/language-service"],
+    ignoreDependencies: ["@effect/language-service", "@tanstack/oracles"],
     ignorePatterns: [
       ".claude/**",
       ".github/shared-actions/**",

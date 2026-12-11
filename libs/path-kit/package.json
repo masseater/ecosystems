@@ -19,8 +19,10 @@
   },
   "devDependencies": {
     "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
+    "fast-check": "catalog:",
     "minimatch": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"

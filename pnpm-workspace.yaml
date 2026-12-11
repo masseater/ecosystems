@@ -181,6 +181,8 @@ catalog:
   tesseract.js: 7.0.0
   unpdf: 2.2.3
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+  "@tanstack/oracles": 0.0.6
+  fast-check: 4.11.0
 catalogs:
   stack:
     "@distilled.cloud/cloudflare": 1.0.0-rc.23
@@ -312,6 +314,7 @@ minimumReleaseAgeExclude:
   - "@fallow-cli/win32-x64-msvc@3.54.0"
   - fallow-type-aware@3.54.0
   - fallow@3.54.0
+  - "@tanstack/oracles@0.0.6"
 
 cargo:
   enabled: true

@@ -13,11 +13,17 @@ const VALUE = 1;
 const NONE = 0;
 
 /** @hime5 ecosystems.verify-shards.report */
-interface Report {
+export interface Report {
   readonly shard: number;
   readonly shards: number;
   readonly assignment: string;
   readonly durations: Readonly<Record<string, number>>;
+}
+
+/** @hime5 ecosystems.verify-shards.verification */
+export interface Verification {
+  readonly result: string;
+  readonly reports: readonly Report[];
 }
 
 const numbers = (value: unknown): Readonly<Record<string, number>> => {
@@ -34,7 +40,7 @@ const numbers = (value: unknown): Readonly<Record<string, number>> => {
 const isShard = (shard: unknown, shards: unknown, assignment: unknown): boolean =>
   typeof shard === "number" && typeof shards === "number" && typeof assignment === "string";
 
-const reportFrom = (parsed: unknown): readonly Report[] => {
+export const reportFrom = (parsed: unknown): readonly Report[] => {
   if (!isRecord(parsed)) {
     return [];
   }
@@ -86,6 +92,9 @@ const countProblems = (reports: readonly Report[]): readonly string[] => {
 
 const missingProblems = (reports: readonly Report[]): readonly string[] => {
   const [count = NONE] = reports.map((report) => report.shards);
+  if (!Number.isInteger(count) || count <= NONE) {
+    return [];
+  }
   const seen = new Set(reports.map((report) => report.shard));
   const missing = Array.from({ length: count }, (_slot, index) => index).filter(
     (index) => !seen.has(index),
@@ -103,27 +112,25 @@ const assignmentProblems = (reports: readonly Report[]): readonly string[] => {
   return ["the shards split the tasks in different ways"];
 };
 
-/** @hime5 ecosystems.verify-shards.reports */
-const reports = reportsIn(env("VERIFY_REPORTS"));
-
-/** @hime5 ecosystems.verify-shards.durations-target */
-const target = env("VERIFY_DURATIONS");
-
-/** @hime5 ecosystems.verify-shards.merged-durations */
-const merged = Object.fromEntries(reports.flatMap((report) => Object.entries(report.durations)));
-mkdirSync(path.dirname(target), { recursive: true });
-writeFileSync(target, JSON.stringify(merged));
-
-/** @hime5 ecosystems.verify-shards.problems */
-const problems = [
-  ...resultProblems(env("VERIFY_RESULT")),
+export const problemsOf = ({ result, reports }: Verification): readonly string[] => [
+  ...resultProblems(result),
   ...countProblems(reports),
   ...missingProblems(reports),
   ...assignmentProblems(reports),
 ];
-for (const problem of problems) {
-  console.error(`verify failed: ${problem}`);
-}
-if (problems.length > NONE) {
-  process.exitCode = EXIT_FAILURE;
+
+if (import.meta.main) {
+  const reports = reportsIn(env("VERIFY_REPORTS"));
+  const target = env("VERIFY_DURATIONS");
+  const merged = Object.fromEntries(reports.flatMap((report) => Object.entries(report.durations)));
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, JSON.stringify(merged));
+
+  const problems = problemsOf({ result: env("VERIFY_RESULT"), reports });
+  for (const problem of problems) {
+    console.error(`verify failed: ${problem}`);
+  }
+  if (problems.length > NONE) {
+    process.exitCode = EXIT_FAILURE;
+  }
 }
