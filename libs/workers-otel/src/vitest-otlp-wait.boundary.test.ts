@@ -1,10 +1,21 @@
-import { trace } from "@opentelemetry/api";
+import { context, logs, metrics, propagation, trace } from "@opentelemetry/api";
 import { NodeSDK } from "@opentelemetry/sdk-node";
+import { clearTelemetry, receivedSpans, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import { Duration, Effect } from "effect";
 import { expect, test } from "vite-plus/test";
 
-import { shutDownAndUnregister } from "./node-sdk.test.support.ts";
-import { clearTelemetry, receivedSpans, waitForSpans } from "./vitest-otlp.ts";
+const shutDownAndUnregister = (sdk: NodeSDK): Effect.Effect<void> =>
+  Effect.promise(() => sdk.shutdown()).pipe(
+    Effect.andThen(
+      Effect.sync(() => {
+        trace.disable();
+        metrics.disable();
+        logs.disable();
+        propagation.disable();
+        context.disable();
+      }),
+    ),
+  );
 
 /** @hime5 workers-otel.test.vitest-otlp-wait.short-wait-millis */
 const SHORT_WAIT_MILLIS = 50;

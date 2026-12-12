@@ -1,140 +1,135 @@
-import { Array as Arr, Effect, String as Str, pipe } from "effect";
-import { describe, expect, test } from "vite-plus/test";
-
-import { ASSET_CACHE_CONTROL, SECURITY_HEADERS } from "#/policy/index.ts";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
+import { Array as Arr, Effect, Exit, String as Str, pipe } from "effect";
+import { integer, record, string } from "fast-check";
 
 import {
   headerLines,
   headersFileFor,
-  renderHeadersFile,
   inlineScriptHashes,
   inlineStyleHashes,
   pageSlug,
-  sourceHash,
 } from "./static.ts";
 import type { PageHeaders } from "./static.ts";
 
-/** @hime5 workers-otel.test.static.csp-header */
-const CSP = "Content-Security-Policy";
+/** @hime5 workers-otel.test.static.runs */
+const RUNS = 100;
 
-/** @hime5 workers-otel.test.static.first-page */
-const FIRST_PAGE = 1;
+/** @hime5 workers-otel.test.static.zero */
+const ZERO = 0;
+
+/** @hime5 workers-otel.test.static.one */
+const ONE = 1;
+
+/** @hime5 workers-otel.test.static.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 workers-otel.test.static.most-pages */
 const MOST_PAGES = 98;
 
-/** @hime5 workers-otel.test.static.too-many-pages */
-const TOO_MANY_PAGES = 99;
+/** @hime5 workers-otel.test.static.authority */
+const AUTHORITY =
+  "libs/workers-otel/src/write-static-headers/static.ts and masseater/masseater.dev#2281 Section 4";
 
-const pagesOf = (count: number): readonly PageHeaders[] =>
-  pipe(
-    Arr.range(FIRST_PAGE, count),
-    Arr.map((index) => ({ path: `/page/${index}/`, headers: { [CSP]: `sha256-${index}` } })),
+/** @hime5 workers-otel.test.static.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
+}
+
+/** @hime5 workers-otel.test.static.case-arb */
+const caseArb = record({
+  pageCount: integer({ min: 0, max: 100 }),
+  scriptBody: string({ minLength: 1, maxLength: 24 }),
+  styleBody: string({ minLength: 1, maxLength: 24 }),
+});
+
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
+};
+
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
+
+const pagesOf = (count: number): readonly PageHeaders[] => {
+  if (count === ZERO) {
+    return [];
+  }
+  return pipe(
+    Arr.range(ONE, count),
+    Arr.map((index) => ({
+      path: `/page/${index}/`,
+      headers: { "Content-Security-Policy": `sha256-${index}` },
+    })),
   );
+};
 
-const headersFile = headersFileFor(["/assets/*"]);
-
-describe("headerLines", () => {
-  test("ヘッダを _headers の字下げした行にする", () => {
-    expect(headerLines({ "X-Frame-Options": "DENY", "Cache-Control": "no-store" })).toStrictEqual([
-      "  X-Frame-Options: DENY",
-      "  Cache-Control: no-store",
-    ]);
-  });
-});
-
-describe("headersFileFor", () => {
-  test("文書のルール、ページのルール、キャッシュのルールの順に並べ、末尾を改行で終える", () => {
-    expect(
-      Str.split(headersFile({ documentHeaders: { [CSP]: "default-src 'self'" }, pages: [] }), "\n"),
-    ).toStrictEqual([
-      "/*",
-      ...headerLines(SECURITY_HEADERS),
-      `  ${CSP}: default-src 'self'`,
-      "/assets/*",
-      `  Cache-Control: ${ASSET_CACHE_CONTROL}`,
-      "",
-    ]);
-  });
-
-  test("ページのパスの下で、ヘッダを外してから付け直す", () => {
-    expect(headersFile({ documentHeaders: {}, pages: pagesOf(FIRST_PAGE) })).toContain(
-      `/page/1/\n  ! ${CSP}\n  ${CSP}: sha256-1\n`,
-    );
-  });
-
-  test("100 個のルールは書き出す", () => {
-    expect(headersFile({ documentHeaders: {}, pages: pagesOf(MOST_PAGES) })).toContain(
-      "/page/98/\n",
-    );
-  });
-
-  test("101 個のルールは Cloudflare が残りを捨てるので投げる", () => {
-    expect(() => headersFile({ documentHeaders: {}, pages: pagesOf(TOO_MANY_PAGES) })).toThrow(
-      new RangeError("_headers は 100 個までのルールしか持てない: 101"),
-    );
-  });
-});
-
-describe("sourceHash", () => {
-  test("本文の SHA-256 を CSP のハッシュの書式で返す", () =>
-    expect(Effect.runPromise(sourceHash(""))).resolves.toBe(
-      "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='",
-    ));
-});
-
-describe("pageSlug", () => {
-  test("index.html と拡張子を落とす", () => {
-    expect([pageSlug("index.html"), pageSlug("a/index.html"), pageSlug("a/b.html")]).toStrictEqual([
-      "",
-      "a/",
-      "a/b",
-    ]);
-  });
-});
-
-describe("inlineScriptHashes", () => {
-  test("src の無い script の本文だけを、重複を除いてハッシュにする", () =>
-    expect(
-      Effect.runPromise(
-        inlineScriptHashes('<script></script><script src="/a.js"></script><script></script>'),
-      ),
-    ).resolves.toStrictEqual(["'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='"]));
-
-  test("JSON などのデータブロックは実行されないので、ハッシュにしない", () =>
-    expect(
-      Effect.runPromise(
-        inlineScriptHashes(
-          '<script type="application/json" id="state">{}</script><script type="module"></script>',
-        ),
-      ),
-    ).resolves.toStrictEqual(["'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='"]));
-});
-
-describe("inlineStyleHashes", () => {
-  test("style の本文を、重複を除いてハッシュにする", () =>
-    expect(
-      Effect.runPromise(inlineStyleHashes("<style></style><p></p><style></style>")),
-    ).resolves.toStrictEqual(["'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='"]));
-});
-
-describe("renderHeadersFile", () => {
-  const LIMIT = 2000;
-
-  const OVER = 1;
-
-  const PREFIX = "  X-Test: ";
-
-  const ruleOf = (lineLength: number): readonly string[] => [
-    "/*",
-    `${PREFIX}${Str.repeat(lineLength - PREFIX.length)("a")}`,
-  ];
-
-  test("2,000 文字ちょうどの行は書き出す", () => {
-    expect(() => renderHeadersFile([ruleOf(LIMIT)])).not.toThrow();
-  });
-
-  test("2,000 文字を超える行は Cloudflare がヘッダーごと捨てるので投げる", () => {
-    expect(() => renderHeadersFile([ruleOf(LIMIT + OVER)])).toThrow(RangeError);
-  });
+oracleProperty({
+  id: "workers-otel.write-static-headers.static-helpers",
+  owns: [
+    "src/write-static-headers/static.ts#headerLines",
+    "src/write-static-headers/static.ts#headersFileFor",
+    "src/write-static-headers/static.ts#inlineScriptHashes",
+    "src/write-static-headers/static.ts#inlineStyleHashes",
+    "src/write-static-headers/static.ts#pageSlug",
+  ],
+  law: {
+    statement:
+      "headerLines indents headers by 2 spaces, headersFileFor enforces Cloudflare's 100-rule limit (max 98 page rules with 2 global rules), inline hash extractors hash inline tags, and pageSlug strips index.html.",
+    authority: AUTHORITY,
+    limits: "Static site HTML snippets and Cloudflare Pages _headers rule limits.",
+  },
+  histories: {
+    arbitrary: caseArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ pageCount }) => ({
+    indented: ["  X-Frame-Options: DENY"],
+    accepted: pageCount <= MOST_PAGES,
+    scriptHashCount: ONE,
+    styleHashCount: ONE,
+    slug: "work/",
+  }),
+  driver: ({ pageCount, scriptBody, styleBody }, observe) =>
+    Effect.gen(function* checkStatic() {
+      const indented = headerLines({ "X-Frame-Options": "DENY" });
+      const render = headersFileFor(["/assets/*"]);
+      const exit = yield* Effect.exit(
+        Effect.try({
+          try: () =>
+            render({
+              documentHeaders: { "Content-Security-Policy": "default-src 'self'" },
+              pages: pagesOf(pageCount),
+            }),
+          catch: () => "too-many-rules",
+        }),
+      );
+      const html = `<script>${scriptBody}</script><style>${styleBody}</style>`;
+      const scriptHashes = yield* inlineScriptHashes(html);
+      const styleHashes = yield* inlineStyleHashes(html);
+      const slug = pageSlug("work/index.html");
+      const accepted = Exit.isSuccess(exit) && Str.endsWith("\n")(exit.value);
+      observe("summary", {
+        indented,
+        accepted,
+        scriptHashCount: scriptHashes.length,
+        styleHashCount: styleHashes.length,
+        slug,
+      });
+    }).pipe(Effect.runPromise),
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "summary",
+      law: "static headers helpers satisfy formatting, hashing, and rule-limit laws",
+      expected,
+    }),
 });

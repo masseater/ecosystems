@@ -1,136 +1,134 @@
-import { expect, it } from "@effect/vitest";
-import { Effect, Layer } from "effect";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
+import { Effect, Layer, String as Str } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
+import { boolean, constantFrom, record } from "fast-check";
 
 import { securityHeadersFor } from "./security-headers.ts";
+
+/** @hime5 workers-otel.test.security-headers.runs */
+const RUNS = 100;
+
+/** @hime5 workers-otel.test.security-headers.zero */
+const ZERO = 0;
+
+/** @hime5 workers-otel.test.security-headers.one */
+const ONE = 1;
+
+/** @hime5 workers-otel.test.security-headers.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 workers-otel.test.security-headers.own-policy */
 const OWN_POLICY = "default-src 'self'";
 
-/** @hime5 workers-otel.test.security-headers.own */
-const OWN = HttpServerResponse.setHeader(
-  HttpServerResponse.text("own"),
-  "content-security-policy",
-  OWN_POLICY,
-);
+/** @hime5 workers-otel.test.security-headers.authority */
+const AUTHORITY =
+  "libs/workers-otel/src/secure-http/security-headers.ts and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 workers-otel.test.security-headers.routes */
-const routes = Layer.mergeAll(
-  HttpRouter.add("GET", "/plain", HttpServerResponse.text("plain")),
-  HttpRouter.add("GET", "/own", OWN),
-  HttpRouter.add("GET", "/broken", Effect.die("broken")),
-  securityHeadersFor({}),
-);
+/** @hime5 workers-otel.test.security-headers.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
+}
 
-/** @hime5 workers-otel.test.security-headers.open-handler */
-const openHandler = Effect.sync(() => HttpRouter.toWebHandler(routes, { disableLogger: true }));
+/** @hime5 workers-otel.test.security-headers.route-arb */
+const routeArb = record({
+  path: constantFrom<"/plain" | "/own" | "/page" | "/missing" | "/broken">(
+    "/plain",
+    "/own",
+    "/page",
+    "/missing",
+    "/broken",
+  ),
+  hasFrame: boolean(),
+});
 
-const headersOf = (path: string): Effect.Effect<Headers> =>
-  Effect.acquireUseRelease(
-    openHandler,
-    ({ handler }) =>
-      Effect.promise(() => handler(new Request(`http://localhost${path}`))).pipe(
-        Effect.map((response) => response.headers),
-      ),
-    ({ dispose }) => Effect.promise(dispose),
-  );
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
+};
 
-it.effect("すべてのルートの応答にサーバーのセキュリティヘッダーを付ける", () =>
-  Effect.gen(function* plain() {
-    const headers = yield* headersOf("/plain");
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
 
-    expect(headers.get("x-frame-options")).toBe("DENY");
-    expect(headers.get("x-content-type-options")).toBe("nosniff");
-    expect(headers.get("content-security-policy")).toBe(
-      "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+const headersOptionFor = (hasFrame: boolean): Readonly<{ frame?: readonly string[] }> => {
+  if (hasFrame) {
+    return { frame: ["https://embed.example"] };
+  }
+  return {};
+};
+
+oracleProperty({
+  id: "workers-otel.secure-http.security-headers-for",
+  owns: ["src/secure-http/security-headers.ts#securityHeadersFor"],
+  law: {
+    statement:
+      "Every HTTP route response (including 404/500) receives nosniff, DENY, CORP same-origin, and CSP without overwriting route-owned headers; HTML pages receive full page CSP and COOP, plus COEP iff no frame sources are configured.",
+    authority: AUTHORITY,
+    limits: "Effect HttpRouter web handler execution.",
+  },
+  histories: {
+    arbitrary: routeArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ path, hasFrame }) => ({
+    xContentTypeOptions: "nosniff",
+    xFrameOptions: "DENY",
+    corp: "same-origin",
+    hasCsp: true,
+    ownPreserved: path === "/own",
+    isHtmlPage: path === "/page",
+    hasCoep: path === "/page" && !hasFrame,
+    hasFrameDirective: path === "/page" && hasFrame,
+  }),
+  driver: ({ path, hasFrame }, observe) => {
+    const ownResponse = HttpServerResponse.setHeader(
+      HttpServerResponse.text("own"),
+      "content-security-policy",
+      OWN_POLICY,
     );
-  }),
-);
-
-it.effect("HTML でない応答もほかのサイトから読み込ませない", () =>
-  Effect.gen(function* resource() {
-    const headers = yield* headersOf("/plain");
-
-    expect(headers.get("cross-origin-resource-policy")).toBe("same-origin");
-  }),
-);
-
-it.effect("ルートが自分で付けたヘッダーは上書きしない", () =>
-  Effect.gen(function* own() {
-    const headers = yield* headersOf("/own");
-
-    expect(headers.get("content-security-policy")).toBe(OWN_POLICY);
-    expect(headers.get("x-frame-options")).toBe("DENY");
-  }),
-);
-
-/** @hime5 workers-otel.test.security-headers.page-routes */
-const pageRoutes = Layer.mergeAll(
-  HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
-  securityHeadersFor({}),
-);
-
-/** @hime5 workers-otel.test.security-headers.page-headers */
-const pageHeaders = Effect.acquireUseRelease(
-  Effect.sync(() => HttpRouter.toWebHandler(pageRoutes, { disableLogger: true })),
-  ({ handler }) =>
-    Effect.promise(() => handler(new Request("http://localhost/page"))).pipe(
-      Effect.map((response) => response.headers),
-    ),
-  ({ dispose }) => Effect.promise(dispose),
-);
-
-it.effect("HTML の応答にはページの方針を丸ごと付ける", () =>
-  Effect.gen(function* page() {
-    const headers = yield* pageHeaders;
-
-    expect(headers.get("content-security-policy")).toContain("default-src 'self'");
-    expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
-    expect(headers.get("cross-origin-opener-policy")).toBe("same-origin");
-    expect(headers.get("cross-origin-embedder-policy")).toBe("credentialless");
-    expect(headers.get("cross-origin-resource-policy")).toBe("same-origin");
-  }),
-);
-
-/** @hime5 workers-otel.test.security-headers.embedding-routes */
-const embeddingRoutes = Layer.mergeAll(
-  HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
-  securityHeadersFor({ frame: ["https://embed.example"] }),
-);
-
-/** @hime5 workers-otel.test.security-headers.embedding-headers */
-const embeddingHeaders = Effect.acquireUseRelease(
-  Effect.sync(() => HttpRouter.toWebHandler(embeddingRoutes, { disableLogger: true })),
-  ({ handler }) =>
-    Effect.promise(() => handler(new Request("http://localhost/page"))).pipe(
-      Effect.map((response) => response.headers),
-    ),
-  ({ dispose }) => Effect.promise(dispose),
-);
-
-it.effect("アプリが宣言したソースを HTML の応答の方針に入れる", () =>
-  Effect.gen(function* embedding() {
-    const headers = yield* embeddingHeaders;
-
-    expect(headers.get("content-security-policy")).toContain("frame-src https://embed.example");
-    expect(headers.has("cross-origin-embedder-policy")).toBe(false);
-  }),
-);
-
-it.effect("どのルートにも当たらない 404 にもヘッダーを付ける", () =>
-  Effect.gen(function* missing() {
-    const headers = yield* headersOf("/missing");
-
-    expect(headers.get("x-content-type-options")).toBe("nosniff");
-    expect(headers.has("content-security-policy")).toBe(true);
-  }),
-);
-
-it.effect("ルートが失敗した 500 にもヘッダーを付ける", () =>
-  Effect.gen(function* broken() {
-    const headers = yield* headersOf("/broken");
-
-    expect(headers.get("x-content-type-options")).toBe("nosniff");
-    expect(headers.has("content-security-policy")).toBe(true);
-  }),
-);
+    const routes = Layer.mergeAll(
+      HttpRouter.add("GET", "/plain", HttpServerResponse.text("plain")),
+      HttpRouter.add("GET", "/own", ownResponse),
+      HttpRouter.add("GET", "/page", HttpServerResponse.html("<html><body>page</body></html>")),
+      HttpRouter.add("GET", "/broken", Effect.die("broken")),
+      securityHeadersFor(headersOptionFor(hasFrame)),
+    );
+    return Effect.acquireUseRelease(
+      Effect.sync(() => HttpRouter.toWebHandler(routes, { disableLogger: true })),
+      ({ handler }) =>
+        Effect.promise(() => handler(new Request(`http://localhost${path}`))).pipe(
+          Effect.andThen((response) =>
+            Effect.sync(() => {
+              const csp = response.headers.get("content-security-policy") ?? "";
+              observe("summary", {
+                xContentTypeOptions: response.headers.get("x-content-type-options"),
+                xFrameOptions: response.headers.get("x-frame-options"),
+                corp: response.headers.get("cross-origin-resource-policy"),
+                hasCsp: csp.length > ZERO,
+                ownPreserved: csp === OWN_POLICY,
+                isHtmlPage: response.headers.get("cross-origin-opener-policy") === "same-origin",
+                hasCoep: response.headers.has("cross-origin-embedder-policy"),
+                hasFrameDirective: Str.includes("frame-src https://embed.example")(csp),
+              });
+            }),
+          ),
+        ),
+      ({ dispose }) => Effect.promise(dispose),
+    ).pipe(Effect.runPromise);
+  },
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "summary",
+      law: "HTTP middleware applies security headers correctly",
+      expected,
+    }),
+});

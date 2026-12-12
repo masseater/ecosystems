@@ -4,6 +4,8 @@ import { Effect, ManagedRuntime, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
+import { setup } from "./vitest-otlp-semconv.ts";
+
 /** @hime5 workers-otel.test.vitest-otlp-semconv.services */
 const services = ManagedRuntime.make(nodeServices);
 
@@ -34,7 +36,7 @@ const runFixture = (
   Effect.gen(function* fixtureRun() {
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const handle = yield* spawner.spawn(
-      ChildProcess.make("vp", ["test", "run", "--root", "./semconv-fixture", "-t", fixture], {
+      ChildProcess.make("vp", ["test", "run", "--root", "../fixtures/semconv", "-t", fixture], {
         cwd: import.meta.dirname,
       }),
     );
@@ -59,6 +61,7 @@ test(
     Effect.gen(function* violating() {
       const run = yield* runFixture("violating");
 
+      expect(setup).toBeTypeOf("function");
       expect(run.exitCode).toBe(FAILURE);
       expect(run.output).toContain(
         "violation type_mismatch: Attribute 'http.response.status_code' has type 'string'",

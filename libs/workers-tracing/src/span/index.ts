@@ -1,2 +1,3 @@
-export { markedAt, missingOf, render, spanOf, traceIdsOf, traceOf } from "./trace-tree.ts";
-export type { ReceivedSpan } from "./trace-tree.ts";
+export { TRACE_VERIFY_HEADER, markedAt, spansOf, verifyMarkerAt } from "./decode.ts";
+export type { ReceivedSpan } from "./decode.ts";
+export { missingOf, render, traceIdsOf, traceOf } from "./trace-tree.ts";

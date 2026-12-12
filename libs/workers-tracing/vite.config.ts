@@ -3,7 +3,7 @@ import { OTEL_ENV, lapse } from "@r_masseater/workers-otel/lapse";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: { publish: { installSize: "0 B" } },
+  msch: { oracles: true, publish: { installSize: "0 B" } },
   run: {
     tasks: {
       test: { command: "vp test run", cache: { ...LOCKED, untrackedEnv: OTEL_ENV } },

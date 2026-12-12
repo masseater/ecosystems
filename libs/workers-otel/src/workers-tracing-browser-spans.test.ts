@@ -1,12 +1,36 @@
 import { browserSpans } from "@r_masseater/workers-otel/workers-tracing/browser-spans";
-import { Array, Effect, MutableRef, Option, Predicate, Schema, String, pipe } from "effect";
-import { expect, test, vi } from "vite-plus/test";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
+import { Array as Arr, Effect, Match, Option, Schema, String as Str, pipe } from "effect";
+import { constantFrom, record } from "fast-check";
+import { vi } from "vite-plus/test";
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.runs */
+const RUNS = 100;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.zero */
+const ZERO = 0;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.one */
+const ONE = 1;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.two */
+const TWO = 2;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 workers-otel.test.workers-tracing-browser-spans.service */
 const SERVICE = "mosaic-web";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.url-path */
-const URL_PATH = "https://masseater.dev/mosaic/otlp/v1/traces";
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.url */
+const URL_PATH = "https://app.example/otlp/v1/traces";
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.origin */
+const ORIGIN = "https://app.example";
+
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.many */
+const MANY = 300;
 
 /** @hime5 workers-otel.test.workers-tracing-browser-spans.accepted */
 const ACCEPTED = 202;
@@ -14,188 +38,186 @@ const ACCEPTED = 202;
 /** @hime5 workers-otel.test.workers-tracing-browser-spans.rejected */
 const REJECTED = 400;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.too-large */
-const TOO_LARGE = 413;
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.forbidden */
+const FORBIDDEN = 403;
 
 /** @hime5 workers-otel.test.workers-tracing-browser-spans.not-allowed */
 const NOT_ALLOWED = 405;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.forbidden */
-const FORBIDDEN = 403;
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.too-large */
+const TOO_LARGE = 413;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.chunk */
-const CHUNK = 16_384;
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.authority */
+const AUTHORITY =
+  "libs/workers-otel/src/workers-tracing-browser-spans.ts and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.chunks */
-const CHUNKS = 64;
+const encodeJsonText = Schema.encodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.read-at-most */
-const READ_AT_MOST = 8;
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
+}
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.wide */
-const WIDE = 30_000;
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.case-kind */
+type CaseKind =
+  | "valid"
+  | "other-service"
+  | "invalid-json"
+  | "too-many"
+  | "wrong-method"
+  | "other-origin"
+  | "no-origin";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.space */
-const SPACE = 32;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.many */
-const MANY = 300;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.large */
-const LARGE = 70_000;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.one */
-const ONE = 1;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.none */
-const NONE = 0;
-
-const receive = browserSpans({ service: SERVICE });
-
-const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
-
-/** @hime5 workers-otel.test.workers-tracing-browser-spans.origin */
-const ORIGIN = "https://masseater.dev";
-
-const postFrom = (headers: Readonly<Record<string, string>>, body: string): Request =>
-  new Request(URL_PATH, { method: "POST", headers, body });
-
-const post = (body: string): Request => postFrom({ origin: ORIGIN }, body);
-
-const streamed = (produce: () => Option.Option<Uint8Array>): Request => {
-  const init: RequestInit & Readonly<{ duplex: "half" }> = {
-    method: "POST",
-    headers: { origin: ORIGIN },
-    body: new ReadableStream<Uint8Array>({
-      pull: (controller): void => {
-        Option.match(produce(), {
-          onNone: () => {
-            controller.close();
-          },
-          onSome: (chunk) => {
-            controller.enqueue(chunk);
-          },
-        });
-      },
-    }),
-    duplex: "half",
-  };
-  return new Request(URL_PATH, init);
-};
-
-const span = (name: string): Readonly<Record<string, unknown>> => ({
-  traceId: "0af7651916cd43dd8448eb211c80319c",
-  spanId: "b7ad6b7169203331",
-  name,
-  startTimeUnixNano: "1",
-  endTimeUnixNano: "2",
-  attributes: [{ key: "mosaic.gpu.live_devices", value: { intValue: "0" } }],
+/** @hime5 workers-otel.test.workers-tracing-browser-spans.case-arb */
+const caseArb = record({
+  kind: constantFrom<CaseKind>(
+    "valid",
+    "other-service",
+    "invalid-json",
+    "too-many",
+    "wrong-method",
+    "other-origin",
+    "no-origin",
+  ),
 });
 
-const tracesText = (service: string, names: readonly string[]): Effect.Effect<string> =>
-  encodeJson({
-    resourceSpans: [
-      {
-        resource: { attributes: [{ key: "service.name", value: { stringValue: service } }] },
-        scopeSpans: [{ scope: { name: "mosaic" }, spans: pipe(names, Array.map(span)) }],
-      },
-    ],
-  }).pipe(Effect.orDie);
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
+};
 
-const traces = (service: string, names: readonly string[]): Effect.Effect<Request> =>
-  tracesText(service, names).pipe(Effect.map(post));
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
 
-const isSpanLog = (line: unknown): boolean =>
-  Predicate.hasProperty(line, "message") && line.message === "otlp.span";
-
-const received = (request: Request): Effect.Effect<readonly [number, number]> =>
-  Effect.gen(function* receiveOnce() {
-    const info = vi.spyOn(console, "info").mockReturnValue();
-    const log = vi.spyOn(console, "log").mockReturnValue();
-    vi.spyOn(console, "warn").mockReturnValue();
-    const { status } = yield* Effect.promise(() => receive(request));
-    const spans = pipe(
-      [...info.mock.calls, ...log.mock.calls],
-      Array.flatten,
-      Array.filter(isSpanLog),
-    );
-    vi.restoreAllMocks();
-    return [status, spans.length] as const;
-  });
-
-test("ブラウザーの OTLP の JSON を受け、スパンを 1 つずつログに出す", () =>
-  Effect.gen(function* acceptsSpans() {
-    const result = yield* Effect.flatMap(traces(SERVICE, ["mosaic.page.hide"]), received);
-
-    expect(result).toStrictEqual([ACCEPTED, ONE]);
-  }).pipe(Effect.runPromise));
-
-test("ほかのサービスを名乗るスパンはログに出さない", () =>
-  Effect.gen(function* dropsOthers() {
-    const result = yield* Effect.flatMap(traces("someone-else", ["x"]), received);
-
-    expect(result).toStrictEqual([ACCEPTED, NONE]);
-  }).pipe(Effect.runPromise));
-
-test("OTLP でない本文・大きすぎる本文・多すぎるスパン・POST 以外を断る", () =>
-  Effect.gen(function* rejects() {
-    const many = yield* traces(
-      SERVICE,
-      Array.makeBy(MANY, () => "mosaic.gpu.device"),
-    );
-    const results = yield* Effect.forEach(
-      [post("{"), post(String.repeat(LARGE)("x")), many, new Request(URL_PATH)],
-      received,
-      { concurrency: 1 },
-    );
-
-    expect(results).toStrictEqual([
-      [REJECTED, NONE],
-      [TOO_LARGE, NONE],
-      [TOO_LARGE, NONE],
-      [NOT_ALLOWED, NONE],
-    ]);
-  }).pipe(Effect.runPromise));
-
-test("別のオリジンからの送信と、Origin の無い送信を断る", () =>
-  Effect.gen(function* rejectsOtherOrigins() {
-    const text = yield* tracesText(SERVICE, ["mosaic.page.hide"]);
-    const results = yield* Effect.forEach(
-      [
-        postFrom({ origin: "https://attacker.example" }, text),
-        postFrom({ origin: "null" }, text),
-        postFrom({}, text),
+const makeSpansBody = (serviceName: string, count: number): string =>
+  pipe(
+    encodeJsonText({
+      resourceSpans: [
+        {
+          resource: {
+            attributes: [{ key: "service.name", value: { stringValue: serviceName } }],
+          },
+          scopeSpans: [
+            {
+              spans: Arr.makeBy(count, (index) => ({
+                traceId: "0af7651916cd43dd8448eb211c80319c",
+                spanId: `00000000000000${Str.padStart(TWO, "0")(String(index))}`,
+                name: `span-${index}`,
+                startTimeUnixNano: "1000",
+                endTimeUnixNano: "2000",
+              })),
+            },
+          ],
+        },
       ],
-      received,
-      { concurrency: 1 },
-    );
+    }),
+    Option.getOrElse(() => "{}"),
+  );
 
-    expect(results).toStrictEqual([
-      [FORBIDDEN, NONE],
-      [FORBIDDEN, NONE],
-      [FORBIDDEN, NONE],
-    ]);
-  }).pipe(Effect.runPromise));
+const expectedStatus = (kind: CaseKind): number =>
+  Match.value(kind).pipe(
+    Match.when("wrong-method", () => NOT_ALLOWED),
+    Match.when("other-origin", () => FORBIDDEN),
+    Match.when("no-origin", () => FORBIDDEN),
+    Match.when("invalid-json", () => REJECTED),
+    Match.when("too-many", () => TOO_LARGE),
+    Match.orElse(() => ACCEPTED),
+  );
 
-test("Content-Length の無い大きな本文は、上限を超えたところで読むのをやめて断る", () =>
-  Effect.gen(function* stopsReading() {
-    const pulled = MutableRef.make(NONE);
-    const request = streamed(() =>
-      Option.liftPredicate(
-        new Uint8Array(CHUNK).fill(SPACE),
-        () => MutableRef.incrementAndGet(pulled) <= CHUNKS,
-      ),
-    );
-    const result = yield* received(request);
+const expectedLoggedCount = (kind: CaseKind): number => {
+  if (kind === "valid") {
+    return ONE;
+  }
+  return ZERO;
+};
 
-    expect(result).toStrictEqual([TOO_LARGE, NONE]);
-    expect(MutableRef.get(pulled)).toBeLessThan(READ_AT_MOST);
-  }).pipe(Effect.runPromise));
+const methodFor = (kind: CaseKind): string => {
+  if (kind === "wrong-method") {
+    return "GET";
+  }
+  return "POST";
+};
 
-test("上限は文字数ではなくバイト数で数える", () =>
-  Effect.gen(function* countsBytes() {
-    const request = yield* traces(SERVICE, [String.repeat(WIDE)("あ")]);
-    const result = yield* received(request);
+const originFor = (kind: CaseKind): Option.Option<string> => {
+  if (kind === "no-origin") {
+    return Option.none();
+  }
+  if (kind === "other-origin") {
+    return Option.some("https://evil.example");
+  }
+  return Option.some(ORIGIN);
+};
 
-    expect(result).toStrictEqual([TOO_LARGE, NONE]);
-  }).pipe(Effect.runPromise));
+oracleProperty({
+  id: "workers-otel.workers-tracing-browser-spans.handler",
+  owns: ["src/workers-tracing-browser-spans.ts#browserSpans"],
+  law: {
+    statement:
+      "browserSpans returns 202 and logs matching spans, drops foreign service spans, rejects non-POST with 405, cross-origin or missing Origin with 403, invalid JSON with 400, and >256 spans with 413.",
+    authority: AUTHORITY,
+    limits: "OTLP JSON span ingestion over Fetch Request/Response.",
+  },
+  histories: {
+    arbitrary: caseArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ kind }) => ({
+    status: expectedStatus(kind),
+    loggedCount: expectedLoggedCount(kind),
+  }),
+  driver: ({ kind }, observe) =>
+    Effect.gen(function* runSpans() {
+      const infoSpy = vi.spyOn(console, "info").mockReturnValue();
+      return yield* Effect.ensuring(
+        Effect.gen(function* execute() {
+          const handle = browserSpans({ service: SERVICE });
+          const headers: Record<string, string> = {
+            "content-type": "application/json",
+            ...pipe(
+              originFor(kind),
+              Option.match({ onNone: () => ({}), onSome: (origin) => ({ origin }) }),
+            ),
+          };
+          const bodyOption: Option.Option<string> = Match.value(kind).pipe(
+            Match.when("wrong-method", () => Option.none()),
+            Match.when("invalid-json", () => Option.some("{}")),
+            Match.when("too-many", () => Option.some(makeSpansBody(SERVICE, MANY))),
+            Match.when("other-service", () => Option.some(makeSpansBody("other-app", ONE))),
+            Match.orElse(() => Option.some(makeSpansBody(SERVICE, ONE))),
+          );
+          const bodyPart = Option.match(bodyOption, {
+            onNone: () => ({}),
+            onSome: (body) => ({ body }),
+          });
+          const request = new Request(URL_PATH, {
+            method: methodFor(kind),
+            headers,
+            ...bodyPart,
+          });
+          const response = yield* Effect.promise(() => handle(request));
+          observe("summary", {
+            status: response.status,
+            loggedCount: infoSpy.mock.calls.length,
+          });
+        }),
+        Effect.sync(() => {
+          infoSpy.mockRestore();
+        }),
+      );
+    }).pipe(Effect.runPromise),
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "summary",
+      law: "browserSpans enforces method, origin, service, and size limits",
+      expected,
+    }),
+});

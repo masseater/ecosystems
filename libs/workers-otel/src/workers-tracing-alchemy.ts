@@ -13,6 +13,7 @@ export interface TracingOptions {
   readonly destinations?: readonly string[];
   readonly traceSampleRate?: number;
   readonly logSampleRate?: number;
+  readonly tracePersist?: boolean;
 }
 
 const sampledAt = (rate: number | undefined): Readonly<{ headSamplingRate?: number }> =>
@@ -23,13 +24,18 @@ const sampledAt = (rate: number | undefined): Readonly<{ headSamplingRate?: numb
 
 const withDestinations =
   (added: readonly string[]) =>
-  (own: readonly string[] | null | undefined): string[] =>
-    pipe(
+  (own: readonly string[] | null | undefined): Readonly<{ destinations?: string[] }> => {
+    const merged = pipe(
       Option.fromNullishOr(own),
       Option.getOrElse((): readonly string[] => []),
       Arr.appendAll(added),
       Arr.dedupe,
     );
+    if (Arr.isReadonlyArrayEmpty(merged)) {
+      return {};
+    }
+    return { destinations: merged };
+  };
 
 const isVersionOfAnotherWorker = ({ version }: WorkerProps): boolean =>
   pipe(
@@ -73,17 +79,17 @@ const withTraces =
         enabled: true,
         logs: {
           enabled: true,
-          invocationLogs: true,
+          invocationLogs: false,
           persist: true,
           ...sampledAt(options.logSampleRate),
           ...logs,
         },
         traces: {
           enabled: true,
-          persist: true,
+          persist: options.tracePersist ?? true,
           ...sampledAt(options.traceSampleRate),
           ...traces,
-          destinations: withDestinations(options.destinations ?? [])(destinations),
+          ...withDestinations(options.destinations ?? [])(destinations),
         },
       },
     };
@@ -178,5 +184,3 @@ export const withWorkersTracing =
     Layer.provideMerge(tracingProvider(options), providers);
 
 export { COMPATIBILITY_DATE } from "#/config/index.ts";
-export { DEFAULT_DESTINATION, traceSink } from "#/sink-traces/index.ts";
-export type { TraceSinkProps } from "#/sink-traces/index.ts";

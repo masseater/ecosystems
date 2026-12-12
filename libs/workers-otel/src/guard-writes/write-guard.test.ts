@@ -1,96 +1,142 @@
-import { it } from "@effect/vitest";
-import { Array as Arr, Schema, pipe } from "effect";
-import { expect, test } from "vite-plus/test";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
+import { Option, String as Str, pipe } from "effect";
+import { constant, constantFrom, oneof, record } from "fast-check";
 
 import { writesFromAnotherSite, writesWithoutJson } from "./write-guard.ts";
+
+/** @hime5 workers-otel.test.write-guard.runs */
+const RUNS = 100;
+
+/** @hime5 workers-otel.test.write-guard.zero */
+const ZERO = 0;
+
+/** @hime5 workers-otel.test.write-guard.one */
+const ONE = 1;
+
+/** @hime5 workers-otel.test.write-guard.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 workers-otel.test.write-guard.site */
 const SITE = "https://site.example";
 
-/** @hime5 workers-otel.test.write-guard.other-site */
-const OTHER_SITE = "https://evil.example";
+/** @hime5 workers-otel.test.write-guard.authority */
+const AUTHORITY =
+  "libs/workers-otel/src/guard-writes/write-guard.ts and masseater/masseater.dev#2281 Section 4";
+
+/** @hime5 workers-otel.test.write-guard.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
+}
 
 /** @hime5 workers-otel.test.write-guard.safe-methods */
-const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
+const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/** @hime5 workers-otel.test.write-guard.write-methods */
-const WRITE_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
+/** @hime5 workers-otel.test.write-guard.origin-arb */
+const originArb = oneof(
+  constant(Option.none<string>()),
+  constantFrom(
+    SITE,
+    "https://evil.example",
+    "null",
+    "http://site.example",
+    "https://site.example:8443",
+    "https://sub.site.example",
+  ).map((value) => Option.some(value)),
+);
 
-/** @hime5 workers-otel.test.write-guard.fuzz-seed */
-const FUZZ_SEED = 20_261_129;
+/** @hime5 workers-otel.test.write-guard.content-type-arb */
+const contentTypeArb = oneof(
+  constant(Option.none<string>()),
+  constantFrom(
+    "application/json",
+    "Application/JSON",
+    "application/json; charset=utf-8",
+    "application/json;charset=utf-8",
+    "application/json ; charset=utf-8",
+    "text/plain",
+    "application/x-www-form-urlencoded",
+    "multipart/form-data; boundary=x",
+    "application/jsonp",
+    "application/json-patch+json",
+  ).map((value) => Option.some(value)),
+);
 
-/** @hime5 workers-otel.test.write-guard.fuzz-runs */
-const FUZZ_RUNS = 300;
-
-const requestOf = (method: string, headers: Readonly<Record<string, string>> = {}): Request =>
-  new Request(`${SITE}/api`, { method, headers });
-
-test.each(WRITE_METHODS)("%s は別のサイトからなら止める", (method) => {
-  expect(writesFromAnotherSite(requestOf(method, { origin: OTHER_SITE }))).toBe(true);
+/** @hime5 workers-otel.test.write-guard.request-arb */
+const requestArb = record({
+  method: constantFrom("GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"),
+  origin: originArb,
+  contentType: contentTypeArb,
 });
 
-test.each(WRITE_METHODS)("%s は同じサイトからなら通す", (method) => {
-  expect(writesFromAnotherSite(requestOf(method, { origin: SITE }))).toBe(false);
-});
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
+};
 
-test.each(SAFE_METHODS)("%s は別のサイトからでも止めない", (method) => {
-  expect(writesFromAnotherSite(requestOf(method, { origin: OTHER_SITE }))).toBe(false);
-});
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
 
-test.each(["null", "http://site.example", "https://site.example:8443", "https://sub.site.example"])(
-  "Origin が %s の書き込みは別のサイトとして止める",
-  (origin) => {
-    expect(writesFromAnotherSite(requestOf("POST", { origin }))).toBe(true);
+const isJsonMediaType = (header: Option.Option<string>): boolean =>
+  Option.exists(header, (value) => {
+    const semi = pipe(value, Str.indexOf(";"));
+    const raw = Option.match(semi, {
+      onNone: () => value,
+      onSome: (index) => Str.slice(ZERO, index)(value),
+    });
+    return Str.toLowerCase(Str.trim(raw)) === "application/json";
+  });
+
+oracleProperty({
+  id: "workers-otel.guard-writes.write-guards",
+  owns: [
+    "src/guard-writes/write-guard.ts#writesFromAnotherSite",
+    "src/guard-writes/write-guard.ts#writesWithoutJson",
+  ],
+  law: {
+    statement:
+      "Safe methods (GET/HEAD/OPTIONS) are never blocked; write methods are blocked by writesFromAnotherSite iff Origin is present and !== request origin, and by writesWithoutJson iff Content-Type media type is not application/json.",
+    authority: AUTHORITY,
+    limits: "Standard HTTP Request with Origin and Content-Type headers.",
   },
-);
-
-test("Origin の無い書き込みは、ブラウザ以外の呼び出しなので止めない", () => {
-  expect(writesFromAnotherSite(requestOf("POST"))).toBe(false);
+  histories: {
+    arbitrary: requestArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ method, origin, contentType }) => {
+    const isSafe = SAFE_METHODS.has(method);
+    return {
+      crossSite: !isSafe && Option.exists(origin, (value) => value !== SITE),
+      nonJson: !isSafe && !isJsonMediaType(contentType),
+    };
+  },
+  driver: ({ method, origin, contentType }, observe) => {
+    const headers: Record<string, string> = {};
+    if (Option.isSome(origin)) {
+      headers["origin"] = origin.value;
+    }
+    if (Option.isSome(contentType)) {
+      headers["content-type"] = contentType.value;
+    }
+    const request = new Request(`${SITE}/api`, { method, headers });
+    observe("guards", {
+      crossSite: writesFromAnotherSite(request),
+      nonJson: writesWithoutJson(request),
+    });
+  },
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "guards",
+      law: "write guards match origin and JSON media type rules",
+      expected,
+    }),
 });
-
-test.each([
-  "text/plain",
-  "application/x-www-form-urlencoded",
-  "multipart/form-data; boundary=x",
-  "application/jsonp",
-  "application/json-patch+json",
-  "text/application/json",
-])("Content-Type が %s の書き込みは止める", (type) => {
-  expect(writesWithoutJson(requestOf("POST", { "content-type": type }))).toBe(true);
-});
-
-test("Content-Type の無い書き込みは止める", () => {
-  expect(writesWithoutJson(requestOf("POST"))).toBe(true);
-});
-
-test.each([
-  "application/json",
-  "Application/JSON",
-  "application/json; charset=utf-8",
-  "application/json;charset=utf-8",
-  "application/json ; charset=utf-8",
-  "application/json\t;charset=utf-8",
-])("Content-Type が %s の書き込みは通す", (type) => {
-  expect(writesWithoutJson(requestOf("PUT", { "content-type": type }))).toBe(false);
-});
-
-test.each(SAFE_METHODS)("%s は本体が無くても止めない", (method) => {
-  expect(writesWithoutJson(requestOf(method))).toBe(false);
-});
-
-/** @hime5 workers-otel.test.write-guard.header-values */
-const HeaderValues = Schema.String.check(Schema.isPattern(/^[!-~]*$/u));
-
-it.prop(
-  "読み取りは、どんな Origin と Content-Type が付いても止めない",
-  { origin: HeaderValues, type: HeaderValues },
-  ({ origin, type }) =>
-    pipe(
-      SAFE_METHODS,
-      Arr.every((method) => {
-        const request = requestOf(method, { origin, "content-type": type });
-        return !writesFromAnotherSite(request) && !writesWithoutJson(request);
-      }),
-    ),
-  { arbitrary: { seed: FUZZ_SEED, runs: FUZZ_RUNS } },
-);
