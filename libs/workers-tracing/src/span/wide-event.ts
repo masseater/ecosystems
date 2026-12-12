@@ -1,7 +1,7 @@
 import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
 
 import { NANOS_PER_MILLI, optionalProp } from "./attributes.ts";
-import type { ReceivedSpan } from "./decode.ts";
+import type { ReceivedSpan } from "./otel-schema.ts";
 
 /** @hime5 workers-tracing.wide-event.wide-child-span */
 const WideChildSpan = Schema.Struct({

@@ -18,9 +18,11 @@ import type {
   ParsedSource,
   ParsedWorkers,
   ParsedWorkersRequest,
+  ReceivedSpan,
 } from "./otel-schema.ts";
 import { wideEventSpansOf } from "./wide-event.ts";
 
+export type { ReceivedSpan };
 export {
   MARKER,
   NANOS_PER_MILLI,
@@ -31,22 +33,6 @@ export {
   markedAt,
   verifyMarkerAt,
 } from "./attributes.ts";
-
-/** @hime5 workers-tracing.decode.received-span */
-export interface ReceivedSpan {
-  readonly service?: string;
-  readonly traceId: string;
-  readonly spanId: string;
-  readonly parentSpanId?: string;
-  readonly spanName: string;
-  readonly startTimeUnixNano?: bigint;
-  readonly endTimeUnixNano?: bigint;
-  readonly durationMs?: number;
-  readonly status?: string;
-  readonly attributes?: unknown;
-  readonly verifyMarker?: string;
-  readonly requestUrl?: string;
-}
 
 /** @hime5 workers-tracing.decode.raw-parts */
 interface RawParts {

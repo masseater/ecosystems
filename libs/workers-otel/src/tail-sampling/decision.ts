@@ -88,6 +88,14 @@ export interface WideEvent extends WideEventInput {
   readonly event: "wide_event";
 }
 
+/** @hime5 workers-otel.tail-sampling.tail-sample-buffer */
+export interface TailSampleBuffer {
+  readonly recordLog: (entry: TailSampleLogEntry) => void;
+  readonly recordSpan: (summary: TailSampleSpanSummary) => void;
+  readonly logs: () => readonly TailSampleLogEntry[];
+  readonly spans: () => readonly TailSampleSpanSummary[];
+}
+
 const optionalRoute = (route: string | undefined): Readonly<{ route?: string }> =>
   pipe(
     Option.fromUndefinedOr(route),

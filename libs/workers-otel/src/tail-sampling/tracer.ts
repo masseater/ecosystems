@@ -1,7 +1,6 @@
 import { Exit, Option, Predicate, Record as Rec, Tracer, pipe } from "effect";
 
-import type { TailSampleSpanSummary } from "./decision.ts";
-import type { TailSampleBuffer } from "./effect.ts";
+import type { TailSampleBuffer, TailSampleSpanSummary } from "./decision.ts";
 
 /** @hime5 workers-otel.tail-sampling.tracer.zero */
 const ZERO = 0;

@@ -110,3 +110,19 @@ export type ParsedMetadata = typeof OtelMetadata.Type;
 export type ParsedWorkers = typeof WorkersMeta.Type;
 
 export type ParsedWorkersRequest = typeof WorkersRequest.Type;
+
+/** @hime5 workers-tracing.decode.received-span */
+export interface ReceivedSpan {
+  readonly service?: string;
+  readonly traceId: string;
+  readonly spanId: string;
+  readonly parentSpanId?: string;
+  readonly spanName: string;
+  readonly startTimeUnixNano?: bigint;
+  readonly endTimeUnixNano?: bigint;
+  readonly durationMs?: number;
+  readonly status?: string;
+  readonly attributes?: unknown;
+  readonly verifyMarker?: string;
+  readonly requestUrl?: string;
+}

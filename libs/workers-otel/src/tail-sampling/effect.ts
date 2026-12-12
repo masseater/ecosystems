@@ -15,8 +15,15 @@ import {
 } from "effect";
 
 import { formatWideEvent, shouldFlushTailSample } from "./decision.ts";
-import type { TailSampleLogEntry, TailSampleSpanSummary, WideEvent } from "./decision.ts";
+import type {
+  TailSampleBuffer,
+  TailSampleLogEntry,
+  TailSampleSpanSummary,
+  WideEvent,
+} from "./decision.ts";
 import { initialTraceIdOf, tailSamplingTracer } from "./tracer.ts";
+
+export type { TailSampleBuffer };
 
 /** @hime5 workers-otel.tail-sampling.default-ok-status */
 const DEFAULT_OK_STATUS = 200;
@@ -31,14 +38,6 @@ const ZERO = 0;
 const StatusCarrier = Schema.Struct({ status: Schema.Finite });
 
 const decodeStatusCarrier = Schema.decodeUnknownOption(StatusCarrier);
-
-/** @hime5 workers-otel.tail-sampling.tail-sample-buffer */
-export interface TailSampleBuffer {
-  readonly recordLog: (entry: TailSampleLogEntry) => void;
-  readonly recordSpan: (summary: TailSampleSpanSummary) => void;
-  readonly logs: () => readonly TailSampleLogEntry[];
-  readonly spans: () => readonly TailSampleSpanSummary[];
-}
 
 export const createTailSampleBuffer = (): TailSampleBuffer => {
   const logEntries: TailSampleLogEntry[] = [];
