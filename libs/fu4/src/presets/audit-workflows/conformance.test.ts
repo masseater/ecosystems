@@ -15,13 +15,13 @@ import {
 import { afterAll, expect, test } from "vite-plus/test";
 import { parse } from "yaml";
 
-import type { Fu4Config } from "#/config/index.ts";
-import { lintText } from "#/lint-text.test.support.ts";
+import { defineRule, lintText } from "#/index.ts";
+import type { Fu4Config, InputKind, RuleContext } from "#/index.ts";
 
 import { AUDITS } from "./concerns/index.ts";
-import { ExpectedFinding, expectedOf, probe } from "./conformance.test.support.ts";
-import type { Expected } from "./conformance.test.support.ts";
-import { kindOf } from "./workflow-paths.test.support.ts";
+import { inputOf } from "./input.ts";
+import { findingsOf } from "./run.ts";
+import { settingsOf } from "./settings.ts";
 
 /** @hime5 fu4.test.conformance.services */
 const services = ManagedRuntime.make(nodeServices);
@@ -33,6 +33,149 @@ const FIXTURES = "fixtures";
 
 /** @hime5 fu4.test.conformance.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
+
+/** @hime5 fu4.test.conformance.start */
+const START = 0;
+
+/** @hime5 fu4.test.conformance.one-based */
+const ONE_BASED = 1;
+
+/** @hime5 fu4.test.conformance.first */
+const FIRST = 1;
+
+type Audit = (typeof AUDITS)[number];
+type AuditInput = Option.Option.Value<ReturnType<ReturnType<ReturnType<typeof inputOf>>>>;
+type ZizmorSettings = Result.Result.Success<ReturnType<ReturnType<typeof settingsOf>>>;
+type Finding = Effect.Success<ReturnType<ReturnType<typeof findingsOf>>>[number];
+
+const pathBase = (path: string): string =>
+  Option.match(Str.lastIndexOf("/")(path), {
+    onNone: () => path,
+    onSome: (index) => Str.slice(index + ONE_BASED)(path),
+  });
+
+const pathParent = (path: string): string =>
+  Option.match(Str.lastIndexOf("/")(path), {
+    onNone: () => "",
+    onSome: (index) => Str.slice(START, index)(path),
+  });
+
+const kindOf = (path: string): InputKind => {
+  const base = pathBase(path);
+  if (Str.endsWith(".github/workflows")(pathParent(path))) {
+    return "workflow";
+  }
+  if (base === "action.yml" || base === "action.yaml") {
+    return "action";
+  }
+  if (base === "dependabot.yml" || base === "dependabot.yaml") {
+    return "dependabot";
+  }
+  if (Str.startsWith(".pre-commit-")(base)) {
+    return "pre-commit";
+  }
+  return "workflow";
+};
+
+/** @hime5 fu4.test.conformance.expected-finding */
+const ExpectedFinding = Schema.Struct({
+  ident: Schema.String,
+  line: Schema.Finite,
+  column: Schema.Finite,
+  annotation: Schema.String,
+  severity: Schema.String,
+  confidence: Schema.String,
+  persona: Schema.String,
+});
+
+type Expected = typeof ExpectedFinding.Type;
+
+/** @hime5 fu4.test.conformance.probe-message */
+const ProbeMessage = Schema.fromJsonString(
+  Schema.Struct({
+    audit: Schema.String,
+    index: Schema.Finite,
+    offset: Schema.Finite,
+    finding: ExpectedFinding,
+  }),
+);
+
+const primaryLocation = (found: Finding): Finding["locations"][number] =>
+  Option.getOrThrow(Arr.findFirst(found.locations, (each) => each.symbolic.kind === "primary"));
+
+const titled = (word: string): string => Str.capitalize(word);
+
+const rendered = (found: Finding): Expected => {
+  const location = primaryLocation(found);
+  return {
+    ident: found.ident,
+    line: location.concrete.start.row + ONE_BASED,
+    column: location.concrete.start.column + ONE_BASED,
+    annotation: location.symbolic.annotation,
+    severity: titled(found.severity),
+    confidence: titled(found.confidence),
+    persona: titled(found.persona),
+  };
+};
+
+const encodeMessage = (message: typeof ProbeMessage.Type): string =>
+  Result.getOrThrow(Schema.encodeResult(ProbeMessage)(message));
+
+/** @hime5 fu4.test.conformance.known-audits */
+const KNOWN_AUDITS = pipe(
+  AUDITS,
+  Arr.map((audit) => audit.ident),
+);
+
+const probedOf = (message: string): typeof ProbeMessage.Type =>
+  Result.getOrThrow(Schema.decodeResult(ProbeMessage)(message));
+
+const expectedOf = (message: string): Expected => probedOf(message).finding;
+
+const reportedBy =
+  (context: RuleContext, audit: Audit) =>
+  (findings: readonly Finding[]): void => {
+    for (const [index, found] of findings.entries()) {
+      const message = encodeMessage({
+        audit: audit.ident,
+        index,
+        offset: primaryLocation(found).concrete.startOffset,
+        finding: rendered(found),
+      });
+      context.report({ line: FIRST, column: FIRST, message });
+    }
+  };
+
+const reportAll =
+  (context: RuleContext, settings: ZizmorSettings, input: AuditInput) =>
+  (audit: Audit): Effect.Effect<void> =>
+    findingsOf(audit)({
+      input,
+      settings,
+      project: context.project,
+      parseScript: context.parseScript,
+      github: Option.none(),
+    }).pipe(Effect.map(reportedBy(context, audit)));
+
+/** @hime5 fu4.test.conformance.probe */
+const probe = defineRule({
+  meta: {
+    description: "Runs every ported zizmor audit",
+    kinds: ["workflow", "action", "dependabot", "pre-commit"],
+  },
+  check: (context: RuleContext) => {
+    const settings = settingsOf(KNOWN_AUDITS)(context.settings);
+    if (Result.isFailure(settings)) {
+      return Effect.void;
+    }
+    const inputs = Option.toArray(inputOf(context.kind)(context.filename)(context.source));
+    return Effect.forEach(
+      inputs,
+      (input) => Effect.forEach(AUDITS, reportAll(context, settings.success, input), SEQUENTIAL),
+      SEQUENTIAL,
+    );
+  },
+});
 
 /** @hime5 fu4.test.conformance.ported */
 const PORTED = new Set(

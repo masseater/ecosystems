@@ -1,11 +1,74 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "effect";
 import { Note } from "tonal";
 
 import type { Song } from "#/song/index.ts";
 import { fractionOf } from "#/ticks.ts";
 
-import { ENTRY, filesOf, header, messagesOf, songIn, validSong } from "./read-song.test.support.ts";
+import { readSong } from "./read-song.ts";
+import type { SongFiles } from "./read-song.ts";
+
+/** @hime5 fumx.test.language.header */
+const header = `song "two five one"
+
+kit studio {
+  kick  "kick.flac"
+  snare "snare.flac" gain -3dB
+  hat   "hat.flac"
+}
+instrument keys sample "keys.flac" root C4
+instrument bass sample "bass.flac" root C2
+sample break "break.flac" slices 16
+
+bus room fx [reverb ir "room.flac" mix 30%]
+
+track drums kit studio
+track keys  instrument keys role harmony fx [chorus 3ms 0.5Hz 40%] send room 20%
+track bass  instrument bass role bass volume -4.5dB pan -20% mute
+track loop  audio
+`;
+
+/** @hime5 fumx.test.language.entry */
+const ENTRY = "/songs/main.fumx";
+
+const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
+  path: ENTRY,
+  read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
+});
+
+const messagesIn = (files: SongFiles<string>): Effect.Effect<readonly string[]> =>
+  readSong(files).pipe(
+    Effect.map((source) => {
+      if (source.status === "valid") {
+        return [];
+      }
+      return pipe(
+        source.issues,
+        Arr.map((issue) => issue.message),
+      );
+    }),
+  );
+
+const songIn = (files: SongFiles<string>): Effect.Effect<Song> =>
+  readSong(files).pipe(
+    Effect.map((source) => {
+      if (source.status === "invalid") {
+        throw new Error(
+          pipe(
+            source.issues,
+            Arr.map((issue) => issue.message),
+            Arr.join("\n"),
+          ),
+        );
+      }
+      return source.song;
+    }),
+  );
+
+const messagesOf = (text: string): Effect.Effect<readonly string[]> =>
+  messagesIn(filesOf({ [ENTRY]: text }));
+
+const validSong = (text: string): Effect.Effect<Song> => songIn(filesOf({ [ENTRY]: text }));
 
 const program = (body: string): string => `${header}\n${body}\n`;
 

@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import {
   Array as Arr,
@@ -6,10 +8,14 @@ import {
   ManagedRuntime,
   Option,
   Path,
+  Result,
   Schema,
   pipe,
 } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
+
+import { parseExpression } from "#/presets/expression-tree/index.ts";
+import type { ContextExpr, Expr } from "#/presets/expression-tree/index.ts";
 
 import { asBare, envIsStatic, extractAllFenced, extractFenced } from "./expressions.ts";
 import type { FencedAt } from "./expressions.ts";
@@ -22,8 +28,120 @@ import {
   ratchetVersionOf,
 } from "./version.ts";
 import type { Version } from "./version.ts";
-import { FIXTURE, Recorded, contextOf, verdictOf } from "./zizmor-units.test.support.ts";
-import type { Outcome, Units } from "./zizmor-units.test.support.ts";
+
+const isContext = (expr: Expr): expr is ContextExpr => expr.type === "context";
+
+const contextOf = (text: string): Option.Option<ContextExpr> =>
+  pipe(
+    Result.getSuccess(parseExpression(text)),
+    Option.map((spanned) => spanned.expr),
+    Option.filter(isContext),
+  );
+
+/** @hime5 fu4.test.zizmor-units-text.id */
+const id = Schema.String;
+
+/** @hime5 fu4.test.zizmor-units-text.fenced */
+const Fenced = Schema.Struct({ raw: Schema.String, start: Schema.Int, end: Schema.Int });
+
+/** @hime5 fu4.test.zizmor-units-text.fences */
+const Fences = Schema.Array(Fenced);
+
+/** @hime5 fu4.test.zizmor-units-text.parsed-version */
+const ParsedVersion = Schema.Struct({ major: Schema.Int, minor: Schema.Int, patch: Schema.Int });
+
+/** @hime5 fu4.test.zizmor-units-text.capture */
+const Capture = Schema.Struct({
+  id,
+  comment: Schema.String,
+  capture: Schema.NullOr(Schema.String),
+});
+
+/** @hime5 fu4.test.zizmor-units-text.fenced-case */
+const FencedCase = Schema.Struct({
+  id,
+  text: Schema.String,
+  offset: Schema.Int,
+  bare: Schema.String,
+  raw: Schema.String,
+  start: Schema.Int,
+  end: Schema.Int,
+});
+
+/** @hime5 fu4.test.zizmor-units-text.all-fenced-case */
+const AllFencedCase = Schema.Struct({ id, text: Schema.String, result: Fences });
+
+/** @hime5 fu4.test.zizmor-units-text.shell-case */
+const ShellCase = Schema.Struct({ id, input: Schema.String, output: Schema.String });
+
+/** @hime5 fu4.test.zizmor-units-text.env-case */
+const EnvCase = Schema.Struct({ id, context: Schema.String, result: Schema.Boolean });
+
+/** @hime5 fu4.test.zizmor-units-text.parse-case */
+const ParseCase = Schema.Struct({ id, input: Schema.String, result: Schema.NullOr(ParsedVersion) });
+
+/** @hime5 fu4.test.zizmor-units-text.compare-case */
+const CompareCase = Schema.Struct({
+  id,
+  lhs: Schema.String,
+  rhs: Schema.String,
+  ordering: Schema.Literals(["Less", "Equal", "Greater"]),
+});
+
+/** @hime5 fu4.test.zizmor-units-text.recorded */
+const Recorded = Schema.fromJsonString(
+  Schema.Struct({
+    extractFenced: Schema.Array(FencedCase),
+    extractAllFenced: Schema.Array(AllFencedCase),
+    normalizeShell: Schema.Array(ShellCase),
+    envIsStatic: Schema.Array(EnvCase),
+    versionComment: Schema.Array(Capture),
+    ratchetComment: Schema.Array(Capture),
+    versionParse: Schema.Array(ParseCase),
+    versionCompare: Schema.Array(CompareCase),
+  }),
+);
+
+type Units = typeof Recorded.Type;
+
+/** @hime5 fu4.test.zizmor-units-text.outcome */
+interface Outcome {
+  readonly id: string;
+  readonly want: unknown;
+  readonly have: unknown;
+}
+
+/** @hime5 fu4.test.zizmor-units-text.fixture */
+const FIXTURE = "fixtures/zizmor-units/units.json";
+
+const differs = (outcome: Outcome): boolean => !isDeepStrictEqual(outcome.want, outcome.have);
+
+const verdictOf =
+  (known: readonly string[]) =>
+  (outcomes: readonly Outcome[]): { unexpected: readonly Outcome[]; fixed: readonly string[] } => {
+    const failing = pipe(outcomes, Arr.filter(differs));
+    const failed = (outcomeId: string): boolean =>
+      pipe(
+        failing,
+        Arr.some((outcome) => outcome.id === outcomeId),
+      );
+    const ids = new Set(
+      pipe(
+        outcomes,
+        Arr.map((outcome) => outcome.id),
+      ),
+    );
+    return {
+      unexpected: pipe(
+        failing,
+        Arr.filter((outcome) => !Arr.contains(known, outcome.id)),
+      ),
+      fixed: pipe(
+        known,
+        Arr.filter((knownId) => ids.has(knownId) && !failed(knownId)),
+      ),
+    };
+  };
 
 type Case<Kind extends keyof Units> = Units[Kind][number];
 

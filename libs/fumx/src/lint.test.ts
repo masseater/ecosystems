@@ -1,13 +1,121 @@
 import { expect, it } from "@effect/vitest";
 import { NotUtf8Error, formatDiagnostic as format } from "@r_masseater/lint-host";
-import { Array as Arr, Effect, Record as Rec, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Option,
+  Predicate,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
 
-import type { LintConfig } from "#/check-songs/index.ts";
+import { definePlugin, defineRule } from "#/check-songs/index.ts";
+import type { LintConfig, Rule } from "#/check-songs/index.ts";
 import { LintError } from "#/errors.ts";
 
-import { CONFIG, extra, linesOf, linesWith, range, song } from "./lint.test.support.ts";
-import { lint } from "./run-lint.ts";
+import { lint, lintText } from "./run-lint.ts";
 import { lintSection, songPathspecs } from "./section.ts";
+
+/** @hime5 fumx.test.lint.high-midi */
+const HIGH_MIDI = 72;
+
+/** @hime5 fumx.test.lint.low-midi */
+const LOW_MIDI = 48;
+
+/** @hime5 fumx.test.lint.path */
+const PATH = "/song.fumx";
+
+const maxOf = (options: Readonly<Record<string, unknown>>): number =>
+  pipe(
+    Option.fromUndefinedOr(options["max"]),
+    Option.filter(Predicate.isNumber),
+    Option.getOrElse(() => HIGH_MIDI),
+  );
+
+/** @hime5 fumx.test.lint.too-high */
+const tooHigh: Rule = defineRule({
+  meta: { description: "Notes stay at or below C5 unless max says otherwise" },
+  check: (context) => {
+    for (const sounding of context.soundings) {
+      if (sounding.midi > maxOf(context.options)) {
+        context.report({
+          line: sounding.line,
+          column: sounding.column,
+          message: `${sounding.track} is too high`,
+          detail: "Move it down an octave",
+        });
+      }
+    }
+  },
+});
+
+/** @hime5 fumx.test.lint.too-low */
+const tooLow: Rule = defineRule({
+  meta: { description: "Notes stay at or above C3" },
+  check: (context) => {
+    for (const sounding of context.soundings) {
+      if (sounding.midi < LOW_MIDI) {
+        context.report({
+          line: sounding.line,
+          column: sounding.column,
+          message: `${sounding.track} is too low`,
+        });
+      }
+    }
+  },
+});
+
+/** @hime5 fumx.test.lint.bars */
+const bars: Rule = defineRule({
+  meta: { description: "Reports the number of bars on the first line" },
+  check: (context) => {
+    context.report({ line: 1, message: `${String(context.song.bars.length)} bars` });
+  },
+});
+
+/** @hime5 fumx.test.lint.broken */
+const brokenRule: Rule = defineRule({
+  meta: { description: "Throws" },
+  check: () => {
+    throw new Error("boom");
+  },
+});
+
+/** @hime5 fumx.test.lint.range */
+const range = definePlugin({ rules: { "too-high": tooHigh, "too-low": tooLow } });
+
+/** @hime5 fumx.test.lint.extra */
+const extra = definePlugin({ rules: { bars, broken: brokenRule } });
+
+/** @hime5 fumx.test.lint.config */
+const CONFIG: LintConfig = {
+  plugins: { range },
+  rules: { "range/too-high": "warn", "range/too-low": "warn" },
+};
+
+const titled =
+  (title: string) =>
+  (body: string): string =>
+    `song "${title}"
+
+instrument lead sample "lead.flac" root C4
+
+track lead instrument lead role melody
+
+bar meter 4/4 tempo 120bpm {
+${body}
+}
+`;
+
+const song = titled("test");
+
+const linesWith =
+  (config: LintConfig) =>
+  (text: string): Effect.Effect<readonly string[], LintError> =>
+    pipe(lintText({ path: PATH, text, config }), Effect.map(Arr.map(format)));
+
+const linesOf = linesWith(CONFIG);
 
 /** @hime5 fumx.test.lint.too-high-message */
 const HIGH = "lead is too high [Move it down an octave]";

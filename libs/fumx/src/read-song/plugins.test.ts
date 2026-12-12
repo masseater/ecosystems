@@ -1,9 +1,52 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
 import type { Song } from "#/song/index.ts";
 
-import { ENTRY, filesOf, messagesOf, songIn, validSong } from "./read-song.test.support.ts";
+import { readSong } from "./read-song.ts";
+import type { SongFiles } from "./read-song.ts";
+
+/** @hime5 fumx.test.plugins.entry */
+const ENTRY = "/songs/main.fumx";
+
+const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
+  path: ENTRY,
+  read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
+});
+
+const messagesIn = (files: SongFiles<string>): Effect.Effect<readonly string[]> =>
+  readSong(files).pipe(
+    Effect.map((source) => {
+      if (source.status === "valid") {
+        return [];
+      }
+      return pipe(
+        source.issues,
+        Arr.map((issue) => issue.message),
+      );
+    }),
+  );
+
+const songIn = (files: SongFiles<string>): Effect.Effect<Song> =>
+  readSong(files).pipe(
+    Effect.map((source) => {
+      if (source.status === "invalid") {
+        throw new Error(
+          pipe(
+            source.issues,
+            Arr.map((issue) => issue.message),
+            Arr.join("\n"),
+          ),
+        );
+      }
+      return source.song;
+    }),
+  );
+
+const messagesOf = (text: string): Effect.Effect<readonly string[]> =>
+  messagesIn(filesOf({ [ENTRY]: text }));
+
+const validSong = (text: string): Effect.Effect<Song> => songIn(filesOf({ [ENTRY]: text }));
 
 /** @hime5 fumx.test.plugins.declarations */
 const PLUGINS = `plugin ott from "./plugins/ott.ts" {

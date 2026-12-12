@@ -6,6 +6,7 @@ import {
   ManagedRuntime,
   Option,
   Path,
+  Result,
   Schema,
   String as Str,
   pipe,
@@ -13,14 +14,14 @@ import {
 import { afterAll, expect, test } from "vite-plus/test";
 import { parse } from "yaml";
 
-import type { Fu4Config } from "#/config/index.ts";
-import { lintText } from "#/lint-text.test.support.ts";
+import { defineRule, lintText } from "#/index.ts";
+import type { Fu4Config, InputKind, RuleContext } from "#/index.ts";
 import { characterColumnOf } from "#/presets/text/index.ts";
 
-import { probe, probedOf } from "./conformance.test.support.ts";
-import { KNOWN, ZIZMOR_TESTS, casesIn, knownIds } from "./integration.test.support.ts";
-import type { Invocation, SnapshotCase } from "./integration.test.support.ts";
-import { isAuditable, kindOf } from "./workflow-paths.test.support.ts";
+import { AUDITS } from "./concerns/index.ts";
+import { inputOf } from "./input.ts";
+import { findingsOf } from "./run.ts";
+import { settingsOf } from "./settings.ts";
 
 /** @hime5 fu4.test.integration.node-runtime */
 const services = ManagedRuntime.make(nodeServices);
@@ -38,6 +39,385 @@ const MINIMUM_CASES = 280;
 
 /** @hime5 fu4.test.integration.one-based */
 const ONE_BASED = 1;
+
+/** @hime5 fu4.test.integration.start-index */
+const START = 0;
+
+type Audit = (typeof AUDITS)[number];
+type AuditInput = Option.Option.Value<ReturnType<ReturnType<ReturnType<typeof inputOf>>>>;
+type ZizmorSettings = Result.Result.Success<ReturnType<ReturnType<typeof settingsOf>>>;
+type Finding = Effect.Success<ReturnType<ReturnType<typeof findingsOf>>>[number];
+
+const groupOf =
+  (name: string) =>
+  (match: RegExpMatchArray | null): Option.Option<string> =>
+    pipe(
+      Option.fromNullishOr(match),
+      Option.flatMap((found) => Option.fromNullishOr(found.groups)),
+      Option.flatMap((groups) => Option.fromNullishOr(groups[name])),
+    );
+
+const pathBase = (path: string): string =>
+  Option.match(Str.lastIndexOf("/")(path), {
+    onNone: () => path,
+    onSome: (index) => Str.slice(index + ONE_BASED)(path),
+  });
+
+const pathParent = (path: string): string =>
+  Option.match(Str.lastIndexOf("/")(path), {
+    onNone: () => "",
+    onSome: (index) => Str.slice(START, index)(path),
+  });
+
+const kindOf = (path: string): InputKind => {
+  const base = pathBase(path);
+  if (Str.endsWith(".github/workflows")(pathParent(path))) {
+    return "workflow";
+  }
+  if (base === "action.yml" || base === "action.yaml") {
+    return "action";
+  }
+  if (base === "dependabot.yml" || base === "dependabot.yaml") {
+    return "dependabot";
+  }
+  if (Str.startsWith(".pre-commit-")(base)) {
+    return "pre-commit";
+  }
+  return "workflow";
+};
+
+const isAuditable = (path: string): boolean => {
+  const base = pathBase(path);
+  return (
+    Str.endsWith(".github/workflows")(pathParent(path)) ||
+    base === "action.yml" ||
+    base === "action.yaml" ||
+    base === ".pre-commit-config.yaml" ||
+    ((base === "dependabot.yml" || base === "dependabot.yaml") &&
+      Str.endsWith(".github")(pathParent(path)))
+  );
+};
+
+/** @hime5 fu4.test.integration.expected-finding */
+const ExpectedFinding = Schema.Struct({
+  ident: Schema.String,
+  line: Schema.Finite,
+  column: Schema.Finite,
+  annotation: Schema.String,
+  severity: Schema.String,
+  confidence: Schema.String,
+  persona: Schema.String,
+});
+
+type Expected = typeof ExpectedFinding.Type;
+
+/** @hime5 fu4.test.integration.probe-message */
+const ProbeMessage = Schema.fromJsonString(
+  Schema.Struct({
+    audit: Schema.String,
+    index: Schema.Finite,
+    offset: Schema.Finite,
+    finding: ExpectedFinding,
+  }),
+);
+
+/** @hime5 fu4.test.integration.first */
+const FIRST = 1;
+
+const primaryLocation = (found: Finding): Finding["locations"][number] =>
+  Option.getOrThrow(Arr.findFirst(found.locations, (each) => each.symbolic.kind === "primary"));
+
+const titled = (word: string): string => Str.capitalize(word);
+
+const rendered = (found: Finding): Expected => {
+  const location = primaryLocation(found);
+  return {
+    ident: found.ident,
+    line: location.concrete.start.row + ONE_BASED,
+    column: location.concrete.start.column + ONE_BASED,
+    annotation: location.symbolic.annotation,
+    severity: titled(found.severity),
+    confidence: titled(found.confidence),
+    persona: titled(found.persona),
+  };
+};
+
+const encodeMessage = (message: typeof ProbeMessage.Type): string =>
+  Result.getOrThrow(Schema.encodeResult(ProbeMessage)(message));
+
+/** @hime5 fu4.test.integration.known-audits */
+const KNOWN_AUDITS = pipe(
+  AUDITS,
+  Arr.map((audit) => audit.ident),
+);
+
+const probedOf = (message: string): typeof ProbeMessage.Type =>
+  Result.getOrThrow(Schema.decodeResult(ProbeMessage)(message));
+
+const reportedBy =
+  (context: RuleContext, audit: Audit) =>
+  (findings: readonly Finding[]): void => {
+    for (const [index, found] of findings.entries()) {
+      const message = encodeMessage({
+        audit: audit.ident,
+        index,
+        offset: primaryLocation(found).concrete.startOffset,
+        finding: rendered(found),
+      });
+      context.report({ line: FIRST, column: FIRST, message });
+    }
+  };
+
+const reportAll =
+  (context: RuleContext, settings: ZizmorSettings, input: AuditInput) =>
+  (audit: Audit): Effect.Effect<void> =>
+    findingsOf(audit)({
+      input,
+      settings,
+      project: context.project,
+      parseScript: context.parseScript,
+      github: Option.none(),
+    }).pipe(Effect.map(reportedBy(context, audit)));
+
+/** @hime5 fu4.test.integration.probe */
+const probe = defineRule({
+  meta: {
+    description: "Runs every ported zizmor audit",
+    kinds: ["workflow", "action", "dependabot", "pre-commit"],
+  },
+  check: (context: RuleContext) => {
+    const settings = settingsOf(KNOWN_AUDITS)(context.settings);
+    if (Result.isFailure(settings)) {
+      return Effect.void;
+    }
+    const inputs = Option.toArray(inputOf(context.kind)(context.filename)(context.source));
+    return Effect.forEach(
+      inputs,
+      (input) => Effect.forEach(AUDITS, reportAll(context, settings.success, input), SEQUENTIAL),
+      SEQUENTIAL,
+    );
+  },
+});
+
+/** @hime5 fu4.test.integration.zizmor-audit-dir */
+const ZIZMOR_TESTS = "fixtures/zizmor-tests/audit";
+
+/** @hime5 fu4.test.integration.known-failures-file */
+const KNOWN = "fixtures/zizmor-tests-known-failures.txt";
+
+/** @hime5 fu4.test.integration.rust-function-pattern */
+const FUNCTION = /\nfn (?<name>\w+)\(\)/gu;
+
+/** @hime5 fu4.test.integration.snapshot-assert-marker */
+const ASSERT = "insta::assert_snapshot!(";
+
+/** @hime5 fu4.test.integration.snapshot-literal-pattern */
+const SNAPSHOT = /@(?<raw>r#*)?"/u;
+
+/** @hime5 fu4.test.integration.input-pattern */
+const INPUT = /\.input\(\s*input_under_test\(\s*"(?<path>[^"]+)"/gu;
+
+/** @hime5 fu4.test.integration.config-pattern */
+const CONFIG = /\.config\(\s*input_under_test\(\s*"(?<path>[^"]+)"/u;
+
+/** @hime5 fu4.test.integration.args-pattern */
+const ARGS = /\.args\(\[(?<list>[^\]]*)\]\)/gu;
+
+/** @hime5 fu4.test.integration.quoted-pattern */
+const QUOTED = /"(?<text>[^"]*)"/gu;
+
+/** @hime5 fu4.test.integration.finding-header-pattern */
+const HEADER = /^\s*(?<level>error|warning|help|info)\[(?<ident>[\w-]+)\]:/u;
+
+/** @hime5 fu4.test.integration.finding-location-pattern */
+const ARROW = /^\s*-->\s+(?<path>\S+):(?<line>\d+):(?<column>\d+)\s*$/u;
+
+/** @hime5 fu4.test.integration.input-placeholder */
+const INPUT_MARK = "@@INPUT@@";
+
+/** @hime5 fu4.test.integration.slash */
+const SLASH = "/";
+
+/** @hime5 fu4.test.integration.escape-pattern */
+const ESCAPE = /\\(?<char>.)/gsu;
+
+/** @hime5 fu4.test.integration.raw-prefix-length */
+const PREFIX = 1;
+
+/** @hime5 fu4.test.integration.next-step */
+const NEXT = 1;
+
+/** @hime5 fu4.test.integration.severity-levels */
+const LEVELS: ReadonlyMap<string, string> = new Map([
+  ["error", "High"],
+  ["warning", "Medium"],
+  ["help", "Low"],
+  ["info", "Informational"],
+]);
+
+/** @hime5 fu4.test.integration.invocation */
+interface Invocation {
+  readonly inputs: readonly string[];
+  readonly config: Option.Option<string>;
+  readonly args: readonly string[];
+  readonly unsupported: readonly string[];
+}
+
+/** @hime5 fu4.test.integration.snapshot-case */
+interface SnapshotCase {
+  readonly id: string;
+  readonly invocation: Invocation;
+  readonly expected: readonly string[];
+}
+
+const groupsOf = (pattern: RegExp, text: string, group: string): readonly string[] =>
+  pipe(
+    Arr.fromIterable(Str.matchAll(pattern)(text)),
+    Arr.flatMap((match) => Option.toArray(groupOf(group)(match))),
+  );
+
+const firstGroup = (pattern: RegExp, text: string, group: string): Option.Option<string> =>
+  groupOf(group)(pattern.exec(text));
+
+/** @hime5 fu4.test.integration.unsupported-features */
+const UNSUPPORTED: readonly (readonly [string, string])[] = [
+  [".diff(", "fix"],
+  ["workspace.path()", "workspace"],
+  ["NetworkMode::AssertOnline", "online"],
+  ["OutputMode::", "output"],
+  ["expects_failure(", "failure"],
+  [".stdin(", "stdin"],
+];
+
+const unsupportedIn = (chain: string): readonly string[] =>
+  pipe(
+    UNSUPPORTED,
+    Arr.filter(([needle]) => Str.includes(needle)(chain)),
+    Arr.map(([, reason]) => reason),
+  );
+
+const invocationOf = (chain: string): Invocation => ({
+  inputs: groupsOf(INPUT, chain, "path"),
+  config: firstGroup(CONFIG, chain, "path"),
+  args: pipe(
+    groupsOf(ARGS, chain, "list"),
+    Arr.flatMap((list) => groupsOf(QUOTED, list, "text")),
+  ),
+  unsupported: unsupportedIn(chain),
+});
+
+const quotedEnd = (text: string, start: number): number => {
+  let at = start;
+  while (at < text.length && text[at] !== '"') {
+    at += Number(text[at] === "\\") + NEXT;
+  }
+  return at;
+};
+
+/** @hime5 fu4.test.integration.literal */
+interface Literal {
+  readonly chain: string;
+  readonly body: string;
+}
+
+const rawBody = (chunk: string, start: number, hashes: string): string =>
+  Option.match(Str.indexOf(`"${hashes}`)(Str.slice(start)(chunk)), {
+    onNone: () => Str.slice(start)(chunk),
+    onSome: (length) => Str.slice(start, start + length)(chunk),
+  });
+
+const quotedBody = (chunk: string, start: number): string =>
+  Str.replaceAll(ESCAPE, "$<char>")(Str.slice(start, quotedEnd(chunk, start))(chunk));
+
+const literalIn = (chunk: string): Option.Option<Literal> =>
+  pipe(
+    Option.fromNullishOr(SNAPSHOT.exec(chunk)),
+    Option.map((match) => {
+      const start = match.index + match[START].length;
+      const body = Option.match(groupOf("raw")(match), {
+        onNone: () => quotedBody(chunk, start),
+        onSome: (raw) => rawBody(chunk, start, Str.slice(PREFIX)(raw)),
+      });
+      return { chain: Str.slice(START, match.index)(chunk), body };
+    }),
+  );
+
+const pathKey = (path: string): string => {
+  if (!Str.startsWith(INPUT_MARK)(path)) {
+    return path;
+  }
+  const rest = Str.slice(INPUT_MARK.length)(path);
+  if (Str.startsWith(SLASH)(rest)) {
+    return Str.slice(SLASH.length)(rest);
+  }
+  return rest;
+};
+
+const lineAt = (lines: readonly string[], index: number): string =>
+  Option.getOrElse(Arr.get(lines, index), () => "");
+
+const findingAt = (lines: readonly string[], index: number): Option.Option<string> =>
+  Option.gen(function* finding() {
+    const header = yield* Option.fromNullishOr(HEADER.exec(lineAt(lines, index)));
+    const arrow = yield* Option.fromNullishOr(ARROW.exec(lineAt(lines, index + NEXT)));
+    const level = yield* groupOf("level")(header);
+    const ident = yield* groupOf("ident")(header);
+    const severity = yield* Option.fromNullishOr(LEVELS.get(level));
+    const path = yield* groupOf("path")(arrow);
+    const line = yield* groupOf("line")(arrow);
+    const column = yield* groupOf("column")(arrow);
+    return `${pathKey(path)}:${line}:${column} ${ident} ${severity}`;
+  });
+
+const findingsIn = (body: string): readonly string[] => {
+  const lines = Str.split("\n")(body);
+  const found = pipe(
+    Arr.makeBy(lines.length, (index) => findingAt(lines, index)),
+    Arr.flatMap(Option.toArray),
+  );
+  return Arr.sort(found, Str.Order);
+};
+
+const functionsIn = (source: string): readonly (readonly [string, string])[] => {
+  const starts = Arr.fromIterable(Str.matchAll(FUNCTION)(source));
+  return pipe(
+    starts,
+    Arr.map((match, index) => {
+      const begin = match.index;
+      const end = Option.match(Arr.get(starts, index + NEXT), {
+        onNone: () => source.length,
+        onSome: (next) => next.index,
+      });
+      const name = Option.getOrElse(groupOf("name")(match), () => "");
+      return [name, Str.slice(begin, end)(source)] as const;
+    }),
+  );
+};
+
+const casesOfFunction =
+  (file: string) =>
+  ([name, body]: readonly [string, string]): readonly SnapshotCase[] =>
+    pipe(
+      Arr.drop(Str.split(ASSERT)(body), NEXT),
+      Arr.flatMap((chunk) => Option.toArray(literalIn(chunk))),
+      Arr.map((literal, index) => ({
+        id: `${file}::${name}#${String(index)}`,
+        invocation: invocationOf(literal.chain),
+        expected: findingsIn(literal.body),
+      })),
+    );
+
+const casesIn =
+  (file: string) =>
+  (source: string): readonly SnapshotCase[] =>
+    pipe(functionsIn(source), Arr.flatMap(casesOfFunction(file)));
+
+const knownIds = (text: string): readonly string[] =>
+  pipe(
+    Str.split("\n")(text),
+    Arr.map((line) => Str.trim(Arr.headNonEmpty(Str.split(" #")(line)))),
+    Arr.filter(Str.isNonEmpty),
+  );
 
 /** @hime5 fu4.test.integration.persona-flag */
 const PERSONA = /^--persona=(?<value>\w+)$/u;

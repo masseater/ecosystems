@@ -1,7 +1,89 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect } from "effect";
+import { formatDiagnostic as format } from "@r_masseater/lint-host";
+import { Array as Arr, Effect, Option, Predicate, pipe } from "effect";
 
-import { linesOf, song, titled } from "./lint.test.support.ts";
+import { definePlugin, defineRule } from "#/check-songs/index.ts";
+import type { LintConfig, Rule } from "#/check-songs/index.ts";
+import type { LintError } from "#/errors.ts";
+
+import { lintText } from "./run-lint.ts";
+
+/** @hime5 fumx.test.suppressions.high-midi */
+const HIGH_MIDI = 72;
+
+/** @hime5 fumx.test.suppressions.low-midi */
+const LOW_MIDI = 48;
+
+/** @hime5 fumx.test.suppressions.path */
+const PATH = "/song.fumx";
+
+const maxOf = (options: Readonly<Record<string, unknown>>): number =>
+  pipe(
+    Option.fromUndefinedOr(options["max"]),
+    Option.filter(Predicate.isNumber),
+    Option.getOrElse(() => HIGH_MIDI),
+  );
+
+/** @hime5 fumx.test.suppressions.too-high */
+const tooHigh: Rule = defineRule({
+  meta: { description: "Notes stay at or below C5 unless max says otherwise" },
+  check: (context) => {
+    for (const sounding of context.soundings) {
+      if (sounding.midi > maxOf(context.options)) {
+        context.report({
+          line: sounding.line,
+          column: sounding.column,
+          message: `${sounding.track} is too high`,
+          detail: "Move it down an octave",
+        });
+      }
+    }
+  },
+});
+
+/** @hime5 fumx.test.suppressions.too-low */
+const tooLow: Rule = defineRule({
+  meta: { description: "Notes stay at or above C3" },
+  check: (context) => {
+    for (const sounding of context.soundings) {
+      if (sounding.midi < LOW_MIDI) {
+        context.report({
+          line: sounding.line,
+          column: sounding.column,
+          message: `${sounding.track} is too low`,
+        });
+      }
+    }
+  },
+});
+
+/** @hime5 fumx.test.suppressions.range */
+const range = definePlugin({ rules: { "too-high": tooHigh, "too-low": tooLow } });
+
+/** @hime5 fumx.test.suppressions.config */
+const CONFIG: LintConfig = {
+  plugins: { range },
+  rules: { "range/too-high": "warn", "range/too-low": "warn" },
+};
+
+const titled =
+  (title: string) =>
+  (body: string): string =>
+    `song "${title}"
+
+instrument lead sample "lead.flac" root C4
+
+track lead instrument lead role melody
+
+bar meter 4/4 tempo 120bpm {
+${body}
+}
+`;
+
+const song = titled("test");
+
+const linesOf = (text: string): Effect.Effect<readonly string[], LintError> =>
+  pipe(lintText({ path: PATH, text, config: CONFIG }), Effect.map(Arr.map(format)));
 
 /** @hime5 fumx.test.suppressions.high */
 const HIGH = "warn range/too-high lead is too high [Move it down an octave]";
@@ -171,7 +253,7 @@ const FILE: readonly Case[] = [
   },
 ];
 
-/** @hime5 fumx.test.suppressions.range */
+/** @hime5 fumx.test.suppressions.range-cases */
 const RANGE: readonly Case[] = [
   { name: "fumx-disable without rule names", text: atTop(["// fumx-disable"]), found: [] },
   {

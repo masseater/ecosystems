@@ -1,7 +1,21 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Schema, String } from "effect";
 
-import { failure, rust } from "./effect2rs.test.support.ts";
+import { effect2rs } from "./effect2rs.ts";
+import type { UnsupportedSchema } from "./effect2rs.ts";
+
+/** @hime5 node-repo.test.effect2rs-refusals.header */
+const HEADER = "// test";
+
+const rust = (
+  definitions: Readonly<Record<string, unknown>>,
+): Effect.Effect<string, UnsupportedSchema> =>
+  effect2rs({ definitions, header: HEADER, derive: [] });
+
+const failure = (
+  definitions: Readonly<Record<string, unknown>>,
+): Effect.Effect<UnsupportedSchema, string> =>
+  Effect.flip(effect2rs({ definitions, header: HEADER }));
 
 /** @hime5 node-repo.test.effect2rs-refusals.one */
 const ONE = 1;

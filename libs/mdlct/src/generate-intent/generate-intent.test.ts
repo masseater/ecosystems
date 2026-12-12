@@ -35,6 +35,8 @@ const writesExpected = Effect.fn("writesExpected")(function* writesExpected() {
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();
   yield* fs.copy(path.join(FIXTURE, "input"), root);
+  yield* fs.makeDirectory(path.join(root, "src"), { recursive: true });
+  yield* fs.writeFileString(path.join(root, "src", "index.ts"), "export const value = 1;\n");
   const written = yield* generateIntent(root);
 
   expect(Arr.sort(written, Order.String)).toStrictEqual(SKILLS);

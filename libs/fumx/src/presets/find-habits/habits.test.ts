@@ -1,12 +1,63 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { chordBars, songText } from "#/presets/rule-cases.test.support.ts";
 import type { StyleTable } from "#/presets/style-table.ts";
 
 import { habitsOf } from "./habits.ts";
 import type { Habit, HabitLimits, StyleSong } from "./habits.ts";
 import { styleSongFromText } from "./read.ts";
+
+/** @hime5 fumx.test.habits.header */
+const HEADER = `song "test"
+
+instrument keys sample "keys.flac" root C4
+
+track lead instrument keys role melody
+track counter instrument keys role countermelody
+track pad instrument keys role harmony
+track bass instrument keys role bass
+track kit instrument keys role drums
+track free instrument keys
+
+`;
+
+/** @hime5 fumx.test.habits.chords */
+const CHORDS: ReadonlyMap<string, readonly [string, string]> = new Map([
+  ["C", ["C2", "[C3 E3 G3]"]],
+  ["Dm", ["D2", "[D3 F3 A3]"]],
+  ["Dm7", ["D2", "[C3 F3 A3]"]],
+  ["Em", ["E2", "[E3 G3 B3]"]],
+  ["E", ["E2", "[E3 G#3 B3]"]],
+  ["E7", ["E2", "[D3 G#3 B3]"]],
+  ["F", ["F2", "[C3 F3 A3]"]],
+  ["FM7", ["F2", "[E3 A3 C4]"]],
+  ["G", ["G2", "[D3 G3 B3]"]],
+  ["G7", ["G2", "[D3 F3 B3]"]],
+  ["Am", ["A2", "[C3 E3 A3]"]],
+  ["Am7", ["A2", "[C3 G3 E4]"]],
+  ["Cm7", ["C2", "[Eb3 G3 Bb3]"]],
+  ["F7", ["F2", "[Eb3 A3 C4]"]],
+  ["BbM7", ["Bb1", "[D3 F3 A3]"]],
+  ["GM7", ["G2", "[F#3 B3 D4]"]],
+  ["A7", ["A2", "[G3 C#4 E4]"]],
+  ["F#m7", ["F#2", "[E3 A3 C#4]"]],
+  ["Bm7", ["B2", "[D3 F#3 A3]"]],
+]);
+
+const bodyOf = (name: string): string => {
+  const [bass, pad] = CHORDS.get(name) ?? ["C2", "[C3 E3 G3]"];
+  return `\n  bass: ${bass} 1/1\n  pad: ${pad} 1/1\n}`;
+};
+
+const chordBars = (names: readonly string[]): string =>
+  pipe(
+    names,
+    Arr.map((name) => `bar {${bodyOf(name)}`),
+    Arr.join("\n"),
+    Str.replace("bar {", "bar meter 4/4 tempo 120bpm {"),
+  );
+
+const songText = (body: string): string => `${HEADER}${body}\n`;
 
 /** @hime5 fumx.test.habits.often */
 const OFTEN = 18;

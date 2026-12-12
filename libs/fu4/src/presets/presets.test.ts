@@ -3,9 +3,8 @@ import { Array as Arr, Effect, FileSystem, ManagedRuntime, Record as Rec, pipe }
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import type { Fu4Config } from "#/config/index.ts";
-import type { Fu4Error } from "#/errors.ts";
-import { lintText } from "#/lint-text.test.support.ts";
+import { lintText } from "#/index.ts";
+import type { Fu4Config, Fu4Error } from "#/index.ts";
 
 import { actionlint, recommended, zizmor } from "./presets.ts";
 

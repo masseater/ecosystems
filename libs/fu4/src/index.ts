@@ -1,5 +1,5 @@
-export { lint } from "./lint.ts";
-export type { LintInput } from "./lint.ts";
+export { lint, lintText } from "./lint.ts";
+export type { LintInput, LintTextInput } from "./lint.ts";
 export { fu4Section, workflowPathspecs } from "./section.ts";
 export type { PathspecInput } from "./section.ts";
 export { definePlugin, defineRule } from "#/rule/index.ts";

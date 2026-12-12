@@ -1,12 +1,61 @@
 import { NodeFileSystem, NodePath } from "@effect/platform-node-shared";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, Exit, FileSystem, Layer, Option, Path, Schema, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Exit,
+  FileSystem,
+  Layer,
+  Number as Num,
+  Option,
+  Path,
+  Schema,
+  pipe,
+} from "effect";
+
+import type { From } from "#/from.ts";
 
 import cases from "./fixtures/dawtool/cases.json" with { type: "json" };
 import { readAlsDocument } from "./live-set.ts";
 import type { LiveSet } from "./live-set.ts";
-import { secondsAt } from "./tempo-map.test.support.ts";
 import { locatorsOf, tempoEnvelopeOf, tempoPointsOf, tempoSegmentsOf } from "./tempo-map.ts";
+import type { TempoSegment } from "./tempo-map.ts";
+
+/** @hime5 fumx.test.tempo-map.seconds-per-minute */
+const SECONDS_PER_MINUTE = 60;
+
+/** @hime5 fumx.test.tempo-map.next */
+const NEXT = 1;
+
+/** @hime5 fumx.test.tempo-map.none */
+const NONE = 0;
+
+const secondsIn =
+  (segments: readonly TempoSegment[], beat: number) =>
+  (segment: TempoSegment, index: number): number => {
+    const nextBeat = pipe(
+      Arr.get(segments, index + NEXT),
+      Option.map((next) => next.beat),
+      Option.getOrElse(() => Number.POSITIVE_INFINITY),
+    );
+    if (beat <= segment.beat) {
+      return NONE;
+    }
+    const end = Math.min(beat, nextBeat);
+    return Option.match(segment.target, {
+      onNone: () => (SECONDS_PER_MINUTE * (end - segment.beat)) / segment.bpm,
+      onSome: (target) => {
+        const slope = (target - segment.bpm) / (nextBeat - segment.beat);
+        const reached = segment.bpm + slope * (end - segment.beat);
+        return (SECONDS_PER_MINUTE / slope) * Math.log(reached / segment.bpm);
+      },
+    });
+  };
+
+const secondsAt =
+  (segments: readonly TempoSegment[]): From<number, number> =>
+  (beat) =>
+    pipe(segments, Arr.map(secondsIn(segments, beat)), Num.sumAll);
 
 /** @hime5 fumx.test.tempo-map.digits */
 const DIGITS = 5;
