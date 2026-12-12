@@ -1,17 +1,13 @@
-import {
-  Array as Arr,
-  Option,
-  Order,
-  Predicate,
-  Record as Rec,
-  Schema,
-  SchemaGetter,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Option, Order, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
-/** @hime5 workers-tracing.trace-tree.nanos-per-milli */
-const NANOS_PER_MILLI = 1_000_000n;
+import {
+  MARKER,
+  NANOS_PER_MILLI,
+  extractRequestUrl,
+  extractVerifyMarker,
+  isNonEmptyString,
+} from "./decode.ts";
+import type { ReceivedSpan } from "./decode.ts";
 
 /** @hime5 workers-tracing.trace-tree.unknown-start */
 const UNKNOWN_START = 0n;
@@ -22,46 +18,33 @@ const ROOT_DEPTH = 1;
 /** @hime5 workers-tracing.trace-tree.indent */
 const INDENT = "  ";
 
-/** @hime5 workers-tracing.trace-tree.unix-nano */
-const UnixNano = Schema.Union([Schema.String, Schema.Finite]).pipe(
-  Schema.decodeTo(Schema.BigInt, {
-    decode: SchemaGetter.transform(BigInt),
-    encode: SchemaGetter.transform((value) => value.toString()),
-  }),
-);
+/** @hime5 workers-tracing.trace-tree.marker-prefix */
+const MARKER_PREFIX = `${MARKER}.`;
 
-/** @hime5 workers-tracing.trace-tree.span-annotations */
-const SpanAnnotations = Schema.Struct({
-  service: Schema.optional(Schema.String),
-  traceId: Schema.String,
-  spanId: Schema.String,
-  parentSpanId: Schema.optional(Schema.String),
-  spanName: Schema.String,
-  startTimeUnixNano: Schema.optional(UnixNano),
-  endTimeUnixNano: Schema.optional(UnixNano),
-  attributes: Schema.optional(Schema.Unknown),
-});
+/** @hime5 workers-tracing.trace-tree.unread-value */
+const UNREAD_VALUE = "";
 
-export type ReceivedSpan = typeof SpanAnnotations.Type;
+/** @hime5 workers-tracing.trace-tree.walk-state */
+interface WalkState {
+  readonly parent: Option.Option<string>;
+  readonly depth: number;
+  readonly visited: ReadonlySet<string>;
+}
 
-/** @hime5 workers-tracing.trace-tree.span-event */
-const SpanEvent = Schema.Struct({
-  source: Schema.Struct({ message: Schema.Literal("otlp.span"), annotations: SpanAnnotations }),
-});
-
-const decodeSpanEvent = Schema.decodeUnknownOption(SpanEvent);
-
-export const spanOf = (event: unknown): Option.Option<ReceivedSpan> =>
-  Option.map(decodeSpanEvent(event), ({ source }) => source.annotations);
-
-const durationOf = ({ startTimeUnixNano, endTimeUnixNano }: ReceivedSpan): string =>
+const durationOf = ({ startTimeUnixNano, endTimeUnixNano, durationMs }: ReceivedSpan): string =>
   pipe(
     Option.all([
       Option.fromUndefinedOr(startTimeUnixNano),
       Option.fromUndefinedOr(endTimeUnixNano),
     ]),
-    Option.map(([start, end]) => (end - start) / NANOS_PER_MILLI),
-    Option.match({ onNone: () => "? ms", onSome: (millis) => `${millis.toString()} ms` }),
+    Option.map(([start, end]) => `${((end - start) / NANOS_PER_MILLI).toString()} ms`),
+    Option.orElse(() =>
+      pipe(
+        Option.fromUndefinedOr(durationMs),
+        Option.map((millis) => `${Math.round(millis).toString()} ms`),
+      ),
+    ),
+    Option.getOrElse(() => "? ms"),
   );
 
 const byStart = Order.mapInput(
@@ -72,34 +55,36 @@ const byStart = Order.mapInput(
 const isRoot =
   (spans: readonly ReceivedSpan[]) =>
   (span: ReceivedSpan): boolean =>
+    Predicate.isUndefined(span.parentSpanId) ||
+    span.parentSpanId === span.spanId ||
     !pipe(
       spans,
       Arr.some((other) => other.spanId === span.parentSpanId),
     );
 
-const childrenOf = (
-  spans: readonly ReceivedSpan[],
-  parent: Option.Option<string>,
-): readonly ReceivedSpan[] => {
-  const belongs = Option.match(parent, {
+const childrenOf = (spans: readonly ReceivedSpan[], state: WalkState): readonly ReceivedSpan[] => {
+  const belongs = Option.match(state.parent, {
     onNone: () => isRoot(spans),
     onSome:
       (id) =>
       (span: ReceivedSpan): boolean =>
-        span.parentSpanId === id,
+        span.parentSpanId === id && !state.visited.has(span.spanId),
   });
   return pipe(spans, Arr.filter(belongs), Arr.sortBy(byStart));
 };
 
-const lines = (
-  spans: readonly ReceivedSpan[],
-  parent: Option.Option<string>,
-  depth: number,
-): readonly string[] =>
-  Arr.flatMap(childrenOf(spans, parent), (span) => [
-    `${Str.repeat(depth)(INDENT)}${span.spanName} (${durationOf(span)})`,
-    ...lines(spans, Option.some(span.spanId), depth + ROOT_DEPTH),
-  ]);
+const lines = (spans: readonly ReceivedSpan[], state: WalkState): readonly string[] =>
+  Arr.flatMap(childrenOf(spans, state), (span) => {
+    const nextState: WalkState = {
+      parent: Option.some(span.spanId),
+      depth: state.depth + ROOT_DEPTH,
+      visited: new Set([...state.visited, span.spanId]),
+    };
+    return [
+      `${Str.repeat(state.depth)(INDENT)}${span.spanName} (${durationOf(span)})`,
+      ...lines(spans, nextState),
+    ];
+  });
 
 const renderTrace = ([traceId, members]: readonly [
   string,
@@ -108,7 +93,7 @@ const renderTrace = ([traceId, members]: readonly [
   Arr.join(
     [
       `trace ${traceId} ${Arr.headNonEmpty(members).service ?? ""}`,
-      ...lines(members, Option.none(), ROOT_DEPTH),
+      ...lines(members, { parent: Option.none(), depth: ROOT_DEPTH, visited: new Set() }),
     ],
     "\n",
   );
@@ -135,57 +120,73 @@ const isSeenIn =
       Arr.some((span) => span.spanName === name),
     );
 
-/** @hime5 workers-tracing.trace-tree.request-url */
-const RequestUrl = Schema.Struct({ url: Schema.Struct({ full: Schema.String }) });
+const parseUrl = Option.liftThrowable((raw: string): URL => new URL(raw));
 
-const decodeRequestUrl = Schema.decodeUnknownOption(RequestUrl);
-
-/** @hime5 workers-tracing.trace-tree.marker */
-const MARKER = "workers-traces";
-
-/** @hime5 workers-tracing.trace-tree.marked */
-const MARKED = "1";
-
-/** @hime5 workers-tracing.trace-tree.id-radix */
-const ID_RADIX = 36;
-
-export const markedAt =
-  (sentAt: number) =>
-  (url: string): string => {
-    const marked = new URL(url);
-    marked.searchParams.set(`${MARKER}.${sentAt.toString(ID_RADIX)}`, MARKED);
-    return marked.href;
-  };
-
-/** @hime5 workers-tracing.trace-tree.unread-value */
-const UNREAD_VALUE = "";
-
-const requestOf = Option.liftThrowable((url: string): string => {
-  const { origin, pathname, searchParams } = new URL(url);
-  const names = pipe(
-    Arr.fromIterable(searchParams.keys()),
-    Arr.map((name) => [name, UNREAD_VALUE]),
+const requestOf = (url: string): Option.Option<string> =>
+  pipe(
+    parseUrl(url),
+    Option.map(({ origin, pathname, searchParams }) => {
+      const names = pipe(
+        Arr.fromIterable(searchParams.keys()),
+        Arr.map((name) => [name, UNREAD_VALUE]),
+      );
+      return `${origin}${pathname}?${new URLSearchParams(names).toString()}`;
+    }),
   );
-  return `${origin}${pathname}?${new URLSearchParams(names).toString()}`;
-});
 
-const startedBy = (url: string) => {
+const markerFromUrl = (url: string): Option.Option<string> =>
+  pipe(
+    parseUrl(url),
+    Option.flatMap(({ searchParams }) =>
+      pipe(
+        Arr.fromIterable(searchParams.keys()),
+        Arr.findFirst(
+          (key) => Str.startsWith(MARKER_PREFIX)(key) && key.length > MARKER_PREFIX.length,
+        ),
+      ),
+    ),
+  );
+
+const nonEmptyOption = (value: string | undefined): Option.Option<string> =>
+  Option.filter(Option.fromUndefinedOr(value), isNonEmptyString);
+
+const startedBy = (url: string, explicitMarker?: string) => {
   const sent = requestOf(url);
-  return ({ attributes }: ReceivedSpan): boolean =>
-    pipe(
-      decodeRequestUrl(attributes),
-      Option.flatMap((decoded) => requestOf(decoded.url.full)),
+  const wantedMarker = pipe(
+    nonEmptyOption(explicitMarker),
+    Option.orElse(() => markerFromUrl(url)),
+  );
+  return (span: ReceivedSpan): boolean => {
+    const spanMarker = pipe(
+      nonEmptyOption(span.verifyMarker),
+      Option.orElse(() => extractVerifyMarker(span.attributes)),
+    );
+    const matchedByMarker = pipe(
+      Option.zipWith(spanMarker, wantedMarker, (received, wanted) => received === wanted),
+      Option.getOrElse(() => false),
+    );
+    if (matchedByMarker) {
+      return true;
+    }
+    const spanUrl = pipe(
+      nonEmptyOption(span.requestUrl),
+      Option.orElse(() => extractRequestUrl(span.attributes)),
+    );
+    return pipe(
+      spanUrl,
+      Option.flatMap(requestOf),
       Option.zipWith(sent, (received, wanted) => received === wanted),
       Option.getOrElse(() => false),
     );
+  };
 };
 
 export const traceOf =
-  (url: string) =>
+  (url: string, verifyMarker?: string) =>
   (spans: readonly ReceivedSpan[]): readonly ReceivedSpan[] => {
     const traceIds = pipe(
       spans,
-      Arr.filter(startedBy(url)),
+      Arr.filter(startedBy(url, verifyMarker)),
       Arr.map(({ traceId }) => traceId),
     );
     return pipe(

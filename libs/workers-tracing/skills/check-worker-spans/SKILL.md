@@ -8,7 +8,7 @@ description: >
 
 # check-worker-spans
 
-A deploy can lose spans without failing: a middleware is dropped, a Worker is rebound, tracing is switched off. `workers-traces` reads the spans of a deployed Worker back and exits with an error when one you expect is missing, so the deploy fails instead of the loss going unseen.
+A deploy can lose spans without failing: a middleware is dropped, a Worker is rebound, tracing is switched off. `workers-traces` reads the spans of a deployed Worker back from Cloudflare's native `otel` dataset (`view: "events"`, `parameters.datasets: ["otel"]`) and exits with an error when one you expect is missing, so the deploy fails instead of the loss going unseen.
 
 ## Setup
 
@@ -16,7 +16,7 @@ A deploy can lose spans without failing: a middleware is dropped, a Worker is re
 vp add -D @r_masseater/workers-tracing @r_masseater/workers-otel effect @distilled.cloud/cloudflare @effect/platform-node
 ```
 
-The command needs a Cloudflare API token that can read Workers Observability, in `CLOUDFLARE_API_TOKEN`. The spans come from the sink Worker that `traceSink()` of `@r_masseater/workers-otel/workers-tracing` deploys; <skill:@r_masseater/workers-otel#trace-workers> covers recording the spans.
+The command needs a Cloudflare API token that can read Workers Observability, in `CLOUDFLARE_API_TOKEN`. Spans are read directly from Cloudflare's native `otel` dataset without a custom sink Worker; <skill:@r_masseater/workers-otel#trace-workers> covers recording the spans and In-Isolate Tail Sampling.
 
 ## Check a deploy
 
@@ -24,18 +24,17 @@ The command needs a Cloudflare API token that can read Workers Observability, in
 workers-traces --request https://app.example.com/ --expect "GET /" --expect invite.load --wait 60
 ```
 
-`--request` sends one GET and looks only at the trace it starts, so other traffic cannot satisfy the check. `--wait` keeps retrying until every expected span arrives, because the sink receives spans a little after the request ends.
+`--request` sends one GET with both a query marker and the `x-trace-verify` header, and looks only at the trace it starts, so other traffic cannot satisfy the check and Workers with `head_sampling_rate < 1` force-flush their verification trace. `--wait` keeps retrying until every expected span arrives, because native `otel` spans arrive a little after the request ends.
 
-| Flag        | Default                                            | Meaning                                               |
-| ----------- | -------------------------------------------------- | ----------------------------------------------------- |
-| `--account` | `CLOUDFLARE_ACCOUNT_ID`                            | Cloudflare account ID                                 |
-| `--sink`    | `WORKERS_TRACES_SINK`, else `workers-tracing-sink` | The traceSink Worker name                             |
-| `--service` | all                                                | Show only this Worker's spans                         |
-| `--minutes` | `15`                                               | How far back to look                                  |
-| `--limit`   | `500`                                              | Most spans to read                                    |
-| `--request` | none                                               | Send a GET first and look only at the trace it starts |
-| `--expect`  | none                                               | Span name that must be present; repeatable            |
-| `--wait`    | `0`                                                | Seconds to retry until every expected span arrives    |
+| Flag        | Default                 | Meaning                                                                   |
+| ----------- | ----------------------- | ------------------------------------------------------------------------- |
+| `--account` | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID                                                     |
+| `--service` | all                     | Show only this Worker's spans (`$metadata.service`)                       |
+| `--minutes` | `15`                    | How far back to look                                                      |
+| `--limit`   | `500`                   | Most spans to read                                                        |
+| `--request` | none                    | Send a marked GET (`x-trace-verify`) and look only at the trace it starts |
+| `--expect`  | none                    | Span name that must be present; repeatable                                |
+| `--wait`    | `0`                     | Seconds to retry until every expected span arrives                        |
 
 ## Common mistakes
 

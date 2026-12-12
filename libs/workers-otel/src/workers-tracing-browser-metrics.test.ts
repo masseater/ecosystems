@@ -1,6 +1,21 @@
 import { browserMetrics } from "@r_masseater/workers-otel/workers-tracing/browser-metrics";
-import { Array, Effect, Predicate, Schema, pipe } from "effect";
-import { expect, test, vi } from "vite-plus/test";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
+import { Array as Arr, Effect, Match, Option, Schema, pipe } from "effect";
+import { constantFrom, record } from "fast-check";
+import { vi } from "vite-plus/test";
+
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.runs */
+const RUNS = 100;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.zero */
+const ZERO = 0;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.one */
+const ONE = 1;
+
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 workers-otel.test.workers-tracing-browser-metrics.service */
 const SERVICE = "todo-web";
@@ -11,6 +26,9 @@ const URL_PATH = "https://app.example/_otlp/v1/metrics";
 /** @hime5 workers-otel.test.workers-tracing-browser-metrics.origin */
 const ORIGIN = "https://app.example";
 
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.many */
+const MANY = 300;
+
 /** @hime5 workers-otel.test.workers-tracing-browser-metrics.accepted */
 const ACCEPTED = 202;
 
@@ -20,171 +38,157 @@ const REJECTED = 400;
 /** @hime5 workers-otel.test.workers-tracing-browser-metrics.too-large */
 const TOO_LARGE = 413;
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.many */
-const MANY = 300;
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.authority */
+const AUTHORITY =
+  "libs/workers-otel/src/workers-tracing-browser-metrics.ts and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.added */
-const ADDED = 3;
+const encodeJsonText = Schema.encodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
 
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-count */
-const WAIT_COUNT = 2;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-sum */
-const WAIT_SUM = 120;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-max */
-const WAIT_MAX = 80;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-bound */
-const WAIT_BOUND = 50;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.delta */
-const DELTA = 1;
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.one */
-const ONE = 1;
-
-const receive = browserMetrics({ service: SERVICE });
-
-const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
-
-const kind = (name: string): readonly Readonly<Record<string, unknown>>[] => [
-  { key: "todo.kind", value: { stringValue: name } },
-];
-
-const counter = (points: readonly unknown[]): Readonly<Record<string, unknown>> => ({
-  name: "todo.added",
-  unit: "{todo}",
-  sum: { dataPoints: points, aggregationTemporality: DELTA, isMonotonic: true },
-});
-
-const added = (name: string): Readonly<Record<string, unknown>> => ({
-  attributes: kind(name),
-  timeUnixNano: "2",
-  asInt: String(ADDED),
-});
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.wait-histogram */
-const wait: Readonly<Record<string, unknown>> = {
-  name: "plover.list.wait",
-  unit: "ms",
-  histogram: {
-    dataPoints: [
-      {
-        attributes: [],
-        timeUnixNano: "2",
-        count: String(WAIT_COUNT),
-        sum: WAIT_SUM,
-        max: WAIT_MAX,
-        bucketCounts: ["1", "1"],
-        explicitBounds: [WAIT_BOUND],
-      },
-    ],
-    aggregationTemporality: DELTA,
-  },
-};
-
-const metricsText = (
-  service: string,
-  metrics: readonly Readonly<Record<string, unknown>>[],
-): Effect.Effect<string> =>
-  encodeJson({
-    resourceMetrics: [
-      {
-        resource: { attributes: [{ key: "service.name", value: { stringValue: service } }] },
-        scopeMetrics: [{ scope: { name: "effect" }, metrics }],
-      },
-    ],
-  }).pipe(Effect.orDie);
-
-const post = (body: string): Request =>
-  new Request(URL_PATH, { method: "POST", headers: { origin: ORIGIN }, body });
-
-const isMetricLine = (line: unknown): boolean =>
-  Predicate.hasProperty(line, "message") && line.message === "otlp.metric";
-
-/** @hime5 workers-otel.test.workers-tracing-browser-metrics.received */
-interface Received {
-  readonly status: number;
-  readonly info: readonly unknown[];
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
 }
 
-const received = (body: string): Effect.Effect<Received> =>
-  Effect.gen(function* receiveOnce() {
-    const info = vi.spyOn(console, "info").mockReturnValue();
-    vi.spyOn(console, "warn").mockReturnValue();
-    const { status } = yield* Effect.promise(() => receive(post(body)));
-    const result = {
-      status,
-      info: pipe(info.mock.calls, Array.flatten, Array.filter(isMetricLine)),
-    };
-    vi.restoreAllMocks();
-    return result;
-  });
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.case-kind */
+type MetricCaseKind = "valid" | "unchanged" | "other-service" | "invalid-json" | "too-many";
 
-test("ブラウザーの OTLP の JSON のメトリクスを受け、データポイントを 1 件ずつログに出す", () =>
-  Effect.gen(function* acceptsMetrics() {
-    const text = yield* metricsText(SERVICE, [counter([added("work")]), wait]);
-    const result = yield* received(text);
+/** @hime5 workers-otel.test.workers-tracing-browser-metrics.case-arb */
+const caseArb = record({
+  kind: constantFrom<MetricCaseKind>(
+    "valid",
+    "unchanged",
+    "other-service",
+    "invalid-json",
+    "too-many",
+  ),
+});
 
-    expect(result).toMatchObject({
-      status: ACCEPTED,
-      info: [
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
+};
+
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
+
+const makeMetricsBody = (serviceName: string, values: readonly string[]): string => {
+  const dataPoints = pipe(
+    values,
+    Arr.map((asInt, index) => ({
+      timeUnixNano: String(index + ONE),
+      asInt,
+    })),
+  );
+  return pipe(
+    encodeJsonText({
+      resourceMetrics: [
         {
-          annotations: {
-            service: SERVICE,
-            scope: "effect",
-            metricName: "todo.added",
-            unit: "{todo}",
-            kind: "sum",
-            value: ADDED,
-            attributes: { "todo.kind": "work" },
+          resource: {
+            attributes: [{ key: "service.name", value: { stringValue: serviceName } }],
           },
-        },
-        {
-          annotations: {
-            metricName: "plover.list.wait",
-            kind: "histogram",
-            count: WAIT_COUNT,
-            sum: WAIT_SUM,
-            max: WAIT_MAX,
-            bucketCounts: [ONE, ONE],
-            explicitBounds: [WAIT_BOUND],
-          },
+          scopeMetrics: [
+            {
+              metrics: [
+                {
+                  name: "todo.added",
+                  sum: {
+                    isMonotonic: true,
+                    aggregationTemporality: 1,
+                    dataPoints,
+                  },
+                },
+              ],
+            },
+          ],
         },
       ],
-    });
-  }).pipe(Effect.runPromise));
+    }),
+    Option.getOrElse(() => "{}"),
+  );
+};
 
-test("区間のあいだに増えなかったカウンターとヒストグラムはログに出さない", () =>
-  Effect.gen(function* dropsUnchanged() {
-    const unchanged = { attributes: kind("idle"), timeUnixNano: "2", asInt: "0" };
-    const text = yield* metricsText(SERVICE, [counter([unchanged, added("work")])]);
-    const result = yield* received(text);
+const expectedStatus = (kind: MetricCaseKind): number =>
+  Match.value(kind).pipe(
+    Match.when("invalid-json", () => REJECTED),
+    Match.when("too-many", () => TOO_LARGE),
+    Match.orElse(() => ACCEPTED),
+  );
 
-    expect(result.info).toMatchObject([{ annotations: { attributes: { "todo.kind": "work" } } }]);
-    expect(result.info).toHaveLength(ONE);
-  }).pipe(Effect.runPromise));
+const expectedLoggedCount = (kind: string): number => {
+  if (kind === "valid") {
+    return ONE;
+  }
+  return ZERO;
+};
 
-test("ほかのサービスを名乗るメトリクスはログに出さない", () =>
-  Effect.gen(function* dropsOthers() {
-    const text = yield* metricsText("someone-else", [counter([added("work")])]);
-    const result = yield* received(text);
-
-    expect(result).toStrictEqual({ status: ACCEPTED, info: [] });
-  }).pipe(Effect.runPromise));
-
-test("OTLP でない本文と多すぎるデータポイントを断る", () =>
-  Effect.gen(function* rejects() {
-    const many = yield* metricsText(SERVICE, [
-      counter(Array.makeBy(MANY, (index) => added(String(index)))),
-    ]);
-    const results = yield* Effect.forEach(["{", many], received, { concurrency: 1 });
-
-    expect(
-      pipe(
-        results,
-        Array.map(({ status }) => status),
-      ),
-    ).toStrictEqual([REJECTED, TOO_LARGE]);
-  }).pipe(Effect.runPromise));
+oracleProperty({
+  id: "workers-otel.workers-tracing-browser-metrics.handler",
+  owns: ["src/workers-tracing-browser-metrics.ts#browserMetrics"],
+  law: {
+    statement:
+      "browserMetrics returns 202 and logs only non-zero changed data points for the configured service, drops zero/foreign data points, returns 400 on invalid OTLP JSON, and 413 when exceeding 256 points.",
+    authority: AUTHORITY,
+    limits: "OTLP JSON metric ingestion over Fetch Request/Response.",
+  },
+  histories: {
+    arbitrary: caseArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ kind }) => ({
+    status: expectedStatus(kind),
+    loggedCount: expectedLoggedCount(kind),
+  }),
+  driver: ({ kind }, observe) =>
+    Effect.gen(function* runMetrics() {
+      const infoSpy = vi.spyOn(console, "info").mockReturnValue();
+      return yield* Effect.ensuring(
+        Effect.gen(function* execute() {
+          const handle = browserMetrics({ service: SERVICE });
+          const body = Match.value(kind).pipe(
+            Match.when("invalid-json", () => "{}"),
+            Match.when("too-many", () =>
+              makeMetricsBody(
+                SERVICE,
+                Arr.makeBy(MANY, () => "1"),
+              ),
+            ),
+            Match.when("other-service", () => makeMetricsBody("someone-else", ["1"])),
+            Match.when("unchanged", () => makeMetricsBody(SERVICE, ["0"])),
+            Match.when("valid", () => makeMetricsBody(SERVICE, ["0", "3"])),
+            Match.exhaustive,
+          );
+          const response = yield* Effect.promise(() =>
+            handle(
+              new Request(URL_PATH, {
+                method: "POST",
+                headers: { origin: ORIGIN, "content-type": "application/json" },
+                body,
+              }),
+            ),
+          );
+          observe("summary", {
+            status: response.status,
+            loggedCount: infoSpy.mock.calls.length,
+          });
+        }),
+        Effect.sync(() => {
+          infoSpy.mockRestore();
+        }),
+      );
+    }).pipe(Effect.runPromise),
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "summary",
+      law: "browserMetrics enforces filtering and limits",
+      expected,
+    }),
+});

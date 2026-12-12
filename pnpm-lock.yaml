@@ -2275,9 +2275,6 @@ importers:
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(redis@6.2.1(@opentelemetry/api@1.10.0))
-      '@effect/vitest':
-        specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0
@@ -2287,6 +2284,9 @@ importers:
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.302.0(@opentelemetry/api@1.10.0)(supports-color@10.2.2)
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.6(fast-check@4.11.0)(vitest@5.1.2)
       '@tanstack/react-start':
         specifier: catalog:stack
         version: 1.170.0(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(publint@0.3.25)(tsrs@7.1.0-beta.tsrs9)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)
@@ -2305,6 +2305,9 @@ importers:
       elysia:
         specifier: catalog:stack
         version: 1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.3.0(supports-color@10.2.2))(openapi-types@12.1.3)(typescript@7.1.0-dev.20261129.1)
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       miniflare:
         specifier: 'catalog:'
         version: 4.20260730.0(@types/node@26.6.11)
@@ -2335,12 +2338,18 @@ importers:
       '@r_masseater/workers-otel':
         specifier: workspace:>=0.1.0
         version: link:../workers-otel
+      '@tanstack/oracles':
+        specifier: 'catalog:'
+        version: 0.0.6(fast-check@4.11.0)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
       effect:
         specifier: catalog:stack
         version: 4.2.1
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       publint:
         specifier: 'catalog:'
         version: 0.3.25

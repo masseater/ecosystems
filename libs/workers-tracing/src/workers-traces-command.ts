@@ -15,14 +15,26 @@ import {
   pipe,
 } from "effect";
 import { Command, Flag } from "effect/cli";
-import { HttpClient } from "effect/http";
+import { HttpClient, HttpClientRequest } from "effect/http";
 
-import { markedAt, missingOf, render, spanOf, traceIdsOf, traceOf } from "#/span/index.ts";
+import {
+  TRACE_VERIFY_HEADER,
+  markedAt,
+  missingOf,
+  render,
+  spansOf,
+  traceIdsOf,
+  traceOf,
+  verifyMarkerAt,
+} from "#/span/index.ts";
 import type { ReceivedSpan } from "#/span/index.ts";
 import packageJson from "#package.json" with { type: "json" };
 
-/** @hime5 workers-tracing.workers-traces-command.default-sink */
-const DEFAULT_SINK = "workers-tracing-sink";
+/** @hime5 workers-tracing.workers-traces-command.otel-dataset */
+const OTEL_DATASET = "otel";
+
+/** @hime5 workers-tracing.workers-traces-command.workers-dataset */
+const WORKERS_DATASET = "cloudflare-workers";
 
 /** @hime5 workers-tracing.workers-traces-command.default-minutes */
 const DEFAULT_MINUTES = 15;
@@ -52,21 +64,102 @@ class MissingSpans extends taggedError<MissingSpans, { readonly brand: unique sy
 /** @hime5 workers-tracing.workers-traces-command.query */
 type Query = Readonly<{
   account: string;
-  sink: string;
   service: Option.Option<string>;
   minutes: number;
   limit: number;
   since: Option.Option<number>;
 }>;
 
-const equals = (key: string, value: string) =>
-  ({ key, operation: "eq", type: "string", value }) as const;
+/** @hime5 workers-tracing.workers-traces-command.filter */
+export interface Filter {
+  readonly key: string;
+  readonly operation: "eq";
+  readonly type: "string";
+  readonly value: string;
+}
 
-type Filter = ReturnType<typeof equals>;
+const equals = (key: string, value: string): Filter => ({
+  key,
+  operation: "eq",
+  type: "string",
+  value,
+});
 
-const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
-  { account, sink, service, minutes, limit, since }: Query,
+/** @hime5 workers-tracing.workers-traces-command.otel-query-parameters */
+export interface OtelQueryParameters {
+  datasets: string[];
+  filterCombination: "and";
+  filters: Filter[];
+  needle?: { value: string };
+}
+
+export const buildOtelQueryParameters = (
+  service: Option.Option<string>,
   narrowed: readonly Filter[],
+): OtelQueryParameters => ({
+  datasets: [OTEL_DATASET],
+  filterCombination: "and",
+  filters: [
+    ...pipe(
+      service,
+      Option.map((name) => equals("$metadata.service", name)),
+      Option.toArray,
+    ),
+    ...narrowed,
+  ],
+});
+
+export const buildWideEventQueryParameters = (
+  service: Option.Option<string>,
+  marker: string,
+): OtelQueryParameters => ({
+  datasets: [WORKERS_DATASET],
+  filterCombination: "and",
+  filters: pipe(
+    service,
+    Option.map((name) => equals("$metadata.service", name)),
+    Option.toArray,
+  ),
+  needle: { value: marker },
+});
+
+/**
+ * @hime5 workers-tracing.workers-traces-command.verification-request
+ * @internal
+ */
+export interface VerificationRequest {
+  readonly request: HttpClientRequest.HttpClientRequest;
+  readonly markedUrl: string;
+  readonly marker: string;
+}
+
+export const buildVerificationRequest = (url: string, sentAt: number): VerificationRequest => {
+  const markedUrl = markedAt(sentAt)(url);
+  const marker = verifyMarkerAt(sentAt);
+  const request = HttpClientRequest.get(markedUrl).pipe(
+    HttpClientRequest.setHeader(TRACE_VERIFY_HEADER, marker),
+  );
+  return { request, markedUrl, marker };
+};
+
+/** @hime5 workers-tracing.workers-traces-command.query-target */
+type QueryTarget =
+  | Readonly<{ kind: "otel"; narrowed: readonly Filter[] }>
+  | Readonly<{ kind: "wide"; marker: string }>;
+
+const parametersFor = (
+  service: Option.Option<string>,
+  target: QueryTarget,
+): OtelQueryParameters => {
+  if (target.kind === "wide") {
+    return buildWideEventQueryParameters(service, target.marker);
+  }
+  return buildOtelQueryParameters(service, target.narrowed);
+};
+
+const queryEventsWith = Effect.fn("workers-traces.queryEventsWith")(function* queryEventsWith(
+  { account, service, minutes, limit, since }: Query,
+  target: QueryTarget,
 ) {
   const to = yield* Clock.currentTimeMillis;
   const from = Option.match(since, {
@@ -79,46 +172,74 @@ const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
     timeframe: { from, to },
     view: "events",
     limit,
-    parameters: {
-      datasets: ["cloudflare-workers"],
-      filterCombination: "and",
-      filters: [
-        equals("$metadata.service", sink),
-        equals("$metadata.message", "otlp.span"),
-        ...pipe(
-          service,
-          Option.map((name) => equals("annotations.service", name)),
-          Option.toArray,
-        ),
-        ...narrowed,
-      ],
-    },
+    parameters: parametersFor(service, target),
   });
   return pipe(
     Option.fromNullishOr(response.events),
     Option.flatMapNullishOr(({ events }) => events),
     Option.getOrElse((): readonly unknown[] => []),
-    Arr.map((event) => spanOf(event)),
-    Arr.getSomes,
+    Arr.flatMap(spansOf),
   );
+});
+
+const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
+  options: Query,
+  narrowed: readonly Filter[],
+) {
+  return yield* queryEventsWith(options, { kind: "otel", narrowed });
+});
+
+/** @hime5 workers-tracing.workers-traces-command.marked-target */
+interface MarkedTarget {
+  readonly url: string;
+  readonly marker: string;
+}
+
+const dedupeSpans = (spans: readonly ReceivedSpan[]): readonly ReceivedSpan[] => {
+  const seen = new Set<string>();
+  return pipe(
+    spans,
+    Arr.filter((span) => {
+      const key = `${span.traceId}\0${span.spanId}`;
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    }),
+  );
+};
+
+const fetchTraces = Effect.fn("workers-traces.fetchTraces")(function* fetchTraces(
+  options: Query,
+  matched: readonly ReceivedSpan[],
+) {
+  const traceIds = traceIdsOf(matched);
+  if (!Arr.isReadonlyArrayNonEmpty(traceIds)) {
+    return [];
+  }
+  const traces = yield* Effect.forEach(
+    traceIds,
+    (traceId) => spansWhere(options, [equals("$metadata.traceId", traceId)]),
+    { concurrency: "unbounded" },
+  );
+  return dedupeSpans([...Arr.flatten(traces), ...matched]);
 });
 
 const query = Effect.fn("workers-traces.query")(function* query(
   options: Query,
-  marked: Option.Option<string>,
+  marked: Option.Option<MarkedTarget>,
 ) {
+  const initial = yield* spansWhere(options, []);
   if (Option.isNone(marked)) {
-    return yield* spansWhere(options, []);
+    return initial;
   }
-  const started = yield* spansWhere(options, [
-    equals("annotations.attributes.url.full", marked.value),
-  ]);
-  const traces = yield* Effect.forEach(
-    traceIdsOf(started),
-    (traceId) => spansWhere(options, [equals("annotations.traceId", traceId)]),
-    { concurrency: "unbounded" },
-  );
-  return Arr.flatten(traces);
+  const wideSpans = yield* queryEventsWith(options, {
+    kind: "wide",
+    marker: marked.value.marker,
+  });
+  const matched = traceOf(marked.value.url, marked.value.marker)([...initial, ...wideSpans]);
+  return yield* fetchTraces(options, matched);
 });
 
 /** @hime5 workers-tracing.workers-traces-command.select */
@@ -128,17 +249,17 @@ type Select = (spans: readonly ReceivedSpan[]) => readonly ReceivedSpan[];
 type Sent = Readonly<{
   select: Select;
   since: Option.Option<number>;
-  marked: Option.Option<string>;
+  marked: Option.Option<MarkedTarget>;
 }>;
 
 const send = Effect.fn("workers-traces.send")(function* send(url: string) {
   const sentAt = yield* Clock.currentTimeMillis;
-  const marked = markedAt(sentAt)(url);
-  yield* HttpClient.get(marked);
+  const { request, markedUrl, marker } = buildVerificationRequest(url, sentAt);
+  yield* HttpClient.execute(request);
   return {
-    select: traceOf(marked),
+    select: traceOf(markedUrl, marker),
     since: Option.some(sentAt),
-    marked: Option.some(marked),
+    marked: Option.some({ url: markedUrl, marker }),
   } satisfies Sent;
 });
 
@@ -168,9 +289,6 @@ const retryFor = (seconds: number): Schedule.Schedule<number> =>
 /** @hime5 workers-tracing.workers-traces-command.account-config */
 const accountConfig = Config.String("CLOUDFLARE_ACCOUNT_ID");
 
-/** @hime5 workers-tracing.workers-traces-command.sink-config */
-const sinkConfig = Config.String("WORKERS_TRACES_SINK");
-
 /** @hime5 workers-tracing.workers-traces-command.command */
 const command = Command.make(
   "workers-traces",
@@ -178,11 +296,6 @@ const command = Command.make(
     account: Flag.String("account").pipe(
       Flag.withFallbackConfig(accountConfig),
       Flag.withDescription("Cloudflare account ID"),
-    ),
-    sink: Flag.String("sink").pipe(
-      Flag.withFallbackConfig(sinkConfig),
-      Flag.withDefault(DEFAULT_SINK),
-      Flag.withDescription("Name of the traceSink Worker that logs the received spans"),
     ),
     service: Flag.String("service").pipe(
       Flag.optional,

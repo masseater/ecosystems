@@ -1,13 +1,6 @@
-import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Schema, pipe } from "effect";
 
 import { Attributes, Resource, Scope, UnixNano, flatten, scopeNameOf, serviceOf } from "#/otlp.ts";
-
-const taggedError = Schema.TaggedError;
-
-export class UnreadableBody extends taggedError<
-  UnreadableBody,
-  { readonly brand: unique symbol }
->()("UnreadableBody", { message: Schema.String }) {}
 
 /** @hime5 workers-otel.otlp-spans.span */
 const Span = Schema.Struct({
@@ -69,16 +62,6 @@ const logSpan = ({ service, scope, span }: ReceivedSpan): Effect.Effect<void> =>
       startTimeUnixNano: span.startTimeUnixNano,
       endTimeUnixNano: span.endTimeUnixNano,
       attributes: flatten(span.attributes),
-    }),
-  );
-
-export const bodyOf = (request: Request): Promise<unknown> =>
-  pipe(
-    Option.fromNullishOr(request.body),
-    Option.filter(() => request.headers.get("content-encoding") === "gzip"),
-    Option.match({
-      onNone: () => request.json(),
-      onSome: (body) => new Response(body.pipeThrough(new DecompressionStream("gzip"))).json(),
     }),
   );
 

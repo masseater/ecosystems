@@ -1,41 +1,115 @@
 import { Access, D1, Rules, Zone } from "@alchemy.run/cloudflare";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
 import { Stack } from "alchemy";
 import { Stage } from "alchemy/Stage";
 import { inMemoryState } from "alchemy/State";
-import { Effect, Exit, Layer, Match } from "effect";
-import { expect, test } from "vite-plus/test";
+import { Effect, Exit, Layer, Match, String as Str } from "effect";
+import { constantFrom, record } from "fast-check";
 
 import { appNamed } from "./app-name.ts";
+
+/** @hime5 workers-otel.test.app-name.runs */
+const RUNS = 100;
+
+/** @hime5 workers-otel.test.app-name.one */
+const ONE = 1;
+
+/** @hime5 workers-otel.test.app-name.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 workers-otel.test.app-name.app-name */
 const APP_NAME = "example";
 
-const { requireAppPrefix } = appNamed(APP_NAME);
+/** @hime5 workers-otel.test.app-name.authority */
+const AUTHORITY = "libs/workers-otel/AGENTS.md and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 workers-otel.test.app-name.resource */
-type Resource =
-  | Readonly<{ type: "database"; props: Readonly<{ name?: string }> }>
-  | Readonly<{ type: "list"; name: string }>
-  | Readonly<{ type: "zone"; name: string }>
-  | Readonly<{ type: "organization"; name: string }>;
+/** @hime5 workers-otel.test.app-name.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
+}
 
-const deploys = (stackName: string, resource: Resource): Promise<boolean> =>
-  Effect.runPromise(
-    Stack(
+/** @hime5 workers-otel.test.app-name.case-arb */
+const caseArb = record({
+  stackName: constantFrom(APP_NAME, "web", "other"),
+  kind: constantFrom<"database-unnamed" | "database-named" | "list" | "zone" | "organization">(
+    "database-unnamed",
+    "database-named",
+    "list",
+    "zone",
+    "organization",
+  ),
+  resourceName: constantFrom(
+    `${APP_NAME}-db`,
+    "web-db",
+    `${APP_NAME}_redirects`,
+    `${APP_NAME}-redirects`,
+    "example.com",
+    "team",
+  ),
+});
+
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
+};
+
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
+
+oracleProperty({
+  id: "workers-otel.name-app.require-app-prefix",
+  owns: ["src/name-app/app-name.ts#appNamed"],
+  law: {
+    statement:
+      "Stack deployment succeeds iff stackName equals APP_NAME and named resources start with APP_NAME- (or APP_NAME_ for Rules.List), while zones, organizations, and unnamed resources are exempt.",
+    authority: AUTHORITY,
+    limits: "In-memory Alchemy stack check without live cloud providers.",
+  },
+  histories: {
+    arbitrary: caseArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ stackName, kind, resourceName }) => {
+    if (stackName !== APP_NAME) {
+      return false;
+    }
+    if (kind === "database-unnamed" || kind === "zone" || kind === "organization") {
+      return true;
+    }
+    if (kind === "list") {
+      return Str.startsWith(`${APP_NAME}_`)(resourceName);
+    }
+    return Str.startsWith(`${APP_NAME}-`)(resourceName);
+  },
+  driver: ({ stackName, kind, resourceName }, observe) => {
+    const { requireAppPrefix } = appNamed(APP_NAME);
+    return Stack(
       stackName,
       { providers: Layer.empty, state: inMemoryState() },
       Effect.gen(function* stack() {
-        yield* Match.value(resource).pipe(
-          Match.discriminatorsExhaustive("type")({
-            database: ({ props }) => D1.Database("DB", props),
-            list: ({ name }) => Rules.List("List", { name, kind: "ip", items: [] }),
-            zone: ({ name }) => Zone.Zone("Zone", { name }),
-            organization: ({ name }) =>
-              Access.Organization("ZeroTrust", {
-                name,
-                authDomain: `${name}.cloudflareaccess.com`,
-              }),
-          }),
+        yield* Match.value(kind).pipe(
+          Match.when("database-unnamed", () => D1.Database("DB", {})),
+          Match.when("database-named", () => D1.Database("DB", { name: resourceName })),
+          Match.when("list", () =>
+            Rules.List("List", { name: resourceName, kind: "ip", items: [] }),
+          ),
+          Match.when("zone", () => Zone.Zone("Zone", { name: resourceName })),
+          Match.when("organization", () =>
+            Access.Organization("ZeroTrust", {
+              name: resourceName,
+              authDomain: `${resourceName}.cloudflareaccess.com`,
+            }),
+          ),
+          Match.exhaustive,
         );
         yield* requireAppPrefix;
       }),
@@ -43,35 +117,19 @@ const deploys = (stackName: string, resource: Resource): Promise<boolean> =>
       Effect.provideService(Stage, "test"),
       Effect.scoped,
       Effect.exit,
-      Effect.map(Exit.isSuccess),
-    ),
-  );
-
-test.each<Readonly<{ stackName: string; resource: Resource; expected: boolean }>>([
-  { stackName: APP_NAME, resource: { type: "database", props: {} }, expected: true },
-  {
-    stackName: APP_NAME,
-    resource: { type: "database", props: { name: `${APP_NAME}-db` } },
-    expected: true,
+      Effect.andThen((exit) =>
+        Effect.sync(() => {
+          observe("deploys", Exit.isSuccess(exit));
+        }),
+      ),
+      Effect.runPromise,
+    );
   },
-  {
-    stackName: APP_NAME,
-    resource: { type: "database", props: { name: "web-db" } },
-    expected: false,
-  },
-  { stackName: "web", resource: { type: "database", props: {} }, expected: false },
-  { stackName: APP_NAME, resource: { type: "zone", name: "example.com" }, expected: true },
-  { stackName: APP_NAME, resource: { type: "organization", name: "team" }, expected: true },
-  {
-    stackName: APP_NAME,
-    resource: { type: "list", name: `${APP_NAME}_redirects` },
-    expected: true,
-  },
-  {
-    stackName: APP_NAME,
-    resource: { type: "list", name: `${APP_NAME}-redirects` },
-    expected: false,
-  },
-])("stack $stackName with $resource deploys: $expected", ({ stackName, resource, expected }) =>
-  expect(deploys(stackName, resource)).resolves.toBe(expected),
-);
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "deploys",
+      law: "stack naming rule matches specification",
+      expected,
+    }),
+});

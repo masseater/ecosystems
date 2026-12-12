@@ -44,8 +44,10 @@
     "@effect/platform-node": "catalog:",
     "@r_masseater/node-repo": "workspace:>=0.1.0",
     "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
+    "fast-check": "catalog:",
     "publint": "catalog:",
     "vite-plus": "catalog:stack"
   },

@@ -138,7 +138,11 @@ export type GatewayMetadata = Readonly<Record<string, string>>;
 
 /** @hime5 workers-otel.workers-tracing-workers-ai.gateway-options */
 export interface GatewayOptions {
-  readonly gateway: Readonly<{ id: string; metadata: GatewayMetadata }>;
+  readonly gateway: Readonly<{
+    id: string;
+    metadata: GatewayMetadata;
+    collectLog?: boolean;
+  }>;
 }
 
 export interface WorkersAiCall<Output> {
@@ -146,6 +150,7 @@ export interface WorkersAiCall<Output> {
   readonly model: string;
   readonly caller: string;
   readonly gateway?: string;
+  readonly collectLog?: boolean;
   readonly prompt?: string;
   readonly call: (options: GatewayOptions) => PromiseLike<Output>;
 }
@@ -167,9 +172,22 @@ const traceIdOf: Effect.Effect<GatewayMetadata> = Effect.currentSpan.pipe(
   Effect.orElseSucceed(() => ({})),
 );
 
-const gatewayOptions = (caller: string, gateway: string): Effect.Effect<GatewayOptions> =>
+const gatewayOptions = (
+  caller: string,
+  gateway: string,
+  collectLog: boolean | undefined,
+): Effect.Effect<GatewayOptions> =>
   traceIdOf.pipe(
-    Effect.map((trace) => ({ gateway: { id: gateway, metadata: { caller, ...trace } } })),
+    Effect.map((trace) => ({
+      gateway: {
+        id: gateway,
+        metadata: { caller, ...trace },
+        ...pipe(
+          Option.fromUndefinedOr(collectLog),
+          Option.match({ onNone: () => ({}), onSome: (value) => ({ collectLog: value }) }),
+        ),
+      },
+    })),
   );
 
 const recordAnswer =
@@ -197,10 +215,11 @@ export const runWorkersAi = <Output>({
   call,
   caller,
   gateway = DEFAULT_GATEWAY,
+  collectLog,
   ...request
 }: WorkersAiCall<Output>): Effect.Effect<Output, WorkersAiError> => {
   const attributes = requestAttributes(request);
-  return gatewayOptions(caller, gateway).pipe(
+  return gatewayOptions(caller, gateway, collectLog).pipe(
     Effect.flatMap((options) =>
       Effect.tryPromise({
         try: () => Promise.resolve(call(options)),

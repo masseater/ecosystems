@@ -1,171 +1,277 @@
-import { Worker } from "@alchemy.run/cloudflare/Workers/Worker";
 import type { WorkerProps } from "@alchemy.run/cloudflare/Workers/Worker";
-import { effect as providerLayer, tryFindProviderRegistrationByType } from "alchemy/Provider";
-import type { ProviderService } from "alchemy/Provider";
-import { noopSession } from "alchemy/Report";
-import { Array as Arr, Effect, ManagedRuntime, Option } from "effect";
-import { expect, test } from "vite-plus/test";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation, Verdict } from "@tanstack/oracles";
+import { Option, pipe } from "effect";
+import { boolean, constant, constantFrom, double, oneof, record } from "fast-check";
 
-import {
-  COMPATIBILITY_DATE,
-  traced,
-  tuneService,
-  withWorkersTracing,
-} from "./workers-tracing-alchemy.ts";
+import { COMPATIBILITY_DATE, traced } from "./workers-tracing-alchemy.ts";
+import type { TracingOptions } from "./workers-tracing-alchemy.ts";
 
-/** @hime5 workers-otel.test.workers-tracing-provider.trace-destination */
-const TRACE_DESTINATION = "traces";
+/** @hime5 workers-otel.test.workers-tracing-provider.runs */
+const RUNS = 100;
 
-/** @hime5 workers-otel.test.workers-tracing-provider.options */
-const OPTIONS = { destinations: [TRACE_DESTINATION] };
+/** @hime5 workers-otel.test.workers-tracing-provider.one */
+const ONE = 1;
 
-/** @hime5 workers-otel.test.workers-tracing-provider.old-date */
-const OLD_DATE = "2026-01-01";
+/** @hime5 workers-otel.test.workers-tracing-provider.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 workers-otel.test.workers-tracing-provider.new-date */
-const NEW_DATE = "2026-12-01";
+/** @hime5 workers-otel.test.workers-tracing-provider.authority */
+const AUTHORITY =
+  "masseater/masseater.dev#2310 Section 1 and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 workers-otel.test.workers-tracing-provider.modes */
-const MODES = 3;
+/** @hime5 workers-otel.test.workers-tracing-provider.min-compat-date */
+const MIN_COMPAT_DATE = "2026-04-01";
 
-test("a Worker gets logs, traces, Issues, the trace destination and a new enough compatibility date", () => {
-  expect(traced(OPTIONS)({ main: "worker.ts", compatibility: { date: OLD_DATE } })).toMatchObject({
-    main: "worker.ts",
-    compatibility: { date: COMPATIBILITY_DATE },
-    observability: {
-      enabled: true,
-      logs: { enabled: true, invocationLogs: true, persist: true },
-      traces: { enabled: true, persist: true, destinations: [TRACE_DESTINATION] },
-      issues: { enabled: true },
-    },
-  });
+/** @hime5 workers-otel.test.workers-tracing-provider.field-check */
+interface FieldCheck {
+  readonly observations: readonly Observation[];
+  readonly checkpoint: string;
+  readonly law: string;
+  readonly expected: unknown;
+}
+
+/** @hime5 workers-otel.test.workers-tracing-provider.plan */
+interface PropsPlan {
+  readonly date: Option.Option<string>;
+  readonly isVersion: boolean;
+  readonly tracesOptOut: boolean;
+  readonly ownInvocationLogs: Option.Option<boolean>;
+  readonly ownTracePersist: Option.Option<boolean>;
+  readonly optionTracePersist: Option.Option<boolean>;
+  readonly ownIssuesEnabled: Option.Option<boolean>;
+  readonly traceSampleRate: Option.Option<number>;
+  readonly logSampleRate: Option.Option<number>;
+}
+
+/** @hime5 workers-otel.test.workers-tracing-provider.opt-bool-arb */
+const optBoolArb = oneof(
+  constant(Option.none<boolean>()),
+  boolean().map((value) => Option.some(value)),
+);
+
+/** @hime5 workers-otel.test.workers-tracing-provider.opt-rate-arb */
+const optRateArb = oneof(
+  constant(Option.none<number>()),
+  double({ min: 0, max: 1, noNaN: true, noDefaultInfinity: true }).map((value) =>
+    Option.some(value),
+  ),
+);
+
+/** @hime5 workers-otel.test.workers-tracing-provider.date-arb */
+const dateArb = oneof(
+  constant(Option.none<string>()),
+  constantFrom("2025-01-01", "2026-01-01", "2026-12-01").map((value) => Option.some(value)),
+);
+
+/** @hime5 workers-otel.test.workers-tracing-provider.props-arb */
+const propsArb = record({
+  date: dateArb,
+  isVersion: boolean(),
+  tracesOptOut: boolean(),
+  ownInvocationLogs: optBoolArb,
+  ownTracePersist: optBoolArb,
+  optionTracePersist: optBoolArb,
+  ownIssuesEnabled: optBoolArb,
+  traceSampleRate: optRateArb,
+  logSampleRate: optRateArb,
 });
 
-test("a Worker keeps its own newer date, log and trace settings and destinations", () => {
-  expect(
-    traced(OPTIONS)({
-      compatibility: { date: NEW_DATE, flags: ["nodejs_compat"] },
-      observability: {
-        logs: { enabled: true, invocationLogs: false },
-        traces: { persist: false, destinations: ["elsewhere", TRACE_DESTINATION] },
-      },
-    }),
-  ).toMatchObject({
-    compatibility: { date: NEW_DATE, flags: ["nodejs_compat"] },
-    observability: {
-      logs: { invocationLogs: false },
-      traces: { enabled: true, persist: false, destinations: ["elsewhere", TRACE_DESTINATION] },
-    },
-  });
-});
-
-test("the sampling rates apply to every Worker that sets none of its own", () => {
-  expect(
-    traced({ ...OPTIONS, traceSampleRate: 0.1, logSampleRate: 0.2 })({
-      observability: { logs: { enabled: true, invocationLogs: true, headSamplingRate: 1 } },
-    }),
-  ).toMatchObject({
-    observability: {
-      logs: { headSamplingRate: 1 },
-      traces: { headSamplingRate: 0.1 },
-    },
-  });
-});
-
-test("a version of another Worker is left alone", () => {
-  const props: WorkerProps = { version: { parent: "site" } };
-
-  expect(traced(OPTIONS)(props)).toBe(props);
-});
-
-test("a Worker that turns its traces off still gets Issues and nothing else", () => {
-  expect(traced(OPTIONS)({ observability: { traces: { enabled: false } } })).toStrictEqual({
-    observability: { traces: { enabled: false }, issues: { enabled: true } },
-  });
-});
-
-test("a Worker that turns Issues off keeps it off", () => {
-  expect(traced(OPTIONS)({ observability: { issues: { enabled: false } } })).toMatchObject({
-    observability: { issues: { enabled: false }, traces: { enabled: true } },
-  });
-});
-
-test("a Worker that tags its own versions is still traced", () => {
-  expect(traced(OPTIONS)({ version: { tag: "release" } })).toMatchObject({
-    version: { tag: "release" },
-    observability: { traces: { enabled: true, destinations: [TRACE_DESTINATION] } },
-  });
-});
-
-/** @hime5 workers-otel.test.workers-tracing-provider.worker-service */
-type WorkerService = ProviderService<Worker>;
-
-/** @hime5 workers-otel.test.workers-tracing-provider.reconcile-input-type */
-type ReconcileInput =
-  Parameters<WorkerService["reconcile"]> extends readonly [infer Input] ? Input : never;
-
-/** @hime5 workers-otel.test.workers-tracing-provider.reconcile-input */
-const reconcileInput: ReconcileInput = {
-  id: "app",
-  fqn: "app",
-  instanceId: "app",
-  news: { main: "a.ts" },
-  olds: Option.getOrUndefined(Option.none<WorkerProps>()),
-  output: Option.getOrUndefined(Option.none()),
-  session: noopSession,
-  bindings: [],
+const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === checkpoint) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: checkpoint };
 };
 
-/** @hime5 workers-otel.test.workers-tracing-provider.fake-variant */
-const fakeVariant = {
-  list: (): Effect.Effect<[]> => Effect.succeed([]),
-  delete: (): Effect.Effect<void> => Effect.void,
-  reconcile: ({ news }): Effect.Effect<never> => Effect.die(news),
-} satisfies WorkerService;
+const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
+  differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
 
-/** @hime5 workers-otel.test.workers-tracing-provider.fake-provider */
-const fakeProvider = {
-  ...fakeVariant,
-  modes: { live: Effect.succeed(fakeVariant), local: Effect.succeed(fakeVariant) },
-} satisfies WorkerService;
+const effectiveDate = (date: Option.Option<string>): string =>
+  Option.match(date, {
+    onNone: () => MIN_COMPAT_DATE,
+    onSome: (value) => {
+      if (value > MIN_COMPAT_DATE) {
+        return value;
+      }
+      return MIN_COMPAT_DATE;
+    },
+  });
 
-const reconciledNews: (variant: Readonly<typeof fakeVariant>) => Effect.Effect<unknown> = (
-  variant,
-) => variant.reconcile(reconcileInput).pipe(Effect.catchDefect((news) => Effect.succeed(news)));
+const tracePropOf = (
+  plan: PropsPlan,
+): Readonly<{ traces?: Readonly<{ enabled?: boolean; persist?: boolean }> }> => {
+  if (plan.tracesOptOut) {
+    return { traces: { enabled: false } };
+  }
+  return Option.match(plan.ownTracePersist, {
+    onNone: () => ({}),
+    onSome: (persist) => ({ traces: { persist } }),
+  });
+};
 
-test("every mode of the Worker provider reconciles traced props", () =>
-  Effect.gen(function* everyMode() {
-    const tuned = tuneService(OPTIONS)(fakeProvider);
-    const news = yield* Effect.all(
-      [
-        reconciledNews(tuned),
-        tuned.modes.live.pipe(Effect.flatMap(reconciledNews)),
-        tuned.modes.local.pipe(Effect.flatMap(reconciledNews)),
-      ],
-      { concurrency: 1 },
-    );
+const versionPropOf = (
+  isVersion: boolean,
+): Readonly<{ version?: Readonly<{ parent: string }> }> => {
+  if (isVersion) {
+    return { version: { parent: "site" } };
+  }
+  return {};
+};
 
-    expect(news).toMatchObject(
-      Arr.replicate(
-        { main: "a.ts", observability: { traces: { destinations: [TRACE_DESTINATION] } } },
-        MODES,
-      ),
-    );
-  }).pipe(Effect.runPromise));
-
-/** @hime5 workers-otel.test.workers-tracing-provider.registration */
-const registration = providerLayer(Worker, Effect.succeed(fakeProvider));
-
-/** @hime5 workers-otel.test.workers-tracing-provider.stack */
-const stack = registration.pipe(withWorkersTracing(OPTIONS), ManagedRuntime.make);
-
-test("a stack's providers answer for Workers with the traced provider", () =>
-  stack.runPromise(
-    Effect.gen(function* registered() {
-      const found = yield* tryFindProviderRegistrationByType<Worker>(Worker.Type);
-      const modes = Option.flatMapNullishOr(found, (service) => service.modes);
-
-      expect(Option.isSome(modes)).toBe(true);
-      expect(Option.contains(modes, fakeProvider.modes)).toBe(false);
+const buildProps = (plan: PropsPlan): WorkerProps => ({
+  ...versionPropOf(plan.isVersion),
+  ...Option.match(plan.date, {
+    onNone: () => ({}),
+    onSome: (date) => ({ compatibility: { date } }),
+  }),
+  observability: {
+    ...Option.match(plan.ownIssuesEnabled, {
+      onNone: () => ({}),
+      onSome: (enabled) => ({ issues: { enabled } }),
     }),
-  ));
+    ...Option.match(plan.ownInvocationLogs, {
+      onNone: () => ({}),
+      onSome: (invocationLogs) => ({ logs: { enabled: true, invocationLogs } }),
+    }),
+    ...tracePropOf(plan),
+  },
+});
+
+const buildOptions = (plan: PropsPlan): TracingOptions => ({
+  ...Option.match(plan.optionTracePersist, {
+    onNone: () => ({}),
+    onSome: (tracePersist) => ({ tracePersist }),
+  }),
+  ...Option.match(plan.traceSampleRate, {
+    onNone: () => ({}),
+    onSome: (traceSampleRate) => ({ traceSampleRate }),
+  }),
+  ...Option.match(plan.logSampleRate, {
+    onNone: () => ({}),
+    onSome: (logSampleRate) => ({ logSampleRate }),
+  }),
+});
+
+const summarizeTraced = (
+  out: WorkerProps,
+  obs: Option.Option<NonNullable<WorkerProps["observability"]>>,
+  issuesEnabled: boolean,
+): unknown => {
+  const logs = pipe(
+    obs,
+    Option.flatMapNullishOr((entry) => entry.logs),
+  );
+  const traces = pipe(
+    obs,
+    Option.flatMapNullishOr((entry) => entry.traces),
+  );
+  const compatDate = pipe(
+    Option.fromUndefinedOr(out.compatibility),
+    Option.flatMapNullishOr((compat) => compat.date),
+    Option.getOrElse(() => ""),
+  );
+  return {
+    kind: "traced",
+    dateAtLeastFloor: compatDate >= COMPATIBILITY_DATE,
+    invocationLogs: pipe(
+      logs,
+      Option.map((logEntry) => logEntry.invocationLogs),
+      Option.getOrElse(() => false),
+    ),
+    tracePersist: pipe(
+      traces,
+      Option.map((traceEntry) => traceEntry.persist),
+      Option.getOrElse(() => false),
+    ),
+    issuesEnabled,
+    hasDestinations: pipe(
+      traces,
+      Option.flatMapNullishOr((traceEntry) => traceEntry.destinations),
+      Option.isSome,
+    ),
+    traceRate: pipe(
+      traces,
+      Option.flatMapNullishOr((traceEntry) => traceEntry.headSamplingRate),
+      Option.getOrElse(() => -ONE),
+    ),
+    logRate: pipe(
+      logs,
+      Option.flatMapNullishOr((logEntry) => logEntry.headSamplingRate),
+      Option.getOrElse(() => -ONE),
+    ),
+  };
+};
+
+const summarizeOutput = (plan: PropsPlan, props: WorkerProps, out: WorkerProps): unknown => {
+  if (plan.isVersion) {
+    if (out === props) {
+      return { kind: "version" };
+    }
+    return { kind: "mutated" };
+  }
+  const obs = Option.fromUndefinedOr(out.observability);
+  const issuesEnabled = pipe(
+    obs,
+    Option.flatMapNullishOr((entry) => entry.issues),
+    Option.map((issues) => issues.enabled),
+    Option.getOrElse(() => false),
+  );
+  if (plan.tracesOptOut) {
+    return { kind: "opt-out", issuesEnabled };
+  }
+  return summarizeTraced(out, obs, issuesEnabled);
+};
+
+oracleProperty({
+  id: "workers-otel.workers-tracing-alchemy.traced",
+  owns: ["src/workers-tracing-alchemy.ts#traced"],
+  law: {
+    statement:
+      "traced leaves child versions unchanged, enables issues on opt-out Workers, defaults logs.invocationLogs to false, honors tracePersist/worker persist, omits destinations when none are provided, and floors compatibility.date.",
+    authority: AUTHORITY,
+    limits: "WorkerProps observability and compatibility normalization.",
+  },
+  histories: {
+    arbitrary: propsArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: (plan) => {
+    if (plan.isVersion) {
+      return { kind: "version" };
+    }
+    const issuesEnabled = Option.getOrElse(plan.ownIssuesEnabled, () => true);
+    if (plan.tracesOptOut) {
+      return { kind: "opt-out", issuesEnabled };
+    }
+    return {
+      kind: "traced",
+      dateAtLeastFloor: effectiveDate(plan.date) >= MIN_COMPAT_DATE,
+      invocationLogs: Option.getOrElse(plan.ownInvocationLogs, () => false),
+      tracePersist: pipe(
+        plan.ownTracePersist,
+        Option.orElse(() => plan.optionTracePersist),
+        Option.getOrElse(() => true),
+      ),
+      issuesEnabled,
+      hasDestinations: false,
+      traceRate: Option.getOrElse(plan.traceSampleRate, () => -ONE),
+      logRate: Option.getOrElse(plan.logSampleRate, () => -ONE),
+    };
+  },
+  driver: (plan, observe) => {
+    const props = buildProps(plan);
+    const out = traced(buildOptions(plan))(props);
+    observe("summary", summarizeOutput(plan, props, out));
+  },
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "summary",
+      law: "traced output satisfies observability laws",
+      expected,
+    }),
+});

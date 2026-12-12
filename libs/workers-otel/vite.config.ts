@@ -6,6 +6,7 @@ import { otlp } from "./src/vitest-otlp.ts";
 
 export default defineConfig({
   msch: {
+    oracles: true,
     publish: { installSize: "0 B" },
     dependencies: {
       "Vitest takes the spans of test files, imports and tests only from an OpenTelemetry SDK that it starts itself":
@@ -31,7 +32,7 @@ export default defineConfig({
     groups: [
       { subpaths: ["./vitest-otlp/tail-worker"], platform: "neutral", dts: false },
       {
-        subpaths: ["./app-name", "./workers-tracing/*"],
+        subpaths: ["./analytics-engine", "./app-name", "./r2-archive", "./workers-tracing/*"],
         platform: "neutral",
         deps: {
           neverBundle: [/^(?:cloudflare:|node:|alchemy|@alchemy\.run\/|@effect\/platform-node)/u],
