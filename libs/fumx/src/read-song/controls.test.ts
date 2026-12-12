@@ -1,10 +1,74 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
 
-import type { Control } from "#/song/index.ts";
+import type { Control, Song } from "#/song/index.ts";
 import { fractionOf } from "#/ticks.ts";
 
-import { header, messagesOf, validSong, withLine } from "./read-song.test.support.ts";
+import { readSong } from "./read-song.ts";
+import type { SongFiles } from "./read-song.ts";
+
+/** @hime5 fumx.test.controls.header */
+const header = `song "two five one"
+
+kit studio {
+  kick  "kick.flac"
+  snare "snare.flac" gain -3dB
+  hat   "hat.flac"
+}
+instrument keys sample "keys.flac" root C4
+instrument bass sample "bass.flac" root C2
+sample break "break.flac" slices 16
+
+bus room fx [reverb ir "room.flac" mix 30%]
+
+track drums kit studio
+track keys  instrument keys role harmony fx [chorus 3ms 0.5Hz 40%] send room 20%
+track bass  instrument bass role bass volume -4.5dB pan -20% mute
+track loop  audio
+`;
+
+const withLine = (line: string): string => `${header}
+bar meter 4/4 tempo 120bpm {
+${line}
+}
+`;
+
+/** @hime5 fumx.test.controls.entry */
+const ENTRY = "/songs/main.fumx";
+
+const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
+  path: ENTRY,
+  read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
+});
+
+const messagesOf = (text: string): Effect.Effect<readonly string[]> =>
+  readSong(filesOf({ [ENTRY]: text })).pipe(
+    Effect.map((source) => {
+      if (source.status === "valid") {
+        return [];
+      }
+      return pipe(
+        source.issues,
+        Arr.map((issue) => issue.message),
+      );
+    }),
+  );
+
+const validSong = (text: string): Effect.Effect<Song> =>
+  readSong(filesOf({ [ENTRY]: text })).pipe(
+    Effect.map((source) => {
+      if (source.status === "invalid") {
+        throw new Error(
+          pipe(
+            source.issues,
+            Arr.map((issue) => issue.message),
+            Arr.join("\n"),
+          ),
+        );
+      }
+      return source.song;
+    }),
+  );
 
 const nameOf = (controller: Control["controller"]): string => {
   if (controller.kind === "cc") {

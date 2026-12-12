@@ -1,8 +1,16 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, Record as Rec, pipe } from "effect";
 
-import { ENTRY, filesOf } from "./read-song.test.support.ts";
 import { readSong } from "./read-song.ts";
+import type { SongFiles } from "./read-song.ts";
+
+/** @hime5 fumx.test.comments.entry */
+const ENTRY = "/songs/main.fumx";
+
+const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
+  path: ENTRY,
+  read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
+});
 
 /** @hime5 fumx.test.comments.commented-song */
 const commented = `// zero

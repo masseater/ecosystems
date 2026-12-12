@@ -1,31 +1,178 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { Array as Arr, Effect, FileSystem, ManagedRuntime, String as Str } from "effect";
+import {
+  Array as Arr,
+  ConfigProvider,
+  Effect,
+  FileSystem,
+  ManagedRuntime,
+  Option,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
+import { FetchHttpClient } from "effect/http";
 import type { PlatformError } from "effect/PlatformError";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import type { Diagnostic } from "#/config/index.ts";
-import type { Fu4Error } from "#/errors.ts";
+import { lintText } from "#/index.ts";
+import type { Diagnostic, Fu4Error } from "#/index.ts";
 
-import {
-  ADVISORY,
-  BRANCH_HEAD,
-  COMPARE_MAIN,
-  NEVER,
-  ONCE,
-  ORPHAN,
-  OTHER_TAG,
-  TAGGED,
-  UPLOAD_PACK,
-  checkoutRefs,
-  count,
-  json,
-  linted,
-  messageOf,
-  refsBody,
-  rules,
-  serverOf,
-} from "./zizmor-online.test.support.ts";
-import type { Routes, Run, Server } from "./zizmor-online.test.support.ts";
+import { zizmor } from "./presets.ts";
+import type { ZizmorOptions } from "./presets.ts";
+
+/** @hime5 fu4.test.zizmor-online.tagged-commit */
+const TAGGED = "1111111111111111111111111111111111111111";
+
+/** @hime5 fu4.test.zizmor-online.branch-head-commit */
+const BRANCH_HEAD = "2222222222222222222222222222222222222222";
+
+/** @hime5 fu4.test.zizmor-online.orphan-commit */
+const ORPHAN = "3333333333333333333333333333333333333333";
+
+/** @hime5 fu4.test.zizmor-online.other-tag-commit */
+const OTHER_TAG = "4444444444444444444444444444444444444444";
+
+/** @hime5 fu4.test.zizmor-online.advisory */
+const ADVISORY = "GHSA-aaaa-bbbb-cccc";
+
+/** @hime5 fu4.test.zizmor-online.not-found-status */
+const NOT_FOUND = 404;
+
+/** @hime5 fu4.test.zizmor-online.once */
+const ONCE = 1;
+
+/** @hime5 fu4.test.zizmor-online.never */
+const NEVER = 0;
+
+/** @hime5 fu4.test.zizmor-online.upload-pack-route */
+const UPLOAD_PACK = "POST github.com/actions/checkout.git/git-upload-pack";
+
+/** @hime5 fu4.test.zizmor-online.compare-main-route */
+const COMPARE_MAIN = `GET api.github.com/repos/actions/checkout/compare/refs/heads/main...${ORPHAN}`;
+
+/** @hime5 fu4.test.zizmor-online.flush-packet */
+const FLUSH = "0000";
+
+/** @hime5 fu4.test.zizmor-online.packet-header-width */
+const HEADER = 4;
+
+/** @hime5 fu4.test.zizmor-online.hex-radix */
+const HEX = 16;
+
+/** @hime5 fu4.test.zizmor-online.respond */
+type Respond = () => Response;
+
+/** @hime5 fu4.test.zizmor-online.routes */
+type Routes = Readonly<Record<string, Respond>>;
+
+/** @hime5 fu4.test.zizmor-online.ref-line */
+type RefLine = readonly [string, string];
+
+/** @hime5 fu4.test.zizmor-online.server */
+interface Server {
+  readonly routes: Routes;
+  readonly calls: () => readonly string[];
+  readonly record: (key: string) => void;
+}
+
+/** @hime5 fu4.test.zizmor-online.run */
+interface Run {
+  readonly uses: string;
+  readonly server: Server;
+  readonly token?: string;
+  readonly zizmor?: ZizmorOptions;
+}
+
+const workflow = (uses: string): string =>
+  `name: ci\non: push\npermissions: {}\njobs:\n  test:\n    name: test\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${uses}\n`;
+
+const json =
+  (body: unknown): Respond =>
+  () =>
+    Response.json(body);
+
+const pktLine = (data: string): string =>
+  `${Str.padStart(HEADER, "0")((data.length + HEADER).toString(HEX))}${data}`;
+
+const refLine = ([oid, name]: RefLine): string => pktLine(`${oid} ${name}\n`);
+
+const packetsOf = (refs: readonly RefLine[]): string =>
+  pipe(refs, Arr.map(refLine), Arr.append(FLUSH), Arr.join(""));
+
+const refsBody =
+  (refs: readonly RefLine[]): Respond =>
+  () =>
+    new Response(packetsOf(refs));
+
+/** @hime5 fu4.test.zizmor-online.base-refs */
+const BASE_REFS: readonly RefLine[] = [
+  [TAGGED, "refs/tags/v4.2.0"],
+  [TAGGED, "refs/tags/v4"],
+  [BRANCH_HEAD, "refs/heads/main"],
+];
+
+const checkoutRefs = (extra: readonly RefLine[]): Routes => ({
+  [UPLOAD_PACK]: refsBody([...BASE_REFS, ...extra]),
+});
+
+const serverOf = (routes: Routes): Server => {
+  const calls: string[] = [];
+  return {
+    routes,
+    calls: () => calls,
+    record: (key): void => {
+      calls.push(key);
+    },
+  };
+};
+
+const missingRoute = (): Response => new Response("", { status: NOT_FOUND });
+
+const fetchFor = (server: Server): typeof globalThis.fetch => {
+  const fake: typeof globalThis.fetch = (input, init) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    const key = `${request.method} ${url.host}${url.pathname}`;
+    server.record(key);
+    return Promise.resolve(Option.getOrElse(Rec.get(server.routes, key), () => missingRoute)());
+  };
+  return fake;
+};
+
+const linted =
+  (root: string) =>
+  (run: Run): Effect.Effect<readonly Diagnostic[], Fu4Error> =>
+    lintText({
+      root,
+      path: ".github/workflows/ci.yml",
+      text: workflow(run.uses),
+      config: zizmor(run.zizmor),
+    }).pipe(
+      Effect.provideService(FetchHttpClient.Fetch, fetchFor(run.server)),
+      Effect.provideService(
+        ConfigProvider.ConfigProvider,
+        ConfigProvider.fromEnv({ env: { GH_TOKEN: run.token ?? "test-token" } }),
+      ),
+    );
+
+const rules = (found: readonly Diagnostic[]): readonly string[] =>
+  pipe(
+    found,
+    Arr.map((each) => each.rule),
+  );
+
+const messageOf =
+  (rule: string) =>
+  (found: readonly Diagnostic[]): string =>
+    pipe(
+      Arr.findFirst(found, (each) => each.rule === rule),
+      Option.match({ onNone: () => "", onSome: (each) => each.message }),
+    );
+
+const count =
+  (key: string) =>
+  (server: Server): number =>
+    Arr.filter(server.calls(), (call) => call === key).length;
 
 /** @hime5 fu4.test.zizmor-online.services */
 const services = ManagedRuntime.make(nodeServices);
@@ -158,8 +305,8 @@ test(
   inServices(
     Effect.gen(function* allowed() {
       const server = serverOf(advisoryRoutes());
-      const zizmor = { rules: { "known-vulnerable-actions": { config: { allow: [ADVISORY] } } } };
-      const found = yield* lintedFresh({ uses: "actions/checkout@v4", server, zizmor });
+      const options = { rules: { "known-vulnerable-actions": { config: { allow: [ADVISORY] } } } };
+      const found = yield* lintedFresh({ uses: "actions/checkout@v4", server, zizmor: options });
 
       expect(rules(found)).not.toContain("zizmor/known-vulnerable-actions");
     }),

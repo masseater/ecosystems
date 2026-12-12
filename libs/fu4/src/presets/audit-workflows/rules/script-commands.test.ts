@@ -2,11 +2,10 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Effect, ManagedRuntime, Option, Result, Schema, pipe } from "effect";
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 
-import { lintText } from "#/lint-text.test.support.ts";
+import { defineRule, lintText } from "#/index.ts";
+import type { RuleContext } from "#/index.ts";
 import RAW_CASES from "#/presets/audit-workflows/fixtures/script-cases.json" with { type: "json" };
 import type { Dialect, ScriptParser } from "#/presets/audit-workflows/script.ts";
-import { defineRule } from "#/rule/index.ts";
-import type { RuleContext } from "#/rule/index.ts";
 
 import { installCommands, isAdhocInstall } from "./adhoc-packages.ts";
 import { environmentWrites } from "./github-env.ts";

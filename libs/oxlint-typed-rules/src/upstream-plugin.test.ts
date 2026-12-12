@@ -3,13 +3,16 @@ import { deepStrictEqual } from "@effect/vitest/utils";
 import upstreamRemotion from "@remotion/eslint-plugin";
 import { Array as Arr, Effect, Layer, Option, Record, String as Str, pipe } from "effect";
 
-import type { Config } from "#/upstream-plugin/index.test.support.ts";
+import type { UpstreamPlugin } from "#/upstream-plugin/index.ts";
 
 import drizzle from "./drizzle.ts";
 import eslintReact from "./react.ts";
 import remotion from "./remotion.ts";
 import tanstackQuery from "./tanstack-query.ts";
 import tanstackRouter from "./tanstack-router.ts";
+
+/** @hime5 oxlint-typed-rules.test.upstream-plugin.config */
+type Config = UpstreamPlugin<string>["configs"][string];
 
 /** @hime5 oxlint-typed-rules.test.upstream-plugin.configs */
 type Configs = Readonly<Record<string, Config>>;

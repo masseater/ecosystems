@@ -1,7 +1,8 @@
 import { callAddon, notUtf8, traceparent } from "@r_masseater/lint-host";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
-import type { Fu4Config } from "#/config/index.ts";
+import { INPUT_KIND } from "#/config/index.ts";
+import type { Fu4Config, InputKind } from "#/config/index.ts";
 import { failedWith } from "#/errors.ts";
 import { native, sourceView } from "#/native/index.ts";
 import type { ParsedFile } from "#/native/index.ts";
@@ -15,6 +16,15 @@ import { projectOf, scriptParser } from "./project.ts";
 export interface LintInput {
   readonly root: string;
   readonly files: readonly string[];
+  readonly config?: Fu4Config;
+}
+
+/** @hime5 fu4.lint.lint-text-input */
+export interface LintTextInput {
+  readonly root: string;
+  readonly path: string;
+  readonly text: string;
+  readonly kind?: InputKind;
   readonly config?: Fu4Config;
 }
 
@@ -63,4 +73,27 @@ export const lint = Effect.fn("fu4.lint")(function* lint(input: LintInput) {
     });
   const results = yield* Effect.forEach(parsed, lintOne, CONCURRENT);
   return ordered(Arr.flatten(results));
+});
+
+const kindFor = (input: LintTextInput): InputKind =>
+  pipe(
+    Option.fromNullishOr(input.kind),
+    Option.orElse(() => kindOf(input.path)),
+    Option.getOrElse((): InputKind => INPUT_KIND.workflow),
+  );
+
+export const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
+  const config = flattenConfig(input.config ?? {});
+  const addon = yield* native;
+  const source = sourceOf(sourceView(addon.parseText(input.text)));
+  const results = yield* runFile({
+    path: input.path,
+    kind: kindFor(input),
+    source,
+    rules: activeRules(config)(input.path),
+    settings: config.settings ?? {},
+    project: projectOf(input.root, addon),
+    parseScript: scriptParser(addon),
+  });
+  return ordered(results);
 });

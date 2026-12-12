@@ -1,14 +1,65 @@
 import { expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import {
-  ENTRY,
-  filesOf,
-  importing,
-  library,
-  messagesIn,
-  songIn,
-} from "./read-song.test.support.ts";
+import type { Song } from "#/song/index.ts";
+
+import { readSong } from "./read-song.ts";
+import type { SongFiles } from "./read-song.ts";
+
+/** @hime5 fumx.test.imports.entry */
+const ENTRY = "/songs/main.fumx";
+
+const filesOf = (files: Readonly<Record<string, string>>): SongFiles<string> => ({
+  path: ENTRY,
+  read: (path) => Effect.fromOption(Rec.get(files, path)).pipe(Effect.mapError(() => path)),
+});
+
+/** @hime5 fumx.test.imports.library */
+const library = `kit studio {
+  kick "kick.flac"
+}
+instrument keys sample "keys.flac" root C4
+bus room fx [reverb ir "room.flac" mix 30%]
+track keys instrument keys role harmony send room 20%
+`;
+
+const importing = (names: string): string => `import { ${names} } from "../lib/kit.fumx"
+song "imported"
+track drums kit studio
+bar meter 4/4 tempo 120bpm {
+  drums: kick 1/1
+  keys:  C4 1/1
+}
+`;
+
+const messagesIn = (files: SongFiles<string>): Effect.Effect<readonly string[]> =>
+  readSong(files).pipe(
+    Effect.map((source) => {
+      if (source.status === "valid") {
+        return [];
+      }
+      return pipe(
+        source.issues,
+        Arr.map((issue) => issue.message),
+      );
+    }),
+  );
+
+const songIn = (files: SongFiles<string>): Effect.Effect<Song> =>
+  readSong(files).pipe(
+    Effect.map((source) => {
+      if (source.status === "invalid") {
+        throw new Error(
+          pipe(
+            source.issues,
+            Arr.map((issue) => issue.message),
+            Arr.join("\n"),
+          ),
+        );
+      }
+      return source.song;
+    }),
+  );
 
 /** @hime5 fumx.test.imports.library-path */
 const LIBRARY = "/lib/kit.fumx";

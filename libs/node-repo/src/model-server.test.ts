@@ -51,26 +51,64 @@ const TWO = 2;
 /** @hime5 node-repo.test.model-server.no-pid */
 const NO_PID = -1;
 
-const fixture = (name: string): string =>
-  new URL(import.meta.resolve(`./model-engine/fixtures/${name}`)).pathname;
+/** @hime5 node-repo.test.model-server.fake-engine-source */
+const FAKE_ENGINE_SOURCE = `import { Duration, Effect, Layer } from "${import.meta.resolve("effect")}";
+import { Engine } from "${import.meta.resolve("#/model-engine/index.ts")}";
 
-/** @hime5 node-repo.test.model-server.engine */
-const ENGINE = fixture("fake-engine.ts");
+const WORK = Duration.millis(200);
+const SECOND = 1;
+const THIRD = 0;
 
-/** @hime5 node-repo.test.model-server.gated-engine */
-const GATED_ENGINE = fixture("gated-engine.ts");
+export const layer = Layer.succeed(
+  Engine,
+  Engine.of({
+    load: () => Effect.sleep(WORK),
+    embed: ({ texts }) =>
+      Effect.sleep(WORK).pipe(Effect.as(texts.map((text) => [text.length, SECOND, THIRD]))),
+  }),
+);
+`;
 
-/** @hime5 node-repo.test.model-server.fresh-options */
-const freshOptions = Effect.gen(function* freshOptions() {
+/** @hime5 node-repo.test.model-server.gated-engine-source */
+const GATED_ENGINE_SOURCE = `import { NodeFileSystem } from "${import.meta.resolve("@effect/platform-node-shared")}";
+import { Duration, Effect, FileSystem, Layer, Schedule } from "${import.meta.resolve("effect")}";
+import { Engine } from "${import.meta.resolve("#/model-engine/index.ts")}";
+import { ModelServerError } from "${import.meta.resolve("#/model-server/index.ts")}";
+
+const CHECK = Duration.millis(20);
+
+export const layer = Layer.effect(
+  Engine,
+  Effect.gen(function* gatedEngine() {
+    const fs = yield* FileSystem.FileSystem;
+    return Engine.of({
+      load: ({ model }) =>
+        fs.exists(model).pipe(
+          Effect.repeat({ schedule: Schedule.spaced(CHECK), until: (open) => open }),
+          Effect.asVoid,
+          Effect.mapError((cause) => ModelServerError.make({ message: String(cause) })),
+        ),
+      embed: ({ texts }) => Effect.succeed(texts.map((text) => [text.length])),
+    });
+  }),
+).pipe(Layer.provide(NodeFileSystem.layer));
+`;
+
+const freshOptionsWith = Effect.fn("freshOptionsWith")(function* makeOptions(source: string) {
   const fs = yield* FileSystem.FileSystem;
   const directory = yield* fs.makeTempDirectoryScoped();
+  const engine = `${directory}/engine.ts`;
+  yield* fs.writeFileString(engine, source);
   return {
     socket: `${directory}/s.sock`,
     cache: `${directory}/cache`,
-    engine: ENGINE,
+    engine,
     idleMillis: IDLE_MILLIS,
   };
 });
+
+/** @hime5 node-repo.test.model-server.fresh-options */
+const freshOptions = freshOptionsWith(FAKE_ENGINE_SOURCE);
 
 type Options = Readonly<Effect.Success<typeof freshOptions>>;
 
@@ -156,9 +194,9 @@ const idleTest = Effect.gen(function* idle() {
 /** @hime5 node-repo.test.model-server.warming-test */
 const warmingTest = Effect.gen(function* warming() {
   const fs = yield* FileSystem.FileSystem;
-  const fresh = yield* freshOptions;
+  const fresh = yield* freshOptionsWith(GATED_ENGINE_SOURCE);
   const gate = `${fresh.cache}.gate`;
-  const options = { ...fresh, engine: GATED_ENGINE, model: gate };
+  const options = { ...fresh, model: gate };
   yield* Effect.promise(() => warm(options));
   const early = yield* stateOf(options);
 

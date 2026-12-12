@@ -1,7 +1,18 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 
-import { rust, rustWith } from "./effect2rs.test.support.ts";
+import { effect2rs } from "./effect2rs.ts";
+import type { UnsupportedSchema } from "./effect2rs.ts";
+
+/** @hime5 node-repo.test.effect2rs.header */
+const HEADER = "// test";
+
+const rustWith =
+  (derive: readonly string[]) =>
+  (definitions: Readonly<Record<string, unknown>>): Effect.Effect<string, UnsupportedSchema> =>
+    effect2rs({ definitions, header: HEADER, derive });
+
+const rust = rustWith([]);
 
 /** @hime5 node-repo.test.effect2rs.minimum */
 const MINIMUM = 0;
