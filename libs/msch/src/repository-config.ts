@@ -123,6 +123,7 @@ const oracleOverridesOf = (dir: string): readonly OxlintOverride[] => [
       "msch-oracle/no-disabled-oracle": "error",
       "msch-oracle/pure-oracle-slots": "error",
       "msch-oracle/no-production-in-oracle-slots": "error",
+      "msch-oracle/no-boundary-in-oracle-test": "error",
       "msch-oracle/no-tautological-check": "error",
       "msch-oracle/replayable-seed": "error",
     },
