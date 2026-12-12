@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import { NANOS_PER_MILLI, optionalProp } from "./attributes.ts";
 import type { ReceivedSpan } from "./otel-schema.ts";
@@ -11,6 +11,9 @@ const WideChildSpan = Schema.Struct({
   attributes: Schema.optional(Schema.Unknown),
 });
 
+/** @hime5 workers-tracing.wide-event.no-child-spans */
+const NO_CHILD_SPANS = Effect.succeed([]);
+
 /** @hime5 workers-tracing.wide-event.wide-payload */
 const WidePayload = Schema.Struct({
   event: Schema.Literal("wide_event"),
@@ -22,7 +25,7 @@ const WidePayload = Schema.Struct({
   verifyMarker: Schema.optional(Schema.String),
   traceId: Schema.optional(Schema.String),
   timestampMs: Schema.optional(Schema.Finite),
-  spans: Schema.Array(WideChildSpan),
+  spans: Schema.Array(WideChildSpan).pipe(Schema.withDecodingDefaultKey(NO_CHILD_SPANS)),
   attributes: Schema.optional(Schema.Unknown),
 });
 
