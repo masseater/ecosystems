@@ -22,7 +22,7 @@ import type {
 } from "./otel-schema.ts";
 import { wideEventSpansOf } from "./wide-event.ts";
 
-export type { ReceivedSpan };
+export type { ReceivedSpan } from "./otel-schema.ts";
 export {
   MARKER,
   NANOS_PER_MILLI,

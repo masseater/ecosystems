@@ -23,7 +23,7 @@ import type {
 } from "./decision.ts";
 import { initialTraceIdOf, tailSamplingTracer } from "./tracer.ts";
 
-export type { TailSampleBuffer };
+export type { TailSampleBuffer } from "./decision.ts";
 
 /** @hime5 workers-otel.tail-sampling.default-ok-status */
 const DEFAULT_OK_STATUS = 200;
