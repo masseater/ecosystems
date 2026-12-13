@@ -92,7 +92,7 @@ export default defineConfig({
       skills: ["elysiajs"],
     },
     "philtzjp/skills": {
-      commit: "424718e05b97880ba2b20d0318bd1174ae1a0144",
+      commit: "7d64caaaf4249db95c1813c5c889ed2d154e0761",
       root: ".agents/skills",
       skills: ["conventions", "github", "japanese"],
     },
