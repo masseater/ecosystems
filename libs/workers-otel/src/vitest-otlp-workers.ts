@@ -15,10 +15,15 @@ export class TailWorkerBuildFailed extends taggedError<
 
 /** @hime5 workers-otel.vitest-otlp-workers.tail-worker */
 export interface TailWorker {
-  name: string;
-  compatibilityDate: string;
-  modules: { type: "ESModule"; path: string; contents: string }[];
-  bindings: Record<string, string>;
+  config: {
+    name: string;
+    compatibilityDate: string;
+    manifest: {
+      mainModule: string;
+      modules: Record<string, { type: "esm"; contents: string }>;
+    };
+    env: Record<string, { type: "text"; value: string }>;
+  };
 }
 
 /** @hime5 workers-otel.vitest-otlp-workers.tail-worker-options */
@@ -95,12 +100,17 @@ export const tailWorker = ({
 }: TailWorkerOptions = {}): Effect.Effect<TailWorker, TailWorkerBuildFailed | ReceiverNotRunning> =>
   Effect.all([bundle, currentReceiver], { concurrency: 1 }).pipe(
     Effect.map(([contents, receiver]) => ({
-      name,
-      compatibilityDate,
-      modules: [{ type: "ESModule", path: "tail-to-otlp.mjs", contents }],
-      bindings: {
-        OTEL_EXPORTER_OTLP_ENDPOINT: receiver.address.httpEndpoint,
-        OTEL_SERVICE_NAME: serviceName,
+      config: {
+        name,
+        compatibilityDate,
+        manifest: {
+          mainModule: "tail-to-otlp.mjs",
+          modules: { "tail-to-otlp.mjs": { type: "esm", contents } },
+        },
+        env: {
+          OTEL_EXPORTER_OTLP_ENDPOINT: { type: "text", value: receiver.address.httpEndpoint },
+          OTEL_SERVICE_NAME: { type: "text", value: serviceName },
+        },
       },
     })),
   );

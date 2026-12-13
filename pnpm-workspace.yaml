@@ -65,9 +65,9 @@ catalog:
   langium: 4.5.0
   langium-cli: 4.5.0
   vscode-languageserver: 11.0.2
-  "@r_masseater/oxlint-typed-rules": 0.7.11
-  "@r_masseater/vite-plus-adopt": 0.37.4
-  oxlint-plugin-eslint: 1.96.0
+  "@r_masseater/oxlint-typed-rules": 0.11.0
+  "@r_masseater/vite-plus-adopt": 0.45.0
+  oxlint-plugin-eslint: 1.97.0
   "@cloudflare/workers-types": 5.20261208.1
   "@effect/platform-node": 4.2.1
   "@effect/platform-node-shared": 4.2.1
@@ -100,8 +100,8 @@ catalog:
   fflate: 0.8.4
   lindera: 7.4.0
   synckit: 0.12.3
-  "@oxlint/plugins": 1.96.0
-  oxlint: 1.96.0
+  "@oxlint/plugins": 1.97.0
+  oxlint: 1.97.0
   oxlint-tsgolint: 7.0.2009
   fast-xml-parser: 5.12.1
   ableton-als: 0.5.1
@@ -193,25 +193,20 @@ catalogs:
     "@effect/atom-react": 4.2.1
     radix-ui: 1.8.4
     tailwindcss: 4.3.5
-    "@effect/tsgo": 0.76.0
+    "@effect/tsgo": 0.77.1
     effect: 4.2.1
-    fallow: 3.54.0
-    fallow-type-aware: 3.54.0
-    tsrs: 7.1.0-beta.tsrs9
+    fallow: 3.56.0
+    fallow-type-aware: 3.56.0
+    tsrs: 7.1.0-rc.3
     typescript: 7.1.0-dev.20261129.1
-    vite-plus: 1.9.0
+    vite-plus: 1.10.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   workerd: 1.20261208.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
-  "langium>vscode-languageserver": "catalog:" # exit: npm:langium allows vscode-languageserver@>=11
   "@remotion/eslint-plugin>@typescript-eslint/utils": "-" # exit: npm:@remotion/eslint-plugin allows @typescript-eslint/utils@>=8
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
-  "vite-plus>tsrs": "catalog:stack" # exit: npm:vite-plus allows tsrs@7.1.0-beta.tsrs9
   vite@*: "catalog:" # exit: unused
-  sharp@<0.35.5: ^0.35.5 # exit: unused
-  undici@>=7.0.0 <7.30.1: ^7.30.1 # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
-  ws@>=8.0.0 <8.23.0: ^8.23.0 # exit: unused
 peerDependencyRules:
   allowAny:
     - vite
@@ -287,33 +282,13 @@ patchedDependencies:
   eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
   eslint-plugin-react-jsx@^5.30.1: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.8
   "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
-  "fallow-type-aware@3.54.0": patches/fallow-type-aware@3.54.0.patch # exit: npm:fallow-type-aware@>3.54.0
+  fallow-type-aware@^3.56.0: patches/fallow-type-aware.patch # exit: npm:fallow-type-aware@>3.56.0
 catalogPrune: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - "@voidzero-dev/vite-plus-core@8.4.0"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
-  - vite-plus@1.9.0
   - "@r_masseater/*"
   - effect
   - "@effect/*"
-  - "@fallow-cli/darwin-arm64@3.54.0"
-  - "@fallow-cli/darwin-x64@3.54.0"
-  - "@fallow-cli/linux-arm64-gnu@3.54.0"
-  - "@fallow-cli/linux-arm64-musl@3.54.0"
-  - "@fallow-cli/linux-x64-gnu@3.54.0"
-  - "@fallow-cli/linux-x64-musl@3.54.0"
-  - "@fallow-cli/win32-arm64-msvc@3.54.0"
-  - "@fallow-cli/win32-x64-msvc@3.54.0"
-  - fallow-type-aware@3.54.0
-  - fallow@3.54.0
   - "@tanstack/oracles@0.0.6"
 
 cargo:
