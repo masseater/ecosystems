@@ -1,6 +1,8 @@
 import { layerTest } from "@effect/platform-node/NodeHttpServer";
-import { Array as Arr, Effect, Option, Ref, pipe } from "effect";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { Array as Arr, Effect, Option, Ref, Stream, pipe } from "effect";
 import { HttpClient, HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { expect, test } from "vite-plus/test";
 
 import { TRACE_VERIFY_HEADER, missingOf, spansOf, traceOf } from "#/span/index.ts";
@@ -142,3 +144,47 @@ test("verification request delivers x-trace-verify header and marked URL over HT
       Effect.provide(layerTest),
     ),
   ));
+
+/** @hime5 workers-tracing.test.command-boundary.bin */
+const BIN = `${import.meta.dirname}/../bin/workers-traces.ts`;
+
+/** @hime5 workers-tracing.test.command-boundary.forbidden */
+const FORBIDDEN = 403;
+
+/** @hime5 workers-tracing.test.command-boundary.denied-body */
+const DENIED_BODY = `{"success":false,"errors":[{"message":"Forbidden"}]}`;
+
+/** @hime5 workers-tracing.test.command-boundary.stderr-of-denied-run */
+const stderrOfDeniedRun = Effect.gen(function* deniedRun() {
+  const server = yield* HttpServer.HttpServer;
+  yield* server.serve(
+    Effect.succeed(
+      HttpServerResponse.text(DENIED_BODY, {
+        status: FORBIDDEN,
+        contentType: "application/json",
+      }),
+    ),
+  );
+  const port = String(portOf(server.address));
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const handle = yield* spawner.spawn(
+    ChildProcess.make("node", [BIN, "--expect", "fetch"], {
+      extendEnv: true,
+      env: {
+        CLOUDFLARE_API_BASE_URL: `http://127.0.0.1:${port}/client/v4`,
+        CLOUDFLARE_API_TOKEN: "token-without-observability",
+        CLOUDFLARE_ACCOUNT_ID: "account",
+      },
+    }),
+  );
+  return yield* handle.stderr.pipe(Stream.decodeText(), Stream.mkString);
+});
+
+test("a token that cannot read Workers Observability is named as such", () =>
+  Effect.gen(function* denied() {
+    const stderr = yield* stderrOfDeniedRun;
+
+    expect(stderr).toContain(
+      "The Cloudflare API token cannot read Workers Observability (Forbidden); grant it Workers Observability Read",
+    );
+  }).pipe(Effect.scoped, Effect.provide([layerTest, nodeServices]), Effect.runPromise));

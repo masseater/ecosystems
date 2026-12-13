@@ -17,6 +17,7 @@ import {
 import { Command, Flag } from "effect/cli";
 import { HttpClient, HttpClientRequest } from "effect/http";
 
+import { ObservabilityDenied } from "#/observability-denied.ts";
 import {
   TRACE_VERIFY_HEADER,
   markedAt,
@@ -173,7 +174,13 @@ const queryEventsWith = Effect.fn("workers-traces.queryEventsWith")(function* qu
     view: "events",
     limit,
     parameters: parametersFor(service, target),
-  });
+  }).pipe(
+    Effect.catchTag("Forbidden", ({ message }) =>
+      ObservabilityDenied.make({
+        message: `The Cloudflare API token cannot read Workers Observability (${message}); grant it Workers Observability Read`,
+      }),
+    ),
+  );
   return pipe(
     Option.fromNullishOr(response.events),
     Option.flatMapNullishOr(({ events }) => events),
