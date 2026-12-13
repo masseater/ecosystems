@@ -185,7 +185,6 @@ catalog:
   fast-check: 4.11.0
 catalogs:
   stack:
-    "@distilled.cloud/cloudflare": 1.0.0-rc.23
     "@alchemy.run/cloudflare": 2.0.0-beta.88
     "@tanstack/react-start": 1.170.1
     alchemy: 2.0.0-beta.88

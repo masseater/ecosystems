@@ -86,6 +86,31 @@ const assertQueryBuilders = (marker: string): void => {
   });
 };
 
+const assertNativeRoot = ({ markedUrl, marker }: BoundaryResult): void => {
+  const nativeRow = {
+    $metadata: {
+      traceId: "trace-native-1",
+      spanId: "span-native-1",
+      service: "portfolio",
+      message: "portfolio GET 200",
+    },
+    source: {
+      service: { name: "portfolio" },
+      url: { full: markedUrl, path: "/health" },
+      traceId: "trace-native-1",
+      spanId: "span-native-1",
+      name: "GET",
+    },
+  };
+  const nativeIds = pipe(
+    spansOf(nativeRow),
+    traceOf(markedUrl, marker),
+    Arr.map((span) => span.spanId),
+  );
+
+  expect(nativeIds).toStrictEqual(["span-native-1"]);
+};
+
 const assertBoundaryResult = ({ captured, markedUrl, marker }: BoundaryResult): void => {
   const header = Option.getOrUndefined(captured.verifyHeader);
   const otelRow = {
@@ -137,6 +162,7 @@ test("verification request delivers x-trace-verify header and marked URL over HT
       Effect.tap((result) =>
         Effect.sync(() => {
           assertBoundaryResult(result);
+          assertNativeRoot(result);
           assertQueryBuilders(result.marker);
         }),
       ),
@@ -152,39 +178,104 @@ const BIN = `${import.meta.dirname}/../bin/workers-traces.ts`;
 const FORBIDDEN = 403;
 
 /** @hime5 workers-tracing.test.command-boundary.denied-body */
-const DENIED_BODY = `{"success":false,"errors":[{"message":"Forbidden"}]}`;
+const DENIED_BODY = { success: false, errors: [{ message: "Forbidden" }] };
 
-/** @hime5 workers-tracing.test.command-boundary.stderr-of-denied-run */
-const stderrOfDeniedRun = Effect.gen(function* deniedRun() {
+/** @hime5 workers-tracing.test.command-boundary.ok */
+const OK = 200;
+
+/** @hime5 workers-tracing.test.command-boundary.recorded-body */
+const RECORDED_BODY = {
+  success: true,
+  errors: [],
+  messages: [],
+  result: {
+    run: {
+      id: "run",
+      query: { id: "workers-traces", parameters: { datasets: ["otel"] } },
+      accountId: "account",
+      timeframe: { from: SENT_AT, to: SENT_AT },
+      userId: "account",
+      status: "COMPLETED",
+      granularity: 5000,
+      dry: false,
+    },
+    statistics: { elapsed: 0.04, rows_read: 1, bytes_read: 1 },
+    events: {
+      count: 1,
+      events: [
+        {
+          $metadata: {
+            id: "event",
+            traceId: "trace-recorded-1",
+            spanId: "span-recorded-1",
+            service: "portfolio",
+            spanName: "GET /",
+            message: "portfolio GET / 200",
+            type: "span",
+          },
+          dataset: "otel",
+          source: {
+            service: { name: "portfolio" },
+            url: { path: "/" },
+            traceId: "trace-recorded-1",
+            spanId: "span-recorded-1",
+            name: "GET /",
+          },
+          timestamp: SENT_AT,
+        },
+      ],
+    },
+  },
+};
+
+/** @hime5 workers-tracing.test.command-boundary.run-output */
+interface RunOutput {
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+const outputAgainstApi = Effect.fn("outputAgainstApi")(function* runAgainstApi(
+  status: number,
+  body: unknown,
+  expected: string,
+) {
   const server = yield* HttpServer.HttpServer;
-  yield* server.serve(
-    Effect.succeed(
-      HttpServerResponse.text(DENIED_BODY, {
-        status: FORBIDDEN,
-        contentType: "application/json",
-      }),
-    ),
-  );
+  yield* server.serve(Effect.succeed(HttpServerResponse.jsonUnsafe(body, { status })));
   const port = String(portOf(server.address));
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const handle = yield* spawner.spawn(
-    ChildProcess.make("node", [BIN, "--expect", "fetch"], {
+    ChildProcess.make("node", [BIN, "--expect", expected], {
       extendEnv: true,
       env: {
         CLOUDFLARE_API_BASE_URL: `http://127.0.0.1:${port}/client/v4`,
-        CLOUDFLARE_API_TOKEN: "token-without-observability",
+        CLOUDFLARE_API_TOKEN: "token",
         CLOUDFLARE_ACCOUNT_ID: "account",
       },
     }),
   );
-  return yield* handle.stderr.pipe(Stream.decodeText(), Stream.mkString);
+  const [stdout, stderr] = yield* Effect.all(
+    [
+      handle.stdout.pipe(Stream.decodeText(), Stream.mkString),
+      handle.stderr.pipe(Stream.decodeText(), Stream.mkString),
+    ],
+    { concurrency: "unbounded" },
+  );
+  return { stdout, stderr } satisfies RunOutput;
 });
 
 test("a token that cannot read Workers Observability is named as such", () =>
   Effect.gen(function* denied() {
-    const stderr = yield* stderrOfDeniedRun;
+    const { stderr } = yield* outputAgainstApi(FORBIDDEN, DENIED_BODY, "fetch");
 
     expect(stderr).toContain(
       "The Cloudflare API token cannot read Workers Observability (Forbidden); grant it Workers Observability Read",
     );
+  }).pipe(Effect.scoped, Effect.provide([layerTest, nodeServices]), Effect.runPromise));
+
+test("reads the spans of an otel event as the Cloudflare API returns it", () =>
+  Effect.gen(function* recorded() {
+    const { stdout, stderr } = yield* outputAgainstApi(OK, RECORDED_BODY, "GET /");
+
+    expect(stderr).toBe("");
+    expect(stdout).toContain("GET /");
   }).pipe(Effect.scoped, Effect.provide([layerTest, nodeServices]), Effect.runPromise));

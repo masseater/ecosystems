@@ -13,7 +13,7 @@ A deploy can lose spans without failing: a middleware is dropped, a Worker is re
 ## Setup
 
 ```sh
-vp add -D @r_masseater/workers-tracing @r_masseater/workers-otel effect @distilled.cloud/cloudflare @effect/platform-node
+vp add -D @r_masseater/workers-tracing @r_masseater/workers-otel effect @effect/platform-node
 ```
 
 The command needs a Cloudflare API token that can read Workers Observability, in `CLOUDFLARE_API_TOKEN`. Spans are read directly from Cloudflare's native `otel` dataset without a custom sink Worker; <skill:@r_masseater/workers-otel#trace-workers> covers recording the spans and In-Isolate Tail Sampling.

@@ -177,13 +177,19 @@ const timingOf = (parts: RawParts): SpanTiming => {
   };
 };
 
-const metadataOf = (parts: RawParts): SpanMeta => {
+const attributesOf = (parts: RawParts): Option.Option<unknown> => {
   const eventOpt = Option.some(parts.event);
-  const attributes = firstSome([
+  return firstSome([
     pickField(parts.source, (item) => item.attributes),
     pickField(parts.annotations, (item) => item.attributes),
     pickField(eventOpt, (item) => item.attributes),
+    pickField(eventOpt, (item) => item.source),
   ]);
+};
+
+const metadataOf = (parts: RawParts): SpanMeta => {
+  const eventOpt = Option.some(parts.event);
+  const attributes = attributesOf(parts);
   const workersReq = workersRequestOf(parts);
   const workersHeader = pipe(
     pickField(workersReq, (req) => req.headers),
@@ -192,7 +198,10 @@ const metadataOf = (parts: RawParts): SpanMeta => {
   return {
     service: firstSome([
       pickString(parts.metadata, (item) => item.service),
-      pickString(parts.source, (item) => item.service),
+      pickString(
+        pickField(parts.source, (item) => item.service),
+        (service) => service.name,
+      ),
       pickString(parts.annotations, (item) => item.service),
       pickString(parts.workers, (item) => item.scriptName),
       pickString(eventOpt, (item) => item.service),
