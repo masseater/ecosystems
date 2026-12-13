@@ -12,6 +12,8 @@ export const baseFields = {
   agent_id: Schema.optionalKey(Schema.String),
   agent_type: Schema.optionalKey(Schema.String),
   effort: Schema.Struct({ level: Schema.String }).pipe(Schema.optionalKey),
+  model: Schema.optionalKey(Schema.String),
+  context_window: Schema.Struct({ context_window_size: Schema.Finite }).pipe(Schema.optionalKey),
 };
 
 export type BaseFields = typeof baseFields;
