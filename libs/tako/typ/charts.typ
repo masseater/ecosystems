@@ -1,4 +1,4 @@
-#import "@preview/primaviz:0.12.1" as viz
+#import "@preview/primaviz:0.15.0" as viz
 #import "theme.typ": tokens, kinds
 
 #let base-theme = (
