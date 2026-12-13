@@ -283,6 +283,7 @@ patchedDependencies:
   eslint-plugin-react-jsx@^5.30.1: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.8
   "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
   fallow-type-aware@^3.56.0: patches/fallow-type-aware.patch # exit: npm:fallow-type-aware@>3.56.0
+  oxlint@1.97.0: patches/oxlint@1.97.0.patch # exit: npm:oxlint@>1.97.0
 catalogPrune: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
