@@ -99,7 +99,6 @@ export const HookInputs = {
   }) satisfies Decodes<UserPromptExpansionHookInput>,
   SessionStart: event("SessionStart", {
     source: Schema.Literals(["startup", "resume", "clear", "compact", "fork"]),
-    model: OptionalString,
     session_title: OptionalString,
     seconds_since_last_response: OptionalFinite,
     context_tokens: OptionalFinite,
