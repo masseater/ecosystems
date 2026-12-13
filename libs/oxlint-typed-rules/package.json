@@ -144,9 +144,9 @@
       "reason": "All rules and configs are ported from 5.105.3."
     },
     "npm:@tanstack/eslint-plugin-router": {
-      "reviewed": "1.162.0",
-      "verdict": "adopted",
-      "reason": "All rules and configs are ported from 1.162.0."
+      "reviewed": "1.163.0",
+      "verdict": "changed",
+      "reason": "The rules and configs of 1.163.0 are ported except prefer-structural-sharing, which needs type information and fails 94 of its upstream tests here; its upstream test also loads @typescript-eslint/rule-tester and the TanStack Router monorepo sources, so it is left out."
     },
     "npm:@tanstack/eslint-plugin-start": {
       "reviewed": "0.1.0",
