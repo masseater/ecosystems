@@ -1,5 +1,3 @@
-import { CredentialsFromEnv } from "@distilled.cloud/cloudflare/Credentials";
-import { queryObservabilityTelemetry } from "@distilled.cloud/cloudflare/workers";
 import { runMainWith } from "@r_masseater/node-repo/node-main";
 import {
   Array as Arr,
@@ -8,14 +6,21 @@ import {
   Console,
   Duration,
   Effect,
+  Layer,
   Option,
   Predicate,
+  Redacted,
   Schedule,
   Schema,
   pipe,
 } from "effect";
 import { Command, Flag } from "effect/cli";
-import { HttpClient, HttpClientRequest } from "effect/http";
+import {
+  HttpClient,
+  HttpClientRequest,
+  HttpClientResponse,
+  HttpIncomingMessage,
+} from "effect/http";
 
 import { ObservabilityDenied } from "#/observability-denied.ts";
 import {
@@ -158,6 +163,100 @@ const parametersFor = (
   return buildOtelQueryParameters(service, target.narrowed);
 };
 
+/** @hime5 workers-tracing.workers-traces-command.default-api-base-url */
+const DEFAULT_API_BASE_URL = "https://api.cloudflare.com/client/v4";
+
+/** @hime5 workers-tracing.workers-traces-command.forbidden */
+const FORBIDDEN = 403;
+
+/** @hime5 workers-tracing.workers-traces-command.api-base-url */
+const apiBaseUrl = Config.String("CLOUDFLARE_API_BASE_URL").pipe(
+  Config.withDefault(DEFAULT_API_BASE_URL),
+);
+
+/** @hime5 workers-tracing.workers-traces-command.api-token */
+const apiToken = Config.Redacted("CLOUDFLARE_API_TOKEN");
+
+/** @hime5 workers-tracing.workers-traces-command.telemetry-request */
+interface TelemetryRequest {
+  readonly account: string;
+  readonly from: number;
+  readonly to: number;
+  readonly limit: number;
+  readonly parameters: unknown;
+}
+
+/** @hime5 workers-tracing.workers-traces-command.event-rows */
+const EventRows = Schema.Array(Schema.Unknown);
+
+/** @hime5 workers-tracing.workers-traces-command.event-page */
+const EventPage = Schema.Struct({ events: Schema.optional(EventRows) });
+
+/** @hime5 workers-tracing.workers-traces-command.telemetry-events */
+const TelemetryEvents = Schema.Struct({
+  result: Schema.Struct({ events: Schema.optional(EventPage) }),
+});
+
+/** @hime5 workers-tracing.workers-traces-command.api-errors */
+const ApiErrors = Schema.Struct({
+  errors: Schema.Array(Schema.Struct({ message: Schema.String })),
+});
+
+const deniedBy = Effect.fn("workers-traces.deniedBy")(function* deniedBy(
+  response: HttpClientResponse.HttpClientResponse,
+) {
+  const { errors } = yield* HttpIncomingMessage.schemaBodyJson(ApiErrors)(response);
+  const message = pipe(
+    errors,
+    Arr.map((error) => error.message),
+    Arr.join(", "),
+  );
+  return yield* ObservabilityDenied.make({
+    message: `The Cloudflare API token cannot read Workers Observability (${message}); grant it Workers Observability Read`,
+  });
+});
+
+const eventsIn = Effect.fn("workers-traces.eventsIn")(function* eventsIn(
+  response: HttpClientResponse.HttpClientResponse,
+) {
+  const ok = yield* HttpClientResponse.filterStatusOk(response);
+  const { result } = yield* HttpIncomingMessage.schemaBodyJson(TelemetryEvents)(ok);
+  return pipe(
+    Option.fromUndefinedOr(result.events),
+    Option.flatMapNullishOr(({ events }) => events),
+    Option.getOrElse((): readonly unknown[] => []),
+  );
+});
+
+const queryTelemetry = Effect.fn("workers-traces.queryTelemetry")(function* queryTelemetry({
+  account,
+  from,
+  to,
+  limit,
+  parameters,
+}: TelemetryRequest) {
+  const base = yield* apiBaseUrl;
+  const token = yield* apiToken;
+  const client = yield* HttpClient.HttpClient;
+  const request = HttpClientRequest.post(
+    `${base}/accounts/${account}/workers/observability/telemetry/query`,
+  ).pipe(
+    HttpClientRequest.bearerToken(Redacted.value(token)),
+    HttpClientRequest.bodyJsonUnsafe({
+      queryId: "workers-traces",
+      timeframe: { from, to },
+      view: "events",
+      limit,
+      parameters,
+    }),
+  );
+  const response = yield* client.execute(request);
+  if (response.status === FORBIDDEN) {
+    return yield* deniedBy(response);
+  }
+  return yield* eventsIn(response);
+});
+
 const queryEventsWith = Effect.fn("workers-traces.queryEventsWith")(function* queryEventsWith(
   { account, service, minutes, limit, since }: Query,
   target: QueryTarget,
@@ -167,26 +266,14 @@ const queryEventsWith = Effect.fn("workers-traces.queryEventsWith")(function* qu
     onNone: () => to - Duration.toMillis(Duration.minutes(minutes)),
     onSome: (sent) => sent - Duration.toMillis(Duration.seconds(CLOCK_SKEW_SECONDS)),
   });
-  const response = yield* queryObservabilityTelemetry({
-    accountId: account,
-    queryId: "workers-traces",
-    timeframe: { from, to },
-    view: "events",
+  const events = yield* queryTelemetry({
+    account,
+    from,
+    to,
     limit,
     parameters: parametersFor(service, target),
-  }).pipe(
-    Effect.catchTag("Forbidden", ({ message }) =>
-      ObservabilityDenied.make({
-        message: `The Cloudflare API token cannot read Workers Observability (${message}); grant it Workers Observability Read`,
-      }),
-    ),
-  );
-  return pipe(
-    Option.fromNullishOr(response.events),
-    Option.flatMapNullishOr(({ events }) => events),
-    Option.getOrElse((): readonly unknown[] => []),
-    Arr.flatMap(spansOf),
-  );
+  });
+  return pipe(events, Arr.flatMap(spansOf));
 });
 
 const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
@@ -350,6 +437,6 @@ const command = Command.make(
 export const runWorkersTraces = (): void => {
   command.pipe(
     Command.run({ version: packageJson.version }),
-    runMainWith({ serviceName: "workers-traces", services: CredentialsFromEnv }),
+    runMainWith({ serviceName: "workers-traces", services: Layer.empty }),
   );
 };

@@ -63,10 +63,14 @@ const SHARED_SPAN_FIELDS = {
 /** @hime5 workers-tracing.otel-schema.span-fields */
 export const SpanFields = Schema.Struct(SHARED_SPAN_FIELDS);
 
+/** @hime5 workers-tracing.otel-schema.service-resource */
+const ServiceResource = Schema.Struct({ name: Schema.String });
+
 /** @hime5 workers-tracing.otel-schema.otel-source */
 export const OtelSource = Schema.Struct({
   message: Schema.optional(Schema.String),
   ...SHARED_SPAN_FIELDS,
+  service: Schema.optional(ServiceResource),
   annotations: Schema.optional(SpanFields),
 });
 
