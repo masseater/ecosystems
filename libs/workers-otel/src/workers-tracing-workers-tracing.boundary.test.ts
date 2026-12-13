@@ -143,7 +143,15 @@ const viaBroken: Route = (_env, request) =>
     run(Effect.die(new TypeError("kaput")).pipe(Effect.withSpan("entry.break"))),
   );
 
+const readIds: Route = () =>
+  Effect.currentSpan.pipe(
+    Effect.map((span) => new Response(\`\${span.traceId} \${span.spanId}\`)),
+    Effect.orDie,
+    Effect.withSpan("ids.read"),
+  );
+
 const ROUTES: readonly (readonly [string, Route])[] = [
+  ["/ids", readIds],
   ["/api/", viaStartRoute],
   ["/items/", (env, request): Effect.Effect<Response> => Effect.promise(() => items(env, request))],
   ["/start", viaStart],
@@ -348,6 +356,16 @@ test("Effect spans nest under their own request and wrap the platform's spans", 
       expect(kv.traceId).toBe(root.traceId);
       expect(log).toMatchObject([{ spanId: put.spanId, traceId: root.traceId }]);
     }
+  }).pipe(Effect.scoped, Effect.runPromise));
+
+test("an Effect span carries the ids of the Workers span it mirrors", () =>
+  Effect.gen(function* mirroredIds() {
+    const miniflare = yield* withMiniflare;
+    const ids = yield* get(miniflare, "/ids");
+    const [traceId, spanId] = pipe(ids, String.split(" "));
+    const read = yield* oneSpan((span) => span.name === "ids.read");
+
+    expect(read).toMatchObject({ traceId, spanId });
   }).pipe(Effect.scoped, Effect.runPromise));
 
 test("a failed Effect marks its span as an error", () =>

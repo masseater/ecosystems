@@ -48,8 +48,16 @@ const contextOf = (fiber: Fiber.Fiber<unknown, unknown>): RunInContext =>
 const isScalar = (value: unknown): value is boolean | number | string =>
   Predicate.isString(value) || Predicate.isNumber(value) || Predicate.isBoolean(value);
 
+const withPlatformIds = (native: Tracer.NativeSpan, span: Span): void => {
+  if (span.isTraced) {
+    const { traceId, spanId } = span.spanContext();
+    Object.defineProperties(native, { traceId: { value: traceId }, spanId: { value: spanId } });
+  }
+};
+
 const mirrored = (native: Tracer.NativeSpan, mirror: Mirror): Tracer.Span => {
   mirrors.set(native, mirror);
+  withPlatformIds(native, mirror.span);
   return Object.assign(native, {
     attribute: (key: string, value: unknown): void => {
       Tracer.NativeSpan.prototype.attribute.call(native, key, value);
