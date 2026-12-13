@@ -253,14 +253,19 @@ const withMiniflare = Effect.acquireRelease(
           unsafeRuntimeEnv: tailRuntimeEnv,
           workers: [
             {
-              name: "app",
-              modules: [
-                { type: "ESModule", path: "worker.mjs", contents: FIXTURE_HANDLER },
-                { type: "ESModule", path: "fixture.mjs", contents: script },
-              ],
-              compatibilityDate: COMPATIBILITY_DATE,
-              kvNamespaces: ["CACHE"],
-              streamingTails: [tail.name],
+              config: {
+                name: "app",
+                compatibilityDate: COMPATIBILITY_DATE,
+                manifest: {
+                  mainModule: "worker.mjs",
+                  modules: {
+                    "worker.mjs": { type: "esm", contents: FIXTURE_HANDLER },
+                    "fixture.mjs": { type: "esm", contents: script },
+                  },
+                },
+                env: { CACHE: { type: "kv", id: "CACHE" } },
+                experimental: { streamingTailConsumers: [{ worker: tail.config.name }] },
+              },
             },
             tail,
           ],

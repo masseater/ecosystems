@@ -23,12 +23,16 @@ const withMiniflare = Effect.acquireRelease(
           unsafeRuntimeEnv: tailRuntimeEnv,
           workers: [
             {
-              name: "app",
-              modules: true,
-              script: APP,
-              compatibilityDate: "2026-07-01",
-              kvNamespaces: ["CACHE"],
-              streamingTails: [tail.name],
+              config: {
+                name: "app",
+                compatibilityDate: "2026-07-01",
+                manifest: {
+                  mainModule: "app.mjs",
+                  modules: { "app.mjs": { type: "esm", contents: APP } },
+                },
+                env: { CACHE: { type: "kv", id: "CACHE" } },
+                experimental: { streamingTailConsumers: [{ worker: tail.config.name }] },
+              },
             },
             tail,
           ],

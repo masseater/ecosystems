@@ -85,9 +85,11 @@ Weaver must be on `PATH` unless `weaver` names it.
 
 `tailWorker()` from `@r_masseater/workers-otel/vitest-otlp/workers` bundles a tail worker.
 It forwards a Worker's traces and logs to the receiver.
-Add it to Miniflare's `workers`, list its name in the traced Worker's `streamingTails`, and pass `tailRuntimeEnv` as `unsafeRuntimeEnv` so that workerd does not also export its own spans to the receiver.
+Add it to Miniflare's `workers`, list its name in the traced Worker's `config.experimental.streamingTailConsumers`, and pass `tailRuntimeEnv` as `unsafeRuntimeEnv` so that workerd does not also export its own spans to the receiver.
 
 ```ts
+import { readFileSync } from "node:fs";
+
 import { waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import { tailRuntimeEnv, tailWorker } from "@r_masseater/workers-otel/vitest-otlp/workers";
 import { Effect } from "effect";
@@ -101,10 +103,17 @@ test("caching writes to KV", () =>
       unsafeRuntimeEnv: tailRuntimeEnv,
       workers: [
         {
-          name: "app",
-          scriptPath: "worker.js",
-          kvNamespaces: ["CACHE"],
-          streamingTails: [tail.name],
+          config: {
+            name: "app",
+            manifest: {
+              mainModule: "worker.js",
+              modules: {
+                "worker.js": { type: "esm", contents: readFileSync("worker.js", "utf8") },
+              },
+            },
+            env: { CACHE: { type: "kv", id: "CACHE" } },
+            experimental: { streamingTailConsumers: [{ worker: tail.config.name }] },
+          },
         },
         tail,
       ],

@@ -3,7 +3,6 @@ import type {
   ArtifactInput,
   AskUserQuestionInput,
   BashInput,
-  ClaudeDesignInput,
   CronCreateInput,
   CronDeleteInput,
   CronListInput,
@@ -48,7 +47,6 @@ export interface ToolInputs {
   Artifact: ArtifactInput;
   AskUserQuestion: AskUserQuestionInput;
   Bash: BashInput;
-  ClaudeDesign: ClaudeDesignInput;
   CronCreate: CronCreateInput;
   CronDelete: CronDeleteInput;
   CronList: CronListInput;

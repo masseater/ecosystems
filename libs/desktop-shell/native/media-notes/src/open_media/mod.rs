@@ -20,7 +20,6 @@ const MEDIA_EXTENSIONS: [&str; 11] = [
 type Answer<T> = Result<T, Failure>;
 
 #[tauri::command]
-#[specta::specta]
 pub async fn open_link(notes: State<'_, MediaNotes>, link: String) -> Answer<Opened> {
     let source = source_of(&link)
         .filter(|source| notes.sites.contains(&source.site))
@@ -58,7 +57,6 @@ async fn opened_at(app: &AppHandle, sites: &[Site], path: PathBuf) -> Outcome<Op
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn open_file(
     app: AppHandle,
     notes: State<'_, MediaNotes>,
@@ -68,7 +66,6 @@ pub async fn open_file(
 }
 
 #[tauri::command]
-#[specta::specta]
 pub async fn choose_file(app: AppHandle, notes: State<'_, MediaNotes>) -> Answer<Option<Opened>> {
     let asking = app.clone();
     let chosen = async_runtime::spawn_blocking(move || {

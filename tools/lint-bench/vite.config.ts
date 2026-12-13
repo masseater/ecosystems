@@ -42,7 +42,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "mongodb/kingfisher": {
-    version: "2.20.0",
+    version: "2.22.0",
     assets: {
       "darwin-arm64": "kingfisher-darwin-arm64.tgz",
       "darwin-x64": "kingfisher-darwin-x64.tgz",
@@ -62,7 +62,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "rvben/rumdl": {
-    version: "0.3.10",
+    version: "0.4.1",
     assets: {
       "darwin-arm64": "rumdl-v{version}-aarch64-apple-darwin.tar.gz",
       "darwin-x64": "rumdl-v{version}-x86_64-apple-darwin.tar.gz",

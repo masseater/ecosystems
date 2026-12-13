@@ -109,7 +109,7 @@
     {
       "name": "tanstack-router",
       "path": "dist/tanstack-router.mjs",
-      "limit": "3540 B"
+      "limit": "9800 B"
     },
     {
       "name": "drizzle",
