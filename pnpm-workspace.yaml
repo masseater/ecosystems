@@ -192,7 +192,7 @@ catalogs:
     "@effect/atom-react": 4.2.1
     radix-ui: 1.8.4
     tailwindcss: 4.3.5
-    "@effect/tsgo": 0.77.1
+    "@effect/tsgo": 0.78.0
     effect: 4.2.1
     fallow: 3.56.0
     fallow-type-aware: 3.56.0
