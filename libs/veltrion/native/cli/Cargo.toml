@@ -23,7 +23,7 @@ rmcp = { version = "=3.13.0", default-features = false, features = [
   "client",
   "transport-streamable-http-client-reqwest",
 ] }
-rustls = { version = "=0.23.48", default-features = false, features = [
+rustls = { version = "=0.23.49", default-features = false, features = [
   "aws_lc_rs",
   "std",
   "tls12",
