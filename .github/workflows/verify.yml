@@ -40,6 +40,7 @@ jobs:
           rust-cache: "false"
           sccache: "true"
           telemetry: "true"
+          playwright: ""
           cache: "true"
           native: "true"
           tools: ""
@@ -91,6 +92,7 @@ jobs:
           rust-cache: "false"
           sccache: "false"
           telemetry: "false"
+          playwright: ""
       - id: plan
         env:
           BEFORE: ${{ github.event.before }}
@@ -122,6 +124,7 @@ jobs:
           native: "true"
           tools: ""
           telemetry: "false"
+          playwright: ""
       - uses: $/.github/shared-actions/credentials
         with:
           only: ""

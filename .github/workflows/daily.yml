@@ -42,6 +42,7 @@ jobs:
           native: "true"
           tools: ""
           telemetry: "true"
+          playwright: ""
       - run: vp run daily
         working-directory: ${{ steps.setup.outputs.root }}
         env:

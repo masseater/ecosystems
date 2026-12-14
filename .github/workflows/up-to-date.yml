@@ -46,6 +46,7 @@ jobs:
           rust-cache: "false"
           sccache: "false"
           telemetry: "false"
+          playwright: ""
       - if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
