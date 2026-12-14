@@ -34,8 +34,6 @@ type Manifest = typeof ManifestFields.Type;
 /** @hime5 node-repo.usage-spool.services */
 type Services = FileSystem.FileSystem | Path.Path;
 
-type SpoolStore = KeyValueStore.KeyValueStore;
-
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(ManifestFields));
 
 const encodeTallies = Schema.encodeEffect(Schema.fromJsonString(TallyList));
@@ -83,7 +81,9 @@ const tallyOf = ({
     );
   });
 
-const written = (seen: readonly Seen[]): Effect.Effect<void, never, Services | SpoolStore> =>
+const written = (
+  seen: readonly Seen[],
+): Effect.Effect<void, never, Services | KeyValueStore.KeyValueStore> =>
   Effect.gen(function* writeSpool() {
     const store = yield* KeyValueStore.KeyValueStore;
     const tallies = yield* Effect.forEach(seen, tallyOf, { concurrency: "unbounded" }).pipe(
@@ -101,11 +101,10 @@ class NodeServicesMissing extends taggedError<
   { readonly brand: unique symbol }
 >()("NodeServicesMissing", { message: Schema.String }) {}
 
-/** @hime5 node-repo.usage-spool.node-services */
 const nodeServices = (
   spool: string,
 ): Effect.Effect<
-  Context.Context<Services | SpoolStore>,
+  Context.Context<Services | KeyValueStore.KeyValueStore>,
   NodeServicesMissing | SqlError.SqlError,
   Scope.Scope
 > =>
@@ -126,7 +125,7 @@ export const spoolWritten =
   (spool: string) =>
   (seen: readonly Seen[]): Effect.Effect<void> =>
     nodeServices(spool).pipe(
-      Effect.flatMap((services: Context.Context<Services | SpoolStore>) =>
+      Effect.flatMap((services: Context.Context<Services | KeyValueStore.KeyValueStore>) =>
         Effect.provideContext(written(seen), services),
       ),
       Effect.scoped,

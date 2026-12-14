@@ -2,6 +2,8 @@ import { layerTest } from "@effect/platform-node/NodeHttpServer";
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import { assertInclude, deepStrictEqual, strictEqual } from "@effect/vitest/utils";
+import { inSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import type { StoreUse } from "@r_masseater/node-repo/sqlite-store";
 import { toJson } from "@r_masseater/node-repo/text";
 import {
   Array as Arr,
@@ -30,9 +32,30 @@ import type { HttpServerError } from "effect/http";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
+import { PREFIX } from "#/decision/index.ts";
 import type { CiBehavior, DecisionPluginSetup, DecisionRule } from "#/decision/index.ts";
 
-import { PASSED_ENV, cachedKeys, cachedText, cachedTextSet } from "./example.test.fixture.ts";
+const inAnswerCache = <Value, Failure>(
+  cwd: string,
+  use: StoreUse<Value, Failure>,
+): Effect.Effect<Value> =>
+  inSqliteStore({ file: `${cwd}/node_modules/.cache/${PREFIX}/answers.db` }, use).pipe(
+    Effect.orDie,
+  );
+
+/** @hime5 oxlint-plugin-decision.test.refinement.passed-env */
+const PASSED_ENV: readonly string[] = [
+  "PATH",
+  "HOME",
+  "HTTPS_PROXY",
+  "https_proxy",
+  "NO_PROXY",
+  "no_proxy",
+  "NODE_EXTRA_CA_CERTS",
+  "NODE_USE_ENV_PROXY",
+  "SSL_CERT_FILE",
+  "NODE_V8_COVERAGE",
+];
 
 /** @hime5 oxlint-plugin-decision.test.refinement.decision-plugins */
 const DECISION_PLUGINS: readonly string[] = ["decision", "team"];
@@ -657,8 +680,6 @@ const locationProject = ({
 const lineOf = (diagnostics: readonly OxlintDiagnostic[]): Option.Option<number> =>
   Arr.head(diagnostics).pipe(Option.map((diagnostic) => firstSpan(diagnostic).line));
 
-const cacheEntries = (cwd: string): Effect.Effect<readonly string[]> => cachedKeys(cwd);
-
 /** @hime5 oxlint-plugin-decision.test.refinement.first-line */
 const FIRST_LINE = 1;
 
@@ -832,14 +853,14 @@ const corruptChoice =
   (cwd: string) =>
   (key: string): Effect.Effect<number> =>
     Effect.gen(function* corrupt() {
-      const raw = yield* cachedText(cwd, key);
+      const raw = yield* inAnswerCache(cwd, (store) => store.get(key));
       const entry = yield* Schema.decodeEffect(CachedAnswer)(raw ?? "");
       if (entry.answer.type !== "choice") {
         return NONE;
       }
       const answer = { type: "choice", choice: "L999999" };
       const text = yield* Schema.encodeEffect(CachedAnswer)({ ...entry, answer });
-      yield* cachedTextSet(cwd, key, text);
+      yield* inAnswerCache(cwd, (store) => store.set(key, text));
       return ONE;
     }).pipe(Effect.orDie);
 
@@ -848,7 +869,7 @@ const retriesCorruptCache = Effect.scoped(
   Effect.gen(function* test() {
     const project = yield* locationProject({ text: LARGE_SOURCE });
     deepStrictEqual(lineOf((yield* project.lint).diagnostics), Option.some(REFINED_LINE));
-    const entries = yield* cacheEntries(project.cwd);
+    const entries = yield* inAnswerCache(project.cwd, (store) => store.keys);
     const corruptions = pipe(entries, Arr.map(corruptChoice(project.cwd)));
     const corrupted = yield* Effect.all(corruptions, { concurrency: 1 });
     deepStrictEqual(Arr.sort(corrupted, Order.Number), [NONE, ONE, ONE]);

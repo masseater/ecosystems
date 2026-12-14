@@ -11,7 +11,10 @@ export interface SqliteStoreOptions {
   readonly table?: string;
 }
 
-/** @stability experimental */
+/**
+ * @hime5 node-repo.sqlite-store.sqlite-store
+ * @stability experimental
+ */
 export type SqliteStore = KeyValueStore.KeyValueStore | SqlClient.SqlClient;
 
 const madeDirectory = Effect.fn("madeDirectory")(function* madeDirectory(file: string) {
@@ -20,11 +23,8 @@ const madeDirectory = Effect.fn("madeDirectory")(function* madeDirectory(file: s
   yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(Effect.orDie);
 });
 
-/** @hime5 node-repo.sqlite-store.node-files */
-const nodeFiles = Layer.merge(nodeFileSystem, nodePath);
-
 const directoryMade = (file: string): Layer.Layer<never> =>
-  Layer.effectDiscard(madeDirectory(file)).pipe(Layer.provide(nodeFiles));
+  Layer.effectDiscard(madeDirectory(file)).pipe(Layer.provide([nodeFileSystem, nodePath]));
 
 /** @stability experimental */
 export const sqliteStore = (
@@ -45,3 +45,18 @@ export const withSqliteStore =
       Effect.flatMap((context) => Effect.provideContext(effect, context)),
       Effect.scoped,
     );
+
+/**
+ * @hime5 node-repo.sqlite-store.store-use
+ * @stability experimental
+ */
+export type StoreUse<Value, Failure, Requirements = never> = (
+  store: KeyValueStore.KeyValueStore,
+) => Effect.Effect<Value, Failure, Requirements>;
+
+/** @stability experimental */
+export const inSqliteStore = <Value, Failure, Requirements>(
+  options: SqliteStoreOptions,
+  use: StoreUse<Value, Failure, Requirements>,
+): Effect.Effect<Value, Failure | SqlError.SqlError, Exclude<Requirements, SqliteStore>> =>
+  KeyValueStore.KeyValueStore.pipe(Effect.flatMap(use), withSqliteStore(options));

@@ -1,6 +1,6 @@
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { inSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import type { SqliteStoreOptions } from "@r_masseater/node-repo/sqlite-store";
 import { Effect, Option, Schema, pipe } from "effect";
-import { KeyValueStore } from "effect/persistence";
 
 import { deployEntries } from "./deploy-entries.ts";
 import { siteEntries } from "./site-entries.ts";
@@ -24,26 +24,19 @@ const EntriesJson = Schema.fromJsonString(EntriesSchema);
 
 const decodeEntries = Schema.decodeUnknownOption(EntriesJson);
 
-const inStoreOf = (root: string): ReturnType<typeof withSqliteStore> =>
-  withSqliteStore({ file: `${root}/${ENTRIES_FILE}` });
+const storeOf = (root: string): SqliteStoreOptions => ({ file: `${root}/${ENTRIES_FILE}` });
 
 export const writeEntries = Effect.fn("writeEntries")(function* writeEntries(root: string) {
   const entries: Entries = { deploy: yield* deployEntries(root), site: yield* siteEntries(root) };
   const text = yield* Schema.encodeEffect(EntriesJson)(entries).pipe(Effect.orDie);
-  yield* KeyValueStore.KeyValueStore.pipe(
-    Effect.flatMap((store) => store.set(ENTRIES_KEY, text)),
-    inStoreOf(root),
-    Effect.orDie,
-  );
+  yield* inSqliteStore(storeOf(root), (store) => store.set(ENTRIES_KEY, text)).pipe(Effect.orDie);
   return entries;
 });
 
 export const recordedEntries = Effect.fn("recordedEntries")(function* recordedEntries(
   root: string,
 ) {
-  const text = yield* KeyValueStore.KeyValueStore.pipe(
-    Effect.flatMap((store) => store.get(ENTRIES_KEY)),
-    inStoreOf(root),
+  const text = yield* inSqliteStore(storeOf(root), (store) => store.get(ENTRIES_KEY)).pipe(
     Effect.orDie,
   );
   const recorded = pipe(Option.fromUndefinedOr(text), Option.flatMap(decodeEntries));

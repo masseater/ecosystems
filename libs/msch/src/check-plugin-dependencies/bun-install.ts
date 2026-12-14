@@ -1,6 +1,5 @@
-import { stripVTControlCharacters } from "node:util";
-
-import { Effect, Stream } from "effect";
+import { plainText } from "@r_masseater/node-repo/process";
+import { Effect } from "effect";
 import { ChildProcess } from "effect/process";
 
 /** @hime5 msch.plugin-dependencies.installed */
@@ -17,11 +16,7 @@ export const installed = Effect.fn("installed")(function* installed(sandbox: str
     stdin: "ignore",
     stdout: "ignore",
   });
-  const detail = yield* handle.stderr.pipe(
-    Stream.decodeText(),
-    Stream.mkString,
-    Effect.map(stripVTControlCharacters),
-  );
+  const detail = yield* plainText(handle.stderr);
   const code = yield* handle.exitCode;
   return { code: Number(code), detail } satisfies Installed;
 }, Effect.scoped);

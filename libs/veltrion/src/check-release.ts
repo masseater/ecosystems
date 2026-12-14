@@ -1,17 +1,7 @@
-import { stripVTControlCharacters } from "node:util";
-
 import { runMain } from "@r_masseater/node-repo/node-main";
+import { plainText } from "@r_masseater/node-repo/process";
 import type { PlatformError } from "effect";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Path,
-  Schema,
-  Stream,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
@@ -65,19 +55,7 @@ const run = (file: string, args: readonly string[]): Spawned<Ran> =>
   Effect.gen(function* ran() {
     const handle = yield* ChildProcess.make(file, args, { extendEnv: false, stdin: "ignore" });
     const [stdout, stderr, code] = yield* Effect.all(
-      [
-        handle.stdout.pipe(
-          Stream.decodeText(),
-          Stream.mkString,
-          Effect.map(stripVTControlCharacters),
-        ),
-        handle.stderr.pipe(
-          Stream.decodeText(),
-          Stream.mkString,
-          Effect.map(stripVTControlCharacters),
-        ),
-        handle.exitCode,
-      ],
+      [plainText(handle.stdout), plainText(handle.stderr), handle.exitCode],
       { concurrency: "unbounded" },
     );
     return { code: Number(code), stdout, stderr };

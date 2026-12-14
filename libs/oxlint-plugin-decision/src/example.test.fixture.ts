@@ -1,9 +1,3 @@
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import { Effect } from "effect";
-import { KeyValueStore } from "effect/persistence";
-
-import { PREFIX } from "#/decision/index.ts";
-
 /** @hime5 oxlint-plugin-decision.test.fixture.passed-env */
 export const PASSED_ENV: readonly string[] = [
   "PATH",
@@ -101,23 +95,3 @@ export const rules = [noPiiInLogs, nameMatchesBehavior, noPromptInjection];
 
 export default createDecisionPlugin({ name: "team", rules });
 `;
-
-const inAnswerCache =
-  (cwd: string) =>
-  <Value, Failure>(
-    use: (store: KeyValueStore.KeyValueStore) => Effect.Effect<Value, Failure>,
-  ): Effect.Effect<Value> =>
-    KeyValueStore.KeyValueStore.pipe(
-      Effect.flatMap(use),
-      withSqliteStore({ file: `${cwd}/node_modules/.cache/${PREFIX}/answers.db` }),
-      Effect.orDie,
-    );
-
-export const cachedKeys = (cwd: string): Effect.Effect<readonly string[]> =>
-  inAnswerCache(cwd)((store) => store.keys);
-
-export const cachedText = (cwd: string, key: string): Effect.Effect<string | undefined> =>
-  inAnswerCache(cwd)((store) => store.get(key));
-
-export const cachedTextSet = (cwd: string, key: string, text: string): Effect.Effect<void> =>
-  inAnswerCache(cwd)((store) => store.set(key, text));

@@ -136,7 +136,7 @@ runs:
       run: |
         find . -path ./node_modules/.pnpm -prune -o -type d -path '*/node_modules/.cache' -print -prune |
           tar -cf - --ignore-failed-read -T - node_modules/.vite/task-cache |
-          node --input-type=module -e 'import { pipeline } from "node:stream/promises"; import { createZstdCompress } from "node:zlib"; await pipeline(process.stdin, createZstdCompress(), process.stdout);' >vp-cache.tar.zst
+          node "$GITHUB_ACTION_PATH/compress-cache.ts" >vp-cache.tar.zst
     - if: always() && steps.share.outcome == 'success'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:

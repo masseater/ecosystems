@@ -27,9 +27,12 @@ const CACHE_VERSION = 8;
  */
 export const CACHE_DIR = `node_modules/.cache/${PREFIX}`;
 
+/** @hime5 oxlint-plugin-decision.cache.answers-file */
+const ANSWERS_FILE = "answers.db";
+
 /** @internal */
 export const answerStore: Layer.Layer<SqliteStore> = sqliteStore({
-  file: `${CACHE_DIR}/answers.db`,
+  file: `${CACHE_DIR}/${ANSWERS_FILE}`,
 }).pipe(Layer.orDie);
 
 const encodeJson = (value: unknown): Effect.Effect<string> =>

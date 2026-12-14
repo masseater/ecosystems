@@ -4,7 +4,7 @@ import type { Observation } from "@tanstack/oracles";
 import { differingLines, withDifferingLines } from "./differing-lines.ts";
 
 /** @hime5 msch.test.differing-lines.authority */
-const AUTHORITY = "masseater/masseater.dev#2402";
+const AUTHORITY = "node:util diff and libs/msch/src/differing-lines.ts";
 
 const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
   for (const entry of observations) {

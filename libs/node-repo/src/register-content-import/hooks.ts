@@ -20,69 +20,70 @@ import {
   pipe,
 } from "effect";
 
-import type { ContentImport } from "./plugin.ts";
+import type { ContentImport } from "#/import-content/index.ts";
 
-/** @hime5 node-repo.import-content.hooks.waiting */
+/** @hime5 node-repo.register-content-import.hooks.waiting */
 const WAITING = 0;
 
-/** @hime5 node-repo.import-content.hooks.answered */
+/** @hime5 node-repo.register-content-import.hooks.answered */
 const ANSWERED = 1;
 
-/** @hime5 node-repo.import-content.hooks.signal-slot */
+/** @hime5 node-repo.register-content-import.hooks.signal-slot */
 const SIGNAL_SLOT = 0;
 
-/** @hime5 node-repo.import-content.hooks.signal-bytes */
+/** @hime5 node-repo.register-content-import.hooks.signal-bytes */
 const SIGNAL_BYTES = Int32Array.BYTES_PER_ELEMENT;
 
-/** @hime5 node-repo.import-content.hooks.file-protocol */
+/** @hime5 node-repo.register-content-import.hooks.file-protocol */
 const FILE_PROTOCOL = "file:";
 
-/** @hime5 node-repo.import-content.hooks.worker-source */
+/** @hime5 node-repo.register-content-import.hooks.worker-source */
 const WORKER_SOURCE = `import("node:worker_threads")
   .then(({ workerData }) => import(workerData.hooks))
   .then((hooks) => hooks.serveContent());`;
 
-/** @hime5 node-repo.import-content.hooks.content-request */
+/** @hime5 node-repo.register-content-import.hooks.content-request */
 const ContentRequestSchema = Schema.Struct({
   id: Schema.String,
   signal: Schema.instanceOf(Int32Array),
 });
 
-/** @hime5 node-repo.import-content.hooks.loaded */
+/** @hime5 node-repo.register-content-import.hooks.loaded */
 const LoadedAnswer = Schema.Struct({ code: Schema.String });
 
-/** @hime5 node-repo.import-content.hooks.failed */
+/** @hime5 node-repo.register-content-import.hooks.failed */
 const FailedAnswer = Schema.Struct({ failure: Schema.String });
 
-/** @hime5 node-repo.import-content.hooks.answer */
+/** @hime5 node-repo.register-content-import.hooks.answer */
 const ContentAnswerSchema = Schema.Union([LoadedAnswer, FailedAnswer]);
 
 type ContentRequest = typeof ContentRequestSchema.Type;
 
 type ContentAnswer = typeof ContentAnswerSchema.Type;
 
-/** @hime5 node-repo.import-content.hooks.content */
+/** @hime5 node-repo.register-content-import.hooks.content */
 const ContentSchema = Schema.declare(
   (value: unknown): value is ContentImport =>
     Predicate.hasProperty(value, "load") && Predicate.isFunction(value.load),
 );
 
-/** @hime5 node-repo.import-content.hooks.worker-setting */
+/** @hime5 node-repo.register-content-import.hooks.worker-setting */
 const WorkerSetting = Schema.Struct({
   module: Schema.String,
   port: Schema.instanceOf(MessagePort),
 });
 
-/** @hime5 node-repo.import-content.hooks.content-module */
+/** @hime5 node-repo.register-content-import.hooks.content-module */
 const ContentModule = Schema.Struct({ content: ContentSchema });
 
 const decodeRequest = Schema.decodeUnknownOption(ContentRequestSchema);
 
 const decodeAnswer = Schema.decodeUnknownOption(ContentAnswerSchema);
 
+/** @hime5 node-repo.register-content-import.hooks.current-worker */
 const workerSetting = Schema.decodeUnknownOption(WorkerSetting)(workerData);
 
-/** @hime5 node-repo.import-content.hooks.runtime */
+/** @hime5 node-repo.register-content-import.hooks.runtime */
 const runtime = ManagedRuntime.make(nodeServices);
 
 const answerOf = (

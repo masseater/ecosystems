@@ -51,7 +51,7 @@
     "./mapped-import": "./src/segment/index.ts",
     "./mapped-import/mapper": "./src/map-content/index.ts",
     "./mapped-import/vite": "./src/import-content/index.ts",
-    "./mapped-import/node": "./src/import-content/hooks.ts",
+    "./mapped-import/node": "./src/register-content-import/index.ts",
     "./model-server": "./src/model-server.ts",
     "./model-server/process": "./src/model-server-process.ts",
     "./node-main": "./src/node-main.ts",

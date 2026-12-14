@@ -6,6 +6,9 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 /** @hime5 node-repo.test.import-content-hooks.fixtures */
 const FIXTURES = new URL("./fixtures/", import.meta.url);
 
+/** @hime5 node-repo.test.import-content-hooks.worklet */
+const WORKLET = new URL("./hooks.test.worklet.ts", import.meta.url);
+
 /** @hime5 node-repo.test.import-content-hooks.program */
 const PROGRAM = `import text from "./greeting.upper"; console.log(text.trim());`;
 
@@ -16,7 +19,7 @@ layer(nodeServices)("registerContentImport", (it) => {
       const output = yield* spawner.string(
         ChildProcess.make(
           process.execPath,
-          ["--import", "./upper-content.ts", "--input-type=module", "--eval", PROGRAM],
+          ["--import", WORKLET.href, "--input-type=module", "--eval", PROGRAM],
           { cwd: FIXTURES.pathname },
         ),
       );

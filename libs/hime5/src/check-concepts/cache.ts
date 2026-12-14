@@ -1,4 +1,4 @@
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { inSqliteStore } from "@r_masseater/node-repo/sqlite-store";
 import { ProblemList } from "@r_masseater/repo-kit/problem";
 import { implementationFingerprint } from "@r_masseater/repo-kit/project";
 import type { ProjectInputs } from "@r_masseater/repo-kit/project";
@@ -12,7 +12,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import { KeyValueStore } from "effect/persistence";
+import type { KeyValueStore } from "effect/persistence";
 
 import { TOOL_CACHE } from "#/check-concepts/cache-directory.ts";
 
@@ -253,14 +253,10 @@ export const withAnalyses =
   <Value, Failure, Requirements>(
     use: (analyses: Analyses) => Effect.Effect<Value, Failure, Requirements>,
   ): Effect.Effect<Value, Failure, Requirements> =>
-    KeyValueStore.KeyValueStore.pipe(
-      Effect.flatMap((store) =>
-        use({
-          read: readOf(cache, store),
-          write: writeOf(cache, store),
-          prune: pruneOf(store),
-        }),
-      ),
-      withSqliteStore({ file: `${cache.directory}/${STORE_FILE}` }),
-      Effect.catchTag("SqlError", Effect.die),
-    );
+    inSqliteStore({ file: `${cache.directory}/${STORE_FILE}` }, (store) =>
+      use({
+        read: readOf(cache, store),
+        write: writeOf(cache, store),
+        prune: pruneOf(store),
+      }),
+    ).pipe(Effect.catchTag("SqlError", Effect.die));
