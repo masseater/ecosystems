@@ -58,7 +58,7 @@ npx agent-effect-plugins check
 | `hooks.json`                      | a hook takes an event Antigravity has, or the installer is on | one group per started file, keyed by its path without extension                              |
 | `hooks/install-deps.sh`           | `installDependencies: true`                                   | the dependency installer                                                                     |
 
-`tools: ["Bash"]` becomes the matcher `^(Bash)$` for Claude Code and `^(run_command)$` for Antigravity. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
+`tools: ["Bash"]` becomes the matcher `^(Bash)$` for Claude Code and `^(run_command)$` for Antigravity. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
 
 ### Name and version the plugin
 
@@ -84,9 +84,9 @@ export const plugin = definePlugin({
 });
 ```
 
-Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <module>`. The script installs the `dependencies` of `package.json` with `npm install --omit=dev` into the plugin data directory (`CLAUDE_PLUGIN_DATA` or `PLUGIN_DATA`) once per content of `package.json`, links them as the plugin's `node_modules`, and runs the hook. When no hook takes `SessionStart`, `sync` adds a `SessionStart` command that only installs; otherwise the plugin's `SessionStart` hooks install first and get a timeout of at least 120 seconds.
+Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <module>`. The script installs the `dependencies` of `package.json` with `npm install --omit=dev` into the plugin data directory (`CLAUDE_PLUGIN_DATA` or `PLUGIN_DATA`) once per content of `package.json`, links them as the plugin's `node_modules`, and runs the hook with `NODE_USE_ENV_PROXY=1` and `NODE_COMPILE_CACHE` in the data directory. When no hook takes `SessionStart`, `sync` adds a `SessionStart` command that only installs; otherwise the plugin's `SessionStart` hooks install first and get a timeout of at least 120 seconds.
 
-- Put every package a hook imports at run time in `dependencies`, including `@r_masseater/agent-effect-plugins`, `effect` and `@effect/platform-node`; `devDependencies` are not installed.
+- Put every package a hook imports at run time in `dependencies`, including `@r_masseater/agent-effect-plugins`, `effect`, `@effect/platform-node` and `@effect/sql-sqlite-node`; `devDependencies` are not installed.
 - When the plugin already has `node_modules`, the script only runs the hook.
 - While another process is installing, a hook waits up to `HOOK_DEPS_WAIT_SECONDS` (8 by default) and is skipped with exit code 0 if the install has not finished. Without a plugin data directory the hook is skipped too.
 

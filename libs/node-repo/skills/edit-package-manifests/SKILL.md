@@ -1,6 +1,6 @@
 ---
 name: edit-package-manifests
-description: Use when TypeScript code with Effect must read or change a package.json (add a script, a dependency or a field, read the exports or the dependency names), read or update pnpm-workspace.yaml, read pnpm-lock.yaml or its dependency graph, list the projects of a pnpm workspace, or find where an installed package lives, through the readers that npm and pnpm ship instead of parsing the files. Covers @r_masseater/node-repo/kestrion, kestrion/npm, kestrion/pnpm and kestrion/node.
+description: Use when TypeScript code with Effect must read or change a package.json (add a script, a dependency or a field, read the exports or the dependency names), read or update pnpm-workspace.yaml, read pnpm-lock.yaml or its dependency graph, list the projects of a pnpm workspace, or find where an installed package lives or which package.json is nearest above a directory, through the readers that npm and pnpm ship instead of parsing the files. Covers @r_masseater/node-repo/kestrion, kestrion/npm, kestrion/pnpm and kestrion/node.
 ---
 
 # edit-package-manifests
@@ -111,7 +111,7 @@ export const pinAlpha = (root: string) =>
 
 ### Find an installed package
 
-`findPackageJson(specifier, base)` from `kestrion/node` returns `Option.some(path)` of the `package.json` that Node would load for `specifier` from `base` (a file URL such as `import.meta.url`, or a path), and `Option.none()` when it is not installed.
+`findPackageJson(specifier, base)` from `kestrion/node` returns `Option.some(path)` of the `package.json` that Node would load for `specifier` from `base` (a file URL such as `import.meta.url`, or a path), and `Option.none()` when it is not installed. `installedPackageJson(name, directory)` does the same for a package installed in or above a directory given as a path, and `packageJsonAbove(directory)` returns the nearest `package.json` in that directory or one of its parents, or `Option.none()` when there is none up to the file system root.
 
 ## Common Mistakes
 

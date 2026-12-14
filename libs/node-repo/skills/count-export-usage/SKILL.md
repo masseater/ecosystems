@@ -5,15 +5,15 @@ description: Use when a library, lint rule plugin or other package must record w
 
 # count-export-usage
 
-Wrap the exported functions or rules in `usageMeter(import.meta.url)` where they are defined. Without the `USAGE_METER_SPOOL` environment variable the wrapper returns the very same objects, so it costs nothing in normal runs. With it, every process counts the calls and writes one file to that directory when it ends; `usage-meter/report` turns the files into OTLP metrics, and `msch usage` sends them.
+Wrap the exported functions or rules in `usageMeter(import.meta.url)` where they are defined. Without the `USAGE_METER_SPOOL` environment variable the wrapper returns the very same objects, so it costs nothing in normal runs. With it, every process counts the calls and, when it ends, writes one row to the SQLite key-value database file that the variable names; `usage-meter/report` turns the rows into OTLP metrics, and `msch usage` sends them.
 
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node
+vp add @r_masseater/node-repo effect @effect/platform-node @effect/sql-sqlite-node
 ```
 
-`@effect/platform-node` writes the spool file; without it the counts are silently dropped.
+`@effect/platform-node` and `@effect/sql-sqlite-node` write the spool; without either the counts are silently dropped.
 
 ```ts
 import { usageMeter } from "@r_masseater/node-repo/usage-meter";
@@ -24,7 +24,7 @@ export const rules = usageMeter(import.meta.url).rules({
 });
 ```
 
-With `USAGE_METER_SPOOL=/tmp/spool`, a process that calls `rules["no-foo"].create(context)` once and then exits writes `[{"library":"my-rules","version":"1.2.0","kind":"rule","name":"no-foo","calls":1},{"library":"my-rules","version":"1.2.0","kind":"rule","name":"no-bar","calls":0}]` to a file in `/tmp/spool`, where `my-rules@1.2.0` is the `package.json` nearest above the module.
+With `USAGE_METER_SPOOL=/tmp/usage.db`, a process that calls `rules["no-foo"].create(context)` once and then exits stores `[{"library":"my-rules","version":"1.2.0","kind":"rule","name":"no-foo","calls":1},{"library":"my-rules","version":"1.2.0","kind":"rule","name":"no-bar","calls":0}]` as one value in `/tmp/usage.db`, where `my-rules@1.2.0` is the `package.json` nearest above the module.
 
 ## Core Patterns
 
@@ -54,7 +54,7 @@ Every wrapped name is listed, so a name with `calls: 0` in every run is an expor
 
 ### Make sure the counts are written
 
-Each process writes its file when Node is about to exit on its own (`beforeExit`), or when `runMain` from `@r_masseater/node-repo/node-main` ends. A process that calls `process.exit()` writes nothing; run such programs with `runMain` and fail instead of exiting.
+Each process writes its row when Node is about to exit on its own (`beforeExit`), or when `runMain` from `@r_masseater/node-repo/node-main` ends. A process that calls `process.exit()` writes nothing; run such programs with `runMain` and fail instead of exiting.
 
 The variable is read once, when the module is first imported, so set it in the environment of the process that runs the callers, before it starts.
 
@@ -69,7 +69,7 @@ export const metricsOf = (texts: readonly string[], startNanos: bigint, endNanos
   );
 ```
 
-`talliesIn(text)` decodes one spool file and returns `[]` for anything else, `mergeTallies` adds up the calls of the same library, version, kind and name, and `usageMetricsOf` returns the OTLP/HTTP JSON body of a monotonic delta sum named `code.usage.calls`, with one data point per export.
+`texts` are the values of the spool's rows, read through `KeyValueStore` of `effect/persistence`, for example with `inSqliteStore({ file }, (store) => ...)` from `@r_masseater/node-repo/sqlite-store`. `talliesIn(text)` decodes one value and returns `[]` for anything else, `mergeTallies` adds up the calls of the same library, version, kind and name, and `usageMetricsOf` returns the OTLP/HTTP JSON body of a monotonic delta sum named `code.usage.calls`, with one data point per export.
 
 ## Common Mistakes
 
@@ -89,14 +89,14 @@ The `beforeExit` event never fires, so the spool stays empty. See above.
 
 ## Completion
 
-- Run a caller with `USAGE_METER_SPOOL` set to an empty directory: it holds one file per process, and `talliesIn` of it lists every wrapped name with the library and version from your `package.json`.
+- Run a caller with `USAGE_METER_SPOOL` set to a new database file: it holds one row per process, and `talliesIn` of a row lists every wrapped name with the library and version from your `package.json`.
 - Run it without the variable: the exports are the same objects as before (`===`).
-- If the directory stays empty, check that `@effect/platform-node` is installed and that the process exits on its own or through `runMain`.
+- If the spool stays empty, check that `@effect/platform-node` and `@effect/sql-sqlite-node` are installed and that the process exits on its own or through `runMain`.
 
 ## 出典
 
 - [usageMeter](../../src/usage-meter.ts) and [its tests](../../src/usage-meter.test.ts)
-- [the spool file](../../src/usage-spool.ts) and [the tally](../../src/usage-tally.ts)
+- [the spool](../../src/usage-spool.ts), [the SQLite store](../../src/sqlite-store.ts) and [the tally](../../src/usage-tally.ts)
 - [the report](../../src/usage-report.ts) and [its tests](../../src/usage-report.test.ts)
 - [runMain flushing the counts](../../src/run-main/run-main.ts)
 - [the task check](../../tests/skills/count-export-usage/task.md)

@@ -9,7 +9,7 @@ description: Use when a script or CI step must check text that Oxlint does not l
 
 ## Setup
 
-Install the package (Node.js 26.13.1 or later, with the peer dependencies `effect` and `@effect/platform-node-shared` ^4.1.0) and set the credentials of the model in the environment. The Cloudflare models read `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; the README table lists every model id and the variables it reads.
+Install the package (Node.js 26.13.1 or later, with the peer dependencies `effect`, `@effect/platform-node-shared` and `@effect/sql-sqlite-node` ^4.1.0) and set the credentials of the model in the environment. The Cloudflare models read `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; the README table lists every model id and the variables it reads.
 
 ```sh
 npm i -D @r_masseater/oxlint-plugin-decision
@@ -75,7 +75,7 @@ A check that enforces the rule treats `unknown` as a failure and prints the reas
 
 ### Judge many files
 
-Call `judgeText` once per text. Answers are cached in `node_modules/.cache/oxlint-plugin-decision` under the working directory, keyed by the model, the text and the question, so a rerun asks only about changed texts. Run the script from the same directory each time to reuse the cache.
+Call `judgeText` once per text. Answers are cached in the SQLite database `node_modules/.cache/oxlint-plugin-decision/answers.db` under the working directory, keyed by the model, the text and the question, so a rerun asks only about changed texts. Run the script from the same directory each time to reuse the cache.
 
 ```js
 import { readFileSync, readdirSync } from "node:fs";

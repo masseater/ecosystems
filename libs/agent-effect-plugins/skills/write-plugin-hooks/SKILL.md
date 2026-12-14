@@ -21,7 +21,7 @@ A hook is one module under the plugin root that exports the value of `defineHook
 The package needs Node.js 26.13.1 or later and Effect 4. The Agent SDK only supplies the tool input types, so it is an optional peer and a dev dependency:
 
 ```sh
-npm install @r_masseater/agent-effect-plugins effect @effect/platform-node
+npm install @r_masseater/agent-effect-plugins effect @effect/platform-node @effect/sql-sqlite-node
 npm install -D @anthropic-ai/claude-agent-sdk
 ```
 

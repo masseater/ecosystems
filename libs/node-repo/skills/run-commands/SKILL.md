@@ -1,6 +1,6 @@
 ---
 name: run-commands
-description: Use when Effect code in a Node.js tool, script, hook or CI step must run another program, such as git, a linter or a build command, and either let its output pass through, check whether it exited with 0, read what it printed, or treat a non-zero exit code as an answer rather than a failure. Covers succeeds, mustSucceed, outputOf, finished, captured and CommandFailed from @r_masseater/node-repo/process.
+description: Use when Effect code in a Node.js tool, script, hook or CI step must run another program, such as git, a linter or a build command, and either let its output pass through, check whether it exited with 0, read what it printed, or treat a non-zero exit code as an answer rather than a failure. Covers succeeds, mustSucceed, outputOf, finished, captured, plainText and CommandFailed from @r_masseater/node-repo/process.
 ---
 
 # run-commands
@@ -36,6 +36,8 @@ runMain("branch")(branch.pipe(Effect.flatMap(Console.log)));
 | `outputOf(command)`    | stdout, trimmed                      | fails with `CommandFailed` | stderr passes through                                                                     |
 | `finished(command)`    | `{ output, code }`, stdout untrimmed | returned in `code`         | stderr passes through                                                                     |
 | `captured(command)`    | `{ valid, output }`                  | `valid: false`             | nothing printed; `output` holds stdout and stderr, or only stdout with `output: "stdout"` |
+
+The output that `outputOf`, `finished` and `captured` return has terminal control sequences such as ANSI colors removed; `plainText(stream)` decodes and cleans a byte stream of a process you spawned yourself the same way.
 
 `CommandFailed` carries the message `<command> <args joined by spaces> failed`. A program that cannot start fails with a `PlatformError` in every function.
 

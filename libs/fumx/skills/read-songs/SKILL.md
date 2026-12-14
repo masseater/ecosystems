@@ -1,6 +1,6 @@
 ---
 name: read-songs
-description: Use when TypeScript code must load a .fumx song of @r_masseater/fumx as data, either at run time from disk, memory or a network, or at build time by importing the song file through Vite, and then work with its tracks, bars and notes, convert ticks to note values, or ask what the notes imply such as the key of a passage, the chord on each beat or the bars that repeat. Covers readSong and its read callback for songs that import other files, the valid and invalid results with their positioned issues, the Option and tick fields of the Song value, analyze, keyIn and chordsOf, and the Vite plugin with its tsconfig settings. Not for writing the song text or for lint rules.
+description: Use when TypeScript code must load a .fumx song of @r_masseater/fumx as data, either at run time from disk, memory or a network, or by importing the song file through Vite or in a Node.js script started with node --import, and then work with its tracks, bars and notes, convert ticks to note values, or ask what the notes imply such as the key of a passage, the chord on each beat or the bars that repeat. Covers readSong and its read callback for songs that import other files, the valid and invalid results with their positioned issues, the Option and tick fields of the Song value, analyze, keyIn and chordsOf, the Vite plugin with its tsconfig settings, and the @r_masseater/fumx/register hook. Not for writing the song text or for lint rules.
 ---
 
 # read-songs
@@ -123,6 +123,14 @@ The plugin compiles the song (following imports and watching them) and writes a 
 
 The content mapper needs the optional peer `ts-content-mapper`.
 
+### Import a song in a Node.js script without Vite
+
+```sh
+node --import @r_masseater/fumx/register script.ts
+```
+
+`@r_masseater/fumx/register` registers a module hook that compiles each imported `.fumx` file the same way as the Vite plugin, so `import { song } from "./songs/main.fumx"` in `script.ts` gives the same `song`. It writes no declaration file, so the `tsconfig.json` settings above are still what type-checks the import. A song that does not read makes the import throw an error that starts with the song's path.
+
 ## Common Mistakes
 
 ### HIGH: a `read` that ignores its path
@@ -163,6 +171,6 @@ The code is done when it reads a song that imports another file, returns the exp
 - [import tests](../../src/read-song/imports.test.ts)
 - [analysis](../../src/analyze-song/analysis.ts)
 - [soundings](../../src/analyze-song/sounding.ts)
-- [the Vite plugin](../../src/vite.ts)
+- [the Vite plugin](../../src/vite.ts), [the register hook](../../src/register.ts) and [its test](../../src/register.test.ts)
 - [song module tests](../../src/build-song-module/song-module.test.ts)
 - [README](../../README.md)

@@ -91,7 +91,7 @@ A file rule reports at line 1 when it has no `location`, when the snippet was tr
 
 ### Cached answers
 
-`cached=yes` means the answer was read from `node_modules/.cache/oxlint-plugin-decision` under the working directory. Changing the question, the context, the snippet or the model asks again; the same inputs never do. Delete that directory to ask every match again after a change on the provider's side.
+`cached=yes` means the answer was read from the SQLite database `node_modules/.cache/oxlint-plugin-decision/answers.db` under the working directory. Changing the question, the context, the snippet or the model asks again; the same inputs never do. Delete that file to ask every match again after a change on the provider's side.
 
 ## Common Mistakes
 

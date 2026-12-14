@@ -14,7 +14,7 @@
 
 Every other event, and the function hooks listed in `modules`, exists only in Claude Code. When Antigravity sends an event the hook does not take, the hook answers neutrally: `allow` for `PreToolUse`, nothing otherwise.
 
-`UserPromptSubmit` remembers the last prompt per conversation and hook file under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`), in `agent-effect-plugins/pre-invocation/`.
+`UserPromptSubmit` remembers the last prompt per conversation and hook file in the SQLite database `agent-effect-plugins/pre-invocation.db` under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`).
 
 ## Tools
 

@@ -6,6 +6,7 @@ import {
   FileSystem,
   Option,
   Path,
+  Predicate,
   Record as Rec,
   Schema,
   Stream,
@@ -19,6 +20,7 @@ import type { ChildProcessSpawner } from "effect/process";
 import { toJson } from "#/json-text.ts";
 import { readRawPackageJson, writePackageJson } from "#/read-npm/index.ts";
 import type { PackageJsonFields, PackageJsonUnreadable } from "#/read-npm/index.ts";
+import { inSqliteStore } from "#/sqlite-store.ts";
 import { talliesIn } from "#/usage-report.ts";
 
 import {
@@ -432,13 +434,12 @@ const literalsIn = (declaration: string): Option.Option<readonly (readonly [unkn
   );
 
 const meteredRules = Effect.fn("meteredRules")(function* meteredRules(rules: string) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* workspace({
     files: { "my-rules/index.ts": rules },
     manifests: { "my-rules": { name: "my-rules", version: "1.2.0", type: "module" } },
   });
-  const spool = path.join(root, "spool");
+  const spool = path.join(root, "spool.db");
   const finished = yield* evaluated(
     root,
     `import { rules } from "./my-rules/index.ts";
@@ -448,11 +449,12 @@ rules["no-foo"].create({});`,
 
   expect(finished.code).toBe(SUCCESS);
 
-  const files = yield* fs.readDirectory(spool).pipe(Effect.orElseSucceed((): string[] => []));
-  const read = (file: string): Effect.Effect<string, PlatformError.PlatformError> =>
-    fs.readFileString(path.join(spool, file));
-  const texts = yield* Effect.forEach(files, read, { concurrency: 1 });
-  return pipe(texts, Arr.flatMap(talliesIn));
+  const texts = yield* inSqliteStore({ file: spool }, (store) =>
+    store.keys.pipe(
+      Effect.flatMap((keys) => Effect.forEach(keys, (key) => store.get(key), { concurrency: 1 })),
+    ),
+  ).pipe(Effect.orDie);
+  return pipe(texts, Arr.filter(Predicate.isNotUndefined), Arr.flatMap(talliesIn));
 });
 
 layer(nodeServices)("run-effect-main: a CLI reports a failure in one line", (it) => {
