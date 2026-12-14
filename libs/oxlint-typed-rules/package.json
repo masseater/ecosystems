@@ -29,7 +29,7 @@
   "files": [
     "LICENSE",
     "dist",
-    "skills/run-typed-eslint-rules"
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

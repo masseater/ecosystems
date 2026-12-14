@@ -1,4 +1,5 @@
-#import "/.tako/charts.typ": *
 #import "/.tako/tako.typ": figure
+#import "/.tako/charts.typ": *
 #show: figure
-#funnel(stages: (("メンバー（前提）", 100000), ("1 日に使う人（前提）", 50000)))
+
+#funnel(stages: (("visit", 1000), ("sign up", 400), ("purchase", 80)))

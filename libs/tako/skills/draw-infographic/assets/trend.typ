@@ -1,7 +1,8 @@
-#import "/.tako/charts.typ": *
 #import "/.tako/tako.typ": figure
+#import "/.tako/charts.typ": *
 #show: figure
+
 #trend(
-  labels: ("10", "50", "100", "250", "500"),
-  series: ((name: "百万行/日", values: (0.3, 1.5, 3.0, 7.4, 14.8)),),
+  labels: ("Sep", "Oct", "Nov"),
+  series: ((name: "commits", values: (120, 180, 260)),),
 )

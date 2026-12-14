@@ -1,0 +1,2 @@
+instrument piano sample "piano.flac" root C4
+instrument organ sample "organ.flac" root C3

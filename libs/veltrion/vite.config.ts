@@ -23,7 +23,7 @@ export default defineConfig({
         cache: { input: [...inputs, "package.json"], output: ["native/release/*"] },
       },
       build: { command: "vp pack", dependsOn: ["native"], cache: LOCKED },
-      test: { command: "vp test run", dependsOn: ["cargo-test"], cache: LOCKED },
+      test: { command: "vp test run", dependsOn: ["cargo-test", "native"], cache: LOCKED },
       "release:linux": { command: "node bin/build-native.ts --mode asset", cache: false },
       "release:macos": { command: "node bin/build-native.ts --mode asset", cache: false },
       "release:windows": { command: "node bin/build-native.ts --mode asset", cache: false },

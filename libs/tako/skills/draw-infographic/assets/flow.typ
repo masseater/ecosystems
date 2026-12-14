@@ -1,11 +1,12 @@
 #import "/.tako/tako.typ": *
 #show: figure
+
 #flow(
-  hero: (big: [約 \$13], caption: [1 日・500 サーバー・各 2,000 件]),
+  hero: (big: [about \$13], caption: [per day, 500 servers], to: 2),
   nodes: (
-    (kind: "outside", icon: "forum", body: [Discord], note: [1 日 100 万件]),
+    (kind: "outside", icon: "forum", body: [Discord], note: [1M messages a day]),
     (kind: "system", icon: "smart_toy", body: [Gateway]),
-    (kind: "data", icon: "database", body: [Durable Object], note: [1 件で 14.8 行]),
-    (kind: "condition", icon: "balance", body: [許容か]),
+    (kind: "data", icon: "database", body: [Durable Object], note: [14.8 rows each]),
+    (kind: "condition", icon: "balance", body: [Acceptable?]),
   ),
 )

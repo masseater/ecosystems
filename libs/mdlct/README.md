@@ -36,3 +36,7 @@ mdlct intent <directory>
 `mdlct archive` fixes `mdlct/unarchived-url`: it finds a snapshot of each such page on the Wayback Machine, asks the Wayback Machine to save the pages that have none, and rewrites the links to the snapshots. It prints each page with its snapshot and fails when a page could not be saved. Run it where `web.archive.org` is reachable. Where it is not, dispatch the `archive-links` workflow of masseater/ecosystems with the repository and branch: it saves the pages from GitHub Actions, and `mdlct archive` then finds the snapshots through `archive.org` alone.
 
 `mdlct intent` rewrites every `skills/**/SKILL.md` of a packed package with the frontmatter that [TanStack Intent](https://tanstack.com/intent/latest/docs/overview) reads: `metadata.type`, `metadata.library` and `metadata.library_version` from `package.json`, `requires` from the prerequisites section, and `sources` from relative links to files of the package. Fields outside the Agent Skills specification move under `metadata`. Run it on the unpacked tarball, never on the repository; msch does this when it packs a package.
+
+## Agent skills
+
+The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/mdlct": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

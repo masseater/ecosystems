@@ -27,6 +27,7 @@
   "files": [
     "LICENSE",
     "dist",
+    "skills/call-wrapped-mcp-cli",
     "skills/wrap-mcp-server"
   ],
   "type": "module",
