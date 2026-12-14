@@ -38,7 +38,8 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/mapper.mjs"
+    "./dist/mapper.mjs",
+    "./dist/register.mjs"
   ],
   "imports": {
     "#/*": "./src/*",
