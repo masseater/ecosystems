@@ -27,6 +27,7 @@ import {
   HOOK_FILE,
   IMPORT_SCRIPT,
   INSTALLER,
+  PROCESS_TIMEOUT,
   INSTALLS,
   NAMED_EXPORT,
   PACKAGE_JSON,
@@ -82,7 +83,11 @@ const ClaudeManifest = Schema.Struct({
 });
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.installer-args */
-const InstallerArgs = Schema.Tuple([Schema.Literal(INSTALLER), Schema.Literal("guard.ts")]);
+const InstallerArgs = Schema.Tuple([
+  Schema.Literal(INSTALLER),
+  Schema.Literal("guard.ts"),
+  Schema.Literal(PROCESS_TIMEOUT),
+]);
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.claude-command */
 const ClaudeCommand = Schema.Struct({ command: Schema.Literal("sh"), args: InstallerArgs });
@@ -100,7 +105,7 @@ const ClaudeHooks = Schema.Struct({
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.antigravity-command */
 const AntigravityCommand = Schema.Struct({
-  command: Schema.Literal("sh ./hooks/install-deps.sh guard.ts"),
+  command: Schema.Literal(`sh ./hooks/install-deps.sh guard.ts ${PROCESS_TIMEOUT}`),
 });
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.antigravity-group */

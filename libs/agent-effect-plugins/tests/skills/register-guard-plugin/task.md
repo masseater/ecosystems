@@ -28,7 +28,7 @@ The plugin directory with this `package.json`, its dependencies installed, and `
 
 - `plugin.ts` exists, loads, and the generated files match it (what `agent-effect-plugins check` verifies);
 - `.claude-plugin/plugin.json` is named `guard-plugin` and has no `version`;
-- `hooks/hooks.json` starts the guard for `^(Bash)$` with `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh guard.ts`, and `hooks/install-deps.sh` exists;
-- the root `hooks.json` starts the guard for `^(run_command)$` with `sh ./hooks/install-deps.sh guard.ts`.
+- `hooks/hooks.json` starts the guard for `^(Bash)$` with `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh guard.ts --process-timeout=9000ms` (nine tenths of the hook's 10-second `timeout`), and `hooks/install-deps.sh` exists;
+- the root `hooks.json` starts the guard for `^(run_command)$` with `sh ./hooks/install-deps.sh guard.ts --process-timeout=9000ms`.
 
 The mistakes it rejects: a plugin without `installDependencies`, whose hooks start with plain `node` and cannot find their packages after installation from Git, and a `plugin.ts` that exports the plugin as `export default`.
