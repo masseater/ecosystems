@@ -10,7 +10,7 @@ const FIXTURES = new URL("./build-song-module/fixtures/", import.meta.url);
 const REGISTER = new URL("./register.ts", import.meta.url).href;
 
 /** @hime5 fumx.test.register.program */
-const PROGRAM = `import { song } from "./two-five-one.fumx"; console.log(song.bars.length > 0);`;
+const PROGRAM = `import { song } from "./two-five-one.fumx"; process.stdout.write(String(song.bars.length > 0));`;
 
 layer(nodeServices)("fumx register", (it) => {
   it.effect("lets a Node.js script import a song", () =>
@@ -24,7 +24,7 @@ layer(nodeServices)("fumx register", (it) => {
         ),
       );
 
-      expect(output).toBe("true\n");
+      expect(output).toBe("true");
     }),
   );
 });
