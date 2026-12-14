@@ -4,6 +4,9 @@
   "private": true,
   "description": "Screenshots of the shared UI components that the build-ui skill links to.",
   "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@fontsource-variable/roboto-flex": "catalog:",

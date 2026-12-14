@@ -1,4 +1,4 @@
-import { brokerJsonWithRetry, oidcToken } from "../shared/runner.ts";
+import { brokerJsonWithRetry, oidcToken } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.poke.queue */
 const QUEUE = "/queue/wake";

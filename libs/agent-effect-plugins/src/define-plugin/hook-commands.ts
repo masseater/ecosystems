@@ -79,6 +79,17 @@ export const installTimeoutOf = (
     Option.match({ onNone: () => timeout, onSome: () => sessionStartTimeout(timeout) }),
   );
 
+/** @hime5 agent-effect-plugins.hook-commands.process-millis-per-second */
+const PROCESS_MILLIS_PER_SECOND = 900;
+
+const processTimeoutOf = (seconds: number): string =>
+  `--process-timeout=${String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND))}ms`;
+
+export const nodeFlagsOf = (hook: HookData, timeout: Option.Option<number>): readonly string[] => [
+  ...(hook.node ?? []),
+  ...pipe(timeout, Option.map(processTimeoutOf), Option.toArray),
+];
+
 const bundled = (hook: HookData): boolean => Option.isSome(Option.fromUndefinedOr(hook.command));
 
 /** @hime5 agent-effect-plugins.hook-commands.launch */

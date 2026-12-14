@@ -1,5 +1,8 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { enableCompileCache } from "node:module";
 
-import { codegen } from "#/desktop-codegen.ts";
+enableCompileCache();
+
+const { runMain } = await import("@r_masseater/node-repo/node-main");
+const { codegen } = await import("#/desktop-codegen.ts");
 
 runMain("codegen")(codegen);

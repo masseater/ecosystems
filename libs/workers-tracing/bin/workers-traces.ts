@@ -1,4 +1,9 @@
 #!/usr/bin/env node
-import { runWorkersTraces } from "#/workers-traces-command.ts";
+import { enableCompileCache, setSourceMapsSupport } from "node:module";
+
+enableCompileCache();
+setSourceMapsSupport(true, { nodeModules: true });
+
+const { runWorkersTraces } = await import("#/workers-traces-command.ts");
 
 runWorkersTraces();

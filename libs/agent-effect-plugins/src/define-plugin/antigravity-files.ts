@@ -39,6 +39,7 @@ import {
   moduleIn,
   needsInstallOnly,
   perHook,
+  nodeFlagsOf,
   timeoutOf,
   triggersOf,
 } from "./hook-commands.ts";
@@ -123,14 +124,17 @@ const handlerOf = (command: string, timeout: Option.Option<number>): Antigravity
   ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
 });
 
-const commandOf = (hook: HookData, module: string, installs: boolean): string =>
-  Option.match(when(installs), {
-    onNone: () => {
-      const { file, args } = launchOf(module, hook);
-      return commandLine(["node", ...(hook.node ?? []), `./${file}`, ...args]);
-    },
-    onSome: () => commandLine(["sh", INSTALLER, fromHooksDir(module), ...(hook.node ?? [])]),
-  });
+const commandOf =
+  (hook: HookData, module: string, installs: boolean) =>
+  (timeout: Option.Option<number>): string =>
+    Option.match(when(installs), {
+      onNone: () => {
+        const { file, args } = launchOf(module, hook);
+        return commandLine(["node", ...nodeFlagsOf(hook, timeout), `./${file}`, ...args]);
+      },
+      onSome: () =>
+        commandLine(["sh", INSTALLER, fromHooksDir(module), ...nodeFlagsOf(hook, timeout)]),
+    });
 
 const entryOf = (
   event: AntigravityEvent,
@@ -189,7 +193,11 @@ const groupNameOf = (module: string): string =>
     }),
   );
 
-const entriesOf = (hook: HookData, command: string, installs: boolean): readonly Entry[] =>
+const entriesOf = (
+  hook: HookData,
+  command: (timeout: Option.Option<number>) => string,
+  installs: boolean,
+): readonly Entry[] =>
   pipe(
     triggersOf(hook.on),
     Arr.flatMap(([event, trigger]) =>
@@ -201,7 +209,7 @@ const entriesOf = (hook: HookData, command: string, installs: boolean): readonly
             onNone: () => timeout,
             onSome: () => installTimeoutOf(event, timeout),
           });
-          return entryOf(target, trigger, handlerOf(command, seconds));
+          return entryOf(target, trigger, handlerOf(command(timeout), seconds));
         }),
         Option.toArray,
       ),

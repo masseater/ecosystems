@@ -1,17 +1,17 @@
 import { expect, test } from "vite-plus/test";
 
-import { spansOfLog } from "./log-spans.ts";
+import { spansOfLog } from "./ci-telemetry.ts";
 
-/** @hime5 ecosystems.test.log-spans.nanos-per-milli */
+/** @hime5 ecosystems.test.ci-telemetry.nanos-per-milli */
 const NANOS_PER_MILLI = 1_000_000n;
 
-/** @hime5 ecosystems.test.log-spans.step-start */
+/** @hime5 ecosystems.test.ci-telemetry.step-start */
 const STEP_START = 0n;
 
-/** @hime5 ecosystems.test.log-spans.step-end */
+/** @hime5 ecosystems.test.ci-telemetry.step-end */
 const STEP_END = 99_999_999_999_999_999_999n;
 
-/** @hime5 ecosystems.test.log-spans.steps */
+/** @hime5 ecosystems.test.ci-telemetry.steps */
 const steps = [{ name: "verify", conclusion: "success", start: STEP_START, end: STEP_END }];
 
 const instant = (second: string): bigint =>

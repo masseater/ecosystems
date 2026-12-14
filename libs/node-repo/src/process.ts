@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { Array as Arr, Duration, Effect, Schema, Stream, String as Str } from "effect";
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -70,6 +72,11 @@ const mustSucceedWith = (command: Command): Spawned<void> =>
     Effect.asVoid,
   );
 
+export const plainText = <Failure>(
+  bytes: Stream.Stream<Uint8Array, Failure>,
+): Effect.Effect<string, Failure> =>
+  bytes.pipe(Stream.decodeText(), Stream.mkString, Effect.map(stripVTControlCharacters));
+
 const collected = Effect.fn("collected")(function* collected({
   command,
   args,
@@ -85,10 +92,9 @@ const collected = Effect.fn("collected")(function* collected({
     stderr: "inherit",
     forceKillAfter,
   });
-  const [output, code] = yield* Effect.all(
-    [handle.stdout.pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
-    { concurrency: "unbounded" },
-  );
+  const [output, code] = yield* Effect.all([plainText(handle.stdout), handle.exitCode], {
+    concurrency: "unbounded",
+  });
   return { output, code };
 });
 
@@ -131,10 +137,9 @@ const capturedWith = ({
       stdin: "ignore",
       forceKillAfter,
     });
-    const [text, code] = yield* Effect.all(
-      [handle[output].pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
-      { concurrency: "unbounded" },
-    );
+    const [text, code] = yield* Effect.all([plainText(handle[output]), handle.exitCode], {
+      concurrency: "unbounded",
+    });
     return { valid: code === SUCCESS, output: text };
   }).pipe(Effect.scoped);
 

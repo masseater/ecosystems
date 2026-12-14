@@ -8,6 +8,10 @@
     "url": "https://github.com/masseater"
   },
   "type": "module",
+  "imports": {
+    "#/*": "./*",
+    "#shared/*": "./.github/shared-actions/shared/*"
+  },
   "scripts": {
     "prepare": "vp config && effect-tsgo patch --no-typescript --oxlint --tsrs && msch --prepare"
   },

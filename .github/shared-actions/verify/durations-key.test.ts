@@ -1,14 +1,14 @@
 import { expect, test } from "vite-plus/test";
 
-import { NO_DURATIONS, chosenKey, firstAttemptPath } from "./durations.ts";
+import { NO_DURATIONS, chosenKey, firstAttemptPath } from "./durations-key.ts";
 
-/** @hime5 ecosystems.test.durations.main */
+/** @hime5 ecosystems.test.durations-key.main */
 const MAIN = "refs/heads/main";
 
-/** @hime5 ecosystems.test.durations.started-at */
+/** @hime5 ecosystems.test.durations-key.started-at */
 const STARTED_AT = Date.parse("2026-11-27T08:44:43Z");
 
-/** @hime5 ecosystems.test.durations.listed */
+/** @hime5 ecosystems.test.durations-key.listed */
 interface Listed {
   readonly key: string;
   readonly ref: string;
@@ -21,7 +21,7 @@ const cache = (key: string, ref: string, createdAt: string): Listed => ({
   created_at: createdAt,
 });
 
-/** @hime5 ecosystems.test.durations.refs */
+/** @hime5 ecosystems.test.durations-key.refs */
 const refs = new Set([MAIN]);
 
 test("skips durations saved after the attempt started, so shards that start later read the same ones", () => {

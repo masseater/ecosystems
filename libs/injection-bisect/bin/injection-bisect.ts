@@ -1,4 +1,9 @@
 #!/usr/bin/env node
-import { runInjectionBisect } from "#/injection-bisect-command.ts";
+import { enableCompileCache, setSourceMapsSupport } from "node:module";
+
+enableCompileCache();
+setSourceMapsSupport(true, { nodeModules: true });
+
+const { runInjectionBisect } = await import("#/injection-bisect-command.ts");
 
 runInjectionBisect();

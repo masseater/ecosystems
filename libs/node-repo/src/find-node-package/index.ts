@@ -1,1 +1,1 @@
-export { findPackageJson } from "./find.ts";
+export { findPackageJson, installedPackageJson, packageJsonAbove } from "./find.ts";
