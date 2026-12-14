@@ -116,7 +116,16 @@ It fails with `WorkersAiError` and logs a cut-off answer. The msch preset report
 
 Cloudflare Workers writes traces directly to the native `otel` dataset, which `workers-traces` reads back through the Workers Observability API.
 Pass `traceSampleRate`, `logSampleRate`, and `tracePersist` to `withWorkersTracing` to control sampling and persistence for every Worker in the stack that sets no `headSamplingRate` or `persist` of its own.
+Pass `demotedRate`, a function from a script name to an optional rate, when another process lowers a Worker's sampling after deploy: a deploy then keeps the lower of that rate and the Worker's own `headSamplingRate`.
 A request that `workers-traces --expect` checks can include the `x-trace-verify` verification header when paired with `withTailSampling`.
+
+## Errors in logs and the wide event
+
+The console logger of `./effect` adds `exception.type`, `exception.message` and `exception.stacktrace`, the stacks of nested causes included, to every Warn or higher log that carries a non-empty cause, so Workers Issues groups it by its stack.
+`withTailSampling` keeps the same fields on each Error log of the wide event. A failure that no Error log recorded adds one `request failed` Error log, and an Error log whose failed values an earlier log already carried gets `exception.repeated: true` instead of a second stack.
+When the response body is a stream, the wide event is written when the stream ends or the client cuts it: `durationMs` is the time to the response and `streamMs` the time the stream lasted, which never makes the event slow on its own.
+The wide event holds about 200 KB: Error and Fatal logs are always kept, and the logs and spans past the limit are counted in `droppedLogs` and `droppedSpans`.
+`browserLogs` writes every browser log at Info, keeping its severity as `severityNumber` and `severityText`, so browser errors never count as Worker errors.
 
 ```sh
 workers-traces --request https://app.example.com/ --expect "GET /" --expect invite.load --wait 60
@@ -140,4 +149,4 @@ The `workers-traces` command comes from the separate `@r_masseater/workers-traci
 - Adding a tracer layer from `@effect/opentelemetry` as well. Workers already exports the trace, and a second exporter duplicates spans.
 - Expecting spans on the Workers Free plan. Traces are not kept there.
 
-This skill describes [`src`](../../src), [`src/tail-sampling`](../../src/tail-sampling/index.ts), [`src/receive-browser`](../../src/receive-browser/index.ts), [`src/log`](../../src/log/index.ts), [`src/span`](../../src/span/index.ts) and [`README.md`](../../README.md).
+This skill describes [`src`](../../src), [`src/tail-sampling`](../../src/tail-sampling/index.ts), [`src/receive-browser`](../../src/receive-browser/index.ts), [`src/log`](../../src/log/index.ts), [`src/span`](../../src/span/index.ts), [`src/exception`](../../src/exception/index.ts) and [`README.md`](../../README.md).

@@ -4,6 +4,7 @@ import type { Fiber } from "effect";
 
 import { capture } from "#/context.ts";
 import type { RunInContext } from "#/context.ts";
+import { withException } from "#/exception/index.ts";
 import { runnerWith } from "#/run.ts";
 import type { Run, Runner } from "#/run.ts";
 import { markCause } from "#/span/index.ts";
@@ -109,7 +110,11 @@ const inSpanContext = <Message>(
   });
 
 /** @hime5 workers-otel.workers-tracing-effect-tracing.console-logger */
-const consoleLogger = Logger.formatStructured.pipe(Logger.withLeveledConsole, inSpanContext);
+const consoleLogger = Logger.formatStructured.pipe(
+  withException,
+  Logger.withLeveledConsole,
+  inSpanContext,
+);
 
 /** @hime5 workers-otel.workers-tracing-effect-tracing.layer */
 export const layer: Layer.Layer<never> = Layer.mergeAll(

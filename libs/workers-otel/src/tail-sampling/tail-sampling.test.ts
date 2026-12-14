@@ -233,7 +233,7 @@ oracleProperty({
   owns: ["src/tail-sampling/effect.ts#withTailSampling"],
   law: {
     statement:
-      "withTailSampling evaluates the tail-sampling predicate in Effect.ensuring, emits 1 WideEvent containing buffered logs and spans when sampled, and emits 0 events when unsampled.",
+      "withTailSampling evaluates the tail-sampling predicate in Effect.ensuring, emits 1 WideEvent containing buffered logs and spans when sampled, adds 1 Error log for a failure no log recorded, and emits 0 events when unsampled.",
     authority: AUTHORITY,
     limits: "Deterministic clock and sample roll over Effect execution.",
   },
@@ -253,6 +253,9 @@ oracleProperty({
       plan.sampleRoll < plan.tailSampleRate;
     if (!shouldFlush) {
       return { flushedCount: ZERO, spanCount: ZERO, logCount: ZERO };
+    }
+    if (plan.fail) {
+      return { flushedCount: ONE, spanCount: plan.spanNames.length, logCount: ONE + ONE };
     }
     return { flushedCount: ONE, spanCount: plan.spanNames.length, logCount: ONE };
   },

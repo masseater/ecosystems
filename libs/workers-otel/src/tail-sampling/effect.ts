@@ -1,19 +1,18 @@
+import type { Logger } from "effect";
 import {
   Context,
   Effect,
-  Exit,
-  Inspectable,
-  Logger,
   Option,
   Predicate,
-  Record as Rec,
   References,
-  Schema,
+  Stream,
   String as Str,
   Tracer,
   pipe,
 } from "effect";
+import { HttpBody, HttpServerResponse } from "effect/http";
 
+import { createTailSampleBuffer } from "./buffer.ts";
 import { formatWideEvent, shouldFlushTailSample } from "./decision.ts";
 import type {
   TailSampleBuffer,
@@ -21,38 +20,15 @@ import type {
   TailSampleSpanSummary,
   WideEvent,
 } from "./decision.ts";
+import { createOutcomeTracker } from "./outcome.ts";
+import type { OutcomeSnapshot } from "./outcome.ts";
 import { initialTraceIdOf, tailSamplingTracer } from "./tracer.ts";
 
 export type { TailSampleBuffer } from "./decision.ts";
-
-/** @hime5 workers-otel.tail-sampling.default-ok-status */
-const DEFAULT_OK_STATUS = 200;
-
-/** @hime5 workers-otel.tail-sampling.default-error-status */
-const DEFAULT_ERROR_STATUS = 500;
+export { createTailSampleBuffer } from "./buffer.ts";
 
 /** @hime5 workers-otel.tail-sampling.effect-zero */
 const ZERO = 0;
-
-/** @hime5 workers-otel.tail-sampling.status-carrier */
-const StatusCarrier = Schema.Struct({ status: Schema.Finite });
-
-const decodeStatusCarrier = Schema.decodeUnknownOption(StatusCarrier);
-
-export const createTailSampleBuffer = (): TailSampleBuffer => {
-  const logEntries: TailSampleLogEntry[] = [];
-  const spanSummaries: TailSampleSpanSummary[] = [];
-  return {
-    recordLog: (entry): void => {
-      logEntries.push(entry);
-    },
-    recordSpan: (summary): void => {
-      spanSummaries.push(summary);
-    },
-    logs: (): readonly TailSampleLogEntry[] => [...logEntries],
-    spans: (): readonly TailSampleSpanSummary[] => [...spanSummaries],
-  };
-};
 
 /** @hime5 workers-otel.tail-sampling.current-tail-sample-buffer */
 export const CurrentTailSampleBuffer = Context.Reference<Option.Option<TailSampleBuffer>>(
@@ -110,42 +86,6 @@ const normalizedVerifyMarker = (
   return Option.none();
 };
 
-const responseStatusOf = (value: unknown): Option.Option<number> => {
-  if (value instanceof Response) {
-    return Option.some(value.status);
-  }
-  return pipe(
-    decodeStatusCarrier(value),
-    Option.map(({ status }) => status),
-  );
-};
-
-const defaultStatus = (hasError: boolean): number => {
-  if (hasError) {
-    return DEFAULT_ERROR_STATUS;
-  }
-  return DEFAULT_OK_STATUS;
-};
-
-const bufferLogger = (buffer: TailSampleBuffer): Logger.Logger<unknown, void> =>
-  Logger.make(({ logLevel, message, date, fiber }) => {
-    const rawAnnotations = fiber.getRef(References.CurrentLogAnnotations);
-    if (Rec.keys(rawAnnotations).length > ZERO) {
-      buffer.recordLog({
-        level: logLevel,
-        message: Inspectable.toStringUnknown(message),
-        timestampMs: date.getTime(),
-        annotations: rawAnnotations,
-      });
-      return;
-    }
-    buffer.recordLog({
-      level: logLevel,
-      message: Inspectable.toStringUnknown(message),
-      timestampMs: date.getTime(),
-    });
-  });
-
 const emitWideEvent = (
   event: WideEvent,
   onFlush: ((entry: WideEvent) => void) | undefined,
@@ -164,13 +104,6 @@ const optionalFieldOf = <Value>(
 ): Readonly<Record<string, Value>> =>
   Option.match(value, { onNone: () => ({}), onSome: (present) => ({ [key]: present }) });
 
-/** @hime5 workers-otel.tail-sampling.outcome-snapshot */
-interface OutcomeSnapshot {
-  readonly hasError: boolean;
-  readonly statusCode: number | undefined;
-  readonly traceId: Option.Option<string>;
-}
-
 /** @hime5 workers-otel.tail-sampling.flush-context */
 interface FlushContext {
   readonly options: TailSamplingOptions;
@@ -179,96 +112,115 @@ interface FlushContext {
   readonly readOutcome: () => OutcomeSnapshot;
 }
 
+/** @hime5 workers-otel.tail-sampling.timing */
+type Timing = Readonly<{
+  durationMs: number;
+  streamMs: Option.Option<number>;
+  finishedAt: number;
+}>;
+
 const buildWideEvent = (
-  options: TailSamplingOptions,
-  buffer: TailSampleBuffer,
-  timing: Readonly<{
-    statusCode: number;
-    durationMs: number;
-    hasError: boolean;
-    finishedAt: number;
-    traceId: Option.Option<string>;
-  }>,
+  { options, buffer }: FlushContext,
+  outcome: OutcomeSnapshot,
+  timing: Timing,
 ): WideEvent =>
   formatWideEvent({
     service: options.service,
     ...optionalFieldOf("route", Option.fromUndefinedOr(options.route)),
     ...optionalFieldOf("method", Option.fromUndefinedOr(options.method)),
-    statusCode: timing.statusCode,
+    ...optionalFieldOf("statusCode", Option.fromUndefinedOr(outcome.statusCode)),
     durationMs: timing.durationMs,
-    hasError: timing.hasError,
+    ...optionalFieldOf("streamMs", timing.streamMs),
+    hasError: outcome.hasError,
     ...optionalFieldOf("verifyMarker", normalizedVerifyMarker(options.verifyMarker)),
-    ...optionalFieldOf("traceId", timing.traceId),
+    ...optionalFieldOf("traceId", outcome.traceId),
     timestampMs: timing.finishedAt,
     logs: buffer.logs(),
     spans: buffer.spans(),
+    droppedLogs: buffer.droppedLogs(),
+    droppedSpans: buffer.droppedSpans(),
     ...optionalFieldOf("attributes", Option.fromUndefinedOr(options.attributes)),
   });
 
-const buildFlushEffect = ({
-  options,
-  buffer,
-  startedAt,
-  readOutcome,
-}: FlushContext): Effect.Effect<void> =>
-  Effect.suspend(() => {
-    const outcome = readOutcome();
-    const finishedAt = (options.now ?? Date.now)();
-    const durationMs = Math.max(ZERO, finishedAt - startedAt);
-    const statusCode = outcome.statusCode ?? defaultStatus(outcome.hasError);
-    const shouldFlush = shouldFlushTailSample({
-      hasError: outcome.hasError,
-      statusCode,
-      durationMs,
-      ...optionalFieldOf("slowThresholdMs", Option.fromUndefinedOr(options.slowThresholdMs)),
-      verifyMarker: options.verifyMarker,
-      sampleRoll: (options.sampleRoll ?? Math.random)(),
-      ...optionalFieldOf("tailSampleRate", Option.fromUndefinedOr(options.tailSampleRate)),
-    });
-    if (!shouldFlush) {
-      return Effect.void;
-    }
-    const wideEvent = buildWideEvent(options, buffer, {
-      statusCode,
-      durationMs,
-      hasError: outcome.hasError,
-      finishedAt,
-      traceId: outcome.traceId,
-    });
-    return emitWideEvent(wideEvent, options.onFlush);
-  });
-
-const createOutcomeTracker = (
-  initialStatus: number | undefined,
-  initialTraceId: Option.Option<string>,
-): Readonly<{
-  read: () => OutcomeSnapshot;
-  recordSpanTraceId: (spanTraceId: string) => void;
-  onExit: <Success, Failure>(exit: Exit.Exit<Success, Failure>) => Effect.Effect<void>;
-}> => {
-  let hasError = false;
-  let statusCode = initialStatus;
-  let traceId = initialTraceId;
+const timingOf = (
+  { options, startedAt }: FlushContext,
+  { respondedAt }: OutcomeSnapshot,
+  streamed: boolean,
+): Timing => {
+  const finishedAt = (options.now ?? Date.now)();
+  const responded = Option.getOrElse(respondedAt, () => finishedAt);
   return {
-    read: () => ({ hasError, statusCode, traceId }),
-    recordSpanTraceId: (spanTraceId): void => {
-      if (Option.isNone(traceId)) {
-        traceId = Option.some(spanTraceId);
-      }
-    },
-    onExit: (exit) =>
-      Effect.sync(() => {
-        if (Exit.isFailure(exit)) {
-          hasError = true;
-          return;
-        }
-        const detected = responseStatusOf(exit.value);
-        if (Option.isSome(detected)) {
-          statusCode = detected.value;
-        }
-      }),
+    durationMs: Math.max(ZERO, responded - startedAt),
+    streamMs: pipe(
+      respondedAt,
+      Option.filter(() => streamed),
+      Option.map((at) => Math.max(ZERO, finishedAt - at)),
+    ),
+    finishedAt,
   };
 };
+
+const buildFlushEffect =
+  (context: FlushContext) =>
+  (streamed: boolean): Effect.Effect<void> =>
+    Effect.suspend(() => {
+      const { options } = context;
+      const outcome = context.readOutcome();
+      const timing = timingOf(context, outcome, streamed);
+      const shouldFlush = shouldFlushTailSample({
+        hasError: outcome.hasError,
+        statusCode: outcome.statusCode,
+        durationMs: timing.durationMs,
+        ...optionalFieldOf("slowThresholdMs", Option.fromUndefinedOr(options.slowThresholdMs)),
+        verifyMarker: options.verifyMarker,
+        sampleRoll: (options.sampleRoll ?? Math.random)(),
+        ...optionalFieldOf("tailSampleRate", Option.fromUndefinedOr(options.tailSampleRate)),
+      });
+      if (!shouldFlush) {
+        return Effect.void;
+      }
+      return emitWideEvent(buildWideEvent(context, outcome, timing), options.onFlush);
+    });
+
+/** @hime5 workers-otel.tail-sampling.deferred-flush */
+interface DeferredFlush {
+  readonly flush: Effect.Effect<void>;
+  readonly defer: () => void;
+  readonly unlessDeferred: Effect.Effect<void>;
+}
+
+const deferredFlush = (flushOf: (streamed: boolean) => Effect.Effect<void>): DeferredFlush => {
+  let deferred = false;
+  return {
+    flush: flushOf(true),
+    defer: (): void => {
+      deferred = true;
+    },
+    unlessDeferred: Effect.suspend(() => {
+      if (deferred) {
+        return Effect.void;
+      }
+      return flushOf(false);
+    }),
+  };
+};
+
+const flushAtStreamEnd =
+  (pending: DeferredFlush) =>
+  <Success>(value: Success): Success => {
+    if (!HttpServerResponse.isHttpServerResponse(value)) {
+      return value;
+    }
+    const { body } = value;
+    if (!(body instanceof HttpBody.Stream)) {
+      return value;
+    }
+    pending.defer();
+    const flushed = body.stream.pipe(Stream.ensuring(pending.flush));
+    return Object.assign(value, {
+      body: HttpBody.stream(flushed, body.contentType, body.contentLength),
+    });
+  };
 
 export const withTailSampling =
   (options: TailSamplingOptions) =>
@@ -282,17 +234,21 @@ export const withTailSampling =
       const buffer = createTailSampleBuffer();
       const startedAt = now();
       const tracker = createOutcomeTracker(
-        options.statusCode,
-        initialTraceIdOf(options.traceId, parentSpan),
+        buffer,
+        { status: options.statusCode, traceId: initialTraceIdOf(options.traceId, parentSpan) },
+        now,
       );
       const tracer = tailSamplingTracer(parentTracer, buffer, tracker.recordSpanTraceId);
-      const loggers = new Set<Logger.Logger<unknown, unknown>>([bufferLogger(buffer)]);
-      const flush = buildFlushEffect({ options, buffer, startedAt, readOutcome: tracker.read });
+      const loggers = new Set<Logger.Logger<unknown, unknown>>([tracker.logger]);
+      const pending = deferredFlush(
+        buildFlushEffect({ options, buffer, startedAt, readOutcome: tracker.read }),
+      );
       return yield* effect.pipe(
         Effect.onExit(tracker.onExit),
         Effect.provideService(Tracer.Tracer, tracer),
         Effect.provideService(CurrentTailSampleBuffer, Option.some(buffer)),
         Effect.provideService(References.CurrentLoggers, loggers),
-        Effect.ensuring(flush),
+        Effect.map(flushAtStreamEnd(pending)),
+        Effect.ensuring(pending.unlessDeferred),
       );
     });

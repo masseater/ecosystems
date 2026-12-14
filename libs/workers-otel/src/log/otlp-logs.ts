@@ -1,5 +1,4 @@
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
-import type { LogLevel } from "effect";
 
 import {
   AnyValue,
@@ -12,12 +11,6 @@ import {
   serviceOf,
   valueOf,
 } from "#/otlp.ts";
-
-/** @hime5 workers-otel.otlp-logs.error-severity */
-const ERROR_SEVERITY = 17;
-
-/** @hime5 workers-otel.otlp-logs.warn-severity */
-const WARN_SEVERITY = 13;
 
 /** @hime5 workers-otel.otlp-logs.log-record */
 const LogRecord = Schema.Struct({
@@ -54,23 +47,6 @@ type ReceivedLog = Readonly<{
   record: typeof LogRecord.Type;
 }>;
 
-const levelOf = (severity: number): LogLevel.Severity => {
-  if (severity >= ERROR_SEVERITY) {
-    return "Error";
-  }
-  if (severity >= WARN_SEVERITY) {
-    return "Warn";
-  }
-  return "Info";
-};
-
-const levelOfRecord = ({ severityNumber }: typeof LogRecord.Type): LogLevel.Severity =>
-  pipe(
-    Option.fromUndefinedOr(severityNumber),
-    Option.map(levelOf),
-    Option.getOrElse((): LogLevel.Severity => "Info"),
-  );
-
 const logsOf = (resourceLogs: typeof ResourceLogs.Type): readonly ReceivedLog[] =>
   pipe(
     resourceLogs.scopeLogs,
@@ -90,7 +66,7 @@ const bodyText = (body: typeof AnyValue.Type | undefined): unknown =>
   pipe(Option.fromUndefinedOr(body), Option.map(valueOf), Option.getOrUndefined);
 
 const logRecord = ({ service, scope, record }: ReceivedLog): Effect.Effect<void> =>
-  Effect.logWithLevel(levelOfRecord(record))("otlp.log").pipe(
+  Effect.logInfo("otlp.log").pipe(
     Effect.annotateLogs({
       service,
       scope,
