@@ -46,10 +46,7 @@ export const withSqliteStore =
       Effect.scoped,
     );
 
-/**
- * @hime5 node-repo.sqlite-store.store-use
- * @stability experimental
- */
+/** @stability experimental */
 export type StoreUse<Value, Failure, Requirements = never> = (
   store: KeyValueStore.KeyValueStore,
 ) => Effect.Effect<Value, Failure, Requirements>;
