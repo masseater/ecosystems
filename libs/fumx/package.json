@@ -32,9 +32,9 @@
     "LICENSE",
     "dist",
     "skills/lint-songs",
-    "skills/read-fumx",
-    "skills/use-fumx-tools",
-    "skills/use-lint-presets"
+    "skills/read-songs",
+    "skills/write-lint-rules",
+    "skills/write-songs"
   ],
   "type": "module",
   "sideEffects": [

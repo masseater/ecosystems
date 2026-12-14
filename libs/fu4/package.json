@@ -28,8 +28,8 @@
     "LICENSE",
     "dist",
     "logo.svg",
-    "skills/apply-fu4-presets",
-    "skills/lint-workflows"
+    "skills/lint-github-workflows",
+    "skills/write-workflow-rules"
   ],
   "type": "module",
   "sideEffects": false,

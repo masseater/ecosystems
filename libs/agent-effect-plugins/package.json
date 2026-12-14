@@ -27,7 +27,7 @@
   "files": [
     "LICENSE",
     "dist",
-    "skills/write-plugin-hooks"
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,

@@ -1,76 +1,154 @@
 ---
 name: run-effect-main
-description: >
-  Use when an Effect program must run as a Node.js entry point with the Node services, an HTTP
-  client and OTLP tracing provided: runMain, runMainWith, and whileParentAlive for a child
-  process that must stop when its parent exits.
+description: Use when an Effect program must run as a Node.js command-line entry point or script, such as a CLI, a codegen script or a repository tool, and needs the Node services (files, paths, child processes, stdio), an HTTP client, OTLP tracing, a one-line error report and the right exit code, or when a child process must stop by itself once the process that started it exits. Covers runMain, runMainWith and whileParentAlive from @r_masseater/node-repo/node-main. For Claude Code hook scripts, run them with runHook from @r_masseater/node-repo/plugin-kit instead.
 ---
 
 # run-effect-main
 
-`runMain` is the one call that starts an Effect program in Node.js. It provides the Node services and a fetch based HTTP client, sends traces, logs and metrics over OTLP, and ends the process when the program ends.
+`runMain(serviceName)(program)` from `@r_masseater/node-repo/node-main` is the last line of an entry file. It provides the Node services and an HTTP client, exports traces over OTLP when the environment asks for it, prints a failure as one line and sets the exit code. Call it once, in the file Node runs; never in a module that other code imports.
 
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect
+vp add @r_masseater/node-repo effect @effect/platform-node
 ```
 
-## Start a program
+`@effect/platform-node` is an optional peer dependency of the package, and `node-main` needs it. Node.js 26 or later runs the `.ts` entry directly.
 
 ```ts
 import { runMain } from "@r_masseater/node-repo/node-main";
-import { Console, Effect } from "effect";
+import { Console, Effect, FileSystem, Schema } from "effect";
 
-runMain("my-tool")(Console.log("hello").pipe(Effect.withSpan("greet")));
+class NotesUnreadable extends Schema.TaggedError<NotesUnreadable>()("NotesUnreadable", {
+  message: Schema.String,
+}) {}
+
+const file = globalThis.process.argv[2] ?? "";
+
+const program = Effect.gen(function* countLines() {
+  const fs = yield* FileSystem.FileSystem;
+  const text = yield* fs
+    .readFileString(file)
+    .pipe(Effect.mapError(() => NotesUnreadable.make({ message: `cannot read ${file}` })));
+  yield* Console.log(String(text.split("\n").filter((line) => line.length > 0).length));
+});
+
+runMain("notes")(program);
 ```
 
-The argument is the service name that tracing reports. Use the name of the tool, not the name of a file.
+`node notes.ts missing.txt` prints `notes: cannot read missing.txt` to stderr and exits with 1. A successful run exits with 0.
 
-## Provide services of your own
+## Core Patterns
+
+### Rely on the services runMain provides
+
+The program may require `FileSystem`, `Path`, `ChildProcessSpawner`, `Stdio` and the other services of `@effect/platform-node/NodeServices`, plus `HttpClient.HttpClient` (backed by `fetch`). Nothing else is provided: any other requirement is a type error at the `runMain` call.
+
+### Provide your own services with runMainWith
 
 ```ts
 import { runMainWith } from "@r_masseater/node-repo/node-main";
-import { Effect, Layer } from "effect";
+import { Console, Context, Effect, Layer } from "effect";
 
-runMainWith({ serviceName: "my-tool", services: Layer.empty })(Effect.void);
+class Greeting extends Context.Service<Greeting, { readonly text: string }>()("Greeting") {}
+
+const program = Effect.gen(function* greet() {
+  const { text } = yield* Greeting;
+  yield* Console.log(text);
+});
+
+runMainWith({
+  serviceName: "greeter",
+  services: Layer.succeed(Greeting, Greeting.of({ text: "hello" })),
+})(program);
 ```
 
-`services` is built once and merged with the Node services, so the program can use everything it provides.
+The `services` layer may itself require the Node services and the HTTP client; `runMainWith` provides them to it.
 
-A failure prints one line, `<service name>: <message>`, and exits with code 1. Give a usage error or an unreadable input a message that tells the user what to do, because the line is all they see. An error without a `message` field prints only its name and its text fields, which reads worse than a sentence. An error that already printed its own report sets `[Runtime.errorReported]` to `false`, so nothing more is printed for it.
+### Shape what the failure report prints
 
-## Stop a child with its parent
+The report is built from the failure, with no stack trace:
+
+| Failure                                             | stderr                                                                |
+| --------------------------------------------------- | --------------------------------------------------------------------- |
+| An error with a non-empty `message` field           | `<serviceName>: <message>`                                            |
+| An error without a message                          | `<serviceName>: <Tag> (field: value, ...)`, listing its string fields |
+| A defect such as a thrown `TypeError`               | `<serviceName>: TypeError: <message>`                                 |
+| Interruption only, for example Ctrl-C               | nothing                                                               |
+| An error whose `[Runtime.errorReported]` is `false` | nothing                                                               |
+
+Give errors a `message` written for the person running the command. The exit code is 1 unless the error sets `[Runtime.errorExitCode]`:
 
 ```ts
-import { whileParentAlive } from "@r_masseater/node-repo/node-main";
-import { Effect, Option } from "effect";
+import { Runtime, Schema } from "effect";
 
-const watched = Effect.never.pipe(whileParentAlive(Option.some("12345")));
+export class UsageError extends Schema.TaggedError<UsageError>()("UsageError", {
+  message: Schema.String,
+}) {
+  public override readonly [Runtime.errorExitCode] = 2;
+}
 ```
 
-`whileParentAlive` checks the parent pid every two seconds. With `Option.none()` the program is never interrupted.
+### Turn on tracing from the environment
 
-## Common mistakes
+`serviceName` is the OTLP resource name. Spans from `Effect.fn`, `Effect.withSpan` and the HTTP client are exported only when both of these are set:
 
-### Calling `NodeRuntime.runMain` directly
+```sh
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 OTEL_TRACES_EXPORTER=otlp node notes.ts notes.txt
+```
 
-Wrong:
+An endpoint alone exports nothing, and without these variables the program runs with no exporter.
+
+### Stop a child process when its parent exits
+
+A process that another process starts, such as a resident server, wraps its program in `whileParentAlive` with the parent's pid, passed in by the parent:
+
+```ts
+import { runMain, whileParentAlive } from "@r_masseater/node-repo/node-main";
+import { Effect, Option } from "effect";
+
+const serve = Effect.never;
+
+runMain("worker")(
+  serve.pipe(whileParentAlive(Option.fromNullishOr(globalThis.process.env["PARENT_PID"]))),
+);
+```
+
+It checks the pid every 2 seconds and ends the program when that process is gone. With `Option.none()` the program runs to its own end. The wrapped program's result is discarded.
+
+## Common Mistakes
+
+### HIGH: Running the program with NodeRuntime or Effect.runPromise
 
 ```ts
 import { runMain } from "@effect/platform-node/NodeRuntime";
+import { layer } from "@effect/platform-node/NodeServices";
+import { Effect } from "effect";
 
-runMain(program);
+const program = Effect.fail(new Error("cannot read notes.txt"));
+
+runMain(program.pipe(Effect.provide(layer)));
 ```
 
-Correct:
+This prints a log line with a stack trace instead of `notes: cannot read notes.txt`, provides no HTTP client, exports no traces and skips the usage flush that `runMain` runs. `Effect.runPromise` additionally leaves the Node services out and turns a failure into an unhandled rejection. Use `runMain` or `runMainWith` from `@r_masseater/node-repo/node-main`.
 
-```ts
-import { runMain } from "@r_masseater/node-repo/node-main";
+### MEDIUM: Calling process.exit inside the program
 
-runMain("my-tool")(program);
-```
+`process.exit` ends the process before scopes close, traces flush and usage counts are written. Fail with an error that carries the exit code instead, as `UsageError` above does.
 
-The direct call has no tracing and none of the services the program expects.
+### MEDIUM: Printing the error yourself as well
 
-This skill describes [`src`](../../src), [`src/run-main`](../../src/run-main/index.ts), [`src/watch-parent`](../../src/watch-parent/index.ts) and [`README.md`](../../README.md).
+An error that the program already printed should set `[Runtime.errorReported] = false`, or `runMain` prints it a second time.
+
+## Completion
+
+- Run the entry with a failing input: stderr holds exactly one line that starts with the service name and a colon, and the exit code is the one you expect.
+- Run it with a good input: exit code 0 and only the program's own output.
+- If a requirement is reported at the `runMain` call, provide that service with `runMainWith`.
+
+## 出典
+
+- [runMain and runMainWith](../../src/run-main/run-main.ts)
+- [the failure report](../../src/run-main/report.ts) and [its tests](../../src/run-main/report.test.ts)
+- [whileParentAlive](../../src/watch-parent/parent-process.ts)
+- [the task check](../../tests/skills/run-effect-main/task.md)

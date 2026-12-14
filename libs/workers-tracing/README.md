@@ -9,7 +9,9 @@ vp add -D @r_masseater/workers-tracing @r_masseater/workers-otel effect
 workers-traces --request https://app.example.com/ --expect "GET /" --expect invite.load --wait 60
 ```
 
-When `--request` is used, `workers-traces` attaches both a query marker and the `x-trace-verify` header so Workers running In-Isolate Tail Sampling with `head_sampling_rate < 1` force-flush their verification trace. The library that records the spans, `@r_masseater/workers-otel/workers-tracing`, is described in its `trace-workers` skill.
+When `--request` is used, `workers-traces` attaches both a query marker and the `x-trace-verify` header so Workers running In-Isolate Tail Sampling with `head_sampling_rate < 1` force-flush their verification trace. The library that records the spans is `@r_masseater/workers-otel/workers-tracing`.
+
+The package ships the agent skill `check-spans-after-deploy`, which sets up this check in CI.
 
 ## License
 

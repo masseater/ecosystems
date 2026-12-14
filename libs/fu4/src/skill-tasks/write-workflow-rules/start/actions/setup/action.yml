@@ -1,0 +1,7 @@
+name: setup
+description: Installs the toolchain
+runs:
+  using: composite
+  steps:
+    - run: echo setup
+      shell: bash

@@ -1,0 +1,35 @@
+import type { Range } from "@r_masseater/desktop-shell/media-notes";
+import type { Opened } from "@r_masseater/desktop-shell/media-notes/protocol";
+
+/**
+ * @hime5 desktop-shell.test.save-selected-range.opened
+ * @internal
+ */
+export const OPENED: Opened = {
+  media: { source: { site: "youtube", id: "dQw4w9WgXcQ" }, title: "Song", artist: "Singer" },
+  location: "https://youtu.be/dQw4w9WgXcQ",
+};
+
+/**
+ * @hime5 desktop-shell.test.save-selected-range.selected
+ * @internal
+ */
+export const SELECTED: Range = { from: 12, to: 18.5 };
+
+/**
+ * @hime5 desktop-shell.test.save-selected-range.half-set
+ * @internal
+ */
+export const HALF = 30;
+
+/**
+ * @hime5 desktop-shell.test.save-selected-range.saved
+ * @internal
+ */
+export const SAVED = { id: "0193b6a2-0000-7000-8000-000000000000", at: 1 };
+
+/**
+ * @hime5 desktop-shell.test.save-selected-range.refusal-message
+ * @internal
+ */
+export const REFUSAL = "disk full";

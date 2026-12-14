@@ -27,7 +27,8 @@
     "LICENSE",
     "dist",
     "fixtures",
-    "skills/check-skill-dialect"
+    "skills/write-agent-skills",
+    "skills/write-agents-md"
   ],
   "type": "module",
   "sideEffects": false,

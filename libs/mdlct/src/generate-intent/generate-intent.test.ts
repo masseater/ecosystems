@@ -55,10 +55,10 @@ const requiresOfReal = Effect.fn("requiresOfReal")(function* requiresOfReal() {
   yield* fs.copy(path.join(MSCH, "skills"), path.join(root, "skills"));
   yield* generateIntent(root);
   const text = yield* fs.readFileString(
-    path.join(root, "skills", "msch-workspace-settings", "SKILL.md"),
+    path.join(root, "skills", "configure-msch-workspace", "SKILL.md"),
   );
 
-  expect(text).toContain("requires:\n  - msch-repository-config\n");
+  expect(text).toContain("requires:\n  - set-up-msch-repository\n");
 }, Effect.scoped);
 
 layer(nodeServices)("generateIntent", (it) => {

@@ -1,0 +1,20 @@
+import { piano, organ } from "../lib/sounds.fumx"
+song "call and response"
+
+track call     instrument piano role melody
+track response instrument piano role melody
+track keys     instrument organ role harmony
+track pedal    instrument organ
+
+bar meter 4/4 tempo 96bpm {
+  call:     G4 1/4, A4 1/4, B4 1/2
+  response: rest 1/2, D5 1/4, rest 1/4
+  keys:     [G5 B5 D6] 1/1
+  pedal:    G1 1/1
+}
+bar {
+  call:     rest 1/2, E4 1/2
+  response: C5 1/4, B4 1/4, rest 1/2
+  keys:     [C5 E5 G5] 1/1
+  pedal:    C2 1/1
+}

@@ -1,7 +1,8 @@
 #import "/.tako/tako.typ": *
 #show: figure
+
 #bars(
   unit: "$",
-  rows: ((label: [今], value: 13), (label: [索引を減らす], value: 9), (label: [R2 に移す], value: 1)),
-  limit: (value: 0.1, label: [上限 \$0.1]),
+  rows: ((label: [now], value: 13), (label: [fewer indexes], value: 9), (label: [move to R2], value: 1)),
+  limit: (value: 5, label: [budget \$5]),
 )

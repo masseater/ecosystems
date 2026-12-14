@@ -1,0 +1,8 @@
+name: sync
+on: push
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: some-org/sync-action@main
+      - run: echo "${{ github.event.head_commit.message }}"
