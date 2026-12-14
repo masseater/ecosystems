@@ -26,7 +26,8 @@
   "files": [
     "LICENSE",
     "dist",
-    "skills/detect-prompt-injection"
+    "skills/add-injection-input-format",
+    "skills/screen-prompt-injection"
   ],
   "type": "module",
   "sideEffects": false,

@@ -40,9 +40,6 @@ const built = await repositoryConfig({
       },
     ],
   },
-  textlint: {
-    properNouns: ["個人情報保護法"],
-  },
   run: {
     remoteCache: "https://task-cache.masseater.dev/projects",
   },

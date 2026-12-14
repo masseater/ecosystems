@@ -3,6 +3,6 @@
   "include": ["src", "vite.config.ts"],
   "compilerOptions": {
     "lib": ["ESNext", "DOM"],
-    "types": ["node", "@r_masseater/msch/vite"]
+    "types": ["node", "@r_masseater/msch/vite", "vite-plus/client"]
   }
 }

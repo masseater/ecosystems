@@ -83,7 +83,7 @@ Both look for each `plugin.ts` next to a `package.json` under the directories. `
 
 ## Agent skills
 
-The package ships the agent skill `write-plugin-hooks` in `skills/`. Add `permissions: { "@r_masseater/agent-effect-plugins": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links it into the skill directories of your agents.
+The package ships two agent skills in `skills/`: `write-plugin-hooks` for the code of a hook, and `generate-plugin-files` for `plugin.ts` and the files generated from it. Add `permissions: { "@r_masseater/agent-effect-plugins": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
 
 ## Published on
 

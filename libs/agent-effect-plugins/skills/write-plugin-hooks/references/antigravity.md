@@ -1,0 +1,44 @@
+# The Antigravity translation
+
+`runHook` treats an input that has `hookEventName` and no `hook_event_name` as Antigravity's. It turns that input into the Claude Code input of the matching event, runs the hook, and turns the answer into Antigravity's. The hook code never branches on the agent.
+
+## Events
+
+| Antigravity     | Hook receives      | What the answer becomes                                                                                                                                                         |
+| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SessionStart`  | `SessionStart`     | `additionalContext` is injected as a system message. `source` is always `"startup"`.                                                                                            |
+| `PreInvocation` | `UserPromptSubmit` | Runs once per prompt, not on every invocation of the turn. `additionalContext` is injected; `blockHook`, `decision: "block"` or `continue: false` end the turn with the reason. |
+| `PreToolUse`    | `PreToolUse`       | `allow`, `deny` and `ask` become the decision; `defer` and an empty answer become `allow`; `decision: "block"` and `blockHook` become `deny`.                                   |
+| `PostToolUse`   | `PostToolUse`      | Nothing: the answer is dropped. `tool_response` holds only `error` when the call failed.                                                                                        |
+| `Stop`          | `Stop`             | `blockHook` or `decision: "block"` continues the turn with the reason, unless `stop_hook_active` is already true.                                                               |
+
+Every other event, and the function hooks listed in `modules`, exists only in Claude Code. When Antigravity sends an event the hook does not take, the hook answers neutrally: `allow` for `PreToolUse`, nothing otherwise.
+
+`UserPromptSubmit` remembers the last prompt per conversation and hook file under the cache directory (`$XDG_CACHE_HOME`, or `~/.cache`), in `agent-effect-plugins/pre-invocation/`.
+
+## Tools
+
+| Claude Code name                    | Antigravity tool                       | Name the hook receives  |
+| ----------------------------------- | -------------------------------------- | ----------------------- |
+| `Bash`                              | `run_command`                          | `Bash`                  |
+| `Read`, `Glob`, `Grep`              | `read_file`                            | `Read`                  |
+| `Write`                             | `write_file`                           | `Write`                 |
+| `Edit`, `MultiEdit`, `NotebookEdit` | `edit_file`                            | `Edit`                  |
+| `WebSearch`, `WebFetch`             | `search_web`                           | `WebSearch`             |
+| `AskUserQuestion`                   | `ask_question`                         | `AskUserQuestion`       |
+| `Skill`                             | `lookup_skill`, `lookup_skills`        | `Skill`                 |
+| `mcp__<server>__<tool>`             | `call_mcp_tool`, `mcp_<server>_<tool>` | `mcp__<server>__<tool>` |
+
+So list the name in the last column when a hook must run in Antigravity: a hook on `Glob` or `Grep` alone, on `MultiEdit`, or on `WebFetch` never sees Antigravity's calls, and Antigravity's `PreToolUse` then gets `allow`. A tool without an Antigravity counterpart is left out of Antigravity's `hooks.json`.
+
+`tool_input` carries only the fields Antigravity sends:
+
+- `Bash`: `command` (from `CommandLine`).
+- `Read`: `file_path` (from `Path`) and `offset` (from `StartLine`).
+- `Write`: `file_path` and `content` (from `Content`).
+- `Edit`: `file_path`, `old_string` (from `Target`) and `new_string` (from `Replacement`); never `replace_all`.
+- An MCP tool: the call's `Arguments`.
+
+Read optional Claude Code fields, such as `description` of `Bash`, as possibly absent.
+
+A raw `matcher` is translated by testing it against the Claude Code names above; a matcher that contains `mcp` also matches every MCP tool. Prefer `tools` so the translation is exact.

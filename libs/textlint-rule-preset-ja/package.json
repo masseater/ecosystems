@@ -22,7 +22,7 @@
   "files": [
     "LICENSE",
     "dist",
-    "skills/check-japanese-writing"
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
