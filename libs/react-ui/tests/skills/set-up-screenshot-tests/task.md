@@ -3,7 +3,7 @@
 A Vite+ workspace that draws React components should get Vitest browser tests that compare screenshots, at a viewport of 800 by 600, for the files `src/**/*.screen.test.tsx`, and the screenshots must not change between machines because of fonts.
 Write the workspace's `vite.config.ts` with `@r_masseater/react-ui`.
 
-## Starting files and grading
+## Check
 
 There are no starting files besides the installed packages.
 

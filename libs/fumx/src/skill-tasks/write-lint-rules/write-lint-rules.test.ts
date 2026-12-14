@@ -16,7 +16,7 @@ import {
 import { AS_ERRORS, EXPECTED, NOTE_LINE, RAISED } from "./write-lint-rules.test.fixture.ts";
 
 /** @hime5 fumx.test.skill-tasks.write-lint-rules.here */
-const HERE = new URL(".", import.meta.url).pathname;
+const HERE = new URL("../../../tests/skills/write-lint-rules/", import.meta.url).pathname;
 
 /** @hime5 fumx.test.skill-tasks.write-lint-rules.output */
 const OUTPUT = Config.option(Config.String("FUMX_TASK_OUTPUT"));
@@ -135,7 +135,7 @@ const songIn = Effect.fn("songIn")(function* songIn(directory: string) {
   return yield* fileSystem.readFileString(`${directory}/song.fumx`);
 });
 
-layer(NodeFileSystem.layer)("write-lint-rules task", (it) => {
+layer(NodeFileSystem.layer)("skill task: write-lint-rules", (it) => {
   it.effect("accepts a rule over soundings registered as a warning", () =>
     Effect.gen(function* correct() {
       const text = yield* songIn(`${HERE}start`);

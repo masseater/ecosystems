@@ -1,6 +1,6 @@
 import { it } from "@effect/vitest";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-import { expect } from "vite-plus/test";
+import { describe, expect } from "vite-plus/test";
 
 import { failWith } from "#/errors.ts";
 import type { RenderError } from "#/errors.ts";
@@ -43,7 +43,7 @@ const PROBLEM = {
 type Problem = (typeof PROBLEM)[keyof typeof PROBLEM];
 
 const admission = (name: string): string =>
-  new URL(`fixtures/admission/${name}.typ`, import.meta.url).pathname;
+  new URL(`../tests/skills/draw-infographic/${name}.typ`, import.meta.url).pathname;
 
 const svgOf = (file: string, theme: Theme): Effect.Effect<string, RenderError> =>
   Effect.tryPromise({
@@ -97,34 +97,36 @@ const grade = (name: string): Effect.Effect<readonly Problem[]> =>
     }),
   );
 
-it.effect("the admission figure written as the skill says meets the task", () =>
-  Effect.gen(function* correctAdmission() {
-    const problems = yield* grade("correct");
+describe("skill task: draw-infographic", () => {
+  it.effect("the admission figure written as the skill says meets the task", () =>
+    Effect.gen(function* correctAdmission() {
+      const problems = yield* grade("correct");
 
-    expect(problems).toStrictEqual([]);
-  }),
-);
+      expect(problems).toStrictEqual([]);
+    }),
+  );
 
-it.effect("a one-node branch without its trailing comma does not render", () =>
-  Effect.gen(function* missingComma() {
-    const problems = yield* grade("missing-comma");
+  it.effect("a one-node branch without its trailing comma does not render", () =>
+    Effect.gen(function* missingComma() {
+      const problems = yield* grade("missing-comma");
 
-    expect(problems).toStrictEqual([PROBLEM.render]);
-  }),
-);
+      expect(problems).toStrictEqual([PROBLEM.render]);
+    }),
+  );
 
-it.effect("a dollar sign that is not escaped does not render", () =>
-  Effect.gen(function* unescapedDollar() {
-    const problems = yield* grade("unescaped-dollar");
+  it.effect("a dollar sign that is not escaped does not render", () =>
+    Effect.gen(function* unescapedDollar() {
+      const problems = yield* grade("unescaped-dollar");
 
-    expect(problems).toStrictEqual([PROBLEM.render]);
-  }),
-);
+      expect(problems).toStrictEqual([PROBLEM.render]);
+    }),
+  );
 
-it.effect("a figure without the figure show rule keeps an A4 page with no dark background", () =>
-  Effect.gen(function* noShow() {
-    const problems = yield* grade("no-show");
+  it.effect("a figure without the figure show rule keeps an A4 page with no dark background", () =>
+    Effect.gen(function* noShow() {
+      const problems = yield* grade("no-show");
 
-    expect(problems).toStrictEqual([PROBLEM.page, PROBLEM.background]);
-  }),
-);
+      expect(problems).toStrictEqual([PROBLEM.page, PROBLEM.background]);
+    }),
+  );
+});

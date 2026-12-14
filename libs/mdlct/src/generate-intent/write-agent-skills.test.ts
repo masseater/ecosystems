@@ -150,7 +150,7 @@ const gradeAgents = Effect.fn("gradeAgents")(function* gradeAgents(solution: Fil
   return [...errorsIn(isAgents)(diagnostics), ...expectations];
 });
 
-layer(nodeServices)("the write-agent-skills task check", (it) => {
+layer(nodeServices)("skill task: write-agent-skills", (it) => {
   it.effect("the correct skill passes the dialect and packs its relations", () =>
     Effect.gen(function* correct() {
       const problems = yield* gradeSkill(SKILL_CORRECT);
@@ -187,7 +187,7 @@ layer(nodeServices)("the write-agent-skills task check", (it) => {
   );
 });
 
-layer(nodeServices)("the write-agents-md task check", (it) => {
+layer(nodeServices)("skill task: write-agents-md", (it) => {
   it.effect("the correct root and workspace files pass", () =>
     Effect.gen(function* correct() {
       const problems = yield* gradeAgents(AGENTS_CORRECT);

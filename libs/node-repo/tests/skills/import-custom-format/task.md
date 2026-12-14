@@ -10,7 +10,7 @@ Write `kv.ts` for a `.kv` format (one `key=value` per line). Export `kvMapped(co
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `import-custom-format: .kv files as modules`.
+[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: import-custom-format`.
 
 - Expected: The plugin's code evaluates to `{ 'say"hi': "hello", plain: "two" }`, `sample.d.kv.ts` declares both keys as valid string literals, and a line without `=` becomes a diagnostic at offset 5 with length 6.
 - The mistake the skill warns about: A solution that writes `"` + verbatim span + `"` for keys produces `"say"hi"`, which does not parse as a string literal, and the check fails.

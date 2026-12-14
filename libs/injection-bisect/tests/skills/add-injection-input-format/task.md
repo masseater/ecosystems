@@ -5,4 +5,6 @@ A team exports chat logs as `.chatlog` files, one message per line, written as `
 - The region found must be exactly the injected message.
 - Removing it must keep the timestamp and the speaker label of that line, and every other message.
 
+## Check
+
 The check is the `add-injection-input-format` cases of [skill-tasks.test.ts](../../../src/skill-tasks.test.ts), run with `vp test run src/skill-tasks.test.ts` in the package directory. The correct and wrong solutions it grades sit in the same file, and the inputs in [skill-tasks.test.fixture.ts](../../../src/skill-tasks.test.fixture.ts).

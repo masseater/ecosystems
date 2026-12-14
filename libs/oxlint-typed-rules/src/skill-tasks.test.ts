@@ -326,7 +326,7 @@ const gradeCandidate = (
     Effect.flatMap(Option.match({ onNone: () => Effect.void, onSome: grade })),
   );
 
-layer(nodeServicesLayer)("add-ported-rules", (it) => {
+layer(nodeServicesLayer)("skill task: add-ported-rules", (it) => {
   it.effect(
     "states the task",
     () =>
@@ -349,7 +349,7 @@ layer(nodeServicesLayer)("add-ported-rules", (it) => {
   );
 });
 
-layer(nodeServicesLayer)("add-ported-rules rejects", (it) => {
+layer(nodeServicesLayer)("skill task: add-ported-rules, rejected solutions", (it) => {
   it.effect(
     "rejects the drizzle config without drizzleObjectName",
     () =>
@@ -377,7 +377,7 @@ layer(nodeServicesLayer)("add-ported-rules rejects", (it) => {
   );
 });
 
-layer(nodeServicesLayer)("write-typed-rule", (it) => {
+layer(nodeServicesLayer)("skill task: write-typed-rule", (it) => {
   it.effect(
     "states the task",
     () =>
@@ -400,7 +400,7 @@ layer(nodeServicesLayer)("write-typed-rule", (it) => {
   );
 });
 
-layer(nodeServicesLayer)("write-typed-rule rejects", (it) => {
+layer(nodeServicesLayer)("skill task: write-typed-rule, rejected solutions", (it) => {
   it.effect(
     "rejects a rule without withTypeInformation",
     () =>

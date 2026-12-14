@@ -457,7 +457,7 @@ rules["no-foo"].create({});`,
   return pipe(texts, Arr.filter(Predicate.isNotUndefined), Arr.flatMap(talliesIn));
 });
 
-layer(nodeServices)("run-effect-main: a CLI reports a failure in one line", (it) => {
+layer(nodeServices)("skill task: run-effect-main", (it) => {
   it.effect("runMain prints the tool name and the message and exits with 1", () =>
     Effect.gen(function* correct() {
       const { read, missing } = yield* notesCli(NOTES_ENTRY_RUN_MAIN);
@@ -480,7 +480,7 @@ layer(nodeServices)("run-effect-main: a CLI reports a failure in one line", (it)
   );
 });
 
-layer(nodeServices)("write-hook-scripts: a PreToolUse hook blocks a command", (it) => {
+layer(nodeServices)("skill task: write-hook-scripts", (it) => {
   it.effect("runHook exits with 2 and gives Claude Code the reason on stderr", () =>
     Effect.gen(function* correct() {
       const { blocked, allowed } = yield* guardHook(GUARD_ENTRY_RUN_HOOK);
@@ -504,7 +504,7 @@ layer(nodeServices)("write-hook-scripts: a PreToolUse hook blocks a command", (i
   );
 });
 
-describe("embed-text-locally: the closest note to a question", () => {
+describe("skill task: embed-text-locally", () => {
   layer(nodeServices, { excludeTestServices: true })("search", (it) => {
     it.effect("prefixes the query and the notes and stays within the batch limit", () =>
       Effect.gen(function* correct() {
@@ -540,7 +540,7 @@ describe("embed-text-locally: the closest note to a question", () => {
   });
 });
 
-layer(nodeServices)("write-actions-steps: a step reads a pull request", (it) => {
+layer(nodeServices)("skill task: write-actions-steps", (it) => {
   it.effect("a path below the repository reaches the API and the outputs are written", () =>
     Effect.gen(function* correct() {
       const { result, outputs } = yield* pullRequestStep(STEP_REPOSITORY_PATH);
@@ -568,7 +568,7 @@ layer(nodeServices)("write-actions-steps: a step reads a pull request", (it) => 
   );
 });
 
-layer(nodeServices)("run-commands: a non-zero exit is an answer", (it) => {
+layer(nodeServices)("skill task: run-commands", (it) => {
   it.effect("finished reports the exit code and the output without failing", () =>
     Effect.gen(function* correct() {
       const result = yield* lintFindings(FINDINGS_FINISHED);
@@ -589,7 +589,7 @@ layer(nodeServices)("run-commands: a non-zero exit is an answer", (it) => {
   );
 });
 
-layer(nodeServices)("edit-package-manifests: add a script", (it) => {
+layer(nodeServices)("skill task: edit-package-manifests", (it) => {
   it.effect("updatePackageJson with the merged scripts keeps the rest of the file", () =>
     Effect.gen(function* correct() {
       const manifest = yield* addScript(ADD_SCRIPT_MERGED);
@@ -620,7 +620,7 @@ layer(nodeServices)("edit-package-manifests: add a script", (it) => {
   );
 });
 
-layer(nodeServices)("generate-rust-types: a message type shared with Rust", (it) => {
+layer(nodeServices)("skill task: generate-rust-types", (it) => {
   it.effect("identified schemas are written and then pass the check", () =>
     Effect.gen(function* correct() {
       const { result, rust } = yield* syncProtocol(PROTOCOL_IDENTIFIED);
@@ -644,7 +644,7 @@ layer(nodeServices)("generate-rust-types: a message type shared with Rust", (it)
   );
 });
 
-layer(nodeServices)("import-custom-format: .kv files as modules", (it) => {
+layer(nodeServices)("skill task: import-custom-format", (it) => {
   it.effect("names become valid string literals mapped to their source", () =>
     Effect.gen(function* correct() {
       const { result, written } = yield* kvFiles(KV_NAME_LITERAL);
@@ -671,7 +671,7 @@ layer(nodeServices)("import-custom-format: .kv files as modules", (it) => {
   );
 });
 
-layer(nodeServices)("count-export-usage: a rule plugin counts its rules", (it) => {
+layer(nodeServices)("skill task: count-export-usage", (it) => {
   it.effect("the module URL names the library from its package.json", () =>
     Effect.gen(function* correct() {
       const tallies = yield* meteredRules(METERED_RULES_MODULE_URL);

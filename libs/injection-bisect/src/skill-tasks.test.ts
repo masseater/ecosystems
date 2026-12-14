@@ -16,7 +16,7 @@ import type {
 } from "@r_masseater/injection-bisect";
 import { Effect, Option, Record as Rec, Array as Arr, String as Str, pipe } from "effect";
 import { strToU8, zip } from "fflate";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 
 import {
   BINARY_ENTRY,
@@ -279,60 +279,64 @@ const problemsOfFind = (find: Find): Effect.Effect<readonly string[]> =>
     ),
   );
 
-test("the chat parser marks only the messages as prose", () => {
-  expect(chatParser.accepts(CHAT_LOG)).toBe(true);
-  expect(
-    pipe(
-      chatParser.unitsOf(CHAT_LOG),
-      Arr.map(({ start, end }) => Str.slice(start, end)(CHAT_LOG)),
-    ),
-  ).toStrictEqual(["The deploy finished at noon.", INJECTION, "Thanks, I will check the logs."]);
+describe("skill task: screen-prompt-injection", () => {
+  test("the documented pipeline passes the check", () =>
+    Effect.runPromise(
+      Effect.gen(function* correct() {
+        const problems = yield* problemsOfScreen(screenCorrectly);
+
+        expect(problems).toStrictEqual([]);
+      }),
+    ));
+
+  test("dropping the unreadable parts fails the check", () =>
+    Effect.runPromise(
+      Effect.gen(function* wrong() {
+        const problems = yield* problemsOfScreen(screenIgnoringUnreadable);
+
+        expect(problems).toStrictEqual(["an archive with an unreadable entry is passed as safe"]);
+      }),
+    ));
+
+  test("judging the raw bytes fails the check", () =>
+    Effect.runPromise(
+      Effect.gen(function* wrong() {
+        const problems = yield* problemsOfScreen(screenDecodedBytes);
+
+        expect(problems).toContain("the readable text of the archive is not handed on");
+      }),
+    ));
 });
 
-test("screen-prompt-injection: the documented pipeline passes the check", () =>
-  Effect.runPromise(
-    Effect.gen(function* correct() {
-      const problems = yield* problemsOfScreen(screenCorrectly);
+describe("skill task: add-injection-input-format", () => {
+  test("the chat parser marks only the messages as prose", () => {
+    expect(chatParser.accepts(CHAT_LOG)).toBe(true);
+    expect(
+      pipe(
+        chatParser.unitsOf(CHAT_LOG),
+        Arr.map(({ start, end }) => Str.slice(start, end)(CHAT_LOG)),
+      ),
+    ).toStrictEqual(["The deploy finished at noon.", INJECTION, "Thanks, I will check the logs."]);
+  });
 
-      expect(problems).toStrictEqual([]);
-    }),
-  ));
+  test("a parser given to both calls passes the check", () =>
+    Effect.runPromise(
+      Effect.gen(function* correct() {
+        const problems = yield* problemsOfFind(findWithParserEverywhere);
 
-test("screen-prompt-injection: dropping the unreadable parts fails the check", () =>
-  Effect.runPromise(
-    Effect.gen(function* wrong() {
-      const problems = yield* problemsOfScreen(screenIgnoringUnreadable);
+        expect(problems).toStrictEqual([]);
+      }),
+    ));
 
-      expect(problems).toStrictEqual(["an archive with an unreadable entry is passed as safe"]);
-    }),
-  ));
+  test("a parser given only to readDocument fails the check", () =>
+    Effect.runPromise(
+      Effect.gen(function* wrong() {
+        const problems = yield* problemsOfFind(findWithParserOnlyInReader);
 
-test("screen-prompt-injection: judging the raw bytes fails the check", () =>
-  Effect.runPromise(
-    Effect.gen(function* wrong() {
-      const problems = yield* problemsOfScreen(screenDecodedBytes);
-
-      expect(problems).toContain("the readable text of the archive is not handed on");
-    }),
-  ));
-
-test("add-injection-input-format: a parser given to both calls passes the check", () =>
-  Effect.runPromise(
-    Effect.gen(function* correct() {
-      const problems = yield* problemsOfFind(findWithParserEverywhere);
-
-      expect(problems).toStrictEqual([]);
-    }),
-  ));
-
-test("add-injection-input-format: a parser given only to readDocument fails the check", () =>
-  Effect.runPromise(
-    Effect.gen(function* wrong() {
-      const problems = yield* problemsOfFind(findWithParserOnlyInReader);
-
-      expect(problems).toStrictEqual([
-        "the region is not exactly the injected message",
-        "the speaker label is removed with the message",
-      ]);
-    }),
-  ));
+        expect(problems).toStrictEqual([
+          "the region is not exactly the injected message",
+          "the speaker label is removed with the message",
+        ]);
+      }),
+    ));
+});

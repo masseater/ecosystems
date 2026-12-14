@@ -4,7 +4,7 @@ import { Stack } from "alchemy";
 import { Stage } from "alchemy/Stage";
 import { inMemoryState } from "alchemy/State";
 import { Effect, Exit, Layer, Record as Rec } from "effect";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 
 import { appNamed } from "./app-name.ts";
 
@@ -65,22 +65,24 @@ const deploys = (body: StackBody, later: AddedLater): Effect.Effect<boolean> =>
     Effect.map(Exit.isSuccess),
   );
 
-test("check-alchemy-names: the stack deploys while every name carries the app and stops when one does not", () =>
-  Effect.gen(function* names() {
-    const grades = yield* Effect.forEach(
-      Rec.toEntries(SOLUTIONS),
-      ([name, body]) =>
-        Effect.all(
-          { wellNamed: deploys(body, wellNamed), misnamed: deploys(body, misnamed) },
-          { concurrency: 1 },
-        ).pipe(Effect.map((grade) => [name, grade] as const)),
-      { concurrency: 1 },
-    );
+describe("skill task: check-alchemy-names", () => {
+  test("the stack deploys while every name carries the app and stops when one does not", () =>
+    Effect.gen(function* names() {
+      const grades = yield* Effect.forEach(
+        Rec.toEntries(SOLUTIONS),
+        ([name, body]) =>
+          Effect.all(
+            { wellNamed: deploys(body, wellNamed), misnamed: deploys(body, misnamed) },
+            { concurrency: 1 },
+          ).pipe(Effect.map((grade) => [name, grade] as const)),
+        { concurrency: 1 },
+      );
 
-    expect(Rec.fromEntries(grades)).toStrictEqual({
-      start: { wellNamed: true, misnamed: true },
-      correct: { wellNamed: true, misnamed: false },
-      checkedFirst: { wellNamed: true, misnamed: true },
-      hyphenatedList: { wellNamed: false, misnamed: false },
-    });
-  }).pipe(Effect.runPromise));
+      expect(Rec.fromEntries(grades)).toStrictEqual({
+        start: { wellNamed: true, misnamed: true },
+        correct: { wellNamed: true, misnamed: false },
+        checkedFirst: { wellNamed: true, misnamed: true },
+        hyphenatedList: { wellNamed: false, misnamed: false },
+      });
+    }).pipe(Effect.runPromise));
+});

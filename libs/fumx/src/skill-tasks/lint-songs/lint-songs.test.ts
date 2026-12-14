@@ -19,7 +19,7 @@ import {
 import { EXPECTED, NOTES, OUT_OF_KEY, PLUGINS } from "./lint-songs.test.fixture.ts";
 
 /** @hime5 fumx.test.skill-tasks.lint-songs.here */
-const HERE = new URL(".", import.meta.url).pathname;
+const HERE = new URL("../../../tests/skills/lint-songs/", import.meta.url).pathname;
 
 /** @hime5 fumx.test.skill-tasks.lint-songs.output */
 const OUTPUT = Config.option(Config.String("FUMX_TASK_OUTPUT"));
@@ -113,7 +113,7 @@ const gradeIn = Effect.fn("gradeIn")(function* gradeIn(directory: string, config
   return yield* grade(config, text);
 });
 
-layer(NodeFileSystem.layer)("lint-songs task", (it) => {
+layer(NodeFileSystem.layer)("skill task: lint-songs", (it) => {
   it.effect("accepts the expected config and song", () =>
     Effect.gen(function* correct() {
       const graded = yield* gradeIn(`${HERE}correct`, EXPECTED_CONFIG);

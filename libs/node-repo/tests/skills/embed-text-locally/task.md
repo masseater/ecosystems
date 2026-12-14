@@ -10,7 +10,7 @@ A fake engine module that the model server loads instead of the real model; it l
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `embed-text-locally: the closest note to a question`.
+[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: embed-text-locally`.
 
 - Expected: The answer for `bbb a` among 38 filler notes, `aaaa` and `bbbb` is `bbbb`; the model received the question as `task: search result | query: bbb a` and every note with the `title: ... | text: ...` prefix.
 - The mistake the skill warns about: A solution without `asQuery`/`asDocument` sends plain texts, and one with `batchSize: texts.length` is refused by the server; the check fails for both.

@@ -10,7 +10,7 @@ Define `Message` (with an author that has a display name, a kind of `note` or `r
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `generate-rust-types: a message type shared with Rust`.
+[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: generate-rust-types`.
 
 - Expected: Writing succeeds, the check right after it passes, and the file declares `pub struct Author`, `pub author: Author`, `pub sent_at: i64` and `pub enum Kind`.
 - The mistake the skill warns about: A `protocol.ts` that nests the author as an anonymous struct fails with `UnsupportedSchema` and writes no file.

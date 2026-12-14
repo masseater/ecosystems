@@ -157,7 +157,7 @@ const rejected = Effect.fn("rejected")(function* rejected(solution: unknown) {
   expect(Exit.isFailure(outcome)).toBe(true);
 });
 
-describe("publish-desktop-updates", () => {
+describe("skill task: publish-desktop-updates", () => {
   layer(nodeServices)("solutions", (withFiles) => {
     withFiles.effect("accepts the release set up as the skill says", () => grade(CORRECT_RELEASE));
 

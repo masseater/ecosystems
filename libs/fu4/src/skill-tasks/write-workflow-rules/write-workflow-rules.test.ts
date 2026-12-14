@@ -13,7 +13,7 @@ import {
   pipe,
 } from "effect";
 import type { PlatformError } from "effect/PlatformError";
-import { afterAll, expect, test } from "vite-plus/test";
+import { afterAll, describe, expect, test } from "vite-plus/test";
 
 import { fu4Section, lint } from "#/index.ts";
 import type { Diagnostic, Fu4Error } from "#/index.ts";
@@ -26,7 +26,8 @@ const services = ManagedRuntime.make(nodeServices);
 afterAll(() => services.dispose());
 
 /** @hime5 fu4.test.skill-rule.start */
-const START = new URL("./start/", import.meta.url).pathname;
+const START = new URL("../../../tests/skills/write-workflow-rules/start/", import.meta.url)
+  .pathname;
 
 /** @hime5 fu4.test.skill-rule.package */
 const PACKAGE = new URL("../../../", import.meta.url).pathname;
@@ -122,33 +123,35 @@ const outcomeWith = (
 ): Effect.Effect<Outcome, Fu4Error | PlatformError, FileSystem.FileSystem | Path.Path> =>
   repositoryWith(rules).pipe(Effect.flatMap(outcomeIn), Effect.scoped);
 
-test("the expected rules report the job and the action", () =>
-  Effect.gen(function* expected() {
-    const found = yield* outcomeWith(EXPECTED_RULES);
+describe("skill task: write-workflow-rules", () => {
+  test("the expected rules report the job and the action", () =>
+    Effect.gen(function* expected() {
+      const found = yield* outcomeWith(EXPECTED_RULES);
 
-    expect(found).toStrictEqual({ team: EXPECTED, presetsRun: true });
-  }).pipe(services.runPromise));
+      expect(found).toStrictEqual({ team: EXPECTED, presetsRun: true });
+    }).pipe(services.runPromise));
 
-test("a rule without kinds never sees action.yml", () =>
-  Effect.gen(function* mistake() {
-    const found = yield* outcomeWith(MISTAKE_RULES);
+  test("a rule without kinds never sees action.yml", () =>
+    Effect.gen(function* mistake() {
+      const found = yield* outcomeWith(MISTAKE_RULES);
 
-    expect(found).toStrictEqual({
-      team: [
-        ".github/workflows/ci.yml:1:1 error ci/action-description",
-        ".github/workflows/ci.yml:10:3 error ci/job-timeout",
-      ],
-      presetsRun: true,
-    });
-  }).pipe(services.runPromise));
+      expect(found).toStrictEqual({
+        team: [
+          ".github/workflows/ci.yml:1:1 error ci/action-description",
+          ".github/workflows/ci.yml:10:3 error ci/job-timeout",
+        ],
+        presetsRun: true,
+      });
+    }).pipe(services.runPromise));
 
-test("the repository named by FU4_TASK_DIR reports the job and the action", () =>
-  Effect.gen(function* underTest() {
-    const root = yield* SOLUTION_UNDER_TEST;
-    const found = yield* Option.match(root, {
-      onNone: () => Effect.succeed<Outcome>({ team: EXPECTED, presetsRun: true }),
-      onSome: outcomeIn,
-    });
+  test("the repository named by FU4_TASK_DIR reports the job and the action", () =>
+    Effect.gen(function* underTest() {
+      const root = yield* SOLUTION_UNDER_TEST;
+      const found = yield* Option.match(root, {
+        onNone: () => Effect.succeed<Outcome>({ team: EXPECTED, presetsRun: true }),
+        onSome: outcomeIn,
+      });
 
-    expect(found).toStrictEqual({ team: EXPECTED, presetsRun: true });
-  }).pipe(services.runPromise));
+      expect(found).toStrictEqual({ team: EXPECTED, presetsRun: true });
+    }).pipe(services.runPromise));
+});

@@ -251,7 +251,7 @@ const callWith = (args: readonly string[]): Effect.Effect<Ran, TaskError, Servic
 const runTask = <Value>(effect: Effect.Effect<Value, TaskError, Services>): Promise<Value> =>
   Effect.runPromise(effect.pipe(Effect.scoped, Effect.provide(services)));
 
-describe("wrap-mcp-server task", () => {
+describe("skill task: wrap-mcp-server", () => {
   test(
     "the correct flags wrap a CLI that reaches the server and stores no secret",
     () => expect(runTask(wrapAndList(correctWrap))).resolves.toStrictEqual(WRAPPED),
@@ -270,7 +270,7 @@ describe("wrap-mcp-server task", () => {
   );
 });
 
-describe("call-wrapped-mcp-cli task", () => {
+describe("skill task: call-wrapped-mcp-cli", () => {
   test(
     "a JSON argument keeps the id a string",
     () =>
