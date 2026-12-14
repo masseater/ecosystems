@@ -1,5 +1,7 @@
 import { Option, Predicate, String as Str, pipe } from "effect";
 
+import type { ExceptionFields, RepeatedFields } from "#/exception/index.ts";
+
 /** @hime5 workers-otel.tail-sampling.trace-verify-header */
 export const TRACE_VERIFY_HEADER = "x-trace-verify";
 
@@ -18,7 +20,7 @@ const ZERO = 0;
 /** @hime5 workers-otel.tail-sampling.tail-sample-decision-input */
 export interface TailSampleDecisionInput {
   readonly hasError: boolean;
-  readonly statusCode: number;
+  readonly statusCode: number | undefined;
   readonly durationMs: number;
   readonly slowThresholdMs?: number;
   readonly verifyMarker?: string | boolean | null | undefined;
@@ -46,18 +48,20 @@ export const shouldFlushTailSample = ({
   tailSampleRate = DEFAULT_TAIL_SAMPLE_RATE,
 }: TailSampleDecisionInput): boolean =>
   hasError ||
-  statusCode >= ERROR_STATUS_THRESHOLD ||
+  (Predicate.isNotUndefined(statusCode) && statusCode >= ERROR_STATUS_THRESHOLD) ||
   durationMs >= slowThresholdMs ||
   hasVerifyMarker(verifyMarker) ||
   sampleRoll < tailSampleRate;
 
 /** @hime5 workers-otel.tail-sampling.tail-sample-log-entry */
-export interface TailSampleLogEntry {
-  readonly level: string;
-  readonly message: string;
-  readonly timestampMs: number;
-  readonly annotations?: Readonly<Record<string, unknown>>;
-}
+export type TailSampleLogEntry = Readonly<{
+  level: string;
+  message: string;
+  timestampMs: number;
+  annotations?: Readonly<Record<string, unknown>>;
+}> &
+  Partial<ExceptionFields> &
+  Partial<RepeatedFields>;
 
 /** @hime5 workers-otel.tail-sampling.tail-sample-span-summary */
 export interface TailSampleSpanSummary {
@@ -72,14 +76,17 @@ export interface WideEventInput {
   readonly service: string;
   readonly route?: string;
   readonly method?: string;
-  readonly statusCode: number;
+  readonly statusCode?: number;
   readonly durationMs: number;
+  readonly streamMs?: number;
   readonly hasError: boolean;
   readonly verifyMarker?: string;
   readonly traceId?: string;
   readonly timestampMs: number;
   readonly logs: readonly TailSampleLogEntry[];
   readonly spans: readonly TailSampleSpanSummary[];
+  readonly droppedLogs?: number;
+  readonly droppedSpans?: number;
   readonly attributes?: Readonly<Record<string, unknown>>;
 }
 
@@ -94,54 +101,44 @@ export interface TailSampleBuffer {
   readonly recordSpan: (summary: TailSampleSpanSummary) => void;
   readonly logs: () => readonly TailSampleLogEntry[];
   readonly spans: () => readonly TailSampleSpanSummary[];
+  readonly droppedLogs: () => number;
+  readonly droppedSpans: () => number;
 }
 
-const optionalRoute = (route: string | undefined): Readonly<{ route?: string }> =>
+const optionalField = <Value>(
+  key: string,
+  value: Value | undefined,
+): Readonly<Record<string, Value>> =>
   pipe(
-    Option.fromUndefinedOr(route),
-    Option.match({ onNone: () => ({}), onSome: (value) => ({ route: value }) }),
+    Option.fromUndefinedOr(value),
+    Option.match({ onNone: () => ({}), onSome: (present) => ({ [key]: present }) }),
   );
 
-const optionalMethod = (method: string | undefined): Readonly<{ method?: string }> =>
-  pipe(
-    Option.fromUndefinedOr(method),
-    Option.match({ onNone: () => ({}), onSome: (value) => ({ method: value }) }),
-  );
-
-const optionalVerifyMarker = (
-  verifyMarker: string | undefined,
-): Readonly<{ verifyMarker?: string }> =>
-  pipe(
-    Option.fromUndefinedOr(verifyMarker),
-    Option.match({ onNone: () => ({}), onSome: (value) => ({ verifyMarker: value }) }),
-  );
-
-const optionalTraceId = (traceId: string | undefined): Readonly<{ traceId?: string }> =>
-  pipe(
-    Option.fromUndefinedOr(traceId),
-    Option.match({ onNone: () => ({}), onSome: (value) => ({ traceId: value }) }),
-  );
-
-const optionalAttributes = (
-  attributes: Readonly<Record<string, unknown>> | undefined,
-): Readonly<{ attributes?: Readonly<Record<string, unknown>> }> =>
-  pipe(
-    Option.fromUndefinedOr(attributes),
-    Option.match({ onNone: () => ({}), onSome: (value) => ({ attributes: value }) }),
+const optionalCount = (key: string, count: number | undefined): Readonly<Record<string, number>> =>
+  optionalField(
+    key,
+    pipe(
+      Option.fromUndefinedOr(count),
+      Option.filter((value) => value > ZERO),
+      Option.getOrUndefined,
+    ),
   );
 
 export const formatWideEvent = (input: WideEventInput): WideEvent => ({
   event: "wide_event",
   service: input.service,
-  ...optionalRoute(input.route),
-  ...optionalMethod(input.method),
-  statusCode: input.statusCode,
+  ...optionalField("route", input.route),
+  ...optionalField("method", input.method),
+  ...optionalField("statusCode", input.statusCode),
   durationMs: Math.max(ZERO, input.durationMs),
+  ...optionalField("streamMs", input.streamMs),
   hasError: input.hasError,
-  ...optionalVerifyMarker(input.verifyMarker),
-  ...optionalTraceId(input.traceId),
+  ...optionalField("verifyMarker", input.verifyMarker),
+  ...optionalField("traceId", input.traceId),
   timestampMs: input.timestampMs,
   logs: input.logs,
   spans: input.spans,
-  ...optionalAttributes(input.attributes),
+  ...optionalCount("droppedLogs", input.droppedLogs),
+  ...optionalCount("droppedSpans", input.droppedSpans),
+  ...optionalField("attributes", input.attributes),
 });

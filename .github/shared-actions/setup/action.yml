@@ -25,6 +25,9 @@ inputs:
   telemetry:
     required: true
     description: Whether a job that installs the tools of vite.config.ts starts the OpenTelemetry Collector, one of those tools, which writes what it receives over OTLP on 127.0.0.1:4318 and the CPU and memory of the runner to files that the telemetry-files action keeps
+  playwright:
+    required: true
+    description: The workspace directory, relative to the repository root, whose playwright-core installs the WebKit and Firefox builds of Playwright, cached per playwright-core version, and the system libraries they need. Empty installs neither
 outputs:
   root:
     description: The directory the install ran in, where a job runs vp so that the relative links under .pnpm resolve and the task cache keys match
@@ -160,6 +163,23 @@ runs:
         tail --pid="$(cat "$RUNNER_TEMP/linux-packages.pid")" -s 0.2 -n +1 -f "$RUNNER_TEMP/linux-packages.log"
         status="$(cat "$RUNNER_TEMP/linux-packages.status")"
         exit "$status"
+    - id: playwright
+      if: ${{ inputs.playwright != '' }}
+      shell: bash
+      working-directory: ${{ steps.root.outputs.root }}/${{ inputs.playwright }}
+      run: echo "version=$(node -p 'require("playwright-core/package.json").version')" >> "$GITHUB_OUTPUT"
+    - if: ${{ inputs.playwright != '' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-webkit-firefox
+    - if: ${{ inputs.playwright != '' }}
+      shell: bash
+      working-directory: ${{ steps.root.outputs.root }}/${{ inputs.playwright }}
+      run: |
+        cli="$(node -p 'require("node:path").join(require("node:path").dirname(require.resolve("playwright-core/package.json")), "cli.js")')"
+        node "$cli" install webkit firefox
+        node "$cli" install-deps webkit firefox
     - if: ${{ inputs.sccache == 'true' }}
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       with:

@@ -78,6 +78,9 @@ const observedAt = (observations: readonly Observation[], checkpoint: string): u
   return { missingCheckpoint: checkpoint };
 };
 
+/** @hime5 workers-otel.test.workers-tracing-browser-logs.error-severity */
+const ERROR_SEVERITY = 17;
+
 const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
   differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
 
@@ -92,7 +95,7 @@ const makeLogsBody = (serviceName: string, count: number): string =>
           scopeLogs: [
             {
               logRecords: Arr.makeBy(count, (index) => ({
-                severityNumber: 9,
+                severityNumber: ERROR_SEVERITY,
                 body: { stringValue: `msg-${index}` },
               })),
             },
@@ -123,7 +126,7 @@ oracleProperty({
   owns: ["src/workers-tracing-browser-logs.ts#browserLogs"],
   law: {
     statement:
-      "browserLogs returns 202 and logs matching service records, drops foreign service records with 202 and 0 logs, returns 400 on invalid OTLP JSON, 413 when exceeding 256 logs, and 403 on cross-origin requests.",
+      "browserLogs returns 202 and logs matching service records at Info whatever their severity, so that Workers Issues does not take browser errors for Worker errors, drops foreign service records with 202 and 0 logs, returns 400 on invalid OTLP JSON, 413 when exceeding 256 logs, and 403 on cross-origin requests.",
     authority: AUTHORITY,
     limits: "OTLP JSON log ingestion over Fetch Request/Response.",
   },

@@ -30,6 +30,7 @@ jobs:
           rust-cache: "false"
           sccache: "false"
           telemetry: "false"
+          playwright: ""
 
   prune:
     needs: [store]
