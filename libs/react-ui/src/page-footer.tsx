@@ -7,7 +7,7 @@ const footerVariants = cva("", {
     variant: {
       rule: "mt-16 border-t",
       links: "font-display flex items-center justify-center gap-4 px-4 pb-8",
-      credit: "text-muted-foreground px-6 pb-4 text-right text-xs",
+      credit: "text-muted-foreground px-6 pb-4 text-end text-xs",
     },
   },
 });
