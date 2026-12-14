@@ -1,4 +1,8 @@
 #!/usr/bin/env node
-import { runCheckRelease } from "#/check-release.ts";
+import { enableCompileCache } from "node:module";
+
+enableCompileCache();
+
+const { runCheckRelease } = await import("#/check-release.ts");
 
 runCheckRelease(`${import.meta.dirname}/..`);

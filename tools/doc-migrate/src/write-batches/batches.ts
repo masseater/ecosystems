@@ -1,4 +1,5 @@
 import { CONCEPT_TAG } from "@r_masseater/hime5";
+import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
 import type { API } from "@r_masseater/repo-kit/compiler";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import {
@@ -70,21 +71,12 @@ const encodeSummary = Schema.encodeEffect(
 const BY_START = Order.mapInput(Order.Number, ([definition]: Reported) => definition.start);
 
 const packageOf = Effect.fn("packageOf")(function* packageOf(root: string, file: string) {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directories = Arr.unfold(path.dirname(path.join(root, file)), (directory) =>
-    Option.liftPredicate(directory, Str.startsWith(root)).pipe(
-      Option.map((current) => [current, path.dirname(current)] as const),
-    ),
-  );
-  const manifests = yield* Effect.filter(
-    directories,
-    (directory) => fs.exists(path.join(directory, "package.json")),
-    { concurrency: 1 },
-  );
-  return Arr.head(manifests).pipe(
-    Option.map((directory) => path.relative(root, directory)),
-    Option.filter(Str.isNonEmpty),
+  const directory = path.dirname(path.join(root, file));
+  return pipe(
+    packageJsonAbove(directory),
+    Option.map((manifest) => path.relative(root, path.dirname(manifest))),
+    Option.filter((found) => Str.isNonEmpty(found) && !Str.startsWith("..")(found)),
     Option.getOrElse(() => ROOT_PACKAGE),
   );
 });

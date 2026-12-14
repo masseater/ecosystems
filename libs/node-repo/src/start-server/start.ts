@@ -1,4 +1,4 @@
-import { Effect, FileSystem, Option, Schema } from "effect";
+import { Config, Effect, FileSystem, Option, Schema } from "effect";
 import type { PlatformError, Scope } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
@@ -30,17 +30,24 @@ export interface StartOptions {
 const spawnDetached = Effect.fnUntraced(function* spawnDetached(
   server: string,
   argument: string,
+  compileCache: string,
 ): Effect.fn.Return<
   void,
   PlatformError.PlatformError,
   ChildProcessSpawner.ChildProcessSpawner | Scope.Scope
 > {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const cache = yield* Config.String("NODE_COMPILE_CACHE").pipe(
+    Config.withDefault(compileCache),
+    Effect.orElseSucceed(() => compileCache),
+  );
   const command = ChildProcess.make(globalThis.process.execPath, [server, argument], {
     detached: true,
     stdin: "ignore",
     stdout: "ignore",
     stderr: "ignore",
+    env: { NODE_COMPILE_CACHE: cache },
+    extendEnv: true,
   });
   const handle = yield* spawner.spawn(command);
   yield* Effect.asVoid(handle.unref);
@@ -63,5 +70,5 @@ export const startServer = Effect.fnUntraced(function* startServer(
     idleMillis: options.idleMillis,
     ...engine,
   });
-  yield* spawnDetached(options.server, argument);
+  yield* spawnDetached(options.server, argument, `${location.cache}/compile-cache`);
 }, Effect.scoped);

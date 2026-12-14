@@ -1,15 +1,10 @@
 import { String as Str } from "effect";
 
-/** @hime5 mdlct.rewrite.regex-special */
-const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
-
 /** @hime5 mdlct.rewrite.archive-prefix */
 const ARCHIVE_PREFIX = String.raw`web\.archive\.org/web/\d{14}/`;
 
-const escaped = (text: string): string => Str.replaceAll(SPECIAL, String.raw`\$&`)(text);
-
 const bareOccurrences = (url: string): RegExp =>
-  new RegExp(`(?<!${ARCHIVE_PREFIX})${escaped(url)}(?=[)>\\s]|$)`, "gmu");
+  new RegExp(`(?<!${ARCHIVE_PREFIX})${RegExp.escape(url)}(?=[)>\\s]|$)`, "gmu");
 
 /** @internal */
 export const snapshotUrlOf = (url: string, timestamp: string): string =>

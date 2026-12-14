@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-import { Array as Arr, String as Str, pipe } from "effect";
+import { enableCompileCache } from "node:module";
 
-import { buildAddon } from "#/index.ts";
+enableCompileCache();
+
+const { Array: Arr, String: Str, pipe } = await import("effect");
+const { buildAddon } = await import("#/index.ts");
 
 const packageDir = process.cwd();
 

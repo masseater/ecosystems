@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempDisposableSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -7,15 +7,11 @@ import { expect, test } from "vite-plus/test";
 import { appendTo } from "./runner.ts";
 
 const written = (entries: Readonly<Record<string, string>>): string => {
-  const directory = mkdtempSync(path.join(tmpdir(), "runner-"));
-  const file = path.join(directory, "env");
+  using directory = mkdtempDisposableSync(path.join(tmpdir(), "runner-"));
+  const file = path.join(directory.path, "env");
   process.env["RUNNER_TEST_FILE"] = file;
-  try {
-    appendTo("RUNNER_TEST_FILE", entries);
-    return readFileSync(file, "utf8");
-  } finally {
-    rmSync(directory, { recursive: true });
-  }
+  appendTo("RUNNER_TEST_FILE", entries);
+  return readFileSync(file, "utf8");
 };
 
 test("a single-line value is written as name=value", () => {

@@ -7,6 +7,8 @@ set -u
 root="\${CLAUDE_PLUGIN_ROOT:-\${PLUGIN_ROOT:-$(dirname "$(dirname "$0")")}}"
 data="\${CLAUDE_PLUGIN_DATA:-\${PLUGIN_DATA:-}}"
 wait_seconds="\${HOOK_DEPS_WAIT_SECONDS:-8}"
+export NODE_COMPILE_CACHE="\${NODE_COMPILE_CACHE:-\${data:-$root}/compile-cache}" NODE_USE_ENV_PROXY=1
+export NO_PROXY="localhost,127.0.0.1\${NO_PROXY:+,$NO_PROXY}"
 
 installed() {
   [ -d "$data/node_modules" ] && cmp -s "$root/package.json" "$data/installed.json"

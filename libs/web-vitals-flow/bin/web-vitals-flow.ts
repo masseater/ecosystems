@@ -1,4 +1,9 @@
 #!/usr/bin/env node
-import { runWebVitalsFlow } from "#/web-vitals-flow-command.ts";
+import { enableCompileCache, setSourceMapsSupport } from "node:module";
+
+enableCompileCache();
+setSourceMapsSupport(true, { nodeModules: true });
+
+const { runWebVitalsFlow } = await import("#/web-vitals-flow-command.ts");
 
 runWebVitalsFlow();

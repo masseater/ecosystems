@@ -1,15 +1,31 @@
-import { env, field, ghJson, optionalEnv, run } from "../shared/runner.ts";
-import { sameKind, sameRun, staleOf } from "./stale-caches.ts";
-import type { Entry } from "./stale-caches.ts";
+import { env, field, ghJson, optionalEnv, run } from "#shared/runner.ts";
 
-/** @hime5 ecosystems.prune-caches.token */
-const token = env("GH_TOKEN");
+/** @hime5 ecosystems.prune-caches.entry */
+export interface Entry {
+  readonly key: string;
+}
 
-/** @hime5 ecosystems.prune-caches.repository */
-const repository = env("GITHUB_REPOSITORY");
+/** @hime5 ecosystems.prune-caches.run-and-attempt */
+const RUN_AND_ATTEMPT = /-\d{6,}(?:-\d+)?/gu;
 
-/** @hime5 ecosystems.prune-caches.default-ref */
-const defaultRef = `refs/heads/${optionalEnv("DEFAULT_BRANCH") ?? "main"}`;
+export const sameKind = (): string => "";
+
+export const sameRun = ({ key }: Entry): string => key.replaceAll(RUN_AND_ATTEMPT, "");
+
+export const staleOf = <Item extends Entry>(
+  newestFirst: readonly Item[],
+  group: (entry: Item) => string,
+): readonly Item[] => {
+  const seen = new Set<string>();
+  return newestFirst.filter((entry) => {
+    const kind = group(entry);
+    if (seen.has(kind)) {
+      return true;
+    }
+    seen.add(kind);
+    return false;
+  });
+};
 
 /** @hime5 ecosystems.prune-caches.per-page */
 const PER_PAGE = 100;
@@ -31,7 +47,13 @@ interface Cache extends Entry {
   readonly lastAccessedAt: string;
 }
 
-const cachesOf = (query: string): readonly Cache[] => {
+/** @hime5 ecosystems.prune-caches.target */
+interface Target {
+  readonly token: string;
+  readonly repository: string;
+}
+
+const cachesOf = ({ token, repository }: Target, query: string): readonly Cache[] => {
   const parameters = [query, `per_page=${String(PER_PAGE)}`].filter(
     (parameter) => parameter !== "",
   );
@@ -49,7 +71,7 @@ const cachesOf = (query: string): readonly Cache[] => {
   }));
 };
 
-const remove = ({ id }: Cache): void => {
+const remove = ({ token, repository }: Target, { id }: Cache): void => {
   run("gh", ["api", "-X", "DELETE", `repos/${repository}/actions/caches/${String(id)}`], {
     env: { GH_TOKEN: token },
   });
@@ -69,39 +91,41 @@ const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string
 /** @hime5 ecosystems.prune-caches.retired */
 const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-", "oxlint-plugin-decision-"];
 
-for (const { prefix, group } of KINDS) {
-  const onDefault = cachesOf(
-    `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
-  );
-  for (const entry of staleOf(onDefault, group)) {
-    remove(entry);
+if (import.meta.main) {
+  const target: Target = { token: env("GH_TOKEN"), repository: env("GITHUB_REPOSITORY") };
+  const defaultRef = `refs/heads/${optionalEnv("DEFAULT_BRANCH") ?? "main"}`;
+  for (const { prefix, group } of KINDS) {
+    const onDefault = cachesOf(
+      target,
+      `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
+    );
+    for (const entry of staleOf(onDefault, group)) {
+      remove(target, entry);
+    }
   }
-}
 
-for (const prefix of RETIRED) {
-  for (const entry of cachesOf(
-    `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
-  )) {
-    remove(entry);
+  for (const prefix of RETIRED) {
+    for (const entry of cachesOf(
+      target,
+      `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
+    )) {
+      remove(target, entry);
+    }
   }
-}
 
-for (const entry of cachesOf("").filter(({ ref }) => ref !== defaultRef)) {
-  remove(entry);
-}
+  for (const entry of cachesOf(target, "").filter(({ ref }) => ref !== defaultRef)) {
+    remove(target, entry);
+  }
 
-/** @hime5 ecosystems.prune-caches.usage */
-const usage = ghJson([`repos/${repository}/actions/cache/usage`], token);
+  const usage = ghJson([`repos/${target.repository}/actions/cache/usage`], target.token);
 
-/** @hime5 ecosystems.prune-caches.count */
-const count = String(field(usage, "active_caches_count"));
+  const count = String(field(usage, "active_caches_count"));
 
-/** @hime5 ecosystems.prune-caches.size */
-const size = megabytes(Number(field(usage, "active_caches_size_in_bytes")));
-console.log(`${count} caches, ${size}`);
+  const size = megabytes(Number(field(usage, "active_caches_size_in_bytes")));
+  console.log(`${count} caches, ${size}`);
 
-/** @hime5 ecosystems.prune-caches.largest */
-const largest = cachesOf("sort=size_in_bytes&direction=desc").slice(FIRST, TOP_BY_SIZE);
-for (const { key, ref, sizeInBytes, lastAccessedAt } of largest) {
-  console.log(`${megabytes(sizeInBytes)} ${ref} ${key} ${lastAccessedAt}`);
+  const largest = cachesOf(target, "sort=size_in_bytes&direction=desc").slice(FIRST, TOP_BY_SIZE);
+  for (const { key, ref, sizeInBytes, lastAccessedAt } of largest) {
+    console.log(`${megabytes(sizeInBytes)} ${ref} ${key} ${lastAccessedAt}`);
+  }
 }

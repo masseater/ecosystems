@@ -32,6 +32,8 @@ Then `import { song } from "./song.fumx"` gives a typed value. Add the content m
 { "contentMappers": [{ "package": "@r_masseater/fumx", "extensions": [".fumx"] }] }
 ```
 
+A Node.js script that does not run through Vite imports the same way once it starts with `node --import @r_masseater/fumx/register script.ts`.
+
 ## Check what was written
 
 ```sh

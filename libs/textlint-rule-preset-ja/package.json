@@ -46,7 +46,6 @@
   },
   "dependencies": {
     "@r_masseater/node-repo": "workspace:>=0.1.0",
-    "fflate": "catalog:",
     "lindera": "catalog:"
   },
   "devDependencies": {

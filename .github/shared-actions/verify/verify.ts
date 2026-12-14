@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { hash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { EXIT_FAILURE, env, field, isRecord, optionalEnv, run } from "../shared/runner.ts";
+import { EXIT_FAILURE, env, field, isRecord, optionalEnv, run } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.verify.success */
 const SUCCESS = 0;
@@ -281,12 +281,12 @@ interface ShardRun {
 
 const report = ({ index, assignment, verifyTask }: ShardRun): void => {
   const file = env("VERIFY_SHARD_REPORT");
-  const hash = createHash("sha256").update(JSON.stringify(assignment)).digest("hex");
+  const digest = hash("sha256", JSON.stringify(assignment));
   const durations = measured(verifyTask, assignment[index] ?? []);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(
     file,
-    JSON.stringify({ shard: index, shards: assignment.length, assignment: hash, durations }),
+    JSON.stringify({ shard: index, shards: assignment.length, assignment: digest, durations }),
   );
 };
 

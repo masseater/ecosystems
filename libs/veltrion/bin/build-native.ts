@@ -1,5 +1,9 @@
 #!/usr/bin/env node
-import { runBuildNative } from "#/build-native.ts";
+import { enableCompileCache } from "node:module";
+
+enableCompileCache();
+
+const { runBuildNative } = await import("#/build-native.ts");
 
 runBuildNative({
   packageDir: `${import.meta.dirname}/..`,

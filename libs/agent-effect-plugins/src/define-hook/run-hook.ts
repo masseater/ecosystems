@@ -6,20 +6,11 @@ import {
   writeHookOutput,
 } from "@r_masseater/node-repo/plugin-kit";
 import type { Platform } from "@r_masseater/node-repo/plugin-kit";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Layer,
-  Option,
-  Path,
-  Record,
-  Result,
-  Schema,
-  String as Str,
-  pipe,
-} from "effect";
-import type { Stdio } from "effect";
+import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
+import { Array as Arr, Effect, Layer, Option, Path, Record, Result, Schema, pipe } from "effect";
+import type { Stdio, FileSystem } from "effect";
+import { KeyValueStore } from "effect/persistence";
+import { SqlClient } from "effect/sql";
 
 import {
   AntigravityInputSchema,
@@ -132,36 +123,33 @@ const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 
 const writeAntigravity = writeHookOutput(AntigravityOutputSchema);
 
-/** @hime5 agent-effect-plugins.run-hook.unsafe-file-characters */
-const SAFE = /[^\w.-]/gu;
+/** @hime5 agent-effect-plugins.run-hook.state-path */
+const STATE_PATH = ["agent-effect-plugins"];
 
-const safe = Str.replaceAll(SAFE, "_");
-
-/** @hime5 agent-effect-plugins.run-hook.state-directory */
-const STATE_DIRECTORY = ["agent-effect-plugins", "pre-invocation"];
-
-const stateFileOf = Effect.fn("stateFileOf")(function* stateFileOf(
-  entry: string,
-  input: AntigravityInput,
-) {
-  const path = yield* Path.Path;
-  const directory = yield* cacheRootEffect(STATE_DIRECTORY);
-  const name = safe(path.basename(new URL(entry).pathname));
-  return { directory, file: path.join(directory, `${safe(input.conversationId ?? "")}-${name}`) };
-});
+/** @hime5 agent-effect-plugins.run-hook.state-file */
+const STATE_FILE = "pre-invocation.db";
 
 const freshPrompt = Effect.fn("freshPrompt")(
   function* freshPrompt(entry: string, input: AntigravityInput) {
-    const fs = yield* FileSystem.FileSystem;
-    const { directory, file } = yield* stateFileOf(entry, input);
+    const path = yield* Path.Path;
+    const directory = yield* cacheRootEffect(STATE_PATH);
+    const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
     const prompt = input.lastUserInput ?? "";
-    const seen = yield* fs.readFileString(file).pipe(Effect.option);
-    if (Option.contains(seen, prompt)) {
-      return false;
-    }
-    yield* fs.makeDirectory(directory, { recursive: true });
-    yield* fs.writeFileString(file, prompt);
-    return true;
+    const inStore = withSqliteStore({ file: path.join(directory, STATE_FILE) });
+    return yield* Effect.gen(function* seenBefore() {
+      const sql = yield* SqlClient.SqlClient;
+      const store = yield* KeyValueStore.KeyValueStore;
+      return yield* sql.withTransaction(
+        Effect.gen(function* compareAndKeep() {
+          const seen = yield* store.get(key);
+          if (seen === prompt) {
+            return false;
+          }
+          yield* store.set(key, prompt);
+          return true;
+        }),
+      );
+    }).pipe(inStore);
   },
   Effect.orElseSucceed(() => true),
 );

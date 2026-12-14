@@ -1,5 +1,5 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { Effect, FileSystem, ManagedRuntime, Option, String as Str, pipe } from "effect";
+import { Effect, FileSystem, ManagedRuntime, Option, String as Str } from "effect";
 import type { Plugin } from "vite-plus";
 
 /** @hime5 node-repo.import-content.source */
@@ -26,10 +26,8 @@ export type ContentImport = Readonly<{
 /** @hime5 node-repo.import-content.start */
 const START = 0;
 
-const escaped = (value: string): string =>
-  pipe(value, Str.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`));
-
-const extensionPattern = (extension: string): RegExp => new RegExp(`${escaped(extension)}$`, "iu");
+const extensionPattern = (extension: string): RegExp =>
+  new RegExp(`${RegExp.escape(extension)}$`, "iu");
 
 const hasExtension =
   (extension: string) =>

@@ -1,4 +1,9 @@
 #!/usr/bin/env node
-import { runLauncher } from "#/launcher.ts";
+import { enableCompileCache, setSourceMapsSupport } from "node:module";
+
+enableCompileCache();
+setSourceMapsSupport(true, { nodeModules: true });
+
+const { runLauncher } = await import("#/launcher.ts");
 
 runLauncher();

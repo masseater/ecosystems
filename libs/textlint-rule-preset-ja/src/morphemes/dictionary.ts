@@ -1,20 +1,9 @@
-import { promisify } from "node:util";
+import { ZipEntry } from "node:zlib";
 
 import { cacheRootEffect } from "@r_masseater/node-repo/cache";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  Path,
-  Record as Rec,
-  Schema,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, FileSystem, Path, Schema, pipe } from "effect";
 import type { PlatformError } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
-import { unzip } from "fflate";
-import type { UnzipCallback, Unzipped } from "fflate";
 import { version } from "lindera";
 
 /** @hime5 textlint-rule-preset-ja.dictionary.cache */
@@ -26,9 +15,6 @@ const DICTIONARY = "lindera-ipadic";
 /** @hime5 textlint-rule-preset-ja.dictionary.ready */
 const READY = "metadata.json";
 
-/** @hime5 textlint-rule-preset-ja.dictionary.directory-entry */
-const DIRECTORY_ENTRY = "/";
-
 const taggedError = Schema.TaggedError;
 
 class DictionaryError extends taggedError<DictionaryError, { readonly brand: unique symbol }>()(
@@ -36,18 +22,20 @@ class DictionaryError extends taggedError<DictionaryError, { readonly brand: uni
   { message: Schema.String },
 ) {}
 
-const unzipAsync = promisify((archive: Uint8Array, done: UnzipCallback): void => {
-  unzip(archive, done);
-});
-
 const urlOf = (release: string): string =>
   `https://github.com/lindera/lindera/releases/download/v${release}/${DICTIONARY}-${release}.zip`;
 
-const extract = (archive: Uint8Array): Effect.Effect<Unzipped, DictionaryError> =>
-  Effect.tryPromise({
-    try: () => unzipAsync(archive),
-    catch: (cause) =>
-      DictionaryError.make({ message: `could not unzip the dictionary: ${String(cause)}` }),
+const unzipFailed = (cause: unknown): DictionaryError =>
+  DictionaryError.make({ message: `could not unzip the dictionary: ${String(cause)}` });
+
+const extract = (archive: Uint8Array): Effect.Effect<readonly ZipEntry[], DictionaryError> =>
+  Effect.try({
+    try: () =>
+      pipe(
+        Arr.fromIterable(ZipEntry.read(archive)),
+        Arr.filter((entry) => !entry.isDirectory),
+      ),
+    catch: unzipFailed,
   });
 
 const download = Effect.fn("textlint-ja.downloadDictionary")(function* download(url: string) {
@@ -60,28 +48,24 @@ const download = Effect.fn("textlint-ja.downloadDictionary")(function* download(
 
 const writeEntry = Effect.fn("textlint-ja.writeDictionaryFile")(function* writeEntry(
   into: string,
-  name: string,
-  bytes: Uint8Array,
+  entry: ZipEntry,
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const file = path.join(into, name);
+  const bytes = yield* Effect.tryPromise({ try: () => entry.content(), catch: unzipFailed });
+  const file = path.join(into, entry.name);
   yield* fs.makeDirectory(path.dirname(file), { recursive: true });
   yield* fs.writeFile(file, bytes);
 });
 
 const unpack = (
-  entries: Unzipped,
+  entries: readonly ZipEntry[],
   into: string,
-): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem | Path.Path> =>
-  Effect.forEach(
-    pipe(
-      Rec.toEntries(entries),
-      Arr.filter(([name]) => !Str.endsWith(DIRECTORY_ENTRY)(name)),
-    ),
-    ([name, bytes]) => writeEntry(into, name, bytes),
-    { concurrency: 1, discard: true },
-  );
+): Effect.Effect<
+  void,
+  DictionaryError | PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path
+> => Effect.forEach(entries, (entry) => writeEntry(into, entry), { concurrency: 1, discard: true });
 
 const install = Effect.fn("textlint-ja.installDictionary")(function* install(
   root: string,

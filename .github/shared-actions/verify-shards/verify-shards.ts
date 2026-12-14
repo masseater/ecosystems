@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { EXIT_FAILURE, env, isRecord } from "../shared/runner.ts";
+import { EXIT_FAILURE, env, isRecord } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.verify-shards.single */
 const SINGLE = 1;
