@@ -87,3 +87,6 @@ export const ANTIGRAVITY_FORCE_PUSH = `{"conversationId":"c","cwd":"/repo","hook
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.installer */
 export const INSTALLER = `\${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh`;
+
+/** @hime5 agent-effect-plugins.test.skill-tasks.process-timeout */
+export const PROCESS_TIMEOUT = "--process-timeout=9000ms";

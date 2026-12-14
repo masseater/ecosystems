@@ -289,7 +289,6 @@ minimumReleaseAgeExclude:
   - "@r_masseater/*"
   - effect
   - "@effect/*"
-  - "@tanstack/oracles@0.0.6"
 
 cargo:
   enabled: true
