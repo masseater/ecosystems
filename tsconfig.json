@@ -28,6 +28,7 @@
       {
         "name": "@effect/language-service",
         "diagnostics": false,
+        "allowedDuplicatedPackages": ["@r_masseater/vite-plus-adopt"],
         "allowedExperimentalApis": [
           "@r_masseater/desktop-shell",
           "@r_masseater/node-repo",
