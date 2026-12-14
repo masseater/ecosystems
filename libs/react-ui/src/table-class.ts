@@ -19,13 +19,13 @@ export const TABLE_ROW_CLASS =
 
 /** @hime5 react-ui.table-class.cell */
 export const TABLE_CELL_CLASS =
-  "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5";
+  "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-0.5";
 
 /** @hime5 react-ui.table-class.caption */
 export const TABLE_CAPTION_CLASS = "mt-4 text-sm text-muted-foreground";
 
 export const tableHeadVariants = cva(
-  "text-left align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-0.5",
+  "text-start align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:translate-y-0.5",
   {
     variants: {
       variant: {
