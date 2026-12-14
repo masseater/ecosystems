@@ -3,7 +3,7 @@ name: import-custom-format
 description: >
   Use when TypeScript must import a file in a custom format with editor support: describing the
   mapping as segments (text, verbatim, alias, atom), producing ts-content-mapper output with
-  mappedOutput, and loading the file as a module with the contentImport Vite plugin.
+  mappedOutput, and loading the file as a module with the contentImport Vite plugin or, outside Vite, registerContentImport.
 ---
 
 # import-custom-format
@@ -51,6 +51,20 @@ export const plugin = contentImport({
 
 When `declaration` is set, it is written to `<file>.d.my.ts` only if it changed.
 
+## Load it in a Node.js script
+
+Export the same definition as `content` from a module that registers it, and start the script with `node --import <that module>`:
+
+```ts
+import { registerContentImport } from "@r_masseater/node-repo/mapped-import/node";
+
+export const content = myFormat;
+
+registerContentImport(content, import.meta.url);
+```
+
+`load` runs in a worker that imports this module again, so it may be asynchronous although `module.registerHooks` is not. No declaration is written here.
+
 ## Map for the TypeScript server
 
 ```ts
@@ -67,4 +81,4 @@ Wrong: write `<file>.d.my.ts` in `load` with the file system.
 
 Correct: return it as `declaration` and let the plugin write it only when it changed.
 
-This skill describes [`src/segment`](../../src/segment/index.ts), [`src/map-content`](../../src/map-content/index.ts), [`src/import-content`](../../src/import-content/index.ts) and [`README.md`](../../README.md).
+This skill describes [`src/segment`](../../src/segment/index.ts), [`src/map-content`](../../src/map-content/index.ts), [`src/import-content`](../../src/import-content/index.ts), [`src/import-content/hooks.ts`](../../src/import-content/hooks.ts) and [`README.md`](../../README.md).

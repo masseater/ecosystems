@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { lockedPackageIds, updateWorkspaceManifest } from "@r_masseater/node-repo/kestrion/pnpm";
 import type { Problem } from "@r_masseater/repo-kit/problem";
 import {
@@ -70,7 +72,8 @@ interface Workspace {
 
 const textOf = <Failure>(
   stream: Stream.Stream<Uint8Array, Failure>,
-): Effect.Effect<string, Failure> => stream.pipe(Stream.decodeText(), Stream.mkString);
+): Effect.Effect<string, Failure> =>
+  stream.pipe(Stream.decodeText(), Stream.mkString, Effect.map(stripVTControlCharacters));
 
 const resolveIn = Effect.fn("resolveIn")(function* resolveIn(directory: string, override: string) {
   const handle = yield* ChildProcess.make(

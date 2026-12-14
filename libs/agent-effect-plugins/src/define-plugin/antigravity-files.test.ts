@@ -33,6 +33,11 @@ const telemetry = defineHook({
   run: () => Effect.succeed({}),
 });
 
+/** @hime5 agent-effect-plugins.test.antigravity-files.guard-commands */
+const GUARD_COMMANDS = [
+  { type: "command", command: "node --process-timeout=9000ms ./hooks/guard.ts", timeout: 10 },
+];
+
 /** @hime5 agent-effect-plugins.test.antigravity-files.writes-antigravity-files */
 const writesAntigravityFiles = Effect.gen(function* writesAntigravityFiles() {
   const files = yield* antigravityFiles(
@@ -52,19 +57,23 @@ const writesAntigravityFiles = Effect.gen(function* writesAntigravityFiles() {
       PreToolUse: [
         {
           matcher: String.raw`^(run_command|call_mcp_tool|mcp_x_a\.b)$`,
-          hooks: [{ type: "command", command: "node ./hooks/guard.ts", timeout: 10 }],
+          hooks: GUARD_COMMANDS,
         },
       ],
       PostToolUse: [
         {
           matcher: "^(read_file)$",
-          hooks: [{ type: "command", command: "node ./hooks/guard.ts", timeout: 10 }],
+          hooks: GUARD_COMMANDS,
         },
       ],
     },
     "hooks/telemetry": {
       Stop: [
-        { type: "command", command: "node --use-env-proxy ./hooks/telemetry.ts", timeout: 20 },
+        {
+          type: "command",
+          command: "node --use-env-proxy --process-timeout=18000ms ./hooks/telemetry.ts",
+          timeout: 20,
+        },
       ],
     },
   });

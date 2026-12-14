@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { runMain } from "@r_masseater/node-repo/node-main";
 import type { PlatformError } from "effect";
 import {
@@ -64,8 +66,16 @@ const run = (file: string, args: readonly string[]): Spawned<Ran> =>
     const handle = yield* ChildProcess.make(file, args, { extendEnv: false, stdin: "ignore" });
     const [stdout, stderr, code] = yield* Effect.all(
       [
-        handle.stdout.pipe(Stream.decodeText(), Stream.mkString),
-        handle.stderr.pipe(Stream.decodeText(), Stream.mkString),
+        handle.stdout.pipe(
+          Stream.decodeText(),
+          Stream.mkString,
+          Effect.map(stripVTControlCharacters),
+        ),
+        handle.stderr.pipe(
+          Stream.decodeText(),
+          Stream.mkString,
+          Effect.map(stripVTControlCharacters),
+        ),
         handle.exitCode,
       ],
       { concurrency: "unbounded" },

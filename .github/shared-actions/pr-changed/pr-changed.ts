@@ -1,4 +1,4 @@
-import { appendTo, env, run } from "../shared/runner.ts";
+import { appendTo, env, run } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.pr-changed.file */
 const file = env("FILE");

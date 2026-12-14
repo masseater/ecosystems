@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import {
   nodeRepositoryFiles,
   nodeServicesLayer,
@@ -109,8 +111,16 @@ const metadataIn = Effect.fn("metadataIn")(function* metadataIn(root: string) {
   });
   const [output, problem] = yield* Effect.all(
     [
-      handle.stdout.pipe(Stream.decodeText(), Stream.mkString),
-      handle.stderr.pipe(Stream.decodeText(), Stream.mkString),
+      handle.stdout.pipe(
+        Stream.decodeText(),
+        Stream.mkString,
+        Effect.map(stripVTControlCharacters),
+      ),
+      handle.stderr.pipe(
+        Stream.decodeText(),
+        Stream.mkString,
+        Effect.map(stripVTControlCharacters),
+      ),
     ],
     { concurrency: "unbounded" },
   );

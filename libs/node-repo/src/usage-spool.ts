@@ -9,7 +9,11 @@ import {
   Schema,
   pipe,
 } from "effect";
-import type { Context } from "effect";
+import type { Context, Scope } from "effect";
+import { KeyValueStore } from "effect/persistence";
+import type { SqlError } from "effect/sql";
+
+import { packageJsonAbove } from "#/find-node-package/index.ts";
 
 import { TallyList } from "./usage-tally.ts";
 import type { Tally } from "./usage-tally.ts";
@@ -30,23 +34,31 @@ type Manifest = typeof ManifestFields.Type;
 /** @hime5 node-repo.usage-spool.services */
 type Services = FileSystem.FileSystem | Path.Path;
 
-/** @hime5 node-repo.usage-spool.manifest */
-const MANIFEST = "package.json";
+type SpoolStore = KeyValueStore.KeyValueStore;
 
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(ManifestFields));
 
 const encodeTallies = Schema.encodeEffect(Schema.fromJsonString(TallyList));
 
+const manifestIn = (file: string): Effect.Effect<Option.Option<Manifest>, never, Services> =>
+  FileSystem.FileSystem.pipe(
+    Effect.flatMap((fs) => fs.readFileString(file)),
+    Effect.option,
+    Effect.map(Option.flatMap(decodeManifest)),
+  );
+
 const manifestAbove = (
   directory: string,
 ): Effect.Effect<Option.Option<Manifest>, never, Services> =>
   Effect.gen(function* manifestAboveDirectory() {
-    const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const text = yield* fs.readFileString(path.join(directory, MANIFEST)).pipe(Effect.option);
-    const found = pipe(text, Option.flatMap(decodeManifest));
-    const parent = path.dirname(directory);
-    if (Option.isSome(found) || parent === directory) {
+    const file = packageJsonAbove(directory);
+    if (Option.isNone(file)) {
+      return Option.none<Manifest>();
+    }
+    const found = yield* manifestIn(file.value);
+    const parent = path.dirname(path.dirname(file.value));
+    if (Option.isSome(found) || parent === path.dirname(file.value)) {
       return found;
     }
     return yield* manifestAbove(parent);
@@ -71,20 +83,15 @@ const tallyOf = ({
     );
   });
 
-const written = (spool: string, seen: readonly Seen[]): Effect.Effect<void, never, Services> =>
+const written = (seen: readonly Seen[]): Effect.Effect<void, never, Services | SpoolStore> =>
   Effect.gen(function* writeSpool() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
+    const store = yield* KeyValueStore.KeyValueStore;
     const tallies = yield* Effect.forEach(seen, tallyOf, { concurrency: "unbounded" }).pipe(
       Effect.map(Arr.getSomes),
     );
     const text = yield* encodeTallies(tallies);
     const suffix = yield* Random.nextInt;
-    yield* fs.makeDirectory(spool, { recursive: true });
-    yield* fs.writeFileString(
-      path.join(spool, `${String(process.pid)}-${String(suffix)}.json`),
-      text,
-    );
+    yield* store.set(`${String(process.pid)}-${String(suffix)}`, text);
   }).pipe(Effect.ignore);
 
 const taggedError = Schema.TaggedError;
@@ -95,17 +102,32 @@ class NodeServicesMissing extends taggedError<
 >()("NodeServicesMissing", { message: Schema.String }) {}
 
 /** @hime5 node-repo.usage-spool.node-services */
-const nodeServices = Effect.tryPromise({
-  try: () => import("@effect/platform-node/NodeServices"),
-  catch: () => NodeServicesMissing.make({ message: "@effect/platform-node could not be loaded" }),
-}).pipe(Effect.flatMap(({ layer }) => Layer.build(layer)));
+const nodeServices = (
+  spool: string,
+): Effect.Effect<
+  Context.Context<Services | SpoolStore>,
+  NodeServicesMissing | SqlError.SqlError,
+  Scope.Scope
+> =>
+  Effect.tryPromise({
+    try: () =>
+      Promise.all([import("@effect/platform-node/NodeServices"), import("./sqlite-store.ts")]),
+    catch: () =>
+      NodeServicesMissing.make({
+        message: "@effect/platform-node or @effect/sql-sqlite-node could not be loaded",
+      }),
+  }).pipe(
+    Effect.flatMap(([{ layer }, { sqliteStore }]) =>
+      layer.pipe(Layer.merge(sqliteStore({ file: spool })), Layer.build),
+    ),
+  );
 
 export const spoolWritten =
   (spool: string) =>
   (seen: readonly Seen[]): Effect.Effect<void> =>
-    nodeServices.pipe(
-      Effect.flatMap((services: Context.Context<Services>) =>
-        Effect.provideContext(written(spool, seen), services),
+    nodeServices(spool).pipe(
+      Effect.flatMap((services: Context.Context<Services | SpoolStore>) =>
+        Effect.provideContext(written(seen), services),
       ),
       Effect.scoped,
       Effect.ignore,

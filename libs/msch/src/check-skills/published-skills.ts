@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
 
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import { problemInFile } from "@r_masseater/repo-kit/problem";
@@ -114,7 +115,10 @@ const validationOf = Effect.fn("validationOf")(function* validationOf(directory:
     stdin: "ignore",
   });
   const [output, status] = yield* Effect.all(
-    [handle.all.pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
+    [
+      handle.all.pipe(Stream.decodeText(), Stream.mkString, Effect.map(stripVTControlCharacters)),
+      handle.exitCode,
+    ],
     { concurrency: "unbounded" },
   );
   return Option.liftPredicate(Str.trim(output), () => Number(status) !== SUCCEEDED);

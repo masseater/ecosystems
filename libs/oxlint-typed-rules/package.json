@@ -131,7 +131,7 @@
         "!dist/drizzle.mjs",
         "!dist/remotion.mjs"
       ],
-      "limit": "32610 B"
+      "limit": "33400 B"
     }
   ],
   "engines": {

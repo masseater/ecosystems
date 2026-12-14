@@ -5,12 +5,15 @@ import {
   FileSystem,
   ManagedRuntime,
   Path,
+  Predicate,
   Record as Rec,
   pipe,
 } from "effect";
+import { KeyValueStore } from "effect/persistence";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
+import { withSqliteStore } from "./sqlite-store.ts";
 import { usageMeter } from "./usage-meter.ts";
 import { talliesIn } from "./usage-report.ts";
 import { SPOOL_ENV } from "./usage-tally.ts";
@@ -60,7 +63,8 @@ const checked = (program: string, check: (texts: readonly string[]) => void): Pr
     Effect.gen(function* runWithSpool() {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const spool = yield* fs.makeTempDirectory({ prefix: "usage-meter-" });
+      const directory = yield* fs.makeTempDirectory({ prefix: "usage-meter-" });
+      const spool = path.join(directory, "usage.db");
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const code = yield* spawner.exitCode(
         ChildProcess.make(process.execPath, ["--input-type=module", "--eval", program], {
@@ -72,12 +76,13 @@ const checked = (program: string, check: (texts: readonly string[]) => void): Pr
 
       expect(code).toBe(SUCCESS);
 
-      const files = yield* fs.readDirectory(spool);
-      const texts = yield* Effect.forEach(
-        files,
-        (file) => fs.readFileString(path.join(spool, file)),
-        { concurrency: "unbounded" },
-      );
+      const texts = yield* Effect.gen(function* readSpool() {
+        const store = yield* KeyValueStore.KeyValueStore;
+        const keys = yield* store.keys;
+        return yield* Effect.forEach(keys, (key) => store.get(key), {
+          concurrency: "unbounded",
+        }).pipe(Effect.map(Arr.filter(Predicate.isNotUndefined)));
+      }).pipe(withSqliteStore({ file: spool }));
       check(texts);
     }).pipe(Effect.scoped),
   );

@@ -48,6 +48,7 @@
     "provenance": true
   },
   "dependencies": {
+    "@effect/sql-sqlite-node": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@r_masseater/node-repo": "workspace:>=0.6.0",
     "pathe": "catalog:"

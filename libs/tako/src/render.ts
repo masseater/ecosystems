@@ -1,11 +1,15 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { Array as Arr, Effect, FileSystem, Path, String as Str, pipe } from "effect";
+import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
+import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
 import type { RenderError } from "#/errors.ts";
 import { failWith } from "#/errors.ts";
 import type { Rendered, RenderRequest } from "#/figure/index.ts";
 import { compileFigure } from "#/render-figure/index.ts";
 import type { Mounted } from "#/render-figure/index.ts";
+
+/** @hime5 tako.render.icon-package */
+const ICON_PACKAGE = "@material-symbols/svg-400";
 
 /** @hime5 tako.render.icon-folder */
 const ICON_FOLDER = "outlined";
@@ -93,8 +97,11 @@ const mountIcons = (
 ): Effect.Effect<readonly Mounted[], RenderError, Services> =>
   Effect.gen(function* mountIconFiles() {
     const path = yield* Path.Path;
-    const packageFolder = yield* folderContaining(
-      import.meta.resolve("@material-symbols/svg-400/package.json"),
+    const packageFolder = yield* pipe(
+      findPackageJson(ICON_PACKAGE, import.meta.url),
+      Option.map((manifest) => path.dirname(manifest)),
+      Effect.fromOption,
+      Effect.mapError(() => failWith(`${ICON_PACKAGE} is not installed`)),
     );
     const found = yield* Effect.forEach(
       quotedWords(source),

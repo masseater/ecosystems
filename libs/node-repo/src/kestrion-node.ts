@@ -1,1 +1,5 @@
-export { findPackageJson } from "#/find-node-package/index.ts";
+export {
+  findPackageJson,
+  installedPackageJson,
+  packageJsonAbove,
+} from "#/find-node-package/index.ts";

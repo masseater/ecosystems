@@ -21,6 +21,7 @@ import {
   moduleIn,
   needsInstallOnly,
   perHook,
+  nodeFlagsOf,
   timeoutOf,
   triggersOf,
 } from "./hook-commands.ts";
@@ -72,7 +73,7 @@ const nodeCommand = (hook: HookData, module: string, timeout: Option.Option<numb
   const { file, args } = launchOf(module, hook);
   return {
     command: "node",
-    args: [...(hook.node ?? []), `${PLUGIN_ROOT}/${file}`, ...args],
+    args: [...nodeFlagsOf(hook, timeout), `${PLUGIN_ROOT}/${file}`, ...args],
     timeout,
     async: asyncOf(hook),
   };
@@ -82,7 +83,7 @@ const installerCommand =
   (event: HookEvent, hook: HookData, module: string) =>
   (timeout: Option.Option<number>): Command => ({
     command: "sh",
-    args: [INSTALLER, fromHooksDir(module), ...(hook.node ?? [])],
+    args: [INSTALLER, fromHooksDir(module), ...nodeFlagsOf(hook, timeout)],
     timeout: installTimeoutOf(event, timeout),
     async: asyncOf(hook),
   });

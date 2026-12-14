@@ -6,7 +6,7 @@ import {
   mask,
   oidcToken,
   optionalEnv,
-} from "../shared/runner.ts";
+} from "#shared/runner.ts";
 
 /** @hime5 ecosystems.credentials.fields */
 const FIELDS: Readonly<Record<string, string>> = {

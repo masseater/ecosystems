@@ -14,9 +14,6 @@ import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 /** @hime5 mdlct.skill-names.hyphen */
 const HYPHEN = "-";
 
-/** @hime5 mdlct.skill-names.regex-special */
-const SPECIAL = /[.*+?^${}()|[\]\\]/gu;
-
 /** @hime5 mdlct.skill-names.backticks */
 const BACKTICKS = "`";
 
@@ -27,7 +24,7 @@ const SKILL_LINK = "skill:";
 const patterns = new Map<string, RegExp>();
 
 const compile = (name: string): RegExp => {
-  const escaped = Str.replaceAll(SPECIAL, String.raw`\$&`)(name);
+  const escaped = RegExp.escape(name);
   return pipe(
     Option.liftPredicate(name, Str.includes(HYPHEN)),
     Option.match({

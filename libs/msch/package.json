@@ -82,6 +82,7 @@
   },
   "dependencies": {
     "@commitlint/config-conventional": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@html-eslint/eslint-plugin-react": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@pnpm/deps.path": "catalog:",

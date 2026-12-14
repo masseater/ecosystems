@@ -50,6 +50,7 @@
     "./lint": "./src/lint.ts",
     "./presets": "./src/presets/index.ts",
     "./vite": "./src/vite.ts",
+    "./register": "./src/register.ts",
     "./mapper": "./src/mapper.ts",
     "./package.json": "./package.json"
   },
@@ -63,6 +64,7 @@
       "./lint": "./dist/lint.mjs",
       "./presets": "./dist/presets.mjs",
       "./vite": "./dist/vite.mjs",
+      "./register": "./dist/register.mjs",
       "./mapper": "./dist/mapper.mjs",
       "./package.json": "./package.json"
     },

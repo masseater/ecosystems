@@ -24,29 +24,15 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import type { Scope } from "effect";
+import type { PlatformError, Scope } from "effect";
 import { HttpRouter, HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
 import type { HttpServerError } from "effect/http";
-import type { PlatformError } from "effect/PlatformError";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
-import { PREFIX } from "#/decision/index.ts";
 import type { CiBehavior, DecisionPluginSetup, DecisionRule } from "#/decision/index.ts";
 
-/** @hime5 oxlint-plugin-decision.test.refinement.passed-env */
-const PASSED_ENV: readonly string[] = [
-  "PATH",
-  "HOME",
-  "HTTPS_PROXY",
-  "https_proxy",
-  "NO_PROXY",
-  "no_proxy",
-  "NODE_EXTRA_CA_CERTS",
-  "NODE_USE_ENV_PROXY",
-  "SSL_CERT_FILE",
-  "NODE_V8_COVERAGE",
-];
+import { PASSED_ENV, cachedKeys, cachedText, cachedTextSet } from "./example.test.fixture.ts";
 
 /** @hime5 oxlint-plugin-decision.test.refinement.decision-plugins */
 const DECISION_PLUGINS: readonly string[] = ["decision", "team"];
@@ -70,7 +56,7 @@ type Services = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildPro
 
 /** @hime5 oxlint-plugin-decision.test.refinement.test-error */
 type TestError =
-  | PlatformError
+  | PlatformError.PlatformError
   | Schema.SchemaError
   | Config.ConfigError
   | HttpServerError.ServeError;
@@ -133,8 +119,6 @@ const TYPESAFE_DEFAULT = "typesafe/jev-latest";
 const PADDING_LINES = 600;
 /** @hime5 oxlint-plugin-decision.test.refinement.max-snippet-chars */
 const MAX_SNIPPET_CHARS = 64_000;
-/** @hime5 oxlint-plugin-decision.test.refinement.cache-dir */
-const CACHE_DIR = `node_modules/.cache/${PREFIX}`;
 
 /** @hime5 oxlint-plugin-decision.test.refinement.question-schema */
 const QuestionSchema = Schema.Struct({
@@ -414,9 +398,6 @@ const inPackage = (...segments: readonly string[]): Effect.Effect<string, never,
 /** @hime5 oxlint-plugin-decision.test.refinement.plugin-path */
 const pluginPath = inPackage("dist", "index.mjs");
 
-const cacheDirOf = (root: string): Effect.Effect<string, never, Path.Path> =>
-  Path.Path.pipe(Effect.map((path) => path.join(root, CACHE_DIR)));
-
 const inheritedEnv: Effect.Effect<Readonly<Record<string, string>>> = Effect.map(
   pipe(
     PASSED_ENV,
@@ -442,7 +423,7 @@ const runOxlint = ({
   cwd,
   args,
   env,
-}: OxlintCall): Effect.Effect<OxlintRun, PlatformError, Services> =>
+}: OxlintCall): Effect.Effect<OxlintRun, PlatformError.PlatformError, Services> =>
   Effect.scoped(
     Effect.gen(function* run() {
       const bin = yield* inPackage("node_modules", "oxlint", "bin", "oxlint");
@@ -462,7 +443,7 @@ const runOxlint = ({
 
 const writeProject = (
   files: Readonly<Record<string, string>>,
-): Effect.Effect<string, PlatformError, Services | Scope.Scope> =>
+): Effect.Effect<string, PlatformError.PlatformError, Services | Scope.Scope> =>
   Effect.gen(function* write() {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
@@ -651,7 +632,7 @@ const locationProject = ({
   token = "test-key",
 }: ProjectSetup): Effect.Effect<
   LocationProject,
-  PlatformError,
+  PlatformError.PlatformError,
   Services | MockTypesafe | Scope.Scope
 > =>
   Effect.gen(function* setup() {
@@ -676,19 +657,7 @@ const locationProject = ({
 const lineOf = (diagnostics: readonly OxlintDiagnostic[]): Option.Option<number> =>
   Arr.head(diagnostics).pipe(Option.map((diagnostic) => firstSpan(diagnostic).line));
 
-const cacheEntries = (
-  cwd: string,
-): Effect.Effect<readonly string[], TestError, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* entries() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const dir = yield* cacheDirOf(cwd);
-    const names = yield* fs.readDirectory(dir);
-    return pipe(
-      names,
-      Arr.map((name) => path.join(dir, name)),
-    );
-  });
+const cacheEntries = (cwd: string): Effect.Effect<readonly string[]> => cachedKeys(cwd);
 
 /** @hime5 oxlint-plugin-decision.test.refinement.first-line */
 const FIRST_LINE = 1;
@@ -859,19 +828,20 @@ const CachedAnswer = Schema.fromJsonString(
   Schema.Struct({ model: Schema.String, answer: Schema.Struct({ type: Schema.String }) }),
 );
 
-const corruptChoice = (file: string): Effect.Effect<number, TestError, FileSystem.FileSystem> =>
-  Effect.gen(function* corrupt() {
-    const fs = yield* FileSystem.FileSystem;
-    const raw = yield* fs.readFileString(file);
-    const entry = yield* Schema.decodeEffect(CachedAnswer)(raw);
-    if (entry.answer.type !== "choice") {
-      return NONE;
-    }
-    const answer = { type: "choice", choice: "L999999" };
-    const text = yield* Schema.encodeEffect(CachedAnswer)({ ...entry, answer });
-    yield* fs.writeFileString(file, text);
-    return ONE;
-  });
+const corruptChoice =
+  (cwd: string) =>
+  (key: string): Effect.Effect<number> =>
+    Effect.gen(function* corrupt() {
+      const raw = yield* cachedText(cwd, key);
+      const entry = yield* Schema.decodeEffect(CachedAnswer)(raw ?? "");
+      if (entry.answer.type !== "choice") {
+        return NONE;
+      }
+      const answer = { type: "choice", choice: "L999999" };
+      const text = yield* Schema.encodeEffect(CachedAnswer)({ ...entry, answer });
+      yield* cachedTextSet(cwd, key, text);
+      return ONE;
+    }).pipe(Effect.orDie);
 
 /** @hime5 oxlint-plugin-decision.test.refinement.retries-corrupt-cache */
 const retriesCorruptCache = Effect.scoped(
@@ -879,13 +849,8 @@ const retriesCorruptCache = Effect.scoped(
     const project = yield* locationProject({ text: LARGE_SOURCE });
     deepStrictEqual(lineOf((yield* project.lint).diagnostics), Option.some(REFINED_LINE));
     const entries = yield* cacheEntries(project.cwd);
-    const corrupted = yield* Effect.all(
-      pipe(
-        entries,
-        Arr.map((file) => corruptChoice(file)),
-      ),
-      { concurrency: 1 },
-    );
+    const corruptions = pipe(entries, Arr.map(corruptChoice(project.cwd)));
+    const corrupted = yield* Effect.all(corruptions, { concurrency: 1 });
     deepStrictEqual(Arr.sort(corrupted, Order.Number), [NONE, ONE, ONE]);
     deepStrictEqual(lineOf((yield* project.lint).diagnostics), Option.some(REFINED_LINE));
     strictEqual((yield* loggedRequests).length, FOUR);

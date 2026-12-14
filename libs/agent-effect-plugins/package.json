@@ -50,6 +50,7 @@
     "provenance": true
   },
   "dependencies": {
+    "@effect/sql-sqlite-node": "catalog:",
     "@r_masseater/node-repo": "workspace:>=0.1.0"
   },
   "devDependencies": {

@@ -1,14 +1,14 @@
 import { expect, it } from "vite-plus/test";
 
-import { sameKind, sameRun, staleOf } from "./stale-caches.ts";
+import { sameKind, sameRun, staleOf } from "./prune-caches.ts";
 
-/** @hime5 ecosystems.test.stale-caches.newest-run */
+/** @hime5 ecosystems.test.prune-caches.newest-run */
 const NEWEST = "3000000000";
 
-/** @hime5 ecosystems.test.stale-caches.middle-run */
+/** @hime5 ecosystems.test.prune-caches.middle-run */
 const MIDDLE = "2000000000";
 
-/** @hime5 ecosystems.test.stale-caches.oldest-run */
+/** @hime5 ecosystems.test.prune-caches.oldest-run */
 const OLDEST = "1000000000";
 
 const staleKeys = (

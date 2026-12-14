@@ -1,4 +1,4 @@
-import { appendTo, env, field, ghJson, stringField } from "../shared/runner.ts";
+import { appendTo, env, field, ghJson, stringField } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.latest-verified.token */
 const token = env("GH_TOKEN");

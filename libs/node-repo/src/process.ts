@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { Array as Arr, Duration, Effect, Schema, Stream, String as Str } from "effect";
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -86,7 +88,14 @@ const collected = Effect.fn("collected")(function* collected({
     forceKillAfter,
   });
   const [output, code] = yield* Effect.all(
-    [handle.stdout.pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
+    [
+      handle.stdout.pipe(
+        Stream.decodeText(),
+        Stream.mkString,
+        Effect.map(stripVTControlCharacters),
+      ),
+      handle.exitCode,
+    ],
     { concurrency: "unbounded" },
   );
   return { output, code };
@@ -132,7 +141,14 @@ const capturedWith = ({
       forceKillAfter,
     });
     const [text, code] = yield* Effect.all(
-      [handle[output].pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
+      [
+        handle[output].pipe(
+          Stream.decodeText(),
+          Stream.mkString,
+          Effect.map(stripVTControlCharacters),
+        ),
+        handle.exitCode,
+      ],
       { concurrency: "unbounded" },
     );
     return { valid: code === SUCCESS, output: text };

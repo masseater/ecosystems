@@ -1,9 +1,12 @@
-import { cacheRootEffect } from "@r_masseater/node-repo/cache";
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { Effect, pipe } from "effect";
+import { enableCompileCache } from "node:module";
 
-import { writeGenreTables } from "#/presets/index.ts";
+enableCompileCache();
+
+const { cacheRootEffect } = await import("@r_masseater/node-repo/cache");
+const { runMain } = await import("@r_masseater/node-repo/node-main");
+const { Effect, pipe } = await import("effect");
+const { writeGenreTables } = await import("#/presets/index.ts");
 
 runMain("build-genre-tables")(
-  pipe(cacheRootEffect(["fumx", "chordonomicon"]), Effect.flatMap(writeGenreTables)),
+  pipe(cacheRootEffect(["fumx", "chordonomicon"]), Effect.andThen(writeGenreTables)),
 );

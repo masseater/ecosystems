@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { runMain } from "@r_masseater/node-repo/node-main";
 import {
   Array as Arr,
@@ -155,7 +157,7 @@ const trackedFiles = (
         { cwd: root },
       ),
     );
-    return pipe(Str.split(output, "\0"), Arr.filter(Str.isNonEmpty));
+    return pipe(Str.split(stripVTControlCharacters(output), "\0"), Arr.filter(Str.isNonEmpty));
   });
 
 const requestOf = <Config>(config: Config, patterns: readonly string[]): PathspecRequest<Config> =>

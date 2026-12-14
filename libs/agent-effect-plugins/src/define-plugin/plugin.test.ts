@@ -34,7 +34,7 @@ const telemetry = defineHook({
 const guardCommand = {
   type: "command",
   command: "node",
-  args: [`${PLUGIN_ROOT}/hooks/guard.ts`],
+  args: ["--process-timeout=9000ms", `${PLUGIN_ROOT}/hooks/guard.ts`],
   timeout: 10,
 };
 
@@ -75,7 +75,11 @@ const writesBothFiles = Effect.gen(function* writesBothFiles() {
             {
               type: "command",
               command: "node",
-              args: ["--use-env-proxy", `${PLUGIN_ROOT}/hooks/telemetry.ts`],
+              args: [
+                "--use-env-proxy",
+                "--process-timeout=18000ms",
+                `${PLUGIN_ROOT}/hooks/telemetry.ts`,
+              ],
               timeout: 20,
             },
           ],
@@ -164,7 +168,7 @@ const JSON_FILES = 2;
 const installedGuard = {
   type: "command",
   command: "sh",
-  args: [INSTALLER, "guard.ts"],
+  args: [INSTALLER, "guard.ts", "--process-timeout=9000ms"],
   timeout: 10,
 };
 
@@ -192,7 +196,12 @@ const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThrou
             {
               type: "command",
               command: "sh",
-              args: [INSTALLER, "session-start.ts", "--use-env-proxy"],
+              args: [
+                INSTALLER,
+                "session-start.ts",
+                "--use-env-proxy",
+                "--process-timeout=216000ms",
+              ],
               timeout: 240,
             },
           ],

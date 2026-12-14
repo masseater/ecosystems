@@ -27,7 +27,7 @@ import type { PlatformError } from "effect/PlatformError";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
-import { OFF_IN_CI, PREFIX } from "#/decision/index.ts";
+import { OFF_IN_CI } from "#/decision/index.ts";
 
 import {
   EXAMPLE_FAIL_JS,
@@ -36,6 +36,8 @@ import {
   EXAMPLE_PLUGIN_MJS,
   DECISION_PLUGINS,
   PASSED_ENV,
+  cachedKeys,
+  cachedTextSet,
 } from "./example.test.fixture.ts";
 
 /** @hime5 oxlint-plugin-decision.test.example.env */
@@ -99,8 +101,6 @@ const NO_HITS = 0;
 const FIRST_HIT = 1;
 /** @hime5 oxlint-plugin-decision.test.example.unknown-choice */
 const UNKNOWN_CHOICE = "unknown";
-/** @hime5 oxlint-plugin-decision.test.example.cache-dir */
-const CACHE_DIR = `node_modules/.cache/${PREFIX}`;
 
 /** @hime5 oxlint-plugin-decision.test.example.question-schema */
 const QuestionSchema = Schema.Struct({
@@ -306,9 +306,6 @@ const inPackage = (...segments: readonly string[]): Effect.Effect<string, never,
 
 /** @hime5 oxlint-plugin-decision.test.example.plugin-path */
 const pluginPath = inPackage("dist", "index.mjs");
-
-const cacheDirOf = (root: string): Effect.Effect<string, never, Path.Path> =>
-  Path.Path.pipe(Effect.map((path) => path.join(root, CACHE_DIR)));
 
 const inheritedEnv: Effect.Effect<Readonly<Record<string, string>>> = Effect.map(
   pipe(
@@ -555,21 +552,13 @@ const oneRequestPerFile = Effect.gen(function* test() {
   );
 });
 
-const corruptCache = (
-  root: string,
-): Effect.Effect<void, TestError, FileSystem.FileSystem | Path.Path> =>
+const corruptCache = (root: string): Effect.Effect<void> =>
   Effect.gen(function* corrupt() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const dir = yield* cacheDirOf(root);
-    const entries = yield* fs.readDirectory(dir);
-    yield* Effect.all(
-      pipe(
-        entries,
-        Arr.map((entry) => fs.writeFileString(path.join(dir, entry), "{}")),
-      ),
-      { concurrency: 1 },
-    );
+    const keys = yield* cachedKeys(root);
+    yield* Effect.forEach(keys, (key) => cachedTextSet(root, key, "{}"), {
+      concurrency: 1,
+      discard: true,
+    });
   });
 
 /** @hime5 oxlint-plugin-decision.test.example.caches-answers */
