@@ -2,7 +2,6 @@
   "extends": "../../tsconfig.json",
   "include": ["src", "vite.config.ts"],
   "compilerOptions": {
-    "lib": ["ESNext", "DOM"],
-    "types": ["node", "@r_masseater/msch/vite"]
+    "lib": ["ESNext", "DOM"]
   }
 }

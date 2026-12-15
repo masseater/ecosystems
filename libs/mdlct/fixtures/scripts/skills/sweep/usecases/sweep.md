@@ -7,10 +7,10 @@ description: Sweep the repository.
 Run the sweep:
 
 ```sh
-node <skill directory>/scripts/sweep.ts --json
-node ${CLAUDE_SKILL_DIR}/scripts/sweep.ts
+<skill directory>/scripts/sweep --json
+${CLAUDE_SKILL_DIR}/scripts/sweep
 ```
 
-Then run `node scripts/lint.ts`.
+Then run `scripts/lint`.
 
-The checks live in [scripts/assert.ts](../scripts/assert.ts) and [`scripts/lint.ts`](../scripts/lint.ts), and `sweep.ts` writes the report.
+The checks live in [scripts/assert](../scripts/assert) and [`scripts/lint`](../scripts/lint), and `sweep` writes the report.

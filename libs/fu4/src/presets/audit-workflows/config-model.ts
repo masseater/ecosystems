@@ -11,7 +11,10 @@ export const USES_POLICIES = [USES_POLICY.any, USES_POLICY.refPin, USES_POLICY.h
 
 export type UsesPolicy = (typeof USES_POLICIES)[number];
 
-/** @hime5 fu4.config-model.access-by-name */
+/**
+ * @hime5 fu4.config-model.access-by-name
+ * @hime5-distinct Workflow audit access lists are independent of Claude Code permission decisions
+ */
 export const ACCESS = { allow: "allow", deny: "deny" } as const;
 
 export const ALLOW_DENY = [ACCESS.allow, ACCESS.deny] as const;

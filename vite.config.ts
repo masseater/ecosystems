@@ -1,5 +1,4 @@
 import { repositoryConfig } from "@r_masseater/msch/config";
-import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
 /** @hime5 ecosystems.vite-config.built */
@@ -29,19 +28,12 @@ const built = await repositoryConfig({
       "@material-symbols/svg-400",
       "modern-web-guidance",
     ],
-    ignorePatterns: [
-      ".claude/**",
-      ".github/shared-actions/**",
-      "**/generated/**",
-      "**/fixtures/**",
-      "**/upstream/**",
-    ],
-    duplicates: { ignore: ["**/routeTree.gen.ts"] },
+    ignorePatterns: [".github/shared-actions/**"],
     framework: [
       {
         name: "repository-tools",
         enablers: ["vite-plus"],
-        toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments", "publint"],
+        toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments"],
       },
     ],
   },
@@ -57,21 +49,14 @@ const built = await repositoryConfig({
   },
 });
 
-/** @hime5 ecosystems.vite-config.built-projects */
-const builtProjects = Option.fromNullishOr(built.test).pipe(
-  Option.flatMap((test) => Option.fromNullishOr(test.projects)),
-  Option.getOrElse(() => []),
-);
-
 export default defineConfig({
   ...built,
   test: {
     ...built.test,
     projects: [
-      ...builtProjects,
+      ...built.test.projects,
       { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
     ],
-    passWithNoTests: true,
   },
   skills: {
     "artouc/stop-describe-ui": {
