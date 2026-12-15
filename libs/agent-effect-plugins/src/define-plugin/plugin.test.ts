@@ -67,7 +67,7 @@ const writesBothFiles = Effect.gen(function* writesBothFiles() {
   expect(manifest).toStrictEqual({ name: "guard", description: "Guards", license: "MIT" });
   expect(hooks).toStrictEqual({
     hooks: {
-      PreToolUse: [{ matcher: String.raw`^(Bash|mcp__x__a\.b)$`, hooks: [guardCommand] }],
+      PreToolUse: [{ matcher: String.raw`^(\x42ash|\x6dcp__x__a\.b)$`, hooks: [guardCommand] }],
       PostToolUse: [{ matcher: "^Read$", hooks: [guardCommand] }],
       Stop: [
         {
@@ -226,7 +226,7 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
       SessionStart: [
         { hooks: [{ type: "command", command: "sh", args: [INSTALLER], timeout: 120 }] },
       ],
-      PreToolUse: [{ matcher: String.raw`^(Bash|mcp__x__a\.b)$`, hooks: [installedGuard] }],
+      PreToolUse: [{ matcher: String.raw`^(\x42ash|\x6dcp__x__a\.b)$`, hooks: [installedGuard] }],
       PostToolUse: [{ matcher: "^Read$", hooks: [installedGuard] }],
     },
   });

@@ -58,7 +58,7 @@ npx agent-effect-plugins check
 | `hooks.json`                      | a hook takes an event Antigravity has, or the installer is on | one group per started file, keyed by its path without extension                              |
 | `hooks/install-deps.sh`           | `installDependencies: true`                                   | the dependency installer                                                                     |
 
-`tools: ["Bash"]` becomes the matcher `^(Bash)$` for Claude Code and `^(run_command)$` for Antigravity. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
+`tools: ["Bash"]` becomes the matcher `Bash` for Claude Code, a list of exact names, and `^(\x72un_command)$` for Antigravity, a regular expression escaped with `RegExp.escape`. A tool name with characters other than letters, digits, `_` and `-` makes the Claude Code matcher a regular expression too. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
 
 ### Name and version the plugin
 

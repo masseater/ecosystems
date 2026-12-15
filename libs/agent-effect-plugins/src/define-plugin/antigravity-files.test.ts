@@ -56,13 +56,13 @@ const writesAntigravityFiles = Effect.gen(function* writesAntigravityFiles() {
     "hooks/guard": {
       PreToolUse: [
         {
-          matcher: String.raw`^(run_command|call_mcp_tool|mcp_x_a\.b)$`,
+          matcher: String.raw`^(\x72un_command|call_mcp_tool|\x6dcp_x_a\.b)$`,
           hooks: GUARD_COMMANDS,
         },
       ],
       PostToolUse: [
         {
-          matcher: "^(read_file)$",
+          matcher: String.raw`^(\x72ead_file)$`,
           hooks: GUARD_COMMANDS,
         },
       ],

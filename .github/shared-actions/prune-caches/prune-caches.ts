@@ -5,12 +5,21 @@ export interface Entry {
   readonly key: string;
 }
 
-/** @hime5 ecosystems.prune-caches.run-and-attempt */
-const RUN_AND_ATTEMPT = /-\d{6,}(?:-\d+)?/gu;
+/** @hime5 ecosystems.prune-caches.group */
+type Group = (prefix: string) => (entry: Entry) => string;
 
-export const sameKind = (): string => "";
+/** @hime5 ecosystems.prune-caches.key-separator */
+const KEY_SEPARATOR = "-";
 
-export const sameRun = ({ key }: Entry): string => key.replaceAll(RUN_AND_ATTEMPT, "");
+/** @hime5 ecosystems.prune-caches.run-fields */
+const RUN_FIELDS = 2;
+
+export const sameKind: Group = () => () => "";
+
+export const sameRun: Group =
+  (prefix) =>
+  ({ key }) =>
+    key.slice(prefix.length).split(KEY_SEPARATOR).slice(RUN_FIELDS).join(KEY_SEPARATOR);
 
 export const staleOf = <Item extends Entry>(
   newestFirst: readonly Item[],
@@ -80,7 +89,7 @@ const remove = ({ token, repository }: Target, { id }: Cache): void => {
 const megabytes = (bytes: number): string => `${String(Math.round(bytes / BYTES_PER_MEGABYTE))}MB`;
 
 /** @hime5 ecosystems.prune-caches.kinds */
-const KINDS: readonly Readonly<{ prefix: string; group: (entry: Entry) => string }>[] = [
+const KINDS: readonly Readonly<{ prefix: string; group: Group }>[] = [
   { prefix: "pnpm-store-", group: sameKind },
   { prefix: "vpa-tools-", group: sameKind },
   { prefix: "vite-task-", group: sameKind },
@@ -99,7 +108,7 @@ if (import.meta.main) {
       target,
       `ref=${defaultRef}&key=${encodeURIComponent(prefix)}&sort=created_at&direction=desc`,
     );
-    for (const entry of staleOf(onDefault, group)) {
+    for (const entry of staleOf(onDefault, group(prefix))) {
       remove(target, entry);
     }
   }
