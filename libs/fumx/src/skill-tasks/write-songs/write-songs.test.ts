@@ -16,7 +16,7 @@ import {
 } from "./write-songs.test.fixture.ts";
 
 /** @hime5 fumx.test.skill-tasks.write-songs.here */
-const HERE = new URL(".", import.meta.url).pathname;
+const HERE = new URL("../../../tests/skills/write-songs/", import.meta.url).pathname;
 
 /** @hime5 fumx.test.skill-tasks.write-songs.output */
 const OUTPUT = Config.option(Config.String("FUMX_TASK_OUTPUT"));
@@ -89,7 +89,7 @@ const gradeText = Effect.fn("gradeText")(function* gradeText(text: string) {
   return gradeSource(source);
 });
 
-layer(NodeFileSystem.layer)("write-songs task", (it) => {
+layer(NodeFileSystem.layer)("skill task: write-songs", (it) => {
   it.effect("accepts the expected song", () =>
     Effect.gen(function* correct() {
       const graded = yield* grade(`${HERE}correct`);

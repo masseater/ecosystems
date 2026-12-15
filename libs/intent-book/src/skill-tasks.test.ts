@@ -152,7 +152,7 @@ const rejectsMissingDirectory = Effect.gen(function* rejectsMissingDirectory() {
   expect(result.passes).toBe(false);
 }).pipe(Effect.scoped);
 
-layer(nodeServices)("build-skill-docs-site task check", (it) => {
+layer(nodeServices)("skill task: build-skill-docs-site", (it) => {
   it.effect(
     "the correct solution adds the pages and keeps the site's files",
     () => passesCorrect,

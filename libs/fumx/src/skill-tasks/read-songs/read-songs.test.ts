@@ -19,7 +19,7 @@ import type { PlatformError } from "effect/PlatformError";
 import { BROKEN_PROBLEM, BROKEN_SONG, RANGE } from "./read-songs.test.fixture.ts";
 
 /** @hime5 fumx.test.skill-tasks.read-songs.here */
-const HERE = new URL(".", import.meta.url).pathname;
+const HERE = new URL("../../../tests/skills/read-songs/", import.meta.url).pathname;
 
 /** @hime5 fumx.test.skill-tasks.read-songs.output */
 const OUTPUT = Config.option(Config.String("FUMX_TASK_OUTPUT"));
@@ -123,7 +123,7 @@ const grade = Effect.fn("grade")(function* grade(melodyRange: MelodyRange) {
 /** @hime5 fumx.test.skill-tasks.read-songs.passing */
 const PASSING = { range: RANGE, broken: true };
 
-layer(NodeFileSystem.layer)("read-songs task", (it) => {
+layer(NodeFileSystem.layer)("skill task: read-songs", (it) => {
   it.effect("accepts a reader that reads every path it is given", () =>
     Effect.gen(function* correct() {
       const graded = yield* grade(expectedRange);

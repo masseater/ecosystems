@@ -89,7 +89,7 @@ const rejected = Effect.fn("rejected")(function* rejected(solution: unknown) {
   expect(Exit.isFailure(outcome)).toBe(true);
 });
 
-describe("set-up-desktop-app", () => {
+describe("skill task: set-up-desktop-app", () => {
   it.effect("accepts the shell set up as the skill says", () => grade(CORRECT_SHELL));
 
   it.effect("rejects a first window that Tauri creates itself", () =>

@@ -10,7 +10,7 @@ Write `cli.ts`, a Node.js command named `notes` written with Effect. It prints t
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `run-effect-main: a CLI reports a failure in one line`.
+[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: run-effect-main`.
 
 - Expected: `node cli.ts notes.txt` prints `3` and exits with 0; `node cli.ts missing.txt` prints only `notes: cannot read missing.txt` and exits with 1.
 - The mistake the skill warns about: An entry that runs the program with `NodeRuntime.runMain` and `NodeServices.layer` prints a log line with a stack trace, and the check fails.

@@ -9,7 +9,7 @@ Add a skill named `configure-widgets` for agents that register widgets in a Vite
 
 y8 must report no error for any file under `skills/`, and when the package is packed the new skill must declare the install skill as required and `src/registry.ts` as a source.
 
-## Starting files and grading
+## Check
 
 The starting files are `SKILL_START` in [the fixture](../../../src/generate-intent/write-agent-skills.test.fixture.ts).
 

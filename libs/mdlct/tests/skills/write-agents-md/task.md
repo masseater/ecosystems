@@ -10,7 +10,7 @@ Write the agent instructions of the repository and of that workspace.
 
 y8 must report no error for either file.
 
-## Starting files and grading
+## Check
 
 The starting files are `AGENTS_START` in [the fixture](../../../src/generate-intent/write-agent-skills.test.fixture.ts).
 

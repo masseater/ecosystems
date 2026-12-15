@@ -300,7 +300,7 @@ const pluginWith = (edit: (source: string) => string): Sources => {
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.accepts-the-hook */
 const acceptsTheHook = Effect.gen(function* acceptsTheHook() {
-  const candidate = yield* candidateOf("BLOCK_FORCE_PUSH_CANDIDATE");
+  const candidate = yield* candidateOf("WRITE_PLUGIN_HOOKS_CANDIDATE");
   const directory = yield* sandbox(candidate, { [HOOK_FILE]: GUARD_SOURCE });
   const problems = yield* hookProblems(directory);
 
@@ -321,7 +321,7 @@ const rejectsAHookThatRunsOnImport = Effect.gen(function* rejectsAHookThatRunsOn
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.accepts-the-plugin */
 const acceptsThePlugin = Effect.gen(function* acceptsThePlugin() {
-  const candidate = yield* candidateOf("REGISTER_GUARD_PLUGIN_CANDIDATE");
+  const candidate = yield* candidateOf("GENERATE_PLUGIN_FILES_CANDIDATE");
   const sources = { [HOOK_FILE]: GUARD_SOURCE, [PLUGIN_FILE]: PLUGIN_SOURCE };
   const directory = yield* sandbox(candidate, sources);
   yield* Effect.when(synced(directory), Effect.succeed(Option.isNone(candidate)));
@@ -359,7 +359,7 @@ const rejectsADefaultExport = Effect.gen(function* rejectsADefaultExport() {
   ]);
 });
 
-layer(nodeServices)("skill task: block force pushes with a hook", (it) => {
+layer(nodeServices)("skill task: write-plugin-hooks", (it) => {
   it.effect("accepts the candidate hook", () => acceptsTheHook.pipe(Effect.scoped), TIMEOUT);
 
   it.effect(
@@ -369,7 +369,7 @@ layer(nodeServices)("skill task: block force pushes with a hook", (it) => {
   );
 });
 
-layer(nodeServices)("skill task: register the guard in a plugin installed from Git", (it) => {
+layer(nodeServices)("skill task: generate-plugin-files", (it) => {
   it.effect("accepts the candidate plugin", () => acceptsThePlugin.pipe(Effect.scoped), TIMEOUT);
 
   it.effect(

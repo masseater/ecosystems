@@ -3,7 +3,7 @@
 A Vite site should report page views to Cloudflare Web Analytics with the beacon that `@r_masseater/react-ui` provides, only when a site token is configured, and its Content-Security-Policy must let the beacon work.
 Write `analytics.ts`, exporting `webAnalytics(token)`, a Vite plugin that adds the beacon to the HTML, and `contentSecurityPolicy`, the policy header value.
 
-## Starting files and grading
+## Check
 
 There are no starting files besides the installed package.
 

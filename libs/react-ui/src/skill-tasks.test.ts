@@ -506,7 +506,7 @@ const expectOutcome = <Outcome, Failure>(
     ),
   );
 
-describe("add-scroll-chip-row", () => {
+describe("skill task: add-scroll-chip-row", () => {
   it("scrolls to the chip that aria-current marks after the current category changes", () =>
     expectOutcome(revealsCurrent(CHIPS_CORRECT), true));
 
@@ -514,7 +514,7 @@ describe("add-scroll-chip-row", () => {
     expectOutcome(revealsCurrent(CHIPS_CLASS_ONLY), false));
 });
 
-describe("apply-shared-theme", () => {
+describe("skill task: apply-shared-theme", () => {
   it("builds the component colors, the shared utilities and the class-based dark variant", () =>
     expectOutcome(missingRules(THEME_CSS_CORRECT), []));
 
@@ -540,7 +540,7 @@ describe("apply-shared-theme", () => {
     expectOutcome(darkMode(THEME_MAIN_MEDIA_ONLY), [false, true]));
 });
 
-describe("set-up-screenshot-tests", () => {
+describe("skill task: set-up-screenshot-tests", () => {
   it("keeps the headless Chromium browser and the viewport next to the include", () =>
     expectOutcome(
       browserOf(SCREENS_CORRECT),
@@ -561,7 +561,7 @@ describe("set-up-screenshot-tests", () => {
     expectOutcome(browserOf(SCREENS_SPREAD), Option.none()));
 });
 
-describe("add-web-analytics", () => {
+describe("skill task: add-web-analytics", () => {
   it("adds the beacon only with a token and lets it load and report", () =>
     expectOutcome(analytics(ANALYTICS_CORRECT), [
       Option.some([BEACON]),
@@ -579,7 +579,7 @@ describe("add-web-analytics", () => {
     ]));
 });
 
-describe("build-pointer-stage", () => {
+describe("skill task: build-pointer-stage", () => {
   it("counts the letters and moves the stage with the pointer", () =>
     expectOutcome(stageFollows(STAGE_CORRECT), FOLLOWED));
 

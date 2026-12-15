@@ -16,7 +16,7 @@ import { Miniflare } from "miniflare";
 import type { RequestInit, Response } from "miniflare";
 import { build } from "vite-plus";
 import type { Plugin } from "vite-plus";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
@@ -171,20 +171,22 @@ const gradeNotes = (source: string): Effect.Effect<NotesGrade, GradeError> =>
     return { routeSpan: Option.isSome(route), nestedLoad: Option.isSome(load) };
   }).pipe(Effect.scoped);
 
-test("trace-workers-requests: a traced note request is a route span with its Effect span inside", () =>
-  Effect.gen(function* tracedNotes() {
-    const start = yield* gradeNotes(NOTES_SOLUTIONS.start);
-    const correct = yield* gradeNotes(NOTES_SOLUTIONS.correct);
-    const runPromise = yield* gradeNotes(NOTES_SOLUTIONS.runPromise);
-    const plainElysia = yield* gradeNotes(NOTES_SOLUTIONS.plainElysia);
+describe("skill task: trace-workers-requests-elysia", () => {
+  test("a traced note request is a route span with its Effect span inside", () =>
+    Effect.gen(function* tracedNotes() {
+      const start = yield* gradeNotes(NOTES_SOLUTIONS.start);
+      const correct = yield* gradeNotes(NOTES_SOLUTIONS.correct);
+      const runPromise = yield* gradeNotes(NOTES_SOLUTIONS.runPromise);
+      const plainElysia = yield* gradeNotes(NOTES_SOLUTIONS.plainElysia);
 
-    expect({ start, correct, runPromise, plainElysia }).toStrictEqual({
-      start: { routeSpan: false, nestedLoad: false },
-      correct: { routeSpan: true, nestedLoad: true },
-      runPromise: { routeSpan: true, nestedLoad: false },
-      plainElysia: { routeSpan: false, nestedLoad: false },
-    });
-  }).pipe(Effect.runPromise));
+      expect({ start, correct, runPromise, plainElysia }).toStrictEqual({
+        start: { routeSpan: false, nestedLoad: false },
+        correct: { routeSpan: true, nestedLoad: true },
+        runPromise: { routeSpan: true, nestedLoad: false },
+        plainElysia: { routeSpan: false, nestedLoad: false },
+      });
+    }).pipe(Effect.runPromise));
+});
 
 /** @hime5 workers-otel.test.skill-tasks-workers.gateway */
 const Gateway = Schema.Struct({
@@ -226,18 +228,20 @@ const gradeSummary = (source: string): Effect.Effect<SummaryGrade, GradeError> =
     };
   }).pipe(Effect.scoped);
 
-test("trace-workers-requests: a Workers AI call goes through the gateway with its caller and trace", () =>
-  Effect.gen(function* workersAi() {
-    const start = yield* gradeSummary(SUMMARY_SOLUTIONS.start);
-    const correct = yield* gradeSummary(SUMMARY_SOLUTIONS.correct);
-    const ignoresOptions = yield* gradeSummary(SUMMARY_SOLUTIONS.ignoresOptions);
+describe("skill task: trace-workers-requests-workers-ai", () => {
+  test("a Workers AI call goes through the gateway with its caller and trace", () =>
+    Effect.gen(function* workersAi() {
+      const start = yield* gradeSummary(SUMMARY_SOLUTIONS.start);
+      const correct = yield* gradeSummary(SUMMARY_SOLUTIONS.correct);
+      const ignoresOptions = yield* gradeSummary(SUMMARY_SOLUTIONS.ignoresOptions);
 
-    expect({ start, correct, ignoresOptions }).toStrictEqual({
-      start: { callerInGateway: false, traceInGateway: false },
-      correct: { callerInGateway: true, traceInGateway: true },
-      ignoresOptions: { callerInGateway: false, traceInGateway: false },
-    });
-  }).pipe(Effect.runPromise));
+      expect({ start, correct, ignoresOptions }).toStrictEqual({
+        start: { callerInGateway: false, traceInGateway: false },
+        correct: { callerInGateway: true, traceInGateway: true },
+        ignoresOptions: { callerInGateway: false, traceInGateway: false },
+      });
+    }).pipe(Effect.runPromise));
+});
 
 /** @hime5 workers-otel.test.skill-tasks-workers.video-grade */
 interface VideoGrade {
@@ -267,23 +271,35 @@ const gradeVideo = (source: string): Effect.Effect<VideoGrade, GradeError> =>
     };
   }).pipe(Effect.scoped);
 
-test("secure-site-headers: the video page keeps its embed and every response is secured", () =>
-  Effect.gen(function* videoPage() {
-    const start = yield* gradeVideo(VIDEO_SOLUTIONS.start);
-    const correct = yield* gradeVideo(VIDEO_SOLUTIONS.correct);
-    const withoutSources = yield* gradeVideo(VIDEO_SOLUTIONS.withoutSources);
+describe("skill task: secure-site-headers", () => {
+  test("the video page keeps its embed and every response is secured", () =>
+    Effect.gen(function* videoPage() {
+      const start = yield* gradeVideo(VIDEO_SOLUTIONS.start);
+      const correct = yield* gradeVideo(VIDEO_SOLUTIONS.correct);
+      const withoutSources = yield* gradeVideo(VIDEO_SOLUTIONS.withoutSources);
 
-    expect({ start, correct, withoutSources }).toStrictEqual({
-      start: { embedAllowed: false, thumbnailsAllowed: false, apiSecured: false, legacyKept: true },
-      correct: { embedAllowed: true, thumbnailsAllowed: true, apiSecured: true, legacyKept: true },
-      withoutSources: {
-        embedAllowed: false,
-        thumbnailsAllowed: false,
-        apiSecured: true,
-        legacyKept: true,
-      },
-    });
-  }).pipe(Effect.runPromise));
+      expect({ start, correct, withoutSources }).toStrictEqual({
+        start: {
+          embedAllowed: false,
+          thumbnailsAllowed: false,
+          apiSecured: false,
+          legacyKept: true,
+        },
+        correct: {
+          embedAllowed: true,
+          thumbnailsAllowed: true,
+          apiSecured: true,
+          legacyKept: true,
+        },
+        withoutSources: {
+          embedAllowed: false,
+          thumbnailsAllowed: false,
+          apiSecured: true,
+          legacyKept: true,
+        },
+      });
+    }).pipe(Effect.runPromise));
+});
 
 /** @hime5 workers-otel.test.skill-tasks-workers.browser-grade */
 interface BrowserGrade {
@@ -315,15 +331,17 @@ const gradeBrowser = (source: string): Effect.Effect<BrowserGrade, GradeError> =
     return { status: response.status, logged };
   }).pipe(Effect.scoped);
 
-test("receive-browser-telemetry: a browser span from the page lands in the Worker's logs", () =>
-  Effect.gen(function* browserSpans() {
-    const start = yield* gradeBrowser(BROWSER_SOLUTIONS.start);
-    const correct = yield* gradeBrowser(BROWSER_SOLUTIONS.correct);
-    const workerService = yield* gradeBrowser(BROWSER_SOLUTIONS.workerService);
+describe("skill task: receive-browser-telemetry", () => {
+  test("a browser span from the page lands in the Worker's logs", () =>
+    Effect.gen(function* browserSpans() {
+      const start = yield* gradeBrowser(BROWSER_SOLUTIONS.start);
+      const correct = yield* gradeBrowser(BROWSER_SOLUTIONS.correct);
+      const workerService = yield* gradeBrowser(BROWSER_SOLUTIONS.workerService);
 
-    expect({ start, correct, workerService }).toStrictEqual({
-      start: { status: OK, logged: false },
-      correct: { status: ACCEPTED, logged: true },
-      workerService: { status: ACCEPTED, logged: false },
-    });
-  }).pipe(Effect.runPromise));
+      expect({ start, correct, workerService }).toStrictEqual({
+        start: { status: OK, logged: false },
+        correct: { status: ACCEPTED, logged: true },
+        workerService: { status: ACCEPTED, logged: false },
+      });
+    }).pipe(Effect.runPromise));
+});

@@ -4,7 +4,7 @@ A blog built with React and Vite has more categories than fit across a phone scr
 Write `category-chips.tsx`, exporting `CategoryChips({ categories, current })`, that shows every category as a link to `/blog/<category>/` in one row that scrolls sideways with `@r_masseater/react-ui`.
 When a page opens on a category far down the list, that category must be visible without the reader scrolling, and it must come back into view when the current category changes.
 
-## Starting files and grading
+## Check
 
 There are no starting files besides the installed package.
 

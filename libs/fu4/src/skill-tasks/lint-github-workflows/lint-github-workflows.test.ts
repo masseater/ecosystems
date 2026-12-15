@@ -13,7 +13,7 @@ import {
   pipe,
 } from "effect";
 import type { PlatformError } from "effect/PlatformError";
-import { afterAll, expect, test } from "vite-plus/test";
+import { afterAll, describe, expect, test } from "vite-plus/test";
 
 import { fu4Section, lint } from "#/index.ts";
 import type { Diagnostic, Fu4Config, Fu4Error } from "#/index.ts";
@@ -26,7 +26,8 @@ const services = ManagedRuntime.make(nodeServices);
 afterAll(() => services.dispose());
 
 /** @hime5 fu4.test.skill-lint.start */
-const START = new URL("./start/", import.meta.url).pathname;
+const START = new URL("../../../tests/skills/lint-github-workflows/start/", import.meta.url)
+  .pathname;
 
 /** @hime5 fu4.test.skill-lint.package */
 const PACKAGE = new URL("../../../", import.meta.url).pathname;
@@ -164,30 +165,32 @@ const failedWith = (
 ): Effect.Effect<readonly string[], Fu4Error | PlatformError, FileSystem.FileSystem | Path.Path> =>
   repositoryWith(config).pipe(Effect.flatMap(failedRequirements), Effect.scoped);
 
-test("the expected configuration meets every requirement", () =>
-  Effect.gen(function* expected() {
-    const failed = yield* failedWith(EXPECTED_CONFIG);
+describe("skill task: lint-github-workflows", () => {
+  test("the expected configuration meets every requirement", () =>
+    Effect.gen(function* expected() {
+      const failed = yield* failedWith(EXPECTED_CONFIG);
 
-    expect(failed).toStrictEqual([]);
-  }).pipe(services.runPromise));
+      expect(failed).toStrictEqual([]);
+    }).pipe(services.runPromise));
 
-test("rule ids without the plugin name are rejected", () =>
-  Effect.gen(function* mistake() {
-    const failed = yield* failedWith(MISTAKE_CONFIG);
+  test("rule ids without the plugin name are rejected", () =>
+    Effect.gen(function* mistake() {
+      const failed = yield* failedWith(MISTAKE_CONFIG);
 
-    expect(failed).toStrictEqual([
-      "unpinned actions are warnings",
-      "full history is allowed in release.yml",
-    ]);
-  }).pipe(services.runPromise));
+      expect(failed).toStrictEqual([
+        "unpinned actions are warnings",
+        "full history is allowed in release.yml",
+      ]);
+    }).pipe(services.runPromise));
 
-test("the repository named by FU4_TASK_DIR meets every requirement", () =>
-  Effect.gen(function* underTest() {
-    const root = yield* SOLUTION_UNDER_TEST;
-    const failed = yield* Option.match(root, {
-      onNone: () => Effect.succeed<readonly string[]>([]),
-      onSome: failedRequirements,
-    });
+  test("the repository named by FU4_TASK_DIR meets every requirement", () =>
+    Effect.gen(function* underTest() {
+      const root = yield* SOLUTION_UNDER_TEST;
+      const failed = yield* Option.match(root, {
+        onNone: () => Effect.succeed<readonly string[]>([]),
+        onSome: failedRequirements,
+      });
 
-    expect(failed).toStrictEqual([]);
-  }).pipe(services.runPromise));
+      expect(failed).toStrictEqual([]);
+    }).pipe(services.runPromise));
+});

@@ -3,7 +3,7 @@
 The landing page of a React site on the shared look of `@r_masseater/react-ui` needs a hero that shows a name whose letters react to the pointer, and the whole hero shifts with the pointer while it is over the hero.
 Write `hero.tsx`, exporting `Hero({ name })`.
 
-## Starting files and grading
+## Check
 
 There are no starting files besides the installed package.
 

@@ -10,7 +10,7 @@ Write `add-script.ts` exporting `addScript(directory, name, command)`, an Effect
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `edit-package-manifests: add a script`.
+[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: edit-package-manifests`.
 
 - Expected: After `addScript("app", "test", "vp test run")` the file holds `name`, `type`, and both `build` and `test` scripts.
 - The mistake the skill warns about: Writing back what `readPackageJson` returned drops `type`; passing only `{ scripts: { test } }` to `updatePackageJson` drops `build`. The check fails for both.

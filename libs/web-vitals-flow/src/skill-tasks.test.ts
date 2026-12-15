@@ -16,7 +16,7 @@ import {
 } from "effect";
 import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { afterAll, expect, test } from "vite-plus/test";
+import { afterAll, describe, expect, test } from "vite-plus/test";
 
 import { NEXT_PAGE, SHIFTING_PAGE, STABLE_PAGE } from "./skill-tasks.test.fixture.ts";
 
@@ -200,23 +200,25 @@ const MEASURED_NOTHING = [
   "the failure must name the shifting load and CLS",
 ];
 
-test("measure-web-vitals: a CI gate in a container passes a stable site and fails a shifting one with its reports", () =>
-  Effect.gen(function* correct() {
-    const problems = yield* grade(gateInContainer);
+describe("skill task: measure-web-vitals", () => {
+  test("a CI gate in a container passes a stable site and fails a shifting one with its reports", () =>
+    Effect.gen(function* correct() {
+      const problems = yield* grade(gateInContainer);
 
-    expect(problems).toStrictEqual([]);
-  }).pipe(services.runPromise));
+      expect(problems).toStrictEqual([]);
+    }).pipe(services.runPromise));
 
-test("measure-web-vitals: the grader rejects --chrome-flags with its value split off", () =>
-  Effect.gen(function* split() {
-    const problems = yield* grade(gateWithSplitChromeFlags);
+  test("the grader rejects --chrome-flags with its value split off", () =>
+    Effect.gen(function* split() {
+      const problems = yield* grade(gateWithSplitChromeFlags);
 
-    expect(problems).toStrictEqual(expect.arrayContaining(MEASURED_NOTHING));
-  }).pipe(services.runPromise));
+      expect(problems).toStrictEqual(expect.arrayContaining(MEASURED_NOTHING));
+    }).pipe(services.runPromise));
 
-test("measure-web-vitals: the grader rejects fewer than three runs", () =>
-  Effect.gen(function* oneRun() {
-    const problems = yield* grade(gateWithOneRun);
+  test("the grader rejects fewer than three runs", () =>
+    Effect.gen(function* oneRun() {
+      const problems = yield* grade(gateWithOneRun);
 
-    expect(problems).toStrictEqual(expect.arrayContaining(MEASURED_NOTHING));
-  }).pipe(services.runPromise));
+      expect(problems).toStrictEqual(expect.arrayContaining(MEASURED_NOTHING));
+    }).pipe(services.runPromise));
+});

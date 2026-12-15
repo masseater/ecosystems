@@ -5,7 +5,7 @@ import type { PlatformError } from "effect";
 import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
 import type { HttpServerError } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 
 import {
   CHILD_SPAN,
@@ -201,50 +201,52 @@ const passes = ({ arrivesLate, neverArrives }: Grade): boolean =>
   neverArrives.exitCode !== SUCCESS &&
   Str.includes("Missing spans")(neverArrives.stderr);
 
-test.concurrent(
-  "a deploy check that sends its own request and waits passes late spans and fails missing ones",
-  () =>
-    grade(checksTheDeployedRequest).pipe(
-      Effect.tap((result) =>
-        Effect.sync(() => {
-          expect(result.arrivesLate.exitCode).toBe(SUCCESS);
-          expect(result.neverArrives.stderr).toContain(
-            `Missing spans: ${ROOT_SPAN}, ${CHILD_SPAN}`,
-          );
-          expect(passes(result)).toBe(true);
-        }),
+describe("skill task: check-spans-after-deploy", () => {
+  test.concurrent(
+    "a deploy check that sends its own request and waits passes late spans and fails missing ones",
+    () =>
+      grade(checksTheDeployedRequest).pipe(
+        Effect.tap((result) =>
+          Effect.sync(() => {
+            expect(result.arrivesLate.exitCode).toBe(SUCCESS);
+            expect(result.neverArrives.stderr).toContain(
+              `Missing spans: ${ROOT_SPAN}, ${CHILD_SPAN}`,
+            );
+            expect(passes(result)).toBe(true);
+          }),
+        ),
+        Effect.runPromise,
       ),
-      Effect.runPromise,
-    ),
-  TIMEOUT,
-);
+    TIMEOUT,
+  );
 
-test.concurrent(
-  "a deploy check without its own request passes on the spans of the previous deploy",
-  () =>
-    grade(readsAnyRecentSpan).pipe(
-      Effect.tap((result) =>
-        Effect.sync(() => {
-          expect(result.neverArrives.exitCode).toBe(SUCCESS);
-          expect(passes(result)).toBe(false);
-        }),
+  test.concurrent(
+    "a deploy check without its own request passes on the spans of the previous deploy",
+    () =>
+      grade(readsAnyRecentSpan).pipe(
+        Effect.tap((result) =>
+          Effect.sync(() => {
+            expect(result.neverArrives.exitCode).toBe(SUCCESS);
+            expect(passes(result)).toBe(false);
+          }),
+        ),
+        Effect.runPromise,
       ),
-      Effect.runPromise,
-    ),
-  TIMEOUT,
-);
+    TIMEOUT,
+  );
 
-test.concurrent(
-  "a deploy check without a wait fails when the spans arrive after the one built-in retry",
-  () =>
-    grade(checksOnlyOnce).pipe(
-      Effect.tap((result) =>
-        Effect.sync(() => {
-          expect(result.arrivesLate.exitCode).not.toBe(SUCCESS);
-          expect(passes(result)).toBe(false);
-        }),
+  test.concurrent(
+    "a deploy check without a wait fails when the spans arrive after the one built-in retry",
+    () =>
+      grade(checksOnlyOnce).pipe(
+        Effect.tap((result) =>
+          Effect.sync(() => {
+            expect(result.arrivesLate.exitCode).not.toBe(SUCCESS);
+            expect(passes(result)).toBe(false);
+          }),
+        ),
+        Effect.runPromise,
       ),
-      Effect.runPromise,
-    ),
-  TIMEOUT,
-);
+    TIMEOUT,
+  );
+});

@@ -15,7 +15,7 @@ import { FetchHttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 import { defineConfig, resolveConfig } from "vite-plus";
 import type { UserConfig } from "vite-plus";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, test } from "vite-plus/test";
 
 import { ORDER_ID } from "./skill-tasks.test.fixture.ts";
 
@@ -97,16 +97,18 @@ const gradeCheck = (check: OrderCheck): Effect.Effect<Readonly<Record<string, bo
     { concurrency: 1 },
   );
 
-test("assert-telemetry-in-tests: a check passes on the instrumented code and fails on the broken one", () =>
-  Effect.gen(function* orderTelemetry() {
-    const waits = yield* gradeCheck(waitsForOrder);
-    const readsFirst = yield* gradeCheck(readsFirstSpan);
+describe("skill task: assert-telemetry-in-tests", () => {
+  test("a check passes on the instrumented code and fails on the broken one", () =>
+    Effect.gen(function* orderTelemetry() {
+      const waits = yield* gradeCheck(waitsForOrder);
+      const readsFirst = yield* gradeCheck(readsFirstSpan);
 
-    expect({ waits, readsFirst }).toStrictEqual({
-      waits: { onCorrectCode: true, onBrokenCode: false },
-      readsFirst: { onCorrectCode: false, onBrokenCode: false },
-    });
-  }).pipe(Effect.runPromise));
+      expect({ waits, readsFirst }).toStrictEqual({
+        waits: { onCorrectCode: true, onBrokenCode: false },
+        readsFirst: { onCorrectCode: false, onBrokenCode: false },
+      });
+    }).pipe(Effect.runPromise));
+});
 
 /** @hime5 workers-otel.test.skill-tasks-telemetry.test-task */
 const TEST_TASK = { command: "vp test run", cache: { input: ["src/**"] } };
@@ -175,18 +177,20 @@ const gradeLapse = (config: UserConfig): Effect.Effect<LapseGrade> =>
     })),
   );
 
-test("trace-vitest-runs: Vitest sends its spans when the endpoint reaches the cached test task", () =>
-  Effect.gen(function* lapseConfigs() {
-    const grades = yield* Effect.forEach(
-      Rec.toEntries(LAPSE_CONFIGS),
-      ([name, config]) => gradeLapse(config).pipe(Effect.map((grade) => [name, grade] as const)),
-      { concurrency: 1 },
-    );
+describe("skill task: trace-vitest-runs", () => {
+  test("Vitest sends its spans when the endpoint reaches the cached test task", () =>
+    Effect.gen(function* lapseConfigs() {
+      const grades = yield* Effect.forEach(
+        Rec.toEntries(LAPSE_CONFIGS),
+        ([name, config]) => gradeLapse(config).pipe(Effect.map((grade) => [name, grade] as const)),
+        { concurrency: 1 },
+      );
 
-    expect(Rec.fromEntries(grades)).toStrictEqual({
-      start: { sendsSpans: false, testTaskRuns: true, testTaskSeesOtelEnv: false },
-      correct: { sendsSpans: true, testTaskRuns: true, testTaskSeesOtelEnv: true },
-      pluginOnly: { sendsSpans: true, testTaskRuns: true, testTaskSeesOtelEnv: false },
-      withoutTask: { sendsSpans: true, testTaskRuns: false, testTaskSeesOtelEnv: true },
-    });
-  }).pipe(Effect.runPromise));
+      expect(Rec.fromEntries(grades)).toStrictEqual({
+        start: { sendsSpans: false, testTaskRuns: true, testTaskSeesOtelEnv: false },
+        correct: { sendsSpans: true, testTaskRuns: true, testTaskSeesOtelEnv: true },
+        pluginOnly: { sendsSpans: true, testTaskRuns: true, testTaskSeesOtelEnv: false },
+        withoutTask: { sendsSpans: true, testTaskRuns: false, testTaskSeesOtelEnv: true },
+      });
+    }).pipe(Effect.runPromise));
+});

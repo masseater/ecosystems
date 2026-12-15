@@ -10,7 +10,7 @@ Write `findings.ts` exporting `lintFindings(script)`, which runs `node <script>`
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `run-commands: a non-zero exit is an answer`.
+[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: run-commands`.
 
 - Expected: `dirty.js` gives `{ clean: false, report: "a.ts:1 unused variable" }` and `clean.js` gives `{ clean: true, report: "" }`, both without failing.
 - The mistake the skill warns about: A solution built on `outputOf` fails with `CommandFailed` for `dirty.js`, and the check fails.
