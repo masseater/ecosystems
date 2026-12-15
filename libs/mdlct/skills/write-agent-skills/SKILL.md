@@ -120,6 +120,7 @@ When the package is published to npm, read [publishing skills with TanStack Inte
 - No numbered step headings (`Step 1`, `1.`, `手順 1`) and no ordered list longer than five items in `SKILL.md`; move a long procedure to a use case.
 - No wording that expires: dates in prose, `as of`, `currently`, `現時点`.
 - An inline code path whose first segment exists next to `SKILL.md` must exist completely.
+- Write every command that runs one of the skill's scripts in `SKILL.md` (or its `allowed-tools`) as `${CLAUDE_SKILL_DIR}/scripts/<name>.ts`, because Claude Code replaces `${CLAUDE_SKILL_DIR}` only there. A use case or reference names the script with a link such as `[scripts/check.ts](../scripts/check.ts)`, and a command there fails `skill-md/script-commands-outside-skill-md`.
 
 ## Common Mistakes
 

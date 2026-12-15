@@ -20,7 +20,7 @@ const isMarkdown = Str.endsWith(".md");
 const CONFIG: Y8Config = { extends: [recommended(), mdlct()], cache: false };
 
 /** @hime5 mdlct.test.dialect-rules.shown */
-const SHOWN = /^(?:mdlct\/|docs\/link-target-exists$)/u;
+const SHOWN = /^(?:mdlct\/|docs\/link-target-exists$|skill-md\/script-commands-outside-skill-md$)/u;
 
 /** @hime5 mdlct.test.dialect-rules.reported-schema */
 const Reported = Schema.Struct({ rule: Schema.String, file: Schema.String, line: Schema.Finite });
@@ -77,6 +77,10 @@ layer(nodeServices)("the mdlct dialect", (it) => {
   it.effect("reports misspelled and empty sections", () => reportsExpected("headings"));
 
   it.effect("reports links that are broken or not pinned", () => reportsExpected("links"));
+
+  it.effect("reports commands of a skill's scripts outside SKILL.md", () =>
+    reportsExpected("scripts"),
+  );
 
   it.effect("reports the frontmatter and sections of the documents a skill bundles", () =>
     reportsExpected("documents"),

@@ -10,3 +10,5 @@ export type { SkillIndex } from "./skill-file.ts";
 export { PREREQUISITES, prerequisitesOf } from "./sections.ts";
 export { directoryOf, joinPath } from "./paths.ts";
 export { isArchivedUrl, isGithubUrl, isWebUrl, needsArchive } from "./web-links.ts";
+export { scriptMentions } from "./script-mentions.ts";
+export type { MentionKind, ScriptMention } from "./script-mentions.ts";
