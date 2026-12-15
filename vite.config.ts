@@ -84,7 +84,7 @@ export default defineConfig({
       skills: ["conventions", "github", "japanese"],
     },
     "shadcn-ui/ui": {
-      commit: "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      commit: "e6e247e855b0a72d056db5645541a39399ddf6da",
       root: "skills",
       skills: ["shadcn"],
     },
