@@ -4,14 +4,9 @@ import { expect, test } from "vite-plus/test";
 import { DEFAULT_CUTOFF, cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict, Verdicts } from "#/judge/index.ts";
 
-import {
-  DEFAULT_MODEL as DEFAULT_MODEL_ID,
-  ProbeListener,
-  asksTogether,
-  branchesFor,
-  detect,
-} from "./detect.ts";
+import { ProbeListener, detect } from "./detect.ts";
 import type { Detection, DetectOptions, ProbeEvent } from "./detect.ts";
+import { DEFAULT_MODEL as DEFAULT_MODEL_ID, asksTogether, branchesFor } from "./model.ts";
 
 /** @hime5 injection-bisect.test.detect.mercury-cutoff */
 const MERCURY_CUTOFF = 0.9;
