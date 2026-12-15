@@ -1,4 +1,5 @@
 import {
+  getLeadingCommentRanges,
   isEnumDeclaration,
   isFunctionDeclaration,
   isInterfaceDeclaration,
@@ -33,8 +34,8 @@ export interface Definition {
 /** @hime5 doc-migrate.code-lines */
 const CODE_LINES = 30;
 
-/** @hime5 doc-migrate.trailing-doc */
-const TRAILING_DOC = /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*$/u;
+/** @hime5 doc-migrate.doc-open */
+const DOC_OPEN = "/**";
 
 const isDefinition = (node: Node): boolean =>
   (isVariableStatement(node) && isSourceFile(node.parent)) ||
@@ -82,18 +83,12 @@ const nameOf = (node: Node): string => {
   return "default";
 };
 
-const docOf = (source: string, node: Node, start: number): Option.Option<DocBlock> => {
-  const leading = Str.slice(node.pos, start)(source);
-  return pipe(
-    Option.fromNullishOr(TRAILING_DOC.exec(leading)),
-    Option.map((match) => {
-      const docStart = node.pos + match.index;
-      const [found] = match;
-      const text = Str.trimEnd(found);
-      return { start: docStart, end: docStart + text.length, text };
-    }),
+const docOf = (source: string, node: Node): Option.Option<DocBlock> =>
+  pipe(
+    Arr.last(getLeadingCommentRanges(source, node.pos) ?? []),
+    Option.map(({ pos, end }) => ({ start: pos, end, text: Str.slice(pos, end)(source) })),
+    Option.filter(({ text }) => Str.startsWith(DOC_OPEN)(text)),
   );
-};
 
 const codeOf = (text: string): string => {
   const lines = Str.split(text, "\n");
@@ -111,7 +106,7 @@ const definitionOf =
     const start = node.getStart(sourceFile);
     const position = sourceFile.getLineAndCharacterOfPosition(start);
     const lineStart = start - position.character;
-    const doc = docOf(source, node, start);
+    const doc = docOf(source, node);
     const line = position.line + POSITION_BASE;
     return {
       line,
