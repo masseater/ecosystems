@@ -29,6 +29,9 @@ runs:
         cp "$GITHUB_WORKSPACE/.github/linux-packages.txt" "$RUNNER_TEMP/linux-packages.txt"
         printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "20";' 'Acquire::https::Timeout "20";' 'DPkg::Lock::Timeout "120";' |
           sudo tee /etc/apt/apt.conf.d/99-setup-timeouts > /dev/null
+        mkdir -p "$RUNNER_TEMP/apt-sources"
+        cp /etc/apt/sources.list.d/ubuntu.sources "$RUNNER_TEMP/apt-sources/"
+        ubuntu_only="Dir::Etc::SourceParts=$RUNNER_TEMP/apt-sources"
         (
           for attempt in 1 2; do
             status=0
@@ -36,8 +39,8 @@ runs:
             {
               sudo timeout -k 10 120 bash -c 'while fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1; do sleep 1; done' &&
                 sudo dpkg --configure -a &&
-                sudo timeout -k 10 60 apt-get update &&
-                xargs -a "$RUNNER_TEMP/linux-packages.txt" sudo env DEBIAN_FRONTEND=noninteractive timeout -k 10 240 apt-get install -y
+                sudo timeout -k 10 60 apt-get -o "$ubuntu_only" update &&
+                xargs -a "$RUNNER_TEMP/linux-packages.txt" sudo env DEBIAN_FRONTEND=noninteractive timeout -k 10 240 apt-get -o "$ubuntu_only" install -y
             } || status="$?"
             if [ "$status" -eq 0 ]; then
               break
