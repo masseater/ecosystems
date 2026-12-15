@@ -1,11 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { String as Text } from "effect";
-
-/** @hime5 desktop-shell.endpoint.regex-special */
-const SPECIAL = /[$()*+.?[\\\]^{|}/]/gu;
 
 const origin = (scheme: string): RegExp => {
-  const base = Text.replaceAll(SPECIAL, String.raw`\$&`)(convertFileSrc("", scheme));
+  const base = RegExp.escape(convertFileSrc("", scheme));
   return new RegExp(`^${base}`, "u");
 };
 

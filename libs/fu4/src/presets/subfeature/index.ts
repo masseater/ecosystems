@@ -1,13 +1,10 @@
-import { Option, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 fu4.subfeature.whitespace */
 const WHITESPACE = /\s/u;
 
 /** @hime5 fu4.subfeature.whitespace-runs */
-const RUNS = /\s+/gu;
-
-/** @hime5 fu4.subfeature.regex-special */
-const SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
+const RUNS = /\s+/u;
 
 /** @hime5 fu4.subfeature.fragment */
 export type Fragment =
@@ -26,15 +23,16 @@ export interface Subfeature {
   readonly fragment: Fragment;
 }
 
-const escaped = (text: string): string => Str.replaceAll(SPECIAL, String.raw`\$&`)(text);
-
 export const fragmentOf = (text: string): Fragment => {
   if (!WHITESPACE.test(text)) {
     return { type: "raw", text };
   }
   return {
     type: "pattern",
-    pattern: new RegExp(Str.replaceAll(RUNS, String.raw`\s+`)(escaped(text)), "u"),
+    pattern: new RegExp(
+      pipe(text, Str.split(RUNS), Arr.map(RegExp.escape), Arr.join(String.raw`\s+`)),
+      "u",
+    ),
   };
 };
 
