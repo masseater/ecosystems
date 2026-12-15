@@ -25,7 +25,8 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3]
     concurrency:
-      group: verify-${{ github.ref }}-${{ matrix.shard }}
+      group: verify-${{ github.ref }}-${{ github.event_name }}-${{ matrix.shard }}
+      cancel-in-progress: true
     env:
       OTEL_TRACES_EXPORTER: otlp
       OTEL_EXPORTER_OTLP_ENDPOINT: http://127.0.0.1:4318
@@ -35,22 +36,14 @@ jobs:
           persist-credentials: false
       - uses: $/.github/shared-actions/setup
         with:
-          save: "false"
-          session-path: "true"
-          rust-cache: "false"
-          sccache: "true"
-          telemetry: "true"
-          playwright: ""
           cache: "true"
-          native: "true"
-          tools: ""
+          toolchain: "native"
       - uses: $/.github/shared-actions/verify
         timeout-minutes: 30
         with:
           full-history: "true"
           task: ci
           save-caches: "false"
-          share: ${{ strategy.job-index == 0 }}
           shard: ${{ strategy.job-index }}
           shards: ${{ strategy.job-total }}
       - if: always()
@@ -62,12 +55,8 @@ jobs:
     needs: shard
     if: always() && needs.shard.result != 'cancelled'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    permissions: {}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: $/.github/shared-actions/verify-shards
         with:
           result: ${{ needs.shard.result }}
@@ -84,15 +73,8 @@ jobs:
           persist-credentials: false
       - uses: $/.github/shared-actions/setup
         with:
-          save: "false"
-          native: "false"
           cache: "true"
-          session-path: "false"
-          tools: ""
-          rust-cache: "false"
-          sccache: "false"
-          telemetry: "false"
-          playwright: ""
+          toolchain: "none"
       - id: plan
         env:
           BEFORE: ${{ github.event.before }}
@@ -114,21 +96,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/shared-actions/setup
+      - id: setup
+        uses: $/.github/shared-actions/setup
         with:
-          save: "false"
-          rust-cache: "false"
-          sccache: "true"
           cache: "true"
-          session-path: "true"
-          native: "true"
-          tools: ""
-          telemetry: "false"
-          playwright: ""
+          toolchain: "native"
       - uses: $/.github/shared-actions/credentials
         with:
           only: ""
-      - working-directory: /home/user/${{ github.event.repository.name }}
+      - working-directory: ${{ steps.setup.outputs.root }}
         env:
           DIRECTORY: ${{ matrix.directory }}
         run: vp run --ignore-depends-on "compat:$DIRECTORY"

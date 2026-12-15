@@ -1,5 +1,5 @@
 name: verify
-description: After the repository's setup action, fetch the pushed commits and run vp run ci, which runs verify and the tests, against them with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository> where cloud sessions check out so that cache keys hold the same paths (the checkout that the setup action moved there with session-path, or else a bind mount with a second install), going on with each task verify depends on after a failure so that the cache fills, and on the default branch of a public repository publish those caches as an artifact for cloud sessions
+description: After the repository's setup action, fetch the pushed commits and run vp run ci, which runs verify and the tests, against them with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository>, where the setup action moved the checkout so that cache keys hold the paths of cloud sessions, going on with each task verify depends on after a failure so that the cache fills, and on the default branch of a public repository let shard 0 publish those caches as an artifact for cloud sessions
 inputs:
   task:
     required: true
@@ -10,9 +10,6 @@ inputs:
   save-caches:
     required: true
     description: Whether this job saves the caches that only a run of every task fills, the Vite Task cache as a new entry as large as the whole cache and the pnpm metadata when the run added files. A repository that pushes often lets only the one job that runs every task save them, and the other jobs restore the newest entries
-  share:
-    required: true
-    description: Whether this job publishes the caches for cloud sessions, so that only one job of a run does
   shard:
     required: true
     description: Which of the shards this job runs, counted from 0
@@ -89,15 +86,8 @@ runs:
         VERIFY_SHARD_REPORT: ${{ runner.temp }}/verify-shard/report.json
       run: |
         root="/home/user/${GITHUB_REPOSITORY#*/}"
-        moved=true
-        if ! [ "$GITHUB_WORKSPACE" -ef "$root" ]; then
-          moved=false
-          sudo mkdir -p "$root"
-          sudo mount --bind "$GITHUB_WORKSPACE" "$root"
-        fi
         cd "$root"
         export PATH="${PATH//"$GITHUB_WORKSPACE"/$root}"
-        "$moved" || vp install --frozen-lockfile
         node "$GITHUB_ACTION_PATH/verify.ts"
     - if: always() && steps.verify.outcome != 'skipped'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -131,7 +121,7 @@ runs:
         path: ${{ runner.temp }}/verify-shard/report.json
         retention-days: 1
     - id: share
-      if: always() && inputs.share == 'true' && steps.verify.outcome != 'skipped' && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && !github.event.repository.private
+      if: always() && inputs.shard == '0' && steps.verify.outcome != 'skipped' && github.event_name == 'push' && github.ref_name == github.event.repository.default_branch && !github.event.repository.private
       shell: bash
       run: |
         find . -path ./node_modules/.pnpm -prune -o -type d -path '*/node_modules/.cache' -print -prune |

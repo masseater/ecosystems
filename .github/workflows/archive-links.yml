@@ -29,15 +29,8 @@ jobs:
           persist-credentials: false
       - uses: $/.github/shared-actions/setup
         with:
-          save: "false"
           cache: "true"
-          session-path: "false"
-          native: "true"
-          tools: ""
-          rust-cache: "true"
-          sccache: "false"
-          telemetry: "false"
-          playwright: ""
+          toolchain: "none"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ inputs.repository }}

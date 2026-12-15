@@ -1,41 +1,29 @@
 name: setup
-description: Install Vite+, Node.js, pnpm and the dependencies of the repository, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached, and, for a job that builds native code, the apt packages listed in the repository's .github/linux-packages.txt, sccache, the Rust build cache and the OpenTelemetry Collector
+description: Install Vite+, Node.js, pnpm and the dependencies of the repository at /home/user/<repository> on Linux, where cloud sessions check out, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached, and, for a job that builds native code, the apt packages listed in the repository's .github/linux-packages.txt and sccache. A job that sets OTEL_EXPORTER_OTLP_ENDPOINT and installs the tools also gets the OpenTelemetry Collector, which writes what it receives over OTLP on 127.0.0.1:4318 and the CPU and memory of the runner to files that the telemetry-files action keeps
 inputs:
   cache:
     required: true
-    description: Whether to restore the toolchain, the pnpm store, the pnpm metadata, the tools and the verified lockfile from the Actions cache. A job that builds what is released turns it off, so that nothing a cache holds reaches the release
-  save:
+    description: Whether to restore the toolchain, the pnpm store, the pnpm metadata, the tools and the verified lockfile from the Actions cache, and, for a native toolchain, to compile Rust through sccache, which fetches each crate's compiled output from the GitHub Actions cache only when a Rust task really runs. A job that builds what is released turns it off, so that nothing a cache holds reaches the release
+  toolchain:
     required: true
-    description: Whether this job saves the pnpm store, pruned to what the lockfile needs, as the entry for this lockfile when the restore did not hit it exactly. Only the scheduled cache workflow sets it, so that a lockfile change on the default branch adds no entry of the store's size per push
-  session-path:
-    required: true
-    description: Whether to move the checkout to /home/user/<repository>, where cloud sessions check out, and mount it back at the workspace before the install, so that the one install runs under the paths that cache keys hold and still hard links from the package store
-  native:
-    required: true
-    description: Whether to install the tools of vite.config.ts and the apt packages of .github/linux-packages.txt on a Linux runner, with the apt packages installing in the background while the other steps run
-  tools:
-    required: true
-    description: Whether the install fetches the tools of vite.config.ts. Empty follows native, so a job that skips the apt packages can still ask for the tools
-  rust-cache:
-    required: true
-    description: Whether a job that installs the native tools also restores and saves the Rust build cache
-  sccache:
-    required: true
-    description: Whether Rust compiles through sccache, which fetches each crate's compiled output from the GitHub Actions cache only when a Rust task really runs
-  telemetry:
-    required: true
-    description: Whether a job that installs the tools of vite.config.ts starts the OpenTelemetry Collector, one of those tools, which writes what it receives over OTLP on 127.0.0.1:4318 and the CPU and memory of the runner to files that the telemetry-files action keeps
-  playwright:
-    required: true
-    description: The workspace directory, relative to the repository root, whose playwright-core installs the WebKit and Firefox builds of Playwright, cached per playwright-core version, and the system libraries they need. Empty installs neither
+    description: What the job installs beyond Vite+, Node.js, pnpm and the dependencies. none installs nothing more, tools also fetches the tools of vite.config.ts, and native also installs the apt packages of .github/linux-packages.txt on a Linux runner, in the background while the other steps run
 outputs:
   root:
     description: The directory the install ran in, where a job runs vp so that the relative links under .pnpm resolve and the task cache keys match
     value: ${{ steps.root.outputs.root }}
+  store-hit:
+    description: Whether the restore of the pnpm store hit the entry of this lockfile exactly
+    value: ${{ steps.store.outputs.cache-hit }}
+  store-path:
+    description: The directory of the pnpm store
+    value: ${{ steps.store-path.outputs.path }}
+  store-key:
+    description: The cache key of the pnpm store for this lockfile, under which the scheduled cache workflow saves the pruned store
+    value: ${{ steps.store-key.outputs.key }}
 runs:
   using: composite
   steps:
-    - if: ${{ inputs.native == 'true' && runner.os == 'Linux' && hashFiles('.github/linux-packages.txt') != '' }}
+    - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' }}
       shell: bash
       run: |
         cp "$GITHUB_WORKSPACE/.github/linux-packages.txt" "$RUNNER_TEMP/linux-packages.txt"
@@ -88,12 +76,17 @@ runs:
     - id: store-path
       shell: bash
       run: echo "path=$(vp pm cache dir)" >> "$GITHUB_OUTPUT"
+    - id: store-key
+      shell: bash
+      env:
+        KEY: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      run: echo "key=$KEY" >> "$GITHUB_OUTPUT"
     - id: store
       if: ${{ inputs.cache == 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.store-path.outputs.path }}
-        key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+        key: ${{ steps.store-key.outputs.key }}
         restore-keys: pnpm-store-${{ runner.os }}-${{ runner.arch }}-
     - id: metadata
       if: ${{ inputs.cache == 'true' }}
@@ -109,13 +102,12 @@ runs:
         key: vpa-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vpa-lock.json') }}
     - shell: bash
       env:
-        SESSION_PATH: ${{ inputs.session-path }}
         METADATA_FILES: ${{ runner.temp }}/pnpm-metadata-files
-        VPA_TOOLS: ${{ inputs.tools || inputs.native }}
+        VPA_TOOLS: ${{ inputs.toolchain != 'none' }}
       run: |
         mkdir -p ~/.cache/pnpm
         { find ~/.cache/pnpm -path '*/v*/*' -type f 2>/dev/null || true; } | wc -l > "$METADATA_FILES"
-        if [ "$SESSION_PATH" = true ]; then
+        if [ "$RUNNER_OS" = Linux ]; then
           root="/home/user/${GITHUB_REPOSITORY#*/}"
           sudo mkdir -p "${root%/*}"
           sudo mv "$GITHUB_WORKSPACE" "$root"
@@ -124,14 +116,6 @@ runs:
           cd "$root"
         fi
         vp install --frozen-lockfile
-    - if: ${{ inputs.cache == 'true' && inputs.save == 'true' && steps.store.outputs.cache-hit != 'true' }}
-      shell: bash
-      run: vp exec pnpm store prune
-    - if: ${{ inputs.cache == 'true' && inputs.save == 'true' && steps.store.outputs.cache-hit != 'true' }}
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ steps.store-path.outputs.path }}
-        key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
     - if: ${{ inputs.cache == 'true' && steps.lockfile-verified.outputs.cache-hit != 'true' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -139,52 +123,33 @@ runs:
         key: lockfile-verified-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
     - id: root
       shell: bash
-      env:
-        SESSION_PATH: ${{ inputs.session-path }}
       run: |
         root="$GITHUB_WORKSPACE"
-        if [ "$SESSION_PATH" = true ]; then
+        if [ "$RUNNER_OS" = Linux ]; then
           root="/home/user/${GITHUB_REPOSITORY#*/}"
         fi
         echo "root=$root" >> "$GITHUB_OUTPUT"
         ln -sfn "$root/.pnpm/rust/bin" /tmp/rust-bin
     - shell: bash
       run: echo /tmp/rust-bin >> "$GITHUB_PATH"
-    - if: ${{ (inputs.tools || inputs.native) == 'true' && inputs.telemetry == 'true' }}
+    - if: ${{ inputs.toolchain != 'none' && env.OTEL_EXPORTER_OTLP_ENDPOINT != '' }}
       shell: bash
       env:
         OTEL_FILES: ${{ runner.temp }}/otel
       run: |
         mkdir -p "$OTEL_FILES"
         nohup "$GITHUB_WORKSPACE/node_modules/.bin/otelcol" --config "$GITHUB_ACTION_PATH/otelcol.yaml" > "$OTEL_FILES/collector.log" 2>&1 &
-    - if: ${{ inputs.native == 'true' && runner.os == 'Linux' && hashFiles('.github/linux-packages.txt') != '' }}
+    - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' }}
       shell: bash
       run: |
         tail --pid="$(cat "$RUNNER_TEMP/linux-packages.pid")" -s 0.2 -n +1 -f "$RUNNER_TEMP/linux-packages.log"
         status="$(cat "$RUNNER_TEMP/linux-packages.status")"
         exit "$status"
-    - id: playwright
-      if: ${{ inputs.playwright != '' }}
-      shell: bash
-      working-directory: ${{ steps.root.outputs.root }}/${{ inputs.playwright }}
-      run: echo "version=$(node -p 'require("playwright-core/package.json").version')" >> "$GITHUB_OUTPUT"
-    - if: ${{ inputs.playwright != '' }}
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.cache/ms-playwright
-        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-webkit-firefox
-    - if: ${{ inputs.playwright != '' }}
-      shell: bash
-      working-directory: ${{ steps.root.outputs.root }}/${{ inputs.playwright }}
-      run: |
-        cli="$(node -p 'require("node:path").join(require("node:path").dirname(require.resolve("playwright-core/package.json")), "cli.js")')"
-        node "$cli" install webkit firefox
-        node "$cli" install-deps webkit firefox
-    - if: ${{ inputs.sccache == 'true' }}
+    - if: ${{ inputs.toolchain == 'native' && inputs.cache == 'true' }}
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       with:
         version: v0.21.0
-    - if: ${{ inputs.sccache == 'true' }}
+    - if: ${{ inputs.toolchain == 'native' && inputs.cache == 'true' }}
       shell: bash
       env:
         SCCACHE_GHA_ENABLED: "true"
@@ -196,7 +161,3 @@ runs:
         else
           echo "::warning::sccache did not start, so Rust compiles without a cache"
         fi
-    - if: ${{ inputs.native == 'true' && inputs.rust-cache == 'true' }}
-      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      with:
-        cache-on-failure: "true"

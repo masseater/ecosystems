@@ -60,7 +60,11 @@ const reported = Effect.fn("reported")(function* reported(text: string) {
     text,
     config: {
       plugins: { practices: practicesPlugin },
-      rules: { "practices/workflow-cancel": "error", "practices/full-history-checkout": "error" },
+      rules: {
+        "practices/workflow-cancel": "error",
+        "practices/full-history-checkout": "error",
+        "practices/default-value": "error",
+      },
     },
   });
   return pipe(
@@ -103,6 +107,29 @@ test("lets a checkout fetch a shallow history", () =>
   Effect.gen(function* shallowHistory() {
     const found = yield* reported(
       workflow("on: push\n", "        with:\n          fetch-depth: 1\n"),
+    );
+
+    expect(found).toStrictEqual([]);
+  }).pipe(services.runPromise));
+
+test("reports settings that repeat the defaults of GitHub Actions", () =>
+  Effect.gen(function* defaults() {
+    const found = yield* reported(
+      "name: ci\non: workflow_dispatch\nconcurrency:\n  group: ci\n  cancel-in-progress: false\njobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 360\n    concurrency:\n      group: test\n      cancel-in-progress: false\n    strategy:\n      fail-fast: true\n      matrix:\n        os: [a, b]\n    steps:\n      - run: echo ok\n",
+    );
+
+    expect(found).toStrictEqual([
+      "practices/default-value:5",
+      "practices/default-value:7",
+      "practices/default-value:12",
+      "practices/default-value:14",
+    ]);
+  }).pipe(services.runPromise));
+
+test("lets settings that differ from the defaults or come from an expression", () =>
+  Effect.gen(function* notDefaults() {
+    const found = yield* reported(
+      `name: ci\non: workflow_dispatch\nconcurrency:\n  group: ci\n  cancel-in-progress: \${{ github.ref != 'refs/heads/main' }}\njobs:\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: 30\n    concurrency:\n      group: test\n      cancel-in-progress: true\n    strategy:\n      fail-fast: false\n      matrix:\n        os: [a, b]\n    steps:\n      - run: echo ok\n`,
     );
 
     expect(found).toStrictEqual([]);

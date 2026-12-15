@@ -2,6 +2,10 @@ name: release
 
 on:
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      TAKUMI_GUARD_TOKEN:
+        required: true
 
 permissions: {}
 
@@ -10,7 +14,6 @@ env:
 
 concurrency:
   group: release
-  cancel-in-progress: false
 
 jobs:
   dispatch:
@@ -26,15 +29,8 @@ jobs:
           persist-credentials: false
       - uses: $/.github/shared-actions/setup
         with:
-          save: "false"
-          native: "false"
           cache: "true"
-          session-path: "false"
-          tools: ""
-          rust-cache: "false"
-          sccache: "false"
-          telemetry: "false"
-          playwright: ""
+          toolchain: "none"
       - run: vp exec msch publish dispatch main
         env:
           GH_TOKEN: ${{ github.token }}
