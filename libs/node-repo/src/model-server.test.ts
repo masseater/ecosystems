@@ -48,6 +48,9 @@ const ONE = 1;
 /** @hime5 node-repo.test.model-server.two */
 const TWO = 2;
 
+/** @hime5 node-repo.test.model-server.probe-signal */
+const PROBE_SIGNAL = 0;
+
 /** @hime5 node-repo.test.model-server.no-pid */
 const NO_PID = -1;
 
@@ -94,17 +97,40 @@ export const layer = Layer.effect(
 ).pipe(Layer.provide(NodeFileSystem.layer));
 `;
 
+const pidOf = (state: ServerState): number => {
+  if (state.running) {
+    return state.pid;
+  }
+  return NO_PID;
+};
+
+const isAlive = (pid: number): Effect.Effect<boolean> =>
+  Effect.try({
+    try: () => pid !== NO_PID && process.kill(pid, PROBE_SIGNAL),
+    catch: () => pid,
+  }).pipe(Effect.orElseSucceed(() => false));
+
+const exited = (pid: number): Effect.Effect<boolean> =>
+  isAlive(pid).pipe(Effect.repeat({ schedule: STATUS_CHECK, until: (alive) => !alive }));
+
 const freshOptionsWith = Effect.fn("freshOptionsWith")(function* makeOptions(source: string) {
   const fs = yield* FileSystem.FileSystem;
   const directory = yield* fs.makeTempDirectoryScoped();
   const engine = `${directory}/engine.ts`;
   yield* fs.writeFileString(engine, source);
-  return {
+  const options = {
     socket: `${directory}/s.sock`,
     cache: `${directory}/cache`,
     engine,
     idleMillis: IDLE_MILLIS,
   };
+  yield* Effect.addFinalizer(() =>
+    Effect.promise(() => status(options)).pipe(
+      Effect.flatMap((state) => exited(pidOf(state))),
+      Effect.timeoutOption(Duration.millis(AFTER_IDLE_MILLIS)),
+    ),
+  );
+  return options;
 });
 
 /** @hime5 node-repo.test.model-server.fresh-options */
@@ -117,13 +143,6 @@ const stateOf = (options: Options): Effect.Effect<ServerState> =>
 
 const embedding = (options: EmbedOptions): Effect.Effect<readonly (readonly number[])[]> =>
   Effect.promise(() => embed(options));
-
-const pidOf = (state: ServerState): number => {
-  if (state.running) {
-    return state.pid;
-  }
-  return NO_PID;
-};
 
 const modelCount = (state: ServerState): number => {
   if (state.running) {
