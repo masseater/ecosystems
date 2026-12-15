@@ -1,6 +1,7 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import {
+  characterAt,
   destinationOf,
   internalDestinationOf,
   linksOf,
@@ -77,13 +78,6 @@ const isLocalCharacter = (character: string): boolean =>
   isAsciiDigit(character) ||
   character === "_" ||
   Str.includes(character)(LOCAL_SYMBOLS);
-
-const characterAt = (text: string, at: number): string =>
-  pipe(
-    text,
-    Str.charAt(at),
-    Option.getOrElse(() => ""),
-  );
 
 const itemAt = (items: readonly string[], at: number): string =>
   pipe(

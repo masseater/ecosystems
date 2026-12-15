@@ -143,6 +143,7 @@ const failingFindings =
       Array.dedupe,
     );
 
+/** @hime5 workers-otel.vitest-otlp-semconv.listening */
 const listening = Effect.gen(function* serverListen() {
   const server = createServer().listen(ANY_PORT, LOOPBACK);
   yield* Effect.tryPromise({ try: () => once(server, "listening"), catch: checkFailed });

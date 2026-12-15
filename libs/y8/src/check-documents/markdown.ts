@@ -202,7 +202,7 @@ export const titleOf = (context: RuleContext): Option.Option<Heading> =>
 export const afterTitle = (context: RuleContext): Option.Option<MarkdownNode> =>
   Arr.get(leadingBlocks(context), ONE);
 
-const characterAt = (text: string, at: number): string =>
+export const characterAt = (text: string, at: number): string =>
   pipe(
     text,
     Str.charAt(at),
