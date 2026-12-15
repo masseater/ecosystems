@@ -1,3 +1,5 @@
+import { parse as parseJsdoc } from "comment-parser";
+import type { Line } from "comment-parser";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 doc-migrate.doc-content */
@@ -27,35 +29,43 @@ const MINIMUM_WORDS = 1;
 /** @hime5 doc-migrate.word-gap */
 const WORD_GAP = 1;
 
-/** @hime5 doc-migrate.tag-line */
-const TAG_LINE = /^\s*@/u;
-
 /** @hime5 doc-migrate.paragraph-break */
 const PARAGRAPH_BREAK = /\n\s*\n/u;
 
 /** @hime5 doc-migrate.whitespace-run */
 const WHITESPACE_RUN = /\s+/u;
 
-/** @hime5 doc-migrate.line-star */
-const LINE_STAR = /^\s*\*\s?/u;
+const contentOf = ({ tokens }: Line): string =>
+  Str.trimEnd(
+    Arr.join(
+      [
+        tokens.tag,
+        tokens.postTag,
+        tokens.type,
+        tokens.postType,
+        tokens.name,
+        tokens.postName,
+        tokens.description,
+      ],
+      "",
+    ),
+  );
 
-const linesOf = (doc: string): readonly string[] =>
+const sourceOf = (doc: string): readonly Line[] =>
   pipe(
-    doc,
-    Str.replace(/^\/\*\*[^\S\n]*/u, ""),
-    Str.replace(/\s*\*\/$/u, ""),
-    Str.split("\n"),
-    Arr.map((line) => Str.trimEnd(Str.replace(LINE_STAR, "")(line))),
+    Arr.head(parseJsdoc(doc, { spacing: "preserve" })),
+    Option.match({ onNone: () => [], onSome: ({ source }) => source }),
   );
 
 const trimmed = (lines: readonly string[]): readonly string[] =>
   pipe(lines, Arr.dropWhile(Str.isEmpty), Arr.reverse, Arr.dropWhile(Str.isEmpty), Arr.reverse);
 
 const partsOf = (doc: string): DocParts => {
-  const lines = linesOf(doc);
+  const source = sourceOf(doc);
+  const lines = pipe(source, Arr.map(contentOf));
   return pipe(
-    lines,
-    Arr.findFirstIndex((line) => TAG_LINE.test(line)),
+    source,
+    Arr.findFirstIndex(({ tokens }) => Str.isNonEmpty(tokens.tag)),
     Option.match({
       onNone: (): DocParts => ({ body: trimmed(lines), tags: [] }),
       onSome: (at): DocParts => ({

@@ -1,3 +1,7 @@
+import { once } from "node:events";
+import { createServer } from "node:net";
+import type { Server } from "node:net";
+
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import type { Scope } from "effect";
 import {
@@ -18,7 +22,7 @@ import {
   String,
   pipe,
 } from "effect";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import type { TestProject } from "vite-plus/test/node";
 
@@ -50,11 +54,21 @@ const READY_TIMEOUT = Duration.seconds(READY_TIMEOUT_SECONDS);
 /** @hime5 workers-otel.vitest-otlp-semconv.report-indent */
 const REPORT_INDENT = "\n  ";
 
-/** @hime5 workers-otel.vitest-otlp-semconv.grpc-listener */
-const GRPC_LISTENER = /OTLP gRPC listener started on (?<address>[\d.]+:\d+)/v;
+/** @hime5 workers-otel.vitest-otlp-semconv.loopback */
+const LOOPBACK = "127.0.0.1";
 
-/** @hime5 workers-otel.vitest-otlp-semconv.admin */
-const ADMIN = /POST to (?<admin>http:\/\/[\d.]+:\d+)\/stop/v;
+/** @hime5 workers-otel.vitest-otlp-semconv.any-port */
+const ANY_PORT = 0;
+
+/** @hime5 workers-otel.vitest-otlp-semconv.bound-address */
+const BoundAddress = Schema.Struct({ port: Schema.Int });
+
+/** @hime5 workers-otel.vitest-otlp-semconv.ports */
+interface Ports {
+  readonly grpc: number;
+  readonly http: number;
+  readonly admin: number;
+}
 
 /** @hime5 workers-otel.vitest-otlp-semconv.weaver */
 interface Weaver {
@@ -129,27 +143,38 @@ const failingFindings =
       Array.dedupe,
     );
 
-const grpcOf = (log: string): Option.Option<string> =>
-  pipe(
-    log,
-    String.match(GRPC_LISTENER),
-    Option.flatMap((match) => Option.fromNullishOr(match.groups)),
-    Option.flatMap((groups) => Option.fromNullishOr(groups["address"])),
-    Option.map((address) => `http://${address}`),
+/** @hime5 workers-otel.vitest-otlp-semconv.listening */
+const listening = Effect.gen(function* serverListen() {
+  const server = createServer().listen(ANY_PORT, LOOPBACK);
+  yield* Effect.tryPromise({ try: () => once(server, "listening"), catch: checkFailed });
+  return server;
+});
+
+const closed = (server: Server): Effect.Effect<void> =>
+  Effect.asVoid(
+    Effect.promise(() => {
+      const closing = once(server, "close");
+      server.close();
+      return closing;
+    }),
   );
 
-const adminOf = (log: string): Option.Option<string> =>
-  pipe(
-    log,
-    String.match(ADMIN),
-    Option.flatMap((match) => Option.fromNullishOr(match.groups)),
-    Option.flatMap((groups) => Option.fromNullishOr(groups["admin"])),
-  );
+const freePort: Effect.Effect<number, SemconvCheckFailed, Scope.Scope> = Effect.acquireRelease(
+  listening,
+  closed,
+).pipe(
+  Effect.flatMap((server) => Schema.decodeUnknownEffect(BoundAddress)(server.address())),
+  Effect.mapBoth({ onFailure: checkFailed, onSuccess: ({ port }) => port }),
+);
 
-const addressOf = (log: string): Option.Option<Weaver> =>
-  Option.all({ grpc: grpcOf(log), admin: adminOf(log) });
+/** @hime5 workers-otel.vitest-otlp-semconv.free-ports */
+const freePorts: Effect.Effect<Ports, SemconvCheckFailed> = Effect.scoped(
+  Effect.all({ grpc: freePort, http: freePort, admin: freePort }, { concurrency: "unbounded" }),
+);
 
-const liveCheck = (semconv: ResolvedSemconv): ChildProcess.Command =>
+const urlOf = (port: number): string => `http://${LOOPBACK}:${port}`;
+
+const liveCheck = (semconv: ResolvedSemconv, ports: Ports): ChildProcess.Command =>
   ChildProcess.make(semconv.weaver, [
     "registry",
     "live-check",
@@ -157,12 +182,14 @@ const liveCheck = (semconv: ResolvedSemconv): ChildProcess.Command =>
     semconv.registry,
     "--input-source",
     "otlp",
+    "--otlp-grpc-address",
+    LOOPBACK,
     "--otlp-grpc-port",
-    "0",
+    globalThis.String(ports.grpc),
     "--otlp-http-port",
-    "0",
+    globalThis.String(ports.http),
     "--admin-port",
-    "0",
+    globalThis.String(ports.admin),
     "--format",
     "json",
     "--output",
@@ -174,23 +201,28 @@ const startWeaver = (
 ): Effect.Effect<
   Weaver,
   SemconvCheckFailed,
-  Scope.Scope | ChildProcessSpawner.ChildProcessSpawner
+  Scope.Scope | ChildProcessSpawner.ChildProcessSpawner | HttpClient.HttpClient
 > =>
   Effect.gen(function* weaverStart() {
+    const ports = yield* freePorts;
+    const weaver: Weaver = { grpc: urlOf(ports.grpc), admin: urlOf(ports.admin) };
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const handle = yield* spawner.spawn(liveCheck(semconv)).pipe(Effect.mapError(checkFailed));
+    const handle = yield* spawner
+      .spawn(liveCheck(semconv, ports))
+      .pipe(Effect.mapError(checkFailed));
     const log = MutableRef.make("");
     yield* handle.stderr.pipe(
       Stream.decodeText,
       Stream.runForEach((text) => Effect.sync(() => MutableRef.update(log, String.concat(text)))),
       Effect.forkScoped,
     );
-    return yield* Effect.sync(() => log.pipe(MutableRef.get, addressOf)).pipe(
-      Effect.flatMap(Effect.fromOption),
+    yield* HttpClient.get(`${weaver.admin}/health`).pipe(
+      Effect.flatMap(HttpClientResponse.filterStatusOk),
       Effect.retry(READY_POLL),
       Effect.timeout(READY_TIMEOUT),
       Effect.mapError(() => checkFailed(`weaver did not start:\n${MutableRef.get(log)}`)),
     );
+    return weaver;
   }).pipe(Effect.withSpan("vitest-otlp.semconv.start"));
 
 const reportOf = (
@@ -231,7 +263,11 @@ const noTeardown: Teardown = () => runtime.runPromise(Effect.void);
 const checkedRun = (
   project: TestProject,
   semconv: ResolvedSemconv,
-): Effect.Effect<Teardown, SemconvCheckFailed, ChildProcessSpawner.ChildProcessSpawner> => {
+): Effect.Effect<
+  Teardown,
+  SemconvCheckFailed,
+  ChildProcessSpawner.ChildProcessSpawner | HttpClient.HttpClient
+> => {
   const scope = Scopes.makeUnsafe();
   const finish = (weaver: Weaver): Effect.Effect<void, SemconvCheckFailed, HttpClient.HttpClient> =>
     reportOf(weaver).pipe(

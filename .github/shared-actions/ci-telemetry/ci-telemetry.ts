@@ -4,6 +4,19 @@ import path from "node:path";
 
 import { env, field, run, stringField } from "#shared/runner.ts";
 
+import {
+  ACTION_END,
+  ACTION_START,
+  commandOf,
+  FIRST,
+  NANOS_PER_MILLI,
+  NOT_FOUND,
+  stampedOf,
+  taskEndOf,
+  taskStartOf,
+} from "./log-line.ts";
+import type { Groups } from "./log-line.ts";
+
 /** @hime5 ecosystems.ci-telemetry.step */
 export interface Step {
   readonly name: string;
@@ -48,58 +61,20 @@ interface Line {
   readonly sequence: string;
 }
 
-/** @hime5 ecosystems.ci-telemetry.groups */
-type Groups = (name: string) => string;
-
 /** @hime5 ecosystems.ci-telemetry.transition */
 interface Transition {
-  readonly pattern: RegExp;
+  readonly parse: (body: string) => Groups | undefined;
   readonly apply: (state: State, line: Line, found: Groups) => State;
 }
-
-/** @hime5 ecosystems.ci-telemetry.stamped-line */
-const STAMPED =
-  /^\uFEFF?(?<seconds>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.(?<ticks>\d{7})Z (?<body>.*)$/u;
-
-/** @hime5 ecosystems.ci-telemetry.action-start */
-const ACTION_START = /^##\[start-action display=(?<display>.*);id=(?<id>[^;\]]+)\]$/u;
-
-/** @hime5 ecosystems.ci-telemetry.action-end */
-const ACTION_END =
-  /^##\[end-action id=(?<id>[^;\]]+);outcome=[^;]+;conclusion=(?<conclusion>[^;]+);duration_ms=\d+\]$/u;
-
-/** @hime5 ecosystems.ci-telemetry.task-start */
-const TASK_START =
-  /^\[(?<name>[^\]]+)\] (?:~\S*)?\$ (?<command>.*) [◉○⊘] (?<cache>(?:remote )?cache (?:hit|miss|disabled))(?:: (?<reason>.*?))?(?:, (?:replaying|executing))?$/u;
-
-/** @hime5 ecosystems.ci-telemetry.task-end */
-const TASK_END = /^── \[(?<name>[^\]]+)\] ──$/u;
-
-/** @hime5 ecosystems.ci-telemetry.nanos-per-milli */
-const NANOS_PER_MILLI = 1_000_000n;
-
-/** @hime5 ecosystems.ci-telemetry.nanos-per-tick */
-const NANOS_PER_TICK = 100n;
 
 /** @hime5 ecosystems.ci-telemetry.step-start-slack */
 const STEP_START_SLACK = 1_000_000_000n;
 
-/** @hime5 ecosystems.ci-telemetry.not-found */
-const NOT_FOUND = -1;
-
 /** @hime5 ecosystems.ci-telemetry.last */
 const LAST = -1;
 
-/** @hime5 ecosystems.ci-telemetry.first */
-const FIRST = 0;
-
 /** @hime5 ecosystems.ci-telemetry.action-id-attribute */
 const ACTION_ID = "github.action.id";
-
-const groupsOf =
-  (groups: Readonly<Record<string, string>> = {}): Groups =>
-  (name) =>
-    groups[name] ?? "";
 
 const stepKeyAt = (job: string, steps: readonly Step[], time: bigint): string => {
   const index = steps.findLastIndex((step) => step.start <= time + STEP_START_SLACK);
@@ -186,11 +161,11 @@ const taskStarted = (state: State, line: Line, found: Groups): State => {
 
 /** @hime5 ecosystems.ci-telemetry.transitions */
 const TRANSITIONS: readonly Transition[] = [
-  { pattern: ACTION_START, apply: actionStarted },
-  { pattern: ACTION_END, apply: actionEnded },
-  { pattern: TASK_START, apply: taskStarted },
+  { parse: commandOf(ACTION_START), apply: actionStarted },
+  { parse: commandOf(ACTION_END), apply: actionEnded },
+  { parse: taskStartOf, apply: taskStarted },
   {
-    pattern: TASK_END,
+    parse: taskEndOf,
     apply: (state, line, found) => taskClosed(state, found("name"), line.time),
   },
 ];
@@ -203,15 +178,11 @@ const parentOf = (state: State, step: string): string => {
   return enclosing.key;
 };
 
-const timeOf = (stamped: Groups): bigint =>
-  BigInt(Date.parse(`${stamped("seconds")}Z`)) * NANOS_PER_MILLI +
-  BigInt(stamped("ticks")) * NANOS_PER_TICK;
-
 const applied = (state: State, line: Line): State => {
   for (const transition of TRANSITIONS) {
-    const found = transition.pattern.exec(line.body);
-    if (found !== null) {
-      return transition.apply(state, line, groupsOf(found.groups));
+    const found = transition.parse(line.body);
+    if (found !== undefined) {
+      return transition.apply(state, line, found);
     }
   }
   return state;
@@ -220,16 +191,15 @@ const applied = (state: State, line: Line): State => {
 const afterLine =
   (job: string, steps: readonly Step[]) =>
   (state: State, text: string): State => {
-    const match = STAMPED.exec(text);
-    if (match === null) {
+    const stamped = stampedOf(text);
+    if (stamped === undefined) {
       return state;
     }
-    const stamped = groupsOf(match.groups);
-    const time = timeOf(stamped);
+    const { time, body } = stamped;
     return applied(state, {
       job,
       time,
-      body: stamped("body"),
+      body,
       parent: parentOf(state, stepKeyAt(job, steps, time)),
       sequence: String(state.spans.length + state.actions.length + state.tasks.length),
     });
