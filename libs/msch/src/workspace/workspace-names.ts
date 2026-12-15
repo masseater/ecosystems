@@ -31,7 +31,10 @@ export interface NamedWorkspace {
 
 /** @internal */
 export const patternOf = (names: readonly string[]): RegExp => {
-  const alternatives = pipe(names, Arr.map(RegExp.escape));
+  const alternatives = pipe(
+    names,
+    Arr.map((name) => RegExp.escape(name)),
+  );
   return new RegExp(
     `(?<![\\p{L}\\p{N}_-])(?:${Arr.join(alternatives, ALTERNATIVE)})(?![\\p{L}\\p{N}_-])`,
     "gu",

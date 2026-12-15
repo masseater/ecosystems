@@ -30,7 +30,12 @@ export const fragmentOf = (text: string): Fragment => {
   return {
     type: "pattern",
     pattern: new RegExp(
-      pipe(text, Str.split(RUNS), Arr.map(RegExp.escape), Arr.join(String.raw`\s+`)),
+      pipe(
+        text,
+        Str.split(RUNS),
+        Arr.map((part) => RegExp.escape(part)),
+        Arr.join(String.raw`\s+`),
+      ),
       "u",
     ),
   };

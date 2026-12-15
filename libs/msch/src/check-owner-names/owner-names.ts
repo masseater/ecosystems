@@ -76,7 +76,11 @@ const scopedSpans = (scopes: readonly string[], source: string): readonly Span[]
   if (!Arr.isReadonlyArrayNonEmpty(scopes)) {
     return [];
   }
-  const names = pipe(scopes, Arr.map(RegExp.escape), Arr.join("|"));
+  const names = pipe(
+    scopes,
+    Arr.map((name) => RegExp.escape(name)),
+    Arr.join("|"),
+  );
   return spansOf(new RegExp(`(?:${names})[\\w.*/-]*`, "gu"), source);
 };
 
