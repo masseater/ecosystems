@@ -1342,9 +1342,6 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:>=0.10.0
         version: link:../node-repo
-      '@r_masseater/y8':
-        specifier: workspace:>=0.18.0
-        version: link:../y8
       mdast-util-to-string:
         specifier: 'catalog:'
         version: 4.0.0
@@ -1373,6 +1370,9 @@ importers:
       '@r_masseater/path-kit':
         specifier: workspace:*
         version: link:../path-kit
+      '@r_masseater/y8':
+        specifier: workspace:*
+        version: link:../y8
       '@types/mdast':
         specifier: 'catalog:'
         version: 4.0.4

@@ -54,7 +54,6 @@
   },
   "dependencies": {
     "@r_masseater/node-repo": "workspace:>=0.10.0",
-    "@r_masseater/y8": "workspace:>=0.18.0",
     "mdast-util-to-string": "catalog:",
     "remark-parse": "catalog:",
     "shell-quote": "catalog:",
@@ -66,6 +65,7 @@
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/path-kit": "workspace:*",
+    "@r_masseater/y8": "workspace:*",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
@@ -74,9 +74,14 @@
   },
   "peerDependencies": {
     "@effect/platform-node": "^4.1.0",
+    "@r_masseater/y8": ">=0.18.0",
     "effect": "^4.1.0"
   },
-  "peerDependenciesMeta": {},
+  "peerDependenciesMeta": {
+    "@r_masseater/y8": {
+      "optional": true
+    }
+  },
   "engines": {
     "node": ">=26.13.1"
   }
