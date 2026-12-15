@@ -1,13 +1,11 @@
 import { Array as Arr, Match, Option, Order, String as Str, pipe } from "effect";
 
+import { AUTO } from "./auto.ts";
 import type { Parser, Span } from "./parser.ts";
 import { DEFAULT_PARSERS } from "./parsers.ts";
 
 /** @hime5 injection-bisect.segment.first-offset */
 const FIRST = 0;
-
-/** @hime5 injection-bisect.segment.auto-format */
-export const AUTO = "auto";
 
 /** @hime5 injection-bisect.segment.sentence */
 const SENTENCE =

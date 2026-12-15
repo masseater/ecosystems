@@ -12,14 +12,7 @@ import {
 import { cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
 
-/** @hime5 injection-bisect.detect.default-model */
-export const DEFAULT_MODEL = "respan/span-01-lite";
-
-/** @hime5 injection-bisect.detect.min-branches */
-const MIN_BRANCHES = 2;
-
-/** @hime5 injection-bisect.detect.separating-providers */
-const SEPARATING_PROVIDERS = ["typesafe/", "inception/"] as const;
+import { DEFAULT_MODEL, MIN_BRANCHES, asksTogether, branchesFor } from "./model.ts";
 
 /** @hime5 injection-bisect.detect.one-sentence */
 const ONE_SENTENCE = 1;
@@ -36,15 +29,6 @@ export interface DetectOptions {
   readonly format?: string;
   readonly unreadable?: readonly Unreadable[] | undefined;
 }
-
-export const branchesFor = (sentenceCount: number): number =>
-  Math.max(MIN_BRANCHES, Math.ceil(Math.sqrt(sentenceCount)));
-
-export const asksTogether = (model: string): boolean =>
-  pipe(
-    SEPARATING_PROVIDERS,
-    Arr.some((provider) => Str.startsWith(provider)(model)),
-  );
 
 /** @hime5 injection-bisect.detect.probe */
 export interface Probe extends Span, Verdict {
