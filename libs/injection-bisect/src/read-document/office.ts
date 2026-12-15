@@ -1,5 +1,4 @@
 import { Array as Arr, Effect, Record } from "effect";
-import { parseOffice } from "officeparser";
 
 import type { Reader, ReadError } from "#/document/index.ts";
 import { readErrorOf } from "#/document/index.ts";
@@ -17,10 +16,10 @@ const KINDS = {
 type Kind = keyof typeof KINDS;
 
 const markdownOf = (bytes: Uint8Array, fileType: Kind): Effect.Effect<string, ReadError> =>
-  Effect.tryPromise({
-    try: () => parseOffice(bytes, { fileType }),
-    catch: readErrorOf,
-  }).pipe(
+  Effect.tryPromise({ try: () => import("officeparser"), catch: readErrorOf }).pipe(
+    Effect.flatMap(({ parseOffice }) =>
+      Effect.tryPromise({ try: () => parseOffice(bytes, { fileType }), catch: readErrorOf }),
+    ),
     Effect.flatMap((ast) =>
       Effect.tryPromise({
         try: () => ast.to("md"),
