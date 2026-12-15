@@ -2,8 +2,9 @@ import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
 import { array, boolean, constant, integer, record, subarray, tuple } from "fast-check";
 import type { Arbitrary } from "fast-check";
+import { expect, test } from "vite-plus/test";
 
-import { closureOf, minimalRoots, partition } from "./verify.ts";
+import { SLICED_TASK, closureOf, isSliced, minimalRoots, partition, slicedRun } from "./verify.ts";
 import type { Durations, Plan, PlannedTask } from "./verify.ts";
 
 /** @hime5 ecosystems.test.verify.runs */
@@ -29,6 +30,9 @@ const MAX_SHARDS = 8;
 
 /** @hime5 ecosystems.test.verify.max-duration */
 const MAX_DURATION = 5000;
+
+/** @hime5 ecosystems.test.verify.slices */
+const SLICES = 3;
 
 /** @hime5 ecosystems.test.verify.verify-task */
 const VERIFY_TASK = "verify";
@@ -60,6 +64,9 @@ interface ShardAudit {
 }
 
 const taskName = (index: number): string => {
+  if (index === ONE) {
+    return SLICED_TASK;
+  }
   if (index % EVEN === ZERO) {
     return `libs/pkg-${String(index)}#check`;
   }
@@ -207,8 +214,19 @@ const auditShard = (plan: Plan, shardRoots: readonly string[]): ShardAudit => {
   };
 };
 
-const auditAllShards = (plan: Plan, shards: readonly (readonly string[])[]): ShardAudit => {
-  const coveredSet = new Set<string>();
+const slicedClosure = (plan: Plan, sliced: boolean): ReadonlySet<string> => {
+  if (!sliced) {
+    return new Set();
+  }
+  return closureOf(plan, SLICED_TASK);
+};
+
+const auditAllShards = (
+  plan: Plan,
+  shards: readonly (readonly string[])[],
+  sliced: boolean,
+): ShardAudit => {
+  const coveredSet = new Set<string>(slicedClosure(plan, sliced));
   let minimalSubsetValid = true;
   let minimalAntichainValid = true;
   for (const shardRoots of shards) {
@@ -231,7 +249,7 @@ oracleProperty({
   ],
   law: {
     statement:
-      "For any acyclic task DAG, duration map, and shard count >= 1, partition assigns every executable root to exactly one shard, and running minimalRoots per shard covers 100% of reachable tasks with zero omissions while keeping each shard's minimal roots an antichain.",
+      "For any acyclic task DAG, duration map, and shard count >= 1, partition assigns every executable root except the sliced test task to exactly one shard, every shard runs its slice of the test task, and running minimalRoots per shard together with the test task covers 100% of reachable tasks with zero omissions while keeping each shard's minimal roots an antichain.",
     authority: AUTHORITY,
     limits: "Assumes an acyclic task dependency graph (DAG) with finite non-negative durations.",
   },
@@ -241,8 +259,9 @@ oracleProperty({
     fixedSeeds: FIXED_SEEDS,
   },
   model: (plan) => {
-    const roots = specExecutableRoots(plan.plan, VERIFY_TASK);
-    const covered = [...reachableFrom(plan.plan, roots)].toSorted();
+    const executable = specExecutableRoots(plan.plan, VERIFY_TASK);
+    const roots = executable.filter((root) => root !== SLICED_TASK);
+    const covered = [...reachableFrom(plan.plan, executable)].toSorted();
     return {
       shardCount: plan.count,
       totalAssignedCount: roots.length,
@@ -260,7 +279,8 @@ oracleProperty({
       verifyTask: VERIFY_TASK,
     });
     const flatRoots = shards.flat();
-    const audit = auditAllShards(plan.plan, shards);
+    const sliced = isSliced(plan.plan, VERIFY_TASK);
+    const audit = auditAllShards(plan.plan, shards, sliced);
     observe("shardCount", shards.length);
     observe("totalAssignedCount", flatRoots.length);
     observe("assignedRootsSorted", [...new Set(flatRoots)].toSorted());
@@ -307,4 +327,16 @@ oracleProperty({
         expected: expected.minimalAntichainValid,
       }),
     ]),
+});
+
+test("every shard runs its own slice of the test task, and the slices cover all of them", () => {
+  const slices = Array.from({ length: SLICES }, (_slot, index) =>
+    slicedRun({ index, count: SLICES }),
+  );
+
+  expect(slices).toStrictEqual([
+    ["-w", "test", "--shard=1/3"],
+    ["-w", "test", "--shard=2/3"],
+    ["-w", "test", "--shard=3/3"],
+  ]);
 });

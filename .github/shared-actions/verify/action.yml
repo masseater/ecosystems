@@ -15,7 +15,7 @@ inputs:
     description: Which of the shards this job runs, counted from 0
   shards:
     required: true
-    description: How many jobs split the tasks verify depends on, each running its share and reporting it for verify-shards to check
+    description: How many jobs split the tasks verify depends on, each running its share and its slice of the test task (vitest --shard) and reporting it for verify-shards to check
 runs:
   using: composite
   steps:
