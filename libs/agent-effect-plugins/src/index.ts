@@ -25,6 +25,7 @@ export {
   ManifestFieldsSchema,
   PluginManifestSchema,
   definePlugin,
+  launchedScripts,
   moduleFiles,
   pluginFiles,
 } from "#/define-plugin/index.ts";

@@ -12,7 +12,7 @@ import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts"
 import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
 
-import { codePathExists } from "./code-path-rules.ts";
+import { codePathExists, scriptCommandsOutsideSkillMd } from "./code-path-rules.ts";
 import {
   skillDescriptionPerson,
   skillListFirst,
@@ -38,6 +38,7 @@ const SKILL: RuleSet = {
     "no-skill-names": noSkillNames,
     "no-shouting": noShouting,
     "code-paths-exist": codePathExists,
+    "script-commands-outside-skill-md": scriptCommandsOutsideSkillMd,
   },
 };
 
@@ -74,7 +75,12 @@ export const skillMd = (options: SkillMdOptions = {}): Y8Config => ({
         ...whenGiven((headings) => option("purpose-first", { headings }))(options.purpose),
         ...whenGiven((headings) => option("usecases", { headings }))(options.usecases),
         ...whenGiven((lists) => option("list-first", { lists }))(options.lists),
+        [`${SKILL.plugin}/script-commands-outside-skill-md`]: "off",
       },
+    },
+    {
+      files: ["**/skills/*/usecases/**/*.md", "**/skills/*/references/**/*.md"],
+      rules: { [`${SKILL.plugin}/script-commands-outside-skill-md`]: "error" },
     },
   ],
 });

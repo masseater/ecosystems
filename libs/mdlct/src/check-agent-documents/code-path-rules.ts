@@ -4,6 +4,8 @@ import { defineRule, descendants, directoryOf, joinPath, normalized } from "@r_m
 import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
+import { scriptMentions } from "#/skill/index.ts";
+
 /** @hime5 mdlct.code-path-rules.backticks */
 const BACKTICK = "`";
 
@@ -105,6 +107,63 @@ export const codePathExists: Rule = defineRule({
           !pipe(candidates, Arr.some(context.exists))
         ) {
           context.report({ node, message: `Path ${path} does not exist` });
+        }
+      }
+    },
+  }),
+});
+
+/** @hime5 mdlct.code-path-rules.skills-directory */
+const SKILLS_DIRECTORY = "skills";
+
+/** @hime5 mdlct.code-path-rules.scripts-part */
+const SCRIPTS_PART = "scripts/";
+
+/** @hime5 mdlct.code-path-rules.skill-root-depth */
+const SKILL_ROOT_DEPTH = 2;
+
+const skillRootOf = (file: string): Option.Option<string> => {
+  const parts = segments(file);
+  return pipe(
+    parts,
+    Arr.findLastIndex((part) => Str.Equivalence(part, SKILLS_DIRECTORY)),
+    Option.filter((index) => index + SKILL_ROOT_DEPTH < parts.length),
+    Option.map((index) => Arr.join(Arr.take(parts, index + SKILL_ROOT_DEPTH), SEPARATOR)),
+  );
+};
+
+const scriptPartOf = (word: string): Option.Option<string> =>
+  pipe(
+    Str.indexOf(SCRIPTS_PART)(word),
+    Option.map((index) => Str.slice(index)(word)),
+  );
+
+/** @hime5 mdlct.code-path-rules.script-commands-outside-skill-md */
+export const scriptCommandsOutsideSkillMd: Rule = defineRule({
+  meta: {
+    description: `A Markdown file of a skill other than SKILL.md holds a command that runs one of the skill's scripts, though Claude Code replaces \${CLAUDE_SKILL_DIR} only in SKILL.md`,
+  },
+  create: (context) => ({
+    document: (): void => {
+      for (const root of Option.toArray(skillRootOf(context.filename))) {
+        const found = pipe(
+          scriptMentions(context.text),
+          Arr.filter(({ kind }) => kind === "word"),
+          Arr.flatMap((mention) =>
+            pipe(
+              scriptPartOf(mention.text),
+              Option.filter((part) => context.exists(joinPath(root, part))),
+              Option.map((part) => ({ mention, part })),
+              Option.toArray,
+            ),
+          ),
+        );
+        for (const { mention, part } of found) {
+          context.report({
+            line: mention.line,
+            column: mention.column,
+            message: `${mention.text} runs ${part} from a file other than SKILL.md, where Claude Code does not replace \${CLAUDE_SKILL_DIR}. Write the command in SKILL.md as \${CLAUDE_SKILL_DIR}/${part}, and name the script here with a link instead.`,
+          });
         }
       }
     },
