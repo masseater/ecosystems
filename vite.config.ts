@@ -65,7 +65,7 @@ export default defineConfig({
       skills: ["stop-describing-ui"],
     },
     "cloudflare/skills": {
-      commit: "26a7b484ceb2a820a38febe110d190e8cefc7913",
+      commit: "8ebf273daf72906e3f9b2cef5ec3c3e3e3fe7d96",
       root: "skills",
       skills: ["cloudflare", "workers-best-practices"],
     },
@@ -79,7 +79,7 @@ export default defineConfig({
       skills: ["elysiajs"],
     },
     "philtzjp/skills": {
-      commit: "af0c243b9ff21588d2a0a26840153a4e7eadb227",
+      commit: "3b9db9744107da64c7d68091241e2f1294c72e7e",
       root: ".agents/skills",
       skills: ["conventions", "github", "japanese"],
     },
