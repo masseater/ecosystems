@@ -23,6 +23,9 @@ const HALF = 2;
 /** @hime5 ecosystems.verify.separator */
 const SEPARATOR = "#";
 
+/** @hime5 ecosystems.verify.sliced-task */
+export const SLICED_TASK = "test";
+
 /** @hime5 ecosystems.verify.planned-task */
 export interface PlannedTask {
   readonly dependsOn: readonly string[];
@@ -172,6 +175,9 @@ export const rootsOf = (plan: Plan, verifyTask: string): readonly string[] => [
   ...new Set(dependenciesOf(plan, verifyTask).flatMap((root) => expanded(plan, root))),
 ];
 
+export const isSliced = (plan: Plan, verifyTask: string): boolean =>
+  rootsOf(plan, verifyTask).includes(SLICED_TASK);
+
 const weigher = (durations: Durations): ((task: string) => number) => {
   const fallback = median(Object.values(durations));
   return (task) => durations[task] ?? fallback;
@@ -183,6 +189,7 @@ const heaviestFirst = (
   weightOf: (task: string) => number,
 ): readonly string[] =>
   rootsOf(plan, verifyTask)
+    .filter((root) => root !== SLICED_TASK)
     .map((root) => ({
       root,
       weight: total([...closureOf(plan, root)].map((task) => weightOf(task))),
@@ -245,13 +252,39 @@ export const minimalRoots = (plan: Plan, roots: readonly string[]): readonly str
   );
 };
 
-const runAll = (plan: Plan, roots: readonly string[]): boolean => {
+/** @hime5 ecosystems.verify.slice */
+interface Slice {
+  readonly index: number;
+  readonly count: number;
+}
+
+export const slicedRun = ({ index, count }: Slice): readonly string[] => [
+  "-w",
+  SLICED_TASK,
+  `--shard=${String(index + SINGLE)}/${String(count)}`,
+];
+
+const slicesOf = (plan: Plan, verifyTask: string, slice: Slice): readonly (readonly string[])[] => {
+  if (!isSliced(plan, verifyTask)) {
+    return [];
+  }
+  return [slicedRun(slice)];
+};
+
+const runAll = (
+  plan: Plan,
+  roots: readonly string[],
+  sliced: readonly (readonly string[])[],
+): boolean => {
   const minimal = minimalRoots(plan, roots);
-  const results = groupRun(minimal).map((args) => passes(args));
+  const results = [...groupRun(minimal), ...sliced].map((args) => passes(args));
   if (results.every(Boolean)) {
     return true;
   }
-  const failed = minimal.filter((root) => !passes(selectorOf(root)));
+  const failed = [
+    ...minimal.filter((root) => !passes(selectorOf(root))),
+    ...sliced.filter((args) => !passes(args)).map((args) => args.join(" ")),
+  ];
   console.error(
     `verify failed. Tasks that still fail when each runs on its own: ${failed.join(", ")}`,
   );
@@ -295,8 +328,11 @@ const verifyShard = (verifyTask: string, index: number, count: number): boolean 
   const durations = readDurations(env("VERIFY_DURATIONS"));
   const assignment = partition({ plan, durations, count, verifyTask });
   const roots = assignment[index] ?? [];
-  console.log(`shard ${String(index)} of ${String(count)} runs ${roots.join(", ")}`);
-  const passed = runAll(plan, roots);
+  const sliced = slicesOf(plan, verifyTask, { index, count });
+  console.log(
+    `shard ${String(index)} of ${String(count)} runs ${[...roots, ...sliced.map((args) => args.join(" "))].join(", ")}`,
+  );
+  const passed = runAll(plan, roots, sliced);
   report({ index, assignment, verifyTask });
   return passed;
 };
@@ -306,7 +342,7 @@ const verifyWhole = (verifyTask: string): boolean => {
     return true;
   }
   const plan = readPlan(verifyTask);
-  return runAll(plan, rootsOf(plan, verifyTask));
+  return runAll(plan, rootsOf(plan, verifyTask), []);
 };
 
 const verify = (verifyTask: string, count: number): boolean => {
