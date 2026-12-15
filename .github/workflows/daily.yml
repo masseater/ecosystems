@@ -13,7 +13,6 @@ jobs:
   daily:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 360
     concurrency:
       group: daily
     permissions:
@@ -34,15 +33,8 @@ jobs:
       - id: setup
         uses: $/.github/shared-actions/setup
         with:
-          save: "false"
-          session-path: "true"
-          rust-cache: "false"
-          sccache: "true"
           cache: "true"
-          native: "true"
-          tools: ""
-          telemetry: "true"
-          playwright: ""
+          toolchain: "native"
       - run: vp run daily
         working-directory: ${{ steps.setup.outputs.root }}
         env:

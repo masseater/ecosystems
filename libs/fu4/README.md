@@ -54,11 +54,11 @@ parsed source, can parse a `run:` script with `parseScript`, and reports positio
 List the presets you want in `extends`, or take all of them with `recommended()`. Every rule of a chosen
 preset is an error. Override one in `rules`, such as `"zizmor/stale-action-refs": "warn"`.
 
-| Preset       | Rules                                                                                                                                                      |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `actionlint` | `actionlint/*`: what [actionlint](https://github.com/rhysd/actionlint) reports, with its shellcheck checks                                                 |
-| `zizmor`     | `zizmor/*`: the audits of [zizmor](https://github.com/zizmorcore/zizmor), with its findings and positions                                                  |
-| `practices`  | `practices/*`: `workflow-cancel` (a push-started workflow must not cancel runs) and `full-history-checkout` (`fetch-depth: 0` downloads more on every run) |
+| Preset       | Rules                                                                                                                                                                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actionlint` | `actionlint/*`: what [actionlint](https://github.com/rhysd/actionlint) reports, with its shellcheck checks                                                                                                                                                                          |
+| `zizmor`     | `zizmor/*`: the audits of [zizmor](https://github.com/zizmorcore/zizmor), with its findings and positions                                                                                                                                                                           |
+| `practices`  | `practices/*`: `workflow-cancel` (a push-started workflow must not cancel runs), `full-history-checkout` (`fetch-depth: 0` downloads more on every run) and `default-value` (`fail-fast: true`, `cancel-in-progress: false` and a job's `timeout-minutes: 360` repeat the defaults) |
 
 `actionlint()` takes the options of actionlint's `actionlint.yaml`.
 

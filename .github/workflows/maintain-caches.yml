@@ -20,17 +20,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/shared-actions/setup
+      - id: setup
+        uses: $/.github/shared-actions/setup
         with:
-          save: "true"
           cache: "true"
-          session-path: "true"
-          native: "false"
-          tools: ""
-          rust-cache: "false"
-          sccache: "false"
-          telemetry: "false"
-          playwright: ""
+          toolchain: "none"
+      - if: steps.setup.outputs.store-hit != 'true'
+        working-directory: ${{ steps.setup.outputs.root }}
+        run: vp exec pnpm store prune
+      - if: steps.setup.outputs.store-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup.outputs.store-path }}
+          key: ${{ steps.setup.outputs.store-key }}
 
   prune:
     needs: [store]

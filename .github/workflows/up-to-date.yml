@@ -3,7 +3,6 @@ name: up-to-date
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited]
-  workflow_dispatch:
   workflow_call:
     inputs:
       full-check:
@@ -28,35 +27,24 @@ jobs:
       pull-requests: read
     steps:
       - id: lockfile
-        if: github.event_name == 'pull_request'
         uses: $/.github/shared-actions/pr-changed
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 2
-      - if: github.event_name == 'pull_request'
-        uses: $/.github/shared-actions/setup
+      - uses: $/.github/shared-actions/setup
         with:
           cache: ${{ steps.lockfile.outputs.changed != 'true' }}
-          save: "false"
-          session-path: "true"
-          native: "false"
-          tools: ${{ inputs.full-check && 'true' || 'false' }}
-          rust-cache: "false"
-          sccache: "false"
-          telemetry: "false"
-          playwright: ""
-      - if: github.event_name == 'pull_request'
-        env:
+          toolchain: ${{ inputs.full-check && 'tools' || 'none' }}
+      - env:
           TITLE: ${{ github.event.pull_request.title }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: vp exec msch --message "$TITLE (#$NUMBER)"
-      - if: github.event_name == 'pull_request' && inputs.full-check
+      - if: inputs.full-check
         env:
           COMMITS: ${{ github.event.pull_request.commits }}
         run: git fetch --no-tags --deepen="$COMMITS" origin "$GITHUB_REF"
-      - if: github.event_name == 'pull_request' && inputs.full-check
+      - if: inputs.full-check
         env:
           VPA_BASE: HEAD^1
         run: vp exec msch
