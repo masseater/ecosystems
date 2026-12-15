@@ -26,8 +26,14 @@ import type { TarEntry } from "#/tar-gz.ts";
 
 import { skillNameOf } from "./skill-frontmatter.ts";
 
-/** @hime5 vite-plus-adopt.archive.git-services */
-type GitServices = FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner;
+/**
+ * @hime5 vite-plus-adopt.archive.git-services
+ * @internal
+ */
+export type GitServices =
+  | FileSystem.FileSystem
+  | Path.Path
+  | ChildProcessSpawner.ChildProcessSpawner;
 
 /** @hime5 vite-plus-adopt.archive.git-error */
 type GitError = VpToolsError | PlatformError.PlatformError;
