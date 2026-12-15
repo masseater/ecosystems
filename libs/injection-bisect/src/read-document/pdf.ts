@@ -1,5 +1,5 @@
 import { Effect, Array as Arr, String as Str, pipe } from "effect";
-import { extractImages, extractText, getDocumentProxy } from "unpdf";
+import type * as UnpdfModule from "unpdf";
 
 import type { Reader, ReadError } from "#/document/index.ts";
 import { readErrorOf } from "#/document/index.ts";
@@ -13,10 +13,12 @@ const NO_IMAGES = 0;
 /** @hime5 injection-bisect.pdf.first-page */
 const FIRST_PAGE = 1;
 
-type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
+type Unpdf = typeof UnpdfModule;
+
+type Pdf = Awaited<ReturnType<Unpdf["getDocumentProxy"]>>;
 
 const scannedText =
-  (options: OcrOptions, pdf: Pdf) =>
+  (options: OcrOptions, { extractImages }: Unpdf, pdf: Pdf) =>
   (page: number): Effect.Effect<string, ReadError> =>
     Effect.tryPromise({
       try: () => extractImages(pdf, page, { format: "png" }),
@@ -40,6 +42,8 @@ export const pdfReaderOf = (options: OcrOptions): Reader => ({
   extensions: [".pdf"],
   read: (bytes) =>
     Effect.gen(function* read() {
+      const unpdf = yield* Effect.tryPromise({ try: () => import("unpdf"), catch: readErrorOf });
+      const { extractText, getDocumentProxy } = unpdf;
       const pdf = yield* Effect.tryPromise({
         try: () => getDocumentProxy(Uint8Array.from(bytes)),
         catch: readErrorOf,
@@ -52,7 +56,7 @@ export const pdfReaderOf = (options: OcrOptions): Reader => ({
         text,
         (page, index) => {
           if (Str.trim(page) === "") {
-            return scannedText(options, pdf)(index + FIRST_PAGE);
+            return scannedText(options, unpdf, pdf)(index + FIRST_PAGE);
           }
           return Effect.succeed(page);
         },
