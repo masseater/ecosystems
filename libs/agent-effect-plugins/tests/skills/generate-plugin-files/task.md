@@ -6,7 +6,7 @@ Our plugin `@acme/guard-plugin` has a working hook in `hooks/guard.ts` (exported
 
 ## Starting fixture
 
-The plugin directory with this `package.json`, its dependencies installed, and `hooks/guard.ts` as written by the reference solution of [write-plugin-hooks](../write-plugin-hooks/task.md):
+The plugin directory with this `package.json`, its dependencies installed, and `hooks/guard.ts` as written by the reference solution of [the hook-writing task](../write-plugin-hooks/task.md):
 
 ```json
 {
