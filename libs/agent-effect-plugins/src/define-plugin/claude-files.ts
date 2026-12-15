@@ -46,13 +46,30 @@ const INDENT = 2;
 /** @hime5 agent-effect-plugins.claude-files.installer */
 const INSTALLER = `${PLUGIN_ROOT}/${INSTALL_DEPS_FILE}`;
 
-/** @hime5 agent-effect-plugins.claude-files.regex-special */
-const REGEX_SPECIAL = /[$()*+.?[\\\]^{|}]/gu;
+/** @hime5 agent-effect-plugins.claude-files.exact-characters */
+const EXACT_CHARACTERS: ReadonlySet<string> = new Set(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-",
+);
 
-const escaped = Str.replaceAll(REGEX_SPECIAL, String.raw`\$&`);
+const isExact = (tool: string): boolean =>
+  pipe(
+    tool,
+    Str.split(""),
+    Arr.every((character) => EXACT_CHARACTERS.has(character)),
+  );
+
+const escapedMatcher = (tools: readonly string[]): string =>
+  `^(${pipe(
+    tools,
+    Arr.map((tool) => RegExp.escape(tool)),
+    Arr.join("|"),
+  )})$`;
 
 const toolsMatcher = (tools: readonly string[]): string =>
-  `^(${pipe(tools, Arr.map(escaped), Arr.join("|"))})$`;
+  pipe(
+    Option.liftPredicate(tools, Arr.every(isExact)),
+    Option.match({ onNone: () => escapedMatcher(tools), onSome: Arr.join("|") }),
+  );
 
 const matcherOf = (trigger: TriggerData): Option.Option<string> =>
   pipe(

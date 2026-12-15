@@ -94,7 +94,7 @@ const ClaudeCommand = Schema.Struct({ command: Schema.Literal("sh"), args: Insta
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.claude-group */
 const ClaudeGroup = Schema.Struct({
-  matcher: Schema.Literal("^(Bash)$"),
+  matcher: Schema.Literal("Bash"),
   hooks: Schema.Tuple([ClaudeCommand]),
 });
 
@@ -110,7 +110,7 @@ const AntigravityCommand = Schema.Struct({
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.antigravity-group */
 const AntigravityGroup = Schema.Struct({
-  matcher: Schema.Literal("^(run_command)$"),
+  matcher: Schema.Literal(String.raw`^(\x72un_command)$`),
   hooks: Schema.Tuple([AntigravityCommand]),
 });
 
