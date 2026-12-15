@@ -24,6 +24,7 @@ export default defineConfig({
     {
       entry: ["src/index.ts"],
       platform: "neutral",
+      unbundle: true,
       sourcemap: true,
       publint: { strict: true },
       dts: {

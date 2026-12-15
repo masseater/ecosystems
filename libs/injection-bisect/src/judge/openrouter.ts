@@ -7,9 +7,7 @@ import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { JudgeError } from "#/judge/judge-error.ts";
 import { InjectionJudge } from "#/judge/judge.ts";
 import type { Verdict, Verdicts } from "#/judge/judge.ts";
-
-/** @hime5 injection-bisect.openrouter.product-name */
-export const PRODUCT_NAME = "injection-bisect";
+import { PRODUCT_NAME } from "#/judge/product.ts";
 
 /** @hime5 injection-bisect.openrouter.repository-url */
 const REPOSITORY_URL = "https://github.com/masseater/ecosystems";
