@@ -1,4 +1,6 @@
-import { Duration, Effect, FileSystem, Option, Schedule, Schema, pipe } from "effect";
+import { DatabaseSync } from "node:sqlite";
+
+import { Duration, Effect, Schedule } from "effect";
 import type { Scope } from "effect";
 
 import { ModelServerError } from "#/model-server/index.ts";
@@ -9,67 +11,39 @@ const RETRY_MILLIS = 50;
 /** @hime5 node-repo.lock.retry */
 const RETRY = Duration.millis(RETRY_MILLIS);
 
-/** @hime5 node-repo.lock.signal-probe */
-const SIGNAL_PROBE = 0;
+/** @hime5 node-repo.lock.no-wait */
+const NO_WAIT = 0;
 
-/** @hime5 node-repo.lock.unknown-holder */
-const UNKNOWN_HOLDER = "unknown";
+const held = (path: string) => (): ModelServerError =>
+  ModelServerError.make({ message: `lock ${path} is held by another process` });
 
-const isAlive = (pid: number): boolean => {
-  try {
-    return globalThis.process.kill(pid, SIGNAL_PROBE);
-  } catch {
-    return false;
-  }
-};
-
-const decodePid = Schema.decodeUnknownOption(
-  Schema.FiniteFromString.pipe(Schema.decodeTo(Schema.Int)),
-);
-
-const holderOf = (
-  path: string,
-): Effect.Effect<Option.Option<number>, never, FileSystem.FileSystem> =>
-  FileSystem.FileSystem.pipe(
-    Effect.flatMap((fs) => fs.readFileString(path)),
-    Effect.map(decodePid),
-    Effect.orElseSucceed(Option.none),
-  );
-
-const heldBy = (path: string, holder: Option.Option<number>): ModelServerError =>
-  ModelServerError.make({
-    message: `lock ${path} is held by ${pipe(
-      holder,
-      Option.map(String),
-      Option.getOrElse(() => UNKNOWN_HOLDER),
-    )}`,
+const closed = (database: DatabaseSync): Effect.Effect<void> =>
+  Effect.sync(() => {
+    database.close();
   });
 
-const clearStale = Effect.fnUntraced(function* clearStale(path: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const holder = yield* holderOf(path);
-  if (Option.exists(holder, (pid) => !isAlive(pid))) {
-    yield* fs.remove(path, { force: true }).pipe(Effect.ignore);
-  }
-  return yield* heldBy(path, holder);
-});
+const exclusive =
+  (path: string) =>
+  (database: DatabaseSync): Effect.Effect<DatabaseSync, ModelServerError> =>
+    Effect.try({
+      try: () => {
+        database.exec("BEGIN EXCLUSIVE");
+      },
+      catch: held(path),
+    }).pipe(
+      Effect.as(database),
+      Effect.tapError(() => closed(database)),
+    );
 
-const tryAcquire = (path: string): Effect.Effect<void, ModelServerError, FileSystem.FileSystem> =>
-  FileSystem.FileSystem.pipe(
-    Effect.flatMap((fs) => fs.writeFileString(path, `${globalThis.process.pid}`, { flag: "wx" })),
-    Effect.catchTag("PlatformError", () => clearStale(path)),
+const tryAcquire = (path: string): Effect.Effect<DatabaseSync, ModelServerError> =>
+  Effect.try({ try: () => new DatabaseSync(path, { timeout: NO_WAIT }), catch: held(path) }).pipe(
+    Effect.flatMap(exclusive(path)),
   );
 
-const release = (path: string): Effect.Effect<void, never, FileSystem.FileSystem> =>
-  FileSystem.FileSystem.pipe(
-    Effect.flatMap((fs) => fs.remove(path, { force: true })),
-    Effect.ignore,
-  );
-
-const acquireWithin = (
+const acquired = (
   path: string,
   timeout: Duration.Input,
-): Effect.Effect<void, ModelServerError, FileSystem.FileSystem> =>
+): Effect.Effect<DatabaseSync, ModelServerError> =>
   tryAcquire(path).pipe(
     Effect.retry(Schedule.spaced(RETRY)),
     Effect.timeoutOrElse({ duration: timeout, orElse: () => tryAcquire(path) }),
@@ -78,5 +52,5 @@ const acquireWithin = (
 /** @internal */
 export const acquireLock =
   (timeout: Duration.Input) =>
-  (path: string): Effect.Effect<void, ModelServerError, FileSystem.FileSystem | Scope.Scope> =>
-    Effect.acquireRelease(acquireWithin(path, timeout), () => release(path));
+  (path: string): Effect.Effect<void, ModelServerError, Scope.Scope> =>
+    Effect.asVoid(Effect.acquireRelease(acquired(path, timeout), closed));

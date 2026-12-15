@@ -99,7 +99,7 @@ const listen = Effect.fnUntraced(function* listen(
   scope: Scope.Scope,
 ) {
   const fs = yield* FileSystem.FileSystem;
-  yield* acquireLock(LOCK_TIMEOUT)(`${location.socket}.lock`);
+  yield* acquireLock(LOCK_TIMEOUT)(`${location.socket}.lock.sqlite`);
   const running = yield* probe(location.socket);
   if (Option.isSome(running)) {
     return false;

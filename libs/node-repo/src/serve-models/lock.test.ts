@@ -7,9 +7,6 @@ import type { ModelServerError } from "#/model-server/index.ts";
 
 import { acquireLock } from "./lock.ts";
 
-/** @hime5 node-repo.test.lock.dead-pid */
-const DEAD_PID = "2147483646";
-
 /** @hime5 node-repo.test.lock.short-millis */
 const SHORT_MILLIS = 200;
 
@@ -61,14 +58,11 @@ const holdOnce = (
 layer(NodeFileSystem.layer, { excludeTestServices: true })("the socket lock", (it) => {
   it.effect("is released when its scope closes", () =>
     Effect.gen(function* releases() {
-      const fs = yield* FileSystem.FileSystem;
       const path = yield* freshLock;
       yield* SHORT(path).pipe(Effect.scoped);
-      const left = yield* fs.exists(path);
+      const again = yield* SHORT(path).pipe(Effect.scoped, Effect.exit);
 
-      expect(left).toBe(false);
-
-      yield* SHORT(path).pipe(Effect.scoped);
+      expect(Exit.isSuccess(again)).toBe(true);
     }).pipe(Effect.scoped),
   );
 
@@ -85,25 +79,14 @@ layer(NodeFileSystem.layer, { excludeTestServices: true })("the socket lock", (i
     }).pipe(Effect.scoped),
   );
 
-  it.effect("takes over a lock left by a dead process", () =>
-    Effect.gen(function* stale() {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* freshLock;
-      yield* fs.writeFileString(path, DEAD_PID);
-      yield* SHORT(path).pipe(Effect.scoped);
-    }).pipe(Effect.scoped),
-  );
-
-  it.effect("times out with the holder when a live process holds it", () =>
+  it.effect("times out while another holder keeps it", () =>
     Effect.gen(function* held() {
-      const fs = yield* FileSystem.FileSystem;
       const path = yield* freshLock;
-      const pid = `${globalThis.process.pid}`;
-      yield* fs.writeFileString(path, pid);
+      yield* LONG(path);
       const exit = yield* SHORT(path).pipe(Effect.scoped, Effect.exit);
 
       expect(Exit.isFailure(exit)).toBe(true);
-      expect(String(exit)).toContain(`held by ${pid}`);
+      expect(String(exit)).toContain("held by another process");
     }).pipe(Effect.scoped),
   );
 });
