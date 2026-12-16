@@ -1,3 +1,4 @@
+import { hostOf } from "@r_masseater/quinvaro/url";
 import {
   Array as Arr,
   Effect,
@@ -56,12 +57,6 @@ const reject = (status: number, reason: string): Rejected => Rejected.make({ sta
 
 const declaredLength = (request: Request): number =>
   Number(request.headers.get("content-length") ?? "0");
-
-const hostOf = (url: string): Option.Option<string> =>
-  pipe(
-    Option.liftPredicate(url, (candidate) => URL.canParse(candidate)),
-    Option.map((parsed) => new URL(parsed).host),
-  );
 
 const isSameOrigin = (request: Request): boolean =>
   pipe(

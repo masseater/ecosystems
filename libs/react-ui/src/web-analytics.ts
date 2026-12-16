@@ -1,4 +1,5 @@
-import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+import { escapeAttribute } from "@r_masseater/quinvaro/html";
+import { Array as Arr, Option, Schema, pipe } from "effect";
 
 /** @hime5 react-ui.web-analytics.script-origin */
 export const WEB_ANALYTICS_SCRIPT_ORIGIN = "https://static.cloudflareinsights.com";
@@ -61,14 +62,6 @@ export const beaconHeadTags = (token: unknown): BeaconHeadTag[] =>
       },
       injectTo: "head",
     })),
-  );
-
-const escapeAttribute = (value: string): string =>
-  pipe(
-    value,
-    Str.replaceAll("&", "&amp;"),
-    Str.replaceAll('"', "&quot;"),
-    Str.replaceAll("<", "&lt;"),
   );
 
 export const beaconHtml = (token: unknown): string =>

@@ -243,6 +243,8 @@ permissions:
     skills: true
   "@r_masseater/oxlint-typed-rules":
     skills: true
+  "@r_masseater/quinvaro":
+    skills: true
   "@r_masseater/react-ui":
     skills: true
   "@r_masseater/tako":

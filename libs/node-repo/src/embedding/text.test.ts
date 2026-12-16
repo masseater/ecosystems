@@ -1,6 +1,7 @@
+import { dot } from "@r_masseater/quinvaro/vector";
 import { expect, test } from "vite-plus/test";
 
-import { asDocument, asQuery, dot, truncate } from "./text.ts";
+import { asDocument, asQuery, truncate } from "./text.ts";
 
 /** @hime5 node-repo.test.text.kept */
 const KEPT = 2;

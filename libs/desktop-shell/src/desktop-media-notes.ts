@@ -12,7 +12,6 @@ export { anchorAtom, perMedia, rangeAtom } from "#/select-range/index.ts";
 export { RangeReadout, Timeline } from "#/select-range/index.ts";
 export type { Range, Span, Tone } from "#/select-range/index.ts";
 export { ApiFailed, settled, settledAs } from "#/media-notes/index.ts";
-export { clock } from "#/clock.ts";
 export type { Player, Position } from "#/player.ts";
 export { ignoredKey } from "#/keys.ts";
 /** @internal */

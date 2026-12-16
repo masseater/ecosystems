@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
+import { preciseClock } from "@r_masseater/quinvaro/time";
 import { Option } from "effect";
 import type { ReactNode } from "react";
 
-import { preciseClock } from "#/clock.ts";
 import { rangeAtom } from "#/select-range/range.ts";
 
 /** @hime5 desktop-shell.range-readout.digits */

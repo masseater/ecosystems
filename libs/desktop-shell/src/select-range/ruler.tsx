@@ -1,7 +1,6 @@
+import { clock } from "@r_masseater/quinvaro/time";
 import { Array as Arr, pipe } from "effect";
 import type { ReactNode } from "react";
-
-import { clock } from "#/clock.ts";
 
 /** @hime5 desktop-shell.ruler.full-width-percent */
 const WHOLE = 100;

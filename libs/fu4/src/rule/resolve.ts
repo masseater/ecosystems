@@ -1,6 +1,6 @@
 import { settingOf } from "@r_masseater/lint-host";
 import { usageMeter } from "@r_masseater/node-repo/usage-meter";
-import { matcher, selects } from "@r_masseater/path-kit";
+import { matcher, selects } from "@r_masseater/quinvaro/glob";
 import { Array as Arr, Function as Fn, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import type {

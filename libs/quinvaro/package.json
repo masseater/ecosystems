@@ -1,0 +1,104 @@
+{
+  "name": "@r_masseater/quinvaro",
+  "version": "0.0.0",
+  "description": "Small functions that run the same on Node.js, Cloudflare Workers and browsers: path strings, glob matching, text, HTTP responses, hashing, HTML trees, causes, numbers and spans.",
+  "keywords": [
+    "browser",
+    "cloudflare-workers",
+    "effect",
+    "glob",
+    "html",
+    "http",
+    "path",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/quinvaro#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/quinvaro"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./path": "./src/path/index.ts",
+    "./glob": "./src/glob/index.ts",
+    "./text": "./src/text/index.ts",
+    "./http": "./src/http/index.ts",
+    "./encoding": "./src/encoding/index.ts",
+    "./html": "./src/html/index.ts",
+    "./html-tree": "./src/html-tree/index.ts",
+    "./cause": "./src/cause/index.ts",
+    "./number": "./src/number/index.ts",
+    "./once": "./src/once/index.ts",
+    "./json": "./src/json/index.ts",
+    "./date": "./src/date/index.ts",
+    "./time": "./src/time/index.ts",
+    "./vector": "./src/vector/index.ts",
+    "./url": "./src/url/index.ts",
+    "./span": "./src/span/index.ts",
+    "./random": "./src/random/index.ts",
+    "./tree": "./src/tree/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./path": "./dist/path.mjs",
+      "./glob": "./dist/glob.mjs",
+      "./text": "./dist/text.mjs",
+      "./http": "./dist/http.mjs",
+      "./encoding": "./dist/encoding.mjs",
+      "./html": "./dist/html.mjs",
+      "./html-tree": "./dist/html-tree.mjs",
+      "./cause": "./dist/cause.mjs",
+      "./number": "./dist/number.mjs",
+      "./once": "./dist/once.mjs",
+      "./json": "./dist/json.mjs",
+      "./date": "./dist/date.mjs",
+      "./time": "./dist/time.mjs",
+      "./vector": "./dist/vector.mjs",
+      "./url": "./dist/url.mjs",
+      "./span": "./dist/span.mjs",
+      "./random": "./dist/random.mjs",
+      "./tree": "./dist/tree.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@tanstack/oracles": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "fast-check": "catalog:",
+    "minimatch": "catalog:",
+    "publint": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "effect": "^4.1.0",
+    "minimatch": ">=11.0.12"
+  },
+  "peerDependenciesMeta": {
+    "minimatch": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}
