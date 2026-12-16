@@ -285,10 +285,10 @@ const flattened = (node: unknown): unknown => {
 
 const gunzipped = (bytes: Uint8Array): Effect.Effect<string, UnreadableAls> =>
   gunzip(bytes).pipe(
-    Effect.map((xml) => new TextDecoder().decode(xml)),
-    Effect.mapError(() =>
-      UnreadableAls.make({ message: "The file is not a gzipped Live Set (.als)" }),
-    ),
+    Effect.mapBoth({
+      onSuccess: (xml) => new TextDecoder().decode(xml),
+      onFailure: () => UnreadableAls.make({ message: "The file is not a gzipped Live Set (.als)" }),
+    }),
   );
 
 export type AlsDocument = typeof DocumentSchema.Type;
