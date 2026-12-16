@@ -1,6 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 
-import type { Span } from "#/span/span.ts";
+import type { Span } from "#/span/index.ts";
 
 /** @hime5 quinvaro.tree.shape */
 export interface TreeShape<Node> {

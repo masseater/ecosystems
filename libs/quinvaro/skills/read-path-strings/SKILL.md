@@ -54,7 +54,7 @@ const insideRoot = (root: string, file: string): boolean =>
 - `withoutPrefix(prefix)(text)` and `withoutSuffix(suffix)(text)` remove an affix only when it is there; `afterPrefix(prefix)(text)` returns `Option` instead.
 - `trimSlashes({ leading, trailing })(path)` removes runs of `/` at the chosen ends.
 - `startsWithAny`, `endsWithAny` and `includesAny` take a list of strings and return a predicate.
-- `isRelativeSpecifier(specifier)` is true for `.`, `..`, `./…` and `../…`; `#/…`, `/…` and bare names are not relative.
+- `isRelativeSpecifier(specifier)` is true for `.` and `..` and for specifiers that start with `./` or `../`. Subpath imports that start with `#/`, absolute paths and bare package names are not relative.
 
 ### Select paths with globs
 
