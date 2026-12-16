@@ -1,4 +1,4 @@
-import { dot } from "@r_masseater/quinvaro/vector";
+import { dot } from "@r_masseater/quinvaro";
 import { expect, test } from "vite-plus/test";
 
 import { asDocument, asQuery, truncate } from "./text.ts";

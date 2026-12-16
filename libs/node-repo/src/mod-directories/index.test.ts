@@ -3,36 +3,36 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Array as Arr, String as Str, pipe } from "effect";
 import { array, boolean, constantFrom, record } from "fast-check";
 
-import { modDirectoriesOf } from "./mod-directories.ts";
+import { modDirectoriesOf } from "./index.ts";
 
-/** @hime5 msch.test.mod-directories.runs */
+/** @hime5 node-repo.test.mod-directories.runs */
 const RUNS = 100;
 
-/** @hime5 msch.test.mod-directories.zero */
+/** @hime5 node-repo.test.mod-directories.zero */
 const ZERO = 0;
 
-/** @hime5 msch.test.mod-directories.one */
+/** @hime5 node-repo.test.mod-directories.one */
 const ONE = 1;
 
-/** @hime5 msch.test.mod-directories.max-dirs */
+/** @hime5 node-repo.test.mod-directories.max-dirs */
 const MAX_DIRS = 2;
 
-/** @hime5 msch.test.mod-directories.max-modules */
+/** @hime5 node-repo.test.mod-directories.max-modules */
 const MAX_MODULES = 5;
 
-/** @hime5 msch.test.mod-directories.fixed-seeds */
+/** @hime5 node-repo.test.mod-directories.fixed-seeds */
 const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 msch.test.mod-directories.authority */
-const AUTHORITY = "libs/msch/src/workspace/mod-directories.ts and repository#2281";
+/** @hime5 node-repo.test.mod-directories.authority */
+const AUTHORITY = "libs/node-repo/src/mod-directories/index.ts and repository#2281";
 
-/** @hime5 msch.test.mod-directories.dir-names */
+/** @hime5 node-repo.test.mod-directories.dir-names */
 const DIR_NAMES: readonly string[] = ["mod", "sub", "alpha", "beta"];
 
-/** @hime5 msch.test.mod-directories.file-names */
+/** @hime5 node-repo.test.mod-directories.file-names */
 const FILE_NAMES: readonly string[] = ["register.tsx", "index.ts", "hook.mts"];
 
-/** @hime5 msch.test.mod-directories.invalid-inputs */
+/** @hime5 node-repo.test.mod-directories.invalid-inputs */
 const INVALID_INPUTS: readonly string[] = [
   '{ "hooks": {} }',
   "not json",
@@ -42,7 +42,7 @@ const INVALID_INPUTS: readonly string[] = [
   '{ "modules": [1] }',
 ];
 
-/** @hime5 msch.test.mod-directories.field-check */
+/** @hime5 node-repo.test.mod-directories.field-check */
 interface FieldCheck {
   readonly observations: readonly Observation[];
   readonly checkpoint: string;
@@ -50,14 +50,14 @@ interface FieldCheck {
   readonly expected: unknown;
 }
 
-/** @hime5 msch.test.mod-directories.module-spec */
+/** @hime5 node-repo.test.mod-directories.module-spec */
 interface ModuleSpec {
   readonly dotPrefix: boolean;
   readonly dirs: readonly string[];
   readonly file: string;
 }
 
-/** @hime5 msch.test.mod-directories.module-spec-arb */
+/** @hime5 node-repo.test.mod-directories.module-spec-arb */
 const moduleSpecArb = record({
   dotPrefix: boolean(),
   dirs: array(constantFrom(...DIR_NAMES), { minLength: ZERO, maxLength: MAX_DIRS }),

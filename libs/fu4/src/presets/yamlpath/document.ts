@@ -1,5 +1,5 @@
-import type { TreeShape } from "@r_masseater/quinvaro/tree";
-import { pathAt } from "@r_masseater/quinvaro/tree";
+import type { TreeShape } from "@r_masseater/quinvaro";
+import { pathAt } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import type { Source, SyntaxNode } from "#/config/index.ts";

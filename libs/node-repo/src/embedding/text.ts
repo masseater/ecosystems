@@ -1,4 +1,4 @@
-import { normalize } from "@r_masseater/quinvaro/vector";
+import { normalize } from "@r_masseater/quinvaro";
 import { Array as Arr, Function as Fn } from "effect";
 
 /** @hime5 node-repo.embedding-text.search-task */

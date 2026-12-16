@@ -14,8 +14,8 @@ npm i @r_masseater/quinvaro effect
 ```
 
 ```ts
-import { reasonOf } from "@r_masseater/quinvaro/cause";
-import { bearerToken, okOr } from "@r_masseater/quinvaro/http";
+import { reasonOf } from "@r_masseater/quinvaro";
+import { bearerToken, okOr } from "@r_masseater/quinvaro";
 import { Effect, Option } from "effect";
 import { HttpClient } from "effect/http";
 

@@ -1,4 +1,4 @@
-import { afterPrefix } from "@r_masseater/quinvaro/path";
+import { afterPrefix } from "@r_masseater/quinvaro";
 import { Option, String as Str } from "effect";
 
 import { quote } from "#/presets/text/index.ts";

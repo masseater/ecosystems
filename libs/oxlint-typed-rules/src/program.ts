@@ -1,4 +1,4 @@
-import { parent } from "@r_masseater/quinvaro/path";
+import { parent } from "@r_masseater/quinvaro";
 import {
   Cause,
   Effect,

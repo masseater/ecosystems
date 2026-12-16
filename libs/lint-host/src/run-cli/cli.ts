@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { runMain, setExitCode } from "@r_masseater/node-repo/node-main";
 import {
   Array as Arr,
   Console,
@@ -22,9 +22,6 @@ import type { FailWith } from "#/fail.ts";
 
 /** @hime5 lint-host.cli.config-files */
 const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
-
-/** @hime5 lint-host.cli.failed */
-const FAILED = 1;
 
 /** @hime5 lint-host.cli.data-first-arity */
 const DATA_FIRST_ARITY = 2;
@@ -172,14 +169,6 @@ const hasError = (found: readonly Reported[]): boolean =>
     Arr.some(({ severity }) => severity === "error"),
   );
 
-const failWhen = (failed: boolean): Effect.Effect<void> =>
-  Effect.when(
-    Effect.sync(() => {
-      process.exitCode = FAILED;
-    }),
-    Effect.succeed(failed),
-  ).pipe(Effect.asVoid);
-
 const printAll = <Found>(
   found: readonly Found[],
   format: (found: Found) => string,
@@ -231,7 +220,7 @@ export const lintMain = <Config, Found extends Reported, Failure>(
     const read = yield* readerIn(root, cli.failWith);
     const found = yield* cli.lint({ root, files, projectFiles, config, read });
     yield* printAll(found, cli.format);
-    yield* failWhen(hasError(found));
+    yield* setExitCode(hasError(found));
   });
 
 const toolMainOf =
@@ -242,7 +231,7 @@ const toolMainOf =
       const config = yield* readSectionIn(tool, root);
       const found = yield* tool.scan({ root, config, input });
       yield* printAll(found, tool.format);
-      yield* failWhen(Arr.isReadonlyArrayNonEmpty(found));
+      yield* setExitCode(Arr.isReadonlyArrayNonEmpty(found));
     });
 
 const variadicOf = ({ name, description }: ToolParameter): Argument.Argument<readonly string[]> =>

@@ -1,4 +1,4 @@
-import { escapeAttribute } from "@r_masseater/quinvaro/html";
+import { escapeAttribute } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Schema, pipe } from "effect";
 
 /** @hime5 react-ui.web-analytics.script-origin */

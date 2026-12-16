@@ -1,4 +1,4 @@
-import { gunzip } from "@r_masseater/quinvaro/encoding";
+import { gunzip } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 import { XMLParser } from "fast-xml-parser";
 

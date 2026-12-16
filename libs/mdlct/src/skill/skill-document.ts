@@ -1,4 +1,4 @@
-import { reasonOf } from "@r_masseater/quinvaro/cause";
+import { reasonOf } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 import type { Root } from "mdast";
 import remarkParse from "remark-parse";

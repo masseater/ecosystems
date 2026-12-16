@@ -1,6 +1,6 @@
 import type { DescMessage, JsonValue, Message } from "@bufbuild/protobuf";
 import { create, fromBinary, fromJson, toBinary, toJson } from "@bufbuild/protobuf";
-import { gunzip as gunzipBytes } from "@r_masseater/quinvaro/encoding";
+import { gunzip as gunzipBytes } from "@r_masseater/quinvaro";
 import { Effect, Option, Predicate, Schema } from "effect";
 
 import { hexIdsToBase64, normalize } from "#/normalize.ts";

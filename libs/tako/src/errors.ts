@@ -1,4 +1,4 @@
-import { reasonOf } from "@r_masseater/quinvaro/cause";
+import { reasonOf } from "@r_masseater/quinvaro";
 import { Schema } from "effect";
 
 const taggedError = Schema.TaggedError;

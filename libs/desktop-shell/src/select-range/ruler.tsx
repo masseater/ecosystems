@@ -1,4 +1,4 @@
-import { clock } from "@r_masseater/quinvaro/time";
+import { clock } from "@r_masseater/quinvaro";
 import { Array as Arr, pipe } from "effect";
 import type { ReactNode } from "react";
 

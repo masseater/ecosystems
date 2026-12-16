@@ -83,7 +83,6 @@
     "@effect/ai-openrouter": "catalog:",
     "@effect/platform-node": "catalog:",
     "@r_masseater/node-repo": "workspace:>=0.1.0",
-    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@tesseract.js-data/eng": "catalog:",
     "@types/hast": "catalog:",

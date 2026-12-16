@@ -1,4 +1,4 @@
-import { clock } from "@r_masseater/quinvaro/time";
+import { clock } from "@r_masseater/quinvaro";
 import { Option } from "effect";
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";

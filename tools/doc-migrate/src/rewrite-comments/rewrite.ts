@@ -1,4 +1,4 @@
-import { endsWithAny } from "@r_masseater/quinvaro/path";
+import { endsWithAny } from "@r_masseater/quinvaro";
 import { getLeadingCommentRanges } from "@r_masseater/repo-kit/compiler";
 import type { API, Node } from "@r_masseater/repo-kit/compiler";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";

@@ -15,17 +15,13 @@ const STEP = 1;
 /** @hime5 node-repo.activity.none */
 const NONE = 0;
 
-/**
- * @hime5 node-repo.activity.activity
- * @internal
- */
+/** @hime5 node-repo.activity.activity */
 export interface Activity {
   readonly active: Ref.Ref<number>;
   readonly last: Ref.Ref<number>;
   readonly models: Ref.Ref<ReadonlySet<string>>;
 }
 
-/** @internal */
 export const makeActivity = Effect.fnUntraced(function* makeActivity() {
   const now = yield* Clock.currentTimeMillis;
   const active = yield* Ref.make(NONE);
@@ -40,7 +36,6 @@ const touch = (activity: Activity): Effect.Effect<void> =>
     Effect.andThen(Ref.update(activity.active, (count) => count - STEP)),
   );
 
-/** @internal */
 export const tracked =
   (activity: Activity) =>
   <Value, Failure>(effect: Effect.Effect<Value, Failure>): Effect.Effect<Value, Failure> =>
@@ -63,7 +58,6 @@ const isIdle = (activity: Activity, idle: Duration.Duration): Effect.Effect<bool
     Effect.map(([active, last, now]) => active === NONE && now - last >= Duration.toMillis(idle)),
   );
 
-/** @internal */
 export const untilIdle =
   (idle: Duration.Duration) =>
   (activity: Activity): Effect.Effect<void> =>

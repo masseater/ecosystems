@@ -1,5 +1,5 @@
 import { groupsOf } from "@r_masseater/node-repo/text";
-import { withoutSuffix } from "@r_masseater/quinvaro/path";
+import { withoutSuffix } from "@r_masseater/quinvaro";
 import { Option, String as Str, pipe } from "effect";
 import { Note } from "tonal";
 

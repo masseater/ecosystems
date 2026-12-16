@@ -1,4 +1,4 @@
-import { once } from "@r_masseater/quinvaro/once";
+import { once } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { YAML_KINDS, YAML_STYLES } from "#/config/index.ts";
