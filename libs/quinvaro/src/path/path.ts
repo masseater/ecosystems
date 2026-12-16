@@ -56,6 +56,16 @@ export const stem = (name: string): string =>
     Option.getOrElse(() => name),
   );
 
+export const extensionOf = (path: string): string => {
+  const name = baseName(path);
+  return pipe(
+    name,
+    Str.lastIndexOf(EXTENSION),
+    Option.filter((dot) => dot > NONE),
+    Option.match({ onNone: () => "", onSome: (dot) => Str.slice(dot)(name) }),
+  );
+};
+
 export const afterPrefix =
   (prefix: string) =>
   (text: string): Option.Option<string> =>

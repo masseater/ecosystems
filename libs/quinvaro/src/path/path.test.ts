@@ -3,7 +3,16 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { array, constant, constantFrom, oneof, record } from "fast-check";
 
-import { ancestors, baseName, join, joinAll, parent, segments, toPosix } from "./path.ts";
+import {
+  ancestors,
+  baseName,
+  extensionOf,
+  join,
+  joinAll,
+  parent,
+  segments,
+  toPosix,
+} from "./path.ts";
 
 /** @hime5 quinvaro.test.path.runs */
 const RUNS = 100;
@@ -335,5 +344,44 @@ oracleProperty({
       checkpoint: "result",
       law: "baseName returns last non-empty segment",
       expected,
+    }),
+});
+
+const extensionSpec = (input: string): string => {
+  const name = baseNameSpec(input);
+  let dot = name.length - ONE;
+  while (dot > ZERO && charAt(name, dot) !== ".") {
+    dot -= ONE;
+  }
+  if (dot > ZERO) {
+    return Str.slice(dot)(name);
+  }
+  return "";
+};
+
+oracleProperty({
+  id: "quinvaro.extension-of",
+  owns: ["src/path/path.ts#extensionOf"],
+  law: {
+    statement:
+      "extensionOf returns the last dot and what follows it in the base name, and an empty string when the base name has no dot after its first character.",
+    authority: AUTHORITY,
+    limits: "Evaluated on slash-separated ASCII paths whose segments may contain dots.",
+  },
+  histories: {
+    arbitrary: record({ path: baseNamePathArb }),
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: (plan) => ({ result: extensionSpec(plan.path) }),
+  driver: (plan, observe) => {
+    observe("result", extensionOf(plan.path));
+  },
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "result",
+      law: "extensionOf takes the base name's extension",
+      expected: expected.result,
     }),
 });

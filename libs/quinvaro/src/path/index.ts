@@ -4,6 +4,7 @@ export {
   ancestors,
   baseName,
   below,
+  extensionOf,
   isInside,
   isWithin,
   join,

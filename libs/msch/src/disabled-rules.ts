@@ -1,9 +1,8 @@
 import { matcher } from "@r_masseater/quinvaro/glob";
-import { baseName } from "@r_masseater/quinvaro/path";
+import { baseName, extensionOf } from "@r_masseater/quinvaro/path";
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
-import { extname } from "pathe";
 
 import { exempt } from "#/config/index.ts";
 import { problemAtIndex } from "#/text-position.ts";
@@ -61,7 +60,7 @@ const isSideConfig = (name: string): boolean => {
       CONFIG_PREFIXES,
       Arr.some((prefix) => Str.startsWith(prefix)(base)),
     ) &&
-    SCRIPT_EXTENSIONS.has(extname(base))
+    SCRIPT_EXTENSIONS.has(extensionOf(base))
   ) {
     return true;
   }
