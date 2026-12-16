@@ -36,6 +36,12 @@ export type UserConfigOption = typeof UserConfigOptionSchema.Type;
 /** @hime5 agent-effect-plugins.manifest.author */
 const Author = Schema.Struct({ name: Schema.String, email: OptionalString, url: OptionalString });
 
+/** @hime5 agent-effect-plugins.manifest.dependency */
+const Dependency = Schema.Union([
+  Schema.String,
+  Schema.Struct({ name: Schema.String, version: OptionalString, marketplace: OptionalString }),
+]);
+
 /** @hime5 agent-effect-plugins.manifest.manifest-fields */
 const manifestFields = {
   author: Author.pipe(Schema.optionalKey),
@@ -46,6 +52,7 @@ const manifestFields = {
   types: OptionalString,
   userConfig: Schema.Record(Schema.String, UserConfigOptionSchema).pipe(Schema.optionalKey),
   mcpServers: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optionalKey),
+  dependencies: Dependency.pipe(Schema.Array, Schema.optionalKey),
 };
 
 /** @hime5 agent-effect-plugins.manifest.manifest-fields-schema */
