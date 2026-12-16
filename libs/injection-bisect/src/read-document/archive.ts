@@ -1,3 +1,5 @@
+import { gunzip } from "@r_masseater/quinvaro/encoding";
+import { baseName } from "@r_masseater/quinvaro/path";
 import { Effect, Option, Stream, Array as Arr, Record as Rec, String as Str, pipe } from "effect";
 import { Tar } from "effect/encoding";
 import { unzip } from "fflate";
@@ -36,7 +38,7 @@ const METADATA: readonly {
   readonly magic: string;
 }[] = [
   { matchesName: Str.startsWith("._"), magic: "\u0000\u0005\u0016\u0007" },
-  { matchesName: (baseName) => baseName === ".DS_Store", magic: "\u0000\u0000\u0000\u0001Bud1" },
+  { matchesName: (name) => name === ".DS_Store", magic: "\u0000\u0000\u0000\u0001Bud1" },
 ];
 
 /** @hime5 injection-bisect.archive.latin1 */
@@ -50,20 +52,13 @@ interface Section {
 
 const isFile = (name: string): boolean => !Str.endsWith("/")(name);
 
-const baseNameOf = (name: string): string =>
-  pipe(
-    Str.split("/")(name),
-    Arr.last,
-    Option.getOrElse(() => name),
-  );
-
 const isMetadata = ({ name, bytes }: Entry): boolean => {
-  const baseName = baseNameOf(name);
+  const fileName = baseName(name);
   return pipe(
     METADATA,
     Arr.some(
       ({ matchesName, magic }) =>
-        matchesName(baseName) && latin1.decode(bytes.subarray(START, magic.length)) === magic,
+        matchesName(fileName) && latin1.decode(bytes.subarray(START, magic.length)) === magic,
     ),
   );
 };
@@ -159,13 +154,7 @@ const untarred = (bytes: Uint8Array): Effect.Effect<readonly Entry[], ReadError>
   );
 
 const gunzipped = (bytes: Uint8Array): Effect.Effect<Uint8Array, ReadError> =>
-  Effect.tryPromise({
-    try: () =>
-      new Response(
-        new Blob([Uint8Array.from(bytes)]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).bytes(),
-    catch: readErrorOf,
-  });
+  gunzip(bytes).pipe(Effect.mapError(readErrorOf));
 
 export const archiveReadersOf = (read: ReadEntry): readonly Reader[] => [
   {

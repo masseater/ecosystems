@@ -1,3 +1,4 @@
+import { withoutPrefix } from "@r_masseater/quinvaro/path";
 import { Array as Arr, Function as Fn, Option, pipe, Record as Rec, String as Str } from "effect";
 
 import { routeOf } from "#/book/index.ts";
@@ -22,12 +23,7 @@ const GITHUB = "https://github.com/";
 /** @hime5 intent-book.links.skill-file */
 const SKILL_FILE = "SKILL.md";
 
-export const fileOf = (route: string): string => {
-  if (Str.startsWith(LEADING_SLASH)(route)) {
-    return Str.slice(LEADING_SLASH.length)(route);
-  }
-  return route;
-};
+export const fileOf = withoutPrefix(LEADING_SLASH);
 
 export const withBase =
   (base: string) =>

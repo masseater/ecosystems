@@ -1,3 +1,4 @@
+import { reasonOf } from "@r_masseater/quinvaro/cause";
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 import type { Root } from "mdast";
 import remarkParse from "remark-parse";
@@ -55,15 +56,6 @@ const splitText = (text: string): Split => {
     }),
   });
 };
-
-const reasonOf = (failure: unknown): string =>
-  Option.match(
-    Option.liftPredicate(failure, (value): value is Error => value instanceof Error),
-    {
-      onNone: () => String(failure),
-      onSome: (error) => error.message,
-    },
-  );
 
 const parseFrontmatter = (yaml: string): Result.Result<unknown, string> =>
   Result.try({ try: (): unknown => parseYaml(yaml), catch: reasonOf });

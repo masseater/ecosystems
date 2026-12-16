@@ -1,3 +1,4 @@
+import { gunzip } from "@r_masseater/quinvaro/encoding";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 import { XMLParser } from "fast-xml-parser";
 
@@ -282,14 +283,13 @@ const flattened = (node: unknown): unknown => {
   return node;
 };
 
-const gunzip = (bytes: Uint8Array): Effect.Effect<string, UnreadableAls> =>
-  Effect.tryPromise({
-    try: () =>
-      new Response(
-        new Blob([Uint8Array.from(bytes)]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).text(),
-    catch: () => UnreadableAls.make({ message: "The file is not a gzipped Live Set (.als)" }),
-  });
+const gunzipped = (bytes: Uint8Array): Effect.Effect<string, UnreadableAls> =>
+  gunzip(bytes).pipe(
+    Effect.map((xml) => new TextDecoder().decode(xml)),
+    Effect.mapError(() =>
+      UnreadableAls.make({ message: "The file is not a gzipped Live Set (.als)" }),
+    ),
+  );
 
 export type AlsDocument = typeof DocumentSchema.Type;
 
@@ -297,7 +297,7 @@ export const readAlsDocument: (bytes: Uint8Array) => Effect.Effect<AlsDocument, 
   Effect.fn("readAlsDocument")(function* read(
     bytes: Uint8Array,
   ): Effect.fn.Return<AlsDocument, UnreadableAls> {
-    const xml = yield* gunzip(bytes);
+    const xml = yield* gunzipped(bytes);
     const parsed = yield* Effect.try({
       try: () => flattened(parser.parse(xml)),
       catch: (cause) => UnreadableAls.make({ message: `Not XML: ${String(cause)}` }),

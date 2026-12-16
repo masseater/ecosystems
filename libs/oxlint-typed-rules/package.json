@@ -67,6 +67,7 @@
     "@eslint-react/eslint-plugin": "catalog:",
     "@r_masseater/h56m": "workspace:*",
     "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/vite-plus-adopt": "catalog:",
     "@remotion/eslint-plugin": "catalog:",
     "@size-limit/file": "catalog:",

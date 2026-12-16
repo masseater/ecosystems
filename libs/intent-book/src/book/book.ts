@@ -1,3 +1,4 @@
+import { withoutSuffix } from "@r_masseater/quinvaro/path";
 import {
   Array as Arr,
   Function as Fn,
@@ -59,12 +60,7 @@ const REQUIRE_SEPARATOR = "#";
 /** @hime5 intent-book.book.no-depth */
 const NO_DEPTH = 0;
 
-const stripMarkdownSuffix = (file: string): string => {
-  if (Str.endsWith(MARKDOWN_SUFFIX)(file)) {
-    return Str.slice(NO_DEPTH, file.length - MARKDOWN_SUFFIX.length)(file);
-  }
-  return file;
-};
+const stripMarkdownSuffix = withoutSuffix(MARKDOWN_SUFFIX);
 
 /** @hime5 intent-book.book.one-level */
 const ONE_LEVEL = 1;

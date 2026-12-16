@@ -125,10 +125,3 @@ export const commandNameOf = (node: SyntaxNode): Option.Option<string> =>
       ),
     ),
   );
-
-export const basenameOf = (name: string): string =>
-  pipe(
-    Str.split("/")(name),
-    Arr.last,
-    Option.getOrElse(() => name),
-  );

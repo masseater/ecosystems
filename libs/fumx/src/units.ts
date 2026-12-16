@@ -1,4 +1,5 @@
 import { groupsOf } from "@r_masseater/node-repo/text";
+import { withoutSuffix } from "@r_masseater/quinvaro/path";
 import { Option, String as Str, pipe } from "effect";
 import { Note } from "tonal";
 
@@ -20,15 +21,10 @@ const DECIMAL = /^(?<sign>[+-]?)(?<whole>\d+)(?:\.(?<fraction>\d+))?$/u;
 /** @hime5 fumx.units.zero */
 const ZERO = "0";
 
-const textBefore =
-  (suffix: string) =>
-  (text: string): string =>
-    Str.slice(START, Str.length(text) - Str.length(suffix))(text);
-
 const amountBefore =
   (suffix: string) =>
   (text: string): number =>
-    Number(textBefore(suffix)(text));
+    Number(withoutSuffix(suffix)(text));
 
 const pointMoved =
   (places: number) =>
@@ -54,7 +50,8 @@ const PERCENT_PLACES = 2;
 
 export const millisecondsOf = amountBefore("ms");
 
-export const secondsOf = (text: string): number => pointMoved(MILLI_PLACES)(textBefore("ms")(text));
+export const secondsOf = (text: string): number =>
+  pointMoved(MILLI_PLACES)(withoutSuffix("ms")(text));
 
 export const decibelsOf = amountBefore("dB");
 
@@ -68,7 +65,8 @@ export const countOf = (text: string): number => Number(Str.slice(Str.length("x"
 
 export const percentOf = amountBefore("%");
 
-export const shareOf = (text: string): number => pointMoved(PERCENT_PLACES)(textBefore("%")(text));
+export const shareOf = (text: string): number =>
+  pointMoved(PERCENT_PLACES)(withoutSuffix("%")(text));
 
 export const hertzOf = (text: string): number => {
   if (Str.endsWith("kHz")(text)) {

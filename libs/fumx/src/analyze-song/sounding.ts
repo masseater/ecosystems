@@ -1,11 +1,9 @@
+import { overlapLength } from "@r_masseater/quinvaro/span";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { Note as TonalNote } from "tonal";
 
 import type { Note, Role, Song } from "#/song/index.ts";
 import { fractionOf } from "#/ticks.ts";
-
-/** @hime5 fumx.sounding.none */
-const NONE = 0;
 
 /** @hime5 fumx.sounding.first-bar */
 const FIRST = 1;
@@ -42,7 +40,7 @@ const pitchClassOf = (note: Note): string => {
 export const overlapOf =
   (left: Span) =>
   (right: Span): number =>
-    Math.max(NONE, Math.min(left.end, right.end) - Math.max(left.start, right.start));
+    overlapLength(left, right);
 
 export const soundingsOf = (song: Song): readonly Sounding[] => {
   const audible = pipe(

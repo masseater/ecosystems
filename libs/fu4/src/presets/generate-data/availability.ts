@@ -1,3 +1,4 @@
+import { ancestors as ancestorsOf } from "@r_masseater/quinvaro/path";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 import type { HttpClient } from "effect/http";
 
@@ -187,13 +188,10 @@ const wildcarded = (key: string): string => {
   }
 };
 
-const prefixesOf = (key: string): readonly string[] => {
-  const segments = Str.split(key, SEPARATOR);
-  return pipe(
-    segments,
-    Arr.map((_segment, index) => Arr.join(Arr.take(segments, index + NEXT), SEPARATOR)),
-  );
-};
+const prefixesOf = (key: string): readonly string[] => [
+  key,
+  ...Arr.dropRight(ancestorsOf(key), NEXT),
+];
 
 const documentedName =
   (documented: readonly string[]) =>
@@ -206,7 +204,6 @@ const documentedName =
     );
     return pipe(
       prefixesOf(key),
-      Arr.reverse,
       Arr.findFirst((prefix) => Rec.has(names, prefix)),
       Option.flatMap((prefix) =>
         pipe(

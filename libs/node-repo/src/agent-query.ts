@@ -1,4 +1,5 @@
 import type { EffortLevel, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { reasonOf } from "@r_masseater/quinvaro/cause";
 import { Effect, Option, Schema, Stream, pipe } from "effect";
 
 /** @hime5 node-repo.agent-query.sdk-package */
@@ -36,13 +37,6 @@ const ResultMessage = Schema.Struct({
 type Result = typeof ResultMessage.Type;
 
 const isResult = Schema.is(ResultMessage);
-
-const reasonOf = (failure: unknown): string => {
-  if (failure instanceof Error) {
-    return failure.message;
-  }
-  return String(failure);
-};
 
 /** @hime5 node-repo.agent-query.load-sdk */
 const loadSdk = Effect.tryPromise({

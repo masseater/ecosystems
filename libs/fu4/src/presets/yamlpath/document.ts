@@ -1,3 +1,5 @@
+import type { TreeShape } from "@r_masseater/quinvaro/tree";
+import { pathAt } from "@r_masseater/quinvaro/tree";
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 
 import type { Source, SyntaxNode } from "#/config/index.ts";
@@ -104,14 +106,19 @@ export const pointOf =
     return { row, column };
   };
 
+/** @hime5 fu4.yamlpath.syntax-tree */
+const SYNTAX_TREE: TreeShape<SyntaxNode> = {
+  children: (node) => node.namedChildren,
+  span: ({ start, end }) => ({ start, end }),
+};
+
+/** @hime5 fu4.yamlpath.one-node */
+const ONE_NODE = 1;
+
 const containing =
   (offset: number) =>
   (node: SyntaxNode): Option.Option<SyntaxNode> =>
-    pipe(
-      node.namedChildren,
-      Arr.findFirst((child) => child.start <= offset && offset < child.end),
-      Option.map((child) => Option.getOrElse(containing(offset)(child), () => child)),
-    );
+    Arr.last(Arr.drop(pathAt(SYNTAX_TREE)(node, offset), ONE_NODE));
 
 export const offsetInsideComment =
   (document: Document) =>

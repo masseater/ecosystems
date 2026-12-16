@@ -1,9 +1,10 @@
+import { baseName } from "@r_masseater/quinvaro/path";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { SyntaxNode } from "#/config/index.ts";
 import { fieldOf, fieldsOf } from "#/presets/syntax/index.ts";
 
-import { basenameOf, commandNameOf, literalOf } from "./command-name.ts";
+import { commandNameOf, literalOf } from "./command-name.ts";
 import { report } from "./finding.ts";
 import type { State } from "./finding.ts";
 import { ancestors, assignmentNameOf, keywordOf } from "./node.ts";
@@ -137,7 +138,7 @@ const mumpsCommand = (node: SyntaxNode): string => {
 const commandOf = (node: SyntaxNode): string => {
   const name = pipe(
     commandNameOf(node),
-    Option.map(basenameOf),
+    Option.map(baseName),
     Option.getOrElse(() => ""),
   );
   switch (name) {
@@ -207,7 +208,7 @@ const endsWithDashC = (options: readonly string[]): boolean => {
 const isShellInvocation = (words: readonly string[]): boolean =>
   Option.match(Arr.head(words), {
     onNone: () => false,
-    onSome: (first) => SHELLS.has(basenameOf(first)) && endsWithDashC(Arr.drop(words, VALUE)),
+    onSome: (first) => SHELLS.has(baseName(first)) && endsWithDashC(Arr.drop(words, VALUE)),
   });
 
 const anyTail = (words: readonly string[]): boolean =>
