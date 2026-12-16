@@ -18,6 +18,35 @@ const NONE = 0;
 /** @hime5 quinvaro.path.one */
 const ONE = 1;
 
+/** @hime5 quinvaro.path.test-file-suffixes */
+export const TEST_FILE_SUFFIXES: readonly string[] = [
+  ".test.ts",
+  ".test.tsx",
+  ".test.mts",
+  ".test.cts",
+  ".test.js",
+  ".test.jsx",
+  ".test.mjs",
+  ".test.cjs",
+];
+
+/** @hime5 quinvaro.path.relative-names */
+const RELATIVE_NAMES: readonly string[] = [".", ".."];
+
+/** @hime5 quinvaro.path.relative-prefixes */
+const RELATIVE_PREFIXES: readonly string[] = ["./", "../"];
+
+/** @hime5 quinvaro.path.slash-sides */
+export interface SlashSides {
+  readonly leading?: boolean;
+  readonly trailing?: boolean;
+}
+
+/** @hime5 quinvaro.path.test-file-options */
+export interface TestFileOptions {
+  readonly suffixes: readonly string[];
+}
+
 export const toPosix = Str.replaceAll(BACKSLASH, SEPARATOR);
 
 export const segments = (path: string): Arr.NonEmptyReadonlyArray<string> =>
@@ -56,15 +85,34 @@ export const stem = (name: string): string =>
     Option.getOrElse(() => name),
   );
 
-export const extensionOf = (path: string): string => {
+export const extensionOf = (path: string): Option.Option<string> => {
   const name = baseName(path);
   return pipe(
     name,
     Str.lastIndexOf(EXTENSION),
     Option.filter((dot) => dot > NONE),
-    Option.match({ onNone: () => "", onSome: (dot) => Str.slice(dot)(name) }),
+    Option.map((dot) => Str.slice(dot)(name)),
   );
 };
+
+export const withoutExtension = (path: string): string =>
+  pipe(
+    extensionOf(path),
+    Option.match({
+      onNone: () => path,
+      onSome: (extension) => Str.slice(NONE, path.length - extension.length)(path),
+    }),
+  );
+
+export const hasExtension =
+  (extensions: Iterable<string>) =>
+  (path: string): boolean => {
+    const wanted = new Set(extensions);
+    return pipe(
+      extensionOf(path),
+      Option.exists((extension) => wanted.has(extension)),
+    );
+  };
 
 export const afterPrefix =
   (prefix: string) =>
@@ -95,3 +143,89 @@ export const relativeTo =
   (root: string) =>
   (file: string): Option.Option<string> =>
     below(toPosix(root))(toPosix(file));
+
+export const withoutPrefix =
+  (prefix: string) =>
+  (text: string): string =>
+    Option.getOrElse(afterPrefix(prefix)(text), () => text);
+
+export const withoutSuffix =
+  (suffix: string) =>
+  (text: string): string => {
+    if (Str.endsWith(suffix)(text)) {
+      return Str.slice(NONE, text.length - suffix.length)(text);
+    }
+    return text;
+  };
+
+const leadingEnd = (path: string): number => {
+  let index = NONE;
+  while (Str.at(index)(path).pipe(Option.contains(SEPARATOR))) {
+    index += ONE;
+  }
+  return index;
+};
+
+const trailingStart = (path: string, floor: number): number => {
+  let index = path.length;
+  while (index > floor && Str.at(index - ONE)(path).pipe(Option.contains(SEPARATOR))) {
+    index -= ONE;
+  }
+  return index;
+};
+
+export const trimSlashes =
+  ({ leading = false, trailing = false }: SlashSides) =>
+  (path: string): string => {
+    let start = NONE;
+    if (leading) {
+      start = leadingEnd(path);
+    }
+    let end = path.length;
+    if (trailing) {
+      end = trailingStart(path, start);
+    }
+    return Str.slice(start, end)(path);
+  };
+
+export const afterFirstSegment = (path: string): string => joinAll(Arr.drop(segments(path), ONE));
+
+export const withinAny =
+  (directories: readonly string[]) =>
+  (path: string): boolean =>
+    pipe(
+      directories,
+      Arr.some((directory) => isWithin(directory)(path)),
+    );
+
+export const startsWithAny =
+  (prefixes: readonly string[]) =>
+  (text: string): boolean =>
+    pipe(
+      prefixes,
+      Arr.some((prefix) => Str.startsWith(prefix)(text)),
+    );
+
+export const endsWithAny =
+  (suffixes: readonly string[]) =>
+  (text: string): boolean =>
+    pipe(
+      suffixes,
+      Arr.some((suffix) => Str.endsWith(suffix)(text)),
+    );
+
+export const includesAny =
+  (parts: readonly string[]) =>
+  (text: string): boolean =>
+    pipe(
+      parts,
+      Arr.some((part) => Str.includes(part)(text)),
+    );
+
+export const isTestFile = (
+  path: string,
+  { suffixes = TEST_FILE_SUFFIXES }: Partial<TestFileOptions> = {},
+): boolean => endsWithAny(suffixes)(path);
+
+export const isRelativeSpecifier = (specifier: string): boolean =>
+  Arr.contains(RELATIVE_NAMES, specifier) || startsWithAny(RELATIVE_PREFIXES)(specifier);

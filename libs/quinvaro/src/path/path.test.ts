@@ -347,16 +347,16 @@ oracleProperty({
     }),
 });
 
-const extensionSpec = (input: string): string => {
+const extensionSpec = (input: string): readonly string[] => {
   const name = baseNameSpec(input);
   let dot = name.length - ONE;
   while (dot > ZERO && charAt(name, dot) !== ".") {
     dot -= ONE;
   }
   if (dot > ZERO) {
-    return Str.slice(dot)(name);
+    return [Str.slice(dot)(name)];
   }
-  return "";
+  return [];
 };
 
 oracleProperty({
@@ -375,7 +375,7 @@ oracleProperty({
   },
   model: (plan) => ({ result: extensionSpec(plan.path) }),
   driver: (plan, observe) => {
-    observe("result", extensionOf(plan.path));
+    observe("result", Option.toArray(extensionOf(plan.path)));
   },
   check: (_plan, observations, expected) =>
     checkField({
