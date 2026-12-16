@@ -101,7 +101,7 @@ export const checkToken = (token: string, expired: boolean) =>
 
 ### Run commands and hash files
 
-The subpath also exports `succeeds`, `mustSucceed`, `outputOf`, `finished` and `CommandFailed`; read <skill:@r_masseater/node-repo#run-commands> before running a command from a step. `sha256Of(parts)` returns the hex SHA-256 of a list of `Uint8Array`s, for example the bytes of a lockfile for a cache key.
+The subpath also exports `succeeds`, `mustSucceed`, `outputOf`, `finished` and `CommandFailed`; read <skill:@r_masseater/node-repo#run-commands> before running a command from a step. `sha256Of(parts)`, re-exported from `@r_masseater/quinvaro/encoding`, returns the hex SHA-256 of a string, a `Uint8Array` or a list of them, for example the bytes of a lockfile for a cache key.
 
 ## Common Mistakes
 
@@ -137,6 +137,6 @@ Without `env: GH_TOKEN: ${{ github.token }}` the step fails before the request w
 
 - [the API helpers](../../src/github/github.ts)
 - [the workflow commands](../../src/workflow.ts) and [their tests](../../src/workflow.test.ts)
-- [sha256Of](../../src/digest.ts)
+- [sha256Of](../../../quinvaro/src/encoding/encoding.ts)
 - [the github-workflow entry](../../src/github-workflow.ts)
 - [the task check](../../tests/skills/write-actions-steps/task.md)
