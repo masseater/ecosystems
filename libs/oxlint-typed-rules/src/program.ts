@@ -1,3 +1,4 @@
+import { parent } from "@r_masseater/quinvaro/path";
 import {
   Cause,
   Effect,
@@ -7,7 +8,6 @@ import {
   ManagedRuntime,
   Option,
   String as Str,
-  pipe,
 } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { OtlpSerialization, OtlpTracer } from "effect/observability";
@@ -55,17 +55,8 @@ const matchesText = (project: Project, overlay: Overlay): boolean =>
     Option.exists((sourceFile) => sourceFile.text === overlay.text),
   );
 
-/** @hime5 oxlint-typed-rules.program.start */
-const START = 0;
-
 const directoryOf = (fileName: string): string =>
-  pipe(
-    Str.lastIndexOf("/")(fileName),
-    Option.match({
-      onNone: () => ".",
-      onSome: (slash) => Str.slice(START, slash)(fileName),
-    }),
-  );
+  Option.getOrElse(Option.liftPredicate(parent(fileName), Str.isNonEmpty), () => ".");
 
 const directoryProjects = Fn.memoize(
   (_snapshot: Snapshot): Map<string, Project> => new Map<string, Project>(),

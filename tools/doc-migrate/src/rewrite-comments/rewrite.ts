@@ -1,3 +1,4 @@
+import { endsWithAny } from "@r_masseater/quinvaro/path";
 import { getLeadingCommentRanges } from "@r_masseater/repo-kit/compiler";
 import type { API, Node } from "@r_masseater/repo-kit/compiler";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
@@ -9,11 +10,7 @@ import { LINE_BREAK, rewrittenDoc } from "./tag-doc.ts";
 /** @hime5 doc-migrate.script-extensions */
 const SCRIPT_EXTENSIONS: readonly string[] = [".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs"];
 
-const isScriptFile = (file: string): boolean =>
-  pipe(
-    SCRIPT_EXTENSIONS,
-    Arr.some((ext) => Str.endsWith(ext)(file)),
-  );
+const isScriptFile = endsWithAny(SCRIPT_EXTENSIONS);
 
 /** @hime5 doc-migrate.left-alone */
 const LEFT_ALONE = /(?:^|\/)(?:upstream|fixtures|generated|node_modules)\//u;

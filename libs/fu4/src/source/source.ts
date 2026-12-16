@@ -1,3 +1,4 @@
+import { once } from "@r_masseater/quinvaro/once";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { YAML_KINDS, YAML_STYLES } from "#/config/index.ts";
@@ -35,19 +36,6 @@ const pick = <Value>(values: readonly Value[], index: number, fallback: Value): 
     Option.getOrElse(() => fallback),
   );
 
-const lazy = <Value>(make: () => Value): (() => Value) => {
-  let made: Option.Option<Value> = Option.none();
-  return () =>
-    pipe(
-      made,
-      Option.getOrElse(() => {
-        const value = make();
-        made = Option.some(value);
-        return value;
-      }),
-    );
-};
-
 const memo = <Node>(make: (id: number) => Node): ((id: number) => Node) => {
   const made = new Map<number, Node>();
   return (id) => made.getOrInsertComputed(id, () => make(id));
@@ -64,7 +52,7 @@ const childrenOf =
 const yamlTree = (view: SourceView): ((id: number) => YamlNode) => {
   const at: (id: number) => YamlNode = memo((id) => {
     const field = (name: keyof typeof SEMANTIC): number => view.semantic(id, SEMANTIC[name]);
-    const children = lazy(() => childrenOf(view, at)(field("childStart"), field("childCount")));
+    const children = once(() => childrenOf(view, at)(field("childStart"), field("childCount")));
     return {
       id,
       kind: pick(YAML_KINDS, field("kind"), "scalar"),
@@ -93,7 +81,7 @@ const syntaxNode =
     const flags = field("flags");
     const start = field("start");
     const end = field("end");
-    const children = lazy(() => childrenOf(view, at)(field("childStart"), field("childCount")));
+    const children = once(() => childrenOf(view, at)(field("childStart"), field("childCount")));
     return {
       id,
       type: view.stringAt(field("kind")),
@@ -173,7 +161,7 @@ const errorsOf = (view: SourceView): readonly ParseError[] =>
 export const sourceOf = (view: SourceView): Source => {
   const yaml = yamlTree(view);
   const syntax = syntaxTree(view);
-  const lines = lazy(() => Str.split(LINE_BREAK)(view.text));
+  const lines = once(() => Str.split(LINE_BREAK)(view.text));
   return {
     text: view.text,
     yaml: pipe(view.semanticRoot, Option.map(yaml), Option.getOrUndefined),

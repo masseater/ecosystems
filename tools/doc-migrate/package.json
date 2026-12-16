@@ -22,6 +22,7 @@
     "tsrs": "catalog:stack"
   },
   "devDependencies": {
+    "@r_masseater/quinvaro": "workspace:*",
     "@types/node": "catalog:",
     "vite-plus": "catalog:stack"
   }

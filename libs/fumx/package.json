@@ -87,6 +87,7 @@
     "@effect/vitest": "catalog:",
     "@r_masseater/fumx": "workspace:*",
     "@r_masseater/lint-host": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

@@ -1,4 +1,5 @@
-import { Array as Arr, pipe, String as Str } from "effect";
+import { withoutSuffix } from "@r_masseater/quinvaro/path";
+import { Array as Arr, pipe } from "effect";
 import type { Element } from "hast";
 
 import { routeOf } from "#/book/index.ts";
@@ -39,15 +40,7 @@ type Reference = Skill["references"][number];
 /** @hime5 intent-book.documents.markdown-suffix */
 const MARKDOWN_SUFFIX = ".md";
 
-/** @hime5 intent-book.documents.start */
-const ZERO = 0;
-
-const stripMarkdownSuffix = (file: string): string => {
-  if (Str.endsWith(MARKDOWN_SUFFIX)(file)) {
-    return Str.slice(ZERO, file.length - MARKDOWN_SUFFIX.length)(file);
-  }
-  return file;
-};
+const stripMarkdownSuffix = withoutSuffix(MARKDOWN_SUFFIX);
 
 const skillDocument = (context: BookContext, skill: Skill): Document => ({
   skill,

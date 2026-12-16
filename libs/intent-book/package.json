@@ -62,6 +62,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
+    "@r_masseater/quinvaro": "workspace:*",
     "@types/hast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
