@@ -78,21 +78,25 @@
     "access": "public",
     "provenance": true
   },
-  "dependencies": {
-    "minimatch": "catalog:"
-  },
   "devDependencies": {
     "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "fast-check": "catalog:",
+    "minimatch": "catalog:",
     "publint": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "effect": "^4.1.0"
+    "effect": "^4.1.0",
+    "minimatch": ">=11.0.12"
+  },
+  "peerDependenciesMeta": {
+    "minimatch": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=26.13.1"
