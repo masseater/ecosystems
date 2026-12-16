@@ -1,6 +1,6 @@
 ---
 name: add-scroll-chip-row
-description: Use when a React page needs one row of category, tag or filter chips that scrolls sideways instead of wrapping, keeps the selected chip in view, fades at its edges and shows paging arrows to mouse users, with ScrollChipRow from @r_masseater/react-ui/skerm. Covers loading its stylesheet, marking the current chip so the row scrolls to it, colors and fade width, and what keyboard, touch and mouse users get. Not for the shared theme, tables that scroll, or page navigation bars that fit on one line.
+description: Use when a React page needs one row of category, tag or filter chips that scrolls sideways instead of wrapping, keeps the selected chip in view, fades at its edges and shows paging arrows to mouse users, with ScrollChipRow from @r_masseater/react-ui/skerm. Covers loading its stylesheet, marking the current chip so the row scrolls to it, colors and fade width, and what keyboard, touch and mouse users get. Not for the shared theme or page navigation bars that fit on one line.
 ---
 
 # add-scroll-chip-row

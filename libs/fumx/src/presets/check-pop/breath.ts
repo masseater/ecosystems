@@ -1,9 +1,9 @@
+import { numberOption } from "@r_masseater/lint-host";
 import { Array as Arr, Number as Num, Option, pipe } from "effect";
 
 import type { Sounding } from "#/analysis.ts";
 import { defineRule } from "#/check-songs/index.ts";
 import type { Rule } from "#/check-songs/index.ts";
-import { numberOption } from "#/presets/options.ts";
 import { clockOf } from "#/presets/time.ts";
 import { MELODIC, hasRole, reporterOf, topLineOf, tracksOf } from "#/presets/voices.ts";
 import type { Reporter } from "#/presets/voices.ts";

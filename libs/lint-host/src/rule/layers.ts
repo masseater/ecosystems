@@ -1,20 +1,32 @@
+import { selects } from "@r_masseater/quinvaro/glob";
 import { Array as Arr, Record as Rec, pipe } from "effect";
 
 import { mergedRules } from "./setting.ts";
 import type { RuleEntry } from "./setting.ts";
 
-export interface Layer<Plugin, Override> {
+/** @hime5 lint-host.layers.override */
+export interface Override {
+  readonly files: readonly string[];
+  readonly rules: Readonly<Record<string, RuleEntry>>;
+}
+
+export const appliesTo =
+  (path: string) =>
+  (override: Override): boolean =>
+    selects(override.files)(path);
+
+export interface Layer<Plugin, Overriding> {
   readonly plugins?: Readonly<Record<string, Plugin>>;
   readonly rules?: Readonly<Record<string, RuleEntry>>;
   readonly ignores?: readonly string[];
-  readonly overrides?: readonly Override[];
+  readonly overrides?: readonly Overriding[];
 }
 
-export interface Merged<Plugin, Override> {
+export interface Merged<Plugin, Overriding> {
   readonly plugins: Readonly<Record<string, Plugin>>;
   readonly rules: Readonly<Record<string, RuleEntry>>;
   readonly ignores: readonly string[];
-  readonly overrides: readonly Override[];
+  readonly overrides: readonly Overriding[];
 }
 
 export const mergedRecords = <Value>(
@@ -33,9 +45,9 @@ export const layersOf = <Config extends { readonly extends?: readonly Config[] }
   return [...pipe(bases, Arr.flatMap(layersOf)), own];
 };
 
-export const mergedLayers = <Plugin, Override>(
-  layers: readonly Layer<Plugin, Override>[],
-): Merged<Plugin, Override> => ({
+export const mergedLayers = <Plugin, Overriding>(
+  layers: readonly Layer<Plugin, Overriding>[],
+): Merged<Plugin, Overriding> => ({
   plugins: mergedRecords(
     pipe(
       layers,

@@ -1,7 +1,7 @@
-import type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
+import type { Override, RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 import type { Effect, Option } from "effect";
 
-export type { RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
+export type { Override, RuleEntry, RuleOptions, Severity } from "@r_masseater/lint-host";
 
 /** @hime5 fu4.config-types.position */
 export interface Position {
@@ -156,12 +156,6 @@ export interface Rule {
 /** @hime5 fu4.config-types.plugin */
 export interface Plugin {
   readonly rules: Readonly<Record<string, Rule>>;
-}
-
-/** @hime5 fu4.config-types.override */
-export interface Override {
-  readonly files: readonly string[];
-  readonly rules: Readonly<Record<string, RuleEntry>>;
 }
 
 /** @hime5 fu4.config-types.fu4-config */

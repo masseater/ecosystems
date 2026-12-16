@@ -1,6 +1,6 @@
 ---
 name: apply-shared-theme
-description: Use when a React app built with Vite and Tailwind CSS 4 should take masseater's shared look from @r_masseater/react-ui, or when its components render unstyled, the CSS build fails on an unknown utility, or dark mode does not switch. Covers wiring styles.css and theme.css into the app stylesheet, following the system color scheme, and building pages from Button, badgeOf, Table, Heading, PageHeader, PageFooter, the input and select classes, and NextPageTrigger for loading the next page while scrolling. Not for the scrolling chip row, screenshot tests or the pointer-driven hero.
+description: Use when a React app built with Vite and Tailwind CSS 4 should take masseater's shared look from @r_masseater/react-ui, or when its components render unstyled, the CSS build fails on an unknown utility, or dark mode does not switch. Covers wiring styles.css and theme.css into the app stylesheet, following the system color scheme, and building pages from Button, badgeOf, Heading, PageHeader, PageFooter, the input and select classes, and NextPageTrigger for loading the next page while scrolling. Not for the scrolling chip row, screenshot tests or the pointer-driven hero.
 ---
 
 # apply-shared-theme
@@ -108,36 +108,6 @@ export const StatusBadge = badgeOf({
 ```
 
 `badgeOf` returns a component; create it once at module level, not inside a render. `<StatusBadge variant={post.status}>` renders a `<span>`; a missing or `null` variant uses `fallback`. The classes live in the app's own source, so Tailwind generates them.
-
-### Tables
-
-```tsx
-import { ColumnHeadings, Table, TableBody, TableCell, TableRow } from "@r_masseater/react-ui/table";
-import type { ReactNode } from "react";
-
-type Release = Readonly<{ version: string; date: string }>;
-
-export const Releases = ({ releases }: Readonly<{ releases: readonly Release[] }>): ReactNode => (
-  <Table label="Releases">
-    <ColumnHeadings
-      variant="tinted"
-      columns={[{ label: "Version" }, { label: "Date", className: "w-32" }]}
-    />
-    <TableBody>
-      {releases.map((release) => (
-        <TableRow key={release.version}>
-          <TableCell>{release.version}</TableCell>
-          <TableCell>{release.date}</TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  </Table>
-);
-```
-
-- `Table` takes exactly one of `label` or `labelledBy` (the id of a visible heading); TypeScript rejects neither or both. It wraps the table in a focusable `<section>` that scrolls sideways, so keyboard users can scroll a wide table. `containerClassName` styles that wrapper, `className` the table.
-- `ColumnHeadings` renders the header row with `scope="col"`. Its React keys are the labels; give `key` when two columns share a label.
-- Head variants: `plain` (default), `tinted`, `ruled`, `compact`. `TableHeader`, `TableHead`, `TableCaption` are there for hand-built headers.
 
 ### Page headers, section headings and footers
 
@@ -268,7 +238,7 @@ The colors exist, but the package's components are not a Tailwind source, so cla
 - The dev server and `vp build` compile the app stylesheet without errors.
 - A `<Button>` shows the primary color, and `<Button variant="outline">` a border.
 - With the system in dark mode `<html>` has the `dark` class and the page is dark; switching the system scheme switches the page without a reload.
-- Every `Table` has a `label` or `labelledBy`, and submit buttons pass `type="submit"`.
+- Submit buttons pass `type="submit"`.
 
 ## 出典
 
@@ -278,7 +248,6 @@ The colors exist, but the package's components are not a Tailwind source, so cla
 - [followColorScheme](../../src/color-scheme.ts)
 - [Button](../../src/ui/button.tsx) and [its variants](../../src/button-variants.ts)
 - [badgeOf](../../src/ui/badge.tsx)
-- [Table](../../src/ui/table/table.tsx), [ColumnHeadings](../../src/ui/table/column-headings.tsx) and [the table classes](../../src/table-class.ts)
 - [Heading](../../src/heading.tsx) and [its classes](../../src/heading-class.ts)
 - [PageHeader](../../src/page-header.tsx) and [PageFooter](../../src/page-footer.tsx)
 - [INPUT_CLASS](../../src/input-class.ts), [NATIVE_SELECT_CLASS](../../src/native-select-class.ts) and [cn](../../src/cn.ts)

@@ -1333,6 +1333,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
       '@r_masseater/workers-otel':
         specifier: workspace:>=0.1.0
         version: link:../workers-otel

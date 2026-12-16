@@ -1,5 +1,5 @@
-export { reportedSeverity, settingOf } from "#/rule/index.ts";
-export type { RuleEntry, RuleOptions, Setting, Severity } from "#/rule/index.ts";
+export { numberOption, reportedSeverity, settingOf } from "#/rule/index.ts";
+export type { NumberOption, RuleEntry, RuleOptions, Setting, Severity } from "#/rule/index.ts";
 export { buildAddon } from "#/build-addon/index.ts";
 export type { AddonBuild } from "#/build-addon/index.ts";
 export { callAddon, exposes, loadAddon } from "#/load-addon/index.ts";
@@ -21,8 +21,8 @@ export type {
 export { present } from "#/present.ts";
 export { sortByPosition, traceparent } from "#/trace.ts";
 export type { Positioned } from "#/trace.ts";
-export { layersOf, mergedLayers, mergedRecords } from "#/rule/index.ts";
-export type { Layer, Merged } from "#/rule/index.ts";
+export { appliesTo, layersOf, mergedLayers, mergedRecords } from "#/rule/index.ts";
+export type { Layer, Merged, Override } from "#/rule/index.ts";
 export { STRING_WORDS, WORD, aligned, fieldsOf, spanText, wordAt, wordsOf } from "#/words.ts";
 export { diagnosticDetail, formatDiagnostic, notUtf8 } from "#/diagnostic.ts";
 export type { NotUtf8, Reportable } from "#/diagnostic.ts";

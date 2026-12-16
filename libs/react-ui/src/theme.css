@@ -2,9 +2,7 @@
 @source "./ui/heading.tsx";
 @source "./ui/page-footer.tsx";
 @source "./ui/page-header.tsx";
-@source "./ui/table";
 @source "./button-variants.ts";
-@source "./table-class.ts";
 @source "./input-class.ts";
 @source "./native-select-class.ts";
 

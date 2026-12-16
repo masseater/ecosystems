@@ -1,8 +1,8 @@
 import { Option, Predicate, pipe } from "effect";
 
-import type { RuleOptions } from "#/check-songs/index.ts";
+import type { RuleOptions } from "./setting.ts";
 
-/** @hime5 fumx.options.number-option */
+/** @hime5 lint-host.options.number-option */
 export interface NumberOption {
   readonly key: string;
   readonly fallback: number;

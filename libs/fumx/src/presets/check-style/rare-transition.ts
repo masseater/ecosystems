@@ -1,10 +1,10 @@
+import { numberOption } from "@r_masseater/lint-host";
 import { Array as Arr, Number as Num, Option, Record as Rec, pipe } from "effect";
 
 import { defineRule } from "#/check-songs/index.ts";
 import type { Rule } from "#/check-songs/index.ts";
 import { progressionOf } from "#/presets/degrees.ts";
 import type { Step } from "#/presets/degrees.ts";
-import { numberOption } from "#/presets/options.ts";
 import { longestContext } from "#/presets/style-table.ts";
 import type { Context, StyleTable } from "#/presets/style-table.ts";
 import { reporterOf } from "#/presets/voices.ts";

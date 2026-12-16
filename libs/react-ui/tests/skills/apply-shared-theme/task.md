@@ -1,6 +1,6 @@
 # Task: give a Vite React app the shared look with dark mode
 
-A React app built with Vite and Tailwind CSS 4 should use the buttons, tables and colors of `@r_masseater/react-ui`, and follow the system's light or dark appearance.
+A React app built with Vite and Tailwind CSS 4 should use the buttons and colors of `@r_masseater/react-ui`, and follow the system's light or dark appearance.
 Write the app stylesheet `app.css` and the browser entry `main.ts`, which runs when the page loads.
 
 ## Check

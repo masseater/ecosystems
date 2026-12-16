@@ -1,10 +1,10 @@
+import { numberOption } from "@r_masseater/lint-host";
 import { Array as Arr, pipe } from "effect";
 
 import type { Sounding } from "#/analysis.ts";
 import { defineRule } from "#/check-songs/index.ts";
 import type { Rule } from "#/check-songs/index.ts";
 import { TICKS_PER_WHOLE } from "#/index.ts";
-import { numberOption } from "#/presets/options.ts";
 import {
   MELODIC,
   hasRole,
