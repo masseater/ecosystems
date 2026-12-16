@@ -47,10 +47,10 @@ const MAX_JOBS = 6;
 const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 msch.test.dispatch.authority */
-const AUTHORITY = "libs/msch/AGENTS.md and masseater/masseater.dev#2349";
+const AUTHORITY = "libs/msch/AGENTS.md";
 
 /** @hime5 msch.test.dispatch.repository */
-const REPOSITORY = "masseater/ecosystems";
+const REPOSITORY = "example/ecosystems";
 
 /** @hime5 msch.test.dispatch.workspace-prefix */
 const WORKSPACE_INPUT_PREFIX = "inputs[workspace]=";
@@ -284,15 +284,21 @@ const waveFailsIn = (plan: WavesPlan, wave: readonly string[]): boolean =>
   (Arr.contains(wave, "libs/wism") && plan.wismOutcome === "failure") ||
   (Arr.contains(wave, "libs/fu4") && plan.fu4Fails);
 
+/** @hime5 msch.test.dispatch.wave-outcome */
+type WaveOutcome = "succeeded" | "publish-failed";
+
+/** @hime5 msch.test.dispatch.expected-dispatch */
+interface ExpectedDispatch {
+  readonly outcome: WaveOutcome;
+  readonly dispatched: readonly string[];
+  readonly polled: boolean;
+  readonly reranWism: boolean;
+}
+
 const expectedWaitingResult = (
   plan: WavesPlan,
   waves: readonly (readonly string[])[],
-): Readonly<{
-  outcome: "succeeded" | "publish-failed";
-  dispatched: readonly string[];
-  polled: boolean;
-  reranWism: boolean;
-}> => {
+): ExpectedDispatch => {
   const dispatched: string[] = [];
   let reranWism = false;
   for (const wave of waves) {
@@ -307,14 +313,7 @@ const expectedWaitingResult = (
   return { outcome: "succeeded", dispatched, polled: true, reranWism };
 };
 
-const expectedDispatchResult = (
-  plan: WavesPlan,
-): Readonly<{
-  outcome: "succeeded" | "publish-failed";
-  dispatched: readonly string[];
-  polled: boolean;
-  reranWism: boolean;
-}> =>
+const expectedDispatchResult = (plan: WavesPlan): ExpectedDispatch =>
   Arr.matchLeft(plannedWavesFor(plan), {
     onEmpty: () => ({
       outcome: "succeeded" as const,

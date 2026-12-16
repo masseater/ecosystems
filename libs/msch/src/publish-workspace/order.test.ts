@@ -18,7 +18,7 @@ const ONE = 1;
 const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 msch.test.order.authority */
-const AUTHORITY = "libs/msch/AGENTS.md and masseater/masseater.dev#2349";
+const AUTHORITY = "libs/msch/AGENTS.md";
 
 /** @hime5 msch.test.order.nodes */
 const NODES = ["libs/a", "libs/b", "libs/c", "libs/d"] as const;

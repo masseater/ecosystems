@@ -37,10 +37,10 @@ const FAKE_PID = 42;
 const FIXED_SEEDS: readonly number[] = [ONE];
 
 /** @hime5 msch.test.existence.authority */
-const AUTHORITY = "libs/msch/AGENTS.md and masseater/masseater.dev#2349";
+const AUTHORITY = "libs/msch/AGENTS.md";
 
 /** @hime5 msch.test.existence.repository */
-const REPOSITORY = "masseater/ecosystems";
+const REPOSITORY = "example/ecosystems";
 
 /** @hime5 msch.test.existence.npm-scenarios */
 const NPM_SCENARIOS = [
