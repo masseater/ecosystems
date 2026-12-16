@@ -1,3 +1,5 @@
+import { markdownTable } from "@r_masseater/node-repo/text";
+import type { TableRow } from "@r_masseater/node-repo/text";
 import {
   Array as Arr,
   Function as Fn,
@@ -10,8 +12,6 @@ import {
 } from "effect";
 
 import type { Family, Measurement } from "#/bench/index.ts";
-import { table } from "#/markdown.ts";
-import type { Cells } from "#/markdown.ts";
 
 /** @hime5 lint-bench.report.overlap */
 export type Overlap = Readonly<{ shared: number; onlyOwn: number; onlyThis: number }>;
@@ -113,7 +113,7 @@ const COLUMNS = [
   "Only theirs",
 ];
 
-const cellsOf = (row: Row): Cells => ({
+const cellsOf = (row: Row): TableRow => ({
   Tool: toolOf(row),
   Version: row.version,
   Cold: timeOf(row.cold.mean),
@@ -133,7 +133,7 @@ const scopesOf = (group: readonly Row[]): string =>
   );
 
 const corpusSection = (corpus: string, group: readonly Row[]): string =>
-  `### ${corpus}\n\n${table(COLUMNS)(
+  `### ${corpus}\n\n${markdownTable(COLUMNS)(
     pipe(
       group,
       Arr.sortWith((row) => row.warm.mean, Order.Number),

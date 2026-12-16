@@ -1,4 +1,3 @@
-import { extensionOf as extensionAt } from "@r_masseater/quinvaro/path";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import { fileTypeFromBuffer } from "file-type";
 
@@ -60,7 +59,14 @@ const decoded = (bytes: Uint8Array, format: string): Document =>
   });
 
 const extensionOf = (name: string): string =>
-  Option.match(extensionAt(name), { onNone: () => "", onSome: Str.toLowerCase });
+  pipe(
+    name,
+    Str.lastIndexOf("."),
+    Option.match({
+      onNone: () => "",
+      onSome: (dot) => pipe(name, Str.slice(dot), Str.toLowerCase),
+    }),
+  );
 
 const parsersOf = ({ parsers = DEFAULT_PARSERS }: Formats): readonly Parser[] => [
   ...parsers,

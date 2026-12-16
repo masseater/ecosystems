@@ -1,3 +1,4 @@
+import { withoutPrefix, withoutSuffix } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Function as Fn,
@@ -18,6 +19,12 @@ const SCOPE_PREFIX = "@";
 
 /** @hime5 node-repo.entries.scope-separator */
 const SCOPE_SEPARATOR = "/";
+
+/** @hime5 node-repo.entries.git-prefix */
+const GIT_PREFIX = "git+";
+
+/** @hime5 node-repo.entries.git-suffix */
+const GIT_SUFFIX = ".git";
 
 /** @hime5 node-repo.entries.root-subpath */
 export const ROOT_SUBPATH = ".";
@@ -88,3 +95,6 @@ export const binEntriesOf = ({
   }
   return Rec.toEntries(bin ?? {});
 };
+
+export const repositoryUrl = (url: string): string =>
+  pipe(url, withoutPrefix(GIT_PREFIX), withoutSuffix(GIT_SUFFIX));

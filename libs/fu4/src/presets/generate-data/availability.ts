@@ -1,4 +1,4 @@
-import { ancestors as ancestorsOf } from "@r_masseater/quinvaro/path";
+import { ancestors as ancestorsOf } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 import type { HttpClient } from "effect/http";
 

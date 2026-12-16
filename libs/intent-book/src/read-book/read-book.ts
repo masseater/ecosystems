@@ -1,6 +1,6 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
 import type { VersionedPackageJson } from "@r_masseater/node-repo/kestrion";
-import { readVersionedPackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { readVersionedPackageJson, repositoryUrl } from "@r_masseater/node-repo/kestrion/npm";
 import {
   Array as Arr,
   Boolean as Bool,
@@ -45,15 +45,6 @@ const MARKDOWN = ".md";
 /** @hime5 intent-book.read-book.root-entry */
 const ROOT_ENTRY = ".";
 
-/** @hime5 intent-book.read-book.git-prefix */
-const GIT_PREFIX = "git+";
-
-/** @hime5 intent-book.read-book.git-suffix */
-const GIT_SUFFIX = ".git";
-
-/** @hime5 intent-book.read-book.start */
-const ZERO = 0;
-
 /** @hime5 intent-book.read-book.shorthand */
 const SHORTHAND = /^(?:github:)?(?<slug>[\w.-]+\/[\w.-]+)$/u;
 
@@ -74,26 +65,11 @@ const githubSlug = (value: string): Option.Option<string> =>
     Option.flatMap((groups) => Rec.get(groups, "slug")),
   );
 
-const stripGitPrefix = (value: string): string => {
-  if (Str.startsWith(GIT_PREFIX)(value)) {
-    return Str.slice(GIT_PREFIX.length)(value);
-  }
-  return value;
-};
-
-const stripGitAffixes = (value: string): string => {
-  const withoutPrefix = stripGitPrefix(value);
-  if (Str.endsWith(GIT_SUFFIX)(withoutPrefix)) {
-    return Str.slice(ZERO, withoutPrefix.length - GIT_SUFFIX.length)(withoutPrefix);
-  }
-  return withoutPrefix;
-};
-
-const repositoryUrl = (value: string): string =>
+const repositoryUrlOf = (value: string): string =>
   pipe(
     githubSlug(value),
     Option.match({
-      onNone: () => stripGitAffixes(value),
+      onNone: () => repositoryUrl(value),
       onSome: (slug) => `https://github.com/${slug}`,
     }),
   );
@@ -210,7 +186,7 @@ export const readBook = Effect.fn("readBook")(function* readBook(directory: stri
     repository: pipe(
       Option.fromNullishOr(manifest.repository),
       Option.map(repositoryText),
-      Option.map(repositoryUrl),
+      Option.map(repositoryUrlOf),
     ),
     directory: pipe(Option.fromNullishOr(manifest.repository), Option.flatMap(repositoryDirectory)),
     homepage: Option.fromNullishOr(manifest.homepage),

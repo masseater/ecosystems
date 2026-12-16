@@ -1,11 +1,11 @@
 ---
 name: read-path-strings
-description: Use when TypeScript code that runs on Node.js, Cloudflare Workers or a browser must read slash-separated path strings or match them against globs without node:path - the base name, extension or parent of a path, whether a path lies inside a directory, the part of a path below a directory, trimming slashes or a prefix, recognizing test files and relative import specifiers, or selecting paths with include and exclude globs. Covers @r_masseater/quinvaro/path and @r_masseater/quinvaro/glob.
+description: Use when TypeScript code that runs on Node.js, Cloudflare Workers or a browser must read slash-separated path strings or match them against globs without node:path - the base name, extension or parent of a path, whether a path lies inside a directory, the part of a path below a directory, trimming slashes or a prefix, recognizing test files and relative import specifiers, or selecting paths with include and exclude globs. Covers @r_masseater/quinvaro and @r_masseater/quinvaro/glob.
 ---
 
 # read-path-strings
 
-`@r_masseater/quinvaro/path` treats a path as a string of segments separated by `/`. It never touches a file system and never resolves `.` or `..`, so the same call gives the same answer on every runtime. `@r_masseater/quinvaro/glob` compiles glob patterns once and returns a predicate.
+`@r_masseater/quinvaro` treats a path as a string of segments separated by `/`. It never touches a file system and never resolves `.` or `..`, so the same call gives the same answer on every runtime. `@r_masseater/quinvaro/glob` compiles glob patterns once and returns a predicate.
 
 ## Setup
 
@@ -14,7 +14,7 @@ npm i @r_masseater/quinvaro effect
 ```
 
 ```ts
-import { below, isWithin, toPosix } from "@r_masseater/quinvaro/path";
+import { below, isWithin, toPosix } from "@r_masseater/quinvaro";
 import { Option } from "effect";
 
 const insideRoot = (root: string, file: string): boolean =>

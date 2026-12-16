@@ -1,5 +1,5 @@
 import type { EffortLevel, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { reasonOf } from "@r_masseater/quinvaro/cause";
+import { reasonOf } from "@r_masseater/quinvaro";
 import { Effect, Option, Schema, Stream, pipe } from "effect";
 
 /** @hime5 node-repo.agent-query.sdk-package */

@@ -8,11 +8,11 @@ npm i @r_masseater/quinvaro effect
 
 ## Paths and globs
 
-`@r_masseater/quinvaro/path` reads slash-separated path strings without a file system, and `@r_masseater/quinvaro/glob` matches them against glob patterns.
+`@r_masseater/quinvaro` reads slash-separated path strings without a file system, and `@r_masseater/quinvaro/glob` matches them against glob patterns.
 
 ```ts
+import { baseName, below, extensionOf, trimSlashes } from "@r_masseater/quinvaro";
 import { selects } from "@r_masseater/quinvaro/glob";
-import { baseName, below, extensionOf, trimSlashes } from "@r_masseater/quinvaro/path";
 
 baseName("libs/msch/package.json");
 below("libs/msch")("libs/msch/src/index.ts");

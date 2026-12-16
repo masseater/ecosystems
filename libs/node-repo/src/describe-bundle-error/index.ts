@@ -2,16 +2,16 @@ import { stripVTControlCharacters } from "node:util";
 
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-/** @hime5 msch.bundle-error.error-line */
+/** @hime5 node-repo.bundle-error.error-line */
 const ERROR_LINE = /\[[A-Z_]+\]/u;
 
-/** @hime5 msch.bundle-error.shown-errors */
+/** @hime5 node-repo.bundle-error.shown-errors */
 const SHOWN_ERRORS = 3;
 
-/** @hime5 msch.bundle-error.header */
+/** @hime5 node-repo.bundle-error.header */
 const HEADER = "Build failed";
 
-/** @hime5 msch.bundle-error.no-detail */
+/** @hime5 node-repo.bundle-error.no-detail */
 const NO_DETAIL = "Run the bundle to see the error.";
 
 const linesOf = (error: unknown): readonly string[] =>

@@ -1,4 +1,4 @@
-import { withoutPrefix } from "@r_masseater/quinvaro/path";
+import { withoutPrefix } from "@r_masseater/quinvaro";
 import { Array as Arr, Function as Fn, Option, pipe, Record as Rec, String as Str } from "effect";
 
 import { routeOf } from "#/book/index.ts";

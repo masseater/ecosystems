@@ -1,5 +1,5 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { Effect, FileSystem } from "effect";
+import { Array as Arr, Effect, FileSystem, Record as Rec } from "effect";
 import { resolveConfigFromFile } from "vite-plus";
 
 declare global {
@@ -26,3 +26,13 @@ const resolution = Effect.fn("resolution")(function* resolution(file: string) {
 
 export const resolvedViteConfig = (file: string): ReturnType<typeof resolveConfigFromFile> =>
   Effect.runPromise(resolution(file).pipe(Effect.provide(nodeServices)));
+
+/** @hime5 node-repo.resolved-vite-config.task-graph */
+export type TaskGraph = Readonly<{
+  tasks: Readonly<Record<string, Readonly<{ package: string; name: string }>>>;
+}>;
+
+export const hasTask =
+  (graph: TaskGraph) =>
+  (directory: string, name: string): boolean =>
+    Arr.some(Rec.values(graph.tasks), (task) => task.package === directory && task.name === name);

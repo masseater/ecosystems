@@ -67,3 +67,16 @@ export const mappedOutput = ({
       error: ({ fallback, issues }) => failed(request, fallback, issues),
     }),
   );
+
+export const issuesText = (mapped: Mapped): string =>
+  Match.value(mapped).pipe(
+    Match.discriminatorsExhaustive("status")({
+      ok: () => "",
+      error: ({ issues }) =>
+        pipe(
+          issues,
+          Arr.map(({ message }) => message),
+          Arr.join("\n"),
+        ),
+    }),
+  );

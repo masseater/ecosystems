@@ -1,4 +1,4 @@
-import { finiteOrZero } from "@r_masseater/quinvaro/number";
+import { finiteOrZero } from "@r_masseater/quinvaro";
 /** @hime5 workers-otel.analytics-engine.max-analytics-blobs */
 export const MAX_ANALYTICS_BLOBS = 20;
 

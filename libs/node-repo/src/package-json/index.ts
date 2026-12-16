@@ -23,6 +23,7 @@ export {
   binEntriesOf,
   exportEntriesOf,
   importSpecifierOf,
+  repositoryUrl,
   targetsIn,
   unscopedNameOf,
 } from "./entries.ts";

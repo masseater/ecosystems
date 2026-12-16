@@ -1,4 +1,5 @@
 import { renderSegments } from "@r_masseater/node-repo/mapped-import";
+import { issuesText } from "@r_masseater/node-repo/mapped-import/mapper";
 import type { Mapped } from "@r_masseater/node-repo/mapped-import/mapper";
 import type { ContentImport } from "@r_masseater/node-repo/mapped-import/vite";
 import { Array as Arr, Effect, Match, Option, pipe } from "effect";
@@ -7,19 +8,6 @@ import { songCodeOf, songModuleOf } from "#/build-song-module/index.ts";
 import { FumxLanguageMetaData } from "#generated/langium/module.ts";
 
 const [EXTENSION] = FumxLanguageMetaData.fileExtensions;
-
-const failure = (mapped: Mapped): string =>
-  Match.value(mapped).pipe(
-    Match.discriminatorsExhaustive("status")({
-      ok: () => "",
-      error: ({ issues }) =>
-        pipe(
-          issues,
-          Arr.map((issue) => issue.message),
-          Arr.join("\n"),
-        ),
-    }),
-  );
 
 const declarationOf = (content: string, mapped: Mapped): Option.Option<string> =>
   Match.value(mapped).pipe(
@@ -36,7 +24,7 @@ export const fumxContent: ContentImport = {
     Effect.gen(function* load() {
       const module = yield* songModuleOf({ path: id, content, read });
       const song = yield* Option.match(module.song, {
-        onNone: () => Effect.die(new Error(failure(module.mapped))),
+        onNone: () => Effect.die(new Error(issuesText(module.mapped))),
         onSome: Effect.succeed,
       });
       return {

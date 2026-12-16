@@ -1,4 +1,4 @@
-import { withoutSuffix } from "@r_masseater/quinvaro/path";
+import { withoutSuffix } from "@r_masseater/quinvaro";
 import { Array as Arr, Boolean as Bool, pipe, Record as Rec, String as Str } from "effect";
 import type { Element } from "hast";
 import { h } from "hastscript";

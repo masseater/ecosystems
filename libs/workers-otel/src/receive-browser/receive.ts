@@ -1,4 +1,4 @@
-import { hostOf } from "@r_masseater/quinvaro/url";
+import { hostOf } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,

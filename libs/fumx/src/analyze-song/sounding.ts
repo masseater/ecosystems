@@ -1,4 +1,4 @@
-import { overlapLength } from "@r_masseater/quinvaro/span";
+import { overlapLength } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { Note as TonalNote } from "tonal";
 

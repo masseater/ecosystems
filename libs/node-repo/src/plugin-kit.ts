@@ -27,3 +27,5 @@ export type { InstalledPlugin } from "#/installed-plugins.ts";
 export { jevBackend, placeOf, stateFor } from "#/jev-backend.ts";
 export type { JevBackend, JevSettings, JevState, Origin, Place, PlaceEnv } from "#/jev-backend.ts";
 export { estimateTokens } from "#/tokens.ts";
+export { modDirectoriesOf } from "#/mod-directories/index.ts";
+export { isShellAssignment } from "#/shell-words/index.ts";

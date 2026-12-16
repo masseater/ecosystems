@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { preciseClock } from "@r_masseater/quinvaro/time";
+import { preciseClock } from "@r_masseater/quinvaro";
 import { Option } from "effect";
 import type { ReactNode } from "react";
 
