@@ -1,5 +1,6 @@
 import type { DescMessage, JsonValue, Message } from "@bufbuild/protobuf";
 import { create, fromBinary, fromJson, toBinary, toJson } from "@bufbuild/protobuf";
+import { gunzip as gunzipBytes } from "@r_masseater/quinvaro/encoding";
 import { Effect, Option, Predicate, Schema } from "effect";
 
 import { hexIdsToBase64, normalize } from "#/normalize.ts";
@@ -92,13 +93,7 @@ export const encoded =
     toBinary(endpoint.request, message);
 
 const gunzip = (body: Uint8Array): Effect.Effect<Uint8Array, MalformedExport> =>
-  Effect.tryPromise({
-    try: () =>
-      new Response(
-        new Blob([Uint8Array.from(body)]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).bytes(),
-    catch: malformed,
-  });
+  gunzipBytes(body).pipe(Effect.mapError(malformed));
 
 export const gunzipWhen =
   (compressed: boolean) =>

@@ -1,8 +1,8 @@
+import { clock } from "@r_masseater/quinvaro/time";
 import { Option } from "effect";
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { clock } from "#/clock.ts";
 import { SITE_NAMES } from "#/config/index.ts";
 import type { Media } from "#/media-notes/index.ts";
 import { pageOf } from "#/media/media.ts";

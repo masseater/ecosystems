@@ -2,7 +2,6 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import type { Span } from "#/span/index.ts";
 
-/** @hime5 quinvaro.tree.shape */
 export interface TreeShape<Node> {
   readonly children: (node: Node) => readonly Node[];
   readonly span: (node: Node) => Span;

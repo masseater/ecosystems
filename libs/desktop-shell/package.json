@@ -67,6 +67,7 @@
     "@opentelemetry/sdk-logs": "catalog:",
     "@opentelemetry/sdk-trace": "catalog:",
     "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/react-ui": "workspace:>=0.1.0",
     "@tailwindcss/vite": "catalog:",
     "@tauri-apps/api": "catalog:",

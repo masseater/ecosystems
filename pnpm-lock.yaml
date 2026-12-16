@@ -865,6 +865,9 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:>=0.1.0
         version: link:../node-repo
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
       '@r_masseater/react-ui':
         specifier: workspace:>=0.1.0
         version: link:../react-ui
@@ -1647,6 +1650,9 @@ importers:
       '@pnpm/workspace.workspace-manifest-writer':
         specifier: 'catalog:'
         version: 1100.2.13
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1841,6 +1847,9 @@ importers:
       '@paper-design/shaders':
         specifier: 'catalog:'
         version: 0.0.84
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -2296,6 +2305,9 @@ importers:
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.302.0(@opentelemetry/api@1.10.0)(supports-color@10.2.2)
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
       '@tanstack/oracles':
         specifier: 'catalog:'
         version: 0.0.7(fast-check@4.11.0)(vitest@5.1.2)

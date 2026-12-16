@@ -104,6 +104,7 @@
   "devDependencies": {
     "@fontsource-variable/roboto-flex": "catalog:",
     "@paper-design/shaders": "catalog:",
+    "@r_masseater/quinvaro": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",

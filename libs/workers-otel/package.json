@@ -134,6 +134,7 @@
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
+    "@r_masseater/quinvaro": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@tanstack/react-start": "catalog:stack",
     "@tanstack/router-core": "catalog:",

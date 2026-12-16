@@ -6,7 +6,7 @@ Write `tokenOf(request)` for a Cloudflare Worker. It returns the token of an `Au
 
 ## Fixture
 
-None; the solution is one function. The solutions the check runs are `TOKEN_SOLUTIONS` in [the fixture](../../../src/skill-tasks/skill-tasks.test.fixture.ts).
+None; the solution is one function.
 
 ## Check
 

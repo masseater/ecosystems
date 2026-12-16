@@ -6,7 +6,7 @@ Write `insideRoot(root, file)` for code that runs on Node.js and in Cloudflare W
 
 ## Fixture
 
-None; the solution is one function. The solutions the check runs are `PATH_SOLUTIONS` in [the fixture](../../../src/skill-tasks/skill-tasks.test.fixture.ts).
+None; the solution is one function.
 
 ## Check
 

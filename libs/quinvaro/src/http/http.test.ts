@@ -121,10 +121,8 @@ const matched = Effect.match({
   }),
 });
 
-const fetchAnswering =
-  (status: number): typeof globalThis.fetch =>
-  () =>
-    Promise.resolve(new Response("", { status }));
+const replyWith = (status: number): Effect.Effect<{ readonly status: number }> =>
+  Effect.succeed({ status });
 
 const bearerSpec = (header: string | false): readonly string[] => {
   if (header === false) {
@@ -191,9 +189,9 @@ oracleProperty({
   owns: ["src/http/http.ts#isServing"],
   law: {
     statement:
-      "isServing is true when the URL answers with a 2xx status before the timeout and false when it answers with any other status.",
+      "isServing is true when the probe answers with a 2xx status before the timeout and false when it answers with any other status.",
     authority: AUTHORITY,
-    limits: "Evaluated with an in-memory client that answers each status at once, without polling.",
+    limits: "Evaluated with a probe that answers each status at once, without polling.",
   },
   histories: {
     arbitrary: constantFrom(...STATUSES),
@@ -202,7 +200,7 @@ oracleProperty({
   },
   model: (plan) => isOk(plan),
   driver: (plan, observe) =>
-    isServing(URL_TEXT, { timeout: ONE_SECOND, fetch: fetchAnswering(plan) }).pipe(
+    isServing(replyWith(plan), { timeout: ONE_SECOND }).pipe(
       Effect.andThen((value) =>
         Effect.sync(() => {
           observe(RESULT, value);

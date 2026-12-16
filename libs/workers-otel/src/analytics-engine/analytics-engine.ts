@@ -1,3 +1,4 @@
+import { finiteOrZero } from "@r_masseater/quinvaro/number";
 /** @hime5 workers-otel.analytics-engine.max-analytics-blobs */
 export const MAX_ANALYTICS_BLOBS = 20;
 
@@ -40,13 +41,6 @@ export interface AnalyticsEngineDataPoint {
 export interface AnalyticsEngineDatasetLike {
   readonly writeDataPoint: (point: AnalyticsEngineDataPoint) => void;
 }
-
-const finiteOrZero = (value: number): number => {
-  if (Number.isFinite(value)) {
-    return value;
-  }
-  return ZERO;
-};
 
 const truncateUtf8 = (value: string, maxBytes: number): string => {
   const encoded = encoder.encode(value);

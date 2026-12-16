@@ -3,7 +3,8 @@ import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Option, String as Str } from "effect";
 import { array, constantFrom, oneof, record } from "fast-check";
 
-import { PATH_SOLUTIONS, TOKEN_SOLUTIONS } from "./skill-tasks.test.fixture.ts";
+import { bearerToken } from "#/http/index.ts";
+import { below, toPosix } from "#/path/index.ts";
 
 /** @hime5 quinvaro.test.skill-tasks.runs */
 const RUNS = 100;
@@ -116,7 +117,9 @@ oracleProperty({
   },
   model: (plan) => insideSpec(plan.root, plan.file),
   driver: (plan, observe) => {
-    observe(RESULT, PATH_SOLUTIONS.correct(written(plan.root), written(plan.file)));
+    const root = toPosix(written(plan.root));
+    const file = toPosix(written(plan.file));
+    observe(RESULT, Option.isSome(below(root)(file)) || root === file);
   },
   check: (_plan, observations, expected) =>
     differs(RESULT, "insideRoot follows segments", observedResult(observations), expected) ?? pass,
@@ -138,7 +141,7 @@ oracleProperty({
   },
   model: () => true,
   driver: (plan, observe) => {
-    observe(RESULT, PATH_SOLUTIONS.startsWith("libs/msch", plan));
+    observe(RESULT, Str.startsWith(toPosix("libs/msch"))(toPosix(plan)));
   },
   check: (_plan, observations, expected) =>
     differs(RESULT, "startsWith confuses siblings", observedResult(observations), expected) ?? pass,
@@ -162,8 +165,11 @@ oracleProperty({
   driver: (plan, observe) => {
     const request = requestWith(plan);
     const expected = tokenSpec(plan);
-    const correct = Option.toArray(TOKEN_SOLUTIONS.correct(request));
-    const mistake = Option.toArray(TOKEN_SOLUTIONS.replace(request));
+    const correct = Option.toArray(bearerToken(request));
+    const mistake = Option.fromNullishOr(request.headers.get("authorization")).pipe(
+      Option.map(Str.replace(BEARER, "")),
+      Option.toArray,
+    );
     observe(RESULT, {
       correct:
         Arr.join(correct, "") === Arr.join(expected, "") && correct.length === expected.length,

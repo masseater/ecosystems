@@ -63,7 +63,6 @@ const sized = (children: readonly Node[]): Node => {
   return { start: ZERO, end: width, children };
 };
 
-/** @hime5 quinvaro.test.tree.tree-arb */
 const { tree: treeArb } = letrec<{ tree: Node }>((tie) => ({
   tree: oneof(
     { maxDepth: MAX_CHILDREN, depthIdentifier: "tree" },

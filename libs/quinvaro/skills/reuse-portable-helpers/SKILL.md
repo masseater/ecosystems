@@ -1,6 +1,6 @@
 ---
 name: reuse-portable-helpers
-description: Use before writing a small helper in TypeScript that must run on Cloudflare Workers, in a browser or on Node.js - failing on a non-2xx HTTP response with its body, waiting until a URL answers, reading a Bearer token or server-sent event data lines, hashing with SHA-256, gunzipping, escaping an HTML attribute, reading text or attributes of parse5 nodes, turning a failure or Cause into a message, averaging numbers, computing something once, collecting the strings in JSON, checking an ISO date, writing m:ss clocks, dot products and unit vectors, the host of a URL, overlapping spans, a seeded random sequence, or the path of tree nodes at an offset. Covers the subpaths of @r_masseater/quinvaro other than path and glob.
+description: Use before writing a small helper in TypeScript that must run on Cloudflare Workers, in a browser or on Node.js - failing on a non-2xx HTTP response with its body, waiting until a server answers, reading a Bearer token or server-sent event data lines, hashing with SHA-256, gunzipping, escaping an HTML attribute, reading text or attributes of parse5 nodes, turning a failure or Cause into a message, averaging numbers, computing something once, collecting the strings in JSON, checking an ISO date, writing m:ss clocks, dot products and unit vectors, the host of a URL, overlapping spans, a seeded random sequence, or the path of tree nodes at an offset. Covers the subpaths of @r_masseater/quinvaro other than path and glob.
 ---
 
 # reuse-portable-helpers
@@ -36,7 +36,7 @@ const fetchJson = (url: string) =>
 | Need                                                                      | Import                                                                                                                       |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Fail on a non-2xx response with its status and body                       | `okOr(toError)(response)` from `http`; any value with `status` and a `text` Effect works, such as an `HttpClientResponse`    |
-| Wait until a URL answers 2xx                                              | `isServing(url, { timeout, poll?, fetch? })` from `http`, which never fails                                                  |
+| Wait until a server answers 2xx                                           | `isServing(probe, { timeout, poll? })` from `http`, where `probe` is any Effect of a value with `status`; it never fails     |
 | Read `Authorization: Bearer <token>`                                      | `bearerToken(request): Option<string>` from `http`                                                                           |
 | Read the `data:` lines of an event stream body                            | `sseData(text)` from `http`                                                                                                  |
 | SHA-256 as lowercase hex                                                  | `sha256Of(string \| Uint8Array \| Uint8Array[])` from `encoding`                                                             |

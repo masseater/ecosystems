@@ -54,7 +54,6 @@ const leafArb = oneof(
   record({ nodeName: constantFrom("#comment"), data: string({ maxLength: 3 }) }),
 );
 
-/** @hime5 quinvaro.test.html-tree.element-arb */
 const { element: elementArb } = letrec<{ element: Node; node: Node }>((tie) => ({
   element: record({
     tagName: constantFrom("p", "a"),

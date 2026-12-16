@@ -90,7 +90,6 @@ const LEAP_CENTURY = 400;
 /** @hime5 quinvaro.test.date.date-length */
 const DATE_LENGTH = 10;
 
-/** @hime5 quinvaro.test.date.pad */
 const pad = (width: number, value: number): string => Str.padStart(width, "0")(`${value}`);
 
 /** @hime5 quinvaro.test.date.date-arb */

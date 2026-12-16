@@ -16,7 +16,6 @@ const DATA_PREFIX = "data:";
 /** @hime5 quinvaro.http.line-break */
 const LINE_BREAK = "\n";
 
-/** @hime5 quinvaro.http.answered */
 export interface Answered<TextError> {
   readonly status: number;
   readonly text: Effect.Effect<string, TextError>;
@@ -26,7 +25,11 @@ export interface Answered<TextError> {
 export interface ServingOptions {
   readonly timeout: Duration.Input;
   readonly poll?: Duration.Input;
-  readonly fetch?: typeof globalThis.fetch;
+}
+
+/** @hime5 quinvaro.http.status-reply */
+export interface StatusReply {
+  readonly status: number;
 }
 
 const isOk = (status: number): boolean =>
@@ -46,29 +49,22 @@ export const okOr =
     );
   };
 
-const answers = (url: string, fetch: typeof globalThis.fetch): Effect.Effect<void, string> =>
-  Effect.tryPromise({ try: () => fetch(url), catch: String }).pipe(
-    Effect.filterOrFail(
-      (response) => isOk(response.status),
-      (response) => `${response.status}`,
-    ),
-    Effect.asVoid,
-  );
-
-export const isServing = (
-  url: string,
-  { timeout, poll, fetch = globalThis.fetch }: ServingOptions,
-): Effect.Effect<boolean> =>
-  pipe(
+export const isServing = <ProbeError, Requirements>(
+  probe: Effect.Effect<StatusReply, ProbeError, Requirements>,
+  { timeout, poll }: ServingOptions,
+): Effect.Effect<boolean, never, Requirements> => {
+  const answers = probe.pipe(Effect.filterOrFail((reply) => isOk(reply.status)));
+  return pipe(
     Option.fromNullishOr(poll),
     Option.match({
-      onNone: () => answers(url, fetch),
-      onSome: (every) => answers(url, fetch).pipe(Effect.retry(Schedule.spaced(every))),
+      onNone: () => answers,
+      onSome: (every) => answers.pipe(Effect.retry(Schedule.spaced(every))),
     }),
     Effect.timeoutOption(timeout),
     Effect.map(Option.isSome),
     Effect.orElseSucceed(() => false),
   );
+};
 
 export const bearerToken = (request: Request): Option.Option<string> =>
   pipe(
