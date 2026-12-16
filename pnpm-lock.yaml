@@ -1831,9 +1831,6 @@ importers:
 
   libs/quinvaro:
     devDependencies:
-      '@r_masseater/workers-otel':
-        specifier: workspace:>=0.1.0
-        version: link:../workers-otel
       '@tanstack/oracles':
         specifier: 'catalog:'
         version: 0.0.7(fast-check@4.11.0)(vitest@5.1.2)
