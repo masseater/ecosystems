@@ -1,6 +1,6 @@
 # @r_masseater/react-ui
 
-masseater's shared look for React sites: buttons, badges, headings, tables, the theme and its stylesheets, a horizontally scrolling chip row, and the Vite settings of screenshot tests. Every package a subpath needs besides `effect` is an optional peer dependency.
+masseater's shared look for React sites: buttons, badges, headings, the theme and its stylesheets, a horizontally scrolling chip row, and the Vite settings of screenshot tests. Every package a subpath needs besides `effect` is an optional peer dependency.
 
 ```sh
 vp add @r_masseater/react-ui react effect

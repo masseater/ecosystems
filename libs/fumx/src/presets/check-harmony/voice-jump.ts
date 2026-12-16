@@ -1,3 +1,4 @@
+import { numberOption } from "@r_masseater/lint-host";
 import { Array as Arr, Option, pipe } from "effect";
 import { Note, VoiceLeading } from "tonal";
 
@@ -5,7 +6,6 @@ import type { Sounding } from "#/analysis.ts";
 import { defineRule } from "#/check-songs/index.ts";
 import type { Rule } from "#/check-songs/index.ts";
 import { TICKS_PER_WHOLE } from "#/index.ts";
-import { numberOption } from "#/presets/options.ts";
 import { hasRole, neighborsOf, onsetsOf, reporterOf, tracksOf } from "#/presets/voices.ts";
 import type { Onset, Reporter } from "#/presets/voices.ts";
 

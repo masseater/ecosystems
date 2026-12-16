@@ -1,7 +1,7 @@
 {
   "name": "@r_masseater/react-ui",
   "version": "0.6.1",
-  "description": "masseater's shared React UI: buttons, badges, headings, tables, the theme and its stylesheets, a horizontally scrolling chip row, and the Vite settings of screenshot tests.",
+  "description": "masseater's shared React UI: buttons, badges, headings, the theme and its stylesheets, a horizontally scrolling chip row, and the Vite settings of screenshot tests.",
   "keywords": [
     "react",
     "shadcn",
@@ -59,8 +59,6 @@
     "./skerm": "./src/skerm.ts",
     "./skerm.css": "./src/skerm.css",
     "./styles.css": "./src/styles.css",
-    "./table": "./src/table.ts",
-    "./table-class": "./src/table-class.ts",
     "./theme.css": "./src/theme.css",
     "./to-wavy-letters": "./src/to-wavy-letters.ts",
     "./view-transition.css": "./src/view-transition.css",
@@ -90,8 +88,6 @@
       "./skerm": "./dist/skerm.mjs",
       "./skerm.css": "./src/skerm.css",
       "./styles.css": "./src/styles.css",
-      "./table": "./dist/table.mjs",
-      "./table-class": "./dist/table-class.mjs",
       "./theme.css": "./src/theme.css",
       "./to-wavy-letters": "./dist/to-wavy-letters.mjs",
       "./view-transition.css": "./src/view-transition.css",

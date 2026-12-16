@@ -2,8 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { Heading } from "@r_masseater/react-ui/heading";
 import { INPUT_CLASS } from "@r_masseater/react-ui/input-class";
 import { NATIVE_SELECT_CLASS } from "@r_masseater/react-ui/native-select-class";
-import { ColumnHeadings, Table, TableBody, TableCell, TableRow } from "@r_masseater/react-ui/table";
-import type { TableHeadVariant } from "@r_masseater/react-ui/table";
 import { Array as Arr, Effect, pipe, Record } from "effect";
 import type { Scope } from "effect";
 import type { ComponentProps, ReactNode } from "react";
@@ -26,61 +24,6 @@ const HEADING_SAMPLES: readonly Readonly<{
 /** @hime5 ui-gallery.test.input-shot.option */
 const INPUT_OPTION = "A select option";
 
-/** @hime5 ui-gallery.test.sample-row.sample */
-type Sample = Readonly<{ name: string; kind: string; count: string }>;
-
-/** @hime5 ui-gallery.test.sample-table.columns */
-const TABLE_COLUMNS = [
-  { label: "Name" },
-  { label: "Kind" },
-  { label: "Count", className: "text-right" },
-];
-
-/** @hime5 ui-gallery.test.sample-table.rows */
-const TABLE_ROWS: readonly Sample[] = [
-  { name: "Button", kind: "Action", count: "71" },
-  { name: "Badge", kind: "Label", count: "2" },
-  { name: "Table", kind: "Data", count: "20" },
-];
-
-/** @hime5 ui-gallery.test.table-shot.variants */
-const TABLE_VARIANTS: readonly TableHeadVariant[] = ["plain", "tinted", "ruled", "compact"];
-
-/** @hime5 ui-gallery.test.sample-table.row-elements */
-const TABLE_ROW_ELEMENTS = pipe(
-  TABLE_ROWS,
-  Arr.map((sample) => (
-    <TableRow key={sample.name}>
-      <TableCell>{sample.name}</TableCell>
-      <TableCell>{sample.kind}</TableCell>
-      <TableCell className="text-right">{sample.count}</TableCell>
-    </TableRow>
-  )),
-);
-
-/** @hime5 ui-gallery.test.sample-table.body */
-const TABLE_BODY = <TableBody>{TABLE_ROW_ELEMENTS}</TableBody>;
-
-/** @hime5 ui-gallery.test.table-shot.items */
-const TABLE_SHOT_ITEMS = pipe(
-  TABLE_VARIANTS,
-  Arr.map((variant) => {
-    const label = `variant="${variant}"`;
-    const table = (
-      <Table label={label}>
-        <ColumnHeadings columns={TABLE_COLUMNS} variant={variant} />
-        {TABLE_BODY}
-      </Table>
-    );
-    return (
-      <div key={variant} className="flex flex-col gap-2">
-        <code className="text-muted-foreground text-xs">{label}</code>
-        {table}
-      </div>
-    );
-  }),
-);
-
 /** @hime5 ui-gallery.test.content.shots */
 const SHOTS: Readonly<Record<string, ReactNode>> = {
   heading: (
@@ -97,9 +40,6 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
         )),
       )}
     </section>
-  ),
-  table: (
-    <section className="bg-background flex w-160 flex-col gap-6 p-6">{TABLE_SHOT_ITEMS}</section>
   ),
   input: (
     <section className="bg-background flex w-120 flex-col gap-3 gap-6 p-6">

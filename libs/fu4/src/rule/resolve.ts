@@ -1,16 +1,9 @@
-import { settingOf } from "@r_masseater/lint-host";
+import { appliesTo, settingOf } from "@r_masseater/lint-host";
 import { usageMeter } from "@r_masseater/node-repo/usage-meter";
-import { matcher, selects } from "@r_masseater/quinvaro/glob";
+import { matcher } from "@r_masseater/quinvaro/glob";
 import { Array as Arr, Function as Fn, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import type {
-  Fu4Config,
-  Override,
-  Rule,
-  RuleEntry,
-  RuleOptions,
-  Severity,
-} from "#/config/index.ts";
+import type { Fu4Config, Rule, RuleEntry, RuleOptions, Severity } from "#/config/index.ts";
 
 /** @hime5 fu4.resolve.rule-id-separator */
 const SEPARATOR = "/";
@@ -41,11 +34,6 @@ const enabled = ([id, entry]: readonly [string, RuleEntry]): readonly Enabled[] 
   return [{ id, severity, options }];
 };
 
-const applies =
-  (path: string) =>
-  (override: Override): boolean =>
-    selects(override.files)(path);
-
 export const isIgnored =
   (config: Fu4Config) =>
   (path: string): boolean =>
@@ -55,7 +43,7 @@ export const entriesFor =
   (config: Fu4Config) =>
   (path: string): Readonly<Record<string, RuleEntry>> => {
     const merged: Record<string, RuleEntry> = { ...config.rules };
-    for (const override of pipe(config.overrides ?? [], Arr.filter(applies(path)))) {
+    for (const override of pipe(config.overrides ?? [], Arr.filter(appliesTo(path)))) {
       Object.assign(merged, override.rules);
     }
     return merged;
