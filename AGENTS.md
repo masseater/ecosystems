@@ -16,7 +16,7 @@ The base stack is TypeScript 7, Effect and Vite+.
 - `vp run ci` runs verify and every test. The `verify` workflow runs it on each push to main; tests do not run before a push.
 - To run one test, run `vp test run <file>` in that package's directory.
 - After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects.
-- Leave versions alone in a pull request. On each push to main, the `release` workflow starts the `publish` workflow for every workspace whose version is not out yet, and `msch publish propose` opens or updates the release pull request that raises the versions of the workspaces changed since their last release, by Conventional Commits. To publish one workspace by hand, dispatch `publish` on main with its directory, such as a directory under `libs/`.
+- Leave versions alone in a pull request. On each push to main, the `release` workflow runs `msch publish propose`, which opens or updates the release pull request that raises the versions of the workspaces changed since their last release, by Conventional Commits. After that pull request merges, run `vp exec msch publish dispatch main` (or with `--wait`) to dispatch independent `publish` workflows in parallel by dependency wave. To publish one workspace by hand, dispatch `publish` on main with its directory, such as a directory under `libs/`.
 
 ## Rules
 
