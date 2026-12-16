@@ -5,40 +5,40 @@ import { array, boolean, constant, constantFrom, oneof, record } from "fast-chec
 
 import { afterPrefix, below, isInside, isWithin, relativeTo, stem } from "./path.ts";
 
-/** @hime5 path-kit.test.path-containment.runs */
+/** @hime5 quinvaro.test.path-containment.runs */
 const RUNS = 100;
 
-/** @hime5 path-kit.test.path-containment.zero */
+/** @hime5 quinvaro.test.path-containment.zero */
 const ZERO = 0;
 
-/** @hime5 path-kit.test.path-containment.one */
+/** @hime5 quinvaro.test.path-containment.one */
 const ONE = 1;
 
-/** @hime5 path-kit.test.path-containment.fixed-seeds */
+/** @hime5 quinvaro.test.path-containment.fixed-seeds */
 const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 path-kit.test.path-containment.slash */
+/** @hime5 quinvaro.test.path-containment.slash */
 const SLASH = "/";
 
-/** @hime5 path-kit.test.path-containment.backslash */
+/** @hime5 quinvaro.test.path-containment.backslash */
 const BACKSLASH = "\\";
 
-/** @hime5 path-kit.test.path-containment.dot */
+/** @hime5 quinvaro.test.path-containment.dot */
 const DOT = ".";
 
-/** @hime5 path-kit.test.path-containment.max-parts */
+/** @hime5 quinvaro.test.path-containment.max-parts */
 const MAX_PARTS = 6;
 
-/** @hime5 path-kit.test.path-containment.max-mixed-length */
+/** @hime5 quinvaro.test.path-containment.max-mixed-length */
 const MAX_MIXED_LENGTH = 12;
 
-/** @hime5 path-kit.test.path-containment.authority */
-const AUTHORITY = "libs/path-kit/AGENTS.md and masseater/masseater.dev#2281 Section 4";
+/** @hime5 quinvaro.test.path-containment.authority */
+const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 path-kit.test.path-containment.encoded-option */
+/** @hime5 quinvaro.test.path-containment.encoded-option */
 type EncodedOption = { readonly some: true; readonly value: string } | { readonly some: false };
 
-/** @hime5 path-kit.test.path-containment.field-check */
+/** @hime5 quinvaro.test.path-containment.field-check */
 interface FieldCheck {
   readonly observations: readonly Observation[];
   readonly checkpoint: string;
@@ -46,7 +46,7 @@ interface FieldCheck {
   readonly expected: unknown;
 }
 
-/** @hime5 path-kit.test.path-containment.prefix-plan */
+/** @hime5 quinvaro.test.path-containment.prefix-plan */
 interface PrefixPlan {
   readonly prefix: string;
   readonly suffix: string;
@@ -81,33 +81,33 @@ const combineVerdicts = (verdicts: readonly Verdict[]): Verdict => {
   return pass;
 };
 
-/** @hime5 path-kit.test.path-containment.segment-chars */
+/** @hime5 quinvaro.test.path-containment.segment-chars */
 const SEGMENT_CHARS: readonly string[] = ["a", "b", "c", "0", "1", "-", "_", "."];
 
-/** @hime5 path-kit.test.path-containment.segment-arb */
+/** @hime5 quinvaro.test.path-containment.segment-arb */
 const segmentArb = array(constantFrom(...SEGMENT_CHARS), {
   minLength: ZERO,
   maxLength: MAX_PARTS,
 }).map((chars) => Arr.join(chars, ""));
 
-/** @hime5 path-kit.test.path-containment.path-arb */
+/** @hime5 quinvaro.test.path-containment.path-arb */
 const pathArb = array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }).map((parts) =>
   Arr.join(parts, SLASH),
 );
 
-/** @hime5 path-kit.test.path-containment.dir-arb */
+/** @hime5 quinvaro.test.path-containment.dir-arb */
 const dirArb = oneof(constant(""), constant(DOT), pathArb);
 
-/** @hime5 path-kit.test.path-containment.mixed-sep-chars */
+/** @hime5 quinvaro.test.path-containment.mixed-sep-chars */
 const MIXED_SEP_CHARS: readonly string[] = ["a", "b", "0", ".", SLASH, BACKSLASH];
 
-/** @hime5 path-kit.test.path-containment.mixed-sep-arb */
+/** @hime5 quinvaro.test.path-containment.mixed-sep-arb */
 const mixedSepArb = array(constantFrom(...MIXED_SEP_CHARS), {
   minLength: ZERO,
   maxLength: MAX_MIXED_LENGTH,
 }).map((chars) => Arr.join(chars, ""));
 
-/** @hime5 path-kit.test.path-containment.root-arb */
+/** @hime5 quinvaro.test.path-containment.root-arb */
 const rootArb = oneof(constant(""), mixedSepArb);
 
 const replaceBackslashes = (input: string): string => Arr.join(Str.split(input, BACKSLASH), SLASH);
@@ -165,7 +165,7 @@ const belowSpec = (directory: string, candidate: string): EncodedOption => {
 };
 
 oracleProperty({
-  id: "path-kit.stem",
+  id: "quinvaro.stem",
   owns: ["src/path/path.ts#stem"],
   law: {
     statement:
@@ -196,7 +196,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.after-prefix",
+  id: "quinvaro.after-prefix",
   owns: ["src/path/path.ts#afterPrefix"],
   law: {
     statement:
@@ -238,7 +238,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.is-within-and-is-inside",
+  id: "quinvaro.is-within-and-is-inside",
   owns: ["src/path/path.ts#isWithin", "src/path/path.ts#isInside"],
   law: {
     statement:
@@ -284,7 +284,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.below-and-relative-to",
+  id: "quinvaro.below-and-relative-to",
   owns: ["src/path/path.ts#below", "src/path/path.ts#relativeTo"],
   law: {
     statement:

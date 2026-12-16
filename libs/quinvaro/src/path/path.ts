@@ -1,21 +1,21 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-/** @hime5 path-kit.path.separator */
+/** @hime5 quinvaro.path.separator */
 export const SEPARATOR = "/";
 
-/** @hime5 path-kit.path.root */
+/** @hime5 quinvaro.path.root */
 const ROOT = ".";
 
-/** @hime5 path-kit.path.extension */
+/** @hime5 quinvaro.path.extension */
 const EXTENSION = ".";
 
-/** @hime5 path-kit.path.backslash */
+/** @hime5 quinvaro.path.backslash */
 const BACKSLASH = "\\";
 
-/** @hime5 path-kit.path.none */
+/** @hime5 quinvaro.path.none */
 const NONE = 0;
 
-/** @hime5 path-kit.path.one */
+/** @hime5 quinvaro.path.one */
 const ONE = 1;
 
 export const toPosix = Str.replaceAll(BACKSLASH, SEPARATOR);

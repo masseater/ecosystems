@@ -1,0 +1,64 @@
+{
+  "name": "@r_masseater/quinvaro",
+  "version": "0.0.0",
+  "description": "Small functions that run the same on Node.js, Cloudflare Workers and browsers: slash-separated path strings and glob matching.",
+  "keywords": [
+    "browser",
+    "cloudflare-workers",
+    "effect",
+    "glob",
+    "path"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/quinvaro#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/quinvaro"
+  },
+  "files": [
+    "LICENSE",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./path": "./src/path/index.ts",
+    "./glob": "./src/glob/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./path": "./dist/path.mjs",
+      "./glob": "./dist/glob.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "minimatch": "catalog:"
+  },
+  "devDependencies": {
+    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@tanstack/oracles": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "fast-check": "catalog:",
+    "publint": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "effect": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

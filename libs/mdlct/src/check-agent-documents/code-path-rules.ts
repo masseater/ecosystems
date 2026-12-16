@@ -1,4 +1,4 @@
-import { segments } from "@r_masseater/path-kit";
+import { segments } from "@r_masseater/quinvaro/path";
 import { TAG } from "@r_masseater/y8";
 import { defineRule, descendants, directoryOf, joinPath, normalized } from "@r_masseater/y8/rules";
 import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";

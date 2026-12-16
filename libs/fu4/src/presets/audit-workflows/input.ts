@@ -1,4 +1,4 @@
-import { baseName } from "@r_masseater/path-kit";
+import { baseName } from "@r_masseater/quinvaro/path";
 import { Option, Result, pipe } from "effect";
 
 import { INPUT_KIND } from "#/config/index.ts";

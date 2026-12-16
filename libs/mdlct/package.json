@@ -64,7 +64,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@r_masseater/path-kit": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/y8": "workspace:*",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",

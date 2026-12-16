@@ -5,34 +5,34 @@ import { array, constant, constantFrom, oneof, record } from "fast-check";
 
 import { ancestors, baseName, join, joinAll, parent, segments, toPosix } from "./path.ts";
 
-/** @hime5 path-kit.test.path.runs */
+/** @hime5 quinvaro.test.path.runs */
 const RUNS = 100;
 
-/** @hime5 path-kit.test.path.zero */
+/** @hime5 quinvaro.test.path.zero */
 const ZERO = 0;
 
-/** @hime5 path-kit.test.path.one */
+/** @hime5 quinvaro.test.path.one */
 const ONE = 1;
 
-/** @hime5 path-kit.test.path.fixed-seeds */
+/** @hime5 quinvaro.test.path.fixed-seeds */
 const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 path-kit.test.path.slash */
+/** @hime5 quinvaro.test.path.slash */
 const SLASH = "/";
 
-/** @hime5 path-kit.test.path.backslash */
+/** @hime5 quinvaro.test.path.backslash */
 const BACKSLASH = "\\";
 
-/** @hime5 path-kit.test.path.max-parts */
+/** @hime5 quinvaro.test.path.max-parts */
 const MAX_PARTS = 6;
 
-/** @hime5 path-kit.test.path.max-mixed-length */
+/** @hime5 quinvaro.test.path.max-mixed-length */
 const MAX_MIXED_LENGTH = 12;
 
-/** @hime5 path-kit.test.path.authority */
-const AUTHORITY = "libs/path-kit/AGENTS.md and masseater/masseater.dev#2281 Section 4";
+/** @hime5 quinvaro.test.path.authority */
+const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 path-kit.test.path.field-check */
+/** @hime5 quinvaro.test.path.field-check */
 interface FieldCheck {
   readonly observations: readonly Observation[];
   readonly checkpoint: string;
@@ -61,36 +61,36 @@ const combineVerdicts = (verdicts: readonly Verdict[]): Verdict => {
   return pass;
 };
 
-/** @hime5 path-kit.test.path.segment-chars */
+/** @hime5 quinvaro.test.path.segment-chars */
 const SEGMENT_CHARS: readonly string[] = ["a", "b", "c", "0", "1", "-", "_", "."];
 
-/** @hime5 path-kit.test.path.segment-arb */
+/** @hime5 quinvaro.test.path.segment-arb */
 const segmentArb = array(constantFrom(...SEGMENT_CHARS), {
   minLength: ZERO,
   maxLength: MAX_PARTS,
 }).map((chars) => Arr.join(chars, ""));
 
-/** @hime5 path-kit.test.path.path-arb */
+/** @hime5 quinvaro.test.path.path-arb */
 const pathArb = array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }).map((parts) =>
   Arr.join(parts, SLASH),
 );
 
-/** @hime5 path-kit.test.path.empty-or-path-arb */
+/** @hime5 quinvaro.test.path.empty-or-path-arb */
 const emptyOrPathArb = oneof(constant(""), pathArb);
 
-/** @hime5 path-kit.test.path.parent-path-arb */
+/** @hime5 quinvaro.test.path.parent-path-arb */
 const parentPathArb = oneof(constant(""), constant(SLASH), pathArb);
 
-/** @hime5 path-kit.test.path.trailing-slash-path-arb */
+/** @hime5 quinvaro.test.path.trailing-slash-path-arb */
 const trailingSlashPathArb = pathArb.map((value) => `${value}${SLASH}`);
 
-/** @hime5 path-kit.test.path.base-name-path-arb */
+/** @hime5 quinvaro.test.path.base-name-path-arb */
 const baseNamePathArb = oneof(constant(""), constant("///"), trailingSlashPathArb, pathArb);
 
-/** @hime5 path-kit.test.path.mixed-sep-chars */
+/** @hime5 quinvaro.test.path.mixed-sep-chars */
 const MIXED_SEP_CHARS: readonly string[] = ["a", "b", "0", ".", SLASH, BACKSLASH];
 
-/** @hime5 path-kit.test.path.mixed-sep-arb */
+/** @hime5 quinvaro.test.path.mixed-sep-arb */
 const mixedSepArb = array(constantFrom(...MIXED_SEP_CHARS), {
   minLength: ZERO,
   maxLength: MAX_MIXED_LENGTH,
@@ -147,7 +147,7 @@ const baseNameSpec = (input: string): string => {
 };
 
 oracleProperty({
-  id: "path-kit.to-posix",
+  id: "quinvaro.to-posix",
   owns: ["src/path/path.ts#toPosix"],
   law: {
     statement:
@@ -195,7 +195,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.segments-and-join-all",
+  id: "quinvaro.segments-and-join-all",
   owns: ["src/path/path.ts#segments", "src/path/path.ts#joinAll"],
   law: {
     statement:
@@ -243,7 +243,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.join",
+  id: "quinvaro.join",
   owns: ["src/path/path.ts#join"],
   law: {
     statement:
@@ -273,7 +273,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.parent-and-ancestors",
+  id: "quinvaro.parent-and-ancestors",
   owns: ["src/path/path.ts#parent", "src/path/path.ts#ancestors"],
   law: {
     statement:
@@ -312,7 +312,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.base-name",
+  id: "quinvaro.base-name",
   owns: ["src/path/path.ts#baseName"],
   law: {
     statement:

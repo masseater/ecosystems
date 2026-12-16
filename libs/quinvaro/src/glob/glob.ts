@@ -1,10 +1,10 @@
 import { Array as Arr, String as Str, pipe } from "effect";
 import { Minimatch } from "minimatch";
 
-/** @hime5 path-kit.glob.negation */
+/** @hime5 quinvaro.glob.negation */
 const NEGATION = "!";
 
-/** @hime5 path-kit.glob.matcher */
+/** @hime5 quinvaro.glob.matcher */
 export type Matcher = (path: string) => boolean;
 
 export const matcher = (patterns: readonly string[]): Matcher => {

@@ -5,46 +5,46 @@ import { array, boolean, constantFrom, oneof, record, tuple } from "fast-check";
 
 import { matcher, selects } from "./glob.ts";
 
-/** @hime5 path-kit.test.glob.runs */
+/** @hime5 quinvaro.test.glob.runs */
 const RUNS = 100;
 
-/** @hime5 path-kit.test.glob.zero */
+/** @hime5 quinvaro.test.glob.zero */
 const ZERO = 0;
 
-/** @hime5 path-kit.test.glob.one */
+/** @hime5 quinvaro.test.glob.one */
 const ONE = 1;
 
-/** @hime5 path-kit.test.glob.fixed-seeds */
+/** @hime5 quinvaro.test.glob.fixed-seeds */
 const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 path-kit.test.glob.slash */
+/** @hime5 quinvaro.test.glob.slash */
 const SLASH = "/";
 
-/** @hime5 path-kit.test.glob.star */
+/** @hime5 quinvaro.test.glob.star */
 const STAR = "*";
 
-/** @hime5 path-kit.test.glob.globstar */
+/** @hime5 quinvaro.test.glob.globstar */
 const GLOBSTAR = "**";
 
-/** @hime5 path-kit.test.glob.negation */
+/** @hime5 quinvaro.test.glob.negation */
 const NEGATION = "!";
 
-/** @hime5 path-kit.test.glob.star-dot */
+/** @hime5 quinvaro.test.glob.star-dot */
 const STAR_DOT = "*.";
 
-/** @hime5 path-kit.test.glob.max-depth */
+/** @hime5 quinvaro.test.glob.max-depth */
 const MAX_DEPTH = 4;
 
-/** @hime5 path-kit.test.glob.authority */
-const AUTHORITY = "libs/path-kit/AGENTS.md and masseater/masseater.dev#2281 Section 4";
+/** @hime5 quinvaro.test.glob.authority */
+const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2281 Section 4";
 
-/** @hime5 path-kit.test.glob.names */
+/** @hime5 quinvaro.test.glob.names */
 const NAMES: readonly string[] = ["src", "lib", "gen", "a", "b", ".hidden"];
 
-/** @hime5 path-kit.test.glob.extensions */
+/** @hime5 quinvaro.test.glob.extensions */
 const EXTENSIONS: readonly string[] = ["ts", "md", "json"];
 
-/** @hime5 path-kit.test.glob.pattern-tokens */
+/** @hime5 quinvaro.test.glob.pattern-tokens */
 const PATTERN_TOKENS: readonly string[] = [
   "src",
   "lib",
@@ -61,19 +61,19 @@ const PATTERN_TOKENS: readonly string[] = [
   GLOBSTAR,
 ];
 
-/** @hime5 path-kit.test.glob.cursor */
+/** @hime5 quinvaro.test.glob.cursor */
 interface MatchCursor {
   readonly patIndex: number;
   readonly pathIndex: number;
 }
 
-/** @hime5 path-kit.test.glob.path-segment-arb */
+/** @hime5 quinvaro.test.glob.path-segment-arb */
 const pathSegmentArb = oneof(
   constantFrom(...NAMES),
   tuple(constantFrom(...NAMES), constantFrom(...EXTENSIONS)).map(([name, ext]) => `${name}.${ext}`),
 );
 
-/** @hime5 path-kit.test.glob.path-arb */
+/** @hime5 quinvaro.test.glob.path-arb */
 const pathArb = array(pathSegmentArb, { minLength: ONE, maxLength: MAX_DEPTH }).map((parts) =>
   Arr.join(parts, SLASH),
 );
@@ -89,7 +89,7 @@ const collapseGlobstars = (tokens: readonly string[]): readonly string[] => {
   return result;
 };
 
-/** @hime5 path-kit.test.glob.pattern-arb */
+/** @hime5 quinvaro.test.glob.pattern-arb */
 const patternArb = array(constantFrom(...PATTERN_TOKENS), {
   minLength: ONE,
   maxLength: MAX_DEPTH,
@@ -102,7 +102,7 @@ const formatRule = ([negated, pattern]: readonly [boolean, string]): string => {
   return pattern;
 };
 
-/** @hime5 path-kit.test.glob.rule-arb */
+/** @hime5 quinvaro.test.glob.rule-arb */
 const ruleArb = tuple(boolean(), patternArb).map((pair) => formatRule(pair));
 
 const matchSingleSegment = (patternSegment: string, pathSegment: string): boolean => {
@@ -187,7 +187,7 @@ const checkResult = (
 ): Verdict => differs("result", law, observedAt(observations, "result"), expected) ?? pass;
 
 oracleProperty({
-  id: "path-kit.glob.matcher",
+  id: "quinvaro.glob.matcher",
   owns: ["src/glob/glob.ts#matcher"],
   law: {
     statement:
@@ -213,7 +213,7 @@ oracleProperty({
 });
 
 oracleProperty({
-  id: "path-kit.glob.selects",
+  id: "quinvaro.glob.selects",
   owns: ["src/glob/glob.ts#selects"],
   law: {
     statement:
