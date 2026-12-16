@@ -47,7 +47,6 @@
     "provenance": true
   },
   "devDependencies": {
-    "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
