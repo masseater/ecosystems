@@ -14,7 +14,7 @@ It needs Node.js and an OpenRouter API key. Pass the text as an argument or a fi
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...
-npx -p @r_masseater/injection-bisect -p @effect/platform-node -p effect injection-bisect --file page.html
+npx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect --file page.html
 ```
 
 ## Use it from npm

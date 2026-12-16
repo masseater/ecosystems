@@ -14,7 +14,7 @@ A hook is a Node.js entry point that reads one JSON payload on stdin and answers
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node
+vp add @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
 ```ts

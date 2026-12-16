@@ -45,11 +45,12 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/node-repo": "workspace:^",
     "lindera": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@r_masseater/h56m": "workspace:*",
     "@r_masseater/vite-plus-adopt": "catalog:",
     "@size-limit/file": "catalog:",
@@ -64,7 +65,7 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": "^4.1.0",
     "effect": "^4.1.0",
     "sentence-splitter": "^5.1.0"
   },

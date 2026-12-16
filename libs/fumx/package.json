@@ -73,7 +73,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/node-repo": "workspace:^",
     "ableton-als": "catalog:",
     "fast-xml-parser": "catalog:",
     "langium": "catalog:",
@@ -99,17 +99,13 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
-    "@effect/platform-node-shared": ">=4.1.5",
+    "@effect/platform-node-shared": "^4.1.0",
     "effect": "^4.1.0",
     "ts-content-mapper": ">=0.1.1",
     "vite": "*",
     "vite-plus": "^1.8.0"
   },
   "peerDependenciesMeta": {
-    "@effect/platform-node-shared": {
-      "optional": true
-    },
     "ts-content-mapper": {
       "optional": true
     },

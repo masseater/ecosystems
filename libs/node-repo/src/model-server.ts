@@ -1,4 +1,3 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Duration, Effect, ManagedRuntime, Option, Path, pipe } from "effect";
 import type { FileSystem } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
@@ -6,6 +5,7 @@ import type { ChildProcessSpawner } from "effect/process";
 import { truncate } from "#/embedding/index.ts";
 import { probe, withClient, resolveLocation } from "#/model-server/index.ts";
 import type { ModelClient, ModelKey, Status, LocationOptions } from "#/model-server/index.ts";
+import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 import { startServer } from "#/start-server/index.ts";
 
 export { asDocument, asQuery, dot } from "#/embedding/index.ts";

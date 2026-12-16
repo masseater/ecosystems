@@ -1,11 +1,11 @@
-import { runMain as nodeRuntimeRunMain } from "@effect/platform-node/NodeRuntime";
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import type { NodeServices } from "@effect/platform-node/NodeServices";
+import { runMain as nodeRuntimeRunMain } from "@effect/platform-node-shared/NodeRuntime";
 import { Console, Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
 import type { HttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 
+import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
+import type { NodeServices } from "#/node-services.ts";
 import { flushUsage } from "#/usage-meter.ts";
 
 import { reportOf } from "./report.ts";

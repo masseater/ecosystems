@@ -1,4 +1,5 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
+import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { Array as Arr, Boolean as Bool, Effect, Layer, ManagedRuntime, Option, pipe } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { TokenizerBuilder } from "lindera";
@@ -130,7 +131,9 @@ const morphemesIn = (text: string, tokens: readonly Token[]): readonly Morpheme[
 };
 
 /** @hime5 textlint-rule-preset-ja.tokenize.platform */
-const platform = ManagedRuntime.make(Layer.mergeAll(FetchHttpClient.layer, nodeServices));
+const platform = ManagedRuntime.make(
+  Layer.mergeAll(FetchHttpClient.layer, nodeFileSystem, nodePath),
+);
 
 /** @hime5 textlint-rule-preset-ja.tokenize.lindera */
 const lindera = Effect.cached(

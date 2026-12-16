@@ -173,8 +173,8 @@ The `injection-bisect` command runs the same steps and prints JSON with `status`
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...
-npx -p @r_masseater/injection-bisect -p @effect/platform-node -p effect injection-bisect --file page.html
-npx -p @r_masseater/injection-bisect -p @effect/platform-node -p effect injection-bisect "text to check" --model typesafe/jev-1.13
+npx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect --file page.html
+npx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect "text to check" --model typesafe/jev-1.13
 ```
 
 It also takes `--format` and `--cutoff`, and keeps the OCR language data in the user's cache folder.

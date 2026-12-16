@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@npmcli/package-json": "catalog:",
-    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/node-repo": "workspace:^",
     "@shikijs/rehype": "catalog:",
     "hast-util-to-html": "catalog:",
     "hastscript": "catalog:",
@@ -61,6 +61,7 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
     "@types/hast": "catalog:",
@@ -72,7 +73,7 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": "^4.1.0",
     "effect": "^4.1.0"
   },
   "engines": {

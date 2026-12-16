@@ -9,7 +9,7 @@ description: Use when the agent skills (skills/**/SKILL.md) that one or more npm
 
 ## Setup
 
-The command needs Node.js 26 or later. It runs `effect` and `@effect/platform-node` 4 as peer dependencies, which pnpm and npm install with it.
+The command needs Node.js 26 or later. It runs `effect` and `@effect/platform-node-shared` 4 as peer dependencies, which pnpm and npm install with it.
 
 Run it once without installing:
 
