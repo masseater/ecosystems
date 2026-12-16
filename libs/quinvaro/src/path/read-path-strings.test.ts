@@ -1,27 +1,26 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Option, String as Str } from "effect";
-import { array, constantFrom, oneof, record } from "fast-check";
+import { array, constantFrom, record } from "fast-check";
 
-import { bearerToken } from "#/http/index.ts";
-import { below, toPosix } from "#/path/index.ts";
+import { below, toPosix } from "./path.ts";
 
-/** @hime5 quinvaro.test.skill-tasks.runs */
+/** @hime5 quinvaro.test.path-skill-task.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.skill-tasks.zero */
+/** @hime5 quinvaro.test.path-skill-task.zero */
 const ZERO = 0;
 
-/** @hime5 quinvaro.test.skill-tasks.one */
+/** @hime5 quinvaro.test.path-skill-task.one */
 const ONE = 1;
 
-/** @hime5 quinvaro.test.skill-tasks.fixed-seeds */
+/** @hime5 quinvaro.test.path-skill-task.fixed-seeds */
 const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 quinvaro.test.skill-tasks.authority */
+/** @hime5 quinvaro.test.path-skill-task.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.skill-tasks.result */
+/** @hime5 quinvaro.test.path-skill-task.result */
 const RESULT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
@@ -33,34 +32,19 @@ const observedResult = (observations: readonly Observation[]): unknown => {
   return { missingCheckpoint: RESULT };
 };
 
-/** @hime5 quinvaro.test.skill-tasks.names */
+/** @hime5 quinvaro.test.path-skill-task.names */
 const NAMES: readonly string[] = ["libs", "msch", "msch-tools", "src", "a.ts"];
 
-/** @hime5 quinvaro.test.skill-tasks.separators */
+/** @hime5 quinvaro.test.path-skill-task.separators */
 const SEPARATORS: readonly string[] = ["/", "\\"];
 
-/** @hime5 quinvaro.test.skill-tasks.headers */
-const HEADERS: readonly string[] = [
-  "Bearer abc",
-  "Basic abc",
-  "bearer abc",
-  "Bearerabc",
-  "Token abc",
-];
-
-/** @hime5 quinvaro.test.skill-tasks.url */
-const URL_TEXT = "https://worker.test/";
-
-/** @hime5 quinvaro.test.skill-tasks.bearer */
-const BEARER = "Bearer ";
-
-/** @hime5 quinvaro.test.skill-tasks.path-arb */
+/** @hime5 quinvaro.test.path-skill-task.path-arb */
 const pathArb = record({
   names: array(constantFrom(...NAMES), { minLength: 1, maxLength: 4 }),
   separator: constantFrom(...SEPARATORS),
 });
 
-/** @hime5 quinvaro.test.skill-tasks.path-plan */
+/** @hime5 quinvaro.test.path-skill-task.path-plan */
 interface PathPlan {
   readonly names: readonly string[];
   readonly separator: string;
@@ -79,26 +63,6 @@ const insideSpec = (root: PathPlan, file: PathPlan): boolean => {
   }
   return true;
 };
-
-const tokenSpec = (header: string | false): readonly string[] => {
-  if (header !== false && Str.startsWith(BEARER)(header)) {
-    return [Str.slice(BEARER.length)(header)];
-  }
-  return [];
-};
-
-const requestWith = (header: string | false): Request => {
-  if (header === false) {
-    return new Request(URL_TEXT);
-  }
-  return new Request(URL_TEXT, { headers: { authorization: header } });
-};
-
-/** @hime5 quinvaro.test.skill-tasks.verdicts */
-interface Verdicts {
-  readonly correct: boolean;
-  readonly mistakeCaught: boolean;
-}
 
 oracleProperty({
   id: "quinvaro.skill-task.read-path-strings",
@@ -145,37 +109,4 @@ oracleProperty({
   },
   check: (_plan, observations, expected) =>
     differs(RESULT, "startsWith confuses siblings", observedResult(observations), expected) ?? pass,
-});
-
-oracleProperty({
-  id: "quinvaro.skill-task.reuse-portable-helpers",
-  owns: ["src/http/http.ts#bearerToken"],
-  law: {
-    statement:
-      "The expected solution of the reuse-portable-helpers task returns the token after Bearer and a space and nothing for any other scheme or a missing header, and the replace solution returns a token for another scheme.",
-    authority: AUTHORITY,
-    limits: "Evaluated on a fixed list of authorization headers and a missing header.",
-  },
-  histories: {
-    arbitrary: oneof(constantFrom(...HEADERS), constantFrom(false as const)),
-    runs: RUNS,
-    fixedSeeds: FIXED_SEEDS,
-  },
-  model: (plan): Verdicts => ({ correct: true, mistakeCaught: plan === "Basic abc" }),
-  driver: (plan, observe) => {
-    const request = requestWith(plan);
-    const expected = tokenSpec(plan);
-    const correct = Option.toArray(bearerToken(request));
-    const mistake = Option.fromNullishOr(request.headers.get("authorization")).pipe(
-      Option.map(Str.replace(BEARER, "")),
-      Option.toArray,
-    );
-    observe(RESULT, {
-      correct:
-        Arr.join(correct, "") === Arr.join(expected, "") && correct.length === expected.length,
-      mistakeCaught: plan === "Basic abc" && mistake.length > ZERO && expected.length === ZERO,
-    });
-  },
-  check: (_plan, observations, expected) =>
-    differs(RESULT, "tokenOf reads only Bearer", observedResult(observations), expected) ?? pass,
 });

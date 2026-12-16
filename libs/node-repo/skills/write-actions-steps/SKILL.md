@@ -137,6 +137,5 @@ Without `env: GH_TOKEN: ${{ github.token }}` the step fails before the request w
 
 - [the API helpers](../../src/github/github.ts)
 - [the workflow commands](../../src/workflow.ts) and [their tests](../../src/workflow.test.ts)
-- [sha256Of](../../../quinvaro/src/encoding/encoding.ts)
 - [the github-workflow entry](../../src/github-workflow.ts)
 - [the task check](../../tests/skills/write-actions-steps/task.md)
