@@ -98,6 +98,9 @@
     "access": "public",
     "provenance": true
   },
+  "dependencies": {
+    "@r_masseater/quinvaro": "workspace:*"
+  },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "catalog:",
     "@effect/platform-node": "catalog:",
@@ -110,7 +113,6 @@
     "@pnpm/workspace.projects-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-writer": "catalog:",
-    "@r_masseater/quinvaro": "workspace:*",
     "@types/node": "catalog:",
     "@types/npmcli__package-json": "catalog:",
     "effect": "catalog:stack",

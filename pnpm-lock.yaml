@@ -1616,6 +1616,10 @@ importers:
         version: 1.10.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.66.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/node-repo:
+    dependencies:
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
     devDependencies:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 'catalog:'
@@ -1650,9 +1654,6 @@ importers:
       '@pnpm/workspace.workspace-manifest-writer':
         specifier: 'catalog:'
         version: 1100.2.13
-      '@r_masseater/quinvaro':
-        specifier: workspace:*
-        version: link:../quinvaro
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
