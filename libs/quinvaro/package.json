@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/quinvaro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Small functions that run the same on Node.js, Cloudflare Workers and browsers: path strings, glob matching, text, HTTP responses, hashing, HTML trees, causes, numbers and spans.",
   "keywords": [
     "browser",
@@ -47,7 +47,6 @@
     "provenance": true
   },
   "devDependencies": {
-    "@r_masseater/workers-otel": "workspace:>=0.1.0",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
