@@ -64,11 +64,6 @@ export default defineConfig({
       root: "skills",
       skills: ["stop-describing-ui"],
     },
-    "cloudflare/skills": {
-      commit: "8ebf273daf72906e3f9b2cef5ec3c3e3e3fe7d96",
-      root: "skills",
-      skills: ["cloudflare", "workers-best-practices"],
-    },
     "Effect-TS/skills": {
       commit: "155c50c911f9c99c294ef8a4461981c5bbe6453e",
       root: "skills",
