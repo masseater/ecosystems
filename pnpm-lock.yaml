@@ -235,8 +235,8 @@ catalogs:
       specifier: 5.3.2
       version: 5.3.2
     '@html-eslint/eslint-plugin-react':
-      specifier: 0.69.0
-      version: 0.69.0
+      specifier: 0.70.0
+      version: 0.70.0
     '@jupyterlab/nbformat':
       specifier: 4.6.7
       version: 4.6.7
@@ -553,8 +553,8 @@ catalogs:
       specifier: 5.20261208.1
       version: 5.20261208.1
     minimatch:
-      specifier: 11.0.12
-      version: 11.0.12
+      specifier: 11.0.13
+      version: 11.0.13
     modern-web-guidance:
       specifier: 1.0.4
       version: 1.0.4
@@ -964,7 +964,7 @@ importers:
         version: 4.0.0
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.12
+        version: 11.0.13
       remark-gfm:
         specifier: 'catalog:'
         version: 4.0.1(supports-color@10.2.2)
@@ -1408,7 +1408,7 @@ importers:
         version: 21.3.0
       '@html-eslint/eslint-plugin-react':
         specifier: 'catalog:'
-        version: 0.69.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
+        version: 0.70.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       '@npmcli/package-json':
         specifier: 'catalog:'
         version: 8.0.1
@@ -1845,7 +1845,7 @@ importers:
         version: 4.11.0
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.12
+        version: 11.0.13
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -2159,7 +2159,7 @@ importers:
         version: 2.0.0
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.12
+        version: 11.0.13
       semver:
         specifier: 'catalog:'
         version: 7.8.6
@@ -2414,7 +2414,7 @@ importers:
         version: 2.0.0
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.12
+        version: 11.0.13
       parse5:
         specifier: 'catalog:'
         version: 8.1.1
@@ -3240,18 +3240,18 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
-  '@html-eslint/core@0.69.0':
-    resolution: {integrity: sha512-iRKWw9NADbJ4nyZSPKQOlLrWail1cPHFRzTTfYKID9YCkIEwfSFdWOAS+dxL2pG7XcU+XBufvouYZQaJ+L5K8Q==}
+  '@html-eslint/core@0.70.0':
+    resolution: {integrity: sha512-/fiVF4JUKgkSl4C8KyTqs8FqZvTXfnf2EZsdGUODe3cO9eo68IAhq70RKakYr3GrePRokmOh0iDLNHV8qsWzWA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@html-eslint/eslint-plugin-react@0.69.0':
-    resolution: {integrity: sha512-jOHXqre+ifVp9KqCXctbyxueL+nVTMFxVUX8KpQmssMpIPQ38lb+yf3UcPLbZdaWOOeL29BN3Zo+AyYPMd8HQQ==}
+  '@html-eslint/eslint-plugin-react@0.70.0':
+    resolution: {integrity: sha512-92GfxefA7Z3h6JP8rTMlNhjRaez8/acGYkRvUwLliDOPPAvtK5pMc2CjkhJIvZRe8DIRNnk+GXVF+mv7KR9Oiw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       eslint: '>=8.0.0 || ^10.0.0-0'
 
-  '@html-eslint/types@0.69.0':
-    resolution: {integrity: sha512-7UWvjxcvXLwFWNm/QL2ZgeQbDsAQmX7DHmfQ4sAf/rlKyRtEzdEhVYVmIPU94VInMmLUXiT60ewy0RY8R3bPxg==}
+  '@html-eslint/types@0.70.0':
+    resolution: {integrity: sha512-4iQk6wRp8uiNVmUtkNLRkvZ7sM1fsHbccXb/gnRoMKdJTjBNhbqXw8155wOP/VefnDuLI5vi5Hdn8CDrcJ1K0g==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -8800,8 +8800,8 @@ packages:
       kerberos:
         optional: true
 
-  minimatch@11.0.12:
-    resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
+  minimatch@11.0.13:
+    resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
 
   minipass@7.1.3:
@@ -11108,7 +11108,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.12
+      minimatch: 11.0.13
     transitivePeerDependencies:
       - supports-color
 
@@ -11202,17 +11202,17 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@html-eslint/core@0.69.0':
+  '@html-eslint/core@0.70.0':
     dependencies:
-      '@html-eslint/types': 0.69.0
+      '@html-eslint/types': 0.70.0
       html-standard: 0.0.14
 
-  '@html-eslint/eslint-plugin-react@0.69.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))':
+  '@html-eslint/eslint-plugin-react@0.70.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))':
     dependencies:
-      '@html-eslint/core': 0.69.0
+      '@html-eslint/core': 0.70.0
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
 
-  '@html-eslint/types@0.69.0':
+  '@html-eslint/types@0.70.0':
     dependencies:
       '@types/css-tree': 2.3.11
       '@types/estree': 1.0.9
@@ -12389,7 +12389,7 @@ snapshots:
       mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
       mdast-util-frontmatter: 2.0.1(supports-color@10.2.2)
       micromark-extension-frontmatter: 2.0.0
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       semver: 7.8.6
       textlint: 16.1.4(supports-color@10.2.2)
       vite: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)'
@@ -14252,7 +14252,7 @@ snapshots:
       '@typescript-eslint/types': 8.75.0
       '@typescript-eslint/visitor-keys': 8.75.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261129.1)
@@ -15391,7 +15391,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -15706,7 +15706,7 @@ snapshots:
 
   glob@14.0.7:
     dependencies:
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -15878,7 +15878,7 @@ snapshots:
   html-standard@0.0.14:
     dependencies:
       vscode-css-languageservice: 6.3.10
-      vscode-languageserver-textdocument: 1.0.15
+      vscode-languageserver-textdocument: 1.0.16
 
   html-void-elements@3.0.0: {}
 
@@ -16925,7 +16925,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.12:
+  minimatch@11.0.13:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
@@ -18818,7 +18818,7 @@ snapshots:
   vscode-css-languageservice@6.3.10:
     dependencies:
       '@vscode/l10n': 0.0.18
-      vscode-languageserver-textdocument: 1.0.15
+      vscode-languageserver-textdocument: 1.0.16
       vscode-languageserver-types: 3.17.5
       vscode-uri: 3.2.0
 
