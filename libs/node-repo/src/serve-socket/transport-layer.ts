@@ -1,4 +1,4 @@
-import { layerWebSocket } from "@effect/platform-node/NodeSocketServer";
+import { layerWebSocket } from "@effect/platform-node-shared/NodeSocketServer";
 import { Effect, Layer } from "effect";
 import { RpcSerialization, RpcServer } from "effect/rpc";
 

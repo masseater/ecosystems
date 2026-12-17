@@ -20,7 +20,7 @@ description: Use when CI or a person must confirm, after a Cloudflare Worker is 
 The command needs Node.js 26.13.1 or later and the package's peer dependencies:
 
 ```sh
-vp add -D @r_masseater/workers-tracing effect @effect/platform-node @r_masseater/node-repo
+vp add -D @r_masseater/workers-tracing effect @effect/platform-node-shared @r_masseater/node-repo
 ```
 
 It reads two values from the environment:

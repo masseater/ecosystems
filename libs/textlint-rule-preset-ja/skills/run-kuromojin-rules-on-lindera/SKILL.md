@@ -12,7 +12,7 @@ description: Use when Japanese textlint rules that depend on kuromojin (for exam
 Install the package and its required peers in the project that runs textlint. Node.js 26.13.1 or later is required; this entry does not need `sentence-splitter`.
 
 ```sh
-npm install --save-dev @r_masseater/textlint-rule-preset-ja effect @effect/platform-node
+npm install --save-dev @r_masseater/textlint-rule-preset-ja effect @effect/platform-node-shared
 ```
 
 The first call downloads the IPADIC dictionary from Lindera's GitHub release into `$XDG_CACHE_HOME/textlint-rule-preset-ja/` (or `~/.cache/textlint-rule-preset-ja/`). Without network and cache that call rejects with an `HttpClientError`; inside textlint it surfaces as `TypeError: Cannot set property message of HttpClientError which has only a getter`.

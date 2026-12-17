@@ -2,7 +2,12 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import type { Server } from "node:net";
 
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import {
+  NodeChildProcessSpawner,
+  NodeFileSystem,
+  NodePath,
+  NodeStdio,
+} from "@effect/platform-node-shared";
 import type { Scope } from "effect";
 import {
   Array,
@@ -251,6 +256,12 @@ const judge =
           ),
         ),
     });
+
+/** @hime5 workers-otel.vitest-otlp-semconv.node-services */
+const nodeServices = Layer.provideMerge(
+  NodeChildProcessSpawner.layer,
+  Layer.mergeAll(NodeFileSystem.layer, NodePath.layer, NodeStdio.layer),
+);
 
 /** @hime5 workers-otel.vitest-otlp-semconv.runtime */
 const runtime = ManagedRuntime.make(Layer.mergeAll(nodeServices, FetchHttpClient.layer));

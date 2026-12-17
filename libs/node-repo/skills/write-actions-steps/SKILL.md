@@ -14,7 +14,7 @@ A step is a TypeScript file that the workflow runs with `node`. `github-workflow
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node
+vp add @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
 ```ts

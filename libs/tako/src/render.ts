@@ -1,4 +1,5 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
+import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 
@@ -130,4 +131,4 @@ const renderWithServices = (
   });
 
 export const renderFigure = (request: RenderRequest): Promise<Rendered> =>
-  Effect.runPromise(renderWithServices(request).pipe(Effect.provide(nodeServices)));
+  Effect.runPromise(renderWithServices(request).pipe(Effect.provide([nodeFileSystem, nodePath])));

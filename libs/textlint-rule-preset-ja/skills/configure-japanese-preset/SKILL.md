@@ -12,10 +12,10 @@ The preset holds two rules: `no-taigendome` (a sentence that ends in a bare noun
 1. Install textlint, the preset and every package the preset imports. Node.js 26.13.1 or later is required.
 
    ```sh
-   npm install --save-dev textlint @r_masseater/textlint-rule-preset-ja sentence-splitter effect @effect/platform-node
+   npm install --save-dev textlint @r_masseater/textlint-rule-preset-ja sentence-splitter effect @effect/platform-node-shared
    ```
 
-   `sentence-splitter` is marked optional only because the `/kuromojin` entry does not need it; the preset entry imports it, so it must be installed. `effect` and `@effect/platform-node` (`^4.1.0`) are required peers.
+   `sentence-splitter` is marked optional only because the `/kuromojin` entry does not need it; the preset entry imports it, so it must be installed. `effect` and `@effect/platform-node-shared` (`^4.1.0`) are required peers.
 
 2. Turn the preset on in `.textlintrc.json` under the key `@r_masseater/preset-ja`:
 

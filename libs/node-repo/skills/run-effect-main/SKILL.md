@@ -10,10 +10,10 @@ description: Use when an Effect program must run as a Node.js command-line entry
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node
+vp add @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
-`@effect/platform-node` is an optional peer dependency of the package, and `node-main` needs it. Node.js 26 or later runs the `.ts` entry directly.
+`@effect/platform-node-shared` is an optional peer dependency of the package, and `node-main` needs it. Node.js 26 or later runs the `.ts` entry directly.
 
 ```ts
 import { runMain } from "@r_masseater/node-repo/node-main";
@@ -42,7 +42,7 @@ runMain("notes")(program);
 
 ### Rely on the services runMain provides
 
-The program may require `FileSystem`, `Path`, `ChildProcessSpawner`, `Stdio` and the other services of `@effect/platform-node/NodeServices`, plus `HttpClient.HttpClient` (backed by `fetch`). Nothing else is provided: any other requirement is a type error at the `runMain` call.
+The program may require `FileSystem`, `Path`, `ChildProcessSpawner`, `Stdio` and `Terminal` (provided from `@effect/platform-node-shared`), plus `HttpClient.HttpClient` (backed by `fetch`). Nothing else is provided: any other requirement is a type error at the `runMain` call.
 
 ### Provide your own services with runMainWith
 

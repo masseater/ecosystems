@@ -10,7 +10,7 @@ Write the shared types once as Effect Schema in TypeScript. `syncRust` turns a m
 ## Setup
 
 ```sh
-vp add -D @r_masseater/node-repo effect @effect/platform-node
+vp add -D @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
 The Rust crate needs `serde` with the `derive` feature, and `serde_json` when a schema uses `Schema.Unknown` or another JSON value.

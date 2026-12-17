@@ -8,7 +8,6 @@ import {
   workerData,
 } from "node:worker_threads";
 
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import {
   Effect,
   FileSystem,
@@ -21,6 +20,7 @@ import {
 } from "effect";
 
 import type { ContentImport } from "#/import-content/index.ts";
+import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 
 /** @hime5 node-repo.register-content-import.hooks.waiting */
 const WAITING = 0;

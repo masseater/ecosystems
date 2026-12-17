@@ -13,7 +13,7 @@ Write the skill in that shape from the start, run y8, and fix each finding at it
 Install y8, the preset and their peers, then extend the preset next to `recommended()`, which checks that relative links point to existing files:
 
 ```sh
-vp add -D @r_masseater/y8 @r_masseater/mdlct effect @effect/platform-node
+vp add -D @r_masseater/y8 @r_masseater/mdlct effect @effect/platform-node-shared
 ```
 
 ```ts
