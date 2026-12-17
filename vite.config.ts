@@ -28,12 +28,17 @@ const built = await repositoryConfig({
       "@material-symbols/svg-400",
       "modern-web-guidance",
     ],
-    ignorePatterns: [".github/shared-actions/**"],
     framework: [
       {
         name: "repository-tools",
         enablers: ["vite-plus"],
         toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments"],
+      },
+      {
+        name: "shared-actions",
+        detection: { type: "fileExists", pattern: ".github/shared-actions/*/action.yml" },
+        entryPointRole: "runtime",
+        entryPoints: [".github/shared-actions/*/*.ts"],
       },
     ],
   },
