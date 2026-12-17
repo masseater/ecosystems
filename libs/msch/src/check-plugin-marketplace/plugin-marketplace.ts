@@ -150,6 +150,7 @@ const marketplaceOf = (dependency: typeof Dependency.Type): Option.Option<string
   return Option.fromUndefinedOr(dependency.marketplace);
 };
 
+/** @hime5 msch.plugin-marketplace.found */
 interface Found {
   readonly plugin: Plugin;
   readonly marketplaces: readonly string[];
@@ -172,6 +173,7 @@ const pluginIn = Effect.fn("pluginIn")(function* pluginIn(root: string, project:
   );
 });
 
+/** @hime5 msch.plugin-marketplace.listing */
 interface Listing {
   readonly allowCrossMarketplaceDependenciesOn?: readonly string[];
   readonly plugins: readonly Plugin[];
