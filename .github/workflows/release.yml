@@ -16,10 +16,11 @@ concurrency:
   group: release
 
 jobs:
-  propose:
+  release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: read
       id-token: write
     steps:
@@ -31,6 +32,10 @@ jobs:
         with:
           cache: "true"
           toolchain: "none"
+      - run: vp exec msch publish dispatch main
+        working-directory: ${{ steps.setup.outputs.root }}
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: $/.github/shared-actions/credentials
         with:
           only: github
@@ -40,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ env.GITHUB_APP_TOKEN }}
 
   finished:
-    needs: [propose]
+    needs: [release]
     if: always()
     permissions:
       actions: read
