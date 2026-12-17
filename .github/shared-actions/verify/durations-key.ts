@@ -3,9 +3,6 @@ import { appendTo, env, field, ghJson, optionalEnv, stringField } from "#shared/
 /** @hime5 ecosystems.durations-key.key-prefix */
 const PREFIX = "verify-durations-";
 
-/** @hime5 ecosystems.durations-key.restore-prefix */
-export const DURATIONS_PREFIX = PREFIX;
-
 /** @hime5 ecosystems.durations-key.none-key */
 export const NO_DURATIONS = `${PREFIX}none`;
 
@@ -75,7 +72,7 @@ if (import.meta.main) {
         "GET",
         `repos/${repository}/actions/caches`,
         "-f",
-        `key=${DURATIONS_PREFIX}`,
+        `key=${PREFIX}`,
         "-f",
         "sort=created_at",
         "-f",

@@ -6,7 +6,7 @@ export interface Entry {
 }
 
 /** @hime5 ecosystems.prune-caches.group */
-type Group = (prefix: string) => (entry: Entry) => string;
+export type Group = (prefix: string) => (entry: Entry) => string;
 
 /** @hime5 ecosystems.prune-caches.key-separator */
 const KEY_SEPARATOR = "-";

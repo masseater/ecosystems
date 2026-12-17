@@ -1,4 +1,11 @@
 import { pipeline } from "node:stream/promises";
 import { createZstdCompress } from "node:zlib";
 
-await pipeline(process.stdin, createZstdCompress(), process.stdout);
+export const compressStream = (
+  input: NodeJS.ReadableStream,
+  output: NodeJS.WritableStream,
+): Promise<void> => pipeline(input, createZstdCompress(), output);
+
+if (import.meta.main) {
+  await compressStream(process.stdin, process.stdout);
+}

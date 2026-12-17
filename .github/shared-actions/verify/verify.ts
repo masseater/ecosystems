@@ -171,7 +171,7 @@ const expanded = (plan: Plan, id: string): readonly string[] => {
   return dependenciesOf(plan, id).flatMap((dependency) => expanded(plan, dependency));
 };
 
-export const rootsOf = (plan: Plan, verifyTask: string): readonly string[] => [
+const rootsOf = (plan: Plan, verifyTask: string): readonly string[] => [
   ...new Set(dependenciesOf(plan, verifyTask).flatMap((root) => expanded(plan, root))),
 ];
 
@@ -253,7 +253,7 @@ export const minimalRoots = (plan: Plan, roots: readonly string[]): readonly str
 };
 
 /** @hime5 ecosystems.verify.slice */
-interface Slice {
+export interface Slice {
   readonly index: number;
   readonly count: number;
 }

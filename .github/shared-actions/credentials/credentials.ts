@@ -1,4 +1,5 @@
 import {
+  BROKER_AUDIENCE,
   appendTo,
   brokerJsonWithRetry,
   field,
@@ -7,6 +8,7 @@ import {
   oidcToken,
   optionalEnv,
 } from "#shared/runner.ts";
+import type { Request } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.credentials.fields */
 const FIELDS: Readonly<Record<string, string>> = {
@@ -30,6 +32,21 @@ const NONE = 0;
 
 /** @hime5 ecosystems.credentials.secret-name */
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
+
+/** @hime5 ecosystems.credentials.plan */
+export interface CredentialsPlan {
+  readonly masked: readonly string[];
+  readonly entries: Readonly<Record<string, string>>;
+}
+
+/** @hime5 ecosystems.credentials.deps */
+export interface CredentialsDeps {
+  readonly readOptionalEnv?: (name: string) => string | undefined;
+  readonly requestOidcToken?: (audience: string) => Promise<string>;
+  readonly requestBroker?: (path: string, init: Request) => Promise<unknown>;
+  readonly maskValue?: (value: string) => void;
+  readonly writeEnv?: (variable: string, entries: Readonly<Record<string, string>>) => void;
+}
 
 const isSecret = (name: string, value: unknown): value is string =>
   typeof value === "string" && value !== "" && SECRET_NAME.test(name);
@@ -56,7 +73,10 @@ const kindsOf = (only: string | undefined): readonly string[] => {
   if (only === undefined) {
     return [];
   }
-  return only.split(SEPARATOR).map((kind) => kind.trim());
+  return only
+    .split(SEPARATOR)
+    .map((kind) => kind.trim())
+    .filter((kind) => kind !== "");
 };
 
 const queryOf = (kinds: readonly string[]): string => {
@@ -73,44 +93,51 @@ const fieldsOf = (kinds: readonly string[]): Readonly<Record<string, string>> =>
   return FIELDS;
 };
 
-/** @hime5 ecosystems.credentials.kinds */
-const kinds = kindsOf(optionalEnv("ONLY"));
-
-/** @hime5 ecosystems.credentials.query */
-const query = queryOf(kinds);
-
-/** @hime5 ecosystems.credentials.fields-requested */
-const fields = fieldsOf(kinds);
-
-/** @hime5 ecosystems.credentials.oidc */
-const oidc = await oidcToken("masseater-dev-credential-broker");
-
-/** @hime5 ecosystems.credentials.response */
-const response = await brokerJsonWithRetry(`/${query}`, {
-  method: "POST",
-  headers: { authorization: `Bearer ${oidc}` },
-});
-
-/** @hime5 ecosystems.credentials.hub-secrets */
-const hubSecrets = hubSecretsOf(response);
-
-/** @hime5 ecosystems.credentials.values */
-const values = Object.values(response ?? {});
-for (const value of values) {
-  if (typeof value === "string") {
-    mask(value);
+const topLevelStrings = (response: unknown): readonly string[] => {
+  if (!isRecord(response)) {
+    return [];
   }
-}
-for (const value of Object.values(hubSecrets)) {
-  mask(value);
-}
+  return Object.values(response).filter((value): value is string => typeof value === "string");
+};
 
-/** @hime5 ecosystems.credentials.granted */
-const granted = Object.entries(fields).flatMap(([name, key]) => {
-  const value = field(response, key);
-  if (typeof value === "string") {
-    return [[name, value] as const];
+export const credentialsPath = (only?: string): string => `/${queryOf(kindsOf(only))}`;
+
+export const credentialsFrom = (response: unknown, only?: string): CredentialsPlan => {
+  const fields = fieldsOf(kindsOf(only));
+  const hubSecrets = hubSecretsOf(response);
+  const granted = Object.entries(fields).flatMap(([name, key]) => {
+    const value = field(response, key);
+    if (typeof value === "string") {
+      return [[name, value] as const];
+    }
+    return [];
+  });
+  return {
+    masked: [...topLevelStrings(response), ...Object.values(hubSecrets)],
+    entries: { ...Object.fromEntries(granted), ...hubSecrets },
+  };
+};
+
+export const runCredentials = async ({
+  readOptionalEnv = optionalEnv,
+  requestOidcToken = oidcToken,
+  requestBroker = brokerJsonWithRetry,
+  maskValue = mask,
+  writeEnv = appendTo,
+}: CredentialsDeps = {}): Promise<void> => {
+  const only = readOptionalEnv("ONLY");
+  const oidc = await requestOidcToken(BROKER_AUDIENCE);
+  const response = await requestBroker(credentialsPath(only), {
+    method: "POST",
+    headers: { authorization: `Bearer ${oidc}` },
+  });
+  const plan = credentialsFrom(response, only);
+  for (const value of plan.masked) {
+    maskValue(value);
   }
-  return [];
-});
-appendTo("GITHUB_ENV", { ...Object.fromEntries(granted), ...hubSecrets });
+  writeEnv("GITHUB_ENV", plan.entries);
+};
+
+if (import.meta.main) {
+  await runCredentials();
+}
