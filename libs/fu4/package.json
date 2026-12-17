@@ -63,10 +63,11 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/node-repo": "workspace:>=0.1.0"
+    "@r_masseater/node-repo": "workspace:^"
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@r_masseater/lint-host": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/workers-otel": "workspace:>=0.1.0",
@@ -88,7 +89,7 @@
     "yaml": "catalog:"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": "^4.1.0",
     "effect": "^4.1.0",
     "vite": "*",
     "vite-plus": ">=1.8.0"

@@ -1,4 +1,5 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
+import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { Effect, FileSystem, Layer, ManagedRuntime, Option, Path } from "effect";
 import type { Redacted } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
@@ -17,7 +18,9 @@ import type { Exchange, Reply, Transport } from "./transport.ts";
 const RETRIES = 3;
 
 /** @hime5 fu4.platform.runtime */
-const platform = ManagedRuntime.make(Layer.mergeAll(FetchHttpClient.layer, nodeServices));
+const platform = ManagedRuntime.make(
+  Layer.mergeAll(FetchHttpClient.layer, nodeFileSystem, nodePath),
+);
 
 const failure = (cause: { readonly message: string }): GitHubError =>
   GitHubError.make({ message: cause.message });

@@ -40,7 +40,7 @@ export default defineConfig({
 | `release:publish` | `updater-feed`                                                                                      | after the GitHub Release of the version exists |
 | `updater-key`     | `updater-key`                                                                                       | once per app, in a workflow                    |
 
-The release commands run as `node <package>/release-cli` from the app's directory and read its `package.json`. They need `@r_masseater/node-repo`, `effect` and `@effect/platform-node`, the `gh` CLI, and for `tauri build` and `tauri signer` the `@tauri-apps/cli` package.
+The release commands run as `node <package>/release-cli` from the app's directory and read its `package.json`. They need `@r_masseater/node-repo`, `effect` and `@effect/platform-node-shared`, the `gh` CLI, and for `tauri build` and `tauri signer` the `@tauri-apps/cli` package.
 
 ## Core Patterns
 

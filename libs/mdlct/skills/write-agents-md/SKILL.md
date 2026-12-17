@@ -14,7 +14,7 @@ Write the file in its shape, run y8, and fix each finding at its cause.
 Install y8 and the preset as for skills, and pass the root sections through the `agents` option of `mdlct()`:
 
 ```sh
-vp add -D @r_masseater/y8 @r_masseater/mdlct effect @effect/platform-node
+vp add -D @r_masseater/y8 @r_masseater/mdlct effect @effect/platform-node-shared
 ```
 
 ```ts

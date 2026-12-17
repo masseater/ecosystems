@@ -1,5 +1,5 @@
-import { layer as nodeFileSystem } from "@effect/platform-node/NodeFileSystem";
-import { layer as nodePath } from "@effect/platform-node/NodePath";
+import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
+import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { SqliteClient } from "@effect/sql-sqlite-node";
 import { Effect, FileSystem, Layer, Path, Struct } from "effect";
 import { KeyValueStore } from "effect/persistence";

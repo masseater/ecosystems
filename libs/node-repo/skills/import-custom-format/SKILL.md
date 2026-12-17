@@ -10,10 +10,10 @@ Describe the TypeScript that stands for a source file as a list of segments, eac
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node ts-content-mapper
+vp add @r_masseater/node-repo effect @effect/platform-node-shared ts-content-mapper
 ```
 
-`mapped-import/mapper` needs `ts-content-mapper`, `mapped-import/vite` needs `@effect/platform-node` and Vite (`vite-plus`), and `mapped-import/node` needs `@effect/platform-node`. Content mappers need TypeScript 7.1 or later run with `--runExternalCode`.
+`mapped-import/mapper` needs `ts-content-mapper`, `mapped-import/vite` needs `@effect/platform-node-shared` and Vite (`vite-plus`), and `mapped-import/node` needs `@effect/platform-node-shared`. Content mappers need TypeScript 7.1 or later run with `--runExternalCode`.
 
 The example format is `.kv`: one `key=value` per line.
 

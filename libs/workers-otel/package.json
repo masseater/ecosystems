@@ -131,9 +131,11 @@
     "@bufbuild/protobuf": "catalog:",
     "@cloudflare/workers-types": "catalog:",
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
+    "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@tanstack/react-start": "catalog:stack",
@@ -152,7 +154,7 @@
   "peerDependencies": {
     "@alchemy.run/cloudflare": "^2.0.0-beta.85",
     "@bufbuild/protobuf": ">=2.17.0",
-    "@effect/platform-node": ">=4.1.5",
+    "@effect/platform-node-shared": "^4.1.0",
     "@opentelemetry/api": ">=1.10.0",
     "@opentelemetry/exporter-trace-otlp-http": ">=0.301.2",
     "@opentelemetry/sdk-node": ">=0.301.2",
@@ -170,7 +172,7 @@
     "@bufbuild/protobuf": {
       "optional": true
     },
-    "@effect/platform-node": {
+    "@effect/platform-node-shared": {
       "optional": true
     },
     "@opentelemetry/api": {

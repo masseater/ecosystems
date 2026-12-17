@@ -110,14 +110,18 @@ const nodeServices = (
 > =>
   Effect.tryPromise({
     try: () =>
-      Promise.all([import("@effect/platform-node/NodeServices"), import("./sqlite-store.ts")]),
+      Promise.all([
+        import("@effect/platform-node-shared/NodeFileSystem"),
+        import("@effect/platform-node-shared/NodePath"),
+        import("./sqlite-store.ts"),
+      ]),
     catch: () =>
       NodeServicesMissing.make({
-        message: "@effect/platform-node or @effect/sql-sqlite-node could not be loaded",
+        message: "@effect/platform-node-shared or @effect/sql-sqlite-node could not be loaded",
       }),
   }).pipe(
-    Effect.flatMap(([{ layer }, { sqliteStore }]) =>
-      layer.pipe(Layer.merge(sqliteStore({ file: spool })), Layer.build),
+    Effect.flatMap(([fileSystem, path, { sqliteStore }]) =>
+      Layer.mergeAll(fileSystem.layer, path.layer, sqliteStore({ file: spool })).pipe(Layer.build),
     ),
   );
 

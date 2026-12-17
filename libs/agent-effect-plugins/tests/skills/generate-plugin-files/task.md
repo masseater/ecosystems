@@ -15,7 +15,7 @@ The plugin directory with this `package.json`, its dependencies installed, and `
   "private": true,
   "type": "module",
   "dependencies": {
-    "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": "^4.1.0",
     "@r_masseater/agent-effect-plugins": "^0.12.1",
     "effect": "^4.1.0"
   }
