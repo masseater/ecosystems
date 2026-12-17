@@ -36,7 +36,6 @@ const FORCE_PUSH = /\bgit\s+push\b.*\s(?:--force|-f)(?:\s|$)/u;
 export const guard = defineHook({
   entry: import.meta.url,
   on: { PreToolUse: { tools: ["Bash"] } },
-  timeout: 10,
   run: (input) =>
     Effect.succeed(
       FORCE_PUSH.test(input.tool_input.command)
@@ -69,7 +68,7 @@ echo '{"session_id":"s","transcript_path":"/t.jsonl","cwd":"/","hook_event_name"
 
 `on` maps each hook event to its trigger. One hook may take several events; its input is then the union of their inputs, so narrow on `hook_event_name` before reading event fields.
 
-For the tool events, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`, give `tools`: it narrows `tool_name` and types `tool_input` from the Agent SDK. `matcher` takes a raw regular expression instead and leaves `tool_input` as an untyped record; use it only for patterns that `tools` cannot list. The two are exclusive. A trigger's `timeout` overrides the hook's `timeout` for that event.
+For the tool events, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`, give `tools`: it narrows `tool_name` and types `tool_input` from the Agent SDK. `matcher` takes a raw regular expression instead and leaves `tool_input` as an untyped record; use it only for patterns that `tools` cannot list. The two are exclusive. Leave `timeout` out so the agent's default applies (600 seconds for most Claude Code events); a trigger's `timeout` overrides the hook's for that event, for a hook that needs longer.
 
 ```ts
 import { addContext, defineHook, runHook } from "@r_masseater/agent-effect-plugins";
@@ -77,7 +76,7 @@ import { Effect } from "effect";
 
 export const notes = defineHook({
   entry: import.meta.url,
-  on: { SessionStart: { timeout: 30 }, PostToolUse: { tools: ["Write", "Edit"] } },
+  on: { SessionStart: {}, PostToolUse: { tools: ["Write", "Edit"] } },
   run: (input) =>
     Effect.succeed(
       input.hook_event_name === "SessionStart"
