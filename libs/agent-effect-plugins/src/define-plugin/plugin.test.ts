@@ -153,7 +153,6 @@ const readsALoadedModule = Effect.gen(function* readsALoadedModule() {
 const sessionStart = defineHook({
   entry: `${ROOT}hooks/session-start.ts`,
   on: { SessionStart: {} },
-  timeout: 240,
   node: ["--use-env-proxy"],
   run: () => Effect.succeed({}),
 });
@@ -196,13 +195,7 @@ const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThrou
             {
               type: "command",
               command: "sh",
-              args: [
-                INSTALLER,
-                "session-start.ts",
-                "--use-env-proxy",
-                "--process-timeout=216000ms",
-              ],
-              timeout: 240,
+              args: [INSTALLER, "session-start.ts", "--use-env-proxy"],
             },
           ],
         },
@@ -223,9 +216,7 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
 
   expect(hooks).toStrictEqual({
     hooks: {
-      SessionStart: [
-        { hooks: [{ type: "command", command: "sh", args: [INSTALLER], timeout: 120 }] },
-      ],
+      SessionStart: [{ hooks: [{ type: "command", command: "sh", args: [INSTALLER] }] }],
       PreToolUse: [{ matcher: String.raw`^(\x42ash|\x6dcp__x__a\.b)$`, hooks: [installedGuard] }],
       PostToolUse: [{ matcher: "^Read$", hooks: [installedGuard] }],
     },

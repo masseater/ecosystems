@@ -9,14 +9,10 @@ import {
   pipe,
 } from "effect";
 
-import type { HookEvent } from "#/claude/index.ts";
-
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
-  INSTALL_TIMEOUT,
   asyncOf,
   fromHooksDir,
-  installTimeoutOf,
   launchOf,
   moduleIn,
   needsInstallOnly,
@@ -96,14 +92,16 @@ const nodeCommand = (hook: HookData, module: string, timeout: Option.Option<numb
   };
 };
 
-const installerCommand =
-  (event: HookEvent, hook: HookData, module: string) =>
-  (timeout: Option.Option<number>): Command => ({
-    command: "sh",
-    args: [INSTALLER, fromHooksDir(module), ...nodeFlagsOf(hook, timeout)],
-    timeout: installTimeoutOf(event, timeout),
-    async: asyncOf(hook),
-  });
+const installerCommand = (
+  hook: HookData,
+  module: string,
+  timeout: Option.Option<number>,
+): Command => ({
+  command: "sh",
+  args: [INSTALLER, fromHooksDir(module), ...nodeFlagsOf(hook, timeout)],
+  timeout,
+  async: asyncOf(hook),
+});
 
 const groupOf = (trigger: TriggerData, { command, args, timeout, async }: Command): HookGroup => {
   const entry = {
@@ -132,7 +130,7 @@ const groupsOf = Effect.fn("groupsOf")(function* groupsOf(
       const timeout = timeoutOf(hook, trigger);
       const command = Option.match(Option.liftPredicate(installs, Boolean), {
         onNone: () => nodeCommand(hook, module, timeout),
-        onSome: () => installerCommand(event, hook, module)(timeout),
+        onSome: () => installerCommand(hook, module, timeout),
       });
       return [event, groupOf(trigger, command)];
     }),
@@ -144,7 +142,7 @@ const installOnly = (plugin: PluginData): readonly (readonly [string, HookGroup]
     Option.liftPredicate(plugin, needsInstallOnly),
     Option.map((): readonly [string, HookGroup] => [
       "SessionStart",
-      { hooks: [{ type: "command", command: "sh", args: [INSTALLER], timeout: INSTALL_TIMEOUT }] },
+      { hooks: [{ type: "command", command: "sh", args: [INSTALLER] }] },
     ]),
     Option.toArray,
   );

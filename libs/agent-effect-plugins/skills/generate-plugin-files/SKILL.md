@@ -84,7 +84,7 @@ export const plugin = definePlugin({
 });
 ```
 
-Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <module>`. The script installs the `dependencies` of `package.json` with `npm install --omit=dev` into the plugin data directory (`CLAUDE_PLUGIN_DATA` or `PLUGIN_DATA`) once per content of `package.json`, links them as the plugin's `node_modules`, and runs the hook with `NODE_USE_ENV_PROXY=1` and `NODE_COMPILE_CACHE` in the data directory. When no hook takes `SessionStart`, `sync` adds a `SessionStart` command that only installs; otherwise the plugin's `SessionStart` hooks install first and get a timeout of at least 120 seconds.
+Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <module>`. The script installs the `dependencies` of `package.json` with `npm install --omit=dev` into the plugin data directory (`CLAUDE_PLUGIN_DATA` or `PLUGIN_DATA`) once per content of `package.json`, links them as the plugin's `node_modules`, and runs the hook with `NODE_USE_ENV_PROXY=1` and `NODE_COMPILE_CACHE` in the data directory. When no hook takes `SessionStart`, `sync` adds a `SessionStart` command that only installs; otherwise the plugin's `SessionStart` hooks install first. Claude Code gets no `timeout` unless the hook sets one, and Antigravity's `SessionStart` commands get at least 120 seconds, because its default of 30 is too short for the first installation.
 
 - Put every package a hook imports at run time in `dependencies`, including `@r_masseater/agent-effect-plugins`, `effect`, `@effect/platform-node-shared` and `@effect/sql-sqlite-node`; `devDependencies` are not installed.
 - When the plugin already has `node_modules`, the script only runs the hook.
