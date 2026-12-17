@@ -754,14 +754,14 @@ overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.2000
   glob@>=13.0.5 <=14.0.5: ^14.0.6
 
-packageExtensionsChecksum: sha256-mrEQMAfzUYJ/SzZxI5+FZyGtnqjRc9K2HiZknSV2UiY=
+packageExtensionsChecksum: sha256-KTTCnDWFSoicexTSXYU2jOOWhIxm8/NZt0PkKGtxdus=
 
 patchedDependencies:
   '@tanstack/eslint-plugin-start@0.1.0': 364cc40b73326fe59c5d685ac247690de2302e3e731b7b7d37583701f9370644
   '@tanstack/intent@0.5.7': e09eeb3df3fb1c5b10b27f0ef53445abc6f7156232f6ae9b0075bc6be689a681
   eslint-plugin-drizzle@0.2.3: 970a4ab095ef16d6b77ccac81c31e17b85e1423d06ec977be44ac76a52a6251a
-  eslint-plugin-react-jsx@^5.30.1: b992c01baefacc91e5b12432715428f4c3ec7bc2494b0cbae68d0a20e7e10ebe
-  fallow-type-aware@^3.56.0: dda15d55fd2db95a7de9a8a97ab410ada140ee1f317b2238dea7939a27d6ed7f
+  eslint-plugin-react-jsx@^5.30.9: b992c01baefacc91e5b12432715428f4c3ec7bc2494b0cbae68d0a20e7e10ebe
+  fallow-type-aware@^3.57.0: dda15d55fd2db95a7de9a8a97ab410ada140ee1f317b2238dea7939a27d6ed7f
   oxlint@1.97.0: b29b831560746c7080af205dfe6fa8c00d20e17213064750b642944756f22690
 
 importers:

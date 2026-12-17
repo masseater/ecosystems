@@ -202,7 +202,7 @@ catalogs:
     vite-plus: 1.10.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
-  workerd: 1.20261210.1 # exit: npm:miniflare requires workerd@>=1.20261115.1
+  workerd: 1.20261210.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261210.1
   "@remotion/eslint-plugin>@typescript-eslint/utils": "-" # exit: npm:@remotion/eslint-plugin allows @typescript-eslint/utils@>=8
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
   vite@*: "catalog:" # exit: unused
@@ -274,7 +274,7 @@ permissions:
   modern-web-guidance:
     skills: true
 packageExtensions:
-  eslint-plugin-react-jsx@^5.30.1: # exit: npm:eslint-plugin-react-jsx@>5.30.8
+  eslint-plugin-react-jsx@^5.30.9: # exit: npm:eslint-plugin-react-jsx@>5.30.9
     dependencies:
       entities: 9.0.0
 audit:
@@ -282,9 +282,9 @@ audit:
 patchedDependencies:
   "@tanstack/eslint-plugin-start@0.1.0": patches/@tanstack__eslint-plugin-start@0.1.0.patch # exit: npm:@tanstack/eslint-plugin-start@>0.1.0
   eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
-  eslint-plugin-react-jsx@^5.30.1: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.8
+  eslint-plugin-react-jsx@^5.30.9: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.9
   "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
-  fallow-type-aware@^3.56.0: patches/fallow-type-aware.patch # exit: npm:fallow-type-aware@>3.56.0
+  fallow-type-aware@^3.57.0: patches/fallow-type-aware.patch # exit: npm:fallow-type-aware@>3.57.0
   oxlint@1.97.0: patches/oxlint@1.97.0.patch # exit: npm:oxlint@>1.97.0
 catalogPrune: true
 minimumReleaseAgeExcludePrune: true
