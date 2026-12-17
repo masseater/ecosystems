@@ -1,33 +1,20 @@
 import { segments } from "@r_masseater/quinvaro";
 import { TAG } from "@r_masseater/y8";
-import { defineRule, descendants, directoryOf, joinPath, normalized } from "@r_masseater/y8/rules";
-import type { MarkdownNode, Rule, RuleContext } from "@r_masseater/y8/rules";
+import {
+  codeTextOf,
+  defineRule,
+  descendants,
+  directoryOf,
+  joinPath,
+  normalized,
+} from "@r_masseater/y8/rules";
+import type { Rule, RuleContext } from "@r_masseater/y8/rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 import { scriptMentions } from "#/skill/index.ts";
 
-/** @hime5 mdlct.code-path-rules.backticks */
-const BACKTICK = "`";
-
-/** @hime5 mdlct.code-path-rules.step */
-const ONE = 1;
-
 /** @hime5 mdlct.code-path-rules.nested-segments */
 const TWO = 2;
-
-/** @hime5 mdlct.code-path-rules.zero */
-const ZERO = 0;
-
-const stripEdgeBackticks = (text: string): string => {
-  let trimmed = text;
-  while (Str.startsWith(BACKTICK)(trimmed)) {
-    trimmed = Str.slice(ONE)(trimmed);
-  }
-  while (Str.endsWith(BACKTICK)(trimmed)) {
-    trimmed = Str.slice(ZERO, trimmed.length - ONE)(trimmed);
-  }
-  return trimmed;
-};
 
 /** @hime5 mdlct.code-path-rules.not-a-path */
 const NOT_A_PATH = /[\s<>*{}$~:@#?=,;'"|\\]/u;
@@ -45,11 +32,6 @@ const ROOT = "";
 
 /** @hime5 mdlct.code-path-rules.from-root */
 const FROM_ROOT = "fromRoot";
-
-const spanText =
-  (context: RuleContext) =>
-  (node: MarkdownNode): string =>
-    stripEdgeBackticks(context.textOf(node));
 
 const looksLikePath = (text: string): boolean =>
   isNestedPath(text) &&
@@ -94,7 +76,7 @@ export const codePathExists: Rule = defineRule({
       const spans = pipe(
         descendants(context.root),
         Arr.filter((node) => node.type === TAG.code),
-        Arr.map((node) => ({ node, path: spanText(context)(node) })),
+        Arr.map((node) => ({ node, path: codeTextOf(context)(node) })),
         Arr.filter(({ path }) => looksLikePath(path)),
       );
       for (const { node, path } of spans) {
