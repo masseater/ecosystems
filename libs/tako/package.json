@@ -50,10 +50,10 @@
   "dependencies": {
     "@material-symbols/svg-400": "catalog:",
     "@myriaddreamin/typst-ts-node-compiler": "catalog:",
-    "@r_masseater/node-repo": "workspace:>=0.1.0"
+    "@r_masseater/node-repo": "workspace:^"
   },
   "devDependencies": {
-    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
     "@types/node": "catalog:",
@@ -61,7 +61,7 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
+    "@effect/platform-node-shared": "^4.1.0",
     "effect": "^4.1.0"
   },
   "engines": {

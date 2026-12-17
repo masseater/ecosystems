@@ -1,19 +1,24 @@
 import type { Message } from "@bufbuild/protobuf";
-import { layerTest } from "@effect/platform-node/NodeHttpServer";
+import { serveWeb } from "@r_masseater/node-repo/local-server/serve";
 import type { Scope } from "effect";
-import { Array, Context, Effect, Layer, Option, String, pipe } from "effect";
-import type { HttpServerError } from "effect/http";
-import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
+import { Array, Effect, Option, String, pipe } from "effect";
 
-import type { Endpoint, MalformedExport, Store } from "./protocol.ts";
+import type { Endpoint, Store } from "./protocol.ts";
 import {
   ENDPOINTS,
+  LOOPBACK,
+  MalformedExport,
   emptyResponse,
   fromOtlpJson,
   fromProtobuf,
   gunzipWhen,
-  originOf,
 } from "./protocol.ts";
+
+/** @hime5 workers-otel.http.any-free-port */
+const ANY_FREE_PORT = 0;
+
+/** @hime5 workers-otel.http.ok */
+const HTTP_OK = 200;
 
 /** @hime5 workers-otel.http.bad-request */
 const HTTP_BAD_REQUEST = 400;
@@ -35,28 +40,38 @@ interface Encoding {
   readonly decode: (
     endpoint: Endpoint,
   ) => (body: Uint8Array) => Effect.Effect<Message, MalformedExport>;
-  readonly respond: (endpoint: Endpoint) => HttpServerResponse.HttpServerResponse;
+  readonly respond: (endpoint: Endpoint) => Response;
 }
 
 /** @hime5 workers-otel.http.json-encoding */
 const JSON_ENCODING: Encoding = {
   decode: fromOtlpJson,
-  respond: () => HttpServerResponse.text("{}", { contentType: JSON_CONTENT_TYPE }),
+  respond: () =>
+    new Response("{}", {
+      status: HTTP_OK,
+      headers: { "content-type": JSON_CONTENT_TYPE },
+    }),
 };
 
 /** @hime5 workers-otel.http.protobuf-encoding */
 const PROTOBUF_ENCODING: Encoding = {
   decode: fromProtobuf,
   respond: (endpoint) =>
-    HttpServerResponse.uint8Array(emptyResponse(endpoint), { contentType: PROTOBUF_CONTENT_TYPE }),
+    new Response(new Uint8Array(emptyResponse(endpoint)), {
+      status: HTTP_OK,
+      headers: { "content-type": PROTOBUF_CONTENT_TYPE },
+    }),
 };
 
 const headerStartsWith =
-  (request: HttpServerRequest.HttpServerRequest, name: string) =>
+  (request: Request, name: string) =>
   (expected: string): boolean =>
-    pipe(Option.fromNullishOr(request.headers[name]), Option.exists(String.startsWith(expected)));
+    pipe(
+      Option.fromNullishOr(request.headers.get(name)),
+      Option.exists(String.startsWith(expected)),
+    );
 
-const encodingOf = (request: HttpServerRequest.HttpServerRequest): Encoding =>
+const encodingOf = (request: Request): Encoding =>
   Option.match(
     Option.liftPredicate(JSON_ENCODING, () =>
       headerStartsWith(request, "content-type")(JSON_CONTENT_TYPE),
@@ -64,15 +79,18 @@ const encodingOf = (request: HttpServerRequest.HttpServerRequest): Encoding =>
     { onSome: (json) => json, onNone: () => PROTOBUF_ENCODING },
   );
 
+const readBytes = (request: Request): Effect.Effect<Uint8Array, MalformedExport> =>
+  Effect.tryPromise({
+    try: () => request.arrayBuffer(),
+    catch: (cause) => MalformedExport.make({ message: globalThis.String(cause) }),
+  }).pipe(Effect.map((buffer) => new Uint8Array(buffer)));
+
 const receive =
-  (store: Store, request: HttpServerRequest.HttpServerRequest) =>
-  (
-    endpoint: Endpoint,
-  ): Effect.Effect<HttpServerResponse.HttpServerResponse, HttpServerError.HttpServerError> =>
+  (store: Store, request: Request) =>
+  (endpoint: Endpoint): Effect.Effect<Response> =>
     Effect.gen(function* receiveExport() {
       const encoding = encodingOf(request);
-      const buffer = yield* request.arrayBuffer;
-      const raw = new Uint8Array(buffer);
+      const raw = yield* readBytes(request);
       const body = yield* gunzipWhen(headerStartsWith(request, "content-encoding")("gzip"))(raw);
       const decoded = yield* encoding.decode(endpoint)(body);
       yield* store(endpoint)(decoded);
@@ -80,37 +98,26 @@ const receive =
     }).pipe(
       Effect.catchTags({
         MalformedExport: (malformed) =>
-          Effect.succeed(HttpServerResponse.text(malformed.message, { status: HTTP_BAD_REQUEST })),
+          Effect.succeed(new Response(malformed.message, { status: HTTP_BAD_REQUEST })),
         ForwardFailed: (unforwarded) =>
-          Effect.succeed(
-            HttpServerResponse.text(unforwarded.message, { status: HTTP_SERVICE_UNAVAILABLE }),
-          ),
+          Effect.succeed(new Response(unforwarded.message, { status: HTTP_SERVICE_UNAVAILABLE })),
       }),
     );
 
-const exportRequest = (
-  store: Store,
-): Effect.Effect<
-  HttpServerResponse.HttpServerResponse,
-  HttpServerError.HttpServerError,
-  HttpServerRequest.HttpServerRequest
-> =>
-  HttpServerRequest.HttpServerRequest.pipe(
-    Effect.flatMap((request) =>
-      Option.match(
-        Array.findFirst(ENDPOINTS, ({ httpPath }) => httpPath === request.url),
-        {
-          onNone: () => Effect.succeed(HttpServerResponse.empty({ status: HTTP_NOT_FOUND })),
-          onSome: receive(store, request),
-        },
-      ),
-    ),
+const pathOf = (request: Request): string => new URL(request.url).pathname;
+
+const exportRequest = (store: Store, request: Request): Effect.Effect<Response> =>
+  Option.match(
+    Array.findFirst(ENDPOINTS, ({ httpPath }) => httpPath === pathOf(request)),
+    {
+      onNone: () => Effect.succeed(new Response("", { status: HTTP_NOT_FOUND })),
+      onSome: receive(store, request),
+    },
   );
 
 export const serveHttp = (store: Store): Effect.Effect<string, never, Scope.Scope> =>
-  Layer.build(layerTest).pipe(
-    Effect.orDie,
-    Effect.map(Context.get(HttpServer.HttpServer)),
-    Effect.tap((server) => server.serve(exportRequest(store))),
-    Effect.map((server) => originOf(server.address)),
-  );
+  serveWeb({
+    handler: (request) => Effect.runPromise(exportRequest(store, request)),
+    port: ANY_FREE_PORT,
+    host: LOOPBACK,
+  }).pipe(Effect.map((url) => url.origin));

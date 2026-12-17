@@ -10,7 +10,7 @@ description: Use when Effect code in a Node.js tool, script, hook or CI step mus
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node
+vp add @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
 The functions require `ChildProcessSpawner` from `effect/process`; `runMain` from `@r_masseater/node-repo/node-main` provides it.

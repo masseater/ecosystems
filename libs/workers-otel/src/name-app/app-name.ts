@@ -1,5 +1,8 @@
-import { Access, Rules, Zone } from "@alchemy.run/cloudflare";
-import { Stack, isResourceOfType } from "alchemy";
+import { Organization } from "@alchemy.run/cloudflare/Access";
+import { isList } from "@alchemy.run/cloudflare/Rules";
+import { Zone } from "@alchemy.run/cloudflare/Zone";
+import { isResourceOfType } from "alchemy/Resource";
+import { Stack } from "alchemy/Stack";
 import {
   Array as Arr,
   Effect,
@@ -20,15 +23,14 @@ export type AppNamed = Readonly<{
 const decodeNamed = Schema.decodeUnknownOption(Schema.Struct({ name: Schema.String }));
 
 const namedByAccount = (resource: unknown): boolean =>
-  isResourceOfType(resource, Zone.Zone.Type) ||
-  isResourceOfType(resource, Access.Organization.Type);
+  isResourceOfType(resource, Zone.Type) || isResourceOfType(resource, Organization.Type);
 
 const envPrefixOf = (appName: string): string => `${pipe(appName, Str.replaceAll("-", "_"))}_`;
 
 const prefixOf = (resource: unknown, appName: string): Option.Option<string> =>
   Match.value(resource).pipe(
     Match.when(namedByAccount, () => Option.none<string>()),
-    Match.when(Rules.isList, () => Option.some(envPrefixOf(appName))),
+    Match.when(isList, () => Option.some(envPrefixOf(appName))),
     Match.orElse(() => Option.some(`${appName}-`)),
   );
 

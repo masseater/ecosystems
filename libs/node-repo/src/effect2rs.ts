@@ -1,4 +1,3 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import {
   Array,
   Effect,
@@ -17,6 +16,7 @@ import {
 
 import { copiesOf, handWrittenCopies, RustFileFailed, staleRust } from "#/check-rust/index.ts";
 import type { HandWrittenCopies, RustFile, StaleRust } from "#/check-rust/index.ts";
+import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 import { render } from "#/render-rust/index.ts";
 import { itemOf, UnsupportedSchema } from "#/rust-item/index.ts";
 import type { Constant } from "#/rust-item/index.ts";

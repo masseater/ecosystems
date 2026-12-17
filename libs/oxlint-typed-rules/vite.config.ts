@@ -113,8 +113,8 @@ export default defineConfig({
     plugins: [typescriptDefault],
     alias: shims,
     deps: {
-      alwaysBundle: [/^(?!effect(?:\/|$)|tsrs\/|@effect\/platform-node(?:\/|$))/u],
-      neverBundle: [/^(?:effect(?:\/|$)|tsrs\/|@effect\/platform-node(?:\/|$))/u],
+      alwaysBundle: [/^(?!effect(?:\/|$)|tsrs\/|@effect\/platform-node-shared(?:\/|$))/u],
+      neverBundle: [/^(?:effect(?:\/|$)|tsrs\/|@effect\/platform-node-shared(?:\/|$))/u],
     },
     dts: { generator: "oxc" },
     attw: { module: attwModule, profile: "esm-only", level: "error" },

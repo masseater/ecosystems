@@ -1,6 +1,7 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Array as Arr, Effect, FileSystem, Record as Rec } from "effect";
 import { resolveConfigFromFile } from "vite-plus";
+
+import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 
 declare global {
   var masseaterResolvedViteConfigs:

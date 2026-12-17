@@ -5,7 +5,7 @@ Write agent plugin hooks with [Effect](https://effect.website) once, with typed 
 It requires Node.js 26 or later and Effect 4.
 
 ```sh
-bun add @r_masseater/agent-effect-plugins effect @effect/platform-node
+bun add @r_masseater/agent-effect-plugins effect @effect/platform-node-shared
 bun add -d @anthropic-ai/claude-agent-sdk
 ```
 

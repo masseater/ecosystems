@@ -10,10 +10,10 @@ Wrap the exported functions or rules in `usageMeter(import.meta.url)` where they
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect @effect/platform-node @effect/sql-sqlite-node
+vp add @r_masseater/node-repo effect @effect/platform-node-shared @effect/sql-sqlite-node
 ```
 
-`@effect/platform-node` and `@effect/sql-sqlite-node` write the spool; without either the counts are silently dropped.
+`@effect/platform-node-shared` and `@effect/sql-sqlite-node` write the spool; without either the counts are silently dropped.
 
 ```ts
 import { usageMeter } from "@r_masseater/node-repo/usage-meter";
@@ -91,7 +91,7 @@ The `beforeExit` event never fires, so the spool stays empty. See above.
 
 - Run a caller with `USAGE_METER_SPOOL` set to a new database file: it holds one row per process, and `talliesIn` of a row lists every wrapped name with the library and version from your `package.json`.
 - Run it without the variable: the exports are the same objects as before (`===`).
-- If the spool stays empty, check that `@effect/platform-node` and `@effect/sql-sqlite-node` are installed and that the process exits on its own or through `runMain`.
+- If the spool stays empty, check that `@effect/platform-node-shared` and `@effect/sql-sqlite-node` are installed and that the process exits on its own or through `runMain`.
 
 ## 出典
 

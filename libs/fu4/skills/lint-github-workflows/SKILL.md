@@ -9,7 +9,7 @@ fu4 reads its settings from the `fu4` key of `vite.config.ts` in the directory i
 
 ## Setup
 
-Install the package and its peers: `npm install -D @r_masseater/fu4 effect @effect/platform-node vite vite-plus`. It needs Node.js 26.13.1 or later and ships its parser as a native addon for `darwin-arm64`, `linux-x64-gnu` and `win32-x64-msvc` only; on another platform every run fails while loading the addon.
+Install the package and its peers: `npm install -D @r_masseater/fu4 effect @effect/platform-node-shared vite vite-plus`. It needs Node.js 26.13.1 or later and ships its parser as a native addon for `darwin-arm64`, `linux-x64-gnu` and `win32-x64-msvc` only; on another platform every run fails while loading the addon.
 Write the `fu4` section. The official rules come only from `recommended()` of `@r_masseater/fu4/presets`; it turns on every rule of the `actionlint`, `zizmor` and `practices` plugins as errors.
 
 ```ts

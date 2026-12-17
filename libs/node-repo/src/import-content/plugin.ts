@@ -1,6 +1,7 @@
-import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, ManagedRuntime, Option, String as Str } from "effect";
 import type { Plugin } from "vite-plus";
+
+import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 
 /** @hime5 node-repo.import-content.source */
 export type Source = Readonly<{
