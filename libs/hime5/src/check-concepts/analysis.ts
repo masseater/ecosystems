@@ -1,42 +1,26 @@
 import type { Problem } from "@r_masseater/repo-kit/problem";
 import type { Project, SourceCheck } from "@r_masseater/repo-kit/project";
-import { Option, Array as Arr, pipe } from "effect";
+import { Array as Arr, Option, pipe } from "effect";
 
 import { isTestFilePath } from "#/concept-report.ts";
 
+import type { ProjectFacts } from "./facts.ts";
 import { fileChecksOf } from "./file-checks.ts";
 import { flowsIn } from "./flows.ts";
 import { fileFactsIn } from "./free-literals.ts";
-import type { FileFacts } from "./free-literals.ts";
+import type { SiteOutcome } from "./overlaps.ts";
+import { ownerLookupOf } from "./owner-lookup.ts";
 import { ownerDeclarationsIn } from "./owners.ts";
-import type { Owner } from "./owners.ts";
+import type { OwnerScan } from "./owners.ts";
 import { sitesIn } from "./sites.ts";
 import type { ValueSite } from "./sites.ts";
-import { checkOwnedLiterals, siteVerdict } from "./value-checks.ts";
+import { checkOwnedLiterals, siteOutcome } from "./value-checks.ts";
 
-/** @hime5 hime5.analysis.project-analysis */
-export interface ProjectAnalysis {
-  readonly problems: readonly Problem[];
-  readonly unowned: readonly ValueSite[];
-  readonly literals: readonly FileFacts[];
+/** @hime5 hime5.analysis.project-checks */
+export interface ProjectChecks {
+  readonly ownerScan: OwnerScan;
+  readonly sourceChecks: readonly SourceCheck[];
 }
-
-export const isVisibleOwnerTo =
-  (project: Project) =>
-  (owner: Owner): boolean =>
-    pipe(
-      project.sourceFiles,
-      Arr.some((sourceFile) => sourceFile.fileName === owner.file),
-    ) ||
-    Option.isSome(Option.fromUndefinedOr(project.program.getSourceFile(owner.file))) ||
-    (owner.upstream !== true &&
-      Option.isNone(owner.packageName) &&
-      Option.isNone(project.packageName)) ||
-    Option.exists(
-      owner.packageName,
-      (name) =>
-        Option.contains(project.packageName, name) || project.workspaceDependencies.includes(name),
-    );
 
 const nodesOf = (sites: readonly ValueSite[]): readonly ValueSite["node"][] =>
   pipe(
@@ -58,50 +42,39 @@ const runChecks =
       Arr.flatMap((check) => check(sourceFile)),
     );
 
-/** @hime5 hime5.analysis.project-checks */
-export interface ProjectChecks {
-  readonly owners: readonly Owner[];
-  readonly sourceChecks: readonly SourceCheck[];
-}
+const leavesTrace = (outcome: SiteOutcome): boolean =>
+  Option.isSome(outcome.comparison) ||
+  Arr.isReadonlyArrayNonEmpty(outcome.fallback.problems) ||
+  Arr.isReadonlyArrayNonEmpty(outcome.fallback.unowned);
 
-export const analyzeProject =
-  ({ owners, sourceChecks }: ProjectChecks) =>
-  (project: Project): ProjectAnalysis => {
+export const projectFactsOf =
+  ({ ownerScan, sourceChecks }: ProjectChecks) =>
+  (project: Project): ProjectFacts => {
     const { checker } = project;
-    const ownerDeclarations = ownerDeclarationsIn(owners)(project);
+    const lookup = ownerLookupOf(project, ownerScan.owners);
+    const ownerDeclarations = ownerDeclarationsIn(ownerScan.owners)(project);
     const sites = sitesIn(checker)(project);
     const flowContext = { checker, program: project.program, sites };
     const context = {
-      checker,
-      owners: pipe(owners, Arr.filter(isVisibleOwnerTo(project))),
+      ...lookup,
       vocabularies: project.library.vocabularies,
       flows: pipe(
         project.sourceFiles,
         Arr.flatMap((sourceFile) => flowsIn(flowContext)(sourceFile)),
       ),
     };
-    const verdicts = pipe(
-      sites,
-      Arr.map((site) => siteVerdict(context)(site)),
-    );
     const excluded = [...ownerDeclarations, ...nodesOf(sites)];
     const fileChecks = fileChecksOf(project, sourceChecks);
     return {
+      ownerScan,
       problems: [
         ...pipe(
-          verdicts,
-          Arr.flatMap((found) => found.problems),
-        ),
-        ...pipe(
           productionFilesOf(project),
-          Arr.flatMap((sourceFile) => checkOwnedLiterals(context)(sourceFile)),
+          Arr.flatMap((sourceFile) => checkOwnedLiterals(lookup)(sourceFile)),
         ),
         ...pipe(project.sourceFiles, Arr.flatMap(runChecks(fileChecks))),
       ],
-      unowned: pipe(
-        verdicts,
-        Arr.flatMap((found) => found.unowned),
-      ),
+      sites: pipe(sites, Arr.map(siteOutcome(context)), Arr.filter(leavesTrace)),
       literals: fileFactsIn(checker)(project.sourceFiles, excluded),
     };
   };

@@ -54,7 +54,6 @@
   },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
-    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/repo-kit": "workspace:*",
@@ -67,7 +66,6 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
-    "@effect/sql-sqlite-node": "^4.1.0",
     "effect": "^4.1.0",
     "tsrs": ">=7.1.0-beta.tsrs7"
   },

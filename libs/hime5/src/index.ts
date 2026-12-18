@@ -1,4 +1,10 @@
-export { checkRepository } from "#/check-concepts/index.ts";
+export {
+  checkRepository,
+  projectFactsAt,
+  projectFactsJson,
+  repositoryProblemsAt,
+} from "#/check-concepts/index.ts";
+export type { ProjectFacts } from "#/check-concepts/index.ts";
 export {
   CompareReportJson,
   CompareReportSchema,
