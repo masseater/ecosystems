@@ -114,6 +114,7 @@
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "@types/npmcli__package-json": "catalog:",
+    "@vscode/tree-sitter-wasm": "catalog:",
     "effect": "catalog:stack",
     "fast-check": "catalog:",
     "publint": "catalog:",
@@ -134,6 +135,7 @@
     "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
     "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
     "@r_masseater/quinvaro": "workspace:^",
+    "@vscode/tree-sitter-wasm": ">=0.3.1",
     "effect": "^4.1.0",
     "quicktype-core": ">=26.0.0",
     "srvx": ">=1.0.8",
@@ -166,6 +168,9 @@
       "optional": true
     },
     "@pnpm/workspace.workspace-manifest-writer": {
+      "optional": true
+    },
+    "@vscode/tree-sitter-wasm": {
       "optional": true
     },
     "quicktype-core": {

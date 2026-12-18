@@ -118,6 +118,6 @@ The task is done when the check file from Setup produces exactly the findings th
 - [preset entry](../../src/index.ts)
 - [no-taigendome](../../src/check-taigendome/no-taigendome.ts) and [its tests](../../src/check-taigendome/no-taigendome.test.ts)
 - [no-ni-aru-file](../../src/check-ni-aru-file/no-ni-aru-file.ts)
-- [sentence splitting](../../src/sentence-ranges.ts)
+- [sentence splitting](../../src/sentences/sentences.ts)
 - [dictionary download](../../src/morphemes/dictionary.ts)
 - [task check](../../src/skill-tasks.test.ts)

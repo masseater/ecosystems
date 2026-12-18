@@ -1,62 +1,44 @@
-import type { TxtNode } from "@textlint/ast-node-types";
-import type { TextlintRuleModule } from "@textlint/types";
-import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
+import type {
+  TxtHeaderNode,
+  TxtNode,
+  TxtParagraphNode,
+  TxtStrNode,
+} from "@textlint/ast-node-types";
+import type { TextlintRuleContext, TextlintRuleModule } from "@textlint/types";
+import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
-import { tokenize } from "#/morphemes/index.ts";
-import type { Morpheme } from "#/morphemes/index.ts";
-import { sentenceRanges } from "#/sentence-ranges.ts";
-import type { Range } from "#/sentence-ranges.ts";
+import { getTokenizer } from "#/morphemes/index.ts";
+import type { Tokenizer } from "#/morphemes/index.ts";
+import {
+  blockSentences,
+  encloses,
+  isComma,
+  isSymbol,
+  isTrailingSymbol,
+  textSentences,
+} from "#/sentences/index.ts";
+import type { Pair, Range, Reading, Sentence, Word } from "#/sentences/index.ts";
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.comma */
-const COMMA = /[、，]/u;
+/** @hime5 textlint-rule-preset-ja.no-taigendome.quotation-marks */
+const QUOTATION_MARKS: ReadonlySet<string> = new Set(["「", "『"]);
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.parentheses */
-const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.link-destination */
-const LINK_DESTINATION = /\]\((?:<[^<>]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\)|$)/gu;
+/** @hime5 textlint-rule-preset-ja.no-taigendome.parenthesis-marks */
+const PARENTHESIS_MARKS: ReadonlySet<string> = new Set(["(", "（"]);
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-definition-type */
 const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-reference */
-const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.quoted */
-const QUOTED = /『[^』]*』|「[^」]*」/gu;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.quoted-standin */
-const QUOTED_STANDIN = "『作品』";
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.trailing-symbols */
-const TRAILING_SYMBOLS = /[\s。．.！!？?」』\]】:：*_`~"'〜…-]+$/u;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.continued */
-const CONTINUED = /[、，]$/u;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.first-lead */
-const FIRST_LEAD = /^(?<lead>[^、，]*)[、，]/u;
-
 /** @hime5 textlint-rule-preset-ja.no-taigendome.jsx-file */
 const JSX_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx"] as const;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.last */
-const LAST = -1;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.not-found */
-const NOT_FOUND = -1;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.last-token-count */
-const LAST_TOKEN_COUNT = 1;
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.no-offset */
 const NO_OFFSET = 0;
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.min-nouns */
-const MIN_NOUNS = 1;
-
 /** @hime5 textlint-rule-preset-ja.no-taigendome.noun */
 const NOUN = "名詞";
+
+/** @hime5 textlint-rule-preset-ja.no-taigendome.particle */
+const PARTICLE = "助詞";
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.topic-particle */
 const TOPIC_PARTICLE = "係助詞";
@@ -70,6 +52,9 @@ const AUXILIARY_STEM = "助動詞語幹";
 /** @hime5 textlint-rule-preset-ja.no-taigendome.quoted-by */
 const QUOTED_BY = new Set([FOOTNOTE_DEFINITION_TYPE, "BlockQuote"]);
 
+/** @hime5 textlint-rule-preset-ja.no-taigendome.whole */
+const WHOLE: ReadonlySet<string> = new Set();
+
 /** @hime5 textlint-rule-preset-ja.no-taigendome.taigendome-message */
 const TAIGENDOME_MESSAGE =
   "読点で区切って名詞で終える「〜、〜(体言止め)」の形です。主語と述語のある文に書き直してください。";
@@ -78,93 +63,137 @@ const TAIGENDOME_MESSAGE =
 const TOPIC_MESSAGE =
   "短い主題の直後で読点を打つ変な区切りです。読点を外してください。たとえば「人は、」「OSSでは、」がこれに当たります。";
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.token */
-type Token = Morpheme;
+/** @hime5 textlint-rule-preset-ja.no-taigendome.unit */
+type Unit = Word | { readonly kind: "quotation"; readonly at: number };
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.finding */
 type Finding = Readonly<{ message: string; range: Range }>;
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.check */
-type Check = Readonly<{ message: string; test: (sentence: string) => Effect.Effect<boolean> }>;
+type Check = Readonly<{ message: string; test: (sentence: Sentence) => boolean }>;
 
-const contentTokens = (text: string): Effect.Effect<readonly Token[]> =>
-  pipe(
-    Effect.promise(() => tokenize(text)),
-    Effect.map(Arr.filter((token) => token.pos !== "記号")),
-  );
+/** @hime5 textlint-rule-preset-ja.no-taigendome.sentences-of */
+type SentencesOf = (reading: Reading) => readonly Sentence[];
 
-const isTaigendome = (text: string): Effect.Effect<boolean> => {
-  const trimmed = Str.replace(TRAILING_SYMBOLS, "")(text);
-  if (!COMMA.test(trimmed) || CONTINUED.test(trimmed)) {
-    return Effect.succeed(false);
-  }
+const opensWith =
+  (marks: ReadonlySet<string>) =>
+  (pair: Pair): boolean =>
+    marks.has(pair.pairMark.start);
+
+const insideAny =
+  (pairs: readonly Pair[]) =>
+  (at: number): boolean =>
+    pipe(
+      pairs,
+      Arr.some((pair) => encloses(pair, at)),
+    );
+
+const outermost = (pairs: readonly Pair[]): readonly Pair[] => {
+  const inside = insideAny(pairs);
   return pipe(
-    contentTokens(trimmed),
-    Effect.map((tokens) =>
-      pipe(
-        Arr.takeRight(tokens, LAST_TOKEN_COUNT),
-        Arr.some(
-          (token) =>
-            token.pos === NOUN &&
-            token.pos_detail_1 !== DEPENDENT &&
-            token.pos_detail_2 !== AUXILIARY_STEM,
-        ),
-      ),
-    ),
+    pairs,
+    Arr.filter(({ range: [open] }) => !inside(open)),
   );
 };
 
-const clauses = (sentence: string): readonly string[] => {
-  const text = pipe(
-    sentence,
-    Str.replaceAll(FOOTNOTE_REFERENCE, ""),
-    Str.replaceAll(LINK_DESTINATION, "]"),
-    Str.replaceAll(QUOTED, QUOTED_STANDIN),
+const isQuotation = opensWith(QUOTATION_MARKS);
+
+const isParenthesis = opensWith(PARENTHESIS_MARKS);
+
+const quotationsOf = ({ pairs }: Sentence): readonly Pair[] =>
+  outermost(pipe(pairs, Arr.filter(isQuotation)));
+
+const quotationOf = ({ range: [open] }: Pair): Unit => ({ kind: "quotation", at: open });
+
+const unitsOf = (sentence: Sentence): readonly Unit[] => {
+  const quotations = quotationsOf(sentence);
+  const quoted = insideAny(quotations);
+  const unquoted = pipe(
+    sentence.words,
+    Arr.filter((word) => !quoted(word.at)),
   );
-  return [
-    Str.replaceAll(PARENTHESES, "")(text),
-    ...Arr.map(Arr.fromIterable(Str.matchAll(PARENTHESES)(text)), (match) => match.at(LAST) ?? ""),
-  ];
+  return Arr.sortWith(
+    [...unquoted, ...pipe(quotations, Arr.map(quotationOf))],
+    (unit) => unit.at,
+    Order.Number,
+  );
 };
 
-const containsTaigendome = (sentence: string): Effect.Effect<boolean> =>
-  pipe(
-    Effect.forEach(clauses(sentence), isTaigendome, { concurrency: "unbounded" }),
-    Effect.map(Arr.contains(true)),
+const clausesOf = (sentence: Sentence): readonly (readonly Unit[])[] => {
+  const units = unitsOf(sentence);
+  const quoted = insideAny(quotationsOf(sentence));
+  const parentheses = pipe(
+    sentence.pairs,
+    Arr.filter(isParenthesis),
+    Arr.filter(({ range: [open] }) => !quoted(open)),
   );
-
-const leadOf = (match: RegExpExecArray): string => match.at(LAST) ?? "";
-
-const firstLead = (sentence: string): string => {
-  const match = FIRST_LEAD.exec(Str.trimStart(sentence));
-  if (match === null) {
-    return "";
-  }
-  return leadOf(match);
+  const innermost = (unit: Unit): Option.Option<Pair> =>
+    pipe(
+      parentheses,
+      Arr.findLast((pair) => encloses(pair, unit.at)),
+    );
+  const within = (pair: Pair): readonly Unit[] =>
+    pipe(
+      units,
+      Arr.filter((unit) => Option.exists(innermost(unit), (found) => found === pair)),
+    );
+  const outside = pipe(
+    units,
+    Arr.filter((unit) => Option.isNone(innermost(unit))),
+  );
+  return [outside, ...pipe(parentheses, Arr.map(within))];
 };
 
-const isNounWithTopicParticle = (tokens: readonly Readonly<Token>[]): boolean => {
-  const nounCount = pipe(
-    Arr.findFirstIndex(tokens, (token) => token.pos !== NOUN),
-    Option.getOrElse(() => NOT_FOUND),
-  );
-  const particles = Arr.drop(tokens, nounCount);
+const isSymbolUnit = (unit: Unit): boolean => unit.kind === "morpheme" && isSymbol(unit.morpheme);
+
+const isCommaUnit = (unit: Unit): boolean => unit.kind === "morpheme" && isComma(unit.morpheme);
+
+const isTrailingUnit = (unit: Unit): boolean =>
+  unit.kind === "morpheme" && isTrailingSymbol(unit.morpheme);
+
+const isNounUnit = (unit: Unit): boolean => unit.kind !== "morpheme" || unit.morpheme.pos === NOUN;
+
+const isFinalNoun = (unit: Unit): boolean =>
+  unit.kind !== "morpheme" ||
+  (unit.morpheme.pos === NOUN &&
+    unit.morpheme.pos_detail_1 !== DEPENDENT &&
+    unit.morpheme.pos_detail_2 !== AUXILIARY_STEM);
+
+const isParticle = (unit: Unit): boolean =>
+  unit.kind === "morpheme" && unit.morpheme.pos === PARTICLE;
+
+const isTopicParticle = (unit: Unit): boolean =>
+  unit.kind === "morpheme" && unit.morpheme.pos_detail_1 === TOPIC_PARTICLE;
+
+const isContent = (unit: Unit): boolean => !isSymbolUnit(unit);
+
+const isTaigendome = (clause: readonly Unit[]): boolean => {
+  const trimmed = pipe(clause, Arr.reverse, Arr.dropWhile(isTrailingUnit), Arr.reverse);
   return (
-    nounCount >= MIN_NOUNS &&
-    pipe(
-      particles,
-      Arr.every((token) => token.pos === "助詞"),
-    ) &&
-    pipe(
-      Arr.takeRight(particles, LAST_TOKEN_COUNT),
-      Arr.some((token) => token.pos_detail_1 === TOPIC_PARTICLE),
-    )
+    pipe(trimmed, Arr.some(isCommaUnit)) &&
+    !Option.exists(Arr.last(trimmed), isCommaUnit) &&
+    pipe(trimmed, Arr.findLast(isContent), Option.exists(isFinalNoun))
   );
 };
 
-const isShortTopicLead = (sentence: string): Effect.Effect<boolean> => {
-  const unquoted = Str.replaceAll(QUOTED, QUOTED_STANDIN)(sentence);
-  return Effect.map(contentTokens(firstLead(unquoted)), isNounWithTopicParticle);
+const containsTaigendome = (sentence: Sentence): boolean =>
+  pipe(clausesOf(sentence), Arr.some(isTaigendome));
+
+const isShortTopicLead = (sentence: Sentence): boolean => {
+  const units = unitsOf(sentence);
+  const lead = pipe(
+    units,
+    Arr.takeWhile((unit) => !isCommaUnit(unit)),
+    Arr.filter(isContent),
+  );
+  const [nouns, particles] = Arr.span(lead, isNounUnit);
+  return (
+    pipe(units, Arr.some(isCommaUnit)) &&
+    Arr.isReadonlyArrayNonEmpty(nouns) &&
+    Arr.isReadonlyArrayNonEmpty(particles) &&
+    pipe(particles, Arr.every(isParticle)) &&
+    Option.exists(Arr.last(particles), isTopicParticle)
+  );
 };
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.checks */
@@ -173,34 +202,17 @@ const CHECKS = [
   { message: TOPIC_MESSAGE, test: isShortTopicLead, slideOnly: true },
 ] as const;
 
-const matchedRanges = (ranges: readonly Range[], results: readonly boolean[]): readonly Range[] =>
+const findings = (sentences: readonly Sentence[], checks: readonly Check[]): readonly Finding[] =>
   pipe(
-    Arr.zip(ranges, results),
-    Arr.filter(([, found]) => found),
-    Arr.map(([range]) => range),
-  );
-
-const findingsOf =
-  (text: string, ranges: readonly Range[]) =>
-  ({ message, test }: Check): Effect.Effect<readonly Finding[]> => {
-    const tested = Effect.forEach(ranges, (range) => test(Str.slice(...range)(text)), {
-      concurrency: "unbounded",
-    });
-    return pipe(
-      tested,
-      Effect.map((results) =>
-        Arr.map(matchedRanges(ranges, results), (range): Finding => ({ message, range })),
+    checks,
+    Arr.flatMap(({ message, test }) =>
+      pipe(
+        sentences,
+        Arr.filter(test),
+        Arr.map(({ range }): Finding => ({ message, range })),
       ),
-    );
-  };
-
-const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonly Finding[]> => {
-  const perCheck = findingsOf(text, sentenceRanges(text));
-  return pipe(
-    Effect.forEach(checks, perCheck, { concurrency: "unbounded" }),
-    Effect.map(Arr.flatten),
+    ),
   );
-};
 
 const isCitation = (node: TxtNode): boolean =>
   pipe(
@@ -208,34 +220,44 @@ const isCitation = (node: TxtNode): boolean =>
     Option.exists((parent: TxtNode) => QUOTED_BY.has(parent.type) || isCitation(parent)),
   );
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.rule */
-export const noTaigendome: TextlintRuleModule = (context) => {
-  const { Syntax, RuleError, report, getSource, locator } = context;
-  const filePath = context.getFilePath() ?? "";
-  const inJsx = pipe(
+const checkerOf =
+  ({ RuleError, report, locator }: TextlintRuleContext, checks: readonly Check[]) =>
+  (node: TxtNode, sentencesOf: SentencesOf): Promise<void> => {
+    const reportAll = (tokenizer: Tokenizer): void => {
+      for (const { message, range } of findings(sentencesOf({ tokenizer, whole: WHOLE }), checks)) {
+        report(node, new RuleError(message, { padding: locator.range(range) }));
+      }
+    };
+    return Effect.promise(getTokenizer).pipe(Effect.map(reportAll), Effect.runPromise);
+  };
+
+const isJsxFile = (filePath: string): boolean =>
+  pipe(
     JSX_EXTENSIONS,
     Arr.some((ext) => Str.endsWith(ext)(filePath)),
   );
-  const checks = pipe(
+
+const checksFor = (inJsx: boolean): readonly Check[] =>
+  pipe(
     CHECKS,
     Arr.filter(({ slideOnly }) => inJsx || !slideOnly),
   );
 
-  const check = (node: TxtNode, text: string): Promise<void> => {
+/** @hime5 textlint-rule-preset-ja.no-taigendome.rule */
+export const noTaigendome: TextlintRuleModule = (context) => {
+  const { Syntax, getSource } = context;
+  const inJsx = isJsxFile(context.getFilePath() ?? "");
+  const check = checkerOf(context, checksFor(inJsx));
+
+  const checkBlock = (node: TxtParagraphNode | TxtHeaderNode): Promise<void> =>
+    check(node, (reading) => blockSentences(reading, node));
+
+  const checkStr = (node: TxtStrNode): Promise<void> => {
     const offset = pipe(
-      Str.indexOf(text)(getSource(node)),
+      Str.indexOf(node.value)(getSource(node)),
       Option.getOrElse(() => NO_OFFSET),
     );
-    const reportAll = (found: readonly Finding[]): void => {
-      for (const { message, range } of found) {
-        const [start, end] = range;
-        report(
-          node,
-          new RuleError(message, { padding: locator.range([start + offset, end + offset]) }),
-        );
-      }
-    };
-    return findings(text, checks).pipe(Effect.map(reportAll), Effect.runPromise);
+    return check(node, (reading) => textSentences(reading, node.value, offset));
   };
 
   return {
@@ -243,12 +265,12 @@ export const noTaigendome: TextlintRuleModule = (context) => {
       if (isCitation(node)) {
         return Promise.resolve();
       }
-      return check(node, getSource(node));
+      return checkBlock(node);
     },
-    [Syntax.Header]: (node) => check(node, getSource(node)),
+    [Syntax.Header]: checkBlock,
     [Syntax.Str]: (node): Promise<void> => {
       if (inJsx && !isCitation(node)) {
-        return check(node, node.value);
+        return checkStr(node);
       }
       return Promise.resolve();
     },
