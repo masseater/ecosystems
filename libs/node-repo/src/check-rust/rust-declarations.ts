@@ -26,13 +26,16 @@ const NEXT_LINE = 1;
 /** @hime5 node-repo.rust-declarations.parser */
 const PARSER = "parser";
 
+/** @hime5 node-repo.rust-declarations.parsers */
 const parsers = new Map<string, Promise<void>>();
 
+/** @hime5 node-repo.rust-declarations.grammars */
 const grammars = new Map<string, Promise<treeSitter.Language>>();
 
 const unreadable = (cause: unknown): RustFileFailed =>
   RustFileFailed.make({ message: `could not load the Rust grammar: ${String(cause)}` });
 
+/** @hime5 node-repo.rust-declarations.load-rust */
 const loadRust = pipe(
   Effect.tryPromise({
     try: () => parsers.getOrInsertComputed(PARSER, () => treeSitter.Parser.init()),
