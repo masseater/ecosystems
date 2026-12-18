@@ -2,7 +2,7 @@ import { Option, Predicate } from "effect";
 
 import type { Fail } from "#/presets/check-workflows/workflow-rule.ts";
 import { quote } from "#/presets/text/index.ts";
-import { containsExpression } from "#/presets/workflow/index.ts";
+import { CALL_INPUT_TYPE, containsExpression } from "#/presets/workflow/index.ts";
 import type { CallEventInput, WorkflowCallEvent } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
@@ -10,7 +10,7 @@ import { floatError, isBoolean } from "./defaults.ts";
 
 const checkType = (fail: Fail, input: CallEventInput, value: Text): void => {
   const name = quote(input.name.value);
-  if (input.kind === "number") {
+  if (input.kind === CALL_INPUT_TYPE.number) {
     for (const error of Option.toArray(floatError(value.value))) {
       fail(
         value,
@@ -18,7 +18,7 @@ const checkType = (fail: Fail, input: CallEventInput, value: Text): void => {
       );
     }
   }
-  if (input.kind === "boolean" && !isBoolean(value.value)) {
+  if (input.kind === CALL_INPUT_TYPE.boolean && !isBoolean(value.value)) {
     fail(
       value,
       `input of workflow_call event ${name} is typed as boolean. its default value must be true or false but got ${quote(value.value)}`,

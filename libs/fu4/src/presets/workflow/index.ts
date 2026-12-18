@@ -22,6 +22,7 @@ export type {
 export type {
   Bool,
   CallEventInput,
+  CallValueType,
   Concurrency,
   Defaults,
   DispatchInput,
@@ -36,6 +37,7 @@ export type {
   WorkflowCallEvent,
   WorkflowDispatchEvent,
 } from "./types.ts";
-export { DISPATCH_INPUT_TYPE } from "./types.ts";
+export { CALL_INPUT_TYPE, DISPATCH_INPUT_TYPE } from "./types.ts";
+export { CALL_INPUT_KIND } from "./reusable-model.ts";
 export type { CallInput, CallInputKind, ReusableMetadata } from "./reusable-model.ts";
 export { isSubset, rawDescribe, rawEquals } from "./raw-compare.ts";

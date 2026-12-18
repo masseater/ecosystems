@@ -1,5 +1,14 @@
-/** @hime5 fu4.reusable-model.call-input-kind */
-export type CallInputKind = "any" | "boolean" | "number" | "string";
+import { DISPATCH_INPUT_TYPE } from "./types.ts";
+
+/** @hime5 fu4.reusable-model.call-input-kind-by-name */
+export const CALL_INPUT_KIND = {
+  any: "any",
+  boolean: DISPATCH_INPUT_TYPE.boolean,
+  number: DISPATCH_INPUT_TYPE.number,
+  string: DISPATCH_INPUT_TYPE.string,
+} as const;
+
+export type CallInputKind = (typeof CALL_INPUT_KIND)[keyof typeof CALL_INPUT_KIND];
 
 /** @hime5 fu4.reusable-model.call-input */
 export interface CallInput {

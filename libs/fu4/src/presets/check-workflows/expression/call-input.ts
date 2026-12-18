@@ -3,7 +3,7 @@ import { Array as Arr, Option, Record as Rec } from "effect";
 import { ANY, BOOL, NUMBER, STRING, assignable, describe } from "#/presets/expression/index.ts";
 import type { ExprType } from "#/presets/expression/index.ts";
 import { quote } from "#/presets/text/index.ts";
-import { isExpressionAssigned } from "#/presets/workflow/index.ts";
+import { CALL_INPUT_KIND, isExpressionAssigned } from "#/presets/workflow/index.ts";
 import type {
   CallValue,
   WorkflowCall,
@@ -50,7 +50,7 @@ const checkInput =
   (input: CallValue, typed: readonly Typed[]): void => {
     const expected = CALL_TYPES[spec.kind];
     const given = givenType(typed, input.value);
-    if (spec.kind !== "any" && !assignable(expected)(given)) {
+    if (spec.kind !== CALL_INPUT_KIND.any && !assignable(expected)(given)) {
       env.fail(
         input.value,
         `input ${quote(spec.name)} is typed as ${describe(expected)} by reusable workflow ${quote(uses.value)}. ${describe(given)} value cannot be assigned`,

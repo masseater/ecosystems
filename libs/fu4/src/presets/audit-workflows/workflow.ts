@@ -10,7 +10,8 @@ import type {
 } from "#/presets/audit-workflows/input-model.ts";
 import type { Capability, MatrixView } from "#/presets/audit-workflows/step.ts";
 import { DISPATCH_INPUT_TYPE } from "#/presets/audit-workflows/workflow-model.ts";
-import type { CallInputType, DispatchInputType } from "#/presets/audit-workflows/workflow-model.ts";
+import type { DispatchInputType } from "#/presets/audit-workflows/workflow-model.ts";
+import type { CallValueType } from "#/presets/workflow/index.ts";
 
 import { keepsRunning } from "./conditions.ts";
 import { annotated, keyOnly, rootLocation, withKeys } from "./location.ts";
@@ -74,7 +75,7 @@ export const isCacheWriteTrigger = (workflow: WorkflowInput): boolean =>
     Arr.some((event) => hasEvent(workflow)(event)),
   );
 
-const callCapability = (type: CallInputType): Capability => {
+const callCapability = (type: CallValueType): Capability => {
   if (type === DISPATCH_INPUT_TYPE.string) {
     return "arbitrary";
   }

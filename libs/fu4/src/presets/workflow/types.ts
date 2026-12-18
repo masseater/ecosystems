@@ -63,6 +63,8 @@ export const DISPATCH_INPUT_TYPE = {
 
 export type DispatchInputType = (typeof DISPATCH_INPUT_TYPE)[keyof typeof DISPATCH_INPUT_TYPE];
 
+export type CallValueType = Exclude<DispatchInputType, "none" | "choice" | "environment">;
+
 /** @hime5 fu4.types.dispatch-input */
 export interface DispatchInput {
   readonly name: Text;
@@ -85,8 +87,15 @@ export interface RepositoryDispatchEvent {
   readonly types: readonly Text[];
 }
 
-/** @hime5 fu4.types.call-input-type */
-export type CallInputType = "invalid" | "boolean" | "number" | "string";
+/** @hime5 fu4.types.call-input-type-by-name */
+export const CALL_INPUT_TYPE = {
+  invalid: "invalid",
+  boolean: DISPATCH_INPUT_TYPE.boolean,
+  number: DISPATCH_INPUT_TYPE.number,
+  string: DISPATCH_INPUT_TYPE.string,
+} as const;
+
+export type CallInputType = (typeof CALL_INPUT_TYPE)[keyof typeof CALL_INPUT_TYPE];
 
 /** @hime5 fu4.types.call-event-input */
 export interface CallEventInput {
