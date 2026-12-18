@@ -18,7 +18,7 @@ import { finiteOrObjectValuesOf } from "@r_masseater/repo-kit/values";
 import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { DECLARATION_SUFFIXES } from "#/concept-report.ts";
+import { DECLARATION_SUFFIXES } from "#/declaration-files.ts";
 
 import {
   annotationsOf,

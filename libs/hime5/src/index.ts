@@ -12,11 +12,7 @@ export {
   compareConceptReports,
 } from "#/compare-concepts/index.ts";
 export type { CompareReport, LabeledReport } from "#/compare-concepts/index.ts";
-export {
-  ConceptsReportJson,
-  ConceptsReportSchema,
-  DECLARATION_SUFFIXES,
-} from "#/concept-report.ts";
+export { ConceptsReportJson, ConceptsReportSchema } from "#/concept-report.ts";
 export type { ConceptDefinition, ConceptsReport } from "#/concept-report.ts";
 export { listConcepts } from "#/list-concepts/index.ts";
 export {
@@ -31,4 +27,3 @@ export type {
   InspectionReport,
   NonOwnerLiteralSite,
 } from "#/report-concepts/index.ts";
-export { CONCEPT_DISTINCT_TAG, CONCEPT_TAG } from "#/tool-name.ts";

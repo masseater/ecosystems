@@ -1,4 +1,4 @@
-import { CONCEPT_TAG } from "@r_masseater/hime5";
+import { CONCEPT_TAG } from "@r_masseater/hime5/tool-name";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import { Effect, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";

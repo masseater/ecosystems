@@ -34,6 +34,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./declaration-files": "./src/declaration-files.ts",
+    "./tool-name": "./src/tool-name.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -42,6 +44,8 @@
     },
     "exports": {
       ".": "./dist/index.mjs",
+      "./declaration-files": "./dist/declaration-files.mjs",
+      "./tool-name": "./dist/tool-name.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
