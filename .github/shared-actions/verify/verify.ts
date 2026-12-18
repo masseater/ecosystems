@@ -1,9 +1,14 @@
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { hash } from "node:crypto";
+import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { EXIT_FAILURE, env, field, isRecord, optionalEnv, run } from "#shared/runner.ts";
+
+import { admits, blocked, idleCoresBetween, ready, sampleCpu } from "./load-scheduler.ts";
+import type { Board, CpuSample, TaskState } from "./load-scheduler.ts";
 
 /** @hime5 ecosystems.verify.success */
 const SUCCESS = 0;
@@ -19,6 +24,9 @@ const DECIMAL = 10;
 
 /** @hime5 ecosystems.verify.half */
 const HALF = 2;
+
+/** @hime5 ecosystems.verify.sample-ms */
+const SAMPLE_MS = 1000;
 
 /** @hime5 ecosystems.verify.separator */
 const SEPARATOR = "#";
@@ -46,9 +54,6 @@ export interface Split {
   readonly count: number;
   readonly verifyTask: string;
 }
-
-const passes = (args: readonly string[]): boolean =>
-  spawnSync("vp", ["run", "--log", "grouped", ...args], { stdio: "inherit" }).status === SUCCESS;
 
 const total = (values: readonly number[]): number => {
   let sum = NONE;
@@ -230,28 +235,6 @@ export const partition = ({
   return shards.map((shard) => shard.roots.toSorted());
 };
 
-const argsOf = (task: string, members: readonly string[]): readonly string[] => [
-  ...members.flatMap((member) => ["--filter", `{./${packageOf(member)}}`]),
-  task,
-];
-
-const groupRun = (roots: readonly string[]): readonly (readonly string[])[] => {
-  const inPackages = Map.groupBy(
-    roots.filter((root) => root.includes(SEPARATOR)),
-    taskOf,
-  );
-  const atRoot = roots.filter((root) => !root.includes(SEPARATOR)).map((root) => ["-w", root]);
-  const filtered = [...inPackages].map(([task, members]) => argsOf(task, members));
-  return [...filtered, ...atRoot];
-};
-
-export const minimalRoots = (plan: Plan, roots: readonly string[]): readonly string[] => {
-  const entries = roots.map((root) => ({ root, closure: closureOf(plan, root) }));
-  return roots.filter(
-    (root) => !entries.some(({ root: other, closure }) => other !== root && closure.has(root)),
-  );
-};
-
 /** @hime5 ecosystems.verify.slice */
 export interface Slice {
   readonly index: number;
@@ -264,31 +247,139 @@ export const slicedRun = ({ index, count }: Slice): readonly string[] => [
   `--shard=${String(index + SINGLE)}/${String(count)}`,
 ];
 
-const slicesOf = (plan: Plan, verifyTask: string, slice: Slice): readonly (readonly string[])[] => {
-  if (!isSliced(plan, verifyTask)) {
-    return [];
+/** @hime5 ecosystems.verify.scheduled-task */
+export interface ScheduledTask {
+  readonly id: string;
+  readonly args: readonly string[];
+}
+
+const runnableClosure = (plan: Plan, root: string): readonly string[] =>
+  [...closureOf(plan, root)].filter((id) => runsItself(plan, id));
+
+/** @hime5 ecosystems.verify.shard-scope */
+export interface ShardScope {
+  readonly plan: Plan;
+  readonly verifyTask: string;
+  readonly roots: readonly string[];
+  readonly slice?: Slice;
+}
+
+const argsOf = (id: string, slice: Slice | undefined): readonly string[] => {
+  if (id === SLICED_TASK && slice !== undefined) {
+    return slicedRun(slice);
   }
-  return [slicedRun(slice)];
+  return selectorOf(id);
 };
 
-const runAll = (
+const rootsWithTest = ({ plan, verifyTask, roots, slice }: ShardScope): readonly string[] => {
+  if (slice === undefined || !isSliced(plan, verifyTask)) {
+    return roots;
+  }
+  return [...roots, SLICED_TASK];
+};
+
+export const shardTasks = (scope: ShardScope): readonly ScheduledTask[] => {
+  const ids = new Set(rootsWithTest(scope).flatMap((root) => runnableClosure(scope.plan, root)));
+  return [...ids].map((id) => ({ id, args: argsOf(id, scope.slice) }));
+};
+
+const runnableDependencies = (plan: Plan, id: string): readonly string[] =>
+  dependenciesOf(plan, id).flatMap((dependency) => expanded(plan, dependency));
+
+const verdictOf = (passed: boolean): TaskState => {
+  if (passed) {
+    return "passed";
+  }
+  return "failed";
+};
+
+const outputOf = async ({ args }: ScheduledTask): Promise<{ passed: boolean; output: string }> => {
+  const chunks: Buffer[] = [];
+  const child = spawn("vp", ["run", "--ignore-depends-on", "--log", "grouped", ...args], {
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  child.stdout.on("data", (chunk: Buffer) => {
+    chunks.push(chunk);
+  });
+  child.stderr.on("data", (chunk: Buffer) => {
+    chunks.push(chunk);
+  });
+  const closed: readonly unknown[] = await once(child, "close");
+  return { passed: closed[NONE] === SUCCESS, output: Buffer.concat(chunks).toString("utf8") };
+};
+
+const boardOf = (
   plan: Plan,
-  roots: readonly string[],
-  sliced: readonly (readonly string[])[],
-): boolean => {
-  const minimal = minimalRoots(plan, roots);
-  const results = [...groupRun(minimal), ...sliced].map((args) => passes(args));
-  if (results.every(Boolean)) {
+  tasks: readonly ScheduledTask[],
+  weightOf: (task: string) => number,
+): Board => {
+  const ids = new Set(tasks.map(({ id }) => id));
+  return {
+    dependsOn: new Map(
+      tasks.map(({ id }) => [
+        id,
+        runnableDependencies(plan, id).filter((dependency) => ids.has(dependency)),
+      ]),
+    ),
+    states: new Map<string, TaskState>(tasks.map(({ id }) => [id, "waiting"])),
+    weightOf,
+  };
+};
+
+const idsIn = (board: Board, wanted: TaskState): readonly string[] =>
+  [...board.states].filter(([, state]) => state === wanted).map(([id]) => id);
+
+const concluded = (board: Board): boolean => {
+  const failed = idsIn(board, "failed");
+  if (failed.length === NONE) {
     return true;
   }
-  const failed = [
-    ...minimal.filter((root) => !passes(selectorOf(root))),
-    ...sliced.filter((args) => !passes(args)).map((args) => args.join(" ")),
-  ];
   console.error(
-    `verify failed. Tasks that still fail when each runs on its own: ${failed.join(", ")}`,
+    `verify failed: ${failed.join(", ")}. Not run because a task they depend on failed: ${idsIn(board, "skipped").join(", ")}`,
   );
   return false;
+};
+
+const runScheduled = async (
+  plan: Plan,
+  tasks: readonly ScheduledTask[],
+  weightOf: (task: string) => number,
+): Promise<boolean> => {
+  const board = boardOf(plan, tasks, weightOf);
+  const states = new Map(board.states);
+  const live: Board = { ...board, states };
+  const byId = new Map(tasks.map((task) => [task.id, task]));
+  const running = new Map<string, Promise<void>>();
+  const launch = async (task: ScheduledTask): Promise<void> => {
+    const { passed, output } = await outputOf(task);
+    running.delete(task.id);
+    states.set(task.id, verdictOf(passed));
+    console.log(`::group::${task.id} ${verdictOf(passed)}\n${output}\n::endgroup::`);
+  };
+  const skipBlocked = (): void => {
+    for (const id of idsIn(live, "waiting").filter((waiting) => blocked(live, waiting))) {
+      states.set(id, "skipped");
+    }
+  };
+  const step = async (before: CpuSample): Promise<void> => {
+    skipBlocked();
+    if (running.size === NONE && ready(live).length === NONE) {
+      return;
+    }
+    await Promise.race([delay(SAMPLE_MS), ...running.values()]);
+    const after = sampleCpu();
+    const task = byId.get(ready(live)[NONE] ?? "");
+    if (
+      task !== undefined &&
+      admits({ running: running.size, idleCores: idleCoresBetween(before, after) })
+    ) {
+      states.set(task.id, "running");
+      running.set(task.id, launch(task));
+    }
+    await step(after);
+  };
+  await step(sampleCpu());
+  return concluded(live);
 };
 
 const durationOf = (plan: Plan, task: string): number => {
@@ -323,29 +414,31 @@ const report = ({ index, assignment, verifyTask }: ShardRun): void => {
   );
 };
 
-const verifyShard = (verifyTask: string, index: number, count: number): boolean => {
+const verifyShard = async (verifyTask: string, index: number, count: number): Promise<boolean> => {
   const plan = readPlan(verifyTask);
   const durations = readDurations(env("VERIFY_DURATIONS"));
   const assignment = partition({ plan, durations, count, verifyTask });
   const roots = assignment[index] ?? [];
-  const sliced = slicesOf(plan, verifyTask, { index, count });
+  const tasks = shardTasks({ plan, verifyTask, roots, slice: { index, count } });
   console.log(
-    `shard ${String(index)} of ${String(count)} runs ${[...roots, ...sliced.map((args) => args.join(" "))].join(", ")}`,
+    `shard ${String(index)} of ${String(count)} runs ${tasks.map(({ args }) => args.join(" ")).join(", ")}`,
   );
-  const passed = runAll(plan, roots, sliced);
+  const passed = await runScheduled(plan, tasks, weigher(durations));
   report({ index, assignment, verifyTask });
   return passed;
 };
 
-const verifyWhole = (verifyTask: string): boolean => {
-  if (passes([verifyTask])) {
-    return true;
-  }
+const verifyWhole = (verifyTask: string): Promise<boolean> => {
   const plan = readPlan(verifyTask);
-  return runAll(plan, rootsOf(plan, verifyTask), []);
+  const durations = readDurations(optionalEnv("VERIFY_DURATIONS") ?? "");
+  return runScheduled(
+    plan,
+    shardTasks({ plan, verifyTask, roots: rootsOf(plan, verifyTask) }),
+    weigher(durations),
+  );
 };
 
-const verify = (verifyTask: string, count: number): boolean => {
+const verify = (verifyTask: string, count: number): Promise<boolean> => {
   if (count > SINGLE) {
     return verifyShard(verifyTask, Number.parseInt(env("VERIFY_SHARD"), DECIMAL), count);
   }
@@ -353,7 +446,7 @@ const verify = (verifyTask: string, count: number): boolean => {
 };
 
 if (import.meta.main) {
-  const passed = verify(
+  const passed = await verify(
     env("VERIFY_TASK"),
     Number.parseInt(optionalEnv("VERIFY_SHARDS") ?? String(SINGLE), DECIMAL),
   );
