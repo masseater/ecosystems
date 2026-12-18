@@ -1,6 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 
 import { runMain, setExitCode } from "@r_masseater/node-repo/node-main";
+import { resolvedViteConfigIn } from "@r_masseater/node-repo/vite-config";
 import {
   Array as Arr,
   Console,
@@ -19,9 +20,6 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { NotUtf8Error } from "#/fail.ts";
 import type { FailWith } from "#/fail.ts";
-
-/** @hime5 lint-host.cli.config-files */
-const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
 
 /** @hime5 lint-host.cli.data-first-arity */
 const DATA_FIRST_ARITY = 2;
@@ -102,31 +100,13 @@ const readSectionIn = <Config, Failure>(
   source: SectionSource<Config, Failure>,
   root: string,
 ): Effect.Effect<Config, Failure, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* readConfig() {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const found = yield* pipe(
-      CONFIG_FILES,
-      Arr.map((name) => path.join(root, name)),
-      Effect.filter((file) => fileSystem.exists(file).pipe(Effect.orElseSucceed(() => false))),
-    );
-    const loaded = yield* Option.match(Arr.head(found), {
-      onNone: () => Effect.succeed<unknown>({}),
-      onSome: (file) =>
-        Effect.tryPromise({
-          try: () => import("vite-plus"),
-          catch: source.failWith("could not load vite-plus"),
-        }).pipe(
-          Effect.flatMap(({ resolveConfigFromFile }) =>
-            Effect.tryPromise({
-              try: () => resolveConfigFromFile(file),
-              catch: source.failWith(`could not load ${file}`),
-            }),
-          ),
-        ),
-    });
-    return source.section(loaded);
-  }).pipe(Effect.withSpan(`${source.name}.config`));
+  resolvedViteConfigIn(root).pipe(
+    Effect.mapBoth({
+      onFailure: (failure) => source.failWith(`could not load ${failure.file}`)(failure.cause),
+      onSuccess: (loaded) => source.section(Option.getOrElse(loaded, (): unknown => ({}))),
+    }),
+    Effect.withSpan(`${source.name}.config`),
+  );
 
 /** @internal */
 export const readSection: {
