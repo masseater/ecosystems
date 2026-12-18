@@ -48,6 +48,9 @@ const built = await repositoryConfig({
   run: {
     remoteCache: "https://task-cache.masseater.dev/projects",
   },
+  testProjects: [
+    { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
+  ],
   gitHooks: {
     "pre-commit": [
       "GOMEMLIMIT=4GiB vp staged",
@@ -59,13 +62,6 @@ const built = await repositoryConfig({
 
 export default defineConfig({
   ...built,
-  test: {
-    ...built.test,
-    projects: [
-      ...built.test.projects,
-      { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
-    ],
-  },
   skills: {
     "artouc/stop-describe-ui": {
       commit: "251a859f6e40645030e1ae69fa4b501c851eac9c",
