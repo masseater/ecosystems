@@ -1,7 +1,16 @@
 import { cacheRootEffect } from "@r_masseater/node-repo/cache";
 import { groupOf } from "@r_masseater/node-repo/text";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Context,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { MSCH_CACHE } from "#/cache-directory.ts";
 import { SELF_REPOSITORY } from "#/config/index.ts";
@@ -23,6 +32,12 @@ const REMOTE = `https://github.com/${SELF_REPOSITORY}.git`;
 const TREE_ENTRY = /^\d+ blob (?<oid>[0-9a-f]+)\t(?<name>.+)$/u;
 const oidOf = groupOf("oid");
 const nameOf = groupOf("name");
+
+/** @hime5 msch.pinned-catalog.given-pinned-files */
+export const GivenPinnedFiles = Context.Reference<Option.Option<readonly Named[]>>(
+  "msch/GivenPinnedFiles",
+  { defaultValue: () => Option.none() },
+);
 
 /**
  * @hime5 msch.pinned-catalog.pinned-services
@@ -136,11 +151,10 @@ const readEntries = (
     { concurrency: READ_CONCURRENCY },
   ).pipe(Effect.map(Option.all));
 
-/** @internal */
-export const pinnedCatalog = (
+const fetchedFiles = (
   root: string,
-): Effect.Effect<Option.Option<Catalog>, never, PinnedServices> =>
-  Effect.gen(function* readPinnedCatalog() {
+): Effect.Effect<Option.Option<readonly Named[]>, never, PinnedServices> =>
+  Effect.gen(function* readPinnedFiles() {
     const { gitOutput } = yield* RepositoryFiles;
     const directory = yield* cloneOf(root);
     const git = cloneGit(gitOutput, directory);
@@ -150,6 +164,18 @@ export const pinnedCatalog = (
       return Option.none();
     }
     yield* fetchBlobs(git, entries.value);
-    const files = yield* readEntries(git, entries.value);
+    return yield* readEntries(git, entries.value);
+  });
+
+/** @internal */
+export const pinnedCatalog = (
+  root: string,
+): Effect.Effect<Option.Option<Catalog>, never, PinnedServices> =>
+  Effect.gen(function* givenOrFetchedCatalog() {
+    const given = yield* GivenPinnedFiles;
+    const files = yield* Option.match(given, {
+      onNone: () => fetchedFiles(root),
+      onSome: Effect.succeedSome,
+    });
     return pipe(files, Option.map(catalogOf));
   });
