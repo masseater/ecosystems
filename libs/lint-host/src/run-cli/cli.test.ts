@@ -1,15 +1,108 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import { resolvedViteConfigIn } from "@r_masseater/node-repo/vite-config";
-import { Effect, FileSystem, Option, Path, Predicate, Record as Rec, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Predicate,
+  Record as Rec,
+  Sink,
+  Stream,
+  String as Str,
+  pipe,
+} from "effect";
+import type { PlatformError } from "effect/PlatformError";
+import { ChildProcessSpawner } from "effect/process";
+import type { ChildProcess } from "effect/process";
 import { expect } from "vite-plus/test";
 
-import { readSection } from "./cli.ts";
+import { lintMain, readSection } from "./cli.ts";
+import type { Cli, Reported } from "./cli.ts";
 
 /** @hime5 lint-host.test.cli.failed */
 interface Failed {
   readonly message: string;
 }
+
+/** @hime5 lint-host.test.cli.recorded-lint-call */
+interface RecordedLintCall {
+  readonly files: readonly string[];
+  readonly projectFiles: readonly string[];
+}
+
+/** @hime5 lint-host.test.cli.lint-main-options */
+interface LintMainOptions {
+  readonly needsProjectFiles?: boolean;
+}
+
+/** @hime5 lint-host.test.cli.lint-main-outcome */
+interface LintMainOutcome {
+  readonly spawned: readonly (readonly string[])[];
+  readonly calls: readonly RecordedLintCall[];
+}
+
+/** @hime5 lint-host.test.cli.success-exit-code */
+const SUCCESS_EXIT_CODE = 0;
+
+/** @hime5 lint-host.test.cli.stub-process-id */
+const STUB_PROCESS_ID = 1;
+
+/** @hime5 lint-host.test.cli.utf8-encoder */
+const UTF8_ENCODER = new TextEncoder();
+
+/** @hime5 lint-host.test.cli.pathspec-delimiter */
+const PATHSPEC_DELIMITER = "--";
+
+const isStandardCommand = Predicate.isTagged("StandardCommand");
+
+const bytesOf = (text: string): Stream.Stream<Uint8Array> => {
+  if (Str.isEmpty(text)) {
+    return Stream.empty;
+  }
+  return Stream.make(UTF8_ENCODER.encode(text));
+};
+
+const okHandle = (stdout: string): ChildProcessSpawner.ChildProcessHandle => {
+  const exitCode = ChildProcessSpawner.ExitCode(SUCCESS_EXIT_CODE);
+  const reref: ChildProcessSpawner.Reref = Effect.void;
+  return ChildProcessSpawner.makeHandle({
+    pid: ChildProcessSpawner.ProcessId(STUB_PROCESS_ID),
+    exitCode: Effect.succeed(exitCode),
+    exitStatus: Effect.succeed({ _tag: "Exited", code: exitCode }),
+    isRunning: Effect.succeed(false),
+    kill: () => Effect.void,
+    stdin: Sink.drain,
+    stdout: bytesOf(stdout),
+    stderr: Stream.empty,
+    all: bytesOf(stdout),
+    getInputFd: () => Sink.drain,
+    getOutputFd: () => Stream.empty,
+    unref: Effect.succeed(reref),
+  });
+};
+
+const argsOf = (command: ChildProcess.Command): readonly string[] => {
+  if (!isStandardCommand(command)) {
+    return [];
+  }
+  return pipe(
+    command.args,
+    Arr.filter((word): word is string => Predicate.isString(word)),
+  );
+};
+
+const isFullRepositoryListing = (args: readonly string[]): boolean =>
+  Option.exists(Arr.last(args), (tail) => tail === PATHSPEC_DELIMITER);
+
+const listingOutputFor = (args: readonly string[]): string => {
+  if (isFullRepositoryListing(args)) {
+    return "README.md\0src/index.ts\0";
+  }
+  return "README.md\0";
+};
 
 /** @hime5 lint-host.test.cli.sample-source */
 const source = {
@@ -39,6 +132,34 @@ const sectionIn = Effect.fn("sectionIn")(function* sectionIn(
   );
   return yield* readSection(source, root);
 });
+
+const runLintMainWith = (
+  options: LintMainOptions = {},
+): Effect.Effect<LintMainOutcome, Failed | PlatformError, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* runLintMain() {
+    const spawned: (readonly string[])[] = [];
+    const calls: RecordedLintCall[] = [];
+    const spawner = ChildProcessSpawner.make((command) => {
+      const args = argsOf(command);
+      spawned.push(args);
+      return Effect.succeed(okHandle(listingOutputFor(args)));
+    });
+    const cli: Cli<string, Reported, Failed> = {
+      ...source,
+      pathspecs: () => ["*.md"],
+      ...options,
+      lint: ({ files, projectFiles }) =>
+        Effect.sync(() => {
+          calls.push({ files, projectFiles });
+          return [];
+        }),
+      format: ({ severity }) => severity,
+    };
+    yield* lintMain(cli, []).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    );
+    return { spawned, calls };
+  });
 
 /** @hime5 lint-host.test.cli.reads-typescript */
 const readsTypeScript = Effect.gen(function* readsTypeScript() {
@@ -102,6 +223,34 @@ const sharesSharedViteConfigCache = Effect.gen(function* sharesSharedViteConfigC
   expect(fromReadSection).toBe(fromShared);
 }).pipe(Effect.scoped);
 
+/** @hime5 lint-host.test.cli.skips-project-files-by-default */
+const skipsProjectFilesByDefault = Effect.gen(function* skipsProjectFilesByDefault() {
+  const omitted = yield* runLintMainWith();
+  const disabled = yield* runLintMainWith({ needsProjectFiles: false });
+
+  expect(omitted.spawned).toStrictEqual([
+    ["ls-files", "-co", "--exclude-standard", "-z", "--", "*.md"],
+  ]);
+  expect(omitted.calls).toStrictEqual([{ files: ["README.md"], projectFiles: [] }]);
+  expect(disabled.spawned).toStrictEqual([
+    ["ls-files", "-co", "--exclude-standard", "-z", "--", "*.md"],
+  ]);
+  expect(disabled.calls).toStrictEqual([{ files: ["README.md"], projectFiles: [] }]);
+});
+
+/** @hime5 lint-host.test.cli.lists-project-files-when-requested */
+const listsProjectFilesWhenRequested = Effect.gen(function* listsProjectFilesWhenRequested() {
+  const enabled = yield* runLintMainWith({ needsProjectFiles: true });
+
+  expect(enabled.spawned).toStrictEqual([
+    ["ls-files", "-co", "--exclude-standard", "-z", "--", "*.md"],
+    ["ls-files", "-co", "--exclude-standard", "-z", "--"],
+  ]);
+  expect(enabled.calls).toStrictEqual([
+    { files: ["README.md"], projectFiles: ["README.md", "src/index.ts"] },
+  ]);
+});
+
 layer(nodeServicesLayer)("readSection", (it) => {
   it.effect("reads its section from vite.config.ts", () => readsTypeScript);
 
@@ -116,5 +265,17 @@ layer(nodeServicesLayer)("readSection", (it) => {
   it.effect(
     "shares resolvedViteConfigIn cache with @r_masseater/node-repo",
     () => sharesSharedViteConfigCache,
+  );
+});
+
+layer(nodeServicesLayer)("lintMain", (it) => {
+  it.effect(
+    "skips the second full-repository git ls-files call unless needsProjectFiles is true",
+    () => skipsProjectFilesByDefault,
+  );
+
+  it.effect(
+    "runs the full-repository git ls-files call when needsProjectFiles is true",
+    () => listsProjectFilesWhenRequested,
   );
 });
