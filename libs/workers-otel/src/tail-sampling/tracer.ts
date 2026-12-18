@@ -61,10 +61,12 @@ export const tailSamplingTracer = (
 
 export const initialTraceIdOf = (
   explicitTraceId: string | undefined,
+  nativeTraceId: Option.Option<string>,
   currentSpan: Option.Option<Tracer.AnySpan>,
 ): Option.Option<string> =>
   pipe(
     Option.fromUndefinedOr(explicitTraceId),
+    Option.orElse(() => nativeTraceId),
     Option.orElse(() =>
       pipe(
         currentSpan,

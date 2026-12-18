@@ -1,6 +1,6 @@
-import { Array, Cause, Effect, Inspectable, Option, Predicate, Schema, pipe } from "effect";
+import { Effect, Inspectable, Option, Predicate, Schema, pipe } from "effect";
 
-import { failures, isServerError, responseStatus } from "#/failure.ts";
+import { isServerError, responseStatus } from "#/failure.ts";
 
 const taggedError = Schema.TaggedError;
 
@@ -37,18 +37,6 @@ export const markFailed =
     span.setStatus({ code: "error", message: exception.message });
     span.setAttribute("error.type", exception.name);
     span.recordException(exception);
-  };
-
-export const markCause =
-  (cause: Cause.Cause<unknown>) =>
-  (span: Span): void => {
-    const error = pipe(
-      failures(cause),
-      Option.flatMap((failed) => failed.pipe(Cause.prettyErrors, Array.head)),
-    );
-    if (Option.isSome(error)) {
-      markFailed(error.value)(span);
-    }
   };
 
 export const recordStatus =

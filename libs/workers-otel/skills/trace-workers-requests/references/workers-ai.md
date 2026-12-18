@@ -1,6 +1,6 @@
 # Workers AI calls
 
-`runWorkersAi` from `@r_masseater/workers-otel/workers-tracing/workers-ai` wraps one Workers AI call in a client span, routes it through an AI Gateway with the caller and the trace id as metadata, and retries the call while Workers AI is out of capacity. Run the returned Effect through `run` like any other program of the request.
+`runWorkersAi` from `@r_masseater/workers-otel/workers-tracing/workers-ai` wraps one Workers AI call in a client span, routes it through an AI Gateway with the caller and the Workers trace id as metadata, and retries the call while Workers AI is out of capacity. Run the returned Effect like any other program of the request: inside an Effect Worker with `Cloudflare.Telemetry()`, or through `run`.
 
 ```ts
 import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
