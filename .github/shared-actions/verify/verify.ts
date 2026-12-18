@@ -296,8 +296,9 @@ const verdictOf = (passed: boolean): TaskState => {
 const outputOf = async ({ args }: ScheduledTask): Promise<{ passed: boolean; output: string }> => {
   const chunks: Buffer[] = [];
   const child = spawn("vp", ["run", "--ignore-depends-on", "--log", "grouped", ...args], {
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: "pipe",
   });
+  child.stdin.end();
   child.stdout.on("data", (chunk: Buffer) => {
     chunks.push(chunk);
   });
