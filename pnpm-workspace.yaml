@@ -195,8 +195,8 @@ catalogs:
     tailwindcss: 4.3.5
     "@effect/tsgo": 0.78.0
     effect: 4.2.1
-    fallow: 3.57.0
-    fallow-type-aware: 3.57.0
+    fallow: 3.58.0
+    fallow-type-aware: 3.58.0
     tsrs: 7.1.0-rc.3
     typescript: 7.1.0-dev.20261129.1
     vite-plus: 1.10.0
