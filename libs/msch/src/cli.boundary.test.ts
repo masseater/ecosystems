@@ -72,7 +72,7 @@ const installMsch = Effect.fn("installMsch")(function* installMsch(root: string)
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const msch = path.join(import.meta.dirname, "..");
-  const link = path.join(root, "node_modules", "@r_masseater", "msch");
+  const link = path.join(root, "node_modules", "@r_masseater/msch");
   const shim = path.join(root, "node_modules", ".bin", "msch");
   yield* Effect.forEach(
     [link, shim],
