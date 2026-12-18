@@ -1,4 +1,4 @@
-import { openWorkspace, withProject } from "@r_masseater/repo-kit/project";
+import { listConfigFiles, openWorkspace, withProject } from "@r_masseater/repo-kit/project";
 import type { SourceCheck, Workspace } from "@r_masseater/repo-kit/project";
 import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option } from "effect";
@@ -32,7 +32,8 @@ export const checkRepository = Effect.fn("checkRepository")(function* checkRepos
   root: string,
   sourceChecks: readonly SourceCheck[] = [],
 ) {
-  const { workspace, configPaths } = yield* openWorkspace(root);
+  const workspace = yield* openWorkspace(root);
+  const configPaths = yield* listConfigFiles(root);
   const facts = yield* Effect.forEach(configPaths, projectFactsAt(workspace, sourceChecks), {
     concurrency: 1,
   });

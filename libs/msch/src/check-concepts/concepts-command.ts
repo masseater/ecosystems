@@ -13,7 +13,7 @@ const recordFacts = Effect.fn("recordFacts")(function* recordFacts(input: {
 }) {
   const files = yield* RepositoryFiles;
   const root = files.resolve(".");
-  const { workspace } = yield* openWorkspace(root);
+  const workspace = yield* openWorkspace(root);
   const facts = yield* projectFactsAt(workspace, SOURCE_CHECKS)(files.resolve(root, input.config));
   const codec = yield* projectFactsJson(root);
   const text = yield* Schema.encodeEffect(codec)(facts).pipe(Effect.orDie);
