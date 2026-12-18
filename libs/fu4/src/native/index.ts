@@ -13,6 +13,49 @@ export interface ParsedFile {
   readonly source?: Uint8Array;
 }
 
+/** @hime5 fu4.native.cache-lookup-request */
+export interface CacheLookupRequest {
+  readonly path: string;
+  readonly config: string;
+}
+
+/** @hime5 fu4.native.cache-lookup-input */
+export interface CacheLookupInput {
+  readonly cacheDir: string;
+  readonly root: string;
+  readonly buildDigest: string;
+  readonly requests: readonly CacheLookupRequest[];
+  readonly traceparent: string | undefined;
+}
+
+/** @hime5 fu4.native.cache-lookup-result */
+export interface CacheLookupResult {
+  readonly key?: string;
+  readonly diagnosticsJson?: string;
+}
+
+/** @hime5 fu4.native.cache-dependency-input */
+export interface CacheDependencyInput {
+  readonly path: string;
+  readonly kind: "exists" | "read";
+  readonly present: boolean;
+  readonly hash?: string;
+}
+
+/** @hime5 fu4.native.cache-store-entry */
+export interface CacheStoreEntry {
+  readonly key: string;
+  readonly diagnosticsJson: string;
+  readonly dependencies: readonly CacheDependencyInput[];
+}
+
+/** @hime5 fu4.native.cache-store-input */
+export interface CacheStoreInput {
+  readonly cacheDir: string;
+  readonly entries: readonly CacheStoreEntry[];
+  readonly traceparent: string | undefined;
+}
+
 /** @hime5 fu4.native.native */
 export interface Native {
   readonly parsePaths: (
@@ -24,6 +67,10 @@ export interface Native {
   readonly parseScript: (language: string, text: string) => Uint8Array;
   readonly readText: (root: string, path: string) => string | null;
   readonly pathExists: (root: string, path: string) => boolean;
+  readonly buildDigest: (codeDir: string) => string;
+  readonly blake3Hex: (text: string) => string;
+  readonly lookupCache: (input: CacheLookupInput) => readonly CacheLookupResult[];
+  readonly storeCache: (input: CacheStoreInput) => void;
   readonly flushTelemetry: () => Promise<void>;
 }
 
@@ -34,6 +81,10 @@ const NATIVE_FUNCTIONS = [
   "parseScript",
   "readText",
   "pathExists",
+  "buildDigest",
+  "blake3Hex",
+  "lookupCache",
+  "storeCache",
   "flushTelemetry",
 ] as const;
 

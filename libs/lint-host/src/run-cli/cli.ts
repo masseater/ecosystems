@@ -60,6 +60,7 @@ export interface Cli<Config, Found extends Reported, Failure> extends SectionSou
   readonly pathspecs: (request: PathspecRequest<Config>) => readonly string[];
   readonly lint: (call: LintCall<Config, Failure>) => Effect.Effect<readonly Found[], Failure>;
   readonly format: (found: Found) => string;
+  readonly needsProjectFiles?: boolean;
 }
 
 /** @hime5 lint-host.cli.tool-parameter */
@@ -181,6 +182,16 @@ const readerIn = <Failure>(
       );
   });
 
+const projectFilesOf = <Config, Found extends Reported, Failure>(
+  cli: Cli<Config, Found, Failure>,
+  root: string,
+): Effect.Effect<readonly string[], PlatformError, ChildProcessSpawner.ChildProcessSpawner> => {
+  if (cli.needsProjectFiles === true) {
+    return trackedFiles(root, []).pipe(Effect.withSpan(`${cli.name}.project`));
+  }
+  return Effect.succeed([]);
+};
+
 /** @internal */
 export const lintMain = <Config, Found extends Reported, Failure>(
   cli: Cli<Config, Found, Failure>,
@@ -193,7 +204,7 @@ export const lintMain = <Config, Found extends Reported, Failure>(
     const { files, projectFiles } = yield* Effect.all(
       {
         files: trackedFiles(root, pathspecs).pipe(Effect.withSpan(`${cli.name}.files`)),
-        projectFiles: trackedFiles(root, []).pipe(Effect.withSpan(`${cli.name}.project`)),
+        projectFiles: projectFilesOf(cli, root),
       },
       { concurrency: "unbounded" },
     );
