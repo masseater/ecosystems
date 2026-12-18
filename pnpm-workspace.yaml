@@ -207,6 +207,7 @@ overrides:
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
+  "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
 peerDependencyRules:
   allowAny:
     - vite
