@@ -125,7 +125,13 @@ const ownersByValueOf = (owners: readonly Owner[]): OwnersByValue =>
       ),
     ),
     Arr.groupBy(([key]) => key),
-    Rec.map((entries) => new Set(Arr.map(entries, ([, owner]) => owner))),
+    Rec.map((entries) =>
+      pipe(
+        entries,
+        Arr.map(([, owner]) => owner),
+        (found) => new Set(found),
+      ),
+    ),
   );
 
 const candidatesFor =
@@ -170,7 +176,8 @@ export const settleSites = (
   owners: readonly Owner[],
   outcomes: readonly SiteOutcome[],
 ): Settled => {
-  const settled = pipe(outcomes, Arr.map(settledBy(owners, ownersByValueOf(owners))));
+  const ownersByValue = ownersByValueOf(owners);
+  const settled = pipe(outcomes, Arr.map(settledBy(owners, ownersByValue)));
   return {
     problems: pipe(
       settled,

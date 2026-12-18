@@ -465,6 +465,19 @@ layer(fixtureLayer)("repository owners", (it) => {
     () => requiresAConceptOnEveryModuleValue,
   );
 
+  it.effect("accepts arrays built from named values", () => acceptsArraysBuiltFromNamedValues);
+
+  it.effect("ignores files marked as generated", () => ignoresFilesMarkedAsGenerated);
+
+  it.effect("leaves keys that a type selects out of the value sets", () => leavesSelectedKeysOut);
+
+  it.effect(
+    "lets an owner that widens another keep the values it takes from it",
+    () => letsAnOwnerWidenAnother,
+  );
+});
+
+layer(fixtureLayer)("duplicate sets", (it) => {
   it.effect(
     "judges duplicates by concept id and lets two concepts share values",
     () => judgesDuplicatesByConceptAlone,
@@ -475,10 +488,6 @@ layer(fixtureLayer)("repository owners", (it) => {
     () => reportsTheSameUnregisteredSetDeclaredTwi,
   );
 
-  it.effect("accepts arrays built from named values", () => acceptsArraysBuiltFromNamedValues);
-
-  it.effect("ignores files marked as generated", () => ignoresFilesMarkedAsGenerated);
-
   it.effect(
     "reports duplicates between packages that do not depend on each other",
     () => reportsDuplicatesAcrossUnrelatedPackages,
@@ -487,13 +496,6 @@ layer(fixtureLayer)("repository owners", (it) => {
   it.effect(
     "lets numeric sets of two different concepts hold the same values",
     () => letsTaggedNumericSetsCoincide,
-  );
-
-  it.effect("leaves keys that a type selects out of the value sets", () => leavesSelectedKeysOut);
-
-  it.effect(
-    "lets an owner that widens another keep the values it takes from it",
-    () => letsAnOwnerWidenAnother,
   );
 });
 

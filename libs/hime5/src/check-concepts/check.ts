@@ -1,6 +1,6 @@
 import { openWorkspace, withProject } from "@r_masseater/repo-kit/project";
 import type { SourceCheck, Workspace } from "@r_masseater/repo-kit/project";
-import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
+import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option } from "effect";
 
 import { projectFactsOf } from "./analysis.ts";

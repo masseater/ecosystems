@@ -8,7 +8,8 @@ export type { RawDistinctCandidate, ValueHolder } from "./distinct-candidates.ts
 export { projectFactsJson } from "./facts.ts";
 export type { ProjectFacts } from "./facts.ts";
 export { isModuleSpecifier } from "./free-literals.ts";
-export { expectedOwnerMatchOf, ownerLookupOf } from "./owner-lookup.ts";
+export { ownerLookupOf } from "./lookup-context.ts";
+export { expectedOwnerMatchOf } from "./owner-lookup.ts";
 export type { OwnerLookupContext } from "./owner-lookup.ts";
 export { scanOwners } from "./owner-scan.ts";
 export { ownerDeclarationsIn } from "./owners.ts";

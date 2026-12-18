@@ -107,6 +107,12 @@ const ComparisonSchema = Schema.Struct({
   excludedKeys: Strings,
 });
 
+/** @hime5 hime5.facts.site-outcome-schema */
+const SiteOutcomeSchema = Schema.Struct({
+  comparison: Schema.OptionFromNullOr(ComparisonSchema),
+  fallback: SettledSchema,
+});
+
 /** @hime5 hime5.facts.project-facts-schema */
 const ProjectFactsSchema = Schema.Struct({
   ownerScan: Schema.Struct({
@@ -117,12 +123,7 @@ const ProjectFactsSchema = Schema.Struct({
     problems: ProblemList,
   }),
   problems: ProblemList,
-  sites: Schema.Array(
-    Schema.Struct({
-      comparison: Schema.OptionFromNullOr(ComparisonSchema),
-      fallback: SettledSchema,
-    }),
-  ),
+  sites: Schema.Array(SiteOutcomeSchema),
   literals: Schema.Array(Schema.Struct({ file: Schema.String, values: Strings, imports: Strings })),
 });
 
@@ -131,10 +132,15 @@ type Move = (file: string) => string;
 
 const movedKey =
   (move: Move) =>
-  (key: string): string => {
-    const at = key.lastIndexOf(KEY_SEPARATOR);
-    return `${move(Str.slice(0, at)(key))}${Str.slice(at)(key)}`;
-  };
+  (key: string): string =>
+    pipe(
+      key,
+      Str.lastIndexOf(KEY_SEPARATOR),
+      Option.match({
+        onNone: () => key,
+        onSome: (at) => `${move(Str.takeLeft(at)(key))}${Str.slice(at)(key)}`,
+      }),
+    );
 
 const movedPlaced =
   (move: Move) =>
@@ -148,10 +154,16 @@ const movedOwner =
   (move: Move) =>
   (owner: Owner): Owner => {
     const placed = movedPlaced(move)(owner);
-    if (owner.derivedFrom === undefined) {
-      return placed;
-    }
-    return { ...placed, derivedFrom: Arr.map(owner.derivedFrom, movedKey(move)) };
+    return pipe(
+      Option.fromUndefinedOr(owner.derivedFrom),
+      Option.match({
+        onNone: () => placed,
+        onSome: (derivedFrom) => ({
+          ...placed,
+          derivedFrom: pipe(derivedFrom, Arr.map(movedKey(move))),
+        }),
+      }),
+    );
   };
 
 const movedFile =
@@ -164,21 +176,24 @@ const movedFile =
 const movedSettled =
   (move: Move) =>
   (settled: Settled): Settled => ({
-    problems: Arr.map(settled.problems, movedFile(move)),
-    unowned: Arr.map(settled.unowned, movedFile(move)),
+    problems: pipe(settled.problems, Arr.map(movedFile(move))),
+    unowned: pipe(settled.unowned, Arr.map(movedFile(move))),
   });
 
 const movedSite =
   (move: Move) =>
   (outcome: SiteOutcome): SiteOutcome => ({
-    comparison: Option.map(outcome.comparison, (comparison) => ({
-      site: {
-        ...movedFile(move)(comparison.site),
-        declarationKey: Option.map(comparison.site.declarationKey, movedKey(move)),
-      },
-      values: comparison.values,
-      excludedKeys: Arr.map(comparison.excludedKeys, movedKey(move)),
-    })),
+    comparison: pipe(
+      outcome.comparison,
+      Option.map((comparison) => ({
+        site: {
+          ...movedFile(move)(comparison.site),
+          declarationKey: pipe(comparison.site.declarationKey, Option.map(movedKey(move))),
+        },
+        values: comparison.values,
+        excludedKeys: pipe(comparison.excludedKeys, Arr.map(movedKey(move))),
+      })),
+    ),
     fallback: movedSettled(move)(outcome.fallback),
   });
 
@@ -186,20 +201,20 @@ const movedFacts =
   (move: Move) =>
   (facts: ProjectFacts): ProjectFacts => ({
     ownerScan: {
-      concepts: Arr.map(facts.ownerScan.concepts, movedPlaced(move)),
-      owners: Arr.map(facts.ownerScan.owners, movedOwner(move)),
-      distinctCandidates: Arr.map(facts.ownerScan.distinctCandidates, movedPlaced(move)),
-      valueHolders: Arr.map(facts.ownerScan.valueHolders, movedPlaced(move)),
-      problems: Arr.map(facts.ownerScan.problems, movedFile(move)),
+      concepts: pipe(facts.ownerScan.concepts, Arr.map(movedPlaced(move))),
+      owners: pipe(facts.ownerScan.owners, Arr.map(movedOwner(move))),
+      distinctCandidates: pipe(facts.ownerScan.distinctCandidates, Arr.map(movedPlaced(move))),
+      valueHolders: pipe(facts.ownerScan.valueHolders, Arr.map(movedPlaced(move))),
+      problems: pipe(facts.ownerScan.problems, Arr.map(movedFile(move))),
     },
-    problems: Arr.map(facts.problems, movedFile(move)),
-    sites: Arr.map(facts.sites, movedSite(move)),
+    problems: pipe(facts.problems, Arr.map(movedFile(move))),
+    sites: pipe(facts.sites, Arr.map(movedSite(move))),
     literals: pipe(
       facts.literals,
       Arr.map((found) => ({
         file: move(found.file),
         values: found.values,
-        imports: Arr.map(found.imports, move),
+        imports: pipe(found.imports, Arr.map(move)),
       })),
     ),
   });
@@ -209,12 +224,11 @@ export const projectFactsJson = (
 ): Effect.Effect<Schema.Codec<ProjectFacts, string>, never, RepositoryFiles> =>
   Effect.gen(function* buildCodec() {
     const files = yield* RepositoryFiles;
-    return Schema.fromJsonString(
-      ProjectFactsSchema.pipe(
-        Schema.decode({
-          decode: SchemaGetter.transform(movedFacts((file) => files.resolve(root, file))),
-          encode: SchemaGetter.transform(movedFacts((file) => files.relative(root, file))),
-        }),
-      ),
-    );
+    const absolute = movedFacts((file) => files.resolve(root, file));
+    const relative = movedFacts((file) => files.relative(root, file));
+    const located = Schema.decode<typeof ProjectFactsSchema>({
+      decode: SchemaGetter.transform(absolute),
+      encode: SchemaGetter.transform(relative),
+    });
+    return Schema.fromJsonString(ProjectFactsSchema.pipe(located));
   });

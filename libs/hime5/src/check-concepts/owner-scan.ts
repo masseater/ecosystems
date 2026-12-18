@@ -5,9 +5,10 @@ import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { OWNER_TAG } from "./concept-tags.ts";
-import { combineOwnerScans, NOTHING_SCANNED, ownersIn } from "./owners.ts";
+import { distinctProjectScanIn } from "./distinct-candidates.ts";
+import { combineOwnerScans, mergeScans, NOTHING_SCANNED, ownerScansIn } from "./owners.ts";
 import type { OwnerScan } from "./owners.ts";
-import { isExternalDeclarationPath } from "./upstream-owners.ts";
+import { isExternalDeclarationPath, upstreamOwnersIn } from "./upstream-owners.ts";
 
 /** @hime5 hime5.owner-scan.read-concurrency */
 const READ_CONCURRENCY = 16;
@@ -83,6 +84,16 @@ const ownerConfigCheckOf = (
       }
       return yield* depMentions(configPath);
     });
+};
+
+const ownersIn = (project: Project, taggedFiles: ReadonlySet<string>): OwnerScan => {
+  const upstream = upstreamOwnersIn(project, taggedFiles);
+  const local = pipe(project.sourceFiles, Arr.flatMap(ownerScansIn(project)));
+  return mergeScans([
+    { ...NOTHING_SCANNED, concepts: upstream.concepts, owners: upstream.owners },
+    ...local,
+    { ...NOTHING_SCANNED, ...distinctProjectScanIn(project) },
+  ]);
 };
 
 const projectScannerOf = (

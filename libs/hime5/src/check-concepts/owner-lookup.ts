@@ -9,7 +9,6 @@ import type {
 } from "@r_masseater/repo-kit/compiler";
 import { problemAt } from "@r_masseater/repo-kit/problem";
 import type { Problem } from "@r_masseater/repo-kit/problem";
-import type { Project } from "@r_masseater/repo-kit/project";
 import {
   declarationsOf,
   descendantsOf,
@@ -24,7 +23,7 @@ import { isExpression } from "tsrs/ast/is";
 
 import { literalValueAt } from "./const-values.ts";
 import { validConceptIdOf } from "./distinct-tags.ts";
-import { hasOwnerTag, ownerKeyOf, ownersInFile } from "./owners.ts";
+import { hasOwnerTag } from "./owners.ts";
 import type { Owner } from "./owners.ts";
 import { expectedContextOf, isValuePosition } from "./slots.ts";
 
@@ -44,47 +43,6 @@ export interface HolderSummary {
 
 /** @hime5 hime5.owner-lookup.owner-search-depth */
 const OWNER_SEARCH_DEPTH = 4;
-
-const ownersByKeyOf = (owners: readonly Owner[]): ReadonlyMap<string, Owner> =>
-  new Map(
-    pipe(
-      owners,
-      Arr.map((owner) => [owner.key, owner] as const),
-    ),
-  );
-
-export const ownerLookupOf = (project: Project, known: readonly Owner[]): OwnerLookupContext => {
-  const knownByKey = ownersByKeyOf(known);
-  const projectFiles: ReadonlySet<string> = new Set(
-    pipe(
-      project.sourceFiles,
-      Arr.map((sourceFile) => sourceFile.fileName),
-    ),
-  );
-  const outsideByFile = new Map<string, ReadonlyMap<string, Owner>>();
-  const outsideOwnersOf = (sourceFile: SourceFile): ReadonlyMap<string, Owner> =>
-    Option.getOrElse(Option.fromUndefinedOr(outsideByFile.get(sourceFile.fileName)), () => {
-      const found = ownersByKeyOf(ownersInFile(project)(sourceFile));
-      outsideByFile.set(sourceFile.fileName, found);
-      return found;
-    });
-  const ownerOfKey = (key: string): Option.Option<Owner> =>
-    Option.fromUndefinedOr(knownByKey.get(key));
-  return {
-    checker: project.checker,
-    ownerOfKey,
-    ownerOfDeclaration: (declaration) =>
-      Option.flatMap(ownerKeyOf(declaration), (key) =>
-        Option.orElse(ownerOfKey(key), () => {
-          const sourceFile = declaration.getSourceFile();
-          if (projectFiles.has(sourceFile.fileName)) {
-            return Option.none();
-          }
-          return Option.fromUndefinedOr(outsideOwnersOf(sourceFile).get(key));
-        }),
-      ),
-  };
-};
 
 const directOwners =
   (context: OwnerLookupContext) =>

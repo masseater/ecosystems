@@ -15,7 +15,7 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { annotationsOf, isModuleConst, isModuleType, OWNER_TAG } from "./concept-tags.ts";
 import type { Annotated, ConceptTargetNode } from "./concept-tags.ts";
 import { derivationSourcesOf } from "./derivation.ts";
-import { distinctProjectScanIn, unusedDistinctProblems } from "./distinct-candidates.ts";
+import { unusedDistinctProblems } from "./distinct-candidates.ts";
 import type { RawDistinctCandidate, ValueHolder } from "./distinct-candidates.ts";
 import {
   ANNOTATABLE_KINDS,
@@ -23,7 +23,6 @@ import {
   isDerivedConceptTarget,
   validDistinctReasonOf,
 } from "./distinct-tags.ts";
-import { upstreamOwnersIn, upstreamOwnersOfFile } from "./upstream-owners.ts";
 
 /** @hime5 hime5.owners.concept */
 export interface Concept {
@@ -202,7 +201,7 @@ const conflictProblems = (concepts: readonly Concept[]): readonly Problem[] =>
     }),
   );
 
-const mergeScans = (results: readonly OwnerScan[]): OwnerScan => ({
+export const mergeScans = (results: readonly OwnerScan[]): OwnerScan => ({
   concepts: pipe(
     results,
     Arr.flatMap((result) => result.concepts),
@@ -225,31 +224,20 @@ const mergeScans = (results: readonly OwnerScan[]): OwnerScan => ({
   ),
 });
 
-export const ownersIn = (project: Project, taggedFiles?: ReadonlySet<string>): OwnerScan => {
-  const upstream = upstreamOwnersIn(project, taggedFiles);
-  const local = pipe(
-    project.sourceFiles,
-    Arr.flatMap((sourceFile) => pipe(annotatedIn(sourceFile), Arr.map(ownerOf(project)))),
-  );
-  return mergeScans([
-    { ...NOTHING_SCANNED, concepts: upstream.concepts, owners: upstream.owners },
-    ...local,
-    { ...NOTHING_SCANNED, ...distinctProjectScanIn(project) },
-  ]);
-};
+export const ownerScansIn =
+  (project: Project) =>
+  (sourceFile: SourceFile): readonly OwnerScan[] =>
+    pipe(annotatedIn(sourceFile), Arr.map(ownerOf(project)));
 
-export const ownersInFile =
+export const localOwnersIn =
   (project: Project) =>
   (sourceFile: SourceFile): readonly Owner[] => {
-    if (sourceFile.isDeclarationFile) {
-      return upstreamOwnersOfFile(project)(sourceFile);
-    }
     if (!hasOwnerTag(sourceFile.text)) {
       return [];
     }
     return pipe(
-      annotatedIn(sourceFile),
-      Arr.flatMap((annotated) => ownerOf(project)(annotated).owners),
+      ownerScansIn(project)(sourceFile),
+      Arr.flatMap((scan) => scan.owners),
     );
   };
 
