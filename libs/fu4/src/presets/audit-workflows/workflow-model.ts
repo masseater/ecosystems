@@ -2,6 +2,7 @@ import type { Option } from "effect";
 
 import type { YamlNode } from "#/config/index.ts";
 import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/index.ts";
+import type { CallValueType } from "#/presets/workflow/index.ts";
 
 import type {
   CacheMode,
@@ -25,11 +26,9 @@ export const DISPATCH_INPUT_TYPES = [
 
 export type DispatchInputType = (typeof DISPATCH_INPUT_TYPES)[number];
 
-export type CallInputType = Exclude<DispatchInputType, "choice" | "environment">;
-
 /** @hime5 fu4.workflow-model.workflow-call-event */
 export interface WorkflowCallEvent {
-  readonly inputs: ReadonlyMap<string, CallInputType>;
+  readonly inputs: ReadonlyMap<string, CallValueType>;
   readonly outputs: ReadonlyMap<string, string>;
   readonly secrets: readonly string[];
 }
