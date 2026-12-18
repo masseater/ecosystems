@@ -9,8 +9,8 @@ import type { UnitPaths } from "#/run-changed/index.ts";
 import { TOOL_BINS } from "#/tool-bins.ts";
 import { ENTRIES_FILE, TASK_NAMES } from "#/workspace/index.ts";
 
-import { CHECK, ENTRIES_TASK, UNTRACKED_ENV, unitTasksOf } from "./unit-tasks.ts";
-import type { CompatUnits, PackageUnit, TaskInputs, Tasks } from "./unit-tasks.ts";
+import { CHECK, ENTRIES_TASK, SKILL_LINKS, UNTRACKED_ENV, unitTasksOf } from "./unit-tasks.ts";
+import type { CompatUnits, PackageUnit, Task, TaskInputs, Tasks } from "./unit-tasks.ts";
 
 export type { GitHooksSection } from "@r_masseater/vite-plus-adopt";
 
@@ -43,7 +43,13 @@ const NOT_INPUTS = [
   "!target/**",
   "!node_modules/.vitest-cache/**",
   "!node_modules/.cache/**",
+  "!**/node_modules/.cache/**",
+  `!${USAGE_SPOOL}`,
+  `!${USAGE_SPOOL}/**`,
 ];
+
+/** @hime5 msch.repository-tasks.lint-task-exclusions */
+const LINT_TASK_EXCLUSIONS = ["!.git/**", ...SKILL_LINKS] as const;
 
 /** @hime5 msch.repository-tasks.msch-command */
 const MSCH = "FALLOW_TYPE_AWARE_BACKEND=tsrs msch";
@@ -79,7 +85,7 @@ const AUDIT = Arr.join(
 const BROKER_TOKEN = `GH_TOKEN="\${GITHUB_APP_TOKEN:-$GH_TOKEN}"`;
 
 /** @hime5 msch.repository-tasks.daily-command */
-const DAILY = `msch exits; msch published --landed; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch refs`;
+const DAILY = `msch exits; msch published --landed; ${BROKER_TOKEN} msch upstream; ${BROKER_TOKEN} msch refs; ${BROKER_TOKEN} ${FU4} --online`;
 
 /** @hime5 msch.repository-tasks.test-command */
 const TEST = "msch changed -- vp test run --passWithNoTests";
@@ -143,16 +149,34 @@ const usageTasks = (usage: Option.Option<UsageOptions>): Tasks =>
     }),
   });
 
-const toolChecksOf = (run: (command: string) => string, native: readonly string[]): Tasks => ({
+const lintTaskOf = (
+  command: string,
+  native: readonly string[],
+  inputs: Readonly<TaskInputs>,
+): Task => ({
+  command,
+  dependsOn: [...native],
+  cache: {
+    input: [...inputs, ...LINT_TASK_EXCLUSIONS],
+    output: [],
+    untrackedEnv: UNTRACKED_ENV,
+  },
+});
+
+const toolChecksOf = (
+  run: (command: string) => string,
+  native: readonly string[],
+  inputs: Readonly<TaskInputs>,
+): Tasks => ({
   msch: {
     command: run(MSCH_VERIFY_COMMANDS.msch),
     dependsOn: ["check", "concepts", ...native],
     cache: false,
   },
   audit: { command: AUDIT, cache: false },
-  y8: { command: run(Y8), dependsOn: [...native], cache: false },
-  wism: { command: run(WISM), dependsOn: [...native], cache: false },
-  fu4: { command: run(FU4), dependsOn: [...native], cache: false },
+  y8: lintTaskOf(run(Y8), native, inputs),
+  wism: lintTaskOf(run(WISM), native, inputs),
+  fu4: lintTaskOf(run(FU4), native, inputs),
   published: { command: MSCH_TASK_COMMANDS.published, cache: false },
 });
 
@@ -181,7 +205,7 @@ export const tasksOf = ({
     ...commands,
     check: unitTasks.check,
     concepts: unitTasks.concepts,
-    ...toolChecksOf(run, workspace.tasks.native),
+    ...toolChecksOf(run, workspace.tasks.native, inputs),
     compat: unitTasks.compat,
     "tree-shaking": unitTasks.treeShaking,
     ...cargoTasks(cargo),
