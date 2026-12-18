@@ -1,6 +1,7 @@
 import { nodeRepositoryFiles } from "@r_masseater/repo-kit/node-repository-files";
+import { listConfigFiles } from "@r_masseater/repo-kit/project";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
-import { Effect, Option, Schema, String as Str } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import { workspaceSettings } from "#/build-workspace-settings/index.ts";
 import { cargoInputs } from "#/derive-cargo-inputs/index.ts";
@@ -72,6 +73,15 @@ const derivedRun = (
     }),
   );
 
+const conceptConfigsOf = Effect.fn("conceptConfigsOf")(function* conceptConfigsOf(root: string) {
+  const files = yield* RepositoryFiles;
+  const configs = yield* listConfigFiles(root);
+  return pipe(
+    configs,
+    Arr.map((config) => files.relative(root, config)),
+  );
+});
+
 const derivedConfig = Effect.fn("derivedConfig")(function* derivedConfig({
   root,
   run = {},
@@ -81,8 +91,18 @@ const derivedConfig = Effect.fn("derivedConfig")(function* derivedConfig({
   const cargo = yield* derivedCargo(root);
   const derived = yield* derivedRun(root, run);
   const units = yield* unitPathsOf(root);
+  const concepts = yield* conceptConfigsOf(root);
   const { compat, treeShaking } = yield* packageUnitsOf(root, units);
-  return configOf({ ...options, run: derived, workspace, cargo, units, compat, treeShaking });
+  return configOf({
+    ...options,
+    run: derived,
+    workspace,
+    cargo,
+    units,
+    concepts,
+    compat,
+    treeShaking,
+  });
 });
 
 export const repositoryConfig = (
