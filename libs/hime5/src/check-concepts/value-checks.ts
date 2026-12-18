@@ -15,7 +15,6 @@ import type { HolderSummary, OwnerLookupContext } from "./owner-lookup.ts";
 import type { Owner } from "./owners.ts";
 import type { ValueSite } from "./sites.ts";
 
-/** @hime5 hime5.value-checks.value-context */
 export interface ValueContext extends OwnerLookupContext, LibraryContext {}
 
 /** @hime5 hime5.value-checks.minimum-set-size */
