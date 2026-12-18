@@ -1,0 +1,247 @@
+import type { TxtHeaderNode, TxtParagraphNode, TxtParentNode } from "@textlint/ast-node-types";
+import { Array as Arr, Predicate, String as Str, pipe } from "effect";
+import type { NonEmptyReadonlyArray } from "effect/Array";
+import { SentenceSplitterSyntax, split, splitAST } from "sentence-splitter";
+import type {
+  SentencePairMarkContext,
+  TxtParentNodeWithSentenceNodeContent,
+  TxtSentenceNode,
+} from "sentence-splitter";
+
+import type { Morpheme, Tokenizer } from "#/morphemes/index.ts";
+
+/** @hime5 textlint-rule-preset-ja.sentences.split-options */
+const SPLIT_OPTIONS = { SeparatorParser: { separatorCharacters: ["。", "．", "！", "？"] } };
+
+/** @hime5 textlint-rule-preset-ja.sentences.paragraph */
+const PARAGRAPH = "Paragraph";
+
+/** @hime5 textlint-rule-preset-ja.sentences.text-types */
+const TEXT_TYPES: ReadonlySet<string> = new Set([
+  SentenceSplitterSyntax.Str,
+  SentenceSplitterSyntax.WhiteSpace,
+  SentenceSplitterSyntax.Punctuation,
+  "Break",
+]);
+
+/** @hime5 textlint-rule-preset-ja.sentences.skipped-types */
+const SKIPPED_TYPES: ReadonlySet<string> = new Set(["Html", "Comment", "footnoteReference"]);
+
+/** @hime5 textlint-rule-preset-ja.sentences.mark-width */
+const MARK_WIDTH = 1;
+
+/** @hime5 textlint-rule-preset-ja.sentences.symbol */
+const SYMBOL = "記号";
+
+/** @hime5 textlint-rule-preset-ja.sentences.comma */
+const COMMA = "読点";
+
+/** @hime5 textlint-rule-preset-ja.sentences.space */
+const SPACE = "空白";
+
+/** @hime5 textlint-rule-preset-ja.sentences.unknown */
+const UNKNOWN = "UNKNOWN";
+
+/** @hime5 textlint-rule-preset-ja.sentences.words */
+const words = new Intl.Segmenter("ja", { granularity: "word" });
+
+/** @hime5 textlint-rule-preset-ja.sentences.range */
+export type Range = readonly [number, number];
+
+/** @hime5 textlint-rule-preset-ja.sentences.pair */
+export type Pair = SentencePairMarkContext;
+
+/** @hime5 textlint-rule-preset-ja.sentences.inline */
+export interface Inline {
+  readonly type: string;
+  readonly raw: string;
+  readonly range: Range;
+}
+
+/** @hime5 textlint-rule-preset-ja.sentences.word */
+export type Word =
+  | { readonly kind: "morpheme"; readonly morpheme: Morpheme; readonly at: number }
+  | { readonly kind: "node"; readonly node: Inline; readonly at: number };
+
+/** @hime5 textlint-rule-preset-ja.sentences.sentence */
+export interface Sentence {
+  readonly range: Range;
+  readonly pairs: readonly Pair[];
+  readonly words: readonly Word[];
+}
+
+/** @hime5 textlint-rule-preset-ja.sentences.reading */
+export interface Reading {
+  readonly tokenizer: Tokenizer;
+  readonly whole: ReadonlySet<string>;
+}
+
+/** @hime5 textlint-rule-preset-ja.sentences.leaf */
+type Leaf =
+  | { readonly kind: "text"; readonly start: number; readonly text: string }
+  | { readonly kind: "node"; readonly node: Inline }
+  | { readonly kind: "mark" };
+
+/** @hime5 textlint-rule-preset-ja.sentences.text-leaf */
+type TextLeaf = Extract<Leaf, { readonly kind: "text" }>;
+
+/** @hime5 textlint-rule-preset-ja.sentences.mark */
+const MARK: Leaf = { kind: "mark" };
+
+const isWordLike = (segment: Intl.SegmentData): boolean => Boolean(segment.isWordLike);
+
+export const isSymbol = (morpheme: Morpheme): boolean =>
+  morpheme.pos === SYMBOL ||
+  (morpheme.word_type === UNKNOWN &&
+    !pipe(Arr.fromIterable(words.segment(morpheme.surface_form)), Arr.some(isWordLike)));
+
+export const isComma = (morpheme: Morpheme): boolean =>
+  morpheme.pos === SYMBOL && morpheme.pos_detail_1 === COMMA;
+
+export const isSpace = (morpheme: Morpheme): boolean =>
+  morpheme.pos === SYMBOL && morpheme.pos_detail_1 === SPACE;
+
+export const isTrailingSymbol = (morpheme: Morpheme): boolean =>
+  isSymbol(morpheme) && !isComma(morpheme);
+
+export const encloses = (pair: Pair, at: number): boolean => {
+  const [open, close] = pair.range;
+  return open < at && at < close;
+};
+
+const isParent = (node: Inline): node is TxtParentNode =>
+  Predicate.hasProperty(node, "children") && Arr.isArray(node.children);
+
+const leavesOf =
+  (whole: ReadonlySet<string>) =>
+  (node: Inline): readonly Leaf[] => {
+    const [start] = node.range;
+    if (SKIPPED_TYPES.has(node.type)) {
+      return [];
+    }
+    if (TEXT_TYPES.has(node.type)) {
+      return [{ kind: "text", start, text: node.raw }];
+    }
+    if (isParent(node) && !whole.has(node.type)) {
+      return pipe(node.children, Arr.flatMap(leavesOf(whole)));
+    }
+    return [{ kind: "node", node }];
+  };
+
+const piecesOf = (leaf: TextLeaf, marks: readonly number[]): readonly Leaf[] => {
+  const end = leaf.start + Str.length(leaf.text);
+  const inside = pipe(
+    marks,
+    Arr.filter((mark) => leaf.start <= mark && mark < end),
+  );
+  const starts = [
+    leaf.start,
+    ...pipe(
+      inside,
+      Arr.map((mark) => mark + MARK_WIDTH),
+    ),
+  ];
+  return pipe(
+    starts,
+    Arr.zipWith([...inside, end], (from, to): Leaf => ({
+      kind: "text",
+      start: from,
+      text: Str.slice(from - leaf.start, to - leaf.start)(leaf.text),
+    })),
+    Arr.intersperse(MARK),
+  );
+};
+
+const cutAt =
+  (marks: readonly number[]) =>
+  (leaf: Leaf): readonly Leaf[] => {
+    if (leaf.kind !== "text") {
+      return [leaf];
+    }
+    return piecesOf(leaf, marks);
+  };
+
+const isText = (leaf: Leaf): leaf is TextLeaf => leaf.kind === "text";
+
+const isFilled = (leaf: Leaf): boolean => !isText(leaf) || Str.isNonEmpty(leaf.text);
+
+const morphemesOf = (
+  tokenizer: Tokenizer,
+  run: NonEmptyReadonlyArray<TextLeaf>,
+): readonly Word[] => {
+  const { start: at } = Arr.headNonEmpty(run);
+  const text = pipe(
+    run,
+    Arr.map((leaf) => leaf.text),
+    Arr.join(""),
+  );
+  return pipe(
+    tokenizer.tokenize(text),
+    Arr.map((morpheme): Word => ({ kind: "morpheme", morpheme, at })),
+  );
+};
+
+const wordsOfLeaf = (leaf: Leaf): readonly Word[] => {
+  if (leaf.kind !== "node") {
+    return [];
+  }
+  const [at] = leaf.node.range;
+  return [{ kind: "node", node: leaf.node, at }];
+};
+
+const wordsIn = (tokenizer: Tokenizer, leaves: readonly Leaf[]): readonly Word[] =>
+  Arr.flatten(
+    Arr.chop(leaves, (rest): readonly [readonly Word[], readonly Leaf[]] => {
+      const [run, after] = Arr.span(rest, isText);
+      if (Arr.isReadonlyArrayNonEmpty(run)) {
+        return [morphemesOf(tokenizer, run), after];
+      }
+      return [wordsOfLeaf(Arr.headNonEmpty(rest)), Arr.tailNonEmpty(rest)];
+    }),
+  );
+
+const sentenceOf =
+  ({ tokenizer, whole }: Reading, shift: number) =>
+  (sentence: TxtSentenceNode): Sentence => {
+    const marks = pipe(
+      sentence.contexts,
+      Arr.flatMap((pair) => [...pair.range]),
+    );
+    const leaves = pipe(
+      sentence.children,
+      Arr.flatMap(leavesOf(whole)),
+      Arr.flatMap(cutAt(marks)),
+      Arr.filter(isFilled),
+    );
+    const [start, end] = sentence.range;
+    return {
+      range: [start + shift, end + shift],
+      pairs: sentence.contexts,
+      words: wordsIn(tokenizer, leaves),
+    };
+  };
+
+const isSentence = (node: TxtParentNodeWithSentenceNodeContent): node is TxtSentenceNode =>
+  node.type === SentenceSplitterSyntax.Sentence;
+
+const sentencesIn = (
+  reading: Reading,
+  nodes: readonly TxtParentNodeWithSentenceNodeContent[],
+  shift: number,
+): readonly Sentence[] => pipe(nodes, Arr.filter(isSentence), Arr.map(sentenceOf(reading, shift)));
+
+export const blockSentences = (
+  reading: Reading,
+  block: TxtParagraphNode | TxtHeaderNode,
+): readonly Sentence[] => {
+  const { raw, range, loc, children } = block;
+  const [start] = range;
+  const paragraph: TxtParagraphNode = { type: PARAGRAPH, raw, range, loc, children };
+  return sentencesIn(reading, splitAST(paragraph, SPLIT_OPTIONS).children, -start);
+};
+
+export const textSentences = (
+  reading: Reading,
+  text: string,
+  offset: number,
+): readonly Sentence[] => sentencesIn(reading, split(text, SPLIT_OPTIONS), offset);

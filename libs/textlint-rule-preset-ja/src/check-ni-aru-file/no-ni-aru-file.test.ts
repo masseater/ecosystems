@@ -57,6 +57,9 @@ const FLAGGED = [
   ["描き方は [a.md](a.md)、[b.md](b.md)、[c.md](c.md) にある。\n"],
   ["図は [a.md](a.md) と [b.md](b.md) にある。\n"],
   ["手順は [setup.md](setup.md) にある\n"],
+  ["詳細はREADME.mdにある。\n"],
+  ["詳細は **README.md** にある。\n"],
+  ["設定は「`config/app.json`」にある。\n"],
 ] as const;
 
 /** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.allowed */
@@ -72,6 +75,8 @@ const ALLOWED = [
   ["詳細は [foo.md](foo.md) にあるものを使う。\n"],
   ["[foo.md](foo.md) にある。\n"],
   ["```\n詳細は foo.md にある。\n```\n"],
+  ["詳細は [foo.md](https://example.com/foo.md) にある。\n"],
+  ["詳細は foo.md5 にある。\n"],
 ] as const;
 
 describe("no-ni-aru-file", () => {

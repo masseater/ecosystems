@@ -67,39 +67,49 @@ const textsOf = (text: string, filePath?: string): Effect.Effect<readonly string
     ),
   );
 
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.flagged */
+const FLAGGED = [
+  ["ボトルネック、人のやり取り。\n"],
+  ["## 課題、速度\n"],
+  ["設定を変えた（理由、互換性）。\n"],
+  ["ボトルネック、人のやり取り[^survey]。\n\n[^survey]: 調査\n"],
+  ["代表作は『夜、海』、『朝』。\n"],
+  ["設定を変えた(理由、互換性)。\n"],
+  ["**ボトルネック**、人の*やり取り*。\n"],
+] as const;
+
+/** @hime5 textlint-rule-preset-ja.test.no-taigendome.allowed */
+const ALLOWED = [
+  ["ボトルネックは人のやり取りだった。\n"],
+  ["速さ、軽さ、静けさを、\n"],
+  ["設定を変えたので、再起動した。\n"],
+  ["[手順、詳細](https://example.com/a,b) を読んだ。\n"],
+  ["[手順、詳細](https://example.com/wiki/A_(b)) を読んだ。\n"],
+  ["[手順、詳細](<https://example.com/a (b)>) を読んだ。\n"],
+  ["人は、考える。\n"],
+  ["『カラオケにいく、シュルクとライン』を作った。\n"],
+  ["代表作は『夜（海、空）』だ。\n"],
+  ["本人は「速く、軽く」と書いた。\n"],
+  ["本文に注を付けた。[^paper]\n\n[^paper]: 山田「遅れの原因」技術評論社、2026年。\n"],
+  ["調査会社は、遅れの原因を人のやり取りだと述べている[^survey]。\n\n[^survey]: 調査\n"],
+  ["作者は Bart で、オランダの会社 Fallow B.V. が開発している。\n"],
+  ["10年かかって、never 型 `!` が安定化した。\n"],
+  ["消したくない場合は、直前の行にコメントを記載すること。\n"],
+  ["公開レジストリが遅い、止まっているときもインストールできるようにするため。\n"],
+  ["前と同じことも、プロンプトの調整でできそう。\n"],
+  ["> 2 画目は大きなストローク。右へ曲がり、深いボウルのような曲線へ移行。\n"],
+  ["手順は、`setup(a, b)` を呼んでから進める。\n"],
+  ["設定の値は `a、b` の一覧。\n"],
+] as const;
+
 describe("no-taigendome", () => {
-  test.each([
-    ["ボトルネック、人のやり取り。\n"],
-    ["## 課題、速度\n"],
-    ["設定を変えた（理由、互換性）。\n"],
-    ["ボトルネック、人のやり取り[^survey]。\n\n[^survey]: 調査\n"],
-    ["代表作は『夜、海』、『朝』。\n"],
-  ])("flags %j", (text) =>
+  test.each(FLAGGED)("flags %j", (text) =>
     check(textsOf(text), (messages) => {
       expect(messages).toStrictEqual([expect.stringContaining("体言止め")]);
     }),
   );
 
-  test.each([
-    ["ボトルネックは人のやり取りだった。\n"],
-    ["速さ、軽さ、静けさを、\n"],
-    ["設定を変えたので、再起動した。\n"],
-    ["[手順、詳細](https://example.com/a,b) を読んだ。\n"],
-    ["[手順、詳細](https://example.com/wiki/A_(b)) を読んだ。\n"],
-    ["[手順、詳細](<https://example.com/a (b)>) を読んだ。\n"],
-    ["人は、考える。\n"],
-    ["『カラオケにいく、シュルクとライン』を作った。\n"],
-    ["代表作は『夜（海、空）』だ。\n"],
-    ["本人は「速く、軽く」と書いた。\n"],
-    ["本文に注を付けた。[^paper]\n\n[^paper]: 山田「遅れの原因」技術評論社、2026年。\n"],
-    ["調査会社は、遅れの原因を人のやり取りだと述べている[^survey]。\n\n[^survey]: 調査\n"],
-    ["作者は Bart で、オランダの会社 Fallow B.V. が開発している。\n"],
-    ["10年かかって、never 型 `!` が安定化した。\n"],
-    ["消したくない場合は、直前の行にコメントを記載すること。\n"],
-    ["公開レジストリが遅い、止まっているときもインストールできるようにするため。\n"],
-    ["前と同じことも、プロンプトの調整でできそう。\n"],
-    ["> 2 画目は大きなストローク。右へ曲がり、深いボウルのような曲線へ移行。\n"],
-  ])("leaves %j alone in Markdown", (text) =>
+  test.each(ALLOWED)("leaves %j alone in Markdown", (text) =>
     check(textsOf(text), (messages) => {
       expect(messages).toStrictEqual([]);
     }),
