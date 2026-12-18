@@ -67,4 +67,16 @@ export const zizmor = ({
 export const practices = (): Fu4Config =>
   presetOf("practices", practicesPlugin)(Rec.keys(practicesPlugin.rules));
 
-export const recommended = (): Fu4Config => ({ extends: [actionlint(), zizmor(), practices()] });
+/** @hime5 fu4.presets.recommended-options */
+export interface RecommendedOptions {
+  readonly actionlint?: ActionlintOptions;
+  readonly zizmor?: ZizmorOptions;
+}
+
+export const recommended = (options: RecommendedOptions = {}): Fu4Config => ({
+  extends: [
+    actionlint(options.actionlint),
+    zizmor({ online: false, ...options.zizmor }),
+    practices(),
+  ],
+});

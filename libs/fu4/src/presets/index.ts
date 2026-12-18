@@ -1,4 +1,5 @@
 export { recommended } from "./presets.ts";
+export type { ActionlintOptions, RecommendedOptions, ZizmorOptions } from "./presets.ts";
 export { generateData } from "./generate-data/index.ts";
 export { NOOP, actionOf, runOf, workflowRule } from "./check-workflows/index.ts";
 export type { Fail, Visitor, WorkflowRule } from "./check-workflows/index.ts";

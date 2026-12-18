@@ -1,5 +1,6 @@
 import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { resolvedViteConfigIn } from "@r_masseater/node-repo/vite-config";
 import { Effect, FileSystem, Option, Path, Predicate, Record as Rec, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
@@ -79,6 +80,28 @@ const failsOnBrokenConfig = Effect.gen(function* failsOnBrokenConfig() {
   expect(message).toMatch(/^could not load .*vite\.config\.ts$/u);
 }).pipe(Effect.scoped);
 
+/** @hime5 lint-host.test.cli.shares-process-cache */
+const sharesSharedViteConfigCache = Effect.gen(function* sharesSharedViteConfigCache() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "lint-host-cache-" });
+  yield* fileSystem.writeFileString(
+    path.join(root, "vite.config.ts"),
+    "export default { sample: { marker: {} } };\n",
+  );
+  const rawSource = {
+    ...source,
+    section: (config: unknown): unknown => config,
+  };
+  const fromReadSection = yield* readSection(rawSource, root);
+  const fromShared = yield* resolvedViteConfigIn(root).pipe(
+    Effect.orDie,
+    Effect.map(Option.getOrThrow),
+  );
+
+  expect(fromReadSection).toBe(fromShared);
+}).pipe(Effect.scoped);
+
 layer(nodeServicesLayer)("readSection", (it) => {
   it.effect("reads its section from vite.config.ts", () => readsTypeScript);
 
@@ -89,4 +112,9 @@ layer(nodeServicesLayer)("readSection", (it) => {
   it.effect("hands an empty config to the section without a file", () => passesEmptyConfig);
 
   it.effect("fails through failWith when the config cannot load", () => failsOnBrokenConfig);
+
+  it.effect(
+    "shares resolvedViteConfigIn cache with @r_masseater/node-repo",
+    () => sharesSharedViteConfigCache,
+  );
 });
