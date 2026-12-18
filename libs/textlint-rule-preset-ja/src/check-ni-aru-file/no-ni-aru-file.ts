@@ -91,7 +91,6 @@ type Unit =
   | { readonly kind: "morpheme"; readonly morpheme: Morpheme }
   | { readonly kind: "other" };
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.morpheme-word */
 type MorphemeWord = Extract<Word, { readonly kind: "morpheme" }>;
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.test */
@@ -124,11 +123,13 @@ const fileNodeOf =
       Predicate.isString(node.value) &&
       isFileName(node.value));
 
-const isFileNameSymbol = (char: string): boolean => FILE_NAME_SYMBOLS.has(char);
-
 const isNamePart = (morpheme: Morpheme): boolean =>
   morpheme.word_type === UNKNOWN &&
-  (!isSymbol(morpheme) || pipe(Str.split(morpheme.surface_form, ""), Arr.every(isFileNameSymbol)));
+  (!isSymbol(morpheme) ||
+    pipe(
+      Str.split(morpheme.surface_form, ""),
+      Arr.every((char) => FILE_NAME_SYMBOLS.has(char)),
+    ));
 
 const isNamePartAt =
   (at: number) =>

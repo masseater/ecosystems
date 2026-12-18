@@ -82,7 +82,6 @@ type Leaf =
   | { readonly kind: "node"; readonly node: Inline }
   | { readonly kind: "mark" };
 
-/** @hime5 textlint-rule-preset-ja.sentences.text-leaf */
 type TextLeaf = Extract<Leaf, { readonly kind: "text" }>;
 
 /** @hime5 textlint-rule-preset-ja.sentences.mark */
