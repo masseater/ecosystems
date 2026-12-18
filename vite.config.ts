@@ -41,6 +41,9 @@ const built = await repositoryConfig({
         entryPoints: [".github/shared-actions/*/*.ts"],
       },
     ],
+    typeAware: {
+      apiEntryPoints: ["vite.config.ts"],
+    },
   },
   run: {
     remoteCache: "https://task-cache.masseater.dev/projects",
