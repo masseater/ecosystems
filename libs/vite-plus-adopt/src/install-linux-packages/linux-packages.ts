@@ -25,11 +25,17 @@ const ROOT_USER = 0;
 /** @hime5 vite-plus-adopt.linux-packages.success */
 const SUCCESS = 0;
 
-/** @hime5 vite-plus-adopt.linux-packages.services */
-type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
+/**
+ * @hime5 vite-plus-adopt.linux-packages.services
+ * @internal
+ */
+export type Services = ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path;
 
-/** @hime5 vite-plus-adopt.linux-packages.install-error */
-type InstallError = VpToolsError | PlatformError.PlatformError;
+/**
+ * @hime5 vite-plus-adopt.linux-packages.install-error
+ * @internal
+ */
+export type InstallError = VpToolsError | PlatformError.PlatformError;
 
 /** @internal */
 export const packagesOf = (text: string): readonly string[] =>
