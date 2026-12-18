@@ -4,7 +4,7 @@ import { array, boolean, constant, integer, record, subarray, tuple } from "fast
 import type { Arbitrary } from "fast-check";
 import { expect, test } from "vite-plus/test";
 
-import { SLICED_TASK, closureOf, isSliced, minimalRoots, partition, slicedRun } from "./verify.ts";
+import { SLICED_TASK, partition, shardTasks, slicedRun } from "./verify.ts";
 import type { Durations, Plan, PlannedTask } from "./verify.ts";
 
 /** @hime5 ecosystems.test.verify.runs */
@@ -54,13 +54,6 @@ interface FieldCheck {
   readonly checkpoint: string;
   readonly law: string;
   readonly expected: unknown;
-}
-
-/** @hime5 ecosystems.test.verify.shard-audit */
-interface ShardAudit {
-  readonly covered: readonly string[];
-  readonly minimalSubsetValid: boolean;
-  readonly minimalAntichainValid: boolean;
 }
 
 const taskName = (index: number): string => {
@@ -195,61 +188,30 @@ const combineVerdicts = (verdicts: readonly Verdict[]): Verdict => {
   return pass;
 };
 
-const hasClosureOverlap = (
-  minimal: readonly string[],
-  root: string,
-  closure: ReadonlySet<string>,
-): boolean => minimal.some((other) => other !== root && closure.has(other));
-
-const auditShard = (plan: Plan, shardRoots: readonly string[]): ShardAudit => {
-  const shardSet = new Set(shardRoots);
-  const minimal = minimalRoots(plan, shardRoots);
-  const closures = minimal.map((root) => ({ root, closure: closureOf(plan, root) }));
-  return {
-    covered: closures.flatMap(({ closure }) => [...closure]),
-    minimalSubsetValid: minimal.every((root) => shardSet.has(root)),
-    minimalAntichainValid: closures.every(
-      ({ root, closure }) => !hasClosureOverlap(minimal, root, closure),
-    ),
-  };
-};
-
-const slicedClosure = (plan: Plan, sliced: boolean): ReadonlySet<string> => {
-  if (!sliced) {
-    return new Set();
-  }
-  return closureOf(plan, SLICED_TASK);
-};
-
-const auditAllShards = (
-  plan: Plan,
-  shards: readonly (readonly string[])[],
-  sliced: boolean,
-): ShardAudit => {
-  const coveredSet = new Set<string>(slicedClosure(plan, sliced));
-  let minimalSubsetValid = true;
-  let minimalAntichainValid = true;
-  for (const shardRoots of shards) {
-    const result = auditShard(plan, shardRoots);
-    for (const task of result.covered) {
-      coveredSet.add(task);
+const coveredByShards = (plan: Plan, shards: readonly (readonly string[])[]): readonly string[] => {
+  const covered = new Set<string>();
+  for (const [index, roots] of shards.entries()) {
+    for (const { id } of shardTasks({
+      plan,
+      verifyTask: VERIFY_TASK,
+      roots,
+      slice: { index, count: shards.length },
+    })) {
+      covered.add(id);
     }
-    minimalSubsetValid &&= result.minimalSubsetValid;
-    minimalAntichainValid &&= result.minimalAntichainValid;
   }
-  return { covered: [...coveredSet].toSorted(), minimalSubsetValid, minimalAntichainValid };
+  return [...covered].toSorted();
 };
 
 oracleProperty({
-  id: "verify.partition-and-minimal-roots-coverage",
+  id: "verify.partition-and-shard-tasks-coverage",
   owns: [
     ".github/shared-actions/verify/verify.ts#partition",
-    ".github/shared-actions/verify/verify.ts#minimalRoots",
-    ".github/shared-actions/verify/verify.ts#closureOf",
+    ".github/shared-actions/verify/verify.ts#shardTasks",
   ],
   law: {
     statement:
-      "For any acyclic task DAG, duration map, and shard count >= 1, partition assigns every executable root except the sliced test task to exactly one shard, every shard runs its slice of the test task, and running minimalRoots per shard together with the test task covers 100% of reachable tasks with zero omissions while keeping each shard's minimal roots an antichain.",
+      "For any acyclic task DAG, duration map, and shard count >= 1, partition assigns every executable root except the sliced test task to exactly one shard, every shard runs its slice of the test task, and the tasks each shard schedules, its roots, their dependencies and its slice of the test task, cover 100% of reachable tasks that run with zero omissions.",
     authority: AUTHORITY,
     limits: "Assumes an acyclic task dependency graph (DAG) with finite non-negative durations.",
   },
@@ -261,14 +223,14 @@ oracleProperty({
   model: (plan) => {
     const executable = specExecutableRoots(plan.plan, VERIFY_TASK);
     const roots = executable.filter((root) => root !== SLICED_TASK);
-    const covered = [...reachableFrom(plan.plan, executable)].toSorted();
+    const covered = [...reachableFrom(plan.plan, executable)]
+      .filter((id) => plan.plan[id] === undefined || plan.plan[id].runs)
+      .toSorted();
     return {
       shardCount: plan.count,
       totalAssignedCount: roots.length,
       assignedRootsSorted: roots,
-      coveredByMinimalRoots: covered,
-      minimalSubsetValid: true,
-      minimalAntichainValid: true,
+      covered,
     };
   },
   driver: (plan, observe) => {
@@ -279,14 +241,10 @@ oracleProperty({
       verifyTask: VERIFY_TASK,
     });
     const flatRoots = shards.flat();
-    const sliced = isSliced(plan.plan, VERIFY_TASK);
-    const audit = auditAllShards(plan.plan, shards, sliced);
     observe("shardCount", shards.length);
     observe("totalAssignedCount", flatRoots.length);
     observe("assignedRootsSorted", [...new Set(flatRoots)].toSorted());
-    observe("coveredByMinimalRoots", audit.covered);
-    observe("minimalSubsetValid", audit.minimalSubsetValid);
-    observe("minimalAntichainValid", audit.minimalAntichainValid);
+    observe("covered", coveredByShards(plan.plan, shards));
   },
   check: (_plan, observations, expected) =>
     combineVerdicts([
@@ -310,21 +268,9 @@ oracleProperty({
       }),
       checkField({
         observations,
-        checkpoint: "coveredByMinimalRoots",
-        law: "minimalRoots per shard covers 100% of reachable tasks",
-        expected: expected.coveredByMinimalRoots,
-      }),
-      checkField({
-        observations,
-        checkpoint: "minimalSubsetValid",
-        law: "minimalRoots only returns roots from the shard",
-        expected: expected.minimalSubsetValid,
-      }),
-      checkField({
-        observations,
-        checkpoint: "minimalAntichainValid",
-        law: "minimalRoots forms an antichain within each shard",
-        expected: expected.minimalAntichainValid,
+        checkpoint: "covered",
+        law: "the shards schedule 100% of reachable tasks that run",
+        expected: expected.covered,
       }),
     ]),
 });
