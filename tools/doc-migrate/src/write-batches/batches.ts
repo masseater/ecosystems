@@ -1,4 +1,4 @@
-import { CONCEPT_TAG } from "@r_masseater/hime5";
+import { CONCEPT_TAG } from "@r_masseater/hime5/tool-name";
 import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
 import type { API } from "@r_masseater/repo-kit/compiler";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";

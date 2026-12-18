@@ -3,7 +3,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 import { ANY, BOOL, NUMBER, STRING, describe, strict } from "#/presets/expression/index.ts";
 import type { ExprType, ObjectType } from "#/presets/expression/index.ts";
 import { quote } from "#/presets/text/index.ts";
-import { isExpressionAssigned } from "#/presets/workflow/index.ts";
+import { CALL_INPUT_TYPE, isExpressionAssigned } from "#/presets/workflow/index.ts";
 import type {
   CallEventInput,
   DispatchInputType,
@@ -58,7 +58,7 @@ export const withEventVars =
   });
 
 const callType = (input: CallEventInput): ExprType => {
-  if (input.kind === "invalid") {
+  if (input.kind === CALL_INPUT_TYPE.invalid) {
     return ANY;
   }
   return CALL_TYPES[input.kind];

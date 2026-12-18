@@ -2,7 +2,7 @@ import { Array as Arr, Option, Record as Rec } from "effect";
 
 import type { Position, YamlNode } from "#/config/index.ts";
 import { quote } from "#/presets/text/index.ts";
-import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/types.ts";
+import { CALL_INPUT_TYPE, DISPATCH_INPUT_TYPE } from "#/presets/workflow/types.ts";
 import type {
   CallEventInput,
   CallEventOutput,
@@ -79,7 +79,10 @@ const callInput =
     const fallback = lift(set("default", entryText(sink)(true)));
     const state = foldEntries<InputState>({
       entries: mappingOf(sink, "input of workflow_call event")(entry),
-      initial: { input: { id: entry.id, name: entry.key, kind: "invalid" }, typed: false },
+      initial: {
+        input: { id: entry.id, name: entry.key, kind: CALL_INPUT_TYPE.invalid },
+        typed: false,
+      },
       handlers: [
         ["description", description],
         ["required", isRequired],

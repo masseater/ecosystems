@@ -2,6 +2,7 @@ import { Array as Arr, Option, Record as Rec, pipe } from "effect";
 
 import { YAML_KIND } from "#/config/index.ts";
 import type { YamlNode } from "#/config/index.ts";
+import { CALL_INPUT_KIND } from "#/presets/workflow/reusable-model.ts";
 import type { CallInput, CallInputKind, CallSecret } from "#/presets/workflow/reusable-model.ts";
 import { DISPATCH_INPUT_TYPE } from "#/presets/workflow/types.ts";
 import {
@@ -50,7 +51,7 @@ const inputOf =
   (sink: Sink) =>
   (name: string, node: YamlNode): Option.Option<CallInput> => {
     if (isNull(node)) {
-      return Option.some({ name, required: false, kind: "any" });
+      return Option.some({ name, required: false, kind: CALL_INPUT_KIND.any });
     }
     if (node.kind !== YAML_KIND.mapping) {
       typeError(sink)(node, "actionlint.metadata");
@@ -66,7 +67,10 @@ const inputOf =
       Option.map((found) => ({
         name,
         required: found.required && !found.defaulted,
-        kind: Option.getOrElse(Rec.get(KINDS, found.type), (): CallInputKind => "any"),
+        kind: Option.getOrElse(
+          Rec.get(KINDS, found.type),
+          (): CallInputKind => CALL_INPUT_KIND.any,
+        ),
       })),
     );
   };
