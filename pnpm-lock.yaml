@@ -1680,6 +1680,9 @@ importers:
       '@types/npmcli__package-json':
         specifier: 'catalog:'
         version: 4.0.4
+      '@vscode/tree-sitter-wasm':
+        specifier: 'catalog:'
+        version: 0.3.1
       effect:
         specifier: catalog:stack
         version: 4.2.1

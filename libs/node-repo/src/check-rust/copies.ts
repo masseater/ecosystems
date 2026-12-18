@@ -1,4 +1,7 @@
-import { Array as Arr, Option, String, pipe } from "effect";
+import { Array as Arr, Effect, pipe } from "effect";
+
+import { rustDeclarations } from "#/check-rust/rust-declarations.ts";
+import type { RustFileFailed } from "#/check-rust/rust-file-failed.ts";
 
 /** @hime5 node-repo.copies.rust-file */
 export interface RustFile {
@@ -13,52 +16,16 @@ export interface Copy {
   readonly name: string;
 }
 
-/** @hime5 node-repo.copies.declared */
-interface Declared {
-  readonly name: string;
-  readonly index: number;
-}
-
-/** @hime5 node-repo.copies.declaration */
-const DECLARATION =
-  /^[ \t]*(?:pub(?:\([^)]*\))?[ \t]+)?(?:struct|enum|type|const(?![ \t]+(?:fn|unsafe|async|extern)\b)|static)[ \t]+(?<name>[A-Za-z_]\w*)/gmu;
-
-/** @hime5 node-repo.copies.start */
-const START = 0;
-
-const declaredIn = (source: string): readonly Declared[] =>
-  pipe(
-    Arr.fromIterable(String.matchAll(DECLARATION)(source)),
-    Arr.flatMap((found) =>
-      pipe(
-        Option.fromNullishOr(found.groups),
-        Option.flatMap(({ name }) => Option.fromNullishOr(name)),
-        Option.map((name) => ({ name, index: found.index ?? START })),
-        Option.toArray,
-      ),
-    ),
-  );
-
-const lineAt =
-  (source: string) =>
-  (index: number): number =>
-    pipe(source, String.slice(START, index), String.split("\n"), Arr.length);
-
 const copiesIn =
   (generated: readonly string[]) =>
-  ({ path, source }: RustFile): readonly Copy[] =>
+  ({ path, source }: RustFile): Effect.Effect<readonly Copy[], RustFileFailed> =>
     pipe(
-      declaredIn(source),
-      Arr.filter(({ name }) => pipe(generated, Arr.contains(name))),
-      Arr.map(({ name, index }) => ({ path, line: lineAt(source)(index), name })),
+      rustDeclarations(source),
+      Effect.map(Arr.filter(({ name }) => pipe(generated, Arr.contains(name)))),
+      Effect.map(Arr.map(({ name, line }) => ({ path, line, name }))),
     );
 
 export const copiesOf =
-  (generated: string) =>
-  (files: readonly RustFile[]): readonly Copy[] => {
-    const names = pipe(
-      declaredIn(generated),
-      Arr.map(({ name }) => name),
-    );
-    return pipe(files, Arr.flatMap(copiesIn(names)));
-  };
+  (generated: readonly string[]) =>
+  (files: readonly RustFile[]): Effect.Effect<readonly Copy[], RustFileFailed> =>
+    pipe(Effect.forEach(files, copiesIn(generated), { concurrency: 1 }), Effect.map(Arr.flatten));
