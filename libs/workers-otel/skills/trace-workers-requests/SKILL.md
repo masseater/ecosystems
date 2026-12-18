@@ -8,7 +8,7 @@ description: Use when a Cloudflare Worker written with Effect, Elysia or TanStac
 Cloudflare already records a span for each request and each binding call (KV, D1, R2, fetch). This skill adds the app's own spans and logs to that same trace. Three pieces do it, and a request is traced only when all that apply are in place:
 
 1. The Alchemy stack turns traces and logs on for every Worker.
-2. Every Effect program that handles a request runs through `run` (or a runner) from `@r_masseater/workers-otel/workers-tracing/effect`.
+2. An Effect Worker of Alchemy provides `Cloudflare.Telemetry()`, and every Effect program that a framework or a plain `fetch` handler runs goes through `run` (or a runner) from `@r_masseater/workers-otel/workers-tracing/effect`.
 3. Elysia comes from `@r_masseater/workers-otel/workers-tracing/elysia`, and a TanStack Start app registers `requestSpan` and `serverFnSpan`.
 
 Install the package with `effect`, plus the optional peers of the parts you use (`alchemy` and `@alchemy.run/cloudflare`, `elysia`, `@tanstack/react-start`).
@@ -47,7 +47,32 @@ Options of `withWorkersTracing(options)`:
 | `destinations`    | Names of OTLP export destinations added to the Worker's own.                                                                |
 | `demotedRate`     | `(scriptName) => Effect<Option<number>>`; lowers both rates of an already deployed Worker to that value unless it is lower. |
 
-### Run every Effect program through `run`
+### Provide `Cloudflare.Telemetry()` in an Effect Worker
+
+A Worker whose handlers are Effects (the third argument of `Cloudflare.Worker`, or `.make()`) needs no runner: Alchemy runs each fetch, RPC call, cron run and Durable Object call, and `Cloudflare.Telemetry()` gives every one of them the Cloudflare tracer. Write the Worker in a `*.worker.ts` file, where msch lets it be the default export and provide its layers, and add `Cloudflare.Telemetry()` to the Worker's single `Effect.provide`:
+
+```ts
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import { Effect } from "effect";
+import { HttpServerResponse } from "effect/http";
+
+export default class Website extends Cloudflare.Worker<Website>()(
+  "Website",
+  { main: import.meta.url },
+  Effect.gen(function* website() {
+    return {
+      fetch: Effect.logInfo("greeting").pipe(
+        Effect.as(HttpServerResponse.text("hello")),
+        Effect.withSpan("greeting.make"),
+      ),
+    };
+  }).pipe(Effect.provide(Cloudflare.Telemetry())),
+) {}
+```
+
+Keep `withWorkersTracing` on the stack's providers as well: it still sets sampling, persistence, Issues and the compatibility date of every Worker, and `Cloudflare.Telemetry()` refuses a compatibility date older than `MIN_CLOUDFLARE_TRACING_DATE`.
+
+### Run every other Effect program through `run`
 
 ```ts
 import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
@@ -65,11 +90,13 @@ export default {
 };
 ```
 
-Inside Workers, `run` installs a tracer that mirrors every sampled Effect span into a Workers span (same trace and span ids, nested under the request's `fetch` span, with binding spans such as `kv_put` nested under the Effect span that called them) and a structured console logger whose lines belong to the current span. A failed Effect marks its span as an error with `error.type` and `exception.message`, logs `request failed` at Error with the cause, and rejects the promise.
+Each `run` provides the Cloudflare tracer of Alchemy (`CloudflareTracer` of `@alchemy.run/cloudflare`), built afresh for that run, and a structured console logger. Every sampled Effect span becomes a Workers span nested under the request's `fetch` span, binding spans such as `kv_put` nest under the Effect span that called them, and log lines belong to the current span. A failed Effect marks its span as an error with `effect.exit: "failure"`, logs `request failed` at Error with the cause, and rejects the promise.
+
+The trace and span ids that Effect reports (`Effect.currentSpan`) are Effect's own, not those of the Workers spans. Wide events and `runWorkersAi` read the Workers trace id instead, so they match `$metadata.traceId` in Workers Observability.
 
 A thrown TanStack Router `redirect(...)` or `notFound()`, or a thrown `Response` below 500, is an answer, not a failure: the span gets `http.response.status_code` and stays unset, and nothing is logged.
 
-`run` only resolves to the Workers implementation under the `workerd` export condition, which Cloudflare's tooling (Alchemy, Wrangler, the Cloudflare Vite plugin) uses. Under `node` and `browser` the same import is a plain runner with no tracing, so unit tests in Node need neither `cloudflare:workers` nor any stub.
+`run` resolves to the traced implementation only under the `workerd` export condition, which Cloudflare's tooling (Alchemy, Wrangler, the Cloudflare Vite plugin) uses. Under `node` and `browser` the same import is a plain runner with no tracing, so unit tests in Node need neither `cloudflare:workers` nor any stub.
 
 ## Core Patterns
 
@@ -159,9 +186,15 @@ export const Route = createFileRoute("/api/$")({
 .get("/notes/:id", ({ params }) => Effect.runPromise(loadNote(params.id)))
 ```
 
-Effect's default tracer keeps spans in memory, so `notes.load` and the logs of the program never reach Workers traces, although the Elysia route span is there. Use `run` or a runner from `@r_masseater/workers-otel/workers-tracing/effect` for every program a request runs, including those inside server functions and loaders. The same holds for a `ManagedRuntime` of your own: run it through `runner(layer)` instead.
+Effect's default tracer keeps spans in memory, so `notes.load` and the logs of the program never reach Workers traces, although the Elysia route span is there. Use `run` or a runner from `@r_masseater/workers-otel/workers-tracing/effect` for every program a request runs, including those inside server functions and loaders. The same holds for a `ManagedRuntime` of your own: run it through `runner(layer)` instead. A Worker that is nothing but `fetch`, `scheduled`, RPC methods or Durable Objects is simpler as an Effect Worker with `Cloudflare.Telemetry()`, where nothing is run by hand.
 
 Source: [src/workers-tracing-effect-tracing.ts](../../src/workers-tracing-effect-tracing.ts), [src/run.ts](../../src/run.ts).
+
+### HIGH: an Effect Worker without `Cloudflare.Telemetry()`
+
+Alchemy runs the handlers with Effect's default tracer, so the Worker records only the platform's spans. Provide `Cloudflare.Telemetry()` in the Worker's `Effect.provide`, next to its binding layers.
+
+Source: `Telemetry` in `@alchemy.run/cloudflare`.
 
 ### HIGH: importing `Elysia` from `elysia`
 

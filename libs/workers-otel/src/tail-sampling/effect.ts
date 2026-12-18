@@ -12,6 +12,8 @@ import {
 } from "effect";
 import { HttpBody, HttpServerResponse } from "effect/http";
 
+import { nativeTraceId } from "#/native-trace/index.ts";
+
 import { createTailSampleBuffer } from "./buffer.ts";
 import { formatWideEvent, shouldFlushTailSample } from "./decision.ts";
 import type {
@@ -222,20 +224,25 @@ const flushAtStreamEnd =
     });
   };
 
+const traceIdAtStart = (explicit: string | undefined): Effect.Effect<Option.Option<string>> =>
+  Effect.all([nativeTraceId, Effect.option(Effect.currentSpan)], { concurrency: 1 }).pipe(
+    Effect.map(([native, current]) => initialTraceIdOf(explicit, native, current)),
+  );
+
 export const withTailSampling =
   (options: TailSamplingOptions) =>
   <Success, Failure, Requirements>(
     effect: Effect.Effect<Success, Failure, Requirements>,
   ): Effect.Effect<Success, Failure, Requirements> =>
     Effect.gen(function* runSampled() {
-      const parentSpan = yield* Effect.option(Effect.currentSpan);
+      const initialTraceId = yield* traceIdAtStart(options.traceId);
       const parentTracer = yield* Effect.tracer;
       const now = options.now ?? Date.now;
       const buffer = createTailSampleBuffer();
       const startedAt = now();
       const tracker = createOutcomeTracker(
         buffer,
-        { status: options.statusCode, traceId: initialTraceIdOf(options.traceId, parentSpan) },
+        { status: options.statusCode, traceId: initialTraceId },
         now,
       );
       const tracer = tailSamplingTracer(parentTracer, buffer, tracker.recordSpanTraceId);

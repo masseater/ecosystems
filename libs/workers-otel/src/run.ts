@@ -1,4 +1,5 @@
 import { Effect, Layer, ManagedRuntime, Option, pipe } from "effect";
+import type { Context } from "effect";
 
 import { failures } from "./failure.ts";
 
@@ -12,9 +13,9 @@ export type Runner = <Services, LayerError>(
 ) => Run<Services>;
 
 export const runnerWith =
-  (tracing: Layer.Layer<never>): Runner =>
+  (perEvent: Layer.Layer<never>): Runner =>
   (services) => {
-    const runtime = ManagedRuntime.make(Layer.mergeAll(services, tracing));
+    const runtime = ManagedRuntime.make(services);
     return (effect) =>
       runtime.runPromise(
         effect.pipe(
@@ -27,6 +28,13 @@ export const runnerWith =
               }),
             ),
           ),
+          (observed) =>
+            Layer.build(perEvent).pipe(
+              Effect.flatMap((context: Context.Context<never>) =>
+                observed.pipe(Effect.provideContext(context)),
+              ),
+              Effect.scoped,
+            ),
         ),
       );
   };

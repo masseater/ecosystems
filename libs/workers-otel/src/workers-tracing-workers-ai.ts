@@ -1,5 +1,7 @@
 import { Array, Effect, Option, Predicate, Schedule, Schema, pipe } from "effect";
 
+import { nativeTraceId } from "#/native-trace/index.ts";
+
 /** @hime5 workers-otel.workers-tracing-workers-ai.provider */
 const PROVIDER = "cloudflare.workers_ai";
 
@@ -167,9 +169,8 @@ const requestAttributes = ({
 });
 
 /** @hime5 workers-otel.workers-tracing-workers-ai.trace-id-of */
-const traceIdOf: Effect.Effect<GatewayMetadata> = Effect.currentSpan.pipe(
-  Effect.map(({ traceId }) => ({ trace_id: traceId })),
-  Effect.orElseSucceed(() => ({})),
+const traceIdOf: Effect.Effect<GatewayMetadata> = nativeTraceId.pipe(
+  Effect.map(Option.match({ onNone: () => ({}), onSome: (traceId) => ({ trace_id: traceId }) })),
 );
 
 const gatewayOptions = (

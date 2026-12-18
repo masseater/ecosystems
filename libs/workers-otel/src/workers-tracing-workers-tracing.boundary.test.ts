@@ -14,7 +14,7 @@ const WORKER_ENTRY = `${import.meta.dirname}/workers-tracing-worker-entry.ts`;
 
 /** @hime5 workers-otel.test.workers-tracing.worker-source */
 const WORKER_SOURCE = `import type { KVNamespace } from "@cloudflare/workers-types/index.ts";
-import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
+import { run, withTailSampling } from "@r_masseater/workers-otel/workers-tracing/effect";
 import { Elysia, routeHandlers } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import type { Handle, RouteHandler } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import {
@@ -143,15 +143,15 @@ const viaBroken: Route = (_env, request) =>
     run(Effect.die(new TypeError("kaput")).pipe(Effect.withSpan("entry.break"))),
   );
 
-const readIds: Route = () =>
-  Effect.currentSpan.pipe(
-    Effect.map((span) => new Response(\`\${span.traceId} \${span.spanId}\`)),
-    Effect.orDie,
-    Effect.withSpan("ids.read"),
+const sampled: Route = () =>
+  Effect.logInfo("sampled request").pipe(
+    Effect.withSpan("sample.read"),
+    Effect.as(new Response("sampled")),
+    withTailSampling({ service: "app", verifyMarker: true }),
   );
 
 const ROUTES: readonly (readonly [string, Route])[] = [
-  ["/ids", readIds],
+  ["/sampled", sampled],
   ["/api/", viaStartRoute],
   ["/items/", (env, request): Effect.Effect<Response> => Effect.promise(() => items(env, request))],
   ["/start", viaStart],
@@ -363,14 +363,24 @@ test("Effect spans nest under their own request and wrap the platform's spans", 
     }
   }).pipe(Effect.scoped, Effect.runPromise));
 
-test("an Effect span carries the ids of the Workers span it mirrors", () =>
-  Effect.gen(function* mirroredIds() {
+test("a wide event carries the trace id of the Workers trace it belongs to", () =>
+  Effect.gen(function* wideEventTrace() {
     const miniflare = yield* withMiniflare;
-    const ids = yield* get(miniflare, "/ids");
-    const [traceId, spanId] = pipe(ids, String.split(" "));
-    const read = yield* oneSpan((span) => span.name === "ids.read");
+    yield* get(miniflare, "/sampled");
+    const read = yield* oneSpan((span) => span.name === "sample.read");
+    const wide = yield* waitForLogs({
+      where: (record) =>
+        Predicate.isString(record.body) && pipe(record.body, String.includes("wide_event")),
+    });
+    const carriesTrace = pipe(
+      wide,
+      Array.some(
+        ({ body }) =>
+          Predicate.isString(body) && pipe(body, String.includes(`"traceId":"${read.traceId}"`)),
+      ),
+    );
 
-    expect(read).toMatchObject({ traceId, spanId });
+    expect(carriesTrace).toBe(true);
   }).pipe(Effect.scoped, Effect.runPromise));
 
 test("a failed Effect marks its span as an error", () =>
@@ -382,7 +392,7 @@ test("a failed Effect marks its span as an error", () =>
     expect(spans).toMatchObject([
       {
         status: { code: "STATUS_CODE_ERROR" },
-        attributes: { "exception.message": "boom", "error.type": "GreetingFailed" },
+        attributes: { "effect.exit": "failure" },
       },
     ]);
   }).pipe(Effect.scoped, Effect.runPromise));
@@ -510,7 +520,7 @@ test("a thrown error is still a failure and is logged", () =>
 
     expect(failed).toMatchObject({
       status: { code: "STATUS_CODE_ERROR" },
-      attributes: { "exception.message": "kaput", "error.type": "TypeError" },
+      attributes: { "effect.exit": "failure" },
     });
   }).pipe(Effect.scoped, Effect.runPromise));
 
