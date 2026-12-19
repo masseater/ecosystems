@@ -55,7 +55,7 @@
     "@pnpm/workspace.root-finder": "catalog:",
     "@pnpm/workspace.workspace-manifest-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-writer": "catalog:",
-    "@r_masseater/node-repo": "workspace:^"
+    "@r_masseater/node-repo": "workspace:*"
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "catalog:",
