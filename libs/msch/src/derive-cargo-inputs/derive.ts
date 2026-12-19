@@ -10,6 +10,7 @@ import { ChildProcess } from "effect/process";
 import { collectPlacedIgnoredDirectories } from "#/ignored-directories.ts";
 import { startedOnce } from "#/started-once.ts";
 
+import { unwrittenIncludes } from "./cargo-config.ts";
 import { cargoInputsOf } from "./cargo-inputs.ts";
 import type { CargoInput, DerivedInputs } from "./cargo-inputs.ts";
 import {
@@ -138,12 +139,20 @@ const warn = (root: string, reason: string): Effect.Effect<void> =>
     `msch: the cargo workspace in ${root} could not be read, so its cargo tasks track every file they read: ${reason}`,
   );
 
+const metadataFailed = (
+  root: string,
+  output: string,
+): Effect.Effect<Option.Option<CargoWorkspace>, string, RepositoryFiles> =>
+  Effect.flatMap(unwrittenIncludes(root), (unwritten) =>
+    Arr.isReadonlyArrayNonEmpty(unwritten) ? Effect.succeedNone : Effect.fail(output),
+  );
+
 const loaded = (
   root: string,
 ): Effect.Effect<Option.Option<CargoWorkspace>, never, Layer.Success<typeof nodeLayer>> =>
   workspaceIn(root).pipe(
     Effect.asSome,
-    Effect.catchTag("MetadataFailed", ({ output }) => Effect.fail(output)),
+    Effect.catchTag("MetadataFailed", ({ output }) => metadataFailed(root, output)),
     Effect.tapError((cause) => warn(root, String(cause))),
     Effect.orElseSucceed(() => Option.none<CargoWorkspace>()),
   );
