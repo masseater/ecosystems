@@ -1,4 +1,5 @@
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
+use reqwest::Url;
 use reqwest::header::{AUTHORIZATION, COOKIE, HeaderMap, HeaderName, HeaderValue};
 use serde::{Deserialize, Serialize};
 
@@ -190,7 +191,7 @@ pub fn apply(
     }
     let mut headers = HeaderMap::new();
     let mut cookies: Vec<String> = Vec::new();
-    let mut url = url.to_owned();
+    let mut url = Url::parse(url).map_err(|_| Fail::bare(format!("{cli}: invalid URL {url}.")))?;
     for auth in auths {
         let Some(value) = env(auth.env()) else {
             continue;
@@ -215,9 +216,12 @@ pub fn apply(
             }
             Auth::Cookie { name, .. } => cookies.push(format!("{name}={value}")),
             Auth::Query { name, .. } => {
-                let separator = if url.contains('?') { '&' } else { '?' };
-                let encoded = utf8_percent_encode(name, QUERY_NAME);
-                url = format!("{url}{separator}{encoded}={value}");
+                let pair = format!("{}={value}", utf8_percent_encode(name, QUERY_NAME));
+                let query = match url.query() {
+                    Some(query) if !query.is_empty() => format!("{query}&{pair}"),
+                    _ => pair,
+                };
+                url.set_query(Some(&query));
             }
         }
     }
@@ -232,7 +236,10 @@ pub fn apply(
         value.set_sensitive(true);
         headers.insert(COOKIE, value);
     }
-    Ok(Applied { headers, url })
+    Ok(Applied {
+        headers,
+        url: url.into(),
+    })
 }
 
 fn header_value(raw: &str, auth: &Auth, cli: &str) -> Result<HeaderValue, Fail> {
@@ -293,5 +300,25 @@ mod tests {
             },
         ];
         assert!(check_set(&auths).is_err());
+    }
+
+    #[test]
+    fn puts_a_query_credential_before_the_fragment() {
+        let auths = [Auth::Query {
+            name: "api key".to_owned(),
+            env: "KEY".to_owned(),
+        }];
+        let applied = apply(
+            &auths,
+            "https://h.example/mcp?x=1#part",
+            "h.example",
+            "cli",
+            &|_| Some("q%2F+v".to_owned()),
+        )
+        .unwrap();
+        assert_eq!(
+            applied.url,
+            "https://h.example/mcp?x=1&api%20key=q%2F+v#part"
+        );
     }
 }

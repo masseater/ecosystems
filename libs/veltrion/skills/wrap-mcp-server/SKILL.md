@@ -38,7 +38,7 @@ Each flag takes the **name** of an environment variable, matching `^[A-Z_][A-Z0-
 
 - `--auth-header`, `--auth-cookie` and `--auth-query` repeat. Several cookies go out as one `Cookie` header joined with a semicolon and a space.
 - `Authorization` and `Cookie` cannot be set with `--auth-header`; use `--auth-bearer`, `--auth-basic` or `--auth-cookie`.
-- Give at most one of `--auth-bearer` and `--auth-basic`. A header name (case-insensitive), cookie name or query name given twice is refused.
+- Give at most one of `--auth-bearer` and `--auth-basic`. A header name (case-insensitive), cookie name or query name given twice is refused, and so is a query name that `--url` already carries.
 - Values are sent exactly as the variable holds them. veltrion does not base64-encode a basic credential and does not percent-encode a query value; it encodes only the query parameter's name.
 
 Because only names are stored, a sandbox that puts a placeholder in the variable and swaps it for the real secret in outgoing requests keeps working.
