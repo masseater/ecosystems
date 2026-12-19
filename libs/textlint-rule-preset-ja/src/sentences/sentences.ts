@@ -1,5 +1,5 @@
 import type { TxtHeaderNode, TxtParagraphNode, TxtParentNode } from "@textlint/ast-node-types";
-import { Array as Arr, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Order, Predicate, String as Str, pipe } from "effect";
 import type { NonEmptyReadonlyArray } from "effect/Array";
 import { SentenceSplitterSyntax, split, splitAST } from "sentence-splitter";
 import type {
@@ -205,6 +205,7 @@ const sentenceOf =
     const marks = pipe(
       sentence.contexts,
       Arr.flatMap((pair) => [...pair.range]),
+      Arr.sortBy(Order.Number),
     );
     const leaves = pipe(
       sentence.children,
