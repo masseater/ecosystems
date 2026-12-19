@@ -1,4 +1,4 @@
-export { containsExpression, isExpressionAssigned } from "./expression-text.ts";
+export { containsExpression, isExpressionAssigned, replaceExpressions } from "./expression-text.ts";
 export { workflowOf } from "./parsed.ts";
 export { findReusable, skipReusable } from "./local-workflows.ts";
 export type {
