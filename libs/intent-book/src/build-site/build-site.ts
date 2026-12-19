@@ -21,7 +21,7 @@ const landingFiles = (input: {
     onFalse: () => [],
   });
 
-export const buildSite = Effect.fn("buildSite")(function* buildSite(input: {
+export const buildSite = Effect.fn(function* buildSite(input: {
   readonly books: readonly Book[];
   readonly base: string;
   readonly landing: boolean;

@@ -24,7 +24,7 @@ const declarationOf = (path: string, content: string): Effect.Effect<Option.Opti
     }),
   );
 
-const pairOf = Effect.fn("pairOf")(function* pairOf(path: string) {
+const pairOf = Effect.fn(function* pairOf(path: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const content = yield* fileSystem.readFileString(path);
   const written = yield* fileSystem.readFileString(declarationPathOf(EXTENSION)(path));

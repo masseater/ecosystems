@@ -233,7 +233,7 @@ const raiseFor =
     manifest: { path: pack.file, text: withVersion(pack.text, to) },
   });
 
-const releasedOf = Effect.fn("publish.releasedOf")(function* releasedOf(pack: Package) {
+const releasedOf = Effect.fn(function* releasedOf(pack: Package) {
   const since = yield* tagCommit(tagOf(pack));
   if (Option.isNone(since)) {
     yield* Effect.logInfo(`${pack.name} ${pack.version} is not out yet, so it is released first`);
@@ -244,7 +244,7 @@ const releasedOf = Effect.fn("publish.releasedOf")(function* releasedOf(pack: Pa
   );
 });
 
-const raiseOf = Effect.fn("publish.raiseOf")(function* raiseOf(
+const raiseOf = Effect.fn(function* raiseOf(
   hidden: HiddenPackages,
   head: string,
   { pack, since }: Released,
@@ -261,7 +261,7 @@ const raiseOf = Effect.fn("publish.raiseOf")(function* raiseOf(
 });
 
 /** @internal */
-export const raisesAt = Effect.fn("publish.raisesAt")(function* raisesAt(head: string) {
+export const raisesAt = Effect.fn(function* raisesAt(head: string) {
   const listed = yield* manifestTexts(ROOT);
   const manifests = pipe(
     listed,

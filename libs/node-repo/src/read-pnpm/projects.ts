@@ -6,12 +6,13 @@ import { PnpmUnreadable } from "./unreadable.ts";
 
 export type { Project } from "@pnpm/workspace.projects-reader";
 
-export const findWorkspaceProjects = Effect.fn("findWorkspaceProjects")(
-  function* findWorkspaceProjects(root: string, patterns: readonly string[]) {
-    const projects: readonly Project[] = yield* Effect.tryPromise({
-      try: () => findWorkspaceProjectsNoCheck(root, { patterns: [...patterns] }),
-      catch: (cause) => PnpmUnreadable.make({ root, reason: String(cause) }),
-    });
-    return projects;
-  },
-);
+export const findWorkspaceProjects = Effect.fn(function* findWorkspaceProjects(
+  root: string,
+  patterns: readonly string[],
+) {
+  const projects: readonly Project[] = yield* Effect.tryPromise({
+    try: () => findWorkspaceProjectsNoCheck(root, { patterns: [...patterns] }),
+    catch: (cause) => PnpmUnreadable.make({ root, reason: String(cause) }),
+  });
+  return projects;
+});

@@ -129,7 +129,7 @@ const renamed = (name: string): UnsupportedSchema =>
     reason: "another schema has the same name, or a recursive schema has no identifier",
   });
 
-export const effect2rs = Effect.fn("effect2rs")(function* effect2rs(input: Effect2rsInput) {
+export const effect2rs = Effect.fn(function* effect2rs(input: Effect2rsInput) {
   const constants = yield* pipe(
     Record.toEntries(input.definitions),
     Array.filter(([, value]) => !Schema.isSchema(value)),
@@ -170,7 +170,7 @@ export interface RustCheck extends Effect2rsInput {
   readonly siblings: readonly RustFile[];
 }
 
-export const checkRust = Effect.fn("effect2rs.checkRust")(function* checkRust(check: RustCheck) {
+export const checkRust = Effect.fn(function* checkRust(check: RustCheck) {
   const source = yield* effect2rs(check);
   yield* pipe(
     check.current,
@@ -197,13 +197,13 @@ export interface RustOutput extends Effect2rsInput {
 /** @hime5 node-repo.effect2rs.rust-file */
 const RUST_FILE = ".rs";
 
-const readRust = Effect.fn("effect2rs.readRust")(function* readRust(file: string) {
+const readRust = Effect.fn(function* readRust(file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const source = yield* fileSystem.readFileString(file);
   return { path: file, source };
 });
 
-const siblingsOf = Effect.fn("effect2rs.siblingsOf")(function* siblingsOf(output: string) {
+const siblingsOf = Effect.fn(function* siblingsOf(output: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = path.dirname(output);
@@ -218,7 +218,7 @@ const siblingsOf = Effect.fn("effect2rs.siblingsOf")(function* siblingsOf(output
   return yield* Effect.forEach(files, readRust, { concurrency: 1 });
 });
 
-const writeRust = Effect.fn("effect2rs.writeRust")(function* writeRust(target: RustOutput) {
+const writeRust = Effect.fn(function* writeRust(target: RustOutput) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const source = yield* effect2rs(target);
@@ -226,16 +226,14 @@ const writeRust = Effect.fn("effect2rs.writeRust")(function* writeRust(target: R
   yield* fileSystem.writeFileString(target.output, source);
 });
 
-const checkRustOutput = Effect.fn("effect2rs.checkRustOutput")(function* checkRustOutput(
-  target: RustOutput,
-) {
+const checkRustOutput = Effect.fn(function* checkRustOutput(target: RustOutput) {
   const fileSystem = yield* FileSystem.FileSystem;
   const current = yield* Effect.option(fileSystem.readFileString(target.output));
   const siblings = yield* siblingsOf(target.output);
   yield* checkRust({ ...target, path: target.output, current, siblings });
 });
 
-const syncOutputs = Effect.fn("effect2rs.syncOutputs")(function* syncOutputs(
+const syncOutputs = Effect.fn(function* syncOutputs(
   outputs: readonly RustOutput[],
   options: Readonly<{ check: boolean }>,
 ) {

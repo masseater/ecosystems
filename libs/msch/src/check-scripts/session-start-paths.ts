@@ -48,38 +48,36 @@ const mentionsIn = (source: string): readonly Mention[] =>
   );
 
 /** @internal */
-export const checkSessionStartPaths = Effect.fn("checkSessionStartPaths")(
-  function* checkSessionStartPaths(root: string) {
-    const files = yield* RepositoryFiles;
-    const scripts = yield* sessionStartScripts(root);
-    const found = yield* Effect.forEach(
-      scripts,
-      Effect.fnUntraced(function* missingIn(name: string) {
-        const file = files.join(root, name);
-        const source = yield* files.readFile(file);
-        const mentions = pipe(
-          source,
-          Option.map(mentionsIn),
-          Option.getOrElse((): readonly Mention[] => []),
-        );
-        const missing = yield* Effect.filter(
-          mentions,
-          ({ path }) => Effect.map(files.exists(files.join(root, path)), (exists) => !exists),
-          { concurrency: READ_CONCURRENCY },
-        );
-        return pipe(
-          missing,
-          Arr.map(({ path, at }) =>
-            problemAtPosition(RULE)(
-              file,
-              at,
-              `names ${path}, which is not in the repository. The SessionStart hook stops at this line when a container is built, so later steps never run. Point it at the file's current path.`,
-            ),
+export const checkSessionStartPaths = Effect.fn(function* checkSessionStartPaths(root: string) {
+  const files = yield* RepositoryFiles;
+  const scripts = yield* sessionStartScripts(root);
+  const found = yield* Effect.forEach(
+    scripts,
+    Effect.fnUntraced(function* missingIn(name: string) {
+      const file = files.join(root, name);
+      const source = yield* files.readFile(file);
+      const mentions = pipe(
+        source,
+        Option.map(mentionsIn),
+        Option.getOrElse((): readonly Mention[] => []),
+      );
+      const missing = yield* Effect.filter(
+        mentions,
+        ({ path }) => Effect.map(files.exists(files.join(root, path)), (exists) => !exists),
+        { concurrency: READ_CONCURRENCY },
+      );
+      return pipe(
+        missing,
+        Arr.map(({ path, at }) =>
+          problemAtPosition(RULE)(
+            file,
+            at,
+            `names ${path}, which is not in the repository. The SessionStart hook stops at this line when a container is built, so later steps never run. Point it at the file's current path.`,
           ),
-        );
-      }),
-      { concurrency: READ_CONCURRENCY },
-    );
-    return Arr.flatten(found);
-  },
-);
+        ),
+      );
+    }),
+    { concurrency: READ_CONCURRENCY },
+  );
+  return Arr.flatten(found);
+});

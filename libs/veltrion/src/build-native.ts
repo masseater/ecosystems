@@ -52,7 +52,7 @@ export interface NativeBuild {
   readonly workspaceDir: string;
 }
 
-const cargo = Effect.fn("veltrion.cargo")(function* cargo(workspaceDir: string, mode: Mode) {
+const cargo = Effect.fn(function* cargo(workspaceDir: string, mode: Mode) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const code = yield* spawner.exitCode(
     ChildProcess.make("cargo", ["build", ...mode.cargoArgs, "--locked", "-p", CRATE], {
@@ -74,11 +74,7 @@ const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).p
   ),
 );
 
-const copyBuilt = Effect.fn("veltrion.copyBuilt")(function* copyBuilt(
-  options: NativeBuild,
-  mode: Mode,
-  target: string,
-) {
+const copyBuilt = Effect.fn(function* copyBuilt(options: NativeBuild, mode: Mode, target: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const built = path.join(
@@ -94,7 +90,7 @@ const copyBuilt = Effect.fn("veltrion.copyBuilt")(function* copyBuilt(
   yield* fileSystem.chmod(copied, EXECUTABLE_MODE);
 });
 
-const build = Effect.fn("veltrion.build")(function* build(options: NativeBuild, mode: Mode) {
+const build = Effect.fn(function* build(options: NativeBuild, mode: Mode) {
   const target = yield* hostTarget;
   yield* cargo(options.workspaceDir, mode);
   yield* copyBuilt(options, mode, target);

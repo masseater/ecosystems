@@ -66,9 +66,7 @@ export const isRange = (specifier: string): boolean => {
 };
 
 /** @internal */
-export const checkExactVersions = Effect.fn("checkExactVersions")(function* checkExactVersions(
-  root: string,
-) {
+export const checkExactVersions = Effect.fn(function* checkExactVersions(root: string) {
   return yield* scanDependencySpecifiers(root, {
     rule: RULE,
     matches: isRange,

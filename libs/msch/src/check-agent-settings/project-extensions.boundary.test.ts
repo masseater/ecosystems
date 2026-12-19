@@ -19,9 +19,7 @@ const SETUP = {
 /** @hime5 msch.test.project-extensions.gate */
 const GATE = { hooks: [{ type: "command", command: "node gate.ts" }] };
 
-const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
-  files: Readonly<Record<string, string>>,
-) {
+const findingsFor = Effect.fn(function* findingsFor(files: Readonly<Record<string, string>>) {
   const repositoryFiles = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith({ "package.json": "{}\n", ...files });
   const problems = yield* checkProjectExtensions(root);

@@ -33,7 +33,7 @@ const byPlace = Order.combine(
   Order.mapInput(Order.Number, (reported: typeof Reported.Type) => reported.line),
 );
 
-const copyFixture = Effect.fn("copyFixture")(function* copyFixture(name: string) {
+const copyFixture = Effect.fn(function* copyFixture(name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();
@@ -49,7 +49,7 @@ const copyFixture = Effect.fn("copyFixture")(function* copyFixture(name: string)
   return { root, files, expected };
 });
 
-const reportsExpected = Effect.fn("reportsExpected")(function* reportsExpected(name: string) {
+const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
   const { root, files, expected } = yield* copyFixture(name);
   const diagnostics = yield* lint({
     root,

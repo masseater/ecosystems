@@ -55,7 +55,7 @@ export const readRawPackageJson: (
   directory: string,
 ) => Effect.Effect<PackageJsonFields, PackageJsonUnreadable> = readAs(RawPackageJson);
 
-export const updatePackageJson = Effect.fn("updatePackageJson")(function* updatePackageJson(
+export const updatePackageJson = Effect.fn(function* updatePackageJson(
   directory: string,
   fields: PackageJsonFields,
 ) {
@@ -66,7 +66,7 @@ export const updatePackageJson = Effect.fn("updatePackageJson")(function* update
   });
 });
 
-export const writePackageJson = Effect.fn("writePackageJson")(function* writePackageJson(
+export const writePackageJson = Effect.fn(function* writePackageJson(
   directory: string,
   fields: PackageJsonFields,
 ) {

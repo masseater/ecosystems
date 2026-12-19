@@ -54,7 +54,7 @@ const SOLUTION_UNDER_TEST = Config.option(Config.String("FU4_TASK_DIR"));
 /** @hime5 fu4.test.skill-lint.requirement */
 type Requirement = readonly [string, boolean];
 
-const linkPackages = Effect.fn("linkPackages")(function* linkPackages(root: string) {
+const linkPackages = Effect.fn(function* linkPackages(root: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   for (const [name, target] of Rec.toEntries(LINKS)) {
@@ -64,7 +64,7 @@ const linkPackages = Effect.fn("linkPackages")(function* linkPackages(root: stri
   }
 });
 
-const repositoryWith = Effect.fn("repositoryWith")(function* repositoryWith(config: string) {
+const repositoryWith = Effect.fn(function* repositoryWith(config: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "fu4-skill-lint-" });
@@ -148,7 +148,7 @@ const requirementsOf = (
   ];
 };
 
-const failedRequirements = Effect.fn("failedRequirements")(function* failedRequirements(
+const failedRequirements = Effect.fn(function* failedRequirements(
   root: string,
 ): Effect.fn.Return<readonly string[], Fu4Error> {
   const config = yield* configIn(root);

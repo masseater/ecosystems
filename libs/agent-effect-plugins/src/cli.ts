@@ -22,7 +22,7 @@ const directories = Argument.String("directory").pipe(
   Argument.variadic(),
 );
 
-const plansIn = Effect.fn("plansIn")(function* plansIn(given: readonly string[]) {
+const plansIn = Effect.fn(function* plansIn(given: readonly string[]) {
   const path = yield* Path.Path;
   const roots = pipe(
     Option.liftPredicate(given, Arr.isReadonlyArrayNonEmpty),

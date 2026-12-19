@@ -61,7 +61,7 @@ interface Outcome {
   readonly presetsRun: boolean;
 }
 
-const linkPackages = Effect.fn("linkPackages")(function* linkPackages(root: string) {
+const linkPackages = Effect.fn(function* linkPackages(root: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   for (const [name, target] of Rec.toEntries(LINKS)) {
@@ -71,7 +71,7 @@ const linkPackages = Effect.fn("linkPackages")(function* linkPackages(root: stri
   }
 });
 
-const repositoryWith = Effect.fn("repositoryWith")(function* repositoryWith(rules: string) {
+const repositoryWith = Effect.fn(function* repositoryWith(rules: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "fu4-skill-rule-" });
@@ -90,7 +90,7 @@ const defaultExport = (loaded: unknown): unknown =>
     Option.getOrElse((): unknown => ({})),
   );
 
-const lintIn = Effect.fn("lintIn")(function* lintIn(
+const lintIn = Effect.fn(function* lintIn(
   root: string,
 ): Effect.fn.Return<readonly Diagnostic[], Fu4Error> {
   const loaded = yield* Effect.promise((): Promise<unknown> => import(`${root}/vite.config.ts`));

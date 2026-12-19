@@ -31,7 +31,7 @@ const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unkno
 
 const stdinOf = (text: string): Stdio.Stdio["stdin"] => Stream.make(new TextEncoder().encode(text));
 
-const written = Effect.fn("written")(function* written<Failure>(
+const written = Effect.fn(function* written<Failure>(
   input: object,
   program: Effect.Effect<void, Failure, Stdio.Stdio | FileSystem.FileSystem | Path.Path>,
 ) {
@@ -130,7 +130,7 @@ const antigravityCall = (name: string, args: object): object => ({
   toolCall: { id: "t", name, args },
 });
 
-const decidedIn = Effect.fn("decidedIn")(function* decidedIn(input: object) {
+const decidedIn = Effect.fn(function* decidedIn(input: object) {
   const text = yield* written(input, handle(guard));
   return yield* decodeJson(text);
 });
@@ -155,7 +155,7 @@ const prompted = (prompt: string): object => ({
   invocationNum: 0,
 });
 
-const promptAnswer = Effect.fn("promptAnswer")(function* promptAnswer(input: object) {
+const promptAnswer = Effect.fn(function* promptAnswer(input: object) {
   const text = yield* written(input, handle(both));
   return yield* decodeJson(text);
 });

@@ -63,9 +63,7 @@ export const siblingsMapOf = (
   );
 
 /** @internal */
-export const firstInstalled = Effect.fn("firstInstalled")(function* firstInstalled(
-  directories: readonly string[],
-) {
+export const firstInstalled = Effect.fn(function* firstInstalled(directories: readonly string[]) {
   const files = yield* RepositoryFiles;
   const results = yield* Effect.forEach(
     directories,
@@ -85,7 +83,7 @@ export const firstInstalled = Effect.fn("firstInstalled")(function* firstInstall
 });
 
 /** @internal */
-export const nearDirectories = Effect.fn("nearDirectories")(function* nearDirectories(
+export const nearDirectories = Effect.fn(function* nearDirectories(
   listedDirectory: string,
   listed: string,
   name: string,
@@ -101,7 +99,7 @@ export const nearDirectories = Effect.fn("nearDirectories")(function* nearDirect
 });
 
 /** @internal */
-export const resolveInstalled = Effect.fn("resolveInstalled")(function* resolveInstalled(
+export const resolveInstalled = Effect.fn(function* resolveInstalled(
   name: string,
   directories: readonly string[],
   siblings: ReadonlyMap<string, PublishedEntry>,

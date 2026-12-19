@@ -129,7 +129,7 @@ const counterOf = (limits: TableLimits): Counter => {
   return { add, tableOf, genres };
 };
 
-export const genreTablesOf = Effect.fn("genreTablesOf")(function* genreTablesOf<Failure>(
+export const genreTablesOf = Effect.fn(function* genreTablesOf<Failure>(
   bytes: Stream.Stream<Uint8Array, Failure>,
   limits: TableLimits,
 ) {

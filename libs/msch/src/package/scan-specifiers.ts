@@ -60,10 +60,7 @@ const workspaceSpecifiers = (settings: Fields, includeOverrides: boolean): reado
   return base;
 };
 
-const workspaceProblems = Effect.fn("workspaceSpecifierProblems")(function* workspaceProblems(
-  root: string,
-  scan: SpecifierScan,
-) {
+const workspaceProblems = Effect.fn(function* workspaceProblems(root: string, scan: SpecifierScan) {
   const files = yield* RepositoryFiles;
   const file = files.join(root, WORKSPACE_FILE);
   const settings = yield* workspaceManifest(root);
@@ -79,21 +76,22 @@ const workspaceProblems = Effect.fn("workspaceSpecifierProblems")(function* work
   );
 });
 
-export const scanDependencySpecifiers = Effect.fn("scanDependencySpecifiers")(
-  function* scanDependencySpecifiers(root: string, scan: SpecifierScan) {
-    const files = yield* RepositoryFiles;
-    const manifests = yield* files.matchingFiles(root, [
-      `:(glob)**/${PACKAGE_JSON_FILE}`,
-      ...EXCLUDED,
-    ]);
-    const listed = pipe(
-      manifests,
-      Arr.map((name): Listed => ({ name, file: files.join(root, name) })),
-    );
-    const fromManifests = yield* scanText(listed, (entry, source) =>
-      problemsFor(scan, entry.file, source)(manifestOffsetIn(source))(manifestSpecifiers(source)),
-    );
-    const fromWorkspace = yield* workspaceProblems(root, scan);
-    return [...fromManifests, ...fromWorkspace];
-  },
-);
+export const scanDependencySpecifiers = Effect.fn(function* scanDependencySpecifiers(
+  root: string,
+  scan: SpecifierScan,
+) {
+  const files = yield* RepositoryFiles;
+  const manifests = yield* files.matchingFiles(root, [
+    `:(glob)**/${PACKAGE_JSON_FILE}`,
+    ...EXCLUDED,
+  ]);
+  const listed = pipe(
+    manifests,
+    Arr.map((name): Listed => ({ name, file: files.join(root, name) })),
+  );
+  const fromManifests = yield* scanText(listed, (entry, source) =>
+    problemsFor(scan, entry.file, source)(manifestOffsetIn(source))(manifestSpecifiers(source)),
+  );
+  const fromWorkspace = yield* workspaceProblems(root, scan);
+  return [...fromManifests, ...fromWorkspace];
+});

@@ -120,7 +120,7 @@ const lintTracked = (
     return yield* lintFile(rules)(source);
   });
 
-export const lint = Effect.fn("fumx.lint.lint")(function* lint(input: LintInput) {
+export const lint = Effect.fn(function* lint(input: LintInput) {
   const rules = yield* rulesOf(input.config);
   const found = yield* Effect.forEach(input.files, lintTracked(rules, input), {
     concurrency: "unbounded",
@@ -128,7 +128,7 @@ export const lint = Effect.fn("fumx.lint.lint")(function* lint(input: LintInput)
   return sortByPosition<Diagnostic>(Arr.flatten(found));
 });
 
-export const lintText = Effect.fn("fumx.lint.lintText")(function* lintText(input: TextInput) {
+export const lintText = Effect.fn(function* lintText(input: TextInput) {
   const rules = yield* rulesOf(input.config);
   const source = yield* readSong({ path: input.path, read: readerOf(input) });
   const found = yield* lintFile(rules)({ file: input.path, source });

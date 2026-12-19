@@ -1,7 +1,9 @@
-import type { TxtNode } from "@textlint/ast-node-types";
+import type { TxtLinkNode, TxtNode, TxtParentNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
+import { maskedSource, outermost } from "#/masked-source.ts";
+import type { Inline, Mask } from "#/masked-source.ts";
 import { tokenize } from "#/morphemes/index.ts";
 import type { Morpheme } from "#/morphemes/index.ts";
 import { sentenceRanges } from "#/sentence-ranges.ts";
@@ -13,14 +15,14 @@ const COMMA = /[、，]/u;
 /** @hime5 textlint-rule-preset-ja.no-taigendome.parentheses */
 const PARENTHESES = /[(（](?<inner>[^()（）]*)[)）]/gu;
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.link-destination */
-const LINK_DESTINATION = /\]\((?:<[^<>]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(?:\)|$)/gu;
-
 /** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-definition-type */
 const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-reference */
-const FOOTNOTE_REFERENCE = /\[\^[^\]]*\]/gu;
+/** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-reference-type */
+const FOOTNOTE_REFERENCE_TYPE = "footnoteReference";
+
+/** @hime5 textlint-rule-preset-ja.no-taigendome.blank */
+const BLANK = " ";
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.quoted */
 const QUOTED = /『[^』]*』|「[^」]*」/gu;
@@ -114,13 +116,46 @@ const isTaigendome = (text: string): Effect.Effect<boolean> => {
   );
 };
 
-const clauses = (sentence: string): readonly string[] => {
-  const text = pipe(
-    sentence,
-    Str.replaceAll(FOOTNOTE_REFERENCE, ""),
-    Str.replaceAll(LINK_DESTINATION, "]"),
-    Str.replaceAll(QUOTED, QUOTED_STANDIN),
+const blank = (range: Range): Mask => ({ range, mark: BLANK });
+
+const linkSyntax = ({ range: [start, end], children }: TxtLinkNode): readonly Mask[] => {
+  const ranges = pipe(
+    children,
+    Arr.map(({ range }) => range),
   );
+  const gapStarts = [
+    start,
+    ...pipe(
+      ranges,
+      Arr.map(([, to]) => to),
+    ),
+  ];
+  const gapEnds = [
+    ...pipe(
+      ranges,
+      Arr.map(([from]) => from),
+    ),
+    end,
+  ];
+  return pipe(gapStarts, Arr.zip(gapEnds), Arr.map(blank));
+};
+
+const markup = (node: Inline): Option.Option<readonly Mask[]> => {
+  if (node.type === "Link") {
+    return Option.some(linkSyntax(node));
+  }
+  const type: string = node.type;
+  if (type === FOOTNOTE_REFERENCE_TYPE) {
+    return Option.some([blank(node.range)]);
+  }
+  return Option.none();
+};
+
+const proseOf = (source: string, node: TxtParentNode): string =>
+  maskedSource(source, node.range, Arr.flatten(outermost(node, markup)));
+
+const clauses = (sentence: string): readonly string[] => {
+  const text = Str.replaceAll(QUOTED, QUOTED_STANDIN)(sentence);
   return [
     Str.replaceAll(PARENTHESES, "")(text),
     ...Arr.map(Arr.fromIterable(Str.matchAll(PARENTHESES)(text)), (match) => match.at(LAST) ?? ""),
@@ -202,6 +237,12 @@ const findings = (text: string, checks: readonly Check[]): Effect.Effect<readonl
   );
 };
 
+const offsetIn = (source: string, text: string): number =>
+  pipe(
+    Str.indexOf(text)(source),
+    Option.getOrElse(() => NO_OFFSET),
+  );
+
 const isCitation = (node: TxtNode): boolean =>
   pipe(
     Option.fromNullishOr(node.parent),
@@ -221,11 +262,7 @@ export const noTaigendome: TextlintRuleModule = (context) => {
     Arr.filter(({ slideOnly }) => inJsx || !slideOnly),
   );
 
-  const check = (node: TxtNode, text: string): Promise<void> => {
-    const offset = pipe(
-      Str.indexOf(text)(getSource(node)),
-      Option.getOrElse(() => NO_OFFSET),
-    );
+  const check = (node: TxtNode, text: string, offset: number): Promise<void> => {
     const reportAll = (found: readonly Finding[]): void => {
       for (const { message, range } of found) {
         const [start, end] = range;
@@ -243,12 +280,12 @@ export const noTaigendome: TextlintRuleModule = (context) => {
       if (isCitation(node)) {
         return Promise.resolve();
       }
-      return check(node, getSource(node));
+      return check(node, proseOf(getSource(node), node), NO_OFFSET);
     },
-    [Syntax.Header]: (node) => check(node, getSource(node)),
+    [Syntax.Header]: (node) => check(node, proseOf(getSource(node), node), NO_OFFSET),
     [Syntax.Str]: (node): Promise<void> => {
       if (inJsx && !isCitation(node)) {
-        return check(node, node.value);
+        return check(node, node.value, offsetIn(getSource(node), node.value));
       }
       return Promise.resolve();
     },

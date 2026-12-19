@@ -33,7 +33,7 @@ const NOT_FOUND_STATUS = 404;
 
 const ruleNames = (config: Fu4Config): readonly string[] => Rec.keys(config.rules ?? {});
 
-const reported = Effect.fn("reported")(function* reported(config: Fu4Config) {
+const reported = Effect.fn(function* reported(config: Fu4Config) {
   const fileSystem = yield* FileSystem.FileSystem;
   const root = yield* fileSystem.makeTempDirectory({ prefix: "fu4-presets-" });
   const found = yield* lintText({ root, path: ".github/workflows/ci.yml", text: UNPINNED, config });

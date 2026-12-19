@@ -80,7 +80,7 @@ const runRule =
     );
   };
 
-export const runFile = Effect.fn("fu4.runFile")(function* runFile(input: FileInput) {
+export const runFile = Effect.fn(function* runFile(input: FileInput) {
   const active = pipe(input.rules, Arr.filter(appliesTo(input.kind)));
   const results = yield* Effect.forEach(active, runRule(input), CONCURRENT);
   return Arr.flatten(results);

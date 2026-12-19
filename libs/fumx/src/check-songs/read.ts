@@ -27,7 +27,7 @@ export interface ReadInput {
 export const pathOf = (input: Omit<ReadInput, "read">): string =>
   `${input.root}${SEPARATOR}${input.file}`;
 
-export const readSongFile = Effect.fn("fumx.lint.read")(function* readSongFile(input: ReadInput) {
+export const readSongFile = Effect.fn(function* readSongFile(input: ReadInput) {
   const source = yield* readSong({ path: pathOf(input), read: input.read });
   return { file: input.file, source } satisfies SongFile;
 });

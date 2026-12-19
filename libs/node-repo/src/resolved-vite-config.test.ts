@@ -13,9 +13,7 @@ import {
 /** @hime5 node-repo.test.resolved-vite-config.config */
 const CONFIG = new URL("../vite.config.ts", import.meta.url).pathname;
 
-const tempDirWith = Effect.fn("tempDirWith")(function* tempDirWith(
-  files: Readonly<Record<string, string>>,
-) {
+const tempDirWith = Effect.fn(function* tempDirWith(files: Readonly<Record<string, string>>) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "node-repo-vite-" });

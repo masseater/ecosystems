@@ -39,7 +39,7 @@ const kindFor = (input: LintTextInput): InputKind =>
     Option.getOrElse((): InputKind => "workflow"),
   );
 
-const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
+const lintText = Effect.fn(function* lintText(input: LintTextInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const source = sourceOf(sourceView(addon.parseText(input.text)));
@@ -136,7 +136,7 @@ const here = Effect.gen(function* here() {
   return path.dirname(file);
 });
 
-const compare = Effect.fn("compare")(function* compare(dir: string, name: string) {
+const compare = Effect.fn(function* compare(dir: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const script = yield* fileSystem.readFileString(path.join(dir, name));
@@ -161,7 +161,7 @@ const differs = (outcome: {
   readonly have: readonly string[];
 }): boolean => !Arr.makeEquivalence(Str.Equivalence)(outcome.want, outcome.have);
 
-const corpusOutcomes = Effect.fn("corpusOutcomes")(function* corpusOutcomes(directory: string) {
+const corpusOutcomes = Effect.fn(function* corpusOutcomes(directory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const base = yield* here;

@@ -70,7 +70,7 @@ const encodeSummary = Schema.encodeEffect(
 /** @hime5 doc-migrate.by-start */
 const BY_START = Order.mapInput(Order.Number, ([definition]: Reported) => definition.start);
 
-const packageOf = Effect.fn("packageOf")(function* packageOf(root: string, file: string) {
+const packageOf = Effect.fn(function* packageOf(root: string, file: string) {
   const path = yield* Path.Path;
   const directory = path.dirname(path.join(root, file));
   return pipe(
@@ -114,7 +114,7 @@ const reportedOf = (placed: readonly (readonly [Definition, Need])[]): readonly 
   return Arr.sort(merged, BY_START);
 };
 
-const itemsIn = Effect.fn("itemsIn")(function* itemsIn(
+const itemsIn = Effect.fn(function* itemsIn(
   { api, root }: Readonly<{ api: API; root: string }>,
   file: string,
   targets: readonly Target[],
@@ -140,7 +140,7 @@ const batchFileName = (index: number): string => {
   return `batch-${Str.padStart(BATCH_DIGITS, "0")(number)}.json`;
 };
 
-const writeAll = Effect.fn("writeAll")(function* writeAll(
+const writeAll = Effect.fn(function* writeAll(
   out: string,
   batches: readonly (readonly BatchItem[])[],
 ) {
@@ -166,11 +166,7 @@ const countOf = (items: readonly BatchItem[], need: Need): number =>
   ).length;
 
 /** @internal */
-export const writeBatches = Effect.fn("writeBatches")(function* writeBatches({
-  root,
-  out,
-  size,
-}: BatchPlan) {
+export const writeBatches = Effect.fn(function* writeBatches({ root, out, size }: BatchPlan) {
   const compiler = yield* typeScriptCompiler;
   const targets = yield* targetsIn(root);
   const byFile = Arr.groupBy(targets, ({ file }) => file);

@@ -46,6 +46,7 @@
   },
   "dependencies": {
     "@r_masseater/node-repo": "workspace:^",
+    "@r_masseater/quinvaro": "workspace:^",
     "lindera": "catalog:"
   },
   "devDependencies": {

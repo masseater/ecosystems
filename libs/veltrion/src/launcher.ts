@@ -40,7 +40,7 @@ const noExecutable = (message: string): Effect.Effect<never, Exited> =>
 const installed = (target: string, file: string): Option.Option<string> =>
   Option.liftThrowable(() => import.meta.resolve(`@r_masseater/veltrion-${target}/${file}`))();
 
-const executableFor = Effect.fn("veltrion.executableFor")(function* executableFor(target: string) {
+const executableFor = Effect.fn(function* executableFor(target: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = executableOf(target);
@@ -62,7 +62,7 @@ const executableFor = Effect.fn("veltrion.executableFor")(function* executableFo
   );
 });
 
-const launch = Effect.fn("veltrion.launch")(function* launch(platform: string, arch: string) {
+const launch = Effect.fn(function* launch(platform: string, arch: string) {
   const target = yield* Effect.fromOption(targetOf(platform, arch)).pipe(
     Effect.catch(() =>
       noExecutable(

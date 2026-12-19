@@ -156,7 +156,7 @@ type Setup = Readonly<{
   bins: Readonly<Record<string, string>>;
 }>;
 
-const setup = Effect.fn("lint-bench.setup")(function* setup() {
+const setup = Effect.fn(function* setup() {
   const path = yield* Path.Path;
   const repository = yield* repositoryOf;
   const cache = path.join(homedir(), ".cache", "lint-bench");
@@ -178,7 +178,7 @@ const setup = Effect.fn("lint-bench.setup")(function* setup() {
   } satisfies Setup;
 });
 
-const measureOne = Effect.fn("lint-bench.case")(function* measureOne(
+const measureOne = Effect.fn(function* measureOne(
   prepared: Setup,
   budget: number,
   benchCase: Case,
@@ -198,7 +198,7 @@ const measureOne = Effect.fn("lint-bench.case")(function* measureOne(
   });
 });
 
-const metaOf = Effect.fn("lint-bench.meta")(function* metaOf(prepared: Setup) {
+const metaOf = Effect.fn(function* metaOf(prepared: Setup) {
   const now = yield* DateTime.now;
   return {
     measuredAt: DateTime.formatIso(now),
@@ -209,10 +209,7 @@ const metaOf = Effect.fn("lint-bench.meta")(function* metaOf(prepared: Setup) {
   };
 });
 
-const writeResults = Effect.fn("lint-bench.write")(function* writeResults(
-  directory: string,
-  results: Report,
-) {
+const writeResults = Effect.fn(function* writeResults(directory: string, results: Report) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const out = path.resolve(directory);
@@ -224,7 +221,7 @@ const writeResults = Effect.fn("lint-bench.write")(function* writeResults(
   yield* Console.log(markdown);
 });
 
-const run = Effect.fn("lint-bench.run")(function* run(input: Input) {
+const run = Effect.fn(function* run(input: Input) {
   const prepared = yield* setup();
   const chosen = pipe(CASES, Arr.filter(chosenBy(input.family)));
   const measurements = yield* Effect.forEach(

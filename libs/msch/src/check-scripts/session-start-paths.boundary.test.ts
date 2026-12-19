@@ -13,9 +13,7 @@ const SESSION_START_HOOK = ".claude/hooks/session-start.sh";
 /** @hime5 msch.test.session-start-paths.settings */
 const SETTINGS = String.raw`{ "hooks": { "SessionStart": [{ "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh" }] }] } }`;
 
-const findingsFor = Effect.fn("findingsFor")(function* findingsFor(
-  files: Readonly<Record<string, string>>,
-) {
+const findingsFor = Effect.fn(function* findingsFor(files: Readonly<Record<string, string>>) {
   const repositoryFiles = yield* RepositoryFiles;
   const root = yield* gitRepositoryWith(files);
   const problems = yield* checkSessionStartPaths(root);

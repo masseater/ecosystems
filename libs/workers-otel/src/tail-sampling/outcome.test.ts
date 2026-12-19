@@ -75,11 +75,11 @@ const answered = (status: number): Effect.Effect<Readonly<{ status: number }>> =
 
 const broken = (reason: string): Broken => Broken.make({ reason });
 
-const handledFn = Effect.fn("app.step")(function* step() {
+const handledFn = Effect.fn(function* step() {
   return yield* broken("handled");
 });
 
-const loggedFn = Effect.fn("app.load")(function* load() {
+const loggedFn = Effect.fn(function* load() {
   return yield* broken("load");
 });
 

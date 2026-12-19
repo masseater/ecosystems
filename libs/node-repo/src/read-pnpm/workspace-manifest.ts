@@ -21,11 +21,12 @@ export const readWorkspaceManifest = (
     Effect.map(Option.fromUndefinedOr),
   );
 
-export const updateWorkspaceManifest = Effect.fn("updateWorkspaceManifest")(
-  function* updateWorkspaceManifest(root: string, updatedFields: WorkspaceFields) {
-    yield* Effect.tryPromise({
-      try: () => updateManifest(root, { updatedFields }),
-      catch: unreadable(root),
-    });
-  },
-);
+export const updateWorkspaceManifest = Effect.fn(function* updateWorkspaceManifest(
+  root: string,
+  updatedFields: WorkspaceFields,
+) {
+  yield* Effect.tryPromise({
+    try: () => updateManifest(root, { updatedFields }),
+    catch: unreadable(root),
+  });
+});

@@ -38,10 +38,7 @@ const hookOf = (plugin: boolean): string => {
 };
 
 /** @internal */
-export const packHookEnv = Effect.fn("publish.packHook")(function* packHookEnv(
-  directory: string,
-  plugin: boolean,
-) {
+export const packHookEnv = Effect.fn(function* packHookEnv(directory: string, plugin: boolean) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const hook = path.join(directory, HOOK_FILE);

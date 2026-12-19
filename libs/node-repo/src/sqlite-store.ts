@@ -17,7 +17,7 @@ export interface SqliteStoreOptions {
  */
 export type SqliteStore = KeyValueStore.KeyValueStore | SqlClient.SqlClient;
 
-const madeDirectory = Effect.fn("madeDirectory")(function* madeDirectory(file: string) {
+const madeDirectory = Effect.fn(function* madeDirectory(file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(Effect.orDie);

@@ -178,7 +178,7 @@ const measurePage = (
     return Array.getSomes(skipped);
   });
 
-export const measureFlow = Effect.fn("web-vitals.flow")(function* measureFlow(
+export const measureFlow = Effect.fn(function* measureFlow(
   urls: readonly string[],
   chromeFlags: readonly string[],
 ) {

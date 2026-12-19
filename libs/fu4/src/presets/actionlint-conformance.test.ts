@@ -37,7 +37,7 @@ const kindFor = (input: LintTextInput): InputKind =>
     Option.getOrElse((): InputKind => "workflow"),
   );
 
-const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
+const lintText = Effect.fn(function* lintText(input: LintTextInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const source = sourceOf(sourceView(addon.parseText(input.text)));
@@ -342,7 +342,7 @@ const here = Effect.gen(function* here() {
   return path.dirname(file);
 });
 
-const readIn = Effect.fn("readIn")(function* readIn(dir: string, name: string) {
+const readIn = Effect.fn(function* readIn(dir: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fileSystem.readFileString(path.join(dir, name));
@@ -354,11 +354,7 @@ const shown = (diagnostic: Diagnostic): string =>
 const isWorkflow = (name: string): boolean =>
   (Str.endsWith(".yml")(name) || Str.endsWith(".yaml")(name)) && !Str.includes(SKIPPED)(name);
 
-const expectedIn = Effect.fn("expectedIn")(function* expectedIn(
-  dir: string,
-  group: string,
-  stem: string,
-) {
+const expectedIn = Effect.fn(function* expectedIn(dir: string, group: string, stem: string) {
   if (group === PASSING) {
     return [];
   }
@@ -366,7 +362,7 @@ const expectedIn = Effect.fn("expectedIn")(function* expectedIn(
   return expectedOf(text);
 });
 
-const compare = Effect.fn("compare")(function* compare(dir: string, group: string, name: string) {
+const compare = Effect.fn(function* compare(dir: string, group: string, name: string) {
   const path = yield* Path.Path;
   const stem = path.basename(name, path.extname(name));
   const text = yield* readIn(dir, name);
@@ -387,10 +383,7 @@ const compare = Effect.fn("compare")(function* compare(dir: string, group: strin
   return { id: `${group}/${stem}`, want, have } satisfies Outcome;
 });
 
-const groupOutcomes = Effect.fn("groupOutcomes")(function* groupOutcomes(
-  root: string,
-  group: string,
-) {
+const groupOutcomes = Effect.fn(function* groupOutcomes(root: string, group: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const dir = path.join(root, group);

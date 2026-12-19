@@ -74,7 +74,7 @@ const failedOf = (expectations: readonly Expectation[]): readonly string[] =>
 
 const isMarkdown = Str.endsWith(".md");
 
-const lintFiles = Effect.fn("lintFiles")(function* lintFiles(files: Files, config: Y8Config) {
+const lintFiles = Effect.fn(function* lintFiles(files: Files, config: Y8Config) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped();
@@ -123,7 +123,7 @@ const packedProblems = (text: string): readonly string[] => {
   ]);
 };
 
-const gradeSkill = Effect.fn("gradeSkill")(function* gradeSkill(solution: Files) {
+const gradeSkill = Effect.fn(function* gradeSkill(solution: Files) {
   const files = { ...SKILL_START, ...solution };
   const diagnostics = yield* lintFiles(files, SKILL_CONFIG);
   const packed = Option.match(Rec.get(files, NEW_SKILL), {
@@ -136,7 +136,7 @@ const gradeSkill = Effect.fn("gradeSkill")(function* gradeSkill(solution: Files)
 const isAgents = (path: string): boolean =>
   path === ROOT_AGENTS || Str.endsWith(`/${ROOT_AGENTS}`)(path);
 
-const gradeAgents = Effect.fn("gradeAgents")(function* gradeAgents(solution: Files) {
+const gradeAgents = Effect.fn(function* gradeAgents(solution: Files) {
   const files = { ...AGENTS_START, ...solution };
   const diagnostics = yield* lintFiles(files, AGENTS_CONFIG);
   const expectations = failedOf([

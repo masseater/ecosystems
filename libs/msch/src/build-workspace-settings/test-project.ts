@@ -67,7 +67,7 @@ export const sharedTestProject =
     },
   });
 
-export const testProjectOf = Effect.fn("testProjectOf")(function* testProjectOf(
+export const testProjectOf = Effect.fn(function* testProjectOf(
   source: WorkspaceSource,
   config: string,
   manifest: Option.Option<PackageJson>,

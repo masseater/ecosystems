@@ -134,14 +134,14 @@ const antigravityHooks = Schema.decodeOption(Schema.fromJsonString(AntigravityHo
 const problem = (holds: boolean, message: string): readonly string[] =>
   Arr.filter([message], () => !holds);
 
-const link = Effect.fn("link")(function* link(target: string, at: string) {
+const link = Effect.fn(function* link(target: string, at: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* fs.makeDirectory(path.dirname(at), { recursive: true });
   yield* fs.symlink(target, at);
 });
 
-const install = Effect.fn("install")(function* install(directory: string) {
+const install = Effect.fn(function* install(directory: string) {
   const path = yield* Path.Path;
   const root = path.resolve(import.meta.dirname, "../..");
   const modules = path.join(directory, "node_modules");
@@ -153,10 +153,7 @@ const install = Effect.fn("install")(function* install(directory: string) {
   );
 });
 
-const writeSources = Effect.fn("writeSources")(function* writeSources(
-  directory: string,
-  sources: Sources,
-) {
+const writeSources = Effect.fn(function* writeSources(directory: string, sources: Sources) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* Effect.forEach(
@@ -171,10 +168,7 @@ const writeSources = Effect.fn("writeSources")(function* writeSources(
   );
 });
 
-const sandbox = Effect.fn("sandbox")(function* sandbox(
-  candidate: Option.Option<string>,
-  sources: Sources,
-) {
+const sandbox = Effect.fn(function* sandbox(candidate: Option.Option<string>, sources: Sources) {
   const fs = yield* FileSystem.FileSystem;
   const directory = yield* fs.makeTempDirectoryScoped({ prefix: "agent-effect-plugins-task-" });
   yield* Option.match(candidate, {
@@ -191,7 +185,7 @@ const textOf = (
 ): Effect.Effect<string, PlatformError.PlatformError> =>
   stream.pipe(Stream.decodeText, Stream.mkString);
 
-const runNode = Effect.fn("runNode")(function* runNode(
+const runNode = Effect.fn(function* runNode(
   directory: string,
   args: readonly string[],
   input: string,
@@ -210,7 +204,7 @@ const runNode = Effect.fn("runNode")(function* runNode(
 const denies = (ran: Ran): boolean =>
   ran.code === SUCCESS && Option.isSome(claudeDenial(ran.stdout));
 
-const hookProblems = Effect.fn("hookProblems")(function* hookProblems(directory: string) {
+const hookProblems = Effect.fn(function* hookProblems(directory: string) {
   const answer = (input: string): ReturnType<typeof runNode> =>
     runNode(directory, [HOOK_FILE], input);
   const forced = yield* answer(CLAUDE_FORCE_PUSH);
@@ -246,7 +240,7 @@ const isCurrent = (
     Effect.orElseSucceed(() => false),
   );
 
-const generatedIn = Effect.fn("generatedIn")(function* generatedIn(directory: string) {
+const generatedIn = Effect.fn(function* generatedIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const read = (file: string): Effect.Effect<string> =>
@@ -258,7 +252,7 @@ const generatedIn = Effect.fn("generatedIn")(function* generatedIn(directory: st
   return { manifest, claude, antigravity, installer };
 });
 
-const pluginProblems = Effect.fn("pluginProblems")(function* pluginProblems(directory: string) {
+const pluginProblems = Effect.fn(function* pluginProblems(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const defined = yield* fs.exists(path.join(directory, PLUGIN_FILE));
@@ -281,12 +275,12 @@ const pluginProblems = Effect.fn("pluginProblems")(function* pluginProblems(dire
   ];
 });
 
-const synced = Effect.fn("synced")(function* synced(directory: string) {
+const synced = Effect.fn(function* synced(directory: string) {
   const plan = yield* planPlugin(directory);
   yield* writePlugin(plan);
 });
 
-const candidateOf = Effect.fn("candidateOf")(function* candidateOf(name: string) {
+const candidateOf = Effect.fn(function* candidateOf(name: string) {
   return yield* Config.option(Config.String(name));
 });
 

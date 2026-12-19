@@ -24,7 +24,7 @@ const PUBLIC = ".pub";
 /** @hime5 desktop-shell.key.secrets-file */
 const SECRETS_FILE = "secrets.env";
 
-const hasKey = Effect.fn("updaterKey.hasKey")(function* hasKey(environment: string) {
+const hasKey = Effect.fn(function* hasKey(environment: string) {
   const present = yield* outputOf({
     command: "gh",
     args: ["api", `${environment}/secrets`, "--jq", ".secrets[].name"],
@@ -44,10 +44,7 @@ const generate = Effect.gen(function* generate() {
   return { privateKey, publicKey: Str.trim(publicKey) };
 });
 
-const store = Effect.fn("updaterKey.store")(function* store(
-  repository: string,
-  environment: string,
-) {
+const store = Effect.fn(function* store(repository: string, environment: string) {
   const { privateKey, publicKey } = yield* generate;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -61,14 +58,14 @@ const store = Effect.fn("updaterKey.store")(function* store(
   return publicKey;
 });
 
-const report = Effect.fn("updaterKey.report")(function* report(name: string, publicKey: string) {
+const report = Effect.fn(function* report(name: string, publicKey: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   yield* Effect.log(`${name} updater public key: ${publicKey}`);
   const summary = yield* Config.String("GITHUB_STEP_SUMMARY");
   yield* fileSystem.writeFileString(summary, `${name}: \`${publicKey}\`\n`, { flag: "a" });
 });
 
-const ensureKey = Effect.fn("updaterKey.ensureKey")(function* ensureKey(name: string) {
+const ensureKey = Effect.fn(function* ensureKey(name: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const environment = environmentOf(name);
   const api = `repos/${repository}/environments/${environment}`;

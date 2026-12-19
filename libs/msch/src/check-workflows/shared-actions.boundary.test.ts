@@ -23,7 +23,7 @@ const REUSABLE = "workflow_call:";
 /** @hime5 msch.test.shared-actions.read-concurrency */
 const READ_CONCURRENCY = 8;
 
-const fetchPinned = Effect.fn("fetchPinned")(function* fetchPinned(root: string) {
+const fetchPinned = Effect.fn(function* fetchPinned(root: string) {
   const handle = yield* ChildProcess.make("git", ["fetch", "--depth=1", "origin", ACTIONS_REF], {
     cwd: root,
     stdin: "ignore",
@@ -38,7 +38,7 @@ const actionFiles = (names: readonly string[]): readonly string[] =>
     Arr.map((name) => `${SHARED_ACTIONS}/${name}/action.yml`),
   );
 
-const servedFiles = Effect.fn("servedFiles")(function* servedFiles(root: string) {
+const servedFiles = Effect.fn(function* servedFiles(root: string) {
   const files = yield* RepositoryFiles;
   const actions = yield* files.readDirectory(files.join(root, SHARED_ACTIONS));
   const workflows = yield* files.readDirectory(files.join(root, WORKFLOWS));

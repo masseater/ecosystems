@@ -39,9 +39,7 @@ const flattened = (installed: typeof InstalledPlugins.Type): readonly InstalledP
   );
 
 /** @internal */
-export const installedPlugins = Effect.fn("installedPlugins")(function* installedPlugins(
-  home: string,
-) {
+export const installedPlugins = Effect.fn(function* installedPlugins(home: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = path.join(home, ".claude", "plugins", "installed_plugins.json");

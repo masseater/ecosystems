@@ -35,9 +35,7 @@ export class PluginUnloadable extends taggedError<
 /** @hime5 agent-effect-plugins.sync.plugin-sync */
 export type PluginSync = Readonly<{ directory: string; stale: readonly PluginFile[] }>;
 
-const isDefinitionDirectory = Effect.fn("isDefinitionDirectory")(function* isDefinitionDirectory(
-  directory: string,
-) {
+const isDefinitionDirectory = Effect.fn(function* isDefinitionDirectory(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const definition = yield* fs.exists(path.join(directory, DEFINITION));
@@ -45,9 +43,7 @@ const isDefinitionDirectory = Effect.fn("isDefinitionDirectory")(function* isDef
   return definition && manifest;
 });
 
-const childDirectories = Effect.fn("childDirectories")(function* childDirectories(
-  directory: string,
-) {
+const childDirectories = Effect.fn(function* childDirectories(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const names = yield* fs.readDirectory(directory);
@@ -86,7 +82,7 @@ const unloadable =
   (cause: unknown): PluginUnloadable =>
     PluginUnloadable.make({ directory, reason: String(cause) });
 
-const generated = Effect.fn("generated")(function* generated(directory: string) {
+const generated = Effect.fn(function* generated(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fs.readFileString(path.join(directory, MANIFEST));
@@ -104,7 +100,7 @@ const generated = Effect.fn("generated")(function* generated(directory: string) 
 });
 
 /** @internal */
-export const planPlugin = Effect.fn("planPlugin")(function* planPlugin(directory: string) {
+export const planPlugin = Effect.fn(function* planPlugin(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const files = yield* generated(directory).pipe(Effect.mapError(unloadable(directory)));
@@ -126,10 +122,7 @@ export const planPlugin = Effect.fn("planPlugin")(function* planPlugin(directory
 });
 
 /** @internal */
-export const writePlugin = Effect.fn("writePlugin")(function* writePlugin({
-  directory,
-  stale,
-}: PluginSync) {
+export const writePlugin = Effect.fn(function* writePlugin({ directory, stale }: PluginSync) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   yield* Effect.forEach(

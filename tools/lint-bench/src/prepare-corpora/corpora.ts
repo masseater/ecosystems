@@ -22,18 +22,18 @@ const OWN_RANGE = 20;
 /** @hime5 lint-bench.corpora.corpus */
 export type Corpus = Readonly<{ name: CorpusName; root: string; base: string; commit: string }>;
 
-const git = Effect.fn("corpus.git")(function* git(cwd: string, args: readonly string[]) {
+const git = Effect.fn(function* git(cwd: string, args: readonly string[]) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const output = yield* spawner.string(ChildProcess.make("git", [...args], { cwd }));
   return Str.trim(output);
 });
 
-const fresh = Effect.fn("corpus.fresh")(function* fresh(directory: string) {
+const fresh = Effect.fn(function* fresh(directory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   return !(yield* fileSystem.exists(directory));
 });
 
-const nodeCorpus = Effect.fn("corpus.node")(function* nodeCorpus(cache: string) {
+const nodeCorpus = Effect.fn(function* nodeCorpus(cache: string) {
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
   const root = path.join(cache, "nodejs-node");
@@ -47,7 +47,7 @@ const nodeCorpus = Effect.fn("corpus.node")(function* nodeCorpus(cache: string) 
   return { name: CORPUS["nodejs/node"], root, base, commit: NODE_COMMIT } satisfies Corpus;
 });
 
-const ownCorpus = Effect.fn("corpus.own")(function* ownCorpus(repository: string, cache: string) {
+const ownCorpus = Effect.fn(function* ownCorpus(repository: string, cache: string) {
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
   const root = path.join(cache, "masseater.dev");
@@ -62,7 +62,7 @@ const ownCorpus = Effect.fn("corpus.own")(function* ownCorpus(repository: string
 });
 
 /** @internal */
-export const prepareCorpora = Effect.fn("corpus.prepare")(function* prepareCorpora(
+export const prepareCorpora = Effect.fn(function* prepareCorpora(
   repository: string,
   cache: string,
 ) {

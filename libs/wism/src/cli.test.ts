@@ -191,7 +191,7 @@ test(
 );
 
 const isLint = (span: ReceivedSpan): boolean =>
-  span.resource["service.name"] === "wism" && span.name === "wism.lint";
+  span.resource["service.name"] === "wism" && span.name === "lint";
 
 test(
   "traces the lint",

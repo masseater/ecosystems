@@ -48,7 +48,7 @@ const isRefSchema = Schema.is(RefSchema);
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-const definitions = Effect.fn("definitions")(function* definitions(target: Target) {
+const definitions = Effect.fn(function* definitions(target: Target) {
   const roots = target.roots();
   const asts = yield* pipe(
     roots,
@@ -111,7 +111,7 @@ const rootDocument = (
   $defs,
 });
 
-export const csharpTypes = Effect.fn("csharpTypes")(function* csharpTypes(target: Target) {
+export const csharpTypes = Effect.fn(function* csharpTypes(target: Target) {
   const { namespace, framework } = target;
   const names = pipe(
     target.roots(),

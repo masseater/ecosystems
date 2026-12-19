@@ -28,7 +28,7 @@ const RENDER_CONCURRENCY = 8;
 
 const indexFile = (route: string): string => `${fileOf(route)}${INDEX}`;
 
-const renderDocument = Effect.fn("renderDocument")(function* renderDocument(
+const renderDocument = Effect.fn(function* renderDocument(
   context: BookContext,
   document: Document,
 ) {
@@ -80,7 +80,7 @@ const overviewFile = (context: BookContext): SiteFile => ({
   }),
 });
 
-export const renderBook = Effect.fn("renderBook")(function* renderBook(input: {
+export const renderBook = Effect.fn(function* renderBook(input: {
   readonly books: readonly Book[];
   readonly book: Book;
   readonly base: string;

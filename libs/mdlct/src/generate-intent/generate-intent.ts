@@ -17,7 +17,7 @@ const Manifest = Schema.fromJsonString(
 );
 
 /** @internal */
-export const generateIntent = Effect.fn("generateIntent")(function* generateIntent(root: string) {
+export const generateIntent = Effect.fn(function* generateIntent(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const manifest = yield* fs

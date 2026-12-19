@@ -89,7 +89,7 @@ const typedCases: readonly Case[] = pipe(
   Option.getOrElse((): readonly Case[] => []),
 );
 
-const bytesOf = Effect.fn("bytesOf")(function* bytesOf(file: string) {
+const bytesOf = Effect.fn(function* bytesOf(file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const fixture = yield* path.fromFileUrl(new URL(`fixtures/dawtool/${file}`, import.meta.url));

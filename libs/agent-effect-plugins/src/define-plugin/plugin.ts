@@ -29,7 +29,7 @@ const installerOf = (plugin: PluginData): readonly PluginFile[] =>
     Option.toArray,
   );
 
-export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
+export const pluginFiles = Effect.fn(function* pluginFiles(
   plugin: PluginData,
   fields: PackageFields,
 ) {
@@ -40,10 +40,7 @@ export const pluginFiles = Effect.fn("pluginFiles")(function* pluginFiles(
 
 const decodeModule = Schema.decodeUnknownEffect(PluginModuleSchema);
 
-export const moduleFiles = Effect.fn("moduleFiles")(function* moduleFiles(
-  loaded: unknown,
-  fields: PackageFields,
-) {
+export const moduleFiles = Effect.fn(function* moduleFiles(loaded: unknown, fields: PackageFields) {
   const plugin = yield* decodeModule(loaded);
   return yield* pluginFiles(plugin.plugin, fields);
 });

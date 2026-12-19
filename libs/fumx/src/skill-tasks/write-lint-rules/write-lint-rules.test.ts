@@ -96,10 +96,7 @@ const configWith = (plugin: Plugin, rules: LintConfig["rules"]): unknown => ({
 /** @hime5 fumx.test.skill-tasks.write-lint-rules.expected-config */
 const EXPECTED_CONFIG = configWith(expectedPlugin, { [RULE_ID]: "warn" });
 
-const positionsIn = Effect.fn("positionsIn")(function* positionsIn(
-  config: LintConfig,
-  text: string,
-) {
+const positionsIn = Effect.fn(function* positionsIn(config: LintConfig, text: string) {
   const found = yield* lintText({ path: PATH, text, config });
   return pipe(
     found,
@@ -109,7 +106,7 @@ const positionsIn = Effect.fn("positionsIn")(function* positionsIn(
   );
 });
 
-const grade = Effect.fn("grade")(function* grade(config: unknown, text: string) {
+const grade = Effect.fn(function* grade(config: unknown, text: string) {
   const section = lintSection(config);
   return {
     configured: yield* positionsIn(section, text),
@@ -130,7 +127,7 @@ const defaultExport = (loaded: unknown): unknown =>
     Option.getOrElse((): unknown => ({})),
   );
 
-const songIn = Effect.fn("songIn")(function* songIn(directory: string) {
+const songIn = Effect.fn(function* songIn(directory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.readFileString(`${directory}/song.fumx`);
 });

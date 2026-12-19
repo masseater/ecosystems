@@ -118,11 +118,7 @@ const groupOf = (trigger: TriggerData, { command, args, timeout, async }: Comman
   return { ...matcher, hooks: [entry] };
 };
 
-const groupsOf = Effect.fn("groupsOf")(function* groupsOf(
-  root: string,
-  installs: boolean,
-  hook: HookData,
-) {
+const groupsOf = Effect.fn(function* groupsOf(root: string, installs: boolean, hook: HookData) {
   const module = yield* moduleIn(root, hook);
   return pipe(
     triggersOf(hook.on),
@@ -154,7 +150,7 @@ const modulesOf = (plugin: PluginData): Partial<Pick<HooksFile, "modules">> =>
     Option.match({ onNone: () => ({}), onSome: (modules) => ({ modules }) }),
   );
 
-const hooksFileOf = Effect.fn("hooksFileOf")(function* hooksFileOf(plugin: PluginData) {
+const hooksFileOf = Effect.fn(function* hooksFileOf(plugin: PluginData) {
   const entries = yield* perHook(plugin, groupsOf);
   return pipe(
     [installOnly(plugin), ...entries],
@@ -187,7 +183,7 @@ export const hasHooksFile = (plugin: PluginData): boolean =>
   Arr.isReadonlyArrayNonEmpty(plugin.modules ?? []) ||
   plugin.installDependencies === true;
 
-export const claudeFiles = Effect.fn("claudeFiles")(function* claudeFiles(
+export const claudeFiles = Effect.fn(function* claudeFiles(
   plugin: PluginData,
   fields: PackageFields,
 ) {
