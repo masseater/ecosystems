@@ -1,5 +1,5 @@
 import { layer as cloudflareTracer } from "@alchemy.run/cloudflare/Workers/CloudflareTracer";
-import { Effect, Exit, Layer, Logger, Option, Tracer, pipe } from "effect";
+import { Effect, Exit, Layer, Logger, Option, Predicate, Tracer, pipe } from "effect";
 
 import { withException } from "#/exception/index.ts";
 import { failures } from "#/failure.ts";
@@ -16,13 +16,36 @@ const answered = (exit: Exit.Exit<unknown, unknown>): Exit.Exit<unknown, unknown
   return exit;
 };
 
-const answersAreNotFailures = (tracer: Tracer.Tracer): Tracer.Tracer =>
-  Tracer.make({
+/** @hime5 workers-otel.workers-tracing-effect-tracing.span-start */
+type SpanStart =
+  Parameters<Tracer.Tracer["span"]> extends readonly [infer Options] ? Options : never;
+
+const continuedFrom =
+  (live: ReadonlyMap<string, Tracer.Span>) =>
+  (options: SpanStart): SpanStart =>
+    pipe(
+      options.parent,
+      Option.filter((parent): parent is Tracer.ExternalSpan =>
+        Predicate.isTagged(parent, "ExternalSpan"),
+      ),
+      Option.flatMap((parent) => Option.fromUndefinedOr(live.get(parent.spanId))),
+      Option.match({
+        onNone: () => options,
+        onSome: (span) => ({ ...options, parent: Option.some(span), root: false }),
+      }),
+    );
+
+const answersAreNotFailures = (tracer: Tracer.Tracer): Tracer.Tracer => {
+  const live = new Map<string, Tracer.Span>();
+  const continued = continuedFrom(live);
+  return Tracer.make({
     span: (options) => {
-      const span = tracer.span(options);
+      const span = tracer.span(continued(options));
       const end = span.end.bind(span);
+      live.set(span.spanId, span);
       return Object.assign(span, {
         end: (endTime: bigint, exit: Exit.Exit<unknown, unknown>): void => {
+          live.delete(span.spanId);
           end(endTime, answered(exit));
         },
       });
@@ -32,6 +55,7 @@ const answersAreNotFailures = (tracer: Tracer.Tracer): Tracer.Tracer =>
       Option.match({ onNone: () => ({}), onSome: (context) => ({ context }) }),
     ),
   });
+};
 
 /** @hime5 workers-otel.workers-tracing-effect-tracing.answering-tracer */
 const answeringTracer = Layer.effect(
