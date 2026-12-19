@@ -149,25 +149,23 @@ const paragraphOf = ({
 const isSentence = (node: TxtParentNodeWithSentenceNodeContent): node is TxtSentenceNode =>
   node.type === SentenceSplitterSyntax.Sentence;
 
+const opened = (whole: ReadonlySet<string>, node: Inline): readonly TxtSentenceNode[] => {
+  if (SKIPPED_TYPES.has(node.type) || !isOpened(whole, node)) {
+    return [];
+  }
+  return pipe(splitAST(paragraphOf(node), SPLIT_OPTIONS).children, Arr.filter(isSentence));
+};
+
 const pairsOf =
   (whole: ReadonlySet<string>) =>
   (sentence: TxtSentenceNode): readonly Pair[] => [
     ...sentence.contexts,
-    ...pipe(sentence.children, Arr.flatMap(innerPairsOf(whole))),
-  ];
-
-const innerPairsOf =
-  (whole: ReadonlySet<string>) =>
-  (node: Inline): readonly Pair[] => {
-    if (SKIPPED_TYPES.has(node.type) || !isOpened(whole, node)) {
-      return [];
-    }
-    return pipe(
-      splitAST(paragraphOf(node), SPLIT_OPTIONS).children,
-      Arr.filter(isSentence),
+    ...pipe(
+      sentence.children,
+      Arr.flatMap((node) => opened(whole, node)),
       Arr.flatMap(pairsOf(whole)),
-    );
-  };
+    ),
+  ];
 
 const piecesOf = (leaf: TextLeaf, marks: readonly number[]): readonly Leaf[] => {
   const end = leaf.start + Str.length(leaf.text);

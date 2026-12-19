@@ -12,7 +12,9 @@ const PNPM_SOURCES = '[[include]]\npath = "../.pnpm/crates/config.toml"\noptiona
 const reportsUnwritten = Effect.gen(function* reportsUnwritten() {
   const root = yield* directoryWith({ ".cargo/config.toml": PNPM_SOURCES, "Cargo.toml": "" });
 
-  expect(yield* unwrittenIncludes(root)).toStrictEqual(["../.pnpm/crates/config.toml"]);
+  const unwritten = yield* unwrittenIncludes(root);
+
+  expect(unwritten).toStrictEqual(["../.pnpm/crates/config.toml"]);
 });
 
 /** @hime5 msch.test.cargo-config.passes-written */
@@ -23,26 +25,35 @@ const passesWritten = Effect.gen(function* passesWritten() {
     ".pnpm/crates/config.toml": "",
   });
 
-  expect(yield* unwrittenIncludes(root)).toStrictEqual([]);
+  const unwritten = yield* unwrittenIncludes(root);
+
+  expect(unwritten).toStrictEqual([]);
 });
 
 /** @hime5 msch.test.cargo-config.reads-string-form */
 const readsStringForm = Effect.gen(function* readsStringForm() {
   const root = yield* directoryWith({ ".cargo/config.toml": 'include = "missing.toml"\n' });
 
-  expect(yield* unwrittenIncludes(root)).toStrictEqual(["missing.toml"]);
+  const unwritten = yield* unwrittenIncludes(root);
+
+  expect(unwritten).toStrictEqual(["missing.toml"]);
 });
 
 /** @hime5 msch.test.cargo-config.without-config */
 const withoutConfig = Effect.gen(function* withoutConfig() {
   const root = yield* directoryWith({ "Cargo.toml": "" });
 
-  expect(yield* unwrittenIncludes(root)).toStrictEqual([]);
+  const unwritten = yield* unwrittenIncludes(root);
+
+  expect(unwritten).toStrictEqual([]);
 });
 
 layer(fixtureLayer)("unwritten cargo config includes", (it) => {
   it.effect("names an include whose file pnpm has not written yet", () => reportsUnwritten);
+
   it.effect("names nothing once every included file is written", () => passesWritten);
+
   it.effect("reads an include given as a single path", () => readsStringForm);
+
   it.effect("names nothing without a cargo config", () => withoutConfig);
 });
