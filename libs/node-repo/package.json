@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/node-repo",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "description": "Effect building blocks for Node.js tools and repository automation: an Effect entry point with OTLP, Claude Code plugin helpers, readers of npm and pnpm files, GitHub Actions steps, commands, file import mapping, Rust and C# types generated from Effect Schema, a resident local model server, and call counting for library exports.",
   "keywords": [
     "actions",
@@ -134,7 +134,7 @@
     "@pnpm/workspace.projects-reader": ">=1101.1.9",
     "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
     "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
-    "@r_masseater/quinvaro": "workspace:^",
+    "@r_masseater/quinvaro": "workspace:*",
     "@vscode/tree-sitter-wasm": ">=0.3.1",
     "effect": "^4.1.0",
     "quicktype-core": ">=26.0.0",
