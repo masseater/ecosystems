@@ -111,7 +111,10 @@ export const encloses = (pair: Pair, at: number): boolean => {
 const isParent = (node: Inline): node is TxtParentNode =>
   Predicate.hasProperty(node, "children") && Arr.isArray(node.children);
 
-const isOpened = (whole: ReadonlySet<string>, node: Inline): node is TxtParentNode =>
+/** @hime5 textlint-rule-preset-ja.sentences.phrasing-parent */
+type PhrasingParent = TxtParentNode & Pick<TxtParagraphNode, "children">;
+
+const isOpened = (whole: ReadonlySet<string>, node: Inline): node is PhrasingParent =>
   !TEXT_TYPES.has(node.type) && isParent(node) && !whole.has(node.type);
 
 const leavesOf =
@@ -130,7 +133,12 @@ const leavesOf =
     return [{ kind: "node", node }];
   };
 
-const paragraphOf = ({ raw, range, loc, children }: TxtParentNode): TxtParagraphNode => ({
+const paragraphOf = ({
+  raw,
+  range,
+  loc,
+  children,
+}: Pick<TxtParagraphNode, "raw" | "range" | "loc" | "children">): TxtParagraphNode => ({
   type: PARAGRAPH,
   raw,
   range,
