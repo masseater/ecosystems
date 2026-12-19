@@ -1,15 +1,15 @@
-import { hasExtension } from "@r_masseater/quinvaro";
-import type { TxtParentNode } from "@textlint/ast-node-types";
+import { extensionOf } from "@r_masseater/quinvaro";
+import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
-import { Array as Arr, Match, Option, Order, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
 
-import { maskedSource, outermost } from "#/masked-source.ts";
-import type { Inline } from "#/masked-source.ts";
-import { sentenceRanges } from "#/sentence-ranges.ts";
-import type { Range } from "#/sentence-ranges.ts";
+import { getTokenizer } from "#/morphemes/index.ts";
+import type { Morpheme, Tokenizer } from "#/morphemes/index.ts";
+import { blockSentences, isComma, isSpace, isSymbol, isTrailingSymbol } from "#/sentences/index.ts";
+import type { Inline, Sentence, Word } from "#/sentences/index.ts";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.extensions */
-const EXTENSIONS = [
+const EXTENSIONS: ReadonlySet<string> = new Set([
   ".md",
   ".mdx",
   ".ts",
@@ -37,183 +37,256 @@ const EXTENSIONS = [
   ".csv",
   ".ini",
   ".env",
-] as const;
+]);
 
-const alternation = (extensions: readonly string[]): string =>
-  pipe(extensions, Arr.map(Str.replace(".", "[.]")), Arr.join("|"));
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.file-name-symbols */
+const FILE_NAME_SYMBOLS: ReadonlySet<string> = new Set([".", "/", "-", "_", "@", "~"]);
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.file-name */
-const FILE_NAME = new RegExp(
-  String.raw`(?<![\w/.~-])[\w@.~/-]*[\w-](?:${alternation(EXTENSIONS)})(?![\w-])`,
-  "giu",
-);
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-base */
+const LINK_BASE = "file:///";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.located */
-const LOCATED = /^\s*にあ(?:る|ります)$/u;
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.unknown */
+const UNKNOWN = "UNKNOWN";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.separator */
-const SEPARATOR = /^\s*[、と]\s*$/u;
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.particle */
+const PARTICLE = "助詞";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.trailing-symbols */
-const TRAILING_SYMBOLS = /[\s。．.！!？?」』）)】]+$/u;
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic-particle */
+const TOPIC_PARTICLE = "係助詞";
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.verb */
+const VERB = "動詞";
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.auxiliary */
+const AUXILIARY = "助動詞";
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.plain-form */
+const PLAIN_FORM = "基本形";
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.continuative-form */
+const CONTINUATIVE_FORM = "連用形";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic */
 const TOPIC = "は";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.clause-break */
-const CLAUSE_BREAK = "、";
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.at */
+const AT = "に";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.opaque-mark */
-const OPAQUE_MARK = "\u{E001}";
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.be */
+const BE = "ある";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-base */
-const LINK_BASE = "file:///";
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.polite */
+const POLITE = "ます";
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.and */
+const AND = "と";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.message */
 const MESSAGE =
   "内容の置き場所を「〜は〜にある」と書くのは不自然な日本語です。「〜は [ファイル] に書いてある」「〜は [ファイル] を読む」のように、動詞で書き直してください。";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.piece */
-interface Piece {
-  readonly text: string;
-  readonly ref: boolean;
-}
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.unit */
+type Unit =
+  | { readonly kind: "file" }
+  | { readonly kind: "morpheme"; readonly morpheme: Morpheme }
+  | { readonly kind: "other" };
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.ref-piece */
-const REF_PIECE: Piece = { text: "", ref: true };
+type MorphemeWord = Extract<Word, { readonly kind: "morpheme" }>;
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.empty-piece */
-const EMPTY_PIECE: Piece = { text: "", ref: false };
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.test */
+type Test = (morpheme: Morpheme) => boolean;
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.by-start */
-const BY_START = Order.mapInput(Order.Number, ([start]: Range) => start);
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.is-file-node */
+type IsFileNode = (node: Inline) => boolean;
 
-const isFileName = (path: string): boolean => hasExtension(EXTENSIONS)(Str.toLowerCase(path));
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.file */
+const FILE: Unit = { kind: "file" };
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.other */
+const OTHER: Unit = { kind: "other" };
+
+const isFileName = (name: string): boolean =>
+  pipe(
+    extensionOf(name),
+    Option.exists((extension) => EXTENSIONS.has(Str.toLowerCase(extension))),
+  );
 
 const isFileLink = (url: string): boolean =>
   !URL.canParse(url) && isFileName(new URL(url, LINK_BASE).pathname);
 
-const isOpaque = (node: Inline): boolean =>
-  Match.value(node).pipe(
-    Match.discriminators("type")({
-      Code: () => true,
-      Html: () => true,
-      Image: () => true,
-      ImageReference: () => true,
-      Link: () => true,
-      LinkReference: () => true,
-    }),
-    Match.orElse(() => false),
-  );
+const fileNodeOf =
+  (code: string): IsFileNode =>
+  (node) =>
+    (Predicate.hasProperty(node, "url") && Predicate.isString(node.url) && isFileLink(node.url)) ||
+    (node.type === code &&
+      Predicate.hasProperty(node, "value") &&
+      Predicate.isString(node.value) &&
+      isFileName(node.value));
 
-const isRef = (node: Inline): boolean =>
-  Match.value(node).pipe(
-    Match.discriminators("type")({
-      Code: (code) => isFileName(code.value),
-      Link: (link) => isFileLink(link.url),
-    }),
-    Match.orElse(() => false),
-  );
-
-const relative =
-  ([base]: Range) =>
-  ({ range: [start, end] }: Inline): Range => [start - base, end - base];
-
-const matchRange = (match: Readonly<RegExpMatchArray>): Option.Option<Range> => {
-  const [found] = match;
-  return Option.map(Option.fromNullishOr(match.index), (start): Range => [
-    start,
-    start + found.length,
-  ]);
-};
-
-const bareRefs = (text: string): readonly Range[] =>
-  pipe(Arr.fromIterable(Str.matchAll(FILE_NAME)(text)), Arr.map(matchRange), Arr.getSomes);
-
-const textPiece = (text: string, [start, end]: Range): Piece => ({
-  text: Str.slice(start, end)(text),
-  ref: false,
-});
-
-const piecesOf = (text: string, refs: readonly Range[], [start, end]: Range): readonly Piece[] =>
-  pipe(
-    refs,
-    Arr.findFirst(([from, to]) => from >= start && to <= end),
-    Option.match({
-      onNone: (): readonly Piece[] => [textPiece(text, [start, end])],
-      onSome: ([from, to]): readonly Piece[] => [
-        textPiece(text, [start, from]),
-        REF_PIECE,
-        ...piecesOf(text, refs, [to, end]),
-      ],
-    }),
-  );
-
-const skipChain = (rest: readonly Piece[]): readonly Piece[] => {
-  const [separator = EMPTY_PIECE, previous = EMPTY_PIECE, ...more] = rest;
-  if (previous.ref && SEPARATOR.test(separator.text)) {
-    return skipChain(more);
-  }
-  return rest;
-};
-
-const appendPiece = (
-  clauses: Arr.NonEmptyReadonlyArray<Piece>,
-  piece: Piece,
-): Arr.NonEmptyArray<Piece> => {
-  const [first, ...rest] = Str.split(piece.text, CLAUSE_BREAK);
-  const current = Arr.lastNonEmpty(clauses);
-  const joined: Piece = { text: `${current.text}${first}`, ref: current.ref || piece.ref };
-  const started = pipe(
-    rest,
-    Arr.map((text): Piece => ({ text, ref: false })),
-  );
-  return Arr.appendAll(Arr.append(Arr.initNonEmpty(clauses), joined), started);
-};
-
-const lastClause = (head: readonly Piece[]): Option.Option<Piece> =>
-  pipe(
-    Arr.reduce(head, Arr.of(EMPTY_PIECE), appendPiece),
-    Arr.filter(({ text, ref }) => ref || Str.isNonEmpty(Str.trim(text))),
-    Arr.last,
-  );
-
-const isLocatedAtFile = (pieces: readonly Piece[]): boolean => {
-  const [tail = EMPTY_PIECE, last = EMPTY_PIECE, ...rest] = Arr.reverse(pieces);
-  return (
-    last.ref &&
-    LOCATED.test(Str.replace(TRAILING_SYMBOLS, "")(tail.text)) &&
+const isNamePart = (morpheme: Morpheme): boolean =>
+  morpheme.word_type === UNKNOWN &&
+  (!isSymbol(morpheme) ||
     pipe(
-      Arr.reverse(skipChain(rest)),
-      lastClause,
-      Option.exists(({ text, ref }) => !ref && Str.includes(TOPIC)(text)),
-    )
+      Str.split(morpheme.surface_form, ""),
+      Arr.every((char) => FILE_NAME_SYMBOLS.has(char)),
+    ));
+
+const isNamePartAt =
+  (at: number) =>
+  (word: Word): word is MorphemeWord =>
+    word.kind === "morpheme" && word.at === at && isNamePart(word.morpheme);
+
+const unitOf =
+  (isFileNode: IsFileNode) =>
+  (word: Word): Unit => {
+    if (word.kind === "morpheme") {
+      return { kind: "morpheme", morpheme: word.morpheme };
+    }
+    if (isFileNode(word.node)) {
+      return FILE;
+    }
+    return OTHER;
+  };
+
+const nameOf = (name: readonly MorphemeWord[]): string =>
+  pipe(
+    name,
+    Arr.map(({ morpheme }) => morpheme.surface_form),
+    Arr.join(""),
+  );
+
+const unitsOf = (isFileNode: IsFileNode, words: readonly Word[]): readonly Unit[] =>
+  Arr.flatten(
+    Arr.chop(words, (rest): readonly [readonly Unit[], readonly Word[]] => {
+      const head = Arr.headNonEmpty(rest);
+      const [name, after] = Arr.span(rest, isNamePartAt(head.at));
+      if (!Arr.isReadonlyArrayNonEmpty(name)) {
+        return [[unitOf(isFileNode)(head)], Arr.tailNonEmpty(rest)];
+      }
+      if (isFileName(nameOf(name))) {
+        return [[FILE], after];
+      }
+      return [pipe(name, Arr.map(unitOf(isFileNode))), after];
+    }),
+  );
+
+const isMorpheme =
+  (test: Test) =>
+  (unit: Unit): boolean =>
+    unit.kind === "morpheme" && test(unit.morpheme);
+
+const isFile = (unit: Unit): boolean => unit.kind === "file";
+
+const isAt: Test = (morpheme) => morpheme.pos === PARTICLE && morpheme.basic_form === AT;
+
+const isBe =
+  (form: string): Test =>
+  (morpheme) =>
+    morpheme.pos === VERB && morpheme.basic_form === BE && morpheme.conjugated_form === form;
+
+const isPolite: Test = (morpheme) =>
+  morpheme.pos === AUXILIARY &&
+  morpheme.basic_form === POLITE &&
+  morpheme.conjugated_form === PLAIN_FORM;
+
+const isTopic: Test = (morpheme) =>
+  morpheme.pos === PARTICLE &&
+  morpheme.pos_detail_1 === TOPIC_PARTICLE &&
+  morpheme.basic_form === TOPIC;
+
+const isJoint: Test = (morpheme) =>
+  isComma(morpheme) || (morpheme.pos === PARTICLE && morpheme.basic_form === AND);
+
+const isBreak: Test = (morpheme) => isSpace(morpheme) || isComma(morpheme);
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.located */
+const LOCATED: readonly (readonly Test[])[] = [
+  [isAt, isBe(PLAIN_FORM)],
+  [isAt, isBe(CONTINUATIVE_FORM), isPolite],
+];
+
+const withoutLast =
+  (test: (unit: Unit) => boolean) =>
+  (units: readonly Unit[]): Option.Option<readonly Unit[]> =>
+    Arr.matchRight(units, {
+      onEmpty: () => Option.none(),
+      onNonEmpty: (init, last) =>
+        pipe(Option.some(last), Option.filter(test), Option.as<readonly Unit[]>(init)),
+    });
+
+const withoutTrailing =
+  (test: (unit: Unit) => boolean) =>
+  (units: readonly Unit[]): readonly Unit[] =>
+    pipe(units, Arr.reverse, Arr.dropWhile(test), Arr.reverse);
+
+const withoutSpaces = withoutTrailing(isMorpheme(isSpace));
+
+const withoutFile = (units: readonly Unit[]): Option.Option<readonly Unit[]> =>
+  withoutLast(isFile)(withoutSpaces(units));
+
+const withoutTail =
+  (units: readonly Unit[]) =>
+  (tail: readonly Test[]): Option.Option<readonly Unit[]> =>
+    Arr.reduceRight(tail, Option.some(units), (rest, test) => {
+      const strip = withoutLast(isMorpheme(test));
+      return pipe(rest, Option.flatMap(strip));
+    });
+
+const withoutLocated = (units: readonly Unit[]): Option.Option<readonly Unit[]> =>
+  pipe(LOCATED, Arr.map(withoutTail(units)), Arr.getSomes, Arr.head);
+
+const beforeChain = (units: readonly Unit[]): readonly Unit[] =>
+  pipe(
+    withoutLast(isMorpheme(isJoint))(withoutSpaces(units)),
+    Option.flatMap(withoutFile),
+    Option.match({ onNone: () => units, onSome: beforeChain }),
+  );
+
+const lastClause = (units: readonly Unit[]): readonly Unit[] =>
+  pipe(
+    units,
+    withoutTrailing(isMorpheme(isBreak)),
+    Arr.reverse,
+    Arr.takeWhile((unit) => !isMorpheme(isComma)(unit)),
+    Arr.reverse,
+  );
+
+const isTopicClause = (clause: readonly Unit[]): boolean =>
+  pipe(clause, Arr.some(isMorpheme(isTopic))) && !pipe(clause, Arr.some(isFile));
+
+const isLocatedAtFile = (units: readonly Unit[]): boolean => {
+  const trimmed = withoutTrailing(isMorpheme(isTrailingSymbol))(units);
+  return pipe(
+    withoutLocated(trimmed),
+    Option.flatMap(withoutFile),
+    Option.map(beforeChain),
+    Option.map(lastClause),
+    Option.exists(isTopicClause),
   );
 };
 
-const violations = (source: string, paragraph: TxtParentNode): readonly Range[] => {
-  const opaque = outermost(paragraph, Option.liftPredicate(isOpaque));
-  const masks = pipe(
-    opaque,
-    Arr.map((node) => ({ range: node.range, mark: OPAQUE_MARK })),
+const violations = (isFileNode: IsFileNode, sentences: readonly Sentence[]): readonly Sentence[] =>
+  pipe(
+    sentences,
+    Arr.filter(({ words }) => isLocatedAtFile(unitsOf(isFileNode, words))),
   );
-  const text = maskedSource(source, paragraph.range, masks);
-  const nodeRefs = pipe(opaque, Arr.filter(isRef), Arr.map(relative(paragraph.range)));
-  const refs = Arr.sort([...nodeRefs, ...bareRefs(text)], BY_START);
-  return pipe(
-    sentenceRanges(text),
-    Arr.filter((range) => isLocatedAtFile(piecesOf(text, refs, range))),
-  );
-};
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.rule */
 export const noNiAruFile: TextlintRuleModule = (context) => {
-  const { Syntax, RuleError, report, getSource, locator } = context;
+  const { Syntax, RuleError, report, locator } = context;
+  const whole: ReadonlySet<string> = new Set([Syntax.Link, Syntax.LinkReference]);
+  const isFileNode = fileNodeOf(Syntax.Code);
   return {
-    [Syntax.Paragraph]: (node): void => {
-      for (const [start, end] of violations(getSource(node), node)) {
-        report(node, new RuleError(MESSAGE, { padding: locator.range([start, end]) }));
-      }
+    [Syntax.Paragraph]: (node: TxtParagraphNode): Promise<void> => {
+      const reportAll = (tokenizer: Tokenizer): void => {
+        for (const { range } of violations(
+          isFileNode,
+          blockSentences({ tokenizer, whole }, node),
+        )) {
+          report(node, new RuleError(MESSAGE, { padding: locator.range(range) }));
+        }
+      };
+      return Effect.promise(getTokenizer).pipe(Effect.map(reportAll), Effect.runPromise);
     },
   };
 };

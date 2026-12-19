@@ -1,6 +1,6 @@
 # Workers under Miniflare
 
-A Worker running in Miniflare does not read `OTEL_*` variables. Its spans and logs come out of workerd as tail events, and `tailWorker` from `@r_masseater/workers-otel/vitest-otlp/workers` builds a streaming tail Worker that turns them into OTLP and posts them to the receiver. The spans are then the ones Cloudflare records in production: `fetch` for the request (with `url.full`), binding spans such as `kv_put`, and the app's own spans when the Worker uses `run` from `@r_masseater/workers-otel/workers-tracing/effect`.
+A Worker running in Miniflare does not read `OTEL_*` variables. Its spans and logs come out of workerd as tail events, and `tailWorker` from `@r_masseater/workers-otel/vitest-otlp/workers` builds a streaming tail Worker that turns them into OTLP and posts them to the receiver. The spans are then the ones Cloudflare records in production: `fetch` for the request (with `url.full`), binding spans such as `kv_put`, and the app's own spans when the Worker is an Effect Worker with `Cloudflare.Telemetry()` or uses `run` from `@r_masseater/workers-otel/workers-tracing/effect`.
 
 ```ts
 import { waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";

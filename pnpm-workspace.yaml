@@ -66,7 +66,7 @@ catalog:
   langium-cli: 4.5.0
   vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.15.0
-  "@r_masseater/vite-plus-adopt": 0.50.0
+  "@r_masseater/vite-plus-adopt": 0.52.0
   oxlint-plugin-eslint: 1.97.0
   "@cloudflare/workers-types": 5.20261210.1
   "@effect/platform-node": 4.2.1
@@ -208,6 +208,7 @@ overrides:
   "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
+  "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
 peerDependencyRules:
   allowAny:
     - vite

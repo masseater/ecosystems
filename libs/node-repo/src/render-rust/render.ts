@@ -79,8 +79,11 @@ const floatsIn = (items: readonly Item[]): ((name: string) => boolean) => {
   return isFloat;
 };
 
-const constantLine = ({ name, value }: Constant): string => {
-  const rustName = screamingSnakeCase(name);
+const constantName = ({ name }: Constant): string => screamingSnakeCase(name);
+
+const constantLine = (constant: Constant): string => {
+  const rustName = constantName(constant);
+  const { value } = constant;
   return Match.value(value).pipe(
     Match.when(Predicate.isString, (text) => `pub const ${rustName}: &str = "${escape(text)}";`),
     Match.when(
@@ -186,3 +189,11 @@ export const render = (rendering: Rendering): string => {
   );
   return `${pipe(sections, Array.join("\n\n"))}\n`;
 };
+
+export const declaredNames = ({ items, constants }: Rendering): readonly string[] => [
+  ...pipe(
+    items,
+    Array.map(({ name }) => name),
+  ),
+  ...pipe(constants, Array.map(constantName)),
+];

@@ -1,7 +1,13 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Exit, Option, Schema } from "effect";
 
-import type { HandWrittenCopies, StaleRust, UnsupportedSchema, RustFile } from "./effect2rs.ts";
+import type {
+  HandWrittenCopies,
+  RustFile,
+  RustFileFailed,
+  StaleRust,
+  UnsupportedSchema,
+} from "./effect2rs.ts";
 import { checkRust, effect2rs } from "./effect2rs.ts";
 
 /** @hime5 node-repo.test.effect2rs-check-rust.header */
@@ -28,7 +34,7 @@ const input = { header: HEADER, definitions: { NOTE_ORIGIN: "https://example.tes
 const check = (
   current: Option.Option<string>,
   siblings: readonly RustFile[],
-): Effect.Effect<void, StaleRust | HandWrittenCopies | UnsupportedSchema> =>
+): Effect.Effect<void, StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed> =>
   checkRust({ ...input, path: PATH, current, siblings });
 
 it.effect("a fresh output with unrelated Rust beside it passes", () =>
@@ -97,6 +103,19 @@ it.effect("names that only appear in use, impl, or fn are not copies", () =>
         "use crate::protocol::Note;\nimpl Note {}\nfn note(note: &Note) -> &str { &note.text }\n",
     };
     const result = yield* Effect.exit(check(Option.some(source), [uses]));
+
+    expect(Exit.isSuccess(result)).toBe(true);
+  }),
+);
+
+it.effect("declarations inside comments and strings are not copies", () =>
+  Effect.gen(function* body() {
+    const source = yield* effect2rs(input);
+    const notes = {
+      path: "src/notes.rs",
+      source: '/*\npub struct Note {}\n*/\nconst EXAMPLE: &str = "\nstruct Note;\n";\n',
+    };
+    const result = yield* Effect.exit(check(Option.some(source), [notes]));
 
     expect(Exit.isSuccess(result)).toBe(true);
   }),

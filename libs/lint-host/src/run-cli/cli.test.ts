@@ -131,9 +131,12 @@ const sectionIn = Effect.fn(function* sectionIn(files: Readonly<Record<string, s
   return yield* readSection(source, root);
 });
 
+/** @hime5 lint-host.test.cli.empty-file-system */
+const emptyFileSystem = FileSystem.makeNoop({ exists: () => Effect.succeed(false) });
+
 const runLintMainWith = (
   options: LintMainOptions = {},
-): Effect.Effect<LintMainOutcome, Failed | PlatformError, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<LintMainOutcome, Failed | PlatformError, Path.Path> =>
   Effect.gen(function* runLintMain() {
     const spawned: (readonly string[])[] = [];
     const calls: RecordedLintCall[] = [];
@@ -155,6 +158,7 @@ const runLintMainWith = (
     };
     yield* lintMain(cli, []).pipe(
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+      Effect.provideService(FileSystem.FileSystem, emptyFileSystem),
     );
     return { spawned, calls };
   });

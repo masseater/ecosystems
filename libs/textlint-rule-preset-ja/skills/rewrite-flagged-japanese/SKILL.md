@@ -92,5 +92,5 @@ Run textlint on the edited files. The task is done when no `@r_masseater/ja/*` f
 
 - [no-taigendome](../../src/check-taigendome/no-taigendome.ts) and [its tests](../../src/check-taigendome/no-taigendome.test.ts)
 - [no-ni-aru-file](../../src/check-ni-aru-file/no-ni-aru-file.ts) and [its tests](../../src/check-ni-aru-file/no-ni-aru-file.test.ts)
-- [sentence splitting](../../src/sentence-ranges.ts)
+- [sentence splitting](../../src/sentences/sentences.ts)
 - [task check](../../src/skill-tasks.test.ts)

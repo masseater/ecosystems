@@ -17,7 +17,8 @@ import {
 import { copiesOf, handWrittenCopies, RustFileFailed, staleRust } from "#/check-rust/index.ts";
 import type { HandWrittenCopies, RustFile, StaleRust } from "#/check-rust/index.ts";
 import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
-import { render } from "#/render-rust/index.ts";
+import { declaredNames, render } from "#/render-rust/index.ts";
+import type { Rendering } from "#/render-rust/index.ts";
 import { itemOf, UnsupportedSchema } from "#/rust-item/index.ts";
 import type { Constant } from "#/rust-item/index.ts";
 
@@ -129,7 +130,7 @@ const renamed = (name: string): UnsupportedSchema =>
     reason: "another schema has the same name, or a recursive schema has no identifier",
   });
 
-export const effect2rs = Effect.fn(function* effect2rs(input: Effect2rsInput) {
+const renderingOf = Effect.fn(function* renderingOf(input: Effect2rsInput) {
   const constants = yield* pipe(
     Record.toEntries(input.definitions),
     Array.filter(([, value]) => !Schema.isSchema(value)),
@@ -147,7 +148,7 @@ export const effect2rs = Effect.fn(function* effect2rs(input: Effect2rsInput) {
   );
   const items = yield* Effect.forEach(named, itemOf(references), { concurrency: 1 });
   const external = input.external ?? {};
-  return render({
+  const rendering: Rendering = {
     header: input.header,
     derive: input.derive ?? [],
     items: pipe(
@@ -160,7 +161,13 @@ export const effect2rs = Effect.fn(function* effect2rs(input: Effect2rsInput) {
     ),
     external,
     constants,
-  });
+  };
+  return rendering;
+});
+
+export const effect2rs = Effect.fn(function* effect2rs(input: Effect2rsInput) {
+  const rendering = yield* renderingOf(input);
+  return render(rendering);
 });
 
 /** @hime5 node-repo.effect2rs.rust-check */
@@ -171,7 +178,8 @@ export interface RustCheck extends Effect2rsInput {
 }
 
 export const checkRust = Effect.fn(function* checkRust(check: RustCheck) {
-  const source = yield* effect2rs(check);
+  const rendering = yield* renderingOf(check);
+  const source = render(rendering);
   yield* pipe(
     check.current,
     Option.filter((current) => current === source),
@@ -180,11 +188,12 @@ export const checkRust = Effect.fn(function* checkRust(check: RustCheck) {
       onSome: () => Effect.void,
     }),
   );
+  const copies = yield* copiesOf(declaredNames(rendering))(check.siblings);
   return yield* pipe(
-    copiesOf(source)(check.siblings),
+    copies,
     Array.match({
       onEmpty: () => Effect.void,
-      onNonEmpty: (copies) => Effect.fail(handWrittenCopies(copies)),
+      onNonEmpty: (found) => Effect.fail(handWrittenCopies(found)),
     }),
   );
 });
