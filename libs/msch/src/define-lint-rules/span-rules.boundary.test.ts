@@ -26,7 +26,10 @@ const restriction = (name: string): Restriction =>
     Option.getOrThrowWith(() => new Error(`rule ${name} is missing`)),
   );
 
+/** @hime5 msch.test.span-rules.unnamed */
 const unnamed = restriction("effect-fn-unnamed");
+
+/** @hime5 msch.test.span-rules.named-generator */
 const namedGenerator = restriction("effect-fn-named-generator");
 
 tester.run("effect-fn-unnamed", selectorRule(unnamed), {
