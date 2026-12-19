@@ -4,7 +4,7 @@ import { defineConfig } from "vite-plus";
 /** @hime5 lint-bench.vite-config.tools */
 const tools: ToolSections["tools"] = {
   "betterleaks/betterleaks": {
-    version: "2.0.0-rc.17",
+    version: "2.0.2",
     assets: {
       "darwin-arm64": "betterleaks_{version}_darwin_arm64.tar.gz",
       "darwin-x64": "betterleaks_{version}_darwin_x64.tar.gz",
@@ -14,7 +14,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "boostsecurityio/poutine": {
-    version: "1.1.6",
+    version: "1.1.7",
     assets: {
       "darwin-arm64": "poutine_Darwin_arm64.tar.gz",
       "darwin-x64": "poutine_Darwin_x86_64.tar.gz",
