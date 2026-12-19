@@ -246,9 +246,17 @@ const joined = (
     groups,
     Arr.filter((group) => !overlaps(group, tasks)),
   );
+  const touchingRoots = pipe(
+    touching,
+    Arr.flatMap((group) => group.roots),
+  );
+  const touchingTasks = pipe(
+    touching,
+    Arr.flatMap((group) => [...group.tasks]),
+  );
   const merged: RootGroup = {
-    roots: [root, ...Arr.flatMap(touching, (group) => group.roots)],
-    tasks: new Set([...tasks, ...Arr.flatMap(touching, (group) => [...group.tasks])]),
+    roots: [root, ...touchingRoots],
+    tasks: new Set([...tasks, ...touchingTasks]),
   };
   return [...apart, merged];
 };
@@ -256,10 +264,12 @@ const joined = (
 const groupsOf = (plan: Plan, verifyTask: string): readonly RootGroup[] => {
   const shared = sharedTasks(plan, verifyTask);
   const none: readonly RootGroup[] = [];
-  return pipe(
+  const roots = pipe(
     rootsOf(plan, verifyTask),
     Arr.filter((root) => root !== SLICED_TASK),
-    Arr.reduce(none, (groups, root) => joined(groups, root, ownTasks(plan, root, shared))),
+  );
+  return Arr.reduce(roots, none, (groups, root) =>
+    joined(groups, root, ownTasks(plan, root, shared)),
   );
 };
 
