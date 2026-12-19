@@ -22,7 +22,7 @@ import {
   traceServerFn,
 } from "@r_masseater/workers-otel/workers-tracing/tanstack-start";
 import { notFound, redirect } from "@tanstack/router-core";
-import { Array as Arr, Effect, Option, Schema, String, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, String, Tracer, pipe } from "effect";
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 
 interface Env {
@@ -150,7 +150,23 @@ const sampled: Route = () =>
     withTailSampling({ service: "app", verifyMarker: true }),
   );
 
+const continued: Route = (env) =>
+  Effect.currentSpan.pipe(
+    Effect.flatMap(({ traceId, spanId, sampled }) =>
+      Effect.promise(() => env.CACHE.get("continued")).pipe(
+        Effect.withSpan("continued.fetch", {
+          parent: Tracer.externalSpan({ traceId, spanId, sampled }),
+          root: true,
+        }),
+      ),
+    ),
+    Effect.withSpan("continued.page"),
+    Effect.orDie,
+    Effect.as(new Response("continued")),
+  );
+
 const ROUTES: readonly (readonly [string, Route])[] = [
+  ["/continued", continued],
   ["/sampled", sampled],
   ["/api/", viaStartRoute],
   ["/items/", (env, request): Effect.Effect<Response> => Effect.promise(() => items(env, request))],
@@ -361,6 +377,22 @@ test("Effect spans nest under their own request and wrap the platform's spans", 
       expect(kv.traceId).toBe(root.traceId);
       expect(log).toMatchObject([{ spanId: put.spanId, traceId: root.traceId }]);
     }
+  }).pipe(Effect.scoped, Effect.runPromise));
+
+test("a span continued from its own live span by id nests under it", () =>
+  Effect.gen(function* continuedSpan() {
+    const miniflare = yield* withMiniflare;
+    yield* get(miniflare, "/continued");
+    const page = yield* oneSpan((span) => span.name === "continued.page");
+    const fetched = yield* oneSpan((span) => span.name === "continued.fetch");
+    const kv = yield* oneSpan(
+      (span) => span.name === "kv_get" && span.parentSpanId === fetched.spanId,
+    );
+
+    expect({ fetched, kv }).toMatchObject({
+      fetched: { parentSpanId: page.spanId, traceId: page.traceId },
+      kv: { traceId: page.traceId },
+    });
   }).pipe(Effect.scoped, Effect.runPromise));
 
 test("a wide event carries the trace id of the Workers trace it belongs to", () =>
