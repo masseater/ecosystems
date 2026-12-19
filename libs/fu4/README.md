@@ -11,7 +11,7 @@ the `@r_masseater/fu4/presets` subpath: actionlint's
 checks, zizmor's audits and a few practices of GitHub Actions. A plugin that adds its own rules builds them with the `@r_masseater/fu4/rules` subpath.
 
 ```sh
-npm install -D @r_masseater/fu4 effect
+vp add -D @r_masseater/fu4 effect
 ```
 
 ```ts

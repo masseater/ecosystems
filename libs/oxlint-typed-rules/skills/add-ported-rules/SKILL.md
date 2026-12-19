@@ -23,7 +23,7 @@ Every entry point is registered in `jsPlugins`, and every rule id starts with th
 Install the package as a dev dependency. `tsrs` (the TypeScript 7 compiler) and `effect` are its peer dependencies; add them too when the package manager does not install peers.
 
 ```sh
-npm install -D @r_masseater/oxlint-typed-rules tsrs effect
+vp add -D @r_masseater/oxlint-typed-rules tsrs effect
 ```
 
 Put the plugins and their rules in the `lint` block of `vite.config.ts`. oxlint without Vite+ reads the same `jsPlugins` and `rules` from `.oxlintrc.json`, where a config is written out rule by rule.

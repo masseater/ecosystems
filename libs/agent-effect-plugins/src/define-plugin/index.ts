@@ -14,6 +14,7 @@ export { launchedScripts } from "./launched.ts";
 export type { PluginData } from "./definition.ts";
 export {
   INSTALLED_PATCHES_DIRECTORY,
+  INSTALL_DEPS_FILE,
   INSTALL_PATCHES_DIRECTORY,
   NO_DEPENDENCY_INSTALL,
 } from "./install-deps.ts";

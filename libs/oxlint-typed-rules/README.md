@@ -6,7 +6,7 @@ so this package builds a Program and a type checker with the TypeScript 7 API an
 Type-aware rules then run on oxlint alone, without installing ESLint.
 
 ```sh
-npm install -D @r_masseater/oxlint-typed-rules
+vp add -D @r_masseater/oxlint-typed-rules
 ```
 
 ## Agent skills

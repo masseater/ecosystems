@@ -10,7 +10,7 @@ description: Use when TypeScript code that runs on Node.js, Cloudflare Workers o
 ## Setup
 
 ```sh
-npm i @r_masseater/quinvaro effect
+vp add @r_masseater/quinvaro effect
 ```
 
 ```ts

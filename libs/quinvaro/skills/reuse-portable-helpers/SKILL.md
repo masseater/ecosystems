@@ -10,7 +10,7 @@ Each subpath of `@r_masseater/quinvaro` holds a few functions that several packa
 ## Setup
 
 ```sh
-npm i @r_masseater/quinvaro effect
+vp add @r_masseater/quinvaro effect
 ```
 
 ```ts

@@ -9,7 +9,7 @@ fu4 reads its settings from the `fu4` key of `vite.config.ts` in the directory i
 
 ## Setup
 
-Install the package and its peers: `npm install -D @r_masseater/fu4 effect @effect/platform-node-shared vite vite-plus`. It needs Node.js 26.13.1 or later and ships its parser as a native addon for `darwin-arm64`, `linux-x64-gnu` and `win32-x64-msvc` only; on another platform every run fails while loading the addon.
+Install the package and its peers: `vp add -D @r_masseater/fu4 effect @effect/platform-node-shared vite vite-plus`. It needs Node.js 26.13.1 or later and ships its parser as a native addon for `darwin-arm64`, `linux-x64-gnu` and `win32-x64-msvc` only; on another platform every run fails while loading the addon.
 Write the `fu4` section. The official rules come only from `recommended()` of `@r_masseater/fu4/presets`; it turns on every rule of the `actionlint`, `zizmor` and `practices` plugins as errors.
 
 ```ts
@@ -26,13 +26,13 @@ export default defineConfig({ fu4 });
 
 Importing `Fu4Config` from `@r_masseater/fu4/vite` also adds the `fu4` key to the type of `defineConfig`. It must stay a type import: see the first mistake below.
 
-Run `npx fu4` (or `vp exec fu4`) in the directory that holds `vite.config.ts`, which must be inside a Git repository. It prints `path:line:column: message [plugin/rule]` and exits with 1 when at least one finding has the severity `error`.
+Run `vp exec fu4` in the directory that holds `vite.config.ts`, which must be inside a Git repository. It prints `path:line:column: message [plugin/rule]` and exits with 1 when at least one finding has the severity `error`.
 
 ## Core Patterns
 
 ### Know which files are linted
 
-Without arguments fu4 lints the files Git lists (tracked, or untracked and not ignored) among `.github/workflows/*.yml`, `.github/workflows/*.yaml`, `**/action.yml`, `**/action.yaml`, `.github/dependabot.yml`, `.github/dependabot.yaml`, `.pre-commit-config.yaml` and `.pre-commit-hooks.yaml`, minus files with the `linguist-vendored` or `linguist-generated` attribute in `.gitattributes`. Pathspec arguments (`npx fu4 .github/workflows/ci.yml`) narrow the list, but a file whose path is not one of those kinds is skipped silently even when named.
+Without arguments fu4 lints the files Git lists (tracked, or untracked and not ignored) among `.github/workflows/*.yml`, `.github/workflows/*.yaml`, `**/action.yml`, `**/action.yaml`, `.github/dependabot.yml`, `.github/dependabot.yaml`, `.pre-commit-config.yaml` and `.pre-commit-hooks.yaml`, minus files with the `linguist-vendored` or `linguist-generated` attribute in `.gitattributes`. Pathspec arguments (`vp exec fu4 .github/workflows/ci.yml`) narrow the list, but a file whose path is not one of those kinds is skipped silently even when named.
 
 ### Change one rule, everywhere or for some files
 
@@ -172,7 +172,7 @@ A value outside the table, such as `persona: "strict"`, does not get ignored: th
 
 ## Completion
 
-Run `npx fu4` in the directory with `vite.config.ts` and check that:
+Run `vp exec fu4` in the directory with `vite.config.ts` and check that:
 
 - it prints findings of each plugin you expect on a file known to break one of its rules (an empty output with exit code 0 on such a file means the `fu4` section is missing or not loaded);
 - every finding you made a warning or turned off for some files is absent or not counted in the exit code, and ignored files never appear;
