@@ -10,8 +10,8 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@fontsource-variable/roboto-flex": "catalog:",
-    "@r_masseater/react-ui": "workspace:>=0.1.0",
-    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@r_masseater/react-ui": "workspace:*",
+    "@r_masseater/workers-otel": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

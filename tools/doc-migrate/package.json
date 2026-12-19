@@ -15,7 +15,7 @@
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@r_masseater/hime5": "workspace:*",
-    "@r_masseater/node-repo": "workspace:>=0.1.0",
+    "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/repo-kit": "workspace:*",
     "comment-parser": "catalog:",
     "effect": "catalog:stack",

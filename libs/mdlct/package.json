@@ -53,7 +53,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@r_masseater/node-repo": "workspace:^",
+    "@r_masseater/node-repo": "workspace:*",
     "mdast-util-to-string": "catalog:",
     "remark-parse": "catalog:",
     "shell-quote": "catalog:",
@@ -75,7 +75,7 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
-    "@r_masseater/y8": "workspace:^",
+    "@r_masseater/y8": "workspace:*",
     "effect": "^4.1.0"
   },
   "peerDependenciesMeta": {
