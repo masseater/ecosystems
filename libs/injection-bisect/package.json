@@ -76,6 +76,7 @@
     "postal-mime": "catalog:",
     "refractor": "catalog:",
     "tesseract.js": "catalog:",
+    "unbash": "catalog:",
     "unpdf": "catalog:",
     "yaml": "catalog:"
   },

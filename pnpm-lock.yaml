@@ -1226,6 +1226,9 @@ importers:
       tesseract.js:
         specifier: 'catalog:'
         version: 7.0.0
+      unbash:
+        specifier: 'catalog:'
+        version: 6.0.6
       unpdf:
         specifier: 'catalog:'
         version: 3.1.0(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438)
@@ -1491,6 +1494,9 @@ importers:
       '@r_masseater/oxlint-typed-rules':
         specifier: 'catalog:'
         version: 0.17.0(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(tsrs@7.1.0-rc.3)
+      '@r_masseater/quinvaro':
+        specifier: workspace:*
+        version: link:../quinvaro
       '@r_masseater/textlint-rule-preset-ja':
         specifier: workspace:*
         version: link:../textlint-rule-preset-ja
@@ -1603,9 +1609,6 @@ importers:
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m
-      '@r_masseater/quinvaro':
-        specifier: workspace:*
-        version: link:../quinvaro
       '@r_masseater/repo-kit':
         specifier: workspace:*
         version: link:../repo-kit
