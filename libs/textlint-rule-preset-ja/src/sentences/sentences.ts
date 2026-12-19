@@ -111,6 +111,9 @@ export const encloses = (pair: Pair, at: number): boolean => {
 const isParent = (node: Inline): node is TxtParentNode =>
   Predicate.hasProperty(node, "children") && Arr.isArray(node.children);
 
+const isOpened = (whole: ReadonlySet<string>, node: Inline): node is TxtParentNode =>
+  !TEXT_TYPES.has(node.type) && isParent(node) && !whole.has(node.type);
+
 const leavesOf =
   (whole: ReadonlySet<string>) =>
   (node: Inline): readonly Leaf[] => {
@@ -121,10 +124,41 @@ const leavesOf =
     if (TEXT_TYPES.has(node.type)) {
       return [{ kind: "text", start, text: node.raw }];
     }
-    if (isParent(node) && !whole.has(node.type)) {
+    if (isOpened(whole, node)) {
       return pipe(node.children, Arr.flatMap(leavesOf(whole)));
     }
     return [{ kind: "node", node }];
+  };
+
+const paragraphOf = ({ raw, range, loc, children }: TxtParentNode): TxtParagraphNode => ({
+  type: PARAGRAPH,
+  raw,
+  range,
+  loc,
+  children,
+});
+
+const isSentence = (node: TxtParentNodeWithSentenceNodeContent): node is TxtSentenceNode =>
+  node.type === SentenceSplitterSyntax.Sentence;
+
+const pairsOf =
+  (whole: ReadonlySet<string>) =>
+  (sentence: TxtSentenceNode): readonly Pair[] => [
+    ...sentence.contexts,
+    ...pipe(sentence.children, Arr.flatMap(innerPairsOf(whole))),
+  ];
+
+const innerPairsOf =
+  (whole: ReadonlySet<string>) =>
+  (node: Inline): readonly Pair[] => {
+    if (SKIPPED_TYPES.has(node.type) || !isOpened(whole, node)) {
+      return [];
+    }
+    return pipe(
+      splitAST(paragraphOf(node), SPLIT_OPTIONS).children,
+      Arr.filter(isSentence),
+      Arr.flatMap(pairsOf(whole)),
+    );
   };
 
 const piecesOf = (leaf: TextLeaf, marks: readonly number[]): readonly Leaf[] => {
@@ -202,8 +236,9 @@ const wordsIn = (tokenizer: Tokenizer, leaves: readonly Leaf[]): readonly Word[]
 const sentenceOf =
   ({ tokenizer, whole }: Reading, shift: number) =>
   (sentence: TxtSentenceNode): Sentence => {
+    const pairs = pairsOf(whole)(sentence);
     const marks = pipe(
-      sentence.contexts,
+      pairs,
       Arr.flatMap((pair) => [...pair.range]),
       Arr.sortBy(Order.Number),
     );
@@ -216,13 +251,10 @@ const sentenceOf =
     const [start, end] = sentence.range;
     return {
       range: [start + shift, end + shift],
-      pairs: sentence.contexts,
+      pairs,
       words: wordsIn(tokenizer, leaves),
     };
   };
-
-const isSentence = (node: TxtParentNodeWithSentenceNodeContent): node is TxtSentenceNode =>
-  node.type === SentenceSplitterSyntax.Sentence;
 
 const sentencesIn = (
   reading: Reading,
@@ -234,10 +266,8 @@ export const blockSentences = (
   reading: Reading,
   block: TxtParagraphNode | TxtHeaderNode,
 ): readonly Sentence[] => {
-  const { raw, range, loc, children } = block;
-  const [start] = range;
-  const paragraph: TxtParagraphNode = { type: PARAGRAPH, raw, range, loc, children };
-  return sentencesIn(reading, splitAST(paragraph, SPLIT_OPTIONS).children, -start);
+  const [start] = block.range;
+  return sentencesIn(reading, splitAST(paragraphOf(block), SPLIT_OPTIONS).children, -start);
 };
 
 export const textSentences = (
