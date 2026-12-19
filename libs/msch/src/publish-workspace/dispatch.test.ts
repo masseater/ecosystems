@@ -483,6 +483,29 @@ const withAttemptTwo = (state: SimState, id: number): SimState => {
   return { ...state, rerunIds: [...state.rerunIds, id], runs };
 };
 
+const runStateOf = (
+  plan: WavesPlan,
+  { directory, attempt, lag }: RunEntry,
+): Effect.Effect<ChildProcessSpawner.ChildProcessHandle> => {
+  if (lag === RERUN_LAG) {
+    return jsonHandle({
+      status: "completed",
+      conclusion: conclusionOf(plan, directory, attempt - ONE),
+      run_attempt: attempt - ONE,
+    });
+  }
+  if (lag > ZERO) {
+    return Effect.succeed(
+      okHandle(`{"status":"queued","conclusion":null,"run_attempt":${String(attempt)}}`),
+    );
+  }
+  return jsonHandle({
+    status: "completed",
+    conclusion: conclusionOf(plan, directory, attempt),
+    run_attempt: attempt,
+  });
+};
+
 const pollRunState = (
   plan: WavesPlan,
   stateRef: Ref.Ref<SimState>,
@@ -494,26 +517,8 @@ const pollRunState = (
       const runs = { ...current.runs, [id]: { ...polled, lag: Num.max(ZERO, polled.lag - ONE) } };
       return [polled, { ...current, polled: [...current.polled, id], runs }];
     });
-    return yield* jsonHandle(runStateOf(plan, entry));
+    return yield* runStateOf(plan, entry);
   });
-
-const runStateOf = (plan: WavesPlan, { directory, attempt, lag }: RunEntry): unknown => {
-  if (lag === RERUN_LAG) {
-    return {
-      status: "completed",
-      conclusion: conclusionOf(plan, directory, attempt - ONE),
-      run_attempt: attempt - ONE,
-    };
-  }
-  if (lag > ZERO) {
-    return { status: "queued", conclusion: null, run_attempt: attempt };
-  }
-  return {
-    status: "completed",
-    conclusion: conclusionOf(plan, directory, attempt),
-    run_attempt: attempt,
-  };
-};
 
 const handleRunCall = (
   plan: WavesPlan,
@@ -575,7 +580,11 @@ const wismRerunsIn = (state: SimState): number =>
     Option.map(([key]) => Number(key)),
     Option.match({
       onNone: () => ZERO,
-      onSome: (id) => Arr.filter(state.rerunIds, (rerun) => rerun === id).length,
+      onSome: (id) =>
+        pipe(
+          state.rerunIds,
+          Arr.filter((rerun) => rerun === id),
+        ).length,
     }),
   );
 
