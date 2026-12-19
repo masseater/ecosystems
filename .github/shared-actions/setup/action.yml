@@ -142,7 +142,7 @@ runs:
       run: |
         mkdir -p "$OTEL_FILES"
         nohup "$GITHUB_WORKSPACE/node_modules/.bin/otelcol" --config "$GITHUB_ACTION_PATH/otelcol.yaml" --feature-gates=service.profilesSupport > "$OTEL_FILES/collector.log" 2>&1 &
-        echo "OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT=$OTEL_EXPORTER_OTLP_ENDPOINT/v1development/profiles" >> "$GITHUB_ENV"
+        echo "OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT=http://127.0.0.1:4318/v1development/profiles" >> "$GITHUB_ENV"
     - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' }}
       shell: bash
       run: |
