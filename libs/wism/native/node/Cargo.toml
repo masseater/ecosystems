@@ -17,9 +17,9 @@ napi = { version = "=3.17.0", default-features = false, features = ["napi6"] }
 napi-derive = "=3.8.0"
 opentelemetry = "=0.33.1"
 opentelemetry_sdk = "=0.33.1"
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 tracing-opentelemetry = "=0.34.0"
-tracing-subscriber = { version = "=0.3.23", features = ["registry"] }
+tracing-subscriber = { version = "=0.3.24", features = ["registry"] }
 
 [lints.rust]
 unsafe_code = "deny"

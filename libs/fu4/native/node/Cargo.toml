@@ -16,7 +16,7 @@ napi-telemetry = { path = "../../../napi-telemetry" }
 napi = { version = "=3.17.0", default-features = false, features = ["napi6"] }
 napi-derive = "=3.8.0"
 rayon = "=1.12.0"
-tracing = "=0.1.44"
+tracing = "=0.1.45"
 
 [lints.rust]
 unsafe_code = "deny"

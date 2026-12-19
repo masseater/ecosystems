@@ -78,12 +78,12 @@ export default defineConfig({
       skills: ["elysiajs"],
     },
     "philtzjp/skills": {
-      commit: "4a73f2709ee080c92db962f4e0c7e65b26541132",
+      commit: "c1342d827cb4a5ae8e7db4fae922732822e848a5",
       root: ".agents/skills",
       skills: ["conventions", "github", "japanese"],
     },
     "shadcn-ui/ui": {
-      commit: "e6e247e855b0a72d056db5645541a39399ddf6da",
+      commit: "b37b8de86abf8da35698ac8a0249118959330ed6",
       root: "skills",
       skills: ["shadcn"],
     },
