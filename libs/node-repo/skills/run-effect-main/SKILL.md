@@ -91,13 +91,17 @@ export class UsageError extends Schema.TaggedError<UsageError>()("UsageError", {
 
 ### Turn on tracing from the environment
 
-`serviceName` is the OTLP resource name. Spans from `Effect.fn`, `Effect.withSpan` and the HTTP client are exported only when both of these are set:
+`serviceName` is the OTLP resource name. Spans from `Effect.fn`, `Effect.withSpan`, the HTTP client and each child process are exported only when both of these are set:
 
 ```sh
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 OTEL_TRACES_EXPORTER=otlp node notes.ts notes.txt
 ```
 
 An endpoint alone exports nothing, and without these variables the program runs with no exporter.
+
+A child process gets the running span in `TRACEPARENT`, and a program started with a sampled `TRACEPARENT` joins that trace. A parent marked as not sampled, such as the one Claude Code gives its shell commands, is ignored, so the program starts a trace of its own.
+
+To see which functions each span spends its time in, also set `OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT` to the full URL of an OTLP profiles receiver. The program then samples its CPU every 10 ms and sends the samples as OTLP profiles, each linked to the span that was running. The OpenTelemetry Collector takes them at `/v1development/profiles` once it runs with `--feature-gates=service.profilesSupport` and has a `profiles` pipeline.
 
 ### Stop a child process when its parent exits
 

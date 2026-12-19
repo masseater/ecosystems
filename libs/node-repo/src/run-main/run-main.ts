@@ -6,6 +6,7 @@ import { Otlp, OtlpSerialization } from "effect/observability";
 
 import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 import type { NodeServices } from "#/node-services.ts";
+import { profiled } from "#/process-profile/index.ts";
 import { withEnvironmentParent } from "#/process-trace/index.ts";
 import { flushUsage } from "#/usage-meter.ts";
 
@@ -40,9 +41,11 @@ const runWithTracingAnd =
     );
     const provided = Layer.provideMerge(services, platform);
     const report = reportOf(serviceName);
+    const withProfiling = profiled(serviceName);
     nodeRuntimeRunMain(
       Layer.mergeAll(tracing, provided).pipe(
         Layer.build,
+        Effect.flatMap(withProfiling),
         Effect.flatMap((context) =>
           program.pipe(
             Effect.withSpan(serviceName),
