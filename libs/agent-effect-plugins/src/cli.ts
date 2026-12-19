@@ -3,8 +3,8 @@ import { runMain } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Console, Effect, Option, Path, Schema, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
-import { findPlugins, planPlugin, writePlugin } from "#/define-plugin/index.ts";
-import type { PluginSync } from "#/define-plugin/index.ts";
+import { findPlugins, planPlugin, writePlugin } from "#/define-plugin/sync.ts";
+import type { PluginSync } from "#/define-plugin/sync.ts";
 
 /** @hime5 agent-effect-plugins.cli.current-directory */
 const CURRENT_DIRECTORY = ".";

@@ -2,6 +2,7 @@ import { pathToFileURL } from "node:url";
 
 import { moduleFiles, pluginNameOf } from "@r_masseater/agent-effect-plugins";
 import type { PluginFile } from "@r_masseater/agent-effect-plugins";
+import { dependencyInstallAt } from "@r_masseater/agent-effect-plugins/dependency-install";
 import { reasonOf } from "@r_masseater/quinvaro";
 import { problemInFile } from "@r_masseater/repo-kit/problem";
 import type { Problem, RuleName } from "@r_masseater/repo-kit/problem";
@@ -49,32 +50,38 @@ const rewrite = Effect.fn(function* rewrite(directory: string, { path, text }: P
 
 /** @internal */
 export const loadPluginFiles = (
-  definition: string,
+  directory: string,
   fields: Readonly<{
     name: string;
     description: Option.Option<string>;
     version: Option.Option<string>;
   }>,
-): Effect.Effect<readonly PluginFile[], string> =>
+): Effect.Effect<readonly PluginFile[], string, RepositoryFiles> =>
   Effect.gen(function* generate() {
-    const loaded = yield* load(definition);
-    return yield* moduleFiles(loaded, {
-      name: pluginNameOf(fields.name),
-      ...Option.match(fields.description, {
-        onNone: () => ({}),
-        onSome: (description) => ({ description }),
-      }),
-      ...Option.match(fields.version, {
-        onNone: () => ({}),
-        onSome: (shipped) => ({ version: shipped }),
-      }),
-    }).pipe(Effect.mapError(reasonOf));
+    const files = yield* RepositoryFiles;
+    const loaded = yield* load(files.join(directory, PLUGIN_DEFINITION_FILE));
+    const install = yield* dependencyInstallAt(directory).pipe(Effect.mapError(reasonOf));
+    return yield* moduleFiles(
+      loaded,
+      {
+        name: pluginNameOf(fields.name),
+        ...Option.match(fields.description, {
+          onNone: () => ({}),
+          onSome: (description) => ({ description }),
+        }),
+        ...Option.match(fields.version, {
+          onNone: () => ({}),
+          onSome: (shipped) => ({ version: shipped }),
+        }),
+      },
+      install,
+    ).pipe(Effect.mapError(reasonOf));
   });
 
 const filesOf = (
   project: WorkspaceProject,
-  definition: string,
-): Effect.Effect<readonly PluginFile[], string> =>
+  directory: string,
+): Effect.Effect<readonly PluginFile[], string, RepositoryFiles> =>
   Effect.gen(function* generate() {
     const name = yield* Effect.fromOption(project.packageName).pipe(
       Effect.mapError(() => `${project.directory}/package.json has no name for plugin.json.`),
@@ -83,7 +90,7 @@ const filesOf = (
       project.version,
       Option.filter(() => project.published),
     );
-    return yield* loadPluginFiles(definition, {
+    return yield* loadPluginFiles(directory, {
       name,
       description: project.description,
       version,
@@ -98,7 +105,7 @@ const writeOne = Effect.fn(function* writeOne(root: string, project: WorkspacePr
   if (!present) {
     return [];
   }
-  const generated = yield* Effect.result(filesOf(project, definition));
+  const generated = yield* Effect.result(filesOf(project, directory));
   return yield* Result.match(generated, {
     onFailure: (reason) =>
       Effect.succeed([problem(definition, `msch could not load the plugin definition: ${reason}`)]),

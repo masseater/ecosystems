@@ -1,11 +1,12 @@
 import { readWorkspaceManifest as readManifest } from "@pnpm/workspace.workspace-manifest-reader";
-import type { WorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
+import type { WorkspaceManifest as PnpmWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 import { updateWorkspaceManifest as updateManifest } from "@pnpm/workspace.workspace-manifest-writer";
 import { Effect, Option } from "effect";
 
 import { PnpmUnreadable } from "./unreadable.ts";
 
-export type { WorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
+/** @hime5 node-repo.workspace-manifest.manifest */
+export type WorkspaceManifest = PnpmWorkspaceManifest & { readonly registry?: string };
 
 export type WorkspaceFields = Partial<WorkspaceManifest>;
 

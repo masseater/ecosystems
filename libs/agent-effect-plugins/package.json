@@ -36,6 +36,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./dependency-install": "./src/dependency-install.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -44,12 +45,16 @@
     },
     "exports": {
       ".": "./dist/index.mjs",
+      "./dependency-install": "./dist/dependency-install.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
     "provenance": true
   },
   "dependencies": {
+    "@pnpm/workspace.root-finder": "catalog:",
+    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
     "@r_masseater/node-repo": "workspace:^"
   },
   "devDependencies": {

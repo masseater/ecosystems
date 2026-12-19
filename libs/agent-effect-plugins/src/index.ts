@@ -30,6 +30,7 @@ export {
   pluginFiles,
 } from "#/define-plugin/index.ts";
 export type {
+  DependencyInstall,
   HookGroup,
   HooksFile,
   ManifestFields,

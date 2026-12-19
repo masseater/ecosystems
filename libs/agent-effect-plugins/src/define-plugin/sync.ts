@@ -2,6 +2,7 @@ import { pathToFileURL } from "node:url";
 
 import { Array as Arr, Effect, FileSystem, Option, Path, Schema, pipe } from "effect";
 
+import { dependencyInstallAt } from "./dependency-install.ts";
 import type { PluginFile } from "./plugin-file.ts";
 import { moduleFiles } from "./plugin.ts";
 import { pluginNameOf, staleFiles } from "./stale.ts";
@@ -96,7 +97,12 @@ const generated = Effect.fn(function* generated(directory: string) {
     Option.filter(() => unpublished !== true),
     Option.match({ onNone: () => ({}), onSome: (shipped) => ({ version: shipped }) }),
   );
-  return yield* moduleFiles(loaded, { ...fields, ...published, name: pluginNameOf(fields.name) });
+  const install = yield* dependencyInstallAt(directory);
+  return yield* moduleFiles(
+    loaded,
+    { ...fields, ...published, name: pluginNameOf(fields.name) },
+    install,
+  );
 });
 
 /** @internal */

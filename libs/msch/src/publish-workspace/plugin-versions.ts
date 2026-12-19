@@ -49,7 +49,7 @@ const editsOf = Effect.fn(function* editsOf(root: string, raise: Raise) {
   if (!present) {
     return [];
   }
-  const generated = yield* loadPluginFiles(definition, {
+  const generated = yield* loadPluginFiles(files.resolve(root, raise.directory), {
     name: raise.name,
     description: descriptionOf(raise.manifest.text),
     version: Option.some(raise.to),
