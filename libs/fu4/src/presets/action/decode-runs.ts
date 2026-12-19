@@ -1,4 +1,4 @@
-import { Option, pipe } from "effect";
+import { Option, Record as Rec, pipe } from "effect";
 
 import { YAML_KIND } from "#/config/index.ts";
 import type { YamlNode } from "#/config/index.ts";
@@ -9,6 +9,15 @@ import type { Sink } from "#/presets/yaml/index.ts";
 
 /** @hime5 fu4.decode-runs.any-list-type */
 const ANY_LIST = "[]interface {}";
+
+/** @hime5 fu4.decode-runs.any-map-type */
+const ANY_MAP = "map[string]interface {}";
+
+/** @hime5 fu4.decode-runs.typed-keys */
+const TYPED_KEYS = {
+  args: [YAML_KIND.sequence, ANY_LIST],
+  env: [YAML_KIND.mapping, ANY_MAP],
+} as const;
 
 const stringAt =
   (sink: Sink, node: YamlNode) =>
@@ -26,14 +35,13 @@ const stepsOf = (sink: Sink, node: YamlNode): Option.Option<number> =>
     Option.map((steps) => steps.children.length),
   );
 
-const presentAt = (sink: Sink, node: YamlNode, key: "args" | "env"): boolean => {
-  const expected = {
-    args: ["sequence", ANY_LIST],
-    env: ["mapping", "map[string]interface {}"],
-  } as const;
-  const [kind, target] = expected[key];
-  return Option.exists(valueAt(key)(node), (value) => isPresent(sink)(value, kind, target));
-};
+const typedKeysAt = (sink: Sink, node: YamlNode): Record<keyof typeof TYPED_KEYS, boolean> =>
+  pipe(
+    TYPED_KEYS,
+    Rec.map(([kind, target], key) =>
+      Option.exists(valueAt(key)(node), (value) => isPresent(sink)(value, kind, target)),
+    ),
+  );
 
 export const decodeRuns =
   (sink: Sink) =>
@@ -54,8 +62,7 @@ export const decodeRuns =
       entrypoint: text("entrypoint"),
       postEntrypoint: text("post-entrypoint"),
       steps: stepsOf(sink, node),
-      args: presentAt(sink, node, "args"),
-      env: presentAt(sink, node, "env"),
+      ...typedKeysAt(sink, node),
     };
   };
 

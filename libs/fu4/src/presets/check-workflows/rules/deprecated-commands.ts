@@ -26,10 +26,7 @@ const MARKER = "::";
 /** @hime5 fu4.check-deprecated-commands.name-key */
 const NAME_KEY = "name=";
 
-/**
- * @hime5 fu4.check-deprecated-commands.space
- * @hime5-distinct The \s class of Go's RE2 syntax, which actionlint's deprecated-commands pattern uses
- */
+/** @hime5 fu4.check-deprecated-commands.space */
 const SPACE = new Set(["\t", "\n", "\f", "\r", " "]);
 
 /** @hime5 fu4.check-deprecated-commands.name-punctuation */
@@ -89,20 +86,18 @@ const sequence =
   (from) =>
     Arr.reduce(scans, Option.some(from), (at, scan) => pipe(at, Option.flatMap(scan(text))));
 
-const isSpace = (char: string): boolean => SPACE.has(char);
-
 const isLetter = (char: string): boolean =>
   (char >= "a" && char <= "z") || (char >= "A" && char <= "Z");
 
 const isNameChar = (char: string): boolean => isLetter(char) || NAME_PUNCTUATION.has(char);
 
-const isValueChar = (char: string): boolean => !isSpace(char);
+const isValueChar = (char: string): boolean => !SPACE.has(char);
 
 const named = (command: string): Scan =>
   sequence([
     literal(MARKER),
     literal(command),
-    some(isSpace),
+    some((char) => SPACE.has(char)),
     literal(NAME_KEY),
     one(isLetter),
     many(isNameChar),
