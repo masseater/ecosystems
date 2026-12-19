@@ -1226,6 +1226,9 @@ importers:
       tesseract.js:
         specifier: 'catalog:'
         version: 7.0.0
+      unbash:
+        specifier: 'catalog:'
+        version: 6.0.6
       unpdf:
         specifier: 'catalog:'
         version: 3.1.0(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438)
