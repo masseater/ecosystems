@@ -20,10 +20,7 @@ export interface SongText {
   readonly text: string;
 }
 
-export const styleSongFromText = Effect.fn("styleSongFromText")(function* styleSongFromText({
-  name,
-  text,
-}: SongText) {
+export const styleSongFromText = Effect.fn(function* styleSongFromText({ name, text }: SongText) {
   const source = yield* readSong({ path: `/${name}.fumx`, read: () => Effect.succeed(text) });
   if (source.status === "invalid") {
     return yield* UnreadableSong.make({ message: `${name} is not a song fumx can read` });

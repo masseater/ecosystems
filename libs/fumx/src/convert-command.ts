@@ -29,20 +29,14 @@ interface Source {
 /** @hime5 fumx.convert-command.live-set-extension */
 const LIVE_SET = ".als";
 
-const convertSource = Effect.fn("convertSource")(function* convertSource(
-  input: string,
-  source: Source,
-) {
+const convertSource = Effect.fn(function* convertSource(input: string, source: Source) {
   if (Str.endsWith(LIVE_SET)(Str.toLowerCase(input))) {
     return { converted: yield* convertLiveSetFile(source), from: "Live Set" };
   }
   return { converted: yield* convertMidiFile(source), from: "MIDI file" };
 });
 
-const convertFile = Effect.fn("convertFile")(function* convertFile(
-  file: string,
-  out: Option.Option<string>,
-) {
+const convertFile = Effect.fn(function* convertFile(file: string, out: Option.Option<string>) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const input = path.resolve(file);

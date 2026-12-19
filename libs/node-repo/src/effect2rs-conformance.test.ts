@@ -241,7 +241,7 @@ const RUSTFMT_TIMEOUT = 60_000;
 /** @hime5 node-repo.test.effect2rs-formatting.rustfmt-arguments */
 const RUSTFMT = ["--edition", "2024", "--emit", "stdout", "--quiet"];
 
-const rustfmt = Effect.fn("rustfmt")(function* rustfmt(source: string) {
+const rustfmt = Effect.fn(function* rustfmt(source: string) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const stdin = Stream.succeed(new TextEncoder().encode(source));
   return yield* spawner.string(ChildProcess.make("rustfmt", RUSTFMT, { stdin }));

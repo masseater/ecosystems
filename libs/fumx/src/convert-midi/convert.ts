@@ -24,7 +24,7 @@ export interface Fumx extends Written {
   readonly offGrid: number;
 }
 
-export const midiToFumx = Effect.fn("midiToFumx")(function* convert(input: MidiFile) {
+export const midiToFumx = Effect.fn(function* convert(input: MidiFile) {
   const midi = yield* Effect.try({
     try: () => parseMidi(input.bytes),
     catch: (cause) => UnreadableMidi.make({ message: String(cause) }),

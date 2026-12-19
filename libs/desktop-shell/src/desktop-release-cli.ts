@@ -49,7 +49,7 @@ const extensionOf = (kind: string): Effect.Effect<string> =>
     }),
   );
 
-const bundled = Effect.fn("collect.bundled")(function* bundled(from: string, extension: string) {
+const bundled = Effect.fn(function* bundled(from: string, extension: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const names = yield* fileSystem.readDirectory(from);
   const files = pipe(
@@ -64,7 +64,7 @@ const bundled = Effect.fn("collect.bundled")(function* bundled(from: string, ext
   return files;
 });
 
-const packageName = Effect.fn("collect.package")(function* packageName() {
+const packageName = Effect.fn(function* packageName() {
   const fileSystem = yield* FileSystem.FileSystem;
   const text = yield* fileSystem.readFileString("package.json");
   const manifest = yield* Schema.decodeEffect(Schema.fromJsonString(Manifest))(text);
@@ -80,11 +80,7 @@ const assetName = (name: string, file: string): string =>
     }),
   );
 
-const collectKind = Effect.fn("collect.kind")(function* collectKind(
-  bundle: string,
-  kind: string,
-  name: string,
-) {
+const collectKind = Effect.fn(function* collectKind(bundle: string, kind: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const extension = yield* extensionOf(kind);

@@ -113,7 +113,7 @@ const isAlive = (pid: number): Effect.Effect<boolean> =>
 const exited = (pid: number): Effect.Effect<boolean> =>
   isAlive(pid).pipe(Effect.repeat({ schedule: STATUS_CHECK, until: (alive) => !alive }));
 
-const freshOptionsWith = Effect.fn("freshOptionsWith")(function* makeOptions(source: string) {
+const freshOptionsWith = Effect.fn(function* makeOptions(source: string) {
   const fs = yield* FileSystem.FileSystem;
   const directory = yield* fs.makeTempDirectoryScoped();
   const engine = `${directory}/engine.ts`;

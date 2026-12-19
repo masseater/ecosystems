@@ -21,8 +21,8 @@ A hook is one module under the plugin root that exports the value of `defineHook
 The package needs Node.js 26.13.1 or later and Effect 4. The Agent SDK only supplies the tool input types, so it is an optional peer and a dev dependency:
 
 ```sh
-npm install @r_masseater/agent-effect-plugins effect @effect/platform-node-shared @effect/sql-sqlite-node
-npm install -D @anthropic-ai/claude-agent-sdk
+pnpm add @r_masseater/agent-effect-plugins effect @effect/platform-node-shared @effect/sql-sqlite-node
+pnpm add -D @anthropic-ai/claude-agent-sdk
 ```
 
 `hooks/guard.ts`, under the plugin root:
@@ -176,7 +176,7 @@ The same file runs in Antigravity without changes: `runHook` recognizes Antigrav
 runHook(guard, "guard-plugin");
 ```
 
-`agent-effect-plugins sync`, `check` and msch import `plugin.ts`, which imports every hook. A top-level `runHook` then reads stdin: in a terminal the command hangs, with closed stdin it fails with `guard-plugin: Expected a valid JSON string`. Wrap the call in `if (import.meta.main)`. Source: [runHook reads stdin](../../src/define-hook/run-hook.ts), [sync imports plugin.ts](../../src/define-plugin/sync.ts).
+`agent-effect-plugins sync`, `check` and msch import `plugin.ts`, which imports every hook. A top-level `runHook` then reads stdin: in a terminal the command hangs, with closed stdin it fails with `guard-plugin: Expected a valid JSON string`. Wrap the call in `if (import.meta.main)`. Source: [runHook reads stdin](../../src/define-hook/run-hook.ts), [sync imports plugin.ts](../../src/sync-plugin/sync.ts).
 
 ### HIGH: Changing `tools` without regenerating hooks.json
 

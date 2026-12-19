@@ -33,7 +33,7 @@ const unarchivedIn = (skill: SkillDocumentFile): readonly string[] =>
     Arr.filter(needsArchive),
   );
 
-const rewrite = Effect.fn("rewrite")(function* rewrite(
+const rewrite = Effect.fn(function* rewrite(
   root: string,
   skill: SkillDocumentFile,
   snapshots: ReadonlyMap<string, string>,
@@ -47,7 +47,7 @@ const rewrite = Effect.fn("rewrite")(function* rewrite(
 });
 
 /** @internal */
-export const archiveRepository = Effect.fn("archiveRepository")(function* archiveRepository(
+export const archiveRepository = Effect.fn(function* archiveRepository(
   snapshotOf: SnapshotOf,
   root: string,
 ) {

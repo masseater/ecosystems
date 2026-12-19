@@ -67,7 +67,7 @@ const signed = Effect.gen(function* signed() {
   );
 });
 
-const entryOf = Effect.fn("updaterFeed.entryOf")(function* entryOf(file: string, download: string) {
+const entryOf = Effect.fn(function* entryOf(file: string, download: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const signature = yield* fileSystem.readFileString(`${file}${SIGNATURE}`);
@@ -77,10 +77,7 @@ const entryOf = Effect.fn("updaterFeed.entryOf")(function* entryOf(file: string,
   );
 });
 
-const latestFor = Effect.fn("updaterFeed.latestFor")(function* latestFor(
-  tag: string,
-  version: string,
-) {
+const latestFor = Effect.fn(function* latestFor(tag: string, version: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const download = `https://github.com/${repository}/releases/download/${tag}`;
   const files = yield* signed;
@@ -100,10 +97,7 @@ const latestFor = Effect.fn("updaterFeed.latestFor")(function* latestFor(
   });
 });
 
-const ensureFeed = Effect.fn("updaterFeed.ensureFeed")(function* ensureFeed(
-  feed: string,
-  title: string,
-) {
+const ensureFeed = Effect.fn(function* ensureFeed(feed: string, title: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const sha = yield* Config.String("GITHUB_SHA");
   const view = ["release", "view", feed, "--repo", repository];
@@ -129,10 +123,7 @@ const ensureFeed = Effect.fn("updaterFeed.ensureFeed")(function* ensureFeed(
   });
 });
 
-const writeLatest = Effect.fn("updaterFeed.writeLatest")(function* writeLatest(
-  tag: string,
-  version: string,
-) {
+const writeLatest = Effect.fn(function* writeLatest(tag: string, version: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const latest = yield* latestFor(tag, version);

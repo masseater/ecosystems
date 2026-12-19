@@ -10,7 +10,7 @@ description: Use when registering hooks written with @r_masseater/agent-effect-p
 ## 前提
 
 - <skill:@r_masseater/agent-effect-plugins#write-plugin-hooks>, for the hook modules that `plugin.ts` imports.
-- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [the dependency installer](../../src/define-plugin/install-deps.ts), [sync and check](../../src/define-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
+- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [the dependency installer](../../src/define-plugin/install-deps.ts) and [the workspace settings it carries](../../src/sync-plugin/dependency-install.ts), [sync and check](../../src/sync-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
 
 ## Setup
 
@@ -50,13 +50,14 @@ npx agent-effect-plugins check
 
 ### Know what is generated
 
-| File                              | Written when                                                  | Holds                                                                                        |
-| --------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `.claude-plugin/plugin.json`      | always                                                        | `name`, `description`, `version`, the `manifest` fields, and `hooks` when `hooksFile` is set |
-| `hooks/hooks.json` or `hooksFile` | the plugin has hooks, `modules` or the installer              | one `node ${CLAUDE_PLUGIN_ROOT}/<module>` command per event, with the `tools` matcher        |
-| `.antigravity-plugin/plugin.json` | always                                                        | `name`, `description`, `version`, `author`, `homepage`, `repository`, `license`, `keywords`  |
-| `hooks.json`                      | a hook takes an event Antigravity has, or the installer is on | one group per started file, keyed by its path without extension                              |
-| `hooks/install-deps.sh`           | `installDependencies: true`                                   | the dependency installer                                                                     |
+| File                              | Written when                                                    | Holds                                                                                        |
+| --------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `.claude-plugin/plugin.json`      | always                                                          | `name`, `description`, `version`, the `manifest` fields, and `hooks` when `hooksFile` is set |
+| `hooks/hooks.json` or `hooksFile` | the plugin has hooks, `modules` or the installer                | one `node ${CLAUDE_PLUGIN_ROOT}/<module>` command per event, with the `tools` matcher        |
+| `.antigravity-plugin/plugin.json` | always                                                          | `name`, `description`, `version`, `author`, `homepage`, `repository`, `license`, `keywords`  |
+| `hooks.json`                      | a hook takes an event Antigravity has, or the installer is on   | one group per started file, keyed by its path without extension                              |
+| `hooks/install-deps.sh`           | `installDependencies: true`                                     | the dependency installer                                                                     |
+| `hooks/patches/<file>`            | `installDependencies: true` and the workspace patches a package | a patch file that the installer applies                                                      |
 
 `tools: ["Bash"]` becomes the matcher `Bash` for Claude Code, a list of exact names, and `^(\x72un_command)$` for Antigravity, a regular expression escaped with `RegExp.escape`. A tool name with characters other than letters, digits, `_` and `-` makes the Claude Code matcher a regular expression too. `node` on a hook adds Node.js flags before the file, `timeout` is copied to each command and also sets `--process-timeout` to nine tenths of it, so Node stops the hook before the agent does, and `async` to each Claude Code command. `manifest` also takes `author`, `homepage`, `repository`, `keywords`, `types`, `userConfig` and `mcpServers`; `modules` lists Claude Code's function hooks.
 
@@ -84,9 +85,11 @@ export const plugin = definePlugin({
 });
 ```
 
-Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <module>`. The script installs the `dependencies` of `package.json` with `npm install --omit=dev` into the plugin data directory (`CLAUDE_PLUGIN_DATA` or `PLUGIN_DATA`) once per content of `package.json`, links them as the plugin's `node_modules`, and runs the hook with `NODE_USE_ENV_PROXY=1` and `NODE_COMPILE_CACHE` in the data directory. When no hook takes `SessionStart`, `sync` adds a `SessionStart` command that only installs; otherwise the plugin's `SessionStart` hooks install first. Claude Code gets no `timeout` unless the hook sets one, and Antigravity's `SessionStart` commands get at least 120 seconds, because its default of 30 is too short for the first installation.
+Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <module>`. The script installs the `dependencies` of `package.json` with `pnpm install --prod` into the plugin data directory (`CLAUDE_PLUGIN_DATA` or `PLUGIN_DATA`) again whenever `package.json`, the script or a patch changes, links them as the plugin's `node_modules`, and runs the hook with `NODE_USE_ENV_PROXY=1` and `NODE_COMPILE_CACHE` in the data directory. When no hook takes `SessionStart`, `sync` adds a `SessionStart` command that only installs; otherwise the plugin's `SessionStart` hooks install first. Claude Code gets no `timeout` unless the hook sets one, and Antigravity's `SessionStart` commands get at least 120 seconds, because its default of 30 is too short for the first installation.
 
 - Put every package a hook imports at run time in `dependencies`, including `@r_masseater/agent-effect-plugins`, `effect`, `@effect/platform-node-shared` and `@effect/sql-sqlite-node`; `devDependencies` are not installed.
+- When the plugin sits in a pnpm workspace, `sync` and msch copy the workspace's `registry`, `allowBuilds` and `patchedDependencies` into the script and its patch files into `hooks/patches/`, so the installed copy uses the repository's registry, build approvals and patched packages. A patch for a package that the plugin does not install is ignored.
+- The script needs `pnpm` on `PATH`. Without it, the installation fails and the hook is skipped with exit code 0.
 - When the plugin already has `node_modules`, the script only runs the hook.
 - While another process is installing, a hook waits up to `HOOK_DEPS_WAIT_SECONDS` (8 by default) and is skipped with exit code 0 if the install has not finished. Without a plugin data directory the hook is skipped too.
 
@@ -125,11 +128,11 @@ export default definePlugin({ entry: import.meta.url, hooks: [guard] });
 
 ### HIGH: Editing a generated file
 
-A hand edit of `hooks/hooks.json` or `plugin.json` makes `check` fail, and the next `sync` reverts it. Change `plugin.ts`, the hook's `on`, or `package.json`, then run `sync`. Source: [sync and check](../../src/define-plugin/sync.ts).
+A hand edit of `hooks/hooks.json` or `plugin.json` makes `check` fail, and the next `sync` reverts it. Change `plugin.ts`, the hook's `on`, or `package.json`, then run `sync`. Source: [sync and check](../../src/sync-plugin/sync.ts).
 
 ### HIGH: Runtime packages in `devDependencies`
 
-The installer runs `npm install --omit=dev`, so a hook whose `effect` is a dev dependency still fails after installation. Source: [the installer](../../src/define-plugin/install-deps.ts).
+The installer runs `pnpm install --prod`, so a hook whose `effect` is a dev dependency still fails after installation. Source: [the installer](../../src/define-plugin/install-deps.ts).
 
 ### MEDIUM: A hook module that starts itself on import
 

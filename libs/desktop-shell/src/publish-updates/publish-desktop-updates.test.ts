@@ -81,11 +81,7 @@ const collectCommand = (): string =>
     Option.getOrElse(() => ""),
   );
 
-const fakeBuild = Effect.fn("fakeBuild")(function* fakeBuild(
-  root: string,
-  installer: string,
-  signed: boolean,
-) {
+const fakeBuild = Effect.fn(function* fakeBuild(root: string, installer: string, signed: boolean) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const bundle = path.join(root, "target", "release", "bundle", "nsis");
@@ -96,7 +92,7 @@ const fakeBuild = Effect.fn("fakeBuild")(function* fakeBuild(
   }
 });
 
-const appIn = Effect.fn("appIn")(function* appIn(root: string, manifest: Manifest) {
+const appIn = Effect.fn(function* appIn(root: string, manifest: Manifest) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const app = path.join(root, "apps", "sketchbook");
@@ -106,7 +102,7 @@ const appIn = Effect.fn("appIn")(function* appIn(root: string, manifest: Manifes
   return app;
 });
 
-const collected = Effect.fn("collected")(function* collected(
+const collected = Effect.fn(function* collected(
   manifest: Manifest,
   installer: string,
   signed: boolean,
@@ -123,7 +119,7 @@ const collected = Effect.fn("collected")(function* collected(
   return Arr.sort(assets, Order.String);
 });
 
-const grade = Effect.fn("grade")(function* grade(solution: unknown) {
+const grade = Effect.fn(function* grade(solution: unknown) {
   const { manifest, tauriConf, releaseConf } =
     yield* Schema.decodeUnknownEffect(SolutionSchema)(solution);
   const installer = `Sketchbook_${manifest.version}_x64-setup.exe`;
@@ -151,7 +147,7 @@ const grade = Effect.fn("grade")(function* grade(solution: unknown) {
   expect(pipe(assets, Arr.map(platformOf), Arr.getSomes)).toStrictEqual(["windows-x86_64"]);
 });
 
-const rejected = Effect.fn("rejected")(function* rejected(solution: unknown) {
+const rejected = Effect.fn(function* rejected(solution: unknown) {
   const outcome = yield* grade(solution).pipe(Effect.exit);
 
   expect(Exit.isFailure(outcome)).toBe(true);

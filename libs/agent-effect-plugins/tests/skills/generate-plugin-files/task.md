@@ -24,7 +24,7 @@ The plugin directory with this `package.json`, its dependencies installed, and `
 
 ## Check
 
-[The task check](../../../src/define-plugin/skill-tasks.test.ts), the describe block `skill task: generate-plugin-files`. Run it on a solution with `GENERATE_PLUGIN_FILES_CANDIDATE=<plugin directory> vp test run src/define-plugin/skill-tasks.test.ts` in the package directory; without the variable it writes the reference `plugin.ts`, generates the files and grades them. The check expects:
+[The task check](../../../src/sync-plugin/skill-tasks.test.ts), the describe block `skill task: generate-plugin-files`. Run it on a solution with `GENERATE_PLUGIN_FILES_CANDIDATE=<plugin directory> vp test run src/sync-plugin/skill-tasks.test.ts` in the package directory; without the variable it writes the reference `plugin.ts`, generates the files and grades them. The check expects:
 
 - `plugin.ts` exists, loads, and the generated files match it (what `agent-effect-plugins check` verifies);
 - `.claude-plugin/plugin.json` is named `guard-plugin` and has no `version`;

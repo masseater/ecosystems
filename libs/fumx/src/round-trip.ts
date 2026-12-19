@@ -33,7 +33,7 @@ export interface Checked extends Written {
 const issueText = (issue: SourceIssue): string =>
   `${String(issue.line)}:${String(issue.column)} ${issue.message}`;
 
-export const roundTrip = Effect.fn("roundTrip")(function* check(path: string, fumx: Checked) {
+export const roundTrip = Effect.fn(function* check(path: string, fumx: Checked) {
   const read = yield* readSong({ path, read: () => Effect.succeed(fumx.text) }).pipe(
     Effect.withSpan("readSong"),
   );

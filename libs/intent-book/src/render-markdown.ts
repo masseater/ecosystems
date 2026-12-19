@@ -236,7 +236,7 @@ const headingsOf = (tree: Root): readonly Heading[] => {
   return found;
 };
 
-export const renderMarkdown = Effect.fn("renderMarkdown")(function* renderMarkdown(
+export const renderMarkdown = Effect.fn(function* renderMarkdown(
   input: Readonly<{ body: string; resolveLink: LinkResolver }>,
 ) {
   const tree = yield* Effect.tryPromise({

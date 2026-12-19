@@ -15,7 +15,7 @@ const DEFAULT_FORMAT: Format = FORMAT.svg;
 /** @hime5 tako.cli.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
-const writeFigures = Effect.fn("tako.render")(function* writeFigures(input: {
+const writeFigures = Effect.fn(function* writeFigures(input: {
   readonly file: string;
   readonly format: Format;
 }) {

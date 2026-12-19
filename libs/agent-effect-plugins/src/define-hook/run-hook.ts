@@ -129,7 +129,7 @@ const STATE_PATH = ["agent-effect-plugins"];
 /** @hime5 agent-effect-plugins.run-hook.state-file */
 const STATE_FILE = "pre-invocation.db";
 
-const freshPrompt = Effect.fn("freshPrompt")(
+const freshPrompt = Effect.fn(
   function* freshPrompt(entry: string, input: AntigravityInput) {
     const path = yield* Path.Path;
     const directory = yield* cacheRootEffect(STATE_PATH);

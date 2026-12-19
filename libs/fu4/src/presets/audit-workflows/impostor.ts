@@ -91,11 +91,7 @@ const peeledFastPath =
     return quick(commit);
   };
 
-const determined = Effect.fn("fu4.zizmor.impostor")(function* determined(
-  client: GitHubClient,
-  slug: string,
-  sha: string,
-) {
+const determined = Effect.fn(function* determined(client: GitHubClient, slug: string, sha: string) {
   const refs = yield* client.refs(slug);
   const quick = fastPaths(client, slug, refs);
   const first = yield* quick(sha);

@@ -92,7 +92,7 @@ const keysOf = (benchCase: Case): Partial<Pick<Measurement, "keys">> =>
   );
 
 /** @internal */
-export const measureCase = Effect.fn("measure.case")(function* measureCase(
+export const measureCase = Effect.fn(function* measureCase(
   benchCase: Case,
   context: Context,
   settings: Settings,

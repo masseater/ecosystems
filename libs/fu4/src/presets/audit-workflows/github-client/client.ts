@@ -173,7 +173,7 @@ const present =
   (found: Option.Option<RepoRefs>): GitHubEffect<RepoRefs> =>
     Effect.fromOption(found).pipe(Effect.mapError(() => missing(slug)));
 
-export const makeClient = Effect.fn("fu4.github.client")(function* makeClient(
+export const makeClient = Effect.fn(function* makeClient(
   session: Session,
   reachability: Reachability,
 ) {

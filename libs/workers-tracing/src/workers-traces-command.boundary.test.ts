@@ -234,7 +234,7 @@ interface RunOutput {
   readonly stderr: string;
 }
 
-const outputAgainstApi = Effect.fn("outputAgainstApi")(function* runAgainstApi(
+const outputAgainstApi = Effect.fn(function* runAgainstApi(
   status: number,
   body: unknown,
   expected: string,

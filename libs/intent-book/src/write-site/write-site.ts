@@ -5,7 +5,7 @@ import type { SiteFile } from "#/site-file.ts";
 /** @hime5 intent-book.write-site.file-concurrency */
 const FILE_CONCURRENCY = 16;
 
-const writeFile = Effect.fn("writeFile")(function* writeFile(directory: string, file: SiteFile) {
+const writeFile = Effect.fn(function* writeFile(directory: string, file: SiteFile) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = path.join(directory, file.path);
@@ -14,7 +14,7 @@ const writeFile = Effect.fn("writeFile")(function* writeFile(directory: string, 
 });
 
 /** @internal */
-export const writeSite = Effect.fn("writeSite")(function* writeSite(
+export const writeSite = Effect.fn(function* writeSite(
   directory: string,
   files: readonly SiteFile[],
 ) {

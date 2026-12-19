@@ -38,7 +38,7 @@ const kindFor = (input: LintTextInput): InputKind =>
     Option.getOrElse((): InputKind => "workflow"),
   );
 
-const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
+const lintText = Effect.fn(function* lintText(input: LintTextInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const source = sourceOf(sourceView(addon.parseText(input.text)));
@@ -297,7 +297,7 @@ const wantOf = (call: Call): readonly string[] =>
     ),
   );
 
-const outcomeOf = Effect.fn("outcomeOf")(function* outcomeOf(dir: string, call: Call) {
+const outcomeOf = Effect.fn(function* outcomeOf(dir: string, call: Call) {
   if (Str.isNonEmpty(call.unsupported)) {
     return {
       id: call.id,

@@ -39,7 +39,7 @@ export type Spawned<Success> = Effect.Effect<
 const failed = ({ command, args }: Command): CommandFailed =>
   CommandFailed.make({ message: `${command} ${Arr.join(args, " ")} failed` });
 
-const exitCodeOf = Effect.fn("exitCodeOf")(function* exitCodeOf({
+const exitCodeOf = Effect.fn(function* exitCodeOf({
   command,
   args,
   env,
@@ -77,7 +77,7 @@ export const plainText = <Failure>(
 ): Effect.Effect<string, Failure> =>
   bytes.pipe(Stream.decodeText(), Stream.mkString, Effect.map(stripVTControlCharacters));
 
-const collected = Effect.fn("collected")(function* collected({
+const collected = Effect.fn(function* collected({
   command,
   args,
   env,

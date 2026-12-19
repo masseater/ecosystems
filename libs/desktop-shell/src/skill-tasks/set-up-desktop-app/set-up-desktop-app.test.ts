@@ -67,7 +67,7 @@ const serverOf = (vite: UserConfig): Served => ({
 
 const isHttps = (endpoint: string): boolean => new URL(endpoint).protocol === "https:";
 
-const grade = Effect.fn("grade")(function* grade(solution: unknown) {
+const grade = Effect.fn(function* grade(solution: unknown) {
   const { devPort, tauriConf, capability } =
     yield* Schema.decodeUnknownEffect(SolutionSchema)(solution);
   const [first] = tauriConf.app.windows;
@@ -83,7 +83,7 @@ const grade = Effect.fn("grade")(function* grade(solution: unknown) {
   expect(pipe(tauriConf.plugins.updater.endpoints, Arr.every(isHttps))).toBe(true);
 });
 
-const rejected = Effect.fn("rejected")(function* rejected(solution: unknown) {
+const rejected = Effect.fn(function* rejected(solution: unknown) {
   const outcome = yield* grade(solution).pipe(Effect.exit);
 
   expect(Exit.isFailure(outcome)).toBe(true);

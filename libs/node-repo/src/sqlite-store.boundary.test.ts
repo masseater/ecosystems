@@ -8,7 +8,7 @@ import { withSqliteStore } from "./sqlite-store.ts";
 /** @hime5 node-repo.test.sqlite-store.empty */
 const EMPTY = 0;
 
-const fileIn = Effect.fn("fileIn")(function* fileIn(...segments: readonly string[]) {
+const fileIn = Effect.fn(function* fileIn(...segments: readonly string[]) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const directory = yield* fs.makeTempDirectoryScoped();

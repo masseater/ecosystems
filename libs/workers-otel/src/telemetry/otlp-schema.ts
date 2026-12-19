@@ -1,10 +1,12 @@
-import { Array, Effect, Option, Schema, pipe } from "effect";
+import { Array, Effect, Number as Num, Option, Record as Rec, Schema, pipe } from "effect";
 
 import type {
   Attributes,
   InstrumentationScope,
+  ProfileFrame,
   ReceivedLogRecord,
   ReceivedMetric,
+  ReceivedProfileSample,
   ReceivedSpan,
 } from "./telemetry.ts";
 
@@ -36,6 +38,15 @@ const ScopeSchema = orEmpty(
 /** @hime5 workers-otel.otlp-schema.unknown-array */
 const UnknownArray = orEmpty(Schema.Array(Schema.Unknown), []);
 
+/** @hime5 workers-otel.otlp-schema.omitted-index */
+const OMITTED_INDEX = 0;
+
+/** @hime5 workers-otel.otlp-schema.index-schema */
+const IndexSchema = orEmpty(Schema.Finite, OMITTED_INDEX);
+
+/** @hime5 workers-otel.otlp-schema.int64-schema */
+const Int64Schema = orEmpty(Schema.String, "0");
+
 /** @hime5 workers-otel.otlp-schema.status-schema */
 const StatusSchema = Schema.Struct({ code: OptionalString, message: OptionalString });
 
@@ -46,8 +57,8 @@ const SpanSchema = Schema.Struct({
   parentSpanId: OptionalString,
   name: Schema.String,
   kind: orEmpty(Schema.String, "SPAN_KIND_UNSPECIFIED"),
-  startTimeUnixNano: orEmpty(Schema.String, "0"),
-  endTimeUnixNano: orEmpty(Schema.String, "0"),
+  startTimeUnixNano: Int64Schema,
+  endTimeUnixNano: Int64Schema,
   attributes: orEmpty(AttributesSchema, {}),
   events: UnknownArray,
   links: UnknownArray,
@@ -130,6 +141,89 @@ const ResourceMetricsSchema = Schema.Struct({
 /** @hime5 workers-otel.otlp-schema.metrics-request-schema */
 const MetricsRequestSchema = Schema.Struct({
   resourceMetrics: orEmpty(Schema.Array(ResourceMetricsSchema), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.dictionary-value-schema */
+const DictionaryValueSchema = Schema.Struct({
+  stringValue: OptionalString,
+  stringValueStrindex: Schema.optionalKey(Schema.Finite),
+});
+
+/** @hime5 workers-otel.otlp-schema.dictionary-attribute-schema */
+const DictionaryAttributeSchema = Schema.Struct({
+  key: OptionalString,
+  keyStrindex: IndexSchema,
+  value: orEmpty(DictionaryValueSchema, {}),
+});
+
+/** @hime5 workers-otel.otlp-schema.dictionary-resource-schema */
+const DictionaryResourceSchema = Schema.Struct({
+  attributes: orEmpty(Schema.Array(DictionaryAttributeSchema), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.value-type-schema */
+const ValueTypeSchema = orEmpty(
+  Schema.Struct({ typeStrindex: IndexSchema, unitStrindex: IndexSchema }),
+  {},
+);
+
+/** @hime5 workers-otel.otlp-schema.sample-schema */
+const SampleSchema = Schema.Struct({
+  stackIndex: IndexSchema,
+  linkIndex: IndexSchema,
+  values: orEmpty(Schema.Array(Schema.String), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.profile-schema */
+const ProfileSchema = Schema.Struct({
+  sampleType: ValueTypeSchema,
+  samples: orEmpty(Schema.Array(SampleSchema), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.scope-profiles-schema */
+const ScopeProfilesSchema = Schema.Struct({
+  scope: ScopeSchema,
+  profiles: orEmpty(Schema.Array(ProfileSchema), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.resource-profiles-schema */
+const ResourceProfilesSchema = Schema.Struct({
+  resource: orEmpty(DictionaryResourceSchema, {}),
+  scopeProfiles: orEmpty(Schema.Array(ScopeProfilesSchema), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.line-schema */
+const LineSchema = Schema.Struct({ functionIndex: IndexSchema, line: Int64Schema });
+
+/** @hime5 workers-otel.otlp-schema.function-schema */
+const FunctionSchema = Schema.Struct({
+  nameStrindex: IndexSchema,
+  filenameStrindex: IndexSchema,
+  startLine: Int64Schema,
+});
+
+/** @hime5 workers-otel.otlp-schema.location-schema */
+const LocationSchema = Schema.Struct({ lines: orEmpty(Schema.Array(LineSchema), []) });
+
+/** @hime5 workers-otel.otlp-schema.stack-schema */
+const StackSchema = Schema.Struct({ locationIndices: orEmpty(Schema.Array(Schema.Finite), []) });
+
+/** @hime5 workers-otel.otlp-schema.link-schema */
+const LinkSchema = Schema.Struct({ traceId: OptionalString, spanId: OptionalString });
+
+/** @hime5 workers-otel.otlp-schema.dictionary-schema */
+const DictionarySchema = Schema.Struct({
+  stringTable: orEmpty(Schema.Array(Schema.String), []),
+  functionTable: orEmpty(Schema.Array(FunctionSchema), []),
+  locationTable: orEmpty(Schema.Array(LocationSchema), []),
+  stackTable: orEmpty(Schema.Array(StackSchema), []),
+  linkTable: orEmpty(Schema.Array(LinkSchema), []),
+});
+
+/** @hime5 workers-otel.otlp-schema.profiles-request-schema */
+const ProfilesRequestSchema = Schema.Struct({
+  resourceProfiles: orEmpty(Schema.Array(ResourceProfilesSchema), []),
+  dictionary: orEmpty(DictionarySchema, {}),
 });
 
 /** @hime5 workers-otel.otlp-schema.context */
@@ -240,4 +334,120 @@ export const decodeMetrics = (
 ): Effect.Effect<readonly ReceivedMetric[], Schema.SchemaError> =>
   Schema.decodeUnknownEffect(MetricsRequestSchema)(normalized).pipe(
     Effect.map(({ resourceMetrics }) => pipe(resourceMetrics, Array.flatMap(metricsOf))),
+  );
+
+type ProfileDictionary = typeof DictionarySchema.Type;
+
+/** @hime5 workers-otel.otlp-schema.sample-context */
+interface SampleContext {
+  readonly dictionary: ProfileDictionary;
+  readonly resource: Attributes;
+  readonly scope: InstrumentationScope;
+  readonly sampleType: typeof ValueTypeSchema.Type;
+}
+
+const textAt =
+  (strings: readonly string[]) =>
+  (index: number): string =>
+    Option.getOrElse(Array.get(strings, index), () => "");
+
+const attributeOf =
+  (strings: readonly string[]) =>
+  ({
+    key,
+    keyStrindex,
+    value,
+  }: typeof DictionaryAttributeSchema.Type): Option.Option<readonly [string, string]> =>
+    pipe(
+      Option.fromUndefinedOr(value.stringValue),
+      Option.orElse(() =>
+        pipe(
+          Option.fromUndefinedOr(value.stringValueStrindex),
+          Option.flatMap((index) => Array.get(strings, index)),
+        ),
+      ),
+      Option.map((text) => [key ?? textAt(strings)(keyStrindex), text] as const),
+    );
+
+const resourceOf = (
+  strings: readonly string[],
+  attributes: readonly (typeof DictionaryAttributeSchema.Type)[],
+): Attributes => pipe(attributes, Array.map(attributeOf(strings)), Array.getSomes, Rec.fromEntries);
+
+const frameOf =
+  ({ functionTable, stringTable }: ProfileDictionary) =>
+  (line: typeof LineSchema.Type): Option.Option<ProfileFrame> =>
+    pipe(
+      Array.get(functionTable, line.functionIndex),
+      Option.map((entry) => ({
+        name: textAt(stringTable)(entry.nameStrindex),
+        file: textAt(stringTable)(entry.filenameStrindex),
+        line: Number(line.line),
+        startLine: Number(entry.startLine),
+      })),
+    );
+
+const linesAt =
+  ({ locationTable }: ProfileDictionary) =>
+  (locationIndex: number): readonly (typeof LineSchema.Type)[] =>
+    pipe(
+      Array.get(locationTable, locationIndex),
+      Option.map((location) => location.lines),
+      Option.getOrElse((): readonly (typeof LineSchema.Type)[] => []),
+    );
+
+const framesAt =
+  (dictionary: ProfileDictionary) =>
+  (stackIndex: number): readonly ProfileFrame[] =>
+    pipe(
+      Array.get(dictionary.stackTable, stackIndex),
+      Option.map((stack) => stack.locationIndices),
+      Option.getOrElse((): readonly number[] => []),
+      Array.flatMap(linesAt(dictionary)),
+      Array.map(frameOf(dictionary)),
+      Array.getSomes,
+    );
+
+const sampleOf =
+  ({ dictionary, resource, scope, sampleType }: SampleContext) =>
+  (sample: typeof SampleSchema.Type): ReceivedProfileSample => ({
+    type: textAt(dictionary.stringTable)(sampleType.typeStrindex),
+    unit: textAt(dictionary.stringTable)(sampleType.unitStrindex),
+    value: Num.sumAll(pipe(sample.values, Array.map(Number))),
+    ...Option.getOrElse(Array.get(dictionary.linkTable, sample.linkIndex), () => ({})),
+    frames: framesAt(dictionary)(sample.stackIndex),
+    resource,
+    scope,
+  });
+
+const samplesOf =
+  (dictionary: ProfileDictionary) =>
+  ({
+    resource,
+    scopeProfiles,
+  }: typeof ResourceProfilesSchema.Type): readonly ReceivedProfileSample[] => {
+    const attributes = resourceOf(dictionary.stringTable, resource.attributes);
+    return pipe(
+      scopeProfiles,
+      Array.flatMap(({ scope, profiles }) =>
+        pipe(
+          profiles,
+          Array.flatMap(({ sampleType, samples }) =>
+            pipe(
+              samples,
+              Array.map(sampleOf({ dictionary, resource: attributes, scope, sampleType })),
+            ),
+          ),
+        ),
+      ),
+    );
+  };
+
+export const decodeProfiles = (
+  json: unknown,
+): Effect.Effect<readonly ReceivedProfileSample[], Schema.SchemaError> =>
+  Schema.decodeUnknownEffect(ProfilesRequestSchema)(json).pipe(
+    Effect.map(({ resourceProfiles, dictionary }) =>
+      pipe(resourceProfiles, Array.flatMap(samplesOf(dictionary))),
+    ),
   );

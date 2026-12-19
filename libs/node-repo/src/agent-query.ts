@@ -60,9 +60,7 @@ const lastResult = (
   pipe(Stream.fromAsyncIterable(messages, reasonOf), Stream.filter(isResult), Stream.runLast);
 
 /** @internal */
-export const sdkAgentQuery: AgentQuery = Effect.fn("sdkAgentQuery")(function* querying(
-  request: AgentRequest,
-) {
+export const sdkAgentQuery: AgentQuery = Effect.fn(function* querying(request: AgentRequest) {
   const sdk = yield* loadSdk;
   const messages = sdk.query({
     prompt: request.prompt,

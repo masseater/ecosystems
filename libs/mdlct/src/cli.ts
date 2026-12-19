@@ -12,13 +12,13 @@ import {
 } from "#/archive-links/index.ts";
 import { generateIntent } from "#/generate-intent/index.ts";
 
-const intent = Effect.fn("intent")(function* intent(directory: string) {
+const intent = Effect.fn(function* intent(directory: string) {
   const path = yield* Path.Path;
   const written = yield* generateIntent(path.resolve(directory));
   yield* Console.log(`wrote the Intent frontmatter of ${written.length} skill(s)`);
 });
 
-const archive = Effect.fn("archive")(function* archive(directory: string) {
+const archive = Effect.fn(function* archive(directory: string) {
   const path = yield* Path.Path;
   const found = yield* archiveRepository(snapshotOf, path.resolve(directory));
   yield* Effect.forEach(found, (entry) => Console.log(archivedLine(entry)), {

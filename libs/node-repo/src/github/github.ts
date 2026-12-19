@@ -22,10 +22,7 @@ export type Failure = Config.ConfigError | HttpBody.HttpBodyError | HttpClientEr
 /** @internal */
 export type Sent<Success> = Effect.Effect<Success, Failure, HttpClient.HttpClient>;
 
-const requestTo = Effect.fn("requestTo")(function* requestTo(
-  method: HttpMethod.HttpMethod,
-  path: string,
-) {
+const requestTo = Effect.fn(function* requestTo(method: HttpMethod.HttpMethod, path: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const token = yield* Config.Redacted("GH_TOKEN").pipe(
     Config.orElse(() => Config.Redacted("GITHUB_TOKEN")),
@@ -36,15 +33,13 @@ const requestTo = Effect.fn("requestTo")(function* requestTo(
   );
 });
 
-const execute = Effect.fn("execute")(function* execute(
-  request: HttpClientRequest.HttpClientRequest,
-) {
+const execute = Effect.fn(function* execute(request: HttpClientRequest.HttpClientRequest) {
   const client = yield* HttpClient.HttpClient;
   const response = yield* client.execute(request);
   return yield* HttpClientResponse.filterStatusOk(response);
 });
 
-const withBody = Effect.fn("withBody")(function* withBody(
+const withBody = Effect.fn(function* withBody(
   method: HttpMethod.HttpMethod.WithBody,
   path: string,
   body: unknown,

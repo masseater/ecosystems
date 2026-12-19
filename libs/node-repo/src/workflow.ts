@@ -55,7 +55,7 @@ export const warn = (message: string): Effect.Effect<void> => Console.log(`::war
 
 export const mask = (value: string): Effect.Effect<void> => Console.log(`::add-mask::${value}`);
 
-export const fail = Effect.fn("fail")(function* fail(message: string) {
+export const fail = Effect.fn(function* fail(message: string) {
   yield* Console.log(`::error::${message}`);
   return yield* WorkflowFailed.make({ message });
 });

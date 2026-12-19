@@ -31,7 +31,7 @@ const SOURCE_LINK = 'href="https://github.com/acme/mono/blob/HEAD/packages/kit/s
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-const write = Effect.fn("write")(function* write(root: string, file: string, text: string) {
+const write = Effect.fn(function* write(root: string, file: string, text: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = path.join(root, file);
@@ -39,7 +39,7 @@ const write = Effect.fn("write")(function* write(root: string, file: string, tex
   yield* fileSystem.writeFileString(target, text);
 });
 
-const commandShim = Effect.fn("commandShim")(function* commandShim(root: string) {
+const commandShim = Effect.fn(function* commandShim(root: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entry = path.resolve(import.meta.dirname, "../bin/intent-book.ts");
@@ -49,7 +49,7 @@ const commandShim = Effect.fn("commandShim")(function* commandShim(root: string)
   return path.join(root, "bin");
 });
 
-const project = Effect.fn("project")(function* project(root: string, solution: Solution) {
+const project = Effect.fn(function* project(root: string, solution: Solution) {
   const manifest = yield* encodeJson({
     name: "@acme/kit",
     version: "1.0.0",
@@ -63,12 +63,12 @@ const project = Effect.fn("project")(function* project(root: string, solution: S
   yield* write(root, "public/robots.txt", ROBOTS);
 });
 
-const readOr = Effect.fn("readOr")(function* readOr(file: string) {
+const readOr = Effect.fn(function* readOr(file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.readFileString(file).pipe(Effect.orElseSucceed(() => ""));
 });
 
-const runScript = Effect.fn("runScript")(function* runScript(input: {
+const runScript = Effect.fn(function* runScript(input: {
   readonly root: string;
   readonly bin: string;
   readonly script: string;
@@ -84,7 +84,7 @@ const runScript = Effect.fn("runScript")(function* runScript(input: {
   );
 });
 
-const inspectSite = Effect.fn("inspectSite")(function* inspectSite(site: string) {
+const inspectSite = Effect.fn(function* inspectSite(site: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const page = yield* readOr(path.join(site, "@acme/kit/setup/index.html"));
@@ -100,7 +100,7 @@ const inspectSite = Effect.fn("inspectSite")(function* inspectSite(site: string)
   };
 });
 
-const grade = Effect.fn("grade")(function* grade(solution: Solution) {
+const grade = Effect.fn(function* grade(solution: Solution) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const temporary = yield* fileSystem.makeTempDirectoryScoped();

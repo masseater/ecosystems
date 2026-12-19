@@ -56,9 +56,7 @@ const transportOf =
       }),
     );
 
-const savedReachability = Effect.fn("fu4.github.reachability")(function* savedReachability(
-  root: string,
-) {
+const savedReachability = Effect.fn(function* savedReachability(root: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = path.join(root, ...REACHABLE_FILE);
@@ -71,11 +69,7 @@ const savedReachability = Effect.fn("fu4.github.reachability")(function* savedRe
   return reachability;
 });
 
-const started = Effect.fn("fu4.github.start")(function* started(
-  host: string,
-  root: string,
-  token: Redacted.Redacted,
-) {
+const started = Effect.fn(function* started(host: string, root: string, token: Redacted.Redacted) {
   const http = yield* HttpClient.HttpClient;
   const reachability = yield* savedReachability(root);
   const transport = transportOf(

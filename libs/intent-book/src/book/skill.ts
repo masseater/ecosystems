@@ -110,7 +110,7 @@ const metadataOr = <Value>(
     Option.orElse(() => Option.fromNullishOr(read(frontmatter))),
   );
 
-export const parseSkill = Effect.fn("parseSkill")(function* parseSkill(
+export const parseSkill = Effect.fn(function* parseSkill(
   input: Readonly<{
     name: string;
     text: string;

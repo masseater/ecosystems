@@ -17,7 +17,7 @@ const directoriesOf = (given: readonly string[]): readonly string[] =>
     onFalse: () => given,
   });
 
-const build = Effect.fn("build")(function* build(input: {
+const build = Effect.fn(function* build(input: {
   readonly directories: readonly string[];
   readonly out: string;
   readonly base: string;

@@ -18,10 +18,7 @@ const SKILLS = [
   "skills/use-pkg/nested/SKILL.md",
 ];
 
-const matchesExpected = Effect.fn("matchesExpected")(function* matchesExpected(
-  root: string,
-  file: string,
-) {
+const matchesExpected = Effect.fn(function* matchesExpected(root: string, file: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const actual = yield* fs.readFileString(path.join(root, file));
@@ -30,7 +27,7 @@ const matchesExpected = Effect.fn("matchesExpected")(function* matchesExpected(
   expect(actual).toBe(expected);
 });
 
-const writesExpected = Effect.fn("writesExpected")(function* writesExpected() {
+const writesExpected = Effect.fn(function* writesExpected() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();
@@ -47,7 +44,7 @@ const writesExpected = Effect.fn("writesExpected")(function* writesExpected() {
   });
 }, Effect.scoped);
 
-const requiresOfReal = Effect.fn("requiresOfReal")(function* requiresOfReal() {
+const requiresOfReal = Effect.fn(function* requiresOfReal() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();

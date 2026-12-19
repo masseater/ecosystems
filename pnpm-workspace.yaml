@@ -16,6 +16,7 @@ catalog:
   "@pnpm/lockfile.fs": 1100.2.20
   "@pnpm/logger": 1100.0.0
   "@pnpm/workspace.projects-reader": 1101.1.9
+  "@pnpm/workspace.root-finder": 1100.1.8
   "@pnpm/workspace.workspace-manifest-reader": 1100.3.4
   "@pnpm/workspace.workspace-manifest-writer": 1100.2.13
   quicktype-core: 26.0.0
@@ -134,6 +135,7 @@ catalog:
   pathe: 2.0.3
   textlint: 16.1.4
   validate-npm-package-name: 8.0.0
+  "@types/validate-npm-package-name": 4.0.2
   "@types/semver": 7.8.0
   "@types/react": 19.3.3
   "@tanstack/router-core": 1.172.0
@@ -286,6 +288,7 @@ patchedDependencies:
   eslint-plugin-react-jsx@^5.30.9: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.9
   "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
   oxlint@1.97.0: patches/oxlint@1.97.0.patch # exit: npm:oxlint@>1.97.0
+  effect@4.2.1: patches/effect@4.2.1.patch # exit: npm:effect@>4.2.1
 catalogPrune: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:

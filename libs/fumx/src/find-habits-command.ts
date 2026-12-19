@@ -28,7 +28,7 @@ const MIN_FILES = 1;
 
 const decodeTable = Schema.decodeUnknownEffect(Schema.fromJsonString(StyleTableSchema));
 
-const baselineOf = Effect.fn("baselineOf")(function* baselineOf(name: string) {
+const baselineOf = Effect.fn(function* baselineOf(name: string) {
   if (name === BACH) {
     return BACH_TABLE;
   }
@@ -39,7 +39,7 @@ const baselineOf = Effect.fn("baselineOf")(function* baselineOf(name: string) {
   return yield* decodeTable(text);
 });
 
-const textOf = Effect.fn("textOf")(function* textOf(file: string, name: string) {
+const textOf = Effect.fn(function* textOf(file: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   if (Str.endsWith(".als")(file)) {
     const bytes = yield* fileSystem.readFile(file);
@@ -49,7 +49,7 @@ const textOf = Effect.fn("textOf")(function* textOf(file: string, name: string) 
   return yield* fileSystem.readFileString(file);
 });
 
-const styleSongOf = Effect.fn("styleSongOf")(function* styleSongOf(file: string) {
+const styleSongOf = Effect.fn(function* styleSongOf(file: string) {
   const path = yield* Path.Path;
   const { name } = path.parse(file);
   const text = yield* textOf(file, name);

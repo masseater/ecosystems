@@ -103,7 +103,7 @@ const archived = (
   );
 
 /** @internal */
-export const snapshotOf = Effect.fn("snapshotOf")(function* snapshotOf(url: string) {
+export const snapshotOf = Effect.fn(function* snapshotOf(url: string) {
   const existing = yield* archived(url).pipe(Effect.option);
   if (Option.isSome(existing)) {
     return existing;

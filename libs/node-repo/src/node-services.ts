@@ -5,12 +5,14 @@ import { layer as nodeStdio } from "@effect/platform-node-shared/NodeStdio";
 import { layer as nodeTerminal } from "@effect/platform-node-shared/NodeTerminal";
 import { Layer } from "effect";
 
+import { tracedSpawner } from "#/process-trace/index.ts";
+
 /**
  * @hime5 node-repo.node-services.layer
  * @internal
  */
 export const nodeServicesLayer = Layer.provideMerge(
-  nodeChildProcessSpawner,
+  tracedSpawner.pipe(Layer.provide(nodeChildProcessSpawner)),
   Layer.mergeAll(nodeFileSystem, nodePath, nodeStdio, nodeTerminal),
 );
 

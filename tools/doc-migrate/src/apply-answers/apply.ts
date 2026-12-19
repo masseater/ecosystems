@@ -58,7 +58,7 @@ const encodeSummary = Schema.encodeEffect(
 /** @hime5 doc-migrate.last-edit-first */
 const LAST_EDIT_FIRST = Order.flip(Order.mapInput(Order.Number, (edit: Edit) => edit.start));
 
-const answeredIn = Effect.fn("answeredIn")(function* answeredIn(directory: string, name: string) {
+const answeredIn = Effect.fn(function* answeredIn(directory: string, name: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const batchName = `${Str.replace(ANSWERS_SUFFIX, "")(name)}${BATCH_SUFFIX}`;
@@ -85,7 +85,7 @@ const answeredIn = Effect.fn("answeredIn")(function* answeredIn(directory: strin
   );
 });
 
-const allAnsweredIn = Effect.fn("allAnsweredIn")(function* allAnsweredIn(directory: string) {
+const allAnsweredIn = Effect.fn(function* allAnsweredIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const entries = yield* fs.readDirectory(directory);
   const names = pipe(entries, Arr.filter(Str.endsWith(ANSWERS_SUFFIX)));
@@ -174,7 +174,7 @@ const applied = (source: string, edits: readonly Edit[]): string =>
     (text, edit) => `${Str.takeLeft(edit.start)(text)}${edit.text}${Str.slice(edit.end)(text)}`,
   );
 
-const applyFile = Effect.fn("applyFile")(function* applyFile(
+const applyFile = Effect.fn(function* applyFile(
   { api, root, tag }: ApplyContext,
   file: string,
   answered: readonly Answered[],
@@ -205,7 +205,7 @@ const applyFile = Effect.fn("applyFile")(function* applyFile(
   };
 });
 
-const reportApplied = Effect.fn("reportApplied")(function* reportApplied(
+const reportApplied = Effect.fn(function* reportApplied(
   directory: string,
   results: readonly Readonly<{ written: number; skipped: readonly string[] }>[],
 ) {
@@ -230,7 +230,7 @@ const reportApplied = Effect.fn("reportApplied")(function* reportApplied(
 });
 
 /** @internal */
-export const applyAnswers = Effect.fn("applyAnswers")(function* applyAnswers(
+export const applyAnswers = Effect.fn(function* applyAnswers(
   root: string,
   directory: string,
   tag: string,

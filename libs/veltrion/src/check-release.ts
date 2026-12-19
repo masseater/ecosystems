@@ -98,7 +98,7 @@ const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).p
   ),
 );
 
-const wrapAsset = Effect.fn("veltrion.wrapAsset")(function* wrapAsset(packageDir: string) {
+const wrapAsset = Effect.fn(function* wrapAsset(packageDir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = yield* hostTarget;
@@ -124,7 +124,7 @@ const wrapAsset = Effect.fn("veltrion.wrapAsset")(function* wrapAsset(packageDir
   return wrapped;
 });
 
-const checkRelease = Effect.fn("veltrion.checkRelease")(function* checkRelease(packageDir: string) {
+const checkRelease = Effect.fn(function* checkRelease(packageDir: string) {
   const wrapped = yield* wrapAsset(packageDir);
   const ran = yield* Effect.all(
     [run(wrapped, ["--help"]), run(wrapped, ["auth"]), run(wrapped, ["tools"])],

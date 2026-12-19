@@ -1,8 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Array as Arr, Effect, Exit, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Exit, Option, Schema, String as Str, pipe } from "effect";
 
 import { defineHook } from "#/claude/index.ts";
 
+import { NO_DEPENDENCY_INSTALL } from "./install-deps.ts";
+import type { DependencyInstall } from "./install-deps.ts";
 import type { PluginFile } from "./plugin-file.ts";
 import { definePlugin, moduleFiles, pluginFiles } from "./plugin.ts";
 
@@ -50,7 +52,11 @@ const writesBothFiles = Effect.gen(function* writesBothFiles() {
     hooks: [guard, telemetry],
     manifest: { license: "MIT" },
   });
-  const files = yield* pluginFiles(plugin, { name: "guard", description: "Guards" });
+  const files = yield* pluginFiles(
+    plugin,
+    { name: "guard", description: "Guards" },
+    NO_DEPENDENCY_INSTALL,
+  );
   const [manifest, hooks] = yield* contentsOf(files);
 
   expect(
@@ -96,7 +102,7 @@ const namesAnotherHooksFile = Effect.gen(function* namesAnotherHooksFile() {
     hooks: [telemetry],
     hooksFile: "related/hooks.json",
   });
-  const files = yield* pluginFiles(plugin, { name: "guard" });
+  const files = yield* pluginFiles(plugin, { name: "guard" }, NO_DEPENDENCY_INSTALL);
   const [manifest] = yield* contentsOf(files);
 
   expect(manifest).toStrictEqual({ name: "guard", hooks: "./related/hooks.json" });
@@ -110,7 +116,11 @@ const namesAnotherHooksFile = Effect.gen(function* namesAnotherHooksFile() {
 
 /** @hime5 agent-effect-plugins.test.plugin.writes-only-the-manifest-without-hooks */
 const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheManifest() {
-  const files = yield* pluginFiles(definePlugin({ entry: `${ROOT}plugin.ts` }), { name: "guard" });
+  const files = yield* pluginFiles(
+    definePlugin({ entry: `${ROOT}plugin.ts` }),
+    { name: "guard" },
+    NO_DEPENDENCY_INSTALL,
+  );
 
   expect(
     pipe(
@@ -122,10 +132,14 @@ const writesOnlyTheManifestWithoutHooks = Effect.gen(function* writesOnlyTheMani
 
 /** @hime5 agent-effect-plugins.test.plugin.writes-the-version-it-is-given */
 const writesTheVersionItIsGiven = Effect.gen(function* writesTheVersionItIsGiven() {
-  const files = yield* pluginFiles(definePlugin({ entry: `${ROOT}plugin.ts` }), {
-    name: "guard",
-    version: "1.2.0",
-  });
+  const files = yield* pluginFiles(
+    definePlugin({ entry: `${ROOT}plugin.ts` }),
+    {
+      name: "guard",
+      version: "1.2.0",
+    },
+    NO_DEPENDENCY_INSTALL,
+  );
   const [claude, antigravity] = yield* contentsOf(files);
 
   expect(claude).toStrictEqual({ name: "guard", version: "1.2.0" });
@@ -135,7 +149,7 @@ const writesTheVersionItIsGiven = Effect.gen(function* writesTheVersionItIsGiven
 /** @hime5 agent-effect-plugins.test.plugin.refuses-a-hook-outside-the-plugin */
 const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() {
   const plugin = definePlugin({ entry: "file:///repo/plugins/other/plugin.ts", hooks: [guard] });
-  const exit = yield* Effect.exit(pluginFiles(plugin, { name: "other" }));
+  const exit = yield* Effect.exit(pluginFiles(plugin, { name: "other" }, NO_DEPENDENCY_INSTALL));
 
   expect(Exit.isFailure(exit)).toBe(true);
 });
@@ -143,8 +157,12 @@ const refusesAHookOutsideThePlugin = Effect.gen(function* refusesAHookOutside() 
 /** @hime5 agent-effect-plugins.test.plugin.reads-a-loaded-module */
 const readsALoadedModule = Effect.gen(function* readsALoadedModule() {
   const plugin = definePlugin({ entry: `${ROOT}plugin.ts`, hooks: [telemetry] });
-  const fromModule = yield* moduleFiles({ plugin, other: 1 }, { name: "guard" });
-  const fromPlugin = yield* pluginFiles(plugin, { name: "guard" });
+  const fromModule = yield* moduleFiles(
+    { plugin, other: 1 },
+    { name: "guard" },
+    NO_DEPENDENCY_INSTALL,
+  );
+  const fromPlugin = yield* pluginFiles(plugin, { name: "guard" }, NO_DEPENDENCY_INSTALL);
 
   expect(fromModule).toStrictEqual(fromPlugin);
 });
@@ -178,7 +196,7 @@ const startsTheSessionHookThroughTheInstaller = Effect.gen(function* startsThrou
     hooks: [sessionStart],
     installDependencies: true,
   });
-  const files = yield* pluginFiles(plugin, { name: "guard" });
+  const files = yield* pluginFiles(plugin, { name: "guard" }, NO_DEPENDENCY_INSTALL);
   const [, hooks] = yield* contentsOf(Arr.take(files, JSON_FILES));
 
   expect(
@@ -211,7 +229,7 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
     hooks: [guard],
     installDependencies: true,
   });
-  const files = yield* pluginFiles(plugin, { name: "guard" });
+  const files = yield* pluginFiles(plugin, { name: "guard" }, NO_DEPENDENCY_INSTALL);
   const [, hooks] = yield* contentsOf(Arr.take(files, JSON_FILES));
 
   expect(hooks).toStrictEqual({
@@ -223,9 +241,60 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
   });
 });
 
+/** @hime5 agent-effect-plugins.test.plugin.install */
+const INSTALL: DependencyInstall = {
+  workspace: "registry: https://registry.example/\n",
+  patches: [{ path: "hooks/patches/effect@4.2.1.patch", text: "--- a/index.js\n" }],
+};
+
+/** @hime5 agent-effect-plugins.test.plugin.workspace-heredoc */
+const WORKSPACE_HEREDOC = `cat <<'PNPM_WORKSPACE'\n${INSTALL.workspace}PNPM_WORKSPACE\n`;
+
+/** @hime5 agent-effect-plugins.test.plugin.carries-the-workspace-and-patches */
+const carriesTheWorkspaceAndPatches = Effect.gen(function* carriesTheWorkspaceAndPatches() {
+  const plugin = definePlugin({
+    entry: `${ROOT}plugin.ts`,
+    hooks: [guard],
+    installDependencies: true,
+  });
+  const files = yield* pluginFiles(plugin, { name: "guard" }, INSTALL);
+  const carried = pipe(
+    Arr.findFirst(files, ({ path }) => path === "hooks/install-deps.sh"),
+    Option.exists(({ text }) => pipe(text, Str.includes(WORKSPACE_HEREDOC))),
+  );
+  const patches = pipe(
+    files,
+    Arr.filter(({ path }) => pipe(path, Str.startsWith("hooks/patches/"))),
+  );
+
+  expect(carried).toBe(true);
+  expect(patches).toStrictEqual(INSTALL.patches);
+});
+
+/** @hime5 agent-effect-plugins.test.plugin.leaves-patches-out-without-an-installer */
+const leavesPatchesOutWithoutAnInstaller = Effect.gen(function* leavesPatchesOut() {
+  const files = yield* pluginFiles(
+    definePlugin({ entry: `${ROOT}plugin.ts`, hooks: [guard] }),
+    { name: "guard" },
+    INSTALL,
+  );
+
+  const installer = pipe(
+    files,
+    Arr.filter(
+      ({ path }) =>
+        path === "hooks/install-deps.sh" || pipe(path, Str.startsWith("hooks/patches/")),
+    ),
+  );
+
+  expect(installer).toStrictEqual([]);
+});
+
 /** @hime5 agent-effect-plugins.test.plugin.refuses-a-module-without-a-plugin */
 const refusesAModuleWithoutAPlugin = Effect.gen(function* refusesAModuleWithoutAPlugin() {
-  const exit = yield* Effect.exit(moduleFiles({ other: {} }, { name: "guard" }));
+  const exit = yield* Effect.exit(
+    moduleFiles({ other: {} }, { name: "guard" }, NO_DEPENDENCY_INSTALL),
+  );
 
   expect(Exit.isFailure(exit)).toBe(true);
 });
@@ -245,6 +314,16 @@ describe("installDependencies", () => {
   it.effect(
     "runs every hook through the installer and adds one when no hook starts the session",
     () => addsAnInstallerWithoutASessionHook,
+  );
+
+  it.effect(
+    "writes the workspace settings into the installer and ships the patches it names",
+    () => carriesTheWorkspaceAndPatches,
+  );
+
+  it.effect(
+    "ships no installer or patches without installDependencies",
+    () => leavesPatchesOutWithoutAnInstaller,
   );
 });
 

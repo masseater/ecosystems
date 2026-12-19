@@ -202,9 +202,7 @@ const ApiErrors = Schema.Struct({
   errors: Schema.Array(Schema.Struct({ message: Schema.String })),
 });
 
-const deniedBy = Effect.fn("workers-traces.deniedBy")(function* deniedBy(
-  response: HttpClientResponse.HttpClientResponse,
-) {
+const deniedBy = Effect.fn(function* deniedBy(response: HttpClientResponse.HttpClientResponse) {
   const { errors } = yield* HttpIncomingMessage.schemaBodyJson(ApiErrors)(response);
   const message = pipe(
     errors,
@@ -216,9 +214,7 @@ const deniedBy = Effect.fn("workers-traces.deniedBy")(function* deniedBy(
   });
 });
 
-const eventsIn = Effect.fn("workers-traces.eventsIn")(function* eventsIn(
-  response: HttpClientResponse.HttpClientResponse,
-) {
+const eventsIn = Effect.fn(function* eventsIn(response: HttpClientResponse.HttpClientResponse) {
   const ok = yield* HttpClientResponse.filterStatusOk(response);
   const { result } = yield* HttpIncomingMessage.schemaBodyJson(TelemetryEvents)(ok);
   return pipe(
@@ -228,7 +224,7 @@ const eventsIn = Effect.fn("workers-traces.eventsIn")(function* eventsIn(
   );
 });
 
-const queryTelemetry = Effect.fn("workers-traces.queryTelemetry")(function* queryTelemetry({
+const queryTelemetry = Effect.fn(function* queryTelemetry({
   account,
   from,
   to,
@@ -257,7 +253,7 @@ const queryTelemetry = Effect.fn("workers-traces.queryTelemetry")(function* quer
   return yield* eventsIn(response);
 });
 
-const queryEventsWith = Effect.fn("workers-traces.queryEventsWith")(function* queryEventsWith(
+const queryEventsWith = Effect.fn(function* queryEventsWith(
   { account, service, minutes, limit, since }: Query,
   target: QueryTarget,
 ) {
@@ -276,10 +272,7 @@ const queryEventsWith = Effect.fn("workers-traces.queryEventsWith")(function* qu
   return pipe(events, Arr.flatMap(spansOf));
 });
 
-const spansWhere = Effect.fn("workers-traces.spansWhere")(function* spansWhere(
-  options: Query,
-  narrowed: readonly Filter[],
-) {
+const spansWhere = Effect.fn(function* spansWhere(options: Query, narrowed: readonly Filter[]) {
   return yield* queryEventsWith(options, { kind: "otel", narrowed });
 });
 
@@ -304,7 +297,7 @@ const dedupeSpans = (spans: readonly ReceivedSpan[]): readonly ReceivedSpan[] =>
   );
 };
 
-const fetchTraces = Effect.fn("workers-traces.fetchTraces")(function* fetchTraces(
+const fetchTraces = Effect.fn(function* fetchTraces(
   options: Query,
   matched: readonly ReceivedSpan[],
 ) {
@@ -320,10 +313,7 @@ const fetchTraces = Effect.fn("workers-traces.fetchTraces")(function* fetchTrace
   return dedupeSpans([...Arr.flatten(traces), ...matched]);
 });
 
-const query = Effect.fn("workers-traces.query")(function* query(
-  options: Query,
-  marked: Option.Option<MarkedTarget>,
-) {
+const query = Effect.fn(function* query(options: Query, marked: Option.Option<MarkedTarget>) {
   const initial = yield* spansWhere(options, []);
   if (Option.isNone(marked)) {
     return initial;
@@ -346,7 +336,7 @@ type Sent = Readonly<{
   marked: Option.Option<MarkedTarget>;
 }>;
 
-const send = Effect.fn("workers-traces.send")(function* send(url: string) {
+const send = Effect.fn(function* send(url: string) {
   const sentAt = yield* Clock.currentTimeMillis;
   const { request, markedUrl, marker } = buildVerificationRequest(url, sentAt);
   yield* HttpClient.execute(request);
@@ -357,7 +347,7 @@ const send = Effect.fn("workers-traces.send")(function* send(url: string) {
   } satisfies Sent;
 });
 
-const check = Effect.fn("workers-traces.check")(function* check(
+const check = Effect.fn(function* check(
   options: Omit<Query, "since">,
   { select, since, marked }: Sent,
   expected: readonly string[],

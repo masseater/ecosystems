@@ -353,7 +353,7 @@ const here = Effect.gen(function* here() {
   return path.dirname(file);
 });
 
-const readIn = Effect.fn("readIn")(function* readIn(dir: string, name: string) {
+const readIn = Effect.fn(function* readIn(dir: string, name: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fileSystem.readFileString(path.join(dir, name));
@@ -366,11 +366,7 @@ const shown =
     return `${file}:${diagnostic.line}:${diagnostic.column}: ${message} [${Str.replace(PREFIX, "")(diagnostic.rule)}]`;
   };
 
-const lintFile = Effect.fn("lintFile")(function* lintFile(
-  dir: string,
-  project: ProjectConfig,
-  file: string,
-) {
+const lintFile = Effect.fn(function* lintFile(dir: string, project: ProjectConfig, file: string) {
   const path = yield* Path.Path;
   const text = yield* readIn(dir, file);
   const found = yield* lintText({
@@ -388,7 +384,7 @@ const lintFile = Effect.fn("lintFile")(function* lintFile(
   );
 });
 
-const configIn = Effect.fn("configIn")(function* configIn(dir: string) {
+const configIn = Effect.fn(function* configIn(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const file = path.join(dir, CONFIG);
@@ -400,7 +396,7 @@ const configIn = Effect.fn("configIn")(function* configIn(dir: string) {
   return projectConfigOf(Option.some(text));
 });
 
-const workflowsIn = Effect.fn("workflowsIn")(function* workflowsIn(dir: string) {
+const workflowsIn = Effect.fn(function* workflowsIn(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fileSystem.readDirectory(path.join(dir, "workflows"), { recursive: true });
@@ -417,7 +413,7 @@ const workflowsIn = Effect.fn("workflowsIn")(function* workflowsIn(dir: string) 
   );
 });
 
-const compare = Effect.fn("compare")(function* compare(root: string, name: string) {
+const compare = Effect.fn(function* compare(root: string, name: string) {
   const path = yield* Path.Path;
   const dir = path.join(root, name);
   const project = yield* configIn(dir);

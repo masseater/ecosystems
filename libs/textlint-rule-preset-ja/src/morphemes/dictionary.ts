@@ -38,7 +38,7 @@ const extract = (archive: Uint8Array): Effect.Effect<readonly ZipEntry[], Dictio
     catch: unzipFailed,
   });
 
-const download = Effect.fn("textlint-ja.downloadDictionary")(function* download(url: string) {
+const download = Effect.fn(function* download(url: string) {
   const response = yield* HttpClient.get(url).pipe(
     Effect.flatMap(HttpClientResponse.filterStatusOk),
   );
@@ -46,10 +46,7 @@ const download = Effect.fn("textlint-ja.downloadDictionary")(function* download(
   return yield* extract(new Uint8Array(archive));
 });
 
-const writeEntry = Effect.fn("textlint-ja.writeDictionaryFile")(function* writeEntry(
-  into: string,
-  entry: ZipEntry,
-) {
+const writeEntry = Effect.fn(function* writeEntry(into: string, entry: ZipEntry) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const bytes = yield* Effect.tryPromise({ try: () => entry.content(), catch: unzipFailed });
@@ -67,10 +64,7 @@ const unpack = (
   FileSystem.FileSystem | Path.Path
 > => Effect.forEach(entries, (entry) => writeEntry(into, entry), { concurrency: 1, discard: true });
 
-const install = Effect.fn("textlint-ja.installDictionary")(function* install(
-  root: string,
-  release: string,
-) {
+const install = Effect.fn(function* install(root: string, release: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* download(urlOf(release));
@@ -82,7 +76,7 @@ const install = Effect.fn("textlint-ja.installDictionary")(function* install(
 });
 
 /** @internal */
-export const dictionaryPath = Effect.fn("textlint-ja.dictionaryPath")(function* dictionaryPath() {
+export const dictionaryPath = Effect.fn(function* dictionaryPath() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const release = version();
