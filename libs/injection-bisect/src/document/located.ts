@@ -1,4 +1,4 @@
-import { Option, Array as Arr, String as Str, pipe } from "effect";
+import { Option, Array as Arr, Order, String as Str, pipe } from "effect";
 
 import type { Span, Unit } from "./parser.ts";
 import { PROSE } from "./prose.ts";
@@ -8,6 +8,9 @@ const START = 0;
 
 /** @hime5 injection-bisect.located.next */
 const NEXT = 1;
+
+/** @hime5 injection-bisect.located.taken */
+const TAKEN = 1;
 
 /** @hime5 injection-bisect.located.fold */
 const FOLD = /(?:\r\n|\r|\n)[ \t]/gu;
@@ -57,21 +60,35 @@ const viewOf = ({ text, folded = false }: Located): View => {
   };
 };
 
+const longestFirst = Order.flip(Order.mapInput(Order.Number, (value: string) => value.length));
+
 const locatorOf = (view: View): ((value: string) => Option.Option<Span>) => {
   const cursors = new Map<string, number>();
-  return (value) => {
-    const cursor = cursors.get(value) ?? START;
-    const found = pipe(
-      Str.slice(cursor)(view.text),
+  const taken = new Uint8Array(view.text.length);
+  const isFree = (start: number, end: number): boolean =>
+    !taken.subarray(start, end).includes(TAKEN);
+  const occurrenceFrom = (value: string, from: number): Option.Option<number> =>
+    pipe(
+      Str.slice(from)(view.text),
       Str.indexOf(value),
-      Option.map((at) => at + cursor),
+      Option.map((at) => at + from),
     );
+  const freeIndexOf = (value: string): Option.Option<number> => {
+    let found = occurrenceFrom(value, cursors.get(value) ?? START);
+    while (Option.isSome(found) && !isFree(found.value, found.value + value.length)) {
+      found = occurrenceFrom(value, found.value + NEXT);
+    }
+    return found;
+  };
+  return (value) => {
+    const found = freeIndexOf(value);
     if (value === "" || Option.isNone(found)) {
       return Option.none();
     }
     const start = found.value;
     const end = start + value.length;
     cursors.set(value, end);
+    taken.fill(TAKEN, start, end);
     return Option.all([
       Option.fromNullishOr(view.offsets[start]),
       Option.fromNullishOr(view.offsets[end - NEXT]),
@@ -84,7 +101,7 @@ export const proseUnitsOf =
   (values: readonly string[]): readonly Unit[] => {
     const locate = locatorOf(viewOf(located));
     return pipe(
-      values,
+      Arr.sort(values, longestFirst),
       Arr.flatMap((value) => Option.toArray(locate(value))),
       Arr.filter(({ start, end }) =>
         PROSE.test(pipe(located.text, Str.slice(start, end), Str.trim)),

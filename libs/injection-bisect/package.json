@@ -89,6 +89,7 @@
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
+    "fast-check": "catalog:",
     "publint": "catalog:",
     "vite-plus": "catalog:stack",
     "xlsx": "catalog:"
