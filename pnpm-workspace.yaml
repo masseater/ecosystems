@@ -68,7 +68,7 @@ catalog:
   vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-typed-rules": 0.15.0
   "@r_masseater/vite-plus-adopt": 0.52.0
-  oxlint-plugin-eslint: 1.97.0
+  oxlint-plugin-eslint: 1.98.0
   "@cloudflare/workers-types": 5.20261210.1
   "@effect/platform-node": 4.2.1
   "@effect/platform-node-shared": 4.2.1
@@ -76,7 +76,7 @@ catalog:
   "@shadcn/lint": 0.2.5
   "@types/node": 26.6.12
   eslint-plugin-react-hooks: 7.1.1
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
   eslint-plugin-baseline-js: 0.7.7
   "@html-eslint/eslint-plugin-react": 0.70.0
   "@commitlint/config-conventional": 21.3.0
@@ -102,8 +102,8 @@ catalog:
   fflate: 0.8.4
   lindera: 7.4.2
   synckit: 0.12.3
-  "@oxlint/plugins": 1.97.0
-  oxlint: 1.97.0
+  "@oxlint/plugins": 1.98.0
+  oxlint: 1.98.0
   oxlint-tsgolint: 7.0.2009
   fast-xml-parser: 5.12.1
   ableton-als: 0.5.1
@@ -195,13 +195,13 @@ catalogs:
     "@effect/atom-react": 4.2.1
     radix-ui: 1.8.4
     tailwindcss: 4.3.5
-    "@effect/tsgo": 0.78.0
+    "@effect/tsgo": 0.78.3
     effect: 4.2.1
     fallow: 3.58.0
     fallow-type-aware: 3.58.0
-    tsrs: 7.1.0-rc.3
+    tsrs: 7.1.0-rc.5
     typescript: 7.1.0-dev.20261129.1
-    vite-plus: 1.10.0
+    vite-plus: 1.11.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   workerd: 1.20261210.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261210.1
