@@ -41,8 +41,11 @@ const PROFILE_ID_BYTES = 16;
 /** @hime5 node-repo.process-profile.batch-size */
 const BATCH_SIZE = 1;
 
-/** @hime5 node-repo.process-profile.exporter-services */
-type ExporterServices = HttpClient.HttpClient | OtlpExporter.Flusher;
+/**
+ * @hime5 node-repo.process-profile.exporter-services
+ * @internal
+ */
+export type ExporterServices = HttpClient.HttpClient | OtlpExporter.Flusher;
 
 const headersAt = (name: string): Config.Config<Readonly<Record<string, string>>> =>
   Config.Record(Schema.String, Schema.StringFromUriComponent, name);

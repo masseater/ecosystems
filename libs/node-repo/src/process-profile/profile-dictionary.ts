@@ -12,35 +12,53 @@ const ZERO_KEY = "";
 /** @hime5 node-repo.process-profile.source-position-base */
 const SOURCE_POSITION_BASE = 1;
 
-/** @hime5 node-repo.process-profile.empty-entry */
-type EmptyEntry = Readonly<Record<string, never>>;
+/**
+ * @hime5 node-repo.process-profile.empty-entry
+ * @internal
+ */
+export type EmptyEntry = Readonly<Record<string, never>>;
 
-/** @hime5 node-repo.process-profile.function-entry */
-interface FunctionEntry {
+/**
+ * @hime5 node-repo.process-profile.function-entry
+ * @internal
+ */
+export interface FunctionEntry {
   readonly nameStrindex: number;
   readonly filenameStrindex: number;
   readonly startLine: number;
 }
 
-/** @hime5 node-repo.process-profile.line-entry */
-interface LineEntry {
+/**
+ * @hime5 node-repo.process-profile.line-entry
+ * @internal
+ */
+export interface LineEntry {
   readonly functionIndex: number;
   readonly line: number;
   readonly column: number;
 }
 
-/** @hime5 node-repo.process-profile.location-entry */
-interface LocationEntry {
+/**
+ * @hime5 node-repo.process-profile.location-entry
+ * @internal
+ */
+export interface LocationEntry {
   readonly lines: readonly LineEntry[];
 }
 
-/** @hime5 node-repo.process-profile.stack-entry */
-interface StackEntry {
+/**
+ * @hime5 node-repo.process-profile.stack-entry
+ * @internal
+ */
+export interface StackEntry {
   readonly locationIndices: readonly number[];
 }
 
-/** @hime5 node-repo.process-profile.link-entry */
-interface LinkEntry {
+/**
+ * @hime5 node-repo.process-profile.link-entry
+ * @internal
+ */
+export interface LinkEntry {
   readonly traceId: string;
   readonly spanId: string;
 }

@@ -54,21 +54,30 @@ export interface ProfileInput {
   readonly periodMicros: number;
 }
 
-/** @hime5 node-repo.process-profile.value-type */
-interface ValueType {
+/**
+ * @hime5 node-repo.process-profile.value-type
+ * @internal
+ */
+export interface ValueType {
   readonly typeStrindex: number;
   readonly unitStrindex: number;
 }
 
-/** @hime5 node-repo.process-profile.sample */
-interface Sample {
+/**
+ * @hime5 node-repo.process-profile.sample
+ * @internal
+ */
+export interface Sample {
   readonly stackIndex: number;
   readonly linkIndex: number;
   readonly values: readonly string[];
 }
 
-/** @hime5 node-repo.process-profile.profile */
-interface Profile {
+/**
+ * @hime5 node-repo.process-profile.profile
+ * @internal
+ */
+export interface Profile {
   readonly sampleType: ValueType;
   readonly samples: readonly Sample[];
   readonly timeUnixNano: string;
