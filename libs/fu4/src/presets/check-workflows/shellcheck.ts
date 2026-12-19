@@ -2,17 +2,9 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { CODES, messageOf } from "#/presets/shell/index.ts";
 import type { Finding } from "#/presets/shell/index.ts";
+import { replaceExpressions } from "#/presets/workflow/index.ts";
 import type { ExecRun, Job, Defaults } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
-
-/** @hime5 fu4.shellcheck.start */
-const START = 0;
-
-/** @hime5 fu4.shellcheck.expression-open */
-const EXPRESSION_OPEN = "${{";
-
-/** @hime5 fu4.shellcheck.expression-close */
-const EXPRESSION_CLOSE = "}}";
 
 /** @hime5 fu4.shellcheck.checked-shells */
 const CHECKED = new Set(["bash", "sh"]);
@@ -22,21 +14,7 @@ const encoder = new TextEncoder();
 
 const masked = (found: string): string => Str.repeat(encoder.encode(found).length)("_");
 
-export const sanitize = (script: string): string =>
-  pipe(
-    Str.indexOf(EXPRESSION_OPEN)(script),
-    Option.flatMap((open) => {
-      const bodyStart = open + EXPRESSION_OPEN.length;
-      return pipe(
-        Str.indexOf(EXPRESSION_CLOSE)(Str.slice(bodyStart)(script)),
-        Option.map((close) => {
-          const end = bodyStart + close + EXPRESSION_CLOSE.length;
-          return `${Str.slice(START, open)(script)}${masked(Str.slice(open, end)(script))}${sanitize(Str.slice(end)(script))}`;
-        }),
-      );
-    }),
-    Option.getOrElse(() => script),
-  );
+export const sanitize: (script: string) => string = replaceExpressions(masked);
 
 export const isChecked = (shell: string): boolean =>
   CHECKED.has(shell) || Str.startsWith("bash ")(shell) || Str.startsWith("sh ")(shell);
