@@ -1,3 +1,5 @@
+import { programOf } from "@r_masseater/node-repo/shell-commands";
+import { advanceWhile } from "@r_masseater/node-repo/text";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 injection-bisect.signatures.newline */
@@ -11,9 +13,6 @@ const ONE = 1;
 
 /** @hime5 injection-bisect.signatures.shebang-mark */
 const SHEBANG_MARK = "#!";
-
-/** @hime5 injection-bisect.signatures.env */
-const ENV = "env";
 
 /** @hime5 injection-bisect.signatures.path-separator */
 const PATH_SEPARATOR = "/";
@@ -30,7 +29,7 @@ const isWord = (char: string): boolean =>
 const lengthWhile =
   (keep: (char: string) => boolean) =>
   (text: string): number =>
-    pipe(Str.split("")(text), Arr.takeWhile(keep)).length;
+    advanceWhile(text, START, keep);
 
 const wordLength = lengthWhile(isWord);
 
@@ -252,29 +251,9 @@ const shebangWords = (text: string): readonly string[] =>
     Option.getOrElse((): readonly string[] => []),
   );
 
-const baseOf = (word: string): string =>
+export const interpreterOf = (text: string): string =>
   pipe(
-    Str.split(PATH_SEPARATOR)(word),
-    Arr.last,
-    Option.getOrElse(() => word),
-  );
-
-const usesEnv = (words: readonly string[]): boolean =>
-  pipe(
-    Arr.head(words),
-    Option.exists((word) => baseOf(word) === ENV),
-  );
-
-export const interpreterOf = (text: string): string => {
-  const words = shebangWords(text);
-  const operands = pipe(
-    Option.liftPredicate(words, usesEnv),
-    Option.map((all) => pipe(Arr.drop(all, ONE), Arr.dropWhile(Str.startsWith("-")))),
-    Option.getOrElse(() => words),
-  );
-  return pipe(
-    Arr.head(operands),
-    Option.map(baseOf),
+    programOf(shebangWords(text)),
+    Option.map(({ name }) => name),
     Option.getOrElse(() => ""),
   );
-};
