@@ -1,3 +1,4 @@
+import { advanceWhile } from "@r_masseater/node-repo/text";
 import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 import { runOf } from "#/presets/check-workflows/step.ts";
@@ -7,6 +8,27 @@ import { quote } from "#/presets/text/index.ts";
 import type { Step } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
 
+/** @hime5 fu4.check-deprecated-commands.delimiter */
+const DELIMITER = "::";
+
+/** @hime5 fu4.check-deprecated-commands.named-commands */
+const NAMED_COMMANDS: readonly string[] = ["save-state", "set-output", "set-env"];
+
+/** @hime5 fu4.check-deprecated-commands.path-command */
+const PATH_COMMAND = "add-path";
+
+/** @hime5 fu4.check-deprecated-commands.start */
+const START = 0;
+
+/** @hime5 fu4.check-deprecated-commands.one */
+const ONE = 1;
+
+/** @hime5 fu4.check-deprecated-commands.empty */
+const EMPTY = 0;
+
+/** @hime5 fu4.check-deprecated-commands.name-key */
+const NAME_KEY = "name=";
+
 /** @hime5 fu4.check-deprecated-commands.alternatives */
 const ALTERNATIVES: Readonly<Record<string, string>> = {
   "set-output": 'echo "{name}={value}" >> $GITHUB_OUTPUT',
@@ -14,127 +36,97 @@ const ALTERNATIVES: Readonly<Record<string, string>> = {
   "set-env": 'echo "{name}={value}" >> $GITHUB_ENV',
 };
 
-/** @hime5 fu4.check-deprecated-commands.path-command */
-const PATH_COMMAND = "add-path";
-
 /** @hime5 fu4.check-deprecated-commands.path-alternative */
 const PATH_ALTERNATIVE = 'echo "{path}" >> $GITHUB_PATH';
 
-/** @hime5 fu4.check-deprecated-commands.marker */
-const MARKER = "::";
-
-/** @hime5 fu4.check-deprecated-commands.name-key */
-const NAME_KEY = "name=";
-
-/** @hime5 fu4.check-deprecated-commands.space */
-const SPACE = new Set(["\t", "\n", "\f", "\r", " "]);
-
-/** @hime5 fu4.check-deprecated-commands.name-punctuation */
-const NAME_PUNCTUATION = new Set(["_", "-"]);
-
-/** @hime5 fu4.check-deprecated-commands.next */
-const NEXT = 1;
-
-/** @hime5 fu4.check-deprecated-commands.scan */
-type Scan = (text: string) => (from: number) => Option.Option<number>;
-
-/** @hime5 fu4.check-deprecated-commands.found */
-type Found = readonly [Option.Option<string>, Option.Option<number>];
-
-const runEnd = (text: string, from: number, keep: (char: string) => boolean): number => {
-  let end = from;
-  while (Option.exists(Str.charAt(end)(text), keep)) {
-    end += NEXT;
-  }
-  return end;
-};
-
-const many =
-  (keep: (char: string) => boolean): Scan =>
-  (text) =>
-  (from) =>
-    Option.some(runEnd(text, from, keep));
-
-const some =
-  (keep: (char: string) => boolean): Scan =>
-  (text) =>
-  (from) =>
-    Option.filter(many(keep)(text)(from), (end) => end > from);
-
-const one =
-  (keep: (char: string) => boolean): Scan =>
-  (text) =>
-  (from) =>
-    pipe(
-      Str.charAt(from)(text),
-      Option.filter(keep),
-      Option.map(() => from + NEXT),
-    );
-
-const literal =
-  (word: string): Scan =>
-  (text) =>
-  (from) =>
-    pipe(
-      Option.some(from + word.length),
-      Option.filter(() => Str.startsWith(word, from)(text)),
-    );
-
-const sequence =
-  (scans: readonly Scan[]): Scan =>
-  (text) =>
-  (from) =>
-    Arr.reduce(scans, Option.some(from), (at, scan) => pipe(at, Option.flatMap(scan(text))));
+const isSpace = (char: string): boolean => Str.isEmpty(Str.trim(char));
 
 const isLetter = (char: string): boolean =>
   (char >= "a" && char <= "z") || (char >= "A" && char <= "Z");
 
-const isNameChar = (char: string): boolean => isLetter(char) || NAME_PUNCTUATION.has(char);
+const isWord = (char: string): boolean =>
+  isLetter(char) || (char >= "0" && char <= "9") || char === "_";
 
-const isValueChar = (char: string): boolean => !SPACE.has(char);
+const isNameChar = (char: string): boolean => isWord(char) || char === "-";
 
-const named = (command: string): Scan =>
-  sequence([
-    literal(MARKER),
-    literal(command),
-    some((char) => SPACE.has(char)),
-    literal(NAME_KEY),
-    one(isLetter),
-    many(isNameChar),
-    literal(MARKER),
-    some(isValueChar),
-  ]);
+const isBare = (char: string): boolean => !isSpace(char);
 
-const commands = (): readonly (readonly [string, Scan])[] => [
-  ...Arr.map(Rec.keys(ALTERNATIVES), (command): readonly [string, Scan] => [
-    command,
-    named(command),
-  ]),
-  [
-    PATH_COMMAND,
-    sequence([literal(MARKER), literal(PATH_COMMAND), literal(MARKER), some(isValueChar)]),
-  ],
+const lengthWhile =
+  (keep: (char: string) => boolean) =>
+  (text: string): number =>
+    advanceWhile(text, START, keep);
+
+const dataLength = (rest: string): number => lengthWhile(isBare)(rest);
+
+/** @hime5 fu4.check-deprecated-commands.matched */
+interface Matched {
+  readonly command: string;
+  readonly consumed: number;
+}
+
+const pathMatch = (rest: string): Option.Option<Matched> => {
+  const prefix = `${PATH_COMMAND}${DELIMITER}`;
+  return pipe(
+    Option.liftPredicate(rest, Str.startsWith(prefix)),
+    Option.map(Str.slice(prefix.length)),
+    Option.filter((data) => dataLength(data) > EMPTY),
+    Option.map((data) => ({ command: PATH_COMMAND, consumed: prefix.length + dataLength(data) })),
+  );
+};
+
+const namedMatch =
+  (command: string) =>
+  (rest: string): Option.Option<Matched> => {
+    const afterCommand = Str.slice(command.length)(rest);
+    const spaces = lengthWhile(isSpace)(afterCommand);
+    const key = Str.slice(spaces)(afterCommand);
+    const afterKey = Str.slice(NAME_KEY.length)(key);
+    const nameLength = ONE + lengthWhile(isNameChar)(Str.slice(ONE)(afterKey));
+    const data = Str.slice(nameLength + DELIMITER.length)(afterKey);
+    const spent = command.length + spaces + NAME_KEY.length + nameLength + DELIMITER.length;
+    return pipe(
+      Option.liftPredicate(rest, Str.startsWith(command)),
+      Option.filter(() => spaces > EMPTY && Str.startsWith(NAME_KEY)(key)),
+      Option.filter(() => isLetter(Str.charAt(START)(afterKey).pipe(Option.getOrElse(() => "")))),
+      Option.filter(() => Str.startsWith(DELIMITER)(Str.slice(nameLength)(afterKey))),
+      Option.filter(() => dataLength(data) > EMPTY),
+      Option.map(() => ({ command, consumed: spent + dataLength(data) })),
+    );
+  };
+
+/** @hime5 fu4.check-deprecated-commands.attempts */
+const attempts: readonly ((rest: string) => Option.Option<Matched>)[] = [
+  pathMatch,
+  ...pipe(
+    NAMED_COMMANDS,
+    Arr.map((command) => namedMatch(command)),
+  ),
 ];
 
-const commandAt =
-  (text: string) =>
-  (from: number): Option.Option<readonly [string, number]> =>
-    Arr.findFirst(commands(), ([command, scan]) =>
-      Option.map(scan(text)(from), (end): readonly [string, number] => [command, end]),
-    );
+const matchAfterDelimiter = (rest: string): Option.Option<Matched> =>
+  pipe(
+    attempts,
+    Arr.findFirst((attempt) => Option.isSome(attempt(rest))),
+    Option.flatMap((attempt) => attempt(rest)),
+  );
 
-const foundAt =
-  (text: string) =>
-  (from: number): Found =>
-    Option.match(commandAt(text)(from), {
-      onNone: (): Found => [Option.none(), Str.indexOf(MARKER, from + NEXT)(text)],
-      onSome: ([command, end]): Found => [Option.some(command), Str.indexOf(MARKER, end)(text)],
-    });
-
-export const deprecatedIn = (text: string): readonly string[] => {
-  const found = foundAt(text);
-  return Arr.getSomes(Arr.unfold(Str.indexOf(MARKER)(text), Option.map(found)));
-};
+const commandsIn = (text: string): readonly string[] =>
+  pipe(
+    Str.indexOf(DELIMITER)(text),
+    Option.match({
+      onNone: () => [],
+      onSome: (at) => {
+        const rest = Str.slice(at + DELIMITER.length)(text);
+        return pipe(
+          matchAfterDelimiter(rest),
+          Option.match({
+            onNone: () => commandsIn(Str.slice(at + ONE)(text)),
+            onSome: ({ command, consumed }) => [command, ...commandsIn(Str.slice(consumed)(rest))],
+          }),
+        );
+      },
+    }),
+  );
 
 export const scriptOf = (step: Step): readonly Text[] =>
   pipe(
@@ -151,7 +143,7 @@ export const deprecatedCommands = workflowRule({
     ...NOOP,
     step: (step): void => {
       for (const script of scriptOf(step)) {
-        for (const command of deprecatedIn(script.value)) {
+        for (const command of commandsIn(script.value)) {
           const alternative = Option.getOrElse(
             Rec.get(ALTERNATIVES, command),
             () => PATH_ALTERNATIVE,

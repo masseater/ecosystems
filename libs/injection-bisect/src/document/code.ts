@@ -11,11 +11,11 @@ import {
 import type { Element, RootContent } from "hast";
 import * as LINGUIST from "linguist-languages";
 import type { Language } from "linguist-languages";
-import { basename } from "pathe";
 import { refractor } from "refractor/all";
 
 import type { Parser, Span, Unit } from "./parser.ts";
 import { proseUnitsIn } from "./prose.ts";
+import { SIGNATURES, interpreterOf } from "./signatures.ts";
 
 /** @hime5 injection-bisect.code.read-tokens */
 const READ_TOKENS: readonly string[] = ["comment", "string", "attr-value"];
@@ -25,44 +25,6 @@ const FIRST = 0;
 
 /** @hime5 injection-bisect.code.fences */
 const FENCES: readonly string[] = ["```", "~~~"];
-
-/** @hime5 injection-bisect.code.shebang */
-const SHEBANG = "#!";
-
-/** @hime5 injection-bisect.code.env-program */
-const ENV = "env";
-
-/** @hime5 injection-bisect.code.env-option */
-const ENV_OPTION = "-";
-
-/** @hime5 injection-bisect.code.env-assignment */
-const ENV_ASSIGNMENT = "=";
-
-/** @hime5 injection-bisect.code.signatures */
-const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
-  ["typescript", /^(?:export )?(?:interface \w+(?:<[^>\n]*>)? \{|type \w+(?:<[^>\n]*>)? = )/mu],
-  [
-    "javascript",
-    /^(?:import .+ from ["']|export (?:default|const|function|class) |const \w+ = require\()/mu,
-  ],
-  [
-    "python",
-    /^(?:from [\w.]+ import |def \w+\(.*\)(?: -> .+)?:$|if __name__ == ["']__main__["']:)/mu,
-  ],
-  ["ruby", /^(?:require ["'][\w/]+["']|def \w+[?!]?(?:\(.*\))?)$/mu],
-  ["kotlin", /^(?:fun main\(|import kotlinx?\.)/mu],
-  ["go", /^package \w+$(?=[\s\S]*^func )/mu],
-  ["rust", /^(?:use (?:std|crate)::|fn main\(\)|pub fn \w+)/mu],
-  ["java", /^(?:package [\w.]+;|import java\.)/mu],
-  ["cpp", /^(?:#include <(?:iostream|vector|string|memory)>|using namespace std;)/mu],
-  ["c", /^#include\s*[<"]/mu],
-  ["csharp", /^(?:using System[\w.]*;|namespace [\w.]+)/mu],
-  [
-    "sql",
-    /^(?:SELECT .+ FROM |INSERT INTO |CREATE (?:TABLE|INDEX|VIEW) |UPDATE \w+ SET |DELETE FROM )/mu,
-  ],
-  ["swift", /^import (?:SwiftUI|Foundation|UIKit)$/mu],
-]);
 
 /** @hime5 injection-bisect.code.php-open */
 const PHP_OPEN = "<?php";
@@ -129,44 +91,6 @@ const codeUnitsOf =
   (text: string): readonly Unit[] =>
     proseUnitsIn(text)(spansOf(refractor.highlight(text, format).children));
 
-const firstLineOf = (text: string): string =>
-  Option.match(Str.indexOf("\n")(text), {
-    onNone: () => text,
-    onSome: (end) => Str.takeLeft(end)(text),
-  });
-
-const wordsOf = (line: string): readonly string[] =>
-  pipe(line, Str.replaceAll("\t", " "), Str.trim, Str.split(" "), Arr.filter(Str.isNonEmpty));
-
-const isEnvArgument = (word: string): boolean =>
-  Str.startsWith(ENV_OPTION)(word) || Str.includes(ENV_ASSIGNMENT)(word);
-
-const commandOf = (program: string, rest: readonly string[]): Option.Option<string> => {
-  const name = basename(program);
-  if (name !== ENV) {
-    return Option.some(name);
-  }
-  return pipe(
-    rest,
-    Arr.findFirst((word) => !isEnvArgument(word)),
-    Option.map((word) => basename(word)),
-  );
-};
-
-const programIn = (words: readonly string[]): Option.Option<string> =>
-  Arr.matchLeft(words, {
-    onEmpty: () => Option.none(),
-    onNonEmpty: commandOf,
-  });
-
-const interpreterOf = (text: string): Option.Option<string> =>
-  pipe(
-    Option.some(text),
-    Option.filter(Str.startsWith(SHEBANG)),
-    Option.map((script) => wordsOf(Str.slice(SHEBANG.length)(firstLineOf(script)))),
-    Option.flatMap(programIn),
-  );
-
 const canonicalOf = (name: string): Option.Option<string> =>
   Arr.findFirst(
     Struct.keys(refractor.languages),
@@ -194,11 +118,10 @@ const detectorOf = (
     if (format === "php") {
       return Str.startsWith(PHP_OPEN)(text);
     }
-    return Option.exists(signature, (pattern) => pattern.test(text));
+    return Option.exists(signature, (matches) => matches(text));
   };
-  const isInterpreted = (text: string): boolean =>
-    Option.exists(interpreterOf(text), (name) => interpreters.includes(name));
-  return (text) => (matchesFormat(text) || isInterpreted(text)) && !hasFenceLine(text);
+  return (text) =>
+    (matchesFormat(text) || interpreters.includes(interpreterOf(text))) && !hasFenceLine(text);
 };
 
 const parserOf = (language: Language): Option.Option<Parser> =>
