@@ -39,17 +39,18 @@ const ALTERNATIVES: Readonly<Record<string, string>> = {
 /** @hime5 fu4.check-deprecated-commands.path-alternative */
 const PATH_ALTERNATIVE = 'echo "{path}" >> $GITHUB_PATH';
 
-const isSpace = (char: string): boolean => Str.isEmpty(Str.trim(char));
+/** @hime5 fu4.check-deprecated-commands.space */
+const SPACE: ReadonlySet<string> = new Set(["\t", "\n", "\f", "\r", " "]);
+
+/** @hime5 fu4.check-deprecated-commands.name-punctuation */
+const NAME_PUNCTUATION: ReadonlySet<string> = new Set(["_", "-"]);
 
 const isLetter = (char: string): boolean =>
   (char >= "a" && char <= "z") || (char >= "A" && char <= "Z");
 
-const isWord = (char: string): boolean =>
-  isLetter(char) || (char >= "0" && char <= "9") || char === "_";
+const isNameChar = (char: string): boolean => isLetter(char) || NAME_PUNCTUATION.has(char);
 
-const isNameChar = (char: string): boolean => isWord(char) || char === "-";
-
-const isBare = (char: string): boolean => !isSpace(char);
+const isBare = (char: string): boolean => !SPACE.has(char);
 
 const lengthWhile =
   (keep: (char: string) => boolean) =>
@@ -78,7 +79,7 @@ const namedMatch =
   (command: string) =>
   (rest: string): Option.Option<Matched> => {
     const afterCommand = Str.slice(command.length)(rest);
-    const spaces = lengthWhile(isSpace)(afterCommand);
+    const spaces = lengthWhile((char) => SPACE.has(char))(afterCommand);
     const key = Str.slice(spaces)(afterCommand);
     const afterKey = Str.slice(NAME_KEY.length)(key);
     const nameLength = ONE + lengthWhile(isNameChar)(Str.slice(ONE)(afterKey));
@@ -110,7 +111,7 @@ const matchAfterDelimiter = (rest: string): Option.Option<Matched> =>
     Option.flatMap((attempt) => attempt(rest)),
   );
 
-const commandsIn = (text: string): readonly string[] =>
+export const commandsIn = (text: string): readonly string[] =>
   pipe(
     Str.indexOf(DELIMITER)(text),
     Option.match({
