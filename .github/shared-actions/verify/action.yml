@@ -44,17 +44,7 @@ runs:
       with:
         path: ${{ runner.temp }}/verify-durations
         key: ${{ steps.durations.outputs.key }}
-    - id: durations-wait
-      if: inputs.shards != '1' && steps.durations-restore.outputs.cache-hit != 'true' && !endsWith(steps.durations.outputs.key, '-none')
-      shell: bash
-      run: sleep 20
-    - id: durations-retry
-      if: steps.durations-wait.outcome == 'success'
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ${{ runner.temp }}/verify-durations
-        key: ${{ steps.durations.outputs.key }}
-    - if: steps.durations-wait.outcome == 'success' && steps.durations-retry.outputs.cache-hit != 'true'
+    - if: inputs.shards != '1' && steps.durations-restore.outputs.cache-hit != 'true' && !endsWith(steps.durations.outputs.key, '-none')
       shell: bash
       env:
         KEY: ${{ steps.durations.outputs.key }}
