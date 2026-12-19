@@ -12,7 +12,7 @@ description: Use when turning one remote MCP server into a standalone command-li
 veltrion runs on Node.js 26.13.1 or later and ships executables for `darwin-arm64`, `linux-x64` (glibc) and `win32-x64` only. Run `wrap` on the operating system where the new CLI will run: the output is a copy of the veltrion executable of the host, so a CLI wrapped on Linux does not run on macOS or Windows. On macOS, `wrap` signs the output with `/usr/bin/codesign`; on Windows, give `--out` a name that ends in `.exe`.
 
 ```sh
-npx @r_masseater/veltrion wrap \
+vp dlx @r_masseater/veltrion wrap \
   --name portal-cli \
   --url https://mcp.example.com/mcp \
   --auth-header CF-Access-Client-Id=MCP_ACCESS_CLIENT_ID \
@@ -62,14 +62,14 @@ Because only names are stored, a sandbox that puts a placeholder in the variable
 Wrong:
 
 ```sh
-npx @r_masseater/veltrion wrap --name portal-cli --url https://mcp.example.com/mcp \
+vp dlx @r_masseater/veltrion wrap --name portal-cli --url https://mcp.example.com/mcp \
   --auth-bearer "$MCP_TOKEN" --out ./portal-cli
 ```
 
 Right:
 
 ```sh
-npx @r_masseater/veltrion wrap --name portal-cli --url https://mcp.example.com/mcp \
+vp dlx @r_masseater/veltrion wrap --name portal-cli --url https://mcp.example.com/mcp \
   --auth-bearer MCP_TOKEN --out ./portal-cli
 ```
 

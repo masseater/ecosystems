@@ -81,7 +81,7 @@ const fu4: Fu4Config = {
 export default defineConfig({ fu4 });
 ```
 
-`npx fu4` then prints `.github/workflows/ci.yml:10:3: job "test" does not set timeout-minutes [ci/job-timeout]`.
+`vp exec fu4` then prints `.github/workflows/ci.yml:10:3: job "test" does not set timeout-minutes [ci/job-timeout]`.
 
 ## Core Patterns
 
@@ -192,4 +192,4 @@ An exception or a failed Effect in `check` stops the whole lint with `fu4 rule <
 
 ## Completion
 
-Run `npx fu4` on a file that breaks each rule and on one that does not. Each rule must report on the first at the expected `line:column` with its `<plugin>/<rule>` id, report nothing on the second, and the findings of the official rules must still appear. If a rule reports nothing anywhere, check its id in `rules` and its `kinds` before its logic.
+Run `vp exec fu4` on a file that breaks each rule and on one that does not. Each rule must report on the first at the expected `line:column` with its `<plugin>/<rule>` id, report nothing on the second, and the findings of the official rules must still appear. If a rule reports nothing anywhere, check its id in `rules` and its `kinds` before its logic.

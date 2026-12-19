@@ -5,8 +5,8 @@ Write agent plugin hooks with [Effect](https://effect.website) once, with typed 
 It requires Node.js 26 or later and Effect 4.
 
 ```sh
-bun add @r_masseater/agent-effect-plugins effect @effect/platform-node-shared
-bun add -d @anthropic-ai/claude-agent-sdk
+vp add @r_masseater/agent-effect-plugins effect @effect/platform-node-shared
+vp add -D @anthropic-ai/claude-agent-sdk
 ```
 
 The Agent SDK is an optional peer: the tool input types come from it, and a hook needs it only to type-check.
@@ -74,8 +74,8 @@ export const plugin = definePlugin({
 Write the files with the command, or let `@r_masseater/msch` write them and report them when they are stale:
 
 ```sh
-npx agent-effect-plugins sync [directory...]
-npx agent-effect-plugins check [directory...]
+vp exec agent-effect-plugins sync [directory...]
+vp exec agent-effect-plugins check [directory...]
 ```
 
 Both look for each `plugin.ts` next to a `package.json` under the directories. `check` fails when a file differs from what `plugin.ts` makes.

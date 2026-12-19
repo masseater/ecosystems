@@ -3,7 +3,7 @@
 Wrap one remote MCP server into a standalone CLI executable.
 
 ```sh
-npx @r_masseater/veltrion wrap --name portal-cli --url https://mcp.example.com/mcp \
+vp dlx @r_masseater/veltrion wrap --name portal-cli --url https://mcp.example.com/mcp \
   --auth-header CF-Access-Client-Id=MCP_ACCESS_CLIENT_ID \
   --auth-header CF-Access-Client-Secret=MCP_ACCESS_CLIENT_SECRET \
   --out ~/.local/bin/portal-cli
