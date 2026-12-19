@@ -44,10 +44,7 @@ export const declarationPathOf =
     return id;
   };
 
-const writeIfChanged = Effect.fn("writeIfChanged")(function* writeIfChanged(
-  path: string,
-  code: string,
-) {
+const writeIfChanged = Effect.fn(function* writeIfChanged(path: string, code: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const current = yield* fileSystem.readFileString(path).pipe(Effect.orElseSucceed(() => ""));
   if (current !== code) {
@@ -62,7 +59,7 @@ export const contentImport = ({ name, extension, load }: ContentImport): Plugin 
   const pattern = extensionPattern(extension);
   const matchesExtension = hasExtension(extension);
   const declarationPath = declarationPathOf(extension);
-  const loaded = Effect.fn("contentImport.load")(function* loadSource(id: string, content: string) {
+  const loaded = Effect.fn(function* loadSource(id: string, content: string) {
     const fileSystem = yield* FileSystem.FileSystem;
     const result = yield* load({ id, content, read: (path) => fileSystem.readFileString(path) });
     yield* Option.match(result.declaration, {

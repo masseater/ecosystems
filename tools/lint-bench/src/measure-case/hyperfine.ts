@@ -47,10 +47,7 @@ const timingOf = ({ summary }: typeof Result.Type): Timing => ({
 });
 
 /** @internal */
-export const hyperfine = Effect.fn("measure.hyperfine")(function* hyperfine(
-  { command, cwd }: Run,
-  plan: Plan,
-) {
+export const hyperfine = Effect.fn(function* hyperfine({ command, cwd }: Run, plan: Plan) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

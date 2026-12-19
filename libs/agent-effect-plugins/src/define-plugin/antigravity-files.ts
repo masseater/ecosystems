@@ -216,7 +216,7 @@ const entriesOf = (
     ),
   );
 
-const namedEntriesOf = Effect.fn("namedEntriesOf")(function* namedEntriesOf(
+const namedEntriesOf = Effect.fn(function* namedEntriesOf(
   root: string,
   installs: boolean,
   hook: HookData,
@@ -243,7 +243,7 @@ const installEntries = (plugin: PluginData): readonly Named[] =>
     Option.toArray,
   );
 
-const hooksFileOf = Effect.fn("hooksFileOf")(function* hooksFileOf(plugin: PluginData) {
+const hooksFileOf = Effect.fn(function* hooksFileOf(plugin: PluginData) {
   const named = yield* perHook(plugin, namedEntriesOf);
   const file: AntigravityHooksFile = pipe(
     [...installEntries(plugin), ...named],
@@ -275,7 +275,7 @@ const manifestOf = (
   return { $schema: MANIFEST_SCHEMA_URL, name, ...optional };
 };
 
-export const antigravityFiles = Effect.fn("antigravityFiles")(function* antigravityFiles(
+export const antigravityFiles = Effect.fn(function* antigravityFiles(
   plugin: PluginData,
   fields: PackageFields,
 ) {

@@ -65,9 +65,7 @@ export interface SkillDocumentFile {
 }
 
 /** @internal */
-export const readSkillDocuments = Effect.fn("readSkillDocuments")(function* readSkillDocuments(
-  root: string,
-) {
+export const readSkillDocuments = Effect.fn(function* readSkillDocuments(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const files = yield* listFiles(root);

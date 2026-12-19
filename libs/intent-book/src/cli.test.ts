@@ -6,7 +6,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 /** @hime5 intent-book.test.cli.build-timeout */
 const BUILD_TIMEOUT = 60_000;
 
-const builtSite = Effect.fn("builtSite")(function* builtSite(flags: readonly string[]) {
+const builtSite = Effect.fn(function* builtSite(flags: readonly string[]) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;

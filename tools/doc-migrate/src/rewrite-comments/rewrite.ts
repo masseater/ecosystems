@@ -102,11 +102,7 @@ export const rewrittenSource =
     return Arr.reduce(edits, source, applied);
   };
 
-const rewriteFile = Effect.fn("rewriteFile")(function* rewriteFile(
-  api: API,
-  tag: string,
-  file: string,
-) {
+const rewriteFile = Effect.fn(function* rewriteFile(api: API, tag: string, file: string) {
   const files = yield* RepositoryFiles;
   const text = yield* files.readFile(file);
   const source = Option.getOrElse(text, () => "");
@@ -119,7 +115,7 @@ const rewriteFile = Effect.fn("rewriteFile")(function* rewriteFile(
 });
 
 /** @internal */
-export const rewriteComments = Effect.fn("rewriteComments")(function* rewriteComments(
+export const rewriteComments = Effect.fn(function* rewriteComments(
   api: API,
   root: string,
   tag: string,

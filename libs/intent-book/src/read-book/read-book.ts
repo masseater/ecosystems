@@ -104,7 +104,7 @@ const isReference =
       Arr.some((directory) => Str.startsWith(`${directory}/`)(entry)),
     );
 
-const readReferences = Effect.fn("readReferences")(function* readReferences(input: {
+const readReferences = Effect.fn(function* readReferences(input: {
   readonly skillDirectory: string;
   readonly name: string;
   readonly names: readonly string[];
@@ -131,7 +131,7 @@ const readManifest = (directory: string): Effect.Effect<VersionedPackageJson, Bo
     ),
   );
 
-const skillNames = Effect.fn("skillNames")(function* skillNames(skillsDirectory: string) {
+const skillNames = Effect.fn(function* skillNames(skillsDirectory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fileSystem
@@ -146,7 +146,7 @@ const skillNames = Effect.fn("skillNames")(function* skillNames(skillsDirectory:
   );
 });
 
-const readSkill = Effect.fn("readSkill")(function* readSkill(input: {
+const readSkill = Effect.fn(function* readSkill(input: {
   readonly skillsDirectory: string;
   readonly name: string;
   readonly names: readonly string[];
@@ -160,7 +160,7 @@ const readSkill = Effect.fn("readSkill")(function* readSkill(input: {
   return yield* parseSkill({ name, text, references });
 });
 
-const readSkills = Effect.fn("readSkills")(function* readSkills(directory: string) {
+const readSkills = Effect.fn(function* readSkills(directory: string) {
   const path = yield* Path.Path;
   const skillsDirectory = path.join(directory, SKILLS_DIRECTORY);
   const names = yield* skillNames(skillsDirectory);
@@ -176,7 +176,7 @@ const readSkills = Effect.fn("readSkills")(function* readSkills(directory: strin
 });
 
 /** @internal */
-export const readBook = Effect.fn("readBook")(function* readBook(directory: string) {
+export const readBook = Effect.fn(function* readBook(directory: string) {
   const manifest = yield* readManifest(directory);
   const skills = yield* readSkills(directory);
   const book: Book = {
@@ -204,9 +204,7 @@ const skippable =
     });
 
 /** @internal */
-export const readBooks = Effect.fn("readBooks")(function* readBooks(
-  directories: readonly string[],
-) {
+export const readBooks = Effect.fn(function* readBooks(directories: readonly string[]) {
   const results = yield* Effect.forEach(
     directories,
     (directory) =>

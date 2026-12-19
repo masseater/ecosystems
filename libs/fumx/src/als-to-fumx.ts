@@ -10,9 +10,7 @@ export interface LiveSetSource extends LiveSetFile {
   readonly path: string;
 }
 
-export const convertLiveSetFile = Effect.fn("convertLiveSetFile")(function* convert(
-  source: LiveSetSource,
-) {
+export const convertLiveSetFile = Effect.fn(function* convert(source: LiveSetSource) {
   const fumx = yield* alsToFumx(source);
   return yield* roundTrip(source.path, fumx);
 });

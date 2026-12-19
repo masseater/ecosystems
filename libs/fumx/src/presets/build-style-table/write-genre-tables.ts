@@ -29,7 +29,7 @@ const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 export const genreFileOf = (genre: string): string =>
   `${pipe(genre, Str.toLowerCase, Str.replaceAll(" ", "-"))}.json`;
 
-const download = Effect.fn("downloadChordonomicon")(function* download(target: string) {
+const download = Effect.fn(function* download(target: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   if (yield* fileSystem.exists(target)) {
     return;
@@ -42,10 +42,7 @@ const download = Effect.fn("downloadChordonomicon")(function* download(target: s
   yield* fileSystem.rename(`${target}.part`, target);
 });
 
-const writeTable = Effect.fn("writeGenreTable")(function* writeTable(
-  cache: string,
-  { genre, table }: GenreTable,
-) {
+const writeTable = Effect.fn(function* writeTable(cache: string, { genre, table }: GenreTable) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* encodeJson(table);
@@ -55,17 +52,15 @@ const writeTable = Effect.fn("writeGenreTable")(function* writeTable(
 });
 
 /** @internal */
-export const writeGenreTables = Effect.fn("fumx.lint.write-genre-tables")(
-  function* writeGenreTables(cache: string) {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const started = yield* Clock.currentTimeMillis;
-    yield* fileSystem.makeDirectory(cache, { recursive: true });
-    const csv = path.join(cache, CSV_NAME);
-    yield* download(csv);
-    const built = yield* genreTablesOf(fileSystem.stream(csv), LIMITS);
-    yield* Effect.forEach(built.tables, (table) => writeTable(cache, table), { concurrency: 1 });
-    const finished = yield* Clock.currentTimeMillis;
-    yield* Console.log(`${String(built.songs)} songs, ${String(finished - started)}ms`);
-  },
-);
+export const writeGenreTables = Effect.fn(function* writeGenreTables(cache: string) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const started = yield* Clock.currentTimeMillis;
+  yield* fileSystem.makeDirectory(cache, { recursive: true });
+  const csv = path.join(cache, CSV_NAME);
+  yield* download(csv);
+  const built = yield* genreTablesOf(fileSystem.stream(csv), LIMITS);
+  yield* Effect.forEach(built.tables, (table) => writeTable(cache, table), { concurrency: 1 });
+  const finished = yield* Clock.currentTimeMillis;
+  yield* Console.log(`${String(built.songs)} songs, ${String(finished - started)}ms`);
+});

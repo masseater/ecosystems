@@ -163,7 +163,7 @@ interface Lintable {
 /** @hime5 fu4.test.zizmor-units-usage.not-built */
 const NOT_BUILT = "fu4 built no input";
 
-const inputFor = Effect.fn("inputFor")(function* inputFor(lintable: Lintable) {
+const inputFor = Effect.fn(function* inputFor(lintable: Lintable) {
   yield* lintText({ ...lintable, config: CONFIG });
   return Option.fromNullishOr(captured.get(lintable.path));
 });

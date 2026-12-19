@@ -496,7 +496,7 @@ const configOf = (invocation: Invocation, rules: Option.Option<unknown>): Fu4Con
   },
 });
 
-const filesUnder = Effect.fn("filesUnder")(function* filesUnder(root: string, input: string) {
+const filesUnder = Effect.fn(function* filesUnder(root: string, input: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const full = path.join(root, input);
@@ -518,11 +518,7 @@ interface Target {
   readonly shown: string;
 }
 
-const lintTarget = Effect.fn("lintTarget")(function* lintTarget(
-  root: string,
-  config: Fu4Config,
-  target: Target,
-) {
+const lintTarget = Effect.fn(function* lintTarget(root: string, config: Fu4Config, target: Target) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fileSystem.readFileString(path.join(root, target.file));
@@ -551,7 +547,7 @@ const reasonsOf = (invocation: Invocation): readonly string[] => [
   ),
 ];
 
-const run = Effect.fn("run")(function* run(root: string, entry: SnapshotCase) {
+const run = Effect.fn(function* run(root: string, entry: SnapshotCase) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const reasons = reasonsOf(entry.invocation);
@@ -591,7 +587,7 @@ const differs = (outcome: Outcome): boolean =>
 /** @hime5 fu4.test.integration.rust-extension */
 const RUST = ".rs";
 
-const casesOf = Effect.fn("casesOf")(function* casesOf(dir: string) {
+const casesOf = Effect.fn(function* casesOf(dir: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const entries = yield* fileSystem.readDirectory(dir);

@@ -83,10 +83,7 @@ const targetsOf = (config: Fu4Config, files: readonly string[]): readonly string
     Arr.filter((file) => Option.isSome(kindOf(file)) && !isIgnored(config)(file)),
   );
 
-const parsedFiles = Effect.fn("fu4.parse")(function* parsedFiles(
-  root: string,
-  targets: readonly string[],
-) {
+const parsedFiles = Effect.fn(function* parsedFiles(root: string, targets: readonly string[]) {
   const parent = yield* traceparent;
   return yield* callAddon({
     addon: native,
@@ -98,7 +95,7 @@ const parsedFiles = Effect.fn("fu4.parse")(function* parsedFiles(
   });
 });
 
-const lintUncached = Effect.fn("fu4.lint.uncached")(function* lintUncached(run: LintRun) {
+const lintUncached = Effect.fn(function* lintUncached(run: LintRun) {
   if (Arr.isReadonlyArrayEmpty(run.targets)) {
     return [];
   }
@@ -247,7 +244,7 @@ const lintMissOf =
       },
     });
 
-const runMisses = Effect.fn("fu4.lint.misses")(function* runMisses(
+const runMisses = Effect.fn(function* runMisses(
   run: LintRun,
   partition: CachePartition,
   parentTrace: string | undefined,
@@ -273,7 +270,7 @@ const runMisses = Effect.fn("fu4.lint.misses")(function* runMisses(
   return Arr.flatten(missResults);
 });
 
-const lintCached = Effect.fn("fu4.lint.cached")(function* lintCached(run: LintRun) {
+const lintCached = Effect.fn(function* lintCached(run: LintRun) {
   if (Arr.isReadonlyArrayEmpty(run.targets)) {
     return [];
   }
@@ -288,7 +285,7 @@ const lintCached = Effect.fn("fu4.lint.cached")(function* lintCached(run: LintRu
   return ordered([...partition.hits, ...missDiagnostics]);
 });
 
-export const lint = Effect.fn("fu4.lint")(function* lint(input: LintInput) {
+export const lint = Effect.fn(function* lint(input: LintInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const run: LintRun = {
@@ -310,7 +307,7 @@ const kindFor = (input: LintTextInput): InputKind =>
     Option.getOrElse((): InputKind => INPUT_KIND.workflow),
   );
 
-export const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
+export const lintText = Effect.fn(function* lintText(input: LintTextInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const source = sourceOf(sourceView(addon.parseText(input.text)));

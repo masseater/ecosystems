@@ -8,9 +8,7 @@ import { WorkflowFailed, fail, mask, setEnv, warn, writeOutputs } from "./workfl
 const configOf = (values: Readonly<Record<string, string>>): ConfigProvider.ConfigProvider =>
   ConfigProvider.fromUnknown(values);
 
-const printedBy = Effect.fn("printedBy")(function* printedBy(
-  effect: Effect.Effect<void, WorkflowFailed>,
-) {
+const printedBy = Effect.fn(function* printedBy(effect: Effect.Effect<void, WorkflowFailed>) {
   const lines: string[] = [];
   const recording: Console.Console = {
     ...globalThis.console,

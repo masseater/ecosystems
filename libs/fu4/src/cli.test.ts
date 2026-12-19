@@ -39,10 +39,7 @@ const recordingFetch =
     return Promise.resolve(new Response("", { status: NOT_FOUND_STATUS }));
   };
 
-const recordedCallsFor = Effect.fn("recordedCallsFor")(function* recordedCallsFor(
-  root: string,
-  config: Fu4Config,
-) {
+const recordedCallsFor = Effect.fn(function* recordedCallsFor(root: string, config: Fu4Config) {
   const calls: string[] = [];
   yield* lintText({ root, path: ".github/workflows/ci.yml", text: WORKFLOW, config }).pipe(
     Effect.provideService(

@@ -34,10 +34,7 @@ interface Transition {
   readonly next: string;
 }
 
-const tokensOf = Effect.fn("tokensOf")(function* tokensOf(
-  toolkit: Readonly<VerovioToolkit>,
-  score: Score,
-) {
+const tokensOf = Effect.fn(function* tokensOf(toolkit: Readonly<VerovioToolkit>, score: Score) {
   toolkit.loadData(score.kern);
   const bytes = Uint8Array.from(Buffer.from(toolkit.renderToMIDI(), "base64"));
   const fumx = yield* midiToFumx({ bytes, title: score.name });
@@ -96,7 +93,7 @@ const transitionsOf = (all: readonly Transition[]): Transitions =>
   );
 
 /** @internal */
-export const buildBachTable = Effect.fn("buildBachTable")(function* buildBachTable() {
+export const buildBachTable = Effect.fn(function* buildBachTable() {
   const module = yield* Effect.promise(() => createVerovioModule());
   const toolkit = new VerovioToolkit(module);
   const scores = yield* bachChorales();

@@ -3,9 +3,7 @@ import { Array as Arr, Boolean as Bool, Effect, FileSystem, Path, pipe } from "e
 /** @hime5 intent-book.expand-directories.check-concurrency */
 const CHECK_CONCURRENCY = 4;
 
-const matchingDirectories = Effect.fn("matchingDirectories")(function* matchingDirectories(
-  pattern: string,
-) {
+const matchingDirectories = Effect.fn(function* matchingDirectories(pattern: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const found = yield* fileSystem.glob(path.resolve(pattern));
@@ -30,7 +28,7 @@ const matchingDirectories = Effect.fn("matchingDirectories")(function* matchingD
 });
 
 /** @internal */
-export const expandDirectories = Effect.fn("expandDirectories")(function* expandDirectories(
+export const expandDirectories = Effect.fn(function* expandDirectories(
   patterns: readonly string[],
 ) {
   const expanded = yield* Effect.forEach(

@@ -36,6 +36,8 @@ exporters:
     path: ${env:OTEL_FILES}/metrics.jsonl
   file/logs:
     path: ${env:OTEL_FILES}/logs.jsonl
+  file/profiles:
+    path: ${env:OTEL_FILES}/profiles.jsonl
 
 service:
   telemetry:
@@ -51,3 +53,6 @@ service:
     logs:
       receivers: [otlp]
       exporters: [file/logs]
+    profiles:
+      receivers: [otlp]
+      exporters: [file/profiles]

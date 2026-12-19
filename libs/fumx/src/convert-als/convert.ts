@@ -17,7 +17,7 @@ export interface Fumx extends Written {
   readonly offGrid: number;
 }
 
-export const alsToFumx = Effect.fn("alsToFumx")(function* convert(input: LiveSetFile) {
+export const alsToFumx = Effect.fn(function* convert(input: LiveSetFile) {
   const document = yield* readAlsDocument(input.bytes);
   const timeline = yield* Effect.sync(() => timelineOf(document.Ableton.LiveSet)).pipe(
     Effect.withSpan("timelineOf"),

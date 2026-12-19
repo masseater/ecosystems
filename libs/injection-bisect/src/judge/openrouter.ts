@@ -70,11 +70,7 @@ const partQuestions = (parts: readonly string[]): Questions =>
 /** @hime5 injection-bisect.openrouter.judge */
 const judge = Effect.gen(function* makeJudge() {
   const openRouter = yield* OpenRouterClient;
-  const decide = Effect.fn("injection-bisect.openrouter")(function* decide(
-    text: string,
-    questions: Questions,
-    model: string,
-  ) {
+  const decide = Effect.fn(function* decide(text: string, questions: Questions, model: string) {
     const [body] = yield* openRouter
       .createDecisions({ model, state: text, questions })
       .pipe(Effect.mapError((error) => JudgeError.make({ reason: error.message })));

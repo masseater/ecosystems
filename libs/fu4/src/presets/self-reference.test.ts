@@ -36,7 +36,7 @@ const kindFor = (input: LintTextInput): InputKind =>
     Option.getOrElse((): InputKind => "workflow"),
   );
 
-const lintText = Effect.fn("fu4.lintText")(function* lintText(input: LintTextInput) {
+const lintText = Effect.fn(function* lintText(input: LintTextInput) {
   const config = flattenConfig(input.config ?? {});
   const addon = yield* native;
   const source = sourceOf(sourceView(addon.parseText(input.text)));
@@ -71,7 +71,7 @@ const CALLED =
 const workflowUsing = (action: string, called: string): string =>
   `on: push\njobs:\n  build:\n    uses: ${called}\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: ${action}\n`;
 
-const messagesFor = Effect.fn("messagesFor")(function* messagesFor(text: string) {
+const messagesFor = Effect.fn(function* messagesFor(text: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectory({ prefix: "fu4-self-reference-" });

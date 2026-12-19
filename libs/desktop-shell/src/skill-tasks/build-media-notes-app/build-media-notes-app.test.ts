@@ -140,7 +140,7 @@ const selected = (selection: Selection): AtomRegistry.AtomRegistry => {
   return registry;
 };
 
-const submitted = Effect.fn("submitted")(function* submitted(
+const submitted = Effect.fn(function* submitted(
   save: Save,
   selection: Selection,
   backend: Backend,
@@ -163,7 +163,7 @@ const refusalOf = (
     Option.map((failure) => failure.message),
   );
 
-const grade = Effect.fn("grade")(function* grade(save: Save) {
+const grade = Effect.fn(function* grade(save: Save) {
   const whole = yield* submitted(
     save,
     { range: Option.some(SELECTED), anchor: Option.none() },

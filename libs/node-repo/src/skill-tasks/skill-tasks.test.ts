@@ -115,7 +115,7 @@ const textOf = <Failure>(
   stream: Stream.Stream<Uint8Array, Failure>,
 ): Effect.Effect<string, Failure> => stream.pipe(Stream.decodeText(), Stream.mkString);
 
-const linkPackages = Effect.fn("linkPackages")(function* linkPackages(root: string) {
+const linkPackages = Effect.fn(function* linkPackages(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const packageDirectory = yield* path.fromFileUrl(PACKAGE_DIRECTORY);
@@ -130,10 +130,7 @@ const linkPackages = Effect.fn("linkPackages")(function* linkPackages(root: stri
   yield* Effect.forEach(LINKED_PACKAGES, link, { concurrency: 1, discard: true });
 });
 
-const workspace = Effect.fn("workspace")(function* workspace({
-  files,
-  manifests = {},
-}: WorkspaceFiles) {
+const workspace = Effect.fn(function* workspace({ files, manifests = {} }: WorkspaceFiles) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();
@@ -197,7 +194,7 @@ const jsonOf = (finished: Finished): Effect.Effect<unknown, Schema.SchemaError> 
   return decodeJson(finished.stdout);
 };
 
-const notesCli = Effect.fn("notesCli")(function* notesCli(entry: string) {
+const notesCli = Effect.fn(function* notesCli(entry: string) {
   const root = yield* workspace({
     files: { "program.ts": NOTES_PROGRAM, "cli.ts": entry, "notes.txt": "one\ntwo\nthree\n" },
   });
@@ -206,7 +203,7 @@ const notesCli = Effect.fn("notesCli")(function* notesCli(entry: string) {
   return { read, missing };
 });
 
-const guardHook = Effect.fn("guardHook")(function* guardHook(entry: string) {
+const guardHook = Effect.fn(function* guardHook(entry: string) {
   const root = yield* workspace({ files: { "program.ts": GUARD_PROGRAM, "guard.ts": entry } });
   const blocked = yield* run(root, ["guard.ts"], {
     stdin: '{"tool_name":"Bash","tool_input":{"command":"npm install"}}',
@@ -238,7 +235,7 @@ export const layer = Layer.succeed(
 );
 `;
 
-const embeddedTexts = Effect.fn("embeddedTexts")(function* embeddedTexts(log: string) {
+const embeddedTexts = Effect.fn(function* embeddedTexts(log: string) {
   const fs = yield* FileSystem.FileSystem;
   const embedded = yield* fs.readFileString(log).pipe(Effect.orElseSucceed(() => ""));
   return pipe(
@@ -249,7 +246,7 @@ const embeddedTexts = Effect.fn("embeddedTexts")(function* embeddedTexts(log: st
   );
 });
 
-const fakeModelServer = Effect.fn("fakeModelServer")(function* fakeModelServer(root: string) {
+const fakeModelServer = Effect.fn(function* fakeModelServer(root: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const log = path.join(root, "embedded.log");
@@ -264,7 +261,7 @@ const fakeModelServer = Effect.fn("fakeModelServer")(function* fakeModelServer(r
   return { log, server };
 });
 
-const closestNote = Effect.fn("closestNote")(function* closestNote(solution: string) {
+const closestNote = Effect.fn(function* closestNote(solution: string) {
   const root = yield* workspace({ files: { "search.ts": solution } });
   const { log, server } = yield* fakeModelServer(root);
   const finished = yield* evaluated(
@@ -281,7 +278,7 @@ try {
   return { result: yield* jsonOf(finished), query, documents };
 });
 
-const pullRequestStep = Effect.fn("pullRequestStep")(function* pullRequestStep(solution: string) {
+const pullRequestStep = Effect.fn(function* pullRequestStep(solution: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* workspace({ files: { "step.ts": solution } });
@@ -319,7 +316,7 @@ console.log(JSON.stringify({ requests, succeeded: Exit.isSuccess(exit) }));`,
   return { result: yield* jsonOf(finished), outputs };
 });
 
-const lintFindings = Effect.fn("lintFindings")(function* lintFindings(solution: string) {
+const lintFindings = Effect.fn(function* lintFindings(solution: string) {
   const root = yield* workspace({
     files: {
       "findings.ts": solution,
@@ -346,7 +343,7 @@ console.log(JSON.stringify({ dirty, clean }));`,
   return yield* jsonOf(finished);
 });
 
-const addScript = Effect.fn("addScript")(function* addScript(solution: string) {
+const addScript = Effect.fn(function* addScript(solution: string) {
   const path = yield* Path.Path;
   const root = yield* workspace({
     files: { "add-script.ts": solution },
@@ -365,7 +362,7 @@ await Effect.runPromise(addScript("app", "test", "vp test run"));`,
   return yield* readRawPackageJson(path.join(root, "app"));
 });
 
-const syncProtocol = Effect.fn("syncProtocol")(function* syncProtocol(protocol: string) {
+const syncProtocol = Effect.fn(function* syncProtocol(protocol: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* workspace({
@@ -393,7 +390,7 @@ console.log(JSON.stringify({ written, checked }));`,
   return { result: yield* jsonOf(finished), rust };
 });
 
-const kvFiles = Effect.fn("kvFiles")(function* kvFiles(solution: string) {
+const kvFiles = Effect.fn(function* kvFiles(solution: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* workspace({
@@ -433,7 +430,7 @@ const literalsIn = (declaration: string): Option.Option<readonly (readonly [unkn
     Option.all,
   );
 
-const meteredRules = Effect.fn("meteredRules")(function* meteredRules(rules: string) {
+const meteredRules = Effect.fn(function* meteredRules(rules: string) {
   const path = yield* Path.Path;
   const root = yield* workspace({
     files: { "my-rules/index.ts": rules },

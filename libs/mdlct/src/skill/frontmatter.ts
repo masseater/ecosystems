@@ -9,8 +9,11 @@ const NAME_MAX_LENGTH = 64;
 /** @hime5 mdlct.frontmatter.description-max-length */
 const DESCRIPTION_MAX_LENGTH = 1024;
 
-/** @hime5 mdlct.frontmatter.skill-name-schema */
-const SkillName = Schema.String.check(
+/**
+ * @hime5 mdlct.frontmatter.skill-name-schema
+ * @internal
+ */
+export const SkillName = Schema.String.check(
   Schema.isPattern(NAME_PATTERN),
   Schema.isMaxLength(NAME_MAX_LENGTH),
 );

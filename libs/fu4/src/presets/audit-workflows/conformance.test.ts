@@ -224,7 +224,7 @@ const configOf = (rules: Option.Option<unknown>): Fu4Config => ({
   },
 });
 
-const compare = Effect.fn("compare")(function* compare(inputs: string, entry: typeof Case.Type) {
+const compare = Effect.fn(function* compare(inputs: string, entry: typeof Case.Type) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const text = yield* fileSystem.readFileString(path.join(inputs, entry.input));

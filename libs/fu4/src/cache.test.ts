@@ -184,7 +184,7 @@ const makeProbe = (): ProbeState => {
   };
 };
 
-const writeProjectFiles = Effect.fn("writeProjectFiles")(function* writeProjectFiles(
+const writeProjectFiles = Effect.fn(function* writeProjectFiles(
   root: string,
   files: Readonly<Record<string, string>>,
 ) {
@@ -197,7 +197,7 @@ const writeProjectFiles = Effect.fn("writeProjectFiles")(function* writeProjectF
   }
 });
 
-const tempProjectWith = Effect.fn("tempProjectWith")(function* tempProjectWith(
+const tempProjectWith = Effect.fn(function* tempProjectWith(
   prefix: string,
   files: Readonly<Record<string, string>>,
 ) {
@@ -230,13 +230,13 @@ const localFilesConfigFor = (probe: ProbeState): Fu4Config => ({
   rules: { "probe/probe-local-files": "error" },
 });
 
-const cacheEntriesIn = Effect.fn("cacheEntriesIn")(function* cacheEntriesIn(root: string) {
+const cacheEntriesIn = Effect.fn(function* cacheEntriesIn(root: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fileSystem.readDirectory(path.join(root, CACHE_DIRECTORY));
 });
 
-const hasCacheDir = Effect.fn("hasCacheDir")(function* hasCacheDir(root: string) {
+const hasCacheDir = Effect.fn(function* hasCacheDir(root: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   return yield* fileSystem.exists(path.join(root, CACHE_DIRECTORY));

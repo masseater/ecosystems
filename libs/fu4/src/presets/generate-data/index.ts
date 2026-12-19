@@ -16,7 +16,7 @@ const INDENT = 2;
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown, { space: INDENT }));
 
 /** @internal */
-export const generateData = Effect.fn("fu4.generate-data")(function* generateData(output: string) {
+export const generateData = Effect.fn(function* generateData(output: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const data = yield* Effect.all(

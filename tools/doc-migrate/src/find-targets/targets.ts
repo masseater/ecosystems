@@ -41,7 +41,7 @@ const decodeLintReport = Schema.decodeUnknownEffect(Schema.fromJsonString(LintRe
 /** @hime5 doc-migrate.lint-command */
 const LINT_ARGS = ["lint", "--format", "json"];
 
-const docTargetsIn = Effect.fn("docTargetsIn")(function* docTargetsIn(root: string) {
+const docTargetsIn = Effect.fn(function* docTargetsIn(root: string) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const output = yield* spawner.string(
     ChildProcess.make("vp", LINT_ARGS, { cwd: root, stderr: "inherit" }),
@@ -59,7 +59,7 @@ const docTargetsIn = Effect.fn("docTargetsIn")(function* docTargetsIn(root: stri
   );
 });
 
-const tagTargetsIn = Effect.fn("tagTargetsIn")(function* tagTargetsIn(root: string) {
+const tagTargetsIn = Effect.fn(function* tagTargetsIn(root: string) {
   const files = yield* RepositoryFiles;
   const problems = yield* checkRepository(root);
   return pipe(
@@ -70,7 +70,7 @@ const tagTargetsIn = Effect.fn("tagTargetsIn")(function* tagTargetsIn(root: stri
 });
 
 /** @internal */
-export const targetsIn = Effect.fn("targetsIn")(function* targetsIn(root: string) {
+export const targetsIn = Effect.fn(function* targetsIn(root: string) {
   const docs = yield* docTargetsIn(root);
   const tags = yield* tagTargetsIn(root);
   return Arr.appendAll(docs, tags);

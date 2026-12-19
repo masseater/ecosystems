@@ -11,7 +11,7 @@ const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unkno
 const skillText = (name: string): string =>
   `---\nname: ${name}\ndescription: Use when ${name}.\nmetadata:\n  type: core\n---\n\n# ${name}\n`;
 
-const write = Effect.fn("write")(function* write(root: string, file: string, text: string) {
+const write = Effect.fn(function* write(root: string, file: string, text: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = path.join(root, file);
@@ -19,7 +19,7 @@ const write = Effect.fn("write")(function* write(root: string, file: string, tex
   yield* fileSystem.writeFileString(target, text);
 });
 
-const writeManifest = Effect.fn("writeManifest")(function* writeManifest(
+const writeManifest = Effect.fn(function* writeManifest(
   root: string,
   extra: Readonly<Record<string, unknown>>,
 ) {
@@ -40,7 +40,7 @@ const namesOf = (book: {
   readonly skills: readonly { readonly name: string }[];
 }): readonly string[] => pipe(book.skills, Arr.map(nameOf));
 
-const writeSkills = Effect.fn("writeSkills")(function* writeSkills(root: string) {
+const writeSkills = Effect.fn(function* writeSkills(root: string) {
   yield* write(root, "skills/alpha/SKILL.md", skillText("alpha"));
   yield* write(root, "skills/alpha/references/deep.md", "# Deep\n");
   yield* write(root, "skills/group/SKILL.md", skillText("group"));
@@ -102,9 +102,7 @@ const failsOnMalformedSkill = Effect.gen(function* failsOnMalformedSkill() {
   expect(failure).toMatchObject({ skill: "bad" });
 }).pipe(Effect.scoped);
 
-const writeMarkdownSkills = Effect.fn("writeMarkdownSkills")(function* writeMarkdownSkills(
-  root: string,
-) {
+const writeMarkdownSkills = Effect.fn(function* writeMarkdownSkills(root: string) {
   yield* writeManifest(root, {
     repository: { type: "git", url: "git+https://github.com/o/r.git", directory: "packages/pkg" },
   });
@@ -139,7 +137,7 @@ const readsEveryMarkdownOfASkill = Effect.gen(function* readsEveryMarkdownOfASki
 /** @hime5 intent-book.test.read-book.manifest */
 const MANIFEST = '{"name":"@scope/pkg","version":"1.0.0"}';
 
-const writeTwoPackages = Effect.fn("writeTwoPackages")(function* writeTwoPackages(root: string) {
+const writeTwoPackages = Effect.fn(function* writeTwoPackages(root: string) {
   yield* write(root, "with/package.json", MANIFEST);
   yield* write(root, "with/skills/alpha/SKILL.md", skillText("alpha"));
   yield* write(root, "without/package.json", MANIFEST);

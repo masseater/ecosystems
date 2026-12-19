@@ -33,7 +33,7 @@ export interface Score {
 
 const nameOf = (number: number): string => `chor${Str.padStart(DIGITS, "0")(String(number))}`;
 
-const fetchScore = Effect.fn("fetchScore")(function* fetchScore(name: string) {
+const fetchScore = Effect.fn(function* fetchScore(name: string) {
   const client = yield* HttpClient.HttpClient;
   const response = yield* client.get(`${BACH_BASE}/${name}.krn`);
   if (response.status === NOT_FOUND) {
@@ -45,7 +45,7 @@ const fetchScore = Effect.fn("fetchScore")(function* fetchScore(name: string) {
 });
 
 /** @internal */
-export const bachChorales = Effect.fn("bachChorales")(function* bachChorales() {
+export const bachChorales = Effect.fn(function* bachChorales() {
   const names = pipe(Arr.range(FIRST, BACH_NUMBERS), Arr.map(nameOf));
   const scores = yield* Effect.forEach(names, fetchScore, { concurrency: PARALLEL });
   return Arr.getSomes(scores);

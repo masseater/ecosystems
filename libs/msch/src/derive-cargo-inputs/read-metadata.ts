@@ -36,7 +36,7 @@ export const quietWhileUnwritten = ({
 };
 
 /** @internal */
-export const metadataIn = Effect.fn("metadataIn")(function* metadataIn(root: string) {
+export const metadataIn = Effect.fn(function* metadataIn(root: string) {
   const handle = yield* ChildProcess.make("cargo", METADATA_ARGS, {
     cwd: root,
     extendEnv: true,

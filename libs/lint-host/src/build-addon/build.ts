@@ -50,11 +50,7 @@ export interface AddonBuild {
   readonly workspaceDir: string;
 }
 
-const cargo = Effect.fn("cargo")(function* cargo(
-  crate: string,
-  workspace: string,
-  profile: Profile,
-) {
+const cargo = Effect.fn(function* cargo(crate: string, workspace: string, profile: Profile) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const exitCode = yield* spawner.exitCode(
     ChildProcess.make("cargo", ["build", ...profile.cargoArgs, "--locked", "-p", crate], {
@@ -67,7 +63,7 @@ const cargo = Effect.fn("cargo")(function* cargo(
   yield* failure.pipe(Effect.fail, Effect.when(Effect.sync(() => Number(exitCode) !== SUCCESS)));
 });
 
-const build = Effect.fn("buildAddon")(function* build(options: AddonBuild, profile: Profile) {
+const build = Effect.fn(function* build(options: AddonBuild, profile: Profile) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const library = yield* Effect.fromOption(Rec.get(LIBRARY, process.platform)).pipe(

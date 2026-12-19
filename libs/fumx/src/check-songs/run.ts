@@ -36,7 +36,7 @@ const runOne = (
   input: RunInput,
   soundings: readonly Sounding[],
 ): ((rule: ResolvedRule) => Effect.Effect<readonly Diagnostic[], LintError>) =>
-  Effect.fn("fumx.lint.rule")(function* run(rule: ResolvedRule) {
+  Effect.fn(function* runRule(rule: ResolvedRule) {
     yield* Effect.annotateCurrentSpan({ "fumx.lint.rule": rule.id });
     const reports: Report[] = [];
     yield* Effect.try({
@@ -56,7 +56,7 @@ const runOne = (
     return pipe(reports, Arr.map(diagnosticOf(input.path, rule)));
   });
 
-export const runRules = Effect.fn("fumx.lint.rules")(function* runRules(input: RunInput) {
+export const runRules = Effect.fn(function* runRules(input: RunInput) {
   const soundings = soundingsOf(input.song);
   const suppressed = suppressionsOf(input.comments);
   const found = yield* pipe(

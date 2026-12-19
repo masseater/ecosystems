@@ -55,3 +55,23 @@ export interface ReceivedMetric {
   readonly resource: Attributes;
   readonly scope: InstrumentationScope;
 }
+
+/** @hime5 workers-otel.telemetry.profile-frame */
+export interface ProfileFrame {
+  readonly name: string;
+  readonly file: string;
+  readonly line: number;
+  readonly startLine: number;
+}
+
+/** @hime5 workers-otel.telemetry.received-profile-sample */
+export interface ReceivedProfileSample {
+  readonly type: string;
+  readonly unit: string;
+  readonly value: number;
+  readonly traceId?: string;
+  readonly spanId?: string;
+  readonly frames: readonly ProfileFrame[];
+  readonly resource: Attributes;
+  readonly scope: InstrumentationScope;
+}

@@ -294,9 +294,7 @@ const gunzipped = (bytes: Uint8Array): Effect.Effect<string, UnreadableAls> =>
 export type AlsDocument = typeof DocumentSchema.Type;
 
 export const readAlsDocument: (bytes: Uint8Array) => Effect.Effect<AlsDocument, UnreadableAls> =
-  Effect.fn("readAlsDocument")(function* read(
-    bytes: Uint8Array,
-  ): Effect.fn.Return<AlsDocument, UnreadableAls> {
+  Effect.fn(function* read(bytes: Uint8Array): Effect.fn.Return<AlsDocument, UnreadableAls> {
     const xml = yield* gunzipped(bytes);
     const parsed = yield* Effect.try({
       try: () => flattened(parser.parse(xml)),

@@ -74,7 +74,7 @@ const samplePeak = (
   );
 
 /** @internal */
-export const sampleRun = Effect.fn("measure.sample")(function* sampleRun({ command, cwd }: Run) {
+export const sampleRun = Effect.fn(function* sampleRun({ command, cwd }: Run) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const peak = yield* Ref.make(NOTHING);
   const started = yield* Clock.currentTimeMillis;

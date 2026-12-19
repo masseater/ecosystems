@@ -138,7 +138,7 @@ const expectSpansTraced = (spans: readonly ReceivedSpan[], origin: string): void
     ),
   ).toStrictEqual(
     expect.arrayContaining([
-      "web-vitals.flow",
+      "measureFlow",
       "web-vitals.load",
       "web-vitals.transition",
       "web-vitals.audit",

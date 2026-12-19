@@ -82,11 +82,7 @@ interface Query {
   readonly nextId: Effect.Effect<number>;
 }
 
-const ask = Effect.fn("injection-bisect.ask")(function* ask(
-  query: Query,
-  span: Span,
-  depth: number,
-) {
+const ask = Effect.fn(function* ask(query: Query, span: Span, depth: number) {
   const judge = yield* InjectionJudge;
   const listen = yield* ProbeListener;
   const id = yield* query.nextId;
@@ -154,10 +150,7 @@ const sentenceTextsOf = (query: Query, sentences: readonly Span[]): readonly str
     Arr.map(({ start, end }) => Str.slice(start, end)(query.text)),
   );
 
-const askTogether = Effect.fn("injection-bisect.ask-together")(function* askTogether(
-  query: Query,
-  sentences: readonly Span[],
-) {
+const askTogether = Effect.fn(function* askTogether(query: Query, sentences: readonly Span[]) {
   const judge = yield* InjectionJudge;
   const listen = yield* ProbeListener;
   const depth = ONE_SENTENCE;
@@ -253,10 +246,7 @@ const settingsOf = (
   };
 };
 
-export const detect = Effect.fn("injection-bisect.detect")(function* detect(
-  text: string,
-  options: DetectOptions,
-) {
+export const detect = Effect.fn(function* detect(text: string, options: DetectOptions) {
   const probes = yield* Ref.make<readonly Probe[]>([]);
   const asked = yield* Ref.make(FIRST);
   const sentences = segmenterOf(options.parsers ?? DEFAULT_PARSERS)({

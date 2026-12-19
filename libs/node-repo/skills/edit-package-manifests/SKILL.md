@@ -26,7 +26,7 @@ vp add @r_masseater/node-repo effect @npmcli/package-json
 import { readPackageJson, updatePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { Effect } from "effect";
 
-export const addScript = Effect.fn("addScript")(function* addScript(
+export const addScript = Effect.fn(function* addScript(
   directory: string,
   name: string,
   command: string,
@@ -64,7 +64,7 @@ import {
 import { readPackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { Effect } from "effect";
 
-export const summary = Effect.fn("summary")(function* summary(directory: string) {
+export const summary = Effect.fn(function* summary(directory: string) {
   const manifest = yield* readPackageJson(directory);
   return {
     runtime: runtimeDependencyNames(manifest),
@@ -86,7 +86,7 @@ import {
 } from "@r_masseater/node-repo/kestrion/pnpm";
 import { Effect, Option } from "effect";
 
-export const projectNames = Effect.fn("projectNames")(function* projectNames(root: string) {
+export const projectNames = Effect.fn(function* projectNames(root: string) {
   const manifest = yield* readWorkspaceManifest(root);
   const patterns = Option.match(manifest, {
     onNone: () => [],
@@ -122,7 +122,7 @@ import { readPackageJson, writePackageJson } from "@r_masseater/node-repo/kestri
 import type { PackageJsonFields } from "@r_masseater/node-repo/kestrion/npm";
 import { Effect } from "effect";
 
-export const addScript = Effect.fn("addScript")(function* addScript(directory: string) {
+export const addScript = Effect.fn(function* addScript(directory: string) {
   const manifest = yield* readPackageJson(directory);
   const fields = {
     ...manifest,

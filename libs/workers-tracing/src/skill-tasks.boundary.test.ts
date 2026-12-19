@@ -156,7 +156,7 @@ const cloudflareAndApp = (
     });
   });
 
-const runIn = Effect.fn("runIn")(function* runIn(scenario: Scenario, solution: Solution) {
+const runIn = Effect.fn(function* runIn(scenario: Scenario, solution: Solution) {
   const received = yield* Ref.make(Option.none<string>());
   const queries = yield* Ref.make(NO_QUERIES);
   const server = yield* HttpServer.HttpServer;

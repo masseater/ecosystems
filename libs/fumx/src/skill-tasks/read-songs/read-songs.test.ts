@@ -51,7 +51,7 @@ const issueLine = (issue: SourceIssue): string =>
 const spellingOf = (note: Option.Option<Note>): string =>
   Option.match(note, { onNone: () => "", onSome: (found) => found.spelling });
 
-const rangeIn = Effect.fn("rangeIn")(function* rangeIn(read: Read, file: string) {
+const rangeIn = Effect.fn(function* rangeIn(read: Read, file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const readText: ReadText = (path) => fileSystem.readFileString(path);
   const source = yield* readSong({ path: file, read: read(readText, file) });
@@ -111,7 +111,7 @@ const settled = (attempt: () => unknown): Effect.Effect<unknown> =>
     }),
   );
 
-const grade = Effect.fn("grade")(function* grade(melodyRange: MelodyRange) {
+const grade = Effect.fn(function* grade(melodyRange: MelodyRange) {
   const range = yield* settled(() => melodyRange(`${HERE}start/songs/main.fumx`));
   const fileSystem = yield* FileSystem.FileSystem;
   const directory = yield* fileSystem.makeTempDirectoryScoped();

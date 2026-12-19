@@ -10,7 +10,7 @@ export interface MidiSource extends MidiFile {
   readonly path: string;
 }
 
-export const convertMidiFile = Effect.fn("convertMidiFile")(function* convert(source: MidiSource) {
+export const convertMidiFile = Effect.fn(function* convert(source: MidiSource) {
   const fumx = yield* midiToFumx(source);
   return yield* roundTrip(source.path, fumx);
 });

@@ -368,7 +368,7 @@ const gzipOf = (text: string): Effect.Effect<Uint8Array> =>
     Effect.map((buffer) => new Uint8Array(buffer)),
   );
 
-const liveElevenSet = Effect.fn("liveElevenSet")(function* liveElevenSet(
+const liveElevenSet = Effect.fn(function* liveElevenSet(
   gzippedTemplate: Uint8Array,
   spec: SetSpec,
 ) {
@@ -392,7 +392,7 @@ const PATH = "/song.fumx";
 /** @hime5 fumx.test.als-to-fumx.files */
 const files = Layer.mergeAll(NodeFileSystem.layer, NodePath.layer);
 
-const fixtureBytes = Effect.fn("fixtureBytes")(function* fixtureBytes(relative: string) {
+const fixtureBytes = Effect.fn(function* fixtureBytes(relative: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const fixture = yield* path.fromFileUrl(new URL(relative, import.meta.url));
@@ -466,7 +466,7 @@ const OLDER = [
   { file: "live9/live9-patch-markers-noauto.als", notes: 1191 },
 ];
 
-const olderSet = Effect.fn("olderSet")(function* olderSet(file: string, notes: number) {
+const olderSet = Effect.fn(function* olderSet(file: string, notes: number) {
   const bytes = yield* fixtureBytes(`${DAWTOOL}${file}`);
   const converted = yield* convertLiveSetFile({ bytes, title: "dawtool", path: PATH });
 

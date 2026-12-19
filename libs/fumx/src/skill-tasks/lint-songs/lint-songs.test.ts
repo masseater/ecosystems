@@ -46,7 +46,7 @@ const EXPECTED_CONFIG = {
 const withoutPosition = (line: string): string =>
   pipe(Str.split(line, " "), Arr.drop(POSITION_WORDS), Arr.join(" "));
 
-const notesOf = Effect.fn("notesOf")(function* notesOf(text: string) {
+const notesOf = Effect.fn(function* notesOf(text: string) {
   const source = yield* readSong({ path: PATH, read: () => Effect.succeed(text) });
   if (source.status === "invalid") {
     return [];
@@ -68,7 +68,7 @@ const voiceJumpOff = (config: unknown): boolean =>
     Option.exists(isOff),
   );
 
-const grade = Effect.fn("grade")(function* grade(config: unknown, text: string) {
+const grade = Effect.fn(function* grade(config: unknown, text: string) {
   const section = lintSection(config);
   const found = yield* lintText({ path: PATH, text, config: section });
   return {
@@ -89,7 +89,7 @@ const PASSING = {
   reason: true,
 };
 
-const songIn = Effect.fn("songIn")(function* songIn(directory: string) {
+const songIn = Effect.fn(function* songIn(directory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   return yield* fileSystem.readFileString(`${directory}/song.fumx`);
 });
@@ -101,14 +101,14 @@ const defaultExport = (loaded: unknown): unknown =>
     Option.getOrElse((): unknown => ({})),
   );
 
-const outputConfig = Effect.fn("outputConfig")(function* outputConfig(directory: string) {
+const outputConfig = Effect.fn(function* outputConfig(directory: string) {
   const loaded = yield* Effect.promise(
     (): Promise<unknown> => import(`${directory}/vite.config.ts`),
   );
   return defaultExport(loaded);
 });
 
-const gradeIn = Effect.fn("gradeIn")(function* gradeIn(directory: string, config: unknown) {
+const gradeIn = Effect.fn(function* gradeIn(directory: string, config: unknown) {
   const text = yield* songIn(directory);
   return yield* grade(config, text);
 });

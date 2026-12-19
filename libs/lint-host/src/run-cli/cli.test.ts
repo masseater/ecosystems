@@ -119,9 +119,7 @@ const source = {
   failWith: (message: string) => (): Failed => ({ message }),
 };
 
-const sectionIn = Effect.fn("sectionIn")(function* sectionIn(
-  files: Readonly<Record<string, string>>,
-) {
+const sectionIn = Effect.fn(function* sectionIn(files: Readonly<Record<string, string>>) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped({ prefix: "lint-host-" });

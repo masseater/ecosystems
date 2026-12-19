@@ -34,9 +34,7 @@ const includesOf = (text: string): readonly string[] =>
     Option.getOrElse((): readonly string[] => []),
   );
 
-export const unwrittenIncludes = Effect.fn("unwrittenIncludes")(function* unwrittenIncludes(
-  root: string,
-) {
+export const unwrittenIncludes = Effect.fn(function* unwrittenIncludes(root: string) {
   const files = yield* RepositoryFiles;
   const file = files.join(root, CONFIG_FILE);
   const text = yield* files.readFile(file);

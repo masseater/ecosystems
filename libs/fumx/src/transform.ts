@@ -6,7 +6,7 @@ import type { TransformResult } from "ts-content-mapper";
 
 import { songModuleOf } from "#/build-song-module/index.ts";
 
-const transformSong = Effect.fn("transformSong")(function* transformSong(request: Request) {
+const transformSong = Effect.fn(function* transformSong(request: Request) {
   const fileSystem = yield* FileSystem.FileSystem;
   const { mapped } = yield* songModuleOf({
     path: request.fileName,

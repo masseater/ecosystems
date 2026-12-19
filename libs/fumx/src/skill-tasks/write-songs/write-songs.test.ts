@@ -75,7 +75,7 @@ const gradeSource = (source: SongSource): unknown => {
   return summaryOf(source.song);
 };
 
-const grade = Effect.fn("grade")(function* grade(directory: string) {
+const grade = Effect.fn(function* grade(directory: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const source = yield* readSong({
     path: `${directory}/song.fumx`,
@@ -84,7 +84,7 @@ const grade = Effect.fn("grade")(function* grade(directory: string) {
   return gradeSource(source);
 });
 
-const gradeText = Effect.fn("gradeText")(function* gradeText(text: string) {
+const gradeText = Effect.fn(function* gradeText(text: string) {
   const source = yield* readSong({ path: "/song.fumx", read: () => Effect.succeed(text) });
   return gradeSource(source);
 });

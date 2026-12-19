@@ -16,7 +16,7 @@ const PACKAGES = [
 ];
 
 /** @internal */
-export const installNpmTools = Effect.fn("tools.npm")(function* installNpmTools(
+export const installNpmTools = Effect.fn(function* installNpmTools(
   cache: string,
   files: Readonly<Record<string, string>>,
 ) {
