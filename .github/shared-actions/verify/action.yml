@@ -78,7 +78,11 @@ runs:
         root="/home/user/${GITHUB_REPOSITORY#*/}"
         cd "$root"
         export PATH="${PATH//"$GITHUB_WORKSPACE"/$root}"
-        node "$GITHUB_ACTION_PATH/verify.ts"
+        vp exec msch verify "$VERIFY_TASK" \
+          --shard "$VERIFY_SHARD" \
+          --shards "$VERIFY_SHARDS" \
+          --durations "$VERIFY_DURATIONS" \
+          --report "$VERIFY_SHARD_REPORT"
     - if: always() && steps.verify.outcome != 'skipped'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
