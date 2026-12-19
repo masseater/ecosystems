@@ -20,7 +20,7 @@ Follow these steps for every input that came from outside:
 Install the package with its peers `effect` and `@effect/ai-openrouter`, and put an OpenRouter key in the environment.
 
 ```sh
-npm install @r_masseater/injection-bisect effect @effect/ai-openrouter
+vp add @r_masseater/injection-bisect effect @effect/ai-openrouter
 export OPENROUTER_API_KEY=sk-or-...
 ```
 
@@ -173,8 +173,8 @@ The `injection-bisect` command runs the same steps and prints JSON with `status`
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...
-npx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect --file page.html
-npx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect "text to check" --model typesafe/jev-1.13
+vp dlx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect --file page.html
+vp dlx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect "text to check" --model typesafe/jev-1.13
 ```
 
 It also takes `--format` and `--cutoff`, and keeps the OCR language data in the user's cache folder.

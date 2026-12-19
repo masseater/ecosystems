@@ -29,8 +29,8 @@ export type Failure = ModelServerError | PlatformError.PlatformError | Schema.Sc
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Json));
 
-const npmCi = (directory: string): ChildProcess.Command =>
-  ChildProcess.make("npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], {
+const pnpmInstall = (directory: string): ChildProcess.Command =>
+  ChildProcess.make("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts", "--prod"], {
     cwd: directory,
     stdin: "ignore",
     stdout: "inherit",
@@ -45,7 +45,7 @@ const writeManifests = Effect.fnUntraced(function* writeManifests(staging: strin
   yield* fs.remove(staging, { recursive: true, force: true });
   yield* fs.makeDirectory(staging, { recursive: true });
   yield* fs.writeFileString(path.join(staging, "package.json"), manifest);
-  yield* fs.writeFileString(path.join(staging, "package-lock.json"), lock);
+  yield* fs.writeFileString(path.join(staging, "pnpm-lock.yaml"), lock);
 });
 
 const install = Effect.fnUntraced(function* install(
@@ -55,10 +55,11 @@ const install = Effect.fnUntraced(function* install(
   const path = yield* Path.Path;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   yield* writeManifests(staging);
-  yield* spawner.exitCode(npmCi(staging)).pipe(
+  yield* spawner.exitCode(pnpmInstall(staging)).pipe(
     Effect.filterOrFail(
       (code) => code === SUCCESS,
-      (code) => ModelServerError.make({ message: `npm ci exited with ${code} in ${staging}` }),
+      (code) =>
+        ModelServerError.make({ message: `pnpm install exited with ${code} in ${staging}` }),
     ),
   );
   yield* fs.writeFileString(path.join(staging, READY_MARKER), "");

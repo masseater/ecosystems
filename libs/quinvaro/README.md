@@ -3,7 +3,7 @@
 Small functions that run the same on Node.js, Cloudflare Workers and browsers.
 
 ```sh
-npm i @r_masseater/quinvaro effect
+vp add @r_masseater/quinvaro effect
 ```
 
 ## Paths and globs

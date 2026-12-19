@@ -40,8 +40,8 @@ export const plugin = definePlugin({
 Then write the files and confirm they match:
 
 ```sh
-npx agent-effect-plugins sync
-npx agent-effect-plugins check
+vp exec agent-effect-plugins sync
+vp exec agent-effect-plugins check
 ```
 
 `sync` prints one `wrote <directory>/<file>` line per file it changed; `check` prints `stale <directory>/<file>` for each file that differs and exits with code 1. Both search every directory given (the current directory by default) for a `plugin.ts` next to a `package.json`, skipping `node_modules` and `.git`. In a repository that uses `@r_masseater/msch`, msch writes the files and reports stale ones itself.
@@ -91,6 +91,7 @@ Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <
 - When the plugin sits in a pnpm workspace, `sync` and msch copy the workspace's `registry`, `allowBuilds` and `patchedDependencies` into the script and its patch files into `hooks/patches/`, so the installed copy uses the repository's registry, build approvals and patched packages. A patch for a package that the plugin does not install is ignored.
 - The script needs `pnpm` on `PATH`. Without it, the installation fails and the hook is skipped with exit code 0.
 - When the plugin already has `node_modules`, the script only runs the hook.
+- A script that a skill starts with `node` resolves the same `node_modules` once a `SessionStart` command has linked them, so a plugin whose code runs only from its skills sets `installDependencies: true` too.
 - While another process is installing, a hook waits up to `HOOK_DEPS_WAIT_SECONDS` (8 by default) and is skipped with exit code 0 if the install has not finished. Without a plugin data directory the hook is skipped too.
 
 ### Start hooks from a bundled command
@@ -117,6 +118,10 @@ The `hook guard` subcommand of the bundled CLI calls `runHook(guard, "guard-cli"
 ### A plugin installed from Git without `installDependencies`
 
 The hooks cannot resolve their imports in the installed copy, fail with exit code 1 on every call, and block nothing. Set `installDependencies: true` and list the runtime packages under `dependencies`. Source: [the hook commands](../../src/define-plugin/hook-commands.ts), [the installer](../../src/define-plugin/install-deps.ts).
+
+### HIGH: A lockfile in the plugin directory
+
+Claude Code installs the dependencies from a `bun.lock`, `npm-shrinkwrap.json` or `package-lock.json` in the plugin directory into every cached copy of the plugin, without the patches of `pnpm-workspace.yaml`, and keeps each old copy for 14 days. The script then finds `node_modules` and installs nothing. Commit no lockfile there; msch reports one. Source: [Claude Code's plugin dependencies](https://web.archive.org/web/20261211060451/https://code.claude.com/docs/en/plugins/loading.md).
 
 ### HIGH: Exporting the plugin under another name
 
@@ -148,7 +153,7 @@ A hook whose `entry` is not under the directory of `plugin.ts` fails `sync` with
 
 ## Completion
 
-- `npx agent-effect-plugins check` prints nothing and exits with code 0.
+- `vp exec agent-effect-plugins check` prints nothing and exits with code 0.
 - `.claude-plugin/plugin.json` carries the expected `name`, and a `version` only for a plugin published to npm.
 - `hooks/hooks.json` lists each hook event with the matcher of its `tools`, and `hooks.json` lists the events Antigravity runs.
 - Run the check in CI, or rely on msch where the repository uses it, so a changed hook without regenerated files fails before it ships.

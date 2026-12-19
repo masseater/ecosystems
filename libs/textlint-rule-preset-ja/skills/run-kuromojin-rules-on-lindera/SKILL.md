@@ -12,7 +12,7 @@ description: Use when Japanese textlint rules that depend on kuromojin (for exam
 Install the package and its required peers in the project that runs textlint. Node.js 26.13.1 or later is required; this entry does not need `sentence-splitter`.
 
 ```sh
-npm install --save-dev @r_masseater/textlint-rule-preset-ja effect @effect/platform-node-shared
+vp add -D @r_masseater/textlint-rule-preset-ja effect @effect/platform-node-shared
 ```
 
 The first call downloads the IPADIC dictionary from Lindera's GitHub release into `$XDG_CACHE_HOME/textlint-rule-preset-ja/` (or `~/.cache/textlint-rule-preset-ja/`). Without network and cache that call rejects with an `HttpClientError`; inside textlint it surfaces as `TypeError: Cannot set property message of HttpClientError which has only a getter`.
@@ -42,7 +42,7 @@ Preload it so the hook exists before textlint loads any rule:
 ```sh
 node --import ./kuromojin-on-lindera.mjs node_modules/textlint/bin/textlint.js docs/
 # or, for any command that starts Node.js
-NODE_OPTIONS="--import ./kuromojin-on-lindera.mjs" npx textlint docs/
+NODE_OPTIONS="--import ./kuromojin-on-lindera.mjs" vp exec textlint docs/
 ```
 
 `import.meta.resolve` runs in the hook's own file, so the package is found from the project even when the rule sits in a folder that cannot see it (pnpm's store). The hook answers with that URL for both `require("kuromojin")` and `import "kuromojin"`.

@@ -14,7 +14,7 @@ You write what the figure says as Typst data, and the parts choose the layout, s
 
 ## Setup
 
-Add `@r_masseater/tako` to the project with its package manager. It needs Node.js 26 or later and the peer dependencies `effect` and `@effect/platform-node-shared` 4. The package installs the `tako` command; run it through the package manager, such as `pnpm exec tako` or `npx tako`.
+Add `@r_masseater/tako` to the project with its package manager. It needs Node.js 26 or later and the peer dependencies `effect` and `@effect/platform-node-shared` 4. The package installs the `tako` command; run it with `vp exec tako`.
 
 ```typst
 #import "/.tako/tako.typ": *

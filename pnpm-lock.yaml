@@ -681,6 +681,9 @@ catalogs:
     tw-animate-css:
       specifier: 1.4.0
       version: 1.4.0
+    unbash:
+      specifier: 6.0.6
+      version: 6.0.6
     unified:
       specifier: 11.0.5
       version: 11.0.5
@@ -1729,6 +1732,9 @@ importers:
       typescript:
         specifier: catalog:stack
         version: 7.1.0-dev.20261129.1
+      unbash:
+        specifier: 'catalog:'
+        version: 6.0.6
       vite-plus:
         specifier: catalog:stack
         version: 1.10.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.0.2009)(playwright@1.66.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
@@ -10056,6 +10062,10 @@ packages:
   uint8array-extras@1.6.0:
     resolution: {integrity: sha512-8iAasVS4wUx0gPLjH8Xtz2PeDzTSiy8QiLGu2DT3X5GU+egFEQhpnbtkehbAwjvDcxIERmCYcysiODFmE3Ud0Q==}
     engines: {node: '>=18'}
+
+  unbash@6.0.6:
+    resolution: {integrity: sha512-1PnNuUgmJofwJNBuwpzV2EbopxyF+Y2lx25oQQ/PnVHGXLrWKUOQKrZXK7es5eg1vPjprbpu7NBDSegtfryHdw==}
+    engines: {node: '>=14'}
 
   unbox-primitive@1.1.0:
     resolution: {integrity: sha512-nWJ91DjeOkej/TA8pXQ3myruKpKEYgqvpw9lz4OPHj/NWFNluYrjbz9j01CJ8yKQd2g4jFoOkINCTW2I5LEEyw==}
@@ -18623,6 +18633,8 @@ snapshots:
   ufo@1.6.4: {}
 
   uint8array-extras@1.6.0: {}
+
+  unbash@6.0.6: {}
 
   unbox-primitive@1.1.0:
     dependencies:

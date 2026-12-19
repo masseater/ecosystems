@@ -5,7 +5,7 @@ Draws infographics from a few lines of Typst. You write what the figure says, an
 It requires Node.js 26 or later.
 
 ```sh
-bun add @r_masseater/tako
+vp add @r_masseater/tako
 ```
 
 ## Write a figure

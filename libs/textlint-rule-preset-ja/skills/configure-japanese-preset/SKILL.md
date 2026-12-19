@@ -12,7 +12,7 @@ The preset holds two rules: `no-taigendome` (a sentence that ends in a bare noun
 1. Install textlint, the preset and every package the preset imports. Node.js 26.13.1 or later is required.
 
    ```sh
-   npm install --save-dev textlint @r_masseater/textlint-rule-preset-ja sentence-splitter effect @effect/platform-node-shared
+   vp add -D textlint @r_masseater/textlint-rule-preset-ja sentence-splitter effect @effect/platform-node-shared
    ```
 
    `sentence-splitter` is marked optional only because the `/kuromojin` entry does not need it; the preset entry imports it, so it must be installed. `effect` and `@effect/platform-node-shared` (`^4.1.0`) are required peers.
@@ -31,7 +31,7 @@ The preset holds two rules: `no-taigendome` (a sentence that ends in a bare noun
 
    ```sh
    printf 'ボトルネック、人のやり取り。\n\n詳細は README.md にある。\n' > preset-check.md
-   npx textlint preset-check.md
+   vp exec textlint preset-check.md
    ```
 
    Expect two errors, reported as `@r_masseater/ja/no-taigendome` on line 1 and `@r_masseater/ja/no-ni-aru-file` on line 3. If textlint prints `No rules found, textlint hasn’t done anything`, the preset key is wrong (see Common Mistakes). Delete the file afterwards.
@@ -101,7 +101,7 @@ With no cached dictionary and no network, linting a Japanese sentence fails with
 
 ### MEDIUM: Leaving out sentence-splitter
 
-npm does not install optional peers, so `npm install @r_masseater/textlint-rule-preset-ja` alone leaves `sentence-splitter` missing, and loading the preset fails because the built preset entry imports `sentence-splitter`. Install it next to the preset.
+pnpm does not install optional peers, so `vp add @r_masseater/textlint-rule-preset-ja` alone leaves `sentence-splitter` missing, and loading the preset fails because the built preset entry imports `sentence-splitter`. Install it next to the preset.
 
 ### MEDIUM: Expecting quoted text to be checked
 
