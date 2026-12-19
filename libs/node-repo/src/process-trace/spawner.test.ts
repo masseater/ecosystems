@@ -17,6 +17,9 @@ const SPAN_ID = "2222222222222222";
 /** @hime5 node-repo.test.process-trace.inherited */
 const INHERITED = `00-${TRACE_ID}-${SPAN_ID}-01`;
 
+/** @hime5 node-repo.test.process-trace.not-sampled */
+const NOT_SAMPLED = `00-${TRACE_ID}-${SPAN_ID}-00`;
+
 /** @hime5 node-repo.test.process-trace.print-environment */
 const PRINT_ENVIRONMENT =
   "process.stdout.write(String(process.env.TRACEPARENT) + '|' + typeof process.env.PATH)";
@@ -147,10 +150,12 @@ const readsParent = Effect.gen(function* readsParent() {
   const inherited = yield* parentUnder({ TRACEPARENT: INHERITED });
   const missing = yield* parentUnder({});
   const malformed = yield* parentUnder({ TRACEPARENT: "not a traceparent" });
+  const notSampled = yield* parentUnder({ TRACEPARENT: NOT_SAMPLED });
 
   expect(inherited).toStrictEqual(Option.some([TRACE_ID, SPAN_ID]));
   expect(missing).toStrictEqual(Option.none());
   expect(malformed).toStrictEqual(Option.none());
+  expect(notSampled).toStrictEqual(Option.none());
 });
 
 layer(services)("process spans", (it) => {
@@ -165,5 +170,5 @@ layer(services)("process spans", (it) => {
 
   it.effect("traces a pipeline as one span shared by every stage", () => tracesPipelines);
 
-  it.effect("takes the parent span from TRACEPARENT", () => readsParent);
+  it.effect("takes the parent span from TRACEPARENT when the parent is sampled", () => readsParent);
 });

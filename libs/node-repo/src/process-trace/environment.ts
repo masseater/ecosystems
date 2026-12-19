@@ -9,8 +9,12 @@ const TRACEPARENT_VARIABLE = "TRACEPARENT";
 /** @hime5 node-repo.process-trace.traceparent-header */
 const TRACEPARENT_HEADER = "traceparent";
 
+const isRecorded = (parent: Tracer.ExternalSpan): boolean => parent.sampled;
+
 const parentOf = (traceparent: string): Option.Option<Tracer.ExternalSpan> =>
-  HttpTraceContext.w3c(Headers.fromInput({ [TRACEPARENT_HEADER]: traceparent }));
+  HttpTraceContext.w3c(Headers.fromInput({ [TRACEPARENT_HEADER]: traceparent })).pipe(
+    Option.filter(isRecorded),
+  );
 
 /** @hime5 node-repo.process-trace.environment-parent */
 const environmentParent: Effect.Effect<Option.Option<Tracer.ExternalSpan>> = Config.option(
