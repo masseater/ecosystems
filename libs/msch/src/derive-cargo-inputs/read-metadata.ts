@@ -25,7 +25,10 @@ class MetadataFailed extends taggedError<MetadataFailed, { readonly brand: uniqu
 export const quietWhileUnwritten = ({
   output,
   unwritten,
-}: MetadataFailed): Effect.Effect<Option.Option<never>, string> => {
+}: {
+  readonly output: string;
+  readonly unwritten: readonly string[];
+}): Effect.Effect<Option.Option<never>, string> => {
   if (Arr.isReadonlyArrayNonEmpty(unwritten)) {
     return Effect.succeedNone;
   }
