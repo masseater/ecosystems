@@ -3,7 +3,8 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { integer, record, string } from "fast-check";
 
-import { logsInFile, spansInFile } from "./vitest-otlp-collector-files.ts";
+import { logsInFile, profilesInFile, spansInFile } from "./vitest-otlp-collector-files.ts";
+import type { ReceivedProfileSample } from "./vitest-otlp-collector-files.ts";
 
 /** @hime5 workers-otel.test.vitest-otlp-collector-files.runs */
 const RUNS = 100;
@@ -153,6 +154,137 @@ oracleProperty({
       observations,
       checkpoint: "summary",
       law: "collector NDJSON parser decodes spans and logs accurately",
+      expected,
+    }),
+});
+
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.profile-arb */
+const profileArb = record({
+  functionName: string({ minLength: 1, maxLength: 16 }),
+  file: string({ minLength: 1, maxLength: 32 }),
+  nanos: integer({ min: 1, max: 1_000_000_000 }),
+});
+
+/** @hime5 workers-otel.test.vitest-otlp-collector-files.profile-case */
+interface ProfileCase {
+  readonly functionName: string;
+  readonly file: string;
+  readonly nanos: number;
+}
+
+const profilePayload = ({
+  functionName,
+  file,
+  nanos,
+}: ProfileCase): Readonly<Record<string, unknown>> => ({
+  resourceProfiles: [
+    {
+      resource: {
+        attributes: [
+          { keyStrindex: 4, value: { stringValueStrindex: 5 } },
+          { key: "host.name", value: { stringValue: "runner" } },
+        ],
+      },
+      scopeProfiles: [
+        {
+          scope: { name: "profiler" },
+          profiles: [
+            {
+              sampleType: { typeStrindex: 1, unitStrindex: 2 },
+              samples: [
+                { stackIndex: 1, linkIndex: 1, values: [String(nanos), String(nanos)] },
+                { stackIndex: 1, values: [String(nanos)] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  dictionary: {
+    stringTable: ["", "wall", "nanoseconds", functionName, "service.name", "lint", file],
+    functionTable: [{}, { nameStrindex: 3, filenameStrindex: 6, startLine: "7" }],
+    locationTable: [{}, { lines: [{ functionIndex: 1, line: "9" }] }],
+    stackTable: [{}, { locationIndices: [ONE] }],
+    linkTable: [{}, { traceId: TRACE_ID, spanId: SPAN_ID }],
+  },
+});
+
+const firstFrame = (sample: ReceivedProfileSample): Readonly<Record<string, unknown>> =>
+  pipe(
+    Arr.head(sample.frames),
+    Option.map(({ name, file, line, startLine }) => ({ name, file, line, startLine })),
+    Option.getOrElse((): Readonly<Record<string, unknown>> => ({})),
+  );
+
+const profileSummary = (
+  samples: readonly ReceivedProfileSample[],
+): Readonly<Record<string, unknown>> => ({
+  count: samples.length,
+  type: pipe(
+    Arr.head(samples),
+    Option.map((sample) => `${sample.type}/${sample.unit}`),
+    Option.getOrElse(() => ""),
+  ),
+  resource: pipe(
+    Arr.head(samples),
+    Option.map((sample) => sample.resource),
+    Option.getOrElse(() => ({})),
+  ),
+  linked: pipe(
+    Arr.get(samples, ZERO),
+    Option.map((sample) => ({
+      frame: firstFrame(sample),
+      value: sample.value,
+      traceId: sample.traceId ?? "",
+      spanId: sample.spanId ?? "",
+    })),
+    Option.getOrElse(() => ({})),
+  ),
+  unlinked: pipe(
+    Arr.get(samples, ONE),
+    Option.map((sample) => ({ value: sample.value, spanId: sample.spanId ?? "" })),
+    Option.getOrElse(() => ({})),
+  ),
+});
+
+oracleProperty({
+  id: "workers-otel.vitest-otlp-collector-files.parse-profiles",
+  owns: ["src/vitest-otlp-collector-files.ts#profilesInFile"],
+  law: {
+    statement:
+      "profilesInFile turns every sample of a profiles line written by the OTel collector file exporter into its type, summed value, linked span, frames from the dictionary, and resource attributes, whether a key and string are inline or in the string table.",
+    authority: AUTHORITY,
+    limits: "OTLP JSON lines of the development profiles signal separated by newlines.",
+  },
+  histories: {
+    arbitrary: profileArb,
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: ({ functionName, file, nanos }) => ({
+    count: TWO,
+    type: "wall/nanoseconds",
+    resource: { "service.name": "lint", "host.name": "runner" },
+    linked: {
+      frame: { name: functionName, file, line: 9, startLine: 7 },
+      value: nanos * TWO,
+      traceId: TRACE_ID,
+      spanId: SPAN_ID,
+    },
+    unlinked: { value: nanos, spanId: "" },
+  }),
+  driver: (input, observe) =>
+    Effect.gen(function* parseProfiles() {
+      const line = yield* encodeJson(profilePayload(input));
+      const samples = yield* profilesInFile(`${line}\n\n`);
+      observe("summary", profileSummary(samples));
+    }).pipe(Effect.runPromise),
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "summary",
+      law: "collector NDJSON parser decodes profile samples accurately",
       expected,
     }),
 });
