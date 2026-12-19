@@ -25,7 +25,7 @@ export const joinRegions =
       ) {
         joined.splice(-MERGED, MERGED, {
           start: last.value.start,
-          end: region.end,
+          end: Math.max(last.value.end, region.end),
           probability: Math.max(last.value.probability, region.probability),
         });
       } else {

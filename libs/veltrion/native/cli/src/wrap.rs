@@ -55,6 +55,7 @@ fn parse(args: &[String]) -> Result<Request, Fail> {
     auth::check_set(&auths).map_err(|message| Fail::new(message, NEXT))?;
     check_name(&name)?;
     check_url(&url)?;
+    check_query_names(&url, &auths)?;
     Ok(Request {
         name,
         url,
@@ -93,6 +94,22 @@ fn check_url(url: &str) -> Result<(), Fail> {
             NEXT,
         )),
     }
+}
+
+fn check_query_names(url: &str, auths: &[Auth]) -> Result<(), Fail> {
+    let parsed =
+        reqwest::Url::parse(url).map_err(|_| Fail::new("--url is not a valid URL.", NEXT))?;
+    for auth in auths {
+        if let Auth::Query { name, .. } = auth
+            && parsed.query_pairs().any(|(key, _)| key == name.as_str())
+        {
+            return Err(Fail::new(
+                format!("query:{name} is given twice, in --url and in --auth-query"),
+                NEXT,
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn sealed(base: &[u8], config: &Config) -> Result<Vec<u8>, Fail> {
@@ -196,6 +213,24 @@ mod tests {
             "x",
         ]);
         assert!(parse(&given).is_err());
+    }
+
+    #[test]
+    fn refuses_a_query_credential_the_url_already_names() {
+        let with = |url: &str| {
+            args(&[
+                "--name",
+                "x-cli",
+                "--url",
+                url,
+                "--auth-query",
+                "api key=KEY",
+                "--out",
+                "x",
+            ])
+        };
+        assert!(parse(&with("https://mcp.example.com/mcp?api%20key=a")).is_err());
+        assert!(parse(&with("https://mcp.example.com/mcp?other=a")).is_ok());
     }
 
     #[test]

@@ -220,7 +220,7 @@ jobs:
         || !fromJSON(needs.plan.outputs.plan).tagged)
       && contains(fromJSON('["success", "skipped"]'), needs.build.result)
       && contains(fromJSON('["success", "skipped"]'), needs.check.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.npm.result)
+      && (needs.npm.result == 'success' || (needs.npm.result == 'skipped' && !fromJSON(needs.plan.outputs.plan).npm))
     runs-on: ubuntu-latest
     permissions:
       actions: write
