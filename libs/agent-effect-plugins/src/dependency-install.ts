@@ -1,1 +1,1 @@
-export { dependencyInstallAt } from "#/define-plugin/dependency-install.ts";
+export { dependencyInstallAt } from "#/sync-plugin/index.ts";

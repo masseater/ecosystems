@@ -12,6 +12,11 @@ export { HookOutsidePlugin } from "./errors.ts";
 export { definePlugin, moduleFiles, pluginFiles } from "./plugin.ts";
 export { launchedScripts } from "./launched.ts";
 export type { PluginData } from "./definition.ts";
+export {
+  INSTALLED_PATCHES_DIRECTORY,
+  INSTALL_PATCHES_DIRECTORY,
+  NO_DEPENDENCY_INSTALL,
+} from "./install-deps.ts";
 export type { DependencyInstall } from "./install-deps.ts";
 export type { PluginDefinition } from "./plugin.ts";
 export type { PackageFields, PluginFile } from "./plugin-file.ts";

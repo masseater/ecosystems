@@ -13,9 +13,8 @@ import {
   INSTALLED_PATCHES_DIRECTORY,
   INSTALL_PATCHES_DIRECTORY,
   NO_DEPENDENCY_INSTALL,
-} from "./install-deps.ts";
-import type { DependencyInstall } from "./install-deps.ts";
-import type { PluginFile } from "./plugin-file.ts";
+} from "#/define-plugin/index.ts";
+import type { DependencyInstall, PluginFile } from "#/define-plugin/index.ts";
 
 /** @hime5 agent-effect-plugins.dependency-install.workspace-file */
 const WORKSPACE_FILE = "pnpm-workspace.yaml";

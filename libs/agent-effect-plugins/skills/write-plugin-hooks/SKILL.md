@@ -176,7 +176,7 @@ The same file runs in Antigravity without changes: `runHook` recognizes Antigrav
 runHook(guard, "guard-plugin");
 ```
 
-`agent-effect-plugins sync`, `check` and msch import `plugin.ts`, which imports every hook. A top-level `runHook` then reads stdin: in a terminal the command hangs, with closed stdin it fails with `guard-plugin: Expected a valid JSON string`. Wrap the call in `if (import.meta.main)`. Source: [runHook reads stdin](../../src/define-hook/run-hook.ts), [sync imports plugin.ts](../../src/define-plugin/sync.ts).
+`agent-effect-plugins sync`, `check` and msch import `plugin.ts`, which imports every hook. A top-level `runHook` then reads stdin: in a terminal the command hangs, with closed stdin it fails with `guard-plugin: Expected a valid JSON string`. Wrap the call in `if (import.meta.main)`. Source: [runHook reads stdin](../../src/define-hook/run-hook.ts), [sync imports plugin.ts](../../src/sync-plugin/sync.ts).
 
 ### HIGH: Changing `tools` without regenerating hooks.json
 

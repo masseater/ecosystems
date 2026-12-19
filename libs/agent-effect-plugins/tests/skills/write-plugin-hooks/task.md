@@ -24,7 +24,7 @@ An empty plugin directory with this `package.json` and its dependencies installe
 
 ## Check
 
-[The task check](../../../src/define-plugin/skill-tasks.test.ts), the describe block `skill task: write-plugin-hooks`. Run it on a solution with `WRITE_PLUGIN_HOOKS_CANDIDATE=<plugin directory> vp test run src/define-plugin/skill-tasks.test.ts` in the package directory; without the variable it grades the reference solution. The check copies the directory, replaces `package.json` with the one above and links the dependencies, then:
+[The task check](../../../src/sync-plugin/skill-tasks.test.ts), the describe block `skill task: write-plugin-hooks`. Run it on a solution with `WRITE_PLUGIN_HOOKS_CANDIDATE=<plugin directory> vp test run src/sync-plugin/skill-tasks.test.ts` in the package directory; without the variable it grades the reference solution. The check copies the directory, replaces `package.json` with the one above and links the dependencies, then:
 
 - pipes Claude Code `PreToolUse` inputs for `git push --force origin main` and `git push -f origin main` into `node hooks/guard.ts` and expects a `deny` answer with a reason;
 - expects no output for `git push origin main`;

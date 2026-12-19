@@ -2,10 +2,10 @@ import { pathToFileURL } from "node:url";
 
 import { Array as Arr, Effect, FileSystem, Option, Path, Schema, pipe } from "effect";
 
+import { moduleFiles, pluginNameOf, staleFiles } from "#/define-plugin/index.ts";
+import type { PluginFile } from "#/define-plugin/index.ts";
+
 import { dependencyInstallAt } from "./dependency-install.ts";
-import type { PluginFile } from "./plugin-file.ts";
-import { moduleFiles } from "./plugin.ts";
-import { pluginNameOf, staleFiles } from "./stale.ts";
 
 /** @hime5 agent-effect-plugins.sync.definition-file */
 const DEFINITION = "plugin.ts";

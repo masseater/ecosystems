@@ -814,15 +814,6 @@ importers:
 
   libs/agent-effect-plugins:
     dependencies:
-      '@pnpm/workspace.root-finder':
-        specifier: 'catalog:'
-        version: 1100.1.8
-      '@pnpm/workspace.workspace-manifest-reader':
-        specifier: 'catalog:'
-        version: 1100.3.4
-      '@pnpm/workspace.workspace-manifest-writer':
-        specifier: 'catalog:'
-        version: 1100.2.13
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
@@ -842,6 +833,15 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(vitest@5.1.2)
+      '@pnpm/workspace.root-finder':
+        specifier: 'catalog:'
+        version: 1100.1.8
+      '@pnpm/workspace.workspace-manifest-reader':
+        specifier: 'catalog:'
+        version: 1100.3.4
+      '@pnpm/workspace.workspace-manifest-writer':
+        specifier: 'catalog:'
+        version: 1100.2.13
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

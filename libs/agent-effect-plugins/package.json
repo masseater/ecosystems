@@ -52,9 +52,6 @@
     "provenance": true
   },
   "dependencies": {
-    "@pnpm/workspace.root-finder": "catalog:",
-    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
-    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
     "@r_masseater/node-repo": "workspace:*"
   },
   "devDependencies": {
@@ -63,6 +60,9 @@
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
+    "@pnpm/workspace.root-finder": "catalog:",
+    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
+    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "vite-plus": "catalog:stack"
@@ -71,10 +71,18 @@
     "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
     "@effect/platform-node-shared": "^4.1.0",
     "@effect/sql-sqlite-node": "^4.1.0",
+    "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
+    "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
     "effect": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    },
+    "@pnpm/workspace.workspace-manifest-reader": {
+      "optional": true
+    },
+    "@pnpm/workspace.workspace-manifest-writer": {
       "optional": true
     }
   },

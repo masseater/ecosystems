@@ -10,7 +10,7 @@ description: Use when registering hooks written with @r_masseater/agent-effect-p
 ## 前提
 
 - <skill:@r_masseater/agent-effect-plugins#write-plugin-hooks>, for the hook modules that `plugin.ts` imports.
-- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [the dependency installer](../../src/define-plugin/install-deps.ts) and [the workspace settings it carries](../../src/define-plugin/dependency-install.ts), [sync and check](../../src/define-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
+- Sources: [README](../../README.md), [definePlugin and pluginFiles](../../src/define-plugin/plugin.ts) and [their tests](../../src/define-plugin/plugin.test.ts), [the Claude Code files](../../src/define-plugin/claude-files.ts), [the Antigravity files](../../src/define-plugin/antigravity-files.ts), [the hook commands](../../src/define-plugin/hook-commands.ts), [the dependency installer](../../src/define-plugin/install-deps.ts) and [the workspace settings it carries](../../src/sync-plugin/dependency-install.ts), [sync and check](../../src/sync-plugin/sync.ts), [the command](../../src/cli.ts) and [the manifest schema](../../src/define-plugin/manifest.ts).
 
 ## Setup
 
@@ -128,7 +128,7 @@ export default definePlugin({ entry: import.meta.url, hooks: [guard] });
 
 ### HIGH: Editing a generated file
 
-A hand edit of `hooks/hooks.json` or `plugin.json` makes `check` fail, and the next `sync` reverts it. Change `plugin.ts`, the hook's `on`, or `package.json`, then run `sync`. Source: [sync and check](../../src/define-plugin/sync.ts).
+A hand edit of `hooks/hooks.json` or `plugin.json` makes `check` fail, and the next `sync` reverts it. Change `plugin.ts`, the hook's `on`, or `package.json`, then run `sync`. Source: [sync and check](../../src/sync-plugin/sync.ts).
 
 ### HIGH: Runtime packages in `devDependencies`
 
