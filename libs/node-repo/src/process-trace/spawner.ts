@@ -95,7 +95,10 @@ const spawnTraced = Effect.fnUntraced(function* spawnTraced(
   return yield* spawnInSpan(spawner, path, command);
 });
 
-/** @internal */
+/**
+ * @hime5 node-repo.process-trace.traced-spawner
+ * @internal
+ */
 export const tracedSpawner = Layer.effect(
   ChildProcessSpawner.ChildProcessSpawner,
   Effect.gen(function* tracedSpawner() {
