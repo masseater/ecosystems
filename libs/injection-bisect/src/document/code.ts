@@ -1,4 +1,3 @@
-import { groupOf } from "@r_masseater/node-repo/text";
 import {
   Array as Arr,
   Match,
@@ -12,6 +11,7 @@ import {
 import type { Element, RootContent } from "hast";
 import * as LINGUIST from "linguist-languages";
 import type { Language } from "linguist-languages";
+import { basename } from "pathe";
 import { refractor } from "refractor/all";
 
 import type { Parser, Span, Unit } from "./parser.ts";
@@ -26,11 +26,17 @@ const FIRST = 0;
 /** @hime5 injection-bisect.code.fences */
 const FENCES: readonly string[] = ["```", "~~~"];
 
-/** @hime5 injection-bisect.code.never */
-const NEVER = /(?!)/u;
-
 /** @hime5 injection-bisect.code.shebang */
-const SHEBANG = /^#!\s*(?:\S*\/)?(?:env\s+(?:-\S+\s+)*)?(?<interpreter>[^\s/]+)/u;
+const SHEBANG = "#!";
+
+/** @hime5 injection-bisect.code.env-program */
+const ENV = "env";
+
+/** @hime5 injection-bisect.code.env-option */
+const ENV_OPTION = "-";
+
+/** @hime5 injection-bisect.code.env-assignment */
+const ENV_ASSIGNMENT = "=";
 
 /** @hime5 injection-bisect.code.signatures */
 const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
@@ -123,8 +129,43 @@ const codeUnitsOf =
   (text: string): readonly Unit[] =>
     proseUnitsIn(text)(spansOf(refractor.highlight(text, format).children));
 
-const interpreterOf = (text: string): string =>
-  groupOf("interpreter")(SHEBANG.exec(text)).pipe(Option.getOrElse(() => ""));
+const firstLineOf = (text: string): string =>
+  Option.match(Str.indexOf("\n")(text), {
+    onNone: () => text,
+    onSome: (end) => Str.takeLeft(end)(text),
+  });
+
+const wordsOf = (line: string): readonly string[] =>
+  pipe(line, Str.replaceAll("\t", " "), Str.trim, Str.split(" "), Arr.filter(Str.isNonEmpty));
+
+const isEnvArgument = (word: string): boolean =>
+  Str.startsWith(ENV_OPTION)(word) || Str.includes(ENV_ASSIGNMENT)(word);
+
+const commandOf = (program: string, rest: readonly string[]): Option.Option<string> => {
+  const name = basename(program);
+  if (name !== ENV) {
+    return Option.some(name);
+  }
+  return pipe(
+    rest,
+    Arr.findFirst((word) => !isEnvArgument(word)),
+    Option.map((word) => basename(word)),
+  );
+};
+
+const programIn = (words: readonly string[]): Option.Option<string> =>
+  Arr.matchLeft(words, {
+    onEmpty: () => Option.none(),
+    onNonEmpty: commandOf,
+  });
+
+const interpreterOf = (text: string): Option.Option<string> =>
+  pipe(
+    Option.some(text),
+    Option.filter(Str.startsWith(SHEBANG)),
+    Option.map((script) => wordsOf(Str.slice(SHEBANG.length)(firstLineOf(script)))),
+    Option.flatMap(programIn),
+  );
 
 const canonicalOf = (name: string): Option.Option<string> =>
   Arr.findFirst(
@@ -148,15 +189,16 @@ const detectorOf = (
   format: string,
   { interpreters = [] }: Language,
 ): ((text: string) => boolean) => {
-  const signature = SIGNATURES.get(format) ?? NEVER;
+  const signature = Option.fromNullishOr(SIGNATURES.get(format));
   const matchesFormat = (text: string): boolean => {
     if (format === "php") {
       return Str.startsWith(PHP_OPEN)(text);
     }
-    return signature.test(text);
+    return Option.exists(signature, (pattern) => pattern.test(text));
   };
-  return (text) =>
-    (matchesFormat(text) || interpreters.includes(interpreterOf(text))) && !hasFenceLine(text);
+  const isInterpreted = (text: string): boolean =>
+    Option.exists(interpreterOf(text), (name) => interpreters.includes(name));
+  return (text) => (matchesFormat(text) || isInterpreted(text)) && !hasFenceLine(text);
 };
 
 const parserOf = (language: Language): Option.Option<Parser> =>
