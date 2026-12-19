@@ -119,6 +119,11 @@ runs:
           cd "$root"
         fi
         vp install --frozen-lockfile
+    - if: ${{ inputs.cache == 'true' && hashFiles('node_modules/.pnpm/lindera@*/node_modules/lindera/package.json') != '' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/textlint-rule-preset-ja
+        key: textlint-dictionary-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/.pnpm/lindera@*/node_modules/lindera/package.json') }}
     - if: ${{ inputs.cache == 'true' && steps.lockfile-verified.outputs.cache-hit != 'true' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
