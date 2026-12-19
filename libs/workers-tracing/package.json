@@ -42,8 +42,8 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
-    "@r_masseater/node-repo": "workspace:^",
-    "@r_masseater/workers-otel": "workspace:>=0.1.0",
+    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/workers-otel": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
@@ -53,7 +53,7 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.2",
-    "@r_masseater/node-repo": "workspace:^",
+    "@r_masseater/node-repo": "workspace:*",
     "effect": "^4.1.2"
   },
   "engines": {
