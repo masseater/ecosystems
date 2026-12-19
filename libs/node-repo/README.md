@@ -19,6 +19,7 @@ vp add @r_masseater/node-repo effect
 | `@r_masseater/node-repo/process`         | Runs commands and reads their output with Effect.                          |
 | `@r_masseater/node-repo/local-server`    | Address and token discovery for apps that talk to a server on the same PC. |
 | `@r_masseater/node-repo/usage-meter`     | Counts which exports of a library its callers call.                        |
+| `@r_masseater/node-repo/shell-commands`  | The commands a shell command line runs, read from its syntax tree.         |
 
 ```ts
 import { runMain } from "@r_masseater/node-repo/node-main";

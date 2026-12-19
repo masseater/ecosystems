@@ -57,6 +57,7 @@
     "./node-main": "./src/node-main.ts",
     "./plugin-kit": "./src/plugin-kit.ts",
     "./process": "./src/process.ts",
+    "./shell-commands": "./src/shell-commands.ts",
     "./sqlite-store": "./src/sqlite-store.ts",
     "./text": "./src/text.ts",
     "./usage-meter": "./src/usage-meter.ts",
@@ -88,6 +89,7 @@
       "./node-main": "./dist/node-main.mjs",
       "./plugin-kit": "./dist/plugin-kit.mjs",
       "./process": "./dist/process.mjs",
+      "./shell-commands": "./dist/shell-commands.mjs",
       "./sqlite-store": "./dist/sqlite-store.mjs",
       "./text": "./dist/text.mjs",
       "./usage-meter": "./dist/usage-meter.mjs",
@@ -122,6 +124,7 @@
     "srvx": "catalog:",
     "ts-content-mapper": "catalog:",
     "typescript": "catalog:stack",
+    "unbash": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
@@ -140,6 +143,7 @@
     "quicktype-core": ">=26.0.0",
     "srvx": ">=1.0.8",
     "ts-content-mapper": ">=0.1.1",
+    "unbash": ">=6.0.6",
     "vite-plus": "^1.8.0"
   },
   "peerDependenciesMeta": {
@@ -180,6 +184,9 @@
       "optional": true
     },
     "ts-content-mapper": {
+      "optional": true
+    },
+    "unbash": {
       "optional": true
     },
     "vite-plus": {
