@@ -50,8 +50,11 @@ const LOOKUP_CONCURRENCY = 4;
 const encodeJsonString = (value: string): string =>
   `"${pipe(value, Str.replaceAll("\\", String.raw`\\`), Str.replaceAll('"', String.raw`\"`))}"`;
 
-/** @hime5 msch.release-changes.package */
-interface Package {
+/**
+ * @hime5 msch.release-changes.package
+ * @internal
+ */
+export interface Package {
   readonly file: string;
   readonly directory: string;
   readonly name: string;
