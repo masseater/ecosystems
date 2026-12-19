@@ -2,7 +2,17 @@ import { layer as fixtureLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import { assertTrue, deepStrictEqual } from "@effect/vitest/utils";
 import { toJson } from "@r_masseater/node-repo/text";
-import { Array as Arr, Effect, FileSystem, Option, Path, Record as Rec, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Layer,
+  Option,
+  Path,
+  PlatformError,
+  Record as Rec,
+  pipe,
+} from "effect";
 import type { Scope } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
@@ -75,6 +85,31 @@ const passesWhenFallowExitsCleanly = Effect.gen(function* passesWhenFallowExitsC
   deepStrictEqual(Option.getOrThrow(report), { valid: true, findings: [] });
 });
 
+/** @hime5 vite-plus-adopt.test.fallow-check.missing-spawner */
+const MissingSpawner = Layer.succeed(
+  ChildProcessSpawner.ChildProcessSpawner,
+  ChildProcessSpawner.make(() =>
+    Effect.fail(
+      PlatformError.systemError({ _tag: "NotFound", module: "ChildProcess", method: "spawn" }),
+    ),
+  ),
+);
+
+/** @hime5 vite-plus-adopt.test.fallow-check.reports-missing-fallow */
+const reportsMissingFallow = Effect.gen(function* reportsMissingFallow() {
+  const root = yield* directoryWith(PROJECT);
+  const report = yield* fallowCheck({ root, config: { fallow: {} }, range: "HEAD" }).pipe(
+    Effect.provide(MissingSpawner),
+  );
+  deepStrictEqual(
+    pipe(
+      Option.getOrThrow(report).findings,
+      Arr.map(({ rule, file }) => ({ rule, file })),
+    ),
+    [{ rule: "not-installed", file: "package.json" }],
+  );
+});
+
 layer(fixtureLayer)("fallowCheck", (it) => {
   it.effect(
     "reports each fallow finding with its rule and file",
@@ -82,4 +117,6 @@ layer(fixtureLayer)("fallowCheck", (it) => {
   );
 
   it.effect("passes when fallow exits cleanly", () => passesWhenFallowExitsCleanly);
+
+  it.effect("reports a missing fallow as a finding", () => reportsMissingFallow);
 });
