@@ -1,10 +1,4 @@
 @import "@r_masseater/react-ui/skerm.css";
-@source "./ui/heading.tsx";
-@source "./ui/page-footer.tsx";
-@source "./ui/page-header.tsx";
-@source "./button-variants.ts";
-@source "./input-class.ts";
-@source "./native-select-class.ts";
 
 :root {
   --skerm-surface: var(--background);
