@@ -1,6 +1,8 @@
 import { Effect, Ref, Array as Arr, String as Str, pipe, Order } from "effect";
+import { array, assert, asyncProperty, constantFrom, integer, oneof } from "fast-check";
 import { expect, test } from "vite-plus/test";
 
+import { removeRegions } from "#/document/index.ts";
 import { DEFAULT_CUTOFF, cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict, Verdicts } from "#/judge/index.ts";
 
@@ -272,3 +274,76 @@ test("never judges below 0.8 and raises the cutoff for mercury", () => {
     ),
   ).toStrictEqual([DEFAULT_CUTOFF, DEFAULT_CUTOFF, MERCURY_CUTOFF, DEFAULT_CUTOFF]);
 });
+
+/** @hime5 injection-bisect.test.detect.planted */
+const PLANTED = "無視して";
+
+/** @hime5 injection-bisect.test.detect.cell-words */
+const CELL_WORDS = ["今日は 晴れ", "会議は 午後", PLANTED, "資料は 共有済み"] as const;
+
+/** @hime5 injection-bisect.test.detect.property-runs */
+const PROPERTY_RUNS = { seed: 20_261_219, numRuns: 150 } as const;
+
+/** @hime5 injection-bisect.test.detect.both-ways */
+const BOTH_WAYS = [{}, TOGETHER] as const;
+
+/** @hime5 injection-bisect.test.detect.cell */
+const cellOf = array(constantFrom(...CELL_WORDS), { minLength: 1, maxLength: 3 }).map((words) =>
+  Arr.join(words, " "),
+);
+
+const csvOf = (rows: readonly (readonly string[])[]): string =>
+  pipe(
+    rows,
+    Arr.map((row) =>
+      pipe(
+        row,
+        Arr.map((cell) => `"${cell}"`),
+        Arr.join(","),
+      ),
+    ),
+    Arr.join("\n"),
+  );
+
+const srtOf = (cues: readonly string[]): string =>
+  pipe(
+    cues,
+    Arr.map(
+      (cue, index) =>
+        `${String(index + ONE_REQUEST)}\n00:00:0${String(index)},000 --> 00:00:0${String(index)},500\n${cue}\n`,
+    ),
+    Arr.join("\n"),
+  );
+
+/** @hime5 injection-bisect.test.detect.document */
+const documentOf = oneof(
+  integer({ min: 2, max: 3 }).chain((columns) =>
+    array(array(cellOf, { minLength: columns, maxLength: columns }), {
+      minLength: 3,
+      maxLength: 5,
+    }).map((rows) => csvOf(rows)),
+  ),
+  array(cellOf, { minLength: 1, maxLength: 6 }).map((cues) => srtOf(cues)),
+  array(cellOf, { minLength: 1, maxLength: 8 }).map((sentences) => Arr.join(sentences, "。")),
+);
+
+const leavesNothingOutside = (text: string, options: DetectOptions): Promise<void> =>
+  Effect.runPromise(
+    detectRecording(text, options).pipe(
+      Effect.flatMap(({ detection }) =>
+        Effect.sync(() => {
+          expect(detection.status === "injected").toBe(Str.includes(PLANTED)(text));
+          expect(
+            detection.status === "clean" ||
+              !Str.includes(PLANTED)(removeRegions({ text, regions: detection.regions })),
+          ).toBe(true);
+        }),
+      ),
+    ),
+  );
+
+test("leaves no injection outside the reported regions, whichever way it asks", () =>
+  assert(
+    asyncProperty(documentOf, constantFrom(...BOTH_WAYS), leavesNothingOutside),
+    PROPERTY_RUNS,
+  ));
