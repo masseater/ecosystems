@@ -121,7 +121,7 @@ The hooks cannot resolve their imports in the installed copy, fail with exit cod
 
 ### HIGH: A lockfile in the plugin directory
 
-Claude Code installs the dependencies from a `bun.lock`, `npm-shrinkwrap.json` or `package-lock.json` in the plugin directory into every cached copy of the plugin, without the patches of `pnpm-workspace.yaml`, and keeps each old copy for 14 days. The script then finds `node_modules` and installs nothing. Commit no lockfile there; msch reports one. Source: [Claude Code's plugin dependencies](https://code.claude.com/docs/en/plugins/loading.md).
+Claude Code installs the dependencies from a `bun.lock`, `npm-shrinkwrap.json` or `package-lock.json` in the plugin directory into every cached copy of the plugin, without the patches of `pnpm-workspace.yaml`, and keeps each old copy for 14 days. The script then finds `node_modules` and installs nothing. Commit no lockfile there; msch reports one. Source: [Claude Code's plugin dependencies](https://web.archive.org/web/20261211060451/https://code.claude.com/docs/en/plugins/loading.md).
 
 ### HIGH: Exporting the plugin under another name
 
