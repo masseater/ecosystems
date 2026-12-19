@@ -71,18 +71,10 @@
     "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
     "@effect/platform-node-shared": "^4.1.0",
     "@effect/sql-sqlite-node": "^4.1.0",
-    "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
-    "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
     "effect": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "@anthropic-ai/claude-agent-sdk": {
-      "optional": true
-    },
-    "@pnpm/workspace.workspace-manifest-reader": {
-      "optional": true
-    },
-    "@pnpm/workspace.workspace-manifest-writer": {
       "optional": true
     }
   },

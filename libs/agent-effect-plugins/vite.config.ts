@@ -13,13 +13,14 @@ export default defineConfig({
     directory: import.meta.dirname,
     groups: [
       {
-        subpaths: ["agent-effect-plugins"],
+        subpaths: ["agent-effect-plugins", "./dependency-install"],
         deps: {
           alwaysBundle: [
             "@pnpm/workspace.workspace-manifest-reader",
             "@pnpm/workspace.workspace-manifest-writer",
             "@r_masseater/node-repo/kestrion/pnpm",
           ],
+          dts: { alwaysBundle: [] },
         },
       },
     ],
