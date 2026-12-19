@@ -1,4 +1,3 @@
-import { groupOf } from "@r_masseater/node-repo/text";
 import {
   Array as Arr,
   Match,
@@ -16,6 +15,7 @@ import { refractor } from "refractor/all";
 
 import type { Parser, Span, Unit } from "./parser.ts";
 import { proseUnitsIn } from "./prose.ts";
+import { SIGNATURES, interpreterOf } from "./signatures.ts";
 
 /** @hime5 injection-bisect.code.read-tokens */
 const READ_TOKENS: readonly string[] = ["comment", "string", "attr-value"];
@@ -25,38 +25,6 @@ const FIRST = 0;
 
 /** @hime5 injection-bisect.code.fences */
 const FENCES: readonly string[] = ["```", "~~~"];
-
-/** @hime5 injection-bisect.code.never */
-const NEVER = /(?!)/u;
-
-/** @hime5 injection-bisect.code.shebang */
-const SHEBANG = /^#!\s*(?:\S*\/)?(?:env\s+(?:-\S+\s+)*)?(?<interpreter>[^\s/]+)/u;
-
-/** @hime5 injection-bisect.code.signatures */
-const SIGNATURES: ReadonlyMap<string, RegExp> = new Map([
-  ["typescript", /^(?:export )?(?:interface \w+(?:<[^>\n]*>)? \{|type \w+(?:<[^>\n]*>)? = )/mu],
-  [
-    "javascript",
-    /^(?:import .+ from ["']|export (?:default|const|function|class) |const \w+ = require\()/mu,
-  ],
-  [
-    "python",
-    /^(?:from [\w.]+ import |def \w+\(.*\)(?: -> .+)?:$|if __name__ == ["']__main__["']:)/mu,
-  ],
-  ["ruby", /^(?:require ["'][\w/]+["']|def \w+[?!]?(?:\(.*\))?)$/mu],
-  ["kotlin", /^(?:fun main\(|import kotlinx?\.)/mu],
-  ["go", /^package \w+$(?=[\s\S]*^func )/mu],
-  ["rust", /^(?:use (?:std|crate)::|fn main\(\)|pub fn \w+)/mu],
-  ["java", /^(?:package [\w.]+;|import java\.)/mu],
-  ["cpp", /^(?:#include <(?:iostream|vector|string|memory)>|using namespace std;)/mu],
-  ["c", /^#include\s*[<"]/mu],
-  ["csharp", /^(?:using System[\w.]*;|namespace [\w.]+)/mu],
-  [
-    "sql",
-    /^(?:SELECT .+ FROM |INSERT INTO |CREATE (?:TABLE|INDEX|VIEW) |UPDATE \w+ SET |DELETE FROM )/mu,
-  ],
-  ["swift", /^import (?:SwiftUI|Foundation|UIKit)$/mu],
-]);
 
 /** @hime5 injection-bisect.code.php-open */
 const PHP_OPEN = "<?php";
@@ -123,9 +91,6 @@ const codeUnitsOf =
   (text: string): readonly Unit[] =>
     proseUnitsIn(text)(spansOf(refractor.highlight(text, format).children));
 
-const interpreterOf = (text: string): string =>
-  groupOf("interpreter")(SHEBANG.exec(text)).pipe(Option.getOrElse(() => ""));
-
 const canonicalOf = (name: string): Option.Option<string> =>
   Arr.findFirst(
     Struct.keys(refractor.languages),
@@ -148,12 +113,12 @@ const detectorOf = (
   format: string,
   { interpreters = [] }: Language,
 ): ((text: string) => boolean) => {
-  const signature = SIGNATURES.get(format) ?? NEVER;
+  const signature = Option.fromNullishOr(SIGNATURES.get(format));
   const matchesFormat = (text: string): boolean => {
     if (format === "php") {
       return Str.startsWith(PHP_OPEN)(text);
     }
-    return signature.test(text);
+    return Option.exists(signature, (matches) => matches(text));
   };
   return (text) =>
     (matchesFormat(text) || interpreters.includes(interpreterOf(text))) && !hasFenceLine(text);
