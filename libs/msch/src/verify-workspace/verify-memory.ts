@@ -15,6 +15,9 @@ const KIBIBYTE = 1024;
 /** @hime5 msch.verify-memory.margin-share */
 const MARGIN_SHARE = 0.1;
 
+/** @hime5 msch.verify-memory.kind-separator */
+const KIND_SEPARATOR = ":";
+
 /** @hime5 msch.verify-memory.process-row */
 export interface ProcessRow {
   readonly pid: number;
@@ -89,20 +92,20 @@ export const treeBytes = (rows: readonly ProcessRow[], root: number): number => 
   );
 };
 
-export const expectedBytes = (peaks: Peaks, task: string, share: number): number =>
+export const expectedBytes = (peaks: Peaks, task: string, prior: number): number =>
   pipe(
     Rec.get(peaks, task),
-    Option.getOrElse(() => share),
+    Option.getOrElse(() => prior),
   );
 
 export const reservedBytes = (
   current: ReadonlyMap<string, number>,
   peaks: Peaks,
-  share: number,
+  priorOf: (task: string) => number,
 ): number =>
   pipe(
     [...current],
-    Arr.map(([task, bytes]) => Math.max(NONE, expectedBytes(peaks, task, share) - bytes)),
+    Arr.map(([task, bytes]) => Math.max(NONE, expectedBytes(peaks, task, priorOf(task)) - bytes)),
     Num.sumAll,
   );
 
@@ -131,7 +134,16 @@ export const limitBytes = (): number => {
 
 export const shareBytes = (): number => limitBytes() / availableParallelism();
 
-export const priorBytes = (share: number, observed: ReadonlyMap<string, number>): number =>
-  Arr.reduce(Arr.fromIterable(observed.values()), share, (heaviest, bytes) =>
-    Math.max(heaviest, bytes),
-  );
+export const kindOf = (task: string): string => Arr.headNonEmpty(Str.split(task, KIND_SEPARATOR));
+
+export const priorBytes = (
+  share: number,
+  observed: ReadonlyMap<string, number>,
+  task: string,
+): number =>
+  Arr.reduce([...observed], share, (heaviest, [other, bytes]) => {
+    if (kindOf(other) === kindOf(task)) {
+      return Math.max(heaviest, bytes);
+    }
+    return heaviest;
+  });

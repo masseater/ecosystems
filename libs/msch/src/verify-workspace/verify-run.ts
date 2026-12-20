@@ -227,8 +227,9 @@ const currentOf = (run: Run): ReadonlyMap<string, number> =>
   );
 
 const loadOf = ({ ctx, run, idleCores, id }: LoadQuery): Load => {
-  const share = priorBytes(shareBytes(), run.observed);
-  const reserved = reservedBytes(currentOf(run), ctx.peaks, share);
+  const share = shareBytes();
+  const priorOf = (task: string): number => priorBytes(share, run.observed, task);
+  const reserved = reservedBytes(currentOf(run), ctx.peaks, priorOf);
   return {
     running: running(run).length,
     idleCores,
@@ -237,7 +238,7 @@ const loadOf = ({ ctx, run, idleCores, id }: LoadQuery): Load => {
       reservedBytes: reserved,
       limitBytes: limitBytes(),
     }),
-    expectedBytes: expectedBytes(ctx.peaks, id, share),
+    expectedBytes: expectedBytes(ctx.peaks, id, priorOf(id)),
   };
 };
 

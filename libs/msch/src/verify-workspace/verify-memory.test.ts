@@ -67,6 +67,9 @@ const MAX_LIMIT = 67_108_864;
 /** @hime5 msch.test.verify-memory.margin-share */
 const MARGIN_SHARE = 0.1;
 
+/** @hime5 msch.test.verify-memory.kind-separator */
+const KIND_SEPARATOR = ":";
+
 /** @hime5 msch.test.verify-memory.tasks */
 const TASKS: readonly string[] = ["check:a", "check:b", "test:a", "test:b", "build"];
 
@@ -151,24 +154,53 @@ const subtreeBytes = (rows: readonly ProcessRow[], root: number): number => {
   );
 };
 
+const kindIn = (task: string): string => pipe(Str.split(task, KIND_SEPARATOR), Arr.headNonEmpty);
+
+const priorFor = (
+  share: number,
+  observed: Readonly<Record<string, number>>,
+  task: string,
+): number => {
+  let heaviest = share;
+  for (const [other, bytes] of Rec.toEntries(observed)) {
+    if (kindIn(other) === kindIn(task)) {
+      heaviest = Math.max(heaviest, bytes);
+    }
+  }
+  return heaviest;
+};
+
+const priorsFor = (
+  share: number,
+  observed: Readonly<Record<string, number>>,
+): Readonly<Record<string, number>> =>
+  pipe(
+    TASKS,
+    Arr.map((task): readonly [string, number] => [task, priorFor(share, observed, task)]),
+    Rec.fromEntries,
+  );
+
 const expectedFor = (
   peaks: Readonly<Record<string, number>>,
   task: string,
-  share: number,
+  prior: number,
 ): number =>
   pipe(
     Rec.get(peaks, task),
-    Option.getOrElse(() => share),
+    Option.getOrElse(() => prior),
   );
 
 const reservedIn = (
   current: Readonly<Record<string, number>>,
   peaks: Readonly<Record<string, number>>,
-  share: number,
+  priors: Readonly<Record<string, number>>,
 ): number =>
   pipe(
     Rec.toEntries(current),
-    Arr.map(([task, bytes]) => Math.max(ZERO, expectedFor(peaks, task, share) - bytes)),
+    Arr.map(([task, bytes]) => {
+      const prior = Option.getOrElse(Rec.get(priors, task), () => ZERO);
+      return Math.max(ZERO, expectedFor(peaks, task, prior) - bytes);
+    }),
     Num.sumAll,
   );
 
@@ -208,21 +240,28 @@ interface ObservedMemory {
   readonly reserved: number;
   readonly headroom: number;
   readonly merged: Readonly<Record<string, number>>;
-  readonly prior: number;
+  readonly prior: Readonly<Record<string, number>>;
 }
 
 const observedMemory = (input: MemoryCase): ObservedMemory => {
   const rows = rowsOf(psText(input.rows));
+  const observed = new Map(Rec.toEntries(input.observed));
   const used = usedBytes(rows);
-  const reserved = reservedBytes(new Map(Rec.toEntries(input.current)), input.peaks, input.share);
+  const reserved = reservedBytes(new Map(Rec.toEntries(input.current)), input.peaks, (task) =>
+    priorBytes(input.share, observed, task),
+  );
   return {
     rows,
     tree: treeBytes(rows, input.root),
     used,
     reserved,
     headroom: headroomBytes({ usedBytes: used, reservedBytes: reserved, limitBytes: input.limit }),
-    merged: mergedPeaks(input.peaks, new Map(Rec.toEntries(input.observed))),
-    prior: priorBytes(input.share, new Map(Rec.toEntries(input.observed))),
+    merged: mergedPeaks(input.peaks, observed),
+    prior: pipe(
+      TASKS,
+      Arr.map((task): readonly [string, number] => [task, priorBytes(input.share, observed, task)]),
+      Rec.fromEntries,
+    ),
   };
 };
 
@@ -239,7 +278,7 @@ oracleProperty({
   ],
   law: {
     statement:
-      "For any process table, rowsOf reads every row of the ps text in KiB and nothing else, treeBytes of a process is the memory of that process and all its descendants, and usedBytes is the memory of every process in the table. For any recorded peaks, reservedBytes is the sum, over the running tasks, of what each is still expected to grow by (never below zero, an equal share of the memory limit for each core for a task never seen), headroomBytes is the memory limit less usedBytes, that reservation and a tenth of the limit, so memory the kernel only caches is never counted as used, and mergedPeaks keeps the larger peak of every task. priorBytes of a run is the larger of the equal share and the heaviest peak seen in that run.",
+      "For any process table, rowsOf reads every row of the ps text in KiB and nothing else, treeBytes of a process is the memory of that process and all its descendants, and usedBytes is the memory of every process in the table. For any recorded peaks, reservedBytes is the sum, over the running tasks, of what each is still expected to grow by (never below zero, and for a task never seen what priorBytes gives), headroomBytes is the memory limit less usedBytes, that reservation and a tenth of the limit, so memory the kernel only caches is never counted as used, and mergedPeaks keeps the larger peak of every task. priorBytes of a task is the larger of the equal share of the memory limit for each core and the heaviest peak seen in that run among the tasks of its kind, the part of the task id before its first colon; the peak of a task of another kind does not count.",
     authority: AUTHORITY,
     limits:
       "Assumes ps prints one row per process as pid, parent pid and resident KiB, and that a child never has a lower row than its parent. Pages that processes share count once for each of them, so usedBytes can exceed what the kernel reports.",
@@ -255,7 +294,8 @@ oracleProperty({
       Arr.map((row) => row.bytes),
       Num.sumAll,
     );
-    const reserved = reservedIn(input.current, input.peaks, input.share);
+    const priors = priorsFor(input.share, input.observed);
+    const reserved = reservedIn(input.current, input.peaks, priors);
     return {
       rows: input.rows,
       tree: subtreeBytes(input.rows, input.root),
@@ -263,7 +303,7 @@ oracleProperty({
       reserved,
       headroom: input.limit - used - reserved - input.limit * MARGIN_SHARE,
       merged: mergedIn(input.peaks, input.observed),
-      prior: Math.max(input.share, ...Rec.values(input.observed)),
+      prior: priors,
     };
   },
   driver: (input, observe) => {
@@ -315,7 +355,7 @@ oracleProperty({
     ) ??
     differs(
       "prior",
-      "a task never seen is expected to need at least the heaviest task seen in this run",
+      "a task never seen is expected to need at least the heaviest task of its kind seen in this run",
       observedAt(observations, "prior"),
       expected.prior,
     ) ??
