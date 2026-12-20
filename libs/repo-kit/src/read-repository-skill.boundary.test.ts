@@ -8,6 +8,7 @@ import { FixtureFiles, fixtureLayer, gitRepositoryWith } from "./repository-fixt
 const sourcesOf = (names: readonly string[]): readonly string[] =>
   pipe(names, Arr.filter(Str.endsWith(".ts")));
 
+/** @hime5 repo-kit.test.read-repository-skill.repository-with-dependency */
 const repositoryWithDependency = Effect.gen(function* repositoryWithDependency() {
   const fixtures = yield* FixtureFiles;
   const files = yield* RepositoryFiles;
