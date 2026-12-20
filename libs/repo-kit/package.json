@@ -20,7 +20,8 @@
   },
   "files": [
     "LICENSE",
-    "dist"
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
@@ -73,7 +74,6 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
     "@effect/platform-node-shared": "^4.1.0",
     "@r_masseater/node-repo": "workspace:*",
     "effect": "^4.1.0",

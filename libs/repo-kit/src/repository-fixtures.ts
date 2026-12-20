@@ -1,4 +1,6 @@
-import { layer as nodeServicesLayer } from "@effect/platform-node/NodeServices";
+import { layer as nodeChildProcessSpawner } from "@effect/platform-node-shared/NodeChildProcessSpawner";
+import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
+import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { Context, Effect, FileSystem, Layer, Path, Record as Rec } from "effect";
 import type { Scope } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -62,10 +64,16 @@ const fixtureFiles = Layer.effect(
   }),
 );
 
+/** @hime5 repo-kit.repository-fixtures.node-services */
+const nodeServices = Layer.provideMerge(
+  nodeChildProcessSpawner,
+  Layer.mergeAll(nodeFileSystem, nodePath),
+);
+
 /** @hime5 repo-kit.repository-fixtures.layer */
 export const fixtureLayer = fixtureFiles.pipe(
   Layer.provideMerge(nodeRepositoryFiles),
-  Layer.provide(nodeServicesLayer),
+  Layer.provide(nodeServices),
 );
 
 export const directoryWith = Effect.fn(function* directoryWith(
