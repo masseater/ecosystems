@@ -38,11 +38,20 @@ const extract = (archive: Uint8Array): Effect.Effect<readonly ZipEntry[], Dictio
     catch: unzipFailed,
   });
 
-const download = Effect.fn(function* download(url: string) {
-  const response = yield* HttpClient.get(url).pipe(
+const downloadFailed =
+  (url: string) =>
+  (cause: unknown): DictionaryError =>
+    DictionaryError.make({ message: `could not download ${url}: ${String(cause)}` });
+
+const fetched = (url: string): Effect.Effect<ArrayBuffer, DictionaryError, HttpClient.HttpClient> =>
+  HttpClient.get(url).pipe(
     Effect.flatMap(HttpClientResponse.filterStatusOk),
+    Effect.flatMap((response) => response.arrayBuffer),
+    Effect.mapError(downloadFailed(url)),
   );
-  const archive = yield* response.arrayBuffer;
+
+const download = Effect.fn(function* download(url: string) {
+  const archive = yield* fetched(url);
   return yield* extract(new Uint8Array(archive));
 });
 

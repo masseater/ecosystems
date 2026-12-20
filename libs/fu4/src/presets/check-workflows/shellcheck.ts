@@ -2,11 +2,9 @@ import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { CODES, messageOf } from "#/presets/shell/index.ts";
 import type { Finding } from "#/presets/shell/index.ts";
+import { replaceExpressions } from "#/presets/workflow/index.ts";
 import type { ExecRun, Job, Defaults } from "#/presets/workflow/index.ts";
 import type { Text } from "#/presets/yaml/index.ts";
-
-/** @hime5 fu4.shellcheck.expression */
-const EXPRESSION = /\$\{\{[\s\S]*?\}\}/gu;
 
 /** @hime5 fu4.shellcheck.checked-shells */
 const CHECKED = new Set(["bash", "sh"]);
@@ -16,13 +14,7 @@ const encoder = new TextEncoder();
 
 const masked = (found: string): string => Str.repeat(encoder.encode(found).length)("_");
 
-export const sanitize = (script: string): string => {
-  let out = script;
-  for (const [found] of Str.matchAll(EXPRESSION)(script)) {
-    out = Str.replace(found, masked(found))(out);
-  }
-  return out;
-};
+export const sanitize: (script: string) => string = replaceExpressions(masked);
 
 export const isChecked = (shell: string): boolean =>
   CHECKED.has(shell) || Str.startsWith("bash ")(shell) || Str.startsWith("sh ")(shell);

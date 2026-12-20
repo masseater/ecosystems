@@ -33,7 +33,7 @@ const ROOT_SETTINGS: WorkspaceFields = {
 const CARRIED: WorkspaceFields = {
   registry: "https://registry.example/",
   allowBuilds: { esbuild: true },
-  patchedDependencies: { "effect@4.2.1": "patches/effect@4.2.1.patch" },
+  patchedDependencies: { "effect@4.2.1": "patches/effect-4.2.1.patch" },
   allowUnusedPatches: true,
 };
 
@@ -65,7 +65,7 @@ const carriesSettingsAndPatches = Effect.gen(function* carriesSettingsAndPatches
 
   expect(settings).toStrictEqual(Option.some(CARRIED));
   expect(install.patches).toStrictEqual([
-    { path: "hooks/patches/effect@4.2.1.patch", text: PATCH },
+    { path: "hooks/patches/effect-4.2.1.patch", text: PATCH },
   ]);
 });
 

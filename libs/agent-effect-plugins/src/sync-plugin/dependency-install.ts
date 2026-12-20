@@ -16,6 +16,8 @@ import {
 } from "#/define-plugin/index.ts";
 import type { DependencyInstall, PluginFile } from "#/define-plugin/index.ts";
 
+import { patchFileName } from "./patch-file-name.ts";
+
 /** @hime5 agent-effect-plugins.dependency-install.workspace-file */
 const WORKSPACE_FILE = "pnpm-workspace.yaml";
 
@@ -43,7 +45,7 @@ const buildFields = (manifest: WorkspaceManifest): WorkspaceFields =>
   );
 
 const installedPatch = (path: Path.Path, file: string): string =>
-  `${INSTALLED_PATCHES_DIRECTORY}/${path.basename(file)}`;
+  `${INSTALLED_PATCHES_DIRECTORY}/${patchFileName(path.basename(file))}`;
 
 const patchFields = (path: Path.Path, patches: Readonly<Record<string, string>>): WorkspaceFields =>
   pipe(
@@ -80,7 +82,7 @@ const patchFiles = Effect.fn(function* patchFiles(
     (file) =>
       fs.readFileString(path.resolve(root, file)).pipe(
         Effect.map((text): PluginFile => ({
-          path: `${INSTALL_PATCHES_DIRECTORY}/${path.basename(file)}`,
+          path: `${INSTALL_PATCHES_DIRECTORY}/${patchFileName(path.basename(file))}`,
           text,
         })),
       ),

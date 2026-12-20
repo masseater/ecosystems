@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/injection-bisect",
-  "version": "0.13.0",
+  "version": "0.14.1",
   "description": "Find whether and where a prompt injection hides in text with fast, cheap decision models.",
   "keywords": [
     "effect",
@@ -76,6 +76,7 @@
     "postal-mime": "catalog:",
     "refractor": "catalog:",
     "tesseract.js": "catalog:",
+    "unbash": "catalog:",
     "unpdf": "catalog:",
     "yaml": "catalog:"
   },
