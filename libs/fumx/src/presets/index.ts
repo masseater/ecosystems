@@ -27,4 +27,5 @@ export const recommended = (options: PopOptions = {}): LintConfig => ({
 });
 export { genreFileOf, writeGenreTables, writeStyleTables } from "./build-style-table/index.ts";
 export { DEFAULT_LIMITS, habitsOf, styleSongFromText } from "./find-habits/index.ts";
+export type { Place } from "./find-habits/index.ts";
 export { StyleTableSchema } from "./style-table.ts";

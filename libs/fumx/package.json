@@ -48,6 +48,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./analysis": "./src/analysis.ts",
+    "./convert-midi": "./src/convert-midi/index.ts",
+    "./convert-als": "./src/convert-als/index.ts",
     "./lint": "./src/lint.ts",
     "./presets": "./src/presets/index.ts",
     "./vite": "./src/vite.ts",
@@ -62,6 +64,8 @@
     "exports": {
       ".": "./dist/index.mjs",
       "./analysis": "./dist/analysis.mjs",
+      "./convert-midi": "./dist/convert-midi.mjs",
+      "./convert-als": "./dist/convert-als.mjs",
       "./lint": "./dist/lint.mjs",
       "./presets": "./dist/presets.mjs",
       "./vite": "./dist/vite.mjs",
