@@ -2,8 +2,6 @@
 export const resourceRules = {
   "msch-lint/worker-logpush": "error",
   "msch-lint/worker-cpu-limit": "error",
-  "msch-lint/stack-named-by-app": "error",
-  "msch-lint/stack-checks-app-prefix": "error",
   "msch-lint/attributed-model-call": "error",
   "msch-lint/gated-model-call": "error",
   "msch-lint/gated-model-request": "error",
@@ -22,6 +20,20 @@ export const removalPolicyOverride: {
   files: ["**/*.ts"],
   excludeFiles: ["**/*.test.ts"],
   rules: { "msch-lint/protected-storage": "error" },
+};
+
+/** @hime5 msch.lint-overrides.app-stack */
+export const appStackOverride: {
+  files: string[];
+  excludeFiles: string[];
+  rules: Readonly<Record<string, "error">>;
+} = {
+  files: ["**/*.ts"],
+  excludeFiles: ["**/*.test.ts"],
+  rules: {
+    "msch-lint/stack-named-by-app": "error",
+    "msch-lint/stack-checks-app-prefix": "error",
+  },
 };
 
 /** @hime5 msch.lint-overrides.commands */
