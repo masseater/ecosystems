@@ -1,5 +1,6 @@
-import { Access, D1, Rules, Zone } from "@alchemy.run/cloudflare";
+import { Access, D1, DNS, Rules, Zone } from "@alchemy.run/cloudflare";
 import { Stack } from "alchemy";
+import { Resource } from "alchemy/Resource";
 import { Stage } from "alchemy/Stage";
 import { inMemoryState } from "alchemy/State";
 import { Effect, Exit, Layer, Match, String as Str } from "effect";
@@ -17,15 +18,34 @@ const SEED = 1;
 /** @hime5 workers-otel.test.app-name.app-name */
 const APP_NAME = "example";
 
+/** @hime5 workers-otel.test.app-name.foreign-type */
+const FOREIGN_TYPE = "Example.GitHub.Label";
+
+type ForeignLabel = Resource<typeof FOREIGN_TYPE, { name: string }>;
+
+const Label = Resource<ForeignLabel>(FOREIGN_TYPE);
+
+/** @hime5 workers-otel.test.app-name.kind */
+type Kind =
+  | "database-unnamed"
+  | "database-named"
+  | "list"
+  | "zone"
+  | "organization"
+  | "record"
+  | "foreign";
+
 /** @hime5 workers-otel.test.app-name.case-arb */
 const caseArb = record({
-  stackName: constantFrom(APP_NAME, "web", "other"),
-  kind: constantFrom<"database-unnamed" | "database-named" | "list" | "zone" | "organization">(
+  stackName: constantFrom(APP_NAME, `${APP_NAME}-zone`, "web", "other"),
+  kind: constantFrom<Kind>(
     "database-unnamed",
     "database-named",
     "list",
     "zone",
     "organization",
+    "record",
+    "foreign",
   ),
   resourceName: constantFrom(
     `${APP_NAME}-db`,
@@ -38,10 +58,16 @@ const caseArb = record({
 });
 
 const expectedDeploys = (stackName: string, kind: string, resourceName: string): boolean => {
-  if (stackName !== APP_NAME) {
+  if (stackName !== APP_NAME && !Str.startsWith(`${APP_NAME}-`)(stackName)) {
     return false;
   }
-  if (kind === "database-unnamed" || kind === "zone" || kind === "organization") {
+  if (
+    kind === "database-unnamed" ||
+    kind === "zone" ||
+    kind === "organization" ||
+    kind === "record" ||
+    kind === "foreign"
+  ) {
     return true;
   }
   if (kind === "list") {
@@ -50,10 +76,18 @@ const expectedDeploys = (stackName: string, kind: string, resourceName: string):
   return Str.startsWith(`${APP_NAME}-`)(resourceName);
 };
 
+const expectDeploy =
+  (expected: boolean) =>
+  (exit: Exit.Exit<unknown, unknown>): Effect.Effect<void> =>
+    Effect.sync(() => {
+      expect(Exit.isSuccess(exit)).toBe(expected);
+    });
+
 test("appNamed enforces stack and resource prefixes across Alchemy Cloudflare resources", () =>
   assert(
     asyncProperty(caseArb, ({ stackName, kind, resourceName }) => {
       const { prefix, requireAppPrefix } = appNamed(APP_NAME);
+      const expected = expectedDeploys(stackName, kind, resourceName);
 
       expect(prefix).toBe(`${APP_NAME}-`);
 
@@ -74,6 +108,15 @@ test("appNamed enforces stack and resource prefixes across Alchemy Cloudflare re
                 authDomain: `${resourceName}.cloudflareaccess.com`,
               }),
             ),
+            Match.when("record", () =>
+              DNS.Record("Record", {
+                zoneId: "zone",
+                name: resourceName,
+                type: "TXT",
+                content: "x",
+              }),
+            ),
+            Match.when("foreign", () => Label("Label", { name: resourceName })),
             Match.exhaustive,
           );
           yield* requireAppPrefix;
@@ -82,11 +125,7 @@ test("appNamed enforces stack and resource prefixes across Alchemy Cloudflare re
         Effect.provideService(Stage, "test"),
         Effect.scoped,
         Effect.exit,
-        Effect.flatMap((exit) =>
-          Effect.sync(() => {
-            expect(Exit.isSuccess(exit)).toBe(expectedDeploys(stackName, kind, resourceName));
-          }),
-        ),
+        Effect.flatMap(expectDeploy(expected)),
         Effect.runPromise,
       );
     }),

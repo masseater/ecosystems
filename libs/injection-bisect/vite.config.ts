@@ -8,8 +8,8 @@ export default defineConfig({
     lint: {
       overrides: [
         {
-          files: ["src/document/code.ts"],
-          rules: { "import/no-namespace": ["error", { ignore: ["linguist-languages"] }] },
+          files: ["src/**/*.ts"],
+          rules: { "import/no-namespace": ["error", { ignore: ["linguist-languages", "unpdf"] }] },
         },
       ],
     },

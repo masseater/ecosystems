@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/msch",
-  "version": "0.189.3",
+  "version": "0.191.0",
   "description": "A check policy for repositories: runs the concept check hime5 and the repository conventions, and ships the oxlint preset of plugins and rules.",
   "keywords": [
     "lint",
@@ -114,7 +114,9 @@
     "htmlparser2": "catalog:",
     "mdast-util-from-markdown": "catalog:",
     "mdast-util-frontmatter": "catalog:",
+    "mdast-util-gfm": "catalog:",
     "micromark-extension-frontmatter": "catalog:",
+    "micromark-extension-gfm": "catalog:",
     "modern-web-guidance": "catalog:",
     "oxlint-plugin-eslint": "catalog:",
     "pathe": "catalog:",
