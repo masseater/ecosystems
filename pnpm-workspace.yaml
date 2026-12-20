@@ -66,6 +66,7 @@ catalog:
   langium: 4.5.0
   langium-cli: 4.5.0
   vscode-languageserver: 11.0.2
+  "@r_masseater/oxlint-plugin-decision": 0.25.0
   "@r_masseater/oxlint-typed-rules": 0.17.0
   "@r_masseater/vite-plus-adopt": 0.54.1
   oxlint-plugin-eslint: 1.97.0
@@ -102,26 +103,10 @@ catalog:
   domhandler: 6.0.1
   fflate: 0.8.4
   lindera: 7.4.2
-  synckit: 0.12.3
-  "@oxlint/plugins": 1.97.0
   oxlint: 1.97.0
   oxlint-tsgolint: 7.0.2009
   fast-xml-parser: 5.12.1
   ableton-als: 0.5.1
-  "@eslint-react/eslint-plugin": 5.30.9
-  "@remotion/eslint-plugin": 4.0.549
-  "@tanstack/eslint-plugin-query": 5.108.7
-  "@tanstack/eslint-plugin-router": 1.163.0
-  "@tanstack/eslint-plugin-start": 0.1.0
-  "@tsconfig/strictest": 2.0.9
-  "@typescript-eslint/parser": 8.75.0
-  "@typescript-eslint/types": 8.75.0
-  "@typescript-eslint/typescript-estree": 8.75.0
-  "@typescript-eslint/utils": 8.75.0
-  combinate: 1.1.11
-  dedent: 1.7.2
-  eslint: 10.17.0
-  eslint-plugin-drizzle: 0.2.3
   "@andrewbranch/untar.js": 1.0.4
   "@commitlint/lint": 21.3.0
   "@commitlint/load": 21.3.0
@@ -206,8 +191,6 @@ catalogs:
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
   workerd: 1.20261210.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261210.1
-  "@remotion/eslint-plugin>@typescript-eslint/utils": "-" # exit: npm:@remotion/eslint-plugin allows @typescript-eslint/utils@>=8
-  "@remotion/eslint-plugin>typescript": "-" # exit: npm:@remotion/eslint-plugin drops typescript || npm:@remotion/eslint-plugin allows typescript@>=7
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
   "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
@@ -277,16 +260,9 @@ permissions:
     skills: true
   modern-web-guidance:
     skills: true
-packageExtensions:
-  eslint-plugin-react-jsx@^5.30.9: # exit: npm:eslint-plugin-react-jsx@>5.30.9
-    dependencies:
-      entities: 9.0.0
 audit:
   ignorePrune: true
 patchedDependencies:
-  "@tanstack/eslint-plugin-start@0.1.0": patches/@tanstack__eslint-plugin-start@0.1.0.patch # exit: npm:@tanstack/eslint-plugin-start@>0.1.0
-  eslint-plugin-drizzle@0.2.3: patches/eslint-plugin-drizzle@0.2.3.patch # exit: npm:eslint-plugin-drizzle@>0.2.3
-  eslint-plugin-react-jsx@^5.30.9: patches/eslint-plugin-react-jsx.patch # exit: npm:eslint-plugin-react-jsx@>5.30.9
   "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
   oxlint@1.97.0: patches/oxlint@1.97.0.patch # exit: npm:oxlint@>1.97.0
   effect@4.2.1: patches/effect@4.2.1.patch # exit: npm:effect@>4.2.1
