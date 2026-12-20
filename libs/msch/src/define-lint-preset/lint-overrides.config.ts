@@ -48,8 +48,8 @@ export const commandsOverride: {
 };
 
 /** @hime5 msch.lint-overrides.alchemy-runtime-class-rules */
-export const alchemyRuntimeClassRules: Readonly<Record<string, "off">> = {
+export const alchemyRuntimeClassRules = {
   "import/no-default-export": "off",
   "effecttsgo/api-stability-leak": "off",
   "effecttsgo/strict-effect-provide": "off",
-};
+} as const;

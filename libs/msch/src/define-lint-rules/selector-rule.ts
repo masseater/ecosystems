@@ -28,15 +28,6 @@ export interface ImportedRestriction {
   readonly selectors: (bound: Bound) => readonly string[];
 }
 
-/** @hime5 msch.selector-rule.name-attribute */
-const NAME = "name";
-
-/** @hime5 msch.selector-rule.object-attribute */
-const OBJECT = "object";
-
-/** @hime5 msch.selector-rule.property-attribute */
-const PROPERTY = "property";
-
 export const bindingsOf = (bound: Bound, name: string): readonly Binding[] =>
   pipe(
     Rec.get(bound, name),
@@ -45,9 +36,9 @@ export const bindingsOf = (bound: Bound, name: string): readonly Binding[] =>
 
 export const matchingAt = (binding: Binding, path: string): string => {
   if (binding.kind === "named") {
-    return `[${path}.${NAME}="${binding.local}"]`;
+    return `[${path}.name="${binding.local}"]`;
   }
-  return `[${path}.${OBJECT}.${NAME}="${binding.object}"][${path}.${PROPERTY}.${NAME}="${binding.property}"]`;
+  return `[${path}.object.name="${binding.object}"][${path}.property.name="${binding.property}"]`;
 };
 
 const importedNameOf = (specifier: ESTree.ImportSpecifier): string => {

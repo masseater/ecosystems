@@ -1,18 +1,14 @@
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
-import { extname } from "pathe";
 
 import { childrenOf } from "./config-literal.ts";
-import { isSkipped, parseScript } from "./deploy-entries.ts";
+import { parseScript, scriptFilesIn } from "./deploy-entries.ts";
 
 /** @hime5 msch.alchemy-runtime-classes.module */
 const CLOUDFLARE_MODULE = "@alchemy.run/cloudflare";
 
 /** @hime5 msch.alchemy-runtime-classes.read-concurrency */
 const READ_CONCURRENCY = 16;
-
-/** @hime5 msch.alchemy-runtime-classes.script */
-const SCRIPT_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
 /** @hime5 msch.alchemy-runtime-classes.name-node */
 const NameNode = Schema.Struct({ type: Schema.Literal("Identifier"), name: Schema.String });
@@ -50,7 +46,6 @@ interface Bindings {
   readonly namespaces: readonly string[];
 }
 
-/** @hime5 msch.alchemy-runtime-classes.imports */
 type StaticImports = Awaited<ReturnType<typeof parseScript>>["module"]["staticImports"];
 
 const bindingsOf = (imports: Readonly<StaticImports>): Bindings => {
@@ -106,12 +101,7 @@ const declaresIn = Effect.fn(function* declaresIn(root: string, file: string) {
 });
 
 export const alchemyRuntimeClasses = Effect.fn(function* alchemyRuntimeClasses(root: string) {
-  const files = yield* RepositoryFiles;
-  const listed = yield* files.listedFiles(root);
-  const candidates = pipe(
-    listed,
-    Arr.filter((file) => SCRIPT_EXTENSIONS.has(extname(file)) && !isSkipped(file)),
-  );
+  const candidates = yield* scriptFilesIn(root);
   const declaring = yield* Effect.forEach(
     candidates,
     (file) => declaresIn(root, file).pipe(Effect.map((found) => ({ file, found }))),

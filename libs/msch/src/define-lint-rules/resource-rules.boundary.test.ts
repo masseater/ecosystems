@@ -81,7 +81,7 @@ const NAMESPACE_ALCHEMY = 'import * as Alchemy from "alchemy";\n';
 const ALIASED_ALCHEMY = 'import { Stack as defineStack } from "alchemy";\n';
 
 /** @hime5 msch.test.resource-rules.ui-import */
-const UI_STACK = 'import { Stack } from "@masseater.dev/plover/ui";\n';
+const UI_STACK = 'import { Stack } from "@example-org/ui";\n';
 
 testNamedRule({
   rules: RESOURCE_RULES,
