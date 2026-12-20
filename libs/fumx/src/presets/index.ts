@@ -15,7 +15,12 @@ export type { Progression } from "#/presets/check-progressions/index.ts";
 export { bach, bachPlugin, stylePluginOf } from "#/presets/check-style/index.ts";
 export { styleRules, styleRulesPluginOf } from "#/presets/check-habits/index.ts";
 export type { StyleRulesPreset } from "#/presets/check-habits/index.ts";
-export { HABIT_KINDS, StyleRulesSchema, subjectKeyOf } from "#/presets/style-rules.ts";
+export {
+  HABIT_KINDS,
+  StyleRulesSchema,
+  SubjectSchema,
+  subjectKeyOf,
+} from "#/presets/style-rules.ts";
 export type { HabitKind, HabitRule, StyleRules, Subject } from "#/presets/style-rules.ts";
 export { mixKeyOf } from "#/presets/mix-habit.ts";
 export type { MixHabit } from "#/presets/mix-habit.ts";
@@ -26,6 +31,22 @@ export const recommended = (options: PopOptions = {}): LintConfig => ({
   extends: [pop(options), harmony()],
 });
 export { genreFileOf, writeGenreTables, writeStyleTables } from "./build-style-table/index.ts";
-export { DEFAULT_LIMITS, habitsOf, styleSongFromText } from "./find-habits/index.ts";
-export type { Place } from "./find-habits/index.ts";
+export {
+  BACH_TABLE,
+  DEFAULT_LIMITS,
+  UnreadableSong,
+  habitsOf,
+  mixHabitsOf,
+  styleSongFromText,
+} from "./find-habits/index.ts";
+export type {
+  Habit,
+  HabitInput,
+  HabitLimits,
+  MixHabitFound,
+  MixHabitInput,
+  Place,
+  SongText,
+  StyleSong,
+} from "./find-habits/index.ts";
 export { StyleTableSchema } from "./style-table.ts";

@@ -6,8 +6,8 @@ import { Argument, Command, Flag } from "effect/cli";
 
 import { alsToFumx } from "#/convert-als/index.ts";
 
-import BACH_TABLE from "./presets/check-style/data/bach-chorales.json" with { type: "json" };
 import {
+  BACH_TABLE,
   genreFileOf,
   DEFAULT_LIMITS,
   habitsOf,
