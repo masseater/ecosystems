@@ -5,11 +5,7 @@ import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from
 import { HttpClient } from "effect/http";
 import semver from "semver";
 
-import {
-  NODE_MODULES,
-  firstInstalled,
-  sameScope,
-} from "#/check-published-manifest/installed-manifests.ts";
+import { NODE_MODULES, firstInstalled, sameScope } from "#/check-published-manifest/index.ts";
 import { PUBLIC_REGISTRY } from "#/registries.ts";
 
 import { nextVersion } from "./bump.ts";
