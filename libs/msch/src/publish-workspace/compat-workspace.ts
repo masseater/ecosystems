@@ -114,6 +114,7 @@ const builtTarball = Effect.fn(function* builtTarball(directory: string, already
   return yield* pack(directory);
 });
 
+/** @hime5 msch.compat-workspace.member */
 interface Member extends Workspace {
   readonly required: boolean;
 }

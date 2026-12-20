@@ -19,6 +19,7 @@ export interface PackageUnit {
   readonly unrelated: readonly string[];
 }
 
+/** @hime5 msch.unit-tasks.compat-unit */
 export interface CompatUnit extends PackageUnit {
   readonly builds: readonly string[];
 }
