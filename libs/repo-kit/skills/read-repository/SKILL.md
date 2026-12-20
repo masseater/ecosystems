@@ -55,7 +55,8 @@ layer(fixtureLayer)("tracked files", (it) => {
     Effect.gen(function* listsReadme() {
       const files = yield* RepositoryFiles;
       const root = yield* gitRepositoryWith({ "README.md": "# demo\n" });
-      expect(yield* files.trackedFiles(root, ["README.md"])).toStrictEqual(["README.md"]);
+      const tracked = yield* files.trackedFiles(root, ["README.md"]);
+      expect(tracked).toStrictEqual(["README.md"]);
     }),
   );
 });

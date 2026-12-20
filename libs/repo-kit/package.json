@@ -6,6 +6,7 @@
     "effect",
     "git",
     "repository",
+    "tanstack-intent",
     "typescript"
   ],
   "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/repo-kit#readme",
@@ -61,7 +62,6 @@
     "provenance": true
   },
   "devDependencies": {
-    "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/node-repo": "workspace:*",

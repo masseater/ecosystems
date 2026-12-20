@@ -245,6 +245,8 @@ permissions:
     skills: true
   "@r_masseater/react-ui":
     skills: true
+  "@r_masseater/repo-kit":
+    skills: true
   "@r_masseater/tako":
     skills: true
   "@r_masseater/textlint-rule-preset-ja":
