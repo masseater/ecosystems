@@ -119,6 +119,8 @@ vp exec fumx convert set.als --out songs/set.fumx
 
 The command writes the song, reads it back, compares every note, control and tempo event with the original, prints a JSON summary (`output`, `comparison`, `adjustments.offGrid`) and exits non-zero when anything differs. From a Live Set it reads the arrangement's MIDI clips, tempo automation, time signatures and locators; session clips, audio clips, devices and mixer settings are not converted. Converted pitched tracks have no `role` (only the drum track gets `role drums`), so add roles before linting.
 
+Code converts in memory with `midiToFumx` from `@r_masseater/fumx/convert-midi` and `alsToFumx` from `@r_masseater/fumx/convert-als`. Each takes `{ bytes, title }` and returns an Effect of the song with `text` (the `.fumx` source) and `offGrid`; an unreadable file fails the Effect.
+
 ## Common Mistakes
 
 ### HIGH: a line that does not fill its bar
