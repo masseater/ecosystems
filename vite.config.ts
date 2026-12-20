@@ -77,11 +77,6 @@ export default defineConfig({
       commit: "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
       skills: ["elysiajs"],
     },
-    "philtzjp/skills": {
-      commit: "4a73f2709ee080c92db962f4e0c7e65b26541132",
-      root: ".agents/skills",
-      skills: ["conventions", "github", "japanese"],
-    },
     "shadcn-ui/ui": {
       commit: "e6e247e855b0a72d056db5645541a39399ddf6da",
       root: "skills",
