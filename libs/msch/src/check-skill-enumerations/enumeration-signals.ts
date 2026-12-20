@@ -11,7 +11,7 @@ import {
 
 import { readGfm } from "#/gfm-markdown.ts";
 import { scriptOf, stringsOfScript } from "#/literal-strings.ts";
-import type { Script } from "#/literal-strings.ts";
+import type { ScriptTree } from "#/literal-strings.ts";
 import { positionOf } from "#/text-position.ts";
 import { SKILLS_END, SKILLS_START, childrenOf, namesSkill, stringsIn } from "#/workspace/index.ts";
 
@@ -419,7 +419,7 @@ const namesInArrays = (
     }),
   );
 
-const flagsInStrings = (script: Script, source: string): readonly Signal[] =>
+const flagsInStrings = (script: ScriptTree, source: string): readonly Signal[] =>
   pipe(
     stringsOfScript(script),
     Arr.filter(({ text }) => Str.includes(FLAG_PREFIX)(text)),

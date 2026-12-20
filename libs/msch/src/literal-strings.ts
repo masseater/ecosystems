@@ -4,6 +4,7 @@ import { extname } from "pathe";
 import { parse } from "rolldown/utils";
 import { isMap, isPair, isScalar, isSeq, parseDocument } from "yaml";
 
+import { SCRIPT_LANGUAGE } from "#/ban-comments/script-comments.ts";
 import { stringsIn } from "#/workspace/index.ts";
 
 const taggedError = Schema.TaggedError;
@@ -20,7 +21,7 @@ export interface LocatedText {
 }
 
 /** @hime5 msch.literal-strings.script */
-export interface Script {
+export interface ScriptTree {
   readonly program: unknown;
   readonly offset: number;
 }
@@ -62,28 +63,33 @@ const START = 0;
 /** @hime5 msch.literal-strings.line-break */
 const LINE_BREAK = "\n";
 
-const languageOf = (name: string): "ts" | "tsx" => {
+const languageOf = (
+  name: string,
+): typeof SCRIPT_LANGUAGE.typescript | typeof SCRIPT_LANGUAGE.tsx => {
   if (Str.endsWith(JSX_MARKER)(extname(name))) {
-    return "tsx";
+    return SCRIPT_LANGUAGE.tsx;
   }
-  return "ts";
+  return SCRIPT_LANGUAGE.typescript;
 };
 
 const parsed = (
   name: string,
   source: string,
   offset: number,
-): Effect.Effect<Option.Option<Script>> =>
+): Effect.Effect<Option.Option<ScriptTree>> =>
   Effect.tryPromise({
     try: () => parse(name, source, { lang: languageOf(name) }),
     catch: () => ScriptUnreadable.make({ file: name }),
   }).pipe(
-    Effect.map(({ program }) => Option.some<Script>({ program, offset })),
-    Effect.orElseSucceed(() => Option.none<Script>()),
+    Effect.map(({ program }) => Option.some<ScriptTree>({ program, offset })),
+    Effect.orElseSucceed(() => Option.none<ScriptTree>()),
   );
 
 /** @internal */
-export const scriptOf = (name: string, source: string): Effect.Effect<Option.Option<Script>> => {
+export const scriptOf = (
+  name: string,
+  source: string,
+): Effect.Effect<Option.Option<ScriptTree>> => {
   const extension = extname(name);
   if (SCRIPT_EXTENSIONS.has(extension)) {
     return parsed(name, source, START);
@@ -95,7 +101,7 @@ export const scriptOf = (name: string, source: string): Effect.Effect<Option.Opt
 };
 
 /** @internal */
-export const stringsOfScript = ({ program, offset }: Script): readonly LocatedText[] =>
+export const stringsOfScript = ({ program, offset }: ScriptTree): readonly LocatedText[] =>
   pipe(
     stringsIn(program),
     Arr.map(({ text, start }): LocatedText => ({ index: start - offset, text })),
