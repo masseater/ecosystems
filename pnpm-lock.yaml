@@ -1454,9 +1454,6 @@ importers:
       '@r_masseater/oxlint-plugin-decision-preset':
         specifier: 'catalog:'
         version: 0.1.0(fea2220edc6bc54af0b8482e50810cca)
-      '@r_masseater/oxlint-typed-rules':
-        specifier: 'catalog:'
-        version: 0.18.0(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(tsrs@7.1.0-rc.3)
       '@r_masseater/oxlint-typed-rules-drizzle':
         specifier: 'catalog:'
         version: 0.1.1(@r_masseater/oxlint-typed-rules@0.18.0(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(tsrs@7.1.0-rc.3))(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(tsrs@7.1.0-rc.3)
@@ -1590,6 +1587,9 @@ importers:
       '@r_masseater/h56m':
         specifier: workspace:*
         version: link:../h56m
+      '@r_masseater/oxlint-typed-rules':
+        specifier: 'catalog:'
+        version: 0.18.0(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(tsrs@7.1.0-rc.3)
       '@r_masseater/repo-kit':
         specifier: workspace:*
         version: link:../repo-kit
