@@ -1,3 +1,4 @@
+import type { Finding } from "@r_masseater/vpa";
 import { Array, Number, Option, String, pipe } from "effect";
 import type { FlowResult } from "lighthouse";
 
@@ -127,14 +128,20 @@ const medianVitalsOf = (flows: readonly FlowResult[]): readonly StepVitals[] => 
 const isPoor = (measurement: Measurement): boolean =>
   measurement.metric.core && measurement.score < PASSING_SCORE;
 
-const failuresOf = (steps: readonly StepVitals[]): readonly string[] =>
+const findingOf = (step: StepVitals, measurement: Measurement): Finding => ({
+  rule: `web-vitals-flow/${String.toLowerCase(measurement.metric.label)}`,
+  file: step.name,
+  message: `${measurement.metric.label} ${measurement.metric.format(measurement.value)} scored ${measurement.score.toFixed(SCORE_DIGITS)}, below the passing score ${PASSING_SCORE.toFixed(SCORE_DIGITS)}`,
+});
+
+const findingsOf = (steps: readonly StepVitals[]): readonly Finding[] =>
   pipe(
     steps,
     Array.flatMap((step) =>
       pipe(
         step.measurements,
         Array.filter(isPoor),
-        Array.map((measurement) => `${step.name}: ${measurement.metric.label}`),
+        Array.map((measurement) => findingOf(step, measurement)),
       ),
     ),
   );
@@ -169,7 +176,7 @@ const unclickableOf = (transitions: readonly string[]): readonly string[] =>
 
 export const summarize = (
   flows: readonly { readonly result: FlowResult; readonly unclickable: readonly string[] }[],
-): { readonly table: string; readonly failures: readonly string[] } => {
+): { readonly table: string; readonly findings: readonly Finding[] } => {
   const steps = medianVitalsOf(
     pipe(
       flows,
@@ -182,6 +189,6 @@ export const summarize = (
   );
   return {
     table: pipe([tableOf(steps), ...unclickableOf(unclickable)], Array.join("\n")),
-    failures: failuresOf(steps),
+    findings: findingsOf(steps),
   };
 };

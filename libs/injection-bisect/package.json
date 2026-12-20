@@ -83,7 +83,10 @@
   "devDependencies": {
     "@effect/ai-openrouter": "catalog:",
     "@effect/platform-node-shared": "catalog:",
+    "@npmcli/package-json": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
+    "@r_masseater/vpa": "catalog:",
     "@r_masseater/workers-otel": "workspace:*",
     "@tesseract.js-data/eng": "catalog:",
     "@types/hast": "catalog:",
@@ -92,14 +95,22 @@
     "effect": "catalog:stack",
     "fast-check": "catalog:",
     "publint": "catalog:",
+    "string-width": "catalog:",
+    "vite": "catalog:",
     "vite-plus": "catalog:stack",
     "xlsx": "catalog:"
   },
   "peerDependencies": {
     "@effect/ai-openrouter": "^4.2.0",
     "@effect/platform-node-shared": "^4.2.0",
+    "@npmcli/package-json": "^8.0.1",
     "@r_masseater/node-repo": "workspace:*",
-    "effect": "^4.2.0"
+    "@r_masseater/quinvaro": "workspace:*",
+    "@r_masseater/vpa": "catalog:",
+    "effect": "^4.2.0",
+    "string-width": "^9.0.0",
+    "vite": "*",
+    "vite-plus": ">=1.10.0"
   },
   "engines": {
     "node": ">=26.13.1"

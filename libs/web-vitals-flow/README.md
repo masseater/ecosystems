@@ -4,9 +4,9 @@ Measures Web Vitals of page loads and same-origin link transitions with
 [Lighthouse user
 flows](https://github.com/GoogleChrome/lighthouse/blob/main/docs/user-flows.md).
 
-It reports LCP, INP and CLS. It also reports FCP, TTFB and TBT. It fails when
-LCP, INP or CLS of
-any step misses the passing score of Lighthouse.
+It reports LCP, INP and CLS. It also reports FCP, TTFB and TBT. For each step
+whose LCP, INP or CLS misses the passing score of Lighthouse, it prints a finding
+in the output of `@r_masseater/vpa` and exits with 1.
 
 It requires Node.js 26 or later and Chrome.
 

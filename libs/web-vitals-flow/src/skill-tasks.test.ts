@@ -171,7 +171,9 @@ const problemsOfShifting = (origin: string, outcome: Outcome): readonly string[]
     Option.liftPredicate("a shifting site must fail", () => outcome.exitCode === PASSED),
     Option.liftPredicate(
       "the failure must name the shifting load and CLS",
-      () => !Str.includes(`poor web vitals: load ${origin}/shifting/: CLS`)(outcome.errors),
+      () =>
+        !Str.includes("web-vitals-flow/cls")(outcome.output) ||
+        !Str.includes(`╭─[load ${origin}/shifting/]`)(outcome.output),
     ),
     Option.liftPredicate(
       "the reports of a failing run must still be written",

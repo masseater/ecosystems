@@ -169,7 +169,7 @@ const detection = await Effect.runPromise(
 
 ### Check a file from the command line
 
-The `injection-bisect` command runs the same steps and prints JSON with `status`, `regions` (each with its `text`) and `cleaned`. A clean input with unread parts prints `"status": "unreadable"`.
+The `injection-bisect` command runs the same steps. It prints one finding for each injected sentence (`injection-bisect/injected`, with the sentence in the message) and for each unread part (`injection-bisect/unreadable`), then a summary line, and exits with 1 when it printed any finding. A clean input prints only the summary and exits with 0. It does not print the cleaned text; call `removeRegions` for that.
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...

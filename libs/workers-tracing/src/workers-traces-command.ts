@@ -1,4 +1,7 @@
-import { runMainWith } from "@r_masseater/node-repo/node-main";
+import { runMainWith, setExitCode } from "@r_masseater/node-repo/node-main";
+import { summaryOf } from "@r_masseater/vpa";
+import type { Finding } from "@r_masseater/vpa";
+import { renderFindings } from "@r_masseater/vpa/run";
 import {
   Array as Arr,
   Clock,
@@ -8,10 +11,12 @@ import {
   Effect,
   Layer,
   Option,
+  Path,
   Predicate,
   Redacted,
   Schedule,
   Schema,
+  String as Str,
   pipe,
 } from "effect";
 import { Command, Flag } from "effect/cli";
@@ -370,6 +375,16 @@ const retryInterval = Schedule.spaced(Duration.seconds(RETRY_SECONDS));
 const retryFor = (seconds: number): Schedule.Schedule<number> =>
   retryInterval.pipe(Schedule.upTo({ duration: Duration.seconds(seconds) }));
 
+const findingsOf = (target: string, missing: readonly string[]): readonly Finding[] =>
+  pipe(
+    missing,
+    Arr.map((name) => ({
+      rule: "workers-traces/missing-span",
+      file: target,
+      message: `Missing span: ${name}`,
+    })),
+  );
+
 /** @hime5 workers-tracing.workers-traces-command.account-config */
 const accountConfig = Config.String("CLOUDFLARE_ACCOUNT_ID");
 
@@ -417,10 +432,26 @@ const command = Command.make(
           }),
         onSome: send,
       });
-      const spans = yield* check(options, sent, expect).pipe(
-        Effect.retry({ schedule: retryFor(wait), while: Predicate.isTagged("MissingSpans") }),
+      const path = yield* Path.Path;
+      const target = Option.getOrElse(request, () =>
+        Option.getOrElse(options.service, () => options.account),
       );
-      yield* Console.log(render(spans));
+      const found = yield* check(options, sent, expect).pipe(
+        Effect.retry({ schedule: retryFor(wait), while: Predicate.isTagged("MissingSpans") }),
+        Effect.map((spans) => ({ spans: render(spans), findings: [] as readonly Finding[] })),
+        Effect.catchTag("MissingSpans", ({ missing }) =>
+          Effect.succeed({ spans: "", findings: findingsOf(target, missing) }),
+        ),
+      );
+      const rendered = yield* renderFindings(path.resolve("."), found.findings);
+      yield* Console.log(
+        pipe(
+          [found.spans, rendered, summaryOf("workers-traces", { findings: found.findings })],
+          Arr.filter(Str.isNonEmpty),
+          Arr.join("\n\n"),
+        ),
+      );
+      yield* setExitCode(Arr.isReadonlyArrayNonEmpty(found.findings));
     }),
 );
 

@@ -73,6 +73,7 @@ catalog:
   "@r_masseater/oxlint-typed-rules-react": 0.1.1
   "@r_masseater/oxlint-typed-rules-tanstack": 0.1.2
   "@r_masseater/vite-plus-adopt": 0.54.1
+  "@r_masseater/vpa": 0.1.0
   oxlint-plugin-eslint: 1.97.0
   "@cloudflare/workers-types": 5.20261210.1
   "@effect/platform-node": 4.2.1
@@ -108,6 +109,7 @@ catalog:
   fflate: 0.8.4
   lindera: 7.4.2
   oxlint: 1.97.0
+  string-width: 9.0.0
   oxlint-tsgolint: 7.0.2009
   fast-xml-parser: 5.12.1
   ableton-als: 0.5.1
@@ -250,6 +252,8 @@ permissions:
   "@r_masseater/veltrion":
     skills: true
   "@r_masseater/vite-plus-adopt":
+    skills: true
+  "@r_masseater/vpa":
     skills: true
   "@r_masseater/web-vitals-flow":
     skills: true

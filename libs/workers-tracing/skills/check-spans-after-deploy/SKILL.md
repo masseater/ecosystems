@@ -68,7 +68,17 @@ vp exec workers-traces \
 - Each `--expect` adds a span name. The command fails when any of them is missing from those traces.
 - `--wait 60` repeats the query every 10 seconds until every expected span is there, giving up after about 70 seconds (60, plus one last query). The request is sent only once.
 
-The step passes with exit code 0 and prints the trace. When a span never appears, it exits with a non-zero code and stderr names what is missing, for example `Missing spans: GET /, home.load`.
+The step passes with exit code 0 and prints the trace. When a span never appears, it exits with 1 and prints one finding for each missing span to stdout, for example:
+
+```text
+  × workers-traces/missing-span: Missing span: home.load
+    ╭─[https://portfolio.example.com/]
+    ╰────
+
+workers-traces: 検査して、指摘が 1 件
+```
+
+The file of a finding is the `--request` URL, or `--service`, or the account ID when neither is given.
 
 ### Narrow the query on a busy account
 
@@ -104,7 +114,7 @@ Add that permission to the token the step uses; changing the flags does not help
 
 ## Completion
 
-The check is in place when, after a deploy, the step exits with 0 and its output shows a trace whose spans include every `--expect` name, and when the same step fails with `Missing spans:` if one of the names is changed to a span the Worker does not record. If the step reports missing spans although the spans appear in the listing run, read the reference below before changing the flags.
+The check is in place when, after a deploy, the step exits with 0 and its output shows a trace whose spans include every `--expect` name, and when the same step fails with a `workers-traces/missing-span` finding if one of the names is changed to a span the Worker does not record. If the step reports missing spans although the spans appear in the listing run, read the reference below before changing the flags.
 
 ## References
 

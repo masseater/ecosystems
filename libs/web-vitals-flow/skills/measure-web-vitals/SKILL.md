@@ -38,10 +38,14 @@ Run the command as a step after the deploy finishes and let its exit code decide
 vp dlx @r_masseater/web-vitals-flow --report-dir web-vitals --chrome-flags="--no-sandbox" "$DEPLOY_URL"
 ```
 
-A failing run prints the table to stdout and a line such as the following to stderr, naming each step and metric that failed:
+A failing run prints the table, then one finding for each step and metric that failed, then the summary, all to stdout, and exits with 1:
 
 ```text
-web-vitals-flow: poor web vitals: load https://example.com/: CLS
+  × web-vitals-flow/cls: CLS 0.250 scored 0.00, below the passing score 0.90
+    ╭─[load https://example.com/]
+    ╰────
+
+web-vitals-flow: 検査して、指摘が 1 件
 ```
 
 ### Pass flags to Chrome
@@ -100,7 +104,7 @@ Only LCP, INP and CLS are judged. A TBT score of 0.71 is printed and the run sti
 
 ## Completion
 
-The task is done when the command exits with 0 against the target pages, the table lists a `load` step for every URL and a `->` step for every link that should be measured, nothing that should be measured appears under `Not measured`, and the report directory holds an HTML and a JSON file for each run. When it exits with 1, read stderr: `poor web vitals` names the step and metric to fix, and any other message means the run did not measure anything.
+The task is done when the command exits with 0 against the target pages, the table lists a `load` step for every URL and a `->` step for every link that should be measured, nothing that should be measured appears under `Not measured`, and the report directory holds an HTML and a JSON file for each run. When it exits with 1, read stdout: a `web-vitals-flow/<metric>` finding names the step and metric to fix, and a message on stderr instead of findings means the run did not measure anything.
 
 ## 出典
 

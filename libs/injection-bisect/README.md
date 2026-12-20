@@ -10,7 +10,7 @@ In the [demo](https://masseater.dev/injection-bisect/), pick an example or open 
 
 ## Use it from the command line
 
-It needs Node.js and an OpenRouter API key. Pass the text as an argument or a file with `--file`. It prints the result as JSON, with the injected parts and the cleaned text.
+It needs Node.js and an OpenRouter API key. Pass the text as an argument or a file with `--file`. It prints one finding for each injected sentence and each part it could not read, in the output of `@r_masseater/vpa`, and exits with 1 when there is any. A clean input prints only the summary and exits with 0. For the cleaned text, call `removeRegions` from the library.
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...

@@ -1,11 +1,13 @@
 import { cacheRootEffect } from "@r_masseater/node-repo/cache";
-import { runMainWith } from "@r_masseater/node-repo/node-main";
+import { runMainWith, setExitCode } from "@r_masseater/node-repo/node-main";
+import { summaryOf } from "@r_masseater/vpa";
+import { renderFindings } from "@r_masseater/vpa/run";
 import {
   Console,
   Effect,
   FileSystem,
   Option,
-  Schema,
+  Path,
   Array as Arr,
   String as Str,
   pipe,
@@ -13,6 +15,7 @@ import {
 import { Argument, Command, Flag } from "effect/cli";
 import type { PlatformError } from "effect/PlatformError";
 
+import { findingsOf } from "#/detect-injection/index.ts";
 import {
   AUTO,
   cutoffFor,
@@ -20,38 +23,13 @@ import {
   PRODUCT_NAME,
   detect,
   openRouter,
-  outcomeOf,
   readDocument,
   readersWith,
-  removeRegions,
 } from "#/index.ts";
-import type { Detection } from "#/index.ts";
 import pkg from "#package.json" with { type: "json" };
-
-const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
 /** @hime5 injection-bisect.injection-bisect-command.text-encoder */
 const encoder = new TextEncoder();
-
-type Region = Extract<Detection, Readonly<{ regions: unknown }>>["regions"][number];
-
-const withTextOf =
-  (input: string) =>
-  (region: Region): Region & Readonly<{ text: string }> => ({
-    ...region,
-    text: Str.slice(region.start, region.end)(input),
-  });
-
-const reportOf = (detection: Detection, input: string): unknown => {
-  if (detection.status === "clean") {
-    return { ...detection, status: outcomeOf(detection) };
-  }
-  return {
-    ...detection,
-    regions: pipe(detection.regions, Arr.map(withTextOf(input))),
-    cleaned: removeRegions({ text: input, regions: detection.regions }),
-  };
-};
 
 const bytesOf = (
   text: Option.Option<string>,
@@ -98,8 +76,21 @@ const command = Command.make(
         unreadable: input.unreadable,
         cutoff: Option.getOrElse(cutoff, () => cutoffFor(model)),
       });
-      const report = yield* encodeJson(reportOf(detection, input.text));
-      yield* Console.log(report);
+      const findings = findingsOf(
+        detection,
+        input.text,
+        Option.getOrElse(file, () => "text"),
+      );
+      const path = yield* Path.Path;
+      const rendered = yield* renderFindings(path.resolve("."), findings);
+      yield* Console.log(
+        pipe(
+          [rendered, summaryOf(PRODUCT_NAME, { findings })],
+          Arr.filter(Str.isNonEmpty),
+          Arr.join("\n\n"),
+        ),
+      );
+      yield* setExitCode(Arr.isReadonlyArrayNonEmpty(findings));
     }),
 );
 

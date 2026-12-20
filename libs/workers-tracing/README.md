@@ -1,6 +1,6 @@
 # @r_masseater/workers-tracing
 
-The `workers-traces` command reads the spans that Cloudflare Workers recorded back through the Workers Observability API (`otel` dataset, `view: "events"`). It fails when a span you expect is missing, so CI can check after a deploy that tracing still works.
+The `workers-traces` command reads the spans that Cloudflare Workers recorded back through the Workers Observability API (`otel` dataset, `view: "events"`). It prints one finding for each span you expect that is missing, in the output of `@r_masseater/vpa`, and exits with 1, so CI can check after a deploy that tracing still works.
 
 It requires Node.js 26 or later and a Cloudflare API token that can read Workers Observability.
 

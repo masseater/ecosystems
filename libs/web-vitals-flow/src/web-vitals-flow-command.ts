@@ -1,4 +1,7 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { runMain, setExitCode } from "@r_masseater/node-repo/node-main";
+import { summaryOf } from "@r_masseater/vpa";
+import type { Finding } from "@r_masseater/vpa";
+import { renderFindings } from "@r_masseater/vpa/run";
 import { Array, Console, Effect, FileSystem, Path, Schema, String, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
@@ -32,6 +35,34 @@ const AtLeastMinimumRuns = Schema.Int.check(
 );
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
+
+const judge = (findings: readonly Finding[]): Effect.Effect<void, PoorVitals> => {
+  const failures = pipe(
+    findings,
+    Array.map(({ file, rule }) => `${file}: ${rule}`),
+  );
+  return Array.match(findings, {
+    onEmpty: () => Effect.void,
+    onNonEmpty: () =>
+      Effect.fail(PoorVitals.make({ message: `poor web vitals: ${Array.join(failures, ", ")}` })),
+  }).pipe(Effect.withSpan("web-vitals.judge", { attributes: { failures } }));
+};
+
+const report = (
+  findings: readonly Finding[],
+): Effect.Effect<void, never, FileSystem.FileSystem | Path.Path> =>
+  Effect.gen(function* print() {
+    const path = yield* Path.Path;
+    const rendered = yield* renderFindings(path.resolve("."), findings);
+    yield* Console.log(
+      pipe(
+        [rendered, summaryOf("web-vitals-flow", { findings })],
+        Array.filter(String.isNonEmpty),
+        Array.join("\n\n"),
+      ),
+    );
+    yield* setExitCode(Array.isReadonlyArrayNonEmpty(findings));
+  });
 
 /** @hime5 web-vitals-flow.web-vitals-flow-command.command */
 const command = Command.make(
@@ -79,13 +110,10 @@ const command = Command.make(
           }),
         { concurrency: 1 },
       );
-      const { table, failures } = summarize(results);
+      const { table, findings } = summarize(results);
       yield* Console.log(table);
-      return yield* Array.match(failures, {
-        onEmpty: () => Effect.void,
-        onNonEmpty: (poor) =>
-          Effect.fail(PoorVitals.make({ message: `poor web vitals: ${Array.join(poor, ", ")}` })),
-      }).pipe(Effect.withSpan("web-vitals.judge", { attributes: { failures } }));
+      yield* judge(findings).pipe(Effect.ignore);
+      yield* report(findings);
     }),
 );
 

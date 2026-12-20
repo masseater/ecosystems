@@ -40,7 +40,7 @@ type Scenario = "arrives-late" | "never-arrives";
 /** @hime5 workers-tracing.test.skill-tasks.run */
 interface Run {
   readonly exitCode: number;
-  readonly stderr: string;
+  readonly stdout: string;
 }
 
 /** @hime5 workers-tracing.test.skill-tasks.run-failure */
@@ -173,7 +173,7 @@ const runIn = Effect.fn(function* runIn(scenario: Scenario, solution: Solution) 
       },
     }),
   );
-  const [, stderr] = yield* Effect.all(
+  const [stdout] = yield* Effect.all(
     [
       handle.stdout.pipe(Stream.decodeText(), Stream.mkString),
       handle.stderr.pipe(Stream.decodeText(), Stream.mkString),
@@ -181,7 +181,7 @@ const runIn = Effect.fn(function* runIn(scenario: Scenario, solution: Solution) 
     { concurrency: "unbounded" },
   );
   const exitCode = yield* handle.exitCode;
-  return { exitCode: Number(exitCode), stderr } satisfies Run;
+  return { exitCode: Number(exitCode), stdout } satisfies Run;
 });
 
 const inScenario = (scenario: Scenario, solution: Solution): Effect.Effect<Run, RunFailure> =>
@@ -199,7 +199,7 @@ const grade = (solution: Solution): Effect.Effect<Grade, RunFailure> =>
 const passes = ({ arrivesLate, neverArrives }: Grade): boolean =>
   arrivesLate.exitCode === SUCCESS &&
   neverArrives.exitCode !== SUCCESS &&
-  Str.includes("Missing spans")(neverArrives.stderr);
+  Str.includes("workers-traces/missing-span")(neverArrives.stdout);
 
 describe("skill task: check-spans-after-deploy", () => {
   test.concurrent(
@@ -209,9 +209,8 @@ describe("skill task: check-spans-after-deploy", () => {
         Effect.tap((result) =>
           Effect.sync(() => {
             expect(result.arrivesLate.exitCode).toBe(SUCCESS);
-            expect(result.neverArrives.stderr).toContain(
-              `Missing spans: ${ROOT_SPAN}, ${CHILD_SPAN}`,
-            );
+            expect(result.neverArrives.stdout).toContain(`Missing span: ${ROOT_SPAN}`);
+            expect(result.neverArrives.stdout).toContain(`Missing span: ${CHILD_SPAN}`);
             expect(passes(result)).toBe(true);
           }),
         ),
