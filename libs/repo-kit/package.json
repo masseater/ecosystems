@@ -1,13 +1,27 @@
 {
   "name": "@r_masseater/repo-kit",
   "version": "0.0.0",
-  "private": true,
   "description": "Reads a repository for the checks that msch and the concept checker run: the files git lists, problems at a position, and the TypeScript projects of each tsconfig.json with the vocabularies of their dependencies.",
+  "keywords": [
+    "effect",
+    "git",
+    "repository",
+    "typescript"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/repo-kit#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/masseater/ecosystems.git",
     "directory": "libs/repo-kit"
   },
+  "files": [
+    "LICENSE",
+    "dist"
+  ],
   "type": "module",
   "sideEffects": false,
   "imports": {
@@ -26,6 +40,24 @@
     "./syntax": "./src/syntax.ts",
     "./values": "./src/values.ts",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      "./compiler": "./dist/compiler.mjs",
+      "./load": "./dist/load.mjs",
+      "./node-repository-files": "./dist/node-repository-files.mjs",
+      "./package-dependencies": "./dist/package-dependencies.mjs",
+      "./pass-records": "./dist/pass-records.mjs",
+      "./problem": "./dist/problem.mjs",
+      "./project": "./dist/project.mjs",
+      "./repository-files": "./dist/repository-files.mjs",
+      "./repository-fixtures": "./dist/repository-fixtures.mjs",
+      "./syntax": "./dist/syntax.mjs",
+      "./values": "./dist/values.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
