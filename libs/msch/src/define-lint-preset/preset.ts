@@ -8,12 +8,7 @@ import type { UserConfig } from "vite-plus";
 
 import { DECISION_MODEL, DECISION_TIMEOUT_MS, generated } from "#/config/index.ts";
 
-import {
-  alchemyOverride,
-  commandsOverride,
-  removalPolicyOverride,
-  resourceRules,
-} from "./lint-overrides.config.ts";
+import { commandsOverride, removalPolicyOverride, resourceRules } from "./lint-overrides.config.ts";
 import {
   allRulesOf,
   decisionPluginName,
@@ -167,23 +162,18 @@ const overrides = [
   { files: ["**/*.{ts,tsx}"], excludeFiles: TESTS, rules: decisionRules },
   removalPolicyOverride,
   actionScriptsOverride,
-  alchemyOverride,
   {
     files: ["**/*.config.ts", "**/alchemy.*.ts", "**/decision-rules.ts"],
     rules: { "import/no-default-export": "off" },
-  },
-  {
-    files: ["**/*.worker.ts"],
-    rules: {
-      "import/no-default-export": "off",
-      "effecttsgo/api-stability-leak": "off",
-      "effecttsgo/strict-effect-provide": "off",
-    },
   },
   commandsOverride,
   {
     files: [...TESTS, "**/vite.config.ts"],
     rules: { "msch-lint/declared-arguments": "off", ...testHonestyRules },
+  },
+  {
+    files: TESTS,
+    rules: { "msch-lint/stack-named-by-app": "off", "msch-lint/stack-checks-app-prefix": "off" },
   },
   {
     files: TESTS,
