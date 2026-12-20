@@ -1,6 +1,6 @@
 ---
 name: check-alchemy-names
-description: Use when an Alchemy stack that deploys Cloudflare resources must be named after its app and every named resource in it must start with the app name, so that resources of different apps in one Cloudflare account cannot collide or be mistaken for each other, with appNamed from @r_masseater/workers-otel/app-name. Covers naming resources with the prefix, the exceptions for Rules.List, Zone and Access.Organization, and stopping the deploy when a name breaks the rule.
+description: Use when an Alchemy stack that deploys Cloudflare resources must be named after its app and every named resource in it must start with the app name, so that resources of different apps in one Cloudflare account cannot collide or be mistaken for each other, with appNamed from @r_masseater/workers-otel/app-name. Covers naming resources with the prefix, sub-stacks of one app, the exceptions for Rules.List, Zone, DNS records and Access.Organization, and stopping the deploy when a name breaks the rule.
 ---
 
 # check-alchemy-names
@@ -41,14 +41,15 @@ Keep the app name in one module (for example `app-name.ts`) when the website cod
 
 ### The rule `requireAppPrefix` enforces
 
-| What                             | Must                                                                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| The stack                        | be named exactly the app name                                                                                    |
-| A resource with a `name` prop    | start with `prefix`, the app name and `-` (`field-notes-`)                                                       |
-| `Rules.List`                     | start with the app name with `-` replaced by `_`, then `_` (`field_notes_`), because list names allow no hyphens |
-| `Zone`                           | nothing: its name is the domain                                                                                  |
-| `Access.Organization`            | nothing: its name is the team name                                                                               |
-| A resource without a `name` prop | nothing: Alchemy generates the name                                                                              |
+| What                                         | Must                                                                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The stack                                    | be named the app name, or start with `prefix` when the app deploys several stacks (`field-notes-zone`)           |
+| A Cloudflare resource with a `name` prop     | start with `prefix`, the app name and `-` (`field-notes-`)                                                       |
+| `Rules.List`                                 | start with the app name with `-` replaced by `_`, then `_` (`field_notes_`), because list names allow no hyphens |
+| `Zone`, `DNS.Record`                         | nothing: their name is the domain                                                                                |
+| `Access.Organization`                        | nothing: its name is the team name                                                                               |
+| A resource outside Cloudflare (GitHub, etc.) | nothing: its type has no `Cloudflare` segment, so its names do not share the Cloudflare account                  |
+| A resource without a `name` prop             | nothing: Alchemy generates the name                                                                              |
 
 When something breaks the rule, `requireAppPrefix` dies with one error that lists every offender as `<FQN>: <name>` (and `Stack: <name>` for the stack), so the stack program fails and the deploy stops. On success it yields an empty list.
 
@@ -75,7 +76,7 @@ Source: [src/name-app/app-name.ts](../../src/name-app/app-name.ts), [src/name-ap
 
 ### MEDIUM: a stack named differently from the app
 
-A stack called `web` while the app is `field-notes` fails with `Stack: web`. Pass the same constant to `Alchemy.Stack` and `appNamed`.
+A stack called `web` while the app is `field-notes` fails with `Stack: web`. Pass the same constant to `Alchemy.Stack` and `appNamed`, or name a second stack of the app with `prefix` (`` `${prefix}zone` ``).
 
 Source: [src/name-app/app-name.ts](../../src/name-app/app-name.ts).
 
