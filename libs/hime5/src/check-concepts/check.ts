@@ -1,4 +1,4 @@
-import { listConfigFiles, openWorkspace, withProject } from "@r_masseater/repo-kit/project";
+import { listConfigFiles, openWorkspace, withIndexedProject } from "@r_masseater/repo-kit/project";
 import type { SourceCheck, Workspace } from "@r_masseater/repo-kit/project";
 import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option } from "effect";
@@ -16,7 +16,7 @@ export const projectFactsAt = (
 ): ((configPath: string) => Effect.Effect<ProjectFacts, never, RepositoryFiles>) => {
   const scanOwners = ownerScannerOf(workspace);
   return (configPath) =>
-    withProject(workspace)(configPath)((project) =>
+    withIndexedProject(workspace)(configPath)((project) =>
       Effect.gen(function* collectFacts() {
         yield* Effect.sync(() => {
           prefetchProject(project);
