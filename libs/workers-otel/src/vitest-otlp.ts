@@ -1,4 +1,4 @@
-import { Array, Duration, Effect, Option, Predicate, Schedule, Schema, pipe } from "effect";
+import { Array, Clock, Duration, Effect, Option, Predicate, Schedule, Schema, pipe } from "effect";
 import type { Plugin } from "vite-plus";
 
 import { SEMCONV_KEY, SEMCONV_LEVEL } from "#/semconv/index.ts";
@@ -135,7 +135,11 @@ const waitFor =
       );
     };
     const schedule = pipe(Schedule.spaced(interval), Schedule.upTo({ duration: timeout }));
-    return received.pipe(Effect.flatMap(check), Effect.retry({ while: isNotReceived, schedule }));
+    return received.pipe(
+      Effect.flatMap(check),
+      Effect.retry({ while: isNotReceived, schedule }),
+      Effect.provideService(Clock.Clock, Clock.Clock.defaultValue()),
+    );
   };
 
 /** @hime5 workers-otel.vitest-otlp.receiver-address */

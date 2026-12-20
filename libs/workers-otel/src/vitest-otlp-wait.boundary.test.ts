@@ -2,6 +2,7 @@ import { context, logs, metrics, propagation, trace } from "@opentelemetry/api";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { clearTelemetry, receivedSpans, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import { Duration, Effect } from "effect";
+import { TestClock } from "effect/testing";
 import { expect, test } from "vite-plus/test";
 
 const shutDownAndUnregister = (sdk: NodeSDK): Effect.Effect<void> =>
@@ -31,6 +32,15 @@ test("waiting reports how much arrived when the expected telemetry never comes",
 
     expect(error.message).toBe("Expected 1 spans within 50ms, received 0 matching of 0.");
   }).pipe(Effect.runPromise));
+
+test("waiting keeps real time while the test clock stands still", () =>
+  Effect.gen(function* standingClock() {
+    const error = yield* Effect.flip(
+      waitForSpans({ where: (span) => span.name === "never", timeout: SHORT_WAIT }),
+    );
+
+    expect(error.message).toBe("Expected 1 spans within 50ms, received 0 matching of 0.");
+  }).pipe(Effect.provide(TestClock.layer()), Effect.runPromise));
 
 test("clearing drops what was received so far", () =>
   Effect.gen(function* clearing() {
