@@ -4,7 +4,7 @@ import { extname } from "pathe";
 import { parse } from "rolldown/utils";
 import { isMap, isPair, isScalar, isSeq, parseDocument } from "yaml";
 
-import { SCRIPT_LANGUAGE } from "#/ban-comments/script-comments.ts";
+import { SCRIPT_LANGUAGE } from "#/ban-comments/index.ts";
 import { stringsIn } from "#/workspace/index.ts";
 
 const taggedError = Schema.TaggedError;
