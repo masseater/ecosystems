@@ -36,6 +36,7 @@ export interface TaskOptions {
   readonly concepts: UnitOptions["concepts"];
   readonly compat: CompatUnits;
   readonly treeShaking: readonly PackageUnit[];
+  readonly rootTests: boolean;
 }
 
 /** @hime5 msch.repository-tasks.cargo-inputs */
@@ -187,6 +188,22 @@ const toolChecksOf = (
   published: { command: MSCH_TASK_COMMANDS.published, cache: false },
 });
 
+/** @internal */
+export const testTaskOf = (
+  rootTests: boolean,
+  native: readonly string[],
+  inputs: Readonly<TaskInputs>,
+): Task => {
+  if (rootTests) {
+    return {
+      command: TEST,
+      dependsOn: [...native],
+      cache: { input: [...inputs, "!**/.cache/**"] },
+    };
+  }
+  return { command: [], dependsOn: [...native] };
+};
+
 export const tasksOf = ({
   workspace,
   commands,
@@ -196,6 +213,7 @@ export const tasksOf = ({
   concepts,
   compat,
   treeShaking,
+  rootTests,
 }: TaskOptions): NonNullable<NonNullable<UserConfig["run"]>["tasks"]> => {
   const inputs: TaskInputs = [{ auto: true }, ...workspace.ignoredDirectories, ...NOT_INPUTS];
   const run = commandOf(usage);
@@ -225,11 +243,7 @@ export const tasksOf = ({
     },
     ...unitTasks.units,
     ...checks,
-    test: {
-      command: TEST,
-      dependsOn: [...workspace.tasks.native],
-      cache: { input: [...inputs, "!**/.cache/**"] },
-    },
+    test: testTaskOf(rootTests, workspace.tasks.native, inputs),
     daily: { command: DAILY, dependsOn: [...workspace.tasks.native], cache: false },
     verify: { command: [], dependsOn: [...workspace.tasks.verify, ...Rec.keys(checks)] },
     ci: { command: [], dependsOn: [...CI_TASKS, ...workspace.tasks.test] },
