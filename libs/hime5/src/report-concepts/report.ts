@@ -4,8 +4,7 @@ import { isSubsetOf, sameValues } from "@r_masseater/repo-kit/values";
 import type { Value } from "@r_masseater/repo-kit/values";
 import { Array as Arr, Effect, Option, Order, pipe } from "effect";
 
-import { openConceptWorkspace } from "#/check-concepts/concept-tags.ts";
-import { overlapsOfCandidate, scanOwners } from "#/check-concepts/index.ts";
+import { openConceptWorkspace, overlapsOfCandidate, scanOwners } from "#/check-concepts/index.ts";
 import type { OwnerScan, RawDistinctCandidate, ValueHolder } from "#/check-concepts/index.ts";
 import { isTestFilePath } from "#/concept-report.ts";
 import { scanConceptClusters } from "#/list-concepts/index.ts";

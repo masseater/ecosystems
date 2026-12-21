@@ -3,7 +3,7 @@ import type { Workspace } from "@r_masseater/repo-kit/project";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Array as Arr, Effect, Option, Order, pipe } from "effect";
 
-import { openConceptWorkspace, OWNER_MARKER } from "#/check-concepts/concept-tags.ts";
+import { openConceptWorkspace, OWNER_MARKER } from "#/check-concepts/index.ts";
 import { isTestFilePath } from "#/concept-report.ts";
 import type { ConceptDefinition, ConceptUsage, ConceptsReport } from "#/concept-report.ts";
 
