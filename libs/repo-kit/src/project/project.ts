@@ -4,6 +4,7 @@ import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect
 import { getLeadingCommentRanges } from "#/compiler.ts";
 import type { API, Checker, ParsedCommandLine, Program, SourceFile } from "#/compiler.ts";
 import { dependencyEntries, readManifest, workspaceDependencies } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/package-dependencies.ts";
 import type { Problem } from "#/problem.ts";
 import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
 
@@ -20,6 +21,7 @@ export interface Project {
   readonly program: Program;
   readonly checker: Checker;
   readonly programFiles: readonly string[];
+  readonly dependencies: readonly DependencyEntry[];
   readonly sourceFiles: readonly SourceFile[];
   readonly indexLibrary: Effect.Effect<LibraryIndex, never, RepositoryFiles>;
 }
@@ -169,6 +171,7 @@ const buildProject = Effect.fn(function* buildProject(
     program,
     checker,
     programFiles,
+    dependencies: entries,
     sourceFiles: projectSourceFiles(program, programFiles)(parsed.fileNames, generated),
     indexLibrary: libraryIndexOf(
       { cache: compiler.libraries, root, options },

@@ -11,6 +11,13 @@ export const cacheDirectoryOf = (tool: string): readonly string[] => [
   tool,
 ];
 
+/** @hime5 repo-kit.repository-files.file-stamp */
+export interface FileStamp {
+  readonly modified: number;
+  readonly size: number;
+  readonly inode: string;
+}
+
 export class RepositoryFiles extends Context.Service<
   RepositoryFiles,
   {
@@ -61,6 +68,7 @@ export class RepositoryFiles extends Context.Service<
     ) => Effect.Effect<readonly string[]>;
     readonly isDirectory: (file: string) => Effect.Effect<Option.Option<boolean>>;
     readonly fileSize: (file: string) => Effect.Effect<number>;
+    readonly stamp: (file: string) => Effect.Effect<Option.Option<FileStamp>>;
     readonly join: (...segments: readonly string[]) => string;
     readonly resolve: (...segments: readonly string[]) => string;
     readonly relative: (from: string, to: string) => string;

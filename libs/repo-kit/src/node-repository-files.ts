@@ -20,6 +20,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { relative } from "pathe";
 
 import { NODE_MODULES, RepositoryFiles } from "./repository-files.ts";
+import type { FileStamp } from "./repository-files.ts";
 
 /**
  * @hime5 repo-kit.node-repository-files.node-services
@@ -256,6 +257,18 @@ export const nodeRepositoryFiles = Layer.effect(
       isDirectory: (file) =>
         fs.stat(file).pipe(
           Effect.map((info) => info.type === "Directory"),
+          Effect.option,
+        ),
+      stamp: (file) =>
+        fs.stat(file).pipe(
+          Effect.map((info): FileStamp => ({
+            modified: Option.match(info.mtime, {
+              onNone: () => MISSING_SIZE,
+              onSome: (date) => date.getTime(),
+            }),
+            size: Number(info.size),
+            inode: Option.match(info.ino, { onNone: () => "", onSome: String }),
+          })),
           Effect.option,
         ),
       fileSize: (file) =>
