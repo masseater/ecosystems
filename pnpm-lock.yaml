@@ -1842,6 +1842,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(vitest@5.1.2)
+      '@npmcli/package-json':
+        specifier: 'catalog:'
+        version: 8.0.1
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo

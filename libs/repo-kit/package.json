@@ -64,6 +64,7 @@
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
+    "@npmcli/package-json": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/workers-otel": "workspace:*",
     "@types/node": "catalog:",
@@ -75,6 +76,7 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
+    "@npmcli/package-json": ">=8.0.1",
     "@r_masseater/node-repo": "workspace:*",
     "effect": "^4.1.0",
     "pathe": "^2.0.3",
