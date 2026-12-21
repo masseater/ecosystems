@@ -1,12 +1,7 @@
-import {
-  definePlugin,
-  noShouting,
-  noTimeSensitive,
-  turned,
-  whenGiven,
-  withOptions,
-} from "@r_masseater/y8/rules";
-import type { Plugin, RuleSet, Y8Config } from "@r_masseater/y8/rules";
+import { definePlugin } from "@r_masseater/y8";
+import type { Y8Settings } from "@r_masseater/y8";
+import { noShouting, noTimeSensitive, turned, whenGiven, withOptions } from "@r_masseater/y8-rules";
+import type { RuleSet } from "@r_masseater/y8-rules";
 
 import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
@@ -43,7 +38,7 @@ const SKILL: RuleSet = {
 };
 
 /** @hime5 mdlct.skill-md-preset.skill-md-plugin */
-export const skillMdPlugin: Plugin = definePlugin({ rules: SKILL.rules });
+export const skillMdPlugin: ReturnType<typeof definePlugin> = definePlugin({ rules: SKILL.rules });
 
 /** @hime5 mdlct.skill-md-preset.skill-md-options */
 export interface SkillMdOptions {
@@ -55,7 +50,7 @@ export interface SkillMdOptions {
 
 const option = withOptions(SKILL.plugin);
 
-export const skillMd = (options: SkillMdOptions = {}): Y8Config => ({
+export const skillMd = (options: SkillMdOptions = {}): Y8Settings => ({
   plugins: { [SKILL.plugin]: skillMdPlugin },
   rules: turned("off")(SKILL),
   overrides: [

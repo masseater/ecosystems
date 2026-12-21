@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@effect/tsgo": "catalog:stack",
-    "@r_masseater/msch": "workspace:*",
+    "@r_masseater/msch": "catalog:",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

@@ -4,6 +4,7 @@ import { DEPENDENCY_SECTION } from "@r_masseater/node-repo/kestrion";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  msch: { fallow: { ignorePatterns: ["src/lint-repository.ts"] } },
   run: {
     tasks: {
       test: {

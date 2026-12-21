@@ -28,7 +28,11 @@
       {
         "name": "@effect/language-service",
         "diagnostics": false,
-        "allowedDuplicatedPackages": ["@r_masseater/vite-plus-adopt"],
+        "allowedDuplicatedPackages": [
+          "@r_masseater/vite-plus-adopt",
+          "@r_masseater/vpa-lintframe",
+          "@r_masseater/y8"
+        ],
         "allowedExperimentalApis": [
           "@r_masseater/desktop-shell",
           "@r_masseater/node-repo",

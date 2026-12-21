@@ -1,5 +1,5 @@
-import { isPublished } from "@r_masseater/y8/rules";
-import type { RuleContext } from "@r_masseater/y8/rules";
+import { isPublished } from "@r_masseater/y8";
+import type { RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
 import { DocumentFrontmatterSchema, FRONTMATTER_LINE, FrontmatterSchema } from "#/skill/index.ts";

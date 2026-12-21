@@ -1,6 +1,5 @@
-import { TAG } from "@r_masseater/y8";
-import { descendants, destinationOf } from "@r_masseater/y8/rules";
-import type { MarkdownNode, RuleContext } from "@r_masseater/y8/rules";
+import { TAG, descendants, destinationOf } from "@r_masseater/y8";
+import type { MarkdownNode, RuleContext } from "@r_masseater/y8";
 import {
   Array as Arr,
   Boolean as Bool,

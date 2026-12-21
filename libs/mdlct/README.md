@@ -5,12 +5,15 @@ Checks with [y8](https://www.npmjs.com/package/@r_masseater/y8) that the agent s
 It requires Node.js 26 or later.
 
 ```ts
-import "@r_masseater/y8/vite";
 import { mdlct } from "@r_masseater/mdlct/y8";
-import { recommended } from "@r_masseater/y8/presets";
-import { defineConfig } from "vite-plus";
+import { defineConfig } from "@r_masseater/vpa";
+import { y8 } from "@r_masseater/y8";
+import { recommended } from "@r_masseater/y8-rules";
 
-export default defineConfig({ y8: { extends: [recommended(), mdlct()] } });
+export default defineConfig({
+  y8: { extends: [recommended(), mdlct()] },
+  run: { tasks: { y8: y8.task } },
+});
 ```
 
 ## The dialect

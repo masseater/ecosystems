@@ -1,13 +1,14 @@
+import { definePlugin } from "@r_masseater/y8";
+import type { Y8Settings } from "@r_masseater/y8";
 import {
-  definePlugin,
   maxLines,
   noShouting,
   noTimeSensitive,
   turned,
   whenGiven,
   withOptions,
-} from "@r_masseater/y8/rules";
-import type { Plugin, RuleSet, Rules, Y8Config } from "@r_masseater/y8/rules";
+} from "@r_masseater/y8-rules";
+import type { RuleSet, Rules } from "@r_masseater/y8-rules";
 
 import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
@@ -72,7 +73,7 @@ const ROOT: RuleSet = {
 const WORKSPACE: RuleSet = { plugin: PLUGIN, rules: { "workspace-shape": agentsWorkspaceShape } };
 
 /** @hime5 mdlct.agents-md-preset.agents-md-plugin */
-export const agentsMdPlugin: Plugin = definePlugin({
+export const agentsMdPlugin: ReturnType<typeof definePlugin> = definePlugin({
   rules: { ...EVERY.rules, ...ROOT.rules, ...WORKSPACE.rules },
 });
 
@@ -95,7 +96,7 @@ const rootRules = ({ sections, commands, stack, rootTitle }: AgentsMdOptions): R
   ...whenGiven((value) => option("title", { rootTitle: value }))(rootTitle),
 });
 
-export const agentsMd = (options: AgentsMdOptions = {}): Y8Config => ({
+export const agentsMd = (options: AgentsMdOptions = {}): Y8Settings => ({
   plugins: { [PLUGIN]: agentsMdPlugin },
   rules: { ...turned("off")(EVERY), ...turned("off")(ROOT), ...turned("off")(WORKSPACE) },
   overrides: [

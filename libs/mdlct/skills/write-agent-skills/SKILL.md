@@ -13,19 +13,22 @@ Write the skill in that shape from the start, run y8, and fix each finding at it
 Install y8, the preset and their peers, then extend the preset next to `recommended()`, which checks that relative links point to existing files:
 
 ```sh
-vp add -D @r_masseater/y8 @r_masseater/mdlct effect @effect/platform-node-shared
+vp add -D @r_masseater/y8 @r_masseater/y8-rules @r_masseater/mdlct @r_masseater/vpa @r_masseater/vpa-lintframe effect @effect/platform-node-shared
 ```
 
 ```ts
-import "@r_masseater/y8/vite";
 import { mdlct } from "@r_masseater/mdlct/y8";
-import { recommended } from "@r_masseater/y8/presets";
-import { defineConfig } from "vite-plus";
+import { defineConfig } from "@r_masseater/vpa";
+import { y8 } from "@r_masseater/y8";
+import { recommended } from "@r_masseater/y8-rules";
 
-export default defineConfig({ y8: { extends: [recommended(), mdlct()] } });
+export default defineConfig({
+  y8: { extends: [recommended(), mdlct()] },
+  run: { tasks: { y8: y8.task } },
+});
 ```
 
-Run `vp exec y8` at the repository root.
+Run `vp run y8` at the repository root.
 It lints the Markdown files that git lists, tracked or not, unless they are ignored, so a new skill is checked before it is committed.
 The task is done when it prints no error.
 

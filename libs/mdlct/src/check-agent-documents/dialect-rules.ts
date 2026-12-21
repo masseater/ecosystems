@@ -1,5 +1,5 @@
-import { defineRule, directoryOf, skillNameFromPath } from "@r_masseater/y8/rules";
-import type { Rule, RuleContext } from "@r_masseater/y8/rules";
+import { defineRule, directoryOf, skillNameFromPath } from "@r_masseater/y8";
+import type { Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, Struct, pipe } from "effect";
 
 import { keyOf } from "#/skill/index.ts";
