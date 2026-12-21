@@ -213,18 +213,19 @@ export const markedEntries = (
       pipe(
         entries,
         Arr.map((entry) => entry.installedDirectory),
+        Arr.filter(isInstalledPath),
       ),
     );
     const marks = yield* Effect.forEach(directories, markedDirectory(scope), { concurrency: 1 });
-    const marked = new Set(
+    const unmarked = new Set(
       pipe(
         Arr.zip(directories, marks),
-        Arr.filter(([, isMarked]) => isMarked),
+        Arr.filter(([, isMarked]) => !isMarked),
         Arr.map(([directory]) => directory),
       ),
     );
     return pipe(
       entries,
-      Arr.filter((entry) => marked.has(entry.installedDirectory)),
+      Arr.filter((entry) => !unmarked.has(entry.installedDirectory)),
     );
   });

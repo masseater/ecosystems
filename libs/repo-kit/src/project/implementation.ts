@@ -3,7 +3,7 @@ import { Array as Arr, Boolean as Bool, Effect, String as Str, pipe } from "effe
 import { contentKey } from "#/pass-records.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
-import { installedPackages, manifestDirectoryOf } from "./inputs.ts";
+import { installedPackages, manifestDirectoryOf, workspaceClosure } from "./inputs.ts";
 
 /** @hime5 repo-kit.implementation.manifest-entry */
 const MANIFEST_ENTRY = "package.json";
@@ -49,10 +49,26 @@ const bundleParts = Effect.fn(function* bundleParts(root: string, moduleDirector
   return { listed: [files.join(root, MANIFEST_ENTRY), ...bundled], installed: NOT_INSTALLED };
 });
 
+const linkedSources = Effect.fn(function* linkedSources(root: string) {
+  const files = yield* RepositoryFiles;
+  const closure = yield* workspaceClosure(root);
+  const others = pipe(
+    closure,
+    Arr.filter((directory) => directory !== root),
+  );
+  const linked = yield* Effect.forEach(
+    others,
+    (directory) => walked(files.join(directory, SOURCE_ENTRY)),
+    { concurrency: 1 },
+  );
+  return Arr.flatten(linked);
+});
+
 const sourceParts = Effect.fn(function* sourceParts(root: string, moduleDirectory: string) {
-  const listed = yield* sourceFiles(root, moduleDirectory);
+  const own = yield* sourceFiles(root, moduleDirectory);
+  const linked = yield* linkedSources(root);
   const installed = yield* installedPackages(root, root);
-  return { listed, installed };
+  return { listed: [...own, ...linked], installed };
 });
 
 /** @internal */

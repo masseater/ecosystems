@@ -1,6 +1,7 @@
 export { TOOL_NAME } from "#/tool-name.ts";
 export { checkRepository, projectFactsAt } from "./check.ts";
-export { checkRepositoryInParallel, FACTS_COMMAND } from "./parallel.ts";
+export { checkRepositoryInParallel } from "./incremental.ts";
+export { FACTS_COMMAND } from "./parallel.ts";
 export { recordProjectFacts } from "./record.ts";
 export {
   annotationsOf,

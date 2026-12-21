@@ -3,7 +3,7 @@ import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effec
 import { expect } from "vite-plus/test";
 
 import { RepositoryFiles } from "#/repository-files.ts";
-import { directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
+import { directoryWith, FixtureFiles, fixtureLayer } from "#/repository-fixtures.ts";
 
 import { openWorkspace, withProject } from "./project.ts";
 
@@ -53,6 +53,22 @@ const fixtureConfig = Effect.fn(function* fixtureConfig() {
   return { root, config: files.join(root, "tsconfig.json") };
 });
 
+const linkedConfig = Effect.fn(function* linkedConfig() {
+  const files = yield* RepositoryFiles;
+  const fixtures = yield* FixtureFiles;
+  const { root, config } = yield* fixtureConfig();
+  const linkedManifest = yield* manifestOf("linked", {});
+  yield* fixtures.writeFile(files.join(root, "linked/package.json"), linkedManifest);
+  yield* fixtures.writeFile(files.join(root, "linked/index.d.ts"), "export type Linked = 1;\n");
+  yield* fixtures.symlink(files.join(root, "linked"), files.join(root, "node_modules/linked"));
+  const manifest = yield* stringifyUnknown({
+    name: "fixture",
+    dependencies: { bridge: "1.0.0", linked: "1.0.0", marked: "1.0.0", plain: "1.0.0" },
+  });
+  yield* fixtures.writeFile(files.join(root, "package.json"), manifest);
+  return { root, config };
+});
+
 const programPackagesIn = Effect.fn(function* programPackagesIn(root: string, config: string) {
   const files = yield* RepositoryFiles;
   const workspace = yield* openWorkspace(root, MARKER);
@@ -92,6 +108,14 @@ const reusesStoredMarks = Effect.gen(function* reusesStoredMarks() {
   expect(stored).toHaveLength(INSTALLED_PACKAGES);
 });
 
+/** @hime5 repo-kit.test.marked-dependencies.keeps-workspace-dependencies */
+const keepsWorkspaceDependencies = Effect.gen(function* keepsWorkspaceDependencies() {
+  const { root, config } = yield* linkedConfig();
+  const packages = yield* programPackagesIn(root, config).pipe(Effect.scoped);
+
+  expect(Arr.sort(packages, Str.Order)).toStrictEqual(["bridge", "linked", "marked"]);
+});
+
 layer(fixtureLayer)("marked dependencies", (it) => {
   it.effect(
     "adds the declarations of dependencies that carry the marker, or depend on one that does, to the program",
@@ -99,4 +123,9 @@ layer(fixtureLayer)("marked dependencies", (it) => {
   );
 
   it.effect("stores one mark per installed dependency and reuses it", () => reusesStoredMarks);
+
+  it.effect(
+    "keeps the declarations of a workspace dependency without the marker in the program",
+    () => keepsWorkspaceDependencies,
+  );
 });
