@@ -124,35 +124,32 @@ const matchSegmentList = (
   if (cursor.patIndex === patternParts.length && cursor.pathIndex === pathParts.length) {
     return true;
   }
-  return Option.match(Arr.get(patternParts, cursor.patIndex), {
-    onNone: () => false,
-    onSome: (current) => {
-      if (current === GLOBSTAR) {
-        if (cursor.patIndex === patternParts.length - ONE) {
-          return cursor.pathIndex < pathParts.length;
-        }
-        return (
-          matchSegmentList(patternParts, pathParts, {
-            patIndex: cursor.patIndex + ONE,
-            pathIndex: cursor.pathIndex,
-          }) ||
-          (cursor.pathIndex < pathParts.length &&
-            matchSegmentList(patternParts, pathParts, {
-              patIndex: cursor.patIndex,
-              pathIndex: cursor.pathIndex + ONE,
-            }))
-        );
+  return Option.exists(Arr.get(patternParts, cursor.patIndex), (current) => {
+    if (current === GLOBSTAR) {
+      if (cursor.patIndex === patternParts.length - ONE) {
+        return cursor.pathIndex < pathParts.length;
       }
-      return Option.match(Arr.get(pathParts, cursor.pathIndex), {
-        onNone: () => false,
-        onSome: (segment) =>
-          matchSingleSegment(current, segment) &&
+      return (
+        matchSegmentList(patternParts, pathParts, {
+          patIndex: cursor.patIndex + ONE,
+          pathIndex: cursor.pathIndex,
+        }) ||
+        (cursor.pathIndex < pathParts.length &&
           matchSegmentList(patternParts, pathParts, {
-            patIndex: cursor.patIndex + ONE,
+            patIndex: cursor.patIndex,
             pathIndex: cursor.pathIndex + ONE,
-          }),
-      });
-    },
+          }))
+      );
+    }
+    return Option.exists(
+      Arr.get(pathParts, cursor.pathIndex),
+      (segment) =>
+        matchSingleSegment(current, segment) &&
+        matchSegmentList(patternParts, pathParts, {
+          patIndex: cursor.patIndex + ONE,
+          pathIndex: cursor.pathIndex + ONE,
+        }),
+    );
   });
 };
 
