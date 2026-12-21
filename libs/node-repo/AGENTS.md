@@ -3,7 +3,7 @@
 This workspace holds the Effect building blocks that masseater's Node.js tools and repository automation share, one subpath per library. Every dependency other than `effect` is an optional peer dependency used only by the subpaths that import it.
 
 - Add a library as `src/<name>.ts` plus the modules it needs: `<name>.ts` is the entry, `<name>-<part>.ts` is another entry or a test of it. Do not add a `bin`: msch treats an `@r_masseater` package with a `bin` as one it applies and refuses every direct use of it.
-- `plugin-kit`: code that more than one Claude Code plugin in [masseater/skills](github:masseater/skills) needs. Keep Effect external, because the plugins pass their own effects and schemas to it.
+- `plugin-kit`: code that more than one Claude Code plugin in [masseater/agent-plugins](github:masseater/agent-plugins) needs. Keep Effect external, because the plugins pass their own effects and schemas to it.
 - `node-main` runs an Effect program as a Node.js entry point with the Node services, an HTTP client and OTLP tracing. `github-workflow` and `mapped-import` help GitHub Actions steps and imports of the owner's own file formats.
 - `kestrion` ports the Node.js package ecosystem to Effect. Never parse a file here: call the reader the file's own tool ships. Keep one entry per upstream (`./npm`, `./pnpm`, `./node`), and expose no upstream type in a public signature.
 - `usage-meter` counts which exports callers really call. Without `USAGE_METER_SPOOL` it returns every value unchanged; with it, each process writes one row to the SQLite spool when it exits, and `usage-meter/report` builds the OTLP/HTTP JSON that `msch usage` sends.
