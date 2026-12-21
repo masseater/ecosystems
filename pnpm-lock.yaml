@@ -928,6 +928,9 @@ importers:
       '@npmcli/package-json':
         specifier: 'catalog:'
         version: 8.0.1
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
@@ -1350,6 +1353,9 @@ importers:
       '@myriaddreamin/typst-ts-node-compiler':
         specifier: 'catalog:'
         version: 0.7.0
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
@@ -1657,6 +1663,9 @@ importers:
       '@npmcli/package-json':
         specifier: 'catalog:'
         version: 8.0.1
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
@@ -1774,6 +1783,9 @@ importers:
       '@npmcli/package-json':
         specifier: 'catalog:'
         version: 8.0.1
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
