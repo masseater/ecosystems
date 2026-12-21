@@ -20,6 +20,9 @@ const SOURCE = 'const names = ["a", "b", "c"] as const;\nexport const first = na
 /** @hime5 repo-kit.test.memo-checker.probed-property */
 const PROBED_PROPERTY = "length";
 
+/** @hime5 repo-kit.test.memo-checker.marker */
+const MARKER = "@marker";
+
 /** @hime5 repo-kit.test.memo-checker.none */
 const NONE = 0;
 
@@ -65,7 +68,7 @@ const fixtureConfig = Effect.fn(function* fixtureConfig() {
 /** @hime5 repo-kit.test.memo-checker.answers-repeats-from-memory */
 const answersRepeatsFromMemory = Effect.gen(function* answersRepeatsFromMemory() {
   const { root, config } = yield* fixtureConfig();
-  const workspace = yield* openWorkspace(root);
+  const workspace = yield* openWorkspace(root, MARKER);
   const { api } = workspace.compiler;
 
   const outcome = yield* withProject(workspace)(config)((project) =>
@@ -91,7 +94,7 @@ const answersRepeatsFromMemory = Effect.gen(function* answersRepeatsFromMemory()
 /** @hime5 repo-kit.test.memo-checker.prefetches-in-one-request */
 const prefetchesInOneRequest = Effect.gen(function* prefetchesInOneRequest() {
   const { root, config } = yield* fixtureConfig();
-  const workspace = yield* openWorkspace(root);
+  const workspace = yield* openWorkspace(root, MARKER);
   const { api } = workspace.compiler;
 
   const outcome = yield* withProject(workspace)(config)((project) =>
@@ -118,7 +121,7 @@ const prefetchesInOneRequest = Effect.gen(function* prefetchesInOneRequest() {
 const sharesAnswersAcrossLiteralsOfOneKind = Effect.gen(
   function* sharesAnswersAcrossLiteralsOfOneKind() {
     const { root, config } = yield* fixtureConfig();
-    const workspace = yield* openWorkspace(root);
+    const workspace = yield* openWorkspace(root, MARKER);
     const { api } = workspace.compiler;
 
     const outcome = yield* withProject(workspace)(config)((project) =>
@@ -150,7 +153,7 @@ const sharesAnswersAcrossLiteralsOfOneKind = Effect.gen(
 /** @hime5 repo-kit.test.memo-checker.asks-ahead-in-one-request */
 const asksAheadInOneRequest = Effect.gen(function* asksAheadInOneRequest() {
   const { root, config } = yield* fixtureConfig();
-  const workspace = yield* openWorkspace(root);
+  const workspace = yield* openWorkspace(root, MARKER);
   const { api } = workspace.compiler;
 
   const outcome = yield* withProject(workspace)(config)((project) =>

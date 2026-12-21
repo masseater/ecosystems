@@ -27,6 +27,7 @@ export interface Command {
   readonly env?: Readonly<Record<string, string>>;
   readonly cwd?: string;
   readonly forceKillAfter?: Duration.Input;
+  readonly detached?: boolean;
 }
 
 /** @internal */
@@ -45,6 +46,7 @@ const exitCodeOf = Effect.fn(function* exitCodeOf({
   env,
   cwd,
   forceKillAfter = FORCE_KILL_AFTER,
+  detached,
 }: Command) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   return yield* spawner.exitCode(
@@ -56,6 +58,7 @@ const exitCodeOf = Effect.fn(function* exitCodeOf({
       stdout: "inherit",
       stderr: "inherit",
       forceKillAfter,
+      detached,
     }),
   );
 });

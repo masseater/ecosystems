@@ -158,13 +158,16 @@ const weightsOf = Effect.fn(function* weightsOf(root: string, configs: readonly 
   );
 });
 
-const workersFor = Effect.fn(function* workersFor(projects: number) {
+const idleCores = Effect.fn(function* idleCores() {
   const before = sampleCpu();
   yield* Effect.sleep(SAMPLE_INTERVAL);
-  const idle = Math.floor(idleCoresBetween(before, sampleCpu()));
+  return Math.ceil(idleCoresBetween(before, sampleCpu()));
+});
+
+const workersFor = (projects: number, idle: number): number => {
   const affordable = Math.floor(availableMemory() / WORKER_BYTES);
   return Math.max(ONE, Math.min(projects, idle, affordable));
-});
+};
 
 const readFacts = Effect.fn(function* readFacts(root: string, config: string) {
   const files = yield* RepositoryFiles;
@@ -198,6 +201,7 @@ export const checkInWorkers = Effect.fn(function* checkInWorkers({
       mustSucceed({
         command: self.command,
         args: [...self.args, FACTS_COMMAND, root, ...assigned],
+        detached: false,
       }),
     { concurrency: "unbounded", discard: true },
   );
@@ -211,8 +215,10 @@ export const checkInWorkers = Effect.fn(function* checkInWorkers({
 export const checkRepositoryInParallel = Effect.fn(function* checkRepositoryInParallel(
   root: string,
 ) {
-  const configs = yield* listConfigFiles(root);
-  const workers = yield* workersFor(Num.max(ONE, configs.length));
+  const [configs, idle] = yield* Effect.all([listConfigFiles(root), idleCores()], {
+    concurrency: "unbounded",
+  });
+  const workers = workersFor(Num.max(ONE, configs.length), idle);
   if (workers === ONE) {
     return yield* checkRepository(root);
   }

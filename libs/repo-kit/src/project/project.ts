@@ -1,16 +1,16 @@
 import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
-import { API, getLeadingCommentRanges } from "#/compiler.ts";
-import type { Checker, ParsedCommandLine, Program, SourceFile } from "#/compiler.ts";
+import { getLeadingCommentRanges } from "#/compiler.ts";
+import type { API, Checker, ParsedCommandLine, Program, SourceFile } from "#/compiler.ts";
 import { dependencyEntries, readManifest, workspaceDependencies } from "#/package-dependencies.ts";
 import type { Problem } from "#/problem.ts";
 import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
 
-import { libraryCache, libraryIndexOf, optionsKeyOf } from "./library-cache.ts";
-import type { LibraryCache } from "./library-cache.ts";
+import { libraryIndexOf, optionsKeyOf } from "./library-cache.ts";
 import type { LibraryIndex } from "./library.ts";
-import { memoizedChecker } from "./memo-checker.ts";
+import { checkedProgramOf, libraryCheckerOf, typeScriptCompiler } from "./programs.ts";
+import type { Compiler } from "./programs.ts";
 import { annotateResources } from "./telemetry.ts";
 
 /** @hime5 repo-kit.project.project */
@@ -19,6 +19,7 @@ export interface Project {
   readonly workspaceDependencies: readonly string[];
   readonly program: Program;
   readonly checker: Checker;
+  readonly programFiles: readonly string[];
   readonly sourceFiles: readonly SourceFile[];
   readonly indexLibrary: Effect.Effect<LibraryIndex, never, RepositoryFiles>;
 }
@@ -134,81 +135,56 @@ const skipsTypeChecking = (sourceFile: SourceFile): boolean =>
     Arr.some((range) => isNoCheckComment(Str.slice(range.pos, range.end)(sourceFile.text))),
   );
 
-const projectSourceFiles = (
-  program: Project["program"],
-  fileNames: readonly string[],
-  generated: readonly string[],
-): readonly SourceFile[] => {
-  const projectFiles: ReadonlySet<string> = new Set(
-    pipe(
-      fileNames,
-      Arr.filter((fileName) => !generated.includes(fileName)),
-    ),
-  );
-  return pipe(
-    program.getSourceFileNames(),
-    Arr.filter((fileName) => projectFiles.has(fileName)),
-    Arr.flatMap((fileName) =>
-      Option.toArray(Option.fromUndefinedOr(program.getSourceFile(fileName))),
-    ),
-    Arr.filter((sourceFile) => !sourceFile.isDeclarationFile && !skipsTypeChecking(sourceFile)),
-  );
-};
+const projectSourceFiles =
+  (program: Project["program"], programFiles: readonly string[]) =>
+  (fileNames: readonly string[], generated: readonly string[]): readonly SourceFile[] => {
+    const projectFiles: ReadonlySet<string> = new Set(
+      pipe(
+        fileNames,
+        Arr.filter((fileName) => !generated.includes(fileName)),
+      ),
+    );
+    return pipe(
+      programFiles,
+      Arr.filter((fileName) => projectFiles.has(fileName)),
+      Arr.flatMap((fileName) =>
+        Option.toArray(Option.fromUndefinedOr(program.getSourceFile(fileName))),
+      ),
+      Arr.filter((sourceFile) => !sourceFile.isDeclarationFile && !skipsTypeChecking(sourceFile)),
+    );
+  };
 
 const buildProject = Effect.fn(function* buildProject(
-  { compiler: { api, libraries }, generated, root }: Workspace,
+  { compiler, generated, root, marker }: Workspace,
   parsed: ParsedCommandLine,
   info: PackageInfo,
 ) {
   const entries = yield* dependencyEntries(info.directory);
-  const program = yield* Effect.sync(() =>
-    api.createProgram(
-      [
-        ...parsed.fileNames,
-        ...pipe(
-          entries,
-          Arr.map((entry) => entry.declarationsPath),
-        ),
-      ],
-      { ...parsed.options, noEmit: true },
-    ),
-  ).pipe(Effect.withSpan("createProgram"));
-  const checker = memoizedChecker(api, program.getProject().checker);
+  const { program, checker } = yield* checkedProgramOf(compiler, { root, marker })(parsed, entries);
   const options = yield* optionsKeyOf(parsed.options);
+  const programFiles = program.getSourceFileNames();
   return {
     packageName: info.name,
     workspaceDependencies: info.workspaceDependencies,
     program,
     checker,
-    sourceFiles: projectSourceFiles(program, parsed.fileNames, generated),
-    indexLibrary: libraryIndexOf({ cache: libraries, root, options }, checker, entries),
+    programFiles,
+    sourceFiles: projectSourceFiles(program, programFiles)(parsed.fileNames, generated),
+    indexLibrary: libraryIndexOf(
+      { cache: compiler.libraries, root, options },
+      entries,
+      libraryCheckerOf(compiler.api, parsed.options, entries),
+    ),
   } satisfies Project;
 });
-
-/** @hime5 repo-kit.project.compiler */
-export interface Compiler {
-  readonly api: API;
-  readonly libraries: LibraryCache;
-}
 
 /** @hime5 repo-kit.project.workspace */
 export interface Workspace {
   readonly compiler: Compiler;
   readonly root: string;
   readonly generated: readonly string[];
+  readonly marker: string;
 }
-
-/** @hime5 repo-kit.project.typescript-compiler */
-export const typeScriptCompiler = Effect.acquireRelease(
-  Effect.sync((): Compiler => ({
-    api: new API({ collectTiming: true }),
-    libraries: libraryCache(),
-  })),
-  ({ api }) =>
-    Effect.sync(() => {
-      api.close();
-    }),
-);
 
 const loadProject = Effect.fn(function* loadProject(workspace: Workspace, configPath: string) {
   const { compiler, root } = workspace;
@@ -220,23 +196,25 @@ const loadProject = Effect.fn(function* loadProject(workspace: Workspace, config
   const project = yield* buildProject(workspace, parsed.value, info);
   yield* Effect.annotateCurrentSpan({
     "msch.project.config": configPath,
-    "msch.project.program_files": project.program.getSourceFileNames().length,
+    "msch.project.program_files": project.programFiles.length,
     "msch.project.source_files": project.sourceFiles.length,
   });
   yield* annotateResources(compiler.api);
   return Option.some(project);
 });
 
-const releaseProject = (project: Project): Effect.Effect<void> =>
-  Effect.sync(() => {
-    project.program.dispose();
-  });
+const releaseProject =
+  (relay: Compiler["relay"]) =>
+  (project: Project): Effect.Effect<void> =>
+    Effect.sync(() => {
+      relay.hold(project.program);
+    });
 
-export const openWorkspace = Effect.fn(function* openWorkspace(root: string) {
+export const openWorkspace = Effect.fn(function* openWorkspace(root: string, marker: string) {
   const files = yield* RepositoryFiles;
   const compiler = yield* typeScriptCompiler;
   const generated = yield* files.generatedFiles(root);
-  const workspace: Workspace = { compiler, root, generated };
+  const workspace: Workspace = { compiler, root, generated, marker };
   return workspace;
 });
 
@@ -253,7 +231,11 @@ export const withProject =
           onNone: () => Effect.succeedNone,
           onSome: (project) => work(project).pipe(Effect.asSome),
         }),
-      (loaded) => Option.match(loaded, { onNone: () => Effect.void, onSome: releaseProject }),
+      (loaded) =>
+        Option.match(loaded, {
+          onNone: () => Effect.void,
+          onSome: releaseProject(workspace.compiler.relay),
+        }),
     );
 
 export const withIndexedProject =

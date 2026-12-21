@@ -39,8 +39,19 @@ const NODE_MODULES_SEGMENT = `/${NODE_MODULES}/`;
 /** @hime5 repo-kit.syntax.position-base */
 export const POSITION_BASE = 1;
 
-export const uniqueByReference = <Item>(items: readonly Item[]): readonly Item[] =>
-  Arr.dedupeWith(items, (left, right) => left === right);
+export const uniqueByReference = <Item>(items: readonly Item[]): readonly Item[] => [
+  ...new Set(items),
+];
+
+export const uniqueByKey =
+  <Item>(keyOf: (item: Item) => string) =>
+  (items: readonly Item[]): readonly Item[] => {
+    const firsts = new Map<string, Item>();
+    for (const item of items) {
+      firsts.getOrInsert(keyOf(item), item);
+    }
+    return [...firsts.values()];
+  };
 
 export const childrenOf = (node: Node): readonly Node[] => {
   const children: Node[] = [];

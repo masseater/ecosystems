@@ -13,7 +13,32 @@ const FORCE_KILL_AFTER = Duration.fromInputUnsafe("300 millis");
 /** @hime5 node-repo.test.process.interrupt-after */
 const INTERRUPT_AFTER = Duration.fromInputUnsafe("500 millis");
 
+/** @hime5 node-repo.test.process.lingering-child */
+const LINGERING_CHILD = [
+  "require('child_process')",
+  ".spawn('node', ['-e', \"process.on('SIGTERM', () => {}); setTimeout(() => {}, 3000)\"], { stdio: 'ignore' })",
+  ".unref()",
+].join("");
+
+/** @hime5 node-repo.test.process.lingering-force-kill-after */
+const LINGERING_FORCE_KILL_AFTER = Duration.fromInputUnsafe("2 seconds");
+
+/** @hime5 node-repo.test.process.lingering-limit */
+const LINGERING_LIMIT = Duration.fromInputUnsafe("1 second");
+
 const node = (script: string): Command => ({ command: "node", args: ["-e", script] });
+
+/** @hime5 node-repo.test.process.returns-before-its-children */
+const returnsBeforeItsChildren = Effect.gen(function* attached() {
+  const command = {
+    ...node(LINGERING_CHILD),
+    detached: false,
+    forceKillAfter: LINGERING_FORCE_KILL_AFTER,
+  };
+  const exit = yield* Effect.exit(mustSucceed(command).pipe(Effect.timeout(LINGERING_LIMIT)));
+
+  expect(Exit.isSuccess(exit)).toBe(true);
+}).pipe(TestClock.withLive);
 
 layer(nodeServices)("commands", (it) => {
   it.effect("a command that exits with 0 succeeds", () =>
@@ -93,6 +118,11 @@ layer(nodeServices)("command exits", (it) => {
 });
 
 layer(nodeServices)("command setup", (it) => {
+  it.effect(
+    "a command kept in the caller's process group returns without waiting for its children",
+    () => returnsBeforeItsChildren,
+  );
+
   it.effect("env adds to the parent environment instead of replacing it", () =>
     Effect.gen(function* extended() {
       const output = yield* outputOf({
