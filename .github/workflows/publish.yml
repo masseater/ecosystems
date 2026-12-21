@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       workspace:
-        description: Workspace directory to publish, such as libs/y8 or apps/yakusu
+        description: Workspace directory to publish, such as libs/msch or apps/yakusu
         required: true
         type: string
   workflow_call:
     inputs:
       workspace:
-        description: Workspace directory to publish, such as libs/y8 or apps/yakusu
+        description: Workspace directory to publish, such as libs/msch or apps/yakusu
         required: true
         type: string
     secrets:

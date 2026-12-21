@@ -1,9 +1,0 @@
-on:
-  push:
-  workflow_dispatch:
-    inputs:
-jobs:
-  a:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo hi

@@ -1,6 +1,0 @@
-name: cache
-runs:
-  using: composite
-  steps:
-    - run: echo cache
-      shell: bash

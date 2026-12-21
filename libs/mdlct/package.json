@@ -67,7 +67,7 @@
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/y8": "workspace:*",
+    "@r_masseater/y8": "catalog:",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "@types/validate-npm-package-name": "catalog:",
@@ -77,7 +77,7 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
-    "@r_masseater/y8": "workspace:*",
+    "@r_masseater/y8": "catalog:",
     "effect": "^4.1.0"
   },
   "peerDependenciesMeta": {

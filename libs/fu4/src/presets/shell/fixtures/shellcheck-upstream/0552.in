@@ -1,1 +1,0 @@
-runc exec ctr sh -x 'echo $HOME'

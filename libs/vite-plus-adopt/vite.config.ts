@@ -160,7 +160,7 @@ export default defineConfig({
       },
       test: {
         command: "vp test run",
-        dependsOn: ["build", "@r_masseater/h56m#native"],
+        dependsOn: ["build"],
         cache: LOCKED,
       },
       size: { command: "size-limit", dependsOn: ["build"] },

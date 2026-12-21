@@ -1,3 +1,4 @@
+import type { SyntaxNode } from "@r_masseater/fu4";
 import { Array as Arr, Number as Num, Option, Order, Predicate, String as Str, pipe } from "effect";
 import { isMap, isScalar, isSeq } from "yaml";
 import type { Document, Pair } from "yaml";
@@ -20,14 +21,9 @@ const NEXT = 1;
 const RANGE_END = 2;
 
 /**
- * @hime5 msch.yaml-nodes.edit
  * @internal
  */
-export interface Edit {
-  readonly start: number;
-  readonly end: number;
-  readonly text: string;
-}
+export type Edit = Pick<SyntaxNode, "start" | "end" | "text">;
 
 /** @internal */
 export const scalarText = (node: unknown): string =>
