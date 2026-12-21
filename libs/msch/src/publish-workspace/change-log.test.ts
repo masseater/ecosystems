@@ -1,4 +1,5 @@
-import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import { DEPENDENCY_SECTION } from "@r_masseater/node-repo/kestrion";
+import type { DependencySection, PackageJson } from "@r_masseater/node-repo/kestrion";
 import type { WorkspaceManifest } from "@r_masseater/node-repo/kestrion/pnpm";
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
@@ -19,15 +20,12 @@ const FIXED_SEEDS: readonly number[] = [ONE];
 /** @hime5 msch.test.change-log.authority */
 const AUTHORITY = "libs/msch/AGENTS.md";
 
-/** @hime5 msch.test.change-log.section */
-type Section = "dependencies" | "peerDependencies" | "devDependencies";
-
 /** @hime5 msch.test.change-log.catalog */
 type Catalog = "default" | "stack";
 
 /** @hime5 msch.test.change-log.plan */
 interface Plan {
-  readonly section: Section;
+  readonly runtime: boolean;
   readonly catalog: Catalog;
   readonly referenced: boolean;
   readonly movedCatalog: Catalog;
@@ -37,7 +35,7 @@ interface Plan {
 
 /** @hime5 msch.test.change-log.plan-arb */
 const planArb = record({
-  section: constantFrom<Section>("dependencies", "peerDependencies", "devDependencies"),
+  runtime: boolean(),
   catalog: constantFrom<Catalog>("default", "stack"),
   referenced: boolean(),
   movedCatalog: constantFrom<Catalog>("default", "stack"),
@@ -51,23 +49,42 @@ const SPECIFIERS: Readonly<Record<Catalog, string>> = {
   stack: "catalog:stack",
 };
 
-/** @hime5 msch.test.change-log.versions */
-const VERSIONS: Readonly<Record<"true" | "false", string>> = { true: "1.0.1", false: "1.0.0" };
+/** @hime5 msch.test.change-log.kept-version */
+const KEPT_VERSION = "1.0.0";
+
+/** @hime5 msch.test.change-log.raised-version */
+const RAISED_VERSION = "1.0.1";
 
 /** @hime5 msch.test.change-log.still */
 const STILL = { "@r_masseater/dep": "9.9.9" };
 
-const versionOf = (moved: boolean): string => VERSIONS[`${moved}`];
+const versionOf = (moved: boolean): string => {
+  if (moved) {
+    return RAISED_VERSION;
+  }
+  return KEPT_VERSION;
+};
+
+const sectionOf = (plan: Plan): DependencySection => {
+  if (plan.runtime) {
+    return DEPENDENCY_SECTION.peerDependencies;
+  }
+  return DEPENDENCY_SECTION.devDependencies;
+};
+
+const referencesOf = (plan: Plan): Readonly<Record<string, string>> => {
+  if (plan.referenced) {
+    return { "@r_masseater/dep": SPECIFIERS[plan.catalog] };
+  }
+  return {};
+};
 
 const manifestOf = (plan: Plan): PackageJson => {
-  const references = {
-    true: { "@r_masseater/dep": SPECIFIERS[plan.catalog] },
-    false: {},
-  }[`${plan.referenced}`];
+  const references = referencesOf(plan);
   return {
     name: "@r_masseater/tool",
     version: "1.0.0",
-    [plan.section]: { other: "^1.0.0", ...references },
+    [sectionOf(plan)]: { other: "^1.0.0", ...references },
   };
 };
 
@@ -123,10 +140,7 @@ oracleProperty({
     fixedSeeds: FIXED_SEEDS,
   },
   model: (plan) =>
-    plan.referenced &&
-    plan.section !== "devDependencies" &&
-    plan.moved &&
-    plan.movedCatalog === plan.catalog,
+    plan.referenced && plan.runtime && plan.moved && plan.movedCatalog === plan.catalog,
   driver: (plan, observe) => {
     observe("moved", movedFor(plan));
   },

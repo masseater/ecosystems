@@ -14,7 +14,7 @@ import {
   pipe,
 } from "effect";
 
-import { workspaceManifest } from "#/workspace/workspace-manifest.ts";
+import { workspaceManifest } from "#/workspace/index.ts";
 
 /** @hime5 msch.change-log.workspace-file */
 const WORKSPACE_FILE = "pnpm-workspace.yaml";
