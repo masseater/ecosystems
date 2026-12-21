@@ -4,7 +4,8 @@
   "description": "String values whose meaning is the same wherever they appear, such as file extensions, file names and Git refs, for code that must not spell them again.",
   "keywords": [
     "constants",
-    "glossary"
+    "glossary",
+    "tanstack-intent"
   ],
   "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/glossary#readme",
   "bugs": {
@@ -18,7 +19,8 @@
   },
   "files": [
     "LICENSE",
-    "dist"
+    "dist",
+    "skills"
   ],
   "type": "module",
   "sideEffects": false,
@@ -35,6 +37,8 @@
     "provenance": true
   },
   "devDependencies": {
+    "effect": "catalog:stack",
+    "minimatch": "catalog:",
     "publint": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"

@@ -825,6 +825,12 @@ importers:
 
   libs/glossary:
     devDependencies:
+      effect:
+        specifier: catalog:stack
+        version: 4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1)
+      minimatch:
+        specifier: 'catalog:'
+        version: 11.0.13
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -1124,10 +1130,6 @@ importers:
         version: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/node-repo:
-    dependencies:
-      '@r_masseater/glossary':
-        specifier: workspace:*
-        version: link:../glossary
     devDependencies:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 'catalog:'
@@ -1162,6 +1164,9 @@ importers:
       '@pnpm/workspace.workspace-manifest-writer':
         specifier: 'catalog:'
         version: 1100.2.13
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/quinvaro':
         specifier: workspace:*
         version: link:../quinvaro
@@ -1206,11 +1211,10 @@ importers:
         version: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/quinvaro:
-    dependencies:
+    devDependencies:
       '@r_masseater/glossary':
         specifier: workspace:*
         version: link:../glossary
-    devDependencies:
       '@tanstack/oracles':
         specifier: 'catalog:'
         version: 0.0.7(fast-check@4.11.0)(vitest@5.1.2)
@@ -1300,10 +1304,6 @@ importers:
         version: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1)
 
   libs/repo-kit:
-    dependencies:
-      '@r_masseater/glossary':
-        specifier: workspace:*
-        version: link:../glossary
     devDependencies:
       '@effect/platform-node-shared':
         specifier: 'catalog:'
@@ -1314,6 +1314,9 @@ importers:
       '@npmcli/package-json':
         specifier: 'catalog:'
         version: 8.0.1
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
@@ -1385,6 +1388,9 @@ importers:
       '@effect/platform-node-shared':
         specifier: 'catalog:'
         version: 4.2.1(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))
+      '@r_masseater/glossary':
+        specifier: workspace:*
+        version: link:../glossary
       '@r_masseater/h56m':
         specifier: 'catalog:'
         version: 0.18.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))(effect@4.2.1(patch_hash=8b91b41a21f5924112a1e0e430bf7240bd2dede8e6f647ea8b2668ed00e094a1))(vite-plus@1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.0)(publint@0.3.25)(typescript@7.1.0-dev.20261129.1)(yaml@2.9.1))

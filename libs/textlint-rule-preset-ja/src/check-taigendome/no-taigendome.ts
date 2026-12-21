@@ -1,3 +1,4 @@
+import { SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
 import type {
   TxtHeaderNode,
   TxtNode,
@@ -27,9 +28,6 @@ const PARENTHESIS_MARKS: ReadonlySet<string> = new Set(["(", "（"]);
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-definition-type */
 const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.jsx-file */
-const JSX_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx"] as const;
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.no-offset */
 const NO_OFFSET = 0;
@@ -233,7 +231,7 @@ const checkerOf =
 
 const isJsxFile = (filePath: string): boolean =>
   pipe(
-    JSX_EXTENSIONS,
+    SCRIPT_EXTENSIONS,
     Arr.some((ext) => Str.endsWith(ext)(filePath)),
   );
 

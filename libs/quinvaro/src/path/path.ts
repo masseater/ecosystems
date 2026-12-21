@@ -1,4 +1,4 @@
-import { TEST_FILE_EXTENSIONS, TEST_FILE_MARKER } from "@r_masseater/glossary";
+import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "@r_masseater/glossary";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 quinvaro.path.separator */
@@ -21,7 +21,7 @@ const ONE = 1;
 
 /** @hime5 quinvaro.path.test-file-suffixes */
 export const TEST_FILE_SUFFIXES: readonly string[] = pipe(
-  TEST_FILE_EXTENSIONS,
+  SCRIPT_EXTENSIONS,
   Arr.map((extension) => `${TEST_FILE_MARKER}${extension}`),
 );
 

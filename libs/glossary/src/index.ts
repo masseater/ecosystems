@@ -34,8 +34,8 @@ export const VITE_CONFIG_FILE = "vite.config.ts";
 /** @hime5 glossary.test-file-marker */
 export const TEST_FILE_MARKER = ".test";
 
-/** @hime5 glossary.test-file-extensions */
-export const TEST_FILE_EXTENSIONS = [
+/** @hime5 glossary.script-extensions */
+export const SCRIPT_EXTENSIONS = [
   ".ts",
   ".tsx",
   ".mts",
