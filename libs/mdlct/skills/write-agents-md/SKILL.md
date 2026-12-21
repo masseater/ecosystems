@@ -14,14 +14,14 @@ Write the file in its shape, run y8, and fix each finding at its cause.
 Install y8 and the preset as for skills, and pass the root sections through the `agents` option of `mdlct()`:
 
 ```sh
-vp add -D @r_masseater/y8 @r_masseater/mdlct effect @effect/platform-node-shared
+vp add -D @r_masseater/y8 @r_masseater/y8-rules @r_masseater/mdlct @r_masseater/vpa @r_masseater/vpa-lintframe effect @effect/platform-node-shared
 ```
 
 ```ts
-import "@r_masseater/y8/vite";
 import { mdlct } from "@r_masseater/mdlct/y8";
-import { recommended } from "@r_masseater/y8/presets";
-import { defineConfig } from "vite-plus";
+import { defineConfig } from "@r_masseater/vpa";
+import { y8 } from "@r_masseater/y8";
+import { recommended } from "@r_masseater/y8-rules";
 
 export default defineConfig({
   y8: {
@@ -35,6 +35,7 @@ export default defineConfig({
       }),
     ],
   },
+  run: { tasks: { y8: y8.task } },
 });
 ```
 

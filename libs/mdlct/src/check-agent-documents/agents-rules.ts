@@ -1,7 +1,6 @@
-import { TAG } from "@r_masseater/y8";
 import {
+  TAG,
   afterTitle,
-  bannedHeading,
   defineRule,
   descendants,
   directoryOf,
@@ -16,9 +15,9 @@ import {
   stringsOption,
   subHeadingsOf,
   titleOf,
-  titleRule,
-} from "@r_masseater/y8/rules";
-import type { MarkdownNode, Rule, RuleContext, Section } from "@r_masseater/y8/rules";
+} from "@r_masseater/y8";
+import type { MarkdownNode, Rule, RuleContext, Section } from "@r_masseater/y8";
+import { bannedHeading, titleRule } from "@r_masseater/y8-rules";
 import { Array as Arr, Option, Predicate, pipe } from "effect";
 
 /** @hime5 mdlct.agents-rules.one */

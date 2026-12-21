@@ -1,14 +1,10 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { lint } from "@r_masseater/y8";
-import type { Diagnostic, Y8Config } from "@r_masseater/y8";
-import { recommended } from "@r_masseater/y8/presets";
+import { recommended } from "@r_masseater/y8-rules";
 import {
   Array as Arr,
   Effect,
-  FileSystem,
   Option,
-  Path,
   Record as Rec,
   Result,
   Schema,
@@ -18,6 +14,7 @@ import {
 import { expect } from "vite-plus/test";
 
 import { mdlct } from "#/check-agent-documents/index.ts";
+import { lintFiles } from "#/lint-repository.ts";
 import { readSkillDocument } from "#/skill/index.ts";
 
 import { intentSkillText } from "./intent-skill.ts";
@@ -33,11 +30,10 @@ import {
 import type { Files } from "./write-agent-skills.test.fixture.ts";
 
 /** @hime5 mdlct.test.skill-tasks.skill-config */
-const SKILL_CONFIG: Y8Config = { cache: false, extends: [recommended(), mdlct()] };
+const SKILL_CONFIG: ReturnType<typeof mdlct> = { extends: [recommended(), mdlct()] };
 
 /** @hime5 mdlct.test.skill-tasks.agents-config */
-const AGENTS_CONFIG: Y8Config = {
-  cache: false,
+const AGENTS_CONFIG: ReturnType<typeof mdlct> = {
   extends: [
     recommended(),
     mdlct({ agents: { sections: [["Tech stack"], ["Commands"], ["Rules"]] } }),
@@ -72,31 +68,14 @@ const failedOf = (expectations: readonly Expectation[]): readonly string[] =>
     Arr.map(({ problem }) => problem),
   );
 
-const isMarkdown = Str.endsWith(".md");
-
-const lintFiles = Effect.fn(function* lintFiles(files: Files, config: Y8Config) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const root = yield* fileSystem.makeTempDirectoryScoped();
-  for (const [name, text] of Rec.toEntries(files)) {
-    yield* fileSystem.makeDirectory(path.dirname(path.join(root, name)), { recursive: true });
-    yield* fileSystem.writeFileString(path.join(root, name), text);
-  }
-  return yield* lint({
-    root,
-    files: pipe(Rec.keys(files), Arr.filter(isMarkdown)),
-    projectFiles: Rec.keys(files),
-    config,
-  });
-}, Effect.scoped);
-
 const errorsIn =
   (inScope: (path: string) => boolean) =>
-  (diagnostics: readonly Diagnostic[]): readonly string[] =>
+  (diagnostics: Effect.Success<ReturnType<typeof lintFiles>>): readonly string[] =>
     pipe(
       diagnostics,
-      Arr.filter(({ severity, path }) => severity === "error" && inScope(path)),
-      Arr.map(({ path, rule }) => `${path} ${rule}`),
+      Arr.filter(({ file }) => inScope(file)),
+      Arr.map(({ file, rule }) => `${file} ${rule}`),
+      Arr.sortBy(Str.Order),
     );
 
 const packedOf = (text: string): typeof Packed.Type =>
@@ -166,9 +145,9 @@ layer(nodeServices)("skill task: write-agent-skills", (it) => {
       expect(problems).toStrictEqual([
         `${NEW_SKILL} mdlct/frontmatter`,
         `${NEW_SKILL} mdlct/heading-form`,
-        `${NEW_SKILL} skill-md/no-skill-names`,
-        `${NEW_SKILL} mdlct/unpinned-url`,
         `${NEW_SKILL} mdlct/unarchived-url`,
+        `${NEW_SKILL} mdlct/unpinned-url`,
+        `${NEW_SKILL} skill-md/no-skill-names`,
         "skills/configure-widgets/references/lazy-widgets.md mdlct/document-frontmatter",
         "packed requires lacks install-widgets",
       ]);
@@ -201,10 +180,10 @@ layer(nodeServices)("skill task: write-agents-md", (it) => {
       const problems = yield* gradeAgents(AGENTS_SECTIONED);
 
       expect(problems).toStrictEqual([
+        `${ROOT_AGENTS} agents-md/no-structure`,
+        `${ROOT_AGENTS} agents-md/no-structure`,
         `${ROOT_AGENTS} agents-md/sections`,
         `${ROOT_AGENTS} agents-md/stack-sentence`,
-        `${ROOT_AGENTS} agents-md/no-structure`,
-        `${ROOT_AGENTS} agents-md/no-structure`,
         `${WORKSPACE_AGENTS} agents-md/workspace-shape`,
       ]);
     }),

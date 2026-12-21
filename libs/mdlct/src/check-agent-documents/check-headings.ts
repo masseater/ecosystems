@@ -1,12 +1,12 @@
-import { TAG } from "@r_masseater/y8";
 import {
+  TAG,
   descendants,
   destinationOf,
   headingsOf,
   sectionLevel,
   sectionsOf,
-} from "@r_masseater/y8/rules";
-import type { Heading, RuleContext, Section } from "@r_masseater/y8/rules";
+} from "@r_masseater/y8";
+import type { Heading, RuleContext, Section } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { PREREQUISITES, isSkillUrl } from "#/skill/index.ts";

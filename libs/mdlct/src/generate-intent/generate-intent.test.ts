@@ -8,8 +8,8 @@ import { generateIntent } from "./generate-intent.ts";
 /** @hime5 mdlct.test.generate-intent.fixture */
 const FIXTURE = new URL("../../fixtures/intent", import.meta.url).pathname;
 
-/** @hime5 mdlct.test.generate-intent.msch */
-const MSCH = new URL("../../../msch", import.meta.url).pathname;
+/** @hime5 mdlct.test.generate-intent.plugins */
+const PLUGINS = new URL("../../../agent-effect-plugins", import.meta.url).pathname;
 
 /** @hime5 mdlct.test.generate-intent.skills */
 const SKILLS = [
@@ -48,14 +48,14 @@ const requiresOfReal = Effect.fn(function* requiresOfReal() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();
-  yield* fs.copyFile(path.join(MSCH, "package.json"), path.join(root, "package.json"));
-  yield* fs.copy(path.join(MSCH, "skills"), path.join(root, "skills"));
+  yield* fs.copyFile(path.join(PLUGINS, "package.json"), path.join(root, "package.json"));
+  yield* fs.copy(path.join(PLUGINS, "skills"), path.join(root, "skills"));
   yield* generateIntent(root);
   const text = yield* fs.readFileString(
-    path.join(root, "skills", "configure-msch-workspace", "SKILL.md"),
+    path.join(root, "skills", "generate-plugin-files", "SKILL.md"),
   );
 
-  expect(text).toContain("requires:\n  - set-up-msch-repository\n");
+  expect(text).toContain("requires:\n  - write-plugin-hooks\n");
 }, Effect.scoped);
 
 layer(nodeServices)("generateIntent", (it) => {

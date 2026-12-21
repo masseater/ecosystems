@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { Duration, Effect, Exit } from "effect";
+import { Array as Arr, Duration, Effect, Exit } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vite-plus/test";
 
@@ -14,11 +14,14 @@ const FORCE_KILL_AFTER = Duration.fromInputUnsafe("300 millis");
 const INTERRUPT_AFTER = Duration.fromInputUnsafe("500 millis");
 
 /** @hime5 node-repo.test.process.lingering-child */
-const LINGERING_CHILD = [
-  "require('child_process')",
-  ".spawn('node', ['-e', \"process.on('SIGTERM', () => {}); setTimeout(() => {}, 3000)\"], { stdio: 'ignore' })",
-  ".unref()",
-].join("");
+const LINGERING_CHILD = Arr.join(
+  [
+    "require('child_process')",
+    ".spawn('node', ['-e', \"process.on('SIGTERM', () => {}); setTimeout(() => {}, 3000)\"], { stdio: 'ignore' })",
+    ".unref()",
+  ],
+  "",
+);
 
 /** @hime5 node-repo.test.process.lingering-force-kill-after */
 const LINGERING_FORCE_KILL_AFTER = Duration.fromInputUnsafe("2 seconds");

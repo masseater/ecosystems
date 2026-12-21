@@ -1,10 +1,10 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { lint } from "@r_masseater/y8";
-import type { Y8Config } from "@r_masseater/y8";
-import { recommended } from "@r_masseater/y8/presets";
-import { Array as Arr, Effect, FileSystem, Order, Path, Schema, String as Str, pipe } from "effect";
+import { recommended } from "@r_masseater/y8-rules";
+import { Array as Arr, Effect, FileSystem, Option, Order, Path, Schema, pipe } from "effect";
 import { expect } from "vite-plus/test";
+
+import { lintRoot } from "#/lint-repository.ts";
 
 import { mdlct } from "./mdlct-preset.ts";
 
@@ -14,10 +14,8 @@ const FIXTURES = new URL("../../fixtures", import.meta.url).pathname;
 /** @hime5 mdlct.test.dialect-rules.expected */
 const EXPECTED = "expected.json";
 
-const isMarkdown = Str.endsWith(".md");
-
 /** @hime5 mdlct.test.dialect-rules.config */
-const CONFIG: Y8Config = { extends: [recommended(), mdlct()], cache: false };
+const CONFIG: ReturnType<typeof mdlct> = { extends: [recommended(), mdlct()] };
 
 /** @hime5 mdlct.test.dialect-rules.shown */
 const SHOWN = /^(?:mdlct\/|docs\/link-target-exists$|skill-md\/script-commands-outside-skill-md$)/u;
@@ -38,29 +36,23 @@ const copyFixture = Effect.fn(function* copyFixture(name: string) {
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped();
   yield* fs.copy(path.join(FIXTURES, name), root);
-  const listed = yield* fs.readDirectory(root, { recursive: true });
-  const files = pipe(
-    listed,
-    Arr.map((file) => Str.replaceAll(path.sep, "/")(file)),
-    Arr.filter((file) => file !== EXPECTED),
-  );
   const text = yield* fs.readFileString(path.join(root, EXPECTED));
+  yield* fs.remove(path.join(root, EXPECTED));
   const expected = yield* Schema.decodeEffect(Expected)(text);
-  return { root, files, expected };
+  return { root, expected };
 });
 
 const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
-  const { root, files, expected } = yield* copyFixture(name);
-  const diagnostics = yield* lint({
-    root,
-    files: pipe(files, Arr.filter(isMarkdown)),
-    projectFiles: files,
-    config: CONFIG,
-  });
+  const { root, expected } = yield* copyFixture(name);
+  const diagnostics = yield* lintRoot(root, CONFIG);
   const reported = pipe(
     diagnostics,
     Arr.filter(({ rule }) => SHOWN.test(rule)),
-    Arr.map(({ rule, path: file, line }) => ({ rule, file, line })),
+    Arr.map(({ rule, file, line }) => ({
+      rule,
+      file,
+      line: Option.getOrThrow(Option.fromUndefinedOr(line)),
+    })),
     Arr.sortWith((each) => each, byPlace),
   );
 

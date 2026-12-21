@@ -1,6 +1,5 @@
-import { TAG } from "@r_masseater/y8";
 import {
-  bannedHeading,
+  TAG,
   defineRule,
   descendants,
   directoryOf,
@@ -14,8 +13,9 @@ import {
   stringsOption,
   subHeadingsOf,
   titleOf,
-} from "@r_masseater/y8/rules";
-import type { Frontmatter, Rule, RuleContext } from "@r_masseater/y8/rules";
+} from "@r_masseater/y8";
+import type { Frontmatter, Rule, RuleContext } from "@r_masseater/y8";
+import { bannedHeading } from "@r_masseater/y8-rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 /** @hime5 mdlct.skill-rules.first-line */

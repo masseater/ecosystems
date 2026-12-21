@@ -67,21 +67,29 @@
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
+    "@r_masseater/vpa": "catalog:",
+    "@r_masseater/vpa-lintframe": "catalog:",
     "@r_masseater/y8": "catalog:",
+    "@r_masseater/y8-rules": "catalog:",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "@types/validate-npm-package-name": "catalog:",
     "effect": "catalog:stack",
+    "string-width": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
     "@r_masseater/y8": "catalog:",
+    "@r_masseater/y8-rules": "catalog:",
     "effect": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "@r_masseater/y8": {
+      "optional": true
+    },
+    "@r_masseater/y8-rules": {
       "optional": true
     }
   },

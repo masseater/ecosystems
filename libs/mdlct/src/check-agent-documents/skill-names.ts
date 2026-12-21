@@ -1,5 +1,5 @@
-import { TAG } from "@r_masseater/y8";
 import {
+  TAG,
   defineRule,
   descendants,
   destinationOf,
@@ -7,8 +7,8 @@ import {
   skillNamesIn,
   stringOption,
   stringsOption,
-} from "@r_masseater/y8/rules";
-import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8/rules";
+} from "@r_masseater/y8";
+import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 /** @hime5 mdlct.skill-names.hyphen */

@@ -1,14 +1,14 @@
 import { segments } from "@r_masseater/quinvaro";
-import { TAG } from "@r_masseater/y8";
 import {
+  TAG,
   codeTextOf,
   defineRule,
   descendants,
   directoryOf,
   joinPath,
   normalized,
-} from "@r_masseater/y8/rules";
-import type { Rule, RuleContext } from "@r_masseater/y8/rules";
+} from "@r_masseater/y8";
+import type { Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 import { scriptMentions } from "#/skill/index.ts";

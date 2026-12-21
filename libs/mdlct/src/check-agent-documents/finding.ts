@@ -1,4 +1,4 @@
-import type { Report } from "@r_masseater/y8/rules";
+import type { Report } from "@r_masseater/y8";
 
 /**
  * @hime5 mdlct.finding.rule-id

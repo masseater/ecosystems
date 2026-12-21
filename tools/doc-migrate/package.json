@@ -14,7 +14,7 @@
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
-    "@r_masseater/hime5": "workspace:*",
+    "@r_masseater/hime5": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/repo-kit": "workspace:*",
     "comment-parser": "catalog:",

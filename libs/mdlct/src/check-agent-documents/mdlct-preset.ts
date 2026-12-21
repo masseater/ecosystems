@@ -1,5 +1,7 @@
-import { agnix, definePlugin, turned } from "@r_masseater/y8/rules";
-import type { Plugin, RuleSet, Y8Config } from "@r_masseater/y8/rules";
+import { definePlugin } from "@r_masseater/y8";
+import type { Y8Settings } from "@r_masseater/y8";
+import { agnix, turned } from "@r_masseater/y8-rules";
+import type { RuleSet } from "@r_masseater/y8-rules";
 import { Struct } from "effect";
 
 import { agentsMd } from "./agents-md-preset.ts";
@@ -41,9 +43,11 @@ const SKILL: RuleSet = {
 };
 
 /** @hime5 mdlct.mdlct-preset.dialect-plugin */
-export const dialectPlugin: Plugin = definePlugin({ rules: DIALECT.rules });
+export const dialectPlugin: ReturnType<typeof definePlugin> = definePlugin({
+  rules: DIALECT.rules,
+});
 
-const dialect = (): Y8Config => ({
+const dialect = (): Y8Settings => ({
   plugins: { [DIALECT.plugin]: dialectPlugin },
   rules: turned("off")(DIALECT),
   overrides: [
@@ -56,8 +60,8 @@ const dialect = (): Y8Config => ({
   ],
 });
 
-const agentConfig = (): Y8Config => ({
-  plugins: { agnix },
+const agentConfig = (): Y8Settings => ({
+  extends: [agnix()],
   rules: { "agnix/REF-002": "off", "agnix/AS-013": "off" },
 });
 
@@ -67,6 +71,6 @@ export interface MdlctOptions {
   readonly skills?: SkillMdOptions;
 }
 
-export const mdlct = (options: MdlctOptions = {}): Y8Config => ({
+export const mdlct = (options: MdlctOptions = {}): Y8Settings => ({
   extends: [dialect(), agentsMd(options.agents), skillMd(options.skills), agentConfig()],
 });

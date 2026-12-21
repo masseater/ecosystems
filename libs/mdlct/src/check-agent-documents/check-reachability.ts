@@ -1,4 +1,4 @@
-import type { RuleContext } from "@r_masseater/y8/rules";
+import type { RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import {

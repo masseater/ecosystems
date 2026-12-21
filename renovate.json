@@ -1,19 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>masseater/ecosystems//libs/msch/renovate",
+    "github>masseater/msch//libs/msch/renovate",
     "github>masseater/ecosystems//libs/vite-plus-adopt/renovate"
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^libs/msch/src/repository-tasks\\.ts$/"],
-      "matchStrings": [
-        "\"(?<depName>[\\w.-]+/[\\w.-]+)\": \\{\\s*version: \"(?<currentValue>[0-9][^\"]*)\""
-      ],
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v?(?<version>.+)$"
-    }
   ],
   "packageRules": [
     {

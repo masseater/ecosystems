@@ -1,19 +1,9 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { lint } from "@r_masseater/y8";
-import type { Diagnostic, Y8Config, Y8Error } from "@r_masseater/y8";
-import { recommended } from "@r_masseater/y8/presets";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  ManagedRuntime,
-  Path,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "effect";
-import type { PlatformError } from "effect/PlatformError";
+import { recommended } from "@r_masseater/y8-rules";
+import { Array as Arr, Effect, ManagedRuntime, String as Str, pipe } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
+
+import { lintFiles } from "#/lint-repository.ts";
 
 import { mdlct } from "./mdlct-preset.ts";
 
@@ -23,8 +13,7 @@ const services = ManagedRuntime.make(nodeServices);
 afterAll(() => services.dispose());
 
 /** @hime5 mdlct.test.mdlct-preset.recommended */
-const RECOMMENDED: Y8Config = {
-  cache: false,
+const RECOMMENDED: ReturnType<typeof mdlct> = {
   extends: [
     recommended(),
     mdlct({
@@ -40,34 +29,14 @@ const RECOMMENDED: Y8Config = {
 
 const lintRepository = (
   files: Readonly<Record<string, string>>,
-  config: Y8Config = RECOMMENDED,
-): Effect.Effect<
-  readonly Diagnostic[],
-  Y8Error | PlatformError,
-  FileSystem.FileSystem | Path.Path
-> =>
-  Effect.gen(function* fixture() {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const root = yield* fileSystem.makeTempDirectoryScoped();
-    for (const [name, text] of Rec.toEntries(files)) {
-      yield* fileSystem.makeDirectory(path.dirname(path.join(root, name)), { recursive: true });
-      yield* fileSystem.writeFileString(path.join(root, name), text);
-    }
-    const markdown = pipe(Rec.keys(files), Arr.filter(Str.endsWith(".md")));
-    return yield* lint({
-      root,
-      files: markdown,
-      projectFiles: Rec.keys(files),
-      config,
-    });
-  }).pipe(Effect.scoped);
+  config: ReturnType<typeof mdlct> = RECOMMENDED,
+): ReturnType<typeof lintFiles> => lintFiles(files, config);
 
-const errorsOf = (diagnostics: readonly Diagnostic[]): readonly string[] =>
+const errorsOf = (diagnostics: Effect.Success<ReturnType<typeof lintFiles>>): readonly string[] =>
   pipe(
     diagnostics,
-    Arr.filter(({ severity }) => severity === "error"),
-    Arr.map(({ path, rule }) => `${path} ${rule}`),
+    Arr.map(({ file, rule }) => `${file} ${rule}`),
+    Arr.sortBy(Str.Order),
   );
 
 /** @hime5 mdlct.test.mdlct-preset.package */
@@ -119,28 +88,28 @@ test("each file kind gets its own rules", () =>
     const diagnostics = yield* lintRepository(FAILING);
 
     expect(errorsOf(diagnostics)).toStrictEqual([
-      "AGENTS.md markdownlint/MD041",
-      "AGENTS.md agents-md/title",
       "AGENTS.md agents-md/sections",
       "AGENTS.md agents-md/skill-owned",
-      "README.md readme/summary",
-      "README.md readme/usage",
+      "AGENTS.md agents-md/title",
+      "AGENTS.md markdownlint/MD041",
+      "README.md docs/link-target-exists",
       "README.md readme/agent-skills",
-      "README.md readme/title",
       "README.md readme/no-feature-list",
       "README.md readme/no-unshipped-links",
-      "README.md docs/link-target-exists",
-      "pkg/AGENTS.md agents-md/workspace-shape",
-      "pkg/AGENTS.md agents-md/no-skill-names",
+      "README.md readme/summary",
+      "README.md readme/title",
+      "README.md readme/usage",
       "pkg/AGENTS.md agents-md/code-paths-exist",
       "pkg/AGENTS.md agents-md/english",
-      "skills/demo/SKILL.md mdlct/frontmatter",
-      "skills/demo/SKILL.md skill-md/title",
-      "skills/demo/SKILL.md skill-md/purpose-first",
-      "skills/demo/SKILL.md skill-md/description-person",
+      "pkg/AGENTS.md agents-md/no-skill-names",
+      "pkg/AGENTS.md agents-md/workspace-shape",
       "skills/demo/SKILL.md agnix/AS-004",
       "skills/demo/SKILL.md agnix/AS-017",
+      "skills/demo/SKILL.md mdlct/frontmatter",
+      "skills/demo/SKILL.md skill-md/description-person",
       "skills/demo/SKILL.md skill-md/no-when-section",
+      "skills/demo/SKILL.md skill-md/purpose-first",
+      "skills/demo/SKILL.md skill-md/title",
     ]);
   }).pipe(services.runPromise));
 
