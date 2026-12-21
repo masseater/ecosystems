@@ -1,3 +1,4 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { captured } from "@r_masseater/node-repo/process";
 import { afterFirstSegment, isInside, parent } from "@r_masseater/quinvaro";
 import {
@@ -15,7 +16,6 @@ import {
 import type { Cause, PlatformError } from "effect";
 import { HttpClientRequest } from "effect/http";
 import type { HttpClient, HttpClientError } from "effect/http";
-import type { ChildProcessSpawner } from "effect/process";
 
 import type { RemoteSkillSource } from "#/config/index.ts";
 import { checksFailed, toolFailed } from "#/errors.ts";
@@ -33,7 +33,7 @@ import { skillNameOf } from "./skill-frontmatter.ts";
 export type GitServices =
   | FileSystem.FileSystem
   | Path.Path
-  | ChildProcessSpawner.ChildProcessSpawner;
+  | Effect.Services<ReturnType<typeof captured>>;
 
 /** @hime5 vite-plus-adopt.archive.git-error */
 type GitError = VpToolsError | PlatformError.PlatformError;
@@ -67,9 +67,6 @@ export interface FoundSkill {
  * @internal
  */
 export const SEPARATOR = "/";
-
-/** @hime5 vite-plus-adopt.archive.skill-file */
-const SKILL_FILE = "SKILL.md";
 
 /** @hime5 vite-plus-adopt.archive.start */
 const START = 0;

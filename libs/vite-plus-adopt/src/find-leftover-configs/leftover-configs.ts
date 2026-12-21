@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { readRawPackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 import type { FileSystem, PlatformError } from "effect";
@@ -11,9 +12,6 @@ import type { Finding } from "#/report.ts";
 
 /** @hime5 vite-plus-adopt.leftover-configs.rule */
 const RULE = "config-outside-vite-config";
-
-/** @hime5 vite-plus-adopt.leftover-configs.manifest */
-const MANIFEST = "package.json";
 
 /** @hime5 vite-plus-adopt.leftover-configs.concurrency */
 const CONCURRENCY = 8;
@@ -100,7 +98,7 @@ const manifestFindings = (tool: AdoptedTool, { root }: CheckContext): LeftoverEf
       return [];
     }
     const path = yield* Path.Path;
-    const files = yield* listGitFiles(root, globsOf([`**/${MANIFEST}`]));
+    const files = yield* listGitFiles(root, globsOf([`**/${PACKAGE_JSON_FILE}`]));
     const perFile = yield* Effect.forEach(
       files,
       (file) =>

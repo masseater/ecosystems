@@ -1,3 +1,4 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { defineRule, directoryOf, skillNameFromPath } from "@r_masseater/y8";
 import type { Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, Struct, pipe } from "effect";
@@ -23,9 +24,6 @@ const NODE_MODULES = "node_modules";
 /** @hime5 mdlct.dialect-rules.skills */
 const SKILLS = "skills";
 
-/** @hime5 mdlct.dialect-rules.skill-md */
-const SKILL_MD = "SKILL.md";
-
 const nameOf = (context: RuleContext, file: string): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(context.manifestOf(file)),
@@ -50,7 +48,7 @@ const localKeysOf = (context: RuleContext): ReadonlySet<string> =>
   );
 
 const installedPath = (reference: SkillReference): string =>
-  Arr.join([NODE_MODULES, reference.package, SKILLS, reference.skill, SKILL_MD], SEPARATOR);
+  Arr.join([NODE_MODULES, reference.package, SKILLS, reference.skill, SKILL_FILE], SEPARATOR);
 
 const installed = (context: RuleContext, reference: SkillReference): boolean => {
   const text = context.readText(installedPath(reference));
@@ -75,7 +73,7 @@ const directoryNameOf = (context: RuleContext): string =>
   );
 
 const isSkillMd = (file: string): boolean =>
-  Option.contains(Arr.last(Str.split(SEPARATOR)(file)), SKILL_MD);
+  Option.contains(Arr.last(Str.split(SEPARATOR)(file)), SKILL_FILE);
 
 const frontmatterFindingsOf = (context: RuleContext): readonly Finding[] =>
   Option.match(Option.liftPredicate(context.filename, isSkillMd), {

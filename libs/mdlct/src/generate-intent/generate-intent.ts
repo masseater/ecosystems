@@ -1,12 +1,10 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
 
 import { intentSkillText } from "./intent-skill.ts";
 
 /** @hime5 mdlct.generate-intent.skills-directory */
 const SKILLS = "skills";
-
-/** @hime5 mdlct.generate-intent.skill-file */
-const SKILL_FILE = "SKILL.md";
 
 /** @hime5 mdlct.generate-intent.path-separator */
 const SEPARATOR = "/";

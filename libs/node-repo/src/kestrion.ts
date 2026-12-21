@@ -3,7 +3,6 @@ export {
   DEPENDENCY_SECTION,
   DEPENDENCY_SECTIONS,
   Native,
-  PACKAGE_JSON_FILE,
   PackageJsonSchema,
   PublishConfig,
   RUNTIME_SECTIONS,

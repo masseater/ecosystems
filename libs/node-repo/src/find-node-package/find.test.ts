@@ -1,9 +1,8 @@
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "@effect/vitest";
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Option, String as Str } from "effect";
-
-import { PACKAGE_JSON_FILE } from "#/package-json/index.ts";
 
 import { findPackageJson, installedPackageJson, packageJsonAbove } from "./find.ts";
 

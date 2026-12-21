@@ -1,6 +1,7 @@
 import { findPackageJSON } from "node:module";
 import { pathToFileURL } from "node:url";
 
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Function as Fn, Option, String as Str, pipe } from "effect";
 
 /** @hime5 node-repo.find.data-first-arity */
@@ -9,11 +10,8 @@ const DATA_FIRST_ARITY = 2;
 /** @hime5 node-repo.find.directory-suffix */
 const DIRECTORY_SUFFIX = "/";
 
-/** @hime5 node-repo.find.manifest */
-const MANIFEST = "package.json";
-
 /** @hime5 node-repo.find.manifest-suffixes */
-const MANIFEST_SUFFIXES = [`/${MANIFEST}`, `\\${MANIFEST}`];
+const MANIFEST_SUFFIXES = [`/${PACKAGE_JSON_FILE}`, `\\${PACKAGE_JSON_FILE}`];
 
 const isManifest = (path: string): boolean =>
   pipe(

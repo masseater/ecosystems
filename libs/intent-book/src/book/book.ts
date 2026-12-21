@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { withoutSuffix } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
@@ -51,16 +52,13 @@ const TYPE_ORDER: readonly string[] = [
 /** @hime5 intent-book.book.untyped-skill-type */
 const OTHER = "other";
 
-/** @hime5 intent-book.book.markdown-suffix */
-const MARKDOWN_SUFFIX = ".md";
-
 /** @hime5 intent-book.book.require-separator */
 const REQUIRE_SEPARATOR = "#";
 
 /** @hime5 intent-book.book.no-depth */
 const NO_DEPTH = 0;
 
-const stripMarkdownSuffix = withoutSuffix(MARKDOWN_SUFFIX);
+const stripMarkdownSuffix = withoutSuffix(MARKDOWN_EXTENSION);
 
 /** @hime5 intent-book.book.one-level */
 const ONE_LEVEL = 1;

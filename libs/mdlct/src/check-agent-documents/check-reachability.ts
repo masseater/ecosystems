@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION, SKILL_FILE } from "@r_masseater/glossary";
 import type { RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
@@ -11,10 +12,6 @@ import {
 
 import type { Finding } from "./finding.ts";
 
-/** @hime5 mdlct.check-reachability.skill-md */
-const SKILL_MD = "SKILL.md";
-/** @hime5 mdlct.check-reachability.markdown */
-const MARKDOWN = ".md";
 const isNonRelative = (url: string): boolean =>
   URL.canParse(url) ||
   Str.startsWith("//")(url) ||
@@ -40,7 +37,7 @@ const TWO = 2;
 const THREE = 3;
 
 const skillRootOfLowerDocument = (filename: string): Option.Option<string> => {
-  if (!Str.endsWith(MARKDOWN)(filename)) {
+  if (!Str.endsWith(MARKDOWN_EXTENSION)(filename)) {
     return Option.none();
   }
   const parts = Str.split(filename, "/");
@@ -69,7 +66,8 @@ const targetsOf = (context: RuleContext, file: string, skill: string): readonly 
         Option.liftPredicate(link.url, (url) => !isNonRelative(url)),
         Option.map((url) => joinPath(directoryOf(file), stripSuffix(url))),
         Option.filter(
-          (target) => Str.endsWith(MARKDOWN)(target) && Str.startsWith(`${skill}/`)(target),
+          (target) =>
+            Str.endsWith(MARKDOWN_EXTENSION)(target) && Str.startsWith(`${skill}/`)(target),
         ),
         Option.toArray,
       ),
@@ -78,7 +76,7 @@ const targetsOf = (context: RuleContext, file: string, skill: string): readonly 
 
 const reachableFrom = (context: RuleContext, skill: string): ReadonlySet<string> => {
   const reached = new Set<string>();
-  const pending = [`${skill}/${SKILL_MD}`];
+  const pending = [`${skill}/${SKILL_FILE}`];
   for (const file of pending) {
     for (const target of targetsOf(context, file, skill)) {
       if (!reached.has(target)) {

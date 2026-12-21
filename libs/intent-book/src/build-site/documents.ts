@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { withoutSuffix } from "@r_masseater/quinvaro";
 import { Array as Arr, pipe } from "effect";
 import type { Element } from "hast";
@@ -37,10 +38,7 @@ export interface Document {
 
 type Reference = Skill["references"][number];
 
-/** @hime5 intent-book.documents.markdown-suffix */
-const MARKDOWN_SUFFIX = ".md";
-
-const stripMarkdownSuffix = withoutSuffix(MARKDOWN_SUFFIX);
+const stripMarkdownSuffix = withoutSuffix(MARKDOWN_EXTENSION);
 
 const skillDocument = (context: BookContext, skill: Skill): Document => ({
   skill,

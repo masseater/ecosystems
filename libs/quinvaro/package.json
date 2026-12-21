@@ -47,6 +47,7 @@
     "provenance": true
   },
   "devDependencies": {
+    "@r_masseater/glossary": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
@@ -57,10 +58,14 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
+    "@r_masseater/glossary": "workspace:*",
     "effect": "^4.1.0",
     "minimatch": ">=11.0.12"
   },
   "peerDependenciesMeta": {
+    "@r_masseater/glossary": {
+      "optional": true
+    },
     "minimatch": {
       "optional": true
     }

@@ -1,3 +1,4 @@
+import { GIT_HEAD } from "@r_masseater/glossary";
 import type { Stdio } from "effect";
 import { Config, Effect, Option, Array as Arr, pipe } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -16,9 +17,6 @@ const DEFAULT_BRANCHES = ["origin/HEAD", "origin/main", "origin/master"];
 
 /** @hime5 vite-plus-adopt.run-checks.resolved */
 const RESOLVED = 0;
-
-/** @hime5 vite-plus-adopt.run-checks.whole-history */
-const WHOLE_HISTORY = "HEAD";
 
 const isCommit = (
   root: string,
@@ -42,7 +40,7 @@ const resolveRange = (
     const candidates = [...Option.toArray(configured), ...DEFAULT_BRANCHES];
     const base = yield* Effect.findFirst(candidates, (revision) => isCommit(root, revision));
     return Option.match(base, {
-      onNone: () => WHOLE_HISTORY,
+      onNone: () => GIT_HEAD,
       onSome: (revision) => `${revision}..HEAD`,
     });
   });

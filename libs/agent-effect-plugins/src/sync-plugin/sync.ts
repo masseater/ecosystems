@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Effect, FileSystem, Option, Path, Schema, pipe } from "effect";
 
 import { moduleFiles, pluginNameOf, staleFiles } from "#/define-plugin/index.ts";
@@ -9,9 +10,6 @@ import { dependencyInstallAt } from "./dependency-install.ts";
 
 /** @hime5 agent-effect-plugins.sync.definition-file */
 const DEFINITION = "plugin.ts";
-
-/** @hime5 agent-effect-plugins.sync.manifest-file */
-const MANIFEST = "package.json";
 
 /** @hime5 agent-effect-plugins.sync.skipped-directories */
 const SKIPPED = new Set(["node_modules", ".git"]);
@@ -40,7 +38,7 @@ const isDefinitionDirectory = Effect.fn(function* isDefinitionDirectory(director
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const definition = yield* fs.exists(path.join(directory, DEFINITION));
-  const manifest = yield* fs.exists(path.join(directory, MANIFEST));
+  const manifest = yield* fs.exists(path.join(directory, PACKAGE_JSON_FILE));
   return definition && manifest;
 });
 
@@ -86,7 +84,7 @@ const unloadable =
 const generated = Effect.fn(function* generated(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const text = yield* fs.readFileString(path.join(directory, MANIFEST));
+  const text = yield* fs.readFileString(path.join(directory, PACKAGE_JSON_FILE));
   const { private: unpublished, version, ...fields } = yield* decodePackage(text);
   const loaded = yield* Effect.tryPromise({
     try: (): Promise<unknown> => import(pathToFileURL(path.join(directory, DEFINITION)).href),

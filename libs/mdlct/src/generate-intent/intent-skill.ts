@@ -1,3 +1,4 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Option, Record as Rec, Result, Schema, String as Str, pipe } from "effect";
 import { stringify } from "yaml";
 
@@ -26,9 +27,6 @@ const PARENT = "..";
 
 /** @hime5 mdlct.intent-skill.skills-directory */
 const SKILLS = "skills";
-
-/** @hime5 mdlct.intent-skill.skill-file */
-const SKILL_FILE = "SKILL.md";
 
 const stripSuffix = (url: string): string =>
   pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);

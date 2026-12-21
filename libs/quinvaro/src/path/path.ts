@@ -1,3 +1,4 @@
+import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "@r_masseater/glossary";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 quinvaro.path.separator */
@@ -19,16 +20,10 @@ const NONE = 0;
 const ONE = 1;
 
 /** @hime5 quinvaro.path.test-file-suffixes */
-export const TEST_FILE_SUFFIXES: readonly string[] = [
-  ".test.ts",
-  ".test.tsx",
-  ".test.mts",
-  ".test.cts",
-  ".test.js",
-  ".test.jsx",
-  ".test.mjs",
-  ".test.cjs",
-];
+export const TEST_FILE_SUFFIXES: readonly string[] = pipe(
+  SCRIPT_EXTENSIONS,
+  Arr.map((extension) => `${TEST_FILE_MARKER}${extension}`),
+);
 
 /** @hime5 quinvaro.path.relative-names */
 const RELATIVE_NAMES: readonly string[] = [".", ".."];

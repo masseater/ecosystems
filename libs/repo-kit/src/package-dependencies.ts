@@ -1,5 +1,5 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import {
-  PACKAGE_JSON_FILE,
   ROOT_SUBPATH,
   SUBPATH_PREFIX,
   exportEntriesOf,

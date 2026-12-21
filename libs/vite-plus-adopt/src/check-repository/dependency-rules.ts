@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { DEPENDENCY_SECTION } from "@r_masseater/node-repo/kestrion";
 import {
   Array as Arr,
@@ -40,9 +41,6 @@ const bannedBy =
     );
   };
 
-/** @hime5 vite-plus-adopt.dependency-rules.manifest */
-const MANIFEST = "package.json";
-
 const matchesAny =
   (globs: readonly string[]) =>
   (value: string): boolean =>
@@ -55,7 +53,7 @@ const matchesAny =
 const CURRENT_DIRECTORY = "./";
 
 const manifestPattern = (glob: string): string => {
-  const pattern = `${glob}/${MANIFEST}`;
+  const pattern = `${glob}/${PACKAGE_JSON_FILE}`;
   if (Str.startsWith(CURRENT_DIRECTORY)(pattern)) {
     return Str.slice(CURRENT_DIRECTORY.length)(pattern);
   }

@@ -1,3 +1,4 @@
+import { TYPESCRIPT_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Option, Predicate, Result, String as Str, pipe } from "effect";
 import type { Nodes, Root } from "mdast";
 import { parse as parseShell } from "shell-quote";
@@ -30,9 +31,6 @@ const ALLOWED_TOOLS = "allowed-tools";
 
 /** @hime5 mdlct.script-mentions.bash-tool */
 const BASH_TOOL = "Bash(";
-
-/** @hime5 mdlct.script-mentions.script-extension */
-const SCRIPT_EXTENSION = ".ts";
 
 /** @hime5 mdlct.script-mentions.first */
 const FIRST = 1;
@@ -138,7 +136,7 @@ const pointsToScript = (word: string): boolean =>
   (Str.startsWith("<")(word) && Str.includes(`>/${SCRIPTS}`)(word));
 
 const isRelativeScript = (url: string): boolean =>
-  !Str.includes(":")(url) && Str.endsWith(SCRIPT_EXTENSION)(url);
+  !Str.includes(":")(url) && Str.endsWith(TYPESCRIPT_EXTENSION)(url);
 
 const positionIn = (
   text: string,

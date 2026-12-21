@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { withoutSuffix } from "@r_masseater/quinvaro";
 import { Array as Arr, Boolean as Bool, pipe, Record as Rec, String as Str } from "effect";
 import type { Element } from "hast";
@@ -43,9 +44,6 @@ const SINGLE_BOOK = 1;
 
 /** @hime5 intent-book.shell.references-prefix */
 const REFERENCES_PREFIX = "references/";
-
-/** @hime5 intent-book.shell.markdown-suffix */
-const MARKDOWN_SUFFIX = ".md";
 
 const stroke = (data: string): Element => h("path", Rec.singleton("d", data));
 
@@ -95,7 +93,7 @@ const stripReferencesPrefix = (file: string): string => {
 };
 
 const referenceLabel = (file: string): string =>
-  withoutSuffix(MARKDOWN_SUFFIX)(stripReferencesPrefix(file));
+  withoutSuffix(MARKDOWN_EXTENSION)(stripReferencesPrefix(file));
 
 const referenceLink = (shell: Shell, skill: Skill, file: string): Element => {
   const route = routeOf(shell.book.name, { kind: "reference", name: skill.name, file });

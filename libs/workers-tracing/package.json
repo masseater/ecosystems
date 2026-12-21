@@ -43,6 +43,7 @@
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@npmcli/package-json": "catalog:",
+    "@r_masseater/glossary": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/vpa": "catalog:",
@@ -59,6 +60,7 @@
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.2",
     "@npmcli/package-json": "^8.0.1",
+    "@r_masseater/glossary": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/vpa": "catalog:",

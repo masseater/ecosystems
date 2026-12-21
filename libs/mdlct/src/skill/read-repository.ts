@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { outputOf } from "@r_masseater/node-repo/process";
 import type { CommandFailed } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
@@ -15,9 +16,6 @@ const READ_CONCURRENCY = 16;
 
 /** @hime5 mdlct.read-repository.skill-document */
 const SKILLS = "skills";
-
-/** @hime5 mdlct.read-repository.markdown */
-const MARKDOWN = ".md";
 
 /** @hime5 mdlct.read-repository.min-depth */
 const TWO = 2;
@@ -42,7 +40,7 @@ const listFiles = (
   }).pipe(Effect.map((output) => pipe(output, Str.split(NUL), Arr.filter(Str.isNonEmpty))));
 
 const isSkillDocument = (file: string): boolean => {
-  if (!Str.endsWith(MARKDOWN)(file)) {
+  if (!Str.endsWith(MARKDOWN_EXTENSION)(file)) {
     return false;
   }
   const parts = segmentsOf(file);

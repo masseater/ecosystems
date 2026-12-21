@@ -112,6 +112,7 @@
     "@pnpm/workspace.projects-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-writer": "catalog:",
+    "@r_masseater/glossary": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
@@ -137,6 +138,7 @@
     "@pnpm/workspace.projects-reader": ">=1101.1.9",
     "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
     "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
+    "@r_masseater/glossary": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@vscode/tree-sitter-wasm": ">=0.3.1",
     "effect": "^4.1.0",
@@ -172,6 +174,9 @@
       "optional": true
     },
     "@pnpm/workspace.workspace-manifest-writer": {
+      "optional": true
+    },
+    "@r_masseater/glossary": {
       "optional": true
     },
     "@vscode/tree-sitter-wasm": {

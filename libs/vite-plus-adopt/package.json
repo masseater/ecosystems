@@ -61,6 +61,7 @@
     "@pnpm/logger": "catalog:",
     "@pnpm/workspace.projects-reader": "catalog:",
     "@pnpm/workspace.workspace-manifest-reader": "catalog:",
+    "@r_masseater/glossary": "workspace:*",
     "@textlint/config-loader": "catalog:",
     "@textlint/kernel": "catalog:",
     "@textlint/utils": "catalog:",

@@ -1,3 +1,4 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
 import { withoutPrefix } from "@r_masseater/quinvaro";
 import { Array as Arr, Function as Fn, Option, pipe, Record as Rec, String as Str } from "effect";
 
@@ -19,9 +20,6 @@ const SKILLS_ROOT = "skills/";
 
 /** @hime5 intent-book.links.github-prefix */
 const GITHUB = "https://github.com/";
-
-/** @hime5 intent-book.links.skill-file */
-const SKILL_FILE = "SKILL.md";
 
 export const fileOf = withoutPrefix(LEADING_SLASH);
 

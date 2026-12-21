@@ -1,5 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { layer } from "@effect/vitest";
+import { expect, layer } from "@effect/vitest";
+import { AGENTS_FILE } from "@r_masseater/glossary";
 import { recommended } from "@r_masseater/y8-rules";
 import {
   Array as Arr,
@@ -11,7 +12,6 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import { expect } from "vite-plus/test";
 
 import { mdlct } from "#/check-agent-documents/index.ts";
 import { lintFiles } from "#/lint-repository.ts";
@@ -42,9 +42,6 @@ const AGENTS_CONFIG: ReturnType<typeof mdlct> = {
 
 /** @hime5 mdlct.test.skill-tasks.new-skill */
 const NEW_SKILL = "skills/configure-widgets/SKILL.md";
-
-/** @hime5 mdlct.test.skill-tasks.root-agents */
-const ROOT_AGENTS = "AGENTS.md";
 
 /** @hime5 mdlct.test.skill-tasks.workspace-agents */
 const WORKSPACE_AGENTS = "packages/widgets/AGENTS.md";
@@ -113,13 +110,13 @@ const gradeSkill = Effect.fn(function* gradeSkill(solution: Files) {
 });
 
 const isAgents = (path: string): boolean =>
-  path === ROOT_AGENTS || Str.endsWith(`/${ROOT_AGENTS}`)(path);
+  path === AGENTS_FILE || Str.endsWith(`/${AGENTS_FILE}`)(path);
 
 const gradeAgents = Effect.fn(function* gradeAgents(solution: Files) {
   const files = { ...AGENTS_START, ...solution };
   const diagnostics = yield* lintFiles(files, AGENTS_CONFIG);
   const expectations = failedOf([
-    { holds: Rec.has(files, ROOT_AGENTS), problem: `${ROOT_AGENTS} is missing` },
+    { holds: Rec.has(files, AGENTS_FILE), problem: `${AGENTS_FILE} is missing` },
     { holds: Rec.has(files, WORKSPACE_AGENTS), problem: `${WORKSPACE_AGENTS} is missing` },
     {
       holds: Option.exists(Rec.get(files, WORKSPACE_AGENTS), Str.includes("insertion order")),
@@ -180,10 +177,10 @@ layer(nodeServices)("skill task: write-agents-md", (it) => {
       const problems = yield* gradeAgents(AGENTS_SECTIONED);
 
       expect(problems).toStrictEqual([
-        `${ROOT_AGENTS} agents-md/no-structure`,
-        `${ROOT_AGENTS} agents-md/no-structure`,
-        `${ROOT_AGENTS} agents-md/sections`,
-        `${ROOT_AGENTS} agents-md/stack-sentence`,
+        `${AGENTS_FILE} agents-md/no-structure`,
+        `${AGENTS_FILE} agents-md/no-structure`,
+        `${AGENTS_FILE} agents-md/sections`,
+        `${AGENTS_FILE} agents-md/stack-sentence`,
         `${WORKSPACE_AGENTS} agents-md/workspace-shape`,
       ]);
     }),

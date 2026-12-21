@@ -1,5 +1,6 @@
 import { arch, platform, version } from "node:process";
 
+import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Clock, Effect, Option, Schema, pipe } from "effect";
 
 import { implementationFingerprint } from "#/project/index.ts";
@@ -16,9 +17,6 @@ const TOOL_DIRECTORY = "repo-kit";
 
 /** @hime5 repo-kit.result-cache.results-directory */
 const RESULTS_DIRECTORY = "results";
-
-/** @hime5 repo-kit.result-cache.entry-suffix */
-const ENTRY_SUFFIX = ".json";
 
 /** @hime5 repo-kit.result-cache.lockfile */
 const LOCKFILE = "pnpm-lock.yaml";
@@ -89,7 +87,7 @@ const entryFileOf = <Result>(
       ...cacheDirectoryOf(TOOL_DIRECTORY),
       RESULTS_DIRECTORY,
       store.tool,
-      `${name}${ENTRY_SUFFIX}`,
+      `${name}${JSON_EXTENSION}`,
     );
   });
 

@@ -1,3 +1,4 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import {
   MutableRef,
   Option,
@@ -35,9 +36,6 @@ interface PackageJsonLocation {
   readonly packageDirectory: string;
   readonly packageJsonPath: string;
 }
-
-/** @hime5 vite-plus-adopt.package-json.manifest-file-name */
-const PACKAGE_JSON = "package.json";
 
 /** @hime5 vite-plus-adopt.package-json.node-modules-segment */
 const NODE_MODULES = "node_modules";
@@ -164,7 +162,7 @@ export const resolvePackageJsonInfo = dual3(
     }
     const location = {
       packageDirectory,
-      packageJsonPath: combinePaths(packageDirectory, PACKAGE_JSON),
+      packageJsonPath: combinePaths(packageDirectory, PACKAGE_JSON_FILE),
     };
     return state.packageJsonCache.pipe(
       Option.flatMap((cache) => cache.get(location.packageJsonPath)),

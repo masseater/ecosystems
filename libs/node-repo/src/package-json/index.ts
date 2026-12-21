@@ -1,7 +1,6 @@
 export {
   Bin,
   Native,
-  PACKAGE_JSON_FILE,
   PackageJsonSchema,
   PublishConfig,
   Repository,
