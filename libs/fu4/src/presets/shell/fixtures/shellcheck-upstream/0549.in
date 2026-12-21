@@ -1,1 +1,0 @@
-run -0 nsenter -t 1 -m /bin/bash -eu -o pipefail -c 'echo $HOME'

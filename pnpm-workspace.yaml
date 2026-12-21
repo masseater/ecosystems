@@ -178,6 +178,9 @@ catalog:
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.7
   fast-check: 4.11.0
+  "@r_masseater/y8": 0.27.1
+  "@r_masseater/fu4": 0.25.2
+  "@r_masseater/wism": 0.22.2
 catalogs:
   stack:
     "@alchemy.run/cloudflare": 2.0.0-beta.88
