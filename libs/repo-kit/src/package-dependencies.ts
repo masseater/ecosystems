@@ -26,6 +26,7 @@ export interface DependencyEntry {
   readonly packageName: string;
   readonly specifier: string;
   readonly declarationsPath: string;
+  readonly installedDirectory: string;
 }
 
 /** @hime5 repo-kit.package-dependencies.workspace-protocol */
@@ -195,11 +196,18 @@ const rootEntryPaths = (manifest: PackageJson): readonly string[] =>
     Option.fromUndefinedOr(manifest.main),
   ]);
 
+/** @hime5 repo-kit.package-dependencies.installed-package */
+interface InstalledPackage {
+  readonly packageName: string;
+  readonly directory: string;
+  readonly installedDirectory: string;
+}
+
 const subpathEntriesOf = Effect.fn(function* subpathEntriesOf(
-  packageName: string,
-  directory: string,
+  installed: InstalledPackage,
   manifest: PackageJson,
 ) {
+  const { packageName, directory, installedDirectory } = installed;
   const found = yield* Effect.forEach(
     pipe(exportEntriesOf(manifest.exports), Arr.filter(isDeclaredSubpath)),
     ([subpath, target]) =>
@@ -209,6 +217,7 @@ const subpathEntriesOf = Effect.fn(function* subpathEntriesOf(
             packageName,
             specifier: importSpecifierOf(importNameOf(packageName), subpath),
             declarationsPath,
+            installedDirectory,
           })),
         ),
       ),
@@ -217,16 +226,29 @@ const subpathEntriesOf = Effect.fn(function* subpathEntriesOf(
   return Arr.getSomes(found);
 });
 
-const entriesOfDependency = Effect.fn(function* entriesOfDependency(
-  packageName: string,
-  directory: string,
+const rootEntriesOf = Effect.fn(function* rootEntriesOf(
+  installed: InstalledPackage,
+  manifest: PackageJson,
 ) {
-  const manifest = yield* readManifest(directory);
-  if (Option.isNone(manifest)) {
-    return [];
-  }
-  const subpathEntries = yield* subpathEntriesOf(packageName, directory, manifest.value);
-  const rootSpecifier = importSpecifierOf(importNameOf(packageName), ROOT_SUBPATH);
+  const { packageName, directory, installedDirectory } = installed;
+  const rootDeclarations = yield* firstDeclarationsAmong(directory, rootEntryPaths(manifest));
+  return rootDeclarations.pipe(
+    Option.map((declarationsPath) => ({
+      packageName,
+      specifier: importSpecifierOf(importNameOf(packageName), ROOT_SUBPATH),
+      declarationsPath,
+      installedDirectory,
+    })),
+    Option.toArray,
+  );
+});
+
+const entriesOfManifest = Effect.fn(function* entriesOfManifest(
+  installed: InstalledPackage,
+  manifest: PackageJson,
+) {
+  const subpathEntries = yield* subpathEntriesOf(installed, manifest);
+  const rootSpecifier = importSpecifierOf(importNameOf(installed.packageName), ROOT_SUBPATH);
   if (
     pipe(
       subpathEntries,
@@ -235,12 +257,21 @@ const entriesOfDependency = Effect.fn(function* entriesOfDependency(
   ) {
     return subpathEntries;
   }
-  const rootDeclarations = yield* firstDeclarationsAmong(directory, rootEntryPaths(manifest.value));
-  const rootEntries = rootDeclarations.pipe(
-    Option.map((declarationsPath) => ({ packageName, specifier: rootSpecifier, declarationsPath })),
-    Option.toArray,
-  );
+  const rootEntries = yield* rootEntriesOf(installed, manifest);
   return [...rootEntries, ...subpathEntries];
+});
+
+const entriesOfDependency = Effect.fn(function* entriesOfDependency(
+  packageName: string,
+  directory: string,
+) {
+  const files = yield* RepositoryFiles;
+  const manifest = yield* readManifest(directory);
+  if (Option.isNone(manifest)) {
+    return [];
+  }
+  const installedDirectory = yield* files.realPath(directory);
+  return yield* entriesOfManifest({ packageName, directory, installedDirectory }, manifest.value);
 });
 
 const isWorkspaceRange = Str.startsWith(WORKSPACE_PROTOCOL);

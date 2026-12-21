@@ -10,8 +10,8 @@ export {
   mentions,
   openWorkspace,
   packageDirectoryOf,
-  typeScriptCompiler,
   withIndexedProject,
   withProject,
 } from "./project.ts";
 export type { IndexedProject, Project, SourceCheck, Workspace } from "./project.ts";
+export { typeScriptCompiler } from "./programs.ts";

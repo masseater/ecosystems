@@ -8,6 +8,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import type { Scope } from "effect";
 
 import { SyntaxKind } from "#/compiler.ts";
 import type { Checker, ParsedCommandLine } from "#/compiler.ts";
@@ -87,11 +88,10 @@ const IndexSchema = Schema.Struct({
   tagNames: Schema.Array(Schema.String),
 });
 
-/** @hime5 repo-kit.library-cache.stored-schema */
-const StoredSchema = Schema.Struct({ identity: Schema.String, index: IndexSchema });
-
 /** @hime5 repo-kit.library-cache.stored-json */
-const StoredJson = Schema.fromJsonString(StoredSchema);
+const StoredJson = Schema.fromJsonString(
+  Schema.Struct({ identity: Schema.String, index: IndexSchema }),
+);
 
 /** @hime5 repo-kit.library-cache.options-json */
 const OptionsJson = Schema.fromJsonString(Schema.Unknown);
@@ -108,6 +108,7 @@ export interface Memory<Value> {
 export interface LibraryCache {
   readonly indexes: Memory<LibraryIndex>;
   readonly fingerprints: Memory<Option.Option<string>>;
+  readonly marks: Memory<boolean>;
 }
 
 const memoryOf = <Value>(): Memory<Value> => {
@@ -123,13 +124,29 @@ const memoryOf = <Value>(): Memory<Value> => {
 export const libraryCache = (): LibraryCache => ({
   indexes: memoryOf<LibraryIndex>(),
   fingerprints: memoryOf<Option.Option<string>>(),
+  marks: memoryOf<boolean>(),
 });
 
-/** @hime5 repo-kit.library-cache.library-scope */
-export interface LibraryScope {
+/** @hime5 repo-kit.library-cache.store-scope */
+export interface StoreScope {
   readonly cache: LibraryCache;
   readonly root: string;
+}
+
+/** @hime5 repo-kit.library-cache.library-scope */
+export interface LibraryScope extends StoreScope {
   readonly options: string;
+}
+
+/** @hime5 repo-kit.library-cache.stored-place */
+export interface StoredPlace {
+  readonly scope: StoreScope;
+  readonly directory: string;
+}
+
+/** @hime5 repo-kit.library-cache.identified */
+export interface Identified {
+  readonly identity: string;
 }
 
 const entryName = ([name]: readonly [string, unknown]): string => name;
@@ -177,8 +194,8 @@ const readFingerprint = (
     });
   });
 
-const fingerprintOf = (
-  scope: LibraryScope,
+export const fingerprintOf = (
+  scope: StoreScope,
 ): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
   Option.match(scope.cache.fingerprints.held(scope.root), {
     onSome: (held) => Effect.succeed(held),
@@ -192,8 +209,7 @@ const fingerprintOf = (
       ),
   });
 
-const isInstalled = (entry: DependencyEntry): boolean =>
-  Str.includes(INSTALLED_SEGMENT)(entry.declarationsPath);
+export const isInstalledPath = (path: string): boolean => Str.includes(INSTALLED_SEGMENT)(path);
 
 const memoryKeyOf = (scope: LibraryScope, entry: DependencyEntry): string =>
   pipe([scope.root, scope.options, entry.declarationsPath], Arr.join(SEPARATOR));
@@ -209,102 +225,148 @@ const persistedIdentityOf = (
     Effect.map((fingerprint) =>
       pipe(
         fingerprint,
-        Option.filter(() => isInstalled(entry)),
+        Option.filter(() => isInstalledPath(entry.declarationsPath)),
         Option.map((held) => identityOf(scope, held, entry)),
       ),
     ),
   );
 
 const storedFile = (
-  scope: LibraryScope,
+  place: StoredPlace,
   identity: string,
 ): Effect.Effect<string, never, RepositoryFiles> =>
   Effect.gen(function* locateStored() {
     const files = yield* RepositoryFiles;
     const name = yield* files.hash(identity);
     return files.join(
-      scope.root,
+      place.scope.root,
       ...cacheDirectoryOf(TOOL_NAME),
-      LIBRARY_DIRECTORY,
+      place.directory,
       `${name}${SUFFIX}`,
     );
   });
 
-const readStored = (
+export const readStoredAs =
+  <Stored extends Identified>(place: StoredPlace, codec: Schema.Codec<Stored, string>) =>
+  (identity: string): Effect.Effect<Option.Option<Stored>, never, RepositoryFiles> =>
+    Effect.gen(function* readIndex() {
+      const files = yield* RepositoryFiles;
+      const text = yield* storedFile(place, identity).pipe(Effect.flatMap(files.readFile));
+      return pipe(
+        text,
+        Option.flatMap(Schema.decodeUnknownOption(codec)),
+        Option.filter((stored) => stored.identity === identity),
+      );
+    });
+
+export const writeStoredAs =
+  <Stored extends Identified>(place: StoredPlace, codec: Schema.Codec<Stored, string>) =>
+  (stored: Stored): Effect.Effect<void, never, RepositoryFiles> =>
+    Effect.gen(function* writeIndex() {
+      const files = yield* RepositoryFiles;
+      const file = yield* storedFile(place, stored.identity);
+      const text = yield* Schema.encodeEffect(codec)(stored).pipe(Effect.orDie);
+      yield* files.writeFile(file, text);
+    });
+
+const libraryPlace = (scope: LibraryScope): StoredPlace => ({
+  scope,
+  directory: LIBRARY_DIRECTORY,
+});
+
+const storedIndexOf = (
   scope: LibraryScope,
-  identity: string,
+  identity: Option.Option<string>,
 ): Effect.Effect<Option.Option<LibraryIndex>, never, RepositoryFiles> =>
-  Effect.gen(function* readIndex() {
-    const files = yield* RepositoryFiles;
-    const text = yield* storedFile(scope, identity).pipe(Effect.flatMap(files.readFile));
-    return pipe(
-      text,
-      Option.flatMap(Schema.decodeUnknownOption(StoredJson)),
-      Option.filter((stored) => stored.identity === identity),
-      Option.map((stored) => stored.index),
-    );
+  Option.match(identity, {
+    onNone: () => Effect.succeedNone,
+    onSome: (found) =>
+      readStoredAs(
+        libraryPlace(scope),
+        StoredJson,
+      )(found).pipe(Effect.map(Option.map((stored) => stored.index))),
   });
 
-const writeStored = (
+const heldIndex = (
   scope: LibraryScope,
-  identity: string,
-  index: LibraryIndex,
-): Effect.Effect<void, never, RepositoryFiles> =>
-  Effect.gen(function* writeIndex() {
-    const files = yield* RepositoryFiles;
-    const file = yield* storedFile(scope, identity);
-    const text = yield* Schema.encodeEffect(StoredJson)({ identity, index }).pipe(Effect.orDie);
-    yield* files.writeFile(file, text);
-  });
-
-const resolvedIndex = (
-  scope: LibraryScope,
-  compute: Effect.Effect<LibraryIndex>,
-  persisted: Option.Option<string>,
-): Effect.Effect<LibraryIndex, never, RepositoryFiles> =>
-  Option.match(persisted, {
-    onNone: () => compute,
-    onSome: (identity) =>
-      readStored(scope, identity).pipe(
-        Effect.flatMap(
-          Option.match({
-            onSome: (found) => Effect.succeed(found),
-            onNone: () =>
-              compute.pipe(Effect.tap((computed) => writeStored(scope, identity, computed))),
-          }),
-        ),
-      ),
-  });
-
-const indexOfCached = (
-  scope: LibraryScope,
-  checker: Checker,
   entry: DependencyEntry,
-): Effect.Effect<LibraryIndex, never, RepositoryFiles> =>
+): Effect.Effect<Option.Option<LibraryIndex>, never, RepositoryFiles> =>
   Option.match(scope.cache.indexes.held(memoryKeyOf(scope, entry)), {
-    onSome: (held) => Effect.succeed(held),
+    onSome: (held) => Effect.succeedSome(held),
     onNone: () =>
       persistedIdentityOf(scope, entry).pipe(
-        Effect.flatMap((persisted) =>
-          resolvedIndex(
-            scope,
-            Effect.sync(() => indexOfEntry(checker)(entry)),
-            persisted,
-          ),
-        ),
-        Effect.tap((index) =>
-          Effect.sync(() => {
-            scope.cache.indexes.keep(memoryKeyOf(scope, entry), index);
+        Effect.flatMap((identity) => storedIndexOf(scope, identity)),
+        Effect.tap(
+          Option.match({
+            onNone: () => Effect.void,
+            onSome: (index) =>
+              Effect.sync(() => {
+                scope.cache.indexes.keep(memoryKeyOf(scope, entry), index);
+              }),
           }),
         ),
       ),
   });
+
+const computedIndex =
+  (scope: LibraryScope, checker: Checker) =>
+  (entry: DependencyEntry): Effect.Effect<LibraryIndex, never, RepositoryFiles> =>
+    Effect.gen(function* computeIndex() {
+      const index = indexOfEntry(checker)(entry);
+      scope.cache.indexes.keep(memoryKeyOf(scope, entry), index);
+      const persisted = yield* persistedIdentityOf(scope, entry);
+      yield* Option.match(persisted, {
+        onNone: () => Effect.void,
+        onSome: (identity) => writeStoredAs(libraryPlace(scope), StoredJson)({ identity, index }),
+      });
+      return index;
+    });
+
+const computedIndexes = (
+  scope: LibraryScope,
+  missing: readonly DependencyEntry[],
+  checkerOf: Effect.Effect<Checker, never, Scope.Scope>,
+): Effect.Effect<ReadonlyMap<string, LibraryIndex>, never, RepositoryFiles> => {
+  if (!Arr.isReadonlyArrayNonEmpty(missing)) {
+    return Effect.succeed(new Map());
+  }
+  const paths = pipe(
+    missing,
+    Arr.map((entry) => entry.declarationsPath),
+  );
+  return checkerOf.pipe(
+    Effect.flatMap((checker) =>
+      Effect.forEach(missing, computedIndex(scope, checker), { concurrency: 1 }),
+    ),
+    Effect.map((indexes) => new Map(Arr.zip(paths, indexes))),
+    Effect.scoped,
+  );
+};
 
 export const libraryIndexOf = (
   scope: LibraryScope,
-  checker: Checker,
   entries: readonly DependencyEntry[],
+  checkerOf: Effect.Effect<Checker, never, Scope.Scope>,
 ): Effect.Effect<LibraryIndex, never, RepositoryFiles> =>
-  Effect.forEach(entries, (entry) => indexOfCached(scope, checker, entry), {
-    concurrency: 1,
-  }).pipe(Effect.map(mergeIndexes));
+  Effect.gen(function* indexLibrary() {
+    const held = yield* Effect.forEach(entries, (entry) => heldIndex(scope, entry), {
+      concurrency: 1,
+    });
+    const missing = pipe(
+      Arr.zip(entries, held),
+      Arr.filter(([, found]) => Option.isNone(found)),
+      Arr.map(([entry]) => entry),
+    );
+    const computed = yield* computedIndexes(scope, missing, checkerOf);
+    return mergeIndexes(
+      pipe(
+        Arr.zip(entries, held),
+        Arr.flatMap(([entry, found]) =>
+          found.pipe(
+            Option.orElse(() => Option.fromUndefinedOr(computed.get(entry.declarationsPath))),
+            Option.toArray,
+          ),
+        ),
+      ),
+    );
+  });

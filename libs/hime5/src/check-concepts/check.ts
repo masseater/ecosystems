@@ -1,9 +1,10 @@
-import { listConfigFiles, openWorkspace, withIndexedProject } from "@r_masseater/repo-kit/project";
+import { listConfigFiles, withIndexedProject } from "@r_masseater/repo-kit/project";
 import type { SourceCheck, Workspace } from "@r_masseater/repo-kit/project";
 import type { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Option } from "effect";
 
 import { projectFactsOf } from "./analysis.ts";
+import { openConceptWorkspace } from "./concept-tags.ts";
 import { NO_FACTS } from "./facts.ts";
 import type { ProjectFacts } from "./facts.ts";
 import { ownerScannerOf } from "./owner-scan.ts";
@@ -36,7 +37,7 @@ export const checkRepository = Effect.fn(function* checkRepository(
   root: string,
   sourceChecks: readonly SourceCheck[] = [],
 ) {
-  const workspace = yield* openWorkspace(root);
+  const workspace = yield* openConceptWorkspace(root);
   const configPaths = yield* listConfigFiles(root);
   const facts = yield* Effect.forEach(configPaths, projectFactsAt(workspace, sourceChecks), {
     concurrency: 1,

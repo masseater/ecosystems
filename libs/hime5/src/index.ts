@@ -1,5 +1,6 @@
 export {
   checkRepository,
+  openConceptWorkspace,
   projectFactsAt,
   projectFactsJson,
   repositoryProblemsAt,

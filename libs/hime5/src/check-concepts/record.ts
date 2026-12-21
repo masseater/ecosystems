@@ -1,4 +1,3 @@
-import { openWorkspace } from "@r_masseater/repo-kit/project";
 import type { SourceCheck } from "@r_masseater/repo-kit/project";
 import { cacheDirectoryOf, RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { Effect, Schema } from "effect";
@@ -6,6 +5,7 @@ import { Effect, Schema } from "effect";
 import { TOOL_NAME } from "#/tool-name.ts";
 
 import { projectFactsAt } from "./check.ts";
+import { openConceptWorkspace } from "./concept-tags.ts";
 import { projectFactsJson } from "./facts.ts";
 
 /** @hime5 hime5.record.facts-directory */
@@ -37,10 +37,11 @@ export const recordProjectFacts = Effect.fn(function* recordProjectFacts({
   sourceChecks,
 }: RecordRequest) {
   const files = yield* RepositoryFiles;
-  const workspace = yield* openWorkspace(root);
+  const workspace = yield* openConceptWorkspace(root);
   const codec = yield* projectFactsJson(root);
+  const factsOf = projectFactsAt(workspace, sourceChecks);
   const record = Effect.fn(function* record(config: string) {
-    const facts = yield* projectFactsAt(workspace, sourceChecks)(config);
+    const facts = yield* factsOf(config);
     const text = yield* Schema.encodeEffect(codec)(facts).pipe(Effect.orDie);
     const file = yield* factsFileOf(root, config);
     yield* files.writeFile(file, text);

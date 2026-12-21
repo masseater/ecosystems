@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import type { API } from "#/compiler.ts";
@@ -26,6 +26,15 @@ const EXPORTS = EXPORTED_INTERFACES + ONE;
 /** @hime5 repo-kit.test.library-cache.stored-directory */
 const STORED_DIRECTORY = "node_modules/.cache/repo-kit/library";
 
+/** @hime5 repo-kit.test.library-cache.marker */
+const MARKER = "@marker";
+
+/** @hime5 repo-kit.test.library-cache.unimported-source */
+const UNIMPORTED_SOURCE = "export const chosen = 1;\n";
+
+/** @hime5 repo-kit.test.library-cache.imported-source */
+const IMPORTED_SOURCE = 'import type { Mode } from "dep";\nexport const chosen: Mode = "alpha";\n';
+
 /** @hime5 repo-kit.test.library-cache.corrupt-text */
 const CORRUPT_TEXT = "{";
 
@@ -40,7 +49,7 @@ const declarations = (): string =>
     Arr.join("\n"),
   );
 
-const fixtureConfig = Effect.fn(function* fixtureConfig(lockfile: string) {
+const fixtureConfig = Effect.fn(function* fixtureConfig(lockfile: string, source: string) {
   const files = yield* RepositoryFiles;
   const root = yield* directoryWith({
     "package.json": yield* stringifyUnknown({
@@ -52,7 +61,7 @@ const fixtureConfig = Effect.fn(function* fixtureConfig(lockfile: string) {
       compilerOptions: { strict: true, module: "nodenext", target: "esnext", noEmit: true },
       include: ["src"],
     }),
-    "src/main.ts": 'import type { Mode } from "dep";\nexport const chosen: Mode = "alpha";\n',
+    "src/main.ts": source,
     "node_modules/dep/package.json": yield* stringifyUnknown({
       name: "dep",
       version: "1.0.0",
@@ -69,15 +78,17 @@ const requestCountOf = (api: API): number => api.getTimingInfo().totals.requestC
 interface Indexing {
   readonly library: LibraryIndex;
   readonly requests: number;
+  readonly programFiles: readonly string[];
 }
 
 const indexedIn = Effect.fn(function* indexedIn(root: string, config: string) {
-  const workspace = yield* openWorkspace(root);
+  const workspace = yield* openWorkspace(root, MARKER);
   const { api } = workspace.compiler;
   const indexing = yield* withIndexedProject(workspace)(config)((project) =>
     Effect.sync((): Indexing => ({
       library: project.library,
       requests: requestCountOf(api),
+      programFiles: project.programFiles,
     })),
   );
   return Option.getOrThrow(indexing);
@@ -90,7 +101,7 @@ const storedFilesIn = Effect.fn(function* storedFilesIn(root: string) {
 
 /** @hime5 repo-kit.test.library-cache.indexes-in-batches */
 const indexesInBatches = Effect.gen(function* indexesInBatches() {
-  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n");
+  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", IMPORTED_SOURCE);
   const indexing = yield* indexedIn(root, config).pipe(Effect.scoped);
 
   expect(indexing.library.shapes).toHaveLength(EXPORTED_INTERFACES);
@@ -106,7 +117,7 @@ const indexesInBatches = Effect.gen(function* indexesInBatches() {
 
 /** @hime5 repo-kit.test.library-cache.reuses-stored-index */
 const reusesTheStoredIndex = Effect.gen(function* reusesTheStoredIndex() {
-  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n");
+  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", IMPORTED_SOURCE);
   const cold = yield* indexedIn(root, config).pipe(Effect.scoped);
   const warm = yield* indexedIn(root, config).pipe(Effect.scoped);
   const stored = yield* storedFilesIn(root);
@@ -119,7 +130,7 @@ const reusesTheStoredIndex = Effect.gen(function* reusesTheStoredIndex() {
 /** @hime5 repo-kit.test.library-cache.recomputes-corrupt-file */
 const recomputesACorruptFile = Effect.gen(function* recomputesACorruptFile() {
   const files = yield* RepositoryFiles;
-  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n");
+  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", IMPORTED_SOURCE);
   const cold = yield* indexedIn(root, config).pipe(Effect.scoped);
   const stored = yield* storedFilesIn(root);
   yield* Effect.forEach(
@@ -136,7 +147,7 @@ const recomputesACorruptFile = Effect.gen(function* recomputesACorruptFile() {
 /** @hime5 repo-kit.test.library-cache.keys-by-lockfile */
 const keysTheStoredIndexByTheLockfile = Effect.gen(function* keysTheStoredIndexByTheLockfile() {
   const files = yield* RepositoryFiles;
-  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n");
+  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", IMPORTED_SOURCE);
   yield* indexedIn(root, config).pipe(Effect.scoped);
   yield* files.writeFile(files.join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.1'\n");
   yield* indexedIn(root, config).pipe(Effect.scoped);
@@ -145,7 +156,29 @@ const keysTheStoredIndexByTheLockfile = Effect.gen(function* keysTheStoredIndexB
   expect(stored).toHaveLength(TWO);
 });
 
+/** @hime5 repo-kit.test.library-cache.indexes-unimported-dependency */
+const indexesAnUnimportedDependency = Effect.gen(function* indexesAnUnimportedDependency() {
+  const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", UNIMPORTED_SOURCE);
+  const imported = yield* fixtureConfig("lockfileVersion: '9.0'\n", IMPORTED_SOURCE);
+  const indexing = yield* indexedIn(root, config).pipe(Effect.scoped);
+  const expected = yield* indexedIn(imported.root, imported.config).pipe(Effect.scoped);
+
+  const holdsDependency = pipe(
+    indexing.programFiles,
+    Arr.some(Str.endsWith("/node_modules/dep/index.d.ts")),
+  );
+
+  expect(holdsDependency).toBe(false);
+  expect(indexing.library.typeNames).toStrictEqual(expected.library.typeNames);
+  expect(indexing.library.shapes).toHaveLength(EXPORTED_INTERFACES);
+});
+
 layer(fixtureLayer)("library cache", (it) => {
+  it.effect(
+    "indexes a dependency the project does not import without adding it to the program",
+    () => indexesAnUnimportedDependency,
+  );
+
   it.effect("indexes a dependency in fewer requests than it has exports", () => indexesInBatches);
 
   it.effect("reuses the stored index in a new compiler", () => reusesTheStoredIndex);

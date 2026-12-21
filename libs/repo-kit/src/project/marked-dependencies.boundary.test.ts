@@ -1,0 +1,102 @@
+import { layer } from "@effect/vitest";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import { expect } from "vite-plus/test";
+
+import { RepositoryFiles } from "#/repository-files.ts";
+import { directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
+
+import { openWorkspace, withProject } from "./project.ts";
+
+const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
+
+/** @hime5 repo-kit.test.marked-dependencies.marker */
+const MARKER = "@marker";
+
+/** @hime5 repo-kit.test.marked-dependencies.stored-directory */
+const STORED_DIRECTORY = "node_modules/.cache/repo-kit/marks";
+
+/** @hime5 repo-kit.test.marked-dependencies.installed-packages */
+const INSTALLED_PACKAGES = 3;
+
+/** @hime5 repo-kit.test.marked-dependencies.declarations-file */
+const DECLARATIONS_FILE = "/index.d.ts";
+
+/** @hime5 repo-kit.test.marked-dependencies.lockfile */
+const LOCKFILE = "lockfileVersion: '9.0'\n";
+
+const manifestOf = (
+  name: string,
+  dependencies: Readonly<Record<string, string>>,
+): Effect.Effect<string, Schema.SchemaError> =>
+  stringifyUnknown({ name, version: "1.0.0", types: "./index.d.ts", dependencies });
+
+const fixtureConfig = Effect.fn(function* fixtureConfig() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({
+      name: "fixture",
+      dependencies: { bridge: "1.0.0", marked: "1.0.0", plain: "1.0.0" },
+    }),
+    "pnpm-lock.yaml": LOCKFILE,
+    "tsconfig.json": yield* stringifyUnknown({
+      compilerOptions: { strict: true, module: "nodenext", target: "esnext", noEmit: true },
+      include: ["src"],
+    }),
+    "src/main.ts": "export const chosen = 1;\n",
+    "node_modules/marked/package.json": yield* manifestOf("marked", {}),
+    "node_modules/marked/index.d.ts": `/** ${MARKER} marked.mode */\nexport type Mode = "a" | "b";\n`,
+    "node_modules/plain/package.json": yield* manifestOf("plain", {}),
+    "node_modules/plain/index.d.ts": "export type Plain = string;\n",
+    "node_modules/bridge/package.json": yield* manifestOf("bridge", { marked: "1.0.0" }),
+    "node_modules/bridge/index.d.ts": "export type Bridge = number;\n",
+  });
+  return { root, config: files.join(root, "tsconfig.json") };
+});
+
+const programPackagesIn = Effect.fn(function* programPackagesIn(root: string, config: string) {
+  const files = yield* RepositoryFiles;
+  const workspace = yield* openWorkspace(root, MARKER);
+  const found = yield* withProject(workspace)(config)((project) =>
+    Effect.sync(() =>
+      pipe(
+        project.programFiles,
+        Arr.filter((file) => Str.endsWith(DECLARATIONS_FILE)(file)),
+        Arr.map((file) => files.basename(files.dirname(file))),
+      ),
+    ),
+  );
+  return Option.getOrThrow(found);
+});
+
+const storedMarksIn = Effect.fn(function* storedMarksIn(root: string) {
+  const files = yield* RepositoryFiles;
+  return yield* files.walkDirectory(files.join(root, STORED_DIRECTORY));
+});
+
+/** @hime5 repo-kit.test.marked-dependencies.adds-marked-dependencies */
+const addsMarkedDependencies = Effect.gen(function* addsMarkedDependencies() {
+  const { root, config } = yield* fixtureConfig();
+  const packages = yield* programPackagesIn(root, config).pipe(Effect.scoped);
+
+  expect(Arr.sort(packages, Str.Order)).toStrictEqual(["bridge", "marked"]);
+});
+
+/** @hime5 repo-kit.test.marked-dependencies.reuses-stored-marks */
+const reusesStoredMarks = Effect.gen(function* reusesStoredMarks() {
+  const { root, config } = yield* fixtureConfig();
+  const cold = yield* programPackagesIn(root, config).pipe(Effect.scoped);
+  const warm = yield* programPackagesIn(root, config).pipe(Effect.scoped);
+  const stored = yield* storedMarksIn(root);
+
+  expect(warm).toStrictEqual(cold);
+  expect(stored).toHaveLength(INSTALLED_PACKAGES);
+});
+
+layer(fixtureLayer)("marked dependencies", (it) => {
+  it.effect(
+    "adds the declarations of dependencies that carry the marker, or depend on one that does, to the program",
+    () => addsMarkedDependencies,
+  );
+
+  it.effect("stores one mark per installed dependency and reuses it", () => reusesStoredMarks);
+});
