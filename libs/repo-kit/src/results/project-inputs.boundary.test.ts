@@ -51,6 +51,9 @@ const CONFIGS = [
 /** @hime5 repo-kit.test.project-inputs.extended-config */
 const EXTENDED_CONFIG = { extends: "../../tsconfig.base.json", include: ["src"] } as const;
 
+/** @hime5 repo-kit.test.project-inputs.excluding-config */
+const EXCLUDING_CONFIG = { ...EXTENDED_CONFIG, exclude: ["src/fixtures"] } as const;
+
 /** @hime5 repo-kit.test.project-inputs.project-run */
 interface ProjectRun {
   readonly results: readonly string[];
@@ -83,9 +86,12 @@ const fixtureFiles = Effect.fn(function* fixtureFiles() {
     "packages/app/tsconfig.json": config,
     "packages/app/src/main.ts": 'import { color } from "shared";\nexport const picked = color;\n',
     "packages/leaf/package.json": yield* stringifyUnknown({ name: "leaf", type: "module" }),
-    "packages/leaf/tsconfig.json": config,
+    "packages/leaf/tsconfig.json": yield* stringifyUnknown(EXCLUDING_CONFIG),
     "packages/leaf/src/leaf.ts": "export const leaf = 1;\n",
     "packages/leaf/src/extra.ts": "export const extra = 2;\n",
+    "packages/leaf/src/uses.ts":
+      'import { util } from "../lib/util.js";\nimport { later } from "../gen/later.js";\nexport const used = [util, later] as const;\n',
+    "packages/leaf/lib/util.d.ts": "export declare const util: number;\n",
   };
 });
 
@@ -245,6 +251,9 @@ const EVERYTHING = Arr.sort(CONFIGS, Str.Order);
 /** @hime5 repo-kit.test.project-inputs.shared-readers */
 const SHARED_READERS = ["packages/app/tsconfig.json", "packages/shared/tsconfig.json"] as const;
 
+/** @hime5 repo-kit.test.project-inputs.leaf */
+const LEAF = ["packages/leaf/tsconfig.json"] as const;
+
 /** @hime5 repo-kit.test.project-inputs.change-case */
 interface ChangeCase {
   readonly name: string;
@@ -265,7 +274,7 @@ const CASES: readonly ChangeCase[] = [
     name: "reads again only the project that holds an edited file",
     change: rewritten("packages/leaf/src/leaf.ts", "export const leaf = 3;\n"),
     salt: SALT,
-    computed: ["packages/leaf/tsconfig.json"],
+    computed: LEAF,
   },
   {
     name: "reads again every project whose program holds an edited file of another workspace",
@@ -274,16 +283,52 @@ const CASES: readonly ChangeCase[] = [
     computed: SHARED_READERS,
   },
   {
-    name: "reads every project again after a file was added",
+    name: "reads again only the project whose include gains an added file",
     change: rewritten("packages/leaf/src/added.ts", "export const added = 4;\n"),
     salt: SALT,
-    computed: EVERYTHING,
+    computed: LEAF,
+  },
+  {
+    name: "reads no project again after a file that no tsconfig includes was added",
+    change: rewritten("packages/leaf/notes.md", "# Notes\n"),
+    salt: SALT,
+    computed: [],
+  },
+  {
+    name: "reads no project again after a file was added to the repository root",
+    change: rewritten("NOTES.md", "# Notes\n"),
+    salt: SALT,
+    computed: [],
+  },
+  {
+    name: "reads again the project whose include holds a file added under its exclude",
+    change: rewritten("packages/leaf/src/fixtures/sample.ts", "export const sample = 5;\n"),
+    salt: SALT,
+    computed: LEAF,
+  },
+  {
+    name: "reads again the project whose import resolves to an added file first",
+    change: rewritten("packages/leaf/lib/util.ts", 'export const util = "text";\n'),
+    salt: SALT,
+    computed: LEAF,
+  },
+  {
+    name: "reads again the project whose unresolved import resolves to an added file",
+    change: rewritten("packages/leaf/gen/later.ts", "export const later = true;\n"),
+    salt: SALT,
+    computed: LEAF,
+  },
+  {
+    name: "reads again only the projects that see a file added to another workspace",
+    change: rewritten("packages/shared/src/added.ts", "export const added = 6;\n"),
+    salt: SALT,
+    computed: SHARED_READERS,
   },
   {
     name: "reads again the project that held a removed file",
     change: removed("packages/leaf/src/extra.ts"),
     salt: SALT,
-    computed: ["packages/leaf/tsconfig.json"],
+    computed: LEAF,
   },
   {
     name: "reads again every project that extends an edited tsconfig",
