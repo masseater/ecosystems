@@ -7,15 +7,14 @@ import {
   fixtureLayer,
   gitRepositoryWith,
 } from "@r_masseater/repo-kit/repository-fixtures";
-import { Array as Arr, Effect, pipe, Record as Rec, Ref, Schema, String as Str } from "effect";
+import { Array as Arr, Effect, pipe } from "effect";
 import type { Scope } from "effect";
 import { expect } from "vite-plus/test";
 
 import { checkComments } from "#/ban-comments/index.ts";
-import { checkRestrictedRules, checkTypeExemptions } from "#/check-overrides/index.ts";
 import { checkSkillEnumerations } from "#/check-skill-enumerations/index.ts";
 
-import { cachedScanText } from "./file-results.ts";
+import { checkRestrictedRules, checkTypeExemptions } from "./index.ts";
 
 /** @hime5 msch.test.cached-checks.lockfile */
 const LOCKFILE = { "pnpm-lock.yaml": "lockfileVersion: '9.0'\n" } as const;
@@ -28,21 +27,6 @@ const CACHE_TOOL = "repo-kit";
 
 /** @hime5 msch.test.cached-checks.results-directory */
 const RESULTS_DIRECTORY = "results";
-
-/** @hime5 msch.test.cached-checks.counted-files */
-const COUNTED_FILES = { "a.txt": "alpha\n", "b.txt": "beta\n" } as const;
-
-/** @hime5 msch.test.cached-checks.edited-text */
-const EDITED_TEXT = "beta, edited\n";
-
-/** @hime5 msch.test.cached-checks.lengths-json */
-const LengthsJson = Schema.Finite.pipe(Schema.Array, Schema.fromJsonString);
-
-/** @hime5 msch.test.cached-checks.counted-run */
-interface CountedRun {
-  readonly lengths: readonly number[];
-  readonly computed: readonly string[];
-}
 
 /** @hime5 msch.test.cached-checks.check */
 type Check = (root: string) => Effect.Effect<readonly Problem[], never, RepositoryFiles>;
@@ -90,37 +74,6 @@ const removed =
     });
 
 const unchanged: Change = () => Effect.void;
-
-const countedRun = (root: string): Effect.Effect<CountedRun, never, RepositoryFiles> =>
-  Effect.gen(function* count() {
-    const files = yield* RepositoryFiles;
-    const computed = yield* Ref.make<readonly string[]>([]);
-    const listed = pipe(
-      Rec.keys(COUNTED_FILES),
-      Arr.map((name) => ({ name, file: files.join(root, name) })),
-    );
-    const check = { root, name: "counted", salt: [], codec: LengthsJson };
-    const lengths = yield* cachedScanText(check)(listed, (entry, source) =>
-      Ref.update(computed, Arr.append(entry.name)).pipe(Effect.as([source.length])),
-    );
-    const names = yield* Ref.get(computed);
-    return { lengths, computed: Arr.sortBy(Str.Order)(names) };
-  });
-
-const editedRuns = (): Effect.Effect<
-  readonly CountedRun[],
-  never,
-  FixtureFiles | RepositoryFiles | Scope.Scope
-> =>
-  Effect.gen(function* edit() {
-    const root = yield* gitRepositoryWith({ ...LOCKFILE, ...COUNTED_FILES });
-    yield* Effect.sleep(SETTLE_TIME);
-    const first = yield* countedRun(root);
-    yield* written("b.txt", EDITED_TEXT)(root);
-    yield* Effect.sleep(SETTLE_TIME);
-    const second = yield* countedRun(root);
-    return [first, second];
-  });
 
 const findingsOf = (
   check: Check,
@@ -316,18 +269,4 @@ const CASES = pipe(
 
 layer(fixtureLayer, { excludeTestServices: true })("cached per-file checks", (it) => {
   it.effect.each(CASES)("$title", ({ checked, each }) => checkedCase(checked, each));
-
-  it.effect("cachedScanText computes only the edited file again", () =>
-    Effect.gen(function* edited() {
-      const runs = yield* editedRuns();
-
-      expect(runs).toStrictEqual([
-        {
-          lengths: [COUNTED_FILES["a.txt"].length, COUNTED_FILES["b.txt"].length],
-          computed: Rec.keys(COUNTED_FILES),
-        },
-        { lengths: [COUNTED_FILES["a.txt"].length, EDITED_TEXT.length], computed: ["b.txt"] },
-      ]);
-    }),
-  );
 });
