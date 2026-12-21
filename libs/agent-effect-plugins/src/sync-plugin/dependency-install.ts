@@ -1,6 +1,7 @@
 import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
 import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { findWorkspaceDir } from "@pnpm/workspace.root-finder";
+import { PNPM_WORKSPACE_FILE } from "@r_masseater/glossary";
 import {
   PnpmUnreadable,
   readWorkspaceManifest,
@@ -17,9 +18,6 @@ import {
 import type { DependencyInstall, PluginFile } from "#/define-plugin/index.ts";
 
 import { patchFileName } from "./patch-file-name.ts";
-
-/** @hime5 agent-effect-plugins.dependency-install.workspace-file */
-const WORKSPACE_FILE = "pnpm-workspace.yaml";
 
 const unreadable =
   (root: string) =>
@@ -67,7 +65,7 @@ const workspaceText = Effect.fn(function* workspaceText(fields: WorkspaceFields)
   const path = yield* Path.Path;
   const directory = yield* fs.makeTempDirectoryScoped();
   yield* updateWorkspaceManifest(directory, fields);
-  return yield* fs.readFileString(path.join(directory, WORKSPACE_FILE));
+  return yield* fs.readFileString(path.join(directory, PNPM_WORKSPACE_FILE));
 });
 
 const patchFiles = Effect.fn(function* patchFiles(

@@ -1,5 +1,6 @@
 import { findWorkspaceProjectsNoCheck } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { DEPENDENCY_SECTIONS } from "@r_masseater/node-repo/kestrion";
 import type { DependencySection } from "@r_masseater/node-repo/kestrion";
 import {
@@ -15,9 +16,6 @@ import {
 
 import { attempt } from "./attempt.ts";
 import type { VpToolsError } from "./errors.ts";
-
-/** @hime5 vite-plus-adopt.workspace.manifest-file */
-const MANIFEST_FILE = "package.json";
 
 /**
  * @hime5 vite-plus-adopt.workspace.dependency-field
@@ -54,8 +52,8 @@ const byFile = Order.mapInput(Str.Order, ({ file }: ListedManifest) => file);
 const manifestIn = (directory: string): string =>
   pipe(
     Option.liftPredicate(directory, Str.isNonEmpty),
-    Option.map((own) => `${own}/${MANIFEST_FILE}`),
-    Option.getOrElse(() => MANIFEST_FILE),
+    Option.map((own) => `${own}/${PACKAGE_JSON_FILE}`),
+    Option.getOrElse(() => PACKAGE_JSON_FILE),
   );
 
 const dependenciesIn = (file: string, declared: DeclaredDependencies): readonly Dependency[] =>

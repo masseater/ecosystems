@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 
+import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import type { API } from "#/compiler.ts";
@@ -12,9 +13,6 @@ import { answerOf, generatedProbeOf, ownInputs, recordedInputs } from "./recorde
 import type { Recorded } from "./recorded-files.ts";
 import { PROBE_KIND, mergeInputs } from "./unit-inputs.ts";
 import type { Probe, UnitInputs } from "./unit-inputs.ts";
-
-/** @hime5 repo-kit.project-inputs.json-suffix */
-const JSON_SUFFIX = ".json";
 
 /** @hime5 repo-kit.project-inputs.dependency-segment */
 const DEPENDENCY_SEGMENT = "/node_modules/";
@@ -69,10 +67,10 @@ const resolvedRelative = (
     const files = yield* RepositoryFiles;
     const candidate = files.resolve(files.dirname(from), specifier);
     const found = yield* files.exists(candidate);
-    if (found || Str.endsWith(JSON_SUFFIX)(candidate)) {
+    if (found || Str.endsWith(JSON_EXTENSION)(candidate)) {
       return Option.some(candidate);
     }
-    return Option.some(`${candidate}${JSON_SUFFIX}`);
+    return Option.some(`${candidate}${JSON_EXTENSION}`);
   });
 
 const resolvedPackage = (from: string, specifier: string): Effect.Effect<Option.Option<string>> =>

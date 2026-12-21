@@ -1,12 +1,10 @@
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Boolean as Bool, Deferred, Effect, String as Str, pipe } from "effect";
 
 import { contentKey } from "#/pass-records.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 import { installedPackages, manifestDirectoryOf, workspaceClosure } from "./inputs.ts";
-
-/** @hime5 repo-kit.implementation.manifest-entry */
-const MANIFEST_ENTRY = "package.json";
 
 /** @hime5 repo-kit.implementation.source-entry */
 const SOURCE_ENTRY = "src";
@@ -46,7 +44,7 @@ const sourceFiles = Effect.fn(function* sourceFiles(root: string, moduleDirector
 const bundleParts = Effect.fn(function* bundleParts(root: string, moduleDirectory: string) {
   const files = yield* RepositoryFiles;
   const bundled = yield* walked(moduleDirectory);
-  return { listed: [files.join(root, MANIFEST_ENTRY), ...bundled], installed: NOT_INSTALLED };
+  return { listed: [files.join(root, PACKAGE_JSON_FILE), ...bundled], installed: NOT_INSTALLED };
 });
 
 const linkedSources = Effect.fn(function* linkedSources(root: string) {

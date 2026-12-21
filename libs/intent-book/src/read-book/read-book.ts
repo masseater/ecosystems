@@ -1,4 +1,4 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/node-repo/kestrion";
+import { MARKDOWN_EXTENSION, PACKAGE_JSON_FILE, SKILL_FILE } from "@r_masseater/glossary";
 import type { VersionedPackageJson } from "@r_masseater/node-repo/kestrion";
 import { readVersionedPackageJson, repositoryUrl } from "@r_masseater/node-repo/kestrion/npm";
 import {
@@ -35,12 +35,6 @@ type Repository = NonNullable<VersionedPackageJson["repository"]>;
 
 /** @hime5 intent-book.read-book.skills-directory */
 const SKILLS_DIRECTORY = "skills";
-
-/** @hime5 intent-book.read-book.skill-file */
-const SKILL_FILE = "SKILL.md";
-
-/** @hime5 intent-book.read-book.markdown */
-const MARKDOWN = ".md";
 
 /** @hime5 intent-book.read-book.root-entry */
 const ROOT_ENTRY = ".";
@@ -97,7 +91,7 @@ const nestedDirectories = (name: string, names: readonly string[]): readonly str
 const isReference =
   (nested: readonly string[]) =>
   (entry: string): boolean =>
-    Str.endsWith(MARKDOWN)(entry) &&
+    Str.endsWith(MARKDOWN_EXTENSION)(entry) &&
     entry !== SKILL_FILE &&
     !pipe(
       nested,

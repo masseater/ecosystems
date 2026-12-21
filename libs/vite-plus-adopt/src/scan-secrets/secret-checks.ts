@@ -1,3 +1,4 @@
+import { GIT_HEAD } from "@r_masseater/glossary";
 import { makeDetector } from "@r_masseater/h56m";
 import type { Finding as SecretFinding, GitSource, H56mConfig } from "@r_masseater/h56m";
 import {
@@ -33,9 +34,6 @@ const SUCCESS = 0;
 /** @hime5 vite-plus-adopt.secret-checks.range-separator */
 const RANGE = "..";
 
-/** @hime5 vite-plus-adopt.secret-checks.head */
-const HEAD = "HEAD";
-
 const lacksHistory = (
   root: string,
 ): Effect.Effect<boolean, PlatformError.PlatformError, ChildProcessSpawner.ChildProcessSpawner> =>
@@ -54,7 +52,7 @@ const historyOf = (range: string): GitSource =>
   pipe(
     Str.split(range, RANGE),
     Arr.match({
-      onEmpty: (): GitSource => ({ type: "history", head: HEAD }),
+      onEmpty: (): GitSource => ({ type: "history", head: GIT_HEAD }),
       onNonEmpty: ([base, ...rest]): GitSource =>
         Arr.match(rest, {
           onEmpty: (): GitSource => ({ type: "history", head: range }),
@@ -65,7 +63,7 @@ const historyOf = (range: string): GitSource =>
 
 const sourceOf = (partial: boolean, range: string): GitSource =>
   Bool.match(partial, {
-    onTrue: (): GitSource => ({ type: "snapshot", revision: HEAD }),
+    onTrue: (): GitSource => ({ type: "snapshot", revision: GIT_HEAD }),
     onFalse: () => historyOf(range),
   });
 

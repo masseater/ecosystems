@@ -1,3 +1,4 @@
+import { JSON_EXTENSION } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -24,9 +25,6 @@ const TOOL_NAME = "repo-kit";
 
 /** @hime5 repo-kit.library-cache.directory */
 const LIBRARY_DIRECTORY = "library";
-
-/** @hime5 repo-kit.library-cache.suffix */
-const SUFFIX = ".json";
 
 /** @hime5 repo-kit.library-cache.lockfile */
 const LOCKFILE = "pnpm-lock.yaml";
@@ -242,7 +240,7 @@ const storedFile = (
       place.scope.root,
       ...cacheDirectoryOf(TOOL_NAME),
       place.directory,
-      `${name}${SUFFIX}`,
+      `${name}${JSON_EXTENSION}`,
     );
   });
 

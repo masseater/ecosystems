@@ -100,6 +100,9 @@
     "access": "public",
     "provenance": true
   },
+  "dependencies": {
+    "@r_masseater/glossary": "workspace:*"
+  },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "catalog:",
     "@effect/platform-node": "catalog:",

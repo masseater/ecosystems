@@ -1,3 +1,4 @@
+import { GIT_HEAD } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -10,9 +11,6 @@ const SUCCESS = 0;
 
 /** @hime5 vite-plus-adopt.merge-remote.remote */
 const REMOTE = "origin";
-
-/** @hime5 vite-plus-adopt.merge-remote.detached */
-const DETACHED = "HEAD";
 
 /** @hime5 vite-plus-adopt.merge-remote.fallback-base */
 const FALLBACK_BASE = "main";
@@ -60,7 +58,7 @@ const headBranchOn = (line: string): Option.Option<string> => {
   const [branch, target] = fields;
   return Option.liftPredicate(
     branch ?? "",
-    (value) => fields.length === SYMREF_FIELDS && Str.isNonEmpty(value) && target === DETACHED,
+    (value) => fields.length === SYMREF_FIELDS && Str.isNonEmpty(value) && target === GIT_HEAD,
   );
 };
 
@@ -147,7 +145,7 @@ const mergeBehind = (root: string, branch: string): CommandEffect =>
 /** @internal */
 export const mergeRemote = (root: string): CommandEffect =>
   gitText(root, ["rev-parse", "--abbrev-ref", "HEAD"]).pipe(
-    Effect.map(Option.filter((branch) => branch !== DETACHED)),
+    Effect.map(Option.filter((branch) => branch !== GIT_HEAD)),
     Effect.flatMap(
       Option.match({ onNone: () => Effect.void, onSome: (branch) => mergeBehind(root, branch) }),
     ),

@@ -1,5 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, it, layer } from "@effect/vitest";
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Effect, FileSystem, Option, Path, String as Str } from "effect";
 
 import {
@@ -10,15 +11,12 @@ import {
   writePackageJson,
 } from "./package-json.ts";
 
-/** @hime5 node-repo.test.package-json.manifest */
-const MANIFEST = "package.json";
-
 /** @hime5 node-repo.test.package-json.temp-manifest */
 const tempManifest = Effect.gen(function* tempManifest() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped();
-  return { root, file: path.join(root, MANIFEST) };
+  return { root, file: path.join(root, PACKAGE_JSON_FILE) };
 });
 
 describe("decodePackageJson", () => {

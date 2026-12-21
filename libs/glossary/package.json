@@ -1,0 +1,45 @@
+{
+  "name": "@r_masseater/glossary",
+  "version": "0.1.0",
+  "description": "String values whose meaning is the same wherever they appear, such as file extensions, file names and Git refs, for code that must not spell them again.",
+  "keywords": [
+    "constants",
+    "glossary"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/glossary#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/glossary"
+  },
+  "files": [
+    "LICENSE",
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "publint": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

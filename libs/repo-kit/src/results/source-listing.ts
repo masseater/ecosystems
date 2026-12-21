@@ -1,3 +1,4 @@
+import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { DECLARATIONS_SUFFIXES, SCRIPT_SUFFIXES } from "#/package-dependencies.ts";
@@ -5,9 +6,6 @@ import { RepositoryFiles } from "#/repository-files.ts";
 
 /** @hime5 repo-kit.source-listing.jsx-extension */
 const JSX_EXTENSION = ".jsx";
-
-/** @hime5 repo-kit.source-listing.json-extension */
-const JSON_EXTENSION = ".json";
 
 /** @hime5 repo-kit.source-listing.source-extensions */
 const SOURCE_EXTENSIONS: readonly string[] = [

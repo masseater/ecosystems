@@ -1,3 +1,4 @@
+import { TSCONFIG_FILE } from "@r_masseater/glossary";
 import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
@@ -9,7 +10,6 @@ import type { Problem } from "#/problem.ts";
 import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
 
 import { libraryIndexOf, optionsKeyOf } from "./library-cache.ts";
-import type { LibraryIndex } from "./library.ts";
 import { checkedProgramOf, libraryCheckerOf, typeScriptCompiler } from "./programs.ts";
 import type { Compiler } from "./programs.ts";
 import { annotateResources } from "./telemetry.ts";
@@ -23,12 +23,12 @@ export interface Project {
   readonly programFiles: readonly string[];
   readonly dependencies: readonly DependencyEntry[];
   readonly sourceFiles: readonly SourceFile[];
-  readonly indexLibrary: Effect.Effect<LibraryIndex, never, RepositoryFiles>;
+  readonly indexLibrary: ReturnType<typeof libraryIndexOf>;
 }
 
 /** @hime5 repo-kit.project.indexed-project */
 export interface IndexedProject extends Project {
-  readonly library: LibraryIndex;
+  readonly library: Effect.Success<ReturnType<typeof libraryIndexOf>>;
 }
 
 /** @hime5 repo-kit.project.source-check */
@@ -41,11 +41,8 @@ interface PackageInfo {
   readonly workspaceDependencies: readonly string[];
 }
 
-/** @hime5 repo-kit.project.config-file */
-const CONFIG_FILE = "tsconfig.json";
-
 /** @hime5 repo-kit.project.config-pathspec */
-const CONFIG_PATHSPEC = `:(glob)**/${CONFIG_FILE}`;
+const CONFIG_PATHSPEC = `:(glob)**/${TSCONFIG_FILE}`;
 
 /** @hime5 repo-kit.project.hidden-prefix */
 const HIDDEN_PREFIX = ".";

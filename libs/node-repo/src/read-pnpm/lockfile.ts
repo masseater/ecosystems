@@ -1,8 +1,7 @@
 import { refToRelative } from "@pnpm/deps.path";
 import { readWantedLockfile as readLockfile } from "@pnpm/lockfile.fs";
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Record as Rec, pipe } from "effect";
-
-import { PACKAGE_JSON_FILE } from "#/package-json/index.ts";
 
 import { PnpmUnreadable } from "./unreadable.ts";
 

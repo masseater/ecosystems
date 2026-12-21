@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import {
   TAG,
   defineRule,
@@ -35,9 +36,6 @@ const LIST_SECTIONS: readonly string[] = ["Use cases", "References"];
 
 /** @hime5 mdlct.skill-rules.list-types */
 const LIST_TYPES: readonly string[] = ["list", "table"];
-
-/** @hime5 mdlct.skill-rules.markdown */
-const MARKDOWN = ".md";
 
 const frontmatterOf = (context: RuleContext): Frontmatter =>
   pipe(
@@ -104,7 +102,10 @@ export const skillUsecases: Rule = defineRule({
   create: (context) => ({
     document: (): void => {
       const directory = joinPath(skillDirectory(context), "usecases");
-      const usecases = pipe(context.filesUnder(directory), Arr.filter(Str.endsWith(MARKDOWN)));
+      const usecases = pipe(
+        context.filesUnder(directory),
+        Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)),
+      );
       const names = stringsOption({ key: "headings", fallback: USECASES })(context);
       const hasSection = pipe(
         subHeadingsOf(context),

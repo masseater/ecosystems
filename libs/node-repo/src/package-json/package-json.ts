@@ -76,6 +76,3 @@ export const VersionedPackageJsonSchema = Schema.Struct({
 });
 
 export type VersionedPackageJson = typeof VersionedPackageJsonSchema.Type;
-
-/** @hime5 node-repo.package-json.file-name */
-export const PACKAGE_JSON_FILE = "package.json";

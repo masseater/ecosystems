@@ -65,6 +65,9 @@
     "access": "public",
     "provenance": true
   },
+  "dependencies": {
+    "@r_masseater/glossary": "workspace:*"
+  },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
