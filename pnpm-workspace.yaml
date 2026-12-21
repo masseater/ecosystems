@@ -129,7 +129,6 @@ catalog:
   hast-util-select: 7.0.0
   unist-util-visit: 5.2.0
   modern-web-guidance: 1.0.4
-  smol-toml: 1.9.1
   sentence-splitter: 5.1.0
   ts-content-mapper: 0.1.1
   "@shikijs/rehype": 4.6.1
