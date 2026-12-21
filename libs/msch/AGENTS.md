@@ -10,6 +10,8 @@ In a repository with msch, do not use these packages directly anywhere else: do 
 
 Every setting msch hands out, such as a section that `repositoryConfig` builds, a lint preset or the Renovate preset, comes with a check in msch that it is actually used. A repository can drop, override or never load a setting, and the setting then stops working without anyone noticing. When msch hands out a new setting, add the check in the same change.
 
+A check whose findings for a file depend only on that file and the check's settings caches them per file through `cachedPerFile` or `cachedScanText` of `src/file-results`, with the settings in its salt, so a run after an edit recomputes only the changed files. `cached-checks.boundary.test.ts` compares each such check with a full run after no change, an edit, an added file, a removed file and a changed setting.
+
 Decide where a check or setting goes by its reason, the sentence its message gives for why the code is wrong.
 
 - In an engine: the reason is a behaviour of a format, a tool or a runtime, so the check is right for anyone who uses that format whether or not they share the philosophy. It goes in the engine of that format, and msch only turns it on: fu4 for GitHub Actions, y8 for Markdown, wism for structure and imports, oxlint-typed-rules for code, vite-plus-adopt for Vite+, oxlint-plugin-decision for judging with a model. The engine layers only read and run; the rules live in the engine's presets.
