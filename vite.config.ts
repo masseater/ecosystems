@@ -52,11 +52,7 @@ const built = await repositoryConfig({
     { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
   ],
   gitHooks: {
-    "pre-commit": [
-      "GOMEMLIMIT=4GiB vp staged",
-      "vp run --filter @r_masseater/h56m build",
-      "vp exec msch --staged",
-    ],
+    "pre-commit": ["GOMEMLIMIT=4GiB vp staged", "vp exec msch --staged"],
   },
 });
 
