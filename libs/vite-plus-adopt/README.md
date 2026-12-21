@@ -56,7 +56,7 @@ List GitHub repositories and commits in `skills`, and `vpa --prepare` puts their
 ```ts
 export default defineConfig({
   skills: {
-    "masseater/skills": {
+    "masseater/agent-plugins": {
       commit: "40c8069607f259ab20d7cfee82f7c29b29fc65ad",
       root: ["plugins/mstyle/skills", "plugins/mstyle-principles/skills"],
       skills: "all",
