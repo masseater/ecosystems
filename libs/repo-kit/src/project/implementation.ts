@@ -1,4 +1,4 @@
-import { Array as Arr, Boolean as Bool, Effect, String as Str, pipe } from "effect";
+import { Array as Arr, Boolean as Bool, Deferred, Effect, String as Str, pipe } from "effect";
 
 import { contentKey } from "#/pass-records.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
@@ -92,9 +92,25 @@ export const implementationOf = Effect.fn(function* implementationOf(moduleFile:
   };
 });
 
-export const implementationFingerprint = Effect.fn(function* implementationFingerprint(
-  moduleFile: string,
-) {
+/** @internal */
+export const computedFingerprint = Effect.fn(function* computedFingerprint(moduleFile: string) {
   const implementation = yield* implementationOf(moduleFile);
   return yield* contentKey(implementation.installed, implementation.files);
 });
+
+/** @hime5 repo-kit.implementation.fingerprints */
+const FINGERPRINTS = new Map<string, Deferred.Deferred<string>>();
+
+export const implementationFingerprint = (
+  moduleFile: string,
+): Effect.Effect<string, never, RepositoryFiles> =>
+  Effect.suspend(() => {
+    const created = Deferred.makeUnsafe<string>();
+    const running = FINGERPRINTS.getOrInsert(moduleFile, created);
+    if (running !== created) {
+      return Deferred.await(running);
+    }
+    return Deferred.into(computedFingerprint(moduleFile), created).pipe(
+      Effect.andThen(Deferred.await(created)),
+    );
+  });

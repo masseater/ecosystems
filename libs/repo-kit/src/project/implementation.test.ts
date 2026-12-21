@@ -5,7 +5,7 @@ import { expect } from "vite-plus/test";
 import { RepositoryFiles } from "#/repository-files.ts";
 import { FixtureFiles, directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
 
-import { implementationFingerprint, implementationOf } from "./implementation.ts";
+import { computedFingerprint, implementationOf } from "./implementation.ts";
 
 /** @hime5 repo-kit.test.implementation.slice-file */
 const SLICE_FILE = "src/features/owners/model/cache.ts";
@@ -64,9 +64,9 @@ const fingerprintAfterEditing = Effect.fn(function* fingerprintAfterEditing(edit
   const fixtures = yield* FixtureFiles;
   const root = yield* directoryWith(PACKAGE);
   const slice = files.join(root, SLICE_FILE);
-  const before = yield* implementationFingerprint(slice);
+  const before = yield* computedFingerprint(slice);
   yield* fixtures.writeFile(files.join(root, edited), "export {};\n");
-  const after = yield* implementationFingerprint(slice);
+  const after = yield* computedFingerprint(slice);
   return { before, after };
 });
 

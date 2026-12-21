@@ -40,6 +40,7 @@
     "./results": "./src/results/index.ts",
     "./repository-files": "./src/repository-files.ts",
     "./repository-fixtures": "./src/repository-fixtures.ts",
+    "./shared-listings": "./src/shared-listings.ts",
     "./syntax": "./src/syntax.ts",
     "./values": "./src/values.ts",
     "./package.json": "./package.json"
@@ -56,6 +57,7 @@
       "./results": "./dist/results.mjs",
       "./repository-files": "./dist/repository-files.mjs",
       "./repository-fixtures": "./dist/repository-fixtures.mjs",
+      "./shared-listings": "./dist/shared-listings.mjs",
       "./syntax": "./dist/syntax.mjs",
       "./values": "./dist/values.mjs",
       "./package.json": "./package.json"
