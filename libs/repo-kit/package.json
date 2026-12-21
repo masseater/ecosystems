@@ -1,13 +1,29 @@
 {
   "name": "@r_masseater/repo-kit",
   "version": "0.0.0",
-  "private": true,
   "description": "Reads a repository for the checks that msch and the concept checker run: the files git lists, problems at a position, and the TypeScript projects of each tsconfig.json with the vocabularies of their dependencies.",
+  "keywords": [
+    "effect",
+    "git",
+    "repository",
+    "tanstack-intent",
+    "typescript"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/repo-kit#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/masseater/ecosystems.git",
     "directory": "libs/repo-kit"
   },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
   "type": "module",
   "sideEffects": false,
   "imports": {
@@ -27,10 +43,28 @@
     "./values": "./src/values.ts",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "exports": {
+      "./compiler": "./dist/compiler.mjs",
+      "./load": "./dist/load.mjs",
+      "./node-repository-files": "./dist/node-repository-files.mjs",
+      "./package-dependencies": "./dist/package-dependencies.mjs",
+      "./pass-records": "./dist/pass-records.mjs",
+      "./problem": "./dist/problem.mjs",
+      "./project": "./dist/project.mjs",
+      "./repository-files": "./dist/repository-files.mjs",
+      "./repository-fixtures": "./dist/repository-fixtures.mjs",
+      "./syntax": "./dist/syntax.mjs",
+      "./values": "./dist/values.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
   "devDependencies": {
-    "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
+    "@npmcli/package-json": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/workers-otel": "workspace:*",
     "@types/node": "catalog:",
@@ -41,8 +75,8 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node": "^4.1.0",
     "@effect/platform-node-shared": "^4.1.0",
+    "@npmcli/package-json": ">=8.0.1",
     "@r_masseater/node-repo": "workspace:*",
     "effect": "^4.1.0",
     "pathe": "^2.0.3",
