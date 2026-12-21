@@ -7,10 +7,11 @@ import { withIndexedProject } from "#/project/index.ts";
 import type { IndexedProject, Workspace } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
-import { generatedProbeOf, ownInputs, recordedInputs } from "./recorded-files.ts";
+import { includeProbes } from "./include-scopes.ts";
+import { answerOf, generatedProbeOf, ownInputs, recordedInputs } from "./recorded-files.ts";
 import type { Recorded } from "./recorded-files.ts";
-import { mergeInputs } from "./unit-inputs.ts";
-import type { UnitInputs } from "./unit-inputs.ts";
+import { PROBE_KIND, mergeInputs } from "./unit-inputs.ts";
+import type { Probe, UnitInputs } from "./unit-inputs.ts";
 
 /** @hime5 repo-kit.project-inputs.json-suffix */
 const JSON_SUFFIX = ".json";
@@ -121,12 +122,12 @@ const parentsOf = (
   });
 
 const isFollowed =
-  (seen: ReadonlySet<string>) =>
+  (seen: ReadonlySet<string>, dependencies: boolean) =>
   (parent: string): boolean =>
-    !seen.has(parent) && !Str.includes(DEPENDENCY_SEGMENT)(parent);
+    !seen.has(parent) && (dependencies || !Str.includes(DEPENDENCY_SEGMENT)(parent));
 
 const chainFrom =
-  (api: API, seen: ReadonlySet<string>) =>
+  (api: API, seen: ReadonlySet<string>, dependencies: boolean) =>
   (configPath: string): Effect.Effect<Option.Option<readonly string[]>, never, RepositoryFiles> =>
     Effect.gen(function* chain() {
       const parents = yield* parentsOf(api, configPath);
@@ -134,8 +135,10 @@ const chainFrom =
         return Option.none();
       }
       const next = new Set([...seen, configPath]);
-      const followed = pipe(parents.value, Arr.filter(isFollowed(next)));
-      const chains = yield* Effect.forEach(followed, chainFrom(api, next), { concurrency: 1 });
+      const followed = pipe(parents.value, Arr.filter(isFollowed(next, dependencies)));
+      const chains = yield* Effect.forEach(followed, chainFrom(api, next, dependencies), {
+        concurrency: 1,
+      });
       return pipe(
         Option.all(chains),
         Option.map((chained) => [configPath, ...Arr.flatten(chained)]),
@@ -180,43 +183,63 @@ const directoryFilesOf =
       Arr.map((name) => files.join(directory, name)),
     );
 
-const listedDirectories = (
-  root: string,
-  inputs: readonly string[],
-  extra: readonly string[],
-): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-  Effect.gen(function* listDirectories() {
-    const files = yield* RepositoryFiles;
-    const ancestors = pipe(inputs, Arr.flatMap(ancestorsWithin(files, root)));
-    const directories = [...new Set([...ancestors, ...extra])];
-    yield* Effect.forEach(directories, (directory) => files.readDirectory(directory), {
-      concurrency: LISTING_CONCURRENCY,
-      discard: true,
-    });
-    return pipe(directories, Arr.flatMap(directoryFilesOf(files)));
-  });
+/** @hime5 repo-kit.project-inputs.program-scope */
+interface ProgramScope {
+  readonly configPath: string;
+  readonly chain: readonly string[];
+  readonly configs: Option.Option<readonly string[]>;
+  readonly programFiles: readonly string[];
+  readonly extra: readonly string[];
+}
+
+const entriesProbe =
+  (files: RepositoryFiles["Service"]) =>
+  (directory: string): Effect.Effect<Probe> => {
+    const asked = { kind: PROBE_KIND.entries, path: directory };
+    return answerOf(files)(asked).pipe(Effect.map((answer) => ({ ...asked, answer })));
+  };
 
 const programInputsOf = (
   workspace: Workspace,
-  chain: readonly string[],
-  project: Option.Option<IndexedProject>,
-): Effect.Effect<UnitInputs, never, RepositoryFiles> => {
-  const programFiles = Option.match(project, { onNone: () => [], onSome: ownProgramFiles });
-  const inputs = [...chain, ...programFiles];
-  const extra = Option.match(project, { onNone: () => [], onSome: dependencyDirectories });
-  return listedDirectories(workspace.root, inputs, extra).pipe(
-    Effect.map((directoryFiles) => ({
-      files: [...inputs, ...directoryFiles],
-      probes: [generatedProbeOf(workspace.root, workspace.generated)],
-      fileSet: true,
-    })),
-  );
-};
+  scope: ProgramScope,
+): Effect.Effect<UnitInputs, never, RepositoryFiles> =>
+  Effect.gen(function* programInputs() {
+    const files = yield* RepositoryFiles;
+    const inputs = [...scope.chain, ...scope.programFiles];
+    const ancestors = pipe(inputs, Arr.flatMap(ancestorsWithin(files, workspace.root)));
+    const directories = [...new Set([...ancestors, ...scope.extra])];
+    const entries = yield* Effect.forEach(directories, entriesProbe(files), {
+      concurrency: LISTING_CONCURRENCY,
+    });
+    const included = yield* Option.match(scope.configs, {
+      onNone: () => Effect.succeedNone,
+      onSome: (configs) => includeProbes(workspace.compiler.api, scope.configPath, configs),
+    });
+    return {
+      files: [...inputs, ...pipe(directories, Arr.flatMap(directoryFilesOf(files)))],
+      probes: [
+        generatedProbeOf(workspace.root, workspace.generated),
+        ...entries,
+        ...Option.getOrElse(included, (): readonly Probe[] => []),
+      ],
+      fileSet: Option.isNone(included),
+    };
+  });
 
 interface Loaded<Value> {
   readonly value: Option.Option<Value>;
-  readonly inputs: Option.Option<UnitInputs>;
+  readonly scope: Option.Option<ProgramScope>;
 }
+
+const scopeOf =
+  (configPath: string, project: Option.Option<IndexedProject>) =>
+  (chain: readonly string[], configs: Option.Option<readonly string[]>): ProgramScope => ({
+    configPath,
+    chain,
+    configs,
+    programFiles: Option.match(project, { onNone: () => [], onSome: ownProgramFiles }),
+    extra: Option.match(project, { onNone: () => [], onSome: dependencyDirectories }),
+  });
 
 const loadedWithInputs =
   (workspace: Workspace, configPath: string) =>
@@ -224,7 +247,9 @@ const loadedWithInputs =
     work: (project: IndexedProject) => Effect.Effect<Value, Failure, Requirements>,
   ): Effect.Effect<Loaded<Value>, Failure, Requirements | RepositoryFiles> =>
     Effect.gen(function* loadWithInputs() {
-      const chain = yield* chainFrom(workspace.compiler.api, new Set())(configPath);
+      const { api } = workspace.compiler;
+      const chain = yield* chainFrom(api, new Set(), false)(configPath);
+      const configs = yield* chainFrom(api, new Set(), true)(configPath);
       const loaded = yield* withIndexedProject(workspace)(configPath)((project) =>
         work(project).pipe(Effect.map((value) => ({ value, project }))),
       );
@@ -232,15 +257,15 @@ const loadedWithInputs =
         loaded,
         Option.map((each) => each.project),
       );
-      const inputs = yield* Option.match(chain, {
-        onNone: () => Effect.succeedNone,
-        onSome: (files) => programInputsOf(workspace, files, project).pipe(Effect.asSome),
-      });
+      const scope = pipe(
+        chain,
+        Option.map((own) => scopeOf(configPath, project)(own, configs)),
+      );
       const value = pipe(
         loaded,
         Option.map((each) => each.value),
       );
-      return { value, inputs };
+      return { value, scope };
     });
 
 export const withRecordedProject =
@@ -251,10 +276,11 @@ export const withRecordedProject =
   ): Effect.Effect<Recorded<Option.Option<Value>>, Failure, Requirements | RepositoryFiles> =>
     recordedInputs(loadedWithInputs(workspace, configPath)(work)).pipe(
       Effect.flatMap(({ value: loaded, inputs: recorded }) =>
-        Option.match(Option.all([recorded, loaded.inputs]), {
+        Option.match(Option.all([recorded, loaded.scope]), {
           onNone: () => Effect.succeed({ value: loaded.value, inputs: Option.none() }),
-          onSome: (both) =>
-            ownInputs(mergeInputs(both)).pipe(
+          onSome: ([own, scope]) =>
+            programInputsOf(workspace, scope).pipe(
+              Effect.flatMap((program) => ownInputs(mergeInputs([own, program]))),
               Effect.map((inputs) => ({ value: loaded.value, inputs: Option.some(inputs) })),
             ),
         }),

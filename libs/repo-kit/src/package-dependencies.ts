@@ -54,7 +54,7 @@ const ROOT_DEPTH = 0;
 const DEPTH_STEP = 1;
 
 /** @hime5 repo-kit.package-dependencies.declarations-suffixes */
-const DECLARATIONS_SUFFIXES: readonly string[] = [
+export const DECLARATIONS_SUFFIXES: readonly string[] = [
   ".d.ts",
   ".d.mts",
   ".d.cts",
@@ -67,7 +67,7 @@ const DECLARATIONS_SUFFIXES: readonly string[] = [
 ];
 
 /** @hime5 repo-kit.package-dependencies.script-suffixes */
-const SCRIPT_SUFFIXES: readonly (readonly [string, string])[] = [
+export const SCRIPT_SUFFIXES: readonly (readonly [string, string])[] = [
   [".js", ".d.ts"],
   [".mjs", ".d.mts"],
   [".cjs", ".d.cts"],

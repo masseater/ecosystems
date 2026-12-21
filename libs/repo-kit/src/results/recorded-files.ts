@@ -2,6 +2,7 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { RepositoryFiles } from "#/repository-files.ts";
 
+import { entriesAnswer, sourcesAnswer } from "./source-listing.ts";
 import { PROBE_KIND, probeKeyOf } from "./unit-inputs.ts";
 import type { Probe, ProbeKind, UnitInputs } from "./unit-inputs.ts";
 
@@ -81,6 +82,8 @@ const ASKERS: Readonly<
   size: (files, path) => files.fileSize(path).pipe(Effect.map(String)),
   link: (files, path) => files.readLink(path).pipe(Effect.map(linkAnswer)),
   generated: (files, path) => files.generatedFiles(path).pipe(Effect.map(listed)),
+  entries: (files, path) => Effect.provideService(entriesAnswer(path), RepositoryFiles, files),
+  sources: (files, path) => Effect.provideService(sourcesAnswer(path), RepositoryFiles, files),
 };
 
 export const answerOf =

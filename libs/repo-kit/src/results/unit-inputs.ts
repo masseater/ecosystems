@@ -12,6 +12,8 @@ export const PROBE_KIND = {
   size: "size",
   link: "link",
   generated: "generated",
+  entries: "entries",
+  sources: "sources",
 } as const;
 
 export const PROBE_KINDS = Rec.values(PROBE_KIND);
