@@ -3,6 +3,7 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Array as Arr, Record as Rec, String as Str, pipe } from "effect";
 import { array, boolean, constantFrom, record, subarray } from "fast-check";
 
+import { entriesIn } from "./change-log.ts";
 import { withCrateVersion, withLockedVersion } from "./crate-versions.ts";
 import { followingRaises } from "./following-raises.ts";
 import { withVersion } from "./json-field.ts";
@@ -118,6 +119,7 @@ oracleProperty({
   owns: [
     "src/publish-workspace/release-changes.ts#isShipped",
     "src/publish-workspace/release-changes.ts#shippedMessages",
+    "src/publish-workspace/change-log.ts#entriesIn",
   ],
   law: {
     statement:
@@ -159,7 +161,7 @@ oracleProperty({
       Arr.join(""),
     );
     observe("shipped", isShipped(plan.sampleFile.path));
-    observe("messages", [...shippedMessages(log, TARGET_PATHS)]);
+    observe("messages", [...shippedMessages(entriesIn(log), TARGET_PATHS)]);
   },
   check: (_plan, observations, expected) =>
     combineVerdicts([
