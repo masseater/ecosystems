@@ -4,9 +4,6 @@ members = [
   "libs/desktop-shell/native/desktop-shell",
   "libs/desktop-shell/native/media-notes",
   "libs/node-repo/effect2rs-conformance",
-  "libs/napi-telemetry",
-  "libs/h56m/native/core",
-  "libs/h56m/native/node",
   "libs/veltrion/native/cli",
 ]
 

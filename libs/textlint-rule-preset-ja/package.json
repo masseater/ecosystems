@@ -51,7 +51,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
-    "@r_masseater/h56m": "workspace:*",
+    "@r_masseater/h56m": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/vite-plus-adopt": "catalog:",
     "@size-limit/file": "catalog:",

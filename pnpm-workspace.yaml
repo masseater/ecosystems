@@ -59,13 +59,8 @@ catalog:
   "@opentelemetry/api": 1.10.0
   "@opentelemetry/sdk-node": 0.302.0
   miniflare: 5.20261208.1
-  tonal: 6.19.1
   "@material-symbols/svg-400": 0.51.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
-  midi-file: 1.2.4
-  langium: 4.5.0
-  langium-cli: 4.5.0
-  vscode-languageserver: 11.0.2
   "@r_masseater/oxlint-plugin-decision": 0.26.0
   "@r_masseater/oxlint-plugin-decision-preset": 0.1.0
   "@r_masseater/oxlint-typed-rules": 0.18.0
@@ -111,8 +106,6 @@ catalog:
   oxlint: 1.97.0
   string-width: 9.0.0
   oxlint-tsgolint: 7.0.2009
-  fast-xml-parser: 5.12.1
-  ableton-als: 0.5.1
   "@andrewbranch/untar.js": 1.0.4
   "@commitlint/lint": 21.3.0
   "@commitlint/load": 21.3.0
@@ -132,11 +125,9 @@ catalog:
   "@types/react": 19.3.3
   "@tanstack/router-core": 1.172.0
   react: 19.3.1
-  liquidjs: 10.31.0
   hast-util-from-html: 2.1.0
   hast-util-select: 7.0.0
   unist-util-visit: 5.2.0
-  verovio: 6.4.1
   modern-web-guidance: 1.0.4
   smol-toml: 1.9.1
   sentence-splitter: 5.1.0
@@ -181,6 +172,7 @@ catalog:
   "@r_masseater/y8": 0.27.1
   "@r_masseater/fu4": 0.25.2
   "@r_masseater/wism": 0.22.2
+  "@r_masseater/h56m": 0.18.0
 catalogs:
   stack:
     "@alchemy.run/cloudflare": 2.0.0-beta.88

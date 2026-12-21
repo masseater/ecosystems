@@ -12,7 +12,7 @@
     "#package.json": "./package.json"
   },
   "dependencies": {
-    "@r_masseater/h56m": "workspace:*",
+    "@r_masseater/h56m": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "effect": "catalog:stack"
   },
