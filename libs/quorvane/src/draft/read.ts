@@ -29,7 +29,7 @@ export interface Finding {
 }
 
 /** @hime5 quorvane.draft.mark */
-type Mark = readonly [path: string, offset: number];
+export type Mark = readonly [path: string, offset: number];
 
 /** @hime5 quorvane.draft.read */
 export interface Read {
@@ -56,10 +56,8 @@ interface Spot {
 /** @hime5 quorvane.draft.recur */
 type Recur = (spot: Spot, expression: Expression) => Read;
 
-/** @hime5 quorvane.draft.member */
 type Member = Extract<ObjectExpression["properties"][number], { readonly type: "Property" }>;
 
-/** @hime5 quorvane.draft.statement */
 type Statement = Program["body"][number];
 
 /** @hime5 quorvane.draft.entry */

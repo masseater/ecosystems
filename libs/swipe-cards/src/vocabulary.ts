@@ -1,11 +1,13 @@
 import { Schema } from "effect";
 
+/** @hime5 swipe-cards.vocabulary.card */
 export const CardSchema = Schema.Struct({
   id: Schema.NonEmptyString,
   title: Schema.NonEmptyString,
   detail: Schema.optionalKey(Schema.String),
 });
 
+/** @hime5 swipe-cards.vocabulary.deck */
 export const DeckSchema = Schema.Struct({
   title: Schema.NonEmptyString,
   yes: Schema.optionalKey(Schema.NonEmptyString),
@@ -13,10 +15,8 @@ export const DeckSchema = Schema.Struct({
   cards: Schema.NonEmptyArray(CardSchema),
 });
 
-/** @hime5 swipe-cards.vocabulary.card */
 export type Card = typeof CardSchema.Type;
 
-/** @hime5 swipe-cards.vocabulary.deck */
 export type Deck = typeof DeckSchema.Type;
 
 export const card = (value: Card): Card => value;

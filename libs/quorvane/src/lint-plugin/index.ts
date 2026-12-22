@@ -7,7 +7,7 @@ import type { Language } from "#/language/index.ts";
 const FIRST_COLUMN = 1;
 
 /** @hime5 quorvane.lint-plugin.context */
-interface Context {
+export interface Context {
   readonly sourceCode: {
     readonly text: string;
     readonly ast: Program;

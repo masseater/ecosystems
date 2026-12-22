@@ -5,9 +5,12 @@ import { defineLanguage } from "#/language/index.ts";
 
 import { checkDraft } from "./index.ts";
 
+/** @hime5 quorvane.draft.test-item-node */
 const Item = Schema.Struct({ id: Schema.String, detail: Schema.optionalKey(Schema.String) });
+/** @hime5 quorvane.draft.test-list-node */
 const List = Schema.Struct({ items: Schema.Array(Item) });
 
+/** @hime5 quorvane.draft.test-list-language */
 const list = defineLanguage<typeof List.Type>({
   name: "list",
   from: "list",

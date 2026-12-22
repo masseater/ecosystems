@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { checkDraft } from "@r_masseater/quorvane";
+import plugin from "@r_masseater/swipe-cards/lint-plugin";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { renderSwipe } from "./html.ts";
@@ -40,4 +41,8 @@ describe("swipe", () => {
       expect(Option.isNone(value)).toBe(true);
     }),
   );
+
+  it("names its Oxlint plugin after the language", () => {
+    expect(plugin.meta.name).toBe("swipe");
+  });
 });

@@ -6,7 +6,6 @@ export interface Violation {
   readonly message: string;
 }
 
-/** @hime5 quorvane.language.rule */
 export interface Rule<Root> {
   readonly name: string;
   readonly describe: string;
@@ -16,7 +15,6 @@ export interface Rule<Root> {
 /** @hime5 quorvane.language.node */
 export type Node = Schema.Top & { readonly fields: Schema.Struct.Fields };
 
-/** @hime5 quorvane.language.definition */
 export interface Language<Root = unknown> {
   readonly name: string;
   readonly from: string;

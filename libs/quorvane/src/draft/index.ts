@@ -30,13 +30,11 @@ export interface Diagnostic {
   readonly message: string;
 }
 
-/** @hime5 quorvane.draft.checked */
 export interface CheckedDraft<Root> {
   readonly diagnostics: readonly Diagnostic[];
   readonly value: Option.Option<Root>;
 }
 
-/** @hime5 quorvane.draft.checking */
 interface Checking<Root> {
   readonly language: Language<Root>;
   readonly read: Read;
