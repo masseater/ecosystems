@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/node-repo",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "description": "What a Node.js command written with Effect needs around its own work: starting with traces and exit codes, printing findings, running other programs, keeping files between runs on the user's machine, and writing GitHub Actions outputs.",
   "keywords": [
     "cli",
