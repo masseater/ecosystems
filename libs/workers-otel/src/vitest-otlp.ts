@@ -17,7 +17,7 @@ import { currentReceiver } from "./vitest-otlp-current-receiver.ts";
 
 const taggedError = Schema.TaggedError;
 
-export class TelemetryNotReceived extends taggedError<
+class TelemetryNotReceived extends taggedError<
   TelemetryNotReceived,
   { readonly brand: unique symbol }
 >()("TelemetryNotReceived", { message: Schema.String }) {}
@@ -165,5 +165,3 @@ export const waitForMetrics = waitFor(metrics);
 export const clearTelemetry: Effect.Effect<void, ReceiverNotRunning> = currentReceiver.pipe(
   Effect.flatMap((receiver) => receiver.clear),
 );
-
-export { ReceiverNotRunning } from "./vitest-otlp-current-receiver.ts";

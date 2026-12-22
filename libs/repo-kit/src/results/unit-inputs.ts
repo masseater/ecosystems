@@ -56,6 +56,10 @@ export const UnitInputsJson = Schema.fromJsonString(
   }),
 );
 
+export const encodeInputs = Schema.encodeEffect(UnitInputsJson);
+
+export const decodeInputs = Schema.decodeUnknownOption(UnitInputsJson);
+
 export const probeKeyOf = (probe: Pick<Probe, "kind" | "path">): string =>
   `${probe.kind}${KEY_SEPARATOR}${probe.path}`;
 

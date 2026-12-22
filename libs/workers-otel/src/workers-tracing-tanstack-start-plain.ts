@@ -6,10 +6,14 @@ const passThrough = <Result>({
   Promise.resolve(next());
 
 /** @hime5 workers-otel.workers-tracing-tanstack-start-plain.request-span */
-export const requestSpan = createMiddleware().server(passThrough);
+const REQUEST_SPAN = createMiddleware().server(passThrough);
 
 /** @hime5 workers-otel.workers-tracing-tanstack-start-plain.server-fn-span */
-export const serverFnSpan = createMiddleware({ type: "function" }).server(passThrough);
+const SERVER_FN_SPAN = createMiddleware({ type: "function" }).server(passThrough);
+
+export const requestSpan = (): typeof REQUEST_SPAN => REQUEST_SPAN;
+
+export const serverFnSpan = (): typeof SERVER_FN_SPAN => SERVER_FN_SPAN;
 
 export const traceRequest = passThrough;
 

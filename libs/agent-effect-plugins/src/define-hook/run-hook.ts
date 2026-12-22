@@ -1,13 +1,23 @@
 import {
-  HookBlocked,
   cacheRootEffect,
   readHookInput,
   runHookWith,
   writeHookOutput,
 } from "@r_masseater/node-repo/plugin-kit";
-import type { runHook as runHookSource } from "@r_masseater/node-repo/plugin-kit";
+import type { blockHook, runHook as runHookSource } from "@r_masseater/node-repo/plugin-kit";
 import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import { Array as Arr, Effect, Layer, Option, Path, Record, Result, Schema, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Layer,
+  Option,
+  Path,
+  Predicate,
+  Record,
+  Result,
+  Schema,
+  pipe,
+} from "effect";
 import type { Stdio, FileSystem } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import { SqlClient } from "effect/sql";
@@ -119,7 +129,10 @@ const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolean =>
     Option.getOrElse(() => true),
   );
 
-const isBlocked = Schema.is(HookBlocked);
+type Blocked = Effect.Error<ReturnType<typeof blockHook>>;
+
+const isBlocked = <Failure>(failure: Failure): failure is Failure & Blocked =>
+  Predicate.isTagged(failure, "HookBlocked");
 
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 

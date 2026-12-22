@@ -4,7 +4,7 @@ import plugin from "@r_masseater/swipe-cards/lint-plugin";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { renderSwipe } from "./html.ts";
-import { swipe } from "./index.ts";
+import { swipe } from "./language.ts";
 
 const draftOf = (cards: string): string =>
   `import { deck, card } from "@r_masseater/swipe-cards";\nexport default deck({ title: "t", cards: [${cards}] });\n`;

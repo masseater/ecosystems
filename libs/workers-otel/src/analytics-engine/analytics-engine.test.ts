@@ -8,9 +8,8 @@ import {
   MAX_ANALYTICS_DOUBLES,
   MAX_ANALYTICS_INDEXES,
   MAX_INDEX_BYTES,
-  toAnalyticsDataPoint,
-  writeRequestMetric,
-} from "./index.ts";
+} from "./analytics-engine.ts";
+import { toAnalyticsDataPoint, writeRequestMetric } from "./index.ts";
 
 type AnalyticsEngineDataPoint = ReturnType<typeof toAnalyticsDataPoint>;
 type RequestMetricInput = Parameters<typeof toAnalyticsDataPoint>[0];

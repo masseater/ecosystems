@@ -1,7 +1,7 @@
 /** @internal */
 export { ApiFailed, chooseFile, mcpAccess, openFile, openLink } from "#/media-notes/media.ts";
 /** @internal */
-export { settled, settledAs } from "#/media-notes/settled.ts";
+export { settled, settledAs, settledSave } from "#/media-notes/settled.ts";
 export {
   McpAccessSchema,
   MediaSchema,

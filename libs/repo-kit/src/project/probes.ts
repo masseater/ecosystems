@@ -1,7 +1,7 @@
 import { Array as Arr, pipe } from "effect";
+import type { Checker, Type } from "tsrs/sync";
 
-import type { Checker, Type } from "#/compiler.ts";
-import { SCHEMA_TYPE_PROPERTIES } from "#/values.ts";
+import { SCHEMA_TYPE_PROPERTIES } from "#/schema-type-properties.ts";
 
 import { prefetchOf } from "./memo-checker.ts";
 

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import type { API } from "tsrs/sync";
 
-import type { API } from "#/compiler.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 import { answerOf } from "./recorded-files.ts";

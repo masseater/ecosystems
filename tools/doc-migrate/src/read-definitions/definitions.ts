@@ -1,15 +1,16 @@
+import { descendantsOf } from "@r_masseater/repo-kit/syntax";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
+import { getLeadingCommentRanges } from "tsrs/ast";
+import type { Node, SourceFile } from "tsrs/ast";
 import {
-  getLeadingCommentRanges,
   isEnumDeclaration,
   isFunctionDeclaration,
   isInterfaceDeclaration,
   isSourceFile,
   isTypeAliasDeclaration,
   isVariableStatement,
-} from "@r_masseater/repo-kit/compiler";
-import type { API, Node, SourceFile } from "@r_masseater/repo-kit/compiler";
-import { descendantsOf, POSITION_BASE } from "@r_masseater/repo-kit/syntax";
-import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
+} from "tsrs/ast/is";
+import type { API } from "tsrs/sync";
 
 /** @hime5 doc-migrate.doc-block */
 export interface DocBlock {
@@ -30,6 +31,9 @@ export interface Definition {
   readonly doc: Option.Option<DocBlock>;
   readonly code: string;
 }
+
+/** @hime5 doc-migrate.position-base */
+const POSITION_BASE = 1;
 
 /** @hime5 doc-migrate.code-lines */
 const CODE_LINES = 30;

@@ -4,10 +4,9 @@ import { Effect, ManagedRuntime } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import type { TelemetryNotReceived, receivedSpans } from "./vitest-otlp.ts";
 import { receiverAddress, waitForSpans } from "./vitest-otlp.ts";
 
-type ReadError = Effect.Error<typeof receivedSpans>;
+type WaitError = Effect.Error<ReturnType<typeof waitForSpans>>;
 type ReceivedSpan = Effect.Success<ReturnType<typeof waitForSpans>>[number];
 
 /** @hime5 workers-otel.test.vitest-otlp-subprocess.services */
@@ -45,9 +44,7 @@ const runChild = (
     ),
   );
 
-const fromService = (
-  serviceName: string,
-): Effect.Effect<readonly ReceivedSpan[], TelemetryNotReceived | ReadError> =>
+const fromService = (serviceName: string): Effect.Effect<readonly ReceivedSpan[], WaitError> =>
   waitForSpans({ where: (span) => span.resource["service.name"] === serviceName });
 
 test("a child process inherits the receiver through the environment", () =>

@@ -4,13 +4,12 @@ import { Array as Arr, DateTime, Effect, Option, Schema, String as Str, pipe } f
 import { array, constantFrom, integer, record, string } from "fast-check";
 
 import {
-  GZIP_CONTENT_ENCODING,
-  NDJSON_CONTENT_TYPE,
   archiveObjectKey,
   compressNdjsonBatch,
   encodeNdjsonLines,
   writeArchiveBatch,
 } from "./index.ts";
+import { GZIP_CONTENT_ENCODING, NDJSON_CONTENT_TYPE } from "./r2-archive.ts";
 
 type R2ArchiveHttpMetadata = NonNullable<
   NonNullable<Parameters<Parameters<typeof writeArchiveBatch>[0]["put"]>[2]>["httpMetadata"]

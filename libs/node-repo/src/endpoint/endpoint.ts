@@ -17,6 +17,18 @@ export const ServerEndpoint = Schema.Struct({ port: Schema.Int, token: Schema.St
   identifier: "ServerEndpoint",
 });
 
+export const endpointFileIn = (directory: string): string => `${directory}/${ENDPOINT_FILE}`;
+
+/** @hime5 node-repo.endpoint.contract */
+const CONTRACT = {
+  file: ENDPOINT_FILE,
+  host: HOST,
+  tokenParameter: TOKEN_PARAMETER,
+  schema: ServerEndpoint,
+} as const;
+
+export const endpointContract = (): typeof CONTRACT => CONTRACT;
+
 /** @hime5 node-repo.endpoint.server-endpoint-json */
 const ServerEndpointJson = Schema.fromJsonString(ServerEndpoint);
 

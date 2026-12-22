@@ -1,56 +1,15 @@
-import { cacheRootEffect } from "@r_masseater/node-repo/cache";
 import { runMainWith, setExitCode } from "@r_masseater/node-repo/node-main";
 import { summaryOf } from "@r_masseater/vpa";
 import { renderFindings } from "@r_masseater/vpa/run";
-import {
-  Console,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Array as Arr,
-  String as Str,
-  pipe,
-} from "effect";
+import { Console, Effect, Option, Path, Array as Arr, String as Str, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
-import type { PlatformError } from "effect/PlatformError";
 
-import { findingsOf } from "#/detect-injection/index.ts";
-import {
-  AUTO,
-  cutoffFor,
-  DEFAULT_MODEL,
-  PRODUCT_NAME,
-  detect,
-  openRouter,
-  readDocument,
-  readersWith,
-} from "#/index.ts";
+import { DEFAULT_MODEL, detect, findingsOf } from "#/detect-injection/index.ts";
+import { AUTO } from "#/document/index.ts";
+import { PRODUCT_NAME, cutoffFor, openRouter } from "#/judge/index.ts";
 import pkg from "#package.json" with { type: "json" };
 
-/** @hime5 injection-bisect.injection-bisect-command.text-encoder */
-const encoder = new TextEncoder();
-
-const bytesOf = (
-  text: Option.Option<string>,
-  file: Option.Option<string>,
-): Effect.Effect<Uint8Array, PlatformError, FileSystem.FileSystem> =>
-  Option.match(file, {
-    onSome: (path) =>
-      Effect.gen(function* read() {
-        const fs = yield* FileSystem.FileSystem;
-        return yield* fs.readFile(path);
-      }),
-    onNone: () => Effect.succeed(encoder.encode(Option.getOrElse(text, () => ""))),
-  });
-
-/** @hime5 injection-bisect.injection-bisect-command.cache-directory */
-const cacheDirectory = Effect.gen(function* cache() {
-  const directory = yield* cacheRootEffect([PRODUCT_NAME]);
-  const fs = yield* FileSystem.FileSystem;
-  yield* fs.makeDirectory(directory, { recursive: true });
-  return directory;
-});
+import { readInput } from "./read-input.ts";
 
 /** @hime5 injection-bisect.injection-bisect-command.command */
 const command = Command.make(
@@ -64,12 +23,7 @@ const command = Command.make(
   },
   ({ text, file, format, model, cutoff }) =>
     Effect.gen(function* inspect() {
-      const input = yield* readDocument({
-        bytes: yield* bytesOf(text, file),
-        format,
-        name: Option.getOrElse(file, () => ""),
-        readers: readersWith({ worker: { cachePath: yield* cacheDirectory } }),
-      });
+      const input = yield* readInput({ text, file, format });
       const detection = yield* detect(input.text, {
         model,
         format: input.format,

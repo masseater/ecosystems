@@ -78,13 +78,11 @@ export const run: Run<never> = runner(Layer.empty);
 
 export {
   CurrentTailSampleBuffer,
-  DEFAULT_SLOW_THRESHOLD_MS,
-  DEFAULT_TAIL_SAMPLE_RATE,
-  TRACE_VERIFY_HEADER,
   createTailSampleBuffer,
   formatWideEvent,
   recordTailLog,
   recordTailSpan,
   shouldFlushTailSample,
+  verifyMarkerIn,
   withTailSampling,
 } from "#/tail-sampling/index.ts";

@@ -1,9 +1,10 @@
 import { findPackageJSON } from "node:module";
 
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { readManifest, workspaceDependencies } from "#/package-dependencies.ts";
-import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
 
 /** @hime5 repo-kit.project-inputs.separator */
 const SEPARATOR = "/";
@@ -32,7 +33,7 @@ const dependenciesOf = Effect.fn(function* dependenciesOf(directory: string) {
   });
   return yield* Effect.forEach(
     names,
-    (name) => files.realPath(files.join(directory, NODE_MODULES, name)),
+    (name) => files.realPath(files.join(directory, NODE_MODULES_DIRECTORY, name)),
     {
       concurrency: 1,
     },
@@ -85,7 +86,7 @@ export const installedPackages = Effect.fn(function* installedPackages(
   directory: string,
 ) {
   const files = yield* RepositoryFiles;
-  const modules = files.join(directory, NODE_MODULES);
+  const modules = files.join(directory, NODE_MODULES_DIRECTORY);
   const names = yield* installedNames(modules);
   return yield* Effect.forEach(
     names,

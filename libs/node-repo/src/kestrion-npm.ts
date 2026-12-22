@@ -1,5 +1,4 @@
 export {
-  PackageJsonUnreadable,
   decodePackageJson,
   decodeVersionedPackageJson,
   readPackageJson,

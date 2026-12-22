@@ -112,7 +112,7 @@ const workerOf = (source: string): Effect.Effect<Miniflare, GradeError, Scope.Sc
       Effect.map(
         ([script, tail]) =>
           new Miniflare({
-            unsafeRuntimeEnv: tailRuntimeEnv,
+            unsafeRuntimeEnv: tailRuntimeEnv(),
             workers: [
               {
                 config: {

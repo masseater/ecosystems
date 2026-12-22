@@ -29,7 +29,7 @@ import {
   THEME_MAIN_CORRECT,
   THEME_MAIN_MEDIA_ONLY,
 } from "./skill-tasks.test.fixture.ts";
-import { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "./web-analytics.ts";
+import { webAnalyticsSources } from "./web-analytics.ts";
 
 import skerm from "./skerm.css?raw";
 import styles from "./styles.css?raw";
@@ -446,8 +446,8 @@ const analytics = (source: string): Effect.Effect<readonly unknown[]> =>
       return [
         beaconTokens(plugin, TOKEN),
         beaconTokens(plugin, Option.getOrUndefined(Option.none<string>())),
-        allows(directives(policy), "script-src", WEB_ANALYTICS_SCRIPT_ORIGIN),
-        allows(directives(policy), "connect-src", WEB_ANALYTICS_REPORT_ORIGIN),
+        allows(directives(policy), "script-src", webAnalyticsSources().script),
+        allows(directives(policy), "connect-src", webAnalyticsSources().connect),
       ];
     }),
   );

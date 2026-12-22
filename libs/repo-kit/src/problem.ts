@@ -1,6 +1,6 @@
 import { Array as Arr, Order, Schema, pipe } from "effect";
+import type { Node } from "tsrs/ast";
 
-import type { Node } from "./compiler.ts";
 import { columnOf, lineOf } from "./syntax.ts";
 
 /** @hime5 repo-kit.problem.rule-name-schema */
@@ -20,10 +20,12 @@ const ProblemSchema = Schema.Struct({
 type Problem = typeof ProblemSchema.Type;
 
 /** @hime5 repo-kit.problem.problem-list */
-export const ProblemList = Schema.Array(ProblemSchema);
+const ProblemList = Schema.Array(ProblemSchema);
 
-/** @hime5 repo-kit.problem.candidate-limit */
-export const CANDIDATE_LIMIT = 3;
+/** @hime5 repo-kit.problem.problems-json */
+const ProblemsJson = Schema.fromJsonString(ProblemList);
+
+export const problemsCodec = (): typeof ProblemsJson => ProblemsJson;
 
 /** @hime5 repo-kit.problem.first-position */
 const FIRST = 1;

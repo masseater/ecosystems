@@ -1,12 +1,13 @@
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Array as Arr, Deferred, Effect, String as Str } from "effect";
 
-import { NODE_MODULES, RepositoryFiles } from "./repository-files.ts";
+import { RepositoryFiles } from "./repository-files.ts";
 
 /** @hime5 repo-kit.shared-listings.key-separator */
 const KEY_SEPARATOR = "\0";
 
 /** @hime5 repo-kit.shared-listings.dependency-segment */
-const DEPENDENCY_SEGMENT = `/${NODE_MODULES}/`;
+const DEPENDENCY_SEGMENT = `/${NODE_MODULES_DIRECTORY}/`;
 
 /** @hime5 repo-kit.shared-listings.listings */
 interface Listings {

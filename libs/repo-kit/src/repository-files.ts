@@ -1,14 +1,14 @@
-import { CACHE_DIRECTORY_NAME } from "@r_masseater/node-repo/plugin-kit";
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Context } from "effect";
 import type { Effect, Option } from "effect";
 
 import type { FileStamp } from "./file-stamp.ts";
 
-/** @hime5 repo-kit.repository-files.node-modules */
-export const NODE_MODULES = "node_modules";
+/** @hime5 repo-kit.repository-files.cache-directory-name */
+const CACHE_DIRECTORY_NAME = ".cache";
 
 export const cacheDirectoryOf = (tool: string): readonly string[] => [
-  NODE_MODULES,
+  NODE_MODULES_DIRECTORY,
   CACHE_DIRECTORY_NAME,
   tool,
 ];

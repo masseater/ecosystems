@@ -1,7 +1,5 @@
-export { attwModule } from "#/attw-module.ts";
+export { checkTarball } from "#/check-tarball.ts";
 export {
-  Npm404Error,
-  Package,
   checkPackage,
   createPackageFromNpm,
   createPackageFromTarballData,

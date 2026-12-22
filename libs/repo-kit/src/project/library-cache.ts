@@ -10,9 +10,9 @@ import {
   pipe,
 } from "effect";
 import type { Scope } from "effect";
+import { SyntaxKind } from "tsrs/ast";
+import type { Checker, ParsedCommandLine } from "tsrs/sync";
 
-import { SyntaxKind } from "#/compiler.ts";
-import type { Checker, ParsedCommandLine } from "#/compiler.ts";
 import type { DependencyEntry } from "#/dependency-entry.ts";
 import { RepositoryFiles, cacheDirectoryOf } from "#/repository-files.ts";
 

@@ -1,6 +1,6 @@
 export { logCause, reasonOf } from "#/cause/index.ts";
 export { isIsoDate } from "#/date/index.ts";
-export { GunzipFailed, gunzip, sha256Of } from "#/encoding/index.ts";
+export { gunzip, sha256Of } from "#/encoding/index.ts";
 export { escapeAttribute } from "#/html/index.ts";
 export { attributeOf, isElement, textOf } from "#/html-tree/index.ts";
 export { bearerToken, isServing, okOr, sseData } from "#/http/index.ts";
@@ -8,8 +8,6 @@ export { stringsIn } from "#/json/index.ts";
 export { finiteOrZero, mean } from "#/number/index.ts";
 export { once } from "#/once/index.ts";
 export {
-  SEPARATOR,
-  TEST_FILE_SUFFIXES,
   afterFirstSegment,
   afterPrefix,
   ancestors,

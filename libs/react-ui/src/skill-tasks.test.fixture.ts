@@ -108,11 +108,7 @@ export default defineConfig({
 `;
 
 /** @hime5 react-ui.test.skill-tasks-fixture.analytics-correct */
-export const ANALYTICS_CORRECT = `import {
-  WEB_ANALYTICS_REPORT_ORIGIN,
-  WEB_ANALYTICS_SCRIPT_ORIGIN,
-  beaconHeadTags,
-} from "@r_masseater/react-ui/web-analytics";
+export const ANALYTICS_CORRECT = `import { beaconHeadTags, webAnalyticsSources } from "@r_masseater/react-ui/web-analytics";
 import type { Plugin } from "vite-plus";
 
 export const webAnalytics = (token: string | undefined): Plugin => ({
@@ -122,13 +118,13 @@ export const webAnalytics = (token: string | undefined): Plugin => ({
 
 export const contentSecurityPolicy = [
   "default-src 'self'",
-  \`script-src 'self' \${WEB_ANALYTICS_SCRIPT_ORIGIN}\`,
-  \`connect-src 'self' \${WEB_ANALYTICS_REPORT_ORIGIN}\`,
+  \`script-src 'self' \${webAnalyticsSources().script}\`,
+  \`connect-src 'self' \${webAnalyticsSources().connect}\`,
 ].join("; ");
 `;
 
 /** @hime5 react-ui.test.skill-tasks-fixture.analytics-script-only */
-export const ANALYTICS_SCRIPT_ONLY = `import { WEB_ANALYTICS_SCRIPT_ORIGIN, beaconHeadTags } from "@r_masseater/react-ui/web-analytics";
+export const ANALYTICS_SCRIPT_ONLY = `import { beaconHeadTags, webAnalyticsSources } from "@r_masseater/react-ui/web-analytics";
 import type { Plugin } from "vite-plus";
 
 export const webAnalytics = (token: string | undefined): Plugin => ({
@@ -138,8 +134,8 @@ export const webAnalytics = (token: string | undefined): Plugin => ({
 
 export const contentSecurityPolicy = [
   "default-src 'self'",
-  \`script-src 'self' \${WEB_ANALYTICS_SCRIPT_ORIGIN}\`,
-  \`connect-src 'self' \${WEB_ANALYTICS_SCRIPT_ORIGIN}\`,
+  \`script-src 'self' \${webAnalyticsSources().script}\`,
+  \`connect-src 'self' \${webAnalyticsSources().script}\`,
 ].join("; ");
 `;
 

@@ -27,7 +27,7 @@ export default withOtelEnv(
 );
 ```
 
-`withOtelEnv` adds `untrackedEnv: OTEL_ENV` (`["OTEL_*"]`) to `run.tasks.test.cache` and keeps the rest of the task. Vite Task passes only a fixed list of variables to a cached task, so without it `vp run test` never sees `OTEL_EXPORTER_OTLP_ENDPOINT`, and the variables still do not change the cache key.
+`withOtelEnv` adds `untrackedEnv: ["OTEL_*"]` to `run.tasks.test.cache` and keeps the rest of the task. Vite Task passes only a fixed list of variables to a cached task, so without it `vp run test` never sees `OTEL_EXPORTER_OTLP_ENDPOINT`, and the variables still do not change the cache key.
 
 ## Core Patterns
 

@@ -1,4 +1,4 @@
-export { BROWSER_SOURCES } from "./browser-sources.ts";
+export { browserSources } from "./browser-sources.ts";
 export { docReader } from "./doc.ts";
 export { formatsOf, readDocument } from "./document.ts";
 export { emailReader } from "./email.ts";

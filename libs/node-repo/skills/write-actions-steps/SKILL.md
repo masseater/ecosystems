@@ -101,7 +101,7 @@ export const checkToken = (token: string, expired: boolean) =>
 
 ### Run commands and hash files
 
-The subpath also exports `succeeds`, `mustSucceed`, `outputOf`, `finished` and `CommandFailed`; read <skill:@r_masseater/node-repo#run-commands> before running a command from a step. `sha256Of(parts)`, re-exported from `@r_masseater/quinvaro`, returns the hex SHA-256 of a string, a `Uint8Array` or a list of them, for example the bytes of a lockfile for a cache key.
+The subpath also exports `succeeds`, `mustSucceed`, `outputOf` and `finished`; read <skill:@r_masseater/node-repo#run-commands> before running a command from a step. `sha256Of(parts)`, re-exported from `@r_masseater/quinvaro`, returns the hex SHA-256 of a string, a `Uint8Array` or a list of them, for example the bytes of a lockfile for a cache key.
 
 ## Common Mistakes
 

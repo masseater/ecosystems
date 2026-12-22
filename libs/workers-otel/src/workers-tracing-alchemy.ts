@@ -289,5 +289,3 @@ export const withWorkersTracing =
     providers: Layer.Layer<Out, Error, In>,
   ): Layer.Layer<Out, Error, In | Exclude<Requirements, Out>> =>
     Layer.provideMerge(tracingProvider(options), providers);
-
-export { COMPATIBILITY_DATE } from "#/config/index.ts";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Heading } from "@r_masseater/react-ui/heading";
-import { INPUT_CLASS } from "@r_masseater/react-ui/input-class";
-import { NATIVE_SELECT_CLASS } from "@r_masseater/react-ui/native-select-class";
+import { inputClass } from "@r_masseater/react-ui/input-class";
+import { nativeSelectClass } from "@r_masseater/react-ui/native-select-class";
 import { Array as Arr, Effect, pipe, Record } from "effect";
 import type { Scope } from "effect";
 import type { ComponentProps, ReactNode } from "react";
@@ -43,9 +43,9 @@ const SHOTS: Readonly<Record<string, ReactNode>> = {
   ),
   input: (
     <section className="bg-background flex w-120 flex-col gap-3 gap-6 p-6">
-      <input className={INPUT_CLASS} placeholder="Text input" />
-      <input className={INPUT_CLASS} aria-invalid defaultValue="Invalid value" />
-      <select className={NATIVE_SELECT_CLASS} defaultValue="a">
+      <input className={inputClass()} placeholder="Text input" />
+      <input className={inputClass()} aria-invalid defaultValue="Invalid value" />
+      <select className={nativeSelectClass()} defaultValue="a">
         <option value="a">{INPUT_OPTION}</option>
       </select>
     </section>

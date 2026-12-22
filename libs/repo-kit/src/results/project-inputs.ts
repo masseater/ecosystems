@@ -2,8 +2,8 @@ import { createRequire } from "node:module";
 
 import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import type { API } from "tsrs/sync";
 
-import type { API } from "#/compiler.ts";
 import { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 

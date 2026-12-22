@@ -1,7 +1,5 @@
 /** @stability experimental */
 export {
-  CONFIG_FILES,
-  ViteConfigError,
   findViteConfigFile,
   hasTask,
   resolvedViteConfig,

@@ -4,6 +4,7 @@ export {
   TRACE_VERIFY_HEADER,
   formatWideEvent,
   shouldFlushTailSample,
+  verifyMarkerIn,
 } from "./decision.ts";
 export {
   CurrentTailSampleBuffer,

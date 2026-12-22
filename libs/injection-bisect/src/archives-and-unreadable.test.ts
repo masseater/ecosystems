@@ -7,7 +7,6 @@ import {
   readDocument,
   removeRegions,
 } from "@r_masseater/injection-bisect";
-import type { JudgeError as PublicJudgeError, ReadError } from "@r_masseater/injection-bisect";
 import {
   Effect,
   Option,
@@ -24,7 +23,7 @@ import type { AsyncZippable } from "fflate";
 import { expect, test } from "vite-plus/test";
 
 import { detect, outcomeOf } from "#/detect-injection/index.ts";
-import type { Document, Parser } from "#/document/index.ts";
+import type { Document, Parser, ReadError } from "#/document/index.ts";
 import { InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
 
@@ -103,7 +102,7 @@ interface Cleaned {
 const cleanedOf = ({
   text,
   ...options
-}: Readonly<{ text: string } & PublicDetectOptions>): Effect.Effect<Cleaned, PublicJudgeError> =>
+}: Readonly<{ text: string } & PublicDetectOptions>): Effect.Effect<Cleaned, JudgeError> =>
   detectPublic(text, options).pipe(
     Effect.map((detection) => {
       if (detection.status === "clean") {
@@ -125,7 +124,7 @@ interface Found extends Cleaned {
   readonly document: PublicDocument;
 }
 
-const foundIn = (input: ReadInput): Effect.Effect<Found, ReadError | PublicJudgeError> =>
+const foundIn = (input: ReadInput): Effect.Effect<Found, ReadError | JudgeError> =>
   readDocument(input).pipe(
     Effect.flatMap((document) =>
       cleanedOf(document).pipe(Effect.map(({ found, cleaned }) => ({ document, found, cleaned }))),
@@ -138,7 +137,7 @@ interface Judged {
   readonly outcome: Outcome;
 }
 
-const outcomeIn = (input: ReadInput): Effect.Effect<Judged, ReadError | PublicJudgeError> =>
+const outcomeIn = (input: ReadInput): Effect.Effect<Judged, ReadError | JudgeError> =>
   readDocument(input).pipe(
     Effect.flatMap((document) =>
       detectPublic(document.text, {

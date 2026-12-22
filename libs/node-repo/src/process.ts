@@ -1,8 +1,10 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { Array as Arr, Duration, Effect, Schema, Stream, String as Str } from "effect";
+import { Array as Arr, Duration, Effect, Stream, String as Str } from "effect";
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+
+import { CommandFailed } from "#/command-failed.ts";
 
 /** @hime5 node-repo.process.success */
 const SUCCESS = 0;
@@ -12,13 +14,6 @@ const FORCE_KILL_AFTER_SECONDS = 10;
 
 /** @hime5 node-repo.process.force-kill-after */
 const FORCE_KILL_AFTER = Duration.seconds(FORCE_KILL_AFTER_SECONDS);
-
-const taggedError = Schema.TaggedError;
-
-export class CommandFailed extends taggedError<CommandFailed, { readonly brand: unique symbol }>()(
-  "CommandFailed",
-  { message: Schema.String },
-) {}
 
 /** @hime5 node-repo.process.command */
 interface Command {

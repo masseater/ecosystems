@@ -6,7 +6,7 @@ export { htmlParser } from "./html.ts";
 export { jsonLinesParser, jsonParser } from "./json.ts";
 export { markdownParser } from "./markdown.ts";
 export type { Document, Parser, Reader, Span, Unreadable } from "./parser.ts";
-export { DEFAULT_PARSERS } from "./parsers.ts";
+export { DEFAULT_PARSERS, parsersWith } from "./parsers.ts";
 export { partsOf, unlocatedSpan } from "./parts.ts";
 export type { Part } from "./parts.ts";
 export { ReadError, readErrorOf } from "./read-error.ts";

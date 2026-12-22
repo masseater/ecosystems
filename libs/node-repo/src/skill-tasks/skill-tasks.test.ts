@@ -55,7 +55,7 @@ type PackageJsonFields = Parameters<typeof writePackageJson>[1];
 const PACKAGE_DIRECTORY = new URL("../../", import.meta.url);
 
 /** @hime5 node-repo.test.skill-tasks.linked-packages */
-const LINKED_PACKAGES = ["effect", "@effect/platform-node"] as const;
+const LINKED_PACKAGES = ["effect", "@effect/platform-node", "@r_masseater/quinvaro"] as const;
 
 /** @hime5 node-repo.test.skill-tasks.success */
 const SUCCESS = 0;

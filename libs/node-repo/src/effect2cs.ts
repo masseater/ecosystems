@@ -1,1 +1,1 @@
-export { NotAnObject, csharpTypes } from "#/render-csharp/index.ts";
+export { csharpTypes } from "#/render-csharp/index.ts";

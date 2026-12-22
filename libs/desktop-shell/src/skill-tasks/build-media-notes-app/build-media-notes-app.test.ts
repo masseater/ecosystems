@@ -1,27 +1,19 @@
 import { describe, expect, it } from "@effect/vitest";
-import {
-  ApiFailed,
-  anchorAtom,
-  openedAtom,
-  rangeAtom,
-  runtime,
-  savedRange,
-  settledAs,
-} from "@r_masseater/desktop-shell/media-notes";
+import { rangeSaveAtom, settledSave } from "@r_masseater/desktop-shell/media-notes";
 import type { useJump } from "@r_masseater/desktop-shell/media-notes";
-import { SavedSchema } from "@r_masseater/desktop-shell/media-notes/protocol";
-import type { OpenedSchema, SourceSchema } from "@r_masseater/desktop-shell/media-notes/protocol";
 import { invoke } from "@tauri-apps/api/core";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { Array as Arr, Effect, Exit, Option, Schema } from "effect";
 import type { Cause } from "effect";
-import { AtomRegistry } from "effect/reactivity";
-import type { Atom } from "effect/reactivity";
+import { Atom, AtomRegistry } from "effect/reactivity";
+
+import { ApiFailed } from "#/media-notes/index.ts";
+import type { Opened, Source } from "#/media-notes/index.ts";
+import { openedAtom } from "#/media/index.ts";
+import { anchorAtom, rangeAtom } from "#/select-range/index.ts";
 
 import { HALF, OPENED, REFUSAL, SAVED, SELECTED } from "./build-media-notes-app.test.fixture.ts";
 
-type Opened = typeof OpenedSchema.Type;
-type Source = typeof SourceSchema.Type;
 type Range = Parameters<ReturnType<typeof useJump>>[0];
 
 const [SUBMIT] = Arr.empty();
@@ -70,14 +62,11 @@ const saveMark = (source: Source, from: number, to: number): Promise<Result<unkn
 /** @hime5 desktop-shell.test.build-media-notes-app.commands */
 const commands = { saveMark };
 
-/** @hime5 desktop-shell.test.build-media-notes-app.settled-save */
-const settledSave = settledAs(Schema.decodeUnknownEffect(SavedSchema));
-
 const post = (opened: Opened, range: Range): Effect.Effect<void, ApiFailed> =>
   Effect.asVoid(settledSave(() => commands.saveMark(opened.media.source, range.from, range.to)));
 
 /** @hime5 desktop-shell.test.build-media-notes-app.correct-save */
-const correctSave: Save = runtime.fn(() => Effect.asVoid(savedRange(post)));
+const correctSave: Save = rangeSaveAtom(post);
 
 const pick = (
   registry: AtomRegistry.AtomRegistry,
@@ -114,10 +103,10 @@ const savedAfterClearing = ({ registry, opened, range }: Picked): Effect.Effect<
   Effect.andThen(clearSelection(registry), post(opened, range));
 
 /** @hime5 desktop-shell.test.build-media-notes-app.keeps-anchor-save */
-const keepsAnchorSave: Save = runtime.fn(() => picked.pipe(Effect.flatMap(savedKeepingAnchor)));
+const keepsAnchorSave: Save = Atom.fn(() => picked.pipe(Effect.flatMap(savedKeepingAnchor)));
 
 /** @hime5 desktop-shell.test.build-media-notes-app.clears-first-save */
-const clearsFirstSave: Save = runtime.fn(() => picked.pipe(Effect.flatMap(savedAfterClearing)));
+const clearsFirstSave: Save = Atom.fn(() => picked.pipe(Effect.flatMap(savedAfterClearing)));
 
 const answering =
   (answer: unknown): Backend =>
@@ -206,7 +195,7 @@ const rejected = (save: Save): Effect.Effect<void> =>
   });
 
 describe("skill task: build-media-notes-app", () => {
-  it.effect("accepts the save built on savedRange", () => grade(correctSave));
+  it.effect("accepts the save built on rangeSaveAtom", () => grade(correctSave));
 
   it.effect("rejects a save that keeps the start of a half-set range", () =>
     rejected(keepsAnchorSave),

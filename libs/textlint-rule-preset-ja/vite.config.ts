@@ -1,6 +1,6 @@
+import { DEPENDENCY_SECTION } from "@r_masseater/glossary";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
-import { DEPENDENCY_SECTION } from "@r_masseater/node-repo/kestrion";
 import { checkPackage, createPackageFromTarballData } from "@r_masseater/vite-plus-adopt/attw";
 import { defineConfig } from "vite-plus";
 

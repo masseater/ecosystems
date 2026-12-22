@@ -1,7 +1,6 @@
 import { findWorkspaceProjectsNoCheck } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
-import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import { DEPENDENCY_SECTIONS } from "@r_masseater/node-repo/kestrion";
+import { DEPENDENCY_SECTIONS, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import type { namesIn } from "@r_masseater/node-repo/kestrion";
 import {
   Array as Arr,

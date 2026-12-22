@@ -1,6 +1,6 @@
-import type { Schema } from "effect";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 
+import { SavedSchema } from "#/media-notes/media-protocol.ts";
 import { ApiFailed } from "#/media-notes/media.ts";
 
 export type Settled<Value> =
@@ -30,3 +30,6 @@ export const settledAs =
       Effect.flatMap(decode),
       Effect.catchTag("SchemaError", (cause) => cause.pipe(thrown, Effect.fail)),
     );
+
+/** @hime5 desktop-shell.media.settled-save */
+export const settledSave = settledAs(Schema.decodeUnknownEffect(SavedSchema));

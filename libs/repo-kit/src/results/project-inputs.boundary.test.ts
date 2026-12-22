@@ -1,10 +1,9 @@
 import { layer } from "@effect/vitest";
 import { Array as Arr, Effect, Option, Ref, Schema, String as Str, pipe } from "effect";
 import type { Scope } from "effect";
+import { isIdentifier } from "tsrs/ast/is";
 import { expect } from "vite-plus/test";
 
-import { isIdentifier } from "#/compiler.ts";
-import type { Checker, SourceFile } from "#/compiler.ts";
 import { openWorkspace, withProject } from "#/project/index.ts";
 import type { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
@@ -111,8 +110,8 @@ const fixtureRepository = Effect.fn(function* fixtureRepository() {
 });
 
 const typesIn =
-  (checker: Checker, root: string) =>
-  (file: SourceFile): readonly string[] =>
+  (checker: Project["checker"], root: string) =>
+  (file: Project["sourceFiles"][number]): readonly string[] =>
     pipe(
       descendantsOf(file),
       Arr.filter(isIdentifier),

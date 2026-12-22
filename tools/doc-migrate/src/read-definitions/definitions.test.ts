@@ -1,5 +1,5 @@
-import { API } from "@r_masseater/repo-kit/compiler";
 import { Array as Arr, Option, pipe } from "effect";
+import { API } from "tsrs/sync";
 import { afterAll, describe, expect, it } from "vite-plus/test";
 
 import { definitionAt, definitionsIn } from "./definitions.ts";

@@ -40,7 +40,6 @@
   "exports": {
     "./backdrop-palette": "./src/backdrop-palette.ts",
     "./badge": "./src/badge.ts",
-    "./browser-runtime": "./src/browser-runtime.ts",
     "./browser-test/fonts.conf": "./src/browser-test-fonts.conf",
     "./browser-test/vite": "./src/browser-test-vite.ts",
     "./button": "./src/button.ts",
@@ -55,7 +54,6 @@
     "./page-footer": "./src/page-footer.tsx",
     "./page-header": "./src/page-header.tsx",
     "./pointer": "./src/pointer.ts",
-    "./portfolio": "./src/portfolio.ts",
     "./skerm": "./src/skerm.ts",
     "./skerm.css": "./src/skerm.css",
     "./styles.css": "./src/styles.css",
@@ -69,7 +67,6 @@
     "exports": {
       "./backdrop-palette": "./dist/backdrop-palette.mjs",
       "./badge": "./dist/badge.mjs",
-      "./browser-runtime": "./dist/browser-runtime.mjs",
       "./browser-test/fonts.conf": "./src/browser-test-fonts.conf",
       "./browser-test/vite": "./dist/browser-test/vite.mjs",
       "./button": "./dist/button.mjs",
@@ -84,7 +81,6 @@
       "./page-footer": "./dist/page-footer.mjs",
       "./page-header": "./dist/page-header.mjs",
       "./pointer": "./dist/pointer.mjs",
-      "./portfolio": "./dist/portfolio.mjs",
       "./skerm": "./dist/skerm.mjs",
       "./skerm.css": "./src/skerm.css",
       "./styles.css": "./src/styles.css",

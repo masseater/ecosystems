@@ -4,7 +4,9 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Option, pipe } from "effect";
 import { boolean, constant, constantFrom, double, oneof, record } from "fast-check";
 
-import { COMPATIBILITY_DATE, traced } from "./workers-tracing-alchemy.ts";
+import { COMPATIBILITY_DATE } from "#/config/index.ts";
+
+import { traced } from "./workers-tracing-alchemy.ts";
 
 type TracingOptions = NonNullable<Parameters<typeof traced<never>>[0]>;
 

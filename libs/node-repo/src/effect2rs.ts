@@ -22,10 +22,6 @@ import type { Rendering } from "#/render-rust/index.ts";
 import { itemOf, UnsupportedSchema } from "#/rust-item/index.ts";
 import type { Constant } from "#/rust-item/index.ts";
 
-export { UnsupportedSchema } from "#/rust-item/index.ts";
-export { StaleRust } from "#/check-rust/index.ts";
-export { HandWrittenCopies, RustFileFailed } from "#/check-rust/index.ts";
-
 /** @hime5 node-repo.effect2rs.effect2rs-input */
 interface Effect2rsInput {
   readonly definitions: Readonly<Record<string, unknown>>;

@@ -1,7 +1,7 @@
 import { Array as Arr, Function as Fn, Option, Record as Rec, pipe } from "effect";
-
-import { Checker, TypeFlags } from "#/compiler.ts";
-import type { AnyAPIRequestGenerator, API, Expression, Node, Type, UnionType } from "#/compiler.ts";
+import type { Expression, Node } from "tsrs/ast";
+import { Checker, TypeFlags } from "tsrs/sync";
+import type { AnyAPIRequestGenerator, API, Type, UnionType } from "tsrs/sync";
 
 /** @hime5 repo-kit.memo-checker.method */
 type Method = ((...args: readonly unknown[]) => unknown) & {

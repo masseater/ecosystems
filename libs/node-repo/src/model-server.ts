@@ -8,10 +8,10 @@ import type { ModelClient, ModelKey, Status, LocationOptions } from "#/model-ser
 import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 import { startServer } from "#/start-server/index.ts";
 
-export { asDocument, asQuery, dot } from "#/embedding/index.ts";
+export { asDocument, asQuery } from "#/embedding/index.ts";
 
 /** @hime5 node-repo.model-server.embedding-gemma-2 */
-export const EMBEDDING_GEMMA_2 = {
+const EMBEDDING_GEMMA_2 = {
   model: "onnx-community/embeddinggemma-2-ONNX",
   dtype: "q4",
   dimensions: 768,

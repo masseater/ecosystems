@@ -38,7 +38,6 @@
   },
   "exports": {
     "./media-notes": "./src/desktop-media-notes.ts",
-    "./media-notes/protocol": "./src/desktop-media-notes-protocol.ts",
     "./release-cli": "./src/desktop-release-cli.ts",
     "./telemetry": "./src/desktop-telemetry.ts",
     "./vite": "./src/desktop-tauri-vite.ts",
@@ -47,7 +46,6 @@
   "publishConfig": {
     "exports": {
       "./media-notes": "./dist/media-notes.mjs",
-      "./media-notes/protocol": "./dist/media-notes/protocol.mjs",
       "./release-cli": "./dist/release-cli.mjs",
       "./telemetry": "./dist/telemetry.mjs",
       "./vite": "./dist/vite.mjs",

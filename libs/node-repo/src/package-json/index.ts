@@ -7,20 +7,12 @@ export {
   VersionedPackageJsonSchema,
 } from "./package-json.ts";
 export type { PackageJson, VersionedPackageJson } from "./package-json.ts";
+export { namesIn, optionalPeerNames, runtimeDependencyNames } from "./dependencies.ts";
 export {
-  DEPENDENCY_SECTION,
-  DEPENDENCY_SECTIONS,
-  RUNTIME_SECTIONS,
-  namesIn,
-  optionalPeerNames,
-  runtimeDependencyNames,
-} from "./dependencies.ts";
-export {
-  ROOT_SUBPATH,
-  SUBPATH_PREFIX,
   binEntriesOf,
   exportEntriesOf,
   importSpecifierOf,
+  isSubpath,
   repositoryUrl,
   targetsIn,
   unscopedNameOf,

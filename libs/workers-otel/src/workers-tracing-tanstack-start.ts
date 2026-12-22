@@ -49,7 +49,11 @@ export const traceServerFn = <Result>({
   });
 
 /** @hime5 workers-otel.workers-tracing-tanstack-start.request-span */
-export const requestSpan = createMiddleware().server(traceRequest);
+const REQUEST_SPAN = createMiddleware().server(traceRequest);
 
 /** @hime5 workers-otel.workers-tracing-tanstack-start.server-fn-span */
-export const serverFnSpan = createMiddleware({ type: "function" }).server(traceServerFn);
+const SERVER_FN_SPAN = createMiddleware({ type: "function" }).server(traceServerFn);
+
+export const requestSpan = (): typeof REQUEST_SPAN => REQUEST_SPAN;
+
+export const serverFnSpan = (): typeof SERVER_FN_SPAN => SERVER_FN_SPAN;

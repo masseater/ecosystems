@@ -1,9 +1,10 @@
 import { InjectionJudge, detect, readDocument, removeRegions } from "@r_masseater/injection-bisect";
-import type { JudgeError, ReadError } from "@r_masseater/injection-bisect";
 import { Effect, Result, String as Str, Array as Arr, pipe } from "effect";
 import { decode } from "effect/encoding/Base64";
 import { expect, test } from "vite-plus/test";
 
+import type { ReadError } from "#/document/index.ts";
+import type { JudgeError } from "#/judge/index.ts";
 import { readersWith } from "#/read-document/index.ts";
 
 type DetectOptions = Parameters<typeof detect>[1];

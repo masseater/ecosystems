@@ -34,14 +34,14 @@ type Operation = keyof typeof EXCEPTION_EVENTS;
 
 const taggedError = Schema.TaggedError;
 
-export class WorkersAiError extends taggedError<
-  WorkersAiError,
-  { readonly brand: unique symbol }
->()("WorkersAiError", {
-  errorType: Schema.String,
-  outOfCapacity: Schema.Boolean,
-  cause: Schema.Unknown,
-}) {}
+class WorkersAiError extends taggedError<WorkersAiError, { readonly brand: unique symbol }>()(
+  "WorkersAiError",
+  {
+    errorType: Schema.String,
+    outOfCapacity: Schema.Boolean,
+    cause: Schema.Unknown,
+  },
+) {}
 
 /** @hime5 workers-otel.workers-tracing-workers-ai.api-errors */
 const ApiErrors = Schema.Struct({

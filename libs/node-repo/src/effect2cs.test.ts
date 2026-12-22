@@ -1,7 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, HashMap, Schema } from "effect";
 
-import { NotAnObject, csharpTypes } from "./effect2cs.ts";
+import { NotAnObject } from "#/render-csharp/index.ts";
+
+import { csharpTypes } from "./effect2cs.ts";
 
 /** @hime5 node-repo.test.effect2cs.point */
 const Point = Schema.Struct({ x: Schema.Finite, label: Schema.String }).annotate({

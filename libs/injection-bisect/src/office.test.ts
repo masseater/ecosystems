@@ -1,5 +1,4 @@
 import { InjectionJudge, detect, removeRegions } from "@r_masseater/injection-bisect";
-import type { JudgeError } from "@r_masseater/injection-bisect";
 import {
   Effect,
   Predicate,
@@ -16,6 +15,7 @@ import { expect, test } from "vite-plus/test";
 import { utils, write } from "xlsx";
 import type { BookType } from "xlsx";
 
+import type { JudgeError } from "#/judge/index.ts";
 import { readDocument } from "#/read-document/index.ts";
 
 type DetectOptions = Parameters<typeof detect>[1];
