@@ -53,21 +53,25 @@
     "@material-symbols/svg-400": "catalog:",
     "@myriaddreamin/typst-ts-node-compiler": "catalog:",
     "@r_masseater/glossary": "workspace:*",
+    "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
     "fastest-levenshtein": "catalog:",
     "oxc-parser": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/quorvane": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
+    "string-width": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
     "effect": "^4.1.0"
   },
   "engines": {

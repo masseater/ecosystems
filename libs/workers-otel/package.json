@@ -135,7 +135,7 @@
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
-    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/morvexa": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@tanstack/react-start": "catalog:stack",
@@ -148,6 +148,7 @@
     "miniflare": "catalog:",
     "parse5": "catalog:",
     "publint": "catalog:",
+    "srvx": "catalog:",
     "typescript": "catalog:stack",
     "vite-plus": "catalog:stack"
   },

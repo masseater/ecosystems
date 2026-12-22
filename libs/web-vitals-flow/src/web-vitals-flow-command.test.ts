@@ -143,7 +143,7 @@ const expectSpansTraced = (spans: readonly ReceivedSpan[], origin: string): void
       "web-vitals.load",
       "web-vitals.transition",
       "web-vitals.audit",
-      "web-vitals.judge",
+      "reportFindings",
     ]),
   );
   expect(
@@ -175,11 +175,11 @@ test("a load and a link transition are measured, reported and traced, and links 
       count: 7,
     });
     expectSpansTraced(spans, origin);
-    const judge = yield* Array.findFirst(spans, (span) => span.name === "web-vitals.judge").pipe(
+    const report = yield* Array.findFirst(spans, (span) => span.name === "reportFindings").pipe(
       Effect.fromOption,
     );
 
-    expect(exitCode).toBe(EXIT_CODES[judge.status.code ?? "STATUS_CODE_UNSET"]);
+    expect(exitCode).toBe(EXIT_CODES[report.status.code ?? "STATUS_CODE_UNSET"]);
   }).pipe(Effect.scoped, services.runPromise));
 
 test("a run count below the minimum is refused before anything is measured", () =>

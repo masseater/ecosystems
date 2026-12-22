@@ -32,6 +32,7 @@
   ],
   "type": "module",
   "imports": {
+    "#package.json": "./package.json",
     "#/*": "./src/*"
   },
   "publishConfig": {
@@ -43,11 +44,15 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/workers-otel": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "publint": "catalog:",
+    "string-width": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "engines": {

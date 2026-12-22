@@ -18,7 +18,7 @@ export default defineConfig({
           alwaysBundle: [
             "@pnpm/workspace.workspace-manifest-reader",
             "@pnpm/workspace.workspace-manifest-writer",
-            "@r_masseater/node-repo/kestrion/pnpm",
+            "@r_masseater/kestrion/pnpm",
           ],
           dts: { alwaysBundle: [] },
         },

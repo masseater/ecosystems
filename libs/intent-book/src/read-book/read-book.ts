@@ -1,5 +1,6 @@
 import { MARKDOWN_EXTENSION, PACKAGE_JSON_FILE, SKILL_FILE } from "@r_masseater/glossary";
-import { readVersionedPackageJson, repositoryUrl } from "@r_masseater/node-repo/kestrion/npm";
+import { repositoryUrl } from "@r_masseater/kestrion";
+import { readVersionedPackageJson } from "@r_masseater/kestrion/npm";
 import {
   Array as Arr,
   Boolean as Bool,

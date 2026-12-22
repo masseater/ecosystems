@@ -26,25 +26,25 @@ trimSlashes({ trailing: true })("docs/guide/");
 selects(["src/**/*.test.ts", "!src/**/fixtures/**"])("src/path/path.test.ts");
 ```
 
-## Other subpaths
+## Everything else
 
-| Subpath     | Exports                                                                   |
-| ----------- | ------------------------------------------------------------------------- |
-| `text`      | `withoutLeadingNewline`, `excerpt`, `textBlocksOf`, `japaneseLetterCount` |
-| `http`      | `okOr`, `isServing`, `bearerToken`, `sseData`                             |
-| `encoding`  | `sha256Of`, `gunzip`, `GunzipFailed`                                      |
-| `html`      | `escapeAttribute`                                                         |
-| `html-tree` | `textOf`, `attributeOf`, `isElement` for parse5-shaped nodes              |
-| `cause`     | `reasonOf`, `logCause`                                                    |
-| `number`    | `finiteOrZero`, `mean`                                                    |
-| `once`      | `once`                                                                    |
-| `json`      | `stringsIn`                                                               |
-| `date`      | `isIsoDate`                                                               |
-| `time`      | `clock`, `preciseClock`                                                   |
-| `vector`    | `dot`, `normalize`                                                        |
-| `url`       | `hostOf`                                                                  |
-| `span`      | `overlap`, `overlapLength`                                                |
-| `random`    | `lehmer`                                                                  |
-| `tree`      | `pathAt`                                                                  |
+`@r_masseater/quinvaro` also exports these functions.
+
+| For                 | Functions                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| Text                | `withoutLeadingNewline`, `excerpt`, `textBlocksOf`, `japaneseLetterCount`, `lineStartAt` |
+| Regular expressions | `groupOf`, `groupsOf`                                                                    |
+| Markdown            | `markdownTable`                                                                          |
+| JSON                | `toJson`, `stringsIn`                                                                    |
+| HTTP                | `okOr`, `isServing`, `bearerToken`, `sseData`                                            |
+| Bytes               | `sha256Of`, `gunzip`                                                                     |
+| HTML                | `escapeAttribute`, and `textOf`, `attributeOf` and `isElement` for parse5-shaped nodes   |
+| Failures            | `reasonOf`, `logCause`                                                                   |
+| Numbers             | `finiteOrZero`, `mean`, `lehmer`                                                         |
+| Dates and times     | `isIsoDate`, `clock`, `preciseClock`                                                     |
+| Vectors             | `dot`, `normalize`                                                                       |
+| URLs                | `hostOf`                                                                                 |
+| Spans and trees     | `overlap`, `overlapLength`, `pathAt`                                                     |
+| Lazy values         | `once`                                                                                   |
 
 The skills in `skills/` describe when to use each function and the mistakes they prevent.

@@ -1,1 +1,7 @@
-export { excerpt, japaneseLetterCount, textBlocksOf, withoutLeadingNewline } from "./text.ts";
+export {
+  excerpt,
+  japaneseLetterCount,
+  lineStartAt,
+  textBlocksOf,
+  withoutLeadingNewline,
+} from "./text.ts";

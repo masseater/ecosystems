@@ -1,4 +1,3 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import {
   Array as Arr,
   Console,
@@ -62,7 +61,8 @@ const executableFor = Effect.fn(function* executableFor(target: string) {
   );
 });
 
-const launch = Effect.fn(function* launch(platform: string, arch: string) {
+/** @internal */
+export const launch = Effect.fn(function* launch(platform: string, arch: string) {
   const target = yield* Effect.fromOption(targetOf(platform, arch)).pipe(
     Effect.catch(() =>
       noExecutable(
@@ -84,7 +84,3 @@ const launch = Effect.fn(function* launch(platform: string, arch: string) {
   const code = Number(exitCode);
   yield* Exited.make({ code }).pipe(Effect.fail, Effect.when(Effect.sync(() => code !== SUCCESS)));
 });
-
-export const runLauncher = (): void => {
-  launch(process.platform, process.arch).pipe(runMain("veltrion"));
-};

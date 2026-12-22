@@ -194,12 +194,38 @@ const startsTheSessionInAntigravity = Effect.gen(function* startsTheSessionInAnt
   });
 });
 
+/** @hime5 agent-effect-plugins.test.run-hook.keep-going */
+const keepGoing = defineHook({
+  entry: "file:///plugin/hooks/keep-going.ts",
+  on: { Stop: {} },
+  run: () => Effect.succeed({ decision: "block" as const, reason: "run the tests" }),
+});
+
+/** @hime5 agent-effect-plugins.test.run-hook.blocks-by-answering */
+const blocksByAnswering = Effect.gen(function* blocksByAnswering() {
+  const claude = yield* written(
+    { ...base, hook_event_name: "Stop", stop_hook_active: false },
+    handle(keepGoing),
+  ).pipe(Effect.flatMap(decodeJson));
+  const antigravity = yield* written(
+    { ...conversation, hookEventName: "Stop" },
+    handle(keepGoing),
+  ).pipe(Effect.flatMap(decodeJson));
+
+  expect([claude, antigravity]).toStrictEqual([
+    { decision: "block", reason: "run the tests" },
+    { decision: "continue", reason: "run the tests" },
+  ]);
+});
+
 layer(nodeServices)("handle", (test) => {
   test.effect("answers with the hook's decision", () => answersWithTheDecision);
 
   test.effect("writes nothing when the hook has nothing to say", () => writesNothingWhenSilent);
 
   test.effect("takes each of its events", () => takesEachOfItsEvents);
+
+  test.effect("a block reaches both agents as an answer", () => blocksByAnswering);
 
   test.effect(
     "answers Antigravity tool calls by their Claude Code names",

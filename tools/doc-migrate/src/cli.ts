@@ -1,4 +1,5 @@
 import { CONCEPT_TAG } from "@r_masseater/hime5/tool-name";
+import { nodeRepositoryFiles } from "@r_masseater/repo-kit/node-repository-files";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import { Effect, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -58,9 +59,10 @@ const rewrite = Command.make("rewrite", { root }, (input) =>
 );
 
 /**
- * @hime5 doc-migrate.cli
+ * @hime5 doc-migrate.command
  * @internal
  */
-export const cli = Command.make("doc-migrate").pipe(
+export const command = Command.make("doc-migrate").pipe(
   Command.withSubcommands([extract, apply, rewrite]),
+  Command.provide(nodeRepositoryFiles),
 );

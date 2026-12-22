@@ -1,18 +1,9 @@
 import { NODE_MODULES_DIRECTORY, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import { exportEntriesOf, importSpecifierOf, isSubpath } from "@r_masseater/node-repo/kestrion";
-import type { optionalPeerNames } from "@r_masseater/node-repo/kestrion";
-import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
-import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
-import {
-  Array as Arr,
-  Effect,
-  Option,
-  Order,
-  Predicate,
-  String as Str,
-  Record as Rec,
-  pipe,
-} from "effect";
+import { publicEntriesOf } from "@r_masseater/kestrion";
+import type { optionalPeerNames } from "@r_masseater/kestrion";
+import { findPackageJson } from "@r_masseater/kestrion/node";
+import { decodePackageJson } from "@r_masseater/kestrion/npm";
+import { Array as Arr, Effect, Option, Order, String as Str, Record as Rec, pipe } from "effect";
 
 import { RepositoryFiles } from "#/repository-files.ts";
 
@@ -21,11 +12,10 @@ import { DECLARATIONS_SUFFIXES, SCRIPT_SUFFIXES } from "./script-suffixes.ts";
 
 type PackageJson = Parameters<typeof optionalPeerNames>[0];
 
+type EntryTargets = ReturnType<typeof publicEntriesOf>[number]["targets"];
+
 /** @hime5 repo-kit.package-dependencies.workspace-protocol */
 const WORKSPACE_PROTOCOL = "workspace:";
-
-/** @hime5 repo-kit.package-dependencies.wildcard */
-const WILDCARD = "*";
 
 /** @hime5 repo-kit.package-dependencies.types-condition */
 const TYPES_CONDITION = "types";
@@ -35,18 +25,6 @@ const TYPES_SCOPE = "@types/";
 
 /** @hime5 repo-kit.package-dependencies.types-scope-separator */
 const TYPES_SCOPE_SEPARATOR = "__";
-
-/** @hime5 repo-kit.package-dependencies.root-subpath */
-const ROOT_SUBPATH = ".";
-
-/** @hime5 repo-kit.package-dependencies.condition-depth-limit */
-const CONDITION_DEPTH_LIMIT = 8;
-
-/** @hime5 repo-kit.package-dependencies.root-depth */
-const ROOT_DEPTH = 0;
-
-/** @hime5 repo-kit.package-dependencies.depth-step */
-const DEPTH_STEP = 1;
 
 /** @hime5 repo-kit.package-dependencies.start */
 const START = 0;
@@ -68,46 +46,14 @@ export const installedManifest = Effect.fn(function* installedManifest(name: str
   );
 });
 
-const conditionsOf = (held: unknown): readonly (readonly [string, unknown])[] => {
-  if (!Predicate.isObject(held)) {
-    return [];
-  }
-  return Rec.toEntries(held);
-};
-
-const typesConditionIn = (held: unknown, depth: number): Option.Option<string> => {
-  if (depth > CONDITION_DEPTH_LIMIT) {
-    return Option.none();
-  }
-  const entries = conditionsOf(held);
-  const declared = Arr.findFirst(entries, ([condition, target]) =>
-    Option.liftPredicate(
-      target,
-      (candidate) => condition === TYPES_CONDITION && Predicate.isString(candidate),
-    ),
-  ).pipe(Option.filter(Predicate.isString));
-  return Option.orElse(declared, () =>
-    Arr.findFirst(entries, ([, nested]) => typesConditionIn(nested, depth + DEPTH_STEP)),
+const targetPathsOf = (targets: EntryTargets): readonly string[] =>
+  pipe(
+    Arr.getSomes([
+      Arr.findFirst(targets, ({ condition }) => condition === TYPES_CONDITION),
+      Arr.head(targets),
+    ]),
+    Arr.map(({ file }) => file),
   );
-};
-
-const anyConditionIn = (held: unknown, depth: number): Option.Option<string> => {
-  if (Predicate.isString(held)) {
-    return Option.some(held);
-  }
-  if (depth > CONDITION_DEPTH_LIMIT) {
-    return Option.none();
-  }
-  return Arr.findFirst(conditionsOf(held), ([, nested]) =>
-    anyConditionIn(nested, depth + DEPTH_STEP),
-  );
-};
-
-const targetPathsOf = (target: unknown): readonly string[] =>
-  Arr.getSomes([typesConditionIn(target, ROOT_DEPTH), anyConditionIn(target, ROOT_DEPTH)]);
-
-const isDeclaredSubpath = ([subpath]: readonly [string, unknown]): boolean =>
-  isSubpath(subpath) && !Str.includes(WILDCARD)(subpath);
 
 const declarationsCandidateFor = (entryPath: string): Option.Option<string> => {
   if (
@@ -183,13 +129,13 @@ const subpathEntriesOf = Effect.fn(function* subpathEntriesOf(
 ) {
   const { packageName, directory, installedDirectory } = installed;
   const found = yield* Effect.forEach(
-    pipe(exportEntriesOf(manifest.exports), Arr.filter(isDeclaredSubpath)),
-    ([subpath, target]) =>
-      firstDeclarationsAmong(directory, targetPathsOf(target)).pipe(
+    publicEntriesOf({ name: importNameOf(packageName), exports: manifest.exports }),
+    ({ specifier, targets }) =>
+      firstDeclarationsAmong(directory, targetPathsOf(targets)).pipe(
         Effect.map(
           Option.map((declarationsPath) => ({
             packageName,
-            specifier: importSpecifierOf(importNameOf(packageName), subpath),
+            specifier,
             declarationsPath,
             installedDirectory,
           })),
@@ -209,7 +155,7 @@ const rootEntriesOf = Effect.fn(function* rootEntriesOf(
   return rootDeclarations.pipe(
     Option.map((declarationsPath) => ({
       packageName,
-      specifier: importSpecifierOf(importNameOf(packageName), ROOT_SUBPATH),
+      specifier: importNameOf(packageName),
       declarationsPath,
       installedDirectory,
     })),
@@ -222,7 +168,7 @@ const entriesOfManifest = Effect.fn(function* entriesOfManifest(
   manifest: PackageJson,
 ) {
   const subpathEntries = yield* subpathEntriesOf(installed, manifest);
-  const rootSpecifier = importSpecifierOf(importNameOf(installed.packageName), ROOT_SUBPATH);
+  const rootSpecifier = importNameOf(installed.packageName);
   if (
     pipe(
       subpathEntries,

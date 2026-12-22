@@ -1,4 +1,4 @@
-import { outputOf, succeeds } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Config,
@@ -100,27 +100,24 @@ const latestFor = Effect.fn(function* latestFor(tag: string, version: string) {
 const ensureFeed = Effect.fn(function* ensureFeed(feed: string, title: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const sha = yield* Config.String("GITHUB_SHA");
-  const view = ["release", "view", feed, "--repo", repository];
-  if (yield* succeeds({ command: "gh", args: view })) {
-    return;
-  }
-  yield* outputOf({
-    command: "gh",
-    args: [
-      "release",
-      "create",
-      feed,
-      "--repo",
-      repository,
-      "--target",
-      sha,
-      "--latest=false",
-      "--title",
-      title,
-      "--notes",
-      "",
-    ],
-  });
+  yield* run("gh", ["release", "view", feed, "--repo", repository]).pipe(
+    Effect.catchTag("CommandFailed", () =>
+      run("gh", [
+        "release",
+        "create",
+        feed,
+        "--repo",
+        repository,
+        "--target",
+        sha,
+        "--latest=false",
+        "--title",
+        title,
+        "--notes",
+        "",
+      ]),
+    ),
+  );
 });
 
 const writeLatest = Effect.fn(function* writeLatest(tag: string, version: string) {
@@ -143,8 +140,5 @@ export const updaterFeed = Effect.gen(function* updaterFeed() {
   const file = yield* writeLatest(tag, version);
   const feed = feedOf(name);
   yield* ensureFeed(feed, `${name} updates`);
-  yield* outputOf({
-    command: "gh",
-    args: ["release", "upload", feed, file, "--repo", repository, "--clobber"],
-  });
+  yield* run("gh", ["release", "upload", feed, file, "--repo", repository, "--clobber"]);
 });

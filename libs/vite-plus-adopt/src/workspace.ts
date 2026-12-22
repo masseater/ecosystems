@@ -1,7 +1,6 @@
 import { findWorkspaceProjectsNoCheck } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 import { DEPENDENCY_SECTIONS, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import type { namesIn } from "@r_masseater/node-repo/kestrion";
 import { toolFailed } from "@r_masseater/vpa";
 import type { checksFailed } from "@r_masseater/vpa";
 import {
@@ -17,7 +16,7 @@ import {
 
 type ToolError = ReturnType<typeof checksFailed>;
 
-type DependencySection = Parameters<typeof namesIn>[1][number];
+type DependencySection = (typeof DEPENDENCY_SECTIONS)[number];
 
 /**
  * @hime5 vite-plus-adopt.workspace.dependency-field

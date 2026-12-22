@@ -68,7 +68,8 @@
     "@effect/vitest": "catalog:",
     "@npmcli/package-json": "catalog:",
     "@r_masseater/glossary": "workspace:*",
-    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/kestrion": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/workers-otel": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
@@ -81,15 +82,11 @@
     "@effect/platform-node-shared": "^4.1.0",
     "@npmcli/package-json": ">=8.0.1",
     "@r_masseater/glossary": "workspace:*",
-    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/kestrion": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
     "effect": "^4.1.0",
     "pathe": "^2.0.3",
     "tsrs": ">=7.1.0-beta.tsrs7"
-  },
-  "peerDependenciesMeta": {
-    "@r_masseater/glossary": {
-      "optional": true
-    }
   },
   "engines": {
     "node": ">=26.13.1"

@@ -1,11 +1,11 @@
-import type { mergeOutcomes } from "@r_masseater/vpa";
+import type { reportFindings } from "@r_masseater/node-repo/findings";
 import { Array as Arr, Match, String as Str, pipe } from "effect";
 
 import type { Region } from "#/document/index.ts";
 
 import type { Detection } from "./detect.ts";
 
-type Finding = ReturnType<typeof mergeOutcomes>["findings"][number];
+type Finding = Parameters<typeof reportFindings>[0]["findings"][number];
 
 /** @hime5 injection-bisect.findings.probability-digits */
 const PROBABILITY_DIGITS = 2;

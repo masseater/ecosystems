@@ -12,9 +12,13 @@
     "#package.json": "./package.json"
   },
   "dependencies": {
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@r_masseater/h56m": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
-    "effect": "catalog:stack"
+    "@r_masseater/quinvaro": "workspace:*",
+    "effect": "catalog:stack",
+    "string-width": "catalog:"
   },
   "devDependencies": {
     "@r_masseater/vite-plus-adopt": "catalog:",

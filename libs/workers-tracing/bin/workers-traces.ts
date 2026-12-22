@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-import { enableCompileCache, setSourceMapsSupport } from "node:module";
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
-setSourceMapsSupport(true, { nodeModules: true });
+import manifest from "#package.json" with { type: "json" };
 
-const { runWorkersTraces } = await import("#/workers-traces-command.ts");
-
-runWorkersTraces();
+start(manifest, import("#/workers-traces-command.ts"));

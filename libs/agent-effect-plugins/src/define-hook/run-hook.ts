@@ -1,24 +1,8 @@
-import {
-  cacheRootEffect,
-  readHookInput,
-  runHookWith,
-  writeHookOutput,
-} from "@r_masseater/node-repo/plugin-kit";
-import type { blockHook, runHook as runHookSource } from "@r_masseater/node-repo/plugin-kit";
-import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
-import {
-  Array as Arr,
-  Effect,
-  Layer,
-  Option,
-  Path,
-  Predicate,
-  Record,
-  Result,
-  Schema,
-  pipe,
-} from "effect";
-import type { Stdio, FileSystem } from "effect";
+import { start } from "@r_masseater/node-repo/command";
+import { localStore } from "@r_masseater/node-repo/local-state";
+import { Array as Arr, Effect, Option, Record, Result, Schema, pipe } from "effect";
+import type { Layer, Stdio } from "effect";
+import { Argument, Command } from "effect/cli";
 import { KeyValueStore } from "effect/persistence";
 import { SqlClient } from "effect/sql";
 
@@ -33,13 +17,16 @@ import type { Hook, HookEvent, HookInput, HookOutput, InputOf, Triggers } from "
 
 import {
   antigravityOutputOf,
-  blockedOutputOf,
   claudeEventOf,
   claudeInputOf,
   neutralOutputOf,
 } from "./antigravity.ts";
+import { readInput, writeAnswer } from "./hook-io.ts";
 
-type Platform = Effect.Services<Parameters<ReturnType<typeof runHookSource>>[0]>;
+type Started = Awaited<Parameters<typeof start>[1]>["command"];
+
+/** @hime5 agent-effect-plugins.run-hook.platform */
+type Platform = Command.Services<Started>;
 
 type InputSchema = (typeof HookInputs)[HookEvent];
 
@@ -58,8 +45,6 @@ const inputSchemaOf = (on: Triggers): Schema.Union<readonly InputSchema[]> => {
   const pick = schemaOf(on);
   return Schema.Union(pipe(EVENTS, Arr.map(pick), Arr.getSomes));
 };
-
-const writeOutput = writeHookOutput(HookOutputSchema);
 
 const answerOf = (output: HookOutput<HookEvent>): (typeof HookOutputSchema)["Type"] => output;
 
@@ -129,45 +114,31 @@ const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolean =>
     Option.getOrElse(() => true),
   );
 
-type Blocked = Effect.Error<ReturnType<typeof blockHook>>;
-
-const isBlocked = <Failure>(failure: Failure): failure is Failure & Blocked =>
-  Predicate.isTagged(failure, "HookBlocked");
-
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
 
-const writeAntigravity = writeHookOutput(AntigravityOutputSchema);
+const encodeAntigravity = Schema.encodeEffect(Schema.fromJsonString(AntigravityOutputSchema));
 
-/** @hime5 agent-effect-plugins.run-hook.state-path */
-const STATE_PATH = ["agent-effect-plugins"];
+/** @hime5 agent-effect-plugins.run-hook.prompts */
+const prompts = localStore({ owner: "agent-effect-plugins", name: "pre-invocation" });
 
-/** @hime5 agent-effect-plugins.run-hook.state-file */
-const STATE_FILE = "pre-invocation.db";
-
-const freshPrompt = Effect.fn(
-  function* freshPrompt(entry: string, input: AntigravityInput) {
-    const path = yield* Path.Path;
-    const directory = yield* cacheRootEffect(STATE_PATH);
-    const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
-    const prompt = input.lastUserInput ?? "";
-    const inStore = withSqliteStore({ file: path.join(directory, STATE_FILE) });
-    return yield* Effect.gen(function* seenBefore() {
-      const sql = yield* SqlClient.SqlClient;
-      const store = yield* KeyValueStore.KeyValueStore;
-      return yield* sql.withTransaction(
-        Effect.gen(function* compareAndKeep() {
-          const seen = yield* store.get(key);
-          if (seen === prompt) {
-            return false;
-          }
-          yield* store.set(key, prompt);
-          return true;
-        }),
-      );
-    }).pipe(inStore);
-  },
-  Effect.orElseSucceed(() => true),
-);
+const freshPrompt = (entry: string, input: AntigravityInput): Effect.Effect<boolean> => {
+  const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
+  const prompt = input.lastUserInput ?? "";
+  return Effect.gen(function* compareAndKeep() {
+    const sql = yield* SqlClient.SqlClient;
+    const store = yield* KeyValueStore.KeyValueStore;
+    return yield* sql.withTransaction(
+      Effect.gen(function* compare() {
+        const seen = yield* store.get(key);
+        yield* store.set(key, prompt);
+        return seen !== prompt;
+      }),
+    );
+  }).pipe(
+    Effect.provide([prompts]),
+    Effect.orElseSucceed(() => true),
+  );
+};
 
 const handleClaude = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
@@ -177,12 +148,11 @@ const handleClaude = <On extends Triggers, Failure, Requirements>(
     const decoded = yield* Schema.decodeUnknownEffect(inputSchemaOf(hook.on))(raw);
     const input = yield* Effect.filterOrFail(Effect.succeed(decoded), isFor(hook.on), notListed);
     const output = yield* hook.run(input);
-    const answer = answerOf(output);
-    const text = yield* encodeAnswer(answer).pipe(Effect.orDie);
+    const text = yield* encodeAnswer(answerOf(output)).pipe(Effect.orDie);
     if (text === SILENT) {
       return;
     }
-    yield* writeOutput(answer);
+    yield* writeAnswer(text);
   });
 
 const on = (triggers: Triggers, event: HookEvent): boolean =>
@@ -200,23 +170,16 @@ const runAntigravity = <On extends Triggers, Failure, Requirements>(
     if (!isFor(hook.on)(decoded) || !matcherAllows(hook.on, decoded)) {
       return neutralOutputOf(event);
     }
-    return yield* hook.run(decoded).pipe(
-      Effect.map((output) => antigravityOutputOf(event, answerOf(output), input)),
-      Effect.catchIf(isBlocked, (blocked) =>
-        Effect.succeed(blockedOutputOf(event, blocked.reason, input)),
-      ),
-    );
+    return yield* hook
+      .run(decoded)
+      .pipe(Effect.map((output) => antigravityOutputOf(event, answerOf(output), input)));
   });
 
 const answerAntigravity = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   input: AntigravityInput,
   event: HookEvent,
-): Effect.Effect<
-  AntigravityOutput,
-  Failure | Schema.SchemaError,
-  Requirements | FileSystem.FileSystem | Path.Path
-> =>
+): Effect.Effect<AntigravityOutput, Failure | Schema.SchemaError, Requirements> =>
   Effect.gen(function* answerForAntigravity() {
     if (!on(hook.on, event)) {
       return neutralOutputOf(event);
@@ -234,51 +197,58 @@ const answerAntigravity = <On extends Triggers, Failure, Requirements>(
 const handleAntigravity = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
   raw: unknown,
-): Effect.Effect<
-  void,
-  Failure | Schema.SchemaError,
-  Requirements | Stdio.Stdio | FileSystem.FileSystem | Path.Path
-> =>
+): Effect.Effect<void, Failure | Schema.SchemaError, Requirements | Stdio.Stdio> =>
   Effect.gen(function* handleForAntigravity() {
     const input = yield* decodeAntigravity(raw);
     const answer = yield* Option.match(claudeEventOf(input.hookEventName), {
       onNone: () => Effect.succeed<AntigravityOutput>({}),
       onSome: (event) => answerAntigravity(hook, input, event),
     });
-    yield* writeAntigravity(answer);
+    yield* encodeAntigravity(answer).pipe(Effect.orDie, Effect.flatMap(writeAnswer));
   });
 
 /** @internal */
 export const handleHook = <On extends Triggers, Failure, Requirements>(
   hook: Hook<On, Failure, Requirements>,
-): Effect.Effect<
-  void,
-  Failure | Schema.SchemaError | ToolNotListed,
-  Requirements | Stdio.Stdio | FileSystem.FileSystem | Path.Path
-> =>
+): Effect.Effect<void, Failure | Schema.SchemaError | ToolNotListed, Requirements | Stdio.Stdio> =>
   Effect.gen(function* handleInput() {
-    const raw = yield* readHookInput(Schema.Unknown);
+    const raw = yield* readInput;
     if (isAntigravityInput(raw) && !isClaudeInput(raw)) {
       return yield* handleAntigravity(hook, raw);
     }
     return yield* handleClaude(hook, raw);
   });
 
+/** @hime5 agent-effect-plugins.run-hook.unversioned */
+const UNVERSIONED = { version: "0.0.0" };
+
+/** @hime5 agent-effect-plugins.run-hook.launch-words */
+const launchWords = { words: Argument.String("word").pipe(Argument.variadic()) };
+
 /** @stability unstable */
 export const runHook = <On extends Triggers, Failure>(
   hook: Hook<On, Failure, Platform>,
   serviceName: string,
 ): void => {
-  runHookWith({ serviceName, services: Layer.empty })(handleHook(hook));
+  start(UNVERSIONED, {
+    command: Command.make(serviceName, launchWords, () => handleHook(hook)),
+  });
 };
 
 /** @stability unstable */
 export const runHookWithServices = <On extends Triggers, Failure, Provided, LayerFailure>(
   hook: Hook<On, Failure, Platform | Provided>,
-  options: Readonly<{
+  {
+    serviceName,
+    services,
+  }: Readonly<{
     serviceName: string;
     services: Layer.Layer<Provided, LayerFailure, Platform>;
   }>,
 ): void => {
-  runHookWith(options)(handleHook(hook));
+  start(UNVERSIONED, {
+    command: Command.make(serviceName, launchWords, () => handleHook(hook)).pipe(
+      Command.provide(services),
+    ),
+  });
 };

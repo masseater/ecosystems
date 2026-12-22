@@ -1,21 +1,17 @@
 import type { Message } from "@bufbuild/protobuf";
-import { serveWeb } from "@r_masseater/node-repo/local-server/serve";
+import { serveWeb } from "@r_masseater/morvexa/web";
 import type { Scope } from "effect";
 import { Array, Effect, Option, String, pipe } from "effect";
 
 import type { Endpoint, Store } from "./protocol.ts";
 import {
   ENDPOINTS,
-  LOOPBACK,
   MalformedExport,
   emptyResponse,
   fromOtlpJson,
   fromProtobuf,
   gunzipWhen,
 } from "./protocol.ts";
-
-/** @hime5 workers-otel.http.any-free-port */
-const ANY_FREE_PORT = 0;
 
 /** @hime5 workers-otel.http.ok */
 const HTTP_OK = 200;
@@ -116,8 +112,6 @@ const exportRequest = (store: Store, request: Request): Effect.Effect<Response> 
   );
 
 export const serveHttp = (store: Store): Effect.Effect<string, never, Scope.Scope> =>
-  serveWeb({
-    handler: (request) => Effect.runPromise(exportRequest(store, request)),
-    port: ANY_FREE_PORT,
-    host: LOOPBACK,
-  }).pipe(Effect.map((url) => url.origin));
+  serveWeb((request) => Effect.runPromise(exportRequest(store, request))).pipe(
+    Effect.map((url) => url.origin),
+  );

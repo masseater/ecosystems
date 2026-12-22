@@ -1,14 +1,9 @@
-import { runMain, setExitCode } from "@r_masseater/node-repo/node-main";
-import { summaryOf } from "@r_masseater/vpa";
-import type { mergeOutcomes } from "@r_masseater/vpa";
-import { renderFindings } from "@r_masseater/vpa/run";
+import { reportFindings } from "@r_masseater/node-repo/findings";
 import { Array, Console, Effect, FileSystem, Path, Schema, String, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
 import { measureFlow } from "#/measure-flow/index.ts";
 import { summarize } from "#/web-vitals/index.ts";
-
-type Finding = ReturnType<typeof mergeOutcomes>["findings"][number];
 
 /** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-urls */
 const MINIMUM_URLS = 1;
@@ -22,13 +17,6 @@ const DEFAULT_RUNS = 5;
 /** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-runs */
 const MINIMUM_RUNS = 3;
 
-const taggedError = Schema.TaggedError;
-
-class PoorVitals extends taggedError<PoorVitals, { readonly brand: unique symbol }>()(
-  "PoorVitals",
-  { message: Schema.String },
-) {}
-
 /** @hime5 web-vitals-flow.web-vitals-flow-command.at-least-minimum-runs */
 const AtLeastMinimumRuns = Schema.Int.check(
   Schema.isGreaterThanOrEqualTo(MINIMUM_RUNS, {
@@ -38,36 +26,11 @@ const AtLeastMinimumRuns = Schema.Int.check(
 
 const encodeJson = Schema.encodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
 
-const judge = (findings: readonly Finding[]): Effect.Effect<void, PoorVitals> => {
-  const failures = pipe(
-    findings,
-    Array.map(({ file, rule }) => `${file}: ${rule}`),
-  );
-  return Array.match(findings, {
-    onEmpty: () => Effect.void,
-    onNonEmpty: () =>
-      Effect.fail(PoorVitals.make({ message: `poor web vitals: ${Array.join(failures, ", ")}` })),
-  }).pipe(Effect.withSpan("web-vitals.judge", { attributes: { failures } }));
-};
-
-const report = (
-  findings: readonly Finding[],
-): Effect.Effect<void, never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* print() {
-    const path = yield* Path.Path;
-    const rendered = yield* renderFindings(path.resolve("."), findings);
-    yield* Console.log(
-      pipe(
-        [rendered, summaryOf("web-vitals-flow", { findings })],
-        Array.filter(String.isNonEmpty),
-        Array.join("\n\n"),
-      ),
-    );
-    yield* setExitCode(Array.isReadonlyArrayNonEmpty(findings));
-  });
-
-/** @hime5 web-vitals-flow.web-vitals-flow-command.command */
-const command = Command.make(
+/**
+ * @hime5 web-vitals-flow.web-vitals-flow-command.command
+ * @internal
+ */
+export const command = Command.make(
   "web-vitals-flow",
   {
     urls: Argument.String("url").pipe(
@@ -114,11 +77,6 @@ const command = Command.make(
       );
       const { table, findings } = summarize(results);
       yield* Console.log(table);
-      yield* judge(findings).pipe(Effect.ignore);
-      yield* report(findings);
+      yield* reportFindings({ findings });
     }),
 );
-
-export const runWebVitalsFlow = (): void => {
-  command.pipe(Command.run({ version: "0.0.0" }), runMain("web-vitals-flow"));
-};

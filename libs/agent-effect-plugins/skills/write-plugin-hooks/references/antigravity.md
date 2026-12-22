@@ -4,13 +4,13 @@
 
 ## Events
 
-| Antigravity     | Hook receives      | What the answer becomes                                                                                                                                                         |
-| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SessionStart`  | `SessionStart`     | `additionalContext` is injected as a system message. `source` is always `"startup"`.                                                                                            |
-| `PreInvocation` | `UserPromptSubmit` | Runs once per prompt, not on every invocation of the turn. `additionalContext` is injected; `blockHook`, `decision: "block"` or `continue: false` end the turn with the reason. |
-| `PreToolUse`    | `PreToolUse`       | `allow`, `deny` and `ask` become the decision; `defer` and an empty answer become `allow`; `decision: "block"` and `blockHook` become `deny`.                                   |
-| `PostToolUse`   | `PostToolUse`      | Nothing: the answer is dropped. `tool_response` holds only `error` when the call failed.                                                                                        |
-| `Stop`          | `Stop`             | `blockHook` or `decision: "block"` continues the turn with the reason, unless `stop_hook_active` is already true.                                                               |
+| Antigravity     | Hook receives      | What the answer becomes                                                                                                                                            |
+| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SessionStart`  | `SessionStart`     | `additionalContext` is injected as a system message. `source` is always `"startup"`.                                                                               |
+| `PreInvocation` | `UserPromptSubmit` | Runs once per prompt, not on every invocation of the turn. `additionalContext` is injected; `decision: "block"` or `continue: false` end the turn with the reason. |
+| `PreToolUse`    | `PreToolUse`       | `allow`, `deny` and `ask` become the decision; `defer` and an empty answer become `allow`; `decision: "block"` becomes `deny`.                                     |
+| `PostToolUse`   | `PostToolUse`      | Nothing: the answer is dropped. `tool_response` holds only `error` when the call failed.                                                                           |
+| `Stop`          | `Stop`             | `decision: "block"` continues the turn with the reason, unless `stop_hook_active` is already true.                                                                 |
 
 Every other event, and the function hooks listed in `modules`, exists only in Claude Code. When Antigravity sends an event the hook does not take, the hook answers neutrally: `allow` for `PreToolUse`, nothing otherwise.
 

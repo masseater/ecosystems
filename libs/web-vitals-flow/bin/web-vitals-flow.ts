@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-import { enableCompileCache, setSourceMapsSupport } from "node:module";
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
-setSourceMapsSupport(true, { nodeModules: true });
+import manifest from "#package.json" with { type: "json" };
 
-const { runWebVitalsFlow } = await import("#/web-vitals-flow-command.ts");
-
-runWebVitalsFlow();
+start(manifest, import("#/web-vitals-flow-command.ts"));

@@ -1,8 +1,4 @@
-import { enableCompileCache } from "node:module";
+import manifest from "@r_masseater/desktop-shell/package.json" with { type: "json" };
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
-
-const { runMain } = await import("@r_masseater/node-repo/node-main");
-const { codegen } = await import("#/desktop-codegen.ts");
-
-runMain("codegen")(codegen);
+start(manifest, import("#/desktop-codegen.ts"));

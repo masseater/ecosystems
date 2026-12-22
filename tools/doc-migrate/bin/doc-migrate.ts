@@ -1,15 +1,6 @@
 #!/usr/bin/env node
-import { enableCompileCache } from "node:module";
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
+import manifest from "#package.json" with { type: "json" };
 
-const { runMainWith } = await import("@r_masseater/node-repo/node-main");
-const { nodeRepositoryFiles } = await import("@r_masseater/repo-kit/node-repository-files");
-const { Command } = await import("effect/cli");
-const { cli } = await import("#/cli.ts");
-const { default: pkg } = await import("#package.json", { with: { type: "json" } });
-
-cli.pipe(
-  Command.run({ version: pkg.version }),
-  runMainWith({ serviceName: pkg.name, services: nodeRepositoryFiles }),
-);
+start(manifest, import("#/cli.ts"));

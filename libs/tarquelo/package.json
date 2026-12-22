@@ -1,0 +1,80 @@
+{
+  "name": "@r_masseater/tarquelo",
+  "version": "0.1.0",
+  "description": "Writes the Rust and C# types of Effect Schema definitions into files with one command, and its check reports files that are out of date and copies that someone wrote by hand.",
+  "keywords": [
+    "code-generation",
+    "csharp",
+    "effect",
+    "effect-schema",
+    "rust",
+    "serde",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/tarquelo#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/tarquelo"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
+    "@types/node": "catalog:",
+    "@vscode/tree-sitter-wasm": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "quicktype-core": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
+    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
+    "@vscode/tree-sitter-wasm": ">=0.3.1",
+    "effect": "^4.1.0",
+    "quicktype-core": ">=26.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@vscode/tree-sitter-wasm": {
+      "optional": true
+    },
+    "quicktype-core": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

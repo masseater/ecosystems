@@ -47,6 +47,7 @@
   "dependencies": {
     "@npmcli/package-json": "catalog:",
     "@r_masseater/glossary": "workspace:*",
+    "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
     "@shikijs/rehype": "catalog:",
     "hast-util-to-html": "catalog:",
@@ -63,6 +64,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
     "@types/hast": "catalog:",
@@ -70,11 +72,13 @@
     "effect": "catalog:stack",
     "hast-util-from-html": "catalog:",
     "hast-util-select": "catalog:",
+    "string-width": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
     "effect": "^4.1.0"
   },
   "engines": {

@@ -1,0 +1,108 @@
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { expect, layer } from "@effect/vitest";
+import { Array as Arr, Effect, FileSystem, Option, Ref, Schema } from "effect";
+import { TestClock } from "effect/testing";
+
+import { localDirectory } from "./directory.ts";
+import { once } from "./once.ts";
+
+const taggedError = Schema.TaggedError;
+
+class DownloadBroken extends taggedError<DownloadBroken, { readonly brand: unique symbol }>()(
+  "DownloadBroken",
+  {},
+) {}
+
+/** @hime5 node-repo.test.local-state.lock.callers */
+const CALLERS = 4;
+
+/** @hime5 node-repo.test.local-state.lock.none */
+const NONE = 0;
+
+/** @hime5 node-repo.test.local-state.lock.once */
+const ONE = 1;
+
+layer(nodeServices)("once", (it) => {
+  it.effect("skips the work while another caller is at it, and runs it after", () =>
+    Effect.gen(function* skips() {
+      const fs = yield* FileSystem.FileSystem;
+      const place = { in: yield* fs.makeTempDirectoryScoped(), name: "install" };
+      const inner = yield* once(place, once(place, Effect.succeed("inner")));
+      const later = yield* once(place, Effect.succeed("later"));
+
+      expect(inner).toStrictEqual(Option.some(Option.none()));
+      expect(later).toStrictEqual(Option.some("later"));
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("lets the next caller in after the work failed", () =>
+    Effect.gen(function* failedWork() {
+      const fs = yield* FileSystem.FileSystem;
+      const place = { in: yield* fs.makeTempDirectoryScoped(), name: "install" };
+      const failure = yield* Effect.flip(once(place, DownloadBroken.make({})));
+      const later = yield* once(place, Effect.succeed("later"));
+
+      expect(failure).toBeInstanceOf(DownloadBroken);
+      expect(later).toStrictEqual(Option.some("later"));
+    }).pipe(Effect.scoped),
+  );
+});
+
+layer(nodeServices)("callers of localDirectory at the same time", (it) => {
+  it.effect("fills a directory once for callers that ask at the same time", () =>
+    Effect.gen(function* fillsOnce() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const filled = yield* Ref.make(NONE);
+      const directory = localDirectory({
+        in: root,
+        name: "dictionary",
+        fill: (into) =>
+          Ref.update(filled, (count) => count + ONE).pipe(
+            Effect.andThen(fs.writeFileString(`${into}/words`, "text")),
+          ),
+      });
+      const found = yield* Effect.all(Arr.replicate(directory, CALLERS), {
+        concurrency: "unbounded",
+      });
+      const text = yield* fs.readFileString(`${root}/dictionary/words`);
+
+      const fills = yield* Ref.get(filled);
+
+      expect(Arr.dedupe(found)).toStrictEqual([`${root}/dictionary`]);
+      expect(text).toBe("text");
+      expect(fills).toBe(ONE);
+    }).pipe(Effect.scoped, TestClock.withLive),
+  );
+});
+
+layer(nodeServices)("localDirectory", (it) => {
+  it.effect("leaves nothing behind when the fill fails, so that the next caller fills it", () =>
+    Effect.gen(function* failedFill() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const place = { in: root, name: "dictionary" };
+      const failure = yield* Effect.flip(
+        localDirectory({ ...place, fill: () => DownloadBroken.make({}) }),
+      );
+      const isThere = yield* fs.exists(`${root}/dictionary`);
+      const directory = yield* localDirectory({ ...place, fill: () => Effect.void });
+      const isFilled = yield* fs.exists(directory);
+
+      expect(failure).toBeInstanceOf(DownloadBroken);
+      expect(isThere).toBe(false);
+      expect(isFilled).toBe(true);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("creates an empty directory when it has nothing to be filled with", () =>
+    Effect.gen(function* emptyDirectory() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const directory = yield* localDirectory({ in: root, name: "logs" });
+      const files = yield* fs.readDirectory(directory);
+
+      expect(files).toStrictEqual([]);
+    }).pipe(Effect.scoped),
+  );
+});

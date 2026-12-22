@@ -64,13 +64,13 @@ In a container, pass `--no-sandbox`, as the package README says.
 
 ### Export the traces of a run
 
-The command sends OpenTelemetry spans named `measureFlow`, `web-vitals.load`, `web-vitals.transition`, `web-vitals.audit` and `web-vitals.judge` with the service name `web-vitals-flow`. Set both variables, because an endpoint alone exports nothing:
+The command sends OpenTelemetry spans named `measureFlow`, `web-vitals.load`, `web-vitals.transition`, `web-vitals.audit` and `reportFindings` with the service name `web-vitals-flow`. Set both variables, because an endpoint alone exports nothing:
 
 ```sh
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 OTEL_TRACES_EXPORTER=otlp vp dlx @r_masseater/web-vitals-flow https://example.com/
 ```
 
-Each `web-vitals.transition` span carries `from`, `to` and `web_vitals.link.clickable`; `web-vitals.judge` carries the `failures` and has an error status when the run fails.
+Each `web-vitals.transition` span carries `from`, `to` and `web_vitals.link.clickable`; `reportFindings` carries `findings.count` and `findings.rules`, and has an error status when the run fails.
 
 ## Common Mistakes
 

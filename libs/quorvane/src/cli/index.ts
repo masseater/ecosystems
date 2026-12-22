@@ -1,4 +1,4 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { start } from "@r_masseater/node-repo/command";
 import { Console, Effect, FileSystem, Option, Record as Rec, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
@@ -36,9 +36,6 @@ export const runLanguageCli = <Root>(language: Language<Root>, version: string):
   const guide = Command.make("guide", {}, () =>
     guideOf(language).pipe(Effect.flatMap(Console.log)),
   ).pipe(Command.withDescription("Prints how to write a draft"));
-  Command.make(language.name).pipe(
-    Command.withSubcommands([check, render, guide]),
-    Command.run({ version }),
-    runMain(language.name),
-  );
+  const command = Command.make(language.name).pipe(Command.withSubcommands([check, render, guide]));
+  start({ version }, { command });
 };

@@ -1,5 +1,4 @@
-import { programOf } from "@r_masseater/node-repo/shell-commands";
-import { advanceWhile } from "@r_masseater/node-repo/text";
+import { launchesIn } from "@r_masseater/dravonel";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 /** @hime5 injection-bisect.signatures.newline */
@@ -29,7 +28,7 @@ const isWord = (char: string): boolean =>
 const lengthWhile =
   (keep: (char: string) => boolean) =>
   (text: string): number =>
-    advanceWhile(text, START, keep);
+    Arr.takeWhile(Str.split("")(text), keep).length;
 
 const wordLength = lengthWhile(isWord);
 
@@ -241,19 +240,12 @@ export const SIGNATURES: ReadonlyMap<string, (text: string) => boolean> = new Ma
   ["swift", anyLine(isSwift)],
 ]);
 
-const shebangWords = (text: string): readonly string[] =>
+export const interpreterOf = (text: string): string =>
   pipe(
     Arr.head(linesOf(text)),
     Option.filter(Str.startsWith(SHEBANG_MARK)),
     Option.map(after(SHEBANG_MARK.length)),
-    Option.map(Str.trim),
-    Option.map((line) => pipe(Str.split(" ")(line), Arr.filter(Str.isNonEmpty))),
-    Option.getOrElse((): readonly string[] => []),
-  );
-
-export const interpreterOf = (text: string): string =>
-  pipe(
-    programOf(shebangWords(text)),
-    Option.map(({ name }) => name),
+    Option.flatMap((line) => Arr.head(launchesIn(line))),
+    Option.map(({ program }) => program),
     Option.getOrElse(() => ""),
   );

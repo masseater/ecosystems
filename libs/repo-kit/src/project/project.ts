@@ -1,5 +1,5 @@
 import { NODE_MODULES_DIRECTORY, TSCONFIG_FILE } from "@r_masseater/glossary";
-import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
+import { packageJsonAbove } from "@r_masseater/kestrion/node";
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 import { getLeadingCommentRanges } from "tsrs/ast";
 import type { SourceFile } from "tsrs/ast";

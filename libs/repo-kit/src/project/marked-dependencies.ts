@@ -1,6 +1,7 @@
 import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
-import { installedPackageJson } from "@r_masseater/node-repo/kestrion/node";
-import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
+import { runtimeDependencyNames } from "@r_masseater/kestrion";
+import { installedPackageJson } from "@r_masseater/kestrion/node";
+import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";
 import { readManifest } from "#/package-dependencies.ts";
@@ -69,13 +70,6 @@ const installedDirectoryOf =
       });
     });
 
-const namesIn = (declared: Readonly<Record<string, string>> | undefined): readonly string[] =>
-  pipe(
-    Option.fromUndefinedOr(declared),
-    Option.map(Rec.keys),
-    Option.getOrElse(() => []),
-  );
-
 const dependedDirectoriesOf = (
   directory: string,
 ): Effect.Effect<readonly string[], never, RepositoryFiles> =>
@@ -83,11 +77,7 @@ const dependedDirectoriesOf = (
     const manifest = yield* readManifest(directory);
     const names = Option.match(manifest, {
       onNone: (): readonly string[] => [],
-      onSome: (found): readonly string[] => [
-        ...namesIn(found.dependencies),
-        ...namesIn(found.peerDependencies),
-        ...namesIn(found.optionalDependencies),
-      ],
+      onSome: runtimeDependencyNames,
     });
     const resolved = yield* Effect.forEach(names, installedDirectoryOf(directory), {
       concurrency: 1,

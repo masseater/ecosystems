@@ -10,7 +10,7 @@ description: Use when a repository check written with Effect, such as a rule of 
 ## Setup
 
 ```sh
-vp add @r_masseater/repo-kit @r_masseater/node-repo effect @effect/platform-node-shared pathe tsrs
+vp add @r_masseater/repo-kit @r_masseater/glossary @r_masseater/kestrion @r_masseater/quinvaro effect @effect/platform-node-shared @npmcli/package-json pathe tsrs
 ```
 
 ## Core Patterns

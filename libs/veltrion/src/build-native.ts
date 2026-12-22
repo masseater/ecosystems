@@ -1,7 +1,6 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
+import { run } from "@r_masseater/node-repo/process";
 import { Effect, FileSystem, Path, Schema } from "effect";
 import { Command, Flag } from "effect/cli";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { assetOf, executableOf, suffixOf, targetOf } from "./target.ts";
 
@@ -10,8 +9,11 @@ const taggedError = Schema.TaggedError;
 /** @hime5 veltrion.build-native.crate */
 const CRATE = "veltrion";
 
-/** @hime5 veltrion.build-native.success-code */
-const SUCCESS = 0;
+/** @hime5 veltrion.build-native.package-directory */
+const PACKAGE = `${import.meta.dirname}/..`;
+
+/** @hime5 veltrion.build-native.workspace-directory */
+const WORKSPACE = `${PACKAGE}/../..`;
 
 /** @hime5 veltrion.build-native.executable-mode */
 const EXECUTABLE_MODE = 0o755;
@@ -46,27 +48,6 @@ const MODES = {
   },
 } as const satisfies Readonly<Record<string, Mode>>;
 
-/** @hime5 veltrion.build-native.native-build */
-export interface NativeBuild {
-  readonly packageDir: string;
-  readonly workspaceDir: string;
-}
-
-const cargo = Effect.fn(function* cargo(workspaceDir: string, mode: Mode) {
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const code = yield* spawner.exitCode(
-    ChildProcess.make("cargo", ["build", ...mode.cargoArgs, "--locked", "-p", CRATE], {
-      cwd: workspaceDir,
-      stdout: "inherit",
-      stderr: "inherit",
-    }),
-  );
-  yield* BuildFailed.make({ message: `cargo exited with ${String(code)}` }).pipe(
-    Effect.fail,
-    Effect.when(Effect.sync(() => Number(code) !== SUCCESS)),
-  );
-});
-
 /** @hime5 veltrion.build-native.host-target */
 const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).pipe(
   Effect.mapError(() =>
@@ -74,39 +55,38 @@ const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).p
   ),
 );
 
-const copyBuilt = Effect.fn(function* copyBuilt(options: NativeBuild, mode: Mode, target: string) {
+const copyBuilt = Effect.fn(function* copyBuilt(mode: Mode, target: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const built = path.join(
-    options.workspaceDir,
-    "target",
-    mode.profileDir,
-    `${CRATE}${suffixOf(target)}`,
-  );
-  const output = path.join(options.packageDir, mode.outputDir);
+  const built = path.join(WORKSPACE, "target", mode.profileDir, `${CRATE}${suffixOf(target)}`);
+  const output = path.join(PACKAGE, mode.outputDir);
   const copied = path.join(output, mode.nameOf(target));
   yield* fileSystem.makeDirectory(output, { recursive: true });
   yield* fileSystem.copyFile(built, copied);
   yield* fileSystem.chmod(copied, EXECUTABLE_MODE);
 });
 
-const build = Effect.fn(function* build(options: NativeBuild, mode: Mode) {
+const build = Effect.fn(function* build(mode: Mode) {
   const target = yield* hostTarget;
-  yield* cargo(options.workspaceDir, mode);
-  yield* copyBuilt(options, mode, target);
+  yield* run("cargo", ["build", ...mode.cargoArgs, "--locked", "-p", CRATE], {
+    cwd: WORKSPACE,
+    show: true,
+  });
+  yield* copyBuilt(mode, target);
 });
 
-export const runBuildNative = (options: NativeBuild): void => {
-  const command = Command.make(
-    "veltrion-build",
-    {
-      mode: Flag.Literals("mode", ["dev", "release", "asset"]).pipe(
-        Flag.withDescription(
-          "dev builds the executable the launcher runs in this repository, into native; release builds the one msch publishes to npm, into native/release; asset builds the one attached to the GitHub Release, into release-assets",
-        ),
+/**
+ * @hime5 veltrion.build-native.command
+ * @internal
+ */
+export const command = Command.make(
+  "veltrion-build",
+  {
+    mode: Flag.Literals("mode", ["dev", "release", "asset"]).pipe(
+      Flag.withDescription(
+        "dev builds the executable the launcher runs in this repository, into native; release builds the one msch publishes to npm, into native/release; asset builds the one attached to the GitHub Release, into release-assets",
       ),
-    },
-    ({ mode }) => build(options, MODES[mode]),
-  );
-  command.pipe(Command.run({ version: "0.0.0" }), runMain("veltrion-build"));
-};
+    ),
+  },
+  ({ mode }) => build(MODES[mode]),
+);

@@ -1,7 +1,7 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { describe, expect, layer } from "@effect/vitest";
 import { tauriAppConfig, tauriAppTasks, tauriReleaseTasks } from "@r_masseater/desktop-shell/vite";
-import { mustSucceed } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Effect,
@@ -68,7 +68,7 @@ const RELEASE_VITE: UserConfig = defineConfig({
 const commandOf = (task: string): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(RELEASE_VITE.run),
-    Option.flatMap((run) => Option.fromNullishOr(run.tasks)),
+    Option.flatMap(({ tasks }) => Option.fromNullishOr(tasks)),
     Option.flatMap((tasks) => Rec.get(tasks, task)),
     Option.flatMap(Schema.decodeUnknownOption(TaskSchema)),
     Option.map(({ command }) => command),
@@ -110,11 +110,11 @@ const collected = Effect.fn(function* collected(
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fileSystem.makeTempDirectoryScoped();
-  yield* mustSucceed({ command: "git", args: ["init", "--quiet", root] });
+  yield* run("git", ["init", "--quiet", root]);
   yield* fakeBuild(root, installer, signed);
   const app = yield* appIn(root, manifest);
-  const [command, ...args] = Str.split(collectCommand(), " ");
-  yield* mustSucceed({ command, args, cwd: app });
+  const [program, ...args] = Str.split(collectCommand(), " ");
+  yield* run(program, args, { cwd: app });
   const assets = yield* fileSystem.readDirectory(path.join(app, "release-assets", "nsis"));
   return Arr.sort(assets, Order.String);
 });

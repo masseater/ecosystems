@@ -1,1 +1,1 @@
-export { stringsIn } from "./json.ts";
+export { stringsIn, toJson } from "./json.ts";
