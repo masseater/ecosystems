@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/repo-kit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Reads a repository for the checks that msch and the concept checker run: the files git lists, problems at a position, and the TypeScript projects of each tsconfig.json with the vocabularies of their dependencies.",
   "keywords": [
     "effect",

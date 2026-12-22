@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/glossary",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "String values whose meaning is the same wherever they appear, such as file extensions, file names and Git refs, for code that must not spell them again.",
   "keywords": [
     "constants",
