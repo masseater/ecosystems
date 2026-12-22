@@ -4,8 +4,9 @@ import { Array as Arr, Duration, Effect, Exit } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vite-plus/test";
 
-import type { Command } from "./process.ts";
 import { CommandFailed, captured, finished, mustSucceed, outputOf, succeeds } from "./process.ts";
+
+type Command = Parameters<typeof succeeds>[0];
 
 /** @hime5 node-repo.test.process.force-kill-after */
 const FORCE_KILL_AFTER = Duration.fromInputUnsafe("300 millis");

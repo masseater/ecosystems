@@ -10,7 +10,6 @@ export const runner: Runner = runnerWith(layer);
 
 export const run: Run<never> = runner(Layer.empty);
 
-export type { Run, Runner } from "#/run.ts";
 export {
   CurrentTailSampleBuffer,
   DEFAULT_SLOW_THRESHOLD_MS,
@@ -22,13 +21,4 @@ export {
   recordTailSpan,
   shouldFlushTailSample,
   withTailSampling,
-} from "#/tail-sampling/index.ts";
-export type {
-  TailSampleBuffer,
-  TailSampleDecisionInput,
-  TailSampleLogEntry,
-  TailSampleSpanSummary,
-  TailSamplingOptions,
-  WideEvent,
-  WideEventInput,
 } from "#/tail-sampling/index.ts";

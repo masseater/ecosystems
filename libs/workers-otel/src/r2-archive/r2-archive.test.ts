@@ -11,7 +11,11 @@ import {
   encodeNdjsonLines,
   writeArchiveBatch,
 } from "./index.ts";
-import type { ArchiveKeyInput, R2ArchiveHttpMetadata } from "./index.ts";
+
+type R2ArchiveHttpMetadata = NonNullable<
+  NonNullable<Parameters<Parameters<typeof writeArchiveBatch>[0]["put"]>[2]>["httpMetadata"]
+>;
+type ArchiveKeyInput = Parameters<typeof archiveObjectKey>[0];
 
 /** @hime5 workers-otel.test.r2-archive.runs */
 const RUNS = 100;

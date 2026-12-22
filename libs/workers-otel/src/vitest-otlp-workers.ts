@@ -14,7 +14,7 @@ export class TailWorkerBuildFailed extends taggedError<
 >()("TailWorkerBuildFailed", { message: Schema.String }) {}
 
 /** @hime5 workers-otel.vitest-otlp-workers.tail-worker */
-export interface TailWorker {
+interface TailWorker {
   config: {
     name: string;
     compatibilityDate: string;
@@ -27,7 +27,7 @@ export interface TailWorker {
 }
 
 /** @hime5 workers-otel.vitest-otlp-workers.tail-worker-options */
-export interface TailWorkerOptions {
+interface TailWorkerOptions {
   readonly name?: string;
   readonly compatibilityDate?: string;
   readonly serviceName?: string;

@@ -4,8 +4,11 @@ import { Effect, ManagedRuntime } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import type { ReadError, ReceivedSpan, TelemetryNotReceived } from "./vitest-otlp.ts";
+import type { TelemetryNotReceived, receivedSpans } from "./vitest-otlp.ts";
 import { receiverAddress, waitForSpans } from "./vitest-otlp.ts";
+
+type ReadError = Effect.Error<typeof receivedSpans>;
+type ReceivedSpan = Effect.Success<ReturnType<typeof waitForSpans>>[number];
 
 /** @hime5 workers-otel.test.vitest-otlp-subprocess.services */
 const services = ManagedRuntime.make(nodeServices);

@@ -1,12 +1,14 @@
 import { Effect, Option, Schema, String as Str } from "effect";
 
-import type { ContentImport, Loaded } from "#/import-content/index.ts";
+import type { contentImport } from "#/import-content/index.ts";
 
 import { registerContentImport } from "./hooks.ts";
 
+type ContentImport = Parameters<typeof contentImport>[0];
+
 const encodeText = Schema.encodeEffect(Schema.fromJsonString(Schema.String));
 
-const moduleOf = (json: string): Loaded => ({
+const moduleOf = (json: string): Effect.Success<ReturnType<ContentImport["load"]>> => ({
   code: `export default ${json};\n`,
   declaration: Option.none(),
   watchFiles: [],

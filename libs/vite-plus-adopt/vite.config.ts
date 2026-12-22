@@ -4,7 +4,10 @@ import { toJson } from "@r_masseater/node-repo/text";
 import { Array as Arr, Effect, Function, Option, String as Str, pipe } from "effect";
 import { defineConfig } from "vite-plus";
 
-import type { CheckPackageOptions, CheckResult, attwModule } from "#/attw.ts";
+import type { attwModule, checkPackage } from "#/attw.ts";
+
+type CheckPackageOptions = NonNullable<Parameters<typeof checkPackage>[1]>;
+type CheckResult = Awaited<ReturnType<typeof checkPackage>>;
 
 const local = (path: string): string => new URL(path, import.meta.url).pathname;
 

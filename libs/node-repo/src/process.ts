@@ -21,7 +21,7 @@ export class CommandFailed extends taggedError<CommandFailed, { readonly brand: 
 ) {}
 
 /** @hime5 node-repo.process.command */
-export interface Command {
+interface Command {
   readonly command: string;
   readonly args: readonly string[];
   readonly env?: Readonly<Record<string, string>>;
@@ -30,8 +30,7 @@ export interface Command {
   readonly detached?: boolean;
 }
 
-/** @internal */
-export type Spawned<Success> = Effect.Effect<
+type Spawned<Success> = Effect.Effect<
   Success,
   CommandFailed | PlatformError.PlatformError,
   ChildProcessSpawner.ChildProcessSpawner
@@ -112,13 +111,13 @@ const outputWith = (command: Command): Spawned<string> =>
   );
 
 /** @hime5 node-repo.process.captured */
-export interface Captured {
+interface Captured {
   readonly valid: boolean;
   readonly output: string;
 }
 
 /** @hime5 node-repo.process.captured-command */
-export type CapturedCommand = Command & Readonly<{ output?: "all" | "stdout" }>;
+type CapturedCommand = Command & Readonly<{ output?: "all" | "stdout" }>;
 
 const capturedWith = ({
   command,

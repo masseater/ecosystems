@@ -1,11 +1,13 @@
-import type { Range } from "@r_masseater/desktop-shell/media-notes";
-import type { Opened } from "@r_masseater/desktop-shell/media-notes/protocol";
+import type { useJump } from "@r_masseater/desktop-shell/media-notes";
+import type { OpenedSchema } from "@r_masseater/desktop-shell/media-notes/protocol";
+
+type Range = Parameters<ReturnType<typeof useJump>>[0];
 
 /**
  * @hime5 desktop-shell.test.build-media-notes-app.opened
  * @internal
  */
-export const OPENED: Opened = {
+export const OPENED: typeof OpenedSchema.Type = {
   media: { source: { site: "youtube", id: "dQw4w9WgXcQ" }, title: "Song", artist: "Singer" },
   location: "https://youtu.be/dQw4w9WgXcQ",
 };

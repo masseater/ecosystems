@@ -5,7 +5,8 @@ import { Option, pipe } from "effect";
 import { boolean, constant, constantFrom, double, oneof, record } from "fast-check";
 
 import { COMPATIBILITY_DATE, traced } from "./workers-tracing-alchemy.ts";
-import type { TracingOptions } from "./workers-tracing-alchemy.ts";
+
+type TracingOptions = NonNullable<Parameters<typeof traced<never>>[0]>;
 
 /** @hime5 workers-otel.test.workers-tracing-provider.runs */
 const RUNS = 100;

@@ -6,7 +6,7 @@ import { expect } from "vite-plus/test";
 import { isIdentifier } from "#/compiler.ts";
 import type { Checker, SourceFile } from "#/compiler.ts";
 import { openWorkspace, withProject } from "#/project/index.ts";
-import type { Project, Workspace } from "#/project/index.ts";
+import type { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 import { FixtureFiles, fixtureLayer, gitRepositoryWith } from "#/repository-fixtures.ts";
 import { descendantsOf } from "#/syntax.ts";
@@ -14,6 +14,9 @@ import { descendantsOf } from "#/syntax.ts";
 import { withRecordedProject } from "./project-inputs.ts";
 import { cachedResults } from "./result-cache.ts";
 import type { Computed } from "./result-cache.ts";
+
+type Project = Parameters<Parameters<ReturnType<ReturnType<typeof withProject>>>[0]>[0];
+type Workspace = Parameters<typeof withIndexedProject>[0];
 
 const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 

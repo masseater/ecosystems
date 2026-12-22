@@ -28,4 +28,3 @@ export {
   withoutPrefix,
   withoutSuffix,
 } from "./path.ts";
-export type { SlashSides, TestFileOptions } from "./path.ts";

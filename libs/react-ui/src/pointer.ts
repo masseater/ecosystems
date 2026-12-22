@@ -11,14 +11,14 @@ const STAGE_LAYER = "[data-stage-layer]";
 type RectSide = "left" | "top" | "width" | "height";
 
 /** @hime5 react-ui.pointer.pointer-source */
-export type PointerSource = Readonly<{
+type PointerSource = Readonly<{
   currentTarget: HTMLElement;
   clientX: number;
   clientY: number;
 }>;
 
 /** @hime5 react-ui.pointer.pointer-stage */
-export type PointerStage = Readonly<{ currentTarget: HTMLElement }>;
+type PointerStage = Readonly<{ currentTarget: HTMLElement }>;
 
 /** @hime5 react-ui.pointer.locate */
 type Locate = (

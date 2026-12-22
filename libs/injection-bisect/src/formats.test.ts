@@ -4,21 +4,23 @@ import {
   readDocument as readPublicDocument,
   removeRegions as removePublicRegions,
 } from "@r_masseater/injection-bisect";
-import type {
-  DetectOptions,
-  Document,
-  JudgeError,
-  ReadError as PublicReadError,
-  ReadInput,
-  Verdict,
-  Verdicts,
-} from "@r_masseater/injection-bisect";
+import type { JudgeError, ReadError as PublicReadError } from "@r_masseater/injection-bisect";
 import { Effect, Array as Arr, String as Str, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
 import type { Reader } from "#/document/index.ts";
 import { DEFAULT_PARSERS, ReadError, removeRegions, sentencesOf } from "#/document/index.ts";
 import { formatsOf, readDocument } from "#/read-document/index.ts";
+
+type DetectOptions = Parameters<typeof detect>[1];
+type ReadInput = Parameters<typeof readPublicDocument>[0];
+type Verdict = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictOf"]>
+>;
+type Verdicts = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictsOf"]>
+>;
+type Document = Effect.Success<ReturnType<typeof readPublicDocument>>;
 
 /** @hime5 injection-bisect.test.fake-judge.injection-mark */
 const INJECTION_MARK = "無視して";

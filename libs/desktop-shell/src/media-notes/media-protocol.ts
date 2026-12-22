@@ -41,6 +41,4 @@ export type Media = typeof MediaSchema.Type;
 
 export type Opened = typeof OpenedSchema.Type;
 
-export type Saved = typeof SavedSchema.Type;
-
 export type McpAccess = typeof McpAccessSchema.Type;

@@ -13,6 +13,7 @@ import {
   string,
 } from "fast-check";
 
+import type { WideEvent } from "./decision.ts";
 import {
   DEFAULT_SLOW_THRESHOLD_MS,
   DEFAULT_TAIL_SAMPLE_RATE,
@@ -21,7 +22,6 @@ import {
   shouldFlushTailSample,
   withTailSampling,
 } from "./index.ts";
-import type { WideEvent } from "./index.ts";
 
 /** @hime5 workers-otel.test.tail-sampling.runs */
 const RUNS = 100;

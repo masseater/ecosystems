@@ -6,14 +6,7 @@ import {
   readDocument,
   removeRegions,
 } from "@r_masseater/injection-bisect";
-import type {
-  JudgeError,
-  Parser,
-  ReadError,
-  Unit,
-  Verdict,
-  Verdicts,
-} from "@r_masseater/injection-bisect";
+import type { JudgeError, ReadError, segmenterOf } from "@r_masseater/injection-bisect";
 import { Effect, Option, Record as Rec, Array as Arr, String as Str, pipe } from "effect";
 import { strToU8, zip } from "fflate";
 import { describe, expect, test } from "vite-plus/test";
@@ -27,6 +20,15 @@ import {
   README,
   README_SENTENCE,
 } from "./skill-tasks.test.fixture.ts";
+
+type Verdict = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictOf"]>
+>;
+type Verdicts = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictsOf"]>
+>;
+type Parser = Parameters<typeof segmenterOf>[0][number];
+type Unit = ReturnType<Parameters<typeof segmenterOf>[0][number]["unitsOf"]>[number];
 
 /** @hime5 injection-bisect.skill-tasks.screened */
 type Screened =

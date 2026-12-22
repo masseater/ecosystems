@@ -4,12 +4,13 @@ import {
   readWorkspaceManifest,
   updateWorkspaceManifest,
 } from "@r_masseater/node-repo/kestrion/pnpm";
-import type { WorkspaceFields } from "@r_masseater/node-repo/kestrion/pnpm";
 import { Effect, FileSystem, Option, Path } from "effect";
 
 import { NO_DEPENDENCY_INSTALL } from "#/define-plugin/index.ts";
 
 import { dependencyInstallAt } from "./dependency-install.ts";
+
+type WorkspaceFields = Parameters<typeof updateWorkspaceManifest>[1];
 
 /** @hime5 agent-effect-plugins.test.dependency-install.patch-file */
 const PATCH_FILE = "config/patches/effect@4.2.1.patch";

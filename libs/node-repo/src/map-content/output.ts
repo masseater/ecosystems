@@ -2,7 +2,10 @@ import { Array as Arr, Match, pipe } from "effect";
 import { MappedCodeBuilder, stringIndexToPosition } from "ts-content-mapper";
 import type { PositionEncoding, TransformResult } from "ts-content-mapper";
 
-import type { Segment, Span } from "#/segment/index.ts";
+import type { text } from "#/segment/index.ts";
+
+type Segment = ReturnType<typeof text>;
+type Span = Omit<Extract<Segment, { kind: "verbatim" }>, "kind">;
 
 /** @hime5 node-repo.map-content.request */
 export type Request = Readonly<{

@@ -2,7 +2,8 @@ import { Option } from "effect";
 import type { ReactNode } from "react";
 
 import { HEADING_MARK_CLASS, headingCountVariants, headingVariants } from "#/heading-class.ts";
-import type { HeadingVariant } from "#/heading-class.ts";
+
+type HeadingVariant = NonNullable<NonNullable<Parameters<typeof headingVariants>[0]>["variant"]>;
 
 const Count = ({
   variant,

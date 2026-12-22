@@ -6,8 +6,3 @@ export {
   toAnalyticsDataPoint,
   writeRequestMetric,
 } from "./analytics-engine.ts";
-export type {
-  AnalyticsEngineDataPoint,
-  AnalyticsEngineDatasetLike,
-  RequestMetricInput,
-} from "./analytics-engine.ts";

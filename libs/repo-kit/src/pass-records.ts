@@ -15,13 +15,13 @@ const FIELD_SEPARATOR = "\0";
 const LINE_SEPARATOR = "\n";
 
 /** @hime5 repo-kit.pass-records.records */
-export interface Records {
+interface Records {
   readonly directory: string;
   readonly passed: readonly string[];
 }
 
 /** @hime5 repo-kit.pass-records.named-file */
-export type NamedFile = readonly [name: string, file: string];
+type NamedFile = readonly [name: string, file: string];
 
 export const contentKey = Effect.fn(function* contentKey(
   salt: readonly string[],

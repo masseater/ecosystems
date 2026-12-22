@@ -5,13 +5,6 @@ export {
   formatWideEvent,
   shouldFlushTailSample,
 } from "./decision.ts";
-export type {
-  TailSampleDecisionInput,
-  TailSampleLogEntry,
-  TailSampleSpanSummary,
-  WideEvent,
-  WideEventInput,
-} from "./decision.ts";
 export {
   CurrentTailSampleBuffer,
   PlatformTraceId,
@@ -20,4 +13,3 @@ export {
   recordTailSpan,
   withTailSampling,
 } from "./effect.ts";
-export type { TailSampleBuffer, TailSamplingOptions } from "./effect.ts";

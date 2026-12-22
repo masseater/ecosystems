@@ -5,7 +5,7 @@ import {
   exportEntriesOf,
   importSpecifierOf,
 } from "@r_masseater/node-repo/kestrion";
-import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import type { optionalPeerNames } from "@r_masseater/node-repo/kestrion";
 import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import {
@@ -21,13 +21,9 @@ import {
 
 import { RepositoryFiles, NODE_MODULES } from "#/repository-files.ts";
 
-/** @hime5 repo-kit.package-dependencies.dependency-entry */
-export interface DependencyEntry {
-  readonly packageName: string;
-  readonly specifier: string;
-  readonly declarationsPath: string;
-  readonly installedDirectory: string;
-}
+import type { DependencyEntry } from "./dependency-entry.ts";
+
+type PackageJson = Parameters<typeof optionalPeerNames>[0];
 
 /** @hime5 repo-kit.package-dependencies.workspace-protocol */
 const WORKSPACE_PROTOCOL = "workspace:";
@@ -302,7 +298,8 @@ export const dependencyEntries = Effect.fn(function* dependencyEntries(packageDi
   const files = yield* RepositoryFiles;
   const manifest = yield* readManifest(packageDirectory);
   if (Option.isNone(manifest)) {
-    return [];
+    const none: readonly DependencyEntry[] = [];
+    return none;
   }
   const entries = yield* Effect.forEach(
     declaredDependencies(manifest.value),
@@ -310,8 +307,9 @@ export const dependencyEntries = Effect.fn(function* dependencyEntries(packageDi
       entriesOfDependency(packageName, files.join(packageDirectory, NODE_MODULES, packageName)),
     { concurrency: 1 },
   );
-  return Arr.sort(
+  const sorted: readonly DependencyEntry[] = Arr.sort(
     Arr.dedupeWith(entries.flat(), (left, right) => left.specifier === right.specifier),
     entryOrder,
   );
+  return sorted;
 });

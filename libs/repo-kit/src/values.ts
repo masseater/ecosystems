@@ -2,15 +2,7 @@ import { Array as Arr, Function as Fn, Option, pipe } from "effect";
 
 import { IndexKind } from "./compiler.ts";
 import type { Checker, Type } from "./compiler.ts";
-
-/** @hime5 repo-kit.values.value */
-export type Value = string | number;
-
-/** @hime5 repo-kit.values.vocabulary */
-export interface Vocabulary {
-  readonly values: readonly Value[];
-  readonly admitsUnnamedValues: boolean;
-}
+import type { Value, Vocabulary } from "./vocabulary.ts";
 
 /** @hime5 repo-kit.values.schema-type-properties */
 export const SCHEMA_TYPE_PROPERTIES = ["Type", "_output"] as const;

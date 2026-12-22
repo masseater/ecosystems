@@ -9,12 +9,4 @@ export {
   readWorkspaceManifest,
   updateWorkspaceManifest,
 } from "#/read-pnpm/index.ts";
-export type {
-  LockedNode,
-  Project,
-  ProjectSnapshot,
-  ResolvedDependencies,
-  WantedLockfile,
-  WorkspaceFields,
-  WorkspaceManifest,
-} from "#/read-pnpm/index.ts";
+export type { Project } from "#/read-pnpm/index.ts";

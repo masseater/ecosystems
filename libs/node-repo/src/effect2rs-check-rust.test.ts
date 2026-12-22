@@ -3,12 +3,13 @@ import { Effect, Exit, Option, Schema } from "effect";
 
 import type {
   HandWrittenCopies,
-  RustFile,
   RustFileFailed,
   StaleRust,
   UnsupportedSchema,
 } from "./effect2rs.ts";
 import { checkRust, effect2rs } from "./effect2rs.ts";
+
+type RustFile = Parameters<typeof checkRust>[0]["siblings"][number];
 
 /** @hime5 node-repo.test.effect2rs-check-rust.header */
 const HEADER = "// @generated";

@@ -19,9 +19,3 @@ export {
   targetsIn,
   unscopedNameOf,
 } from "#/package-json/index.ts";
-export type {
-  DependencyManifest,
-  DependencySection,
-  PackageJson,
-  VersionedPackageJson,
-} from "#/package-json/index.ts";

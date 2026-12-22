@@ -3,7 +3,7 @@ import type { Scope } from "effect";
 
 import { API } from "#/compiler.ts";
 import type { Checker, ParsedCommandLine, Program } from "#/compiler.ts";
-import type { DependencyEntry } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/dependency-entry.ts";
 import type { RepositoryFiles } from "#/repository-files.ts";
 
 import { libraryCache } from "./library-cache.ts";

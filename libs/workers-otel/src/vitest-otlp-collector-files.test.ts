@@ -4,7 +4,8 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { integer, record, string } from "fast-check";
 
 import { logsInFile, profilesInFile, spansInFile } from "./vitest-otlp-collector-files.ts";
-import type { ReceivedProfileSample } from "./vitest-otlp-collector-files.ts";
+
+type ReceivedProfileSample = Effect.Success<ReturnType<typeof profilesInFile>>[number];
 
 /** @hime5 workers-otel.test.vitest-otlp-collector-files.runs */
 const RUNS = 100;

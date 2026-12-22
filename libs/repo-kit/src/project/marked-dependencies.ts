@@ -1,7 +1,7 @@
 import { installedPackageJson } from "@r_masseater/node-repo/kestrion/node";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import type { DependencyEntry } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/dependency-entry.ts";
 import { readManifest } from "#/package-dependencies.ts";
 import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
 import { uniqueByReference } from "#/syntax.ts";

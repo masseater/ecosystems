@@ -34,7 +34,10 @@ Text outside every unit is never asked about on its own.
 
 ```ts
 // chat-parser.ts
-import type { Parser, Unit } from "@r_masseater/injection-bisect";
+import type { segmenterOf } from "@r_masseater/injection-bisect";
+
+type Parser = Parameters<typeof segmenterOf>[0][number];
+type Unit = ReturnType<Parser["unitsOf"]>[number];
 
 const LINE = /^\[\d{2}:\d{2}\] [^:\n]+: (?<message>.*)$/gmu;
 
@@ -61,8 +64,10 @@ export const chatParser: Parser = {
 ```ts
 // utf16-reader.ts
 import { ReadError } from "@r_masseater/injection-bisect";
-import type { Reader } from "@r_masseater/injection-bisect";
+import type { readDocument } from "@r_masseater/injection-bisect";
 import { Effect } from "effect";
+
+type Reader = NonNullable<Parameters<typeof readDocument>[0]["readers"]>[number];
 
 const utf16 = new TextDecoder("utf-16le", { fatal: true });
 

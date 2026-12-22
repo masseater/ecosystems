@@ -36,7 +36,7 @@ export const beaconScripts = (token: unknown): ReturnType<typeof webAnalyticsBea
   );
 
 /** @hime5 react-ui.web-analytics.beacon-head-tag */
-export type BeaconHeadTag = Readonly<{
+type BeaconHeadTag = Readonly<{
   tag: "script";
   attrs: Readonly<{
     defer: true;

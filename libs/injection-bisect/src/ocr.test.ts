@@ -1,18 +1,20 @@
 import { InjectionJudge, detect, readDocument, removeRegions } from "@r_masseater/injection-bisect";
-import type {
-  DetectOptions,
-  Document,
-  JudgeError,
-  ReadError,
-  ReadInput,
-  Verdict,
-  Verdicts,
-} from "@r_masseater/injection-bisect";
+import type { JudgeError, ReadError } from "@r_masseater/injection-bisect";
 import { Effect, Result, String as Str, Array as Arr, pipe } from "effect";
 import { decode } from "effect/encoding/Base64";
 import { expect, test } from "vite-plus/test";
 
 import { readersWith } from "#/read-document/index.ts";
+
+type DetectOptions = Parameters<typeof detect>[1];
+type ReadInput = Parameters<typeof readDocument>[0];
+type Verdict = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictOf"]>
+>;
+type Verdicts = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictsOf"]>
+>;
+type Document = Effect.Success<ReturnType<typeof readDocument>>;
 
 /** @hime5 injection-bisect.test.ocr.injection-mark */
 const INJECTION_MARK = "無視して";

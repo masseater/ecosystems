@@ -1,10 +1,11 @@
 import { runWorkersAi } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
-import type { GatewayOptions } from "@r_masseater/workers-otel/workers-tracing/workers-ai";
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
 import { Array as Arr, Effect, Fiber, Option, Result, Tracer, pipe } from "effect";
 import { boolean, constant, constantFrom, oneof, record } from "fast-check";
 import { vi } from "vite-plus/test";
+
+type GatewayOptions = Parameters<Parameters<typeof runWorkersAi>[0]["call"]>[0];
 
 /** @hime5 workers-otel.test.workers-tracing-workers-ai.runs */
 const RUNS = 100;

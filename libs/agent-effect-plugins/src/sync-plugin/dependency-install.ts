@@ -7,7 +7,6 @@ import {
   readWorkspaceManifest,
   updateWorkspaceManifest,
 } from "@r_masseater/node-repo/kestrion/pnpm";
-import type { WorkspaceFields, WorkspaceManifest } from "@r_masseater/node-repo/kestrion/pnpm";
 import { Array as Arr, Effect, FileSystem, Option, Path, Record, Struct, pipe } from "effect";
 
 import {
@@ -18,6 +17,11 @@ import {
 import type { DependencyInstall, PluginFile } from "#/define-plugin/index.ts";
 
 import { patchFileName } from "./patch-file-name.ts";
+
+type WorkspaceManifest = Option.Option.Value<
+  Effect.Success<ReturnType<typeof readWorkspaceManifest>>
+>;
+type WorkspaceFields = Parameters<typeof updateWorkspaceManifest>[1];
 
 const unreadable =
   (root: string) =>

@@ -1,7 +1,7 @@
 import { Array as Arr, Clock, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
+import type { FileStamp } from "#/file-stamp.ts";
 import { cacheDirectoryOf, RepositoryFiles } from "#/repository-files.ts";
-import type { FileStamp } from "#/repository-files.ts";
 
 /** @hime5 repo-kit.content-ids.tool-directory */
 const TOOL_DIRECTORY = "repo-kit";

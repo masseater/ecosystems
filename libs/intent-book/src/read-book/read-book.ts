@@ -1,5 +1,4 @@
 import { MARKDOWN_EXTENSION, PACKAGE_JSON_FILE, SKILL_FILE } from "@r_masseater/glossary";
-import type { VersionedPackageJson } from "@r_masseater/node-repo/kestrion";
 import { readVersionedPackageJson, repositoryUrl } from "@r_masseater/node-repo/kestrion/npm";
 import {
   Array as Arr,
@@ -20,6 +19,8 @@ import type { Book, Reference, Skill } from "#/book/index.ts";
 import { parseSkill } from "#/book/index.ts";
 
 import { NoSkillsError } from "./no-skills-error.ts";
+
+type VersionedPackageJson = Effect.Success<ReturnType<typeof readVersionedPackageJson>>;
 
 const taggedError = Schema.TaggedError;
 

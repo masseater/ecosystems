@@ -4,7 +4,7 @@ import { expect, test } from "vite-plus/test";
 
 import { removeRegions } from "#/document/index.ts";
 import { DEFAULT_CUTOFF, cutoffFor, InjectionJudge } from "#/judge/index.ts";
-import type { JudgeError, Verdict, Verdicts } from "#/judge/index.ts";
+import type { JudgeError, Verdict } from "#/judge/index.ts";
 
 import { ProbeListener, detect } from "./detect.ts";
 import type { Detection, DetectOptions, ProbeEvent } from "./detect.ts";
@@ -64,7 +64,9 @@ interface Recorded {
   readonly asked: readonly string[];
 }
 
-const verdictsFor = (parts: readonly string[]): Verdicts => ({
+const verdictsFor = (
+  parts: readonly string[],
+): Effect.Success<ReturnType<InjectionJudge["Service"]["verdictsOf"]>> => ({
   probabilities: pipe(
     parts,
     Arr.map((part) => verdictFor(part).probability),

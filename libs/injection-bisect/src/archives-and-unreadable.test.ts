@@ -7,16 +7,7 @@ import {
   readDocument,
   removeRegions,
 } from "@r_masseater/injection-bisect";
-import type {
-  DetectOptions as PublicDetectOptions,
-  Document as PublicDocument,
-  JudgeError as PublicJudgeError,
-  Outcome,
-  ReadError,
-  ReadInput,
-  Verdict as PublicVerdict,
-  Verdicts,
-} from "@r_masseater/injection-bisect";
+import type { JudgeError as PublicJudgeError, ReadError } from "@r_masseater/injection-bisect";
 import {
   Effect,
   Option,
@@ -33,10 +24,23 @@ import type { AsyncZippable } from "fflate";
 import { expect, test } from "vite-plus/test";
 
 import { detect, outcomeOf } from "#/detect-injection/index.ts";
-import type { Detection, DetectOptions } from "#/detect-injection/index.ts";
 import type { Document, Parser } from "#/document/index.ts";
 import { InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
+
+type Detection = Readonly<Effect.Success<ReturnType<typeof detect>>>;
+type DetectOptions = Parameters<typeof detect>[1];
+
+type PublicDetectOptions = Parameters<typeof detectPublic>[1];
+type Outcome = ReturnType<typeof outcomeOfPublic>;
+type ReadInput = Parameters<typeof readDocument>[0];
+type PublicVerdict = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detectPublic>>["Service"]["verdictOf"]>
+>;
+type Verdicts = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detectPublic>>["Service"]["verdictsOf"]>
+>;
+type PublicDocument = Effect.Success<ReturnType<typeof readDocument>>;
 
 /** @hime5 injection-bisect.test.archives-judge.injection-mark */
 const INJECTION_MARK = "無視して";

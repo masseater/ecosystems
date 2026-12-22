@@ -19,7 +19,7 @@ import type { ChildProcessSpawner } from "effect/process";
 
 import { toJson } from "#/json-text.ts";
 import { readRawPackageJson, writePackageJson } from "#/read-npm/index.ts";
-import type { PackageJsonFields, PackageJsonUnreadable } from "#/read-npm/index.ts";
+import type { PackageJsonUnreadable } from "#/read-npm/index.ts";
 import { inSqliteStore } from "#/sqlite-store.ts";
 import { talliesIn } from "#/usage-report.ts";
 
@@ -48,6 +48,8 @@ import {
   STEP_FULL_PATH,
   STEP_REPOSITORY_PATH,
 } from "./skill-tasks.test.fixture.ts";
+
+type PackageJsonFields = Parameters<typeof writePackageJson>[1];
 
 /** @hime5 node-repo.test.skill-tasks.package-directory */
 const PACKAGE_DIRECTORY = new URL("../../", import.meta.url);

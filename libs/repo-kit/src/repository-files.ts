@@ -2,6 +2,8 @@ import { CACHE_DIRECTORY_NAME } from "@r_masseater/node-repo/plugin-kit";
 import { Context } from "effect";
 import type { Effect, Option } from "effect";
 
+import type { FileStamp } from "./file-stamp.ts";
+
 /** @hime5 repo-kit.repository-files.node-modules */
 export const NODE_MODULES = "node_modules";
 
@@ -10,13 +12,6 @@ export const cacheDirectoryOf = (tool: string): readonly string[] => [
   CACHE_DIRECTORY_NAME,
   tool,
 ];
-
-/** @hime5 repo-kit.repository-files.file-stamp */
-export interface FileStamp {
-  readonly modified: number;
-  readonly size: number;
-  readonly inode: string;
-}
 
 export class RepositoryFiles extends Context.Service<
   RepositoryFiles,

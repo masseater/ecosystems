@@ -10,11 +10,4 @@ export {
   SiteSchema,
   SourceSchema,
 } from "#/media-notes/media-protocol.ts";
-export type {
-  McpAccess,
-  Media,
-  Opened,
-  Saved,
-  Site,
-  Source,
-} from "#/media-notes/media-protocol.ts";
+export type { McpAccess, Media, Opened, Site, Source } from "#/media-notes/media-protocol.ts";

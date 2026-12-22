@@ -19,8 +19,8 @@ import { Digest } from "effect/crypto";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { relative } from "pathe";
 
+import type { FileStamp } from "./file-stamp.ts";
 import { NODE_MODULES, RepositoryFiles } from "./repository-files.ts";
-import type { FileStamp } from "./repository-files.ts";
 
 /**
  * @hime5 repo-kit.node-repository-files.node-services

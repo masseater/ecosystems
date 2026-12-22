@@ -13,7 +13,7 @@ import type { Scope } from "effect";
 
 import { SyntaxKind } from "#/compiler.ts";
 import type { Checker, ParsedCommandLine } from "#/compiler.ts";
-import type { DependencyEntry } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/dependency-entry.ts";
 import { RepositoryFiles, cacheDirectoryOf } from "#/repository-files.ts";
 
 import { implementationFingerprint } from "./implementation.ts";

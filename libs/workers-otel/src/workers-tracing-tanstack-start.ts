@@ -4,14 +4,14 @@ import { Function } from "effect";
 
 import { recordStatus, requestSpans, traced } from "#/span/index.ts";
 
-export interface StartRequest<Result> {
+interface StartRequest<Result> {
   readonly request: Request;
   readonly pathname: string;
   readonly handlerType: string;
   readonly next: () => PromiseLike<Result> | Result;
 }
 
-export interface ServerFnCall<Result> {
+interface ServerFnCall<Result> {
   readonly method: string;
   readonly serverFnMeta: { readonly id: string; readonly name: string; readonly filename: string };
   readonly next: () => PromiseLike<Result> | Result;

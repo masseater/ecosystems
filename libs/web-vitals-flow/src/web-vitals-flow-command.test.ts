@@ -1,7 +1,6 @@
 import { layerTest } from "@effect/platform-node/NodeHttpServer";
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
-import type { ReceivedSpan } from "@r_masseater/workers-otel/vitest-otlp";
 import type { PlatformError } from "effect";
 import {
   Array,
@@ -18,6 +17,8 @@ import {
 import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { afterAll, expect, test } from "vite-plus/test";
+
+type ReceivedSpan = Effect.Success<ReturnType<typeof waitForSpans>>[number];
 
 /** @hime5 web-vitals-flow.test.web-vitals-flow-command.services */
 const services = ManagedRuntime.make(nodeServices);

@@ -11,7 +11,9 @@ import {
   toAnalyticsDataPoint,
   writeRequestMetric,
 } from "./index.ts";
-import type { AnalyticsEngineDataPoint, RequestMetricInput } from "./index.ts";
+
+type AnalyticsEngineDataPoint = ReturnType<typeof toAnalyticsDataPoint>;
+type RequestMetricInput = Parameters<typeof toAnalyticsDataPoint>[0];
 
 /** @hime5 workers-otel.test.analytics-engine.runs */
 const RUNS = 100;

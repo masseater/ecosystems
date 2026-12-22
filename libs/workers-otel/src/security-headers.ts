@@ -8,5 +8,4 @@ export {
   contentSecurityPolicy,
   serverPageHeaders,
 } from "#/policy/index.ts";
-export type { PageSources } from "#/policy/index.ts";
 export { WEB_ANALYTICS_REPORT_ORIGIN, WEB_ANALYTICS_SCRIPT_ORIGIN } from "#/config/index.ts";

@@ -51,9 +51,8 @@ NODE_OPTIONS="--import ./kuromojin-on-lindera.mjs" vp exec textlint docs/
 
 ```ts
 import { getTokenizer, tokenize } from "@r_masseater/textlint-rule-preset-ja/kuromojin";
-import type { KuromojiToken } from "@r_masseater/textlint-rule-preset-ja/kuromojin";
 
-const tokens: readonly KuromojiToken[] = await tokenize("すもももももももものうち");
+const tokens = await tokenize("すもももももももものうち");
 console.log(tokens.map((token) => token.surface_form));
 
 const tokenizer = await getTokenizer();

@@ -5,7 +5,7 @@ import {
   runHookWith,
   writeHookOutput,
 } from "@r_masseater/node-repo/plugin-kit";
-import type { Platform } from "@r_masseater/node-repo/plugin-kit";
+import type { runHook as runHookSource } from "@r_masseater/node-repo/plugin-kit";
 import { withSqliteStore } from "@r_masseater/node-repo/sqlite-store";
 import { Array as Arr, Effect, Layer, Option, Path, Record, Result, Schema, pipe } from "effect";
 import type { Stdio, FileSystem } from "effect";
@@ -28,6 +28,8 @@ import {
   claudeInputOf,
   neutralOutputOf,
 } from "./antigravity.ts";
+
+type Platform = Effect.Services<Parameters<ReturnType<typeof runHookSource>>[0]>;
 
 type InputSchema = (typeof HookInputs)[HookEvent];
 

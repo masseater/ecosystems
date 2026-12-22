@@ -2,7 +2,7 @@ import { findWorkspaceProjectsNoCheck } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { DEPENDENCY_SECTIONS } from "@r_masseater/node-repo/kestrion";
-import type { DependencySection } from "@r_masseater/node-repo/kestrion";
+import type { namesIn } from "@r_masseater/node-repo/kestrion";
 import {
   Array as Arr,
   Effect,
@@ -16,6 +16,8 @@ import {
 
 import { attempt } from "./attempt.ts";
 import type { VpToolsError } from "./errors.ts";
+
+type DependencySection = Parameters<typeof namesIn>[1][number];
 
 /**
  * @hime5 vite-plus-adopt.workspace.dependency-field

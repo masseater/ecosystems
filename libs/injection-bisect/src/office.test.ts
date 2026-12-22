@@ -1,5 +1,5 @@
 import { InjectionJudge, detect, removeRegions } from "@r_masseater/injection-bisect";
-import type { DetectOptions, JudgeError, Verdict, Verdicts } from "@r_masseater/injection-bisect";
+import type { JudgeError } from "@r_masseater/injection-bisect";
 import {
   Effect,
   Predicate,
@@ -17,6 +17,14 @@ import { utils, write } from "xlsx";
 import type { BookType } from "xlsx";
 
 import { readDocument } from "#/read-document/index.ts";
+
+type DetectOptions = Parameters<typeof detect>[1];
+type Verdict = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictOf"]>
+>;
+type Verdicts = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictsOf"]>
+>;
 
 /** @hime5 injection-bisect.test.office.injection-mark */
 const INJECTION_MARK = "無視して";

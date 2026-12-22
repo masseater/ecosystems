@@ -8,9 +8,9 @@ import {
   savedRange,
   settledAs,
 } from "@r_masseater/desktop-shell/media-notes";
-import type { Range } from "@r_masseater/desktop-shell/media-notes";
+import type { useJump } from "@r_masseater/desktop-shell/media-notes";
 import { SavedSchema } from "@r_masseater/desktop-shell/media-notes/protocol";
-import type { Opened, Source } from "@r_masseater/desktop-shell/media-notes/protocol";
+import type { OpenedSchema, SourceSchema } from "@r_masseater/desktop-shell/media-notes/protocol";
 import { invoke } from "@tauri-apps/api/core";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { Array as Arr, Effect, Exit, Option, Schema } from "effect";
@@ -19,6 +19,10 @@ import { AtomRegistry } from "effect/reactivity";
 import type { Atom } from "effect/reactivity";
 
 import { HALF, OPENED, REFUSAL, SAVED, SELECTED } from "./build-media-notes-app.test.fixture.ts";
+
+type Opened = typeof OpenedSchema.Type;
+type Source = typeof SourceSchema.Type;
+type Range = Parameters<ReturnType<typeof useJump>>[0];
 
 const [SUBMIT] = Arr.empty();
 

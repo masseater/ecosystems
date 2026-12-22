@@ -183,7 +183,6 @@ export const addScript = Effect.fn("addScript")(function* addScript(
 
 /** @hime5 node-repo.test.skill-tasks-fixture.add-script-rewritten */
 export const ADD_SCRIPT_REWRITTEN = `import { readPackageJson, writePackageJson } from "@r_masseater/node-repo/kestrion/npm";
-import type { PackageJsonFields } from "@r_masseater/node-repo/kestrion/npm";
 import { Effect } from "effect";
 
 export const addScript = Effect.fn("addScript")(function* addScript(
@@ -192,7 +191,7 @@ export const addScript = Effect.fn("addScript")(function* addScript(
   command: string,
 ) {
   const manifest = yield* readPackageJson(directory);
-  const fields = { ...manifest, scripts: { ...manifest.scripts, [name]: command } } as PackageJsonFields;
+  const fields = { ...manifest, scripts: { ...manifest.scripts, [name]: command } } as Parameters<typeof writePackageJson>[1];
   yield* writePackageJson(directory, fields);
 });
 `;

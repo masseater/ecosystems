@@ -1,5 +1,4 @@
 import { receivedLogs, waitForLogs, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
-import type { ReceivedLogRecord, ReceivedSpan } from "@r_masseater/workers-otel/vitest-otlp";
 import { tailRuntimeEnv, tailWorker } from "@r_masseater/workers-otel/vitest-otlp/workers";
 import { Array, Effect, Option, Predicate, String, pipe } from "effect";
 import type { Cause } from "effect";
@@ -8,6 +7,9 @@ import { build } from "vite-plus";
 import { expect, test } from "vite-plus/test";
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
+
+type ReceivedLogRecord = Effect.Success<ReturnType<typeof waitForLogs>>[number];
+type ReceivedSpan = Effect.Success<ReturnType<typeof waitForSpans>>[number];
 
 /** @hime5 workers-otel.test.workers-tracing.worker-entry */
 const WORKER_ENTRY = `${import.meta.dirname}/workers-tracing-worker-entry.ts`;

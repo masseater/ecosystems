@@ -15,7 +15,6 @@ export {
   optionalPeerNames,
   runtimeDependencyNames,
 } from "./dependencies.ts";
-export type { DependencyManifest, DependencySection } from "./dependencies.ts";
 export {
   ROOT_SUBPATH,
   SUBPATH_PREFIX,

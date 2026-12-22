@@ -1,10 +1,12 @@
 import { defineLanguage } from "@r_masseater/quorvane";
-import type { Violation } from "@r_masseater/quorvane";
+import type { checkDraft } from "@r_masseater/quorvane";
 import { Array as Arr, Option, pipe } from "effect";
 
 import { renderSwipe } from "./html.ts";
 import { CardSchema, DeckSchema } from "./vocabulary.ts";
 import type { Deck } from "./vocabulary.ts";
+
+type Violation = ReturnType<Parameters<typeof checkDraft>[0]["rules"][number]["check"]>[number];
 
 export { card, deck } from "./vocabulary.ts";
 
