@@ -24,7 +24,7 @@ import { recommended } from "@r_masseater/y8-rules";
 
 export default defineConfig({
   y8: { extends: [recommended(), mdlct()] },
-  run: { tasks: { y8: y8.task } },
+  run: { tasks: { y8: y8().task } },
 });
 ```
 

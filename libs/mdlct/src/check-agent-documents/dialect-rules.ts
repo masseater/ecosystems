@@ -1,8 +1,8 @@
 import { SKILL_FILE } from "@r_masseater/glossary";
 import { defineRule, directoryOf, skillNameFromPath } from "@r_masseater/y8";
-import type { Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, Struct, pipe } from "effect";
 
+import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { keyOf } from "#/skill/index.ts";
 import type { SkillIndex, SkillReference } from "#/skill/index.ts";
 
@@ -97,7 +97,7 @@ const found = new WeakMap<object, readonly Finding[]>();
 
 const dialectRule = (id: RuleId, description: string): Rule =>
   defineRule({
-    meta: { description },
+    meta: { description, readsOtherFiles: true },
     create: (context) => ({
       document: (): void => {
         const findings = found.getOrInsertComputed(context.root, () => findingsOf(context));

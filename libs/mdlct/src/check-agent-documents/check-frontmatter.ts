@@ -1,7 +1,7 @@
 import { isPublished } from "@r_masseater/y8";
-import type { RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
+import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { DocumentFrontmatterSchema, FRONTMATTER_LINE, FrontmatterSchema } from "#/skill/index.ts";
 
 import type { Finding } from "./finding.ts";

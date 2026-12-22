@@ -1,12 +1,14 @@
 import { runMain, setExitCode } from "@r_masseater/node-repo/node-main";
 import { summaryOf } from "@r_masseater/vpa";
-import type { Finding } from "@r_masseater/vpa";
+import type { mergeOutcomes } from "@r_masseater/vpa";
 import { renderFindings } from "@r_masseater/vpa/run";
 import { Array, Console, Effect, FileSystem, Path, Schema, String, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
 import { measureFlow } from "#/measure-flow/index.ts";
 import { summarize } from "#/web-vitals/index.ts";
+
+type Finding = ReturnType<typeof mergeOutcomes>["findings"][number];
 
 /** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-urls */
 const MINIMUM_URLS = 1;

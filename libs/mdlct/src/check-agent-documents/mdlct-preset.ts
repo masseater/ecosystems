@@ -1,8 +1,8 @@
 import { definePlugin } from "@r_masseater/y8";
-import type { Y8Settings } from "@r_masseater/y8";
 import { agnix, turned } from "@r_masseater/y8-rules";
-import type { RuleSet } from "@r_masseater/y8-rules";
 import { Struct } from "effect";
+
+import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import { agentsMd } from "./agents-md-preset.ts";
 import type { AgentsMdOptions } from "./agents-md-preset.ts";

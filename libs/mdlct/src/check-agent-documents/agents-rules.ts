@@ -1,5 +1,5 @@
 import {
-  TAG,
+  tag,
   afterTitle,
   defineRule,
   descendants,
@@ -16,9 +16,10 @@ import {
   subHeadingsOf,
   titleOf,
 } from "@r_masseater/y8";
-import type { MarkdownNode, Rule, RuleContext, Section } from "@r_masseater/y8";
 import { bannedHeading, titleRule } from "@r_masseater/y8-rules";
 import { Array as Arr, Option, Predicate, pipe } from "effect";
+
+import type { MarkdownNode, Rule, RuleContext, Section } from "#/check-agent-documents/y8-types.ts";
 
 /** @hime5 mdlct.agents-rules.one */
 const ONE = 1;
@@ -53,6 +54,7 @@ const expectedTitle = (context: RuleContext): Option.Option<string> =>
 /** @hime5 mdlct.agents-rules.agents-title */
 export const agentsTitle: Rule = titleRule({
   description: "AGENTS.md opens with the package or repository name as its title",
+  readsOtherFiles: true,
   expected: expectedTitle,
 });
 
@@ -63,7 +65,7 @@ export const agentsOpening: Rule = defineRule({
     document: (): void => {
       const opens = pipe(
         afterTitle(context),
-        Option.exists((node) => node.type === TAG.paragraph),
+        Option.exists((node) => node.type === tag().paragraph),
       );
       if (Option.isSome(titleOf(context)) && !opens) {
         context.report({
@@ -85,7 +87,7 @@ const describeSections = (sections: readonly (readonly string[])[]): string =>
 const sectionHeadings = (context: RuleContext): readonly string[] =>
   pipe(
     subHeadingsOf(context),
-    Arr.filter(({ level }) => level === sectionLevel),
+    Arr.filter(({ level }) => level === sectionLevel()),
     Arr.map(({ text }) => text),
   );
 
@@ -118,7 +120,7 @@ const sectionNamed =
     pipe(
       sectionsOf(context),
       Arr.findFirst(
-        ({ heading }) => heading.level === sectionLevel && matchesAny(names)(heading.text),
+        ({ heading }) => heading.level === sectionLevel() && matchesAny(names)(heading.text),
       ),
     );
 
@@ -126,7 +128,7 @@ const hasCode = (section: Section): boolean =>
   pipe(
     section.blocks,
     Arr.flatMap((block) => [block, ...descendants(block)]),
-    Arr.some((node) => node.type === TAG.codeBlock || node.type === TAG.code),
+    Arr.some((node) => node.type === tag().codeBlock || node.type === tag().code),
   );
 
 /** @hime5 mdlct.agents-rules.agents-commands */
@@ -208,7 +210,7 @@ export const agentsStackSentence: Rule = defineRule({
               Arr.head(blocks),
               Option.exists(
                 (block) =>
-                  block.type !== TAG.paragraph || sentenceCount(plainText(context)(block)) > ONE,
+                  block.type !== tag().paragraph || sentenceCount(plainText(context)(block)) > ONE,
               ),
             ),
         ),

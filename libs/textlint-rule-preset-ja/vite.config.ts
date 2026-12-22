@@ -1,7 +1,7 @@
 import { DEPENDENCY_SECTION } from "@r_masseater/glossary";
 import { library } from "@r_masseater/msch/library";
 import { LOCKED } from "@r_masseater/msch/locked-inputs";
-import { checkPackage, createPackageFromTarballData } from "@r_masseater/vite-plus-adopt/attw";
+import { checkPackage, createPackageFromTarballData } from "@r_masseater/vpa-attw/module";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({

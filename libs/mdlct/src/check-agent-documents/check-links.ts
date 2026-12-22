@@ -1,5 +1,4 @@
-import { TAG, descendants, destinationOf } from "@r_masseater/y8";
-import type { MarkdownNode, RuleContext } from "@r_masseater/y8";
+import { tag, descendants, destinationOf } from "@r_masseater/y8";
 import {
   Array as Arr,
   Boolean as Bool,
@@ -10,6 +9,7 @@ import {
   pipe,
 } from "effect";
 
+import type { MarkdownNode, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import {
   isArchivedUrl,
   isGithubUrl,
@@ -193,6 +193,6 @@ const checkLink =
 export const checkLinks = (context: RuleContext, index: SkillIndex): readonly Finding[] =>
   pipe(
     descendants(context.root),
-    Arr.filter((node) => node.type === TAG.link),
+    Arr.filter((node) => node.type === tag().link),
     Arr.flatMap(checkLink(index)),
   );
