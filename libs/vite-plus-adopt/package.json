@@ -68,6 +68,7 @@
     "effect": "catalog:stack",
     "fast-check": "catalog:",
     "publint": "catalog:",
+    "string-width": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"
   },
@@ -76,6 +77,7 @@
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/vpa": "catalog:",
     "effect": "^4.1.0",
+    "string-width": "^9.0.0",
     "vite": "*",
     "vite-plus": ">=1.10.0"
   },
