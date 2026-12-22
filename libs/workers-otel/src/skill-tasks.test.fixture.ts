@@ -23,7 +23,7 @@ export const worker = new Elysia({ adapter: CloudflareAdapter })
 export const NOTES_SOLUTIONS = {
   start: NOTES_START,
   correct: `import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
-import { Elysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
+import { tracedElysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import { Effect } from "effect";
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 
@@ -32,11 +32,11 @@ const loadNote = (id: string) =>
     Effect.withSpan("notes.load", { attributes: { "note.id": id } }),
   );
 
-export const worker = new Elysia({ adapter: CloudflareAdapter })
+export const worker = tracedElysia({ adapter: CloudflareAdapter })
   .get("/notes/:id", ({ params }) => run(loadNote(params.id)))
   .compile();
 `,
-  runPromise: `import { Elysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
+  runPromise: `import { tracedElysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import { Effect } from "effect";
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 
@@ -45,7 +45,7 @@ const loadNote = (id: string) =>
     Effect.withSpan("notes.load", { attributes: { "note.id": id } }),
   );
 
-export const worker = new Elysia({ adapter: CloudflareAdapter })
+export const worker = tracedElysia({ adapter: CloudflareAdapter })
   .get("/notes/:id", ({ params }) => Effect.runPromise(loadNote(params.id)))
   .compile();
 `,
@@ -164,7 +164,7 @@ ${VIDEO_ROUTES}
 const { handler } = HttpRouter.toWebHandler(routes, { disableLogger: true });
 
 ${VIDEO_HANDLER}`,
-  correct: `import { EMBEDDED_VIDEO_SOURCES } from "@r_masseater/workers-otel/security-headers";
+  correct: `import { embeddedVideoSources } from "@r_masseater/workers-otel/security-headers";
 import { securityHeadersFor } from "@r_masseater/workers-otel/security-headers/http";
 import { Layer } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
@@ -172,7 +172,7 @@ import { HttpRouter, HttpServerResponse } from "effect/http";
 ${VIDEO_ROUTES}
 
 const { handler } = HttpRouter.toWebHandler(
-  Layer.mergeAll(routes, securityHeadersFor(EMBEDDED_VIDEO_SOURCES)),
+  Layer.mergeAll(routes, securityHeadersFor(embeddedVideoSources())),
   { disableLogger: true },
 );
 

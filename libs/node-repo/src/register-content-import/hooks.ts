@@ -19,8 +19,10 @@ import {
   pipe,
 } from "effect";
 
-import type { ContentImport } from "#/import-content/index.ts";
+import type { contentImport } from "#/import-content/index.ts";
 import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
+
+type ContentImport = Parameters<typeof contentImport>[0];
 
 /** @hime5 node-repo.register-content-import.hooks.waiting */
 const WAITING = 0;

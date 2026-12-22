@@ -17,3 +17,5 @@ export const asksTogether = (model: string): boolean =>
     SEPARATING_PROVIDERS,
     Arr.some((provider) => Str.startsWith(provider)(model)),
   );
+
+export const defaultModel = (): string => DEFAULT_MODEL;

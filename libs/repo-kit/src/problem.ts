@@ -1,12 +1,12 @@
 import { Array as Arr, Order, Schema, pipe } from "effect";
+import type { Node } from "tsrs/ast";
 
-import type { Node } from "./compiler.ts";
 import { columnOf, lineOf } from "./syntax.ts";
 
 /** @hime5 repo-kit.problem.rule-name-schema */
 const RuleNameSchema = Schema.String.check(Schema.isPattern(/^[a-z]+(?:-[a-z]+)*$/u));
 
-export type RuleName = typeof RuleNameSchema.Type;
+type RuleName = typeof RuleNameSchema.Type;
 
 /** @hime5 repo-kit.problem.problem-schema */
 const ProblemSchema = Schema.Struct({
@@ -17,19 +17,21 @@ const ProblemSchema = Schema.Struct({
   message: Schema.String,
 });
 
-export type Problem = typeof ProblemSchema.Type;
+type Problem = typeof ProblemSchema.Type;
 
 /** @hime5 repo-kit.problem.problem-list */
-export const ProblemList = Schema.Array(ProblemSchema);
+const ProblemList = Schema.Array(ProblemSchema);
 
-/** @hime5 repo-kit.problem.candidate-limit */
-export const CANDIDATE_LIMIT = 3;
+/** @hime5 repo-kit.problem.problems-json */
+const ProblemsJson = Schema.fromJsonString(ProblemList);
+
+export const problemsCodec = (): typeof ProblemsJson => ProblemsJson;
 
 /** @hime5 repo-kit.problem.first-position */
 const FIRST = 1;
 
 /** @hime5 repo-kit.problem.position */
-export interface Position {
+interface Position {
   readonly line: number;
   readonly column: number;
 }
@@ -50,7 +52,7 @@ export const problemInFile =
     problemAtPosition(rule)(file, { line: FIRST, column: FIRST }, message);
 
 /** @hime5 repo-kit.problem.finding */
-export interface Finding {
+interface Finding {
   readonly rule: RuleName;
   readonly message: string;
 }

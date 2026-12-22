@@ -9,7 +9,7 @@ Cloudflare already records a span for each request and each binding call (KV, D1
 
 1. The Alchemy stack turns traces and logs on for every Worker.
 2. An Effect Worker of Alchemy provides `Cloudflare.Telemetry()`, and every Effect program that a framework or a plain `fetch` handler runs goes through `run` (or a runner) from `@r_masseater/workers-otel/workers-tracing/effect`.
-3. Elysia comes from `@r_masseater/workers-otel/workers-tracing/elysia`, and a TanStack Start app registers `requestSpan` and `serverFnSpan`.
+3. Elysia apps are created with `tracedElysia` from `@r_masseater/workers-otel/workers-tracing/elysia`, and a TanStack Start app registers `requestSpan` and `serverFnSpan`.
 
 Install the package with `effect`, plus the optional peers of the parts you use (`alchemy` and `@alchemy.run/cloudflare`, `elysia`, `@tanstack/react-start`).
 
@@ -128,18 +128,18 @@ export default {
 
 ### Name Elysia requests after their route
 
-Import `Elysia` from the package instead of `elysia`. The class is the same, so the app code does not change:
+Create the app with `tracedElysia` instead of `new Elysia`. It takes the same options and returns an Elysia app, so the rest of the code does not change:
 
 ```ts
 import { run } from "@r_masseater/workers-otel/workers-tracing/effect";
-import { Elysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
+import { tracedElysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import { Effect } from "effect";
 import { CloudflareAdapter } from "elysia/adapter/cloudflare-worker";
 
 const loadNote = (id: string) =>
   Effect.succeed({ id }).pipe(Effect.withSpan("notes.load", { attributes: { "note.id": id } }));
 
-export default new Elysia({ adapter: CloudflareAdapter })
+export default tracedElysia({ adapter: CloudflareAdapter })
   .get("/notes/:id", ({ params }) => run(loadNote(params.id)))
   .compile();
 ```
@@ -158,8 +158,8 @@ import {
 import { createStart } from "@tanstack/react-start";
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [requestSpan],
-  functionMiddleware: [serverFnSpan],
+  requestMiddleware: [requestSpan()],
+  functionMiddleware: [serverFnSpan()],
 }));
 ```
 
@@ -168,10 +168,10 @@ A request becomes `GET /path` with `tanstack_start.handler`, and a server functi
 To serve an Elysia app from a TanStack Start server route, pass its `handle` to `routeHandlers` from the Elysia entry, which answers `GET`, `POST`, `PUT`, `PATCH` and `DELETE`. The Elysia app then renames the Start request span after its own route instead of opening a second one:
 
 ```ts
-import { Elysia, routeHandlers } from "@r_masseater/workers-otel/workers-tracing/elysia";
+import { routeHandlers, tracedElysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import { createFileRoute } from "@tanstack/react-router";
 
-const api = new Elysia({ prefix: "/api" }).get("/notes/:id", ({ params }) => ({ id: params.id }));
+const api = tracedElysia({ prefix: "/api" }).get("/notes/:id", ({ params }) => ({ id: params.id }));
 
 export const Route = createFileRoute("/api/$")({
   server: { handlers: routeHandlers(api.handle) },
@@ -196,9 +196,9 @@ Alchemy runs the handlers with Effect's default tracer, so the Worker records on
 
 Source: `Telemetry` in `@alchemy.run/cloudflare`.
 
-### HIGH: importing `Elysia` from `elysia`
+### HIGH: creating the app with `new Elysia`
 
-The app works, but no span is named after the route: the Effect spans hang directly under the platform's `fetch` span, and a thrown error does not mark any request span. Import `Elysia` from `@r_masseater/workers-otel/workers-tracing/elysia` in every file that constructs an app.
+The app works, but no span is named after the route: the Effect spans hang directly under the platform's `fetch` span, and a thrown error does not mark any request span. Use `tracedElysia` from `@r_masseater/workers-otel/workers-tracing/elysia` in every file that constructs an app.
 
 Source: [src/workers-tracing-elysia.ts](../../src/workers-tracing-elysia.ts).
 

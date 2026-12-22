@@ -17,15 +17,15 @@ import { currentReceiver } from "./vitest-otlp-current-receiver.ts";
 
 const taggedError = Schema.TaggedError;
 
-export class TelemetryNotReceived extends taggedError<
+class TelemetryNotReceived extends taggedError<
   TelemetryNotReceived,
   { readonly brand: unique symbol }
 >()("TelemetryNotReceived", { message: Schema.String }) {}
 
 /** @hime5 workers-otel.vitest-otlp.read-error */
-export type ReadError = ReceiverNotRunning | Schema.SchemaError;
+type ReadError = ReceiverNotRunning | Schema.SchemaError;
 
-export interface WaitOptions<Item> {
+interface WaitOptions<Item> {
   readonly where?: (item: Item) => boolean;
   readonly count?: number;
   readonly timeout?: Duration.Duration;
@@ -60,7 +60,7 @@ const DEFAULT_SEMCONV: ResolvedSemconv = {
 };
 
 /** @hime5 workers-otel.vitest-otlp.otlp-options */
-export interface OtlpOptions {
+interface OtlpOptions {
   readonly semconv?: SemconvOptions | true;
 }
 
@@ -165,14 +165,3 @@ export const waitForMetrics = waitFor(metrics);
 export const clearTelemetry: Effect.Effect<void, ReceiverNotRunning> = currentReceiver.pipe(
   Effect.flatMap((receiver) => receiver.clear),
 );
-
-export { ReceiverNotRunning } from "./vitest-otlp-current-receiver.ts";
-export type {
-  Attributes,
-  InstrumentationScope,
-  ReceivedLogRecord,
-  ReceivedMetric,
-  ReceivedSpan,
-  ReceiverAddress,
-} from "#/telemetry/index.ts";
-export type { SemconvLevel, SemconvOptions } from "#/semconv/index.ts";

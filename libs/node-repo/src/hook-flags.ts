@@ -1,10 +1,7 @@
 import { Flag } from "effect/cli";
 
-/**
- * @hime5 node-repo.hook-flags.hook-flags
- * @internal
- */
-export const hookFlags = {
+/** @hime5 node-repo.hook-flags.hook-flags */
+const HOOK_FLAGS = {
   prepare: Flag.Boolean("prepare").pipe(
     Flag.withDescription("Installs the skills and tools in vite.config.ts (prepare)"),
     Flag.withDefault(false),
@@ -23,3 +20,8 @@ export const hookFlags = {
   ),
   message: Flag.String("message").pipe(Flag.withDescription("Lints this message"), Flag.optional),
 };
+
+/** @internal */
+export const withHookFlags = <Flags extends Readonly<Record<string, Flag.Flag<unknown>>>>(
+  flags: Flags,
+): Flags & typeof HOOK_FLAGS => ({ ...flags, ...HOOK_FLAGS });

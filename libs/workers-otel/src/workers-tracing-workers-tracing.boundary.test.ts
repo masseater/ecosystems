@@ -1,5 +1,4 @@
 import { receivedLogs, waitForLogs, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
-import type { ReceivedLogRecord, ReceivedSpan } from "@r_masseater/workers-otel/vitest-otlp";
 import { tailRuntimeEnv, tailWorker } from "@r_masseater/workers-otel/vitest-otlp/workers";
 import { Array, Effect, Option, Predicate, String, pipe } from "effect";
 import type { Cause } from "effect";
@@ -9,13 +8,16 @@ import { expect, test } from "vite-plus/test";
 
 import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
+type ReceivedLogRecord = Effect.Success<ReturnType<typeof waitForLogs>>[number];
+type ReceivedSpan = Effect.Success<ReturnType<typeof waitForSpans>>[number];
+
 /** @hime5 workers-otel.test.workers-tracing.worker-entry */
 const WORKER_ENTRY = `${import.meta.dirname}/workers-tracing-worker-entry.ts`;
 
 /** @hime5 workers-otel.test.workers-tracing.worker-source */
 const WORKER_SOURCE = `import type { KVNamespace } from "@cloudflare/workers-types/index.ts";
 import { run, withTailSampling } from "@r_masseater/workers-otel/workers-tracing/effect";
-import { Elysia, routeHandlers } from "@r_masseater/workers-otel/workers-tracing/elysia";
+import { tracedElysia, routeHandlers } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import type { Handle, RouteHandler } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import {
   traceRequest,
@@ -57,13 +59,13 @@ const failGreeting = (): Effect.Effect<Response> =>
   );
 
 const app = (env: Env): { readonly handle: Handle } =>
-  new Elysia({ adapter: CloudflareAdapter, aot: false })
+  tracedElysia({ adapter: CloudflareAdapter, aot: false })
     .get("/items/:id", ({ params }) => run(saveGreeting(env, \`item-\${params.id}\`)))
     .get("/api/items/:id", ({ params }) => run(saveGreeting(env, \`api-\${params.id}\`)));
 
 const items = (env: Env, request: Request): Promise<Response> => app(env).handle(request);
 
-const compiled = new Elysia({ adapter: CloudflareAdapter })
+const compiled = tracedElysia({ adapter: CloudflareAdapter })
   .get("/compiled/:id", ({ params }) =>
     run(Effect.succeed(params.id).pipe(Effect.withSpan("compiled.load"))),
   )
@@ -266,7 +268,7 @@ const withMiniflare = Effect.acquireRelease(
     Effect.map(
       ([script, tail]) =>
         new Miniflare({
-          unsafeRuntimeEnv: tailRuntimeEnv,
+          unsafeRuntimeEnv: tailRuntimeEnv(),
           workers: [
             {
               config: {

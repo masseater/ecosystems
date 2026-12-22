@@ -1,5 +1,4 @@
 import { clearTelemetry, waitForLogs, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
-import type { ReceivedSpan } from "@r_masseater/workers-otel/vitest-otlp";
 import { tailRuntimeEnv, tailWorker } from "@r_masseater/workers-otel/vitest-otlp/workers";
 import {
   Array as Arr,
@@ -29,6 +28,8 @@ import {
   SUMMARY_SOLUTIONS,
   VIDEO_SOLUTIONS,
 } from "./skill-tasks.test.fixture.ts";
+
+type ReceivedSpan = Effect.Success<ReturnType<typeof waitForSpans>>[number];
 
 /** @hime5 workers-otel.test.skill-tasks-workers.entry */
 const ENTRY = `${import.meta.dirname}/skill-task-worker.ts`;
@@ -111,7 +112,7 @@ const workerOf = (source: string): Effect.Effect<Miniflare, GradeError, Scope.Sc
       Effect.map(
         ([script, tail]) =>
           new Miniflare({
-            unsafeRuntimeEnv: tailRuntimeEnv,
+            unsafeRuntimeEnv: tailRuntimeEnv(),
             workers: [
               {
                 config: {

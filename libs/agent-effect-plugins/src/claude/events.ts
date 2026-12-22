@@ -61,8 +61,6 @@ import {
   PermissionUpdate,
 } from "./shared.ts";
 
-export type { EventFields } from "./event-parts.ts";
-
 /** @hime5 agent-effect-plugins.events.hook-inputs */
 export const HookInputs = {
   PreToolUse: event("PreToolUse", toolCall) satisfies Decodes<PreToolUseHookInput>,

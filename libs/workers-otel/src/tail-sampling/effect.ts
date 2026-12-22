@@ -24,7 +24,6 @@ import { createOutcomeTracker } from "./outcome.ts";
 import type { OutcomeSnapshot } from "./outcome.ts";
 import { initialTraceIdOf, tailSamplingTracer } from "./tracer.ts";
 
-export type { TailSampleBuffer } from "./decision.ts";
 export { createTailSampleBuffer } from "./buffer.ts";
 
 /** @hime5 workers-otel.tail-sampling.effect-zero */

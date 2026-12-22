@@ -1,9 +1,10 @@
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { installedPackageJson } from "@r_masseater/node-repo/kestrion/node";
 import { Array as Arr, Effect, Option, Record as Rec, Schema, String as Str, pipe } from "effect";
 
-import type { DependencyEntry } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/dependency-entry.ts";
 import { readManifest } from "#/package-dependencies.ts";
-import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
 import { uniqueByReference } from "#/syntax.ts";
 
 import { fingerprintOf, isInstalledPath, readStoredAs, writeStoredAs } from "./library-cache.ts";
@@ -38,7 +39,7 @@ export interface MarkScope extends StoreScope {
 }
 
 const isDeclarationFile = (file: string): boolean =>
-  !pipe(Str.split(file, PATH_SEPARATOR), Arr.contains(NODE_MODULES)) &&
+  !pipe(Str.split(file, PATH_SEPARATOR), Arr.contains(NODE_MODULES_DIRECTORY)) &&
   pipe(
     DECLARATION_SUFFIXES,
     Arr.some((suffix) => Str.endsWith(suffix)(file)),

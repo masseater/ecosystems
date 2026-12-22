@@ -15,7 +15,7 @@ const withWorker = (script: string) =>
       Effect.map(
         (tail) =>
           new Miniflare({
-            unsafeRuntimeEnv: tailRuntimeEnv,
+            unsafeRuntimeEnv: tailRuntimeEnv(),
             workers: [
               {
                 config: {
@@ -47,7 +47,7 @@ test("a note request is a route span", () =>
 ```
 
 - `BUNDLED_WORKER` is the Worker as one ES module. Bundle it with `workerd` first in the export conditions (for example `build` of `vite-plus` with `resolve.conditions: ["workerd", "worker", "browser", "import", "default"]` and `cloudflare:` and `node:` imports external), or the tracing entries of this package resolve to their plain Node versions and the Worker records no app spans.
-- `unsafeRuntimeEnv: tailRuntimeEnv` empties `OTEL_EXPORTER_OTLP_ENDPOINT` for workerd itself; leave it in.
+- `unsafeRuntimeEnv: tailRuntimeEnv()` empties `OTEL_EXPORTER_OTLP_ENDPOINT` for workerd itself; leave it in.
 - `tailWorker` needs the receiver, so it fails with `ReceiverNotRunning` outside a test file of a project with `otlp()`, and with `TailWorkerBuildFailed` when the tail Worker cannot be bundled. Its options are `name` (default `vitest-otlp-tail`), `compatibilityDate` and `serviceName`, the `service.name` of everything it forwards (default `worker`).
 - The tail Worker exports an invocation when its outcome event arrives, so wait for spans and logs instead of reading them right after `dispatchFetch`.
 - `console.log` lines arrive as log records whose `body` is the message; lines written with `Effect.log*` under `run` arrive as structured text that contains the message, so match them with `includes`. Their `spanId` is the span that wrote them.

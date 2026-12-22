@@ -4,14 +4,14 @@ import { Function } from "effect";
 
 import { recordStatus, requestSpans, traced } from "#/span/index.ts";
 
-export interface StartRequest<Result> {
+interface StartRequest<Result> {
   readonly request: Request;
   readonly pathname: string;
   readonly handlerType: string;
   readonly next: () => PromiseLike<Result> | Result;
 }
 
-export interface ServerFnCall<Result> {
+interface ServerFnCall<Result> {
   readonly method: string;
   readonly serverFnMeta: { readonly id: string; readonly name: string; readonly filename: string };
   readonly next: () => PromiseLike<Result> | Result;
@@ -49,7 +49,11 @@ export const traceServerFn = <Result>({
   });
 
 /** @hime5 workers-otel.workers-tracing-tanstack-start.request-span */
-export const requestSpan = createMiddleware().server(traceRequest);
+const REQUEST_SPAN = createMiddleware().server(traceRequest);
 
 /** @hime5 workers-otel.workers-tracing-tanstack-start.server-fn-span */
-export const serverFnSpan = createMiddleware({ type: "function" }).server(traceServerFn);
+const SERVER_FN_SPAN = createMiddleware({ type: "function" }).server(traceServerFn);
+
+export const requestSpan = (): typeof REQUEST_SPAN => REQUEST_SPAN;
+
+export const serverFnSpan = (): typeof SERVER_FN_SPAN => SERVER_FN_SPAN;

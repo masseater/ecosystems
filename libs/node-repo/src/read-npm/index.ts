@@ -1,5 +1,3 @@
-export { PackageJsonUnreadable } from "./unreadable.ts";
-export type { PackageJsonFields } from "./package-json.ts";
 export {
   decodePackageJson,
   decodeVersionedPackageJson,

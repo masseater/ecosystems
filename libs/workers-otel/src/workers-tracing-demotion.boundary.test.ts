@@ -5,7 +5,8 @@ import { Effect, MutableRef, Option, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
 import { tuneService } from "./workers-tracing-alchemy.ts";
-import type { TracingOptions } from "./workers-tracing-alchemy.ts";
+
+type TracingOptions = NonNullable<Parameters<typeof tuneService>[0]>;
 
 /** @hime5 workers-otel.test.workers-tracing-demotion.worker-name */
 const WORKER_NAME = "app-website";

@@ -25,6 +25,17 @@ export const SECURITY_HEADERS_CREDENTIALLESS = {
   "Cross-Origin-Embedder-Policy": "credentialless",
 } as const;
 
+export const securityHeaders = ({
+  credentialless = false,
+}: Readonly<{ credentialless?: boolean }> = {}): Readonly<Record<string, string>> =>
+  Option.match(
+    Option.liftPredicate(SECURITY_HEADERS_CREDENTIALLESS, () => credentialless),
+    {
+      onNone: () => SECURITY_HEADERS,
+      onSome: (headers) => headers,
+    },
+  );
+
 /** @hime5 workers-otel.headers.security-embedding */
 const SECURITY_HEADERS_EMBEDDING = {
   ...SECURITY_HEADERS_BASE,
@@ -127,16 +138,6 @@ export const contentSecurityPolicy = ({
     Arr.join("; "),
   );
 
-/** @hime5 workers-otel.headers.static-page */
-export const STATIC_PAGE_HEADERS = {
-  ...SECURITY_HEADERS,
-  "Content-Security-Policy": contentSecurityPolicy({
-    script: ["'wasm-unsafe-eval'"],
-    style: [],
-    worker: ["blob:"],
-  }),
-} as const;
-
 /** @hime5 workers-otel.headers.page-sources */
 export interface PageSources {
   readonly image?: readonly string[];
@@ -202,14 +203,20 @@ export const serverPageHeaders = ({
 });
 
 /** @hime5 workers-otel.headers.embedded-video-sources */
-export const EMBEDDED_VIDEO_SOURCES = {
+const EMBEDDED_VIDEO_SOURCES = {
   image: ["https://i.ytimg.com", "https://nicovideo.cdn.nimg.jp"],
   frame: ["https://embed.nicovideo.jp", "https://www.youtube-nocookie.com"],
   font: ["data:"],
 } as const satisfies PageSources;
 
+export const embeddedVideoSources = (): typeof EMBEDDED_VIDEO_SOURCES => EMBEDDED_VIDEO_SOURCES;
+
 /** @hime5 workers-otel.headers.speculation-rules-file */
-export const SPECULATION_RULES_FILE = "_speculation-rules";
+const SPECULATION_RULES_FILE = "_speculation-rules";
+
+export const speculationRulesPath = <const Base extends string>(
+  base: Base,
+): `${Base}${typeof SPECULATION_RULES_FILE}` => `${base}${SPECULATION_RULES_FILE}`;
 
 export const assetHeaders = ({
   page,

@@ -1,11 +1,6 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import {
-  ROOT_SUBPATH,
-  SUBPATH_PREFIX,
-  exportEntriesOf,
-  importSpecifierOf,
-} from "@r_masseater/node-repo/kestrion";
-import type { PackageJson } from "@r_masseater/node-repo/kestrion";
+import { NODE_MODULES_DIRECTORY, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
+import { exportEntriesOf, importSpecifierOf, isSubpath } from "@r_masseater/node-repo/kestrion";
+import type { optionalPeerNames } from "@r_masseater/node-repo/kestrion";
 import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
 import { decodePackageJson } from "@r_masseater/node-repo/kestrion/npm";
 import {
@@ -19,15 +14,12 @@ import {
   pipe,
 } from "effect";
 
-import { RepositoryFiles, NODE_MODULES } from "#/repository-files.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
 
-/** @hime5 repo-kit.package-dependencies.dependency-entry */
-export interface DependencyEntry {
-  readonly packageName: string;
-  readonly specifier: string;
-  readonly declarationsPath: string;
-  readonly installedDirectory: string;
-}
+import type { DependencyEntry } from "./dependency-entry.ts";
+import { DECLARATIONS_SUFFIXES, SCRIPT_SUFFIXES } from "./script-suffixes.ts";
+
+type PackageJson = Parameters<typeof optionalPeerNames>[0];
 
 /** @hime5 repo-kit.package-dependencies.workspace-protocol */
 const WORKSPACE_PROTOCOL = "workspace:";
@@ -44,6 +36,9 @@ const TYPES_SCOPE = "@types/";
 /** @hime5 repo-kit.package-dependencies.types-scope-separator */
 const TYPES_SCOPE_SEPARATOR = "__";
 
+/** @hime5 repo-kit.package-dependencies.root-subpath */
+const ROOT_SUBPATH = ".";
+
 /** @hime5 repo-kit.package-dependencies.condition-depth-limit */
 const CONDITION_DEPTH_LIMIT = 8;
 
@@ -52,26 +47,6 @@ const ROOT_DEPTH = 0;
 
 /** @hime5 repo-kit.package-dependencies.depth-step */
 const DEPTH_STEP = 1;
-
-/** @hime5 repo-kit.package-dependencies.declarations-suffixes */
-export const DECLARATIONS_SUFFIXES: readonly string[] = [
-  ".d.ts",
-  ".d.mts",
-  ".d.cts",
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".mtsx",
-  ".cts",
-  ".ctsx",
-];
-
-/** @hime5 repo-kit.package-dependencies.script-suffixes */
-export const SCRIPT_SUFFIXES: readonly (readonly [string, string])[] = [
-  [".js", ".d.ts"],
-  [".mjs", ".d.mts"],
-  [".cjs", ".d.cts"],
-];
 
 /** @hime5 repo-kit.package-dependencies.start */
 const START = 0;
@@ -132,8 +107,7 @@ const targetPathsOf = (target: unknown): readonly string[] =>
   Arr.getSomes([typesConditionIn(target, ROOT_DEPTH), anyConditionIn(target, ROOT_DEPTH)]);
 
 const isDeclaredSubpath = ([subpath]: readonly [string, unknown]): boolean =>
-  (subpath === ROOT_SUBPATH || Str.startsWith(SUBPATH_PREFIX)(subpath)) &&
-  !Str.includes(WILDCARD)(subpath);
+  isSubpath(subpath) && !Str.includes(WILDCARD)(subpath);
 
 const declarationsCandidateFor = (entryPath: string): Option.Option<string> => {
   if (
@@ -302,16 +276,21 @@ export const dependencyEntries = Effect.fn(function* dependencyEntries(packageDi
   const files = yield* RepositoryFiles;
   const manifest = yield* readManifest(packageDirectory);
   if (Option.isNone(manifest)) {
-    return [];
+    const none: readonly DependencyEntry[] = [];
+    return none;
   }
   const entries = yield* Effect.forEach(
     declaredDependencies(manifest.value),
     (packageName) =>
-      entriesOfDependency(packageName, files.join(packageDirectory, NODE_MODULES, packageName)),
+      entriesOfDependency(
+        packageName,
+        files.join(packageDirectory, NODE_MODULES_DIRECTORY, packageName),
+      ),
     { concurrency: 1 },
   );
-  return Arr.sort(
+  const sorted: readonly DependencyEntry[] = Arr.sort(
     Arr.dedupeWith(entries.flat(), (left, right) => left.specifier === right.specifier),
     entryOrder,
   );
+  return sorted;
 });

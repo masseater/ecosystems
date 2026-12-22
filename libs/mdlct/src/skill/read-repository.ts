@@ -1,8 +1,6 @@
 import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { outputOf } from "@r_masseater/node-repo/process";
-import type { CommandFailed } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
-import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
 /** @hime5 mdlct.read-repository.separator */
@@ -30,7 +28,7 @@ const listFiles = (
   root: string,
 ): Effect.Effect<
   readonly string[],
-  CommandFailed | PlatformError.PlatformError,
+  Effect.Error<ReturnType<typeof outputOf>>,
   ChildProcessSpawner.ChildProcessSpawner
 > =>
   outputOf({

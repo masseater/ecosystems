@@ -135,7 +135,7 @@ Leave `model` unset unless you have a reason. Each model gets the cutoff that `c
 
 | `model`                                                           | How it is asked                                                                                   | `cutoffFor` |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- |
-| `respan/span-01-lite` (default, `DEFAULT_MODEL`)                  | One question per request; an injected input is split into about √(sentences) parts at each level. | 0.8         |
+| `respan/span-01-lite` (default, `defaultModel()`)                 | One question per request; an injected input is split into about √(sentences) parts at each level. | 0.8         |
 | names starting with `typesafe/`, e.g. `typesafe/jev-1.13`         | After the first request, one more request asks about every sentence at once.                      | 0.8         |
 | names starting with `inception/`, e.g. `inception/mercury-decide` | Every sentence at once, like `typesafe/`.                                                         | 0.9         |
 | any other OpenRouter decision model                               | One question per request, like the default.                                                       | 0.8         |

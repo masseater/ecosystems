@@ -8,13 +8,13 @@ import { currentReceiver } from "./vitest-otlp-current-receiver.ts";
 
 const taggedError = Schema.TaggedError;
 
-export class TailWorkerBuildFailed extends taggedError<
+class TailWorkerBuildFailed extends taggedError<
   TailWorkerBuildFailed,
   { readonly brand: unique symbol }
 >()("TailWorkerBuildFailed", { message: Schema.String }) {}
 
 /** @hime5 workers-otel.vitest-otlp-workers.tail-worker */
-export interface TailWorker {
+interface TailWorker {
   config: {
     name: string;
     compatibilityDate: string;
@@ -27,14 +27,13 @@ export interface TailWorker {
 }
 
 /** @hime5 workers-otel.vitest-otlp-workers.tail-worker-options */
-export interface TailWorkerOptions {
+interface TailWorkerOptions {
   readonly name?: string;
   readonly compatibilityDate?: string;
   readonly serviceName?: string;
 }
 
-/** @hime5 workers-otel.vitest-otlp-workers.tail-runtime-env */
-export const tailRuntimeEnv: Record<string, string> = { OTEL_EXPORTER_OTLP_ENDPOINT: "" };
+export const tailRuntimeEnv = (): Record<string, string> => ({ OTEL_EXPORTER_OTLP_ENDPOINT: "" });
 
 /** @hime5 workers-otel.vitest-otlp-workers.default-name */
 const DEFAULT_NAME = "vitest-otlp-tail";

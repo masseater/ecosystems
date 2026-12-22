@@ -1,9 +1,9 @@
 import { Array as Arr, Effect, pipe } from "effect";
 import type { Scope } from "effect";
+import { API } from "tsrs/sync";
+import type { Checker, ParsedCommandLine, Program } from "tsrs/sync";
 
-import { API } from "#/compiler.ts";
-import type { Checker, ParsedCommandLine, Program } from "#/compiler.ts";
-import type { DependencyEntry } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/dependency-entry.ts";
 import type { RepositoryFiles } from "#/repository-files.ts";
 
 import { libraryCache } from "./library-cache.ts";

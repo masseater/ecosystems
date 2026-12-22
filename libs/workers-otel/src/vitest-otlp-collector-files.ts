@@ -9,14 +9,6 @@ import type {
   ReceivedSpan,
 } from "#/telemetry/index.ts";
 
-export type {
-  ProfileFrame,
-  ReceivedLogRecord,
-  ReceivedMetric,
-  ReceivedProfileSample,
-  ReceivedSpan,
-} from "#/telemetry/index.ts";
-
 const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.MutableJson));
 
 const linesOf = (text: string): readonly string[] =>

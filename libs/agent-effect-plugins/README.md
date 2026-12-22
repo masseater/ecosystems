@@ -30,7 +30,7 @@ if (import.meta.main) runHook(guard, "my-plugin");
 
 `on` takes any of the hook events. For the tool events (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`), `tools` lists the tools and types `tool_input`; `matcher` takes a raw matcher instead. Leave `timeout` out so the agent's default applies; set it, on the hook or on one event, only for a hook that needs longer. `node` passes options to node, such as `--use-env-proxy`. `async: true` lets Claude Code run the hook in the background.
 
-`run` returns an Effect of the answer: `{}` to say nothing, `deny`, `allow` or `addContext`, or any answer the event accepts. Fail with `blockHook(reason)` to block with exit code 2. `runHook` provides the Node.js platform and OTLP tracing; use `runHookWithServices` to add services, or run `handleHook(hook)` in your own program.
+`run` returns an Effect of the answer: `{}` to say nothing, `deny`, `allow` or `addContext`, or any answer the event accepts. Fail with `blockHook(reason)` from `@r_masseater/node-repo/plugin-kit` to block with exit code 2. `runHook` provides the Node.js platform and OTLP tracing; use `runHookWithServices` to add services, or run `handleHook(hook)` in your own program.
 
 The same hook runs in Antigravity. `runHook` tells the agents apart by their input, gives the hook the Claude Code input it stands for, and turns the answer into Antigravity's:
 

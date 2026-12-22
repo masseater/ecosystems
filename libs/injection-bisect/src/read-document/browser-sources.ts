@@ -4,7 +4,7 @@ import tesseract from "tesseract.js/package.json" with { type: "json" };
 const NPM_CDN = "https://cdn.jsdelivr.net/npm/";
 
 /** @hime5 injection-bisect.browser-sources.browser-sources */
-export const BROWSER_SOURCES = {
+const BROWSER_SOURCES = {
   script: [
     "'wasm-unsafe-eval'",
     `${NPM_CDN}tesseract.js@v${tesseract.version}/dist/`,
@@ -13,3 +13,5 @@ export const BROWSER_SOURCES = {
   worker: ["blob:"],
   connect: ["https://openrouter.ai", `${NPM_CDN}@tesseract.js-data/`],
 } as const;
+
+export const browserSources = (): typeof BROWSER_SOURCES => BROWSER_SOURCES;

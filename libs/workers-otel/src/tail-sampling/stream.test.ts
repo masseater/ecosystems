@@ -13,8 +13,8 @@ import {
 } from "effect";
 import { HttpBody, HttpServerResponse } from "effect/http";
 
+import type { WideEvent } from "./decision.ts";
 import { withTailSampling } from "./index.ts";
-import type { WideEvent } from "./index.ts";
 
 /** @hime5 workers-otel.test.stream.one */
 const ONE = 1;

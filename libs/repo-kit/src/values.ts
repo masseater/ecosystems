@@ -1,19 +1,9 @@
 import { Array as Arr, Function as Fn, Option, pipe } from "effect";
+import { IndexKind } from "tsrs/sync";
+import type { Checker, Type } from "tsrs/sync";
 
-import { IndexKind } from "./compiler.ts";
-import type { Checker, Type } from "./compiler.ts";
-
-/** @hime5 repo-kit.values.value */
-export type Value = string | number;
-
-/** @hime5 repo-kit.values.vocabulary */
-export interface Vocabulary {
-  readonly values: readonly Value[];
-  readonly admitsUnnamedValues: boolean;
-}
-
-/** @hime5 repo-kit.values.schema-type-properties */
-export const SCHEMA_TYPE_PROPERTIES = ["Type", "_output"] as const;
+import { SCHEMA_TYPE_PROPERTIES } from "./schema-type-properties.ts";
+import type { Value, Vocabulary } from "./vocabulary.ts";
 
 /** @hime5 repo-kit.values.minimum-set-size */
 const MINIMUM_SET_SIZE = 2;

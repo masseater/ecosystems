@@ -1,14 +1,10 @@
 import { expect, it } from "@effect/vitest";
 import { Effect, Exit, Option, Schema } from "effect";
 
-import type {
-  HandWrittenCopies,
-  RustFile,
-  RustFileFailed,
-  StaleRust,
-  UnsupportedSchema,
-} from "./effect2rs.ts";
 import { checkRust, effect2rs } from "./effect2rs.ts";
+
+type Checked = Effect.Effect<void, Effect.Error<ReturnType<typeof checkRust>>>;
+type RustFile = Parameters<typeof checkRust>[0]["siblings"][number];
 
 /** @hime5 node-repo.test.effect2rs-check-rust.header */
 const HEADER = "// @generated";
@@ -31,10 +27,7 @@ const Note = Schema.Struct({ text: Schema.String }).annotate({ identifier: "Note
 /** @hime5 node-repo.test.effect2rs-check-rust.input */
 const input = { header: HEADER, definitions: { NOTE_ORIGIN: "https://example.test", Note } };
 
-const check = (
-  current: Option.Option<string>,
-  siblings: readonly RustFile[],
-): Effect.Effect<void, StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed> =>
+const check = (current: Option.Option<string>, siblings: readonly RustFile[]): Checked =>
   checkRust({ ...input, path: PATH, current, siblings });
 
 it.effect("a fresh output with unrelated Rust beside it passes", () =>

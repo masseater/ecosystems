@@ -19,7 +19,7 @@ import { COMPATIBILITY_DATE } from "#/config/index.ts";
 
 const laterDate = Order.max(Order.String);
 
-export interface TracingOptions<Requirements = never> {
+interface TracingOptions<Requirements = never> {
   readonly destinations?: readonly string[];
   readonly traceSampleRate?: number;
   readonly logSampleRate?: number;
@@ -125,7 +125,7 @@ export const traced =
   };
 
 /** @hime5 workers-otel.workers-tracing-alchemy.worker-service */
-export type WorkerService = ProviderService<Worker>;
+type WorkerService = ProviderService<Worker>;
 
 /** @hime5 workers-otel.workers-tracing-alchemy.tunable */
 type Tunable = Readonly<{ news: WorkerProps; olds?: WorkerProps | undefined }>;
@@ -289,5 +289,3 @@ export const withWorkersTracing =
     providers: Layer.Layer<Out, Error, In>,
   ): Layer.Layer<Out, Error, In | Exclude<Requirements, Out>> =>
     Layer.provideMerge(tracingProvider(options), providers);
-
-export { COMPATIBILITY_DATE } from "#/config/index.ts";

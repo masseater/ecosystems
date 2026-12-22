@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Number as Num, Option, String as Str, pipe } from "effect";
+import type { API } from "tsrs/sync";
 
-import type { API } from "#/compiler.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 /** @hime5 repo-kit.telemetry.rss-prefix */

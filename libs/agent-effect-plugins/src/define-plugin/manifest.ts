@@ -31,8 +31,6 @@ export const UserConfigOptionSchema = Schema.Struct({
   max: OptionalFinite,
 });
 
-export type UserConfigOption = typeof UserConfigOptionSchema.Type;
-
 /** @hime5 agent-effect-plugins.manifest.author */
 const Author = Schema.Struct({ name: Schema.String, email: OptionalString, url: OptionalString });
 

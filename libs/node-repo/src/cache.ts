@@ -1,17 +1,9 @@
-import { Array as Arr, Config, Effect, Option, Schema, pipe } from "effect";
+import { Array as Arr, Config, Effect, Option, pipe } from "effect";
 
-const taggedError = Schema.TaggedError;
-
-export class CacheRootError extends taggedError<
-  CacheRootError,
-  { readonly brand: unique symbol }
->()("CacheRootError", { message: Schema.String }) {}
+import { CACHE_DIRECTORY_NAME, CacheRootError } from "#/cache-root.ts";
 
 /** @hime5 node-repo.cache.separator */
 const SEPARATOR = "/";
-
-/** @hime5 node-repo.cache.directory-name */
-export const CACHE_DIRECTORY_NAME = ".cache";
 
 const variable = (name: string): Effect.Effect<Option.Option<string>> =>
   Config.option(Config.NonEmptyString(name)).pipe(Effect.orElseSucceed(Option.none));

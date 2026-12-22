@@ -1,8 +1,10 @@
 import { Array as Arr, Option, pipe } from "effect";
+import { InternalSymbolName } from "tsrs/ast";
+import type { Declaration, Node, SyntaxKind } from "tsrs/ast";
+import { isModuleDeclaration, isVariableDeclaration } from "tsrs/ast/is";
+import type { Checker, Symbol as TypeSymbol, Type } from "tsrs/sync";
 
-import { InternalSymbolName, isModuleDeclaration, isVariableDeclaration } from "#/compiler.ts";
-import type { Checker, Declaration, Node, SyntaxKind, TypeSymbol, Type } from "#/compiler.ts";
-import type { DependencyEntry } from "#/package-dependencies.ts";
+import type { DependencyEntry } from "#/dependency-entry.ts";
 import {
   declarationsOf,
   isGenericDeclaration,
@@ -13,7 +15,7 @@ import {
   resolvedSymbol,
 } from "#/syntax.ts";
 import { schemaTypeOf, vocabularyOf } from "#/values.ts";
-import type { Vocabulary } from "#/values.ts";
+import type { Vocabulary } from "#/vocabulary.ts";
 
 import { warmLevel } from "./library-warm.ts";
 

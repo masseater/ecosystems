@@ -8,8 +8,9 @@ Everything here comes from `@r_masseater/desktop-shell/media-notes` unless named
 
 ```tsx
 import { useJump } from "@r_masseater/desktop-shell/media-notes";
-import type { Range } from "@r_masseater/desktop-shell/media-notes";
 import type { ReactNode } from "react";
+
+type Range = Parameters<ReturnType<typeof useJump>>[0];
 
 export const MarkRow = ({ range }: Readonly<{ range: Range }>): ReactNode => {
   const jump = useJump();
@@ -33,16 +34,10 @@ export const MarkRow = ({ range }: Readonly<{ range: Range }>): ReactNode => {
 
 ## Keep app state per media
 
-`perMedia(initial)` makes a writable atom that returns to `initial` whenever another media opens. `rangeAtom` (the selected `Option<Range>`) and `anchorAtom` (the start set by the first `M`) are made with it. `openedAtom` holds the `Option<Opened>` of the opened media.
+`perMedia(initial)` makes a writable atom that returns to `initial` whenever another media opens. `useOpened()` returns the `Option` of the opened media and `useRange()` the `Option` of the selected range.
 
-## Format and identify
+## Identify media and keys
 
-- `clock(seconds)` writes `m:ss`, for example `1:05`.
 - `keyOf(source)` gives `site:id`, a key for maps and React lists.
 - `pageOf(source)` gives the media's page on its site, and none for a file.
 - `ignoredKey(event)` is true while a modifier is held, an input method is composing, or the focus is in a field, button or editable element.
-- `@r_masseater/desktop-shell/media-notes/protocol` exports the Effect schemas `SiteSchema`, `SourceSchema`, `MediaSchema`, `OpenedSchema`, `SavedSchema` and `McpAccessSchema`, which match the Rust types of the crate.
-
-## Run effects with the shared runtime
-
-`runtime` is the atom runtime of the screen; it provides a `KeyValueStore` backed by `localStorage`. Build the app's command atoms with `runtime.fn` so they share it, and turn the results of tauri-specta commands into effects with `settled` or `settledAs`.

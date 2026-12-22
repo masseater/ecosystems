@@ -26,13 +26,15 @@ import { followPointer, releasePointer } from "@r_masseater/react-ui/pointer";
 import { toWavyLetters } from "@r_masseater/react-ui/to-wavy-letters";
 import type { CSSProperties, ReactNode } from "react";
 
+const palette = backdropPalette();
+
 const still: CSSProperties = {
-  "--still-base": backdropPalette.base,
-  "--still-sky": backdropPalette.sky,
-  "--still-pink": backdropPalette.pink,
-  "--still-amber": backdropPalette.amber,
-  "--still-indigo": backdropPalette.indigo,
-  "--still-mint": backdropPalette.mint,
+  "--still-base": palette.base,
+  "--still-sky": palette.sky,
+  "--still-pink": palette.pink,
+  "--still-amber": palette.amber,
+  "--still-indigo": palette.indigo,
+  "--still-mint": palette.mint,
 };
 
 export const Hero = ({
@@ -114,14 +116,14 @@ While `data-pointer` is absent from a `.stage` element, its letters run the idle
 
 ### Give the backdrop its colors and its policy
 
-`backdropPalette` holds the colors of the backdrop (`base`, `sky`, `pink`, `amber`, `indigo`, `mint`). Use them for the animated backdrop drawn into a `<canvas>` inside `.stage-backdrop`, and set the `--still-*` properties from them as in Setup, so the still gradient matches. Under reduced motion the backdrop, the title and the links stop moving, the letters stop waving, and the canvas is hidden, which leaves the still gradient.
+`backdropPalette()` returns the colors of the backdrop (`base`, `sky`, `pink`, `amber`, `indigo`, `mint`). Use them for the animated backdrop drawn into a `<canvas>` inside `.stage-backdrop`, and set the `--still-*` properties from them as in Setup, so the still gradient matches. Under reduced motion the backdrop, the title and the links stop moving, the letters stop waving, and the canvas is hidden, which leaves the still gradient.
 
-Paper Shaders (`@paper-design/shaders`) adds a `<style data-paper-shader>` element to `<head>` when it mounts. A Content-Security-Policy without `'unsafe-inline'` for styles must list `BACKDROP_STYLE_HASH` in `style-src`; the constant is already quoted:
+Paper Shaders (`@paper-design/shaders`) adds a `<style data-paper-shader>` element to `<head>` when it mounts. A Content-Security-Policy without `'unsafe-inline'` for styles must list `backdropStyleHash()` in `style-src`; the returned hash is already quoted:
 
 ```ts
-import { BACKDROP_STYLE_HASH } from "@r_masseater/react-ui/backdrop-palette";
+import { backdropStyleHash } from "@r_masseater/react-ui/backdrop-palette";
 
-export const styleSource = `style-src 'self' ${BACKDROP_STYLE_HASH}`;
+export const styleSource = `style-src 'self' ${backdropStyleHash()}`;
 ```
 
 The hash is the SHA-256 of the style that the version of Paper Shaders the package is tested with adds. If the console reports a blocked inline style after Paper Shaders is updated, the hash no longer matches that version.

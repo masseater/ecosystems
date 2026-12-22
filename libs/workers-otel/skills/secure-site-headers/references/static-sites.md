@@ -39,10 +39,7 @@ Pages get COOP, CORP and `Cross-Origin-Embedder-Policy: credentialless`. Inline 
 `@r_masseater/workers-otel/security-headers/static` has the pieces for a generator that is not Vite:
 
 ```ts
-import {
-  STATIC_PAGE_HEADERS,
-  contentSecurityPolicy,
-} from "@r_masseater/workers-otel/security-headers";
+import { contentSecurityPolicy } from "@r_masseater/workers-otel/security-headers";
 import {
   headersFileFor,
   pageHashes,
@@ -58,7 +55,7 @@ export const headersFile = (
     Effect.map((hashed) =>
       headersFileFor(["/assets/*"])({
         documentHeaders: {
-          "Content-Security-Policy": STATIC_PAGE_HEADERS["Content-Security-Policy"],
+          "Content-Security-Policy": contentSecurityPolicy({ script: [], style: [] }),
         },
         pages: hashed.map(({ page, hashes }) => ({
           path: `/${pageSlug(page)}`,
@@ -72,7 +69,7 @@ export const headersFile = (
 ```
 
 - `pageHashes({ entries, read })` reads every `.html` entry and returns the hashes of its executed inline scripts (no `src`, and a type of `module`, `importmap`, a JavaScript MIME type, or none). `inlineScriptHashes(html)` and `inlineStyleHashes(html)` do the same for one page; `sourceHash(text)` hashes one body.
-- `headersFileFor(immutablePaths)({ documentHeaders, pages })` writes a `/*` rule with `SECURITY_HEADERS` (which includes `Cross-Origin-Embedder-Policy: require-corp`) and `documentHeaders`, one rule per page that first detaches and then sets that page's headers, and an immutable cache rule per path. Two of the 100 rules are taken, so at most 98 pages get their own rule.
+- `headersFileFor(immutablePaths)({ documentHeaders, pages })` writes a `/*` rule with the headers of `securityHeaders()` (which include `Cross-Origin-Embedder-Policy: require-corp`) and `documentHeaders`, one rule per page that first detaches and then sets that page's headers, and an immutable cache rule per path. Two of the 100 rules are taken, so at most 98 pages get their own rule.
 - `pageSlug("work/index.html")` is `work/`, and `pageSlug("about.html")` is `about`.
 - For a single-page app, `assetHeaders({ page, base })` from `@r_masseater/workers-otel/security-headers` writes the whole file: `page` headers on `<base>/*` and the immutable cache on `<base>/assets/*`.
 

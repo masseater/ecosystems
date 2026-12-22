@@ -30,18 +30,18 @@ const EXCEPTION_EVENTS = {
   decision: "gen_ai.client.decision.exception",
 } as const;
 
-export type Operation = keyof typeof EXCEPTION_EVENTS;
+type Operation = keyof typeof EXCEPTION_EVENTS;
 
 const taggedError = Schema.TaggedError;
 
-export class WorkersAiError extends taggedError<
-  WorkersAiError,
-  { readonly brand: unique symbol }
->()("WorkersAiError", {
-  errorType: Schema.String,
-  outOfCapacity: Schema.Boolean,
-  cause: Schema.Unknown,
-}) {}
+class WorkersAiError extends taggedError<WorkersAiError, { readonly brand: unique symbol }>()(
+  "WorkersAiError",
+  {
+    errorType: Schema.String,
+    outOfCapacity: Schema.Boolean,
+    cause: Schema.Unknown,
+  },
+) {}
 
 /** @hime5 workers-otel.workers-tracing-workers-ai.api-errors */
 const ApiErrors = Schema.Struct({
@@ -136,10 +136,10 @@ const isCutOff = (answer: typeof Answer.Type): boolean =>
   pipe(finishReasons(answer), Option.exists(Array.some((reason) => !COMPLETE_REASONS.has(reason))));
 
 /** @hime5 workers-otel.workers-tracing-workers-ai.gateway-metadata */
-export type GatewayMetadata = Readonly<Record<string, string>>;
+type GatewayMetadata = Readonly<Record<string, string>>;
 
 /** @hime5 workers-otel.workers-tracing-workers-ai.gateway-options */
-export interface GatewayOptions {
+interface GatewayOptions {
   readonly gateway: Readonly<{
     id: string;
     metadata: GatewayMetadata;
@@ -147,7 +147,7 @@ export interface GatewayOptions {
   }>;
 }
 
-export interface WorkersAiCall<Output> {
+interface WorkersAiCall<Output> {
   readonly operation: Operation;
   readonly model: string;
   readonly caller: string;

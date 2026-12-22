@@ -146,13 +146,13 @@ There are no input components; use the class strings on native elements, and mer
 
 ```tsx
 import { cn } from "@r_masseater/react-ui/cn";
-import { INPUT_CLASS } from "@r_masseater/react-ui/input-class";
-import { NATIVE_SELECT_CLASS } from "@r_masseater/react-ui/native-select-class";
+import { inputClass } from "@r_masseater/react-ui/input-class";
+import { nativeSelectClass } from "@r_masseater/react-ui/native-select-class";
 
 export const Search = () => (
   <div className="flex gap-2">
-    <input type="search" name="q" aria-label="Search" className={cn(INPUT_CLASS, "max-w-xs")} />
-    <select name="sort" aria-label="Sort" className={NATIVE_SELECT_CLASS}>
+    <input type="search" name="q" aria-label="Search" className={cn(inputClass(), "max-w-xs")} />
+    <select name="sort" aria-label="Sort" className={nativeSelectClass()}>
       <option value="new">Newest</option>
       <option value="old">Oldest</option>
     </select>
@@ -250,5 +250,5 @@ The colors exist, but the package's components are not a Tailwind source, so cla
 - [badgeOf](../../src/ui/badge.tsx)
 - [Heading](../../src/heading.tsx) and [its classes](../../src/heading-class.ts)
 - [PageHeader](../../src/page-header.tsx) and [PageFooter](../../src/page-footer.tsx)
-- [INPUT_CLASS](../../src/input-class.ts), [NATIVE_SELECT_CLASS](../../src/native-select-class.ts) and [cn](../../src/cn.ts)
+- [inputClass](../../src/input-class.ts), [nativeSelectClass](../../src/native-select-class.ts) and [cn](../../src/cn.ts)
 - [NextPageTrigger](../../src/next-page-trigger.tsx)

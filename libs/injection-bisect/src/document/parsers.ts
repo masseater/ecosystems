@@ -37,3 +37,8 @@ export const DEFAULT_PARSERS: readonly Parser[] = [
   markdownParser,
   htmlParser,
 ];
+
+export const parsersWith = (parsers: readonly Parser[]): readonly Parser[] => [
+  ...parsers,
+  ...DEFAULT_PARSERS,
+];

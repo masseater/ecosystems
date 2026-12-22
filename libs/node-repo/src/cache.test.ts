@@ -2,8 +2,8 @@ import { it } from "@effect/vitest";
 import { ConfigProvider, Effect } from "effect";
 import { expect } from "vite-plus/test";
 
+import type { CacheRootError } from "./cache-root.ts";
 import { cacheRootEffect } from "./cache.ts";
-import type { CacheRootError } from "./cache.ts";
 
 const rootIn = (
   env: Readonly<Record<string, string>>,

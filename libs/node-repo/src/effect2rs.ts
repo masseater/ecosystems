@@ -22,13 +22,8 @@ import type { Rendering } from "#/render-rust/index.ts";
 import { itemOf, UnsupportedSchema } from "#/rust-item/index.ts";
 import type { Constant } from "#/rust-item/index.ts";
 
-export { UnsupportedSchema } from "#/rust-item/index.ts";
-export { StaleRust } from "#/check-rust/index.ts";
-export { HandWrittenCopies, RustFileFailed } from "#/check-rust/index.ts";
-export type { RustFile } from "#/check-rust/index.ts";
-
 /** @hime5 node-repo.effect2rs.effect2rs-input */
-export interface Effect2rsInput {
+interface Effect2rsInput {
   readonly definitions: Readonly<Record<string, unknown>>;
   readonly header: string;
   readonly derive?: readonly string[];
@@ -171,7 +166,7 @@ export const effect2rs = Effect.fn(function* effect2rs(input: Effect2rsInput) {
 });
 
 /** @hime5 node-repo.effect2rs.rust-check */
-export interface RustCheck extends Effect2rsInput {
+interface RustCheck extends Effect2rsInput {
   readonly path: string;
   readonly current: Option.Option<string>;
   readonly siblings: readonly RustFile[];
@@ -199,7 +194,7 @@ export const checkRust = Effect.fn(function* checkRust(check: RustCheck) {
 });
 
 /** @hime5 node-repo.effect2rs.rust-output */
-export interface RustOutput extends Effect2rsInput {
+interface RustOutput extends Effect2rsInput {
   readonly output: string;
 }
 
@@ -254,7 +249,7 @@ const syncOutputs = Effect.fn(function* syncOutputs(
 });
 
 /** @hime5 node-repo.effect2rs.sync-failure */
-export type SyncFailure = StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed;
+type SyncFailure = StaleRust | HandWrittenCopies | UnsupportedSchema | RustFileFailed;
 
 export const syncRust = (
   outputs: readonly RustOutput[],

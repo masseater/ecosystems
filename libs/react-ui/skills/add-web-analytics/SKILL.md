@@ -64,32 +64,29 @@ Each tag is `defer`, carries `integrity` and `crossorigin="anonymous"`, and sets
 
 ### Allow the beacon in the Content-Security-Policy
 
-The script loads from `WEB_ANALYTICS_SCRIPT_ORIGIN` and sends its reports to `WEB_ANALYTICS_REPORT_ORIGIN`, a different origin. Add the first to `script-src` and the second to `connect-src`:
+The script loads from `webAnalyticsSources().script` and sends its reports to `webAnalyticsSources().connect`, a different origin. Add the first to `script-src` and the second to `connect-src`:
 
 ```ts
-import {
-  WEB_ANALYTICS_REPORT_ORIGIN,
-  WEB_ANALYTICS_SCRIPT_ORIGIN,
-} from "@r_masseater/react-ui/web-analytics";
+import { webAnalyticsSources } from "@r_masseater/react-ui/web-analytics";
 
 export const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' ${WEB_ANALYTICS_SCRIPT_ORIGIN}`,
-  `connect-src 'self' ${WEB_ANALYTICS_REPORT_ORIGIN}`,
+  `script-src 'self' ${webAnalyticsSources().script}`,
+  `connect-src 'self' ${webAnalyticsSources().connect}`,
 ].join("; ");
 ```
 
-Use the constants rather than typing the hosts, so the policy changes with the package.
+Use the function rather than typing the hosts, so the policy changes with the package.
 
 ## Common Mistakes
 
 ### HIGH: Allowing only the script origin
 
 ```ts
-`connect-src 'self' ${WEB_ANALYTICS_SCRIPT_ORIGIN}`;
+`connect-src 'self' ${webAnalyticsSources().script}`;
 ```
 
-The script loads, but the browser blocks every report, so Web Analytics shows no visits. `connect-src` needs `WEB_ANALYTICS_REPORT_ORIGIN`.
+The script loads, but the browser blocks every report, so Web Analytics shows no visits. `connect-src` needs `webAnalyticsSources().connect`.
 
 ### HIGH: Turning a missing token into a string
 

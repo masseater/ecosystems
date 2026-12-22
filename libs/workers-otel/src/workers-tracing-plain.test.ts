@@ -1,5 +1,5 @@
 import { run, runner } from "@r_masseater/workers-otel/workers-tracing/effect";
-import { Elysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
+import { tracedElysia } from "@r_masseater/workers-otel/workers-tracing/elysia";
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
 import { notFound, redirect } from "@tanstack/router-core";
@@ -76,7 +76,7 @@ oracleProperty({
   owns: [
     "src/workers-tracing-effect-tracing-plain.ts#run",
     "src/workers-tracing-effect-tracing-plain.ts#runner",
-    "src/workers-tracing-elysia-plain.ts#Elysia",
+    "src/workers-tracing-elysia-plain.ts#tracedElysia",
   ],
   law: {
     statement:
@@ -107,7 +107,7 @@ oracleProperty({
               Greeting.pipe(Effect.service, runWithGreeting),
             ]),
           );
-          const app = new Elysia().get("/hi", () => greeting);
+          const app = tracedElysia().get("/hi", () => greeting);
           const response = yield* Effect.promise(() =>
             app.handle(new Request("http://localhost/hi")),
           );

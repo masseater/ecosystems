@@ -6,16 +6,13 @@ import { KeyValueStore } from "effect/persistence";
 import type { SqlClient, SqlError } from "effect/sql";
 
 /** @hime5 node-repo.sqlite-store.options */
-export interface SqliteStoreOptions {
+interface SqliteStoreOptions {
   readonly file: string;
   readonly table?: string;
 }
 
-/**
- * @hime5 node-repo.sqlite-store.sqlite-store
- * @stability experimental
- */
-export type SqliteStore = KeyValueStore.KeyValueStore | SqlClient.SqlClient;
+/** @hime5 node-repo.sqlite-store.sqlite-store */
+type SqliteStore = KeyValueStore.KeyValueStore | SqlClient.SqlClient;
 
 const madeDirectory = Effect.fn(function* madeDirectory(file: string) {
   const fs = yield* FileSystem.FileSystem;
@@ -46,8 +43,7 @@ export const withSqliteStore =
       Effect.scoped,
     );
 
-/** @stability experimental */
-export type StoreUse<Value, Failure, Requirements = never> = (
+type StoreUse<Value, Failure, Requirements = never> = (
   store: KeyValueStore.KeyValueStore,
 ) => Effect.Effect<Value, Failure, Requirements>;
 

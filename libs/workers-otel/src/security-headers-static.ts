@@ -8,4 +8,3 @@ export {
   sourceHash,
   staticPageHeaders,
 } from "#/write-static-headers/index.ts";
-export type { PageHashes, PageHeaders } from "#/write-static-headers/index.ts";

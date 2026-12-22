@@ -6,7 +6,7 @@ import { Option, Predicate } from "effect";
 const SDK = fileURLToPath(import.meta.resolve("@r_masseater/workers-otel/lapse/sdk"));
 
 /** @hime5 workers-otel.lapse-config.otel-env */
-export const OTEL_ENV: string[] = ["OTEL_*"];
+const OTEL_ENV: string[] = ["OTEL_*"];
 
 export const configOf = (endpoint: Option.Option<string>): Readonly<Record<string, unknown>> =>
   Option.match(endpoint, {

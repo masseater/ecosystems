@@ -1,5 +1,4 @@
 import { captured } from "@r_masseater/node-repo/process";
-import type { Captured } from "@r_masseater/node-repo/process";
 import { Effect, FileSystem, Option, Path, Schema, Array as Arr, pipe } from "effect";
 
 import type { CheckError, CheckServices } from "#/check/index.ts";
@@ -8,6 +7,8 @@ import type { FallowConfig } from "#/config/index.ts";
 import { toolFailed } from "#/errors.ts";
 import { mergeReports } from "#/report.ts";
 import type { Finding, Report } from "#/report.ts";
+
+type Captured = Effect.Success<ReturnType<typeof captured>>;
 
 /** @hime5 vite-plus-adopt.fallow-check.sarif-flags */
 const SARIF = ["--quiet", "--format", "sarif"];

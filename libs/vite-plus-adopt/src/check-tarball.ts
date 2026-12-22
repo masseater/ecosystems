@@ -1,4 +1,4 @@
-import { Effect, Function } from "effect";
+import { Effect } from "effect";
 
 import type * as AttwUpstream from "#attw-upstream/index.js";
 import type { CheckPackageOptions, CheckResult } from "#attw-upstream/index.js";
@@ -14,12 +14,8 @@ const checkWith =
       upstream.checkPackage(upstream.createPackageFromTarballData(tarball), options),
     );
 
-/** @hime5 vite-plus-adopt.attw-module.module */
-export const attwModule = {
-  createPackageFromTarballData: Function.identity,
-  checkPackage: (tarball: Uint8Array, options: CheckPackageOptions): Promise<CheckResult> =>
-    Effect.promise(loadUpstream).pipe(
-      Effect.flatMap(checkWith(tarball, options)),
-      Effect.runPromise,
-    ),
-};
+export const checkTarball = (
+  tarball: Uint8Array,
+  options: CheckPackageOptions,
+): Promise<CheckResult> =>
+  Effect.promise(loadUpstream).pipe(Effect.flatMap(checkWith(tarball, options)), Effect.runPromise);

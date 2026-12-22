@@ -1,8 +1,9 @@
 import { Option } from "effect";
 import type { ReactNode } from "react";
 
-import { HEADING_MARK_CLASS, headingCountVariants, headingVariants } from "#/heading-class.ts";
-import type { HeadingVariant } from "#/heading-class.ts";
+import { headingCountVariants, headingVariants } from "#/heading-class.ts";
+
+type HeadingVariant = NonNullable<NonNullable<Parameters<typeof headingVariants>[0]>["variant"]>;
 
 const Count = ({
   variant,
@@ -14,7 +15,9 @@ const Count = ({
   });
 
 /** @hime5 react-ui.heading.mark */
-const MARK = <span aria-hidden="true" className={HEADING_MARK_CLASS} data-slot="heading-mark" />;
+const MARK = (
+  <span aria-hidden="true" className="bg-primary h-6 w-1.5 rounded-full" data-slot="heading-mark" />
+);
 
 /** @hime5 react-ui.heading.marks */
 const MARKS = { marked: MARK, ruled: false } as const satisfies Record<HeadingVariant, ReactNode>;
