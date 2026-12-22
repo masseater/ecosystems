@@ -1,6 +1,7 @@
 {
   "name": "@r_masseater/vite-plus-adopt",
   "version": "0.57.0",
+  "private": true,
   "description": "Checks which dependencies the workspaces of a pnpm repository declare, from the dependencyRules key of vite.config.ts, as a vpa tool.",
   "keywords": [
     "dependencies",
