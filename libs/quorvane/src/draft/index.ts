@@ -173,3 +173,26 @@ export const checkDraft = Effect.fn(function* checkDraft<Root>(
   );
   return { diagnostics: positioned(source, broken), value: Option.none<Root>() };
 });
+
+const taggedError = Schema.TaggedError;
+
+export class DraftError extends taggedError<DraftError, { readonly brand: unique symbol }>()(
+  "DraftError",
+  { message: Schema.String },
+) {}
+
+export const readDraft = Effect.fn(function* readDraft<Root>(
+  language: Language<Root>,
+  source: string,
+  file: string,
+) {
+  const checked = yield* checkDraft(language, source, file);
+  if (Option.isNone(checked.value)) {
+    const lines = pipe(
+      checked.diagnostics,
+      Arr.map((found) => formatDiagnostic(file, found)),
+    );
+    return yield* DraftError.make({ message: pipe(lines, Arr.join("\n")) });
+  }
+  return checked.value.value;
+});

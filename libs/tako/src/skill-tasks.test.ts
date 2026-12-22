@@ -43,7 +43,7 @@ const PROBLEM = {
 type Problem = (typeof PROBLEM)[keyof typeof PROBLEM];
 
 const admission = (name: string): string =>
-  new URL(`../tests/skills/draw-infographic/${name}.typ`, import.meta.url).pathname;
+  new URL(`../tests/skills/draw-infographic/${name}.tako.txt`, import.meta.url).pathname;
 
 const svgOf = (file: string, theme: Theme): Effect.Effect<string, RenderError> =>
   Effect.tryPromise({
@@ -106,27 +106,19 @@ describe("skill task: draw-infographic", () => {
     }),
   );
 
-  it.effect("a one-node branch without its trailing comma does not render", () =>
-    Effect.gen(function* missingComma() {
-      const problems = yield* grade("missing-comma");
+  it.effect("a figure without icons is reported", () =>
+    Effect.gen(function* noIcons() {
+      const problems = yield* grade("no-icons");
 
-      expect(problems).toStrictEqual([PROBLEM.render]);
+      expect(problems).toStrictEqual([PROBLEM.icons]);
     }),
   );
 
-  it.effect("a dollar sign that is not escaped does not render", () =>
-    Effect.gen(function* unescapedDollar() {
-      const problems = yield* grade("unescaped-dollar");
+  it.effect("a kind that does not exist does not render", () =>
+    Effect.gen(function* unknownKind() {
+      const problems = yield* grade("unknown-kind");
 
       expect(problems).toStrictEqual([PROBLEM.render]);
-    }),
-  );
-
-  it.effect("a figure without the figure show rule keeps an A4 page with no dark background", () =>
-    Effect.gen(function* noShow() {
-      const problems = yield* grade("no-show");
-
-      expect(problems).toStrictEqual([PROBLEM.page, PROBLEM.background]);
     }),
   );
 });

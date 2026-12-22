@@ -1418,6 +1418,12 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
+      fastest-levenshtein:
+        specifier: 'catalog:'
+        version: 1.0.16
+      oxc-parser:
+        specifier: 'catalog:'
+        version: 0.163.0
     devDependencies:
       '@effect/platform-node-shared':
         specifier: 'catalog:'
@@ -1428,6 +1434,9 @@ importers:
       '@r_masseater/quinvaro':
         specifier: workspace:*
         version: link:../quinvaro
+      '@r_masseater/quorvane':
+        specifier: workspace:*
+        version: link:../quorvane
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

@@ -1,13 +1,30 @@
 import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
 import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Match,
+  Option,
+  Path,
+  Predicate,
+  Record as Rec,
+  String as Str,
+  pipe,
+} from "effect";
 
 import type { RenderError } from "#/errors.ts";
 import { failWith } from "#/errors.ts";
 import type { Rendered, RenderRequest } from "#/figure/index.ts";
+import { readFigure } from "#/language/index.ts";
+import type { Read } from "#/language/index.ts";
+import type { Figure } from "#/language/vocabulary.ts";
 import { compileFigure } from "#/render-figure/index.ts";
 import type { Mounted } from "#/render-figure/index.ts";
+
+/** @hime5 tako.render.encoder-main */
+const encoder = new TextEncoder();
 
 /** @hime5 tako.render.icon-package */
 const ICON_PACKAGE = "@material-symbols/svg-400";
@@ -24,17 +41,11 @@ const ICONS_MOUNT = "icons";
 /** @hime5 tako.render.parts-extension */
 const PARTS_EXTENSION = ".typ";
 
-/** @hime5 tako.render.quote-delimiter */
-const QUOTE_DELIMITER = '"';
+/** @hime5 tako.render.icon-field */
+const ICON_FIELD = "icon";
 
-/** @hime5 tako.render.quote-stride */
-const QUOTE_STRIDE = 2;
-
-/** @hime5 tako.render.quote-offset */
-const QUOTE_OFFSET = 0;
-
-/** @hime5 tako.render.quote-edge */
-const QUOTE_EDGE = 1;
+/** @hime5 tako.render.default-icon */
+const DEFAULT_ICON = "person";
 
 /** @hime5 tako.render.one-read-at-a-time */
 const SEQUENTIAL = { concurrency: 1 } as const;
@@ -49,20 +60,35 @@ const folderContaining = (resolved: string): Effect.Effect<string, RenderError, 
     return path.dirname(file);
   }).pipe(Effect.mapError(failWith));
 
-const isWordChar = (ch: string): boolean =>
-  (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch === "_";
+const iconsIn = (value: unknown): readonly string[] => {
+  if (Arr.isArray(value)) {
+    return pipe(value, Arr.flatMap(iconsIn));
+  }
+  if (!Predicate.isReadonlyObject(value)) {
+    return [];
+  }
+  return pipe(
+    Rec.toEntries(value),
+    Arr.flatMap(([key, held]) => {
+      if (key === ICON_FIELD && Predicate.isString(held)) {
+        return [held];
+      }
+      return iconsIn(held);
+    }),
+  );
+};
 
-const isIconWord = (part: string): boolean =>
-  Str.isNonEmpty(part) && pipe(Arr.fromIterable(part), Arr.every(isWordChar));
+const figureOf = (file: string): Effect.Effect<Read, RenderError, FileSystem.FileSystem> =>
+  FileSystem.FileSystem.pipe(
+    Effect.flatMap((fileSystem) => fileSystem.readFileString(file)),
+    Effect.flatMap((source) => readFigure(source, file)),
+    Effect.mapError(failWith),
+  );
 
-const quotedWords = (source: string): readonly string[] =>
-  pipe(
-    Str.split(QUOTE_DELIMITER)(source),
-    Arr.drop(QUOTE_EDGE),
-    Arr.dropRight(QUOTE_EDGE),
-    Arr.filter((_part, index) => index % QUOTE_STRIDE === QUOTE_OFFSET),
-    Arr.filter(isIconWord),
-    Arr.dedupe,
+const iconsOf = (figure: Figure): readonly string[] =>
+  Match.value(figure).pipe(
+    Match.tag("isotype", ({ icon }) => [icon ?? DEFAULT_ICON]),
+    Match.orElse(iconsIn),
   );
 
 const readInto = (
@@ -93,7 +119,7 @@ const mountParts = (root: string): Effect.Effect<readonly Mounted[], RenderError
   });
 
 const mountIcons = (
-  source: string,
+  words: readonly string[],
   root: string,
 ): Effect.Effect<readonly Mounted[], RenderError, Services> =>
   Effect.gen(function* mountIconFiles() {
@@ -105,7 +131,7 @@ const mountIcons = (
       Effect.mapError(() => failWith(`${ICON_PACKAGE} is not installed`)),
     );
     const found = yield* Effect.forEach(
-      quotedWords(source),
+      Arr.dedupe(words),
       (word) =>
         readInto(
           path.join(packageFolder, ICON_FOLDER, `${word}.svg`),
@@ -120,14 +146,15 @@ const renderWithServices = (
   request: RenderRequest,
 ): Effect.Effect<Rendered, RenderError, Services> =>
   Effect.gen(function* renderInApp() {
-    const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const file = path.resolve(request.file);
-    const root = path.dirname(file);
-    const source = yield* fileSystem.readFileString(file).pipe(Effect.mapError(failWith));
+    const draft = path.resolve(request.file);
+    const root = path.dirname(draft);
+    const { figure, typst } = yield* figureOf(draft);
+    const main = { path: `${draft}.typ`, content: encoder.encode(typst) };
     const parts = yield* mountParts(root);
-    const icons = yield* mountIcons(source, root);
-    return yield* compileFigure({ ...request, file, root, mounted: Arr.appendAll(parts, icons) });
+    const icons = yield* mountIcons(iconsOf(figure), root);
+    const mounted = [...parts, ...icons, main];
+    return yield* compileFigure({ ...request, file: main.path, root, mounted });
   });
 
 export const renderFigure = (request: RenderRequest): Promise<Rendered> =>

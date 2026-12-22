@@ -1,4 +1,5 @@
 import { runMain } from "@r_masseater/node-repo/node-main";
+import { guideOf } from "@r_masseater/quorvane";
 import manifest from "@r_masseater/tako/package.json" with { type: "json" };
 import { Console, Effect, FileSystem, Path } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
@@ -6,11 +7,15 @@ import { Argument, Command, Flag } from "effect/cli";
 import { failWith } from "#/errors.ts";
 import { FORMAT, FORMATS, THEMES } from "#/figure/index.ts";
 import type { Format } from "#/figure/index.ts";
+import { tako } from "#/language/index.ts";
 
 import { renderFigure } from "./render.ts";
 
 /** @hime5 tako.cli.default-format */
 const DEFAULT_FORMAT: Format = FORMAT.svg;
+
+/** @hime5 tako.cli.draft-extension */
+const DRAFT_EXTENSION = ".tako.ts";
 
 /** @hime5 tako.cli.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
@@ -22,7 +27,7 @@ const writeFigures = Effect.fn(function* writeFigures(input: {
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
   const { file, format } = input;
-  const stem = path.join(path.dirname(file), path.basename(file, path.extname(file)));
+  const stem = path.join(path.dirname(file), path.basename(file, DRAFT_EXTENSION));
   yield* Effect.forEach(
     THEMES,
     (theme) =>
@@ -43,7 +48,7 @@ const writeFigures = Effect.fn(function* writeFigures(input: {
 const render = Command.make(
   "render",
   {
-    file: Argument.String("file").pipe(Argument.withDescription("The .typ file to draw")),
+    file: Argument.String("file").pipe(Argument.withDescription("The draft to draw")),
     format: Flag.Literals("format", FORMATS).pipe(
       Flag.withDescription("The file format to write"),
       Flag.withDefault(DEFAULT_FORMAT),
@@ -52,12 +57,17 @@ const render = Command.make(
   writeFigures,
 ).pipe(Command.withDescription("Draws the figure next to the file, once for each theme"));
 
+/** @hime5 tako.cli.guide-command */
+const guide = Command.make("guide", {}, () => guideOf(tako).pipe(Effect.flatMap(Console.log))).pipe(
+  Command.withDescription("Prints how to write a draft"),
+);
+
 /** @hime5 tako.cli.root-command */
-const tako = Command.make("tako").pipe(
+const command = Command.make("tako").pipe(
   Command.withDescription(manifest.description),
-  Command.withSubcommands([render]),
+  Command.withSubcommands([render, guide]),
 );
 
 export const runCli = (): void => {
-  tako.pipe(Command.run({ version: manifest.version }), runMain("tako"));
+  command.pipe(Command.run({ version: manifest.version }), runMain("tako"));
 };

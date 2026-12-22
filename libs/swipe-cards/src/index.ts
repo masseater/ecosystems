@@ -30,7 +30,7 @@ export const swipe = defineLanguage<Deck>({
   name: "swipe",
   from: "@r_masseater/swipe-cards",
   nodes: { deck: DeckSchema, card: CardSchema },
-  root: "deck",
+  roots: ["deck"],
   schema: DeckSchema,
   rules: [
     {

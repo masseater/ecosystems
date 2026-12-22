@@ -15,7 +15,7 @@ const list = defineLanguage<typeof List.Type>({
   name: "list",
   from: "list",
   nodes: { list: List, item: Item },
-  root: "list",
+  roots: ["list"],
   schema: List,
   rules: [],
   outputs: {},

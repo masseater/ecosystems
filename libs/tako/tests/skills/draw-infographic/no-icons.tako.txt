@@ -1,0 +1,14 @@
+import { fork } from "@r_masseater/tako";
+
+export default fork({
+  before: [
+    { kind: "person", body: "Member" },
+    { kind: "outside", body: "Discord" },
+    { kind: "system", body: "Gateway" },
+  ],
+  decide: { kind: "condition", body: "Allowed?" },
+  yes: [{ kind: "data", body: "Store $0.002" }],
+  no: [{ kind: "system", body: "Drop, free" }],
+  yesLabel: "yes",
+  noLabel: "no",
+});

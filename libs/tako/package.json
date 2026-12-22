@@ -1,7 +1,7 @@
 {
   "name": "@r_masseater/tako",
   "version": "0.18.0",
-  "description": "Draws infographics from a few lines of Typst: parts for the six kinds of element, flows, a hero number and bars, laid out automatically in light and dark.",
+  "description": "Draws infographics from a few lines of narrowed TypeScript: parts for the six kinds of element, flows, a hero number and bars, laid out automatically in light and dark.",
   "keywords": [
     "diagram",
     "infographic",
@@ -33,6 +33,7 @@
     "#/*": "./src/*"
   },
   "exports": {
+    ".": "./src/index.ts",
     "./package.json": "./package.json",
     "./typ/*": "./typ/*"
   },
@@ -41,6 +42,7 @@
       "tako": "./dist/tako.mjs"
     },
     "exports": {
+      ".": "./dist/index.mjs",
       "./package.json": "./package.json",
       "./typ/*": "./typ/*"
     },
@@ -51,12 +53,15 @@
     "@material-symbols/svg-400": "catalog:",
     "@myriaddreamin/typst-ts-node-compiler": "catalog:",
     "@r_masseater/glossary": "workspace:*",
-    "@r_masseater/node-repo": "workspace:*"
+    "@r_masseater/node-repo": "workspace:*",
+    "fastest-levenshtein": "catalog:",
+    "oxc-parser": "catalog:"
   },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
+    "@r_masseater/quorvane": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "vite-plus": "catalog:stack"

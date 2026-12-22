@@ -1,4 +1,10 @@
-export { checkDraft, checkProgram, formatDiagnostic } from "#/draft/index.ts";
+export {
+  checkDraft,
+  checkProgram,
+  formatDiagnostic,
+  readDraft,
+  DraftError,
+} from "#/draft/index.ts";
 export type { CheckedDraft, Diagnostic } from "#/draft/index.ts";
 export { defineLanguage, guideOf } from "#/language/index.ts";
 export type { Language, Rule, Violation } from "#/language/index.ts";

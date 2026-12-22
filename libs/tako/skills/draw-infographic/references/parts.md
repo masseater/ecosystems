@@ -1,115 +1,113 @@
 # The parts
 
-Every part is a Typst function that takes named arguments. The node parts take node dictionaries (`kind`, `body`, optional `icon`) as described in [the skill](../SKILL.md#describe-each-element-as-a-node). Defaults are given as `name: default`. Lengths such as `gap` only spread the layout; no part takes coordinates for its elements.
-
-All parts except the charts come from `#import "/.tako/tako.typ": *`. The charts come from `#import "/.tako/charts.typ": *`, together with `#import "/.tako/tako.typ": figure`.
+Every part is a function that takes one object, imported from `@r_masseater/tako`. The node parts take node objects (`kind`, `body`, optional `icon`) as described in [the skill](../SKILL.md#describe-each-element-as-a-node). No part takes coordinates for its elements. `tako guide` prints the exact schema.
 
 ## Node parts
 
 ### flow
 
-`flow(nodes: (), hero: none, gap: 64pt)`
+`flow({ nodes, hero? })`
 
 - `nodes`: nodes left to right with an arrow between neighbours. A node may have `note`, a small line under it.
-- `hero`: `(big: [...], caption: [...], to: index)`. A large amount ellipse above the row, with a dashed arrow to node `to` (default: the last node).
+- `hero`: `{ big, caption, to? }`. A large amount ellipse above the row, with a dashed arrow to node `to` (default: the last node).
 
-Example: [flow.typ](../assets/flow.typ).
+Example: [flow](../assets/flow.tako.ts).
 
 ### cycle
 
-`cycle(nodes: (), hero: none)`
+`cycle({ nodes, hero? })`
 
 - `nodes`: placed clockwise on an ellipse from the top, each with an arrow to the next and the last back to the first.
-- `hero`: `(big: [...], caption: [...])` in the middle of the ring.
+- `hero`: `{ big, caption }` in the middle of the ring.
 
-Example: [cycle.typ](../assets/cycle.typ).
+Example: [cycle](../assets/cycle.tako.ts).
 
 ### tree
 
-`tree(root: (), gap-x: 28pt, gap-y: 64pt)`
+`tree({ root })`
 
 - `root`: a node with `children`, a list of nodes that may have `children` of their own. Laid out top down, each parent centred over its children.
 
-Example: [tree.typ](../assets/tree.typ).
+Example: [tree](../assets/tree.tako.ts).
 
 ### timeline
 
-`timeline(events: (), gap: 36pt)`
+`timeline({ events })`
 
-- `events`: nodes with `when` (content written on the axis) and an optional `note`. They alternate above and below a horizontal axis in the order given; the part does not sort them.
+- `events`: nodes with `when` (a string written on the axis) and an optional `note`. They alternate above and below a horizontal axis in the order given; the part does not sort them.
 
-Example: [timeline.typ](../assets/timeline.typ).
+Example: [timeline](../assets/timeline.tako.ts).
 
 ### nested
 
-`nested(root: ())`
+`nested({ root })`
 
 - `root`: a node with `children`. A node with children becomes a box titled with its icon and body, holding its children side by side; a node without children is drawn as a normal node. The outermost box is filled with its kind's color, inner boxes with the background.
 
-Example: [nested.typ](../assets/nested.typ).
+Example: [nested](../assets/nested.tako.ts).
 
 ### fork
 
-`fork(before: (), decide: (), yes: (), no: (), yes-label: [], no-label: [], gap: 56pt)`
+`fork({ before?, decide, yes, no, yesLabel?, noLabel? })`
 
 - `before`: nodes in a row leading to the decision. It may be empty.
 - `decide`: one node, usually `kind: "condition"`.
-- `yes`: nodes in a row above, reached by a dashed arrow labelled `yes-label`.
-- `no`: nodes in a row below, reached by a dashed arrow labelled `no-label`.
+- `yes`: nodes in a row above, reached by a dashed arrow labelled `yesLabel`.
+- `no`: nodes in a row below, reached by a dashed arrow labelled `noLabel`.
 
 `yes` and `no` each need at least one node.
 
-Example: [fork.typ](../assets/fork.typ).
+Example: [fork](../assets/fork.tako.ts).
 
 ### sysmap
 
-`sysmap(nodes: (), links: (), gap-x: 110pt, gap-y: 40pt)`
+`sysmap({ nodes, links })`
 
 - `nodes`: nodes with a unique string `id`.
-- `links`: `(from: id, to: id, label: [...], condition: true)`. `label` and `condition` are optional; a `condition` link is dashed in the condition color.
+- `links`: `{ from, to, label?, condition? }`. `label` and `condition` are optional; a `condition` link is dashed in the condition color.
 
-The links decide the columns: a node sits one column right of the furthest node that links to it, so draw links in the direction the data or the request moves. An arrow that would cross a node between its ends curves around it. Every `from` and `to` must name an `id` in `nodes`, or the render fails with `dictionary does not contain key`.
+The links decide the columns: a node sits one column right of the furthest node that links to it, so draw links in the direction the data or the request moves. An arrow that would cross a node between its ends curves around it. Every `from` and `to` must name an `id` in `nodes`, or the check reports it.
 
-Example: [sysmap.typ](../assets/sysmap.typ).
+Example: [sysmap](../assets/sysmap.tako.ts).
 
 ## Number parts
 
 ### bars
 
-`bars(rows: (), limit: none, unit: "", max: auto, width: 520pt)`
+`bars({ rows, limit?, unit?, max? })`
 
-- `rows`: `(label: [...], value: number)`, drawn top down as horizontal bars in the amount color, each followed by `unit` and the value.
-- `limit`: `(value: number, label: [...])`, a dashed vertical line.
+- `rows`: `{ label, value }`, drawn top down as horizontal bars in the amount color, each followed by `unit` and the value.
+- `limit`: `{ value, label }`, a dashed vertical line.
 - `max`: the value at the full `width`; by default the largest value or the limit.
 
-Examples: [bars.typ](../assets/bars.typ), [threshold.typ](../assets/threshold.typ).
+Examples: [bars](../assets/bars.tako.ts), [threshold](../assets/threshold.tako.ts).
 
 ### isotype
 
-`isotype(rows: (), icon: "person", kind: "amount", per: 1, group: 5, unit: "", size: 30pt)`
+`isotype({ rows, icon?, kind?, per?, group?, unit? })`
 
-- `rows`: `(label: [...], value: number)`. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value followed by `unit`.
-- `icon`: always write it in the figure, even when it is `"person"`. tako mounts only the icons named in quotes in the figure's own file, so the default alone fails with `file not found`.
+- `rows`: `{ label, value }`. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value followed by `unit`.
+- `icon`: `"person"` when omitted.
 
-Example: [isotype.typ](../assets/isotype.typ).
+Example: [isotype](../assets/isotype.tako.ts).
 
 ### quadrant
 
-`quadrant(points: (), x-axis: (), y-axis: (), size: 420pt)`
+`quadrant({ points, xAxis, yAxis })`
 
-- `x-axis`, `y-axis`: `(name: [...], low: [...], high: [...])`.
-- `points`: `(x: 0..1, y: 0..1, label: [...], kind: "system", hero: false)`. `x` runs left to right and `y` bottom to top; `0.5` is the crossing of the axes. A `hero` point is larger with a bold label.
+- `xAxis`, `yAxis`: `{ name, low, high }`.
+- `points`: `{ x, y, label, kind?, hero? }` with `x` and `y` from 0 to 1. `x` runs left to right and `y` bottom to top; `0.5` is the crossing of the axes. A `hero` point is larger with a bold label.
 
-Example: [quadrant.typ](../assets/quadrant.typ).
+Example: [quadrant](../assets/quadrant.tako.ts).
 
 ### annotated
 
-`annotated(picture: none, notes: (), gap: 56pt, note-width: 220pt)`
+`annotated({ picture, notes })`
 
-- `picture`: any content, such as `image("photo.png", width: 300pt)` with a path relative to the figure, or a shape colored with `kinds` and `tokens`.
-- `notes`: `(side: "left" or "right", x: 0..1, y: 0..1, name: [...], note: [...])`. `x` and `y` are fractions of the picture's width and height from its top left; a leader line runs from that point to the name on the given side. `note` is optional.
+- `picture`: `{ image, width }` with a path relative to the figure, or `{ kind, width, height }` for a rounded box.
+- `notes`: `{ side, x, y, name, note? }` with `side` `"left"` or `"right"` and `x` and `y` from 0 to 1. `x` and `y` are fractions of the picture's width and height from its top left; a leader line runs from that point to the name on the given side. `note` is optional.
 
-Example: [annotated.typ](../assets/annotated.typ).
+Example: [annotated](../assets/annotated.tako.ts).
 
 ## Chart parts
 
@@ -117,34 +115,34 @@ The charts wrap the primaviz Typst package, which Typst downloads on the first r
 
 ### trend
 
-`trend(labels: (), series: (), kind: "amount", width: 520pt, height: 280pt)`
+`trend({ labels, series, kind? })`
 
 - `labels`: strings along the x axis.
-- `series`: `((name: "...", values: (...)),)`. One series draws a line with its values written on it; several draw one line each, in the `kind` color and then the system, data and person colors.
+- `series`: `[{ name, values }]`. One series draws a line with its values written on it; several draw one line each, in the `kind` color and then the system, data and person colors.
 
-Example: [trend.typ](../assets/trend.typ).
+Example: [trend](../assets/trend.tako.ts).
 
 ### stacked
 
-`stacked(labels: (), series: (), kind: "amount", width: 520pt, height: 300pt)`
+`stacked({ labels, series, kind? })`
 
-- `series`: `(name: "...", values: (...))`, one value per label, stacked in shades of the `kind` color. The names are written inside the first bar, so put the bar whose parts are largest first.
+- `series`: `{ name, values }`, one value per label, stacked in shades of the `kind` color. The names are written inside the first bar, so put the bar whose parts are largest first.
 
-Example: [stacked.typ](../assets/stacked.typ).
+Example: [stacked](../assets/stacked.tako.ts).
 
 ### funnel
 
-`funnel(stages: (), kind: "amount", width: 520pt, height: 300pt)`
+`funnel({ stages, kind? })`
 
-- `stages`: `(("name", number), ...)` from the widest stage to the narrowest.
+- `stages`: `[{ label, value }]` from the widest stage to the narrowest.
 
-Example: [funnel.typ](../assets/funnel.typ).
+Example: [funnel](../assets/funnel.tako.ts).
 
 ### sankey
 
-`sankey(nodes: (), flows: (), width: 560pt, height: 320pt)`
+`sankey({ nodes, flows })`
 
-- `nodes`: `(name: "...", kind: "...")`, or a plain string for a system-colored node.
-- `flows`: `(from: "name", to: "name", value: number)`, naming the nodes by `name`.
+- `nodes`: `{ name, kind? }`.
+- `flows`: `{ from, to, value }`, naming the nodes by `name`.
 
-Example: [sankey.typ](../assets/sankey.typ).
+Example: [sankey](../assets/sankey.tako.ts).
