@@ -2,7 +2,7 @@
   "name": "ecosystems",
   "version": "0.0.1",
   "private": true,
-  "description": "masseater's published toolchain: the linters and their presets, the fumx parser, msch and vite-plus-adopt.",
+  "description": "The libraries and small tools that masseater's repositories share, and the GitHub Actions they all call.",
   "author": {
     "name": "masseater",
     "url": "https://github.com/masseater"

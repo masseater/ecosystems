@@ -11,15 +11,16 @@ import {
 import type { Request } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.credentials.fields */
-const FIELDS: Readonly<Record<string, string>> = {
-  CLAUDE_CODE_OAUTH_TOKEN: "claudeCodeOauthToken",
-  CLOUDFLARE_API_TOKEN: "token",
-  CLOUDFLARE_ACCOUNT_ID: "accountId",
-  GITHUB_APP_TOKEN: "githubToken",
-};
+const FIELDS: readonly (readonly [string, string])[] = [
+  ["ATP_APP_PASSWORD", "atpAppPassword"],
+  ["CLAUDE_CODE_OAUTH_TOKEN", "claudeCodeOauthToken"],
+  ["CLOUDFLARE_API_TOKEN", "token"],
+  ["CLOUDFLARE_ACCOUNT_ID", "accountId"],
+  ["GITHUB_APP_TOKEN", "githubToken"],
+];
 
 /** @hime5 ecosystems.credentials.npm-fields */
-const NPM_FIELDS: Readonly<Record<string, string>> = { NODE_AUTH_TOKEN: "npmToken" };
+const NPM_FIELDS: readonly (readonly [string, string])[] = [["NODE_AUTH_TOKEN", "npmToken"]];
 
 /** @hime5 ecosystems.credentials.npm */
 const NPM = "npm";
@@ -86,9 +87,9 @@ const queryOf = (kinds: readonly string[]): string => {
   return `?only=${kinds.join(SEPARATOR)}`;
 };
 
-const fieldsOf = (kinds: readonly string[]): Readonly<Record<string, string>> => {
+const fieldsOf = (kinds: readonly string[]): readonly (readonly [string, string])[] => {
   if (kinds.includes(NPM)) {
-    return { ...FIELDS, ...NPM_FIELDS };
+    return [...FIELDS, ...NPM_FIELDS];
   }
   return FIELDS;
 };
@@ -103,9 +104,8 @@ const topLevelStrings = (response: unknown): readonly string[] => {
 export const credentialsPath = (only?: string): string => `/${queryOf(kindsOf(only))}`;
 
 export const credentialsFrom = (response: unknown, only?: string): CredentialsPlan => {
-  const fields = fieldsOf(kindsOf(only));
   const hubSecrets = hubSecretsOf(response);
-  const granted = Object.entries(fields).flatMap(([name, key]) => {
+  const granted = fieldsOf(kindsOf(only)).flatMap(([name, key]) => {
     const value = field(response, key);
     if (typeof value === "string") {
       return [[name, value] as const];
