@@ -103,6 +103,7 @@ catalog:
   oxc-parser: 0.163.0
   fastest-levenshtein: 1.0.16
   "@shikijs/rehype": 4.6.1
+  shiki: 4.6.1
   hast-util-to-html: 9.0.7
   hastscript: 9.0.3
   rehype-slug: 6.0.0
@@ -174,6 +175,8 @@ allowBuilds:
   tesseract.js: false
 permissions:
   "@r_masseater/agent-effect-plugins":
+    skills: true
+  "@r_masseater/calduren":
     skills: true
   "@r_masseater/desktop-shell":
     skills: true

@@ -32,10 +32,19 @@ export const TAG_FIELD = "_tag";
 
 const jsonOf = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
+const definitionsOf = ({
+  definitions,
+}: ReturnType<typeof Schema.toJsonSchemaDocument>): { readonly $defs?: typeof definitions } => {
+  if (Rec.isEmptyReadonlyRecord(definitions)) {
+    return {};
+  }
+  return { $defs: definitions };
+};
+
 const describedNode = Effect.fn(function* describedNode([name, node]: readonly [string, Node]) {
   const written = Schema.Struct(Rec.remove(node.fields, TAG_FIELD));
   const document = Schema.toJsonSchemaDocument(written, { onExcessProperty: "error" });
-  const json = yield* jsonOf(document.schema);
+  const json = yield* jsonOf({ ...document.schema, ...definitionsOf(document) });
   return `- ${name}: ${json}`;
 });
 
