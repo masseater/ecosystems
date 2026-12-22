@@ -1,4 +1,3 @@
-export { runMain, runMainWith } from "./run-main.ts";
-export { blockHook, readHookInput, writeHookOutput } from "./hook-io.ts";
-export { runHook, runHookWith } from "./run-hook.ts";
-export { setExitCode } from "./process-state.ts";
+export { errorAnnotation, inActions } from "./annotation.ts";
+export { CommandName } from "./command-name.ts";
+export { launch } from "./run-main.ts";

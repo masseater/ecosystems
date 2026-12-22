@@ -1,4 +1,3 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { guideOf } from "@r_masseater/quorvane";
 import manifest from "@r_masseater/tako/package.json" with { type: "json" };
 import { Console, Effect, FileSystem, Path } from "effect";
@@ -59,12 +58,11 @@ const guide = Command.make("guide", {}, () => guideOf(tako).pipe(Effect.flatMap(
   Command.withDescription("Prints how to write a draft"),
 );
 
-/** @hime5 tako.cli.root-command */
-const command = Command.make("tako").pipe(
+/**
+ * @hime5 tako.cli.root-command
+ * @internal
+ */
+export const command = Command.make("tako").pipe(
   Command.withDescription(manifest.description),
   Command.withSubcommands([render, guide]),
 );
-
-export const runCli = (): void => {
-  command.pipe(Command.run({ version: manifest.version }), runMain("tako"));
-};

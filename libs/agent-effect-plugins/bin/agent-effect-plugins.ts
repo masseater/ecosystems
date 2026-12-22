@@ -1,9 +1,5 @@
 #!/usr/bin/env node
-import { enableCompileCache, setSourceMapsSupport } from "node:module";
+import manifest from "@r_masseater/agent-effect-plugins/package.json" with { type: "json" };
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
-setSourceMapsSupport(true, { nodeModules: true });
-
-const { runCli } = await import("#/cli.ts");
-
-runCli();
+start(manifest, import("#/cli.ts"));

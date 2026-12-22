@@ -2,10 +2,7 @@ import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSy
 import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { findWorkspaceDir } from "@pnpm/workspace.root-finder";
 import { PNPM_WORKSPACE_FILE } from "@r_masseater/glossary";
-import {
-  readWorkspaceManifest,
-  updateWorkspaceManifest,
-} from "@r_masseater/node-repo/kestrion/pnpm";
+import { readWorkspaceManifest, updateWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 import {
   Array as Arr,
   Effect,

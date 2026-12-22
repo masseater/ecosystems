@@ -1,4 +1,4 @@
-import { groupOf } from "@r_masseater/node-repo/text";
+import { groupOf } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 

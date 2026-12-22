@@ -1,13 +1,14 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { plainText } from "@r_masseater/node-repo/process";
-import type { PlatformError } from "effect";
+import { run } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
-import { ChildProcess } from "effect/process";
+import { Command } from "effect/cli";
 import type { ChildProcessSpawner } from "effect/process";
 
 import { assetOf, executableOf, targetOf } from "./target.ts";
 
 const taggedError = Schema.TaggedError;
+
+/** @hime5 veltrion.check-release.package-directory */
+const PACKAGE = `${import.meta.dirname}/..`;
 
 /** @hime5 veltrion.check-release.cli-name */
 const CLI = "check-cli";
@@ -41,53 +42,45 @@ class ReleaseCheckFailed extends taggedError<
 /** @hime5 veltrion.check-release.ran */
 interface Ran {
   readonly code: number;
-  readonly stdout: string;
-  readonly stderr: string;
+  readonly output: string;
 }
 
-type Spawned<Value> = Effect.Effect<
-  Value,
-  PlatformError.PlatformError,
-  ChildProcessSpawner.ChildProcessSpawner
->;
-
-const run = (file: string, args: readonly string[]): Spawned<Ran> =>
-  Effect.gen(function* ran() {
-    const handle = yield* ChildProcess.make(file, args, { extendEnv: false, stdin: "ignore" });
-    const [stdout, stderr, code] = yield* Effect.all(
-      [plainText(handle.stdout), plainText(handle.stderr), handle.exitCode],
-      { concurrency: "unbounded" },
-    );
-    return { code: Number(code), stdout, stderr };
-  }).pipe(Effect.scoped);
+const ran = (
+  file: string,
+  args: readonly string[],
+): Effect.Effect<Ran, never, ChildProcessSpawner.ChildProcessSpawner> =>
+  run(file, args).pipe(
+    Effect.map((output): Ran => ({ code: SUCCESS, output })),
+    Effect.catchTag("CommandFailed", ({ code, output }) => Effect.succeed<Ran>({ code, output })),
+  );
 
 const problemsOf = ([help, auth, tools]: readonly [Ran, Ran, Ran]): readonly string[] =>
   pipe(
     [
-      [help.code === SUCCESS && Str.includes(`${CLI} tools`)(help.stdout), "--help failed"],
+      [help.code === SUCCESS && Str.includes(`${CLI} tools`)(help.output), "--help failed"],
       [
-        !Str.includes("veltrion")(help.stdout) && !Str.includes(HOST)(help.stdout),
+        !Str.includes("veltrion")(help.output) && !Str.includes(HOST)(help.output),
         "--help shows the wrapper or the URL",
       ],
-      [Str.includes(`${VARIABLE} (missing)`)(auth.stdout), "auth does not report the variable"],
+      [Str.includes(`${VARIABLE} (missing)`)(auth.output), "auth does not report the variable"],
       [tools.code === MISSING_ENV, `tools without the variable exited ${String(tools.code)}`],
     ] as const,
     Arr.filter(([passed]) => !passed),
     Arr.map(([, problem]) => problem),
   );
 
-const unsigned = (wrapped: string): Spawned<readonly string[]> =>
-  run(CODESIGN, ["--verify", "--strict", wrapped]).pipe(
-    Effect.map(({ code, stderr }) =>
-      Arr.filter([`codesign --verify failed: ${stderr}`], () => code !== SUCCESS),
-    ),
-  );
-
-const signingProblems = (wrapped: string): Spawned<readonly string[]> =>
-  unsigned(wrapped).pipe(
-    Effect.when(Effect.sync(() => process.platform === "darwin")),
-    Effect.map((problems) => Arr.flatten(Arr.getSomes([problems]))),
-  );
+const signingProblems = (
+  wrapped: string,
+): Effect.Effect<readonly string[], never, ChildProcessSpawner.ChildProcessSpawner> =>
+  Effect.gen(function* verified() {
+    if (process.platform !== "darwin") {
+      return [];
+    }
+    return yield* run(CODESIGN, ["--verify", "--strict", wrapped]).pipe(
+      Effect.as<readonly string[]>([]),
+      Effect.catchTag("CommandFailed", ({ message }) => Effect.succeed([message])),
+    );
+  });
 
 /** @hime5 veltrion.check-release.host-target */
 const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).pipe(
@@ -98,15 +91,15 @@ const hostTarget = Effect.fromOption(targetOf(process.platform, process.arch)).p
   ),
 );
 
-const wrapAsset = Effect.fn(function* wrapAsset(packageDir: string) {
+const wrapAsset = Effect.fn(function* wrapAsset() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const target = yield* hostTarget;
-  const asset = path.join(packageDir, "release-assets", assetOf(target));
+  const asset = path.join(PACKAGE, "release-assets", assetOf(target));
   yield* fileSystem.chmod(asset, EXECUTABLE_MODE);
   const directory = yield* fileSystem.makeTempDirectoryScoped({ prefix: "veltrion-" });
   const wrapped = path.join(directory, Str.replace("veltrion", CLI)(executableOf(target)));
-  const wrap = yield* run(asset, [
+  yield* run(asset, [
     "wrap",
     "--name",
     CLI,
@@ -117,26 +110,26 @@ const wrapAsset = Effect.fn(function* wrapAsset(packageDir: string) {
     "--out",
     wrapped,
   ]);
-  yield* ReleaseCheckFailed.make({ message: `wrap failed: ${wrap.stderr}` }).pipe(
-    Effect.fail,
-    Effect.when(Effect.sync(() => wrap.code !== SUCCESS)),
-  );
   return wrapped;
 });
 
-const checkRelease = Effect.fn(function* checkRelease(packageDir: string) {
-  const wrapped = yield* wrapAsset(packageDir);
-  const ran = yield* Effect.all(
-    [run(wrapped, ["--help"]), run(wrapped, ["auth"]), run(wrapped, ["tools"])],
+const checkRelease = Effect.fn(function* checkRelease() {
+  const wrapped = yield* wrapAsset();
+  const answers = yield* Effect.all(
+    [ran(wrapped, ["--help"]), ran(wrapped, ["auth"]), ran(wrapped, ["tools"])],
     { concurrency: 1 },
   );
-  const problems = [...problemsOf(ran), ...(yield* signingProblems(wrapped))];
+  const problems = [...problemsOf(answers), ...(yield* signingProblems(wrapped))];
   yield* ReleaseCheckFailed.make({ message: Arr.join(problems, "; ") }).pipe(
     Effect.fail,
     Effect.when(Effect.sync(() => Arr.isReadonlyArrayNonEmpty(problems))),
   );
 }, Effect.scoped);
 
-export const runCheckRelease = (packageDir: string): void => {
-  checkRelease(packageDir).pipe(runMain("veltrion-check-release"));
-};
+/**
+ * @hime5 veltrion.check-release.command
+ * @internal
+ */
+export const command = Command.make("veltrion-check-release", {}, () => checkRelease()).pipe(
+  Command.withDescription("Wraps the release asset of this machine and runs the wrapped CLI"),
+);

@@ -1,4 +1,4 @@
-import { cacheRootEffect } from "@r_masseater/node-repo/cache";
+import { localDirectory } from "@r_masseater/node-repo/local-state";
 import { Effect, FileSystem, Option } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 
@@ -21,14 +21,6 @@ const bytesOf = (
     onNone: () => Effect.succeed(encoder.encode(Option.getOrElse(text, () => ""))),
   });
 
-/** @hime5 injection-bisect.read-input.cache-directory */
-const cacheDirectory = Effect.gen(function* cache() {
-  const directory = yield* cacheRootEffect([PRODUCT_NAME]);
-  const fs = yield* FileSystem.FileSystem;
-  yield* fs.makeDirectory(directory, { recursive: true });
-  return directory;
-});
-
 /** @internal */
 export const readInput = Effect.fn(function* readInput({
   text,
@@ -39,10 +31,11 @@ export const readInput = Effect.fn(function* readInput({
   file: Option.Option<string>;
   format: string;
 }>) {
+  const cachePath = yield* localDirectory({ owner: PRODUCT_NAME, name: "tesseract" });
   return yield* readDocument({
     bytes: yield* bytesOf(text, file),
     format,
     name: Option.getOrElse(file, () => ""),
-    readers: readersWith({ worker: { cachePath: yield* cacheDirectory } }),
+    readers: readersWith({ worker: { cachePath } }),
   });
 });

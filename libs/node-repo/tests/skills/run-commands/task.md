@@ -2,15 +2,15 @@
 
 ## Task
 
-Write `findings.ts` exporting `lintFindings(script)`, which runs `node <script>` and returns `{ clean, report }`. The script prints its findings to stdout and exits with 1 when it finds any.
+Write `lintFindings(script)`, which runs `node -e <script>` and returns `{ clean, report }`. The script prints its findings and exits with 1 when it finds any.
 
 ## Fixture
 
-`dirty.js`, which prints one finding and exits with 1, and `clean.js`, which exits with 0. The solutions the check runs are in [the fixture](../../../src/skill-tasks/skill-tasks.test.fixture.ts).
+A script that prints `a.ts:1 unused variable` and exits with 1, and one that exits with 0.
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: run-commands`.
+[The check](../../../src/process/run.test.ts) runs the solutions, under the describe block `skill task: run-commands`.
 
-- Expected: `dirty.js` gives `{ clean: false, report: "a.ts:1 unused variable" }` and `clean.js` gives `{ clean: true, report: "" }`, both without failing.
-- The mistake the skill warns about: A solution built on `outputOf` fails with `CommandFailed` for `dirty.js`, and the check fails.
+- Expected: `LINT_SOLUTIONS.correct` gives `{ clean: false, report: "a.ts:1 unused variable" }` and `{ clean: true, report: "" }`, both without failing.
+- The mistake the skill warns about: `LINT_SOLUTIONS.oneString` passes the whole command line as the program, and reports a missing program instead of the finding.

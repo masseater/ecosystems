@@ -30,7 +30,9 @@
         "diagnostics": false,
         "allowedDuplicatedPackages": [
           "@r_masseater/agent-effect-plugins",
+          "@r_masseater/dravonel",
           "@r_masseater/glossary",
+          "@r_masseater/kestrion",
           "@r_masseater/mdlct",
           "@r_masseater/node-repo",
           "@r_masseater/quinvaro",
@@ -43,8 +45,13 @@
         ],
         "allowedExperimentalApis": [
           "@r_masseater/desktop-shell",
+          "@r_masseater/dravonel",
+          "@r_masseater/kestrion",
+          "@r_masseater/lumbrixa",
+          "@r_masseater/morvexa",
           "@r_masseater/node-repo",
           "@r_masseater/react-ui",
+          "@r_masseater/tarquelo",
           "@r_masseater/workers-otel"
         ]
       }

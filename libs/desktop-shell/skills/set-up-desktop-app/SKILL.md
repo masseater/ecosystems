@@ -12,7 +12,7 @@ A desktop app on this package has three parts that must agree with each other: t
 Install the package with the peers the three entries need:
 
 ```sh
-vp add @r_masseater/desktop-shell @r_masseater/node-repo @r_masseater/react-ui effect @tauri-apps/api
+vp add @r_masseater/desktop-shell @r_masseater/node-repo @r_masseater/quinvaro @r_masseater/react-ui effect @effect/platform-node-shared @effect/sql-sqlite-node string-width @tauri-apps/api
 vp add @opentelemetry/browser-sdk @opentelemetry/browser-instrumentation @opentelemetry/exporter-trace-otlp-http @opentelemetry/exporter-logs-otlp-http @opentelemetry/sdk-trace @opentelemetry/sdk-logs
 vp add -D vite-plus @vitejs/plugin-react @tailwindcss/vite @tauri-apps/cli
 ```

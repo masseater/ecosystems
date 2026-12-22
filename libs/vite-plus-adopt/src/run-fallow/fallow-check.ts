@@ -1,4 +1,4 @@
-import { captured } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Effect, FileSystem, Option, Path, Schema, Array as Arr, pipe } from "effect";
 
 import type { CheckError, CheckServices } from "#/check/index.ts";
@@ -8,7 +8,10 @@ import { toolFailed } from "#/errors.ts";
 import { mergeReports } from "#/report.ts";
 import type { Finding, Report } from "#/report.ts";
 
-type Captured = Effect.Success<ReturnType<typeof captured>>;
+type FailedRun = Effect.Error<ReturnType<typeof run>>;
+
+/** @hime5 vite-plus-adopt.fallow-check.not-found */
+const NOT_FOUND = 127;
 
 /** @hime5 vite-plus-adopt.fallow-check.sarif-flags */
 const SARIF = ["--quiet", "--format", "sarif"];
@@ -112,32 +115,25 @@ const NOT_INSTALLED: Report = {
 };
 
 const reportOfResults =
-  (args: readonly string[], run: Captured) =>
+  (args: readonly string[]) =>
   (results: readonly SarifResult[]): Report => {
-    if (run.valid) {
-      return { valid: true, findings: [] };
-    }
-    const findings = pipe(
-      results,
-      Arr.map((result) => findingOf(result)),
-    );
-    if (Arr.isReadonlyArrayEmpty(findings)) {
+    if (Arr.isReadonlyArrayEmpty(results)) {
       return { valid: false, findings: [silentFailure(args)] };
     }
-    return { valid: false, findings };
+    return { valid: false, findings: pipe(results, Arr.map(findingOf)) };
   };
 
-const reportOfRun =
+const reportOfFailure =
   (args: readonly string[]) =>
-  (ran: Captured): Effect.Effect<Report, CheckError> =>
-    decodeSarif(ran.output).pipe(
+  ({ output }: FailedRun): Effect.Effect<Report, CheckError> =>
+    decodeSarif(output).pipe(
       Effect.mapBoth({
         onFailure: () => toolFailed("fallow")(`${commandOf(args)} printed no SARIF.`),
-        onSuccess: (sarif) =>
+        onSuccess: ({ runs }) =>
           pipe(
-            sarif.runs,
-            Arr.flatMap((run) => run.results),
-            reportOfResults(args, ran),
+            runs,
+            Arr.flatMap(({ results }) => results),
+            reportOfResults(args),
           ),
       }),
     );
@@ -158,18 +154,16 @@ const runFallow = (
     const reports = yield* Effect.forEach(
       RUNS,
       (args) =>
-        captured({
-          cwd: root,
-          command: "fallow",
-          args: [...args, "-c", configFile],
-          output: "stdout",
-        }).pipe(Effect.flatMap(reportOfRun(args))),
+        run("fallow", [...args, "-c", configFile], { cwd: root }).pipe(
+          Effect.as<Report>({ valid: true, findings: [] }),
+          Effect.catchIf(({ code }) => code !== NOT_FOUND, reportOfFailure(args)),
+        ),
       { concurrency: 1 },
     );
     return mergeReports(reports);
   }).pipe(
     Effect.scoped,
-    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(NOT_INSTALLED)),
+    Effect.catchTag("CommandFailed", () => Effect.succeed(NOT_INSTALLED)),
   );
 
 /** @internal */

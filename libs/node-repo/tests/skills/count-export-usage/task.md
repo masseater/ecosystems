@@ -6,11 +6,11 @@ Make the rules exported by the `my-rules` package (version 1.2.0) record how oft
 
 ## Fixture
 
-`my-rules/package.json`; the consumer writes `my-rules/index.ts`. The grader imports the rules, calls `no-foo` once and exits. The solutions the check runs are in [the fixture](../../../src/skill-tasks/skill-tasks.test.fixture.ts).
+`my-rules/package.json` in a temporary directory. The check imports the rules, calls `no-foo` once and exits.
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: count-export-usage`.
+[The check](../../../src/usage/count-export-usage.boundary.test.ts) runs the solutions and drains the counts, under the describe block `skill task: count-export-usage`.
 
-- Expected: The spool holds `no-foo` with 1 call and `no-bar` with 0 calls, both for `my-rules@1.2.0`.
-- The mistake the skill warns about: A solution that passes `"my-rules"` instead of `import.meta.url` to `usageMeter` writes no tally, and the check fails.
+- Expected: `METER_SOLUTIONS.correct` sends `no-foo` with 1 call and `no-bar` with 0 calls, both for `my-rules@1.2.0`.
+- The mistake the skill warns about: `METER_SOLUTIONS.packageName` passes `"my-rules"` to `usageMeter`, and nothing is sent.

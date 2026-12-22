@@ -1,16 +1,16 @@
 {
   "name": "@r_masseater/node-repo",
   "version": "0.19.0",
-  "description": "Effect building blocks for Node.js tools and repository automation: an Effect entry point with OTLP, Claude Code plugin helpers, readers of npm and pnpm files, GitHub Actions steps, commands, file import mapping, Rust and C# types generated from Effect Schema, a resident local model server, and call counting for library exports.",
+  "description": "What a Node.js command written with Effect needs around its own work: starting with traces and exit codes, printing findings, running other programs, keeping files between runs on the user's machine, and writing GitHub Actions outputs.",
   "keywords": [
-    "actions",
-    "claude-code",
+    "cli",
+    "command-line",
     "effect",
     "github-actions",
-    "package-json",
-    "pnpm",
-    "tanstack-intent",
-    "vite-plugin"
+    "opentelemetry",
+    "process",
+    "sqlite",
+    "tanstack-intent"
   ],
   "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/node-repo#readme",
   "bugs": {
@@ -29,174 +29,51 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/model-server/process.mjs"
+    "./dist/command.mjs"
   ],
   "imports": {
     "#/*": "./src/*"
   },
   "exports": {
-    "./agent-query": "./src/agent-query.ts",
-    "./cache": "./src/cache.ts",
-    "./effect2cs": "./src/effect2cs.ts",
-    "./effect2rs": "./src/effect2rs.ts",
-    "./github-workflow": "./src/github-workflow.ts",
-    "./hook-flags": "./src/hook-flags.ts",
-    "./kestrion": "./src/kestrion.ts",
-    "./kestrion/node": "./src/kestrion-node.ts",
-    "./kestrion/npm": "./src/kestrion-npm.ts",
-    "./kestrion/pnpm": "./src/kestrion-pnpm.ts",
-    "./local-server": "./src/local-server.ts",
-    "./local-server/node": "./src/local-server-node.ts",
-    "./local-server/serve": "./src/local-server-serve.ts",
-    "./mapped-import": "./src/segment/index.ts",
-    "./mapped-import/mapper": "./src/map-content/index.ts",
-    "./mapped-import/node": "./src/register-content-import/index.ts",
-    "./mapped-import/vite": "./src/import-content/index.ts",
-    "./model-server": "./src/model-server.ts",
-    "./model-server/process": "./src/model-server-process.ts",
-    "./node-main": "./src/node-main.ts",
-    "./plugin-kit": "./src/plugin-kit.ts",
-    "./process": "./src/process.ts",
-    "./shell-commands": "./src/shell-commands.ts",
-    "./sqlite-store": "./src/sqlite-store.ts",
-    "./text": "./src/text.ts",
-    "./usage-meter": "./src/usage-meter.ts",
-    "./usage-meter/report": "./src/usage-meter-report.ts",
-    "./vite-config": "./src/vite-config.ts",
+    "./actions": "./src/actions/index.ts",
+    "./command": "./src/command/index.ts",
+    "./findings": "./src/findings/index.ts",
+    "./local-state": "./src/local-state.ts",
+    "./process": "./src/process/index.ts",
+    "./usage": "./src/usage.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
-      "./agent-query": "./dist/agent-query.mjs",
-      "./cache": "./dist/cache.mjs",
-      "./effect2cs": "./dist/effect2cs.mjs",
-      "./effect2rs": "./dist/effect2rs.mjs",
-      "./github-workflow": "./dist/github-workflow.mjs",
-      "./hook-flags": "./dist/hook-flags.mjs",
-      "./kestrion": "./dist/kestrion.mjs",
-      "./kestrion/node": "./dist/kestrion/node.mjs",
-      "./kestrion/npm": "./dist/kestrion/npm.mjs",
-      "./kestrion/pnpm": "./dist/kestrion/pnpm.mjs",
-      "./local-server": "./dist/local-server.mjs",
-      "./local-server/node": "./dist/local-server/node.mjs",
-      "./local-server/serve": "./dist/local-server/serve.mjs",
-      "./mapped-import": "./dist/mapped-import.mjs",
-      "./mapped-import/mapper": "./dist/mapped-import/mapper.mjs",
-      "./mapped-import/node": "./dist/mapped-import/node.mjs",
-      "./mapped-import/vite": "./dist/mapped-import/vite.mjs",
-      "./model-server": "./dist/model-server.mjs",
-      "./model-server/process": "./dist/model-server/process.mjs",
-      "./node-main": "./dist/node-main.mjs",
-      "./plugin-kit": "./dist/plugin-kit.mjs",
+      "./actions": "./dist/actions.mjs",
+      "./command": "./dist/command.mjs",
+      "./findings": "./dist/findings.mjs",
+      "./local-state": "./dist/local-state.mjs",
       "./process": "./dist/process.mjs",
-      "./shell-commands": "./dist/shell-commands.mjs",
-      "./sqlite-store": "./dist/sqlite-store.mjs",
-      "./text": "./dist/text.mjs",
-      "./usage-meter": "./dist/usage-meter.mjs",
-      "./usage-meter/report": "./dist/usage-meter/report.mjs",
-      "./vite-config": "./dist/vite-config.mjs",
+      "./usage": "./dist/usage.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
     "provenance": true
   },
   "devDependencies": {
-    "@anthropic-ai/claude-agent-sdk": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@npmcli/package-json": "catalog:",
-    "@pnpm/deps.path": "catalog:",
-    "@pnpm/lockfile.fs": "catalog:",
-    "@pnpm/workspace.projects-reader": "catalog:",
-    "@pnpm/workspace.workspace-manifest-reader": "catalog:",
-    "@pnpm/workspace.workspace-manifest-writer": "catalog:",
-    "@r_masseater/glossary": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
-    "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
-    "@types/npmcli__package-json": "catalog:",
-    "@vscode/tree-sitter-wasm": "catalog:",
     "effect": "catalog:stack",
-    "fast-check": "catalog:",
     "publint": "catalog:",
-    "quicktype-core": "catalog:",
-    "srvx": "catalog:",
-    "ts-content-mapper": "catalog:",
-    "typescript": "catalog:stack",
-    "unbash": "catalog:",
+    "string-width": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@anthropic-ai/claude-agent-sdk": ">=0.3.332",
     "@effect/platform-node-shared": "^4.1.0",
-    "@effect/sql-sqlite-node": ">=4.1.5",
-    "@npmcli/package-json": ">=8.0.1",
-    "@pnpm/deps.path": ">=1101.0.11",
-    "@pnpm/lockfile.fs": ">=1100.2.20",
-    "@pnpm/workspace.projects-reader": ">=1101.1.9",
-    "@pnpm/workspace.workspace-manifest-reader": ">=1100.3.4",
-    "@pnpm/workspace.workspace-manifest-writer": ">=1100.2.13",
-    "@r_masseater/glossary": "workspace:*",
+    "@effect/sql-sqlite-node": "^4.1.0",
     "@r_masseater/quinvaro": "workspace:*",
-    "@vscode/tree-sitter-wasm": ">=0.3.1",
     "effect": "^4.1.0",
-    "quicktype-core": ">=26.0.0",
-    "srvx": ">=1.0.8",
-    "ts-content-mapper": ">=0.1.1",
-    "unbash": ">=6.0.6",
-    "vite-plus": "^1.8.0"
-  },
-  "peerDependenciesMeta": {
-    "@anthropic-ai/claude-agent-sdk": {
-      "optional": true
-    },
-    "@effect/platform-node-shared": {
-      "optional": true
-    },
-    "@effect/sql-sqlite-node": {
-      "optional": true
-    },
-    "@npmcli/package-json": {
-      "optional": true
-    },
-    "@pnpm/deps.path": {
-      "optional": true
-    },
-    "@pnpm/lockfile.fs": {
-      "optional": true
-    },
-    "@pnpm/workspace.projects-reader": {
-      "optional": true
-    },
-    "@pnpm/workspace.workspace-manifest-reader": {
-      "optional": true
-    },
-    "@pnpm/workspace.workspace-manifest-writer": {
-      "optional": true
-    },
-    "@r_masseater/glossary": {
-      "optional": true
-    },
-    "@vscode/tree-sitter-wasm": {
-      "optional": true
-    },
-    "quicktype-core": {
-      "optional": true
-    },
-    "srvx": {
-      "optional": true
-    },
-    "ts-content-mapper": {
-      "optional": true
-    },
-    "unbash": {
-      "optional": true
-    },
-    "vite-plus": {
-      "optional": true
-    }
+    "string-width": ">=9.0.0"
   },
   "engines": {
     "node": ">=26.13.1"

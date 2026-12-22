@@ -1,4 +1,9 @@
-import { Array as Arr, Predicate, Record as Rec, pipe } from "effect";
+import { Array as Arr, Option, Predicate, Record as Rec, Schema, pipe } from "effect";
+
+const encodeJson = Schema.encodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
+
+export const toJson = (value: unknown): string =>
+  Option.getOrElse(encodeJson(value), () => String(value));
 
 export const stringsIn = (value: unknown): readonly string[] => {
   if (Predicate.isString(value)) {

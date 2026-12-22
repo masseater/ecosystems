@@ -8,7 +8,7 @@ description: Use when a Tauri desktop app built on @r_masseater/desktop-shell mu
 ## 前提
 
 - <skill:@r_masseater/desktop-shell#set-up-desktop-app>
-- [Release CLI](../../src/desktop-release-cli.ts)
+- [Release CLI](../../src/desktop-release-command.ts)
 - [Updater feed](../../src/publish-updates/feed.ts)
 - [Updater key](../../src/publish-updates/key.ts)
 - [Release names](../../src/publish-updates/manifest.ts)
@@ -40,7 +40,7 @@ export default defineConfig({
 | `release:publish` | `updater-feed`                                                                                      | after the GitHub Release of the version exists |
 | `updater-key`     | `updater-key`                                                                                       | once per app, in a workflow                    |
 
-The release commands run as `node <package>/release-cli` from the app's directory and read its `package.json`. They need `@r_masseater/node-repo`, `effect` and `@effect/platform-node-shared`, the `gh` CLI, and for `tauri build` and `tauri signer` the `@tauri-apps/cli` package.
+The release commands run as `node <package>/release-cli` from the app's directory and read its `package.json`. They need `@r_masseater/node-repo` with its peer packages, the `gh` CLI, and for `tauri build` and `tauri signer` the `@tauri-apps/cli` package.
 
 ## Core Patterns
 
@@ -127,15 +127,15 @@ Wrong: `https://github.com/octo/sketchbook/releases/latest/download/latest.json`
 
 ### HIGH: no updater artifacts in the release build
 
-Without `bundle.createUpdaterArtifacts` Tauri writes no `.sig` files, so `bundle-collect` copies only installers and `updater-feed` stops with `release-assets has no signed installer`. Set it in `tauri.release.conf.json` ([release CLI](../../src/desktop-release-cli.ts)).
+Without `bundle.createUpdaterArtifacts` Tauri writes no `.sig` files, so `bundle-collect` copies only installers and `updater-feed` stops with `release-assets has no signed installer`. Set it in `tauri.release.conf.json` ([release CLI](../../src/desktop-release-command.ts)).
 
 ### HIGH: a scoped package name
 
-Wrong: `"name": "@me/sketchbook"`. `bundle-collect` fails copying, and the key and the build use different environments. Use a plain name ([release CLI](../../src/desktop-release-cli.ts)).
+Wrong: `"name": "@me/sketchbook"`. `bundle-collect` fails copying, and the key and the build use different environments. Use a plain name ([release CLI](../../src/desktop-release-command.ts)).
 
 ### MEDIUM: collecting a kind that ships a folder
 
-`bundle-collect app` dies with `app is not a Tauri bundle kind that ships one file`: the command copies single files only. The macOS updater bundle `.app.tar.gz` has to be copied to `release-assets/` by your own task ([release CLI](../../src/desktop-release-cli.ts)).
+`bundle-collect app` dies with `app is not a Tauri bundle kind that ships one file`: the command copies single files only. The macOS updater bundle `.app.tar.gz` has to be copied to `release-assets/` by your own task ([release CLI](../../src/desktop-release-command.ts)).
 
 ## Completion
 

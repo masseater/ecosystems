@@ -51,6 +51,7 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@r_masseater/glossary": "workspace:*",
     "@r_masseater/h56m": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
@@ -63,11 +64,13 @@
     "publint": "catalog:",
     "sentence-splitter": "catalog:",
     "size-limit": "catalog:",
+    "string-width": "catalog:",
     "textlint": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
     "@r_masseater/glossary": "workspace:*",
     "effect": "^4.1.0",
     "sentence-splitter": "^5.1.0"

@@ -24,6 +24,12 @@ export interface ExcerptOptions {
   readonly firstLineOnly?: boolean;
 }
 
+export const lineStartAt = (text: string, offset: number): number =>
+  Option.match(Str.lastIndexOf(LF)(Str.slice(NONE, offset)(text)), {
+    onNone: () => NONE,
+    onSome: (index) => index + LF.length,
+  });
+
 export const withoutLeadingNewline = (text: string): string =>
   pipe(
     [CRLF, LF],

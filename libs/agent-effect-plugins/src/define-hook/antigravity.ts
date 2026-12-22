@@ -182,23 +182,3 @@ export const antigravityOutputOf = (
     Option.map((answer) => answer(output, input)),
     Option.getOrElse(() => SILENT),
   );
-
-/** @hime5 agent-effect-plugins.antigravity.blocked */
-const BLOCKED: Readonly<
-  Partial<Record<HookEvent, (reason: string, input: AntigravityInput) => AntigravityOutput>>
-> = {
-  PreToolUse: (reason) => ({ decision: "deny", reason }),
-  UserPromptSubmit: terminated,
-  Stop: (reason, input) => stopAnswer(input, reason),
-};
-
-export const blockedOutputOf = (
-  event: HookEvent,
-  reason: string,
-  input: AntigravityInput,
-): AntigravityOutput =>
-  pipe(
-    Option.fromUndefinedOr(BLOCKED[event]),
-    Option.map((blocked) => blocked(reason, input)),
-    Option.getOrElse(() => SILENT),
-  );

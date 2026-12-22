@@ -1,9 +1,9 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import { Array as Arr, Predicate, Record as Rec } from "effect";
-import { jsonValue } from "fast-check";
+import { Array as Arr, Option, Predicate, Record as Rec, Schema, pipe } from "effect";
+import { json, jsonValue } from "fast-check";
 
-import { stringsIn } from "./json.ts";
+import { stringsIn, toJson } from "./json.ts";
 
 /** @hime5 quinvaro.test.json.runs */
 const RUNS = 100;
@@ -31,6 +31,10 @@ const observedResult = (observations: readonly Observation[]): unknown => {
   }
   return { missingCheckpoint: RESULT };
 };
+
+const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
+
+const decoded = (text: string): readonly unknown[] => Option.toArray(decodeJson(text));
 
 const stringsSpec = (value: unknown): readonly string[] => {
   const found: string[] = [];
@@ -68,4 +72,21 @@ oracleProperty({
   },
   check: (_plan, observations, expected) =>
     differs(RESULT, "stringsIn collects strings", observedResult(observations), expected) ?? pass,
+});
+
+oracleProperty({
+  id: "quinvaro.to-json",
+  owns: ["src/json/json.ts#toJson"],
+  law: {
+    statement: "toJson writes a JSON value as a text that decodes to that value.",
+    authority: AUTHORITY,
+    limits: "Evaluated on JSON values of depth up to 3.",
+  },
+  histories: { arbitrary: json({ maxDepth: 3 }), runs: RUNS, fixedSeeds: FIXED_SEEDS },
+  model: (plan) => decoded(plan),
+  driver: (plan, observe) => {
+    observe(RESULT, pipe(decoded(plan), Arr.map(toJson), Arr.flatMap(decoded)));
+  },
+  check: (_plan, observations, expected) =>
+    differs(RESULT, "toJson writes JSON", observedResult(observations), expected) ?? pass,
 });

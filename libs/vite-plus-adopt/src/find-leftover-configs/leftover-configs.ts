@@ -1,5 +1,5 @@
 import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import { readRawPackageJson } from "@r_masseater/node-repo/kestrion/npm";
+import { readRawPackageJson } from "@r_masseater/kestrion/npm";
 import { Array as Arr, Effect, Option, Path, Record as Rec, pipe } from "effect";
 import type { FileSystem, PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";

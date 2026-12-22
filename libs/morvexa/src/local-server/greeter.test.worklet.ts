@@ -1,0 +1,37 @@
+import { start } from "@r_masseater/node-repo/command";
+import { Effect, Schema } from "effect";
+import { Command } from "effect/cli";
+import { Rpc, RpcGroup } from "effect/rpc";
+
+import { localServer } from "#/index.ts";
+
+/**
+ * @hime5 morvexa.test.local-server.greetings
+ * @internal
+ */
+export const Greetings = RpcGroup.make(
+  Rpc.make("Greet", { payload: { name: Schema.String }, success: Schema.String }),
+);
+
+/**
+ * @hime5 morvexa.test.local-server.greeter
+ * @internal
+ */
+export const greeter = localServer({
+  owner: "morvexa-test",
+  rpcs: Greetings,
+  main: new URL(import.meta.url),
+  stopAfter: "1 second",
+});
+
+/** @hime5 morvexa.test.local-server.handlers */
+const handlers = Greetings.toLayer({
+  Greet: ({ name }) => Effect.succeed(`hello ${name}`),
+});
+
+/** @hime5 morvexa.test.local-server.command */
+const command = Command.make("greeter", {}, () => greeter.serve(handlers));
+
+if (import.meta.main) {
+  start({ version: "0.0.0" }, { command });
+}

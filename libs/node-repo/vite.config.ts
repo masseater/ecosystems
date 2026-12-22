@@ -10,14 +10,6 @@ export default defineConfig({
       build: { command: "vp pack", cache: LOCKED },
     },
   },
-  pack: await library({
-    directory: import.meta.dirname,
-    groups: [
-      {
-        subpaths: ["./model-server", "./model-server/process"],
-        deps: { alwaysBundle: [/^(?:effect(?:\/|$)|@effect\/)/u] },
-      },
-    ],
-  }),
+  pack: await library({ directory: import.meta.dirname }),
   test: { testTimeout: 60_000, include: ["src/**/*.test.ts"] },
 });

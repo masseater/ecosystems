@@ -19,9 +19,12 @@
   },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
+    "@r_masseater/quinvaro": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
+    "string-width": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {

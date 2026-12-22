@@ -1,11 +1,11 @@
 ---
 name: run-commands
-description: Use when Effect code in a Node.js tool, script, hook or CI step must run another program, such as git, a linter or a build command, and either let its output pass through, check whether it exited with 0, read what it printed, or treat a non-zero exit code as an answer rather than a failure. Covers succeeds, mustSucceed, outputOf, finished, captured, plainText and CommandFailed from @r_masseater/node-repo/process.
+description: Use when Effect code in a Node.js tool, script, hook or CI step must run another program, such as git, a linter or a build command, and read what it printed, show its output while it runs, or tell a non-zero exit code from a success; or when a tool must start a Node.js script that goes on after the tool has ended, such as an index update after a hook. Covers run, CommandFailed and leaveRunning from @r_masseater/node-repo/process. For a server that later runs ask questions, use @r_masseater/morvexa.
 ---
 
 # run-commands
 
-`@r_masseater/node-repo/process` runs one program with arguments, without a shell, and gives five ways to read the result. Pick the function by what the exit code means to you.
+`run(program, args, options)` runs one program and succeeds with what it printed. Any exit code other than 0 is the failure `CommandFailed`, which carries the code, the output and a message to print.
 
 ## Setup
 
@@ -13,95 +13,75 @@ description: Use when Effect code in a Node.js tool, script, hook or CI step mus
 vp add @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
-The functions require `ChildProcessSpawner` from `effect/process`; `runMain` from `@r_masseater/node-repo/node-main` provides it.
-
 ```ts
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { outputOf } from "@r_masseater/node-repo/process";
-import { Console, Effect } from "effect";
+import { run } from "@r_masseater/node-repo/process";
 
-const branch = outputOf({ command: "git", args: ["rev-parse", "--abbrev-ref", "HEAD"] });
-
-runMain("branch")(branch.pipe(Effect.flatMap(Console.log)));
+export const branch = run("git", ["rev-parse", "--abbrev-ref", "HEAD"]);
 ```
+
+`run` needs `ChildProcessSpawner`, which `start` and `runHook` provide.
 
 ## Core Patterns
 
-### Choose the function by the exit code
+### Read the exit code as an answer
 
-| Function               | Returns                              | Non-zero exit              | Output                                                                                    |
-| ---------------------- | ------------------------------------ | -------------------------- | ----------------------------------------------------------------------------------------- |
-| `mustSucceed(command)` | `void`                               | fails with `CommandFailed` | passes through to the terminal                                                            |
-| `succeeds(command)`    | `boolean`, true for exit code 0      | `false`                    | passes through to the terminal                                                            |
-| `outputOf(command)`    | stdout, trimmed                      | fails with `CommandFailed` | stderr passes through                                                                     |
-| `finished(command)`    | `{ output, code }`, stdout untrimmed | returned in `code`         | stderr passes through                                                                     |
-| `captured(command)`    | `{ valid, output }`                  | `valid: false`             | nothing printed; `output` holds stdout and stderr, or only stdout with `output: "stdout"` |
-
-The output that `outputOf`, `finished` and `captured` return has terminal control sequences such as ANSI colors removed; `plainText(stream)` decodes and cleans a byte stream of a process you spawned yourself the same way.
-
-`CommandFailed` carries the message `<command> <args joined by spaces> failed`. A program that cannot start fails with a `PlatformError` in every function.
-
-### Treat a finding as data, not as a failure
-
-Linters, `git diff --quiet` and `grep` report their answer through the exit code. Read it with `finished`, `succeeds` or `captured`:
+Linters, `grep` and `git diff --quiet` answer through the exit code. Catch the failure where a non-zero code is a normal answer:
 
 ```ts
-import { finished } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Effect } from "effect";
 
 export const lintFindings = (script: string) =>
-  finished({ command: "node", args: [script] }).pipe(
-    Effect.map(({ output, code }) => ({ clean: code === 0, report: output.trim() })),
+  run("node", [script]).pipe(
+    Effect.as({ clean: true, report: "" }),
+    Effect.catchTag("CommandFailed", ({ output }) =>
+      Effect.succeed({ clean: false, report: output }),
+    ),
   );
 ```
 
+| Field of `CommandFailed` | Value                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `code`                   | The exit code; 127 when the program was not found, 128 and more for a signal |
+| `output`                 | What it wrote to stdout, as a success returns it                             |
+| `message`                | The command, the code, and what it wrote to stdout and stderr                |
+| `command`                | The program and its arguments                                                |
+
+### Show the output
+
+`run("vp", ["run", "build"], { show: true })` also writes the output to the terminal as it comes. Use it for long commands that a person watches.
+
 ### Set the directory and the environment
 
-```ts
-import { mustSucceed } from "@r_masseater/node-repo/process";
+`{ cwd, env }` go into the same options. `env` adds to the environment of the parent. Stdin is closed, so a program that asks for input does not wait. The program belongs to the process group of the caller, so stopping the caller with Ctrl+C or by its group stops the program too.
 
-export const build = mustSucceed({
-  command: "vp",
-  args: ["run", "build"],
-  cwd: "libs/app",
-  env: { NODE_ENV: "production" },
-});
+### Leave a script running
+
+```ts
+import { leaveRunning } from "@r_masseater/node-repo/process";
+
+export const reindex = leaveRunning(new URL("./index-files.ts", import.meta.url), ["--all"]);
 ```
 
-- `env` adds to the parent's environment; it never replaces it.
-- stdin is closed, so a program that asks for input reads end-of-file instead of waiting.
-- `args` reach the program as they are: no shell expands globs, pipes or `$VARS`. Run `sh -c` explicitly when you need a shell.
-
-### Stop a command
-
-Interrupting the effect, for example with `Effect.timeout`, sends SIGTERM and then SIGKILL after `forceKillAfter` (default 10 seconds). Lower it for programs that ignore SIGTERM.
+The script goes on after the caller has ended. What it prints is kept in a log file under `node-repo` in the user's cache directory.
 
 ## Common Mistakes
 
-### HIGH: Reading a command whose non-zero exit is an answer with outputOf
+### HIGH: Passing a command line as the program
 
-```ts
-import { outputOf } from "@r_masseater/node-repo/process";
+`run("git status --short")` looks for a program with that whole name and fails with code 127. Pass the arguments in the second parameter. No shell expands globs, pipes or variables; run `sh` with `-c` when you need one.
 
-export const findings = outputOf({ command: "node", args: ["lint.js"] });
-```
+### MEDIUM: Looking for warnings in the result
 
-When the linter finds a problem and exits with 1, `outputOf` fails with `CommandFailed` and the findings it printed are lost. Use `finished` or `captured`.
-
-### MEDIUM: Expecting outputOf to include stderr
-
-`outputOf` and `finished` collect stdout only and let stderr through to the terminal. Use `captured` to read both streams together.
-
-### MEDIUM: Passing a whole command line as command
-
-`{ command: "git status --short", args: [] }` looks for a program named `git status --short`. Put the program in `command` and each argument in `args`.
+The result of a success is stdout only. Pass `show: true` to see the stderr of a command that succeeds.
 
 ## Completion
 
-- Run the tool against a command that exits with 0 and one that exits with a non-zero code: the first returns its output, the second fails with `CommandFailed` only where you chose `mustSucceed` or `outputOf`.
-- If a call fails with `PlatformError`, the program was not found on `PATH` or `cwd` does not exist.
+- A command that prints nothing gives `""`, and one that exits with 1 fails with `CommandFailed`.
+- When the failure has code 127, the program is not on `PATH`.
 
 ## 出典
 
-- [the process functions](../../src/process.ts) and [their tests](../../src/process.test.ts)
+- [run](../../src/process/run.ts) and [its tests, with the check of this skill](../../src/process/run.test.ts)
+- [leaveRunning](../../src/process/leave-running.ts) and [its tests](../../src/process/leave-running.boundary.test.ts)
 - [the task check](../../tests/skills/run-commands/task.md)

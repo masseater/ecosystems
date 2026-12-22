@@ -111,7 +111,7 @@ export const guard = defineHook({
 });
 ```
 
-The `hook guard` subcommand of the bundled CLI calls `runHook(guard, "guard-cli")`. `entry` must still point inside the plugin directory.
+The `hook guard` subcommand of the bundled CLI runs `handleHook(guard)`, which reads the input from stdin and writes the answer to stdout. `entry` must still point inside the plugin directory.
 
 ## Common Mistakes
 
@@ -146,10 +146,6 @@ The installer runs `pnpm install --prod`, so a hook whose `effect` is a dev depe
 ### MEDIUM: A hook outside the plugin directory
 
 A hook whose `entry` is not under the directory of `plugin.ts` fails `sync` with `HookOutsidePlugin`, because the generated commands are relative to the plugin root. Move the module into the plugin. Source: [moduleIn](../../src/define-plugin/hook-commands.ts).
-
-### MEDIUM: Running a bundled hook with `handleHook` in a bare runtime
-
-`runMain(handleHook(guard).pipe(Effect.provide(NodeServices.layer)))` exits with code 2 for `blockHook`, but nothing writes the reason to stderr, so the agent sees a block without a reason. Start a bundled hook with `runHook` or `runHookWithServices`, which write it. Source: [runHook](../../src/define-hook/run-hook.ts).
 
 ## Completion
 

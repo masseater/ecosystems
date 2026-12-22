@@ -1,4 +1,4 @@
-import { captured } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Config, Effect, FileSystem, Path } from "effect";
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
@@ -44,17 +44,10 @@ const untar = (
   archive: string,
   directory: string,
 ): Effect.Effect<void, ExtractError, ExtractServices> =>
-  Effect.gen(function* run() {
+  Effect.gen(function* extracted() {
     const file = yield* tarFile;
-    const report = yield* captured({
-      cwd: directory,
-      command: file,
-      args: ["-xf", archive, "-C", directory],
-    });
-    yield* Effect.filterOrFail(
-      Effect.succeed(report),
-      ({ valid }) => valid,
-      ({ output }) => toolFailed("tar")(output),
+    yield* run(file, ["-xf", archive, "-C", directory], { cwd: directory }).pipe(
+      Effect.mapError(({ message }) => toolFailed("tar")(message)),
     );
   });
 

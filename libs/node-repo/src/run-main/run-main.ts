@@ -1,77 +1,53 @@
-import { runMain as nodeRuntimeRunMain } from "@effect/platform-node-shared/NodeRuntime";
-import { Console, Effect, Layer } from "effect";
-import { FetchHttpClient } from "effect/http";
-import type { HttpClient } from "effect/http";
-import { Otlp, OtlpSerialization } from "effect/observability";
+import { runMain } from "@effect/platform-node-shared/NodeRuntime";
+import { Cause, Console, Effect, Layer } from "effect";
+import type { Config } from "effect";
+import { Command } from "effect/cli";
+import type { CliError } from "effect/cli";
 
-import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
-import type { NodeServices } from "#/node-services.ts";
 import { profiled } from "#/process-profile/index.ts";
 import { withEnvironmentParent } from "#/process-trace/index.ts";
-import { flushUsage } from "#/usage-meter.ts";
+import { flushUsage } from "#/usage/index.ts";
 
-import { reportOf } from "./report.ts";
+import { CommandName } from "./command-name.ts";
+import { printFailure } from "./print-failure.ts";
+import { servicesOf } from "./services.ts";
+import type { Platform } from "./services.ts";
 
-/**
- * @hime5 node-repo.run-main.platform-type
- * @internal
- */
-export type Platform = NodeServices | HttpClient.HttpClient;
+type Entry<Name extends string, Input, ContextInput, Failure> = Readonly<{
+  command: Command.Command<Name, Input, ContextInput, Failure, Platform>;
+}>;
 
-/** @internal */
-export type Run<Provided> = <Success, Failure>(
-  program: Effect.Effect<Success, Failure, Platform | Provided>,
-) => void;
-
-/** @hime5 node-repo.run-main.platform */
-const platform = Layer.mergeAll(nodeServices, FetchHttpClient.layer);
-
-const runWithTracingAnd =
-  <Provided, LayerFailure>({
-    serviceName,
-    services,
-  }: Readonly<{
-    serviceName: string;
-    services: Layer.Layer<Provided, LayerFailure, Platform>;
-  }>): Run<Provided> =>
-  (program) => {
-    const tracing = Otlp.layerFromConfig({ resource: { serviceName } }).pipe(
-      Layer.provide(OtlpSerialization.layerJson),
-      Layer.provide(FetchHttpClient.layer),
-    );
-    const provided = Layer.provideMerge(services, platform);
-    const report = reportOf(serviceName);
-    const withProfiling = profiled(serviceName);
-    nodeRuntimeRunMain(
-      Layer.mergeAll(tracing, provided).pipe(
-        Layer.build,
-        Effect.flatMap(withProfiling),
-        Effect.flatMap((context) =>
-          program.pipe(
-            Effect.withSpan(serviceName),
-            withEnvironmentParent,
-            Effect.provideContext(context),
-          ),
-        ),
-        Effect.scoped,
-        Effect.ensuring(flushUsage),
-        Effect.tapCause((cause) => {
-          const lines = report(cause);
-          return Effect.forEach(lines, (line) => Console.error(line), {
-            concurrency: 1,
-            discard: true,
-          });
-        }),
-      ),
-      { disableErrorReporting: true },
-    );
-  };
-
-const runWithTracing = (serviceName: string): Run<never> =>
-  runWithTracingAnd({ serviceName, services: Layer.empty });
+const running = <const Name extends string, Input, ContextInput, Failure>(
+  version: string,
+  { command }: Entry<Name, Input, ContextInput, Failure>,
+): Effect.Effect<void, CliError.CliError | Config.ConfigError | Failure> => {
+  const { name } = command;
+  const withProfile = profiled(name);
+  const program = Command.run(command, { version }).pipe(
+    Effect.withSpan(name),
+    withEnvironmentParent,
+    Effect.provideService(CommandName, name),
+  );
+  return servicesOf(name).pipe(
+    Layer.build,
+    Effect.flatMap(withProfile),
+    Effect.flatMap((context) => Effect.provideContext(program, context)),
+    Effect.scoped,
+    Effect.ensuring(flushUsage),
+    Effect.tapCause(printFailure(name)),
+  );
+};
 
 /** @internal */
-export const runMainWith = runWithTracingAnd;
-
-/** @internal */
-export const runMain = runWithTracing;
+export const launch = <const Name extends string, Input, ContextInput, Failure>(
+  { version }: Readonly<{ version: string }>,
+  entry:
+    | Entry<Name, Input, ContextInput, Failure>
+    | Promise<Entry<Name, Input, ContextInput, Failure>>,
+): void => {
+  Effect.promise(() => Promise.resolve(entry)).pipe(
+    Effect.tapCause((cause) => cause.pipe(Cause.pretty, Console.error)),
+    Effect.flatMap((loaded) => running(version, loaded)),
+    runMain({ disableErrorReporting: true }),
+  );
+};

@@ -3,7 +3,13 @@ import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, String as Str } from "effect";
 import { array, boolean, constantFrom, integer, oneof, record, string } from "fast-check";
 
-import { excerpt, japaneseLetterCount, textBlocksOf, withoutLeadingNewline } from "./text.ts";
+import {
+  excerpt,
+  japaneseLetterCount,
+  lineStartAt,
+  textBlocksOf,
+  withoutLeadingNewline,
+} from "./text.ts";
 
 /** @hime5 quinvaro.test.text.runs */
 const RUNS = 100;
@@ -203,4 +209,35 @@ oracleProperty({
       observedResult(observations),
       expected,
     ) ?? pass,
+});
+
+const lineStartSpec = (text: string, offset: number): number => {
+  let start = ZERO;
+  for (const [index, char] of Arr.fromIterable(text).entries()) {
+    if (index < offset && char === "\n") {
+      start = index + ONE;
+    }
+  }
+  return start;
+};
+
+oracleProperty({
+  id: "quinvaro.line-start-at",
+  owns: ["src/text/text.ts#lineStartAt"],
+  law: {
+    statement: "lineStartAt returns the offset right after the last newline before an offset.",
+    authority: AUTHORITY,
+    limits: "Evaluated on texts of up to 12 characters.",
+  },
+  histories: {
+    arbitrary: record({ text: body, offset: integer({ min: 0, max: 12 }) }),
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: (plan) => lineStartSpec(plan.text, plan.offset),
+  driver: (plan, observe) => {
+    observe(RESULT, lineStartAt(plan.text, plan.offset));
+  },
+  check: (_plan, observations, expected) =>
+    differs(RESULT, "lineStartAt finds the line", observedResult(observations), expected) ?? pass,
 });

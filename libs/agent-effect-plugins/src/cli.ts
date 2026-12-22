@@ -1,6 +1,6 @@
 import manifest from "@r_masseater/agent-effect-plugins/package.json" with { type: "json" };
-import { runMain } from "@r_masseater/node-repo/node-main";
-import { Array as Arr, Console, Effect, Option, Path, Schema, pipe } from "effect";
+import { reportFindings } from "@r_masseater/node-repo/findings";
+import { Array as Arr, Console, Effect, Option, Path, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
 import { findPlugins, planPlugin, writePlugin } from "#/sync-plugin/index.ts";
@@ -8,13 +8,6 @@ import type { PluginSync } from "#/sync-plugin/index.ts";
 
 /** @hime5 agent-effect-plugins.cli.current-directory */
 const CURRENT_DIRECTORY = ".";
-
-const taggedError = Schema.TaggedError;
-
-class StalePlugins extends taggedError<StalePlugins, { readonly brand: unique symbol }>()(
-  "StalePlugins",
-  { count: Schema.Finite },
-) {}
 
 /** @hime5 agent-effect-plugins.cli.directories-argument */
 const directories = Argument.String("directory").pipe(
@@ -33,52 +26,51 @@ const plansIn = Effect.fn(function* plansIn(given: readonly string[]) {
   return yield* Effect.forEach(Arr.dedupe(Arr.flatten(found)), planPlugin, { concurrency: 4 });
 });
 
-const linesOf = (plans: readonly PluginSync[], verb: string): readonly string[] =>
+const filesOf = (plans: readonly PluginSync[]): readonly string[] =>
   pipe(
     plans,
     Arr.flatMap(({ directory, stale }) =>
       pipe(
         stale,
-        Arr.map(({ path }) => `${verb} ${directory}/${path}`),
+        Arr.map(({ path }) => `${directory}/${path}`),
       ),
     ),
   );
-
-const report = (plans: readonly PluginSync[], verb: string): Effect.Effect<readonly string[]> => {
-  const lines = linesOf(plans, verb);
-  return Effect.forEach(lines, (line) => Console.log(line), {
-    concurrency: 1,
-    discard: true,
-  }).pipe(Effect.as(lines));
-};
 
 /** @hime5 agent-effect-plugins.cli.sync-command */
 const sync = Command.make("sync", { directories }, ({ directories: given }) =>
   Effect.gen(function* syncPlugins() {
     const plans = yield* plansIn(given);
     yield* Effect.forEach(plans, writePlugin, { concurrency: 1, discard: true });
-    yield* report(plans, "wrote");
+    yield* Effect.forEach(filesOf(plans), (file) => Console.log(`wrote ${file}`), {
+      concurrency: 1,
+      discard: true,
+    });
   }),
 ).pipe(Command.withDescription("Write the generated files of every plugin.ts"));
 
 /** @hime5 agent-effect-plugins.cli.check-command */
 const check = Command.make("check", { directories }, ({ directories: given }) =>
   Effect.gen(function* checkPlugins() {
+    const path = yield* Path.Path;
     const plans = yield* plansIn(given);
-    const stale = yield* report(plans, "stale");
-    yield* Effect.when(
-      StalePlugins.make({ count: stale.length }),
-      Effect.succeed(Arr.isReadonlyArrayNonEmpty(stale)),
+    const findings = pipe(
+      filesOf(plans),
+      Arr.map((file) => ({
+        rule: "stale-plugin-file",
+        file: path.relative(path.resolve(CURRENT_DIRECTORY), file),
+        message: "This is not what plugin.ts describes. Run agent-effect-plugins sync.",
+      })),
     );
+    yield* reportFindings({ findings });
   }),
 ).pipe(Command.withDescription("Fail when a generated file differs from its plugin.ts"));
 
-/** @hime5 agent-effect-plugins.cli.root-command */
-const command = Command.make("agent-effect-plugins").pipe(
+/**
+ * @hime5 agent-effect-plugins.cli.root-command
+ * @internal
+ */
+export const command = Command.make("agent-effect-plugins").pipe(
   Command.withDescription(manifest.description),
   Command.withSubcommands([sync, check]),
 );
-
-export const runCli = (): void => {
-  command.pipe(Command.run({ version: manifest.version }), runMain("agent-effect-plugins"));
-};

@@ -1,5 +1,5 @@
 import { SKILL_FILE } from "@r_masseater/glossary";
-import { captured } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { afterFirstSegment, isInside, parent } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
@@ -33,7 +33,7 @@ import { skillNameOf } from "./skill-frontmatter.ts";
 export type GitServices =
   | FileSystem.FileSystem
   | Path.Path
-  | Effect.Services<ReturnType<typeof captured>>;
+  | Effect.Services<ReturnType<typeof run>>;
 
 /** @hime5 vite-plus-adopt.archive.git-error */
 type GitError = VpToolsError | PlatformError.PlatformError;
@@ -185,11 +185,8 @@ const GIT_PREFIX = "archive/";
 const git =
   (cwd: string) =>
   (args: readonly string[]): Effect.Effect<void, GitError, GitServices> =>
-    captured({ cwd, command: "git", args }).pipe(
-      Effect.filterOrFail(
-        ({ valid }) => valid,
-        ({ output }) => toolFailed(`git ${Arr.join(args, " ")}`)(output),
-      ),
+    run("git", args, { cwd }).pipe(
+      Effect.mapError(({ message }) => toolFailed("git")(message)),
       Effect.asVoid,
     );
 

@@ -1,16 +1,16 @@
-# Read a pull request in an Actions step
+# Set a variable for the later steps
 
 ## Task
 
-Write `step.ts` exporting `pullRequestStep`, an Effect for a GitHub Actions step that reads the pull request numbered by `PR_NUMBER` in the workflow's repository and sets the step outputs `title` and `draft`.
+Write an Effect for a GitHub Actions step that makes `TARGET=main` an environment variable of every later step.
 
 ## Fixture
 
-A fake `HttpClient` that answers only `https://api.github.com/repos/octo/app/pulls/7`, and `GITHUB_REPOSITORY`, `GH_TOKEN`, `GITHUB_OUTPUT` and `PR_NUMBER` in the environment. The solutions the check runs are in [the fixture](../../../src/skill-tasks/skill-tasks.test.fixture.ts).
+`GITHUB_ENV` names a file that the check reads as the runner does.
 
 ## Check
 
-[The check](../../../src/skill-tasks/skill-tasks.test.ts) runs the solution in a temporary workspace that links this package, under the describe block `skill task: write-actions-steps`.
+[The check](../../../src/actions/commands.test.ts) runs the solutions, under the describe block `skill task: write-actions-steps`.
 
-- Expected: One request to `https://api.github.com/repos/octo/app/pulls/7` with `Bearer token-for-test`, success, and `title=Fix login` and `draft=false` in the output file.
-- The mistake the skill warns about: A solution that passes `repos/<owner>/<repo>/pulls/7` as the path requests a doubled path, fails, and writes no outputs.
+- Expected: `TARGET_SOLUTIONS.correct` writes `TARGET=main` to the file.
+- The mistake the skill warns about: `TARGET_SOLUTIONS.ownProcess` sets the variable of its own process, and the file stays empty.

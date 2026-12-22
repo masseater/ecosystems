@@ -1,7 +1,6 @@
-import { resolvedViteConfigIn } from "@r_masseater/node-repo/vite-config";
-import { Effect, Function as Fn, Option } from "effect";
-import type { FileSystem, Path } from "effect";
+import { Array as Arr, Effect, FileSystem, Function as Fn, Option, Path, pipe } from "effect";
 
+import { attempt } from "#/attempt.ts";
 import type { ToolSection, ToolSections } from "#/config/index.ts";
 import { configMissing, toolFailed } from "#/errors.ts";
 import type { VpToolsError } from "#/errors.ts";
@@ -12,19 +11,40 @@ import type { VpToolsError } from "#/errors.ts";
  */
 export type FileServices = FileSystem.FileSystem | Path.Path;
 
+/** @hime5 vite-plus-adopt.vite-config.config-files */
+const CONFIG_FILES = ["vite.config.ts", "vite.config.mts", "vite.config.js", "vite.config.mjs"];
+
+/** @hime5 vite-plus-adopt.vite-config.loaded */
+const loaded = new Map<string, Promise<ToolSections>>();
+
+const configFileIn = Effect.fn(function* configFileIn(root: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const found = yield* Effect.findFirst(
+    pipe(
+      CONFIG_FILES,
+      Arr.map((name) => path.join(root, name)),
+    ),
+    (file) => fs.exists(file).pipe(Effect.orElseSucceed(() => false)),
+  );
+  return yield* Effect.fromOption(found).pipe(
+    Effect.mapError(() => configMissing(`No vite.config file in ${root}`)),
+  );
+});
+
 /** @internal */
 export const loadViteConfig = (
   root: string,
 ): Effect.Effect<ToolSections, VpToolsError, FileServices> =>
-  resolvedViteConfigIn(root).pipe(
-    Effect.mapError(toolFailed("vite.config")),
-    Effect.flatMap(
-      Option.match({
-        onNone: () => Effect.fail(configMissing(`No vite.config file in ${root}`)),
-        onSome: (config) => Effect.succeed(config),
-      }),
-    ),
-  );
+  Effect.gen(function* load() {
+    const fs = yield* FileSystem.FileSystem;
+    const file = yield* configFileIn(root);
+    const text = yield* fs.readFileString(file).pipe(Effect.mapError(toolFailed(file)));
+    const { resolveConfigFromFile } = yield* attempt(file)(() => import("vite-plus"));
+    return yield* attempt(file)(() =>
+      loaded.getOrInsertComputed(`${file}\0${text}`, () => resolveConfigFromFile(file)),
+    );
+  });
 
 const requireSection =
   <Key extends ToolSection>(key: Key) =>

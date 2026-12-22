@@ -1,4 +1,4 @@
-import { markdownTable } from "@r_masseater/node-repo/text";
+import { markdownTable } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Function as Fn,

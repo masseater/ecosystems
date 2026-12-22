@@ -56,7 +56,7 @@ layer(nodeServices)("guard", (it) => {
 });
 ```
 
-- A hook that fails with `blockHook(reason)` makes `handleHook` fail with an error whose `_tag` is `"HookBlocked"` and whose `reason` is the text; assert it with `Effect.flip`.
+- A block is an ordinary answer: expect `{ "decision": "block", "reason": ... }`, or the `deny` answer on `PreToolUse`.
 - An input for a tool that the hook does not list fails with `ToolNotListed`.
 - Antigravity inputs go through the same `answerTo`: pass `{ conversationId, cwd, hookEventName: "PreToolUse", toolCall: { id, name: "run_command", args: { CommandLine } } }` and expect `{ "decision": "deny", "reason": ... }`.
-- A `UserPromptSubmit` hook under Antigravity remembers the last prompt in a file under `XDG_CACHE_HOME`. Point that variable at a temporary directory in the test, for example with `Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromUnknown({ XDG_CACHE_HOME: directory }))`.
+- A `UserPromptSubmit` hook under Antigravity remembers the last prompt in a database under `XDG_CACHE_HOME`. Point that variable at a temporary directory in the test, for example with `Effect.provideService(ConfigProvider.ConfigProvider, ConfigProvider.fromUnknown({ XDG_CACHE_HOME: directory }))`.

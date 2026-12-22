@@ -77,9 +77,11 @@
     "@andrewbranch/untar.js": "catalog:",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@loaderkit/resolve": "catalog:",
     "@r_masseater/h56m": "catalog:",
+    "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@size-limit/file": "catalog:",
@@ -91,6 +93,7 @@
     "fast-check": "catalog:",
     "fflate": "catalog:",
     "size-limit": "catalog:",
+    "string-width": "catalog:",
     "tsrs": "catalog:stack",
     "validate-npm-package-name": "catalog:",
     "vite": "catalog:",
@@ -99,12 +102,16 @@
   "peerDependencies": {
     "@andrewbranch/untar.js": ">=1.0.4",
     "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": ">=4.1.5",
     "@loaderkit/resolve": ">=1.0.6",
     "@r_masseater/h56m": "catalog:",
+    "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/quinvaro": "workspace:*",
     "cjs-module-lexer": ">=2.3.0",
     "effect": "^4.1.0",
     "fflate": ">=0.8.3",
+    "string-width": ">=9.0.0",
     "tsrs": ">=7.1.0-beta.tsrs5",
     "validate-npm-package-name": ">=8.0.0",
     "vite": "*",
@@ -138,7 +145,7 @@
         "!dist/attw.mjs",
         "!dist/lib-*.mjs"
       ],
-      "limit": "23100 B"
+      "limit": "25500 B"
     },
     {
       "name": "attw",

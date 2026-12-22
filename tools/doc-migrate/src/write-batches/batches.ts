@@ -1,5 +1,5 @@
 import { CONCEPT_TAG } from "@r_masseater/hime5/tool-name";
-import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
+import { packageJsonAbove } from "@r_masseater/kestrion/node";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import {
   Array as Arr,

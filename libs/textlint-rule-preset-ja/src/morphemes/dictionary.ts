@@ -1,19 +1,16 @@
 import { ZipEntry } from "node:zlib";
 
-import { cacheRootEffect } from "@r_masseater/node-repo/cache";
+import { localDirectory } from "@r_masseater/node-repo/local-state";
 import { Array as Arr, Effect, FileSystem, Path, Schema, pipe } from "effect";
 import type { PlatformError } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { version } from "lindera";
 
-/** @hime5 textlint-rule-preset-ja.dictionary.cache */
-const CACHE = "textlint-rule-preset-ja";
+/** @hime5 textlint-rule-preset-ja.dictionary.owner */
+const OWNER = "textlint-rule-preset-ja";
 
 /** @hime5 textlint-rule-preset-ja.dictionary.dictionary */
 const DICTIONARY = "lindera-ipadic";
-
-/** @hime5 textlint-rule-preset-ja.dictionary.ready */
-const READY = "metadata.json";
 
 const taggedError = Schema.TaggedError;
 
@@ -73,27 +70,15 @@ const unpack = (
   FileSystem.FileSystem | Path.Path
 > => Effect.forEach(entries, (entry) => writeEntry(into, entry), { concurrency: 1, discard: true });
 
-const install = Effect.fn(function* install(root: string, release: string) {
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const entries = yield* download(urlOf(release));
-  yield* fs.makeDirectory(root, { recursive: true });
-  const staging = yield* fs.makeTempDirectory({ directory: root });
-  yield* unpack(entries, staging);
-  yield* fs.rename(path.join(staging, DICTIONARY), path.join(root, DICTIONARY)).pipe(Effect.ignore);
-  yield* fs.remove(staging, { recursive: true }).pipe(Effect.ignore);
-});
-
 /** @internal */
 export const dictionaryPath = Effect.fn(function* dictionaryPath() {
-  const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const release = version();
-  const root = yield* cacheRootEffect([CACHE, `${DICTIONARY}-${release}`]);
-  const target = path.join(root, DICTIONARY);
-  const ready = yield* fs.exists(path.join(target, READY));
-  if (!ready) {
-    yield* install(root, release);
-  }
-  return target;
+  const directory = yield* localDirectory({
+    owner: OWNER,
+    name: `${DICTIONARY}-${release}`,
+    fill: (into) =>
+      download(urlOf(release)).pipe(Effect.flatMap((entries) => unpack(entries, into))),
+  });
+  return path.join(directory, DICTIONARY);
 });

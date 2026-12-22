@@ -63,9 +63,6 @@
     "minimatch": ">=11.0.12"
   },
   "peerDependenciesMeta": {
-    "@r_masseater/glossary": {
-      "optional": true
-    },
     "minimatch": {
       "optional": true
     }

@@ -237,7 +237,7 @@ const run = Effect.fn(function* run(input: Input) {
  * @hime5 lint-bench.cli.command
  * @internal
  */
-export const cli = Command.make(
+export const command = Command.make(
   "lint-bench",
   {
     family: Flag.String("family").pipe(Flag.atLeast(ANY_COUNT)),

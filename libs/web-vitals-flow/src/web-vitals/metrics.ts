@@ -1,6 +1,8 @@
-import type { Finding } from "@r_masseater/vpa";
+import type { reportFindings } from "@r_masseater/node-repo/findings";
 import { Array, Number, Option, String, pipe } from "effect";
 import type { FlowResult } from "lighthouse";
+
+type Finding = Parameters<typeof reportFindings>[0]["findings"][number];
 
 /** @hime5 web-vitals-flow.metrics.passing-score */
 const PASSING_SCORE = 0.9;

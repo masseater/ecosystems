@@ -1,9 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import {
-  readWorkspaceManifest,
-  updateWorkspaceManifest,
-} from "@r_masseater/node-repo/kestrion/pnpm";
+import { readWorkspaceManifest, updateWorkspaceManifest } from "@r_masseater/kestrion/pnpm";
 import { Effect, FileSystem, Option, Path } from "effect";
 
 import { NO_DEPENDENCY_INSTALL } from "#/define-plugin/index.ts";

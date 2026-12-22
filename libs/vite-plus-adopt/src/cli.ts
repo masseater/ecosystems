@@ -1,9 +1,5 @@
-import { withHookFlags } from "@r_masseater/node-repo/hook-flags";
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { Effect, Option, Path } from "effect";
-import { Command } from "effect/cli";
-
-import manifest from "#package.json" with { type: "json" };
+import { Command, Flag } from "effect/cli";
 
 import { lintMessageFile, lintMessageText, stagedSecrets } from "./hooks.ts";
 import { prePush } from "./pre-push.ts";
@@ -38,12 +34,30 @@ const inRepository = Effect.fn(function* inRepository(hook: Hook) {
   return yield* hook(path.resolve("."));
 });
 
-/** @hime5 vite-plus-adopt.cli.command */
-const vpa = Command.make("vpa", withHookFlags({}), (input) => inRepository(hookOf(input))).pipe(
-  Command.withDescription("Runs every check configured in vite.config.ts"),
-);
-
-/** @internal */
-export const runCli = (): void => {
-  vpa.pipe(Command.run({ version: manifest.version }), runMain("vpa"));
-};
+/**
+ * @hime5 vite-plus-adopt.cli.command
+ * @internal
+ */
+export const command = Command.make(
+  "vpa",
+  {
+    prepare: Flag.Boolean("prepare").pipe(
+      Flag.withDescription("Installs the skills and tools in vite.config.ts (prepare)"),
+      Flag.withDefault(false),
+    ),
+    staged: Flag.Boolean("staged").pipe(
+      Flag.withDescription("Scans the staged changes for secrets (pre-commit)"),
+      Flag.withDefault(false),
+    ),
+    prePush: Flag.Boolean("pre-push").pipe(
+      Flag.withDescription("Refuses to push a ref other than the checked-out commit (pre-push)"),
+      Flag.withDefault(false),
+    ),
+    commitMsg: Flag.String("commit-msg").pipe(
+      Flag.withDescription("Lints the commit message in this file (commit-msg)"),
+      Flag.optional,
+    ),
+    message: Flag.String("message").pipe(Flag.withDescription("Lints this message"), Flag.optional),
+  },
+  (input) => inRepository(hookOf(input)),
+).pipe(Command.withDescription("Runs every check configured in vite.config.ts"));

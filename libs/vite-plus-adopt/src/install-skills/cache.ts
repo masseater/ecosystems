@@ -1,5 +1,5 @@
 import { Context, Effect, Option } from "effect";
-import type { Path } from "effect";
+import type { FileSystem, Path } from "effect";
 
 import { vpaCacheDirectory } from "#/cache.ts";
 import type { VpToolsError } from "#/errors.ts";
@@ -14,12 +14,14 @@ export const SkillCacheDirectory = Context.Reference<Option.Option<string>>(
  * @hime5 vite-plus-adopt.install-skills.skill-cache-directory
  * @internal
  */
-export const skillCacheDirectory: Effect.Effect<string, VpToolsError, Path.Path> = Effect.gen(
-  function* skillCache() {
-    const configured = yield* SkillCacheDirectory;
-    if (Option.isSome(configured)) {
-      return configured.value;
-    }
-    return yield* vpaCacheDirectory("skills");
-  },
-);
+export const skillCacheDirectory: Effect.Effect<
+  string,
+  VpToolsError,
+  FileSystem.FileSystem | Path.Path
+> = Effect.gen(function* skillCache() {
+  const configured = yield* SkillCacheDirectory;
+  if (Option.isSome(configured)) {
+    return configured.value;
+  }
+  return yield* vpaCacheDirectory("skills");
+});

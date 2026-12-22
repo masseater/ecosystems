@@ -1,7 +1,4 @@
-import { runMainWith, setExitCode } from "@r_masseater/node-repo/node-main";
-import { summaryOf } from "@r_masseater/vpa";
-import type { Finding } from "@r_masseater/vpa";
-import { renderFindings } from "@r_masseater/vpa/run";
+import { reportFindings } from "@r_masseater/node-repo/findings";
 import {
   Array as Arr,
   Clock,
@@ -9,14 +6,11 @@ import {
   Console,
   Duration,
   Effect,
-  Layer,
   Option,
-  Path,
   Predicate,
   Redacted,
   Schedule,
   Schema,
-  String as Str,
   pipe,
 } from "effect";
 import { Command, Flag } from "effect/cli";
@@ -39,7 +33,8 @@ import {
   verifyMarkerAt,
 } from "#/span/index.ts";
 import type { ReceivedSpan } from "#/span/index.ts";
-import packageJson from "#package.json" with { type: "json" };
+
+type Findings = Parameters<typeof reportFindings>[0]["findings"];
 
 /** @hime5 workers-tracing.workers-traces-command.otel-dataset */
 const OTEL_DATASET = "otel";
@@ -375,7 +370,7 @@ const retryInterval = Schedule.spaced(Duration.seconds(RETRY_SECONDS));
 const retryFor = (seconds: number): Schedule.Schedule<number> =>
   retryInterval.pipe(Schedule.upTo({ duration: Duration.seconds(seconds) }));
 
-const findingsOf = (target: string, missing: readonly string[]): readonly Finding[] =>
+const findingsOf = (target: string, missing: readonly string[]): Findings =>
   pipe(
     missing,
     Arr.map((name) => ({
@@ -388,8 +383,11 @@ const findingsOf = (target: string, missing: readonly string[]): readonly Findin
 /** @hime5 workers-tracing.workers-traces-command.account-config */
 const accountConfig = Config.String("CLOUDFLARE_ACCOUNT_ID");
 
-/** @hime5 workers-tracing.workers-traces-command.command */
-const command = Command.make(
+/**
+ * @hime5 workers-tracing.workers-traces-command.command
+ * @internal
+ */
+export const command = Command.make(
   "workers-traces",
   {
     account: Flag.String("account").pipe(
@@ -432,32 +430,17 @@ const command = Command.make(
           }),
         onSome: send,
       });
-      const path = yield* Path.Path;
       const target = Option.getOrElse(request, () =>
         Option.getOrElse(options.service, () => options.account),
       );
-      const found = yield* check(options, sent, expect).pipe(
+      const findings = yield* check(options, sent, expect).pipe(
         Effect.retry({ schedule: retryFor(wait), while: Predicate.isTagged("MissingSpans") }),
-        Effect.map((spans) => ({ spans: render(spans), findings: [] as readonly Finding[] })),
+        Effect.flatMap((spans) => Console.log(render(spans))),
+        Effect.as<Findings>([]),
         Effect.catchTag("MissingSpans", ({ missing }) =>
-          Effect.succeed({ spans: "", findings: findingsOf(target, missing) }),
+          Effect.succeed(findingsOf(target, missing)),
         ),
       );
-      const rendered = yield* renderFindings(path.resolve("."), found.findings);
-      yield* Console.log(
-        pipe(
-          [found.spans, rendered, summaryOf("workers-traces", { findings: found.findings })],
-          Arr.filter(Str.isNonEmpty),
-          Arr.join("\n\n"),
-        ),
-      );
-      yield* setExitCode(Arr.isReadonlyArrayNonEmpty(found.findings));
+      yield* reportFindings({ findings });
     }),
 );
-
-export const runWorkersTraces = (): void => {
-  command.pipe(
-    Command.run({ version: packageJson.version }),
-    runMainWith({ serviceName: "workers-traces", services: Layer.empty }),
-  );
-};

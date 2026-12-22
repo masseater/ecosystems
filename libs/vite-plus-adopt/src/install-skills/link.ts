@@ -1,4 +1,4 @@
-import { captured } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect, FileSystem, Path, pipe } from "effect";
 import type { PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
@@ -39,15 +39,8 @@ const junction = (
   target: string,
   link: string,
 ): Effect.Effect<void, LinkError, ChildProcessSpawner.ChildProcessSpawner> =>
-  captured({
-    cwd: ".",
-    command: "cmd.exe",
-    args: ["/d", "/c", "mklink", "/J", link, target],
-  }).pipe(
-    Effect.filterOrFail(
-      ({ valid }) => valid,
-      ({ output }) => toolFailed("mklink")(output),
-    ),
+  run("cmd.exe", ["/d", "/c", "mklink", "/J", link, target]).pipe(
+    Effect.mapError(({ message }) => toolFailed("mklink")(message)),
     Effect.asVoid,
   );
 

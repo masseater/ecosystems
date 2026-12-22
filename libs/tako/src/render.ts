@@ -1,6 +1,6 @@
 import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
 import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
-import { findPackageJson } from "@r_masseater/node-repo/kestrion/node";
+import { findPackageJson } from "@r_masseater/kestrion/node";
 import {
   Array as Arr,
   Effect,

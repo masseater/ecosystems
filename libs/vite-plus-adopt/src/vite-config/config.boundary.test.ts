@@ -1,8 +1,7 @@
 import { layer as fixtureLayer } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
 import { assertTrue, deepStrictEqual, strictEqual } from "@effect/vitest/utils";
-import { resolvedViteConfigIn } from "@r_masseater/node-repo/vite-config";
-import { Array as Arr, Effect, Exit, FileSystem, Option, Path, Record as Rec } from "effect";
+import { Array as Arr, Effect, Exit, FileSystem, Path, Record as Rec } from "effect";
 import type { Scope } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
@@ -74,15 +73,12 @@ const failsWithoutAConfigFile = Effect.gen(function* failsWithoutAConfigFile() {
   assertTrue(Exit.isFailure(exit));
 });
 
-/** @hime5 vite-plus-adopt.test.config.shares-process-cache */
-const sharesSharedViteConfigCache = Effect.gen(function* sharesSharedViteConfigCache() {
+/** @hime5 vite-plus-adopt.test.config.resolves-once */
+const resolvesOnce = Effect.gen(function* resolvesOnce() {
   const root = yield* directoryWith({ "vite.config.ts": CONFIG });
-  const loaded = yield* loadViteConfig(root);
-  const shared = yield* resolvedViteConfigIn(root).pipe(Effect.orDie);
-  assertTrue(Option.isSome(shared));
-  if (Option.isSome(shared)) {
-    strictEqual(loaded, shared.value);
-  }
+  const first = yield* loadViteConfig(root);
+  const second = yield* loadViteConfig(root);
+  strictEqual(first, second);
 });
 
 /** @hime5 vite-plus-adopt.test.config.fails-on-broken-config */
@@ -99,10 +95,7 @@ layer(fixtureLayer)("loading vite.config.ts", (it) => {
 
   it.effect("fails when there is no vite.config file", () => failsWithoutAConfigFile);
 
-  it.effect(
-    "shares resolvedViteConfigIn cache with @r_masseater/node-repo",
-    () => sharesSharedViteConfigCache,
-  );
+  it.effect("resolves a config file once in a process", () => resolvesOnce);
 
   it.effect("fails with tool-failed when vite.config cannot be loaded", () => failsOnBrokenConfig);
 });

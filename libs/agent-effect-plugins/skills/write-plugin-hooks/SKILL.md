@@ -5,7 +5,7 @@ description: Use when writing or changing the code of a Claude Code or Antigravi
 
 # write-plugin-hooks
 
-A hook is one module under the plugin root that exports the value of `defineHook` and starts it only when Node runs the file. Write it in this order: pick the events and tools, return an answer, block only through `blockHook`, give it services, then check it by piping a sample input into the file.
+A hook is one module under the plugin root that exports the value of `defineHook` and starts it only when Node runs the file. Write it in this order: pick the events and tools, return an answer, block by answering, give it services, then check it by piping a sample input into the file.
 
 ## 出典
 
@@ -101,20 +101,23 @@ if (import.meta.main) {
 
 ### Block
 
-Fail with `blockHook(reason)` to block: `runHook` writes the reason to stderr and exits with code 2, which Claude Code reads as a block and shows to the agent. Every other failure, including a decoding error or a defect, exits with code 1 and blocks nothing.
+A block is an answer: `deny(reason)` on `PreToolUse`, `{ decision: "block", reason }` on `Stop`, `UserPromptSubmit`, `PostToolUse` and the other events that accept `decision`. Claude Code shows the reason to the agent. A failure of the Effect, including a decoding error or a defect, exits with code 1 and blocks nothing.
 
 A `Stop` hook that keeps the agent working must let it stop once it is already continuing because of a stop hook, or it loops:
 
 ```ts
 import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
-import { blockHook } from "@r_masseater/node-repo/plugin-kit";
 import { Effect } from "effect";
 
 export const keepGoing = defineHook({
   entry: import.meta.url,
   on: { Stop: {} },
   run: (input) =>
-    input.stop_hook_active ? Effect.succeed({}) : blockHook("Run the tests before you stop."),
+    Effect.succeed(
+      input.stop_hook_active
+        ? {}
+        : { decision: "block" as const, reason: "Run the tests before you stop." },
+    ),
 });
 
 if (import.meta.main) {
@@ -189,7 +192,7 @@ runHook(guard, "guard-plugin");
 
 ### MEDIUM: Throwing or dying to block
 
-A thrown error or `Effect.die` exits with code 1, which Claude Code reports as a hook error and does not block. Return `deny(reason)` on `PreToolUse`, or fail with `blockHook(reason)`. Source: [blockHook in the README](../../README.md).
+A thrown error or `Effect.die` exits with code 1, which Claude Code reports as a hook error and does not block. Return `deny(reason)` on `PreToolUse`, or `{ decision: "block", reason }` on the other events. Source: [the answer schema](../../src/claude/outputs.ts).
 
 ### MEDIUM: Expecting every Claude Code tool name in Antigravity
 
@@ -197,7 +200,7 @@ A thrown error or `Effect.die` exits with code 1, which Claude Code reports as a
 
 ## Completion
 
-- Piping a sample input into `node hooks/<file>.ts` prints the expected answer, prints nothing for a silent answer, or exits with code 2 and the reason on stderr for a block.
+- Piping a sample input into `node hooks/<file>.ts` prints the expected answer, or nothing for a silent answer, and exits with code 0.
 - `node -e 'await import("./hooks/<file>.ts")' < /dev/null` prints nothing and exits with code 0. If it prints an error, `runHook` is not behind `if (import.meta.main)`.
 - When the hook needs a unit test, read [testing hooks](references/testing.md).
 - Register the hook and regenerate the plugin files with <skill:@r_masseater/agent-effect-plugins#generate-plugin-files>.

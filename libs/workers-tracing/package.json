@@ -42,11 +42,9 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
-    "@npmcli/package-json": "catalog:",
-    "@r_masseater/glossary": "workspace:*",
+    "@effect/sql-sqlite-node": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/vpa": "catalog:",
     "@r_masseater/workers-otel": "workspace:*",
     "@tanstack/oracles": "catalog:",
     "@types/node": "catalog:",
@@ -54,20 +52,15 @@
     "fast-check": "catalog:",
     "publint": "catalog:",
     "string-width": "catalog:",
-    "vite": "catalog:",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.2",
-    "@npmcli/package-json": "^8.0.1",
-    "@r_masseater/glossary": "workspace:*",
+    "@effect/sql-sqlite-node": ">=4.1.5",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/vpa": "catalog:",
     "effect": "^4.1.2",
-    "string-width": "^9.0.0",
-    "vite": "*",
-    "vite-plus": ">=1.10.0"
+    "string-width": "^9.0.0"
   },
   "engines": {
     "node": ">=26.13.1"

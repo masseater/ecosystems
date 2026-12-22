@@ -1,4 +1,4 @@
-import { mustSucceed, outputOf } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import {
   Array as Arr,
   Config,
@@ -25,10 +25,7 @@ const PUBLIC = ".pub";
 const SECRETS_FILE = "secrets.env";
 
 const hasKey = Effect.fn(function* hasKey(environment: string) {
-  const present = yield* outputOf({
-    command: "gh",
-    args: ["api", `${environment}/secrets`, "--jq", ".secrets[].name"],
-  });
+  const present = yield* run("gh", ["api", `${environment}/secrets`, "--jq", ".secrets[].name"]);
   return pipe(present, Str.split("\n"), Arr.contains(SECRET));
 });
 
@@ -38,7 +35,7 @@ const generate = Effect.gen(function* generate() {
   const path = yield* Path.Path;
   const directory = yield* fileSystem.makeTempDirectoryScoped();
   const key = path.join(directory, KEY);
-  yield* mustSucceed({ command: "tauri", args: ["signer", "generate", "--ci", "-w", key] });
+  yield* run("tauri", ["signer", "generate", "--ci", "-w", key]);
   const privateKey = yield* fileSystem.readFileString(key);
   const publicKey = yield* fileSystem.readFileString(`${key}${PUBLIC}`);
   return { privateKey, publicKey: Str.trim(publicKey) };
@@ -51,10 +48,16 @@ const store = Effect.fn(function* store(repository: string, environment: string)
   const directory = yield* fileSystem.makeTempDirectoryScoped();
   const secrets = path.join(directory, SECRETS_FILE);
   yield* fileSystem.writeFileString(secrets, `${SECRET}="${Str.trim(privateKey)}"\n`);
-  yield* outputOf({
-    command: "gh",
-    args: ["secret", "set", "--env-file", secrets, "--env", environment, "--repo", repository],
-  });
+  yield* run("gh", [
+    "secret",
+    "set",
+    "--env-file",
+    secrets,
+    "--env",
+    environment,
+    "--repo",
+    repository,
+  ]);
   return publicKey;
 });
 
@@ -69,7 +72,7 @@ const ensureKey = Effect.fn(function* ensureKey(name: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const environment = environmentOf(name);
   const api = `repos/${repository}/environments/${environment}`;
-  yield* outputOf({ command: "gh", args: ["api", "-X", "PUT", api] });
+  yield* run("gh", ["api", "-X", "PUT", api]);
   if (yield* hasKey(api)) {
     return Option.none();
   }

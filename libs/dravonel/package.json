@@ -1,0 +1,62 @@
+{
+  "name": "@r_masseater/dravonel",
+  "version": "0.1.0",
+  "description": "Reads a shell command line and lists every program that it would start, with its arguments and the files it writes to, through wrappers such as sudo and env, pipes into xargs, find -exec, sh -c and variables.",
+  "keywords": [
+    "bash",
+    "effect",
+    "guard",
+    "hook",
+    "parser",
+    "shell",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/dravonel#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/dravonel"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@r_masseater/quinvaro": "workspace:*",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "unbash": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@r_masseater/quinvaro": "workspace:*",
+    "effect": "^4.1.0",
+    "unbash": ">=6.0.6"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

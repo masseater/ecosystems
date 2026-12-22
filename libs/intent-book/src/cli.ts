@@ -1,5 +1,3 @@
-import manifest from "@r_masseater/intent-book/package.json" with { type: "json" };
-import { runMain } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Boolean as Bool, Console, Effect, Path, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
@@ -39,8 +37,11 @@ const build = Effect.fn(function* build(input: {
   yield* Console.log(`${books.length} package(s), ${files.length} files -> ${input.out}`);
 });
 
-/** @hime5 intent-book.cli.command */
-const command = Command.make(
+/**
+ * @hime5 intent-book.cli.command
+ * @internal
+ */
+export const command = Command.make(
   "intent-book",
   {
     directories: Argument.String("package").pipe(
@@ -68,8 +69,3 @@ const command = Command.make(
       landing: !input.noLanding,
     }),
 );
-
-/** @internal */
-export const runCli = (): void => {
-  command.pipe(Command.run({ version: manifest.version }), runMain("intent-book"));
-};

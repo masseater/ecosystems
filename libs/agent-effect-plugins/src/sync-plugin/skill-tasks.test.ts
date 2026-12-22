@@ -45,7 +45,7 @@ const SUCCESS = 0;
 const PLUGIN_FILE = "plugin.ts";
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.linked-packages */
-const LINKED = ["effect", "@effect/platform-node"];
+const LINKED = ["effect", "@effect/platform-node-shared"];
 
 /** @hime5 agent-effect-plugins.test.skill-tasks.ran */
 type Ran = Readonly<{ code: number; stdout: string; stderr: string }>;

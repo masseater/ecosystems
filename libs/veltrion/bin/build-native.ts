@@ -1,11 +1,6 @@
 #!/usr/bin/env node
-import { enableCompileCache } from "node:module";
+import { start } from "@r_masseater/node-repo/command";
 
-enableCompileCache();
+import manifest from "#package.json" with { type: "json" };
 
-const { runBuildNative } = await import("#/build-native.ts");
-
-runBuildNative({
-  packageDir: `${import.meta.dirname}/..`,
-  workspaceDir: `${import.meta.dirname}/../../..`,
-});
+start(manifest, import("#/build-native.ts"));

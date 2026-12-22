@@ -1,6 +1,6 @@
 ---
 name: reuse-portable-helpers
-description: Use before writing a small helper in TypeScript that must run on Cloudflare Workers, in a browser or on Node.js - failing on a non-2xx HTTP response with its body, waiting until a server answers, reading a Bearer token or server-sent event data lines, hashing with SHA-256, gunzipping, escaping an HTML attribute, reading text or attributes of parse5 nodes, turning a failure or Cause into a message, averaging numbers, computing something once, collecting the strings in JSON, checking an ISO date, writing m:ss clocks, dot products and unit vectors, the host of a URL, overlapping spans, a seeded random sequence, or the path of tree nodes at an offset. Covers the subpaths of @r_masseater/quinvaro other than path and glob.
+description: Use before writing a small helper in TypeScript that must run on Cloudflare Workers, in a browser or on Node.js - failing on a non-2xx HTTP response with its body, waiting until a server answers, reading a Bearer token or server-sent event data lines, hashing with SHA-256, gunzipping, escaping an HTML attribute, reading text or attributes of parse5 nodes, turning a failure or Cause into a message, averaging numbers, computing something once, writing a value as JSON, collecting the strings in JSON, reading the named groups of a regular expression match, writing a Markdown table, the start of the line at an offset, checking an ISO date, writing m:ss clocks, dot products and unit vectors, the host of a URL, overlapping spans, a seeded random sequence, or the path of tree nodes at an offset. Covers the subpaths of @r_masseater/quinvaro other than path and glob.
 ---
 
 # reuse-portable-helpers
@@ -48,6 +48,10 @@ const fetchJson = (url: string) =>
 | 0 for NaN and infinities, an average                                      | `finiteOrZero(value)`, `mean(values): Option<number>` from `number`                                                          |
 | Compute a value on first use                                              | `once(make)` from `once`                                                                                                     |
 | Every string inside a JSON value                                          | `stringsIn(value)` from `json`                                                                                               |
+| Any value as JSON, or as `String(value)` when JSON cannot hold it         | `toJson(value)` from `json`                                                                                                  |
+| The named groups of a pattern, or one group of a match                    | `groupsOf(pattern)(text)`, `groupOf(name)(match)` from `match`, both as an `Option`                                          |
+| A Markdown table from records                                             | `markdownTable(columns)(rows)` from `table`                                                                                  |
+| The offset where the line at an offset starts                             | `lineStartAt(text, offset)` from `text`                                                                                      |
 | `YYYY-MM-DD` that names a real day                                        | `isIsoDate(text)` from `date`                                                                                                |
 | `m:ss` and `m:ss.t`                                                       | `clock(seconds)`, `preciseClock(seconds)` from `time`                                                                        |
 | Dot product and unit vector                                               | `dot(left, right)`, `normalize(vector)` from `vector`                                                                        |
@@ -95,5 +99,8 @@ request.headers.get("authorization")?.replace("Bearer ", "");
 - [HTTP](../../src/http/http.ts)
 - [Encoding](../../src/encoding/encoding.ts)
 - [Text](../../src/text/text.ts)
+- [JSON](../../src/json/json.ts)
+- [Matches](../../src/match/match.ts)
+- [Tables](../../src/table/table.ts)
 - [Causes](../../src/cause/cause.ts)
 - [HTML trees](../../src/html-tree/html-tree.ts)

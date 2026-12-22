@@ -1,0 +1,86 @@
+{
+  "name": "@r_masseater/morvexa",
+  "version": "0.1.0",
+  "description": "Runs an Effect RPC server on this machine for command-line tools, hooks and desktop apps: starts it on demand, keeps a single copy, checks a token, stops it when idle, and connects to it from Node.js or a web view.",
+  "keywords": [
+    "background-server",
+    "daemon",
+    "effect",
+    "local-server",
+    "rpc",
+    "tanstack-intent",
+    "websocket"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/morvexa#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/morvexa"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./package.json": "./package.json",
+    "./web": "./src/web.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./client": "./dist/client.mjs",
+      "./package.json": "./package.json",
+      "./web": "./dist/web.mjs"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@r_masseater/node-repo": "workspace:*",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "publint": "catalog:",
+    "srvx": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
+    "@r_masseater/node-repo": "workspace:*",
+    "effect": "^4.1.0",
+    "srvx": ">=1.0.10"
+  },
+  "peerDependenciesMeta": {
+    "@effect/platform-node-shared": {
+      "optional": true
+    },
+    "@effect/sql-sqlite-node": {
+      "optional": true
+    },
+    "@r_masseater/node-repo": {
+      "optional": true
+    },
+    "srvx": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

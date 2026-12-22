@@ -4,5 +4,5 @@ This workspace holds the functions that more than one package in masseater's rep
 
 - Use only `effect`, `@r_masseater/glossary` and the web platform APIs that all three runtimes have, such as `fetch`, `Request`, `Response`, Web Crypto and Web Streams. Do not import Node.js modules, touch a file system or start a process.
 - Do not expose types of `effect/http` or other unstable `effect` modules in a signature. Describe what a function reads with an interface of its own, as `okOr` does with `Answered`.
-- Functions that only Node.js callers use belong in `@r_masseater/node-repo`.
+- Functions that need Node.js belong in the package of their domain, such as `@r_masseater/node-repo` or `@r_masseater/kestrion`.
 - Each subpath has a skill in `skills/` that lists its functions. Update the skill when a function is added, renamed or removed.
