@@ -1,5 +1,3 @@
-import manifest from "@r_masseater/mdlct/package.json" with { type: "json" };
-import { runMainWith } from "@r_masseater/node-repo/node-main";
 import { Array as Arr, Boolean as Bool, Console, Effect, Layer, Option, Path, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 import { Digest } from "effect/crypto";
@@ -57,18 +55,11 @@ const archiveCommand = Command.make("archive", { directory: directoryArgument },
   archive(input.directory),
 );
 
-/** @hime5 mdlct.cli.root-command */
-const command = Command.make("mdlct").pipe(
+/**
+ * @hime5 mdlct.cli.root-command
+ * @internal
+ */
+export const command = Command.make("mdlct").pipe(
   Command.withSubcommands([archiveCommand, intentCommand]),
+  Command.provide(Layer.mergeAll(Digest.layerWebCrypto, WaybackClient)),
 );
-
-/** @internal */
-export const runCli = (): void => {
-  command.pipe(
-    Command.run({ version: manifest.version }),
-    runMainWith({
-      serviceName: "mdlct",
-      services: Layer.mergeAll(Digest.layerWebCrypto, WaybackClient),
-    }),
-  );
-};

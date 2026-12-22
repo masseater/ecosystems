@@ -1,6 +1,6 @@
 ---
 name: write-plugin-hooks
-description: Use when writing or changing the code of a Claude Code or Antigravity plugin hook in TypeScript with Effect and @r_masseater/agent-effect-plugins, such as a guard that denies or allows a tool call, a hook that adds context at session start or on each prompt, a Stop hook that keeps the agent working, a hook that needs files, HTTP or its own services, typed input for an MCP tool, a unit test of a hook, or one hook body that must behave the same under Antigravity. For listing hooks in plugin.json and hooks.json and keeping those files in sync, use generate-plugin-files.
+description: Use when writing or changing the code of a Claude Code or Antigravity plugin hook in TypeScript with Effect and @r_masseater/agent-effect-plugins, such as a guard that denies or allows a tool call, a hook that adds context at session start or on each prompt, a Stop hook that keeps the agent working, a hook that needs files, HTTP or its own services, typed input for an MCP tool, a hook or mod that sends the conversation to a model with a small context, a unit test of a hook, or one hook body that must behave the same under Antigravity. For listing hooks in plugin.json and hooks.json and keeping those files in sync, use generate-plugin-files.
 ---
 
 # write-plugin-hooks
@@ -167,6 +167,22 @@ declare module "@r_masseater/agent-effect-plugins" {
   }
 }
 ```
+
+### Send the conversation to another model
+
+A hook that has another model judge the session shortens the conversation to that model's limit with `fitHistory`. It replaces every tool result with a note of its length and shortens the rest only as far as `maxTokens` needs, the first message and the `recent` last ones after all others. This entry also needs the optional peer `@r_masseater/quinvaro`:
+
+```ts
+import { fitHistory } from "@r_masseater/agent-effect-plugins/history";
+import { Effect } from "effect";
+
+export const stateOf = (messages: Parameters<typeof fitHistory>[0]) =>
+  fitHistory(messages, { maxTokens: 25_000, recent: 6 }).pipe(
+    Effect.map(({ history }) => ({ goal: "Is the task finished?", history })),
+  );
+```
+
+Count the text around `history` with `estimateTokens` and take it off `maxTokens`. To ask about single tool calls, name them by the `id` that `finishedCalls(messages, recent)` gives them, which is the one `history` shows. `HistoryTooLarge` means that not even the shortest form fits. Source: [the stages](../../src/history/stages.ts).
 
 ### Run under Antigravity
 

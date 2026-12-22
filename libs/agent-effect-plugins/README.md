@@ -60,6 +60,22 @@ declare module "@r_masseater/agent-effect-plugins" {
 }
 ```
 
+## Ask another model about the conversation
+
+A hook that has a smaller model judge the session, or a mod that compacts it, must send the conversation within that model's token limit. `fitHistory` shortens it only as far as needed. The entry also imports `@r_masseater/quinvaro`, an optional peer:
+
+```sh
+vp add @r_masseater/quinvaro
+```
+
+```ts
+import { fitHistory } from "@r_masseater/agent-effect-plugins/history";
+
+const { history, tokens } = yield * fitHistory(messages, { maxTokens: 25_000, recent: 6 });
+```
+
+`messages` holds the `role`, `text`, `toolUses` and `toolResults` of each message, oldest first. Every tool result becomes a note of its length. Tool inputs are cut first, then long texts, then old messages and old calls; the first message and the `recent` last ones come after all others. It fails with `HistoryTooLarge` when even that does not fit. To ask about single tool calls, `finishedCalls(messages, recent)` lists the calls under the ids that `history` uses, with `pinned` on those in the kept messages, and `estimateTokens(text)` tells how much room a question takes. The entry needs no Node.js, so a mod can bundle it.
+
 ## Describe the plugin
 
 ```ts
