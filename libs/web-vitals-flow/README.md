@@ -17,6 +17,11 @@ vp dlx @r_masseater/web-vitals-flow https://example.com/
 `--chrome-flags` passes space-separated flags to Chrome. In a container, pass
 `--chrome-flags="--no-sandbox"`. Set `CHROME_PATH` when Chrome is not found.
 
+## Core Concepts
+
+- **Flow**: page loads and link transitions within one origin, measured in order.
+- **Step**: one load or transition. A step whose LCP, INP or CLS misses the passing score is a finding.
+
 ## Agent skills
 
 The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/web-vitals-flow": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

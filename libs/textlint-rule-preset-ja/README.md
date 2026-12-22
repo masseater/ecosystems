@@ -19,6 +19,11 @@ vp add -D textlint @r_masseater/textlint-rule-preset-ja sentence-splitter
 }
 ```
 
+## Core Concepts
+
+- **Preset**: the rules are turned on together as `@r_masseater/preset-ja`.
+- **Tokenizer**: Japanese text is split into words by Lindera, also offered in the shape of `kuromojin`.
+
 ## Agent skills
 
 The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/textlint-rule-preset-ja": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

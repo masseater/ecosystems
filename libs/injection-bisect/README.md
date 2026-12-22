@@ -4,6 +4,12 @@ injection-bisect uses a decision model on OpenRouter to check whether a document
 
 Use it before passing the contents of a web page, an email or a file to an AI agent. When it finds an injection, it shows which sentence it is.
 
+## Core Concepts
+
+- **Decision model**: a model that answers a fixed question with a probability instead of writing text.
+- **Region**: a part of the input judged to be injected, given as `start` and `end`.
+- **Status**: `clean` or `injected`.
+
 ## Try it in the browser
 
 In the [demo](https://masseater.dev/injection-bisect/), pick an example or open a local file. It reads text, HTML, Markdown, Office documents, PDFs, images and more, and marks the parts it judges to be injected.

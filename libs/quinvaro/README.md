@@ -6,6 +6,11 @@ Small functions that run the same on Node.js, Cloudflare Workers and browsers.
 vp add @r_masseater/quinvaro effect
 ```
 
+## Core Concepts
+
+- **Portable function**: code that needs no Node.js API, so it runs on Node.js, Cloudflare Workers and browsers.
+- **Path string**: a slash-separated text that is read without a file system.
+
 ## Paths and globs
 
 `@r_masseater/quinvaro` reads slash-separated path strings without a file system, and `@r_masseater/quinvaro/glob` matches them against glob patterns.

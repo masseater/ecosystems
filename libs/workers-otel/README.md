@@ -28,6 +28,11 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({ plugins: [otlp()] });
 ```
 
+## Core Concepts
+
+- **Subpath**: each library is imported on its own, and only its optional peers need installing.
+- **Span**: one recorded piece of work, seen in Cloudflare Workers traces or received during tests.
+
 ## Agent skills
 
 The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/workers-otel": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
