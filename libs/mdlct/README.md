@@ -16,6 +16,12 @@ export default defineConfig({
 });
 ```
 
+## Core Concepts
+
+- **Dialect**: rules that `SKILL.md`, `AGENTS.md` and `CLAUDE.md` follow so that their relations can be read by a machine.
+- **Skill reference**: `<skill:package#skill>`, the only way one skill names another.
+- **Archived link**: an outside link that points at a fixed commit or a `web.archive.org` copy.
+
 ## The dialect
 
 - The frontmatter holds only `name` and `description`, plus the Claude Code fields `disable-model-invocation`, `argument-hint` and `allowed-tools` when a skill needs them. `name` equals the directory name.

@@ -28,6 +28,10 @@ import { Console } from "effect";
 runMain("my-tool")(Console.log("hello"));
 ```
 
+## Core Concepts
+
+- **Subpath**: each library is imported on its own, and only its optional peers need installing.
+
 ## Agent skills
 
 The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/node-repo": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

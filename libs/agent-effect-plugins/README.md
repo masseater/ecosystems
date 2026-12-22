@@ -11,6 +11,12 @@ vp add -D @anthropic-ai/claude-agent-sdk
 
 The Agent SDK is an optional peer: the tool input types come from it, and a hook needs it only to type-check.
 
+## Core Concepts
+
+- **Hook definition**: one `defineHook` call that names the events and tools and holds the code.
+- **Answer**: what `run` returns, such as `deny`, `allow`, `addContext` or nothing.
+- **Two agents**: the same definition generates the files of Claude Code and of Antigravity and is translated at run time.
+
 ## Write a hook
 
 ```ts

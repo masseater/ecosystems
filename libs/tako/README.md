@@ -8,6 +8,12 @@ It requires Node.js 26 or later.
 vp add @r_masseater/tako
 ```
 
+## Core Concepts
+
+- **Figure**: one Typst file that states the content, while the parts decide layout and colors.
+- **Part**: a function for one shape of figure, such as `flow`, `bars`, `tree` or `timeline`.
+- **Kind and hero**: `kind` says what a node is, and the hero is the one number the figure is about.
+
 ## Write a figure
 
 ```typst

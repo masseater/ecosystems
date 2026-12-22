@@ -13,6 +13,11 @@ When `--request` is used, `workers-traces` attaches both a query marker and the 
 
 The package ships the agent skill `check-spans-after-deploy`, which sets up this check in CI.
 
+## Core Concepts
+
+- **Expected span**: a span name you give with `--expect`. A missing one is a finding.
+- **Verification request**: a marked request whose trace is kept even when sampling would drop it.
+
 ## License
 
 [MIT](LICENSE)

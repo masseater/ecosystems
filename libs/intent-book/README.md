@@ -8,6 +8,11 @@ It requires Node.js 26 or later.
 vp dlx @r_masseater/intent-book ./path/to/package --out book
 ```
 
+## Core Concepts
+
+- **Skill as source**: the pages are built from the `SKILL.md` files a package ships, so there is no second copy.
+- **Site**: one build can hold several packages and switch between them.
+
 ## What it builds
 
 - One page per skill and one page per other Markdown file inside the skill directory, such as `references/` or `scripts/`, each at its own URL under the package name, such as `/@scope/name/<skill>/`. The skill name is the page title, the `description` is the lead, and the Intent fields `type` and `library_version` show as chips.

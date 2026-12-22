@@ -12,6 +12,12 @@ portal-cli tools
 
 The executables are also attached to the `veltrion-v*` GitHub Releases of this repository.
 
+## Core Concepts
+
+- **Wrap**: turning one remote MCP server into one executable file.
+- **Tool call**: each tool of the server is a command that takes JSON or `--key value`.
+- **Credential reference**: the executable stores the names of environment variables, never their values.
+
 ## What the wrapped CLI does
 
 - `tools [pattern]`, `schema <tool>`, `<tool> --help`
