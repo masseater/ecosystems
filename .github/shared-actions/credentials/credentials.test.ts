@@ -75,6 +75,15 @@ test("credentialsFrom omits NODE_AUTH_TOKEN unless npm is requested and filters 
   });
 });
 
+test("credentialsFrom exports the AT Protocol app password as ATP_APP_PASSWORD", () => {
+  const issued = "atp-tok";
+
+  expect(credentialsFrom({ atpAppPassword: issued }, "atproto")).toStrictEqual({
+    masked: [issued],
+    entries: { ATP_APP_PASSWORD: issued },
+  });
+});
+
 test("credentialsFrom tolerates missing or non-record secrets", () => {
   const plan = credentialsFrom({ githubToken: "gh-only" });
 

@@ -1,12 +1,12 @@
 name: setup
-description: Install Vite+, Node.js, pnpm and the dependencies of the repository at /home/user/<repository> on Linux, where cloud sessions check out, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached, and, for a job that builds native code, the apt packages listed in the repository's .github/linux-packages.txt and sccache. A job that sets OTEL_EXPORTER_OTLP_ENDPOINT and installs the tools also gets the OpenTelemetry Collector, which writes what it receives over OTLP on 127.0.0.1:4318, CPU profiles included, and the CPU and memory of the runner to files that the telemetry-files action keeps, and later steps get OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT pointing at it
+description: Install Vite+, Node.js, pnpm and the dependencies of the repository at /home/user/<repository> on Linux, where cloud sessions check out, restoring the toolchain, the pnpm store, the pnpm metadata, the tools of vpa-lock.json and the verified lockfile that earlier runs cached, and, for a job that builds native code, the apt packages listed in the repository's .github/linux-packages.txt, if it has one, and sccache. A job that sets OTEL_EXPORTER_OTLP_ENDPOINT and installs the tools also gets the OpenTelemetry Collector, which writes what it receives over OTLP on 127.0.0.1:4318, CPU profiles included, and the CPU and memory of the runner to files that the telemetry-files action keeps, and later steps get OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT pointing at it
 inputs:
   cache:
     required: true
     description: Whether to restore the toolchain, the pnpm store, the pnpm metadata, the tools and the verified lockfile from the Actions cache, and, for a native toolchain, to compile Rust through sccache, which fetches each crate's compiled output from the GitHub Actions cache only when a Rust task really runs. A job that builds what is released turns it off, so that nothing a cache holds reaches the release
   toolchain:
     required: true
-    description: What the job installs beyond Vite+, Node.js, pnpm and the dependencies. none installs nothing more, tools also fetches the tools of vite.config.ts, and native also installs the apt packages of .github/linux-packages.txt on a Linux runner, in the background while the other steps run
+    description: What the job installs beyond Vite+, Node.js, pnpm and the dependencies. none installs nothing more, tools also fetches the tools of vite.config.ts, and native also installs the apt packages of .github/linux-packages.txt, if the repository has one, on a Linux runner, in the background while the other steps run
 outputs:
   root:
     description: The directory the install ran in, where a job runs vp so that the relative links under .pnpm resolve and the task cache keys match
@@ -23,7 +23,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' }}
+    - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' && hashFiles('.github/linux-packages.txt') != '' }}
       shell: bash
       run: |
         cp "$GITHUB_WORKSPACE/.github/linux-packages.txt" "$RUNNER_TEMP/linux-packages.txt"
@@ -148,7 +148,7 @@ runs:
         mkdir -p "$OTEL_FILES"
         nohup "$GITHUB_WORKSPACE/node_modules/.bin/otelcol" --config "$GITHUB_ACTION_PATH/otelcol.yaml" --feature-gates=service.profilesSupport > "$OTEL_FILES/collector.log" 2>&1 &
         echo "OTEL_EXPORTER_OTLP_PROFILES_ENDPOINT=http://127.0.0.1:4318/v1development/profiles" >> "$GITHUB_ENV"
-    - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' }}
+    - if: ${{ inputs.toolchain == 'native' && runner.os == 'Linux' && hashFiles('.github/linux-packages.txt') != '' }}
       shell: bash
       run: |
         tail --pid="$(cat "$RUNNER_TEMP/linux-packages.pid")" -s 0.2 -n +1 -f "$RUNNER_TEMP/linux-packages.log"
