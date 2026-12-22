@@ -65,8 +65,10 @@
   "devDependencies": {
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@r_masseater/node-repo": "catalog:",
+    "@r_masseater/kestrion": "workspace:*",
+    "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/vpa": "catalog:",
     "@r_masseater/vpa-lintframe": "catalog:",
@@ -82,6 +84,7 @@
   },
   "peerDependencies": {
     "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": ">=4.1.5",
     "@r_masseater/y8": "catalog:",
     "@r_masseater/y8-rules": "catalog:",
     "effect": "^4.1.0"

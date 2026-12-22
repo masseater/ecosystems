@@ -1,5 +1,5 @@
 import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
-import { outputOf } from "@r_masseater/node-repo/process";
+import { run } from "@r_masseater/node-repo/process";
 import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 
@@ -28,14 +28,12 @@ const listFiles = (
   root: string,
 ): Effect.Effect<
   readonly string[],
-  Effect.Error<ReturnType<typeof outputOf>>,
+  Effect.Error<ReturnType<typeof run>>,
   ChildProcessSpawner.ChildProcessSpawner
 > =>
-  outputOf({
-    command: "git",
-    args: ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-    cwd: root,
-  }).pipe(Effect.map((output) => pipe(output, Str.split(NUL), Arr.filter(Str.isNonEmpty))));
+  run("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root }).pipe(
+    Effect.map((output) => pipe(output, Str.split(NUL), Arr.filter(Str.isNonEmpty))),
+  );
 
 const isSkillDocument = (file: string): boolean => {
   if (!Str.endsWith(MARKDOWN_EXTENSION)(file)) {
