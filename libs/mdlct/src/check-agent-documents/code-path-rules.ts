@@ -1,6 +1,6 @@
 import { segments } from "@r_masseater/quinvaro";
 import {
-  TAG,
+  tag,
   codeTextOf,
   defineRule,
   descendants,
@@ -8,9 +8,9 @@ import {
   joinPath,
   normalized,
 } from "@r_masseater/y8";
-import type { Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
+import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { scriptMentions } from "#/skill/index.ts";
 
 /** @hime5 mdlct.code-path-rules.nested-segments */
@@ -70,12 +70,13 @@ export const codePathExists: Rule = defineRule({
   meta: {
     description:
       "A path in a code span that starts at an existing directory points to a file or directory in the repository",
+    readsOtherFiles: true,
   },
   create: (context) => ({
     document: (): void => {
       const spans = pipe(
         descendants(context.root),
-        Arr.filter((node) => node.type === TAG.code),
+        Arr.filter((node) => node.type === tag().code),
         Arr.map((node) => ({ node, path: codeTextOf(context)(node) })),
         Arr.filter(({ path }) => looksLikePath(path)),
       );
@@ -124,6 +125,7 @@ const scriptPartOf = (word: string): Option.Option<string> =>
 export const scriptCommandsOutsideSkillMd: Rule = defineRule({
   meta: {
     description: `A Markdown file of a skill other than SKILL.md holds a command that runs one of the skill's scripts, though Claude Code replaces \${CLAUDE_SKILL_DIR} only in SKILL.md`,
+    readsOtherFiles: true,
   },
   create: (context) => ({
     document: (): void => {

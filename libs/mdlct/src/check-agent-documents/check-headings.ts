@@ -1,14 +1,14 @@
 import {
-  TAG,
+  tag,
   descendants,
   destinationOf,
   headingsOf,
   sectionLevel,
   sectionsOf,
 } from "@r_masseater/y8";
-import type { Heading, RuleContext, Section } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import type { Heading, RuleContext, Section } from "#/check-agent-documents/y8-types.ts";
 import { PREREQUISITES, isSkillUrl } from "#/skill/index.ts";
 
 import type { Finding } from "./finding.ts";
@@ -32,7 +32,7 @@ const SECTIONS: readonly FixedSection[] = [
 ];
 
 const isTitled = (heading: Heading, title: string): boolean =>
-  heading.level === sectionLevel && Str.trim(heading.text) === title;
+  heading.level === sectionLevel() && Str.trim(heading.text) === title;
 
 const resembles = (heading: Heading, section: FixedSection): boolean => {
   const text = Str.toLowerCase(heading.text);
@@ -67,7 +67,7 @@ const listsSkill = (section: Section): boolean =>
   pipe(
     section.blocks,
     Arr.flatMap(descendants),
-    Arr.filter((node) => node.type === TAG.link),
+    Arr.filter((node) => node.type === tag().link),
     Arr.some((node) => pipe(destinationOf(node), Option.exists(isSkillUrl))),
   );
 

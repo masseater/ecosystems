@@ -1,6 +1,6 @@
 import { runMainWith, setExitCode } from "@r_masseater/node-repo/node-main";
 import { summaryOf } from "@r_masseater/vpa";
-import type { Finding } from "@r_masseater/vpa";
+import type { mergeOutcomes } from "@r_masseater/vpa";
 import { renderFindings } from "@r_masseater/vpa/run";
 import {
   Array as Arr,
@@ -40,6 +40,8 @@ import {
 } from "#/span/index.ts";
 import type { ReceivedSpan } from "#/span/index.ts";
 import packageJson from "#package.json" with { type: "json" };
+
+type Finding = ReturnType<typeof mergeOutcomes>["findings"][number];
 
 /** @hime5 workers-tracing.workers-traces-command.otel-dataset */
 const OTEL_DATASET = "otel";

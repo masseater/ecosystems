@@ -1,5 +1,4 @@
 import { definePlugin } from "@r_masseater/y8";
-import type { Y8Settings } from "@r_masseater/y8";
 import {
   maxLines,
   noShouting,
@@ -8,11 +7,11 @@ import {
   whenGiven,
   withOptions,
 } from "@r_masseater/y8-rules";
-import type { RuleSet, Rules } from "@r_masseater/y8-rules";
 
 import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
+import type { RuleSet, Rules, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import {
   agentsCommands,
@@ -52,8 +51,8 @@ const EVERY: RuleSet = {
     "skill-owned": agentsSkillOwned,
     "no-structure": agentsNoStructure,
     "no-skill-names": noSkillNames,
-    "no-shouting": noShouting,
-    "no-time-sensitive": noTimeSensitive,
+    "no-shouting": noShouting(),
+    "no-time-sensitive": noTimeSensitive(),
     length: agentsLength,
     "code-paths-exist": codePathExists,
   },

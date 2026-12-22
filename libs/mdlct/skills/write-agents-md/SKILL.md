@@ -35,7 +35,7 @@ export default defineConfig({
       }),
     ],
   },
-  run: { tasks: { y8: y8.task } },
+  run: { tasks: { y8: y8().task } },
 });
 ```
 

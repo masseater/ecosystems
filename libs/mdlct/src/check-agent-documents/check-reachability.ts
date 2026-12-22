@@ -1,7 +1,7 @@
 import { MARKDOWN_EXTENSION, SKILL_FILE } from "@r_masseater/glossary";
-import type { RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
 import {
   FRONTMATTER_LINE,
   directoryOf,

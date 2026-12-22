@@ -1,6 +1,6 @@
 import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import {
-  TAG,
+  tag,
   defineRule,
   descendants,
   directoryOf,
@@ -15,9 +15,10 @@ import {
   subHeadingsOf,
   titleOf,
 } from "@r_masseater/y8";
-import type { Frontmatter, Rule, RuleContext } from "@r_masseater/y8";
 import { bannedHeading } from "@r_masseater/y8-rules";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+
+import type { Frontmatter, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
 /** @hime5 mdlct.skill-rules.first-line */
 const ONE = 1;
@@ -74,7 +75,7 @@ export const skillPurposeFirst: Rule = defineRule({
       const names = stringsOption({ key: "headings", fallback: [] })(context);
       const first = pipe(
         subHeadingsOf(context),
-        Arr.findFirst(({ level }) => level === sectionLevel),
+        Arr.findFirst(({ level }) => level === sectionLevel()),
       );
       const ok = pipe(
         first,
@@ -98,7 +99,10 @@ const linkedTargets = (context: RuleContext): readonly string[] =>
 
 /** @hime5 mdlct.skill-rules.skill-usecases */
 export const skillUsecases: Rule = defineRule({
-  meta: { description: "A skill with a usecases directory links every use case" },
+  meta: {
+    description: "A skill with a usecases directory links every use case",
+    readsOtherFiles: true,
+  },
   create: (context) => ({
     document: (): void => {
       const directory = joinPath(skillDirectory(context), "usecases");
@@ -137,7 +141,7 @@ export const skillListFirst: Rule = defineRule({
       const offending = pipe(
         sectionsOf(context),
         Arr.filter(
-          ({ heading }) => heading.level === sectionLevel && matchesAny(names)(heading.text),
+          ({ heading }) => heading.level === sectionLevel() && matchesAny(names)(heading.text),
         ),
         Arr.filter(({ blocks }) =>
           pipe(
@@ -196,7 +200,7 @@ export const skillNoSteps: Rule = defineRule({
       }
       const lists = pipe(
         descendants(context.root),
-        Arr.filter((node) => node.type === TAG.list && node.data["ordered"] === true),
+        Arr.filter((node) => node.type === tag().list && node.data["ordered"] === true),
         Arr.filter((node) => node.children.length > max),
       );
       for (const node of lists) {

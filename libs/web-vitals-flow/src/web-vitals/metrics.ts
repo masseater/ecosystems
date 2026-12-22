@@ -1,6 +1,8 @@
-import type { Finding } from "@r_masseater/vpa";
+import type { mergeOutcomes } from "@r_masseater/vpa";
 import { Array, Number, Option, String, pipe } from "effect";
 import type { FlowResult } from "lighthouse";
+
+type Finding = ReturnType<typeof mergeOutcomes>["findings"][number];
 
 /** @hime5 web-vitals-flow.metrics.passing-score */
 const PASSING_SCORE = 0.9;
