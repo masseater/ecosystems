@@ -58,7 +58,8 @@ catalog:
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   "@r_masseater/vite-plus-adopt": 0.55.0
   "@r_masseater/node-repo": 0.19.0
-  "@r_masseater/vpa": 0.2.4
+  "@r_masseater/vpa": 0.3.0
+  "@r_masseater/vpa-attw": 0.2.0
   "@cloudflare/workers-types": 5.20261210.1
   "@effect/platform-node": 4.2.1
   "@effect/platform-node-shared": 4.2.1
@@ -83,15 +84,7 @@ catalog:
   lindera: 7.4.2
   string-width: 9.0.0
   oxlint-tsgolint: 7.1.2000
-  "@andrewbranch/untar.js": 1.0.4
-  "@commitlint/lint": 21.3.0
-  "@commitlint/load": 21.3.0
-  "@commitlint/types": 21.3.0
-  "@loaderkit/resolve": 1.0.7
-  "@textlint/config-loader": 16.1.4
   "@textlint/kernel": 16.1.4
-  "@textlint/utils": 16.1.4
-  cjs-module-lexer: 2.3.0
   minimatch: 11.0.13
   semver: 7.8.6
   pathe: 2.0.3
@@ -145,11 +138,11 @@ catalog:
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.7
   fast-check: 4.11.0
-  "@r_masseater/y8": 0.27.4
+  "@r_masseater/y8": 0.28.0
   "@r_masseater/msch": 0.197.0
   "@r_masseater/hime5": 0.20.1
-  "@r_masseater/y8-rules": 0.1.2
-  "@r_masseater/vpa-lintframe": 0.2.6
+  "@r_masseater/y8-rules": 0.2.0
+  "@r_masseater/vpa-lintframe": 0.3.0
   "@r_masseater/h56m": 0.18.0
 catalogs:
   stack:
@@ -239,6 +232,8 @@ permissions:
   "@r_masseater/vite-plus-adopt":
     skills: true
   "@r_masseater/vpa":
+    skills: true
+  "@r_masseater/vpa-attw":
     skills: true
   "@r_masseater/vpa-lintframe":
     skills: true

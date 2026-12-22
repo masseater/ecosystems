@@ -1,4 +1,4 @@
-import type { Report } from "@r_masseater/y8";
+import type { Report } from "#/check-agent-documents/y8-types.ts";
 
 /**
  * @hime5 mdlct.finding.rule-id

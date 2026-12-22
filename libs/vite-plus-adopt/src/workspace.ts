@@ -1,7 +1,8 @@
 import { findWorkspaceProjectsNoCheck } from "@pnpm/workspace.projects-reader";
 import { readWorkspaceManifest } from "@pnpm/workspace.workspace-manifest-reader";
 import { DEPENDENCY_SECTIONS, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import type { namesIn } from "@r_masseater/kestrion";
+import { toolFailed } from "@r_masseater/vpa";
+import type { checksFailed } from "@r_masseater/vpa";
 import {
   Array as Arr,
   Effect,
@@ -13,10 +14,9 @@ import {
   pipe,
 } from "effect";
 
-import { attempt } from "./attempt.ts";
-import type { VpToolsError } from "./errors.ts";
+type ToolError = ReturnType<typeof checksFailed>;
 
-type DependencySection = Parameters<typeof namesIn>[1][number];
+type DependencySection = (typeof DEPENDENCY_SECTIONS)[number];
 
 /**
  * @hime5 vite-plus-adopt.workspace.dependency-field
@@ -46,7 +46,8 @@ interface ListedManifest {
   readonly dependencies: readonly Dependency[];
 }
 
-const pnpm = attempt("pnpm");
+const pnpm = <Value>(read: () => PromiseLike<Value>): Effect.Effect<Value, ToolError> =>
+  Effect.tryPromise({ try: read, catch: toolFailed("pnpm") });
 
 const byFile = Order.mapInput(Str.Order, ({ file }: ListedManifest) => file);
 
@@ -75,7 +76,7 @@ const dependenciesIn = (file: string, declared: DeclaredDependencies): readonly 
 /** @internal */
 export const listDependencies = (
   root: string,
-): Effect.Effect<readonly Dependency[], VpToolsError, Path.Path> =>
+): Effect.Effect<readonly Dependency[], ToolError, Path.Path> =>
   Effect.gen(function* list() {
     const path = yield* Path.Path;
     const workspace = yield* pnpm(() => readWorkspaceManifest(root));

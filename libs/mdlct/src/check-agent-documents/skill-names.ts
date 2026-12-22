@@ -1,5 +1,5 @@
 import {
-  TAG,
+  tag,
   defineRule,
   descendants,
   destinationOf,
@@ -8,8 +8,9 @@ import {
   stringOption,
   stringsOption,
 } from "@r_masseater/y8";
-import type { MarkdownNode, Report, Rule, RuleContext } from "@r_masseater/y8";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+
+import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
 /** @hime5 mdlct.skill-names.hyphen */
 const HYPHEN = "-";
@@ -126,7 +127,7 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
     ),
     ...pipe(
       nodes,
-      Arr.filter((node) => node.type === TAG.code),
+      Arr.filter((node) => node.type === tag().code),
       Arr.flatMap(codeMentions(context, names)),
     ),
   ];
@@ -134,7 +135,7 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
 
 /** @hime5 mdlct.skill-names.no-skill-names */
 export const noSkillNames: Rule = defineRule({
-  meta: { description: "Only the index skill names other skills" },
+  meta: { description: "Only the index skill names other skills", readsOtherFiles: true },
   create: (context) => ({
     document: (): void => {
       if (isIndex(context)) {

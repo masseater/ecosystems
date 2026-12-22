@@ -1,11 +1,10 @@
 import { definePlugin } from "@r_masseater/y8";
-import type { Y8Settings } from "@r_masseater/y8";
 import { noShouting, noTimeSensitive, turned, whenGiven, withOptions } from "@r_masseater/y8-rules";
-import type { RuleSet } from "@r_masseater/y8-rules";
 
 import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
+import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import { codePathExists, scriptCommandsOutsideSkillMd } from "./code-path-rules.ts";
 import {
@@ -29,9 +28,9 @@ const SKILL: RuleSet = {
     "description-person": skillDescriptionPerson,
     "no-when-section": skillNoWhenSection,
     "no-steps": skillNoSteps,
-    "no-time-sensitive": noTimeSensitive,
+    "no-time-sensitive": noTimeSensitive(),
     "no-skill-names": noSkillNames,
-    "no-shouting": noShouting,
+    "no-shouting": noShouting(),
     "code-paths-exist": codePathExists,
     "script-commands-outside-skill-md": scriptCommandsOutsideSkillMd,
   },
