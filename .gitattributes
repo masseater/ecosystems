@@ -1,8 +1,3 @@
-routeTree.gen.ts linguist-generated
 **/generated/** linguist-generated
-**/drizzle/**/snapshot.json linguist-generated
-*.d.*.ts linguist-generated
 pnpm-lock.yaml linguist-generated
-**/upstream/** linguist-vendored
-*.g.cs linguist-generated
 **/protocol.rs linguist-generated

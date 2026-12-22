@@ -17,7 +17,6 @@ jobs:
       group: daily
     permissions:
       contents: read
-      id-token: write
     env:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://127.0.0.1:4318
       OTEL_TRACES_EXPORTER: otlp
@@ -27,9 +26,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/shared-actions/credentials
-        with:
-          only: shared
       - id: setup
         uses: $/.github/shared-actions/setup
         with:
