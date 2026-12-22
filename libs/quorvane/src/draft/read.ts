@@ -1,4 +1,4 @@
-import { Array as Arr, Match, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Match, Option, Predicate, Record as Rec, String as Str, pipe } from "effect";
 import type {
   ArrayExpression,
   CallExpression,
@@ -8,6 +8,7 @@ import type {
   Program,
 } from "oxc-parser";
 
+import { TAG_FIELD } from "#/language/index.ts";
 import type { Language } from "#/language/index.ts";
 
 import { nearest } from "./nearest.ts";
@@ -43,7 +44,7 @@ export interface Read {
 export type ValuePath = readonly (string | number)[];
 
 /** @hime5 quorvane.draft.reader */
-type Reader = Pick<Language, "name" | "from" | "nodes" | "root"> & {
+type Reader = Pick<Language, "name" | "from" | "nodes" | "roots"> & {
   readonly imported: readonly string[];
 };
 
@@ -93,10 +94,10 @@ const deny = (reader: Reader, offset: number, message: string): Read => ({
   findings: [{ offset, code: `${reader.name}/syntax`, message }],
 });
 
-const allowedIn = ({ nodes, root }: Reader): string => {
+const allowedIn = ({ nodes, roots }: Reader): string => {
   const calls = pipe(
     Rec.keys(nodes),
-    Arr.filter((name) => name !== root),
+    Arr.filter((name) => !pipe(roots, Arr.contains(name))),
     Arr.map((name) => `${name}(…)`),
     Arr.join(", "),
   );
@@ -300,17 +301,34 @@ const argumentOf = (call: CallExpression): Option.Option<ObjectExpression> =>
     Option.filter((argument): argument is ObjectExpression => argument.type === "ObjectExpression"),
   );
 
+const tagged = (read: Read, name: string, isTagged: boolean): Read => {
+  if (!isTagged) {
+    return read;
+  }
+  const value = pipe(
+    read.value,
+    Option.filter(Predicate.isReadonlyObject),
+    Option.map((object) => ({ ...object, [TAG_FIELD]: name })),
+  );
+  return { ...read, value };
+};
+
 const builtOf = (
   spot: Spot,
   call: { readonly name: string; readonly start: number; readonly argument: ObjectExpression },
   recur: Recur,
 ): Read => {
-  const known = pipe(
+  const fields = pipe(
     Rec.get(spot.reader.nodes, call.name),
     Option.map((node) => Rec.keys(node.fields)),
     Option.getOrElse(() => Arr.empty<string>()),
   );
-  const read = objectOf(spot, call.argument, recur);
+  const known = pipe(
+    fields,
+    Arr.filter((field) => field !== TAG_FIELD),
+  );
+  const written = objectOf(spot, call.argument, recur);
+  const read = tagged(written, call.name, pipe(fields, Arr.contains(TAG_FIELD)));
   const unknown = unknownKeysOf(spot.reader, { name: call.name, known }, call.argument);
   return {
     ...read,
@@ -384,8 +402,15 @@ const isImport = (from: string, statement: Statement): boolean =>
   statement.source.value === from &&
   importedNames(from, statement).length === statement.specifiers.length;
 
+const rootCallsOf = ({ roots }: Reader): string =>
+  pipe(
+    roots,
+    Arr.map((root) => `${root}({ … })`),
+    Arr.join(" or "),
+  );
+
 const exportOf = (reader: Reader, statement: Statement): Read => {
-  const { root, from } = reader;
+  const { roots, from } = reader;
   if (statement.type !== "ExportDefaultDeclaration") {
     const only = `only an import from "${from}" and one export default are allowed`;
     return deny(reader, statement.start, only);
@@ -394,11 +419,11 @@ const exportOf = (reader: Reader, statement: Statement): Read => {
   if (
     declaration.type === "CallExpression" &&
     declaration.callee.type === "Identifier" &&
-    declaration.callee.name === root
+    pipe(roots, Arr.contains(declaration.callee.name))
   ) {
     return valueOf({ reader, path: [] }, declaration);
   }
-  return deny(reader, statement.start, `export default must be ${root}({ … })`);
+  return deny(reader, statement.start, `export default must be ${rootCallsOf(reader)}`);
 };
 
 const switchedOff = (reader: Reader, comments: readonly Comment[]): Read =>
@@ -425,20 +450,20 @@ const missingExport = (reader: Reader, statements: readonly Statement[]): readon
   if (exports.length === ONE) {
     return [];
   }
-  return [deny(reader, Str.length(""), `write one export default ${reader.root}({ … })`)];
+  return [deny(reader, Str.length(""), `write one export default ${rootCallsOf(reader)}`)];
 };
 
 export const readProgram = (
-  language: Pick<Language, "name" | "from" | "nodes" | "root">,
+  language: Pick<Language, "name" | "from" | "nodes" | "roots">,
   program: Program,
   comments: readonly Comment[],
 ): Read => {
-  const { name, from, nodes, root } = language;
+  const { name, from, nodes, roots } = language;
   const imported = pipe(
     program.body,
     Arr.flatMap((statement) => importedNames(from, statement)),
   );
-  const reader: Reader = { name, from, nodes, root, imported };
+  const reader: Reader = { name, from, nodes, roots, imported };
   const rest = pipe(
     program.body,
     Arr.filter((statement) => !isImport(from, statement)),

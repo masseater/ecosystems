@@ -1,39 +1,15 @@
 import { runMain } from "@r_masseater/node-repo/node-main";
-import {
-  Array as Arr,
-  Console,
-  Effect,
-  FileSystem,
-  Option,
-  Record as Rec,
-  Schema,
-  pipe,
-} from "effect";
+import { Console, Effect, FileSystem, Option, Record as Rec, pipe } from "effect";
 import { Argument, Command } from "effect/cli";
 
-import { checkDraft, formatDiagnostic } from "#/draft/index.ts";
+import { readDraft } from "#/draft/index.ts";
 import { guideOf } from "#/language/index.ts";
 import type { Language } from "#/language/index.ts";
-
-const taggedError = Schema.TaggedError;
-
-class DraftError extends taggedError<DraftError, { readonly brand: unique symbol }>()(
-  "DraftError",
-  { message: Schema.String },
-) {}
 
 const loadDraft = Effect.fn(function* loadDraft<Root>(language: Language<Root>, file: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const source = yield* fileSystem.readFileString(file);
-  const checked = yield* checkDraft(language, source, file);
-  if (Option.isNone(checked.value)) {
-    const lines = pipe(
-      checked.diagnostics,
-      Arr.map((found) => formatDiagnostic(file, found)),
-    );
-    return yield* DraftError.make({ message: pipe(lines, Arr.join("\n")) });
-  }
-  return checked.value.value;
+  return yield* readDraft(language, source, file);
 });
 
 export const runLanguageCli = <Root>(language: Language<Root>, version: string): void => {
