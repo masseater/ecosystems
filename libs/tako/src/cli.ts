@@ -14,9 +14,6 @@ import { renderFigure } from "./render.ts";
 /** @hime5 tako.cli.default-format */
 const DEFAULT_FORMAT: Format = FORMAT.svg;
 
-/** @hime5 tako.cli.draft-extension */
-const DRAFT_EXTENSION = ".draft.ts";
-
 /** @hime5 tako.cli.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;
 
@@ -27,7 +24,7 @@ const writeFigures = Effect.fn(function* writeFigures(input: {
   const path = yield* Path.Path;
   const fileSystem = yield* FileSystem.FileSystem;
   const { file, format } = input;
-  const stem = path.join(path.dirname(file), path.basename(file, DRAFT_EXTENSION));
+  const stem = path.join(path.dirname(file), path.basename(file, path.extname(file)));
   yield* Effect.forEach(
     THEMES,
     (theme) =>
