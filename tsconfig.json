@@ -29,6 +29,13 @@
         "name": "@effect/language-service",
         "diagnostics": false,
         "allowedDuplicatedPackages": [
+          "@r_masseater/agent-effect-plugins",
+          "@r_masseater/glossary",
+          "@r_masseater/mdlct",
+          "@r_masseater/node-repo",
+          "@r_masseater/quinvaro",
+          "@r_masseater/repo-kit",
+          "@r_masseater/textlint-rule-preset-ja",
           "@r_masseater/vite-plus-adopt",
           "@r_masseater/vpa-lintframe",
           "@r_masseater/y8"
