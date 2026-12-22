@@ -1,6 +1,6 @@
 import { Array as Arr, Match, Predicate, Record as Rec, String as Str, pipe } from "effect";
 
-import type { Figure } from "./vocabulary.ts";
+import type { Figure } from "#/vocabulary/index.ts";
 
 /** @hime5 tako.typst.argument-names */
 const ARGUMENT_NAMES: Readonly<Record<string, string>> = {

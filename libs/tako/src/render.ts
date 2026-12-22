@@ -19,9 +19,9 @@ import { failWith } from "#/errors.ts";
 import type { Rendered, RenderRequest } from "#/figure/index.ts";
 import { readFigure } from "#/language/index.ts";
 import type { Read } from "#/language/index.ts";
-import type { Figure } from "#/language/vocabulary.ts";
 import { compileFigure } from "#/render-figure/index.ts";
 import type { Mounted } from "#/render-figure/index.ts";
+import type { Figure } from "#/vocabulary/index.ts";
 
 /** @hime5 tako.render.encoder-main */
 const encoder = new TextEncoder();

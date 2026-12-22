@@ -2,9 +2,10 @@ import { defineLanguage, readDraft } from "@r_masseater/quorvane";
 import type { checkDraft } from "@r_masseater/quorvane";
 import { Array as Arr, Effect, Match, Record as Rec, pipe } from "effect";
 
+import { FigureSchema, partSchemas } from "#/vocabulary/index.ts";
+import type { Figure } from "#/vocabulary/index.ts";
+
 import { toTypst } from "./typst.ts";
-import { FigureSchema, partSchemas } from "./vocabulary.ts";
-import type { Figure } from "./vocabulary.ts";
 
 type Rule = Parameters<typeof checkDraft<Figure>>[0]["rules"][number];
 type Violation = ReturnType<Rule["check"]>[number];
