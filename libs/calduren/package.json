@@ -1,0 +1,88 @@
+{
+  "name": "@r_masseater/calduren",
+  "version": "0.0.0",
+  "description": "Builds a GitBook-style documentation site or a slide deck with speaker notes from an outline in narrowed TypeScript, Markdown pages and HTML slides.",
+  "keywords": [
+    "documentation",
+    "markdown",
+    "slides",
+    "static-site-generator",
+    "tanstack-intent"
+  ],
+  "homepage": "https://github.com/masseater/ecosystems/tree/main/libs/calduren#readme",
+  "bugs": {
+    "url": "https://github.com/masseater/ecosystems/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masseater/ecosystems.git",
+    "directory": "libs/calduren"
+  },
+  "bin": {
+    "calduren": "./bin/calduren.ts"
+  },
+  "files": [
+    "LICENSE",
+    "dist",
+    "skills/build-document"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "bin": {
+      "calduren": "./dist/calduren.mjs"
+    },
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@r_masseater/node-repo": "workspace:*",
+    "fastest-levenshtein": "catalog:",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-gfm": "catalog:",
+    "mdast-util-to-string": "catalog:",
+    "micromark-extension-gfm": "catalog:",
+    "oxc-parser": "catalog:",
+    "parse5": "catalog:",
+    "shiki": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@r_masseater/quinvaro": "workspace:*",
+    "@r_masseater/quorvane": "workspace:*",
+    "@types/mdast": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:stack",
+    "playwright": "catalog:",
+    "string-width": "catalog:",
+    "vite-plus": "catalog:stack"
+  },
+  "peerDependencies": {
+    "@effect/platform-node-shared": "^4.1.0",
+    "@effect/sql-sqlite-node": "^4.1.0",
+    "effect": "^4.1.0",
+    "playwright": ">=1.65.1"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  }
+}

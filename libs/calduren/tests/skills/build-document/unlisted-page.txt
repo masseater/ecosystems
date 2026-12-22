@@ -1,0 +1,8 @@
+import { outline } from "@r_masseater/calduren";
+
+export default outline({
+  title: "Handbook",
+  groups: [
+    { pages: [{ title: "Overview", file: "overview.md" }] },
+  ],
+});
