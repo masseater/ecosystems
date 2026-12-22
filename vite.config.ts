@@ -11,14 +11,8 @@ const built = await repositoryConfig({
       "@effect/language-service",
       "@tanstack/oracles",
       "@material-symbols/svg-400",
-      "modern-web-guidance",
     ],
     framework: [
-      {
-        name: "repository-tools",
-        enablers: ["vite-plus"],
-        toolingDependencies: ["@ast-grep/cli", "eslint-plugin-no-comments"],
-      },
       {
         name: "shared-actions",
         detection: { type: "fileExists", pattern: ".github/shared-actions/*/action.yml" },
