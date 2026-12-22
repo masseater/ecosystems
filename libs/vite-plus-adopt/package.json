@@ -58,6 +58,7 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/vpa": "catalog:",
@@ -71,6 +72,7 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
+    "@effect/platform-node-shared": "^4.1.0",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/vpa": "catalog:",
     "effect": "^4.1.0",
