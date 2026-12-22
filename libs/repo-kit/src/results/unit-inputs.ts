@@ -34,9 +34,6 @@ export interface UnitInputs {
   readonly fileSet: boolean;
 }
 
-/** @hime5 repo-kit.unit-inputs.no-inputs */
-export const NO_INPUTS: UnitInputs = { files: [], probes: [], fileSet: false };
-
 /** @hime5 repo-kit.unit-inputs.key-separator */
 const KEY_SEPARATOR = "\n";
 

@@ -19,7 +19,7 @@ import type { ChildProcessSpawner } from "effect/process";
 
 import { toJson } from "#/json-text.ts";
 import { readRawPackageJson, writePackageJson } from "#/read-npm/index.ts";
-import type { PackageJsonUnreadable } from "#/read-npm/index.ts";
+import type { PackageJsonUnreadable } from "#/read-npm/unreadable.ts";
 import { inSqliteStore } from "#/sqlite-store.ts";
 import { talliesIn } from "#/usage-report.ts";
 

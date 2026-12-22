@@ -57,7 +57,6 @@ export const DEPENDENCY_SECTION = {
   peerDependencies: "peerDependencies",
 } as const;
 
-/** @hime5 glossary.dependency-sections */
 export const DEPENDENCY_SECTIONS = [
   DEPENDENCY_SECTION.dependencies,
   DEPENDENCY_SECTION.devDependencies,
@@ -65,7 +64,6 @@ export const DEPENDENCY_SECTIONS = [
   DEPENDENCY_SECTION.peerDependencies,
 ] as const;
 
-/** @hime5 glossary.runtime-sections */
 export const RUNTIME_SECTIONS = [
   DEPENDENCY_SECTION.dependencies,
   DEPENDENCY_SECTION.peerDependencies,

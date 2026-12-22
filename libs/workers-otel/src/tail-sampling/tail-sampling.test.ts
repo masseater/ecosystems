@@ -18,10 +18,8 @@ import {
   DEFAULT_SLOW_THRESHOLD_MS,
   DEFAULT_TAIL_SAMPLE_RATE,
   TRACE_VERIFY_HEADER,
-  formatWideEvent,
-  shouldFlushTailSample,
-  withTailSampling,
-} from "./index.ts";
+} from "./decision.ts";
+import { formatWideEvent, shouldFlushTailSample, withTailSampling } from "./index.ts";
 
 /** @hime5 workers-otel.test.tail-sampling.runs */
 const RUNS = 100;

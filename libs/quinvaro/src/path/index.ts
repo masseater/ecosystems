@@ -1,6 +1,4 @@
 export {
-  SEPARATOR,
-  TEST_FILE_SUFFIXES,
   afterFirstSegment,
   afterPrefix,
   ancestors,

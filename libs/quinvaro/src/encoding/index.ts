@@ -1,1 +1,1 @@
-export { GunzipFailed, gunzip, sha256Of } from "./encoding.ts";
+export { gunzip, sha256Of } from "./encoding.ts";

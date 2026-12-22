@@ -1,4 +1,3 @@
-export { PackageJsonUnreadable } from "./unreadable.ts";
 export {
   decodePackageJson,
   decodeVersionedPackageJson,

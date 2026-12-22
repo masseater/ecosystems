@@ -3,7 +3,8 @@ import { array, assert, asyncProperty, constantFrom, integer, oneof } from "fast
 import { expect, test } from "vite-plus/test";
 
 import { removeRegions } from "#/document/index.ts";
-import { DEFAULT_CUTOFF, cutoffFor, InjectionJudge } from "#/judge/index.ts";
+import { DEFAULT_CUTOFF } from "#/judge/cutoff.ts";
+import { cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
 
 import { ProbeListener, detect } from "./detect.ts";

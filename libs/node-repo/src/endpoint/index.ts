@@ -3,7 +3,6 @@ export {
   ENDPOINT_FILE,
   HOST,
   ServerEndpoint,
-  TOKEN_PARAMETER,
   awaitEndpoint,
   endpointContract,
   endpointFileIn,

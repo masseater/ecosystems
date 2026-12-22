@@ -1,6 +1,5 @@
 import { Cause, Effect } from "effect";
 
-/** @hime5 node-repo.request-failed.failure-of */
 interface FailureOf<Failed> {
   readonly is: (problem: unknown) => problem is Failed;
   readonly make: (message: string) => Failed;

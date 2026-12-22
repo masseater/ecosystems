@@ -4,8 +4,6 @@ import { Effect } from "effect";
 
 import { PnpmUnreadable } from "./unreadable.ts";
 
-export type { Project } from "@pnpm/workspace.projects-reader";
-
 export const findWorkspaceProjects = Effect.fn(function* findWorkspaceProjects(
   root: string,
   patterns: readonly string[],

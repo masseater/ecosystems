@@ -5,4 +5,4 @@ export { HookInputs } from "./events.ts";
 export type { HookEvent, HookInput } from "./events.ts";
 export { HookOutputSchema } from "./outputs.ts";
 export type { HookOutput } from "./outputs.ts";
-export { PERMISSION_DECISION, PermissionUpdate } from "./shared.ts";
+export { PERMISSION_DECISION } from "./shared.ts";

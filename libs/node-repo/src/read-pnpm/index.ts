@@ -1,11 +1,3 @@
-export { PnpmUnreadable } from "./unreadable.ts";
 export { readWorkspaceManifest, updateWorkspaceManifest } from "./workspace-manifest.ts";
 export { findWorkspaceProjects } from "./projects.ts";
-export type { Project } from "./projects.ts";
-export {
-  depPathsOf,
-  lockedGraph,
-  lockedPackageIds,
-  parseDependencyPath,
-  readWantedLockfile,
-} from "./lockfile.ts";
+export { depPathsOf, lockedGraph, lockedPackageIds, readWantedLockfile } from "./lockfile.ts";

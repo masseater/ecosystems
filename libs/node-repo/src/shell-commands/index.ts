@@ -9,7 +9,6 @@ import { simpleCommandsOf, variablesOf } from "#/shell-commands/walk.ts";
 import type { Variables } from "#/shell-commands/words.ts";
 
 export { programOf } from "#/shell-commands/launch.ts";
-export type { Simple } from "#/shell-commands/types.ts";
 
 /** @hime5 node-repo.shell-commands.max-nesting */
 const MAX_NESTING = 4;

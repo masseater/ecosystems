@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, HashMap, Schema } from "effect";
 
-import { NotAnObject } from "#/render-csharp/index.ts";
+import { NotAnObject } from "#/render-csharp/not-an-object.ts";
 
 import { csharpTypes } from "./effect2cs.ts";
 

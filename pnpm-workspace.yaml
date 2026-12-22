@@ -145,7 +145,7 @@ catalog:
   "@tanstack/oracles": 0.0.7
   fast-check: 4.11.0
   "@r_masseater/y8": 0.27.3
-  "@r_masseater/msch": 0.196.4
+  "@r_masseater/msch": 0.197.0
   "@r_masseater/hime5": 0.19.3
   "@r_masseater/y8-rules": 0.1.1
   "@r_masseater/vpa-lintframe": 0.2.4
