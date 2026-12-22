@@ -24,8 +24,6 @@ export interface LockedNode {
 /** @hime5 node-repo.lockfile.root-importer */
 const ROOT_IMPORTER = ".";
 
-export { parse as parseDependencyPath } from "@pnpm/deps.path";
-
 export const readWantedLockfile = (
   root: string,
 ): Effect.Effect<Option.Option<WantedLockfile>, PnpmUnreadable> =>

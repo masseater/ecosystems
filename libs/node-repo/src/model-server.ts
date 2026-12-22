@@ -8,31 +8,30 @@ import type { ModelClient, ModelKey, Status, LocationOptions } from "#/model-ser
 import { nodeServicesLayer as nodeServices } from "#/node-services.ts";
 import { startServer } from "#/start-server/index.ts";
 
-export { asDocument, asQuery, dot } from "#/embedding/index.ts";
-export type { Document } from "#/embedding/index.ts";
+export { asDocument, asQuery } from "#/embedding/index.ts";
 
 /** @hime5 node-repo.model-server.embedding-gemma-2 */
-export const EMBEDDING_GEMMA_2 = {
+const EMBEDDING_GEMMA_2 = {
   model: "onnx-community/embeddinggemma-2-ONNX",
   dtype: "q4",
   dimensions: 768,
 } as const;
 
 /** @hime5 node-repo.model-server.server-options */
-export interface ServerOptions extends LocationOptions {
+interface ServerOptions extends LocationOptions {
   readonly timeoutMillis?: number;
   readonly idleMillis?: number;
   readonly engine?: string;
 }
 
 /** @hime5 node-repo.model-server.model-options */
-export interface ModelOptions extends ServerOptions {
+interface ModelOptions extends ServerOptions {
   readonly model?: string;
   readonly dtype?: string;
 }
 
 /** @hime5 node-repo.model-server.embed-options */
-export interface EmbedOptions extends ModelOptions {
+interface EmbedOptions extends ModelOptions {
   readonly texts: readonly string[];
   readonly dimensions?: number;
   readonly maxTokens?: number;
@@ -119,7 +118,7 @@ export const warm = (options: ModelOptions): Promise<void> =>
   using(options, (client) => client.Warm(keyOf(options)));
 
 /** @hime5 node-repo.model-server.server-state */
-export type ServerState = { readonly running: false } | ({ readonly running: true } & Status);
+type ServerState = { readonly running: false } | ({ readonly running: true } & Status);
 
 const stateOf = (found: Option.Option<Status>): ServerState =>
   Option.match(found, {

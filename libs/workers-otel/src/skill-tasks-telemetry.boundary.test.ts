@@ -1,4 +1,4 @@
-import { OTEL_ENV, lapse, withOtelEnv } from "@r_masseater/workers-otel/lapse";
+import { lapse, withOtelEnv } from "@r_masseater/workers-otel/lapse";
 import { clearTelemetry, receivedSpans, waitForSpans } from "@r_masseater/workers-otel/vitest-otlp";
 import {
   Array as Arr,
@@ -157,6 +157,9 @@ const untrackedOf = (task: unknown): readonly unknown[] =>
     Option.getOrElse((): readonly unknown[] => []),
   );
 
+/** @hime5 workers-otel.skill-tasks-telemetry.otel-names */
+const OTEL_NAMES = ["OTEL_*"];
+
 const gradeLapse = (config: UserConfig): Effect.Effect<LapseGrade> =>
   sendsSpans(config).pipe(
     Effect.map((sends) => ({
@@ -169,7 +172,7 @@ const gradeLapse = (config: UserConfig): Effect.Effect<LapseGrade> =>
         testTaskOf(config),
         Option.exists((task) =>
           pipe(
-            OTEL_ENV,
+            OTEL_NAMES,
             Arr.every((name) => Arr.contains(untrackedOf(task), name)),
           ),
         ),

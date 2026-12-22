@@ -15,7 +15,7 @@ import type { Seen } from "./usage-spool.ts";
 import { NO_CALLS, SPOOL_ENV } from "./usage-tally.ts";
 
 /** @hime5 node-repo.usage-meter.usage-meter */
-export interface UsageMeter {
+interface UsageMeter {
   readonly rules: <Name extends string, Rule>(
     rules: Readonly<Record<Name, Rule>>,
   ) => Readonly<Record<Name, Rule>>;
@@ -29,7 +29,7 @@ export interface UsageMeter {
 }
 
 /** @hime5 node-repo.usage-meter.rule-plugin */
-export interface RulePlugin {
+interface RulePlugin {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
 }
 

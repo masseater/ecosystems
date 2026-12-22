@@ -30,15 +30,16 @@ Act on the result with `outcomeOf` and `removeRegions` as in the main procedure.
 
 ## Allow the sources it loads
 
-OCR of images and scanned PDF pages loads the tesseract.js worker, its WebAssembly core and the language data from jsDelivr, and `detect` calls `https://openrouter.ai`. `BROWSER_SOURCES` lists what a content security policy must allow, pinned to the tesseract.js version the package uses:
+OCR of images and scanned PDF pages loads the tesseract.js worker, its WebAssembly core and the language data from jsDelivr, and `detect` calls `https://openrouter.ai`. `browserSources()` lists what a content security policy must allow, pinned to the tesseract.js version the package uses:
 
 ```ts
-import { BROWSER_SOURCES } from "@r_masseater/injection-bisect";
+import { browserSources } from "@r_masseater/injection-bisect";
 
+const sources = browserSources();
 const policy = [
-  `script-src 'self' ${BROWSER_SOURCES.script.join(" ")}`,
-  `worker-src 'self' ${BROWSER_SOURCES.worker.join(" ")}`,
-  `connect-src 'self' ${BROWSER_SOURCES.connect.join(" ")}`,
+  `script-src 'self' ${sources.script.join(" ")}`,
+  `worker-src 'self' ${sources.worker.join(" ")}`,
+  `connect-src 'self' ${sources.connect.join(" ")}`,
 ].join("; ");
 ```
 

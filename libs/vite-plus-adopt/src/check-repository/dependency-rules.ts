@@ -1,5 +1,4 @@
-import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import { DEPENDENCY_SECTION } from "@r_masseater/node-repo/kestrion";
+import { PACKAGE_JSON_FILE, DEPENDENCY_SECTION } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Option,

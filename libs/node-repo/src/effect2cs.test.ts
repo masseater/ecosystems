@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr, Effect, HashMap, Schema } from "effect";
 
-import { NotAnObject, csharpTypes } from "./effect2cs.ts";
+import { csharpTypes } from "./effect2cs.ts";
 
 /** @hime5 node-repo.test.effect2cs.point */
 const Point = Schema.Struct({ x: Schema.Finite, label: Schema.String }).annotate({
@@ -41,7 +41,7 @@ describe("csharpTypes", () => {
         }),
       );
 
-      expect(error).toStrictEqual(NotAnObject.make({ root: "KindRoot" }));
+      expect(error).toMatchObject({ _tag: "NotAnObject", root: "KindRoot" });
     }),
   );
 });

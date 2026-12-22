@@ -1,9 +1,10 @@
 import { endsWithAny } from "@r_masseater/quinvaro";
-import { getLeadingCommentRanges } from "@r_masseater/repo-kit/compiler";
-import type { API, Node } from "@r_masseater/repo-kit/compiler";
 import { RepositoryFiles } from "@r_masseater/repo-kit/repository-files";
 import { descendantsOf } from "@r_masseater/repo-kit/syntax";
 import { Array as Arr, Console, Effect, Option, Order, String as Str, pipe } from "effect";
+import { getLeadingCommentRanges } from "tsrs/ast";
+import type { Node } from "tsrs/ast";
+import type { API } from "tsrs/sync";
 
 import { LINE_BREAK, rewrittenDoc } from "./tag-doc.ts";
 

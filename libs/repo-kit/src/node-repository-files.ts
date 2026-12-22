@@ -4,6 +4,7 @@ import {
   NodePath,
   NodeStdio,
 } from "@effect/platform-node-shared";
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -19,8 +20,8 @@ import { Digest } from "effect/crypto";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { relative } from "pathe";
 
-import { NODE_MODULES, RepositoryFiles } from "./repository-files.ts";
-import type { FileStamp } from "./repository-files.ts";
+import type { FileStamp } from "./file-stamp.ts";
+import { RepositoryFiles } from "./repository-files.ts";
 
 /**
  * @hime5 repo-kit.node-repository-files.node-services
@@ -44,7 +45,12 @@ const GENERATED_PATHSPEC = ":(attr:linguist-generated)";
 const OWNED_PATHSPECS = [":(exclude,attr:linguist-vendored)", ":(exclude,attr:linguist-generated)"];
 
 /** @hime5 repo-kit.node-repository-files.listed-args */
-const LISTED_ARGS = ["--cached", "--others", "--exclude-standard", `--exclude=${NODE_MODULES}/`];
+const LISTED_ARGS = [
+  "--cached",
+  "--others",
+  "--exclude-standard",
+  `--exclude=${NODE_MODULES_DIRECTORY}/`,
+];
 
 /** @hime5 repo-kit.node-repository-files.ignored-args */
 const IGNORED_ARGS = ["--others", "--ignored", "--exclude-standard"];

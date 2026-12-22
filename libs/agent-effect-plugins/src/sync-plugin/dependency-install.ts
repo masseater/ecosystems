@@ -3,12 +3,20 @@ import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
 import { findWorkspaceDir } from "@pnpm/workspace.root-finder";
 import { PNPM_WORKSPACE_FILE } from "@r_masseater/glossary";
 import {
-  PnpmUnreadable,
   readWorkspaceManifest,
   updateWorkspaceManifest,
 } from "@r_masseater/node-repo/kestrion/pnpm";
-import type { WorkspaceFields, WorkspaceManifest } from "@r_masseater/node-repo/kestrion/pnpm";
-import { Array as Arr, Effect, FileSystem, Option, Path, Record, Struct, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Record,
+  Schema,
+  Struct,
+  pipe,
+} from "effect";
 
 import {
   INSTALLED_PATCHES_DIRECTORY,
@@ -19,12 +27,26 @@ import type { DependencyInstall, PluginFile } from "#/define-plugin/index.ts";
 
 import { patchFileName } from "./patch-file-name.ts";
 
-const unreadable =
-  (root: string) =>
-  (cause: unknown): PnpmUnreadable =>
-    PnpmUnreadable.make({ root, reason: String(cause) });
+const taggedError = Schema.TaggedError;
 
-const workspaceRoot = (directory: string): Effect.Effect<Option.Option<string>, PnpmUnreadable> =>
+class RootUnreadable extends taggedError<RootUnreadable, { readonly brand: unique symbol }>()(
+  "RootUnreadable",
+  { directory: Schema.String, reason: Schema.String },
+) {}
+
+type ManifestError = Effect.Error<ReturnType<typeof readWorkspaceManifest>>;
+
+type WorkspaceManifest = Option.Option.Value<
+  Effect.Success<ReturnType<typeof readWorkspaceManifest>>
+>;
+type WorkspaceFields = Parameters<typeof updateWorkspaceManifest>[1];
+
+const unreadable =
+  (directory: string) =>
+  (cause: unknown): RootUnreadable =>
+    RootUnreadable.make({ directory, reason: String(cause) });
+
+const workspaceRoot = (directory: string): Effect.Effect<Option.Option<string>, RootUnreadable> =>
   Effect.tryPromise({ try: () => findWorkspaceDir(directory), catch: unreadable(directory) }).pipe(
     Effect.map(Option.fromUndefinedOr),
   );
@@ -117,7 +139,7 @@ const locatedInstall = Effect.fn(function* locatedInstall(directory: string) {
 
 export const dependencyInstallAt = (
   directory: string,
-): Effect.Effect<DependencyInstall, PnpmUnreadable> =>
+): Effect.Effect<DependencyInstall, ManifestError | RootUnreadable> =>
   locatedInstall(directory).pipe(
     Effect.catchTag("PlatformError", (cause) => pipe(cause, unreadable(directory), Effect.fail)),
     Effect.provide([nodeFileSystem, nodePath]),

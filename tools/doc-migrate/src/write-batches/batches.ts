@@ -1,6 +1,5 @@
 import { CONCEPT_TAG } from "@r_masseater/hime5/tool-name";
 import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
-import type { API } from "@r_masseater/repo-kit/compiler";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import {
   Array as Arr,
@@ -16,6 +15,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import type { API } from "tsrs/sync";
 
 import { BatchSchema } from "#/batch.ts";
 import type { BatchItem } from "#/batch.ts";

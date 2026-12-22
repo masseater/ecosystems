@@ -4,14 +4,17 @@ import { Array as Arr, DateTime, Effect, Option, Schema, String as Str, pipe } f
 import { array, constantFrom, integer, record, string } from "fast-check";
 
 import {
-  GZIP_CONTENT_ENCODING,
-  NDJSON_CONTENT_TYPE,
   archiveObjectKey,
   compressNdjsonBatch,
   encodeNdjsonLines,
   writeArchiveBatch,
 } from "./index.ts";
-import type { ArchiveKeyInput, R2ArchiveHttpMetadata } from "./index.ts";
+import { GZIP_CONTENT_ENCODING, NDJSON_CONTENT_TYPE } from "./r2-archive.ts";
+
+type R2ArchiveHttpMetadata = NonNullable<
+  NonNullable<Parameters<Parameters<typeof writeArchiveBatch>[0]["put"]>[2]>["httpMetadata"]
+>;
+type ArchiveKeyInput = Parameters<typeof archiveObjectKey>[0];
 
 /** @hime5 workers-otel.test.r2-archive.runs */
 const RUNS = 100;

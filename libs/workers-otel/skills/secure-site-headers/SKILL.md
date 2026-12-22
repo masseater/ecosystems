@@ -13,7 +13,7 @@ Pick the entry by how the response is made, give it the outside sources the page
 | Any other fetch handler (Elysia, Hono, …) | `@r_masseater/workers-otel/security-headers/response` | `securedResponse`    |
 | Static files built with Vite              | `@r_masseater/workers-otel/security-headers/vite`     | `staticPageHeaders`  |
 
-The constants (`SECURITY_HEADERS`, `EMBEDDED_VIDEO_SOURCES`, `contentSecurityPolicy`, `serverPageHeaders`) come from `@r_masseater/workers-otel/security-headers`.
+The functions `securityHeaders`, `embeddedVideoSources`, `contentSecurityPolicy` and `serverPageHeaders` come from `@r_masseater/workers-otel/security-headers`.
 
 ## Setup
 
@@ -22,7 +22,7 @@ The constants (`SECURITY_HEADERS`, `EMBEDDED_VIDEO_SOURCES`, `contentSecurityPol
 Merge `securityHeadersFor(sources)` into the layer of routes. It is a global middleware, so it covers every route, the 404 and a route that dies:
 
 ```ts
-import { EMBEDDED_VIDEO_SOURCES } from "@r_masseater/workers-otel/security-headers";
+import { embeddedVideoSources } from "@r_masseater/workers-otel/security-headers";
 import { securityHeadersFor } from "@r_masseater/workers-otel/security-headers/http";
 import { Layer } from "effect";
 import { HttpRouter, HttpServerResponse } from "effect/http";
@@ -37,7 +37,7 @@ const routes = Layer.mergeAll(
 );
 
 const { handler } = HttpRouter.toWebHandler(
-  Layer.mergeAll(routes, securityHeadersFor(EMBEDDED_VIDEO_SOURCES)),
+  Layer.mergeAll(routes, securityHeadersFor(embeddedVideoSources())),
   { disableLogger: true },
 );
 
@@ -78,15 +78,15 @@ export default {
 | `report`           | a URL: `Reporting-Endpoints`, `Report-To`, `NEL` and `report-to default` in the CSP |
 | `speculationRules` | a URL: the `Speculation-Rules` header                                               |
 
-`EMBEDDED_VIDEO_SOURCES` holds the YouTube (no-cookie) and Niconico player frames and thumbnails; spread it to add your own:
+`embeddedVideoSources()` returns the YouTube (no-cookie) and Niconico player frames and thumbnails; spread it to add your own:
 
 ```ts
-import { EMBEDDED_VIDEO_SOURCES } from "@r_masseater/workers-otel/security-headers";
+import { embeddedVideoSources } from "@r_masseater/workers-otel/security-headers";
 import { securityHeadersFor } from "@r_masseater/workers-otel/security-headers/http";
 
 export const headers = securityHeadersFor({
-  ...EMBEDDED_VIDEO_SOURCES,
-  image: [...EMBEDDED_VIDEO_SOURCES.image, "https://images.example.com"],
+  ...embeddedVideoSources(),
+  image: [...embeddedVideoSources().image, "https://images.example.com"],
   connect: ["https://api.example.com"],
   report: "https://example.com/reports",
 });
@@ -127,13 +127,13 @@ export const guardWrites = (request: Request): Response | undefined => {
 Layer.mergeAll(routes, securityHeadersFor({}));
 ```
 
-The page then has no `frame-src` and keeps COEP, so the browser blocks the YouTube player and its thumbnails while the rest of the page works. Pass every outside origin the page loads, for videos `EMBEDDED_VIDEO_SOURCES`.
+The page then has no `frame-src` and keeps COEP, so the browser blocks the YouTube player and its thumbnails while the rest of the page works. Pass every outside origin the page loads, for videos `embeddedVideoSources()`.
 
 Source: [src/policy/headers.ts](../../src/policy/headers.ts), [src/secure-http/security-headers.test.ts](../../src/secure-http/security-headers.test.ts).
 
 ### MEDIUM: setting the headers by hand in each route
 
-Headers set by each handler miss the router's 404 and every route that dies, and `SECURITY_HEADERS` carries `Cross-Origin-Embedder-Policy: require-corp`, which blocks every cross-origin resource without CORP. Merge `securityHeadersFor` once into the layer given to `HttpRouter.toWebHandler`; it is global, so it also covers those responses, and a route that must differ sets only that header.
+Headers set by each handler miss the router's 404 and every route that dies, and the result of `securityHeaders()` carries `Cross-Origin-Embedder-Policy: require-corp`, which blocks every cross-origin resource without CORP. Merge `securityHeadersFor` once into the layer given to `HttpRouter.toWebHandler`; it is global, so it also covers those responses, and a route that must differ sets only that header.
 
 Source: [src/secure-http/security-headers.ts](../../src/secure-http/security-headers.ts), [src/secure-http/security-headers.test.ts](../../src/secure-http/security-headers.test.ts).
 

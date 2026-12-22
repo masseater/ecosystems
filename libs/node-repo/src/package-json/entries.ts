@@ -27,10 +27,13 @@ const GIT_PREFIX = "git+";
 const GIT_SUFFIX = ".git";
 
 /** @hime5 node-repo.entries.root-subpath */
-export const ROOT_SUBPATH = ".";
+const ROOT_SUBPATH = ".";
 
 /** @hime5 node-repo.entries.subpath-prefix */
-export const SUBPATH_PREFIX = "./";
+const SUBPATH_PREFIX = "./";
+
+export const isSubpath = (key: string): boolean =>
+  key === ROOT_SUBPATH || Str.startsWith(SUBPATH_PREFIX)(key);
 
 export const unscopedNameOf = (name: string): string => {
   if (!Str.startsWith(SCOPE_PREFIX)(name)) {

@@ -1,8 +1,10 @@
 import { stripVTControlCharacters } from "node:util";
 
-import { Array as Arr, Duration, Effect, Schema, Stream, String as Str } from "effect";
+import { Array as Arr, Duration, Effect, Stream, String as Str } from "effect";
 import type { PlatformError } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+
+import { CommandFailed } from "#/command-failed.ts";
 
 /** @hime5 node-repo.process.success */
 const SUCCESS = 0;
@@ -13,15 +15,8 @@ const FORCE_KILL_AFTER_SECONDS = 10;
 /** @hime5 node-repo.process.force-kill-after */
 const FORCE_KILL_AFTER = Duration.seconds(FORCE_KILL_AFTER_SECONDS);
 
-const taggedError = Schema.TaggedError;
-
-export class CommandFailed extends taggedError<CommandFailed, { readonly brand: unique symbol }>()(
-  "CommandFailed",
-  { message: Schema.String },
-) {}
-
 /** @hime5 node-repo.process.command */
-export interface Command {
+interface Command {
   readonly command: string;
   readonly args: readonly string[];
   readonly env?: Readonly<Record<string, string>>;
@@ -30,8 +25,7 @@ export interface Command {
   readonly detached?: boolean;
 }
 
-/** @internal */
-export type Spawned<Success> = Effect.Effect<
+type Spawned<Success> = Effect.Effect<
   Success,
   CommandFailed | PlatformError.PlatformError,
   ChildProcessSpawner.ChildProcessSpawner
@@ -112,13 +106,13 @@ const outputWith = (command: Command): Spawned<string> =>
   );
 
 /** @hime5 node-repo.process.captured */
-export interface Captured {
+interface Captured {
   readonly valid: boolean;
   readonly output: string;
 }
 
 /** @hime5 node-repo.process.captured-command */
-export type CapturedCommand = Command & Readonly<{ output?: "all" | "stdout" }>;
+type CapturedCommand = Command & Readonly<{ output?: "all" | "stdout" }>;
 
 const capturedWith = ({
   command,

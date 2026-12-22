@@ -1,18 +1,19 @@
-import { TSCONFIG_FILE } from "@r_masseater/glossary";
+import { NODE_MODULES_DIRECTORY, TSCONFIG_FILE } from "@r_masseater/glossary";
 import { packageJsonAbove } from "@r_masseater/node-repo/kestrion/node";
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
+import { getLeadingCommentRanges } from "tsrs/ast";
+import type { SourceFile } from "tsrs/ast";
+import type { API, Checker, ParsedCommandLine, Program } from "tsrs/sync";
 
-import { getLeadingCommentRanges } from "#/compiler.ts";
-import type { API, Checker, ParsedCommandLine, Program, SourceFile } from "#/compiler.ts";
 import { dependencyEntries, readManifest, workspaceDependencies } from "#/package-dependencies.ts";
-import type { DependencyEntry } from "#/package-dependencies.ts";
-import type { Problem } from "#/problem.ts";
-import { NODE_MODULES, RepositoryFiles } from "#/repository-files.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
 
 import { libraryIndexOf, optionsKeyOf } from "./library-cache.ts";
 import { checkedProgramOf, libraryCheckerOf, typeScriptCompiler } from "./programs.ts";
 import type { Compiler } from "./programs.ts";
 import { annotateResources } from "./telemetry.ts";
+
+type DependencyEntries = Effect.Success<ReturnType<typeof dependencyEntries>>;
 
 /** @hime5 repo-kit.project.project */
 export interface Project {
@@ -21,7 +22,7 @@ export interface Project {
   readonly program: Program;
   readonly checker: Checker;
   readonly programFiles: readonly string[];
-  readonly dependencies: readonly DependencyEntry[];
+  readonly dependencies: DependencyEntries;
   readonly sourceFiles: readonly SourceFile[];
   readonly indexLibrary: ReturnType<typeof libraryIndexOf>;
 }
@@ -30,9 +31,6 @@ export interface Project {
 export interface IndexedProject extends Project {
   readonly library: Effect.Success<ReturnType<typeof libraryIndexOf>>;
 }
-
-/** @hime5 repo-kit.project.source-check */
-export type SourceCheck = (checker: Checker) => (sourceFile: SourceFile) => readonly Problem[];
 
 /** @hime5 repo-kit.project.package-info */
 interface PackageInfo {
@@ -48,7 +46,11 @@ const CONFIG_PATHSPEC = `:(glob)**/${TSCONFIG_FILE}`;
 const HIDDEN_PREFIX = ".";
 
 /** @hime5 repo-kit.project.skipped-directories */
-const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([NODE_MODULES, "dist", "coverage"]);
+const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
+  NODE_MODULES_DIRECTORY,
+  "dist",
+  "coverage",
+]);
 
 const isVisible = (file: string): boolean =>
   pipe(

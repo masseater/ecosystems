@@ -13,7 +13,9 @@ import {
 import { expect } from "vite-plus/test";
 
 import { asQuery, embed, prepare, status, warm } from "./model-server.ts";
-import type { EmbedOptions, ServerState } from "./model-server.ts";
+
+type EmbedOptions = Parameters<typeof embed>[0];
+type ServerState = Awaited<ReturnType<typeof status>>;
 
 /** @hime5 node-repo.test.model-server.idle-millis */
 const IDLE_MILLIS = 1500;

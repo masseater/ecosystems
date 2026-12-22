@@ -2,7 +2,9 @@ import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { Effect, FileSystem, Path, Schema } from "effect";
 
-import { HandWrittenCopies, RustFileFailed, StaleRust, syncRust } from "./effect2rs.ts";
+import { HandWrittenCopies, RustFileFailed, StaleRust } from "#/check-rust/index.ts";
+
+import { syncRust } from "./effect2rs.ts";
 
 /** @hime5 node-repo.test.effect2rs-sync.point */
 const Point = Schema.Struct({ x: Schema.Finite }).annotate({ identifier: "Point" });

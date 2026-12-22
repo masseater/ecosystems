@@ -12,8 +12,6 @@ import {
 } from "effect";
 import { HttpBody, HttpServerResponse } from "effect/http";
 
-import { nativeTraceId } from "#/native-trace/index.ts";
-
 import { createTailSampleBuffer } from "./buffer.ts";
 import { formatWideEvent, shouldFlushTailSample } from "./decision.ts";
 import type {
@@ -26,7 +24,6 @@ import { createOutcomeTracker } from "./outcome.ts";
 import type { OutcomeSnapshot } from "./outcome.ts";
 import { initialTraceIdOf, tailSamplingTracer } from "./tracer.ts";
 
-export type { TailSampleBuffer } from "./decision.ts";
 export { createTailSampleBuffer } from "./buffer.ts";
 
 /** @hime5 workers-otel.tail-sampling.effect-zero */
@@ -36,6 +33,12 @@ const ZERO = 0;
 export const CurrentTailSampleBuffer = Context.Reference<Option.Option<TailSampleBuffer>>(
   "workers-otel/CurrentTailSampleBuffer",
   { defaultValue: () => Option.none() },
+);
+
+/** @hime5 workers-otel.tail-sampling.platform-trace-id */
+export const PlatformTraceId = Context.Reference<Effect.Effect<Option.Option<string>>>(
+  "workers-otel/PlatformTraceId",
+  { defaultValue: () => Effect.succeedNone },
 );
 
 export const recordTailLog = (entry: TailSampleLogEntry): Effect.Effect<void> =>
@@ -225,9 +228,9 @@ const flushAtStreamEnd =
   };
 
 const traceIdAtStart = (explicit: string | undefined): Effect.Effect<Option.Option<string>> =>
-  Effect.all([nativeTraceId, Effect.option(Effect.currentSpan)], { concurrency: 1 }).pipe(
-    Effect.map(([native, current]) => initialTraceIdOf(explicit, native, current)),
-  );
+  Effect.all([Effect.flatten(PlatformTraceId), Effect.option(Effect.currentSpan)], {
+    concurrency: 1,
+  }).pipe(Effect.map(([platform, current]) => initialTraceIdOf(explicit, platform, current)));
 
 export const withTailSampling =
   (options: TailSamplingOptions) =>

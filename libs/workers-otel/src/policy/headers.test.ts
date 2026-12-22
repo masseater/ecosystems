@@ -3,7 +3,7 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Option, Record as Rec, String as Str, pipe } from "effect";
 import { boolean, constant, constantFrom, oneof, record } from "fast-check";
 
-import { EMBEDDED_VIDEO_SOURCES, contentSecurityPolicy, serverPageHeaders } from "./headers.ts";
+import { embeddedVideoSources, contentSecurityPolicy, serverPageHeaders } from "./headers.ts";
 
 /** @hime5 workers-otel.test.headers.runs */
 const RUNS = 100;
@@ -156,7 +156,7 @@ oracleProperty({
     const csp = buildCsp(plan);
     const headers = buildHeaders(plan);
     const headerCsp = headers["Content-Security-Policy"] ?? "";
-    const videoPolicy = serverPageHeaders(EMBEDDED_VIDEO_SOURCES)["Content-Security-Policy"] ?? "";
+    const videoPolicy = serverPageHeaders(embeddedVideoSources())["Content-Security-Policy"] ?? "";
     observe("summary", {
       hasFontSrc: pipe(csp, Str.includes("; font-src 'self' https://fonts.example; ")),
       hasFrameSrc: pipe(csp, Str.includes("; frame-src https://player.example; ")),

@@ -1,4 +1,3 @@
-import type { API } from "@r_masseater/repo-kit/compiler";
 import { typeScriptCompiler } from "@r_masseater/repo-kit/project";
 import {
   Array as Arr,
@@ -14,6 +13,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import type { API } from "tsrs/sync";
 
 import { ANSWERS_SUFFIX, AnswersSchema, BATCH_SUFFIX, BatchSchema } from "#/batch.ts";
 import type { Answer, BatchItem } from "#/batch.ts";

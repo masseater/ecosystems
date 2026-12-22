@@ -119,7 +119,6 @@ export const pinAlpha = (root: string) =>
 
 ```ts
 import { readPackageJson, writePackageJson } from "@r_masseater/node-repo/kestrion/npm";
-import type { PackageJsonFields } from "@r_masseater/node-repo/kestrion/npm";
 import { Effect } from "effect";
 
 export const addScript = Effect.fn(function* addScript(directory: string) {
@@ -127,7 +126,7 @@ export const addScript = Effect.fn(function* addScript(directory: string) {
   const fields = {
     ...manifest,
     scripts: { ...manifest.scripts, test: "vp test" },
-  } as PackageJsonFields;
+  } as Parameters<typeof writePackageJson>[1];
   yield* writePackageJson(directory, fields);
 });
 ```

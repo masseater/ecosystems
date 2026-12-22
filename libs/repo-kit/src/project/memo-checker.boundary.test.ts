@@ -1,9 +1,9 @@
 import { layer } from "@effect/vitest";
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
+import { isIdentifier, isStringLiteral } from "tsrs/ast/is";
+import type { API, Type } from "tsrs/sync";
 import { expect } from "vite-plus/test";
 
-import { isIdentifier, isStringLiteral } from "#/compiler.ts";
-import type { API, Node, Type } from "#/compiler.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 import { directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
 import { descendantsOf } from "#/syntax.ts";
@@ -35,7 +35,7 @@ const idOf = (type: Type | undefined): Option.Option<number> =>
     Option.map((found) => found.id),
   );
 
-const identifiersOf = (project: Project): readonly Node[] =>
+const identifiersOf = (project: Project): ReturnType<typeof descendantsOf> =>
   pipe(
     project.sourceFiles,
     Arr.flatMap((file) => descendantsOf(file)),

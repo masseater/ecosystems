@@ -1,7 +1,8 @@
 import { Array as Arr, Option, pipe } from "effect";
+import type { Node } from "tsrs/ast";
+import { isVariableDeclaration } from "tsrs/ast/is";
+import type { Checker, Type, Symbol as TypeSymbol } from "tsrs/sync";
 
-import { isVariableDeclaration } from "#/compiler.ts";
-import type { Checker, Node, Type, TypeSymbol } from "#/compiler.ts";
 import {
   declarationsOf,
   isAliasSymbol,

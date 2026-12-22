@@ -56,7 +56,7 @@ catalog:
   miniflare: 5.20261208.1
   "@material-symbols/svg-400": 0.51.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
-  "@r_masseater/vite-plus-adopt": 0.54.6
+  "@r_masseater/vite-plus-adopt": 0.55.0
   "@r_masseater/vpa": 0.2.3
   "@cloudflare/workers-types": 5.20261210.1
   "@effect/platform-node": 4.2.1
@@ -144,11 +144,11 @@ catalog:
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.7
   fast-check: 4.11.0
-  "@r_masseater/y8": 0.27.3
-  "@r_masseater/msch": 0.196.4
-  "@r_masseater/hime5": 0.19.3
-  "@r_masseater/y8-rules": 0.1.1
-  "@r_masseater/vpa-lintframe": 0.2.4
+  "@r_masseater/y8": 0.27.4
+  "@r_masseater/msch": 0.197.0
+  "@r_masseater/hime5": 0.20.1
+  "@r_masseater/y8-rules": 0.1.2
+  "@r_masseater/vpa-lintframe": 0.2.5
   "@r_masseater/h56m": 0.18.0
 catalogs:
   stack:

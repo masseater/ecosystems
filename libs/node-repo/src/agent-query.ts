@@ -5,11 +5,8 @@ import { Effect, Option, Schema, Stream, pipe } from "effect";
 /** @hime5 node-repo.agent-query.sdk-package */
 const SDK = "@anthropic-ai/claude-agent-sdk";
 
-/**
- * @hime5 node-repo.agent-query.agent-request
- * @internal
- */
-export interface AgentRequest {
+/** @hime5 node-repo.agent-query.agent-request */
+interface AgentRequest {
   readonly directory: string;
   readonly prompt: string;
   readonly schema: Readonly<Record<string, unknown>>;
@@ -20,11 +17,8 @@ export interface AgentRequest {
   readonly maxTurns: number;
 }
 
-/**
- * @hime5 node-repo.agent-query.agent-query
- * @internal
- */
-export type AgentQuery = (request: AgentRequest) => Effect.Effect<unknown, string>;
+/** @hime5 node-repo.agent-query.agent-query */
+type AgentQuery = (request: AgentRequest) => Effect.Effect<unknown, string>;
 
 /** @hime5 node-repo.agent-query.result-message */
 const ResultMessage = Schema.Struct({

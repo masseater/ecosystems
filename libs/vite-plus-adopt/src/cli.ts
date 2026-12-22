@@ -1,4 +1,4 @@
-import { hookFlags } from "@r_masseater/node-repo/hook-flags";
+import { withHookFlags } from "@r_masseater/node-repo/hook-flags";
 import { runMain } from "@r_masseater/node-repo/node-main";
 import { Effect, Option, Path } from "effect";
 import { Command } from "effect/cli";
@@ -39,7 +39,7 @@ const inRepository = Effect.fn(function* inRepository(hook: Hook) {
 });
 
 /** @hime5 vite-plus-adopt.cli.command */
-const vpa = Command.make("vpa", hookFlags, (input) => inRepository(hookOf(input))).pipe(
+const vpa = Command.make("vpa", withHookFlags({}), (input) => inRepository(hookOf(input))).pipe(
   Command.withDescription("Runs every check configured in vite.config.ts"),
 );
 

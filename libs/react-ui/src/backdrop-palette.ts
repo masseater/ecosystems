@@ -1,5 +1,5 @@
 /** @hime5 react-ui.backdrop-palette.colors */
-export const backdropPalette = {
+const BACKDROP_COLORS = {
   base: "#ffffff",
   sky: "#dbeafe",
   pink: "#fbcfe8",
@@ -8,5 +8,9 @@ export const backdropPalette = {
   mint: "#d1fae5",
 } as const;
 
+export const backdropPalette = (): typeof BACKDROP_COLORS => BACKDROP_COLORS;
+
 /** @hime5 react-ui.backdrop-palette.style-hash */
-export const BACKDROP_STYLE_HASH = "'sha256-03H/EKQ3LJuQsQVJzaVxXiTovqZXv4fPdrGh2+TOZOc='";
+const BACKDROP_STYLE_HASH = "'sha256-03H/EKQ3LJuQsQVJzaVxXiTovqZXv4fPdrGh2+TOZOc='";
+
+export const backdropStyleHash = (): string => BACKDROP_STYLE_HASH;

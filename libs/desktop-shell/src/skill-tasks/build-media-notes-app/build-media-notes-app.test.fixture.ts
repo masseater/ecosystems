@@ -1,5 +1,8 @@
-import type { Range } from "@r_masseater/desktop-shell/media-notes";
-import type { Opened } from "@r_masseater/desktop-shell/media-notes/protocol";
+import type { useJump } from "@r_masseater/desktop-shell/media-notes";
+
+import type { Opened } from "#/media-notes/index.ts";
+
+type Range = Parameters<ReturnType<typeof useJump>>[0];
 
 /**
  * @hime5 desktop-shell.test.build-media-notes-app.opened

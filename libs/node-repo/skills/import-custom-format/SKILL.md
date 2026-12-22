@@ -19,9 +19,12 @@ The example format is `.kv`: one `key=value` per line.
 
 ```ts
 import { nameLiteral, text } from "@r_masseater/node-repo/mapped-import";
-import type { Segment } from "@r_masseater/node-repo/mapped-import";
-import type { Issue, Mapped } from "@r_masseater/node-repo/mapped-import/mapper";
+import type { mappedOutput } from "@r_masseater/node-repo/mapped-import/mapper";
 import { Option } from "effect";
+
+type Mapped = Parameters<typeof mappedOutput>[0]["mapped"];
+type Issue = Extract<Mapped, { status: "error" }>["issues"][number];
+type Segment = ReturnType<typeof text>;
 
 interface Entry {
   readonly key: string;
@@ -117,12 +120,11 @@ Declare the process in the mapper package's `package.json` as `"typescript": { "
 ```ts
 import { renderSegments } from "@r_masseater/node-repo/mapped-import";
 import { contentImport } from "@r_masseater/node-repo/mapped-import/vite";
-import type { ContentImport } from "@r_masseater/node-repo/mapped-import/vite";
 import { Effect, Option } from "effect";
 
 import { kvMapped, parseKv } from "./kv-mapped.ts";
 
-export const kvContent: ContentImport = {
+export const kvContent: Parameters<typeof contentImport>[0] = {
   name: "kv",
   extension: ".kv",
   load: ({ content }) =>
@@ -169,7 +171,7 @@ registerContentImport(content, import.meta.url);
 
 Save this as `kv-register.ts` and run a script with `node --import ./kv-register.ts script.ts`; `import values from "./sample.kv"` in the script then evaluates the `code` that `load` returns.
 
-- The second argument is the URL of a module that exports the `ContentImport` as `content`. `load` runs in a worker thread that imports that module, so pass `import.meta.url` of the module that both exports `content` and calls `registerContentImport`.
+- The second argument is the URL of a module that exports the options of `contentImport` as `content`. `load` runs in a worker thread that imports that module, so pass `import.meta.url` of the module that both exports `content` and calls `registerContentImport`.
 - Only `file:` URLs ending in the extension are loaded; `read` reads files from disk, and `declaration` and `watchFiles` are ignored.
 - A `load` that dies makes the import throw an `Error` that starts with the file's path.
 
@@ -179,9 +181,8 @@ Save this as `kv-register.ts` and run a script with `node --import ./kv-register
 
 ```ts
 import { text } from "@r_masseater/node-repo/mapped-import";
-import type { Segment } from "@r_masseater/node-repo/mapped-import";
 
-export const keyLiteral = (start: number, end: number): readonly Segment[] => [
+export const keyLiteral = (start: number, end: number): readonly ReturnType<typeof text>[] => [
   text('"'),
   { kind: "verbatim", start, end },
   text('"'),

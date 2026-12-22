@@ -1,29 +1,21 @@
-import { Cause, Effect, Schema } from "effect";
+import { Cause, Effect } from "effect";
 
-const taggedError = Schema.TaggedError;
+interface FailureOf<Failed> {
+  readonly is: (problem: unknown) => problem is Failed;
+  readonly make: (message: string) => Failed;
+}
 
-export class RequestFailed extends taggedError<RequestFailed, { readonly brand: unique symbol }>()(
-  "RequestFailed",
-  {
-    reason: Schema.Literals(["NotFound", "Invalid", "Failed"]),
-    message: Schema.String,
-  },
-  { identifier: "RequestFailed" },
-) {}
-
-const isRequestFailed = Schema.is(RequestFailed);
-
-export const asRequestFailed = (problem: unknown): RequestFailed => {
-  if (isRequestFailed(problem)) {
-    return problem;
-  }
-  return RequestFailed.make({ reason: "Failed", message: Cause.pretty(Cause.fail(problem)) });
-};
-
-export const failed = <Value, Failure, Requirements>(
-  effect: Effect.Effect<Value, Failure, Requirements>,
-): Effect.Effect<Value, RequestFailed, Requirements> =>
-  effect.pipe(
-    Effect.tapError((problem) => Effect.logError("request failed", problem)),
-    Effect.mapError(asRequestFailed),
-  );
+export const failedAs =
+  <Failed>({ is, make }: FailureOf<Failed>) =>
+  <Value, Failure, Requirements>(
+    effect: Effect.Effect<Value, Failure, Requirements>,
+  ): Effect.Effect<Value, Failed, Requirements> =>
+    effect.pipe(
+      Effect.tapError((problem) => Effect.logError("request failed", problem)),
+      Effect.mapError((problem) => {
+        if (is(problem)) {
+          return problem;
+        }
+        return make(Cause.pretty(Cause.fail(problem)));
+      }),
+    );

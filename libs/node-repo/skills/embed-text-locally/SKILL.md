@@ -1,6 +1,6 @@
 ---
 name: embed-text-locally
-description: Use when a Claude Code plugin hook, plugin script or other Node.js tool needs text embeddings computed on the user's own machine, for semantic search, ranking notes or documents against a question, or finding similar text, without an API key. Covers embed, prepare, warm, status, asQuery, asDocument and dot from @r_masseater/node-repo/model-server, which run EmbeddingGemma 2 in one resident process per user that every caller shares.
+description: Use when a Claude Code plugin hook, plugin script or other Node.js tool needs text embeddings computed on the user's own machine, for semantic search, ranking notes or documents against a question, or finding similar text, without an API key. Covers embed, prepare, warm, status, asQuery and asDocument from @r_masseater/node-repo/model-server, and dot from @r_masseater/quinvaro, which run EmbeddingGemma 2 in one resident process per user that every caller shares.
 ---
 
 # embed-text-locally
@@ -10,13 +10,14 @@ description: Use when a Claude Code plugin hook, plugin script or other Node.js 
 ## Setup
 
 ```sh
-vp add @r_masseater/node-repo effect
+vp add @r_masseater/node-repo @r_masseater/quinvaro effect
 ```
 
 The subpath bundles what it needs, and the inference runtime installs itself into the cache folder on first use.
 
 ```ts
-import { asDocument, asQuery, dot, embed } from "@r_masseater/node-repo/model-server";
+import { asDocument, asQuery, embed } from "@r_masseater/node-repo/model-server";
+import { dot } from "@r_masseater/quinvaro";
 
 export const closestNote = async (question: string, notes: readonly string[]): Promise<string> => {
   const [queryVector = [], ...noteVectors] = await embed({

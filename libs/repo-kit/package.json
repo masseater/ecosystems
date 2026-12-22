@@ -30,7 +30,6 @@
     "#/*": "./src/*"
   },
   "exports": {
-    "./compiler": "./src/compiler.ts",
     "./load": "./src/load.ts",
     "./node-repository-files": "./src/node-repository-files.ts",
     "./package-dependencies": "./src/package-dependencies.ts",
@@ -47,7 +46,6 @@
   },
   "publishConfig": {
     "exports": {
-      "./compiler": "./dist/compiler.mjs",
       "./load": "./dist/load.mjs",
       "./node-repository-files": "./dist/node-repository-files.mjs",
       "./package-dependencies": "./dist/package-dependencies.mjs",

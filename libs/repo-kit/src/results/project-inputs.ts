@@ -2,10 +2,9 @@ import { createRequire } from "node:module";
 
 import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import type { API } from "tsrs/sync";
 
-import type { API } from "#/compiler.ts";
 import { withIndexedProject } from "#/project/index.ts";
-import type { IndexedProject, Workspace } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 import { includeProbes } from "./include-scopes.ts";
@@ -13,6 +12,11 @@ import { answerOf, generatedProbeOf, ownInputs, recordedInputs } from "./recorde
 import type { Recorded } from "./recorded-files.ts";
 import { PROBE_KIND, mergeInputs } from "./unit-inputs.ts";
 import type { Probe, UnitInputs } from "./unit-inputs.ts";
+
+type IndexedProject = Parameters<
+  Parameters<ReturnType<ReturnType<typeof withIndexedProject>>>[0]
+>[0];
+type Workspace = Parameters<typeof withIndexedProject>[0];
 
 /** @hime5 repo-kit.project-inputs.dependency-segment */
 const DEPENDENCY_SEGMENT = "/node_modules/";

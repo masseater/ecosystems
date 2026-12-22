@@ -1,10 +1,14 @@
 import { defineLanguage, readDraft } from "@r_masseater/quorvane";
-import type { DraftError, Rule, Violation } from "@r_masseater/quorvane";
+import type { checkDraft } from "@r_masseater/quorvane";
 import { Array as Arr, Effect, Match, Record as Rec, pipe } from "effect";
 
 import { toTypst } from "./typst.ts";
 import { FigureSchema, partSchemas } from "./vocabulary.ts";
 import type { Figure } from "./vocabulary.ts";
+
+type Rule = Parameters<typeof checkDraft<Figure>>[0]["rules"][number];
+type Violation = ReturnType<Rule["check"]>[number];
+type DraftError = Effect.Error<ReturnType<typeof readDraft>>;
 
 const unknownEnds = (
   field: string,
@@ -35,7 +39,7 @@ const namesOf = <Key extends string>(
   );
 
 /** @hime5 tako.language.known-names */
-const knownNames: Rule<Figure> = {
+const knownNames: Rule = {
   name: "known-names",
   describe: "every from and to names a node of the same part",
   check: (figure) =>

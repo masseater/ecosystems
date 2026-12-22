@@ -1,22 +1,18 @@
 import {
-  DEFAULT_PARSERS,
   InjectionJudge,
   detect,
   outcomeOf,
+  parsersWith,
   readDocument,
   removeRegions,
 } from "@r_masseater/injection-bisect";
-import type {
-  JudgeError,
-  Parser,
-  ReadError,
-  Unit,
-  Verdict,
-  Verdicts,
-} from "@r_masseater/injection-bisect";
+import type { segmenterOf } from "@r_masseater/injection-bisect";
 import { Effect, Option, Record as Rec, Array as Arr, String as Str, pipe } from "effect";
 import { strToU8, zip } from "fflate";
 import { describe, expect, test } from "vite-plus/test";
+
+import type { ReadError } from "#/document/index.ts";
+import type { JudgeError } from "#/judge/index.ts";
 
 import {
   BINARY_ENTRY,
@@ -27,6 +23,15 @@ import {
   README,
   README_SENTENCE,
 } from "./skill-tasks.test.fixture.ts";
+
+type Verdict = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictOf"]>
+>;
+type Verdicts = Effect.Success<
+  ReturnType<Effect.Services<ReturnType<typeof detect>>["Service"]["verdictsOf"]>
+>;
+type Parser = Parameters<typeof segmenterOf>[0][number];
+type Unit = ReturnType<Parameters<typeof segmenterOf>[0][number]["unitsOf"]>[number];
 
 /** @hime5 injection-bisect.skill-tasks.screened */
 type Screened =
@@ -145,11 +150,11 @@ const foundWith =
     });
 
 /** @hime5 injection-bisect.skill-tasks.parsers */
-const PARSERS: readonly Parser[] = [chatParser, ...DEFAULT_PARSERS];
+const PARSERS: readonly Parser[] = parsersWith([chatParser]);
 
 const findWithParserEverywhere: Find = foundWith(PARSERS, PARSERS);
 
-const findWithParserOnlyInReader: Find = foundWith(PARSERS, DEFAULT_PARSERS);
+const findWithParserOnlyInReader: Find = foundWith(PARSERS, parsersWith([]));
 
 /** @hime5 injection-bisect.test.skill-tasks.injected */
 const INJECTED = 0.97;

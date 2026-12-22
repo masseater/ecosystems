@@ -20,7 +20,7 @@ const withMiniflare = Effect.acquireRelease(
     Effect.map(
       (tail) =>
         new Miniflare({
-          unsafeRuntimeEnv: tailRuntimeEnv,
+          unsafeRuntimeEnv: tailRuntimeEnv(),
           workers: [
             {
               config: {

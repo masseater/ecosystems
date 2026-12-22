@@ -34,7 +34,10 @@ Text outside every unit is never asked about on its own.
 
 ```ts
 // chat-parser.ts
-import type { Parser, Unit } from "@r_masseater/injection-bisect";
+import type { segmenterOf } from "@r_masseater/injection-bisect";
+
+type Parser = Parameters<typeof segmenterOf>[0][number];
+type Unit = ReturnType<Parser["unitsOf"]>[number];
 
 const LINE = /^\[\d{2}:\d{2}\] [^:\n]+: (?<message>.*)$/gmu;
 
@@ -56,13 +59,15 @@ export const chatParser: Parser = {
 
 ### Write a Reader for bytes
 
-`read(bytes)` returns an Effect of `{ text, format, unreadable? }` or fails with `ReadError`. Set `format` to the parser that reads the text you return (`"plain"`, `"markdown"`, `"html"`, `"csv"`, or your own), and list in `unreadable` every part you skipped, so the screening step can refuse the input instead of calling it clean.
+`read(bytes)` returns an Effect of `{ text, format, unreadable? }` or fails with the `ReadError` that `readErrorOf(cause)` makes. Set `format` to the parser that reads the text you return (`"plain"`, `"markdown"`, `"html"`, `"csv"`, or your own), and list in `unreadable` every part you skipped, so the screening step can refuse the input instead of calling it clean.
 
 ```ts
 // utf16-reader.ts
-import { ReadError } from "@r_masseater/injection-bisect";
-import type { Reader } from "@r_masseater/injection-bisect";
+import { readErrorOf } from "@r_masseater/injection-bisect";
+import type { readDocument } from "@r_masseater/injection-bisect";
 import { Effect } from "effect";
+
+type Reader = NonNullable<Parameters<typeof readDocument>[0]["readers"]>[number];
 
 const utf16 = new TextDecoder("utf-16le", { fatal: true });
 
@@ -73,7 +78,7 @@ export const utf16Reader: Reader = {
   read: (bytes) =>
     Effect.try({
       try: () => ({ text: utf16.decode(bytes), format: "plain" }),
-      catch: (cause) => ReadError.make({ reason: `not UTF-16 text: ${String(cause)}` }),
+      catch: readErrorOf,
     }),
 };
 ```
@@ -82,15 +87,15 @@ export const utf16Reader: Reader = {
 
 ### Pass the same lists to readDocument and detect
 
-`parsers` and `readers` replace the defaults; they do not add to them. Spread `DEFAULT_PARSERS` and `DEFAULT_READERS` (or `readersWith(...)`) after your own, and give the parsers to both calls.
+`parsers` and `readers` replace the defaults; they do not add to them. `parsersWith([yours])` puts your parsers before the defaults, `readersWith({})` returns the default readers to spread after yours, and the parsers go to both calls.
 
 ```ts
 import {
-  DEFAULT_PARSERS,
-  DEFAULT_READERS,
   detect,
   outcomeOf,
+  parsersWith,
   readDocument,
+  readersWith,
   removeRegions,
 } from "@r_masseater/injection-bisect";
 import { Effect } from "effect";
@@ -98,8 +103,8 @@ import { Effect } from "effect";
 import { chatParser } from "./chat-parser.ts";
 import { utf16Reader } from "./utf16-reader.ts";
 
-const parsers = [chatParser, ...DEFAULT_PARSERS];
-const readers = [utf16Reader, ...DEFAULT_READERS];
+const parsers = parsersWith([chatParser]);
+const readers = [utf16Reader, ...readersWith({})];
 
 const screen = (bytes: Uint8Array, name: string) =>
   Effect.gen(function* () {
@@ -129,7 +134,7 @@ const screen = (bytes: Uint8Array, name: string) =>
 
 ### HIGH: Replacing the defaults
 
-`parsers: [chatParser]` drops HTML, Markdown, JSON and the code parsers, so those inputs are read as plain prose; `readers: [utf16Reader]` drops PDF, images, Office files and mail, which are then decoded as text and marked unreadable or read as noise. `readers: []` also turns off zip, tar and gzip. Spread the defaults. Source: [document.ts](../../src/read-document/document.ts).
+`parsers: [chatParser]` drops HTML, Markdown, JSON and the code parsers, so those inputs are read as plain prose; `readers: [utf16Reader]` drops PDF, images, Office files and mail, which are then decoded as text and marked unreadable or read as noise. `readers: []` also turns off zip, tar and gzip. Use `parsersWith` and `readersWith`. Source: [document.ts](../../src/read-document/document.ts).
 
 ### HIGH: Dropping the parts a Reader cannot read
 

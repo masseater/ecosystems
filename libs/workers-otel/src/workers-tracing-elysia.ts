@@ -59,24 +59,24 @@ const install = (app: object, inner: Fetch): Handle => {
   return wrapped;
 };
 
-export const Elysia: typeof PlainElysia = new Proxy(PlainElysia, {
-  construct: (_target, [config]: readonly ElysiaConfig<string>[]): object => {
-    const app = new PlainElysia(config);
-    const compile = app.compile.bind(app);
-    Object.defineProperty(app, "fetch", {
-      configurable: true,
-      get: (): Handle => {
-        Reflect.deleteProperty(app, "fetch");
-        return install(app, app.fetch);
-      },
-    });
-    app.compile = (): typeof app => {
-      install(app, compile().fetch);
-      return app;
-    };
-    return app.use(routeNames);
-  },
-});
+export const tracedElysia = <const Prefix extends string = "">(
+  config?: ElysiaConfig<Prefix>,
+): PlainElysia<Prefix> => {
+  const app = new PlainElysia(config);
+  const compile = app.compile.bind(app);
+  Object.defineProperty(app, "fetch", {
+    configurable: true,
+    get: (): Handle => {
+      Reflect.deleteProperty(app, "fetch");
+      return install(app, app.fetch);
+    },
+  });
+  app.compile = (): typeof app => {
+    install(app, compile().fetch);
+    return app;
+  };
+  app.use(routeNames);
+  return app;
+};
 
-export type { Handle, RouteHandler, RouteHandlers } from "#/route-handlers.ts";
 export { routeHandlers } from "#/route-handlers.ts";

@@ -28,6 +28,9 @@ export interface TailSampleDecisionInput {
   readonly tailSampleRate?: number;
 }
 
+export const verifyMarkerIn = <Marker>(read: (name: string) => Marker): Marker =>
+  read(TRACE_VERIFY_HEADER);
+
 const hasVerifyMarker = (marker: string | boolean | null | undefined): boolean => {
   if (Predicate.isBoolean(marker)) {
     return marker;

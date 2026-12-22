@@ -3,7 +3,6 @@ import type { HttpClientError } from "effect/http";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { afterAll, expect, test } from "vite-plus/test";
 
-import type { ReceiverNotRunning } from "./vitest-otlp.ts";
 import { receiverAddress } from "./vitest-otlp.ts";
 
 /** @hime5 workers-otel.test.vitest-otlp-receiver.client */
@@ -23,7 +22,7 @@ const post = (
   contentType: string,
 ): Effect.Effect<
   number,
-  ReceiverNotRunning | HttpClientError.HttpClientError,
+  Effect.Error<typeof receiverAddress> | HttpClientError.HttpClientError,
   HttpClient.HttpClient
 > =>
   receiverAddress.pipe(

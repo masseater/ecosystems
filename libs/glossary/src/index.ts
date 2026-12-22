@@ -45,3 +45,27 @@ export const SCRIPT_EXTENSIONS = [
   ".mjs",
   ".cjs",
 ] as const;
+
+/** @hime5 glossary.node-modules-directory */
+export const NODE_MODULES_DIRECTORY = "node_modules";
+
+/** @hime5 glossary.dependency-section */
+export const DEPENDENCY_SECTION = {
+  dependencies: "dependencies",
+  devDependencies: "devDependencies",
+  optionalDependencies: "optionalDependencies",
+  peerDependencies: "peerDependencies",
+} as const;
+
+export const DEPENDENCY_SECTIONS = [
+  DEPENDENCY_SECTION.dependencies,
+  DEPENDENCY_SECTION.devDependencies,
+  DEPENDENCY_SECTION.optionalDependencies,
+  DEPENDENCY_SECTION.peerDependencies,
+] as const;
+
+export const RUNTIME_SECTIONS = [
+  DEPENDENCY_SECTION.dependencies,
+  DEPENDENCY_SECTION.peerDependencies,
+  DEPENDENCY_SECTION.optionalDependencies,
+] as const;

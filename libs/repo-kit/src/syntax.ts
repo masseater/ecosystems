@@ -1,5 +1,16 @@
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
-
+import { SyntaxKind } from "tsrs/ast";
+import type {
+  Declaration,
+  EnumDeclaration,
+  Expression,
+  InterfaceDeclaration,
+  Node,
+  SourceFile,
+  StringLiteral,
+  TypeAliasDeclaration,
+} from "tsrs/ast";
 import {
   isClassDeclaration,
   isEnumDeclaration,
@@ -15,29 +26,14 @@ import {
   isStringLiteral,
   isTypeAliasDeclaration,
   isTypeLiteralNode,
-  SyntaxKind,
-} from "./compiler.ts";
-import type {
-  Checker,
-  Declaration,
-  EnumDeclaration,
-  Expression,
-  InterfaceDeclaration,
-  Node,
-  Program,
-  SourceFile,
-  StringLiteral,
-  TypeSymbol,
-  Type,
-  TypeAliasDeclaration,
-} from "./compiler.ts";
-import { NODE_MODULES } from "./repository-files.ts";
+} from "tsrs/ast/is";
+import type { Checker, Program, Symbol as TypeSymbol, Type } from "tsrs/sync";
 
 /** @hime5 repo-kit.syntax.node-modules-segment */
-const NODE_MODULES_SEGMENT = `/${NODE_MODULES}/`;
+const NODE_MODULES_SEGMENT = `/${NODE_MODULES_DIRECTORY}/`;
 
 /** @hime5 repo-kit.syntax.position-base */
-export const POSITION_BASE = 1;
+const POSITION_BASE = 1;
 
 export const uniqueByReference = <Item>(items: readonly Item[]): readonly Item[] => [
   ...new Set(items),

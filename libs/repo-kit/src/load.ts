@@ -6,7 +6,7 @@ import { Array as Arr, Number as Num, pipe } from "effect";
 const NONE = 0;
 
 /** @hime5 repo-kit.load.cpu-sample */
-export interface CpuSample {
+interface CpuSample {
   readonly idle: number;
   readonly total: number;
 }

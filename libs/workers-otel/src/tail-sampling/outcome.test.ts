@@ -12,8 +12,8 @@ import {
   pipe,
 } from "effect";
 
+import type { TailSampleLogEntry, WideEvent } from "./decision.ts";
 import { withTailSampling } from "./index.ts";
-import type { TailSampleLogEntry, WideEvent } from "./index.ts";
 
 /** @hime5 workers-otel.test.outcome.zero */
 const ZERO = 0;

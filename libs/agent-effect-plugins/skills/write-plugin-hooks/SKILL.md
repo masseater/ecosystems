@@ -106,7 +106,8 @@ Fail with `blockHook(reason)` to block: `runHook` writes the reason to stderr an
 A `Stop` hook that keeps the agent working must let it stop once it is already continuing because of a stop hook, or it loops:
 
 ```ts
-import { blockHook, defineHook, runHook } from "@r_masseater/agent-effect-plugins";
+import { defineHook, runHook } from "@r_masseater/agent-effect-plugins";
+import { blockHook } from "@r_masseater/node-repo/plugin-kit";
 import { Effect } from "effect";
 
 export const keepGoing = defineHook({

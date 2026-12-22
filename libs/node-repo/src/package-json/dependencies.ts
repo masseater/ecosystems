@@ -1,3 +1,5 @@
+import { RUNTIME_SECTIONS } from "@r_masseater/glossary";
+import type { DEPENDENCY_SECTIONS } from "@r_masseater/glossary";
 import { Array as Arr, Function as Fn, Option, Record as Rec, pipe } from "effect";
 
 import type { PackageJson } from "./package-json.ts";
@@ -5,29 +7,7 @@ import type { PackageJson } from "./package-json.ts";
 /** @hime5 node-repo.dependencies.data-first-arity */
 const DATA_FIRST_ARITY = 2;
 
-/** @hime5 node-repo.dependencies.dependency-section-by-name */
-export const DEPENDENCY_SECTION = {
-  dependencies: "dependencies",
-  devDependencies: "devDependencies",
-  optionalDependencies: "optionalDependencies",
-  peerDependencies: "peerDependencies",
-} as const;
-
-export const DEPENDENCY_SECTIONS = [
-  DEPENDENCY_SECTION.dependencies,
-  DEPENDENCY_SECTION.devDependencies,
-  DEPENDENCY_SECTION.optionalDependencies,
-  DEPENDENCY_SECTION.peerDependencies,
-] as const;
-
 export type DependencySection = (typeof DEPENDENCY_SECTIONS)[number];
-
-/** @hime5 node-repo.dependencies.runtime-sections */
-export const RUNTIME_SECTIONS = [
-  "dependencies",
-  "peerDependencies",
-  "optionalDependencies",
-] as const satisfies readonly DependencySection[];
 
 export type DependencyManifest = Pick<PackageJson, DependencySection>;
 

@@ -1,11 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
+import { DEPENDENCY_SECTIONS } from "@r_masseater/glossary";
 
-import {
-  DEPENDENCY_SECTIONS,
-  namesIn,
-  optionalPeerNames,
-  runtimeDependencyNames,
-} from "./dependencies.ts";
+import { namesIn, optionalPeerNames, runtimeDependencyNames } from "./dependencies.ts";
 
 /** @hime5 node-repo.test.dependencies.manifest */
 const manifest = {

@@ -19,7 +19,6 @@ import type { ChildProcessSpawner } from "effect/process";
 
 import { toJson } from "#/json-text.ts";
 import { readRawPackageJson, writePackageJson } from "#/read-npm/index.ts";
-import type { PackageJsonFields, PackageJsonUnreadable } from "#/read-npm/index.ts";
 import { inSqliteStore } from "#/sqlite-store.ts";
 import { talliesIn } from "#/usage-report.ts";
 
@@ -49,11 +48,13 @@ import {
   STEP_REPOSITORY_PATH,
 } from "./skill-tasks.test.fixture.ts";
 
+type PackageJsonFields = Parameters<typeof writePackageJson>[1];
+
 /** @hime5 node-repo.test.skill-tasks.package-directory */
 const PACKAGE_DIRECTORY = new URL("../../", import.meta.url);
 
 /** @hime5 node-repo.test.skill-tasks.linked-packages */
-const LINKED_PACKAGES = ["effect", "@effect/platform-node"] as const;
+const LINKED_PACKAGES = ["effect", "@effect/platform-node", "@r_masseater/quinvaro"] as const;
 
 /** @hime5 node-repo.test.skill-tasks.success */
 const SUCCESS = 0;
@@ -147,7 +148,7 @@ const workspace = Effect.fn(function* workspace({ files, manifests = {} }: Works
   };
   const manifest = ([directory, fields]: readonly [string, PackageJsonFields]): Effect.Effect<
     void,
-    PlatformError.PlatformError | PackageJsonUnreadable
+    PlatformError.PlatformError | Effect.Error<ReturnType<typeof writePackageJson>>
   > => {
     const target = path.join(root, directory);
     return fs

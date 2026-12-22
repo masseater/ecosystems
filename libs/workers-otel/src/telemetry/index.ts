@@ -7,9 +7,6 @@ export {
 } from "./otlp-schema.ts";
 export type { METRIC_TYPES } from "./otlp-schema.ts";
 export type {
-  Attributes,
-  InstrumentationScope,
-  ProfileFrame,
   ReceivedLogRecord,
   ReceivedMetric,
   ReceivedProfileSample,

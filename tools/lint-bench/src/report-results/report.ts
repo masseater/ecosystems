@@ -1,5 +1,4 @@
 import { markdownTable } from "@r_masseater/node-repo/text";
-import type { TableRow } from "@r_masseater/node-repo/text";
 import {
   Array as Arr,
   Function as Fn,
@@ -12,6 +11,8 @@ import {
 } from "effect";
 
 import type { Family, Measurement } from "#/bench/index.ts";
+
+type TableRow = Parameters<ReturnType<typeof markdownTable>>[0][number];
 
 /** @hime5 lint-bench.report.overlap */
 export type Overlap = Readonly<{ shared: number; onlyOwn: number; onlyThis: number }>;
