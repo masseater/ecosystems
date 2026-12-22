@@ -6,6 +6,14 @@ For commitlint, textlint and fallow configured in `vite.config.ts`, `vpa` also f
 It also bundles @arethetypeswrong/core running on TypeScript 7 alone.
 For vertical slices, module trees and other structure rules, use [wism](https://www.npmjs.com/package/@r_masseater/wism).
 
+This is a personal project by masseater. It is unofficial and has no affiliation with [Vite+](https://viteplus.dev) or [VoidZero](https://voidzero.dev).
+
+## Core Concepts
+
+- **`vpa`**: one command that runs every configured check and prints the results together.
+- **Keys**: each check reads its settings from its own key of `vite.config.ts`.
+- **Own config file**: a leftover file such as `.textlintrc.json`, which counts as a failure.
+
 ## Published to
 
 - npm: [@r_masseater/vite-plus-adopt](https://www.npmjs.com/package/@r_masseater/vite-plus-adopt)

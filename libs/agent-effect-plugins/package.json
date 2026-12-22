@@ -6,7 +6,6 @@
     "agent-plugin",
     "antigravity",
     "claude-code",
-    "claude-code-plugin",
     "effect",
     "hooks",
     "tanstack-intent"
