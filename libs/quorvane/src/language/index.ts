@@ -19,7 +19,7 @@ export interface Language<Root = unknown> {
   readonly name: string;
   readonly from: string;
   readonly nodes: Readonly<Record<string, Node>>;
-  readonly root: string;
+  readonly roots: readonly string[];
   readonly schema: Schema.Decoder<Root>;
   readonly rules: readonly Rule<Root>[];
   readonly outputs: Readonly<Record<string, (root: Root) => string>>;
@@ -27,10 +27,14 @@ export interface Language<Root = unknown> {
 
 export const defineLanguage = <Root>(language: Language<Root>): Language<Root> => language;
 
+/** @hime5 quorvane.language.tag-field */
+export const TAG_FIELD = "_tag";
+
 const jsonOf = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 const describedNode = Effect.fn(function* describedNode([name, node]: readonly [string, Node]) {
-  const document = Schema.toJsonSchemaDocument(node, { onExcessProperty: "error" });
+  const written = Schema.Struct(Rec.remove(node.fields, TAG_FIELD));
+  const document = Schema.toJsonSchemaDocument(written, { onExcessProperty: "error" });
   const json = yield* jsonOf(document.schema);
   return `- ${name}: ${json}`;
 });
@@ -46,7 +50,11 @@ export const guideOf = Effect.fn(function* guideOf<Root>(language: Language<Root
     [
       `A ${language.name} file is TypeScript with only these forms:`,
       `- one import of names from "${language.from}"`,
-      `- one \`export default ${language.root}({ ... })\``,
+      `- one \`export default\` of ${pipe(
+        language.roots,
+        Arr.map((root) => `\`${root}({ ... })\``),
+        Arr.join(" or "),
+      )}`,
       "- inside it: string, number, boolean and null literals, template literals without placeholders, arrays, object literals and the calls below",
       "",
       "Calls and the JSON Schema of their single argument:",

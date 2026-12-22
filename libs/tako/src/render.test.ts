@@ -14,17 +14,19 @@ const PDF_HEADER = "%PDF";
 /** @hime5 tako.test.render.decoder */
 const decoder = new TextDecoder();
 
-const fixture = (name: string): string => new URL(`fixtures/${name}`, import.meta.url).pathname;
+const source = (path: string): string => new URL(path, import.meta.url).pathname;
 
-const render = (name: string, theme: Theme, format: Format): Effect.Effect<string, RenderError> =>
+const example = (name: string): string => source(`../skills/draw-infographic/assets/${name}.txt`);
+
+const render = (file: string, theme: Theme, format: Format): Effect.Effect<string, RenderError> =>
   Effect.tryPromise({
-    try: () => renderFigure({ file: fixture(name), theme, format }),
+    try: () => renderFigure({ file, theme, format }),
     catch: failWith,
   }).pipe(Effect.map((bytes) => decoder.decode(bytes)));
 
 it.effect("a flow with a hero number renders to an SVG", () =>
   Effect.gen(function* heroFlow() {
-    const svg = yield* render("hero-flow.typ", "light", "svg");
+    const svg = yield* render(example("flow"), "light", "svg");
 
     expect(svg).toContain("<svg");
   }),
@@ -32,8 +34,8 @@ it.effect("a flow with a hero number renders to an SVG", () =>
 
 it.effect("the same source renders in light and dark with different backgrounds", () =>
   Effect.gen(function* bothThemes() {
-    const light = yield* render("bars.typ", "light", "svg");
-    const dark = yield* render("bars.typ", "dark", "svg");
+    const light = yield* render(example("bars"), "light", "svg");
+    const dark = yield* render(example("bars"), "dark", "svg");
 
     expect(light).toContain(String.raw`fill="#fff"`);
     expect(dark).toContain("#14181c");
@@ -43,45 +45,21 @@ it.effect("the same source renders in light and dark with different backgrounds"
 
 it.effect("the PDF output starts with the PDF header", () =>
   Effect.gen(function* pdfHeader() {
-    const pdf = yield* render("bars.typ", "light", "pdf");
+    const pdf = yield* render(example("bars"), "light", "pdf");
 
     expect(Str.startsWith(PDF_HEADER)(pdf)).toBe(true);
   }),
 );
 
-it.effect("a kind that does not exist fails with the Typst message", () =>
+it.effect("a kind that does not exist fails with its position", () =>
   Effect.gen(function* unknownKind() {
-    const failure = yield* Effect.flip(render("unknown-kind.typ", "light", "svg"));
+    const failure = yield* Effect.flip(
+      render(source("../tests/skills/draw-infographic/unknown-kind.txt"), "light", "svg"),
+    );
 
-    expect(failure.message).toContain("stranger");
+    expect(failure.message).toContain("unknown-kind.txt:");
   }),
 );
-
-/** @hime5 tako.test.render.figures */
-const FIGURES = [
-  "cycle",
-  "tree",
-  "timeline",
-  "nested",
-  "fork",
-  "charts",
-  "sysmap",
-  "isotype",
-  "quadrant",
-  "annotated",
-] as const;
-
-for (const figure of FIGURES) {
-  it.effect(`the ${figure} part renders in both themes`, () =>
-    Effect.gen(function* figureRenders() {
-      const light = yield* render(`${figure}.typ`, "light", "svg");
-      const dark = yield* render(`${figure}.typ`, "dark", "svg");
-
-      expect(light).toContain("<svg");
-      expect(dark).toContain("#14181c");
-    }),
-  );
-}
 
 /** @hime5 tako.test.render.examples */
 const EXAMPLES = [
@@ -102,9 +80,6 @@ const EXAMPLES = [
   "tree",
   "trend",
 ] as const;
-
-const example = (name: string): string =>
-  new URL(`../skills/draw-infographic/assets/${name}.typ`, import.meta.url).pathname;
 
 for (const name of EXAMPLES) {
   it.effect(`the ${name} example renders in both themes`, () =>

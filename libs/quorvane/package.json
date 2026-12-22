@@ -4,6 +4,7 @@
   "private": true,
   "description": "Turns a schema into a narrowed TypeScript format: positioned diagnostics for drafts, typed values for the code that uses them.",
   "type": "module",
+  "sideEffects": false,
   "imports": {
     "#/*": "./src/*"
   },
