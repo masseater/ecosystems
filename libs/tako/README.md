@@ -10,7 +10,7 @@ vp add @r_masseater/tako
 
 ## Write a figure
 
-Write one part per file, named `<name>.tako.ts`.
+Write one part per file, named `<name>.draft.ts`.
 
 ```ts
 import { flow } from "@r_masseater/tako";
@@ -44,8 +44,8 @@ The agent skill ships `assets/`, one working source per figure type with its lig
 ## Render
 
 ```sh
-tako render figure.tako.ts
-tako render figure.tako.ts --format pdf
+tako render figure.draft.ts
+tako render figure.draft.ts --format pdf
 ```
 
 It writes `figure.light.svg` and `figure.dark.svg` next to the source. `--format` is `svg` or `pdf`.

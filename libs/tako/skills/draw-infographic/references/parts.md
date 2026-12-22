@@ -11,7 +11,7 @@ Every part is a function that takes one object, imported from `@r_masseater/tako
 - `nodes`: nodes left to right with an arrow between neighbours. A node may have `note`, a small line under it.
 - `hero`: `{ big, caption, to? }`. A large amount ellipse above the row, with a dashed arrow to node `to` (default: the last node).
 
-Example: [flow](../assets/flow.tako.ts).
+Example: [flow](../assets/flow.draft.ts).
 
 ### cycle
 
@@ -20,7 +20,7 @@ Example: [flow](../assets/flow.tako.ts).
 - `nodes`: placed clockwise on an ellipse from the top, each with an arrow to the next and the last back to the first.
 - `hero`: `{ big, caption }` in the middle of the ring.
 
-Example: [cycle](../assets/cycle.tako.ts).
+Example: [cycle](../assets/cycle.draft.ts).
 
 ### tree
 
@@ -28,7 +28,7 @@ Example: [cycle](../assets/cycle.tako.ts).
 
 - `root`: a node with `children`, a list of nodes that may have `children` of their own. Laid out top down, each parent centred over its children.
 
-Example: [tree](../assets/tree.tako.ts).
+Example: [tree](../assets/tree.draft.ts).
 
 ### timeline
 
@@ -36,7 +36,7 @@ Example: [tree](../assets/tree.tako.ts).
 
 - `events`: nodes with `when` (a string written on the axis) and an optional `note`. They alternate above and below a horizontal axis in the order given; the part does not sort them.
 
-Example: [timeline](../assets/timeline.tako.ts).
+Example: [timeline](../assets/timeline.draft.ts).
 
 ### nested
 
@@ -44,7 +44,7 @@ Example: [timeline](../assets/timeline.tako.ts).
 
 - `root`: a node with `children`. A node with children becomes a box titled with its icon and body, holding its children side by side; a node without children is drawn as a normal node. The outermost box is filled with its kind's color, inner boxes with the background.
 
-Example: [nested](../assets/nested.tako.ts).
+Example: [nested](../assets/nested.draft.ts).
 
 ### fork
 
@@ -57,7 +57,7 @@ Example: [nested](../assets/nested.tako.ts).
 
 `yes` and `no` each need at least one node.
 
-Example: [fork](../assets/fork.tako.ts).
+Example: [fork](../assets/fork.draft.ts).
 
 ### sysmap
 
@@ -68,7 +68,7 @@ Example: [fork](../assets/fork.tako.ts).
 
 The links decide the columns: a node sits one column right of the furthest node that links to it, so draw links in the direction the data or the request moves. An arrow that would cross a node between its ends curves around it. Every `from` and `to` must name an `id` in `nodes`, or the check reports it.
 
-Example: [sysmap](../assets/sysmap.tako.ts).
+Example: [sysmap](../assets/sysmap.draft.ts).
 
 ## Number parts
 
@@ -80,7 +80,7 @@ Example: [sysmap](../assets/sysmap.tako.ts).
 - `limit`: `{ value, label }`, a dashed vertical line.
 - `max`: the value at the full `width`; by default the largest value or the limit.
 
-Examples: [bars](../assets/bars.tako.ts), [threshold](../assets/threshold.tako.ts).
+Examples: [bars](../assets/bars.draft.ts), [threshold](../assets/threshold.draft.ts).
 
 ### isotype
 
@@ -89,7 +89,7 @@ Examples: [bars](../assets/bars.tako.ts), [threshold](../assets/threshold.tako.t
 - `rows`: `{ label, value }`. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value followed by `unit`.
 - `icon`: `"person"` when omitted.
 
-Example: [isotype](../assets/isotype.tako.ts).
+Example: [isotype](../assets/isotype.draft.ts).
 
 ### quadrant
 
@@ -98,7 +98,7 @@ Example: [isotype](../assets/isotype.tako.ts).
 - `xAxis`, `yAxis`: `{ name, low, high }`.
 - `points`: `{ x, y, label, kind?, hero? }` with `x` and `y` from 0 to 1. `x` runs left to right and `y` bottom to top; `0.5` is the crossing of the axes. A `hero` point is larger with a bold label.
 
-Example: [quadrant](../assets/quadrant.tako.ts).
+Example: [quadrant](../assets/quadrant.draft.ts).
 
 ### annotated
 
@@ -107,7 +107,7 @@ Example: [quadrant](../assets/quadrant.tako.ts).
 - `picture`: `{ image, width }` with a path relative to the figure, or `{ kind, width, height }` for a rounded box.
 - `notes`: `{ side, x, y, name, note? }` with `side` `"left"` or `"right"` and `x` and `y` from 0 to 1. `x` and `y` are fractions of the picture's width and height from its top left; a leader line runs from that point to the name on the given side. `note` is optional.
 
-Example: [annotated](../assets/annotated.tako.ts).
+Example: [annotated](../assets/annotated.draft.ts).
 
 ## Chart parts
 
@@ -120,7 +120,7 @@ The charts wrap the primaviz Typst package, which Typst downloads on the first r
 - `labels`: strings along the x axis.
 - `series`: `[{ name, values }]`. One series draws a line with its values written on it; several draw one line each, in the `kind` color and then the system, data and person colors.
 
-Example: [trend](../assets/trend.tako.ts).
+Example: [trend](../assets/trend.draft.ts).
 
 ### stacked
 
@@ -128,7 +128,7 @@ Example: [trend](../assets/trend.tako.ts).
 
 - `series`: `{ name, values }`, one value per label, stacked in shades of the `kind` color. The names are written inside the first bar, so put the bar whose parts are largest first.
 
-Example: [stacked](../assets/stacked.tako.ts).
+Example: [stacked](../assets/stacked.draft.ts).
 
 ### funnel
 
@@ -136,7 +136,7 @@ Example: [stacked](../assets/stacked.tako.ts).
 
 - `stages`: `[{ label, value }]` from the widest stage to the narrowest.
 
-Example: [funnel](../assets/funnel.tako.ts).
+Example: [funnel](../assets/funnel.draft.ts).
 
 ### sankey
 
@@ -145,4 +145,4 @@ Example: [funnel](../assets/funnel.tako.ts).
 - `nodes`: `{ name, kind? }`.
 - `flows`: `{ from, to, value }`, naming the nodes by `name`.
 
-Example: [sankey](../assets/sankey.tako.ts).
+Example: [sankey](../assets/sankey.draft.ts).

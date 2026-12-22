@@ -5,11 +5,11 @@ description: Use when a figure, diagram, infographic or chart must be drawn as S
 
 # draw-infographic
 
-You write what the figure says as data in narrowed TypeScript, and the parts choose the layout, spacing, colors and shapes. Write one `.tako.ts` file per figure, render it with `tako render`, and look at both output files.
+You write what the figure says as data in narrowed TypeScript, and the parts choose the layout, spacing, colors and shapes. Write one `.draft.ts` file per figure, render it with `tako render`, and look at both output files.
 
 1. Pick the part from [Choose the part](#choose-the-part) and copy its example from `assets/`.
 2. Replace the data.
-3. Run `tako render <file>.tako.ts`. It must print two paths and exit 0.
+3. Run `tako render <file>.draft.ts`. It must print two paths and exit 0.
 4. Open `<file>.light.svg` and `<file>.dark.svg` and check them as in [Completion](#completion).
 
 ## Setup
@@ -29,10 +29,10 @@ export default flow({
 ```
 
 ```sh
-tako render figure.tako.ts
+tako render figure.draft.ts
 ```
 
-It prints `figure.light.svg` and `figure.dark.svg` and writes them next to `figure.tako.ts`.
+It prints `figure.light.svg` and `figure.dark.svg` and writes them next to `figure.draft.ts`.
 
 The file is read, not run. It holds one import from `@r_masseater/tako` and one `export default` of one part. Inside are literals, templates without placeholders, arrays and plain objects. Variables, spreads, function calls and comments that switch checks off are refused. `tako guide` prints the JSON Schema of every part.
 
@@ -65,23 +65,23 @@ Nodes never take coordinates or sizes: every part measures its content and place
 
 ### Choose the part
 
-| The figure says                                      | Part        | Example                                                            |
-| ---------------------------------------------------- | ----------- | ------------------------------------------------------------------ |
-| things happen in order, with one number that matters | `flow`      | [flow](assets/flow.tako.ts)                                        |
-| steps repeat in a loop                               | `cycle`     | [cycle](assets/cycle.tako.ts)                                      |
-| a hierarchy                                          | `tree`      | [tree](assets/tree.tako.ts)                                        |
-| events over time                                     | `timeline`  | [timeline](assets/timeline.tako.ts)                                |
-| one thing contains others                            | `nested`    | [nested](assets/nested.tako.ts)                                    |
-| a flow splits on a yes/no decision                   | `fork`      | [fork](assets/fork.tako.ts)                                        |
-| components and who talks to whom                     | `sysmap`    | [sysmap](assets/sysmap.tako.ts)                                    |
-| amounts compared, optionally against a limit         | `bars`      | [bars](assets/bars.tako.ts), [threshold](assets/threshold.tako.ts) |
-| counts as repeated icons                             | `isotype`   | [isotype](assets/isotype.tako.ts)                                  |
-| options placed on two axes                           | `quadrant`  | [quadrant](assets/quadrant.tako.ts)                                |
-| names pointing at parts of a picture                 | `annotated` | [annotated](assets/annotated.tako.ts)                              |
-| a value over time                                    | `trend`     | [trend](assets/trend.tako.ts)                                      |
-| a total split into parts                             | `stacked`   | [stacked](assets/stacked.tako.ts)                                  |
-| how many remain after each stage                     | `funnel`    | [funnel](assets/funnel.tako.ts)                                    |
-| quantities moving between things                     | `sankey`    | [sankey](assets/sankey.tako.ts)                                    |
+| The figure says                                      | Part        | Example                                                              |
+| ---------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
+| things happen in order, with one number that matters | `flow`      | [flow](assets/flow.draft.ts)                                         |
+| steps repeat in a loop                               | `cycle`     | [cycle](assets/cycle.draft.ts)                                       |
+| a hierarchy                                          | `tree`      | [tree](assets/tree.draft.ts)                                         |
+| events over time                                     | `timeline`  | [timeline](assets/timeline.draft.ts)                                 |
+| one thing contains others                            | `nested`    | [nested](assets/nested.draft.ts)                                     |
+| a flow splits on a yes/no decision                   | `fork`      | [fork](assets/fork.draft.ts)                                         |
+| components and who talks to whom                     | `sysmap`    | [sysmap](assets/sysmap.draft.ts)                                     |
+| amounts compared, optionally against a limit         | `bars`      | [bars](assets/bars.draft.ts), [threshold](assets/threshold.draft.ts) |
+| counts as repeated icons                             | `isotype`   | [isotype](assets/isotype.draft.ts)                                   |
+| options placed on two axes                           | `quadrant`  | [quadrant](assets/quadrant.draft.ts)                                 |
+| names pointing at parts of a picture                 | `annotated` | [annotated](assets/annotated.draft.ts)                               |
+| a value over time                                    | `trend`     | [trend](assets/trend.draft.ts)                                       |
+| a total split into parts                             | `stacked`   | [stacked](assets/stacked.draft.ts)                                   |
+| how many remain after each stage                     | `funnel`    | [funnel](assets/funnel.draft.ts)                                     |
+| quantities moving between things                     | `sankey`    | [sankey](assets/sankey.draft.ts)                                     |
 
 Each example in `assets/` renders as it is, and its `.light.svg` and `.dark.svg` sit beside it. When you use a part other than `flow` and `bars`, read [the parts](references/parts.md) for its parameters and what each entry holds.
 
@@ -128,8 +128,8 @@ export default bars({
 ### Render
 
 ```sh
-tako render figure.tako.ts
-tako render figure.tako.ts --format pdf
+tako render figure.draft.ts
+tako render figure.draft.ts --format pdf
 ```
 
 It renders once with the light theme and once with the dark one, and writes `figure.light.svg` and `figure.dark.svg` (or `.pdf`) next to the source, replacing earlier files. An SVG draws its text as outlines, so it looks the same everywhere but its text cannot be searched or copied; use `--format pdf` where the text must stay text.

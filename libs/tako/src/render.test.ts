@@ -17,7 +17,7 @@ const decoder = new TextDecoder();
 const source = (path: string): string => new URL(path, import.meta.url).pathname;
 
 const example = (name: string): string =>
-  source(`../skills/draw-infographic/assets/${name}.tako.ts`);
+  source(`../skills/draw-infographic/assets/${name}.draft.ts`);
 
 const render = (file: string, theme: Theme, format: Format): Effect.Effect<string, RenderError> =>
   Effect.tryPromise({
@@ -55,10 +55,10 @@ it.effect("the PDF output starts with the PDF header", () =>
 it.effect("a kind that does not exist fails with its position", () =>
   Effect.gen(function* unknownKind() {
     const failure = yield* Effect.flip(
-      render(source("../tests/skills/draw-infographic/unknown-kind.tako.txt"), "light", "svg"),
+      render(source("../tests/skills/draw-infographic/unknown-kind.draft.txt"), "light", "svg"),
     );
 
-    expect(failure.message).toContain("unknown-kind.tako.txt:");
+    expect(failure.message).toContain("unknown-kind.draft.txt:");
   }),
 );
 

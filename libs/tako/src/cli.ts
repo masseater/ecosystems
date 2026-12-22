@@ -15,7 +15,7 @@ import { renderFigure } from "./render.ts";
 const DEFAULT_FORMAT: Format = FORMAT.svg;
 
 /** @hime5 tako.cli.draft-extension */
-const DRAFT_EXTENSION = ".tako.ts";
+const DRAFT_EXTENSION = ".draft.ts";
 
 /** @hime5 tako.cli.sequential */
 const SEQUENTIAL = { concurrency: 1 } as const;

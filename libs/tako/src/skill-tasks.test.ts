@@ -43,7 +43,7 @@ const PROBLEM = {
 type Problem = (typeof PROBLEM)[keyof typeof PROBLEM];
 
 const admission = (name: string): string =>
-  new URL(`../tests/skills/draw-infographic/${name}.tako.txt`, import.meta.url).pathname;
+  new URL(`../tests/skills/draw-infographic/${name}.draft.txt`, import.meta.url).pathname;
 
 const svgOf = (file: string, theme: Theme): Effect.Effect<string, RenderError> =>
   Effect.tryPromise({
