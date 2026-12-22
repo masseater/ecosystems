@@ -3,8 +3,10 @@ import { Effect, Exit, Layer, Logger, Option, Predicate, Tracer, pipe } from "ef
 
 import { withException } from "#/exception/index.ts";
 import { failures } from "#/failure.ts";
+import { nativeTraceId } from "#/native-trace/index.ts";
 import { runnerWith } from "#/run.ts";
 import type { Run, Runner } from "#/run.ts";
+import { PlatformTraceId } from "#/tail-sampling/index.ts";
 
 /** @hime5 workers-otel.workers-tracing-effect-tracing.console-logger */
 const consoleLogger = Logger.formatStructured.pipe(withException, Logger.withLeveledConsole);
@@ -67,6 +69,7 @@ const answeringTracer = Layer.effect(
 export const layer: Layer.Layer<never> = Layer.mergeAll(
   answeringTracer,
   Logger.layer([consoleLogger]),
+  Layer.succeed(PlatformTraceId, nativeTraceId),
 );
 
 export const runner: Runner = runnerWith(layer);

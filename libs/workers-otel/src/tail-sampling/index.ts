@@ -14,6 +14,7 @@ export type {
 } from "./decision.ts";
 export {
   CurrentTailSampleBuffer,
+  PlatformTraceId,
   createTailSampleBuffer,
   recordTailLog,
   recordTailSpan,
