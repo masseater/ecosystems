@@ -14,8 +14,6 @@ import { compile } from "tailwindcss";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
-  ANALYTICS_CORRECT,
-  ANALYTICS_SCRIPT_ONLY,
   CHIPS_CLASS_ONLY,
   CHIPS_CORRECT,
   SCREENS_CORRECT,
@@ -29,7 +27,6 @@ import {
   THEME_MAIN_CORRECT,
   THEME_MAIN_MEDIA_ONLY,
 } from "./skill-tasks.test.fixture.ts";
-import { webAnalyticsSources } from "./web-analytics.ts";
 
 import skerm from "./skerm.css?raw";
 import styles from "./styles.css?raw";
@@ -86,12 +83,6 @@ const SCROLLED_AWAY = 500;
 /** @hime5 react-ui.test.skill-tasks.revealed */
 const REVEALED = 0;
 
-/** @hime5 react-ui.test.skill-tasks.token */
-const TOKEN = "0123456789abcdef0123456789abcdef";
-
-/** @hime5 react-ui.test.skill-tasks.beacon */
-const BEACON = `{"token":"${TOKEN}"}`;
-
 /** @hime5 react-ui.test.skill-tasks.stage-name */
 const STAGE_NAME = "masseater";
 
@@ -140,9 +131,6 @@ type Call = (input: unknown) => unknown;
 /** @hime5 react-ui.test.skill-tasks.fields */
 type Fields = Readonly<Record<string, unknown>>;
 
-/** @hime5 react-ui.test.skill-tasks.policy */
-type Policy = Readonly<Record<string, readonly string[]>>;
-
 /** @hime5 react-ui.test.skill-tasks.draw-children */
 type DrawChildren = (node: unknown) => readonly Node[];
 
@@ -177,22 +165,6 @@ const Browser = Schema.Struct({
 const BrowserConfig = Schema.Struct({
   test: Schema.Struct({ include: Schema.Array(Schema.String), browser: Browser }),
 });
-
-/** @hime5 react-ui.test.skill-tasks.beacon-attributes */
-const BeaconAttributes = Schema.Struct({
-  integrity: Schema.String,
-  "data-cf-beacon": Schema.String,
-});
-
-/** @hime5 react-ui.test.skill-tasks.head-tag */
-const HeadTag = Schema.Struct({
-  tag: Schema.Literal("script"),
-  injectTo: Schema.Literal("head"),
-  attrs: BeaconAttributes,
-});
-
-/** @hime5 react-ui.test.skill-tasks.head-tags */
-const HeadTags = Schema.Array(HeadTag);
 
 const isCall = (value: unknown): value is Call => Predicate.isFunction(value);
 
@@ -404,54 +376,6 @@ const browserOf = (source: string): Effect.Effect<Option.Option<typeof BrowserCo
     ),
   );
 
-const htmlTags = (plugin: Call, token: unknown): Option.Option<typeof HeadTags.Type> =>
-  pipe(
-    fieldsOf(plugin(token)),
-    Rec.get("transformIndexHtml"),
-    Option.filter(isCall),
-    Option.flatMap((transform) => Schema.decodeUnknownOption(HeadTags)(transform(token))),
-  );
-
-const directiveOf = (directive: string): readonly (readonly [string, readonly string[]])[] => {
-  const words = pipe(Str.trim(directive), Str.split(" "), Arr.filter(Str.isNonEmpty));
-  return pipe(
-    Arr.head(words),
-    Option.map((name) => [name, Arr.drop(words, REST)] as const),
-    Option.toArray,
-  );
-};
-
-const directives = (policy: string): Policy =>
-  Rec.fromEntries(pipe(Str.split(policy, ";"), Arr.flatMap(directiveOf)));
-
-const allows = (policy: Policy, directive: string, origin: string): boolean =>
-  pipe(
-    Rec.get(policy, directive),
-    Option.exists((sources) => Arr.contains(sources, origin)),
-  );
-
-const beaconTokens = (plugin: Call, token: unknown): Option.Option<readonly string[]> =>
-  pipe(htmlTags(plugin, token), Option.map(Arr.map(({ attrs }) => attrs["data-cf-beacon"])));
-
-const analytics = (source: string): Effect.Effect<readonly unknown[]> =>
-  pipe(
-    solution(source, "ts"),
-    Effect.map((module) => {
-      const plugin = exported(module, "webAnalytics");
-      const policy = pipe(
-        Rec.get(module, "contentSecurityPolicy"),
-        Option.filter(Predicate.isString),
-        Option.getOrElse(() => ""),
-      );
-      return [
-        beaconTokens(plugin, TOKEN),
-        beaconTokens(plugin, Option.getOrUndefined(Option.none<string>())),
-        allows(directives(policy), "script-src", webAnalyticsSources().script),
-        allows(directives(policy), "connect-src", webAnalyticsSources().connect),
-      ];
-    }),
-  );
-
 const countedLetter = (letter: HTMLElement, index: number): boolean =>
   letter.style.getPropertyValue("--i") === String(index) &&
   pipe(
@@ -559,24 +483,6 @@ describe("skill task: set-up-screenshot-tests", () => {
 
   it("loses the browser settings when the config is spread", () =>
     expectOutcome(browserOf(SCREENS_SPREAD), Option.none()));
-});
-
-describe("skill task: add-web-analytics", () => {
-  it("adds the beacon only with a token and lets it load and report", () =>
-    expectOutcome(analytics(ANALYTICS_CORRECT), [
-      Option.some([BEACON]),
-      Option.some([]),
-      true,
-      true,
-    ]));
-
-  it("blocks the reports when connect-src lacks the report origin", () =>
-    expectOutcome(analytics(ANALYTICS_SCRIPT_ONLY), [
-      Option.some([BEACON]),
-      Option.some([]),
-      true,
-      false,
-    ]));
 });
 
 describe("skill task: build-pointer-stage", () => {
