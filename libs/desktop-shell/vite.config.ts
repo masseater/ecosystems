@@ -1,6 +1,6 @@
 import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
 /** @hime5 desktop-shell.vite-config.cargo-cache */
@@ -28,15 +28,15 @@ export default defineConfig({
   },
   run: {
     tasks: {
-      test: { command: "vp test run", cache: LOCKED },
-      build: { command: "vp pack", cache: LOCKED },
+      test: { command: "vp test run", cache: lockedCache() },
+      build: { command: "vp pack", cache: lockedCache() },
       verify: { command: [], dependsOn: ["build", "codegen:check"] },
       "cargo-test": {
         command: "cargo test -p desktop-shell -p media-notes --locked",
         cache: cargo,
       },
       codegen: { command: "node bin/codegen.ts", cache: false },
-      "codegen:check": { command: "node bin/codegen.ts --check", cache: LOCKED },
+      "codegen:check": { command: "node bin/codegen.ts --check", cache: lockedCache() },
     },
   },
   pack: await library({ directory: import.meta.dirname }),

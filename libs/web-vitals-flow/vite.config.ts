@@ -1,4 +1,4 @@
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { lapse, withOtelEnv } from "@r_masseater/workers-otel/lapse";
 import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
@@ -8,8 +8,8 @@ export default defineConfig(
     msch: { publish: { installSize: "173 MB" } },
     run: {
       tasks: {
-        test: { command: "vp test run", cache: LOCKED },
-        build: { command: "vp pack", cache: LOCKED },
+        test: { command: "vp test run", cache: lockedCache() },
+        build: { command: "vp pack", cache: lockedCache() },
       },
     },
     plugins: [lapse(), otlp()],

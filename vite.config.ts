@@ -1,17 +1,10 @@
-import { repositoryConfig } from "@r_masseater/msch/config";
-import { defineConfig } from "vite-plus";
+import { defineConfig } from "@r_masseater/msch";
 
-/** @hime5 ecosystems.vite-config.built */
-const built = await repositoryConfig({
-  root: import.meta.dirname,
-  usage: { endpoint: "https://telemetry.masseater.dev" },
+export default defineConfig({
+  msch: { usage: { endpoint: "https://telemetry.masseater.dev" } },
   fallow: {
     production: true,
-    ignoreDependencies: [
-      "@effect/language-service",
-      "@tanstack/oracles",
-      "@material-symbols/svg-400",
-    ],
+    ignoreDependencies: ["@tanstack/oracles", "@material-symbols/svg-400"],
     framework: [
       {
         name: "shared-actions",
@@ -20,23 +13,16 @@ const built = await repositoryConfig({
         entryPoints: [".github/shared-actions/*/*.ts"],
       },
     ],
-    typeAware: {
-      apiEntryPoints: ["vite.config.ts"],
-    },
   },
-  run: {
-    remoteCache: "https://task-cache.masseater.dev/projects",
+  run: { cache: { remote: { url: "https://task-cache.masseater.dev/projects" } } },
+  test: {
+    projects: [
+      { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
+    ],
   },
-  testProjects: [
-    { test: { name: "actions", root: ".github/shared-actions", include: ["*/*.test.ts"] } },
-  ],
   gitHooks: {
     "pre-commit": ["GOMEMLIMIT=4GiB vp staged", "vp exec msch --staged"],
   },
-});
-
-export default defineConfig({
-  ...built,
   skills: {
     "artouc/stop-describe-ui": {
       commit: "251a859f6e40645030e1ae69fa4b501c851eac9c",

@@ -60,6 +60,6 @@ const tailStream = (onset: TailEvent, env: Env): ((event: TailEvent) => Promise<
 };
 
 /** @hime5 workers-otel.vitest-otlp-tail-to-otlp.tail-worker */
-const tailWorker = { tailStream };
+const tailWorker: Readonly<Record<string, unknown>> = { tailStream };
 
 export default tailWorker;

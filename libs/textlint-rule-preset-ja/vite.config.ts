@@ -1,6 +1,6 @@
 import { DEPENDENCY_SECTION } from "@r_masseater/glossary";
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { checkPackage, createPackageFromTarballData } from "@r_masseater/vpa-attw/module";
 import { defineConfig } from "vite-plus";
 
@@ -17,10 +17,10 @@ export default defineConfig({
             from: [DEPENDENCY_SECTION.dependencies, DEPENDENCY_SECTION.devDependencies],
           },
         ],
-        cache: LOCKED,
+        cache: lockedCache(),
       },
       verify: { command: [], dependsOn: ["size"] },
-      build: { command: "vp pack", cache: LOCKED },
+      build: { command: "vp pack", cache: lockedCache() },
       size: { command: "size-limit", dependsOn: ["build"] },
     },
   },
