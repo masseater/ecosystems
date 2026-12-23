@@ -1,5 +1,5 @@
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
@@ -8,8 +8,8 @@ export default defineConfig({
   plugins: [otlp()],
   run: {
     tasks: {
-      test: { command: "vp test run", cache: LOCKED },
-      build: { command: "vp pack", cache: LOCKED },
+      test: { command: "vp test run", cache: lockedCache() },
+      build: { command: "vp pack", cache: lockedCache() },
     },
   },
   pack: await library({ directory: import.meta.dirname }),

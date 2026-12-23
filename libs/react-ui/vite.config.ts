@@ -1,5 +1,5 @@
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
 import { Base64Url } from "effect/encoding";
 import { defineConfig } from "vite-plus";
@@ -43,8 +43,8 @@ export default defineConfig({
   msch: { publish: { installSize: "0 B" } },
   run: {
     tasks: {
-      test: { command: "vp test run", cache: LOCKED },
-      build: { command: "vp pack", cache: LOCKED },
+      test: { command: "vp test run", cache: lockedCache() },
+      build: { command: "vp pack", cache: lockedCache() },
       verify: { command: [], dependsOn: ["build"] },
     },
   },

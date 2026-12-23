@@ -1,5 +1,5 @@
 import { cargoInputs } from "@r_masseater/msch/cargo-inputs";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
@@ -22,8 +22,8 @@ export default defineConfig({
         command: "node bin/build-native.ts --mode release",
         cache: { input: [...inputs, "package.json"], output: ["native/release/*"] },
       },
-      build: { command: "vp pack", dependsOn: ["native"], cache: LOCKED },
-      test: { command: "vp test run", dependsOn: ["cargo-test", "native"], cache: LOCKED },
+      build: { command: "vp pack", dependsOn: ["native"], cache: lockedCache() },
+      test: { command: "vp test run", dependsOn: ["cargo-test", "native"], cache: lockedCache() },
       "release:linux": { command: "node bin/build-native.ts --mode asset", cache: false },
       "release:macos": { command: "node bin/build-native.ts --mode asset", cache: false },
       "release:windows": { command: "node bin/build-native.ts --mode asset", cache: false },

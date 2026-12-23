@@ -1,5 +1,5 @@
 import { library } from "@r_masseater/msch/library";
-import { LOCKED } from "@r_masseater/msch/locked-inputs";
+import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
 import { otlp } from "./src/vitest-otlp.ts";
@@ -21,8 +21,8 @@ export default defineConfig({
   },
   run: {
     tasks: {
-      test: { command: "vp test run", cache: LOCKED },
-      build: { command: "vp pack", cache: LOCKED },
+      test: { command: "vp test run", cache: lockedCache() },
+      build: { command: "vp pack", cache: lockedCache() },
       generate: { command: "buf generate", cache: false },
       verify: { command: [], dependsOn: ["build"] },
     },
@@ -30,7 +30,7 @@ export default defineConfig({
   pack: await library({
     directory: import.meta.dirname,
     groups: [
-      { subpaths: ["./vitest-otlp/tail-worker"], platform: "neutral", dts: false },
+      { subpaths: ["./vitest-otlp/tail-worker"], platform: "neutral" },
       {
         subpaths: ["./analytics-engine", "./app-name", "./r2-archive", "./workers-tracing/*"],
         platform: "neutral",

@@ -14,22 +14,28 @@ vp add @r_masseater/morvexa @r_masseater/node-repo effect @effect/platform-node-
 
 ```ts
 import { localServer } from "@r_masseater/morvexa";
-import { Schema } from "effect";
-import { Rpc, RpcGroup } from "effect/rpc";
+import { start } from "@r_masseater/node-repo/command";
+import { Command } from "effect/cli";
 
-export const Greetings = RpcGroup.make(
-  Rpc.make("Greet", { payload: { name: Schema.String }, success: Schema.String }),
-);
+import { Greetings } from "./greetings.ts";
 
 export const greeter = localServer({
   owner: "my-tool",
   rpcs: Greetings,
-  main: new URL("./serve.ts", import.meta.url),
+  main: new URL(import.meta.url),
   stopAfter: "30 minutes",
 });
+
+if (import.meta.main) {
+  const { handlers } = await import("./handlers.ts");
+  start(
+    { version: "1.0.0" },
+    { command: Command.make("greeter", {}, () => greeter.serve(handlers)) },
+  );
+}
 ```
 
-`serve.ts` runs `greeter.serve(handlers)`. The callers only import the definition above.
+The callers import this file, and `ask` starts the same file as the server. `Greetings` is an `RpcGroup` and `handlers` its `toLayer`, so only the server loads what the answers need.
 
 ## Core Concepts
 

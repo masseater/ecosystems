@@ -13,40 +13,52 @@ Describe the requests as an Effect `RpcGroup`. Then choose who owns the process:
 vp add @r_masseater/morvexa @r_masseater/node-repo effect @effect/platform-node-shared
 ```
 
-`src/greeter.ts`, loaded by the callers, holds no handler:
+`src/greetings.ts` holds the requests:
 
 ```ts
-import { localServer } from "@r_masseater/morvexa";
 import { Schema } from "effect";
 import { Rpc, RpcGroup } from "effect/rpc";
 
 export const Greetings = RpcGroup.make(
   Rpc.make("Greet", { payload: { name: Schema.String }, success: Schema.String }),
 );
+```
+
+`src/handlers.ts` answers them, and only the server loads it:
+
+```ts
+import { Effect } from "effect";
+
+import { Greetings } from "./greetings.ts";
+
+export const handlers = Greetings.toLayer({
+  Greet: ({ name }) => Effect.succeed(`hello ${name}`),
+});
+```
+
+`src/greeter.ts` is what the callers import and, started as a program, the server itself:
+
+```ts
+import { localServer } from "@r_masseater/morvexa";
+import { start } from "@r_masseater/node-repo/command";
+import { Command } from "effect/cli";
+
+import { Greetings } from "./greetings.ts";
 
 export const greeter = localServer({
   owner: "my-tool",
   rpcs: Greetings,
-  main: new URL("./serve.ts", import.meta.url),
+  main: new URL(import.meta.url),
   stopAfter: "30 minutes",
 });
-```
 
-`src/serve.ts`, the file that `main` names, runs the server:
-
-```ts
-import { start } from "@r_masseater/node-repo/command";
-import { Effect } from "effect";
-import { Command } from "effect/cli";
-
-import { Greetings, greeter } from "./greeter.ts";
-
-const handlers = Greetings.toLayer({ Greet: ({ name }) => Effect.succeed(`hello ${name}`) });
-
-start(
-  { version: "0.0.0" },
-  { command: Command.make("greeter", {}, () => greeter.serve(handlers)) },
-);
+if (import.meta.main) {
+  const { handlers } = await import("./handlers.ts");
+  start(
+    { version: "0.0.0" },
+    { command: Command.make("greeter", {}, () => greeter.serve(handlers)) },
+  );
+}
 ```
 
 ## Core Patterns
@@ -113,13 +125,13 @@ const greeting = greeter.ask((client) => client.Greet({ name: "you" }), { within
 
 The first call only starts the server and answers `Option.none()` at once, whatever `within` says. Pass `whenStopped: "wait"`.
 
-### HIGH: Importing the handlers next to the server definition
+### HIGH: Importing the handlers at the top of the server definition
 
-Every caller loads the module that holds `localServer`. A model or an index imported there is loaded by each hook run, which is what the server is for. Import the handlers only in the file that `main` names.
+Every caller loads the module that holds `localServer`. A model or an index that it imports at the top is loaded by each hook run, which is what the server is for. Import the handlers inside `if (import.meta.main)`.
 
-### MEDIUM: Naming a `main` that the package does not ship
+### MEDIUM: Bundling the server definition into its callers
 
-`main` is resolved when the caller runs. In a bundled package, make the server file an entry of the build and point `main` at the built file.
+`main` is started as a program of its own. In a bundled package, make the file that defines the server an entry of the build. Inlined into a caller, it would start that caller instead.
 
 ## Completion
 
