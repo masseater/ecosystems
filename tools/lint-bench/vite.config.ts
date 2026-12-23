@@ -1,10 +1,10 @@
-import type { ToolSections } from "@r_masseater/vite-plus-adopt";
-import { defineConfig } from "vite-plus";
+import { defineConfig } from "@r_masseater/vpa";
+import { dependencies } from "@r_masseater/vpa-dependencies";
 
 /** @hime5 lint-bench.vite-config.tools */
-const tools: ToolSections["tools"] = {
+const tools = {
   "betterleaks/betterleaks": {
-    version: "2.0.0-rc.17",
+    version: "2.0.3",
     assets: {
       "darwin-arm64": "betterleaks_{version}_darwin_arm64.tar.gz",
       "darwin-x64": "betterleaks_{version}_darwin_x64.tar.gz",
@@ -14,7 +14,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "boostsecurityio/poutine": {
-    version: "1.1.6",
+    version: "1.1.7",
     assets: {
       "darwin-arm64": "poutine_Darwin_arm64.tar.gz",
       "darwin-x64": "poutine_Darwin_x86_64.tar.gz",
@@ -42,7 +42,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "mongodb/kingfisher": {
-    version: "2.22.0",
+    version: "2.23.0",
     assets: {
       "darwin-arm64": "kingfisher-darwin-arm64.tgz",
       "darwin-x64": "kingfisher-darwin-x64.tgz",
@@ -92,7 +92,7 @@ const tools: ToolSections["tools"] = {
     },
   },
   "trufflesecurity/trufflehog": {
-    version: "3.100.1",
+    version: "3.100.2",
     assets: {
       "darwin-arm64": "trufflehog_{version}_darwin_arm64.tar.gz",
       "darwin-x64": "trufflehog_{version}_darwin_amd64.tar.gz",
@@ -116,12 +116,12 @@ const tools: ToolSections["tools"] = {
 export default defineConfig({
   run: {
     tasks: {
-      bench: { command: "vpa --prepare && node bin/lint-bench.ts", cache: false },
+      bench: { command: "vpa install && node bin/lint-bench.ts", cache: false },
     },
   },
   test: {
     include: ["src/**/*.test.ts"],
     isolate: false,
   },
-  tools,
+  [dependencies().key]: tools,
 });

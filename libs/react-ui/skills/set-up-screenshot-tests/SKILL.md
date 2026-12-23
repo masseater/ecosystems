@@ -33,7 +33,7 @@ export default defineConfig(
 What `browserTest` sets:
 
 - `test.browser`: enabled, headless, one `chromium` instance through the Playwright provider on the `chrome` channel, and the given viewport.
-- Chrome's environment: `FONTCONFIG_FILE` points at the package's fontconfig file and `XDG_DATA_HOME` at the DejaVu fonts, so `sans-serif`, `serif` and `monospace` resolve to DejaVu Sans, DejaVu Serif and DejaVu Sans Mono, with antialiasing on and hinting, subpixel rendering and embedded bitmaps off. Fontconfig is how Chrome finds fonts on Linux, so the fonts are fixed on Linux only.
+- Chrome's environment: `FONTCONFIG_FILE` points at the package's fontconfig file, which finds the DejaVu fonts next to the package or through `XDG_DATA_HOME`, so `sans-serif`, `serif` and `monospace` resolve to DejaVu Sans, DejaVu Serif and DejaVu Sans Mono, with antialiasing on and hinting, subpixel rendering and embedded bitmaps off. Fontconfig is how Chrome finds fonts on Linux, so the fonts are fixed on Linux only.
 - `toMatchScreenshot` compares with pixelmatch and allows a mismatched pixel ratio of 0.002.
 - `test.api.port` is `0`, so several workspaces can run their browser tests at the same time.
 

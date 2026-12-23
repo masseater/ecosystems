@@ -35,6 +35,16 @@ export const PromptSource = Schema.Literals([
   "poll_event",
 ]).pipe(Schema.optionalKey);
 
+/** @hime5 agent-effect-plugins.event-parts.prompt-attachment */
+const PromptAttachment = Schema.Struct({
+  type: Schema.Literals(["image", "document"]),
+  media_type: OptionalString,
+  file_path: OptionalString,
+});
+
+/** @hime5 agent-effect-plugins.event-parts.prompt-attachments */
+export const PromptAttachments = PromptAttachment.pipe(Schema.Array, Schema.optionalKey);
+
 /** @hime5 agent-effect-plugins.event-parts.batched-tool-call */
 export const BatchedToolCall = Schema.Struct({
   tool_name: Schema.String,

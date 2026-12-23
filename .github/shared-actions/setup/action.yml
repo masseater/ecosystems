@@ -72,7 +72,7 @@ runs:
       with:
         path: ~/.cache/pnpm/lockfile-verified.jsonl
         key: lockfile-verified-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
-    - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+    - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
       with:
         cache-toolchain: ${{ inputs.cache }}
         run-install: false
@@ -157,7 +157,7 @@ runs:
     - if: ${{ inputs.toolchain == 'native' && inputs.cache == 'true' }}
       uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       with:
-        version: v0.21.0
+        version: v0.22.0
     - if: ${{ inputs.toolchain == 'native' && inputs.cache == 'true' }}
       shell: bash
       env:
