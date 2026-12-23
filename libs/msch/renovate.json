@@ -1,5 +1,0 @@
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "msch は masseater/msch へ移った。renovate.json がまだここを指すリポジトリのための転送で、どのリポジトリも github>masseater/msch//libs/msch/renovate を指したら消す。",
-  "extends": ["github>masseater/msch//libs/msch/renovate"]
-}
