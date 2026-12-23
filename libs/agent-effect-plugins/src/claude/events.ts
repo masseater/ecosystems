@@ -41,6 +41,7 @@ import type {
 import {
   event,
   OptionalMcpServer,
+  PromptAttachments,
   PromptSource,
   BatchedToolCall,
   SkillCommand,
@@ -87,6 +88,7 @@ export const HookInputs = {
     prompt: Schema.String,
     source: PromptSource,
     session_title: OptionalString,
+    attachments: PromptAttachments,
   }) satisfies Decodes<UserPromptSubmitHookInput>,
   UserPromptExpansion: event("UserPromptExpansion", {
     expansion_type: Schema.Literals(["slash_command", "mcp_prompt"]),

@@ -21,7 +21,8 @@
     "string-width": "catalog:"
   },
   "devDependencies": {
-    "@r_masseater/vite-plus-adopt": "catalog:",
+    "@r_masseater/vpa": "catalog:",
+    "@r_masseater/vpa-dependencies": "catalog:",
     "@types/node": "catalog:",
     "vite-plus": "catalog:stack"
   }

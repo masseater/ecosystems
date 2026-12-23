@@ -28,7 +28,6 @@ import type {
   RemoteTriggerInput,
   ReportFindingsInput,
   ScheduleWakeupInput,
-  SendFeedbackInput,
   ShowOnboardingRolePickerInput,
   TaskCreateInput,
   TaskGetInput,
@@ -70,7 +69,6 @@ export interface ToolInputs {
   RemoteTrigger: RemoteTriggerInput;
   ReportFindings: ReportFindingsInput;
   ScheduleWakeup: ScheduleWakeupInput;
-  SendFeedback: SendFeedbackInput;
   ShowOnboardingRolePicker: ShowOnboardingRolePickerInput;
   TaskCreate: TaskCreateInput;
   TaskGet: TaskGetInput;
