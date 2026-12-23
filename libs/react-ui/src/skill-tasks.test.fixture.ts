@@ -107,38 +107,6 @@ export default defineConfig({
 });
 `;
 
-/** @hime5 react-ui.test.skill-tasks-fixture.analytics-correct */
-export const ANALYTICS_CORRECT = `import { beaconHeadTags, webAnalyticsSources } from "@r_masseater/react-ui/web-analytics";
-import type { Plugin } from "vite-plus";
-
-export const webAnalytics = (token: string | undefined): Plugin => ({
-  name: "web-analytics",
-  transformIndexHtml: () => beaconHeadTags(token),
-});
-
-export const contentSecurityPolicy = [
-  "default-src 'self'",
-  \`script-src 'self' \${webAnalyticsSources().script}\`,
-  \`connect-src 'self' \${webAnalyticsSources().connect}\`,
-].join("; ");
-`;
-
-/** @hime5 react-ui.test.skill-tasks-fixture.analytics-script-only */
-export const ANALYTICS_SCRIPT_ONLY = `import { beaconHeadTags, webAnalyticsSources } from "@r_masseater/react-ui/web-analytics";
-import type { Plugin } from "vite-plus";
-
-export const webAnalytics = (token: string | undefined): Plugin => ({
-  name: "web-analytics",
-  transformIndexHtml: () => beaconHeadTags(token),
-});
-
-export const contentSecurityPolicy = [
-  "default-src 'self'",
-  \`script-src 'self' \${webAnalyticsSources().script}\`,
-  \`connect-src 'self' \${webAnalyticsSources().script}\`,
-].join("; ");
-`;
-
 /** @hime5 react-ui.test.skill-tasks-fixture.stage-correct */
 export const STAGE_CORRECT = `import { followPointer, releasePointer } from "@r_masseater/react-ui/pointer";
 import { toWavyLetters } from "@r_masseater/react-ui/to-wavy-letters";

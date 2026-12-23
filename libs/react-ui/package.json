@@ -60,7 +60,6 @@
     "./theme.css": "./src/theme.css",
     "./to-wavy-letters": "./src/to-wavy-letters.ts",
     "./view-transition.css": "./src/view-transition.css",
-    "./web-analytics": "./src/web-analytics.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -87,7 +86,6 @@
       "./theme.css": "./src/theme.css",
       "./to-wavy-letters": "./dist/to-wavy-letters.mjs",
       "./view-transition.css": "./src/view-transition.css",
-      "./web-analytics": "./dist/web-analytics.mjs",
       "./package.json": "./package.json"
     },
     "access": "public",
@@ -96,7 +94,6 @@
   "devDependencies": {
     "@fontsource-variable/roboto-flex": "catalog:",
     "@paper-design/shaders": "catalog:",
-    "@r_masseater/quinvaro": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",

@@ -1436,9 +1436,6 @@ importers:
       '@paper-design/shaders':
         specifier: 'catalog:'
         version: 0.0.84
-      '@r_masseater/quinvaro':
-        specifier: workspace:*
-        version: link:../quinvaro
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -4666,6 +4663,12 @@ packages:
 
   '@r_masseater/y8-rules-darwin-arm64@0.2.2':
     resolution: {integrity: sha512-E2qhJ1OnVybRaHt9KXLeZ83EojSn1f4wUJqVX9EK1oaJyiiY6xM3Wm7tQOP12cmESqkaJEMJ0PR5QNMMP/5uXQ==}
+    engines: {node: '>=26.13.1'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@r_masseater/y8-rules-darwin-arm64@0.2.3':
+    resolution: {integrity: sha512-TFjWvAI1HWu5ATdOlvfXd7Dm+frgeRzJ7fD58gtuV43qsVUAhkdRRp7yGzSz2SS9SnyueZ+RwxeMo2pVlNJQdg==}
     engines: {node: '>=26.13.1'}
     cpu: [arm64]
     os: [darwin]
@@ -12925,6 +12928,9 @@ snapshots:
   '@r_masseater/y8-rules-darwin-arm64@0.2.2':
     optional: true
 
+  '@r_masseater/y8-rules-darwin-arm64@0.2.3':
+    optional: true
+
   '@r_masseater/y8-rules-linux-x64-gnu@0.2.2':
     optional: true
 
@@ -12970,6 +12976,7 @@ snapshots:
       minimatch: 11.0.19
       vite-plus: 1.11.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
     optionalDependencies:
+      '@r_masseater/y8-rules-darwin-arm64': 0.2.3
       '@r_masseater/y8-rules-linux-x64-gnu': 0.2.3
       '@r_masseater/y8-rules-win32-x64-msvc': 0.2.3
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)'
