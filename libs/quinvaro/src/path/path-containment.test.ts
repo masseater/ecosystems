@@ -3,7 +3,7 @@ import type { Observation, Verdict } from "@tanstack/oracles";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { array, boolean, constant, constantFrom, oneof, record } from "fast-check";
 
-import { afterPrefix, below, isInside, isWithin, relativeTo, stem } from "./path.ts";
+import { afterPrefix, below, isInside, isWithin, relativeTo, stem, withinAny } from "./path.ts";
 
 /** @hime5 quinvaro.test.path-containment.runs */
 const RUNS = 100;
@@ -316,6 +316,45 @@ oracleProperty({
         expected: expected.inside,
       }),
     ]),
+});
+
+oracleProperty({
+  id: "quinvaro.within-any",
+  owns: ["src/path/path.ts#withinAny"],
+  law: {
+    statement:
+      "withinAny is true when the path is within at least one of the directories, as isWithin decides.",
+    authority: AUTHORITY,
+    limits: "Evaluated on up to 3 directories.",
+  },
+  histories: {
+    arbitrary: record({
+      directory: dirArb,
+      others: array(dirArb, { maxLength: 2 }),
+      tail: pathArb,
+      mode: constantFrom("same", "child", "sibling", "other"),
+    }),
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: (plan) => {
+    const candidate = candidateForMode(plan.directory, plan.tail, plan.mode);
+    return pipe(
+      [...plan.others, plan.directory],
+      Arr.some((directory) => isWithinSpec(directory, candidate)),
+    );
+  },
+  driver: (plan, observe) => {
+    const candidate = candidateForMode(plan.directory, plan.tail, plan.mode);
+    observe("result", withinAny([...plan.others, plan.directory])(candidate));
+  },
+  check: (_plan, observations, expected) =>
+    checkField({
+      observations,
+      checkpoint: "result",
+      law: "withinAny holds for any one of the directories",
+      expected,
+    }),
 });
 
 oracleProperty({

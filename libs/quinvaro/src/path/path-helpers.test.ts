@@ -11,7 +11,6 @@ import {
   isTestFile,
   startsWithAny,
   trimSlashes,
-  withinAny,
   withoutExtension,
   withoutPrefix,
   withoutSuffix,
@@ -174,36 +173,6 @@ const extensionSpec = (path: string): ExtensionReading => {
   };
 };
 
-/** @hime5 quinvaro.test.path-helpers.within-plan */
-interface WithinPlan {
-  readonly path: string;
-  readonly directories: readonly string[];
-}
-
-/** @hime5 quinvaro.test.path-helpers.whole-trees */
-const WHOLE_TREES: readonly string[] = ["", "."];
-
-const withEnd = (path: string): string => {
-  let end = path.length;
-  while (end > ZERO && Str.endsWith(SLASH)(Str.slice(ZERO, end)(path))) {
-    end -= ONE;
-  }
-  return `${Str.slice(ZERO, end)(path)}${SLASH}`;
-};
-
-const isWithinSpec = (path: string, directory: string): boolean =>
-  Arr.contains(WHOLE_TREES, directory) ||
-  (Str.isNonEmpty(path) && Str.startsWith(withEnd(directory))(withEnd(path)));
-
-const withinSpec = ({ path, directories }: WithinPlan): boolean => {
-  for (const directory of directories) {
-    if (isWithinSpec(path, directory)) {
-      return true;
-    }
-  }
-  return false;
-};
-
 const firstDropped = (path: string): string =>
   Arr.join(Arr.drop(Str.split(path, SLASH), ONE), SLASH);
 
@@ -297,31 +266,6 @@ oracleProperty({
   },
   check: (_plan, observations, expected) =>
     differs(RESULT, "extension helpers", observedResult(observations), expected) ?? pass,
-});
-
-oracleProperty({
-  id: "quinvaro.within-any",
-  owns: ["src/path/path.ts#withinAny"],
-  law: {
-    statement:
-      "withinAny is true when the path is within at least one of the directories, as isWithin decides.",
-    authority: AUTHORITY,
-    limits: "Evaluated on short slash-separated paths and up to 3 directories built the same way.",
-  },
-  histories: {
-    arbitrary: record({
-      path: segmentPathArb,
-      directories: array(segmentPathArb, { maxLength: 3 }),
-    }),
-    runs: RUNS,
-    fixedSeeds: FIXED_SEEDS,
-  },
-  model: (plan) => withinSpec(plan),
-  driver: (plan, observe) => {
-    observe(RESULT, withinAny(plan.directories)(plan.path));
-  },
-  check: (_plan, observations, expected) =>
-    differs(RESULT, "withinAny", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
