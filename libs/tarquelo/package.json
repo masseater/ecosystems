@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/tarquelo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Writes the Rust and C# types of Effect Schema definitions into files with one command, and its check reports files that are out of date and copies that someone wrote by hand.",
   "keywords": [
     "code-generation",
