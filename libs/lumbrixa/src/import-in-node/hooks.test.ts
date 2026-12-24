@@ -43,6 +43,17 @@ layer(nodeServices)("registerFormat", (it) => {
     }),
   );
 
+  it.effect("an import whose worker ends fails, and the next import gets a new worker", () =>
+    Effect.gen(function* leaves() {
+      const output = yield* printed(
+        `await import("./leave.upper").catch(({ message }) => console.log(message));
+         console.log((await import("./greeting.upper")).default.trim());`,
+      );
+
+      expect(output).toBe("the format upper failed while reading: Error: left\nHELLO\n");
+    }),
+  );
+
   it.effect("a module that registers nothing in the worker fails the import", () =>
     Effect.gen(function* elsewhere() {
       const output = yield* printedWith([ELSEWHERE.pathname]);
