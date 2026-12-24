@@ -1,6 +1,7 @@
 import { MARKDOWN_EXTENSION, PACKAGE_JSON_FILE, SKILL_FILE } from "@r_masseater/glossary";
 import { repositoryUrl } from "@r_masseater/kestrion";
 import { readVersionedPackageJson } from "@r_masseater/kestrion/npm";
+import { withoutPrefix } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Boolean as Bool,
@@ -171,6 +172,11 @@ const readSkills = Effect.fn(function* readSkills(directory: string) {
   return skills;
 });
 
+const withoutOwnPackage = (name: string, skill: Skill): Skill => ({
+  ...skill,
+  requires: pipe(skill.requires, Arr.map(withoutPrefix(`${name}#`))),
+});
+
 /** @internal */
 export const readBook = Effect.fn(function* readBook(directory: string) {
   const manifest = yield* readManifest(directory);
@@ -186,7 +192,10 @@ export const readBook = Effect.fn(function* readBook(directory: string) {
     ),
     directory: pipe(Option.fromNullishOr(manifest.repository), Option.flatMap(repositoryDirectory)),
     homepage: Option.fromNullishOr(manifest.homepage),
-    skills,
+    skills: pipe(
+      skills,
+      Arr.map((skill) => withoutOwnPackage(manifest.name, skill)),
+    ),
   };
   return book;
 });

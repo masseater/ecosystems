@@ -83,6 +83,25 @@ const readsShorthand = Effect.gen(function* readsShorthand() {
   expect(book.repository).toStrictEqual(Option.some("https://github.com/o/r"));
 }).pipe(Effect.scoped);
 
+/** @hime5 intent-book.test.read-book.reads-own-requires */
+const readsOwnRequires = Effect.gen(function* readsOwnRequires() {
+  const root = yield* tempRoot;
+  yield* writeManifest(root, {});
+  yield* write(
+    root,
+    "skills/alpha/SKILL.md",
+    '---\ndescription: A.\nrequires: ["@scope/pkg#beta", "@other/pkg#beta", "beta"]\n---\n',
+  );
+  const { skills } = yield* readBook(root);
+
+  expect(
+    pipe(
+      skills,
+      Arr.flatMap((skill) => skill.requires),
+    ),
+  ).toStrictEqual(["beta", "@other/pkg#beta", "beta"]);
+}).pipe(Effect.scoped);
+
 /** @hime5 intent-book.test.read-book.fails-without-skills */
 const failsWithoutSkills = Effect.gen(function* failsWithoutSkills() {
   const root = yield* tempRoot;
@@ -174,6 +193,8 @@ layer(nodeServices)("readBook", (it) => {
   it.effect("reads a package, its skills, nested skills and references", () => readsNestedSkills);
 
   it.effect("accepts a repository written as a shorthand", () => readsShorthand);
+
+  it.effect("reads a required skill of the package itself by its name", () => readsOwnRequires);
 
   it.effect("fails when the package ships no skills", () => failsWithoutSkills);
 

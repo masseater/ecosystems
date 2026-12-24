@@ -79,13 +79,22 @@ if (dialog) {
   const input = dialog.querySelector("input");
   const list = dialog.querySelector("ul");
   const base = document.querySelector("meta[name='intent-book-base']").content;
-  let index;
+  let loading;
 
-  const load = async () => {
-    if (!index) {
-      index = await (await fetch(base + "${INDEX_PATH}")).json();
+  const fetched = async () => {
+    const response = await fetch(base + "${INDEX_PATH}");
+    if (!response.ok) {
+      throw new Error("search index: " + response.status);
     }
-    return index;
+    return response.json();
+  };
+
+  const load = () => {
+    loading ??= fetched().catch((error) => {
+      loading = undefined;
+      throw error;
+    });
+    return loading;
   };
 
   const show = (entries) => {
@@ -111,16 +120,16 @@ if (dialog) {
   };
 
   const search = async () => {
-    const words = input.value.toLowerCase().split(/\s+/u).filter(Boolean);
     const entries = await load();
+    const words = input.value.toLowerCase().split(/\s+/u).filter(Boolean);
     if (words.length === 0) {
       show([]);
       return;
     }
     const scored = entries
       .map((entry) => {
-        const haystack = entry.text.toLowerCase();
         const title = (entry.title + " " + entry.name).toLowerCase();
+        const haystack = title + " " + entry.text.toLowerCase();
         if (!words.every((word) => haystack.includes(word))) {
           return undefined;
         }

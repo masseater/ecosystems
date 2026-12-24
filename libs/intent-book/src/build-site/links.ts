@@ -15,18 +15,18 @@ const LEADING_SLASH = "/";
 /** @hime5 intent-book.links.placeholder-origin */
 const ORIGIN = "https://intent-book.invalid/";
 
-/** @hime5 intent-book.links.skills-root */
-const SKILLS_ROOT = "skills/";
-
 /** @hime5 intent-book.links.github-prefix */
 const GITHUB = "https://github.com/";
 
 export const fileOf = withoutPrefix(LEADING_SLASH);
 
+const urlPath = (path: string): string =>
+  pipe(encodeURI(path), Str.replaceAll("?", "%3F"), Str.replaceAll("#", "%23"));
+
 export const withBase =
   (base: string) =>
   (route: string): string =>
-    `${base}${fileOf(route)}`;
+    urlPath(`${base}${fileOf(route)}`);
 
 export const sourcePath = (skill: Skill): string => `${skill.name}/${SKILL_FILE}`;
 
@@ -52,11 +52,30 @@ const targetsOf =
     return Arr.prepend(referenced, own);
   };
 
-const pageTarget = (targets: Readonly<Record<string, string>>, url: URL): Option.Option<string> =>
+const decoded = Option.liftThrowable(decodeURIComponent);
+
+/** @hime5 intent-book.links.site */
+interface Site {
+  readonly book: Book;
+  readonly skillsUrl: string;
+  readonly targets: Readonly<Record<string, string>>;
+}
+
+const skillsUrlOf = (book: Book): string => {
+  const directory = pipe(
+    book.directory,
+    Option.map((value) => `${value}/`),
+    Option.getOrElse(Fn.constant("")),
+  );
+  return new URL(`${directory}skills/`, ORIGIN).href;
+};
+
+const pageTarget = ({ skillsUrl, targets }: Site, url: URL): Option.Option<string> =>
   pipe(
-    fileOf(url.pathname),
-    Option.liftPredicate(Str.startsWith(SKILLS_ROOT)),
-    Option.map(Str.slice(SKILLS_ROOT.length)),
+    `${url.origin}${url.pathname}`,
+    Option.liftPredicate(Str.startsWith(skillsUrl)),
+    Option.map(Str.slice(skillsUrl.length)),
+    Option.flatMap(decoded),
     Option.flatMap((file) => Rec.get(targets, file)),
     Option.map((target) => `${target}${url.hash}`),
   );
@@ -65,26 +84,19 @@ const repositoryFile = (book: Book, url: URL): Option.Option<string> =>
   pipe(
     book.repository,
     Option.filter(Str.startsWith(GITHUB)),
-    Option.map((repository) => {
-      const directory = pipe(
-        book.directory,
-        Option.map((value) => `/${value}`),
-        Option.getOrElse(Fn.constant("")),
-      );
-      return `${repository}/blob/HEAD${directory}${url.pathname}${url.hash}`;
-    }),
+    Option.map((repository) => `${repository}/blob/HEAD${url.pathname}${url.hash}`),
   );
 
 const resolveAgainst =
-  (input: { readonly book: Book; readonly targets: Readonly<Record<string, string>> }) =>
+  (site: Site) =>
   (document: string): LinkResolver =>
   (href) =>
     pipe(
-      Option.liftThrowable(() => new URL(href, `${ORIGIN}${SKILLS_ROOT}${document}`))(),
+      Option.liftThrowable(() => new URL(href, `${site.skillsUrl}${urlPath(document)}`))(),
       Option.flatMap((url) =>
         pipe(
-          pageTarget(input.targets, url),
-          Option.orElse(() => repositoryFile(input.book, url)),
+          pageTarget(site, url),
+          Option.orElse(() => repositoryFile(site.book, url)),
         ),
       ),
     );
@@ -99,5 +111,5 @@ export const linkResolver = (input: {
     Arr.flatMap(targetsOf(input.slug, input.base)),
     Rec.fromEntries,
   );
-  return resolveAgainst({ book: input.book, targets });
+  return resolveAgainst({ book: input.book, skillsUrl: skillsUrlOf(input.book), targets });
 };

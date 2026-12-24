@@ -70,7 +70,7 @@ intent-book 'node_modules/@acme/*' --out book
 
 ### Add the pages to an existing static site
 
-`--out` belongs to the command: it deletes the whole directory before writing. Build into a directory of its own, such as `.skill-book` listed in `.gitignore`, leave out the landing page, and copy the result into the root of the other site after that site is built:
+`--out` belongs to the command: it deletes everything in it before writing, and refuses a directory that holds files it did not write. Build into a directory of its own, such as `.skill-book` listed in `.gitignore`, leave out the landing page, and copy the result into the root of the other site after that site is built:
 
 ```json
 {
@@ -116,11 +116,11 @@ When a page shows a missing chip, a skill in the wrong navigation group, a "Read
 ### Writing `--out` into a directory that holds other files
 
 ```sh
-# Wrong: deletes public/ and everything in it, then writes the site
+# Fails with OtherFilesError and leaves public/ as it is
 intent-book . --out public
 ```
 
-The command removes the `--out` directory recursively before every build ([write-site.ts](../../src/write-site/write-site.ts)). Pointing it at a site's `public/`, `dist/` or the package directory destroys those files. Build into a directory that only the command uses and copy from it, as in "Add the pages to an existing static site".
+The command empties the `--out` directory before every build, so it takes only an empty directory or one it wrote before, which has `_intent-book/` ([write-site.ts](../../src/write-site/write-site.ts)). After the pages are copied into a site, do not point `--out` at that site: it has `_intent-book/` too. Build into a directory that only the command uses and copy from it, as in "Add the pages to an existing static site".
 
 ### HIGH Serving the site under a path prefix
 

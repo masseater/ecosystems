@@ -2,14 +2,7 @@ import { Array as Arr, Function as Fn, Option, pipe, Record as Rec, String as St
 import type { Element, ElementContent, Root } from "hast";
 import { h } from "hastscript";
 
-import {
-  entrySkills,
-  groupSkills,
-  orderedSkills,
-  requiredName,
-  routeOf,
-  typeOf,
-} from "#/book/index.ts";
+import { entrySkills, groupSkills, orderedSkills, routeOf, typeOf } from "#/book/index.ts";
 import type { Book, Skill } from "#/book/index.ts";
 import { charset, htmlDocument, optional, when } from "#/html.ts";
 
@@ -35,7 +28,7 @@ export interface BookPage {
 const SOURCE = /^(?<repository>[^/:\s]+\/[^:\s]+):(?<file>.+)$/u;
 
 /** @hime5 intent-book.pages.first-sentence */
-const FIRST_SENTENCE = /^.*?[.。](?=\s|$)/u;
+const FIRST_SENTENCE = /^.*?(?:。|\.(?=\s|$))/u;
 
 /** @hime5 intent-book.pages.behind */
 const BEHIND = 1;
@@ -127,7 +120,7 @@ const pager = (base: string, book: Book, skill: Skill): Element => {
 const requiredLink = (base: string, book: Book, requirement: string): Element =>
   pipe(
     book.skills,
-    Arr.findFirst((candidate) => candidate.name === requiredName(requirement)),
+    Arr.findFirst((candidate) => candidate.name === requirement),
     Option.match({
       onNone: () => h("code", requirement),
       onSome: (target) => h("a", { href: skillRoute(base, book, target) }, target.name),

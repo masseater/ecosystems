@@ -1,4 +1,4 @@
-import { Effect, Schema, String as Str } from "effect";
+import { Effect, Schema } from "effect";
 
 import type { SiteFile } from "#/site-file.ts";
 
@@ -15,16 +15,10 @@ const SearchEntry = Schema.Struct({
 
 export type SearchEntryData = typeof SearchEntry.Type;
 
-/** @hime5 intent-book.search-index.search-text-start */
-const SEARCH_TEXT_START = 0;
-
-/** @hime5 intent-book.search-index.search-text-limit */
-const SEARCH_TEXT_LIMIT = 6000;
-
 const encodeEntries = Schema.encodeEffect(Schema.fromJsonString(Schema.Array(SearchEntry)));
 
 export const searchText = (input: { readonly lead: string; readonly body: string }): string =>
-  Str.slice(SEARCH_TEXT_START, SEARCH_TEXT_LIMIT)(`${input.lead} ${input.body}`);
+  `${input.lead} ${input.body}`;
 
 export const searchIndexFile = (
   entries: readonly SearchEntryData[],

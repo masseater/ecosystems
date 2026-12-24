@@ -8,7 +8,7 @@ import type { SiteFile } from "#/site-file.ts";
 
 import { documentsOf } from "./documents.ts";
 import type { BookContext, Document } from "./documents.ts";
-import { fileOf, linkResolver } from "./links.ts";
+import { fileOf, linkResolver, withBase } from "./links.ts";
 import { overviewMain } from "./pages.ts";
 import { searchText } from "./search-index.ts";
 import type { SearchEntryData } from "./search-index.ts";
@@ -58,7 +58,7 @@ const renderDocument = Effect.fn(function* renderDocument(
     title,
     name: document.searchName,
     book: context.book.name,
-    url: `${context.base}${fileOf(document.route)}`,
+    url: withBase(context.base)(document.route),
     text: searchText({ lead: document.lead, body: textOf(rendered.tree) }),
   };
   const page: SiteFile = { path: indexFile(document.route), content: html };

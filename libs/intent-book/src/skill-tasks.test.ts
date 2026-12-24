@@ -132,7 +132,7 @@ const passesCorrect = Effect.gen(function* passesCorrect() {
 const rejectsOutIntoSite = Effect.gen(function* rejectsOutIntoSite() {
   const result = yield* grade(EMBED_SOLUTIONS.outIntoSite);
 
-  expect(result.checks).toMatchObject({ homeKept: false, robotsKept: false });
+  expect(result.checks).toMatchObject({ built: false, homeKept: true, robotsKept: true });
   expect(result.passes).toBe(false);
 }).pipe(Effect.scoped);
 
@@ -159,11 +159,7 @@ layer(nodeServices)("skill task: build-skill-docs-site", (it) => {
     TIMEOUT,
   );
 
-  it.effect(
-    "building into the site's directory deletes its files",
-    () => rejectsOutIntoSite,
-    TIMEOUT,
-  );
+  it.effect("building into the site's directory is refused", () => rejectsOutIntoSite, TIMEOUT);
 
   it.effect(
     "copying a build with the landing page replaces the site's home page",

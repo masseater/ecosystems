@@ -203,16 +203,16 @@ const wrapTables = (tree: Root): void => {
   });
 };
 
-const isTitle = (node: RootContent): boolean =>
-  node.type === "element" && node.tagName === TITLE_LEVEL;
+const isElement = (node: RootContent): node is Element => node.type === "element";
 
 const takeTitle = (tree: Root): Option.Option<string> =>
   pipe(
     tree.children,
-    Arr.findFirstIndex(isTitle),
-    Option.map((position) => {
-      const [removed] = tree.children.splice(position, ONE_NODE);
-      return textOf(removed);
+    Arr.findFirst(isElement),
+    Option.filter((first) => first.tagName === TITLE_LEVEL),
+    Option.map((title) => {
+      tree.children.splice(tree.children.indexOf(title), ONE_NODE);
+      return textOf(title);
     }),
   );
 
