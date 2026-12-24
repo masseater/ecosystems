@@ -39,7 +39,7 @@ export default defineConfig({
       skills: ["elysiajs"],
     },
     "shadcn-ui/ui": {
-      commit: "b37b8de86abf8da35698ac8a0249118959330ed6",
+      commit: "3f0c4acdb926c227e3d39f500802815f8de261c3",
       root: "skills",
       skills: ["shadcn"],
     },
