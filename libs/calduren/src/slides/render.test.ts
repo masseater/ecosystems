@@ -62,4 +62,14 @@ describe("script", () => {
 
     expect(text).toBe("# Deck\n\n## 1. A\n\none & two\n\nthree\n\n## 2. B\n\nfour\n");
   });
+
+  it("keeps the headings and list items of the notes apart", () => {
+    const text = script({
+      title: "Deck",
+      css: "",
+      slides: [slide("A", "<h3>first</h3><ul><li>one</li><li>two <b>x</b></li></ul>end")],
+    });
+
+    expect(text).toBe("# Deck\n\n## 1. A\n\nfirst\n\n- one\n\n- two x\n\nend\n");
+  });
 });

@@ -1,8 +1,8 @@
 import { Array as Arr, pipe } from "effect";
 
-import { parseInline } from "./inline.ts";
 import type { Inline } from "./inline.ts";
 import type { Block } from "./lines.ts";
+import { nestedBlocks } from "./nested-blocks.ts";
 
 const inlineHrefs = (nodes: readonly Inline[]): readonly string[] =>
   pipe(
@@ -21,32 +21,28 @@ const inlineHrefs = (nodes: readonly Inline[]): readonly string[] =>
     }),
   );
 
-const textHrefs = (text: string): readonly string[] => inlineHrefs(parseInline(text));
-
-const tableTexts = (block: Extract<Block, { readonly type: "table" }>): readonly string[] => [
-  ...block.head,
+const tableInlines = (block: Extract<Block, { readonly type: "table" }>): readonly Inline[] => [
+  ...Arr.flatten(block.head),
   ...pipe(
     block.rows,
-    Arr.flatMap((row) => Arr.take(row, block.head.length)),
+    Arr.flatMap((row) => Arr.flatten(Arr.take(row, block.head.length))),
   ),
 ];
+
+const ownInlines = (block: Block): readonly Inline[] => {
+  if (block.type === "heading" || block.type === "paragraph") {
+    return block.content;
+  }
+  if (block.type === "table") {
+    return tableInlines(block);
+  }
+  return [];
+};
 
 export const hrefsOf = (blocks: readonly Block[]): readonly string[] =>
   pipe(
     blocks,
-    Arr.flatMap((block): readonly string[] => {
-      if (block.type === "heading" || block.type === "paragraph") {
-        return textHrefs(block.text);
-      }
-      if (block.type === "list") {
-        return hrefsOf(Arr.flatten(block.items));
-      }
-      if (block.type === "quote" || block.type === "callout") {
-        return hrefsOf(block.children);
-      }
-      if (block.type === "table") {
-        return pipe(tableTexts(block), Arr.flatMap(textHrefs));
-      }
-      return [];
-    }),
+    Arr.flatMap((block) =>
+      Arr.appendAll(inlineHrefs(ownInlines(block)), hrefsOf(nestedBlocks(block))),
+    ),
   );

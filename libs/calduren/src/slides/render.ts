@@ -22,25 +22,60 @@ interface NavSection {
 /** @hime5 calduren.slides.render.next */
 const NEXT = 1;
 
-const extractText = (node: DefaultTreeAdapterTypes.ParentNode): string => {
-  let out = "";
-  for (const child of node.childNodes) {
-    if ("value" in child) {
-      out += child.value;
-    } else if ("tagName" in child && "childNodes" in child) {
-      if (child.tagName === "br") {
-        out += "\n";
-      } else if (child.tagName === "p") {
-        out += `${Str.trim(extractText(child))}\n\n`;
-      } else {
-        out += extractText(child);
-      }
-    }
+/** @hime5 calduren.slides.render.blocks */
+const BLOCKS: ReadonlySet<string> = new Set([
+  "blockquote",
+  "dd",
+  "div",
+  "dl",
+  "dt",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "table",
+  "tr",
+  "ul",
+]);
+/** @hime5 calduren.slides.render.blank-lines */
+const BLANK_LINES = /\n(?:[ \t]*\n)+[ \t]*/gu;
+
+const laidOut = (tagName: string, text: string): string => {
+  if (tagName === "br") {
+    return "\n";
   }
-  return out;
+  if (tagName === "li") {
+    return `\n- ${Str.trim(text)}\n`;
+  }
+  if (BLOCKS.has(tagName)) {
+    return `\n\n${Str.trim(text)}\n\n`;
+  }
+  return text;
 };
 
-const textOf = (html: string): string => Str.trim(extractText(parseFragment(html)));
+const extractText = (node: DefaultTreeAdapterTypes.ParentNode): string =>
+  pipe(
+    node.childNodes,
+    Arr.map((child) => {
+      if ("value" in child) {
+        return child.value;
+      }
+      if ("tagName" in child) {
+        return laidOut(child.tagName, extractText(child));
+      }
+      return "";
+    }),
+    Arr.join(""),
+  );
+
+const textOf = (html: string): string =>
+  pipe(extractText(parseFragment(html)), Str.replaceAll(BLANK_LINES, "\n\n"), Str.trim);
 
 export const script = (deck: Deck): string => {
   const parts = pipe(

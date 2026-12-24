@@ -4,14 +4,13 @@ import { EMPTY, el, escape, optional, raw } from "#/document/index.ts";
 import type { Child, Html } from "#/document/index.ts";
 
 import { highlight } from "./highlight.ts";
-import { parseInline } from "./inline.ts";
 import type { Inline } from "./inline.ts";
 import type { Align, Block, CalloutKind } from "./lines.ts";
 
 /** @hime5 calduren.site.blocks.context */
 export interface Context {
   readonly resolve: (href: string) => string;
-  readonly idOf: (heading: Block) => string;
+  readonly idOf: (heading: Block) => Option.Option<string>;
 }
 
 export type Table = Extract<Block, { readonly type: "table" }>;
@@ -34,6 +33,12 @@ const inlineNode = (node: Inline, ctx: Context, nested: (nodes: readonly Inline[
       del: (del) => el("del", {}, nested(del.children)),
       link: (link) => el("a", { href: ctx.resolve(link.href) }, nested(link.children)),
       image: (image) => el("img", { src: ctx.resolve(image.src), alt: image.alt, loading: "lazy" }),
+      footnote: ({ number, first }) =>
+        el(
+          "sup",
+          {},
+          el("a", { href: `#fn:${number}`, id: first && `fnref:${number}` }, String(number)),
+        ),
       break: () => raw("<br>"),
     }),
   );
@@ -56,8 +61,6 @@ export const InlineContent = (nodes: readonly Inline[], ctx: Context): Html => {
     ),
   );
 };
-
-export const Text = (text: string, ctx: Context): Html => InlineContent(parseInline(text), ctx);
 
 export const Callout = (kind: CalloutKind, children: Child): Html =>
   el(
@@ -98,27 +101,30 @@ const styleOf = (align: readonly Align[], index: number): Option.Option<string> 
     Option.map((value) => `text-align:${value}`),
   );
 
-const cellText = (row: readonly string[], index: number): string =>
-  Option.getOrElse(Arr.get(row, index), () => "");
+/** @hime5 calduren.site.blocks.cell */
+type Cell = readonly Inline[];
+
+const cellAt = (row: readonly Cell[], index: number): Cell =>
+  Option.getOrElse(Arr.get(row, index), () => []);
 
 export const TableBlock = (block: Table, ctx: Context): Html => {
-  const cell = (tag: string, text: string, index: number): Html =>
-    el(tag, optional("style", styleOf(block.align, index)), Text(text, ctx));
+  const cell = (tag: string, content: Cell, index: number): Html =>
+    el(tag, optional("style", styleOf(block.align, index)), InlineContent(content, ctx));
   const head = el(
     "tr",
     {},
     pipe(
       block.head,
-      Arr.map((text, index) => cell("th", text, index)),
+      Arr.map((content, index) => cell("th", content, index)),
     ),
   );
-  const rowOf = (row: readonly string[]): Html =>
+  const rowOf = (row: readonly Cell[]): Html =>
     el(
       "tr",
       {},
       pipe(
         block.head,
-        Arr.map((_name, index) => cell("td", cellText(row, index), index)),
+        Arr.map((_name, index) => cell("td", cellAt(row, index), index)),
       ),
     );
   const rows = pipe(block.rows, Arr.map(rowOf));

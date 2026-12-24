@@ -48,11 +48,11 @@
     "provenance": true
   },
   "dependencies": {
+    "@csstools/css-tokenizer": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "fastest-levenshtein": "catalog:",
     "mdast-util-from-markdown": "catalog:",
     "mdast-util-gfm": "catalog:",
-    "mdast-util-to-string": "catalog:",
     "micromark-extension-gfm": "catalog:",
     "oxc-parser": "catalog:",
     "parse5": "catalog:",

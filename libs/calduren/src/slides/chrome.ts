@@ -130,6 +130,7 @@ export const DECK_SCRIPT = `
     for (const slide of slides) slide.style.transform = "scale(" + scale + ")";
   };
   const show = (to, push) => {
+    if (Number.isNaN(to)) return;
     index = Math.max(0, Math.min(slides.length - 1, to));
     slides.forEach((slide, i) => slide.classList.toggle("is-current", i === index));
     notes.forEach((note, i) => note.classList.toggle("is-current", i === index));
@@ -205,6 +206,7 @@ export const DECK_SCRIPT = `
   document.querySelector(".present").addEventListener("click", () => present(true));
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && "present" in root.dataset) present(false); });
   document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) return;
     if (event.key === "Escape") {
       if ("present" in root.dataset) present(false);
