@@ -10,11 +10,13 @@ use rmcp::model::{
 };
 use serde_json::Value;
 
+use crate::argument;
 use crate::auth;
 use crate::embed::Config;
 use crate::fail::Fail;
 use crate::io::Io;
 use crate::session::{self, Session};
+use crate::synced::Synced;
 
 macro_rules! say {
     ($io:expr, $($arg:tt)*) => {
@@ -317,20 +319,6 @@ fn json_object(text: &str, cli: &str, tool: &str) -> Result<JsonObject, Fail> {
     }
 }
 
-fn takes_string(tool: Option<&Tool>, key: &str) -> bool {
-    let Some(property) = tool
-        .and_then(|tool| tool.input_schema.get("properties"))
-        .and_then(|properties| properties.get(key))
-    else {
-        return false;
-    };
-    match property.get("type") {
-        Some(Value::String(kind)) => kind == "string",
-        Some(Value::Array(kinds)) => kinds.iter().any(|kind| kind == "string"),
-        _ => false,
-    }
-}
-
 async fn arguments(
     config: &Config,
     session: &Session,
@@ -389,12 +377,8 @@ async fn arguments(
         let found = all_tools(config, session).await?;
         let described = found.iter().find(|candidate| candidate.name == tool);
         for (key, value) in flags {
-            let parsed = if takes_string(described, &key) {
-                Value::String(value)
-            } else {
-                serde_json::from_str(&value).unwrap_or(Value::String(value))
-            };
-            object.insert(key, parsed);
+            let typed = argument::typed(described, &key, value);
+            object.insert(key, typed);
         }
     }
     Ok(object)
@@ -544,15 +528,12 @@ async fn verified_files(
     config: &Config,
     session: &Session,
     skill: &Skill,
-) -> Result<Vec<(PathBuf, Vec<u8>)>, Fail> {
+) -> Result<Option<Vec<(PathBuf, Vec<u8>)>>, Fail> {
     let cli = &config.name;
     let name = skill.name();
     let full = manifest(config, session, skill).await?;
     let SkillResources::Files(entries) = &full.resources else {
-        return Err(Fail::new(
-            format!("Skill {name} is dynamic and has no digests to check."),
-            format!("{cli} skills"),
-        ));
+        return Ok(None);
     };
     let base = skill_dir(&full);
     let mut files = Vec::new();
@@ -582,7 +563,7 @@ async fn verified_files(
         })?;
         files.push((path, bytes));
     }
-    Ok(files)
+    Ok(Some(files))
 }
 
 fn safe_relative(relative: &str) -> Option<PathBuf> {
@@ -677,40 +658,78 @@ fn held(dir: &Path) -> Option<File> {
     Some(handle)
 }
 
+fn write_failed(path: &Path) -> Fail {
+    Fail::bare(format!("Cannot write {}.", path.display()))
+}
+
+fn directory_of(dir: &Path, name: &str) -> Option<PathBuf> {
+    safe_relative(name)
+        .filter(|path| path.components().count() == 1)
+        .map(|path| dir.join(path))
+}
+
+fn replace(
+    dir: &Path,
+    name: &str,
+    target: &Path,
+    files: &[(PathBuf, Vec<u8>)],
+) -> Result<(), Fail> {
+    let staging = dir.join(format!(".{name}.partial"));
+    let _ = std::fs::remove_dir_all(&staging);
+    for (relative, bytes) in files {
+        let path = staging.join(relative);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|_| write_failed(parent))?;
+        }
+        std::fs::write(&path, bytes).map_err(|_| write_failed(&path))?;
+    }
+    if target.exists() {
+        std::fs::remove_dir_all(target).map_err(|_| write_failed(target))?;
+    }
+    std::fs::rename(&staging, target).map_err(|_| write_failed(target))
+}
+
 async fn sync(config: &Config, session: &Session, dir: &Path, io: &mut Io<'_>) -> Result<(), Fail> {
     let cli = &config.name;
     let found = all_skills(config, session).await?;
-    let write_failed = |path: &Path| Fail::bare(format!("Cannot write {}.", path.display()));
     std::fs::create_dir_all(dir).map_err(|_| write_failed(dir))?;
     let _held = held(dir);
+    let record = dir.join(format!(".{cli}.synced"));
+    let mut synced = Synced::open(&record).map_err(|_| write_failed(&record))?;
+    let mut current = Vec::new();
     for skill in &found {
         let name = skill.name();
-        let target = safe_relative(name)
-            .filter(|path| path.components().count() == 1)
-            .map(|path| dir.join(path))
-            .ok_or_else(|| {
-                Fail::new(
-                    format!("Skill name `{name}` is not a safe directory name."),
-                    format!("{cli} skills"),
-                )
-            })?;
-        let files = verified_files(config, session, skill).await?;
-        let staging = dir.join(format!(".{name}.partial"));
-        let _ = std::fs::remove_dir_all(&staging);
-        for (relative, bytes) in &files {
-            let path = staging.join(relative);
-            if let Some(parent) = path.parent() {
-                std::fs::create_dir_all(parent).map_err(|_| write_failed(parent))?;
-            }
-            std::fs::write(&path, bytes).map_err(|_| write_failed(&path))?;
-        }
-        if target.exists() {
-            std::fs::remove_dir_all(&target).map_err(|_| write_failed(&target))?;
-        }
-        std::fs::rename(&staging, &target).map_err(|_| write_failed(&target))?;
+        let target = directory_of(dir, name).ok_or_else(|| {
+            Fail::new(
+                format!("Skill name `{name}` is not a safe directory name."),
+                format!("{cli} skills"),
+            )
+        })?;
+        let Some(files) = verified_files(config, session, skill).await? else {
+            say!(
+                io,
+                "{name}: skipped, the server lists no files with digests for it"
+            );
+            continue;
+        };
+        synced.expect(name).map_err(|_| write_failed(&record))?;
+        replace(dir, name, &target, &files)?;
+        current.push(name.to_owned());
         say!(io, "{name}: {} files", files.len());
     }
-    say!(io, "Synced {} skills into {}.", found.len(), dir.display());
+    for name in synced.others(&current) {
+        if let Some(target) = directory_of(dir, &name).filter(|target| target.is_dir()) {
+            std::fs::remove_dir_all(&target).map_err(|_| write_failed(&target))?;
+            say!(io, "{name}: removed, the server no longer offers it");
+        }
+    }
+    synced.keep(&current).map_err(|_| write_failed(&record))?;
+    say!(
+        io,
+        "Synced {} skills into {}.",
+        current.len(),
+        dir.display()
+    );
     Ok(())
 }
 
