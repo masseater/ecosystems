@@ -1,4 +1,4 @@
-#import "theme.typ": tokens, kinds
+#import "theme.typ": tokens, kinds, amount-text
 #import "shapes.typ": shape, outer-width
 #import "node.typ": *
 
@@ -53,9 +53,11 @@
     for (i, r) in rows.enumerate() {
       let y = 32pt + row-height * i
       place(top + left, dy: y - 12pt, box(width: label-width - 12pt, align(right, text(size: 17pt, fill: tokens.ink, r.label))))
-      let w = calc.max(r.value / scale * width, 10pt)
-      place(top + left, dx: label-width, dy: y - 16pt, rect(width: w, height: 32pt, radius: (right: 16pt, left: 4pt), fill: spec.fill, stroke: 2pt + spec.stroke))
-      place(top + left, dx: label-width + w + 10pt, dy: y - 13pt, text(size: 20pt, weight: "bold", fill: tokens.ink, unit + str(r.value)))
+      let w = if r.value == 0 { 0pt } else { calc.max(r.value / scale * width, 1pt) }
+      if w > 0pt {
+        place(top + left, dx: label-width, dy: y - 16pt, rect(width: w, height: 32pt, radius: (right: 16pt, left: 4pt), fill: spec.fill, stroke: 2pt + spec.stroke))
+      }
+      place(top + left, dx: label-width + w + 10pt, dy: y - 13pt, text(size: 20pt, weight: "bold", fill: tokens.ink, amount-text(r.value, unit)))
     }
     if limit != none {
       let x = label-width + limit.value / scale * width

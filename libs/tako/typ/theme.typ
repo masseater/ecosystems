@@ -37,3 +37,5 @@
 )
 
 #let stroke-width = 2pt
+
+#let amount-text(value, unit) = if unit.match(regex("^\S*\p{Sc}$")) == none { str(value) + unit } else { unit + str(value) }

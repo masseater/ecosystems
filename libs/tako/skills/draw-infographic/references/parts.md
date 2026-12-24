@@ -76,7 +76,7 @@ Example: [sysmap](../assets/sysmap.txt).
 
 `bars({ rows, limit?, unit?, max? })`
 
-- `rows`: `{ label, value }` with a `value` of 0 or more, drawn top down as horizontal bars in the amount color, each followed by `unit` and the value.
+- `rows`: `{ label, value }` with a `value` of 0 or more, drawn top down as horizontal bars in the amount color, each followed by the value and `unit`; a unit that ends in a currency symbol goes before the value. A value of 0 draws no bar.
 - `limit`: `{ value, label }`, a dashed vertical line.
 - `max`: the value at the full `width`; by default the largest value or the limit. No value may be more than `max`.
 
@@ -86,7 +86,7 @@ Examples: [bars](../assets/bars.txt), [threshold](../assets/threshold.txt).
 
 `isotype({ rows, icon?, kind?, per?, group?, unit? })`
 
-- `rows`: `{ label, value }` with a `value` of 0 or more. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value followed by `unit`.
+- `rows`: `{ label, value }` with a `value` of 0 or more. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value with `unit` as `bars` does.
 - `icon`: `"person"` when omitted.
 
 Example: [isotype](../assets/isotype.txt).

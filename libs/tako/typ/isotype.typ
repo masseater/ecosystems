@@ -1,4 +1,4 @@
-#import "theme.typ": tokens, kinds
+#import "theme.typ": tokens, kinds, amount-text
 #import "node.typ": icon-of
 
 #let isotype(rows: (), icon: "person", kind: "amount", per: 1, group: 5, unit: "", size: 30pt) = context {
@@ -21,7 +21,7 @@
         place(top + left, dx: label-width + k * pitch + gap, dy: y, icon-of(icon, color, size))
       }
       let end = label-width + n * pitch + calc.quo(calc.max(n - 1, 0), group) * 14pt
-      place(top + left, dx: end + 10pt, dy: y + size / 2 - 14pt, text(size: 20pt, weight: "bold", fill: tokens.ink, str(r.value) + unit))
+      place(top + left, dx: end + 10pt, dy: y + size / 2 - 14pt, text(size: 20pt, weight: "bold", fill: tokens.ink, amount-text(r.value, unit)))
     }
   })
 }
