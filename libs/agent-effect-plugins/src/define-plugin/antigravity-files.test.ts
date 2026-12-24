@@ -109,6 +109,31 @@ const keepsOnlyWhatAntigravityRuns = Effect.gen(function* keepsOnlyWhatAntigravi
   });
 });
 
+/** @hime5 agent-effect-plugins.test.antigravity-files.names */
+const names = defineHook({
+  entry: `${ROOT}hooks/names.ts`,
+  on: { PreToolUse: { matcher: "Edit, mcp__x__a" }, PostToolUse: { matcher: "mcp__x" } },
+  run: () => Effect.succeed({}),
+});
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.takes-a-matcher-of-names-as-names */
+const takesAMatcherOfNamesAsNames = Effect.gen(function* takesAMatcherOfNamesAsNames() {
+  const plugin = { entry: `${ROOT}plugin.ts`, hooks: [names] };
+  const files = yield* antigravityFiles(plugin, { name: "guard" });
+  const [, antigravityHooks] = yield* contentsOf(files);
+
+  expect(antigravityHooks).toStrictEqual({
+    "hooks/names": {
+      PreToolUse: [
+        {
+          matcher: String.raw`^(\x65dit_file|call_mcp_tool|\x6dcp_x_a)$`,
+          hooks: [{ type: "command", command: "node ./hooks/names.ts" }],
+        },
+      ],
+    },
+  });
+});
+
 /** @hime5 agent-effect-plugins.test.antigravity-files.bundled-hook */
 const bundledHook = defineHook({
   entry: `${ROOT}src/app/stop.ts`,
@@ -148,6 +173,8 @@ const runsTheBundledCommand = Effect.gen(function* runsTheBundledCommand() {
 });
 
 describe("antigravityFiles", () => {
+  it.effect("takes a matcher of plain names as the names", () => takesAMatcherOfNamesAsNames);
+
   it.effect(
     "writes Antigravity's plugin.json and hooks.json from the same hooks",
     () => writesAntigravityFiles,

@@ -22,16 +22,13 @@ const SCRIPT_HEAD = `#!/bin/sh
 set -u
 root="\${CLAUDE_PLUGIN_ROOT:-\${PLUGIN_ROOT:-$(dirname "$(dirname "$0")")}}"
 data="\${CLAUDE_PLUGIN_DATA:-\${PLUGIN_DATA:-}}"
+link="$root/node_modules"
 wait_seconds="\${HOOK_DEPS_WAIT_SECONDS:-8}"
 export NODE_COMPILE_CACHE="\${NODE_COMPILE_CACHE:-\${data:-$root}/compile-cache}" NODE_USE_ENV_PROXY=1
 export NO_PROXY="localhost,127.0.0.1\${NO_PROXY:+,$NO_PROXY}"
 
 inputs() {
   cat "$root/package.json" "$root/${INSTALL_DEPS_FILE}" "$root"/${INSTALL_PATCHES_DIRECTORY}/* 2>/dev/null
-}
-
-installed() {
-  [ -d "$data/node_modules" ] && inputs | cmp -s - "$data/installed.txt"
 }
 
 skip() {
@@ -46,44 +43,82 @@ skip() {
 `;
 
 /** @hime5 agent-effect-plugins.install-deps.script-tail */
-const SCRIPT_TAIL = `install() {
-  cp "$root/package.json" "$data/package.json"
-  workspace > "$data/pnpm-workspace.yaml"
-  rm -rf "$data/${INSTALLED_PATCHES_DIRECTORY}"
+const SCRIPT_TAIL = `installed() {
+  [ -d "$packages/node_modules" ]
+}
+
+install() {
+  staging="$data/packages/.staging-$$"
+  rm -rf "$staging"
+  mkdir -p "$staging"
+  cp "$root/package.json" "$staging/package.json"
+  workspace > "$staging/pnpm-workspace.yaml"
   if [ -d "$root/${INSTALL_PATCHES_DIRECTORY}" ]; then
-    cp -R "$root/${INSTALL_PATCHES_DIRECTORY}" "$data/${INSTALLED_PATCHES_DIRECTORY}"
+    cp -R "$root/${INSTALL_PATCHES_DIRECTORY}" "$staging/${INSTALLED_PATCHES_DIRECTORY}"
   fi
-  pnpm install --prod --no-frozen-lockfile --dir "$data" >"$data/install.log" 2>&1 &&
-    inputs > "$data/installed.txt"
+  if pnpm install --prod --no-frozen-lockfile --dir "$staging" >"$data/install.log" 2>&1; then
+    installed || mv "$staging" "$packages"
+    find "$data/packages" -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
+  else
+    echo "installing their packages failed. Tell the user. It is tried again 5 minutes after the failure. $data/install.log ends with: $(tail -n 3 "$data/install.log")" > "$failed"
+  fi
+  rm -rf "$staging"
+}
+
+abandoned() {
+  [ -n "$(find "$lock" -maxdepth 0 -mmin +3 2>/dev/null)" ] && return 0
+  holder="$(cat "$lock/pid" 2>/dev/null)"
+  [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null
+}
+
+failed_lately() {
+  [ -n "$(find "$failed" -mmin -5 2>/dev/null)" ]
 }
 
 provide() {
-  mkdir -p "$data"
   installed && return 0
-  lock="$data/install.lock"
-  if [ -d "$lock" ] && [ -n "$(find "$lock" -maxdepth 0 -mmin +3)" ]; then
-    rm -rf "$lock"
+  lock="$packages.lock"
+  failed="$packages.failed"
+  if ! failed_lately; then
+    mkdir -p "$data/packages"
+    abandoned && rm -rf "$lock"
+    if mkdir "$lock" 2>/dev/null; then
+      echo "$$" > "$lock/pid"
+      installed || install
+      rm -rf "$lock"
+    else
+      tries=$((wait_seconds * 5))
+      while [ "$tries" -gt 0 ] && [ -d "$lock" ] && ! installed; do
+        sleep 0.2
+        tries=$((tries - 1))
+      done
+    fi
   fi
-  if mkdir "$lock" 2>/dev/null; then
-    install || reason="installing their packages failed. Tell the user. $data/install.log ends with: $(tail -n 3 "$data/install.log")"
-    rm -rf "$lock"
-  else
-    reason="another process was still installing their packages after $wait_seconds seconds."
-    tries=$((wait_seconds * 5))
-    while [ "$tries" -gt 0 ] && ! installed; do
-      sleep 0.2
-      tries=$((tries - 1))
-    done
-  fi
-  installed
+  installed && return 0
+  reason="another process was still installing their packages after $wait_seconds seconds."
+  failed_lately && reason="$(cat "$failed")"
+  return 1
 }
 
-if [ ! -e "$root/node_modules" ]; then
+links_to_data() {
+  case "$(readlink "$link" 2>/dev/null)" in
+    "$data"/*) [ -n "$data" ] ;;
+    *) return 1 ;;
+  esac
+}
+
+if [ ! -e "$link" ] || links_to_data; then
   [ -n "$data" ] || skip "the agent gave no directory to install their packages in."
-  reason="their packages are not installed in $data."
-  provide || skip "$reason"
-  ln -sfn "$data/node_modules" "$root/node_modules" 2>/dev/null
-  [ -e "$root/node_modules" ] || skip "$root/node_modules could not be linked to $data/node_modules."
+  packages="$data/packages/$(inputs | cksum | tr ' ' '-')"
+  if [ ! -e "$link" ] || [ "$(readlink "$link")" != "$packages/node_modules" ]; then
+    provide || skip "$reason"
+    if [ -L "$link" ]; then
+      ln -sfn "$packages/node_modules" "$link" 2>/dev/null
+    else
+      ln -sn "$packages/node_modules" "$link" 2>/dev/null
+    fi
+    [ "$(readlink "$link")" = "$packages/node_modules" ] || skip "$link could not be linked to $packages/node_modules."
+  fi
 fi
 
 [ "$#" -gt 0 ] || exit 0

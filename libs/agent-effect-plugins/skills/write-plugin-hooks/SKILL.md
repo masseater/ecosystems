@@ -68,7 +68,7 @@ echo '{"session_id":"s","transcript_path":"/t.jsonl","cwd":"/","hook_event_name"
 
 `on` maps each hook event to its trigger. One hook may take several events; its input is then the union of their inputs, so narrow on `hook_event_name` before reading event fields.
 
-For the tool events, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`, give `tools`: it narrows `tool_name` and types `tool_input` from the Agent SDK. `matcher` takes a raw regular expression instead and leaves `tool_input` as an untyped record; use it only for patterns that `tools` cannot list. The two are exclusive. Leave `timeout` out so the agent's default applies (600 seconds for most Claude Code events); a trigger's `timeout` overrides the hook's for that event, for a hook that needs longer.
+For the tool events, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest` and `PermissionDenied`, give `tools`: it narrows `tool_name` and types `tool_input` from the Agent SDK. `matcher` takes Claude Code's matcher text instead and leaves `tool_input` as an untyped record: text of only letters, digits, `_`, `-`, spaces, `,` and `|` is a list of exact names, and any other text is an unanchored regular expression, so every tool of an MCP server is `mcp__<server>__.*`, not `mcp__<server>`; use it only for patterns that `tools` cannot list. The two are exclusive. Leave `timeout` out so the agent's default applies (600 seconds for most Claude Code events); a trigger's `timeout` overrides the hook's for that event, for a hook that needs longer.
 
 ```ts
 import { addContext, defineHook, runHook } from "@r_masseater/agent-effect-plugins";

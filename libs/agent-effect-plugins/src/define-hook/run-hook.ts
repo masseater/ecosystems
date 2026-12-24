@@ -1,6 +1,6 @@
 import { start } from "@r_masseater/node-repo/command";
 import { localStore } from "@r_masseater/node-repo/local-state";
-import { Array as Arr, Effect, Option, Record, Result, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record, Schema, pipe } from "effect";
 import type { Layer, Stdio } from "effect";
 import { Argument, Command } from "effect/cli";
 import { KeyValueStore } from "effect/persistence";
@@ -12,7 +12,7 @@ import {
   isAntigravityInput,
 } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
-import { HookInputs, HookOutputSchema } from "#/claude/index.ts";
+import { HookInputs, HookOutputSchema, matchesOf } from "#/claude/index.ts";
 import type { Hook, HookEvent, HookInput, HookOutput, InputOf, Triggers } from "#/claude/index.ts";
 
 import {
@@ -57,6 +57,7 @@ const encodeAnswer = Schema.encodeEffect(Schema.fromJsonString(HookOutputSchema)
 const EventCall = Schema.Struct({
   hook_event_name: Schema.Literals(EVENTS),
   tool_name: Schema.optionalKey(Schema.String),
+  source: Schema.optionalKey(Schema.String),
 });
 
 const eventCallOf = Schema.decodeUnknownOption(EventCall);
@@ -103,15 +104,16 @@ const notListed = (input: HookInput<HookEvent>): ToolNotListed =>
 const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolean =>
   pipe(
     eventCallOf(input),
-    Option.flatMap(({ hook_event_name: event, tool_name: tool }) =>
-      pipe(
-        Option.fromUndefinedOr(on[event]),
-        Option.flatMapNullishOr((trigger) => trigger.matcher),
-        Option.flatMap((matcher) => Result.getSuccess(Result.try(() => new RegExp(matcher, "u")))),
-        Option.map((regex) => regex.test(tool ?? "")),
-      ),
+    Option.flatMap(({ hook_event_name: event, tool_name: tool, source }) =>
+      Option.all([
+        pipe(
+          Option.fromUndefinedOr(on[event]),
+          Option.flatMapNullishOr((trigger) => trigger.matcher),
+        ),
+        Option.fromUndefinedOr(tool ?? source),
+      ]),
     ),
-    Option.getOrElse(() => true),
+    Option.match({ onNone: () => true, onSome: ([matcher, value]) => matchesOf(matcher)(value) }),
   );
 
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);

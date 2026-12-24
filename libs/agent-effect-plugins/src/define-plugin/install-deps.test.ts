@@ -71,7 +71,6 @@ const writePlugin = Effect.fn(function* writePlugin(places: Places, patch: strin
     installDepsScript(WORKSPACE),
   );
   yield* fs.writeFileString(path.join(places.plugin, "hooks/patches/effect.patch"), patch);
-  yield* fs.remove(path.join(places.plugin, "node_modules"), { force: true });
 });
 
 const runInstaller = Effect.fn(function* runInstaller(
@@ -104,15 +103,23 @@ const callsOf = Effect.fn(function* callsOf(places: Places) {
   return pipe(text, Str.trimEnd, Str.split("\n"), Arr.filter(Str.isNonEmpty));
 });
 
+const packagesOf = Effect.fn(function* packagesOf(places: Places) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const linked = yield* fs.readLink(path.join(places.plugin, "node_modules"));
+  return path.dirname(linked);
+});
+
 const installedOf = Effect.fn(function* installedOf(places: Places) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const packages = yield* packagesOf(places);
   return yield* Effect.all(
     {
-      calls: callsOf(places),
-      workspace: fs.readFileString(path.join(places.data, "pnpm-workspace.yaml")),
-      patch: fs.readFileString(path.join(places.data, "patches/effect.patch")),
-      linked: fs.exists(path.join(places.plugin, "node_modules")),
+      sets: fs.readDirectory(path.join(places.data, "packages")),
+      workspace: fs.readFileString(path.join(packages, "pnpm-workspace.yaml")),
+      patch: fs.readFileString(path.join(packages, "patches/effect.patch")),
+      set: Effect.succeed(path.basename(packages)),
     },
     { concurrency: 1 },
   );
@@ -123,15 +130,20 @@ const installsIntoTheDataDirectory = Effect.gen(function* installsIntoTheDataDir
   const places = yield* sandbox();
   yield* writePlugin(places, PATCH);
   const ran = yield* runInstaller(places);
-  const installed = yield* installedOf(places);
+  const { sets, set, workspace, patch } = yield* installedOf(places);
+  const calls = yield* callsOf(places);
 
   expect(ran).toStrictEqual({ code: SUCCESS, output: "" });
-  expect(installed).toStrictEqual({
-    calls: [`install --prod --no-frozen-lockfile --dir ${places.data}`],
+  expect({ sets, workspace, patch }).toStrictEqual({
+    sets: [set],
     workspace: WORKSPACE,
     patch: PATCH,
-    linked: true,
   });
+  expect(calls).toStrictEqual([
+    expect.stringContaining(
+      `install --prod --no-frozen-lockfile --dir ${places.data}/packages/.staging-`,
+    ),
+  ]);
 });
 
 /** @hime5 agent-effect-plugins.test.install-deps.installs-again-when-a-patch-changes */
@@ -175,17 +187,73 @@ const printsNothingForAntigravity = Effect.gen(function* printsNothingForAntigra
   expect(ran).toStrictEqual({ code: SUCCESS, output: "" });
 });
 
-/** @hime5 agent-effect-plugins.test.install-deps.tells-that-another-install-is-running */
-const tellsThatAnotherInstallIsRunning = Effect.gen(function* tellsThatAnotherInstallIsRunning() {
+const lockedBy = Effect.fn(function* lockedBy(places: Places, holder: number) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const places = yield* sandbox();
   yield* writePlugin(places, PATCH);
-  yield* fs.makeDirectory(path.join(places.data, "install.lock"), { recursive: true });
+  yield* runInstaller(places);
+  const packages = yield* packagesOf(places);
+  yield* fs.remove(packages, { recursive: true });
+  yield* fs.makeDirectory(`${packages}.lock`);
+  yield* fs.writeFileString(path.join(`${packages}.lock`, "pid"), `${holder}\n`);
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.tells-that-another-install-is-running */
+const tellsThatAnotherInstallIsRunning = Effect.gen(function* tellsThatAnotherInstallIsRunning() {
+  const places = yield* sandbox();
+  yield* lockedBy(places, process.pid);
   const waited = yield* runInstaller(places, { HOOK_DEPS_WAIT_SECONDS: "0" });
 
   expect(waited.code).toBe(SUCCESS);
   expect(waited.output).toContain("still installing");
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.takes-over-from-a-stopped-process */
+const takesOverFromAStoppedProcess = Effect.gen(function* takesOverFromAStoppedProcess() {
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const stopped = yield* spawner.spawn(ChildProcess.make("true", []));
+  yield* stopped.exitCode;
+  const places = yield* sandbox();
+  yield* lockedBy(places, stopped.pid);
+  const ran = yield* runInstaller(places, { HOOK_DEPS_WAIT_SECONDS: "0" });
+
+  expect(ran).toStrictEqual({ code: SUCCESS, output: "" });
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.installs-after-a-failure */
+const INSTALLS_AFTER_A_FAILURE = 1;
+
+/** @hime5 agent-effect-plugins.test.install-deps.waits-after-a-failure */
+const waitsAfterAFailure = Effect.gen(function* waitsAfterAFailure() {
+  const places = yield* sandbox();
+  yield* writePlugin(places, PATCH);
+  yield* runInstaller(places, FAILURE);
+  const next = yield* runInstaller(places);
+  const calls = yield* callsOf(places);
+
+  expect(calls).toHaveLength(INSTALLS_AFTER_A_FAILURE);
+  expect(next.output).toContain(FAILURE.PNPM_FAILURE);
+});
+
+const installsBoth = Effect.fn(function* installsBoth() {
+  const older = yield* sandbox();
+  const another = yield* sandbox();
+  const newer = { ...another, data: older.data };
+  yield* writePlugin(older, PATCH);
+  yield* writePlugin(newer, `${PATCH}+changed\n`);
+  yield* runInstaller(older);
+  yield* runInstaller(newer);
+  return { older: yield* packagesOf(older), newer: yield* packagesOf(newer) };
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.keeps-the-packages-of-each-version */
+const keepsThePackagesOfEachVersion = Effect.gen(function* keepsThePackagesOfEachVersion() {
+  const fs = yield* FileSystem.FileSystem;
+  const packages = yield* installsBoth();
+  const kept = yield* fs.exists(`${packages.older}/node_modules`);
+
+  expect(packages.older).not.toBe(packages.newer);
+  expect(kept).toBe(true);
 });
 
 layer(nodeServices)("install-deps.sh", (it) => {
@@ -204,6 +272,16 @@ layer(nodeServices)("install-deps.sh", (it) => {
 
   it.effect("tells Claude that another process is still installing", () =>
     Effect.scoped(tellsThatAnotherInstallIsRunning),
+  );
+
+  it.effect("takes over from a process that stopped while it was installing", () =>
+    Effect.scoped(takesOverFromAStoppedProcess),
+  );
+
+  it.effect("does not try again right after a failure", () => Effect.scoped(waitsAfterAFailure));
+
+  it.effect("keeps the packages of each version of the plugin", () =>
+    Effect.scoped(keepsThePackagesOfEachVersion),
   );
 
   it.effect("prints nothing for Antigravity when the hooks are skipped", () =>

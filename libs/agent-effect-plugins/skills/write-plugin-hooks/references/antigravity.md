@@ -41,4 +41,6 @@ So list the name in the last column when a hook must run in Antigravity: a hook 
 
 Read optional Claude Code fields, such as `description` of `Bash`, as possibly absent.
 
-A raw `matcher` is translated by testing it against the Claude Code names above; a matcher that contains `mcp` also matches every MCP tool. Prefer `tools` so the translation is exact.
+A raw `matcher` follows Claude Code's rules, so a list of plain names, such as `Edit|mcp__github__push`, is translated like `tools`. Any other matcher is a regular expression: Antigravity's `hooks.json` gets the tools whose Claude Code name above it matches, plus every MCP tool when it contains `mcp`, and the hook answers neutrally for a tool that the expression does not match. A `SessionStart` matcher is compared with `source`, so `matcher: "compact"` never runs the hook in Antigravity.
+
+`continue: false` ends the turn only from `UserPromptSubmit`. As in Claude Code, it does not block a tool call, and Antigravity has no way to end the turn there: return `deny` as well.
