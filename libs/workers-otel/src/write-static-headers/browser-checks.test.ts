@@ -115,6 +115,13 @@ const VISITS: readonly Visit[] = [
   { path: "/site/", page: "home", permissions: DEFAULT_PERMISSIONS },
   { path: "/work/", page: "work", permissions: "camera=(self)" },
   { path: "/work/day/", page: "day", permissions: DEFAULT_PERMISSIONS },
+  { path: "/about", page: "about", permissions: DEFAULT_PERMISSIONS },
+  { path: "/work/notes", page: "notes", permissions: "camera=(self)" },
+  { path: "/scan", page: "scan", permissions: "camera=(self)" },
+  { path: "/no/such/page", page: "missing", permissions: DEFAULT_PERMISSIONS },
+  { path: "/work/no-such-page", page: "missing", permissions: "camera=(self)" },
+  { path: "/work/day/no-such-page", page: "missing", permissions: DEFAULT_PERMISSIONS },
+  { path: "/deep/route/of/a/single-page-app", page: "root", permissions: DEFAULT_PERMISSIONS },
 ];
 
 oracleProperty({
@@ -122,10 +129,10 @@ oracleProperty({
   owns: ["src/write-static-headers/static-page-headers.ts#bundleHeaders"],
   law: {
     statement:
-      "Every page is served with one value of each header and its own policy, also below another page, whose rule matches it too, and at the root of a site whose home is elsewhere.",
+      "Every path is served with one value of each header and the policy of the page that answers it, also below another page, whose rule matches it too, at the root of a site whose home is elsewhere, for a page that is a file of its own, and for a path that no page has.",
     authority:
       "Cloudflare applies every matching rule of _headers in order, joins the values and removes the names a rule detaches.",
-    limits: "Four pages, the order of the output files as the bundler gives it.",
+    limits: "Eight pages, the order of the output files as the bundler gives it.",
   },
   histories: { enumerated: VISITS },
   model: ({ permissions }) => ({ single: true, own: true, permissions: [permissions] }),
@@ -135,13 +142,17 @@ oracleProperty({
         assetsDir: "work/assets",
         home: "site",
         scriptSources: {},
-        permissions: { work: "camera=(self)" },
+        permissions: { work: "camera=(self)", scan: "camera=(self)" },
         headTags: [],
       })([
         { fileName: "work/day/index.html", html: styleOf("day") },
         { fileName: "work/index.html", html: styleOf("work") },
         { fileName: "site/index.html", html: styleOf("home") },
         { fileName: "index.html", html: styleOf("root") },
+        { fileName: "about.html", html: styleOf("about") },
+        { fileName: "scan.html", html: styleOf("scan") },
+        { fileName: "404.html", html: styleOf("missing") },
+        { fileName: "work/notes.html", html: styleOf("notes") },
       ]);
       const hashes = yield* inlineStyleHashes(styleOf(page));
       const served = servedHeaders(file, path);

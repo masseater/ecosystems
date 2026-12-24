@@ -2,6 +2,7 @@ import {
   Array as Arr,
   Effect,
   Exit,
+  Function,
   Inspectable,
   LogLevel,
   MutableRef,
@@ -99,6 +100,13 @@ export interface RequestState {
   readonly markError: () => void;
 }
 
+const messageOf = (message: unknown): string =>
+  pipe(
+    Arr.ensure(message),
+    Arr.map((part) => Inspectable.toStringUnknown(part)),
+    Arr.join(" "),
+  );
+
 export const bufferLogger = ({
   buffer,
   seen,
@@ -111,7 +119,7 @@ export const bufferLogger = ({
     }
     buffer.recordLog({
       level: logLevel,
-      message: Inspectable.toStringUnknown(message),
+      message: messageOf(message),
       timestampMs: date.getTime(),
       ...annotationsField(fiber.getRef(References.CurrentLogAnnotations)),
       ...exceptionEntry(cause, isError, seen),
@@ -172,6 +180,7 @@ export interface OutcomeTracker {
   readonly logger: Logger.Logger<unknown, void>;
   readonly recordSpanTraceId: (spanTraceId: string) => void;
   readonly onExit: <Success, Failure>(exit: Exit.Exit<Success, Failure>) => Effect.Effect<void>;
+  readonly onStreamExit: <Failure>(exit: Exit.Exit<unknown, Failure>) => Effect.Effect<void>;
 }
 
 /** @hime5 workers-otel.tail-sampling.outcome.initial-outcome */
@@ -269,6 +278,10 @@ export const createOutcomeTracker = (
     onExit: (exit) =>
       Effect.sync(() => {
         Exit.match(exit, { onFailure, onSuccess });
+      }),
+    onStreamExit: (exit) =>
+      Effect.sync(() => {
+        Exit.match(exit, { onFailure, onSuccess: Function.constVoid });
       }),
   };
 };

@@ -4,7 +4,7 @@ Static assets on Cloudflare get their headers from a `_headers` file in the buil
 
 ## Vite builds: `staticPageHeaders`
 
-`staticPageHeaders(options)` from `@r_masseater/workers-otel/security-headers/vite` is a build-only Vite plugin. It adds `headTags` to every HTML page and writes `_headers` with one rule per page (each `index.html` in the output), carrying the page's own CSP with the SHA-256 hashes of its inline `<style>` elements, plus one rule for the assets directory with `Cache-Control: public, max-age=31536000, immutable`.
+`staticPageHeaders(options)` from `@r_masseater/workers-otel/security-headers/vite` is a build-only Vite plugin. It adds `headTags` to every HTML page and writes `_headers`: one rule for every path, one for each directory with an `index.html`, and one for the assets directory with `Cache-Control: public, max-age=31536000, immutable`. Each rule carries a CSP with the SHA-256 hashes of the inline `<style>` and `<script>` elements of the pages it answers for.
 
 ```ts
 import { staticPageHeaders } from "@r_masseater/workers-otel/security-headers/vite";
@@ -23,18 +23,20 @@ export default defineConfig({
 });
 ```
 
-| Option           | Meaning                                                                                                                           |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `assetsDir`      | Output directory of hashed assets, relative to the output root (`site/assets` when the site lives under `site/`).                 |
-| `home`           | Directory of the home page in the output; empty by default. The home rule is `/<home>/`, and other pages are `/<page>/*`.         |
-| `scriptSources`  | Extra `script-src` sources by page directory; a key applies to that page and every page below it, and `""` to the home page only. |
-| `connectSources` | Extra `connect-src` sources for every page.                                                                                       |
-| `permissions`    | A `Permissions-Policy` that replaces the default for one page directory (its full output path, such as `site/work`).              |
-| `headTags`       | Tags injected into every page, such as a Web Analytics beacon.                                                                    |
+| Option           | Meaning                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `assetsDir`      | Output directory of hashed assets, relative to the output root (`site/assets` when the site lives under `site/`).         |
+| `home`           | Directory of the home page in the output; empty by default. The home rule is `/<home>/`, and other pages are `/<page>/*`. |
+| `scriptSources`  | Extra `script-src` sources by page; a key applies to that page and every page below it, and `""` to the root page only.   |
+| `connectSources` | Extra `connect-src` sources for every page.                                                                               |
+| `permissions`    | A `Permissions-Policy` that replaces the default for one page (its full output path, such as `site/work`).                |
+| `headTags`       | Tags injected into every page, such as a Web Analytics beacon.                                                            |
 
-Cloudflare applies every rule that matches a path and joins the values of a header that several rules set, so the rule of a page below another page (and of an assets directory below a page) first detaches the headers it would inherit.
+A path that no page has, a `404.html` and a single-page app's deep routes get the rule for every path, which has the sources, the permissions and the hashes of the home page. A page that is a file of its own, such as `about.html` at `/about`, is covered by the rule of its directory, and gets its own rule when `scriptSources` or `permissions` names it (`about`).
 
-Pages get COOP, CORP and `Cross-Origin-Embedder-Policy: credentialless`. Inline `<script>` elements are not hashed by this plugin: put their hash (from `inlineScriptHashes`, below) in `scriptSources`, or move the script to a file. Many inline `<style>` elements on one page can push its CSP line over 2,000 characters; move them to a stylesheet when the build reports it.
+Cloudflare applies every rule that matches a path and joins the values of a header that several rules set, so every rule after the first detaches the headers it would inherit.
+
+Pages get COOP, CORP and `Cross-Origin-Embedder-Policy: credentialless`. Other files, such as an image for link previews, get the same headers without CORP, so other sites can still show them. Many inline `<style>` and `<script>` elements in the pages of one rule can push its CSP line over 2,000 characters; move them to files when the build reports it.
 
 ## Other generators: `headersFileFor`
 

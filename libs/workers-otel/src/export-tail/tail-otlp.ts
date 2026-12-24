@@ -105,7 +105,7 @@ const linkInit = (link: TailStream.SpanLink): MessageInitShape<typeof Span_LinkS
 });
 
 const spanInit =
-  (traceId: string) =>
+  ({ traceId, last }: Invocation) =>
   (draft: Draft): MessageInitShape<typeof SpanSchema> => ({
     traceId: idBytes(traceId),
     spanId: idBytes(draft.spanId),
@@ -113,7 +113,7 @@ const spanInit =
     name: draft.name,
     kind: draft.kind,
     startTimeUnixNano: draft.start,
-    endTimeUnixNano: Option.getOrElse(draft.end, () => draft.start),
+    endTimeUnixNano: Option.getOrElse(draft.end, () => last),
     attributes: pipe(draft.attributes, Array.map(keyValue)),
     links: pipe(draft.links, Array.map(linkInit)),
     status: { code: draft.status },
@@ -135,7 +135,7 @@ const resourceOf = (invocation: Invocation): KeyValueInit[] => [
 ];
 
 export const tracesOf = (invocation: Invocation): ExportTraceServiceRequest => {
-  const spans = pipe(Record.values(invocation.spans), Array.map(spanInit(invocation.traceId)));
+  const spans = pipe(Record.values(invocation.spans), Array.map(spanInit(invocation)));
   return create(ExportTraceServiceRequestSchema, {
     resourceSpans: [
       {

@@ -1,5 +1,7 @@
 export {
+  EXCEPTION_MESSAGE,
   EXCEPTION_REPEATED,
+  EXCEPTION_STACKTRACE,
   exceptionFieldsOf,
   failedValues,
   isRemembered,

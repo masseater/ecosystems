@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import { Array as Arr, Effect, Option, Schema, Stream, pipe } from "effect";
+import { Array as Arr, Effect, Option, Schema, Stream, String as Str, pipe } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
 
 import type { TailSampleLogEntry, WideEvent } from "./decision.ts";
@@ -108,6 +108,14 @@ const utf8Bytes = (text: string): number => encoder.encode(text).byteLength;
 const bytesOf = (value: unknown): number =>
   pipe(encodeJson(value), Option.match({ onNone: () => NONE, onSome: utf8Bytes }));
 
+/** @hime5 workers-otel.test.once.error-limit-bytes */
+const ERROR_LIMIT_BYTES = 1200;
+
+const fittingErrors = (errors: number): number => {
+  const size = bytesOf(entryAt("Error"));
+  return Math.min(errors, Math.floor(ERROR_LIMIT_BYTES / size));
+};
+
 const fittingEntries = (errors: number): number => {
   const free = LIMIT_BYTES - errors * bytesOf(entryAt("Error"));
   const size = bytesOf(entryAt("Info"));
@@ -119,16 +127,16 @@ oracleProperty({
   owns: ["src/tail-sampling/buffer.ts#createTailSampleBuffer"],
   law: {
     statement:
-      "The buffer keeps every error, and as many other entries as fit in the UTF-8 bytes that the errors leave of the limit.",
-    authority: "Cloudflare cuts a log line at 256 KB, and an event may not lose its errors.",
+      "The buffer keeps errors up to a fifth above the limit, and as many other entries as fit in the UTF-8 bytes that the errors leave of the limit.",
+    authority: "Cloudflare cuts a log line at 256 KB, which would lose the end of the event.",
     limits: "Errors recorded before the other entries, one size of entry.",
   },
   histories: { enumerated: [NONE, ALWAYS, ENTRIES] },
-  model: (errors) => ({
-    errors,
-    others: fittingEntries(errors),
-    dropped: ENTRIES - fittingEntries(errors),
-  }),
+  model: (errors) => {
+    const kept = fittingErrors(errors);
+    const others = fittingEntries(kept);
+    return { errors: kept, others, dropped: errors - kept + ENTRIES - others };
+  },
   driver: (errors, observe) => {
     const buffer = createTailSampleBuffer(LIMIT_BYTES);
     const entries = [
@@ -152,4 +160,35 @@ oracleProperty({
   },
   check: (_plan, observations, expected) =>
     differs(CHECKPOINT, "errors first, then what fits", valuesIn(observations), [expected]) ?? pass,
+});
+
+/** @hime5 workers-otel.test.once.long-length */
+const LONG_LENGTH = 3000;
+
+/** @hime5 workers-otel.test.once.short-length */
+const SHORT_LENGTH = 1000;
+
+oracleProperty({
+  id: "workers-otel.tail-sampling.long-error",
+  owns: ["src/tail-sampling/buffer.ts#createTailSampleBuffer"],
+  law: {
+    statement: "An error too long for the buffer is kept with its text cut and is not counted.",
+    authority: "skills/trace-workers-requests/references/wide-events.md",
+    limits: "One error whose message alone is longer than the limit.",
+  },
+  histories: { enumerated: ["Error", "Fatal"] },
+  model: () => ({ lengths: [SHORT_LENGTH], dropped: NONE }),
+  driver: (level, observe) => {
+    const buffer = createTailSampleBuffer(LIMIT_BYTES);
+    buffer.recordLog({ ...entryAt(level), message: Str.repeat("x", LONG_LENGTH) });
+    observe(CHECKPOINT, {
+      lengths: pipe(
+        buffer.logs(),
+        Arr.map(({ message }) => message.length),
+      ),
+      dropped: buffer.droppedLogs(),
+    });
+  },
+  check: (_plan, observations, expected) =>
+    differs(CHECKPOINT, "the error is still there", valuesIn(observations), [expected]) ?? pass,
 });

@@ -41,6 +41,12 @@ const SummaryPoint = Schema.Struct({
 /** @hime5 workers-otel.otlp-metrics.number-points */
 const NumberPoints = Schema.Struct({ dataPoints: Schema.Array(NumberPoint) });
 
+/** @hime5 workers-otel.otlp-metrics.sum-points */
+const SumPoints = Schema.Struct({
+  isMonotonic: Schema.optional(Schema.Boolean),
+  dataPoints: Schema.Array(NumberPoint),
+});
+
 /** @hime5 workers-otel.otlp-metrics.histogram-points */
 const HistogramPoints = Schema.Struct({ dataPoints: Schema.Array(HistogramPoint) });
 
@@ -51,7 +57,7 @@ const SummaryPoints = Schema.Struct({ dataPoints: Schema.Array(SummaryPoint) });
 const Metric = Schema.Struct({
   name: Schema.String,
   unit: Schema.optional(Schema.String),
-  sum: Schema.optional(NumberPoints),
+  sum: Schema.optional(SumPoints),
   gauge: Schema.optional(NumberPoints),
   histogram: Schema.optional(HistogramPoints),
   summary: Schema.optional(SummaryPoints),
@@ -141,23 +147,29 @@ const fieldsOf = <Point>(
 /** @hime5 workers-otel.otlp-metrics.unchanged-value */
 const NOTHING = 0;
 
-const isChange = ({ kind, fields }: Readonly<{ kind: Kind; fields: Fields }>): boolean =>
-  kind === METRIC_TYPE.gauge || (fields["value"] ?? fields["count"]) !== NOTHING;
+const isMonotonicSum = ({ sum }: typeof Metric.Type): boolean =>
+  pipe(
+    Option.fromUndefinedOr(sum),
+    Option.exists(({ isMonotonic }) => isMonotonic === true),
+  );
 
-const pointsOf = ({
-  sum,
-  gauge,
-  histogram,
-  summary,
-}: typeof Metric.Type): ReturnType<typeof fieldsOf> =>
-  Arr.filter(
+const isLevel = (kind: Kind, metric: typeof Metric.Type): boolean =>
+  kind === METRIC_TYPE.gauge || (kind === METRIC_TYPE.sum && !isMonotonicSum(metric));
+
+const isWorthLogging =
+  (metric: typeof Metric.Type) =>
+  ({ kind, fields }: Readonly<{ kind: Kind; fields: Fields }>): boolean =>
+    isLevel(kind, metric) || (fields["value"] ?? fields["count"]) !== NOTHING;
+
+const pointsOf = (metric: typeof Metric.Type): ReturnType<typeof fieldsOf> =>
+  pipe(
     [
-      ...fieldsOf(METRIC_TYPE.sum, sum, numberFields),
-      ...fieldsOf(METRIC_TYPE.gauge, gauge, numberFields),
-      ...fieldsOf(METRIC_TYPE.histogram, histogram, histogramFields),
-      ...fieldsOf(METRIC_TYPE.summary, summary, summaryFields),
+      ...fieldsOf(METRIC_TYPE.sum, metric.sum, numberFields),
+      ...fieldsOf(METRIC_TYPE.gauge, metric.gauge, numberFields),
+      ...fieldsOf(METRIC_TYPE.histogram, metric.histogram, histogramFields),
+      ...fieldsOf(METRIC_TYPE.summary, metric.summary, summaryFields),
     ],
-    isChange,
+    Arr.filter(isWorthLogging(metric)),
   );
 
 const contextsOf = (resourceMetrics: typeof ResourceMetrics.Type): readonly Context[] =>

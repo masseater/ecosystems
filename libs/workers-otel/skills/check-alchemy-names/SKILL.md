@@ -53,6 +53,8 @@ Keep the app name in one module (for example `app-name.ts`) when the website cod
 
 When something breaks the rule, `requireAppPrefix` dies with one error that lists every offender as `<FQN>: <name>` (and `Stack: <name>` for the stack), so the stack program fails and the deploy stops. On success it yields an empty list.
 
+The check knows only its own app: with the app name `field`, a database named `field-notes-db` passes although it reads like one of an app `field-notes`. Do not give an app a name that another app's name starts with, followed by `-`.
+
 ## Common Mistakes
 
 ### HIGH: checking before declaring the resources

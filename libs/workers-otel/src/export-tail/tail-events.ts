@@ -37,10 +37,14 @@ export interface Invocation {
   readonly serviceName: string;
   readonly spans: Readonly<Record<string, Draft>>;
   readonly logs: readonly LogDraft[];
+  readonly last: bigint;
 }
 
 /** @hime5 workers-otel.tail-events.nanos-per-milli */
 const NANOS_PER_MILLI = 1_000_000n;
+
+/** @hime5 workers-otel.tail-events.no-time */
+const NO_TIME = 0n;
 
 /** @hime5 workers-otel.tail-events.severities */
 const SEVERITIES: Readonly<Record<TailStream.Log["level"], SeverityNumber>> = {
@@ -65,7 +69,7 @@ const statusOf = (
   current: Status_StatusCode,
 ): Status_StatusCode =>
   Match.value(outcome).pipe(
-    Match.when("ok", () => current),
+    Match.whenOr("ok", "canceled", "responseStreamDisconnected", "unknown", () => current),
     Match.orElse(() => Status_StatusCode.ERROR),
   );
 
@@ -189,6 +193,7 @@ const onOnset = (invocation: Invocation, tail: TailEvent, onset: TailStream.Onse
     },
   },
   logs: [],
+  last: nanos(tail.timestamp),
 });
 
 const onLog =
@@ -235,9 +240,15 @@ const step = (invocation: Invocation, tail: TailEvent): Invocation => {
 export const invocationOf =
   (serviceName: string) =>
   (events: readonly TailEvent[]): Invocation => {
-    let invocation: Invocation = { traceId: "", serviceName, spans: {}, logs: [] };
+    let invocation: Invocation = {
+      traceId: "",
+      serviceName,
+      spans: {},
+      logs: [],
+      last: NO_TIME,
+    };
     for (const tail of events) {
-      invocation = step(invocation, tail);
+      invocation = { ...step(invocation, tail), last: nanos(tail.timestamp) };
     }
     return invocation;
   };
