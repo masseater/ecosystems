@@ -13,6 +13,15 @@ const optional = Schema.optionalKey;
 /** @hime5 tako.vocabulary.fraction */
 const Fraction = Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }));
 
+/** @hime5 tako.vocabulary.zero */
+const ZERO = 0;
+
+/** @hime5 tako.vocabulary.count-schema */
+const Count = Schema.Finite.check(Schema.isGreaterThanOrEqualTo(ZERO));
+
+/** @hime5 tako.vocabulary.positive-schema */
+const Positive = Schema.Finite.check(Schema.isGreaterThan(ZERO));
+
 /** @hime5 tako.vocabulary.node-fields */
 const nodeFields = {
   kind: KindSchema,
@@ -47,15 +56,18 @@ const AxisSchema = Schema.Struct({ name: Text, low: Text, high: Text });
 /** @hime5 tako.vocabulary.series */
 const SeriesSchema = Schema.Struct({ name: Text, values: Schema.NonEmptyArray(Schema.Finite) });
 
+/** @hime5 tako.vocabulary.shares */
+const SharesSchema = Schema.Struct({ name: Text, values: Schema.NonEmptyArray(Count) });
+
 /** @hime5 tako.vocabulary.shape-picture */
 const ShapeSchema = Schema.Struct({
   kind: KindSchema,
-  width: Schema.Finite,
-  height: Schema.Finite,
+  width: Positive,
+  height: Positive,
 });
 
 /** @hime5 tako.vocabulary.image-picture */
-const ImageSchema = Schema.Struct({ image: Text, width: Schema.Finite });
+const ImageSchema = Schema.Struct({ image: Text, width: Positive });
 
 /** @hime5 tako.vocabulary.flag-schema */
 const flag = optional(Schema.Boolean);
@@ -64,10 +76,13 @@ const flag = optional(Schema.Boolean);
 const label = optional(Text);
 
 /** @hime5 tako.vocabulary.amount-schema */
-const amount = optional(Schema.Finite);
+const amount = optional(Positive);
 
 /** @hime5 tako.vocabulary.whole-schema */
 const whole = optional(Schema.Int);
+
+/** @hime5 tako.vocabulary.group-schema */
+const group = optional(Schema.Int.check(Schema.isGreaterThan(ZERO)));
 
 /** @hime5 tako.vocabulary.any-text-schema */
 const anyText = optional(Schema.String);
@@ -93,7 +108,7 @@ const mapNode = Schema.Struct({ ...nodeFields, id: Text });
 const link = Schema.Struct({ from: Text, to: Text, label, condition: flag });
 
 /** @hime5 tako.vocabulary.row-schema */
-const row = Schema.Struct({ label: Text, value: Schema.Finite });
+const row = Schema.Struct({ label: Text, value: Count });
 
 /** @hime5 tako.vocabulary.point-schema */
 const point = Schema.Struct({ x: Fraction, y: Fraction, label: Text, kind, hero: flag });
@@ -111,7 +126,7 @@ const note = Schema.Struct({
 const picture = Schema.Union([ShapeSchema, ImageSchema]);
 
 /** @hime5 tako.vocabulary.limit-schema */
-const limit = Schema.Struct({ value: Schema.Finite, label: Text });
+const limit = Schema.Struct({ value: Count, label: Text });
 
 /** @hime5 tako.vocabulary.series-schema */
 const series = Schema.NonEmptyArray(SeriesSchema);
@@ -120,7 +135,7 @@ const series = Schema.NonEmptyArray(SeriesSchema);
 const place = Schema.Struct({ name: Text, kind });
 
 /** @hime5 tako.vocabulary.movement-schema */
-const movement = Schema.Struct({ from: Text, to: Text, value: Schema.Finite });
+const movement = Schema.Struct({ from: Text, to: Text, value: Positive });
 
 /** @hime5 tako.vocabulary.parts */
 export const partSchemas = {
@@ -149,7 +164,7 @@ export const partSchemas = {
     icon: label,
     kind,
     per: amount,
-    group: whole,
+    group,
     unit: anyText,
   }),
   quadrant: Schema.TaggedStruct("quadrant", {
@@ -165,7 +180,11 @@ export const partSchemas = {
     max: amount,
   }),
   trend: Schema.TaggedStruct("trend", { labels: someText, series, kind }),
-  stacked: Schema.TaggedStruct("stacked", { labels: someText, series, kind }),
+  stacked: Schema.TaggedStruct("stacked", {
+    labels: someText,
+    series: Schema.NonEmptyArray(SharesSchema),
+    kind,
+  }),
   funnel: Schema.TaggedStruct("funnel", { stages: Schema.NonEmptyArray(row), kind }),
   sankey: Schema.TaggedStruct("sankey", {
     nodes: Schema.NonEmptyArray(place),

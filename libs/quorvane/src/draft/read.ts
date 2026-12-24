@@ -6,6 +6,7 @@ import type {
   Expression,
   ObjectExpression,
   Program,
+  UnaryExpression,
 } from "oxc-parser";
 
 import { TAG_FIELD } from "#/language/index.ts";
@@ -99,9 +100,9 @@ const allowedIn = ({ nodes, roots }: Reader): string => {
     Rec.keys(nodes),
     Arr.filter((name) => !pipe(roots, Arr.contains(name))),
     Arr.map((name) => `${name}(…)`),
-    Arr.join(", "),
   );
-  return `Only strings, numbers, booleans, null, arrays, objects and ${calls} can go here`;
+  const forms = ["strings", "numbers", "booleans", "null", "arrays", "objects", ...calls];
+  return `Only ${pipe(forms, Arr.join(", "))} can go here`;
 };
 
 const given = (value: unknown): Read => ({ ...nothing, value: Option.some(value) });
@@ -358,9 +359,18 @@ const literalOf = (reader: Reader, literal: Expression & { readonly value: unkno
   return deny(reader, literal.start, `this literal is not allowed. ${allowedIn(reader)}`);
 };
 
+const negativeOf = (reader: Reader, negated: UnaryExpression): Read => {
+  const { argument, operator, start } = negated;
+  if (operator === "-" && argument.type === "Literal" && Predicate.isNumber(argument.value)) {
+    return given(-argument.value);
+  }
+  return deny(reader, start, `this form is not allowed here. ${allowedIn(reader)}`);
+};
+
 const valueOf = (spot: Spot, expression: Expression): Read =>
   Match.value(expression).pipe(
     Match.when({ type: "Literal" }, (literal) => literalOf(spot.reader, literal)),
+    Match.when({ type: "UnaryExpression" }, (negated) => negativeOf(spot.reader, negated)),
     Match.when({ type: "TemplateLiteral" }, (template) =>
       pipe(
         Arr.head(template.quasis),

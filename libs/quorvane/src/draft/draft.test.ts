@@ -21,6 +21,26 @@ const list = defineLanguage<typeof List.Type>({
   outputs: {},
 });
 
+/** @hime5 quorvane.draft.test-amounts-node */
+const Amounts = Schema.Struct({ values: Schema.Array(Schema.Finite) });
+
+/** @hime5 quorvane.draft.test-amounts-language */
+const amounts = defineLanguage<typeof Amounts.Type>({
+  name: "amounts",
+  from: "amounts",
+  nodes: { amounts: Amounts },
+  roots: ["amounts"],
+  schema: Amounts,
+  rules: [],
+  outputs: {},
+});
+
+/** @hime5 quorvane.draft.test-negative-amount */
+const NEGATIVE = -1.5;
+
+const amountsOf = (values: string): string =>
+  `import { amounts } from "amounts";\nexport default amounts({ values: ${values} });\n`;
+
 const draftOf = (items: string): string =>
   `import { list, item } from "list";\nexport default list({ items: [\n${items}\n] });\n`;
 
@@ -46,6 +66,14 @@ describe(checkDraft, () => {
       const { value } = yield* checkDraft(list, draftOf("item({ id: `a\\nb` })"), "a.ts");
 
       expect(Option.getOrNull(value)).toStrictEqual({ items: [{ id: "a\nb" }] });
+    }),
+  );
+
+  it.effect("reads a negative number", () =>
+    Effect.gen(function* readsANegativeNumber() {
+      const { value } = yield* checkDraft(amounts, amountsOf("[-1.5]"), "a.ts");
+
+      expect(Option.getOrNull(value)).toStrictEqual({ values: [NEGATIVE] });
     }),
   );
 
@@ -76,6 +104,8 @@ describe("denied forms", () => {
     ["a computed key", draftOf('item({ ["id"]: "a" })')],
     ["a key written twice", draftOf('item({ id: "a", id: "b" })')],
     ["a call that was not imported", draftOf('other({ id: "a" })')],
+    ["a negated string", draftOf('item({ id: -"1" })')],
+    ["a call of an operator", draftOf('item({ id: !"1" })')],
     ["a cast", draftOf('item({ id: "a" as const })')],
     ["a switch-off comment", draftOf('// oxlint-disable\nitem({ id: "a" })')],
     ["a second statement", `${draftOf("")}const a = 1;`],

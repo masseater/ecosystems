@@ -9,7 +9,7 @@ Every part is a function that takes one object, imported from `@r_masseater/tako
 `flow({ nodes, hero? })`
 
 - `nodes`: nodes left to right with an arrow between neighbours. A node may have `note`, a small line under it.
-- `hero`: `{ big, caption, to? }`. A large amount ellipse above the row, with a dashed arrow to node `to` (default: the last node).
+- `hero`: `{ big, caption, to? }`. A large amount ellipse above the row, with a dashed arrow to the node with the index `to`, counted from 0 (default: the last node).
 
 Example: [flow](../assets/flow.txt).
 
@@ -64,9 +64,9 @@ Example: [fork](../assets/fork.txt).
 `sysmap({ nodes, links })`
 
 - `nodes`: nodes with a unique string `id`.
-- `links`: `{ from, to, label?, condition? }`. `label` and `condition` are optional; a `condition` link is dashed in the condition color.
+- `links`: `{ from, to, label?, condition? }`. `label` and `condition` are optional; a `condition` link is dashed in the condition color. A link joins two different nodes.
 
-The links decide the columns: a node sits one column right of the furthest node that links to it, so draw links in the direction the data or the request moves. An arrow that would cross a node between its ends curves around it. Every `from` and `to` must name an `id` in `nodes`, or the check reports it.
+The links decide the columns: a node sits one column right of the furthest node that links to it, so draw links in the direction the data or the request moves. A link that closes a loop with the links before it, such as an answer that goes back, is drawn but does not move the columns, so write it after the links that go forward. An arrow that would cross a node between its ends curves around it. Every `from` and `to` must name an `id` in `nodes`, or the check reports it.
 
 Example: [sysmap](../assets/sysmap.txt).
 
@@ -76,9 +76,9 @@ Example: [sysmap](../assets/sysmap.txt).
 
 `bars({ rows, limit?, unit?, max? })`
 
-- `rows`: `{ label, value }`, drawn top down as horizontal bars in the amount color, each followed by `unit` and the value.
+- `rows`: `{ label, value }` with a `value` of 0 or more, drawn top down as horizontal bars in the amount color, each followed by `unit` and the value.
 - `limit`: `{ value, label }`, a dashed vertical line.
-- `max`: the value at the full `width`; by default the largest value or the limit.
+- `max`: the value at the full `width`; by default the largest value or the limit. No value may be more than `max`.
 
 Examples: [bars](../assets/bars.txt), [threshold](../assets/threshold.txt).
 
@@ -86,7 +86,7 @@ Examples: [bars](../assets/bars.txt), [threshold](../assets/threshold.txt).
 
 `isotype({ rows, icon?, kind?, per?, group?, unit? })`
 
-- `rows`: `{ label, value }`. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value followed by `unit`.
+- `rows`: `{ label, value }` with a `value` of 0 or more. Each row repeats `icon` once per `per` units, rounded, in groups of `group`, and writes the exact value followed by `unit`.
 - `icon`: `"person"` when omitted.
 
 Example: [isotype](../assets/isotype.txt).
@@ -118,7 +118,7 @@ The charts wrap the primaviz Typst package, which Typst downloads on the first r
 `trend({ labels, series, kind? })`
 
 - `labels`: strings along the x axis.
-- `series`: `[{ name, values }]`. One series draws a line with its values written on it; several draw one line each, in the `kind` color and then the system, data and person colors.
+- `series`: `[{ name, values }]`, one value per label. One series draws a line with its values written on it; several draw one line each, in the `kind` color and then the system, data and person colors.
 
 Example: [trend](../assets/trend.txt).
 
@@ -126,7 +126,7 @@ Example: [trend](../assets/trend.txt).
 
 `stacked({ labels, series, kind? })`
 
-- `series`: `{ name, values }`, one value per label, stacked in shades of the `kind` color. The names are written inside the first bar, so put the bar whose parts are largest first.
+- `series`: `{ name, values }`, one value of 0 or more per label, stacked in shades of the `kind` color. The names are written inside the first bar, so put the bar whose parts are largest first.
 
 Example: [stacked](../assets/stacked.txt).
 
@@ -143,6 +143,6 @@ Example: [funnel](../assets/funnel.txt).
 `sankey({ nodes, flows })`
 
 - `nodes`: `{ name, kind? }`.
-- `flows`: `{ from, to, value }`, naming the nodes by `name`.
+- `flows`: `{ from, to, value }`, naming the nodes by `name`, with a `value` over 0. The flows may not lead back to a node they came from: name the node twice, such as `"stock"` and `"stock, returned"`.
 
 Example: [sankey](../assets/sankey.txt).

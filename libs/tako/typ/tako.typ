@@ -43,7 +43,8 @@
 }
 
 #let bars(rows: (), limit: none, unit: "", max: auto, width: 520pt) = context {
-  let scale = if max == auto { calc.max(..rows.map(r => r.value), if limit == none { 0 } else { limit.value }) } else { max }
+  let largest = calc.max(..rows.map(r => r.value), if limit == none { 0 } else { limit.value })
+  let scale = if max != auto { max } else if largest == 0 { 1 } else { largest }
   let labels = rows.map(r => measure(text(size: 17pt, r.label)).width)
   let label-width = calc.max(..labels) + 16pt
   let row-height = 52pt
