@@ -11,14 +11,19 @@ const Item = Schema.Struct({
   detail: Schema.optionalKey(Schema.String),
   place: Schema.optionalKey(Schema.Struct({ left: Schema.Finite })),
 });
+/** @hime5 quorvane.draft.test-rule-node */
+const Rule = Schema.TaggedStruct("rule", {});
 /** @hime5 quorvane.draft.test-list-node */
-const List = Schema.Struct({ items: Schema.Array(Item) });
+const List = Schema.Struct({
+  items: Schema.Array(Item),
+  rules: Rule.pipe(Schema.Array, Schema.optionalKey),
+});
 
 /** @hime5 quorvane.draft.test-list-language */
 const list = defineLanguage<typeof List.Type>({
   name: "list",
   from: "list",
-  nodes: { list: List, item: Item },
+  nodes: { list: List, item: Item, rule: Rule },
   roots: ["list"],
   schema: List,
   rules: [],
@@ -101,12 +106,48 @@ describe("positions", () => {
     }),
   );
 
+  it.effect("reports a key of a call that takes none", () =>
+    Effect.gen(function* reportsAKeyOfACallThatTakesNone() {
+      const messages = yield* messagesOf(
+        'import { list, rule } from "list";\nexport default list({ items: [], rules: [rule({ id: 1 })] });\n',
+      );
+
+      expect(messages).toStrictEqual(["2:49 rules.0.id: no key can go here"]);
+    }),
+  );
+
   it.effect("places a path, or its nearest written parent, for rules over several drafts", () =>
     Effect.gen(function* placesAPath() {
       const { positionOf } = yield* checkDraft(list, draftOf(""), "a.ts");
 
       expect(positionOf(["items"])).toStrictEqual({ line: 2, column: 23 });
       expect(positionOf(["title"])).toStrictEqual({ line: 2, column: 21 });
+    }),
+  );
+});
+
+describe("calls", () => {
+  it.effect.each([
+    ["does not exist", "list", 'itme({ id: "a" })', "there is no call itme. Did you mean 'item'?"],
+    [
+      "does not exist but is imported",
+      "list, itme",
+      'itme({ id: "a" })',
+      "there is no call itme. Did you mean 'item'?",
+    ],
+    [
+      "is like no other",
+      "list",
+      'dish({ id: "a" })',
+      "there is no call dish. Only these can go here: strings, numbers, booleans, null, arrays, objects, item(…), rule(…)",
+    ],
+    ["is not imported", "list", 'item({ id: "a" })', 'add item to the import from "list"'],
+  ])("says what to do about a call that %s", ([, imported, item, message]) =>
+    Effect.gen(function* saysWhatToDoAboutACall() {
+      const source = `import { ${imported ?? ""} } from "list";\nexport default list({ items: [${item ?? ""}] });\n`;
+      const messages = yield* messagesOf(source);
+
+      expect(messages).toStrictEqual([`2:31 ${message ?? ""}`]);
     }),
   );
 });
@@ -118,7 +159,7 @@ describe("denied forms", () => {
     ["a template with a placeholder", draftOf(Arr.join(["item({ id: `$", "{a}` })"], ""))],
     ["a computed key", draftOf('item({ ["id"]: "a" })')],
     ["a key written twice", draftOf('item({ id: "a", id: "b" })')],
-    ["a call that was not imported", draftOf('other({ id: "a" })')],
+    ["a call of a function that is not in the language", draftOf('other({ id: "a" })')],
     ["a cast", draftOf('item({ id: "a" as const })')],
     ["a sign before a string", draftOf('item({ id: -"a" })')],
     ["arithmetic", draftOf('item({ id: "a", place: { left: 1 - 2 } })')],

@@ -126,7 +126,12 @@ const unknownKeyMessage = (path: ValuePath, known: readonly string[]): string =>
     Arr.last(path),
     Option.flatMap((key) => nearest(String(key), known)),
     Option.match({
-      onNone: () => `this key does not exist here. The keys are ${pipe(known, Arr.join(", "))}`,
+      onNone: () =>
+        Arr.match(known, {
+          onEmpty: () => "no key can go here",
+          onNonEmpty: (keys) =>
+            `this key does not exist here. The keys are ${pipe(keys, Arr.join(", "))}`,
+        }),
       onSome: (suggestion) => `this key does not exist here. Did you mean '${suggestion}'?`,
     }),
   );
