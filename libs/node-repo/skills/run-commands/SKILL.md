@@ -63,7 +63,7 @@ import { leaveRunning } from "@r_masseater/node-repo/process";
 export const reindex = leaveRunning(new URL("./index-files.ts", import.meta.url), ["--all"]);
 ```
 
-The script goes on after the caller has ended. What it prints is kept in a log file under `node-repo` in the user's cache directory.
+The script goes on after the caller has ended. What it prints is added to a log file of its own under `node-repo` in the user's cache directory. A log over 1 MiB is moved to `<log>.1` at the next start.
 
 ## Common Mistakes
 

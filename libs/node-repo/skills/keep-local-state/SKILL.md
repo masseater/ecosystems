@@ -37,7 +37,7 @@ export const catalog = localDirectory({
 | Values by key                             | `localStore({ owner, name })`           |
 | Nothing, but only one run may do the work | `once({ owner, name }, work)`           |
 
-Put everything that changes the content into `name`, such as a version. A new name fills a new directory.
+Put everything that changes the content into `name`, such as a version. A new name fills a new directory. Any text is a name, a path or a sentence too: names that a file cannot have, or longer than 180 characters, are shortened to what a file can hold with a mark of the whole name at the end, so two names never share a place.
 
 `{ in: directory, name }` in place of `owner` keeps the state inside a directory you choose, such as `node_modules/.cache` of a project.
 

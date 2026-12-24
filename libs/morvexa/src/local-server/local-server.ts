@@ -1,15 +1,6 @@
 import { localDirectory, once } from "@r_masseater/node-repo/local-state";
 import { leaveRunning } from "@r_masseater/node-repo/process";
-import {
-  Duration,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Predicate,
-  Schedule,
-  String as Str,
-} from "effect";
+import { Duration, Effect, FileSystem, Option, Path, Predicate, Schedule } from "effect";
 import type { Layer } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Rpc, RpcClient, RpcClientError, RpcGroup } from "effect/rpc";
@@ -17,6 +8,8 @@ import type { Rpc, RpcClient, RpcClientError, RpcGroup } from "effect/rpc";
 import { connectOnce } from "#/connect/index.ts";
 import { ENDPOINT_FILE, urlIn } from "#/contract/index.ts";
 import { serveIn, untilIdle, watchedProtocol } from "#/serve-rpcs/index.ts";
+
+import { nameOf } from "./identity.ts";
 
 /** @hime5 morvexa.local-server.retry-interval */
 const RETRY_INTERVAL = Duration.fromInputUnsafe("200 millis");
@@ -36,9 +29,6 @@ const RETRIES = {
   times: TRIES_PER_START,
   until: (answer: Option.Option<unknown>): boolean => Option.isSome(answer),
 };
-
-/** @hime5 morvexa.local-server.name-length */
-const NAME_LENGTH = 200;
 
 type LocalServer<Rpcs extends Rpc.Any> = Readonly<{
   owner: string;
@@ -139,19 +129,19 @@ export const localServer = <Rpcs extends Rpc.Any>({
   main,
   stopAfter,
 }: LocalServer<Rpcs>): Server<Rpcs> => {
-  const place = { owner, name: Str.takeRight(NAME_LENGTH)(main.pathname) };
-  const directory = localDirectory(place).pipe(Effect.orDie);
+  const placed = nameOf(main, rpcs).pipe(Effect.map((name) => ({ owner, name })));
+  const directory = placed.pipe(Effect.flatMap(localDirectory), Effect.orDie);
   const until: Parameters<typeof serveIn>[0]["until"] = (protocol) =>
     watchedProtocol(protocol).pipe(
       Effect.map((watched) => [watched.protocol, untilIdle(stopAfter)(watched)]),
     );
   return {
     serve: (handlers) =>
-      directory.pipe(
-        Effect.flatMap((served) => serveIn({ directory: served, rpcs, handlers, until })),
-        (serving) => once(place, serving),
-        Effect.asVoid,
-      ),
+      Effect.gen(function* serve() {
+        const place = yield* placed;
+        const served = yield* localDirectory(place).pipe(Effect.orDie);
+        yield* once(place, serveIn({ directory: served, rpcs, handlers, until }));
+      }),
     ask: (question, { within, whenStopped = "skip" }) =>
       Effect.gen(function* ask() {
         const kept = yield* directory;

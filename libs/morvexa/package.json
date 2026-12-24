@@ -63,7 +63,7 @@
     "@effect/platform-node-shared": "^4.1.0",
     "@effect/sql-sqlite-node": "^4.1.0",
     "@r_masseater/node-repo": "workspace:*",
-    "effect": "^4.1.0",
+    "effect": "^4.2.0",
     "srvx": ">=1.0.10"
   },
   "peerDependenciesMeta": {

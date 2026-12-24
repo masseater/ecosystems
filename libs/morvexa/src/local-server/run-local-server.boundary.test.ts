@@ -23,7 +23,7 @@ import { vi } from "vite-plus/test";
 
 import { ENDPOINT_FILE, HOST, ServerEndpoint, urlIn } from "#/contract/index.ts";
 
-import { Greetings, greeter } from "./greeter.test.worklet.ts";
+import { Greetings, greeter, greeterPlace } from "./greeter.test.worklet.ts";
 
 /** @hime5 morvexa.test.run-local-server.file-type */
 const FILE_TYPE = 0o1000;
@@ -40,19 +40,11 @@ const STOPPING = "1 second";
 /** @hime5 morvexa.test.run-local-server.any-port */
 const ANY_PORT = 0;
 
-/** @hime5 morvexa.test.run-local-server.name-length */
-const NAME_LENGTH = 200;
-
-/** @hime5 morvexa.test.run-local-server.greeter-place */
-const GREETER_PLACE = {
-  owner: "morvexa-test",
-  name: pipe(
-    new URL("./greeter.test.worklet.ts", import.meta.url).pathname,
-    Str.takeRight(NAME_LENGTH),
-  ),
-};
-
-const stopping = once(GREETER_PLACE, Effect.sleep(STOPPING)).pipe(Effect.forkScoped);
+/** @hime5 morvexa.test.run-local-server.stopping-server */
+const stopping = greeterPlace.pipe(
+  Effect.flatMap((place) => once(place, Effect.sleep(STOPPING))),
+  Effect.forkScoped,
+);
 
 const encodeEndpoint = Schema.encodeEffect(Schema.fromJsonString(ServerEndpoint));
 
@@ -168,7 +160,7 @@ const silentPort: Effect.Effect<number, never, Scope.Scope> = Effect.acquireRele
 const leftAddress = Effect.gen(function* left() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directory = yield* localDirectory(GREETER_PLACE);
+  const directory = yield* greeterPlace.pipe(Effect.flatMap(localDirectory));
   const endpoint = yield* encodeEndpoint({ port: yield* silentPort, token: "left" });
   yield* fs.writeFileString(path.join(directory, ENDPOINT_FILE), endpoint);
 });

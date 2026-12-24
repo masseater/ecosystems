@@ -1,5 +1,5 @@
-import { Effect, FileSystem, Path, Schema, String as Str } from "effect";
-import type { PlatformError } from "effect";
+import { ByteSize, Effect, FileSystem, Path, Schema } from "effect";
+import type { PlatformError, Scope } from "effect";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
@@ -11,13 +11,42 @@ const OWNER = "node-repo";
 /** @hime5 node-repo.process.leave-running.log-extension */
 const LOG_EXTENSION = ".log";
 
-/** @hime5 node-repo.process.leave-running.log-name-length */
-const LOG_NAME_LENGTH = 200;
+/** @hime5 node-repo.process.leave-running.longest-log */
+const LONGEST_LOG = ByteSize.fromInputUnsafe("1 MiB");
+
+/** @hime5 node-repo.process.leave-running.older-log-extension */
+const OLDER_LOG_EXTENSION = ".1";
 
 const logOf = (file: string): Effect.Effect<string, never, Path.Path> =>
-  placeOf({ owner: OWNER, name: `${Str.takeRight(LOG_NAME_LENGTH)(file)}${LOG_EXTENSION}` });
+  placeOf({ owner: OWNER, name: `${file}${LOG_EXTENSION}` });
+
+const isFull = (log: string): Effect.Effect<boolean, never, FileSystem.FileSystem> =>
+  FileSystem.FileSystem.pipe(
+    Effect.flatMap((fs) => fs.stat(log)),
+    Effect.map(({ size }) => ByteSize.isGreaterThan(size, LONGEST_LOG)),
+    Effect.orElseSucceed(() => false),
+  );
 
 const descriptorOf = Schema.decodeUnknownEffect(Schema.Struct({ fd: Schema.Int }));
+
+const openedLog = (
+  log: string,
+): Effect.Effect<
+  number,
+  PlatformError.PlatformError,
+  Path.Path | FileSystem.FileSystem | Scope.Scope
+> =>
+  Effect.gen(function* openLog() {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    yield* fs.makeDirectory(path.dirname(log), { recursive: true });
+    if (yield* isFull(log)) {
+      yield* fs.rename(log, `${log}${OLDER_LOG_EXTENSION}`);
+    }
+    const opened = yield* fs.open(log, { flag: "a" });
+    const { fd } = yield* descriptorOf(opened).pipe(Effect.orDie);
+    return fd;
+  });
 
 /** @stability experimental */
 export const leaveRunning = (
@@ -29,13 +58,10 @@ export const leaveRunning = (
   ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
 > =>
   Effect.gen(function* leave() {
-    const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const file = yield* path.fromFileUrl(entry).pipe(Effect.orDie);
     const log = yield* logOf(file);
-    yield* fs.makeDirectory(path.dirname(log), { recursive: true });
-    const opened = yield* fs.open(log, { flag: "w" });
-    const { fd } = yield* descriptorOf(opened).pipe(Effect.orDie);
+    const fd = yield* openedLog(log);
     const handle = yield* ChildProcess.make(process.execPath, [file, ...args], {
       detached: true,
       extendEnv: true,
