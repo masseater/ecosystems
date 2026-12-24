@@ -11,11 +11,16 @@ import type {
 import { TAG_FIELD } from "#/language/index.ts";
 import type { Language } from "#/language/index.ts";
 
+import { nearest } from "./nearest.ts";
+
 /** @hime5 quorvane.draft.directives */
 const DIRECTIVES = ["oxlint-", "eslint-", "@ts-"] as const;
 
 /** @hime5 quorvane.draft.reserved-names */
 const RESERVED_NAMES: readonly string[] = ["__proto__", TAG_FIELD];
+
+/** @hime5 quorvane.draft.plain-values */
+const PLAIN_VALUES = ["strings", "numbers", "booleans", "null", "arrays", "objects"] as const;
 
 /** @hime5 quorvane.draft.path-separator */
 const PATH_SEPARATOR = "\u0000";
@@ -95,14 +100,18 @@ const deny = (reader: Reader, offset: number, message: string): Read => ({
   findings: [{ offset, code: `${reader.name}/syntax`, message }],
 });
 
-const allowedIn = ({ nodes, roots }: Reader): string => {
-  const calls = pipe(
+const innerCallsOf = ({ nodes, roots }: Reader): readonly string[] =>
+  pipe(
     Rec.keys(nodes),
     Arr.filter((name) => !pipe(roots, Arr.contains(name))),
-    Arr.map((name) => `${name}(…)`),
-    Arr.join(", "),
   );
-  return `Only strings, numbers, booleans, null, arrays, objects and ${calls} can go here`;
+
+const allowedIn = (reader: Reader): string => {
+  const calls = pipe(
+    innerCallsOf(reader),
+    Arr.map((name) => `${name}(…)`),
+  );
+  return `Only these can go here: ${pipe([...PLAIN_VALUES, ...calls], Arr.join(", "))}`;
 };
 
 const given = (value: unknown): Read => ({ ...nothing, value: Option.some(value) });
@@ -295,13 +304,31 @@ const builtOf = (
   return tagged(objectOf(spot, call.argument, recur), call.name, isTagged);
 };
 
+const unusableCall = (reader: Reader, name: string): Option.Option<string> => {
+  if (Rec.has(reader.nodes, name)) {
+    return Option.as(
+      Option.liftPredicate(name, (known) => !pipe(reader.imported, Arr.contains(known))),
+      `add ${name} to the import from "${reader.from}"`,
+    );
+  }
+  return pipe(
+    nearest(name, innerCallsOf(reader)),
+    Option.map((suggestion) => `there is no call ${name}. Did you mean '${suggestion}'?`),
+    Option.orElseSome(() => `there is no call ${name}. ${allowedIn(reader)}`),
+  );
+};
+
 const callOf = (spot: Spot, call: CallExpression, recur: Recur): Read => {
   const { callee, start } = call;
   const { reader } = spot;
-  if (callee.type !== "Identifier" || !pipe(reader.imported, Arr.contains(callee.name))) {
-    return deny(reader, start, `this call was not imported. ${allowedIn(reader)}`);
+  if (callee.type !== "Identifier") {
+    return deny(reader, start, `this form is not allowed here. ${allowedIn(reader)}`);
   }
   const { name } = callee;
+  const unusable = unusableCall(reader, name);
+  if (Option.isSome(unusable)) {
+    return deny(reader, start, unusable.value);
+  }
   return Option.match(argumentOf(call), {
     onNone: () => deny(reader, start, `write ${name}({ ... }) with one object`),
     onSome: (argument) => builtOf(spot, { name, argument }, recur),
