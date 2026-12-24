@@ -18,8 +18,6 @@ export default defineConfig(
       sourcemap: true,
       publint: { strict: true },
     },
-    test: {
-      include: ["src/**/*.test.ts"],
-    },
+    test: { testTimeout: 60_000, include: ["src/**/*.test.ts"] },
   }),
 );

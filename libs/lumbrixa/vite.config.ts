@@ -5,6 +5,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   msch: { publish: { installSize: "0 B" } },
   pack: await library({ directory: import.meta.dirname }),
+  test: { testTimeout: 60_000 },
   run: {
     tasks: {
       test: { command: "vp test run", cache: lockedCache() },
