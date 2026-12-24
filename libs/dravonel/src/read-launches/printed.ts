@@ -66,6 +66,8 @@ const passedOn = (args: readonly string[], stdin: Option.Option<string>): Option
     Option.filter(() => !pipe(args, Arr.some(isPlain))),
   );
 
+const nothing = (): Option.Option<string> => Option.some("");
+
 /** @hime5 dravonel.printed.print */
 type Print = typeof passedOn;
 
@@ -74,15 +76,32 @@ const PRINTERS: ReadonlyMap<string, Print> = new Map<string, Print>([
   ["echo", (args): Option.Option<string> => Option.some(echoed(args))],
   ["printf", formatted],
   ["cat", passedOn],
+  ["tee", (...[, stdin]): Option.Option<string> => stdin],
+  [":", nothing],
+  ["cd", nothing],
+  ["export", nothing],
+  ["set", nothing],
+  ["true", nothing],
 ]);
 
 export const printedBy = ({ words, stdin }: Simple): Option.Option<string> =>
   pipe(
     programOf(words),
-    Option.flatMap(({ name, args }) =>
-      pipe(
-        Option.fromNullishOr(PRINTERS.get(name)),
-        Option.flatMap((print) => print(args, stdin)),
-      ),
-    ),
+    Option.match({
+      onNone: nothing,
+      onSome: ({ name, args }) =>
+        pipe(
+          Option.fromNullishOr(PRINTERS.get(name)),
+          Option.flatMap((print) => print(args, stdin)),
+        ),
+    }),
+  );
+
+export const printedTogether = (
+  first: Option.Option<string>,
+  second: Option.Option<string>,
+): Option.Option<string> =>
+  pipe(
+    Option.all([first, second]),
+    Option.map((texts) => pipe(texts, Arr.filter(Str.isNonEmpty), Arr.join("\n"))),
   );

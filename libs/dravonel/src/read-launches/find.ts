@@ -126,6 +126,7 @@ export const foundCommands = (simple: Simple): readonly Simple[] =>
             redirectTargets: [],
             variables: simple.variables,
             stdin: simple.stdin,
+            repeats: simple.repeats,
           })),
         );
       },

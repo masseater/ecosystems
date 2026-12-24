@@ -1,13 +1,18 @@
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
+import type { Variables } from "./expansion.ts";
+import { outputOfFile } from "./expansion.ts";
 import { launchFrom, programOf } from "./launch.ts";
 import { afterOptions, hasLetter, isOption, valued } from "./options.ts";
-import type { Program, Simple } from "./simple.ts";
+import type { Nested, Program, Simple } from "./simple.ts";
+import { withParameters } from "./variables.ts";
 
 /** @hime5 dravonel.scripts.shells */
-const SHELLS: ReadonlySet<string> = new Set(["sh", "bash", "zsh", "dash", "ksh", "ash"]);
+const SHELLS = ["sh", "bash", "zsh", "dash", "ksh", "ash"];
 /** @hime5 dravonel.scripts.script-takers */
-const SCRIPT_TAKERS: ReadonlySet<string> = new Set(["su", "runuser", "script"]);
+const SCRIPT_TAKERS = ["su", "runuser", "script"];
+/** @hime5 dravonel.scripts.file-takers */
+const FILE_TAKERS = ["source", "."];
 /** @hime5 dravonel.scripts.evaluator */
 const EVALUATOR = "eval";
 /** @hime5 dravonel.scripts.trapper */
@@ -32,26 +37,52 @@ const NO_VALUES = valued();
 const operandsOf = (args: readonly string[]): readonly string[] =>
   Arr.drop(args, afterOptions(args, FIRST, NO_VALUES));
 
-const givenScript = (args: readonly string[]): Option.Option<string> =>
+/** @hime5 dravonel.scripts.script */
+type Script = Readonly<{ text: string; parameters: Option.Option<readonly string[]> }>;
+
+const inPlace = (text: string): Script => ({ text, parameters: Option.none() });
+
+const givenScript = (args: readonly string[]): Option.Option<Script> =>
   pipe(
     Arr.findFirstIndex(args, hasLetter(SCRIPT_LETTER)),
-    Option.flatMap((at) => Arr.get(args, afterOptions(args, at + NEXT, SHELL_OPTIONS))),
+    Option.map((at) => Arr.drop(args, afterOptions(args, at + NEXT, SHELL_OPTIONS))),
+    Option.flatMap(
+      Arr.matchLeft({
+        onEmpty: () => Option.none(),
+        onNonEmpty: (text, parameters) =>
+          Option.some({ text, parameters: Option.some(parameters) }),
+      }),
+    ),
   );
+
+const shellOperands = (args: readonly string[]): readonly string[] =>
+  Arr.drop(args, afterOptions(args, FIRST, SHELL_OPTIONS));
 
 const namesNoFile = (args: readonly string[]): boolean =>
   pipe(
-    args,
-    Arr.drop(afterOptions(args, FIRST, SHELL_OPTIONS)),
+    shellOperands(args),
     Arr.every((arg) => arg === STDIN_OPERAND),
   );
 
-const readScript = (args: readonly string[], stdin: Option.Option<string>): Option.Option<string> =>
-  pipe(
-    stdin,
-    Option.filter(() => pipe(args, Arr.some(hasLetter(STDIN_LETTER))) || namesNoFile(args)),
-  );
+const readScript =
+  (name: string, stdin: Option.Option<string>) =>
+  (args: readonly string[]): Option.Option<Script> =>
+    pipe(
+      stdin,
+      Option.filter(() => pipe(args, Arr.some(hasLetter(STDIN_LETTER))) || namesNoFile(args)),
+      Option.map((text) => ({ text, parameters: Option.some([name, ...shellOperands(args)]) })),
+    );
 
-const trappedScript = (args: readonly string[]): Option.Option<string> =>
+const namedScript =
+  (variables: Variables) =>
+  (operands: readonly string[]): Option.Option<Script> =>
+    pipe(
+      Arr.head(operands),
+      Option.flatMap((file) => outputOfFile(variables, file)),
+      Option.map((text) => ({ text, parameters: Option.some(operands) })),
+    );
+
+const trappedScript = (args: readonly string[]): Option.Option<Script> =>
   pipe(
     Option.some(operandsOf(args)),
     Option.filter((operands) => operands.length >= TRAP_WORDS),
@@ -63,37 +94,72 @@ const trappedScript = (args: readonly string[]): Option.Option<string> =>
         ),
     ),
     Option.flatMap(Arr.head),
+    Option.map(inPlace),
   );
 
-const scriptOf = ({ name, args }: Program, stdin: Option.Option<string>): Option.Option<string> => {
-  if (SHELLS.has(name)) {
-    return pipe(
-      givenScript(args),
-      Option.orElse(() => readScript(args, stdin)),
-    );
-  }
-  if (SCRIPT_TAKERS.has(name)) {
-    return givenScript(args);
-  }
-  if (name === EVALUATOR) {
-    return Option.some(Arr.join(operandsOf(args), " "));
-  }
-  if (name === TRAPPER) {
-    return trappedScript(args);
-  }
-  return Option.none();
+const shellScript = (
+  { name, args }: Program,
+  { stdin, variables }: Pick<Simple, "stdin" | "variables">,
+): Option.Option<Script> => {
+  const operands = shellOperands(args);
+  return pipe(
+    givenScript(args),
+    Option.orElse(() => namedScript(variables)(operands)),
+    Option.orElse(() => readScript(name, stdin)(args)),
+  );
 };
 
-export const nestedScripts = ({ words, stdin }: Simple): readonly string[] =>
+/** @hime5 dravonel.scripts.reader */
+type Reader = (program: Program, simple: Simple) => Option.Option<Script>;
+
+const evaluated: Reader = ({ args }) => pipe(operandsOf(args), Arr.join(" "), inPlace, Option.some);
+
+const sourced: Reader = ({ args }, { variables }) => namedScript(variables)(operandsOf(args));
+
+const taken: Reader = ({ args }) => givenScript(args);
+
+/** @hime5 dravonel.scripts.readers */
+const READERS: ReadonlyMap<string, Reader> = new Map([
+  ...pipe(
+    SHELLS,
+    Arr.map((name) => [name, shellScript] as const),
+  ),
+  ...pipe(
+    SCRIPT_TAKERS,
+    Arr.map((name) => [name, taken] as const),
+  ),
+  ...pipe(
+    FILE_TAKERS,
+    Arr.map((name) => [name, sourced] as const),
+  ),
+  [EVALUATOR, evaluated],
+  [TRAPPER, ({ args }: Program): Option.Option<Script> => trappedScript(args)],
+]);
+
+const scriptOf: Reader = (program, simple) =>
   pipe(
-    programOf(words),
-    Option.flatMap((program) => scriptOf(program, stdin)),
+    Option.fromNullishOr(READERS.get(program.name)),
+    Option.flatMap((read) => read(program, simple)),
+  );
+
+export const nestedScripts = (simple: Simple): readonly Nested[] =>
+  pipe(
+    programOf(simple.words),
+    Option.flatMap((program) => scriptOf(program, simple)),
     Option.orElse(() =>
       pipe(
-        launchFrom(words),
+        launchFrom(simple.words),
         Option.flatMap(({ script }) => script),
+        Option.map(inPlace),
       ),
     ),
-    Option.filter(Str.isNonEmpty),
+    Option.filter(({ text }) => Str.isNonEmpty(text)),
+    Option.map(({ text, parameters }) => ({
+      text,
+      variables: Option.match(parameters, {
+        onNone: () => simple.variables,
+        onSome: (words) => withParameters(simple.variables, words),
+      }),
+    })),
     Option.toArray,
   );

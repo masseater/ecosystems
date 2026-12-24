@@ -6,21 +6,14 @@ import type {
   HereDoc,
   LiteralPart,
   LocaleStringPart,
-  ParameterExpansionPart,
-  SimpleExpansionPart,
   SingleQuotedPart,
   Word,
   WordPart,
 } from "unbash";
 
-/** @hime5 dravonel.words.variables */
-export type Variables = ReadonlyMap<string, string>;
-
-/** @hime5 dravonel.words.sigil */
-const SIGIL = 1;
-
-/** @hime5 dravonel.words.field-break */
-const FIELD_BREAK = "\u0000";
+import { bracedWords } from "./braces.ts";
+import { FIELD_BREAK, joined, valueOf } from "./expansion.ts";
+import type { Expansion, Variables } from "./expansion.ts";
 
 /** @hime5 dravonel.words.blanks */
 const BLANKS = /[ \t\n]+/gu;
@@ -40,27 +33,17 @@ const isDoubleQuoted = (part: Part): part is DoubleQuotedPart | LocaleStringPart
 const isQuoted = (part: Part): boolean =>
   isDoubleQuoted(part) || part.type === "SingleQuoted" || part.type === "AnsiCQuoted";
 
-const keepsValue = ({ operation, prefix, index }: ParameterExpansionPart): boolean =>
-  Predicate.isUndefined(prefix) &&
-  Predicate.isUndefined(index) &&
-  (Predicate.isUndefined(operation) ||
-    (operation.type === "Default" && !Str.endsWith("+")(operation.operator)));
+const isExpansion = (part: Part): part is Expansion =>
+  part.type === "SimpleExpansion" ||
+  part.type === "ParameterExpansion" ||
+  part.type === "CommandExpansion";
 
-const isExpansion = (part: Part): part is SimpleExpansionPart | ParameterExpansionPart =>
-  part.type === "SimpleExpansion" || part.type === "ParameterExpansion";
-
-const valueOf =
-  (variables: Variables) =>
-  (part: SimpleExpansionPart | ParameterExpansionPart): Option.Option<string> => {
-    if (part.type === "SimpleExpansion") {
-      return Option.fromNullishOr(variables.get(Str.slice(SIGIL)(part.text)));
-    }
-    return pipe(
-      Option.fromNullishOr(variables.get(part.parameter)),
-      Option.filter(() => keepsValue(part)),
-      Option.filter((value) => Predicate.isUndefined(part.operation) || Str.isNonEmpty(value)),
-    );
-  };
+const wordValue = ({ parts, value }: Word, read: (part: Part) => string): string => {
+  if (Predicate.isUndefined(parts)) {
+    return value;
+  }
+  return pipe(parts, Arr.map(read), Arr.join(""));
+};
 
 const partText =
   (variables: Variables) =>
@@ -72,42 +55,37 @@ const partText =
       return pipe(part.parts, Arr.map(partText(variables)), Arr.join(""));
     }
     if (isExpansion(part)) {
+      const textOf = (word: Word): string => wordValue(word, partText(variables));
       return pipe(
-        valueOf(variables)(part),
+        valueOf({ variables, textOf })(part),
         Option.getOrElse(() => part.text),
       );
     }
     return part.text;
   };
 
+export const wordText =
+  (variables: Variables) =>
+  (word: Word): string =>
+    joined(wordValue(word, partText(variables)));
+
 const brokenText =
   (variables: Variables) =>
-  (part: Part): string =>
-    pipe(
+  (part: Part): string => {
+    const textOf = wordText(variables);
+    return pipe(
       Option.liftPredicate(part, isExpansion),
-      Option.flatMap(valueOf(variables)),
+      Option.flatMap(valueOf({ variables, textOf })),
       Option.match({
         onNone: () => partText(variables)(part),
         onSome: Str.replaceAll(BLANKS, FIELD_BREAK),
       }),
     );
-
-export const wordText =
-  (variables: Variables) =>
-  (word: Word): string => {
-    if (Predicate.isUndefined(word.parts)) {
-      return word.value;
-    }
-    return pipe(word.parts, Arr.map(partText(variables)), Arr.join(""));
   };
 
-export const wordFields =
+const fieldsOf =
   (variables: Variables) =>
-  (word: Word): readonly string[] => {
-    const { parts } = word;
-    if (Predicate.isUndefined(parts)) {
-      return [word.value];
-    }
+  (parts: readonly WordPart[]): readonly string[] => {
     const keepsEmpty = pipe(parts, Arr.some(isQuoted));
     return pipe(
       parts,
@@ -118,6 +96,15 @@ export const wordFields =
     );
   };
 
+export const wordFields =
+  (variables: Variables) =>
+  (word: Word): readonly string[] => {
+    if (Predicate.isUndefined(word.parts)) {
+      return [word.value];
+    }
+    return pipe(bracedWords(word.parts), Arr.flatMap(fieldsOf(variables)));
+  };
+
 export const documentText =
   (variables: Variables) =>
   ({ body, delimiter }: HereDoc): string => {
@@ -125,5 +112,5 @@ export const documentText =
     if (isQuotedDelimiter || Predicate.isUndefined(body.parts)) {
       return body.text;
     }
-    return pipe(body.parts, Arr.map(partText(variables)), Arr.join(""));
+    return pipe(body.parts, Arr.map(partText(variables)), Arr.join(""), joined);
   };
