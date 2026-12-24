@@ -30,7 +30,7 @@ Then build one list of parsers and one list of readers, and pass the same lists 
 - `{ kind: "whole", start, end }`: asked about as one piece and never split, for a short field such as a cell or a title.
 - `{ kind: "nested", start, end, format }`: handed to the parser named `format`, for an embedded block such as a code fence in `"typescript"` or an HTML fragment in `"html"`.
 
-Text outside every unit is never asked about on its own.
+Text outside every unit is asked about only when the whole text is judged injected, and only the pieces of it that read like a sentence, such as an object key or a class name of several words. Such a piece is removed whole when it is injected, so make a unit of every place where people write text.
 
 ```ts
 // chat-parser.ts

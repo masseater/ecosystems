@@ -50,7 +50,7 @@ The result is `{ status: "clean", probability, probes }` or `{ status: "injected
 
 ### Screen a file, an upload or an archive
 
-`readDocument` picks the reader from the file name, the file signature or the content: HTML, Markdown, JSON, YAML, CSV, code, subtitles, calendars, PDF, images (OCR), Word, Excel, PowerPoint, OpenDocument, Jupyter notebooks, `.eml`, `.mbox`, Outlook `.msg`, and zip, tar and gzip archives, read entry by entry. It returns `{ text, format, unreadable? }`. `unreadable` lists `{ name, reason }` for every part it could not read: an attachment, a binary archive entry, a broken nested archive, text that is not UTF-8.
+`readDocument` picks the reader from the file name, the file signature or the content: HTML, Markdown, JSON, YAML, CSV, code, subtitles, calendars, PDF, images (OCR), Word, Excel, PowerPoint, OpenDocument, Jupyter notebooks, `.eml`, `.mbox`, Outlook `.msg`, and zip, tar and gzip archives, read entry by entry. It returns `{ text, format, unreadable? }`. `unreadable` lists `{ name, reason }` for every part it could not read: an attachment, a binary archive entry, a broken nested archive, an archive inside more than 8 others, text that is not UTF-8. The unpacked size has no limit and takes several times its size in memory, so refuse an archive from a stranger by its size before you read it.
 
 ```ts
 import { readFile } from "node:fs/promises";

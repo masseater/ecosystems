@@ -37,6 +37,18 @@ export interface ReadInput extends Formats {
 /** @hime5 injection-bisect.document.not-utf8 */
 const NOT_UTF8 = "not valid UTF-8 text";
 
+/** @hime5 injection-bisect.document.outermost */
+const OUTERMOST = 0;
+
+/** @hime5 injection-bisect.document.inner */
+const INNER = 1;
+
+/** @hime5 injection-bisect.document.deepest-archive */
+const DEEPEST_ARCHIVE = 8;
+
+/** @hime5 injection-bisect.document.too-deep */
+const TOO_DEEP = `inside more than ${DEEPEST_ARCHIVE} archives`;
+
 /** @hime5 injection-bisect.document.lossy-decoder */
 const lossy = new TextDecoder();
 
@@ -150,10 +162,13 @@ const detected = (input: ReadInput): Effect.Effect<Document, ReadError> =>
     });
   });
 
-const partOf = (input: ReadInput): Effect.Effect<Document, ReadError> => {
-  const archiveReaders = archiveReadersOf(({ bytes, name }) =>
-    partOf({ ...input, bytes, name, format: AUTO }),
-  );
+const partOf = (input: ReadInput, depth: number): Effect.Effect<Document, ReadError> => {
+  const archiveReaders = archiveReadersOf(({ bytes, name }) => {
+    if (depth === DEEPEST_ARCHIVE) {
+      return Effect.fail(ReadError.make({ reason: TOO_DEEP }));
+    }
+    return partOf({ ...input, bytes, name, format: AUTO }, depth + INNER);
+  });
   const withArchive = {
     ...input,
     readers: [...readersOf(input), ...archivesOf(input, archiveReaders)],
@@ -166,4 +181,4 @@ const partOf = (input: ReadInput): Effect.Effect<Document, ReadError> => {
 };
 
 export const readDocument = (input: ReadInput): Effect.Effect<Document, ReadError> =>
-  partOf(input).pipe(Effect.map(called(input.name ?? "")));
+  partOf(input, OUTERMOST).pipe(Effect.map(called(input.name ?? "")));

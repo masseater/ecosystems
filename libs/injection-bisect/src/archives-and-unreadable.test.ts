@@ -447,6 +447,36 @@ test("names an unreadable entry of a nested archive by its path", () =>
     }),
   ));
 
+/** @hime5 injection-bisect.test.unreadable.wrappings */
+const WRAPPINGS = 12;
+
+const wrapped = (inner: Uint8Array, times: number): Effect.Effect<Uint8Array> => {
+  if (times === FIRST) {
+    return Effect.succeed(inner);
+  }
+  return zipOf({ "inner.zip": inner }).pipe(
+    Effect.flatMap((outer) => wrapped(outer, times - NEXT)),
+  );
+};
+
+test("stops at an archive inside too many archives instead of unpacking without end", () =>
+  Effect.runPromise(
+    Effect.gen(function* deep() {
+      const innermost = yield* zipOf({ "notes.txt": README });
+      const { document, outcome } = yield* outcomeIn({
+        bytes: yield* wrapped(innermost, WRAPPINGS),
+      });
+
+      expect(
+        pipe(
+          document.unreadable ?? [],
+          Arr.map(({ reason }) => reason),
+        ),
+      ).toStrictEqual(["inside more than 8 archives"]);
+      expect(outcome).toBe("unreadable");
+    }),
+  ));
+
 test("skips real macOS metadata and reads a file that only borrows its name", () =>
   Effect.runPromise(
     Effect.gen(function* metadata() {
