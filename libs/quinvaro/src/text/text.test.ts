@@ -46,6 +46,11 @@ const body = array(constantFrom(...BODY_CHARS), { maxLength: 12 }).map((chars) =
   Arr.join(chars, ""),
 );
 
+/** @hime5 quinvaro.test.text.wide-body */
+const wideBody = array(constantFrom(...BODY_CHARS, "😀"), { maxLength: 12 }).map((chars) =>
+  Arr.join(chars, ""),
+);
+
 /** @hime5 quinvaro.test.text.two */
 const TWO = 2;
 
@@ -65,8 +70,19 @@ const leadingSpec = (text: string): string => {
   return text;
 };
 
+const cutSpec = (line: string, max: number): string => {
+  let cut = "";
+  for (const char of line) {
+    if (cut.length + char.length > max) {
+      break;
+    }
+    cut += char;
+  }
+  return cut;
+};
+
 const excerptSpec = (text: string, max: number, firstLineOnly: boolean): string => {
-  const lines = Str.split(text, "\n");
+  const lines = Str.split(Str.replaceAll("\r\n", "\n")(text), "\n");
   let line = Arr.join(lines, " ");
   if (firstLineOnly) {
     line = Arr.headNonEmpty(lines);
@@ -74,7 +90,7 @@ const excerptSpec = (text: string, max: number, firstLineOnly: boolean): string 
   if (line.length <= max) {
     return line;
   }
-  return `${Str.slice(ZERO, max)(line)}…`;
+  return `${cutSpec(line, max)}…`;
 };
 
 /** @hime5 quinvaro.test.text.block */
@@ -142,12 +158,16 @@ oracleProperty({
   owns: ["src/text/text.ts#excerpt"],
   law: {
     statement:
-      "excerpt joins lines with spaces, or keeps only the first line when asked, and cuts a line longer than max to max characters followed by an ellipsis.",
+      "excerpt joins lines with spaces, or keeps only the first line when asked, and cuts a line longer than max to the characters that fit into max UTF-16 units, never half of one, followed by an ellipsis.",
     authority: AUTHORITY,
     limits: "Evaluated on short multi-line strings and max from 0 to 8.",
   },
   histories: {
-    arbitrary: record({ text: body, max: integer({ min: 0, max: 8 }), firstLineOnly: boolean() }),
+    arbitrary: record({
+      text: wideBody,
+      max: integer({ min: 0, max: 8 }),
+      firstLineOnly: boolean(),
+    }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
   },

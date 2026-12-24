@@ -6,18 +6,21 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 /** @hime5 lumbrixa.test.import-in-node.fixtures */
 const FIXTURES = new URL("./fixtures/", import.meta.url);
 
+/** @hime5 lumbrixa.test.import-in-node.elsewhere */
+const ELSEWHERE = new URL("./elsewhere.test.worklet.ts", import.meta.url);
+
 /** @hime5 lumbrixa.test.import-in-node.worklet */
 const WORKLET = new URL("./hooks.test.worklet.ts", import.meta.url);
 
-const printed = Effect.fn(function* printed(program: string) {
+const printedWith = Effect.fn(function* printedWith(args: readonly string[]) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const command = ChildProcess.make(
-    process.execPath,
-    ["--import", WORKLET.href, "--input-type=module", "--eval", program],
-    { cwd: FIXTURES.pathname },
+  return yield* spawner.string(
+    ChildProcess.make(process.execPath, args, { cwd: FIXTURES.pathname }),
   );
-  return yield* spawner.string(command);
 });
+
+const printed = (program: string): ReturnType<typeof printedWith> =>
+  printedWith(["--import", WORKLET.href, "--input-type=module", "--eval", program]);
 
 layer(nodeServices)("registerFormat", (it) => {
   it.effect("lets a Node.js script import a format that is read asynchronously", () =>
@@ -37,6 +40,14 @@ layer(nodeServices)("registerFormat", (it) => {
       );
 
       expect(output).toContain("shout.upper:2:1 no shouting\n");
+    }),
+  );
+
+  it.effect("a module that registers nothing in the worker fails the import", () =>
+    Effect.gen(function* elsewhere() {
+      const output = yield* printedWith([ELSEWHERE.pathname]);
+
+      expect(output).toContain("does not register the format upper\n");
     }),
   );
 });

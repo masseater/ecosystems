@@ -1,1 +1,1 @@
-export { UnsupportedSchema } from "./unsupported-schema.ts";
+export { UnsupportedSchema, renamed } from "./unsupported-schema.ts";

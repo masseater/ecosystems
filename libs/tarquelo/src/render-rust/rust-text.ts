@@ -9,6 +9,12 @@ const HEX = 16;
 /** @hime5 tarquelo.rust-text.first-index */
 const FIRST = 0;
 
+/** @hime5 tarquelo.rust-text.line-break */
+const LINE_BREAK = /\r\n|\r|\n/u;
+
+/** @hime5 tarquelo.rust-text.path-separator */
+export const PATH_SEPARATOR = "::";
+
 const { raw } = globalThis.String;
 
 export const when =
@@ -24,12 +30,15 @@ export const docLines =
       Option.map((text) =>
         pipe(
           text,
-          String.split("\n"),
+          String.split(LINE_BREAK),
           Array.map((line) => String.trimEnd(`${indent}/// ${line}`)),
         ),
       ),
       Option.getOrElse((): readonly string[] => []),
     );
+
+export const shortName = (path: string): string =>
+  pipe(path, String.split(PATH_SEPARATOR), Array.lastNonEmpty);
 
 const control = (char: string): Option.Option<number> =>
   pipe(

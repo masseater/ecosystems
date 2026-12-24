@@ -12,7 +12,7 @@ import {
   pipe,
 } from "effect";
 
-import { UnsupportedSchema } from "#/refuse-schema/index.ts";
+import { UnsupportedSchema, renamed } from "#/refuse-schema/index.ts";
 
 /** @hime5 tarquelo.csharp-source.constant */
 type Constant = boolean | number | string;
@@ -47,6 +47,9 @@ const INDENT = "    ";
 /** @hime5 tarquelo.csharp-source.largest-int */
 const LARGEST_INT = 2_147_483_647;
 
+/** @hime5 tarquelo.csharp-source.long-limit */
+const LONG_LIMIT = 9_223_372_036_854_775_808;
+
 /** @hime5 tarquelo.csharp-source.reference */
 const Reference = Schema.Struct({ $ref: Schema.String });
 
@@ -72,43 +75,87 @@ type Named = Readonly<{
   names: Readonly<Record<string, string>>;
 }>;
 
-const namedOf = (types: Definitions["types"]): Effect.Effect<Named, UnsupportedSchema> => {
-  const asts = pipe(
+/** @hime5 tarquelo.csharp-source.documented */
+interface Documented {
+  readonly definitions: Readonly<Record<string, JsonSchema>>;
+  readonly roots: readonly (readonly [string, JsonSchema])[];
+  readonly chosen: ReadonlySet<string>;
+}
+
+const documented = (types: Definitions["types"]): Documented => {
+  const chosen = new Set<string>();
+  const referencePolicy: SchemaRepresentation.ReferencePolicy = ({ identifier }) =>
+    pipe(
+      Option.fromNullishOr(identifier),
+      Option.tap((name) => Option.some(chosen.add(name))),
+      Option.getOrUndefined,
+    );
+  return pipe(
     Rec.values(types),
     Arr.map(({ ast }) => ast),
+    Arr.match({
+      onEmpty: (): Documented => ({ definitions: {}, roots: [], chosen }),
+      onNonEmpty: (asts): Documented => {
+        const { definitions, schemas } = SchemaRepresentation.toJsonSchemaMultiDocument(
+          SchemaRepresentation.toRepresentations(asts, { referencePolicy }),
+        );
+        return { definitions, roots: Arr.zip(Rec.keys(types), schemas), chosen };
+      },
+    }),
   );
-  if (!Arr.isReadonlyArrayNonEmpty(asts)) {
-    return Effect.succeed({ $defs: {}, names: {} });
-  }
-  const { definitions, schemas } = SchemaRepresentation.toJsonSchemaMultiDocument(
-    SchemaRepresentation.toRepresentations(asts),
-  );
-  const roots: readonly (readonly [string, JsonSchema])[] = Arr.zip(Rec.keys(types), schemas);
+};
+
+const refusalIn =
+  ({ definitions, chosen }: Documented, { $defs, names }: Named) =>
+  (own: readonly string[]): Option.Option<UnsupportedSchema> =>
+    pipe(
+      [
+        ...pipe(
+          Rec.keys(definitions),
+          Arr.filter((name) => !chosen.has(name)),
+        ),
+        ...pipe(
+          own,
+          Arr.filter((name) => Rec.has(definitions, name)),
+        ),
+      ],
+      Arr.head,
+      Option.map(renamed),
+      Option.orElse(() =>
+        pipe(
+          Rec.toEntries(names),
+          Arr.findFirst(([, target]) => pipe(Rec.get($defs, target), Option.exists(isUnnamed))),
+          Option.map(([path]) =>
+            UnsupportedSchema.make({
+              path,
+              reason: "only a struct, a union or a set of literals becomes a C# type",
+            }),
+          ),
+        ),
+      ),
+    );
+
+const namedOf = (types: Definitions["types"]): Effect.Effect<Named, UnsupportedSchema> => {
+  const document = documented(types);
   const own = pipe(
-    roots,
+    document.roots,
     Arr.filter(([, schema]) => Option.isNone(targetOf(schema))),
     Rec.fromEntries,
   );
-  const names = Rec.fromIterableWith(roots, ([name, schema]) => [
+  const names = Rec.fromIterableWith(document.roots, ([name, schema]) => [
     name,
     Option.getOrElse(targetOf(schema), () => name),
   ]);
   const $defs = pipe(
-    { ...definitions, ...own },
+    { ...document.definitions, ...own },
     Rec.map((schema, title): JsonSchema => ({ ...schema, title })),
   );
+  const named = { $defs, names };
   return pipe(
-    Rec.toEntries(names),
-    Arr.findFirst(([, target]) => pipe(Rec.get($defs, target), Option.exists(isUnnamed))),
+    refusalIn(document, named)(Rec.keys(own)),
     Option.match({
-      onNone: () => Effect.succeed({ $defs, names }),
-      onSome: ([path]) =>
-        Effect.fail(
-          UnsupportedSchema.make({
-            path,
-            reason: "only a struct, a union or a set of literals becomes a C# type",
-          }),
-        ),
+      onNone: () => Effect.succeed(named),
+      onSome: (refusal) => Effect.fail(refusal),
     }),
   );
 };
@@ -158,11 +205,29 @@ const constantLine = ([name, value]: readonly [string, Constant]): string => {
       (count) => Number.isInteger(count) && Math.abs(count) <= LARGEST_INT,
       () => "int",
     ),
-    Match.when(Number.isInteger, () => "long"),
+    Match.when(
+      (count) => Number.isInteger(count) && Math.abs(count) < LONG_LIMIT,
+      () => "long",
+    ),
     Match.orElse(() => "double"),
   );
   return `${INDENT}public const ${type} ${name} = ${toJson(value)};`;
 };
+
+const unwritable = ({ constants = {} }: Definitions): Option.Option<UnsupportedSchema> =>
+  pipe(
+    Rec.toEntries(constants),
+    Arr.flatMap(([owner, values]) =>
+      pipe(
+        Rec.toEntries(values),
+        Arr.map(([name, value]) => [`${owner}.${name}`, value] as const),
+      ),
+    ),
+    Arr.findFirst(([, value]) => Predicate.isNumber(value) && !Number.isFinite(value)),
+    Option.map(([path]) =>
+      UnsupportedSchema.make({ path, reason: "NaN and the infinities have no literal" }),
+    ),
+  );
 
 const constantLines = ([name, values]: readonly [
   string,
@@ -213,6 +278,10 @@ export const csharpSource = (
 ): Effect.Effect<string, UnsupportedSchema> =>
   Effect.gen(function* written() {
     const named = yield* namedOf(definitions.types);
+    yield* pipe(
+      unwritable(definitions),
+      Option.match({ onNone: () => Effect.void, onSome: (refusal) => Effect.fail(refusal) }),
+    );
     const lines = yield* typeLines(definitions, documentOf(named));
     return pipe([header, ...lines, ...extraLines(definitions, named.names), ""], Arr.join("\n"));
   });

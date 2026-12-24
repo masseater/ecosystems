@@ -26,8 +26,14 @@ const writeIfChanged = Effect.fn(
   Effect.provide([nodeFileSystem]),
 );
 
-const loaded = Effect.fn(function* load(format: Format, path: string, content: string) {
+/** @hime5 lumbrixa.import-in-vite.loading */
+type Loading = Readonly<{ path: string; content: string; watch: (file: string) => void }>;
+
+const loaded = Effect.fn(function* load(format: Format, { path, content, watch }: Loading) {
   const { reading, files } = yield* read(format, { path, content });
+  for (const file of files) {
+    watch(file);
+  }
   if (!("code" in reading)) {
     return yield* reported({ path, content }, reading.issues);
   }
@@ -35,7 +41,7 @@ const loaded = Effect.fn(function* load(format: Format, path: string, content: s
     declarationPathOf(format.extension, path),
     declarationText({ content, declaration: reading.declaration }),
   );
-  return { code: reading.code, files };
+  return { code: reading.code };
 });
 
 /** @internal */
@@ -47,14 +53,13 @@ export const vitePlugin = (format: Format): Plugin => {
       filter: { id: pattern },
       handler(content, id): Promise<{ code: string }> {
         return Effect.runPromise(
-          loaded(format, id, content).pipe(
-            Effect.map(({ code, files }) => {
-              for (const file of files) {
-                this.addWatchFile(file);
-              }
-              return { code };
-            }),
-          ),
+          loaded(format, {
+            path: id,
+            content,
+            watch: (file) => {
+              this.addWatchFile(file);
+            },
+          }),
         );
       },
     },

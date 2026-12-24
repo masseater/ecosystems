@@ -15,6 +15,9 @@ const ELLIPSIS = "…";
 /** @hime5 quinvaro.text.none */
 const NONE = 0;
 
+/** @hime5 quinvaro.text.one */
+const ONE = 1;
+
 /** @hime5 quinvaro.text.japanese-letters */
 const JAPANESE_LETTERS = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gv;
 
@@ -41,15 +44,22 @@ export const withoutLeadingNewline = (text: string): string =>
   );
 
 const flattened = (text: string, firstLineOnly: boolean): string => {
+  const lines = pipe(text, Str.replaceAll(CRLF, LF), Str.split(LF));
   if (firstLineOnly) {
-    return pipe(
-      Str.split(text, LF),
-      Arr.head,
-      Option.getOrElse(() => ""),
-    );
+    return Arr.headNonEmpty(lines);
   }
-  return Str.replaceAll(LF, SPACE)(text);
+  return Arr.join(lines, SPACE);
 };
+
+const cutAt =
+  (max: number) =>
+  (text: string): string => {
+    const cut = Str.slice(NONE, max)(text);
+    if (cut.isWellFormed() || !text.isWellFormed()) {
+      return cut;
+    }
+    return Str.slice(NONE, max - ONE)(text);
+  };
 
 export const excerpt =
   ({ max, firstLineOnly = false }: ExcerptOptions) =>
@@ -59,7 +69,7 @@ export const excerpt =
       Option.liftPredicate(line, (candidate) => candidate.length > max),
       Option.match({
         onNone: () => line,
-        onSome: (long) => `${Str.slice(NONE, max)(long)}${ELLIPSIS}`,
+        onSome: (long) => `${cutAt(max)(long)}${ELLIPSIS}`,
       }),
     );
   };

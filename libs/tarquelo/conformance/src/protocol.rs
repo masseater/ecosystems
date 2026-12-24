@@ -228,6 +228,19 @@ pub struct Point {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type, JsonSchema)]
+pub struct Owned {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner: Option<Box<Owner>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type, JsonSchema)]
+pub struct Owner {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owned: Option<Owned>,
+    pub share: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type, JsonSchema)]
 pub struct Samples {
     pub points: Vec<Point>,
     pub shapes: Vec<Shape>,

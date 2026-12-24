@@ -1,4 +1,3 @@
-import type { Predicate } from "effect";
 import { Array, Match, Option, pipe } from "effect";
 
 import { prim } from "#/rust-item/index.ts";
@@ -70,19 +69,18 @@ export const spectaType =
       }),
     );
 
-export const someTy =
-  (predicate: Predicate.Predicate<Ty>) =>
-  (ty: Ty): boolean =>
-    predicate(ty) ||
-    Match.value(ty).pipe(
-      Match.tagsExhaustive({
-        Prim: () => false,
-        Json: () => false,
-        Named: () => false,
-        Optional: ({ of }) => someTy(predicate)(of),
-        List: ({ of }) => someTy(predicate)(of),
-        Boxed: ({ of }) => someTy(predicate)(of),
-        Dictionary: ({ key, value }) => someTy(predicate)(key) || someTy(predicate)(value),
-        Tuple: ({ items }) => pipe(items, Array.some(someTy(predicate))),
-      }),
-    );
+export const within = (ty: Ty): readonly Ty[] => [
+  ty,
+  ...Match.value(ty).pipe(
+    Match.tagsExhaustive({
+      Prim: () => [],
+      Json: () => [],
+      Named: () => [],
+      Optional: ({ of }) => within(of),
+      List: ({ of }) => within(of),
+      Boxed: ({ of }) => within(of),
+      Dictionary: ({ key, value }) => [...within(key), ...within(value)],
+      Tuple: ({ items }) => pipe(items, Array.flatMap(within)),
+    }),
+  ),
+];

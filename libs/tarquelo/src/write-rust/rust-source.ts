@@ -10,8 +10,9 @@ import {
 } from "effect";
 import type { Schema } from "effect";
 
-import { UnsupportedSchema } from "#/refuse-schema/index.ts";
-import { declaredNames, render } from "#/render-rust/index.ts";
+import { renamed } from "#/refuse-schema/index.ts";
+import type { UnsupportedSchema } from "#/refuse-schema/index.ts";
+import { declaredNames, refusalIn, render } from "#/render-rust/index.ts";
 import type { Rendering } from "#/render-rust/index.ts";
 import { itemOf } from "#/rust-item/index.ts";
 
@@ -87,12 +88,6 @@ const documentOf = (types: Types): Document => {
   return { references, chosen };
 };
 
-const renamed = (name: string): UnsupportedSchema =>
-  UnsupportedSchema.make({
-    path: name,
-    reason: "another schema has the same name, or a recursive schema has no identifier",
-  });
-
 const renderingOf = Effect.fn(function* renderingOf(
   header: string,
   { types, constants = {}, derive = [], external = {} }: Definitions,
@@ -125,6 +120,10 @@ const renderingOf = Effect.fn(function* renderingOf(
       Array.map(([name, value]) => ({ name, value })),
     ),
   };
+  yield* pipe(
+    refusalIn(rendering),
+    Option.match({ onNone: () => Effect.void, onSome: (refusal) => Effect.fail(refusal) }),
+  );
   return rendering;
 });
 

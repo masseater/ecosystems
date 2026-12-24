@@ -30,7 +30,22 @@ const SIGNAL_BYTES = Int32Array.BYTES_PER_ELEMENT;
 const FILE_PROTOCOL = "file:";
 
 /** @hime5 lumbrixa.import-in-node.hooks.worker-source */
-const WORKER_SOURCE = `import("node:worker_threads").then(({ workerData }) => import(workerData.module));`;
+const WORKER_SOURCE = `
+import("node:worker_threads").then(({ workerData: { module, name, port } }) => {
+  const refuseUnlessServed = (failure) => {
+    if (port.listenerCount("message") > 0) return;
+    port.on("message", ({ signal }) => {
+      port.postMessage({ failure });
+      Atomics.store(signal, 0, 1);
+      Atomics.notify(signal, 0);
+    });
+  };
+  return import(module).then(
+    () => refuseUnlessServed(module + " does not register the format " + name),
+    (error) => refuseUnlessServed(module + " cannot be loaded in a worker: " + String(error)),
+  );
+});
+`;
 
 /** @hime5 lumbrixa.import-in-node.hooks.request */
 const RequestSchema = Schema.Struct({

@@ -2,18 +2,22 @@ import { Array, Boolean, Option, String, pipe } from "effect";
 
 /** @hime5 tarquelo.names.keywords */
 const KEYWORDS = new Set([
+  "abstract",
   "as",
   "async",
   "await",
+  "become",
   "box",
   "break",
   "const",
   "continue",
+  "do",
   "dyn",
   "else",
   "enum",
   "extern",
   "false",
+  "final",
   "fn",
   "for",
   "gen",
@@ -22,10 +26,13 @@ const KEYWORDS = new Set([
   "in",
   "let",
   "loop",
+  "macro",
   "match",
   "mod",
   "move",
   "mut",
+  "override",
+  "priv",
   "pub",
   "ref",
   "return",
@@ -35,8 +42,11 @@ const KEYWORDS = new Set([
   "true",
   "try",
   "type",
+  "typeof",
   "unsafe",
+  "unsized",
   "use",
+  "virtual",
   "where",
   "while",
   "yield",
@@ -105,6 +115,36 @@ export const plainIdentifier = (identifier: string): string =>
 
 /** @hime5 tarquelo.names.unrawable */
 const UNRAWABLE = new Set(["self", "super", "crate", "Self"]);
+
+/** @hime5 tarquelo.names.rust-identifier */
+const RUST_IDENTIFIER = /^(?:_[A-Za-z0-9_]|[A-Za-z])[A-Za-z0-9_]*$/u;
+
+/** @hime5 tarquelo.names.generated-code-names */
+const USED_BY_GENERATED_CODE = new Set([
+  "BTreeMap",
+  "Box",
+  "Deserialize",
+  "Option",
+  "Serialize",
+  "String",
+  "Vec",
+  "bool",
+  "f64",
+  "i32",
+  "i64",
+  "serde",
+  "serde_json",
+  "std",
+  "str",
+  "u32",
+  "u64",
+]);
+
+export const isRustIdentifier = (name: string): boolean =>
+  RUST_IDENTIFIER.test(name) && !KEYWORDS.has(name) && !UNRAWABLE.has(name);
+
+export const isTypeName = (name: string): boolean =>
+  isRustIdentifier(name) && !USED_BY_GENERATED_CODE.has(name);
 
 /** @hime5 tarquelo.names.first-suffix */
 const FIRST_SUFFIX = 2;

@@ -18,6 +18,7 @@ describe("snakeCase", () => {
 describe("fieldIdentifier", () => {
   it.each([
     ["type", "r#type"],
+    ["override", "r#override"],
     ["self", "self_"],
     ["super", "super_"],
     ["crate", "crate_"],

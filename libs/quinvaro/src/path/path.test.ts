@@ -349,6 +349,9 @@ oracleProperty({
 
 const extensionSpec = (input: string): readonly string[] => {
   const name = baseNameSpec(input);
+  if (name === "..") {
+    return [];
+  }
   let dot = name.length - ONE;
   while (dot > ZERO && charAt(name, dot) !== ".") {
     dot -= ONE;
@@ -364,7 +367,7 @@ oracleProperty({
   owns: ["src/path/path.ts#extensionOf"],
   law: {
     statement:
-      "extensionOf returns the last dot and what follows it in the base name, and an empty string when the base name has no dot after its first character.",
+      "extensionOf returns the last dot and what follows it in the base name, and an empty string when the base name is .. or has no dot after its first character.",
     authority: AUTHORITY,
     limits: "Evaluated on slash-separated ASCII paths whose segments may contain dots.",
   },

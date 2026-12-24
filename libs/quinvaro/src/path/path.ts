@@ -80,12 +80,28 @@ export const stem = (name: string): string =>
     Option.getOrElse(() => name),
   );
 
+const leadingEnd = (path: string): number => {
+  let index = NONE;
+  while (Str.at(index)(path).pipe(Option.contains(SEPARATOR))) {
+    index += ONE;
+  }
+  return index;
+};
+
+const trailingStart = (path: string, floor: number): number => {
+  let index = path.length;
+  while (index > floor && Str.at(index - ONE)(path).pipe(Option.contains(SEPARATOR))) {
+    index -= ONE;
+  }
+  return index;
+};
+
 export const extensionOf = (path: string): Option.Option<string> => {
   const name = baseName(path);
   return pipe(
     name,
     Str.lastIndexOf(EXTENSION),
-    Option.filter((dot) => dot > NONE),
+    Option.filter((dot) => dot > NONE && !Arr.contains(RELATIVE_NAMES, name)),
     Option.map((dot) => Str.slice(dot)(name)),
   );
 };
@@ -95,7 +111,10 @@ export const withoutExtension = (path: string): string =>
     extensionOf(path),
     Option.match({
       onNone: () => path,
-      onSome: (extension) => Str.slice(NONE, path.length - extension.length)(path),
+      onSome: (extension) => {
+        const end = trailingStart(path, NONE);
+        return `${Str.slice(NONE, end - extension.length)(path)}${Str.slice(end)(path)}`;
+      },
     }),
   );
 
@@ -152,22 +171,6 @@ export const withoutSuffix =
     }
     return text;
   };
-
-const leadingEnd = (path: string): number => {
-  let index = NONE;
-  while (Str.at(index)(path).pipe(Option.contains(SEPARATOR))) {
-    index += ONE;
-  }
-  return index;
-};
-
-const trailingStart = (path: string, floor: number): number => {
-  let index = path.length;
-  while (index > floor && Str.at(index - ONE)(path).pipe(Option.contains(SEPARATOR))) {
-    index -= ONE;
-  }
-  return index;
-};
 
 export const trimSlashes =
   ({ leading = false, trailing = false }: SlashSides) =>

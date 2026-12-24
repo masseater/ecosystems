@@ -15,7 +15,7 @@ vp add -D @vscode/tree-sitter-wasm
 vp add -D quicktype-core
 ```
 
-Rust needs `@vscode/tree-sitter-wasm`, and C# needs `quicktype-core`. The Rust crate needs `serde` with the `derive` feature, and `serde_json` when a schema uses `Schema.Unknown` or another JSON value.
+Rust needs `@vscode/tree-sitter-wasm`, and C# needs `quicktype-core`. The Rust crate needs `serde` with the `derive` feature, and `serde_json` when a schema uses `Schema.Unknown` or another JSON value. Turn on the `float_roundtrip` feature of `serde_json` when a fraction must come back exactly: without it, about one in ten ordinary fractions is read one step off in its last digit.
 
 ```ts
 import { rust, generates } from "@r_masseater/tarquelo";
@@ -74,6 +74,13 @@ A schema in `types` is named after its key when it has no identifier, but a stru
 
 A `description` annotation becomes a doc comment. Rust keywords and awkward keys get valid names with a serde rename.
 
+### Know what Rust reads differently
+
+- `Schema.optionalKey(Schema.NullOr(x))` and an optional `Schema.Unknown` are one `Option`: Rust cannot tell a missing key from `null`, and writes a missing key of the first back as `null`.
+- An `Option` field takes `null` even where the schema only lets the key be missing.
+- A single literal such as `Schema.Literal("v1")` outside a tag is a plain `String`, `i64` or `bool`, so Rust takes every value of it.
+- serde refuses a string that holds half of a surrogate pair, which JavaScript allows.
+
 ### Add derives and share types between crates
 
 - `derive: ["specta::Type"]` adds derives after the default `Debug, Clone, PartialEq, Serialize, Deserialize`, imports their paths and, for specta, types 64-bit integers as numbers.
@@ -127,7 +134,17 @@ Generating Rust fails with `UnsupportedSchema` at `Message.author`: "a struct ne
 
 ### HIGH: A union of anything other than string literals or tagged structs
 
-For Rust, `Schema.Literals([1, 2])`, or a union of structs without a shared literal tag, is refused. Use string literals, or `Schema.TaggedStruct` members.
+For Rust, `Schema.Literals([1, 2])`, or a union of structs without a shared literal tag, is refused. The tag must be a required key. Use string literals, or `Schema.TaggedStruct` members.
+
+### HIGH: Shapes that Rust or serde has no form for
+
+These are refused as well:
+
+- a tuple with an optional element, and a struct that also has a record in it;
+- a type that is only a list or a record of itself, such as an array of itself: put a struct in the circle;
+- a record keyed by fractions, and a record keyed by whole numbers anywhere inside a tagged union, which serde cannot read;
+- an identifier that is no Rust type name, that the generated code uses itself (`Option`, `String`, `Vec`), or that an added derive has;
+- two constants that become one Rust name, and constants that are `NaN` or infinite.
 
 ### MEDIUM: Editing the generated file or copying a type into another file
 

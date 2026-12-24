@@ -39,13 +39,14 @@ const MAX_DEPTH = 4;
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2281 Section 4";
 
 /** @hime5 quinvaro.test.glob.names */
-const NAMES: readonly string[] = ["src", "lib", "gen", "a", "b", ".hidden"];
+const NAMES: readonly string[] = ["src", "lib", "gen", "a", "b", ".hidden", "#c"];
 
 /** @hime5 quinvaro.test.glob.extensions */
 const EXTENSIONS: readonly string[] = ["ts", "md", "json"];
 
 /** @hime5 quinvaro.test.glob.pattern-tokens */
 const PATTERN_TOKENS: readonly string[] = [
+  "#c",
   "src",
   "lib",
   "gen",

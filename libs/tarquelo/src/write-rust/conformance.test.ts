@@ -109,6 +109,19 @@ const Point = Schema.Struct({
   maybeKind: Schema.NullOr(Kind),
 }).annotate({ identifier: "Point" });
 
+interface OwnerType {
+  readonly owned?: Readonly<{ owner?: OwnerType }>;
+  readonly share: number;
+}
+
+/** @hime5 tarquelo.test.rust-conformance.owner */
+const Owner = Schema.Struct({
+  owned: Schema.Struct({
+    owner: Schema.suspend((): Schema.Codec<OwnerType> => Owner).pipe(Schema.optionalKey),
+  }).pipe(Schema.annotate({ identifier: "Owned" }), Schema.optionalKey),
+  share: Schema.Finite,
+}).annotate({ identifier: "Owner" });
+
 /** @hime5 tarquelo.test.rust-conformance.samples-schema */
 const Samples = Schema.Struct({
   points: Schema.Array(Point),
@@ -135,6 +148,7 @@ const conformance = {
   Keys,
   Odd,
   Point,
+  Owner,
   Samples,
 };
 

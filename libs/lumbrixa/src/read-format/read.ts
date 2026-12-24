@@ -1,6 +1,6 @@
 import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
 import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
-import { Effect, FileSystem, MutableHashSet, Path, pipe } from "effect";
+import { Effect, FileSystem, MutableHashSet, Path, Stream, pipe } from "effect";
 
 import type { Format, Reading } from "./format.ts";
 
@@ -14,10 +14,14 @@ const recorded = (
   note: (path: string) => Effect.Effect<void>,
 ): FileSystem.FileSystem => ({
   ...fs,
+  access: (path, options) => note(path).pipe(Effect.andThen(fs.access(path, options))),
   exists: (path) => note(path).pipe(Effect.andThen(fs.exists(path))),
   readFile: (path) => note(path).pipe(Effect.andThen(fs.readFile(path))),
   readFileString: (path, encoding) =>
     note(path).pipe(Effect.andThen(fs.readFileString(path, encoding))),
+  stat: (path) => note(path).pipe(Effect.andThen(fs.stat(path))),
+  stream: (path, options) =>
+    Stream.fromEffectDrain(note(path)).pipe(Stream.concat(fs.stream(path, options))),
 });
 
 /** @internal */

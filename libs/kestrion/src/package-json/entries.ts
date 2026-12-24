@@ -45,6 +45,9 @@ const targetsIn =
     if (Predicate.isString(held)) {
       return [{ condition, file: withoutPrefix(SUBPATH_PREFIX)(held) }];
     }
+    if (Arr.isArray(held)) {
+      return pipe(held, Arr.flatMap(targetsIn(condition)));
+    }
     return pipe(
       Option.liftPredicate(held, Predicate.isObject),
       Option.map(Rec.toEntries),

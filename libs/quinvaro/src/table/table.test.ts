@@ -32,10 +32,17 @@ const observedResult = (observations: readonly Observation[]): unknown => {
 const name = constantFrom("name", "size", "owner", "other");
 
 /** @hime5 quinvaro.test.table.cell */
-const cell = oneof(integer(), constantFrom("a", "b c"));
+const cell = oneof(integer(), constantFrom("a", "b c", "d|e", "f\ng", "h\r\ni"));
 
 /** @hime5 quinvaro.test.table.cells */
 const cells = dictionary(name, cell);
+
+/** @hime5 quinvaro.test.table.escaped-cells */
+const CELLS: ReadonlyMap<string | number, string> = new Map([
+  ["d|e", String.raw`d\|e`],
+  ["f\ng", "f g"],
+  ["h\r\ni", "h i"],
+]);
 
 /** @hime5 quinvaro.test.table.rows */
 type Rows = readonly Readonly<Record<string, string | number>>[];
@@ -51,7 +58,7 @@ const lineSpec = (columns: readonly string[], textOf: (column: string) => string
 const tableSpec = (columns: readonly string[], rows: Rows): string => {
   let text = `${lineSpec(columns, (column) => column)}\n${lineSpec(columns, () => "---")}`;
   for (const row of rows) {
-    text += `\n${lineSpec(columns, (column) => String(row[column] ?? ""))}`;
+    text += `\n${lineSpec(columns, (column) => CELLS.get(row[column] ?? "") ?? String(row[column] ?? ""))}`;
   }
   return text;
 };
@@ -61,7 +68,7 @@ oracleProperty({
   owns: ["src/table/table.ts#markdownTable"],
   law: {
     statement:
-      "markdownTable writes a header, a rule and a line for each row, in the order of the columns, and leaves the cell of a missing value empty.",
+      "markdownTable writes a header, a rule and a line for each row, in the order of the columns, leaves the cell of a missing value empty, and keeps a cell with a bar or a line break in one cell.",
     authority: AUTHORITY,
     limits: "Evaluated on 1 to 4 columns and up to 4 rows of words and numbers.",
   },

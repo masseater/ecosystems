@@ -11,7 +11,7 @@ import { attribute, docLines, escape } from "./rust-text.ts";
 export interface Style {
   readonly derive: (base: readonly string[]) => string;
   readonly specta: (ty: Ty) => Ty;
-  readonly hasFloat: (name: string) => boolean;
+  readonly comparable: (item: Item) => boolean;
 }
 
 /** @hime5 tarquelo.render-items.comparable-derives */
@@ -31,11 +31,11 @@ const VARIANT_FIELD = "        ";
 
 const dataDerive =
   (style: Style) =>
-  (name: string): string =>
+  (item: Item): string =>
     style.derive(
-      Match.value(style.hasFloat(name)).pipe(
-        Match.when(true, () => COMPARABLE),
-        Match.orElse(() => EQ),
+      Match.value(style.comparable(item)).pipe(
+        Match.when(true, () => EQ),
+        Match.orElse(() => COMPARABLE),
       ),
     );
 
@@ -46,7 +46,7 @@ const struct =
     const lines = fieldLines({ specta: style.specta, visibility: "pub ", indent: FIELD, camel });
     return [
       ...docLines("")(item.doc),
-      dataDerive(style)(item.name),
+      dataDerive(style)(item),
       ...attribute({ name: "serde", parts: renameAllCamel(camel), indent: "" }),
       `pub struct ${item.name} {`,
       ...pipe(item.fields, Array.flatMap(lines)),
@@ -167,7 +167,7 @@ const tagged =
     const vertical = pipe(laid, Array.some(isMultiLine)) && !pipe(laid, Array.every(isMultiLine));
     return [
       ...docLines("")(item.doc),
-      dataDerive(style)(item.name),
+      dataDerive(style)(item),
       ...attribute({
         name: "serde",
         parts: [`tag = "${escape(item.tag)}"`, ...naming.renameAll],

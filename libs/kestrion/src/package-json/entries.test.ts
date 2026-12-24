@@ -59,6 +59,23 @@ describe("the targets of publicEntriesOf", () => {
     ]);
   });
 
+  it("reads every file of a list of fallbacks", () => {
+    expect(
+      publicEntriesOf({ name: "pkg", exports: { ".": [{ import: "./a.mjs" }, "./a.cjs"] } }),
+    ).toStrictEqual([
+      {
+        subpath: ".",
+        specifier: "pkg",
+        targets: [
+          { condition: "import", file: "a.mjs" },
+          { condition: "default", file: "a.cjs" },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("the entries that publicEntriesOf leaves out", () => {
   it("leaves out patterns, blocked subpaths and the manifest itself", () => {
     expect(
       publicEntriesOf({
