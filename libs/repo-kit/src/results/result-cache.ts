@@ -6,6 +6,7 @@ import { Array as Arr, Clock, Effect, Option, Schema, pipe } from "effect";
 import { implementationFingerprint } from "#/project/index.ts";
 import { cacheDirectoryOf, RepositoryFiles } from "#/repository-files.ts";
 
+import { changedDirectories, isBefore } from "./changed-directories.ts";
 import { contentIdsOf } from "./content-ids.ts";
 import type { ContentId } from "./content-ids.ts";
 import { answerOf } from "./recorded-files.ts";
@@ -214,17 +215,22 @@ const heldResults = <Result>(
     return new Map(Arr.getSomes(decoded));
   });
 
+/** @hime5 repo-kit.result-cache.disk */
+interface Disk {
+  readonly ids: ReadonlyMap<string, ContentId>;
+  readonly settled: ReadonlySet<string>;
+}
+
 const settledFiles = (
-  state: RunState,
-  ids: ReadonlyMap<string, ContentId>,
+  disk: Disk,
   inputs: UnitInputs,
 ): Option.Option<readonly (readonly [string, string])[]> =>
   Option.all(
     pipe(
       inputs.files,
       Arr.map((path) =>
-        idOf(ids, path).pipe(
-          Option.filter((held) => held.modified < state.started),
+        idOf(disk.ids, path).pipe(
+          Option.filter(() => disk.settled.has(path)),
           Option.map((held) => [path, held.id] as const),
         ),
       ),
@@ -239,7 +245,7 @@ interface SettledUnit<Result> {
 }
 
 const settledUnit =
-  (state: RunState, ids: ReadonlyMap<string, ContentId>) =>
+  (disk: Disk) =>
   <Result>([unit, computed]: readonly [string, Computed<Result>]): Option.Option<
     SettledUnit<Result>
   > =>
@@ -247,7 +253,7 @@ const settledUnit =
       computed.inputs,
       Option.flatMap((inputs) =>
         pipe(
-          settledFiles(state, ids, inputs),
+          settledFiles(disk, inputs),
           Option.map((files) => ({ unit, result: computed.result, inputs, files })),
         ),
       ),
@@ -270,13 +276,13 @@ const entryOf =
     });
 
 const keptEntry =
-  <Result>(store: ResultStore<Result>, state: RunState, ids: ReadonlyMap<string, ContentId>) =>
+  <Result>(store: ResultStore<Result>, state: RunState, disk: Disk) =>
   (computed: readonly [string, Computed<Result>]): Effect.Effect<void, never, RepositoryFiles> =>
     Effect.gen(function* keepEntry() {
       const files = yield* RepositoryFiles;
       const [unit] = computed;
       const file = yield* entryFileOf(store, unit);
-      yield* Option.match(settledUnit(state, ids)(computed), {
+      yield* Option.match(settledUnit(disk)(computed), {
         onNone: () => files.removeFile(file),
         onSome: (settled) =>
           entryOf(
@@ -301,14 +307,37 @@ const inputFilesOf = <Result>(computed: ReadonlyMap<string, Computed<Result>>): 
     ),
   );
 
+const diskAfter = (
+  state: RunState,
+  paths: readonly string[],
+): Effect.Effect<Disk, never, RepositoryFiles> =>
+  Effect.gen(function* disk() {
+    const files = yield* RepositoryFiles;
+    const ids = yield* contentIdsOf(state.root, paths);
+    const directories = pipe(
+      paths,
+      Arr.map((path) => files.dirname(path)),
+    );
+    const changed = yield* changedDirectories(state.started, directories);
+    const wasSettled = isBefore(state.started);
+    const settled = pipe(
+      [...ids],
+      Arr.filter(
+        ([path, { modified }]) => wasSettled(modified) && !changed.has(files.dirname(path)),
+      ),
+      Arr.map(([path]) => path),
+    );
+    return { ids, settled: new Set(settled) };
+  });
+
 const remembered = <Result>(
   store: ResultStore<Result>,
   state: RunState,
   computed: ReadonlyMap<string, Computed<Result>>,
 ): Effect.Effect<void, never, RepositoryFiles> =>
-  contentIdsOf(state.root, inputFilesOf(computed)).pipe(
-    Effect.flatMap((ids) =>
-      Effect.forEach([...computed], keptEntry(store, state, ids), {
+  diskAfter(state, inputFilesOf(computed)).pipe(
+    Effect.flatMap((disk) =>
+      Effect.forEach([...computed], keptEntry(store, state, disk), {
         concurrency: READ_CONCURRENCY,
         discard: true,
       }),
@@ -339,18 +368,18 @@ const resultsOf = <Result>(
 ): readonly Result[] => pipe(units, Arr.flatMap(resultOf(held, computed)));
 
 const computedFor = <Result, Failure, Requirements>(
-  units: readonly string[],
-  held: ReadonlyMap<string, Result>,
+  state: RunState,
+  missing: readonly string[],
   compute: Compute<Result, Failure, Requirements>,
-): Effect.Effect<ReadonlyMap<string, Computed<Result>>, Failure, Requirements> => {
-  const missing = pipe(
-    units,
-    Arr.filter((unit) => !held.has(unit)),
-  );
+): Effect.Effect<
+  ReadonlyMap<string, Computed<Result>>,
+  Failure,
+  Requirements | RepositoryFiles
+> => {
   if (!Arr.isReadonlyArrayNonEmpty(missing)) {
     return Effect.succeed(new Map());
   }
-  return compute(missing);
+  return state.fileSet.pipe(Effect.andThen(compute(missing)));
 };
 
 interface CachedRun<Result, Failure, Requirements> {
@@ -374,7 +403,11 @@ const cachedWith =
         concurrency: READ_CONCURRENCY,
       });
       const held = yield* heldResults(store, state, Arr.getSomes(entries));
-      const computed = yield* computedFor(units, held, compute);
+      const missing = pipe(
+        units,
+        Arr.filter((unit) => !held.has(unit)),
+      );
+      const computed = yield* computedFor(state, missing, compute);
       yield* remembered(store, state, computed);
       return resultsOf(units, held, computed);
     });

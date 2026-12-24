@@ -1,13 +1,15 @@
 import { createRequire } from "node:module";
 
 import { JSON_EXTENSION } from "@r_masseater/glossary";
-import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
 import type { API } from "tsrs/sync";
 
 import { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
+import { changedDirectories } from "./changed-directories.ts";
 import { includeProbes } from "./include-scopes.ts";
+import type { IncludeScope } from "./include-scopes.ts";
 import { answerOf, generatedProbeOf, ownInputs, recordedInputs } from "./recorded-files.ts";
 import type { Recorded } from "./recorded-files.ts";
 import { PROBE_KIND, mergeInputs } from "./unit-inputs.ts";
@@ -187,6 +189,7 @@ const directoryFilesOf =
 
 /** @hime5 repo-kit.project-inputs.program-scope */
 interface ProgramScope {
+  readonly started: number;
   readonly configPath: string;
   readonly chain: readonly string[];
   readonly configs: Option.Option<readonly string[]>;
@@ -201,10 +204,16 @@ const entriesProbe =
     return answerOf(files)(asked).pipe(Effect.map((answer) => ({ ...asked, answer })));
   };
 
+/** @hime5 repo-kit.project-inputs.no-scope */
+const NO_SCOPE: IncludeScope = { probes: [], directories: [] };
+
+/** @hime5 repo-kit.project-inputs.none-changed */
+const NONE_CHANGED = 0;
+
 const programInputsOf = (
   workspace: Workspace,
   scope: ProgramScope,
-): Effect.Effect<UnitInputs, never, RepositoryFiles> =>
+): Effect.Effect<Option.Option<UnitInputs>, never, RepositoryFiles> =>
   Effect.gen(function* programInputs() {
     const files = yield* RepositoryFiles;
     const inputs = [...scope.chain, ...scope.programFiles];
@@ -217,15 +226,17 @@ const programInputsOf = (
       onNone: () => Effect.succeedNone,
       onSome: (configs) => includeProbes(workspace.compiler.api, scope.configPath, configs),
     });
-    return {
-      files: [...inputs, ...pipe(directories, Arr.flatMap(directoryFilesOf(files)))],
-      probes: [
-        generatedProbeOf(workspace.root, workspace.generated),
-        ...entries,
-        ...Option.getOrElse(included, (): readonly Probe[] => []),
-      ],
-      fileSet: Option.isNone(included),
-    };
+    const directoryFiles = pipe(directories, Arr.flatMap(directoryFilesOf(files)));
+    const { probes, directories: walked } = Option.getOrElse(included, () => NO_SCOPE);
+    const changed = yield* changedDirectories(scope.started, [...directories, ...walked]);
+    return Option.liftPredicate(
+      {
+        files: [...inputs, ...directoryFiles],
+        probes: [generatedProbeOf(workspace.root, workspace.generated), ...entries, ...probes],
+        fileSet: Option.isNone(included),
+      },
+      () => changed.size === NONE_CHANGED,
+    );
   });
 
 interface Loaded<Value> {
@@ -234,8 +245,9 @@ interface Loaded<Value> {
 }
 
 const scopeOf =
-  (configPath: string, project: Option.Option<IndexedProject>) =>
+  (started: number, configPath: string, project: Option.Option<IndexedProject>) =>
   (chain: readonly string[], configs: Option.Option<readonly string[]>): ProgramScope => ({
+    started,
     configPath,
     chain,
     configs,
@@ -250,6 +262,7 @@ const loadedWithInputs =
   ): Effect.Effect<Loaded<Value>, Failure, Requirements | RepositoryFiles> =>
     Effect.gen(function* loadWithInputs() {
       const { api } = workspace.compiler;
+      const started = yield* Clock.currentTimeMillis;
       const chain = yield* chainFrom(api, new Set(), false)(configPath);
       const configs = yield* chainFrom(api, new Set(), true)(configPath);
       const loaded = yield* withIndexedProject(workspace)(configPath)((project) =>
@@ -261,7 +274,7 @@ const loadedWithInputs =
       );
       const scope = pipe(
         chain,
-        Option.map((own) => scopeOf(configPath, project)(own, configs)),
+        Option.map((own) => scopeOf(started, configPath, project)(own, configs)),
       );
       const value = pipe(
         loaded,
@@ -282,8 +295,13 @@ export const withRecordedProject =
           onNone: () => Effect.succeed({ value: loaded.value, inputs: Option.none() }),
           onSome: ([own, scope]) =>
             programInputsOf(workspace, scope).pipe(
-              Effect.flatMap((program) => ownInputs(mergeInputs([own, program]))),
-              Effect.map((inputs) => ({ value: loaded.value, inputs: Option.some(inputs) })),
+              Effect.flatMap(
+                Option.match({
+                  onNone: () => Effect.succeedNone,
+                  onSome: (program) => ownInputs(mergeInputs([own, program])).pipe(Effect.asSome),
+                }),
+              ),
+              Effect.map((inputs) => ({ value: loaded.value, inputs })),
             ),
         }),
       ),

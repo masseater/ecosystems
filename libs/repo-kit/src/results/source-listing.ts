@@ -94,7 +94,15 @@ export const entriesAnswer = (directory: string): Effect.Effect<string, never, R
 const isWalked = ({ name, directory }: Entry): boolean =>
   directory && !SKIPPED_DIRECTORIES.has(name) && !Str.startsWith(HIDDEN_PREFIX)(name);
 
-export const sourcesAnswer = (directory: string): Effect.Effect<string, never, RepositoryFiles> => {
+/** @hime5 repo-kit.source-listing.walked-sources */
+export interface WalkedSources {
+  readonly answer: string;
+  readonly directories: readonly string[];
+}
+
+export const walkedSources = (
+  directory: string,
+): Effect.Effect<WalkedSources, never, RepositoryFiles> => {
   const seen = new Set<string>();
   const walked = (
     current: string,
@@ -120,5 +128,10 @@ export const sourcesAnswer = (directory: string): Effect.Effect<string, never, R
       );
       return [...own, ...Arr.flatten(nested)];
     });
-  return walked(directory, "").pipe(Effect.map(answerOf));
+  return walked(directory, "").pipe(
+    Effect.map((names) => ({ answer: answerOf(names), directories: [...seen] })),
+  );
 };
+
+export const sourcesAnswer = (directory: string): Effect.Effect<string, never, RepositoryFiles> =>
+  walkedSources(directory).pipe(Effect.map(({ answer }) => answer));

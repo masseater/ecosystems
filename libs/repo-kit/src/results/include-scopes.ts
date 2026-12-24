@@ -4,6 +4,7 @@ import type { API } from "tsrs/sync";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 import { answerOf } from "./recorded-files.ts";
+import { walkedSources } from "./source-listing.ts";
 import { PROBE_KIND, probeKeyOf } from "./unit-inputs.ts";
 import type { Probe } from "./unit-inputs.ts";
 
@@ -128,16 +129,39 @@ const askedFor = (
   return [...new Map(keyed).values()];
 };
 
+/** @hime5 repo-kit.include-scopes.scoped-probe */
+interface ScopedProbe {
+  readonly probe: Probe;
+  readonly directories: readonly string[];
+}
+
+/** @hime5 repo-kit.include-scopes.include-scope */
+export interface IncludeScope {
+  readonly probes: readonly Probe[];
+  readonly directories: readonly string[];
+}
+
 const answered =
   (files: RepositoryFiles["Service"]) =>
-  (probe: AskedProbe): Effect.Effect<Probe> =>
-    answerOf(files)(probe).pipe(Effect.map((answer) => ({ ...probe, answer })));
+  (asked: AskedProbe): Effect.Effect<ScopedProbe, never, RepositoryFiles> => {
+    if (asked.kind === PROBE_KIND.sources) {
+      return walkedSources(asked.path).pipe(
+        Effect.map(({ answer, directories }) => ({ probe: { ...asked, answer }, directories })),
+      );
+    }
+    return answerOf(files)(asked).pipe(
+      Effect.map((answer) => ({
+        probe: { ...asked, answer },
+        directories: [files.dirname(asked.path)],
+      })),
+    );
+  };
 
 export const includeProbes = (
   api: API,
   leaf: string,
   configs: readonly string[],
-): Effect.Effect<Option.Option<readonly Probe[]>, never, RepositoryFiles> =>
+): Effect.Effect<Option.Option<IncludeScope>, never, RepositoryFiles> =>
   Effect.gen(function* includeScopes() {
     const files = yield* RepositoryFiles;
     const each = pipe(configs, Arr.map(specsOf(api, files, leaf)));
@@ -145,8 +169,17 @@ export const includeProbes = (
     if (Option.isNone(specs)) {
       return Option.none();
     }
-    const probes = yield* Effect.forEach(askedFor(specs.value, files, leaf), answered(files), {
+    const scoped = yield* Effect.forEach(askedFor(specs.value, files, leaf), answered(files), {
       concurrency: ANSWER_CONCURRENCY,
     });
-    return Option.some(probes);
+    return Option.some({
+      probes: pipe(
+        scoped,
+        Arr.map(({ probe }) => probe),
+      ),
+      directories: pipe(
+        scoped,
+        Arr.flatMap(({ directories }) => directories),
+      ),
+    });
   });
