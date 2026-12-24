@@ -7,7 +7,7 @@ A span starts the checked trace when either of these holds:
 - Its verification marker equals `workers-traces.<id>`. The marker is read from the span fields `verifyMarker`, from the attributes `x-trace-verify`, `http.request.header.x-trace-verify`, `verifyMarker` or `workers.verifyMarker`, from a nested `http.request.header` attribute, or from the request headers Cloudflare records for the invocation.
 - Its request URL, read from the attribute `url.full` (flat or nested), `http.url`, or the request URL Cloudflare records, has the same origin, the same path and the same set of query parameter names as the URL that was sent. Parameter values are ignored.
 
-The command then reads every span of the trace IDs found this way, so spans that only carry the trace ID, such as the Worker's own child spans, are included. It also searches the `cloudflare-workers` log dataset for `wide_event` logs that carry the marker and reads their spans.
+The command then reads every span of the trace IDs found this way, so spans that only carry the trace ID, such as the Worker's own child spans, are included. To find them it searches the `otel` dataset once without a condition and once for the marker. It also searches the `cloudflare-workers` log dataset for `wide_event` logs that carry the marker and reads their spans.
 
 ## When the trace is not found
 

@@ -64,7 +64,7 @@ const taggedError = Schema.TaggedError;
 
 class MissingSpans extends taggedError<MissingSpans, { readonly brand: unique symbol }>()(
   "MissingSpans",
-  { missing: Schema.Array(Schema.String), message: Schema.String },
+  { missing: Schema.Array(Schema.String), isCut: Schema.Boolean, message: Schema.String },
 ) {}
 
 /** @hime5 workers-tracing.workers-traces-command.query */
@@ -151,6 +151,7 @@ export const buildVerificationRequest = (url: string, sentAt: number): Verificat
 /** @hime5 workers-tracing.workers-traces-command.query-target */
 type QueryTarget =
   | Readonly<{ kind: "otel"; narrowed: readonly Filter[] }>
+  | Readonly<{ kind: "marked"; marker: string }>
   | Readonly<{ kind: "wide"; marker: string }>;
 
 const parametersFor = (
@@ -159,6 +160,9 @@ const parametersFor = (
 ): OtelQueryParameters => {
   if (target.kind === "wide") {
     return buildWideEventQueryParameters(service, target.marker);
+  }
+  if (target.kind === "marked") {
+    return { ...buildOtelQueryParameters(service, []), needle: { value: target.marker } };
   }
   return buildOtelQueryParameters(service, target.narrowed);
 };
@@ -253,6 +257,20 @@ const queryTelemetry = Effect.fn(function* queryTelemetry({
   return yield* eventsIn(response);
 });
 
+/** @hime5 workers-tracing.workers-traces-command.answer */
+type Answer = Readonly<{ spans: readonly ReceivedSpan[]; isCut: boolean }>;
+
+const joined = (answers: readonly Answer[]): Answer => ({
+  spans: pipe(
+    answers,
+    Arr.flatMap(({ spans }) => spans),
+  ),
+  isCut: pipe(
+    answers,
+    Arr.some(({ isCut }) => isCut),
+  ),
+});
+
 const queryEventsWith = Effect.fn(function* queryEventsWith(
   { account, service, minutes, limit, since }: Query,
   target: QueryTarget,
@@ -269,7 +287,7 @@ const queryEventsWith = Effect.fn(function* queryEventsWith(
     limit,
     parameters: parametersFor(service, target),
   });
-  return pipe(events, Arr.flatMap(spansOf));
+  return { spans: pipe(events, Arr.flatMap(spansOf)), isCut: events.length >= limit };
 });
 
 const spansWhere = Effect.fn(function* spansWhere(options: Query, narrowed: readonly Filter[]) {
@@ -302,15 +320,13 @@ const fetchTraces = Effect.fn(function* fetchTraces(
   matched: readonly ReceivedSpan[],
 ) {
   const traceIds = traceIdsOf(matched);
-  if (!Arr.isReadonlyArrayNonEmpty(traceIds)) {
-    return [];
-  }
   const traces = yield* Effect.forEach(
     traceIds,
     (traceId) => spansWhere(options, [equals("$metadata.traceId", traceId)]),
     { concurrency: "unbounded" },
   );
-  return dedupeSpans([...Arr.flatten(traces), ...matched]);
+  const { spans, isCut } = joined(traces);
+  return { spans: dedupeSpans([...spans, ...matched]), isCut };
 });
 
 const query = Effect.fn(function* query(options: Query, marked: Option.Option<MarkedTarget>) {
@@ -318,11 +334,16 @@ const query = Effect.fn(function* query(options: Query, marked: Option.Option<Ma
   if (Option.isNone(marked)) {
     return initial;
   }
-  const wideSpans = yield* queryEventsWith(options, {
-    kind: "wide",
-    marker: marked.value.marker,
-  });
-  const matched = traceOf(marked.value.url, marked.value.marker)([...initial, ...wideSpans]);
+  const { url, marker } = marked.value;
+  const found = joined([
+    initial,
+    yield* queryEventsWith(options, { kind: "marked", marker }),
+    yield* queryEventsWith(options, { kind: "wide", marker }),
+  ]);
+  const matched = traceOf(url, marker)(found.spans);
+  if (!Arr.isReadonlyArrayNonEmpty(matched)) {
+    return { spans: matched, isCut: found.isCut };
+  }
   return yield* fetchTraces(options, matched);
 });
 
@@ -352,16 +373,17 @@ const check = Effect.fn(function* check(
   { select, since, marked }: Sent,
   expected: readonly string[],
 ) {
-  const traces = yield* query({ ...options, since }, marked);
-  const spans = select(traces);
+  const answer = yield* query({ ...options, since }, marked);
+  const spans = select(answer.spans);
   const missing = missingOf(expected)(spans);
   if (Arr.isReadonlyArrayNonEmpty(missing)) {
     return yield* MissingSpans.make({
       missing,
+      isCut: answer.isCut,
       message: `Missing spans: ${Arr.join(missing, ", ")}`,
     });
   }
-  return spans;
+  return { spans, isCut: answer.isCut };
 });
 
 /** @hime5 workers-tracing.workers-traces-command.retry-interval */
@@ -370,15 +392,35 @@ const retryInterval = Schedule.spaced(Duration.seconds(RETRY_SECONDS));
 const retryFor = (seconds: number): Schedule.Schedule<number> =>
   retryInterval.pipe(Schedule.upTo({ duration: Duration.seconds(seconds) }));
 
-const findingsOf = (target: string, missing: readonly string[]): Findings =>
+const cutNote = (limit: number): string =>
+  `the API returned ${String(limit)} events, the most that --limit asks for, so others were left out; add --service or raise --limit`;
+
+const messageOf = (name: string, limit: number, isCut: boolean): string => {
+  if (isCut) {
+    return `Missing span: ${name} (${cutNote(limit)})`;
+  }
+  return `Missing span: ${name}`;
+};
+
+const findingsOf = (
+  { file, limit }: Readonly<{ file: string; limit: number }>,
+  { missing, isCut }: MissingSpans,
+): Findings =>
   pipe(
     missing,
     Arr.map((name) => ({
       rule: "workers-traces/missing-span",
-      file: target,
-      message: `Missing span: ${name}`,
+      file,
+      message: messageOf(name, limit, isCut),
     })),
   );
+
+const printed = Effect.fn(function* printed({ spans, isCut }: Answer, limit: number) {
+  yield* Console.log(render(spans));
+  if (isCut) {
+    yield* Console.error(`Not every span is shown: ${cutNote(limit)}`);
+  }
+});
 
 /** @hime5 workers-tracing.workers-traces-command.account-config */
 const accountConfig = Config.String("CLOUDFLARE_ACCOUNT_ID");
@@ -430,15 +472,15 @@ export const command = Command.make(
           }),
         onSome: send,
       });
-      const target = Option.getOrElse(request, () =>
+      const file = Option.getOrElse(request, () =>
         Option.getOrElse(options.service, () => options.account),
       );
       const findings = yield* check(options, sent, expect).pipe(
         Effect.retry({ schedule: retryFor(wait), while: Predicate.isTagged("MissingSpans") }),
-        Effect.flatMap((spans) => Console.log(render(spans))),
+        Effect.flatMap((answer) => printed(answer, options.limit)),
         Effect.as<Findings>([]),
-        Effect.catchTag("MissingSpans", ({ missing }) =>
-          Effect.succeed(findingsOf(target, missing)),
+        Effect.catchTag("MissingSpans", (failure) =>
+          Effect.succeed(findingsOf({ file, limit: options.limit }, failure)),
         ),
       );
       yield* reportFindings({ findings });

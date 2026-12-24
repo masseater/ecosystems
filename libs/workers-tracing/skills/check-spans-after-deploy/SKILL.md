@@ -82,7 +82,7 @@ The file of a finding is the `--request` URL, or `--service`, or the account ID 
 
 ### Narrow the query on a busy account
 
-The command reads at most `--limit` events per query, 500 by default. Add `--service <worker name>` so the queries only read that Worker's spans, and raise `--limit` when the Worker serves many requests during the check.
+The command reads at most `--limit` events per query, 500 by default (the API allows up to 2,000). With `--request` it also searches for the marker of its request, so other requests do not push that trace out. When a query returns `--limit` events, a listing run says on stderr that not every span is shown, and a missing-span finding says that events were left out. Then add `--service <worker name>` so the queries only read that Worker's spans, or raise `--limit`.
 
 ## Common Mistakes
 

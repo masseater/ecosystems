@@ -11,7 +11,7 @@ export const CHILD_SPAN = "home.load";
 export const QUERY_PATH = "/client/v4/accounts/account/workers/observability/telemetry/query";
 
 /** @hime5 workers-tracing.test.skill-tasks.queries-before-arrival */
-export const QUERIES_BEFORE_ARRIVAL = 4;
+export const QUERIES_BEFORE_ARRIVAL = 6;
 
 /** @hime5 workers-tracing.test.skill-tasks.previous-deploy */
 export const PREVIOUS_DEPLOY_EVENTS = [
