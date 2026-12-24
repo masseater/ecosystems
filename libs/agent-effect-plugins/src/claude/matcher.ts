@@ -10,6 +10,7 @@ const NAME_LIST = /^[\w ,|-]+$/u;
 /** @hime5 agent-effect-plugins.matcher.name-separator */
 const NAME_SEPARATOR = /[,|]/u;
 
+/** @hime5 agent-effect-plugins.claude-matcher.matches */
 type Matches = Predicate.Predicate<string>;
 
 const everything: Matches = () => true;

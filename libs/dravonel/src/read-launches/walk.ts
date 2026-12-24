@@ -216,7 +216,6 @@ const passedOn = (simple: PipedSimple): readonly string[] => [
   ...simple.redirectTargets,
 ];
 
-/** @hime5 dravonel.walk.arriving */
 type Arriving = Pick<Context, "input" | "stdin">;
 
 const passedBy = (stage: SyntaxNode, simples: readonly PipedSimple[]): readonly string[] => {

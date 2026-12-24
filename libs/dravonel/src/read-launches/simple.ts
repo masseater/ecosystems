@@ -22,7 +22,6 @@ export interface PipedSimple extends Simple {
   readonly input: readonly string[];
 }
 
-/** @hime5 dravonel.context */
 export type Context = Pick<PipedSimple, "variables" | "stdin" | "input" | "repeats">;
 
 /** @hime5 dravonel.start */

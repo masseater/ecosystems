@@ -8,6 +8,7 @@ type Definitions = Parameters<typeof rustSource>[1];
 /** @hime5 tarquelo.test.rust-uncompilable.refusal */
 type Refusal = Readonly<{ definitions: Definitions; path: string; reason: string }>;
 
+/** @hime5 tarquelo.test.uncompilable.nested-type */
 type NestedType = readonly NestedType[];
 
 /** @hime5 tarquelo.test.rust-uncompilable.nested */

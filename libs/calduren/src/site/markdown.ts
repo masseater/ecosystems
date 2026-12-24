@@ -22,6 +22,7 @@ const ALERT_KINDS: ReadonlyMap<string, CalloutKind> = new Map([
   ["[!CAUTION]", "caution"],
 ]);
 
+/** @hime5 calduren.site-markdown.convert */
 type Convert = (children: readonly RootContent[]) => readonly Block[];
 
 const alignOf = (value: "left" | "right" | "center" | null | undefined): Align => value ?? "none";

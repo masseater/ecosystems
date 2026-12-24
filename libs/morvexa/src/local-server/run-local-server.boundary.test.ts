@@ -157,6 +157,7 @@ const silentPort: Effect.Effect<number, never, Scope.Scope> = Effect.acquireRele
   Effect.orDie,
 );
 
+/** @hime5 morvexa.test.run-local-server.left-address */
 const leftAddress = Effect.gen(function* left() {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

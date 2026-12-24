@@ -20,6 +20,7 @@ const ALL = "@";
 /** @hime5 dravonel.variables.all-joined */
 const ALL_JOINED = "*";
 
+/** @hime5 dravonel.variables.entries */
 type Entries = readonly (readonly [string, string])[];
 
 const changed = (

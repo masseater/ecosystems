@@ -16,6 +16,8 @@ import {
   pipe,
 } from "effect";
 
+import { environmentOf } from "./manifest.ts";
+
 /** @hime5 desktop-shell.test.release-commands.cli */
 const CLI = fileURLToPath(import.meta.resolve("@r_masseater/desktop-shell/release-cli"));
 
@@ -189,7 +191,7 @@ describe("updater commands", () => {
 
     withFiles.effect("leave an existing environment and its key alone", () =>
       Effect.gen(function* keying() {
-        const environment = "api repos/octo/sketchbook/environments/sketchbook-release";
+        const environment = `api repos/octo/sketchbook/environments/${environmentOf("sketchbook")}`;
         const asked = yield* withGh("updater-key", {
           [environment]: "{}",
           "api --paginate": "OTHER\nTAURI_SIGNING_PRIVATE_KEY",
@@ -197,7 +199,7 @@ describe("updater commands", () => {
 
         expect(asked).toStrictEqual([
           environment,
-          "api --paginate repos/octo/sketchbook/environments/sketchbook-release/secrets --jq .secrets[].name",
+          `api --paginate repos/octo/sketchbook/environments/${environmentOf("sketchbook")}/secrets --jq .secrets[].name`,
         ]);
       }),
     );

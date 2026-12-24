@@ -25,7 +25,6 @@ const TYPES = "types";
 /** @hime5 kestrion.entries.entry-target */
 type EntryTarget = Readonly<{ condition: string; conditions: readonly string[]; file: string }>;
 
-/** @hime5 kestrion.entries.manifest-fields */
 type ManifestFields = Pick<PackageJson, "name" | "exports" | "main" | "types" | "typings">;
 
 /** @hime5 kestrion.entries.public-entry */

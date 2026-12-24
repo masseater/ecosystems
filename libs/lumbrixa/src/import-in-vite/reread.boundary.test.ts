@@ -9,6 +9,7 @@ import { vitePlugin } from "./plugin.ts";
 /** @hime5 lumbrixa.test.reread.part-extension */
 const PART = ".part";
 
+/** @hime5 lumbrixa.test.reread.names-format */
 const namesFormat = vitePlugin({
   name: "names",
   extension: ".names",

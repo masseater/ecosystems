@@ -2,7 +2,7 @@ import { Array as Arr, Effect, Stream, String as Str, pipe } from "effect";
 import { Zip } from "effect/encoding";
 import { expect, test } from "vite-plus/test";
 
-import { readDocument } from "#/read-document/index.ts";
+import { readDocument } from "./index.ts";
 
 /** @hime5 injection-bisect.test.zip.listing */
 const LISTING = { signature: 33_639_248, size: 24 } as const;

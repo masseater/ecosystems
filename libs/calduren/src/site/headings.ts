@@ -70,14 +70,14 @@ const slugged = (seen: Seen, heading: Heading): readonly [Seen, string] => {
   });
 };
 
-/** @hime5 calduren.site.headings.outline */
-export interface Outline {
+/** @hime5 calduren.site.headings.page-headings */
+export interface PageHeadings {
   readonly idOf: (heading: Block) => Option.Option<string>;
   readonly ids: readonly string[];
   readonly toc: readonly TocEntry[];
 }
 
-export const outlineOf = (blocks: readonly Block[]): Outline => {
+export const outlineOf = (blocks: readonly Block[]): PageHeadings => {
   const headings = headingsIn(blocks);
   const [, ids] = Arr.mapAccum(headings, {}, slugged);
   const byHeading = new Map<Block, string>(Arr.zip(headings, ids));

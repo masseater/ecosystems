@@ -36,10 +36,13 @@ const FIXTURE: Readonly<Record<string, string>> = {
   "src/other.ts": "export const other = 1;\n",
 };
 
+/** @hime5 repo-kit.test.changed-while-computing.fixtures */
 type Fixtures = FixtureFiles | RepositoryFiles;
 
+/** @hime5 repo-kit.test.changed-while-computing.change */
 type Change = (root: string) => Effect.Effect<void, never, Fixtures>;
 
+/** @hime5 repo-kit.test.changed-while-computing.reading */
 type Reading = (
   root: string,
   change: Effect.Effect<void, never, Fixtures>,

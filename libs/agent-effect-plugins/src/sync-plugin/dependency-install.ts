@@ -36,7 +36,7 @@ type ManifestError = Effect.Error<ReturnType<typeof readWorkspaceManifest>>;
 type WorkspaceManifest = Option.Option.Value<
   Effect.Success<ReturnType<typeof readWorkspaceManifest>>
 >;
-type WorkspaceFields = Parameters<typeof updateWorkspaceManifest>[1];
+type WorkspaceFields = Partial<WorkspaceManifest>;
 
 const unreadable =
   (directory: string) =>

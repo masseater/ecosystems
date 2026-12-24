@@ -68,7 +68,6 @@ const passedOn = (args: readonly string[], stdin: Option.Option<string>): Option
 
 const nothing = (): Option.Option<string> => Option.some("");
 
-/** @hime5 dravonel.printed.print */
 type Print = typeof passedOn;
 
 /** @hime5 dravonel.printed.printers */

@@ -121,6 +121,7 @@ const Point = Schema.Struct({
   nickname: Schema.optionalKey(Nickname),
 }).annotate({ identifier: "Point" });
 
+/** @hime5 tarquelo.test.conformance.owner-type */
 interface OwnerType {
   readonly owned?: Readonly<{ owner?: OwnerType }>;
   readonly share: number;

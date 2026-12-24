@@ -12,6 +12,7 @@ export type WorkspaceManifest = PnpmWorkspaceManifest & { readonly registry?: st
 
 export type WorkspaceFields = Partial<WorkspaceManifest>;
 
+/** @hime5 kestrion.workspace-manifest.change */
 type WorkspaceChange = WorkspaceFields | ((current: WorkspaceFields) => WorkspaceFields);
 
 const unreadable =

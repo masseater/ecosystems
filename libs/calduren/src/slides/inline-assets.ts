@@ -38,7 +38,10 @@ export interface Asset {
   readonly source: string;
 }
 
+/** @hime5 calduren.inline-assets.child-node */
 type ChildNode = DefaultTreeAdapterTypes.ChildNode;
+
+/** @hime5 calduren.inline-assets.element */
 type Element = DefaultTreeAdapterTypes.Element;
 type Attribute = Element["attrs"][number];
 type Inlined<Value> = Effect.Effect<

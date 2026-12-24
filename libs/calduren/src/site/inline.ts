@@ -15,6 +15,7 @@ export type Inline =
   | { readonly type: "footnote"; readonly number: number; readonly first: boolean }
   | { readonly type: "break" };
 
+/** @hime5 calduren.site-inline.convert */
 type Convert = (nodes: readonly PhrasingContent[]) => readonly Inline[];
 
 /** @hime5 calduren.site.inline.first */

@@ -6,7 +6,7 @@ import type { Page as Listed } from "#/vocabulary/index.ts";
 
 import { requireLanguages } from "./code-languages.ts";
 import { outlineOf } from "./headings.ts";
-import type { Outline } from "./headings.ts";
+import type { PageHeadings } from "./headings.ts";
 import { plainText } from "./inline.ts";
 import type { Block } from "./lines.ts";
 import { parseMarkdown, splitTitle } from "./markdown.ts";
@@ -28,7 +28,7 @@ interface Read extends Flat {
   readonly title: string;
   readonly titleId: Option.Option<string>;
   readonly body: readonly Block[];
-  readonly headings: Outline;
+  readonly headings: PageHeadings;
 }
 
 /** @hime5 calduren.site.read-pages.linked */

@@ -25,6 +25,7 @@ const RawPackageJson = Schema.Record(Schema.String, Schema.Json);
 
 export type PackageJsonFields = typeof RawPackageJson.Type;
 
+/** @hime5 kestrion.read-npm.package-json-change */
 type PackageJsonChange = PackageJsonFields | ((current: PackageJson) => PackageJsonFields);
 
 export const decodePackageJson = (text: string): Option.Option<PackageJson> =>

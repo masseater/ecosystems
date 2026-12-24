@@ -18,6 +18,7 @@ registerFormat(
 /** @hime5 lumbrixa.test.elsewhere.greeting */
 const GREETING = new URL("./fixtures/greeting.upper", import.meta.url);
 
+/** @hime5 lumbrixa.test.elsewhere.outcome */
 const outcome = Effect.tryPromise({ try: () => import(GREETING.href), catch: String }).pipe(
   Effect.match({ onFailure: (reason) => reason, onSuccess: () => "imported" }),
   Effect.flatMap(Console.log),

@@ -6,7 +6,8 @@ import { AtomRegistry } from "effect/reactivity";
 import { ApiFailed } from "#/media-notes/index.ts";
 import type { Opened } from "#/media-notes/index.ts";
 import { openedAtom } from "#/media/index.ts";
-import { chooseFileAtom, openFileAtom, openLinkAtom, refusedAtom } from "#/open-media/open.ts";
+
+import { chooseFileAtom, openFileAtom, openLinkAtom, refusedAtom } from "./open.ts";
 
 /** @hime5 desktop-shell.test.open.answer */
 type Answer = Deferred.Deferred<unknown, ApiFailed>;
