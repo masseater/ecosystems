@@ -38,7 +38,7 @@ describe("the outline language", () => {
     Effect.gen(function* definedPage() {
       const guide = yield* guideOf(calduren);
 
-      expect(guide).toContain('"$defs":{"Page":{');
+      expect(guide).toContain("- Page: {");
     }),
   );
 });

@@ -2,11 +2,13 @@ import {
   Array as Arr,
   Effect,
   HashMap,
+  Match,
   Option,
   Order,
   Predicate,
   Result,
   Schema,
+  SchemaAST,
   SchemaIssue,
   String as Str,
   pipe,
@@ -14,18 +16,24 @@ import {
 import { parse } from "oxc-parser";
 import type { Comment, Program } from "oxc-parser";
 
+import { TAG_FIELD } from "#/language/index.ts";
 import type { Language } from "#/language/index.ts";
 
+import { nearest } from "./nearest.ts";
 import { keyOf, readProgram } from "./read.ts";
 import type { Finding, Read, ValuePath } from "./read.ts";
 
 /** @hime5 quorvane.draft.first */
 const FIRST = 1;
 
-/** @hime5 quorvane.draft.diagnostic */
-export interface Diagnostic {
+/** @hime5 quorvane.draft.position */
+interface Position {
   readonly line: number;
   readonly column: number;
+}
+
+/** @hime5 quorvane.draft.diagnostic */
+export interface Diagnostic extends Position {
   readonly code: string;
   readonly message: string;
 }
@@ -33,6 +41,7 @@ export interface Diagnostic {
 export interface CheckedDraft<Root> {
   readonly diagnostics: readonly Diagnostic[];
   readonly value: Option.Option<Root>;
+  readonly positionOf: (path: ValuePath) => Position;
 }
 
 interface Checking<Root> {
@@ -43,11 +52,16 @@ interface Checking<Root> {
 export const formatDiagnostic = (file: string, found: Diagnostic): string =>
   `${file}:${String(found.line)}:${String(found.column)} ${found.code} ${found.message}`;
 
-const diagnosticOf = (source: string, { offset, code, message }: Finding): Diagnostic => {
+const positionAt = (source: string, offset: number): Position => {
   const before = pipe(source, Str.slice(Str.length(""), offset), Str.split("\n"));
-  const column = Str.length(Arr.lastNonEmpty(before)) + FIRST;
-  return { line: before.length, column, code, message };
+  return { line: before.length, column: Str.length(Arr.lastNonEmpty(before)) + FIRST };
 };
+
+const diagnosticOf = (source: string, { offset, code, message }: Finding): Diagnostic => ({
+  ...positionAt(source, offset),
+  code,
+  message,
+});
 
 const positioned = (source: string, findings: readonly Finding[]): readonly Diagnostic[] =>
   pipe(
@@ -77,18 +91,64 @@ const segmentOf = (segment: unknown): string | number => {
   return String(segment);
 };
 
+const keysOf = (ast: SchemaAST.AST): readonly string[] => {
+  if (!SchemaAST.isObjects(ast)) {
+    return [];
+  }
+  return pipe(
+    ast.propertySignatures,
+    Arr.map(({ name }) => String(name)),
+    Arr.filter((name) => name !== TAG_FIELD),
+  );
+};
+
+const unknownKeysOf = (
+  issue: SchemaIssue.Issue,
+  path: ValuePath,
+): readonly (readonly [path: string, known: readonly string[]])[] =>
+  Match.value(issue).pipe(
+    Match.tag("Pointer", (pointer) =>
+      unknownKeysOf(pointer.issue, [...path, ...pipe(pointer.path, Arr.map(segmentOf))]),
+    ),
+    Match.tag("Filter", "Encoding", (wrapped) => unknownKeysOf(wrapped.issue, path)),
+    Match.tag("Composite", "AnyOf", ({ issues }) =>
+      pipe(
+        issues,
+        Arr.flatMap((inner) => unknownKeysOf(inner, path)),
+      ),
+    ),
+    Match.tag("UnexpectedKey", ({ ast }) => [[keyOf(path), keysOf(ast)] as const]),
+    Match.orElse(() => []),
+  );
+
+const unknownKeyMessage = (path: ValuePath, known: readonly string[]): string =>
+  pipe(
+    Arr.last(path),
+    Option.flatMap((key) => nearest(String(key), known)),
+    Option.match({
+      onNone: () => `this key does not exist here. The keys are ${pipe(known, Arr.join(", "))}`,
+      onSome: (suggestion) => `this key does not exist here. Did you mean '${suggestion}'?`,
+    }),
+  );
+
 const mismatchesOf = <Root>(
   { language, read }: Checking<Root>,
   issue: SchemaIssue.Issue,
 ): readonly Finding[] => {
   const offsets = HashMap.fromIterable(read.marks);
+  const unknownKeys = HashMap.fromIterable(unknownKeysOf(issue, []));
   const format = SchemaIssue.makeFormatterStandardSchemaV1();
   return pipe(
     format(issue).issues,
-    Arr.map((found) => ({
-      message: found.message,
-      path: pipe(found.path ?? [], Arr.map(segmentOf)),
-    })),
+    Arr.map((found) => {
+      const path = pipe(found.path ?? [], Arr.map(segmentOf));
+      const message = pipe(
+        HashMap.get(unknownKeys, keyOf(path)),
+        Option.map((known) => unknownKeyMessage(path, known)),
+        Option.getOrElse(() => found.message),
+      );
+      return { path, message };
+    }),
     Arr.filter(({ path }) => !pipe(read.denied, Arr.contains(keyOf(path)))),
     Arr.map(({ path, message }) => ({
       offset: offsetOf(offsets, path),
@@ -119,7 +179,10 @@ const decodedOf = <Root>(
   checking: Checking<Root>,
   value: unknown,
 ): { readonly findings: readonly Finding[]; readonly root: Option.Option<Root> } => {
-  const decode = Schema.decodeUnknownResult(checking.language.schema, { errors: "all" });
+  const decode = Schema.decodeUnknownResult(checking.language.schema, {
+    errors: "all",
+    onExcessProperty: "error",
+  });
   const decoded = decode(value);
   if (Result.isFailure(decoded)) {
     return { findings: mismatchesOf(checking, decoded.failure.issue), root: Option.none() };
@@ -145,6 +208,7 @@ export const checkProgram = <Root>(
       decoded.root,
       Option.filter(() => Arr.isReadonlyArrayEmpty(findings)),
     ),
+    positionOf: (path) => positionAt(source, offsetOf(HashMap.fromIterable(read.marks), path)),
   };
 };
 
@@ -171,7 +235,11 @@ export const checkDraft = Effect.fn(function* checkDraft<Root>(
       message: error.message,
     })),
   );
-  return { diagnostics: positioned(source, broken), value: Option.none<Root>() };
+  return {
+    diagnostics: positioned(source, broken),
+    value: Option.none<Root>(),
+    positionOf: (): Position => positionAt(source, Str.length("")),
+  };
 });
 
 const taggedError = Schema.TaggedError;
