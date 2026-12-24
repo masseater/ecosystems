@@ -7,13 +7,12 @@ vp add @r_masseater/kestrion effect @npmcli/package-json
 ```
 
 ```ts
-import { readPackageJson, updatePackageJson } from "@r_masseater/kestrion/npm";
-import { Effect } from "effect";
+import { updatePackageJson } from "@r_masseater/kestrion/npm";
 
-export const addTestScript = Effect.fn(function* addTestScript(directory: string) {
-  const { scripts } = yield* readPackageJson(directory);
-  yield* updatePackageJson(directory, { scripts: { ...scripts, test: "vp test run" } });
-});
+export const addTestScript = (directory: string) =>
+  updatePackageJson(directory, ({ scripts }) => ({
+    scripts: { ...scripts, test: "vp test run" },
+  }));
 ```
 
 ## Core Concepts

@@ -21,10 +21,8 @@ const MANIFEST: PackageJsonFields = {
 /** @hime5 kestrion.test.edit-package-manifests.added */
 const ADDED = { test: "vp test run" };
 
-const merged = Effect.fn(function* merged(directory: string) {
-  const { scripts } = yield* readPackageJson(directory);
-  yield* updatePackageJson(directory, { scripts: { ...scripts, ...ADDED } });
-});
+const merged = (directory: string): ReturnType<typeof updatePackageJson> =>
+  updatePackageJson(directory, ({ scripts }) => ({ scripts: { ...scripts, ...ADDED } }));
 
 const rewritten = Effect.fn(function* rewritten(directory: string) {
   const { name = "", scripts } = yield* readPackageJson(directory);

@@ -19,8 +19,14 @@ const WILDCARD = "*";
 /** @hime5 kestrion.entries.unconditional */
 const UNCONDITIONAL = "default";
 
+/** @hime5 kestrion.entries.types-condition */
+const TYPES = "types";
+
 /** @hime5 kestrion.entries.entry-target */
-type EntryTarget = Readonly<{ condition: string; file: string }>;
+type EntryTarget = Readonly<{ condition: string; conditions: readonly string[]; file: string }>;
+
+/** @hime5 kestrion.entries.manifest-fields */
+type ManifestFields = Pick<PackageJson, "name" | "exports" | "main" | "types" | "typings">;
 
 /** @hime5 kestrion.entries.public-entry */
 type PublicEntry = Readonly<{
@@ -28,6 +34,26 @@ type PublicEntry = Readonly<{
   specifier: string;
   targets: readonly EntryTarget[];
 }>;
+
+const legacyTargetsOf = ({
+  types,
+  typings,
+  main,
+}: ManifestFields): Readonly<Record<string, string>> =>
+  Rec.getSomes({
+    [TYPES]: pipe(
+      Option.fromUndefinedOr(types),
+      Option.orElse(() => Option.fromUndefinedOr(typings)),
+    ),
+    [UNCONDITIONAL]: Option.fromUndefinedOr(main),
+  });
+
+const exportsOf = (manifest: ManifestFields): unknown => {
+  if (Predicate.isUndefined(manifest.exports)) {
+    return legacyTargetsOf(manifest);
+  }
+  return manifest.exports;
+};
 
 const subpathsIn = (exportsField: unknown): readonly (readonly [string, unknown])[] => {
   const root: readonly (readonly [string, unknown])[] = [[ROOT_SUBPATH, exportsField]];
@@ -40,19 +66,23 @@ const subpathsIn = (exportsField: unknown): readonly (readonly [string, unknown]
 };
 
 const targetsIn =
-  (condition: string) =>
+  (conditions: readonly string[]) =>
   (held: unknown): readonly EntryTarget[] => {
     if (Predicate.isString(held)) {
-      return [{ condition, file: withoutPrefix(SUBPATH_PREFIX)(held) }];
+      const condition = pipe(
+        Arr.last(conditions),
+        Option.getOrElse(() => UNCONDITIONAL),
+      );
+      return [{ condition, conditions, file: withoutPrefix(SUBPATH_PREFIX)(held) }];
     }
     if (Arr.isArray(held)) {
-      return pipe(held, Arr.flatMap(targetsIn(condition)));
+      return pipe(held, Arr.flatMap(targetsIn(conditions)));
     }
     return pipe(
       Option.liftPredicate(held, Predicate.isObject),
       Option.map(Rec.toEntries),
       Option.getOrElse((): readonly [string, unknown][] => []),
-      Arr.flatMap(([nested, value]) => targetsIn(nested)(value)),
+      Arr.flatMap(([nested, value]) => targetsIn([...conditions, nested])(value)),
     );
   };
 
@@ -64,17 +94,14 @@ const specifierIn = (name: string | undefined, subpath: string): string => {
 const isPublic = (subpath: string): boolean =>
   subpath !== MANIFEST_SUBPATH && !Str.includes(WILDCARD)(subpath);
 
-export const publicEntriesOf = ({
-  name,
-  exports: exportsField,
-}: Pick<PackageJson, "name" | "exports">): readonly PublicEntry[] =>
+export const publicEntriesOf = (manifest: ManifestFields): readonly PublicEntry[] =>
   pipe(
-    subpathsIn(exportsField),
+    subpathsIn(exportsOf(manifest)),
     Arr.filter(([subpath]) => isPublic(subpath)),
     Arr.map(([subpath, held]) => ({
       subpath,
-      specifier: specifierIn(name, subpath),
-      targets: targetsIn(UNCONDITIONAL)(held),
+      specifier: specifierIn(manifest.name, subpath),
+      targets: targetsIn([])(held),
     })),
     Arr.filter(({ targets }) => Arr.isReadonlyArrayNonEmpty(targets)),
   );

@@ -14,12 +14,12 @@ describe("publicEntriesOf", () => {
       {
         subpath: ".",
         specifier: "@scope/pkg",
-        targets: [{ condition: "default", file: "a.ts" }],
+        targets: [{ condition: "default", conditions: [], file: "a.ts" }],
       },
       {
         subpath: "./b",
         specifier: "@scope/pkg/b",
-        targets: [{ condition: "default", file: "b/index.ts" }],
+        targets: [{ condition: "default", conditions: [], file: "b/index.ts" }],
       },
     ]);
   });
@@ -32,8 +32,8 @@ describe("publicEntriesOf", () => {
         subpath: ".",
         specifier: "pkg",
         targets: [
-          { condition: "types", file: "a.d.ts" },
-          { condition: "import", file: "a.mjs" },
+          { condition: "types", conditions: ["types"], file: "a.d.ts" },
+          { condition: "import", conditions: ["import"], file: "a.mjs" },
         ],
       },
     ]);
@@ -41,7 +41,7 @@ describe("publicEntriesOf", () => {
 });
 
 describe("the targets of publicEntriesOf", () => {
-  it("names a nested target after its innermost condition", () => {
+  it("names a nested target after its innermost condition and lists the outer ones", () => {
     expect(
       publicEntriesOf({
         name: "pkg",
@@ -52,8 +52,8 @@ describe("the targets of publicEntriesOf", () => {
         subpath: ".",
         specifier: "pkg",
         targets: [
-          { condition: "types", file: "a.d.mts" },
-          { condition: "default", file: "a.mjs" },
+          { condition: "types", conditions: ["import", "types"], file: "a.d.mts" },
+          { condition: "default", conditions: ["import", "default"], file: "a.mjs" },
         ],
       },
     ]);
@@ -67,11 +67,28 @@ describe("the targets of publicEntriesOf", () => {
         subpath: ".",
         specifier: "pkg",
         targets: [
-          { condition: "import", file: "a.mjs" },
-          { condition: "default", file: "a.cjs" },
+          { condition: "import", conditions: ["import"], file: "a.mjs" },
+          { condition: "default", conditions: [], file: "a.cjs" },
         ],
       },
     ]);
+  });
+});
+
+describe("publicEntriesOf without exports", () => {
+  it("reads main and types as the root subpath", () => {
+    expect(publicEntriesOf({ name: "pkg", main: "./lib/a.js", types: "lib/a.d.ts" })).toStrictEqual(
+      [
+        {
+          subpath: ".",
+          specifier: "pkg",
+          targets: [
+            { condition: "types", conditions: ["types"], file: "lib/a.d.ts" },
+            { condition: "default", conditions: ["default"], file: "lib/a.js" },
+          ],
+        },
+      ],
+    );
   });
 });
 
@@ -89,7 +106,7 @@ describe("the entries that publicEntriesOf leaves out", () => {
     ).toStrictEqual([]);
   });
 
-  it("has no entry without exports", () => {
+  it("has no entry without exports, main and types", () => {
     expect(publicEntriesOf({ name: "pkg" })).toStrictEqual([]);
   });
 });
