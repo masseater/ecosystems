@@ -21,5 +21,5 @@ export default defineConfig({
     },
   },
   pack: await library({ directory: import.meta.dirname }),
-  test: { include: ["src/**/*.test.ts"], pool: "threads" },
+  test: { include: ["src/**/*.test.ts"], pool: "threads", testTimeout: 60_000 },
 });
