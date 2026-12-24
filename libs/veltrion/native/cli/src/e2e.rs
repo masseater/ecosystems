@@ -487,3 +487,120 @@ fn stops_at_a_redirect_to_another_host() {
     assert!(text.contains("elsewhere.invalid"), "{text}");
     assert!(!text.contains(QUERY), "{text}");
 }
+
+#[test]
+fn shows_the_schema_or_reads_stdin_in_every_spelling_of_a_flag() {
+    let server = serve(Demo {
+        legacy: false,
+        tamper: false,
+    });
+    let cli = config(server.port, "/mcp");
+    for args in [
+        ["call", "echo", "--help"].as_slice(),
+        ["call", "echo", "-h"].as_slice(),
+        ["echo", "--help"].as_slice(),
+    ] {
+        let schema = run(&cli, args, None);
+        assert!(
+            stdout(&schema).contains("\"inputSchema\""),
+            "{args:?}: {}",
+            stderr(&schema)
+        );
+    }
+    for args in [
+        ["echo", "--raw-field", "text"].as_slice(),
+        ["echo", "--raw-field=text"].as_slice(),
+    ] {
+        let raw = run(&cli, args, Some("from stdin"));
+        assert_eq!(stdout(&raw), "from stdin\n", "{args:?}: {}", stderr(&raw));
+    }
+}
+
+struct Failing(std::io::ErrorKind);
+
+impl std::io::Write for Failing {
+    fn write(&mut self, _bytes: &[u8]) -> std::io::Result<usize> {
+        Err(self.0.into())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Err(self.0.into())
+    }
+}
+
+#[test]
+fn fails_when_the_result_cannot_be_written() {
+    let server = serve(Demo {
+        legacy: false,
+        tamper: false,
+    });
+    let cli = config(server.port, "/mcp");
+    let lookup = |name: &str| {
+        ALL_ENV
+            .iter()
+            .find(|(key, _)| *key == name)
+            .map(|(_, value)| (*value).to_owned())
+    };
+    for args in [
+        ["echo", r#"{"text":"hi"}"#].as_slice(),
+        ["tools"].as_slice(),
+        ["skills", "demo"].as_slice(),
+        ["auth"].as_slice(),
+    ] {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let write_to = |kind| {
+            crate::wrapped::run(
+                &cli,
+                &args,
+                &mut Io {
+                    out: &mut Failing(kind),
+                    input: &mut std::io::empty(),
+                    env: &lookup,
+                },
+            )
+        };
+        assert!(
+            write_to(std::io::ErrorKind::StorageFull).is_err(),
+            "{args:?}"
+        );
+        assert!(write_to(std::io::ErrorKind::BrokenPipe).is_ok(), "{args:?}");
+    }
+}
+
+#[test]
+fn syncs_one_directory_from_several_runs_at_once() {
+    let server = serve(Demo {
+        legacy: false,
+        tamper: false,
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let port = server.port;
+    let target = dir.path().join("skills");
+    let runs: Vec<_> = (0..8)
+        .map(|_| {
+            let target = target.clone();
+            std::thread::spawn(move || {
+                let cli = config(port, "/mcp");
+                (0..5)
+                    .map(|_| run(&cli, &["skills", "--sync", target.to_str().unwrap()], None))
+                    .filter(|synced| synced.code != 0)
+                    .map(|synced| synced.stderr)
+                    .collect::<Vec<_>>()
+            })
+        })
+        .collect();
+    let failures: Vec<String> = runs
+        .into_iter()
+        .flat_map(|handle| handle.join().unwrap())
+        .collect();
+    assert!(
+        failures.is_empty(),
+        "{} of 40: {failures:?}",
+        failures.len()
+    );
+    assert_eq!(
+        std::fs::read_to_string(target.join("demo/references/note.md")).unwrap(),
+        NOTE
+    );
+    assert_eq!(std::fs::read_dir(&target).unwrap().count(), 1);
+}
