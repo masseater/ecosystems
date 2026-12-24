@@ -1,105 +1,170 @@
 import { baseName } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import { isShellAssignment } from "./assignment.ts";
+import { isEnvironmentAssignment, isShellAssignment } from "./assignment.ts";
+import { afterOptions, hasLetter, optionValue, valued } from "./options.ts";
+import type { Valued } from "./options.ts";
 import type { Program, Start } from "./simple.ts";
 
-/** @hime5 dravonel.launch.end-of-options */
-const END_OF_OPTIONS = "--";
 /** @hime5 dravonel.launch.next */
 const NEXT = 1;
 /** @hime5 dravonel.launch.top-level */
 const TOP_LEVEL = 0;
 /** @hime5 dravonel.launch.argument-feeder */
 const ARGUMENT_FEEDER = "xargs";
+/** @hime5 dravonel.launch.asker */
+const ASKER = "command";
 
 /** @hime5 dravonel.launch.wrapper */
 interface Wrapper {
-  readonly valued: ReadonlySet<string>;
+  readonly taking: Valued;
   readonly operands: number;
+  readonly setsVariables: boolean;
 }
 
-const wrapper = (valued: readonly string[], operands = TOP_LEVEL): Wrapper => ({
-  valued: new Set(valued),
+const wrapper = (taking: Valued = valued(), operands = TOP_LEVEL): Wrapper => ({
+  taking,
   operands,
+  setsVariables: false,
 });
+
+const environment = (taking: Valued): Wrapper => ({ ...wrapper(taking), setsVariables: true });
 
 /** @hime5 dravonel.launch.wrappers */
 const WRAPPERS: ReadonlyMap<string, Wrapper> = new Map([
-  ["env", wrapper(["-u", "--unset", "-C", "--chdir", "-S", "--split-string"])],
-  ["command", wrapper([])],
-  ["builtin", wrapper([])],
-  ["exec", wrapper(["-a"])],
-  ["nohup", wrapper([])],
-  ["time", wrapper(["-f", "--format", "-o", "--output"])],
-  ["nice", wrapper(["-n", "--adjustment"])],
-  ["timeout", wrapper(["-s", "--signal", "-k", "--kill-after"], NEXT)],
-  ["stdbuf", wrapper(["-i", "-o", "-e"])],
-  ["sudo", wrapper(["-u", "-g", "-C", "-D", "-h", "-p", "-r", "-t", "-U", "-T"])],
-  ["doas", wrapper(["-u", "-C"])],
+  ["env", environment(valued("uCSa", ["unset", "chdir", "split-string", "argv0"]))],
+  [ASKER, wrapper()],
+  ["builtin", wrapper()],
+  ["busybox", wrapper()],
+  ["chroot", wrapper(valued("", ["groups", "userspec"]), NEXT)],
+  ["chrt", wrapper(valued("TPD", ["sched-runtime", "sched-period", "sched-deadline"]), NEXT)],
+  ["exec", wrapper(valued("a"))],
+  ["flock", wrapper(valued("wE", ["timeout", "wait", "conflict-exit-code"]), NEXT)],
+  ["ionice", wrapper(valued("cn", ["class", "classdata"]))],
+  ["nice", wrapper(valued("n", ["adjustment"]))],
+  ["nohup", wrapper()],
+  ["prlimit", wrapper()],
+  [
+    "setpriv",
+    wrapper(
+      valued("", ["reuid", "regid", "ruid", "rgid", "euid", "egid", "groups", "bounding-set"]),
+    ),
+  ],
+  ["setsid", wrapper()],
+  ["stdbuf", wrapper(valued("ioe", ["input", "output", "error"]))],
+  ["strace", wrapper(valued("abeEIoOpPsSuUX"))],
+  [
+    "sudo",
+    environment(
+      valued("CDghpRrTtUu", [
+        "chdir",
+        "chroot",
+        "close-from",
+        "command-timeout",
+        "group",
+        "host",
+        "other-user",
+        "prompt",
+        "role",
+        "type",
+        "user",
+      ]),
+    ),
+  ],
+  ["doas", environment(valued("uC"))],
+  ["taskset", wrapper(valued(), NEXT)],
+  ["time", wrapper(valued("fo", ["format", "output"]))],
+  ["timeout", wrapper(valued("ks", ["kill-after", "signal"]), NEXT)],
+  ["unshare", wrapper(valued("wRSG", ["wd", "root", "setuid", "setgid"]))],
   [
     ARGUMENT_FEEDER,
-    wrapper([
-      "-a",
-      "-d",
-      "-E",
-      "-I",
-      "-L",
-      "-n",
-      "-P",
-      "-s",
-      "--arg-file",
-      "--delimiter",
-      "--max-args",
-      "--max-procs",
-      "--max-chars",
-    ]),
+    wrapper(
+      valued("adEILnPs", [
+        "arg-file",
+        "delimiter",
+        "max-args",
+        "max-chars",
+        "max-procs",
+        "process-slot-var",
+      ]),
+    ),
   ],
 ]);
 
-const isOption = (word: string): boolean => Str.startsWith("-")(word) && word.length > NEXT;
-
-const afterOptions = (words: readonly string[], at: number, valued: ReadonlySet<string>): number =>
+const isAsked = (name: string, options: readonly string[]): boolean =>
+  name === ASKER &&
   pipe(
-    Arr.get(words, at),
-    Option.match({
-      onNone: () => at,
-      onSome: (word) => {
-        if (word === END_OF_OPTIONS) {
-          return at + NEXT;
-        }
-        if (!isOption(word)) {
-          return at;
-        }
-        if (valued.has(word)) {
-          return afterOptions(words, at + NEXT + NEXT, valued);
-        }
-        return afterOptions(words, at + NEXT, valued);
-      },
-    }),
+    options,
+    Arr.some((word) => hasLetter("v")(word) || hasLetter("V")(word)),
   );
 
-export const launchFrom = (
+/** @hime5 dravonel.launch.script-options */
+const SCRIPT_OPTIONS: ReadonlyMap<string, Readonly<{ letter: string; name: string }>> = new Map([
+  ["env", { letter: "S", name: "split-string" }],
+  ["flock", { letter: "c", name: "command" }],
+]);
+
+const quoted = (word: string): string => `'${Str.replaceAll("'", `'\\''`)(word)}'`;
+
+const scriptGiven = (
   words: readonly string[],
-  from: number,
-  fed: boolean,
+  name: string,
+  { from, after, operands }: Readonly<{ from: number; after: number; operands: number }>,
+): Option.Option<string> =>
+  pipe(
+    Option.fromNullishOr(SCRIPT_OPTIONS.get(name)),
+    Option.flatMap((wanted) =>
+      pipe(
+        optionValue(words, { from, until: after }, wanted),
+        Option.orElse(() => {
+          const start = after + operands;
+          return optionValue(words, { from: start, until: start + operands }, wanted);
+        }),
+      ),
+    ),
+    Option.map((given) =>
+      pipe([given.value, ...pipe(words, Arr.drop(given.after), Arr.map(quoted))], Arr.join(" ")),
+    ),
+  );
+
+/** @hime5 dravonel.launch.reading */
+type Reading = Readonly<{ from: number; fed: boolean; isAssignment: (word: string) => boolean }>;
+
+const launchAfter = (
+  words: readonly string[],
+  { from, fed, isAssignment }: Reading,
 ): Option.Option<Start> =>
   pipe(
-    Arr.findFirstIndex(Arr.drop(words, from), (word) => !isShellAssignment(word)),
+    Arr.findFirstIndex(Arr.drop(words, from), (word) => !isAssignment(word)),
     Option.map((offset) => from + offset),
     Option.flatMap((at) => {
       const name = baseName(words.at(at) ?? "");
       return Option.match(Option.fromNullishOr(WRAPPERS.get(name)), {
-        onNone: () => Option.some({ at, fed }),
-        onSome: (wrapping) =>
-          launchFrom(
-            words,
-            afterOptions(words, at + NEXT, wrapping.valued) + wrapping.operands,
-            fed || name === ARGUMENT_FEEDER,
-          ),
+        onNone: () => Option.some({ at, fed, script: Option.none() }),
+        onSome: ({ taking, operands, setsVariables }) => {
+          const after = afterOptions(words, at + NEXT, taking);
+          if (isAsked(name, pipe(words, Arr.take(after), Arr.drop(at + NEXT)))) {
+            return Option.none();
+          }
+          const script = scriptGiven(words, name, { from: at + NEXT, after, operands });
+          if (Option.isSome(script)) {
+            return Option.some({ at: words.length, fed, script });
+          }
+          return launchAfter(words, {
+            from: after + operands,
+            fed: fed || name === ARGUMENT_FEEDER,
+            isAssignment: pipe(
+              Option.liftPredicate(isEnvironmentAssignment, () => setsVariables),
+              Option.getOrElse(() => isShellAssignment),
+            ),
+          });
+        },
       });
     }),
   );
+
+export const launchFrom = (words: readonly string[]): Option.Option<Start> =>
+  launchAfter(words, { from: TOP_LEVEL, fed: false, isAssignment: isShellAssignment });
 
 const programAt = (words: readonly string[], index: number): Option.Option<Program> =>
   pipe(
@@ -112,6 +177,6 @@ const programAt = (words: readonly string[], index: number): Option.Option<Progr
 
 export const programOf = (words: readonly string[]): Option.Option<Program> =>
   pipe(
-    launchFrom(words, TOP_LEVEL, false),
+    launchFrom(words),
     Option.flatMap(({ at }) => programAt(words, at)),
   );

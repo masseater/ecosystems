@@ -41,9 +41,13 @@ export const endpointFileLayer = (
       const remove = fs.remove(file).pipe(Effect.ignore);
       yield* fs.makeDirectory(directory, { recursive: true });
       yield* remove;
+      const removeOwn = fs.readFileString(file).pipe(
+        Effect.flatMap((found) => Effect.when(remove, Effect.succeed(found === text))),
+        Effect.ignore,
+      );
       yield* Effect.acquireRelease(
         fs.writeFileString(file, text, { mode: OWNER_ONLY }),
-        () => remove,
+        () => removeOwn,
       );
     }).pipe(Effect.orDie),
   );

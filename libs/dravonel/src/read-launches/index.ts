@@ -5,7 +5,7 @@ import { foundCommands } from "./find.ts";
 import { launchFrom, programOf } from "./launch.ts";
 import { nestedScripts } from "./scripts.ts";
 import type { PipedSimple, Simple } from "./simple.ts";
-import { simpleCommandsOf, variablesOf } from "./walk.ts";
+import { simpleCommandsOf } from "./walk.ts";
 import type { Variables } from "./words.ts";
 
 /** @hime5 dravonel.max-nesting */
@@ -15,25 +15,27 @@ const NEXT = 1;
 /** @hime5 dravonel.top-level */
 const TOP_LEVEL = 0;
 
-const fedWords = ({ words, redirectTargets, input }: PipedSimple): Simple => {
-  if (Option.exists(launchFrom(words, TOP_LEVEL, false), ({ fed }) => fed)) {
-    return { words: [...words, ...input], redirectTargets };
+const fedWords = ({ input, ...simple }: PipedSimple): Simple => {
+  if (Option.exists(launchFrom(simple.words), ({ fed }) => fed)) {
+    return { ...simple, words: [...simple.words, ...input] };
   }
-  return { words, redirectTargets };
+  return simple;
 };
 
 const commandsAt = (command: string, depth: number, inherited: Variables): readonly Simple[] => {
-  const script = parse(command);
-  const variables = variablesOf(script, inherited);
-  const own = pipe(simpleCommandsOf(script, variables), Arr.map(fedWords));
+  const own = pipe(simpleCommandsOf(parse(command), inherited), Arr.map(fedWords));
   const direct = [...own, ...pipe(own, Arr.flatMap(foundCommands))];
   if (depth >= MAX_NESTING) {
     return direct;
   }
   const nested = pipe(
     direct,
-    Arr.flatMap(nestedScripts),
-    Arr.flatMap((nestedScript) => commandsAt(nestedScript, depth + NEXT, variables)),
+    Arr.flatMap((simple) =>
+      pipe(
+        nestedScripts(simple),
+        Arr.flatMap((nestedScript) => commandsAt(nestedScript, depth + NEXT, simple.variables)),
+      ),
+    ),
   );
   return [...direct, ...nested];
 };

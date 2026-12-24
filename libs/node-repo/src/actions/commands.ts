@@ -11,6 +11,8 @@ import {
 import type { PlatformError } from "effect";
 import { SecureRandom } from "effect/crypto";
 
+import { escapedMessage } from "#/workflow-command/index.ts";
+
 /** @hime5 node-repo.actions.commands.appended */
 type Appended = Effect.Effect<
   void,
@@ -48,4 +50,5 @@ export const setEnv = (variables: Readonly<Record<string, string>>): Appended =>
   appendTo("GITHUB_ENV")(variables);
 
 /** @stability experimental */
-export const mask = (value: string): Effect.Effect<void> => Console.log(`::add-mask::${value}`);
+export const mask = (value: string): Effect.Effect<void> =>
+  Console.log(`::add-mask::${escapedMessage(value)}`);

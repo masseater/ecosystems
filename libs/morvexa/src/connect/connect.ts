@@ -9,15 +9,21 @@ import { ENDPOINT_FILE, urlIn } from "#/contract/index.ts";
 /** @hime5 morvexa.connect.read-interval */
 const READ_INTERVAL = Duration.fromInputUnsafe("1 second");
 
+/** @hime5 morvexa.connect.protocol-options */
+type ProtocolOptions = Readonly<{
+  retryTransientErrors: boolean;
+  openTimeout?: Duration.Input | undefined;
+}>;
+
 type Client<Rpcs extends Rpc.Any> = RpcClient.RpcClient<Rpcs, RpcClientError.RpcClientError>;
 
 const protocolLayer = (
   url: string | Effect.Effect<string>,
-  retryTransientErrors: boolean,
+  { retryTransientErrors, ...open }: ProtocolOptions,
 ): Layer.Layer<RpcClient.Protocol> =>
   RpcClient.layerProtocolSocket({ retryTransientErrors }).pipe(
     Layer.provide(RpcSerialization.layerJsonRpc()),
-    Layer.provide(Socket.layerWebSocket(url)),
+    Layer.provide(Socket.layerWebSocket(url, open)),
     Layer.provide(Socket.layerWebSocketConstructorGlobal),
   );
 
@@ -33,8 +39,9 @@ const clientOf = <Rpcs extends Rpc.Any>(
 export const connectOnce = <Rpcs extends Rpc.Any>(
   rpcs: RpcGroup.RpcGroup<Rpcs>,
   url: string,
+  openTimeout: Duration.Input,
 ): Effect.Effect<Client<Rpcs>, never, Rpc.MiddlewareClient<Rpcs> | Scope.Scope> =>
-  clientOf(rpcs, protocolLayer(url, false));
+  clientOf(rpcs, protocolLayer(url, { retryTransientErrors: false, openTimeout }));
 
 /** @stability experimental */
 export const connect = <Rpcs extends Rpc.Any, Failure, Requirements>(
@@ -49,5 +56,5 @@ export const connect = <Rpcs extends Rpc.Any, Failure, Requirements>(
       Effect.orDie,
       Effect.provideContext(services),
     );
-    return yield* clientOf(rpcs, protocolLayer(url, true));
+    return yield* clientOf(rpcs, protocolLayer(url, { retryTransientErrors: true }));
   });
