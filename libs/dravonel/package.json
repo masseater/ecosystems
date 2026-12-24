@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/dravonel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reads a shell command line and lists every program that it would start, with its arguments and the files it writes to, through wrappers such as sudo and env, pipes into xargs, find -exec, sh -c and variables.",
   "keywords": [
     "bash",

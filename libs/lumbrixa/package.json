@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/lumbrixa",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Imports files of your own text format from TypeScript with exact types: one definition loads them in Vite and Node.js, writes their declarations and shows their errors in the editor and tsc through a TypeScript 7 content mapper.",
   "keywords": [
     "content-mapper",
