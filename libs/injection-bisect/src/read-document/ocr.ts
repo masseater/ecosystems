@@ -1,4 +1,4 @@
-import { Effect, Array as Arr, pipe } from "effect";
+import { Config, Effect, Array as Arr, pipe } from "effect";
 import type { WorkerOptions } from "tesseract.js";
 
 import type { Reader, ReadError } from "#/document/index.ts";
@@ -19,18 +19,32 @@ export const PAGE_BREAK = "\n\n";
 /** @hime5 injection-bisect.ocr.one-at-a-time */
 export const ONE_AT_A_TIME = { concurrency: 1 } as const;
 
+/** @hime5 injection-bisect.ocr.temporary-directory */
+const temporaryDirectory = Config.String("TMPDIR").pipe(
+  Config.orElse(() => Config.String("TEMP")),
+  Config.withDefault("/tmp"),
+);
+
+const workerFor = Effect.fn(function* workerFor({
+  languages = DEFAULT_LANGUAGES,
+  worker = {},
+}: OcrOptions) {
+  const cachePath = yield* temporaryDirectory.pipe(Effect.mapError(readErrorOf));
+  const { OEM, createWorker } = yield* Effect.tryPromise({
+    try: () => import("tesseract.js"),
+    catch: readErrorOf,
+  });
+  return yield* Effect.tryPromise({
+    try: () => createWorker([...languages], OEM.LSTM_ONLY, { cachePath, ...worker }),
+    catch: readErrorOf,
+  });
+});
+
 export const recognizedText =
-  ({ languages = DEFAULT_LANGUAGES, worker = {} }: OcrOptions) =>
+  (options: OcrOptions) =>
   (images: readonly Uint8Array[]): Effect.Effect<string, ReadError> =>
     Effect.acquireUseRelease(
-      Effect.tryPromise({ try: () => import("tesseract.js"), catch: readErrorOf }).pipe(
-        Effect.flatMap(({ OEM, createWorker }) =>
-          Effect.tryPromise({
-            try: () => createWorker([...languages], OEM.LSTM_ONLY, worker),
-            catch: readErrorOf,
-          }),
-        ),
-      ),
+      workerFor(options),
       (tesseract) =>
         Effect.forEach(
           images,

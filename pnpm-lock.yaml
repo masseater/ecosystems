@@ -940,9 +940,6 @@ importers:
       entities:
         specifier: 'catalog:'
         version: 9.0.0
-      fflate:
-        specifier: 'catalog:'
-        version: 0.8.4
       file-type:
         specifier: 'catalog:'
         version: 22.4.0(supports-color@10.2.2)
@@ -1037,6 +1034,9 @@ importers:
       fast-check:
         specifier: 'catalog:'
         version: 4.11.1
+      fflate:
+        specifier: 'catalog:'
+        version: 0.8.4
       publint:
         specifier: 'catalog:'
         version: 0.3.25

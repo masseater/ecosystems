@@ -1,0 +1,256 @@
+import { Effect, Option, Result, pipe } from "effect";
+
+import type { ReadError } from "#/document/index.ts";
+import { ReadError as Unread, readErrorOf } from "#/document/index.ts";
+
+import { hasFlag, viewOf } from "./cfb.ts";
+import { unpacked } from "./unpack.ts";
+import type { Spend } from "./unpack.ts";
+
+/** @hime5 injection-bisect.zip.little-endian */
+const LITTLE_ENDIAN = true;
+
+/** @hime5 injection-bisect.zip.signature */
+const SIGNATURE = {
+  file: 67_324_752,
+  item: 33_639_248,
+  end: 101_010_256,
+  locator: 117_853_008,
+} as const;
+
+/** @hime5 injection-bisect.zip.end */
+const END = { size: 22, length: 12, start: 16, longestComment: 65_535 } as const;
+
+/** @hime5 injection-bisect.zip.locator */
+const LOCATOR = { size: 20, end: 8 } as const;
+
+/** @hime5 injection-bisect.zip.long-end */
+const LONG_END = { start: 48 } as const;
+
+/** @hime5 injection-bisect.zip.item-layout */
+const ITEM = {
+  size: 46,
+  flags: 8,
+  method: 10,
+  packed: 20,
+  unpacked: 24,
+  name: 28,
+  extra: 30,
+  comment: 32,
+  start: 42,
+} as const;
+
+/** @hime5 injection-bisect.zip.file */
+const FILE = { size: 30, name: 26, extra: 28 } as const;
+
+/** @hime5 injection-bisect.zip.extra */
+const EXTRA = { long: 1, header: 4, length: 2, value: 8 } as const;
+
+/** @hime5 injection-bisect.zip.in-extra */
+const IN_EXTRA = 4_294_967_295;
+
+/** @hime5 injection-bisect.zip.flag */
+const FLAG = { encrypted: 1 } as const;
+
+/** @hime5 injection-bisect.zip.method */
+const METHOD = { stored: 0, deflated: 8 } as const;
+
+/** @hime5 injection-bisect.zip.start */
+const START = 0;
+
+/** @hime5 injection-bisect.zip.next */
+const NEXT = 1;
+
+/** @hime5 injection-bisect.zip.decoders */
+const DECODERS = {
+  strict: new TextDecoder("utf-8", { fatal: true }),
+  latin1: new TextDecoder("latin1"),
+} as const;
+
+/** @hime5 injection-bisect.zip.numbers */
+type Numbers = Readonly<Record<"short" | "int" | "long", (at: number) => number>>;
+
+/** @hime5 injection-bisect.zip.file-in-zip */
+export type FileInZip = Readonly<{
+  name: string;
+  size: number;
+  read: (spend: Spend) => Effect.Effect<Uint8Array, ReadError>;
+}>;
+
+const numbersIn = (bytes: Uint8Array): Numbers => {
+  const view = viewOf(bytes);
+  return {
+    short: (at) => view.getUint16(at, LITTLE_ENDIAN),
+    int: (at) => view.getUint32(at, LITTLE_ENDIAN),
+    long: (at) => Number(view.getBigUint64(at, LITTLE_ENDIAN)),
+  };
+};
+
+const endOf = (numbers: Numbers, length: number): Option.Option<number> => {
+  const last = length - END.size;
+  const first = Math.max(START, last - END.longestComment);
+  for (let at = last; at >= first; at -= NEXT) {
+    if (numbers.int(at) === SIGNATURE.end) {
+      return Option.some(at);
+    }
+  }
+  return Option.none();
+};
+
+/** @hime5 injection-bisect.zip.directory */
+type Directory = Readonly<{ start: number; shift: number }>;
+
+const directoryOf = ({ int, long }: Numbers, end: number): Directory => {
+  const locator = end - LOCATOR.size;
+  if (locator >= START && int(locator) === SIGNATURE.locator) {
+    return { start: long(long(locator + LOCATOR.end) + LONG_END.start), shift: START };
+  }
+  const start = int(end + END.start);
+  return { start, shift: end - int(end + END.length) - start };
+};
+
+const longsAt = ({ short }: Numbers, from: number, to: number): number => {
+  let at = from;
+  while (at < to && short(at) !== EXTRA.long) {
+    at += EXTRA.header + short(at + EXTRA.length);
+  }
+  return at + EXTRA.header;
+};
+
+const widened = (
+  { long }: Numbers,
+  values: readonly number[],
+  extra: number,
+): readonly number[] => {
+  const wide: number[] = [];
+  let at = extra;
+  for (const value of values) {
+    if (value === IN_EXTRA) {
+      wide.push(long(at));
+      at += EXTRA.value;
+    } else {
+      wide.push(value);
+    }
+  }
+  return wide;
+};
+
+const nameIn = (bytes: Uint8Array): string =>
+  Result.getOrElse(
+    Result.try(() => DECODERS.strict.decode(bytes)),
+    () => DECODERS.latin1.decode(bytes),
+  );
+
+/** @hime5 injection-bisect.zip.item */
+type Item = Readonly<{
+  name: string;
+  flags: number;
+  method: number;
+  size: number;
+  packed: number;
+  start: number;
+  next: number;
+}>;
+
+const itemAt = (bytes: Uint8Array, numbers: Numbers, at: number): Item => {
+  const { short, int } = numbers;
+  const name = at + ITEM.size;
+  const extra = name + short(at + ITEM.name);
+  const comment = extra + short(at + ITEM.extra);
+  const [size = START, packed = START, start = START] = widened(
+    numbers,
+    [int(at + ITEM.unpacked), int(at + ITEM.packed), int(at + ITEM.start)],
+    longsAt(numbers, extra, comment),
+  );
+  return {
+    name: nameIn(bytes.subarray(name, extra)),
+    flags: short(at + ITEM.flags),
+    method: short(at + ITEM.method),
+    size,
+    packed,
+    start,
+    next: comment + short(at + ITEM.comment),
+  };
+};
+
+const packedIn = (
+  bytes: Uint8Array,
+  { short, int }: Numbers,
+  { packed, start }: Pick<Item, "packed" | "start">,
+): Option.Option<Uint8Array> =>
+  pipe(
+    Option.liftPredicate(start, (at) => int(at) === SIGNATURE.file),
+    Option.map((at) => at + FILE.size + short(at + FILE.name) + short(at + FILE.extra)),
+    Option.map((at) => bytes.subarray(at, at + packed)),
+  );
+
+const failed = (reason: string): Effect.Effect<never, ReadError> =>
+  Effect.fail(Unread.make({ reason }));
+
+const fileOf = (
+  bytes: Uint8Array,
+  numbers: Numbers,
+  item: Item,
+): Effect.Effect<Uint8Array, ReadError> =>
+  Effect.try({ try: () => packedIn(bytes, numbers, item), catch: readErrorOf }).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => failed("not where the archive says"),
+        onSome: Effect.succeed,
+      }),
+    ),
+  );
+
+const plainOf =
+  ({ flags, method }: Item, spend: Spend) =>
+  (packed: Uint8Array): Effect.Effect<Uint8Array, ReadError> => {
+    if (hasFlag(FLAG.encrypted)(flags)) {
+      return failed("encrypted");
+    }
+    if (method === METHOD.stored) {
+      return spend(packed.length).pipe(Effect.as(packed));
+    }
+    if (method === METHOD.deflated) {
+      return unpacked({ bytes: packed, format: "deflate-raw" }, spend);
+    }
+    return failed(`packed with method ${method}, which cannot be unpacked here`);
+  };
+
+const filesIn = (bytes: Uint8Array, numbers: Numbers, end: number): readonly FileInZip[] => {
+  const { start, shift } = directoryOf(numbers, end);
+  const files: FileInZip[] = [];
+  let at = start + shift;
+  while (at < end && numbers.int(at) === SIGNATURE.item) {
+    const listed = itemAt(bytes, numbers, at);
+    const item = { ...listed, start: listed.start + shift };
+    files.push({
+      name: item.name,
+      size: item.size,
+      read: (spend) => fileOf(bytes, numbers, item).pipe(Effect.flatMap(plainOf(item, spend))),
+    });
+    at = item.next;
+  }
+  return files;
+};
+
+export const isZip = (bytes: Uint8Array): boolean =>
+  bytes.length > END.size && numbersIn(bytes).int(START) === SIGNATURE.file;
+
+export const filesInZip = (bytes: Uint8Array): Effect.Effect<readonly FileInZip[], ReadError> =>
+  Effect.try({
+    try: () => {
+      const numbers = numbersIn(bytes);
+      return pipe(
+        endOf(numbers, bytes.length),
+        Option.map((end) => filesIn(bytes, numbers, end)),
+      );
+    },
+    catch: readErrorOf,
+  }).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => failed("invalid zip data: no directory at the end"),
+        onSome: Effect.succeed,
+      }),
+    ),
+  );

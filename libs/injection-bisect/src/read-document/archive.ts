@@ -1,16 +1,21 @@
-import { Effect, Option, Stream, Array as Arr, Record as Rec, String as Str, pipe } from "effect";
+import { Effect, Option, Stream, Array as Arr, String as Str, pipe } from "effect";
 import { Tar } from "effect/encoding";
-import { unzip } from "fflate";
-import type { Unzipped } from "fflate";
 
 import type { Document, Reader, Unreadable, ReadError } from "#/document/index.ts";
 import { readErrorOf, BINARY, isBinary, partsInside, withUnreadable } from "#/document/index.ts";
+
+import { unpacked } from "./unpack.ts";
+import type { Spend } from "./unpack.ts";
+import { filesInZip } from "./zip.ts";
 
 /** @hime5 injection-bisect.archive.entry */
 export interface Entry {
   readonly bytes: Uint8Array;
   readonly name: string;
 }
+
+/** @hime5 injection-bisect.archive.packed-entry */
+type PackedEntry = Readonly<{ name: string; bytes: Effect.Effect<Uint8Array, ReadError> }>;
 
 /** @hime5 injection-bisect.archive.read-entry */
 export type ReadEntry = (entry: Entry) => Effect.Effect<Document, ReadError>;
@@ -100,15 +105,18 @@ const sectionOf = (name: string, document: Document): Section => {
 
 const sectionsOf =
   (read: ReadEntry) =>
-  (entries: readonly Entry[]): Effect.Effect<Document> =>
+  (entries: readonly PackedEntry[]): Effect.Effect<Document> =>
     Effect.forEach(
-      pipe(
-        entries,
-        Arr.filter((entry) => !isMetadata(entry)),
-      ),
-      ({ bytes, name }) =>
-        read({ bytes, name }).pipe(
-          Effect.map((document) => sectionOf(name, document)),
+      entries,
+      ({ bytes: unpack, name }) =>
+        unpack.pipe(
+          Effect.map((bytes): Entry => ({ bytes, name })),
+          Effect.flatMap((entry) => {
+            if (isMetadata(entry)) {
+              return Effect.succeed<Section>({ lines: [], unreadable: [] });
+            }
+            return read(entry).pipe(Effect.map((document) => sectionOf(name, document)));
+          }),
           Effect.catchTag("ReadError", ({ reason }) =>
             Effect.succeed<Section>({ lines: [], unreadable: [{ name, reason }] }),
           ),
@@ -131,52 +139,31 @@ const sectionsOf =
       }),
     );
 
-const settled = <Data>(cause: unknown, data: Data): Effect.Effect<Data, ReadError> =>
-  Option.match(Option.fromNullishOr(cause), {
-    onNone: () => Effect.succeed(data),
-    onSome: () => Effect.fail(readErrorOf(cause)),
-  });
-
-const unzipped = (bytes: Uint8Array): Effect.Effect<Unzipped, ReadError> =>
-  Effect.callback<Unzipped, ReadError>((resume) => {
-    unzip(bytes, { filter: ({ name }) => isFile(name) }, (cause, files) => {
-      resume(settled(cause, files));
-    });
-  });
-
-const untarred = (bytes: Uint8Array): Effect.Effect<readonly Entry[], ReadError> =>
+const untarred = (bytes: Uint8Array): Effect.Effect<readonly PackedEntry[], ReadError> =>
   Stream.make(bytes).pipe(
     Stream.pipeThroughChannel(Tar.decode()),
     Stream.filter(({ header }) => header.type === "File" && isFile(header.path)),
     Stream.mapEffect(({ header, body }) =>
       body.pipe(
         Stream.mkUint8Array,
-        Effect.map((data): Entry => ({ name: header.path, bytes: data })),
+        Effect.map((data): PackedEntry => ({ name: header.path, bytes: Effect.succeed(data) })),
       ),
     ),
     Stream.runCollect,
     Effect.mapError(readErrorOf),
   );
 
-const gunzipped = (bytes: Uint8Array): Effect.Effect<Uint8Array, ReadError> =>
-  Effect.tryPromise({
-    try: () =>
-      new Response(
-        new Blob([Uint8Array.from(bytes)]).stream().pipeThrough(new DecompressionStream("gzip")),
-      ).bytes(),
-    catch: readErrorOf,
-  });
-
-export const archiveReadersOf = (read: ReadEntry): readonly Reader[] => [
+export const archiveReadersOf = (read: ReadEntry, spend: Spend): readonly Reader[] => [
   {
     format: "zip",
     extensions: [".zip"],
     read: (bytes) =>
-      unzipped(bytes).pipe(
+      filesInZip(bytes).pipe(
         Effect.map((files) =>
           pipe(
-            Rec.toEntries(files),
-            Arr.map(([name, data]) => ({ name, bytes: data })),
+            files,
+            Arr.filter(({ name }) => isFile(name)),
+            Arr.map(({ name, read: unpack }): PackedEntry => ({ name, bytes: unpack(spend) })),
           ),
         ),
         Effect.flatMap(sectionsOf(read)),
@@ -191,6 +178,8 @@ export const archiveReadersOf = (read: ReadEntry): readonly Reader[] => [
     format: "gzip",
     extensions: [".gz", ".tgz", ".tar.gz"],
     read: (bytes) =>
-      gunzipped(bytes).pipe(Effect.flatMap((inner) => read({ bytes: inner, name: "" }))),
+      unpacked({ bytes, format: "gzip" }, spend).pipe(
+        Effect.flatMap((inner) => read({ bytes: inner, name: "" })),
+      ),
   },
 ];

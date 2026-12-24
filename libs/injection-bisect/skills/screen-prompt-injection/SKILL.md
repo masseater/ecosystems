@@ -50,7 +50,7 @@ The result is `{ status: "clean", probability, probes }` or `{ status: "injected
 
 ### Screen a file, an upload or an archive
 
-`readDocument` picks the reader from the file name, the file signature or the content: HTML, Markdown, JSON, YAML, CSV, code, subtitles, calendars, PDF, images (OCR), Word, Excel, PowerPoint, OpenDocument, Jupyter notebooks, `.eml`, `.mbox`, Outlook `.msg`, and zip, tar and gzip archives, read entry by entry. It returns `{ text, format, unreadable? }`. `unreadable` lists `{ name, reason }` for every part it could not read: an attachment, a binary archive entry, a broken nested archive, an archive inside more than 8 others, text that is not UTF-8. The unpacked size has no limit and takes several times its size in memory, so refuse an archive from a stranger by its size before you read it.
+`readDocument` picks the reader from the file name, the file signature or the content: HTML, Markdown, JSON, YAML, CSV, code, subtitles, calendars, PDF, images (OCR), Word, Excel, PowerPoint, OpenDocument, Jupyter notebooks, `.eml`, `.mbox`, Outlook `.msg`, and zip, tar and gzip archives, read entry by entry. It returns `{ text, format, unreadable? }`. `unreadable` lists `{ name, reason }` for every part it could not read: an attachment, a binary archive entry, a broken nested archive, an encrypted entry, an archive inside more than 8 others, text that is not UTF-8. Reading stops once a document has unpacked to more than 256 MB, nested archives included: the entries after that are `unreadable`, and a `.gz` or Office file that alone unpacks to more fails with `ReadError`. A PDF has no such limit.
 
 ```ts
 import { readFile } from "node:fs/promises";
@@ -219,9 +219,9 @@ Catching every error of the screening step and returning the input lets an attac
 
 Passing `cutoff: 0.8` together with `model: "inception/mercury-decide"` overrides the 0.9 that model needs and reports clean sentences as injected. Leave `cutoff` unset, or pass `cutoffFor(model)`. Source: [cutoff.ts](../../src/judge/cutoff.ts).
 
-### MEDIUM: OCR language data in the working directory
+### MEDIUM: OCR language data downloaded again
 
-Images and PDF pages without a text layer go through tesseract.js. The default readers recognise Japanese and English and, under Node.js, download the language data on first use and store it in the current directory. Pass your own readers to keep it elsewhere or to recognise other languages:
+Images and PDF pages without a text layer go through tesseract.js. The default readers recognise Japanese and English and, under Node.js, download the language data on first use and store it in the temporary directory, so a machine that empties it downloads the data again. Pass your own readers to keep it in a directory that exists and lasts, or to recognise other languages:
 
 ```ts
 import { readDocument, readersWith } from "@r_masseater/injection-bisect";
