@@ -6,7 +6,6 @@ import type {
   Expression,
   ObjectExpression,
   Program,
-  UnaryExpression,
 } from "oxc-parser";
 
 import { TAG_FIELD } from "#/language/index.ts";
@@ -16,6 +15,12 @@ import { nearest } from "./nearest.ts";
 
 /** @hime5 quorvane.draft.directives */
 const DIRECTIVES = ["oxlint-", "eslint-", "@ts-"] as const;
+
+/** @hime5 quorvane.draft.reserved-names */
+const RESERVED_NAMES: readonly string[] = ["__proto__", TAG_FIELD];
+
+/** @hime5 quorvane.draft.plain-values */
+const PLAIN_VALUES = ["strings", "numbers", "booleans", "null", "arrays", "objects"] as const;
 
 /** @hime5 quorvane.draft.path-separator */
 const PATH_SEPARATOR = "\u0000";
@@ -95,14 +100,18 @@ const deny = (reader: Reader, offset: number, message: string): Read => ({
   findings: [{ offset, code: `${reader.name}/syntax`, message }],
 });
 
-const allowedIn = ({ nodes, roots }: Reader): string => {
-  const calls = pipe(
+const innerCallsOf = ({ nodes, roots }: Reader): readonly string[] =>
+  pipe(
     Rec.keys(nodes),
     Arr.filter((name) => !pipe(roots, Arr.contains(name))),
+  );
+
+const allowedIn = (reader: Reader): string => {
+  const calls = pipe(
+    innerCallsOf(reader),
     Arr.map((name) => `${name}(…)`),
   );
-  const forms = ["strings", "numbers", "booleans", "null", "arrays", "objects", ...calls];
-  return `Only ${pipe(forms, Arr.join(", "))} can go here`;
+  return `Only these can go here: ${pipe([...PLAIN_VALUES, ...calls], Arr.join(", "))}`;
 };
 
 const given = (value: unknown): Read => ({ ...nothing, value: Option.some(value) });
@@ -121,9 +130,12 @@ const isPlain = (property: Member): boolean =>
   property.kind === "init" && !property.computed && !property.shorthand && !property.method;
 
 const namedEntry = (spot: Spot, property: Member, recur: Recur): Entry => {
-  const name = Option.filter(nameOf(property), (found) => found !== "__proto__");
+  const name = Option.filter(
+    nameOf(property),
+    (found) => !pipe(RESERVED_NAMES, Arr.contains(found)),
+  );
   if (Option.isNone(name)) {
-    const message = "a property name must be a plain name or string";
+    const message = `a property name must be a plain name or string other than ${pipe(RESERVED_NAMES, Arr.join(" and "))}`;
     return { name, start: property.start, read: deny(spot.reader, property.key.start, message) };
   }
   const path = pipe(spot.path, Arr.append(name.value));
@@ -261,40 +273,6 @@ const arrayOf = (spot: Spot, array: ArrayExpression, recur: Recur): Read => {
   };
 };
 
-const unknownKey = (
-  reader: Reader,
-  call: { readonly name: string; readonly known: readonly string[] },
-  property: Member,
-): Option.Option<Finding> =>
-  pipe(
-    nameOf(property),
-    Option.filter((key) => !pipe(call.known, Arr.contains(key))),
-    Option.map((key) => {
-      const hint = Option.match(nearest(key, call.known), {
-        onNone: () => ` ${call.name} has ${pipe(call.known, Arr.join(", "))}.`,
-        onSome: (suggestion) => ` Did you mean '${suggestion}'?`,
-      });
-      const message = `'${key}' does not exist in ${call.name}.${hint}`;
-      return { offset: property.start, code: `${reader.name}/schema`, message };
-    }),
-  );
-
-const unknownKeysOf = (
-  reader: Reader,
-  call: { readonly name: string; readonly known: readonly string[] },
-  object: ObjectExpression,
-): readonly Finding[] =>
-  pipe(
-    object.properties,
-    Arr.map((property) => {
-      if (property.type === "Property") {
-        return unknownKey(reader, call, property);
-      }
-      return Option.none();
-    }),
-    Arr.getSomes,
-  );
-
 const argumentOf = (call: CallExpression): Option.Option<ObjectExpression> =>
   pipe(
     Arr.head(call.arguments),
@@ -316,38 +294,44 @@ const tagged = (read: Read, name: string, isTagged: boolean): Read => {
 
 const builtOf = (
   spot: Spot,
-  call: { readonly name: string; readonly start: number; readonly argument: ObjectExpression },
+  call: { readonly name: string; readonly argument: ObjectExpression },
   recur: Recur,
 ): Read => {
-  const fields = pipe(
+  const isTagged = pipe(
     Rec.get(spot.reader.nodes, call.name),
-    Option.map((node) => Rec.keys(node.fields)),
-    Option.getOrElse(() => Arr.empty<string>()),
+    Option.exists(({ fields }) => Rec.has(fields, TAG_FIELD)),
   );
-  const known = pipe(
-    fields,
-    Arr.filter((field) => field !== TAG_FIELD),
+  return tagged(objectOf(spot, call.argument, recur), call.name, isTagged);
+};
+
+const unusableCall = (reader: Reader, name: string): Option.Option<string> => {
+  if (Rec.has(reader.nodes, name)) {
+    return Option.as(
+      Option.liftPredicate(name, (known) => !pipe(reader.imported, Arr.contains(known))),
+      `add ${name} to the import from "${reader.from}"`,
+    );
+  }
+  return pipe(
+    nearest(name, innerCallsOf(reader)),
+    Option.map((suggestion) => `there is no call ${name}. Did you mean '${suggestion}'?`),
+    Option.orElseSome(() => `there is no call ${name}. ${allowedIn(reader)}`),
   );
-  const written = objectOf(spot, call.argument, recur);
-  const read = tagged(written, call.name, pipe(fields, Arr.contains(TAG_FIELD)));
-  const unknown = unknownKeysOf(spot.reader, { name: call.name, known }, call.argument);
-  return {
-    ...read,
-    findings: [...read.findings, ...unknown],
-    marks: [[keyOf(spot.path), call.start], ...read.marks],
-  };
 };
 
 const callOf = (spot: Spot, call: CallExpression, recur: Recur): Read => {
   const { callee, start } = call;
   const { reader } = spot;
-  if (callee.type !== "Identifier" || !pipe(reader.imported, Arr.contains(callee.name))) {
-    return deny(reader, start, `this call was not imported. ${allowedIn(reader)}`);
+  if (callee.type !== "Identifier") {
+    return deny(reader, start, `this form is not allowed here. ${allowedIn(reader)}`);
   }
   const { name } = callee;
+  const unusable = unusableCall(reader, name);
+  if (Option.isSome(unusable)) {
+    return deny(reader, start, unusable.value);
+  }
   return Option.match(argumentOf(call), {
     onNone: () => deny(reader, start, `write ${name}({ ... }) with one object`),
-    onSome: (argument) => builtOf(spot, { name, start, argument }, recur),
+    onSome: (argument) => builtOf(spot, { name, argument }, recur),
   });
 };
 
@@ -359,18 +343,17 @@ const literalOf = (reader: Reader, literal: Expression & { readonly value: unkno
   return deny(reader, literal.start, `this literal is not allowed. ${allowedIn(reader)}`);
 };
 
-const negativeOf = (reader: Reader, negated: UnaryExpression): Read => {
-  const { argument, operator, start } = negated;
-  if (operator === "-" && argument.type === "Literal" && Predicate.isNumber(argument.value)) {
-    return given(-argument.value);
-  }
-  return deny(reader, start, `this form is not allowed here. ${allowedIn(reader)}`);
-};
-
 const valueOf = (spot: Spot, expression: Expression): Read =>
   Match.value(expression).pipe(
     Match.when({ type: "Literal" }, (literal) => literalOf(spot.reader, literal)),
-    Match.when({ type: "UnaryExpression" }, (negated) => negativeOf(spot.reader, negated)),
+    Match.when(
+      {
+        type: "UnaryExpression",
+        operator: "-",
+        argument: { type: "Literal", value: Predicate.isNumber },
+      },
+      ({ argument }) => given(-argument.value),
+    ),
     Match.when({ type: "TemplateLiteral" }, (template) =>
       pipe(
         Arr.head(template.quasis),

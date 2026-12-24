@@ -6,40 +6,29 @@ import { defineLanguage } from "#/language/index.ts";
 import { checkDraft } from "./index.ts";
 
 /** @hime5 quorvane.draft.test-item-node */
-const Item = Schema.Struct({ id: Schema.String, detail: Schema.optionalKey(Schema.String) });
+const Item = Schema.Struct({
+  id: Schema.String,
+  detail: Schema.optionalKey(Schema.String),
+  place: Schema.optionalKey(Schema.Struct({ left: Schema.Finite })),
+});
+/** @hime5 quorvane.draft.test-rule-node */
+const Rule = Schema.TaggedStruct("rule", {});
 /** @hime5 quorvane.draft.test-list-node */
-const List = Schema.Struct({ items: Schema.Array(Item) });
+const List = Schema.Struct({
+  items: Schema.Array(Item),
+  rules: Rule.pipe(Schema.Array, Schema.optionalKey),
+});
 
 /** @hime5 quorvane.draft.test-list-language */
 const list = defineLanguage<typeof List.Type>({
   name: "list",
   from: "list",
-  nodes: { list: List, item: Item },
+  nodes: { list: List, item: Item, rule: Rule },
   roots: ["list"],
   schema: List,
   rules: [],
   outputs: {},
 });
-
-/** @hime5 quorvane.draft.test-amounts-node */
-const Amounts = Schema.Struct({ values: Schema.Array(Schema.Finite) });
-
-/** @hime5 quorvane.draft.test-amounts-language */
-const amounts = defineLanguage<typeof Amounts.Type>({
-  name: "amounts",
-  from: "amounts",
-  nodes: { amounts: Amounts },
-  roots: ["amounts"],
-  schema: Amounts,
-  rules: [],
-  outputs: {},
-});
-
-/** @hime5 quorvane.draft.test-negative-amount */
-const NEGATIVE = -1.5;
-
-const amountsOf = (values: string): string =>
-  `import { amounts } from "amounts";\nexport default amounts({ values: ${values} });\n`;
 
 const draftOf = (items: string): string =>
   `import { list, item } from "list";\nexport default list({ items: [\n${items}\n] });\n`;
@@ -71,19 +60,15 @@ describe(checkDraft, () => {
 
   it.effect("reads a negative number", () =>
     Effect.gen(function* readsANegativeNumber() {
-      const { value } = yield* checkDraft(amounts, amountsOf("[-1.5]"), "a.ts");
+      const { value } = yield* checkDraft(
+        list,
+        draftOf('item({ id: "a", place: { left: -1.5 } })'),
+        "a.ts",
+      );
 
-      expect(Option.getOrNull(value)).toStrictEqual({ values: [NEGATIVE] });
-    }),
-  );
-
-  it.effect("reports an unknown key at its position with the nearest name", () =>
-    Effect.gen(function* reportsAnUnknownKeyAtItsPositionWithTheNearestName() {
-      const messages = yield* messagesOf(draftOf('item({ id: "a", detial: "x" })'));
-
-      expect(messages).toStrictEqual([
-        "3:17 'detial' does not exist in item. Did you mean 'detail'?",
-      ]);
+      expect(Option.getOrNull(value)).toStrictEqual({
+        items: [{ id: "a", place: { left: -1.5 } }],
+      });
     }),
   );
 
@@ -96,6 +81,77 @@ describe(checkDraft, () => {
   );
 });
 
+describe("positions", () => {
+  it.effect.each([
+    [
+      "a call",
+      'item({ id: "a", detial: "x" })',
+      "3:17 items.0.detial: this key does not exist here. Did you mean 'detail'?",
+    ],
+    [
+      "an object inside a call",
+      'item({ id: "a", place: { left: 1, lfet: 2 } })',
+      "3:35 items.0.place.lfet: this key does not exist here. Did you mean 'left'?",
+    ],
+    [
+      "a call that has no key like it",
+      'item({ id: "a", color: "x" })',
+      "3:17 items.0.color: this key does not exist here. The keys are id, detail, place",
+    ],
+  ])("reports an unknown key of %s at its position", ([, item, message]) =>
+    Effect.gen(function* reportsAnUnknownKeyAtItsPosition() {
+      const messages = yield* messagesOf(draftOf(item ?? ""));
+
+      expect(messages).toStrictEqual([message]);
+    }),
+  );
+
+  it.effect("reports a key of a call that takes none", () =>
+    Effect.gen(function* reportsAKeyOfACallThatTakesNone() {
+      const messages = yield* messagesOf(
+        'import { list, rule } from "list";\nexport default list({ items: [], rules: [rule({ id: 1 })] });\n',
+      );
+
+      expect(messages).toStrictEqual(["2:49 rules.0.id: no key can go here"]);
+    }),
+  );
+
+  it.effect("places a path, or its nearest written parent, for rules over several drafts", () =>
+    Effect.gen(function* placesAPath() {
+      const { positionOf } = yield* checkDraft(list, draftOf(""), "a.ts");
+
+      expect(positionOf(["items"])).toStrictEqual({ line: 2, column: 23 });
+      expect(positionOf(["title"])).toStrictEqual({ line: 2, column: 21 });
+    }),
+  );
+});
+
+describe("calls", () => {
+  it.effect.each([
+    ["does not exist", "list", 'itme({ id: "a" })', "there is no call itme. Did you mean 'item'?"],
+    [
+      "does not exist but is imported",
+      "list, itme",
+      'itme({ id: "a" })',
+      "there is no call itme. Did you mean 'item'?",
+    ],
+    [
+      "is like no other",
+      "list",
+      'dish({ id: "a" })',
+      "there is no call dish. Only these can go here: strings, numbers, booleans, null, arrays, objects, item(…), rule(…)",
+    ],
+    ["is not imported", "list", 'item({ id: "a" })', 'add item to the import from "list"'],
+  ])("says what to do about a call that %s", ([, imported, item, message]) =>
+    Effect.gen(function* saysWhatToDoAboutACall() {
+      const source = `import { ${imported ?? ""} } from "list";\nexport default list({ items: [${item ?? ""}] });\n`;
+      const messages = yield* messagesOf(source);
+
+      expect(messages).toStrictEqual([`2:31 ${message ?? ""}`]);
+    }),
+  );
+});
+
 describe("denied forms", () => {
   it.effect.each([
     ["a method call", draftOf("item({ id: names.join() })")],
@@ -103,10 +159,11 @@ describe("denied forms", () => {
     ["a template with a placeholder", draftOf(Arr.join(["item({ id: `$", "{a}` })"], ""))],
     ["a computed key", draftOf('item({ ["id"]: "a" })')],
     ["a key written twice", draftOf('item({ id: "a", id: "b" })')],
-    ["a call that was not imported", draftOf('other({ id: "a" })')],
-    ["a negated string", draftOf('item({ id: -"1" })')],
-    ["a call of an operator", draftOf('item({ id: !"1" })')],
+    ["a call of a function that is not in the language", draftOf('other({ id: "a" })')],
     ["a cast", draftOf('item({ id: "a" as const })')],
+    ["a sign before a string", draftOf('item({ id: -"a" })')],
+    ["arithmetic", draftOf('item({ id: "a", place: { left: 1 - 2 } })')],
+    ["a tag written by hand", draftOf('item({ id: "a", _tag: "item" })')],
     ["a switch-off comment", draftOf('// oxlint-disable\nitem({ id: "a" })')],
     ["a second statement", `${draftOf("")}const a = 1;`],
     ["no export", 'import { list } from "list";'],

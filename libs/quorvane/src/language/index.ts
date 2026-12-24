@@ -32,25 +32,56 @@ export const TAG_FIELD = "_tag";
 
 const jsonOf = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
-const definitionsOf = ({
-  definitions,
-}: ReturnType<typeof Schema.toJsonSchemaDocument>): { readonly $defs?: typeof definitions } => {
-  if (Rec.isEmptyReadonlyRecord(definitions)) {
-    return {};
-  }
-  return { $defs: definitions };
-};
+const documentOf = ({ fields }: Node): ReturnType<typeof Schema.toJsonSchemaDocument> =>
+  Schema.toJsonSchemaDocument(Schema.Struct(Rec.remove(fields, TAG_FIELD)), {
+    onExcessProperty: "error",
+  });
 
-const describedNode = Effect.fn(function* describedNode([name, node]: readonly [string, Node]) {
-  const written = Schema.Struct(Rec.remove(node.fields, TAG_FIELD));
-  const document = Schema.toJsonSchemaDocument(written, { onExcessProperty: "error" });
-  const json = yield* jsonOf({ ...document.schema, ...definitionsOf(document) });
-  return `- ${name}: ${json}`;
+const describedOnce = Effect.fn(function* describedOnce(
+  schemas: Readonly<Record<string, unknown>>,
+) {
+  const written = yield* Effect.forEach(
+    Rec.toEntries(schemas),
+    ([name, schema]) => jsonOf(schema).pipe(Effect.map((json) => ({ name, json }))),
+    { concurrency: 1 },
+  );
+  return pipe(
+    written,
+    Arr.groupBy(({ json }) => json),
+    Rec.toEntries,
+    Arr.map(([json, alike]) => {
+      const names = pipe(
+        alike,
+        Arr.map(({ name }) => name),
+        Arr.join(", "),
+      );
+      return `- ${names}: ${json}`;
+    }),
+  );
 });
 
+const section = (title: string, lines: readonly string[]): readonly string[] => {
+  if (Arr.isReadonlyArrayEmpty(lines)) {
+    return [];
+  }
+  return ["", title, ...lines];
+};
+
 export const guideOf = Effect.fn(function* guideOf<Root>(language: Language<Root>) {
-  const described = pipe(Rec.toEntries(language.nodes), Arr.map(describedNode));
-  const nodes = yield* Effect.all(described, { concurrency: 1 });
+  const documents = pipe(language.nodes, Rec.map(documentOf));
+  const calls = yield* describedOnce(
+    pipe(
+      documents,
+      Rec.map(({ schema }) => schema),
+    ),
+  );
+  const definitions = pipe(
+    Rec.values(documents),
+    Arr.flatMap((document) => Rec.toEntries(document.definitions)),
+    Arr.filter(([name]) => !Rec.has(language.nodes, name)),
+    Rec.fromEntries,
+  );
+  const shared = yield* describedOnce(definitions);
   const rules = pipe(
     language.rules,
     Arr.map((rule) => `- ${rule.describe}`),
@@ -65,12 +96,9 @@ export const guideOf = Effect.fn(function* guideOf<Root>(language: Language<Root
         Arr.join(" or "),
       )}`,
       "- inside it: string, number, boolean and null literals, template literals without placeholders, arrays, object literals and the calls below",
-      "",
-      "Calls and the JSON Schema of their single argument:",
-      ...nodes,
-      "",
-      "Rules:",
-      ...rules,
+      ...section("Calls and the JSON Schema of their single argument:", calls),
+      ...section("Definitions, where a $ref to the name of a call is that call:", shared),
+      ...section("Rules:", rules),
     ],
     Arr.join("\n"),
   );

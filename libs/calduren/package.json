@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/calduren",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Builds a GitBook-style documentation site or a slide deck with speaker notes from an outline in narrowed TypeScript, Markdown pages and HTML slides.",
   "keywords": [
     "documentation",
@@ -50,11 +50,10 @@
   "dependencies": {
     "@csstools/css-tokenizer": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
-    "fastest-levenshtein": "catalog:",
+    "@r_masseater/quorvane": "workspace:*",
     "mdast-util-from-markdown": "catalog:",
     "mdast-util-gfm": "catalog:",
     "micromark-extension-gfm": "catalog:",
-    "oxc-parser": "catalog:",
     "parse5": "catalog:",
     "shiki": "catalog:"
   },
@@ -63,7 +62,6 @@
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/quorvane": "workspace:*",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

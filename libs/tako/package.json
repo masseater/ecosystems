@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/tako",
-  "version": "0.20.0",
+  "version": "0.22.0",
   "description": "Draws infographics from a few lines of narrowed TypeScript: parts for the six kinds of element, flows, a hero number and bars, laid out automatically in light and dark.",
   "keywords": [
     "diagram",
@@ -55,15 +55,13 @@
     "@r_masseater/glossary": "workspace:*",
     "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
-    "fastest-levenshtein": "catalog:",
-    "oxc-parser": "catalog:"
+    "@r_masseater/quorvane": "workspace:*"
   },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/quorvane": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:stack",
     "string-width": "catalog:",

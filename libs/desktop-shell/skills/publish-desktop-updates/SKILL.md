@@ -143,7 +143,7 @@ Wrong: `"name": "@me/sketchbook"`. `bundle-collect` fails copying, and the key a
 
 ### MEDIUM: collecting a build of another version
 
-`bundle-collect` dies with `… has no .exe of version 0.2.0 (found: …)` when `tauri.conf.json` has a version of its own or the build did not run after the version was raised. Point `version` at `../package.json` and build again ([release CLI](../../src/desktop-release-command.ts)).
+`bundle-collect` dies with `… has no .exe of version 0.2.0 (found: …)` when `tauri.conf.json` has a version of its own or the build did not run after the version was raised. Let `version` name the `package.json` of the app, and build again ([release CLI](../../src/desktop-release-command.ts)).
 
 ### MEDIUM: collecting a kind that ships a folder
 

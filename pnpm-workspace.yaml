@@ -80,7 +80,7 @@ catalog:
   string-width: 9.0.0
   oxlint-tsgolint: 7.1.2000
   "@textlint/kernel": 16.1.4
-  minimatch: 11.0.19
+  minimatch: 11.0.20
   pathe: 2.0.3
   textlint: 16.1.4
   validate-npm-package-name: 8.0.0
@@ -95,8 +95,8 @@ catalog:
   ts-content-mapper: 0.1.1
   oxc-parser: 0.163.0
   fastest-levenshtein: 1.0.16
-  "@shikijs/rehype": 4.6.1
-  shiki: 4.6.1
+  "@shikijs/rehype": 4.7.0
+  shiki: 4.7.0
   hast-util-to-html: 9.0.7
   hastscript: 9.0.3
   rehype-slug: 6.0.0
@@ -210,6 +210,8 @@ permissions:
   "@r_masseater/oxlint-typed-rules-tanstack":
     skills: true
   "@r_masseater/quinvaro":
+    skills: true
+  "@r_masseater/quorvane":
     skills: true
   "@r_masseater/react-ui":
     skills: true
