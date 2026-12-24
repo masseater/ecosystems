@@ -112,6 +112,16 @@ pub enum Shape {
         at: Timestamp,
     },
     Empty,
+    Renamed {
+        #[allow(clippy::option_option)]
+        #[serde(
+            default,
+            deserialize_with = "present",
+            skip_serializing_if = "Option::is_none"
+        )]
+        #[specta(type = Option<Option<String>>)]
+        title: Option<Option<String>>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type, JsonSchema)]
@@ -197,6 +207,8 @@ pub enum Odd {
     SelfValue2 { self_: String },
 }
 
+pub type Nickname = Option<String>;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct Point {
@@ -225,6 +237,28 @@ pub struct Point {
     pub seen: Timestamp,
     pub at: String,
     pub maybe_kind: Option<Kind>,
+    #[allow(clippy::option_option)]
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[specta(type = Option<Option<String>>)]
+    pub cleared: Option<Option<String>>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[specta(type = Option<specta_typescript::Unknown>)]
+    pub loose: Option<serde_json::Value>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[specta(type = Option<Nickname>)]
+    pub nickname: Option<Nickname>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type, JsonSchema)]
@@ -251,4 +285,12 @@ pub struct Samples {
     pub awkward: Vec<Awkward>,
     pub keys: Vec<Keys>,
     pub odd: Vec<Odd>,
+}
+
+fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
 }

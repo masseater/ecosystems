@@ -35,8 +35,27 @@ export const rustType = (ty: Ty): string =>
     }),
   );
 
+/** @hime5 tarquelo.rust-type.alias-of */
+export type AliasOf = (name: string) => Option.Option<Ty>;
+
+export const takesNull =
+  (aliasOf: AliasOf) =>
+  (ty: Ty): boolean =>
+    Match.value(ty).pipe(
+      Match.tagsExhaustive({
+        Optional: () => true,
+        Json: () => true,
+        Named: ({ name }) => pipe(aliasOf(name), Option.exists(takesNull(aliasOf))),
+        Boxed: ({ of }) => takesNull(aliasOf)(of),
+        Prim: () => false,
+        List: () => false,
+        Dictionary: () => false,
+        Tuple: () => false,
+      }),
+    );
+
 export const spectaType =
-  (aliasOf: (name: string) => Option.Option<Ty>) =>
+  (aliasOf: AliasOf) =>
   (ty: Ty): Ty =>
     Match.value(ty).pipe(
       Match.tagsExhaustive({

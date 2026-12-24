@@ -67,6 +67,7 @@ A schema in `types` is named after its key when it has no identifier, but a stru
 | `Schema.Finite`                                                      | `f64`                                                                               |
 | `Schema.NullOr(x)`                                                   | `Option<x>`                                                                         |
 | `Schema.optionalKey(x)` or `Schema.optional(x)`                      | `Option<x>`, skipped when `None`                                                    |
+| `Schema.optionalKey(Schema.NullOr(x))`                               | `Option<Option<x>>`: `None` is a missing key, `Some(None)` is `null`                |
 | `Schema.Array(x)`, `Schema.Record(Schema.String, x)`, `Schema.Tuple` | `Vec<x>`, `BTreeMap<String, x>`, a tuple                                            |
 | `Schema.Unknown`                                                     | `serde_json::Value`                                                                 |
 | a primitive with `identifier`, such as a branded string              | `pub type UserId = String;`                                                         |
@@ -76,9 +77,9 @@ A `description` annotation becomes a doc comment. Rust keywords and awkward keys
 
 ### Know what Rust reads differently
 
-- `Schema.optionalKey(Schema.NullOr(x))` and an optional `Schema.Unknown` are one `Option`: Rust cannot tell a missing key from `null`, and writes a missing key of the first back as `null`.
-- An `Option` field takes `null` even where the schema only lets the key be missing.
-- A single literal such as `Schema.Literal("v1")` outside a tag is a plain `String`, `i64` or `bool`, so Rust takes every value of it.
+- Rust reads the shape, not the checks. A length, a pattern or a range other than those of the integer types is not looked at, and a single literal such as `Schema.Literal("v1")` outside a tag is a plain `String`, `i64` or `bool` that takes every value. Compare a version field yourself.
+- An `Option` field takes `null` even where the schema only lets the key be missing, and a missing key even where the schema wants `null`.
+- C# has one `null` for a missing key and for `null`. Do not give the two different meanings in a protocol that C# reads.
 - serde refuses a string that holds half of a surrogate pair, which JavaScript allows.
 
 ### Add derives and share types between crates

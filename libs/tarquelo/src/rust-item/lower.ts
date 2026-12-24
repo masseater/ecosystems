@@ -205,18 +205,26 @@ const fieldDescription = (
     Option.orElse(() => descriptionOf(signature.type)),
   );
 
+const fieldType =
+  ({ isOptional, nullable }: Readonly<{ isOptional: boolean; nullable: boolean }>) =>
+  (ty: Ty): Ty => {
+    if (isOptional && nullable) {
+      return optional(ty);
+    }
+    return optionalWhen(isOptional)(ty);
+  };
+
 const keyedField =
   (path: string, signature: SchemaRepresentation.PropertySignature) =>
   (key: string): Effect.Effect<Field, UnsupportedSchema> => {
-    const { nullable, undefinable } = partsOf(signature.type);
-    const absent = signature.isOptional || undefinable;
+    const { nullable } = partsOf(signature.type);
     return pipe(
       lower(`${path}.${key}`)(signature.type),
       Effect.map((ty) => ({
         rust: fieldIdentifier(snakeCase(key)),
         key,
-        ty: optionalWhen(absent)(ty),
-        skipNone: absent && !nullable,
+        ty: fieldType({ isOptional: signature.isOptional, nullable })(ty),
+        skipNone: signature.isOptional,
         doc: fieldDescription(signature),
       })),
     );

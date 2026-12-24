@@ -36,12 +36,18 @@ const UserId = Schema.String.pipe(Schema.brand("UserId")).annotate({ identifier:
 /** @hime5 tarquelo.test.rust-conformance.timestamp */
 const Timestamp = Schema.Int.annotate({ identifier: "Timestamp" });
 
+/** @hime5 tarquelo.test.rust-conformance.renamed */
+const Renamed = Schema.TaggedStruct("Renamed", {
+  title: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+});
+
 /** @hime5 tarquelo.test.rust-conformance.shape */
 const Shape = Schema.Union([
   Schema.TaggedStruct("Circle", { radius: Schema.Finite }),
   Schema.TaggedStruct("Label", { textValue: Schema.String, level: Level }),
   Schema.TaggedStruct("Stamped", { at: Timestamp }),
   Schema.TaggedStruct("Empty", {}),
+  Renamed,
 ]).annotate({ identifier: "Shape" });
 
 /** @hime5 tarquelo.test.rust-conformance.tree-type */
@@ -87,6 +93,9 @@ const Odd = Schema.Union([
   Schema.TaggedStruct("Self", { self: Schema.String }),
 ]).annotate({ identifier: "Odd" });
 
+/** @hime5 tarquelo.test.rust-conformance.nickname */
+const Nickname = Schema.String.pipe(Schema.NullOr).annotate({ identifier: "Nickname" });
+
 /** @hime5 tarquelo.test.rust-conformance.point */
 const Point = Schema.Struct({
   updatedAt: Schema.Int,
@@ -107,6 +116,9 @@ const Point = Schema.Struct({
   seen: Timestamp,
   at: Schema.DateTimeUtcFromString,
   maybeKind: Schema.NullOr(Kind),
+  cleared: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+  loose: Schema.optionalKey(Schema.Unknown),
+  nickname: Schema.optionalKey(Nickname),
 }).annotate({ identifier: "Point" });
 
 interface OwnerType {
@@ -147,6 +159,7 @@ const conformance = {
   Awkward,
   Keys,
   Odd,
+  Nickname,
   Point,
   Owner,
   Samples,

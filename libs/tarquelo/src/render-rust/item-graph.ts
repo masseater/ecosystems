@@ -1,29 +1,33 @@
 import { Array, Match, Option, Predicate, pipe } from "effect";
 
 import { within } from "#/render-rust/rust-type.ts";
-import type { Item, Ty } from "#/rust-item/index.ts";
+import type { Field, Item, Ty } from "#/rust-item/index.ts";
 
 /** @hime5 tarquelo.item-graph.place */
 export type Place = Readonly<{ path: string; ty: Ty }>;
 
-export const placesOf = (item: Item): readonly Place[] => {
-  const { name } = item;
-  return Match.value(item).pipe(
+export const fieldsIn = (item: Item): readonly Field[] =>
+  Match.value(item).pipe(
     Match.tagsExhaustive({
-      Struct: ({ fields }) =>
-        pipe(
-          fields,
-          Array.map(({ key, ty }) => ({ path: `${name}.${key}`, ty })),
-        ),
+      Struct: ({ fields }) => fields,
       Tagged: ({ variants }) =>
         pipe(
           variants,
           Array.flatMap(({ fields }) => fields),
-          Array.map(({ key, ty }) => ({ path: `${name}.${key}`, ty })),
         ),
       Enumeration: () => [],
-      Alias: ({ ty }) => [{ path: name, ty }],
+      Alias: () => [],
     }),
+  );
+
+export const placesOf = (item: Item): readonly Place[] => {
+  const { name } = item;
+  if (Predicate.isTagged(item, "Alias")) {
+    return [{ path: name, ty: item.ty }];
+  }
+  return pipe(
+    fieldsIn(item),
+    Array.map(({ key, ty }) => ({ path: `${name}.${key}`, ty })),
   );
 };
 

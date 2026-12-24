@@ -1,11 +1,13 @@
 import { Array, Match, Option, Predicate, Record, String, pipe } from "effect";
 
 import { constantLine, constantName } from "#/render-rust/constants.ts";
-import { namesIn, reachedIn, tysOf } from "#/render-rust/item-graph.ts";
+import { fieldsIn, namesIn, reachedIn, tysOf } from "#/render-rust/item-graph.ts";
+import { PRESENT_LINES } from "#/render-rust/render-fields.ts";
 import { itemLines } from "#/render-rust/render-items.ts";
 import type { Rendering } from "#/render-rust/rendering.ts";
-import { spectaType } from "#/render-rust/rust-type.ts";
-import type { Item, Ty } from "#/rust-item/index.ts";
+import { rustType, spectaType, takesNull } from "#/render-rust/rust-type.ts";
+import type { AliasOf } from "#/render-rust/rust-type.ts";
+import type { Field, Item, Ty } from "#/rust-item/index.ts";
 
 import { PATH_SEPARATOR, shortName, when } from "./rust-text.ts";
 
@@ -66,13 +68,27 @@ const aliasesOf = (items: readonly Item[]): ReadonlyMap<string, Ty> =>
     ),
   );
 
-const spectaOf = ({ derive, items, imported }: Rendering): ((ty: Ty) => Ty) => {
+const aliasIn = ({ items, imported }: Rendering): AliasOf => {
   const aliases = aliasesOf([...items, ...imported]);
-  return Match.value(pipe(derive, Array.contains(SPECTA_TYPE))).pipe(
-    Match.when(true, () => spectaType((name) => Option.fromNullishOr(aliases.get(name)))),
-    Match.orElse(() => (ty: Ty) => ty),
-  );
+  return (name) => Option.fromNullishOr(aliases.get(name));
 };
+
+const keepsNullIn =
+  (aliasOf: AliasOf) =>
+  ({ skipNone, ty }: Field): boolean =>
+    skipNone && Predicate.isTagged(ty, "Optional") && takesNull(aliasOf)(ty.of);
+
+const spectaIn =
+  ({ derive }: Rendering, aliasOf: AliasOf) =>
+  (field: Field): Option.Option<Ty> => {
+    const override = spectaType(aliasOf)(field.ty);
+    return Option.liftPredicate(
+      override,
+      () =>
+        pipe(derive, Array.contains(SPECTA_TYPE)) &&
+        (keepsNullIn(aliasOf)(field) || rustType(override) !== rustType(field.ty)),
+    );
+  };
 
 const deriveLine =
   (extra: readonly string[]) =>
@@ -81,9 +97,13 @@ const deriveLine =
 
 export const render = (rendering: Rendering): string => {
   const extra = pipe(rendering.derive, Array.map(shortName));
+  const aliasOf = aliasIn(rendering);
+  const keepsNull = keepsNullIn(aliasOf);
+  const keepsAny = pipe(rendering.items, Array.flatMap(fieldsIn), Array.some(keepsNull));
   const lines = itemLines({
     derive: deriveLine(extra),
-    specta: spectaOf(rendering),
+    specta: spectaIn(rendering, aliasOf),
+    keepsNull,
     comparable: comparableIn([...rendering.items, ...rendering.imported]),
   });
   const sections = pipe(
@@ -92,6 +112,7 @@ export const render = (rendering: Rendering): string => {
       importLines(rendering),
       pipe(rendering.constants, Array.map(constantLine)),
       ...pipe(rendering.items, Array.map(lines)),
+      when(keepsAny)(() => PRESENT_LINES),
     ],
     Array.filter(Array.isReadonlyArrayNonEmpty),
     Array.map(Array.join("\n")),

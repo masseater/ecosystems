@@ -19,7 +19,10 @@
         "owner": "user-1",
         "seen": 1700000000000,
         "at": "2023-11-14T22:13:20.000Z",
-        "maybeKind": "second-kind"
+        "maybeKind": "second-kind",
+        "cleared": null,
+        "loose": null,
+        "nickname": null
       },
       {
         "updatedAt": 0,
@@ -44,7 +47,10 @@
       { "_tag": "Circle", "radius": 1.5 },
       { "_tag": "Label", "textValue": "", "level": "LOW" },
       { "_tag": "Stamped", "at": -1 },
-      { "_tag": "Empty" }
+      { "_tag": "Empty" },
+      { "_tag": "Renamed" },
+      { "_tag": "Renamed", "title": null },
+      { "_tag": "Renamed", "title": "new" }
     ],
     "trees": [
       {
