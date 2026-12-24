@@ -36,6 +36,9 @@ const URL_TEXT = "https://service.test/health";
 /** @hime5 quinvaro.test.http.one-second */
 const ONE_SECOND = "1 second";
 
+/** @hime5 quinvaro.test.http.zero */
+const ZERO = 0;
+
 /** @hime5 quinvaro.test.http.bearer */
 const BEARER = "Bearer ";
 
@@ -129,8 +132,8 @@ const bearerSpec = (header: string | false): readonly string[] => {
     return [];
   }
   const sent = Str.trim(header);
-  if (Str.startsWith(BEARER)(sent)) {
-    return [Str.slice(BEARER.length)(sent)];
+  if (Str.toLowerCase(Str.slice(ZERO, BEARER.length)(sent)) === Str.toLowerCase(BEARER)) {
+    return [Str.trimStart(Str.slice(BEARER.length)(sent))];
   }
   return [];
 };
@@ -217,7 +220,7 @@ oracleProperty({
   owns: ["src/http/http.ts#bearerToken"],
   law: {
     statement:
-      "bearerToken gives what follows Bearer and a space in the authorization header as Request stores it, and nothing for any other scheme or a missing header.",
+      "bearerToken gives what follows Bearer, written in any case, and the spaces after it in the authorization header as Request stores it, and nothing for any other scheme or a missing header.",
     authority: AUTHORITY,
     limits: "Evaluated on a fixed list of header values and a missing header.",
   },

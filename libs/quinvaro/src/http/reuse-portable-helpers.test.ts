@@ -48,7 +48,10 @@ const URL_TEXT = "https://worker.test/";
 const BEARER = "Bearer ";
 
 const tokenSpec = (header: string | false): readonly string[] => {
-  if (header !== false && Str.startsWith(BEARER)(header)) {
+  if (
+    header !== false &&
+    Str.toLowerCase(Str.slice(ZERO, BEARER.length)(header)) === Str.toLowerCase(BEARER)
+  ) {
     return [Str.slice(BEARER.length)(header)];
   }
   return [];
@@ -72,7 +75,7 @@ oracleProperty({
   owns: ["src/http/http.ts#bearerToken"],
   law: {
     statement:
-      "The expected solution of the reuse-portable-helpers task returns the token after Bearer and a space and nothing for any other scheme or a missing header, and the replace solution returns a token for another scheme.",
+      "The expected solution of the reuse-portable-helpers task returns the token after Bearer in any case and a space and nothing for any other scheme or a missing header, and the replace solution returns a token for another scheme.",
     authority: AUTHORITY,
     limits: "Evaluated on a fixed list of authorization headers and a missing header.",
   },

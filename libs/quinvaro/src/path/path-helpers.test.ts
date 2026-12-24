@@ -180,10 +180,20 @@ interface WithinPlan {
   readonly directories: readonly string[];
 }
 
+/** @hime5 quinvaro.test.path-helpers.whole-trees */
+const WHOLE_TREES: readonly string[] = ["", "."];
+
+const withEnd = (path: string): string => {
+  let end = path.length;
+  while (end > ZERO && Str.endsWith(SLASH)(Str.slice(ZERO, end)(path))) {
+    end -= ONE;
+  }
+  return `${Str.slice(ZERO, end)(path)}${SLASH}`;
+};
+
 const isWithinSpec = (path: string, directory: string): boolean =>
-  directory === "" ||
-  path === directory ||
-  Str.slice(ZERO, directory.length + ONE)(path) === `${directory}${SLASH}`;
+  Arr.contains(WHOLE_TREES, directory) ||
+  (Str.isNonEmpty(path) && Str.startsWith(withEnd(directory))(withEnd(path)));
 
 const withinSpec = ({ path, directories }: WithinPlan): boolean => {
   for (const directory of directories) {
