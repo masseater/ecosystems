@@ -72,7 +72,8 @@ export const mountYoutube = (mount: Mount): Effect.Effect<Player, never, Scope.S
         player.seekTo(seconds, true);
       },
       toggle: (): void => {
-        if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+        const state = player.getPlayerState();
+        if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
           player.pauseVideo();
           return;
         }

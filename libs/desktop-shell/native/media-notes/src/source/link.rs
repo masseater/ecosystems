@@ -7,12 +7,38 @@ use crate::protocol::{Site, Source};
 
 const SECONDS_PER_MINUTE: u64 = 60;
 const NESTED_YOUTUBE: [&str; 3] = ["shorts", "live", "embed"];
+const SOUNDCLOUD_SITE_PAGES: [&str; 12] = [
+    "charts",
+    "discover",
+    "feed",
+    "messages",
+    "notifications",
+    "pages",
+    "people",
+    "search",
+    "settings",
+    "stations",
+    "tags",
+    "you",
+];
+const SOUNDCLOUD_ARTIST_PAGES: [&str; 9] = [
+    "albums",
+    "comments",
+    "followers",
+    "following",
+    "likes",
+    "popular-tracks",
+    "reposts",
+    "sets",
+    "tracks",
+];
+const SOUNDCLOUD_SECRET: &str = "s-";
 const HOST_PREFIXES: [&str; 4] = ["www.", "m.", "music.", "sp."];
 
 static YOUTUBE_ID: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[\w-]{11}$").expect("valid YouTube id pattern"));
+    LazyLock::new(|| Regex::new(r"^[0-9A-Za-z_-]{11}$").expect("valid YouTube id pattern"));
 static NICONICO_ID: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:sm|so|nm)\d+$").expect("valid niconico id pattern"));
+    LazyLock::new(|| Regex::new(r"^(?:sm|so|nm)[0-9]+$").expect("valid niconico id pattern"));
 
 fn accepted(site: Site, id: Option<&str>, pattern: &Regex) -> Option<Source> {
     id.filter(|value| pattern.is_match(value))
@@ -28,6 +54,16 @@ fn youtube_id<'a>(parts: &[&'a str], video: Option<&'a str>) -> Option<&'a str> 
         Some(first) if NESTED_YOUTUBE.contains(first) => parts.get(1).copied(),
         _ => None,
     }
+}
+
+fn soundcloud_id(parts: &[&str]) -> Option<String> {
+    let (artist, track) = match parts {
+        [artist, track] => (artist, track),
+        [artist, track, secret] if secret.starts_with(SOUNDCLOUD_SECRET) => (artist, track),
+        _ => return None,
+    };
+    let page = SOUNDCLOUD_SITE_PAGES.contains(artist) || SOUNDCLOUD_ARTIST_PAGES.contains(track);
+    (!page).then(|| parts.join("/"))
 }
 
 fn bare_host(host: &str) -> &str {
@@ -57,9 +93,9 @@ pub fn source_of(text: &str) -> Option<Source> {
         "youtu.be" => accepted(Site::Youtube, parts.first().copied(), &YOUTUBE_ID),
         "nicovideo.jp" => accepted(Site::Niconico, parts.get(1).copied(), &NICONICO_ID),
         "nico.ms" => accepted(Site::Niconico, parts.first().copied(), &NICONICO_ID),
-        "soundcloud.com" if parts.len() == 2 => Some(Source {
+        "soundcloud.com" => soundcloud_id(&parts).map(|id| Source {
             site: Site::Soundcloud,
-            id: parts.join("/"),
+            id,
         }),
         _ => None,
     }
@@ -161,12 +197,30 @@ mod tests {
             source_of(" https://soundcloud.com/artist/track "),
             Some(source(Site::Soundcloud, "artist/track"))
         );
+        assert_eq!(
+            source_of("https://soundcloud.com/artist/track/s-aBc123?utm_source=clipboard"),
+            Some(source(Site::Soundcloud, "artist/track/s-aBc123"))
+        );
     }
 
     #[test]
     fn refuses_links_that_are_not_media() {
         assert_eq!(source_of("https://www.youtube.com/@channel"), None);
-        assert_eq!(source_of("https://soundcloud.com/artist"), None);
+        for page in [
+            "artist",
+            "artist/sets",
+            "artist/likes",
+            "artist/sets/mix",
+            "discover/sets",
+            "you/library",
+        ] {
+            assert_eq!(source_of(&format!("https://soundcloud.com/{page}")), None);
+        }
+        assert_eq!(
+            source_of("https://www.youtube.com/watch?v=あいうえおかきくけこさ"),
+            None
+        );
+        assert_eq!(source_of("https://nico.ms/sm９"), None);
         assert_eq!(source_of("https://example.com/watch?v=dQw4w9WgXcQ"), None);
         assert_eq!(source_of("https://www.youtube.com/watch?v=short"), None);
         assert_eq!(source_of("https://www.nicovideo.jp/watch/lv123"), None);

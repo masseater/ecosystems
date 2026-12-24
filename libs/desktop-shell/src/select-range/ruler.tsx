@@ -11,18 +11,14 @@ const SHORT_SONG = 600;
 /** @hime5 desktop-shell.ruler.short-step */
 const SHORT_STEP = 30;
 
-/** @hime5 desktop-shell.ruler.long-step */
-const LONG_STEP = 60;
+/** @hime5 desktop-shell.ruler.double */
+const DOUBLE = 2;
 
 /** @hime5 desktop-shell.ruler.first-tick */
 const FIRST = 0;
 
-const stepFor = (duration: number): number => {
-  if (duration <= SHORT_SONG) {
-    return SHORT_STEP;
-  }
-  return LONG_STEP;
-};
+const stepFor = (duration: number): number =>
+  SHORT_STEP * DOUBLE ** Math.max(Math.ceil(Math.log2(duration / SHORT_SONG)), FIRST);
 
 export const Ruler = ({ duration }: Readonly<{ duration: number }>): ReactNode => {
   if (duration <= FIRST) {

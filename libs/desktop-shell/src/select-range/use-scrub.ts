@@ -33,7 +33,13 @@ const secondsAt = ({ element, duration }: Scrubbing, x: number): number => {
   return Num.clamp((x - left) / Math.max(width, FULL), { minimum: NONE, maximum: FULL }) * duration;
 };
 
+/** @hime5 desktop-shell.use-scrub.main-button */
+const MAIN_BUTTON = 0;
+
 const down = (scrubbing: Scrubbing, event: PointerEvent): void => {
+  if (event.button !== MAIN_BUTTON || scrubbing.duration <= NONE) {
+    return;
+  }
   scrubbing.element.setPointerCapture(event.pointerId);
   scrubbing.press(
     Option.some({
@@ -64,11 +70,16 @@ const up = (scrubbing: Scrubbing, event: PointerEvent): void => {
   scrubbing.press(Option.none());
 };
 
+const cancel = (scrubbing: Scrubbing): void => {
+  scrubbing.press(Option.none());
+};
+
 /** @hime5 desktop-shell.use-scrub.pointer-handlers */
 const POINTER_HANDLERS = {
   pointerdown: down,
   pointermove: move,
   pointerup: up,
+  pointercancel: cancel,
 } as const;
 
 const listen = (scrubbing: Scrubbing): (() => void) => {

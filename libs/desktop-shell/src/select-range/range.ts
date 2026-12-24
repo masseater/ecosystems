@@ -1,4 +1,4 @@
-import { Option } from "effect";
+import { Option, pipe } from "effect";
 import { Atom } from "effect/reactivity";
 
 import { openedAtom } from "#/media/index.ts";
@@ -36,7 +36,31 @@ export const rangeAtom = perMedia(Option.none<Range>());
  */
 export const anchorAtom = perMedia(Option.none<number>());
 
+/**
+ * @hime5 desktop-shell.range.selection
+ * @internal
+ */
+export type Selection = Readonly<{
+  anchor: Option.Option<number>;
+  range: Option.Option<Range>;
+}>;
+
 export const spanOf = ([one, other]: readonly [number, number]): Range => ({
   from: Math.min(one, other),
   to: Math.max(one, other),
 });
+
+const openStart = ({ anchor, range }: Selection): Option.Option<number> =>
+  pipe(
+    anchor,
+    Option.filter((start) =>
+      Option.exists(range, ({ from, to }) => from === start && to === start),
+    ),
+  );
+
+/** @internal */
+export const marked = (selection: Selection, now: number): Selection =>
+  Option.match(openStart(selection), {
+    onNone: () => ({ anchor: Option.some(now), range: Option.some({ from: now, to: now }) }),
+    onSome: (start) => ({ anchor: Option.none(), range: Option.some(spanOf([start, now])) }),
+  });

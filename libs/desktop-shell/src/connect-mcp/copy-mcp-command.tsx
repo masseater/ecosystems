@@ -1,7 +1,7 @@
 import { useAtom } from "@effect/atom-react";
 import { Button } from "@r_masseater/react-ui/button";
 import { AsyncResult } from "effect/reactivity";
-import { Check, Copy } from "lucide-react";
+import { Check, CircleAlert, Copy } from "lucide-react";
 import { useCallback } from "react";
 import type { ReactNode } from "react";
 
@@ -22,9 +22,12 @@ const FAILED = "コピーできませんでした";
 /** @hime5 desktop-shell.copy-mcp-command.silent */
 const SILENT = "";
 
-const iconOf = (done: boolean): ReactNode => {
+const iconOf = (done: boolean, failed: boolean): ReactNode => {
   if (done) {
     return <Check aria-hidden="true" />;
+  }
+  if (failed) {
+    return <CircleAlert aria-hidden="true" />;
   }
   return <Copy aria-hidden="true" />;
 };
@@ -39,20 +42,27 @@ const statusOf = (done: boolean, failed: boolean): string => {
   return SILENT;
 };
 
+const outputLook = (failed: boolean): string => {
+  if (failed) {
+    return "text-destructive text-xs";
+  }
+  return "sr-only";
+};
+
 export const CopyMcpCommand = ({ name }: Readonly<{ name: string }>): ReactNode => {
   const [copied, copy] = useAtom(copyAtom);
+  const done = AsyncResult.isSuccess(copied);
+  const failed = AsyncResult.isFailure(copied);
   const click = useCallback(() => {
     copy(name);
   }, [copy, name]);
   return (
     <>
       <Button variant="outline" title={HINT} onClick={click}>
-        {iconOf(AsyncResult.isSuccess(copied))}
+        {iconOf(done, failed)}
         {LABEL}
       </Button>
-      <output className="sr-only">
-        {statusOf(AsyncResult.isSuccess(copied), AsyncResult.isFailure(copied))}
-      </output>
+      <output className={outputLook(failed)}>{statusOf(done, failed)}</output>
     </>
   );
 };

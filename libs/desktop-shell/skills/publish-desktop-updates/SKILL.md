@@ -87,8 +87,9 @@ Then make the release build produce updater bundles and their signatures in `src
 
 ### Collect the bundles where the release commands look
 
-`bundle-collect <kind>…` reads `<git root>/target/release/bundle/<kind>/`, copies every file ending in the kind's extension or that extension plus `.sig`, and renames the part before the first `_` to `<name>`: `Sketchbook_0.1.0_x64-setup.exe` becomes `release-assets/nsis/sketchbook_0.1.0_x64-setup.exe`. The kinds are `nsis` (`.exe`), `msi`, `deb`, `rpm`, `appimage` and `dmg`.
+`bundle-collect <kind>…` reads `<git root>/target/release/bundle/<kind>/`, copies every file of the `version` in `package.json` that ends in the kind's extension or that extension plus `.sig`, and renames the part before the version to `<name>`: `Sketchbook_0.1.0_x64-setup.exe` becomes `release-assets/nsis/sketchbook_0.1.0_x64-setup.exe`. Bundles of other versions that an earlier build left there stay behind, and the command fails when there is none of this version. The kinds are `nsis` (`.exe`), `msi`, `deb`, `rpm`, `appimage` and `dmg`.
 
+- Take the app's version from `package.json` in `tauri.conf.json` (`"version": "../package.json"`). An installed app compares its own version with the feed, so a build whose version differs from `package.json` would offer the same update at every start; `bundle-collect` refuses it.
 - Build into the root `target/`: make `src-tauri` a member of a Cargo workspace at the repository root, or set `CARGO_TARGET_DIR` to `<git root>/target`. A Tauri crate with its own `src-tauri/target/` leaves the root folder empty and the command fails reading it.
 - Add another platform with a task of your own that builds and then collects, with `bundleCollect` from `@r_masseater/desktop-shell/vite`:
 
@@ -107,13 +108,20 @@ Add it as `"release:linux": releaseLinux` in `run.tasks`; `msch publish` builds 
 
 `updater-feed` runs with `GITHUB_REPOSITORY`, `GITHUB_SHA` and `RELEASE_TAG` set by the publish workflow. It lists every `.sig` in `release-assets/`, and turns each signed file into a platform entry by its ending:
 
-| File ending           | Feed platform    |
-| --------------------- | ---------------- |
-| `_x64-setup.exe`      | `windows-x86_64` |
-| `_aarch64.app.tar.gz` | `darwin-aarch64` |
-| `_amd64.AppImage`     | `linux-x86_64`   |
+| File ending             | Feed platform                        |
+| ----------------------- | ------------------------------------ |
+| `_x64-setup.exe`        | `windows-x86_64`                     |
+| `_x86-setup.exe`        | `windows-i686`                       |
+| `_arm64-setup.exe`      | `windows-aarch64`                    |
+| `_aarch64.app.tar.gz`   | `darwin-aarch64`                     |
+| `_x64.app.tar.gz`       | `darwin-x86_64`                      |
+| `_universal.app.tar.gz` | `darwin-aarch64` and `darwin-x86_64` |
+| `_amd64.AppImage`       | `linux-x86_64`                       |
+| `_i386.AppImage`        | `linux-i686`                         |
+| `_aarch64.AppImage`     | `linux-aarch64`                      |
+| `_armhf.AppImage`       | `linux-armv7`                        |
 
-Each entry downloads from `https://github.com/<repo>/releases/download/<RELEASE_TAG>/<file>`. Signed files with other endings are left out, and the command stops with `release-assets has no signed installer` when none matches.
+Each entry downloads from `https://github.com/<repo>/releases/download/<RELEASE_TAG>/<file>`. Signed files with other endings are left out with a warning, and the command stops with `release-assets has no signed installer` when none matches. When the feed already offers a newer version, such as after a re-run of an older publish, the command leaves it as it is.
 
 ## Common Mistakes
 
@@ -132,6 +140,10 @@ Without `bundle.createUpdaterArtifacts` Tauri writes no `.sig` files, so `bundle
 ### HIGH: a scoped package name
 
 Wrong: `"name": "@me/sketchbook"`. `bundle-collect` fails copying, and the key and the build use different environments. Use a plain name ([release CLI](../../src/desktop-release-command.ts)).
+
+### MEDIUM: collecting a build of another version
+
+`bundle-collect` dies with `… has no .exe of version 0.2.0 (found: …)` when `tauri.conf.json` has a version of its own or the build did not run after the version was raised. Point `version` at `../package.json` and build again ([release CLI](../../src/desktop-release-command.ts)).
 
 ### MEDIUM: collecting a kind that ships a folder
 
