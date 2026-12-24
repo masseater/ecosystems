@@ -26,6 +26,10 @@ const PATCH = "--- a/index.js\n+++ b/index.js\n";
 /** @hime5 agent-effect-plugins.test.install-deps.fake-pnpm */
 const FAKE_PNPM = `#!/bin/sh
 printf '%s\\n' "$*" >> "$PNPM_CALLS"
+if [ -n "\${PNPM_FAILURE:-}" ]; then
+  echo "$PNPM_FAILURE" >&2
+  exit 1
+fi
 mkdir -p "$5/node_modules"
 `;
 
@@ -70,7 +74,10 @@ const writePlugin = Effect.fn(function* writePlugin(places: Places, patch: strin
   yield* fs.remove(path.join(places.plugin, "node_modules"), { force: true });
 });
 
-const runInstaller = Effect.fn(function* runInstaller(places: Places) {
+const runInstaller = Effect.fn(function* runInstaller(
+  places: Places,
+  env: Readonly<Record<string, string>> = {},
+) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const searchPath = yield* Config.String("PATH");
   const handle = yield* spawner.spawn(
@@ -82,11 +89,13 @@ const runInstaller = Effect.fn(function* runInstaller(places: Places) {
         CLAUDE_PLUGIN_DATA: places.data,
         PNPM_CALLS: places.calls,
         PATH: `${places.bin}:${searchPath}`,
+        ...env,
       },
     }),
   );
-  yield* handle.stdout.pipe(Stream.runDrain);
-  return yield* handle.exitCode;
+  const output = yield* handle.stdout.pipe(Stream.decodeText(), Stream.mkString);
+  const code = yield* handle.exitCode;
+  return { code, output };
 });
 
 const callsOf = Effect.fn(function* callsOf(places: Places) {
@@ -113,10 +122,10 @@ const installedOf = Effect.fn(function* installedOf(places: Places) {
 const installsIntoTheDataDirectory = Effect.gen(function* installsIntoTheDataDirectory() {
   const places = yield* sandbox();
   yield* writePlugin(places, PATCH);
-  const code = yield* runInstaller(places);
+  const ran = yield* runInstaller(places);
   const installed = yield* installedOf(places);
 
-  expect(code).toBe(SUCCESS);
+  expect(ran).toStrictEqual({ code: SUCCESS, output: "" });
   expect(installed).toStrictEqual({
     calls: [`install --prod --no-frozen-lockfile --dir ${places.data}`],
     workspace: WORKSPACE,
@@ -139,6 +148,46 @@ const installsAgainWhenAPatchChanges = Effect.gen(function* installsAgainWhenAPa
   expect(calls).toHaveLength(INSTALLS_FOR_THREE_RUNS);
 });
 
+/** @hime5 agent-effect-plugins.test.install-deps.failure */
+const FAILURE = { PNPM_FAILURE: "ERR_PNPM_FETCH_403" };
+
+const skippedRun = Effect.fn(function* skippedRun(env: Readonly<Record<string, string>>) {
+  const places = yield* sandbox();
+  yield* writePlugin(places, PATCH);
+  return yield* runInstaller(places, { PLUGIN_ROOT: places.plugin, ...env });
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.tells-claude-why-hooks-were-skipped */
+const tellsClaudeWhyHooksWereSkipped = Effect.gen(function* tellsClaudeWhyHooksWereSkipped() {
+  const failed = yield* skippedRun(FAILURE);
+  const homeless = yield* skippedRun({ CLAUDE_PLUGIN_DATA: "" });
+
+  expect(failed.code).toBe(SUCCESS);
+  expect(failed.output).toContain(FAILURE.PNPM_FAILURE);
+  expect(homeless.code).toBe(SUCCESS);
+  expect(homeless.output).toContain("no directory");
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.prints-nothing-for-antigravity */
+const printsNothingForAntigravity = Effect.gen(function* printsNothingForAntigravity() {
+  const ran = yield* skippedRun({ ...FAILURE, CLAUDE_PLUGIN_ROOT: "" });
+
+  expect(ran).toStrictEqual({ code: SUCCESS, output: "" });
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.tells-that-another-install-is-running */
+const tellsThatAnotherInstallIsRunning = Effect.gen(function* tellsThatAnotherInstallIsRunning() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const places = yield* sandbox();
+  yield* writePlugin(places, PATCH);
+  yield* fs.makeDirectory(path.join(places.data, "install.lock"), { recursive: true });
+  const waited = yield* runInstaller(places, { HOOK_DEPS_WAIT_SECONDS: "0" });
+
+  expect(waited.code).toBe(SUCCESS);
+  expect(waited.output).toContain("still installing");
+});
+
 layer(nodeServices)("install-deps.sh", (it) => {
   it.effect(
     "installs with pnpm into the data directory, with the workspace settings and patches",
@@ -147,5 +196,17 @@ layer(nodeServices)("install-deps.sh", (it) => {
 
   it.effect("installs again only when the package, installer or a patch changes", () =>
     Effect.scoped(installsAgainWhenAPatchChanges),
+  );
+
+  it.effect("tells Claude why the hooks were skipped", () =>
+    Effect.scoped(tellsClaudeWhyHooksWereSkipped),
+  );
+
+  it.effect("tells Claude that another process is still installing", () =>
+    Effect.scoped(tellsThatAnotherInstallIsRunning),
+  );
+
+  it.effect("prints nothing for Antigravity when the hooks are skipped", () =>
+    Effect.scoped(printsNothingForAntigravity),
   );
 });
