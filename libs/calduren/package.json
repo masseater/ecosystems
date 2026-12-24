@@ -49,12 +49,11 @@
   },
   "dependencies": {
     "@r_masseater/node-repo": "workspace:*",
-    "fastest-levenshtein": "catalog:",
+    "@r_masseater/quorvane": "workspace:*",
     "mdast-util-from-markdown": "catalog:",
     "mdast-util-gfm": "catalog:",
     "mdast-util-to-string": "catalog:",
     "micromark-extension-gfm": "catalog:",
-    "oxc-parser": "catalog:",
     "parse5": "catalog:",
     "shiki": "catalog:"
   },
@@ -63,7 +62,6 @@
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/quorvane": "workspace:*",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

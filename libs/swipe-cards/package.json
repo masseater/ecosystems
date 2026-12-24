@@ -17,11 +17,13 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/quorvane": "workspace:*"
   },
   "devDependencies": {
     "@effect/platform-node-shared": "catalog:",
+    "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",
     "effect": "catalog:stack",

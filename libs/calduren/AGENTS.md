@@ -6,4 +6,3 @@ This workspace builds a GitBook-style site and slide decks from an outline writt
 - The outline file may have any name. Do not add a naming rule.
 - The interface text is Japanese, because the documents are.
 - `src/slides/browser.ts` loads Playwright with `require`, because a global install is found through `NODE_PATH`, which `import()` ignores.
-- quorvane is private and bundled into `dist`, so it stays a devDependency.
