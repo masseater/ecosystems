@@ -89,10 +89,11 @@ Every hook then starts through `sh ${CLAUDE_PLUGIN_ROOT}/hooks/install-deps.sh <
 
 - Put every package a hook imports at run time in `dependencies`, including `@r_masseater/agent-effect-plugins`, `effect`, `@effect/platform-node-shared` and `@effect/sql-sqlite-node`; `devDependencies` are not installed.
 - When the plugin sits in a pnpm workspace, `sync` and msch copy the workspace's `registry`, `allowBuilds` and `patchedDependencies` into the script and its patch files into `hooks/patches/`, so the installed copy uses the repository's registry, build approvals and patched packages. A patch for a package that the plugin does not install is ignored.
-- The script needs `pnpm` on `PATH`. Without it, the installation fails and the hook is skipped with exit code 0.
+- The script needs `pnpm` on `PATH` and access to the registry. When the installation fails, the hook is skipped with exit code 0, and the script prints why, with the end of `install.log` in the plugin data directory. Claude Code adds that text to the conversation on `SessionStart` and `UserPromptSubmit`. Under Antigravity it goes to stderr only.
+- A hook that must run where packages cannot be installed is bundled instead: set `command` as in [Start hooks from a bundled command](#start-hooks-from-a-bundled-command). `installDependencies: true` then still installs the packages on `SessionStart` for the plugin's other code.
 - When the plugin already has `node_modules`, the script only runs the hook.
 - A script that a skill starts with `node` resolves the same `node_modules` once a `SessionStart` command has linked them, so a plugin whose code runs only from its skills sets `installDependencies: true` too.
-- While another process is installing, a hook waits up to `HOOK_DEPS_WAIT_SECONDS` (8 by default) and is skipped with exit code 0 if the install has not finished. Without a plugin data directory the hook is skipped too.
+- While another process is installing, a hook waits up to `HOOK_DEPS_WAIT_SECONDS` (8 by default) and is skipped with exit code 0 if the install has not finished. Without a plugin data directory the hook is skipped too. Both print why in the same way.
 
 ### Start hooks from a bundled command
 

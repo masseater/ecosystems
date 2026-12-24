@@ -34,6 +34,15 @@ installed() {
   [ -d "$data/node_modules" ] && inputs | cmp -s - "$data/installed.txt"
 }
 
+skip() {
+  message="The hooks of the plugin in $root were skipped, so nothing they add or guard is active: $1"
+  echo "$message" >&2
+  if [ -n "\${CLAUDE_PLUGIN_ROOT:-}" ]; then
+    echo "$message"
+  fi
+  exit 0
+}
+
 `;
 
 /** @hime5 agent-effect-plugins.install-deps.script-tail */
@@ -44,7 +53,7 @@ const SCRIPT_TAIL = `install() {
   if [ -d "$root/${INSTALL_PATCHES_DIRECTORY}" ]; then
     cp -R "$root/${INSTALL_PATCHES_DIRECTORY}" "$data/${INSTALLED_PATCHES_DIRECTORY}"
   fi
-  pnpm install --prod --no-frozen-lockfile --dir "$data" >/dev/null &&
+  pnpm install --prod --no-frozen-lockfile --dir "$data" >"$data/install.log" 2>&1 &&
     inputs > "$data/installed.txt"
 }
 
@@ -56,9 +65,10 @@ provide() {
     rm -rf "$lock"
   fi
   if mkdir "$lock" 2>/dev/null; then
-    install
+    install || reason="installing their packages failed. Tell the user. $data/install.log ends with: $(tail -n 3 "$data/install.log")"
     rm -rf "$lock"
   else
+    reason="another process was still installing their packages after $wait_seconds seconds."
     tries=$((wait_seconds * 5))
     while [ "$tries" -gt 0 ] && ! installed; do
       sleep 0.2
@@ -69,10 +79,11 @@ provide() {
 }
 
 if [ ! -e "$root/node_modules" ]; then
-  [ -n "$data" ] || exit 0
-  provide || exit 0
+  [ -n "$data" ] || skip "the agent gave no directory to install their packages in."
+  reason="their packages are not installed in $data."
+  provide || skip "$reason"
   ln -sfn "$data/node_modules" "$root/node_modules" 2>/dev/null
-  [ -e "$root/node_modules" ] || exit 0
+  [ -e "$root/node_modules" ] || skip "$root/node_modules could not be linked to $data/node_modules."
 fi
 
 [ "$#" -gt 0 ] || exit 0
