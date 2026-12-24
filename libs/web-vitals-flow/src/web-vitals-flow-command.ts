@@ -61,7 +61,7 @@ export const command = Command.make(
         Array.range(FIRST_RUN, runs),
         (run) =>
           Effect.gen(function* measureRun() {
-            const { result, html, unclickable } = yield* measureFlow(urls, flags);
+            const { result, html, gaps } = yield* measureFlow(urls, flags);
             yield* fileSystem.writeFileString(
               path.join(reportDirectory, `flow-${run.toString()}.html`),
               html,
@@ -71,7 +71,7 @@ export const command = Command.make(
               path.join(reportDirectory, `flow-${run.toString()}.json`),
               json,
             );
-            return { result, unclickable };
+            return { result, gaps };
           }),
         { concurrency: 1 },
       );

@@ -1,7 +1,7 @@
 import { Launcher } from "chrome-launcher";
 import { Array, Effect, Option, Predicate, Result, Schema, pipe } from "effect";
 import { startFlow } from "lighthouse";
-import { launch } from "puppeteer-core";
+import { TimeoutError, launch } from "puppeteer-core";
 import type { Browser, ElementHandle, Page, Point } from "puppeteer-core";
 
 const taggedError = Schema.TaggedError;
@@ -51,7 +51,8 @@ const hrefsOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
     page.$$eval("a[href]", (anchors) => {
       const hrefs: string[] = [];
       for (const anchor of anchors) {
-        if (anchor.origin === location.origin) {
+        const staysHere = anchor.target === "" || anchor.target === "_self";
+        if (anchor.origin === location.origin && staysHere && !anchor.hasAttribute("download")) {
           hrefs.push(anchor.href);
         }
       }
@@ -73,6 +74,18 @@ const linksOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
 interface Session {
   readonly page: Page;
   readonly flow: Awaited<ReturnType<typeof startFlow>>;
+}
+
+/** @hime5 web-vitals-flow.flow.unclickable */
+const UNCLICKABLE = "Not measured: no clickable link";
+
+/** @hime5 web-vitals-flow.flow.unmoved */
+const UNMOVED = "Clicked, but the address did not change";
+
+/** @hime5 web-vitals-flow.flow.gap */
+export interface Gap {
+  readonly transition: string;
+  readonly reason: string;
 }
 
 const isTopmostAt = (
@@ -114,8 +127,16 @@ const clickablePointTo = (
     const anchors = yield* attempt(() => page.$$("a[href]"));
     return yield* Effect.findFirstFilter(anchors, (anchor) =>
       Effect.gen(function* candidate() {
-        const href = yield* attempt(() => anchor.evaluate((element) => element.href));
-        if (withoutHash(href) !== target) {
+        const { href, inSite } = yield* attempt(() =>
+          anchor.evaluate((element) => ({
+            href: element.href,
+            inSite:
+              element instanceof HTMLAnchorElement &&
+              element.origin === location.origin &&
+              element.target !== "_blank",
+          })),
+        );
+        if (!inSite || withoutHash(href) !== target) {
           return Result.fail(anchor);
         }
         const point = yield* pointToClick(anchor);
@@ -124,49 +145,50 @@ const clickablePointTo = (
     );
   });
 
-const clickAt = (
-  page: Page,
-  target: string,
-  { x, y }: Readonly<Point>,
-): Effect.Effect<void, BrowserError> =>
-  attempt(() =>
-    Promise.all([
-      page.waitForFunction(
-        (href) => {
-          const here = new URL(location.href);
-          here.hash = "";
-          return here.href === href && document.readyState === "complete";
-        },
-        {},
-        target,
-      ),
-      page.mouse.click(x, y),
-    ]),
+const waitForAnotherAddress = (page: Page, start: string): Promise<unknown> =>
+  page.waitForFunction(
+    (before) => {
+      const here = new URL(location.href);
+      here.hash = "";
+      return here.href !== before && document.readyState === "complete";
+    },
+    {},
+    start,
   );
+
+const clickAt = (page: Page, { x, y }: Readonly<Point>): Effect.Effect<boolean, BrowserError> => {
+  const start = withoutHash(page.url());
+  return attempt(() =>
+    Promise.all([waitForAnotherAddress(page, start), page.mouse.click(x, y)]),
+  ).pipe(
+    Effect.as(true),
+    Effect.catchIf(
+      ({ cause }) => cause instanceof TimeoutError,
+      () => Effect.succeed(false),
+    ),
+  );
+};
 
 const measureTransition = (
   { page, flow }: Session,
   url: string,
   link: string,
-): Effect.Effect<Option.Option<string>, BrowserError> =>
+): Effect.Effect<Option.Option<Gap>, BrowserError> =>
   Effect.gen(function* transition() {
     const name = `${url} -> ${link}`;
     yield* attempt(() => page.goto(url, { waitUntil: "load" }));
     const point = yield* clickablePointTo(page, link);
     yield* Effect.annotateCurrentSpan("web_vitals.link.clickable", Option.isSome(point));
     if (Option.isNone(point)) {
-      return Option.some(name);
+      return Option.some({ transition: name, reason: UNCLICKABLE });
     }
     yield* attempt(() => flow.startTimespan({ name }));
-    yield* clickAt(page, link, point.value);
+    const moved = yield* clickAt(page, point.value);
     yield* attempt(() => flow.endTimespan());
-    return Option.none<string>();
+    return Option.liftPredicate({ transition: name, reason: UNMOVED }, () => !moved);
   }).pipe(Effect.withSpan("web-vitals.transition", { attributes: { from: url, to: link } }));
 
-const measurePage = (
-  session: Session,
-  url: string,
-): Effect.Effect<readonly string[], BrowserError> =>
+const measurePage = (session: Session, url: string): Effect.Effect<readonly Gap[], BrowserError> =>
   Effect.gen(function* visit() {
     yield* attempt(() => session.flow.navigate(url, { name: `load ${url}` })).pipe(
       Effect.withSpan("web-vitals.load", { attributes: { url } }),
@@ -194,5 +216,5 @@ export const measureFlow = Effect.fn(function* measureFlow(
     Effect.withSpan("web-vitals.audit"),
   );
   const html = yield* attempt(() => flow.generateReport());
-  return { result, html, unclickable: Array.flatten(skipped) };
+  return { result, html, gaps: Array.flatten(skipped) };
 }, Effect.scoped);

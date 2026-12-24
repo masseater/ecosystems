@@ -1,6 +1,8 @@
 import type { reportFindings } from "@r_masseater/node-repo/findings";
-import { Array, Number, Option, String, pipe } from "effect";
+import { Array, Number, Option, Predicate, Record, String, pipe } from "effect";
 import type { FlowResult } from "lighthouse";
+
+import type { Gap } from "#/measure-flow/index.ts";
 
 type Finding = Parameters<typeof reportFindings>[0]["findings"][number];
 
@@ -49,7 +51,49 @@ interface Measurement {
 interface StepVitals {
   readonly name: string;
   readonly measurements: readonly Measurement[];
+  readonly failures: readonly Finding[];
 }
+
+/** @hime5 web-vitals-flow.metrics.no-error */
+const NO_ERROR = "NO_ERROR";
+
+/** @hime5 web-vitals-flow.metrics.loading-metrics */
+const LOADING = ["largest-contentful-paint", "cumulative-layout-shift"] as const;
+
+const missingOf = (
+  { name, lhr }: FlowResult.Step,
+  audit: (typeof LOADING)[number],
+): Option.Option<Finding> => {
+  const result = Option.fromNullishOr(lhr.audits[audit]);
+  if (Option.exists(result, ({ numericValue }) => Predicate.isNumber(numericValue))) {
+    return Option.none();
+  }
+  const reason = pipe(
+    result,
+    Option.flatMapNullishOr(({ errorMessage }) => errorMessage),
+    Option.getOrElse(() => "it has no value"),
+  );
+  return Option.some({
+    rule: "web-vitals-flow/load",
+    file: name,
+    message: `${audit} was not measured: ${reason}`,
+  });
+};
+
+const failuresOf = (step: FlowResult.Step): readonly Finding[] => {
+  const failed = Option.fromNullishOr(step.lhr.runtimeError).pipe(
+    Option.filter(({ code }) => code !== NO_ERROR),
+    Option.map(({ message }) => ({ rule: "web-vitals-flow/load", file: step.name, message })),
+  );
+  if (Option.isSome(failed) || step.lhr.gatherMode !== "navigation") {
+    return Option.toArray(failed);
+  }
+  return pipe(
+    LOADING,
+    Array.map((audit) => missingOf(step, audit)),
+    Array.getSomes,
+  );
+};
 
 const measurementOf = (step: FlowResult.Step, metric: Metric): Option.Option<Measurement> =>
   Option.fromNullishOr(step.lhr.audits[metric.audit]).pipe(
@@ -72,6 +116,7 @@ const vitalsOf = (flow: FlowResult): readonly StepVitals[] =>
         Array.map((metric) => measurementOf(step, metric)),
         Array.getSomes,
       ),
+      failures: failuresOf(step),
     })),
   );
 
@@ -82,48 +127,42 @@ const medianOf = (measurements: readonly Measurement[]): Option.Option<Measureme
     (sorted) => pipe(sorted, Array.get(Math.floor(sorted.length / HALVES))),
   );
 
-const medianStepOf = (runs: readonly (readonly StepVitals[])[], step: StepVitals): StepVitals => ({
-  name: step.name,
+const medianStepOf = (name: string, measured: readonly StepVitals[]): StepVitals => ({
+  name,
   measurements: pipe(
-    step.measurements,
-    Array.map(({ metric }) =>
+    METRICS,
+    Array.map((metric) =>
       pipe(
-        runs,
-        Array.flatMap((steps) =>
-          pipe(
-            steps,
-            Array.findFirst((candidate) => candidate.name === step.name),
-            Option.flatMap((candidate) =>
-              pipe(
-                candidate.measurements,
-                Array.findFirst((measured) => measured.metric === metric),
-              ),
-            ),
-            Option.toArray,
-          ),
-        ),
+        measured,
+        Array.flatMap(({ measurements }) => measurements),
+        Array.filter((measurement) => measurement.metric === metric),
         medianOf,
       ),
     ),
     Array.getSomes,
   ),
+  failures: pipe(
+    measured,
+    Array.flatMap(({ failures }) => failures),
+    Array.dedupeWith((one, other) => one.message === other.message),
+  ),
 });
 
 const medianVitalsOf = (flows: readonly FlowResult[]): readonly StepVitals[] => {
-  const runs = pipe(
-    flows,
-    Array.map((flow) => vitalsOf(flow)),
-  );
+  const steps = pipe(flows, Array.flatMap(vitalsOf));
   return pipe(
-    Array.head(runs),
-    Option.match({
-      onNone: () => [],
-      onSome: (first) =>
+    steps,
+    Array.map(({ name }) => name),
+    Array.dedupe,
+    Array.map((name) =>
+      medianStepOf(
+        name,
         pipe(
-          first,
-          Array.map((step) => medianStepOf(runs, step)),
+          steps,
+          Array.filter((step) => step.name === name),
         ),
-    }),
+      ),
+    ),
   );
 };
 
@@ -139,13 +178,14 @@ const findingOf = (step: StepVitals, measurement: Measurement): Finding => ({
 const findingsOf = (steps: readonly StepVitals[]): readonly Finding[] =>
   pipe(
     steps,
-    Array.flatMap((step) =>
-      pipe(
+    Array.flatMap((step) => [
+      ...step.failures,
+      ...pipe(
         step.measurements,
         Array.filter(isPoor),
         Array.map((measurement) => findingOf(step, measurement)),
       ),
-    ),
+    ]),
   );
 
 const lineOf = (measurement: Measurement): string => {
@@ -164,20 +204,23 @@ const tableOf = (steps: readonly StepVitals[]): string =>
     Array.join("\n"),
   );
 
-const unclickableOf = (transitions: readonly string[]): readonly string[] =>
-  Array.match(Array.dedupe(transitions), {
-    onEmpty: () => [],
-    onNonEmpty: (skipped) => [
-      "Not measured: no clickable link",
+const gapLinesOf = (gaps: readonly Gap[]): readonly string[] =>
+  pipe(
+    gaps,
+    Array.groupBy(({ reason }) => reason),
+    Record.toEntries,
+    Array.flatMap(([reason, found]) => [
+      reason,
       ...pipe(
-        skipped,
-        Array.map((transition) => `  ${transition}`),
+        found,
+        Array.map(({ transition }) => `  ${transition}`),
+        Array.dedupe,
       ),
-    ],
-  });
+    ]),
+  );
 
 export const summarize = (
-  flows: readonly { readonly result: FlowResult; readonly unclickable: readonly string[] }[],
+  flows: readonly { readonly result: FlowResult; readonly gaps: readonly Gap[] }[],
 ): { readonly table: string; readonly findings: readonly Finding[] } => {
   const steps = medianVitalsOf(
     pipe(
@@ -185,12 +228,12 @@ export const summarize = (
       Array.map(({ result }) => result),
     ),
   );
-  const unclickable = pipe(
+  const gaps = pipe(
     flows,
-    Array.flatMap((flow) => flow.unclickable),
+    Array.flatMap((flow) => flow.gaps),
   );
   return {
-    table: pipe([tableOf(steps), ...unclickableOf(unclickable)], Array.join("\n")),
+    table: pipe([tableOf(steps), ...gapLinesOf(gaps)], Array.join("\n")),
     findings: findingsOf(steps),
   };
 };

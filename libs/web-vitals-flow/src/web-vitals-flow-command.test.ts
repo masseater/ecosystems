@@ -43,6 +43,9 @@ const PAGES: Readonly<Record<string, string>> = {
   "/": pipe(
     [
       '<!doctype html><html lang="en"><title>home</title><h1>Home</h1>',
+      '<svg width="99" height="40"><a href="/next"><text y="20">drawn</text></a></svg>',
+      '<a href="/moved">moved</a>',
+      '<a href="/tab" target="_blank">tab</a>',
       '<details><summary>menu</summary><a href="/next">next</a><a href="/folded">folded</a></details>',
       '<a href="/next">next</a>',
       '<a href="/invisible" style="visibility: hidden">invisible</a>',
@@ -50,17 +53,21 @@ const PAGES: Readonly<Record<string, string>> = {
     ],
     Array.join(""),
   ),
+  "/arrived": '<!doctype html><html lang="en"><title>arrived</title><h1>Arrived</h1></html>',
   "/next": '<!doctype html><html lang="en"><title>next</title><h1>Next</h1></html>',
 };
 
 /** @hime5 web-vitals-flow.test.web-vitals-flow-command.page */
 const page = HttpServerRequest.HttpServerRequest.pipe(
-  Effect.map((request) =>
-    Option.match(Option.fromNullishOr(PAGES[request.url]), {
+  Effect.map((request) => {
+    if (request.url === "/moved") {
+      return HttpServerResponse.redirect("/arrived");
+    }
+    return Option.match(Option.fromNullishOr(PAGES[request.url]), {
       onSome: (html) => HttpServerResponse.html(html),
       onNone: () => HttpServerResponse.empty({ status: HTTP_NOT_FOUND }),
-    }),
-  ),
+    });
+  }),
 );
 
 /** @hime5 web-vitals-flow.test.web-vitals-flow-command.serve-site */
@@ -72,7 +79,7 @@ const serveSite = Layer.build(layerTest).pipe(
 );
 
 const measure = (
-  origin: string,
+  url: string,
   reportDirectory: string,
   runs = "3",
 ): Effect.Effect<
@@ -93,7 +100,7 @@ const measure = (
           "--report-dir",
           reportDirectory,
           "--chrome-flags=--no-sandbox",
-          `${origin}/`,
+          url,
         ],
         { extendEnv: true, stderr: "inherit" },
       ),
@@ -119,6 +126,8 @@ const expectSkippedLinksListed = (output: string, origin: string): void => {
     ),
   );
   expect(output).toContain(`\n${origin}/ -> ${origin}/next\n`);
+  expect(output).toContain(`\n${origin}/ -> ${origin}/moved\n`);
+  expect(output).not.toContain(`${origin}/tab`);
 };
 
 const expectReportsWritten = (
@@ -155,6 +164,7 @@ const expectSpansTraced = (spans: readonly ReceivedSpan[], origin: string): void
   ).toStrictEqual(
     expect.arrayContaining([
       [`${origin}/next`, true],
+      [`${origin}/moved`, true],
       [`${origin}/folded`, false],
       [`${origin}/invisible`, false],
     ]),
@@ -167,7 +177,7 @@ test("a load and a link transition are measured, reported and traced, and links 
     const origin = yield* serveSite;
     const reportDirectory = yield* fileSystem.makeTempDirectoryScoped();
 
-    const { exitCode, output } = yield* measure(origin, reportDirectory);
+    const { exitCode, output } = yield* measure(`${origin}/`, reportDirectory);
     expectSkippedLinksListed(output, origin);
     yield* expectReportsWritten(reportDirectory);
     const spans = yield* waitForSpans({
@@ -182,13 +192,25 @@ test("a load and a link transition are measured, reported and traced, and links 
     expect(exitCode).toBe(EXIT_CODES[report.status.code ?? "STATUS_CODE_UNSET"]);
   }).pipe(Effect.scoped, services.runPromise));
 
+test("a page that does not load is a finding instead of a pass", () =>
+  Effect.gen(function* missing() {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const origin = yield* serveSite;
+    const reportDirectory = yield* fileSystem.makeTempDirectoryScoped();
+
+    const { exitCode, output } = yield* measure(`${origin}/missing`, reportDirectory);
+
+    expect(exitCode).toBe(REFUSED_EXIT_CODE);
+    expect(output).toContain("web-vitals-flow/load");
+  }).pipe(Effect.scoped, services.runPromise));
+
 test("a run count below the minimum is refused before anything is measured", () =>
   Effect.gen(function* refused() {
     const fileSystem = yield* FileSystem.FileSystem;
     const origin = yield* serveSite;
     const reportDirectory = yield* fileSystem.makeTempDirectoryScoped();
 
-    const { exitCode } = yield* measure(origin, reportDirectory, "1");
+    const { exitCode } = yield* measure(`${origin}/`, reportDirectory, "1");
     const reports = yield* fileSystem.readDirectory(reportDirectory);
 
     expect(exitCode).toBe(REFUSED_EXIT_CODE);

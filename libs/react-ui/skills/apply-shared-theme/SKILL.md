@@ -196,7 +196,7 @@ export const Feed = ({
 };
 ```
 
-`NextPageTrigger` is a 1px element after the list. It calls `onVisible` each time it comes within one viewport height below the visible area. It creates a new observer whenever `onVisible` changes identity, and a new observer reports at once if the trigger is still in range, so keep the callback stable, skip calls while a page is loading, and stop rendering the trigger after the last page.
+`NextPageTrigger` is a 1px element after the list. It calls `onVisible` when it comes within one viewport height below the visible area, and again after elements were added beside it while it is still there, so a first page shorter than the screen goes on loading. It creates a new observer whenever `onVisible` changes identity, and a new observer reports at once if the trigger is still in range, so keep the callback stable, skip calls while a page is loading, and stop rendering the trigger after the last page.
 
 ### Page transitions
 
