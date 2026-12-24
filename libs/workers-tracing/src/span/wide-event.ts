@@ -21,6 +21,7 @@ const WidePayload = Schema.Struct({
   route: Schema.optional(Schema.String),
   method: Schema.optional(Schema.String),
   durationMs: Schema.optional(Schema.Finite),
+  streamMs: Schema.optional(Schema.Finite),
   hasError: Schema.optional(Schema.Boolean),
   verifyMarker: Schema.optional(Schema.String),
   traceId: Schema.optional(Schema.String),
@@ -36,6 +37,7 @@ const EnvelopeSource = Schema.Struct({
 
 /** @hime5 workers-tracing.wide-event.envelope-meta */
 const EnvelopeMetadata = Schema.Struct({
+  id: Schema.optional(Schema.String),
   service: Schema.optional(Schema.String),
   traceId: Schema.optional(Schema.String),
 });
@@ -121,6 +123,27 @@ const toChildReceivedSpan =
     ...optionalProp("attributes", Option.fromUndefinedOr(child.attributes)),
   });
 
+/** @hime5 workers-tracing.wide-event.no-time */
+const NO_TIME = 0;
+
+const eventIdOf = (
+  { service, route, method, timestampMs }: typeof WidePayload.Type,
+  metaId: Option.Option<string>,
+): string =>
+  Option.getOrElse(metaId, () =>
+    Arr.join([service ?? "", method ?? "", route ?? "", String(timestampMs)], ":"),
+  );
+
+const startOf = ({
+  timestampMs,
+  durationMs = NO_TIME,
+  streamMs = NO_TIME,
+}: typeof WidePayload.Type): Option.Option<bigint> =>
+  pipe(
+    Option.fromUndefinedOr(timestampMs),
+    Option.map((ended) => BigInt(Math.trunc(ended - durationMs - streamMs)) * NANOS_PER_MILLI),
+  );
+
 const buildWideContext = (raw: unknown, payload: typeof WidePayload.Type): WideSpanContext => {
   const meta = pipe(
     decodeEnvelope(raw),
@@ -130,6 +153,10 @@ const buildWideContext = (raw: unknown, payload: typeof WidePayload.Type): WideS
     meta,
     Option.flatMap((item) => nonEmpty(item.service)),
   );
+  const metaId = pipe(
+    meta,
+    Option.flatMap((item) => nonEmpty(item.id)),
+  );
   const metaTraceId = pipe(
     meta,
     Option.flatMap((item) => nonEmpty(item.traceId)),
@@ -137,12 +164,9 @@ const buildWideContext = (raw: unknown, payload: typeof WidePayload.Type): WideS
   const traceId = resolveTraceId(payload, metaTraceId);
   return {
     traceId,
-    rootSpanId: `${traceId}:wide`,
+    rootSpanId: `${traceId}:wide:${eventIdOf(payload, metaId)}`,
     service: nonEmpty(payload.service).pipe(Option.orElse(() => metaService)),
-    startNano: pipe(
-      Option.fromUndefinedOr(payload.timestampMs),
-      Option.map((ms) => BigInt(Math.trunc(ms)) * NANOS_PER_MILLI),
-    ),
+    startNano: startOf(payload),
   };
 };
 

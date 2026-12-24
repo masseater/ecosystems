@@ -32,6 +32,8 @@ export default defineConfig({
 | `permissions`    | A `Permissions-Policy` that replaces the default for one page directory (its full output path, such as `site/work`).              |
 | `headTags`       | Tags injected into every page, such as a Web Analytics beacon.                                                                    |
 
+Cloudflare applies every rule that matches a path and joins the values of a header that several rules set, so the rule of a page below another page (and of an assets directory below a page) first detaches the headers it would inherit.
+
 Pages get COOP, CORP and `Cross-Origin-Embedder-Policy: credentialless`. Inline `<script>` elements are not hashed by this plugin: put their hash (from `inlineScriptHashes`, below) in `scriptSources`, or move the script to a file. Many inline `<style>` elements on one page can push its CSP line over 2,000 characters; move them to a stylesheet when the build reports it.
 
 ## Other generators: `headersFileFor`
@@ -68,7 +70,7 @@ export const headersFile = (
   );
 ```
 
-- `pageHashes({ entries, read })` reads every `.html` entry and returns the hashes of its executed inline scripts (no `src`, and a type of `module`, `importmap`, a JavaScript MIME type, or none). `inlineScriptHashes(html)` and `inlineStyleHashes(html)` do the same for one page; `sourceHash(text)` hashes one body.
+- `pageHashes({ entries, read })` reads every `.html` entry and returns the hashes of the inline scripts that a browser checks (no `src`, and a type of `module`, `importmap`, `speculationrules`, a JavaScript MIME type, an empty string, or none). `inlineScriptHashes(html)` and `inlineStyleHashes(html)` do the same for one page, including the contents of `<noscript>` and `<template>`; `sourceHash(text)` hashes one body.
 - `headersFileFor(immutablePaths)({ documentHeaders, pages })` writes a `/*` rule with the headers of `securityHeaders()` (which include `Cross-Origin-Embedder-Policy: require-corp`) and `documentHeaders`, one rule per page that first detaches and then sets that page's headers, and an immutable cache rule per path. Two of the 100 rules are taken, so at most 98 pages get their own rule.
 - `pageSlug("work/index.html")` is `work/`, and `pageSlug("about.html")` is `about`.
 - For a single-page app, `assetHeaders({ page, base })` from `@r_masseater/workers-otel/security-headers` writes the whole file: `page` headers on `<base>/*` and the immutable cache on `<base>/assets/*`.

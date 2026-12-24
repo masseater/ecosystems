@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Schema, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Schema, pipe } from "effect";
 
 import type { TailSampleBuffer, TailSampleLogEntry, TailSampleSpanSummary } from "./decision.ts";
 
@@ -14,13 +14,16 @@ const BUFFER_LIMIT_BYTES = 200_000;
 /** @hime5 workers-otel.tail-sampling.buffer.error-levels */
 const ERROR_LEVELS: readonly string[] = ["Error", "Fatal"];
 
+/** @hime5 workers-otel.tail-sampling.buffer.encoder */
+const encoder = new TextEncoder();
+
 /** @hime5 workers-otel.tail-sampling.buffer.encode-json */
 const encodeJson = Schema.encodeOption(Schema.fromJsonString(Schema.Unknown));
 
 const sizeOf = (value: unknown): number =>
   pipe(
     encodeJson(value),
-    Option.map(Str.length),
+    Option.map((text) => encoder.encode(text).byteLength),
     Option.getOrElse(() => ZERO),
   );
 
@@ -32,9 +35,9 @@ export const createTailSampleBuffer = (limitBytes = BUFFER_LIMIT_BYTES): TailSam
   let usedBytes = ZERO;
   let droppedLogs = ZERO;
   let droppedSpans = ZERO;
-  const fits = (value: unknown): boolean => {
+  const isKept = (value: unknown, isRequired: boolean): boolean => {
     const size = sizeOf(value);
-    if (usedBytes + size > limitBytes) {
+    if (!isRequired && usedBytes + size > limitBytes) {
       return false;
     }
     usedBytes += size;
@@ -42,14 +45,14 @@ export const createTailSampleBuffer = (limitBytes = BUFFER_LIMIT_BYTES): TailSam
   };
   return {
     recordLog: (entry): void => {
-      if (isErrorEntry(entry) || fits(entry)) {
+      if (isKept(entry, isErrorEntry(entry))) {
         logEntries.push(entry);
         return;
       }
       droppedLogs += ONE;
     },
     recordSpan: (summary): void => {
-      if (fits(summary)) {
+      if (isKept(summary, false)) {
         spanSummaries.push(summary);
         return;
       }

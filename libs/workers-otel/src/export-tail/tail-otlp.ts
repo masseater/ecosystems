@@ -30,6 +30,9 @@ type Attribute = TailStream.Attribute;
 /** @hime5 workers-otel.tail-otlp.scalar */
 type Scalar = string | boolean | number | bigint;
 
+/** @hime5 workers-otel.tail-otlp.int64-bits */
+const INT64_BITS = 64;
+
 /** @hime5 workers-otel.tail-otlp.scope-name */
 const SCOPE_NAME = "cloudflare-workers";
 
@@ -41,20 +44,28 @@ const intValue = (value: bigint): AnyValueInit => ({ value: { case: "intValue", 
 
 const doubleValue = (value: number): AnyValueInit => ({ value: { case: "doubleValue", value } });
 
+const isInt64 = (value: bigint): boolean => BigInt.asIntN(INT64_BITS, value) === value;
+
 const numberValue = (value: number): AnyValueInit =>
   Match.value(value).pipe(
     Match.when(
-      (whole: number) => Number.isInteger(whole),
+      (whole: number) => Number.isInteger(whole) && isInt64(BigInt(whole)),
       (whole) => intValue(BigInt(whole)),
     ),
     Match.orElse(doubleValue),
+  );
+
+const bigintValue = (value: bigint): AnyValueInit =>
+  Match.value(value).pipe(
+    Match.when(isInt64, intValue),
+    Match.orElse((huge) => stringValue(String(huge))),
   );
 
 const scalarValue = (value: Scalar): AnyValueInit =>
   Match.value(value).pipe(
     Match.when(Predicate.isString, stringValue),
     Match.when(Predicate.isBoolean, boolValue),
-    Match.when(Predicate.isBigInt, intValue),
+    Match.when(Predicate.isBigInt, bigintValue),
     Match.orElse(numberValue),
   );
 
@@ -72,7 +83,7 @@ const anyValue = (attribute: Attribute): AnyValueInit =>
   Match.value(attribute.value).pipe(
     Match.when(Predicate.isString, stringValue),
     Match.when(Predicate.isBoolean, boolValue),
-    Match.when(Predicate.isBigInt, intValue),
+    Match.when(Predicate.isBigInt, bigintValue),
     Match.when(Predicate.isNumber, numberValue),
     Match.orElse(arrayValue),
   );

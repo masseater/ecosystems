@@ -10,7 +10,7 @@ import {
   Tracer,
   pipe,
 } from "effect";
-import { HttpBody, HttpServerResponse } from "effect/http";
+import { HttpBody, HttpEffect, HttpServerResponse } from "effect/http";
 
 import { createTailSampleBuffer } from "./buffer.ts";
 import { formatWideEvent, shouldFlushTailSample } from "./decision.ts";
@@ -28,6 +28,21 @@ export { createTailSampleBuffer } from "./buffer.ts";
 
 /** @hime5 workers-otel.tail-sampling.effect-zero */
 const ZERO = 0;
+
+/** @hime5 workers-otel.tail-sampling.head-method */
+const HEAD = "HEAD";
+
+/** @hime5 workers-otel.tail-sampling.no-content-status */
+const NO_CONTENT = 204;
+
+/** @hime5 workers-otel.tail-sampling.reset-content-status */
+const RESET_CONTENT = 205;
+
+/** @hime5 workers-otel.tail-sampling.not-modified-status */
+const NOT_MODIFIED = 304;
+
+/** @hime5 workers-otel.tail-sampling.bodiless-statuses */
+const BODILESS_STATUSES: ReadonlySet<number> = new Set([NO_CONTENT, RESET_CONTENT, NOT_MODIFIED]);
 
 /** @hime5 workers-otel.tail-sampling.current-tail-sample-buffer */
 export const CurrentTailSampleBuffer = Context.Reference<Option.Option<TailSampleBuffer>>(
@@ -190,14 +205,26 @@ const buildFlushEffect =
 /** @hime5 workers-otel.tail-sampling.deferred-flush */
 interface DeferredFlush {
   readonly flush: Effect.Effect<void>;
+  readonly unread: Effect.Effect<void>;
   readonly defer: () => void;
   readonly unlessDeferred: Effect.Effect<void>;
 }
 
 const deferredFlush = (flushOf: (streamed: boolean) => Effect.Effect<void>): DeferredFlush => {
   let deferred = false;
+  let flushed = false;
+  const once = (streamed: boolean): Effect.Effect<void> =>
+    Effect.suspend(() => {
+      if (flushed) {
+        return Effect.void;
+      }
+      flushed = true;
+      return flushOf(streamed);
+    });
+  const unread = once(false);
   return {
-    flush: flushOf(true),
+    flush: once(true),
+    unread,
     defer: (): void => {
       deferred = true;
     },
@@ -205,27 +232,47 @@ const deferredFlush = (flushOf: (streamed: boolean) => Effect.Effect<void>): Def
       if (deferred) {
         return Effect.void;
       }
-      return flushOf(false);
+      return unread;
     }),
   };
 };
 
+const isBodyRead = (
+  { method }: Readonly<{ method: string }>,
+  { status, body }: HttpServerResponse.HttpServerResponse,
+): boolean => method !== HEAD && !BODILESS_STATUSES.has(status) && body instanceof HttpBody.Stream;
+
+const flushUnread =
+  (pending: DeferredFlush): HttpEffect.PreResponseHandler =>
+  (request, response) =>
+    Effect.suspend(() => {
+      if (isBodyRead(request, response)) {
+        return Effect.void;
+      }
+      return pending.unread;
+    }).pipe(Effect.as(response));
+
+const withBody = <Success extends object>(value: Success, body: HttpBody.HttpBody): Success =>
+  Object.assign(HttpServerResponse.empty(), value, { body });
+
 const flushAtStreamEnd =
   (pending: DeferredFlush) =>
-  <Success>(value: Success): Success => {
-    if (!HttpServerResponse.isHttpServerResponse(value)) {
-      return value;
-    }
-    const { body } = value;
-    if (!(body instanceof HttpBody.Stream)) {
-      return value;
-    }
-    pending.defer();
-    const flushed = body.stream.pipe(Stream.ensuring(pending.flush));
-    return Object.assign(value, {
-      body: HttpBody.stream(flushed, body.contentType, body.contentLength),
+  <Success>(value: Success): Effect.Effect<Success> =>
+    Effect.withFiber((fiber) => {
+      if (!HttpServerResponse.isHttpServerResponse(value)) {
+        return Effect.succeed(value);
+      }
+      const { body } = value;
+      if (!(body instanceof HttpBody.Stream)) {
+        return Effect.succeed(value);
+      }
+      pending.defer();
+      HttpEffect.appendPreResponseHandlerUnsafe(fiber.context, flushUnread(pending));
+      const flushed = body.stream.pipe(Stream.ensuring(pending.flush));
+      return Effect.succeed(
+        withBody(value, HttpBody.stream(flushed, body.contentType, body.contentLength)),
+      );
     });
-  };
 
 const traceIdAtStart = (explicit: string | undefined): Effect.Effect<Option.Option<string>> =>
   Effect.all([Effect.flatten(PlatformTraceId), Effect.option(Effect.currentSpan)], {
@@ -258,7 +305,7 @@ export const withTailSampling =
         Effect.provideService(Tracer.Tracer, tracer),
         Effect.provideService(CurrentTailSampleBuffer, Option.some(buffer)),
         Effect.provideService(References.CurrentLoggers, loggers),
-        Effect.map(flushAtStreamEnd(pending)),
+        Effect.flatMap(flushAtStreamEnd(pending)),
         Effect.ensuring(pending.unlessDeferred),
       );
     });

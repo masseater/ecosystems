@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Order, Record as Rec, String as Str, pipe } from "effect";
 import type { HtmlTagDescriptor, Plugin, Rolldown } from "vite-plus";
 
 import {
@@ -7,6 +7,7 @@ import {
   contentSecurityPolicy,
 } from "#/policy/index.ts";
 import {
+  detachLines,
   headerLines,
   inlineStyleHashes,
   renderHeadersFile,
@@ -49,16 +50,19 @@ const scriptSourcesOf =
 const homePattern = (home: string): string =>
   pipe([home], Arr.filter(Str.isNonEmpty), Arr.prepend(""), Arr.append(""), Arr.join("/"));
 
+const isExactPage =
+  (home: string) =>
+  (page: string): boolean =>
+    page === home || Str.isEmpty(page);
+
 const pagePattern =
   (home: string) =>
-  (page: string): string =>
-    Option.match(
-      Option.liftPredicate(page, (name) => name !== home),
-      {
-        onNone: () => homePattern(home),
-        onSome: (name) => `/${name}/*`,
-      },
-    );
+  (page: string): string => {
+    if (isExactPage(home)(page)) {
+      return homePattern(page);
+    }
+    return `/${page}/*`;
+  };
 
 const headersOf =
   (permissions: StaticPageHeadersOptions["permissions"]) =>
@@ -68,29 +72,59 @@ const headersOf =
       onSome: (policy) => ({ ...SECURITY_HEADERS_CREDENTIALLESS, "Permissions-Policy": policy }),
     });
 
+/** @hime5 workers-otel.static-page-headers.rule */
+interface Rule {
+  readonly directory: string;
+  readonly pattern: string;
+  readonly headers: Readonly<Record<string, string>>;
+}
+
 const pageRule =
   ({ home = "", ...options }: StaticPageHeadersOptions) =>
-  ({ page, hashes }: PageStyles): readonly string[] => [
-    pagePattern(home)(page),
-    ...headerLines(headersOf(options.permissions)(page)),
-    `  Content-Security-Policy: ${contentSecurityPolicy({
-      script: scriptSourcesOf(options.scriptSources)(page),
-      style: hashes,
-      image: ["blob:"],
-      connect: options.connectSources ?? [],
-      styleAttr: true,
-    })}`,
-  ];
+  ({ page, hashes }: PageStyles): Rule => ({
+    directory: page,
+    pattern: pagePattern(home)(page),
+    headers: {
+      ...headersOf(options.permissions)(page),
+      "Content-Security-Policy": contentSecurityPolicy({
+        script: scriptSourcesOf(options.scriptSources)(page),
+        style: hashes,
+        image: ["blob:"],
+        connect: options.connectSources ?? [],
+        styleAttr: true,
+      }),
+    },
+  });
 
-const assetsRule = (assetsDir: string): readonly string[] => [
-  `/${assetsDir}/*`,
-  ...headerLines(SECURITY_HEADERS_CREDENTIALLESS),
-  `  Cache-Control: ${ASSET_CACHE_CONTROL}`,
-];
+const assetsRule = (assetsDir: string): Rule => ({
+  directory: assetsDir,
+  pattern: `/${assetsDir}/*`,
+  headers: { ...SECURITY_HEADERS_CREDENTIALLESS, "Cache-Control": ASSET_CACHE_CONTROL },
+});
+
+const inheritedLines =
+  (above: readonly PageStyles[], home: string) =>
+  ({ directory, headers }: Rule): readonly string[] => {
+    const inherits = pipe(
+      above,
+      Arr.some(({ page }) => !isExactPage(home)(page) && Str.startsWith(`${page}/`)(directory)),
+    );
+    if (inherits) {
+      return detachLines(headers);
+    }
+    return [];
+  };
 
 const headersFile = (options: StaticPageHeadersOptions, pages: readonly PageStyles[]): string => {
-  const rules = pipe(pages, Arr.map(pageRule(options)));
-  return renderHeadersFile([...rules, assetsRule(options.assetsDir)]);
+  const inherited = inheritedLines(pages, options.home ?? "");
+  const outerFirst = pipe(pages, Arr.sortBy(Order.mapInput(Order.String, ({ page }) => page)));
+  const rules = [...pipe(outerFirst, Arr.map(pageRule(options))), assetsRule(options.assetsDir)];
+  return renderHeadersFile(
+    pipe(
+      rules,
+      Arr.map((rule) => [rule.pattern, ...inherited(rule), ...headerLines(rule.headers)]),
+    ),
+  );
 };
 
 const pageOf = (fileName: string): Option.Option<string> => {
