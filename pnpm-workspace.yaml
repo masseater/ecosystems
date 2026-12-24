@@ -210,6 +210,8 @@ permissions:
     skills: true
   "@r_masseater/quinvaro":
     skills: true
+  "@r_masseater/quorvane":
+    skills: true
   "@r_masseater/react-ui":
     skills: true
   "@r_masseater/repo-kit":

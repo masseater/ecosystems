@@ -8,5 +8,4 @@ This workspace draws infographics from a figure written in narrowed TypeScript. 
 - Typst's `top`, `bottom`, `left`, `right`, `center` and `horizon` are alignments. Do not name a variable after them.
 - Do not vendor Typst packages: CeTZ is LGPL-3.0. Draw with Typst's own `curve`, `place` and `measure`.
 - Icons come from `@material-symbols/svg-400` and are mounted only when a figure names them in an `icon` field.
-- quorvane is private and bundled into `dist`, so it stays a devDependency.
 - The feature layer compiles and does no file reading. `src/render.ts` reads the parts and icons and provides the Node services, so the effects it uses stay out of the exports.

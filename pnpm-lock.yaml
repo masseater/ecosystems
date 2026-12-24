@@ -717,9 +717,9 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
-      fastest-levenshtein:
-        specifier: 'catalog:'
-        version: 1.0.16
+      '@r_masseater/quorvane':
+        specifier: workspace:*
+        version: link:../quorvane
       mdast-util-from-markdown:
         specifier: 'catalog:'
         version: 2.1.0(supports-color@10.2.2)
@@ -732,9 +732,6 @@ importers:
       micromark-extension-gfm:
         specifier: 'catalog:'
         version: 3.0.0
-      oxc-parser:
-        specifier: 'catalog:'
-        version: 0.163.0
       parse5:
         specifier: 'catalog:'
         version: 8.1.1
@@ -754,9 +751,6 @@ importers:
       '@r_masseater/quinvaro':
         specifier: workspace:*
         version: link:../quinvaro
-      '@r_masseater/quorvane':
-        specifier: workspace:*
-        version: link:../quorvane
       '@types/mdast':
         specifier: 'catalog:'
         version: 4.0.4
@@ -1393,9 +1387,6 @@ importers:
 
   libs/quorvane:
     dependencies:
-      '@r_masseater/node-repo':
-        specifier: workspace:*
-        version: link:../node-repo
       fastest-levenshtein:
         specifier: 'catalog:'
         version: 1.0.16
@@ -1412,6 +1403,9 @@ importers:
       '@effect/vitest':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vitest@5.1.2)
+      '@r_masseater/node-repo':
+        specifier: workspace:*
+        version: link:../node-repo
       '@r_masseater/quinvaro':
         specifier: workspace:*
         version: link:../quinvaro
@@ -1532,6 +1526,9 @@ importers:
 
   libs/swipe-cards:
     dependencies:
+      '@r_masseater/node-repo':
+        specifier: workspace:*
+        version: link:../node-repo
       '@r_masseater/quinvaro':
         specifier: workspace:*
         version: link:../quinvaro
@@ -1540,6 +1537,9 @@ importers:
         version: link:../quorvane
     devDependencies:
       '@effect/platform-node-shared':
+        specifier: 'catalog:'
+        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+      '@effect/sql-sqlite-node':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@effect/vitest':
@@ -1572,12 +1572,9 @@ importers:
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
-      fastest-levenshtein:
-        specifier: 'catalog:'
-        version: 1.0.16
-      oxc-parser:
-        specifier: 'catalog:'
-        version: 0.163.0
+      '@r_masseater/quorvane':
+        specifier: workspace:*
+        version: link:../quorvane
     devDependencies:
       '@effect/platform-node-shared':
         specifier: 'catalog:'
@@ -1591,9 +1588,6 @@ importers:
       '@r_masseater/quinvaro':
         specifier: workspace:*
         version: link:../quinvaro
-      '@r_masseater/quorvane':
-        specifier: workspace:*
-        version: link:../quorvane
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -8787,10 +8781,6 @@ packages:
       kerberos:
         optional: true
 
-  minimatch@11.0.19:
-    resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
-    engines: {node: 20 || >=22}
-
   minimatch@11.0.20:
     resolution: {integrity: sha512-X7fy4MvfXcAfczUoo+PJm3HGgJQW6AeDXTjrfTSj3CQe7kWrSP34FataWix0jI5+nyhWFoLtnP9nuyKWjpOqhw==}
     engines: {node: 20 || >=22}
@@ -10947,7 +10937,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.19
+      minimatch: 11.0.20
     transitivePeerDependencies:
       - supports-color
 
@@ -15692,7 +15682,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.19
+      minimatch: 11.0.20
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -17161,11 +17151,6 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
-
-  minimatch@11.0.19:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.9
-      brace-expansion: 5.0.12
 
   minimatch@11.0.20:
     dependencies:
