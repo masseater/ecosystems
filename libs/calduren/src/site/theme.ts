@@ -56,6 +56,13 @@ h1 { margin: 0 0 28px; font-size: 2rem; line-height: 1.35; font-weight: 700; let
 .prose a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .prose code { padding: 0.1em 0.35em; border-radius: 4px; background: var(--soft); font: 0.88em var(--font-mono); }
 .prose img { max-width: 100%; height: auto; border-radius: 6px; }
+.prose li:has(> input) { list-style: none; }
+.prose li > input { width: 1.05em; height: 1.05em; margin: 0 0.5em 0 -1.5em; vertical-align: -0.15em; accent-color: var(--accent); }
+.prose sup { font-size: 0.75em; line-height: 0; }
+.prose sup a { padding: 0 0.15em; text-decoration: none; }
+.footnotes { margin-top: 2.4em; padding-top: 1.2em; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875em; }
+.footnotes li > p:last-of-type { display: inline; }
+.footnotes li > a:last-child { margin-left: 0.4em; text-decoration: none; }
 .prose hr { margin: 2.4em 0; border: 0; border-top: 1px solid var(--line); }
 .prose blockquote { margin: 0 0 1em; padding-left: 16px; border-left: 3px solid var(--line); color: var(--muted); }
 .code { position: relative; margin: 0 0 1.2em; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }

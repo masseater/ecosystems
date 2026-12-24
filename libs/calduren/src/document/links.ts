@@ -2,14 +2,15 @@ import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } f
 
 /** @hime5 calduren.document.links.safe-protocols */
 const SAFE_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:", "mailto:", "tel:"]);
-/** @hime5 calduren.document.links.safe-image-data-prefixes */
-const SAFE_IMAGE_DATA_PREFIXES: readonly string[] = [
-  "image/png;",
-  "image/jpeg;",
-  "image/jpg;",
-  "image/gif;",
-  "image/webp;",
-  "image/svg+xml;",
+/** @hime5 calduren.document.links.safe-image-types */
+const SAFE_IMAGE_TYPES: readonly string[] = [
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+  "image/svg+xml",
 ];
 
 export const isExternalLink = (href: string): boolean => URL.canParse(href);
@@ -25,8 +26,8 @@ const isSafeLink = (href: string): boolean => {
   if (url.protocol === "data:") {
     const lower = Str.toLowerCase(url.pathname);
     return pipe(
-      SAFE_IMAGE_DATA_PREFIXES,
-      Arr.some((prefix) => Str.startsWith(prefix)(lower)),
+      SAFE_IMAGE_TYPES,
+      Arr.some((type) => Str.startsWith(`${type};`)(lower) || Str.startsWith(`${type},`)(lower)),
     );
   }
   return false;
@@ -76,7 +77,7 @@ export const resolveInside = Effect.fn(function* resolveInside(
 
 export const decodePath = (encoded: string): Effect.Effect<string, DocumentError> =>
   Effect.try({
-    try: () => decodeURI(encoded),
+    try: () => decodeURIComponent(encoded),
     catch: () =>
       DocumentError.make({
         reason: `${encoded} is not a valid link: it has a % that is not followed by two hex digits`,

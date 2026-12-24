@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import { integer, record } from "fast-check";
+import { constantFrom, integer, oneof, record } from "fast-check";
 
 import { lehmer } from "./random.ts";
 
@@ -37,9 +37,18 @@ const MODULUS = 2_147_483_647n;
 /** @hime5 quinvaro.test.random.multiplier */
 const MULTIPLIER = 16_807n;
 
+/** @hime5 quinvaro.test.random.edge-seeds */
+const EDGE_SEEDS: readonly number[] = [ZERO, Number(MODULUS), -Number(MODULUS)];
+
+/** @hime5 quinvaro.test.random.seed-arb */
+const seedArb = oneof(constantFrom(...EDGE_SEEDS), integer());
+
 const drawsSpec = (seed: number, count: number): readonly number[] => {
   const draws: number[] = [];
-  let state = BigInt(seed);
+  let state = ((BigInt(seed) % MODULUS) + MODULUS) % MODULUS;
+  if (state === BigInt(ZERO)) {
+    state = BigInt(ONE);
+  }
   for (let index = ZERO; index < count; index += ONE) {
     state = (state * MULTIPLIER) % MODULUS;
     draws.push(Number(state) / Number(MODULUS));
@@ -52,13 +61,13 @@ oracleProperty({
   owns: ["src/random/random.ts#lehmer"],
   law: {
     statement:
-      "lehmer draws the Park-Miller sequence: each state is the previous one times 16807 modulo 2^31-1, divided by the modulus.",
+      "lehmer draws the Park-Miller sequence: each state is the previous one times 16807 modulo 2^31-1, divided by the modulus. A seed outside 1 to 2^31-2 is brought into it, so the sequence never stays at one value.",
     authority: AUTHORITY,
-    limits: "Evaluated on seeds from 1 to 2^31-2 and up to 20 draws.",
+    limits: "Evaluated on seeds from -2^31 to 2^31 and up to 20 draws.",
   },
   histories: {
     arbitrary: record({
-      seed: integer({ min: 1, max: 2_147_483_646 }),
+      seed: seedArb,
       count: integer({ min: 0, max: 20 }),
     }),
     runs: RUNS,

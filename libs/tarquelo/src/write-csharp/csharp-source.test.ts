@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { Effect, Schema, String as Str } from "effect";
+import { Effect, Record as Rec, Schema, String as Str } from "effect";
 
 import { csharpSource } from "./csharp-source.ts";
 
@@ -10,6 +10,9 @@ const HEADER = "// test";
 const Point = Schema.Struct({ x: Schema.Finite, label: Schema.String }).annotate({
   identifier: "Point",
 });
+
+/** @hime5 tarquelo.test.csharp-source.moved */
+const Moved = Schema.Struct({ by: Schema.Finite }).annotate({ identifier: "Point" });
 
 it.effect("a struct becomes a class with its name in the namespace", () =>
   Effect.gen(function* writesClass() {
@@ -67,5 +70,42 @@ it.effect("a type that would have no name in C# is refused", () =>
     );
 
     expect(error).toMatchObject({ _tag: "UnsupportedSchema", path: "Label" });
+  }),
+);
+
+/** @hime5 tarquelo.test.csharp-source.clashes */
+const clashes: Readonly<Record<string, Parameters<typeof csharpSource>[1]["types"]>> = {
+  "a key that another schema has as its identifier": { Point: Schema.Struct({}), Origin: Point },
+  "two schemas with one identifier": { Origin: Point, Other: Moved },
+};
+
+it.effect.each(Rec.toEntries(clashes))("%s is refused", ([, types]) =>
+  Effect.gen(function* refused() {
+    const error = yield* Effect.flip(
+      csharpSource(HEADER, { namespace: "Sample.Protocol", json: "NewtonSoft", types }),
+    );
+
+    expect(error).toMatchObject({
+      reason: "another schema has the same name, or a recursive schema has no identifier",
+    });
+  }),
+);
+
+it.effect("whole numbers beyond long become doubles and infinities are refused", () =>
+  Effect.gen(function* limits() {
+    const definitions = { namespace: "Sample.Protocol", json: "NewtonSoft", types: {} } as const;
+    const source = yield* csharpSource(HEADER, {
+      ...definitions,
+      constants: { Physics: { Atoms: 6.022e23 } },
+    });
+    const error = yield* Effect.flip(
+      csharpSource(HEADER, {
+        ...definitions,
+        constants: { Physics: { Limit: Number.POSITIVE_INFINITY } },
+      }),
+    );
+
+    expect(source).toContain("public const double Atoms = 6.022e+23;");
+    expect(error).toMatchObject({ path: "Physics.Limit" });
   }),
 );

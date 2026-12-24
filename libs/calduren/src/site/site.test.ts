@@ -153,6 +153,69 @@ layer(services)("build refusals", (test) => {
   );
 });
 
+/** @hime5 calduren.site.site.test.anchored-pages */
+const anchoredPages = Effect.gen(function* anchoredPagesOf() {
+  const dir = yield* written({
+    "outline.ts": outlineOf(
+      '{ pages: [{ title: "A", file: "a.md" }, { title: "B", file: "b.md" }] }',
+    ),
+    "a.md": "# A\n\n[b](b.md#a-2) [c](b.md#日本語) [d](b.md#b) [e](#sidebar)\n\n## Sidebar\n",
+    "b.md": "# B\n\n## A-1\n\n## A\n\n## A\n\n## 日本語\n",
+  });
+  const built = yield* build(`${dir}/outline.ts`);
+  return { index: fileOf(built.files, "index.html"), other: fileOf(built.files, "b.html") };
+});
+
+layer(services)("links to headings", (test) => {
+  test.effect("numbers repeated headings as GitHub does and never reuses an id", () =>
+    Effect.gen(function* ids() {
+      const { index, other } = yield* anchoredPages;
+      const found = pipe(
+        Str.matchAll(/(?<=<h[12] id=")[^"]*/gu)(other),
+        Arr.fromIterable,
+        Arr.map(([id]) => id),
+      );
+
+      expect(found).toStrictEqual(["b", "a-1", "a", "a-2", "日本語"]);
+      expect(index).toContain('<h2 id="sidebar">');
+      expect(index).not.toContain('<nav class="sidebar" id="sidebar"');
+    }),
+  );
+
+  test.effect("refuses a link to a heading that is not there", () =>
+    Effect.gen(function* missing() {
+      const same = yield* failureOf("# T\n\n[x](#nowhere)\n\n## Part");
+      const other = yield* failureOf("[x](a.md#nowhere)\n\n## Part");
+      const found = yield* failureOf("# T\n\n[x](#part) [y](a.md#t) [z](#)\n\n## Part");
+
+      expect(same).toBe("a.md links #nowhere, but the headings of a.md are #t, #part");
+      expect(other).toBe("a.md links a.md#nowhere, but the headings of a.md are #part");
+      expect(found).toBe("");
+    }),
+  );
+});
+
+layer(services)("assets", (test) => {
+  test.effect("publishes files whose flattened names are the same under different names", () =>
+    Effect.gen(function* assets() {
+      const dir = yield* written({
+        "outline.ts": outlineOf('{ pages: [{ title: "A", file: "a.md" }] }'),
+        "a.md": "![1](x/y.png) ![2](x-y.png) ![3](図%20%23.svg#icon)\n",
+      });
+      const built = yield* build(`${dir}/outline.ts`);
+      const index = fileOf(built.files, "index.html");
+
+      expect(built.assets).toStrictEqual([
+        ["assets/x-y.png", `${dir}/x/y.png`],
+        ["assets/x-y-2.png", `${dir}/x-y.png`],
+        ["assets/図 #.svg", `${dir}/図 #.svg`],
+      ]);
+      expect(index).toContain('src="assets/x-y-2.png"');
+      expect(index).toContain('src="assets/%E5%9B%B3%20%23.svg#icon"');
+    }),
+  );
+});
+
 layer(services)("code block languages", (test) => {
   test.effect("refuses a code block it cannot highlight", () =>
     Effect.gen(function* uncolored() {

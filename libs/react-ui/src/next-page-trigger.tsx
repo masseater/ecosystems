@@ -6,6 +6,9 @@ import type { ReactNode, RefCallback } from "react";
 /** @hime5 react-ui.next-page-trigger.lookahead-margin */
 const AHEAD = { rootMargin: "0px 0px 100% 0px" } as const;
 
+/** @hime5 react-ui.next-page-trigger.additions */
+const ADDITIONS = { childList: true, subtree: true } as const;
+
 export const NextPageTrigger = ({ onVisible }: Readonly<{ onVisible: () => void }>): ReactNode => {
   const watch: RefCallback<HTMLDivElement> = useCallback(
     (element) => {
@@ -22,8 +25,14 @@ export const NextPageTrigger = ({ onVisible }: Readonly<{ onVisible: () => void 
       return Option.match(Option.fromNullOr(element), {
         onNone: () => constVoid,
         onSome: (target) => {
+          const additions = new MutationObserver(() => {
+            observer.unobserve(target);
+            observer.observe(target);
+          });
           observer.observe(target);
+          additions.observe(target.parentNode ?? target, ADDITIONS);
           return () => {
+            additions.disconnect();
             observer.disconnect();
           };
         },

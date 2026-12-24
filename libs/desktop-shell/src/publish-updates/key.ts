@@ -24,8 +24,17 @@ const PUBLIC = ".pub";
 /** @hime5 desktop-shell.key.secrets-file */
 const SECRETS_FILE = "secrets.env";
 
+/** @hime5 desktop-shell.key.missing-status */
+const MISSING = "HTTP 404";
+
 const hasKey = Effect.fn(function* hasKey(environment: string) {
-  const present = yield* run("gh", ["api", `${environment}/secrets`, "--jq", ".secrets[].name"]);
+  const present = yield* run("gh", [
+    "api",
+    "--paginate",
+    `${environment}/secrets`,
+    "--jq",
+    ".secrets[].name",
+  ]);
   return pipe(present, Str.split("\n"), Arr.contains(SECRET));
 });
 
@@ -68,11 +77,19 @@ const report = Effect.fn(function* report(name: string, publicKey: string) {
   yield* fileSystem.writeFileString(summary, `${name}: \`${publicKey}\`\n`, { flag: "a" });
 });
 
+const ensureEnvironment = (api: string): ReturnType<typeof run> =>
+  run("gh", ["api", api]).pipe(
+    Effect.catchIf(
+      ({ message }) => Str.includes(MISSING)(message),
+      () => run("gh", ["api", "-X", "PUT", api]),
+    ),
+  );
+
 const ensureKey = Effect.fn(function* ensureKey(name: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const environment = environmentOf(name);
   const api = `repos/${repository}/environments/${environment}`;
-  yield* run("gh", ["api", "-X", "PUT", api]);
+  yield* ensureEnvironment(api);
   if (yield* hasKey(api)) {
     return Option.none();
   }

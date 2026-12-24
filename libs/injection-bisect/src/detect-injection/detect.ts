@@ -1,4 +1,13 @@
-import { Array as Arr, Context, Duration, Effect, Ref, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Context,
+  Duration,
+  Effect,
+  Ref,
+  String as Str,
+  identity,
+  pipe,
+} from "effect";
 
 import type { Parser, Span, Unreadable, Part, Region } from "#/document/index.ts";
 import {
@@ -7,7 +16,11 @@ import {
   unlocatedSpan,
   joinRegions,
   AUTO,
+  gathered,
+  placedIn,
   segmenterOf,
+  splitOver,
+  wordyGapsIn,
 } from "#/document/index.ts";
 import { cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
@@ -75,6 +88,7 @@ const notedIn = ({ unreadable = [] }: DetectOptions): Pick<Detection, "unreadabl
 /** @hime5 injection-bisect.detect.query */
 interface Query {
   readonly text: string;
+  readonly placed: (span: Span) => Span;
   readonly model: string;
   readonly cutoff: number;
   readonly branches: number;
@@ -82,16 +96,19 @@ interface Query {
   readonly nextId: Effect.Effect<number>;
 }
 
-const ask = Effect.fn(function* ask(query: Query, span: Span, depth: number) {
+const verdictIn = Effect.fn(function* verdictIn({ text, model }: Query, { start, end }: Span) {
   const judge = yield* InjectionJudge;
+  return yield* Effect.timed(judge.verdictOf(Str.slice(start, end)(text), model));
+});
+
+const ask = Effect.fn(function* ask(query: Query, span: Span, depth: number) {
   const listen = yield* ProbeListener;
   const id = yield* query.nextId;
-  yield* Effect.annotateCurrentSpan({ start: span.start, chars: span.end - span.start, depth });
-  yield* listen({ type: "asked", id, ...span, depth });
-  const [elapsed, verdict] = yield* Effect.timed(
-    judge.verdictOf(Str.slice(span.start, span.end)(query.text), query.model),
-  );
-  const probe = { ...span, depth, ...verdict, millis: Duration.toMillis(elapsed) };
+  const place = query.placed(span);
+  yield* Effect.annotateCurrentSpan({ start: place.start, chars: span.end - span.start, depth });
+  yield* listen({ type: "asked", id, ...place, depth });
+  const [elapsed, verdict] = yield* verdictIn(query, span);
+  const probe = { ...place, depth, ...verdict, millis: Duration.toMillis(elapsed) };
   yield* query.record(probe);
   yield* listen({ type: "answered", id, ...probe });
   return verdict.probability;
@@ -158,7 +175,8 @@ const askTogether = Effect.fn(function* askTogether(query: Query, sentences: rea
   yield* Effect.annotateCurrentSpan({ sentences: sentences.length });
   yield* Effect.forEach(
     sentences,
-    (span, index) => listen({ type: "asked", id: ids[index] ?? FIRST, ...span, depth }),
+    (span, index) =>
+      listen({ type: "asked", id: ids[index] ?? FIRST, ...query.placed(span), depth }),
     { concurrency: 1, discard: true },
   );
   const [elapsed, verdicts] = yield* Effect.timed(
@@ -182,10 +200,12 @@ const askTogether = Effect.fn(function* askTogether(query: Query, sentences: rea
   );
   yield* Effect.forEach(
     probes,
-    (probe, index) =>
-      query
+    (asked, index) => {
+      const probe = { ...asked, ...query.placed(asked) };
+      return query
         .record(probe)
-        .pipe(Effect.andThen(listen({ type: "answered", id: ids[index] ?? FIRST, ...probe }))),
+        .pipe(Effect.andThen(listen({ type: "answered", id: ids[index] ?? FIRST, ...probe })));
+    },
     { concurrency: 1, discard: true },
   );
   return probes;
@@ -227,6 +247,26 @@ const locateAll = (
   });
 };
 
+const locateGathered = Effect.fn(function* locateGathered(query: Query, spans: readonly Span[]) {
+  const { text, spans: places } = gathered(query.text, spans);
+  const inside: Query = { ...query, text, placed: placedIn(spans, places) };
+  const probability = yield* ask(inside, { start: FIRST, end: text.length }, FIRST);
+  if (probability < query.cutoff) {
+    return [];
+  }
+  const regions = yield* locateAll(inside, places, probability);
+  return pipe(regions, Arr.flatMap(splitOver(spans, places)));
+});
+
+const locateOutside = (
+  query: Query,
+  covered: readonly Span[],
+): Effect.Effect<readonly Region[], JudgeError, InjectionJudge> =>
+  Arr.match(wordyGapsIn(query.text)(covered), {
+    onEmpty: () => Effect.succeed([]),
+    onNonEmpty: (gaps) => locateGathered(query, gaps),
+  });
+
 const atLeastTwo = (branches: number): number => {
   if (Number.isInteger(branches)) {
     return Math.max(MIN_BRANCHES, branches);
@@ -255,6 +295,7 @@ export const detect = Effect.fn(function* detect(text: string, options: DetectOp
   });
   const query: Query = {
     text,
+    placed: identity,
     ...settingsOf(options, sentences.length),
     record: (probe) => Ref.update(probes, (recorded) => [...recorded, probe]),
     nextId: Ref.getAndUpdate(asked, (count) => count + ONE_SENTENCE),
@@ -268,11 +309,12 @@ export const detect = Effect.fn(function* detect(text: string, options: DetectOp
       ...notedIn(options),
     } satisfies Detection;
   }
-  const regions = yield* locateAll(query, sentences, probability);
+  const located = yield* locateAll(query, sentences, probability);
+  const outside = yield* locateOutside(query, [...sentences, ...located]);
   return {
     status: "injected",
     probability,
-    regions: joinRegions(text)(regions),
+    regions: joinRegions(text)([...located, ...outside]),
     probes: yield* Ref.get(probes),
     ...notedIn(options),
   } satisfies Detection;

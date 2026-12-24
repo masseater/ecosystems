@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, FileSystem, Option, Ref, Schema } from "effect";
+import { Array as Arr, Cause, Effect, FileSystem, Option, Order, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
 
 import { localDirectory } from "./directory.ts";
@@ -21,6 +21,9 @@ const NONE = 0;
 
 /** @hime5 node-repo.test.local-state.lock.once */
 const ONE = 1;
+
+/** @hime5 node-repo.test.local-state.lock.not-a-database */
+const NOT_A_DATABASE = "a text that is longer than the header of a database";
 
 layer(nodeServices)("once", (it) => {
   it.effect("skips the work while another caller is at it, and runs it after", () =>
@@ -44,6 +47,22 @@ layer(nodeServices)("once", (it) => {
 
       expect(failure).toBeInstanceOf(DownloadBroken);
       expect(later).toStrictEqual(Option.some("later"));
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("names a lock file it cannot use instead of taking it for another caller", () =>
+    Effect.gen(function* brokenLock() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.writeFileString(`${root}/install.lock`, NOT_A_DATABASE);
+      const cause = yield* once({ in: root, name: "install" }, Effect.succeed("done")).pipe(
+        Effect.sandbox,
+        Effect.flip,
+      );
+
+      expect(Cause.pretty(cause)).toContain(
+        `the lock ${root}/install.lock cannot be taken: file is not a database`,
+      );
     }).pipe(Effect.scoped),
   );
 });
@@ -92,6 +111,18 @@ layer(nodeServices)("localDirectory", (it) => {
       expect(failure).toBeInstanceOf(DownloadBroken);
       expect(isThere).toBe(false);
       expect(isFilled).toBe(true);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("clears away what a run that was killed left while it filled the directory", () =>
+    Effect.gen(function* killedFill() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.makeDirectory(`${root}/dictionary.filling/left/dictionary`, { recursive: true });
+      yield* localDirectory({ in: root, name: "dictionary", fill: () => Effect.void });
+      const files = yield* fs.readDirectory(root);
+
+      expect(Arr.sort(files, Order.String)).toStrictEqual(["dictionary", "dictionary.lock"]);
     }).pipe(Effect.scoped),
   );
 

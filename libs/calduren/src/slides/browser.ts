@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 
 import { reasonOf } from "@r_masseater/quinvaro";
-import { Effect, Predicate, Schema } from "effect";
+import { Effect, Path, Predicate, Schema } from "effect";
 import type { BrowserType } from "playwright";
 
 /** @hime5 calduren.slides.browser.playwright */
@@ -39,14 +39,17 @@ const playwright = Effect.fn(function* playwright() {
 /** @hime5 calduren.slides.browser.slide */
 export const SLIDE = { width: 1920, height: 1080 } as const;
 
+/** @internal */
 export const printedDeck = Effect.fn(function* printedDeck(htmlPath: string) {
+  const path = yield* Path.Path;
+  const url = yield* path.toFileUrl(htmlPath);
   const { chromium } = yield* playwright();
   const browser = yield* Effect.acquireRelease(
     browserCall(() => chromium.launch()),
     (opened) => browserCall(() => opened.close()).pipe(Effect.ignore()),
   );
   const page = yield* browserCall(() => browser.newPage({ viewport: SLIDE }));
-  yield* browserCall(() => page.goto(`file://${htmlPath}`, { waitUntil: "networkidle" }));
+  yield* browserCall(() => page.goto(url.href, { waitUntil: "networkidle" }));
   yield* browserCall(() => page.emulateMedia({ media: "print" }));
   return page;
 });

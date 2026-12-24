@@ -28,6 +28,7 @@ export interface Link {
 export interface PageProps {
   readonly docTitle: string;
   readonly pageTitle: string;
+  readonly titleId: Option.Option<string>;
   readonly standalone: boolean;
   readonly groups: readonly NavGroup[];
   readonly current: string;
@@ -41,6 +42,8 @@ export interface PageProps {
   readonly fonts: string;
 }
 
+/** @hime5 calduren.site.page.sidebar-id */
+const SIDEBAR_ID = "nav:sidebar";
 /** @hime5 calduren.site.page.icon-paths */
 const ICON_PATHS = { panel: "M4 5h16v14H4z M9 5v14", chevron: "M9 6l6 6-6 6" } as const;
 /** @hime5 calduren.site.page.icon-size */
@@ -85,7 +88,7 @@ const Sidebar = (groups: readonly NavGroup[], current: string): Html => {
   };
   return el(
     "nav",
-    { class: "sidebar", id: "sidebar", "aria-label": "ページ一覧" },
+    { class: "sidebar", id: SIDEBAR_ID, "aria-label": "ページ一覧" },
     pipe(groups, Arr.map(section)),
   );
 };
@@ -168,7 +171,7 @@ const topbarOf = (props: PageProps): Html =>
       {
         type: "button",
         class: "sidebar-toggle",
-        "aria-controls": "sidebar",
+        "aria-controls": SIDEBAR_ID,
         "aria-expanded": "true",
         "aria-label": "サイドバー",
       },
@@ -182,7 +185,7 @@ const articleOf = (props: PageProps): Html =>
     "article",
     { class: "article" },
     Breadcrumb(props.trail),
-    el("h1", {}, props.pageTitle),
+    el("h1", optional("id", props.titleId), props.pageTitle),
     Toc(props.toc, true),
     el("div", { class: "prose" }, props.body),
     Pager(props.prev, props.next),

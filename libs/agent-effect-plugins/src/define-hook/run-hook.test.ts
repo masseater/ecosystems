@@ -148,12 +148,23 @@ const answersAntigravityToolCalls = Effect.gen(function* answersAntigravityToolC
   ]);
 });
 
-const prompted = (prompt: string): object => ({
+const prompted = (prompt: string, invocationNum: number): object => ({
   ...conversation,
   hookEventName: "PreInvocation",
   lastUserInput: prompt,
-  invocationNum: 0,
+  invocationNum,
 });
+
+/** @hime5 agent-effect-plugins.test.run-hook.invocation */
+const INVOCATION = { first: 0, second: 1 } as const;
+
+/** @hime5 agent-effect-plugins.test.run-hook.prompts */
+const PROMPTS = [
+  prompted("hi", INVOCATION.first),
+  prompted("hi", INVOCATION.second),
+  prompted("hi", INVOCATION.first),
+  prompted("next", INVOCATION.second),
+];
 
 const promptAnswer = Effect.fn(function* promptAnswer(input: object) {
   const text = yield* written(input, handle(both));
@@ -164,13 +175,9 @@ const promptAnswer = Effect.fn(function* promptAnswer(input: object) {
 const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   const fs = yield* FileSystem.FileSystem;
   const cache = yield* fs.makeTempDirectoryScoped({ prefix: "agent-effect-plugins-" });
-  const answers = yield* Effect.forEach(
-    [prompted("hi"), prompted("hi"), prompted("next")],
-    promptAnswer,
-    {
-      concurrency: 1,
-    },
-  ).pipe(
+  const answers = yield* Effect.forEach(PROMPTS, promptAnswer, {
+    concurrency: 1,
+  }).pipe(
     Effect.provideService(
       ConfigProvider.ConfigProvider,
       ConfigProvider.fromUnknown({ XDG_CACHE_HOME: cache }),
@@ -180,6 +187,7 @@ const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   expect(answers).toStrictEqual([
     { injectSteps: [{ systemMessage: { systemMessage: "hi" } }] },
     {},
+    { injectSteps: [{ systemMessage: { systemMessage: "hi" } }] },
     { injectSteps: [{ systemMessage: { systemMessage: "next" } }] },
   ]);
 });
@@ -218,6 +226,76 @@ const blocksByAnswering = Effect.gen(function* blocksByAnswering() {
   ]);
 });
 
+/** @hime5 agent-effect-plugins.test.run-hook.refuse */
+const refuse = Effect.succeed(deny("no"));
+
+const refusing = (matcher: string): Effect.Effect<void, never, Stdio.Stdio> =>
+  handle(
+    defineHook({
+      entry: "file:///plugin/hooks/refuse.ts",
+      on: { PreToolUse: { matcher } },
+      run: () => refuse,
+    }),
+  ).pipe(Effect.orDie);
+
+/** @hime5 agent-effect-plugins.test.run-hook.push-tool */
+const PUSH = "mcp__github__push";
+
+/** @hime5 agent-effect-plugins.test.run-hook.matcher-case */
+type MatcherCase = Readonly<{ matcher: string; tool: string; decision: string }>;
+
+/** @hime5 agent-effect-plugins.test.run-hook.matcher-cases */
+const MATCHER_CASES: readonly MatcherCase[] = [
+  { matcher: PUSH, tool: "mcp_github_push", decision: "deny" },
+  { matcher: PUSH, tool: "mcp_github_push_files", decision: "allow" },
+  { matcher: `Edit, ${PUSH}`, tool: "mcp_github_push", decision: "deny" },
+  { matcher: "mcp__github", tool: "mcp_github_push", decision: "allow" },
+  { matcher: "mcp__github__.*", tool: "mcp_github_push_files", decision: "deny" },
+  { matcher: "*", tool: "run_command", decision: "deny" },
+  { matcher: String.raw`^mcp__github\-x`, tool: "run_command", decision: "allow" },
+];
+
+const decodeDecision = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(Schema.Struct({ decision: Schema.String })),
+);
+
+const decisionFor = Effect.fn(function* decisionFor({ matcher, tool }: MatcherCase) {
+  const text = yield* written(antigravityCall(tool, {}), refusing(matcher));
+  const { decision } = yield* decodeDecision(text);
+  return decision;
+});
+
+/** @hime5 agent-effect-plugins.test.run-hook.compares-a-matcher-like-claude-code */
+const comparesAMatcherLikeClaudeCode = Effect.gen(function* comparesAMatcherLikeClaudeCode() {
+  const decisions = yield* Effect.forEach(MATCHER_CASES, decisionFor, { concurrency: 1 });
+
+  expect(decisions).toStrictEqual(
+    pipe(
+      MATCHER_CASES,
+      Arr.map(({ decision }) => decision),
+    ),
+  );
+});
+
+const startedBy = (matcher: string): Effect.Effect<void, never, Stdio.Stdio> =>
+  handle(
+    defineHook({
+      entry: "file:///plugin/hooks/started.ts",
+      on: { SessionStart: { matcher } },
+      run: (input) => Effect.succeed(addContext("SessionStart", input.source)),
+    }),
+  ).pipe(Effect.orDie);
+
+/** @hime5 agent-effect-plugins.test.run-hook.matches-the-session-source */
+const matchesTheSessionSource = Effect.gen(function* matchesTheSessionSource() {
+  const session = { ...conversation, hookEventName: "SessionStart" };
+  const started = yield* written(session, startedBy("startup|resume"));
+  const compacted = yield* written(session, startedBy("compact"));
+
+  expect(started).toContain("startup");
+  expect(compacted).toBe("{}");
+});
+
 layer(nodeServices)("handle", (test) => {
   test.effect("answers with the hook's decision", () => answersWithTheDecision);
 
@@ -239,6 +317,16 @@ layer(nodeServices)("handle", (test) => {
   test.effect(
     "adds Antigravity's session context as a system message",
     () => startsTheSessionInAntigravity,
+  );
+
+  test.effect(
+    "compares a matcher of plain names exactly, and any other as a pattern",
+    () => comparesAMatcherLikeClaudeCode,
+  );
+
+  test.effect(
+    "compares the matcher of a session start with its source",
+    () => matchesTheSessionSource,
   );
 });
 

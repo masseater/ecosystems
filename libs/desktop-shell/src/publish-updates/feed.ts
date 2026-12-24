@@ -8,12 +8,15 @@ import {
   Option,
   Path,
   Record as Rec,
+  Result,
   Schema,
+  SemVer,
   String as Str,
   pipe,
 } from "effect";
 
 import { feedOf, manifest } from "#/publish-updates/manifest.ts";
+import type { Manifest } from "#/publish-updates/manifest.ts";
 
 /** @hime5 desktop-shell.feed.assets-directory */
 const ASSETS = "release-assets";
@@ -28,10 +31,17 @@ const SIGNATURE = ".sig";
 const START = 0;
 
 /** @hime5 desktop-shell.feed.targets */
-const TARGETS: readonly (readonly [suffix: string, platform: string])[] = [
-  ["_x64-setup.exe", "windows-x86_64"],
-  ["_aarch64.app.tar.gz", "darwin-aarch64"],
-  ["_amd64.AppImage", "linux-x86_64"],
+const TARGETS: readonly (readonly [suffix: string, platforms: readonly string[]])[] = [
+  ["_x64-setup.exe", ["windows-x86_64"]],
+  ["_x86-setup.exe", ["windows-i686"]],
+  ["_arm64-setup.exe", ["windows-aarch64"]],
+  ["_aarch64.app.tar.gz", ["darwin-aarch64"]],
+  ["_x64.app.tar.gz", ["darwin-x86_64"]],
+  ["_universal.app.tar.gz", ["darwin-aarch64", "darwin-x86_64"]],
+  ["_amd64.AppImage", ["linux-x86_64"]],
+  ["_i386.AppImage", ["linux-i686"]],
+  ["_aarch64.AppImage", ["linux-aarch64"]],
+  ["_armhf.AppImage", ["linux-armv7"]],
 ];
 
 /** @hime5 desktop-shell.publish-updates.platform-schema */
@@ -48,11 +58,11 @@ const LatestJson = Schema.fromJsonString(
 );
 
 /** @internal */
-export const platformOf = (file: string): Option.Option<string> =>
+export const platformsOf = (file: string): readonly string[] =>
   pipe(
     TARGETS,
-    Arr.findFirst(([suffix]) => Str.endsWith(suffix)(file)),
-    Option.map(([, platform]) => platform),
+    Arr.filter(([suffix]) => Str.endsWith(suffix)(file)),
+    Arr.flatMap(([, platforms]) => platforms),
   );
 
 /** @hime5 desktop-shell.feed.signed-installers */
@@ -67,13 +77,21 @@ const signed = Effect.gen(function* signed() {
   );
 });
 
-const entryOf = Effect.fn(function* entryOf(file: string, download: string) {
+const entriesOf = Effect.fn(function* entriesOf(file: string, download: string) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const signature = yield* fileSystem.readFileString(`${file}${SIGNATURE}`);
-  return Option.map(
-    platformOf(file),
-    (platform) => [platform, { url: `${download}/${path.basename(file)}`, signature }] as const,
+  const platforms = platformsOf(file);
+  if (Arr.isReadonlyArrayEmpty(platforms)) {
+    yield* Effect.logWarning(
+      `${file} is signed but left out of the feed: its ending names no platform`,
+    );
+  }
+  return pipe(
+    platforms,
+    Arr.map(
+      (platform) => [platform, { url: `${download}/${path.basename(file)}`, signature }] as const,
+    ),
   );
 });
 
@@ -81,10 +99,10 @@ const latestFor = Effect.fn(function* latestFor(tag: string, version: string) {
   const repository = yield* Config.String("GITHUB_REPOSITORY");
   const download = `https://github.com/${repository}/releases/download/${tag}`;
   const files = yield* signed;
-  const entries = yield* Effect.forEach(files, (file) => entryOf(file, download), {
+  const entries = yield* Effect.forEach(files, (file) => entriesOf(file, download), {
     concurrency: 1,
   });
-  const platforms = Rec.fromEntries(Arr.getSomes(entries));
+  const platforms = Rec.fromEntries(Arr.flatten(entries));
   if (Rec.isEmptyRecord(platforms)) {
     return yield* Effect.die(`${ASSETS} has no signed installer`);
   }
@@ -129,16 +147,51 @@ const writeLatest = Effect.fn(function* writeLatest(tag: string, version: string
   return file;
 });
 
+const offered = Effect.fn(function* offered(feed: string) {
+  const repository = yield* Config.String("GITHUB_REPOSITORY");
+  const text = yield* run("gh", [
+    "release",
+    "download",
+    feed,
+    "--repo",
+    repository,
+    "--pattern",
+    LATEST,
+    "--output",
+    "-",
+  ]);
+  const { version } = yield* Schema.decodeEffect(LatestJson)(text);
+  return version;
+});
+
+const parsed = (version: string): Option.Option<SemVer.SemVer> =>
+  Result.getSuccess(SemVer.parse(version));
+
+const isNewer = (one: string, other: string): boolean =>
+  pipe(
+    Option.all([parsed(one), parsed(other)]),
+    Option.exists(([first, second]) => SemVer.isGreaterThan(first, second)),
+  );
+
+const upload = Effect.fn(function* upload(feed: string, { name, version }: Manifest) {
+  const repository = yield* Config.String("GITHUB_REPOSITORY");
+  const tag = yield* Config.String("RELEASE_TAG");
+  const file = yield* writeLatest(tag, version);
+  yield* ensureFeed(feed, `${name} updates`);
+  yield* run("gh", ["release", "upload", feed, file, "--repo", repository, "--clobber"]);
+});
+
 /**
  * @hime5 desktop-shell.feed.updater-feed
  * @internal
  */
 export const updaterFeed = Effect.gen(function* updaterFeed() {
-  const repository = yield* Config.String("GITHUB_REPOSITORY");
-  const tag = yield* Config.String("RELEASE_TAG");
-  const { name, version } = yield* manifest;
-  const file = yield* writeLatest(tag, version);
-  const feed = feedOf(name);
-  yield* ensureFeed(feed, `${name} updates`);
-  yield* run("gh", ["release", "upload", feed, file, "--repo", repository, "--clobber"]);
+  const release = yield* manifest;
+  const feed = feedOf(release.name);
+  const before = yield* offered(feed).pipe(Effect.option);
+  if (Option.exists(before, (version) => isNewer(version, release.version))) {
+    yield* Effect.log(`${feed} already offers a newer version than ${release.version}; it stays`);
+    return;
+  }
+  yield* upload(feed, release);
 });

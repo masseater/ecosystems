@@ -1,4 +1,4 @@
-import { Duration, Effect, Option, Schedule, pipe } from "effect";
+import { Duration, Effect, Option, Predicate, Schedule, pipe } from "effect";
 
 /** @hime5 morvexa.parent-process.check-interval */
 const CHECK_INTERVAL = Duration.fromInputUnsafe("2 seconds");
@@ -6,11 +6,14 @@ const CHECK_INTERVAL = Duration.fromInputUnsafe("2 seconds");
 /** @hime5 morvexa.parent-process.signal-probe */
 const SIGNAL_PROBE = 0;
 
+/** @hime5 morvexa.parent-process.not-permitted */
+const NOT_PERMITTED = "EPERM";
+
 const isAlive = (pid: number): boolean => {
   try {
     return globalThis.process.kill(pid, SIGNAL_PROBE);
-  } catch {
-    return false;
+  } catch (error) {
+    return Predicate.hasProperty(error, "code") && error.code === NOT_PERMITTED;
   }
 };
 

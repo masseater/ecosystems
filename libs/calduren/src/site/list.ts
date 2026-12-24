@@ -1,4 +1,4 @@
-import { Array as Arr, pipe } from "effect";
+import { Array as Arr, Option, pipe } from "effect";
 import type { List, RootContent } from "mdast";
 
 import type { Block } from "./lines.ts";
@@ -22,6 +22,9 @@ export const listBlockOf = (
   start: startOf(node),
   items: pipe(
     node.children,
-    Arr.map((item) => convertChildren(item.children)),
+    Arr.map((item) => ({
+      checked: Option.fromNullishOr(item.checked),
+      blocks: convertChildren(item.children),
+    })),
   ),
 });

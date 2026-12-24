@@ -38,19 +38,21 @@ const insideRoot = (root: string, file: string): boolean =>
 | `afterFirstSegment(path)` | `"msch/src/index.test.ts"`                                                 |
 | `ancestors(path)`         | `["libs/msch/src", "libs/msch", "libs", ""]`                               |
 
+For an absolute path the topmost directory is `/`: `parent("/etc")` is `"/"`, `ancestors("/etc/ssl")` is `["/etc", "/", ""]`, and `parent("/")` is `""`, so a loop that climbs with `parent` ends at the empty string.
+
 `hasExtension([".ts", ".tsx"])(path)` tests the extension against a list, `isTestFile(path)` tests for `.test.ts` and the other `.test.*` suffixes in `TEST_FILE_SUFFIXES`, and `isTestFile(path, { suffixes })` takes your own list.
 
 ### Relate a path to a directory
 
-- `isWithin(directory)(path)` is true for the directory itself and everything below it; `""` holds every path.
-- `isInside(directory)(path)` excludes the directory itself; `"."` holds every other path.
+- `isWithin(directory)(path)` is true for the directory itself and everything below it. `""` and `"."` hold every path, `"/"` holds every absolute path, and `libs` and `libs/` are the same directory.
+- `isInside(directory)(path)` excludes the directory itself.
 - `withinAny(directories)(path)` is `isWithin` for a list.
-- `below(directory)(path)` returns `Option` of the rest of the path, and `relativeTo(root)(file)` does the same after turning backslashes into `/`.
+- `below(directory)(path)` returns `Option` of the rest of the path when `isInside(directory)(path)` holds, and `relativeTo(root)(file)` does the same after turning backslashes into `/`.
 
 ### Edit a path string
 
 - `toPosix(path)` replaces every backslash.
-- `join(directory)(name)` and `joinAll(parts)` join with `/` and skip empty parts.
+- `join(directory)(name)` puts one `/` between the two and skips an empty one. `joinAll(parts)` puts `/` between all parts, empty ones too.
 - `withoutPrefix(prefix)(text)` and `withoutSuffix(suffix)(text)` remove an affix only when it is there; `afterPrefix(prefix)(text)` returns `Option` instead.
 - `trimSlashes({ leading, trailing })(path)` removes runs of `/` at the chosen ends.
 - `startsWithAny`, `endsWithAny` and `includesAny` take a list of strings and return a predicate.

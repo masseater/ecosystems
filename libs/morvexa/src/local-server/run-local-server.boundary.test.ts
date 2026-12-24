@@ -1,5 +1,9 @@
+import { createServer } from "node:net";
+import type { Server } from "node:net";
+
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
+import { localDirectory, once } from "@r_masseater/node-repo/local-state";
 import {
   Array as Arr,
   ConfigProvider,
@@ -8,6 +12,7 @@ import {
   Option,
   Path,
   Schedule,
+  Schema,
   String as Str,
   pipe,
 } from "effect";
@@ -16,9 +21,9 @@ import type { ChildProcessSpawner } from "effect/process";
 import { TestClock } from "effect/testing";
 import { vi } from "vite-plus/test";
 
-import { ENDPOINT_FILE, urlIn } from "#/contract/index.ts";
+import { ENDPOINT_FILE, HOST, ServerEndpoint, urlIn } from "#/contract/index.ts";
 
-import { Greetings, greeter } from "./greeter.test.worklet.ts";
+import { Greetings, greeter, greeterPlace } from "./greeter.test.worklet.ts";
 
 /** @hime5 morvexa.test.run-local-server.file-type */
 const FILE_TYPE = 0o1000;
@@ -28,6 +33,20 @@ const OWNER_ONLY = 0o600;
 
 /** @hime5 morvexa.test.run-local-server.poll */
 const POLL = "50 millis";
+
+/** @hime5 morvexa.test.run-local-server.stopping */
+const STOPPING = "1 second";
+
+/** @hime5 morvexa.test.run-local-server.any-port */
+const ANY_PORT = 0;
+
+/** @hime5 morvexa.test.run-local-server.stopping-server */
+const stopping = greeterPlace.pipe(
+  Effect.flatMap((place) => once(place, Effect.sleep(STOPPING))),
+  Effect.forkScoped,
+);
+
+const encodeEndpoint = Schema.encodeEffect(Schema.fromJsonString(ServerEndpoint));
 
 /** @hime5 morvexa.test.run-local-server.services */
 type Services =
@@ -117,6 +136,55 @@ layer(nodeServices)("skill task: run-local-server", (it) => {
         );
 
         expect([first, later]).toStrictEqual([Option.none(), Option.some("hello you")]);
+      }),
+    ),
+  );
+});
+
+const decodeAddress = Schema.decodeUnknownEffect(Schema.Struct({ port: Schema.Int }));
+
+const silentPort: Effect.Effect<number, never, Scope.Scope> = Effect.acquireRelease(
+  Effect.callback<Server>((resume) => {
+    const server = createServer().listen(ANY_PORT, HOST, () => {
+      resume(Effect.succeed(server));
+    });
+  }),
+  (server) => Effect.sync(() => server.close()),
+).pipe(
+  Effect.map((server) => server.address()),
+  Effect.flatMap(decodeAddress),
+  Effect.map(({ port }) => port),
+  Effect.orDie,
+);
+
+/** @hime5 morvexa.test.run-local-server.left-address */
+const leftAddress = Effect.gen(function* left() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = yield* greeterPlace.pipe(Effect.flatMap(localDirectory));
+  const endpoint = yield* encodeEndpoint({ port: yield* silentPort, token: "left" });
+  yield* fs.writeFileString(path.join(directory, ENDPOINT_FILE), endpoint);
+});
+
+layer(nodeServices)("a server that cannot be reached", (it) => {
+  it.effect("starts again when the first start gave way to a server that was stopping", () =>
+    inFreshCache(() =>
+      Effect.gen(function* givesWay() {
+        yield* stopping;
+        const answer = yield* FIRST_ANSWER_SOLUTIONS.correct;
+
+        expect(answer).toStrictEqual(Option.some("hello you"));
+      }),
+    ),
+  );
+
+  it.effect("starts one when another program that never answers took over its port", () =>
+    inFreshCache(() =>
+      Effect.gen(function* takenOver() {
+        yield* leftAddress;
+        const answer = yield* FIRST_ANSWER_SOLUTIONS.correct;
+
+        expect(answer).toStrictEqual(Option.some("hello you"));
       }),
     ),
   );

@@ -86,10 +86,10 @@ test("entry skills are those nobody needs first but others require", () => {
   expect(namesOf(entrySkills(SKILLS))).toStrictEqual(["server-setup"]);
 });
 
-test("requires that name a package and a skill match the skill", () => {
-  const skills = [typed("a", "core"), typed("b", "core", ["@scope/pkg#a"])];
+test("a skill that another package requires is not an entry skill", () => {
+  const skills = [typed("a", "core"), typed("b", "core", ["@scope/other#a"])];
 
-  expect(namesOf(entrySkills(skills))).toStrictEqual(["a"]);
+  expect(namesOf(entrySkills(skills))).toStrictEqual([]);
 });
 
 test("routes put each page in its own directory under the book", () => {

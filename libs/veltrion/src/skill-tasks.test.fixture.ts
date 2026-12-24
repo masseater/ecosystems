@@ -25,7 +25,7 @@ export const ISSUE_TOOL = {
   description: "Read one issue by its id.",
   inputSchema: {
     type: "object",
-    properties: { id: { anyOf: [{ type: "string" }, { type: "null" }] } },
+    properties: { id: { description: "The id of the issue, as text." } },
     required: ["id"],
   },
 } as const;

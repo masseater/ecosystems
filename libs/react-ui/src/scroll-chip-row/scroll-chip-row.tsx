@@ -39,15 +39,35 @@ const DIRECTIONS = { start: BACKWARD, end: FORWARD } as const;
 const marginOf = (scroller: HTMLElement): number =>
   pipe(getComputedStyle(scroller).scrollPaddingInlineStart, Str.replace(PIXELS, ""), Number);
 
+const towardsEnd = (scroller: HTMLElement): number => {
+  if (getComputedStyle(scroller).direction === "rtl") {
+    return BACKWARD;
+  }
+  return FORWARD;
+};
+
+const startGap = (scroller: HTMLElement, chip: HTMLElement): number => {
+  const view = scroller.getBoundingClientRect();
+  const { left, right } = chip.getBoundingClientRect();
+  if (towardsEnd(scroller) === BACKWARD) {
+    return view.right - right;
+  }
+  return left - view.left;
+};
+
 const revealChip = (scroller: HTMLElement, chip: HTMLElement): void => {
+  const direction = towardsEnd(scroller);
+  const scrolled = scroller.scrollLeft * direction;
   scroller.scrollTo({
-    left: revealOffset({
-      chipStart: chip.offsetLeft,
-      chipWidth: chip.offsetWidth,
-      viewWidth: scroller.clientWidth,
-      scrollLeft: scroller.scrollLeft,
-      margin: marginOf(scroller),
-    }),
+    left:
+      direction *
+      revealOffset({
+        chipStart: startGap(scroller, chip) + scrolled,
+        chipWidth: chip.offsetWidth,
+        viewWidth: scroller.clientWidth,
+        scrollLeft: scrolled,
+        margin: marginOf(scroller),
+      }),
   });
 };
 
@@ -93,7 +113,9 @@ export const ScrollChipRow = ({
       Option.fromNullishOr(origin.closest(ROW)),
       Option.flatMapNullishOr((row) => row.querySelector<HTMLElement>(SCROLLER)),
       Option.map((scroller) => {
-        scroller.scrollBy({ left: DIRECTIONS[side] * pageDistance(scroller.clientWidth) });
+        scroller.scrollBy({
+          left: towardsEnd(scroller) * DIRECTIONS[side] * pageDistance(scroller.clientWidth),
+        });
         return scroller;
       }),
     );

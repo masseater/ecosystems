@@ -166,3 +166,17 @@ test("picks YAML, CSV, TSV and code from their contents", () => {
     ),
   ).toStrictEqual(["yaml", "csv", "tsv", "python", "go", "bash", "plain", "markdown"]);
 });
+
+/** @hime5 injection-bisect.test.segment.one-before */
+const ONE_BEFORE = 1;
+
+test("finds each CSV cell where it stands, also when a cell repeats a part of another", () => {
+  const text = '\uFEFFname,note\r\n"a b, a b","said ""a b"""\r\na b,a b\n';
+
+  expect(
+    pipe(
+      sentencesOf({ text, format: "csv" }),
+      Arr.map(({ start, end }) => Str.slice(start - ONE_BEFORE, end)(text)),
+    ),
+  ).toStrictEqual(['"a b, a b', '"said ""a b""', "\na b", ",a b"]);
+});

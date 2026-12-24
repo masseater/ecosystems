@@ -1,6 +1,8 @@
 export { itemOf } from "#/rust-item/items.ts";
 export {
   distinct,
+  isRustIdentifier,
+  isTypeName,
   plainIdentifier,
   screamingSnakeCase,
   serdeCamelField,

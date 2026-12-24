@@ -5,6 +5,7 @@ mod invoke;
 use std::borrow::Cow;
 use std::error::Error;
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 use opentelemetry::trace::TracerProvider as _;
 use opentelemetry_sdk::Resource;
@@ -26,6 +27,7 @@ const SCHEME: &str = "otlp";
 const TRACES: &str = "traces";
 const LOGS: &str = "logs";
 const BATCH_LIMIT: usize = 4 * 1024 * 1024;
+const EXIT_WAIT: Duration = Duration::from_secs(3);
 const TRACED_CRATES: &[&str] = &["tauri", "tauri_runtime_wry"];
 
 struct Recording {
@@ -77,6 +79,15 @@ impl Recording {
             TRACES => Some(&self.screen_traces),
             LOGS => Some(&self.screen_logs),
             _ => None,
+        }
+    }
+
+    fn finish(&self) {
+        let _ = self.provider.shutdown();
+        let until = Instant::now() + EXIT_WAIT;
+        let sending = [&self.screen_traces, &self.screen_logs].map(Appender::send_pending);
+        for sent in sending.into_iter().flatten() {
+            let _ = sent.recv_timeout(until.saturating_duration_since(Instant::now()));
         }
     }
 }
@@ -148,7 +159,7 @@ pub fn telemetry_plugin<R: Runtime>() -> TauriPlugin<R> {
             if matches!(event, RunEvent::Exit)
                 && let Some(recording) = app.try_state::<Recording>()
             {
-                let _ = recording.provider.shutdown();
+                recording.finish();
             }
         })
         .build()

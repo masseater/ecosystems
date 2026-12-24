@@ -1,32 +1,25 @@
-import { Array as Arr, Effect, Match, Option, pipe } from "effect";
+import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { DocumentError } from "#/document/index.ts";
 
 import { highlightable } from "./highlight.ts";
 import type { Block } from "./lines.ts";
+import { nestedBlocks } from "./nested-blocks.ts";
 
 type Code = Extract<Block, { readonly type: "code" }>;
 
 /** @hime5 calduren.site.code-languages.uncolored */
 const UNCOLORED: readonly string[] = ["mermaid", "text"];
 
+const isCode = (block: Block): block is Code => block.type === "code";
+
 const codeBlocksOf = (blocks: readonly Block[]): readonly Code[] =>
   pipe(
     blocks,
-    Arr.flatMap((block) =>
-      Match.value(block).pipe(
-        Match.discriminatorsExhaustive("type")({
-          code: (code): readonly Code[] => [code],
-          list: (list): readonly Code[] => pipe(list.items, Arr.flatMap(codeBlocksOf)),
-          quote: (quote): readonly Code[] => codeBlocksOf(quote.children),
-          callout: (callout): readonly Code[] => codeBlocksOf(callout.children),
-          heading: (): readonly Code[] => [],
-          paragraph: (): readonly Code[] => [],
-          table: (): readonly Code[] => [],
-          hr: (): readonly Code[] => [],
-        }),
-      ),
-    ),
+    Arr.flatMap((block) => [
+      ...pipe([block], Arr.filter(isCode)),
+      ...codeBlocksOf(nestedBlocks(block)),
+    ]),
   );
 
 const accepted = (lang: string): boolean =>

@@ -78,6 +78,12 @@ const greeting = greeter.ask((client) => client.Greet({ name: "you" }), { within
 
 Errors of the request itself stay in the error channel.
 
+With `"wait"`, a question whose server ends before it answers goes to the next server, so a request may be handled twice. Make a request that changes something safe to repeat, for example with an id that the handler remembers.
+
+### Update the program
+
+A server belongs to one version of the program: the requests in `rpcs`, the `package.json` above `main` and the time `main` was written. After any of these changes, `ask` starts a new server, and the old one stops by itself after `stopAfter`. While you edit only the handlers, the running server keeps the old code, so save `main` again to get a new one.
+
 ### Serve from a desktop app
 
 ```ts

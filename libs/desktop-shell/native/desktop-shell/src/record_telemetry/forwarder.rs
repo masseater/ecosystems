@@ -1,4 +1,4 @@
-use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -45,9 +45,15 @@ pub fn configured() -> Option<Destination> {
     )
 }
 
+#[derive(Debug)]
+enum Message {
+    Line(Vec<u8>),
+    SendPending(Sender<()>),
+}
+
 #[derive(Debug, Clone)]
 pub struct Forwarder {
-    lines: Sender<Vec<u8>>,
+    messages: Sender<Message>,
 }
 
 impl Forwarder {
@@ -57,7 +63,7 @@ impl Forwarder {
     }
 
     fn every(destination: Destination, signal: &str, interval: Duration) -> Self {
-        let (lines, received) = channel::<Vec<u8>>();
+        let (messages, received) = channel::<Message>();
         let endpoint = format!("{}/v1/{signal}", destination.url);
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .timeout_global(Some(TIMEOUT))
@@ -78,19 +84,24 @@ impl Forwarder {
             let mut due = Instant::now() + interval;
             loop {
                 let wait = due.saturating_duration_since(Instant::now());
-                let closed = match received.recv_timeout(wait) {
-                    Ok(line) => {
+                let mut closed = false;
+                let mut asked = None;
+                match received.recv_timeout(wait) {
+                    Ok(Message::Line(line)) => {
                         pending.extend_from_slice(&line);
                         pending.push(b'\n');
-                        false
                     }
-                    Err(RecvTimeoutError::Timeout) => false,
-                    Err(RecvTimeoutError::Disconnected) => true,
-                };
-                if !pending.is_empty() && (closed || pending.len() >= FULL || Instant::now() >= due)
-                {
+                    Ok(Message::SendPending(sent)) => asked = Some(sent),
+                    Err(RecvTimeoutError::Timeout) => {}
+                    Err(RecvTimeoutError::Disconnected) => closed = true,
+                }
+                let now = closed || asked.is_some();
+                if !pending.is_empty() && (now || pending.len() >= FULL || Instant::now() >= due) {
                     post(&pending);
                     pending.clear();
+                }
+                if let Some(sent) = asked {
+                    let _ = sent.send(());
                 }
                 if closed {
                     break;
@@ -100,11 +111,18 @@ impl Forwarder {
                 }
             }
         });
-        Self { lines }
+        Self { messages }
     }
 
     pub fn send(&self, line: &[u8]) {
-        let _ = self.lines.send(line.to_vec());
+        let _ = self.messages.send(Message::Line(line.to_vec()));
+    }
+
+    #[must_use]
+    pub fn send_pending(&self) -> Receiver<()> {
+        let (sent, waiting) = channel();
+        let _ = self.messages.send(Message::SendPending(sent));
+        waiting
     }
 }
 
@@ -112,25 +130,19 @@ impl Forwarder {
 mod tests {
     use std::io::{BufRead, BufReader, Read, Write};
     use std::net::TcpListener;
-
     use std::time::Duration;
 
-    use super::{Destination, Forwarder, destination_of};
+    use super::{Destination, Forwarder, TIMEOUT, destination_of};
 
-    #[test]
-    fn posts_the_lines_of_an_interval_together_with_the_key() {
+    fn started(interval: Duration) -> (TcpListener, Forwarder) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
-        let forwarder = Forwarder::every(
-            Destination {
-                url,
-                key: Some("k".to_owned()),
-            },
-            "logs",
-            Duration::from_millis(50),
-        );
-        forwarder.send(b"{\"resourceLogs\":[]}");
-        forwarder.send(b"{\"resourceLogs\":[1]}");
+        let key = Some("k".to_owned());
+        let forwarder = Forwarder::every(Destination { url, key }, "logs", interval);
+        (listener, forwarder)
+    }
+
+    fn posted(listener: &TcpListener) -> (Vec<String>, Vec<u8>) {
         let (stream, _) = listener.accept().unwrap();
         let mut reader = BufReader::new(stream.try_clone().unwrap());
         let mut head = Vec::new();
@@ -151,6 +163,26 @@ mod tests {
         (&stream)
             .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\n\r\n")
             .unwrap();
+        (head, body)
+    }
+
+    #[test]
+    fn sends_what_is_pending_when_asked_before_the_interval_ends() {
+        let (listener, forwarder) = started(Duration::from_hours(1));
+        forwarder.send(b"{\"resourceLogs\":[]}");
+        let sent = forwarder.send_pending();
+        let (_, body) = posted(&listener);
+        assert_eq!(body, b"{\"resourceLogs\":[]}\n");
+        assert!(sent.recv_timeout(TIMEOUT).is_ok());
+        assert!(forwarder.send_pending().recv_timeout(TIMEOUT).is_ok());
+    }
+
+    #[test]
+    fn posts_the_lines_of_an_interval_together_with_the_key() {
+        let (listener, forwarder) = started(Duration::from_millis(50));
+        forwarder.send(b"{\"resourceLogs\":[]}");
+        forwarder.send(b"{\"resourceLogs\":[1]}");
+        let (head, body) = posted(&listener);
         assert_eq!(head[0], "POST /v1/logs HTTP/1.1\r\n");
         assert!(
             head.iter()

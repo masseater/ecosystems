@@ -1,11 +1,11 @@
 import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "@r_masseater/glossary";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 
 /** @hime5 quinvaro.path.separator */
 export const SEPARATOR = "/";
 
-/** @hime5 quinvaro.path.root */
-const ROOT = ".";
+/** @hime5 quinvaro.path.whole-trees */
+const WHOLE_TREES: readonly string[] = ["", "."];
 
 /** @hime5 quinvaro.path.extension */
 const EXTENSION = ".";
@@ -47,22 +47,69 @@ export const toPosix = Str.replaceAll(BACKSLASH, SEPARATOR);
 export const segments = (path: string): Arr.NonEmptyReadonlyArray<string> =>
   Str.split(path, SEPARATOR);
 
+const leadingEnd = (path: string): number => {
+  let index = NONE;
+  while (Str.at(index)(path).pipe(Option.contains(SEPARATOR))) {
+    index += ONE;
+  }
+  return index;
+};
+
+const trailingStart = (path: string, floor: number): number => {
+  let index = path.length;
+  while (index > floor && Str.at(index - ONE)(path).pipe(Option.contains(SEPARATOR))) {
+    index -= ONE;
+  }
+  return index;
+};
+
+const withoutEndSlashes = (path: string): string => Str.slice(NONE, trailingStart(path, ONE))(path);
+
+const withEndSlash = (directory: string): string => {
+  if (Str.endsWith(SEPARATOR)(directory)) {
+    return directory;
+  }
+  return `${directory}${SEPARATOR}`;
+};
+
+const prefixOf = (directory: string): string => {
+  if (Arr.contains(WHOLE_TREES, directory)) {
+    return "";
+  }
+  return withEndSlash(directory);
+};
+
 export const joinAll = (parts: readonly string[]): string => Arr.join(parts, SEPARATOR);
 
 export const join =
   (directory: string) =>
-  (name: string): string =>
-    Arr.join(Arr.filter([directory, name], Str.isNonEmpty), SEPARATOR);
+  (name: string): string => {
+    if (Str.isEmpty(directory) || Str.isEmpty(name)) {
+      return `${directory}${name}`;
+    }
+    return `${withEndSlash(directory)}${name}`;
+  };
 
-export const parent = (path: string): string => joinAll(Arr.dropRight(segments(path), ONE));
+export const parent = (path: string): string => {
+  const trimmed = withoutEndSlashes(path);
+  return pipe(
+    trimmed,
+    Str.lastIndexOf(SEPARATOR),
+    Option.filter(() => trimmed !== SEPARATOR),
+    Option.map((slash) => Str.slice(NONE, Num.max(slash, ONE))(trimmed)),
+    Option.map(withoutEndSlashes),
+    Option.getOrElse(() => ""),
+  );
+};
 
 export const ancestors = (path: string): readonly string[] => {
-  const parts = Arr.dropRight(segments(path), ONE);
-  return pipe(
-    Arr.range(NONE, parts.length),
-    Arr.reverse,
-    Arr.map((count) => joinAll(Arr.take(parts, count))),
-  );
+  const above: string[] = [];
+  let directory = path;
+  do {
+    directory = parent(directory);
+    above.push(directory);
+  } while (Str.isNonEmpty(directory));
+  return above;
 };
 
 export const baseName = (path: string): string =>
@@ -85,7 +132,7 @@ export const extensionOf = (path: string): Option.Option<string> => {
   return pipe(
     name,
     Str.lastIndexOf(EXTENSION),
-    Option.filter((dot) => dot > NONE),
+    Option.filter((dot) => dot > NONE && !Arr.contains(RELATIVE_NAMES, name)),
     Option.map((dot) => Str.slice(dot)(name)),
   );
 };
@@ -95,7 +142,10 @@ export const withoutExtension = (path: string): string =>
     extensionOf(path),
     Option.match({
       onNone: () => path,
-      onSome: (extension) => Str.slice(NONE, path.length - extension.length)(path),
+      onSome: (extension) => {
+        const end = trailingStart(path, NONE);
+        return `${Str.slice(NONE, end - extension.length)(path)}${Str.slice(end)(path)}`;
+      },
     }),
   );
 
@@ -114,25 +164,23 @@ export const afterPrefix =
   (text: string): Option.Option<string> =>
     pipe(Option.liftPredicate(text, Str.startsWith(prefix)), Option.map(Str.slice(prefix.length)));
 
-export const isWithin =
-  (directory: string) =>
-  (path: string): boolean =>
-    Str.isEmpty(directory) ||
-    path === directory ||
-    Str.startsWith(`${directory}${SEPARATOR}`)(path);
+export const isInside = (directory: string): ((path: string) => boolean) => {
+  const base = withoutEndSlashes(directory);
+  const prefix = prefixOf(base);
+  return (path) => withoutEndSlashes(path) !== base && Str.startsWith(prefix)(path);
+};
 
-export const isInside =
-  (directory: string) =>
-  (path: string): boolean =>
-    path !== directory && (directory === ROOT || isWithin(directory)(path));
+export const isWithin = (directory: string): ((path: string) => boolean) => {
+  const base = withoutEndSlashes(directory);
+  const inside = isInside(directory);
+  return (path) => withoutEndSlashes(path) === base || inside(path);
+};
 
-export const below =
-  (directory: string) =>
-  (path: string): Option.Option<string> =>
-    pipe(
-      Option.liftPredicate(path, () => Str.isEmpty(directory)),
-      Option.orElse(() => afterPrefix(`${directory}${SEPARATOR}`)(path)),
-    );
+export const below = (directory: string): ((path: string) => Option.Option<string>) => {
+  const rest = afterPrefix(prefixOf(withoutEndSlashes(directory)));
+  const inside = isInside(directory);
+  return (path) => pipe(Option.liftPredicate(path, inside), Option.flatMap(rest));
+};
 
 export const relativeTo =
   (root: string) =>
@@ -152,22 +200,6 @@ export const withoutSuffix =
     }
     return text;
   };
-
-const leadingEnd = (path: string): number => {
-  let index = NONE;
-  while (Str.at(index)(path).pipe(Option.contains(SEPARATOR))) {
-    index += ONE;
-  }
-  return index;
-};
-
-const trailingStart = (path: string, floor: number): number => {
-  let index = path.length;
-  while (index > floor && Str.at(index - ONE)(path).pipe(Option.contains(SEPARATOR))) {
-    index -= ONE;
-  }
-  return index;
-};
 
 export const trimSlashes =
   ({ leading = false, trailing = false }: SlashSides) =>

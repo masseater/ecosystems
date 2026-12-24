@@ -14,7 +14,9 @@ export const usePlayKey = (player: Option.Option<Player>): void => {
         return;
       }
       event.preventDefault();
-      player.value.toggle();
+      if (!event.repeat) {
+        player.value.toggle();
+      }
     };
     globalThis.addEventListener("keydown", onKey);
     return (): void => {

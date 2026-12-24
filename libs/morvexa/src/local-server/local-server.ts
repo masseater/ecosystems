@@ -1,15 +1,6 @@
 import { localDirectory, once } from "@r_masseater/node-repo/local-state";
 import { leaveRunning } from "@r_masseater/node-repo/process";
-import {
-  Duration,
-  Effect,
-  FileSystem,
-  Option,
-  Path,
-  Predicate,
-  Schedule,
-  String as Str,
-} from "effect";
+import { Duration, Effect, FileSystem, Option, Path, Predicate, Schedule } from "effect";
 import type { Layer } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Rpc, RpcClient, RpcClientError, RpcGroup } from "effect/rpc";
@@ -18,11 +9,26 @@ import { connectOnce } from "#/connect/index.ts";
 import { ENDPOINT_FILE, urlIn } from "#/contract/index.ts";
 import { serveIn, untilIdle, watchedProtocol } from "#/serve-rpcs/index.ts";
 
+import { nameOf } from "./identity.ts";
+
 /** @hime5 morvexa.local-server.retry-interval */
 const RETRY_INTERVAL = Duration.fromInputUnsafe("200 millis");
 
-/** @hime5 morvexa.local-server.name-length */
-const NAME_LENGTH = 200;
+/** @hime5 morvexa.local-server.tries-per-start */
+const TRIES_PER_START = 10;
+
+/** @hime5 morvexa.local-server.longest-opening */
+const LONGEST_OPENING = Duration.fromInputUnsafe("1 second");
+
+/** @hime5 morvexa.local-server.opening-share */
+const OPENING_SHARE = 2;
+
+/** @hime5 morvexa.local-server.retries */
+const RETRIES = {
+  schedule: Schedule.spaced(RETRY_INTERVAL),
+  times: TRIES_PER_START,
+  until: (answer: Option.Option<unknown>): boolean => Option.isSome(answer),
+};
 
 type LocalServer<Rpcs extends Rpc.Any> = Readonly<{
   owner: string;
@@ -82,10 +88,22 @@ const addressIn = Effect.fn(function* addressIn(directory: string) {
   return yield* urlIn(text);
 });
 
+const openingWithin = (within: Duration.Input): Duration.Duration =>
+  Duration.fromInputUnsafe(within).pipe(
+    Duration.divideUnsafe(OPENING_SHARE),
+    Duration.min(LONGEST_OPENING),
+  );
+
 const askedIn = <Rpcs extends Rpc.Any, Value, Failure, Requirements>(
   directory: string,
   rpcs: RpcGroup.RpcGroup<Rpcs>,
-  question: Use<Rpcs, Value, Failure, Requirements>,
+  {
+    question,
+    within,
+  }: Readonly<{
+    question: Use<Rpcs, Value, Failure, Requirements>;
+    within: Duration.Input;
+  }>,
 ): Asked<Value, Failure, Files | Requirements | Rpc.MiddlewareClient<Rpcs>> =>
   addressIn(directory).pipe(
     Effect.option,
@@ -93,7 +111,7 @@ const askedIn = <Rpcs extends Rpc.Any, Value, Failure, Requirements>(
       Option.match({
         onNone: () => Effect.succeedNone,
         onSome: (address) => {
-          const reached = connectOnce(rpcs, address).pipe(
+          const reached = connectOnce(rpcs, address, openingWithin(within)).pipe(
             Effect.flatMap(question),
             Effect.asSome,
             Effect.catchIf(isUnreachable, () => Effect.succeedNone),
@@ -111,33 +129,35 @@ export const localServer = <Rpcs extends Rpc.Any>({
   main,
   stopAfter,
 }: LocalServer<Rpcs>): Server<Rpcs> => {
-  const place = { owner, name: Str.takeRight(NAME_LENGTH)(main.pathname) };
-  const directory = localDirectory(place).pipe(Effect.orDie);
+  const placed = nameOf(main, rpcs).pipe(Effect.map((name) => ({ owner, name })));
+  const directory = placed.pipe(Effect.flatMap(localDirectory), Effect.orDie);
   const until: Parameters<typeof serveIn>[0]["until"] = (protocol) =>
     watchedProtocol(protocol).pipe(
       Effect.map((watched) => [watched.protocol, untilIdle(stopAfter)(watched)]),
     );
   return {
     serve: (handlers) =>
-      directory.pipe(
-        Effect.flatMap((served) => serveIn({ directory: served, rpcs, handlers, until })),
-        (serving) => once(place, serving),
-        Effect.asVoid,
-      ),
+      Effect.gen(function* serve() {
+        const place = yield* placed;
+        const served = yield* localDirectory(place).pipe(Effect.orDie);
+        yield* once(place, serveIn({ directory: served, rpcs, handlers, until }));
+      }),
     ask: (question, { within, whenStopped = "skip" }) =>
       Effect.gen(function* ask() {
         const kept = yield* directory;
-        const asked = askedIn(kept, rpcs, question);
+        const asked = askedIn(kept, rpcs, { question, within });
         const answer = yield* asked;
         if (Option.isSome(answer)) {
           return answer;
         }
-        yield* leaveRunning(main).pipe(Effect.orDie);
+        const askedAgain = asked.pipe(Effect.repeat(RETRIES));
+        const start = leaveRunning(main).pipe(Effect.orDie);
         if (whenStopped === "skip") {
-          return answer;
+          return yield* start.pipe(Effect.as(answer));
         }
-        return yield* asked.pipe(
-          Effect.repeat({ schedule: Schedule.spaced(RETRY_INTERVAL), until: Option.isSome }),
+        return yield* start.pipe(
+          Effect.andThen(askedAgain),
+          Effect.repeat({ until: Option.isSome }),
         );
       }).pipe(Effect.timeoutOption(within), Effect.map(Option.flatten)),
   };

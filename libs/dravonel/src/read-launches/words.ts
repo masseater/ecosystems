@@ -1,19 +1,22 @@
-import { Array as Arr, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import type {
   AnsiCQuotedPart,
   DoubleQuotedChild,
+  DoubleQuotedPart,
+  HereDoc,
   LiteralPart,
-  ParameterExpansionPart,
+  LocaleStringPart,
   SingleQuotedPart,
   Word,
   WordPart,
 } from "unbash";
 
-/** @hime5 dravonel.words.variables */
-export type Variables = ReadonlyMap<string, string>;
+import { bracedWords } from "./braces.ts";
+import { FIELD_BREAK, joined, valueOf } from "./expansion.ts";
+import type { Expansion, Variables } from "./expansion.ts";
 
-/** @hime5 dravonel.words.sigil */
-const SIGIL = 1;
+/** @hime5 dravonel.words.blanks */
+const BLANKS = /[ \t\n]+/gu;
 
 /** @hime5 dravonel.words.part */
 type Part = WordPart | DoubleQuotedChild;
@@ -24,19 +27,23 @@ type VerbatimPart = LiteralPart | SingleQuotedPart | AnsiCQuotedPart;
 const isVerbatim = (part: Part): part is VerbatimPart =>
   part.type === "Literal" || part.type === "SingleQuoted" || part.type === "AnsiCQuoted";
 
-const isPlainParameter = (part: ParameterExpansionPart): boolean =>
-  Predicate.isUndefined(part.operation) &&
-  Predicate.isUndefined(part.prefix) &&
-  Predicate.isUndefined(part.index);
+const isDoubleQuoted = (part: Part): part is DoubleQuotedPart | LocaleStringPart =>
+  part.type === "DoubleQuoted" || part.type === "LocaleString";
 
-const parameterText =
-  (variables: Variables) =>
-  (part: ParameterExpansionPart): string => {
-    if (isPlainParameter(part)) {
-      return variables.get(part.parameter) ?? part.text;
-    }
-    return part.text;
-  };
+const isQuoted = (part: Part): boolean =>
+  isDoubleQuoted(part) || part.type === "SingleQuoted" || part.type === "AnsiCQuoted";
+
+const isExpansion = (part: Part): part is Expansion =>
+  part.type === "SimpleExpansion" ||
+  part.type === "ParameterExpansion" ||
+  part.type === "CommandExpansion";
+
+const wordValue = ({ parts, value }: Word, read: (part: Part) => string): string => {
+  if (Predicate.isUndefined(parts)) {
+    return value;
+  }
+  return pipe(parts, Arr.map(read), Arr.join(""));
+};
 
 const partText =
   (variables: Variables) =>
@@ -44,23 +51,66 @@ const partText =
     if (isVerbatim(part)) {
       return part.value;
     }
-    if (part.type === "DoubleQuoted") {
+    if (isDoubleQuoted(part)) {
       return pipe(part.parts, Arr.map(partText(variables)), Arr.join(""));
     }
-    if (part.type === "SimpleExpansion") {
-      return variables.get(Str.slice(SIGIL)(part.text)) ?? part.text;
-    }
-    if (part.type === "ParameterExpansion") {
-      return parameterText(variables)(part);
+    if (isExpansion(part)) {
+      const textOf = (word: Word): string => wordValue(word, partText(variables));
+      return pipe(
+        valueOf({ variables, textOf })(part),
+        Option.getOrElse(() => part.text),
+      );
     }
     return part.text;
   };
 
 export const wordText =
   (variables: Variables) =>
-  (word: Word): string => {
+  (word: Word): string =>
+    joined(wordValue(word, partText(variables)));
+
+const brokenText =
+  (variables: Variables) =>
+  (part: Part): string => {
+    const textOf = wordText(variables);
+    return pipe(
+      Option.liftPredicate(part, isExpansion),
+      Option.flatMap(valueOf({ variables, textOf })),
+      Option.match({
+        onNone: () => partText(variables)(part),
+        onSome: Str.replaceAll(BLANKS, FIELD_BREAK),
+      }),
+    );
+  };
+
+const fieldsOf =
+  (variables: Variables) =>
+  (parts: readonly WordPart[]): readonly string[] => {
+    const keepsEmpty = pipe(parts, Arr.some(isQuoted));
+    return pipe(
+      parts,
+      Arr.map(brokenText(variables)),
+      Arr.join(""),
+      Str.split(FIELD_BREAK),
+      Arr.filter((field) => keepsEmpty || Str.isNonEmpty(field)),
+    );
+  };
+
+export const wordFields =
+  (variables: Variables) =>
+  (word: Word): readonly string[] => {
     if (Predicate.isUndefined(word.parts)) {
-      return word.value;
+      return [word.value];
     }
-    return pipe(word.parts, Arr.map(partText(variables)), Arr.join(""));
+    return pipe(bracedWords(word.parts), Arr.flatMap(fieldsOf(variables)));
+  };
+
+export const documentText =
+  (variables: Variables) =>
+  ({ body, delimiter }: HereDoc): string => {
+    const isQuotedDelimiter = Predicate.isNotUndefined(delimiter) && delimiter.quoted;
+    if (isQuotedDelimiter || Predicate.isUndefined(body.parts)) {
+      return body.text;
+    }
+    return pipe(body.parts, Arr.map(partText(variables)), Arr.join(""), joined);
   };

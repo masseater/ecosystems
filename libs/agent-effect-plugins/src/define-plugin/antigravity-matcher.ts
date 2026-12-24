@@ -1,6 +1,7 @@
-import { Array as Arr, Option, Result, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import { ANY_MCP_TOOL, KNOWN_CLAUDE_TOOLS, antigravityToolsOf } from "#/antigravity/index.ts";
+import { matcherNames, matchesOf } from "#/claude/index.ts";
 
 import type { TriggerData } from "./definition.ts";
 
@@ -33,17 +34,16 @@ const EVERY_TOOL: Matcher = Option.some(Option.none());
 
 const someMatcher = (names: readonly string[]): Matcher => Option.map(anchored(names), Option.some);
 
-const regexOf = (matcher: string): Option.Option<RegExp> =>
-  Result.getSuccess(Result.try(() => new RegExp(matcher, "u")));
+const fromTools = (tools: readonly string[]): Matcher =>
+  someMatcher(pipe(tools, Arr.flatMap(antigravityToolsOf)));
 
-const fromRegex = (matcher: string, regex: RegExp): Matcher => {
+const fromPattern = (matcher: string): Matcher => {
   const known = pipe(
     KNOWN_CLAUDE_TOOLS,
-    Arr.filter((tool) => regex.test(tool)),
+    Arr.filter(matchesOf(matcher)),
     Arr.flatMap(antigravityToolsOf),
   );
-  const lower = Str.toLowerCase(matcher);
-  const hasMcp = Str.includes(MCP_WORD)(lower);
+  const hasMcp = pipe(matcher, Str.toLowerCase, Str.includes(MCP_WORD));
   const mcp = pipe(
     when(hasMcp),
     Option.map(() => ANY_MCP_TOOL),
@@ -52,15 +52,15 @@ const fromRegex = (matcher: string, regex: RegExp): Matcher => {
   return someMatcher([...known, ...mcp]);
 };
 
-const fromMatcher = (matcher: string): Matcher =>
-  pipe(
-    Option.liftPredicate(matcher, (text) => !ALL_TOOLS.has(text)),
-    Option.flatMap(regexOf),
-    Option.match({ onNone: () => EVERY_TOOL, onSome: (regex) => fromRegex(matcher, regex) }),
-  );
-
-const fromTools = (tools: readonly string[]): Matcher =>
-  someMatcher(pipe(tools, Arr.flatMap(antigravityToolsOf)));
+const fromMatcher = (matcher: string): Matcher => {
+  if (ALL_TOOLS.has(matcher)) {
+    return EVERY_TOOL;
+  }
+  return Option.match(matcherNames(matcher), {
+    onNone: () => fromPattern(matcher),
+    onSome: fromTools,
+  });
+};
 
 export const matcherOf = (trigger: TriggerData): Matcher =>
   pipe(

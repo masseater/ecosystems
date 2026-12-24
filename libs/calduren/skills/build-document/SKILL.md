@@ -52,7 +52,7 @@ export default outline({
 calduren pages outline.ts dist
 ```
 
-Start each page with `# Title`. Its `##` and `###` headings become the table of contents. Use GitHub Flavored Markdown, `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]` callouts, and `mermaid` code blocks. Link to another page with a relative path to its `.md` file, which becomes the link to its HTML file.
+Start each page with `# Title`. Its `##` and `###` headings become the table of contents. Use GitHub Flavored Markdown with footnotes and task lists, `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` and `> [!CAUTION]` callouts, and `mermaid` code blocks. Link to another page with a relative path to its `.md` file, which becomes the link to its HTML file. A `#heading` link uses the heading ids of GitHub: a second `## Setup` is `#setup-1`.
 
 ### Build a slide deck
 
@@ -69,13 +69,17 @@ calduren slides outline.ts dist --pdf
 calduren preview outline.ts preview.png
 ```
 
-A slide file holds one `<section>` whose only attribute may be `class`. The slide is 1920×1080 pixels. Put the styles of the deck in `deck.css` next to the outline, under `.slide`. Images are linked by relative path and stored inside the HTML.
+A slide file holds one `<section>` whose only attribute may be `class`. The slide is 1920×1080 pixels. Put the styles of the deck in `deck.css` next to the outline, under `.slide`. Link images and fonts by relative path, in the HTML or in `url()` of the styles: they are stored inside the HTML. Every slide is in one HTML file, so an `id` may appear in one slide only.
 
 ## Common Mistakes
 
 ### HIGH: A link to a page that the outline does not list
 
 `a.md links b.md, which outline.ts does not list` means the reader could not reach that page. Add it to the outline or remove the link.
+
+### HIGH: A link to a heading that is not there
+
+`a.md links b.md#setup, but the headings of b.md are #b, #install` means the reader would land at the top of the page instead. Use one of the ids it lists.
 
 ### HIGH: Raw HTML in a Markdown page
 

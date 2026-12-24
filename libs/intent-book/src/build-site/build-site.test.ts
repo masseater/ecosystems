@@ -228,6 +228,60 @@ it.effect("rewrites links between skill files and to references", () =>
   }),
 );
 
+/** @hime5 intent-book.test.build-site.odd-names */
+const ODD_NAMES = pipe(
+  [
+    "---",
+    "description: Odd names.",
+    "requires: ['@other/kit#auth', auth]",
+    "---",
+    "",
+    "Before the heading.",
+    "",
+    "# Part",
+    "",
+    "[page](references/C%23%20%E5%9B%B3.md) [sibling](../../../other/README.md) [root](/LICENSE)",
+  ],
+  Arr.join("\n"),
+);
+
+it.effect("links files by their decoded names and from their place in the repository", () =>
+  Effect.gen(function* odd() {
+    const value = yield* book;
+    const skill = yield* parseSkill({
+      name: "odd",
+      text: ODD_NAMES,
+      references: [{ file: "references/C# 図.md", text: "# C\n" }],
+    });
+    const files = yield* buildSite({
+      books: [{ ...value, skills: [...value.skills, skill] }],
+      base: "/",
+      landing: true,
+    });
+    const tree = page(files)("@trpc/server/odd/index.html");
+
+    expect(hrefsOf(tree)("main .prose a")).toStrictEqual([
+      "/@trpc/server/odd/references/C%23%20%E5%9B%B3/",
+      "https://github.com/trpc/trpc/blob/HEAD/packages/other/README.md",
+      "https://github.com/trpc/trpc/blob/HEAD/LICENSE",
+    ]);
+    expect(textsOf(tree)("main .need span")).toStrictEqual(["@other/kit#auth", "auth"]);
+    expect(textsOf(tree)("main .need a")).toStrictEqual(["auth"]);
+    expect(textsOf(tree)("main h1")).toStrictEqual(["odd", "Part"]);
+  }),
+);
+
+it.effect("refuses two pages for one file", () =>
+  Effect.gen(function* twice() {
+    const value = yield* book;
+    const failure = yield* buildSite({ books: [value, value], base: "/", landing: true }).pipe(
+      Effect.flip,
+    );
+
+    expect(failure).toMatchObject({ _tag: "SamePathError" });
+  }),
+);
+
 it.effect("lists the headings of the page and marks the current skill in the sidebar", () =>
   Effect.gen(function* navigation() {
     const files = yield* build();

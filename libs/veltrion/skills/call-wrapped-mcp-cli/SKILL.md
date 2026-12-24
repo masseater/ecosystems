@@ -36,10 +36,10 @@ A call is `portal-cli <tool> [arguments]` or `portal-cli call <tool> [arguments]
 
 1. each positional argument, which must be one JSON object (`'{"id":"12345"}'`); several are merged;
 2. `--stdin`: a JSON object read from stdin;
-3. `--raw-field <field>`: all of stdin, as text, stored in `<field>` unchanged, trailing newline included;
+3. `--raw-field <field>` or `--raw-field=<field>`: all of stdin, as text, stored in `<field>` unchanged, trailing newline included;
 4. each `--<key> <value>` or `--<key>=<value>` flag.
 
-`--stdin` and `--raw-field` cannot be combined. A flag value is sent as a string only when the property in the tool's `inputSchema` has `"type": "string"` or a `type` array containing `"string"`. Otherwise the CLI parses the value as JSON and falls back to a string only when parsing fails: `--count 3` sends `3`, `--draft true` sends `true`, `--labels '["bug"]'` sends an array, `--note null` sends `null`.
+`--stdin` and `--raw-field` cannot be combined. A flag value is sent as a string when the property in the tool's `inputSchema` takes one, also inside `anyOf`, `oneOf`, `allOf`, a `type` array, an `enum` or a local `$ref`: `--id 12345` sends `"12345"` there. A JSON array or object is sent as such when the property takes that too. For a property that takes no string, or that the schema does not describe, the CLI parses the value as JSON and falls back to a string only when parsing fails: `--count 3` sends `3`, `--draft true` sends `true`, `--labels '["bug"]'` sends an array.
 
 Default: pass values whose type matters in one positional JSON object, and use `--raw-field` for long or multi-line text such as a file's contents:
 
@@ -55,11 +55,11 @@ A flag named `--help` or `-h` shows the schema instead of calling, so pass an ar
 
 On success the CLI exits with 0 and prints the tool's text content to stdout, items joined by newlines and followed by one newline. Images and audio print as `[image <mime>]` or `[audio <mime>]`. When the tool returns no content, its `structuredContent` prints as indented JSON.
 
-| Exit | Meaning                                                                                                                       | What to do                                            |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| 0    | the call succeeded                                                                                                            | read stdout                                           |
-| 1    | the tool reported an error (its text goes to stderr), the server returned an MCP error, refused the credentials or redirected | read the first stderr line, then run its `Next:` line |
-| 2    | a credential variable is not set; nothing was sent                                                                            | set the variable named on `Placeholder env var:`      |
+| Exit | Meaning                                                                                                                                                                     | What to do                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 0    | the call succeeded                                                                                                                                                          | read stdout                                                         |
+| 1    | the tool reported an error (its text goes to stderr), the server returned an MCP error, refused the credentials or redirected, or stdout could not be written (a full disk) | read the first stderr line, then run its `Next:` line if it has one |
+| 2    | a credential variable is not set; nothing was sent                                                                                                                          | set the variable named on `Placeholder env var:`                    |
 
 Every failure prints its reason and then `Next: <command>` on stderr, and never prints credential values or the server URL.
 
@@ -92,19 +92,19 @@ portal-cli skills release-notes references/format.md
 portal-cli skills --sync .agents/skills
 ```
 
-Every file is checked against the size and SHA-256 digest that `skills/get` lists; a mismatch exits with 1 and prints nothing. `--sync <dir>` writes each skill into `<dir>/<skill>/`: it builds the files in `<dir>/.<skill>.partial`, deletes the existing `<dir>/<skill>/` and moves the new one into place. Sync into a directory that only this command manages: any local edit inside `<dir>/<skill>/` is lost, and a skill the server no longer lists stays in `<dir>` until you delete it.
+Every file is checked against the size and SHA-256 digest that `skills/get` lists; a mismatch exits with 1 and prints nothing. `--sync <dir>` writes each skill into `<dir>/<skill>/`: it builds the files in `<dir>/.<skill>.partial`, deletes the existing `<dir>/<skill>/` and moves the new one into place. The names it wrote are in `<dir>/.<cli>.synced`; a later run removes the ones the server no longer offers and leaves every other directory alone. Runs that sync into the same directory at the same time wait for each other. Any local edit inside `<dir>/<skill>/` is lost.
 
 ## Common Mistakes
 
 ### HIGH: passing a string that looks like JSON as a flag
 
-Wrong, when the schema of `id` is `{"anyOf":[{"type":"string"},{"type":"null"}]}` or has no `type`:
+Wrong, when the schema does not describe `id` or gives it no type:
 
 ```sh
 portal-cli issue_get --id 12345
 ```
 
-The CLI sends `{"id":12345}`; the server rejects the number or looks up the wrong record. Schemas generated from optional fields often use `anyOf` without a top-level `type`. Right:
+The CLI sends `{"id":12345}`; the server rejects the number or looks up the wrong record. Right:
 
 ```sh
 portal-cli issue_get '{"id":"12345"}'
@@ -122,7 +122,7 @@ Each invocation starts and ends its own session. A tool that relies on a session
 
 ### MEDIUM: syncing a dynamic skill
 
-A skill whose manifest lists no files fails with `Skill <name> is dynamic and has no digests to check.` and exit 1. `--sync` stops at that skill; the skills before it are already written. When the server also offers resources, read such a skill's files with `portal-cli resources <uri>`, without a digest check.
+`skills <name>` of a skill whose manifest lists no files fails with `Skill <name> is dynamic and has no digests to check.` and exit 1. `--sync` prints `<name>: skipped, …` for it and goes on with the others. When the server also offers resources, read such a skill's files with `portal-cli resources <uri>`, without a digest check.
 
 ## Completion
 

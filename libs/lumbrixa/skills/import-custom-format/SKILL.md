@@ -88,7 +88,7 @@ export const kvFormat = defineFormat({
 
 ### Read other files
 
-`read` is an Effect that may use `FileSystem` and `Path`. Read or look for other files with that `FileSystem`. Vite then reloads the import when one of them changes.
+`read` is an Effect that may use `FileSystem` and `Path`. Read or look for other files with that `FileSystem`. Vite then reloads the import when one of them changes, and when a file appears in or leaves a directory that `read` listed. In Node.js `read` runs in a worker: if it ends the process or throws outside its Effect, that import fails with the reason and the next import gets a new worker.
 
 ### Load the files in Vite and Vitest
 

@@ -8,6 +8,8 @@ import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { RenderError, failWith } from "#/errors.ts";
 import type { Format, Rendered, Theme } from "#/figure/index.ts";
 
+import { stableSvg } from "./stable-svg.ts";
+
 /** @hime5 tako.render.encoder */
 const encoder = new TextEncoder();
 
@@ -36,7 +38,7 @@ const Diagnostics = Schema.Array(Schema.Struct({ path: Schema.String, message: S
 const renderers: Readonly<
   Record<Format, (compiler: NodeCompiler, document: NodeTypstDocument) => Rendered>
 > = {
-  svg: (compiler, document) => encoder.encode(compiler.svg(document)),
+  svg: (compiler, document) => encoder.encode(stableSvg(compiler.svg(document))),
   pdf: (compiler, document) => compiler.pdf(document),
 };
 

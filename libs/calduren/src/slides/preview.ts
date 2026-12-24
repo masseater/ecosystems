@@ -1,6 +1,8 @@
-import { Array as Arr, Effect, FileSystem, Option, Path, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, FileSystem, Option, Path, pipe } from "effect";
 import { Base64 } from "effect/encoding";
 import type { Page } from "playwright";
+
+import { escape } from "#/document/index.ts";
 
 import { browserCall, printedDeck } from "./browser.ts";
 import { readDeck } from "./deck.ts";
@@ -35,8 +37,7 @@ const sheetOf = (deck: Deck, shots: readonly string[]): string => {
     deck.slides,
     Arr.map((slide, index) => {
       const shot = Option.getOrElse(Arr.get(shots, index), () => "");
-      const title = Str.replaceAll("<", "&lt;")(slide.title);
-      return `<figure><img src="data:image/png;base64,${shot}"><figcaption>${index + NEXT}. ${title}</figcaption></figure>`;
+      return `<figure><img src="data:image/png;base64,${shot}"><figcaption>${index + NEXT}. ${escape(slide.title)}</figcaption></figure>`;
     }),
     Arr.join(""),
   );

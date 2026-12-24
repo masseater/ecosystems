@@ -1,6 +1,6 @@
 import { start } from "@r_masseater/node-repo/command";
 import { localStore } from "@r_masseater/node-repo/local-state";
-import { Array as Arr, Effect, Option, Record, Result, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record, Schema, pipe } from "effect";
 import type { Layer, Stdio } from "effect";
 import { Argument, Command } from "effect/cli";
 import { KeyValueStore } from "effect/persistence";
@@ -12,7 +12,7 @@ import {
   isAntigravityInput,
 } from "#/antigravity/index.ts";
 import type { AntigravityInput, AntigravityOutput } from "#/antigravity/index.ts";
-import { HookInputs, HookOutputSchema } from "#/claude/index.ts";
+import { HookInputs, HookOutputSchema, matchesOf } from "#/claude/index.ts";
 import type { Hook, HookEvent, HookInput, HookOutput, InputOf, Triggers } from "#/claude/index.ts";
 
 import {
@@ -57,6 +57,7 @@ const encodeAnswer = Schema.encodeEffect(Schema.fromJsonString(HookOutputSchema)
 const EventCall = Schema.Struct({
   hook_event_name: Schema.Literals(EVENTS),
   tool_name: Schema.optionalKey(Schema.String),
+  source: Schema.optionalKey(Schema.String),
 });
 
 const eventCallOf = Schema.decodeUnknownOption(EventCall);
@@ -103,15 +104,16 @@ const notListed = (input: HookInput<HookEvent>): ToolNotListed =>
 const matcherAllows = (on: Triggers, input: HookInput<HookEvent>): boolean =>
   pipe(
     eventCallOf(input),
-    Option.flatMap(({ hook_event_name: event, tool_name: tool }) =>
-      pipe(
-        Option.fromUndefinedOr(on[event]),
-        Option.flatMapNullishOr((trigger) => trigger.matcher),
-        Option.flatMap((matcher) => Result.getSuccess(Result.try(() => new RegExp(matcher, "u")))),
-        Option.map((regex) => regex.test(tool ?? "")),
-      ),
+    Option.flatMap(({ hook_event_name: event, tool_name: tool, source }) =>
+      Option.all([
+        pipe(
+          Option.fromUndefinedOr(on[event]),
+          Option.flatMapNullishOr((trigger) => trigger.matcher),
+        ),
+        Option.fromUndefinedOr(tool ?? source),
+      ]),
     ),
-    Option.getOrElse(() => true),
+    Option.match({ onNone: () => true, onSome: ([matcher, value]) => matchesOf(matcher)(value) }),
   );
 
 const decodeAntigravity = Schema.decodeUnknownEffect(AntigravityInputSchema);
@@ -121,17 +123,40 @@ const encodeAntigravity = Schema.encodeEffect(Schema.fromJsonString(AntigravityO
 /** @hime5 agent-effect-plugins.run-hook.prompts */
 const prompts = localStore({ owner: "agent-effect-plugins", name: "pre-invocation" });
 
+/** @hime5 agent-effect-plugins.run-hook.prompt-seen */
+const PromptSeen = Schema.fromJsonString(
+  Schema.Struct({ prompt: Schema.String, invocation: Schema.Finite }),
+);
+
+type Seen = typeof PromptSeen.Type;
+
+/** @hime5 agent-effect-plugins.run-hook.unnumbered */
+const UNNUMBERED = -1;
+
+const follows =
+  ({ prompt, invocation }: Seen) =>
+  (before: Seen): boolean =>
+    before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
+
 const freshPrompt = (entry: string, input: AntigravityInput): Effect.Effect<boolean> => {
   const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
-  const prompt = input.lastUserInput ?? "";
+  const now: Seen = {
+    prompt: input.lastUserInput ?? "",
+    invocation: input.invocationNum ?? UNNUMBERED,
+  };
   return Effect.gen(function* compareAndKeep() {
     const sql = yield* SqlClient.SqlClient;
     const store = yield* KeyValueStore.KeyValueStore;
     return yield* sql.withTransaction(
       Effect.gen(function* compare() {
-        const seen = yield* store.get(key);
-        yield* store.set(key, prompt);
-        return seen !== prompt;
+        const before = yield* store.get(key);
+        const text = yield* Schema.encodeEffect(PromptSeen)(now);
+        yield* store.set(key, text);
+        return !pipe(
+          Option.fromUndefinedOr(before),
+          Option.flatMap(Schema.decodeUnknownOption(PromptSeen)),
+          Option.exists(follows(now)),
+        );
       }),
     );
   }).pipe(

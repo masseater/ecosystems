@@ -185,7 +185,7 @@ const JSON_FILES = 2;
 const installedGuard = {
   type: "command",
   command: "sh",
-  args: [INSTALLER, "guard.ts", "--process-timeout=9000ms"],
+  args: [INSTALLER, "guard.ts", "--within=9000"],
   timeout: 10,
 };
 
@@ -241,6 +241,57 @@ const addsAnInstallerWithoutASessionHook = Effect.gen(function* addsAnInstaller(
   });
 });
 
+/** @hime5 agent-effect-plugins.test.plugin.must-run */
+const mustRun = defineHook({
+  entry: `${ROOT}hooks/must-run.ts`,
+  on: { SessionStart: {}, PreToolUse: { tools: ["Bash"] } },
+  timeout: 10,
+  onFailure: "block",
+  run: () => Effect.succeed({}),
+});
+
+/** @hime5 agent-effect-plugins.test.plugin.stops-what-a-failed-hook-guards */
+const stopsWhatAFailedHookGuards = Effect.gen(function* stopsWhatAFailedHookGuards() {
+  const plugin = definePlugin({
+    entry: `${ROOT}plugin.ts`,
+    hooks: [mustRun],
+    installDependencies: true,
+  });
+  const files = yield* pluginFiles(plugin, { name: "guard" }, NO_DEPENDENCY_INSTALL);
+  const [, hooks] = yield* contentsOf(Arr.take(files, JSON_FILES));
+
+  expect(hooks).toStrictEqual({
+    hooks: {
+      SessionStart: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "sh",
+              args: [INSTALLER, "must-run.ts", "--process-timeout=9000ms"],
+              timeout: 120,
+            },
+          ],
+        },
+      ],
+      PreToolUse: [
+        {
+          matcher: "Bash",
+          hooks: [
+            {
+              type: "command",
+              command: "sh",
+              args: [INSTALLER, "must-run.ts", "--must-run", "--within=9000"],
+              timeout: 10,
+              onFailure: "block",
+            },
+          ],
+        },
+      ],
+    },
+  });
+});
+
 /** @hime5 agent-effect-plugins.test.plugin.install */
 const INSTALL: DependencyInstall = {
   workspace: "registry: https://registry.example/\n",
@@ -290,6 +341,15 @@ const leavesPatchesOutWithoutAnInstaller = Effect.gen(function* leavesPatchesOut
   expect(installer).toStrictEqual([]);
 });
 
+/** @hime5 agent-effect-plugins.test.plugin.refuses-an-unreadable-matcher */
+const refusesAnUnreadableMatcher = Effect.gen(function* refusesAnUnreadableMatcher() {
+  const unreadable = { entry: guard.entry, on: { PreToolUse: { matcher: "mcp__x__(a" } } };
+  const loaded = { plugin: { entry: `${ROOT}plugin.ts`, hooks: [unreadable] } };
+  const exit = yield* Effect.exit(moduleFiles(loaded, { name: "guard" }, NO_DEPENDENCY_INSTALL));
+
+  expect(String(exit)).toContain("a valid regular expression");
+});
+
 /** @hime5 agent-effect-plugins.test.plugin.refuses-a-module-without-a-plugin */
 const refusesAModuleWithoutAPlugin = Effect.gen(function* refusesAModuleWithoutAPlugin() {
   const exit = yield* Effect.exit(
@@ -303,6 +363,8 @@ describe("moduleFiles", () => {
   it.effect("writes the files of the module's plugin export", () => readsALoadedModule);
 
   it.effect("refuses a module without a plugin", () => refusesAModuleWithoutAPlugin);
+
+  it.effect("refuses a matcher that Claude Code cannot read", () => refusesAnUnreadableMatcher);
 });
 
 describe("installDependencies", () => {
@@ -314,6 +376,11 @@ describe("installDependencies", () => {
   it.effect(
     "runs every hook through the installer and adds one when no hook starts the session",
     () => addsAnInstallerWithoutASessionHook,
+  );
+
+  it.effect(
+    "stops what a hook guards when it cannot start, and leaves installing time at the session start",
+    () => stopsWhatAFailedHookGuards,
   );
 
   it.effect(

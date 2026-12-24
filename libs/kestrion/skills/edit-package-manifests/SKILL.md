@@ -23,17 +23,10 @@ vp add @r_masseater/kestrion effect @npmcli/package-json
 ```
 
 ```ts
-import { readPackageJson, updatePackageJson } from "@r_masseater/kestrion/npm";
-import { Effect } from "effect";
+import { updatePackageJson } from "@r_masseater/kestrion/npm";
 
-export const addScript = Effect.fn(function* addScript(
-  directory: string,
-  name: string,
-  command: string,
-) {
-  const { scripts } = yield* readPackageJson(directory);
-  yield* updatePackageJson(directory, { scripts: { ...scripts, [name]: command } });
-});
+export const addScript = (directory: string, name: string, command: string) =>
+  updatePackageJson(directory, ({ scripts }) => ({ scripts: { ...scripts, [name]: command } }));
 ```
 
 `addScript("libs/app", "test", "vp test run")` adds the script, keeps the other scripts and every other field, and keeps the file's indentation and key order.
@@ -42,7 +35,7 @@ export const addScript = Effect.fn(function* addScript(
 
 ### Pick the reader by what you need from package.json
 
-Each takes the directory that holds `package.json` and fails with `PackageJsonUnreadable` (`path`, `reason`) when the file is missing or a field has the wrong type.
+Each takes the directory that holds `package.json` and fails with `PackageJsonUnreadable` (`path`, `reason`) when the file is missing or a field has the wrong type. Two forms that published packages use are read as npm and Node.js read them: `keywords` in one text is split at its commas, and a `main` that is not a text is left out.
 
 - `readPackageJson(directory)` returns `PackageJson`: only the fields the schema knows (`name`, `version`, `private`, `description`, `keywords`, `homepage`, `repository`, `files`, `main`, `types`, `bin`, `exports`, `imports`, `sideEffects`, `publishConfig`, `scripts`, `engines`, the four dependency sections, `peerDependenciesMeta`, `pnpm`, `overrides`, `resolutions` and a few more). Every other field, such as `type`, `packageManager` or `workspaces`, is left out.
 - `readVersionedPackageJson(directory)` also requires `name` and `version`.
@@ -51,7 +44,7 @@ Each takes the directory that holds `package.json` and fails with `PackageJsonUn
 
 ### Change package.json with updatePackageJson
 
-`updatePackageJson(directory, fields)` sets each given top-level field to the given value and leaves every other field, the indentation and the trailing newline as they were. A field you pass is replaced as a whole, so merge nested objects such as `scripts` or `dependencies` with what you read first, as `addScript` does. `writePackageJson(directory, fields)` creates the file with exactly the given fields; use it only for a new package.
+`updatePackageJson(directory, fields)` sets each given top-level field to the given value and leaves every other field, the indentation and the trailing newline as they were. A field you pass is replaced as a whole, so to add to a nested object such as `scripts` or `dependencies`, pass a function from the current `PackageJson` to the fields, as `addScript` does. Updates in one process run one after another, and the function gets what the update before it wrote, so updates that run at the same time keep each other's changes; between a separate `readPackageJson` and the update, another update can slip in and be lost. Two processes that change the same file at the same moment are not kept apart. `writePackageJson(directory, fields)` creates the file with exactly the given fields; use it only for a new package.
 
 ### Read dependency names and entries
 
@@ -70,7 +63,7 @@ export const summary = Effect.fn(function* summary(directory: string) {
 });
 ```
 
-- `publicEntriesOf(manifest)` returns one item per subpath of `exports`, whatever form the field takes: `subpath` (`"./npm"`), `specifier` (`"@r_masseater/kestrion/npm"`) and `targets`, each with the innermost `condition` (`"default"` without conditions) and the `file` relative to the package. Patterns with `*`, subpaths set to `null` and `./package.json` are left out.
+- `publicEntriesOf(manifest)` returns one item per subpath of `exports`, whatever form the field takes: `subpath` (`"./npm"`), `specifier` (`"@r_masseater/kestrion/npm"`) and `targets`, each with the `file` relative to the package, the `conditions` that lead to it from the outermost in (`["import", "types"]`) and the innermost `condition` alone (`"default"` without conditions). A package without `exports` has one item for `main` and `types`, with their paths as written. Patterns with `*`, subpaths set to `null` and `./package.json` are left out.
 - `binEntriesOf(manifest)` reads both forms of `bin` as `[command, file]` pairs.
 - `runtimeDependencyNames` lists `dependencies`, `peerDependencies` and `optionalDependencies` once each, and `namesIn(manifest, sections)` lists the sections you name.
 - `unscopedNameOf("@scope/tool")` is `"tool"`, and `repositoryUrl` drops the `git+` and `.git` that npm adds to a repository URL.
@@ -100,7 +93,7 @@ export const pinAlpha = (root: string) =>
 ```
 
 - `readWorkspaceManifest(root)` returns `Option.none()` when there is no `pnpm-workspace.yaml`.
-- `updateWorkspaceManifest(root, fields)` replaces each given top-level key, like `updatePackageJson`.
+- `updateWorkspaceManifest(root, fields)` replaces each given top-level key and also takes a function from the current manifest, like `updatePackageJson`. To keep the other `overrides`, pass `({ overrides }) => ({ overrides: { ...overrides, alpha: "1.0.0" } })`.
 - `findWorkspaceProjects(root, patterns)` returns pnpm's projects for the given `packages` patterns, each with `rootDir` and `manifest`.
 - All of them fail with `PnpmUnreadable` (`root`, `reason`).
 
@@ -134,7 +127,7 @@ export const addScript = Effect.fn(function* addScript(directory: string) {
 
 ### HIGH: Passing only the new entry of a nested field
 
-`updatePackageJson(directory, { scripts: { test: "vp test" } })` replaces the whole `scripts` object and deletes the other scripts. Spread the current value in, as `addScript` above does.
+`updatePackageJson(directory, { scripts: { test: "vp test" } })` replaces the whole `scripts` object and deletes the other scripts. Pass a function and spread the current value in, as `addScript` above does.
 
 ### HIGH: Parsing the files yourself
 

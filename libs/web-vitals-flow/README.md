@@ -6,7 +6,7 @@ flows](https://github.com/GoogleChrome/lighthouse/blob/main/docs/user-flows.md).
 
 It reports LCP, INP and CLS. It also reports FCP, TTFB and TBT. For each step
 whose LCP, INP or CLS misses the passing score of Lighthouse, it prints a finding
-and exits with 1.
+and exits with 1. A page that does not load is a finding too.
 
 It requires Node.js 26 or later and Chrome.
 
@@ -19,7 +19,7 @@ vp dlx @r_masseater/web-vitals-flow https://example.com/
 
 ## Core Concepts
 
-- **Flow**: page loads and link transitions within one origin, measured in order.
+- **Flow**: page loads and link transitions within one origin, measured in order. Links that open a new tab or download a file are left out.
 - **Step**: one load or transition. A step whose LCP, INP or CLS misses the passing score is a finding.
 
 ## Agent skills

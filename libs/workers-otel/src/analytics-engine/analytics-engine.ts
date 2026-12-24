@@ -17,9 +17,6 @@ const ZERO = 0;
 /** @hime5 workers-otel.analytics-engine.encoder */
 const encoder = new TextEncoder();
 
-/** @hime5 workers-otel.analytics-engine.decoder */
-const decoder = new TextDecoder("utf-8", { fatal: false });
-
 /** @hime5 workers-otel.analytics-engine.request-metric-input */
 export interface RequestMetricInput {
   readonly route: string;
@@ -47,7 +44,7 @@ const truncateUtf8 = (value: string, maxBytes: number): string => {
   if (encoded.byteLength <= maxBytes) {
     return value;
   }
-  return decoder.decode(encoded.subarray(ZERO, maxBytes));
+  return new TextDecoder().decode(encoded.subarray(ZERO, maxBytes), { stream: true });
 };
 
 export const toAnalyticsDataPoint = ({

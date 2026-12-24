@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use reqwest::Url;
 use reqwest::header::{ACCEPT, CONTENT_TYPE, HeaderMap, HeaderValue};
 use reqwest::redirect::Policy;
 
@@ -40,17 +41,30 @@ fn tls(https: bool) -> Result<rustls::ClientConfig, Fail> {
     Ok(config)
 }
 
+fn stays(allowed: &Url, target: &Url) -> bool {
+    allowed.host_str() == target.host_str()
+        && (target.scheme() == allowed.scheme() || target.scheme() == "https")
+}
+
+fn shown(allowed: &Url, target: &Url) -> String {
+    let host = target.host_str().unwrap_or_default();
+    if allowed.host_str() == Some(host) {
+        format!("{}://{host}", target.scheme())
+    } else {
+        host.to_owned()
+    }
+}
+
 pub fn connect(config: &Config, env: &Lookup<'_>) -> Result<Net, Fail> {
     let host = config.host();
     let applied = auth::apply(&config.auth, &config.url, &host, &config.name, env)?;
     let redirected: Redirected = Arc::new(Mutex::new(None));
     let seen = Arc::clone(&redirected);
-    let allowed = host.clone();
+    let allowed = Url::parse(&applied.url).map_err(|_| Fail::bare("The URL is not valid."))?;
     let policy = Policy::custom(move |attempt| {
-        let target = attempt.url().host_str().unwrap_or_default().to_owned();
-        if target != allowed {
+        if !stays(&allowed, attempt.url()) {
             if let Ok(mut slot) = seen.lock() {
-                *slot = Some(target);
+                *slot = Some(shown(&allowed, attempt.url()));
             }
             return attempt.stop();
         }
@@ -81,8 +95,14 @@ impl Net {
     fn redirect_fail(&self, cli: &str, target: &str) -> Fail {
         Fail::new(
             format!(
-                "{} redirected to {target}; requests go only to {}, so the redirect was not followed.",
-                self.host, self.host
+                "{} redirected to {target}; requests go only to {}{}, so the redirect was not followed.",
+                self.host,
+                self.host,
+                if target.starts_with("http://") {
+                    " over https"
+                } else {
+                    ""
+                }
             ),
             format!("{cli} auth"),
         )
@@ -161,5 +181,38 @@ impl Net {
                 format!("{cli} --help"),
             ),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn never_leaves_the_host_or_https() {
+        let allowed = Url::parse("https://mcp.example.com/mcp").unwrap();
+        let local = Url::parse("http://127.0.0.1:8080/mcp").unwrap();
+        let to = |from: &Url, target: &str| {
+            let target = Url::parse(target).unwrap();
+            stays(from, &target)
+                .then_some(())
+                .ok_or_else(|| shown(from, &target))
+        };
+        assert_eq!(to(&allowed, "https://mcp.example.com/mcp/"), Ok(()));
+        assert_eq!(to(&allowed, "https://mcp.example.com:8443/mcp"), Ok(()));
+        assert_eq!(
+            to(&allowed, "http://mcp.example.com/mcp"),
+            Err("http://mcp.example.com".to_owned())
+        );
+        assert_eq!(
+            to(&allowed, "https://example.com/mcp"),
+            Err("example.com".to_owned())
+        );
+        assert_eq!(to(&local, "http://127.0.0.1:9090/mcp"), Ok(()));
+        assert_eq!(to(&local, "https://127.0.0.1/mcp"), Ok(()));
+        assert_eq!(
+            to(&local, "http://localhost:8080/mcp"),
+            Err("localhost".to_owned())
+        );
     }
 }

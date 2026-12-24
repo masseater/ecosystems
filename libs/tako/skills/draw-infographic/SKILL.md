@@ -119,7 +119,7 @@ export default bars({
 });
 ```
 
-`unit` is written before each value (`$13`). `limit` is optional and draws a dashed vertical line with its label. The scale runs to the largest value or the limit; pass `max` to fix it. `isotype` writes its `unit` after the value instead (`30 people`), so start that unit with a space.
+`unit` is written after each value, as given (`13 ms` needs `" ms"`), and a currency symbol before it (`$13`). `limit` is optional and draws a dashed vertical line with its label. The scale runs to the largest value or the limit; pass `max` to fix it. `isotype` writes its `unit` the same way (`30 people`).
 
 ### Label a picture
 
@@ -132,7 +132,7 @@ tako render figure.ts
 tako render figure.ts --format pdf
 ```
 
-It renders once with the light theme and once with the dark one, and writes `figure.light.svg` and `figure.dark.svg` (or `.pdf`) next to the source, replacing earlier files. An SVG draws its text as outlines, so it looks the same everywhere but its text cannot be searched or copied; use `--format pdf` where the text must stay text.
+It renders once with the light theme and once with the dark one, and writes `figure.light.svg` and `figure.dark.svg` (or `.pdf`) next to the source, replacing earlier files. The same source gives the same bytes, so a rendered SVG in Git changes only when the figure does. An SVG draws its text as outlines, so it looks the same everywhere but its text cannot be searched or copied; use `--format pdf` where the text must stay text.
 
 ## Common Mistakes
 

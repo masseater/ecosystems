@@ -11,6 +11,9 @@ import {
   writePackageJson,
 } from "./package-json.ts";
 
+/** @hime5 kestrion.test.package-json.names */
+const NAMES = ["build", "lint", "test"];
+
 /** @hime5 kestrion.test.package-json.temp-manifest */
 const tempManifest = Effect.gen(function* tempManifest() {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -24,6 +27,12 @@ describe("decodePackageJson", () => {
     expect(decodePackageJson('{"name":"alpha","dependencies":{"beta":"1.0.0"}}')).toStrictEqual(
       Option.some({ name: "alpha", dependencies: { beta: "1.0.0" } }),
     );
+  });
+
+  it("reads keywords in one text and a main that is not a path, as npm and Node.js do", () => {
+    expect(
+      decodePackageJson('{"name":"alpha","keywords":"modules, stdlib","main":false}'),
+    ).toStrictEqual(Option.some({ name: "alpha", keywords: ["modules", "stdlib"] }));
   });
 
   it("returns none for text that is not JSON", () => {
@@ -61,7 +70,22 @@ const keepsIndentation = Effect.gen(function* keepsIndentation() {
   expect(text).toBe('{\n    "name": "alpha",\n    "version": "1.0.0"\n}\n');
 }).pipe(Effect.scoped);
 
+/** @hime5 kestrion.test.package-json.keeps-every-change */
+const keepsEveryChange = Effect.gen(function* keepsEveryChange() {
+  const { root } = yield* tempManifest;
+  yield* writePackageJson(root, { name: "alpha", scripts: {} });
+  yield* Effect.forEach(
+    NAMES,
+    (name) => updatePackageJson(root, ({ scripts }) => ({ scripts: { ...scripts, [name]: name } })),
+    { concurrency: "unbounded" },
+  );
+  const changed = yield* readPackageJson(root);
+
+  expect(changed.scripts).toStrictEqual({ build: "build", lint: "lint", test: "test" });
+}).pipe(Effect.scoped);
+
 layer(nodeServices)("files", (withFiles) => {
+  withFiles.effect("keeps every change made at the same time", () => keepsEveryChange);
   withFiles.effect("writes, updates and reads a package.json", () => roundTrip);
   withFiles.effect("keeps the indentation of the file it updates", () => keepsIndentation);
 });

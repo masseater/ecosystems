@@ -70,25 +70,58 @@ const sessionStartTimeout = (timeout: Option.Option<number>): Option.Option<numb
     ),
   );
 
+const startsTheSession = (event: HookEvent): boolean => event === "SessionStart";
+
 export const installTimeoutOf = (
   event: HookEvent,
   timeout: Option.Option<number>,
 ): Option.Option<number> =>
   pipe(
-    Option.liftPredicate(event, (name) => name === "SessionStart"),
+    Option.liftPredicate(event, startsTheSession),
     Option.match({ onNone: () => timeout, onSome: () => sessionStartTimeout(timeout) }),
   );
 
 /** @hime5 agent-effect-plugins.hook-commands.process-millis-per-second */
 const PROCESS_MILLIS_PER_SECOND = 900;
 
-const processTimeoutOf = (seconds: number): string =>
-  `--process-timeout=${String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND))}ms`;
+const millisOf = (seconds: number): string =>
+  String(Math.floor(seconds * PROCESS_MILLIS_PER_SECOND));
+
+const processTimeoutOf = (seconds: number): string => `--process-timeout=${millisOf(seconds)}ms`;
+
+const withinOf = (seconds: number): string => `--within=${millisOf(seconds)}`;
 
 export const nodeFlagsOf = (hook: HookData, timeout: Option.Option<number>): readonly string[] => [
   ...(hook.node ?? []),
   ...pipe(timeout, Option.map(processTimeoutOf), Option.toArray),
 ];
+
+export const stopsOnFailure = (hook: HookData, event: HookEvent): boolean =>
+  hook.onFailure === "block" && !startsTheSession(event);
+
+/** @hime5 agent-effect-plugins.hook-commands.hook-call */
+export type HookCall = Readonly<{
+  hook: HookData;
+  module: string;
+  event: HookEvent;
+  timeout: Option.Option<number>;
+}>;
+
+export const installerArgsOf = ({ hook, module, event, timeout }: HookCall): readonly string[] => {
+  const limitOf = Option.match(Option.liftPredicate(event, startsTheSession), {
+    onNone: () => withinOf,
+    onSome: () => processTimeoutOf,
+  });
+  return [
+    fromHooksDir(module),
+    ...pipe(
+      Option.liftPredicate("--must-run", () => stopsOnFailure(hook, event)),
+      Option.toArray,
+    ),
+    ...(hook.node ?? []),
+    ...pipe(timeout, Option.map(limitOf), Option.toArray),
+  ];
+};
 
 const bundled = (hook: HookData): boolean => Option.isSome(Option.fromUndefinedOr(hook.command));
 
@@ -104,11 +137,19 @@ export const launchOf = (module: string, hook: HookData): Launch =>
     onSome: (command) => ({ file: Arr.headNonEmpty(command), args: Arr.tailNonEmpty(command) }),
   });
 
-export const asyncOf = (hook: HookData): Partial<Readonly<{ async: true }>> =>
-  Option.match(Option.liftPredicate(hook.async, Predicate.isTruthy), {
+/** @hime5 agent-effect-plugins.hook-commands.run-options */
+export type RunOptions = Partial<Readonly<{ async: true; onFailure: "block" }>>;
+
+export const runOptionsOf = (hook: HookData, event: HookEvent): RunOptions => ({
+  ...Option.match(Option.liftPredicate(hook.async, Predicate.isTruthy), {
     onNone: () => ({}),
-    onSome: () => ({ async: true }),
-  });
+    onSome: () => ({ async: true as const }),
+  }),
+  ...Option.match(
+    Option.liftPredicate(event, (name) => stopsOnFailure(hook, name)),
+    { onNone: () => ({}), onSome: () => ({ onFailure: "block" as const }) },
+  ),
+});
 
 const startsSession = (hooks: readonly HookData[]): boolean =>
   pipe(

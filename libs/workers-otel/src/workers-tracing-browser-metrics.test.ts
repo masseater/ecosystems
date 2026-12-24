@@ -53,13 +53,20 @@ interface FieldCheck {
 }
 
 /** @hime5 workers-otel.test.workers-tracing-browser-metrics.case-kind */
-type MetricCaseKind = "valid" | "unchanged" | "other-service" | "invalid-json" | "too-many";
+type MetricCaseKind =
+  | "valid"
+  | "unchanged"
+  | "back-to-zero"
+  | "other-service"
+  | "invalid-json"
+  | "too-many";
 
 /** @hime5 workers-otel.test.workers-tracing-browser-metrics.case-arb */
 const caseArb = record({
   kind: constantFrom<MetricCaseKind>(
     "valid",
     "unchanged",
+    "back-to-zero",
     "other-service",
     "invalid-json",
     "too-many",
@@ -78,7 +85,11 @@ const observedAt = (observations: readonly Observation[], checkpoint: string): u
 const checkField = ({ observations, checkpoint, law, expected }: FieldCheck): Verdict =>
   differs(checkpoint, law, observedAt(observations, checkpoint), expected) ?? pass;
 
-const makeMetricsBody = (serviceName: string, values: readonly string[]): string => {
+const makeMetricsBody = (
+  serviceName: string,
+  values: readonly string[],
+  isMonotonic = true,
+): string => {
   const dataPoints = pipe(
     values,
     Arr.map((asInt, index) => ({
@@ -99,7 +110,7 @@ const makeMetricsBody = (serviceName: string, values: readonly string[]): string
                 {
                   name: "todo.added",
                   sum: {
-                    isMonotonic: true,
+                    isMonotonic,
                     aggregationTemporality: 1,
                     dataPoints,
                   },
@@ -122,7 +133,7 @@ const expectedStatus = (kind: MetricCaseKind): number =>
   );
 
 const expectedLoggedCount = (kind: string): number => {
-  if (kind === "valid") {
+  if (kind === "valid" || kind === "back-to-zero") {
     return ONE;
   }
   return ZERO;
@@ -133,7 +144,7 @@ oracleProperty({
   owns: ["src/workers-tracing-browser-metrics.ts#browserMetrics"],
   law: {
     statement:
-      "browserMetrics returns 202 and logs only non-zero changed data points for the configured service, drops zero/foreign data points, returns 400 on invalid OTLP JSON, and 413 when exceeding 256 points.",
+      "browserMetrics returns 202 and logs the data points of the configured service except the zeros of a counter that only grows, drops foreign data points, returns 400 on invalid OTLP JSON, and 413 when exceeding 256 points.",
     authority: AUTHORITY,
     limits: "OTLP JSON metric ingestion over Fetch Request/Response.",
   },
@@ -162,6 +173,7 @@ oracleProperty({
             ),
             Match.when("other-service", () => makeMetricsBody("someone-else", ["1"])),
             Match.when("unchanged", () => makeMetricsBody(SERVICE, ["0"])),
+            Match.when("back-to-zero", () => makeMetricsBody(SERVICE, ["0"], false)),
             Match.when("valid", () => makeMetricsBody(SERVICE, ["0", "3"])),
             Match.exhaustive,
           );

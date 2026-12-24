@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Record as Rec, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
 
 /** @hime5 quinvaro.table.line-break */
 const LINE_BREAK = "\n";
@@ -9,7 +9,14 @@ const RULE = "---";
 /** @hime5 quinvaro.table.row */
 type Row = Readonly<Record<string, string | number>>;
 
-const line = (cells: readonly string[]): string => `| ${Arr.join(cells, " | ")} |`;
+/** @hime5 quinvaro.table.line-breaks */
+const LINE_BREAKS = /\r\n|\r|\n/gu;
+
+const escapedCell = (cell: string): string =>
+  pipe(cell, Str.replaceAll("|", String.raw`\|`), Str.replaceAll(LINE_BREAKS, " "));
+
+const line = (cells: readonly string[]): string =>
+  `| ${pipe(cells, Arr.map(escapedCell), Arr.join(" | "))} |`;
 
 const cellsOf =
   (columns: readonly string[]) =>

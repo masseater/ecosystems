@@ -1,3 +1,4 @@
+mod argument;
 mod auth;
 #[cfg(test)]
 mod e2e;
@@ -7,6 +8,7 @@ mod io;
 mod macho;
 mod net;
 mod session;
+mod synced;
 mod wrap;
 mod wrapped;
 

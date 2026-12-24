@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import { Array as Arr, String as Str } from "effect";
+import { Array as Arr, Option, String as Str } from "effect";
 import { array, boolean, constantFrom, record } from "fast-check";
 
 import {
@@ -163,12 +163,13 @@ const extensionSpec = (path: string): ExtensionReading => {
       last = index;
     }
   }
-  if (last === ZERO) {
+  if (last === ZERO || name === "..") {
     return { without: path, has: false };
   }
   const extension = Str.slice(last)(name);
+  const start = Str.lastIndexOf(name)(path).pipe(Option.getOrElse(() => ZERO));
   return {
-    without: Str.slice(ZERO, path.length - extension.length)(path),
+    without: `${Str.slice(ZERO, start + last)(path)}${Str.slice(start + name.length)(path)}`,
     has: Arr.contains(EXTENSIONS, extension),
   };
 };
@@ -179,10 +180,20 @@ interface WithinPlan {
   readonly directories: readonly string[];
 }
 
+/** @hime5 quinvaro.test.path-helpers.whole-trees */
+const WHOLE_TREES: readonly string[] = ["", "."];
+
+const withEnd = (path: string): string => {
+  let end = path.length;
+  while (end > ZERO && Str.endsWith(SLASH)(Str.slice(ZERO, end)(path))) {
+    end -= ONE;
+  }
+  return `${Str.slice(ZERO, end)(path)}${SLASH}`;
+};
+
 const isWithinSpec = (path: string, directory: string): boolean =>
-  directory === "" ||
-  path === directory ||
-  Str.slice(ZERO, directory.length + ONE)(path) === `${directory}${SLASH}`;
+  Arr.contains(WHOLE_TREES, directory) ||
+  (Str.isNonEmpty(path) && Str.startsWith(withEnd(directory))(withEnd(path)));
 
 const withinSpec = ({ path, directories }: WithinPlan): boolean => {
   for (const directory of directories) {

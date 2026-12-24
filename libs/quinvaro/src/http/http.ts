@@ -8,7 +8,7 @@ const OK_FIRST = 200;
 const OK_LAST = 299;
 
 /** @hime5 quinvaro.http.bearer-prefix */
-const BEARER_PREFIX = "Bearer ";
+const BEARER_PREFIX = "bearer ";
 
 /** @hime5 quinvaro.http.data-prefix */
 const DATA_PREFIX = "data:";
@@ -69,8 +69,8 @@ export const isServing = <ProbeError, Requirements>(
 export const bearerToken = (request: Request): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(request.headers.get("authorization")),
-    Option.filter(Str.startsWith(BEARER_PREFIX)),
-    Option.map(Str.slice(BEARER_PREFIX.length)),
+    Option.filter((value) => Str.startsWith(BEARER_PREFIX)(Str.toLowerCase(value))),
+    Option.map((value) => Str.trimStart(Str.slice(BEARER_PREFIX.length)(value))),
   );
 
 export const sseData = (text: string): readonly string[] =>

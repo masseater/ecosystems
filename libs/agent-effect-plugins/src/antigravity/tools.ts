@@ -19,14 +19,9 @@ const ANY_EAGER_MCP = "mcp_.*";
 const NAMES: Readonly<Record<string, readonly string[]>> = {
   Bash: ["run_command"],
   Read: ["read_file"],
-  Glob: ["read_file"],
-  Grep: ["read_file"],
   Write: ["write_file"],
   Edit: ["edit_file"],
-  MultiEdit: ["edit_file"],
-  NotebookEdit: ["edit_file"],
   WebSearch: ["search_web"],
-  WebFetch: ["search_web"],
   AskUserQuestion: ["ask_question"],
   Skill: ["lookup_skill", "lookup_skills"],
 };

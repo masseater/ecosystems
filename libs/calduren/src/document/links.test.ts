@@ -9,6 +9,26 @@ import { isExternalLink, resolveInside, safeLink } from "./links.ts";
 /** @hime5 calduren.document.links.test.sequential */
 const sequential = { concurrency: 1 } as const;
 
+/** @hime5 calduren.document.links.test.unsafe */
+const UNSAFE = [
+  "vbscript:x",
+  "data:text/html;base64,AAAA",
+  "data:image/svg+xmlx,",
+  "file:///etc/passwd",
+];
+
+/** @hime5 calduren.document.links.test.safe */
+const SAFE = [
+  "https://example.com",
+  "mailto:a@example.com",
+  "tel:+810000",
+  "data:image/png;base64,AAAA",
+  "data:image/svg+xml,%3Csvg/%3E",
+  "img/a.png",
+  "#part",
+  "/a",
+];
+
 const refused = (
   effect: Effect.Effect<string, DocumentError, Path.Path>,
 ): Effect.Effect<string, never, Path.Path> =>
@@ -27,20 +47,12 @@ layer(nodePath)("links", (test) => {
   test.effect("refuses a scheme that can run script and keeps the rest", () =>
     Effect.gen(function* schemes() {
       const unsafe = yield* Effect.forEach(
-        ["vbscript:x", "data:text/html;base64,AAAA", "file:///etc/passwd"],
+        UNSAFE,
         (href) => refused(safeLink(href, "a.md")),
         sequential,
       );
       const safe = yield* Effect.forEach(
-        [
-          "https://example.com",
-          "mailto:a@example.com",
-          "tel:+810000",
-          "data:image/png;base64,AAAA",
-          "img/a.png",
-          "#part",
-          "/a",
-        ],
+        SAFE,
         (href) => refused(safeLink(href, "a.md")),
         sequential,
       );

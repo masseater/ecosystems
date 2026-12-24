@@ -1,8 +1,8 @@
 import { Array as Arr, Effect, Result, Stream, String as Str, pipe } from "effect";
 import { Csv } from "effect/encoding";
 
-import { proseUnitsOf } from "./located.ts";
-import type { Parser, Unit } from "./parser.ts";
+import type { Parser, Span, Unit } from "./parser.ts";
+import { PROSE } from "./prose.ts";
 
 /** @hime5 injection-bisect.csv.delimiters */
 const DELIMITERS = { comma: ",", tab: "\t" } as const;
@@ -56,16 +56,59 @@ const looksLikeTable =
       onSuccess: isTable(delimiter),
     });
 
+/** @hime5 injection-bisect.csv.quote */
+const QUOTE = '"';
+
+/** @hime5 injection-bisect.csv.line-end */
+const LINE_END = "\r\n";
+
+/** @hime5 injection-bisect.csv.byte-order-mark */
+const BYTE_ORDER_MARK = "\uFEFF";
+
+/** @hime5 injection-bisect.csv.one-character */
+const ONE_CHARACTER = 1;
+
+const lengthAt = (text: string, at: number, part: string): number => {
+  if (Str.startsWith(part, at)(text)) {
+    return part.length;
+  }
+  return START;
+};
+
+const writtenAs = (value: string, isQuoted: boolean): string => {
+  if (isQuoted) {
+    return Str.replaceAll(QUOTE, `${QUOTE}${QUOTE}`)(value);
+  }
+  return value;
+};
+
+const cellsIn = (text: string, values: readonly string[]): readonly Span[] => {
+  const cells: Span[] = [];
+  let at = lengthAt(text, START, BYTE_ORDER_MARK);
+  for (const value of values) {
+    const quote = lengthAt(text, at, QUOTE);
+    const start = at + quote;
+    const end = start + writtenAs(value, quote > START).length;
+    cells.push({ start, end });
+    at = end + quote;
+    at += Math.max(ONE_CHARACTER, lengthAt(text, at, LINE_END));
+  }
+  return cells;
+};
+
+const isProseIn =
+  (text: string) =>
+  ({ start, end }: Span): boolean =>
+    PROSE.test(pipe(text, Str.slice(start, end), Str.trim));
+
 const fieldsOf = (text: string, delimiter: Delimiter): readonly Unit[] =>
   Result.match(recordsOf(text, { delimiter, ignoreEmptyLines: false }), {
     onFailure: (): readonly Unit[] => [{ kind: "prose", start: START, end: text.length }],
     onSuccess: (records) =>
-      proseUnitsOf({ text })(
-        pipe(
-          records,
-          Arr.flatten,
-          Arr.map((value) => Str.replaceAll('"', '""')(value)),
-        ),
+      pipe(
+        cellsIn(text, Arr.flatten(records)),
+        Arr.filter(isProseIn(text)),
+        Arr.map(({ start, end }): Unit => ({ kind: "prose", start, end })),
       ),
   });
 

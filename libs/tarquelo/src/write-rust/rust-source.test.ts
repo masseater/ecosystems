@@ -79,6 +79,31 @@ it.effect("null becomes Option and a missing key is skipped when serializing", (
   }),
 );
 
+it.effect("a key that may be missing or null keeps the two apart", () =>
+  Effect.gen(function* body() {
+    const Name = Schema.NullOr(Schema.String).annotate({ identifier: "Name" });
+    const Patch = Schema.Struct({
+      title: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+      extra: Schema.optionalKey(Schema.Unknown),
+      name: Schema.optionalKey(Name),
+      note: Schema.UndefinedOr(Schema.String),
+    }).annotate({ identifier: "Patch" });
+    const source = yield* rust({ Name, Patch });
+
+    expect(source).toContain(`pub struct Patch {
+    #[allow(clippy::option_option)]
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub title: Option<Option<String>>,`);
+    expect(source).toContain("pub extra: Option<serde_json::Value>,");
+    expect(source).toContain("pub name: Option<Name>,\n    pub note: Option<String>,\n}");
+    expect(source).toContain("fn present<'de, D, T>(deserializer: D)");
+  }),
+);
+
 it.effect("string literals become an enum with the serde rule that reproduces them", () =>
   Effect.gen(function* body() {
     const Reaction = Schema.Literals(["draft-accepted", "remark-dismissed"]);

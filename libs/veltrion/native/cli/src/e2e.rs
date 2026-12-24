@@ -38,6 +38,14 @@ const NOTE: &str = "a note\n";
 struct Demo {
     legacy: bool,
     tamper: bool,
+    offer: Offer,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Offer {
+    Demo,
+    DynamicThenDemo,
+    Nothing,
 }
 
 fn skill_files(tamper: bool) -> Vec<(String, String)> {
@@ -63,6 +71,14 @@ fn demo_skill() -> Skill {
         "skill://demo/SKILL.md",
         SkillFrontmatter::new("demo", "A demo skill."),
         SkillResources::Files(resources),
+    )
+}
+
+fn dynamic_skill() -> Skill {
+    Skill::new(
+        "skill://live/SKILL.md",
+        SkillFrontmatter::new("live", "A skill made on demand."),
+        SkillResources::Dynamic,
     )
 }
 
@@ -131,7 +147,11 @@ impl ServerHandler for Demo {
         _request: Option<PaginatedRequestParams>,
         _context: RequestContext<RoleServer>,
     ) -> impl Future<Output = Result<ListSkillsResult, ErrorData>> + Send + '_ {
-        ready(Ok(ListSkillsResult::with_all_items(vec![demo_skill()])))
+        ready(Ok(ListSkillsResult::with_all_items(match self.offer {
+            Offer::Demo => vec![demo_skill()],
+            Offer::DynamicThenDemo => vec![dynamic_skill(), demo_skill()],
+            Offer::Nothing => Vec::new(),
+        })))
     }
 
     fn get_skill(
@@ -141,6 +161,8 @@ impl ServerHandler for Demo {
     ) -> impl Future<Output = Result<GetSkillResult, ErrorData>> + Send + '_ {
         ready(if request.uri == "skill://demo/SKILL.md" {
             Ok(GetSkillResult::new(demo_skill()))
+        } else if request.uri == "skill://live/SKILL.md" {
+            Ok(GetSkillResult::new(dynamic_skill()))
         } else {
             Err(ErrorData::invalid_params("no such skill", None))
         })
@@ -402,6 +424,7 @@ fn speaks_the_2026_07_28_protocol() {
     let seen = exercise(Demo {
         legacy: false,
         tamper: false,
+        offer: Offer::Demo,
     });
     let seen = seen.lock().unwrap();
     assert!(seen.versions.iter().all(|version| version == "2026-07-28"));
@@ -414,6 +437,7 @@ fn falls_back_to_initialize_on_a_2025_11_25_server() {
     let seen = exercise(Demo {
         legacy: true,
         tamper: false,
+        offer: Offer::Demo,
     });
     let seen = seen.lock().unwrap();
     assert!(seen.versions.iter().any(|version| version == "2025-11-25"));
@@ -425,6 +449,7 @@ fn refuses_skill_files_that_do_not_match_the_manifest() {
     let server = serve(Demo {
         legacy: false,
         tamper: true,
+        offer: Offer::Demo,
     });
     let dir = tempfile::tempdir().unwrap();
     let cli = config(server.port, "/mcp");
@@ -461,6 +486,7 @@ fn reports_refused_credentials_without_their_values() {
     let server = serve(Demo {
         legacy: false,
         tamper: false,
+        offer: Offer::Demo,
     });
     let cli = config(server.port, "/denied");
     let output = run(&cli, &["tools"], None);
@@ -479,6 +505,7 @@ fn stops_at_a_redirect_to_another_host() {
     let server = serve(Demo {
         legacy: false,
         tamper: false,
+        offer: Offer::Demo,
     });
     let cli = config(server.port, "/away");
     let output = run(&cli, &["tools"], None);
@@ -486,4 +513,170 @@ fn stops_at_a_redirect_to_another_host() {
     let text = stderr(&output);
     assert!(text.contains("elsewhere.invalid"), "{text}");
     assert!(!text.contains(QUERY), "{text}");
+}
+
+#[test]
+fn shows_the_schema_or_reads_stdin_in_every_spelling_of_a_flag() {
+    let server = serve(Demo {
+        legacy: false,
+        tamper: false,
+        offer: Offer::Demo,
+    });
+    let cli = config(server.port, "/mcp");
+    for args in [
+        ["call", "echo", "--help"].as_slice(),
+        ["call", "echo", "-h"].as_slice(),
+        ["echo", "--help"].as_slice(),
+    ] {
+        let schema = run(&cli, args, None);
+        assert!(
+            stdout(&schema).contains("\"inputSchema\""),
+            "{args:?}: {}",
+            stderr(&schema)
+        );
+    }
+    for args in [
+        ["echo", "--raw-field", "text"].as_slice(),
+        ["echo", "--raw-field=text"].as_slice(),
+    ] {
+        let raw = run(&cli, args, Some("from stdin"));
+        assert_eq!(stdout(&raw), "from stdin\n", "{args:?}: {}", stderr(&raw));
+    }
+}
+
+struct Failing(std::io::ErrorKind);
+
+impl std::io::Write for Failing {
+    fn write(&mut self, _bytes: &[u8]) -> std::io::Result<usize> {
+        Err(self.0.into())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Err(self.0.into())
+    }
+}
+
+#[test]
+fn fails_when_the_result_cannot_be_written() {
+    let server = serve(Demo {
+        legacy: false,
+        tamper: false,
+        offer: Offer::Demo,
+    });
+    let cli = config(server.port, "/mcp");
+    let lookup = |name: &str| {
+        ALL_ENV
+            .iter()
+            .find(|(key, _)| *key == name)
+            .map(|(_, value)| (*value).to_owned())
+    };
+    for args in [
+        ["echo", r#"{"text":"hi"}"#].as_slice(),
+        ["tools"].as_slice(),
+        ["skills", "demo"].as_slice(),
+        ["auth"].as_slice(),
+    ] {
+        let args: Vec<String> = args.iter().map(|arg| (*arg).to_owned()).collect();
+        let write_to = |kind| {
+            crate::wrapped::run(
+                &cli,
+                &args,
+                &mut Io {
+                    out: &mut Failing(kind),
+                    input: &mut std::io::empty(),
+                    env: &lookup,
+                },
+            )
+        };
+        assert!(
+            write_to(std::io::ErrorKind::StorageFull).is_err(),
+            "{args:?}"
+        );
+        assert!(write_to(std::io::ErrorKind::BrokenPipe).is_ok(), "{args:?}");
+    }
+}
+
+#[test]
+fn syncs_one_directory_from_several_runs_at_once() {
+    let server = serve(Demo {
+        legacy: false,
+        tamper: false,
+        offer: Offer::Demo,
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let port = server.port;
+    let target = dir.path().join("skills");
+    let runs: Vec<_> = (0..8)
+        .map(|_| {
+            let target = target.clone();
+            std::thread::spawn(move || {
+                let cli = config(port, "/mcp");
+                (0..5)
+                    .map(|_| run(&cli, &["skills", "--sync", target.to_str().unwrap()], None))
+                    .filter(|synced| synced.code != 0)
+                    .map(|synced| synced.stderr)
+                    .collect::<Vec<_>>()
+            })
+        })
+        .collect();
+    let failures: Vec<String> = runs
+        .into_iter()
+        .flat_map(|handle| handle.join().unwrap())
+        .collect();
+    assert!(
+        failures.is_empty(),
+        "{} of 40: {failures:?}",
+        failures.len()
+    );
+    assert_eq!(
+        std::fs::read_to_string(target.join("demo/references/note.md")).unwrap(),
+        NOTE
+    );
+    assert_eq!(names_in(&target), [".t-cli.synced", "demo"]);
+}
+
+fn names_in(dir: &std::path::Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn syncs_past_a_dynamic_skill_and_removes_only_what_it_wrote() {
+    let dir = tempfile::tempdir().unwrap();
+    let sync_with = |offer| {
+        let server = serve(Demo {
+            legacy: false,
+            tamper: false,
+            offer,
+        });
+        let cli = config(server.port, "/mcp");
+        run(
+            &cli,
+            &["skills", "--sync", dir.path().to_str().unwrap()],
+            None,
+        )
+    };
+    std::fs::create_dir(dir.path().join("own")).unwrap();
+
+    let first = sync_with(Offer::DynamicThenDemo);
+    assert_eq!(first.code, 0, "{}", stderr(&first));
+    assert!(
+        stdout(&first).contains("live: skipped"),
+        "{}",
+        stdout(&first)
+    );
+    assert_eq!(names_in(dir.path()), [".t-cli.synced", "demo", "own"]);
+
+    let second = sync_with(Offer::Nothing);
+    assert_eq!(second.code, 0, "{}", stderr(&second));
+    assert!(
+        stdout(&second).contains("demo: removed"),
+        "{}",
+        stdout(&second)
+    );
+    assert_eq!(names_in(dir.path()), [".t-cli.synced", "own"]);
 }

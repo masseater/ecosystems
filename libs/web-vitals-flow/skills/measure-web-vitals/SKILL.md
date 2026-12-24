@@ -21,7 +21,7 @@ The run succeeds when it exits with 0 and writes `flow-1.html`, `flow-1.json` an
 
 ### Choose what is measured
 
-Each URL argument becomes a step named `load <url>`, measured as a Lighthouse navigation. Every `<a href>` on that page whose origin equals the page's origin becomes a step named `<url> -> <link>`, measured as a Lighthouse timespan around a real mouse click. Links are compared without their `#fragment`, duplicates are clicked once, and a link to the page itself is skipped. Links to other origins are never followed, and links on the pages reached by a click are not followed either: to measure a deeper page, pass its URL as another argument.
+Each URL argument becomes a step named `load <url>`, measured as a Lighthouse navigation. Every `<a href>` on that page whose origin equals the page's origin becomes a step named `<url> -> <link>`, measured as a Lighthouse timespan around a real mouse click. Links are compared without their `#fragment`, duplicates are clicked once, and a link to the page itself is skipped. A link that redirects within the site is measured until the final page has loaded. Links to other origins, links that open a new tab, downloads and links drawn inside an SVG are never followed, and links on the pages reached by a click are not followed either: to measure a deeper page, pass its URL as another argument.
 
 | Step              | Metrics that can appear  | Judged   |
 | ----------------- | ------------------------ | -------- |
@@ -96,7 +96,7 @@ Wrong: `--runs 1` or `--runs 2`. The command refuses the value with `--runs is t
 
 ### MEDIUM: Expecting every link to be measured
 
-A link that is hidden, folded inside a closed `<details>`, scrolled under another element or otherwise has no clickable point is not clicked. Its step is listed under `Not measured: no clickable link` after the table and does not fail the run. Pass the target URL as an argument to measure its load instead, or make the link visible on the page the flow loads.
+A link that is hidden, folded inside a closed `<details>`, scrolled under another element or otherwise has no clickable point is not clicked. Its step is listed under `Not measured: no clickable link` after the table and does not fail the run. Pass the target URL as an argument to measure its load instead, or make the link visible on the page the flow loads. A link whose click does not change the address within 30 seconds, such as one that opens a dialog, keeps its measurements and is also listed under `Clicked, but the address did not change`.
 
 ### MEDIUM: Expecting TBT, FCP or TTFB to fail the run
 
@@ -104,7 +104,7 @@ Only LCP, INP and CLS are judged. A TBT score of 0.71 is printed and the run sti
 
 ## Completion
 
-The task is done when the command exits with 0 against the target pages, the table lists a `load` step for every URL and a `->` step for every link that should be measured, nothing that should be measured appears under `Not measured`, and the report directory holds an HTML and a JSON file for each run. When it exits with 1, read stdout: a `web-vitals-flow/<metric>` finding names the step and metric to fix, and a message on stderr instead of findings means the run did not measure anything.
+The task is done when the command exits with 0 against the target pages, the table lists a `load` step for every URL and a `->` step for every link that should be measured, nothing that should be measured appears under `Not measured`, and the report directory holds an HTML and a JSON file for each run. When it exits with 1, read stdout: a `web-vitals-flow/<metric>` finding names the step and metric to fix, `web-vitals-flow/load` names a page that did not load in at least one run (a 404, a refused connection, nothing painted), and a message on stderr instead of findings means the run did not measure anything.
 
 ## 出典
 

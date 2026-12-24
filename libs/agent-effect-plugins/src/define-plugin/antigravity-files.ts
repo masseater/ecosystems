@@ -33,16 +33,18 @@ import { matcherOf, when } from "./antigravity-matcher.ts";
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
   INSTALL_TIMEOUT,
-  fromHooksDir,
   installTimeoutOf,
+  installerArgsOf,
   launchOf,
   moduleIn,
   needsInstallOnly,
   perHook,
   nodeFlagsOf,
+  stopsOnFailure,
   timeoutOf,
   triggersOf,
 } from "./hook-commands.ts";
+import type { HookCall } from "./hook-commands.ts";
 import { INSTALL_DEPS_FILE } from "./install-deps.ts";
 import { formatted } from "./layout.ts";
 import type { PackageFields, PluginFile } from "./plugin-file.ts";
@@ -87,6 +89,9 @@ const START = 0;
 /** @hime5 agent-effect-plugins.antigravity-files.single-quote */
 const SINGLE_QUOTE = "'";
 
+/** @hime5 agent-effect-plugins.antigravity-files.double-quote */
+const DOUBLE_QUOTE = '"';
+
 /** @hime5 agent-effect-plugins.antigravity-files.events */
 const EVENTS: Readonly<Partial<Record<HookEvent, AntigravityEvent>>> = {
   SessionStart: FLAT_EVENT.SessionStart,
@@ -124,17 +129,43 @@ const handlerOf = (command: string, timeout: Option.Option<number>): Antigravity
   ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
 });
 
+/** @hime5 agent-effect-plugins.antigravity-files.failure-reason */
+const FAILURE_REASON =
+  "A hook that guards this failed or did not finish in time, so it was stopped.";
+
+/** @hime5 agent-effect-plugins.antigravity-files.answers-on-failure */
+const ANSWERS_ON_FAILURE: Readonly<Partial<Record<HookEvent, string>>> = {
+  PreToolUse: `{'decision':'deny','reason':'${FAILURE_REASON}'}`,
+  UserPromptSubmit: `{'injectSteps':[{'errorMessage':{'userMessage':'${FAILURE_REASON}'}}],'terminationBehavior':'terminate'}`,
+};
+
+const answeringOnFailure =
+  ({ hook, event }: HookCall) =>
+  (command: string): string =>
+    pipe(
+      Option.fromUndefinedOr(ANSWERS_ON_FAILURE[event]),
+      Option.filter(() => stopsOnFailure(hook, event)),
+      Option.match({
+        onNone: () => command,
+        onSome: (answer) =>
+          `${command} || node -p "JSON.stringify(${answer})" || echo ${quoted(Str.replaceAll(SINGLE_QUOTE, DOUBLE_QUOTE)(answer))}`,
+      }),
+    );
+
 const commandOf =
-  (hook: HookData, module: string, installs: boolean) =>
-  (timeout: Option.Option<number>): string =>
-    Option.match(when(installs), {
-      onNone: () => {
-        const { file, args } = launchOf(module, hook);
-        return commandLine(["node", ...nodeFlagsOf(hook, timeout), `./${file}`, ...args]);
-      },
-      onSome: () =>
-        commandLine(["sh", INSTALLER, fromHooksDir(module), ...nodeFlagsOf(hook, timeout)]),
-    });
+  (installs: boolean) =>
+  (call: HookCall): string =>
+    pipe(
+      Option.match(when(installs), {
+        onNone: () => {
+          const { file, args } = launchOf(call.module, call.hook);
+          const flags = nodeFlagsOf(call.hook, call.timeout);
+          return commandLine(["node", ...flags, `./${file}`, ...args]);
+        },
+        onSome: () => commandLine(["sh", INSTALLER, ...installerArgsOf(call)]),
+      }),
+      answeringOnFailure(call),
+    );
 
 const entryOf = (
   event: AntigravityEvent,
@@ -193,23 +224,29 @@ const groupNameOf = (module: string): string =>
     }),
   );
 
-const entriesOf = (
-  hook: HookData,
-  command: (timeout: Option.Option<number>) => string,
-  installs: boolean,
-): readonly Entry[] =>
+/** @hime5 agent-effect-plugins.antigravity-files.default-timeout */
+const DEFAULT_TIMEOUT = 30;
+
+const limitOf = (hook: HookData, event: HookEvent, trigger: TriggerData): Option.Option<number> =>
+  pipe(
+    timeoutOf(hook, trigger),
+    Option.orElse(() => Option.liftPredicate(DEFAULT_TIMEOUT, () => stopsOnFailure(hook, event))),
+  );
+
+const entriesOf = (hook: HookData, module: string, installs: boolean): readonly Entry[] =>
   pipe(
     triggersOf(hook.on),
     Arr.flatMap(([event, trigger]) =>
       pipe(
         Option.fromUndefinedOr(EVENTS[event]),
         Option.flatMap((target) => {
-          const timeout = timeoutOf(hook, trigger);
+          const timeout = limitOf(hook, event, trigger);
           const seconds = Option.match(when(installs), {
             onNone: () => timeout,
             onSome: () => installTimeoutOf(event, timeout),
           });
-          return entryOf(target, trigger, handlerOf(command(timeout), seconds));
+          const command = commandOf(installs)({ hook, module, event, timeout });
+          return entryOf(target, trigger, handlerOf(command, seconds));
         }),
         Option.toArray,
       ),
@@ -222,7 +259,7 @@ const namedEntriesOf = Effect.fn(function* namedEntriesOf(
   hook: HookData,
 ) {
   const module = yield* moduleIn(root, hook);
-  const entries = entriesOf(hook, commandOf(hook, module, installs), installs);
+  const entries = entriesOf(hook, module, installs);
   const named: Named = [groupNameOf(launchOf(module, hook).file), entries];
   return named;
 });

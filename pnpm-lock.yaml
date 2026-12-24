@@ -195,6 +195,9 @@ catalogs:
     '@cloudflare/workers-types':
       specifier: 5.20261217.1
       version: 5.20261217.1
+    '@csstools/css-tokenizer':
+      specifier: 4.0.3
+      version: 4.0.3
     '@effect/ai-openrouter':
       specifier: 4.2.2
       version: 4.2.2
@@ -714,6 +717,9 @@ importers:
 
   libs/calduren:
     dependencies:
+      '@csstools/css-tokenizer':
+        specifier: 'catalog:'
+        version: 4.0.3
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo
@@ -726,9 +732,6 @@ importers:
       mdast-util-gfm:
         specifier: 'catalog:'
         version: 3.1.0(supports-color@10.2.2)
-      mdast-util-to-string:
-        specifier: 'catalog:'
-        version: 4.0.0
       micromark-extension-gfm:
         specifier: 'catalog:'
         version: 3.0.0
@@ -931,9 +934,6 @@ importers:
       entities:
         specifier: 'catalog:'
         version: 9.0.0
-      fflate:
-        specifier: 'catalog:'
-        version: 0.8.4
       file-type:
         specifier: 'catalog:'
         version: 22.4.0(supports-color@10.2.2)
@@ -1028,6 +1028,9 @@ importers:
       fast-check:
         specifier: 'catalog:'
         version: 4.11.1
+      fflate:
+        specifier: 'catalog:'
+        version: 0.8.4
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -2366,6 +2369,10 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@csstools/css-tokenizer@4.0.3':
+    resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
+    engines: {node: '>=20.19.0'}
 
   '@distilled.cloud/acme@1.0.0-rc.23':
     resolution: {integrity: sha512-RF3fiPyhl+jZIV3R6AEP94chdd5G0JHJap8E4ammY3/GXzQaH8Jmvl5RU8qMSKjOeU8yYjx/pVr+xwSS8ZRGvw==}
@@ -10807,6 +10814,8 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@csstools/css-tokenizer@4.0.3': {}
 
   '@distilled.cloud/acme@1.0.0-rc.23(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))':
     dependencies:

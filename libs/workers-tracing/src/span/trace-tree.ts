@@ -15,6 +15,9 @@ const UNKNOWN_START = 0n;
 /** @hime5 workers-tracing.trace-tree.root-depth */
 const ROOT_DEPTH = 1;
 
+/** @hime5 workers-tracing.trace-tree.no-ancestors */
+const NO_ANCESTORS = 0;
+
 /** @hime5 workers-tracing.trace-tree.indent */
 const INDENT = "  ";
 
@@ -52,15 +55,44 @@ const byStart = Order.mapInput(
   (span: ReceivedSpan) => span.startTimeUnixNano ?? UNKNOWN_START,
 );
 
+const parentIn =
+  (spans: readonly ReceivedSpan[]) =>
+  (span: ReceivedSpan): Option.Option<ReceivedSpan> =>
+    pipe(
+      spans,
+      Arr.findFirst((other) => other.spanId === span.parentSpanId),
+    );
+
+const lineOf = (
+  spans: readonly ReceivedSpan[],
+  span: ReceivedSpan,
+): Readonly<{ ancestors: ReadonlySet<ReceivedSpan>; end: Option.Option<ReceivedSpan> }> => {
+  const ancestors = new Set<ReceivedSpan>();
+  const parentOf = parentIn(spans);
+  let current = parentOf(span);
+  while (Option.isSome(current) && !ancestors.has(current.value)) {
+    ancestors.add(current.value);
+    current = parentOf(current.value);
+  }
+  return { ancestors, end: current };
+};
+
 const isRoot =
   (spans: readonly ReceivedSpan[]) =>
-  (span: ReceivedSpan): boolean =>
-    Predicate.isUndefined(span.parentSpanId) ||
-    span.parentSpanId === span.spanId ||
-    !pipe(
-      spans,
-      Arr.some((other) => other.spanId === span.parentSpanId),
+  (span: ReceivedSpan): boolean => {
+    const { ancestors, end } = lineOf(spans, span);
+    if (Option.isNone(end)) {
+      return ancestors.size === NO_ANCESTORS;
+    }
+    return (
+      ancestors.has(span) &&
+      pipe(
+        spans,
+        Arr.findFirst((other) => ancestors.has(other)),
+        Option.contains(span),
+      )
     );
+  };
 
 const childrenOf = (spans: readonly ReceivedSpan[], state: WalkState): readonly ReceivedSpan[] => {
   const belongs = Option.match(state.parent, {

@@ -47,7 +47,7 @@ calduren pages outline.ts dist
 
 It writes one HTML file per page, with the first page as `index.html`, and copies linked images to `assets/`. It prints the paths as JSON.
 
-Pages are GitHub Flavored Markdown with `> [!NOTE]` callouts and `mermaid` code blocks. Raw HTML is shown as text. A link to another page is written as a relative path to its `.md` file. The build fails when a page is missing, when a link points at a page that the outline does not list, or when a code block names no language that can be colored.
+Pages are GitHub Flavored Markdown with `> [!NOTE]` callouts and `mermaid` code blocks. Raw HTML is shown as text. A link to another page is written as a relative path to its `.md` file. The build fails when a page is missing, when a link points at a page that the outline does not list or at a heading that is not there, or when a code block names no language that can be colored.
 
 ## Build a slide deck
 

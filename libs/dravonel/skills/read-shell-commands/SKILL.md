@@ -29,19 +29,27 @@ export const forcesPush = (command: string): boolean =>
 
 ### Read what a launch holds
 
-| Field       | Holds                                                                                                                                                             |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `program`   | The name of the program without its directory, after wrappers such as `sudo`, `env`, `timeout` and `xargs`. `""` for a line that starts nothing, such as `FOO=1`. |
-| `args`      | The words after the program, without quotes, with variables that the same line assigns already replaced.                                                          |
-| `words`     | Every word of the command, including leading assignments (`FOO=1`) and the wrapper.                                                                               |
-| `redirects` | The files the command writes to with `>`, `>>`, `>\|`, `&>` or `&>>`.                                                                                             |
+| Field       | Holds                                                                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `program`   | The name of the program without its directory, after wrappers such as `sudo`, `env`, `timeout` and `xargs`. `""` for a line that starts nothing, such as `FOO=1` or `command -v rm`. |
+| `args`      | The words after the program, without quotes, with each variable, array element and `{a,b}` written out as the shell would.                                                           |
+| `words`     | Every word of the command, including leading assignments (`FOO=1`) and the wrapper.                                                                                                  |
+| `redirects` | The files the command writes to with `>`, `>>`, `>\|`, `&>`, `&>>` or `>& file`.                                                                                                     |
 
 ### Rely on what it already follows
 
 - `find d -delete` adds a launch of `rm d`, and `find d -exec rm {} +` adds `rm d`.
 - `ls | xargs rm` gives `xargs` and its program the words that arrive through the pipe.
-- `bash -c "…"`, `sh -lc "…"` and `eval "…"` add the launches of the inner script.
-- Command substitutions, groups, loops, functions and process substitutions are read too.
+- `bash -c "…"`, `eval "…"`, `trap "…" EXIT`, `su -c "…"`, `flock lock -c "…"` and `env -S "…"` add the launches of the inner script.
+- A shell without a script adds the launches of the here-document, the here-string or the output of `echo`, `printf`, `cat` and `tee` that reaches it, as in `echo "rm a" | bash`, `bash < <(echo rm a)` and `source <(echo rm a)`.
+- `$1` and `"$@"` in the script of `sh -c script _ a b` are the words after the script.
+- Command substitutions, groups, functions and process substitutions are read too. A substitution that only prints, as in `$(echo rm) a`, is replaced by its text.
+- `for f in a b; do rm $f; done` gives one launch for each word, `rm a` and `rm b`. When a line would repeat its loops more than 256 times, the inner ones are read once and keep `$f`.
+- `${DIR:-build}` is `build` unless the line sets `DIR`.
+
+### Expect what it cannot know
+
+A word whose value depends on running the line keeps its source text. `rm $UNSET`, `rm $(date)`, `rm ~/a`, `rm *.log`, `rm ${NAME%.log}` and the `$1` of a function hold exactly that text. Of `if`, `&&` and `||` every branch counts as run, so after `false && P=b` the value of `P` is `b`. A script from another program or a file, as in `curl … | sh`, is not read. A guard that must be sure denies a line whose `program` or `args` still hold a `$`.
 
 ### Check what a line writes
 

@@ -1,14 +1,6 @@
 import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import { withoutSuffix } from "@r_masseater/quinvaro";
-import {
-  Array as Arr,
-  Function as Fn,
-  Option,
-  Order,
-  pipe,
-  Record as Rec,
-  String as Str,
-} from "effect";
+import { Array as Arr, Function as Fn, Option, Order, pipe, Record as Rec } from "effect";
 
 import type { Skill } from "./skill.ts";
 
@@ -52,9 +44,6 @@ const TYPE_ORDER: readonly string[] = [
 /** @hime5 intent-book.book.untyped-skill-type */
 const OTHER = "other";
 
-/** @hime5 intent-book.book.require-separator */
-const REQUIRE_SEPARATOR = "#";
-
 /** @hime5 intent-book.book.no-depth */
 const NO_DEPTH = 0;
 
@@ -65,14 +54,6 @@ const ONE_LEVEL = 1;
 
 /** @hime5 intent-book.book.data-first-arity */
 const DATA_FIRST_ARITY = 2;
-
-export const requiredName = (requirement: string): string =>
-  pipe(
-    requirement,
-    Str.split(REQUIRE_SEPARATOR),
-    Arr.last,
-    Option.getOrElse(Fn.constant(requirement)),
-  );
 
 const typeIndex = (type: string): number =>
   pipe(
@@ -91,7 +72,7 @@ const requiredSkills =
   (skill: Skill): readonly Skill[] =>
     pipe(
       skill.requires,
-      Arr.flatMap((requirement) => Option.toArray(Rec.get(byName, requiredName(requirement)))),
+      Arr.flatMap((requirement) => Option.toArray(Rec.get(byName, requirement))),
       Arr.filter((required) => !Arr.contains(seen, required.name)),
     );
 
@@ -130,11 +111,11 @@ export const orderedSkills = (groups: readonly Group[]): readonly Skill[] =>
     Arr.flatMap((group) => group.skills),
   );
 
-const requiredNames = (skill: Skill): readonly string[] =>
-  pipe(skill.requires, Arr.map(requiredName));
-
 export const entrySkills = (skills: readonly Skill[]): readonly Skill[] => {
-  const required = pipe(skills, Arr.flatMap(requiredNames));
+  const required = pipe(
+    skills,
+    Arr.flatMap((skill) => skill.requires),
+  );
   return pipe(
     skills,
     Arr.filter(

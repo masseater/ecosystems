@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
 import { array, constant, constantFrom, oneof, record } from "fast-check";
 
 import {
@@ -88,7 +88,12 @@ const pathArb = array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }).map(
 const emptyOrPathArb = oneof(constant(""), pathArb);
 
 /** @hime5 quinvaro.test.path.parent-path-arb */
-const parentPathArb = oneof(constant(""), constant(SLASH), pathArb);
+const parentPathArb = oneof(
+  constant(""),
+  constant(SLASH),
+  pathArb,
+  pathArb.map((path) => `${path}${SLASH}`),
+);
 
 /** @hime5 quinvaro.test.path.trailing-slash-path-arb */
 const trailingSlashPathArb = pathArb.map((value) => `${value}${SLASH}`);
@@ -124,24 +129,27 @@ const slashIndices = (input: string): readonly number[] => {
   return indices;
 };
 
-const parentSpec = (input: string): string =>
-  pipe(
-    input,
-    Str.lastIndexOf(SLASH),
-    Option.match({
-      onNone: () => "",
-      onSome: (lastSlash) => Str.slice(ZERO, lastSlash)(input),
-    }),
-  );
-
-const ancestorsSpec = (input: string): readonly string[] => {
-  const prefixes = pipe(
-    slashIndices(input),
-    Arr.reverse,
-    Arr.map((index) => Str.slice(ZERO, index)(input)),
-  );
-  return [...prefixes, ""];
+const trimmedEnd = (input: string): string => {
+  let end = input.length;
+  while (end > ONE && charAt(input, end - ONE) === SLASH) {
+    end -= ONE;
+  }
+  return Str.slice(ZERO, end)(input);
 };
+
+const prefixesSpec = (input: string): readonly string[] => {
+  const trimmed = trimmedEnd(input);
+  return pipe(
+    slashIndices(trimmed),
+    Arr.map((index) => Str.slice(ZERO, Num.max(index, ONE))(trimmed)),
+    Arr.map(trimmedEnd),
+    Arr.filter((prefix) => prefix !== trimmed),
+    Arr.reverse,
+    Arr.dedupe,
+  );
+};
+
+const ancestorsSpec = (input: string): readonly string[] => [...prefixesSpec(input), ""];
 
 const baseNameSpec = (input: string): string => {
   let end = input.length;
@@ -256,12 +264,12 @@ oracleProperty({
   owns: ["src/path/path.ts#join"],
   law: {
     statement:
-      "join(directory)(name) skips empty operands and joins two non-empty operands with a single forward slash.",
+      "join(directory)(name) skips empty operands and puts one forward slash between two non-empty operands unless directory ends with one.",
     authority: AUTHORITY,
-    limits: "Does not strip leading or trailing slashes already present inside non-empty operands.",
+    limits: "Keeps the slashes that the operands already have.",
   },
   histories: {
-    arbitrary: record({ directory: emptyOrPathArb, name: emptyOrPathArb }),
+    arbitrary: record({ directory: parentPathArb, name: emptyOrPathArb }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
   },
@@ -271,6 +279,9 @@ oracleProperty({
     }
     if (plan.name.length === ZERO) {
       return plan.directory;
+    }
+    if (Str.endsWith(SLASH)(plan.directory)) {
+      return `${plan.directory}${plan.name}`;
     }
     return `${plan.directory}${SLASH}${plan.name}`;
   },
@@ -286,9 +297,9 @@ oracleProperty({
   owns: ["src/path/path.ts#parent", "src/path/path.ts#ancestors"],
   law: {
     statement:
-      "parent drops the final slash and trailing segment (yielding empty string when no slash exists), and ancestors returns every strict slash-prefix from right to left ending in empty string.",
+      "ancestors returns every directory that holds path from the nearest to the farthest, '/' for an absolute path, and ends in the empty string; parent is the first of them. Slashes at the end of path do not count.",
     authority: AUTHORITY,
-    limits: "Operates on raw slash-separated strings without path normalization.",
+    limits: "Does not resolve '.' and '..' segments.",
   },
   histories: {
     arbitrary: record({ path: parentPathArb }),
@@ -296,7 +307,7 @@ oracleProperty({
     fixedSeeds: FIXED_SEEDS,
   },
   model: (plan) => ({
-    parent: parentSpec(plan.path),
+    parent: ancestorsSpec(plan.path).at(ZERO),
     ancestors: ancestorsSpec(plan.path),
   }),
   driver: (plan, observe) => {
@@ -349,6 +360,9 @@ oracleProperty({
 
 const extensionSpec = (input: string): readonly string[] => {
   const name = baseNameSpec(input);
+  if (name === "..") {
+    return [];
+  }
   let dot = name.length - ONE;
   while (dot > ZERO && charAt(name, dot) !== ".") {
     dot -= ONE;
@@ -364,7 +378,7 @@ oracleProperty({
   owns: ["src/path/path.ts#extensionOf"],
   law: {
     statement:
-      "extensionOf returns the last dot and what follows it in the base name, and an empty string when the base name has no dot after its first character.",
+      "extensionOf returns the last dot and what follows it in the base name, and an empty string when the base name is .. or has no dot after its first character.",
     authority: AUTHORITY,
     limits: "Evaluated on slash-separated ASCII paths whose segments may contain dots.",
   },

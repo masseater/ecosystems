@@ -2,6 +2,30 @@
 #import "shapes.typ": shape, outer-width
 #import "node.typ": *
 
+#let reached(links, start) = {
+  let names = (start,)
+  let size = 0
+  while size != names.len() {
+    size = names.len()
+    for l in links {
+      if l.from in names and l.to not in names {
+        names.push(l.to)
+      }
+    }
+  }
+  names
+}
+
+#let forward(links) = {
+  let kept = ()
+  for l in links {
+    if l.from not in reached(kept, l.to) {
+      kept.push(l)
+    }
+  }
+  kept
+}
+
 #let layers-of(nodes, links) = {
   let layer = (:)
   for n in nodes {
@@ -10,7 +34,7 @@
   for _ in nodes {
     for l in links {
       let next = layer.at(l.from) + 1
-      if next > layer.at(l.to) and next < nodes.len() {
+      if next > layer.at(l.to) {
         layer.insert(l.to, next)
       }
     }
@@ -19,7 +43,7 @@
 }
 
 #let sysmap(nodes: (), links: (), gap-x: 110pt, gap-y: 40pt) = context {
-  let layer = layers-of(nodes, links)
+  let layer = layers-of(nodes, forward(links))
   let by-id = (:)
   for n in nodes {
     by-id.insert(n.id, n)

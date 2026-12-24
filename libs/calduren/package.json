@@ -48,11 +48,11 @@
     "provenance": true
   },
   "dependencies": {
+    "@csstools/css-tokenizer": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quorvane": "workspace:*",
     "mdast-util-from-markdown": "catalog:",
     "mdast-util-gfm": "catalog:",
-    "mdast-util-to-string": "catalog:",
     "micromark-extension-gfm": "catalog:",
     "parse5": "catalog:",
     "shiki": "catalog:"
@@ -70,9 +70,9 @@
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/platform-node-shared": "^4.1.0",
+    "@effect/platform-node-shared": "^4.2.0",
     "@effect/sql-sqlite-node": "^4.1.0",
-    "effect": "^4.1.0",
+    "effect": "^4.2.0",
     "playwright": ">=1.65.1"
   },
   "peerDependenciesMeta": {

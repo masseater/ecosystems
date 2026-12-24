@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Number as Num, Option, String as Str, pipe } from "effect";
 import { fileTypeFromBuffer } from "file-type";
 
 import type { Document, Parser, Reader, Unreadable } from "#/document/index.ts";
@@ -17,6 +17,9 @@ import {
 
 import { ARCHIVE_FORMATS, archiveReadersOf } from "./archive.ts";
 import { DEFAULT_READERS } from "./readers.ts";
+import { spending } from "./unpack.ts";
+import type { Spend } from "./unpack.ts";
+import { filesInZip, isZip } from "./zip.ts";
 
 /** @hime5 injection-bisect.document.not-found */
 const NOT_FOUND = -1;
@@ -36,6 +39,18 @@ export interface ReadInput extends Formats {
 
 /** @hime5 injection-bisect.document.not-utf8 */
 const NOT_UTF8 = "not valid UTF-8 text";
+
+/** @hime5 injection-bisect.document.outermost */
+const OUTERMOST = 0;
+
+/** @hime5 injection-bisect.document.inner */
+const INNER = 1;
+
+/** @hime5 injection-bisect.document.deepest-archive */
+const DEEPEST_ARCHIVE = 8;
+
+/** @hime5 injection-bisect.document.too-deep */
+const TOO_DEEP = `inside more than ${DEEPEST_ARCHIVE} archives`;
 
 /** @hime5 injection-bisect.document.lossy-decoder */
 const lossy = new TextDecoder();
@@ -150,14 +165,36 @@ const detected = (input: ReadInput): Effect.Effect<Document, ReadError> =>
     });
   });
 
-const partOf = (input: ReadInput): Effect.Effect<Document, ReadError> => {
-  const archiveReaders = archiveReadersOf(({ bytes, name }) =>
-    partOf({ ...input, bytes, name, format: AUTO }),
+const spendAll = (bytes: Uint8Array, spend: Spend): Effect.Effect<void, ReadError> => {
+  if (!isZip(bytes)) {
+    return Effect.void;
+  }
+  return filesInZip(bytes).pipe(
+    Effect.map(Arr.map(({ size }) => size)),
+    Effect.flatMap((sizes) => spend(Num.sumAll(sizes))),
   );
-  const withArchive = {
-    ...input,
-    readers: [...readersOf(input), ...archivesOf(input, archiveReaders)],
-  };
+};
+
+const boundedBy =
+  (spend: Spend) =>
+  (reader: Reader): Reader => ({
+    ...reader,
+    read: (bytes) => spendAll(bytes, spend).pipe(Effect.andThen(reader.read(bytes))),
+  });
+
+const partOf = (
+  input: ReadInput,
+  spend: Spend,
+  depth: number,
+): Effect.Effect<Document, ReadError> => {
+  const archiveReaders = archiveReadersOf(({ bytes, name }) => {
+    if (depth === DEEPEST_ARCHIVE) {
+      return Effect.fail(ReadError.make({ reason: TOO_DEEP }));
+    }
+    return partOf({ ...input, bytes, name, format: AUTO }, spend, depth + INNER);
+  }, spend);
+  const readers = pipe(readersOf(input), Arr.map(boundedBy(spend)));
+  const withArchive = { ...input, readers: [...readers, ...archivesOf(input, archiveReaders)] };
   const format = input.format ?? AUTO;
   if (format === AUTO) {
     return detected(withArchive);
@@ -166,4 +203,7 @@ const partOf = (input: ReadInput): Effect.Effect<Document, ReadError> => {
 };
 
 export const readDocument = (input: ReadInput): Effect.Effect<Document, ReadError> =>
-  partOf(input).pipe(Effect.map(called(input.name ?? "")));
+  spending.pipe(
+    Effect.flatMap((spend) => partOf(input, spend, OUTERMOST)),
+    Effect.map(called(input.name ?? "")),
+  );

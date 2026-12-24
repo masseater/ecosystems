@@ -1,3 +1,4 @@
+export { gathered, placedIn, splitOver, wordyGapsIn } from "./gaps.ts";
 export { htmlParser } from "./html.ts";
 export type { Document, Parser, Reader, Span, Unreadable } from "./parser.ts";
 export { DEFAULT_PARSERS, parsersWith } from "./parsers.ts";

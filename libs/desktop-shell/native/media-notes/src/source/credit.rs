@@ -1,6 +1,6 @@
 use std::sync::LazyLock;
 
-use regex::Regex;
+use regex::{Captures, Regex};
 use serde::Deserialize;
 
 use super::link::page_of;
@@ -12,6 +12,10 @@ const SOUNDCLOUD_OEMBED: &str = "https://soundcloud.com/oembed";
 const NICONICO_INFO: &str = "https://ext.nicovideo.jp/api/getthumbinfo/";
 const NICONICO_FOUND: &str = r#"<nicovideo_thumb_response status="ok">"#;
 
+static ENTITY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"&(?:(?<name>amp|lt|gt|quot|apos)|#x(?<hex>[0-9A-Fa-f]+)|#(?<decimal>[0-9]+));")
+        .expect("valid entity pattern")
+});
 static NICONICO_TITLE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"<title>([^<]*)</title>").expect("valid title pattern"));
 static NICONICO_ARTIST: LazyLock<Regex> = LazyLock::new(|| {
@@ -29,12 +33,29 @@ struct Credit {
     artist: String,
 }
 
+fn character(found: &Captures<'_>) -> Option<char> {
+    if let Some(name) = found.name("name") {
+        return match name.as_str() {
+            "lt" => Some('<'),
+            "gt" => Some('>'),
+            "quot" => Some('"'),
+            "apos" => Some('\''),
+            _ => Some('&'),
+        };
+    }
+    let code = match found.name("hex") {
+        Some(hex) => u32::from_str_radix(hex.as_str(), 16).ok()?,
+        None => found.name("decimal")?.as_str().parse().ok()?,
+    };
+    char::from_u32(code)
+}
+
 fn unescaped(text: &str) -> String {
-    text.replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&amp;", "&")
+    ENTITY
+        .replace_all(text, |found: &Captures<'_>| {
+            character(found).map_or_else(|| found[0].to_owned(), String::from)
+        })
+        .into_owned()
 }
 
 fn captured(pattern: &Regex, text: &str) -> String {
@@ -110,7 +131,14 @@ pub async fn media_of(client: &reqwest::Client, source: Source) -> Media {
 
 #[cfg(test)]
 mod tests {
-    use super::niconico_credit;
+    use super::{niconico_credit, unescaped};
+
+    #[test]
+    fn reads_every_way_a_character_is_escaped_once() {
+        assert_eq!(unescaped("a&#039;b&apos;c&#x27;d"), "a'b'c'd");
+        assert_eq!(unescaped("&amp;lt; &lt;&gt;&quot;"), "&lt; <>\"");
+        assert_eq!(unescaped("&nbsp; &#xFFFFFFFF; &"), "&nbsp; &#xFFFFFFFF; &");
+    }
 
     #[test]
     fn reads_niconico_credits() {

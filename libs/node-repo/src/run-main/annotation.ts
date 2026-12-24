@@ -1,5 +1,7 @@
 import { Array as Arr, Config, Effect, Option, Record as Rec, String as Str, pipe } from "effect";
 
+import { escapedMessage } from "#/workflow-command/index.ts";
+
 /** @hime5 node-repo.run-main.annotation.properties */
 type Properties = Readonly<Record<string, string | number | undefined>>;
 
@@ -7,9 +9,6 @@ type Properties = Readonly<Record<string, string | number | undefined>>;
 export const inActions: Effect.Effect<boolean> = Config.Boolean("GITHUB_ACTIONS").pipe(
   Effect.orElseSucceed(() => false),
 );
-
-const escapedMessage = (text: string): string =>
-  pipe(text, Str.replaceAll("%", "%25"), Str.replaceAll("\r", "%0D"), Str.replaceAll("\n", "%0A"));
 
 const escapedProperty = (text: string): string =>
   pipe(escapedMessage(text), Str.replaceAll(":", "%3A"), Str.replaceAll(",", "%2C"));

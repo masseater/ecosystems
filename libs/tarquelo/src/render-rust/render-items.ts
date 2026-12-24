@@ -1,17 +1,19 @@
 import { Array, Match, String, pipe } from "effect";
+import type { Option } from "effect";
 
 import { enumLines, variantNaming, variantsOf } from "#/render-rust/render-enum.ts";
 import { camelCased, fieldLines, renameAllCamel } from "#/render-rust/render-fields.ts";
 import { rustType } from "#/render-rust/rust-type.ts";
-import type { Item, Struct, Tagged, Ty, Variant } from "#/rust-item/index.ts";
+import type { Field, Item, Struct, Tagged, Ty, Variant } from "#/rust-item/index.ts";
 
 import { attribute, docLines, escape } from "./rust-text.ts";
 
 /** @hime5 tarquelo.render-items.style */
 export interface Style {
   readonly derive: (base: readonly string[]) => string;
-  readonly specta: (ty: Ty) => Ty;
-  readonly hasFloat: (name: string) => boolean;
+  readonly specta: (field: Field) => Option.Option<Ty>;
+  readonly keepsNull: (field: Field) => boolean;
+  readonly comparable: (item: Item) => boolean;
 }
 
 /** @hime5 tarquelo.render-items.comparable-derives */
@@ -31,11 +33,11 @@ const VARIANT_FIELD = "        ";
 
 const dataDerive =
   (style: Style) =>
-  (name: string): string =>
+  (item: Item): string =>
     style.derive(
-      Match.value(style.hasFloat(name)).pipe(
-        Match.when(true, () => COMPARABLE),
-        Match.orElse(() => EQ),
+      Match.value(style.comparable(item)).pipe(
+        Match.when(true, () => EQ),
+        Match.orElse(() => COMPARABLE),
       ),
     );
 
@@ -43,10 +45,11 @@ const struct =
   (style: Style) =>
   (item: Struct): readonly string[] => {
     const camel = camelCased(item.fields);
-    const lines = fieldLines({ specta: style.specta, visibility: "pub ", indent: FIELD, camel });
+    const { specta, keepsNull } = style;
+    const lines = fieldLines({ specta, keepsNull, visibility: "pub ", indent: FIELD, camel });
     return [
       ...docLines("")(item.doc),
-      dataDerive(style)(item.name),
+      dataDerive(style)(item),
       ...attribute({ name: "serde", parts: renameAllCamel(camel), indent: "" }),
       `pub struct ${item.name} {`,
       ...pipe(item.fields, Array.flatMap(lines)),
@@ -92,6 +95,7 @@ const laidOut =
   ([entry, name]: readonly [Variant, string]): Laid => {
     const lines = fieldLines({
       specta: style.specta,
+      keepsNull: style.keepsNull,
       visibility: "",
       indent: VARIANT_FIELD,
       camel: camelCased(entry.fields),
@@ -167,7 +171,7 @@ const tagged =
     const vertical = pipe(laid, Array.some(isMultiLine)) && !pipe(laid, Array.every(isMultiLine));
     return [
       ...docLines("")(item.doc),
-      dataDerive(style)(item.name),
+      dataDerive(style)(item),
       ...attribute({
         name: "serde",
         parts: [`tag = "${escape(item.tag)}"`, ...naming.renameAll],

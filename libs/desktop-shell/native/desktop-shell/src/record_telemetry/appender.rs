@@ -1,6 +1,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use super::forwarder::Forwarder;
@@ -8,9 +9,40 @@ use super::forwarder::Forwarder;
 const LIMIT: u64 = 64 * 1024 * 1024;
 const NEWLINE: u8 = b'\n';
 
+fn appended(path: &Path) -> io::Result<File> {
+    OpenOptions::new().create(true).append(true).open(path)
+}
+
+#[derive(Debug)]
+struct Record {
+    file: File,
+    current: PathBuf,
+    previous: PathBuf,
+}
+
+impl Record {
+    fn open(dir: &Path, signal: &str) -> io::Result<Self> {
+        fs::create_dir_all(dir)?;
+        let current = dir.join(format!("{signal}.jsonl"));
+        Ok(Self {
+            file: appended(&current)?,
+            current,
+            previous: dir.join(format!("{signal}.1.jsonl")),
+        })
+    }
+
+    fn write(&mut self, lines: &[u8]) -> io::Result<()> {
+        if self.file.metadata()?.len() > LIMIT {
+            fs::rename(&self.current, &self.previous)?;
+            self.file = appended(&self.current)?;
+        }
+        self.file.write_all(lines)
+    }
+}
+
 #[derive(Debug)]
 pub struct Appender {
-    file: Arc<Mutex<File>>,
+    record: Arc<Mutex<Record>>,
     pending: Vec<u8>,
     forwarder: Option<Forwarder>,
 }
@@ -18,7 +50,7 @@ pub struct Appender {
 impl Clone for Appender {
     fn clone(&self) -> Self {
         Self {
-            file: Arc::clone(&self.file),
+            record: Arc::clone(&self.record),
             pending: Vec::new(),
             forwarder: self.forwarder.clone(),
         }
@@ -27,14 +59,8 @@ impl Clone for Appender {
 
 impl Appender {
     pub fn open(dir: &Path, signal: &str, forwarder: Option<Forwarder>) -> io::Result<Self> {
-        fs::create_dir_all(dir)?;
-        let current = dir.join(format!("{signal}.jsonl"));
-        if fs::metadata(&current).is_ok_and(|meta| meta.len() > LIMIT) {
-            fs::rename(&current, dir.join(format!("{signal}.1.jsonl")))?;
-        }
-        let file = OpenOptions::new().create(true).append(true).open(current)?;
         Ok(Self {
-            file: Arc::new(Mutex::new(file)),
+            record: Arc::new(Mutex::new(Record::open(dir, signal)?)),
             pending: Vec::new(),
             forwarder,
         })
@@ -51,21 +77,20 @@ impl Appender {
 
     fn append(&self, lines: &[u8]) -> io::Result<()> {
         self.forward(lines);
-        self.file
+        self.record
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .write_all(lines)
+            .write(lines)
     }
 
     pub fn line(&self, json: &serde_json::Value) -> io::Result<()> {
         let mut bytes = serde_json::to_vec(json)?;
         bytes.push(NEWLINE);
-        let mut file = self.file.lock().unwrap_or_else(PoisonError::into_inner);
-        if file.metadata()?.len() > LIMIT {
-            return Err(io::ErrorKind::FileTooLarge.into());
-        }
-        self.forward(&bytes);
-        file.write_all(&bytes)
+        self.append(&bytes)
+    }
+
+    pub fn send_pending(&self) -> Option<Receiver<()>> {
+        self.forwarder.as_ref().map(Forwarder::send_pending)
     }
 }
 
@@ -80,9 +105,10 @@ impl Write for Appender {
     }
 
     fn flush(&mut self) -> io::Result<()> {
-        self.file
+        self.record
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
+            .file
             .flush()
     }
 }
@@ -109,19 +135,38 @@ mod tests {
     }
 
     #[test]
-    fn refuses_screen_lines_once_the_file_has_passed_the_limit() {
+    fn starts_a_new_file_once_the_file_has_passed_the_limit() {
         let dir = tempfile::tempdir().unwrap();
-        let screen = Appender::open(dir.path(), "logs", None).unwrap();
-        let file = dir.path().join("logs.jsonl");
-        let batch = serde_json::json!({ "resourceLogs": [] });
-        screen.line(&batch).unwrap();
-        fs::OpenOptions::new()
-            .write(true)
-            .open(&file)
-            .unwrap()
-            .set_len(LIMIT + 1)
+        let mut spans = Appender::open(dir.path(), "traces", None).unwrap();
+        let screen = spans.clone();
+        let file = dir.path().join("traces.jsonl");
+        let fill = || {
+            fs::OpenOptions::new()
+                .write(true)
+                .open(&file)
+                .unwrap()
+                .set_len(LIMIT + 1)
+                .unwrap();
+        };
+        fill();
+        spans.write_all(b"{\"resourceSpans\":[1]}\n").unwrap();
+        assert_eq!(
+            fs::read_to_string(&file).unwrap(),
+            "{\"resourceSpans\":[1]}\n"
+        );
+        fill();
+        screen
+            .line(&serde_json::json!({ "resourceSpans": [2] }))
             .unwrap();
-        assert!(screen.line(&batch).is_err());
-        assert_eq!(fs::metadata(&file).unwrap().len(), LIMIT + 1);
+        assert_eq!(
+            fs::read_to_string(&file).unwrap(),
+            "{\"resourceSpans\":[2]}\n"
+        );
+        assert_eq!(
+            fs::metadata(dir.path().join("traces.1.jsonl"))
+                .unwrap()
+                .len(),
+            LIMIT + 1
+        );
     }
 }

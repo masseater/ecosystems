@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
-import { Effect, FileSystem, Path } from "effect";
+import { Array as Arr, Effect, FileSystem, Path, String as Str } from "effect";
 import { expect } from "vite-plus/test";
 
 import { writeSite } from "./write-site.ts";
@@ -47,7 +47,38 @@ const clearsEarlierBuild = Effect.gen(function* clearsEarlierBuild() {
   expect(current).toBe(true);
 }).pipe(Effect.scoped);
 
+/** @hime5 intent-book.test.write-site.keeps-other-files */
+const keepsOtherFiles = Effect.gen(function* keepsOtherFiles() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* tempDirectory;
+  const note = path.join(root, "note.md");
+  yield* fileSystem.writeFileString(note, "mine");
+  const failure = yield* writeSite(root, PAGES).pipe(Effect.flip);
+  const kept = yield* fileSystem.readFileString(note);
+
+  expect(failure).toMatchObject({ _tag: "OtherFilesError", directory: root });
+  expect(kept).toBe("mine");
+}).pipe(Effect.scoped);
+
+/** @hime5 intent-book.test.write-site.goes-on-after-a-kill */
+const goesOnAfterAKill = Effect.gen(function* goesOnAfterAKill() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* tempDirectory;
+  yield* writeSite(root, OLD_PAGES);
+  yield* fileSystem.remove(path.join(root, "index.html"));
+  yield* writeSite(root, PAGES);
+  const written = yield* fileSystem.readDirectory(root);
+
+  expect(Arr.sort(written, Str.Order)).toStrictEqual(["_intent-book", "a", "index.html"]);
+}).pipe(Effect.scoped);
+
 layer(nodeServices)("writeSite", (it) => {
+  it.effect("refuses a directory with files that it did not write", () => keepsOtherFiles);
+
+  it.effect("clears a build that stopped half way", () => goesOnAfterAKill);
+
   it.effect("writes every page under the output directory", () => writesEveryPage);
 
   it.effect("replaces the whole output directory on each build", () => clearsEarlierBuild);

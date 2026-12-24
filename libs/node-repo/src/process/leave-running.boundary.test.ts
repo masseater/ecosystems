@@ -15,6 +15,16 @@ console.log("started");
 setTimeout(() => { writeFileSync(process.argv[2], "done"); throw new Error("broken"); }, 300);
 `;
 
+const logsUnder = (
+  root: string,
+): (<Value, Failure, Requirements>(
+  started: Effect.Effect<Value, Failure, Requirements>,
+) => Effect.Effect<Value, Failure, Requirements>) =>
+  Effect.provideService(
+    ConfigProvider.ConfigProvider,
+    ConfigProvider.fromEnv({ env: { XDG_CACHE_HOME: root } }),
+  );
+
 const logIn = Effect.fn(function* logIn(directory: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -25,19 +35,46 @@ const logIn = Effect.fn(function* logIn(directory: string) {
 /** @hime5 node-repo.test.process.leave-running.log-reads */
 const UNTIL_BROKEN = { schedule: Schedule.spaced("50 millis"), until: Str.includes("broken") };
 
+/** @hime5 node-repo.test.process.leave-running.short-program */
+const SHORT_PROGRAM = "console.log(process.argv[2]);";
+
+/** @hime5 node-repo.test.process.leave-running.first-read */
+const UNTIL_FIRST = { schedule: Schedule.spaced("50 millis"), until: Str.includes("first") };
+
+/** @hime5 node-repo.test.process.leave-running.second-read */
+const UNTIL_SECOND = { schedule: Schedule.spaced("50 millis"), until: Str.includes("second") };
+
+/** @hime5 node-repo.test.process.leave-running.written-program */
+const shortProgram = Effect.gen(function* written() {
+  const fs = yield* FileSystem.FileSystem;
+  const root = yield* fs.makeTempDirectoryScoped();
+  const entry = `${root}/short.mts`;
+  yield* fs.writeFileString(entry, SHORT_PROGRAM);
+  return [root, entry] as const;
+});
+
 layer(nodeServices)("leaveRunning", (it) => {
+  it.effect("a second start leaves what the first one printed in the log", () =>
+    Effect.gen(function* keepsLog() {
+      const [root, entry] = yield* shortProgram;
+      const log = logIn(`${root}/${LOGS}`);
+      const program = new URL(`file://${entry}`);
+      yield* leaveRunning(program, ["first"]).pipe(logsUnder(root));
+      yield* log.pipe(Effect.repeat(UNTIL_FIRST), Effect.timeout("10 seconds"));
+      yield* leaveRunning(program, ["second"]).pipe(logsUnder(root));
+      const kept = yield* log.pipe(Effect.repeat(UNTIL_SECOND), Effect.timeout("10 seconds"));
+
+      expect(kept).toBe("first\nsecond\n");
+    }).pipe(Effect.scoped, TestClock.withLive),
+  );
+
   it.effect("the program goes on after the caller, and what it prints is kept", () =>
     Effect.gen(function* goesOn() {
       const fs = yield* FileSystem.FileSystem;
       const root = yield* fs.makeTempDirectoryScoped();
       const [entry, result] = [`${root}/program.mts`, `${root}/result`];
       yield* fs.writeFileString(entry, PROGRAM);
-      yield* leaveRunning(new URL(`file://${entry}`), [result]).pipe(
-        Effect.provideService(
-          ConfigProvider.ConfigProvider,
-          ConfigProvider.fromEnv({ env: { XDG_CACHE_HOME: root } }),
-        ),
-      );
+      yield* leaveRunning(new URL(`file://${entry}`), [result]).pipe(logsUnder(root));
       const isDone = yield* fs.exists(result);
       const log = yield* logIn(`${root}/${LOGS}`).pipe(
         Effect.repeat(UNTIL_BROKEN),

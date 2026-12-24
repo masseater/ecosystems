@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
-import { Array as Arr, Predicate, pipe } from "effect";
+import { Array as Arr, Predicate, Record as Rec, pipe } from "effect";
 import { array, constantFrom, integer, record, string } from "fast-check";
 
 import { TRACE_VERIFY_HEADER, markedAt, verifyMarkerAt } from "./decode.ts";
@@ -168,6 +168,45 @@ oracleProperty({
       ["rendered", "tree renders nesting, sibling order, and orphan roots", expected.rendered],
       ["traceIds", "traceIdsOf returns unique trace IDs", expected.traceIds],
     ]),
+});
+
+/** @hime5 workers-tracing.test.trace-tree.looped */
+const LOOPED: readonly Readonly<{ parents: Readonly<Record<string, string>>; lines: string }>[] = [
+  { parents: { one: "one" }, lines: "  one (? ms)" },
+  { parents: { one: "two", two: "one" }, lines: "  one (? ms)\n    two (? ms)" },
+  {
+    parents: { one: "two", two: "three", three: "two" },
+    lines: "  two (? ms)\n    one (? ms)\n    three (? ms)",
+  },
+];
+
+const loopedSpans = (parents: Readonly<Record<string, string>>): readonly ReceivedSpan[] =>
+  pipe(
+    Rec.toEntries(parents),
+    Arr.map(([spanId, parentSpanId]) => ({
+      traceId: "t1",
+      service: "web",
+      spanId,
+      parentSpanId,
+      spanName: spanId,
+    })),
+  );
+
+oracleProperty({
+  id: "workers-tracing.span.render-loops",
+  owns: ["src/span/trace-tree.ts#render"],
+  law: {
+    statement: "render prints every span once, also when spans name each other as the parent.",
+    authority: AUTHORITY,
+    limits: "Loops of one and two spans, and a span that hangs from a loop.",
+  },
+  histories: { enumerated: LOOPED },
+  model: ({ lines }) => `trace t1 web\n${lines}`,
+  driver: ({ parents }, observe) => {
+    observe("rendered", render(loopedSpans(parents)));
+  },
+  check: (_plan, observations, expected) =>
+    verifyAll(observations, [["rendered", "every span is printed once", expected]]),
 });
 
 /** @hime5 workers-tracing.test.trace-tree.selection-input */

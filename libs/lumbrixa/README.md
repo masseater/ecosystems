@@ -52,7 +52,7 @@ export const greetingFormat = defineFormat({
 - **Reading**: what one file means: the code that the import runs, the declaration that describes it, and the issues to report.
 - **Declaration part**: a piece of the declaration, either TypeScript text or a place in the source file, so that rename, go to definition and errors lead back to the file.
 
-`read` is an Effect that may use `FileSystem` and `Path`. Every other file that it looks at is watched.
+`read` is an Effect that may use `FileSystem` and `Path`. Every other file that it looks at is watched, and so is every directory that it lists.
 
 ## Agent skills
 

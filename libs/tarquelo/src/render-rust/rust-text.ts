@@ -9,6 +9,12 @@ const HEX = 16;
 /** @hime5 tarquelo.rust-text.first-index */
 const FIRST = 0;
 
+/** @hime5 tarquelo.rust-text.line-break */
+const LINE_BREAK = /\r\n|\r|\n/u;
+
+/** @hime5 tarquelo.rust-text.path-separator */
+export const PATH_SEPARATOR = "::";
+
 const { raw } = globalThis.String;
 
 export const when =
@@ -24,12 +30,15 @@ export const docLines =
       Option.map((text) =>
         pipe(
           text,
-          String.split("\n"),
+          String.split(LINE_BREAK),
           Array.map((line) => String.trimEnd(`${indent}/// ${line}`)),
         ),
       ),
       Option.getOrElse((): readonly string[] => []),
     );
+
+export const shortName = (path: string): string =>
+  pipe(path, String.split(PATH_SEPARATOR), Array.lastNonEmpty);
 
 const control = (char: string): Option.Option<number> =>
   pipe(
@@ -66,7 +75,32 @@ export interface Attribute {
   readonly indent: string;
 }
 
-export const attribute = ({ name, parts, indent }: Attribute): readonly string[] =>
-  when(Array.isReadonlyArrayNonEmpty(parts))(() => [
-    `${indent}#[${name}(${pipe(parts, Array.join(", "))})]`,
-  ]);
+/** @hime5 tarquelo.rust-text.attribute-width */
+const ATTRIBUTE_WIDTH = 70;
+
+/** @hime5 tarquelo.rust-text.single-part */
+const SINGLE_PART = 1;
+
+/** @hime5 tarquelo.rust-text.nested-indent */
+const NESTED_INDENT = "    ";
+
+export const attribute = ({ name, parts, indent }: Attribute): readonly string[] => {
+  const line = pipe(parts, Array.join(", "));
+  if (parts.length <= SINGLE_PART || line.length <= ATTRIBUTE_WIDTH) {
+    return when(Array.isReadonlyArrayNonEmpty(parts))(() => [`${indent}#[${name}(${line})]`]);
+  }
+  const last = parts.length - SINGLE_PART;
+  return [
+    `${indent}#[${name}(`,
+    ...pipe(
+      parts,
+      Array.map((part, index) => {
+        if (index === last) {
+          return `${indent}${NESTED_INDENT}${part}`;
+        }
+        return `${indent}${NESTED_INDENT}${part},`;
+      }),
+    ),
+    `${indent})]`,
+  ];
+};

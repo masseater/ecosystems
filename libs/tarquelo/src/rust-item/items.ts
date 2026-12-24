@@ -62,7 +62,7 @@ const tagValue =
   (objects: Objects): Option.Option<string> =>
     pipe(
       objects.propertySignatures,
-      Array.findFirst(({ name }) => name === key),
+      Array.findFirst(({ name, isOptional }) => name === key && !isOptional),
       Option.flatMap(({ type }) => stringLiteral(type)),
     );
 

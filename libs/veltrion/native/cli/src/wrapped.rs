@@ -1,4 +1,6 @@
 use std::fmt::Write as _;
+use std::fs::File;
+use std::io::ErrorKind;
 use std::path::{Component, Path, PathBuf};
 
 use base64::Engine as _;
@@ -8,16 +10,27 @@ use rmcp::model::{
 };
 use serde_json::Value;
 
+use crate::argument;
 use crate::auth;
 use crate::embed::Config;
 use crate::fail::Fail;
 use crate::io::Io;
 use crate::session::{self, Session};
+use crate::synced::Synced;
 
 macro_rules! say {
     ($io:expr, $($arg:tt)*) => {
-        let _ = writeln!($io.out, $($arg)*);
+        written(writeln!($io.out, $($arg)*))?
     };
+}
+
+fn written(result: std::io::Result<()>) -> Result<(), Fail> {
+    match result {
+        Err(error) if error.kind() != ErrorKind::BrokenPipe => {
+            Err(Fail::bare("Cannot write to stdout."))
+        }
+        _ => Ok(()),
+    }
 }
 
 fn usage(cli: &str) -> String {
@@ -48,6 +61,11 @@ fn runtime() -> Result<tokio::runtime::Runtime, Fail> {
 }
 
 pub fn run(config: &Config, args: &[String], io: &mut Io<'_>) -> Result<(), Fail> {
+    answer(config, args, io)?;
+    written(io.out.flush())
+}
+
+fn answer(config: &Config, args: &[String], io: &mut Io<'_>) -> Result<(), Fail> {
     let cli = config.name.as_str();
     let first = args.first().map(String::as_str);
     match first {
@@ -55,10 +73,7 @@ pub fn run(config: &Config, args: &[String], io: &mut Io<'_>) -> Result<(), Fail
             say!(io, "{}", usage(cli));
             Ok(())
         }
-        Some("auth") => {
-            show_auth(config, io);
-            Ok(())
-        }
+        Some("auth") => show_auth(config, io),
         Some(command) => {
             let rest = &args[1..];
             let command = command.to_owned();
@@ -97,32 +112,41 @@ async fn dispatch(
                     format!("{} tools", config.name),
                 ));
             };
-            call(config, session, tool, rest, io).await
+            call_or_schema(config, session, tool, rest, io).await
         }
         "skills" => skills(config, session, rest, io).await,
         "resources" => resources(config, session, rest.first().map(String::as_str), io).await,
         "prompts" => prompts(config, session, rest, io).await,
-        tool => {
-            if rest.iter().any(|arg| arg == "--help" || arg == "-h") {
-                schema(config, session, &[tool.to_owned()], io).await
-            } else {
-                call(config, session, tool, rest, io).await
-            }
-        }
+        tool => call_or_schema(config, session, tool, rest, io).await,
     }
 }
 
-fn show_auth(config: &Config, io: &mut Io<'_>) {
+async fn call_or_schema(
+    config: &Config,
+    session: &Session,
+    tool: &str,
+    rest: &[String],
+    io: &mut Io<'_>,
+) -> Result<(), Fail> {
+    if rest.iter().any(|arg| arg == "--help" || arg == "-h") {
+        schema(config, session, &[tool.to_owned()], io).await
+    } else {
+        call(config, session, tool, rest, io).await
+    }
+}
+
+fn show_auth(config: &Config, io: &mut Io<'_>) -> Result<(), Fail> {
     let host = config.host();
     if config.auth.is_empty() {
         say!(io, "This CLI sends no credentials.\nAllowed hosts: {host}");
-        return;
+        return Ok(());
     }
     let blocks: Vec<String> = auth::requirements(&config.auth, io.env)
         .iter()
         .map(|requirement| auth::describe(requirement, &host, true))
         .collect();
     say!(io, "{}", blocks.join("\n\n"));
+    Ok(())
 }
 
 fn first_line(text: &str) -> &str {
@@ -295,20 +319,6 @@ fn json_object(text: &str, cli: &str, tool: &str) -> Result<JsonObject, Fail> {
     }
 }
 
-fn takes_string(tool: Option<&Tool>, key: &str) -> bool {
-    let Some(property) = tool
-        .and_then(|tool| tool.input_schema.get("properties"))
-        .and_then(|properties| properties.get(key))
-    else {
-        return false;
-    };
-    match property.get("type") {
-        Some(Value::String(kind)) => kind == "string",
-        Some(Value::Array(kinds)) => kinds.iter().any(|kind| kind == "string"),
-        _ => false,
-    }
-}
-
 async fn arguments(
     config: &Config,
     session: &Session,
@@ -332,6 +342,8 @@ async fn arguments(
                     format!("{cli} schema {tool}"),
                 )
             })?);
+        } else if let Some(field) = arg.strip_prefix("--raw-field=") {
+            raw_field = Some(field.to_owned());
         } else if let Some(flag) = arg.strip_prefix("--") {
             let (key, value) = if let Some((key, value)) = flag.split_once('=') {
                 (key.to_owned(), value.to_owned())
@@ -365,12 +377,8 @@ async fn arguments(
         let found = all_tools(config, session).await?;
         let described = found.iter().find(|candidate| candidate.name == tool);
         for (key, value) in flags {
-            let parsed = if takes_string(described, &key) {
-                Value::String(value)
-            } else {
-                serde_json::from_str(&value).unwrap_or(Value::String(value))
-            };
-            object.insert(key, parsed);
+            let typed = argument::typed(described, &key, value);
+            object.insert(key, typed);
         }
     }
     Ok(object)
@@ -520,15 +528,12 @@ async fn verified_files(
     config: &Config,
     session: &Session,
     skill: &Skill,
-) -> Result<Vec<(PathBuf, Vec<u8>)>, Fail> {
+) -> Result<Option<Vec<(PathBuf, Vec<u8>)>>, Fail> {
     let cli = &config.name;
     let name = skill.name();
     let full = manifest(config, session, skill).await?;
     let SkillResources::Files(entries) = &full.resources else {
-        return Err(Fail::new(
-            format!("Skill {name} is dynamic and has no digests to check."),
-            format!("{cli} skills"),
-        ));
+        return Ok(None);
     };
     let base = skill_dir(&full);
     let mut files = Vec::new();
@@ -558,7 +563,7 @@ async fn verified_files(
         })?;
         files.push((path, bytes));
     }
-    Ok(files)
+    Ok(Some(files))
 }
 
 fn safe_relative(relative: &str) -> Option<PathBuf> {
@@ -642,46 +647,89 @@ async fn skills(
                     format!("{cli} skills {name}"),
                 )
             })?;
-            io.out
-                .write_all(&bytes)
-                .map_err(|_| Fail::bare("Cannot write to stdout."))
+            written(io.out.write_all(&bytes))
         }
     }
+}
+
+fn held(dir: &Path) -> Option<File> {
+    let handle = File::open(dir).ok()?;
+    handle.lock().ok()?;
+    Some(handle)
+}
+
+fn write_failed(path: &Path) -> Fail {
+    Fail::bare(format!("Cannot write {}.", path.display()))
+}
+
+fn directory_of(dir: &Path, name: &str) -> Option<PathBuf> {
+    safe_relative(name)
+        .filter(|path| path.components().count() == 1)
+        .map(|path| dir.join(path))
+}
+
+fn replace(
+    dir: &Path,
+    name: &str,
+    target: &Path,
+    files: &[(PathBuf, Vec<u8>)],
+) -> Result<(), Fail> {
+    let staging = dir.join(format!(".{name}.partial"));
+    let _ = std::fs::remove_dir_all(&staging);
+    for (relative, bytes) in files {
+        let path = staging.join(relative);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|_| write_failed(parent))?;
+        }
+        std::fs::write(&path, bytes).map_err(|_| write_failed(&path))?;
+    }
+    if target.exists() {
+        std::fs::remove_dir_all(target).map_err(|_| write_failed(target))?;
+    }
+    std::fs::rename(&staging, target).map_err(|_| write_failed(target))
 }
 
 async fn sync(config: &Config, session: &Session, dir: &Path, io: &mut Io<'_>) -> Result<(), Fail> {
     let cli = &config.name;
     let found = all_skills(config, session).await?;
-    let write_failed = |path: &Path| Fail::bare(format!("Cannot write {}.", path.display()));
     std::fs::create_dir_all(dir).map_err(|_| write_failed(dir))?;
+    let _held = held(dir);
+    let record = dir.join(format!(".{cli}.synced"));
+    let mut synced = Synced::open(&record).map_err(|_| write_failed(&record))?;
+    let mut current = Vec::new();
     for skill in &found {
         let name = skill.name();
-        let target = safe_relative(name)
-            .filter(|path| path.components().count() == 1)
-            .map(|path| dir.join(path))
-            .ok_or_else(|| {
-                Fail::new(
-                    format!("Skill name `{name}` is not a safe directory name."),
-                    format!("{cli} skills"),
-                )
-            })?;
-        let files = verified_files(config, session, skill).await?;
-        let staging = dir.join(format!(".{name}.partial"));
-        let _ = std::fs::remove_dir_all(&staging);
-        for (relative, bytes) in &files {
-            let path = staging.join(relative);
-            if let Some(parent) = path.parent() {
-                std::fs::create_dir_all(parent).map_err(|_| write_failed(parent))?;
-            }
-            std::fs::write(&path, bytes).map_err(|_| write_failed(&path))?;
-        }
-        if target.exists() {
-            std::fs::remove_dir_all(&target).map_err(|_| write_failed(&target))?;
-        }
-        std::fs::rename(&staging, &target).map_err(|_| write_failed(&target))?;
+        let target = directory_of(dir, name).ok_or_else(|| {
+            Fail::new(
+                format!("Skill name `{name}` is not a safe directory name."),
+                format!("{cli} skills"),
+            )
+        })?;
+        let Some(files) = verified_files(config, session, skill).await? else {
+            say!(
+                io,
+                "{name}: skipped, the server lists no files with digests for it"
+            );
+            continue;
+        };
+        synced.expect(name).map_err(|_| write_failed(&record))?;
+        replace(dir, name, &target, &files)?;
+        current.push(name.to_owned());
         say!(io, "{name}: {} files", files.len());
     }
-    say!(io, "Synced {} skills into {}.", found.len(), dir.display());
+    for name in synced.others(&current) {
+        if let Some(target) = directory_of(dir, &name).filter(|target| target.is_dir()) {
+            std::fs::remove_dir_all(&target).map_err(|_| write_failed(&target))?;
+            say!(io, "{name}: removed, the server no longer offers it");
+        }
+    }
+    synced.keep(&current).map_err(|_| write_failed(&record))?;
+    say!(
+        io,
+        "Synced {} skills into {}.",
+        current.len(),
+        dir.display()
+    );
     Ok(())
 }
 
@@ -697,10 +745,7 @@ async fn resources(
     }
     if let Some(uri) = uri {
         let bytes = read_bytes(config, session, uri, &format!("{cli} resources")).await?;
-        return io
-            .out
-            .write_all(&bytes)
-            .map_err(|_| Fail::bare("Cannot write to stdout."));
+        return written(io.out.write_all(&bytes));
     }
     let listed = match session.client.list_all_resources().await {
         Ok(listed) => listed,
@@ -713,18 +758,18 @@ async fn resources(
     say!(io, "Resources ({}):", listed.len());
     for resource in &listed {
         let value = serde_json::to_value(resource).unwrap_or(Value::Null);
-        print_entry(&value, "uri", io);
+        print_entry(&value, "uri", io)?;
     }
     say!(io, "Templates ({}):", templates.len());
     for template in &templates {
         let value = serde_json::to_value(template).unwrap_or(Value::Null);
-        print_entry(&value, "uriTemplate", io);
+        print_entry(&value, "uriTemplate", io)?;
     }
     say!(io, "\nNext: {cli} resources <uri>");
     Ok(())
 }
 
-fn print_entry(value: &Value, key: &str, io: &mut Io<'_>) {
+fn print_entry(value: &Value, key: &str, io: &mut Io<'_>) -> Result<(), Fail> {
     let id = value.get(key).and_then(Value::as_str).unwrap_or_default();
     let description = value
         .get("description")
@@ -732,6 +777,7 @@ fn print_entry(value: &Value, key: &str, io: &mut Io<'_>) {
         .or_else(|| value.get("name").and_then(Value::as_str))
         .map_or("", first_line);
     say!(io, "  {id}  {description}");
+    Ok(())
 }
 
 async fn prompts(

@@ -18,7 +18,7 @@ import {
 import { defineConfig } from "vite-plus";
 import type { UserConfig } from "vite-plus";
 
-import { platformOf } from "./feed.ts";
+import { platformsOf } from "./feed.ts";
 import {
   CORRECT_RELEASE,
   LATEST_RELEASE,
@@ -144,7 +144,7 @@ const grade = Effect.fn(function* grade(solution: unknown) {
     `${manifest.name}_${manifest.version}_x64-setup.exe`,
     `${manifest.name}_${manifest.version}_x64-setup.exe.sig`,
   ]);
-  expect(pipe(assets, Arr.map(platformOf), Arr.getSomes)).toStrictEqual(["windows-x86_64"]);
+  expect(pipe(assets, Arr.flatMap(platformsOf))).toStrictEqual(["windows-x86_64"]);
 });
 
 const rejected = Effect.fn(function* rejected(solution: unknown) {

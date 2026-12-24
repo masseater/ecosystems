@@ -25,9 +25,13 @@ export const appServer =
     | Rpc.Middleware<Rpcs>
     | Rpc.ServicesServer<Rpcs>
   > =>
-    serveIn({
-      directory,
-      rpcs,
-      handlers,
-      until: (protocol) => Effect.succeed([protocol, untilParentExits(parentPid)] as const),
-    });
+    untilParentExits(parentPid).pipe(
+      Effect.raceFirst(
+        serveIn({
+          directory,
+          rpcs,
+          handlers,
+          until: (protocol) => Effect.succeed([protocol, Effect.never] as const),
+        }),
+      ),
+    );

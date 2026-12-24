@@ -74,7 +74,7 @@ These functions return facts and leave the decision to the caller. `japaneseLett
 request.headers.get("authorization")?.replace("Bearer ", "");
 ```
 
-`bearerToken` returns `Option.none()` for any other scheme and for a missing header.
+`bearerToken` returns `Option.none()` for any other scheme and for a missing header, and takes the scheme in any case, because HTTP does (`bearer abc` and `Bearer abc` are the same).
 
 ### HIGH Reading the body only on success
 

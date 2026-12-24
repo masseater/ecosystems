@@ -101,7 +101,7 @@ oracleProperty({
   owns: ["src/write-static-headers/static-page-headers.ts#bundleHeaders"],
   law: {
     statement:
-      "bundleHeaders produces exact home rules and prefix nested/asset rules, overrides Permissions-Policy per configured page, and fails with RangeError when a CSP header line exceeds Cloudflare's 2,000-char limit.",
+      "bundleHeaders produces one rule for every path, exact home rules and prefix nested/asset rules, overrides Permissions-Policy per configured page, and fails with RangeError when a CSP header line exceeds Cloudflare's 2,000-char limit.",
     authority: AUTHORITY,
     limits: "Static HTML bundle pages and Cloudflare Pages _headers limits.",
   },
@@ -117,8 +117,13 @@ oracleProperty({
     const prefix = prefixFor(home);
     return {
       rejected: false,
-      routes: [`${prefix}/`, `${prefix}/work/*`, `${prefix}/assets/*`],
-      permissions: [DEFAULT_POLICY, "  Permissions-Policy: camera=(self)", DEFAULT_POLICY],
+      routes: ["/*", `${prefix}/`, `${prefix}/work/*`, `${prefix}/assets/*`],
+      permissions: [
+        DEFAULT_POLICY,
+        DEFAULT_POLICY,
+        "  Permissions-Policy: camera=(self)",
+        DEFAULT_POLICY,
+      ],
     };
   },
   driver: ({ home, exceedLimit }, observe) => {

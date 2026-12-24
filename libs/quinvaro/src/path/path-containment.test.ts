@@ -96,7 +96,16 @@ const pathArb = array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }).map(
 );
 
 /** @hime5 quinvaro.test.path-containment.dir-arb */
-const dirArb = oneof(constant(""), constant(DOT), pathArb);
+const dirArb = oneof(
+  constant(""),
+  constant(DOT),
+  constant(SLASH),
+  pathArb,
+  pathArb.map((path) => `${path}${SLASH}`),
+);
+
+/** @hime5 quinvaro.test.path-containment.whole-trees */
+const WHOLE_TREES: readonly string[] = ["", DOT];
 
 /** @hime5 quinvaro.test.path-containment.mixed-sep-chars */
 const MIXED_SEP_CHARS: readonly string[] = ["a", "b", "0", ".", SLASH, BACKSLASH];
@@ -108,7 +117,7 @@ const mixedSepArb = array(constantFrom(...MIXED_SEP_CHARS), {
 }).map((chars) => Arr.join(chars, ""));
 
 /** @hime5 quinvaro.test.path-containment.root-arb */
-const rootArb = oneof(constant(""), mixedSepArb);
+const rootArb = oneof(constant(""), constant(SLASH), mixedSepArb);
 
 const replaceBackslashes = (input: string): string => Arr.join(Str.split(input, BACKSLASH), SLASH);
 
@@ -145,23 +154,48 @@ const fileForMode = (root: string, tail: string, mode: string): string => {
   return tail;
 };
 
-const isWithinSpec = (directory: string, candidate: string): boolean => {
-  if (directory.length === ZERO || candidate === directory) {
-    return true;
+const cleaned = (path: string): string => {
+  let end = path.length;
+  while (end > ONE && Str.slice(end - ONE, end)(path) === SLASH) {
+    end -= ONE;
   }
-  const prefix = `${directory}${SLASH}`;
-  return candidate.length >= prefix.length && Str.slice(ZERO, prefix.length)(candidate) === prefix;
+  return Str.slice(ZERO, end)(path);
 };
 
+const namesOf = (path: string): readonly string[] => {
+  if (path === SLASH) {
+    return [""];
+  }
+  return Str.split(path, SLASH);
+};
+
+const isInsideSpec = (directory: string, candidate: string): boolean => {
+  const base = cleaned(directory);
+  const path = cleaned(candidate);
+  if (Arr.contains(WHOLE_TREES, base)) {
+    return path !== base;
+  }
+  const outer = namesOf(base);
+  const inner = namesOf(path);
+  return (
+    inner.length > outer.length &&
+    Arr.join(Arr.take(inner, outer.length), SLASH) === Arr.join(outer, SLASH)
+  );
+};
+
+const isWithinSpec = (directory: string, candidate: string): boolean =>
+  cleaned(directory) === cleaned(candidate) || isInsideSpec(directory, candidate);
+
 const belowSpec = (directory: string, candidate: string): EncodedOption => {
-  if (directory.length === ZERO) {
+  if (!isInsideSpec(directory, candidate)) {
+    return { some: false };
+  }
+  const base = cleaned(directory);
+  if (Arr.contains(WHOLE_TREES, base)) {
     return { some: true, value: candidate };
   }
-  const prefix = `${directory}${SLASH}`;
-  if (candidate.length >= prefix.length && Str.slice(ZERO, prefix.length)(candidate) === prefix) {
-    return { some: true, value: Str.slice(prefix.length)(candidate) };
-  }
-  return { some: false };
+  const names = Arr.drop(Str.split(candidate, SLASH), namesOf(base).length);
+  return { some: true, value: Arr.join(names, SLASH) };
 };
 
 oracleProperty({
@@ -242,9 +276,9 @@ oracleProperty({
   owns: ["src/path/path.ts#isWithin", "src/path/path.ts#isInside"],
   law: {
     statement:
-      "isWithin(dir)(path) holds iff dir is empty, path equals dir, or path starts with dir + '/'; isInside(dir)(path) holds iff path differs from dir and either dir is '.' or isWithin(dir)(path).",
+      "isInside(dir)(path) holds iff path has the names of dir followed by at least one more, where '' and '.' hold every other path and '/' holds every absolute one; isWithin(dir)(path) also holds for dir itself. Slashes at the end of either do not count.",
     authority: AUTHORITY,
-    limits: "Does not resolve '..' segments or trailing slashes in directory.",
+    limits: "Does not resolve '.' and '..' segments.",
   },
   histories: {
     arbitrary: record({
@@ -257,9 +291,10 @@ oracleProperty({
   },
   model: (plan) => {
     const candidate = candidateForMode(plan.directory, plan.tail, plan.mode);
-    const within = isWithinSpec(plan.directory, candidate);
-    const inside = candidate !== plan.directory && (plan.directory === DOT || within);
-    return { within, inside };
+    return {
+      within: isWithinSpec(plan.directory, candidate),
+      inside: isInsideSpec(plan.directory, candidate),
+    };
   },
   driver: (plan, observe) => {
     const candidate = candidateForMode(plan.directory, plan.tail, plan.mode);
@@ -288,7 +323,7 @@ oracleProperty({
   owns: ["src/path/path.ts#below", "src/path/path.ts#relativeTo"],
   law: {
     statement:
-      "below(dir)(path) returns Some(path) for empty dir, Some(rest) when path starts with dir + '/', and None otherwise; relativeTo(root)(file) normalizes backslashes before applying below.",
+      "below(dir)(path) returns what follows dir and its slash in path when isInside(dir)(path) holds, and None otherwise; relativeTo(root)(file) normalizes backslashes before applying below.",
     authority: AUTHORITY,
     limits:
       "Requires exact prefix match after backslash-to-slash conversion; does not compute '..' paths.",

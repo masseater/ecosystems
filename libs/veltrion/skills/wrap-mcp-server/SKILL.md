@@ -46,7 +46,7 @@ Because only names are stored, a sandbox that puts a placeholder in the variable
 ### Give a URL and name the CLI accepts
 
 - `--url` must be `https`. Plain `http` is accepted only for `localhost`, `127.0.0.1` and `[::1]`.
-- The CLI sends requests only to the host of `--url`. It follows redirects on the same host (up to 10) and stops at a redirect to any other host with exit code 1, so give the final MCP endpoint, not a URL that redirects elsewhere.
+- The CLI sends requests only to the host of `--url`. It follows redirects on the same host (up to 10) and stops at a redirect to any other host, or from `https` to `http`, with exit code 1, so give the final MCP endpoint, not a URL that redirects elsewhere.
 - `--name` may contain only letters, digits, `-`, `_` and `.`. The CLI prints it in its help and in every `Next:` line, and sends it as the MCP client name.
 - `--out` may point into a directory that does not exist yet; it is created. The file is written in full and then moved into place with mode 755.
 

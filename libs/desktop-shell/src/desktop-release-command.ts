@@ -6,13 +6,13 @@ import {
   Option,
   Path,
   Record as Rec,
-  Schema,
   String as Str,
   pipe,
 } from "effect";
 import { Argument, Command } from "effect/cli";
 
-import { updaterFeed, updaterKey } from "#/publish-updates/index.ts";
+import { manifest, updaterFeed, updaterKey } from "#/publish-updates/index.ts";
+import type { Manifest } from "#/publish-updates/index.ts";
 
 /** @hime5 desktop-shell.desktop-release-command.assets */
 const ASSETS = "release-assets";
@@ -20,76 +20,94 @@ const ASSETS = "release-assets";
 /** @hime5 desktop-shell.desktop-release-command.at-least-one */
 const AT_LEAST_ONE = 1;
 
-/** @hime5 desktop-shell.desktop-release-command.separator */
-const SEPARATOR = "_";
-
 /** @hime5 desktop-shell.desktop-release-command.signature */
 const SIGNATURE = ".sig";
 
-/** @hime5 desktop-shell.desktop-release-command.manifest-schema */
-const Manifest = Schema.Struct({ name: Schema.String });
+/** @hime5 desktop-shell.desktop-release-command.bundle-kind */
+type BundleKind = Readonly<{ extension: string; marked: (version: string) => string }>;
 
-/** @hime5 desktop-shell.desktop-release-command.extensions */
-const EXTENSIONS: Readonly<Record<string, string>> = {
-  appimage: ".AppImage",
-  deb: ".deb",
-  dmg: ".dmg",
-  msi: ".msi",
-  nsis: ".exe",
-  rpm: ".rpm",
+const between = (version: string): string => `_${version}_`;
+
+const betweenInMsi = (version: string): string =>
+  pipe(version, Str.replaceAll(/[+-]/gu, "."), between);
+
+const betweenInRpm = (version: string): string =>
+  `-${pipe(version, Str.replace("-", "~"), Str.replaceAll("-", "."))}-`;
+
+/** @hime5 desktop-shell.desktop-release-command.bundle-kinds */
+const KINDS: Readonly<Record<string, BundleKind>> = {
+  appimage: { extension: ".AppImage", marked: between },
+  deb: { extension: ".deb", marked: between },
+  dmg: { extension: ".dmg", marked: between },
+  msi: { extension: ".msi", marked: betweenInMsi },
+  nsis: { extension: ".exe", marked: between },
+  rpm: { extension: ".rpm", marked: betweenInRpm },
 };
 
-const extensionOf = (kind: string): Effect.Effect<string> =>
+const kindOf = (kind: string): Effect.Effect<BundleKind> =>
   pipe(
-    Rec.get(EXTENSIONS, kind),
+    Rec.get(KINDS, kind),
     Option.match({
       onNone: () => Effect.die(`${kind} is not a Tauri bundle kind that ships one file`),
       onSome: Effect.succeed,
     }),
   );
 
-const bundled = Effect.fn(function* bundled(from: string, extension: string) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const names = yield* fileSystem.readDirectory(from);
-  const files = pipe(
-    names,
-    Arr.filter(
-      (name) => Str.endsWith(extension)(name) || Str.endsWith(`${extension}${SIGNATURE}`)(name),
+/** @hime5 desktop-shell.desktop-release-command.asset */
+type Asset = Readonly<{ file: string; name: string }>;
+
+const shippedAs =
+  (extension: string) =>
+  (file: string): boolean =>
+    Str.endsWith(extension)(file) || Str.endsWith(`${extension}${SIGNATURE}`)(file);
+
+const assetsOf = (
+  files: readonly string[],
+  { name, version }: Manifest,
+  { extension, marked }: BundleKind,
+): readonly Asset[] => {
+  const marker = marked(version);
+  return pipe(
+    files,
+    Arr.filter(shippedAs(extension)),
+    Arr.map((file) =>
+      pipe(
+        Str.indexOf(marker)(file),
+        Option.map((index) => ({ file, name: `${name}${Str.slice(index)(file)}` })),
+      ),
     ),
+    Arr.getSomes,
   );
-  if (!Arr.isReadonlyArrayNonEmpty(files)) {
-    return yield* Effect.die(`${from} has no ${extension}`);
-  }
-  return files;
-});
+};
 
-const packageName = Effect.fn(function* packageName() {
+const bundled = Effect.fn(function* bundled(from: string, release: Manifest, kind: BundleKind) {
   const fileSystem = yield* FileSystem.FileSystem;
-  const text = yield* fileSystem.readFileString("package.json");
-  const manifest = yield* Schema.decodeEffect(Schema.fromJsonString(Manifest))(text);
-  return manifest.name;
+  const files = yield* fileSystem.readDirectory(from);
+  const assets = assetsOf(files, release, kind);
+  if (!Arr.isReadonlyArrayNonEmpty(assets)) {
+    const found = Arr.join(files, ", ");
+    return yield* Effect.die(
+      `${from} has no ${kind.extension} of version ${release.version} (found: ${found})`,
+    );
+  }
+  return assets;
 });
 
-const assetName = (name: string, file: string): string =>
-  pipe(
-    Str.indexOf(SEPARATOR)(file),
-    Option.match({
-      onNone: () => file,
-      onSome: (index) => `${name}${Str.slice(index)(file)}`,
-    }),
-  );
-
-const collectKind = Effect.fn(function* collectKind(bundle: string, kind: string, name: string) {
+const collectKind = Effect.fn(function* collectKind(
+  bundle: string,
+  kind: string,
+  release: Manifest,
+) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const extension = yield* extensionOf(kind);
+  const bundleKind = yield* kindOf(kind);
   const from = path.join(bundle, kind);
-  const files = yield* bundled(from, extension);
+  const assets = yield* bundled(from, release, bundleKind);
   const to = path.join(ASSETS, kind);
   yield* fileSystem.makeDirectory(to, { recursive: true });
   yield* Effect.forEach(
-    files,
-    (file) => fileSystem.copyFile(path.join(from, file), path.join(to, assetName(name, file))),
+    assets,
+    ({ file, name }) => fileSystem.copyFile(path.join(from, file), path.join(to, name)),
     { concurrency: 1, discard: true },
   );
 });
@@ -103,8 +121,8 @@ const bundleCollectCommand = Command.make(
       const path = yield* Path.Path;
       const root = yield* run("git", ["rev-parse", "--show-toplevel"]);
       const bundle = path.join(root, "target", "release", "bundle");
-      const name = yield* packageName();
-      yield* Effect.forEach(kinds, (kind) => collectKind(bundle, kind, name), {
+      const shipped = yield* manifest;
+      yield* Effect.forEach(kinds, (kind) => collectKind(bundle, kind, shipped), {
         concurrency: 1,
         discard: true,
       });

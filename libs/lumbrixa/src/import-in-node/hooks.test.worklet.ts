@@ -9,6 +9,13 @@ registerFormat(
     extension: ".upper",
     unreadable: "export {};",
     read: ({ content }) => {
+      if (Str.startsWith("leave")(content)) {
+        return Effect.callback(() => {
+          queueMicrotask(() => {
+            throw new Error("left");
+          });
+        });
+      }
       if (Str.includes("!")(content)) {
         return Effect.succeed({ issues: [{ start: 4, end: 5, message: "no shouting" }] });
       }

@@ -3,8 +3,13 @@ import { Effect, FileSystem, String as Str } from "effect";
 import type { Plugin } from "vite-plus";
 
 import { read, reported } from "#/read-format/index.ts";
-import type { Format } from "#/read-format/index.ts";
+import type { Format, LookedAt } from "#/read-format/index.ts";
 import { declarationText } from "#/write-declaration/index.ts";
+
+import { rereadWhenFilesAppear } from "./reread.ts";
+
+/** @hime5 lumbrixa.import-in-vite.declaration-extension */
+const DECLARATION_EXTENSION = ".ts";
 
 /** @hime5 lumbrixa.import-in-vite.start */
 const START = 0;
@@ -13,7 +18,7 @@ const extensionPattern = (extension: string): RegExp =>
   new RegExp(`${RegExp.escape(extension)}$`, "iu");
 
 const declarationPathOf = (extension: string, path: string): string =>
-  `${Str.slice(START, path.length - extension.length)(path)}.d${extension}.ts`;
+  `${Str.slice(START, path.length - extension.length)(path)}.d${extension}${DECLARATION_EXTENSION}`;
 
 const writeIfChanged = Effect.fn(
   function* writeIfChanged(path: string, code: string) {
@@ -26,8 +31,16 @@ const writeIfChanged = Effect.fn(
   Effect.provide([nodeFileSystem]),
 );
 
-const loaded = Effect.fn(function* load(format: Format, path: string, content: string) {
-  const { reading, files } = yield* read(format, { path, content });
+/** @hime5 lumbrixa.import-in-vite.loading */
+type Loading = Readonly<{
+  path: string;
+  content: string;
+  watch: (lookedAt: LookedAt) => void;
+}>;
+
+const loaded = Effect.fn(function* load(format: Format, { path, content, watch }: Loading) {
+  const { reading, lookedAt } = yield* read(format, { path, content });
+  watch(lookedAt);
   if (!("code" in reading)) {
     return yield* reported({ path, content }, reading.issues);
   }
@@ -35,28 +48,38 @@ const loaded = Effect.fn(function* load(format: Format, path: string, content: s
     declarationPathOf(format.extension, path),
     declarationText({ content, declaration: reading.declaration }),
   );
-  return { code: reading.code, files };
+  return { code: reading.code };
 });
 
 /** @internal */
 export const vitePlugin = (format: Format): Plugin => {
   const pattern = extensionPattern(format.extension);
+  const lookedAtBy = new Map<string, LookedAt>();
   return {
     name: format.name,
     transform: {
       filter: { id: pattern },
       handler(content, id): Promise<{ code: string }> {
         return Effect.runPromise(
-          loaded(format, id, content).pipe(
-            Effect.map(({ code, files }) => {
-              for (const file of files) {
-                this.addWatchFile(file);
+          loaded(format, {
+            path: id,
+            content,
+            watch: (lookedAt) => {
+              lookedAtBy.set(id, lookedAt);
+              for (const path of [...lookedAt.files, ...lookedAt.directories, ...lookedAt.trees]) {
+                this.addWatchFile(path);
               }
-              return { code };
-            }),
-          ),
+            },
+          }),
         );
       },
+    },
+    configureServer: (server): void => {
+      rereadWhenFilesAppear(
+        server,
+        lookedAtBy,
+        Str.endsWith(`.d${format.extension}${DECLARATION_EXTENSION}`),
+      );
     },
     configureVitest: ({ defineCacheKeyGenerator }): void => {
       defineCacheKeyGenerator(({ id }) => {

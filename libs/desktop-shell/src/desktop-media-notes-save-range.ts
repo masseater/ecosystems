@@ -23,8 +23,10 @@ const savedRange = <Failure>(
     const opened = yield* Effect.fromOption(registry.get(openedAtom));
     const range = yield* Effect.fromOption(registry.get(rangeAtom));
     yield* post(opened, range);
-    registry.set(rangeAtom, Option.none());
-    registry.set(anchorAtom, Option.none());
+    if (Option.contains(registry.get(rangeAtom), range)) {
+      registry.set(rangeAtom, Option.none());
+      registry.set(anchorAtom, Option.none());
+    }
     return registry;
   });
 

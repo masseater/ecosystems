@@ -40,12 +40,28 @@ const SRC_ATTRIBUTE = "src";
 /** @hime5 workers-otel.static.script-type */
 const TYPE_ATTRIBUTE = "type";
 
-/** @hime5 workers-otel.static.executed-script-types */
-const EXECUTED_TYPES: ReadonlySet<string> = new Set([
+/** @hime5 workers-otel.static.checked-script-types */
+const CHECKED_TYPES: ReadonlySet<string> = new Set([
+  "",
   "module",
   "importmap",
-  "text/javascript",
+  "speculationrules",
+  "application/ecmascript",
   "application/javascript",
+  "application/x-ecmascript",
+  "application/x-javascript",
+  "text/ecmascript",
+  "text/javascript",
+  "text/javascript1.0",
+  "text/javascript1.1",
+  "text/javascript1.2",
+  "text/javascript1.3",
+  "text/javascript1.4",
+  "text/javascript1.5",
+  "text/jscript",
+  "text/livescript",
+  "text/x-ecmascript",
+  "text/x-javascript",
 ]);
 
 /** @hime5 workers-otel.static.max-header-rules */
@@ -66,7 +82,8 @@ export const headerLines = (headers: Readonly<Record<string, string>>): readonly
     Arr.map(([name, value]) => `  ${name}: ${value}`),
   );
 
-const detachLines = (headers: Readonly<Record<string, string>>): readonly string[] =>
+/** @internal */
+export const detachLines = (headers: Readonly<Record<string, string>>): readonly string[] =>
   pipe(
     Rec.keys(headers),
     Arr.map((name) => `  ! ${name}`),
@@ -134,6 +151,7 @@ interface ParseNode {
   readonly value?: string;
   readonly attrs?: readonly Readonly<{ name: string; value: string }>[];
   readonly childNodes?: readonly ParseNode[];
+  readonly content?: ParseNode;
 }
 
 const textOf = (child: ParseNode): Result.Result<string, void> => {
@@ -148,7 +166,7 @@ const textContent = (node: ParseNode): string =>
 
 const collectElements = (node: ParseNode, tagName: string): readonly Inline[] => {
   const children = pipe(
-    node.childNodes ?? [],
+    [...(node.childNodes ?? []), ...Arr.fromNullishOr(node.content)],
     Arr.flatMap((child) => collectElements(child, tagName)),
   );
   if (node.tagName === tagName) {
@@ -160,9 +178,9 @@ const collectElements = (node: ParseNode, tagName: string): readonly Inline[] =>
 const inlineElements =
   (tagName: string) =>
   (html: string): readonly Inline[] =>
-    collectElements(parse(html), tagName);
+    collectElements(parse(html, { scriptingEnabled: false }), tagName);
 
-const isExecutedScript = ({ attrs }: Inline): boolean =>
+const isCheckedScript = ({ attrs }: Inline): boolean =>
   !pipe(
     attrs,
     Arr.some((attr) => attr.name === SRC_ATTRIBUTE),
@@ -172,7 +190,7 @@ const isExecutedScript = ({ attrs }: Inline): boolean =>
     Arr.findFirst((attr) => attr.name === TYPE_ATTRIBUTE),
     Option.match({
       onNone: () => true,
-      onSome: (attr) => EXECUTED_TYPES.has(Str.toLowerCase(Str.trim(attr.value))),
+      onSome: (attr) => CHECKED_TYPES.has(Str.toLowerCase(Str.trim(attr.value))),
     }),
   );
 
@@ -187,7 +205,7 @@ const inlineHashes =
       (items) => Effect.forEach(items, sourceHash, { concurrency: 1 }),
     );
 
-export const inlineScriptHashes = inlineHashes(SCRIPT_TAG, isExecutedScript);
+export const inlineScriptHashes = inlineHashes(SCRIPT_TAG, isCheckedScript);
 
 export const inlineStyleHashes = inlineHashes(STYLE_TAG, () => true);
 

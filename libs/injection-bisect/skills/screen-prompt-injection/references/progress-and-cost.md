@@ -4,7 +4,7 @@ Every request `detect` makes is recorded twice: as a `ProbeEvent` while the dete
 
 ## Show progress while detect runs
 
-Provide `ProbeListener`, a function that gets `{ type: "asked", id, start, end, depth }` when a request starts and `{ type: "answered", id, start, end, depth, probability, cost, inputTokens, model, millis }` when it returns. `start` and `end` are offsets into the text given to `detect`, so a UI can mark the part being asked about. `depth` is 0 for the question about the whole text and grows by one with each split. Requests at the same depth run concurrently, so match `answered` to `asked` by `id`, not by order.
+Provide `ProbeListener`, a function that gets `{ type: "asked", id, start, end, depth }` when a request starts and `{ type: "answered", id, start, end, depth, probability, cost, inputTokens, model, millis }` when it returns. `start` and `end` are offsets into the text given to `detect`, so a UI can mark the part being asked about. `depth` is 0 for the question about the whole text and grows by one with each split. For an injected text, a second question with `depth` 0 follows when text outside the parser's units, such as object keys, reads like sentences: its offsets span the first of those pieces to the last. Requests at the same depth run concurrently, so match `answered` to `asked` by `id`, not by order.
 
 ```ts
 import { ProbeListener, detect, openRouter } from "@r_masseater/injection-bisect";

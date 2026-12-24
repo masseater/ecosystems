@@ -1,0 +1,27 @@
+import { Console, Effect } from "effect";
+
+import { registerFormat } from "./hooks.ts";
+
+/** @hime5 lumbrixa.test.elsewhere.module */
+const MODULE = "data:text/javascript,export default 1;";
+
+registerFormat(
+  {
+    name: "upper",
+    extension: ".upper",
+    unreadable: "export {};",
+    read: () => Effect.succeed({ issues: [] }),
+  },
+  MODULE,
+);
+
+/** @hime5 lumbrixa.test.elsewhere.greeting */
+const GREETING = new URL("./fixtures/greeting.upper", import.meta.url);
+
+/** @hime5 lumbrixa.test.elsewhere.outcome */
+const outcome = Effect.tryPromise({ try: () => import(GREETING.href), catch: String }).pipe(
+  Effect.match({ onFailure: (reason) => reason, onSuccess: () => "imported" }),
+  Effect.flatMap(Console.log),
+);
+
+await Effect.runPromise(outcome);

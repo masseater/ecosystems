@@ -8,6 +8,9 @@ import type { Place } from "./place.ts";
 /** @hime5 node-repo.local-state.directory.retry-every */
 const RETRY_EVERY = "200 millis";
 
+/** @hime5 node-repo.local-state.directory.filling-extension */
+const FILLING_EXTENSION = ".filling";
+
 /** @hime5 node-repo.local-state.directory.services */
 type Services = FileSystem.FileSystem | Path.Path;
 
@@ -24,6 +27,18 @@ const claimedBy = (
 ): Effect.Effect<void, never, FileSystem.FileSystem | Path.Path | Scope.Scope> =>
   lockOf(place).pipe(Effect.flatMap(Effect.repeat(UNTIL_HELD)), Effect.asVoid);
 
+const stagingFor = (
+  target: string,
+): Effect.Effect<string, PlatformError.PlatformError, FileSystem.FileSystem | Scope.Scope> =>
+  Effect.gen(function* staging() {
+    const fs = yield* FileSystem.FileSystem;
+    const filling = `${target}${FILLING_EXTENSION}`;
+    const cleared = fs.remove(filling, { recursive: true, force: true });
+    yield* Effect.acquireRelease(cleared, () => Effect.ignore(cleared));
+    yield* fs.makeDirectory(filling);
+    return yield* fs.makeTempDirectory({ directory: filling });
+  });
+
 const filledOnce = <Failure, Requirements>(
   place: Place,
   target: string,
@@ -36,10 +51,7 @@ const filledOnce = <Failure, Requirements>(
       return;
     }
     const path = yield* Path.Path;
-    const staging = yield* fs.makeTempDirectoryScoped({
-      directory: path.dirname(target),
-      prefix: `${path.basename(target)}-`,
-    });
+    const staging = yield* stagingFor(target);
     const content = path.join(staging, path.basename(target));
     yield* fs.makeDirectory(content);
     yield* fill(content);

@@ -34,7 +34,7 @@ The overview lists under "Start here" the skills that require nothing and that a
 
 ## `requires`
 
-Each entry is a skill name, or `<package>#<skill>`. Only the part after the last `#` is matched, and only against the skills of the same package, so `@other/pkg#setup` links to this package's `setup` when it has one. An entry that matches no skill shows as code, not as a link, and does not change the order.
+Each entry is a skill name, or `<package>#<skill>`. Only the skills of the same package are linked, so `setup` and `<this package>#setup` link to this package's `setup`, and `@other/pkg#setup` does not. An entry that matches no skill of the package shows as code, not as a link, and does not change the order.
 
 ## `sources`
 

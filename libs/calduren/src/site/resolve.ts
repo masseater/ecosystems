@@ -14,100 +14,117 @@ import type { Block } from "./lines.ts";
 /** @hime5 calduren.site.resolve.resolved */
 export interface Resolved {
   readonly href: string;
-  readonly target: string;
-  readonly asset: Option.Option<readonly [string, string]>;
+  readonly target:
+    | { readonly type: "link"; readonly href: string }
+    | { readonly type: "asset"; readonly source: string; readonly fragment: string };
+}
+
+/** @hime5 calduren.site.resolve.linkable */
+export interface Linkable {
+  readonly file: string;
+  readonly ids: readonly string[];
 }
 
 /** @hime5 calduren.site.resolve.place */
 export interface Place {
   readonly source: string;
   readonly here: string;
-  readonly sourceDir: string;
   readonly outlineName: string;
-  readonly bySource: ReadonlyMap<string, string>;
+  readonly bySource: ReadonlyMap<string, Linkable>;
 }
 
-/** @hime5 calduren.site.resolve.target */
-const TARGET = 0;
-/** @hime5 calduren.site.resolve.hash */
-const HASH = 1;
-/** @hime5 calduren.site.resolve.step */
-const STEP = 1;
+/** @hime5 calduren.site.resolve.parts */
+interface Parts {
+  readonly target: string;
+  readonly fragment: string;
+}
 
-const isLocalHref = (href: string): boolean =>
-  Str.startsWith("#")(href) || Str.startsWith("/")(href);
+/** @hime5 calduren.site.resolve.first */
+const FIRST = 0;
+/** @hime5 calduren.site.resolve.top-of-page */
+const TOP_OF_PAGE: ReadonlySet<string> = new Set(["#", "#top"]);
 
-const sanitizeAssetName = (asset: string): string => {
-  const joined = pipe(
-    asset,
-    Str.replaceAll("\\", "/"),
-    Str.split("/"),
-    Arr.filter(Str.isNonEmpty),
-    Arr.join("-"),
-  );
-  let trimmed = joined;
-  while (Str.startsWith(".")(trimmed)) {
-    trimmed = Str.slice(STEP)(trimmed);
-  }
-  if (Str.startsWith("-")(trimmed)) {
-    trimmed = Str.slice(STEP)(trimmed);
-  }
-  return trimmed;
-};
+const partsOf = (href: string): Parts =>
+  Option.match(Str.indexOf("#")(href), {
+    onNone: () => ({ target: href, fragment: "" }),
+    onSome: (at) => ({
+      target: Str.slice(FIRST, at)(href),
+      fragment: Str.slice(at)(href),
+    }),
+  });
 
-const assetLink = Effect.fn(function* assetLink(place: Place, href: string, target: string) {
-  const path = yield* Path.Path;
-  const asset = yield* resolveInside(place.here, target, place.source);
-  const published = `assets/${sanitizeAssetName(asset)}`;
-  return {
-    href,
-    target: published,
-    asset: Option.some([published, path.join(place.sourceDir, asset)] as const),
-  } satisfies Resolved;
-});
-
-const pageLink = Effect.fn(function* pageLink(
+const requireHeading = Effect.fn(function* requireHeading(
   place: Place,
   href: string,
-  parts: readonly string[],
+  { ids }: Linkable,
 ) {
+  const { target, fragment } = partsOf(href);
+  if (fragment === "" || TOP_OF_PAGE.has(fragment)) {
+    return href;
+  }
+  const headings = pipe(
+    ids,
+    Arr.map((id) => `#${id}`),
+  );
+  const decoded = yield* decodePath(fragment);
+  if (Arr.contains(headings, decoded)) {
+    return href;
+  }
+  const page = Option.getOrElse(Option.liftPredicate(target, Str.isNonEmpty), () => place.source);
+  return yield* DocumentError.make({
+    reason: `${place.source} links ${href}, but the headings of ${page} are ${Arr.join(headings, ", ")}`,
+  });
+});
+
+const assetLink = Effect.fn(function* assetLink(place: Place, href: string) {
+  const { target, fragment } = partsOf(href);
+  const decoded = yield* decodePath(target);
+  const source = yield* resolveInside(place.here, decoded, place.source);
+  return { href, target: { type: "asset", source, fragment } } satisfies Resolved;
+});
+
+const pageLink = Effect.fn(function* pageLink(place: Place, href: string) {
   const path = yield* Path.Path;
-  const target = Option.getOrElse(Arr.get(parts, TARGET), () => "");
+  const { target, fragment } = partsOf(href);
   const decoded = yield* decodePath(target);
   const key = path.normalize(path.join(place.here, decoded));
-  const file = Option.fromUndefinedOr(place.bySource.get(key));
-  if (Option.isNone(file)) {
+  const page = Option.fromUndefinedOr(place.bySource.get(key));
+  if (Option.isNone(page)) {
     return yield* DocumentError.make({
       reason: `${place.source} links ${target}, which ${place.outlineName} does not list`,
     });
   }
-  const linked = Option.match(Arr.get(parts, HASH), {
-    onNone: () => file.value,
-    onSome: (hash) => `${file.value}#${hash}`,
-  });
-  return { href, target: linked, asset: Option.none() } satisfies Resolved;
+  yield* requireHeading(place, href, page.value);
+  return {
+    href,
+    target: { type: "link", href: `${page.value.file}${fragment}` },
+  } satisfies Resolved;
+});
+
+const headingLink = Effect.fn(function* headingLink(place: Place, href: string) {
+  const path = yield* Path.Path;
+  const page = Option.fromUndefinedOr(place.bySource.get(path.normalize(place.source)));
+  if (Option.isSome(page)) {
+    yield* requireHeading(place, href, page.value);
+  }
+  return { href, target: { type: "link", href } } satisfies Resolved;
 });
 
 /** @internal */
 export const resolveHref = Effect.fn(function* resolveHref(place: Place, href: string) {
   yield* safeLink(href, place.source);
-  if (isExternalLink(href) || isLocalHref(href)) {
-    return { href, target: href, asset: Option.none() } satisfies Resolved;
+  if (isExternalLink(href) || Str.startsWith("/")(href)) {
+    return { href, target: { type: "link", href } } satisfies Resolved;
+  }
+  if (Str.startsWith("#")(href)) {
+    return yield* headingLink(place, href);
   }
   const path = yield* Path.Path;
-  const parts = Str.split("#")(href);
-  const target = Option.getOrElse(Arr.get(parts, TARGET), () => "");
-  if (Str.toLowerCase(path.extname(target)) !== ".md") {
-    return yield* assetLink(place, href, target);
+  if (Str.toLowerCase(path.extname(partsOf(href).target)) !== ".md") {
+    return yield* assetLink(place, href);
   }
-  return yield* pageLink(place, href, parts);
+  return yield* pageLink(place, href);
 });
-
-/** @hime5 calduren.site.resolve.links */
-export interface Links {
-  readonly resolve: (href: string) => string;
-  readonly assets: readonly (readonly [string, string])[];
-}
 
 /** @hime5 calduren.site.resolve.sequential */
 const sequential = { concurrency: 1 } as const;
@@ -117,22 +134,39 @@ export const resolveLinks = Effect.fn(function* resolveLinks(
   place: Place,
   blocks: readonly Block[],
 ) {
-  const links = yield* Effect.forEach(
-    hrefsOf(blocks),
-    (href) => resolveHref(place, href),
-    sequential,
+  return yield* Effect.forEach(hrefsOf(blocks), (href) => resolveHref(place, href), sequential);
+});
+
+export const assetsOf = (links: readonly Resolved[]): readonly string[] =>
+  pipe(
+    links,
+    Arr.flatMap(({ target }) => {
+      if (target.type === "asset") {
+        return [target.source];
+      }
+      return [];
+    }),
   );
+
+const urlOf = (name: string): string =>
+  pipe(name, Str.split("/"), Arr.map(encodeURIComponent), Arr.join("/"));
+
+export const hrefIn = (
+  links: readonly Resolved[],
+  names: ReadonlyMap<string, string>,
+): ((href: string) => string) => {
   const targets: ReadonlyMap<string, string> = new Map(
     pipe(
       links,
-      Arr.map((link) => [link.href, link.target] as const),
+      Arr.map(({ href, target }) => {
+        if (target.type === "link") {
+          return [href, target.href] as const;
+        }
+        const name = Option.fromUndefinedOr(names.get(target.source));
+        const published = Option.getOrElse(name, () => target.source);
+        return [href, `${urlOf(published)}${target.fragment}`] as const;
+      }),
     ),
   );
-  const resolve = (href: string): string =>
-    Option.getOrElse(Option.fromUndefinedOr(targets.get(href)), () => href);
-  const assets = pipe(
-    links,
-    Arr.flatMap((link) => Option.toArray(link.asset)),
-  );
-  return { resolve, assets } satisfies Links;
-});
+  return (href) => Option.getOrElse(Option.fromUndefinedOr(targets.get(href)), () => href);
+};

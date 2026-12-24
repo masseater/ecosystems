@@ -307,6 +307,15 @@ const rerender = (react: Fields, page: HTMLElement, tree: unknown): void => {
   patch(firstElement(page, "nav"), firstElement(next, "nav"));
 };
 
+const scrollAway = (scroller: HTMLElement): void => {
+  scroller.scrollLeft = SCROLLED_AWAY;
+  for (const chip of scroller.querySelectorAll("li *")) {
+    vi.spyOn(chip, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: -SCROLLED_AWAY }),
+    );
+  }
+};
+
 const revealsCurrent = (source: string): Effect.Effect<boolean> =>
   Effect.gen(function* body() {
     const react = yield* loadReact();
@@ -317,7 +326,7 @@ const revealsCurrent = (source: string): Effect.Effect<boolean> =>
       withHooks(react, () => chips({ categories: CATEGORIES, current: FIRST_CURRENT })),
     );
     const scroller = firstElement(page, "ul");
-    scroller.scrollLeft = SCROLLED_AWAY;
+    scrollAway(scroller);
     rerender(
       react,
       page,

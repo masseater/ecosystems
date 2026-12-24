@@ -1,13 +1,12 @@
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { Button } from "@r_masseater/react-ui/button";
 import { Option } from "effect";
-import { AsyncResult } from "effect/reactivity";
 import { LoaderCircle } from "lucide-react";
 import { useCallback, useId } from "react";
 import type { ChangeEvent, ReactNode, SubmitEvent } from "react";
 
 import { ChooseFile } from "#/open-media/choose-file.tsx";
-import { linkAtom, openLinkAtom } from "#/open-media/open.ts";
+import { linkAtom, openLinkAtom, refusedAtom } from "#/open-media/open.ts";
 import { Refusal } from "#/open-media/refusal.tsx";
 import { useFileDrop } from "#/open-media/use-file-drop.ts";
 
@@ -21,7 +20,7 @@ export const OpenBar = ({
   const [link, setLink] = useAtom(linkAtom);
   const [opened, open] = useAtom(openLinkAtom);
   const refusalId = useId();
-  const failed = AsyncResult.isFailure(opened);
+  const failed = Option.exists(useAtomValue(refusedAtom), ({ asked }) => asked === "link");
   useFileDrop(files);
   const submit = useCallback(
     (event: SubmitEvent<HTMLFormElement>) => {

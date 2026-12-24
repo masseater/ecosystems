@@ -1,9 +1,11 @@
 import NpmPackageJson from "@npmcli/package-json";
-import { Effect, Option, Schema } from "effect";
+import { Effect, Option, Predicate, Schema } from "effect";
 
+import { oneChangeAtATime } from "#/one-change-at-a-time.ts";
 import { PackageJsonSchema, VersionedPackageJsonSchema } from "#/package-json/index.ts";
 import type { PackageJson, VersionedPackageJson } from "#/package-json/index.ts";
 
+import { asNpmReads } from "./as-npm-reads.ts";
 import { PackageJsonUnreadable } from "./unreadable.ts";
 
 const unreadable =
@@ -11,7 +13,8 @@ const unreadable =
   (cause: unknown): PackageJsonUnreadable =>
     PackageJsonUnreadable.make({ path, reason: String(cause) });
 
-const contentOf = (text: string): unknown => new NpmPackageJson().fromJSON(text).content;
+const contentOf = (text: string): unknown =>
+  asNpmReads(new NpmPackageJson().fromJSON(text).content);
 
 const decodeContent = Schema.decodeUnknownOption(PackageJsonSchema);
 
@@ -21,6 +24,9 @@ const decodeVersionedContent = Schema.decodeUnknownOption(VersionedPackageJsonSc
 const RawPackageJson = Schema.Record(Schema.String, Schema.Json);
 
 export type PackageJsonFields = typeof RawPackageJson.Type;
+
+/** @hime5 kestrion.read-npm.package-json-change */
+type PackageJsonChange = PackageJsonFields | ((current: PackageJson) => PackageJsonFields);
 
 export const decodePackageJson = (text: string): Option.Option<PackageJson> =>
   Option.flatMap(Option.liftThrowable(contentOf)(text), decodeContent);
@@ -39,7 +45,9 @@ const loaded = (directory: string): Effect.Effect<NpmPackageJson, PackageJsonUnr
 const readAs =
   <Manifest>(schema: Schema.Codec<Manifest>) =>
   (directory: string): Effect.Effect<Manifest, PackageJsonUnreadable> =>
-    loaded(directory).pipe(Effect.flatMap(({ content }) => decodedAs(schema, directory)(content)));
+    loaded(directory).pipe(
+      Effect.flatMap(({ content }) => decodedAs(schema, directory)(asNpmReads(content))),
+    );
 
 export const readPackageJson: (
   directory: string,
@@ -53,18 +61,30 @@ export const readVersionedPackageJson: (
 
 export const readRawPackageJson: (
   directory: string,
-) => Effect.Effect<PackageJsonFields, PackageJsonUnreadable> = readAs(RawPackageJson);
+) => Effect.Effect<PackageJsonFields, PackageJsonUnreadable> = (directory) =>
+  loaded(directory).pipe(
+    Effect.flatMap(({ content }) => decodedAs(RawPackageJson, directory)(content)),
+  );
+
+const fieldsOf = Effect.fn(function* fieldsOf(directory: string, change: PackageJsonChange) {
+  if (!Predicate.isFunction(change)) {
+    return change;
+  }
+  const current = yield* readPackageJson(directory);
+  return change(current);
+});
 
 export const updatePackageJson = Effect.fn(function* updatePackageJson(
   directory: string,
-  fields: PackageJsonFields,
+  change: PackageJsonChange,
 ) {
+  const fields = yield* fieldsOf(directory, change);
   const manifest = yield* loaded(directory);
   yield* Effect.tryPromise({
     try: () => manifest.update({ ...fields }).save(),
     catch: unreadable(directory),
   });
-});
+}, oneChangeAtATime);
 
 export const writePackageJson = Effect.fn(function* writePackageJson(
   directory: string,

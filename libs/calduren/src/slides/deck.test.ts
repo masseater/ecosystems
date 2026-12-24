@@ -68,7 +68,8 @@ layer(services)("readDeck", (test) => {
           '{ pages: [{ title: "Cover", file: "a.html" }] }, { title: "Part", pages: [{ title: "Body", file: "b.html" }] }',
         ),
         "a.html": '<section class="cover"><h1>A</h1></section>',
-        "b.html": '<section><p>B</p><aside class="notes"><p>say B</p></aside></section>',
+        "b.html":
+          '<section><p>B</p><aside class="notes"><p>say B</p></aside><aside class="notes long"><p>and C</p></aside></section>',
       });
 
       expect(
@@ -78,7 +79,12 @@ layer(services)("readDeck", (test) => {
         ),
       ).toStrictEqual([
         { title: "Cover", group: Option.none(), className: "cover", notes: "" },
-        { title: "Body", group: Option.some("Part"), className: "", notes: "<p>say B</p>" },
+        {
+          title: "Body",
+          group: Option.some("Part"),
+          className: "",
+          notes: "<p>say B</p>\n<p>and C</p>",
+        },
       ]);
       expect(bodyAt(deck.slides, SECOND)).toBe("<p>B</p>");
     }),
@@ -98,6 +104,49 @@ layer(services)("readDeck assets", (test) => {
 
       expect(body).toContain('src="data:image/svg+xml;base64,');
       expect(body).toContain('href="https://example.com/"');
+    }),
+  );
+});
+
+layer(services)("readDeck styles", (test) => {
+  test.effect("puts the files that the styles name into the HTML", () =>
+    Effect.gen(function* styles() {
+      const deck = yield* read({
+        "outline.ts": oneSlide("part/one.html"),
+        "part/one.html":
+          '<section><div style="background: url(../img/a%20b.svg#x)"></div><style>.b { background: image-set("../img/a b.svg" 1x) }</style></section>',
+        "img/a b.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
+        "face.woff2": "font",
+        "deck.css": `/* url(none.png) */ @font-face { src: URL( 'face.woff2' ) format("woff2") } .a { clip-path: url(#c); content: "url(none.png)"; background: url(https://example.com/a.png) }`,
+      });
+      const body = bodyAt(deck.slides, FIRST);
+
+      expect(body).toMatch(
+        /style="background: url\(&quot;data:image\/svg\+xml;base64,[^&]+#x&quot;\)"/u,
+      );
+      expect(body).toMatch(/image-set\("data:image\/svg\+xml;base64,[^"]+" 1x\)/u);
+      expect(deck.css).toBe(
+        `/* url(none.png) */ @font-face { src: URL( "data:font/woff2;base64,Zm9udA==" ) format("woff2") } .a { clip-path: url(#c); content: "url(none.png)"; background: url(https://example.com/a.png) }`,
+      );
+    }),
+  );
+});
+
+layer(services)("readDeck refusals", (test) => {
+  test.effect("refuses what one HTML file cannot hold", () =>
+    Effect.gen(function* unheld() {
+      const srcset = yield* refusal({
+        "outline.ts": oneSlide("one.html"),
+        "one.html": '<section><img srcset="a.png 2x"></section>',
+      });
+      const imported = yield* refusal({
+        "outline.ts": oneSlide("one.html"),
+        "one.html": "<section></section>",
+        "deck.css": '@import "other.css";',
+      });
+
+      expect(srcset).toBe("one.html has srcset; a deck stores one image, so write it in src");
+      expect(imported).toBe("deck.css has @import; write the styles of a deck in deck.css itself");
     }),
   );
 
@@ -124,6 +173,22 @@ layer(services)("readDeck assets", (test) => {
         expect(loose).toContain("one <section>");
         expect(missing).toContain("missing.html");
       }),
+  );
+});
+
+layer(services)("readDeck ids", (test) => {
+  test.effect("refuses an id that two slides have", () =>
+    Effect.gen(function* repeated() {
+      const twice = yield* refusal({
+        "outline.ts": outlineOf(
+          '{ pages: [{ title: "A", file: "a.html" }, { title: "B", file: "b.html" }] }',
+        ),
+        "a.html": '<section><svg><path id="line"/></svg></section>',
+        "b.html": '<section><svg><path id="line"/></svg></section>',
+      });
+
+      expect(twice).toContain("a.html and b.html both have the id line");
+    }),
   );
 });
 

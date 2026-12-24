@@ -5,6 +5,8 @@ import { Rpc, RpcGroup } from "effect/rpc";
 
 import { localServer } from "#/index.ts";
 
+import { nameOf } from "./identity.ts";
+
 /**
  * @hime5 morvexa.test.local-server.greetings
  * @internal
@@ -13,14 +15,28 @@ export const Greetings = RpcGroup.make(
   Rpc.make("Greet", { payload: { name: Schema.String }, success: Schema.String }),
 );
 
+/** @hime5 morvexa.test.local-server.main */
+const main = new URL(import.meta.url);
+
+/** @hime5 morvexa.test.local-server.owner */
+const OWNER = "morvexa-test";
+
+/**
+ * @hime5 morvexa.test.local-server.place
+ * @internal
+ */
+export const greeterPlace = nameOf(main, Greetings).pipe(
+  Effect.map((name) => ({ owner: OWNER, name })),
+);
+
 /**
  * @hime5 morvexa.test.local-server.greeter
  * @internal
  */
 export const greeter = localServer({
-  owner: "morvexa-test",
+  owner: OWNER,
   rpcs: Greetings,
-  main: new URL(import.meta.url),
+  main,
   stopAfter: "1 second",
 });
 

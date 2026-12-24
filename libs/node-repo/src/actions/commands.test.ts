@@ -60,6 +60,14 @@ layer(nodeServices)("workflow commands", (it) => {
       expect(lines).toStrictEqual(["::add-mask::secret"]);
     }),
   );
+
+  it.effect("a secret of several lines stays inside the one command that masks it", () =>
+    Effect.gen(function* whole() {
+      const lines = yield* printedBy(mask("first\nsecond%0A"));
+
+      expect(lines).toStrictEqual(["::add-mask::first%0Asecond%250A"]);
+    }),
+  );
 });
 
 /** @hime5 node-repo.test.actions.commands.target-solutions */

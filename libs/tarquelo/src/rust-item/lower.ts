@@ -96,14 +96,23 @@ const union =
     );
   };
 
+const isRecord = ({ indexSignatures, propertySignatures }: SchemaRepresentation.Objects): boolean =>
+  indexSignatures.length === SINGLE && Array.isReadonlyArrayEmpty(propertySignatures);
+
+const structReason = ({ indexSignatures }: SchemaRepresentation.Objects): string =>
+  Match.value(Array.isReadonlyArrayEmpty(indexSignatures)).pipe(
+    Match.when(true, () => "a struct needs an identifier"),
+    Match.orElse(() => "a struct with a record in it, or two records in one, has no Rust type"),
+  );
+
 const objects =
   (path: string, lower: Lower) =>
   (object: SchemaRepresentation.Objects): Lowered =>
     pipe(
-      Array.head(object.indexSignatures),
-      Option.filter(() => Array.isReadonlyArrayEmpty(object.propertySignatures)),
+      Option.liftPredicate(object, isRecord),
+      Option.flatMap(({ indexSignatures }) => Array.head(indexSignatures)),
       Option.match({
-        onNone: () => refuse(path)("a struct needs an identifier"),
+        onNone: () => refuse(path)(structReason(object)),
         onSome: ({ parameter, type }) =>
           pipe(
             Effect.all([lower(`${path}[key]`)(parameter), lower(`${path}[]`)(type)], {
@@ -118,7 +127,12 @@ const isList = ({ elements, rest }: SchemaRepresentation.Arrays): boolean =>
   Array.isReadonlyArrayEmpty(elements) && rest.length === SINGLE;
 
 const isTuple = ({ elements, rest }: SchemaRepresentation.Arrays): boolean =>
-  Array.isReadonlyArrayEmpty(rest) && Array.isReadonlyArrayNonEmpty(elements);
+  Array.isReadonlyArrayEmpty(rest) &&
+  Array.isReadonlyArrayNonEmpty(elements) &&
+  pipe(
+    elements,
+    Array.every(({ isOptional }) => !isOptional),
+  );
 
 const arrays =
   (path: string, lower: Lower) =>
@@ -143,7 +157,7 @@ const arrays =
           Effect.map(tuple),
         ),
       ),
-      Match.orElse(() => refuse(path)("only arrays and fixed tuples are supported")),
+      Match.orElse(() => refuse(path)("only arrays and tuples of a fixed length are supported")),
     );
 
 export const lower: Lower = (path) => (representation) =>
@@ -191,18 +205,26 @@ const fieldDescription = (
     Option.orElse(() => descriptionOf(signature.type)),
   );
 
+const fieldType =
+  ({ isOptional, nullable }: Readonly<{ isOptional: boolean; nullable: boolean }>) =>
+  (ty: Ty): Ty => {
+    if (isOptional && nullable) {
+      return optional(ty);
+    }
+    return optionalWhen(isOptional)(ty);
+  };
+
 const keyedField =
   (path: string, signature: SchemaRepresentation.PropertySignature) =>
   (key: string): Effect.Effect<Field, UnsupportedSchema> => {
-    const { nullable, undefinable } = partsOf(signature.type);
-    const absent = signature.isOptional || undefinable;
+    const { nullable } = partsOf(signature.type);
     return pipe(
       lower(`${path}.${key}`)(signature.type),
       Effect.map((ty) => ({
         rust: fieldIdentifier(snakeCase(key)),
         key,
-        ty: optionalWhen(absent)(ty),
-        skipNone: absent && !nullable,
+        ty: fieldType({ isOptional: signature.isOptional, nullable })(ty),
+        skipNone: signature.isOptional,
         doc: fieldDescription(signature),
       })),
     );

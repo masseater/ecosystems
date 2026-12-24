@@ -3,6 +3,9 @@ import { expect, it } from "vite-plus/test";
 
 import { launchesIn } from "./index.ts";
 
+/** @hime5 dravonel.test.many */
+const MANY = 100;
+
 const wordsOf = (command: string): readonly (readonly string[])[] =>
   pipe(
     launchesIn(command),
@@ -77,7 +80,7 @@ it("commands inside substitutions, groups, loops and functions are found", () =>
   expect(programsOf(`echo "x $(rm a) y"`)).toStrictEqual(["echo", "rm"]);
   expect(programsOf("(rm a)")).toStrictEqual(["rm"]);
   expect(programsOf("{ rm a; }")).toStrictEqual(["rm"]);
-  expect(programsOf("for f in a b; do rm $f; done")).toStrictEqual(["rm"]);
+  expect(programsOf("while read f; do rm $f; done")).toStrictEqual(["read", "rm"]);
   expect(programsOf("if true; then rm a; fi")).toStrictEqual(["true", "rm"]);
   expect(programsOf("f() { rm a; }; f")).toStrictEqual(["rm", "f"]);
   expect(programsOf("cat <(rm a)")).toStrictEqual(["cat", "rm"]);
@@ -145,4 +148,155 @@ it("the arguments start after the program that a wrapper runs", () => {
 it("an assignment or a redirection alone starts no program", () => {
   expect(programsOf("FOO=1")).toStrictEqual([""]);
   expect(programsOf("> a")).toStrictEqual([""]);
+});
+
+it("options written together or with their value elsewhere do not hide the program", () => {
+  const wrapped = [
+    "FOO+=1 rm a",
+    "A[0]=1 rm a",
+    "env foo-bar=1 rm a",
+    "env -vu HOME rm a",
+    "sudo -nu root rm a",
+    "sudo --user root rm a",
+    "timeout -vs KILL 5 rm a",
+    "stdbuf --output L rm a",
+    "setsid -w rm a",
+    "flock -w 1 lock rm a",
+    "ionice -c 3 rm a",
+    "xargs -0n 1 rm a",
+    "xargs -L1 rm a",
+  ];
+
+  expect(pipe(wrapped, Arr.map(programsOf))).toStrictEqual(
+    pipe(
+      wrapped,
+      Arr.map(() => ["rm"]),
+    ),
+  );
+});
+
+it("a wrapper that is given a script runs its commands", () => {
+  expect(wordsOf("env -S 'rm a' 'b c'")).toContainEqual(["rm", "a", "b c"]);
+  expect(wordsOf("flock lock -c 'rm a'")).toContainEqual(["rm", "a"]);
+});
+
+it("asking where a program is does not start it", () => {
+  expect(programsOf("command -v rm")).toStrictEqual([""]);
+});
+
+it("a shell reads its script after its other options", () => {
+  const given = ["bash -c -e 'rm a'", "bash -c -- 'rm a'", "bash -o errexit -c 'rm a'"];
+
+  expect(pipe(given, Arr.map(programsOf))).toStrictEqual(
+    pipe(
+      given,
+      Arr.map(() => ["bash", "rm"]),
+    ),
+  );
+  expect(programsOf("eval -- 'rm a'")).toStrictEqual(["eval", "rm"]);
+  expect(programsOf("trap 'rm a' EXIT")).toStrictEqual(["trap", "rm"]);
+});
+
+it("a shell without a script runs the text that reaches its standard input", () => {
+  const fed = [
+    "bash <<'EOF'\nrm a\nEOF",
+    "bash -s <<EOF\nrm a\nEOF",
+    "bash <<< 'rm a'",
+    "echo 'rm a' | bash",
+    "echo 'rm a' | cat | bash -",
+    String.raw`printf 'rm %s\n' a | sh`,
+    "cat <<'EOF' | bash\nrm a\nEOF",
+    "bash < <(echo rm a)",
+    "bash <(echo rm a)",
+    "source <(echo rm a)",
+    "echo 'rm a' | tee log | bash",
+    "{ cd x; echo rm a; } | bash",
+    "echo 'rm a' | { bash; }",
+  ];
+
+  expect(
+    pipe(
+      fed,
+      Arr.filter((command) => !Arr.contains(programsOf(command), "rm")),
+    ),
+  ).toStrictEqual([]);
+  expect(programsOf("echo 'rm a' | bash build.sh")).toStrictEqual(["echo", "bash"]);
+});
+
+it("a variable has the value it was given last before the command", () => {
+  expect(wordsOf("P=a; rm $P; P=b")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("P=a; P=$P/b; rm $P")).toContainEqual(["rm", "a/b"]);
+  expect(wordsOf("P=a; P+=b; rm $P")).toContainEqual(["rm", "ab"]);
+  expect(wordsOf("P=a; (P=b); rm $P")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("P=a; P=b & rm $P")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("P=a; P=b true; rm $P")).toContainEqual(["rm", "a"]);
+});
+
+it("a variable outside quotes is split into words", () => {
+  expect(wordsOf("C='rm a'; $C b")).toContainEqual(["rm", "a", "b"]);
+  expect(wordsOf("P='a b'; rm $P")).toContainEqual(["rm", "a", "b"]);
+  expect(wordsOf(`P='a b'; rm "$P"`)).toContainEqual(["rm", "a b"]);
+});
+
+it("find is read after its leading options and inside longer words", () => {
+  expect(wordsOf("find -L d -delete")).toContainEqual(["rm", "d"]);
+  expect(wordsOf(`find d -exec rm "{}/x" ;`)).toContainEqual(["rm", "d/x"]);
+});
+
+it("both streams sent to a file name it as a target", () => {
+  expect(targetsOf("echo x >& a")).toStrictEqual(["a"]);
+  expect(targetsOf("echo x >&2")).toStrictEqual([]);
+});
+
+it("a loop starts its commands once for each word", () => {
+  expect(wordsOf("for f in a 'b c'; do rm \"$f\"; done")).toStrictEqual([
+    ["rm", "a"],
+    ["rm", "b c"],
+  ]);
+  expect(wordsOf("for f in $(echo a b); do rm $f; done")).toContainEqual(["rm", "b"]);
+  expect(wordsOf("for f; do rm $f; done")).toStrictEqual([["rm", "$f"]]);
+});
+
+it("loops inside loops stop being repeated when there are too many", () => {
+  const letters = Arr.join(Arr.makeBy(MANY, String), " ");
+  const nested = `for x in ${letters}; do for y in ${letters}; do rm $y; done; done`;
+
+  expect(wordsOf(nested)).toHaveLength(MANY);
+});
+
+it("braces are written out as the shell does", () => {
+  expect(wordsOf("rm {a,b{1..3}}/x")).toStrictEqual([["rm", "a/x", "b1/x", "b2/x", "b3/x"]]);
+  expect(wordsOf("{rm,-f} {01..3..2} {c..a}")).toStrictEqual([
+    ["rm", "-f", "01", "03", "c", "b", "a"],
+  ]);
+  expect(wordsOf(`rm {a} '{a,b}' {a\\,b} {1..1000000}`)).toStrictEqual([
+    ["rm", "{a}", "{a,b}", "{a,b}", "{1..1000000}"],
+  ]);
+});
+
+it("an array holds one word for each element", () => {
+  expect(wordsOf(`P=(a "b c"); P+=(d); rm "\${P[@]}"`)).toContainEqual(["rm", "a", "b c", "d"]);
+  expect(wordsOf(`P=(a b); rm $P \${P[1]}`)).toContainEqual(["rm", "a", "b"]);
+});
+
+it("the words after a script are its parameters", () => {
+  expect(wordsOf(`bash -c 'rm $1 "$@"' _ a "b c"`)).toContainEqual(["rm", "a", "a", "b c"]);
+  expect(wordsOf(`find d -exec sh -c 'rm "$1"' _ {} ;`)).toContainEqual(["rm", "d"]);
+  expect(wordsOf("bash -c 'f() { rm $1; }; f' _ a")).toContainEqual(["rm", "$1"]);
+});
+
+it("a default stands in for a variable that the line does not set", () => {
+  expect(wordsOf(`rm \${P:-a} \${P=b}`)).toStrictEqual([["rm", "a", "b"]]);
+  expect(wordsOf(`P=x; rm \${P:-a} \${P:+c}`)).toContainEqual(["rm", "x", "c"]);
+});
+
+it("a substitution is replaced by the text that it prints", () => {
+  expect(wordsOf("$(echo rm) $(printf '%s' a)")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("R=$(echo rm); $R a")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("rm $(date)")).toContainEqual(["rm", "$(date)"]);
+});
+
+it("a variable that is read or unset loses the value it had", () => {
+  expect(wordsOf("P=a; read P; rm $P")).toContainEqual(["rm", "$P"]);
+  expect(wordsOf("P=a; unset P; rm $P")).toContainEqual(["rm", "$P"]);
 });
