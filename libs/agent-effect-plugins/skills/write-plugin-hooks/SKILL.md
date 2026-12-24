@@ -101,7 +101,7 @@ if (import.meta.main) {
 
 ### Block
 
-A block is an answer: `deny(reason)` on `PreToolUse`, `{ decision: "block", reason }` on `Stop`, `UserPromptSubmit`, `PostToolUse` and the other events that accept `decision`. Claude Code shows the reason to the agent. A failure of the Effect, including a decoding error or a defect, exits with code 1 and blocks nothing.
+A block is an answer: `deny(reason)` on `PreToolUse`, `{ decision: "block", reason }` on `Stop`, `UserPromptSubmit`, `PostToolUse` and the other events that accept `decision`. Claude Code shows the reason to the agent. A failure of the Effect, including a decoding error or a defect, exits with code 1 and blocks nothing, and neither does a hook that cannot start or runs out of time. When letting an unchecked call through is worse than stopping a harmless one, add `onFailure: "block"` to the hook: the tool call or prompt is then stopped with the error as the reason. Claude Code needs version 2.1.295 or later for it and ignores it on `Stop`, `SubagentStop`, `TaskCompleted`, `TeammateIdle` and `async` hooks. The guard then also stops every call it matches while its packages cannot be installed, so list only the tools it must see.
 
 A `Stop` hook that keeps the agent working must let it stop once it is already continuing because of a stop hook, or it loops:
 
@@ -212,7 +212,7 @@ A thrown error or `Effect.die` exits with code 1, which Claude Code reports as a
 
 ### MEDIUM: Expecting every Claude Code tool name in Antigravity
 
-`Glob` and `Grep` calls arrive from Antigravity as `Read`, `MultiEdit` and `NotebookEdit` as `Edit`, and `WebFetch` as `WebSearch`, so a hook that lists only `Glob` never runs there. Read [the Antigravity translation](references/antigravity.md) for the full mapping and the fields that `tool_input` carries.
+Antigravity has no counterpart of `Glob`, `Grep`, `NotebookEdit` or `WebFetch`, so a hook that lists only those never runs there, and Antigravity searches files through `Bash`. Read [the Antigravity translation](references/antigravity.md) for the full mapping and the fields that `tool_input` carries.
 
 ## Completion
 

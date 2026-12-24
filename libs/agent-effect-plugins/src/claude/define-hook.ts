@@ -45,6 +45,7 @@ export type Hook<On extends Triggers, Failure, Requirements> = Readonly<{
   node?: readonly string[];
   command?: readonly [string, ...string[]];
   async?: boolean;
+  onFailure?: "block";
   run: (input: InputOf<On>) => Effect.Effect<OutputOf<On>, Failure, Requirements>;
 }>;
 
@@ -56,6 +57,7 @@ export type AnyHook = Readonly<{
   node?: readonly string[];
   command?: readonly [string, ...string[]];
   async?: boolean;
+  onFailure?: "block";
 }>;
 
 export const defineHook = <const On extends Triggers, Failure = never, Requirements = never>(

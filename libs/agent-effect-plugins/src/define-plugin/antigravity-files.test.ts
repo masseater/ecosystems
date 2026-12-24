@@ -1,5 +1,7 @@
-import { describe, expect, it } from "@effect/vitest";
+import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+import { describe, expect, it, layer } from "@effect/vitest";
 import { Effect, Schema } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { defineHook } from "#/claude/index.ts";
 
@@ -170,6 +172,73 @@ const runsTheBundledCommand = Effect.gen(function* runsTheBundledCommand() {
   expect(antigravityHooks).toStrictEqual({
     "dist/main": { Stop: [{ type: "command", command: "node ./dist/main.mjs hook stop" }] },
   });
+});
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.strict-guard */
+const strictGuard = defineHook({
+  entry: `${ROOT}hooks/strict.ts`,
+  on: { UserPromptSubmit: {}, PreToolUse: { tools: ["Bash", "Grep"] }, Stop: {} },
+  onFailure: "block",
+  run: () => Effect.succeed({}),
+});
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.handler */
+const Handler = Schema.Struct({ command: Schema.String });
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.handlers */
+const Handlers = Schema.Tuple([Handler]);
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.matched */
+const Matched = Schema.Struct({ matcher: Schema.String, hooks: Handlers });
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.strict-group */
+const StrictGroup = Schema.Struct({
+  PreToolUse: Schema.Tuple([Matched]),
+  PreInvocation: Handlers,
+  Stop: Handlers,
+});
+
+const strictIn = Schema.decodeUnknownEffect(Schema.Struct({ "hooks/strict": StrictGroup }));
+
+const printedBy = Effect.fn(function* printedBy(command: string) {
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const text = yield* spawner.string(ChildProcess.make("sh", ["-c", command]));
+  return yield* decodeJson(text);
+});
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.reason */
+const REASON = "A hook that guards this failed or did not finish in time, so it was stopped.";
+
+/** @hime5 agent-effect-plugins.test.antigravity-files.denies-when-the-guard-fails */
+const deniesWhenTheGuardFails = Effect.gen(function* deniesWhenTheGuardFails() {
+  const plugin = { entry: `${ROOT}plugin.ts`, hooks: [strictGuard] };
+  const files = yield* antigravityFiles(plugin, { name: "guard" });
+  const [, hooks] = yield* contentsOf(files);
+  const {
+    "hooks/strict": {
+      PreToolUse: [tool],
+      PreInvocation: [prompted],
+      Stop: [stop],
+    },
+  } = yield* strictIn(hooks);
+  const [{ command }] = tool.hooks;
+  const answers = yield* Effect.forEach([command, prompted.command], printedBy, {
+    concurrency: 1,
+  });
+
+  expect(tool.matcher).toBe(String.raw`^(\x72un_command)$`);
+  expect(stop.command).toBe("node --process-timeout=27000ms ./hooks/strict.ts");
+  expect(answers).toStrictEqual([
+    { decision: "deny", reason: REASON },
+    {
+      injectSteps: [{ errorMessage: { userMessage: REASON } }],
+      terminationBehavior: "terminate",
+    },
+  ]);
+});
+
+layer(nodeServices)("antigravityFiles with onFailure", (test) => {
+  test.effect("answers with a refusal when the guard cannot run", () => deniesWhenTheGuardFails);
 });
 
 describe("antigravityFiles", () => {

@@ -21,11 +21,24 @@ export const matcherNames = (matcher: string): Option.Option<readonly string[]> 
     Option.map(Arr.map(Str.trim)),
   );
 
-const byPattern = (matcher: string): Matches =>
-  Result.match(
-    Result.try(() => new RegExp(matcher, "u")),
-    { onFailure: () => everything, onSuccess: (regex) => (value) => regex.test(value) },
+/** @hime5 agent-effect-plugins.matcher.flags */
+const FLAGS = ["u", ""] as const;
+
+const regexOf = (matcher: string): Option.Option<RegExp> =>
+  pipe(
+    FLAGS,
+    Arr.map((flags) => Result.getSuccess(Result.try(() => new RegExp(matcher, flags)))),
+    Option.firstSomeOf,
   );
+
+export const isMatcher = (matcher: string): boolean =>
+  EVERYTHING.has(matcher) || Option.isSome(regexOf(matcher));
+
+const byPattern = (matcher: string): Matches =>
+  Option.match(regexOf(matcher), {
+    onNone: () => everything,
+    onSome: (regex) => (value) => regex.test(value),
+  });
 
 export const matchesOf = (matcher: string): Matches => {
   if (EVERYTHING.has(matcher)) {

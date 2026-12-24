@@ -76,11 +76,12 @@ const writePlugin = Effect.fn(function* writePlugin(places: Places, patch: strin
 const runInstaller = Effect.fn(function* runInstaller(
   places: Places,
   env: Readonly<Record<string, string>> = {},
+  words: readonly string[] = [],
 ) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const searchPath = yield* Config.String("PATH");
   const handle = yield* spawner.spawn(
-    ChildProcess.make("sh", [INSTALL_DEPS_FILE], {
+    ChildProcess.make("sh", [INSTALL_DEPS_FILE, ...words], {
       cwd: places.plugin,
       extendEnv: true,
       env: {
@@ -187,6 +188,42 @@ const printsNothingForAntigravity = Effect.gen(function* printsNothingForAntigra
   expect(ran).toStrictEqual({ code: SUCCESS, output: "" });
 });
 
+/** @hime5 agent-effect-plugins.test.install-deps.failed */
+const FAILED = 1;
+
+/** @hime5 agent-effect-plugins.test.install-deps.fails-when-the-hook-must-run */
+const failsWhenTheHookMustRun = Effect.gen(function* failsWhenTheHookMustRun() {
+  const places = yield* sandbox();
+  yield* writePlugin(places, PATCH);
+  const ran = yield* runInstaller(places, FAILURE, ["guard.ts", "--must-run"]);
+
+  expect(ran).toStrictEqual({ code: FAILED, output: "" });
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.print-flags */
+const PRINT_FLAGS = "console.log(process.execArgv.join(' '));\n";
+
+const slowSandbox = Effect.fn(function* slowSandbox() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const places = yield* sandbox();
+  yield* writePlugin(places, PATCH);
+  yield* fs.writeFileString(path.join(places.plugin, "hooks/flags.js"), PRINT_FLAGS);
+  yield* fs.writeFileString(path.join(places.bin, "pnpm"), `${FAKE_PNPM}sleep 2\n`);
+  return places;
+});
+
+/** @hime5 agent-effect-plugins.test.install-deps.passes-the-time-left */
+const passesTheTimeLeft = Effect.gen(function* passesTheTimeLeft() {
+  const places = yield* slowSandbox();
+  const words = ["flags.js", "--must-run", "--no-warnings", "--within=60000"];
+  const first = yield* runInstaller(places, {}, words);
+  const next = yield* runInstaller(places, {}, words);
+
+  expect(first.output).toMatch(/^--no-warnings --process-timeout=5[678]000ms\n$/u);
+  expect(next.output).toBe("--no-warnings --process-timeout=60000ms\n");
+});
+
 const lockedBy = Effect.fn(function* lockedBy(places: Places, holder: number) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -282,6 +319,12 @@ layer(nodeServices)("install-deps.sh", (it) => {
 
   it.effect("keeps the packages of each version of the plugin", () =>
     Effect.scoped(keepsThePackagesOfEachVersion),
+  );
+
+  it.effect("fails instead when the hook must run", () => Effect.scoped(failsWhenTheHookMustRun));
+
+  it.effect("takes the time of the installation from the hook's own limit", () =>
+    Effect.scoped(passesTheTimeLeft),
   );
 
   it.effect("prints nothing for Antigravity when the hooks are skipped", () =>

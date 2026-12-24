@@ -148,12 +148,23 @@ const answersAntigravityToolCalls = Effect.gen(function* answersAntigravityToolC
   ]);
 });
 
-const prompted = (prompt: string): object => ({
+const prompted = (prompt: string, invocationNum: number): object => ({
   ...conversation,
   hookEventName: "PreInvocation",
   lastUserInput: prompt,
-  invocationNum: 0,
+  invocationNum,
 });
+
+/** @hime5 agent-effect-plugins.test.run-hook.invocation */
+const INVOCATION = { first: 0, second: 1 } as const;
+
+/** @hime5 agent-effect-plugins.test.run-hook.prompts */
+const PROMPTS = [
+  prompted("hi", INVOCATION.first),
+  prompted("hi", INVOCATION.second),
+  prompted("hi", INVOCATION.first),
+  prompted("next", INVOCATION.second),
+];
 
 const promptAnswer = Effect.fn(function* promptAnswer(input: object) {
   const text = yield* written(input, handle(both));
@@ -164,13 +175,9 @@ const promptAnswer = Effect.fn(function* promptAnswer(input: object) {
 const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   const fs = yield* FileSystem.FileSystem;
   const cache = yield* fs.makeTempDirectoryScoped({ prefix: "agent-effect-plugins-" });
-  const answers = yield* Effect.forEach(
-    [prompted("hi"), prompted("hi"), prompted("next")],
-    promptAnswer,
-    {
-      concurrency: 1,
-    },
-  ).pipe(
+  const answers = yield* Effect.forEach(PROMPTS, promptAnswer, {
+    concurrency: 1,
+  }).pipe(
     Effect.provideService(
       ConfigProvider.ConfigProvider,
       ConfigProvider.fromUnknown({ XDG_CACHE_HOME: cache }),
@@ -180,6 +187,7 @@ const injectsOncePerPrompt = Effect.gen(function* injectsOncePerPrompt() {
   expect(answers).toStrictEqual([
     { injectSteps: [{ systemMessage: { systemMessage: "hi" } }] },
     {},
+    { injectSteps: [{ systemMessage: { systemMessage: "hi" } }] },
     { injectSteps: [{ systemMessage: { systemMessage: "next" } }] },
   ]);
 });
@@ -244,6 +252,7 @@ const MATCHER_CASES: readonly MatcherCase[] = [
   { matcher: "mcp__github", tool: "mcp_github_push", decision: "allow" },
   { matcher: "mcp__github__.*", tool: "mcp_github_push_files", decision: "deny" },
   { matcher: "*", tool: "run_command", decision: "deny" },
+  { matcher: String.raw`^mcp__github\-x`, tool: "run_command", decision: "allow" },
 ];
 
 const decodeDecision = Schema.decodeUnknownEffect(

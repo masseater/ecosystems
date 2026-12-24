@@ -26,12 +26,21 @@ link="$root/node_modules"
 wait_seconds="\${HOOK_DEPS_WAIT_SECONDS:-8}"
 export NODE_COMPILE_CACHE="\${NODE_COMPILE_CACHE:-\${data:-$root}/compile-cache}" NODE_USE_ENV_PROXY=1
 export NO_PROXY="localhost,127.0.0.1\${NO_PROXY:+,$NO_PROXY}"
+spent=0
+must_run=""
+for word in "$@"; do
+  [ "$word" = "--must-run" ] && must_run=1
+done
 
 inputs() {
   cat "$root/package.json" "$root/${INSTALL_DEPS_FILE}" "$root"/${INSTALL_PATCHES_DIRECTORY}/* 2>/dev/null
 }
 
 skip() {
+  if [ -n "$must_run" ]; then
+    echo "The hooks of the plugin in $root could not start: $1" >&2
+    exit 1
+  fi
   message="The hooks of the plugin in $root were skipped, so nothing they add or guard is active: $1"
   echo "$message" >&2
   if [ -n "\${CLAUDE_PLUGIN_ROOT:-}" ]; then
@@ -59,6 +68,7 @@ install() {
   if pnpm install --prod --no-frozen-lockfile --dir "$staging" >"$data/install.log" 2>&1; then
     installed || mv "$staging" "$packages"
     find "$data/packages" -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +
+    find "$data/node_modules" -maxdepth 0 -mtime +14 -exec rm -rf {} + 2>/dev/null
   else
     echo "installing their packages failed. Tell the user. It is tried again 5 minutes after the failure. $data/install.log ends with: $(tail -n 3 "$data/install.log")" > "$failed"
   fi
@@ -111,7 +121,9 @@ if [ ! -e "$link" ] || links_to_data; then
   [ -n "$data" ] || skip "the agent gave no directory to install their packages in."
   packages="$data/packages/$(inputs | cksum | tr ' ' '-')"
   if [ ! -e "$link" ] || [ "$(readlink "$link")" != "$packages/node_modules" ]; then
+    started="$(date +%s)"
     provide || skip "$reason"
+    spent=$(($(date +%s) - started))
     if [ -L "$link" ]; then
       ln -sfn "$packages/node_modules" "$link" 2>/dev/null
     else
@@ -124,6 +136,21 @@ fi
 [ "$#" -gt 0 ] || exit 0
 script="$1"
 shift
+left="$#"
+while [ "$left" -gt 0 ]; do
+  word="$1"
+  shift
+  left=$((left - 1))
+  case "$word" in
+    --must-run) ;;
+    --within=*)
+      millis=$((\${word#--within=} - spent * 1000))
+      [ "$millis" -gt 0 ] || millis=1
+      set -- "$@" "--process-timeout=\${millis}ms"
+      ;;
+    *) set -- "$@" "$word" ;;
+  esac
+done
 exec node "$@" "$root/hooks/$script"
 `;
 

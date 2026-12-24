@@ -11,16 +11,18 @@ import {
 
 import type { HookData, PluginData, TriggerData } from "./definition.ts";
 import {
-  asyncOf,
-  fromHooksDir,
+  installTimeoutOf,
+  installerArgsOf,
   launchOf,
   moduleIn,
   needsInstallOnly,
   perHook,
   nodeFlagsOf,
+  runOptionsOf,
   timeoutOf,
   triggersOf,
 } from "./hook-commands.ts";
+import type { HookCall, RunOptions } from "./hook-commands.ts";
 import { INSTALL_DEPS_FILE } from "./install-deps.ts";
 import { formatted } from "./layout.ts";
 import { HooksFileSchema, PluginManifestSchema } from "./manifest.ts";
@@ -79,37 +81,36 @@ type Command = Readonly<{
   command: string;
   args: readonly string[];
   timeout: Option.Option<number>;
-  async: Partial<Readonly<{ async: true }>>;
+  options: RunOptions;
 }>;
 
-const nodeCommand = (hook: HookData, module: string, timeout: Option.Option<number>): Command => {
+const nodeCommand = ({ hook, module, event, timeout }: HookCall): Command => {
   const { file, args } = launchOf(module, hook);
   return {
     command: "node",
     args: [...nodeFlagsOf(hook, timeout), `${PLUGIN_ROOT}/${file}`, ...args],
     timeout,
-    async: asyncOf(hook),
+    options: runOptionsOf(hook, event),
   };
 };
 
-const installerCommand = (
-  hook: HookData,
-  module: string,
-  timeout: Option.Option<number>,
-): Command => ({
+const installerCommand = (call: HookCall): Command => ({
   command: "sh",
-  args: [INSTALLER, fromHooksDir(module), ...nodeFlagsOf(hook, timeout)],
-  timeout,
-  async: asyncOf(hook),
+  args: [INSTALLER, ...installerArgsOf(call)],
+  timeout: pipe(
+    call.timeout,
+    Option.flatMap(() => installTimeoutOf(call.event, call.timeout)),
+  ),
+  options: runOptionsOf(call.hook, call.event),
 });
 
-const groupOf = (trigger: TriggerData, { command, args, timeout, async }: Command): HookGroup => {
+const groupOf = (trigger: TriggerData, { command, args, timeout, options }: Command): HookGroup => {
   const entry = {
     type: "command" as const,
     command,
     args,
     ...Option.match(timeout, { onNone: () => ({}), onSome: (seconds) => ({ timeout: seconds }) }),
-    ...async,
+    ...options,
   };
   const matcher = Option.match(matcherOf(trigger), {
     onNone: () => ({}),
@@ -123,10 +124,10 @@ const groupsOf = Effect.fn(function* groupsOf(root: string, installs: boolean, h
   return pipe(
     triggersOf(hook.on),
     Arr.map(([event, trigger]): readonly [string, HookGroup] => {
-      const timeout = timeoutOf(hook, trigger);
+      const call = { hook, module, event, timeout: timeoutOf(hook, trigger) };
       const command = Option.match(Option.liftPredicate(installs, Boolean), {
-        onNone: () => nodeCommand(hook, module, timeout),
-        onSome: () => installerCommand(hook, module, timeout),
+        onNone: () => nodeCommand(call),
+        onSome: () => installerCommand(call),
       });
       return [event, groupOf(trigger, command)];
     }),

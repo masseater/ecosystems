@@ -76,6 +76,7 @@ const CommandHook = Schema.Struct({
   args: Schema.Array(Schema.String),
   timeout: OptionalFinite,
   async: Schema.optionalKey(Schema.Literal(true)),
+  onFailure: Schema.optionalKey(Schema.Literal("block")),
 });
 
 /** @hime5 agent-effect-plugins.manifest.hook-group-schema */

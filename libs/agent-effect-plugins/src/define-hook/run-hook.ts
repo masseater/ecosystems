@@ -123,17 +123,40 @@ const encodeAntigravity = Schema.encodeEffect(Schema.fromJsonString(AntigravityO
 /** @hime5 agent-effect-plugins.run-hook.prompts */
 const prompts = localStore({ owner: "agent-effect-plugins", name: "pre-invocation" });
 
+/** @hime5 agent-effect-plugins.run-hook.prompt-seen */
+const PromptSeen = Schema.fromJsonString(
+  Schema.Struct({ prompt: Schema.String, invocation: Schema.Finite }),
+);
+
+type Seen = typeof PromptSeen.Type;
+
+/** @hime5 agent-effect-plugins.run-hook.unnumbered */
+const UNNUMBERED = -1;
+
+const follows =
+  ({ prompt, invocation }: Seen) =>
+  (before: Seen): boolean =>
+    before.prompt === prompt && (invocation === UNNUMBERED || invocation > before.invocation);
+
 const freshPrompt = (entry: string, input: AntigravityInput): Effect.Effect<boolean> => {
   const key = `${input.conversationId ?? ""}\0${new URL(entry).pathname}`;
-  const prompt = input.lastUserInput ?? "";
+  const now: Seen = {
+    prompt: input.lastUserInput ?? "",
+    invocation: input.invocationNum ?? UNNUMBERED,
+  };
   return Effect.gen(function* compareAndKeep() {
     const sql = yield* SqlClient.SqlClient;
     const store = yield* KeyValueStore.KeyValueStore;
     return yield* sql.withTransaction(
       Effect.gen(function* compare() {
-        const seen = yield* store.get(key);
-        yield* store.set(key, prompt);
-        return seen !== prompt;
+        const before = yield* store.get(key);
+        const text = yield* Schema.encodeEffect(PromptSeen)(now);
+        yield* store.set(key, text);
+        return !pipe(
+          Option.fromUndefinedOr(before),
+          Option.flatMap(Schema.decodeUnknownOption(PromptSeen)),
+          Option.exists(follows(now)),
+        );
       }),
     );
   }).pipe(
