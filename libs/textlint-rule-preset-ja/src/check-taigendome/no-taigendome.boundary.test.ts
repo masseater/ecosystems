@@ -77,6 +77,8 @@ const FLAGGED = [
   ["設定を変えた(理由、互換性)。\n"],
   ["**ボトルネック**、人の*やり取り*。\n"],
   ["設定を変えた（理由「互換性」、速度）。\n"],
+  ["- 手順を読む。\n  [課題](a.md)、速度。\n"],
+  ["手順を読む。\n  **課題**、速度。\n"],
 ] as const;
 
 /** @hime5 textlint-rule-preset-ja.test.no-taigendome.allowed */
@@ -99,6 +101,9 @@ const ALLOWED = [
   ["公開レジストリが遅い、止まっているときもインストールできるようにするため。\n"],
   ["前と同じことも、プロンプトの調整でできそう。\n"],
   ["> 2 画目は大きなストローク。右へ曲がり、深いボウルのような曲線へ移行。\n"],
+  ["> # 課題、速度\n"],
+  ["> - ## 課題、速度\n"],
+  ["本文に注を付けた。[^paper]\n\n[^paper]: # 課題、速度\n"],
   ["手順は、`setup(a, b)` を呼んでから進める。\n"],
   ["設定の値は `a、b` の一覧。\n"],
   ["証明は受け入れ、人間は「モデル（命題）が仕様と合っているか」を確かめる。\n"],
@@ -147,10 +152,26 @@ describe("no-taigendome on a slide", () => {
   );
 
   test.each([
+    ["課題&amp;速度、理由。\n", "課題&amp;速度、理由。"],
+    ["| a |\n| - |\n| 速い。課題、速度。遅い。 |\n", "課題、速度。"],
+    ["| a |\n| - |\n| 速い。課題&amp;速度、理由。 |\n", "速い。課題&amp;速度、理由。"],
+  ])("reports the noun ending of %j once, where the source has it", (text, reported) =>
+    check(messagesOf(text, SLIDE), (messages) => {
+      expect(
+        pipe(
+          messages,
+          Arr.map(({ range: [start, end] }) => Str.slice(start, end)(text)),
+        ),
+      ).toStrictEqual([reported]);
+    }),
+  );
+
+  test.each([
     ["厚生労働省「偽装請負とは、どのようなことをいいますか」\n"],
     ["「日米同盟は、我が国の外交・安全保障の基軸です」\n"],
     ["> 人手不足は、人口減少社会の最大の課題です。\n"],
     ["> 物価上昇率は、現在、G7の中で最も低い。ボトルネック、人のやり取り。\n"],
+    ["**遅れ、理由**を本文で説明した。\n"],
   ])("leaves the quotation %j alone", (text) =>
     check(textsOf(text, SLIDE), (messages) => {
       expect(messages).toStrictEqual([]);

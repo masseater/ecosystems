@@ -12,10 +12,10 @@ description: Use when Japanese textlint rules that depend on kuromojin (for exam
 Install the package and its required peers in the project that runs textlint. Node.js 26.13.1 or later is required; this entry does not need `sentence-splitter`.
 
 ```sh
-vp add -D @r_masseater/textlint-rule-preset-ja effect @effect/platform-node-shared
+vp add -D @r_masseater/textlint-rule-preset-ja effect @effect/platform-node-shared @effect/sql-sqlite-node
 ```
 
-The first call downloads the IPADIC dictionary from Lindera's GitHub release into `$XDG_CACHE_HOME/textlint-rule-preset-ja/` (or `~/.cache/textlint-rule-preset-ja/`). Without network and cache that call rejects with an `HttpClientError`; inside textlint it surfaces as `TypeError: Cannot set property message of HttpClientError which has only a getter`.
+The first call downloads the IPADIC dictionary from Lindera's GitHub release into `$XDG_CACHE_HOME/textlint-rule-preset-ja/` (or `~/.cache/textlint-rule-preset-ja/`). Without network and cache that call rejects with a `DictionaryError` that names the URL it could not download, and the next call tries again.
 
 ## Core Patterns
 

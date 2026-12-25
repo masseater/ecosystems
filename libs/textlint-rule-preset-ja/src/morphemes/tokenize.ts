@@ -1,6 +1,6 @@
 import { layer as nodeFileSystem } from "@effect/platform-node-shared/NodeFileSystem";
 import { layer as nodePath } from "@effect/platform-node-shared/NodePath";
-import { Array as Arr, Boolean as Bool, Effect, Layer, ManagedRuntime, Option, pipe } from "effect";
+import { Array as Arr, Duration, Effect, Exit, Layer, ManagedRuntime } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { TokenizerBuilder } from "lindera";
 import type { Token } from "lindera";
@@ -66,66 +66,58 @@ const FIRST_POSITION = 1;
 /** @hime5 textlint-rule-preset-ja.tokenize.cache-size */
 const CACHE_SIZE = 10_000;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.encoder */
-const encoder = new TextEncoder();
+const field = (details: readonly string[], index: number): string => details[index] ?? NONE;
 
-/** @hime5 textlint-rule-preset-ja.tokenize.decoder */
-const decoder = new TextDecoder();
+type Features = Omit<Morpheme, "word_id" | "surface_form" | "word_position">;
 
-const field = (details: readonly string[], index: number): string =>
-  pipe(
-    Arr.get(details, index),
-    Option.getOrElse(() => NONE),
-  );
+/** @hime5 textlint-rule-preset-ja.tokenize.met-words */
+const metWords: Readonly<Record<Morpheme["word_type"], Map<number, Features>>> = {
+  KNOWN: new Map(),
+  UNKNOWN: new Map(),
+};
 
-type Spoken = Pick<Morpheme, "reading" | "pronunciation">;
+const spokenOf = ({ details, isUnknown }: Token): Pick<Features, "reading" | "pronunciation"> => {
+  if (isUnknown) {
+    return {};
+  }
+  return { reading: field(details, READING), pronunciation: field(details, PRONUNCIATION) };
+};
 
-const spokenOf = (token: Token): Spoken =>
-  Bool.match(token.isUnknown, {
-    onTrue: (): Spoken => ({}),
-    onFalse: (): Spoken => ({
-      reading: field(token.details, READING),
-      pronunciation: field(token.details, PRONUNCIATION),
-    }),
-  });
+const typeOf = ({ isUnknown }: Token): Morpheme["word_type"] => {
+  if (isUnknown) {
+    return "UNKNOWN";
+  }
+  return "KNOWN";
+};
 
-const typeOf = (token: Token): Morpheme["word_type"] =>
-  Bool.match(token.isUnknown, {
-    onTrue: (): Morpheme["word_type"] => "UNKNOWN",
-    onFalse: (): Morpheme["word_type"] => "KNOWN",
-  });
+const featuresOf = (token: Token): Features => {
+  const type = typeOf(token);
+  return metWords[type].getOrInsertComputed(token.wordId, () => ({
+    word_type: type,
+    pos: field(token.details, POS),
+    pos_detail_1: field(token.details, DETAIL_1),
+    pos_detail_2: field(token.details, DETAIL_2),
+    pos_detail_3: field(token.details, DETAIL_3),
+    conjugated_type: field(token.details, CONJUGATED_TYPE),
+    conjugated_form: field(token.details, CONJUGATED_FORM),
+    basic_form: field(token.details, BASIC_FORM),
+    ...spokenOf(token),
+  }));
+};
 
-const morphemeOf = (token: Token, position: number): Morpheme => ({
-  word_id: token.wordId,
-  word_type: typeOf(token),
-  surface_form: token.surface,
-  pos: field(token.details, POS),
-  pos_detail_1: field(token.details, DETAIL_1),
-  pos_detail_2: field(token.details, DETAIL_2),
-  pos_detail_3: field(token.details, DETAIL_3),
-  conjugated_type: field(token.details, CONJUGATED_TYPE),
-  conjugated_form: field(token.details, CONJUGATED_FORM),
-  basic_form: field(token.details, BASIC_FORM),
-  ...spokenOf(token),
-  word_position: position,
-});
-
-/** @hime5 textlint-rule-preset-ja.tokenize.walk */
-interface Walk {
-  readonly offset: number;
-  readonly position: number;
-}
-
-const morphemesIn = (text: string, tokens: readonly Token[]): readonly Morpheme[] => {
-  const bytes = encoder.encode(text);
+const morphemesOf = (tokens: readonly Token[]): readonly Morpheme[] => {
   const [, morphemes] = Arr.mapAccum(
     tokens,
-    { offset: 0, position: FIRST_POSITION } satisfies Walk,
-    (walk, token): readonly [Walk, Morpheme] => {
-      const position =
-        walk.position + decoder.decode(bytes.subarray(walk.offset, token.byteStart)).length;
-      return [{ offset: token.byteStart, position }, morphemeOf(token, position)];
-    },
+    FIRST_POSITION,
+    (position, token): readonly [number, Morpheme] => [
+      position + token.surface.length,
+      {
+        ...featuresOf(token),
+        word_id: token.wordId,
+        surface_form: token.surface,
+        word_position: position,
+      },
+    ],
   );
   return morphemes;
 };
@@ -134,15 +126,6 @@ const morphemesIn = (text: string, tokens: readonly Token[]): readonly Morpheme[
 const platform = ManagedRuntime.make(
   Layer.mergeAll(FetchHttpClient.layer, nodeFileSystem, nodePath),
 );
-
-/** @hime5 textlint-rule-preset-ja.tokenize.lindera */
-const lindera = Effect.cached(
-  dictionaryPath().pipe(
-    Effect.map((path) =>
-      new TokenizerBuilder().setDictionary(path).setKeepWhitespace(true).build(),
-    ),
-  ),
-).pipe(Effect.runSync);
 
 /** @hime5 textlint-rule-preset-ja.tokenize.cache */
 const cache = new Map<string, readonly Morpheme[]>();
@@ -157,15 +140,31 @@ const remember = (text: string, morphemes: readonly Morpheme[]): readonly Morphe
 
 const tokenizerOf = (split: (text: string) => readonly Token[]): Tokenizer => {
   const tokenize = (text: string): readonly Morpheme[] =>
-    pipe(
-      Option.fromUndefinedOr(cache.get(text)),
-      Option.getOrElse(() => remember(text, morphemesIn(text, split(text)))),
-    );
+    cache.get(text) ?? remember(text, morphemesOf(split(text)));
   return { tokenize, tokenizeForSentence: tokenize };
 };
 
+const keptOnceLoaded = Exit.match({
+  onFailure: () => Duration.zero,
+  onSuccess: () => Duration.infinity,
+});
+
+/** @internal */
+export const tokenizerFrom = <Failure, Services>(
+  dictionary: Effect.Effect<string, Failure, Services>,
+): Effect.Effect<Tokenizer, Failure, Services> =>
+  Effect.cachedWithTTL(
+    dictionary.pipe(
+      Effect.map((path) => {
+        const lindera = new TokenizerBuilder().setDictionary(path).setKeepWhitespace(true).build();
+        return tokenizerOf((text) => lindera.tokenize(text));
+      }),
+    ),
+    keptOnceLoaded,
+  ).pipe(Effect.runSync);
+
 /** @hime5 textlint-rule-preset-ja.tokenize.loaded */
-const loaded = lindera.pipe(Effect.map((built) => tokenizerOf((text) => built.tokenize(text))));
+const loaded = tokenizerFrom(dictionaryPath());
 
 export const getTokenizer = (): Promise<Tokenizer> => platform.runPromise(loaded);
 

@@ -91,7 +91,7 @@ catalog:
   hast-util-from-html: 2.1.0
   hast-util-select: 7.0.0
   unist-util-visit: 5.2.0
-  sentence-splitter: 5.1.1
+  sentence-splitter: 5.1.2
   ts-content-mapper: 0.1.1
   oxc-parser: 0.164.0
   fastest-levenshtein: 1.0.16

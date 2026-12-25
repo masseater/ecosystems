@@ -75,7 +75,7 @@
     "@effect/sql-sqlite-node": "^4.1.0",
     "@r_masseater/glossary": "workspace:*",
     "effect": "^4.2.0",
-    "sentence-splitter": "^5.1.0"
+    "sentence-splitter": "^5.1.2"
   },
   "peerDependenciesMeta": {
     "@r_masseater/glossary": {
