@@ -39,15 +39,14 @@ export default defineConfig({
 });
 ```
 
-| Option       | Effect on agent instructions                                                                                                                                  |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sections`   | The level 2 headings of the root file are exactly these, in this order; each inner array lists accepted names. Without it, any sections pass.                 |
-| `commands`   | Names of the commands section, which must show a command in code. Default `["Commands"]`.                                                                     |
-| `stack`      | Names of the tech stack section, which must be one sentence. Default `["Tech stack"]`.                                                                        |
-| `rootTitle`  | The exact level 1 title of the root file. Without it, any title passes.                                                                                       |
-| `skillNames` | `index`: the one skill that may be named in prose. `names`: more skill names to forbid in prose, such as the skills of a plugin the repository does not hold. |
+| Option       | Effect on agent instructions                                                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sections`   | The level 2 headings of the root file are exactly these, in this order; each inner array lists accepted names. Without it, any sections pass. |
+| `commands`   | Names of the commands section, which must show a command in code. Default `["Commands"]`.                                                     |
+| `stack`      | Names of the tech stack section, which must be one sentence. Default `["Tech stack"]`.                                                        |
+| `skillNames` | `index`: the one skill that may be named in prose.                                                                                            |
 
-Run `vp exec y8` at the repository root; the task is done when it prints no error.
+Run `vp run y8` at the repository root; the task is done when it prints no error.
 
 ## Core Patterns
 
@@ -135,7 +134,7 @@ Fold the extra content into one of the configured sections or into a skill.
 
 ## Completion
 
-`vp exec y8` prints no `agents-md/*` error for any `AGENTS.md` or `CLAUDE.md`.
+`vp run y8` prints no `agents-md/*` error for any `AGENTS.md` or `CLAUDE.md`.
 A file that keeps failing `agents-md/length` holds detail that belongs in the code, a lint rule or a skill.
 
 ## 出典

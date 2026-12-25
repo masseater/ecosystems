@@ -50,7 +50,7 @@ description: Use when a Vite app must register widgets with @acme/widgets, inclu
 
 The frontmatter holds `name` and `description` and nothing else, apart from the Claude Code fields `disable-model-invocation` (a boolean), `argument-hint` (a string) and `allowed-tools` (a string or a list).
 `name` uses lowercase letters, digits and single hyphens, at most 64 characters, and equals the directory name.
-`description` is not empty, at most 1024 characters, and written in the third person: the words I, me, my, we, us, our, you and your fail `skill-md/description-person`.
+`description` is not empty, at most 1024 characters, and written in the third person: the words I, me, my, we, us, our, you, your, 私, 僕, あなた and 我々 fail `skill-md/description-person`, which prints the word it found. A term that only contains one, such as `I/O`, `my-app` or 私有, passes.
 The first heading is the level 1 title, spelled exactly as `name`.
 
 ### Point to another skill
@@ -114,14 +114,15 @@ Its frontmatter depends on the package:
 | `"private": true`                     | `description`, optional `metadata.keywords` | `description`, optional `metadata.keywords` |
 
 `metadata.keywords` is one string, and no other key is allowed.
-A section named `References` or `Use cases` starts with its list or table, with no sentence before it, and a skill with a `usecases/` directory has a `Use cases` section that links each use case.
+The two list sections are named in the language of the description, `Use cases` and `References` in English or `ユースケース` and `リファレンス` in Japanese; the names of the other language fail `skill-md/section-names`.
+Each starts with its list or table, with no sentence before it, and a skill with a `usecases/` directory has a use case section that links each use case.
 
 When the package is published to npm, read [publishing skills with TanStack Intent](references/publish-with-intent.md) before packing it.
 
 ### Keep the body within the skill-md rules
 
-- No section about when to use the skill (`When to use`, `使うとき`): the agent decides from `description` before it reads the body.
-- No numbered step headings (`Step 1`, `1.`, `手順 1`) and no ordered list longer than five items in `SKILL.md`; move a long procedure to a use case.
+- No section about when to use the skill (`When to use`, `使うとき`): the agent decides from `description` before it reads the body. A section about when to use one feature of the subject, such as ``When to use `overrides` ``, passes.
+- No numbered step headings (`Step 1`, `1. Name it`, `1) Name it`, `手順 1`) and no ordered list longer than five items in `SKILL.md`; move a long procedure to a use case. A heading that starts with a version, such as `2.0 renames the settings`, passes.
 - No wording that expires: dates in prose, `as of`, `currently`, `現時点`.
 - An inline code path whose first segment exists next to `SKILL.md` must exist completely.
 - Write every command that runs one of the skill's scripts in `SKILL.md` (or its `allowed-tools`) as `${CLAUDE_SKILL_DIR}/scripts/<name>.ts`, because Claude Code replaces `${CLAUDE_SKILL_DIR}` only there. A use case or reference names the script with a link such as `[scripts/check.ts](../scripts/check.ts)`, and a command there fails `skill-md/script-commands-outside-skill-md`.
@@ -172,7 +173,7 @@ In a workspace monorepo, a package installed only in one workspace is not found 
 
 ## Completion
 
-`vp exec y8` prints no error for any file under `skills/`.
+`vp run y8` prints no error for any file under `skills/`.
 When it reports a rule, fix the cause named above; the preset has no suppression and no allow list.
 
 ## 出典

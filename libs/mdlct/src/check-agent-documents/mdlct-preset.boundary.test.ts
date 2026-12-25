@@ -1,19 +1,9 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import { checkRepository } from "@r_masseater/y8";
 import { recommended } from "@r_masseater/y8-rules";
-import {
-  Array as Arr,
-  Effect,
-  FileSystem,
-  ManagedRuntime,
-  Path,
-  Record as Rec,
-  String as Str,
-  pipe,
-} from "effect";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import { Array as Arr, Effect, ManagedRuntime, String as Str, pipe } from "effect";
 import { afterAll, expect, test } from "vite-plus/test";
 
+import { lintFiles } from "./lint-files.test.fixture.ts";
 import { mdlct } from "./mdlct-preset.ts";
 
 /** @hime5 mdlct.test.mdlct-preset.services */
@@ -31,42 +21,10 @@ const RECOMMENDED: ReturnType<typeof mdlct> = {
         commands: ["Commands"],
         stack: ["Tech stack"],
       },
-      skills: { purpose: ["Purpose"], skillNames: { index: "index" } },
+      skills: { skillNames: { index: "index" } },
     }),
   ],
 };
-
-const writeFiles = Effect.fn(function* writeFiles(
-  root: string,
-  files: Readonly<Record<string, string>>,
-) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  for (const [name, text] of Rec.toEntries(files)) {
-    const file = path.join(root, name);
-    yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
-    yield* fileSystem.writeFileString(file, text);
-  }
-});
-
-const lintFiles = Effect.fn(function* lintFiles(
-  files: Readonly<Record<string, string>>,
-  settings: ReturnType<typeof mdlct>,
-) {
-  const fileSystem = yield* FileSystem.FileSystem;
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const root = yield* fileSystem.makeTempDirectoryScoped();
-  yield* spawner.exitCode(ChildProcess.make("git", ["init", "-q"], { cwd: root }));
-  yield* writeFiles(root, files);
-  const { findings } = yield* checkRepository({
-    key: "y8",
-    root,
-    configFiles: [],
-    settings,
-    arguments: [],
-  });
-  return findings;
-}, Effect.scoped);
 
 const lintRepository = (
   files: Readonly<Record<string, string>>,
@@ -149,7 +107,6 @@ test("each file kind gets its own rules", () =>
       "skills/demo/SKILL.md mdlct/frontmatter",
       "skills/demo/SKILL.md skill-md/description-person",
       "skills/demo/SKILL.md skill-md/no-when-section",
-      "skills/demo/SKILL.md skill-md/purpose-first",
       "skills/demo/SKILL.md skill-md/title",
     ]);
   }).pipe(services.runPromise));

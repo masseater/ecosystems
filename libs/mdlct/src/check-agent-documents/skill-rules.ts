@@ -7,18 +7,17 @@ import {
   joinPath,
   linksOf,
   localTargetOf,
-  matchesAny,
   numberOption,
-  sectionLevel,
-  sectionsOf,
-  stringsOption,
   subHeadingsOf,
   titleOf,
 } from "@r_masseater/y8";
 import { bannedHeading } from "@r_masseater/y8-rules";
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
-import type { Frontmatter, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
+import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
+
+import { fieldOf } from "./skill-fields.ts";
+import { isUsecasesHeading, usecasesHeading } from "./skill-sections.ts";
 
 /** @hime5 mdlct.skill-rules.first-line */
 const ONE = 1;
@@ -27,25 +26,8 @@ const ONE = 1;
 const ORDERED_MAX = 5;
 
 /** @hime5 mdlct.skill-rules.person */
-const PERSON = /\b(?:I|me|my|we|us|our)\b|\b(?:you|your)\b|私|僕|あなた|我々/u;
-
-/** @hime5 mdlct.skill-rules.usecases */
-const USECASES: readonly string[] = ["Use cases"];
-
-/** @hime5 mdlct.skill-rules.list-sections */
-const LIST_SECTIONS: readonly string[] = ["Use cases", "References"];
-
-/** @hime5 mdlct.skill-rules.list-types */
-const LIST_TYPES: readonly string[] = ["list", "table"];
-
-const frontmatterOf = (context: RuleContext): Frontmatter =>
-  pipe(
-    Option.fromNullishOr(context.frontmatter),
-    Option.getOrElse((): Frontmatter => ({})),
-  );
-
-const fieldOf = (context: RuleContext, key: string): Option.Option<string> =>
-  pipe(Option.fromNullishOr(frontmatterOf(context)[key]), Option.filter(Predicate.isString));
+const PERSON =
+  /(?<!\w[-/.]|@)\b(?:I|[Mm]e|[Mm]y|[Ww]e|[Uu]s|[Oo]ur|[Yy]ou|[Yy]our)\b(?![-/.]\w)|(?<!\p{Script=Han})[私僕](?!\p{Script=Han})|[私僕](?:達|自身)|あなた|我々/u;
 
 const skillDirectory = (context: RuleContext): string => directoryOf(context.filename);
 
@@ -62,30 +44,6 @@ export const skillTitle: Rule = defineRule({
       );
       if (Option.isSome(name) && !matches) {
         context.report({ line: ONE, message: `Start with the title ${name.value}` });
-      }
-    },
-  }),
-});
-
-/** @hime5 mdlct.skill-rules.skill-purpose-first */
-export const skillPurposeFirst: Rule = defineRule({
-  meta: { description: "The first level 2 heading of SKILL.md is the fixed purpose heading" },
-  create: (context) => ({
-    document: (): void => {
-      const names = stringsOption({ key: "headings", fallback: [] })(context);
-      const first = pipe(
-        subHeadingsOf(context),
-        Arr.findFirst(({ level }) => level === sectionLevel()),
-      );
-      const ok = pipe(
-        first,
-        Option.exists(({ text }) => matchesAny(names)(text)),
-      );
-      if (Arr.isReadonlyArrayNonEmpty(names) && !ok) {
-        context.report({
-          line: ONE,
-          message: `Make the first level 2 heading ${Arr.join(names, " or ")}`,
-        });
       }
     },
   }),
@@ -110,13 +68,9 @@ export const skillUsecases: Rule = defineRule({
         context.filesUnder(directory),
         Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)),
       );
-      const names = stringsOption({ key: "headings", fallback: USECASES })(context);
-      const hasSection = pipe(
-        subHeadingsOf(context),
-        Arr.some(({ text }) => matchesAny(names)(text)),
-      );
+      const hasSection = pipe(subHeadingsOf(context), Arr.some(isUsecasesHeading));
       if (Arr.isReadonlyArrayNonEmpty(usecases) && !hasSection) {
-        context.report({ line: ONE, message: `Add a ${Arr.join(names, " or ")} section` });
+        context.report({ line: ONE, message: `Add the section "${usecasesHeading(context)}"` });
       }
       const linked = linkedTargets(context);
       for (const path of pipe(
@@ -129,37 +83,6 @@ export const skillUsecases: Rule = defineRule({
   }),
 });
 
-/** @hime5 mdlct.skill-rules.skill-list-first */
-export const skillListFirst: Rule = defineRule({
-  meta: {
-    description:
-      "A list section of SKILL.md starts with its list or table, with no sentence before it",
-  },
-  create: (context) => ({
-    document: (): void => {
-      const names = stringsOption({ key: "lists", fallback: LIST_SECTIONS })(context);
-      const offending = pipe(
-        sectionsOf(context),
-        Arr.filter(
-          ({ heading }) => heading.level === sectionLevel() && matchesAny(names)(heading.text),
-        ),
-        Arr.filter(({ blocks }) =>
-          pipe(
-            Arr.head(blocks),
-            Option.exists((first) => !Arr.contains(LIST_TYPES, first.type)),
-          ),
-        ),
-      );
-      for (const section of offending) {
-        context.report({
-          node: section.heading.node,
-          message: `${section.heading.text}: put the list or table right under the heading; write when to read each item in its row`,
-        });
-      }
-    },
-  }),
-});
-
 /** @hime5 mdlct.skill-rules.skill-description-person */
 export const skillDescriptionPerson: Rule = defineRule({
   meta: { description: "The description is written in the third person" },
@@ -167,10 +90,14 @@ export const skillDescriptionPerson: Rule = defineRule({
     document: (): void => {
       const personal = pipe(
         fieldOf(context, "description"),
-        Option.exists((description) => PERSON.test(description)),
+        Option.flatMap(Str.match(PERSON)),
+        Option.map(([word]) => word),
       );
-      if (personal) {
-        context.report({ line: ONE, message: "Write the description in the third person" });
+      if (Option.isSome(personal)) {
+        context.report({
+          line: ONE,
+          message: `Write the description in the third person, without "${personal.value}"`,
+        });
       }
     },
   }),
@@ -178,13 +105,14 @@ export const skillDescriptionPerson: Rule = defineRule({
 
 /** @hime5 mdlct.skill-rules.skill-no-when-section */
 export const skillNoWhenSection: Rule = bannedHeading({
-  pattern: /when to use|when to load|使うとき|使用するとき|使いどころ|いつ使う|使用タイミング/iu,
+  pattern:
+    /^(?=.*\bwhen (?:not )?to (?:use|load)\b)(?:(?:when|not|to|use|load|this|the|skill|it|and|or)\b\W*)+$|^(?:この)?(?:スキル)?[をはの]?、?(?:いつ使う(?:のか|か)?|使(?:う|わない)とき|使用(?:する|しない)とき|使いどころ|使用タイミング)$/iu,
   description: "SKILL.md has no when-to-use section",
   message: "the agent decides from the description before reading the body",
 });
 
 /** @hime5 mdlct.skill-rules.step-heading */
-const isStepHeading = /^(?:step|ステップ|手順)\s*\d+|^\d+[.)．]/iu;
+const isStepHeading = /^(?:step|ステップ|手順)\s*\d+|^\d+(?:[)．]|\.(?!\d|x(?![\p{L}\p{N}])))/iu;
 
 /** @hime5 mdlct.skill-rules.skill-no-steps */
 export const skillNoSteps: Rule = defineRule({

@@ -11,7 +11,6 @@ import {
   sectionsOf,
   sentenceCount,
   stringListsOption,
-  stringOption,
   stringsOption,
   subHeadingsOf,
   titleOf,
@@ -42,12 +41,6 @@ const expectedTitle = (context: RuleContext): Option.Option<string> =>
     ),
     Option.flatMap((manifest) =>
       pipe(Option.fromNullishOr(manifest.data["name"]), Option.filter(Predicate.isString)),
-    ),
-    Option.orElse(() =>
-      pipe(
-        stringOption("rootTitle")(context),
-        Option.filter(() => directoryOf(context.filename) === ""),
-      ),
     ),
   );
 

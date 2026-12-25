@@ -5,7 +5,7 @@ description: Use when a fixture needs a skill whose bundled documents carry fron
 
 # guide
 
-## ユースケース
+## Use cases
 
 - [steps](usecases/steps.md)
 - [bare](usecases/bare.md)
@@ -14,7 +14,7 @@ description: Use when a fixture needs a skill whose bundled documents carry fron
 - [named](usecases/named.md)
 - [undescribed](usecases/undescribed.md)
 
-## リファレンス
+## References
 
 - [framed](references/framed.md)
 - [misspelled](references/misspelled.md)
