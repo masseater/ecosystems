@@ -36,9 +36,9 @@ const SOUNDCLOUD_SECRET: &str = "s-";
 const HOST_PREFIXES: [&str; 4] = ["www.", "m.", "music.", "sp."];
 
 static YOUTUBE_ID: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[0-9A-Za-z_-]{11}$").expect("valid YouTube id pattern"));
+    LazyLock::new(|| Regex::new("^[0-9A-Za-z_-]{11}$").expect("valid YouTube id pattern"));
 static NICONICO_ID: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^(?:sm|so|nm)[0-9]+$").expect("valid niconico id pattern"));
+    LazyLock::new(|| Regex::new("^(?:sm|so|nm)[0-9]+$").expect("valid niconico id pattern"));
 
 fn accepted(site: Site, id: Option<&str>, pattern: &Regex) -> Option<Source> {
     id.filter(|value| pattern.is_match(value))

@@ -13,13 +13,13 @@ const NICONICO_INFO: &str = "https://ext.nicovideo.jp/api/getthumbinfo/";
 const NICONICO_FOUND: &str = r#"<nicovideo_thumb_response status="ok">"#;
 
 static ENTITY: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"&(?:(?<name>amp|lt|gt|quot|apos)|#x(?<hex>[0-9A-Fa-f]+)|#(?<decimal>[0-9]+));")
+    Regex::new("&(?:(?<name>amp|lt|gt|quot|apos)|#x(?<hex>[0-9A-Fa-f]+)|#(?<decimal>[0-9]+));")
         .expect("valid entity pattern")
 });
 static NICONICO_TITLE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"<title>([^<]*)</title>").expect("valid title pattern"));
+    LazyLock::new(|| Regex::new("<title>([^<]*)</title>").expect("valid title pattern"));
 static NICONICO_ARTIST: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"<(?:user_nickname|ch_name)>([^<]*)</").expect("valid artist pattern")
+    Regex::new("<(?:user_nickname|ch_name)>([^<]*)</").expect("valid artist pattern")
 });
 
 #[derive(Deserialize)]

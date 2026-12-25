@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::future::{Future, ready};
+use std::future::ready;
 use std::sync::{Arc, Mutex};
 
 use axum::Router;
@@ -606,6 +606,10 @@ fn syncs_one_directory_from_several_runs_at_once() {
     let dir = tempfile::tempdir().unwrap();
     let port = server.port;
     let target = dir.path().join("skills");
+    #[expect(
+        clippy::needless_collect,
+        reason = "collecting starts every thread before the first join"
+    )]
     let runs: Vec<_> = (0..8)
         .map(|_| {
             let target = target.clone();

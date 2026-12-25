@@ -32,7 +32,7 @@ export default defineConfig({
       build: { command: "vp pack", cache: lockedCache() },
       verify: { command: [], dependsOn: ["build", "codegen:check"] },
       "cargo-test": {
-        command: "cargo test -p desktop-shell -p media-notes --locked",
+        command: "cargo nextest run -p desktop-shell -p media-notes --locked --no-tests=pass",
         cache: cargo,
       },
       codegen: { command: "node bin/codegen.ts", cache: false },
