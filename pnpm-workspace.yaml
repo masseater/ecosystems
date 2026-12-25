@@ -10,7 +10,7 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@anthropic-ai/claude-agent-sdk": 0.3.355
+  "@anthropic-ai/claude-agent-sdk": 0.3.356
   "@pnpm/deps.path": 1101.0.11
   "@pnpm/lockfile.fs": 1100.2.20
   "@pnpm/workspace.projects-reader": 1101.1.9
