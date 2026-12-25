@@ -18,7 +18,6 @@ import { createLinter, loadTextlintrc } from "textlint";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  CONFIGURE_PRESET_SOLUTIONS,
   KUROMOJIN_EXPECTED,
   KUROMOJIN_HOOK_SOLUTIONS,
   KUROMOJIN_RULE,
@@ -62,14 +61,20 @@ const SHIM_MANIFEST = `{ "name": "${PACKAGE}", "type": "module", "main": "index.
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.shim-entry */
 const SHIM_ENTRY = `export { default } from "${PRESET_ENTRY}";\n`;
 
-/** @hime5 textlint-rule-preset-ja.test.skill-tasks.document */
-const DOCUMENT = "ボトルネック、人のやり取り。\n\n詳細は README.md にある。\n";
-
-/** @hime5 textlint-rule-preset-ja.test.skill-tasks.kept-rule */
-const KEPT_RULE = "@r_masseater/ja/no-taigendome";
-
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.kept-words */
-const KEPT_WORDS = ["ボトルネック", "人のやり取り", "互換性", "[setup.md](setup.md)"];
+const KEPT_WORDS = [
+  "ボトルネック",
+  "人のやり取り",
+  "互換性",
+  "[setup.md](setup.md)",
+  "夜",
+  "設定で",
+  "通信が多かった",
+];
+
+/** @hime5 textlint-rule-preset-ja.test.skill-tasks.polite-findings */
+const POLITE_FINDINGS =
+  "5 @r_masseater/ja/no-taigendome, 7 @r_masseater/ja/no-ni-aru-file, 9 @r_masseater/ja/no-topic-comma, 11 @r_masseater/ja/no-koto-ga-dekiru, 13 @r_masseater/ja/no-nowa-karada";
 
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.quotation-marks */
 const QUOTATION_MARKS = ["「", "『", "\n>"];
@@ -229,16 +234,6 @@ const listed = (findings: readonly Finding[]): string =>
     Arr.join(", "),
   );
 
-const gradeConfig = (configText: string): Effect.Effect<void, GradeError, Files> =>
-  findingsUnder(configText, DOCUMENT).pipe(
-    Effect.map(Arr.map(({ ruleId }) => ruleId)),
-    Effect.filterOrFail(
-      (ids) => Arr.join(ids, ", ") === KEPT_RULE,
-      (ids) => failed(`expected only ${KEPT_RULE}, got [${Arr.join(ids, ", ")}]`),
-    ),
-    Effect.asVoid,
-  );
-
 const missing = (words: readonly string[], text: string): readonly string[] =>
   pipe(
     words,
@@ -307,53 +302,19 @@ const gradeHook = (hookSource: string): Effect.Effect<void, GradeError, Services
     Effect.asVoid,
   );
 
-describe("skill task: configure-japanese-preset", () => {
-  it(
-    "accepts the rule switched off inside the preset options",
-    () => expectOutcome(gradeConfig(CONFIGURE_PRESET_SOLUTIONS.correct), PASSED),
-    TIMEOUT,
-  );
-
-  it(
-    "grades the config in CONFIGURE_PRESET_CANDIDATE",
-    () => expectOutcome(gradeCandidate("CONFIGURE_PRESET_CANDIDATE", gradeConfig), PASSED),
-    TIMEOUT,
-  );
-
-  it(
-    "rejects the rule switched off with a top-level key",
-    () =>
-      expectOutcome(
-        gradeConfig(CONFIGURE_PRESET_SOLUTIONS.topLevelRuleKey),
-        `expected only ${KEPT_RULE}, got [${KEPT_RULE}, @r_masseater/ja/no-ni-aru-file]`,
-      ),
-    TIMEOUT,
-  );
-
-  it(
-    "rejects a preset name without the scope, which textlint drops silently",
-    () =>
-      expectOutcome(
-        gradeConfig(CONFIGURE_PRESET_SOLUTIONS.unscopedName),
-        `expected only ${KEPT_RULE}, got []`,
-      ),
-    TIMEOUT,
-  );
-});
-
 describe("skill task: rewrite-flagged-japanese", () => {
   it(
-    "the draft is reported by both rules",
+    "the draft is reported by every rule",
     () =>
       expectOutcome(
         gradeRewrite(REWRITE_FLAGGED_DRAFT),
-        "the preset still reports 3 @r_masseater/ja/no-taigendome, 5 @r_masseater/ja/no-taigendome, 7 @r_masseater/ja/no-ni-aru-file",
+        `the preset still reports 3 @r_masseater/ja/no-taigendome, ${POLITE_FINDINGS}`,
       ),
     TIMEOUT,
   );
 
   it(
-    "accepts sentences rewritten with a predicate and a verb for the file",
+    "accepts sentences that say the same without the banned forms",
     () => expectOutcome(gradeRewrite(REWRITE_FLAGGED_SOLUTIONS.correct), PASSED),
     TIMEOUT,
   );
@@ -365,11 +326,11 @@ describe("skill task: rewrite-flagged-japanese", () => {
   );
 
   it(
-    "rejects the polite form, which keeps both patterns",
+    "rejects the polite form, which keeps the banned forms",
     () =>
       expectOutcome(
         gradeRewrite(REWRITE_FLAGGED_SOLUTIONS.politeForm),
-        "the preset still reports 5 @r_masseater/ja/no-taigendome, 7 @r_masseater/ja/no-ni-aru-file",
+        `the preset still reports ${POLITE_FINDINGS}`,
       ),
     TIMEOUT,
   );

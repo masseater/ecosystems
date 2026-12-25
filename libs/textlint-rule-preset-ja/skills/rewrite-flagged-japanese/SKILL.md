@@ -1,6 +1,6 @@
 ---
 name: rewrite-flagged-japanese
-description: Use when textlint reports @r_masseater/ja/no-taigendome or @r_masseater/ja/no-ni-aru-file (messages about 体言止め, 短い主題 or 「〜は〜にある」), or when writing Japanese docs, notes or slides that must pass @r_masseater/textlint-rule-preset-ja. Explains what each rule matches, how to rewrite the sentence so it keeps its meaning, and which edits only move the problem or hide it. For installing or configuring the preset, use configure-japanese-preset.
+description: Use when textlint reports a rule of @r_masseater/ja (no-taigendome, no-topic-comma, no-koto-ga-dekiru, no-nowa-karada or no-ni-aru-file, with messages about 体言止め, 中黒, 短い主題, 「〜ことができる」, 「〜のは〜からだ」 or 「〜は〜にある」), or when writing Japanese docs or notes that must pass @r_masseater/textlint-rule-preset-ja. Explains what each rule matches, how to rewrite the sentence so it keeps its meaning, and which edits only move the problem or hide it.
 ---
 
 # rewrite-flagged-japanese
@@ -18,29 +18,83 @@ Each finding covers one whole sentence. Rewrite that sentence, run textlint agai
 
 ボトルネック、人のやり取り。
 
-## 課題、速度
+- 依存は 1 つ、設定は 0 件
 
 <!-- passes -->
 
 ボトルネックは人のやり取りだった。
 
-## 速度が課題になる
+- 依存は 1 つで、設定は要らない
 ```
 
 A sentence that ends with a verb, an adjective or an auxiliary such as だ or です passes, and so does a sentence without a comma or one that ends in a comma.
 
-### Rewrite the inside of parentheses as well
+### Separate listed nouns with a middle dot
 
-The text inside `()` or `（）` is checked as its own sentence, so a comma list there is reported even when the outer sentence is fine. Move the reason into the sentence:
+The text inside `()` or `（）` is checked as its own sentence, so a comma list there is reported even when the outer sentence is fine. A message that offers 中黒 is about nouns listed in parentheses, a heading or a list item. Put `・` between nouns of the same kind; when one noun explains the other, write the relation out.
 
 ```markdown
 <!-- reported -->
+
+必要な項目（名前、版、説明）を書く。
 
 設定を変えた（理由、互換性）。
 
 <!-- passes -->
 
+必要な項目（名前・版・説明）を書く。
+
 互換性を保つために設定を変えた。
+```
+
+### Drop the comma after a short topic
+
+`no-topic-comma` reports a sentence that opens with nouns, a topic particle and a comma. Remove that comma; when the sentence is then hard to read, put a comma at the end of its first clause or split the sentence.
+
+```markdown
+<!-- reported -->
+
+ビルドは、各パッケージを依存の順に並列で動かす。
+
+<!-- passes -->
+
+ビルドは各パッケージを依存の順に並列で動かす。
+```
+
+### Use the potential form instead of 「ことができる」
+
+`no-koto-ga-dekiru` reports a verb followed by ことができる in any form. Turn the verb into its potential form, or name what happens.
+
+```markdown
+<!-- reported -->
+
+設定で対象を絞ることができる。
+
+シグネチャから依存関係を知ることができる。
+
+<!-- passes -->
+
+設定で対象を絞れる。
+
+シグネチャから依存関係が分かる。
+```
+
+### Put the reason first
+
+`no-nowa-karada` reports a sentence whose topic is 「〜のは」 and that ends with 「〜からだ」 or 「〜ためだ」. State the reason, then the result.
+
+```markdown
+<!-- reported -->
+
+遅いのは通信が多いからだ。
+
+値を置いたのは、手を止めないようにするためだった。
+
+<!-- passes -->
+
+通信が多いので遅い。
+
+手を止めないように値を置いた。
 ```
 
 ### Name the action instead of 「にある」
@@ -62,19 +116,15 @@ The text inside `()` or `（）` is checked as its own sentence, so a comma list
 
 A directory (`src/`), a domain, a web URL and a sentence where the file itself is the topic (「`foo.ts` の定義は `bar.ts` にある」) are not reported.
 
-### Drop the comma after a short topic on slides
-
-In `.js`, `.jsx`, `.ts` and `.tsx` files, a sentence that opens with nouns, a topic particle and a comma (「人は、考える。」「厚生労働省は、偽装請負を説明した。」) is reported with a message about 短い主題. Remove that comma: 「人は考える。」
-
 ## Common Mistakes
 
 ### HIGH: Switching to the polite form
 
-「〜にあります」 is matched as well as 「〜にある」, and 「ボトルネック、人のやり取りです」 only fixes one sentence while 「（理由、互換性）」 next to it stays reported. Change the verb, not the politeness level.
+「にあります」, 「ことができます」 and 「からです」 are matched as well as the plain forms, and 「ボトルネック、人のやり取りです」 only fixes one sentence while 「（理由、互換性）」 next to it stays reported. Change the wording, not the politeness level.
 
 ### HIGH: Hiding the sentence in a quotation
 
-Wrapping the sentence in 「」 or 『』, or turning it into a `>` block quote, makes `no-taigendome` treat it as cited text and stop reporting it. The sentence is still a noun list. Quote only what someone else wrote.
+Wrapping the sentence in 「」 or 『』, or turning it into a `>` block quote, makes every rule except `no-ni-aru-file` treat it as cited text and stop reporting it. The sentence is still the same. Quote only what someone else wrote.
 
 ### MEDIUM: Appending a particle to silence the rule
 
@@ -91,6 +141,9 @@ Run textlint on the edited files. The task is done when no `@r_masseater/ja/*` f
 ## 出典
 
 - [no-taigendome](../../src/check-taigendome/no-taigendome.ts) and [its tests](../../src/check-taigendome/no-taigendome.boundary.test.ts)
+- [no-topic-comma](../../src/check-topic-comma/no-topic-comma.ts) and [its tests](../../src/check-topic-comma/no-topic-comma.boundary.test.ts)
+- [no-koto-ga-dekiru](../../src/check-koto-ga-dekiru/no-koto-ga-dekiru.ts) and [its tests](../../src/check-koto-ga-dekiru/no-koto-ga-dekiru.boundary.test.ts)
+- [no-nowa-karada](../../src/check-nowa-karada/no-nowa-karada.ts) and [its tests](../../src/check-nowa-karada/no-nowa-karada.boundary.test.ts)
 - [no-ni-aru-file](../../src/check-ni-aru-file/no-ni-aru-file.ts) and [its tests](../../src/check-ni-aru-file/no-ni-aru-file.boundary.test.ts)
 - [sentence splitting](../../src/sentences/sentences.ts)
 - [task check](../../src/skill-tasks.boundary.test.ts)

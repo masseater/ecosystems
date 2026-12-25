@@ -3,6 +3,7 @@ import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
+import { isAuxiliary, isParticle, isPlainForm, isTopicMarker, isVerb } from "#/morphemes/index.ts";
 import type { Morpheme } from "#/morphemes/index.ts";
 import {
   blockSentences,
@@ -54,26 +55,8 @@ const LINK_BASE = "file:///";
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.unknown */
 const UNKNOWN = "UNKNOWN";
 
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.particle */
-const PARTICLE = "助詞";
-
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic-particle */
-const TOPIC_PARTICLE = "係助詞";
-
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.verb */
-const VERB = "動詞";
-
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.auxiliary */
-const AUXILIARY = "助動詞";
-
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.plain-form */
-const PLAIN_FORM = "基本形";
-
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.continuative-form */
 const CONTINUATIVE_FORM = "連用形";
-
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.topic */
-const TOPIC = "は";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.at */
 const AT = "に";
@@ -186,32 +169,27 @@ const isMorpheme =
 
 const isFile = (unit: Unit): boolean => unit.kind === "file";
 
-const isAt: Test = (morpheme) => morpheme.pos === PARTICLE && morpheme.basic_form === AT;
+const isAt: Test = (morpheme) => isParticle(morpheme) && morpheme.basic_form === AT;
 
 const isBe =
-  (form: string): Test =>
+  (isForm: Test): Test =>
   (morpheme) =>
-    morpheme.pos === VERB && morpheme.basic_form === BE && morpheme.conjugated_form === form;
+    isVerb(morpheme) && morpheme.basic_form === BE && isForm(morpheme);
+
+const isContinuativeForm: Test = ({ conjugated_form }) => conjugated_form === CONTINUATIVE_FORM;
 
 const isPolite: Test = (morpheme) =>
-  morpheme.pos === AUXILIARY &&
-  morpheme.basic_form === POLITE &&
-  morpheme.conjugated_form === PLAIN_FORM;
-
-const isTopic: Test = (morpheme) =>
-  morpheme.pos === PARTICLE &&
-  morpheme.pos_detail_1 === TOPIC_PARTICLE &&
-  morpheme.basic_form === TOPIC;
+  isAuxiliary(morpheme) && morpheme.basic_form === POLITE && isPlainForm(morpheme);
 
 const isJoint: Test = (morpheme) =>
-  isComma(morpheme) || (morpheme.pos === PARTICLE && morpheme.basic_form === AND);
+  isComma(morpheme) || (isParticle(morpheme) && morpheme.basic_form === AND);
 
 const isBreak: Test = (morpheme) => isSpace(morpheme) || isComma(morpheme);
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.located */
 const LOCATED: readonly (readonly Test[])[] = [
-  [isAt, isBe(PLAIN_FORM)],
-  [isAt, isBe(CONTINUATIVE_FORM), isPolite],
+  [isAt, isBe(isPlainForm)],
+  [isAt, isBe(isContinuativeForm), isPolite],
 ];
 
 const withoutLast =
@@ -261,7 +239,7 @@ const lastClause = (units: readonly Unit[]): readonly Unit[] =>
   );
 
 const isTopicClause = (clause: readonly Unit[]): boolean =>
-  pipe(clause, Arr.some(isMorpheme(isTopic))) && !pipe(clause, Arr.some(isFile));
+  pipe(clause, Arr.some(isMorpheme(isTopicMarker))) && !pipe(clause, Arr.some(isFile));
 
 const isLocatedAtFile = (units: readonly Unit[]): boolean => {
   const trimmed = withoutTrailing(isMorpheme(isTrailingSymbol))(units);

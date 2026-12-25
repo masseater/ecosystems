@@ -1,47 +1,16 @@
-import { TextlintKernelDescriptor } from "@textlint/kernel";
-import type { TextlintMessage } from "@textlint/types";
-import { Array as Arr, Effect, pipe } from "effect";
 import { createLinter } from "textlint";
-import { loadBuiltinPlugins } from "textlint/lib/src/loader/TextlintrcLoader.js";
 import { describe, expect, test } from "vite-plus/test";
 
-import { noNiAruFile } from "./no-ni-aru-file.ts";
+import { readingsFrom } from "#/lint-markdown.test.fixture.ts";
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.markdown */
-const MARKDOWN = "doc.md";
+import { noNiAruFile } from "./no-ni-aru-file.ts";
 
 /** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.second-paragraph-line */
 const SECOND_PARAGRAPH_LINE = 3;
 
-/** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.linter */
-const linter = Effect.map(Effect.promise(loadBuiltinPlugins), (builtIn) =>
-  createLinter({
-    descriptor: new TextlintKernelDescriptor({
-      rules: [{ ruleId: "no-ni-aru-file", rule: noNiAruFile, options: true }],
-      filterRules: [],
-      plugins: builtIn.toKernelOptions().plugins ?? [],
-    }),
-  }),
-);
+const textsOf = readingsFrom(createLinter, noNiAruFile, ({ message }) => message);
 
-const messagesOf = (text: string): Effect.Effect<readonly TextlintMessage[]> =>
-  linter.pipe(
-    Effect.flatMap((loaded) => Effect.promise(() => loaded.lintText(text, MARKDOWN))),
-    Effect.map((result) => result.messages),
-  );
-
-const check = <Value>(found: Effect.Effect<Value>, assert: (value: Value) => void): Promise<void> =>
-  Effect.runPromise(found.pipe(Effect.map(assert)));
-
-const textsOf = (text: string): Effect.Effect<readonly string[]> =>
-  messagesOf(text).pipe(
-    Effect.map((messages) =>
-      pipe(
-        messages,
-        Arr.map((message) => message.message),
-      ),
-    ),
-  );
+const linesOf = readingsFrom(createLinter, noNiAruFile, ({ loc }) => loc.start.line);
 
 /** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.flagged */
 const FLAGGED = [
@@ -82,29 +51,18 @@ const ALLOWED = [
 
 describe("no-ni-aru-file", () => {
   test.each(FLAGGED)("flags %j", (text) =>
-    check(textsOf(text), (messages) => {
-      expect(messages).toStrictEqual([expect.stringContaining("にある")]);
-    }),
+    expect(textsOf(text)).resolves.toStrictEqual([expect.stringContaining("にある")]),
   );
 
-  test.each(ALLOWED)("leaves %j alone", (text) =>
-    check(textsOf(text), (messages) => {
-      expect(messages).toStrictEqual([]);
-    }),
-  );
+  test.each(ALLOWED)("leaves %j alone", (text) => expect(textsOf(text)).resolves.toStrictEqual([]));
 
   test("suggests a natural phrasing", () =>
-    check(textsOf("詳細は [foo.md](foo.md) にある。\n"), (messages) => {
-      expect(messages).toStrictEqual([expect.stringContaining("に書いてある")]);
-    }));
+    expect(textsOf("詳細は [foo.md](foo.md) にある。\n")).resolves.toStrictEqual([
+      expect.stringContaining("に書いてある"),
+    ]));
 
   test("reports the line of the sentence", () =>
-    check(messagesOf("最初の文はここで終わる。\n\n詳細は foo.md にある。\n"), (messages) => {
-      expect(
-        pipe(
-          messages,
-          Arr.map((message) => message.loc.start.line),
-        ),
-      ).toStrictEqual([SECOND_PARAGRAPH_LINE]);
-    }));
+    expect(linesOf("最初の文はここで終わる。\n\n詳細は foo.md にある。\n")).resolves.toStrictEqual([
+      SECOND_PARAGRAPH_LINE,
+    ]));
 });
