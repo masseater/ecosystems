@@ -14,7 +14,7 @@ getrandom = "=0.4.4"
 opentelemetry = "=0.33.1"
 opentelemetry_sdk = "=0.33.1"
 otlp-file-exporter = "=0.2.2"
-rmcp = { version = "=3.16.0", features = ["macros", "server", "transport-streamable-http-server"] }
+rmcp = { version = "=3.17.0", features = ["macros", "server", "transport-streamable-http-server"] }
 tauri = { version = "=2.13.1", features = ["tracing"] }
 tauri-plugin-dialog = "=2.9.0"
 tauri-plugin-localhost = "=2.4.0"
