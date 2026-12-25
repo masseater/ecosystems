@@ -54,7 +54,7 @@ catalog:
   "@material-symbols/svg-400": 0.51.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   "@r_masseater/vpa": 0.6.2
-  "@r_masseater/vpa-attw": 0.4.2
+  "@r_masseater/vpa-attw": 0.4.5
   "@cloudflare/workers-types": 5.20261217.1
   "@effect/platform-node": 4.2.2
   "@effect/platform-node-shared": 4.2.2
@@ -134,7 +134,7 @@ catalog:
   "@tanstack/oracles": 0.0.8
   fast-check: 4.11.1
   "@r_masseater/y8": 0.31.2
-  "@r_masseater/msch": 0.201.1
+  "@r_masseater/msch": 0.203.0
   "@r_masseater/y8-rules": 0.3.2
   "@r_masseater/vpa-lintframe": 0.6.2
 catalogs:

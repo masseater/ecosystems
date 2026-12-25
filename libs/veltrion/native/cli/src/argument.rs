@@ -11,7 +11,7 @@ fn names_kind(kind: &Value, wanted: &str) -> bool {
     }
 }
 
-fn kind_of(value: &Value) -> &'static str {
+const fn kind_of(value: &Value) -> &'static str {
     match value {
         Value::Null => "null",
         Value::Bool(_) => "boolean",

@@ -145,9 +145,8 @@ impl Net {
         let status = response.status().as_u16();
         match status {
             401 | 403 => {
-                let names: Vec<&str> = config.auth.iter().map(crate::auth::Auth::env).collect();
-                let formats: Vec<String> =
-                    config.auth.iter().map(crate::auth::Auth::format).collect();
+                let names: Vec<&str> = config.auth.iter().map(auth::Auth::env).collect();
+                let formats: Vec<String> = config.auth.iter().map(auth::Auth::format).collect();
                 let detail = if names.is_empty() {
                     "This CLI sends no credentials.".to_owned()
                 } else {

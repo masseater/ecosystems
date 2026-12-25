@@ -113,7 +113,6 @@ pub enum Shape {
     },
     Empty,
     Renamed {
-        #[allow(clippy::option_option)]
         #[serde(
             default,
             deserialize_with = "present",
@@ -125,6 +124,10 @@ pub enum Shape {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type, JsonSchema)]
+#[expect(
+    clippy::use_self,
+    reason = "the derives cannot name Self inside the type"
+)]
 pub struct Tree {
     pub label: String,
     pub children: Vec<Box<Tree>>,
@@ -237,7 +240,6 @@ pub struct Point {
     pub seen: Timestamp,
     pub at: String,
     pub maybe_kind: Option<Kind>,
-    #[allow(clippy::option_option)]
     #[serde(
         default,
         deserialize_with = "present",

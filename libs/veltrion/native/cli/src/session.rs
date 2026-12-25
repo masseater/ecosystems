@@ -78,15 +78,15 @@ pub async fn open(config: &Config, env: &Lookup<'_>) -> Result<Session, Fail> {
 }
 
 impl Session {
-    pub fn has_tools(&self) -> bool {
+    pub const fn has_tools(&self) -> bool {
         self.info.capabilities.tools.is_some()
     }
 
-    pub fn has_resources(&self) -> bool {
+    pub const fn has_resources(&self) -> bool {
         self.info.capabilities.resources.is_some()
     }
 
-    pub fn has_prompts(&self) -> bool {
+    pub const fn has_prompts(&self) -> bool {
         self.info.capabilities.prompts.is_some()
     }
 

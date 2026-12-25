@@ -25,7 +25,7 @@ fn presented(headers: &HeaderMap, expected: &str) -> bool {
         })
 }
 
-async fn authorized(State(token): State<Arc<String>>, request: Request, next: Next) -> Response {
+async fn authorized(State(token): State<Arc<str>>, request: Request, next: Next) -> Response {
     if presented(request.headers(), &token) {
         return next.run(request).await;
     }
@@ -33,7 +33,10 @@ async fn authorized(State(token): State<Arc<String>>, request: Request, next: Ne
 }
 
 pub fn guarded(router: Router, token: String) -> Router {
-    router.layer(middleware::from_fn_with_state(Arc::new(token), authorized))
+    router.layer(middleware::from_fn_with_state(
+        Arc::<str>::from(token),
+        authorized,
+    ))
 }
 
 #[cfg(test)]

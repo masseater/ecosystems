@@ -28,7 +28,7 @@ impl Fail {
     }
 
     #[must_use]
-    pub fn with_code(mut self, code: u8) -> Self {
+    pub const fn with_code(mut self, code: u8) -> Self {
         self.code = code;
         self
     }
