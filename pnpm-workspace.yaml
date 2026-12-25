@@ -93,7 +93,7 @@ catalog:
   unist-util-visit: 5.2.0
   sentence-splitter: 5.1.0
   ts-content-mapper: 0.1.1
-  oxc-parser: 0.163.0
+  oxc-parser: 0.164.0
   fastest-levenshtein: 1.0.16
   "@shikijs/rehype": 4.7.0
   shiki: 4.7.0
