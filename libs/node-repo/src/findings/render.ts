@@ -7,7 +7,6 @@ import {
   Order,
   Path,
   Predicate,
-  Record as Rec,
   String as Str,
   pipe,
 } from "effect";
@@ -33,16 +32,24 @@ const GUTTER_PADDING = 2;
 /** @hime5 node-repo.findings.render.no-line */
 const NO_LINE = 0;
 
-const byPlace: Order.Order<Finding> = Order.combine(
-  Order.mapInput(Order.String, ({ file }: Finding) => file),
-  Order.combine(
-    Order.mapInput(Order.Number, ({ line }: Finding) => line ?? NO_LINE),
-    Order.mapInput(Order.Number, ({ column }: Finding) => column ?? NO_LINE),
-  ),
-);
+/** @hime5 node-repo.findings.render.no-length */
+const NO_LENGTH = 0;
 
-const keyOf = (finding: Finding): string =>
-  `${finding.rule}\0${placeOf(finding)}\0${finding.message}`;
+/** @hime5 node-repo.findings.render.no-excerpt */
+const NO_EXCERPT = "";
+
+const byPlaceAndWords: Order.Order<Finding> = Order.combineAll([
+  Order.mapInput(Order.String, ({ file }: Finding) => file),
+  Order.mapInput(Order.Number, ({ line }: Finding) => line ?? NO_LINE),
+  Order.mapInput(Order.Number, ({ column }: Finding) => column ?? NO_LINE),
+  Order.mapInput(Order.String, ({ rule }: Finding) => rule),
+  Order.mapInput(Order.String, ({ message }: Finding) => message),
+  Order.mapInput(Order.Number, ({ length }: Finding) => length ?? NO_LENGTH),
+  Order.mapInput(Order.String, ({ excerpt }: Finding) => excerpt ?? NO_EXCERPT),
+]);
+
+const saysTheSame = (left: Finding, right: Finding): boolean =>
+  left.rule === right.rule && left.message === right.message && placeOf(left) === placeOf(right);
 
 /** @hime5 node-repo.findings.render.excerpt-line */
 interface ExcerptLine {
@@ -143,7 +150,7 @@ const readSources = (
 
 /** @internal */
 export const distinctInOrder = (findings: readonly Finding[]): readonly Finding[] =>
-  Arr.sort(pipe(findings, Arr.groupBy(keyOf), Rec.values, Arr.map(Arr.headNonEmpty)), byPlace);
+  Arr.dedupeAdjacentWith(Arr.sort(findings, byPlaceAndWords), saysTheSame);
 
 /** @internal */
 export const renderFindings = (
