@@ -17,6 +17,9 @@ use std::process::ExitCode;
 
 use fail::Fail;
 
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 const USAGE: &str = "Usage:
   veltrion wrap --name <cli-name> --url <mcp-url> [auth flags...] --out <path>
 

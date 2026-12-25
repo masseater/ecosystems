@@ -11,7 +11,7 @@ export default defineConfig({
     tasks: {
       verify: { command: [], dependsOn: ["build"] },
       "cargo-test": {
-        command: "cargo test -p veltrion --locked",
+        command: "cargo nextest run -p veltrion --locked --no-tests=pass",
         cache: { input: [...inputs], output: [] },
       },
       native: {

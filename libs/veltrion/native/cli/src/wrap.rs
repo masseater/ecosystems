@@ -168,7 +168,7 @@ fn sign(path: &Path) -> Result<(), Fail> {
 
 #[cfg(not(target_os = "macos"))]
 #[expect(clippy::unnecessary_wraps, reason = "signing is needed on macOS only")]
-fn sign(_path: &Path) -> Result<(), Fail> {
+const fn sign(_path: &Path) -> Result<(), Fail> {
     Ok(())
 }
 

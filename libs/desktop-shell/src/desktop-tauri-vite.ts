@@ -24,7 +24,7 @@ export const tauriCargoTest = ({
   crate,
   input,
 }: Readonly<{ crate: string; input: readonly CargoInput[] }>): Task => ({
-  command: `cargo test -p ${crate} --locked`,
+  command: `cargo nextest run -p ${crate} --locked --no-tests=pass`,
   cache: { input: [...input, ...GENERATED], output: [] },
 });
 
