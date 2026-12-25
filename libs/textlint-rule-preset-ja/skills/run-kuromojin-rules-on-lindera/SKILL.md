@@ -102,4 +102,4 @@ Run textlint with the hook on a file that a kuromojin rule reports. The finding 
 - [tokenizer](../../src/morphemes/tokenize.ts) and [its tests](../../src/kuromojin.test.ts)
 - [dictionary download](../../src/morphemes/dictionary.ts)
 - [package.json](../../package.json)
-- [task check](../../src/skill-tasks.test.ts)
+- [task check](../../src/skill-tasks.boundary.test.ts)

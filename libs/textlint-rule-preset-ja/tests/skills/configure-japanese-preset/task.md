@@ -10,6 +10,6 @@ A project with textlint and the preset installed and no `.textlintrc.json`.
 
 ## Check
 
-[`src/skill-tasks.test.ts`](../../../src/skill-tasks.test.ts), the describe block `skill task: configure-japanese-preset`. Run `CONFIGURE_PRESET_CANDIDATE=<path to .textlintrc.json> vp test run src/skill-tasks.test.ts` in the package directory; without the variable it grades the reference solution. The check installs the preset into a temporary `node_modules`, loads the candidate with textlint's `loadTextlintrc`, lints `ボトルネック、人のやり取り。` and `詳細は README.md にある。`, and expects exactly one finding, `@r_masseater/ja/no-taigendome`.
+[`src/skill-tasks.boundary.test.ts`](../../../src/skill-tasks.boundary.test.ts), the describe block `skill task: configure-japanese-preset`. Run `CONFIGURE_PRESET_CANDIDATE=<path to .textlintrc.json> vp test run src/skill-tasks.boundary.test.ts` in the package directory; without the variable it grades the reference solution. The check installs the preset into a temporary `node_modules`, loads the candidate with textlint's `loadTextlintrc`, lints `ボトルネック、人のやり取り。` and `詳細は README.md にある。`, and expects exactly one finding, `@r_masseater/ja/no-taigendome`.
 
 The mistakes it rejects: switching the rule off with the top-level key `@r_masseater/preset-ja/no-ni-aru-file`, which textlint ignores, and the unscoped key `preset-ja`, which loads no rules without an error.

@@ -1,10 +1,10 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { layer } from "@effect/vitest";
+import { checkRepository } from "@r_masseater/y8";
 import { recommended } from "@r_masseater/y8-rules";
 import { Array as Arr, Effect, FileSystem, Option, Order, Path, Schema, pipe } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { expect } from "vite-plus/test";
-
-import { lintRoot } from "#/lint-repository.ts";
 
 import { mdlct } from "./mdlct-preset.ts";
 
@@ -44,9 +44,17 @@ const copyFixture = Effect.fn(function* copyFixture(name: string) {
 
 const reportsExpected = Effect.fn(function* reportsExpected(name: string) {
   const { root, expected } = yield* copyFixture(name);
-  const diagnostics = yield* lintRoot(root, CONFIG);
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  yield* spawner.exitCode(ChildProcess.make("git", ["init", "-q"], { cwd: root }));
+  const { findings } = yield* checkRepository({
+    key: "y8",
+    root,
+    configFiles: [],
+    settings: CONFIG,
+    arguments: [],
+  });
   const reported = pipe(
-    diagnostics,
+    findings,
     Arr.filter(({ rule }) => SHOWN.test(rule)),
     Arr.map(({ rule, file, line }) => ({
       rule,

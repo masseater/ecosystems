@@ -19,15 +19,12 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   CONFIGURE_PRESET_SOLUTIONS,
-  CONFIGURE_PRESET_TASK,
   KUROMOJIN_EXPECTED,
   KUROMOJIN_HOOK_SOLUTIONS,
-  KUROMOJIN_HOOK_TASK,
   KUROMOJIN_RULE,
   KUROMOJIN_SAMPLE,
   REWRITE_FLAGGED_DRAFT,
   REWRITE_FLAGGED_SOLUTIONS,
-  REWRITE_FLAGGED_TASK,
   WHOLE_PRESET,
 } from "./skill-tasks.test.fixture.ts";
 
@@ -311,10 +308,6 @@ const gradeHook = (hookSource: string): Effect.Effect<void, GradeError, Services
   );
 
 describe("skill task: configure-japanese-preset", () => {
-  it("states the task", () => {
-    expect(CONFIGURE_PRESET_TASK).toContain(".textlintrc.json");
-  });
-
   it(
     "accepts the rule switched off inside the preset options",
     () => expectOutcome(gradeConfig(CONFIGURE_PRESET_SOLUTIONS.correct), PASSED),
@@ -349,10 +342,6 @@ describe("skill task: configure-japanese-preset", () => {
 });
 
 describe("skill task: rewrite-flagged-japanese", () => {
-  it("states the task", () => {
-    expect(REWRITE_FLAGGED_TASK).toContain("reports nothing");
-  });
-
   it(
     "the draft is reported by both rules",
     () =>
@@ -397,10 +386,6 @@ describe("skill task: rewrite-flagged-japanese", () => {
 });
 
 describe("skill task: run-kuromojin-rules-on-lindera", () => {
-  it("states the task", () => {
-    expect(KUROMOJIN_HOOK_TASK).toContain("node --import");
-  });
-
   it(
     "accepts a hook that answers with the URL resolved from the hook's own file",
     () => expectOutcome(gradeHook(KUROMOJIN_HOOK_SOLUTIONS.correct), PASSED),

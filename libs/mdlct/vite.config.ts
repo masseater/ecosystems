@@ -4,7 +4,7 @@ import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: { fallow: { ignorePatterns: ["src/lint-repository.ts"] } },
+  msch: { oracles: true },
   run: {
     tasks: {
       test: {

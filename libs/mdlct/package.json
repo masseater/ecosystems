@@ -74,10 +74,12 @@
     "@r_masseater/vpa-lintframe": "catalog:",
     "@r_masseater/y8": "catalog:",
     "@r_masseater/y8-rules": "catalog:",
+    "@tanstack/oracles": "catalog:",
     "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "@types/validate-npm-package-name": "catalog:",
     "effect": "catalog:stack",
+    "fast-check": "catalog:",
     "string-width": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:stack"

@@ -18,6 +18,6 @@ textlint with `@r_masseater/textlint-rule-preset-ja` reports three sentences of 
 
 ## Check
 
-[`src/skill-tasks.test.ts`](../../../src/skill-tasks.test.ts), the describe block `skill task: rewrite-flagged-japanese`. Run `REWRITE_FLAGGED_CANDIDATE=<path to the note> vp test run src/skill-tasks.test.ts` in the package directory; without the variable it grades the reference solution. The check expects the words ボトルネック, 人のやり取り and 互換性 and the link `[setup.md](setup.md)` to remain, no 「, 『 or block quote, and no finding from either rule.
+[`src/skill-tasks.boundary.test.ts`](../../../src/skill-tasks.boundary.test.ts), the describe block `skill task: rewrite-flagged-japanese`. Run `REWRITE_FLAGGED_CANDIDATE=<path to the note> vp test run src/skill-tasks.boundary.test.ts` in the package directory; without the variable it grades the reference solution. The check expects the words ボトルネック, 人のやり取り and 互換性 and the link `[setup.md](setup.md)` to remain, no 「, 『 or block quote, and no finding from either rule.
 
 The mistakes it rejects: the polite form (「人のやり取りです」 with the parenthesised list kept, 「にあります」), and hiding sentences in 「」 or a block quote.

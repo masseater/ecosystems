@@ -5,7 +5,7 @@ import { checkPackage, createPackageFromTarballData } from "@r_masseater/vpa-att
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: { publish: { installSize: "48.1 MB" } },
+  msch: { oracles: true, publish: { installSize: "48.1 MB" } },
   run: {
     tasks: {
       test: {

@@ -1,79 +1,172 @@
-import { Array as Arr, Effect, Option, pipe } from "effect";
-import { expect, it } from "vite-plus/test";
+import { differs, oracleProperty, pass } from "@tanstack/oracles";
+import type { Observation } from "@tanstack/oracles";
+import { Array as Arr, Effect, Record as Rec, pipe } from "effect";
+import { array, constantFrom } from "fast-check";
 
 import { getTokenizer, tokenize } from "./kuromojin.ts";
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.sample */
-const SAMPLE = "すもももももももものうち";
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.runs */
+const RUNS = 100;
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.second */
-const SECOND = 1;
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.one */
+const ONE = 1;
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.third */
-const THIRD = 2;
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.fixed-seeds */
+const FIXED_SEEDS: readonly number[] = [ONE];
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.after-emoji-and-space */
-const AFTER_EMOJI_AND_SPACE = 4;
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.authority */
+const AUTHORITY = "https://github.com/azu/kuromojin and the IPADIC dictionary";
 
-it("tokenize splits Japanese into kuromoji-shaped morphemes", () =>
-  Effect.runPromise(
-    Effect.gen(function* splitsSample() {
-      const tokens = yield* Effect.promise(() => tokenize(SAMPLE));
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.result */
+const RESULT = "result";
 
-      expect(
-        pipe(
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.pieces */
+const PIECES = ["すもも", "を食べる", "走らない", " ", "🍣", "masseater", "。", "\n", "1"] as const;
+
+const observedResult = (observations: readonly Observation[]): unknown => {
+  for (const entry of observations) {
+    if (entry.checkpoint === RESULT) {
+      return entry.value;
+    }
+  }
+  return { missingCheckpoint: RESULT };
+};
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.cover */
+interface Cover {
+  readonly text: string;
+  readonly misplaced: readonly string[];
+}
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.placed */
+interface Placed {
+  readonly surface_form: string;
+  readonly word_position: number;
+}
+
+const coverOf = (tokens: readonly Placed[]): Cover => {
+  const misplaced: string[] = [];
+  let text = "";
+  for (const { surface_form, word_position } of tokens) {
+    if (word_position !== text.length + ONE) {
+      misplaced.push(surface_form);
+    }
+    text += surface_form;
+  }
+  return { text, misplaced };
+};
+
+const featuresOf = (
+  tokens: readonly object[],
+  named: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> => {
+  const features: Record<string, unknown> = {};
+  for (const token of tokens.slice(-ONE)) {
+    const values: Readonly<Record<string, unknown>> = { ...token, hasReading: "reading" in token };
+    for (const name of Rec.keys(named)) {
+      features[name] = values[name];
+    }
+  }
+  return features;
+};
+
+oracleProperty({
+  id: "textlint-rule-preset-ja.kuromojin.cover",
+  owns: ["src/kuromojin.ts#tokenize"],
+  law: {
+    statement:
+      "The morphemes of tokenize, joined in order, are the text itself with its spaces, and each word_position is the 1-based UTF-16 offset of its morpheme.",
+    authority: AUTHORITY,
+    limits: "Evaluated on texts of up to 8 pieces of Japanese, Latin, an emoji and white space.",
+  },
+  histories: {
+    arbitrary: array(constantFrom(...PIECES), { maxLength: 8 }),
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+  },
+  model: (pieces: readonly string[]): Cover => ({
+    text: pipe(pieces, Arr.join("")),
+    misplaced: [],
+  }),
+  driver: (pieces: readonly string[], observe) =>
+    Effect.runPromise(
+      Effect.gen(function* coversText() {
+        const tokens = yield* Effect.promise(() => tokenize(pipe(pieces, Arr.join(""))));
+        observe(RESULT, coverOf(tokens));
+      }),
+    ),
+  check: (_pieces, observations, expected) =>
+    differs(RESULT, "the morphemes cover the text", observedResult(observations), expected) ?? pass,
+});
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.known-word */
+interface KnownWord {
+  readonly text: string;
+  readonly surfaces: readonly string[];
+  readonly last: Readonly<Record<string, unknown>>;
+}
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.known-words */
+const KNOWN_WORDS: readonly KnownWord[] = [
+  {
+    text: "すもももももももものうち",
+    surfaces: ["すもも", "も", "もも", "も", "もも", "の", "うち"],
+    last: { pos: "名詞", pos_detail_1: "非自立", hasReading: true },
+  },
+  {
+    text: "すもも",
+    surfaces: ["すもも"],
+    last: { pos: "名詞", pos_detail_1: "一般", hasReading: true },
+  },
+  {
+    text: "すももも",
+    surfaces: ["すもも", "も"],
+    last: { pos: "助詞", pos_detail_1: "係助詞", hasReading: true },
+  },
+  {
+    text: "走らない",
+    surfaces: ["走ら", "ない"],
+    last: { basic_form: "ない", conjugated_type: "特殊・ナイ", hasReading: true },
+  },
+  {
+    text: "masseater",
+    surfaces: ["masseater"],
+    last: { word_type: "UNKNOWN", basic_form: "*", hasReading: false },
+  },
+  {
+    text: "🍣 ",
+    surfaces: ["🍣", " "],
+    last: { pos_detail_1: "空白" },
+  },
+];
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.known-words-arbitrary */
+const knownWords = constantFrom(...KNOWN_WORDS);
+
+oracleProperty({
+  id: "textlint-rule-preset-ja.kuromojin.known-words",
+  owns: ["src/kuromojin.ts#getTokenizer"],
+  law: {
+    statement:
+      "The tokenizer splits a known text into the morphemes of IPADIC and gives the last one its features in the shape of kuromoji, with no reading on an unknown word.",
+    authority: AUTHORITY,
+    limits: "Evaluated on six known texts.",
+  },
+  histories: { arbitrary: knownWords, runs: RUNS, fixedSeeds: FIXED_SEEDS },
+  model: ({ surfaces, last }: KnownWord) => ({ surfaces, last }),
+  driver: ({ text, last }: KnownWord, observe) =>
+    Effect.runPromise(
+      Effect.gen(function* splitsKnownText() {
+        const tokenizer = yield* Effect.promise(() => getTokenizer());
+        const tokens = tokenizer.tokenizeForSentence(text);
+        const surfaces = pipe(
           tokens,
-          Arr.map((token) => token.surface_form),
-        ),
-      ).toStrictEqual(["すもも", "も", "もも", "も", "もも", "の", "うち"]);
-      expect(Arr.get(tokens, SECOND)).toStrictEqual(
-        Option.some(
-          expect.objectContaining({ pos: "助詞", pos_detail_1: "係助詞", word_position: 4 }),
-        ),
-      );
-    }),
-  ));
-
-it("getTokenizer tokenizes a sentence synchronously", () =>
-  Effect.runPromise(
-    Effect.gen(function* splitsNegation() {
-      const tokenizer = yield* Effect.promise(() => getTokenizer());
-
-      expect(Arr.last(tokenizer.tokenizeForSentence("走らない"))).toStrictEqual(
-        Option.some(
-          expect.objectContaining({
-            surface_form: "ない",
-            basic_form: "ない",
-            conjugated_type: "特殊・ナイ",
-          }),
-        ),
-      );
-    }),
-  ));
-
-it("unknown words carry no reading", () =>
-  Effect.runPromise(
-    Effect.gen(function* readsUnknown() {
-      const tokens = yield* Effect.promise(() => tokenize("masseater"));
-      const first = pipe(Arr.head(tokens), Option.getOrThrow);
-
-      expect(first).toMatchObject({ word_type: "UNKNOWN", basic_form: "*" });
-      expect("reading" in first).toBe(false);
-    }),
-  ));
-
-it("counts positions in UTF-16 units and keeps spaces", () =>
-  Effect.runPromise(
-    Effect.gen(function* keepsSpaces() {
-      const tokens = yield* Effect.promise(() => tokenize("🍣 を食べる"));
-
-      expect(Arr.get(tokens, SECOND)).toStrictEqual(
-        Option.some(expect.objectContaining({ surface_form: " ", pos_detail_1: "空白" })),
-      );
-      expect(Arr.get(tokens, THIRD)).toStrictEqual(
-        Option.some(
-          expect.objectContaining({ surface_form: "を", word_position: AFTER_EMOJI_AND_SPACE }),
-        ),
-      );
-    }),
-  ));
+          Arr.map(({ surface_form }) => surface_form),
+        );
+        observe(RESULT, { surfaces, last: featuresOf(tokens, last) });
+      }),
+    ),
+  check: (_word, observations, expected) =>
+    differs(RESULT, "the morphemes are those of IPADIC", observedResult(observations), expected) ??
+    pass,
+});

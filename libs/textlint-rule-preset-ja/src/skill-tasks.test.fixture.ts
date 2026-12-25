@@ -1,8 +1,3 @@
-/** @hime5 textlint-rule-preset-ja.test.skill-tasks.configure-preset-task */
-export const CONFIGURE_PRESET_TASK = `Our Markdown docs are written in Japanese and checked with textlint.
-Turn on masseater's Japanese writing preset, @r_masseater/textlint-rule-preset-ja, in .textlintrc.json.
-We still want sentences that end in a noun after a comma reported, but not the rule about saying that something is in a file.`;
-
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.configure-preset-solutions */
 export const CONFIGURE_PRESET_SOLUTIONS = {
   correct: `{ "rules": { "@r_masseater/preset-ja": { "no-ni-aru-file": false } } }`,
@@ -11,11 +6,6 @@ export const CONFIGURE_PRESET_SOLUTIONS = {
 }`,
   unscopedName: `{ "rules": { "preset-ja": { "no-ni-aru-file": false } } }`,
 } as const;
-
-/** @hime5 textlint-rule-preset-ja.test.skill-tasks.rewrite-flagged-task */
-export const REWRITE_FLAGGED_TASK = `textlint with @r_masseater/textlint-rule-preset-ja reports three sentences of this Japanese Markdown note.
-Rewrite the note so that the preset reports nothing.
-Keep what each sentence says, the link to setup.md, and the Markdown structure: do not turn sentences into quotations.`;
 
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.rewrite-flagged-draft */
 export const REWRITE_FLAGGED_DRAFT = `# 移行メモ
@@ -54,11 +44,6 @@ export const REWRITE_FLAGGED_SOLUTIONS = {
 手順の詳細は [setup.md](setup.md) を読む。
 `,
 } as const;
-
-/** @hime5 textlint-rule-preset-ja.test.skill-tasks.kuromojin-hook-task */
-export const KUROMOJIN_HOOK_TASK = `We run the textlint CLI with third-party Japanese rules that require("kuromojin").
-Make those rules tokenize with the Lindera tokenizer of @r_masseater/textlint-rule-preset-ja, which our project already depends on, instead of kuromojin.
-Write the module that we preload with node --import before textlint starts. Do not install or patch kuromojin or the rules.`;
 
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.kuromojin-rule */
 export const KUROMOJIN_RULE = `const { tokenize } = require("kuromojin");

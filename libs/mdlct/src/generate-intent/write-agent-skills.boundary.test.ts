@@ -1,20 +1,22 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { AGENTS_FILE } from "@r_masseater/glossary";
+import { checkRepository } from "@r_masseater/y8";
 import { recommended } from "@r_masseater/y8-rules";
 import {
   Array as Arr,
   Effect,
+  FileSystem,
   Option,
+  Path,
   Record as Rec,
   Result,
   Schema,
   String as Str,
   pipe,
 } from "effect";
+import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { mdlct } from "#/check-agent-documents/index.ts";
-import { lintFiles } from "#/lint-repository.ts";
 import { readSkillDocument } from "#/skill/index.ts";
 
 import { intentSkillText } from "./intent-skill.ts";
@@ -40,6 +42,9 @@ const AGENTS_CONFIG: ReturnType<typeof mdlct> = {
   ],
 };
 
+/** @hime5 mdlct.test.skill-tasks.agents-file */
+const AGENTS_FILE = "AGENTS.md";
+
 /** @hime5 mdlct.test.skill-tasks.new-skill */
 const NEW_SKILL = "skills/configure-widgets/SKILL.md";
 
@@ -57,6 +62,38 @@ interface Expectation {
   readonly holds: boolean;
   readonly problem: string;
 }
+
+const writeFiles = Effect.fn(function* writeFiles(
+  root: string,
+  files: Readonly<Record<string, string>>,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  for (const [name, text] of Rec.toEntries(files)) {
+    const file = path.join(root, name);
+    yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
+    yield* fileSystem.writeFileString(file, text);
+  }
+});
+
+const lintFiles = Effect.fn(function* lintFiles(
+  files: Readonly<Record<string, string>>,
+  settings: ReturnType<typeof mdlct>,
+) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const root = yield* fileSystem.makeTempDirectoryScoped();
+  yield* spawner.exitCode(ChildProcess.make("git", ["init", "-q"], { cwd: root }));
+  yield* writeFiles(root, files);
+  const { findings } = yield* checkRepository({
+    key: "y8",
+    root,
+    configFiles: [],
+    settings,
+    arguments: [],
+  });
+  return findings;
+}, Effect.scoped);
 
 const failedOf = (expectations: readonly Expectation[]): readonly string[] =>
   pipe(
