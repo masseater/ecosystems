@@ -1,110 +1,77 @@
 import { MARKDOWN_EXTENSION, SKILL_FILE } from "@r_masseater/glossary";
+import { isInside, join } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
-import {
-  FRONTMATTER_LINE,
-  directoryOf,
-  joinPath,
-  linksOf,
-  readSkillDocument,
-} from "#/skill/index.ts";
+import { linkedFile, linksOf, readMarkdown } from "#/skill/index.ts";
 
+import { FIRST_LINE } from "./finding.ts";
 import type { Finding } from "./finding.ts";
+import { skillPlaceOf } from "./skill-place.ts";
 
-const isNonRelative = (url: string): boolean =>
-  URL.canParse(url) ||
-  Str.startsWith("//")(url) ||
-  Str.startsWith("/")(url) ||
-  Str.startsWith("#")(url);
+/** @hime5 mdlct.check-reachability.lower-directories */
+const LOWER_DIRECTORIES: ReadonlySet<string> = new Set(["usecases", "references"]);
 
-const stripSuffix = (url: string): string =>
-  pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);
-
-/** @hime5 mdlct.check-reachability.lower */
-const SKILLS_DIR = "skills";
-
-/** @hime5 mdlct.check-reachability.lower-dirs */
-const LOWER_DIRS: ReadonlySet<string> = new Set(["usecases", "references"]);
-
-/** @hime5 mdlct.check-reachability.skill-name-offset */
-const ONE = 1;
-
-/** @hime5 mdlct.check-reachability.lower-dir-offset */
-const TWO = 2;
-
-/** @hime5 mdlct.check-reachability.lower-doc-offset */
-const THREE = 3;
-
-const skillRootOfLowerDocument = (filename: string): Option.Option<string> => {
-  if (!Str.endsWith(MARKDOWN_EXTENSION)(filename)) {
-    return Option.none();
-  }
-  const parts = Str.split(filename, "/");
-  return pipe(
-    Arr.findFirstIndex(parts, (part) => part === SKILLS_DIR),
-    Option.filter(
-      (index) =>
-        parts.length > index + THREE &&
-        Option.exists(Arr.get(parts, index + ONE), Str.isNonEmpty) &&
-        Option.exists(Arr.get(parts, index + TWO), (dir) => LOWER_DIRS.has(dir)),
-    ),
-    Option.map((index) => Arr.join(Arr.take(parts, index + TWO), "/")),
-  );
-};
 /** @hime5 mdlct.check-reachability.unreachable */
 const UNREACHABLE =
   "Link this document from SKILL.md, or from a use case or reference that SKILL.md reaches through relative links.";
 
-const targetsOf = (context: RuleContext, file: string, skill: string): readonly string[] =>
-  pipe(
-    Option.fromNullishOr(context.readText(file)),
-    Option.map((text) => linksOf(readSkillDocument(text))),
-    Option.getOrElse(() => []),
-    Arr.flatMap((link) =>
-      pipe(
-        Option.liftPredicate(link.url, (url) => !isNonRelative(url)),
-        Option.map((url) => joinPath(directoryOf(file), stripSuffix(url))),
-        Option.filter(
-          (target) =>
-            Str.endsWith(MARKDOWN_EXTENSION)(target) && Str.startsWith(`${skill}/`)(target),
-        ),
-        Option.toArray,
-      ),
-    ),
-  );
+/** @hime5 mdlct.check-reachability.walk */
+interface Walk {
+  readonly reached: Set<string>;
+  readonly unread: Iterable<string>;
+}
 
-const reachableFrom = (context: RuleContext, skill: string): ReadonlySet<string> => {
-  const reached = new Set<string>();
-  const pending = [`${skill}/${SKILL_FILE}`];
-  for (const file of pending) {
-    for (const target of targetsOf(context, file, skill)) {
-      if (!reached.has(target)) {
-        reached.add(target);
-        pending.push(target);
-      }
-    }
-  }
-  return reached;
+const walkFrom = (root: string): Walk => {
+  const reached = new Set([join(root)(SKILL_FILE)]);
+  return { reached, unread: reached.values() };
 };
 
-/** @hime5 mdlct.check-reachability.cache */
-const cache = new WeakMap<RuleContext["filesUnder"], Map<string, ReadonlySet<string>>>();
+/** @hime5 mdlct.check-reachability.walks */
+const walks = new WeakMap<RuleContext["filesUnder"], Map<string, Walk>>();
 
-const reachableOf = (context: RuleContext, skill: string): ReadonlySet<string> =>
-  cache
-    .getOrInsertComputed(context.filesUnder, () => new Map<string, ReadonlySet<string>>())
-    .getOrInsertComputed(skill, () => reachableFrom(context, skill));
+const linkedDocuments = (context: RuleContext, file: string): readonly string[] =>
+  pipe(
+    Option.fromNullishOr(context.readText(file)),
+    Option.toArray,
+    Arr.flatMap((text) => linksOf(readMarkdown(text))),
+    Arr.flatMap(({ url }) => Option.toArray(linkedFile(file)(url))),
+    Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)),
+  );
+
+const isReached = (context: RuleContext, root: string): boolean => {
+  const { reached, unread } = walks
+    .getOrInsertComputed(context.filesUnder, () => new Map<string, Walk>())
+    .getOrInsertComputed(root, walkFrom);
+  if (reached.has(context.filename)) {
+    return true;
+  }
+  for (const file of unread) {
+    for (const target of pipe(linkedDocuments(context, file), Arr.filter(isInside(root)))) {
+      reached.add(target);
+    }
+    if (reached.has(context.filename)) {
+      return true;
+    }
+  }
+  return false;
+};
 
 /** @internal */
 export const checkReachability = (context: RuleContext): readonly Finding[] =>
   pipe(
-    skillRootOfLowerDocument(context.filename),
-    Option.filter((skill) => !reachableOf(context, skill).has(context.filename)),
+    skillPlaceOf(context),
+    Option.filter(({ below }) =>
+      pipe(
+        Arr.head(below),
+        Option.exists((directory) => LOWER_DIRECTORIES.has(directory)),
+      ),
+    ),
+    Option.filter(({ root }) => !isReached(context, root)),
     Option.match({
       onNone: (): readonly Finding[] => [],
       onSome: (): readonly Finding[] => [
-        { rule: "unreachable-document", line: FRONTMATTER_LINE, message: UNREACHABLE },
+        { rule: "unreachable-document", line: FIRST_LINE, message: UNREACHABLE },
       ],
     }),
   );

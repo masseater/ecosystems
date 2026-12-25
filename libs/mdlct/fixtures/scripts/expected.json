@@ -1,5 +1,9 @@
 [
   { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 10 },
   { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 11 },
-  { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 14 }
+  { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 14 },
+  { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 20 },
+  { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 20 },
+  { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 21 },
+  { "rule": "skill-md/script-commands-outside-skill-md", "file": "skills/sweep/usecases/sweep.md", "line": 22 }
 ]

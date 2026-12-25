@@ -1,10 +1,14 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
+import { baseName, parent } from "@r_masseater/quinvaro";
 import { isPublished } from "@r_masseater/y8";
 import { Array as Arr, Option, Result, Schema, SchemaIssue, String as Str, pipe } from "effect";
 
 import type { RuleContext } from "#/check-agent-documents/y8-types.ts";
-import { DocumentFrontmatterSchema, FRONTMATTER_LINE, FrontmatterSchema } from "#/skill/index.ts";
+import { DocumentFrontmatterSchema, FrontmatterSchema } from "#/skill/index.ts";
 
+import { FIRST_LINE } from "./finding.ts";
 import type { Finding } from "./finding.ts";
+import { skillPlaceOf } from "./skill-place.ts";
 
 const decode = Schema.decodeUnknownResult(FrontmatterSchema, {
   onExcessProperty: "error",
@@ -34,7 +38,7 @@ const nameFindings = (directory: string, name: string): readonly Finding[] =>
       onSome: (given): readonly Finding[] => [
         {
           rule: "name-matches-directory",
-          line: FRONTMATTER_LINE,
+          line: FIRST_LINE,
           message: `name "${given}" must equal the directory name "${directory}".`,
         },
       ],
@@ -47,17 +51,16 @@ const decodedFindings = (directory: string, value: unknown): readonly Finding[] 
     onFailure: (error) => [
       {
         rule: "frontmatter",
-        line: FRONTMATTER_LINE,
+        line: FIRST_LINE,
         message: `${ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
       },
     ],
   });
 
-/** @internal */
-export const checkFrontmatter = (context: RuleContext, directory: string): readonly Finding[] =>
+const checkSkill = (context: RuleContext): readonly Finding[] =>
   Option.match(Option.fromNullishOr(context.frontmatter), {
-    onNone: () => [{ rule: "frontmatter", line: FRONTMATTER_LINE, message: NO_FRONTMATTER }],
-    onSome: (value) => decodedFindings(directory, value),
+    onNone: () => [{ rule: "frontmatter", line: FIRST_LINE, message: NO_FRONTMATTER }],
+    onSome: (value) => decodedFindings(baseName(parent(context.filename)), value),
   });
 
 /** @hime5 mdlct.check-frontmatter.use-case-allowed */
@@ -72,28 +75,15 @@ const NO_USE_CASE_FRONTMATTER =
 const REFERENCE_FRONTMATTER =
   "A file under references/ in a published package is plain Markdown without frontmatter, as TanStack Intent requires.";
 
-/** @hime5 mdlct.check-frontmatter.reference */
-const SKILLS_DIR = "skills";
+/** @hime5 mdlct.check-frontmatter.references-directory */
+const REFERENCES_DIRECTORY = "references";
 
-/** @hime5 mdlct.check-frontmatter.references-dir */
-const REFERENCES_DIR = "references";
-
-/** @hime5 mdlct.check-frontmatter.skill-name-offset */
-const ONE = 1;
-
-/** @hime5 mdlct.check-frontmatter.references-offset */
-const TWO = 2;
-
-const isReferencePath = (filename: string): boolean => {
-  const parts = Str.split(filename, "/");
-  return Option.exists(
-    Arr.findFirstIndex(parts, (part) => part === SKILLS_DIR),
-    (index) =>
-      parts.length > index + TWO &&
-      Option.contains(Arr.get(parts, index + TWO), REFERENCES_DIR) &&
-      Option.exists(Arr.get(parts, index + ONE), Str.isNonEmpty),
+const isReference = (context: RuleContext): boolean =>
+  pipe(
+    skillPlaceOf(context),
+    Option.flatMap(({ below }) => Arr.head(below)),
+    Option.contains(REFERENCES_DIRECTORY),
   );
-};
 
 const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
   pipe(
@@ -103,7 +93,7 @@ const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
       onSome: (error): readonly Finding[] => [
         {
           rule: "document-frontmatter",
-          line: FRONTMATTER_LINE,
+          line: FIRST_LINE,
           message: `${USE_CASE_ALLOWED} ${Str.replaceAll("\n", " ")(formatIssue(error.issue))}`,
         },
       ],
@@ -113,7 +103,7 @@ const decodedUseCaseFindings = (value: unknown): readonly Finding[] =>
 const checkUseCase = (context: RuleContext): readonly Finding[] =>
   Option.match(Option.fromNullishOr(context.frontmatter), {
     onNone: () => [
-      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: NO_USE_CASE_FRONTMATTER },
+      { rule: "document-frontmatter", line: FIRST_LINE, message: NO_USE_CASE_FRONTMATTER },
     ],
     onSome: decodedUseCaseFindings,
   });
@@ -122,20 +112,24 @@ const checkReference = (context: RuleContext): readonly Finding[] =>
   Option.match(Option.fromNullishOr(context.frontmatter), {
     onNone: (): readonly Finding[] => [],
     onSome: (): readonly Finding[] => [
-      { rule: "document-frontmatter", line: FRONTMATTER_LINE, message: REFERENCE_FRONTMATTER },
+      { rule: "document-frontmatter", line: FIRST_LINE, message: REFERENCE_FRONTMATTER },
     ],
   });
 
 const isPublishedReference = (context: RuleContext): boolean =>
-  isReferencePath(context.filename) &&
+  isReference(context) &&
   pipe(
     Option.fromNullishOr(context.manifestOf(context.filename)),
     Option.exists((manifest) => isPublished(manifest.data)),
   );
 
 /** @internal */
-export const checkDocumentFrontmatter = (context: RuleContext): readonly Finding[] =>
-  Option.match(Option.liftPredicate(context, isPublishedReference), {
-    onNone: () => checkUseCase(context),
-    onSome: () => checkReference(context),
-  });
+export const checkFrontmatter = (context: RuleContext): readonly Finding[] => {
+  if (baseName(context.filename) === SKILL_FILE) {
+    return checkSkill(context);
+  }
+  if (isPublishedReference(context)) {
+    return checkReference(context);
+  }
+  return checkUseCase(context);
+};

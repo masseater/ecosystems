@@ -1,17 +1,36 @@
 import { SKILL_FILE } from "@r_masseater/glossary";
-import { Array as Arr, Option, Record as Rec, Result, Schema, String as Str, pipe } from "effect";
-import { stringify } from "yaml";
+import {
+  baseName,
+  isInside,
+  isWithin,
+  parent,
+  reasonOf,
+  segments,
+  toJson,
+  withoutLeadingNewline,
+} from "@r_masseater/quinvaro";
+import {
+  Array as Arr,
+  Option,
+  Predicate,
+  Record as Rec,
+  Result,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
+import type { Root } from "mdast";
+import { parse, stringify } from "yaml";
 
 import {
-  bodyTextOf,
-  directoryOf,
-  joinPath,
+  frontmatterIn,
+  linkedFile,
   linksOf,
   parseSkillUrl,
-  prerequisitesOf,
-  readSkillDocument,
+  prerequisiteUrlsOf,
+  readMarkdown,
+  spanOf,
 } from "#/skill/index.ts";
-import type { SkillDocument } from "#/skill/index.ts";
 
 /** @hime5 mdlct.intent-skill.frontmatter-fence */
 const FENCE = "---";
@@ -19,17 +38,8 @@ const FENCE = "---";
 /** @hime5 mdlct.intent-skill.line-break */
 const LINE_BREAK = "\n";
 
-/** @hime5 mdlct.intent-skill.path-separator */
-const SEPARATOR = "/";
-
-/** @hime5 mdlct.intent-skill.parent-prefix */
-const PARENT = "..";
-
 /** @hime5 mdlct.intent-skill.skills-directory */
 const SKILLS = "skills";
-
-const stripSuffix = (url: string): string =>
-  pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);
 
 /** @hime5 mdlct.intent-skill.top-level-segments */
 const TOP_LEVEL_SEGMENTS = 3;
@@ -37,11 +47,24 @@ const TOP_LEVEL_SEGMENTS = 3;
 /** @hime5 mdlct.intent-skill.core-type */
 const CORE = "core";
 
+/** @hime5 mdlct.intent-skill.sub-skill-type */
+const SUB_SKILL = "sub-skill";
+
 /** @hime5 mdlct.intent-skill.spec-keys */
 const SPEC_KEYS = new Set(["name", "description", "license", "compatibility", "allowed-tools"]);
 
-/** @hime5 mdlct.intent-skill.sub-skill-type */
-const SUB_SKILL = "sub-skill";
+/** @hime5 mdlct.intent-skill.generated-keys */
+const GENERATED_KEYS = new Set(["requires", "sources"]);
+
+/** @hime5 mdlct.intent-skill.fields-schema */
+const Fields = Schema.Record(Schema.String, Schema.Unknown);
+
+/** @hime5 mdlct.intent-skill.frontmatter-schema */
+const Frontmatter = Schema.StructWithRest(Schema.Struct({ metadata: Schema.optionalKey(Fields) }), [
+  Fields,
+]);
+
+const decodeFrontmatter = Schema.decodeUnknownResult(Frontmatter);
 
 /**
  * @hime5 mdlct.intent-skill.intent-input
@@ -54,44 +77,50 @@ export interface IntentInput {
   readonly version: string;
 }
 
-const typeOf = (file: string): string =>
-  Arr.match(Arr.drop(Str.split(SEPARATOR)(file), TOP_LEVEL_SEGMENTS), {
-    onEmpty: () => CORE,
-    onNonEmpty: () => SUB_SKILL,
-  });
-
-const requiresOf = (document: SkillDocument, library: string): readonly string[] =>
+const frontmatterOf = (tree: Root): Result.Result<typeof Frontmatter.Type, string> =>
   pipe(
-    prerequisitesOf(document),
-    Option.map((section) => section.urls),
-    Option.getOrElse((): readonly string[] => []),
+    frontmatterIn(tree),
+    Result.fromOption(() => "no frontmatter"),
+    Result.flatMap(({ value }) =>
+      Result.try({ try: (): unknown => parse(value), catch: reasonOf }),
+    ),
+    Result.flatMap((fields) => Result.mapError(decodeFrontmatter(fields), reasonOf)),
+  );
+
+const bodyOf = (tree: Root, text: string): string =>
+  pipe(
+    frontmatterIn(tree),
+    Option.map((yaml) => Str.slice(spanOf(yaml).end.offset)(text)),
+    Option.map(withoutLeadingNewline),
+    Option.getOrElse(() => text),
+  );
+
+const typeOf = (file: string): string => {
+  if (segments(file).length > TOP_LEVEL_SEGMENTS) {
+    return SUB_SKILL;
+  }
+  return CORE;
+};
+
+const requiresOf = (tree: Root, library: string): readonly string[] =>
+  pipe(
+    prerequisiteUrlsOf(tree),
     Arr.flatMap((url) => Option.toArray(parseSkillUrl(url))),
     Arr.filter((reference) => reference.package === library),
     Arr.map((reference) => reference.skill),
     Arr.dedupe,
   );
 
-const isOwnMaterial = (skillDirectory: string, target: string): boolean =>
-  Str.startsWith(`${skillDirectory}${SEPARATOR}`)(target);
+const isSkillFile = (target: string): boolean =>
+  isInside(SKILLS)(target) && baseName(target) === SKILL_FILE;
 
-const isInPackage = (target: string): boolean =>
-  Str.isNonEmpty(target) && !Str.startsWith(PARENT)(target) && !Str.startsWith(SEPARATOR)(target);
-
-const isSkillsTree = (target: string): boolean =>
-  Str.startsWith(`${SKILLS}${SEPARATOR}`)(target) && Str.endsWith(SKILL_FILE)(target);
-
-const sourcesOf = (document: SkillDocument, file: string): readonly string[] => {
-  const skillDirectory = directoryOf(file);
+const sourcesOf = (tree: Root, file: string): readonly string[] => {
+  const isOwnMaterial = isWithin(parent(file));
   return pipe(
-    linksOf(document),
-    Arr.map((target) => stripSuffix(target.url)),
+    linksOf(tree),
+    Arr.flatMap(({ url }) => Option.toArray(linkedFile(file)(url))),
     Arr.filter(
-      (url) => Str.isNonEmpty(url) && !URL.canParse(url) && !Str.startsWith(SEPARATOR)(url),
-    ),
-    Arr.map((url) => joinPath(skillDirectory, url)),
-    Arr.filter(
-      (target) =>
-        isInPackage(target) && !isOwnMaterial(skillDirectory, target) && !isSkillsTree(target),
+      (target) => Str.isNonEmpty(target) && !isOwnMaterial(target) && !isSkillFile(target),
     ),
     Arr.dedupe,
   );
@@ -103,34 +132,48 @@ const listed = (key: string, values: readonly string[]): Record<string, readonly
     onNonEmpty: (present) => ({ [key]: present }),
   });
 
-const decodeFields = Schema.decodeUnknownOption(Schema.Record(Schema.String, Schema.Unknown));
-
-const frontmatterOf = (document: SkillDocument): Readonly<Record<string, unknown>> =>
-  pipe(
-    document.frontmatter,
-    Option.flatMap(Result.getSuccess),
-    Option.flatMap(decodeFields),
-    Option.getOrElse((): Readonly<Record<string, unknown>> => ({})),
-  );
+const textOf = (value: unknown): string => {
+  if (Predicate.isObjectOrArray(value)) {
+    return toJson(value);
+  }
+  return String(value);
+};
 
 /** @internal */
-export const intentSkillText = ({ text, file, library, version }: IntentInput): string => {
-  const document = readSkillDocument(text);
-  const fields = frontmatterOf(document);
-  const specFields = pipe(
-    fields,
-    Rec.filter((_value, key) => SPEC_KEYS.has(key)),
+export const intentSkillText = ({
+  text,
+  file,
+  library,
+  version,
+}: IntentInput): Result.Result<string, string> => {
+  const written = Str.replaceAll("\r\n", LINE_BREAK)(text);
+  const tree = readMarkdown(written);
+  return pipe(
+    frontmatterOf(tree),
+    Result.map(({ metadata = {}, ...fields }) => {
+      const specFields = pipe(
+        fields,
+        Rec.filter((_value, key) => SPEC_KEYS.has(key)),
+      );
+      const clientFields = pipe(
+        fields,
+        Rec.filter((_value, key) => !SPEC_KEYS.has(key) && !GENERATED_KEYS.has(key)),
+      );
+      const frontmatter = {
+        ...specFields,
+        metadata: {
+          ...pipe({ ...metadata, ...clientFields }, Rec.map(textOf)),
+          type: typeOf(file),
+          library,
+          library_version: version,
+        },
+        ...listed("requires", requiresOf(tree, library)),
+        ...listed("sources", sourcesOf(tree, file)),
+      };
+      return Arr.join(
+        [FENCE, `${stringify(frontmatter)}${FENCE}`, bodyOf(tree, written)],
+        LINE_BREAK,
+      );
+    }),
   );
-  const clientFields = pipe(
-    fields,
-    Rec.filter((_value, key) => !SPEC_KEYS.has(key)),
-    Rec.map(String),
-  );
-  const frontmatter = {
-    ...specFields,
-    metadata: { ...clientFields, type: typeOf(file), library, library_version: version },
-    ...listed("requires", requiresOf(document, library)),
-    ...listed("sources", sourcesOf(document, file)),
-  };
-  return Arr.join([FENCE, `${stringify(frontmatter)}${FENCE}`, bodyTextOf(text)], LINE_BREAK);
 };

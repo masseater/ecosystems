@@ -1,6 +1,12 @@
 import type { Report } from "#/check-agent-documents/y8-types.ts";
 
 /**
+ * @hime5 mdlct.finding.first-line
+ * @internal
+ */
+export const FIRST_LINE = 1;
+
+/**
  * @hime5 mdlct.finding.rule-id
  * @internal
  */

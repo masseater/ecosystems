@@ -189,6 +189,23 @@ test("the files a skill bundles name other skills only through skill: links", ()
     expect(named).toStrictEqual(["skills/demo/usecases/steps.md skill-md/no-skill-names"]);
   }).pipe(services.runPromise));
 
+test("a document names its own skill, also below another directory named skills", () =>
+  Effect.gen(function* nested() {
+    const diagnostics = yield* lintRepository({
+      "package.json": PACKAGE,
+      "README.md": README,
+      "AGENTS.md": ROOT_AGENTS,
+      "skills/pack/package.json": `{ "name": "pack" }`,
+      "skills/pack/skills/other-skill/SKILL.md":
+        "---\nname: other-skill\ndescription: Another skill.\n---\n\n# other-skill\n\n## Purpose\n\nRead [the notes](references/notes.md).\n",
+      "skills/pack/skills/other-skill/references/notes.md":
+        "# Notes\n\nThe other-skill skill reads this.\n",
+      "dist/index.js": "",
+    });
+
+    expect(errorsOf(diagnostics)).toStrictEqual([]);
+  }).pipe(services.runPromise));
+
 test("a skill may reach its references through a chain of links", () =>
   Effect.gen(function* chained() {
     const diagnostics = yield* lintRepository({

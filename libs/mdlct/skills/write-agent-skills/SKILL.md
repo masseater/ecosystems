@@ -92,6 +92,7 @@ The rule matches words, so any heading below the title that contains 前提, 出
 
 Write the page's own URL first, then run `mdlct archive` (`vp exec mdlct archive` from the repository root).
 It finds or requests a snapshot for every such link in the skill documents git lists, rewrites the links in place, prints `<url> -> <snapshot>` per page, and exits with an error when a page could not be saved.
+A URL in code or plain text stays as it is.
 It needs `web.archive.org` to be reachable, and saving a new page can take minutes.
 
 ### Bundle references and use cases

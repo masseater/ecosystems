@@ -1,8 +1,5 @@
 import { Array as Arr, Effect, Option, Schedule, Schema, String as Str, pipe } from "effect";
-import type { Cause } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
-
-import { snapshotUrlOf } from "./rewrite.ts";
 
 /** @hime5 mdlct.wayback.availability-endpoint */
 const AVAILABILITY = "https://archive.org/wayback/available";
@@ -94,25 +91,21 @@ const lookup = (url: string): Effect.Effect<Option.Option<string>, never, HttpCl
     Effect.orElseSucceed(() => Option.none<string>()),
   );
 
-const archived = (
-  url: string,
-): Effect.Effect<string, Cause.NoSuchElementError, HttpClient.HttpClient> =>
-  lookup(url).pipe(
-    Effect.flatMap(Effect.fromOption),
-    Effect.map((timestamp) => snapshotUrlOf(url, timestamp)),
-  );
-
 /** @internal */
 export const snapshotOf = Effect.fn(function* snapshotOf(url: string) {
-  const existing = yield* archived(url).pipe(Effect.option);
+  const existing = yield* lookup(url);
   if (Option.isSome(existing)) {
     return existing;
   }
   const saved = yield* save(url);
   if (Option.isSome(saved)) {
-    return Option.some(snapshotUrlOf(url, saved.value));
+    return saved;
   }
-  return yield* archived(url).pipe(Effect.retry({ schedule: POLL, times: POLLS }), Effect.option);
+  return yield* lookup(url).pipe(
+    Effect.flatMap(Effect.fromOption),
+    Effect.retry({ schedule: POLL, times: POLLS }),
+    Effect.option,
+  );
 });
 
 /**

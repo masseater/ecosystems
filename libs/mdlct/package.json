@@ -54,10 +54,13 @@
   },
   "dependencies": {
     "@r_masseater/glossary": "workspace:*",
+    "mdast-util-from-markdown": "catalog:",
+    "mdast-util-frontmatter": "catalog:",
+    "mdast-util-gfm-footnote": "catalog:",
     "mdast-util-to-string": "catalog:",
-    "remark-parse": "catalog:",
-    "shell-quote": "catalog:",
-    "unified": "catalog:",
+    "micromark-extension-frontmatter": "catalog:",
+    "micromark-extension-gfm-footnote": "catalog:",
+    "unbash": "catalog:",
     "unist-util-visit": "catalog:",
     "validate-npm-package-name": "catalog:",
     "yaml": "catalog:"

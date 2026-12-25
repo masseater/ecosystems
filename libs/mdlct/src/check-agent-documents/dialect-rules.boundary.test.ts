@@ -89,4 +89,8 @@ layer(nodeServices)("the mdlct dialect", (it) => {
   it.effect("keeps the references of a published package free of frontmatter", () =>
     reportsExpected("published"),
   );
+
+  it.effect("judges a skill of a package that stands in a directory named skills", () =>
+    reportsExpected("nested"),
+  );
 });
