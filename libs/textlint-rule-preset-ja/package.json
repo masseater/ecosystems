@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/textlint-rule-preset-ja",
-  "version": "0.20.4",
+  "version": "0.21.0",
   "description": "textlint preset of masseater's Japanese writing rules, which ban sentences that end in a noun after a comma, a comma right after a short topic, 「〜ことができる」, 「〜のは〜からだ」 and 「〜は [file] にある」, with a kuromojin-compatible Japanese tokenizer on Lindera.",
   "keywords": [
     "japanese",
