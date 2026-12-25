@@ -90,8 +90,8 @@ it.effect("a key that may be missing or null keeps the two apart", () =>
     }).annotate({ identifier: "Patch" });
     const source = yield* rust({ Name, Patch });
 
+    expect(source).toContain("\n\n#![allow(clippy::option_option)]\n\nuse ");
     expect(source).toContain(`pub struct Patch {
-    #[allow(clippy::option_option)]
     #[serde(
         default,
         deserialize_with = "present",

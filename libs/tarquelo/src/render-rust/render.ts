@@ -2,7 +2,7 @@ import { Array, Match, Option, Predicate, Record, String, pipe } from "effect";
 
 import { constantLine, constantName } from "#/render-rust/constants.ts";
 import { fieldsIn, namesIn, reachedIn, tysOf } from "#/render-rust/item-graph.ts";
-import { PRESENT_LINES } from "#/render-rust/render-fields.ts";
+import { PRESENT_LINES, nestsOption } from "#/render-rust/render-fields.ts";
 import { itemLines } from "#/render-rust/render-items.ts";
 import type { Rendering } from "#/render-rust/rendering.ts";
 import { rustType, spectaType, takesNull } from "#/render-rust/rust-type.ts";
@@ -53,6 +53,20 @@ const importLines = (rendering: Rendering): readonly string[] => {
     Array.sortBy(String.Order),
     Array.map((path) => `use ${path};`),
   );
+};
+
+const namesItself = (item: Item): boolean => pipe(namesIn(tysOf(item)), Array.contains(item.name));
+
+const allowLines = (items: readonly Item[]): readonly string[] => {
+  const lints = [
+    ...when(pipe(items, Array.flatMap(fieldsIn), Array.some(nestsOption)))(() => [
+      "clippy::option_option",
+    ]),
+    ...when(pipe(items, Array.some(namesItself)))(() => ["clippy::use_self"]),
+  ];
+  return when(Array.isReadonlyArrayNonEmpty(lints))(() => [
+    `#![allow(${pipe(lints, Array.join(", "))})]`,
+  ]);
 };
 
 const aliasesOf = (items: readonly Item[]): ReadonlyMap<string, Ty> =>
@@ -109,6 +123,7 @@ export const render = (rendering: Rendering): string => {
   const sections = pipe(
     [
       [rendering.header],
+      allowLines(rendering.items),
       importLines(rendering),
       pipe(rendering.constants, Array.map(constantLine)),
       ...pipe(rendering.items, Array.map(lines)),

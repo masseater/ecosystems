@@ -59,16 +59,13 @@ const spectaParts =
       Option.toArray,
     );
 
-const allowed = ({ ty }: Field): readonly string[] =>
-  when(Predicate.isTagged(ty, "Optional") && Predicate.isTagged(ty.of, "Optional"))(() => [
-    "clippy::option_option",
-  ]);
+export const nestsOption = ({ ty }: Field): boolean =>
+  Predicate.isTagged(ty, "Optional") && Predicate.isTagged(ty.of, "Optional");
 
 export const fieldLines =
   (style: FieldStyle) =>
   (field: Field): readonly string[] => [
     ...docLines(style.indent)(field.doc),
-    ...attribute({ name: "allow", parts: allowed(field), indent: style.indent }),
     ...attribute({ name: "serde", parts: serdeParts(style)(field), indent: style.indent }),
     ...attribute({ name: "specta", parts: spectaParts(style)(field), indent: style.indent }),
     `${style.indent}${style.visibility}${field.rust}: ${rustType(field.ty)},`,
