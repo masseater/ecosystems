@@ -11,8 +11,9 @@ import {
   shuffledSubarray,
 } from "fast-check";
 import type { Arbitrary } from "fast-check";
+import { describe, expect, test } from "vite-plus/test";
 
-import { problemsOf, reportFrom } from "./verify-shards.ts";
+import { problemsOf, reportFrom, sharedMark } from "./verify-shards.ts";
 import type { Report } from "./verify-shards.ts";
 
 /** @hime5 ecosystems.test.verify-shards.runs */
@@ -339,4 +340,28 @@ oracleProperty({
       observedAt(observations, "parsed"),
       expected,
     ) ?? pass,
+});
+
+/** @hime5 ecosystems.test.verify-shards.mark */
+const MARK = "verify-judged-verify-shard";
+
+/** @hime5 ecosystems.test.verify-shards.both */
+const BOTH: readonly Report[] = [makeReport(ZERO, ONE + ONE, "a"), makeReport(ONE, ONE + ONE, "a")];
+
+describe("the mark of the commit", () => {
+  test("is left when every shard left it, also when a shard found something", () => {
+    expect(problemsOf({ result: "failure", reports: BOTH })).toHaveLength(ONE);
+    expect(sharedMark(BOTH, [MARK, MARK])).toBe(MARK);
+  });
+
+  test("is not left when a shard did not check its share to the end", () => {
+    expect(sharedMark(BOTH, [MARK])).toBe("");
+    expect(sharedMark(BOTH.slice(ONE), [MARK])).toBe("");
+  });
+
+  test("is not left when the shards split the tasks in different ways", () => {
+    const [first = makeReport(ZERO, ONE, "a")] = BOTH;
+
+    expect(sharedMark([first, makeReport(ONE, ONE + ONE, "b")], [MARK, MARK])).toBe("");
+  });
 });

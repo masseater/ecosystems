@@ -1,5 +1,5 @@
 name: verify
-description: After the repository's setup action, fetch the pushed commits and run vp run ci, which runs verify and the tests, against them with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository>, where the setup action moved the checkout so that cache keys hold the paths of cloud sessions, going on with each task verify depends on after a failure so that the cache fills
+description: After the repository's setup action, run vp run ci, which runs verify and the tests, against the commits after the last one that a run of this job on this branch checked to the end, so that a run also checks the commits of the runs before it that were cancelled, replaced or broke, with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository>, where the setup action moved the checkout so that cache keys hold the paths of cloud sessions, going on with each task verify depends on after a failure so that the cache fills. The daily run, which turns VP_REMOTE_CACHE off to run every task, starts without the records of the tests that passed before. A run that checked its commits to the end, whatever it found, leaves the artifact verify-judged-<workflow>-<job> on its commit. Reading these artifacts takes actions read in a private repository, and a run that cannot read them checks the pushed commits alone and leaves none
 inputs:
   task:
     required: true
@@ -21,16 +21,27 @@ runs:
   steps:
     - shell: bash
       run: node "$GITHUB_ACTION_PATH/../credentials/credentials.ts"
-    - if: github.event_name == 'push' && !github.event.created
+    - id: base
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         BEFORE_SHA: ${{ github.event.before }}
-        HEAD_SHA: ${{ github.sha }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        FULL_HISTORY: ${{ inputs.full-history }}
+        VERIFY_BASE: ${{ runner.temp }}/verify-base.json
+      run: node "$GITHUB_ACTION_PATH/verify-base.ts"
+    - id: fetch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DEPTH: ${{ steps.base.outputs.depth }}
       run: |
         gh auth setup-git
-        commits="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE_SHA...$HEAD_SHA" --jq .total_commits)"
-        git fetch --no-tags --depth="$((commits + 1))" origin "$HEAD_SHA"
+        if [ -n "$DEPTH" ]; then
+          git fetch --no-tags --depth="$DEPTH" origin "$GITHUB_SHA"
+        elif [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+          git fetch --unshallow origin
+        fi
     - id: durations
       if: inputs.shards != '1'
       shell: bash
@@ -56,19 +67,20 @@ runs:
         path: node_modules/.vite/task-cache
         key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.shard }}
         restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
-    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - id: records
+      if: env.VP_REMOTE_CACHE != 'off'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: node_modules/.cache/msch
-        key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.shard }}
-        restore-keys: msch-
-    - if: inputs.full-history == 'true' || github.event.created
-      shell: bash
-      run: git fetch --unshallow origin
+        key: msch-${{ inputs.shard }}-of-${{ inputs.shards }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+        restore-keys: |
+          msch-${{ inputs.shard }}-of-${{ inputs.shards }}-
+          msch-
     - id: verify
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        VPA_BASE: ${{ github.event.created && format('origin/{0}', github.event.repository.default_branch) || github.event.before }}
+        VPA_BASE: ${{ steps.base.outputs.base }}
         VERIFY_TASK: ${{ inputs.task }}
         VERIFY_SHARD: ${{ inputs.shard }}
         VERIFY_SHARDS: ${{ inputs.shards }}
@@ -87,7 +99,7 @@ runs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: node_modules/.cache/msch
-        key: msch-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.shard }}
+        key: msch-${{ inputs.shard }}-of-${{ inputs.shards }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
     - id: metadata
       if: always() && inputs.save-caches == 'true' && steps.verify.outcome != 'skipped'
       shell: bash
@@ -108,9 +120,24 @@ runs:
       with:
         path: node_modules/.vite/task-cache
         key: ${{ steps.task-cache.outputs.cache-primary-key }}
+    - id: judged
+      if: always() && steps.verify.outcome != 'skipped'
+      shell: bash
+      env:
+        VERIFY_BASE: ${{ runner.temp }}/verify-base.json
+        VERIFY_ENDED: node_modules/.cache/msch/verify-weights.json
+        VERIFY_SHARD_REPORT: ${{ runner.temp }}/verify-shard/report.json
+        VERIFY_MARK: ${{ runner.temp }}/verify-shard/mark.json
+      run: node "$GITHUB_ACTION_PATH/verify-judged.ts"
+    - if: always() && inputs.shards == '1' && steps.judged.outputs.mark != ''
+      continue-on-error: true
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.judged.outputs.mark }}
+        path: ${{ runner.temp }}/verify-shard/mark.json
     - if: always() && inputs.shards != '1' && steps.verify.outcome != 'skipped'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: verify-shard-${{ inputs.shard }}
-        path: ${{ runner.temp }}/verify-shard/report.json
+        path: ${{ runner.temp }}/verify-shard
         retention-days: 1

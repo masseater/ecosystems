@@ -38,6 +38,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
     outputs:
       plan: ${{ steps.plan.outputs.plan }}
@@ -79,10 +80,14 @@ jobs:
         with:
           cache: "false"
           toolchain: "none"
-      - run: vp run --filter "./$DIRECTORY" native:release
+      - id: zigbuild
+        if: runner.os == 'Linux' && startsWith(matrix.platform.target, 'darwin-')
+        uses: $/.github/shared-actions/zigbuild
+      - run: vp run --filter "./$DIRECTORY" native:release ${CROSS_TARGET:+--target "$CROSS_TARGET"}
         working-directory: ${{ steps.setup.outputs.root }}
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
+          CROSS_TARGET: ${{ steps.zigbuild.outcome == 'success' && matrix.platform.target || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native@${{ matrix.platform.target }}
@@ -106,6 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ fromJSON(needs.plan.outputs.plan).commit }}
           persist-credentials: false
       - uses: $/.github/shared-actions/setup
         id: setup
@@ -151,6 +157,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ fromJSON(needs.plan.outputs.plan).commit }}
           persist-credentials: false
       - uses: $/.github/shared-actions/setup
         id: setup
@@ -212,6 +219,7 @@ jobs:
         working-directory: ${{ steps.setup.outputs.root }}
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
+          GH_TOKEN: ${{ github.token }}
 
   release:
     needs: [plan, build, check, npm]
@@ -223,7 +231,6 @@ jobs:
       && (needs.npm.result == 'success' || (needs.npm.result == 'skipped' && !fromJSON(needs.plan.outputs.plan).npm))
     runs-on: ubuntu-latest
     permissions:
-      actions: write
       contents: write
       id-token: write
     steps:
@@ -249,6 +256,7 @@ jobs:
         working-directory: ${{ steps.setup.outputs.root }}
         env:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
+          ASSETS_COMMIT: ${{ fromJSON(needs.plan.outputs.plan).commit }}
           GH_TOKEN: ${{ github.token }}
       - if: fromJSON(needs.plan.outputs.plan).hook
         run: vp run --filter "./$DIRECTORY" release:publish
@@ -257,10 +265,6 @@ jobs:
           DIRECTORY: ${{ fromJSON(needs.plan.outputs.plan).directory }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
-      - run: gh workflow run release.yml --ref main
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
 
   finished:
     needs: [plan, native, build, check, npm, release]
@@ -269,3 +273,14 @@ jobs:
       actions: read
       contents: read
     uses: $/.github/workflows/finished.yml
+
+  start-release:
+    needs: [plan, native, build, check, npm, release, finished]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - uses: $/.github/shared-actions/start-release
+        with:
+          workspace: ${{ inputs.workspace }}

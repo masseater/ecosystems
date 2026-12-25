@@ -3,6 +3,7 @@ import { arch, platform, version } from "node:process";
 import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Clock, Effect, Option, Schema, pipe } from "effect";
 
+import { lockedPackages } from "#/locked-packages.ts";
 import { implementationFingerprint } from "#/project/index.ts";
 import { cacheDirectoryOf, RepositoryFiles } from "#/repository-files.ts";
 
@@ -18,9 +19,6 @@ const TOOL_DIRECTORY = "repo-kit";
 
 /** @hime5 repo-kit.result-cache.results-directory */
 const RESULTS_DIRECTORY = "results";
-
-/** @hime5 repo-kit.result-cache.lockfile */
-const LOCKFILE = "pnpm-lock.yaml";
 
 /** @hime5 repo-kit.result-cache.separator */
 const SEPARATOR = "\n";
@@ -97,10 +95,10 @@ const environmentOf = <Result>(
 ): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
   Effect.gen(function* environment() {
     const files = yield* RepositoryFiles;
-    const lock = yield* files.hashFile(files.join(store.root, LOCKFILE));
+    const packages = yield* lockedPackages(store.root);
     const kit = yield* implementationFingerprint(import.meta.filename);
     const parts = [store.tool, ...store.salt, kit, version, platform, arch];
-    return yield* Option.match(lock, {
+    return yield* Option.match(packages, {
       onNone: () => Effect.succeedNone,
       onSome: (held) => files.hash(Arr.join([...parts, held], SEPARATOR)).pipe(Effect.asSome),
     });

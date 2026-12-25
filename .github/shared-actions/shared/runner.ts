@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync } from "node:fs";
+import { constants } from "node:http2";
 import { setTimeout as delay } from "node:timers/promises";
 
 /** @hime5 ecosystems.runner.max-output-bytes */
@@ -89,19 +90,6 @@ const brokerUrlOf = (path: string): string => {
   return resolved.toString();
 };
 
-const brokerOk = async (path: string, init: Request, fetchImpl: HttpFetch): Promise<Response> => {
-  const response = await fetchImpl(brokerUrlOf(path), init);
-  if (!response.ok) {
-    throw new Error(`${init.method ?? "GET"} ${path} returned ${String(response.status)}`);
-  }
-  return response;
-};
-
-const brokerJson = async (path: string, init: Request, fetchImpl: HttpFetch): Promise<unknown> => {
-  const response = await brokerOk(path, init, fetchImpl);
-  return response.json();
-};
-
 /** @hime5 ecosystems.runner.attempts */
 const ATTEMPTS = 4;
 
@@ -111,27 +99,96 @@ const FIRST_ATTEMPT = 1;
 /** @hime5 ecosystems.runner.next-attempt */
 const NEXT = 1;
 
-/** @hime5 ecosystems.runner.broker-retry-options */
-export interface BrokerRetryOptions {
-  readonly attempt?: number;
+/** @hime5 ecosystems.runner.initial-delay-ms */
+const INITIAL_DELAY_MS = 1000;
+
+/** @hime5 ecosystems.runner.backoff-factor */
+const BACKOFF_FACTOR = 2;
+
+/** @hime5 ecosystems.runner.passing-refusals */
+const PASSING_REFUSALS: ReadonlySet<number> = new Set([
+  constants.HTTP_STATUS_REQUEST_TIMEOUT,
+  constants.HTTP_STATUS_TOO_MANY_REQUESTS,
+]);
+
+/** @hime5 ecosystems.runner.retry-options */
+export interface RetryOptions {
+  readonly initialDelayMs?: number;
   readonly fetch?: HttpFetch;
+  readonly sleep?: (ms: number) => Promise<void>;
 }
+
+/** @hime5 ecosystems.runner.json-request */
+interface JsonRequest {
+  readonly name: string;
+  readonly url: string;
+  readonly init: Request;
+}
+
+/** @hime5 ecosystems.runner.attempt-result */
+type AttemptResult =
+  | { readonly status: "ok"; readonly body: unknown }
+  | { readonly status: "transient"; readonly error: unknown }
+  | { readonly status: "fatal"; readonly error: Error };
+
+const defaultSleep = (ms: number): Promise<void> => delay(ms);
+
+const backoffDelayMs = (attempt: number, initialDelayMs: number): number =>
+  initialDelayMs * BACKOFF_FACTOR ** (attempt - FIRST_ATTEMPT);
+
+const isTransient = (status: number): boolean =>
+  status >= constants.HTTP_STATUS_INTERNAL_SERVER_ERROR || PASSING_REFUSALS.has(status);
+
+const attemptResultOf = async (name: string, response: Response): Promise<AttemptResult> => {
+  if (response.ok) {
+    return { status: "ok", body: await response.json() };
+  }
+  if (response.body !== null) {
+    await response.body.cancel();
+  }
+  const error = new Error(`${name} returned ${String(response.status)}`);
+  if (isTransient(response.status)) {
+    return { status: "transient", error };
+  }
+  return { status: "fatal", error };
+};
+
+const attemptJson = async (
+  { name, url, init }: JsonRequest,
+  fetchImpl: HttpFetch,
+): Promise<AttemptResult> => {
+  try {
+    return await attemptResultOf(name, await fetchImpl(url, init));
+  } catch (error) {
+    return { status: "transient", error };
+  }
+};
+
+const jsonWithRetry = async (
+  request: JsonRequest,
+  options: RetryOptions,
+  attempt = FIRST_ATTEMPT,
+): Promise<unknown> => {
+  const result = await attemptJson(request, options.fetch ?? globalThis.fetch);
+  if (result.status === "ok") {
+    return result.body;
+  }
+  if (result.status === "fatal" || attempt >= ATTEMPTS) {
+    throw result.error;
+  }
+  const sleep = options.sleep ?? defaultSleep;
+  await sleep(backoffDelayMs(attempt, options.initialDelayMs ?? INITIAL_DELAY_MS));
+  return jsonWithRetry(request, options, attempt + NEXT);
+};
 
 export const brokerJsonWithRetry = async (
   path: string,
   init: Request,
-  options: BrokerRetryOptions = {},
+  options: RetryOptions = {},
 ): Promise<unknown> => {
-  const attempt = options.attempt ?? FIRST_ATTEMPT;
-  const fetchImpl = options.fetch ?? globalThis.fetch;
-  try {
-    return await brokerJson(path, init, fetchImpl);
-  } catch (error) {
-    if (attempt >= ATTEMPTS) {
-      throw error;
-    }
-    return brokerJsonWithRetry(path, init, { attempt: attempt + NEXT, fetch: fetchImpl });
-  }
+  const name = `${init.method ?? "GET"} ${path}`;
+  const answer = await jsonWithRetry({ name, url: brokerUrlOf(path), init }, options);
+  return answer;
 };
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -155,50 +212,6 @@ export const stringField = (value: unknown, key: string): string => {
 /** @hime5 ecosystems.runner.broker-audience */
 export const BROKER_AUDIENCE = "masseater-dev-credential-broker";
 
-/** @hime5 ecosystems.runner.oidc-initial-delay-ms */
-const OIDC_INITIAL_DELAY_MS = 1000;
-
-/** @hime5 ecosystems.runner.backoff-factor */
-const BACKOFF_FACTOR = 2;
-
-/** @hime5 ecosystems.runner.status-class-divisor */
-const STATUS_CLASS_DIVISOR = 100;
-
-/** @hime5 ecosystems.runner.server-error-class */
-const SERVER_ERROR_CLASS = 5;
-
-/** @hime5 ecosystems.runner.oidc-token-options */
-export interface OidcTokenOptions {
-  readonly attempts?: number;
-  readonly initialDelayMs?: number;
-  readonly fetch?: HttpFetch;
-  readonly sleep?: (ms: number) => Promise<void>;
-}
-
-/** @hime5 ecosystems.runner.oidc-target */
-interface OidcTarget {
-  readonly endpoint: string;
-  readonly bearerToken: string;
-  readonly attempts: number;
-  readonly initialDelayMs: number;
-  readonly fetch: HttpFetch;
-  readonly sleep: (ms: number) => Promise<void>;
-}
-
-/** @hime5 ecosystems.runner.oidc-attempt-result */
-type OidcAttemptResult =
-  | { readonly status: "ok"; readonly response: Response }
-  | { readonly status: "transient"; readonly error: unknown }
-  | { readonly status: "fatal"; readonly error: Error };
-
-const isServerError = (status: number): boolean =>
-  Math.floor(status / STATUS_CLASS_DIVISOR) === SERVER_ERROR_CLASS;
-
-const backoffDelayMs = (attempt: number, initialDelayMs: number): number =>
-  initialDelayMs * BACKOFF_FACTOR ** (attempt - FIRST_ATTEMPT);
-
-const defaultSleep = (ms: number): Promise<void> => delay(ms);
-
 const oidcEndpointOf = (baseUrl: string, audience: string): string => {
   const parsed = new URL(baseUrl);
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
@@ -211,63 +224,16 @@ const oidcEndpointOf = (baseUrl: string, audience: string): string => {
   return `${parsed.toString()}?audience=${encoded}`;
 };
 
-const classifyOidcResponse = async (response: Response): Promise<OidcAttemptResult> => {
-  if (response.ok) {
-    return { status: "ok", response };
-  }
-  const error = new Error(`the OIDC token request returned ${String(response.status)}`);
-  if (isServerError(response.status)) {
-    if (response.body !== null) {
-      await response.body.cancel();
-    }
-    return { status: "transient", error };
-  }
-  return { status: "fatal", error };
-};
-
-const tryOidcFetch = async (
-  endpoint: string,
-  bearerToken: string,
-  fetchImpl: HttpFetch,
-): Promise<OidcAttemptResult> => {
-  try {
-    const response = await fetchImpl(endpoint, {
-      headers: { authorization: `bearer ${bearerToken}` },
-    });
-    return await classifyOidcResponse(response);
-  } catch (error) {
-    return { status: "transient", error };
-  }
-};
-
-const fetchOidcWithRetry = async (
-  target: OidcTarget,
-  attempt = FIRST_ATTEMPT,
-): Promise<Response> => {
-  const outcome = await tryOidcFetch(target.endpoint, target.bearerToken, target.fetch);
-  if (outcome.status === "ok") {
-    return outcome.response;
-  }
-  if (outcome.status === "fatal" || attempt >= target.attempts) {
-    throw outcome.error;
-  }
-  await target.sleep(backoffDelayMs(attempt, target.initialDelayMs));
-  return fetchOidcWithRetry(target, attempt + NEXT);
-};
-
-export const oidcToken = async (
-  audience: string,
-  options: OidcTokenOptions = {},
-): Promise<string> => {
-  const response = await fetchOidcWithRetry({
-    endpoint: oidcEndpointOf(env("ACTIONS_ID_TOKEN_REQUEST_URL"), audience),
-    bearerToken: env("ACTIONS_ID_TOKEN_REQUEST_TOKEN"),
-    attempts: options.attempts ?? ATTEMPTS,
-    initialDelayMs: options.initialDelayMs ?? OIDC_INITIAL_DELAY_MS,
-    fetch: options.fetch ?? globalThis.fetch,
-    sleep: options.sleep ?? defaultSleep,
-  });
-  const token = stringField(await response.json(), "value");
+export const oidcToken = async (audience: string, options: RetryOptions = {}): Promise<string> => {
+  const answer = await jsonWithRetry(
+    {
+      name: "the OIDC token request",
+      url: oidcEndpointOf(env("ACTIONS_ID_TOKEN_REQUEST_URL"), audience),
+      init: { headers: { authorization: `bearer ${env("ACTIONS_ID_TOKEN_REQUEST_TOKEN")}` } },
+    },
+    options,
+  );
+  const token = stringField(answer, "value");
   mask(token);
   return token;
 };

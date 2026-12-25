@@ -40,9 +40,13 @@ const SETTLE_TIME = "20 millis";
 /** @hime5 repo-kit.test.result-cache.lockfile */
 const LOCKFILE = "pnpm-lock.yaml";
 
+/** @hime5 repo-kit.test.result-cache.installed-lockfile */
+const INSTALLED_LOCKFILE = "node_modules/.pnpm/lock.yaml";
+
 /** @hime5 repo-kit.test.result-cache.fixture */
 const FIXTURE: Readonly<Record<string, string>> = {
   [LOCKFILE]: "lockfileVersion: '9.0'\n",
+  [INSTALLED_LOCKFILE]: "lockfileVersion: '9.0'\n",
   "shared.txt": "shared\n",
   "units/a/list.txt": "shared.txt\nunits/a/own.txt\n",
   "units/a/own.txt": "a\n",
@@ -229,6 +233,12 @@ const CASES: readonly ChangeCase[] = [
   {
     name: "computes every unit again after the lockfile changed",
     change: rewritten(LOCKFILE, "lockfileVersion: '9.1'\n"),
+    salt: SALT,
+    computed: EVERYTHING,
+  },
+  {
+    name: "computes every unit again after an install changed the installed packages",
+    change: rewritten(INSTALLED_LOCKFILE, "lockfileVersion: '9.1'\n"),
     salt: SALT,
     computed: EVERYTHING,
   },

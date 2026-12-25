@@ -1,10 +1,15 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Order } from "effect";
+import { Array as Arr, Cause, Effect, Exit, Order } from "effect";
 import { expect } from "vite-plus/test";
 
 import { nodeRepositoryFiles } from "./node-repository-files.ts";
 import { RepositoryFiles } from "./repository-files.ts";
-import { FixtureFiles, fixtureLayer, gitRepositoryWith } from "./repository-fixtures.ts";
+import {
+  FixtureFiles,
+  directoryWith,
+  fixtureLayer,
+  gitRepositoryWith,
+} from "./repository-fixtures.ts";
 
 /** @hime5 repo-kit.test.node-repository-files.skips-untracked-dependencies */
 const skipsUntrackedDependencies = Effect.gen(function* skipsUntrackedDependencies() {
@@ -33,11 +38,52 @@ const listsOnlyTheIndex = Effect.gen(function* listsOnlyTheIndex() {
   expect(Arr.sort(tracked, Order.String)).toStrictEqual([".gitignore", "apps/site/.gitignore"]);
 });
 
+/** @hime5 repo-kit.test.node-repository-files.fails-with-git */
+const failsWithGit = Effect.gen(function* failsWithGit() {
+  const fixtures = yield* FixtureFiles;
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({ "libs/kit/package.json": "{}\n" });
+  yield* fixtures.writeFile(files.join(root, ".git/index"), "broken");
+  const listed = yield* Effect.exit(files.listedFiles(files.join(root, "libs/kit")));
+  const reason = Exit.match(listed, { onFailure: Cause.pretty, onSuccess: String });
+
+  expect(reason).toContain("index file");
+});
+
+/** @hime5 repo-kit.test.node-repository-files.lists-nothing-outside */
+const listsNothingOutside = Effect.gen(function* listsNothingOutside() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({ "package.json": "{}\n" });
+  const listed = yield* files.listedFiles(root);
+
+  expect(listed).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("listed files", (listed) => {
   listed.effect(
     "leaves out untracked node_modules when no .gitignore covers them",
     () => skipsUntrackedDependencies,
   );
+
+  listed.effect(
+    "fails with the reason of Git when Git cannot list a repository, which no file would hide",
+    () => failsWithGit,
+  );
+
+  listed.effect("lists nothing in a directory outside of a repository", () => listsNothingOutside);
+});
+
+/** @hime5 repo-kit.test.node-repository-files.names-ignored-paths */
+const namesIgnoredPaths = Effect.gen(function* namesIgnoredPaths() {
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({ ".gitignore": "生成/\n", "説明.md": "\n" });
+  const ignored = yield* files.ignoredPaths(root, ["生成/一覧.json", "説明.md"]);
+
+  expect(ignored).toStrictEqual(["生成/一覧.json"]);
+});
+
+layer(fixtureLayer)("ignored paths", (ignored) => {
+  ignored.effect("come back as they were asked for, also in Japanese", () => namesIgnoredPaths);
 });
 
 layer(fixtureLayer)("tracked files", (tracked) => {

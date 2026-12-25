@@ -43,10 +43,7 @@ jobs:
         run: vp exec msch --message "$TITLE (#$NUMBER)"
         working-directory: ${{ steps.setup.outputs.root }}
       - if: inputs.full-check
-        env:
-          COMMITS: ${{ github.event.pull_request.commits }}
-        run: git fetch --no-tags --deepen="$COMMITS" origin "$GITHUB_REF"
-        working-directory: ${{ steps.setup.outputs.root }}
+        uses: $/.github/shared-actions/pr-history
       - if: inputs.full-check
         env:
           VPA_BASE: HEAD^1

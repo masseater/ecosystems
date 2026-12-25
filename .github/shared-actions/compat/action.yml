@@ -1,0 +1,17 @@
+name: compat
+description: Check that the given workspaces work with the versions of Node.js and of their peers that they say they support, one after another in this job, so that they share one setup and one runner. A workspace that fails does not keep the others from being checked, and the job fails at the end with an annotation for each
+inputs:
+  workspaces:
+    required: true
+    description: The workspace directories, separated by spaces
+  root:
+    required: true
+    description: The directory the install ran in, which is the root output of the setup action
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ inputs.root }}
+      env:
+        WORKSPACES: ${{ inputs.workspaces }}
+      run: node "$GITHUB_ACTION_PATH/compat.ts"

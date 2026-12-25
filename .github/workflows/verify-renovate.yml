@@ -37,6 +37,7 @@ jobs:
           path: node_modules/.vite/task-cache
           key: vite-task-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
           restore-keys: vite-task-${{ runner.os }}-${{ runner.arch }}-
+      - uses: $/.github/shared-actions/pr-history
       - working-directory: ${{ steps.setup.outputs.root }}
         env:
           GH_TOKEN: ${{ github.token }}

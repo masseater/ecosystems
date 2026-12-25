@@ -1,0 +1,14 @@
+name: pr-history
+description: After a checkout of the merge commit of a pull request with a fetch-depth, fetch every commit before it, without the contents of old files, which git fetches when something reads them, so that HEAD^1..HEAD holds the commits of the pull request and no others. In a clone that is cut anywhere, git takes the old commits of the base that it cannot reach from HEAD^1 for new ones as soon as the branch is behind the base
+runs:
+  using: composite
+  steps:
+    - id: fetch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh auth setup-git
+        if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+          git fetch --no-tags --filter=blob:none --unshallow origin "$GITHUB_SHA"
+        fi

@@ -46,6 +46,9 @@ const STATUS_OK = 200;
 /** @hime5 ecosystems.test.runner.status-forbidden */
 const STATUS_FORBIDDEN = 403;
 
+/** @hime5 ecosystems.test.runner.status-too-many-requests */
+const STATUS_TOO_MANY_REQUESTS = 429;
+
 /** @hime5 ecosystems.test.runner.status-internal-error */
 const STATUS_INTERNAL_ERROR = 500;
 
@@ -72,6 +75,9 @@ const CUSTOM_SECOND_DELAY = 500;
 
 /** @hime5 ecosystems.test.runner.custom-third-delay */
 const CUSTOM_THIRD_DELAY = 1000;
+
+/** @hime5 ecosystems.test.runner.wake-url */
+const WAKE_URL = "https://credentials.masseater.dev/queue/wake";
 
 /** @hime5 ecosystems.test.runner.captured-request */
 interface CapturedRequest {
@@ -306,29 +312,74 @@ test("oidcToken stops retrying 5xx responses after exhausting all attempts", asy
 
 const emptyJsonFetch: HttpFetch = () => Promise.resolve(Response.json({}));
 
-test("brokerJsonWithRetry retries failed responses on the fixed broker origin", async () => {
-  let calls = ZERO;
-  const urls: string[] = [];
-  const fetchImpl: HttpFetch = (url) => {
-    calls += ONE;
-    urls.push(url);
-    if (calls < TWO) {
-      return Promise.resolve(new Response("busy", { status: STATUS_UNAVAILABLE }));
-    }
-    return Promise.resolve(Response.json({ ok: true }));
-  };
+/** @hime5 ecosystems.test.runner.broker-outcome */
+interface BrokerOutcome {
+  readonly urls: readonly string[];
+  readonly delays: readonly number[];
+  readonly answer: unknown;
+}
 
-  const payload = await brokerJsonWithRetry(
+const errorMessage = (error: unknown): string => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
+};
+
+const askBroker = async (statuses: readonly number[]): Promise<BrokerOutcome> => {
+  const urls: string[] = [];
+  const { delays, sleep } = recordDelays();
+  const fetchImpl: HttpFetch = (url) => {
+    const status = statuses[urls.length] ?? STATUS_OK;
+    urls.push(url);
+    return Promise.resolve(Response.json({ status }, { status }));
+  };
+  const answer = await brokerJsonWithRetry(
     "/queue/wake",
     { method: "POST", headers: { authorization: "Bearer jwt" } },
-    { fetch: fetchImpl },
-  );
+    { fetch: fetchImpl, sleep },
+  ).catch(errorMessage);
+  return { urls, delays, answer };
+};
 
-  expect(payload).toStrictEqual({ ok: true });
-  expect(urls).toStrictEqual([
-    "https://credentials.masseater.dev/queue/wake",
-    "https://credentials.masseater.dev/queue/wake",
-  ]);
+test("brokerJsonWithRetry waits longer before every new request to a broker that is down", async () => {
+  const outcome = await askBroker([STATUS_INTERNAL_ERROR, STATUS_UNAVAILABLE]);
+
+  expect(outcome).toStrictEqual({
+    urls: [WAKE_URL, WAKE_URL, WAKE_URL],
+    delays: [DELAY_FIRST, DELAY_SECOND],
+    answer: { status: STATUS_OK },
+  });
+});
+
+test("brokerJsonWithRetry asks again after an answer that asks for fewer requests", async () => {
+  const outcome = await askBroker([STATUS_TOO_MANY_REQUESTS]);
+
+  expect(outcome).toStrictEqual({
+    urls: [WAKE_URL, WAKE_URL],
+    delays: [DELAY_FIRST],
+    answer: { status: STATUS_OK },
+  });
+});
+
+test("brokerJsonWithRetry fails at once when the broker grants nothing", async () => {
+  const outcome = await askBroker([STATUS_FORBIDDEN]);
+
+  expect(outcome).toStrictEqual({
+    urls: [WAKE_URL],
+    delays: [],
+    answer: `POST /queue/wake returned ${String(STATUS_FORBIDDEN)}`,
+  });
+});
+
+test("brokerJsonWithRetry gives up after four requests to a broker that stays down", async () => {
+  const outcome = await askBroker(Array.from({ length: FOUR }, () => STATUS_INTERNAL_ERROR));
+
+  expect(outcome).toStrictEqual({
+    urls: [WAKE_URL, WAKE_URL, WAKE_URL, WAKE_URL],
+    delays: [DELAY_FIRST, DELAY_SECOND, DELAY_THIRD],
+    answer: `POST /queue/wake returned ${String(STATUS_INTERNAL_ERROR)}`,
+  });
 });
 
 test("brokerJsonWithRetry rejects paths that escape the broker origin", async () => {

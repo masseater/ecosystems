@@ -5,6 +5,7 @@ export interface LatestVerifiedInput {
   readonly token: string;
   readonly repository: string;
   readonly verifyJob: string;
+  readonly deployJob: string;
   readonly runId: string;
   readonly runNumber: number;
   readonly refName: string;
@@ -34,38 +35,54 @@ const defaultLog = (line: string): void => {
   console.log(line);
 };
 
+/** @hime5 ecosystems.latest-verified.not-deploying */
+const NOT_DEPLOYING: ReadonlySet<unknown> = new Set(["skipped", "cancelled"]);
+
+/** @hime5 ecosystems.latest-verified.job */
+interface Job {
+  readonly name: string;
+  readonly conclusion: unknown;
+}
+
+const jobsOf = (listed: unknown): readonly Job[] =>
+  arrayField(listed, "jobs").map((job) => ({
+    name: stringField(job, "name"),
+    conclusion: field(job, "conclusion"),
+  }));
+
+const deploysItself = (
+  jobs: readonly Job[],
+  { verifyJob, deployJob }: LatestVerifiedInput,
+): boolean =>
+  jobs.some(({ name, conclusion }) => name === verifyJob && conclusion === "success") &&
+  jobs.some(({ name, conclusion }) => name === deployJob && !NOT_DEPLOYING.has(conclusion));
+
+const requireListed = (jobs: readonly Job[], deployJob: string): void => {
+  if (!jobs.some(({ name }) => name === deployJob)) {
+    throw new Error(
+      `this run lists no job named ${deployJob}, so nothing tells whether a newer run deploys. The job that calls this action has no name of its own`,
+    );
+  }
+};
+
 export const checkLatestVerified = (
   input: LatestVerifiedInput,
   readJson: (args: readonly string[], token: string) => unknown = ghJson,
 ): LatestVerifiedResult => {
-  const current = readJson([`repos/${input.repository}/actions/runs/${input.runId}`], input.token);
-  const workflow = String(field(current, "workflow_id"));
+  const actions = `repos/${input.repository}/actions`;
+  const read = (route: string): unknown => readJson([`${actions}/${route}`], input.token);
+  requireListed(jobsOf(read(`runs/${input.runId}/jobs?per_page=100`)), input.deployJob);
+  const workflow = String(field(read(`runs/${input.runId}`), "workflow_id"));
   const branch = encodeURIComponent(input.refName);
-  const runs = readJson(
-    [
-      `repos/${input.repository}/actions/workflows/${workflow}/runs?branch=${branch}&event=push&per_page=100`,
-    ],
-    input.token,
-  );
-  const newer = arrayField(runs, "workflow_runs").filter(
-    (candidate) => Number(field(candidate, "run_number")) > input.runNumber,
-  );
-  const passed = (run: unknown): boolean => {
-    const id = String(field(run, "id"));
-    const jobs = arrayField(
-      readJson([`repos/${input.repository}/actions/runs/${id}/jobs?per_page=100`], input.token),
-      "jobs",
-    );
-    return jobs.some(
-      (job) =>
-        stringField(job, "name") === input.verifyJob && field(job, "conclusion") === "success",
-    );
-  };
-  const superseding = newer.find((run) => passed(run));
+  const runs = read(`workflows/${workflow}/runs?branch=${branch}&per_page=100`);
+  const superseding = arrayField(runs, "workflow_runs")
+    .filter((candidate) => Number(field(candidate, "run_number")) > input.runNumber)
+    .map((candidate) => String(field(candidate, "id")))
+    .find((id) => deploysItself(jobsOf(read(`runs/${id}/jobs?filter=all&per_page=100`)), input));
   if (superseding === undefined) {
     return { status: "latest" };
   }
-  return { status: "superseded", runId: String(field(superseding, "id")) };
+  return { status: "superseded", runId: superseding };
 };
 
 export const runLatestVerified = (
@@ -79,7 +96,9 @@ export const runLatestVerified = (
     return result;
   }
   const log = deps.log ?? defaultLog;
-  log(`run ${result.runId} of a newer push passed ${input.verifyJob} and supersedes this one`);
+  log(
+    `run ${result.runId} is newer, passed ${input.verifyJob} and deploys itself, so it supersedes this one`,
+  );
   return result;
 };
 
@@ -88,6 +107,7 @@ if (import.meta.main) {
     token: env("GH_TOKEN"),
     repository: env("GITHUB_REPOSITORY"),
     verifyJob: env("VERIFY_JOB"),
+    deployJob: env("GITHUB_JOB"),
     runId: env("GITHUB_RUN_ID"),
     runNumber: Number(env("GITHUB_RUN_NUMBER")),
     refName: env("GITHUB_REF_NAME"),

@@ -5,6 +5,7 @@ import {
   NodeStdio,
 } from "@effect/platform-node-shared";
 import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
+import { ancestors } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
   Effect,
@@ -61,6 +62,9 @@ const TRACKED_ARGS = ["--cached"];
 /** @hime5 repo-kit.node-repository-files.staged-args */
 const STAGED_ARGS = ["--stage"];
 
+/** @hime5 repo-kit.node-repository-files.unquoted-args */
+const UNQUOTED_ARGS = ["-c", "core.quotePath=false"];
+
 /** @hime5 repo-kit.node-repository-files.history-args */
 const HISTORY_ARGS = [
   "log",
@@ -79,50 +83,72 @@ const TAB = "\t";
 /** @hime5 repo-kit.node-repository-files.success */
 const SUCCESS = 0;
 
-/** @hime5 repo-kit.node-repository-files.git-text-type */
-type GitText = (root: string, args: readonly string[]) => Effect.Effect<Option.Option<string>>;
+/** @hime5 repo-kit.node-repository-files.git-directory */
+const GIT_DIRECTORY = ".git";
 
-/** @hime5 repo-kit.node-repository-files.git-text */
-const gitTextService = Effect.gen(function* gitTextService() {
+/** @hime5 repo-kit.node-repository-files.git-answer */
+interface GitAnswer {
+  readonly code: number;
+  readonly text: string;
+  readonly reason: string;
+}
+
+type GitRequest<Answer> = (root: string, args: readonly string[]) => Effect.Effect<Answer>;
+
+/** @hime5 repo-kit.node-repository-files.no-exit-code */
+const NO_EXIT_CODE = -1;
+
+/** @hime5 repo-kit.node-repository-files.git-answers */
+const gitAnswers = Effect.gen(function* gitAnswers() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const gitText: GitText = (root, args) =>
-    Effect.gen(function* readText() {
+  const gitAnswer: GitRequest<GitAnswer> = (root, args) =>
+    Effect.gen(function* answer() {
       const handle = yield* ChildProcess.make("git", args, { cwd: root, stdin: "ignore" });
-      const text = yield* handle.stdout.pipe(Stream.decodeText(), Stream.mkString);
-      const code = yield* handle.exitCode;
-      return Option.liftPredicate(text, () => code === SUCCESS);
+      const [text, reason] = yield* Effect.all(
+        [
+          handle.stdout.pipe(Stream.decodeText(), Stream.mkString),
+          handle.stderr.pipe(Stream.decodeText(), Stream.mkString),
+        ],
+        { concurrency: "unbounded" },
+      );
+      return { code: yield* handle.exitCode, text, reason };
     }).pipe(
       Effect.scoped,
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-      Effect.orElseSucceed(() => Option.none<string>()),
+      Effect.match({
+        onFailure: ({ message }) => ({ code: NO_EXIT_CODE, text: "", reason: message }),
+        onSuccess: (answer) => answer,
+      }),
     );
-  return gitText;
+  return gitAnswer;
 });
 
-/** @hime5 repo-kit.node-repository-files.git-paths-type */
-type GitPaths = (
-  root: string,
-  args: readonly string[],
-  separator: string,
-) => Effect.Effect<readonly string[]>;
+const textOf = ({ code, text }: GitAnswer): Option.Option<string> =>
+  Option.liftPredicate(text, () => code === SUCCESS);
 
-/** @hime5 repo-kit.node-repository-files.git-paths */
-const gitPathsService = Effect.gen(function* gitPathsService() {
-  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const gitPaths: GitPaths = (root, args, separator) =>
-    Effect.gen(function* listPaths() {
-      const handle = yield* ChildProcess.make("git", args, {
-        cwd: root,
-        stdin: "ignore",
-      });
-      const listed = yield* handle.stdout.pipe(Stream.decodeText(), Stream.mkString);
-      return pipe(Str.split(listed, separator), Arr.filter(Str.isNonEmpty));
-    }).pipe(
-      Effect.scoped,
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-      Effect.orElseSucceed((): readonly string[] => []),
-    );
-  return gitPaths;
+const pathsIn = (text: string, separator: string): readonly string[] =>
+  pipe(Str.split(text, separator), Arr.filter(Str.isNonEmpty));
+
+/** @hime5 repo-kit.node-repository-files.git-listings */
+const gitListings = Effect.gen(function* gitListings() {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const gitAnswer = yield* gitAnswers;
+  const isRepository = (directory: string): Effect.Effect<boolean> =>
+    fs.exists(path.join(directory, GIT_DIRECTORY)).pipe(Effect.orElseSucceed(() => false));
+  const listed: GitRequest<readonly string[]> = Effect.fn(function* listed(root, args) {
+    const answer = yield* gitAnswer(root, args);
+    if (answer.code === SUCCESS) {
+      return pathsIn(answer.text, "\0");
+    }
+    const directory = path.resolve(root);
+    const above = yield* Effect.filter([directory, ...ancestors(directory)], isRepository);
+    if (Arr.isReadonlyArrayEmpty(above)) {
+      return [];
+    }
+    return yield* Effect.die(`git ${Arr.join(args, " ")} in ${root}: ${answer.reason}`);
+  });
+  return listed;
 });
 
 const linkName = (entry: string): readonly string[] => {
@@ -168,12 +194,12 @@ const cacheOperations = (
 });
 
 const gitFiles =
-  (gitPaths: GitPaths) =>
-  (root: string, args: readonly string[]): Effect.Effect<readonly string[]> =>
-    gitPaths(root, ["ls-files", "-z", ...args], "\0");
+  (listed: GitRequest<readonly string[]>): GitRequest<readonly string[]> =>
+  (root, args) =>
+    listed(root, ["ls-files", "-z", ...args]);
 
 const gitHistory = (
-  gitText: GitText,
+  gitText: GitRequest<Option.Option<string>>,
 ): Pick<RepositoryFiles["Service"], "commitMessages" | "committedAt"> => ({
   commitMessages: (root, revision) =>
     gitText(root, ["log", `${revision}..HEAD`, "--format=%B%x00"]).pipe(
@@ -193,13 +219,12 @@ const gitHistory = (
 });
 
 const gitOperations = (
-  gitPaths: GitPaths,
-  gitText: GitText,
+  listed: GitRequest<readonly string[]>,
+  gitText: GitRequest<Option.Option<string>>,
 ): Pick<
   RepositoryFiles["Service"],
   | "changedFiles"
   | "ignoredFiles"
-  | "ignoredPaths"
   | "linkedFiles"
   | "listedFiles"
   | "matchingFiles"
@@ -210,7 +235,7 @@ const gitOperations = (
   | "readAtRevision"
   | "trackedFiles"
 > => {
-  const files = gitFiles(gitPaths);
+  const files = gitFiles(listed);
   return {
     listedFiles: (root) => files(root, LISTED_ARGS),
     ownedFiles: (root) => files(root, [...LISTED_ARGS, "--", ...OWNED_PATHSPECS]),
@@ -227,14 +252,37 @@ const gitOperations = (
       ),
     history: (root) => gitText(root, HISTORY_ARGS).pipe(Effect.map(Option.getOrElse(() => ""))),
     changedFiles: (root, revision) =>
-      gitPaths(root, ["diff", "--name-only", "--no-renames", "-z", revision], "\0"),
+      listed(root, ["diff", "--name-only", "--no-renames", "-z", revision]),
     readAtRevision: (root, revision, name) => gitText(root, ["show", `${revision}:${name}`]),
     matchingFiles: (root, pathspecs) => files(root, [...LISTED_ARGS, "--", ...pathspecs]),
     trackedFiles: (root, pathspecs) => files(root, [...TRACKED_ARGS, "--", ...pathspecs]),
     ignoredFiles: (root, pathspecs) => files(root, [...IGNORED_ARGS, "--", ...pathspecs]),
-    ignoredPaths: (root, paths) => gitPaths(root, ["check-ignore", "--", ...paths], "\n"),
   };
 };
+
+/** @hime5 repo-kit.node-repository-files.git-files */
+const gitRepository = Effect.gen(function* gitRepository() {
+  const path = yield* Path.Path;
+  const gitAnswer = yield* gitAnswers;
+  const listed = yield* gitListings;
+  const gitText: GitRequest<Option.Option<string>> = (root, args) =>
+    gitAnswer(root, args).pipe(Effect.map(textOf));
+  const generatedFiles: RepositoryFiles["Service"]["generatedFiles"] = (root) =>
+    gitFiles(listed)(root, ["--", GENERATED_PATHSPEC]).pipe(
+      Effect.map(Arr.map((file) => path.join(root, file))),
+    );
+  const ignoredPaths: RepositoryFiles["Service"]["ignoredPaths"] = (root, paths) =>
+    gitAnswer(root, [...UNQUOTED_ARGS, "check-ignore", "--", ...paths]).pipe(
+      Effect.map(({ text }) => pathsIn(text, "\n")),
+    );
+  return {
+    generatedFiles,
+    ignoredPaths,
+    ...gitOperations(listed, gitText),
+    ...gitHistory(gitText),
+    gitOutput: gitText,
+  };
+});
 
 /** @hime5 repo-kit.node-repository-files.node */
 export const nodeRepositoryFiles = Layer.effect(
@@ -243,16 +291,9 @@ export const nodeRepositoryFiles = Layer.effect(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const digest = yield* Digest.Digest;
-    const gitPaths = yield* gitPathsService;
-    const gitText = yield* gitTextService;
+    const git = yield* gitRepository;
     return RepositoryFiles.of({
-      generatedFiles: (root) =>
-        gitFiles(gitPaths)(root, ["--", GENERATED_PATHSPEC]).pipe(
-          Effect.map(Arr.map((file) => path.join(root, file))),
-        ),
-      ...gitOperations(gitPaths, gitText),
-      ...gitHistory(gitText),
-      gitOutput: gitText,
+      ...git,
       readLink: (file) => fs.readLink(file).pipe(Effect.option),
       readFile: (file) => fs.readFileString(file).pipe(Effect.option),
       exists: (file) => fs.exists(file).pipe(Effect.orElseSucceed(() => false)),

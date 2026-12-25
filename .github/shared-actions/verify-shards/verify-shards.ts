@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { EXIT_FAILURE, env, isRecord } from "#shared/runner.ts";
+import { EXIT_FAILURE, appendTo, env, isRecord, stringField } from "#shared/runner.ts";
 
 /** @hime5 ecosystems.verify-shards.single */
 const SINGLE = 1;
@@ -11,6 +11,9 @@ const VALUE = 1;
 
 /** @hime5 ecosystems.verify-shards.none */
 const NONE = 0;
+
+/** @hime5 ecosystems.verify-shards.no-mark */
+const NO_MARK = "";
 
 /** @hime5 ecosystems.verify-shards.report */
 export interface Report {
@@ -58,20 +61,15 @@ export const reportFrom = (parsed: unknown): readonly Report[] => {
   ];
 };
 
-const reportOf = (file: string): readonly Report[] => {
-  if (!existsSync(file)) {
-    return [];
-  }
-  return reportFrom(JSON.parse(readFileSync(file, "utf8")));
-};
-
-const reportsIn = (directory: string): readonly Report[] => {
+const sentIn = (directory: string, name: string): readonly unknown[] => {
   if (!existsSync(directory)) {
     return [];
   }
-  return readdirSync(directory).flatMap((name) =>
-    reportOf(path.join(directory, name, "report.json")),
-  );
+  const folders = readdirSync(directory).map((shard) => path.join(directory, shard));
+  return [directory, ...folders]
+    .map((folder) => path.join(folder, name))
+    .filter((file) => existsSync(file))
+    .map((file): unknown => JSON.parse(readFileSync(file, "utf8")));
 };
 
 const resultProblems = (result: string): readonly string[] => {
@@ -119,12 +117,26 @@ export const problemsOf = ({ result, reports }: Verification): readonly string[]
   ...assignmentProblems(reports),
 ];
 
+const isWhole = (reports: readonly Report[]): boolean =>
+  problemsOf({ result: "success", reports }).length === NONE;
+
+export const sharedMark = (reports: readonly Report[], marks: readonly string[]): string => {
+  const [mark = NO_MARK, ...others] = new Set(marks);
+  if (!isWhole(reports) || marks.length !== reports.length || others.length > NONE) {
+    return NO_MARK;
+  }
+  return mark;
+};
+
 if (import.meta.main) {
-  const reports = reportsIn(env("VERIFY_REPORTS"));
+  const directory = env("VERIFY_REPORTS");
+  const reports = sentIn(directory, "report.json").flatMap((sent) => reportFrom(sent));
+  const marks = sentIn(directory, "mark.json").map((sent) => stringField(sent, "mark"));
   const target = env("VERIFY_DURATIONS");
   const merged = Object.fromEntries(reports.flatMap((report) => Object.entries(report.durations)));
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, JSON.stringify(merged));
+  appendTo("GITHUB_OUTPUT", { mark: sharedMark(reports, marks), whole: String(isWhole(reports)) });
 
   const problems = problemsOf({ result: env("VERIFY_RESULT"), reports });
   for (const problem of problems) {

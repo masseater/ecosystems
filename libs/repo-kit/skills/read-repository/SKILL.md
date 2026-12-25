@@ -39,6 +39,8 @@ Effect.runPromise(readmes.pipe(Effect.provide(nodeRepositoryFiles)));
 - `trackedFiles(root, pathspecs)` lists only the files in the index.
 - `changedFiles(root, revision)` and `readAtRevision(root, revision, name)` compare with an earlier commit.
 
+The lists are empty in a directory outside of a repository. When Git fails inside one, for example because the index is broken or the repository belongs to another user, they end the program with Git's message, so a check never passes on an empty list.
+
 ### Test with a temporary repository
 
 Build the repository from a record of file names and contents, and run the test in `fixtureLayer`.

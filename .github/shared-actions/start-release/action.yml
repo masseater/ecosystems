@@ -1,0 +1,14 @@
+name: start-release
+description: As the last step of a publish run, start the release workflow on main, which starts the publish runs that waited for this one. It comes after every other job, because the release workflow leaves a workspace alone whose publish run still goes. The run fails when earlier runs of the same workspace on the same commit already ended with success several times, because msch would otherwise start the workspace for ever that its runs never publish
+inputs:
+  workspace:
+    required: true
+    description: The workspace directory of the publish run, which its title names after the word publish
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_TITLE: publish ${{ inputs.workspace }}
+      run: node "$GITHUB_ACTION_PATH/start-release.ts"
