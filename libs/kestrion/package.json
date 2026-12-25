@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/kestrion",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Reads and changes the files of npm and pnpm with Effect, through the readers that npm and pnpm publish: package.json, pnpm-workspace.yaml, pnpm-lock.yaml and where an installed package lives.",
   "keywords": [
     "effect",
