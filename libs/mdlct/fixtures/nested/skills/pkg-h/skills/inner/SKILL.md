@@ -5,7 +5,7 @@ description: Use when a fixture needs a skill of a package that stands in a dire
 
 # inner
 
-## リファレンス
+## References
 
 - [plain](references/plain.md)
 - [framed](references/framed.md)

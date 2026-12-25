@@ -10,20 +10,24 @@ import {
 } from "#shared/runner.ts";
 import type { Request } from "#shared/runner.ts";
 
-/** @hime5 ecosystems.credentials.fields */
-const FIELDS: readonly (readonly [string, string])[] = [
-  ["ATP_APP_PASSWORD", "atpAppPassword"],
-  ["CLAUDE_CODE_OAUTH_TOKEN", "claudeCodeOauthToken"],
-  ["CLOUDFLARE_API_TOKEN", "token"],
-  ["CLOUDFLARE_ACCOUNT_ID", "accountId"],
-  ["GITHUB_APP_TOKEN", "githubToken"],
+/** @hime5 ecosystems.credentials.grant */
+interface Grant {
+  readonly kind: string;
+  readonly key: string;
+  readonly name: string;
+}
+
+/** @hime5 ecosystems.credentials.grants */
+const GRANTS: readonly Grant[] = [
+  { kind: "atproto", key: "atpAppPassword", name: "ATP_APP_PASSWORD" },
+  { kind: "shared", key: "claudeCodeOauthToken", name: "CLAUDE_CODE_OAUTH_TOKEN" },
+  { kind: "cloudflare", key: "token", name: "CLOUDFLARE_API_TOKEN" },
+  { kind: "cloudflare", key: "accountId", name: "CLOUDFLARE_ACCOUNT_ID" },
+  { kind: "github", key: "githubToken", name: "GITHUB_APP_TOKEN" },
 ];
 
-/** @hime5 ecosystems.credentials.npm-fields */
-const NPM_FIELDS: readonly (readonly [string, string])[] = [["NODE_AUTH_TOKEN", "npmToken"]];
-
-/** @hime5 ecosystems.credentials.npm */
-const NPM = "npm";
+/** @hime5 ecosystems.credentials.hub-secrets */
+const HUB_SECRETS = "secrets";
 
 /** @hime5 ecosystems.credentials.separator */
 const SEPARATOR = ",";
@@ -38,6 +42,7 @@ const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
 export interface CredentialsPlan {
   readonly masked: readonly string[];
   readonly entries: Readonly<Record<string, string>>;
+  readonly missing: readonly string[];
 }
 
 /** @hime5 ecosystems.credentials.deps */
@@ -49,21 +54,20 @@ export interface CredentialsDeps {
   readonly writeEnv?: (variable: string, entries: Readonly<Record<string, string>>) => void;
 }
 
-const isSecret = (name: string, value: unknown): value is string =>
-  typeof value === "string" && value !== "" && SECRET_NAME.test(name);
+/** @hime5 ecosystems.credentials.entry */
+type Entry = readonly [name: string, value: string];
 
-const secretEntry = ([name, value]: readonly [string, unknown]): readonly (readonly [
-  string,
-  string,
-])[] => {
-  if (!isSecret(name, value)) {
-    return [];
+const isIssued = (value: unknown): value is string => typeof value === "string" && value !== "";
+
+const secretEntry = ([name, value]: readonly [string, unknown]): readonly Entry[] => {
+  if (isIssued(value) && SECRET_NAME.test(name)) {
+    return [[name, value]];
   }
-  return [[name, value]];
+  return [];
 };
 
 const hubSecretsOf = (response: unknown): Readonly<Record<string, string>> => {
-  const secrets = field(response, "secrets");
+  const secrets = field(response, HUB_SECRETS);
   if (!isRecord(secrets)) {
     return {};
   }
@@ -87,12 +91,25 @@ const queryOf = (kinds: readonly string[]): string => {
   return `?only=${kinds.join(SEPARATOR)}`;
 };
 
-const fieldsOf = (kinds: readonly string[]): readonly (readonly [string, string])[] => {
-  if (kinds.includes(NPM)) {
-    return [...FIELDS, ...NPM_FIELDS];
-  }
-  return FIELDS;
-};
+const grantedEntry =
+  (response: unknown) =>
+  ({ key, name }: Grant): readonly Entry[] => {
+    const value = field(response, key);
+    if (isIssued(value)) {
+      return [[name, value]];
+    }
+    return [];
+  };
+
+const isComplete =
+  (entries: Readonly<Record<string, string>>, hubSecrets: Readonly<Record<string, string>>) =>
+  (kind: string): boolean => {
+    if (kind === HUB_SECRETS) {
+      return Object.keys(hubSecrets).length > NONE;
+    }
+    const grants = GRANTS.filter((grant) => grant.kind === kind);
+    return grants.length > NONE && grants.every(({ name }) => name in entries);
+  };
 
 const topLevelStrings = (response: unknown): readonly string[] => {
   if (!isRecord(response)) {
@@ -105,16 +122,12 @@ export const credentialsPath = (only?: string): string => `/${queryOf(kindsOf(on
 
 export const credentialsFrom = (response: unknown, only?: string): CredentialsPlan => {
   const hubSecrets = hubSecretsOf(response);
-  const granted = fieldsOf(kindsOf(only)).flatMap(([name, key]) => {
-    const value = field(response, key);
-    if (typeof value === "string") {
-      return [[name, value] as const];
-    }
-    return [];
-  });
+  const granted = Object.fromEntries(GRANTS.flatMap(grantedEntry(response)));
+  const isGranted = isComplete(granted, hubSecrets);
   return {
     masked: [...topLevelStrings(response), ...Object.values(hubSecrets)],
-    entries: { ...Object.fromEntries(granted), ...hubSecrets },
+    entries: { ...granted, ...hubSecrets },
+    missing: kindsOf(only).filter((kind) => !isGranted(kind)),
   };
 };
 
@@ -134,6 +147,9 @@ export const runCredentials = async ({
   const plan = credentialsFrom(response, only);
   for (const value of plan.masked) {
     maskValue(value);
+  }
+  if (plan.missing.length > NONE) {
+    throw new Error(`the credential broker grants this job no ${plan.missing.join(", ")}`);
   }
   writeEnv("GITHUB_ENV", plan.entries);
 };

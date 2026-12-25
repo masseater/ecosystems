@@ -1,7 +1,7 @@
 import type { TxtHeaderNode, TxtParagraphNode, TxtParentNode } from "@textlint/ast-node-types";
-import { Array as Arr, Option, Order, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Order, Predicate, String as Str, pipe } from "effect";
 import type { NonEmptyReadonlyArray } from "effect/Array";
-import { SentenceSplitterSyntax, split, splitAST } from "sentence-splitter";
+import { SentenceSplitterSyntax, splitAST } from "sentence-splitter";
 import type {
   SentencePairMarkContext,
   TxtParentNodeWithSentenceNodeContent,
@@ -29,9 +29,6 @@ const SKIPPED_TYPES: ReadonlySet<string> = new Set(["Html", "Comment", "footnote
 
 /** @hime5 textlint-rule-preset-ja.sentences.mark-width */
 const MARK_WIDTH = 1;
-
-/** @hime5 textlint-rule-preset-ja.sentences.no-shift */
-const NO_SHIFT = 0;
 
 /** @hime5 textlint-rule-preset-ja.sentences.symbol */
 const SYMBOL = "記号";
@@ -313,39 +310,4 @@ export const blockSentences = (
   }
   const [start] = block.range;
   return sentencesIn(search, splitAST(paragraphOf(block), SPLIT_OPTIONS).children, -start);
-};
-
-const placedIn =
-  (source: string, text: string) =>
-  (from: number, sentence: Sentence): readonly [number, Sentence] => {
-    const [start, end] = sentence.range;
-    return pipe(
-      Str.slice(from)(source),
-      Str.indexOf(Str.slice(start, end)(text)),
-      Option.match({
-        onNone: () => [from, { ...sentence, range: [NO_SHIFT, source.length] }],
-        onSome: (ahead) => {
-          const at = from + ahead;
-          const after = at + end - start;
-          return [after, { ...sentence, range: [at, after] }];
-        },
-      }),
-    );
-  };
-
-export const textSentences = (
-  search: Search,
-  text: string,
-  source: string,
-): readonly Sentence[] => {
-  const from = pipe(
-    Str.indexOf(text)(source),
-    Option.getOrElse(() => NO_SHIFT),
-  );
-  const [, sentences] = Arr.mapAccum(
-    sentencesIn(search, split(text, SPLIT_OPTIONS), NO_SHIFT),
-    from,
-    placedIn(source, text),
-  );
-  return sentences;
 };

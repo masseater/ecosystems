@@ -1,12 +1,3 @@
-/** @hime5 textlint-rule-preset-ja.test.skill-tasks.configure-preset-solutions */
-export const CONFIGURE_PRESET_SOLUTIONS = {
-  correct: `{ "rules": { "@r_masseater/preset-ja": { "no-ni-aru-file": false } } }`,
-  topLevelRuleKey: `{
-  "rules": { "@r_masseater/preset-ja": true, "@r_masseater/preset-ja/no-ni-aru-file": false }
-}`,
-  unscopedName: `{ "rules": { "preset-ja": { "no-ni-aru-file": false } } }`,
-} as const;
-
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.rewrite-flagged-draft */
 export const REWRITE_FLAGGED_DRAFT = `# 移行メモ
 
@@ -15,6 +6,12 @@ export const REWRITE_FLAGGED_DRAFT = `# 移行メモ
 設定を変えた（理由、互換性）。
 
 手順の詳細は [setup.md](setup.md) にある。
+
+移行は、夜に進める。
+
+対象は設定で絞ることができる。
+
+前回が遅かったのは通信が多かったからだ。
 `;
 
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.rewrite-flagged-solutions */
@@ -26,6 +23,12 @@ export const REWRITE_FLAGGED_SOLUTIONS = {
 互換性を保つために設定を変えた。
 
 手順の詳細は [setup.md](setup.md) に書いてある。
+
+移行は夜に進める。
+
+対象は設定で絞れる。
+
+前回は通信が多かったので遅かった。
 `,
   politeForm: `# 移行メモ
 
@@ -34,6 +37,12 @@ export const REWRITE_FLAGGED_SOLUTIONS = {
 設定を変えた（理由、互換性）。
 
 手順の詳細は [setup.md](setup.md) にあります。
+
+移行は、夜に進めます。
+
+対象は設定で絞ることができます。
+
+前回が遅かったのは通信が多かったからです。
 `,
   quoted: `# 移行メモ
 
@@ -42,6 +51,12 @@ export const REWRITE_FLAGGED_SOLUTIONS = {
 > 設定を変えた（理由、互換性）。
 
 手順の詳細は [setup.md](setup.md) を読む。
+
+移行は夜に進める。
+
+対象は設定で絞れる。
+
+前回は通信が多かったので遅かった。
 `,
 } as const;
 

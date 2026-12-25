@@ -7,13 +7,18 @@ import {
   proseNodes,
   skillNamesIn,
   stringOption,
-  stringsOption,
 } from "@r_masseater/y8";
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
 
 import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 
+import { fieldOf } from "./skill-fields.ts";
 import { skillPlaceOf } from "./skill-place.ts";
+
+/** @hime5 mdlct.skill-names.skill-name-options */
+export interface SkillNameOptions {
+  readonly index?: string;
+}
 
 /** @hime5 mdlct.skill-names.hyphen */
 const HYPHEN = "-";
@@ -40,12 +45,9 @@ const compile = (name: string): RegExp => {
 
 const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
-const declaredName = (context: RuleContext): Option.Option<string> =>
-  pipe(
-    Option.fromNullishOr(context.frontmatter),
-    Option.flatMap((frontmatter) => Option.fromNullishOr(frontmatter["name"])),
-    Option.filter(Predicate.isString),
-  );
+const declaredName = (context: RuleContext): Option.Option<string> => fieldOf(context, "name");
+
+const indexName = stringOption("index");
 
 const ownName = (context: RuleContext): Option.Option<string> =>
   pipe(
@@ -56,7 +58,7 @@ const ownName = (context: RuleContext): Option.Option<string> =>
 const writtenNames = (context: RuleContext): readonly string[] => {
   const text = Str.toLowerCase(context.text);
   return pipe(
-    [...stringsOption({ key: "names", fallback: [] })(context), ...skillNamesIn(context)],
+    skillNamesIn(context),
     Arr.filter((name) => Str.includes(Str.toLowerCase(name))(text)),
     Arr.dedupe,
   );
@@ -64,7 +66,7 @@ const writtenNames = (context: RuleContext): readonly string[] => {
 
 const isIndex = (context: RuleContext): boolean =>
   pipe(
-    stringOption("index")(context),
+    indexName(context),
     Option.exists((index) => Option.contains(declaredName(context), index)),
   );
 
@@ -73,10 +75,7 @@ const bannedNames = (context: RuleContext): readonly string[] => {
   if (Arr.isReadonlyArrayEmpty(written) || isIndex(context)) {
     return [];
   }
-  const allowed = [
-    ...stringsOption({ key: "allow", fallback: [] })(context),
-    ...Option.toArray(ownName(context)),
-  ];
+  const allowed = Arr.getSomes([indexName(context), ownName(context)]);
   return pipe(
     written,
     Arr.filter((name) => !Arr.contains(allowed, name)),

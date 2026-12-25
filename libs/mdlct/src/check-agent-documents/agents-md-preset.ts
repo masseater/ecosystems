@@ -8,9 +8,8 @@ import {
   withOptions,
 } from "@r_masseater/y8-rules";
 
-import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
-import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
+import type { SkillNameOptions } from "#/check-agent-documents/skill-names.ts";
 import type { RuleSet, Rules, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import {
@@ -78,7 +77,6 @@ export const agentsMdPlugin: ReturnType<typeof definePlugin> = definePlugin({
 
 /** @hime5 mdlct.agents-md-preset.agents-md-options */
 export interface AgentsMdOptions {
-  readonly rootTitle?: string;
   readonly sections?: readonly (readonly string[])[];
   readonly commands?: readonly string[];
   readonly stack?: readonly string[];
@@ -87,12 +85,11 @@ export interface AgentsMdOptions {
 
 const option = withOptions(PLUGIN);
 
-const rootRules = ({ sections, commands, stack, rootTitle }: AgentsMdOptions): Rules => ({
+const rootRules = ({ sections, commands, stack }: AgentsMdOptions): Rules => ({
   ...option("length", { max: ROOT_LINES }),
   ...whenGiven((value) => option("sections", { sections: value }))(sections),
   ...whenGiven((headings) => option("commands", { headings }))(commands),
   ...whenGiven((headings) => option("stack-sentence", { headings }))(stack),
-  ...whenGiven((value) => option("title", { rootTitle: value }))(rootTitle),
 });
 
 export const agentsMd = (options: AgentsMdOptions = {}): Y8Settings => ({
@@ -104,7 +101,7 @@ export const agentsMd = (options: AgentsMdOptions = {}): Y8Settings => ({
       rules: {
         ...turned("error")(EVERY),
         ...option("length", { max: WORKSPACE_LINES }),
-        ...option("no-skill-names", skillNameOptions(options.skillNames ?? {})),
+        ...option("no-skill-names", { ...options.skillNames }),
         ...turned("error")(WORKSPACE),
       },
     },

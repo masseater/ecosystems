@@ -1,29 +1,27 @@
 import { definePlugin } from "@r_masseater/y8";
-import { noShouting, noTimeSensitive, turned, whenGiven, withOptions } from "@r_masseater/y8-rules";
+import { noShouting, noTimeSensitive, turned, withOptions } from "@r_masseater/y8-rules";
 
-import { skillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
-import type { SkillNameOptions } from "#/check-agent-documents/skill-name-options.ts";
 import { noSkillNames } from "#/check-agent-documents/skill-names.ts";
+import type { SkillNameOptions } from "#/check-agent-documents/skill-names.ts";
 import type { RuleSet, Y8Settings } from "#/check-agent-documents/y8-types.ts";
 
 import { codePathExists, scriptCommandsOutsideSkillMd } from "./code-path-rules.ts";
 import {
   skillDescriptionPerson,
-  skillListFirst,
   skillNoSteps,
   skillNoWhenSection,
-  skillPurposeFirst,
   skillTitle,
   skillUsecases,
 } from "./skill-rules.ts";
+import { skillListFirst, skillSectionNames } from "./skill-sections.ts";
 
 /** @hime5 mdlct.skill-md-preset.skill */
 const SKILL: RuleSet = {
   plugin: "skill-md",
   rules: {
     title: skillTitle,
-    "purpose-first": skillPurposeFirst,
     usecases: skillUsecases,
+    "section-names": skillSectionNames,
     "list-first": skillListFirst,
     "description-person": skillDescriptionPerson,
     "no-when-section": skillNoWhenSection,
@@ -41,15 +39,12 @@ export const skillMdPlugin: ReturnType<typeof definePlugin> = definePlugin({ rul
 
 /** @hime5 mdlct.skill-md-preset.skill-md-options */
 export interface SkillMdOptions {
-  readonly purpose?: readonly string[];
-  readonly usecases?: readonly string[];
-  readonly lists?: readonly string[];
   readonly skillNames?: SkillNameOptions;
 }
 
 const option = withOptions(SKILL.plugin);
 
-export const skillMd = (options: SkillMdOptions = {}): Y8Settings => ({
+export const skillMd = ({ skillNames = {} }: SkillMdOptions = {}): Y8Settings => ({
   plugins: { [SKILL.plugin]: skillMdPlugin },
   rules: turned("off")(SKILL),
   overrides: [
@@ -57,18 +52,15 @@ export const skillMd = (options: SkillMdOptions = {}): Y8Settings => ({
       files: ["**/skills/*/**/*.md"],
       rules: {
         [`${SKILL.plugin}/no-time-sensitive`]: "error",
-        ...option("no-skill-names", skillNameOptions(options.skillNames ?? {})),
+        ...option("no-skill-names", { ...skillNames }),
       },
     },
     {
       files: ["**/skills/*/SKILL.md"],
       rules: {
         ...turned("error")(SKILL),
-        ...option("no-skill-names", skillNameOptions(options.skillNames ?? {})),
+        ...option("no-skill-names", { ...skillNames }),
         ...option("code-paths-exist", { fromRoot: false }),
-        ...whenGiven((headings) => option("purpose-first", { headings }))(options.purpose),
-        ...whenGiven((headings) => option("usecases", { headings }))(options.usecases),
-        ...whenGiven((lists) => option("list-first", { lists }))(options.lists),
         [`${SKILL.plugin}/script-commands-outside-skill-md`]: "off",
       },
     },

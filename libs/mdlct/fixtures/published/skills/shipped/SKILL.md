@@ -5,7 +5,7 @@ description: Use when a fixture needs a skill of a published package whose refer
 
 # shipped
 
-## リファレンス
+## References
 
 - [plain](references/plain.md)
 - [framed](references/framed.md)
