@@ -10,14 +10,12 @@ import {
   Path,
   Record as Rec,
   Result,
-  Schema,
   String as Str,
   pipe,
 } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import { mdlct } from "#/check-agent-documents/index.ts";
-import { readSkillDocument } from "#/skill/index.ts";
 
 import { intentSkillText } from "./intent-skill.ts";
 import {
@@ -50,12 +48,6 @@ const NEW_SKILL = "skills/configure-widgets/SKILL.md";
 
 /** @hime5 mdlct.test.skill-tasks.workspace-agents */
 const WORKSPACE_AGENTS = "packages/widgets/AGENTS.md";
-
-/** @hime5 mdlct.test.skill-tasks.packed-schema */
-const Packed = Schema.Struct({
-  requires: Schema.String.pipe(Schema.Array, Schema.optionalKey),
-  sources: Schema.String.pipe(Schema.Array, Schema.optionalKey),
-});
 
 /** @hime5 mdlct.test.skill-tasks.expectation */
 interface Expectation {
@@ -112,25 +104,21 @@ const errorsIn =
       Arr.sortBy(Str.Order),
     );
 
-const packedOf = (text: string): typeof Packed.Type =>
+const packedOf = (text: string): string =>
   pipe(
-    readSkillDocument(
-      intentSkillText({ text, file: NEW_SKILL, library: "@acme/widgets", version: "1.4.0" }),
-    ).frontmatter,
-    Option.flatMap(Result.getSuccess),
-    Option.flatMap(Schema.decodeUnknownOption(Packed)),
-    Option.getOrElse((): typeof Packed.Type => ({})),
+    intentSkillText({ text, file: NEW_SKILL, library: "@acme/widgets", version: "1.4.0" }),
+    Result.getOrElse((reason) => reason),
   );
 
 const packedProblems = (text: string): readonly string[] => {
   const packed = packedOf(text);
   return failedOf([
     {
-      holds: Arr.contains(packed.requires ?? [], "install-widgets"),
+      holds: Str.includes("requires:\n  - install-widgets\n")(packed),
       problem: "packed requires lacks install-widgets",
     },
     {
-      holds: Arr.contains(packed.sources ?? [], "src/registry.ts"),
+      holds: Str.includes("sources:\n  - src/registry.ts\n")(packed),
       problem: "packed sources lack src/registry.ts",
     },
   ]);

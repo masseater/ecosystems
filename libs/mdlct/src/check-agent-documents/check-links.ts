@@ -43,9 +43,6 @@ const NO_REF = "the latest revision";
 /** @hime5 mdlct.check-links.commit */
 const COMMIT = /^[0-9a-f]{40}$/u;
 
-const stripSuffix = (url: string): string =>
-  pipe(url, Str.split("#"), Arr.headNonEmpty, Str.split("?"), Arr.headNonEmpty);
-
 /** @hime5 mdlct.check-links.separator */
 const SEPARATOR = "/";
 
@@ -80,15 +77,11 @@ const checkSkillUrl = ({ index, report }: Place, url: string): readonly Finding[
       }),
   });
 
-const checkRelative = (place: Place, url: string): readonly Finding[] => {
-  const path = stripSuffix(url);
-  return Match.value(path).pipe(
-    Match.when("", () => NONE),
-    Match.when(Str.startsWith(SEPARATOR), () => [
-      place.report("absolute-path", `"${url}" must be a path relative to this file.`),
-    ]),
-    Match.orElse(() => NONE),
-  );
+const checkRelative = ({ report }: Place, url: string): readonly Finding[] => {
+  if (Str.startsWith(SEPARATOR)(url)) {
+    return [report("absolute-path", `"${url}" must be a path relative to this file.`)];
+  }
+  return NONE;
 };
 
 const isNonEmptySegment = (part: string | undefined): part is string =>

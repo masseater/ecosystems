@@ -22,7 +22,7 @@ const AUTHORITY = "libs/mdlct/fixtures/scripts/expected.json";
 const RESULT = "result";
 
 /** @hime5 mdlct.test.script-mentions.form */
-type Form = "inline" | "fence" | "expression" | "link" | "prose";
+type Form = "inline" | "fence" | "commented" | "substituted" | "expression" | "link" | "prose";
 
 /** @hime5 mdlct.test.script-mentions.block */
 interface Block {
@@ -63,15 +63,22 @@ const ALLOWED_MENTION: Mention = { kind: "word", text: ALLOWED_SCRIPT, line: 4, 
 /** @hime5 mdlct.test.script-mentions.script */
 interface Script {
   readonly path: string;
-  readonly placeholder: string;
+  readonly written: string;
 }
 
 /** @hime5 mdlct.test.script-mentions.scripts */
 const SCRIPTS: readonly Script[] = [
-  { path: `\${CLAUDE_SKILL_DIR}/scripts/report.ts`, placeholder: "" },
-  { path: "<skill directory>/scripts/build.ts", placeholder: "<skill directory>" },
-  { path: "scripts/lint.ts", placeholder: "" },
-  { path: "./scripts/assert.ts", placeholder: "" },
+  {
+    path: `\${CLAUDE_SKILL_DIR}/scripts/report.ts`,
+    written: `\${CLAUDE_SKILL_DIR}/scripts/report.ts`,
+  },
+  {
+    path: `\${CLAUDE_SKILL_DIR}/scripts/sweep.ts`,
+    written: "$CLAUDE_SKILL_DIR/scripts/sweep.ts",
+  },
+  { path: "<skill directory>/scripts/build.ts", written: "<skill directory>/scripts/build.ts" },
+  { path: "scripts/lint.ts", written: "scripts/lint.ts" },
+  { path: "./scripts/assert.ts", written: "./scripts/assert.ts" },
 ];
 
 /** @hime5 mdlct.test.script-mentions.linked */
@@ -93,12 +100,14 @@ const observedResult = (observations: readonly Observation[]): unknown => {
 const ROWS: Readonly<Record<Form, (path: string) => readonly string[]>> = {
   inline: (path) => [`Run \`node ${path} --json\` first.`, ""],
   fence: (path) => ["```sh", `node ${path} out.html`, "```", ""],
+  commented: (path) => ["```sh", "# Don't skip `this`.", `${path} && ${path}`, "```", ""],
+  substituted: (path) => ["```sh", `echo "Got $(${path}) at \${{ github.sha }}"`, "```", ""],
   expression: () => ["```yaml", `ref: \${{ github.sha }}`, "```", ""],
-  link: () => [`See [the script](${LINKED}) and [the guide](references/guide.md).`, ""],
+  link: () => [`See [the script](${LINKED}#L3) and [the guide](references/guide.md).`, ""],
   prose: () => ["Read scripts/lint.ts before a change.", ""],
 };
 
-const rowsOf = ({ form, script }: Block): readonly string[] => ROWS[form](script.path);
+const rowsOf = ({ form, script }: Block): readonly string[] => ROWS[form](script.written);
 
 const headOf = (plan: Plan): readonly string[] => {
   if (plan.hasFrontmatter) {
@@ -114,13 +123,18 @@ const wordAt = (block: Block, line: number, before: string): Mention => ({
   kind: "word",
   text: block.script.path,
   line,
-  column: before.length + block.script.placeholder.length + ONE,
+  column: before.length + ONE,
 });
 
 /** @hime5 mdlct.test.script-mentions.mentioned */
 const MENTIONED: Readonly<Record<Form, (block: Block, line: number) => readonly Mention[]>> = {
   inline: (block, line) => [wordAt(block, line, "Run `node ")],
   fence: (block, line) => [wordAt(block, line + ONE, "node ")],
+  commented: (block, line) => [
+    wordAt(block, line + ONE + ONE, ""),
+    wordAt(block, line + ONE + ONE, `${block.script.written} && `),
+  ],
+  substituted: (block, line) => [wordAt(block, line + ONE, 'echo "Got $(')],
   expression: () => [],
   link: (_block, line) => [{ kind: "link", text: LINKED, line, column: "See ".length + ONE }],
   prose: () => [],
@@ -154,7 +168,15 @@ const mentionsSpec = (plan: Plan): readonly Mention[] => {
 
 /** @hime5 mdlct.test.script-mentions.block-arbitrary */
 const block = record({
-  form: constantFrom<Form[]>("inline", "fence", "expression", "link", "prose"),
+  form: constantFrom<Form[]>(
+    "inline",
+    "fence",
+    "commented",
+    "substituted",
+    "expression",
+    "link",
+    "prose",
+  ),
   script: constantFrom(...SCRIPTS),
 });
 
@@ -166,10 +188,10 @@ oracleProperty({
   owns: ["src/skill/script-mentions.ts#scriptMentions"],
   law: {
     statement:
-      "scriptMentions lists the script words of allowed-tools, inline code and shell blocks in document order, then the links to scripts, each at its line and column, and nothing of prose, workflow expressions or links to other files. The column of a path under a placeholder such as <skill directory> is the one after the placeholder.",
+      "scriptMentions lists the script words of allowed-tools, inline code and shell blocks in document order, then the links to scripts, each at its line and column, and nothing of prose, comments, workflow expressions or links to other files. A path begins at the first character of its word, $CLAUDE_SKILL_DIR counts as the form with braces, and a link loses the part after # or ?.",
     authority: AUTHORITY,
     limits:
-      "Evaluated on documents of up to 6 blocks with one script each, with and without frontmatter.",
+      "Evaluated on documents of up to 6 blocks with one script each, written once or twice, with and without frontmatter.",
   },
   histories: {
     arbitrary: record({ hasFrontmatter: boolean(), blocks }),

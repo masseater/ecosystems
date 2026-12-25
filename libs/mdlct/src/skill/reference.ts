@@ -1,3 +1,5 @@
+import { SKILL_FILE } from "@r_masseater/glossary";
+import { joinAll } from "@r_masseater/quinvaro";
 import { Option, Schema, String as Str, pipe } from "effect";
 import validate from "validate-npm-package-name";
 
@@ -8,6 +10,12 @@ const SCHEME = "skill:";
 
 /** @hime5 mdlct.reference.fragment-mark */
 const FRAGMENT_MARK = "#";
+
+/** @hime5 mdlct.reference.node-modules */
+const NODE_MODULES = "node_modules";
+
+/** @hime5 mdlct.reference.skills */
+const SKILLS = "skills";
 
 /**
  * @hime5 mdlct.reference.skill-reference
@@ -48,3 +56,7 @@ export const parseSkillUrl = (url: string): Option.Option<SkillReference> =>
 /** @internal */
 export const keyOf = (reference: SkillReference): string =>
   `${reference.package}${FRAGMENT_MARK}${reference.skill}`;
+
+/** @internal */
+export const installedSkillFile = (reference: SkillReference): string =>
+  joinAll([NODE_MODULES, reference.package, SKILLS, reference.skill, SKILL_FILE]);

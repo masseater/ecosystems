@@ -1,3 +1,4 @@
+import { baseName } from "@r_masseater/quinvaro";
 import {
   tag,
   defineRule,
@@ -11,6 +12,8 @@ import {
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
 import type { MarkdownNode, Report, Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
+
+import { skillPlaceOf } from "./skill-place.ts";
 
 /** @hime5 mdlct.skill-names.hyphen */
 const HYPHEN = "-";
@@ -37,63 +40,62 @@ const compile = (name: string): RegExp => {
 
 const patternOf = (name: string): RegExp => patterns.getOrInsertComputed(name, () => compile(name));
 
-/** @hime5 mdlct.skill-names.skill-directory */
-const SKILLS_DIR = "skills";
-
-/** @hime5 mdlct.skill-names.skill-name-offset */
-const ONE = 1;
-
-/** @hime5 mdlct.skill-names.skill-doc-offset */
-const TWO = 2;
-
-const directorySkill = (context: RuleContext): Option.Option<string> => {
-  const parts = Str.split(context.filename, "/");
-  return pipe(
-    Arr.findFirstIndex(parts, (part) => part === SKILLS_DIR),
-    Option.filter((index) => parts.length > index + TWO),
-    Option.flatMap((index) => Arr.get(parts, index + ONE)),
-    Option.filter(Str.isNonEmpty),
-  );
-};
-
-const ownName = (context: RuleContext): readonly string[] =>
+const declaredName = (context: RuleContext): Option.Option<string> =>
   pipe(
     Option.fromNullishOr(context.frontmatter),
     Option.flatMap((frontmatter) => Option.fromNullishOr(frontmatter["name"])),
     Option.filter(Predicate.isString),
-    Option.orElse(() => directorySkill(context)),
-    Option.toArray,
   );
 
-const namesIn = (context: RuleContext): readonly string[] => {
-  const allowed = [...stringsOption({ key: "allow", fallback: [] })(context), ...ownName(context)];
+const ownName = (context: RuleContext): Option.Option<string> =>
+  pipe(
+    declaredName(context),
+    Option.orElse(() => Option.map(skillPlaceOf(context), ({ root }) => baseName(root))),
+  );
+
+const writtenNames = (context: RuleContext): readonly string[] => {
+  const text = Str.toLowerCase(context.text);
   return pipe(
     [...stringsOption({ key: "names", fallback: [] })(context), ...skillNamesIn(context)],
+    Arr.filter((name) => Str.includes(Str.toLowerCase(name))(text)),
     Arr.dedupe,
-    Arr.filter((name) => !Arr.contains(allowed, name)),
   );
 };
 
 const isIndex = (context: RuleContext): boolean =>
   pipe(
-    Option.all({
-      index: stringOption("index")(context),
-      frontmatter: Option.fromNullishOr(context.frontmatter),
-    }),
-    Option.exists(({ index, frontmatter }) => frontmatter["name"] === index),
+    stringOption("index")(context),
+    Option.exists((index) => Option.contains(declaredName(context), index)),
   );
+
+const bannedNames = (context: RuleContext): readonly string[] => {
+  const written = writtenNames(context);
+  if (Arr.isReadonlyArrayEmpty(written) || isIndex(context)) {
+    return [];
+  }
+  const allowed = [
+    ...stringsOption({ key: "allow", fallback: [] })(context),
+    ...Option.toArray(ownName(context)),
+  ];
+  return pipe(
+    written,
+    Arr.filter((name) => !Arr.contains(allowed, name)),
+  );
+};
 
 const messageOf = (name: string): string =>
   `Names the skill ${name} in prose; link it as <skill:package#${name}> instead`;
 
 const textMentions =
   (context: RuleContext, names: readonly string[]) =>
-  (node: MarkdownNode): readonly Report[] =>
-    pipe(
+  (node: MarkdownNode): readonly Report[] => {
+    const text = context.textOf(node);
+    return pipe(
       names,
-      Arr.filter((name) => patternOf(name).test(context.textOf(node))),
+      Arr.filter((name) => patternOf(name).test(text)),
       Arr.map((name): Report => ({ node, message: messageOf(name) })),
     );
+  };
 
 const codeMentions =
   (context: RuleContext, names: readonly string[]) =>
@@ -117,8 +119,10 @@ const isInSkillLink = (node: MarkdownNode): boolean =>
   );
 
 const reportsOf = (context: RuleContext): readonly Report[] => {
-  const names = namesIn(context);
-  const nodes = descendants(context.root);
+  const names = bannedNames(context);
+  if (Arr.isReadonlyArrayEmpty(names)) {
+    return [];
+  }
   return [
     ...pipe(
       proseNodes(context),
@@ -126,7 +130,7 @@ const reportsOf = (context: RuleContext): readonly Report[] => {
       Arr.flatMap(textMentions(context, names)),
     ),
     ...pipe(
-      nodes,
+      descendants(context.root),
       Arr.filter((node) => node.type === tag().code),
       Arr.flatMap(codeMentions(context, names)),
     ),
@@ -138,9 +142,6 @@ export const noSkillNames: Rule = defineRule({
   meta: { description: "Only the index skill names other skills", readsOtherFiles: true },
   create: (context) => ({
     document: (): void => {
-      if (isIndex(context)) {
-        return;
-      }
       for (const report of reportsOf(context)) {
         context.report(report);
       }

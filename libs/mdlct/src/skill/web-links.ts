@@ -43,7 +43,7 @@ export const isArchivedUrl = (url: string): boolean =>
     if (web !== "web" || Predicate.isUndefined(timestamp) || !TIMESTAMP_PATTERN.test(timestamp)) {
       return false;
     }
-    const target = Arr.join(rest, "/");
+    const target = Str.toLowerCase(Arr.join(rest, "/"));
     return (
       Str.split(parsed.pathname, "/").length > ARCHIVE_PREFIX_SEGMENTS &&
       (Str.startsWith("http://")(target) || Str.startsWith("https://")(target))

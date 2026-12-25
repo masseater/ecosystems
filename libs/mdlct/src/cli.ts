@@ -25,7 +25,7 @@ const archive = Effect.fn(function* archive(directory: string) {
   });
   const missing = pipe(
     found,
-    Arr.filter((entry) => Option.isNone(entry.snapshot)),
+    Arr.filter((entry) => Option.isNone(entry.timestamp)),
   );
   yield* Bool.match(Arr.isReadonlyArrayNonEmpty(missing), {
     onTrue: () => Effect.fail(`${missing.length} page(s) could not be archived`),

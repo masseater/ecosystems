@@ -1,13 +1,18 @@
 import { Array as Arr, Effect, FileSystem, Option, Path, pipe } from "effect";
 import type { HttpClient } from "effect/http";
 
-import { linksOf, needsArchive, readSkillDocument, readSkillDocuments } from "#/skill/index.ts";
-import type { SkillDocumentFile } from "#/skill/index.ts";
+import { skillDocumentsIn } from "#/skill/index.ts";
 
-import { withSnapshots } from "./rewrite.ts";
+import { snapshotUrlOf, unarchivedUrlsIn, withSnapshots } from "./rewrite.ts";
 
 /** @hime5 mdlct.archive-links.one-at-a-time */
 const ONE_AT_A_TIME = 1;
+
+/** @hime5 mdlct.archive-links.read-concurrency */
+const READ_CONCURRENCY = 16;
+
+/** @hime5 mdlct.archive-links.utf-8 */
+const UTF_8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 /**
  * @hime5 mdlct.archive-links.archived
@@ -15,7 +20,7 @@ const ONE_AT_A_TIME = 1;
  */
 export interface Archived {
   readonly url: string;
-  readonly snapshot: Option.Option<string>;
+  readonly timestamp: Option.Option<string>;
 }
 
 /**
@@ -26,24 +31,30 @@ export type SnapshotOf = (
   url: string,
 ) => Effect.Effect<Option.Option<string>, never, HttpClient.HttpClient>;
 
-const unarchivedIn = (skill: SkillDocumentFile): readonly string[] =>
-  pipe(
-    linksOf(readSkillDocument(skill.text)),
-    Arr.map((target) => target.url),
-    Arr.filter(needsArchive),
-  );
-
-const rewrite = Effect.fn(function* rewrite(
-  root: string,
-  skill: SkillDocumentFile,
-  snapshots: ReadonlyMap<string, string>,
-) {
+const readText = Effect.fn(function* readText(file: string) {
   const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
-  const text = withSnapshots(skill.text, snapshots);
-  if (text !== skill.text) {
-    yield* fs.writeFileString(path.join(root, skill.file), text);
-  }
+  const bytes = yield* fs.readFile(file).pipe(
+    Effect.asSome,
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeedNone),
+  );
+  return pipe(
+    bytes,
+    Option.flatMap(Option.liftThrowable((read: Uint8Array) => UTF_8.decode(read))),
+  );
+});
+
+const rewrite = Effect.fn(function* rewrite(file: string, timestamps: ReadonlyMap<string, string>) {
+  const fs = yield* FileSystem.FileSystem;
+  const text = yield* readText(file);
+  const changed = pipe(
+    text,
+    Option.map((current) => withSnapshots(current, timestamps)),
+    Option.filter((next) => !Option.contains(text, next)),
+  );
+  yield* Option.match(changed, {
+    onNone: () => Effect.void,
+    onSome: (next) => fs.writeFileString(file, next),
+  });
 });
 
 /** @internal */
@@ -51,22 +62,31 @@ export const archiveRepository = Effect.fn(function* archiveRepository(
   snapshotOf: SnapshotOf,
   root: string,
 ) {
-  const skills = yield* readSkillDocuments(root);
-  const urls = pipe(skills, Arr.flatMap(unarchivedIn), Arr.dedupe);
+  const path = yield* Path.Path;
+  const documents = yield* skillDocumentsIn(root);
+  const files = pipe(
+    documents,
+    Arr.map((file) => path.join(root, file)),
+  );
+  const texts = yield* Effect.forEach(files, readText, { concurrency: READ_CONCURRENCY });
+  const urls = pipe(texts, Arr.getSomes, Arr.flatMap(unarchivedUrlsIn), Arr.dedupe);
   const found = yield* Effect.forEach(
     urls,
-    (url) => Effect.map(snapshotOf(url), (snapshot): Archived => ({ url, snapshot })),
+    (url) => Effect.map(snapshotOf(url), (timestamp): Archived => ({ url, timestamp })),
     { concurrency: ONE_AT_A_TIME },
   );
-  const snapshots = new Map(
+  const timestamps = new Map(
     pipe(
       found,
-      Arr.flatMap(({ url, snapshot }) =>
-        Option.match(snapshot, { onNone: () => [], onSome: (saved) => [[url, saved] as const] }),
+      Arr.flatMap(({ url, timestamp }) =>
+        timestamp.pipe(
+          Option.map((time) => [url, time] as const),
+          Option.toArray,
+        ),
       ),
     ),
   );
-  yield* Effect.forEach(skills, (skill) => rewrite(root, skill, snapshots), {
+  yield* Effect.forEach(files, (file) => rewrite(file, timestamps), {
     concurrency: ONE_AT_A_TIME,
     discard: true,
   });
@@ -74,8 +94,8 @@ export const archiveRepository = Effect.fn(function* archiveRepository(
 });
 
 /** @internal */
-export const archivedLine = ({ url, snapshot }: Archived): string =>
-  Option.match(snapshot, {
+export const archivedLine = ({ url, timestamp }: Archived): string =>
+  Option.match(timestamp, {
     onNone: () => `${url}: no snapshot`,
-    onSome: (saved) => `${url} -> ${saved}`,
+    onSome: (time) => `${url} -> ${snapshotUrlOf(url, time)}`,
   });

@@ -3,7 +3,7 @@ import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, pipe } from "effect";
 import { array, boolean, constantFrom, record } from "fast-check";
 
-import { snapshotUrlOf, withSnapshots } from "./rewrite.ts";
+import { withSnapshots } from "./rewrite.ts";
 
 /** @hime5 mdlct.test.rewrite.runs */
 const RUNS = 100;
@@ -20,22 +20,43 @@ const AUTHORITY = "libs/mdlct/README.md, the command that archives links";
 /** @hime5 mdlct.test.rewrite.result */
 const RESULT = "result";
 
+/** @hime5 mdlct.test.rewrite.page */
+interface Page {
+  readonly url: string;
+  readonly escaped: string;
+}
+
 /** @hime5 mdlct.test.rewrite.first-page */
-const FIRST_PAGE = "https://example.com/article";
+const FIRST_PAGE: Page = {
+  url: "https://example.com/article",
+  escaped: "https://example.com/article",
+};
 
 /** @hime5 mdlct.test.rewrite.second-page */
-const SECOND_PAGE = "https://example.com/other?q=1";
+const SECOND_PAGE: Page = {
+  url: "https://example.com/other?q=$&r=$1",
+  escaped: "https://example.com/other?q=$&amp;r=$1",
+};
 
 /** @hime5 mdlct.test.rewrite.timestamp */
 const TIMESTAMP = "20260101000000";
 
-/** @hime5 mdlct.test.rewrite.shape */
-type Shape = "link" | "autolink" | "bare" | "archived" | "longer" | "prose";
+/** @hime5 mdlct.test.rewrite.archive */
+const ARCHIVE = `https://web.archive.org/web/${TIMESTAMP}/`;
+
+/** @hime5 mdlct.test.rewrite.byte-order-mark */
+const BYTE_ORDER_MARK = "\uFEFF";
+
+/** @hime5 mdlct.test.rewrite.link-shape */
+type LinkShape = "link" | "titled" | "autolink" | "reference" | "footnote";
+
+/** @hime5 mdlct.test.rewrite.other-shape */
+type OtherShape = "archived" | "longer" | "inside" | "bare" | "code" | "fence" | "prose";
 
 /** @hime5 mdlct.test.rewrite.piece */
 interface Piece {
-  readonly shape: Shape;
-  readonly page: string;
+  readonly shape: LinkShape | OtherShape;
+  readonly page: Page;
 }
 
 /** @hime5 mdlct.test.rewrite.plan */
@@ -43,6 +64,14 @@ interface Plan {
   readonly pieces: readonly Piece[];
   readonly hasFirst: boolean;
   readonly hasSecond: boolean;
+  readonly hasMark: boolean;
+}
+
+/** @hime5 mdlct.test.rewrite.target */
+interface Target {
+  readonly page: Page;
+  readonly before: string;
+  readonly label: number;
 }
 
 const observedResult = (observations: readonly Observation[]): unknown => {
@@ -54,38 +83,67 @@ const observedResult = (observations: readonly Observation[]): unknown => {
   return { missingCheckpoint: RESULT };
 };
 
-const archivedUrl = (page: string): string => `https://web.archive.org/web/${TIMESTAMP}/${page}`;
-
-const isSaved = (plan: Plan, page: string): boolean =>
-  (page === FIRST_PAGE && plan.hasFirst) || (page === SECOND_PAGE && plan.hasSecond);
+const isSaved = (plan: Plan, page: Page): boolean =>
+  (page.url === FIRST_PAGE.url && plan.hasFirst) ||
+  (page.url === SECOND_PAGE.url && plan.hasSecond);
 
 /** @hime5 mdlct.test.rewrite.written */
-const WRITTEN: Readonly<Record<Shape, (page: string, target: string) => string>> = {
-  link: (_page, target) => `[page](${target})`,
-  autolink: (_page, target) => `<${target}>`,
-  bare: (_page, target) => target,
-  archived: (page) => `<${archivedUrl(page)}>`,
-  longer: (page) => `<${page}/more>`,
+const WRITTEN: Readonly<Record<Piece["shape"], (target: Target) => string>> = {
+  link: ({ page, before }) => `[page](${before}${page.escaped})`,
+  titled: ({ page, before }) => `[page](<${before}${page.escaped}> "${page.escaped}")`,
+  autolink: ({ page, before }) => `<${before}${page.url}>`,
+  reference: ({ page, before, label }) =>
+    `[page][r${label}]\n- [r${label}]: ${before}${page.escaped}`,
+  footnote: ({ page, before, label }) => `[^f${label}]: [page](${before}${page.escaped})`,
+  archived: ({ page }) => `<${ARCHIVE}${page.url}>`,
+  longer: ({ page }) => `<${page.url}/more>`,
+  inside: ({ page }) => `<https://example.org/?to=${page.url}>`,
+  bare: ({ page }) => page.url,
+  code: ({ page }) => `\`${page.url}\``,
+  fence: ({ page }) => `~~~\n  ${page.url}\n  ~~~`,
   prose: () => "prose",
 };
 
-const documentOf = (plan: Plan, targetOf: (page: string) => string): string =>
-  pipe(
+const documentOf = (plan: Plan, beforeOf: (page: Page) => string): string => {
+  const body = pipe(
     plan.pieces,
-    Arr.map(({ shape, page }) => `- ${WRITTEN[shape](page, targetOf(page))}\n`),
+    Arr.map(({ shape, page }, label) => {
+      const text = WRITTEN[shape]({ page, before: beforeOf(page), label });
+      return `- ${text}\n`;
+    }),
     Arr.join(""),
   );
-
-const savedPage = (plan: Plan, page: string): string => {
-  if (isSaved(plan, page)) {
-    return archivedUrl(page);
+  if (plan.hasMark) {
+    return `${BYTE_ORDER_MARK}${body}`;
   }
-  return page;
+  return body;
 };
+
+const archiveBefore =
+  (plan: Plan) =>
+  (page: Page): string => {
+    if (isSaved(plan, page)) {
+      return ARCHIVE;
+    }
+    return "";
+  };
 
 /** @hime5 mdlct.test.rewrite.piece-arbitrary */
 const piece = record({
-  shape: constantFrom<Shape[]>("link", "autolink", "bare", "archived", "longer", "prose"),
+  shape: constantFrom<Piece["shape"][]>(
+    "link",
+    "titled",
+    "autolink",
+    "reference",
+    "footnote",
+    "archived",
+    "longer",
+    "inside",
+    "bare",
+    "code",
+    "fence",
+    "prose",
+  ),
   page: constantFrom(FIRST_PAGE, SECOND_PAGE),
 });
 
@@ -100,23 +158,29 @@ oracleProperty({
   ],
   law: {
     statement:
-      "withSnapshots points every link, autolink and bare URL of a saved page at its archived copy, and leaves archived copies, longer URLs, unsaved pages and prose as they are.",
+      "withSnapshots points every link to a saved page at its archived copy, however the link is written, and changes no other character: archived copies, longer URLs, URLs inside other URLs, unsaved pages, bare URLs, code and prose stay as they are.",
     authority: AUTHORITY,
-    limits: "Evaluated on lists of up to 8 lines over two pages, each saved or not.",
+    limits:
+      "Evaluated on lists of up to 8 lines over two pages, each saved or not, with and without a byte order mark.",
   },
   histories: {
-    arbitrary: record({ pieces, hasFirst: boolean(), hasSecond: boolean() }),
+    arbitrary: record({
+      pieces,
+      hasFirst: boolean(),
+      hasSecond: boolean(),
+      hasMark: boolean(),
+    }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
   },
-  model: (plan: Plan) => documentOf(plan, (page) => savedPage(plan, page)),
+  model: (plan: Plan) => documentOf(plan, archiveBefore(plan)),
   driver: (plan: Plan, observe) => {
     const saved = pipe(
       [FIRST_PAGE, SECOND_PAGE],
       Arr.filter((page) => isSaved(plan, page)),
-      Arr.map((page) => [page, snapshotUrlOf(page, TIMESTAMP)] as const),
+      Arr.map(({ url }) => [url, TIMESTAMP] as const),
     );
-    const document = documentOf(plan, (page) => page);
+    const document = documentOf(plan, () => "");
     observe(RESULT, withSnapshots(document, new Map(saved)));
   },
   check: (_plan, observations, expected) =>

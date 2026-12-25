@@ -13,6 +13,8 @@ import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
 import { scriptMentions } from "#/skill/index.ts";
 
+import { skillPlaceOf } from "./skill-place.ts";
+
 /** @hime5 mdlct.code-path-rules.nested-segments */
 const TWO = 2;
 
@@ -96,24 +98,11 @@ export const codePathExists: Rule = defineRule({
   }),
 });
 
-/** @hime5 mdlct.code-path-rules.skills-directory */
-const SKILLS_DIRECTORY = "skills";
-
 /** @hime5 mdlct.code-path-rules.scripts-part */
 const SCRIPTS_PART = "scripts/";
 
-/** @hime5 mdlct.code-path-rules.skill-root-depth */
-const SKILL_ROOT_DEPTH = 2;
-
-const skillRootOf = (file: string): Option.Option<string> => {
-  const parts = segments(file);
-  return pipe(
-    parts,
-    Arr.findLastIndex((part) => Str.Equivalence(part, SKILLS_DIRECTORY)),
-    Option.filter((index) => index + SKILL_ROOT_DEPTH < parts.length),
-    Option.map((index) => Arr.join(Arr.take(parts, index + SKILL_ROOT_DEPTH), SEPARATOR)),
-  );
-};
+/** @hime5 mdlct.code-path-rules.scripts-directory */
+const SCRIPTS_DIRECTORY = "scripts";
 
 const scriptPartOf = (word: string): Option.Option<string> =>
   pipe(
@@ -129,7 +118,10 @@ export const scriptCommandsOutsideSkillMd: Rule = defineRule({
   },
   create: (context) => ({
     document: (): void => {
-      for (const root of Option.toArray(skillRootOf(context.filename))) {
+      if (!Str.includes(SCRIPTS_DIRECTORY)(context.text)) {
+        return;
+      }
+      for (const { root } of Option.toArray(skillPlaceOf(context))) {
         const found = pipe(
           scriptMentions(context.text),
           Arr.filter(({ kind }) => kind === "word"),

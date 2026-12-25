@@ -1,28 +1,18 @@
-import { SKILL_FILE } from "@r_masseater/glossary";
-import { defineRule, directoryOf, skillNameFromPath } from "@r_masseater/y8";
-import { Array as Arr, Option, Predicate, String as Str, Struct, pipe } from "effect";
+import { defineRule, skillNameFromPath } from "@r_masseater/y8";
+import { Array as Arr, Option, Predicate, Struct, pipe } from "effect";
 
 import type { Rule, RuleContext } from "#/check-agent-documents/y8-types.ts";
-import { keyOf } from "#/skill/index.ts";
+import { installedSkillFile, keyOf } from "#/skill/index.ts";
 import type { SkillIndex, SkillReference } from "#/skill/index.ts";
 
-import { checkDocumentFrontmatter, checkFrontmatter } from "./check-frontmatter.ts";
+import { checkFrontmatter } from "./check-frontmatter.ts";
 import { checkHeadings } from "./check-headings.ts";
 import { checkLinks } from "./check-links.ts";
 import { checkReachability } from "./check-reachability.ts";
 import type { Finding, RuleId } from "./finding.ts";
 
-/** @hime5 mdlct.dialect-rules.separator */
-const SEPARATOR = "/";
-
 /** @hime5 mdlct.dialect-rules.root */
 const ROOT = "";
-
-/** @hime5 mdlct.dialect-rules.node-modules */
-const NODE_MODULES = "node_modules";
-
-/** @hime5 mdlct.dialect-rules.skills */
-const SKILLS = "skills";
 
 const nameOf = (context: RuleContext, file: string): Option.Option<string> =>
   pipe(
@@ -47,11 +37,8 @@ const localKeysOf = (context: RuleContext): ReadonlySet<string> =>
     ),
   );
 
-const installedPath = (reference: SkillReference): string =>
-  Arr.join([NODE_MODULES, reference.package, SKILLS, reference.skill, SKILL_FILE], SEPARATOR);
-
 const installed = (context: RuleContext, reference: SkillReference): boolean => {
-  const text = context.readText(installedPath(reference));
+  const text = context.readText(installedSkillFile(reference));
   return Option.isSome(Option.fromUndefinedOr(text));
 };
 
@@ -65,27 +52,11 @@ const indexOf = (context: RuleContext): SkillIndex => {
   };
 };
 
-const directoryNameOf = (context: RuleContext): string =>
-  pipe(
-    Str.split(SEPARATOR)(directoryOf(context.filename)),
-    Arr.last,
-    Option.getOrElse(() => ROOT),
-  );
-
-const isSkillMd = (file: string): boolean =>
-  Option.contains(Arr.last(Str.split(SEPARATOR)(file)), SKILL_FILE);
-
-const frontmatterFindingsOf = (context: RuleContext): readonly Finding[] =>
-  Option.match(Option.liftPredicate(context.filename, isSkillMd), {
-    onNone: () => checkDocumentFrontmatter(context),
-    onSome: () => checkFrontmatter(context, directoryNameOf(context)),
-  });
-
 const findingsOf = (context: RuleContext): readonly Finding[] =>
   Option.match(nameOf(context, context.filename), {
     onNone: (): readonly Finding[] => [],
     onSome: () => [
-      ...frontmatterFindingsOf(context),
+      ...checkFrontmatter(context),
       ...checkHeadings(context),
       ...checkLinks(context, indexOf(context)),
       ...checkReachability(context),

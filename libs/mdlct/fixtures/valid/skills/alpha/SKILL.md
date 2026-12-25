@@ -11,7 +11,7 @@ description: Use when a fixture needs a skill that follows every rule of the dia
 
 ## 手順
 
-1. Read [the details](references/details.md).
+1. Read [the details](references/details.md) and [the two words](references/two%20words.md#two-words).
 2. Use <skill:pkg-a#beta> while you work.
 
 ## 出典

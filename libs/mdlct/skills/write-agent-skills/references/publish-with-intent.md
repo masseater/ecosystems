@@ -58,5 +58,6 @@ sources:
 - `requires` holds only the skills under `## 前提` that belong to the same package; skills of other packages stay as links in the body.
 - `sources` holds the relative links anywhere in the body that resolve to files of the package, outside the skill's own directory and other than another skill's `SKILL.md`.
 - Fields outside the Agent Skills specification move under `metadata` as strings, and a skill nested below another skill directory gets `type: sub-skill`.
+- A `SKILL.md` without frontmatter, or with frontmatter that is not a valid YAML mapping, stops the command with the name of the file.
 
 Check the packed result with `intent validate` from `@tanstack/intent` on the unpacked `package/skills`.

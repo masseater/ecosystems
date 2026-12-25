@@ -1,5 +1,14 @@
 import { SKILL_FILE } from "@r_masseater/glossary";
-import { Array as Arr, Effect, FileSystem, Path, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  FileSystem,
+  Path,
+  Result,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 
 import { intentSkillText } from "./intent-skill.ts";
 
@@ -33,10 +42,12 @@ export const generateIntent = Effect.fn(function* generateIntent(root: string) {
     Effect.fnUntraced(function* rewrite(file: string) {
       const absolute = path.join(root, file);
       const text = yield* fs.readFileString(absolute);
-      yield* fs.writeFileString(
-        absolute,
+      const rewritten = yield* pipe(
         intentSkillText({ text, file, library: manifest.name, version: manifest.version }),
+        Result.mapError((reason) => `${file}: ${reason}`),
+        Effect.fromResult,
       );
+      yield* fs.writeFileString(absolute, rewritten);
     }),
     { concurrency: 1, discard: true },
   );
