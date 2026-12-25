@@ -514,8 +514,8 @@ catalogs:
       specifier: 11.1.2
       version: 11.1.2
     sentence-splitter:
-      specifier: 5.1.1
-      version: 5.1.1
+      specifier: 5.1.2
+      version: 5.1.2
     shiki:
       specifier: 4.7.0
       version: 4.7.0
@@ -1717,7 +1717,7 @@ importers:
         version: 0.3.25
       sentence-splitter:
         specifier: 'catalog:'
-        version: 5.1.1
+        version: 5.1.2
       size-limit:
         specifier: 'catalog:'
         version: 14.3.0
@@ -9332,8 +9332,8 @@ packages:
     resolution: {integrity: sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==}
     engines: {node: '>= 18'}
 
-  sentence-splitter@5.1.1:
-    resolution: {integrity: sha512-FxDt/VbdRcfVEZnTAbg2RhBuqD0bju/VMQDTD+BTcL0XcqXCmkYh60Q+0hU3K68GkLCZ9SXA4JL5/68W3BWevg==}
+  sentence-splitter@5.1.2:
+    resolution: {integrity: sha512-SYlwb7U6HMSF085c+9/H/oavBk1/ar4T0IeB6CnpjvebSvhF7tnYgc0ual7+CbGLoEpO9Llewta8VSOqYUjDMg==}
 
   seroval-plugins@1.8.0:
     resolution: {integrity: sha512-96vBb12rDvPPwdKUgWw1op3fGq8AVBFOr0IllbnM72yR5J9WWXF18cQ4g1XfDO7HCyh2dt70P3XdtyRayP8FWg==}
@@ -12422,7 +12422,7 @@ snapshots:
       '@r_masseater/oxlint-typed-rules-react': 0.2.0(@r_masseater/oxlint-typed-rules@0.19.0(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(tsrs@7.1.0))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(tsrs@7.1.0)
       '@r_masseater/oxlint-typed-rules-tanstack': 0.2.0(@r_masseater/oxlint-typed-rules@0.19.0(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(tsrs@7.1.0))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(tsrs@7.1.0)
       '@r_masseater/quinvaro': 0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.21)
-      '@r_masseater/textlint-rule-preset-ja': 0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.21))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(sentence-splitter@5.1.1)(string-width@9.0.0)
+      '@r_masseater/textlint-rule-preset-ja': 0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.21))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(sentence-splitter@5.1.2)(string-width@9.0.0)
       '@r_masseater/vpa': 0.6.2(4fa52a4dc96498984792585b745cc31b)
       '@r_masseater/vpa-attw': 0.4.5(8b6f8613bd807d4e19d2ffadc5b940e7)
       '@r_masseater/vpa-commitlint': 0.4.3(74a62ff289024b9989a1f5d0a1d4b41c)
@@ -12458,7 +12458,7 @@ snapshots:
       pathe: 2.0.3
       rolldown: 1.5.1
       semver: 7.8.6
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       sql-parser-cst: 0.48.0
       string-width: 9.0.0
       textlint-filter-rule-allowlist: 4.0.0(textlint@16.2.0(supports-color@10.2.2))
@@ -12555,7 +12555,7 @@ snapshots:
       pathe: 2.0.3
       tsrs: 7.1.0
 
-  '@r_masseater/textlint-rule-preset-ja@0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.21))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(sentence-splitter@5.1.1)(string-width@9.0.0)':
+  '@r_masseater/textlint-rule-preset-ja@0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.21))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(sentence-splitter@5.1.2)(string-width@9.0.0)':
     dependencies:
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@effect/sql-sqlite-node': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -12564,7 +12564,7 @@ snapshots:
       lindera: 7.4.2
     optionalDependencies:
       '@r_masseater/glossary': 0.2.1
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
     transitivePeerDependencies:
       - '@r_masseater/quinvaro'
       - string-width
@@ -14183,7 +14183,7 @@ snapshots:
 
   '@textlint-rule/textlint-rule-no-unmatched-pair@2.0.4':
     dependencies:
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
 
   '@textlint/ast-node-types@12.6.1': {}
@@ -17870,7 +17870,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  sentence-splitter@5.1.1:
+  sentence-splitter@5.1.2:
     dependencies:
       '@textlint/ast-node-types': 16.2.0
 
@@ -18230,7 +18230,7 @@ snapshots:
 
   textlint-rule-max-comma@4.0.0:
     dependencies:
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-util-to-string: 3.3.6
 
   textlint-rule-max-kanji-continuous-len@1.1.1:
@@ -18241,7 +18241,7 @@ snapshots:
   textlint-rule-max-ten@5.0.1:
     dependencies:
       kuromojin: 3.1.0
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
 
@@ -18252,20 +18252,20 @@ snapshots:
   textlint-rule-no-doubled-conjunction@3.0.2:
     dependencies:
       kuromojin: 3.1.0
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
 
   textlint-rule-no-doubled-conjunctive-particle-ga@3.0.1:
     dependencies:
       kuromojin: 3.1.0
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
 
   textlint-rule-no-doubled-joshi@5.1.2:
     dependencies:
       kuromojin: 3.1.0
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
 
@@ -18347,7 +18347,7 @@ snapshots:
   textlint-rule-sentence-length@5.2.1:
     dependencies:
       '@textlint/regexp-string-matcher': 2.0.2
-      sentence-splitter: 5.1.1
+      sentence-splitter: 5.1.2
       textlint-rule-helper: 2.6.0
       textlint-util-to-string: 3.3.6
 

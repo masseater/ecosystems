@@ -21,7 +21,18 @@ const AUTHORITY = "https://github.com/azu/kuromojin and the IPADIC dictionary";
 const RESULT = "result";
 
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.pieces */
-const PIECES = ["すもも", "を食べる", "走らない", " ", "🍣", "masseater", "。", "\n", "1"] as const;
+const PIECES = [
+  "すもも",
+  "を食べる",
+  "走らない",
+  " ",
+  "\uFEFF",
+  "🍣",
+  "masseater",
+  "。",
+  "\n",
+  "1",
+] as const;
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
@@ -77,7 +88,8 @@ oracleProperty({
     statement:
       "The morphemes of tokenize, joined in order, are the text itself with its spaces, and each word_position is the 1-based UTF-16 offset of its morpheme.",
     authority: AUTHORITY,
-    limits: "Evaluated on texts of up to 8 pieces of Japanese, Latin, an emoji and white space.",
+    limits:
+      "Evaluated on texts of up to 8 pieces of Japanese, Latin, an emoji, white space and a zero width no-break space.",
   },
   histories: {
     arbitrary: array(constantFrom(...PIECES), { maxLength: 8 }),

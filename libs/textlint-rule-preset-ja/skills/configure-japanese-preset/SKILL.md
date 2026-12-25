@@ -12,10 +12,10 @@ The preset holds two rules: `no-taigendome` (a sentence that ends in a bare noun
 1. Install textlint, the preset and every package the preset imports. Node.js 26.13.1 or later is required.
 
    ```sh
-   vp add -D textlint @r_masseater/textlint-rule-preset-ja sentence-splitter effect @effect/platform-node-shared
+   vp add -D textlint @r_masseater/textlint-rule-preset-ja sentence-splitter effect @effect/platform-node-shared @effect/sql-sqlite-node
    ```
 
-   `sentence-splitter` is marked optional only because the `/kuromojin` entry does not need it; the preset entry imports it, so it must be installed. `effect` and `@effect/platform-node-shared` (`^4.1.0`) are required peers.
+   `sentence-splitter` is marked optional only because the `/kuromojin` entry does not need it; the preset entry imports it, so it must be installed. `effect` and `@effect/platform-node-shared` (`^4.2.0`) and `@effect/sql-sqlite-node` (`^4.1.0`) are required peers.
 
 2. Turn the preset on in `.textlintrc.json` under the key `@r_masseater/preset-ja`:
 
@@ -68,11 +68,11 @@ A sentence ends at `。`, `．`, `！` or `？`. `no-taigendome` also checks the
 
 ### Check JavaScript or TypeScript files such as slides
 
-When the linted file path ends in `.js`, `.jsx`, `.ts` or `.tsx`, `no-taigendome` reads string nodes too and adds a second check: a short topic followed by a comma, such as 「人は、考える。」, is reported with a message about 短い主題. That check never runs on Markdown. textlint only lints these files through a plugin that handles the extension; without one it stops with `Not found available plugin for .tsx`.
+When the linted file path ends in `.js`, `.jsx`, `.ts` or `.tsx`, `no-taigendome` also reads string nodes outside paragraphs and headings and adds a second check: a short topic followed by a comma, such as 「人は、考える。」, is reported with a message about 短い主題. That check never runs on Markdown. textlint only lints these files through a plugin that handles the extension; without one it stops with `Not found available plugin for .tsx`.
 
 ### Run it in CI or offline
 
-The first tokenization downloads the Lindera IPADIC dictionary from Lindera's GitHub release and unpacks it into `$XDG_CACHE_HOME/textlint-rule-preset-ja/lindera-ipadic-<lindera version>/` (or `~/.cache/...` when `XDG_CACHE_HOME` is unset). Later runs read the cache. In CI, either allow access to `github.com` or restore that folder from a cache keyed on the installed `lindera` version. `no-ni-aru-file` needs no dictionary.
+A rule loads the Lindera IPADIC dictionary at the first sentence it cannot rule out by its characters: one with `、` or `，` for `no-taigendome`, one with にあ for `no-ni-aru-file`. The first load downloads the dictionary from Lindera's GitHub release and unpacks it into `$XDG_CACHE_HOME/textlint-rule-preset-ja/lindera-ipadic-<lindera version>/` (or `~/.cache/...` when `XDG_CACHE_HOME` is unset). Later runs read the cache. In CI, either allow access to `github.com` or restore that folder from a cache keyed on the installed `lindera` version.
 
 ## Common Mistakes
 
@@ -97,7 +97,7 @@ textlint ignores the second key and keeps reporting `@r_masseater/ja/no-ni-aru-f
 
 ### HIGH: First run without network or cache
 
-With no cached dictionary and no network, linting a Japanese sentence fails with `TypeError: Cannot set property message of HttpClientError which has only a getter`. That message hides the cause: the dictionary download failed. Allow the download once or restore the cache folder described above.
+With no cached dictionary and no network, linting stops with `DictionaryError: could not download https://github.com/lindera/lindera/releases/download/...`. Allow the download once or restore the cache folder described above. A process that stays up, such as an editor's language server, tries the download again at the next lint.
 
 ### MEDIUM: Leaving out sentence-splitter
 
