@@ -140,10 +140,11 @@ Run textlint on the edited files. The task is done when no `@r_masseater/ja/*` f
 
 ## 出典
 
-- [no-taigendome](../../src/check-taigendome/no-taigendome.ts) and [its tests](../../src/check-taigendome/no-taigendome.boundary.test.ts)
-- [no-topic-comma](../../src/check-topic-comma/no-topic-comma.ts) and [its tests](../../src/check-topic-comma/no-topic-comma.boundary.test.ts)
-- [no-koto-ga-dekiru](../../src/check-koto-ga-dekiru/no-koto-ga-dekiru.ts) and [its tests](../../src/check-koto-ga-dekiru/no-koto-ga-dekiru.boundary.test.ts)
-- [no-nowa-karada](../../src/check-nowa-karada/no-nowa-karada.ts) and [its tests](../../src/check-nowa-karada/no-nowa-karada.boundary.test.ts)
-- [no-ni-aru-file](../../src/check-ni-aru-file/no-ni-aru-file.ts) and [its tests](../../src/check-ni-aru-file/no-ni-aru-file.boundary.test.ts)
+- [no-taigendome](../../src/check-taigendome/no-taigendome.ts)
+- [no-topic-comma](../../src/check-topic-comma/no-topic-comma.ts)
+- [no-koto-ga-dekiru](../../src/check-koto-ga-dekiru/no-koto-ga-dekiru.ts)
+- [no-nowa-karada](../../src/check-nowa-karada/no-nowa-karada.ts)
+- [no-ni-aru-file](../../src/check-ni-aru-file/no-ni-aru-file.ts)
+- [the tests of the rules](../../src/index.boundary.test.ts)
 - [sentence splitting](../../src/sentences/sentences.ts)
 - [task check](../../src/skill-tasks.boundary.test.ts)
