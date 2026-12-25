@@ -5,20 +5,19 @@ import type {
   TxtParagraphNode,
   TxtStrNode,
 } from "@textlint/ast-node-types";
-import type { TextlintRuleContext, TextlintRuleModule } from "@textlint/types";
-import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
+import type { TextlintRuleModule } from "@textlint/types";
+import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 
-import { getTokenizer } from "#/morphemes/index.ts";
-import type { Tokenizer } from "#/morphemes/index.ts";
 import {
   blockSentences,
   encloses,
   isComma,
   isSymbol,
   isTrailingSymbol,
+  reporterOf,
   textSentences,
 } from "#/sentences/index.ts";
-import type { Pair, Range, Reading, Sentence, Word } from "#/sentences/index.ts";
+import type { Pair, Search, TokenizedSentence, Word } from "#/sentences/index.ts";
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.quotation-marks */
 const QUOTATION_MARKS: ReadonlySet<string> = new Set(["「", "『"]);
@@ -28,9 +27,6 @@ const PARENTHESIS_MARKS: ReadonlySet<string> = new Set(["(", "（"]);
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.footnote-definition-type */
 const FOOTNOTE_DEFINITION_TYPE = "footnoteDefinition";
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.no-offset */
-const NO_OFFSET = 0;
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.noun */
 const NOUN = "名詞";
@@ -50,8 +46,11 @@ const AUXILIARY_STEM = "助動詞語幹";
 /** @hime5 textlint-rule-preset-ja.no-taigendome.quoted-by */
 const QUOTED_BY = new Set([FOOTNOTE_DEFINITION_TYPE, "BlockQuote"]);
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.whole */
-const WHOLE: ReadonlySet<string> = new Set();
+/** @hime5 textlint-rule-preset-ja.no-taigendome.blocks */
+const BLOCKS = new Set(["Paragraph", "Header"]);
+
+/** @hime5 textlint-rule-preset-ja.no-taigendome.search */
+const SEARCH: Search = { whole: new Set(), sought: ["、", "，"] };
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.taigendome-message */
 const TAIGENDOME_MESSAGE =
@@ -64,14 +63,8 @@ const TOPIC_MESSAGE =
 /** @hime5 textlint-rule-preset-ja.no-taigendome.unit */
 type Unit = Word | { readonly kind: "quotation"; readonly at: number };
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.finding */
-type Finding = Readonly<{ message: string; range: Range }>;
-
 /** @hime5 textlint-rule-preset-ja.no-taigendome.check */
-type Check = Readonly<{ message: string; test: (sentence: Sentence) => boolean }>;
-
-/** @hime5 textlint-rule-preset-ja.no-taigendome.sentences-of */
-type SentencesOf = (reading: Reading) => readonly Sentence[];
+type Check = Readonly<{ message: string; test: (sentence: TokenizedSentence) => boolean }>;
 
 const opensWith =
   (marks: ReadonlySet<string>) =>
@@ -98,12 +91,12 @@ const isQuotation = opensWith(QUOTATION_MARKS);
 
 const isParenthesis = opensWith(PARENTHESIS_MARKS);
 
-const quotationsOf = ({ pairs }: Sentence): readonly Pair[] =>
+const quotationsOf = ({ pairs }: TokenizedSentence): readonly Pair[] =>
   outermost(pipe(pairs, Arr.filter(isQuotation)));
 
 const quotationOf = ({ range: [open] }: Pair): Unit => ({ kind: "quotation", at: open });
 
-const unitsOf = (sentence: Sentence): readonly Unit[] => {
+const unitsOf = (sentence: TokenizedSentence): readonly Unit[] => {
   const quotations = quotationsOf(sentence);
   const quoted = insideAny(quotations);
   const unquoted = pipe(
@@ -117,7 +110,7 @@ const unitsOf = (sentence: Sentence): readonly Unit[] => {
   );
 };
 
-const clausesOf = (sentence: Sentence): readonly (readonly Unit[])[] => {
+const clausesOf = (sentence: TokenizedSentence): readonly (readonly Unit[])[] => {
   const units = unitsOf(sentence);
   const quoted = insideAny(quotationsOf(sentence));
   const parentheses = pipe(
@@ -174,10 +167,10 @@ const isTaigendome = (clause: readonly Unit[]): boolean => {
   );
 };
 
-const containsTaigendome = (sentence: Sentence): boolean =>
+const containsTaigendome = (sentence: TokenizedSentence): boolean =>
   pipe(clausesOf(sentence), Arr.some(isTaigendome));
 
-const isShortTopicLead = (sentence: Sentence): boolean => {
+const isShortTopicLead = (sentence: TokenizedSentence): boolean => {
   const units = unitsOf(sentence);
   const lead = pipe(
     units,
@@ -200,34 +193,26 @@ const CHECKS = [
   { message: TOPIC_MESSAGE, test: isShortTopicLead, slideOnly: true },
 ] as const;
 
-const findings = (sentences: readonly Sentence[], checks: readonly Check[]): readonly Finding[] =>
-  pipe(
-    checks,
-    Arr.flatMap(({ message, test }) =>
-      pipe(
-        sentences,
-        Arr.filter(test),
-        Arr.map(({ range }): Finding => ({ message, range })),
-      ),
-    ),
-  );
+const messagesFrom =
+  (checks: readonly Check[]) =>
+  (sentence: TokenizedSentence): readonly string[] =>
+    pipe(
+      checks,
+      Arr.filter(({ test }) => test(sentence)),
+      Arr.map(({ message }) => message),
+    );
 
-const isCitation = (node: TxtNode): boolean =>
-  pipe(
-    Option.fromNullishOr(node.parent),
-    Option.exists((parent: TxtNode) => QUOTED_BY.has(parent.type) || isCitation(parent)),
-  );
+const isInside =
+  (types: ReadonlySet<string>) =>
+  (node: TxtNode): boolean =>
+    pipe(
+      Option.fromNullishOr(node.parent),
+      Option.exists((parent: TxtNode) => types.has(parent.type) || isInside(types)(parent)),
+    );
 
-const checkerOf =
-  ({ RuleError, report, locator }: TextlintRuleContext, checks: readonly Check[]) =>
-  (node: TxtNode, sentencesOf: SentencesOf): Promise<void> => {
-    const reportAll = (tokenizer: Tokenizer): void => {
-      for (const { message, range } of findings(sentencesOf({ tokenizer, whole: WHOLE }), checks)) {
-        report(node, new RuleError(message, { padding: locator.range(range) }));
-      }
-    };
-    return Effect.promise(getTokenizer).pipe(Effect.map(reportAll), Effect.runPromise);
-  };
+const isCitation = isInside(QUOTED_BY);
+
+const isInBlock = isInside(BLOCKS);
 
 const isJsxFile = (filePath: string): boolean =>
   pipe(
@@ -245,32 +230,23 @@ const checksFor = (inJsx: boolean): readonly Check[] =>
 export const noTaigendome: TextlintRuleModule = (context) => {
   const { Syntax, getSource } = context;
   const inJsx = isJsxFile(context.getFilePath() ?? "");
-  const check = checkerOf(context, checksFor(inJsx));
+  const report = reporterOf(context, messagesFrom(checksFor(inJsx)));
 
-  const checkBlock = (node: TxtParagraphNode | TxtHeaderNode): Promise<void> =>
-    check(node, (reading) => blockSentences(reading, node));
-
-  const checkStr = (node: TxtStrNode): Promise<void> => {
-    const offset = pipe(
-      Str.indexOf(node.value)(getSource(node)),
-      Option.getOrElse(() => NO_OFFSET),
-    );
-    return check(node, (reading) => textSentences(reading, node.value, offset));
+  const checkBlock = (node: TxtParagraphNode | TxtHeaderNode): Promise<void> => {
+    if (isCitation(node)) {
+      return Promise.resolve();
+    }
+    return report(node, blockSentences(SEARCH, node));
   };
 
   return {
-    [Syntax.Paragraph]: (node): Promise<void> => {
-      if (isCitation(node)) {
+    [Syntax.Paragraph]: checkBlock,
+    [Syntax.Header]: checkBlock,
+    [Syntax.Str]: (node: TxtStrNode): Promise<void> => {
+      if (!inJsx || isInBlock(node) || isCitation(node)) {
         return Promise.resolve();
       }
-      return checkBlock(node);
-    },
-    [Syntax.Header]: checkBlock,
-    [Syntax.Str]: (node): Promise<void> => {
-      if (inJsx && !isCitation(node)) {
-        return checkStr(node);
-      }
-      return Promise.resolve();
+      return report(node, textSentences(SEARCH, node.value, getSource(node)));
     },
   };
 };

@@ -1,5 +1,5 @@
 import type { TxtHeaderNode, TxtParagraphNode, TxtParentNode } from "@textlint/ast-node-types";
-import { Array as Arr, Order, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Order, Predicate, String as Str, pipe } from "effect";
 import type { NonEmptyReadonlyArray } from "effect/Array";
 import { SentenceSplitterSyntax, split, splitAST } from "sentence-splitter";
 import type {
@@ -29,6 +29,9 @@ const SKIPPED_TYPES: ReadonlySet<string> = new Set(["Html", "Comment", "footnote
 
 /** @hime5 textlint-rule-preset-ja.sentences.mark-width */
 const MARK_WIDTH = 1;
+
+/** @hime5 textlint-rule-preset-ja.sentences.no-shift */
+const NO_SHIFT = 0;
 
 /** @hime5 textlint-rule-preset-ja.sentences.symbol */
 const SYMBOL = "記号";
@@ -63,19 +66,6 @@ export type Word =
   | { readonly kind: "morpheme"; readonly morpheme: Morpheme; readonly at: number }
   | { readonly kind: "node"; readonly node: Inline; readonly at: number };
 
-/** @hime5 textlint-rule-preset-ja.sentences.sentence */
-export interface Sentence {
-  readonly range: Range;
-  readonly pairs: readonly Pair[];
-  readonly words: readonly Word[];
-}
-
-/** @hime5 textlint-rule-preset-ja.sentences.reading */
-export interface Reading {
-  readonly tokenizer: Tokenizer;
-  readonly whole: ReadonlySet<string>;
-}
-
 /** @hime5 textlint-rule-preset-ja.sentences.leaf */
 type Leaf =
   | { readonly kind: "text"; readonly start: number; readonly text: string }
@@ -83,6 +73,24 @@ type Leaf =
   | { readonly kind: "mark" };
 
 type TextLeaf = Extract<Leaf, { readonly kind: "text" }>;
+
+/** @hime5 textlint-rule-preset-ja.sentences.sentence */
+export interface Sentence {
+  readonly range: Range;
+  readonly pairs: readonly Pair[];
+  readonly leaves: readonly Leaf[];
+}
+
+/** @hime5 textlint-rule-preset-ja.sentences.tokenized-sentence */
+export interface TokenizedSentence extends Pick<Sentence, "range" | "pairs"> {
+  readonly words: readonly Word[];
+}
+
+/** @hime5 textlint-rule-preset-ja.sentences.search */
+export interface Search {
+  readonly whole: ReadonlySet<string>;
+  readonly sought: readonly string[];
+}
 
 /** @hime5 textlint-rule-preset-ja.sentences.mark */
 const MARK: Leaf = { kind: "mark" };
@@ -204,18 +212,20 @@ const isText = (leaf: Leaf): leaf is TextLeaf => leaf.kind === "text";
 
 const isFilled = (leaf: Leaf): boolean => !isText(leaf) || Str.isNonEmpty(leaf.text);
 
+const joined = (leaves: readonly TextLeaf[]): string =>
+  pipe(
+    leaves,
+    Arr.map((leaf) => leaf.text),
+    Arr.join(""),
+  );
+
 const morphemesOf = (
   tokenizer: Tokenizer,
   run: NonEmptyReadonlyArray<TextLeaf>,
 ): readonly Word[] => {
   const { start: at } = Arr.headNonEmpty(run);
-  const text = pipe(
-    run,
-    Arr.map((leaf) => leaf.text),
-    Arr.join(""),
-  );
   return pipe(
-    tokenizer.tokenize(text),
+    tokenizer.tokenize(joined(run)),
     Arr.map((morpheme): Word => ({ kind: "morpheme", morpheme, at })),
   );
 };
@@ -239,8 +249,37 @@ const wordsIn = (tokenizer: Tokenizer, leaves: readonly Leaf[]): readonly Word[]
     }),
   );
 
+export const tokenized =
+  (tokenizer: Tokenizer) =>
+  ({ range, pairs, leaves }: Sentence): TokenizedSentence => ({
+    range,
+    pairs,
+    words: wordsIn(tokenizer, leaves),
+  });
+
+const holds =
+  (sought: readonly string[]) =>
+  ({ leaves }: Sentence): boolean => {
+    const text = joined(pipe(leaves, Arr.filter(isText)));
+    return pipe(
+      sought,
+      Arr.some((part) => Str.includes(part)(text)),
+    );
+  };
+
+const mayHold = (sought: readonly string[], raw: string): boolean =>
+  pipe(
+    sought,
+    Arr.some((part) =>
+      pipe(
+        Str.split(part, ""),
+        Arr.every((char) => Str.includes(char)(raw)),
+      ),
+    ),
+  );
+
 const sentenceOf =
-  ({ tokenizer, whole }: Reading, shift: number) =>
+  (whole: ReadonlySet<string>, shift: number) =>
   (sentence: TxtSentenceNode): Sentence => {
     const pairs = pairsOf(whole)(sentence);
     const marks = pipe(
@@ -255,29 +294,58 @@ const sentenceOf =
       Arr.filter(isFilled),
     );
     const [start, end] = sentence.range;
-    return {
-      range: [start + shift, end + shift],
-      pairs,
-      words: wordsIn(tokenizer, leaves),
-    };
+    return { range: [start + shift, end + shift], pairs, leaves };
   };
 
 const sentencesIn = (
-  reading: Reading,
+  { whole, sought }: Search,
   nodes: readonly TxtParentNodeWithSentenceNodeContent[],
   shift: number,
-): readonly Sentence[] => pipe(nodes, Arr.filter(isSentence), Arr.map(sentenceOf(reading, shift)));
+): readonly Sentence[] =>
+  pipe(nodes, Arr.filter(isSentence), Arr.map(sentenceOf(whole, shift)), Arr.filter(holds(sought)));
 
 export const blockSentences = (
-  reading: Reading,
+  search: Search,
   block: TxtParagraphNode | TxtHeaderNode,
 ): readonly Sentence[] => {
+  if (!mayHold(search.sought, block.raw)) {
+    return [];
+  }
   const [start] = block.range;
-  return sentencesIn(reading, splitAST(paragraphOf(block), SPLIT_OPTIONS).children, -start);
+  return sentencesIn(search, splitAST(paragraphOf(block), SPLIT_OPTIONS).children, -start);
 };
 
+const placedIn =
+  (source: string, text: string) =>
+  (from: number, sentence: Sentence): readonly [number, Sentence] => {
+    const [start, end] = sentence.range;
+    return pipe(
+      Str.slice(from)(source),
+      Str.indexOf(Str.slice(start, end)(text)),
+      Option.match({
+        onNone: () => [from, { ...sentence, range: [NO_SHIFT, source.length] }],
+        onSome: (ahead) => {
+          const at = from + ahead;
+          const after = at + end - start;
+          return [after, { ...sentence, range: [at, after] }];
+        },
+      }),
+    );
+  };
+
 export const textSentences = (
-  reading: Reading,
+  search: Search,
   text: string,
-  offset: number,
-): readonly Sentence[] => sentencesIn(reading, split(text, SPLIT_OPTIONS), offset);
+  source: string,
+): readonly Sentence[] => {
+  const from = pipe(
+    Str.indexOf(text)(source),
+    Option.getOrElse(() => NO_SHIFT),
+  );
+  const [, sentences] = Arr.mapAccum(
+    sentencesIn(search, split(text, SPLIT_OPTIONS), NO_SHIFT),
+    from,
+    placedIn(source, text),
+  );
+  return sentences;
+};

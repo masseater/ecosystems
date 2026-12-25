@@ -1,12 +1,18 @@
 import { extensionOf } from "@r_masseater/quinvaro";
 import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
-import { Array as Arr, Effect, Option, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-import { getTokenizer } from "#/morphemes/index.ts";
-import type { Morpheme, Tokenizer } from "#/morphemes/index.ts";
-import { blockSentences, isComma, isSpace, isSymbol, isTrailingSymbol } from "#/sentences/index.ts";
-import type { Inline, Sentence, Word } from "#/sentences/index.ts";
+import type { Morpheme } from "#/morphemes/index.ts";
+import {
+  blockSentences,
+  isComma,
+  isSpace,
+  isSymbol,
+  isTrailingSymbol,
+  reporterOf,
+} from "#/sentences/index.ts";
+import type { Inline, Search, Word } from "#/sentences/index.ts";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.extensions */
 const EXTENSIONS: ReadonlySet<string> = new Set([
@@ -74,6 +80,9 @@ const AT = "に";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.be */
 const BE = "ある";
+
+/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.place */
+const PLACE = "にあ";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.polite */
 const POLITE = "ます";
@@ -265,28 +274,22 @@ const isLocatedAtFile = (units: readonly Unit[]): boolean => {
   );
 };
 
-const violations = (isFileNode: IsFileNode, sentences: readonly Sentence[]): readonly Sentence[] =>
-  pipe(
-    sentences,
-    Arr.filter(({ words }) => isLocatedAtFile(unitsOf(isFileNode, words))),
-  );
-
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.rule */
 export const noNiAruFile: TextlintRuleModule = (context) => {
-  const { Syntax, RuleError, report, locator } = context;
-  const whole: ReadonlySet<string> = new Set([Syntax.Link, Syntax.LinkReference]);
+  const { Syntax } = context;
+  const search: Search = {
+    whole: new Set([Syntax.Link, Syntax.LinkReference]),
+    sought: [PLACE],
+  };
   const isFileNode = fileNodeOf(Syntax.Code);
+  const report = reporterOf(context, ({ words }) => {
+    if (isLocatedAtFile(unitsOf(isFileNode, words))) {
+      return [MESSAGE];
+    }
+    return [];
+  });
   return {
-    [Syntax.Paragraph]: (node: TxtParagraphNode): Promise<void> => {
-      const reportAll = (tokenizer: Tokenizer): void => {
-        for (const { range } of violations(
-          isFileNode,
-          blockSentences({ tokenizer, whole }, node),
-        )) {
-          report(node, new RuleError(MESSAGE, { padding: locator.range(range) }));
-        }
-      };
-      return Effect.promise(getTokenizer).pipe(Effect.map(reportAll), Effect.runPromise);
-    },
+    [Syntax.Paragraph]: (node: TxtParagraphNode): Promise<void> =>
+      report(node, blockSentences(search, node)),
   };
 };

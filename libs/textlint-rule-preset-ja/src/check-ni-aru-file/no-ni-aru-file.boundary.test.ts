@@ -60,6 +60,7 @@ const FLAGGED = [
   ["詳細はREADME.mdにある。\n"],
   ["詳細は **README.md** にある。\n"],
   ["設定は「`config/app.json`」にある。\n"],
+  ["- 手順を読む。\n  `setup` の詳細は README.md にある。\n"],
 ] as const;
 
 /** @hime5 textlint-rule-preset-ja.test.no-ni-aru-file.allowed */
