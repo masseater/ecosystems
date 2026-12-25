@@ -1,6 +1,6 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import { Array as Arr, Effect } from "effect";
+import { Array as Arr, Effect, pipe } from "effect";
 import { array, constantFrom, integer, oneof, string } from "fast-check";
 
 import { gunzip, sha256Of } from "./encoding.ts";
@@ -75,13 +75,22 @@ const knownDigest = (text: string, whole: string): readonly string[] => {
   return [];
 };
 
+const sharedOf = (bytes: Uint8Array): Uint8Array => {
+  const shared = new Uint8Array(new SharedArrayBuffer(bytes.length));
+  shared.set(bytes);
+  return shared;
+};
+
 const readingOf = (text: string): Effect.Effect<DigestReading> => {
   const bytes = new TextEncoder().encode(text);
-  return Effect.all([sha256Of(text), sha256Of(bytes), sha256Of(halves(bytes))], {
-    concurrency: 1,
-  }).pipe(
-    Effect.map(([whole, raw, parts]) => ({
-      agree: whole === raw && raw === parts,
+  const shared = sharedOf(bytes);
+  const inputs = [text, bytes, shared, halves(bytes), halves(shared)];
+  return Effect.forEach(inputs, sha256Of, { concurrency: 1 }).pipe(
+    Effect.map(([whole = "", ...others]) => ({
+      agree: pipe(
+        others,
+        Arr.every((digest) => digest === whole),
+      ),
       hex: HEX_DIGEST.test(whole),
       known: knownDigest(text, whole),
     })),
@@ -103,7 +112,7 @@ oracleProperty({
   owns: ["src/encoding/encoding.ts#sha256Of"],
   law: {
     statement:
-      "sha256Of gives the same 64-digit lowercase hex digest for a string, its UTF-8 bytes and those bytes in parts, and the published SHA-256 digest for the test vectors.",
+      "sha256Of gives the same 64-digit lowercase hex digest for a string, its UTF-8 bytes and those bytes in parts, in shared memory too, and the published SHA-256 digest for the test vectors.",
     authority: AUTHORITY,
     limits: "Evaluated on the empty string, abc and Unicode strings up to 16 graphemes.",
   },

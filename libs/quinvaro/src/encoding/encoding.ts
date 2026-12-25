@@ -11,25 +11,28 @@ export class GunzipFailed extends taggedError<GunzipFailed, { readonly brand: un
 /** @hime5 quinvaro.encoding.digest-input */
 export type DigestInput = string | Uint8Array | readonly Uint8Array[];
 
-const partsOf = (input: DigestInput): readonly Uint8Array[] => {
+const isUnshared = (bytes: Uint8Array): bytes is Uint8Array<ArrayBuffer> =>
+  bytes.buffer instanceof ArrayBuffer;
+
+const unshared = (bytes: Uint8Array): Uint8Array<ArrayBuffer> => {
+  if (isUnshared(bytes)) {
+    return bytes;
+  }
+  return new Uint8Array(bytes);
+};
+
+const bytesOf = (input: DigestInput): Effect.Effect<ArrayBuffer | Uint8Array<ArrayBuffer>> => {
   if (Predicate.isString(input)) {
-    return [new TextEncoder().encode(input)];
+    return Effect.sync(() => new TextEncoder().encode(input));
   }
   if (input instanceof Uint8Array) {
-    return [input];
+    return Effect.sync(() => unshared(input));
   }
-  return input;
+  return Effect.promise(() => new Blob(pipe(input, Arr.map(unshared))).arrayBuffer());
 };
 
 export const sha256Of = (input: DigestInput): Effect.Effect<string> =>
-  Effect.promise(() =>
-    new Blob(
-      pipe(
-        partsOf(input),
-        Arr.map((part) => new Uint8Array(part)),
-      ),
-    ).arrayBuffer(),
-  ).pipe(
+  bytesOf(input).pipe(
     Effect.flatMap((bytes) => Effect.promise(() => crypto.subtle.digest("SHA-256", bytes))),
     Effect.map((digest) => Hex.encode(new Uint8Array(digest))),
   );

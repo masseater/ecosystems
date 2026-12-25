@@ -156,6 +156,31 @@ const keysTheStoredIndexByTheLockfile = Effect.gen(function* keysTheStoredIndexB
   expect(stored).toHaveLength(TWO);
 });
 
+/** @hime5 repo-kit.test.library-cache.keys-by-installed-packages */
+const keysTheStoredIndexByTheInstalledPackages = Effect.gen(
+  function* keysTheStoredIndexByTheInstalledPackages() {
+    const files = yield* RepositoryFiles;
+    const { root, config } = yield* fixtureConfig("lockfileVersion: '9.1'\n", IMPORTED_SOURCE);
+    yield* indexedIn(root, config).pipe(Effect.scoped);
+    yield* files.writeFile(
+      files.join(root, "node_modules/dep/index.d.ts"),
+      'export type Mode = "alpha" | "gamma";\n',
+    );
+    yield* files.writeFile(
+      files.join(root, "node_modules/.pnpm/lock.yaml"),
+      "lockfileVersion: '9.1'\n",
+    );
+    const { library } = yield* indexedIn(root, config).pipe(Effect.scoped);
+
+    expect(
+      pipe(
+        library.vocabularies,
+        Arr.map(({ vocabulary }) => vocabulary.values),
+      ),
+    ).toStrictEqual([["alpha", "gamma"]]);
+  },
+);
+
 /** @hime5 repo-kit.test.library-cache.indexes-unimported-dependency */
 const indexesAnUnimportedDependency = Effect.gen(function* indexesAnUnimportedDependency() {
   const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", UNIMPORTED_SOURCE);
@@ -186,4 +211,9 @@ layer(fixtureLayer)("library cache", (it) => {
   it.effect("recomputes the index when the stored file is corrupt", () => recomputesACorruptFile);
 
   it.effect("stores one index per lockfile", () => keysTheStoredIndexByTheLockfile);
+
+  it.effect(
+    "indexes a dependency again after an install that changed it under the same lockfile",
+    () => keysTheStoredIndexByTheInstalledPackages,
+  );
 });

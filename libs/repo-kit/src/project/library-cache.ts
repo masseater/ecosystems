@@ -14,6 +14,7 @@ import { SyntaxKind } from "tsrs/ast";
 import type { Checker, ParsedCommandLine } from "tsrs/sync";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";
+import { lockedPackages } from "#/locked-packages.ts";
 import { RepositoryFiles, cacheDirectoryOf } from "#/repository-files.ts";
 
 import { implementationFingerprint } from "./implementation.ts";
@@ -25,9 +26,6 @@ const TOOL_NAME = "repo-kit";
 
 /** @hime5 repo-kit.library-cache.directory */
 const LIBRARY_DIRECTORY = "library";
-
-/** @hime5 repo-kit.library-cache.lockfile */
-const LOCKFILE = "pnpm-lock.yaml";
 
 /** @hime5 repo-kit.library-cache.installed-segment */
 const INSTALLED_SEGMENT = "/node_modules/";
@@ -170,26 +168,16 @@ export const optionsKeyOf = (
     return yield* files.hash(text);
   });
 
-const hashedFingerprint = (
-  lockfile: string,
-): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
-  Effect.gen(function* hashLockfile() {
-    const files = yield* RepositoryFiles;
-    const implementation = yield* implementationFingerprint(import.meta.filename);
-    const lock = yield* files.hash(lockfile);
-    return Option.some(`${implementation}${SEPARATOR}${lock}`);
-  });
-
 const readFingerprint = (
   root: string,
 ): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
-  Effect.gen(function* readLockfile() {
-    const files = yield* RepositoryFiles;
-    const lockfile = yield* files.readFile(files.join(root, LOCKFILE));
-    return yield* Option.match(lockfile, {
-      onNone: () => Effect.succeed(Option.none<string>()),
-      onSome: hashedFingerprint,
-    });
+  Effect.gen(function* readPackages() {
+    const packages = yield* lockedPackages(root);
+    const implementation = yield* implementationFingerprint(import.meta.filename);
+    return pipe(
+      packages,
+      Option.map((held) => `${implementation}${SEPARATOR}${held}`),
+    );
   });
 
 export const fingerprintOf = (

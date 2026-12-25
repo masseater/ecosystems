@@ -44,9 +44,21 @@ const BASE_INPUT: LatestVerifiedInput = {
   token: "gh-secret",
   repository: "masseater/ecosystems",
   verifyJob: "verify",
+  deployJob: "deploy",
   runId: String(CURRENT_RUN_ID),
   runNumber: CURRENT_RUN_NUMBER,
   refName: "main",
+};
+
+/** @hime5 ecosystems.test.latest-verified.own-run */
+const OWN_RUN: Readonly<Record<string, unknown>> = {
+  "repos/masseater/ecosystems/actions/runs/100/jobs?per_page=100": {
+    jobs: [
+      { name: "verify", conclusion: "success" },
+      { name: "deploy", conclusion: "" },
+    ],
+  },
+  "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
 };
 
 const apiRouter = (
@@ -98,10 +110,10 @@ const runWithOutputFile = (
   }
 };
 
-test("reports latest when no newer push run exists and avoids querying older run jobs", () => {
+test("reports latest when no newer run exists and avoids querying older run jobs", () => {
   const { queries, readJson } = apiRouter({
-    "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
-    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100": {
+    ...OWN_RUN,
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
       workflow_runs: [
         { id: OLDER_RUN_ID, run_number: OLDER_RUN_NUMBER },
         { id: CURRENT_RUN_ID, run_number: CURRENT_RUN_NUMBER },
@@ -111,25 +123,32 @@ test("reports latest when no newer push run exists and avoids querying older run
 
   expect(checkLatestVerified(BASE_INPUT, readJson)).toStrictEqual({ status: "latest" });
   expect(queries).toStrictEqual([
+    "gh-secret:repos/masseater/ecosystems/actions/runs/100/jobs?per_page=100",
     "gh-secret:repos/masseater/ecosystems/actions/runs/100",
-    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100",
+    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100",
   ]);
 });
 
 test("reports superseded and stops checking remaining newer runs when a newer run passed verify", () => {
   const { queries, readJson } = apiRouter({
-    "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
-    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100": {
+    ...OWN_RUN,
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
       workflow_runs: [
         { id: NEWER_RUN_ID, run_number: NEWER_RUN_NUMBER },
         { id: NEWEST_RUN_ID, run_number: NEWEST_RUN_NUMBER },
       ],
     },
-    "repos/masseater/ecosystems/actions/runs/201/jobs?per_page=100": {
-      jobs: [{ name: "verify", conclusion: "success" }],
+    "repos/masseater/ecosystems/actions/runs/201/jobs?filter=all&per_page=100": {
+      jobs: [
+        { name: "verify", conclusion: "success" },
+        { name: "deploy", conclusion: "success" },
+      ],
     },
-    "repos/masseater/ecosystems/actions/runs/202/jobs?per_page=100": {
-      jobs: [{ name: "verify", conclusion: "success" }],
+    "repos/masseater/ecosystems/actions/runs/202/jobs?filter=all&per_page=100": {
+      jobs: [
+        { name: "verify", conclusion: "success" },
+        { name: "deploy", conclusion: "success" },
+      ],
     },
   });
 
@@ -138,29 +157,29 @@ test("reports superseded and stops checking remaining newer runs when a newer ru
     runId: String(NEWER_RUN_ID),
   });
   expect(queries).toStrictEqual([
+    "gh-secret:repos/masseater/ecosystems/actions/runs/100/jobs?per_page=100",
     "gh-secret:repos/masseater/ecosystems/actions/runs/100",
-    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100",
-    "gh-secret:repos/masseater/ecosystems/actions/runs/201/jobs?per_page=100",
+    "gh-secret:repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100",
+    "gh-secret:repos/masseater/ecosystems/actions/runs/201/jobs?filter=all&per_page=100",
   ]);
 });
 
 test("reports latest when newer runs failed verify, have no conclusion yet, or only passed other jobs", () => {
   const { readJson } = apiRouter({
-    "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
-    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=feat%2Fbranch&event=push&per_page=100":
-      {
-        workflow_runs: [
-          { id: NEWER_RUN_ID, run_number: NEWER_RUN_NUMBER },
-          { id: NEWEST_RUN_ID, run_number: NEWEST_RUN_NUMBER },
-        ],
-      },
-    "repos/masseater/ecosystems/actions/runs/201/jobs?per_page=100": {
+    ...OWN_RUN,
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=feat%2Fbranch&per_page=100": {
+      workflow_runs: [
+        { id: NEWER_RUN_ID, run_number: NEWER_RUN_NUMBER },
+        { id: NEWEST_RUN_ID, run_number: NEWEST_RUN_NUMBER },
+      ],
+    },
+    "repos/masseater/ecosystems/actions/runs/201/jobs?filter=all&per_page=100": {
       jobs: [
         { name: "verify", conclusion: "failure" },
         { name: "deploy", conclusion: "success" },
       ],
     },
-    "repos/masseater/ecosystems/actions/runs/202/jobs?per_page=100": {
+    "repos/masseater/ecosystems/actions/runs/202/jobs?filter=all&per_page=100": {
       jobs: [{ name: "verify", conclusion: "" }],
     },
   });
@@ -170,10 +189,97 @@ test("reports latest when newer runs failed verify, have no conclusion yet, or o
   });
 });
 
+/** @hime5 ecosystems.test.latest-verified.job */
+interface Job {
+  readonly name: string;
+  readonly conclusion: string;
+}
+
+/** @hime5 ecosystems.test.latest-verified.newer-run */
+interface NewerRun {
+  readonly event: string;
+  readonly attempts: readonly (readonly Job[])[];
+}
+
+/** @hime5 ecosystems.test.latest-verified.last */
+const LAST = -1;
+
+/** @hime5 ecosystems.test.latest-verified.verified */
+const VERIFIED: Job = { name: "verify", conclusion: "success" };
+
+const deployJob = (conclusion: string): Job => ({ name: "deploy", conclusion });
+
+const jobsListed = (attempts: NewerRun["attempts"], filter: string | null): unknown => {
+  if (filter === "all") {
+    return { jobs: attempts.flat() };
+  }
+  return { jobs: attempts.at(LAST) };
+};
+
+const github =
+  ({ event, attempts }: NewerRun) =>
+  ([endpoint = ""]: readonly string[]): unknown => {
+    const { pathname, searchParams } = new URL(endpoint, "https://api.github.com");
+    if (pathname.endsWith(`/runs/${String(NEWER_RUN_ID)}/jobs`)) {
+      return jobsListed(attempts, searchParams.get("filter"));
+    }
+    if (pathname.endsWith("/runs")) {
+      const asked = searchParams.get("event") ?? event;
+      const listed = [{ id: NEWER_RUN_ID, run_number: NEWER_RUN_NUMBER, event }];
+      return { workflow_runs: listed.filter((run) => run.event === asked) };
+    }
+    return { workflow_id: WORKFLOW_ID, jobs: [VERIFIED, deployJob("")] };
+  };
+
+const statusAfter = (newer: NewerRun): string =>
+  checkLatestVerified(BASE_INPUT, github(newer)).status;
+
+test("a run that a person started supersedes the older push, because it deploys too", () => {
+  const attempts = [[VERIFIED, deployJob("success")]];
+
+  expect(statusAfter({ event: "workflow_dispatch", attempts })).toBe("superseded");
+});
+
+test("a newer run whose deploy job is not listed yet, because GitHub may still leave it out, leaves the deploy to this one", () => {
+  expect(statusAfter({ event: "schedule", attempts: [[VERIFIED]] })).toBe("latest");
+});
+
+test("a newer run whose deploy job waits for this one supersedes it", () => {
+  const attempts = [[VERIFIED, { name: "deploy", conclusion: "" }]];
+
+  expect(statusAfter({ event: "push", attempts })).toBe("superseded");
+});
+
+test("a scheduled run that passed verify and skips its deploy job leaves the deploy to this one", () => {
+  const attempts = [[VERIFIED, deployJob("skipped")]];
+
+  expect(statusAfter({ event: "schedule", attempts })).toBe("latest");
+});
+
+test("a newer run whose deploy job lost its place in the queue leaves the deploy to this one", () => {
+  const attempts = [[VERIFIED, deployJob("cancelled")]];
+
+  expect(statusAfter({ event: "push", attempts })).toBe("latest");
+});
+
+test("a newer run that deployed keeps superseding this one while it is run again", () => {
+  const attempts = [[VERIFIED, deployJob("success")], [{ name: "verify", conclusion: "" }]];
+
+  expect(statusAfter({ event: "push", attempts })).toBe("superseded");
+});
+
+test("fails when its own job is not listed under its id, because it could not tell newer deploys", () => {
+  const named = { ...BASE_INPUT, deployJob: "ship" };
+
+  expect(() => checkLatestVerified(named, apiRouter(OWN_RUN).readJson)).toThrow(
+    "this run lists no job named ship",
+  );
+});
+
 test("throws TypeError when workflow_runs is not an array", () => {
   const { readJson } = apiRouter({
-    "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
-    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100": {
+    ...OWN_RUN,
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
       workflow_runs: "invalid",
     },
   });
@@ -183,26 +289,29 @@ test("throws TypeError when workflow_runs is not an array", () => {
 
 test("runLatestVerified logs without writing GITHUB_OUTPUT when superseded", () => {
   const outcome = runWithOutputFile({
-    "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
-    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100": {
+    ...OWN_RUN,
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
       workflow_runs: [{ id: SUPERSEDING_RUN_ID, run_number: NEWER_RUN_NUMBER }],
     },
-    "repos/masseater/ecosystems/actions/runs/300/jobs?per_page=100": {
-      jobs: [{ name: "verify", conclusion: "success" }],
+    "repos/masseater/ecosystems/actions/runs/300/jobs?filter=all&per_page=100": {
+      jobs: [
+        { name: "verify", conclusion: "success" },
+        { name: "deploy", conclusion: "success" },
+      ],
     },
   });
 
   expect(outcome).toStrictEqual({
     exists: false,
     text: "",
-    logs: ["run 300 of a newer push passed verify and supersedes this one"],
+    logs: ["run 300 is newer, passed verify and deploys itself, so it supersedes this one"],
   });
 });
 
-test("runLatestVerified writes latest=true to GITHUB_OUTPUT when no newer push passed verify", () => {
+test("runLatestVerified writes latest=true to GITHUB_OUTPUT when no newer run passed verify", () => {
   const outcome = runWithOutputFile({
-    "repos/masseater/ecosystems/actions/runs/100": { workflow_id: WORKFLOW_ID },
-    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&event=push&per_page=100": {
+    ...OWN_RUN,
+    "repos/masseater/ecosystems/actions/workflows/77/runs?branch=main&per_page=100": {
       workflow_runs: [],
     },
   });

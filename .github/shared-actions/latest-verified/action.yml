@@ -1,8 +1,8 @@
 name: latest-verified
-description: Output latest=true unless a newer push to the same branch has already passed its verify job, whose own run then deploys after this one
+description: Output latest=true unless a newer run of this workflow on the same branch, started by a push or by a person, has deployed or waits to deploy, which is a run that passed its verify job and lists the job that calls this action, neither skipped nor cancelled. A newer run that does not list that job yet has not deployed, so this one goes first. The deploy jobs wait for each other in one concurrency group, and the verify jobs of the events that deploy wait for each other in another one that no other event joins, so that the deploy jobs follow the order of the commits. GitHub cancels the job that waits in a group when another one joins it, so without this the job of an older commit or of a scheduled run can take the place of the newest one, whose commit then stays undeployed. The job that calls this action has no name of its own, because the action finds it by its id
 outputs:
   latest:
-    description: "'true' when no newer push has passed the verify job"
+    description: "'true' when no newer run has deployed or waits to deploy"
     value: ${{ steps.check.outputs.latest }}
 runs:
   using: composite

@@ -1,0 +1,18 @@
+name: zigbuild
+description: Put cargo-zigbuild and Zig on the PATH of a Linux runner, so that it links addons for macOS and no job has to wait for a macOS runner, which GitHub often cannot give. Both come from the archives that their projects publish on PyPI, because ziglang.org asks CI not to download from it
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CARGO_ZIGBUILD: https://files.pythonhosted.org/packages/42/67/e710130e2dee4b73f6016585025eb41aa6076cd68cd20a5bc6ea3ce97a92/cargo_zigbuild-0.25.1-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl
+        ZIG: https://files.pythonhosted.org/packages/59/e3/2a34676370a11c36b7cd04ffb2439c1089c0530cf4b01408c77cf7f8d9c3/ziglang-0.17.1-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.musllinux_1_1_x86_64.whl
+      run: |
+        mkdir "$RUNNER_TEMP/zigbuild"
+        cd "$RUNNER_TEMP/zigbuild"
+        curl --fail --silent --show-error --retry 5 --retry-all-errors --output cargo-zigbuild.zip "$CARGO_ZIGBUILD" --output zig.zip "$ZIG"
+        sha256sum --check --quiet "$GITHUB_ACTION_PATH/checksums.txt"
+        unzip -q cargo-zigbuild.zip
+        unzip -q zig.zip
+        mv cargo_zigbuild-*.data/scripts/cargo-zigbuild ziglang/
+        echo "$RUNNER_TEMP/zigbuild/ziglang" >> "$GITHUB_PATH"

@@ -1,5 +1,5 @@
 name: prune-caches
-description: Keep the newest Actions cache entry of each kind on the default branch and delete the entries of every other ref, so that the repository stays under the 10 GB cache limit instead of letting the least recently used entries of other kinds be evicted
+description: Keep the newest Actions cache entry of each kind, platform and shard on the default branch, unless every run saves that kind and none has for a week, and delete the entries of every other ref, so that the repository stays under the 10 GB cache limit instead of letting the least recently used entries of other kinds be evicted. One run deletes at most 200 entries, the largest first, and leaves the rest to the next run, because the token of a workflow gets 1,000 API requests an hour for the whole repository
 runs:
   using: composite
   steps:

@@ -1,5 +1,5 @@
 name: verify-shards
-description: After the shard jobs of the verify action, fail unless every shard passed, every shard of the count they report sent its report, and all of them split the tasks the same way, so that no task went unrun, and save the durations they measured for the next run to split by
+description: After the shard jobs of the verify action, fail unless every shard passed, every shard of the count they report sent its report, and all of them split the tasks the same way, so that no task went unrun, save the durations they measured for the next run to split by unless a report is missing, and leave the artifact with which verify marks a commit when every shard checked its share to the end
 inputs:
   result:
     description: The result of the shard jobs, needs.<job>.result
@@ -18,8 +18,14 @@ runs:
         VERIFY_REPORTS: ${{ runner.temp }}/verify-shards
         VERIFY_DURATIONS: ${{ runner.temp }}/verify-durations/durations.json
       run: node "$GITHUB_ACTION_PATH/verify-shards.ts"
-    - if: always() && steps.check.outcome != 'skipped'
+    - if: always() && steps.check.outputs.whole == 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/verify-durations
         key: verify-durations-${{ github.run_id }}-${{ github.run_attempt }}
+    - if: always() && steps.check.outputs.mark != ''
+      continue-on-error: true
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.check.outputs.mark }}
+        path: ${{ runner.temp }}/verify-shards/verify-shard-0/mark.json
