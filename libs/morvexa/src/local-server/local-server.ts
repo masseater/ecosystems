@@ -1,7 +1,7 @@
 import { localDirectory, once } from "@r_masseater/node-repo/local-state";
 import { leaveRunning } from "@r_masseater/node-repo/process";
 import { Duration, Effect, FileSystem, Option, Path, Predicate, Schedule } from "effect";
-import type { Layer } from "effect";
+import type { Layer, PlatformError } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { Rpc, RpcClient, RpcClientError, RpcGroup } from "effect/rpc";
 
@@ -65,7 +65,7 @@ type Server<Rpcs extends Rpc.Any> = Readonly<{
     handlers: Layer.Layer<Rpc.ToHandler<Rpcs>, Failure, Requirements>,
   ) => Effect.Effect<
     void,
-    Failure,
+    Failure | PlatformError.PlatformError,
     Files | Requirements | Rpc.Middleware<Rpcs> | Rpc.ServicesServer<Rpcs>
   >;
   ask: <Value, Failure, Requirements>(
@@ -139,7 +139,7 @@ export const localServer = <Rpcs extends Rpc.Any>({
     serve: (handlers) =>
       Effect.gen(function* serve() {
         const place = yield* placed;
-        const served = yield* localDirectory(place).pipe(Effect.orDie);
+        const served = yield* localDirectory(place);
         yield* once(place, serveIn({ directory: served, rpcs, handlers, until }));
       }),
     ask: (question, { within, whenStopped = "skip" }) =>

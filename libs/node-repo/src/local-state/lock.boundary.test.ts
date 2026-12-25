@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Cause, Effect, FileSystem, Option, Order, Ref, Schema } from "effect";
+import { Array as Arr, Effect, FileSystem, Option, Order, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
 
 import { localDirectory } from "./directory.ts";
@@ -47,22 +47,6 @@ layer(nodeServices)("once", (it) => {
 
       expect(failure).toBeInstanceOf(DownloadBroken);
       expect(later).toStrictEqual(Option.some("later"));
-    }).pipe(Effect.scoped),
-  );
-
-  it.effect("names a lock file it cannot use instead of taking it for another caller", () =>
-    Effect.gen(function* brokenLock() {
-      const fs = yield* FileSystem.FileSystem;
-      const root = yield* fs.makeTempDirectoryScoped();
-      yield* fs.writeFileString(`${root}/install.lock`, NOT_A_DATABASE);
-      const cause = yield* once({ in: root, name: "install" }, Effect.succeed("done")).pipe(
-        Effect.sandbox,
-        Effect.flip,
-      );
-
-      expect(Cause.pretty(cause)).toContain(
-        `the lock ${root}/install.lock cannot be taken: file is not a database`,
-      );
     }).pipe(Effect.scoped),
   );
 });
@@ -134,6 +118,53 @@ layer(nodeServices)("localDirectory", (it) => {
       const files = yield* fs.readDirectory(directory);
 
       expect(files).toStrictEqual([]);
+    }).pipe(Effect.scoped),
+  );
+});
+
+layer(nodeServices)("a lock that cannot be used", (it) => {
+  it.effect("fails with the lock it cannot use instead of taking it for another caller", () =>
+    Effect.gen(function* brokenLock() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.writeFileString(`${root}/install.lock`, NOT_A_DATABASE);
+      const failure = yield* Effect.flip(
+        once({ in: root, name: "install" }, Effect.succeed("done")),
+      );
+
+      expect(failure.message).toBe(
+        `BadResource: localState.lock (${root}/install.lock): file is not a database`,
+      );
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("fails with the place that it cannot create", () =>
+    Effect.gen(function* blockedPlace() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.writeFileString(`${root}/file`, "");
+      const failure = yield* Effect.flip(
+        once({ in: `${root}/file`, name: "install" }, Effect.succeed("done")),
+      );
+
+      expect(failure.message).toBe(
+        `BadResource: localState.lock (${root}/file/install.lock): AlreadyExists: FileSystem.makeDirectory (${root}/file)`,
+      );
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("fails with the lock that it cannot open", () =>
+    Effect.gen(function* unusableLock() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.makeDirectory(`${root}/dictionary.lock`);
+      const failure = yield* Effect.flip(
+        localDirectory({ in: root, name: "dictionary", fill: () => Effect.void }),
+      );
+
+      expect(failure.message).toBe(
+        `BadResource: localState.lock (${root}/dictionary.lock): unable to open database file`,
+      );
     }).pipe(Effect.scoped),
   );
 });

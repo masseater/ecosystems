@@ -1,9 +1,10 @@
 import { enableCompileCache, setSourceMapsSupport } from "node:module";
 
 enableCompileCache();
-setSourceMapsSupport(true, { nodeModules: true });
 
 const { launch } = await import("#/run-main/index.ts");
+
+setSourceMapsSupport(true, { nodeModules: true });
 
 /** @stability experimental */
 export const start = launch;

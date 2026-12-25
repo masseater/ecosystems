@@ -10,6 +10,7 @@ export interface Finding {
   readonly line?: number | undefined;
   readonly column?: number | undefined;
   readonly length?: number | undefined;
+  readonly excerpt?: string | undefined;
   readonly message: string;
 }
 
@@ -21,6 +22,7 @@ export interface Inspection {
   readonly findings: readonly Finding[];
   readonly files?: number | undefined;
   readonly commits?: number | undefined;
+  readonly packages?: number | undefined;
   readonly rules?: number | undefined;
 }
 

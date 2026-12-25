@@ -73,14 +73,15 @@ export class NothingToDo extends Schema.TaggedError<NothingToDo>()("NothingToDo"
 
 `reportFindings` takes everything the check found, also when that is nothing. It sorts the findings, prints each with the source line it points at, prints a summary, adds annotations in GitHub Actions and fails when there is at least one.
 
-| Field             | Meaning                                                          |
-| ----------------- | ---------------------------------------------------------------- |
-| `rule`, `message` | What is wrong, and how to fix it                                 |
-| `file`            | Path from the current directory                                  |
-| `line`, `column`  | Where it starts, counted from 1; leave both out for a whole file |
-| `length`          | How many characters to underline                                 |
+| Field             | Meaning                                                                                         |
+| ----------------- | ----------------------------------------------------------------------------------------------- |
+| `rule`, `message` | What is wrong, and how to fix it                                                                |
+| `file`            | Path from the current directory                                                                 |
+| `line`, `column`  | Where it starts, counted from 1; leave both out for a whole file                                |
+| `length`          | How many characters to underline                                                                |
+| `excerpt`         | The text of that line, when the check read something else than the file on disk, as in a commit |
 
-`files`, `commits` and `rules` next to `findings` are the counts for the summary.
+Next to `findings`, give the summary what was checked as `files`, `commits` or `packages`, and the number of `rules`.
 
 ### Send traces
 

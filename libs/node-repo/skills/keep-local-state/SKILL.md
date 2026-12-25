@@ -41,6 +41,8 @@ Put everything that changes the content into `name`, such as a version. A new na
 
 `{ in: directory, name }` in place of `owner` keeps the state inside a directory you choose, such as `node_modules/.cache` of a project.
 
+When the place cannot be used, such as a cache directory that is not writable, `localDirectory` and `once` fail with a `PlatformError` and `localStore` with a `SqlError`. Both name the file.
+
 ### Keep values
 
 `localStore` is a layer for `KeyValueStore` of `effect/persistence`, and for `SqlClient` of the same database when you need a transaction or your own tables.
