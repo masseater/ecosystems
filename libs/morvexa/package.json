@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/morvexa",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Runs an Effect RPC server on this machine for command-line tools, hooks and desktop apps: starts it on demand, keeps a single copy, checks a token, stops it when idle, and connects to it from Node.js or a web view.",
   "keywords": [
     "background-server",
