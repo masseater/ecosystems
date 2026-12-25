@@ -212,9 +212,6 @@ jobs:
           pattern: native@*
           path: ${{ fromJSON(needs.plan.outputs.plan).directory }}/native/release
           merge-multiple: true
-      - uses: $/.github/shared-actions/credentials
-        with:
-          only: npm
       - run: vp exec msch publish npm "$DIRECTORY"
         working-directory: ${{ steps.setup.outputs.root }}
         env:

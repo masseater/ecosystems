@@ -26,53 +26,48 @@ test("credentialsPath builds the root path when only is omitted or blank", () =>
 
 test("credentialsPath trims comma-separated kinds into the only query parameter", () => {
   expect(credentialsPath("github")).toBe("/?only=github");
-  expect(credentialsPath(" npm , github ")).toBe("/?only=npm,github");
+  expect(credentialsPath(" atproto , github ")).toBe("/?only=atproto,github");
 });
 
-test("credentialsFrom omits NODE_AUTH_TOKEN unless npm is requested and filters invalid hub secret names", () => {
-  const response = {
-    claudeCodeOauthToken: "claude-tok",
-    token: "cf-tok",
-    accountId: "cf-acc",
-    githubToken: "gh-tok",
-    npmToken: "npm-tok",
-    secrets: {
+/** @hime5 ecosystems.test.credentials.answer */
+const ANSWER = {
+  claudeCodeOauthToken: "claude-tok",
+  token: "cf-tok",
+  accountId: "cf-acc",
+  githubToken: "gh-tok",
+  futureToken: "future-tok",
+  secrets: {
+    VALID_SECRET_1: "hub-val",
+    EMPTY_SECRET: "",
+    lowercase: "ignored",
+    "BAD-NAME": "ignored",
+    NON_STRING: SAMPLE_NUMBER,
+  },
+};
+
+test("credentialsFrom masks every value, and exports the ones that it knows", () => {
+  expect(credentialsFrom(ANSWER)).toStrictEqual({
+    masked: ["claude-tok", "cf-tok", "cf-acc", "gh-tok", "future-tok", "hub-val"],
+    entries: {
+      CLAUDE_CODE_OAUTH_TOKEN: "claude-tok",
+      CLOUDFLARE_API_TOKEN: "cf-tok",
+      CLOUDFLARE_ACCOUNT_ID: "cf-acc",
+      GITHUB_APP_TOKEN: "gh-tok",
       VALID_SECRET_1: "hub-val",
-      EMPTY_SECRET: "",
-      lowercase: "ignored",
-      "BAD-NAME": "ignored",
-      NON_STRING: SAMPLE_NUMBER,
     },
-  };
-
-  const withoutNpm = credentialsFrom(response, "github");
-
-  expect(withoutNpm.entries).toStrictEqual({
-    CLAUDE_CODE_OAUTH_TOKEN: "claude-tok",
-    CLOUDFLARE_API_TOKEN: "cf-tok",
-    CLOUDFLARE_ACCOUNT_ID: "cf-acc",
-    GITHUB_APP_TOKEN: "gh-tok",
-    VALID_SECRET_1: "hub-val",
+    missing: [],
   });
-  expect(withoutNpm.masked).toStrictEqual([
-    "claude-tok",
-    "cf-tok",
-    "cf-acc",
-    "gh-tok",
-    "npm-tok",
-    "hub-val",
-  ]);
+});
 
-  const withNpm = credentialsFrom(response, "github, npm");
-
-  expect(withNpm.entries).toStrictEqual({
-    CLAUDE_CODE_OAUTH_TOKEN: "claude-tok",
-    CLOUDFLARE_API_TOKEN: "cf-tok",
-    CLOUDFLARE_ACCOUNT_ID: "cf-acc",
-    GITHUB_APP_TOKEN: "gh-tok",
-    NODE_AUTH_TOKEN: "npm-tok",
-    VALID_SECRET_1: "hub-val",
-  });
+test.each([
+  { only: "", answer: {}, missing: [] },
+  { only: "github, cloudflare, shared, secrets", answer: ANSWER, missing: [] },
+  { only: "github, atproto, npm", answer: ANSWER, missing: ["atproto", "npm"] },
+  { only: "github", answer: { githubToken: "" }, missing: ["github"] },
+  { only: "cloudflare", answer: { token: "cf-tok" }, missing: ["cloudflare"] },
+  { only: "secrets", answer: { secrets: {} }, missing: ["secrets"] },
+])("credentialsFrom names the kinds of '$only' that $answer lacks", ({ only, answer, missing }) => {
+  expect(credentialsFrom(answer, only).missing).toStrictEqual(missing);
 });
 
 test("credentialsFrom exports the AT Protocol app password as ATP_APP_PASSWORD", () => {
@@ -81,6 +76,7 @@ test("credentialsFrom exports the AT Protocol app password as ATP_APP_PASSWORD",
   expect(credentialsFrom({ atpAppPassword: issued }, "atproto")).toStrictEqual({
     masked: [issued],
     entries: { ATP_APP_PASSWORD: issued },
+    missing: [],
   });
 });
 
@@ -90,12 +86,13 @@ test("credentialsFrom tolerates missing or non-record secrets", () => {
   expect(plan).toStrictEqual({
     masked: ["gh-only"],
     entries: { GITHUB_APP_TOKEN: "gh-only" },
+    missing: [],
   });
 });
 
 const readOnlyEnv = (name: string): string | undefined => {
   if (name === "ONLY") {
-    return "npm, github";
+    return "github, secrets";
   }
   return undefined;
 };
@@ -129,7 +126,6 @@ test("runCredentials exchanges OIDC token with broker, masks values, and appends
         brokerCalls.push({ path: brokerPath, init });
         return Promise.resolve({
           githubToken: "gh-value",
-          npmToken: "npm-value",
           secrets: { EXTRA_TOKEN: "extra-value" },
         });
       },
@@ -144,12 +140,29 @@ test("runCredentials exchanges OIDC token with broker, masks values, and appends
   expect(audiences).toStrictEqual([BROKER_AUDIENCE]);
   expect(brokerCalls).toStrictEqual([
     {
-      path: "/?only=npm,github",
+      path: "/?only=github,secrets",
       init: { method: "POST", headers: { authorization: "Bearer oidc-jwt" } },
     },
   ]);
-  expect(masked).toStrictEqual(["gh-value", "npm-value", "extra-value"]);
-  expect(writtenEnv).toBe(
-    "GITHUB_APP_TOKEN=gh-value\nNODE_AUTH_TOKEN=npm-value\nEXTRA_TOKEN=extra-value\n",
-  );
+  expect(masked).toStrictEqual(["gh-value", "extra-value"]);
+  expect(writtenEnv).toBe("GITHUB_APP_TOKEN=gh-value\nEXTRA_TOKEN=extra-value\n");
+});
+
+test("runCredentials fails with the name of a kind that the broker does not grant", async () => {
+  const masked: string[] = [];
+  const written: string[] = [];
+  const asked = runCredentials({
+    readOptionalEnv: readOnlyEnv,
+    requestOidcToken: () => Promise.resolve("oidc-jwt"),
+    requestBroker: () => Promise.resolve({ secrets: { EXTRA_TOKEN: "extra-value" } }),
+    maskValue: (value) => {
+      masked.push(value);
+    },
+    writeEnv: (variable) => {
+      written.push(variable);
+    },
+  });
+
+  await expect(asked).rejects.toThrow("the credential broker grants this job no github");
+  expect({ masked, written }).toStrictEqual({ masked: ["extra-value"], written: [] });
 });
