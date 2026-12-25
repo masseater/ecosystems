@@ -24,8 +24,11 @@ const UNTIL_HELD = {
 
 const claimedBy = (
   place: Place,
-): Effect.Effect<void, never, FileSystem.FileSystem | Path.Path | Scope.Scope> =>
-  lockOf(place).pipe(Effect.flatMap(Effect.repeat(UNTIL_HELD)), Effect.asVoid);
+): Effect.Effect<
+  void,
+  PlatformError.PlatformError,
+  FileSystem.FileSystem | Path.Path | Scope.Scope
+> => lockOf(place).pipe(Effect.flatMap(Effect.repeat(UNTIL_HELD)), Effect.asVoid);
 
 const stagingFor = (
   target: string,

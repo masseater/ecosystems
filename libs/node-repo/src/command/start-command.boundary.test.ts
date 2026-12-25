@@ -22,6 +22,9 @@ const QUIET = { GITHUB_ACTIONS: "", OTEL_TRACES_EXPORTER: "", OTEL_EXPORTER_OTLP
 /** @hime5 node-repo.test.command.start-command.titles */
 const TITLES = new URL("./titles.test.worklet.ts", import.meta.url).pathname;
 
+/** @hime5 node-repo.test.command.start-command.source-maps */
+const SOURCE_MAPS = new URL("./source-maps.test.worklet.ts", import.meta.url).pathname;
+
 /** @hime5 node-repo.test.command.start-command.solutions */
 const TITLE_SOLUTIONS = {
   correct: [UNTITLED],
@@ -57,7 +60,7 @@ layer(nodeServices)("skill task: start-command", (it) => {
       expect(output).toContain("× title: The first line must be a title.");
       expect(output).toContain(`[${UNTITLED}:1:1]`);
       expect(output).toContain(" 1 │ no title here");
-      expect(output).toContain("titles: 1 ファイルを 1 個のルールで 検査して、指摘が 1 件");
+      expect(output).toContain("titles: 1 ファイルを 1 個のルールで検査して、指摘が 1 件");
     }),
   );
 
@@ -76,7 +79,7 @@ layer(nodeServices)("start", (it) => {
       const { code, output } = yield* ran([TITLED]);
 
       expect(code).toBe(PASSED);
-      expect(output).toBe("titles: 1 ファイルを 1 個のルールで 検査して、指摘は無い");
+      expect(output).toBe("titles: 1 ファイルを 1 個のルールで検査して、指摘は無い");
     }),
   );
 
@@ -109,6 +112,16 @@ layer(nodeServices)("start", (it) => {
 
       expect(output).toContain("::error file=");
       expect(output).toContain("line=1,col=1,title=title::The first line must be a title.");
+    }),
+  );
+});
+
+layer(nodeServices)("the source maps of a command", (it) => {
+  it.effect("are on, and those of effect stay unread", () =>
+    Effect.gen(function* mapped() {
+      const output = yield* run("node", [SOURCE_MAPS], { env: QUIET });
+
+      expect(output).toBe("on: true, read for effect: false");
     }),
   );
 });

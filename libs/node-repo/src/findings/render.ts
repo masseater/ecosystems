@@ -7,10 +7,10 @@ import {
   Order,
   Path,
   Predicate,
+  Record as Rec,
   String as Str,
   pipe,
 } from "effect";
-import stringWidth from "string-width";
 
 import { placeOf } from "./finding.ts";
 import type { Finding } from "./finding.ts";
@@ -44,55 +44,65 @@ const byPlace: Order.Order<Finding> = Order.combine(
 const keyOf = (finding: Finding): string =>
   `${finding.rule}\0${placeOf(finding)}\0${finding.message}`;
 
-const lineAt = (text: string, line: number): Option.Option<string> =>
-  pipe(Str.split(text, "\n"), Arr.get(line - FIRST_LINE));
-
 /** @hime5 node-repo.findings.render.excerpt-line */
 interface ExcerptLine {
   readonly line: number;
   readonly text: string;
 }
 
-const underlineOf = (finding: Finding, { text }: ExcerptLine): string => {
+/** @hime5 node-repo.findings.render.page */
+interface Page {
+  readonly sources: ReadonlyMap<string, readonly string[]>;
+  readonly gutter: number;
+  readonly widthOf: (text: string) => number;
+}
+
+const underlineOf = (finding: Finding, text: string, widthOf: Page["widthOf"]): string => {
   const start = (finding.column ?? FIRST_COLUMN) - FIRST_COLUMN;
-  const before = stringWidth(Str.slice(NO_LINE, start)(text));
+  const before = widthOf(Str.slice(NO_LINE, start)(text));
   const rest = Str.slice(start)(text);
   const span = pipe(
     Option.fromUndefinedOr(finding.length),
-    Option.map((length) => stringWidth(Str.slice(NO_LINE, length)(rest))),
-    Option.getOrElse(() => stringWidth(rest)),
+    Option.map((length) => widthOf(Str.slice(NO_LINE, length)(rest))),
+    Option.getOrElse(() => widthOf(rest)),
     Num.max(SINGLE),
   );
   return `${Str.repeat(before)(" ")}${Str.repeat(span)("─")}`;
 };
 
-const excerptOf = (finding: Finding, source: string, gutter: number): readonly string[] =>
+const shownLine = (finding: Finding, sources: Page["sources"]): Option.Option<ExcerptLine> =>
   pipe(
     Option.fromUndefinedOr(finding.line),
     Option.flatMap((line) =>
       pipe(
-        lineAt(source, line),
+        Option.fromUndefinedOr(finding.excerpt),
+        Option.orElse(() => Arr.get(sources.get(finding.file) ?? [], line - FIRST_LINE)),
         Option.map((text): ExcerptLine => ({ line, text: Str.trimEnd(text) })),
       ),
     ),
+  );
+
+const excerptOf = (finding: Finding, { sources, gutter, widthOf }: Page): readonly string[] =>
+  pipe(
+    shownLine(finding, sources),
     Option.match({
       onNone: () => [],
       onSome: (shown) => [
         ` ${Str.padStart(gutter - GUTTER_PADDING, " ")(String(shown.line))} │ ${shown.text}`,
-        `${Str.repeat(gutter)(" ")}· ${underlineOf(finding, shown)}`,
+        `${Str.repeat(gutter)(" ")}· ${underlineOf(finding, shown.text, widthOf)}`,
       ],
     }),
   );
 
 const blockOf =
-  (sources: ReadonlyMap<string, string>, gutter: number) =>
+  (page: Page) =>
   (finding: Finding): string =>
     pipe(
       [
         `  × ${finding.rule}: ${finding.message}`,
-        `${Str.repeat(gutter)(" ")}╭─[${placeOf(finding)}]`,
-        ...excerptOf(finding, sources.get(finding.file) ?? "", gutter),
-        `${Str.repeat(gutter)(" ")}╰────`,
+        `${Str.repeat(page.gutter)(" ")}╭─[${placeOf(finding)}]`,
+        ...excerptOf(finding, page),
+        `${Str.repeat(page.gutter)(" ")}╰────`,
       ],
       Arr.join("\n"),
     );
@@ -109,13 +119,13 @@ const gutterOf = (findings: readonly Finding[]): number =>
 const readSources = (
   root: string,
   findings: readonly Finding[],
-): Effect.Effect<ReadonlyMap<string, string>, never, FileSystem.FileSystem | Path.Path> =>
+): Effect.Effect<Page["sources"], never, FileSystem.FileSystem | Path.Path> =>
   Effect.gen(function* read() {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const files = pipe(
       findings,
-      Arr.filter(({ line }) => Predicate.isNumber(line)),
+      Arr.filter(({ line, excerpt }) => Predicate.isNumber(line) && Predicate.isUndefined(excerpt)),
       Arr.map(({ file }) => file),
       Arr.dedupe,
     );
@@ -123,19 +133,17 @@ const readSources = (
       files,
       (file) =>
         fs.readFileString(path.resolve(root, file)).pipe(
-          Effect.map((text) => Option.some([file, text] as const)),
-          Effect.orElseSucceed(() => Option.none<readonly [string, string]>()),
+          Effect.map((text) => Option.some([file, Str.split(text, "\n")] as const)),
+          Effect.orElseSucceed(() => Option.none<readonly [string, readonly string[]]>()),
         ),
       { concurrency: "unbounded" },
     );
     return new Map(Arr.getSomes(pairs));
   });
 
-const isSame = (left: Finding, right: Finding): boolean => keyOf(left) === keyOf(right);
-
 /** @internal */
 export const distinctInOrder = (findings: readonly Finding[]): readonly Finding[] =>
-  Arr.sort(Arr.dedupeWith(findings, isSame), byPlace);
+  Arr.sort(pipe(findings, Arr.groupBy(keyOf), Rec.values, Arr.map(Arr.headNonEmpty)), byPlace);
 
 /** @internal */
 export const renderFindings = (
@@ -143,7 +151,11 @@ export const renderFindings = (
   findings: readonly Finding[],
 ): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
   Effect.gen(function* render() {
+    if (Arr.isReadonlyArrayEmpty(findings)) {
+      return "";
+    }
+    const { default: widthOf } = yield* Effect.promise(() => import("string-width"));
     const sources = yield* readSources(root, findings);
-    const gutter = gutterOf(findings);
-    return pipe(findings, Arr.map(blockOf(sources, gutter)), Arr.join("\n\n"));
+    const page: Page = { sources, gutter: gutterOf(findings), widthOf };
+    return pipe(findings, Arr.map(blockOf(page)), Arr.join("\n\n"));
   });

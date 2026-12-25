@@ -2,22 +2,24 @@ import { Array as Arr, Option, pipe } from "effect";
 
 import type { Inspection } from "./finding.ts";
 
-const subjectOf = ({ files, commits }: Inspection): Option.Option<string> =>
+const counted = (count: number | undefined, unit: string): Option.Option<string> =>
   pipe(
-    Option.fromUndefinedOr(files),
-    Option.map((count) => `${String(count)} ファイルを`),
-    Option.orElse(() =>
-      pipe(
-        Option.fromUndefinedOr(commits),
-        Option.map((count) => `${String(count)} コミットを`),
-      ),
-    ),
+    Option.fromUndefinedOr(count),
+    Option.map((number) => `${String(number)} ${unit}`),
   );
 
-const rulesOf = ({ rules }: Inspection): Option.Option<string> =>
+const subjectOf = ({ files, commits, packages }: Inspection): Option.Option<string> =>
+  Option.firstSomeOf([
+    counted(files, "ファイルを"),
+    counted(commits, "コミットを"),
+    counted(packages, "パッケージを"),
+  ]);
+
+const scopeOf = (inspection: Inspection): string =>
   pipe(
-    Option.fromUndefinedOr(rules),
-    Option.map((count) => `${String(count)} 個のルールで`),
+    [subjectOf(inspection), counted(inspection.rules, "個のルールで")],
+    Arr.getSomes,
+    Arr.join(" "),
   );
 
 const resultOf = ({ findings }: Inspection): string =>
@@ -28,13 +30,4 @@ const resultOf = ({ findings }: Inspection): string =>
 
 /** @internal */
 export const summaryOf = (name: string, inspection: Inspection): string =>
-  pipe(
-    [
-      Option.some(`${name}:`),
-      subjectOf(inspection),
-      rulesOf(inspection),
-      Option.some(resultOf(inspection)),
-    ],
-    Arr.getSomes,
-    Arr.join(" "),
-  );
+  `${name}: ${scopeOf(inspection)}${resultOf(inspection)}`;
