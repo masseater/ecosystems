@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/calduren",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Builds a GitBook-style documentation site or a slide deck with speaker notes from an outline in narrowed TypeScript, Markdown pages and HTML slides.",
   "keywords": [
     "documentation",
