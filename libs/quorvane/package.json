@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/quorvane",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Turns Effect schemas into a small language that people and agents write as TypeScript files of literals and known calls, and reports every mistake in such a file with its line and column, without running it.",
   "keywords": [
     "agent",
