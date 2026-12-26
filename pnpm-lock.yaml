@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     '@anthropic-ai/claude-agent-sdk':
-      specifier: 0.3.356
-      version: 0.3.356
+      specifier: 0.3.357
+      version: 0.3.357
     '@bufbuild/buf':
       specifier: 1.76.0
       version: 1.76.0
@@ -307,8 +307,8 @@ catalogs:
       specifier: 4.3.5
       version: 4.3.5
     '@tanstack/oracles':
-      specifier: 0.0.8
-      version: 0.0.8
+      specifier: 0.0.9
+      version: 0.0.9
     '@tanstack/router-core':
       specifier: 1.172.0
       version: 1.172.0
@@ -427,8 +427,8 @@ catalogs:
       specifier: 9.6.0
       version: 9.6.0
     lucide-react:
-      specifier: 1.95.0
-      version: 1.95.0
+      specifier: 1.96.0
+      version: 1.96.0
     mdast-util-from-markdown:
       specifier: 2.1.0
       version: 2.1.0
@@ -490,8 +490,8 @@ catalogs:
       specifier: 26.3.0
       version: 26.3.0
     quicktype-core:
-      specifier: 26.0.0
-      version: 26.0.0
+      specifier: 26.1.0
+      version: 26.1.0
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -538,8 +538,8 @@ catalogs:
       specifier: 16.2.0
       version: 16.2.0
     ts-content-mapper:
-      specifier: 0.1.1
-      version: 0.1.1
+      specifier: 0.1.2
+      version: 0.1.2
     tw-animate-css:
       specifier: 1.5.0
       version: 1.5.0
@@ -631,10 +631,10 @@ importers:
         version: 0.80.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.205.0(fb531ebc07f69f6da49629e8e6373413)
+        version: 0.205.0(2215b29521209bdc96a3d0e94a503932)
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -677,7 +677,7 @@ importers:
     devDependencies:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 'catalog:'
-        version: 0.3.356(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
+        version: 0.3.357(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
       '@effect/platform-node':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.10.0))
@@ -704,7 +704,7 @@ importers:
         version: link:../quinvaro
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -855,7 +855,7 @@ importers:
         version: 4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
       lucide-react:
         specifier: 'catalog:'
-        version: 1.95.0(@types/react@19.3.4)(react@19.3.1)
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
       niconico-embed-player:
         specifier: 'catalog:'
         version: 0.1.2
@@ -1208,7 +1208,7 @@ importers:
         version: 0.3.25
       ts-content-mapper:
         specifier: 'catalog:'
-        version: 0.1.1
+        version: 0.1.2
       vite-plus:
         specifier: catalog:stack
         version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
@@ -1284,7 +1284,7 @@ importers:
         version: 0.3.2(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@libs+quinvaro)(@r_masseater/vpa-lintframe@0.6.2(37f6987d988d5db55a38eb9983c33554))(@r_masseater/y8@0.31.2(4e72e7c2ae797f65922cfbcee6c96973))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)(vite-plus@1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@types/mdast':
         specifier: 'catalog:'
         version: 4.0.4
@@ -1383,7 +1383,7 @@ importers:
         version: link:../glossary
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1656,7 +1656,7 @@ importers:
         version: 0.3.25
       quicktype-core:
         specifier: 'catalog:'
-        version: 26.0.0
+        version: 26.1.0
       vite-plus:
         specifier: catalog:stack
         version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
@@ -1696,7 +1696,7 @@ importers:
         version: 14.3.0(size-limit@14.3.0)
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@textlint/ast-node-types':
         specifier: 'catalog:'
         version: 16.2.0
@@ -1910,7 +1910,7 @@ importers:
         version: link:../quinvaro
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@tanstack/react-start':
         specifier: catalog:stack
         version: 1.170.1(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)
@@ -1973,7 +1973,7 @@ importers:
         version: link:../workers-otel
       '@tanstack/oracles':
         specifier: 'catalog:'
-        version: 0.0.8(fast-check@4.11.1)(vitest@5.1.2)
+        version: 0.0.9(fast-check@4.11.1)(vitest@5.1.2)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -2095,52 +2095,52 @@ packages:
   '@andrewbranch/untar.js@1.0.4':
     resolution: {integrity: sha512-pVXSwPsLuw8IGLo2Di0EaOfsk+ntVvpkk942J/sHYIkwvtKUakEcPh7HBgZ6tuimgzKSEHgCvO4XgQ05DEbwDw==}
 
-  '@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.356':
-    resolution: {integrity: sha512-maoAptw+c01NCOR/JxxNGipuG/nmvWhGfIse235kaOA8xrxLW7w3qIEX7oVgwfglm9fh3bZcNfNCnUjT+ZWKKA==}
+  '@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.357':
+    resolution: {integrity: sha512-GUIau2PIdq1YilyprFHsCCdf+xNDhT7ECeo0IqLFrFgjAmL1Hh/rReQotO0nsJbWCZrzwJE88BE1pKdmnJDdyw==}
     cpu: [arm64]
     os: [darwin]
 
-  '@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.356':
-    resolution: {integrity: sha512-KYvYPAtrLPNK0W8Ekjerruwe+Q9hwvzdRcpygi/eSgS3E8VU6xi8pkUBiQzmA7QFAI4GTTVoHZKqG2gI9EFY9w==}
+  '@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.357':
+    resolution: {integrity: sha512-l4uyIbdqRWEjCq1Dtl6maDOttCifh9N5RRH1pE2zsSoHlR7YGyfhWZBSyWrzsc9ylxlKs1xzn9H1tQAdfnoyNA==}
     cpu: [x64]
     os: [darwin]
 
-  '@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.356':
-    resolution: {integrity: sha512-YssTEjKshrE7fnFX0P/dMRnKHdXWxroCEPBnTSa15Dhuo4YGdpx/XVS/NZWsGIq2t09+P1q7Wz8v8gNw9oDOIA==}
+  '@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.357':
+    resolution: {integrity: sha512-vekwj1ZR9D/JsSIjo52Hxvc3LArpFdMkCylAi7pmWblriQmP3RQGd6vTqd0zCUVYPy+t3PIiULjWcHFuxkNkfA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.356':
-    resolution: {integrity: sha512-uoownwckf3glIwiBxDKoYc+WDd1dxZaErgC2LNHoRftN6rvUyEqKDz+SG9bglPgDa9zHRQX6pmkHfOctDToPDQ==}
+  '@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.357':
+    resolution: {integrity: sha512-OioP94VBBXoz5jcXvcM9Hbm5Es5zLbytkuwhy0UGpoq8zA7Rrwy9G4P0GNVXFHEf1Ez6iv4gFh/veWKTtUBrXQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.356':
-    resolution: {integrity: sha512-y3uTiD4twsOzF1IASjTkDwpiBCEvFAFj/2PtyBSbXDjWUQqEBcLtx/ZWjIqg0p+uB7Wwlw34GE1rUOw19eH/ew==}
+  '@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.357':
+    resolution: {integrity: sha512-l4Nl+rdZRokAqYXsaRLtGBtl9AAuA036gC3ub3tUn+wVpk6T00UCIdUj1+Z37zJ6xqIaLIbL9vnkx9lcSiysoA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@anthropic-ai/claude-agent-sdk-linux-x64@0.3.356':
-    resolution: {integrity: sha512-YQTshgRMBBpErgW6Niz1q5j/a2P59CQcAkjoROyzIujxnuA1r/UVSwzCEe9+ujFWBNi++W/6E8rT/UMXYQpdoQ==}
+  '@anthropic-ai/claude-agent-sdk-linux-x64@0.3.357':
+    resolution: {integrity: sha512-ajr9V4aak81OkSDgWorR1+PsxHdxaW4/L+F4i5qEMOJH5faP24rO1jnBhtIVRakNzLq9ZyiQSxA7HDgiRhZUhw==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.356':
-    resolution: {integrity: sha512-QYmUEPfZbXf4ujrz1ylvyfhLRgyQKFpO6FIfDGu1YJfWnSv/jE4ZC1g+r6eSqoJH5WMza5vVseXyJmJsKeRWIA==}
+  '@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.357':
+    resolution: {integrity: sha512-noB+RUT+gTeB5gQ1hexya/zn6xTaQkALbB41+V/QelQHPUXHcslyHTmWZ5ys50g4Wa8UewAjEWqosGqOeuSm5w==}
     cpu: [arm64]
     os: [win32]
 
-  '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.356':
-    resolution: {integrity: sha512-4my+qvBjVhF1QG76dlQ9Lvx5hbVdEY/octpUWrQrwr8Lfps/ca03BkOWShcq5dYu30nMihTA6uYIhNdcK+Cl1A==}
+  '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.357':
+    resolution: {integrity: sha512-X4TXVXuTH5bicNEQXZvKjwdgmVPwAHbDTm6pHw9fuyVNFQEngCbU6bn4sdjwxGpMf7Yn7ZvZP1Zohl+OZgCLQQ==}
     cpu: [x64]
     os: [win32]
 
-  '@anthropic-ai/claude-agent-sdk@0.3.356':
-    resolution: {integrity: sha512-bklWFtQNAgtB0ugbsD26PPWIdPSSZ/MErVbVgeQFtErEfYbBE9rl5U/Y0+9iCcBqPn7jDSUgQexOOsnXMbGa9Q==}
+  '@anthropic-ai/claude-agent-sdk@0.3.357':
+    resolution: {integrity: sha512-ToJ7vOvah9x9ZklHULF+sAVbiNWy9pMh7k5eAatQN2L/3Twbic3J6/CQT0C4K+EFWI0HOO312r1O9u849uOHYA==}
     engines: {node: '>=18.14.0'}
     peerDependencies:
       '@anthropic-ai/sdk': '>=0.93.0'
@@ -2840,9 +2840,6 @@ packages:
 
   '@isaacs/nonrecursive-glob-match@1.1.10':
     resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
-
-  '@isaacs/nonrecursive-glob-match@1.1.9':
-    resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -5843,8 +5840,8 @@ packages:
     engines: {node: '>=20.12.0'}
     hasBin: true
 
-  '@tanstack/oracles@0.0.8':
-    resolution: {integrity: sha512-T4qeNCMoXS3Avjkqxu4fRPrNvLZqcVXMw9sI4N+bC2Y0iFw2MGH7RPNktZChDvEhhVWTD7xmFP01/7LATlOmdw==}
+  '@tanstack/oracles@0.0.9':
+    resolution: {integrity: sha512-tOtLbKKrCsSumHrDR4Crl3KKA13JYkjVJn6g+ASIuqkG5YzyEneu53JdF5m1Eh3W2jN8N8B1nmdaACtxvRguRw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -6919,10 +6916,6 @@ packages:
 
   boundary@2.0.0:
     resolution: {integrity: sha512-rJKn5ooC9u8q13IMCrW0RSp31pxBCHE3y9V/tp3TdWSLf8Em3p6Di4NBpfzbJge9YjjFEsD0RtFEjtvHL5VyEA==}
-
-  brace-expansion@5.0.12:
-    resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
-    engines: {node: 20 || >=22}
 
   brace-expansion@5.1.6:
     resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
@@ -8394,8 +8387,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.95.0:
-    resolution: {integrity: sha512-fPg1dm4dSJH0dxfjPSm08KfAXWxOm4p/uUJABiN4usg3fYueVD7pMkp7ndtHigv84aKGSTQFnpdN41f8cP0Bfg==}
+  lucide-react@1.96.0:
+    resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -8662,10 +8655,6 @@ packages:
     peerDependenciesMeta:
       kerberos:
         optional: true
-
-  minimatch@11.0.21:
-    resolution: {integrity: sha512-MhIDAXkYLC3dd86HJ0tXjjwa1f0KqNG9God8K4clEF1RoSPN2ewMH9qbglXX2r/ik/S1ihBgFUWYVre2jwTpVg==}
-    engines: {node: 20 || >=22}
 
   minimatch@11.0.22:
     resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
@@ -9099,8 +9088,8 @@ packages:
     resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
     engines: {node: '>=0.6'}
 
-  quicktype-core@26.0.0:
-    resolution: {integrity: sha512-tLSe2RkSj7c7ocTc+QMuQDGgEetGhZvKXLv1vNwpAQX2x8oOGYU9KSgJdIP9Qvy5hm47S2k3ZAX1LQAdS75JaA==}
+  quicktype-core@26.1.0:
+    resolution: {integrity: sha512-eTcwNgckrAwMMJj2yv/IdyeIq+wy9pULZpsXvN9YvTc+lwWd+oDzLBr8tJ+kW3NhwL6aZRh9LkVHa1MwY3JFLg==}
     engines: {node: '>=20.0.0'}
 
   radix-ui@1.9.1:
@@ -9755,8 +9744,8 @@ packages:
   ts-algebra@2.0.0:
     resolution: {integrity: sha512-FPAhNPFMrkwz76P7cdjdmiShwMynZYN6SgOujD1urY4oNm80Ou9oMdmbR45LotcKOXoy7wSmHkRFE6Mxbrhefw==}
 
-  ts-content-mapper@0.1.1:
-    resolution: {integrity: sha512-Lkci00riJ6+7cPxwhC6ENLTVEcT8vXb0zFeatJQ1fQInkcS0HWDyN/zE/SKWRxNHW7mev3OURfMUbUA+F3+WCA==}
+  ts-content-mapper@0.1.2:
+    resolution: {integrity: sha512-CMTGsJ6ILNi9fPS1NxB3lwkmyEgyQDFSF6DMaiLqnQWqAsu8lrtzYIFEgVgSveZdpncQItb6kD3bpHfKmWLdlw==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
   tslib@2.8.1:
@@ -10383,44 +10372,44 @@ snapshots:
 
   '@andrewbranch/untar.js@1.0.4': {}
 
-  '@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-darwin-arm64@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-darwin-x64@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-linux-arm64-musl@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-linux-x64-musl@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-linux-x64@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-linux-x64@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-win32-arm64@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.356':
+  '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.357':
     optional: true
 
-  '@anthropic-ai/claude-agent-sdk@0.3.356(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)':
+  '@anthropic-ai/claude-agent-sdk@0.3.357(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 1.14.0(zod@4.6.7)
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@10.2.2)(zod@4.6.7)
       zod: 4.6.7
     optionalDependencies:
-      '@anthropic-ai/claude-agent-sdk-darwin-arm64': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-darwin-x64': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-linux-arm64': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-linux-arm64-musl': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-linux-x64': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-linux-x64-musl': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-win32-arm64': 0.3.356
-      '@anthropic-ai/claude-agent-sdk-win32-x64': 0.3.356
+      '@anthropic-ai/claude-agent-sdk-darwin-arm64': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-darwin-x64': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-linux-arm64': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-linux-arm64-musl': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-linux-x64': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-linux-x64-musl': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-win32-arm64': 0.3.357
+      '@anthropic-ai/claude-agent-sdk-win32-x64': 0.3.357
 
   '@anthropic-ai/sdk@1.14.0(zod@4.6.7)':
     dependencies:
@@ -10814,7 +10803,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.21
+      minimatch: 11.0.22
     transitivePeerDependencies:
       - supports-color
 
@@ -11047,8 +11036,6 @@ snapshots:
     optional: true
 
   '@isaacs/nonrecursive-glob-match@1.1.10': {}
-
-  '@isaacs/nonrecursive-glob-match@1.1.9': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -12228,7 +12215,7 @@ snapshots:
     optionalDependencies:
       yauzl: 3.4.0
 
-  '@r_masseater/agent-effect-plugins@0.23.1(@anthropic-ai/claude-agent-sdk@0.3.356(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)':
+  '@r_masseater/agent-effect-plugins@0.23.1(@anthropic-ai/claude-agent-sdk@0.3.357(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)':
     dependencies:
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@effect/sql-sqlite-node': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -12237,7 +12224,7 @@ snapshots:
       '@r_masseater/node-repo': 0.20.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
       effect: 4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
     optionalDependencies:
-      '@anthropic-ai/claude-agent-sdk': 0.3.356(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
+      '@anthropic-ai/claude-agent-sdk': 0.3.357(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
       '@r_masseater/quinvaro': 0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22)
     transitivePeerDependencies:
       - '@npmcli/package-json'
@@ -12404,7 +12391,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@r_masseater/msch@0.205.0(fb531ebc07f69f6da49629e8e6373413)':
+  '@r_masseater/msch@0.205.0(2215b29521209bdc96a3d0e94a503932)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
@@ -12419,7 +12406,7 @@ snapshots:
       '@pnpm/workspace.projects-reader': 1101.1.9(@pnpm/logger@1100.0.0)
       '@pnpm/workspace.workspace-manifest-reader': 1100.3.4
       '@pnpm/workspace.workspace-manifest-writer': 1100.2.13
-      '@r_masseater/agent-effect-plugins': 0.23.1(@anthropic-ai/claude-agent-sdk@0.3.356(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
+      '@r_masseater/agent-effect-plugins': 0.23.1(@anthropic-ai/claude-agent-sdk@0.3.357(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7))(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@npmcli/package-json@8.0.1)(@pnpm/deps.path@1101.0.11)(@pnpm/lockfile.fs@1100.2.20(@pnpm/logger@1100.0.0))(@pnpm/workspace.projects-reader@1101.1.9(@pnpm/logger@1100.0.0))(@pnpm/workspace.workspace-manifest-reader@1100.3.4)(@pnpm/workspace.workspace-manifest-writer@1100.2.13)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
       '@r_masseater/dravonel': 0.1.1(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(unbash@6.0.6)
       '@r_masseater/fu4': 0.28.2(61fade550214a942ae543ebfaeb8648d)
       '@r_masseater/fu4-rules': 0.4.2(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/fu4@0.28.2(61fade550214a942ae543ebfaeb8648d))(@r_masseater/glossary@0.2.1)(@r_masseater/quinvaro@0.5.1(@r_masseater/glossary@0.2.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.22))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(vite-plus@1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))
@@ -12487,7 +12474,7 @@ snapshots:
       vite-plus: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(playwright@1.66.1)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
       yaml: 2.9.1
     optionalDependencies:
-      '@anthropic-ai/claude-agent-sdk': 0.3.356(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
+      '@anthropic-ai/claude-agent-sdk': 0.3.357(@anthropic-ai/sdk@1.14.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7))(zod@4.6.7)
       '@eslint-community/regexpp': 4.12.4
       '@r_masseater/oxlint-typed-rules': 0.19.3(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(tsrs@7.1.0)
     transitivePeerDependencies:
@@ -13949,7 +13936,7 @@ snapshots:
 
   '@tanstack/intent@0.5.7(patch_hash=e09eeb3df3fb1c5b10b27f0ef53445abc6f7156232f6ae9b0075bc6be689a681)': {}
 
-  '@tanstack/oracles@0.0.8(fast-check@4.11.1)(vitest@5.1.2)':
+  '@tanstack/oracles@0.0.9(fast-check@4.11.1)(vitest@5.1.2)':
     dependencies:
       fast-check: 4.11.1
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(happy-dom@21.0.4)
@@ -14971,10 +14958,6 @@ snapshots:
 
   boundary@2.0.0: {}
 
-  brace-expansion@5.0.12:
-    dependencies:
-      balanced-match: 4.0.4
-
   brace-expansion@5.1.6:
     dependencies:
       balanced-match: 4.0.4
@@ -15530,7 +15513,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.21
+      minimatch: 11.0.22
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -16475,7 +16458,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.95.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -17000,11 +16983,6 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.21:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.9
-      brace-expansion: 5.0.12
-
   minimatch@11.0.22:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.10
@@ -17476,7 +17454,7 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  quicktype-core@26.0.0:
+  quicktype-core@26.1.0:
     dependencies:
       '@glideapps/ts-necessities': 2.2.3
       '@types/readable-stream': 4.0.10
@@ -18478,7 +18456,7 @@ snapshots:
 
   ts-algebra@2.0.0: {}
 
-  ts-content-mapper@0.1.1:
+  ts-content-mapper@0.1.2:
     dependencies:
       vscode-jsonrpc: 10.0.2
 
