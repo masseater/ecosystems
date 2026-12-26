@@ -27,7 +27,7 @@ specta-typescript = "=0.0.16"
 tauri = { version = "=2.13.1", features = ["protocol-asset"] }
 tauri-plugin-dialog = "=2.9.0"
 url = "=2.5.9"
-uuid = { version = "=1.29.3", features = ["v7"] }
+uuid = { version = "=1.30.0", features = ["v7"] }
 
 [dev-dependencies]
 tempfile = "=3.27.0"
