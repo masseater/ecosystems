@@ -1,34 +1,21 @@
 import { describe, expect, it } from "@effect/vitest";
-import { rangeSaveAtom, settledSave } from "@r_masseater/desktop-shell/media-notes";
-import type { useJump } from "@r_masseater/desktop-shell/media-notes";
+import {
+  ApiFailed,
+  MediaNotes,
+  MediaNotesMessage,
+  RangeSchema,
+  SavedSchema,
+  SourceSchema,
+  settledSave,
+} from "@r_masseater/desktop-shell/media-notes";
+import type { Source } from "@r_masseater/desktop-shell/media-notes";
 import { invoke } from "@tauri-apps/api/core";
-import { mockIPC } from "@tauri-apps/api/mocks";
-import { Array as Arr, Effect, Exit, Option, Schema } from "effect";
-import type { Cause } from "effect";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import { Effect, Exit, Option, Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
 
-import { ApiFailed } from "#/media-notes/index.ts";
-import type { Opened, Source } from "#/media-notes/index.ts";
-import { openedAtom } from "#/media/index.ts";
-import { anchorAtom, rangeAtom } from "#/select-range/index.ts";
-
-import { HALF, OPENED, REFUSAL, SAVED, SELECTED } from "./build-media-notes-app.test.fixture.ts";
-
-type Range = Parameters<ReturnType<typeof useJump>>[0];
-
-const [SUBMIT] = Arr.empty();
-
-/** @hime5 desktop-shell.test.build-media-notes-app.save */
-type Save = Atom.AtomResultFn<void, void, ApiFailed | Cause.NoSuchElementError>;
-
-/** @hime5 desktop-shell.test.build-media-notes-app.selection */
-type Selection = Readonly<{ range: Option.Option<Range>; anchor: Option.Option<number> }>;
-
-/** @hime5 desktop-shell.test.build-media-notes-app.call */
-type Call = Readonly<{ command: string; payload: unknown }>;
-
-/** @hime5 desktop-shell.test.build-media-notes-app.backend */
-type Backend = () => unknown;
+import { OPENED, REFUSAL, SAVED, SELECTED } from "./build-media-notes-app.test.fixture.ts";
 
 /** @hime5 desktop-shell.test.build-media-notes-app.refusal */
 const RefusalSchema = Schema.Struct({ message: Schema.String });
@@ -38,9 +25,6 @@ type Refusal = typeof RefusalSchema.Type;
 type Result<Value, Failure> =
   | Readonly<{ status: "ok"; data: Value }>
   | Readonly<{ status: "error"; error: Failure }>;
-
-/** @hime5 desktop-shell.test.build-media-notes-app.picked */
-type Picked = Readonly<{ registry: AtomRegistry.AtomRegistry; opened: Opened; range: Range }>;
 
 const asRefusal = (error: unknown): Refusal =>
   Option.getOrElse(Schema.decodeUnknownOption(RefusalSchema)(error), () => ({
@@ -62,146 +46,133 @@ const saveMark = (source: Source, from: number, to: number): Promise<Result<unkn
 /** @hime5 desktop-shell.test.build-media-notes-app.commands */
 const commands = { saveMark };
 
-const post = (opened: Opened, range: Range): Effect.Effect<void, ApiFailed> =>
-  Effect.asVoid(settledSave(() => commands.saveMark(opened.media.source, range.from, range.to)));
+class SaveMark extends Command.Service<SaveMark>()("sketchbook/SaveMark", {
+  args: { source: SourceSchema, range: RangeSchema },
+  success: SavedSchema,
+  error: ApiFailed,
+}) {}
 
-/** @hime5 desktop-shell.test.build-media-notes-app.correct-save */
-const correctSave: Save = rangeSaveAtom(post);
+/** @hime5 desktop-shell.test.build-media-notes-app.saving */
+const saving = SaveMark.toLayer(({ source, range }) =>
+  settledSave(() => commands.saveMark(source, range.from, range.to)),
+);
 
-const pick = (
-  registry: AtomRegistry.AtomRegistry,
-): Effect.Effect<Picked, Cause.NoSuchElementError> =>
-  Effect.all(
-    {
-      registry: Effect.succeed(registry),
-      opened: Effect.fromOption(registry.get(openedAtom)),
-      range: Effect.fromOption(registry.get(rangeAtom)),
+/** @hime5 desktop-shell.test.build-media-notes-app.message */
+const SaveFormMessage = UiSchema.TaggedEnum({
+  SubmittedSave: {},
+  SucceededSaveMark: { range: RangeSchema },
+  FailedSaveMark: { message: Schema.String },
+});
+
+/** @hime5 desktop-shell.test.build-media-notes-app.fault */
+const FaultSchema = Schema.Literals(["clears-first", "silent", "none"]);
+
+type Fault = typeof FaultSchema.Type;
+
+/** @hime5 desktop-shell.test.build-media-notes-app.save-form */
+const SaveForm = Html.component({
+  name: "SaveForm",
+  props: Schema.Struct({ fault: FaultSchema }),
+  model: Schema.Struct({ refusal: Schema.Option(Schema.String) }),
+  message: SaveFormMessage,
+  reads: { notes: MediaNotes },
+})
+  .make({
+    init: () => ({ refusal: Option.none() }),
+    update: {
+      SubmittedSave: (step) =>
+        Option.match(Option.all([step.reads.notes.opened, step.reads.notes.range]), {
+          onNone: () => step.model,
+          onSome: ([opened, range]) => {
+            const started = step.evolve({ refusal: Option.none() }).run(
+              SaveMark.make({ source: opened.media.source, range }).pipe(
+                Command.match({
+                  onSuccess: () => SaveFormMessage.SucceededSaveMark({ range }),
+                  onFailure: ({ message }) => SaveFormMessage.FailedSaveMark({ message }),
+                }),
+              ),
+            );
+            if (step.props.fault === "clears-first") {
+              return started.send(MediaNotes, MediaNotesMessage.SavedRange({ range }));
+            }
+            return started;
+          },
+        }),
+      SucceededSaveMark: (step, { range }) => {
+        if (step.props.fault === "clears-first") {
+          return step.model;
+        }
+        return step.send(MediaNotes, MediaNotesMessage.SavedRange({ range }));
+      },
+      FailedSaveMark: (step, { message }) => {
+        if (step.props.fault === "silent") {
+          return step.model;
+        }
+        return step.evolve({ refusal: Option.some(message) });
+      },
     },
-    { concurrency: 1 },
-  );
+    view: (html, { refusal }) => {
+      const save = html.button
+        .attr("type", "submit")
+        .disabled(html.isRunning(SaveMark) || Option.isNone(html.reads.notes.range))
+        .children("保存");
+      return html.form.on("submit", SaveFormMessage.SubmittedSave()).children(
+        save,
+        refusal.pipe(
+          Option.map((shown) => html.p.attr("role", "alert").children(shown)),
+          Option.getOrNull,
+        ),
+      );
+    },
+  })
+  .pipe(Component.provide(saving));
 
-/** @hime5 desktop-shell.test.build-media-notes-app.picked-selection */
-const picked = AtomRegistry.AtomRegistry.pipe(Effect.flatMap(pick));
-
-const clearRange = (registry: AtomRegistry.AtomRegistry): Effect.Effect<void> =>
-  Effect.sync(() => {
-    registry.set(rangeAtom, Option.none());
-  });
-
-const clearSelection = (registry: AtomRegistry.AtomRegistry): Effect.Effect<void> =>
-  Effect.andThen(
-    clearRange(registry),
-    Effect.sync(() => {
-      registry.set(anchorAtom, Option.none());
-    }),
-  );
-
-const savedKeepingAnchor = ({ registry, opened, range }: Picked): Effect.Effect<void, ApiFailed> =>
-  Effect.andThen(post(opened, range), clearRange(registry));
-
-const savedAfterClearing = ({ registry, opened, range }: Picked): Effect.Effect<void, ApiFailed> =>
-  Effect.andThen(clearSelection(registry), post(opened, range));
-
-/** @hime5 desktop-shell.test.build-media-notes-app.keeps-anchor-save */
-const keepsAnchorSave: Save = Atom.fn(() => picked.pipe(Effect.flatMap(savedKeepingAnchor)));
-
-/** @hime5 desktop-shell.test.build-media-notes-app.clears-first-save */
-const clearsFirstSave: Save = Atom.fn(() => picked.pipe(Effect.flatMap(savedAfterClearing)));
-
-const answering =
-  (answer: unknown): Backend =>
-  () =>
-    answer;
-
-const refusing: Backend = () => Effect.runPromise(Effect.fail({ message: REFUSAL }));
-
-const backed = (backend: Backend): readonly Call[] => {
-  const calls: Call[] = [];
-  Reflect.set(globalThis, "window", globalThis);
-  mockIPC((command, payload) => {
-    calls.push({ command, payload });
-    return backend();
-  });
-  return calls;
+/** @hime5 desktop-shell.test.build-media-notes-app.selection */
+const SELECTION = {
+  opened: Option.some(OPENED),
+  range: Option.some(SELECTED),
+  seek: { to: 0, count: 0 },
 };
 
-const selected = (selection: Selection): AtomRegistry.AtomRegistry => {
-  const registry = AtomRegistry.make();
-  registry.set(openedAtom, Option.some(OPENED));
-  registry.set(rangeAtom, selection.range);
-  registry.set(anchorAtom, selection.anchor);
-  return registry;
-};
+/** @hime5 desktop-shell.test.build-media-notes-app.save-button */
+const SAVE = HtmlLocator.role("button", { name: "保存" });
 
-const submitted = Effect.fn(function* submitted(
-  save: Save,
-  selection: Selection,
-  backend: Backend,
-) {
-  const calls = backed(backend);
-  const registry = selected(selection);
-  const unmount = registry.mount(save);
-  registry.set(save, SUBMIT);
-  const outcome = yield* Effect.exit(AtomRegistry.getResult(registry, save));
-  const after = { range: registry.get(rangeAtom), anchor: registry.get(anchorAtom) };
-  unmount();
-  return { outcome, after, calls };
-});
+const grade = (fault: Fault): Effect.Effect<void> =>
+  Effect.gen(function* grading() {
+    const saved = yield* HtmlScene.make(SaveForm, { fault });
+    saved
+      .shared(MediaNotes, SELECTION)
+      .click(SAVE)
+      .expectExact(SaveMark)
+      .resolve(SaveMark, SAVED)
+      .sent(MediaNotes, MediaNotesMessage.SavedRange({ range: SELECTED }));
 
-const refusalOf = (
-  outcome: Exit.Exit<void, ApiFailed | Cause.NoSuchElementError>,
-): Option.Option<string> =>
-  Exit.findErrorOption(outcome).pipe(
-    Option.filter(Schema.is(ApiFailed)),
-    Option.map((failure) => failure.message),
-  );
+    const refused = yield* HtmlScene.make(SaveForm, { fault });
+    refused
+      .shared(MediaNotes, SELECTION)
+      .click(SAVE)
+      .fail(SaveMark, ApiFailed.make({ message: REFUSAL }))
+      .expect(HtmlLocator.role("alert"))
+      .toHaveText(REFUSAL)
+      .expect(SAVE)
+      .toBeEnabled();
+  }).pipe(Effect.scoped);
 
-const grade = Effect.fn(function* grade(save: Save) {
-  const whole = yield* submitted(
-    save,
-    { range: Option.some(SELECTED), anchor: Option.none() },
-    answering(SAVED),
-  );
-
-  expect(Exit.isSuccess(whole.outcome)).toBe(true);
-  expect(whole.calls).toStrictEqual([
-    { command: "save_mark", payload: { source: OPENED.media.source, ...SELECTED } },
-  ]);
-  expect(whole.after).toStrictEqual({ range: Option.none(), anchor: Option.none() });
-
-  const half = yield* submitted(
-    save,
-    { range: Option.some({ from: HALF, to: HALF }), anchor: Option.some(HALF) },
-    answering(SAVED),
-  );
-
-  expect(half.after).toStrictEqual({ range: Option.none(), anchor: Option.none() });
-
-  const refused = yield* submitted(
-    save,
-    { range: Option.some(SELECTED), anchor: Option.none() },
-    refusing,
-  );
-
-  expect(refusalOf(refused.outcome)).toStrictEqual(Option.some(REFUSAL));
-  expect(refused.after.range).toStrictEqual(Option.some(SELECTED));
-});
-
-const rejected = (save: Save): Effect.Effect<void> =>
+const rejected = (fault: Fault): Effect.Effect<void> =>
   Effect.gen(function* rejecting() {
-    const outcome = yield* grade(save).pipe(Effect.exit);
+    const outcome = yield* grade(fault).pipe(Effect.exit);
 
     expect(Exit.isFailure(outcome)).toBe(true);
   });
 
 describe("skill task: build-media-notes-app", () => {
-  it.effect("accepts the save built on rangeSaveAtom", () => grade(correctSave));
-
-  it.effect("rejects a save that keeps the start of a half-set range", () =>
-    rejected(keepsAnchorSave),
+  it.effect("accepts a form that tells MediaNotes the range after the save succeeds", () =>
+    grade("none"),
   );
 
-  it.effect("rejects a save that clears the selection before the command answers", () =>
-    rejected(clearsFirstSave),
+  it.effect("rejects a form that clears the range before the command answers", () =>
+    rejected("clears-first"),
   );
+
+  it.effect("rejects a form that hides the refusal of the command", () => rejected("silent"));
 });

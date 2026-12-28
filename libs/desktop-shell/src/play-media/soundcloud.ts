@@ -1,8 +1,8 @@
 import { Effect, MutableRef, Option } from "effect";
 import type { Scope } from "effect";
 
-import type { Opened } from "#/media-notes/index.ts";
-import { pageOf } from "#/media/index.ts";
+import type { Opened } from "#/media-notes/media-protocol.ts";
+import { pageOf } from "#/media/media.ts";
 import { STILL } from "#/player.ts";
 import type { Mount, Player } from "#/player.ts";
 

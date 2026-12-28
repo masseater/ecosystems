@@ -25,6 +25,8 @@ catalog:
   "@opentelemetry/exporter-logs-otlp-http": 0.303.0
   "@vitejs/plugin-react": 6.4.0
   lucide-react: 1.96.0
+  lucide: 1.96.0
+  "@r_masseater/dorvelin": 0.1.0
   niconico-embed-player: 0.1.2
   "@types/youtube": 0.3.0
   "@tailwindcss/vite": 4.3.5

@@ -1,8 +1,4 @@
-import type { useJump } from "@r_masseater/desktop-shell/media-notes";
-
-import type { Opened } from "#/media-notes/index.ts";
-
-type Range = Parameters<ReturnType<typeof useJump>>[0];
+import type { Opened, Range } from "@r_masseater/desktop-shell/media-notes";
 
 /**
  * @hime5 desktop-shell.test.build-media-notes-app.opened
@@ -18,12 +14,6 @@ export const OPENED: Opened = {
  * @internal
  */
 export const SELECTED: Range = { from: 12, to: 18.5 };
-
-/**
- * @hime5 desktop-shell.test.build-media-notes-app.half-set
- * @internal
- */
-export const HALF = 30;
 
 /**
  * @hime5 desktop-shell.test.build-media-notes-app.saved

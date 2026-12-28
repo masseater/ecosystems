@@ -1,40 +1,29 @@
-import { Option, pipe } from "effect";
-import { Atom } from "effect/reactivity";
+import { Option, Schema, pipe } from "effect";
 
-import { openedAtom } from "#/media/index.ts";
+/** @hime5 desktop-shell.range.range-schema */
+export const RangeSchema = Schema.Struct({ from: Schema.Finite, to: Schema.Finite }).annotate({
+  identifier: "Range",
+});
 
 /** @hime5 desktop-shell.range.range */
-export type Range = Readonly<{ from: number; to: number }>;
+export type Range = typeof RangeSchema.Type;
+
+/** @hime5 desktop-shell.range.tone-schema */
+export const ToneSchema = Schema.Literals(["plain", "warn", "faint", "guess", "guess-warn"]);
 
 /** @hime5 desktop-shell.range.tone */
-export type Tone = "plain" | "warn" | "faint" | "guess" | "guess-warn";
+export type Tone = typeof ToneSchema.Type;
+
+/** @hime5 desktop-shell.range.span-schema */
+export const SpanSchema = Schema.Struct({
+  key: Schema.String,
+  from: Schema.Finite,
+  to: Schema.Finite,
+  tone: ToneSchema,
+}).annotate({ identifier: "Span" });
 
 /** @hime5 desktop-shell.range.span */
-export type Span = Readonly<{ key: string; from: number; to: number; tone: Tone }>;
-
-/** @internal */
-export const perMedia = <Value>(initial: Value): Atom.Writable<Value> =>
-  Atom.writable(
-    (get) => {
-      get(openedAtom);
-      return initial;
-    },
-    (context, value: Value) => {
-      context.setSelf(value);
-    },
-  ).pipe(Atom.keepAlive);
-
-/**
- * @hime5 desktop-shell.range.range-atom
- * @internal
- */
-export const rangeAtom = perMedia(Option.none<Range>());
-
-/**
- * @hime5 desktop-shell.range.anchor-atom
- * @internal
- */
-export const anchorAtom = perMedia(Option.none<number>());
+export type Span = typeof SpanSchema.Type;
 
 /**
  * @hime5 desktop-shell.range.selection

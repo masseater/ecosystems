@@ -1,8 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { browserTest } from "@r_masseater/react-ui/browser-test/vite";
-import tailwindcss from "@tailwindcss/vite";
-import viteReact from "@vitejs/plugin-react";
+import { browserTest } from "@r_masseater/msch/browser-test";
 import { Array as Arr, Option, pipe } from "effect";
 import type { UserConfig } from "vite-plus";
 
@@ -53,7 +51,6 @@ export const tauriAppConfig = ({
   viewport: Option.Option<Readonly<{ width: number; height: number }>>;
 }>): UserConfig => {
   const base: UserConfig = {
-    plugins: [tailwindcss(), viteReact()],
     clearScreen: false,
     server: { port: devPort, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
   };

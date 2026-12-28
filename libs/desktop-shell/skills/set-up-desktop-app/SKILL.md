@@ -12,9 +12,9 @@ A desktop app on this package has three parts that must agree with each other: t
 Install the package with the peers the three entries need:
 
 ```sh
-vp add @r_masseater/desktop-shell @r_masseater/node-repo @r_masseater/quinvaro @r_masseater/react-ui effect @effect/platform-node-shared @effect/sql-sqlite-node string-width @tauri-apps/api
+vp add @r_masseater/desktop-shell @r_masseater/node-repo @r_masseater/quinvaro effect @effect/platform-node-shared @effect/sql-sqlite-node string-width @tauri-apps/api
 vp add @opentelemetry/browser-sdk @opentelemetry/browser-instrumentation @opentelemetry/exporter-trace-otlp-http @opentelemetry/exporter-logs-otlp-http @opentelemetry/sdk-trace @opentelemetry/sdk-logs
-vp add -D vite-plus @vitejs/plugin-react @tailwindcss/vite @tauri-apps/cli
+vp add -D vite-plus @tauri-apps/cli
 ```
 
 The Rust crates ship inside the npm package under `native/`. Depend on them with a path into `node_modules`, from the app's `src-tauri/Cargo.toml`:
@@ -120,23 +120,24 @@ export default defineConfig({
 ```
 
 - `devPort` must be the port of `build.devUrl`. The config sets `strictPort`, so Vite stops when the port is taken instead of moving to one that Tauri does not load.
-- `tauriAppConfig` adds the React and Tailwind plugins and keeps Vite from watching `src-tauri/`. With `viewport: Option.some({ width: 1280, height: 800 })` it also returns the Vitest browser-test settings of `@r_masseater/react-ui`; a `test` key written after the spread replaces them.
+- `tauriAppConfig` keeps Vite from watching `src-tauri/` and adds no plugin: the screen is an Effect UI app, drawn with `h` builders and the parts of `@r_masseater/dorvelin`, so it needs no JSX or CSS plugin. With `viewport: Option.some({ width: 1280, height: 800 })` it also returns the Vitest browser settings that make screenshots the same on every machine; a `test` key written after the spread replaces them.
 - `tauriAppTasks()` adds the `screen` task (`vp build`), which `beforeBuildCommand` runs. `tauriCargoTest` runs `cargo test -p <crate> --locked` with a cache that ignores `src-tauri/gen`, `src-tauri/target` and `src-tauri/permissions`.
 
 ### Start screen telemetry before the screen renders
 
-```tsx
+```ts
 import { startScreenTelemetry } from "@r_masseater/desktop-shell/telemetry";
-import { createRoot } from "react-dom/client";
+import { Effect, Layer } from "effect";
+import { BrowserHost } from "effect/ui/html";
 
-import { App } from "./app.tsx";
+import { App } from "./app.ts";
 
 startScreenTelemetry("sketchbook-screen");
 
-const root = document.querySelector("#root");
-if (root !== null) {
-  createRoot(root).render(<App />);
-}
+Layer.suspend(() => BrowserHost.mount(App, {}, document.getElementById("app")!)).pipe(
+  Layer.launch,
+  Effect.runFork,
+);
 ```
 
 `startScreenTelemetry` starts the OpenTelemetry Browser SDK with the document-load, navigation, user-action, fetch, web-vitals, long-animation-frame and errors instrumentations. It sends spans and logs to the `otlp` scheme that the shell's telemetry plugin answers, and adds a `traceparent` header to command calls so the Rust `ipc.invoke` span continues the screen's trace. Call it before the first command call, or the calls made earlier carry no trace.
