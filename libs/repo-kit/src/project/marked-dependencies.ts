@@ -1,6 +1,6 @@
 import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
-import { runtimeDependencyNames } from "@r_masseater/kestrion";
-import { installedPackageJson } from "@r_masseater/kestrion/node";
+import { runtimeDependencyNames } from "@r_masseater/pnpm-files";
+import { installedPackageJson } from "@r_masseater/pnpm-files/node";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";

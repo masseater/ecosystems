@@ -70,7 +70,6 @@
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
     "@effect/vitest": "catalog:",
-    "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
     "@r_masseater/vpa": "catalog:",

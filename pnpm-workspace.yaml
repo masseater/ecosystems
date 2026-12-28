@@ -182,13 +182,13 @@ permissions:
     skills: true
   "@r_masseater/intent-book":
     skills: true
-  "@r_masseater/kestrion":
+  "@r_masseater/pnpm-files":
     skills: true
-  "@r_masseater/lumbrixa":
+  "@r_masseater/content-modules":
     skills: true
   "@r_masseater/mdlct":
     skills: true
-  "@r_masseater/morvexa":
+  "@r_masseater/local-rpc-server":
     skills: true
   "@r_masseater/msch":
     skills: true

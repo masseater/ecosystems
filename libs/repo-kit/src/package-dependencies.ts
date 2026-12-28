@@ -1,8 +1,8 @@
 import { NODE_MODULES_DIRECTORY, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import { publicEntriesOf } from "@r_masseater/kestrion";
-import type { optionalPeerNames } from "@r_masseater/kestrion";
-import { findPackageJson } from "@r_masseater/kestrion/node";
-import { decodePackageJson } from "@r_masseater/kestrion/npm";
+import { publicEntriesOf } from "@r_masseater/pnpm-files";
+import type { optionalPeerNames } from "@r_masseater/pnpm-files";
+import { findPackageJson } from "@r_masseater/pnpm-files/node";
+import { decodePackageJson } from "@r_masseater/pnpm-files/npm";
 import { Array as Arr, Effect, Option, Order, String as Str, Record as Rec, pipe } from "effect";
 
 import { RepositoryFiles } from "#/repository-files.ts";
