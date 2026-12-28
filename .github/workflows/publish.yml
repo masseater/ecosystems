@@ -79,7 +79,7 @@ jobs:
         id: setup
         with:
           cache: "false"
-          toolchain: "none"
+          toolchain: "tools"
       - id: zigbuild
         if: runner.os == 'Linux' && startsWith(matrix.platform.target, 'darwin-')
         uses: $/.github/shared-actions/zigbuild
