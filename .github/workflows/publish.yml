@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       workspace:
-        description: Workspace directory to publish, such as libs/mdlct
+        description: Workspace directory to publish, such as libs/node-repo
         required: true
         type: string
   workflow_call:
     inputs:
       workspace:
-        description: Workspace directory to publish, such as libs/mdlct
+        description: Workspace directory to publish, such as libs/node-repo
         required: true
         type: string
     secrets:

@@ -3,7 +3,6 @@ resolver = "3"
 members = [
   "libs/desktop-shell/native/desktop-shell",
   "libs/desktop-shell/native/media-notes",
-  "libs/tarquelo/conformance",
   "libs/veltrion/native/cli",
 ]
 

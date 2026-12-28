@@ -37,7 +37,7 @@ jobs:
           ref: ${{ inputs.ref }}
           path: archive-target
           persist-credentials: false
-      - run: vp dlx @r_masseater/mdlct archive archive-target
+      - run: vp dlx @r_masseater/agent-md-rules archive archive-target
 
   save-page:
     if: inputs.page != ''

@@ -4051,7 +4051,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a5773a351e1d62c132d5038dc941320d588febbb94c19047d606b2f8c228723"
 dependencies = [
  "rustc_version",
- "serde_json",
  "specta-macros",
 ]
 
@@ -4064,15 +4063,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "specta-serde"
-version = "0.0.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7243b1239aecc91cea5ca51b414bd10fe140bd32a2a6a60bcff350ce42683cff"
-dependencies = [
- "specta",
 ]
 
 [[package]]
@@ -4344,18 +4334,6 @@ name = "target-lexicon"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
-
-[[package]]
-name = "tarquelo-conformance"
-version = "0.0.0"
-dependencies = [
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "specta",
- "specta-serde",
- "specta-typescript",
-]
 
 [[package]]
 name = "tauri"
