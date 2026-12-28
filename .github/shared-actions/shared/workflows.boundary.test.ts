@@ -257,8 +257,8 @@ test("a job that checks the commits of a pull request fetches the history before
     .flatMap((workflow) => jobsOf(workflow))
     .filter(({ steps }) => steps.some((step) => readsPull(step)));
 
-  expect(jobs.map(({ name }) => name).toSorted()).toStrictEqual(["up-to-date", "verify-renovate"]);
-  expect(jobs.map((job) => historyFirst(job))).toStrictEqual([true, true]);
+  expect(jobs.map(({ name }) => name).toSorted()).toStrictEqual(["verify-renovate"]);
+  expect(jobs.map((job) => historyFirst(job))).toStrictEqual([true]);
   expect(jobs.map((job) => conditionsIn(job, isHistory))).toStrictEqual(
     jobs.map((job) => conditionsIn(job, readsPull)),
   );

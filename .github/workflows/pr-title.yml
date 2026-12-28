@@ -1,0 +1,22 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3 # v1.23.2
+        with:
+          cache-toolchain: true
+          run-install: false
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: vp dlx --package @commitlint/cli@21.3.0 --package @commitlint/config-conventional@21.3.0 commitlint --extends @commitlint/config-conventional <<< "$TITLE (#$NUMBER)"
