@@ -29,7 +29,7 @@ tracing = "=0.1.45"
 tracing-opentelemetry = "=0.34.0"
 tracing-subscriber = { version = "=0.3.24", features = ["registry"] }
 url = "=2.5.9"
-ureq = { version = "=3.6.0", features = ["platform-verifier"] }
+ureq = { version = "=3.6.1", features = ["platform-verifier"] }
 
 serde = "=1.0.230"
 [dev-dependencies]

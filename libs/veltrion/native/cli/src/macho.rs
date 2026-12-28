@@ -1,3 +1,5 @@
+use std::io::{Read, Seek, SeekFrom};
+
 const MAGIC_64: u32 = 0xfeed_facf;
 const LC_SEGMENT_64: u32 = 0x19;
 const LC_CODE_SIGNATURE: u32 = 0x1d;
@@ -10,29 +12,33 @@ const FILEOFF_AT: usize = 40;
 const FILESIZE_AT: usize = 48;
 const DATAOFF_AT: usize = 8;
 const PAGE: u64 = 0x4000;
-const LINKEDIT: &[u8] = b"__LINKEDIT";
+const LINKEDIT: &[u8; 16] = b"__LINKEDIT\0\0\0\0\0\0";
+
+const DAMAGED: &str = "the Mach-O load commands do not parse";
 
 fn u32_at(bytes: &[u8], at: usize) -> Option<u32> {
-    let slice = bytes.get(at..at + 4)?;
-    Some(u32::from_le_bytes(slice.try_into().ok()?))
+    bytes
+        .get(at..)?
+        .first_chunk()
+        .map(|found| u32::from_le_bytes(*found))
 }
 
 fn u64_at(bytes: &[u8], at: usize) -> Option<u64> {
-    let slice = bytes.get(at..at + 8)?;
-    Some(u64::from_le_bytes(slice.try_into().ok()?))
+    bytes
+        .get(at..)?
+        .first_chunk()
+        .map(|found| u64::from_le_bytes(*found))
 }
 
-fn put_u32(bytes: &mut [u8], at: usize, value: u32) {
-    bytes[at..at + 4].copy_from_slice(&value.to_le_bytes());
+fn put(bytes: &mut [u8], at: usize, value: &[u8]) -> Option<()> {
+    bytes
+        .get_mut(at..)?
+        .get_mut(..value.len())?
+        .copy_from_slice(value);
+    Some(())
 }
 
-fn put_u64(bytes: &mut [u8], at: usize, value: u64) {
-    bytes[at..at + 8].copy_from_slice(&value.to_le_bytes());
-}
-
-pub fn is_macho(bytes: &[u8]) -> bool {
-    u32_at(bytes, 0) == Some(MAGIC_64)
-}
+pub struct Header(Vec<u8>);
 
 struct Command {
     offset: usize,
@@ -40,118 +46,185 @@ struct Command {
     size: usize,
 }
 
-fn commands(bytes: &[u8]) -> Option<Vec<Command>> {
-    let count = u32_at(bytes, NCMDS_AT)?;
-    let mut offset = HEADER_SIZE;
-    let mut found = Vec::new();
-    for _ in 0..count {
-        let kind = u32_at(bytes, offset)?;
-        let size = u32_at(bytes, offset + 4)? as usize;
-        if size == 0 {
-            return None;
+impl Header {
+    pub fn read(file: &mut (impl Read + Seek)) -> std::io::Result<Option<Self>> {
+        file.seek(SeekFrom::Start(0))?;
+        let mut bytes = Vec::new();
+        file.take(HEADER_SIZE as u64).read_to_end(&mut bytes)?;
+        if u32_at(&bytes, 0) != Some(MAGIC_64) {
+            return Ok(None);
         }
-        found.push(Command { offset, kind, size });
-        offset += size;
+        let size = u32_at(&bytes, SIZEOFCMDS_AT).unwrap_or(0);
+        file.take(size.into()).read_to_end(&mut bytes)?;
+        Ok(Some(Self(bytes)))
     }
-    Some(found)
-}
 
-pub fn signature_offset(bytes: &[u8]) -> Option<usize> {
-    let found = commands(bytes)?;
-    let signature = found
-        .iter()
-        .find(|command| command.kind == LC_CODE_SIGNATURE)?;
-    Some(u32_at(bytes, signature.offset + DATAOFF_AT)? as usize)
-}
+    pub fn bytes(&self) -> &[u8] {
+        &self.0
+    }
 
-fn linkedit(bytes: &[u8]) -> Option<usize> {
-    commands(bytes)?
-        .into_iter()
-        .find(|command| {
-            command.kind == LC_SEGMENT_64
-                && bytes
-                    .get(command.offset + SEGNAME_AT..command.offset + SEGNAME_AT + 16)
-                    .is_some_and(|name| name.starts_with(LINKEDIT) && name[LINKEDIT.len()] == 0)
-        })
-        .map(|command| command.offset)
-}
+    fn commands(&self) -> Option<Vec<Command>> {
+        let mut offset = HEADER_SIZE;
+        (0..u32_at(&self.0, NCMDS_AT)?)
+            .map(|_| {
+                let kind = u32_at(&self.0, offset)?;
+                let size = u32_at(&self.0, offset + 4)? as usize;
+                let command = Command { offset, kind, size };
+                offset += size;
+                (size >= 8 && offset <= self.0.len()).then_some(command)
+            })
+            .collect()
+    }
 
-pub fn strip_signature(bytes: &mut Vec<u8>) -> Result<(), String> {
-    let found = commands(bytes).ok_or("the Mach-O load commands do not parse")?;
-    let Some(signature) = found
-        .iter()
-        .find(|command| command.kind == LC_CODE_SIGNATURE)
-    else {
-        return Ok(());
-    };
-    let dataoff =
-        u32_at(bytes, signature.offset + DATAOFF_AT).ok_or("bad LC_CODE_SIGNATURE")? as usize;
-    let (start, size) = (signature.offset, signature.size);
-    let end_of_commands = found
-        .last()
-        .map_or(HEADER_SIZE, |last| last.offset + last.size);
-    bytes.copy_within(start + size..end_of_commands, start);
-    bytes[end_of_commands - size..end_of_commands].fill(0);
-    let count = u32_at(bytes, NCMDS_AT).ok_or("bad header")?;
-    let total = u32_at(bytes, SIZEOFCMDS_AT).ok_or("bad header")?;
-    put_u32(bytes, NCMDS_AT, count - 1);
-    put_u32(
-        bytes,
-        SIZEOFCMDS_AT,
-        total - u32::try_from(size).map_err(|_| "bad size")?,
-    );
-    bytes.truncate(dataoff);
-    extend_linkedit(bytes)
-}
+    pub fn signature_offset(&self) -> Option<u64> {
+        let signature = self
+            .commands()?
+            .into_iter()
+            .find(|command| command.kind == LC_CODE_SIGNATURE)?;
+        u32_at(&self.0, signature.offset + DATAOFF_AT).map(u64::from)
+    }
 
-pub fn extend_linkedit(bytes: &mut [u8]) -> Result<(), String> {
-    let segment = linkedit(bytes).ok_or("the binary has no __LINKEDIT segment")?;
-    let fileoff = u64_at(bytes, segment + FILEOFF_AT).ok_or("bad __LINKEDIT")?;
-    let filesize = (bytes.len() as u64)
-        .checked_sub(fileoff)
-        .ok_or("__LINKEDIT starts past the end of the file")?;
-    put_u64(bytes, segment + FILESIZE_AT, filesize);
-    put_u64(bytes, segment + VMSIZE_AT, filesize.div_ceil(PAGE) * PAGE);
-    Ok(())
+    pub fn strip_signature(&mut self) -> Result<(), &'static str> {
+        let commands = self.commands().ok_or(DAMAGED)?;
+        let Some(signature) = commands
+            .iter()
+            .find(|command| command.kind == LC_CODE_SIGNATURE)
+        else {
+            return Ok(());
+        };
+        let end = commands
+            .last()
+            .map_or(HEADER_SIZE, |last| last.offset + last.size);
+        let after = signature.offset + signature.size;
+        self.0.copy_within(after..end, signature.offset);
+        self.0[end - signature.size..end].fill(0);
+        let count = commands.len() as u32 - 1;
+        let total = (end - signature.size - HEADER_SIZE) as u32;
+        put(&mut self.0, NCMDS_AT, &count.to_le_bytes())
+            .and_then(|()| put(&mut self.0, SIZEOFCMDS_AT, &total.to_le_bytes()))
+            .ok_or(DAMAGED)
+    }
+
+    pub fn cover(&mut self, length: u64) -> Result<(), &'static str> {
+        let segment = self
+            .commands()
+            .ok_or(DAMAGED)?
+            .into_iter()
+            .find(|command| {
+                command.kind == LC_SEGMENT_64
+                    && self
+                        .0
+                        .get(command.offset + SEGNAME_AT..)
+                        .is_some_and(|name| name.starts_with(LINKEDIT))
+            })
+            .ok_or("the binary has no __LINKEDIT segment")?
+            .offset;
+        let start = u64_at(&self.0, segment + FILEOFF_AT).ok_or("bad __LINKEDIT")?;
+        let size = length
+            .checked_sub(start)
+            .ok_or("__LINKEDIT starts past the end of the file")?;
+        let pages = size.div_ceil(PAGE) * PAGE;
+        put(&mut self.0, segment + FILESIZE_AT, &size.to_le_bytes())
+            .and_then(|()| put(&mut self.0, segment + VMSIZE_AT, &pages.to_le_bytes()))
+            .ok_or("bad __LINKEDIT")
+    }
 }
 
 #[cfg(test)]
 pub mod tests {
-    use super::*;
+    use std::io::Cursor;
 
-    pub fn sample() -> Vec<u8> {
-        let mut bytes = vec![0u8; 0x1000];
-        put_u32(&mut bytes, 0, MAGIC_64);
-        put_u32(&mut bytes, NCMDS_AT, 2);
-        put_u32(&mut bytes, SIZEOFCMDS_AT, 72 + 16);
-        let segment = HEADER_SIZE;
-        put_u32(&mut bytes, segment, LC_SEGMENT_64);
-        put_u32(&mut bytes, segment + 4, 72);
-        bytes[segment + SEGNAME_AT..segment + SEGNAME_AT + LINKEDIT.len()]
-            .copy_from_slice(LINKEDIT);
-        put_u64(&mut bytes, segment + FILEOFF_AT, 0x800);
-        put_u64(&mut bytes, segment + FILESIZE_AT, 0x800);
-        let signature = segment + 72;
-        put_u32(&mut bytes, signature, LC_CODE_SIGNATURE);
-        put_u32(&mut bytes, signature + 4, 16);
-        put_u32(&mut bytes, signature + DATAOFF_AT, 0xc00);
-        put_u32(&mut bytes, signature + 12, 0x400);
-        bytes[0xc00..].fill(0xee);
+    use super::*;
+    use crate::random::{Random, repeat};
+
+    pub const SIGNED_AT: usize = 0xc00;
+
+    fn command(kind: u32, body: &[u8]) -> Vec<u8> {
+        let mut command = kind.to_le_bytes().to_vec();
+        command.extend((body.len() as u32 + 8).to_le_bytes());
+        command.extend(body);
+        command
+    }
+
+    fn executable(commands: &[Vec<u8>]) -> Vec<u8> {
+        let mut bytes = vec![0; HEADER_SIZE];
+        bytes.extend(commands.concat());
+        let size = (bytes.len() - HEADER_SIZE) as u32;
+        put(&mut bytes, 0, &MAGIC_64.to_le_bytes()).unwrap();
+        put(&mut bytes, NCMDS_AT, &(commands.len() as u32).to_le_bytes()).unwrap();
+        put(&mut bytes, SIZEOFCMDS_AT, &size.to_le_bytes()).unwrap();
+        bytes
+    }
+
+    fn segment(name: &[u8; 16], from: u64, size: u64) -> Vec<u8> {
+        let mut body = name.to_vec();
+        for field in [0, size, from, size, 0, 0] {
+            body.extend(field.to_le_bytes());
+        }
+        command(LC_SEGMENT_64, &body)
+    }
+
+    pub fn signed() -> Vec<u8> {
+        let mut signature = (SIGNED_AT as u32).to_le_bytes().to_vec();
+        signature.extend(0x400_u32.to_le_bytes());
+        let mut bytes = executable(&[
+            segment(b"__TEXT\0\0\0\0\0\0\0\0\0\0", 0, 0x800),
+            segment(LINKEDIT, 0x800, 0x800),
+            command(LC_CODE_SIGNATURE, &signature),
+            command(2, &[7; 16]),
+        ]);
+        bytes.resize(SIGNED_AT, 0);
+        bytes.resize(SIGNED_AT + 0x400, 0xee);
+        bytes
+    }
+
+    pub fn header_of(bytes: &[u8]) -> Header {
+        Header::read(&mut Cursor::new(bytes)).unwrap().unwrap()
+    }
+
+    fn damaged(random: &mut Random) -> Vec<u8> {
+        let mut bytes = signed();
+        for _ in 0..=random.below(6) {
+            let at = random.below(HEADER_SIZE + 200);
+            let value = random.pick(&[0, 1, 7, 8, 16, 0xff, 0x7fff_ffff, u32::MAX]);
+            put(&mut bytes, at.max(4), &value.to_le_bytes()).unwrap();
+        }
+        bytes.truncate(random.below(bytes.len()).max(4));
         bytes
     }
 
     #[test]
     fn strips_the_signature_and_covers_appended_data() {
-        let mut bytes = sample();
-        assert_eq!(signature_offset(&bytes), Some(0xc00));
-        strip_signature(&mut bytes).unwrap();
-        assert_eq!(bytes.len(), 0xc00);
-        assert_eq!(signature_offset(&bytes), None);
-        assert_eq!(u32_at(&bytes, NCMDS_AT), Some(1));
-        bytes.extend_from_slice(&[1, 2, 3]);
-        extend_linkedit(&mut bytes).unwrap();
-        let segment = linkedit(&bytes).unwrap();
-        assert_eq!(u64_at(&bytes, segment + FILESIZE_AT), Some(0xc03 - 0x800));
-        assert_eq!(u64_at(&bytes, segment + VMSIZE_AT), Some(PAGE));
+        let mut header = header_of(&signed());
+        assert_eq!(header.signature_offset(), Some(SIGNED_AT as u64));
+        header.strip_signature().unwrap();
+        assert_eq!(header.signature_offset(), None);
+        let kinds: Vec<u32> = header
+            .commands()
+            .unwrap()
+            .iter()
+            .map(|command| command.kind)
+            .collect();
+        assert_eq!(kinds, [LC_SEGMENT_64, LC_SEGMENT_64, 2]);
+        header.cover(0xc03).unwrap();
+        let linkedit = HEADER_SIZE + 72;
+        assert_eq!(u64_at(header.bytes(), linkedit + FILESIZE_AT), Some(0x403));
+        assert_eq!(u64_at(header.bytes(), linkedit + VMSIZE_AT), Some(PAGE));
+        assert_eq!(
+            u64_at(header.bytes(), HEADER_SIZE + FILESIZE_AT),
+            Some(0x800)
+        );
+    }
+
+    #[test]
+    fn refuses_damaged_load_commands_without_a_panic() {
+        repeat(|random| {
+            let mut header = header_of(&damaged(random));
+            let length = header.bytes().len();
+            let _ = header.signature_offset();
+            let _ = header.strip_signature();
+            let _ = header.cover(random.next());
+            assert_eq!(header.bytes().len(), length);
+        });
     }
 }

@@ -1,9 +1,13 @@
+use std::fs::{self, File};
+use std::io::Write;
 use std::path::{Path, PathBuf};
+
+use url::Url;
 
 use crate::auth::{self, Auth};
 use crate::embed::{self, Config};
 use crate::fail::Fail;
-use crate::macho;
+use crate::io::say;
 
 const NEXT: &str = "veltrion --help";
 
@@ -80,8 +84,7 @@ fn check_name(name: &str) -> Result<(), Fail> {
 }
 
 fn check_url(url: &str) -> Result<(), Fail> {
-    let parsed =
-        reqwest::Url::parse(url).map_err(|_| Fail::new("--url is not a valid URL.", NEXT))?;
+    let parsed = Url::parse(url).map_err(|_| Fail::new("--url is not a valid URL.", NEXT))?;
     let host = parsed
         .host_str()
         .ok_or_else(|| Fail::new("--url has no host.", NEXT))?;
@@ -97,8 +100,7 @@ fn check_url(url: &str) -> Result<(), Fail> {
 }
 
 fn check_query_names(url: &str, auths: &[Auth]) -> Result<(), Fail> {
-    let parsed =
-        reqwest::Url::parse(url).map_err(|_| Fail::new("--url is not a valid URL.", NEXT))?;
+    let parsed = Url::parse(url).map_err(|_| Fail::new("--url is not a valid URL.", NEXT))?;
     for auth in auths {
         if let Auth::Query { name, .. } = auth
             && parsed.query_pairs().any(|(key, _)| key == name.as_str())
@@ -112,40 +114,26 @@ fn check_query_names(url: &str, auths: &[Auth]) -> Result<(), Fail> {
     Ok(())
 }
 
-fn sealed(base: &[u8], config: &Config) -> Result<Vec<u8>, Fail> {
-    let payload =
-        serde_json::to_vec(config).map_err(|_| Fail::bare("Cannot encode the settings."))?;
-    let mut bytes = base.to_vec();
-    let is_macho = macho::is_macho(&bytes);
-    if is_macho {
-        macho::strip_signature(&mut bytes)
-            .map_err(|reason| Fail::bare(format!("Cannot wrap this macOS binary: {reason}.")))?;
-    }
-    bytes.extend(embed::footer_for(&payload));
-    if is_macho {
-        macho::extend_linkedit(&mut bytes)
-            .map_err(|reason| Fail::bare(format!("Cannot wrap this macOS binary: {reason}.")))?;
-    }
-    Ok(bytes)
-}
-
-fn write_executable(path: &Path, bytes: &[u8]) -> Result<(), Fail> {
+fn write_executable(path: &Path, config: &Config) -> Result<(), Fail> {
     let failed = |_| Fail::bare(format!("Cannot write {}.", path.display()));
     if let Some(parent) = path
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
     {
-        std::fs::create_dir_all(parent).map_err(failed)?;
+        fs::create_dir_all(parent).map_err(failed)?;
     }
+    let mut base = embed::own_file()?;
     let partial = path.with_extension("veltrion-partial");
-    std::fs::write(&partial, bytes).map_err(failed)?;
+    let mut out = File::create(&partial).map_err(failed)?;
+    embed::seal(&mut base, config, &mut out)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;
-        std::fs::set_permissions(&partial, std::fs::Permissions::from_mode(0o755))
+        out.set_permissions(fs::Permissions::from_mode(0o755))
             .map_err(failed)?;
     }
-    std::fs::rename(&partial, path).map_err(failed)
+    drop(out);
+    fs::rename(&partial, path).map_err(failed)
 }
 
 #[cfg(target_os = "macos")]
@@ -172,23 +160,21 @@ const fn sign(_path: &Path) -> Result<(), Fail> {
     Ok(())
 }
 
-pub fn run(args: &[String]) -> Result<(), Fail> {
+pub fn run(args: &[String], out: &mut dyn Write) -> Result<(), Fail> {
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-        println!("{}", crate::USAGE);
+        say!(out, "{}", crate::USAGE);
         return Ok(());
     }
-    let request = parse(args)?;
-    let config = Config {
-        name: request.name,
-        url: request.url,
-        auth: request.auth,
-    };
-    let base = embed::own_bytes()?;
-    let bytes = sealed(&base, &config)?;
-    write_executable(&request.out, &bytes)?;
-    sign(&request.out)?;
-    println!("Wrote {}.", request.out.display());
-    println!("Next: {} --help", request.out.display());
+    let Request {
+        name,
+        url,
+        auth,
+        out: path,
+    } = parse(args)?;
+    write_executable(&path, &Config { name, url, auth })?;
+    sign(&path)?;
+    let path = path.display();
+    say!(out, "Wrote {path}.\nNext: {path} --help");
     Ok(())
 }
 
@@ -238,20 +224,5 @@ mod tests {
         assert!(check_url("http://mcp.example.com/mcp").is_err());
         assert!(check_url("http://127.0.0.1:8080/mcp").is_ok());
         assert!(check_url("https://mcp.example.com/mcp").is_ok());
-    }
-
-    #[test]
-    fn seals_settings_that_read_back() {
-        let config = Config {
-            name: "x-cli".to_owned(),
-            url: "https://mcp.example.com/mcp".to_owned(),
-            auth: vec![Auth::Header {
-                name: "CF-Access-Client-Id".to_owned(),
-                env: "CF_ID".to_owned(),
-            }],
-        };
-        let bytes = sealed(&[1, 2, 3], &config).unwrap();
-        let read: Config = serde_json::from_slice(embed::payload_of(&bytes).unwrap()).unwrap();
-        assert_eq!(read, config);
     }
 }

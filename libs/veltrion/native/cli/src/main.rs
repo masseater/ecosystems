@@ -1,29 +1,41 @@
 mod argument;
 mod auth;
+mod content;
 #[cfg(test)]
 mod e2e;
 mod embed;
+mod events;
 mod fail;
+mod http;
 mod io;
+mod json;
+mod listings;
 mod macho;
+mod model;
 mod net;
-#[cfg(all(
-    test,
-    any(
-        all(target_os = "linux", target_arch = "x86_64"),
-        all(target_os = "macos", target_arch = "aarch64")
-    )
-))]
+mod params;
+mod proxy;
+#[cfg(test)]
+mod random;
+mod refusal;
+#[cfg(test)]
 mod replay;
+mod requests;
 mod session;
+mod skills;
+mod socket;
 mod synced;
+mod tools;
+mod wire;
 mod wrap;
 mod wrapped;
 
-use std::io::Write as _;
+use std::io::{BufWriter, Write};
 use std::process::ExitCode;
 
+use embed::Config;
 use fail::Fail;
+use io::{say, written};
 
 #[global_allocator]
 static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -42,25 +54,15 @@ The output is one executable that talks only to <mcp-url>. Run `<cli-name> --hel
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let outcome = match embed::own_config() {
-        Ok(Some(config)) => {
-            install_panic_hook(&config.name);
-            let mut out = std::io::stdout().lock();
-            let mut input = std::io::stdin().lock();
-            let env = |name: &str| std::env::var(name).ok();
-            let mut io = io::Io {
-                out: &mut out,
-                input: &mut input,
-                env: &env,
-            };
-            wrapped::run(&config, &args, &mut io)
+    let outcome = embed::own_config().and_then(|config| {
+        let name = config.as_ref().map_or("veltrion", |config| &config.name);
+        install_panic_hook(name);
+        let mut out = BufWriter::new(std::io::stdout().lock());
+        match &config {
+            Some(config) => run_wrapped(config, &args, &mut out),
+            None => run_plain(&args, &mut out),
         }
-        Ok(None) => {
-            install_panic_hook("veltrion");
-            run_plain(&args)
-        }
-        Err(fail) => Err(fail),
-    };
+    });
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
         Err(fail) => {
@@ -70,22 +72,33 @@ fn main() -> ExitCode {
     }
 }
 
-fn run_plain(args: &[String]) -> Result<(), Fail> {
+fn run_wrapped(config: &Config, args: &[String], out: &mut dyn Write) -> Result<(), Fail> {
+    let env = |name: &str| std::env::var(name).ok();
+    wrapped::run(
+        config,
+        args,
+        io::Io {
+            out,
+            input: &mut std::io::stdin().lock(),
+            env: &env,
+            wire: &mut http::Http::new(&env),
+        },
+    )
+}
+
+fn run_plain(args: &[String], out: &mut dyn Write) -> Result<(), Fail> {
     match args.first().map(String::as_str) {
-        Some("wrap") => wrap::run(&args[1..]),
-        None | Some("--help" | "-h" | "help") => {
-            println!("{USAGE}");
-            Ok(())
+        Some("wrap") => wrap::run(&args[1..], out)?,
+        None | Some("--help" | "-h" | "help") => say!(out, "{USAGE}"),
+        Some("--version" | "-V") => say!(out, "veltrion {}", env!("CARGO_PKG_VERSION")),
+        Some(other) => {
+            return Err(Fail::new(
+                format!("Unknown command `{other}`."),
+                "veltrion --help",
+            ));
         }
-        Some("--version" | "-V") => {
-            println!("veltrion {}", env!("CARGO_PKG_VERSION"));
-            Ok(())
-        }
-        Some(other) => Err(Fail::new(
-            format!("Unknown command `{other}`."),
-            "veltrion --help",
-        )),
     }
+    written(out.flush())
 }
 
 fn install_panic_hook(name: &str) {

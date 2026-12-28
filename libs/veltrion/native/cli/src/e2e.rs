@@ -24,6 +24,7 @@ use serde_json::json;
 
 use crate::auth::Auth;
 use crate::embed::Config;
+use crate::http::Http;
 use crate::io::Io;
 
 const KEY: &str = "k 1/2+%";
@@ -323,12 +324,16 @@ fn run_with(config: &Config, args: &[&str], stdin: Option<&str>, env: &[(&str, &
             .find(|(key, _)| *key == name)
             .map(|(_, value)| (*value).to_owned())
     };
-    let mut io = Io {
-        out: &mut out,
-        input: &mut input,
-        env: &lookup,
-    };
-    let result = crate::wrapped::run(config, &args, &mut io);
+    let result = crate::wrapped::run(
+        config,
+        &args,
+        Io {
+            out: &mut out,
+            input: &mut input,
+            env: &lookup,
+            wire: &mut Http::new(&lookup),
+        },
+    );
     let (code, stderr) = match result {
         Ok(()) => (0, String::new()),
         Err(fail) => (fail.code, fail.render()),
@@ -581,10 +586,11 @@ fn fails_when_the_result_cannot_be_written() {
             crate::wrapped::run(
                 &cli,
                 &args,
-                &mut Io {
+                Io {
                     out: &mut Failing(kind),
                     input: &mut std::io::empty(),
                     env: &lookup,
+                    wire: &mut Http::new(&lookup),
                 },
             )
         };

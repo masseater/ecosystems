@@ -1,4 +1,3 @@
-use rmcp::model::Tool;
 use serde_json::Value;
 
 const DEEPEST: usize = 16;
@@ -60,12 +59,9 @@ fn accepts(root: &Value, schema: &Value, wanted: &str, depth: usize) -> bool {
         .any(|branch| accepts(root, branch, wanted, depth + 1))
 }
 
-pub fn typed(tool: Option<&Tool>, key: &str, text: String) -> Value {
+pub fn typed(schema: Option<&Value>, key: &str, text: String) -> Value {
     let parsed = serde_json::from_str::<Value>(&text).ok();
-    let root = tool.map(|tool| Value::Object((*tool.input_schema).clone()));
-    let property = root
-        .as_ref()
-        .and_then(|root| Some((root, root.get("properties")?.get(key)?)));
+    let property = schema.and_then(|root| Some((root, root.get("properties")?.get(key)?)));
     let Some((root, schema)) = property else {
         return parsed.unwrap_or(Value::String(text));
     };
@@ -82,11 +78,10 @@ pub fn typed(tool: Option<&Tool>, key: &str, text: String) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::Arc;
-
     use serde_json::json;
 
     use super::*;
+    use crate::random::repeat;
 
     fn sent(schema: &Value, text: &str) -> Value {
         let input = json!({
@@ -94,11 +89,7 @@ mod tests {
             "properties": { "key": schema },
             "$defs": { "id": { "type": "string" }, "loop": { "$ref": "#/$defs/loop" } }
         });
-        let Value::Object(input) = input else {
-            return Value::Null;
-        };
-        let tool = Tool::new("tool", "A tool.", Arc::new(input));
-        typed(Some(&tool), "key", text.to_owned())
+        typed(Some(&input), "key", text.to_owned())
     }
 
     #[test]
@@ -129,6 +120,20 @@ mod tests {
         ] {
             assert_eq!(sent(&schema, "12345"), json!(12345), "{schema}");
         }
+    }
+
+    #[test]
+    fn sends_the_text_or_the_json_it_spells_under_any_schema() {
+        repeat(|random| {
+            let schema = random.schema(4);
+            let text = random.pick(&["1", "null", "[1]", "{}", "\"a\"", "a", "", "1e400"]);
+            let sent = typed(Some(&schema), "key", text.to_owned());
+            let spelled = serde_json::from_str::<Value>(text).ok();
+            assert!(
+                sent == text || Some(&sent) == spelled.as_ref(),
+                "{schema} {text}: {sent}"
+            );
+        });
     }
 
     #[test]

@@ -846,13 +846,13 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
  "tauri-plugin-window-state",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
  "ureq",
  "url",
- "tempfile",
 ]
 
 [[package]]
@@ -2283,22 +2283,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
-name = "macro_rules_attribute"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3ae8f6d608c795738406608304d30a2dfbdc8e58e44f7ba43236da5208ded3c"
-dependencies = [
- "macro_rules_attribute-proc_macro",
- "pastey",
-]
-
-[[package]]
-name = "macro_rules_attribute-proc_macro"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
-
-[[package]]
 name = "markup5ever"
 version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2332,9 +2316,9 @@ dependencies = [
  "specta-typescript",
  "tauri",
  "tauri-plugin-dialog",
+ "tempfile",
  "url",
  "uuid",
- "tempfile",
 ]
 
 [[package]]
@@ -3392,7 +3376,6 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-util",
- "h2",
  "http",
  "http-body",
  "http-body-util",
@@ -3486,12 +3469,10 @@ dependencies = [
  "percent-encoding",
  "pin-project-lite",
  "rand 0.10.3",
- "reqwest",
  "rmcp-macros",
  "schemars 1.2.3",
  "serde",
  "serde_json",
- "serde_path_to_error",
  "sha2",
  "sse-stream",
  "thiserror 2.0.21",
@@ -3583,20 +3564,6 @@ dependencies = [
  "rustls-webpki",
  "subtle",
  "zeroize",
-]
-
-[[package]]
-name = "rustls-ffi"
-version = "0.15.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "832db4bf0283743b8738de3f84b0d6da06310d5873acbba1545131776588009e"
-dependencies = [
- "libc",
- "log",
- "macro_rules_attribute",
- "rustls",
- "rustls-platform-verifier",
- "rustls-webpki",
 ]
 
 [[package]]
@@ -4393,8 +4360,8 @@ dependencies = [
  "serde",
  "serde_json",
  "specta",
- "specta-typescript",
  "specta-serde",
+ "specta-typescript",
 ]
 
 [[package]]
@@ -5282,9 +5249,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "ureq"
-version = "3.6.0"
+version = "3.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d14ef2a0a9a4a8ae4425f87bf7e33a29dcbb7ccfa382d5becaae62dca7e588a4"
+checksum = "b019e091c7f0b7d69ff216293c10bfaffc2073516b55ee4bb38e897fbed17559"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -5300,9 +5267,9 @@ dependencies = [
 
 [[package]]
 name = "ureq-proto"
-version = "0.7.2"
+version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57"
+checksum = "c52bf72dd94070b2931265ffa590a5a6db92a6878e1795ce0c5591196edb0704"
 dependencies = [
  "base64 0.23.1",
  "http",
@@ -5384,29 +5351,23 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 name = "veltrion"
 version = "0.1.0"
 dependencies = [
+ "aws-lc-rs",
+ "axum",
  "base64 0.23.1",
+ "ipnet",
+ "memchr",
  "mimalloc",
  "percent-encoding",
  "regex-lite",
- "reqwest",
  "rmcp",
  "rustls",
  "rustls-native-certs",
  "serde",
  "serde_json",
- "tokio",
- "axum",
- "rmcp",
  "tempfile",
  "tokio",
-]
-
-[[package]]
-name = "veltrion-tls"
-version = "0.1.0"
-dependencies = [
- "rustls-ffi",
- "cc",
+ "ureq",
+ "url",
 ]
 
 [[package]]

@@ -12,19 +12,12 @@ name = "veltrion"
 path = "src/main.rs"
 
 [dependencies]
-mimalloc = "=3.7.3"
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys"] }
 base64 = "=0.23.1"
+ipnet = "=2.12.2"
+memchr = "=2.8.3"
 percent-encoding = "=2.3.2"
 regex-lite = "=0.1.9"
-reqwest = { version = "=0.13.5", default-features = false, features = [
-  "http2",
-  "rustls-no-provider",
-] }
-rmcp = { version = "=3.17.0", default-features = false, features = [
-  "client",
-  "skill-digest",
-  "transport-streamable-http-client-reqwest",
-] }
 rustls = { version = "=0.23.49", default-features = false, features = [
   "aws_lc_rs",
   "std",
@@ -32,13 +25,16 @@ rustls = { version = "=0.23.49", default-features = false, features = [
 ] }
 rustls-native-certs = "=0.8.5"
 serde = { version = "=1.0.230", features = ["derive"] }
-serde_json = "=1.0.157"
-tokio = { version = "=1.55.0", features = ["io-std", "io-util", "macros", "rt", "time"] }
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
+ureq = { version = "=3.6.1", default-features = false, features = ["rustls-no-provider"] }
+url = "=2.5.9"
 
+mimalloc = { version = "=3.7.3", features = ["no_thp"] }
 [dev-dependencies]
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio"] }
 rmcp = { version = "=3.17.0", default-features = false, features = [
   "server",
+  "skill-digest",
   "transport-streamable-http-server",
 ] }
 tempfile = "=3.27.0"

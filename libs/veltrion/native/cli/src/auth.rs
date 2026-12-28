@@ -1,9 +1,10 @@
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
-use reqwest::Url;
-use reqwest::header::{AUTHORIZATION, COOKIE, HeaderMap, HeaderName, HeaderValue};
 use serde::{Deserialize, Serialize};
+use ureq::http::header::{AUTHORIZATION, COOKIE, HeaderMap, HeaderName, HeaderValue};
+use url::Url;
 
 use crate::fail::{EXIT_MISSING_ENV, Fail};
+use crate::io::Lookup;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
@@ -133,8 +134,6 @@ pub struct Requirement<'a> {
     pub present: bool,
 }
 
-pub type Lookup<'a> = dyn Fn(&str) -> Option<String> + 'a;
-
 pub fn requirements<'a>(auths: &'a [Auth], env: &Lookup<'_>) -> Vec<Requirement<'a>> {
     auths
         .iter()
@@ -164,7 +163,7 @@ pub fn describe(requirement: &Requirement<'_>, host: &str, with_state: bool) -> 
 
 pub struct Applied {
     pub headers: HeaderMap,
-    pub url: String,
+    pub url: Url,
 }
 
 pub fn apply(
@@ -236,10 +235,7 @@ pub fn apply(
         value.set_sensitive(true);
         headers.insert(COOKIE, value);
     }
-    Ok(Applied {
-        headers,
-        url: url.into(),
-    })
+    Ok(Applied { headers, url })
 }
 
 fn header_value(raw: &str, auth: &Auth, cli: &str) -> Result<HeaderValue, Fail> {
@@ -317,7 +313,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            applied.url,
+            applied.url.as_str(),
             "https://h.example/mcp?x=1&api%20key=q%2F+v#part"
         );
     }
