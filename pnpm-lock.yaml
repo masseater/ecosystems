@@ -1023,42 +1023,6 @@ importers:
         specifier: catalog:stack
         version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
 
-  libs/veltrion:
-    devDependencies:
-      '@effect/platform-node':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(redis@6.2.1(@opentelemetry/api@1.10.0))
-      '@effect/platform-node-shared':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
-      '@effect/sql-sqlite-node':
-        specifier: 'catalog:'
-        version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
-      '@r_masseater/node-repo':
-        specifier: workspace:*
-        version: link:../node-repo
-      '@r_masseater/quinvaro':
-        specifier: workspace:*
-        version: link:../quinvaro
-      '@r_masseater/workers-otel':
-        specifier: 'catalog:'
-        version: 0.22.0(@bufbuild/protobuf@2.17.0)(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@opentelemetry/api@1.10.0)(@opentelemetry/exporter-trace-otlp-http@0.303.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-node@0.303.0(@opentelemetry/api@1.10.0))(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(parse5@8.1.1)(vite-plus@1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      effect:
-        specifier: catalog:stack
-        version: 4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-      string-width:
-        specifier: 'catalog:'
-        version: 9.0.0
-      vite-plus:
-        specifier: catalog:stack
-        version: 1.12.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1)
-
   libs/web-vitals-flow:
     dependencies:
       chrome-launcher:
