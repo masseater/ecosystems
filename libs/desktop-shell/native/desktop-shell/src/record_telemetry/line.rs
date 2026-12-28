@@ -1,38 +1,12 @@
-#[cfg(blood)]
-#[expect(
-    unsafe_code,
-    reason = "the Blood library takes a slice as a pointer and a length"
-)]
-fn write_line(batch: &[u8], line: &mut [u8]) -> usize {
-    unsafe extern "C" {
-        fn desktop_shell_line(
-            batch: *const u8,
-            batch_length: usize,
-            line: *mut u8,
-            line_length: usize,
-        ) -> usize;
-    }
-    unsafe { desktop_shell_line(batch.as_ptr(), batch.len(), line.as_mut_ptr(), line.len()) }
-}
+use serde::de::IgnoredAny;
 
-#[cfg(blood)]
 pub fn line_of(batch: &[u8]) -> Option<Vec<u8>> {
-    let mut line = vec![0; batch.len() + 1];
-    let mut length = write_line(batch, &mut line);
-    if length > line.len() {
-        line.resize(length, 0);
-        length = write_line(batch, &mut line);
-    }
-    line.truncate(length);
-    (length > 0).then_some(line)
-}
-
-#[cfg(not(blood))]
-pub fn line_of(batch: &[u8]) -> Option<Vec<u8>> {
-    let batch: serde_json::Value = serde_json::from_slice(batch).ok()?;
-    let mut line = serde_json::to_vec(&batch).ok()?;
-    line.push(b'\n');
-    Some(line)
+    let batch = str::from_utf8(batch).ok()?;
+    serde_json::from_str::<IgnoredAny>(batch).ok()?;
+    let mut line = String::with_capacity(batch.len() + 1);
+    line.extend(batch.lines());
+    line.push('\n');
+    Some(line.into_bytes())
 }
 
 #[cfg(test)]
@@ -94,36 +68,41 @@ mod tests {
     }
 
     #[test]
-    fn writes_any_batch_as_the_same_line_however_it_is_spaced() {
+    fn writes_any_batch_as_one_line_with_the_same_meaning() {
         let mut random = Random(0x9e37_79b9_7f4a_7c15);
         for _ in 0..2000 {
             let batch = random.value(5);
-            let line = format!("{batch}\n");
-            assert_eq!(line_of(line.as_bytes()).as_deref(), Some(line.as_bytes()));
-            let spaced = serde_json::to_vec_pretty(&batch).unwrap();
-            assert_eq!(line_of(&spaced).as_deref(), Some(line.as_bytes()));
+            let compact = batch.to_string();
+            let expected = format!("{compact}\n").into_bytes();
+            assert_eq!(line_of(compact.as_bytes()), Some(expected));
+            let spaced = serde_json::to_string_pretty(&batch).unwrap();
+            for spaced in [spaced.replace('\n', "\r\n"), spaced] {
+                let line = String::from_utf8(line_of(spaced.as_bytes()).unwrap()).unwrap();
+                assert_eq!(line.find(['\n', '\r']), Some(line.len() - 1));
+                assert_eq!(
+                    serde_json::from_str::<Value>(&line).unwrap(),
+                    serde_json::from_str::<Value>(&spaced).unwrap()
+                );
+            }
         }
     }
 
     #[test]
-    fn makes_room_for_numbers_that_grow() {
-        assert_eq!(
-            line_of(b"[1e15,1e15,1E3]").as_deref(),
-            Some(&b"[1000000000000000.0,1000000000000000.0,1000.0]\n"[..])
-        );
-    }
-
-    #[test]
-    fn keeps_the_last_of_members_with_the_same_name() {
-        assert_eq!(
-            line_of(br#"{"b":1,"a":2,"b":3}"#).as_deref(),
-            Some(&b"{\"a\":2,\"b\":3}\n"[..])
-        );
+    fn keeps_what_the_screen_wrote() {
+        for text in [
+            r#"{"b":94.97192655214913,"a":1E3,"b":[ ]}"#,
+            r#"["cut \ud83d","\u3042"]"#,
+        ] {
+            assert_eq!(
+                line_of(text.as_bytes()),
+                Some(format!("{text}\n").into_bytes())
+            );
+        }
     }
 
     #[test]
     fn refuses_what_is_not_json() {
-        for text in ["", "not json", "{} {}", "[1e400]", r#"["\ud83d"]"#, "[1,]"] {
+        for text in ["", "not json", "{} {}", "[1,]", "[\"a\nb\"]"] {
             assert_eq!(line_of(text.as_bytes()), None, "{text}");
         }
         assert_eq!(line_of(b"[\"\xff\"]"), None);

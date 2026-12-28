@@ -31,6 +31,7 @@ tracing-subscriber = { version = "=0.3.24", features = ["registry"] }
 url = "=2.5.9"
 ureq = { version = "=3.6.0", features = ["platform-verifier"] }
 
+serde = "=1.0.230"
 [dev-dependencies]
 tempfile = "=3.27.0"
 

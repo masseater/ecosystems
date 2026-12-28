@@ -12,9 +12,6 @@ const cargo = {
   output: [],
 };
 
-/** @hime5 desktop-shell.vite-config.blood-sources */
-const blood = ["native/blood/*.blood", "src/desktop-build-blood.ts", "bin/build-blood.ts"];
-
 export default defineConfig({
   msch: {
     publish: { installSize: "0 B" },
@@ -32,16 +29,11 @@ export default defineConfig({
   run: {
     tasks: {
       test: { command: "vp test run", cache: lockedCache() },
-      blood: {
-        command: "node bin/build-blood.ts",
-        cache: { input: [...blood, "package.json"], output: ["native/desktop-shell/prebuilt/**"] },
-      },
-      build: { command: "vp pack", dependsOn: ["blood"], cache: lockedCache() },
+      build: { command: "vp pack", cache: lockedCache() },
       verify: { command: [], dependsOn: ["build", "codegen:check"] },
       "cargo-test": {
         command: "cargo nextest run -p desktop-shell -p media-notes --locked --no-tests=pass",
-        dependsOn: ["blood"],
-        cache: { ...cargo, input: [...cargo.input, ...blood] },
+        cache: cargo,
       },
       codegen: { command: "node bin/codegen.ts", cache: false },
       "codegen:check": { command: "node bin/codegen.ts --check", cache: lockedCache() },
