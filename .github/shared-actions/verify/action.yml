@@ -1,9 +1,6 @@
 name: verify
-description: After the repository's setup action, run vp run ci, which runs verify and the tests, against the commits after the last one that a run of this job on this branch checked to the end, so that a run also checks the commits of the runs before it that were cancelled, replaced or broke, with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository>, where the setup action moved the checkout so that cache keys hold the paths of cloud sessions, going on with each task verify depends on after a failure so that the cache fills. The daily run, which turns VP_REMOTE_CACHE off to run every task, starts without the records of the tests that passed before. A run that checked its commits to the end, whatever it found, leaves the artifact verify-judged-<workflow>-<job> on its commit. Reading these artifacts takes actions read in a private repository, and a run that cannot read them checks the pushed commits alone and leaves none
+description: After the repository's setup action, run vp run ci, which runs verify, which the pre-push hook also runs, and the tests, which only CI runs, against the commits after the last one that a run of this job on this branch checked to the end, so that a run also checks the commits of the runs before it that were cancelled, replaced or broke, with the decision cache and the Vite Task cache of earlier runs, from /home/user/<repository>, where the setup action moved the checkout so that cache keys hold the paths of cloud sessions, going on with each task verify depends on after a failure so that the cache fills. The daily run, which turns VP_REMOTE_CACHE off to run every task, starts without the records of the tests that passed before. A run that checked its commits to the end, whatever it found, leaves the artifact verify-judged-<workflow>-<job> on its commit. Reading these artifacts takes actions read in a private repository, and a run that cannot read them checks the pushed commits alone and leaves none
 inputs:
-  task:
-    required: true
-    description: The Vite Task the job runs. msch's ci task runs verify, which the pre-push hook also runs, and the tests, which only CI runs
   full-history:
     required: true
     description: Whether to fetch the whole history before verify, for builds that read commit dates and checks that read the changes of past commits
@@ -81,7 +78,6 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         VPA_BASE: ${{ steps.base.outputs.base }}
-        VERIFY_TASK: ${{ inputs.task }}
         VERIFY_SHARD: ${{ inputs.shard }}
         VERIFY_SHARDS: ${{ inputs.shards }}
         VERIFY_DURATIONS: ${{ runner.temp }}/verify-durations/durations.json
@@ -90,7 +86,7 @@ runs:
         root="/home/user/${GITHUB_REPOSITORY#*/}"
         cd "$root"
         export PATH="${PATH//"$GITHUB_WORKSPACE"/$root}"
-        vp exec msch verify "$VERIFY_TASK" \
+        vp exec msch verify ci \
           --shard "$VERIFY_SHARD" \
           --shards "$VERIFY_SHARDS" \
           --durations "$VERIFY_DURATIONS" \

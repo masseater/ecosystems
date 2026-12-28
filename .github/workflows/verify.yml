@@ -42,7 +42,6 @@ jobs:
         timeout-minutes: 30
         with:
           full-history: "true"
-          task: ci
           save-caches: "false"
           shard: ${{ strategy.job-index }}
           shards: ${{ strategy.job-total }}
