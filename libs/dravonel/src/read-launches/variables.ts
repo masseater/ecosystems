@@ -5,6 +5,15 @@ import { FIELD_BREAK, elementKey } from "./expansion.ts";
 import type { Variables } from "./expansion.ts";
 import { wordFields, wordText } from "./words.ts";
 
+/** @hime5 dravonel.variables.directory */
+const DIRECTORY = "cd ";
+
+/** @hime5 dravonel.variables.home */
+const HOME = "~";
+
+/** @hime5 dravonel.variables.rooted */
+const ROOTED = /^[/~]/u;
+
 /** @hime5 dravonel.variables.positional */
 const POSITIONAL = /^(?:\d+|[@*])$/u;
 
@@ -40,6 +49,24 @@ const isOutside =
   (name: string) =>
   (key: string): boolean =>
     key !== name && !Str.startsWith(`${name}[`)(key);
+
+export const fromDirectory =
+  (variables: Variables) =>
+  (file: string): string =>
+    pipe(
+      Option.fromNullishOr(variables.get(DIRECTORY)),
+      Option.filter(() => !ROOTED.test(file)),
+      Option.match({ onNone: () => file, onSome: (directory) => `${directory}/${file}` }),
+    );
+
+export const entered = (variables: Variables, operand: Option.Option<string>): Variables => {
+  const directory = pipe(
+    operand,
+    Option.map(fromDirectory(variables)),
+    Option.getOrElse(() => HOME),
+  );
+  return changed(variables, (key) => key !== DIRECTORY, [[DIRECTORY, directory]]);
+};
 
 export const forgotten = (variables: Variables, names: readonly string[]): Variables =>
   Arr.reduce(names, variables, (known, name) => changed(known, isOutside(name), []));

@@ -13,6 +13,10 @@ const AFTER_LAST_HOLE = 1;
 /** @hime5 dravonel.printed.one-hole */
 const ONE_HOLE = 1;
 
+/** @hime5 dravonel.printed.echo-letters */
+const ECHO_LETTERS: ReadonlySet<string> = new Set("Een");
+/** @hime5 dravonel.printed.after-dash */
+const AFTER_DASH = 1;
 /** @hime5 dravonel.printed.escape-letter */
 const ESCAPE_LETTER = "e";
 
@@ -21,11 +25,19 @@ const ESCAPED_NEWLINE = String.raw`\n`;
 
 const unescaped: (text: string) => string = Str.replaceAll(ESCAPED_NEWLINE, "\n");
 
+const isEchoOption = (arg: string): boolean =>
+  isOption(arg) &&
+  pipe(
+    Str.slice(AFTER_DASH)(arg),
+    Arr.fromIterable,
+    Arr.every((letter) => ECHO_LETTERS.has(letter)),
+  );
+
 const isPlain = (arg: string): boolean => !isOption(arg);
 
 const echoed = (args: readonly string[]): string => {
-  const text = pipe(args, Arr.dropWhile(isOption), Arr.join(" "));
-  if (pipe(args, Arr.takeWhile(isOption), Arr.some(hasLetter(ESCAPE_LETTER)))) {
+  const text = pipe(args, Arr.dropWhile(isEchoOption), Arr.join(" "));
+  if (pipe(args, Arr.takeWhile(isEchoOption), Arr.some(hasLetter(ESCAPE_LETTER)))) {
     return unescaped(text);
   }
   return text;

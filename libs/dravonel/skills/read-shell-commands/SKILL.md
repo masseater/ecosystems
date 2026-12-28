@@ -1,6 +1,6 @@
 ---
 name: read-shell-commands
-description: Use when TypeScript code must decide something from the text of a shell command, such as a Claude Code or Antigravity hook that denies a Bash command, a check that reads the commands of package.json scripts or GitHub Actions steps, or a tool that counts which programs a session ran, and must not be fooled by quotes, pipes, sudo, env, xargs, find -exec, sh -c, command substitution or variables. Covers launchesIn from @r_masseater/dravonel, what program, args, words and redirects hold, and matching them.
+description: Use when TypeScript code must decide something from the text of a shell command, such as a Claude Code or Antigravity hook that denies a Bash command, a check that reads the commands of package.json scripts or GitHub Actions steps, or a tool that counts which programs a session ran, and must not be fooled by quotes, pipes, sudo, env, xargs, find -exec, sh -c, command substitution or variables. Covers launchesIn from @r_masseater/dravonel, what program, args, words, redirects and written hold, and matching them.
 ---
 
 # read-shell-commands
@@ -35,6 +35,7 @@ export const forcesPush = (command: string): boolean =>
 | `args`      | The words after the program, without quotes, with each variable, array element and `{a,b}` written out as the shell would.                                                           |
 | `words`     | Every word of the command, including leading assignments (`FOO=1`) and the wrapper.                                                                                                  |
 | `redirects` | The files the command writes to with `>`, `>>`, `>\|`, `&>`, `&>>` or `>& file`.                                                                                                     |
+| `written`   | The files the command writes, changes or removes, by redirection or through its arguments, named from the directory the line started in.                                             |
 
 ### Rely on what it already follows
 
@@ -44,6 +45,7 @@ export const forcesPush = (command: string): boolean =>
 - A shell without a script adds the launches of the here-document, the here-string or the output of `echo`, `printf`, `cat` and `tee` that reaches it, as in `echo "rm a" | bash`, `bash < <(echo rm a)` and `source <(echo rm a)`.
 - `$1` and `"$@"` in the script of `sh -c script _ a b` are the words after the script.
 - Command substitutions, groups, functions and process substitutions are read too. A substitution that only prints, as in `$(echo rm) a`, is replaced by its text.
+- `cd d` and `pushd d` move the directory that `written` is named from, until the subshell ends.
 - `for f in a b; do rm $f; done` gives one launch for each word, `rm a` and `rm b`. When a line would repeat its loops more than 256 times, the inner ones are read once and keep `$f`.
 - `${DIR:-build}` is `build` unless the line sets `DIR`.
 
@@ -53,7 +55,7 @@ A word whose value depends on running the line keeps its source text. `rm $UNSET
 
 ### Check what a line writes
 
-Read `redirects` together with `args`, because `tee file` and `cp a file` write without a redirection.
+Read `written`. It holds the redirections and the files that `rm`, `mv`, `cp`, `ln`, `install`, `tee`, `dd`, `truncate`, `chmod`, `sed -i`, `perl -i`, `curl -o` and similar programs change, so `cp a b` holds `b` and not `a`, and `sed -n 1p a` holds nothing. `cd d && rm a` holds `d/a`. A copy into a directory also holds the file inside it, because the line does not tell whether the target is a directory: `cp x/a d` holds `d` and `d/a`. Git and scripts in other languages are not covered; read their `args`.
 
 ## Common Mistakes
 

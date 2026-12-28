@@ -141,6 +141,7 @@ it("the arguments start after the program that a wrapper runs", () => {
       args: ["-rf", "a"],
       words: ["FOO=1", "sudo", "-u", "root", "/bin/rm", "-rf", "a"],
       redirects: ["log"],
+      written: ["log", "a"],
     },
   ]);
 });
@@ -156,6 +157,10 @@ it("options written together or with their value elsewhere do not hide the progr
     "A[0]=1 rm a",
     "env foo-bar=1 rm a",
     "env -vu HOME rm a",
+    "env - FOO=1 rm a",
+    "env -u HOME - rm a",
+    "setpriv --pdeathsig TERM --securebits +noroot rm a",
+    "unshare --map-user 0 --propagation private rm a",
     "sudo -nu root rm a",
     "sudo --user root rm a",
     "timeout -vs KILL 5 rm a",
@@ -178,6 +183,9 @@ it("options written together or with their value elsewhere do not hide the progr
 it("a wrapper that is given a script runs its commands", () => {
   expect(wordsOf("env -S 'rm a' 'b c'")).toContainEqual(["rm", "a", "b c"]);
   expect(wordsOf("flock lock -c 'rm a'")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("runuser -u root -- rm 'a b'")).toContainEqual(["rm", "a b"]);
+  expect(wordsOf("runuser --command='rm a' root")).toContainEqual(["rm", "a"]);
+  expect(wordsOf("su root --command 'rm a'")).toContainEqual(["rm", "a"]);
 });
 
 it("asking where a program is does not start it", () => {
@@ -204,6 +212,9 @@ it("a shell without a script runs the text that reaches its standard input", () 
     "bash <<< 'rm a'",
     "echo 'rm a' | bash",
     "echo 'rm a' | cat | bash -",
+    "echo 'rm a' | bash /dev/stdin",
+    "bash /dev/fd/0 x <<< 'rm a'",
+    "source /dev/stdin <<< 'rm a'",
     String.raw`printf 'rm %s\n' a | sh`,
     "cat <<'EOF' | bash\nrm a\nEOF",
     "bash < <(echo rm a)",
@@ -294,9 +305,101 @@ it("a substitution is replaced by the text that it prints", () => {
   expect(wordsOf("$(echo rm) $(printf '%s' a)")).toContainEqual(["rm", "a"]);
   expect(wordsOf("R=$(echo rm); $R a")).toContainEqual(["rm", "a"]);
   expect(wordsOf("rm $(date)")).toContainEqual(["rm", "$(date)"]);
+  expect(wordsOf("D=$(date +%s -d now); rm $D-a b")).toContainEqual([
+    "rm",
+    "$(date +%s -d now)-a",
+    "b",
+  ]);
+  expect(wordsOf("O='$(date) -f a'; rm $O")).toContainEqual(["rm", "$(date)", "-f", "a"]);
+  expect(wordsOf("rm $(echo -n -- -f)")).toContainEqual(["rm", "--", "-f"]);
 });
 
 it("a variable that is read or unset loses the value it had", () => {
   expect(wordsOf("P=a; read P; rm $P")).toContainEqual(["rm", "$P"]);
   expect(wordsOf("P=a; unset P; rm $P")).toContainEqual(["rm", "$P"]);
+});
+
+const writtenIn = (command: string): readonly string[] =>
+  pipe(
+    launchesIn(command),
+    Arr.flatMap(({ written }) => written),
+  );
+
+it("the files that a program changes through its arguments are written", () => {
+  const changing = [
+    "echo x > a",
+    "rm -rf -- a",
+    "tee -a a < b",
+    "chmod -x a",
+    "truncate -s 0 a",
+    "mv a b",
+    "mv b a",
+    "cp -f b a",
+    "cp --target-directory=a b",
+    "cp -t a b",
+    "install -m 644 b a",
+    "ln -sf b a",
+    "ln -s ../a",
+    "dd if=b of=a",
+    "sed -i s/x/y/ a",
+    "sed -Ei.bak s/x/y/ a",
+    "sed -i '' s/x/y/ a",
+    "sed --in-place=.bak -e s/x/y/ a",
+    "sed s/x/y/ a -i",
+    "perl -pi -e s/x/y/ a",
+    "perl -i.bak -pe s/x/y/ a",
+    "curl -fsSo a https://example.com",
+    "wget -O a https://example.com",
+    "sort b -o a",
+    "find a -delete",
+    "echo a | xargs -I{} cp b {}",
+  ];
+
+  expect(
+    pipe(
+      changing,
+      Arr.filter((command) => !Arr.contains(writtenIn(command), "a")),
+    ),
+  ).toStrictEqual([]);
+});
+
+it("the files that a program only reads are not written", () => {
+  const reading = [
+    "cat a",
+    "cat a 2>&1",
+    "cp a b",
+    "cp -t b a",
+    "install -m 755 a b",
+    "ln -s a b",
+    "dd if=a of=b",
+    "sed -n 1,5p a",
+    "sed -e s/i/y/ a",
+    "sed -i s/a/b/ b",
+    "perl -ne print a",
+    "curl -d a https://example.com",
+    "sort a",
+    "echo 'rm a'",
+  ];
+
+  expect(
+    pipe(
+      reading,
+      Arr.filter((command) => Arr.contains(writtenIn(command), "a")),
+    ),
+  ).toStrictEqual([]);
+});
+
+it("a copy also writes the file inside the directory it names", () => {
+  expect(writtenIn("cp x/a b y")).toStrictEqual(["y", "y/a", "y/b"]);
+  expect(writtenIn("mv x/a y")).toStrictEqual(["x/a", "y", "y/a"]);
+});
+
+it("a written file is named from the directory that the line started in", () => {
+  expect(writtenIn("cd d && rm a")).toStrictEqual(["d/a"]);
+  expect(writtenIn("cd -- d; cd e; echo x > a")).toStrictEqual(["d/e/a"]);
+  expect(writtenIn("pushd d; rm /a ~/b")).toStrictEqual(["/a", "~/b"]);
+  expect(writtenIn("(cd d); rm a")).toStrictEqual(["a"]);
+  expect(writtenIn("(cd d && rm a)")).toStrictEqual(["d/a"]);
+  expect(writtenIn("cd /d; bash -c 'cd e; rm a'")).toStrictEqual(["/d/e/a"]);
+  expect(writtenIn("cd; rm a")).toStrictEqual(["~/a"]);
 });
