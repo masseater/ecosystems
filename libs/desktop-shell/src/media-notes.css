@@ -77,6 +77,9 @@
 
 .dsh-open-bar button,
 .dsh-copy-mcp button {
+  --dsh-button: var(--dsh-surface);
+  --dsh-button-hover: var(--dsh-muted);
+
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
@@ -84,7 +87,7 @@
   padding-inline: 1rem;
   border: 1px solid var(--dsh-border);
   border-radius: calc(var(--dsh-radius) - 2px);
-  background: var(--dsh-surface);
+  background: var(--dsh-button);
   color: var(--dsh-on-surface);
   font: inherit;
   font-size: 0.875rem;
@@ -93,27 +96,26 @@
 }
 
 .dsh-open-bar button[type="submit"] {
+  --dsh-button: var(--dsh-primary);
+  --dsh-button-hover: color-mix(in oklch, var(--dsh-primary) 90%, transparent);
+
   border-color: var(--dsh-primary);
-  background: var(--dsh-primary);
   color: var(--dsh-on-primary);
 }
 
-.dsh-open-bar button:hover:not(:disabled),
-.dsh-copy-mcp button:hover:not(:disabled) {
-  background: var(--dsh-muted);
-}
-
-.dsh-open-bar button[type="submit"]:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--dsh-primary) 90%, transparent);
+.dsh-open-bar button:hover,
+.dsh-copy-mcp button:hover {
+  background: var(--dsh-button-hover);
 }
 
 .dsh-open-bar button:disabled,
 .dsh-copy-mcp button:disabled {
+  background: var(--dsh-button);
   cursor: default;
   opacity: 0.5;
 }
 
-.dsh-open-bar button[data-pending]::before {
+.dsh-open-button[data-pending]::before {
   content: "";
   inline-size: 0.875rem;
   block-size: 0.875rem;
@@ -134,7 +136,8 @@
   font-size: 0.75rem;
 }
 
-.dsh-copy-mcp output:not([data-status="failed"]) {
+.dsh-copy-mcp output[data-status="idle"],
+.dsh-copy-mcp output[data-status="copied"] {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -170,7 +173,7 @@
   font-size: 0.75rem;
 }
 
-.dsh-media-meta > .dsh-quiet + h1 + .dsh-quiet {
+.dsh-artist {
   overflow: hidden;
   font-size: 0.875rem;
   text-overflow: ellipsis;

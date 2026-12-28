@@ -30,7 +30,7 @@ export const MediaMeta = <Msg>(
     .children(
       html.span.class("dsh-quiet").children(SITE_NAMES[media.source.site]),
       html.h1.children(media.title),
-      html.span.class("dsh-quiet").children(media.artist),
+      html.span.class("dsh-quiet dsh-artist").children(media.artist),
       html.span.class("dsh-length").children(clock(duration)),
       pageLink(html, media),
     );

@@ -123,7 +123,10 @@ export const OpenBar = Html.component({
     },
     view: (html, model) => {
       const refusalId = html.id("refusal");
-      const choose = html.button.attr("type", "button").children(Icon(html, FolderOpen), CHOOSE);
+      const choose = html.button
+        .class("dsh-open-button")
+        .attr("type", "button")
+        .children(Icon(html, FolderOpen), CHOOSE);
       const failed = Option.exists(model.refusal, ({ link }) => link);
       return html.form
         .class("dsh-open-bar")
@@ -139,7 +142,7 @@ export const OpenBar = Html.component({
             .value(model.link)
             .on("input", ({ value }) => OpenBarMessage.UpdatedLink({ link: value })),
           Button(html, {
-            element: html.button.attr("type", "submit").children(OPEN),
+            element: html.button.class("dsh-open-button").attr("type", "submit").children(OPEN),
             props: { pending: html.isRunning(OpenLink) },
           }),
           html.props.files &&
