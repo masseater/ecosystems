@@ -12,10 +12,10 @@ name = "veltrion"
 path = "src/main.rs"
 
 [dependencies]
-aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["aws-lc-sys"] }
+aws-lc-rs = { version = "=1.20.0", default-features = false, features = ["aws-lc-sys"] }
 base64 = "=0.23.1"
-ipnet = "=2.12.2"
-memchr = "=2.8.3"
+ipnet = "=2.12.3"
+memchr = "=2.8.4"
 percent-encoding = "=2.3.2"
 regex-lite = "=0.1.9"
 rustls = { version = "=0.23.49", default-features = false, features = [
