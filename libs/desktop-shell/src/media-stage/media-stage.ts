@@ -2,15 +2,13 @@ import { Match, Number as Num, Option, Schema, pipe } from "effect";
 import { Mount, UiSchema } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 
-import { MediaMeta } from "#/media/media-meta.ts";
-import { MediaNotes, MediaNotesMessage } from "#/notes/media-notes.ts";
-import { HintSchema, KeyHints } from "#/play-media/key-hints.ts";
-import { PlayMedia } from "#/play-media/play-media.ts";
-import type { Report } from "#/play-media/play-media.ts";
+import { MediaMeta } from "#/media/index.ts";
+import { MediaNotes, MediaNotesMessage } from "#/notes/index.ts";
+import { HintSchema, KeyHints, PlayMedia } from "#/play-media/index.ts";
+import type { Report } from "#/play-media/index.ts";
 import { PositionSchema, STILL } from "#/player.ts";
-import { SpanSchema, spanOf } from "#/select-range/range.ts";
-import { Timeline } from "#/select-range/timeline.ts";
-import type { Pull } from "#/select-range/timeline.ts";
+import { spanOf, SpanSchema, Timeline } from "#/select-range/index.ts";
+import type { Pull } from "#/select-range/index.ts";
 
 /** @hime5 desktop-shell.media-stage.drag-fraction */
 const DRAG = 0.005;
@@ -46,14 +44,7 @@ const pulled = ({ x: fraction, phase }: Pull): Message =>
     Match.orElse(() => MediaStageMessage.CancelledPull()),
   );
 
-/**
- * The title, player, timeline and key hints of the opened media. `M` sets the
- * start and then the end of the range, `Space` plays and pauses, a drag on the
- * timeline selects a range and a click seeks. `spans` draws saved ranges on
- * the timeline and `hints` adds the app's own keys to the hint line.
- *
- * @stability experimental
- */
+/** @stability experimental */
 export const MediaStage = Html.component({
   name: "MediaStage",
   props: Schema.Struct({ spans: Schema.Array(SpanSchema), hints: Schema.Array(HintSchema) }),

@@ -2,9 +2,9 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Option } from "effect";
 import { Story } from "effect/ui/testing";
 
-import type { Opened } from "#/media-notes/media-protocol.ts";
-import { ApiFailed } from "#/media-notes/media.ts";
-import { MediaNotes, MediaNotesMessage } from "#/notes/media-notes.ts";
+import type { Opened } from "#/media-notes/index.ts";
+import { ApiFailed } from "#/media-notes/index.ts";
+import { MediaNotes, MediaNotesMessage } from "#/notes/index.ts";
 
 import { ChooseFile } from "./choose-file.ts";
 import { OpenBar } from "./open-bar.ts";
@@ -49,7 +49,7 @@ describe("OpenBar", () => {
       const story = yield* opening();
       story.send({ _tag: "SubmittedLink" }).fail(OpenLink, ApiFailed.make({ message: "no" }));
 
-      expect(story.model.refusal).toStrictEqual(Option.some({ asked: "link", message: "no" }));
+      expect(story.model.refusal).toStrictEqual(Option.some({ link: true, message: "no" }));
 
       story
         .send({ _tag: "ClickedChooseFile" })

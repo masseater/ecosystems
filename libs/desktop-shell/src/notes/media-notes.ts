@@ -1,24 +1,20 @@
 import { Number as Num, Option, Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 
-import { OpenedSchema } from "#/media-notes/media-protocol.ts";
-import type { Opened } from "#/media-notes/media-protocol.ts";
-import { RangeSchema, marked } from "#/select-range/range.ts";
-import type { Range } from "#/select-range/range.ts";
+import { OpenedSchema } from "#/media-notes/index.ts";
+import type { Opened } from "#/media-notes/index.ts";
+import { RangeSchema, marked } from "#/select-range/index.ts";
+import type { Range } from "#/select-range/index.ts";
 
 /** @hime5 desktop-shell.media-notes.seek-schema */
 const SeekSchema = Schema.Struct({ to: Schema.Finite, count: Schema.Int });
 
-/**
- * @hime5 desktop-shell.media-notes.seek
- * @stability experimental
- */
+/** @stability experimental */
 export type Seek = typeof SeekSchema.Type;
 
 /**
- * The messages that the parts and the app send to `MediaNotes`.
- *
  * @stability experimental
+ * @hime5 desktop-shell.notes.media-notes.media-notes-message
  */
 export const MediaNotesMessage = UiSchema.TaggedEnum({
   OpenedMedia: { opened: OpenedSchema },
@@ -40,8 +36,6 @@ const ModelSchema = Schema.Struct({
 type Model = typeof ModelSchema.Type;
 
 /**
- * What `MediaNotes` shares with the parts and the app.
- *
  * @hime5 desktop-shell.media-notes.shared
  * @stability experimental
  */
@@ -69,12 +63,7 @@ const sameRange = (one: Option.Option<Range>, other: Range): boolean =>
 
 const shared = ({ opened, range, seek }: Model): MediaNotesState => ({ opened, range, seek });
 
-/**
- * Holds the opened media and the selected range of a media-notes screen.
- * Host it on the screen's root with `Component.provide`.
- *
- * @stability experimental
- */
+/** @stability experimental */
 export const MediaNotes = Component.define({
   name: "MediaNotes",
   model: ModelSchema,

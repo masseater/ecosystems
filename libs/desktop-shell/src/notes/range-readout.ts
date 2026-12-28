@@ -2,7 +2,7 @@ import { preciseClock } from "@r_masseater/quinvaro";
 import { Option, Schema } from "effect";
 import { Html } from "effect/ui/html";
 
-import { MediaNotes } from "#/notes/media-notes.ts";
+import { MediaNotes } from "./media-notes.ts";
 
 /** @hime5 desktop-shell.range-readout.digits */
 const DIGITS = 1;
@@ -10,11 +10,7 @@ const DIGITS = 1;
 /** @hime5 desktop-shell.range-readout.empty */
 const EMPTY = "–";
 
-/**
- * The start, end and length of the selected range.
- *
- * @stability experimental
- */
+/** @stability experimental */
 export const RangeReadout = Html.component({
   name: "RangeReadout",
   model: Schema.Struct({}),

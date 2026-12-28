@@ -1,9 +1,10 @@
 import { Data, Effect, Option, Schedule, Schema, Stream } from "effect";
 import { Mount } from "effect/ui";
 
-import { OpenedSchema } from "#/media-notes/media-protocol.ts";
-import { mountPlayer } from "#/play-media/mount.ts";
+import { OpenedSchema } from "#/media-notes/index.ts";
 import type { Player, Position } from "#/player.ts";
+
+import { mountPlayer } from "./mount.ts";
 
 /** @hime5 desktop-shell.play-media.tick */
 const TICK = "200 millis";
@@ -51,27 +52,20 @@ const playing = (
   player: Player,
   first: Args,
   changes: Stream.Stream<Args>,
-): Stream.Stream<Report> =>
-  Stream.merge(
-    Stream.fromEffectSchedule(
-      Effect.sync(() => Ticked({ position: player.time() })),
-      Schedule.spaced(TICK),
-    ),
-    changes.pipe(
-      Stream.mapAccum(
-        () => first,
-        (before, now) => [now, reportsOf(player, before, now)],
-      ),
+): Stream.Stream<Report> => {
+  const requested = changes.pipe(
+    Stream.mapAccum(
+      () => first,
+      (before, now) => [now, reportsOf(player, before, now)],
     ),
   );
+  return Stream.fromEffectSchedule(
+    Effect.sync(() => Ticked({ position: player.time() })),
+    Schedule.spaced(TICK),
+  ).pipe(Stream.merge(requested));
+};
 
-/**
- * Plays the opened media in its element and reports the position every 200 ms.
- * A change of `seek.count` seeks, of `toggles` plays or pauses, and of `marks`
- * reports the position at that moment.
- *
- * @internal
- */
+/** @internal */
 export const PlayMedia = Mount.makeStream(
   "PlayMedia",
   { args: PlayArgs },

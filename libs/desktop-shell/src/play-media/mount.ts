@@ -1,11 +1,12 @@
 import { Match } from "effect";
 import type { Effect, Scope } from "effect";
 
-import { mountFile } from "#/play-media/file.ts";
-import { mountNiconico } from "#/play-media/niconico.ts";
-import { mountSoundcloud } from "#/play-media/soundcloud.ts";
-import { mountYoutube } from "#/play-media/youtube.ts";
 import type { Mount, Player } from "#/player.ts";
+
+import { mountFile } from "./file.ts";
+import { mountNiconico } from "./niconico.ts";
+import { mountSoundcloud } from "./soundcloud.ts";
+import { mountYoutube } from "./youtube.ts";
 
 export const mountPlayer = (mount: Mount): Effect.Effect<Player, never, Scope.Scope> =>
   Match.value(mount.opened.media.source.site).pipe(

@@ -1,8 +1,7 @@
 import { Schema } from "effect";
 import { Command } from "effect/ui";
 
-import { OpenedSchema } from "#/media-notes/media-protocol.ts";
-import { ApiFailed, openFile } from "#/media-notes/media.ts";
+import { ApiFailed, OpenedSchema, openFile } from "#/media-notes/index.ts";
 
 /** @internal */
 export class OpenFile extends Command.Service<OpenFile>()("desktop-shell/OpenFile", {

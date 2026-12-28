@@ -1,6 +1,6 @@
 import { Match, Option } from "effect";
 
-import type { Source } from "#/media-notes/media-protocol.ts";
+import type { Source } from "#/media-notes/index.ts";
 
 export const keyOf = ({ site, id }: Source): string => `${site}:${id}`;
 

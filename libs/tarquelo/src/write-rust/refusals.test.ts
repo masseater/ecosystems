@@ -61,7 +61,7 @@ it.effect("a union that is not string literals or tagged structs is refused", ()
 
 it.effect("one schema exported under two names is generated once", () =>
   Effect.gen(function* body() {
-    const Kind = Schema.Literals(["left", "right"]).annotate({ identifier: "Kind" });
+    const Kind = Schema.Literals(["sour", "sweet"]).annotate({ identifier: "Kind" });
     const { source } = yield* rust({ Kind, Again: Kind });
 
     expect(String.split("pub enum Kind")(source)).toHaveLength(TWO);

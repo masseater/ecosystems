@@ -1,14 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
-  ApiFailed,
   MediaNotes,
-  MediaNotesMessage,
-  RangeSchema,
-  SavedSchema,
-  SourceSchema,
+  apiFailed,
+  mediaNotesMessage,
+  rangeSchema,
+  savedSchema,
   settledSave,
+  sourceSchema,
 } from "@r_masseater/desktop-shell/media-notes";
-import type { Source } from "@r_masseater/desktop-shell/media-notes";
 import { invoke } from "@tauri-apps/api/core";
 import { Effect, Exit, Option, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
@@ -16,6 +15,21 @@ import { Html } from "effect/ui/html";
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
 
 import { OPENED, REFUSAL, SAVED, SELECTED } from "./build-media-notes-app.test.fixture.ts";
+
+/** @hime5 desktop-shell.test.build-media-notes-app.source-schema */
+const SourceSchema = sourceSchema();
+
+/** @hime5 desktop-shell.test.build-media-notes-app.range-schema */
+const RangeSchema = rangeSchema();
+
+/** @hime5 desktop-shell.test.build-media-notes-app.saved-schema */
+const SavedSchema = savedSchema();
+
+/** @hime5 desktop-shell.test.build-media-notes-app.api-failed */
+const ApiFailed = apiFailed();
+
+/** @hime5 desktop-shell.test.build-media-notes-app.notes-message */
+const MediaNotesMessage = mediaNotesMessage();
 
 /** @hime5 desktop-shell.test.build-media-notes-app.refusal */
 const RefusalSchema = Schema.Struct({ message: Schema.String });
@@ -31,7 +45,11 @@ const asRefusal = (error: unknown): Refusal =>
     message: String(error),
   }));
 
-const saveMark = (source: Source, from: number, to: number): Promise<Result<unknown, Refusal>> =>
+const saveMark = (
+  source: typeof SourceSchema.Type,
+  from: number,
+  to: number,
+): Promise<Result<unknown, Refusal>> =>
   Effect.tryPromise({
     try: () => invoke<unknown>("save_mark", { source, from, to }),
     catch: asRefusal,

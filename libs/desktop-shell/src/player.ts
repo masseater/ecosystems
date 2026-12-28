@@ -1,11 +1,10 @@
 import { Schema } from "effect";
 
-import type { Opened } from "#/media-notes/media-protocol.ts";
+import type { Opened } from "#/media-notes/index.ts";
 
 /** @hime5 desktop-shell.player.position-schema */
 export const PositionSchema = Schema.Struct({ current: Schema.Finite, duration: Schema.Finite });
 
-/** @hime5 desktop-shell.player.position */
 export type Position = typeof PositionSchema.Type;
 
 /** @hime5 desktop-shell.player.player */

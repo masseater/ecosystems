@@ -214,13 +214,13 @@ Import `@r_masseater/desktop-shell/media-notes.css` once in the entry module. It
 
 ```ts
 import {
-  ApiFailed,
   MediaNotes,
-  MediaNotesMessage,
-  RangeSchema,
-  SavedSchema,
-  SourceSchema,
+  apiFailed,
+  mediaNotesMessage,
+  rangeSchema,
+  savedSchema,
   settledSave,
+  sourceSchema,
 } from "@r_masseater/desktop-shell/media-notes";
 import { Option, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
@@ -228,10 +228,13 @@ import { Html } from "effect/ui/html";
 
 import { commands } from "./bindings.ts";
 
+const RangeSchema = rangeSchema();
+const MediaNotesMessage = mediaNotesMessage();
+
 export class SaveMark extends Command.Service<SaveMark>()("sketchbook/SaveMark", {
-  args: { source: SourceSchema, range: RangeSchema },
-  success: SavedSchema,
-  error: ApiFailed,
+  args: { source: sourceSchema(), range: RangeSchema },
+  success: savedSchema(),
+  error: apiFailed(),
 }) {}
 
 const saving = SaveMark.toLayer(({ source, range }) =>

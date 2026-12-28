@@ -817,15 +817,9 @@ importers:
       '@types/youtube':
         specifier: 'catalog:'
         version: 0.3.0
-      '@vitest/browser-playwright':
-        specifier: 'catalog:'
-        version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(publint@0.3.25)(typescript@7.1.2)(yaml@2.9.1))(playwright@1.66.1)(vitest@5.1.2)
       '@vscode/tree-sitter-wasm':
         specifier: 'catalog:'
         version: 0.3.1
-      dejavu-fonts-ttf:
-        specifier: 'catalog:'
-        version: 2.37.3
       effect:
         specifier: catalog:stack
         version: 4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
@@ -835,9 +829,6 @@ importers:
       niconico-embed-player:
         specifier: 'catalog:'
         version: 0.1.2
-      playwright:
-        specifier: 'catalog:'
-        version: 1.66.1
       publint:
         specifier: 'catalog:'
         version: 0.3.25

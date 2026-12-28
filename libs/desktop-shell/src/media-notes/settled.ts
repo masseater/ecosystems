@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 
-import { SavedSchema } from "#/media-notes/media-protocol.ts";
-import { ApiFailed } from "#/media-notes/media.ts";
+import { SavedSchema } from "./media-protocol.ts";
+import { ApiFailed } from "./media.ts";
 
 export type Settled<Value> =
   | Readonly<{ status: "ok"; data: Value }>

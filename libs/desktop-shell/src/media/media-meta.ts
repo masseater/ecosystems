@@ -4,10 +4,11 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import { ExternalLink } from "lucide";
 
-import { SITE_NAMES } from "#/config/sites.ts";
+import { SITE_NAMES } from "#/config/index.ts";
 import { Icon } from "#/icon.ts";
-import type { Media } from "#/media-notes/media-protocol.ts";
-import { pageOf } from "#/media/media.ts";
+import type { Media } from "#/media-notes/index.ts";
+
+import { pageOf } from "./media.ts";
 
 const pageLink = <Msg>(html: Html.H<Msg>, media: Media): View.Input<Msg> =>
   Option.match(pageOf(media.source), {
@@ -19,11 +20,7 @@ const pageLink = <Msg>(html: Html.H<Msg>, media: Media): View.Input<Msg> =>
         .children(Icon(html, ExternalLink)),
   });
 
-/**
- * The site, title, artist and length of the opened media, with a link to its page.
- *
- * @stability experimental
- */
+/** @stability experimental */
 export const MediaMeta = <Msg>(
   html: Html.H<Msg>,
   { media, duration }: Readonly<{ media: Media; duration: number }>,

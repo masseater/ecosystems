@@ -5,7 +5,6 @@ import type { Html } from "effect/ui/html";
 /** @hime5 desktop-shell.key-hints.hint-schema */
 export const HintSchema = Schema.Struct({ key: Schema.String, meaning: Schema.String });
 
-/** @hime5 desktop-shell.key-hints.hint */
 export type Hint = typeof HintSchema.Type;
 
 /** @hime5 desktop-shell.key-hints.hints */

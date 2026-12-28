@@ -23,13 +23,10 @@ catalog:
   "@opentelemetry/sdk-trace": 3.2.0
   "@opentelemetry/sdk-logs": 3.2.0
   "@opentelemetry/exporter-logs-otlp-http": 0.303.0
-  "@vitejs/plugin-react": 6.4.0
-  lucide-react: 1.96.0
   lucide: 1.96.0
   "@r_masseater/dorvelin": 0.1.0
   niconico-embed-player: 0.1.2
   "@types/youtube": 0.3.0
-  "@tailwindcss/vite": 4.3.5
   "@tauri-apps/api": 2.13.0
   "@opentelemetry/exporter-trace-otlp-http": 0.303.0
   "@effect/sql-sqlite-node": 4.2.2
@@ -107,7 +104,6 @@ catalog:
   "@kenjiuno/msgreader": 1.29.0
   "@plussub/srt-vtt-parser": 2.0.5
   "@tesseract.js-data/eng": 1.0.0
-  "@types/react-dom": 19.3.0
   ass-compiler: 0.1.16
   cfb: 1.2.2
   chrome-launcher: 1.2.3
@@ -129,7 +125,6 @@ catalog:
   parse5: 8.1.1
   postal-mime: 4.3.0
   puppeteer-core: 26.3.0
-  react-dom: 19.3.1
   refractor: 5.0.0
   tesseract.js: 7.0.0
   unpdf: 3.1.0
@@ -146,7 +141,6 @@ catalogs:
     "@tanstack/react-start": 1.170.3
     alchemy: 2.0.0-beta.88
     elysia: 1.4.34
-    "@effect/atom-react": 4.2.2
     radix-ui: 1.9.1
     tailwindcss: 4.3.5
     "@effect/tsgo": 0.80.0

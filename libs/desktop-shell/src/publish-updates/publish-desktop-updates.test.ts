@@ -61,7 +61,7 @@ type Manifest = typeof ManifestSchema.Type;
 
 /** @hime5 desktop-shell.test.publish-desktop-updates.release-vite */
 const RELEASE_VITE: UserConfig = defineConfig({
-  ...tauriAppConfig({ devPort: 1420, viewport: Option.none() }),
+  ...tauriAppConfig({ devPort: 1420 }),
   run: { tasks: { ...tauriAppTasks(), ...tauriReleaseTasks() } },
 });
 

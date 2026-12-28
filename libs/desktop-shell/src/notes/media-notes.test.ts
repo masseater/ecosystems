@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Number as Num, Option } from "effect";
 import { Story } from "effect/ui/testing";
 
-import type { Opened } from "#/media-notes/media-protocol.ts";
+import type { Opened } from "#/media-notes/index.ts";
 
 import { MediaNotes, MediaNotesMessage } from "./media-notes.ts";
 

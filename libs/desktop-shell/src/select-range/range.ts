@@ -5,13 +5,11 @@ export const RangeSchema = Schema.Struct({ from: Schema.Finite, to: Schema.Finit
   identifier: "Range",
 });
 
-/** @hime5 desktop-shell.range.range */
 export type Range = typeof RangeSchema.Type;
 
 /** @hime5 desktop-shell.range.tone-schema */
 export const ToneSchema = Schema.Literals(["plain", "warn", "faint", "guess", "guess-warn"]);
 
-/** @hime5 desktop-shell.range.tone */
 export type Tone = typeof ToneSchema.Type;
 
 /** @hime5 desktop-shell.range.span-schema */
@@ -22,7 +20,6 @@ export const SpanSchema = Schema.Struct({
   tone: ToneSchema,
 }).annotate({ identifier: "Span" });
 
-/** @hime5 desktop-shell.range.span */
 export type Span = typeof SpanSchema.Type;
 
 /**

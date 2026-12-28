@@ -6,8 +6,8 @@ import { Check, CircleAlert, Copy } from "lucide";
 import type { IconNode } from "lucide";
 
 import { Icon } from "#/icon.ts";
-import type { McpAccess } from "#/media-notes/media-protocol.ts";
-import { ApiFailed, mcpAccess } from "#/media-notes/media.ts";
+import type { McpAccess } from "#/media-notes/index.ts";
+import { ApiFailed, mcpAccess } from "#/media-notes/index.ts";
 
 /** @hime5 desktop-shell.copy-mcp-command.label */
 const LABEL = "MCP";
@@ -68,12 +68,7 @@ const NOTES: Record<typeof StatusSchema.Type, string> = {
   failed: FAILED,
 };
 
-/**
- * A button that copies `claude mcp add --transport http <name> <url> --header
- * "Authorization: Bearer <token>"` from the app's `mcp_access` command.
- *
- * @stability experimental
- */
+/** @stability experimental */
 export const CopyMcpCommand = Html.component({
   name: "CopyMcpCommand",
   props: Schema.Struct({ name: Schema.String }),

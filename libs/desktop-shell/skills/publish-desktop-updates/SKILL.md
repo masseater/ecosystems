@@ -23,11 +23,10 @@ Add the release tasks next to the app tasks:
 
 ```ts
 import { tauriAppConfig, tauriAppTasks, tauriReleaseTasks } from "@r_masseater/desktop-shell/vite";
-import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  ...tauriAppConfig({ devPort: 1420, viewport: Option.none() }),
+  ...tauriAppConfig({ devPort: 1420 }),
   run: { tasks: { ...tauriAppTasks(), ...tauriReleaseTasks() } },
 });
 ```

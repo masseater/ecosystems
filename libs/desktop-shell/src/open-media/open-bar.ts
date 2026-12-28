@@ -5,8 +5,8 @@ import { Html } from "effect/ui/html";
 import { FolderOpen } from "lucide";
 
 import { Icon } from "#/icon.ts";
-import { OpenedSchema } from "#/media-notes/media-protocol.ts";
-import { MediaNotes, MediaNotesMessage } from "#/notes/media-notes.ts";
+import { OpenedSchema } from "#/media-notes/index.ts";
+import { MediaNotes, MediaNotesMessage } from "#/notes/index.ts";
 
 import {
   ChooseFile,
@@ -25,11 +25,8 @@ const OPEN = "開く";
 /** @hime5 desktop-shell.open-bar.choose-label */
 const CHOOSE = "ファイルを開く";
 
-/** @hime5 desktop-shell.open-bar.asked */
-const AskedSchema = Schema.Literals(["link", "file"]);
-
 /** @hime5 desktop-shell.open-bar.refusal */
-const RefusalSchema = Schema.Struct({ asked: AskedSchema, message: Schema.String });
+const RefusalSchema = Schema.Struct({ link: Schema.Boolean, message: Schema.String });
 
 /** @hime5 desktop-shell.open-bar.message */
 const OpenBarMessage = UiSchema.TaggedEnum({
@@ -39,7 +36,7 @@ const OpenBarMessage = UiSchema.TaggedEnum({
   DroppedFile: { path: Schema.String },
   SucceededOpen: { turn: Schema.Int, opened: OpenedSchema },
   ChoseFile: { turn: Schema.Int, opened: Schema.Option(OpenedSchema) },
-  FailedOpen: { turn: Schema.Int, asked: AskedSchema, message: Schema.String },
+  FailedOpen: { turn: Schema.Int, link: Schema.Boolean, message: Schema.String },
 });
 
 type Message = typeof OpenBarMessage.Type;
@@ -49,22 +46,16 @@ type Opened = typeof OpenedSchema.Type;
 const opening = <Services, Shape extends Command.Kind>(
   command: Command.Unmatched<Opened, ApiFailed, Services, Shape>,
   turn: number,
-  asked: typeof AskedSchema.Type,
+  link: boolean,
 ): Command.Issued<Message, Services, Opened, Shape, ApiFailed> =>
   command.pipe(
     Command.match({
       onSuccess: (opened) => OpenBarMessage.SucceededOpen({ turn, opened }),
-      onFailure: ({ message }) => OpenBarMessage.FailedOpen({ turn, asked, message }),
+      onFailure: ({ message }) => OpenBarMessage.FailedOpen({ turn, link, message }),
     }),
   );
 
-/**
- * A field that opens a typed link, and with `files` a button that opens a
- * chosen file and a drop of a file on the window. It shows the refusal of the
- * last attempt, and when two are opened at once the later one stays.
- *
- * @stability experimental
- */
+/** @stability experimental */
 export const OpenBar = Html.component({
   name: "OpenBar",
   props: Schema.Struct({ files: Schema.Boolean, label: Schema.String }),
@@ -84,13 +75,13 @@ export const OpenBar = Html.component({
         const turn = Num.increment(step.model.turn);
         return step
           .evolve({ turn, refusal: Option.none() })
-          .run(opening(OpenLink.make({ link: step.model.link }), turn, "link"));
+          .run(opening(OpenLink.make({ link: step.model.link }), turn, true));
       },
       DroppedFile: (step, { path }) => {
         const turn = Num.increment(step.model.turn);
         return step
           .evolve({ turn, refusal: Option.none() })
-          .run(opening(OpenFile.make({ path }), turn, "file"));
+          .run(opening(OpenFile.make({ path }), turn, false));
       },
       ClickedChooseFile: (step) =>
         step.run(
@@ -100,7 +91,7 @@ export const OpenBar = Html.component({
               onFailure: ({ message }) =>
                 OpenBarMessage.FailedOpen({
                   turn: Num.increment(step.model.turn),
-                  asked: "file",
+                  link: false,
                   message,
                 }),
             }),
@@ -123,17 +114,17 @@ export const OpenBar = Html.component({
         }
         return step.send(MediaNotes, MediaNotesMessage.OpenedMedia({ opened }));
       },
-      FailedOpen: (step, { turn, asked, message }) => {
+      FailedOpen: (step, { turn, link, message }) => {
         if (turn < step.model.turn) {
           return step.model;
         }
-        return step.evolve({ turn, refusal: Option.some({ asked, message }) });
+        return step.evolve({ turn, refusal: Option.some({ link, message }) });
       },
     },
     view: (html, model) => {
       const refusalId = html.id("refusal");
       const choose = html.button.attr("type", "button").children(Icon(html, FolderOpen), CHOOSE);
-      const failed = Option.exists(model.refusal, (refusal) => refusal.asked === "link");
+      const failed = Option.exists(model.refusal, ({ link }) => link);
       return html.form
         .class("dsh-open-bar")
         .on("submit", OpenBarMessage.SubmittedLink())

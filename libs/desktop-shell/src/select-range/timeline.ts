@@ -1,4 +1,5 @@
 import { TrackArea } from "@r_masseater/dorvelin/behaviors";
+import type { phaseSchema } from "@r_masseater/dorvelin/behaviors";
 import { clock } from "@r_masseater/quinvaro";
 import { Array as Arr, Number as Num, Option, pipe } from "effect";
 import { Mount } from "effect/ui";
@@ -6,9 +7,10 @@ import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import type { Position } from "#/player.ts";
-import { HEAD, MARK_LANE, PLAY_LANE, WHOLE_LANE } from "#/select-range/lanes.ts";
-import type { Lane } from "#/select-range/lanes.ts";
-import type { Range, Span, Tone } from "#/select-range/range.ts";
+
+import { HEAD, MARK_LANE, PLAY_LANE, WHOLE_LANE } from "./lanes.ts";
+import type { Lane } from "./lanes.ts";
+import type { Range, Span, Tone } from "./range.ts";
 
 /** @hime5 desktop-shell.timeline.whole-percent */
 const WHOLE = 100;
@@ -38,10 +40,10 @@ const TONE_LANE: Readonly<Record<Tone, Lane>> = {
 };
 
 /**
- * @hime5 desktop-shell.timeline.pull
  * @internal
+ * @hime5 desktop-shell.select-range.timeline.pull
  */
-export type Pull = Readonly<{ x: number; phase: "start" | "move" | "end" | "cancel" }>;
+export type Pull = Readonly<{ x: number; phase: ReturnType<typeof phaseSchema>["Type"] }>;
 
 const percent = (seconds: number, duration: number): number => {
   if (duration <= NONE) {
@@ -147,12 +149,7 @@ const track = <Msg>(
   );
 };
 
-/**
- * The timeline of the opened media: the saved spans, the selected range and
- * the play head, with a pointer and arrow keys that tell where it was pulled.
- *
- * @internal
- */
+/** @internal */
 export const Timeline = <Msg>(
   html: Html.H<Msg>,
   {

@@ -105,11 +105,10 @@ The capability file `src-tauri/capabilities/default.json` is the one passed as `
 
 ```ts
 import { tauriAppConfig, tauriAppTasks, tauriCargoTest } from "@r_masseater/desktop-shell/vite";
-import { Option } from "effect";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  ...tauriAppConfig({ devPort: 1420, viewport: Option.none() }),
+  ...tauriAppConfig({ devPort: 1420 }),
   run: {
     tasks: {
       ...tauriAppTasks(),
@@ -120,7 +119,7 @@ export default defineConfig({
 ```
 
 - `devPort` must be the port of `build.devUrl`. The config sets `strictPort`, so Vite stops when the port is taken instead of moving to one that Tauri does not load.
-- `tauriAppConfig` keeps Vite from watching `src-tauri/` and adds no plugin: the screen is an Effect UI app, drawn with `h` builders and the parts of `@r_masseater/dorvelin`, so it needs no JSX or CSS plugin. With `viewport: Option.some({ width: 1280, height: 800 })` it also returns the Vitest browser settings that make screenshots the same on every machine; a `test` key written after the spread replaces them.
+- `tauriAppConfig` keeps Vite from watching `src-tauri/` and adds no plugin: the screen is an Effect UI app, drawn with `h` builders and the parts of `@r_masseater/dorvelin`, so it needs no JSX or CSS plugin. For screenshot tests, spread `browserTest({ width: 1280, height: 800 })` of `@r_masseater/msch/browser-test` after it.
 - `tauriAppTasks()` adds the `screen` task (`vp build`), which `beforeBuildCommand` runs. `tauriCargoTest` runs `cargo test -p <crate> --locked` with a cache that ignores `src-tauri/gen`, `src-tauri/target` and `src-tauri/permissions`.
 
 ### Start screen telemetry before the screen renders

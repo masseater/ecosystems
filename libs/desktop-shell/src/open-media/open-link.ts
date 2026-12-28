@@ -1,8 +1,7 @@
 import { Schema } from "effect";
 import { Command } from "effect/ui";
 
-import { OpenedSchema } from "#/media-notes/media-protocol.ts";
-import { ApiFailed, openLink } from "#/media-notes/media.ts";
+import { ApiFailed, OpenedSchema, openLink } from "#/media-notes/index.ts";
 
 /** @internal */
 export class OpenLink extends Command.Service<OpenLink>()("desktop-shell/OpenLink", {

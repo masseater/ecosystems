@@ -4,19 +4,21 @@ Everything here comes from `@r_masseater/desktop-shell/media-notes` unless named
 
 ## Jump to a saved range
 
-Send `MediaNotesMessage.JumpedTo({ range })` to `MediaNotes`: it selects the range and seeks the player to its start. Use it for the rows of a list of saved ranges:
+Send `JumpedTo({ range })` of `mediaNotesMessage()` to `MediaNotes`: it selects the range and seeks the player to its start. Use it for the rows of a list of saved ranges:
 
 ```ts
-import { MediaNotes, MediaNotesMessage, RangeSchema } from "@r_masseater/desktop-shell/media-notes";
+import { MediaNotes, mediaNotesMessage, rangeSchema } from "@r_masseater/desktop-shell/media-notes";
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+
+const MediaNotesMessage = mediaNotesMessage();
 
 const MarkRowMessage = UiSchema.TaggedEnum({ PressedRow: {} });
 
 export const MarkRow = Html.component({
   name: "MarkRow",
-  props: Schema.Struct({ range: RangeSchema }),
+  props: Schema.Struct({ range: rangeSchema() }),
   model: Schema.Struct({}),
   message: MarkRowMessage,
 }).make({
