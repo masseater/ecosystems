@@ -152,4 +152,4 @@ Give string indices. The offsets that the editor needs are computed from them, s
 
 - [defineFormat](../../src/define-format/define-format.ts) and [the check of this skill](../../src/define-format/import-custom-format.boundary.test.ts)
 - [the parts of a declaration](../../src/write-declaration/parts.ts) and [their tests](../../src/write-declaration/parts.test.ts)
-- [the task check](../../tests/skills/import-custom-format/task.md)
+- [the task check](evals/typed-kv-files/prompt.md)

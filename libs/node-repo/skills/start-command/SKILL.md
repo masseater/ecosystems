@@ -115,4 +115,4 @@ It ends the process before traces and usage counts are sent and before scopes cl
 
 - [start](../../src/command/index.ts) and [reportFindings](../../src/findings/report-findings.ts)
 - [their tests, with the check of this skill](../../src/command/start-command.boundary.test.ts)
-- [the task check](../../tests/skills/start-command/task.md)
+- [the task check](evals/untitled-file/prompt.md)

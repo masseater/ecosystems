@@ -149,4 +149,4 @@ Every caller loads the module that holds `localServer`. A model or an index that
 
 - [localServer](../../src/local-server/local-server.ts) and [its tests, with the check of this skill](../../src/local-server/run-local-server.boundary.test.ts)
 - [appServer](../../src/serve-rpcs/app-server.ts), [connect](../../src/connect/connect.ts) and [serveWeb](../../src/serve-web/serve-web.ts)
-- [the task check](../../tests/skills/run-local-server/task.md)
+- [the task check](evals/first-answer/prompt.md)

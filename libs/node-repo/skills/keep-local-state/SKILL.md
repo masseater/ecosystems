@@ -92,4 +92,4 @@ A download that stops half way leaves some files, and every later run takes them
 - [localDirectory](../../src/local-state/directory.ts) and [its tests, with the check of this skill](../../src/local-state/keep-local-state.boundary.test.ts)
 - [localStore](../../src/local-state/store.ts) and [its tests](../../src/local-state/store.boundary.test.ts)
 - [once](../../src/local-state/once.ts) and [the tests of the claim](../../src/local-state/lock.boundary.test.ts)
-- [the task check](../../tests/skills/keep-local-state/task.md)
+- [the task check](evals/downloaded-catalog/prompt.md)

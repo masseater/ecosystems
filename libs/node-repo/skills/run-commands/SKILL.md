@@ -84,4 +84,4 @@ The result of a success is stdout only. Pass `show: true` to see the stderr of a
 
 - [run](../../src/process/run.ts) and [its tests, with the check of this skill](../../src/process/run.test.ts)
 - [leaveRunning](../../src/process/leave-running.ts) and [its tests](../../src/process/leave-running.boundary.test.ts)
-- [the task check](../../tests/skills/run-commands/task.md)
+- [the task check](evals/lint-findings/prompt.md)
