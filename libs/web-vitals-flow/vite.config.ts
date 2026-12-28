@@ -5,7 +5,14 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig(
   withOtelEnv({
-    msch: { publish: { installSize: "173 MB" } },
+    msch: {
+      publish: { installSize: "173 MB" },
+      devDependencies: {
+        "lapse が Vitest のスパンを送るとき、OpenTelemetry の SDK を読み込む": {
+          use: ["instrumentation"],
+        },
+      },
+    },
     run: {
       tasks: {
         test: { command: "vp test run", cache: lockedCache() },
