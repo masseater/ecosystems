@@ -49,7 +49,6 @@
           "@r_masseater/content-modules",
           "@r_masseater/local-rpc-server",
           "@r_masseater/node-repo",
-          "@r_masseater/react-ui",
           "@r_masseater/tarquelo",
           "@r_masseater/workers-otel"
         ]

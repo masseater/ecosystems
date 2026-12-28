@@ -45,10 +45,5 @@ export default defineConfig({
       root: "skills",
       skills: ["effect-ts"],
     },
-    "shadcn-ui/ui": {
-      commit: "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
-      root: "skills",
-      skills: ["shadcn"],
-    },
   },
 });
