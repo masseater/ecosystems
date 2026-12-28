@@ -73,4 +73,4 @@ The counts are written when the process ends by itself, or when a command starte
 
 - [usageMeter](../../src/usage/meter.ts) and [its tests](../../src/usage/meter.test.ts)
 - [drainUsage](../../src/usage/drain.ts) and [its tests, with the check of this skill](../../src/usage/count-export-usage.boundary.test.ts)
-- [the task check](../../tests/skills/count-export-usage/task.md)
+- [the task check](evals/plugin-rule-usage/prompt.md)

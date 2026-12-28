@@ -54,7 +54,6 @@ catalog:
   fflate: 0.8.4
   lindera: 7.4.3
   string-width: 9.0.0
-  oxlint-tsgolint: 7.1.2000
   "@textlint/kernel": 16.2.1
   minimatch: 11.0.23
   pathe: 2.0.3
@@ -92,7 +91,7 @@ catalog:
   fast-check: 4.11.1
   "@r_masseater/workers-otel": 0.22.0
   "@r_masseater/wism-rules": 0.6.2
-  "@r_masseater/msch": 0.211.0
+  "@r_masseater/msch": 0.212.0
 catalogs:
   stack:
     "@effect/tsgo": 0.80.0
@@ -186,7 +185,6 @@ minimumReleaseAgeExclude:
   - "@effect/*"
   - vite-plus
   - oxlint
-  - oxlint-tsgolint
   - oxfmt
   - tsrs
   - vitest
@@ -194,7 +192,6 @@ minimumReleaseAgeExclude:
   - "@distilled.cloud/*"
   - "@voidzero-dev/*"
   - "@oxlint/*"
-  - "@oxlint-tsgolint/*"
   - "@oxfmt/*"
   - "@oxc-project/*"
   - "@tsrs/*"

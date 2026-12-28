@@ -149,4 +149,4 @@ export const addScript = Effect.fn(function* addScript(directory: string) {
 - [the workspace manifest](../../src/read-pnpm/workspace-manifest.ts), [the projects](../../src/read-pnpm/projects.ts) and [the lockfile](../../src/read-pnpm/lockfile.ts)
 - [findPackageJson](../../src/find-package/find.ts)
 - [the rules of pnpm-files](../../AGENTS.md)
-- [the task check](../../tests/skills/edit-package-manifests/task.md)
+- [the task check](evals/new-script/prompt.md)

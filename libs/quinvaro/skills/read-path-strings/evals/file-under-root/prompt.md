@@ -1,0 +1,1 @@
+Write `insideRoot(root, file)` for code that runs on Node.js and in Cloudflare Workers. It returns `true` when `file` is `root` or lies below it and `false` otherwise. Either path may use `/` or `\` as the separator.

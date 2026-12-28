@@ -64,4 +64,4 @@ Values are strings of any number of lines. Encode anything else first, for examp
 ## 出典
 
 - [the functions](../../src/actions/commands.ts) and [their tests, with the check of this skill](../../src/actions/commands.test.ts)
-- [the task check](../../tests/skills/write-actions-steps/task.md)
+- [the task check](evals/variable-for-later-steps/prompt.md)
