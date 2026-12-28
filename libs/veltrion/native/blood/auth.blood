@@ -1,0 +1,217 @@
+namespace veltrion
+
+@derive(std.Eq, Copy)
+pub enum Kind {
+    Bearer,
+    Header,
+    Basic,
+    Cookie,
+    Query,
+}
+
+pub struct Auth {
+    pub kind: Kind
+    pub name: str = ""
+    pub env: str
+}
+
+pub struct Config {
+    pub name: str
+    pub url: std.url.Url
+    pub auth: Vec<Auth>
+}
+
+@derive(std.Show)
+pub struct Refused { pub message: str }
+
+priv fn refuse(move message: str) -> Refused { Refused { message } }
+
+pub fn Kind.text(kind: Kind) -> str {
+    match kind {
+        .Bearer => "bearer",
+        .Header => "header",
+        .Basic => "basic",
+        .Cookie => "cookie",
+        .Query => "query",
+    }
+}
+
+pub fn Auth.format(auth: Auth) -> str {
+    match auth.kind {
+        .Bearer => "Bearer",
+        .Basic => "Basic",
+        .Header => "Custom Header (${auth.name})",
+        .Cookie => "Cookie (${auth.name})",
+        .Query => "Query (${auth.name})",
+    }
+}
+
+pub fn is_env_name(env: str) -> bool {
+    let bytes: [u8] = env
+    if bytes.len() == 0 || std.text.is_ascii_digit(bytes[0]) { return false }
+    for b in bytes {
+        if !std.text.is_ascii_upper(b) && !std.text.is_ascii_digit(b) && b != '_' { return false }
+    }
+    true
+}
+
+priv fn checked_env(flag: str, env: str) -> str fails { Refused } {
+    if !is_env_name(env) {
+        fail refuse("$flag takes the name of an environment variable matching ^[A-Z_][A-Z0-9_]*$$, not its value")
+    }
+    env.clone()
+}
+
+priv fn named(flag: str, kind: str, value: str) -> (str, str) fails { Refused } {
+    let pair = try { value.split_once("=")? } catch {
+        NotFound {} => fail refuse("$flag takes <$kind>=<ENV>, got `$value`"),
+    }
+    if pair.before.is_empty() { fail refuse("$flag needs a $kind before `=`") }
+    let env = checked_env(flag, pair.after)?
+    (pair.before.clone(), env)
+}
+
+pub fn is_token(name: str) -> bool {
+    let bytes: [u8] = name
+    for b in bytes {
+        let marked = match b {
+            '!' | '#' | '$' | '%' | '&' | '\'' | '*' | '+' | '-' | '.' | '^' | '_' | '`' | '|' | '~' => true,
+            _ => false,
+        }
+        if !std.text.is_ascii_alnum(b) && !marked { return false }
+    }
+    bytes.len() > 0
+}
+
+pub fn Auth.parse(flag: str, value: str) -> Auth fails { Refused } {
+    match flag {
+        "--auth-bearer" => Auth { kind: .Bearer, env: checked_env(flag, value)? },
+        "--auth-basic" => Auth { kind: .Basic, env: checked_env(flag, value)? },
+        "--auth-header" => {
+            let (name, env) = named(flag, "Header", value)?
+            if !is_token(name) { fail refuse("$flag: `$name` is not a valid header name") }
+            if name.eq_ignore_ascii_case("authorization") || name.eq_ignore_ascii_case("cookie") {
+                fail refuse("$flag: use --auth-bearer, --auth-basic or --auth-cookie for $name")
+            }
+            Auth { kind: .Header, name, env }
+        },
+        "--auth-cookie" => {
+            let (name, env) = named(flag, "Name", value)?
+            if name.contains(";") || name.contains(" ") || name.contains("=") || name.contains(",") {
+                fail refuse("$flag: `$name` is not a valid cookie name")
+            }
+            Auth { kind: .Cookie, name, env }
+        },
+        "--auth-query" => {
+            let (name, env) = named(flag, "Param", value)?
+            Auth { kind: .Query, name, env }
+        },
+        _ => fail refuse("unknown flag $flag"),
+    }
+}
+
+pub fn check_set(auths: [Auth]) fails { Refused } {
+    let authorizations = 0u64
+    let seen: Vec<str> = []
+    for auth in auths {
+        if auth.kind == .Bearer || auth.kind == .Basic {
+            authorizations += 1
+            continue
+        }
+        let name = if auth.kind == .Header { auth.name.ascii_lower_str() } else { auth.name.clone() }
+        seen.push("${auth.kind.text()}:$name")
+    }
+    if authorizations > 1 { fail refuse("use only one of --auth-bearer and --auth-basic") }
+    for i in 0..seen.len() {
+        for j in 0..i {
+            if seen[j] == seen[i] { fail refuse("${seen[i]} is given twice") }
+        }
+    }
+}
+
+pub fn described(auth: Auth, host: str, state: str) -> str {
+    "Placeholder env var: ${auth.env}$state\nAllowed hosts: $host\nAuth format: ${auth.format()}"
+}
+
+pub fn env_text(name: str) -> Option<str> needs { std.sys.Env } {
+    std.sys.Env.var_strict(name) ?? .None
+}
+
+pub struct Applied {
+    pub headers: Vec<Header>
+    pub url: std.url.Url
+}
+
+pub fn carries(value: str) -> bool {
+    let bytes: [u8] = value
+    for b in bytes {
+        if (b < ' ' && b != '\t') || b == 127 { return false }
+    }
+    true
+}
+
+pub fn with_query(url: std.url.Url, name: str, value: str) -> std.url.Url fails { std.Malformed } {
+    let pair: str = ""
+    std.enc.push_percent(mut pair, name, .Component)
+    pair.push("=")
+    pair.push(value)
+    let query = match url.query {
+        .Some(query) if !query.is_empty() => "$query&$pair",
+        _ => pair,
+    }
+    let text = std.text.split_once(url.text, "#") ?? std.text.Pair { before: url.text.clone(), after: "" }
+    let base = std.text.split_once(text.before, "?") ?? std.text.Pair { before: text.before.clone(), after: "" }
+    let fragment = if url.fragment is .Some(fragment) { "#$fragment" } else { "" }
+    std.url.parse("${base.before}?$query$fragment")?
+}
+
+pub fn apply(config: Config) -> Applied needs { std.sys.Env } fails { Fail } {
+    let cli = config.name
+    let missing: Vec<str> = []
+    let values: Vec<str> = []
+    for auth in config.auth {
+        match env_text(auth.env) {
+            .Some(value) => values.push(value),
+            .None => missing.push(described(auth, config.url.host, "")),
+        }
+    }
+    if missing.len() > 0 {
+        let blocks = std.text.join(missing, "\n")
+        fail Fail {
+            message: "$cli: a required environment variable is not set.\n$blocks",
+            next: .Some("$cli auth"),
+            code: EXIT_MISSING_ENV,
+        }
+    }
+    let headers: Vec<Header> = []
+    let cookies: Vec<str> = []
+    let url = config.url.clone()
+    for i in 0..config.auth.len() {
+        let auth = config.auth[i]
+        let value = values[i]
+        let sent = match auth.kind {
+            .Bearer => Header { name: "authorization", value: "Bearer $value" },
+            .Basic => Header { name: "authorization", value: "Basic $value" },
+            .Header => Header { name: auth.name.ascii_lower_str(), value: value.clone() },
+            .Cookie => { cookies.push("${auth.name}=$value"); continue },
+            .Query => {
+                url = with_query(url, auth.name, value) catch {
+                    std.Malformed { .. } => fail Fail.bare("$cli: invalid URL ${config.url.text}."),
+                }
+                continue
+            },
+        }
+        if !carries(sent.value) {
+            fail Fail.new("$cli: the value of ${auth.env} has characters a header cannot carry.", "$cli auth")
+        }
+        headers.push(sent)
+    }
+    if cookies.len() > 0 {
+        let joined = std.text.join(cookies, "; ")
+        if !carries(joined) {
+            fail Fail.new("$cli: a cookie value has characters a header cannot carry.", "$cli auth")
+        }
+        headers.push(Header { name: "cookie", value: joined })
+    }
+    Applied { headers, url }
+}

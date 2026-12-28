@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/desktop-shell",
-  "version": "0.14.10",
+  "version": "0.15.0",
   "description": "What masseater's Tauri desktop apps share: screen telemetry, Vite settings and release commands, the media-notes screen parts built with Effect UI, and the Rust crates desktop-shell and media-notes.",
   "keywords": [
     "desktop",
@@ -25,6 +25,8 @@
     "dist",
     "skills",
     "native/desktop-shell/Cargo.toml",
+    "native/desktop-shell/build.rs",
+    "native/desktop-shell/prebuilt",
     "native/desktop-shell/src",
     "native/media-notes/Cargo.toml",
     "native/media-notes/src",

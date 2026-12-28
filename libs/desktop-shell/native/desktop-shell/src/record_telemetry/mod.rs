@@ -1,6 +1,7 @@
 mod appender;
 mod forwarder;
 mod invoke;
+mod line;
 
 use std::borrow::Cow;
 use std::error::Error;
@@ -21,6 +22,7 @@ use tracing_subscriber::layer::SubscriberExt;
 use appender::Appender;
 use forwarder::{Destination, Forwarder};
 pub use invoke::traced_commands;
+use line::line_of;
 
 const FOLDER: &str = "telemetry";
 const SCHEME: &str = "otlp";
@@ -107,11 +109,11 @@ fn start<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn batch(body: &[u8]) -> Result<serde_json::Value, StatusCode> {
+fn batch(body: &[u8]) -> Result<Vec<u8>, StatusCode> {
     if body.len() > BATCH_LIMIT {
         return Err(StatusCode::PAYLOAD_TOO_LARGE);
     }
-    serde_json::from_slice(body).map_err(|_| StatusCode::BAD_REQUEST)
+    line_of(body).ok_or(StatusCode::BAD_REQUEST)
 }
 
 fn record<R: Runtime>(app: &AppHandle<R>, request: &Request<Vec<u8>>) -> StatusCode {
@@ -127,7 +129,7 @@ fn record<R: Runtime>(app: &AppHandle<R>, request: &Request<Vec<u8>>) -> StatusC
     let Some(appender) = recording.screen(request.uri().path()) else {
         return StatusCode::NOT_FOUND;
     };
-    match batch(request.body()).map(|batch| appender.line(&batch)) {
+    match batch(request.body()).map(|line| appender.append(&line)) {
         Ok(Ok(())) => StatusCode::OK,
         Ok(Err(_)) => StatusCode::INTERNAL_SERVER_ERROR,
         Err(status) => status,
@@ -207,7 +209,7 @@ mod tests {
         recording
             .screen("/v1/traces")
             .unwrap()
-            .line(&serde_json::json!({ "resourceSpans": [] }))
+            .append(b"{\"resourceSpans\":[]}\n")
             .unwrap();
         let written = fs::read_to_string(dir.path().join("traces.jsonl")).unwrap();
         let lines: Vec<&str> = written.lines().collect();
@@ -223,7 +225,7 @@ mod tests {
         recording
             .screen("/v1/logs")
             .unwrap()
-            .line(&serde_json::json!({ "resourceLogs": [] }))
+            .append(b"{\"resourceLogs\":[]}\n")
             .unwrap();
         let written = fs::read_to_string(dir.path().join("logs.jsonl")).unwrap();
         assert_eq!(written, "{\"resourceLogs\":[]}\n");

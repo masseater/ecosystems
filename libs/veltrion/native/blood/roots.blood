@@ -1,0 +1,50 @@
+namespace veltrion
+
+priv const BUNDLES: [str; 6] = [
+    "/etc/ssl/certs/ca-certificates.crt",
+    "/etc/pki/tls/certs/ca-bundle.crt",
+    "/etc/ssl/ca-bundle.pem",
+    "/etc/pki/tls/cacert.pem",
+    "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
+    "/etc/ssl/cert.pem",
+]
+
+priv fn from_file(path: str) -> Vec<u8> needs { std.sys.Fs } {
+    try { std.sys.Fs.read(path)? } catch { std.sys.IoError { .. } => [] }
+}
+
+priv fn from_directory(path: str) -> std.bytes.Bytes needs { std.sys.Fs } {
+    let all = std.bytes.Bytes.new()
+    let names = try { std.sys.Fs.list(path)? } catch { std.sys.IoError { .. } => return all }
+    for name in names {
+        all.push_bytes(from_file("$path/${name.name}"))
+        all.push_byte(10)
+    }
+    all
+}
+
+priv fn installed() -> std.bytes.Bytes needs { std.sys.Fs } {
+    for path in BUNDLES {
+        let found = from_file(path)
+        if found.len() > 0 { return std.bytes.Bytes.from_vec(found) }
+    }
+    std.bytes.Bytes.new()
+}
+
+pub fn trusted() -> std.bytes.Bytes needs { std.sys.Fs, std.sys.Env } fails { Fail } {
+    let file = env_text("SSL_CERT_FILE")
+    let directory = env_text("SSL_CERT_DIR")
+    let roots = std.bytes.Bytes.new()
+    if file is .Some(path) { roots.push_bytes(from_file(path)) }
+    if directory is .Some(path) {
+        for one in std.text.split(path, ":") { roots.push_bytes(from_directory(one).view_of()) }
+    }
+    if file is .None && directory is .None {
+        roots = installed()
+        if roots.len() == 0 && std.os.target() == .MacOs { return roots }
+    }
+    if roots.len() == 0 {
+        fail Fail.bare("No trusted certificates found. Point SSL_CERT_FILE at a CA bundle.")
+    }
+    roots
+}

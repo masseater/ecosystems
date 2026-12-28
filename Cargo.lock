@@ -845,13 +845,13 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
  "tauri-plugin-window-state",
- "tempfile",
  "tokio",
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
  "ureq",
  "url",
+ "tempfile",
 ]
 
 [[package]]
@@ -2282,6 +2282,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
+name = "macro_rules_attribute"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b3ae8f6d608c795738406608304d30a2dfbdc8e58e44f7ba43236da5208ded3c"
+dependencies = [
+ "macro_rules_attribute-proc_macro",
+ "pastey",
+]
+
+[[package]]
+name = "macro_rules_attribute-proc_macro"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
+
+[[package]]
 name = "markup5ever"
 version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2315,9 +2331,9 @@ dependencies = [
  "specta-typescript",
  "tauri",
  "tauri-plugin-dialog",
- "tempfile",
  "url",
  "uuid",
+ "tempfile",
 ]
 
 [[package]]
@@ -3569,6 +3585,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustls-ffi"
+version = "0.15.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "832db4bf0283743b8738de3f84b0d6da06310d5873acbba1545131776588009e"
+dependencies = [
+ "libc",
+ "log",
+ "macro_rules_attribute",
+ "rustls",
+ "rustls-platform-verifier",
+ "rustls-webpki",
+]
+
+[[package]]
 name = "rustls-native-certs"
 version = "0.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4362,8 +4392,8 @@ dependencies = [
  "serde",
  "serde_json",
  "specta",
- "specta-serde",
  "specta-typescript",
+ "specta-serde",
 ]
 
 [[package]]
@@ -5353,7 +5383,6 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 name = "veltrion"
 version = "0.1.0"
 dependencies = [
- "axum",
  "base64 0.23.1",
  "mimalloc",
  "percent-encoding",
@@ -5364,8 +5393,19 @@ dependencies = [
  "rustls-native-certs",
  "serde",
  "serde_json",
+ "tokio",
+ "axum",
+ "rmcp",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "veltrion-tls"
+version = "0.1.0"
+dependencies = [
+ "rustls-ffi",
+ "cc",
 ]
 
 [[package]]

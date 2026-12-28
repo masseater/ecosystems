@@ -1,0 +1,79 @@
+namespace veltrion
+
+priv const DEEPEST: u64 = 16
+
+priv fn kind_of(value: std.json.DocNode) -> str {
+    match value.kind() {
+        .Null => "null",
+        .Bool => "boolean",
+        .Number => "number",
+        .Str => "string",
+        .Array => "array",
+        .Object => "object",
+    }
+}
+
+priv fn is_text(node: std.json.DocNode, wanted: str) -> bool { node.as_str() is .Some(text) && text == wanted }
+
+priv fn names_kind(kind: std.json.DocNode, wanted: str) -> bool {
+    let named = is_text(kind, wanted)
+    each(kind) { one => if is_text(one, wanted) { named = true } }
+    named
+}
+
+priv fn listed_kind(schema: std.json.DocNode, wanted: str) -> bool {
+    let found = schema.get("const") is .Some(value) && kind_of(value) == wanted
+    if schema.get("enum") is .Some(values) {
+        each(values) { value => if kind_of(value) == wanted { found = true } }
+    }
+    found
+}
+
+priv fn referred(root: std.json.DocNode, node: std.json.DocNode, path: [str], wanted: str, depth: u64) -> bool {
+    if path.len() == 0 { return accepts(root, node, wanted, depth) }
+    let key = path[0].replace("~1", "/").replace("~0", "~")
+    let rest = path[1..path.len()]
+    if node.get(key) is .Some(next) { return referred(root, next, rest, wanted, depth) }
+    if index(key) is .Some(at) && node.at(at) is .Some(next) { return referred(root, next, rest, wanted, depth) }
+    false
+}
+
+priv fn index(key: str) -> Option<u64> {
+    if key.starts_with("+") || (key.len() > 1 && key.starts_with("0")) { return .None }
+    let at = std.text.parse_u64(key) ?? return .None
+    .Some(at)
+}
+
+pub fn accepts(root: std.json.DocNode, schema: std.json.DocNode, wanted: str, depth: u64 = 0) -> bool {
+    if depth == DEEPEST { return false }
+    match schema.get("type") {
+        .Some(kind) => if names_kind(kind, wanted) { return true },
+        .None => if listed_kind(schema, wanted) { return true },
+    }
+    for key in ["anyOf", "oneOf", "allOf"] {
+        let .Some(branches) = schema.get(key) else { continue }
+        let elems = branches.elems()
+        while elems.next(branches) is .Some(branch) {
+            if accepts(root, branch, wanted, depth + 1) { return true }
+        }
+    }
+    let pointer = (text_at(schema, "$$ref") ?? "").strip_prefix("#") ?? return false
+    if !pointer.is_empty() && !pointer.starts_with("/") { return false }
+    let path = std.text.split(pointer, "/")
+    referred(root, root, path[1..path.len()], wanted, depth + 1)
+}
+
+pub fn typed(schema: Option<std.json.DocNode>, key: str, text: str) -> str {
+    let doc = try { parsed(text)? } catch { std.json.Bad { .. } => return quoted(text) }
+    let value = doc.root()
+    let property = if schema is .Some(root) && root.get("properties") is .Some(properties) { properties.get(key) } else {
+        Option<std.json.DocNode>.None
+    }
+    let .Some(root) = schema else { return node_text(value, .Compact) }
+    let .Some(wanted) = property else { return node_text(value, .Compact) }
+    let kept = match value.kind() {
+        .Array | .Object => accepts(root, wanted, kind_of(value)) || !accepts(root, wanted, "string"),
+        .Null | .Bool | .Number | .Str => !accepts(root, wanted, "string"),
+    }
+    if kept { node_text(value, .Compact) } else { quoted(text) }
+}
