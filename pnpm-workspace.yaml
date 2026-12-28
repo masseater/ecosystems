@@ -22,6 +22,7 @@ catalog:
   "@opentelemetry/browser-instrumentation": 0.15.0
   "@opentelemetry/sdk-trace": 3.2.0
   "@opentelemetry/sdk-logs": 3.2.0
+  "@opentelemetry/sdk-node": 0.303.0
   "@opentelemetry/exporter-logs-otlp-http": 0.303.0
   lucide: 1.96.0
   "@r_masseater/dorvelin": 0.1.0
@@ -146,6 +147,7 @@ overrides:
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
   "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
 allowBuilds:
+  protobufjs: false
   tesseract.js: false
 permissions:
   "@r_masseater/agent-effect-plugins":
