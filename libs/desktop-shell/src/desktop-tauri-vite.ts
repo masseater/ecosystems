@@ -1,9 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { browserTest } from "@r_masseater/react-ui/browser-test/vite";
-import tailwindcss from "@tailwindcss/vite";
-import viteReact from "@vitejs/plugin-react";
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr } from "effect";
 import type { UserConfig } from "vite-plus";
 
 /** @hime5 desktop-shell.desktop-tauri-vite.cargo-input */
@@ -45,23 +42,7 @@ export const tauriReleaseTasks = (): NonNullable<NonNullable<UserConfig["run"]>[
   "updater-key": { command: release("updater-key"), cache: false },
 });
 
-export const tauriAppConfig = ({
-  devPort,
-  viewport,
-}: Readonly<{
-  devPort: number;
-  viewport: Option.Option<Readonly<{ width: number; height: number }>>;
-}>): UserConfig => {
-  const base: UserConfig = {
-    plugins: [tailwindcss(), viteReact()],
-    clearScreen: false,
-    server: { port: devPort, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
-  };
-  return pipe(
-    viewport,
-    Option.match({
-      onNone: () => base,
-      onSome: (size) => ({ ...base, ...browserTest(size) }),
-    }),
-  );
-};
+export const tauriAppConfig = ({ devPort }: Readonly<{ devPort: number }>): UserConfig => ({
+  clearScreen: false,
+  server: { port: devPort, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
+});

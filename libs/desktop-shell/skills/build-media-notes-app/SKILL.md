@@ -10,11 +10,11 @@ description: Use when building or changing a desktop app on @r_masseater/desktop
 - <skill:@r_masseater/desktop-shell#set-up-desktop-app>
 - [Screen entry](../../src/desktop-media-notes.ts)
 - [Protocol](../../src/media-notes/media-protocol.ts)
-- [Saving a range](../../src/desktop-media-notes-save-range.ts)
+- [Shared state](../../src/notes/media-notes.ts)
 - [Command results](../../src/media-notes/settled.ts)
-- [Range atoms](../../src/select-range/range.ts)
-- [Media stage](../../src/media-stage/media-stage.tsx)
-- [Players](../../src/play-media/mount.ts)
+- [Range](../../src/select-range/range.ts)
+- [Media stage](../../src/media-stage/media-stage.ts)
+- [Players](../../src/play-media/play-media.ts)
 - [Crate entry](../../native/media-notes/src/lib.rs)
 - [App state](../../native/media-notes/src/media_notes.rs)
 - [Open commands](../../native/media-notes/src/open_media/mod.rs)
@@ -22,14 +22,14 @@ description: Use when building or changing a desktop app on @r_masseater/desktop
 - [MCP results](../../native/media-notes/src/mcp.rs)
 - [MCP server](../../native/desktop-shell/src/serve_tools/mod.rs)
 
-A media-notes app is a desktop-shell app with two more parts. The `media-notes` crate answers the screen's commands `open_link`, `open_file`, `choose_file` and `mcp_access` and stores the app's notes. The `@r_masseater/desktop-shell/media-notes` entry holds the screen: the opened media lives in shared atoms, the player and the timeline read them, and the app adds only what it saves about a range and how it shows the saved ranges.
+A media-notes app is a desktop-shell app with two more parts. The `media-notes` crate answers the screen's commands `open_link`, `open_file`, `choose_file` and `mcp_access` and stores the app's notes. The `@r_masseater/desktop-shell/media-notes` entry holds the screen as Effect UI components: `MediaNotes` keeps the opened media and the selected range and shares them, the player and the timeline read it, and the app adds only what it saves about a range and how it shows the saved ranges.
 
 ## Setup
 
 Add the screen's peers and the crate:
 
 ```sh
-vp add @effect/atom-react react lucide-react niconico-embed-player
+vp add @r_masseater/dorvelin lucide niconico-embed-player
 ```
 
 ```toml
@@ -157,79 +157,147 @@ Call `serve` in setup with `notes.mcp.token.clone()` from the managed `MediaNote
 
 ### Lay out the screen
 
-```tsx
+```ts
 import {
   CopyMcpCommand,
+  MediaNotes,
   MediaStage,
   OpenBar,
   RangeReadout,
-  useOpened,
-  useSubmit,
+  keyOf,
 } from "@r_masseater/desktop-shell/media-notes";
-import { Option } from "effect";
-import type { ComponentProps, ReactNode } from "react";
+import { Option, Schema } from "effect";
+import { Component } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-import { saveAtom } from "./save.ts";
+import { SaveForm } from "./save.ts";
 
-const NO_SPANS: ComponentProps<typeof MediaStage>["spans"] = [];
+const Screen = Html.component({
+  name: "Screen",
+  model: Schema.Struct({}),
+  message: Schema.Never,
+  reads: { notes: MediaNotes },
+}).make({
+  init: () => ({}),
+  update: (step) => step.model,
+  view: (html) =>
+    html.main.class("screen").children(
+      html.div
+        .class("bar")
+        .children(
+          OpenBar(html, { props: { files: true, label: "動画や曲のリンク" } }),
+          CopyMcpCommand(html, { props: { name: "sketchbook" } }),
+        ),
+      Option.match(html.reads.notes.opened, {
+        onNone: () => false,
+        onSome: ({ media }) => [
+          MediaStage(html, { props: { spans: [], hints: [] } }),
+          html.div.children(RangeReadout(html, {}), SaveForm(html, { key: keyOf(media.source) })),
+        ],
+      }),
+    ),
+});
 
-const SaveForm = (): ReactNode => {
-  const { waiting, submit } = useSubmit(saveAtom);
-  return (
-    <form className="grid content-start gap-2" onSubmit={submit}>
-      <RangeReadout />
-      <button type="submit" disabled={waiting}>
-        保存
-      </button>
-    </form>
-  );
-};
-
-export const App = (): ReactNode => (
-  <main className="grid gap-4 p-4 lg:grid-cols-3">
-    <div className="flex gap-2 lg:col-span-3">
-      <OpenBar files label="動画や曲のリンク" />
-      <CopyMcpCommand name="sketchbook" />
-    </div>
-    {Option.match(useOpened(), {
-      onNone: () => false,
-      onSome: ({ media }) => (
-        <>
-          <MediaStage media={media} spans={NO_SPANS} hints={[]} />
-          <SaveForm />
-        </>
-      ),
-    })}
-  </main>
-);
+export const App = Screen.pipe(Component.provide([MediaNotes]));
 ```
 
+Import `@r_masseater/desktop-shell/media-notes.css` once in the entry module. It styles the parts with their own `--dsh-*` custom properties, which fall back to the app theme variables (`--background`, `--foreground`, `--primary` and the like) and then to light and dark colors of their own.
+
+- `MediaNotes` holds the opened media, the selected range and the half-set start of an `M` press, and shares them. Host it on the root with `Component.provide`; every part reads it, and an app component reads it with `reads: { notes: MediaNotes }` as `h.reads.notes.opened` and `h.reads.notes.range`, both `Option`s.
 - `OpenBar` opens a typed link, and with `files` also a chosen or dropped file; it shows the refusal of the last attempt under the field, and when two are opened at once the later one stays. Pass `files` only when the crate's `sites` include `Site::File`.
-- `MediaStage` shows the title, the player, the timeline and the key hints, and takes the two keys: `M` sets the start and then the end of the range, `Space` plays and pauses. A drag on the timeline selects a range and a click seeks; an `M` press after a drag or a jump starts a new range. It spans two of three grid columns at `lg`.
-- `spans` draws saved ranges on the timeline: `plain`, `warn` and `faint` in the upper lane, `guess` and `guess-warn` dashed over the media. Give each a stable `key`. `hints` adds the app's own keys to the hint line; check `ignoredKey(event)` in those key handlers so they stay quiet while a field has focus.
+- `MediaStage` shows the title, the player, the timeline and the key hints, and takes the two keys: `M` sets the start and then the end of the range, `Space` plays and pauses. A drag on the timeline selects a range, a click seeks, and the arrow keys move the play head while the timeline has focus. An `M` press after a drag or a jump starts a new range.
+- `spans` draws saved ranges on the timeline: `plain`, `warn` and `faint` in the upper lane, `guess` and `guess-warn` dashed over the media. Give each a stable `key`. `hints` adds the app's own keys to the hint line; give those keys to `HtmlSubscription.shortcuts` in the app's own component, which skips presses typed into a field.
 - `CopyMcpCommand` copies `claude mcp add --transport http <name> <url> --header "Authorization: Bearer <token>"` from `mcp_access`.
+- An app component keyed by `keyOf(media.source)`, as `SaveForm` above, starts again from `init` whenever another media opens.
 
 ### Save the selected range
 
 ```ts
-import { rangeSaveAtom, settledSave } from "@r_masseater/desktop-shell/media-notes";
+import {
+  MediaNotes,
+  apiFailed,
+  mediaNotesMessage,
+  rangeSchema,
+  savedSchema,
+  settledSave,
+  sourceSchema,
+} from "@r_masseater/desktop-shell/media-notes";
+import { Option, Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
 import { commands } from "./bindings.ts";
 
-export const saveAtom = rangeSaveAtom((opened, range) =>
-  settledSave(() => commands.saveMark(opened.media.source, range.from, range.to)),
+const RangeSchema = rangeSchema();
+const MediaNotesMessage = mediaNotesMessage();
+
+export class SaveMark extends Command.Service<SaveMark>()("sketchbook/SaveMark", {
+  args: { source: sourceSchema(), range: RangeSchema },
+  success: savedSchema(),
+  error: apiFailed(),
+}) {}
+
+const saving = SaveMark.toLayer(({ source, range }) =>
+  settledSave(() => commands.saveMark(source, range.from, range.to)),
 );
+
+const SaveFormMessage = UiSchema.TaggedEnum({
+  SubmittedSave: {},
+  SucceededSaveMark: { range: RangeSchema },
+  FailedSaveMark: { message: Schema.String },
+});
+
+export const SaveForm = Html.component({
+  name: "SaveForm",
+  model: Schema.Struct({ refusal: Schema.Option(Schema.String) }),
+  message: SaveFormMessage,
+  reads: { notes: MediaNotes },
+})
+  .make({
+    init: () => ({ refusal: Option.none() }),
+    update: {
+      SubmittedSave: (step) =>
+        Option.match(Option.all([step.reads.notes.opened, step.reads.notes.range]), {
+          onNone: () => step.model,
+          onSome: ([opened, range]) =>
+            step.evolve({ refusal: Option.none() }).run(
+              SaveMark.make({ source: opened.media.source, range }).pipe(
+                Command.match({
+                  onSuccess: () => SaveFormMessage.SucceededSaveMark({ range }),
+                  onFailure: ({ message }) => SaveFormMessage.FailedSaveMark({ message }),
+                }),
+              ),
+            ),
+        }),
+      SucceededSaveMark: (step, { range }) =>
+        step.send(MediaNotes, MediaNotesMessage.SavedRange({ range })),
+      FailedSaveMark: (step, { message }) => step.evolve({ refusal: Option.some(message) }),
+    },
+    view: (html, { refusal }) => {
+      const save = html.button
+        .attr("type", "submit")
+        .disabled(html.isRunning(SaveMark) || Option.isNone(html.reads.notes.range))
+        .children("保存");
+      return html.form.on("submit", SaveFormMessage.SubmittedSave()).children(
+        save,
+        refusal.pipe(
+          Option.map((shown) => html.p.attr("role", "alert").children(shown)),
+          Option.getOrNull,
+        ),
+      );
+    },
+  })
+  .pipe(Component.provide(saving));
 ```
 
-- `rangeSaveAtom(post)` makes the atom that saves. Writing to it reads the opened media and the selected range, runs `post`, and only after `post` succeeds clears both the range and the half-set start of an `M` press, unless the person selected another range meanwhile. A failed `post` keeps the selection so the person can save again; with nothing opened or selected it fails with `NoSuchElementError` and posts nothing.
-- `settledSave(run)` runs a command function generated by tauri-specta (a promise of `{ status: "ok", data }` or `{ status: "error", error: { message } }`), decodes the `id` and `at` of the saved row, and fails with an `ApiFailed` error carrying the command's message; catch it with `Effect.catchTag("ApiFailed", …)`. Use `settledAs(decode)` for a command that answers something else and `settled` when the data needs no decoding.
-- `useSubmit(saveAtom)` gives the form its submit handler and `waiting`.
+- Send `SavedRange` to `MediaNotes` after the command succeeds. It clears the range and the half-set start of an `M` press, unless the person selected another range meanwhile. A failed save keeps the selection so the person can save again.
+- `settledSave(run)` runs a command function generated by tauri-specta (a promise of `{ status: "ok", data }` or `{ status: "error", error: { message } }`), decodes the `id` and `at` of the saved row, and fails with an `ApiFailed` error carrying the command's message. Use `settledAs(decode)` for a command that answers something else and `settled` when the data needs no decoding.
 
 ## Common Mistakes
 
 ### HIGH: a save that leaves the selection set
 
-Wrong: an atom of the app's own that posts the range from `useRange()`. The range stays selected after the save, and a range saved right after the first `M` press leaves its start set, so the next `M` ends a range from that old point. Use `rangeSaveAtom`, which clears both only after a successful post ([save-range](../../src/desktop-media-notes-save-range.ts), [range keys](../../src/select-range/use-range-key.ts)).
+Wrong: a save that never tells `MediaNotes`. The range stays selected after the save, and a range saved right after the first `M` press leaves its start set, so the next `M` ends a range from that old point. Send `MediaNotesMessage.SavedRange({ range })` to `MediaNotes` once the save succeeds ([shared state](../../src/notes/media-notes.ts)).
 
 ### HIGH: a player that never appears
 
@@ -243,9 +311,9 @@ Registering `open_link` and the others without managing `media_notes(...)` makes
 
 `Setting.port` is the port written into the copied `claude mcp add` command, so serve the router on that same port. A different port leaves Claude Code with a URL where nothing answers ([app state](../../native/media-notes/src/media_notes.rs)).
 
-### MEDIUM: per-media state in a plain atom
+### MEDIUM: per-media state that outlives the media
 
-An app atom such as a draft note made with `Atom.make` keeps its value when another media opens. Make it with `perMedia(initial)`, which returns to `initial` whenever the opened media changes, as the range does ([range atoms](../../src/select-range/range.ts)).
+A draft note kept in a component that is not keyed by the media keeps its value when another media opens. Render that component with `key: keyOf(media.source)` so it starts again from `init`, as the range in `MediaNotes` does ([shared state](../../src/notes/media-notes.ts)).
 
 ## Completion
 

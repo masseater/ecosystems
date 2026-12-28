@@ -45,7 +45,7 @@ type Served = Readonly<{
 
 const viteOf = (devPort: number): UserConfig =>
   defineConfig({
-    ...tauriAppConfig({ devPort, viewport: Option.none() }),
+    ...tauriAppConfig({ devPort }),
     run: { tasks: tauriAppTasks() },
   });
 

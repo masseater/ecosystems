@@ -10,7 +10,7 @@ import {
   pipe,
 } from "effect";
 
-import { environmentOf, manifest } from "#/publish-updates/manifest.ts";
+import { environmentOf, manifest } from "./manifest.ts";
 
 /** @hime5 desktop-shell.key.signing-secret */
 const SECRET = "TAURI_SIGNING_PRIVATE_KEY";
