@@ -4,40 +4,50 @@ Everything here comes from `@r_masseater/desktop-shell/media-notes` unless named
 
 ## Jump to a saved range
 
-`useJump()` returns a function that takes a `{ from, to }`, selects it and seeks the player to `from`. Use it for the rows of a list of saved ranges:
+Send `JumpedTo({ range })` of `mediaNotesMessage()` to `MediaNotes`: it selects the range and seeks the player to its start. Use it for the rows of a list of saved ranges:
 
-```tsx
-import { useJump } from "@r_masseater/desktop-shell/media-notes";
-import type { ReactNode } from "react";
+```ts
+import { MediaNotes, mediaNotesMessage, rangeSchema } from "@r_masseater/desktop-shell/media-notes";
+import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 
-type Range = Parameters<ReturnType<typeof useJump>>[0];
+const MediaNotesMessage = mediaNotesMessage();
 
-export const MarkRow = ({ range }: Readonly<{ range: Range }>): ReactNode => {
-  const jump = useJump();
-  return (
-    <button type="button" onClick={() => jump(range)}>
-      {`${range.from}–${range.to}`}
-    </button>
-  );
-};
+const MarkRowMessage = UiSchema.TaggedEnum({ PressedRow: {} });
+
+export const MarkRow = Html.component({
+  name: "MarkRow",
+  props: Schema.Struct({ range: rangeSchema() }),
+  model: Schema.Struct({}),
+  message: MarkRowMessage,
+}).make({
+  init: () => ({}),
+  update: (step) => step.send(MediaNotes, MediaNotesMessage.JumpedTo({ range: step.props.range })),
+  view: (html) =>
+    html.button
+      .attr("type", "button")
+      .on("click", MarkRowMessage.PressedRow())
+      .children(`${html.props.range.from}–${html.props.range.to}`),
+});
 ```
+
+`SoughtTo({ at })` seeks without touching the range, and `SelectedRange({ range })` selects without seeking.
 
 ## Follow changes the Rust side announces
 
-`useFollowing({ event, refresh })` listens to a Tauri event while the component is mounted and calls `refresh` on each one, for example when an MCP tool saved a note and the app emits `marks-changed`. The listener is replaced whenever `event` or `refresh` changes, so pass a `refresh` made with `useCallback` or taken from an atom setter.
+`following(event, message)` is a subscription that sends `message` to its component on each Tauri `event`, for example when an MCP tool saved a note and the app emits `marks-changed`. Put it in the component's `subscriptions` and reload the list on that message.
 
 ## Read the player
 
-- `usePlayer()` returns `Option<Player>`; a `Player` has `time()`, `seek(seconds)` and `toggle()`. It is none until the player of the opened media has loaded.
-- `usePosition()` returns `{ current, duration }` in seconds, read every 200 ms, and `{ current: 0, duration: 0 }` before the player loads.
-- `MediaStage` is the usual way to show them. `MediaMeta`, `MediaPlayer`, `Timeline` (with `position`, `spans` and `seek`) and `KeyHints` are its parts for a different layout; render `MediaPlayer` only once on a screen, because the player state is shared.
+`MediaStage` owns the player, and the player exists only inside it, so render it once on a screen. Its position stays inside the stage; an app that needs the time of the play head reads the range or the seek of `MediaNotes` instead. `MediaMeta(html, { media, duration })` draws the title, the site, the artist, the length and the link to the page for a different place on the screen.
 
 ## Keep app state per media
 
-`perMedia(initial)` makes a writable atom that returns to `initial` whenever another media opens. `useOpened()` returns the `Option` of the opened media and `useRange()` the `Option` of the selected range.
+`h.reads.notes.opened` is the `Option` of the opened media and `h.reads.notes.range` the `Option` of the selected range. A component rendered with `key: keyOf(media.source)` returns to `init` whenever another media opens.
 
 ## Identify media and keys
 
-- `keyOf(source)` gives `site:id`, a key for maps and React lists.
+- `keyOf(source)` gives `site:id`, a key for maps and keyed components.
 - `pageOf(source)` gives the media's page on its site, and none for a file.
-- `ignoredKey(event)` is true while a modifier is held, an input method is composing, or the focus is in a field, button or editable element.
+- `HtmlSubscription.shortcuts` from `effect/ui/html` skips presses typed into a field, as the stage's own keys do.

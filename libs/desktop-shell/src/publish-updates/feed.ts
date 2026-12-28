@@ -15,8 +15,8 @@ import {
   pipe,
 } from "effect";
 
-import { feedOf, manifest } from "#/publish-updates/manifest.ts";
-import type { Manifest } from "#/publish-updates/manifest.ts";
+import { feedOf, manifest } from "./manifest.ts";
+import type { Manifest } from "./manifest.ts";
 
 /** @hime5 desktop-shell.feed.assets-directory */
 const ASSETS = "release-assets";

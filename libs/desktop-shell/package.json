@@ -1,12 +1,12 @@
 {
   "name": "@r_masseater/desktop-shell",
   "version": "0.14.10",
-  "description": "What masseater's Tauri desktop apps share: screen telemetry, Vite settings and release commands, the media-notes screens, and the Rust crates desktop-shell and media-notes.",
+  "description": "What masseater's Tauri desktop apps share: screen telemetry, Vite settings and release commands, the media-notes screen parts built with Effect UI, and the Rust crates desktop-shell and media-notes.",
   "keywords": [
     "desktop",
     "effect",
+    "effect-ui",
     "opentelemetry",
-    "react",
     "tanstack-intent",
     "tauri"
   ],
@@ -27,11 +27,13 @@
     "native/desktop-shell/Cargo.toml",
     "native/desktop-shell/src",
     "native/media-notes/Cargo.toml",
-    "native/media-notes/src"
+    "native/media-notes/src",
+    "src/media-notes.css"
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/release-cli.mjs"
+    "./dist/release-cli.mjs",
+    "*.css"
   ],
   "imports": {
     "#/*": "./src/*"
@@ -41,7 +43,8 @@
     "./release-cli": "./src/desktop-release-cli.ts",
     "./telemetry": "./src/desktop-telemetry.ts",
     "./vite": "./src/desktop-tauri-vite.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./media-notes.css": "./src/media-notes.css"
   },
   "publishConfig": {
     "exports": {
@@ -49,13 +52,13 @@
       "./release-cli": "./dist/release-cli.mjs",
       "./telemetry": "./dist/telemetry.mjs",
       "./vite": "./dist/vite.mjs",
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./media-notes.css": "./src/media-notes.css"
     },
     "access": "public",
     "provenance": true
   },
   "devDependencies": {
-    "@effect/atom-react": "catalog:stack",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
@@ -66,31 +69,23 @@
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-logs": "catalog:",
     "@opentelemetry/sdk-trace": "catalog:",
+    "@r_masseater/dorvelin": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/react-ui": "workspace:*",
     "@r_masseater/tarquelo": "workspace:*",
-    "@tailwindcss/vite": "catalog:",
     "@tauri-apps/api": "catalog:",
     "@types/node": "catalog:",
-    "@types/react": "catalog:",
     "@types/youtube": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
-    "@vitest/browser-playwright": "catalog:",
     "@vscode/tree-sitter-wasm": "catalog:",
-    "dejavu-fonts-ttf": "catalog:",
     "effect": "catalog:stack",
-    "lucide-react": "catalog:",
+    "lucide": "catalog:",
     "niconico-embed-player": "catalog:",
-    "playwright": "catalog:",
     "publint": "catalog:",
-    "react": "catalog:",
     "string-width": "catalog:",
     "typescript": "catalog:stack",
     "vite-plus": "catalog:stack"
   },
   "peerDependencies": {
-    "@effect/atom-react": ">=4.1.7",
     "@effect/platform-node-shared": "^4.1.0",
     "@effect/sql-sqlite-node": ">=4.1.5",
     "@opentelemetry/browser-instrumentation": ">=0.12.1",
@@ -99,26 +94,17 @@
     "@opentelemetry/exporter-trace-otlp-http": ">=0.301.2",
     "@opentelemetry/sdk-logs": ">=3.1.1",
     "@opentelemetry/sdk-trace": ">=3.1.1",
+    "@r_masseater/dorvelin": "0.1.0",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/react-ui": "workspace:*",
-    "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/api": "^2.13.0",
-    "@vitejs/plugin-react": ">=6.3.0",
-    "@vitest/browser-playwright": ">=5.1.2",
-    "dejavu-fonts-ttf": ">=2.37.3",
-    "effect": "^4.1.0",
-    "lucide-react": ">=1.83.0",
+    "effect": "^4.2.1",
+    "lucide": ">=1.96.0",
     "niconico-embed-player": ">=0.1.2",
-    "playwright": ">=1.65.1",
-    "react": "^19.3.1",
     "string-width": ">=9.0.0",
     "vite-plus": "^1.10.0"
   },
   "peerDependenciesMeta": {
-    "@effect/atom-react": {
-      "optional": true
-    },
     "@effect/platform-node-shared": {
       "optional": true
     },
@@ -140,31 +126,16 @@
     "@opentelemetry/sdk-trace": {
       "optional": true
     },
-    "@tailwindcss/vite": {
+    "@r_masseater/dorvelin": {
       "optional": true
     },
     "@tauri-apps/api": {
       "optional": true
     },
-    "@vitejs/plugin-react": {
-      "optional": true
-    },
-    "@vitest/browser-playwright": {
-      "optional": true
-    },
-    "dejavu-fonts-ttf": {
-      "optional": true
-    },
-    "lucide-react": {
+    "lucide": {
       "optional": true
     },
     "niconico-embed-player": {
-      "optional": true
-    },
-    "playwright": {
-      "optional": true
-    },
-    "react": {
       "optional": true
     },
     "vite-plus": {

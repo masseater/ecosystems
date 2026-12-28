@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { Effect, Option, Schema } from "effect";
 
-import { McpAccessSchema, OpenedSchema } from "#/media-notes/media-protocol.ts";
-import type { McpAccess, Opened } from "#/media-notes/media-protocol.ts";
+import { McpAccessSchema, OpenedSchema } from "./media-protocol.ts";
+import type { McpAccess, Opened } from "./media-protocol.ts";
 
 const taggedError = Schema.TaggedError;
 
