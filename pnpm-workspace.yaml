@@ -55,7 +55,7 @@ catalog:
   lindera: 7.4.3
   string-width: 9.0.0
   "@textlint/kernel": 16.2.1
-  minimatch: 11.0.23
+  minimatch: 11.0.24
   pathe: 2.0.3
   textlint: 16.2.1
   sentence-splitter: 5.1.2
