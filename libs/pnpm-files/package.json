@@ -1,6 +1,6 @@
 {
   "name": "@r_masseater/pnpm-files",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reads and changes the files of npm and pnpm with Effect, through the readers that npm and pnpm publish: package.json, pnpm-workspace.yaml, pnpm-lock.yaml and where an installed package lives.",
   "keywords": [
     "effect",
