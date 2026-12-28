@@ -75,7 +75,7 @@ const AND = "と";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.message */
 const MESSAGE =
-  "内容の置き場所を「〜は〜にある」と書くのは不自然な日本語です。「〜は [ファイル] に書いてある」「〜は [ファイル] を読む」のように、動詞で書き直してください。";
+  "内容の置き場所を「〜は〜にある」と書くのは不自然な日本語です。AI に読ませる文書では「〜は [ファイル] も読むこと」、ほかの文書では「〜は [ファイル] に書いてある」のように、動詞で書き直してください。";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.unit */
 type Unit =

@@ -6,7 +6,7 @@ A textlint preset for Japanese prose.
 - `no-topic-comma` flags a comma right after a topic that is only a noun and its particle.
 - `no-koto-ga-dekiru` flags a verb followed by "koto ga dekiru", which the potential form of the verb says in fewer words. "Suru koto ga dekiru" is left to `ja-no-redundant-expression` of `textlint-rule-preset-ja-technical-writing`.
 - `no-nowa-karada` flags a sentence that puts its reason last, in the form "no wa ... kara da" or "no wa ... tame da".
-- `no-ni-aru-file` flags a sentence that says where a topic is written by ending with a file and the verb phrase "ni aru". It suggests a verb such as "ni kaite aru" or "wo yomu".
+- `no-ni-aru-file` flags a sentence that says where a topic is written by ending with a file and the verb phrase "ni aru". It suggests a verb: "mo yomu koto" in a document for an AI, "ni kaite aru" elsewhere.
 
 ## Usage
 

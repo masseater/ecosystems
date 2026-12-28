@@ -99,7 +99,7 @@ The text inside `()` or `（）` is checked as its own sentence, so a comma list
 
 ### Name the action instead of 「にある」
 
-`no-ni-aru-file` reports a sentence whose last clause has a topic marked by は and ends with a file name, a backquoted file name or a Markdown link to a file, followed by にある or にあります. Say what the reader does with the file or what the file does:
+`no-ni-aru-file` reports a sentence whose last clause has a topic marked by は and ends with a file name, a backquoted file name or a Markdown link to a file, followed by にある or にあります. In a document for an AI, such as a skill or AGENTS.md, tell the reader to open the file, because an AI takes 「〜は X に書いてある」 as leave to skip it. In any other document, say what the reader does with the file or what the file does:
 
 ```markdown
 <!-- reported -->
@@ -107,7 +107,11 @@ The text inside `()` or `（）` is checked as its own sentence, so a comma list
 手順の詳細は [setup.md](setup.md) にある。
 設定は `config/app.json` にあります。
 
-<!-- passes -->
+<!-- passes, in a document for an AI -->
+
+手順の詳細は [setup.md](setup.md) も読むこと。
+
+<!-- passes, in any other document -->
 
 手順の詳細は [setup.md](setup.md) に書いてある。
 手順の詳細は [setup.md](setup.md) を読む。
