@@ -4,10 +4,11 @@ import type { Assignment, Command, For, Pipeline, Redirected, SyntaxNode, Word }
 
 import type { Variables } from "./expansion.ts";
 import { programOf } from "./launch.ts";
+import { afterOptions, valued } from "./options.ts";
 import { printedBy, printedTogether } from "./printed.ts";
 import { givenText, writeTargets } from "./redirects.ts";
 import type { Context, PipedSimple } from "./simple.ts";
-import { assigned, forgotten, withoutParameters } from "./variables.ts";
+import { assigned, entered, forgotten, withoutParameters } from "./variables.ts";
 import { wordFields, wordText } from "./words.ts";
 
 /** @hime5 dravonel.walk.next */
@@ -44,6 +45,15 @@ const LAST_LINE_BREAKS = /\n+$/u;
 
 /** @hime5 dravonel.walk.forgetters */
 const FORGETTERS: ReadonlySet<string> = new Set(["read", "unset"]);
+
+/** @hime5 dravonel.walk.enterers */
+const ENTERERS: ReadonlySet<string> = new Set(["cd", "pushd"]);
+
+/** @hime5 dravonel.walk.first */
+const FIRST = 0;
+
+/** @hime5 dravonel.walk.no-values */
+const NO_VALUES = valued();
 
 /** @hime5 dravonel.walk.prints-nothing */
 const PRINTS_NOTHING: Option.Option<string> = Option.some("");
@@ -160,11 +170,17 @@ const wordsOf = (variables: Variables, command: Command): readonly string[] => [
 const keptAfter = (variables: Variables, words: readonly string[], command: Command): Variables =>
   pipe(
     programOf(words),
-    Option.filter(({ name }) => FORGETTERS.has(name)),
-    Option.match({
-      onNone: () => assigned(variables, pipe(command.args, Arr.filter(isAssignment))),
-      onSome: ({ args }) => forgotten(variables, args),
+    Option.flatMap(({ name, args }) => {
+      if (FORGETTERS.has(name)) {
+        return Option.some(forgotten(variables, args));
+      }
+      if (ENTERERS.has(name)) {
+        const at = afterOptions(args, FIRST, NO_VALUES);
+        return Option.some(entered(variables, Arr.get(args, at)));
+      }
+      return Option.none();
     }),
+    Option.getOrElse(() => assigned(variables, pipe(command.args, Arr.filter(isAssignment)))),
   );
 
 const walkedCommand = (walk: Walk, context: Context, command: Command): Walked => {

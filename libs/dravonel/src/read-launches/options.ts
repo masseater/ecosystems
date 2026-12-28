@@ -26,7 +26,7 @@ export const valued = (letters = "", names: readonly string[] = []): Valued => (
   names: new Set(names),
 });
 
-const isLong: (word: string) => boolean = Str.startsWith(END_OF_OPTIONS);
+export const isLong: (word: string) => boolean = Str.startsWith(END_OF_OPTIONS);
 
 export const isOption = (word: string): boolean => Str.startsWith(DASH)(word) && word !== DASH;
 
