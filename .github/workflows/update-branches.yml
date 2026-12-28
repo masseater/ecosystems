@@ -11,6 +11,7 @@ concurrency:
 
 jobs:
   update:
+    name: update
     runs-on: ubuntu-latest
     permissions:
       contents: read

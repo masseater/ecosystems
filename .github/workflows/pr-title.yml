@@ -9,6 +9,10 @@ permissions: {}
 
 jobs:
   pr-title:
+    name: pr-title
+    concurrency:
+      group: pr-title-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions: {}
     steps:

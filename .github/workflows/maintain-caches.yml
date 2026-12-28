@@ -13,6 +13,7 @@ env:
 
 jobs:
   store:
+    name: store
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -35,6 +36,7 @@ jobs:
           key: ${{ steps.setup.outputs.store-key }}
 
   prune:
+    name: prune
     needs: [store]
     if: always()
     runs-on: ubuntu-latest

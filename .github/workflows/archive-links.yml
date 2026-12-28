@@ -18,6 +18,9 @@ env:
 
 jobs:
   archive:
+    name: archive
+    concurrency:
+      group: archive-${{ inputs.repository }}
     if: inputs.page == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -40,6 +43,9 @@ jobs:
       - run: vp dlx @r_masseater/agent-md-rules archive archive-target
 
   save-page:
+    name: save-page
+    concurrency:
+      group: save-page-${{ inputs.page }}
     if: inputs.page != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10

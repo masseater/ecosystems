@@ -35,6 +35,7 @@ concurrency:
 
 jobs:
   plan:
+    name: plan
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -181,6 +182,7 @@ jobs:
           if-no-files-found: ignore
 
   npm:
+    name: npm
     needs: [plan, native, build, check]
     if: >-
       !cancelled() && fromJSON(needs.plan.outputs.plan).npm
@@ -219,6 +221,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   release:
+    name: release
     needs: [plan, build, check, npm]
     if: >-
       !cancelled() && (fromJSON(needs.plan.outputs.plan).npm || fromJSON(needs.plan.outputs.plan).release
@@ -272,6 +275,7 @@ jobs:
     uses: $/.github/workflows/finished.yml
 
   start-release:
+    name: start-release
     needs: [plan, native, build, check, npm, release, finished]
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

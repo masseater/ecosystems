@@ -47,4 +47,6 @@ selects(["src/**/*.test.ts", "!src/**/fixtures/**"])("src/path/path.test.ts");
 | Spans and trees     | `overlap`, `overlapLength`, `pathAt`                                                     |
 | Lazy values         | `once`                                                                                   |
 
-The skills in `skills/` describe when to use each function and the mistakes they prevent.
+## Agent skills
+
+The skills in `skills/` describe when to use each function and the mistakes they prevent. Add `permissions: { "@r_masseater/quinvaro": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.
