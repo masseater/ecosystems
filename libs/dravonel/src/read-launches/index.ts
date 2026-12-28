@@ -6,6 +6,7 @@ import { launchFrom, programOf } from "./launch.ts";
 import { nestedScripts } from "./scripts.ts";
 import type { Context, PipedSimple, Simple } from "./simple.ts";
 import { simpleCommandsOf } from "./walk.ts";
+import { writtenBy } from "./written.ts";
 
 /** @hime5 dravonel.max-nesting */
 const MAX_NESTING = 4;
@@ -54,14 +55,16 @@ type Launch = Readonly<{
   args: readonly string[];
   words: readonly string[];
   redirects: readonly string[];
+  written: readonly string[];
 }>;
 
 /** @hime5 dravonel.no-program */
 const NO_PROGRAM = { name: "", args: [] };
 
-const launchOf = ({ words, redirectTargets }: Simple): Launch => {
+const launchOf = (simple: Simple): Launch => {
+  const { words, redirectTargets } = simple;
   const { name, args } = Option.getOrElse(programOf(words), () => NO_PROGRAM);
-  return { program: name, args, words, redirects: redirectTargets };
+  return { program: name, args, words, redirects: redirectTargets, written: writtenBy(simple) };
 };
 
 /** @hime5 dravonel.at-start */

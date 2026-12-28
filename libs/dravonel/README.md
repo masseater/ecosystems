@@ -23,7 +23,7 @@ The first two calls return `true` and the last returns `false`.
 
 ## Core Concepts
 
-- **Launch**: one program that the line would start: its name without the directory, its arguments, all of its words and the files it writes to.
+- **Launch**: one program that the line would start: its name without the directory, its arguments, all of its words and the files it writes, changes or removes, by redirection or through its arguments.
 - **Wrapper**: a program that only starts another one, such as `sudo`, `env`, `nice`, `timeout` or `xargs`. The launch names the program behind it.
 
 A launch with an empty `program` is a line that starts nothing, such as `FOO=1` or `> file`. A line that ends too early is read as far as it goes.

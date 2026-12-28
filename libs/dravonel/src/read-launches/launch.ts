@@ -15,6 +15,9 @@ const ARGUMENT_FEEDER = "xargs";
 /** @hime5 dravonel.launch.asker */
 const ASKER = "command";
 
+/** @hime5 dravonel.launch.empties-environment */
+const EMPTIES_ENVIRONMENT = "-";
+
 /** @hime5 dravonel.launch.wrapper */
 interface Wrapper {
   readonly taking: Valued;
@@ -47,7 +50,24 @@ const WRAPPERS: ReadonlyMap<string, Wrapper> = new Map([
   [
     "setpriv",
     wrapper(
-      valued("", ["reuid", "regid", "ruid", "rgid", "euid", "egid", "groups", "bounding-set"]),
+      valued("", [
+        "ambient-caps",
+        "apparmor-profile",
+        "bounding-set",
+        "egid",
+        "euid",
+        "groups",
+        "inh-caps",
+        "landlock-access",
+        "landlock-rule",
+        "pdeathsig",
+        "regid",
+        "reuid",
+        "rgid",
+        "ruid",
+        "securebits",
+        "selinux-label",
+      ]),
     ),
   ],
   ["setsid", wrapper()],
@@ -75,7 +95,26 @@ const WRAPPERS: ReadonlyMap<string, Wrapper> = new Map([
   ["taskset", wrapper(valued(), NEXT)],
   ["time", wrapper(valued("fo", ["format", "output"]))],
   ["timeout", wrapper(valued("ks", ["kill-after", "signal"]), NEXT)],
-  ["unshare", wrapper(valued("wRSG", ["wd", "root", "setuid", "setgid"]))],
+  [
+    "unshare",
+    wrapper(
+      valued("wRSGl", [
+        "boottime",
+        "load-interp",
+        "map-group",
+        "map-groups",
+        "map-user",
+        "map-users",
+        "monotonic",
+        "propagation",
+        "root",
+        "setgid",
+        "setgroups",
+        "setuid",
+        "wd",
+      ]),
+    ),
+  ],
   [
     ARGUMENT_FEEDER,
     wrapper(
@@ -104,7 +143,7 @@ const SCRIPT_OPTIONS: ReadonlyMap<string, Readonly<{ letter: string; name: strin
   ["flock", { letter: "c", name: "command" }],
 ]);
 
-const quoted = (word: string): string => `'${Str.replaceAll("'", `'\\''`)(word)}'`;
+export const quoted = (word: string): string => `'${Str.replaceAll("'", `'\\''`)(word)}'`;
 
 const scriptGiven = (
   words: readonly string[],
@@ -130,6 +169,18 @@ const scriptGiven = (
 /** @hime5 dravonel.launch.reading */
 type Reading = Readonly<{ from: number; fed: boolean; isAssignment: (word: string) => boolean }>;
 
+const afterWrapper = (
+  words: readonly string[],
+  at: number,
+  { taking, setsVariables }: Wrapper,
+): number => {
+  const after = afterOptions(words, at, taking);
+  if (setsVariables && words.at(after) === EMPTIES_ENVIRONMENT) {
+    return after + NEXT;
+  }
+  return after;
+};
+
 const launchAfter = (
   words: readonly string[],
   { from, fed, isAssignment }: Reading,
@@ -141,8 +192,9 @@ const launchAfter = (
       const name = baseName(words.at(at) ?? "");
       return Option.match(Option.fromNullishOr(WRAPPERS.get(name)), {
         onNone: () => Option.some({ at, fed, script: Option.none() }),
-        onSome: ({ taking, operands, setsVariables }) => {
-          const after = afterOptions(words, at + NEXT, taking);
+        onSome: (wrapping) => {
+          const { operands, setsVariables } = wrapping;
+          const after = afterWrapper(words, at + NEXT, wrapping);
           if (isAsked(name, pipe(words, Arr.take(after), Arr.drop(at + NEXT)))) {
             return Option.none();
           }
