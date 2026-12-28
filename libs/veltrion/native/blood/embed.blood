@@ -1,0 +1,108 @@
+namespace veltrion
+
+pub const MAGIC: str = "VLTN1"
+
+priv const LENGTH: u64 = 8
+
+priv const PADDING: u64 = 16
+
+pub fn footer(config: Config, url: str) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.new()
+    out.push_str("{\"name\":")
+    push_json_text(mut out, config.name)
+    out.push_str(",\"url\":")
+    push_json_text(mut out, url)
+    out.push_str(",\"auth\":[")
+    for i in 0..config.auth.len() {
+        let auth = config.auth[i]
+        if i > 0 { out.push_byte(',') }
+        out.push_str("{\"kind\":")
+        push_json_text(mut out, auth.kind.text())
+        if auth.kind != .Bearer && auth.kind != .Basic {
+            out.push_str(",\"name\":")
+            push_json_text(mut out, auth.name)
+        }
+        out.push_str(",\"env\":")
+        push_json_text(mut out, auth.env)
+        out.push_byte('}')
+    }
+    out.push_str("]}")
+    let length = out.len()
+    out.push_u64_le(length)
+    out.push_str(MAGIC)
+    out
+}
+
+@derive(Copy)
+pub struct Span { pub from: u64, pub to: u64 }
+
+pub fn payload_span(tail: [u8], base: u64) -> Option<Span> {
+    let end = tail.len()
+    let floor = end.saturating_sub(PADDING)
+    while end > floor && tail[end - 1] == 0 { end -= 1 }
+    let magic: [u8] = MAGIC
+    let fixed = magic.len() + LENGTH
+    if end < fixed || tail[end - magic.len()..end] != magic { return .None }
+    let at = end - fixed
+    let length = 0u64
+    for i in 0..LENGTH { length = length | (tail[at + i].to_u64() << (8 * i)) }
+    let to = base + at
+    if length > to { return .None }
+    .Some(Span { from: to - length, to })
+}
+
+priv fn read_range(fd: std.os.Fd, from: u64, to: u64) -> std.bytes.Bytes needs { std.sys.Fs } fails { std.sys.IoError } {
+    let out = std.bytes.Bytes.with_capacity(to - from)
+    while from + out.len() < to {
+        let got = std.sys.Fs.read_at(fd, from + out.len(), to - from - out.len(), mut out)?
+        if got == 0 { break }
+    }
+    out
+}
+
+pub fn payload(fd: std.os.Fd) -> Option<std.bytes.Bytes> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let end = std.sys.Fs.size(fd)?
+    let head = read_range(fd, 0, std.num.min(end, MACHO_HEADER))?
+    if is_macho(head.view_of()) {
+        let loads = read_range(fd, 0, std.num.min(end, commands_end(head.view_of())))?
+        if (signature_offset(loads.view_of()) ?? .None) is .Some(at) { end = std.num.min(end, at) }
+    }
+    let base = end.saturating_sub(PADDING + LENGTH + MAGIC.len())
+    let tail = read_range(fd, base, end)?
+    let .Some(span) = payload_span(tail.view_of(), base) else { return .None }
+    .Some(read_range(fd, span.from, span.to)?)
+}
+
+pub fn config_of(text: [u8]) -> Config fails { std.json.Bad, std.Malformed } {
+    let doc = parsed(text)?
+    let root = doc.root()
+    let auth: Vec<Auth> = []
+    if root.get("auth") is .Some(list) {
+        let elems = list.elems()
+        while elems.next(list) is .Some(item) {
+            let kind = match text_at(item, "kind") ?? "" {
+                "bearer" => Kind.Bearer,
+                "header" => Kind.Header,
+                "basic" => Kind.Basic,
+                "cookie" => Kind.Cookie,
+                "query" => Kind.Query,
+                _ => fail std.Malformed { at: 0 },
+            }
+            auth.push(Auth { kind, name: text_at(item, "name") ?? "", env: text_at(item, "env") ?? "" })
+        }
+    }
+    Config { name: text_at(root, "name") ?? "", url: std.url.parse(text_at(root, "url") ?? "")?, auth }
+}
+
+pub fn own_config(path: str) -> Option<Config> needs { std.sys.Fs } fails { Fail } {
+    try {
+        let fd = std.sys.Fs.open(path, .Read)?
+        defer std.sys.Fs.close_quiet(move fd)
+        let .Some(found) = payload(fd)? else { return .None }
+        .Some(config_of(found.view_of())?)
+    } catch {
+        std.sys.IoError { .. } => fail Fail.bare("Cannot read this executable."),
+        std.json.Bad { .. } => fail Fail.bare("This executable is damaged. Wrap it again."),
+        std.Malformed { .. } => fail Fail.bare("This executable is damaged. Wrap it again."),
+    }
+}

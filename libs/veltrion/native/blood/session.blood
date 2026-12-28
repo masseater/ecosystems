@@ -1,0 +1,388 @@
+namespace veltrion
+
+pub const VERSION: str = "0.1.0"
+
+priv const MODERN: str = "2026-07-28"
+
+priv const LEGACY: str = "2025-11-25"
+
+priv const SKILLS: str = "io.modelcontextprotocol/skills"
+
+priv const DISCOVER_MS: u64 = 10000
+
+priv const LARGEST: u64 = 16777216
+
+priv const UNSUPPORTED_VERSION: i64 = -32022
+
+priv const MISSING_CAPABILITY: i64 = -32021
+
+priv const HEADER_MISMATCH: i64 = -32020
+
+pub enum Refusal {
+    Rpc { code: i64, message: str },
+    Status(u16),
+    Late,
+    Lost,
+}
+
+pub struct Server {
+    pub tools: bool = false
+    pub resources: bool = false
+    pub prompts: bool = false
+    pub skills: bool = false
+    pub instructions: str = ""
+}
+
+pub linear struct Session {
+    pub config: Config
+    pub server: Server = Server {}
+    priv http: Http
+    priv applied: Applied
+    priv version: str = ""
+    priv session: str = ""
+    priv id: u64 = 0
+    priv progress: u64 = 0
+}
+
+@derive(Copy, std.Eq)
+priv enum Era {
+    Modern,
+    Older,
+    Fresh,
+    Failed,
+}
+
+priv fn is_media(kind: str, wanted: str) -> bool {
+    let named = (std.text.split_once(kind, ";") ?? std.text.Pair { before: kind.clone(), after: "" }).before
+    named.trim().eq_ignore_ascii_case(wanted)
+}
+
+pub fn plain_name(name: str) -> str {
+    let bytes: [u8] = name
+    let wrapped = name.starts_with("=?base64?") && name.ends_with("?=")
+    let edge = bytes.len() > 0 && (is_blank(bytes[0]) || is_blank(bytes[bytes.len() - 1]))
+    let odd = wrapped || edge
+    for b in bytes {
+        if b < 32 || b > 126 { odd = true }
+    }
+    if odd { "=?base64?${std.enc.base64_str(name, .Standard)}?=" } else { name.clone() }
+}
+
+priv fn is_blank(b: u8) -> bool { b == 32 || b == 9 }
+
+priv fn Session.headers(s: Session, method: str, name: str) -> Vec<Header> {
+    let headers = [
+        Header { name: "accept", value: "text/event-stream, application/json" },
+        Header { name: "content-type", value: "application/json" },
+    ].to_vec()
+    for held in s.applied.headers { headers.push(held.clone()) }
+    if !s.version.is_empty() { headers.push(Header { name: "mcp-protocol-version", value: s.version.clone() }) }
+    if s.version == MODERN {
+        headers.push(Header { name: "mcp-method", value: method.clone() })
+        if !name.is_empty() { headers.push(Header { name: "mcp-name", value: plain_name(name) }) }
+    }
+    if !s.session.is_empty() { headers.push(Header { name: "mcp-session-id", value: s.session.clone() }) }
+    headers
+}
+
+priv fn lists_modern(list: std.json.DocNode) -> bool {
+    let found = false
+    each(list) { version => if version.as_str() is .Some(text) && text == MODERN { found = true } }
+    found
+}
+
+priv fn refusal_of(message: std.json.DocNode) -> Option<Refusal> {
+    let error = message.get("error")?
+    let code = error.get("code")?.as_i64()?
+    let text = error.get("message")?.as_str()?
+    let supported = error.get("data") is .Some(data) && data.get("supported") is .Some(list) && lists_modern(list)
+    .Some(Refusal.Rpc { code: if supported { HEADER_MISMATCH } else { code }, message: text })
+}
+
+priv fn Answer.read(mut answer: Answer, text: [u8], id: u64) fails { Refusal } {
+    try { read_into(mut answer.doc, text)? } catch { std.json.Bad { .. } => fail .Lost }
+    let root = answer.doc.root()
+    if refusal_of(root) is .Some(refusal) { fail refusal }
+    if root.get("result") is .None { fail .Lost }
+    if root.get("id") is .Some(own) && own.as_u64() == .Some(id) { return }
+    fail .Lost
+}
+
+pub struct Answer { priv doc: std.json.Doc }
+
+pub fn Answer.new() -> Answer { Answer { doc: std.json.Doc.new() } }
+
+pub fn Answer.with(answer: Answer, key: str, f: |std.json.DocNode| -> ()) {
+    let root = answer.doc.root()
+    if root.get("result") is .Some(result) && result.get(key) is .Some(found) { f(found) }
+}
+
+pub fn Answer.text(answer: Answer, key: str) -> Option<str> {
+    let text: Option<str> = .None
+    answer.with(key) { found => text = found.as_str() }
+    text
+}
+
+pub fn Answer.each(answer: Answer, key: str, f: |std.json.DocNode| -> bool) -> bool {
+    let sound = false
+    answer.with(key) { list =>
+        sound = list.kind() == .Array
+        each(list) { item => if sound && !f(item) { sound = false } }
+    }
+    sound
+}
+
+priv fn is_answer(text: [u8]) -> bool {
+    let doc = try { parsed(text)? } catch { std.json.Bad { .. } => return false }
+    let root = doc.root()
+    root.get("method") is .None && (root.get("result") is .Some || root.get("error") is .Some)
+}
+
+priv fn Session.whole(mut s: Session) -> std.bytes.Bytes needs { Wire } fails { Refusal } {
+    let body = std.bytes.Bytes.new()
+    try {
+        while s.http.more(mut body)? {
+            if body.len() > LARGEST { fail Refusal.Lost }
+        }
+    } catch {
+        Broken.Timeout => fail .Late,
+        Broken.Connect | Broken.Request => fail .Lost,
+        Refusal.Lost => fail .Lost,
+        _ => fail .Lost,
+    }
+    body
+}
+
+priv fn Session.event(mut s: Session) -> std.bytes.Bytes needs { Wire } fails { Refusal } {
+    let held = std.bytes.Bytes.new()
+    let at = 0u64
+    let data = std.bytes.Bytes.new()
+    loop {
+        let end = std.bytes.find_byte(held.view_of(), at, held.len(), 10)
+        if end == held.len() {
+            if at > 0 {
+                held.consume(at)
+                at = 0
+            }
+            let going = try { s.http.more(mut held)? } catch { Broken.Timeout => fail .Late, _ => fail .Lost }
+            if !going || held.len() > LARGEST { fail .Lost }
+            continue
+        }
+        let line = held.view_range(at, if end > at && held.byte(end - 1) == 13 { end - 1 } else { end })
+        if line.len() == 0 {
+            if data.len() > 0 && is_answer(data.view_of()) {
+                s.http.settle()
+                return data
+            }
+            data.clear()
+        } else if std.bytes.starts_with(line, "data:") {
+            let from = if line.len() > 5 && line[5] == 32 { 6 } else { 5 }
+            if data.len() > 0 { data.push_byte(10) }
+            data.push_bytes(line[from..line.len()])
+        }
+        at = end + 1
+    }
+}
+
+priv fn Session.post(mut s: Session, method: str, name: str, body: str, until: Until) -> std.bytes.Bytes
+    needs { Wire } fails { Refusal }
+{
+    let request = Request { url: s.applied.url.clone(), headers: s.headers(method, name), body: body.clone() }
+    let attached = !s.session.is_empty()
+    let answer = try { s.http.send(request, until)? } catch { Broken.Timeout => fail .Late, _ => fail .Lost }
+    let status = answer.status
+    if status == 202 || status == 204 { return std.bytes.Bytes.new() }
+    if status == 404 && attached { fail .Lost }
+    let kind = header(answer.headers, "content-type") ?? ""
+    if status / 100 != 2 {
+        if is_media(kind, "application/json") && status != 401 && status != 403 && status != 429 {
+            let text = s.whole()?
+            if (try parsed(text.view_of())) is .Ok(doc) && refusal_of(doc.root()) is .Some(refusal) { fail refusal }
+        }
+        fail .Status(status)
+    }
+    if header(answer.headers, "mcp-session-id") is .Some(given) { s.session = given }
+    if is_media(kind, "text/event-stream") { return s.event()? }
+    if !is_media(kind, "application/json") { fail .Lost }
+    s.whole()?
+}
+
+priv fn identity(cli: str) -> (str, str) {
+    ("{\"extensions\":{\"$SKILLS\":{}}}", "{\"name\":${quoted(cli)},\"version\":\"$VERSION\"}")
+}
+
+priv fn Session.request(mut s: Session, mut answer: Answer, method: str, name: str, params: str, until: Until)
+    needs { Wire } fails { Refusal }
+{
+    let id = s.id
+    s.id += 1
+    let body = "{\"jsonrpc\":\"2.0\",\"id\":$id,\"method\":\"$method\",\"params\":{$params}}"
+    let text = s.post(method, name, body, until)?
+    answer.read(text.view_of(), id)?
+}
+
+priv fn modern_meta(cli: str) -> str {
+    let (capabilities, client) = identity(cli)
+    let prefix = "\"io.modelcontextprotocol/"
+    "${prefix}clientCapabilities\":$capabilities,${prefix}clientInfo\":$client,${prefix}protocolVersion\":\"$MODERN\""
+}
+
+pub fn Session.ask(mut s: Session, mut answer: Answer, method: str, name: str = "", fields: str = "") needs { Wire } fails { Refusal } {
+    let params: str = "\"_meta\":{"
+    if s.version == MODERN {
+        params.push(modern_meta(s.config.name))
+        params.push(",")
+    }
+    params.push("\"progressToken\":${s.progress}}")
+    if !fields.is_empty() {
+        params.push(",")
+        params.push(fields)
+    }
+    s.progress += 1
+    s.request(mut answer, method, name, params, Until.never())?
+}
+
+priv fn offers(capabilities: std.json.DocNode, key: str) -> bool {
+    capabilities.get(key) is .Some(found) && found.kind() != .Null
+}
+
+priv fn Session.adopt(mut s: Session, answer: Answer) -> bool {
+    let offered: Option<Server> = .None
+    answer.with("capabilities") { capabilities =>
+        if capabilities.kind() == .Object {
+            offered = .Some(Server {
+                tools: offers(capabilities, "tools"),
+                resources: offers(capabilities, "resources"),
+                prompts: offers(capabilities, "prompts"),
+                skills: capabilities.get("extensions") is .Some(extensions) && offers(extensions, SKILLS),
+            })
+        }
+    }
+    match offered {
+        .Some(server) => {
+            s.server = Server { instructions: answer.text("instructions") ?? "", ..server }
+            true
+        },
+        .None => false,
+    }
+}
+
+priv fn Session.discover(mut s: Session) -> Era needs { Wire } {
+    s.version = MODERN
+    let meta = "\"_meta\":{${modern_meta(s.config.name)}}"
+    let answer = Answer.new()
+    try { s.request(mut answer, "server/discover", "", meta, Until.within(DISCOVER_MS))? } catch {
+        Refusal.Late => return .Older,
+        Refusal.Rpc { code, .. } => return match code {
+            UNSUPPORTED_VERSION => .Fresh,
+            MISSING_CAPABILITY | HEADER_MISMATCH => .Failed,
+            _ => .Older,
+        },
+        Refusal.Status(status) => {
+            let older = status >= 400 && status < 500 && status != 401 && status != 403 && status != 429
+            return if older { .Older } else { .Failed }
+        },
+        Refusal.Lost => return .Failed,
+    }
+    if !answer.each("supportedVersions", { version => version.as_str() is .Some }) { return .Failed }
+    let supported = false
+    answer.with("supportedVersions") { list => supported = lists_modern(list) }
+    if !supported { return .Fresh }
+    if s.adopt(answer) { .Modern } else { .Failed }
+}
+
+priv fn Session.initialize(mut s: Session) -> bool needs { Wire } {
+    s.version = ""
+    let (capabilities, client) = identity(s.config.name)
+    let params = "\"capabilities\":$capabilities,\"clientInfo\":$client,\"protocolVersion\":\"$LEGACY\""
+    try {
+        let answer = Answer.new()
+        s.request(mut answer, "initialize", "", params, Until.never())?
+        if !s.adopt(answer) { return false }
+        s.version = answer.text("protocolVersion") ?? ""
+        let body = "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
+        let _ = s.post("notifications/initialized", "", body, Until.never())?
+        true
+    } catch { _ => false }
+}
+
+priv fn Session.greet(mut s: Session) -> bool needs { Wire } {
+    match s.discover() {
+        .Modern => true,
+        .Older => s.initialize(),
+        .Fresh => {
+            s.id = 0
+            s.initialize()
+        },
+        .Failed => false,
+    }
+}
+
+pub fn Session.open(move config: Config) -> Session needs { Wire, std.sys.Env, std.sys.Fs } fails { Fail } {
+    let applied = apply(config)?
+    let roots = if config.url.scheme == "https" { trusted()? } else { std.bytes.Bytes.new() }
+    let http = Http.new(applied.url.clone(), roots, Proxies.from_env())
+    let session = Session { config, http, applied }
+    if session.greet() { return session }
+    let reason = session.diagnose()
+    session.close()
+    fail reason
+}
+
+pub fn Session.close(move s: Session) needs { Wire } {
+    if !s.session.is_empty() {
+        let headers = s.headers("", "")
+        headers.retain { held => held.name != "content-type" && held.name != "accept" }
+        headers.push(Header { name: "accept", value: "*/*" })
+        let request = Request { method: "DELETE", url: s.applied.url.clone(), headers }
+        let _ = try s.http.send(request, Until.within(DISCOVER_MS))
+    }
+    let Session { http, .. } = move s
+    Http.close(move http)
+}
+
+pub fn Session.failed(mut s: Session, refusal: Refusal, next: str) -> Fail needs { Wire } {
+    match refusal {
+        .Rpc { message, .. } => Fail.new("${s.config.name}: $message", next.clone()),
+        .Status(_) | .Late | .Lost => s.diagnose(),
+    }
+}
+
+priv fn redirect_fail(cli: str, host: str, target: str) -> Fail {
+    let over = if target.starts_with("http://") { " over https" } else { "" }
+    Fail.new(
+        "$host redirected to $target; requests go only to $host$over, so the redirect was not followed.",
+        "$cli auth",
+    )
+}
+
+priv fn Session.diagnose(mut s: Session) -> Fail needs { Wire } {
+    let cli = s.config.name.clone()
+    let host = s.config.url.host.clone()
+    if s.http.redirected is .Some(target) { return redirect_fail(cli, host, target) }
+    let headers = [
+        Header { name: "accept", value: "application/json, text/event-stream" },
+        Header { name: "content-type", value: "application/json" },
+    ].to_vec()
+    for held in s.applied.headers { headers.push(held.clone()) }
+    let request = Request { url: s.applied.url.clone(), headers, body: "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"ping\"}" }
+    let answer = try { s.http.send(request, Until.never())? } catch {
+        Broken.Timeout => return Fail.new("$host: timed out.", "$cli auth"),
+        Broken.Connect => return Fail.new("$host: could not connect.", "$cli auth"),
+        Broken.Request => return Fail.new("$host: the request failed.", "$cli auth"),
+    }
+    if s.http.redirected is .Some(target) { return redirect_fail(cli, host, target) }
+    let status = answer.status
+    if status == 401 || status == 403 {
+        let names = std.text.join([auth.env.clone() for auth in s.config.auth], ", ")
+        let formats = std.text.join([auth.format() for auth in s.config.auth], ", ")
+        let detail = if names.is_empty() { "This CLI sends no credentials." } else {
+            "Check that the Network Secret for $names allows host $host with Auth format $formats."
+        }
+        return Fail.new("$host refused the credentials (HTTP $status). $detail", "$cli auth")
+    }
+    if status / 100 == 3 {
+        return Fail.new("$host answered a redirect (HTTP $status) that was not followed.", "$cli auth")
+    }
+    Fail.new("$host did not complete the MCP exchange (HTTP $status).", "$cli --help")
+}

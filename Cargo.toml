@@ -5,6 +5,7 @@ members = [
   "libs/desktop-shell/native/media-notes",
   "libs/tarquelo/conformance",
   "libs/veltrion/native/cli",
+  "libs/veltrion/native/tls",
 ]
 
 [workspace.package]

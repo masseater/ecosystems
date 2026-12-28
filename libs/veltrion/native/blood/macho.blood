@@ -1,0 +1,97 @@
+namespace veltrion
+
+priv const MAGIC_64: u32 = 0xfeedfacf
+
+priv const LC_SEGMENT_64: u32 = 0x19
+
+priv const LC_CODE_SIGNATURE: u32 = 0x1d
+
+pub const MACHO_HEADER: u64 = 32
+
+priv const NCMDS_AT: u64 = 16
+
+priv const SIZEOFCMDS_AT: u64 = 20
+
+priv const SEGNAME_AT: u64 = 8
+
+priv const VMSIZE_AT: u64 = 32
+
+priv const FILEOFF_AT: u64 = 40
+
+priv const FILESIZE_AT: u64 = 48
+
+priv const DATAOFF_AT: u64 = 8
+
+priv const PAGE: u64 = 0x4000
+
+priv const LINKEDIT: str = "__LINKEDIT\0"
+
+priv fn word(bytes: [u8], at: u64, size: u64) -> u64 fails { Refused } {
+    if at > bytes.len() || size > bytes.len() - at { fail Refused { message: "it ends too early" } }
+    let value = 0u64
+    for i in 0..size { value = value | (bytes[at + i].to_u64() << (8 * i)) }
+    value
+}
+
+pub fn is_macho(bytes: [u8]) -> bool { (word(bytes, 0, 4) ?? 0) == MAGIC_64.to_u64() }
+
+pub fn commands_end(header: [u8]) -> u64 { MACHO_HEADER + (word(header, SIZEOFCMDS_AT, 4) ?? 0) }
+
+@derive(Copy)
+priv struct Command { offset: u64, kind: u32, size: u64 }
+
+priv fn commands(bytes: [u8]) -> Vec<Command> fails { Refused } {
+    let found: Vec<Command> = []
+    let offset = MACHO_HEADER
+    for _ in 0..word(bytes, NCMDS_AT, 4)? {
+        let kind = word(bytes, offset, 4)?.to_u32()
+        let size = word(bytes, offset + 4, 4)?
+        if size == 0 { fail Refused { message: "the Mach-O load commands do not parse" } }
+        found.push(Command { offset, kind, size })
+        offset += size
+    }
+    found
+}
+
+priv fn signature(bytes: [u8]) -> Option<Command> fails { Refused } {
+    for command in commands(bytes)? {
+        if command.kind == LC_CODE_SIGNATURE { return .Some(command) }
+    }
+    .None
+}
+
+pub fn signature_offset(bytes: [u8]) -> Option<u64> fails { Refused } {
+    let .Some(found) = signature(bytes)? else { return .None }
+    .Some(word(bytes, found.offset + DATAOFF_AT, 4)?)
+}
+
+pub fn strip_signature(mut bytes: std.bytes.Bytes) fails { Refused } {
+    let .Some(found) = signature(bytes.view_of())? else { return }
+    let start = word(bytes.view_of(), found.offset + DATAOFF_AT, 4)?
+    let end = commands_end(bytes.view_of())
+    if end > bytes.len() || start > bytes.len() || found.offset + found.size > end {
+        fail Refused { message: "bad LC_CODE_SIGNATURE" }
+    }
+    let count = word(bytes.view_of(), NCMDS_AT, 4)?
+    bytes.copy_within(found.offset, found.offset + found.size, end - found.offset - found.size)
+    for i in end - found.size..end { bytes.set(i, 0) }
+    bytes.put_u32_le(NCMDS_AT, (count - 1).to_u32())
+    bytes.put_u32_le(SIZEOFCMDS_AT, (end - MACHO_HEADER - found.size).to_u32())
+    bytes.truncate(start)
+    extend_linkedit(mut bytes)?
+}
+
+pub fn extend_linkedit(mut bytes: std.bytes.Bytes) fails { Refused } {
+    for command in commands(bytes.view_of())? {
+        let name = command.offset + SEGNAME_AT
+        let wanted: [u8] = LINKEDIT
+        if command.kind != LC_SEGMENT_64 || bytes.view_range(name, name + wanted.len()) != wanted { continue }
+        let from = word(bytes.view_of(), command.offset + FILEOFF_AT, 8)?
+        if from > bytes.len() { fail Refused { message: "__LINKEDIT starts past the end of the file" } }
+        let size = bytes.len() - from
+        bytes.put_u64_le(command.offset + FILESIZE_AT, size)
+        bytes.put_u64_le(command.offset + VMSIZE_AT, (size + PAGE - 1) / PAGE * PAGE)
+        return
+    }
+    fail Refused { message: "the binary has no __LINKEDIT segment" }
+}
