@@ -2,7 +2,7 @@ import { reportFindings } from "@r_masseater/node-repo/findings";
 import { Array, Console, Effect, FileSystem, Path, Schema, String, pipe } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { measureFlow } from "#/measure-flow/index.ts";
+import { measureFlow, recordedFlow } from "#/measure-flow/index.ts";
 import { summarize } from "#/web-vitals/index.ts";
 
 /** @hime5 web-vitals-flow.web-vitals-flow-command.minimum-urls */
@@ -61,7 +61,7 @@ export const command = Command.make(
         Array.range(FIRST_RUN, runs),
         (run) =>
           Effect.gen(function* measureRun() {
-            const { result, html, gaps } = yield* measureFlow(urls, flags);
+            const { result, html, gaps } = yield* recordedFlow(measureFlow(urls, flags));
             yield* fileSystem.writeFileString(
               path.join(reportDirectory, `flow-${run.toString()}.html`),
               html,

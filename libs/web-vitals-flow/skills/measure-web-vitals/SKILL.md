@@ -38,6 +38,8 @@ Run the command as a step after the deploy finishes and let its exit code decide
 vp dlx @r_masseater/web-vitals-flow --report-dir web-vitals --chrome-flags="--no-sandbox" "$DEPLOY_URL"
 ```
 
+When Lighthouse fails to record the trace of a step (`NO_NAVSTART` and similar errors), that run of the flow is measured again, up to two more times. If the last try fails too, the step is a `web-vitals-flow/load` finding. A page that does not load is never tried again.
+
 A failing run prints the table, then one finding for each step and metric that failed, then the summary, all to stdout, and exits with 1:
 
 ```text
@@ -104,7 +106,7 @@ Only LCP, INP and CLS are judged. A TBT score of 0.71 is printed and the run sti
 
 ## Completion
 
-The task is done when the command exits with 0 against the target pages, the table lists a `load` step for every URL and a `->` step for every link that should be measured, nothing that should be measured appears under `Not measured`, and the report directory holds an HTML and a JSON file for each run. When it exits with 1, read stdout: a `web-vitals-flow/<metric>` finding names the step and metric to fix, `web-vitals-flow/load` names a page that did not load in at least one run (a 404, a refused connection, nothing painted), and a message on stderr instead of findings means the run did not measure anything.
+The task is done when the command exits with 0 against the target pages, the table lists a `load` step for every URL and a `->` step for every link that should be measured, nothing that should be measured appears under `Not measured`, and the report directory holds an HTML and a JSON file for each run. When it exits with 1, read stdout: a `web-vitals-flow/<metric>` finding names the step and metric to fix, `web-vitals-flow/load` names a page that did not load in at least one run (a 404, a refused connection, nothing painted, or a trace that Lighthouse could not record in three tries), and a message on stderr instead of findings means the run did not measure anything.
 
 ## 出典
 
