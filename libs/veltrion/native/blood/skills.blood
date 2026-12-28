@@ -1,0 +1,187 @@
+namespace veltrion
+
+priv struct Held { path: str, bytes: std.bytes.Bytes }
+
+priv struct File { uri: str, digest: str, size: u64 }
+
+priv struct Skill {
+    uri: str
+    name: str
+    description: str
+    files: Option<Vec<File>>
+}
+
+priv fn file_of(node: std.json.DocNode) -> Option<File> {
+    .Some(File { uri: text_at(node, "uri")?, digest: text_at(node, "digest")?, size: node.get("size")?.as_u64()? })
+}
+
+priv fn files_of(node: std.json.DocNode) -> Option<Vec<File>> {
+    let files: Vec<File> = []
+    let sound = true
+    each(node) { one => if file_of(one) is .Some(file) { files.push(file) } else { sound = false } }
+    if sound { .Some(files) } else { .None }
+}
+
+priv fn skill_of(node: std.json.DocNode) -> Option<Skill> {
+    let held = node.get("frontmatter")?
+    let listed = node.get("resources")?
+    let dynamic = listed.as_str() is .Some(text) && text == "dynamic"
+    if !dynamic && listed.kind() != .Array { return .None }
+    let files: Option<Vec<File>> = if dynamic { .None } else { .Some(files_of(listed)?) }
+    .Some(Skill { uri: text_at(node, "uri")?, name: text_at(held, "name")?, description: text_at(held, "description")?, files })
+}
+
+priv fn Skill.base(skill: Skill) -> str { skill.uri.strip_suffix("SKILL.md") ?? skill.uri.clone() }
+
+priv fn all_skills(mut s: Session) -> Vec<Skill> needs { Wire } fails { Fail } {
+    let cli = s.config.name.clone()
+    if !s.server.skills { fail not_offered(cli, "skills (io.modelcontextprotocol/skills)") }
+    let found: Vec<Skill> = []
+    pages(mut s, "skills/list", "skills", "$cli tools") { node =>
+        if skill_of(node) is .Some(skill) { found.push(skill); true } else { false }
+    }?
+    found
+}
+
+priv fn manifest(mut s: Session, uri: str) -> Skill needs { Wire } fails { Fail } {
+    let next = "${s.config.name} skills"
+    let answer = Answer.new()
+    try { s.ask(mut answer, "skills/get", "", "\"uri\":${quoted(uri)}")? } catch { refusal => fail s.failed(refusal, next) }
+    let full: Option<Skill> = .None
+    answer.with("skill") { node => full = skill_of(node) }
+    match full {
+        .Some(skill) => skill.clone(),
+        .None => fail s.failed(.Lost, next),
+    }
+}
+
+priv fn File.holds(file: File, bytes: [u8]) -> bool needs { Native } {
+    if file.size != bytes.len() { return false }
+    let digest = std.bytes.Bytes.zeroed(32)
+    Native.sha256(bytes, mut digest.slice_mut(0, 32))
+    let hex = std.enc.hex_str(digest.view_of())
+    file.digest == "sha256:$hex"
+}
+
+priv fn verified_files(mut s: Session, skill: Skill) -> Option<Vec<Held>> needs { World } fails { Fail } {
+    let cli = s.config.name.clone()
+    let name = skill.name.clone()
+    let full = manifest(mut s, skill.uri)?
+    let .Some(listed) = full.files else { return .None }
+    let base = full.base()
+    let files: Vec<Held> = []
+    for file in listed {
+        let relative = try { file.uri.strip_prefix(base)? } catch {
+            NotFound {} => fail Fail.new("Skill $name lists a file outside its directory.", "$cli skills"),
+        }
+        let .Some(path) = safe_relative(relative) else { fail Fail.new("Skill $name lists an unsafe path.", "$cli skills") }
+        let bytes = read_bytes(mut s, file.uri, "$cli skills $name")?
+        if !file.holds(bytes.view_of()) {
+            fail Fail.new("${file.uri} does not match its size and digest in skills/get.", "$cli skills $name")
+        }
+        files.push(Held { path, bytes })
+    }
+    .Some(files)
+}
+
+priv fn list_skills(cli: str, found: [Skill], mut out: std.bytes.Bytes) {
+    for skill in found {
+        out.push_str("${skill.name}\n  ${first_line(skill.description)}\n")
+        let .Some(files) = skill.files else { continue }
+        let base = skill.base()
+        let names = [file.uri.strip_prefix(base) ?? file.uri.clone() for file in files]
+        let shown = std.text.join(names, ", ")
+        out.push_str("  files: $shown\n")
+    }
+    out.push_str("\nNext: $cli skills <name>   or   $cli skills --sync <dir>\n")
+}
+
+priv fn skill_named(found: [Skill], name: str) -> Option<Skill> {
+    for skill in found {
+        if skill.name == name { return .Some(skill.clone()) }
+    }
+    .None
+}
+
+pub fn skills(mut s: Session, rest: [str], mut out: std.bytes.Bytes) needs { World } fails { Fail } {
+    let cli = s.config.name.clone()
+    if rest.len() > 0 && rest[0] == "--sync" {
+        if rest.len() == 1 { fail Fail.new("--sync needs a directory.", "$cli skills") }
+        sync(mut s, rest[1], mut out)?
+        return
+    }
+    let found = all_skills(mut s)?
+    if rest.len() == 0 {
+        list_skills(cli, found, mut out)
+        return
+    }
+    let name = rest[0].clone()
+    let wanted = if rest.len() > 1 { rest[1].clone() } else { "SKILL.md" }
+    let .Some(skill) = skill_named(found, name) else { fail Fail.new("No skill named `$name`.", "$cli skills") }
+    let full = manifest(mut s, skill.uri)?
+    let .Some(files) = full.files else { fail Fail.new("Skill $name is dynamic and has no digests to check.", "$cli skills") }
+    let uri = "${full.base()}$wanted"
+    for file in files {
+        if file.uri != uri { continue }
+        let bytes = read_bytes(mut s, uri, "$cli skills")?
+        if !file.holds(bytes.view_of()) {
+            fail Fail.new("$uri does not match its size and digest in skills/get.", "$cli skills $name")
+        }
+        out.push_bytes(bytes.view_of())
+        return
+    }
+    fail Fail.new("Skill $name has no file $wanted.", "$cli skills")
+}
+
+priv fn replace(dir: str, name: str, target: str, files: [Held]) needs { std.sys.Fs } fails { Fail } {
+    let staging = inside(dir, ".$name.partial")
+    let _ = try std.sys.Fs.remove_tree(staging)
+    for file in files {
+        let path = inside(staging, file.path)
+        let parent = parent_of(path)
+        try { std.sys.Fs.make_dir_all(parent)? } catch { std.sys.IoError { .. } => fail write_failed(parent) }
+        try { std.sys.Fs.write(path, file.bytes.view_of().to_vec())? } catch { std.sys.IoError { .. } => fail write_failed(path) }
+    }
+    try {
+        if std.sys.Fs.exists(target)? { std.sys.Fs.remove_tree(target)? }
+        std.sys.Fs.rename(staging, target)?
+    } catch {
+        std.sys.IoError { .. } => fail write_failed(target),
+    }
+}
+
+priv fn sync(mut s: Session, dir: str, mut out: std.bytes.Bytes) needs { World } fails { Fail } {
+    let found = all_skills(mut s)?
+    try { std.sys.Fs.make_dir_all(dir)? } catch { std.sys.IoError { .. } => fail write_failed(dir) }
+    let cli = s.config.name.clone()
+    let record = inside(dir, ".$cli.synced")
+    let guard = try { std.sys.Fs.open(dir, .Read)? } catch { std.sys.IoError { .. } => fail write_failed(dir) }
+    defer std.sys.Fs.close_quiet(move guard)
+    let _ = try std.sys.Fs.lock(guard, .Exclusive)
+    let synced = Synced.open(record)?
+    defer Synced.close(move synced)
+    let current: Vec<str> = []
+    for skill in found {
+        let name = skill.name.clone()
+        let .Some(target) = directory_of(dir, name) else {
+            fail Fail.new("Skill name `$name` is not a safe directory name.", "$cli skills")
+        }
+        let .Some(files) = verified_files(mut s, skill)? else {
+            out.push_str("$name: skipped, the server lists no files with digests for it\n")
+            continue
+        }
+        try { synced.expect(name)? } catch { std.sys.IoError { .. } => fail write_failed(record) }
+        replace(dir, name, target, files)?
+        out.push_str("$name: ${files.len()} files\n")
+        current.push(name)
+    }
+    for name in synced.others(current) {
+        let .Some(target) = directory_of(dir, name) else { continue }
+        let stale = try { std.sys.Fs.stat(target)?.kind == .Dir } catch { std.sys.IoError { .. } => false }
+        if !stale { continue }
+        try { std.sys.Fs.remove_tree(target)? } catch { std.sys.IoError { .. } => fail write_failed(target) }
+        out.push_str("$name: removed, the server no longer offers it\n")
+    }
+    try { synced.keep(current)? } catch { std.sys.IoError { .. } => fail write_failed(record) }
+    out.push_str("Synced ${current.len()} skills into $dir.\n")
+}

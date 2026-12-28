@@ -1,0 +1,157 @@
+namespace veltrion
+
+@derive(Copy, Eq)
+pub enum Layout {
+    Compact,
+    Pretty,
+}
+
+priv fn finite(node: std.json.DocNode) -> bool {
+    match node.kind() {
+        .Number => node.as_f64() is .Some(_),
+        .Array => {
+            let elems = node.elems()
+            while elems.next(node) is .Some(item) {
+                if !finite(item) { return false }
+            }
+            true
+        },
+        .Object => {
+            let fields = node.fields()
+            while fields.next(node) is .Some(field) {
+                if !finite(field.value) { return false }
+            }
+            true
+        },
+        .Null | .Bool | .Str => true,
+    }
+}
+
+pub fn read_into(mut doc: std.json.Doc, text: [u8]) fails { std.json.Bad } {
+    std.json.Doc.parse_bytes_into_with(mut doc, text, std.json.ParseOptions { max_depth: 127, surrogates: .Reject })?
+    if !finite(doc.root()) { fail std.json.Bad { at: 0, expected: "a finite number", found: .Other } }
+}
+
+pub fn parsed(text: [u8]) -> std.json.Doc from {} fails { std.json.Bad } {
+    let doc = std.json.Doc.new()
+    read_into(mut doc, text)?
+    doc
+}
+
+pub fn text_at(node: std.json.DocNode, key: str) -> Option<str> {
+    let .Some(found) = node.get(key) else { return .None }
+    found.as_str()
+}
+
+pub fn each(list: std.json.DocNode, f: |std.json.DocNode| -> ()) {
+    let elems = list.elems()
+    while elems.next(list) is .Some(item) { f(item) }
+}
+
+pub fn push_json_text(mut out: std.bytes.Bytes, text: str) {
+    std.json.push_str_with(mut out, text, std.json.PutStrOptions {})
+}
+
+pub fn quoted(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len() + 2)
+    push_json_text(mut out, text)
+    out.into_str_lossy()
+}
+
+priv fn push_break(mut out: std.bytes.Bytes, layout: Layout, depth: u64) {
+    if layout == .Pretty {
+        out.push_byte('\n')
+        for _ in 0..depth { out.push_str("  ") }
+    }
+}
+
+priv fn push_number(mut out: std.bytes.Bytes, node: std.json.DocNode) {
+    let raw = node.raw_bytes()
+    let whole = std.bytes.find_byte3(raw, 0, raw.len(), '.', 'e', 'E') == raw.len()
+    if whole {
+        if node.as_u64() is .Some(n) { out.push_u64(n); return }
+        if raw.len() > 1 && raw[1] != '0' && node.as_i64() is .Some(n) { out.push_i64(n); return }
+    }
+    out.push_str(float_text(node.as_f64() ?? 0.0))
+}
+
+pub fn float_text(value: f64) -> str {
+    let text: str = ""
+    text.push_f64_shortest(value)
+    let split = try { std.text.split_once(text, "e")? } catch { NotFound {} => return text }
+    if split.after.starts_with("-") { text } else { "${split.before}e+${split.after}" }
+}
+
+pub fn push_node(mut out: std.bytes.Bytes, node: std.json.DocNode, layout: Layout, depth: u64 = 0) {
+    match node.kind() {
+        .Null => out.push_str("null"),
+        .Bool => out.push_str(if node.as_bool() ?? false { "true" } else { "false" }),
+        .Number => push_number(mut out, node),
+        .Str => push_json_text(mut out, node.as_str() ?? ""),
+        .Array => {
+            out.push_byte('[')
+            let elems = node.elems()
+            let count = 0u64
+            while elems.next(node) is .Some(item) {
+                if count > 0 { out.push_byte(',') }
+                push_break(mut out, layout, depth + 1)
+                push_node(mut out, item, layout, depth + 1)
+                count += 1
+            }
+            if count > 0 { push_break(mut out, layout, depth) }
+            out.push_byte(']')
+        },
+        .Object => {
+            let names: Vec<str> = []
+            let fields = node.fields()
+            while fields.next(node) is .Some(field) { names.push(field.key_str()) }
+            names.sort()
+            names.dedup()
+            out.push_byte('{')
+            for i in 0..names.len() {
+                if i > 0 { out.push_byte(',') }
+                push_break(mut out, layout, depth + 1)
+                push_json_text(mut out, names[i])
+                out.push_str(if layout == .Pretty { ": " } else { ":" })
+                if node.get(names[i]) is .Some(value) { push_node(mut out, value, layout, depth + 1) }
+            }
+            if names.len() > 0 { push_break(mut out, layout, depth) }
+            out.push_byte('}')
+        },
+    }
+}
+
+pub fn nested_text(node: std.json.DocNode, layout: Layout, depth: u64) -> str {
+    let out = std.bytes.Bytes.new()
+    push_node(mut out, node, layout, depth)
+    out.into_str_lossy()
+}
+
+pub fn node_text(node: std.json.DocNode, layout: Layout) -> str { nested_text(node, layout, 0) }
+
+pub struct Members {
+    priv held: std.BTreeMap<str, str>
+}
+
+pub fn Members.new() -> Members { Members { held: std.BTreeMap.new() } }
+
+pub fn Members.set(mut m: Members, move name: str, move value: str) { m.held.insert(name, value) }
+
+pub fn Members.text(m: Members) -> str { m.shown(.Compact, 0) }
+
+pub fn Members.shown(m: Members, layout: Layout, depth: u64) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_byte('{')
+    let first = true
+    m.held.for_each { name, value =>
+        if !first { out.push_byte(',') }
+        first = false
+        push_break(mut out, layout, depth + 1)
+        push_json_text(mut out, name)
+        out.push_str(if layout == .Pretty { ": " } else { ":" })
+        out.push_str(value)
+    }
+    if !first { push_break(mut out, layout, depth) }
+    out.push_byte('}')
+    out.into_str_lossy()
+}

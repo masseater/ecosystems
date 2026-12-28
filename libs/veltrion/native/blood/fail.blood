@@ -1,0 +1,22 @@
+namespace veltrion
+
+pub const EXIT_FAILURE: u8 = 1
+
+pub const EXIT_MISSING_ENV: u8 = 2
+
+pub struct Fail {
+    pub message: str
+    pub next: Option<str> = .None
+    pub code: u8 = EXIT_FAILURE
+}
+
+pub fn Fail.new(move message: str, move next: str) -> Fail { Fail { message, next: .Some(next) } }
+
+pub fn Fail.bare(move message: str) -> Fail { Fail { message } }
+
+pub fn Fail.render(f: Fail) -> str {
+    match f.next {
+        .Some(next) => "${f.message}\nNext: $next\n",
+        .None => "${f.message}\n",
+    }
+}

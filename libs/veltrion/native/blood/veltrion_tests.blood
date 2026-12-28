@@ -1,0 +1,121 @@
+namespace veltrion
+
+priv const PIECES: [str; 14] = ["a", "é", "日本", " ", "/", "..", ".", "%2F", "%zz", "&", "=", "\"", "\\", "\n"]
+
+priv fn text(mut t: std.Tape) -> str {
+    let out: str = ""
+    for _ in 0..t.pick(6) { out.push(PIECES[t.pick(PIECES.len())]) }
+    out
+}
+
+priv fn json(mut t: std.Tape, depth: u64) -> str {
+    let numbers = ["0", "-0", "1.50", "1e400", "-1e21", "18446744073709551616", "0.0000001"]
+    match t.pick(if depth == 0 { 4 } else { 6 }) {
+        0 => numbers[t.pick(numbers.len())].clone(),
+        1 => quoted(text(mut t)),
+        2 => "true",
+        3 => "null",
+        4 => {
+            let items: Vec<str> = []
+            for _ in 0..t.pick(4) { items.push(json(mut t, depth - 1)) }
+            let inner = std.text.join(items, ",")
+            "[$inner]"
+        },
+        _ => {
+            let items: Vec<str> = []
+            for _ in 0..t.pick(4) {
+                let key = quoted(text(mut t))
+                let value = json(mut t, depth - 1)
+                items.push("$key: $value")
+            }
+            let inner = std.text.join(items, ", ")
+            "{$inner}"
+        },
+    }
+}
+
+test "printed JSON reads back as the same print" (seed: u64, mut t: std.Tape) {
+    let given = json(mut t, 3)
+    if (try parsed(given)) is .Ok(doc) {
+        let once = node_text(doc.root(), .Compact)
+        let again = parsed(once)?
+        assert node_text(again.root(), .Compact) == once
+        let pretty = parsed(node_text(doc.root(), .Pretty))?
+        assert node_text(pretty.root(), .Compact) == once
+    }
+}
+
+test "a flag value always becomes one JSON value" (seed: u64, mut t: std.Tape) {
+    let schema = json(mut t, 3)
+    let value = if t.bool() { json(mut t, 2) } else { text(mut t) }
+    if (try parsed("{\"properties\":{\"a\":$schema}}")) is .Ok(doc) {
+        let _ = parsed(typed(.Some(doc.root()), "a", value))?
+    }
+    let _ = parsed(typed(.None, "a", value))?
+}
+
+test "a relative path never leaves its directory" (seed: u64, mut t: std.Tape) {
+    if safe_relative(text(mut t)) is .Some(path) {
+        assert !path.starts_with("/")
+        for part in std.text.split(path, "/") { assert part != ".." }
+    }
+}
+
+test "a header name survives its encoding" (seed: u64, mut t: std.Tape) {
+    let name = text(mut t)
+    let plain = plain_name(name)
+    let bytes: [u8] = plain
+    for b in bytes { assert b >= 32 && b < 127 }
+    if plain != name {
+        let inner = std.text.strip_suffix(std.text.strip_prefix(plain, "=?base64?")?, "?=")?
+        let back = std.enc.base64_decode_vec(inner, .Standard)?
+        assert std.text.from_utf8_slice(back)? == name
+    }
+}
+
+test "a footer reads back through any padding" (seed: u64, mut t: std.Tape) {
+    let url = "https://a.example/mcp"
+    let name = text(mut t)
+    let config = Config {
+        name: "cli",
+        url: std.url.parse(url)?,
+        auth: [Auth { kind: .Query, name, env: "KEY" }].to_vec(),
+    }
+    let file = std.bytes.Bytes.new()
+    file.push_str(text(mut t))
+    file.push_bytes(footer(config, url).view_of())
+    for _ in 0..t.pick(17) { file.push_byte(0) }
+    let span = payload_span(file.view_of(), 0)
+    assert span is .Some(_)
+    if span is .Some(found) {
+        let read = config_of(file.view_of()[found.from..found.to])?
+        assert read.name == config.name
+        assert read.auth[0].name == config.auth[0].name
+    }
+}
+
+priv fn macho(mut t: std.Tape) -> std.bytes.Bytes {
+    let out = std.bytes.Bytes.new()
+    out.push_u32_le(0xfeedfacf)
+    for _ in 0..3 { out.push_u32_le(0) }
+    let count = t.pick(4)
+    out.push_u32_le(count.to_u32())
+    out.push_u32_le(t.pick(400).to_u32())
+    out.push_u64_le(0)
+    let kinds: [u32; 3] = [0x19, 0x1d, 0x2]
+    let sizes: [u32; 6] = [0, 7, 16, 72, 300, 0xffffffff]
+    for _ in 0..count {
+        out.push_u32_le(kinds[t.pick(3)])
+        out.push_u32_le(sizes[t.pick(6)])
+        if t.bool() { out.push_str("__LINKEDIT\0\0\0\0\0\0") }
+        for _ in 0..t.pick(8) { out.push_u64_le(t.pick(500)) }
+    }
+    out
+}
+
+test "a damaged Mach-O file is refused without a trap" (seed: u64, mut t: std.Tape) {
+    let file = macho(mut t)
+    let size = file.len()
+    let _ = try signature_offset(file.view_of())
+    if (try strip_signature(mut file)) is .Ok(_) { assert file.len() <= size }
+}

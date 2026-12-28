@@ -1,0 +1,10 @@
+namespace veltrion
+
+pub struct Header { pub name: str, pub value: str }
+
+pub fn header(headers: [Header], name: str) -> Option<str> {
+    for held in headers {
+        if held.name == name { return .Some(held.value.clone()) }
+    }
+    .None
+}
