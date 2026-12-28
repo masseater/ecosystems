@@ -10,7 +10,7 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@anthropic-ai/claude-agent-sdk": 0.3.357
+  "@anthropic-ai/claude-agent-sdk": 0.3.358
   "@pnpm/deps.path": 1101.0.11
   "@pnpm/lockfile.fs": 1100.2.20
   "@pnpm/workspace.projects-reader": 1101.1.9
@@ -55,7 +55,7 @@ catalog:
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   "@r_masseater/vpa": 0.6.2
   "@r_masseater/vpa-attw": 0.4.5
-  "@cloudflare/workers-types": 5.20261217.1
+  "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.2
   "@effect/platform-node-shared": 4.2.2
   "@effect/vitest": 4.2.2
@@ -132,7 +132,7 @@ catalog:
   tesseract.js: 7.0.0
   unpdf: 3.1.0
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
-  "@tanstack/oracles": 0.0.9
+  "@tanstack/oracles": 0.0.11
   fast-check: 4.11.1
   "@r_masseater/y8": 0.31.2
   "@r_masseater/msch": 0.205.0
@@ -156,7 +156,7 @@ catalogs:
     vite-plus: 1.12.0
 overrides:
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
-  workerd: 1.20261217.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261210.1
+  workerd: 1.20261223.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261210.1
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
   "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
