@@ -104,6 +104,7 @@ const buildBlood = Effect.fn(function* buildBlood(mode: Mode, output: string) {
     path.join(WORKSPACE, "target", mode.profileDir, TLS_LIBRARY),
     path.join(libraries, TLS_LIBRARY),
   );
+  yield* run("blood", ["pkg", "fetch"], { cwd: source, show: true });
   yield* run("blood", ["build", mode.bloodProfile, "-o", output], { cwd: source, show: true });
 });
 

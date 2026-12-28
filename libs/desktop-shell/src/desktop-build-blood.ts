@@ -55,7 +55,7 @@ for argument in "$@"; do
   previous=$argument
 done
 grep '\.o"*$' "$linked" > "$linked.objects"
-exec lld-link /lib "/out:$library" "@$linked.objects"
+exec "$(clang -print-prog-name=lld-link)" /lib "/out:$library" "@$linked.objects"
 `;
 
 const compile = Effect.fn(function* compile(library: Library, scratch: string, clang: string) {
