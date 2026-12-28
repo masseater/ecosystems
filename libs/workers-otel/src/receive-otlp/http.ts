@@ -1,5 +1,5 @@
 import type { Message } from "@bufbuild/protobuf";
-import { serveWeb } from "@r_masseater/morvexa/web";
+import { serveWeb } from "@r_masseater/local-rpc-server/web";
 import type { Scope } from "effect";
 import { Array, Effect, Option, String, pipe } from "effect";
 

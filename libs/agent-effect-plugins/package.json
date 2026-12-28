@@ -54,8 +54,8 @@
   },
   "dependencies": {
     "@r_masseater/glossary": "workspace:*",
-    "@r_masseater/kestrion": "workspace:*",
-    "@r_masseater/node-repo": "workspace:*"
+    "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/pnpm-files": "workspace:*"
   },
   "devDependencies": {
     "@anthropic-ai/claude-agent-sdk": "catalog:",

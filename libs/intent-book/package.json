@@ -47,8 +47,8 @@
   "dependencies": {
     "@npmcli/package-json": "catalog:",
     "@r_masseater/glossary": "workspace:*",
-    "@r_masseater/kestrion": "workspace:*",
     "@r_masseater/node-repo": "workspace:*",
+    "@r_masseater/pnpm-files": "workspace:*",
     "@shikijs/rehype": "catalog:",
     "hast-util-to-html": "catalog:",
     "hastscript": "catalog:",

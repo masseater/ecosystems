@@ -1,6 +1,6 @@
 import { MARKDOWN_EXTENSION, PACKAGE_JSON_FILE, SKILL_FILE } from "@r_masseater/glossary";
-import { repositoryUrl } from "@r_masseater/kestrion";
-import { readVersionedPackageJson } from "@r_masseater/kestrion/npm";
+import { repositoryUrl } from "@r_masseater/pnpm-files";
+import { readVersionedPackageJson } from "@r_masseater/pnpm-files/npm";
 import { withoutPrefix } from "@r_masseater/quinvaro";
 import {
   Array as Arr,
