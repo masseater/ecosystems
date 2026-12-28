@@ -159,12 +159,13 @@ test("picks YAML, CSV, TSV and code from their contents", () => {
         "from os import path\n\n# 読み込む\nprint(path.sep)\n",
         'package main\n\nimport "fmt"\n\nfunc main() {}\n',
         "#!/bin/bash\n# 掃除する\nrm -rf dist\n",
+        "#!/usr/bin/env -S LC_ALL=C bash -eu\n# 掃除する\nrm -rf dist\n",
         "本文です。\nこれは普通の文章です。\n",
         "# 見出し\n\n```python\nfrom os import path\n```\n",
       ],
       Arr.map((text) => detectedFormatOf(text)),
     ),
-  ).toStrictEqual(["yaml", "csv", "tsv", "python", "go", "bash", "plain", "markdown"]);
+  ).toStrictEqual(["yaml", "csv", "tsv", "python", "go", "bash", "bash", "plain", "markdown"]);
 });
 
 /** @hime5 injection-bisect.test.segment.one-before */

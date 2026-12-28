@@ -995,9 +995,6 @@ importers:
       '@effect/sql-sqlite-node':
         specifier: 'catalog:'
         version: 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
-      '@r_masseater/dravonel':
-        specifier: workspace:*
-        version: link:../dravonel
       '@r_masseater/node-repo':
         specifier: workspace:*
         version: link:../node-repo

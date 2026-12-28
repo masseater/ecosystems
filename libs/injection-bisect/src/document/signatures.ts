@@ -1,5 +1,6 @@
-import { launchesIn } from "@r_masseater/dravonel";
+import { baseName } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { parse } from "unbash";
 
 /** @hime5 injection-bisect.signatures.newline */
 const NEWLINE = "\n";
@@ -15,6 +16,9 @@ const SHEBANG_MARK = "#!";
 
 /** @hime5 injection-bisect.signatures.path-separator */
 const PATH_SEPARATOR = "/";
+
+/** @hime5 injection-bisect.signatures.environment */
+const ENVIRONMENT = "env";
 
 /** @hime5 injection-bisect.signatures.quotes */
 const QUOTES: readonly string[] = ['"', "'"];
@@ -240,12 +244,30 @@ export const SIGNATURES: ReadonlyMap<string, (text: string) => boolean> = new Ma
   ["swift", anyLine(isSwift)],
 ]);
 
+const wordsIn = (line: string): readonly string[] =>
+  pipe(
+    Arr.head(parse(line).commands),
+    Option.map(({ command }) => command),
+    Option.filter((command) => command.type === "Command"),
+    Option.map(({ name, args }) =>
+      pipe(
+        [...Option.toArray(Option.fromNullishOr(name)), ...args],
+        Arr.filter((word) => word.type === "Word"),
+        Arr.map(({ value }) => value),
+      ),
+    ),
+    Option.getOrElse(() => []),
+  );
+
+const isInterpreter = (word: string): boolean =>
+  !Str.startsWith("-")(word) && !Str.includes("=")(word) && baseName(word) !== ENVIRONMENT;
+
 export const interpreterOf = (text: string): string =>
   pipe(
     Arr.head(linesOf(text)),
     Option.filter(Str.startsWith(SHEBANG_MARK)),
     Option.map(after(SHEBANG_MARK.length)),
-    Option.flatMap((line) => Arr.head(launchesIn(line))),
-    Option.map(({ program }) => program),
+    Option.flatMap((line) => Arr.findFirst(wordsIn(line), isInterpreter)),
+    Option.map(baseName),
     Option.getOrElse(() => ""),
   );
