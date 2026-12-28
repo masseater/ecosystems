@@ -189,6 +189,7 @@ priv fn Session.post(mut s: Session, method: str, name: str, body: str, until: U
 {
     let request = Request { url: s.applied.url.clone(), headers: s.headers(method, name), body: body.clone() }
     let attached = !s.session.is_empty()
+    let tells = method.starts_with("notifications/")
     let answer = try { s.http.send(request, until)? } catch { Broken.Timeout => fail .Late, _ => fail .Lost }
     let status = answer.status
     if status == 202 || status == 204 { return std.bytes.Bytes.new() }
@@ -197,10 +198,14 @@ priv fn Session.post(mut s: Session, method: str, name: str, body: str, until: U
     if status / 100 != 2 {
         if is_media(kind, "application/json") && status != 401 && status != 403 && status != 429 {
             let text = s.whole()?
-            if (try parsed(text.view_of())) is .Ok(doc) && refusal_of(doc.root()) is .Some(refusal) { fail refusal }
+            if (try parsed(text.view_of())) is .Ok(doc) && refusal_of(doc.root()) is .Some(refusal) {
+                if tells { return std.bytes.Bytes.new() }
+                fail refusal
+            }
         }
         fail .Status(status)
     }
+    if tells { return std.bytes.Bytes.new() }
     if header(answer.headers, "mcp-session-id") is .Some(given) { s.session = given }
     if is_media(kind, "text/event-stream") { return s.event()? }
     if !is_media(kind, "application/json") { fail .Lost }
