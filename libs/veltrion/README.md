@@ -43,3 +43,7 @@ It negotiates the 2026-07-28 protocol with `server/discover` and falls back to `
 Values are sent unchanged, so a sandbox that swaps a placeholder for the real secret in outgoing requests keeps working. When a variable is missing, the CLI names it with the allowed host and the format and exits with code 2. When the server refuses the credentials it exits with code 1 without printing them.
 
 Requests go only to the host of the URL. TLS trusts the system certificates and `SSL_CERT_FILE`.
+
+## Agent skills
+
+The package ships agent skills in `skills/`. Add `permissions: { "@r_masseater/veltrion": { skills: true } }` to `pnpm-workspace.yaml` and `vp install` links them into the skill directories of your agents.

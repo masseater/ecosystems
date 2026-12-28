@@ -15,6 +15,7 @@ env:
 
 jobs:
   shard:
+    name: shard (${{ matrix.shard }})
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -51,6 +52,10 @@ jobs:
           suffix: -${{ matrix.shard }}
 
   verify:
+    name: verify
+    concurrency:
+      group: verify-result-${{ github.ref }}-${{ github.event_name }}
+      cancel-in-progress: true
     needs: shard
     if: always() && needs.shard.result != 'cancelled'
     runs-on: ubuntu-latest
@@ -61,6 +66,10 @@ jobs:
           result: ${{ needs.shard.result }}
 
   compat-plan:
+    name: compat-plan
+    concurrency:
+      group: compat-plan-${{ github.ref }}-${{ github.event_name }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -82,6 +91,9 @@ jobs:
         run: jq -r '"groups=\([to_entries | group_by(.key % 4)[] | map(.value) | join(" ")])"' <<< "$DIRECTORIES" >> "$GITHUB_OUTPUT"
 
   compat:
+    concurrency:
+      group: compat-${{ github.ref }}-${{ github.event_name }}-${{ matrix.workspaces }}
+      cancel-in-progress: true
     needs: compat-plan
     if: needs.compat-plan.outputs.groups != '[]'
     name: compat (${{ matrix.workspaces }})
@@ -111,6 +123,9 @@ jobs:
           root: ${{ steps.setup.outputs.root }}
 
   release:
+    name: release
+    concurrency:
+      group: start-release
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

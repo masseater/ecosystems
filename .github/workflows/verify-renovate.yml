@@ -15,6 +15,10 @@ env:
 
 jobs:
   verify-renovate:
+    name: verify-renovate
+    concurrency:
+      group: verify-renovate-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     if: github.event.pull_request.user.login == 'renovate[bot]'
     runs-on: ubuntu-latest
     permissions:
