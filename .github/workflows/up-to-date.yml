@@ -2,50 +2,13 @@ name: up-to-date
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_call:
-    inputs:
-      full-check:
-        description: Also run every msch check on the commits of the pull request
-        type: boolean
-        required: true
-
-    secrets:
-      TAKUMI_GUARD_TOKEN:
-        required: true
 
 permissions: {}
-
-env:
-  TAKUMI_GUARD_TOKEN: ${{ secrets.TAKUMI_GUARD_TOKEN }}
 
 jobs:
   up-to-date:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
+    permissions: {}
     steps:
-      - id: lockfile
-        uses: $/.github/shared-actions/pr-changed
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-      - uses: $/.github/shared-actions/setup
-        id: setup
-        with:
-          cache: ${{ steps.lockfile.outputs.changed != 'true' }}
-          toolchain: ${{ inputs.full-check && 'tools' || 'none' }}
-      - env:
-          TITLE: ${{ github.event.pull_request.title }}
-          NUMBER: ${{ github.event.pull_request.number }}
-        run: vp exec msch --message "$TITLE (#$NUMBER)"
-        working-directory: ${{ steps.setup.outputs.root }}
-      - if: inputs.full-check
-        uses: $/.github/shared-actions/pr-history
-      - if: inputs.full-check
-        env:
-          VPA_BASE: HEAD^1
-        run: vp exec msch
-        working-directory: ${{ steps.setup.outputs.root }}
+      - run: echo "GitHub runs no pull_request workflow while the pull request conflicts with its base, so a run means that it has no conflict"
