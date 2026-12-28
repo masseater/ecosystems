@@ -69,6 +69,22 @@ export const wordText =
   (word: Word): string =>
     joined(wordValue(word, partText(variables)));
 
+const countOf = (text: string, part: string): number => Str.split(part)(text).length;
+
+const isInsideSubstitution = (text: string): boolean => countOf(text, "$(") > countOf(text, ")");
+
+const separatorAfter = (broken: string): string => {
+  if (isInsideSubstitution(Arr.lastNonEmpty(Str.split(FIELD_BREAK)(broken)))) {
+    return " ";
+  }
+  return FIELD_BREAK;
+};
+
+const withBrokenBlanks = (value: string): string => {
+  const [first, ...pieces] = Str.split(BLANKS)(value);
+  return Arr.reduce(pieces, first, (broken, piece) => `${broken}${separatorAfter(broken)}${piece}`);
+};
+
 const brokenText =
   (variables: Variables) =>
   (part: Part): string => {
@@ -78,7 +94,7 @@ const brokenText =
       Option.flatMap(valueOf({ variables, textOf })),
       Option.match({
         onNone: () => partText(variables)(part),
-        onSome: Str.replaceAll(BLANKS, FIELD_BREAK),
+        onSome: withBrokenBlanks,
       }),
     );
   };
