@@ -8,6 +8,9 @@ It reports LCP, INP and CLS. It also reports FCP, TTFB and TBT. For each step
 whose LCP, INP or CLS misses the passing score of Lighthouse, it prints a finding
 and exits with 1. A page that does not load is a finding too.
 
+When Lighthouse fails to record a trace, the flow is measured again, up to two
+more times.
+
 It requires Node.js 26 or later and Chrome.
 
 ```sh
