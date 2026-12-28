@@ -1,4 +1,4 @@
-import { generates, rust } from "@r_masseater/tarquelo";
+import { generates, rust } from "@r_masseater/schema-bindings";
 
 import {
   McpAccessSchema,

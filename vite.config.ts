@@ -4,7 +4,6 @@ export default defineConfig({
   msch: { usage: { endpoint: "https://telemetry.masseater.dev" } },
   fallow: {
     production: true,
-    ignoreDependencies: ["@material-symbols/svg-400"],
     framework: [
       {
         name: "shared-actions",

@@ -29,11 +29,8 @@
         "name": "@effect/language-service",
         "diagnostics": false,
         "allowedDuplicatedPackages": [
-          "@r_masseater/agent-effect-plugins",
-          "@r_masseater/dravonel",
           "@r_masseater/glossary",
           "@r_masseater/pnpm-files",
-          "@r_masseater/mdlct",
           "@r_masseater/node-repo",
           "@r_masseater/quinvaro",
           "@r_masseater/repo-kit",
@@ -44,12 +41,11 @@
         ],
         "allowedExperimentalApis": [
           "@r_masseater/desktop-shell",
-          "@r_masseater/dravonel",
           "@r_masseater/pnpm-files",
           "@r_masseater/content-modules",
           "@r_masseater/local-rpc-server",
           "@r_masseater/node-repo",
-          "@r_masseater/tarquelo",
+          "@r_masseater/schema-bindings",
           "@r_masseater/workers-otel"
         ]
       }
