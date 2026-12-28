@@ -25,6 +25,8 @@
     "dist",
     "skills",
     "native/desktop-shell/Cargo.toml",
+    "native/desktop-shell/build.rs",
+    "native/desktop-shell/prebuilt",
     "native/desktop-shell/src",
     "native/media-notes/Cargo.toml",
     "native/media-notes/src",
