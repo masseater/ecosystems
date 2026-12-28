@@ -305,6 +305,12 @@ it("a substitution is replaced by the text that it prints", () => {
   expect(wordsOf("$(echo rm) $(printf '%s' a)")).toContainEqual(["rm", "a"]);
   expect(wordsOf("R=$(echo rm); $R a")).toContainEqual(["rm", "a"]);
   expect(wordsOf("rm $(date)")).toContainEqual(["rm", "$(date)"]);
+  expect(wordsOf("D=$(date +%s -d now); rm $D-a b")).toContainEqual([
+    "rm",
+    "$(date +%s -d now)-a",
+    "b",
+  ]);
+  expect(wordsOf("O='$(date) -f a'; rm $O")).toContainEqual(["rm", "$(date)", "-f", "a"]);
   expect(wordsOf("rm $(echo -n -- -f)")).toContainEqual(["rm", "--", "-f"]);
 });
 
