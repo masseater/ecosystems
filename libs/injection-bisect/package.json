@@ -85,7 +85,7 @@
     "@effect/sql-sqlite-node": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
     "@r_masseater/quinvaro": "workspace:*",
-    "@r_masseater/workers-otel": "workspace:*",
+    "@r_masseater/workers-otel": "catalog:",
     "@tesseract.js-data/eng": "catalog:",
     "@types/hast": "catalog:",
     "@types/mdast": "catalog:",

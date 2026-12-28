@@ -45,16 +45,11 @@ catalog:
   "@types/npmcli__package-json": 4.0.4
   "@textlint/ast-node-types": 16.2.1
   "@textlint/types": 16.2.1
-  "@bufbuild/buf": 1.76.0
   "@bufbuild/protobuf": 2.17.0
-  "@opentelemetry/api": 1.10.0
-  "@opentelemetry/sdk-node": 0.303.0
-  miniflare: 5.20261217.1
   "@material-symbols/svg-400": 0.51.0
   "@myriaddreamin/typst-ts-node-compiler": 0.7.0
   "@r_masseater/vpa": 0.6.2
   "@r_masseater/vpa-attw": 0.4.5
-  "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.2
   "@effect/platform-node-shared": 4.2.2
   "@effect/vitest": 4.2.2
@@ -84,7 +79,6 @@ catalog:
   validate-npm-package-name: 8.0.0
   "@types/validate-npm-package-name": 4.0.2
   "@types/react": 19.3.4
-  "@tanstack/router-core": 1.173.1
   react: 19.3.1
   hast-util-from-html: 2.1.0
   hast-util-select: 7.0.0
@@ -131,16 +125,13 @@ catalog:
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.11
   fast-check: 4.11.1
+  "@r_masseater/workers-otel": 0.21.0
   "@r_masseater/y8": 0.31.2
   "@r_masseater/msch": 0.205.0
   "@r_masseater/y8-rules": 0.3.2
   "@r_masseater/vpa-lintframe": 0.6.2
 catalogs:
   stack:
-    "@alchemy.run/cloudflare": 2.0.0-beta.88
-    "@tanstack/react-start": 1.170.3
-    alchemy: 2.0.0-beta.88
-    elysia: 1.4.34
     radix-ui: 1.9.1
     tailwindcss: 4.3.5
     "@effect/tsgo": 0.80.0
@@ -151,15 +142,10 @@ catalogs:
     typescript: 7.1.2
     vite-plus: 1.12.0
 overrides:
-  "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
-  workerd: 1.20261223.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261210.1
   vite@*: "catalog:" # exit: unused
   glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
   "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
 allowBuilds:
-  workerd: true
-  protobufjs: false
-  "@bufbuild/buf": true
   tesseract.js: false
 permissions:
   "@r_masseater/agent-effect-plugins":
@@ -236,8 +222,6 @@ permissions:
     skills: true
   "@r_masseater/workers-otel":
     skills: true
-  "@r_masseater/workers-tracing":
-    skills: true
   "@r_masseater/y8":
     skills: true
   "@r_masseater/y8-rules":
@@ -260,7 +244,6 @@ minimumReleaseAgeExclude:
   - "@r_masseater/*"
   - effect
   - "@effect/*"
-  - alchemy
   - vite-plus
   - oxlint
   - oxlint-tsgolint
