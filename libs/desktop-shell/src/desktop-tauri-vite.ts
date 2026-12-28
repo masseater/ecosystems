@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import { toPosix } from "@r_masseater/quinvaro";
 import { Array as Arr } from "effect";
 import type { UserConfig } from "vite-plus";
 
@@ -26,7 +27,9 @@ export const tauriCargoTest = ({
 });
 
 /** @hime5 desktop-shell.desktop-tauri-vite.release-cli */
-const RELEASE_CLI = fileURLToPath(import.meta.resolve("@r_masseater/desktop-shell/release-cli"));
+const RELEASE_CLI = toPosix(
+  fileURLToPath(import.meta.resolve("@r_masseater/desktop-shell/release-cli")),
+);
 
 const release = (command: string): string => `node ${RELEASE_CLI} ${command}`;
 
