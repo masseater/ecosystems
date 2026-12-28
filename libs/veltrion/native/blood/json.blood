@@ -75,10 +75,18 @@ priv fn push_number(mut out: std.bytes.Bytes, node: std.json.DocNode) {
     out.push_str(float_text(node.as_f64() ?? 0.0))
 }
 
+priv fn small_text(digits: str) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str(if digits.starts_with("-") { "-0.0000" } else { "0.0000" })
+    for byte in std.bytes.of_str(digits) { if byte >= '0' { out.push_byte(byte) } }
+    out.into_str_lossy()
+}
+
 pub fn float_text(value: f64) -> str {
     let text: str = ""
     text.push_f64_shortest(value)
     let split = try { std.text.split_once(text, "e")? } catch { NotFound {} => return text }
+    if split.after == "-5" { return small_text(split.before) }
     if split.after.starts_with("-") { text } else { "${split.before}e+${split.after}" }
 }
 

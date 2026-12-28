@@ -75,18 +75,12 @@ impl Appender {
         }
     }
 
-    fn append(&self, lines: &[u8]) -> io::Result<()> {
+    pub fn append(&self, lines: &[u8]) -> io::Result<()> {
         self.forward(lines);
         self.record
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .write(lines)
-    }
-
-    pub fn line(&self, json: &serde_json::Value) -> io::Result<()> {
-        let mut bytes = serde_json::to_vec(json)?;
-        bytes.push(NEWLINE);
-        self.append(&bytes)
     }
 
     pub fn send_pending(&self) -> Option<Receiver<()>> {
@@ -126,9 +120,7 @@ mod tests {
         let mut spans = Appender::open(dir.path(), "traces", None).unwrap();
         let screen = spans.clone();
         spans.write_all(b"{\"resourceSpans\":").unwrap();
-        screen
-            .line(&serde_json::json!({ "resourceSpans": [] }))
-            .unwrap();
+        screen.append(b"{\"resourceSpans\":[]}\n").unwrap();
         spans.write_all(b"[]}\n").unwrap();
         let written = fs::read_to_string(dir.path().join("traces.jsonl")).unwrap();
         assert_eq!(written, "{\"resourceSpans\":[]}\n{\"resourceSpans\":[]}\n");
@@ -155,9 +147,7 @@ mod tests {
             "{\"resourceSpans\":[1]}\n"
         );
         fill();
-        screen
-            .line(&serde_json::json!({ "resourceSpans": [2] }))
-            .unwrap();
+        screen.append(b"{\"resourceSpans\":[2]}\n").unwrap();
         assert_eq!(
             fs::read_to_string(&file).unwrap(),
             "{\"resourceSpans\":[2]}\n"
