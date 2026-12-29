@@ -40,12 +40,10 @@
           "@r_masseater/y8"
         ],
         "allowedExperimentalApis": [
-          "@r_masseater/desktop-shell",
           "@r_masseater/pnpm-files",
           "@r_masseater/content-modules",
           "@r_masseater/local-rpc-server",
           "@r_masseater/node-repo",
-          "@r_masseater/schema-bindings",
           "@r_masseater/workers-otel"
         ]
       }

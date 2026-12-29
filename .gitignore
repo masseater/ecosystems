@@ -34,9 +34,7 @@ dist-ssr
 .playwright-cli/
 .vitest
 
-/target/
 /.pnpm/
-/.cargo/config.toml
 
 release-assets/
 release-reports/

@@ -15,18 +15,7 @@ catalog:
   "@pnpm/workspace.projects-reader": 1101.1.9
   "@pnpm/workspace.workspace-manifest-reader": 1100.3.4
   "@pnpm/workspace.workspace-manifest-writer": 1100.2.13
-  "@opentelemetry/browser-sdk": 0.11.0
-  "@opentelemetry/browser-instrumentation": 0.15.0
-  "@opentelemetry/sdk-trace": 3.2.0
-  "@opentelemetry/sdk-logs": 3.2.0
   "@opentelemetry/sdk-node": 0.303.0
-  "@opentelemetry/exporter-logs-otlp-http": 0.303.0
-  lucide: 1.96.0
-  "@r_masseater/dorvelin": 0.1.1
-  "@r_masseater/schema-bindings": 0.1.2
-  niconico-embed-player: 0.1.2
-  "@types/youtube": 0.3.0
-  "@tauri-apps/api": 2.13.0
   "@opentelemetry/exporter-trace-otlp-http": 0.303.0
   "@effect/sql-sqlite-node": 4.2.2
   srvx: 1.0.11
@@ -50,7 +39,6 @@ catalog:
   "@size-limit/file": 14.3.0
   publint: 0.3.25
   htmlparser2: 12.0.0
-  "@vscode/tree-sitter-wasm": 0.3.1
   fflate: 0.8.4
   lindera: 7.4.3
   string-width: 9.0.0
@@ -109,8 +97,6 @@ allowBuilds:
   protobufjs: false
   tesseract.js: false
 permissions:
-  "@r_masseater/desktop-shell":
-    skills: true
   "@r_masseater/fu4":
     skills: true
   "@r_masseater/glossary":
@@ -146,8 +132,6 @@ permissions:
   "@r_masseater/quinvaro":
     skills: true
   "@r_masseater/repo-kit":
-    skills: true
-  "@r_masseater/schema-bindings":
     skills: true
   "@r_masseater/textlint-rule-preset-ja":
     skills: true
@@ -196,6 +180,3 @@ minimumReleaseAgeExclude:
   - "@oxc-project/*"
   - "@tsrs/*"
   - "@vitest/*"
-
-cargo:
-  enabled: true

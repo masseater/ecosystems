@@ -38,7 +38,7 @@ jobs:
       - uses: $/.github/shared-actions/setup
         with:
           cache: "true"
-          toolchain: "native"
+          toolchain: "tools"
       - uses: $/.github/shared-actions/verify
         timeout-minutes: 30
         with:
@@ -113,7 +113,7 @@ jobs:
         uses: $/.github/shared-actions/setup
         with:
           cache: "true"
-          toolchain: "native"
+          toolchain: "none"
       - uses: $/.github/shared-actions/credentials
         with:
           only: ""
