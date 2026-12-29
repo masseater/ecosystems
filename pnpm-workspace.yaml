@@ -23,7 +23,7 @@ catalog:
   "@opentelemetry/exporter-logs-otlp-http": 0.303.0
   lucide: 1.96.0
   "@r_masseater/dorvelin": 0.1.1
-  "@r_masseater/schema-bindings": 0.1.0
+  "@r_masseater/schema-bindings": 0.1.1
   niconico-embed-player: 0.1.2
   "@types/youtube": 0.3.0
   "@tauri-apps/api": 2.13.0
@@ -89,9 +89,9 @@ catalog:
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.11
   fast-check: 4.11.1
-  "@r_masseater/workers-otel": 0.22.0
+  "@r_masseater/workers-otel": 0.22.1
   "@r_masseater/wism-rules": 0.9.1
-  "@r_masseater/msch": 0.213.0
+  "@r_masseater/msch": 0.213.1
 catalogs:
   stack:
     "@effect/tsgo": 0.80.0
