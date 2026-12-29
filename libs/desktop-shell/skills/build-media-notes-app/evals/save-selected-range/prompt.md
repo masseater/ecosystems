@@ -1,3 +1,0 @@
-The app `sketchbook` is a media-notes app on `@r_masseater/desktop-shell`. Its Rust side has a command `save_mark` that stores a range of the opened media, and tauri-specta generated `src/bindings.ts` for it (here `bindings.ts`).
-
-Write `src/save.ts`, exporting `SaveForm`: an Effect UI component with a 保存 button that sits under `MediaNotes`. Pressing it saves the range that the person selected on the timeline (with the M key or by dragging) for the media that is open, through `commands.saveMark`. After a successful save the screen must be ready for the next selection. When the command refuses, the person must see the command's message and be able to try again.

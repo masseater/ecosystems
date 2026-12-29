@@ -32,7 +32,7 @@ jobs:
         uses: $/.github/shared-actions/setup
         with:
           cache: "true"
-          toolchain: "native"
+          toolchain: "tools"
       - run: vp run daily
         working-directory: ${{ steps.setup.outputs.root }}
         env:
