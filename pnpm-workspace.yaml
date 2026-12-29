@@ -78,8 +78,8 @@ catalog:
   "@tanstack/oracles": 0.0.11
   fast-check: 4.11.1
   "@r_masseater/workers-otel": 0.22.1
-  "@r_masseater/wism-rules": 0.9.1
-  "@r_masseater/msch": 0.213.2
+  "@r_masseater/wism-rules": 0.9.2
+  "@r_masseater/msch": 0.214.0
 catalogs:
   stack:
     "@effect/tsgo": 0.80.0
