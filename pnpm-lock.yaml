@@ -256,8 +256,8 @@ catalogs:
       specifier: 0.213.2
       version: 0.213.2
     '@r_masseater/schema-bindings':
-      specifier: 0.1.1
-      version: 0.1.1
+      specifier: 0.1.2
+      version: 0.1.2
     '@r_masseater/vpa':
       specifier: 0.10.3
       version: 0.10.3
@@ -575,7 +575,7 @@ importers:
         version: link:../quinvaro
       '@r_masseater/schema-bindings':
         specifier: 'catalog:'
-        version: 0.1.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/node-repo@libs+node-repo)(@r_masseater/quinvaro@libs+quinvaro)(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
+        version: 0.1.2(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/node-repo@libs+node-repo)(@r_masseater/quinvaro@libs+quinvaro)(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@tauri-apps/api':
         specifier: 'catalog:'
         version: 2.13.0
@@ -2548,14 +2548,14 @@ packages:
       pathe: ^2.0.3
       tsrs: '>=7.1.0-beta.tsrs7'
 
-  '@r_masseater/schema-bindings@0.1.1':
-    resolution: {integrity: sha512-/bxqrpRjWMDptad+fcAlAxRT4u/PNYIGejnBK4RoVmetlB9WRXLea5Dum7YdlMsAeY9wBumSBXaab/H5/ngEbg==}
+  '@r_masseater/schema-bindings@0.1.2':
+    resolution: {integrity: sha512-7XK6Ed225/3/M3ccrO3zY7Ap4WSYpMRGUbZ9kDt7VzjWMnByrzzjkZLUtxZgTsXYgvP6tYm6fDCHSEBiRYCzdA==}
     engines: {node: '>=26.13.1'}
     peerDependencies:
       '@effect/platform-node-shared': ^4.1.0
       '@effect/sql-sqlite-node': ^4.1.0
-      '@r_masseater/node-repo': ~0.20.1
-      '@r_masseater/quinvaro': ~0.5.1
+      '@r_masseater/node-repo': ~0.21.3
+      '@r_masseater/quinvaro': ~0.5.5
       '@vscode/tree-sitter-wasm': '>=0.3.1'
       effect: ^4.1.0
       quicktype-core: '>=26.0.0'
@@ -7878,7 +7878,7 @@ snapshots:
       pathe: 2.0.3
       tsrs: 7.1.0
 
-  '@r_masseater/schema-bindings@0.1.1(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/node-repo@libs+node-repo)(@r_masseater/quinvaro@libs+quinvaro)(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))':
+  '@r_masseater/schema-bindings@0.1.2(@effect/platform-node-shared@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/node-repo@libs+node-repo)(@r_masseater/quinvaro@libs+quinvaro)(@vscode/tree-sitter-wasm@0.3.1)(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))':
     dependencies:
       '@effect/platform-node-shared': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@effect/sql-sqlite-node': 4.2.2(effect@4.2.2(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
