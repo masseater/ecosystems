@@ -43,7 +43,7 @@ catalog:
   lindera: 7.4.3
   string-width: 9.0.0
   "@textlint/kernel": 16.2.2
-  minimatch: 11.0.27
+  minimatch: 11.0.28
   pathe: 2.0.3
   textlint: 16.2.2
   sentence-splitter: 5.1.2
