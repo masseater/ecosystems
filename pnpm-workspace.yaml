@@ -17,7 +17,7 @@ catalog:
   "@pnpm/workspace.workspace-manifest-writer": 1100.2.13
   "@opentelemetry/sdk-node": 0.303.0
   "@opentelemetry/exporter-trace-otlp-http": 0.303.0
-  "@effect/sql-sqlite-node": 4.2.2
+  "@effect/sql-sqlite-node": 4.2.3
   srvx: 1.0.11
   "@npmcli/package-json": 8.0.1
   "@types/npmcli__package-json": 4.0.4
@@ -26,9 +26,9 @@ catalog:
   "@bufbuild/protobuf": 2.17.0
   "@r_masseater/vpa": 0.10.3
   "@r_masseater/vpa-attw": 0.5.5
-  "@effect/platform-node": 4.2.2
-  "@effect/platform-node-shared": 4.2.2
-  "@effect/vitest": 4.2.2
+  "@effect/platform-node": 4.2.3
+  "@effect/platform-node-shared": 4.2.3
+  "@effect/vitest": 4.2.3
   "@types/node": 26.6.12
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   "@types/hast": 3.0.5
@@ -48,7 +48,7 @@ catalog:
   textlint: 16.2.2
   sentence-splitter: 5.1.2
   ts-content-mapper: 0.2.0
-  "@effect/ai-openrouter": 4.2.2
+  "@effect/ai-openrouter": 4.2.3
   "@jupyterlab/nbformat": 4.7.0
   "@kenjiuno/msgreader": 1.29.0
   "@plussub/srt-vtt-parser": 2.0.5
@@ -83,7 +83,7 @@ catalog:
 catalogs:
   stack:
     "@effect/tsgo": 0.81.1
-    effect: 4.2.2
+    effect: 4.2.3
     fallow: 4.1.0
     fallow-type-aware: 4.1.0
     tsrs: 7.1.0
