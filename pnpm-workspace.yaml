@@ -91,8 +91,8 @@ catalogs:
     vite-plus: 1.12.0
 overrides:
   vite@*: "catalog:" # exit: unused
-  glob@>=13.0.5 <=14.0.5: ^14.0.6 # exit: unused
   "sentence-splitter>@textlint/ast-node-types": "catalog:" # exit: npm:sentence-splitter allows @textlint/ast-node-types@>=16
+  glob@>=9.2.0 <15.0.14: ^15.0.14 # exit: unused
 allowBuilds:
   protobufjs: false
   tesseract.js: false
