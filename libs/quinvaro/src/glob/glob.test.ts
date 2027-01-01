@@ -1,7 +1,7 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation, Verdict } from "@tanstack/oracles";
-import { Array as Arr, Option, String as Str } from "effect";
-import { array, boolean, constantFrom, oneof, record, tuple } from "fast-check";
+import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { array, boolean, constantFrom, oneof, record } from "fast-check";
 
 import { matcher, selects } from "./glob.ts";
 
@@ -68,16 +68,24 @@ interface MatchCursor {
   readonly pathIndex: number;
 }
 
-/** @hime5 quinvaro.test.glob.path-segment-arb */
-const pathSegmentArb = oneof(
-  constantFrom(...NAMES),
-  tuple(constantFrom(...NAMES), constantFrom(...EXTENSIONS)).map(([name, ext]) => `${name}.${ext}`),
+/** @hime5 quinvaro.test.glob.file-names */
+const FILE_NAMES: readonly string[] = pipe(
+  NAMES,
+  Arr.flatMap((name) =>
+    pipe(
+      EXTENSIONS,
+      Arr.map((extension) => `${name}.${extension}`),
+    ),
+  ),
 );
 
 /** @hime5 quinvaro.test.glob.path-arb */
-const pathArb = array(pathSegmentArb, { minLength: ONE, maxLength: MAX_DEPTH }).map((parts) =>
-  Arr.join(parts, SLASH),
-);
+const pathArb = array(oneof(constantFrom(...NAMES), constantFrom(...FILE_NAMES)), {
+  minLength: ONE,
+  maxLength: MAX_DEPTH,
+});
+
+const pathOf = (segments: readonly string[]): string => Arr.join(segments, SLASH);
 
 const collapseGlobstars = (tokens: readonly string[]): readonly string[] => {
   const result: string[] = [];
@@ -94,17 +102,29 @@ const collapseGlobstars = (tokens: readonly string[]): readonly string[] => {
 const patternArb = array(constantFrom(...PATTERN_TOKENS), {
   minLength: ONE,
   maxLength: MAX_DEPTH,
-}).map((tokens) => Arr.join(collapseGlobstars(tokens), SLASH));
+});
 
-const formatRule = ([negated, pattern]: readonly [boolean, string]): string => {
-  if (negated) {
-    return `${NEGATION}${pattern}`;
+const patternOf = (tokens: readonly string[]): string => pathOf(collapseGlobstars(tokens));
+
+const patternsOf = Arr.map(patternOf);
+
+/** @hime5 quinvaro.test.glob.rule */
+interface Rule {
+  readonly isNegated: boolean;
+  readonly tokens: readonly string[];
+}
+
+const formatRule = ({ isNegated, tokens }: Rule): string => {
+  if (isNegated) {
+    return `${NEGATION}${patternOf(tokens)}`;
   }
-  return pattern;
+  return patternOf(tokens);
 };
 
+const formatRules = Arr.map(formatRule);
+
 /** @hime5 quinvaro.test.glob.rule-arb */
-const ruleArb = tuple(boolean(), patternArb).map((pair) => formatRule(pair));
+const ruleArb = record({ isNegated: boolean(), tokens: patternArb });
 
 const matchSingleSegment = (patternSegment: string, pathSegment: string): boolean => {
   if (patternSegment === STAR) {
@@ -169,6 +189,58 @@ const matchAnySpec = (patterns: readonly string[], candidate: string): boolean =
   return false;
 };
 
+/** @hime5 quinvaro.test.glob.overridden */
+const OVERRIDDEN = "an exclusion matches an included path";
+
+/** @hime5 quinvaro.test.glob.sides */
+interface Sides {
+  readonly isIncluded: boolean;
+  readonly isExcluded: boolean;
+}
+
+/** @hime5 quinvaro.test.glob.selection */
+interface Selection {
+  readonly rules: readonly Rule[];
+  readonly path: readonly string[];
+}
+
+const sidesOf = ({ rules, path }: Selection): Sides => {
+  const matching = pipe(
+    rules,
+    Arr.filter(({ tokens }) => matchOneSpec(patternOf(tokens), pathOf(path))),
+  );
+  return {
+    isIncluded: pipe(
+      matching,
+      Arr.some(({ isNegated }) => !isNegated),
+    ),
+    isExcluded: pipe(
+      matching,
+      Arr.some(({ isNegated }) => isNegated),
+    ),
+  };
+};
+
+const starsFor = Arr.map((): string => STAR);
+
+const excludedLast = ({ rules, path }: Selection): Selection => ({
+  rules: [
+    ...rules.slice(-ONE),
+    { isNegated: false, tokens: starsFor(path) },
+    { isNegated: true, tokens: [GLOBSTAR] },
+  ],
+  path,
+});
+
+const excludedFirst = ({ rules, path }: Selection): Selection => ({
+  rules: [
+    { isNegated: true, tokens: starsFor(path) },
+    ...rules.slice(-ONE),
+    { isNegated: false, tokens: [GLOBSTAR] },
+  ],
+  path,
+});
+
 const observedAt = (observations: readonly Observation[], checkpoint: string): unknown => {
   for (const entry of observations) {
     if (entry.checkpoint === checkpoint) {
@@ -202,9 +274,9 @@ oracleProperty({
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
   },
-  model: (plan) => matchAnySpec(plan.patterns, plan.path),
+  model: (plan) => matchAnySpec(patternsOf(plan.patterns), pathOf(plan.path)),
   driver: (plan, observe) => {
-    observe("result", matcher(plan.patterns)(plan.path));
+    observe("result", matcher(patternsOf(plan.patterns))(pathOf(plan.path)));
   },
   check: (_plan, observations, expected) =>
     checkResult(observations, "matcher disjunctive dot-enabled glob matching", expected),
@@ -222,26 +294,27 @@ oracleProperty({
   },
   histories: {
     arbitrary: record({
-      patterns: array(ruleArb, { minLength: ZERO, maxLength: MAX_DEPTH }),
+      rules: array(ruleArb, { minLength: ZERO, maxLength: MAX_DEPTH }),
       path: pathArb,
     }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
+    states: [OVERRIDDEN],
+    constructed: [
+      { name: "an exclusion after the inclusion", enters: [OVERRIDDEN], build: excludedLast },
+      { name: "an exclusion before the inclusion", enters: [OVERRIDDEN], build: excludedFirst },
+    ],
   },
   model: (plan) => {
-    const included: string[] = [];
-    const excluded: string[] = [];
-    for (const pattern of plan.patterns) {
-      if (Str.startsWith(NEGATION)(pattern)) {
-        excluded.push(Str.slice(NEGATION.length)(pattern));
-      } else {
-        included.push(pattern);
-      }
-    }
-    return matchAnySpec(included, plan.path) && !matchAnySpec(excluded, plan.path);
+    const { isIncluded, isExcluded } = sidesOf(plan);
+    return isIncluded && !isExcluded;
   },
   driver: (plan, observe) => {
-    observe("result", selects(plan.patterns)(plan.path));
+    const { isIncluded, isExcluded } = sidesOf(plan);
+    if (isIncluded && isExcluded) {
+      observe("reach", OVERRIDDEN);
+    }
+    observe("result", selects(formatRules(plan.rules))(pathOf(plan.path)));
   },
   check: (_plan, observations, expected) =>
     checkResult(observations, "selects inclusion minus negation", expected),

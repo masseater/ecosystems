@@ -139,10 +139,6 @@ describe("the mark of a judged commit", () => {
     expect(marked(new Set(["c3"]), MAIN)).toBe(NO_MARK);
   });
 
-  test("is not left when the marks of earlier runs could not be read", () => {
-    expect(marked(undefined, MAIN)).toBe(NO_MARK);
-  });
-
   test("is not left for the merge commit of a pull request, which no branch holds", () => {
     expect(marked(new Set(), "refs/pull/1/merge")).toBe(NO_MARK);
   });
@@ -189,7 +185,6 @@ interface Act {
   readonly drops: number;
   readonly again: number;
   readonly ends: boolean;
-  readonly reads: boolean;
 }
 
 /** @hime5 ecosystems.test.verify-base.graph */
@@ -299,9 +294,8 @@ const comparedIn = (graph: Graph, before: string, head: string): unknown => {
   return compared(parting, now.filter((sha) => !old.includes(sha)).length);
 };
 
-const chosenIn = ({ graph, started, tip, marks }: World, { reads }: Act): Chosen => {
+const chosenIn = ({ graph, started, tip, marks: judged }: World): Chosen => {
   const [run = { event: DAILY, head: tip }] = started.toReversed();
-  const judged = [marks].find(() => reads);
   const listed = lineage(graph, run.head).map((sha) => ({
     sha,
     parent: mainline(graph, sha)[ONE] ?? "",
@@ -331,12 +325,8 @@ const endedIn = (world: World, { ends }: Act, chosen: Chosen): World => {
   };
 };
 
-const uncheckedIn = (
-  { graph, checked }: World,
-  { ends, reads }: Act,
-  head: string,
-): readonly string[] => {
-  if (!ends || !reads) {
+const uncheckedIn = ({ graph, checked }: World, { ends }: Act, head: string): readonly string[] => {
+  if (!ends) {
     return [];
   }
   return lineage(graph, head).filter((sha) => !checked.has(sha));
@@ -359,7 +349,7 @@ const ranBy = (world: World, acts: readonly Act[]): readonly Seen[] => {
     return [];
   }
   const begun = startedIn(world, act);
-  const chosen = chosenIn(begun, act);
+  const chosen = chosenIn(begun);
   const { run, base, range } = chosen;
   const ended = endedIn(begun, act, chosen);
   const fetched = fetchedBy(ended.graph, run.head, Number(base.depth));
@@ -377,7 +367,6 @@ const actArb = record({
   drops: integer({ min: ONE, max: MAX_DROPS }),
   again: integer({ min: NONE, max: MAX_ACTS }),
   ends: boolean(),
-  reads: constantFrom(true, true, true, false),
 });
 
 oracleProperty({
@@ -388,7 +377,7 @@ oracleProperty({
   ],
   law: {
     statement:
-      "Whatever runs were cancelled, broke, were started again or followed a force push, a run that reads the marks and checks its commits to the end leaves no commit of its branch unchecked, always checks its own commit, and fetches enough history to reach its base.",
+      "Whatever runs were cancelled, broke, were started again or followed a force push, a run that checks its commits to the end leaves no commit of its branch unchecked, always checks its own commit, and fetches enough history to reach its base.",
     authority: ".github/shared-actions/verify/action.yml",
     limits:
       "Holds from the first judged commit on, for as long as the marks are kept, and for runs that choose their base one after another.",

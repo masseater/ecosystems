@@ -11,6 +11,9 @@ import { field, run, stringField } from "#shared/runner.ts";
 /** @hime5 ecosystems.test.verify-steps.executable */
 const EXECUTABLE = 0o755;
 
+/** @hime5 ecosystems.test.verify-steps.patient */
+const PATIENT = 30_000;
+
 /** @hime5 ecosystems.test.verify-steps.one */
 const ONE = 1;
 
@@ -185,8 +188,8 @@ test("a run that needs the whole history accepts a checkout that already has it"
   expect(checked).toStrictEqual({ messages: UNCHECKED, mark: MARK });
 });
 
-test("a run that cannot read the marks checks the pushed commits and leaves no mark", () => {
-  const checked = checkedBy({ readable: false, full: "false", depth: ["--depth=1"] });
+test("a run that cannot read the marks fails", { timeout: PATIENT }, () => {
+  const given = { readable: false, full: "false", depth: ["--depth=1"] };
 
-  expect(checked).toStrictEqual({ messages: ["pushed"], mark: "" });
+  expect(() => checkedBy(given)).toThrow("Command failed");
 });

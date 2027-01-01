@@ -10,84 +10,84 @@ export interface Cache {
   readonly lastAccessedAt: string;
 }
 
-/** @hime5 ecosystems.prune-caches.kind */
-interface Kind {
-  readonly prefix: string;
-  readonly groupOf: (fields: readonly string[]) => string;
-  readonly savedByEveryRun: boolean;
-}
-
 /** @hime5 ecosystems.prune-caches.key-separator */
 const KEY_SEPARATOR = "-";
 
-/** @hime5 ecosystems.prune-caches.one-group */
-const ONE_GROUP = "";
+/** @hime5 ecosystems.prune-caches.object-separator */
+const OBJECT_SEPARATOR = "/";
 
-const together = (): string => ONE_GROUP;
+/** @hime5 ecosystems.prune-caches.run-id */
+const RUN_ID = /^\d{7,}$/u;
 
-const byPlatform = ([system = "", architecture = ""]: readonly string[]): string =>
-  [system, architecture].join(KEY_SEPARATOR);
+/** @hime5 ecosystems.prune-caches.attempt */
+const ATTEMPT = /^[1-9]\d*$/u;
 
-const byShard = ([shard = "", of = "", shards = ""]: readonly string[]): string => {
-  if (of !== "of") {
-    return ONE_GROUP;
-  }
-  return [shard, of, shards].join(KEY_SEPARATOR);
-};
+/** @hime5 ecosystems.prune-caches.content-hash */
+const CONTENT_HASH = /^(?=.*\d)[\da-f]{7,}$/u;
 
-/** @hime5 ecosystems.prune-caches.kinds */
-const KINDS: readonly Kind[] = [
-  { prefix: "pnpm-store-", groupOf: byPlatform, savedByEveryRun: false },
-  { prefix: "vpa-tools-", groupOf: byPlatform, savedByEveryRun: false },
-  { prefix: "pnpm-metadata-", groupOf: together, savedByEveryRun: false },
-  { prefix: "vite-task-", groupOf: byPlatform, savedByEveryRun: true },
-  { prefix: "msch-", groupOf: byShard, savedByEveryRun: true },
-];
-
-/** @hime5 ecosystems.prune-caches.retired */
-const RETIRED: readonly string[] = ["vite-plus-", "mise-v1-", "oxlint-plugin-decision-"];
-
-/** @hime5 ecosystems.prune-caches.abandoned-after */
-const ABANDONED_AFTER = 604_800_000;
+/** @hime5 ecosystems.prune-caches.version */
+const VERSION = /^(?:v\d+|v?\d+(?:\.\d+)+)$/u;
 
 /** @hime5 ecosystems.prune-caches.max-removals */
 export const MAX_REMOVALS = 200;
 
+/** @hime5 ecosystems.prune-caches.max-bytes */
+export const MAX_BYTES = 9_000_000_000;
+
 /** @hime5 ecosystems.prune-caches.none */
 const NONE = 0;
 
-const staleOfKind = (
-  newestFirst: readonly Cache[],
-  { prefix, groupOf, savedByEveryRun }: Kind,
-  now: number,
-): readonly Cache[] => {
-  const seen = new Set<string>();
-  return newestFirst
-    .filter(({ key }) => key.startsWith(prefix))
-    .filter(({ key, createdAt }) => {
-      const group = groupOf(key.slice(prefix.length).split(KEY_SEPARATOR));
-      const replaced = seen.has(group);
-      seen.add(group);
-      return replaced || (savedByEveryRun && now - Date.parse(createdAt) > ABANDONED_AFTER);
+/** @hime5 ecosystems.prune-caches.one */
+const ONE = 1;
+
+const namesGeneration = (part: string, before: string): boolean =>
+  RUN_ID.test(part) ||
+  CONTENT_HASH.test(part) ||
+  VERSION.test(part) ||
+  (RUN_ID.test(before) && ATTEMPT.test(part));
+
+export const seriesOf = (key: string): string => {
+  const parts = key.split(KEY_SEPARATOR);
+  return parts
+    .filter((part, index) => !namesGeneration(part, parts[index - ONE] ?? ""))
+    .join(KEY_SEPARATOR);
+};
+
+const bytesOf = (caches: readonly Cache[]): number => {
+  let bytes = NONE;
+  for (const { sizeInBytes } of caches) {
+    bytes += sizeInBytes;
+  }
+  return bytes;
+};
+
+const isReplaced = (newestFirst: readonly Cache[]): ((cache: Cache) => boolean) => {
+  const newest = new Map(newestFirst.toReversed().map((cache) => [seriesOf(cache.key), cache]));
+  return (cache) =>
+    !cache.key.includes(OBJECT_SEPARATOR) && newest.get(seriesOf(cache.key)) !== cache;
+};
+
+const overLimit = (caches: readonly Cache[]): readonly Cache[] => {
+  let excess = bytesOf(caches) - MAX_BYTES;
+  return caches
+    .toSorted((one, other) => Date.parse(one.lastAccessedAt) - Date.parse(other.lastAccessedAt))
+    .filter(({ sizeInBytes }) => {
+      const isOver = excess > NONE;
+      excess -= sizeInBytes;
+      return isOver;
     });
 };
 
 export const staleOf = (caches: readonly Cache[], defaultRef: string): readonly Cache[] => {
-  const [latestUse = ""] = caches
-    .map(({ lastAccessedAt }) => lastAccessedAt)
-    .toSorted()
-    .toReversed();
-  const newestFirst = caches.toSorted(
-    (one, other) => Date.parse(other.createdAt) - Date.parse(one.createdAt),
-  );
-  const onDefault = newestFirst.filter(({ ref }) => ref === defaultRef);
-  return [
-    ...newestFirst.filter(({ ref }) => ref !== defaultRef),
-    ...onDefault.filter(({ key }) => RETIRED.some((prefix) => key.startsWith(prefix))),
-    ...KINDS.flatMap((kind) => staleOfKind(onDefault, kind, Date.parse(latestUse))),
-  ]
-    .toSorted((one, other) => other.sizeInBytes - one.sizeInBytes)
-    .slice(NONE, MAX_REMOVALS);
+  const onDefault = caches
+    .filter(({ ref }) => ref === defaultRef)
+    .toSorted((one, other) => Date.parse(other.createdAt) - Date.parse(one.createdAt));
+  const replaced = new Set(onDefault.filter(isReplaced(onDefault)));
+  const outdated = caches
+    .filter((cache) => cache.ref !== defaultRef || replaced.has(cache))
+    .toSorted((one, other) => other.sizeInBytes - one.sizeInBytes);
+  const current = onDefault.filter((cache) => !replaced.has(cache));
+  return [...outdated, ...overLimit(current)].slice(NONE, MAX_REMOVALS);
 };
 
 export const cachesIn = (pages: unknown): readonly Cache[] => {
@@ -113,41 +113,56 @@ const TOP_BY_SIZE = 20;
 /** @hime5 ecosystems.prune-caches.bytes-per-megabyte */
 const BYTES_PER_MEGABYTE = 1_048_576;
 
-const megabytes = (caches: readonly Cache[]): string => {
-  let bytes = NONE;
-  for (const { sizeInBytes } of caches) {
-    bytes += sizeInBytes;
-  }
-  return `${String(Math.round(bytes / BYTES_PER_MEGABYTE))}MB`;
-};
+const megabytes = (caches: readonly Cache[]): string =>
+  `${String(Math.round(bytesOf(caches) / BYTES_PER_MEGABYTE))}MB`;
 
 const summary = (caches: readonly Cache[]): string =>
   `${String(caches.length)} caches, ${megabytes(caches)}`;
 
-const removed = (route: string, token: string, { id, key }: Cache): boolean => {
+const removed = (route: string, token: string, { id }: Cache): boolean => {
   try {
     run("gh", ["api", "-X", "DELETE", `${route}/${String(id)}`], { env: { GH_TOKEN: token } });
     return true;
   } catch (error) {
-    console.log(`::warning::${key} stays for the next run: ${String(error)}`);
+    console.log(String(error));
     return false;
   }
+};
+
+const stillListed = (
+  refused: readonly Cache[],
+  listed: () => readonly Cache[],
+): readonly Cache[] => {
+  if (refused.length === NONE) {
+    return [];
+  }
+  const ids = new Set(listed().map(({ id }) => id));
+  return refused.filter(({ id }) => ids.has(id));
 };
 
 if (import.meta.main) {
   const token = env("GH_TOKEN");
   const route = `repos/${env("GITHUB_REPOSITORY")}/actions/caches`;
   const defaultRef = `refs/heads/${optionalEnv("DEFAULT_BRANCH") ?? "main"}`;
-  const caches = cachesIn(ghJson(["--paginate", "--slurp", `${route}?per_page=100`], token));
+  const listed = (): readonly Cache[] =>
+    cachesIn(ghJson(["--paginate", "--slurp", `${route}?per_page=100`], token));
+  const caches = listed();
   const stale = staleOf(caches, defaultRef);
-  const gone = new Set(stale.filter((cache) => removed(route, token, cache)));
+  const left = stillListed(
+    stale.filter((cache) => !removed(route, token, cache)),
+    listed,
+  );
+  const gone = new Set(stale.filter((cache) => !left.includes(cache)));
   const kept = caches.filter((cache) => !gone.has(cache));
   console.log(`${summary(kept)}, after removing ${summary([...gone])}`);
   const largestFirst = kept.toSorted((one, other) => other.sizeInBytes - one.sizeInBytes);
   for (const cache of largestFirst.slice(NONE, TOP_BY_SIZE)) {
     console.log(`${megabytes([cache])} ${cache.ref} ${cache.key} ${cache.lastAccessedAt}`);
   }
-  if (stale.length > NONE && gone.size === NONE) {
+  if (left.length > NONE) {
+    console.log(
+      `::error::GitHub did not delete ${summary(left)}: ${left.map(({ key }) => key).join(", ")}`,
+    );
     process.exitCode = EXIT_FAILURE;
   }
 }
