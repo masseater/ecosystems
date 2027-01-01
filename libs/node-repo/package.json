@@ -29,7 +29,8 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/command.mjs"
+    "./dist/command.mjs",
+    "./src/command/command.ts"
   ],
   "imports": {
     "#/*": "./src/*"

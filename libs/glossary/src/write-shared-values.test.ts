@@ -2,7 +2,7 @@ import { Array as Arr, pipe } from "effect";
 import { minimatch } from "minimatch";
 import { describe, expect, test } from "vite-plus/test";
 
-import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "./index.ts";
+import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "./glossary.ts";
 
 /** @hime5 glossary.test.write-shared-values.include-solutions */
 const INCLUDE_SOLUTIONS = {

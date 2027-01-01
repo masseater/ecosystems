@@ -5,7 +5,7 @@ import { createLinter } from "textlint";
 import { loadBuiltinPlugins } from "textlint/lib/src/loader/TextlintrcLoader.js";
 import { describe, expect, test } from "vite-plus/test";
 
-import preset from "./index.ts";
+import { preset } from "./textlint-rule-preset-ja.ts";
 
 /** @hime5 textlint-rule-preset-ja.test.index.file */
 const FILE = "doc.md";

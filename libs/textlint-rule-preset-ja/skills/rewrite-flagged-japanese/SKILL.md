@@ -149,6 +149,6 @@ Run textlint on the edited files. The task is done when no `@r_masseater/ja/*` f
 - [no-koto-ga-dekiru](../../src/check-koto-ga-dekiru/no-koto-ga-dekiru.ts)
 - [no-nowa-karada](../../src/check-nowa-karada/no-nowa-karada.ts)
 - [no-ni-aru-file](../../src/check-ni-aru-file/no-ni-aru-file.ts)
-- [the tests of the rules](../../src/index.boundary.test.ts)
+- [the tests of the rules](../../src/textlint-rule-preset-ja.boundary.test.ts)
 - [sentence splitting](../../src/sentences/sentences.ts)
 - [task check](../../src/skill-tasks.boundary.test.ts)
