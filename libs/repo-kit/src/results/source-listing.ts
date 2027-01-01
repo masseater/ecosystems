@@ -1,26 +1,23 @@
-import { JSON_EXTENSION } from "@r_masseater/glossary";
+import {
+  DECLARATION_EXTENSIONS,
+  JSON_EXTENSION,
+  NODE_MODULES_DIRECTORY,
+  SCRIPT_EXTENSIONS,
+} from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { RepositoryFiles } from "#/repository-files.ts";
-import { DECLARATIONS_SUFFIXES, SCRIPT_SUFFIXES } from "#/script-suffixes.ts";
-
-/** @hime5 repo-kit.source-listing.jsx-extension */
-const JSX_EXTENSION = ".jsx";
 
 /** @hime5 repo-kit.source-listing.source-extensions */
 const SOURCE_EXTENSIONS: readonly string[] = [
-  ...DECLARATIONS_SUFFIXES,
-  ...pipe(
-    SCRIPT_SUFFIXES,
-    Arr.map(([script]) => script),
-  ),
-  JSX_EXTENSION,
+  ...DECLARATION_EXTENSIONS,
+  ...SCRIPT_EXTENSIONS,
   JSON_EXTENSION,
 ];
 
 /** @hime5 repo-kit.source-listing.skipped-directories */
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
-  "node_modules",
+  NODE_MODULES_DIRECTORY,
   "bower_components",
   "jspm_packages",
 ]);
