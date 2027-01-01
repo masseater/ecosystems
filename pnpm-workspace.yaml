@@ -79,7 +79,7 @@ catalog:
   fast-check: 4.11.1
   "@r_masseater/workers-otel": 0.23.2
   "@r_masseater/wism-rules": 0.9.2
-  "@r_masseater/msch": 0.216.12
+  "@r_masseater/msch": 0.216.15
 catalogs:
   stack:
     "@effect/tsgo": 0.81.1
