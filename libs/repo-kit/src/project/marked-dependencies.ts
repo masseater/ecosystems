@@ -1,4 +1,4 @@
-import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
+import { DECLARATION_EXTENSIONS, NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { runtimeDependencyNames } from "@r_masseater/pnpm-files";
 import { installedPackageJson } from "@r_masseater/pnpm-files/node";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
@@ -26,9 +26,6 @@ const OWN_KIND = "declares";
 /** @hime5 repo-kit.marked-dependencies.reach-kind */
 const REACH_KIND = "reaches";
 
-/** @hime5 repo-kit.marked-dependencies.declaration-suffixes */
-const DECLARATION_SUFFIXES: readonly string[] = [".d.ts", ".d.mts", ".d.cts"];
-
 /** @hime5 repo-kit.marked-dependencies.stored-mark-json */
 const StoredMarkJson = Schema.fromJsonString(
   Schema.Struct({ identity: Schema.String, marked: Schema.Boolean }),
@@ -42,7 +39,7 @@ export interface MarkScope extends StoreScope {
 const isDeclarationFile = (file: string): boolean =>
   !pipe(Str.split(file, PATH_SEPARATOR), Arr.contains(NODE_MODULES_DIRECTORY)) &&
   pipe(
-    DECLARATION_SUFFIXES,
+    DECLARATION_EXTENSIONS,
     Arr.some((suffix) => Str.endsWith(suffix)(file)),
   );
 

@@ -1,3 +1,4 @@
+import { SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
 import { extensionOf } from "@r_masseater/quinvaro";
 import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
@@ -19,12 +20,7 @@ import type { Inline, Search, Word } from "#/sentences/index.ts";
 const EXTENSIONS: ReadonlySet<string> = new Set([
   ".md",
   ".mdx",
-  ".ts",
-  ".tsx",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
+  ...SCRIPT_EXTENSIONS,
   ".json",
   ".jsonc",
   ".yaml",

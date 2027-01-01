@@ -1,19 +1,20 @@
-/** @hime5 repo-kit.script-suffixes.declarations-suffixes */
-export const DECLARATIONS_SUFFIXES: readonly string[] = [
-  ".d.ts",
-  ".d.mts",
-  ".d.cts",
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".mtsx",
-  ".cts",
-  ".ctsx",
-];
+import {
+  DECLARATION_EXTENSION,
+  DECLARATION_EXTENSIONS,
+  SCRIPT_EXTENSION,
+} from "@r_masseater/glossary";
+
+export const DECLARATIONS_SUFFIXES = [
+  ...DECLARATION_EXTENSIONS,
+  SCRIPT_EXTENSION.ts,
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.mts,
+  SCRIPT_EXTENSION.cts,
+] as const;
 
 /** @hime5 repo-kit.script-suffixes.script-suffixes */
-export const SCRIPT_SUFFIXES: readonly (readonly [string, string])[] = [
-  [".js", ".d.ts"],
-  [".mjs", ".d.mts"],
-  [".cjs", ".d.cts"],
-];
+export const SCRIPT_SUFFIXES = [
+  [SCRIPT_EXTENSION.js, DECLARATION_EXTENSION.ts],
+  [SCRIPT_EXTENSION.mjs, DECLARATION_EXTENSION.mts],
+  [SCRIPT_EXTENSION.cjs, DECLARATION_EXTENSION.cts],
+] as const;
