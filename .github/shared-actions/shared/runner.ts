@@ -7,18 +7,18 @@ import { setTimeout as delay } from "node:timers/promises";
 /** @hime5 ecosystems.runner.max-output-bytes */
 const MAX_OUTPUT_BYTES = 268_435_456;
 
-export const env = (name: string): string => {
-  const value = process.env[name];
-  if (value === undefined || value === "") {
-    throw new Error(`${name} is not set`);
-  }
-  return value;
-};
-
 export const optionalEnv = (name: string): string | undefined => {
   const value = process.env[name];
   if (value === undefined || value === "") {
     return undefined;
+  }
+  return value;
+};
+
+export const env = (name: string): string => {
+  const value = optionalEnv(name);
+  if (value === undefined) {
+    throw new Error(`${name} is not set`);
   }
   return value;
 };

@@ -1,4 +1,4 @@
-import { Array as Arr, String as Str, pipe } from "effect";
+import { Array as Arr, String as Str, identity, pipe } from "effect";
 
 import type { Document, Unreadable } from "./parser.ts";
 
@@ -27,34 +27,23 @@ export const withUnreadable =
 
 export const isBinary = (text: string): boolean => Str.includes(NUL)(text);
 
-const pathIn = (name: string, part: string): string => {
-  if (part === ITSELF) {
-    return name;
-  }
-  return `${name}/${part}`;
-};
-
-export const partsInside =
-  (name: string) =>
+const renamed =
+  (name: string, nameOf: (part: string) => string) =>
   (document: Document): readonly Unreadable[] =>
     pipe(
       unreadableIn(document),
-      Arr.map((part) => ({ name: pathIn(name, part.name), reason: part.reason })),
+      Arr.map((part) => {
+        if (part.name === ITSELF) {
+          return { name, reason: part.reason };
+        }
+        return { name: nameOf(part.name), reason: part.reason };
+      }),
     );
 
-const nameOr = (name: string, part: string): string => {
-  if (part === ITSELF) {
-    return name;
-  }
-  return part;
-};
+export const partsInside = (name: string): ((document: Document) => readonly Unreadable[]) =>
+  renamed(name, (part) => `${name}/${part}`);
 
 export const called =
   (name: string) =>
   (document: Document): Document =>
-    withUnreadable(
-      pipe(
-        unreadableIn(document),
-        Arr.map((part) => ({ name: nameOr(name, part.name), reason: part.reason })),
-      ),
-    )(document);
+    withUnreadable(renamed(name, identity)(document))(document);
