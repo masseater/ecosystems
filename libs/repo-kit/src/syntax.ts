@@ -172,16 +172,10 @@ export const referencedSymbols =
     return uniqueByReference(symbols);
   };
 
-export const lineOf = (node: Node): number => {
+export const positionOf = (node: Node): Readonly<{ line: number; column: number }> => {
   const sourceFile = node.getSourceFile();
-  return sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + POSITION_BASE;
-};
-
-export const columnOf = (node: Node): number => {
-  const sourceFile = node.getSourceFile();
-  return (
-    sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + POSITION_BASE
-  );
+  const { line, character } = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+  return { line: line + POSITION_BASE, column: character + POSITION_BASE };
 };
 
 export const contains =

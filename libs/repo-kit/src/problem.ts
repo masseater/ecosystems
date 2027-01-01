@@ -1,7 +1,7 @@
 import { Array as Arr, Order, Schema, pipe } from "effect";
 import type { Node } from "tsrs/ast";
 
-import { columnOf, lineOf } from "./syntax.ts";
+import { positionOf } from "./syntax.ts";
 
 /** @hime5 repo-kit.problem.rule-name-schema */
 const RuleNameSchema = Schema.String.check(Schema.isPattern(/^[a-z]+(?:-[a-z]+)*$/u));
@@ -61,8 +61,7 @@ export const problemAt =
   ({ rule, message }: Finding) =>
   (node: Node): Problem => ({
     file: node.getSourceFile().fileName,
-    line: lineOf(node),
-    column: columnOf(node),
+    ...positionOf(node),
     rule,
     message,
   });
