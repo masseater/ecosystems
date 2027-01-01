@@ -1,5 +1,5 @@
 name: telemetry-files
-description: Record the processes that are still alive and what each one waits on, stop the OpenTelemetry Collector that setup started, and keep its files and the run summary of vp as an artifact of this job
+description: Record the processes that are still alive and what each one waits on, stop the OpenTelemetry Collector that setup started, and keep its files and the run summary of vp as an artifact of this job. The job fails, after its files are kept, when the collector was not running or vp left no run summary
 inputs:
   suffix:
     required: true
@@ -7,7 +7,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
+    - id: collect
+      shell: bash
       env:
         OTEL_FILES: ${{ runner.temp }}/otel
       run: |
@@ -18,15 +19,30 @@ runs:
           sudo cat "/proc/$pid/syscall" 2>/dev/null
           sudo ls -l "/proc/$pid/fd" 2>/dev/null
         done > "$OTEL_FILES/blocked.txt" || true
+        status=0
         if pid="$(pgrep -x otelcol)"; then
           kill -INT "$pid"
           tail --pid="$pid" -f /dev/null
         else
-          echo "::warning::the OpenTelemetry Collector was not running, so its files may be incomplete"
+          echo "::error::the OpenTelemetry Collector was not running, so its files may be incomplete"
+          status=1
         fi
-        cp node_modules/.vite/task-cache/*/last-summary.json "$OTEL_FILES/vp-summary.json" ||
-          echo "::warning::vp left no run summary"
-    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        shopt -s nullglob
+        newest=""
+        for summary in node_modules/.vite/task-cache/*/last-summary.json; do
+          if [ -z "$newest" ] || [ "$summary" -nt "$newest" ]; then
+            newest="$summary"
+          fi
+        done
+        if [ -n "$newest" ]; then
+          cp "$newest" "$OTEL_FILES/vp-summary.json"
+        else
+          echo "::error::vp left no run summary"
+          status=1
+        fi
+        exit "$status"
+    - if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: telemetry-${{ github.job }}${{ inputs.suffix }}-${{ github.run_attempt }}
         path: ${{ runner.temp }}/otel/

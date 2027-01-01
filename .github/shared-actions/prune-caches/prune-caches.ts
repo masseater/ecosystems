@@ -119,30 +119,50 @@ const megabytes = (caches: readonly Cache[]): string =>
 const summary = (caches: readonly Cache[]): string =>
   `${String(caches.length)} caches, ${megabytes(caches)}`;
 
-const removed = (route: string, token: string, { id, key }: Cache): boolean => {
+const removed = (route: string, token: string, { id }: Cache): boolean => {
   try {
     run("gh", ["api", "-X", "DELETE", `${route}/${String(id)}`], { env: { GH_TOKEN: token } });
     return true;
   } catch (error) {
-    console.log(`::warning::${key} stays for the next run: ${String(error)}`);
+    console.log(String(error));
     return false;
   }
+};
+
+const stillListed = (
+  refused: readonly Cache[],
+  listed: () => readonly Cache[],
+): readonly Cache[] => {
+  if (refused.length === NONE) {
+    return [];
+  }
+  const ids = new Set(listed().map(({ id }) => id));
+  return refused.filter(({ id }) => ids.has(id));
 };
 
 if (import.meta.main) {
   const token = env("GH_TOKEN");
   const route = `repos/${env("GITHUB_REPOSITORY")}/actions/caches`;
   const defaultRef = `refs/heads/${optionalEnv("DEFAULT_BRANCH") ?? "main"}`;
-  const caches = cachesIn(ghJson(["--paginate", "--slurp", `${route}?per_page=100`], token));
+  const listed = (): readonly Cache[] =>
+    cachesIn(ghJson(["--paginate", "--slurp", `${route}?per_page=100`], token));
+  const caches = listed();
   const stale = staleOf(caches, defaultRef);
-  const gone = new Set(stale.filter((cache) => removed(route, token, cache)));
+  const left = stillListed(
+    stale.filter((cache) => !removed(route, token, cache)),
+    listed,
+  );
+  const gone = new Set(stale.filter((cache) => !left.includes(cache)));
   const kept = caches.filter((cache) => !gone.has(cache));
   console.log(`${summary(kept)}, after removing ${summary([...gone])}`);
   const largestFirst = kept.toSorted((one, other) => other.sizeInBytes - one.sizeInBytes);
   for (const cache of largestFirst.slice(NONE, TOP_BY_SIZE)) {
     console.log(`${megabytes([cache])} ${cache.ref} ${cache.key} ${cache.lastAccessedAt}`);
   }
-  if (stale.length > NONE && gone.size === NONE) {
+  if (left.length > NONE) {
+    console.log(
+      `::error::GitHub did not delete ${summary(left)}: ${left.map(({ key }) => key).join(", ")}`,
+    );
     process.exitCode = EXIT_FAILURE;
   }
 }

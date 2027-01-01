@@ -133,6 +133,36 @@ type AttemptResult =
 
 const defaultSleep = (ms: number): Promise<void> => delay(ms);
 
+/** @hime5 ecosystems.runner.patience */
+export interface Patience {
+  readonly firstWait: number;
+  readonly longestWait: number;
+  readonly sleep?: (ms: number) => Promise<void>;
+}
+
+/** @hime5 ecosystems.runner.brief-patience */
+export const BRIEFLY: Patience = {
+  firstWait: INITIAL_DELAY_MS,
+  longestWait: 4000,
+};
+
+export const answered = async <Answer>(
+  request: () => Answer,
+  patience: Patience,
+): Promise<Answer> => {
+  const { firstWait: wait, longestWait, sleep = defaultSleep } = patience;
+  try {
+    return request();
+  } catch (error) {
+    if (wait > longestWait) {
+      throw error;
+    }
+    console.log(`trying again in ${String(wait)} ms: ${String(error)}`);
+    await sleep(wait);
+    return answered(request, { ...patience, firstWait: wait * BACKOFF_FACTOR });
+  }
+};
+
 const backoffDelayMs = (attempt: number, initialDelayMs: number): number =>
   initialDelayMs * BACKOFF_FACTOR ** (attempt - FIRST_ATTEMPT);
 

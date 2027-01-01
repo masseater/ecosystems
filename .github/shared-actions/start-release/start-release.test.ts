@@ -1,6 +1,8 @@
 import { expect, test } from "vite-plus/test";
 
-import { MAX_SUCCESSES, answered, isRepeating } from "./start-release.ts";
+import { answered } from "#shared/runner.ts";
+
+import { MAX_SUCCESSES, PATIENCE, isRepeating } from "./start-release.ts";
 import type { ThisRun } from "./start-release.ts";
 
 /** @hime5 ecosystems.test.start-release.this-run */
@@ -58,7 +60,7 @@ const requestsUntil = async (answeredAfter: number): Promise<Requests> => {
     waits.push(wait);
     await Promise.resolve();
   };
-  const outcome = await answered(request, sleep).catch(String);
+  const outcome = await answered(request, { ...PATIENCE, sleep }).catch(String);
   return { outcome, waits };
 };
 

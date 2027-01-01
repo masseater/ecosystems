@@ -2,6 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import {
+  BRIEFLY,
+  answered,
   appendTo,
   env,
   field,
@@ -56,7 +58,7 @@ export interface Event {
 }
 
 /** @hime5 ecosystems.verify-base.judged */
-export type Judged = ReadonlySet<string> | undefined;
+export type Judged = ReadonlySet<string>;
 
 /** @hime5 ecosystems.verify-base.source */
 export interface Source {
@@ -72,7 +74,7 @@ export interface Base {
   readonly depth: string;
 }
 
-const judgedIn = (commits: readonly Commit[], judged: ReadonlySet<string>): readonly Base[] =>
+const judgedIn = (commits: readonly Commit[], judged: Judged): readonly Base[] =>
   commits
     .map(({ sha }, index) => ({ revision: sha, depth: String(index + ONE) }))
     .filter(({ revision }, index) => index > NONE && judged.has(revision))
@@ -83,7 +85,7 @@ const nearestJudged = (
   page = FIRST_PAGE,
   earlier: readonly Commit[] = [],
 ): readonly Base[] => {
-  if (source.judged === undefined || source.judged.size === NONE) {
+  if (source.judged.size === NONE) {
     return [];
   }
   const listed = source.listed(page);
@@ -135,7 +137,7 @@ export interface Run {
 }
 
 export const markOf = ({ event, judged, head, name }: Run): string => {
-  if (judged === undefined || judged.has(head) || !event.ref.startsWith(BRANCHES)) {
+  if (judged.has(head) || !event.ref.startsWith(BRANCHES)) {
     return NO_MARK;
   }
   return name;
@@ -165,7 +167,7 @@ const isOfBranch = (run: unknown, branch: string): boolean =>
   run["head_branch"] === branch &&
   run["head_repository_id"] === run["repository_id"];
 
-export const judgedCommits = (listed: unknown, branch: string): ReadonlySet<string> => {
+export const judgedCommits = (listed: unknown, branch: string): Judged => {
   const artifacts = field(listed, "artifacts");
   if (!Array.isArray(artifacts)) {
     throw new TypeError("artifacts is not an array");
@@ -174,17 +176,6 @@ export const judgedCommits = (listed: unknown, branch: string): ReadonlySet<stri
   return new Set(
     runs.filter((run) => isOfBranch(run, branch)).map((run) => stringField(run, "head_sha")),
   );
-};
-
-const readable = (read: () => ReadonlySet<string>): Judged => {
-  try {
-    return read();
-  } catch (error) {
-    console.log(
-      `::warning::This run cannot see which commits earlier runs checked to the end, so the commits of a cancelled run stay unchecked until a run can see it. In a private repository the job has to grant actions: read. ${String(error)}`,
-    );
-    return undefined;
-  }
 };
 
 const fetchDepth = ({ depth }: Base, fullHistory: string): string => {
@@ -208,12 +199,8 @@ if (import.meta.main) {
   };
   const read = (route: string): unknown => ghJson([`${repository}/${route}`], token);
 
-  const judged = readable(() =>
-    judgedCommits(
-      read(`actions/artifacts?name=${encodeURIComponent(name)}&${perPage}`),
-      env("GITHUB_REF_NAME"),
-    ),
-  );
+  const marks = `actions/artifacts?name=${encodeURIComponent(name)}&${perPage}`;
+  const judged = judgedCommits(await answered(() => read(marks), BRIEFLY), env("GITHUB_REF_NAME"));
   const base = chosenBase({
     event,
     judged,
