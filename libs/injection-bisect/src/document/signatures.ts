@@ -1,4 +1,4 @@
-import { baseName } from "@r_masseater/quinvaro";
+import { baseName, startsWithAny } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { parse } from "unbash";
 
@@ -46,14 +46,6 @@ const after =
     Str.slice(length)(text);
 
 const linesOf = (text: string): readonly string[] => Str.split(NEWLINE)(text);
-
-const startsWithAny =
-  (prefixes: readonly string[]) =>
-  (line: string): boolean =>
-    pipe(
-      prefixes,
-      Arr.some((prefix) => Str.startsWith(prefix)(line)),
-    );
 
 const leadingWord = (line: string, prefix: string): Option.Option<string> =>
   pipe(
