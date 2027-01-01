@@ -313,8 +313,8 @@ catalogs:
       specifier: 13.9.1
       version: 13.9.1
     lindera:
-      specifier: 7.4.3
-      version: 7.4.3
+      specifier: 7.5.0
+      version: 7.5.0
     linguist-languages:
       specifier: 9.6.0
       version: 9.6.0
@@ -334,8 +334,8 @@ catalogs:
       specifier: 3.0.0
       version: 3.0.0
     minimatch:
-      specifier: 11.0.30
-      version: 11.0.30
+      specifier: 11.0.31
+      version: 11.0.31
     officeparser:
       specifier: 8.9.1
       version: 8.9.1
@@ -382,8 +382,8 @@ catalogs:
       specifier: 6.0.6
       version: 6.0.6
     unpdf:
-      specifier: 3.1.0
-      version: 3.1.0
+      specifier: 3.1.1
+      version: 3.1.1
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.4.5000
       version: 8.4.5000
@@ -503,7 +503,7 @@ importers:
         version: 4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.30
+        version: 11.0.31
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -584,7 +584,7 @@ importers:
         version: 6.0.6
       unpdf:
         specifier: 'catalog:'
-        version: 3.1.0(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438)
+        version: 3.1.1(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438)
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -780,7 +780,7 @@ importers:
         version: 4.11.1
       minimatch:
         specifier: 'catalog:'
-        version: 11.0.30
+        version: 11.0.31
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -840,7 +840,7 @@ importers:
         version: link:../node-repo
       lindera:
         specifier: 'catalog:'
-        version: 7.4.3
+        version: 7.5.0
     devDependencies:
       '@effect/platform-node':
         specifier: 'catalog:'
@@ -4711,46 +4711,46 @@ packages:
     resolution: {integrity: sha512-zJZyBmQhArDRefuWTypZxwDpFDIYmrj8ypSBvwGD5P13Y95s6DjzKgu4DVdGbeQa5PDEsAOCAPNk4X+QOR006w==}
     engines: {node: '>=14'}
 
-  lindera-darwin-arm64@7.4.3:
-    resolution: {integrity: sha512-7P/E0ACiCSEHiLOJKwjz5B+QvDHqGueJeQ1nMRZTsEpJJRhOTXcRBdL/3nno5enWadEAq9YcSKGCBLNKlAe2gg==}
+  lindera-darwin-arm64@7.5.0:
+    resolution: {integrity: sha512-ymc7x7GSagJizLTgscwLKtK7FSj+w1Cs+YSPGGeOIQPUTVuCXgVHBb3pA8Ui2A7zl7No1x/XzgCH1RQVcPUCig==}
     engines: {node: ^22.13.0 || >= 23.5.0}
     cpu: [arm64]
     os: [darwin]
 
-  lindera-darwin-x64@7.4.3:
-    resolution: {integrity: sha512-h0QDmYtW42WtQjCAswBeH/CQvu19tZslwBZstdvzEieK+LiyDPo4J9Y5o1sZhK0yzOuHtJvPZ7wVMJMBUAlOgg==}
+  lindera-darwin-x64@7.5.0:
+    resolution: {integrity: sha512-dPK//5FnY4ZlAwS9+/wzarZ44oB2gjlp9jSJvsW1vOC3A9eoOY5temSkkZdqn3GSBAfFW9Pi+zmvi+ZBIZOmLQ==}
     engines: {node: ^22.13.0 || >= 23.5.0}
     cpu: [x64]
     os: [darwin]
 
-  lindera-linux-arm64-gnu@7.4.3:
-    resolution: {integrity: sha512-G5wP0sfbGRsD3DkuAFVdexhB0EiXyZWndEUdtEbjKa4sSZOzeo4/v8crzcrG9xcLswh7a/9jOz/ao9z08IrFeg==}
+  lindera-linux-arm64-gnu@7.5.0:
+    resolution: {integrity: sha512-wNRAv8CKZiE8FZEV0dB7CZtQEFA2JGoq8PmicQo5ewJyA7PwypU4BJiakYVCWuTJQYUn/SBqLZs0xOrdWSUcfA==}
     engines: {node: ^22.13.0 || >= 23.5.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  lindera-linux-x64-gnu@7.4.3:
-    resolution: {integrity: sha512-wiQOxFr+RSmyRiEZQAr9iLBiwPn0wmJpcCTZnTRdBSk8DDdwPMhvsk3iIM9g9iL4PJBT/DdvePsUt+/HRP4LUQ==}
+  lindera-linux-x64-gnu@7.5.0:
+    resolution: {integrity: sha512-/z1OlByIzr8t1VguKxYiQbvV92V0fptHNKN8DljRFe28Eo0QifymD2l0WKL2sibp9gED6m4iwe/RNZi5wnamuA==}
     engines: {node: ^22.13.0 || >= 23.5.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  lindera-win32-arm64-msvc@7.4.3:
-    resolution: {integrity: sha512-FIIB4yFLDuproZh56P3GkI5OFFImaIBZWtg8OTji7DMIwivJBfsqZpA24NGZDNE3CTscrarstOXZUbNhyas56Q==}
+  lindera-win32-arm64-msvc@7.5.0:
+    resolution: {integrity: sha512-Eldn0AvB2kGWHJnO+CAPh9EFv9k02G5Y+0f6yi2B+31QEYr0fcEuzMg4hqKxOojn4G7xJmXhnAnR65g8f/3UlA==}
     engines: {node: ^22.13.0 || >= 23.5.0}
     cpu: [arm64]
     os: [win32]
 
-  lindera-win32-x64-msvc@7.4.3:
-    resolution: {integrity: sha512-cqUuqvkrLdPFiBg8KcexR7QzC5cD+SLGnsyJjBSAzylsoXYCUQ7cZiVYlqWfOl3DelZY8RBWAZRwXvUbMD0R8Q==}
+  lindera-win32-x64-msvc@7.5.0:
+    resolution: {integrity: sha512-cIbsqP9nIf2tFvuA3udwhIlhRkNeQyaZrBC5okNGAs2wLRD5ijAOEDEhn1H1C8NuVmEkpMPsH5jXOrWOqMdnFQ==}
     engines: {node: ^22.13.0 || >= 23.5.0}
     cpu: [x64]
     os: [win32]
 
-  lindera@7.4.3:
-    resolution: {integrity: sha512-F/y5wNngmzkF9e2mSDcAKvNaV7vY3X4zU0HeWDqTQAryfSAxfpwmWYJCFzMxP7eVnEcGtHQL2xNR8YLDBM4IqA==}
+  lindera@7.5.0:
+    resolution: {integrity: sha512-OlD0vYoZvtANW3MHzjODjJ7woJX0lVQtoIjQaMSQeMbdF63JOJfQJ41I6OdVAuTim8sXyr99LSu+kBj9ZAyRTQ==}
     engines: {node: ^22.13.0 || >= 23.5.0}
 
   lines-and-columns@1.2.4:
@@ -5012,10 +5012,6 @@ packages:
   mimic-function@5.0.1:
     resolution: {integrity: sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==}
     engines: {node: '>=18'}
-
-  minimatch@11.0.30:
-    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
-    engines: {node: 20 || >=22}
 
   minimatch@11.0.31:
     resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
@@ -5915,8 +5911,8 @@ packages:
   unist-util-visit@5.2.0:
     resolution: {integrity: sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ==}
 
-  unpdf@3.1.0:
-    resolution: {integrity: sha512-QR8UEfSvfKoj6dJ94p9Ao91ozcyGQlUHwYs3/ev0fYXW++WMBo7KFQYQ9VAvnDzbx+WHeaf/ZsacUaUqnWfhYg==}
+  unpdf@3.1.1:
+    resolution: {integrity: sha512-z2oX9nHQRqr2yF2URCVgwwxRGMGLGaCLbSJgKPYkfUhNpPIAR6zFf4GuUxbLQccKuccIE98I593zEOgn0ebLpA==}
     peerDependencies:
       '@napi-rs/canvas': ^0.1.69 || ^1.0.0
       pdfjs-dist: '*'
@@ -7572,7 +7568,7 @@ snapshots:
       '@effect/sql-sqlite-node': 4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))
       '@r_masseater/node-repo': 0.21.3(@effect/platform-node-shared@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@effect/sql-sqlite-node@4.2.3(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)))(@r_masseater/quinvaro@0.5.5(@r_masseater/glossary@0.2.3)(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(minimatch@11.0.31))(effect@4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca))(string-width@9.0.0)
       effect: 4.2.3(patch_hash=4d5f027426ba10da27c738cb1fe1fd75eaae0b9f77efa067e182d24e656bceca)
-      lindera: 7.4.3
+      lindera: 7.5.0
     optionalDependencies:
       sentence-splitter: 5.1.2
     transitivePeerDependencies:
@@ -9739,32 +9735,32 @@ snapshots:
 
   lilconfig@3.1.4: {}
 
-  lindera-darwin-arm64@7.4.3:
+  lindera-darwin-arm64@7.5.0:
     optional: true
 
-  lindera-darwin-x64@7.4.3:
+  lindera-darwin-x64@7.5.0:
     optional: true
 
-  lindera-linux-arm64-gnu@7.4.3:
+  lindera-linux-arm64-gnu@7.5.0:
     optional: true
 
-  lindera-linux-x64-gnu@7.4.3:
+  lindera-linux-x64-gnu@7.5.0:
     optional: true
 
-  lindera-win32-arm64-msvc@7.4.3:
+  lindera-win32-arm64-msvc@7.5.0:
     optional: true
 
-  lindera-win32-x64-msvc@7.4.3:
+  lindera-win32-x64-msvc@7.5.0:
     optional: true
 
-  lindera@7.4.3:
+  lindera@7.5.0:
     optionalDependencies:
-      lindera-darwin-arm64: 7.4.3
-      lindera-darwin-x64: 7.4.3
-      lindera-linux-arm64-gnu: 7.4.3
-      lindera-linux-x64-gnu: 7.4.3
-      lindera-win32-arm64-msvc: 7.4.3
-      lindera-win32-x64-msvc: 7.4.3
+      lindera-darwin-arm64: 7.5.0
+      lindera-darwin-x64: 7.5.0
+      lindera-linux-arm64-gnu: 7.5.0
+      lindera-linux-x64-gnu: 7.5.0
+      lindera-win32-arm64-msvc: 7.5.0
+      lindera-win32-x64-msvc: 7.5.0
 
   lines-and-columns@1.2.4: {}
 
@@ -10264,11 +10260,6 @@ snapshots:
       picomatch: 2.3.2
 
   mimic-function@5.0.1: {}
-
-  minimatch@11.0.30:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.14
-      brace-expansion: 5.1.6
 
   minimatch@11.0.31:
     dependencies:
@@ -11463,7 +11454,7 @@ snapshots:
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.1.0
 
-  unpdf@3.1.0(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438):
+  unpdf@3.1.1(@napi-rs/canvas@1.2.1)(pdfjs-dist@6.5.438):
     optionalDependencies:
       '@napi-rs/canvas': 1.2.1
       pdfjs-dist: 6.5.438
