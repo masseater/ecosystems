@@ -4,9 +4,6 @@ export const MARKDOWN_EXTENSION = ".md";
 /** @hime5 glossary.json-extension */
 export const JSON_EXTENSION = ".json";
 
-/** @hime5 glossary.typescript-extension */
-export const TYPESCRIPT_EXTENSION = ".ts";
-
 /** @hime5 glossary.git-head */
 export const GIT_HEAD = "HEAD";
 
@@ -34,16 +31,40 @@ export const VITE_CONFIG_FILE = "vite.config.ts";
 /** @hime5 glossary.test-file-marker */
 export const TEST_FILE_MARKER = ".test";
 
-/** @hime5 glossary.script-extensions */
+/** @hime5 glossary.script-extension */
+export const SCRIPT_EXTENSION = {
+  ts: ".ts",
+  tsx: ".tsx",
+  mts: ".mts",
+  cts: ".cts",
+  js: ".js",
+  jsx: ".jsx",
+  mjs: ".mjs",
+  cjs: ".cjs",
+} as const;
+
 export const SCRIPT_EXTENSIONS = [
-  ".ts",
-  ".tsx",
-  ".mts",
-  ".cts",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
+  SCRIPT_EXTENSION.ts,
+  SCRIPT_EXTENSION.tsx,
+  SCRIPT_EXTENSION.mts,
+  SCRIPT_EXTENSION.cts,
+  SCRIPT_EXTENSION.js,
+  SCRIPT_EXTENSION.jsx,
+  SCRIPT_EXTENSION.mjs,
+  SCRIPT_EXTENSION.cjs,
+] as const;
+
+/** @hime5 glossary.declaration-extension */
+export const DECLARATION_EXTENSION = {
+  ts: ".d.ts",
+  mts: ".d.mts",
+  cts: ".d.cts",
+} as const;
+
+export const DECLARATION_EXTENSIONS = [
+  DECLARATION_EXTENSION.ts,
+  DECLARATION_EXTENSION.mts,
+  DECLARATION_EXTENSION.cts,
 ] as const;
 
 /** @hime5 glossary.node-modules-directory */

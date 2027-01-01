@@ -17,19 +17,23 @@ vp add @r_masseater/glossary
 
 ### Write a file name or an extension
 
-| Constant               | Value                   |
-| ---------------------- | ----------------------- |
-| `MARKDOWN_EXTENSION`   | `".md"`                 |
-| `JSON_EXTENSION`       | `".json"`               |
-| `TYPESCRIPT_EXTENSION` | `".ts"`                 |
-| `GIT_HEAD`             | `"HEAD"`                |
-| `SKILL_FILE`           | `"SKILL.md"`            |
-| `AGENTS_FILE`          | `"AGENTS.md"`           |
-| `CLAUDE_FILE`          | `"CLAUDE.md"`           |
-| `PACKAGE_JSON_FILE`    | `"package.json"`        |
-| `PNPM_WORKSPACE_FILE`  | `"pnpm-workspace.yaml"` |
-| `TSCONFIG_FILE`        | `"tsconfig.json"`       |
-| `VITE_CONFIG_FILE`     | `"vite.config.ts"`      |
+| Constant                   | Value                   |
+| -------------------------- | ----------------------- |
+| `MARKDOWN_EXTENSION`       | `".md"`                 |
+| `JSON_EXTENSION`           | `".json"`               |
+| `SCRIPT_EXTENSION.ts`      | `".ts"`                 |
+| `SCRIPT_EXTENSION.mjs`     | `".mjs"`                |
+| `DECLARATION_EXTENSION.ts` | `".d.ts"`               |
+| `GIT_HEAD`                 | `"HEAD"`                |
+| `SKILL_FILE`               | `"SKILL.md"`            |
+| `AGENTS_FILE`              | `"AGENTS.md"`           |
+| `CLAUDE_FILE`              | `"CLAUDE.md"`           |
+| `PACKAGE_JSON_FILE`        | `"package.json"`        |
+| `PNPM_WORKSPACE_FILE`      | `"pnpm-workspace.yaml"` |
+| `TSCONFIG_FILE`            | `"tsconfig.json"`       |
+| `VITE_CONFIG_FILE`         | `"vite.config.ts"`      |
+
+`SCRIPT_EXTENSION` holds `ts`, `tsx`, `mts`, `cts`, `js`, `jsx`, `mjs` and `cjs`, and `DECLARATION_EXTENSION` holds `ts`, `mts` and `cts`. `SCRIPT_EXTENSIONS` and `DECLARATION_EXTENSIONS` list their values.
 
 Build longer strings from them, such as `` `README${MARKDOWN_EXTENSION}` `` or `` `${directory}/${PACKAGE_JSON_FILE}` ``, and name the result by what it means to your code.
 
