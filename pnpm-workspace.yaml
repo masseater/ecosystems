@@ -40,10 +40,10 @@ catalog:
   publint: 0.3.25
   htmlparser2: 12.0.0
   fflate: 0.8.4
-  lindera: 7.4.3
+  lindera: 7.5.0
   string-width: 9.0.0
   "@textlint/kernel": 16.2.4
-  minimatch: 11.0.30
+  minimatch: 11.0.31
   pathe: 2.0.3
   textlint: 16.2.4
   sentence-splitter: 5.1.2
@@ -73,7 +73,7 @@ catalog:
   puppeteer-core: 26.3.0
   refractor: 5.0.0
   tesseract.js: 7.0.0
-  unpdf: 3.1.0
+  unpdf: 3.1.1
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.11
   fast-check: 4.11.1
