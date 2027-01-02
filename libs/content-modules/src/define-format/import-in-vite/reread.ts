@@ -1,5 +1,5 @@
-import { isInside, parent, toPosix } from "@r_masseater/quinvaro";
-import { Array as Arr, Effect, pipe } from "effect";
+import { isWithin, parent, toPosix } from "@r_masseater/quinvaro";
+import { Array as Arr, Effect, Match, String as Str, pipe } from "effect";
 
 import type { LookedAt } from "#/read-format/index.ts";
 
@@ -12,16 +12,24 @@ type Watcher = Readonly<{
   emit: (event: string, path: string) => unknown;
 }>;
 
+const parentOf = (path: string): string =>
+  Match.value(parent(path)).pipe(
+    Match.when(
+      (directory) => Str.endsWith(":")(directory),
+      (directory) => `${directory}/`,
+    ),
+    Match.orElse((directory) => directory),
+  );
+
 const wasLookedFor =
   (path: string) =>
   ({ files, directories, trees }: LookedAt): boolean =>
     files.has(path) ||
     directories.has(path) ||
-    directories.has(parent(path)) ||
-    trees.has(path) ||
+    directories.has(parentOf(path)) ||
     pipe(
       [...trees],
-      Arr.some((tree) => isInside(tree)(path)),
+      Arr.some((tree) => isWithin(tree)(path)),
     );
 
 /** @internal */

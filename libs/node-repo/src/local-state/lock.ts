@@ -5,11 +5,8 @@ import { SqlClient } from "effect/sql";
 import type { SqlError } from "effect/sql";
 
 import { databaseAt } from "./database.ts";
-import { placeOf } from "./place.ts";
+import { LOCK_EXTENSION, placeOf } from "./place.ts";
 import type { Place } from "./place.ts";
-
-/** @hime5 node-repo.local-state.lock.extension */
-const LOCK_EXTENSION = ".lock";
 
 /** @hime5 node-repo.local-state.lock.no-wait */
 const NO_WAIT = "0 millis";
@@ -47,7 +44,7 @@ export const lockOf = Effect.fn(function* lockOf(
   PlatformError.PlatformError,
   FileSystem.FileSystem | Path.Path | Scope.Scope
 > {
-  const file = yield* placeOf({ ...place, name: `${place.name}${LOCK_EXTENSION}` });
+  const file = yield* placeOf(place, LOCK_EXTENSION);
   return yield* databaseAt(file, { disableWAL: true, busyTimeout: NO_WAIT }).pipe(
     Layer.build,
     Effect.mapBoth({

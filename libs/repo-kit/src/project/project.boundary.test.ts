@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Option, Record as Rec, Schema, Tracer, pipe } from "effect";
+import { Array as Arr, Effect, Exit, Option, Record as Rec, Schema, Tracer, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import { RepositoryFiles } from "#/repository-files.ts";
@@ -113,6 +113,37 @@ const returnsNoProjectWithoutFiles = Effect.gen(function* returnsNoProjectWithou
   expect(found).toStrictEqual(Option.none());
 }).pipe(Effect.scoped);
 
+/** @hime5 repo-kit.test.project.missing-config */
+const returnsNoProjectForMissingConfig = Effect.gen(function* returnsNoProjectForMissingConfig() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({ name: "fixture" }),
+  });
+  const workspace = yield* openWorkspace(root, MARKER);
+  const found = yield* withProject(workspace)(files.join(root, "missing.json"))(() =>
+    Effect.succeed("worked"),
+  );
+
+  expect(found).toStrictEqual(Option.none());
+}).pipe(Effect.scoped);
+
+/** @hime5 repo-kit.test.project.broken-config */
+const failsForBrokenConfig = Effect.gen(function* failsForBrokenConfig() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({ name: "fixture" }),
+    "tsconfig.json": "{",
+  });
+  const workspace = yield* openWorkspace(root, MARKER);
+  const exit = yield* Effect.exit(
+    withProject(workspace)(files.join(root, "tsconfig.json"))(() => Effect.succeed("worked")),
+  );
+
+  expect(Exit.match(exit, { onFailure: () => "failed", onSuccess: () => "succeeded" })).toBe(
+    "failed",
+  );
+}).pipe(Effect.scoped);
+
 layer(fixtureLayer)("withProject", (it) => {
   it.effect(
     "records what loading a project cost on the span of the load",
@@ -128,4 +159,11 @@ layer(fixtureLayer)("withProject", (it) => {
     "returns no project when the tsconfig includes no file",
     () => returnsNoProjectWithoutFiles,
   );
+
+  it.effect(
+    "returns no project when the tsconfig does not exist",
+    () => returnsNoProjectForMissingConfig,
+  );
+
+  it.effect("fails when the tsconfig cannot be parsed", () => failsForBrokenConfig);
 });

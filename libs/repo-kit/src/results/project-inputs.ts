@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { JSON_EXTENSION, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
 
-import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
+import { isInstalledPath } from "#/installed-segment.ts";
 import { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
@@ -125,7 +125,7 @@ const parentsOf = Effect.fn(function* parentsOf(
 const isFollowed =
   (seen: ReadonlySet<string>, dependencies: boolean) =>
   (parent: string): boolean =>
-    !seen.has(parent) && (dependencies || !Str.includes(INSTALLED_SEGMENT)(parent));
+    !seen.has(parent) && (dependencies || !isInstalledPath(parent));
 
 const chainFrom = (
   api: CompilerApi,
@@ -172,14 +172,14 @@ const ancestorsWithin =
 const ownProgramFiles = (project: IndexedProject): readonly string[] =>
   pipe(
     project.programFiles,
-    Arr.filter((file) => !Str.includes(INSTALLED_SEGMENT)(file)),
+    Arr.filter((file) => !isInstalledPath(file)),
   );
 
 const dependencyDirectories = (project: IndexedProject): readonly string[] =>
   pipe(
     project.dependencies,
     Arr.map((entry) => entry.installedDirectory),
-    Arr.filter((directory) => !Str.includes(INSTALLED_SEGMENT)(`${directory}/`)),
+    Arr.filter((directory) => !isInstalledPath(directory)),
   );
 
 const directoryFilesOf =

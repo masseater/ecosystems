@@ -4,11 +4,12 @@ import { installedPackageJson } from "@r_masseater/pnpm-files/node";
 import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";
+import { isInstalledPath } from "#/installed-segment.ts";
 import { readManifest } from "#/package-dependencies.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 import { uniqueByReference } from "#/syntax.ts";
 
-import { fingerprintOf, isInstalledPath, readStoredAs, writeStoredAs } from "./library-cache.ts";
+import { fingerprintOf, readStoredAs, writeStoredAs } from "./library-cache.ts";
 import type { StoreScope, StoredPlace } from "./library-cache.ts";
 
 /** @hime5 repo-kit.marked-dependencies.marks-directory */

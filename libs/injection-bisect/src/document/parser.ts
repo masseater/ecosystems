@@ -8,10 +8,17 @@ export interface Span {
   readonly end: number;
 }
 
+/** @hime5 injection-bisect.parser.decoded-text */
+export interface DecodedText {
+  readonly start: number;
+  readonly end: number;
+  readonly text: string;
+}
+
 /** @hime5 injection-bisect.parser.unit */
 export type Unit =
-  | (Span & { readonly kind: "prose" })
-  | (Span & { readonly kind: "whole" })
+  | (Span & { readonly kind: "prose"; readonly decoded?: readonly DecodedText[] })
+  | (Span & { readonly kind: "whole"; readonly decoded?: readonly DecodedText[] })
   | (Span & { readonly kind: "nested"; readonly format: string });
 
 /** @hime5 injection-bisect.parser.parser */

@@ -7,6 +7,7 @@ import {
   decodePackageJson,
   decodeVersionedPackageJson,
   readPackageJson,
+  readRawPackageJson,
   updatePackageJson,
   writePackageJson,
 } from "./package-json.ts";
@@ -84,8 +85,62 @@ const keepsEveryChange = Effect.gen(function* keepsEveryChange() {
   expect(changed.scripts).toStrictEqual({ build: "build", lint: "lint", test: "test" });
 }).pipe(Effect.scoped);
 
+/** @hime5 pnpm-files.test.package-json.nested-fields */
+const NESTED_FIELDS = {
+  bugs: { url: "https://example.test/issues", email: "bugs@example.test", extra: "kept" },
+  repository: { type: "git", url: "https://example.test/a" },
+  publishConfig: {
+    access: "public",
+    registry: "https://registry.example",
+    exports: { ".": "./a.js" },
+  },
+  native: { binary: "a", targets: ["x"], executable: true, extra: "kept" },
+  peerDependenciesMeta: { beta: { optional: true, injected: true } },
+};
+
+/** @hime5 pnpm-files.test.package-json.keeps-unknown-nested-fields */
+const keepsUnknownNestedFields = Effect.gen(function* keepsUnknownNestedFields() {
+  const { root } = yield* tempManifest;
+  yield* writePackageJson(root, { name: "alpha", version: "1.0.0", ...NESTED_FIELDS });
+  const current = yield* readPackageJson(root);
+
+  expect({
+    bugs: current.bugs,
+    publishConfig: current.publishConfig,
+  }).toStrictEqual({
+    bugs: NESTED_FIELDS.bugs,
+    publishConfig: NESTED_FIELDS.publishConfig,
+  });
+
+  yield* updatePackageJson(root, ({ repository }) => {
+    const publishConfig = { ...NESTED_FIELDS.publishConfig, bin: "./cli.js" };
+    if (typeof repository === "object") {
+      return {
+        publishConfig,
+        repository: { ...repository, directory: "libs/a" },
+      };
+    }
+    return { publishConfig };
+  });
+  const raw = yield* readRawPackageJson(root);
+
+  expect(raw).toStrictEqual({
+    name: "alpha",
+    version: "1.0.0",
+    bugs: NESTED_FIELDS.bugs,
+    repository: { ...NESTED_FIELDS.repository, directory: "libs/a" },
+    publishConfig: { ...NESTED_FIELDS.publishConfig, bin: "./cli.js" },
+    native: NESTED_FIELDS.native,
+    peerDependenciesMeta: NESTED_FIELDS.peerDependenciesMeta,
+  });
+}).pipe(Effect.scoped);
+
 layer(nodeServices)("files", (withFiles) => {
   withFiles.effect("keeps every change made at the same time", () => keepsEveryChange);
   withFiles.effect("writes, updates and reads a package.json", () => roundTrip);
   withFiles.effect("keeps the indentation of the file it updates", () => keepsIndentation);
+  withFiles.effect(
+    "keeps unknown fields of nested objects it updates",
+    () => keepsUnknownNestedFields,
+  );
 });

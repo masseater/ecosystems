@@ -1,19 +1,10 @@
 import { JSON_EXTENSION } from "@r_masseater/glossary";
-import {
-  Array as Arr,
-  Effect,
-  Option,
-  Order,
-  Record as Rec,
-  Schema,
-  String as Str,
-  pipe,
-} from "effect";
+import { Array as Arr, Effect, Option, Order, Record as Rec, Schema, pipe } from "effect";
 import type { Scope } from "effect";
 import type { Checker, ParsedCommandLine } from "tsrs/sync";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";
-import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
+import { isInstalledPath } from "#/installed-segment.ts";
 import { lockedPackages } from "#/locked-packages.ts";
 import { RepositoryFiles, cacheDirectoryOf } from "#/repository-files.ts";
 import { TOOL_NAME } from "#/tool-name.ts";
@@ -174,8 +165,6 @@ export const fingerprintOf = (
         ),
       ),
   });
-
-export const isInstalledPath = (path: string): boolean => Str.includes(INSTALLED_SEGMENT)(path);
 
 const entryKeyOf = (entry: DependencyEntry): string =>
   pipe([entry.specifier, entry.declarationsPath], Arr.join(SEPARATOR));

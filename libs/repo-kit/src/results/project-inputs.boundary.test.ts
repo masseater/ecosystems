@@ -7,7 +7,12 @@ import { expect } from "vite-plus/test";
 import { openWorkspace, withProject } from "#/project/index.ts";
 import type { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
-import { FixtureFiles, fixtureLayer, gitRepositoryWith } from "#/repository-fixtures.ts";
+import {
+  FixtureFiles,
+  directoryWith,
+  fixtureLayer,
+  gitRepositoryWith,
+} from "#/repository-fixtures.ts";
 import { descendantsOf } from "#/syntax.ts";
 
 import { withRecordedProject } from "./project-inputs.ts";
@@ -373,8 +378,26 @@ const checkedCase = Effect.fn(function* checkedCase(
   expect(run.computed).toStrictEqual(each.computed);
 });
 
+/** @hime5 repo-kit.test.project-inputs.missing-config */
+const missingConfig = Effect.gen(function* missingConfig() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({ name: "fixture" }),
+  });
+  const workspace = yield* openWorkspace(root, MARKER);
+  const recorded = yield* withRecordedProject(workspace)(files.join(root, "missing.json"))(() =>
+    Effect.succeed("worked"),
+  );
+
+  expect(recorded.value).toStrictEqual(Option.none());
+}).pipe(Effect.scoped);
+
 layer(fixtureLayer, { excludeTestServices: true })("recorded projects", (it) => {
   for (const each of CASES) {
     it.effect(each.name, () => checkedCase(each));
   }
+});
+
+layer(fixtureLayer)("recorded projects without config", (it) => {
+  it.effect("returns no project when the tsconfig does not exist", () => missingConfig);
 });

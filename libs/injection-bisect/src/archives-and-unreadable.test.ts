@@ -456,6 +456,39 @@ test("names an unreadable entry of a nested archive by its path", () =>
 /** @hime5 injection-bisect.test.unreadable.wrappings */
 const WRAPPINGS = 12;
 
+/** @hime5 injection-bisect.test.unreadable.at-limit */
+const AT_LIMIT = 7;
+
+/** @hime5 injection-bisect.test.unreadable.past-limit */
+const PAST_LIMIT = 8;
+
+/** @hime5 injection-bisect.test.unreadable.central-signature */
+const CENTRAL_SIGNATURE = 33_639_248;
+
+/** @hime5 injection-bisect.test.unreadable.central-flags */
+const CENTRAL_FLAGS = 8;
+
+/** @hime5 injection-bisect.test.unreadable.encrypted-flag */
+const ENCRYPTED_FLAG = 1;
+
+/** @hime5 injection-bisect.test.unreadable.bytes-step */
+const BYTES_STEP = 1;
+
+const seekCentral = (view: DataView, at: number): number => {
+  if (view.getUint32(at, true) === CENTRAL_SIGNATURE) {
+    return at;
+  }
+  return seekCentral(view, at + BYTES_STEP);
+};
+
+const encrypted = (archive: Uint8Array): Uint8Array => {
+  const copy = Uint8Array.from(archive);
+  const view = new DataView(copy.buffer, copy.byteOffset, copy.byteLength);
+  const at = seekCentral(view, START);
+  view.setUint16(at + CENTRAL_FLAGS, ENCRYPTED_FLAG, true);
+  return copy;
+};
+
 const wrapped = (inner: Uint8Array, times: number): Effect.Effect<Uint8Array> => {
   if (times === NO_WRAPS) {
     return Effect.succeed(inner);
@@ -479,6 +512,43 @@ test("stops at an archive inside too many archives instead of unpacking without 
           Arr.map(({ reason }) => reason),
         ),
       ).toStrictEqual(["inside more than 8 archives"]);
+      expect(outcome).toBe("unreadable");
+    }),
+  ));
+
+test("reads an archive inside eight archives and refuses one inside nine", () =>
+  Effect.runPromise(
+    Effect.gen(function* boundary() {
+      const innermost = yield* zipOf({ "notes.txt": README });
+      const allowed = yield* outcomeIn({ bytes: yield* wrapped(innermost, AT_LIMIT) });
+      const refused = yield* outcomeIn({ bytes: yield* wrapped(innermost, PAST_LIMIT) });
+
+      expect(Str.includes("# 使い方\n\n設定ファイルを置きます。")(allowed.document.text)).toBe(
+        true,
+      );
+      expect(allowed.document.unreadable).toBeUndefined();
+      expect(allowed.outcome).toBe("clean");
+      expect(
+        pipe(
+          refused.document.unreadable ?? [],
+          Arr.map(({ reason }) => reason),
+        ),
+      ).toStrictEqual(["inside more than 8 archives"]);
+      expect(refused.outcome).toBe("unreadable");
+    }),
+  ));
+
+test("marks an encrypted zip entry as unreadable", () =>
+  Effect.runPromise(
+    Effect.gen(function* secret() {
+      const bytes = yield* zipOf({ "notes.txt": README });
+      const { document, outcome } = yield* outcomeIn({
+        bytes: encrypted(bytes),
+        name: "bundle.zip",
+      });
+
+      expect(namesIn(document)).toStrictEqual(["notes.txt"]);
+      expect(reasonsIn(document)).toStrictEqual(["encrypted"]);
       expect(outcome).toBe("unreadable");
     }),
   ));

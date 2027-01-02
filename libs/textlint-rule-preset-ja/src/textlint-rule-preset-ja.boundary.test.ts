@@ -204,6 +204,16 @@ describe.each(CHECKS)("$rule", ({ rule, advice, flagged, allowed }) => {
   );
 });
 
+describe("no-ni-aru-file links", () => {
+  test.each([
+    ["a malformed link", "詳細は [foo](http://[) にある。\n"],
+    ["a protocol-relative link", "詳細は [foo](//example.com/foo.md) にある。\n"],
+    ["a file URL", "詳細は [foo](file:///foo.md) にある。\n"],
+  ])("leaves %s alone", (_name, text) =>
+    expect(readings("no-ni-aru-file", messageOf)(text)).resolves.toStrictEqual([]),
+  );
+});
+
 /** @hime5 textlint-rule-preset-ja.test.no-taigendome.dot-advice */
 const DOT_ADVICE = "中黒で区切るか";
 

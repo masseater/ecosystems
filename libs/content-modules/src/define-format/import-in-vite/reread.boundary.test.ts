@@ -74,6 +74,26 @@ const beforeAndAfter = Effect.gen(function* beforeAndAfter() {
   return [before, after];
 }).pipe(Effect.scoped);
 
+/** @hime5 content-modules.test.reread.declaration-ignored */
+const declarationIgnored = Effect.gen(function* declarationIgnored() {
+  const [fs, path] = yield* Effect.all([FileSystem.FileSystem, Path.Path], { concurrency: 1 });
+  const root = yield* Effect.flatMap(fs.makeTempDirectoryScoped(), fs.realPath);
+  const source = path.join(root, "all.NAMES");
+  yield* fs.writeFileString(source, "all");
+  const server = yield* Effect.acquireRelease(
+    Effect.promise(() => servedFrom(root)),
+    (running) => Effect.promise(() => running.close()),
+  );
+  yield* Effect.promise(() => server.ssrLoadModule(source));
+  const changed: string[] = [];
+  server.watcher.on("change", (file: string) => {
+    changed.push(file);
+  });
+  server.watcher.emit("add", path.join(root, "unseen.d.Names.ts"));
+
+  expect(changed).toStrictEqual([]);
+}).pipe(Effect.scoped);
+
 layer(nodeServices, { excludeTestServices: true })("a format that lists a directory", (it) => {
   it.effect("is read again when a file appears in the directory", () =>
     Effect.gen(function* rereads() {
@@ -81,5 +101,10 @@ layer(nodeServices, { excludeTestServices: true })("a format that lists a direct
 
       expect(read).toStrictEqual(['["one.part"]', '["one.part","two.part"]']);
     }),
+  );
+
+  it.effect(
+    "ignores a declaration file whether or not its source was read, regardless of case",
+    () => declarationIgnored,
   );
 });

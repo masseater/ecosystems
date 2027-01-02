@@ -24,7 +24,7 @@ export const readWorkspaceManifest = (
   root: string,
 ): Effect.Effect<Option.Option<WorkspaceManifest>, PnpmUnreadable> =>
   Effect.tryPromise({ try: () => readManifest(root), catch: unreadable(root) }).pipe(
-    Effect.map(Option.fromUndefinedOr),
+    Effect.map(Option.fromNullishOr),
   );
 
 const fieldsOf = Effect.fn(function* fieldsOf(root: string, change: WorkspaceChange) {

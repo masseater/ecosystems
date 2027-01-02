@@ -80,6 +80,19 @@ export const parseConfig =
       Option.filter((parsed) => Arr.isReadonlyArrayNonEmpty(parsed.fileNames)),
     );
 
+const parsedConfigOf = Effect.fn(function* parsedConfigOf(api: API, configPath: string) {
+  const files = yield* RepositoryFiles;
+  if (!(yield* files.exists(configPath))) {
+    return Option.none<ParsedCommandLine>();
+  }
+  const read = yield* Effect.sync(() => api.readConfigFile(configPath));
+  const error = Option.fromUndefinedOr(read.error);
+  if (Option.isSome(error)) {
+    return yield* Effect.die(new Error(error.value.text));
+  }
+  return parseConfig(api)(configPath);
+});
+
 /** @hime5 repo-kit.project.parent-segment */
 const PARENT_SEGMENT = "..";
 
@@ -192,7 +205,7 @@ export interface Workspace {
 
 const loadProject = Effect.fn(function* loadProject(workspace: Workspace, configPath: string) {
   const { compiler, root } = workspace;
-  const parsed = parseConfig(compiler.api)(configPath);
+  const parsed = yield* parsedConfigOf(compiler.api, configPath);
   if (Option.isNone(parsed)) {
     return Option.none<Project>();
   }
@@ -260,9 +273,10 @@ export const mentions =
       configPath: string,
     ): Effect.fn.Return<boolean, never, RepositoryFiles> {
       const files = yield* RepositoryFiles;
-      const fileNames = Option.match(parseConfig(api)(configPath), {
+      const parsed = yield* parsedConfigOf(api, configPath);
+      const fileNames = Option.match(parsed, {
         onNone: (): readonly string[] => [],
-        onSome: (parsed): readonly string[] => parsed.fileNames,
+        onSome: (config): readonly string[] => config.fileNames,
       });
       const texts = yield* Effect.forEach(fileNames, (fileName) => files.readFile(fileName), {
         concurrency: 1,

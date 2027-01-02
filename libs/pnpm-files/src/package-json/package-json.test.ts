@@ -53,3 +53,33 @@ describe("PackageJson", () => {
     expect(Option.isNone(decode({ dependencies: "b" }))).toBe(true);
   });
 });
+
+describe("PackageJson nested objects", () => {
+  it("keeps unknown fields of nested objects", () => {
+    expect(
+      decode({
+        bugs: { url: "https://example.test/issues", email: "bugs@example.test", extra: "kept" },
+        repository: { type: "git", url: "https://example.test/a" },
+        publishConfig: {
+          access: "public",
+          registry: "https://registry.example",
+          exports: { ".": "./a.js" },
+        },
+        native: { binary: "a", targets: ["x"], executable: true, extra: "kept" },
+        peerDependenciesMeta: { beta: { optional: true, injected: true } },
+      }),
+    ).toStrictEqual(
+      Option.some({
+        bugs: { url: "https://example.test/issues", email: "bugs@example.test", extra: "kept" },
+        repository: { type: "git", url: "https://example.test/a" },
+        publishConfig: {
+          access: "public",
+          registry: "https://registry.example",
+          exports: { ".": "./a.js" },
+        },
+        native: { binary: "a", targets: ["x"], executable: true, extra: "kept" },
+        peerDependenciesMeta: { beta: { optional: true, injected: true } },
+      }),
+    );
+  });
+});

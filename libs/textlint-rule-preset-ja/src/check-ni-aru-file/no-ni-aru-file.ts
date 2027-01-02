@@ -2,7 +2,7 @@ import { JSON_EXTENSION, MARKDOWN_EXTENSION, SCRIPT_EXTENSIONS } from "@r_massea
 import { baseName, extensionOf } from "@r_masseater/quinvaro";
 import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
-import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Predicate, Result, String as Str, pipe } from "effect";
 
 import {
   isAuxiliary,
@@ -54,7 +54,7 @@ const EXTENSIONS: ReadonlySet<string> = new Set([
 const FILE_NAME_SYMBOLS: ReadonlySet<string> = new Set([".", "/", "-", "_", "@", "~"]);
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-base */
-const LINK_BASE = "file:///";
+const LINK_BASE = "https://example.invalid";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.continuative-form */
 const CONTINUATIVE_FORM = "連用形";
@@ -110,7 +110,11 @@ const isFileName = (name: string): boolean => {
 };
 
 const isFileLink = (url: string): boolean =>
-  !URL.canParse(url) && isFileName(new URL(url, LINK_BASE).pathname);
+  pipe(
+    Result.getSuccess(Result.try(() => new URL(url, LINK_BASE))),
+    Option.filter(({ origin }) => origin === LINK_BASE),
+    Option.exists(({ pathname }) => isFileName(pathname)),
+  );
 
 const fileNodeOf =
   (code: string): IsFileNode =>

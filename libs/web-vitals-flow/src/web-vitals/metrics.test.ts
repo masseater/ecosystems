@@ -124,6 +124,42 @@ test("flags a metric whose median score is below the passing score", () => {
   });
 });
 
+test("does not flag non-core metrics below the passing score", () => {
+  const step = {
+    name: "input",
+    lhr: {
+      gatherMode: "timespan",
+      audits: {
+        "first-contentful-paint": { numericValue: 1000, score: SCORE_LOW },
+        "server-response-time": { numericValue: 2000, score: SCORE_LOW },
+        "total-blocking-time": { numericValue: 3000, score: SCORE_LOW },
+      },
+    },
+  };
+
+  expect(summarizeOf([flowOf([step])]).findings).toStrictEqual([]);
+});
+
+test("flags a core INP metric below the passing score", () => {
+  const step = {
+    name: "input",
+    lhr: {
+      gatherMode: "timespan",
+      audits: {
+        "interaction-to-next-paint": { numericValue: 500, score: SCORE_LOW },
+      },
+    },
+  };
+
+  expect(summarizeOf([flowOf([step])]).findings).toStrictEqual([
+    {
+      rule: "web-vitals-flow/inp",
+      file: "input",
+      message: "INP 500ms scored 0.40, below the passing score 0.90",
+    },
+  ]);
+});
+
 test("reports a navigation step that has no value for a loading metric", () => {
   const navigation = {
     result: {

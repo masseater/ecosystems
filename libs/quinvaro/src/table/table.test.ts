@@ -32,14 +32,20 @@ const observedResult = (observations: readonly Observation[]): unknown => {
 const name = constantFrom("name", "size", "owner", "other");
 
 /** @hime5 quinvaro.test.table.cell */
-const cell = oneof(integer(), constantFrom("a", "b c", "d|e", "f\ng", "h\r\ni"));
+const cell = oneof(
+  integer(),
+  constantFrom("a", "b c", String.raw`C:\a`, "d|e", "a|b|c", String.raw`\|`, "f\ng", "h\r\ni"),
+);
 
 /** @hime5 quinvaro.test.table.cells */
 const cells = dictionary(name, cell);
 
 /** @hime5 quinvaro.test.table.escaped-cells */
 const CELLS: ReadonlyMap<string | number, string> = new Map([
+  [String.raw`C:\a`, String.raw`C:\a`],
   ["d|e", String.raw`d\|e`],
+  ["a|b|c", String.raw`a\|b\|c`],
+  [String.raw`\|`, String.raw`\\\|`],
   ["f\ng", "f g"],
   ["h\r\ni", "h i"],
 ]);

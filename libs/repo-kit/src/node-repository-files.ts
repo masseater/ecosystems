@@ -266,7 +266,7 @@ const gitHistory = (
       ),
     ),
   committedAt: (root, name) =>
-    gitText(root, ["log", "-1", "--format=%ct", "HEAD", "--", name]).pipe(
+    gitText(root, ["log", "-1", "--format=%ct", "HEAD", "--", `:(literal)${name}`]).pipe(
       Effect.map(Option.map(Str.trim)),
       Effect.map(Option.filter(Str.isNonEmpty)),
       Effect.map(Option.map((seconds) => Number(seconds) * MILLISECONDS)),
@@ -371,7 +371,7 @@ export const nodeRepositoryFiles = Layer.effect(
       resolve,
       relative,
       dirname,
-      basename: (file) => basename(file),
+      basename,
     });
   }),
 ).pipe(Layer.provide(nodeServicesLayer), Layer.provide(Digest.layerWebCrypto));

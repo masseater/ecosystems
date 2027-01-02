@@ -18,8 +18,8 @@ import {
 
 import { ARCHIVE_FORMATS, archiveReadersOf } from "./archive.ts";
 import { DEFAULT_READERS } from "./readers.ts";
-import { spending } from "./unpack.ts";
-import type { Spend } from "./unpack.ts";
+import { spending, TOO_LARGE } from "./unpack.ts";
+import type { Budget } from "./unpack.ts";
 import { filesInZip, isZip } from "./zip.ts";
 
 /** @hime5 injection-bisect.document.formats */
@@ -167,35 +167,59 @@ const detected = Effect.fn(function* detected(
   });
 });
 
-const spendAll = (bytes: Uint8Array, spend: Spend): Effect.Effect<void, ReadError> => {
+const ignoreUnlessTooLarge = (error: ReadError): Effect.Effect<void, ReadError> => {
+  if (error.reason === TOO_LARGE) {
+    return Effect.fail(error);
+  }
+  return Effect.void;
+};
+
+const spendAll = (bytes: Uint8Array, budget: Budget): Effect.Effect<void, ReadError> => {
   if (!isZip(bytes)) {
     return Effect.void;
   }
   return filesInZip(bytes).pipe(
-    Effect.map(Arr.map(({ size }) => size)),
-    Effect.flatMap((sizes) => spend(Num.sumAll(sizes))),
+    Effect.flatMap((files) => {
+      const sizes = pipe(
+        files,
+        Arr.map(({ size }) => size),
+      );
+      return budget.check(Num.sumAll(sizes)).pipe(
+        Effect.andThen(
+          Effect.forEach(
+            files,
+            ({ drain }) =>
+              drain(budget.spend).pipe(Effect.catchTag("ReadError", ignoreUnlessTooLarge)),
+            {
+              concurrency: 1,
+              discard: true,
+            },
+          ),
+        ),
+      );
+    }),
   );
 };
 
 const boundedBy =
-  (spend: Spend) =>
+  (budget: Budget) =>
   (reader: Reader): Reader => ({
     ...reader,
-    read: (bytes) => spendAll(bytes, spend).pipe(Effect.andThen(reader.read(bytes))),
+    read: (bytes) => spendAll(bytes, budget).pipe(Effect.andThen(reader.read(bytes))),
   });
 
 const partOf = (
   input: ReadInput,
-  spend: Spend,
+  budget: Budget,
   depth: number,
 ): Effect.Effect<Document, ReadError> => {
   const archiveReaders = archiveReadersOf(({ bytes, name }) => {
     if (depth === DEEPEST_ARCHIVE) {
       return Effect.fail(ReadError.make({ reason: TOO_DEEP }));
     }
-    return partOf({ ...input, bytes, name, format: AUTO }, spend, depth + INNER);
-  }, spend);
-  const readers = pipe(readersOf(input), Arr.map(boundedBy(spend)));
+    return partOf({ ...input, bytes, name, format: AUTO }, budget, depth + INNER);
+  }, budget.spend);
+  const readers = pipe(readersOf(input), Arr.map(boundedBy(budget)));
   const withArchive = { ...input, readers: [...readers, ...archivesOf(input, archiveReaders)] };
   const format = input.format ?? AUTO;
   if (format === AUTO) {
@@ -206,6 +230,6 @@ const partOf = (
 
 export const readDocument = (input: ReadInput): Effect.Effect<Document, ReadError> =>
   spending.pipe(
-    Effect.flatMap((spend) => partOf(input, spend, OUTERMOST)),
+    Effect.flatMap((budget) => partOf(input, budget, OUTERMOST)),
     Effect.map(called(input.name ?? "")),
   );

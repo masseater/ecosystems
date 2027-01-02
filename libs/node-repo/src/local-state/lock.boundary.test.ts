@@ -1,6 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
-import { Array as Arr, Effect, FileSystem, Option, Order, Ref, Schema } from "effect";
+import { Array as Arr, Effect, FileSystem, Option, Order, Path, Ref, Schema } from "effect";
 import { TestClock } from "effect/testing";
 
 import { localDirectory } from "./directory.ts";
@@ -52,12 +52,54 @@ layer(nodeServices)("once", (it) => {
       expect(later).toStrictEqual(Option.some("later"));
     }).pipe(Effect.scoped),
   );
+
+  it.effect("keeps an install claim apart from a directory named install.lock", () =>
+    Effect.gen(function* separated() {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const directory = yield* localDirectory({
+        in: root,
+        name: "install.lock",
+        fill: () => Effect.void,
+      });
+      const claimed = yield* once({ in: root, name: "install" }, Effect.succeed("done"));
+      const ordinaryLock = yield* fs.exists(path.join(root, "install.lock"));
+
+      expect({ directory, claimed, ordinaryLock }).toStrictEqual({
+        directory: path.join(root, "install-ef03a057924c.lock"),
+        claimed: Option.some("done"),
+        ordinaryLock: true,
+      });
+    }).pipe(Effect.scoped),
+  );
+});
+
+layer(nodeServices)("once lock file names", (it) => {
+  it.effect("keeps the lock files of once names at their old names", () =>
+    Effect.gen(function* names() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* Effect.forEach(
+        ["install", "a/b"],
+        (name) => once({ in: root, name }, Effect.succeed("done")),
+        { concurrency: 1, discard: true },
+      );
+      const files = yield* fs.readDirectory(root);
+
+      expect(Arr.sort(files, Order.String)).toStrictEqual([
+        "a-b-5d0df1e26e22.lock",
+        "install.lock",
+      ]);
+    }).pipe(Effect.scoped),
+  );
 });
 
 layer(nodeServices)("callers of localDirectory at the same time", (it) => {
   it.effect("fills a directory once for callers that ask at the same time", () =>
     Effect.gen(function* fillsOnce() {
       const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
       const filled = yield* Ref.make(INITIAL_COUNT);
       const directory = localDirectory({
@@ -72,12 +114,13 @@ layer(nodeServices)("callers of localDirectory at the same time", (it) => {
         concurrency: "unbounded",
       });
       const text = yield* fs.readFileString(`${root}/dictionary/words`);
-
       const fills = yield* Ref.get(filled);
 
-      expect(Arr.dedupe(found)).toStrictEqual([`${root}/dictionary`]);
-      expect(text).toBe("text");
-      expect(fills).toBe(SINGLE_FILL);
+      expect({ found: Arr.dedupe(found), text, fills }).toStrictEqual({
+        found: [path.join(root, "dictionary")],
+        text: "text",
+        fills: SINGLE_FILL,
+      });
     }).pipe(Effect.scoped, TestClock.withLive),
   );
 });
@@ -129,14 +172,15 @@ layer(nodeServices)("a lock that cannot be used", (it) => {
   it.effect("fails with the lock it cannot use instead of taking it for another caller", () =>
     Effect.gen(function* brokenLock() {
       const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      yield* fs.writeFileString(`${root}/install.lock`, NOT_A_DATABASE);
+      yield* fs.writeFileString(path.join(root, "install.lock"), NOT_A_DATABASE);
       const failure = yield* Effect.flip(
         once({ in: root, name: "install" }, Effect.succeed("done")),
       );
 
       expect(failure.message).toBe(
-        `BadResource: localState.lock (${root}/install.lock): file is not a database`,
+        `BadResource: localState.lock (${path.join(root, "install.lock")}): file is not a database`,
       );
     }).pipe(Effect.scoped),
   );
@@ -144,14 +188,16 @@ layer(nodeServices)("a lock that cannot be used", (it) => {
   it.effect("fails with the place that it cannot create", () =>
     Effect.gen(function* blockedPlace() {
       const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      yield* fs.writeFileString(`${root}/file`, "");
+      const file = path.join(root, "file");
+      yield* fs.writeFileString(file, "");
       const failure = yield* Effect.flip(
-        once({ in: `${root}/file`, name: "install" }, Effect.succeed("done")),
+        once({ in: file, name: "install" }, Effect.succeed("done")),
       );
 
       expect(failure.message).toBe(
-        `BadResource: localState.lock (${root}/file/install.lock): AlreadyExists: FileSystem.makeDirectory (${root}/file)`,
+        `BadResource: localState.lock (${path.join(file, "install.lock")}): AlreadyExists: FileSystem.makeDirectory (${file})`,
       );
     }).pipe(Effect.scoped),
   );
@@ -159,14 +205,15 @@ layer(nodeServices)("a lock that cannot be used", (it) => {
   it.effect("fails with the lock that it cannot open", () =>
     Effect.gen(function* unusableLock() {
       const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      yield* fs.makeDirectory(`${root}/dictionary.lock`);
+      yield* fs.makeDirectory(path.join(root, "dictionary.lock"));
       const failure = yield* Effect.flip(
         localDirectory({ in: root, name: "dictionary", fill: () => Effect.void }),
       );
 
       expect(failure.message).toBe(
-        `BadResource: localState.lock (${root}/dictionary.lock): unable to open database file`,
+        `BadResource: localState.lock (${path.join(root, "dictionary.lock")}): unable to open database file`,
       );
     }).pipe(Effect.scoped),
   );

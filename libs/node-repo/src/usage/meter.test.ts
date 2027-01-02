@@ -52,6 +52,15 @@ rules.textlint(3);
 functions.add(1, 2);
 `;
 
+/** @hime5 node-repo.test.usage.meter.mixed-program */
+const MIXED = `
+import { usageMeter } from "${METER}";
+const bad = usageMeter("my-rules").functions({ bad: () => 1 });
+const good = usageMeter(import.meta.url).functions({ good: () => 2 });
+bad.bad();
+good.good();
+`;
+
 /** @hime5 node-repo.test.usage.meter.keeping-program */
 const KEEPING = `
 import { usageMeter } from "${METER}";
@@ -117,6 +126,22 @@ test("a process with a spool writes one file with a counter per exported name", 
       "function:add": 1,
       "function:constant": 0,
       "rule:engine/style/rule": 1,
+    });
+  }));
+
+test("a meter with a name instead of a URL does not drop other meters' counts", () =>
+  checked(MIXED, (tallies) => {
+    expect(tallies).toHaveLength(ONE_FILE);
+
+    const counts = pipe(
+      tallies,
+      Arr.flatten,
+      Arr.map(({ kind, name, calls }) => [`${kind}:${name}`, calls] as const),
+      Rec.fromEntries,
+    );
+
+    expect(counts).toStrictEqual({
+      "function:good": 1,
     });
   }));
 

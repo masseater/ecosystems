@@ -68,6 +68,87 @@ test("rereads a source when a watched directory itself appears or vanishes", () 
     }),
   ));
 
+test("rereads a source when a file appears directly under a watched root directory", () =>
+  Effect.runPromise(
+    Effect.gen(function* root() {
+      const changed: string[] = [];
+      const watcher = watcherFor((source) => {
+        changed.push(source);
+      });
+      yield* rereadWhenFilesAppear(
+        { watcher },
+        new Map([
+          [
+            "C:/src/a.x",
+            {
+              files: new Set(),
+              directories: new Set(["C:/"]),
+              trees: new Set(),
+            },
+          ],
+        ]),
+        () => false,
+      );
+      watcher.emit("add", "C:/new.txt");
+
+      expect(changed).toStrictEqual(["C:/src/a.x"]);
+    }),
+  ));
+
+test("does not reread a source when a file appears below a watched directory", () =>
+  Effect.runPromise(
+    Effect.gen(function* deeper() {
+      const changed: string[] = [];
+      const watcher = watcherFor((source) => {
+        changed.push(source);
+      });
+      yield* rereadWhenFilesAppear(
+        { watcher },
+        new Map([
+          [
+            "C:/src/a.x",
+            {
+              files: new Set(),
+              directories: new Set(["C:/root/data"]),
+              trees: new Set(),
+            },
+          ],
+        ]),
+        () => false,
+      );
+      watcher.emit("add", "C:/root/data/sub/deep.txt");
+
+      expect(changed).toStrictEqual([]);
+    }),
+  ));
+
+test("rereads a source when a file appears directly under the POSIX root directory", () =>
+  Effect.runPromise(
+    Effect.gen(function* posixRoot() {
+      const changed: string[] = [];
+      const watcher = watcherFor((source) => {
+        changed.push(source);
+      });
+      yield* rereadWhenFilesAppear(
+        { watcher },
+        new Map([
+          [
+            "/src/a.x",
+            {
+              files: new Set(),
+              directories: new Set(["/"]),
+              trees: new Set(),
+            },
+          ],
+        ]),
+        () => false,
+      );
+      watcher.emit("add", "/new.txt");
+
+      expect(changed).toStrictEqual(["/src/a.x"]);
+    }),
+  ));
+
 test("rereads a source when a watched tree itself appears or vanishes", () =>
   Effect.runPromise(
     Effect.gen(function* trees() {

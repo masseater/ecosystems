@@ -47,6 +47,8 @@ const packageJsonAbove = Option.liftThrowable((directory: string) =>
   findPackageJSON(pathToFileURL(`${directory}/`)),
 );
 
+const urlOf = Option.liftThrowable((moduleUrl: string) => new URL(moduleUrl));
+
 const manifestIn = (file: string): Effect.Effect<Option.Option<Manifest>, never, Services> =>
   FileSystem.FileSystem.pipe(
     Effect.flatMap((fs) => fs.readFileString(file)),
@@ -78,7 +80,11 @@ const tallyOf = Effect.fn(function* tallyOf({
   calls,
 }: Seen): Effect.fn.Return<Option.Option<Tally>, never, Services> {
   const path = yield* Path.Path;
-  const file = yield* path.fromFileUrl(new URL(moduleUrl)).pipe(Effect.option);
+  const url = urlOf(moduleUrl);
+  if (Option.isNone(url)) {
+    return Option.none<Tally>();
+  }
+  const file = yield* path.fromFileUrl(url.value).pipe(Effect.option);
   if (Option.isNone(file)) {
     return Option.none<Tally>();
   }

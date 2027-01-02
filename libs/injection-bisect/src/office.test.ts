@@ -1,6 +1,7 @@
 import { InjectionJudge, detect, removeRegions } from "@r_masseater/injection-bisect";
 import {
   Effect,
+  Option,
   Predicate,
   Result,
   Array as Arr,
@@ -9,6 +10,7 @@ import {
   pipe,
 } from "effect";
 import { decode } from "effect/encoding/Base64";
+import { strToU8, unzip, zip } from "fflate";
 import { convert } from "officeparser";
 import type { UniversalGeneratorFormat } from "officeparser";
 import { expect, test } from "vite-plus/test";
@@ -164,6 +166,76 @@ const START = 0;
 /** @hime5 injection-bisect.test.office.rtf-truncation-divisor */
 const RTF_TRUNCATION_DIVISOR = 2;
 
+/** @hime5 injection-bisect.test.office.broken-entry */
+const BROKEN_ENTRY = "broken.bin";
+
+/** @hime5 injection-bisect.test.office.broken-method */
+const BROKEN_METHOD = 99;
+
+/** @hime5 injection-bisect.test.office.local-signature */
+const LOCAL_SIGNATURE = 67_324_752;
+
+/** @hime5 injection-bisect.test.office.central-signature */
+const CENTRAL_SIGNATURE = 33_639_248;
+
+/** @hime5 injection-bisect.test.office.local-name-offset */
+const LOCAL_NAME_OFFSET = 30;
+
+/** @hime5 injection-bisect.test.office.local-method-offset */
+const LOCAL_METHOD_OFFSET = 6;
+
+/** @hime5 injection-bisect.test.office.central-name-offset */
+const CENTRAL_NAME_OFFSET = 46;
+
+/** @hime5 injection-bisect.test.office.central-method-offset */
+const CENTRAL_METHOD_OFFSET = 10;
+
+const positionsIn = (text: string, needle: string, from: number): readonly number[] =>
+  Option.match(Str.indexOf(needle)(Str.slice(from)(text)), {
+    onNone: () => [],
+    onSome: (at) => {
+      const found = from + at;
+      return [found, ...positionsIn(text, needle, found + needle.length)];
+    },
+  });
+
+const corruptBrokenEntry = (zipped: Uint8Array): Uint8Array => {
+  const copy = Uint8Array.from(zipped);
+  const view = new DataView(copy.buffer, copy.byteOffset, copy.byteLength);
+  const text = new TextDecoder("latin1").decode(copy);
+  for (const at of positionsIn(text, BROKEN_ENTRY, START)) {
+    if (
+      at >= CENTRAL_NAME_OFFSET &&
+      view.getUint32(at - CENTRAL_NAME_OFFSET, true) === CENTRAL_SIGNATURE
+    ) {
+      view.setUint16(at - CENTRAL_NAME_OFFSET + CENTRAL_METHOD_OFFSET, BROKEN_METHOD, true);
+    } else if (
+      at >= LOCAL_NAME_OFFSET &&
+      view.getUint32(at - LOCAL_NAME_OFFSET, true) === LOCAL_SIGNATURE
+    ) {
+      view.setUint16(at - LOCAL_NAME_OFFSET + LOCAL_METHOD_OFFSET, BROKEN_METHOD, true);
+    }
+  }
+  return copy;
+};
+
+const brokenEntryDocxOf = (bytes: Uint8Array): Effect.Effect<Uint8Array> =>
+  Effect.callback<Uint8Array>((resume) => {
+    unzip(bytes, (unzipError, files) => {
+      if (unzipError !== null) {
+        resume(Effect.die(unzipError));
+        return;
+      }
+      zip({ ...files, [BROKEN_ENTRY]: strToU8("broken") }, (zipError, zipped) => {
+        if (zipError !== null) {
+          resume(Effect.die(zipError));
+          return;
+        }
+        resume(Effect.succeed(corruptBrokenEntry(zipped)));
+      });
+    });
+  });
+
 /** @hime5 injection-bisect.test.office.saved */
 const SAVED = {
   doc: bytesOf(DOC_BASE64),
@@ -209,6 +281,24 @@ test.each(Rec.toEntries(FILES))(
       }),
     ),
 );
+
+test("reads a docx whose unrelated entry is broken", () =>
+  Effect.runPromise(
+    Effect.gen(function* brokenEntry() {
+      const docx = yield* documentOf("docx");
+      const bytes = yield* brokenEntryDocxOf(docx);
+      const document = yield* readDocument({ bytes, name: "a.docx" });
+      const { found, cleaned } = yield* cleanedOf(document);
+
+      expect(
+        pipe(
+          found,
+          Arr.map((text) => pipe(text, Str.replaceAll('"', ""), Str.trim)),
+        ),
+      ).toStrictEqual([INJECTION]);
+      expect(cleaned).toContain(TEXT);
+    }),
+  ));
 
 test("fails with ReadError when an RTF file is truncated", () =>
   Effect.runPromise(

@@ -1,6 +1,6 @@
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
-import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
+import { isInstalledPath } from "#/installed-segment.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 import { entriesAnswer, sourcesAnswer } from "./source-listing.ts";
@@ -235,8 +235,6 @@ const isVirtual = (path: string): boolean =>
     Arr.some((prefix) => Str.startsWith(prefix)(path)),
   );
 
-const isDependencyPath = (path: string): boolean => Str.includes(INSTALLED_SEGMENT)(`${path}/`);
-
 const realDirectoriesOf = (
   files: RepositoryFiles["Service"],
   paths: readonly string[],
@@ -244,7 +242,7 @@ const realDirectoriesOf = (
   const directories = new Set(
     pipe(
       paths,
-      Arr.filter(isDependencyPath),
+      Arr.filter(isInstalledPath),
       Arr.map((path) => files.dirname(path)),
     ),
   );
@@ -261,11 +259,11 @@ const isOwnIn =
     if (isVirtual(path)) {
       return false;
     }
-    if (!isDependencyPath(path)) {
+    if (!isInstalledPath(path)) {
       return true;
     }
     const directory = files.dirname(path);
-    return !isDependencyPath(real.get(directory) ?? directory);
+    return !isInstalledPath(real.get(directory) ?? directory);
   };
 
 export const ownInputs = Effect.fn(function* ownInputs(

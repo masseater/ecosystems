@@ -1,4 +1,9 @@
-import { NODE_MODULES_DIRECTORY, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
+import {
+  DECLARATION_EXTENSION,
+  NODE_MODULES_DIRECTORY,
+  PACKAGE_JSON_FILE,
+  SCRIPT_EXTENSION,
+} from "@r_masseater/glossary";
 import { publicEntriesOf } from "@r_masseater/pnpm-files";
 import type { optionalPeerNames } from "@r_masseater/pnpm-files";
 import { findPackageJson } from "@r_masseater/pnpm-files/node";
@@ -49,13 +54,20 @@ export const installedManifest = Effect.fn(function* installedManifest(name: str
   );
 });
 
-const targetPathsOf = (targets: EntryTargets): readonly string[] =>
-  pipe(
+const targetPathsOf = (targets: EntryTargets): readonly string[] => {
+  const declarations = pipe(
     targets,
     Arr.filter(({ conditions }) => Arr.contains(conditions, TYPES_CONDITION)),
-    (declarations) => Arr.appendAll(declarations, Arr.take(targets, FIRST_TARGET_COUNT)),
+  );
+  const runtime = pipe(
+    targets,
+    Arr.filter(({ conditions }) => !Arr.contains(conditions, TYPES_CONDITION)),
+  );
+  return pipe(
+    Arr.appendAll(declarations, Arr.take(runtime, FIRST_TARGET_COUNT)),
     Arr.map(({ file }) => file),
   );
+};
 
 const declarationsCandidateFor = (entryPath: string): Option.Option<string> => {
   if (
@@ -111,12 +123,31 @@ const importNameOf = (packageName: string): string => {
   return `@${Str.replace(TYPES_SCOPE_SEPARATOR, "/")(unscoped)}`;
 };
 
+const extensionlessCandidatesOf = (entryPath: string): readonly string[] =>
+  pipe(
+    entryPath,
+    Str.split("/"),
+    Arr.last,
+    Option.filter((name) => !Str.includes(".")(name)),
+    Option.match({
+      onNone: () => [entryPath],
+      onSome: () => [
+        `${entryPath}${SCRIPT_EXTENSION.ts}`,
+        `${entryPath}${SCRIPT_EXTENSION.tsx}`,
+        `${entryPath}${DECLARATION_EXTENSION.ts}`,
+      ],
+    }),
+  );
+
 const rootEntryPaths = (manifest: PackageJson): readonly string[] =>
-  Arr.getSomes([
-    Option.fromUndefinedOr(manifest.types),
-    Option.fromUndefinedOr(manifest.typings),
-    Option.fromUndefinedOr(manifest.main),
-  ]);
+  pipe(
+    Arr.getSomes([
+      Option.fromUndefinedOr(manifest.types),
+      Option.fromUndefinedOr(manifest.typings),
+      Option.fromUndefinedOr(manifest.main),
+    ]),
+    Arr.flatMap(extensionlessCandidatesOf),
+  );
 
 /** @hime5 repo-kit.package-dependencies.installed-package */
 interface InstalledPackage {

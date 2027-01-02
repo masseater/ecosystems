@@ -16,8 +16,13 @@ const START = 0;
 const extensionPattern = (extension: string): RegExp =>
   new RegExp(`${RegExp.escape(extension)}$`, "iu");
 
-const declarationPathOf = (extension: string, path: string): string =>
-  `${Str.slice(START, path.length - extension.length)(path)}.d${extension}${SCRIPT_EXTENSION.ts}`;
+const declarationPathOf = (extension: string, path: string): string => {
+  const start = path.length - extension.length;
+  return `${Str.slice(START, start)(path)}.d${Str.slice(start, path.length)(path)}${SCRIPT_EXTENSION.ts}`;
+};
+
+const declarationPatternOf = (extension: string): RegExp =>
+  new RegExp(`${RegExp.escape(declarationPathOf(extension, extension))}$`, "iu");
 
 const writeIfChanged = Effect.fn(
   function* writeIfChanged(path: string, code: string) {
@@ -56,6 +61,7 @@ const loaded = Effect.fn(function* load(format: Format, { path, content, watch }
 /** @internal */
 export const vitePlugin = (format: Format): Plugin => {
   const pattern = extensionPattern(format.extension);
+  const declarationPattern = declarationPatternOf(format.extension);
   const lookedAtBy = new Map<string, LookedAt>();
   return {
     name: format.name,
@@ -77,13 +83,7 @@ export const vitePlugin = (format: Format): Plugin => {
       },
     },
     configureServer: (server): void => {
-      runNow(
-        rereadWhenFilesAppear(
-          server,
-          lookedAtBy,
-          Str.endsWith(`.d${format.extension}${SCRIPT_EXTENSION.ts}`),
-        ),
-      );
+      runNow(rereadWhenFilesAppear(server, lookedAtBy, (path) => declarationPattern.test(path)));
     },
     configureVitest: ({ defineCacheKeyGenerator }): void => {
       defineCacheKeyGenerator(({ id }) => {

@@ -56,10 +56,36 @@ const missing = Effect.gen(function* missing() {
   expect(Option.isNone(manifest)).toBe(true);
 }).pipe(Effect.scoped);
 
+/** @hime5 pnpm-files.test.workspace-manifest.nullish */
+const nullish = Effect.gen(function* nullish() {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = yield* fileSystem.makeTempDirectoryScoped();
+  yield* fileSystem.writeFileString(path.join(root, "pnpm-workspace.yaml"), "# only a comment\n");
+  const before = yield* readWorkspaceManifest(root);
+  yield* updateWorkspaceManifest(root, ({ overrides }) => ({
+    overrides: { ...overrides, alpha: "1.0.0" },
+  }));
+  const after = yield* readWorkspaceManifest(root);
+
+  expect({
+    before,
+    after: pipe(
+      after,
+      Option.map(({ overrides }) => overrides),
+    ),
+  }).toStrictEqual({
+    before: Option.none(),
+    after: Option.some({ alpha: "1.0.0" }),
+  });
+}).pipe(Effect.scoped);
+
 layer(nodeServices)("workspace manifest", (it) => {
   it.effect("reads and updates pnpm-workspace.yaml", () => roundTrip);
 
   it.effect("keeps every change made at the same time", () => keepsEveryChange);
 
   it.effect("returns none without pnpm-workspace.yaml", () => missing);
+
+  it.effect("treats a comment-only manifest as empty", () => nullish);
 });

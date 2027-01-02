@@ -180,6 +180,51 @@ const fallsBackToFirstTargetDeclarationsWhenTypesFilesAreMissing = Effect.gen(
   },
 );
 
+/** @hime5 repo-kit.test.package-dependencies.types-first-fallback */
+const fallsBackToImportWhenTypesTargetComesFirst = Effect.gen(
+  function* fallsBackToImportWhenTypesTargetComesFirst() {
+    const manifestText0 = yield* manifest({ dependencies: { nested: "1.0.0" } });
+    const manifestText1 = yield* manifest({
+      exports: {
+        ".": {
+          types: "./dist/types.d.ts",
+          import: "./dist/index.js",
+        },
+      },
+    });
+    const packageDirectory = yield* directoryWith({
+      "package.json": manifestText0,
+      "node_modules/nested/package.json": manifestText1,
+      "node_modules/nested/dist/index.d.ts": EMPTY_DECLARATIONS,
+    });
+    const found = yield* relativeEntries(packageDirectory);
+
+    expect(found).toStrictEqual([
+      { specifier: "nested", declarationsPath: "node_modules/nested/dist/index.d.ts" },
+    ]);
+  },
+);
+
+/** @hime5 repo-kit.test.package-dependencies.extensionless-main-and-types */
+const readsExtensionlessMainAndTypes = Effect.gen(function* readsExtensionlessMainAndTypes() {
+  const manifestText0 = yield* manifest({
+    dependencies: { mained: "1.0.0", typed: "1.0.0" },
+  });
+  const packageDirectory = yield* directoryWith({
+    "package.json": manifestText0,
+    "node_modules/mained/package.json": yield* manifest({ main: "./index" }),
+    "node_modules/mained/index.d.ts": EMPTY_DECLARATIONS,
+    "node_modules/typed/package.json": yield* manifest({ types: "./index" }),
+    "node_modules/typed/index.d.ts": EMPTY_DECLARATIONS,
+  });
+  const found = yield* relativeEntries(packageDirectory);
+
+  expect(found).toStrictEqual([
+    { specifier: "mained", declarationsPath: "node_modules/mained/index.d.ts" },
+    { specifier: "typed", declarationsPath: "node_modules/typed/index.d.ts" },
+  ]);
+});
+
 /** @hime5 repo-kit.test.package-dependencies.reads-optional-dependencies */
 const readsOptionalDependencies = Effect.gen(function* readsOptionalDependencies() {
   const manifestText0 = yield* manifest({ optionalDependencies: { opt: "1.0.0" } });
@@ -556,4 +601,13 @@ layer(fixtureLayer)("dependencyEntries manifests", (it) => {
     "follows workspace dev dependencies in the workspace closure",
     () => readsWorkspaceDevDependencies,
   );
+});
+
+layer(fixtureLayer)("dependencyEntries fallbacks", (it) => {
+  it.effect(
+    "falls back to the runtime target when the types target is listed first and missing",
+    () => fallsBackToImportWhenTypesTargetComesFirst,
+  );
+
+  it.effect("reads extensionless main and types paths", () => readsExtensionlessMainAndTypes);
 });

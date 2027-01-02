@@ -1,6 +1,6 @@
-import { Array as Arr, Deferred, Effect, String as Str } from "effect";
+import { Array as Arr, Deferred, Effect } from "effect";
 
-import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
+import { isInstalledPath } from "#/installed-segment.ts";
 
 import { RepositoryFiles } from "./repository-files.ts";
 
@@ -29,7 +29,7 @@ const listingsOf = (): Listings => {
         return Deferred.into(list, created).pipe(Effect.andThen(Deferred.await(created)));
       }),
     forget: (file): void => {
-      if (!Str.includes(INSTALLED_SEGMENT)(file)) {
+      if (!isInstalledPath(file)) {
         held.clear();
       }
     },

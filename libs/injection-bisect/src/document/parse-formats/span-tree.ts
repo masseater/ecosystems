@@ -9,7 +9,8 @@ interface SpanTree<Node> {
 
 const byStart = Order.mapInput(Order.Number, ({ start }: Span) => start);
 
-export const inSourceOrder = (spans: readonly Span[]): readonly Span[] => Arr.sort(spans, byStart);
+export const inSourceOrder = <Node extends Span>(spans: readonly Node[]): readonly Node[] =>
+  Arr.sort(spans, byStart);
 
 export const spansOf = <Node>(
   tree: SpanTree<Node>,

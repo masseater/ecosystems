@@ -1,3 +1,4 @@
+import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Clock, Effect, Option, Record as Rec, Schema, pipe } from "effect";
 
 import type { FileStamp } from "#/file-stamp.ts";
@@ -5,7 +6,7 @@ import { cacheDirectoryOf, RepositoryFiles } from "#/repository-files.ts";
 import { TOOL_NAME } from "#/tool-name.ts";
 
 /** @hime5 repo-kit.content-ids.stamps-file */
-const STAMPS_FILE = "stamps.json";
+const STAMPS_FILE = `stamps${JSON_EXTENSION}`;
 
 /** @hime5 repo-kit.content-ids.missing-id */
 export const MISSING_ID = "missing";
