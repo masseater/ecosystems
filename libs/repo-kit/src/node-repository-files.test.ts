@@ -98,11 +98,12 @@ const separatesWithSlashOnWindows = Effect.gen(function* separatesWithSlashOnWin
   const files = yield* RepositoryFiles;
 
   expect(files.relative(String.raw`C:\repo`, String.raw`C:\repo\libs\kit`)).toBe("libs/kit");
+  expect(files.join(String.raw`libs\kit`, String.raw`src\index.ts`)).toBe("libs/kit/src/index.ts");
+  expect(files.resolve(String.raw`C:\repo`, "libs")).toBe("C:/repo/libs");
+  expect(files.dirname(String.raw`C:\repo\libs\kit`)).toBe("C:/repo/libs");
+  expect(files.basename(String.raw`C:\repo\libs`)).toBe("libs");
 });
 
-layer(nodeRepositoryFiles)("relative paths", (relative) => {
-  relative.effect(
-    "separates the segments with a slash on Windows",
-    () => separatesWithSlashOnWindows,
-  );
+layer(nodeRepositoryFiles)("paths", (paths) => {
+  paths.effect("separates the segments with a slash on Windows", () => separatesWithSlashOnWindows);
 });

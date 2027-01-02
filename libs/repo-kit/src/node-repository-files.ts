@@ -12,14 +12,13 @@ import {
   FileSystem,
   Layer,
   Option,
-  Path,
   Stream,
   String as Str,
   pipe,
 } from "effect";
 import { Digest } from "effect/crypto";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { relative } from "pathe";
+import { basename, dirname, join, normalize, relative, resolve } from "pathe";
 
 import type { FileStamp } from "./file-stamp.ts";
 import { RepositoryFiles } from "./repository-files.ts";
@@ -132,16 +131,15 @@ const pathsIn = (text: string, separator: string): readonly string[] =>
 /** @hime5 repo-kit.node-repository-files.git-listings */
 const gitListings = Effect.gen(function* gitListings() {
   const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
   const gitAnswer = yield* gitAnswers;
   const isRepository = (directory: string): Effect.Effect<boolean> =>
-    fs.exists(path.join(directory, GIT_DIRECTORY)).pipe(Effect.orElseSucceed(() => false));
+    fs.exists(join(directory, GIT_DIRECTORY)).pipe(Effect.orElseSucceed(() => false));
   const listed: GitRequest<readonly string[]> = Effect.fn(function* listed(root, args) {
     const answer = yield* gitAnswer(root, args);
     if (answer.code === SUCCESS) {
       return pathsIn(answer.text, "\0");
     }
-    const directory = path.resolve(root);
+    const directory = resolve(root);
     const above = yield* Effect.filter([directory, ...ancestors(directory)], isRepository);
     if (Arr.isReadonlyArrayEmpty(above)) {
       return [];
@@ -173,16 +171,16 @@ const encoder = new TextEncoder();
 
 const cacheOperations = (
   fs: FileSystem.FileSystem,
-  path: Path.Path,
   digest: Digest.Digest["Service"],
 ): CacheOperations => ({
   walkDirectory: (directory) =>
-    fs
-      .readDirectory(directory, { recursive: true })
-      .pipe(Effect.orElseSucceed((): readonly string[] => [])),
+    fs.readDirectory(directory, { recursive: true }).pipe(
+      Effect.map(Arr.map((file) => normalize(file))),
+      Effect.orElseSucceed((): readonly string[] => []),
+    ),
   writeFile: (file, text) =>
     fs
-      .makeDirectory(path.dirname(file), { recursive: true })
+      .makeDirectory(dirname(file), { recursive: true })
       .pipe(Effect.andThen(fs.writeFileString(file, text)), Effect.ignore),
   removeFile: (file) => fs.remove(file, { force: true }).pipe(Effect.ignore),
   hash: (text) => digest.digestHex(Digest.sha256, encoder.encode(text)),
@@ -262,14 +260,13 @@ const gitOperations = (
 
 /** @hime5 repo-kit.node-repository-files.git-files */
 const gitRepository = Effect.gen(function* gitRepository() {
-  const path = yield* Path.Path;
   const gitAnswer = yield* gitAnswers;
   const listed = yield* gitListings;
   const gitText: GitRequest<Option.Option<string>> = (root, args) =>
     gitAnswer(root, args).pipe(Effect.map(textOf));
   const generatedFiles: RepositoryFiles["Service"]["generatedFiles"] = (root) =>
     gitFiles(listed)(root, ["--", GENERATED_PATHSPEC]).pipe(
-      Effect.map(Arr.map((file) => path.join(root, file))),
+      Effect.map(Arr.map((file) => join(root, file))),
     );
   const ignoredPaths: RepositoryFiles["Service"]["ignoredPaths"] = (root, paths) =>
     gitAnswer(root, [...UNQUOTED_ARGS, "check-ignore", "--", ...paths]).pipe(
@@ -289,7 +286,6 @@ export const nodeRepositoryFiles = Layer.effect(
   RepositoryFiles,
   Effect.gen(function* nodeRepositoryFiles() {
     const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
     const digest = yield* Digest.Digest;
     const git = yield* gitRepository;
     return RepositoryFiles.of({
@@ -297,10 +293,14 @@ export const nodeRepositoryFiles = Layer.effect(
       readLink: (file) => fs.readLink(file).pipe(Effect.option),
       readFile: (file) => fs.readFileString(file).pipe(Effect.option),
       exists: (file) => fs.exists(file).pipe(Effect.orElseSucceed(() => false)),
-      realPath: (file) => fs.realPath(file).pipe(Effect.orElseSucceed(() => file)),
+      realPath: (file) =>
+        fs.realPath(file).pipe(
+          Effect.map(normalize),
+          Effect.orElseSucceed(() => file),
+        ),
       readDirectory: (directory) =>
         fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => [])),
-      ...cacheOperations(fs, path, digest),
+      ...cacheOperations(fs, digest),
       isDirectory: (file) =>
         fs.stat(file).pipe(
           Effect.map((info) => info.type === "Directory"),
@@ -323,11 +323,11 @@ export const nodeRepositoryFiles = Layer.effect(
           Effect.map((info) => Number(info.size)),
           Effect.orElseSucceed(() => MISSING_SIZE),
         ),
-      join: (...segments) => path.join(...segments),
-      resolve: (...segments) => path.resolve(...segments),
+      join,
+      resolve,
       relative,
-      dirname: (file) => path.dirname(file),
-      basename: (file) => path.basename(file),
+      dirname,
+      basename: (file) => basename(file),
     });
   }),
 ).pipe(Layer.provide(nodeServicesLayer), Layer.provide(Digest.layerWebCrypto));
