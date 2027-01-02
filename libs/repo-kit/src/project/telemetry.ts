@@ -52,27 +52,26 @@ const childPids = Effect.gen(function* childPids() {
   );
 });
 
-/** @hime5 repo-kit.telemetry.annotate-memory */
-const annotateMemory = Effect.gen(function* annotateMemory() {
+/** @hime5 repo-kit.telemetry.memory-attributes */
+const memoryAttributes = Effect.gen(function* memoryAttributes() {
   const own = yield* residentBytesOf(String(process.pid));
   const pids = yield* childPids;
   const children = yield* Effect.forEach(pids, (pid) => residentBytesOf(pid), { concurrency: 1 });
   const { heapUsed } = process.memoryUsage();
-  yield* Effect.annotateCurrentSpan({
+  return {
     "process.memory.rss": own,
     "process.memory.heap_used": heapUsed,
     "msch.compiler.memory.rss": Num.sumAll(children),
-  });
+  };
 });
 
-export const annotateResources = Effect.fn(function* annotateResources(
-  api: API,
-): Effect.fn.Return<void, never, RepositoryFiles> {
-  yield* annotateMemory;
+export const resourceAttributes = Effect.fn(function* resourceAttributes(api: API) {
+  const memory = yield* memoryAttributes;
   const { totals } = api.getTimingInfo();
-  yield* Effect.annotateCurrentSpan({
+  return {
+    ...memory,
     "msch.compiler.requests": totals.requestCount,
     "msch.compiler.round_trip_ms": totals.roundTripMs,
     "msch.compiler.server_ms": totals.serverTimeMs,
-  });
+  };
 });
