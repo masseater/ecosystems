@@ -9,6 +9,9 @@ import { run } from "./run.ts";
 /** @hime5 node-repo.test.process.run.shown-command */
 const SHOWN_COMMAND = 'console.log("shown-out"); console.error("shown-err")';
 
+/** @hime5 node-repo.test.process.run.failing-output-command */
+const FAILING_OUTPUT_COMMAND = "console.log('out'); console.error('err'); process.exitCode = 3";
+
 /** @hime5 node-repo.test.process.run.lingering-child */
 const LINGERING_CHILD = Arr.join(
   [
@@ -109,6 +112,40 @@ layer(nodeServices)("failure of a command", (it) => {
       const error = yield* Effect.flip(node("process.kill(process.pid, 'SIGKILL')"));
 
       expect(error.code).toBe(KILLED);
+    }),
+  );
+});
+
+layer(nodeServices)("the message of a failed command", (it) => {
+  it.effect("puts the output in the message when show is left out", () =>
+    Effect.gen(function* hidden() {
+      const error = yield* Effect.flip(node(FAILING_OUTPUT_COMMAND));
+
+      expect({
+        code: error.code,
+        output: error.output,
+        message: error.message,
+      }).toStrictEqual({
+        code: 3,
+        output: "out",
+        message: `node -e ${FAILING_OUTPUT_COMMAND} failed with exit code 3\nout\nerr`,
+      });
+    }),
+  );
+
+  it.effect("leaves the output out of the message when show is true", () =>
+    Effect.gen(function* shown() {
+      const error = yield* Effect.flip(node(FAILING_OUTPUT_COMMAND, { show: true }));
+
+      expect({
+        code: error.code,
+        output: error.output,
+        message: error.message,
+      }).toStrictEqual({
+        code: 3,
+        output: "out",
+        message: `node -e ${FAILING_OUTPUT_COMMAND} failed with exit code 3`,
+      });
     }),
   );
 });

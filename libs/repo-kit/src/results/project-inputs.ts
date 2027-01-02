@@ -1,7 +1,5 @@
-import { createRequire } from "node:module";
-
-import { JSON_EXTENSION, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
-import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
+import { PACKAGE_JSON_FILE } from "@r_masseater/glossary";
+import { Array as Arr, Clock, Effect, Option, String as Str, pipe } from "effect";
 
 import { isInstalledPath } from "#/installed-segment.ts";
 import { withIndexedProject } from "#/project/index.ts";
@@ -20,9 +18,7 @@ type IndexedProject = Parameters<
 >[0];
 type Workspace = Parameters<typeof withIndexedProject>[0];
 type CompilerApi = Workspace["compiler"]["api"];
-
-/** @hime5 repo-kit.project-inputs.relative-prefixes */
-const RELATIVE_PREFIXES = ["./", "../", "/"] as const;
+type Program = IndexedProject["program"];
 
 /** @hime5 repo-kit.project-inputs.parent-prefix */
 const PARENT_PREFIX = "..";
@@ -33,124 +29,91 @@ const LISTING_CONCURRENCY = 16;
 /** @hime5 repo-kit.project-inputs.directory-files */
 const DIRECTORY_FILES = [PACKAGE_JSON_FILE, ".gitattributes"] as const;
 
-/** @hime5 repo-kit.project-inputs.extends-field */
-const ExtendsField = Schema.Union([Schema.String, Schema.Array(Schema.String)]);
+/** @hime5 repo-kit.project-inputs.file-not-found-diagnostic */
+const FILE_NOT_FOUND_DIAGNOSTIC = 6053;
 
-/** @hime5 repo-kit.project-inputs.raw-config */
-const RawConfig = Schema.Struct({
-  extends: ExtendsField.pipe(Schema.optionalKey),
-  references: Schema.Array(Schema.Unknown).pipe(Schema.optionalKey),
-});
+/** @hime5 repo-kit.project-inputs.circular-config-diagnostic */
+const CIRCULAR_CONFIG_DIAGNOSTIC = 18_000;
 
-/** @hime5 repo-kit.project-inputs.extended-configs */
-interface ExtendedConfigs {
-  readonly references: boolean;
-  readonly specifiers: readonly string[];
-}
-
-const extendedOf = (api: CompilerApi, configPath: string): Option.Option<ExtendedConfigs> =>
+const unreadableConfig = (api: CompilerApi, files: readonly string[]): boolean =>
   pipe(
-    Schema.decodeUnknownOption(RawConfig)(api.readConfigFile(configPath).config),
-    Option.map((raw) => ({
-      references: Arr.isReadonlyArrayNonEmpty(raw.references ?? []),
-      specifiers: Arr.ensure(raw.extends ?? []),
-    })),
+    files,
+    Arr.some((file) => Option.isSome(Option.fromUndefinedOr(api.readConfigFile(file).error))),
   );
 
-const isRelative = (specifier: string): boolean =>
+const unresolvedConfig = (diagnostics: readonly { readonly code: number }[]): boolean =>
   pipe(
-    RELATIVE_PREFIXES,
-    Arr.some((prefix) => Str.startsWith(prefix)(specifier)),
-  );
-
-const resolvedRelative = Effect.fn(function* resolvedRelative(
-  from: string,
-  specifier: string,
-): Effect.fn.Return<Option.Option<string>, never, RepositoryFiles> {
-  const files = yield* RepositoryFiles;
-  const candidate = files.resolve(files.dirname(from), specifier);
-  const found = yield* files.exists(candidate);
-  if (found || Str.endsWith(JSON_EXTENSION)(candidate)) {
-    return Option.some(candidate);
-  }
-  return Option.some(`${candidate}${JSON_EXTENSION}`);
-});
-
-const resolvedPackage = (from: string, specifier: string): Effect.Effect<Option.Option<string>> =>
-  Effect.try({
-    try: () => createRequire(from).resolve(specifier),
-    catch: () => specifier,
-  }).pipe(Effect.option);
-
-const realPathOf = Effect.fn(function* realPathOf(
-  path: string,
-): Effect.fn.Return<string, never, RepositoryFiles> {
-  const files = yield* RepositoryFiles;
-  return yield* files.realPath(path);
-});
-
-const resolvedExtension = (
-  from: string,
-  specifier: string,
-): Effect.Effect<Option.Option<string>, never, RepositoryFiles> => {
-  if (isRelative(specifier)) {
-    return resolvedRelative(from, specifier);
-  }
-  return resolvedPackage(from, specifier).pipe(
-    Effect.flatMap(
-      Option.match({
-        onNone: () => Effect.succeedNone,
-        onSome: (found) => realPathOf(found).pipe(Effect.asSome),
-      }),
+    diagnostics,
+    Arr.some(
+      ({ code }) => code === FILE_NOT_FOUND_DIAGNOSTIC || code === CIRCULAR_CONFIG_DIAGNOSTIC,
     ),
   );
-};
 
-const parentsOf = Effect.fn(function* parentsOf(
+const configFilesFrom = (
   api: CompilerApi,
-  configPath: string,
-): Effect.fn.Return<Option.Option<readonly string[]>, never, RepositoryFiles> {
-  const extended = extendedOf(api, configPath);
-  if (Option.isNone(extended) || extended.value.references) {
+  all: readonly string[],
+  diagnostics: readonly { readonly code: number }[],
+): Option.Option<readonly string[]> => {
+  if (
+    Arr.isReadonlyArrayEmpty(all) ||
+    unreadableConfig(api, all) ||
+    unresolvedConfig(diagnostics)
+  ) {
     return Option.none();
   }
-  const resolved = yield* Effect.forEach(
-    extended.value.specifiers,
-    (specifier) => resolvedExtension(configPath, specifier),
-    { concurrency: 1 },
-  );
-  return Option.all(resolved);
+  return Option.some(all);
+};
+
+const configFilesFromProgram = (
+  api: CompilerApi,
+  program: Program,
+): Option.Option<readonly string[]> => {
+  const all = program.getConfigFileNames();
+  const parsed = program.getProject().parsedCommandLine;
+  const diagnostics = [...parsed.errors, ...program.getConfigFileParsingDiagnostics()];
+  const references = Arr.isReadonlyArrayNonEmpty(parsed.projectReferences ?? []);
+  if (references) {
+    return Option.none();
+  }
+  return configFilesFrom(api, all, diagnostics);
+};
+
+/** @hime5 repo-kit.project-inputs.config-scope */
+interface ConfigScope {
+  readonly chain: readonly string[];
+  readonly configs: readonly string[];
+}
+
+const configScopeOf = (all: readonly string[]): ConfigScope => ({
+  chain: pipe(
+    all,
+    Arr.filter((file) => !isInstalledPath(file)),
+  ),
+  configs: all,
 });
 
-const isFollowed =
-  (seen: ReadonlySet<string>, dependencies: boolean) =>
-  (parent: string): boolean =>
-    !seen.has(parent) && (dependencies || !isInstalledPath(parent));
+const configFilesOf = (api: CompilerApi, program: Program): Option.Option<ConfigScope> =>
+  pipe(configFilesFromProgram(api, program), Option.map(configScopeOf));
 
-const chainFrom = (
+const configFilesWithoutProject = Effect.fn(function* configFilesWithoutProject(
   api: CompilerApi,
-  seen: ReadonlySet<string>,
-  dependencies: boolean,
-): ((
   configPath: string,
-) => Effect.Effect<Option.Option<readonly string[]>, never, RepositoryFiles>) =>
-  Effect.fn(function* chain(
-    configPath: string,
-  ): Effect.fn.Return<Option.Option<readonly string[]>, never, RepositoryFiles> {
-    const parents = yield* parentsOf(api, configPath);
-    if (Option.isNone(parents)) {
-      return Option.none();
-    }
-    const next = new Set([...seen, configPath]);
-    const followed = pipe(parents.value, Arr.filter(isFollowed(next, dependencies)));
-    const chains = yield* Effect.forEach(followed, chainFrom(api, next, dependencies), {
-      concurrency: 1,
-    });
-    return pipe(
-      Option.all(chains),
-      Option.map((chained) => [configPath, ...Arr.flatten(chained)]),
-    );
-  });
+) {
+  return yield* Effect.acquireUseRelease(
+    Effect.sync(() => api.createSnapshot({ openProjects: [configPath] })),
+    (snapshot) => {
+      const project = Option.fromUndefinedOr(snapshot.getConfiguredProject(configPath));
+      if (Option.isNone(project)) {
+        return Effect.succeed(Option.none<readonly string[]>());
+      }
+      return Effect.succeed(configFilesFromProgram(api, project.value.program));
+    },
+    (snapshot) =>
+      Effect.sync(() => {
+        snapshot.dispose();
+      }),
+  );
+});
 
 const ancestorsWithin =
   (files: RepositoryFiles["Service"], root: string) =>
@@ -268,10 +231,27 @@ const loadedWithInputs = (
   ): Effect.fn.Return<Loaded<Value>, Failure, Requirements | RepositoryFiles> {
     const { api } = workspace.compiler;
     const started = yield* Clock.currentTimeMillis;
-    const chain = yield* chainFrom(api, new Set(), false)(configPath);
-    const configs = yield* chainFrom(api, new Set(), true)(configPath);
     const loaded = yield* withIndexedProject(workspace)(configPath)((project) =>
-      work(project).pipe(Effect.map((value) => ({ value, project }))),
+      work(project).pipe(
+        Effect.map((value) => ({
+          value,
+          project,
+          configFiles: configFilesOf(api, project.program),
+        })),
+      ),
+    );
+    const configFiles = yield* Option.match(loaded, {
+      onNone: () =>
+        pipe(configFilesWithoutProject(api, configPath), Effect.map(Option.map(configScopeOf))),
+      onSome: (each) => Effect.succeed(each.configFiles),
+    });
+    const chain = pipe(
+      configFiles,
+      Option.map(({ chain: own }) => own),
+    );
+    const configs = pipe(
+      configFiles,
+      Option.map(({ configs: all }) => all),
     );
     const project = pipe(
       loaded,

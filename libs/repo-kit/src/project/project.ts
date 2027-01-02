@@ -170,13 +170,23 @@ const projectSourceFiles =
     );
   };
 
+/** @hime5 repo-kit.project.build-project-input */
+interface BuildProjectInput {
+  readonly parsed: ParsedCommandLine;
+  readonly info: PackageInfo;
+  readonly configPath: string;
+}
+
 const buildProject = Effect.fn(function* buildProject(
   { compiler, generated, root, marker }: Workspace,
-  parsed: ParsedCommandLine,
-  info: PackageInfo,
+  { parsed, info, configPath }: BuildProjectInput,
 ) {
   const entries = yield* dependencyEntries(info.directory);
-  const { program, checker } = yield* checkedProgramOf(compiler, { root, marker })(parsed, entries);
+  const { program, checker } = yield* checkedProgramOf(compiler, { root, marker })(
+    parsed,
+    entries,
+    configPath,
+  );
   const options = yield* optionsKeyOf(parsed.options);
   const programFiles = program.getSourceFileNames();
   return {
@@ -210,7 +220,7 @@ const loadProject = Effect.fn(function* loadProject(workspace: Workspace, config
     return Option.none<Project>();
   }
   const info = yield* packageInfoOf(configPath, root);
-  const project = yield* buildProject(workspace, parsed.value, info);
+  const project = yield* buildProject(workspace, { parsed: parsed.value, info, configPath });
   const resources = yield* resourceAttributes(compiler.api);
   yield* Effect.annotateCurrentSpan({
     ...resources,

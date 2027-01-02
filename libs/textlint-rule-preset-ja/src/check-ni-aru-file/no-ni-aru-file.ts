@@ -1,8 +1,14 @@
 import { JSON_EXTENSION, MARKDOWN_EXTENSION, SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
 import { baseName, extensionOf } from "@r_masseater/quinvaro";
-import type { TxtParagraphNode } from "@textlint/ast-node-types";
+import type {
+  TxtDefinitionNode,
+  TxtDocumentNode,
+  TxtNode,
+  TxtParagraphNode,
+  TxtParentNode,
+} from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
-import { Array as Arr, Option, Predicate, Result, String as Str, pipe } from "effect";
+import { Array as Arr, Effect, Option, Predicate, Result, String as Str, pipe } from "effect";
 
 import {
   isAuxiliary,
@@ -116,14 +122,73 @@ const isFileLink = (url: string): boolean =>
     Option.exists(({ pathname }) => isFileName(pathname)),
   );
 
+const isParent = (node: TxtNode): node is TxtParentNode =>
+  Predicate.hasProperty(node, "children") && Arr.isArray(node.children);
+
+const nodesIn = (node: TxtNode): readonly TxtNode[] => {
+  if (isParent(node)) {
+    return [node, ...pipe(node.children, Arr.flatMap(nodesIn))];
+  }
+  return [node];
+};
+
+const isDefinition = (node: TxtNode): node is TxtDefinitionNode =>
+  node.type === "Definition" &&
+  Predicate.hasProperty(node, "identifier") &&
+  Predicate.isString(node.identifier) &&
+  Predicate.hasProperty(node, "url") &&
+  Predicate.isString(node.url);
+
+const isParagraph = (node: TxtNode): node is TxtParagraphNode => node.type === "Paragraph";
+
+const definitionOf = (node: TxtNode): readonly (readonly [string, string])[] => {
+  if (isDefinition(node)) {
+    return [[node.identifier, node.url]];
+  }
+  return [];
+};
+
+const definitionsIn = (node: TxtNode): ReadonlyMap<string, string> =>
+  new Map(pipe(nodesIn(node), Arr.flatMap(definitionOf), Arr.reverse));
+
+const paragraphsIn = (node: TxtNode): readonly TxtParagraphNode[] =>
+  pipe(nodesIn(node), Arr.filter(isParagraph));
+
+const stringPropertyOf = (node: Inline, name: string): Option.Option<string> => {
+  if (!Predicate.hasProperty(node, name)) {
+    return Option.none();
+  }
+  const value = node[name];
+  if (!Predicate.isString(value)) {
+    return Option.none();
+  }
+  return Option.some(value);
+};
+
+const isFileLinkNode = (node: Inline): boolean =>
+  pipe(stringPropertyOf(node, "url"), Option.exists(isFileLink));
+
+const isFileReferenceNode = (
+  node: Inline,
+  linkReference: string,
+  definitions: ReadonlyMap<string, string>,
+): boolean =>
+  node.type === linkReference &&
+  pipe(
+    stringPropertyOf(node, "identifier"),
+    Option.flatMap((identifier) => Option.fromUndefinedOr(definitions.get(identifier))),
+    Option.exists(isFileLink),
+  );
+
+const isFileCodeNode = (node: Inline, code: string): boolean =>
+  node.type === code && pipe(stringPropertyOf(node, "value"), Option.exists(isFileName));
+
 const fileNodeOf =
-  (code: string): IsFileNode =>
+  (code: string, linkReference: string, definitions: ReadonlyMap<string, string>): IsFileNode =>
   (node) =>
-    (Predicate.hasProperty(node, "url") && Predicate.isString(node.url) && isFileLink(node.url)) ||
-    (node.type === code &&
-      Predicate.hasProperty(node, "value") &&
-      Predicate.isString(node.value) &&
-      isFileName(node.value));
+    isFileLinkNode(node) ||
+    isFileReferenceNode(node, linkReference, definitions) ||
+    isFileCodeNode(node, code);
 
 const isNamePart = (morpheme: Morpheme): boolean =>
   isNoun(morpheme) ||
@@ -269,15 +334,22 @@ export const noNiAruFile: TextlintRuleModule = (context) => {
     whole: new Set([Syntax.Link, Syntax.LinkReference]),
     sought: [PLACE],
   };
-  const isFileNode = fileNodeOf(Syntax.Code);
-  const report = reporterOf(context, ({ words }) => {
-    if (isLocatedAtFile(unitsOf(isFileNode, words))) {
-      return [MESSAGE];
-    }
-    return [];
-  });
   return {
-    [Syntax.Paragraph]: (node: TxtParagraphNode): Promise<void> =>
-      report(node, blockSentences(search, node)),
+    [Syntax.Document]: (node: TxtDocumentNode): Promise<void> => {
+      const isFileNode = fileNodeOf(Syntax.Code, Syntax.LinkReference, definitionsIn(node));
+      const report = reporterOf(context, ({ words }) => {
+        if (isLocatedAtFile(unitsOf(isFileNode, words))) {
+          return [MESSAGE];
+        }
+        return [];
+      });
+      return Effect.runPromise(
+        Effect.forEach(
+          paragraphsIn(node),
+          (paragraph) => Effect.promise(() => report(paragraph, blockSentences(search, paragraph))),
+          { concurrency: 1, discard: true },
+        ),
+      );
+    },
   };
 };

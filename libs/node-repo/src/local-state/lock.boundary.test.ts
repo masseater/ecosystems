@@ -168,6 +168,35 @@ layer(nodeServices)("localDirectory", (it) => {
   );
 });
 
+layer(nodeServices)("a directory named like the filling directory", (it) => {
+  it.effect("keeps it apart from the filling directory of another name", () =>
+    Effect.gen(function* fillingName() {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped();
+      const first = yield* localDirectory({
+        in: root,
+        name: "dictionary.filling",
+        fill: (into) => fs.writeFileString(path.join(into, "keep"), "value"),
+      });
+      const second = yield* localDirectory({
+        in: root,
+        name: "dictionary",
+        fill: (into) => fs.writeFileString(path.join(into, "words"), "text"),
+      });
+      const kept = yield* fs.readFileString(path.join(first, "keep"));
+      const words = yield* fs.readFileString(path.join(second, "words"));
+
+      expect({ first, second, kept, words }).toStrictEqual({
+        first: path.join(root, "dictionary-d0f962561a42.filling"),
+        second: path.join(root, "dictionary"),
+        kept: "value",
+        words: "text",
+      });
+    }).pipe(Effect.scoped),
+  );
+});
+
 layer(nodeServices)("a lock that cannot be used", (it) => {
   it.effect("fails with the lock it cannot use instead of taking it for another caller", () =>
     Effect.gen(function* brokenLock() {

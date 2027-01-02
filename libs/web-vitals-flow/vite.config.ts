@@ -22,7 +22,6 @@ export default defineConfig(
       publint: { strict: true },
     },
     test: {
-      include: ["src/**/*.test.ts", "bin/**/*.test.ts"],
       testTimeout: 120_000,
     },
   }),

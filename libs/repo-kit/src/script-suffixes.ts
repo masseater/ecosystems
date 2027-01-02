@@ -15,6 +15,7 @@ export const DECLARATIONS_SUFFIXES = [
 /** @hime5 repo-kit.script-suffixes.script-suffixes */
 export const SCRIPT_SUFFIXES = [
   [SCRIPT_EXTENSION.js, DECLARATION_EXTENSION.ts],
+  [SCRIPT_EXTENSION.jsx, DECLARATION_EXTENSION.ts],
   [SCRIPT_EXTENSION.mjs, DECLARATION_EXTENSION.mts],
   [SCRIPT_EXTENSION.cjs, DECLARATION_EXTENSION.cts],
 ] as const;

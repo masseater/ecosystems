@@ -12,6 +12,20 @@ const PASSING_SCORE = 0.9;
 /** @hime5 web-vitals-flow.metrics.score-digits */
 const SCORE_DIGITS = 2;
 
+/** @hime5 web-vitals-flow.metrics.score-base */
+const SCORE_BASE = 10;
+
+/** @hime5 web-vitals-flow.metrics.score-one */
+const SCORE_ONE = 1;
+
+/** @hime5 web-vitals-flow.metrics.score-scale */
+const SCORE_SCALE = SCORE_BASE ** SCORE_DIGITS;
+
+const scoreOf = (score: number): string =>
+  (Math.trunc(score * SCORE_SCALE * (SCORE_ONE + globalThis.Number.EPSILON)) / SCORE_SCALE).toFixed(
+    SCORE_DIGITS,
+  );
+
 /** @hime5 web-vitals-flow.metrics.shift-digits */
 const SHIFT_DIGITS = 3;
 
@@ -198,7 +212,7 @@ const isPoor = (measurement: Measurement): boolean =>
 const findingOf = (step: StepVitals, measurement: Measurement): Finding => ({
   rule: `web-vitals-flow/${String.toLowerCase(measurement.metric.label)}`,
   file: step.name,
-  message: `${measurement.metric.label} ${measurement.metric.format(measurement.value)} scored ${measurement.score.toFixed(SCORE_DIGITS)}, below the passing score ${PASSING_SCORE.toFixed(SCORE_DIGITS)}`,
+  message: `${measurement.metric.label} ${measurement.metric.format(measurement.value)} scored ${scoreOf(measurement.score)}, below the passing score ${scoreOf(PASSING_SCORE)}`,
 });
 
 const findingsOf = (steps: readonly StepVitals[]): readonly Finding[] =>
@@ -217,10 +231,7 @@ const findingsOf = (steps: readonly StepVitals[]): readonly Finding[] =>
 const lineOf = (measurement: Measurement): string => {
   const label = pipe(measurement.metric.label, String.padEnd(LABEL_WIDTH));
   const value = pipe(measurement.metric.format(measurement.value), String.padStart(VALUE_WIDTH));
-  return pipe(
-    [`  ${label}`, value, `  score ${measurement.score.toFixed(SCORE_DIGITS)}`],
-    Array.join(" "),
-  );
+  return pipe([`  ${label}`, value, `  score ${scoreOf(measurement.score)}`], Array.join(" "));
 };
 
 const tableOf = (steps: readonly StepVitals[]): string =>

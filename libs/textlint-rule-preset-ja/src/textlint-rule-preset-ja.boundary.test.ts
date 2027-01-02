@@ -170,6 +170,11 @@ const CHECKS: readonly {
       "詳細は .env にある。\n",
       "詳細は `.env` にある。\n",
       "詳細は [.env](.env) にある。\n",
+      "詳細は [README.md][readme] にある。\n\n[readme]: README.md\n",
+      "詳細は [README.md][] にある。\n\n[README.md]: README.md\n",
+      "詳細は [README.md] にある。\n\n[README.md]: README.md\n",
+      "[my ref]: README.md\n\n詳細は [README.md][ My  REF ] にある。\n",
+      "詳細は [README.md][ref] にある。\n\n[ref]: README.md\n[ref]: https://example.com/README.md\n",
     ],
     allowed: [
       "詳細は [foo.md](references/foo.md) に書いてある。\n",
@@ -188,6 +193,8 @@ const CHECKS: readonly {
       "詳細は後半にある。\n",
       "原因は設定にある。\n",
       "値は 3.5 にある。\n",
+      "詳細は [README.md][missing] にある。\n",
+      "詳細は [README.md][ref] にある。\n\n[ref]: https://example.com/README.md\n[ref]: README.md\n",
     ],
   },
 ];

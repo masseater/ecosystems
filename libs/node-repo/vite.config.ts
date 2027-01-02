@@ -13,5 +13,5 @@ export default defineConfig({
     },
   },
   pack: await library({ directory: import.meta.dirname }),
-  test: { testTimeout: 60_000, include: ["src/**/*.test.ts"] },
+  test: { testTimeout: 60_000 },
 });

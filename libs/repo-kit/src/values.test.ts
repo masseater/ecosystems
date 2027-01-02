@@ -26,6 +26,12 @@ test("reads one key per value kind and formats values", () => {
   });
 });
 
+test("escapes string values when formatting", () => {
+  expect(formatValues(['a"b', String.raw`c\d`, "line\nbreak"])).toBe(
+    String.raw`"a\"b" | "c\\d" | "line\nbreak"`,
+  );
+});
+
 test("compares literal value sets in both call forms", () => {
   const results = {
     subset: isSubsetOf(["alpha"], ["alpha", "beta"]),

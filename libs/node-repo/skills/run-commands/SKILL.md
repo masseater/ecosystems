@@ -40,12 +40,12 @@ export const lintFindings = (script: string) =>
   );
 ```
 
-| Field of `CommandFailed` | Value                                                                        |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `code`                   | The exit code; 127 when the program was not found, 128 and more for a signal |
-| `output`                 | What it wrote to stdout, as a success returns it                             |
-| `message`                | The command, the code, and what it wrote to stdout and stderr                |
-| `command`                | The program and its arguments                                                |
+| Field of `CommandFailed` | Value                                                                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `code`                   | The exit code; 127 when the program was not found, 128 and more for a signal                                                              |
+| `output`                 | What it wrote to stdout, as a success returns it                                                                                          |
+| `message`                | The command, the code, and what it wrote to stdout and stderr (with `show: true`, the output already printed to the terminal is left out) |
+| `command`                | The program and its arguments                                                                                                             |
 
 ### Show the output
 

@@ -4,6 +4,7 @@ import { Array as Arr, Option, pipe } from "effect";
 import { isDependentNoun, isNoun, isTopicParticle } from "#/morphemes/index.ts";
 import type { Morpheme } from "#/morphemes/index.ts";
 import {
+  SENTENCE_TERMINATORS,
   clausesOf,
   isCommaUnit,
   isContent,
@@ -16,8 +17,7 @@ import type { TokenizedSentence, Unit } from "#/sentences/index.ts";
 /** @hime5 textlint-rule-preset-ja.no-taigendome.auxiliary-stem */
 const AUXILIARY_STEM = "助動詞語幹";
 
-/** @hime5 textlint-rule-preset-ja.no-taigendome.terminators */
-const TERMINATORS: ReadonlySet<string> = new Set(["。", "．", "！", "？"]);
+const TERMINATORS: ReadonlySet<string> = new Set(SENTENCE_TERMINATORS);
 
 /** @hime5 textlint-rule-preset-ja.no-taigendome.comma-width */
 const COMMA_WIDTH = 1;

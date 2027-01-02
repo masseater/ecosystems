@@ -138,7 +138,7 @@ it.effect("a safe name shaped like a generated name gets its own mark", () =>
 it.effect("names ending in an internal extension get a mark", () =>
   Effect.gen(function* internal() {
     const places = yield* Effect.forEach(
-      ["state.db", "install.lock", "state.log"],
+      ["state.db", "install.lock", "state.log", "state.filling"],
       (name) => placeWith({ XDG_CACHE_HOME: "/cache" }, { owner: "tool", name }),
       { concurrency: 1 },
     );
@@ -147,6 +147,7 @@ it.effect("names ending in an internal extension get a mark", () =>
       "/cache/tool/state-5a2f813f019b.db",
       "/cache/tool/install-ef03a057924c.lock",
       "/cache/tool/state-e665c55ba1ac.log",
+      "/cache/tool/state-7fc06b9520ee.filling",
     ]);
   }),
 );

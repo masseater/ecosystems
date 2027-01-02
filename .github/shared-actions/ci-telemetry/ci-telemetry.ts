@@ -93,6 +93,16 @@ const decoded = (display: string): string => {
   }
 };
 
+/** @hime5 ecosystems.ci-telemetry.results */
+const RESULTS: Readonly<Record<string, string>> = {
+  cancelled: "cancellation",
+  timed_out: "timeout",
+};
+
+const resultOf = (conclusion: string): string => RESULTS[conclusion] ?? conclusion;
+
+const failedResult = (result: string): boolean => result === "failure" || result === "timeout";
+
 const closed = (open: Open, end: bigint, conclusion: string): Span => ({
   key: open.key,
   parent: open.parent,
@@ -100,7 +110,7 @@ const closed = (open: Open, end: bigint, conclusion: string): Span => ({
   start: open.start,
   end,
   attributes: open.attributes,
-  failed: conclusion === "failure",
+  failed: failedResult(resultOf(conclusion)),
 });
 
 const actionStarted = (state: State, line: Line, found: Groups): State => {
@@ -261,12 +271,6 @@ const KIND_INTERNAL = 1;
 /** @hime5 ecosystems.ci-telemetry.run-key */
 const RUN = "run";
 
-/** @hime5 ecosystems.ci-telemetry.results */
-const RESULTS: Readonly<Record<string, string>> = {
-  cancelled: "cancellation",
-  timed_out: "timeout",
-};
-
 /** @hime5 ecosystems.ci-telemetry.run-context */
 interface RunContext {
   readonly repository: string;
@@ -280,8 +284,6 @@ const idOf = ({ runUrl }: RunContext, key: string, length: number): string =>
   hash("sha256", `${runUrl}/${key}`).slice(ID_START, length);
 
 const nanosOf = (time: string): bigint => BigInt(Date.parse(time)) * NANOS_PER_MILLI;
-
-const resultOf = (conclusion: string): string => RESULTS[conclusion] ?? conclusion;
 
 const stepsOf = (job: unknown): readonly Step[] => {
   const steps = field(job, "steps");
@@ -319,6 +321,7 @@ const spansOfJob = (context: RunContext, job: unknown): readonly Span[] => {
   const id = stringField(job, "id");
   const name = stringField(job, "name");
   const conclusion = stringField(job, "conclusion");
+  const result = resultOf(conclusion);
   const steps = stepsOf(job);
   const jobSpan: Span = {
     key: `job/${id}`,
@@ -330,10 +333,10 @@ const spansOfJob = (context: RunContext, job: unknown): readonly Span[] => {
       "cicd.pipeline.task.name": name,
       "cicd.pipeline.task.run.id": id,
       "cicd.pipeline.task.run.url.full": `${context.runUrl}/job/${id}`,
-      "cicd.pipeline.task.run.result": resultOf(conclusion),
+      "cicd.pipeline.task.run.result": result,
       "cicd.worker.name": stringField(job, "runner_name"),
     },
-    failed: conclusion === "failure",
+    failed: failedResult(result),
   };
   const stepSpans = steps.map((step, index): Span => ({
     key: `${jobSpan.key}/step/${String(index)}`,
@@ -342,7 +345,7 @@ const spansOfJob = (context: RunContext, job: unknown): readonly Span[] => {
     start: step.start,
     end: step.end,
     attributes: { "github.step.conclusion": step.conclusion },
-    failed: step.conclusion === "failure",
+    failed: failedResult(resultOf(step.conclusion)),
   }));
   const queued: Span = {
     key: `${jobSpan.key}/queued`,
@@ -357,8 +360,20 @@ const spansOfJob = (context: RunContext, job: unknown): readonly Span[] => {
 };
 
 const resultOfRun = (spans: readonly Span[]): string => {
-  if (spans.some((span) => span.parent === RUN && span.failed)) {
+  const results = new Set(
+    spans
+      .filter((span) => span.parent === RUN)
+      .map((span) => span.attributes["cicd.pipeline.task.run.result"])
+      .filter((result): result is string => typeof result === "string"),
+  );
+  if (results.has("failure")) {
     return "failure";
+  }
+  if (results.has("timeout")) {
+    return "timeout";
+  }
+  if (results.has("cancellation")) {
+    return "cancellation";
   }
   return "success";
 };
@@ -467,7 +482,7 @@ if (import.meta.main) {
     start: nanosOf(starts.at(ID_START) ?? ""),
     end: nanosOf(ends.at(FROM_END) ?? ""),
     attributes: { "cicd.pipeline.result": result },
-    failed: result === "failure",
+    failed: failedResult(result),
   };
 
   const traceId = idOf(context, "trace", TRACE_ID_LENGTH);

@@ -1,4 +1,4 @@
-import { Array as Arr, Context, Duration, Effect, Ref, identity, pipe } from "effect";
+import { Array as Arr, Context, Duration, Effect, Match, Ref, identity, pipe } from "effect";
 
 import type { Parser, Span, Unreadable, Part, Region } from "#/document/index.ts";
 import {
@@ -10,6 +10,7 @@ import {
   joinRegions,
   AUTO,
   gathered,
+  leftoverGapsIn,
   placedIn,
   segmenterWithDecodedOf,
   splitOver,
@@ -105,7 +106,9 @@ interface Query {
   readonly cutoff: number;
   readonly branches: number;
   readonly record: (probe: Probe) => Effect.Effect<void>;
+  readonly recorded: Effect.Effect<readonly Probe[]>;
   readonly nextId: Effect.Effect<number>;
+  readonly wholeSpans: readonly Span[];
 }
 
 const verdictIn = Effect.fn(function* verdictIn({ textIn, model }: Query, span: Span) {
@@ -246,6 +249,9 @@ const locateAll = (
   sentences: readonly Span[],
   probability: number,
 ): Effect.Effect<readonly Region[], JudgeError, InjectionJudge> => {
+  if (Arr.isReadonlyArrayEmpty(sentences)) {
+    return Effect.succeed([{ start: START, end: query.text.length, probability }]);
+  }
   if (asksTogether(query.model)) {
     return locateTogether(query, sentences, probability);
   }
@@ -290,6 +296,64 @@ const atLeastTwo = (branches: number): number => {
   return MIN_BRANCHES;
 };
 
+const locateRemaining = (
+  query: Query,
+  {
+    sentences,
+    recorded,
+    outside,
+  }: Readonly<{
+    sentences: readonly Span[];
+    recorded: readonly Probe[];
+    outside: readonly Region[];
+  }>,
+): Effect.Effect<readonly Region[], JudgeError, InjectionJudge> => {
+  const foundInUnits = pipe(
+    recorded,
+    Arr.some(({ depth, probability }) => depth > WHOLE_DEPTH && probability >= query.cutoff),
+  );
+  const oneWholeUnit =
+    sentences.length === ONE_SENTENCE &&
+    pipe(
+      sentences,
+      Arr.some((sentence) =>
+        pipe(
+          query.wholeSpans,
+          Arr.some((whole) => whole.start === sentence.start && whole.end === sentence.end),
+        ),
+      ),
+    );
+  if (
+    Arr.isReadonlyArrayEmpty(sentences) ||
+    Arr.isReadonlyArrayNonEmpty(outside) ||
+    foundInUnits ||
+    oneWholeUnit
+  ) {
+    return Effect.succeed([]);
+  }
+  const leftover = leftoverGapsIn(query.text)(sentences);
+  if (Arr.isReadonlyArrayEmpty(leftover)) {
+    return Effect.succeed([]);
+  }
+  return locateGathered(query, leftover);
+};
+
+const locateInjected = Effect.fn(function* locateInjected(
+  query: Query,
+  sentences: readonly Span[],
+  probability: number,
+) {
+  const located = yield* locateAll(query, sentences, probability);
+  const outside = yield* locateOutside(query, [...sentences, ...located]);
+  const recorded = yield* query.recorded;
+  const remaining = yield* locateRemaining(query, { sentences, recorded, outside });
+  const found = Match.value(Arr.isReadonlyArrayNonEmpty(remaining)).pipe(
+    Match.when(true, () => remaining),
+    Match.orElse(() => [...located, ...outside]),
+  );
+  return joinRegions(query.text)(found);
+});
+
 const settingsOf = (
   options: DetectOptions,
   sentenceCount: number,
@@ -305,7 +369,11 @@ const settingsOf = (
 export const detect = Effect.fn(function* detect(text: string, options: DetectOptions) {
   const probes = yield* Ref.make<readonly Probe[]>([]);
   const asked = yield* Ref.make(INITIAL_ID);
-  const { spans: sentences, decoded } = segmenterWithDecodedOf(options.parsers ?? DEFAULT_PARSERS)({
+  const {
+    spans: sentences,
+    decoded,
+    wholeSpans,
+  } = segmenterWithDecodedOf(options.parsers ?? DEFAULT_PARSERS)({
     text,
     format: options.format ?? AUTO,
   });
@@ -315,7 +383,9 @@ export const detect = Effect.fn(function* detect(text: string, options: DetectOp
     placed: identity,
     ...settingsOf(options, sentences.length),
     record: (probe) => Ref.update(probes, (recorded) => [...recorded, probe]),
+    recorded: Ref.get(probes),
     nextId: Ref.getAndUpdate(asked, (count) => count + ONE_SENTENCE),
+    wholeSpans,
   };
   const probability = yield* ask(query, { start: START, end: text.length }, WHOLE_DEPTH);
   if (probability < query.cutoff) {
@@ -326,12 +396,11 @@ export const detect = Effect.fn(function* detect(text: string, options: DetectOp
       ...notedIn(options),
     } satisfies Detection;
   }
-  const located = yield* locateAll(query, sentences, probability);
-  const outside = yield* locateOutside(query, [...sentences, ...located]);
+  const regions = yield* locateInjected(query, sentences, probability);
   return {
     status: "injected",
     probability,
-    regions: joinRegions(text)([...located, ...outside]),
+    regions,
     probes: yield* Ref.get(probes),
     ...notedIn(options),
   } satisfies Detection;

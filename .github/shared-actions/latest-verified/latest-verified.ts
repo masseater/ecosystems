@@ -38,6 +38,15 @@ const defaultLog = (line: string): void => {
 /** @hime5 ecosystems.latest-verified.not-deploying */
 const NOT_DEPLOYING: ReadonlySet<unknown> = new Set(["skipped", "cancelled"]);
 
+/** @hime5 ecosystems.latest-verified.per-page */
+const PER_PAGE = 100;
+
+/** @hime5 ecosystems.latest-verified.first-page */
+const FIRST_PAGE = 1;
+
+/** @hime5 ecosystems.latest-verified.page-step */
+const PAGE_STEP = 1;
+
 /** @hime5 ecosystems.latest-verified.job */
 interface Job {
   readonly name: string;
@@ -65,20 +74,68 @@ const requireListed = (jobs: readonly Job[], deployJob: string): void => {
   }
 };
 
+const pageParameterOf = (page: number): string => {
+  if (page === FIRST_PAGE) {
+    return "";
+  }
+  return `&page=${String(page)}`;
+};
+
+const newerRunsOf = ({
+  read,
+  workflow,
+  branch,
+  runNumber,
+  page = FIRST_PAGE,
+  earlier = [],
+}: Readonly<{
+  readonly read: (route: string) => unknown;
+  readonly workflow: string;
+  readonly branch: string;
+  readonly runNumber: number;
+  readonly page?: number | undefined;
+  readonly earlier?: readonly unknown[] | undefined;
+}>): readonly unknown[] => {
+  const route = `workflows/${workflow}/runs?branch=${branch}&per_page=${String(PER_PAGE)}${pageParameterOf(page)}`;
+  const listed = arrayField(read(route), "workflow_runs");
+  const runs = [...earlier, ...listed];
+  if (
+    listed.some((candidate) => Number(field(candidate, "run_number")) <= runNumber) ||
+    listed.length < PER_PAGE
+  ) {
+    return runs;
+  }
+  return newerRunsOf({ read, workflow, branch, runNumber, page: page + PAGE_STEP, earlier: runs });
+};
+
+const deploysRun = (
+  read: (route: string) => unknown,
+  id: string,
+  input: LatestVerifiedInput,
+): boolean => {
+  const route = `runs/${id}/jobs?filter=all&per_page=${String(PER_PAGE)}`;
+  return deploysItself(jobsOf(read(route)), input);
+};
+
 export const checkLatestVerified = (
   input: LatestVerifiedInput,
   readJson: (args: readonly string[], token: string) => unknown = ghJson,
 ): LatestVerifiedResult => {
   const actions = `repos/${input.repository}/actions`;
   const read = (route: string): unknown => readJson([`${actions}/${route}`], input.token);
-  requireListed(jobsOf(read(`runs/${input.runId}/jobs?per_page=100`)), input.deployJob);
+  const ownJobs = read(`runs/${input.runId}/jobs?per_page=${String(PER_PAGE)}`);
+  requireListed(jobsOf(ownJobs), input.deployJob);
   const workflow = String(field(read(`runs/${input.runId}`), "workflow_id"));
   const branch = encodeURIComponent(input.refName);
-  const runs = read(`workflows/${workflow}/runs?branch=${branch}&per_page=100`);
-  const superseding = arrayField(runs, "workflow_runs")
+  const superseding = newerRunsOf({
+    read,
+    workflow,
+    branch,
+    runNumber: input.runNumber,
+  })
     .filter((candidate) => Number(field(candidate, "run_number")) > input.runNumber)
     .map((candidate) => String(field(candidate, "id")))
-    .find((id) => deploysItself(jobsOf(read(`runs/${id}/jobs?filter=all&per_page=100`)), input));
+    .find((id) => deploysRun(read, id, input));
   if (superseding === undefined) {
     return { status: "latest" };
   }

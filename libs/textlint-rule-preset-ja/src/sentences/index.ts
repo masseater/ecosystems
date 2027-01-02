@@ -7,6 +7,7 @@ export {
   unitsOf,
 } from "./clauses.ts";
 export {
+  SENTENCE_TERMINATORS,
   UNKNOWN,
   blockSentences,
   isComma,

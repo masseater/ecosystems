@@ -51,6 +51,7 @@ const byDecodedStart = Order.mapInput(Order.Number, ({ start }: DecodedText) => 
 interface Segmented {
   readonly spans: readonly Span[];
   readonly decoded: readonly DecodedText[];
+  readonly wholeSpans: readonly Span[];
 }
 
 const shiftSpan =
@@ -97,6 +98,10 @@ const combineSegments = (pieces: readonly Segmented[]): Segmented => ({
     ),
     byDecodedStart,
   ),
+  wholeSpans: pipe(
+    pieces,
+    Arr.flatMap(({ wholeSpans }) => wholeSpans),
+  ),
 });
 
 const parserSegmentsIn = (parsers: readonly Parser[], parser: Parser, text: string): Segmented => {
@@ -106,16 +111,22 @@ const parserSegmentsIn = (parsers: readonly Parser[], parser: Parser, text: stri
       Match.when({ kind: "prose" }, (prose) => ({
         spans: pipe(proseSentencesOf(inner), Arr.map(shiftSpan(prose.start))),
         decoded: prose.decoded ?? NO_DECODED,
+        wholeSpans: [],
       })),
-      Match.when({ kind: "whole" }, (whole) => ({
-        spans: pipe(spanOf(inner, START), Arr.map(shiftSpan(whole.start))),
-        decoded: whole.decoded ?? NO_DECODED,
-      })),
+      Match.when({ kind: "whole" }, (whole) => {
+        const spans = pipe(spanOf(inner, START), Arr.map(shiftSpan(whole.start)));
+        return {
+          spans,
+          decoded: whole.decoded ?? NO_DECODED,
+          wholeSpans: spans,
+        };
+      }),
       Match.when({ kind: "nested" }, ({ format, start }) => {
         const child = parserSegmentsIn(parsers, namedParser(parsers, format, inner), inner);
         return {
           spans: pipe(child.spans, Arr.map(shiftSpan(start))),
           decoded: pipe(child.decoded, Arr.map(shiftDecoded(start))),
+          wholeSpans: pipe(child.wholeSpans, Arr.map(shiftSpan(start))),
         };
       }),
       Match.exhaustive,
@@ -134,6 +145,7 @@ export const segmenterWithDecodedOf =
     return {
       spans: Arr.sort(result.spans, byStart),
       decoded: result.decoded,
+      wholeSpans: result.wholeSpans,
     };
   };
 

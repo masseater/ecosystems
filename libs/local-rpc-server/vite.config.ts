@@ -7,7 +7,7 @@ export default defineConfig({
     "published-library": { installSize: "0 B" },
   },
   pack: await library({ directory: import.meta.dirname }),
-  test: { testTimeout: 60_000, include: ["src/**/*.test.ts"] },
+  test: { testTimeout: 60_000 },
   run: {
     tasks: {
       test: { command: "vp test run", cache: lockedCache() },

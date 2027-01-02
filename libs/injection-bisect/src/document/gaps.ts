@@ -35,23 +35,41 @@ const between = (text: string, spans: readonly Span[]): readonly Span[] => {
   return [...gaps, { start: from, end: text.length }];
 };
 
+const piecesIn =
+  (text: string) =>
+  (gap: Span): readonly (readonly [string, Span])[] =>
+    pipe(
+      [...pipe(text, Str.slice(gap.start, gap.end), Str.matchAll(PIECE))],
+      Arr.map((match) => {
+        const [piece] = match;
+        const start = gap.start + (match.index ?? START);
+        return [piece, { start, end: start + piece.length }] as const;
+      }),
+    );
+
 const wordyIn =
   (text: string) =>
   (gap: Span): readonly Span[] =>
     pipe(
-      [...pipe(text, Str.slice(gap.start, gap.end), Str.matchAll(PIECE))],
+      piecesIn(text)(gap),
       Arr.filter(([piece]) => WORDY.test(piece)),
-      Arr.map((match) => {
-        const [piece] = match;
-        const start = gap.start + (match.index ?? START);
-        return { start, end: start + piece.length };
-      }),
+      Arr.map(([, span]) => span),
     );
 
 export const wordyGapsIn =
   (text: string) =>
   (spans: readonly Span[]): readonly Span[] =>
     pipe(between(text, spans), Arr.flatMap(wordyIn(text)));
+
+export const leftoverGapsIn =
+  (text: string) =>
+  (spans: readonly Span[]): readonly Span[] =>
+    pipe(
+      between(text, spans),
+      Arr.flatMap(piecesIn(text)),
+      Arr.filter(([piece]) => Str.trim(piece) !== "" && !WORDY.test(piece)),
+      Arr.map(([, span]) => span),
+    );
 
 export const gathered = (text: string, spans: readonly Span[]): Gathered => {
   const [, places] = Arr.mapAccum(spans, START, (from, { start, end }) => {

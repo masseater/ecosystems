@@ -3,9 +3,9 @@ import { Array as Arr, Effect, Exit, Option, Record as Rec, Schema, Tracer, pipe
 import { expect } from "vite-plus/test";
 
 import { RepositoryFiles } from "#/repository-files.ts";
-import { directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
+import { directoryWith, fixtureLayer, gitRepositoryWith } from "#/repository-fixtures.ts";
 
-import { openWorkspace, withProject } from "./project.ts";
+import { listConfigFiles, mentions, openWorkspace, withProject } from "./project.ts";
 
 const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
@@ -144,6 +144,52 @@ const failsForBrokenConfig = Effect.gen(function* failsForBrokenConfig() {
   );
 }).pipe(Effect.scoped);
 
+/** @hime5 repo-kit.project.project-boundary-test.lists-visible-config-files */
+const listsVisibleConfigFiles = Effect.gen(function* listsVisibleConfigFiles() {
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({
+    ".gitignore": "node_modules\n",
+    "tsconfig.json": "{}\n",
+    "packages/app/tsconfig.json": "{}\n",
+    ".hidden/tsconfig.json": "{}\n",
+    "dist/tsconfig.json": "{}\n",
+    "coverage/tsconfig.json": "{}\n",
+    "node_modules/dep/tsconfig.json": "{}\n",
+  });
+  const found = yield* listConfigFiles(root);
+
+  expect(found).toStrictEqual([
+    files.join(root, "packages/app/tsconfig.json"),
+    files.join(root, "tsconfig.json"),
+  ]);
+});
+
+/** @hime5 repo-kit.project.project-boundary-test.finds-mentioned-text */
+const findsMentionedText = Effect.gen(function* findsMentionedText() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({ name: "fixture" }),
+    "tsconfig.json": yield* stringifyUnknown({
+      compilerOptions: { module: "nodenext", noEmit: true },
+      include: ["src"],
+    }),
+    "src/main.ts": "export const needle = 1;\n",
+  });
+  const workspace = yield* openWorkspace(root, MARKER);
+  const config = files.join(root, "tsconfig.json");
+  const found = yield* mentions("needle")(workspace.compiler)(config);
+  const missing = yield* mentions("absent")(workspace.compiler)(config);
+  const absentConfig = yield* mentions("needle")(workspace.compiler)(
+    files.join(root, "missing.json"),
+  );
+
+  expect({ found, missing, absentConfig }).toStrictEqual({
+    found: true,
+    missing: false,
+    absentConfig: false,
+  });
+}).pipe(Effect.scoped);
+
 layer(fixtureLayer)("withProject", (it) => {
   it.effect(
     "records what loading a project cost on the span of the load",
@@ -166,4 +212,8 @@ layer(fixtureLayer)("withProject", (it) => {
   );
 
   it.effect("fails when the tsconfig cannot be parsed", () => failsForBrokenConfig);
+
+  it.effect("lists visible config files in order", () => listsVisibleConfigFiles);
+
+  it.effect("finds a needle in the files of a config", () => findsMentionedText);
 });

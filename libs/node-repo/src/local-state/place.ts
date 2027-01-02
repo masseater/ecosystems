@@ -30,8 +30,16 @@ export const LOCK_EXTENSION = ".lock";
 /** @hime5 node-repo.local-state.place.log-extension */
 export const LOG_EXTENSION = ".log";
 
+/** @hime5 node-repo.local-state.place.filling-extension */
+export const FILLING_EXTENSION = ".filling";
+
 /** @hime5 node-repo.local-state.place.reserved-extensions */
-const RESERVED_EXTENSIONS: readonly string[] = [STORE_EXTENSION, LOCK_EXTENSION, LOG_EXTENSION];
+const RESERVED_EXTENSIONS: readonly string[] = [
+  STORE_EXTENSION,
+  LOCK_EXTENSION,
+  LOG_EXTENSION,
+  FILLING_EXTENSION,
+];
 
 /** @hime5 node-repo.local-state.place.generated-suffix */
 const GENERATED_SUFFIX = /-[0-9a-f]{12}(?:\.[^.]*)?$/u;
