@@ -1,6 +1,6 @@
 import type { TxtNode } from "@textlint/ast-node-types";
 import type { TextlintRuleContext } from "@textlint/types";
-import { Array as Arr, Effect, pipe } from "effect";
+import { Array as Arr, Effect, flow, pipe } from "effect";
 
 import { getTokenizer } from "#/morphemes/index.ts";
 import type { Tokenizer } from "#/morphemes/index.ts";
@@ -8,14 +8,14 @@ import type { Tokenizer } from "#/morphemes/index.ts";
 import { tokenized } from "./sentences.ts";
 import type { Sentence, TokenizedSentence } from "./sentences.ts";
 
-export const reporterOf =
+const reportingOf =
   (
     { RuleError, report, locator }: TextlintRuleContext,
     messagesOf: (sentence: TokenizedSentence) => readonly string[],
   ) =>
-  (node: TxtNode, sentences: readonly Sentence[]): Promise<void> => {
+  (node: TxtNode, sentences: readonly Sentence[]): Effect.Effect<void> => {
     if (!Arr.isReadonlyArrayNonEmpty(sentences)) {
-      return Promise.resolve();
+      return Effect.void;
     }
     const reportAll = (tokenizer: Tokenizer): void => {
       for (const sentence of pipe(sentences, Arr.map(tokenized(tokenizer)))) {
@@ -24,5 +24,7 @@ export const reporterOf =
         }
       }
     };
-    return Effect.promise(getTokenizer).pipe(Effect.map(reportAll), Effect.runPromise);
+    return Effect.promise(getTokenizer).pipe(Effect.map(reportAll));
   };
+
+export const reporterOf = flow(reportingOf, (reporting) => flow(reporting, Effect.runPromise));

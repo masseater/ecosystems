@@ -22,8 +22,8 @@ const VERSIONS = 16;
 /** @hime5 injection-bisect.ppt.container */
 const CONTAINER = 15;
 
-/** @hime5 injection-bisect.ppt.none */
-const NONE = 0;
+/** @hime5 injection-bisect.ppt.start */
+const START = 0;
 
 /** @hime5 injection-bisect.ppt.little-endian */
 const LITTLE_ENDIAN = true;
@@ -69,7 +69,7 @@ const atomAt =
 const textsOf = (stream: Uint8Array): readonly string[] => {
   const atom = atomAt(stream);
   const texts: string[] = [];
-  let position = NONE;
+  let position = START;
   while (position + HEADER <= stream.length) {
     const { next, text } = atom(position);
     texts.push(...text);

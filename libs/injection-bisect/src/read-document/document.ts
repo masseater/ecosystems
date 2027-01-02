@@ -8,7 +8,7 @@ import {
   AUTO,
   isNamed,
   plainParser,
-  BINARY,
+  UNREADABLE_BINARY,
   called,
   isBinary,
   itself,
@@ -62,7 +62,7 @@ const strictTextOf = Option.liftThrowable((bytes: Uint8Array) => strict.decode(b
 
 const binaryIn = (text: string): readonly Unreadable[] => {
   if (isBinary(text)) {
-    return [itself(BINARY)];
+    return [itself(UNREADABLE_BINARY)];
   }
   return [];
 };
@@ -149,21 +149,22 @@ const accepting =
   ({ accepts }: Reader): boolean =>
     Option.exists(Option.fromNullishOr(accepts), (accept) => accept(bytes));
 
-const detected = (input: ReadInput): Effect.Effect<Document, ReadError> =>
-  Effect.gen(function* detect() {
-    const name = input.name ?? "";
-    const slash = Option.getOrElse(Str.lastIndexOf("/")(name), () => NOT_FOUND);
-    const fileName = pipe(name, Str.slice(slash + "/".length), Str.toLowerCase);
-    const candidates = [...readersOf(input), ...parsersOf(input)];
-    const byName = Arr.findFirst(candidates, withExtension([extensionOf(name), fileName]));
-    const signature = yield* sniffed(input.bytes);
-    const bySignature = Arr.findFirst(candidates, withExtension(signature));
-    const byContent = Arr.findFirst(readersOf(input), accepting(input.bytes));
-    return yield* Option.match(Option.firstSomeOf([byName, bySignature, byContent]), {
-      onSome: ({ format }) => named(input, format),
-      onNone: () => Effect.succeed(decoded(input.bytes, AUTO)),
-    });
+const detected = Effect.fn(function* detected(
+  input: ReadInput,
+): Effect.fn.Return<Document, ReadError> {
+  const name = input.name ?? "";
+  const slash = Option.getOrElse(Str.lastIndexOf("/")(name), () => NOT_FOUND);
+  const fileName = pipe(name, Str.slice(slash + "/".length), Str.toLowerCase);
+  const candidates = [...readersOf(input), ...parsersOf(input)];
+  const byName = Arr.findFirst(candidates, withExtension([extensionOf(name), fileName]));
+  const signature = yield* sniffed(input.bytes);
+  const bySignature = Arr.findFirst(candidates, withExtension(signature));
+  const byContent = Arr.findFirst(readersOf(input), accepting(input.bytes));
+  return yield* Option.match(Option.firstSomeOf([byName, bySignature, byContent]), {
+    onSome: ({ format }) => named(input, format),
+    onNone: () => Effect.succeed(decoded(input.bytes, AUTO)),
   });
+});
 
 const spendAll = (bytes: Uint8Array, spend: Spend): Effect.Effect<void, ReadError> => {
   if (!isZip(bytes)) {

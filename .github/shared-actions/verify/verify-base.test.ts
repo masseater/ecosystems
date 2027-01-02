@@ -13,11 +13,38 @@ import {
 } from "./verify-base.ts";
 import type { Base, Commit, Event, Judged, Source } from "./verify-base.ts";
 
-/** @hime5 ecosystems.test.verify-base.none */
-const NONE = 0;
+/** @hime5 ecosystems.test.verify-base.start */
+const START = 0;
 
-/** @hime5 ecosystems.test.verify-base.one */
-const ONE = 1;
+/** @hime5 ecosystems.test.verify-base.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 ecosystems.test.verify-base.lowest */
+const LOWEST = 0;
+
+/** @hime5 ecosystems.test.verify-base.step */
+const STEP = 1;
+
+/** @hime5 ecosystems.test.verify-base.commits-ahead */
+const COMMITS_AHEAD = 1;
+
+/** @hime5 ecosystems.test.verify-base.from-end */
+const FROM_END = 1;
+
+/** @hime5 ecosystems.test.verify-base.mainline-parents */
+const MAINLINE_PARENTS = 1;
+
+/** @hime5 ecosystems.test.verify-base.parent-offset */
+const PARENT_OFFSET = 1;
+
+/** @hime5 ecosystems.test.verify-base.min-drops */
+const MIN_DROPS = 1;
+
+/** @hime5 ecosystems.test.verify-base.min-length */
+const MIN_LENGTH = 1;
+
+/** @hime5 ecosystems.test.verify-base.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 ecosystems.test.verify-base.histories */
 const HISTORIES = 300;
@@ -50,7 +77,7 @@ const PUSH: Event = { name: "push", ref: MAIN, before: "c2", target: "main" };
 const DAILY: Event = { name: "schedule", ref: MAIN, before: "", target: "main" };
 
 const line = (...shas: readonly string[]): readonly Commit[] =>
-  shas.map((sha, index) => ({ sha, parent: shas[index + ONE] ?? "" }));
+  shas.map((sha, index) => ({ sha, parent: shas[index + STEP] ?? "" }));
 
 const compared = (sha: string, commits: number): unknown => ({
   merge_base_commit: { sha },
@@ -62,7 +89,7 @@ const baseFor = (given: Partial<Source>): Base =>
     event: PUSH,
     judged: new Set(),
     listed: () => line("c3", "c2", "c1", "c0"),
-    comparedWith: () => compared("c2", ONE),
+    comparedWith: () => compared("c2", COMMITS_AHEAD),
     ...given,
   });
 
@@ -72,7 +99,7 @@ const comparing = (event: Event): string => {
     event,
     comparedWith: (revision) => {
       asked.push(revision);
-      return compared("c2", ONE);
+      return compared("c2", COMMITS_AHEAD);
     },
   });
   return asked.join(", ");
@@ -95,12 +122,12 @@ describe("the commit after which a run checks, when an earlier commit is judged,
   });
 
   test("is found on a later page of the history", () => {
-    const shas = Array.from({ length: PER_PAGE + ONE + ONE }, (_commit, index) => `h${index}`);
+    const shas = Array.from({ length: PER_PAGE + STEP + STEP }, (_commit, index) => `h${index}`);
     const history = line(...shas);
-    const last = shas.slice(-ONE);
+    const last = shas.slice(-FROM_END);
     const base = baseFor({
       judged: new Set(last),
-      listed: (page) => history.slice((page - ONE) * PER_PAGE, page * PER_PAGE),
+      listed: (page) => history.slice((page - STEP) * PER_PAGE, page * PER_PAGE),
     });
 
     expect(base).toStrictEqual({ revision: last.join(""), depth: String(shas.length) });
@@ -109,7 +136,7 @@ describe("the commit after which a run checks, when an earlier commit is judged,
 
 describe("the commit after which a run checks, when no commit is judged,", () => {
   test("is where the old and the new branch part", () => {
-    const base = baseFor({ comparedWith: () => compared("c1", ONE + ONE) });
+    const base = baseFor({ comparedWith: () => compared("c1", COMMITS_AHEAD + COMMITS_AHEAD) });
 
     expect(base).toStrictEqual({ revision: "c1", depth: "3" });
   });
@@ -223,16 +250,16 @@ interface Seen {
 /** @hime5 ecosystems.test.verify-base.root */
 const ROOT = "c0";
 
-/** @hime5 ecosystems.test.verify-base.first */
-const FIRST = "c1";
+/** @hime5 ecosystems.test.verify-base.oldest-commit */
+const OLDEST_COMMIT = "c1";
 
 /** @hime5 ecosystems.test.verify-base.first-world */
 const FIRST_WORLD: World = {
   graph: new Map([
     [ROOT, []],
-    [FIRST, [ROOT]],
+    [OLDEST_COMMIT, [ROOT]],
   ]),
-  tip: FIRST,
+  tip: OLDEST_COMMIT,
   started: [],
   marks: new Set([ROOT]),
   checked: new Set([ROOT]),
@@ -253,7 +280,7 @@ const lineage = (graph: Graph, sha: string): readonly string[] => {
 const mainline = (graph: Graph, tip: string): readonly string[] => {
   const shas = new Set([tip]);
   for (const sha of shas) {
-    for (const parent of parentsIn(graph, sha).slice(NONE, ONE)) {
+    for (const parent of parentsIn(graph, sha).slice(START, MAINLINE_PARENTS)) {
       shas.add(parent);
     }
   }
@@ -262,10 +289,10 @@ const mainline = (graph: Graph, tip: string): readonly string[] => {
 
 const grown = (graph: Graph, { kind, drops }: Act, tip: string): Graph => {
   const first = `c${graph.size}`;
-  const second = `c${graph.size + ONE}`;
+  const second = `c${graph.size + STEP}`;
   const older = mainline(graph, tip);
   if (kind === "merge") {
-    return new Map([...graph, [first, [older[ONE] ?? tip]], [second, [tip, first]]]);
+    return new Map([...graph, [first, [older[PARENT_OFFSET] ?? tip]], [second, [tip, first]]]);
   }
   if (kind === "force-push") {
     return new Map([...graph, [first, [older[drops] ?? ROOT]], [second, [first]]]);
@@ -298,7 +325,7 @@ const chosenIn = ({ graph, started, tip, marks: judged }: World): Chosen => {
   const [run = { event: DAILY, head: tip }] = started.toReversed();
   const listed = lineage(graph, run.head).map((sha) => ({
     sha,
-    parent: mainline(graph, sha)[ONE] ?? "",
+    parent: mainline(graph, sha)[PARENT_OFFSET] ?? "",
   }));
   const base = chosenBase({
     event: run.event,
@@ -336,7 +363,7 @@ const fetchedBy = (graph: Graph, head: string, depth: number): readonly string[]
   const levels = [[head]];
   for (const level of levels) {
     const parents = level.flatMap((sha) => parentsIn(graph, sha));
-    if (levels.length < depth && parents.length > NONE) {
+    if (levels.length < depth && parents.length > EMPTY_LENGTH) {
       levels.push(parents);
     }
   }
@@ -364,8 +391,8 @@ const ranBy = (world: World, acts: readonly Act[]): readonly Seen[] => {
 /** @hime5 ecosystems.test.verify-base.act-arb */
 const actArb = record({
   kind: constantFrom("push", "push", "merge", "force-push", "daily", "again"),
-  drops: integer({ min: ONE, max: MAX_DROPS }),
-  again: integer({ min: NONE, max: MAX_ACTS }),
+  drops: integer({ min: MIN_DROPS, max: MAX_DROPS }),
+  again: integer({ min: LOWEST, max: MAX_ACTS }),
   ends: boolean(),
 });
 
@@ -383,9 +410,9 @@ oracleProperty({
       "Holds from the first judged commit on, for as long as the marks are kept, and for runs that choose their base one after another.",
   },
   histories: {
-    arbitrary: array(actArb, { minLength: ONE, maxLength: MAX_ACTS }),
+    arbitrary: array(actArb, { minLength: MIN_LENGTH, maxLength: MAX_ACTS }),
     runs: HISTORIES,
-    fixedSeeds: [ONE],
+    fixedSeeds: [FIXED_SEED],
   },
   model: (acts) => acts.map(() => ({ checksItself: true, fetched: true, unchecked: [] })),
   driver: (acts, observe) => {

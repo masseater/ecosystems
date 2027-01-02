@@ -3,7 +3,9 @@ import { lockedCache } from "@r_masseater/msch/locked-inputs";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: { publish: { installSize: "0 B" } },
+  presets: {
+    "published-library": { installSize: "0 B" },
+  },
   run: {
     tasks: {
       test: { command: "vp test run", cache: lockedCache() },

@@ -5,8 +5,8 @@ import { appendTo, env, isRecord, stringField } from "#shared/runner.ts";
 
 import { NO_MARK } from "./verify-base.ts";
 
-/** @hime5 ecosystems.verify-judged.none */
-const NONE = 0;
+/** @hime5 ecosystems.verify-judged.empty-length */
+const EMPTY_LENGTH = 0;
 
 /** @hime5 ecosystems.verify-judged.files */
 export interface Files {
@@ -25,7 +25,9 @@ const leftOut = (report: string): boolean => {
     return false;
   }
   const parsed = readJson(report);
-  return isRecord(parsed) && Array.isArray(parsed["notRun"]) && parsed["notRun"].length > NONE;
+  return (
+    isRecord(parsed) && Array.isArray(parsed["notRun"]) && parsed["notRun"].length > EMPTY_LENGTH
+  );
 };
 
 export const markLeft = ({ base, ended, report }: Files): string => {

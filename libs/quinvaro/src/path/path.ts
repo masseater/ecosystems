@@ -13,11 +13,17 @@ const EXTENSION = ".";
 /** @hime5 quinvaro.path.backslash */
 const BACKSLASH = "\\";
 
-/** @hime5 quinvaro.path.none */
-const NONE = 0;
+/** @hime5 quinvaro.path.start */
+const START = 0;
 
-/** @hime5 quinvaro.path.one */
-const ONE = 1;
+/** @hime5 quinvaro.path.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.path.root-length */
+const ROOT_LENGTH = 1;
+
+/** @hime5 quinvaro.path.leading-segments */
+const LEADING_SEGMENTS = 1;
 
 /** @hime5 quinvaro.path.test-file-suffixes */
 export const TEST_FILE_SUFFIXES: readonly string[] = pipe(
@@ -48,22 +54,23 @@ export const segments = (path: string): Arr.NonEmptyReadonlyArray<string> =>
   Str.split(path, SEPARATOR);
 
 const leadingEnd = (path: string): number => {
-  let index = NONE;
+  let index = START;
   while (Str.at(index)(path).pipe(Option.contains(SEPARATOR))) {
-    index += ONE;
+    index += STEP;
   }
   return index;
 };
 
 const trailingStart = (path: string, floor: number): number => {
   let index = path.length;
-  while (index > floor && Str.at(index - ONE)(path).pipe(Option.contains(SEPARATOR))) {
-    index -= ONE;
+  while (index > floor && Str.at(index - STEP)(path).pipe(Option.contains(SEPARATOR))) {
+    index -= STEP;
   }
   return index;
 };
 
-const withoutEndSlashes = (path: string): string => Str.slice(NONE, trailingStart(path, ONE))(path);
+const withoutEndSlashes = (path: string): string =>
+  Str.slice(START, trailingStart(path, ROOT_LENGTH))(path);
 
 const withEndSlash = (directory: string): string => {
   if (Str.endsWith(SEPARATOR)(directory)) {
@@ -96,7 +103,7 @@ export const parent = (path: string): string => {
     trimmed,
     Str.lastIndexOf(SEPARATOR),
     Option.filter(() => trimmed !== SEPARATOR),
-    Option.map((slash) => Str.slice(NONE, Num.max(slash, ONE))(trimmed)),
+    Option.map((slash) => Str.slice(START, Num.max(slash, ROOT_LENGTH))(trimmed)),
     Option.map(withoutEndSlashes),
     Option.getOrElse(() => ""),
   );
@@ -132,7 +139,7 @@ export const extensionOf = (path: string): Option.Option<string> => {
   return pipe(
     name,
     Str.lastIndexOf(EXTENSION),
-    Option.filter((dot) => dot > NONE && !Arr.contains(RELATIVE_NAMES, name)),
+    Option.filter((dot) => dot > START && !Arr.contains(RELATIVE_NAMES, name)),
     Option.map((dot) => Str.slice(dot)(name)),
   );
 };
@@ -143,8 +150,8 @@ export const withoutExtension = (path: string): string =>
     Option.match({
       onNone: () => path,
       onSome: (extension) => {
-        const end = trailingStart(path, NONE);
-        return `${Str.slice(NONE, end - extension.length)(path)}${Str.slice(end)(path)}`;
+        const end = trailingStart(path, START);
+        return `${Str.slice(START, end - extension.length)(path)}${Str.slice(end)(path)}`;
       },
     }),
   );
@@ -196,7 +203,7 @@ export const withoutSuffix =
   (suffix: string) =>
   (text: string): string => {
     if (Str.endsWith(suffix)(text)) {
-      return Str.slice(NONE, text.length - suffix.length)(text);
+      return Str.slice(START, text.length - suffix.length)(text);
     }
     return text;
   };
@@ -204,7 +211,7 @@ export const withoutSuffix =
 export const trimSlashes =
   ({ leading = false, trailing = false }: SlashSides) =>
   (path: string): string => {
-    let start = NONE;
+    let start = START;
     if (leading) {
       start = leadingEnd(path);
     }
@@ -215,7 +222,8 @@ export const trimSlashes =
     return Str.slice(start, end)(path);
   };
 
-export const afterFirstSegment = (path: string): string => joinAll(Arr.drop(segments(path), ONE));
+export const afterFirstSegment = (path: string): string =>
+  joinAll(Arr.drop(segments(path), LEADING_SEGMENTS));
 
 export const withinAny =
   (directories: readonly string[]) =>

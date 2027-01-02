@@ -9,8 +9,11 @@ import { expect, test } from "vite-plus/test";
 
 import { EXIT_FAILURE, field } from "#shared/runner.ts";
 
-/** @hime5 ecosystems.test.verify-shards-gate.one */
-const ONE = 1;
+/** @hime5 ecosystems.test.verify-shards-gate.lone-report */
+const LONE_REPORT = 1;
+
+/** @hime5 ecosystems.test.verify-shards-gate.step */
+const STEP = 1;
 
 /** @hime5 ecosystems.test.verify-shards-gate.shards */
 const SHARDS: readonly string[] = ["0", "1", "2", "3"];
@@ -57,7 +60,7 @@ const isSaved = (outputs: string): boolean => {
 };
 
 const folderOf = (root: string, shard: string, sent: number): string => {
-  if (sent === ONE) {
+  if (sent === LONE_REPORT) {
     return root;
   }
   return path.join(root, `verify-shard-${shard}`);
@@ -71,7 +74,7 @@ const sendReports = (root: string, sent: readonly string[]): void => {
       shard: Number(shard),
       shards: SHARDS.length,
       assignment: "same",
-      durations: { [`task-${shard}`]: Number(shard) + ONE },
+      durations: { [`task-${shard}`]: Number(shard) + STEP },
     };
     writeFileSync(path.join(folder, "report.json"), JSON.stringify(report));
   }

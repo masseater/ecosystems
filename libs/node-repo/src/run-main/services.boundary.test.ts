@@ -17,8 +17,8 @@ import { servicesOf } from "./services.ts";
 /** @hime5 node-repo.test.run-main.services.burst */
 const BURST = 10_000;
 
-/** @hime5 node-repo.test.run-main.services.none */
-const NONE = 0;
+/** @hime5 node-repo.test.run-main.services.initial-count */
+const INITIAL_COUNT = 0;
 
 /** @hime5 node-repo.test.run-main.services.one-by-one */
 const ONE_BY_ONE = { concurrency: 1, discard: true } as const;
@@ -31,17 +31,17 @@ const EXPORTING = {
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector.test",
 };
 
-/** @hime5 node-repo.test.run-main.services.items */
-const Items = Schema.Array(Schema.Unknown);
+/** @hime5 node-repo.test.run-main.services.undecoded-records */
+const UndecodedRecords = Schema.Array(Schema.Unknown);
 
 /** @hime5 node-repo.test.run-main.services.span-scope */
-const SpanScope = Schema.Struct({ spans: Items });
+const SpanScope = Schema.Struct({ spans: UndecodedRecords });
 
 /** @hime5 node-repo.test.run-main.services.span-resource */
 const SpanResource = Schema.Struct({ scopeSpans: SpanScope.pipe(Schema.Array) });
 
 /** @hime5 node-repo.test.run-main.services.log-scope */
-const LogScope = Schema.Struct({ logRecords: Items });
+const LogScope = Schema.Struct({ logRecords: UndecodedRecords });
 
 /** @hime5 node-repo.test.run-main.services.log-resource */
 const LogResource = Schema.Struct({ scopeLogs: LogScope.pipe(Schema.Array) });
@@ -70,7 +70,7 @@ const arrivedFrom = Effect.fn(function* arrivedFrom(
   burst: Effect.Effect<void>,
   env: Readonly<Record<string, string>> = {},
 ) {
-  const arrived = yield* Ref.make(NONE);
+  const arrived = yield* Ref.make(INITIAL_COUNT);
   const surroundings = yield* Effect.context();
   const received = Effect.fn(function* received(request: Request) {
     const body = yield* Effect.promise(() => request.text());

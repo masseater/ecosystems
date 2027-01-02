@@ -70,10 +70,13 @@ const sharingFiles = (
   });
 };
 
-export const withSharedListings = <Value, Failure, Requirements>(
+export const withSharedListings = Effect.fn(function* withSharedListings<
+  Value,
+  Failure,
+  Requirements,
+>(
   effect: Effect.Effect<Value, Failure, Requirements>,
-): Effect.Effect<Value, Failure, Requirements | RepositoryFiles> =>
-  Effect.gen(function* shareListings() {
-    const files = yield* RepositoryFiles;
-    return yield* Effect.provideService(effect, RepositoryFiles, sharingFiles(files, listingsOf()));
-  });
+): Effect.fn.Return<Value, Failure, Requirements | RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  return yield* Effect.provideService(effect, RepositoryFiles, sharingFiles(files, listingsOf()));
+});

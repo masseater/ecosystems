@@ -78,41 +78,32 @@ const serveSite = Layer.build(layerTest).pipe(
   Effect.map((server) => HttpServer.formatAddress(server.address)),
 );
 
-const measure = (
-  url: string,
-  reportDirectory: string,
-  runs = "3",
-): Effect.Effect<
-  { readonly exitCode: ChildProcessSpawner.ExitCode; readonly output: string },
-  PlatformError.PlatformError,
-  ChildProcessSpawner.ChildProcessSpawner | Path.Path
-> =>
-  Effect.gen(function* spawn() {
-    const path = yield* Path.Path;
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const handle = yield* spawner.spawn(
-      ChildProcess.make(
-        process.execPath,
-        [
-          path.join(import.meta.dirname, "..", "bin", "web-vitals-flow.ts"),
-          "--runs",
-          runs,
-          "--report-dir",
-          reportDirectory,
-          "--chrome-flags=--no-sandbox",
-          url,
-        ],
-        { extendEnv: true, stderr: "inherit" },
-      ),
-    );
-    return yield* Effect.all(
-      {
-        output: handle.stdout.pipe(Stream.decodeText, Stream.mkString),
-        exitCode: handle.exitCode,
-      },
-      { concurrency: "unbounded" },
-    );
-  }).pipe(Effect.scoped);
+const measure = Effect.fn(function* measure(url: string, reportDirectory: string, runs = "3") {
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const handle = yield* spawner.spawn(
+    ChildProcess.make(
+      process.execPath,
+      [
+        path.join(import.meta.dirname, "..", "bin", "web-vitals-flow.ts"),
+        "--runs",
+        runs,
+        "--report-dir",
+        reportDirectory,
+        "--chrome-flags=--no-sandbox",
+        url,
+      ],
+      { extendEnv: true, stderr: "inherit" },
+    ),
+  );
+  return yield* Effect.all(
+    {
+      output: handle.stdout.pipe(Stream.decodeText, Stream.mkString),
+      exitCode: handle.exitCode,
+    },
+    { concurrency: "unbounded" },
+  );
+}, Effect.scoped);
 
 const expectSkippedLinksListed = (output: string, origin: string): void => {
   expect(output).toContain(
@@ -130,15 +121,14 @@ const expectSkippedLinksListed = (output: string, origin: string): void => {
   expect(output).not.toContain(`${origin}/tab`);
 };
 
-const expectReportsWritten = (
+const expectReportsWritten = Effect.fn(function* expectReportsWritten(
   reportDirectory: string,
-): Effect.Effect<void, PlatformError.PlatformError, FileSystem.FileSystem> =>
-  Effect.gen(function* reports() {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const files = yield* fileSystem.readDirectory(reportDirectory);
+): Effect.fn.Return<void, PlatformError.PlatformError, FileSystem.FileSystem> {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const files = yield* fileSystem.readDirectory(reportDirectory);
 
-    expect(files).toStrictEqual(expect.arrayContaining(["flow-1.html", "flow-1.json"]));
-  });
+  expect(files).toStrictEqual(expect.arrayContaining(["flow-1.html", "flow-1.json"]));
+});
 
 const expectSpansTraced = (spans: readonly ReceivedSpan[], origin: string): void => {
   expect(

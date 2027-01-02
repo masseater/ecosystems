@@ -270,35 +270,35 @@ const isOwnIn =
     return !isDependencyPath(real.get(directory) ?? directory);
   };
 
-export const ownInputs = (inputs: UnitInputs): Effect.Effect<UnitInputs, never, RepositoryFiles> =>
-  Effect.gen(function* keepOwnInputs() {
-    const files = yield* RepositoryFiles;
-    const probePaths = pipe(
+export const ownInputs = Effect.fn(function* ownInputs(
+  inputs: UnitInputs,
+): Effect.fn.Return<UnitInputs, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const probePaths = pipe(
+    inputs.probes,
+    Arr.map((probe) => probe.path),
+  );
+  const real = yield* realDirectoriesOf(files, [...inputs.files, ...probePaths]);
+  const isOwn = isOwnIn(files, real);
+  return {
+    files: pipe(inputs.files, Arr.filter(isOwn)),
+    probes: pipe(
       inputs.probes,
-      Arr.map((probe) => probe.path),
-    );
-    const real = yield* realDirectoriesOf(files, [...inputs.files, ...probePaths]);
-    const isOwn = isOwnIn(files, real);
-    return {
-      files: pipe(inputs.files, Arr.filter(isOwn)),
-      probes: pipe(
-        inputs.probes,
-        Arr.filter((probe) => isOwn(probe.path)),
-      ),
-      fileSet: inputs.fileSet,
-    };
-  });
+      Arr.filter((probe) => isOwn(probe.path)),
+    ),
+    fileSet: inputs.fileSet,
+  };
+});
 
-export const recordedInputs = <Value, Failure, Requirements>(
+export const recordedInputs = Effect.fn(function* recordedInputs<Value, Failure, Requirements>(
   effect: Effect.Effect<Value, Failure, Requirements>,
-): Effect.Effect<Recorded<Value>, Failure, Requirements | RepositoryFiles> =>
-  Effect.gen(function* recordInputs() {
-    const files = yield* RepositoryFiles;
-    const log = inputLog();
-    const value = yield* Effect.provideService(effect, RepositoryFiles, recordingFiles(files, log));
-    const inputs = yield* Option.match(log.taken(), {
-      onNone: () => Effect.succeedNone,
-      onSome: (taken) => ownInputs(taken).pipe(Effect.asSome),
-    });
-    return { value, inputs };
+): Effect.fn.Return<Recorded<Value>, Failure, Requirements | RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const log = inputLog();
+  const value = yield* Effect.provideService(effect, RepositoryFiles, recordingFiles(files, log));
+  const inputs = yield* Option.match(log.taken(), {
+    onNone: () => Effect.succeedNone,
+    onSome: (taken) => ownInputs(taken).pipe(Effect.asSome),
   });
+  return { value, inputs };
+});

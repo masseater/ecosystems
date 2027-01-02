@@ -106,7 +106,10 @@ const askedIn = <Rpcs extends Rpc.Any, Value, Failure, Requirements>(
   }>,
 ): Asked<Value, Failure, Files | Requirements | Rpc.MiddlewareClient<Rpcs>> =>
   addressIn(directory).pipe(
-    Effect.option,
+    Effect.asSome,
+    Effect.catchTag("SchemaError", () => Effect.succeed(Option.none<string>())),
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed(Option.none<string>())),
+    Effect.orDie,
     Effect.flatMap(
       Option.match({
         onNone: () => Effect.succeedNone,
@@ -136,14 +139,13 @@ export const localServer = <Rpcs extends Rpc.Any>({
       Effect.map((watched) => [watched.protocol, untilIdle(stopAfter)(watched)]),
     );
   return {
-    serve: (handlers) =>
-      Effect.gen(function* serve() {
-        const place = yield* placed;
-        const served = yield* localDirectory(place);
-        yield* once(place, serveIn({ directory: served, rpcs, handlers, until }));
-      }),
-    ask: (question, { within, whenStopped = "skip" }) =>
-      Effect.gen(function* ask() {
+    serve: Effect.fn(function* serve(handlers) {
+      const place = yield* placed;
+      const served = yield* localDirectory(place);
+      yield* once(place, serveIn({ directory: served, rpcs, handlers, until }));
+    }),
+    ask: Effect.fn(
+      function* ask(question, { within, whenStopped = "skip" }) {
         const kept = yield* directory;
         const asked = askedIn(kept, rpcs, { question, within });
         const answer = yield* asked;
@@ -159,6 +161,9 @@ export const localServer = <Rpcs extends Rpc.Any>({
           Effect.andThen(askedAgain),
           Effect.repeat({ until: Option.isSome }),
         );
-      }).pipe(Effect.timeoutOption(within), Effect.map(Option.flatten)),
+      },
+      (asking, _question, { within }) =>
+        asking.pipe(Effect.timeoutOption(within), Effect.map(Option.flatten)),
+    ),
   };
 };

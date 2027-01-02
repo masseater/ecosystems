@@ -13,8 +13,8 @@ export const NANOS_PER_MILLI = 1_000_000n;
 /** @hime5 ecosystems.ci-telemetry.not-found */
 export const NOT_FOUND = -1;
 
-/** @hime5 ecosystems.ci-telemetry.first */
-export const FIRST = 0;
+/** @hime5 ecosystems.ci-telemetry.start */
+export const START = 0;
 
 /** @hime5 ecosystems.ci-telemetry.byte-order-mark */
 const BYTE_ORDER_MARK = "\uFEFF";
@@ -98,7 +98,7 @@ interface Split {
 }
 
 const splitAt = (text: string, at: number, separator: string): Split => ({
-  before: text.slice(FIRST, at),
+  before: text.slice(START, at),
   after: text.slice(at + separator.length),
 });
 
@@ -156,7 +156,7 @@ const withoutProgress = (status: string): string => {
   if (progress === undefined) {
     return status;
   }
-  return status.slice(FIRST, status.length - progress.length);
+  return status.slice(START, status.length - progress.length);
 };
 
 const namedOf = (body: string): Split | undefined => {
@@ -223,7 +223,7 @@ const instantOf = (stamp: string): bigint | undefined => {
     return undefined;
   }
   const milliseconds = Date.parse(`${parts.before}${UTC}`);
-  const ticks = parts.after.slice(FIRST, parts.after.length - UTC.length);
+  const ticks = parts.after.slice(START, parts.after.length - UTC.length);
   if (
     Number.isNaN(milliseconds) ||
     ticks.length !== TICK_DIGITS ||

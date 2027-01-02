@@ -7,28 +7,37 @@ import { once } from "./once.ts";
 /** @hime5 quinvaro.test.once.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.once.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.once.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.once.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.once.initial-made */
+const INITIAL_MADE = 0;
+
+/** @hime5 quinvaro.test.once.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.once.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.test.once.made-value */
+const MADE_VALUE = 1;
 
 /** @hime5 quinvaro.test.once.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.once.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.once.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.once.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.once.outcome */
@@ -39,10 +48,10 @@ interface Outcome {
 
 const onceSpec = (calls: number): Outcome => {
   const values: number[] = [];
-  for (let index = ZERO; index < calls; index += ONE) {
-    values.push(ONE);
+  for (let index = START; index < calls; index += STEP) {
+    values.push(MADE_VALUE);
   }
-  return { made: Math.min(calls, ONE), values };
+  return { made: Math.min(calls, MADE_VALUE), values };
 };
 
 oracleProperty({
@@ -61,17 +70,18 @@ oracleProperty({
   },
   model: (plan) => onceSpec(plan),
   driver: (plan, observe) => {
-    let made = ZERO;
+    let made = INITIAL_MADE;
     const value = once(() => {
-      made += ONE;
+      made += STEP;
       return made;
     });
     const values: number[] = [];
-    for (let index = ZERO; index < plan; index += ONE) {
+    for (let index = START; index < plan; index += STEP) {
       values.push(value());
     }
-    observe(RESULT, { made, values });
+    observe(RESULT_CHECKPOINT, { made, values });
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "once makes one value", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "once makes one value", observedResult(observations), expected) ??
+    pass,
 });

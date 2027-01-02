@@ -6,8 +6,8 @@ export interface Span {
   readonly end: number;
 }
 
-/** @hime5 quinvaro.span.none */
-const NONE = 0;
+/** @hime5 quinvaro.span.no-overlap */
+const NO_OVERLAP = 0;
 
 export const overlap = (left: Span, right: Span): Option.Option<Span> => {
   const start = Math.max(left.start, right.start);
@@ -16,4 +16,4 @@ export const overlap = (left: Span, right: Span): Option.Option<Span> => {
 };
 
 export const overlapLength = (left: Span, right: Span): number =>
-  Math.max(NONE, Math.min(left.end, right.end) - Math.max(left.start, right.start));
+  Math.max(NO_OVERLAP, Math.min(left.end, right.end) - Math.max(left.start, right.start));

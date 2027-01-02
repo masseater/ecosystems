@@ -5,7 +5,9 @@ import { defineConfig } from "vite-plus";
 import { TEST_FILE_MARKER, SCRIPT_EXTENSION } from "./src/index.ts";
 
 export default defineConfig({
-  msch: { publish: { installSize: "1 MB" } },
+  presets: {
+    "published-library": { installSize: "1 MB" },
+  },
   pack: await library({ directory: import.meta.dirname }),
   run: {
     tasks: {

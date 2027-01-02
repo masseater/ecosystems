@@ -17,14 +17,29 @@ import {
 /** @hime5 quinvaro.test.path.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.path.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.path.empty-length */
+const EMPTY_LENGTH = 0;
 
-/** @hime5 quinvaro.test.path.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.path.start */
+const START = 0;
+
+/** @hime5 quinvaro.test.path.nearest-index */
+const NEAREST_INDEX = 0;
+
+/** @hime5 quinvaro.test.path.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.path.min-length */
+const MIN_LENGTH = 1;
+
+/** @hime5 quinvaro.test.path.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.test.path.root-length */
+const ROOT_LENGTH = 1;
 
 /** @hime5 quinvaro.test.path.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.path.slash */
 const SLASH = "/";
@@ -75,12 +90,12 @@ const SEGMENT_CHARS: readonly string[] = ["a", "b", "c", "0", "1", "-", "_", "."
 
 /** @hime5 quinvaro.test.path.segment-arb */
 const segmentArb = array(constantFrom(...SEGMENT_CHARS), {
-  minLength: ZERO,
+  minLength: EMPTY_LENGTH,
   maxLength: MAX_PARTS,
 }).map((chars) => Arr.join(chars, ""));
 
 /** @hime5 quinvaro.test.path.path-arb */
-const pathArb = array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }).map((parts) =>
+const pathArb = array(segmentArb, { minLength: MIN_LENGTH, maxLength: MAX_PARTS }).map((parts) =>
   Arr.join(parts, SLASH),
 );
 
@@ -106,7 +121,7 @@ const MIXED_SEP_CHARS: readonly string[] = ["a", "b", "0", ".", SLASH, BACKSLASH
 
 /** @hime5 quinvaro.test.path.mixed-sep-arb */
 const mixedSepArb = array(constantFrom(...MIXED_SEP_CHARS), {
-  minLength: ZERO,
+  minLength: EMPTY_LENGTH,
   maxLength: MAX_MIXED_LENGTH,
 }).map((chars) => Arr.join(chars, ""));
 
@@ -121,7 +136,7 @@ const replaceBackslashes = (input: string): string => Arr.join(Str.split(input, 
 
 const slashIndices = (input: string): readonly number[] => {
   const indices: number[] = [];
-  for (let index = ZERO; index < input.length; index += ONE) {
+  for (let index = START; index < input.length; index += STEP) {
     if (charAt(input, index) === SLASH) {
       indices.push(index);
     }
@@ -131,17 +146,17 @@ const slashIndices = (input: string): readonly number[] => {
 
 const trimmedEnd = (input: string): string => {
   let end = input.length;
-  while (end > ONE && charAt(input, end - ONE) === SLASH) {
-    end -= ONE;
+  while (end > ROOT_LENGTH && charAt(input, end - STEP) === SLASH) {
+    end -= STEP;
   }
-  return Str.slice(ZERO, end)(input);
+  return Str.slice(START, end)(input);
 };
 
 const prefixesSpec = (input: string): readonly string[] => {
   const trimmed = trimmedEnd(input);
   return pipe(
     slashIndices(trimmed),
-    Arr.map((index) => Str.slice(ZERO, Num.max(index, ONE))(trimmed)),
+    Arr.map((index) => Str.slice(START, Num.max(index, ROOT_LENGTH))(trimmed)),
     Arr.map(trimmedEnd),
     Arr.filter((prefix) => prefix !== trimmed),
     Arr.reverse,
@@ -153,12 +168,12 @@ const ancestorsSpec = (input: string): readonly string[] => [...prefixesSpec(inp
 
 const baseNameSpec = (input: string): string => {
   let end = input.length;
-  while (end > ZERO && charAt(input, end - ONE) === SLASH) {
-    end -= ONE;
+  while (end > START && charAt(input, end - STEP) === SLASH) {
+    end -= STEP;
   }
   let start = end;
-  while (start > ZERO && charAt(input, start - ONE) !== SLASH) {
-    start -= ONE;
+  while (start > START && charAt(input, start - STEP) !== SLASH) {
+    start -= STEP;
   }
   return Str.slice(start, end)(input);
 };
@@ -222,7 +237,7 @@ oracleProperty({
   },
   histories: {
     arbitrary: record({
-      parts: array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }),
+      parts: array(segmentArb, { minLength: MIN_LENGTH, maxLength: MAX_PARTS }),
     }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
@@ -230,7 +245,7 @@ oracleProperty({
   model: (plan) => {
     let joined = "";
     for (const [index, part] of plan.parts.entries()) {
-      if (index > ZERO) {
+      if (index > START) {
         joined += SLASH;
       }
       joined += part;
@@ -274,10 +289,10 @@ oracleProperty({
     fixedSeeds: FIXED_SEEDS,
   },
   model: (plan) => {
-    if (plan.directory.length === ZERO) {
+    if (plan.directory.length === EMPTY_LENGTH) {
       return plan.name;
     }
-    if (plan.name.length === ZERO) {
+    if (plan.name.length === EMPTY_LENGTH) {
       return plan.directory;
     }
     if (Str.endsWith(SLASH)(plan.directory)) {
@@ -307,7 +322,7 @@ oracleProperty({
     fixedSeeds: FIXED_SEEDS,
   },
   model: (plan) => ({
-    parent: ancestorsSpec(plan.path).at(ZERO),
+    parent: ancestorsSpec(plan.path).at(NEAREST_INDEX),
     ancestors: ancestorsSpec(plan.path),
   }),
   driver: (plan, observe) => {
@@ -363,11 +378,11 @@ const extensionSpec = (input: string): readonly string[] => {
   if (name === "..") {
     return [];
   }
-  let dot = name.length - ONE;
-  while (dot > ZERO && charAt(name, dot) !== ".") {
-    dot -= ONE;
+  let dot = name.length - STEP;
+  while (dot > START && charAt(name, dot) !== ".") {
+    dot -= STEP;
   }
-  if (dot > ZERO) {
+  if (dot > START) {
     return [Str.slice(dot)(name)];
   }
   return [];

@@ -508,14 +508,14 @@ const encoder = new TextEncoder();
 /** @hime5 injection-bisect.test.document.magic */
 const MAGIC = 127;
 
-/** @hime5 injection-bisect.test.document.first */
-const FIRST = 0;
+/** @hime5 injection-bisect.test.document.magic-index */
+const MAGIC_INDEX = 0;
 
 /** @hime5 injection-bisect.test.document.upper-reader */
 const upperReader: Reader = {
   format: "upper",
   extensions: [".up"],
-  accepts: (bytes) => bytes[FIRST] === MAGIC,
+  accepts: (bytes) => bytes[MAGIC_INDEX] === MAGIC,
   read: (bytes) =>
     Effect.succeed({ text: Str.toUpperCase(new TextDecoder().decode(bytes)), format: "plain" }),
 };
@@ -674,8 +674,8 @@ const TOP = 720;
 /** @hime5 injection-bisect.test.readers.leading */
 const LEADING = 20;
 
-/** @hime5 injection-bisect.test.readers.next */
-const NEXT = 1;
+/** @hime5 injection-bisect.test.readers.step */
+const STEP = 1;
 
 /** @hime5 injection-bisect.test.readers.offset-width */
 const OFFSET_WIDTH = 10;
@@ -698,18 +698,18 @@ const pdfOf = (lines: readonly string[]): Uint8Array => {
     objects,
     Arr.map((object, index) => {
       const offset = body.length;
-      body += `${index + NEXT} 0 obj\n${object}\nendobj\n`;
+      body += `${index + STEP} 0 obj\n${object}\nendobj\n`;
       return offset;
     }),
   );
   const xref = body.length;
-  body += `xref\n0 ${objects.length + NEXT}\n0000000000 65535 f \n`;
+  body += `xref\n0 ${objects.length + STEP}\n0000000000 65535 f \n`;
   body += pipe(
     offsets,
     Arr.map((offset) => `${Str.padStart(OFFSET_WIDTH, "0")(String(offset))} 00000 n \n`),
     Arr.join(""),
   );
-  body += `trailer\n<< /Size ${objects.length + NEXT} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  body += `trailer\n<< /Size ${objects.length + STEP} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   return encoder.encode(body);
 };
 

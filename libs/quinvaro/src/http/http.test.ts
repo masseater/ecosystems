@@ -9,41 +9,41 @@ import { bearerToken, isServing, okOr, sseData } from "./http.ts";
 /** @hime5 quinvaro.test.http.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.http.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.http.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.http.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.http.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.http.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.http.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.http.url */
 const URL_TEXT = "https://service.test/health";
 
-/** @hime5 quinvaro.test.http.one-second */
-const ONE_SECOND = "1 second";
+/** @hime5 quinvaro.test.http.reply-timeout */
+const REPLY_TIMEOUT = "1 second";
 
-/** @hime5 quinvaro.test.http.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.http.start */
+const START = 0;
 
 /** @hime5 quinvaro.test.http.bearer */
 const BEARER = "Bearer ";
 
-/** @hime5 quinvaro.test.http.data */
-const DATA = "data:";
+/** @hime5 quinvaro.test.http.data-prefix */
+const DATA_PREFIX = "data:";
 
 /** @hime5 quinvaro.test.http.ok-first */
 const OK_FIRST = 200;
@@ -110,7 +110,6 @@ const REQUEST = HttpClientRequest.get(URL_TEXT);
 const responseFor = (status: number, body: string): HttpClientResponse.HttpClientResponse =>
   responseTo(status, body)(REQUEST);
 
-/** @hime5 quinvaro.test.http.matched */
 const matched = Effect.match({
   onSuccess: (response: HttpClientResponse.HttpClientResponse): Outcome => ({
     passed: true,
@@ -132,7 +131,7 @@ const bearerSpec = (header: string | false): readonly string[] => {
     return [];
   }
   const sent = Str.trim(header);
-  if (Str.toLowerCase(Str.slice(ZERO, BEARER.length)(sent)) === Str.toLowerCase(BEARER)) {
+  if (Str.toLowerCase(Str.slice(START, BEARER.length)(sent)) === Str.toLowerCase(BEARER)) {
     return [Str.trimStart(Str.slice(BEARER.length)(sent))];
   }
   return [];
@@ -148,8 +147,8 @@ const requestWith = (header: string | false): Request => {
 const sseSpec = (lines: readonly string[]): readonly string[] => {
   const data: string[] = [];
   for (const line of lines) {
-    if (Str.startsWith(DATA)(line)) {
-      data.push(Str.trim(Str.slice(DATA.length)(line)));
+    if (Str.startsWith(DATA_PREFIX)(line)) {
+      data.push(Str.trim(Str.slice(DATA_PREFIX.length)(line)));
     }
   }
   return data;
@@ -178,13 +177,14 @@ oracleProperty({
 
       Effect.andThen((value) =>
         Effect.sync(() => {
-          observe(RESULT, value);
+          observe(RESULT_CHECKPOINT, value);
         }),
       ),
       Effect.runPromise,
     ),
   check: (_plan, observations, expected) =>
-    differs(RESULT, "okOr checks status", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "okOr checks status", observedResult(observations), expected) ??
+    pass,
 });
 
 oracleProperty({
@@ -203,16 +203,16 @@ oracleProperty({
   },
   model: (plan) => isOk(plan),
   driver: (plan, observe) =>
-    isServing(replyWith(plan), { timeout: ONE_SECOND }).pipe(
+    isServing(replyWith(plan), { timeout: REPLY_TIMEOUT }).pipe(
       Effect.andThen((value) =>
         Effect.sync(() => {
-          observe(RESULT, value);
+          observe(RESULT_CHECKPOINT, value);
         }),
       ),
       Effect.runPromise,
     ),
   check: (_plan, observations, expected) =>
-    differs(RESULT, "isServing answers", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "isServing answers", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -232,10 +232,15 @@ oracleProperty({
   model: (plan) => bearerSpec(plan),
   driver: (plan, observe) => {
     const token = bearerToken(requestWith(plan));
-    observe(RESULT, Option.toArray(token));
+    observe(RESULT_CHECKPOINT, Option.toArray(token));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "bearerToken reads Bearer", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "bearerToken reads Bearer",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });
 
 oracleProperty({
@@ -254,8 +259,13 @@ oracleProperty({
   },
   model: (plan) => sseSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, sseData(Arr.join(plan, "\n")));
+    observe(RESULT_CHECKPOINT, sseData(Arr.join(plan, "\n")));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "sseData reads data lines", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "sseData reads data lines",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

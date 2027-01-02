@@ -74,74 +74,75 @@ interface Observed {
   readonly fileSet: Option.Option<string>;
 }
 
-const entryFileOf = <Result>(
+const entryFileOf = Effect.fn(function* entryFileOf<Result>(
   store: ResultStore<Result>,
   unit: string,
-): Effect.Effect<string, never, RepositoryFiles> =>
-  Effect.gen(function* entryFile() {
+): Effect.fn.Return<string, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const name = yield* files.hash(unit);
+  return files.join(
+    store.root,
+    ...cacheDirectoryOf(TOOL_DIRECTORY),
+    RESULTS_DIRECTORY,
+    store.tool,
+    `${name}${JSON_EXTENSION}`,
+  );
+});
+
+const environmentOf = Effect.fn(function* environmentOf<Result>(
+  store: ResultStore<Result>,
+): Effect.fn.Return<Option.Option<string>, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const packages = yield* lockedPackages(store.root);
+  const kit = yield* implementationFingerprint(import.meta.filename);
+  const parts = [store.tool, ...store.salt, kit, version, platform, arch];
+  return yield* Option.match(packages, {
+    onNone: () => Effect.succeedNone,
+    onSome: (held) => files.hash(Arr.join([...parts, held], SEPARATOR)).pipe(Effect.asSome),
+  });
+});
+
+const fileSetOf = Effect.fn(function* fileSetOf(
+  root: string,
+): Effect.fn.Return<string, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const listed = yield* files.listedFiles(root);
+  return yield* files.hash(Arr.join(listed, SEPARATOR));
+});
+
+const storedEntry = <Result>(
+  store: ResultStore<Result>,
+  environment: string,
+): ((unit: string) => Effect.Effect<Option.Option<Entry>, never, RepositoryFiles>) =>
+  Effect.fn(function* readEntry(
+    unit: string,
+  ): Effect.fn.Return<Option.Option<Entry>, never, RepositoryFiles> {
     const files = yield* RepositoryFiles;
-    const name = yield* files.hash(unit);
-    return files.join(
-      store.root,
-      ...cacheDirectoryOf(TOOL_DIRECTORY),
-      RESULTS_DIRECTORY,
-      store.tool,
-      `${name}${JSON_EXTENSION}`,
+    const text = yield* entryFileOf(store, unit).pipe(Effect.flatMap(files.readFile));
+    return pipe(
+      text,
+      Option.flatMap(Schema.decodeUnknownOption(EntryJson)),
+      Option.filter((entry) => entry.unit === unit && entry.environment === environment),
     );
   });
 
-const environmentOf = <Result>(
-  store: ResultStore<Result>,
-): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
-  Effect.gen(function* environment() {
-    const files = yield* RepositoryFiles;
-    const packages = yield* lockedPackages(store.root);
-    const kit = yield* implementationFingerprint(import.meta.filename);
-    const parts = [store.tool, ...store.salt, kit, version, platform, arch];
-    return yield* Option.match(packages, {
-      onNone: () => Effect.succeedNone,
-      onSome: (held) => files.hash(Arr.join([...parts, held], SEPARATOR)).pipe(Effect.asSome),
-    });
-  });
-
-const fileSetOf = (root: string): Effect.Effect<string, never, RepositoryFiles> =>
-  Effect.gen(function* fileSet() {
-    const files = yield* RepositoryFiles;
-    const listed = yield* files.listedFiles(root);
-    return yield* files.hash(Arr.join(listed, SEPARATOR));
-  });
-
-const storedEntry =
-  <Result>(store: ResultStore<Result>, environment: string) =>
-  (unit: string): Effect.Effect<Option.Option<Entry>, never, RepositoryFiles> =>
-    Effect.gen(function* readEntry() {
-      const files = yield* RepositoryFiles;
-      const text = yield* entryFileOf(store, unit).pipe(Effect.flatMap(files.readFile));
-      return pipe(
-        text,
-        Option.flatMap(Schema.decodeUnknownOption(EntryJson)),
-        Option.filter((entry) => entry.unit === unit && entry.environment === environment),
-      );
-    });
-
-const answersOf = (
+const answersOf = Effect.fn(function* answersOf(
   probes: readonly Probe[],
-): Effect.Effect<ReadonlyMap<string, string>, never, RepositoryFiles> =>
-  Effect.gen(function* answers() {
-    const files = yield* RepositoryFiles;
-    const unique = [
-      ...new Map(
-        pipe(
-          probes,
-          Arr.map((probe) => [probeKeyOf(probe), probe]),
-        ),
-      ).values(),
-    ];
-    const answered = yield* Effect.forEach(unique, answerOf(files), {
-      concurrency: READ_CONCURRENCY,
-    });
-    return new Map(pipe(unique, Arr.map(probeKeyOf), Arr.zip(answered)));
+): Effect.fn.Return<ReadonlyMap<string, string>, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const unique = [
+    ...new Map(
+      pipe(
+        probes,
+        Arr.map((probe) => [probeKeyOf(probe), probe]),
+      ),
+    ).values(),
+  ];
+  const answered = yield* Effect.forEach(unique, answerOf(files), {
+    concurrency: READ_CONCURRENCY,
   });
+  return new Map(pipe(unique, Arr.map(probeKeyOf), Arr.zip(answered)));
+});
 
 const idOf = (ids: ReadonlyMap<string, ContentId>, path: string): Option.Option<ContentId> =>
   Option.fromUndefinedOr(ids.get(path));
@@ -171,25 +172,24 @@ const filePathsOf = (entries: readonly Entry[]): readonly string[] =>
     Arr.map(([path]) => path),
   );
 
-const observedFor = (
+const observedFor = Effect.fn(function* observedFor(
   state: RunState,
   entries: readonly Entry[],
-): Effect.Effect<Observed, never, RepositoryFiles> =>
-  Effect.gen(function* observe() {
-    const ids = yield* contentIdsOf(state.root, filePathsOf(entries));
-    const answers = yield* answersOf(
-      pipe(
-        entries,
-        Arr.flatMap((entry) => entry.probes),
-      ),
-    );
-    const needsFileSet = pipe(
+): Effect.fn.Return<Observed, never, RepositoryFiles> {
+  const ids = yield* contentIdsOf(state.root, filePathsOf(entries));
+  const answers = yield* answersOf(
+    pipe(
       entries,
-      Arr.some((entry) => Arr.isReadonlyArrayNonEmpty(entry.fileSets)),
-    );
-    const fileSet = yield* Effect.when(state.fileSet, Effect.succeed(needsFileSet));
-    return { ids, answers, fileSet };
-  });
+      Arr.flatMap((entry) => entry.probes),
+    ),
+  );
+  const needsFileSet = pipe(
+    entries,
+    Arr.some((entry) => Arr.isReadonlyArrayNonEmpty(entry.fileSets)),
+  );
+  const fileSet = yield* Effect.when(state.fileSet, Effect.succeed(needsFileSet));
+  return { ids, answers, fileSet };
+});
 
 const decodedResult =
   <Result>(store: ResultStore<Result>) =>
@@ -199,19 +199,18 @@ const decodedResult =
       Effect.option,
     );
 
-const heldResults = <Result>(
+const heldResults = Effect.fn(function* heldResults<Result>(
   store: ResultStore<Result>,
   state: RunState,
   entries: readonly Entry[],
-): Effect.Effect<ReadonlyMap<string, Result>, never, RepositoryFiles> =>
-  Effect.gen(function* holdResults() {
-    const observed = yield* observedFor(state, entries);
-    const holding = pipe(entries, Arr.filter(holds(observed)));
-    const decoded = yield* Effect.forEach(holding, decodedResult(store), {
-      concurrency: READ_CONCURRENCY,
-    });
-    return new Map(Arr.getSomes(decoded));
+): Effect.fn.Return<ReadonlyMap<string, Result>, never, RepositoryFiles> {
+  const observed = yield* observedFor(state, entries);
+  const holding = pipe(entries, Arr.filter(holds(observed)));
+  const decoded = yield* Effect.forEach(holding, decodedResult(store), {
+    concurrency: READ_CONCURRENCY,
   });
+  return new Map(Arr.getSomes(decoded));
+});
 
 /** @hime5 repo-kit.result-cache.disk */
 interface Disk {
@@ -257,42 +256,51 @@ const settledUnit =
       ),
     );
 
-const entryOf =
-  <Result>(store: ResultStore<Result>, state: RunState) =>
-  (settled: SettledUnit<Result>): Effect.Effect<Entry, never, RepositoryFiles> =>
-    Effect.gen(function* entry() {
-      const fileSets = yield* Effect.when(state.fileSet, Effect.succeed(settled.inputs.fileSet));
-      const result = yield* Schema.encodeEffect(store.codec)(settled.result).pipe(Effect.orDie);
-      return {
-        unit: settled.unit,
-        environment: state.environment,
-        fileSets: Option.toArray(fileSets),
-        files: settled.files,
-        probes: settled.inputs.probes,
-        result,
-      };
-    });
+const entryOf = <Result>(
+  store: ResultStore<Result>,
+  state: RunState,
+): ((settled: SettledUnit<Result>) => Effect.Effect<Entry, never, RepositoryFiles>) =>
+  Effect.fn(function* entry(
+    settled: SettledUnit<Result>,
+  ): Effect.fn.Return<Entry, never, RepositoryFiles> {
+    const fileSets = yield* Effect.when(state.fileSet, Effect.succeed(settled.inputs.fileSet));
+    const result = yield* Schema.encodeEffect(store.codec)(settled.result).pipe(Effect.orDie);
+    return {
+      unit: settled.unit,
+      environment: state.environment,
+      fileSets: Option.toArray(fileSets),
+      files: settled.files,
+      probes: settled.inputs.probes,
+      result,
+    };
+  });
 
-const keptEntry =
-  <Result>(store: ResultStore<Result>, state: RunState, disk: Disk) =>
-  (computed: readonly [string, Computed<Result>]): Effect.Effect<void, never, RepositoryFiles> =>
-    Effect.gen(function* keepEntry() {
-      const files = yield* RepositoryFiles;
-      const [unit] = computed;
-      const file = yield* entryFileOf(store, unit);
-      yield* Option.match(settledUnit(disk)(computed), {
-        onNone: () => files.removeFile(file),
-        onSome: (settled) =>
-          entryOf(
-            store,
-            state,
-          )(settled).pipe(
-            Effect.flatMap(Schema.encodeEffect(EntryJson)),
-            Effect.orDie,
-            Effect.flatMap((text) => files.writeFile(file, text)),
-          ),
-      });
+const keptEntry = <Result>(
+  store: ResultStore<Result>,
+  state: RunState,
+  disk: Disk,
+): ((
+  computed: readonly [string, Computed<Result>],
+) => Effect.Effect<void, never, RepositoryFiles>) =>
+  Effect.fn(function* keepEntry(
+    computed: readonly [string, Computed<Result>],
+  ): Effect.fn.Return<void, never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    const [unit] = computed;
+    const file = yield* entryFileOf(store, unit);
+    yield* Option.match(settledUnit(disk)(computed), {
+      onNone: () => files.removeFile(file),
+      onSome: (settled) =>
+        entryOf(
+          store,
+          state,
+        )(settled).pipe(
+          Effect.flatMap(Schema.encodeEffect(EntryJson)),
+          Effect.orDie,
+          Effect.flatMap((text) => files.writeFile(file, text)),
+        ),
     });
+  });
 
 const inputFilesOf = <Result>(computed: ReadonlyMap<string, Computed<Result>>): readonly string[] =>
   pipe(
@@ -305,28 +313,25 @@ const inputFilesOf = <Result>(computed: ReadonlyMap<string, Computed<Result>>): 
     ),
   );
 
-const diskAfter = (
+const diskAfter = Effect.fn(function* diskAfter(
   state: RunState,
   paths: readonly string[],
-): Effect.Effect<Disk, never, RepositoryFiles> =>
-  Effect.gen(function* disk() {
-    const files = yield* RepositoryFiles;
-    const ids = yield* contentIdsOf(state.root, paths);
-    const directories = pipe(
-      paths,
-      Arr.map((path) => files.dirname(path)),
-    );
-    const changed = yield* changedDirectories(state.started, directories);
-    const wasSettled = isBefore(state.started);
-    const settled = pipe(
-      [...ids],
-      Arr.filter(
-        ([path, { modified }]) => wasSettled(modified) && !changed.has(files.dirname(path)),
-      ),
-      Arr.map(([path]) => path),
-    );
-    return { ids, settled: new Set(settled) };
-  });
+): Effect.fn.Return<Disk, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const ids = yield* contentIdsOf(state.root, paths);
+  const directories = pipe(
+    paths,
+    Arr.map((path) => files.dirname(path)),
+  );
+  const changed = yield* changedDirectories(state.started, directories);
+  const wasSettled = isBefore(state.started);
+  const settled = pipe(
+    [...ids],
+    Arr.filter(([path, { modified }]) => wasSettled(modified) && !changed.has(files.dirname(path))),
+    Arr.map(([path]) => path),
+  );
+  return { ids, settled: new Set(settled) };
+});
 
 const remembered = <Result>(
   store: ResultStore<Result>,
@@ -342,12 +347,14 @@ const remembered = <Result>(
     ),
   );
 
-const runStateOf = (root: string, environment: string): Effect.Effect<RunState> =>
-  Effect.gen(function* runState() {
-    const started = yield* Clock.currentTimeMillis;
-    const fileSet = yield* Effect.cached(fileSetOf(root));
-    return { root, environment, fileSet, started };
-  });
+const runStateOf = Effect.fn(function* runStateOf(
+  root: string,
+  environment: string,
+): Effect.fn.Return<RunState> {
+  const started = yield* Clock.currentTimeMillis;
+  const fileSet = yield* Effect.cached(fileSetOf(root));
+  return { root, environment, fileSet, started };
+});
 
 const resultOf =
   <Result>(held: ReadonlyMap<string, Result>, computed: ReadonlyMap<string, Computed<Result>>) =>
@@ -386,29 +393,29 @@ interface CachedRun<Result, Failure, Requirements> {
   readonly compute: Compute<Result, Failure, Requirements>;
 }
 
-const cachedWith =
-  <Result, Failure, Requirements>({
-    store,
-    units,
-    compute,
-  }: CachedRun<Result, Failure, Requirements>) =>
-  (
+const cachedWith = <Result, Failure, Requirements>({
+  store,
+  units,
+  compute,
+}: CachedRun<Result, Failure, Requirements>): ((
+  environment: string,
+) => Effect.Effect<readonly Result[], Failure, Requirements | RepositoryFiles>) =>
+  Effect.fn(function* cached(
     environment: string,
-  ): Effect.Effect<readonly Result[], Failure, Requirements | RepositoryFiles> =>
-    Effect.gen(function* cached() {
-      const state = yield* runStateOf(store.root, environment);
-      const entries = yield* Effect.forEach(units, storedEntry(store, environment), {
-        concurrency: READ_CONCURRENCY,
-      });
-      const held = yield* heldResults(store, state, Arr.getSomes(entries));
-      const missing = pipe(
-        units,
-        Arr.filter((unit) => !held.has(unit)),
-      );
-      const computed = yield* computedFor(state, missing, compute);
-      yield* remembered(store, state, computed);
-      return resultsOf(units, held, computed);
+  ): Effect.fn.Return<readonly Result[], Failure, Requirements | RepositoryFiles> {
+    const state = yield* runStateOf(store.root, environment);
+    const entries = yield* Effect.forEach(units, storedEntry(store, environment), {
+      concurrency: READ_CONCURRENCY,
     });
+    const held = yield* heldResults(store, state, Arr.getSomes(entries));
+    const missing = pipe(
+      units,
+      Arr.filter((unit) => !held.has(unit)),
+    );
+    const computed = yield* computedFor(state, missing, compute);
+    yield* remembered(store, state, computed);
+    return resultsOf(units, held, computed);
+  });
 
 const uncached = <Result, Failure, Requirements>({
   units,

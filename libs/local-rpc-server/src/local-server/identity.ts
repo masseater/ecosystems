@@ -33,27 +33,28 @@ const contractOf = <Rpcs extends Rpc.Any>(rpcs: RpcGroup.RpcGroup<Rpcs>): unknow
   );
 };
 
-const manifestOf = (main: URL): Effect.Effect<string, never, FileSystem.FileSystem> =>
-  Effect.gen(function* manifest() {
+const manifestOf = Effect.fn(
+  function* manifestOf(main: URL) {
     const fs = yield* FileSystem.FileSystem;
     const file = yield* Effect.fromNullishOr(findPackageJSON(main));
     return yield* fs.readFileString(file);
-  }).pipe(Effect.orElseSucceed(() => NO_PACKAGE));
+  },
+  Effect.catchTag("NoSuchElementError", () => Effect.succeed(NO_PACKAGE)),
+);
 
 /** @internal */
-export const nameOf = <Rpcs extends Rpc.Any>(
+export const nameOf = Effect.fn(function* nameOf<Rpcs extends Rpc.Any>(
   main: URL,
   rpcs: RpcGroup.RpcGroup<Rpcs>,
-): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* name() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const file = yield* path.fromFileUrl(main);
-    const { mtime } = yield* fs.stat(file);
-    const version = yield* encodeIdentity({
-      contract: contractOf(rpcs),
-      manifest: yield* manifestOf(main),
-      written: pipe(mtime, Option.map(Number), Option.toArray),
-    });
-    return `${Hash.string(version).toString()} ${file}`;
-  }).pipe(Effect.orDie);
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const file = yield* path.fromFileUrl(main);
+  const { mtime } = yield* fs.stat(file);
+  const version = yield* encodeIdentity({
+    contract: contractOf(rpcs),
+    manifest: yield* manifestOf(main),
+    written: pipe(mtime, Option.map(Number), Option.toArray),
+  });
+  return `${Hash.string(version).toString()} ${file}`;
+}, Effect.orDie);

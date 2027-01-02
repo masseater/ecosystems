@@ -5,8 +5,8 @@ import type { HttpClient } from "effect/http";
 import { Otlp, OtlpSerialization } from "effect/observability";
 import type { OtlpExporter } from "effect/observability";
 
-import { nodeServicesLayer } from "#/node-services.ts";
-import type { NodeServices } from "#/node-services.ts";
+import { nodeServicesLayer } from "./node-services.ts";
+import type { NodeServices } from "./node-services.ts";
 
 /**
  * @hime5 node-repo.run-main.services.platform

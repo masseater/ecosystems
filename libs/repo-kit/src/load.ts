@@ -2,8 +2,11 @@ import { availableParallelism, cpus } from "node:os";
 
 import { Array as Arr, Number as Num, pipe } from "effect";
 
-/** @hime5 repo-kit.load.none */
-const NONE = 0;
+/** @hime5 repo-kit.load.no-elapsed-time */
+const NO_ELAPSED_TIME = 0;
+
+/** @hime5 repo-kit.load.no-idle-cores */
+const NO_IDLE_CORES = 0;
 
 /** @hime5 repo-kit.load.cpu-sample */
 interface CpuSample {
@@ -36,8 +39,8 @@ export const sampleCpu = (): CpuSample => {
 
 export const idleCoresBetween = (before: CpuSample, after: CpuSample): number => {
   const elapsed = after.total - before.total;
-  if (elapsed <= NONE) {
-    return NONE;
+  if (elapsed <= NO_ELAPSED_TIME) {
+    return NO_IDLE_CORES;
   }
   return (availableParallelism() * (after.idle - before.idle)) / elapsed;
 };

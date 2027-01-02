@@ -8,28 +8,31 @@ import { bearerToken } from "./http.ts";
 /** @hime5 quinvaro.test.http-skill-task.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.http-skill-task.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.http-skill-task.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.http-skill-task.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.http-skill-task.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 quinvaro.test.http-skill-task.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.http-skill-task.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.http-skill-task.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.http-skill-task.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.http-skill-task.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.http-skill-task.headers */
@@ -50,7 +53,7 @@ const BEARER = "Bearer ";
 const tokenSpec = (header: string | false): readonly string[] => {
   if (
     header !== false &&
-    Str.toLowerCase(Str.slice(ZERO, BEARER.length)(header)) === Str.toLowerCase(BEARER)
+    Str.toLowerCase(Str.slice(START, BEARER.length)(header)) === Str.toLowerCase(BEARER)
   ) {
     return [Str.slice(BEARER.length)(header)];
   }
@@ -93,12 +96,18 @@ oracleProperty({
       Option.map(Str.replace(BEARER, "")),
       Option.toArray,
     );
-    observe(RESULT, {
+    observe(RESULT_CHECKPOINT, {
       correct:
         Arr.join(correct, "") === Arr.join(expected, "") && correct.length === expected.length,
-      mistakeCaught: plan === "Basic abc" && mistake.length > ZERO && expected.length === ZERO,
+      mistakeCaught:
+        plan === "Basic abc" && mistake.length > EMPTY_LENGTH && expected.length === EMPTY_LENGTH,
     });
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "tokenOf reads only Bearer", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "tokenOf reads only Bearer",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

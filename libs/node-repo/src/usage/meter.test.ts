@@ -18,6 +18,7 @@ import { storeAt } from "#/local-state/index.ts";
 import { usageMeter } from "./meter.ts";
 import { talliesIn } from "./metrics.ts";
 import { SPOOL_ENV } from "./tally.ts";
+import type { Tally } from "./tally.ts";
 
 /** @hime5 node-repo.test.usage.meter.services */
 const services = ManagedRuntime.make(nodeServices);
@@ -59,7 +60,10 @@ const rules = usageMeter(import.meta.url).rules({ rule: { meta, create: (context
 if (rules.rule.meta !== meta || rules.rule.create(7).context !== 7) process.exitCode = 1;
 `;
 
-const checked = (program: string, check: (texts: readonly string[]) => void): Promise<void> =>
+const checked = (
+  program: string,
+  check: (tallies: readonly (readonly Tally[])[]) => void,
+): Promise<void> =>
   services.runPromise(
     Effect.gen(function* runWithSpool() {
       const fs = yield* FileSystem.FileSystem;
@@ -84,7 +88,8 @@ const checked = (program: string, check: (texts: readonly string[]) => void): Pr
           concurrency: "unbounded",
         }).pipe(Effect.map(Arr.filter(Predicate.isNotUndefined)));
       }).pipe(Effect.provide([storeAt(spool)]));
-      check(texts);
+      const tallies = yield* Effect.forEach(texts, talliesIn, { concurrency: 1 });
+      check(tallies);
     }).pipe(Effect.scoped),
   );
 
@@ -95,12 +100,12 @@ test("without a spool the meter returns the same objects", () => {
 });
 
 test("a process with a spool writes one file with a counter per exported name", () =>
-  checked(COUNTING, (texts) => {
-    expect(texts).toHaveLength(ONE_FILE);
+  checked(COUNTING, (tallies) => {
+    expect(tallies).toHaveLength(ONE_FILE);
 
     const counts = pipe(
-      texts,
-      Arr.flatMap(talliesIn),
+      tallies,
+      Arr.flatten,
       Arr.map(({ kind, name, calls }) => [`${kind}:${name}`, calls] as const),
       Rec.fromEntries,
     );
@@ -116,6 +121,6 @@ test("a process with a spool writes one file with a counter per exported name", 
   }));
 
 test("wrapped rules keep their meta and return what the rule returns", () =>
-  checked(KEEPING, (texts) => {
-    expect(texts).toHaveLength(ONE_FILE);
+  checked(KEEPING, (tallies) => {
+    expect(tallies).toHaveLength(ONE_FILE);
   }));

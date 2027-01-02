@@ -8,14 +8,26 @@ import { afterPrefix, below, isInside, isWithin, relativeTo, stem, withinAny } f
 /** @hime5 quinvaro.test.path-containment.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.path-containment.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.path-containment.empty-length */
+const EMPTY_LENGTH = 0;
 
-/** @hime5 quinvaro.test.path-containment.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.path-containment.start */
+const START = 0;
+
+/** @hime5 quinvaro.test.path-containment.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.path-containment.min-length */
+const MIN_LENGTH = 1;
+
+/** @hime5 quinvaro.test.path-containment.root-length */
+const ROOT_LENGTH = 1;
+
+/** @hime5 quinvaro.test.path-containment.step */
+const STEP = 1;
 
 /** @hime5 quinvaro.test.path-containment.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.path-containment.slash */
 const SLASH = "/";
@@ -86,12 +98,12 @@ const SEGMENT_CHARS: readonly string[] = ["a", "b", "c", "0", "1", "-", "_", "."
 
 /** @hime5 quinvaro.test.path-containment.segment-arb */
 const segmentArb = array(constantFrom(...SEGMENT_CHARS), {
-  minLength: ZERO,
+  minLength: EMPTY_LENGTH,
   maxLength: MAX_PARTS,
 }).map((chars) => Arr.join(chars, ""));
 
 /** @hime5 quinvaro.test.path-containment.path-arb */
-const pathArb = array(segmentArb, { minLength: ONE, maxLength: MAX_PARTS }).map((parts) =>
+const pathArb = array(segmentArb, { minLength: MIN_LENGTH, maxLength: MAX_PARTS }).map((parts) =>
   Arr.join(parts, SLASH),
 );
 
@@ -112,7 +124,7 @@ const MIXED_SEP_CHARS: readonly string[] = ["a", "b", "0", ".", SLASH, BACKSLASH
 
 /** @hime5 quinvaro.test.path-containment.mixed-sep-arb */
 const mixedSepArb = array(constantFrom(...MIXED_SEP_CHARS), {
-  minLength: ZERO,
+  minLength: EMPTY_LENGTH,
   maxLength: MAX_MIXED_LENGTH,
 }).map((chars) => Arr.join(chars, ""));
 
@@ -156,10 +168,10 @@ const fileForMode = (root: string, tail: string, mode: string): string => {
 
 const cleaned = (path: string): string => {
   let end = path.length;
-  while (end > ONE && Str.slice(end - ONE, end)(path) === SLASH) {
-    end -= ONE;
+  while (end > ROOT_LENGTH && Str.slice(end - STEP, end)(path) === SLASH) {
+    end -= STEP;
   }
-  return Str.slice(ZERO, end)(path);
+  return Str.slice(START, end)(path);
 };
 
 const namesOf = (path: string): readonly string[] => {
@@ -214,7 +226,7 @@ oracleProperty({
       Str.indexOf(DOT),
       Option.match({
         onNone: () => plan.name,
-        onSome: (dotIndex) => Str.slice(ZERO, dotIndex)(plan.name),
+        onSome: (dotIndex) => Str.slice(START, dotIndex)(plan.name),
       }),
     ),
   driver: (plan, observe) => {
@@ -252,7 +264,7 @@ oracleProperty({
     const text = textForPrefix(plan);
     if (
       text.length >= plan.prefix.length &&
-      Str.slice(ZERO, plan.prefix.length)(text) === plan.prefix
+      Str.slice(START, plan.prefix.length)(text) === plan.prefix
     ) {
       return { some: true, value: Str.slice(plan.prefix.length)(text) };
     }

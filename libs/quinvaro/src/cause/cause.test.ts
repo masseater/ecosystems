@@ -8,25 +8,25 @@ import { reasonOf } from "./cause.ts";
 /** @hime5 quinvaro.test.cause.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.cause.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.cause.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.cause.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.cause.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.cause.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.cause.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.cause.failure */
@@ -76,8 +76,9 @@ oracleProperty({
   },
   model: (plan) => reasonSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, reasonOf(failureOf(plan)));
+    observe(RESULT_CHECKPOINT, reasonOf(failureOf(plan)));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "reasonOf reads failures", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "reasonOf reads failures", observedResult(observations), expected) ??
+    pass,
 });

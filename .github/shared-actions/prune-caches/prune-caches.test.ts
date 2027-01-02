@@ -12,14 +12,44 @@ const MAIN = "refs/heads/main";
 /** @hime5 ecosystems.test.prune-caches.pull */
 const PULL = "refs/pull/1/merge";
 
-/** @hime5 ecosystems.test.prune-caches.none */
-const NONE = 0;
+/** @hime5 ecosystems.test.prune-caches.used-now */
+const USED_NOW = 0;
 
-/** @hime5 ecosystems.test.prune-caches.one */
-const ONE = 1;
+/** @hime5 ecosystems.test.prune-caches.old-page-id */
+const OLD_PAGE_ID = 0;
 
-/** @hime5 ecosystems.test.prune-caches.two */
-const TWO = 2;
+/** @hime5 ecosystems.test.prune-caches.lowest-age */
+const LOWEST_AGE = 0;
+
+/** @hime5 ecosystems.test.prune-caches.sample-id */
+const SAMPLE_ID = 1;
+
+/** @hime5 ecosystems.test.prune-caches.smallest-size */
+const SMALLEST_SIZE = 1;
+
+/** @hime5 ecosystems.test.prune-caches.recent-age */
+const RECENT_AGE = 1;
+
+/** @hime5 ecosystems.test.prune-caches.step */
+const STEP = 1;
+
+/** @hime5 ecosystems.test.prune-caches.shared-id */
+const SHARED_ID = 1;
+
+/** @hime5 ecosystems.test.prune-caches.min-length */
+const MIN_LENGTH = 1;
+
+/** @hime5 ecosystems.test.prune-caches.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 ecosystems.test.prune-caches.halves */
+const HALVES = 2;
+
+/** @hime5 ecosystems.test.prune-caches.old-age */
+const OLD_AGE = 2;
+
+/** @hime5 ecosystems.test.prune-caches.new-page-id */
+const NEW_PAGE_ID = 2;
 
 /** @hime5 ecosystems.test.prune-caches.max-age */
 const MAX_AGE = 336;
@@ -36,12 +66,12 @@ const NOW = DateTime.makeUnsafe("2026-12-25T09:30:00Z");
 const at = (age: number): string => NOW.pipe(DateTime.subtract({ hours: age }), DateTime.formatIso);
 
 const saved = (key: string, age: number, given: Partial<Cache> = {}): Cache => ({
-  id: ONE,
+  id: SAMPLE_ID,
   key,
   ref: MAIN,
-  sizeInBytes: ONE,
+  sizeInBytes: SMALLEST_SIZE,
   createdAt: at(age),
-  lastAccessedAt: at(NONE),
+  lastAccessedAt: at(USED_NOW),
   ...given,
 });
 
@@ -117,31 +147,31 @@ describe("the caches of the default branch", () => {
 });
 
 const used = (key: string, age: number, sizeInBytes: number): Cache =>
-  saved(key, NONE, { sizeInBytes, lastAccessedAt: at(age) });
+  saved(key, USED_NOW, { sizeInBytes, lastAccessedAt: at(age) });
 
 describe("the caches of a repository over the limit", () => {
-  const half = MAX_BYTES / TWO;
+  const half = MAX_BYTES / HALVES;
 
   test("go from the one used longest ago until the rest fits", () => {
     const caches = [
-      used("newest", ONE, half),
-      used("sccache/a/b/c/oldest", MAX_AGE, ONE),
-      used("older", TWO + ONE, ONE),
-      used("old", TWO, half),
+      used("newest", RECENT_AGE, half),
+      used("sccache/a/b/c/oldest", MAX_AGE, SMALLEST_SIZE),
+      used("older", OLD_AGE + STEP, SMALLEST_SIZE),
+      used("old", OLD_AGE, half),
     ];
 
     expect(removedFrom(caches)).toStrictEqual(["sccache/a/b/c/oldest", "older"]);
   });
 
   test("stay when they take exactly the limit", () => {
-    expect(removedFrom([used("a", ONE, half), used("b", TWO, half)])).toStrictEqual([]);
+    expect(removedFrom([used("a", RECENT_AGE, half), used("b", OLD_AGE, half)])).toStrictEqual([]);
   });
 
   test("stay when the rest fits without the outdated ones", () => {
     const caches = [
-      used("sccache/a/b/c/oldest", MAX_AGE, ONE),
-      used("current", ONE, half),
-      { ...used("pull", ONE, MAX_BYTES), ref: PULL },
+      used("sccache/a/b/c/oldest", MAX_AGE, SMALLEST_SIZE),
+      used("current", RECENT_AGE, half),
+      { ...used("pull", RECENT_AGE, MAX_BYTES), ref: PULL },
     ];
 
     expect(removedFrom(caches)).toStrictEqual(["pull"]);
@@ -149,31 +179,32 @@ describe("the caches of a repository over the limit", () => {
 });
 
 test("the caches of every other ref go, the largest first and a limited number at once", () => {
-  const caches = Array.from({ length: MAX_REMOVALS + ONE }, (_cache, index) =>
-    saved(`sccache/${index}`, NONE, { ref: PULL, sizeInBytes: index }),
+  const caches = Array.from({ length: MAX_REMOVALS + STEP }, (_cache, index) =>
+    saved(`sccache/${index}`, USED_NOW, { ref: PULL, sizeInBytes: index }),
   );
-  const removed = removedFrom([saved("sccache/main", NONE), ...caches]);
+  const removed = removedFrom([saved("sccache/main", USED_NOW), ...caches]);
 
   expect(removed).toHaveLength(MAX_REMOVALS);
   expect(removed).not.toContain("sccache/0");
   expect(removed).not.toContain("sccache/main");
 });
 
+const listedEntry = (id: number): unknown => ({
+  id,
+  key: `msch-${id}`,
+  ref: MAIN,
+  size_in_bytes: SMALLEST_SIZE,
+  created_at: at(USED_NOW),
+  last_accessed_at: at(USED_NOW),
+});
+
 test("reads every page, and an entry that moved to the next page once", () => {
-  const entry = (id: number): unknown => ({
-    id,
-    key: `msch-${id}`,
-    ref: MAIN,
-    size_in_bytes: ONE,
-    created_at: at(NONE),
-    last_accessed_at: at(NONE),
-  });
   const pages = [
-    { actions_caches: [entry(NONE), entry(ONE)] },
-    { actions_caches: [entry(ONE), entry(TWO)] },
+    { actions_caches: [listedEntry(OLD_PAGE_ID), listedEntry(SHARED_ID)] },
+    { actions_caches: [listedEntry(SHARED_ID), listedEntry(NEW_PAGE_ID)] },
   ];
 
-  expect(cachesIn(pages).map(({ id }) => id)).toStrictEqual([NONE, ONE, TWO]);
+  expect(cachesIn(pages).map(({ id }) => id)).toStrictEqual([OLD_PAGE_ID, SHARED_ID, NEW_PAGE_ID]);
 });
 
 /** @hime5 ecosystems.test.prune-caches.families */
@@ -216,7 +247,7 @@ const isKept = ({ family, age, ref }: Entry, index: number, entries: readonly En
 /** @hime5 ecosystems.test.prune-caches.entry-arb */
 const entryArb = record({
   family: constantFrom(...FAMILIES),
-  age: integer({ min: NONE, max: MAX_AGE }),
+  age: integer({ min: LOWEST_AGE, max: MAX_AGE }),
   ref: constantFrom(MAIN, MAIN, MAIN, PULL),
 });
 
@@ -230,9 +261,9 @@ oracleProperty({
     limits: "The entries together stay far under the limit of the repository.",
   },
   histories: {
-    arbitrary: array(entryArb, { minLength: ONE, maxLength: MAX_ENTRIES }),
+    arbitrary: array(entryArb, { minLength: MIN_LENGTH, maxLength: MAX_ENTRIES }),
     runs: HISTORIES,
-    fixedSeeds: [ONE],
+    fixedSeeds: [FIXED_SEED],
   },
   model: (entries) => entries.map((entry, index) => isKept(entry, index, entries)),
   driver: (entries, observe) => {

@@ -55,20 +55,22 @@ export const workspaceClosure = Effect.fn(function* workspaceClosure(start: stri
   return [...seen];
 });
 
-const scopedNames =
-  (modules: string) =>
-  (name: string): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-    Effect.gen(function* listScope() {
-      const files = yield* RepositoryFiles;
-      if (!Str.startsWith(SCOPE_PREFIX)(name)) {
-        return [name];
-      }
-      const scoped = yield* files.readDirectory(files.join(modules, name));
-      return pipe(
-        scoped,
-        Arr.map((entry) => `${name}${SEPARATOR}${entry}`),
-      );
-    });
+const scopedNames = (
+  modules: string,
+): ((name: string) => Effect.Effect<readonly string[], never, RepositoryFiles>) =>
+  Effect.fn(function* listScope(
+    name: string,
+  ): Effect.fn.Return<readonly string[], never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    if (!Str.startsWith(SCOPE_PREFIX)(name)) {
+      return [name];
+    }
+    const scoped = yield* files.readDirectory(files.join(modules, name));
+    return pipe(
+      scoped,
+      Arr.map((entry) => `${name}${SEPARATOR}${entry}`),
+    );
+  });
 
 const installedNames = Effect.fn(function* installedNames(modules: string) {
   const files = yield* RepositoryFiles;

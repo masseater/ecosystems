@@ -11,12 +11,11 @@ import { hasStream } from "./cfb.ts";
 /** @hime5 injection-bisect.outlook.property-stream */
 const PROPERTY_STREAM = "__substg1.0_";
 
-const isMsgReader = (candidate: unknown): candidate is typeof MsgReaderModule =>
-  Predicate.isFunction(candidate);
-
 const MsgReader = Option.liftPredicate(MsgReaderModule, Predicate.hasProperty("default")).pipe(
   Option.map(({ default: nested }) => nested),
-  Option.filter(isMsgReader),
+  Option.filter((candidate): candidate is typeof MsgReaderModule =>
+    Predicate.isFunction(candidate),
+  ),
   Option.getOrElse(() => MsgReaderModule),
 );
 

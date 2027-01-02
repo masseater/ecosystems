@@ -12,11 +12,14 @@ const SPACE = " ";
 /** @hime5 quinvaro.text.ellipsis */
 const ELLIPSIS = "…";
 
-/** @hime5 quinvaro.text.none */
-const NONE = 0;
+/** @hime5 quinvaro.text.start */
+const START = 0;
 
-/** @hime5 quinvaro.text.one */
-const ONE = 1;
+/** @hime5 quinvaro.text.no-letters */
+const NO_LETTERS = 0;
+
+/** @hime5 quinvaro.text.step */
+const STEP = 1;
 
 /** @hime5 quinvaro.text.japanese-letters */
 const JAPANESE_LETTERS = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gv;
@@ -28,8 +31,8 @@ export interface ExcerptOptions {
 }
 
 export const lineStartAt = (text: string, offset: number): number =>
-  Option.match(Str.lastIndexOf(LF)(Str.slice(NONE, offset)(text)), {
-    onNone: () => NONE,
+  Option.match(Str.lastIndexOf(LF)(Str.slice(START, offset)(text)), {
+    onNone: () => START,
     onSome: (index) => index + LF.length,
   });
 
@@ -54,11 +57,11 @@ const flattened = (text: string, firstLineOnly: boolean): string => {
 const cutAt =
   (max: number) =>
   (text: string): string => {
-    const cut = Str.slice(NONE, max)(text);
+    const cut = Str.slice(START, max)(text);
     if (cut.isWellFormed() || !text.isWellFormed()) {
       return cut;
     }
-    return Str.slice(NONE, max - ONE)(text);
+    return Str.slice(START, max - STEP)(text);
   };
 
 export const excerpt =
@@ -100,5 +103,5 @@ export const textBlocksOf = (content: unknown): string =>
 export const japaneseLetterCount = (text: string): number =>
   pipe(
     Str.match(text, JAPANESE_LETTERS),
-    Option.match({ onNone: () => NONE, onSome: (found) => found.length }),
+    Option.match({ onNone: () => NO_LETTERS, onSome: (found) => found.length }),
   );

@@ -4,23 +4,8 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig(
   withOtelEnv({
-    msch: {
-      publish: { installSize: "205 MB" },
-      devDependencies: {
-        "lapse が Vitest のスパンを送るとき、OpenTelemetry の SDK を読み込む": {
-          use: ["instrumentation"],
-        },
-      },
-      lint: {
-        overrides: [
-          {
-            files: ["src/**/*.ts"],
-            rules: {
-              "import/no-namespace": ["error", { ignore: ["linguist-languages", "unpdf"] }],
-            },
-          },
-        ],
-      },
+    presets: {
+      "published-library": { installSize: "205 MB" },
     },
     run: {
       tasks: {

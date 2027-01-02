@@ -16,6 +16,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import type { PlatformError } from "effect";
 import { Digest } from "effect/crypto";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { basename, dirname, join, normalize, relative, resolve } from "pathe";
@@ -31,6 +32,8 @@ export const nodeServicesLayer = Layer.provideMerge(
   NodeChildProcessSpawner.layer,
   Layer.mergeAll(NodeFileSystem.layer, NodePath.layer, NodeStdio.layer),
 );
+
+const noted = (error: PlatformError.PlatformError): Effect.Effect<void> => Effect.logDebug(error);
 
 /** @hime5 repo-kit.node-repository-files.missing-size */
 const MISSING_SIZE = 0;
@@ -100,8 +103,8 @@ const NO_EXIT_CODE = -1;
 /** @hime5 repo-kit.node-repository-files.git-answers */
 const gitAnswers = Effect.gen(function* gitAnswers() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const gitAnswer: GitRequest<GitAnswer> = (root, args) =>
-    Effect.gen(function* answer() {
+  const gitAnswer: GitRequest<GitAnswer> = Effect.fn(
+    function* gitAnswer(root, args) {
       const handle = yield* ChildProcess.make("git", args, { cwd: root, stdin: "ignore" });
       const [text, reason] = yield* Effect.all(
         [
@@ -111,14 +114,14 @@ const gitAnswers = Effect.gen(function* gitAnswers() {
         { concurrency: "unbounded" },
       );
       return { code: yield* handle.exitCode, text, reason };
-    }).pipe(
-      Effect.scoped,
-      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-      Effect.match({
-        onFailure: ({ message }) => ({ code: NO_EXIT_CODE, text: "", reason: message }),
-        onSuccess: (answer) => answer,
-      }),
-    );
+    },
+    Effect.scoped,
+    Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+    Effect.match({
+      onFailure: ({ message }) => ({ code: NO_EXIT_CODE, text: "", reason: message }),
+      onSuccess: (answer) => answer,
+    }),
+  );
   return gitAnswer;
 });
 
@@ -133,7 +136,10 @@ const gitListings = Effect.gen(function* gitListings() {
   const fs = yield* FileSystem.FileSystem;
   const gitAnswer = yield* gitAnswers;
   const isRepository = (directory: string): Effect.Effect<boolean> =>
-    fs.exists(join(directory, GIT_DIRECTORY)).pipe(Effect.orElseSucceed(() => false));
+    fs.exists(join(directory, GIT_DIRECTORY)).pipe(
+      Effect.tapError(noted),
+      Effect.orElseSucceed(() => false),
+    );
   const listed: GitRequest<readonly string[]> = Effect.fn(function* listed(root, args) {
     const answer = yield* gitAnswer(root, args);
     if (answer.code === SUCCESS) {
@@ -176,18 +182,50 @@ const cacheOperations = (
   walkDirectory: (directory) =>
     fs.readDirectory(directory, { recursive: true }).pipe(
       Effect.map(Arr.map((file) => normalize(file))),
+      Effect.tapError(noted),
       Effect.orElseSucceed((): readonly string[] => []),
     ),
   writeFile: (file, text) =>
     fs
       .makeDirectory(dirname(file), { recursive: true })
-      .pipe(Effect.andThen(fs.writeFileString(file, text)), Effect.ignore),
-  removeFile: (file) => fs.remove(file, { force: true }).pipe(Effect.ignore),
+      .pipe(Effect.andThen(fs.writeFileString(file, text)), Effect.ignore({ log: "Debug" })),
+  removeFile: (file) => fs.remove(file, { force: true }).pipe(Effect.ignore({ log: "Debug" })),
   hash: (text) => digest.digestHex(Digest.sha256, encoder.encode(text)),
   hashFile: (file) =>
     fs.readFile(file).pipe(
       Effect.flatMap((bytes) => digest.digestHex(Digest.sha256, bytes)),
+      Effect.tapError(noted),
       Effect.option,
+    ),
+});
+
+type StatOperations = Pick<RepositoryFiles["Service"], "isDirectory" | "stamp" | "fileSize">;
+
+const statOperations = (fs: FileSystem.FileSystem): StatOperations => ({
+  isDirectory: (file) =>
+    fs.stat(file).pipe(
+      Effect.map((info) => info.type === "Directory"),
+      Effect.tapError(noted),
+      Effect.option,
+    ),
+  stamp: (file) =>
+    fs.stat(file).pipe(
+      Effect.map((info): FileStamp => ({
+        modified: Option.match(info.mtime, {
+          onNone: () => MISSING_SIZE,
+          onSome: (date) => date.getTime(),
+        }),
+        size: Number(info.size),
+        inode: Option.match(info.ino, { onNone: () => "", onSome: String }),
+      })),
+      Effect.tapError(noted),
+      Effect.option,
+    ),
+  fileSize: (file) =>
+    fs.stat(file).pipe(
+      Effect.map((info) => Number(info.size)),
+      Effect.tapError(noted),
+      Effect.orElseSucceed(() => MISSING_SIZE),
     ),
 });
 
@@ -290,39 +328,26 @@ export const nodeRepositoryFiles = Layer.effect(
     const git = yield* gitRepository;
     return RepositoryFiles.of({
       ...git,
-      readLink: (file) => fs.readLink(file).pipe(Effect.option),
-      readFile: (file) => fs.readFileString(file).pipe(Effect.option),
-      exists: (file) => fs.exists(file).pipe(Effect.orElseSucceed(() => false)),
+      readLink: (file) => fs.readLink(file).pipe(Effect.tapError(noted), Effect.option),
+      readFile: (file) => fs.readFileString(file).pipe(Effect.tapError(noted), Effect.option),
+      exists: (file) =>
+        fs.exists(file).pipe(
+          Effect.tapError(noted),
+          Effect.orElseSucceed(() => false),
+        ),
       realPath: (file) =>
         fs.realPath(file).pipe(
           Effect.map(normalize),
+          Effect.tapError(noted),
           Effect.orElseSucceed(() => file),
         ),
       readDirectory: (directory) =>
-        fs.readDirectory(directory).pipe(Effect.orElseSucceed((): readonly string[] => [])),
+        fs.readDirectory(directory).pipe(
+          Effect.tapError(noted),
+          Effect.orElseSucceed((): readonly string[] => []),
+        ),
       ...cacheOperations(fs, digest),
-      isDirectory: (file) =>
-        fs.stat(file).pipe(
-          Effect.map((info) => info.type === "Directory"),
-          Effect.option,
-        ),
-      stamp: (file) =>
-        fs.stat(file).pipe(
-          Effect.map((info): FileStamp => ({
-            modified: Option.match(info.mtime, {
-              onNone: () => MISSING_SIZE,
-              onSome: (date) => date.getTime(),
-            }),
-            size: Number(info.size),
-            inode: Option.match(info.ino, { onNone: () => "", onSome: String }),
-          })),
-          Effect.option,
-        ),
-      fileSize: (file) =>
-        fs.stat(file).pipe(
-          Effect.map((info) => Number(info.size)),
-          Effect.orElseSucceed(() => MISSING_SIZE),
-        ),
+      ...statOperations(fs),
       join,
       resolve,
       relative,

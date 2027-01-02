@@ -37,9 +37,12 @@ export interface DeclarationLocation {
   readonly kind: SyntaxKind;
 }
 
+/** @hime5 repo-kit.library.shape-form */
+export const SHAPE_FORM = { declared: "declared", schema: "schema" } as const;
+
 /** @hime5 repo-kit.library.library-shape */
 export interface LibraryShape extends LibraryType {
-  readonly form: "declared" | "schema";
+  readonly form: (typeof SHAPE_FORM)[keyof typeof SHAPE_FORM];
   readonly declaration: DeclarationLocation;
   readonly propertyNames: readonly string[];
 }
@@ -126,7 +129,11 @@ const declaredTypeIndex = (walk: Walk, exported: Exported): LibraryIndex => {
     Option.map((vocabulary) => ({ ...located, vocabulary })),
     Option.toArray,
   );
-  const shapes = shapeOf(walk.checker)({ ...located, form: "declared" }, declaration.value, type);
+  const shapes = shapeOf(walk.checker)(
+    { ...located, form: SHAPE_FORM.declared },
+    declaration.value,
+    type,
+  );
   return { ...EMPTY_INDEX, vocabularies, shapes };
 };
 
@@ -138,7 +145,7 @@ const schemaTypeIndex =
       Option.map((vocabulary) => ({ ...located, vocabulary })),
       Option.toArray,
     ),
-    shapes: shapeOf(walk.checker)({ ...located, form: "schema" }, declaration, schemaType),
+    shapes: shapeOf(walk.checker)({ ...located, form: SHAPE_FORM.schema }, declaration, schemaType),
   });
 
 const schemaValueIndex = (walk: Walk, exported: Exported): LibraryIndex => {
@@ -208,7 +215,7 @@ const indexUnder = (walk: Walk, visit: Visit): LibraryIndex => {
     return own;
   }
   const members = walk.checker.getExportsOfModule(symbol);
-  warmLevel(walk.checker, members);
+  warmLevel(walk.checker)(members);
   const nested = pipe(
     members,
     Arr.map((member) =>
@@ -239,7 +246,7 @@ export const indexOfEntry =
       onNone: () => checker.getExportsOfModule(moduleSymbol.value),
       onSome: (assigned) => [resolvedSymbol(checker)(assigned)],
     });
-    warmLevel(checker, roots);
+    warmLevel(checker)(roots);
     return mergeIndexes(
       pipe(
         roots,

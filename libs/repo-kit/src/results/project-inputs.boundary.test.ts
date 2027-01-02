@@ -144,14 +144,15 @@ const recordedProject =
       }),
     );
 
-const configsIn = (root: string): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-  Effect.gen(function* configs() {
-    const files = yield* RepositoryFiles;
-    return pipe(
-      CONFIGS,
-      Arr.map((config) => files.join(root, config)),
-    );
-  });
+const configsIn = Effect.fn(function* configsIn(
+  root: string,
+): Effect.fn.Return<readonly string[], never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  return pipe(
+    CONFIGS,
+    Arr.map((config) => files.join(root, config)),
+  );
+});
 
 const recordedProjects = (
   workspace: Workspace,
@@ -161,58 +162,57 @@ const recordedProjects = (
     Effect.map((pairs) => new Map(pairs)),
   );
 
-const cachedRun = (
+const cachedRun = Effect.fn(function* cachedRun(
   root: string,
   salt: string,
-): Effect.Effect<ProjectRun, never, RepositoryFiles | Scope.Scope> =>
-  Effect.gen(function* cachedProjects() {
-    const files = yield* RepositoryFiles;
-    const workspace = yield* openWorkspace(root, MARKER);
-    const computed = yield* Ref.make<readonly string[]>([]);
-    const configs = yield* configsIn(root);
-    const results = yield* cachedResults({ root, tool: TOOL, salt: [salt], codec: Schema.String })(
-      configs,
-      (missing) =>
-        Ref.set(computed, missing).pipe(Effect.andThen(recordedProjects(workspace, missing))),
-    );
-    const units = yield* Ref.get(computed);
-    const relative = pipe(
-      units,
-      Arr.map((unit) => files.relative(root, unit)),
-    );
-    return { results, computed: Arr.sort(relative, Str.Order) };
-  });
+): Effect.fn.Return<ProjectRun, never, RepositoryFiles | Scope.Scope> {
+  const files = yield* RepositoryFiles;
+  const workspace = yield* openWorkspace(root, MARKER);
+  const computed = yield* Ref.make<readonly string[]>([]);
+  const configs = yield* configsIn(root);
+  const results = yield* cachedResults({ root, tool: TOOL, salt: [salt], codec: Schema.String })(
+    configs,
+    (missing) =>
+      Ref.set(computed, missing).pipe(Effect.andThen(recordedProjects(workspace, missing))),
+  );
+  const units = yield* Ref.get(computed);
+  const relative = pipe(
+    units,
+    Arr.map((unit) => files.relative(root, unit)),
+  );
+  return { results, computed: Arr.sort(relative, Str.Order) };
+});
 
-const fullRun = (
+const fullRun = Effect.fn(function* fullRun(
   root: string,
-): Effect.Effect<readonly string[], never, RepositoryFiles | Scope.Scope> =>
-  Effect.gen(function* fullProjects() {
-    const workspace = yield* openWorkspace(root, MARKER);
-    const configs = yield* configsIn(root);
-    const results = yield* Effect.forEach(
-      configs,
-      (config) => withProject(workspace)(config)(described(root)),
-      { concurrency: 1 },
-    );
-    return pipe(results, Arr.map(Option.getOrElse(() => NO_PROJECT)));
+): Effect.fn.Return<readonly string[], never, RepositoryFiles | Scope.Scope> {
+  const workspace = yield* openWorkspace(root, MARKER);
+  const configs = yield* configsIn(root);
+  const results = yield* Effect.forEach(
+    configs,
+    (config) => withProject(workspace)(config)(described(root)),
+    { concurrency: 1 },
+  );
+  return pipe(results, Arr.map(Option.getOrElse(() => NO_PROJECT)));
+});
+
+const rewritten = (
+  name: string,
+  text: string,
+): ((root: string) => Effect.Effect<void, never, FixtureFiles | RepositoryFiles>) =>
+  Effect.fn(function* rewrite(
+    root: string,
+  ): Effect.fn.Return<void, never, FixtureFiles | RepositoryFiles> {
+    const fixtures = yield* FixtureFiles;
+    const files = yield* RepositoryFiles;
+    yield* fixtures.writeFile(files.join(root, name), text);
   });
 
-const rewritten =
-  (name: string, text: string) =>
-  (root: string): Effect.Effect<void, never, FixtureFiles | RepositoryFiles> =>
-    Effect.gen(function* rewrite() {
-      const fixtures = yield* FixtureFiles;
-      const files = yield* RepositoryFiles;
-      yield* fixtures.writeFile(files.join(root, name), text);
-    });
-
-const removed =
-  (name: string) =>
-  (root: string): Effect.Effect<void, never, RepositoryFiles> =>
-    Effect.gen(function* remove() {
-      const files = yield* RepositoryFiles;
-      yield* files.removeFile(files.join(root, name));
-    });
+const removed = (name: string): ((root: string) => Effect.Effect<void, never, RepositoryFiles>) =>
+  Effect.fn(function* remove(root: string): Effect.fn.Return<void, never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    yield* files.removeFile(files.join(root, name));
+  });
 
 const unchanged = (): Effect.Effect<void> => Effect.void;
 
@@ -228,20 +228,19 @@ type Change = (
   root: string,
 ) => Effect.Effect<void, Schema.SchemaError, FixtureFiles | RepositoryFiles>;
 
-const runAfter = (
+const runAfter = Effect.fn(function* runAfter(
   change: Change,
   salt: string,
-): Effect.Effect<ComparedRun, Schema.SchemaError, FixtureFiles | RepositoryFiles | Scope.Scope> =>
-  Effect.gen(function* runAfterChange() {
-    const root = yield* fixtureRepository();
-    yield* Effect.sleep(SETTLE_TIME);
-    yield* cachedRun(root, SALT).pipe(Effect.scoped);
-    yield* change(root);
-    yield* Effect.sleep(SETTLE_TIME);
-    const incremental = yield* cachedRun(root, salt).pipe(Effect.scoped);
-    const full = yield* fullRun(root).pipe(Effect.scoped);
-    return { incremental: incremental.results, full, computed: incremental.computed };
-  });
+): Effect.fn.Return<ComparedRun, Schema.SchemaError, FixtureFiles | RepositoryFiles | Scope.Scope> {
+  const root = yield* fixtureRepository();
+  yield* Effect.sleep(SETTLE_TIME);
+  yield* cachedRun(root, SALT).pipe(Effect.scoped);
+  yield* change(root);
+  yield* Effect.sleep(SETTLE_TIME);
+  const incremental = yield* cachedRun(root, salt).pipe(Effect.scoped);
+  const full = yield* fullRun(root).pipe(Effect.scoped);
+  return { incremental: incremental.results, full, computed: incremental.computed };
+});
 
 const rewrittenJson =
   (name: string, value: unknown): Change =>
@@ -365,15 +364,14 @@ const CASES: readonly ChangeCase[] = [
   },
 ];
 
-const checkedCase = (
+const checkedCase = Effect.fn(function* checkedCase(
   each: ChangeCase,
-): Effect.Effect<void, Schema.SchemaError, FixtureFiles | RepositoryFiles | Scope.Scope> =>
-  Effect.gen(function* checkCase() {
-    const run = yield* runAfter(each.change, each.salt);
+): Effect.fn.Return<void, Schema.SchemaError, FixtureFiles | RepositoryFiles | Scope.Scope> {
+  const run = yield* runAfter(each.change, each.salt);
 
-    expect(run.incremental).toStrictEqual(run.full);
-    expect(run.computed).toStrictEqual(each.computed);
-  });
+  expect(run.incremental).toStrictEqual(run.full);
+  expect(run.computed).toStrictEqual(each.computed);
+});
 
 layer(fixtureLayer, { excludeTestServices: true })("recorded projects", (it) => {
   for (const each of CASES) {

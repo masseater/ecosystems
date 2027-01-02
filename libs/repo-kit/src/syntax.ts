@@ -106,7 +106,6 @@ export const isOutsideDeclaration =
     program.isSourceFileDefaultLibrary(declaration.getSourceFile()) ||
     isExternalDeclaration(program)(declaration);
 
-/** @hime5 repo-kit.syntax.alias-kinds */
 const ALIAS_KINDS: ReadonlySet<SyntaxKind> = new Set([
   SyntaxKind.ImportSpecifier,
   SyntaxKind.ImportClause,

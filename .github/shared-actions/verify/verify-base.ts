@@ -13,11 +13,20 @@ import {
   stringField,
 } from "#shared/runner.ts";
 
-/** @hime5 ecosystems.verify-base.one */
-const ONE = 1;
+/** @hime5 ecosystems.verify-base.step */
+const STEP = 1;
 
-/** @hime5 ecosystems.verify-base.none */
-const NONE = 0;
+/** @hime5 ecosystems.verify-base.nearest-count */
+const NEAREST_COUNT = 1;
+
+/** @hime5 ecosystems.verify-base.head-index */
+const HEAD_INDEX = 0;
+
+/** @hime5 ecosystems.verify-base.start */
+const START = 0;
+
+/** @hime5 ecosystems.verify-base.empty-length */
+const EMPTY_LENGTH = 0;
 
 /** @hime5 ecosystems.verify-base.first-page */
 const FIRST_PAGE = 1;
@@ -76,25 +85,25 @@ export interface Base {
 
 const judgedIn = (commits: readonly Commit[], judged: Judged): readonly Base[] =>
   commits
-    .map(({ sha }, index) => ({ revision: sha, depth: String(index + ONE) }))
-    .filter(({ revision }, index) => index > NONE && judged.has(revision))
-    .slice(NONE, ONE);
+    .map(({ sha }, index) => ({ revision: sha, depth: String(index + STEP) }))
+    .filter(({ revision }, index) => index > HEAD_INDEX && judged.has(revision))
+    .slice(START, NEAREST_COUNT);
 
 const nearestJudged = (
   source: Source,
   page = FIRST_PAGE,
   earlier: readonly Commit[] = [],
 ): readonly Base[] => {
-  if (source.judged.size === NONE) {
+  if (source.judged.size === EMPTY_LENGTH) {
     return [];
   }
   const listed = source.listed(page);
   const commits = [...earlier, ...listed];
   const found = judgedIn(commits, source.judged);
-  if (found.length > NONE || listed.length < PER_PAGE || page >= MAX_PAGES) {
+  if (found.length > EMPTY_LENGTH || listed.length < PER_PAGE || page >= MAX_PAGES) {
     return found;
   }
-  return nearestJudged(source, page + ONE, commits);
+  return nearestJudged(source, page + STEP, commits);
 };
 
 const partedFrom = ({ name, ref, before, target }: Event): readonly string[] => {
@@ -116,7 +125,7 @@ const unjudgedBase = ({ event, listed, comparedWith }: Source): Base => {
   const compared = comparedWith(other);
   return {
     revision: stringField(field(compared, "merge_base_commit"), "sha"),
-    depth: String(Number(field(compared, "total_commits")) + ONE),
+    depth: String(Number(field(compared, "total_commits")) + STEP),
   };
 };
 

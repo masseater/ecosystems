@@ -34,11 +34,20 @@ export const MAX_REMOVALS = 200;
 /** @hime5 ecosystems.prune-caches.max-bytes */
 export const MAX_BYTES = 9_000_000_000;
 
-/** @hime5 ecosystems.prune-caches.none */
-const NONE = 0;
+/** @hime5 ecosystems.prune-caches.initial-bytes */
+const INITIAL_BYTES = 0;
 
-/** @hime5 ecosystems.prune-caches.one */
-const ONE = 1;
+/** @hime5 ecosystems.prune-caches.no-excess */
+const NO_EXCESS = 0;
+
+/** @hime5 ecosystems.prune-caches.start */
+const START = 0;
+
+/** @hime5 ecosystems.prune-caches.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 ecosystems.prune-caches.step */
+const STEP = 1;
 
 const namesGeneration = (part: string, before: string): boolean =>
   RUN_ID.test(part) ||
@@ -49,12 +58,12 @@ const namesGeneration = (part: string, before: string): boolean =>
 export const seriesOf = (key: string): string => {
   const parts = key.split(KEY_SEPARATOR);
   return parts
-    .filter((part, index) => !namesGeneration(part, parts[index - ONE] ?? ""))
+    .filter((part, index) => !namesGeneration(part, parts[index - STEP] ?? ""))
     .join(KEY_SEPARATOR);
 };
 
 const bytesOf = (caches: readonly Cache[]): number => {
-  let bytes = NONE;
+  let bytes = INITIAL_BYTES;
   for (const { sizeInBytes } of caches) {
     bytes += sizeInBytes;
   }
@@ -72,7 +81,7 @@ const overLimit = (caches: readonly Cache[]): readonly Cache[] => {
   return caches
     .toSorted((one, other) => Date.parse(one.lastAccessedAt) - Date.parse(other.lastAccessedAt))
     .filter(({ sizeInBytes }) => {
-      const isOver = excess > NONE;
+      const isOver = excess > NO_EXCESS;
       excess -= sizeInBytes;
       return isOver;
     });
@@ -87,7 +96,7 @@ export const staleOf = (caches: readonly Cache[], defaultRef: string): readonly 
     .filter((cache) => cache.ref !== defaultRef || replaced.has(cache))
     .toSorted((one, other) => other.sizeInBytes - one.sizeInBytes);
   const current = onDefault.filter((cache) => !replaced.has(cache));
-  return [...outdated, ...overLimit(current)].slice(NONE, MAX_REMOVALS);
+  return [...outdated, ...overLimit(current)].slice(START, MAX_REMOVALS);
 };
 
 export const cachesIn = (pages: unknown): readonly Cache[] => {
@@ -133,7 +142,7 @@ const stillListed = (
   refused: readonly Cache[],
   listed: () => readonly Cache[],
 ): readonly Cache[] => {
-  if (refused.length === NONE) {
+  if (refused.length === EMPTY_LENGTH) {
     return [];
   }
   const ids = new Set(listed().map(({ id }) => id));
@@ -156,10 +165,10 @@ if (import.meta.main) {
   const kept = caches.filter((cache) => !gone.has(cache));
   console.log(`${summary(kept)}, after removing ${summary([...gone])}`);
   const largestFirst = kept.toSorted((one, other) => other.sizeInBytes - one.sizeInBytes);
-  for (const cache of largestFirst.slice(NONE, TOP_BY_SIZE)) {
+  for (const cache of largestFirst.slice(START, TOP_BY_SIZE)) {
     console.log(`${megabytes([cache])} ${cache.ref} ${cache.key} ${cache.lastAccessedAt}`);
   }
-  if (left.length > NONE) {
+  if (left.length > EMPTY_LENGTH) {
     console.log(
       `::error::GitHub did not delete ${summary(left)}: ${left.map(({ key }) => key).join(", ")}`,
     );

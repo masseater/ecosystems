@@ -25,20 +25,32 @@ const LOOPBACK = "127.0.0.1";
 /** @hime5 ecosystems.test.runner.any-port */
 const ANY_PORT = 0;
 
-/** @hime5 ecosystems.test.runner.zero */
-const ZERO = 0;
+/** @hime5 ecosystems.test.runner.initial-calls */
+const INITIAL_CALLS = 0;
 
-/** @hime5 ecosystems.test.runner.one */
-const ONE = 1;
+/** @hime5 ecosystems.test.runner.first-call */
+const FIRST_CALL = 0;
 
-/** @hime5 ecosystems.test.runner.two */
-const TWO = 2;
+/** @hime5 ecosystems.test.runner.initial-connections */
+const INITIAL_CONNECTIONS = 0;
 
-/** @hime5 ecosystems.test.runner.three */
-const THREE = 3;
+/** @hime5 ecosystems.test.runner.numeric-field */
+const NUMERIC_FIELD = 1;
 
-/** @hime5 ecosystems.test.runner.four */
-const FOUR = 4;
+/** @hime5 ecosystems.test.runner.step */
+const STEP = 1;
+
+/** @hime5 ecosystems.test.runner.single-call */
+const SINGLE_CALL = 1;
+
+/** @hime5 ecosystems.test.runner.dropped-connections */
+const DROPPED_CONNECTIONS = 2;
+
+/** @hime5 ecosystems.test.runner.calls-until-answer */
+const CALLS_UNTIL_ANSWER = 3;
+
+/** @hime5 ecosystems.test.runner.call-limit */
+const CALL_LIMIT = 4;
 
 /** @hime5 ecosystems.test.runner.status-ok */
 const STATUS_OK = 200;
@@ -174,10 +186,10 @@ test("env, optionalEnv, field and stringField validate inputs", () => {
   expect(optionalEnv("RUNNER_TEST_PRESENT")).toBe("ok");
   expect(optionalEnv("RUNNER_TEST_EMPTY")).toBeUndefined();
   expect(() => env("RUNNER_TEST_EMPTY")).toThrow("RUNNER_TEST_EMPTY is not set");
-  expect(field({ value: ONE }, "value")).toBe(ONE);
+  expect(field({ value: NUMERIC_FIELD }, "value")).toBe(NUMERIC_FIELD);
   expect(() => field("not-an-object", "value")).toThrow("expected an object with value");
   expect(stringField({ value: "token" }, "value")).toBe("token");
-  expect(() => stringField({ value: ONE }, "value")).toThrow("value is not a string");
+  expect(() => stringField({ value: NUMERIC_FIELD }, "value")).toThrow("value is not a string");
 });
 
 const responseBody = (status: number): string => {
@@ -195,12 +207,12 @@ const runFixedStatusOidc = async (
   readonly delays: readonly number[];
   readonly error: Error;
 }> => {
-  let calls = ZERO;
+  let calls = INITIAL_CALLS;
   const { delays, sleep } = recordDelays();
   try {
     await withHttpServer(
       (_request, response) => {
-        calls += ONE;
+        calls += STEP;
         response.statusCode = status;
         response.end(body);
       },
@@ -236,8 +248,8 @@ test("oidcToken retries 5xx responses with exponential backoff and sends bearer 
   );
 
   expect(token).toBe("oidc-5xx-ok");
-  expect(seen).toHaveLength(THREE);
-  expect(seen[ZERO]).toStrictEqual({
+  expect(seen).toHaveLength(CALLS_UNTIL_ANSWER);
+  expect(seen[FIRST_CALL]).toStrictEqual({
     url: `/oidc?api-version=2.0&audience=${BROKER_AUDIENCE}`,
     authorization: "bearer request-secret",
   });
@@ -245,12 +257,12 @@ test("oidcToken retries 5xx responses with exponential backoff and sends bearer 
 });
 
 test("oidcToken retries dropped network connections with exponential backoff until recovery", async () => {
-  let connections = ZERO;
+  let connections = INITIAL_CONNECTIONS;
   const { delays, sleep } = recordDelays();
   const token = await withHttpServer(
     (request, response) => {
-      connections += ONE;
-      if (connections <= TWO) {
+      connections += STEP;
+      if (connections <= DROPPED_CONNECTIONS) {
         request.socket.destroy();
         return;
       }
@@ -263,18 +275,18 @@ test("oidcToken retries dropped network connections with exponential backoff unt
   );
 
   expect(token).toBe("oidc-network-ok");
-  expect(connections).toBe(THREE);
+  expect(connections).toBe(CALLS_UNTIL_ANSWER);
   expect(delays).toStrictEqual([DELAY_FIRST, DELAY_SECOND]);
 });
 
 test("oidcToken retries DNS failures with exponential backoff and rethrows once attempts are exhausted", async () => {
-  let calls = ZERO;
+  let calls = INITIAL_CALLS;
   const { delays, sleep } = recordDelays();
   const dnsFailure = new TypeError(
     "fetch failed: getaddrinfo ENOTFOUND token.actions.githubusercontent.com",
   );
   const failingFetch: HttpFetch = () => {
-    calls += ONE;
+    calls += STEP;
     return Promise.reject(dnsFailure);
   };
 
@@ -288,7 +300,7 @@ test("oidcToken retries DNS failures with exponential backoff and rethrows once 
     ),
   ).rejects.toThrow("ENOTFOUND");
 
-  expect(calls).toBe(FOUR);
+  expect(calls).toBe(CALL_LIMIT);
   expect(delays).toStrictEqual([CUSTOM_INITIAL_DELAY, CUSTOM_SECOND_DELAY, CUSTOM_THIRD_DELAY]);
 });
 
@@ -296,7 +308,7 @@ test("oidcToken fails immediately on 4xx responses without sleeping or retrying"
   const outcome = await runFixedStatusOidc(STATUS_FORBIDDEN, "forbidden");
 
   expect(outcome.error.message).toBe(`the OIDC token request returned ${String(STATUS_FORBIDDEN)}`);
-  expect(outcome.calls).toBe(ONE);
+  expect(outcome.calls).toBe(SINGLE_CALL);
   expect(outcome.delays).toStrictEqual([]);
 });
 
@@ -306,7 +318,7 @@ test("oidcToken stops retrying 5xx responses after exhausting all attempts", asy
   expect(outcome.error.message).toBe(
     `the OIDC token request returned ${String(STATUS_INTERNAL_ERROR)}`,
   );
-  expect(outcome.calls).toBe(FOUR);
+  expect(outcome.calls).toBe(CALL_LIMIT);
   expect(outcome.delays).toStrictEqual([DELAY_FIRST, DELAY_SECOND, DELAY_THIRD]);
 });
 
@@ -373,7 +385,7 @@ test("brokerJsonWithRetry fails at once when the broker grants nothing", async (
 });
 
 test("brokerJsonWithRetry gives up after four requests to a broker that stays down", async () => {
-  const outcome = await askBroker(Array.from({ length: FOUR }, () => STATUS_INTERNAL_ERROR));
+  const outcome = await askBroker(Array.from({ length: CALL_LIMIT }, () => STATUS_INTERNAL_ERROR));
 
   expect(outcome).toStrictEqual({
     urls: [WAKE_URL, WAKE_URL, WAKE_URL, WAKE_URL],

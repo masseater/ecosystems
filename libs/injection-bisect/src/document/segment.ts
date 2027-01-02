@@ -1,11 +1,14 @@
 import { Array as Arr, Match, Option, Order, String as Str, pipe } from "effect";
 
 import { AUTO } from "./auto.ts";
+import { DEFAULT_PARSERS } from "./parse-formats/index.ts";
 import type { Parser, Span } from "./parser.ts";
-import { DEFAULT_PARSERS } from "./parsers.ts";
 
-/** @hime5 injection-bisect.segment.first-offset */
-const FIRST = 0;
+/** @hime5 injection-bisect.segment.whole-match */
+const WHOLE_MATCH = 0;
+
+/** @hime5 injection-bisect.segment.start */
+const START = 0;
 
 /** @hime5 injection-bisect.segment.sentence */
 const SENTENCE =
@@ -21,7 +24,7 @@ const spanOf = (sentence: string, index: number): readonly Span[] => {
 const proseSentencesOf = (text: string): readonly Span[] =>
   pipe(
     [...Str.matchAll(SENTENCE)(text)],
-    Arr.flatMap((match) => spanOf(match[FIRST], match.index ?? FIRST)),
+    Arr.flatMap((match) => spanOf(match[WHOLE_MATCH], match.index ?? START)),
   );
 
 /** @hime5 injection-bisect.segment.plain-parser */
@@ -29,7 +32,7 @@ export const plainParser: Parser = {
   format: "plain",
   extensions: [".txt", ".text", ".log", ".tex", ".rst", ".adoc", ".org", ".textile"],
   accepts: () => true,
-  unitsOf: (text) => [{ kind: "prose", start: FIRST, end: text.length }],
+  unitsOf: (text) => [{ kind: "prose", start: START, end: text.length }],
 };
 
 export const isNamed =
@@ -60,7 +63,7 @@ export const segmenterOf = (
         const inner = Str.slice(unit.start, unit.end)(text);
         const spans = Match.value(unit).pipe(
           Match.when({ kind: "prose" }, () => proseSentencesOf(inner)),
-          Match.when({ kind: "whole" }, () => spanOf(inner, FIRST)),
+          Match.when({ kind: "whole" }, () => spanOf(inner, START)),
           Match.when({ kind: "nested" }, ({ format }) => segmentsOf(named(format, inner), inner)),
           Match.exhaustive,
         );

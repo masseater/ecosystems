@@ -96,8 +96,8 @@ const ATTEMPTS = 4;
 /** @hime5 ecosystems.runner.first-attempt */
 const FIRST_ATTEMPT = 1;
 
-/** @hime5 ecosystems.runner.next-attempt */
-const NEXT = 1;
+/** @hime5 ecosystems.runner.step */
+const STEP = 1;
 
 /** @hime5 ecosystems.runner.initial-delay-ms */
 const INITIAL_DELAY_MS = 1000;
@@ -208,7 +208,7 @@ const jsonWithRetry = async (
   }
   const sleep = options.sleep ?? defaultSleep;
   await sleep(backoffDelayMs(attempt, options.initialDelayMs ?? INITIAL_DELAY_MS));
-  return jsonWithRetry(request, options, attempt + NEXT);
+  return jsonWithRetry(request, options, attempt + STEP);
 };
 
 export const brokerJsonWithRetry = async (

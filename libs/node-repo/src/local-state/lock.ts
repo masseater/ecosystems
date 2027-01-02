@@ -40,20 +40,19 @@ const claimOf = (
   );
 
 /** @internal */
-export const lockOf = (
+export const lockOf = Effect.fn(function* lockOf(
   place: Place,
-): Effect.Effect<
+): Effect.fn.Return<
   Effect.Effect<boolean, PlatformError.PlatformError>,
   PlatformError.PlatformError,
   FileSystem.FileSystem | Path.Path | Scope.Scope
-> =>
-  Effect.gen(function* lock() {
-    const file = yield* placeOf({ ...place, name: `${place.name}${LOCK_EXTENSION}` });
-    return yield* databaseAt(file, { disableWAL: true, busyTimeout: NO_WAIT }).pipe(
-      Layer.build,
-      Effect.mapBoth({
-        onFailure: unusable(file),
-        onSuccess: (database) => Effect.provideContext(claimOf(file), database),
-      }),
-    );
-  });
+> {
+  const file = yield* placeOf({ ...place, name: `${place.name}${LOCK_EXTENSION}` });
+  return yield* databaseAt(file, { disableWAL: true, busyTimeout: NO_WAIT }).pipe(
+    Layer.build,
+    Effect.mapBoth({
+      onFailure: unusable(file),
+      onSuccess: (database) => Effect.provideContext(claimOf(file), database),
+    }),
+  );
+});

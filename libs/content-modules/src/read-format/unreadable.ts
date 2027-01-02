@@ -10,8 +10,8 @@ class Unreadable extends taggedError<Unreadable, { readonly brand: unique symbol
   { path: Schema.String, message: Schema.String },
 ) {}
 
-/** @hime5 content-modules.unreadable.first */
-const FIRST = 0;
+/** @hime5 content-modules.unreadable.start */
+const START = 0;
 
 /** @hime5 content-modules.unreadable.first-column */
 const FIRST_COLUMN = 1;
@@ -20,7 +20,7 @@ const FIRST_COLUMN = 1;
 type Source = Readonly<{ path: string; content: string }>;
 
 const placeOf = ({ path, content }: Source, start: number): string => {
-  const lines = pipe(content, Str.slice(FIRST, start), Str.split("\n"));
+  const lines = pipe(content, Str.slice(START, start), Str.split("\n"));
   const column = Arr.lastNonEmpty(lines).length + FIRST_COLUMN;
   return `${path}:${lines.length.toString()}:${column.toString()}`;
 };

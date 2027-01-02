@@ -1,3 +1,4 @@
+import { SCRIPT_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Match, pipe } from "effect";
 import { MappedCodeBuilder, stringIndexToPosition } from "ts-content-mapper";
 import type { PositionEncoding, TransformResult } from "ts-content-mapper";
@@ -18,9 +19,6 @@ export type Request = Readonly<{
 /** @hime5 content-modules.map-content.issue-code */
 const ISSUE_CODE = 1;
 
-/** @hime5 content-modules.map-content.extension */
-const EXTENSION = ".ts";
-
 type Output = Pick<TransformResult, "extension" | "mappings" | "text">;
 
 const outputOf = (
@@ -29,7 +27,7 @@ const outputOf = (
   reading: Reading,
 ): Output => {
   if (!("code" in reading)) {
-    return { text: unreadable, extension: EXTENSION };
+    return { text: unreadable, extension: SCRIPT_EXTENSION.ts };
   }
   const builder = new MappedCodeBuilder(content, { positionEncoding });
   for (const segment of segmentsOf({ content, declaration: reading.declaration })) {
@@ -41,7 +39,7 @@ const outputOf = (
       }),
     );
   }
-  return builder.build(EXTENSION);
+  return builder.build(SCRIPT_EXTENSION.ts);
 };
 
 /** @internal */

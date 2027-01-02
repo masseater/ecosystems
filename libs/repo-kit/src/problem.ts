@@ -27,8 +27,8 @@ const ProblemsJson = Schema.fromJsonString(ProblemList);
 
 export const problemsCodec = (): typeof ProblemsJson => ProblemsJson;
 
-/** @hime5 repo-kit.problem.first-position */
-const FIRST = 1;
+/** @hime5 repo-kit.problem.file-start */
+const FILE_START = 1;
 
 /** @hime5 repo-kit.problem.position */
 interface Position {
@@ -49,7 +49,7 @@ export const problemAtPosition =
 export const problemInFile =
   (rule: RuleName) =>
   (file: string, message: string): Problem =>
-    problemAtPosition(rule)(file, { line: FIRST, column: FIRST }, message);
+    problemAtPosition(rule)(file, { line: FILE_START, column: FILE_START }, message);
 
 /** @hime5 repo-kit.problem.finding */
 interface Finding {

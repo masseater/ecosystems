@@ -8,14 +8,26 @@ import { matcher, selects } from "./glob.ts";
 /** @hime5 quinvaro.test.glob.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.glob.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.glob.empty-length */
+const EMPTY_LENGTH = 0;
 
-/** @hime5 quinvaro.test.glob.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.glob.start */
+const START = 0;
+
+/** @hime5 quinvaro.test.glob.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.glob.min-length */
+const MIN_LENGTH = 1;
+
+/** @hime5 quinvaro.test.glob.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.test.glob.from-end */
+const FROM_END = 1;
 
 /** @hime5 quinvaro.test.glob.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.glob.slash */
 const SLASH = "/";
@@ -81,7 +93,7 @@ const FILE_NAMES: readonly string[] = pipe(
 
 /** @hime5 quinvaro.test.glob.path-arb */
 const pathArb = array(oneof(constantFrom(...NAMES), constantFrom(...FILE_NAMES)), {
-  minLength: ONE,
+  minLength: MIN_LENGTH,
   maxLength: MAX_DEPTH,
 });
 
@@ -90,7 +102,7 @@ const pathOf = (segments: readonly string[]): string => Arr.join(segments, SLASH
 const collapseGlobstars = (tokens: readonly string[]): readonly string[] => {
   const result: string[] = [];
   for (const token of tokens) {
-    const isDuplicate = token === GLOBSTAR && result.at(result.length - ONE) === GLOBSTAR;
+    const isDuplicate = token === GLOBSTAR && result.at(result.length - STEP) === GLOBSTAR;
     if (!isDuplicate) {
       result.push(token);
     }
@@ -100,7 +112,7 @@ const collapseGlobstars = (tokens: readonly string[]): readonly string[] => {
 
 /** @hime5 quinvaro.test.glob.pattern-arb */
 const patternArb = array(constantFrom(...PATTERN_TOKENS), {
-  minLength: ONE,
+  minLength: MIN_LENGTH,
   maxLength: MAX_DEPTH,
 });
 
@@ -128,7 +140,7 @@ const ruleArb = record({ isNegated: boolean(), tokens: patternArb });
 
 const matchSingleSegment = (patternSegment: string, pathSegment: string): boolean => {
   if (patternSegment === STAR) {
-    return pathSegment.length > ZERO;
+    return pathSegment.length > EMPTY_LENGTH;
   }
   if (Str.startsWith(STAR_DOT)(patternSegment)) {
     const suffix = Str.slice(STAR.length)(patternSegment);
@@ -147,18 +159,18 @@ const matchSegmentList = (
   }
   return Option.exists(Arr.get(patternParts, cursor.patIndex), (current) => {
     if (current === GLOBSTAR) {
-      if (cursor.patIndex === patternParts.length - ONE) {
+      if (cursor.patIndex === patternParts.length - STEP) {
         return cursor.pathIndex < pathParts.length;
       }
       return (
         matchSegmentList(patternParts, pathParts, {
-          patIndex: cursor.patIndex + ONE,
+          patIndex: cursor.patIndex + STEP,
           pathIndex: cursor.pathIndex,
         }) ||
         (cursor.pathIndex < pathParts.length &&
           matchSegmentList(patternParts, pathParts, {
             patIndex: cursor.patIndex,
-            pathIndex: cursor.pathIndex + ONE,
+            pathIndex: cursor.pathIndex + STEP,
           }))
       );
     }
@@ -167,8 +179,8 @@ const matchSegmentList = (
       (segment) =>
         matchSingleSegment(current, segment) &&
         matchSegmentList(patternParts, pathParts, {
-          patIndex: cursor.patIndex + ONE,
-          pathIndex: cursor.pathIndex + ONE,
+          patIndex: cursor.patIndex + STEP,
+          pathIndex: cursor.pathIndex + STEP,
         }),
     );
   });
@@ -176,8 +188,8 @@ const matchSegmentList = (
 
 const matchOneSpec = (pattern: string, candidate: string): boolean =>
   matchSegmentList(Str.split(pattern, SLASH), Str.split(candidate, SLASH), {
-    patIndex: ZERO,
-    pathIndex: ZERO,
+    patIndex: START,
+    pathIndex: START,
   });
 
 const matchAnySpec = (patterns: readonly string[], candidate: string): boolean => {
@@ -225,7 +237,7 @@ const starsFor = Arr.map((): string => STAR);
 
 const excludedLast = ({ rules, path }: Selection): Selection => ({
   rules: [
-    ...rules.slice(-ONE),
+    ...rules.slice(-FROM_END),
     { isNegated: false, tokens: starsFor(path) },
     { isNegated: true, tokens: [GLOBSTAR] },
   ],
@@ -235,7 +247,7 @@ const excludedLast = ({ rules, path }: Selection): Selection => ({
 const excludedFirst = ({ rules, path }: Selection): Selection => ({
   rules: [
     { isNegated: true, tokens: starsFor(path) },
-    ...rules.slice(-ONE),
+    ...rules.slice(-FROM_END),
     { isNegated: false, tokens: [GLOBSTAR] },
   ],
   path,
@@ -268,7 +280,7 @@ oracleProperty({
   },
   histories: {
     arbitrary: record({
-      patterns: array(patternArb, { minLength: ZERO, maxLength: MAX_DEPTH }),
+      patterns: array(patternArb, { minLength: EMPTY_LENGTH, maxLength: MAX_DEPTH }),
       path: pathArb,
     }),
     runs: RUNS,
@@ -294,7 +306,7 @@ oracleProperty({
   },
   histories: {
     arbitrary: record({
-      rules: array(ruleArb, { minLength: ZERO, maxLength: MAX_DEPTH }),
+      rules: array(ruleArb, { minLength: EMPTY_LENGTH, maxLength: MAX_DEPTH }),
       path: pathArb,
     }),
     runs: RUNS,

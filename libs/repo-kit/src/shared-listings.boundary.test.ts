@@ -20,21 +20,20 @@ interface Listings {
   readonly afterOwnWrite: readonly string[];
 }
 
-const listingsAcrossWrites = (
+const listingsAcrossWrites = Effect.fn(function* listingsAcrossWrites(
   root: string,
-): Effect.Effect<Listings, never, FixtureFiles | RepositoryFiles> =>
-  Effect.gen(function* listings() {
-    const fixtures = yield* FixtureFiles;
-    const files = yield* RepositoryFiles;
-    const first = yield* files.listedFiles(root);
-    yield* fixtures.writeFile(files.join(root, "outside.txt"), "outside\n");
-    const afterOutsideWrite = yield* files.listedFiles(root);
-    yield* files.writeFile(files.join(root, "node_modules/.cache/tool/entry.json"), "{}\n");
-    const afterDependencyWrite = yield* files.listedFiles(root);
-    yield* files.writeFile(files.join(root, "own.txt"), "own\n");
-    const afterOwnWrite = yield* Effect.map(files.listedFiles(root), Arr.sortBy(Str.Order));
-    return { first, afterOutsideWrite, afterDependencyWrite, afterOwnWrite };
-  });
+): Effect.fn.Return<Listings, never, FixtureFiles | RepositoryFiles> {
+  const fixtures = yield* FixtureFiles;
+  const files = yield* RepositoryFiles;
+  const first = yield* files.listedFiles(root);
+  yield* fixtures.writeFile(files.join(root, "outside.txt"), "outside\n");
+  const afterOutsideWrite = yield* files.listedFiles(root);
+  yield* files.writeFile(files.join(root, "node_modules/.cache/tool/entry.json"), "{}\n");
+  const afterDependencyWrite = yield* files.listedFiles(root);
+  yield* files.writeFile(files.join(root, "own.txt"), "own\n");
+  const afterOwnWrite = yield* Effect.map(files.listedFiles(root), Arr.sortBy(Str.Order));
+  return { first, afterOutsideWrite, afterDependencyWrite, afterOwnWrite };
+});
 
 /** @hime5 repo-kit.test.shared-listings.shares-until-a-write */
 const sharesUntilAWrite = Effect.gen(function* sharesUntilAWrite() {

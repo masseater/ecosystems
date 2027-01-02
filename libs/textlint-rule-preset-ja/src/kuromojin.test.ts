@@ -8,17 +8,23 @@ import { getTokenizer, tokenize } from "./kuromojin.ts";
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.runs */
 const RUNS = 100;
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.one */
-const ONE = 1;
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.step */
+const STEP = 1;
+
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.from-end */
+const FROM_END = 1;
 
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.authority */
 const AUTHORITY = "https://github.com/azu/kuromojin and the IPADIC dictionary";
 
-/** @hime5 textlint-rule-preset-ja.test.kuromojin.result */
-const RESULT = "result";
+/** @hime5 textlint-rule-preset-ja.test.kuromojin.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.pieces */
 const PIECES = [
@@ -36,11 +42,11 @@ const PIECES = [
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.cover */
@@ -59,7 +65,7 @@ const coverOf = (tokens: readonly Placed[]): Cover => {
   const misplaced: string[] = [];
   let text = "";
   for (const { surface_form, word_position } of tokens) {
-    if (word_position !== text.length + ONE) {
+    if (word_position !== text.length + STEP) {
       misplaced.push(surface_form);
     }
     text += surface_form;
@@ -72,7 +78,7 @@ const featuresOf = (
   named: Readonly<Record<string, unknown>>,
 ): Readonly<Record<string, unknown>> => {
   const features: Record<string, unknown> = {};
-  for (const token of tokens.slice(-ONE)) {
+  for (const token of tokens.slice(-FROM_END)) {
     const values: Readonly<Record<string, unknown>> = { ...token, hasReading: "reading" in token };
     for (const name of Rec.keys(named)) {
       features[name] = values[name];
@@ -104,11 +110,16 @@ oracleProperty({
     Effect.runPromise(
       Effect.gen(function* coversText() {
         const tokens = yield* Effect.promise(() => tokenize(pipe(pieces, Arr.join(""))));
-        observe(RESULT, coverOf(tokens));
+        observe(RESULT_CHECKPOINT, coverOf(tokens));
       }),
     ),
   check: (_pieces, observations, expected) =>
-    differs(RESULT, "the morphemes cover the text", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "the morphemes cover the text",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });
 
 /** @hime5 textlint-rule-preset-ja.test.kuromojin.known-word */
@@ -175,10 +186,14 @@ oracleProperty({
           tokens,
           Arr.map(({ surface_form }) => surface_form),
         );
-        observe(RESULT, { surfaces, last: featuresOf(tokens, last) });
+        observe(RESULT_CHECKPOINT, { surfaces, last: featuresOf(tokens, last) });
       }),
     ),
   check: (_word, observations, expected) =>
-    differs(RESULT, "the morphemes are those of IPADIC", observedResult(observations), expected) ??
-    pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "the morphemes are those of IPADIC",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

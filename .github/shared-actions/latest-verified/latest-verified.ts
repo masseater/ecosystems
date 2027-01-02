@@ -11,7 +11,7 @@ export interface LatestVerifiedInput {
   readonly refName: string;
 }
 
-/** @hime5 ecosystems.latest-verified.result */
+/** @hime5 ecosystems.latest-verified.verified-run */
 export type LatestVerifiedResult =
   | { readonly status: "latest" }
   | { readonly status: "superseded"; readonly runId: string };

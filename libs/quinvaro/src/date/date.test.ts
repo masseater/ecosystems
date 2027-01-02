@@ -8,28 +8,40 @@ import { isIsoDate } from "./date.ts";
 /** @hime5 quinvaro.test.date.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.date.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.date.no-remainder */
+const NO_REMAINDER = 0;
 
-/** @hime5 quinvaro.test.date.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.date.unknown-days */
+const UNKNOWN_DAYS = 0;
+
+/** @hime5 quinvaro.test.date.start */
+const START = 0;
+
+/** @hime5 quinvaro.test.date.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.date.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.test.date.month-start */
+const MONTH_START = 1;
 
 /** @hime5 quinvaro.test.date.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.date.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.date.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.date.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.date.iso-shape */
@@ -110,23 +122,24 @@ const textArb = oneof(
 );
 
 const isLeap = (year: number): boolean =>
-  (year % LEAP_EVERY === ZERO && year % CENTURY !== ZERO) || year % LEAP_CENTURY === ZERO;
+  (year % LEAP_EVERY === NO_REMAINDER && year % CENTURY !== NO_REMAINDER) ||
+  year % LEAP_CENTURY === NO_REMAINDER;
 
 const daysIn = (year: number, month: number): number => {
   if (month === FEBRUARY && isLeap(year)) {
     return LEAP_FEBRUARY;
   }
-  return MONTH_DAYS[month - ONE] ?? ZERO;
+  return MONTH_DAYS[month - STEP] ?? UNKNOWN_DAYS;
 };
 
 const isoSpec = (text: string): boolean => {
   if (!ISO_SHAPE.test(text)) {
     return false;
   }
-  const year = Number(Str.slice(ZERO, YEAR_WIDTH)(text));
+  const year = Number(Str.slice(START, YEAR_WIDTH)(text));
   const month = Number(Str.slice(MONTH_AT, MONTH_AT + PART_WIDTH)(text));
   const day = Number(Str.slice(DAY_AT, DATE_LENGTH)(text));
-  return Num.between(day, { minimum: ONE, maximum: daysIn(year, month) });
+  return Num.between(day, { minimum: MONTH_START, maximum: daysIn(year, month) });
 };
 
 oracleProperty({
@@ -145,8 +158,8 @@ oracleProperty({
   },
   model: (plan) => isoSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, isIsoDate(plan));
+    observe(RESULT_CHECKPOINT, isIsoDate(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "isIsoDate", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "isIsoDate", observedResult(observations), expected) ?? pass,
 });

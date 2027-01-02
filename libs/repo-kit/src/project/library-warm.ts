@@ -21,28 +21,30 @@ const isPlainTypeSymbol = (symbol: TypeSymbol): boolean =>
     Option.exists((declaration) => !isGenericDeclaration(declaration)),
   );
 
-const declaredTypesAhead = (checker: Checker, symbols: readonly TypeSymbol[]): void => {
+const declaredTypesAhead = (checker: Checker): ((symbols: readonly TypeSymbol[]) => void) => {
   const { ahead, unionMembers } = prefetchOf(checker);
-  const plain = pipe(symbols, Arr.filter(isPlainTypeSymbol));
-  ahead("getDeclaredTypeOfSymbol", eachAlone(plain));
-  const declared = pipe(
-    plain,
-    Arr.map((symbol) => checker.getDeclaredTypeOfSymbol(symbol)),
-  );
-  unionMembers(declared);
-  const objects = pipe(
-    declared,
-    Arr.filter((type: Type) => !type.isUnionType() && !type.isLiteralType()),
-  );
-  ahead("getApparentType", eachAlone(objects));
-  ahead(
-    "getPropertiesOfType",
-    pipe(
-      objects,
-      Arr.filter((type) => checker.getApparentType(type).id === type.id),
-      eachAlone,
-    ),
-  );
+  return (symbols) => {
+    const plain = pipe(symbols, Arr.filter(isPlainTypeSymbol));
+    ahead("getDeclaredTypeOfSymbol", eachAlone(plain));
+    const declared = pipe(
+      plain,
+      Arr.map((symbol) => checker.getDeclaredTypeOfSymbol(symbol)),
+    );
+    unionMembers(declared);
+    const objects = pipe(
+      declared,
+      Arr.filter((type: Type) => !type.isUnionType() && !type.isLiteralType()),
+    );
+    ahead("getApparentType", eachAlone(objects));
+    ahead(
+      "getPropertiesOfType",
+      pipe(
+        objects,
+        Arr.filter((type) => checker.getApparentType(type).id === type.id),
+        eachAlone,
+      ),
+    );
+  };
 };
 
 const valueSitesOf = (symbols: readonly TypeSymbol[]): readonly (readonly [TypeSymbol, Node])[] =>
@@ -58,28 +60,32 @@ const valueSitesOf = (symbols: readonly TypeSymbol[]): readonly (readonly [TypeS
     ),
   );
 
-const schemaValuesAhead = (checker: Checker, symbols: readonly TypeSymbol[]): void => {
-  const sites = valueSitesOf(symbols);
-  prefetchOf(checker).ahead(
-    "getTypeOfSymbolAtLocation",
-    pipe(
-      sites,
-      Arr.map(([symbol, node]): readonly unknown[] => [symbol, node]),
-    ),
-  );
-  schemaProbesAhead(checker)(
-    pipe(
-      sites,
-      Arr.map(([symbol, node]) => checker.getTypeOfSymbolAtLocation(symbol, node)),
-    ),
-  );
-};
+const schemaValuesAhead =
+  (checker: Checker): ((symbols: readonly TypeSymbol[]) => void) =>
+  (symbols) => {
+    const sites = valueSitesOf(symbols);
+    prefetchOf(checker).ahead(
+      "getTypeOfSymbolAtLocation",
+      pipe(
+        sites,
+        Arr.map(([symbol, node]): readonly unknown[] => [symbol, node]),
+      ),
+    );
+    schemaProbesAhead(checker)(
+      pipe(
+        sites,
+        Arr.map(([symbol, node]) => checker.getTypeOfSymbolAtLocation(symbol, node)),
+      ),
+    );
+  };
 
 /** @internal */
-export const warmLevel = (checker: Checker, exports: readonly TypeSymbol[]): void => {
-  const aliases = pipe(exports, Arr.filter(isAliasSymbol));
-  prefetchOf(checker).ahead("getAliasedSymbol", eachAlone(aliases));
-  const resolved = pipe(exports, Arr.map(resolvedSymbol(checker)));
-  declaredTypesAhead(checker, resolved);
-  schemaValuesAhead(checker, resolved);
-};
+export const warmLevel =
+  (checker: Checker): ((exports: readonly TypeSymbol[]) => void) =>
+  (exports) => {
+    const aliases = pipe(exports, Arr.filter(isAliasSymbol));
+    prefetchOf(checker).ahead("getAliasedSymbol", eachAlone(aliases));
+    const resolved = pipe(exports, Arr.map(resolvedSymbol(checker)));
+    declaredTypesAhead(checker)(resolved);
+    schemaValuesAhead(checker)(resolved);
+  };

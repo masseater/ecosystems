@@ -30,53 +30,53 @@ const claimedBy = (
   FileSystem.FileSystem | Path.Path | Scope.Scope
 > => lockOf(place).pipe(Effect.flatMap(Effect.repeat(UNTIL_HELD)), Effect.asVoid);
 
-const stagingFor = (
+const stagingFor = Effect.fn(function* stagingFor(
   target: string,
-): Effect.Effect<string, PlatformError.PlatformError, FileSystem.FileSystem | Scope.Scope> =>
-  Effect.gen(function* staging() {
-    const fs = yield* FileSystem.FileSystem;
-    const filling = `${target}${FILLING_EXTENSION}`;
-    const cleared = fs.remove(filling, { recursive: true, force: true });
-    yield* Effect.acquireRelease(cleared, () => Effect.ignore(cleared));
-    yield* fs.makeDirectory(filling);
-    return yield* fs.makeTempDirectory({ directory: filling });
-  });
+): Effect.fn.Return<string, PlatformError.PlatformError, FileSystem.FileSystem | Scope.Scope> {
+  const fs = yield* FileSystem.FileSystem;
+  const filling = `${target}${FILLING_EXTENSION}`;
+  const cleared = fs.remove(filling, { recursive: true, force: true });
+  yield* Effect.acquireRelease(cleared, () => Effect.ignore(cleared));
+  yield* fs.makeDirectory(filling);
+  return yield* fs.makeTempDirectory({ directory: filling });
+});
 
-const filledOnce = <Failure, Requirements>(
+const filledOnce = Effect.fn(function* filledOnce<Failure, Requirements>(
   place: Place,
   target: string,
   fill: Fill<Failure, Requirements>,
-): Effect.Effect<void, Failure | PlatformError.PlatformError, Requirements | Services> =>
-  Effect.gen(function* fillOnce() {
-    const fs = yield* FileSystem.FileSystem;
-    yield* claimedBy(place);
-    if (yield* fs.exists(target)) {
-      return;
-    }
-    const path = yield* Path.Path;
-    const staging = yield* stagingFor(target);
-    const content = path.join(staging, path.basename(target));
-    yield* fs.makeDirectory(content);
-    yield* fill(content);
-    yield* fs.rename(content, target);
-  }).pipe(Effect.scoped);
+) {
+  const fs = yield* FileSystem.FileSystem;
+  yield* claimedBy(place);
+  if (yield* fs.exists(target)) {
+    return;
+  }
+  const path = yield* Path.Path;
+  const staging = yield* stagingFor(target);
+  const content = path.join(staging, path.basename(target));
+  yield* fs.makeDirectory(content);
+  yield* fill(content);
+  yield* fs.rename(content, target);
+}, Effect.scoped);
 
 /** @stability experimental */
-export const localDirectory = <Failure = never, Requirements = never>({
+export const localDirectory = Effect.fn(function* localDirectory<
+  Failure = never,
+  Requirements = never,
+>({
   fill,
   ...place
-}: Place & Readonly<{ fill?: Fill<Failure, Requirements> | undefined }>): Effect.Effect<
+}: Place & Readonly<{ fill?: Fill<Failure, Requirements> | undefined }>): Effect.fn.Return<
   string,
   Failure | PlatformError.PlatformError,
   Requirements | Services
-> =>
-  Effect.gen(function* directory() {
-    const fs = yield* FileSystem.FileSystem;
-    const target = yield* placeOf(place);
-    if (Predicate.isUndefined(fill)) {
-      yield* fs.makeDirectory(target, { recursive: true });
-    } else if (!(yield* fs.exists(target))) {
-      yield* filledOnce(place, target, fill);
-    }
-    return target;
-  });
+> {
+  const fs = yield* FileSystem.FileSystem;
+  const target = yield* placeOf(place);
+  if (Predicate.isUndefined(fill)) {
+    yield* fs.makeDirectory(target, { recursive: true });
+  } else if (!(yield* fs.exists(target))) {
+    yield* filledOnce(place, target, fill);
+  }
+  return target;
+});

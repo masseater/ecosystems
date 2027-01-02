@@ -8,28 +8,28 @@ import { stringsIn, toJson } from "./json.ts";
 /** @hime5 quinvaro.test.json.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.json.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.json.empty-length */
+const EMPTY_LENGTH = 0;
 
-/** @hime5 quinvaro.test.json.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.json.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.json.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.json.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.json.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.json.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown));
@@ -39,7 +39,7 @@ const decoded = (text: string): readonly unknown[] => Option.toArray(decodeJson(
 const stringsSpec = (value: unknown): readonly string[] => {
   const found: string[] = [];
   const pending: unknown[] = [value];
-  while (pending.length > ZERO) {
+  while (pending.length > EMPTY_LENGTH) {
     const next = pending.shift();
     if (Predicate.isString(next)) {
       found.push(next);
@@ -68,10 +68,15 @@ oracleProperty({
   },
   model: (plan) => stringsSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, stringsIn(plan));
+    observe(RESULT_CHECKPOINT, stringsIn(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "stringsIn collects strings", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "stringsIn collects strings",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });
 
 oracleProperty({
@@ -85,8 +90,9 @@ oracleProperty({
   histories: { arbitrary: json({ maxDepth: 3 }), runs: RUNS, fixedSeeds: FIXED_SEEDS },
   model: (plan) => decoded(plan),
   driver: (plan, observe) => {
-    observe(RESULT, pipe(decoded(plan), Arr.map(toJson), Arr.flatMap(decoded)));
+    observe(RESULT_CHECKPOINT, pipe(decoded(plan), Arr.map(toJson), Arr.flatMap(decoded)));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "toJson writes JSON", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "toJson writes JSON", observedResult(observations), expected) ??
+    pass,
 });

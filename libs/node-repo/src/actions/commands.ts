@@ -31,23 +31,23 @@ const assignmentOf = ([name, value]: readonly [string, string]): string => {
   return `${name}<<${end}\n${value}\n${end}\n`;
 };
 
-const appendTo =
-  (variable: string) =>
-  (entries: Readonly<Record<string, string>>): Appended =>
-    Effect.gen(function* appended() {
-      const path = yield* Config.String(variable);
-      const fs = yield* FileSystem.FileSystem;
-      const lines = pipe(Rec.toEntries(entries), Arr.map(assignmentOf), Arr.join(""));
-      yield* fs.writeFileString(path, lines, { flag: "a" });
-    });
+const append = Effect.fn(function* append(
+  variable: string,
+  entries: Readonly<Record<string, string>>,
+) {
+  const path = yield* Config.String(variable);
+  const fs = yield* FileSystem.FileSystem;
+  const lines = pipe(Rec.toEntries(entries), Arr.map(assignmentOf), Arr.join(""));
+  yield* fs.writeFileString(path, lines, { flag: "a" });
+});
 
 /** @stability experimental */
 export const writeOutputs = (outputs: Readonly<Record<string, string>>): Appended =>
-  appendTo("GITHUB_OUTPUT")(outputs);
+  append("GITHUB_OUTPUT", outputs);
 
 /** @stability experimental */
 export const setEnv = (variables: Readonly<Record<string, string>>): Appended =>
-  appendTo("GITHUB_ENV")(variables);
+  append("GITHUB_ENV", variables);
 
 /** @stability experimental */
 export const mask = (value: string): Effect.Effect<void> =>

@@ -3,7 +3,13 @@ import { Effect, Stream, Array as Arr, String as Str, pipe } from "effect";
 import { Tar } from "effect/encoding";
 
 import type { Document, Reader, Unreadable, ReadError } from "#/document/index.ts";
-import { readErrorOf, BINARY, isBinary, partsInside, withUnreadable } from "#/document/index.ts";
+import {
+  readErrorOf,
+  UNREADABLE_BINARY,
+  isBinary,
+  partsInside,
+  withUnreadable,
+} from "#/document/index.ts";
 
 import { unpacked } from "./unpack.ts";
 import type { Spend } from "./unpack.ts";
@@ -81,7 +87,7 @@ const binaryPartsOf = (name: string, unreadable: readonly Unreadable[]): readonl
   ) {
     return unreadable;
   }
-  return [...unreadable, { name, reason: BINARY }];
+  return [...unreadable, { name, reason: UNREADABLE_BINARY }];
 };
 
 const sectionOf = (name: string, document: Document): Section => {

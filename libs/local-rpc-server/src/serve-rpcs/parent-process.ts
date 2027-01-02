@@ -9,16 +9,19 @@ const SIGNAL_PROBE = 0;
 /** @hime5 local-rpc-server.parent-process.not-permitted */
 const NOT_PERMITTED = "EPERM";
 
-const isAlive = (pid: number): boolean => {
-  try {
-    return globalThis.process.kill(pid, SIGNAL_PROBE);
-  } catch (error) {
-    return Predicate.hasProperty(error, "code") && error.code === NOT_PERMITTED;
-  }
-};
+const isAlive = (pid: number): Effect.Effect<boolean> =>
+  Effect.try({
+    try: () => globalThis.process.kill(pid, SIGNAL_PROBE),
+    catch: (error) => Predicate.hasProperty(error, "code") && error.code === NOT_PERMITTED,
+  }).pipe(
+    Effect.match({
+      onFailure: (isOfAnotherUser) => isOfAnotherUser,
+      onSuccess: (isSignalled) => isSignalled,
+    }),
+  );
 
 const untilExits = (pid: number): Effect.Effect<void> =>
-  Effect.sync(() => isAlive(pid)).pipe(
+  isAlive(pid).pipe(
     Effect.repeat({ schedule: Schedule.spaced(CHECK_INTERVAL), while: (alive) => alive }),
     Effect.asVoid,
   );

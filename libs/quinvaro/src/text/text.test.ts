@@ -14,28 +14,37 @@ import {
 /** @hime5 quinvaro.test.text.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.text.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.text.initial-count */
+const INITIAL_COUNT = 0;
 
-/** @hime5 quinvaro.test.text.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.text.start */
+const START = 0;
+
+/** @hime5 quinvaro.test.text.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.text.lf-length */
+const LF_LENGTH = 1;
+
+/** @hime5 quinvaro.test.text.step */
+const STEP = 1;
 
 /** @hime5 quinvaro.test.text.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.text.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.text.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.text.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.text.body-chars */
@@ -51,8 +60,8 @@ const wideBody = array(constantFrom(...BODY_CHARS, "😀"), { maxLength: 12 }).m
   Arr.join(chars, ""),
 );
 
-/** @hime5 quinvaro.test.text.two */
-const TWO = 2;
+/** @hime5 quinvaro.test.text.crlf-length */
+const CRLF_LENGTH = 2;
 
 /** @hime5 quinvaro.test.text.letters */
 const LETTERS: readonly string[] = ["あ", "ア", "漢", "a", "1", " ", "。"];
@@ -62,10 +71,10 @@ const JAPANESE: ReadonlySet<string> = new Set(["あ", "ア", "漢"]);
 
 const leadingSpec = (text: string): string => {
   if (Str.startsWith("\r\n")(text)) {
-    return Str.slice(TWO)(text);
+    return Str.slice(CRLF_LENGTH)(text);
   }
   if (Str.startsWith("\n")(text)) {
-    return Str.slice(ONE)(text);
+    return Str.slice(LF_LENGTH)(text);
   }
   return text;
 };
@@ -110,10 +119,10 @@ const blocksSpec = (blocks: readonly Block[]): string => {
 };
 
 const countSpec = (chars: readonly string[]): number => {
-  let count = ZERO;
+  let count = INITIAL_COUNT;
   for (const char of chars) {
     if (JAPANESE.has(char)) {
-      count += ONE;
+      count += STEP;
     }
   }
   return count;
@@ -142,11 +151,11 @@ oracleProperty({
   },
   model: (plan) => leadingSpec(`${plan.prefix}${plan.rest}`),
   driver: (plan, observe) => {
-    observe(RESULT, withoutLeadingNewline(`${plan.prefix}${plan.rest}`));
+    observe(RESULT_CHECKPOINT, withoutLeadingNewline(`${plan.prefix}${plan.rest}`));
   },
   check: (_plan, observations, expected) =>
     differs(
-      RESULT,
+      RESULT_CHECKPOINT,
       "withoutLeadingNewline drops one newline",
       observedResult(observations),
       expected,
@@ -174,10 +183,11 @@ oracleProperty({
   model: (plan) => excerptSpec(plan.text, plan.max, plan.firstLineOnly),
   driver: (plan, observe) => {
     const cut = excerpt({ max: plan.max, firstLineOnly: plan.firstLineOnly });
-    observe(RESULT, cut(plan.text));
+    observe(RESULT_CHECKPOINT, cut(plan.text));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "excerpt cuts long lines", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "excerpt cuts long lines", observedResult(observations), expected) ??
+    pass,
 });
 
 oracleProperty({
@@ -196,11 +206,15 @@ oracleProperty({
   },
   model: (plan) => blocksSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, textBlocksOf(plan));
+    observe(RESULT_CHECKPOINT, textBlocksOf(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "textBlocksOf keeps text blocks", observedResult(observations), expected) ??
-    pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "textBlocksOf keeps text blocks",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });
 
 oracleProperty({
@@ -220,11 +234,11 @@ oracleProperty({
   },
   model: (plan) => countSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, japaneseLetterCount(Arr.join(plan, "")));
+    observe(RESULT_CHECKPOINT, japaneseLetterCount(Arr.join(plan, "")));
   },
   check: (_plan, observations, expected) =>
     differs(
-      RESULT,
+      RESULT_CHECKPOINT,
       "japaneseLetterCount counts Japanese letters",
       observedResult(observations),
       expected,
@@ -232,10 +246,10 @@ oracleProperty({
 });
 
 const lineStartSpec = (text: string, offset: number): number => {
-  let start = ZERO;
+  let start = START;
   for (const [index, char] of Arr.fromIterable(text).entries()) {
     if (index < offset && char === "\n") {
-      start = index + ONE;
+      start = index + STEP;
     }
   }
   return start;
@@ -256,8 +270,13 @@ oracleProperty({
   },
   model: (plan) => lineStartSpec(plan.text, plan.offset),
   driver: (plan, observe) => {
-    observe(RESULT, lineStartAt(plan.text, plan.offset));
+    observe(RESULT_CHECKPOINT, lineStartAt(plan.text, plan.offset));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "lineStartAt finds the line", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "lineStartAt finds the line",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

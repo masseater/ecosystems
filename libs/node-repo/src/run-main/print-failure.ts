@@ -14,14 +14,14 @@ const written =
   };
 
 /** @internal */
-export const printFailure =
-  (name: string) =>
-  <Failure>(cause: Cause.Cause<Failure>): Effect.Effect<void> =>
-    Effect.gen(function* print() {
-      const annotates = yield* inActions;
-      const lines = pipe(cause, failureLines(name), Arr.map(written(annotates)));
-      yield* Effect.forEach(lines, (line) => Console.error(line), {
-        concurrency: 1,
-        discard: true,
-      });
-    });
+export const printFailure = Effect.fn(function* printFailure<Failure>(
+  name: string,
+  cause: Cause.Cause<Failure>,
+): Effect.fn.Return<void> {
+  const annotates = yield* inActions;
+  const lines = pipe(cause, failureLines(name), Arr.map(written(annotates)));
+  yield* Effect.forEach(lines, (line) => Console.error(line), {
+    concurrency: 1,
+    discard: true,
+  });
+});

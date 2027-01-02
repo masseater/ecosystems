@@ -8,29 +8,29 @@ import { groupOf, groupsOf } from "./match.ts";
 /** @hime5 quinvaro.test.match.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.match.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.match.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.match.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.match.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md";
 
-/** @hime5 quinvaro.test.match.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.match.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
-/** @hime5 quinvaro.test.match.pair */
-const PAIR = /^(?<key>\w+)=(?<value>\w+)$/u;
+/** @hime5 quinvaro.test.match.assignment */
+const ASSIGNMENT = /^(?<key>\w+)=(?<value>\w+)$/u;
 
 /** @hime5 quinvaro.test.match.word */
 const word = stringMatching(/^\w{1,8}$/u);
@@ -73,18 +73,19 @@ oracleProperty({
   model: groupsSpec,
   driver: (plan, observe) => {
     const text = textOf(plan);
-    const match = PAIR.exec(text);
+    const match = ASSIGNMENT.exec(text);
     const groups = pipe(
-      groupsOf(PAIR)(text),
+      groupsOf(ASSIGNMENT)(text),
       Option.map(({ key = "", value = "" }) => [key, value]),
       Option.getOrElse(() => []),
     );
-    observe(RESULT, [
+    observe(RESULT_CHECKPOINT, [
       groups,
       Option.toArray(groupOf("value")(match)),
       Option.toArray(groupOf("other")(match)),
     ]);
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "groups are read by name", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "groups are read by name", observedResult(observations), expected) ??
+    pass,
 });

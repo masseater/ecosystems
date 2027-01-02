@@ -5,18 +5,15 @@ import { checkPackage, createPackageFromTarballData } from "@r_masseater/vpa-att
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: { oracles: true, publish: { installSize: "48.1 MB" } },
+  presets: {
+    oracles: true,
+    "published-library": { installSize: "48.1 MB" },
+  },
   run: {
     tasks: {
       test: {
         command: "vp test run",
-        dependsOn: [
-          { task: "build", from: DEPENDENCY_SECTION.devDependencies },
-          {
-            task: "native",
-            from: [DEPENDENCY_SECTION.dependencies, DEPENDENCY_SECTION.devDependencies],
-          },
-        ],
+        dependsOn: [{ task: "build", from: DEPENDENCY_SECTION.devDependencies }],
         cache: lockedCache(),
       },
       verify: { command: [], dependsOn: ["size"] },

@@ -60,19 +60,18 @@ const isVisible = (file: string): boolean =>
     ),
   );
 
-export const listConfigFiles = (
+export const listConfigFiles = Effect.fn(function* listConfigFiles(
   root: string,
-): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-  Effect.gen(function* configFilesUnder() {
-    const files = yield* RepositoryFiles;
-    const listed = yield* files.matchingFiles(root, [CONFIG_PATHSPEC]);
-    const visible = pipe(
-      listed,
-      Arr.filter(isVisible),
-      Arr.map((file) => files.join(root, file)),
-    );
-    return Arr.sort(visible, Order.String);
-  });
+): Effect.fn.Return<readonly string[], never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const listed = yield* files.matchingFiles(root, [CONFIG_PATHSPEC]);
+  const visible = pipe(
+    listed,
+    Arr.filter(isVisible),
+    Arr.map((file) => files.join(root, file)),
+  );
+  return Arr.sort(visible, Order.String);
+});
 
 export const parseConfig =
   (api: API) =>
@@ -84,19 +83,18 @@ export const parseConfig =
 /** @hime5 repo-kit.project.parent-segment */
 const PARENT_SEGMENT = "..";
 
-const nearestPackageDirectory = (
+const nearestPackageDirectory = Effect.fn(function* nearestPackageDirectory(
   directory: string,
   root: string,
-): Effect.Effect<string, never, RepositoryFiles> =>
-  Effect.gen(function* nearestPackage() {
-    const files = yield* RepositoryFiles;
-    return pipe(
-      packageJsonAbove(directory),
-      Option.map((manifest) => files.dirname(manifest)),
-      Option.filter((found) => !Str.startsWith(PARENT_SEGMENT)(files.relative(root, found))),
-      Option.getOrElse(() => root),
-    );
-  });
+): Effect.fn.Return<string, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  return pipe(
+    packageJsonAbove(directory),
+    Option.map((manifest) => files.dirname(manifest)),
+    Option.filter((found) => !Str.startsWith(PARENT_SEGMENT)(files.relative(root, found))),
+    Option.getOrElse(() => root),
+  );
+});
 
 export const packageDirectoryOf =
   (root: string) =>
@@ -252,9 +250,10 @@ export const withIndexedProject =
 
 export const mentions =
   (needle: string) =>
-  ({ api }: Compiler) =>
-  (configPath: string): Effect.Effect<boolean, never, RepositoryFiles> =>
-    Effect.gen(function* mentionsNeedle() {
+  ({ api }: Compiler): ((configPath: string) => Effect.Effect<boolean, never, RepositoryFiles>) =>
+    Effect.fn(function* mentionsNeedle(
+      configPath: string,
+    ): Effect.fn.Return<boolean, never, RepositoryFiles> {
       const files = yield* RepositoryFiles;
       const fileNames = Option.match(parseConfig(api)(configPath), {
         onNone: (): readonly string[] => [],

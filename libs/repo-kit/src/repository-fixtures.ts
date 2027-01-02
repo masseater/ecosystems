@@ -27,15 +27,15 @@ const fixtureFiles = Layer.effect(
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const git = (root: string, args: readonly string[]): Effect.Effect<void> =>
-      Effect.gen(function* runGit() {
+    const git = Effect.fn(
+      function* git(root: string, args: readonly string[]) {
         const handle = yield* ChildProcess.make("git", args, { cwd: root, stdin: "ignore" });
         yield* handle.exitCode;
-      }).pipe(
-        Effect.scoped,
-        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-        Effect.orDie,
-      );
+      },
+      Effect.scoped,
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+      Effect.orDie,
+    );
     const makeParent = (file: string): Effect.Effect<void> =>
       fs.makeDirectory(path.dirname(file), { recursive: true }).pipe(Effect.orDie);
     const commitAs = (root: string, message: string): Effect.Effect<void> =>

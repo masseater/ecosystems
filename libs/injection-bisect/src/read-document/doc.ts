@@ -26,8 +26,17 @@ const COMPRESSED = 1_073_741_824;
 
 const isCompressed = hasFlag(COMPRESSED);
 
-/** @hime5 injection-bisect.doc.none */
-const NONE = 0;
+/** @hime5 injection-bisect.doc.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 injection-bisect.doc.start */
+const START = 0;
+
+/** @hime5 injection-bisect.doc.no-skip */
+const NO_SKIP = 0;
+
+/** @hime5 injection-bisect.doc.no-code-point */
+const NO_CODE_POINT = 0;
 
 /** @hime5 injection-bisect.doc.byte */
 const BYTE = 1;
@@ -81,14 +90,14 @@ const prcEnd = (clx: DataView, position: number): number => {
     return clx.byteLength;
   }
   const length = clx.getInt16(position + BYTE, LITTLE_ENDIAN);
-  if (length < NONE) {
+  if (length < EMPTY_LENGTH) {
     return clx.byteLength;
   }
   return data + length;
 };
 
 const pcdtStart = (clx: DataView): number => {
-  let position = NONE;
+  let position = START;
   while (position < clx.byteLength && clx.getUint8(position) === PRC) {
     position = prcEnd(clx, position);
   }
@@ -128,13 +137,13 @@ const afterInstruction = (field: string): string => {
   const stops = pipe(
     [
       { at: Str.indexOf(FIELD.separator)(field), skip: FIELD.separator.length },
-      { at: Str.indexOf(FIELD.end)(field), skip: NONE },
+      { at: Str.indexOf(FIELD.end)(field), skip: NO_SKIP },
     ],
     Arr.map(({ at, skip }) => at.pipe(Option.map((index) => index + skip))),
     Arr.getSomes,
   );
   const first = Arr.head(Arr.sort(stops, Order.Number));
-  return Str.slice(Option.getOrElse(first, () => NONE))(field);
+  return Str.slice(Option.getOrElse(first, () => START))(field);
 };
 
 const withoutFieldCodes = (text: string): string => {
@@ -153,7 +162,7 @@ const withoutFieldCodes = (text: string): string => {
 
 const isShown = (letter: string): boolean =>
   KEPT_CONTROLS.has(letter) ||
-  Option.getOrElse(Str.codePointAt(NONE)(letter), () => NONE) > LAST_CONTROL;
+  Option.getOrElse(Str.codePointAt(START)(letter), () => NO_CODE_POINT) > LAST_CONTROL;
 
 const cleaned = (text: string): string => {
   const normalized = pipe(
@@ -187,11 +196,10 @@ export const docReader: Reader = {
   format: "doc",
   extensions: [".doc", ".dot"],
   accepts: hasStream((name) => name === WORD_DOCUMENT),
-  read: (bytes) =>
-    Effect.gen(function* doc() {
-      const stream = streamOf(bytes);
-      const word = yield* stream(WORD_DOCUMENT);
-      const table = yield* stream(tableName(viewOf(word)));
-      return { text: textOf(word, table), format: "plain" };
-    }),
+  read: Effect.fn(function* read(bytes) {
+    const stream = streamOf(bytes);
+    const word = yield* stream(WORD_DOCUMENT);
+    const table = yield* stream(tableName(viewOf(word)));
+    return { text: textOf(word, table), format: "plain" };
+  }),
 };

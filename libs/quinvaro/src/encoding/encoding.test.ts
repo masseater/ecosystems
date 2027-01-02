@@ -9,28 +9,31 @@ import type { GunzipFailed } from "./encoding.ts";
 /** @hime5 quinvaro.test.encoding.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.encoding.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.encoding.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.encoding.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.encoding.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 quinvaro.test.encoding.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.encoding.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.encoding.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.encoding.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.encoding.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.encoding.known */
@@ -63,13 +66,16 @@ const knownOf = (text: string): readonly string[] => {
   return [];
 };
 
+/** @hime5 quinvaro.test.encoding.halves */
+const HALVES = 2;
+
 const halves = (bytes: Uint8Array): readonly Uint8Array[] => {
-  const middle = Math.floor(bytes.length / (ONE + ONE));
-  return [bytes.subarray(ZERO, middle), bytes.subarray(middle)];
+  const middle = Math.floor(bytes.length / HALVES);
+  return [bytes.subarray(START, middle), bytes.subarray(middle)];
 };
 
 const knownDigest = (text: string, whole: string): readonly string[] => {
-  if (knownOf(text).length > ZERO) {
+  if (knownOf(text).length > EMPTY_LENGTH) {
     return [whole];
   }
   return [];
@@ -126,13 +132,13 @@ oracleProperty({
     readingOf(plan).pipe(
       Effect.andThen((value) =>
         Effect.sync(() => {
-          observe(RESULT, value);
+          observe(RESULT_CHECKPOINT, value);
         }),
       ),
       Effect.runPromise,
     ),
   check: (_plan, observations, expected) =>
-    differs(RESULT, "sha256Of hashes", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "sha256Of hashes", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -153,11 +159,12 @@ oracleProperty({
     unpacked(plan).pipe(
       Effect.andThen((value) =>
         Effect.sync(() => {
-          observe(RESULT, value);
+          observe(RESULT_CHECKPOINT, value);
         }),
       ),
       Effect.runPromise,
     ),
   check: (_plan, observations, expected) =>
-    differs(RESULT, "gunzip restores bytes", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "gunzip restores bytes", observedResult(observations), expected) ??
+    pass,
 });
