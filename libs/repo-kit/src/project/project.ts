@@ -11,7 +11,7 @@ import { RepositoryFiles } from "#/repository-files.ts";
 import { libraryIndexOf, optionsKeyOf } from "./library-cache.ts";
 import { checkedProgramOf, libraryCheckerOf, typeScriptCompiler } from "./programs.ts";
 import type { Compiler } from "./programs.ts";
-import { annotateResources } from "./telemetry.ts";
+import { resourceAttributes } from "./telemetry.ts";
 
 type DependencyEntries = Effect.Success<ReturnType<typeof dependencyEntries>>;
 
@@ -194,12 +194,13 @@ const loadProject = Effect.fn(function* loadProject(workspace: Workspace, config
   }
   const info = yield* packageInfoOf(configPath, root);
   const project = yield* buildProject(workspace, parsed.value, info);
+  const resources = yield* resourceAttributes(compiler.api);
   yield* Effect.annotateCurrentSpan({
+    ...resources,
     "msch.project.config": configPath,
     "msch.project.program_files": project.programFiles.length,
     "msch.project.source_files": project.sourceFiles.length,
   });
-  yield* annotateResources(compiler.api);
   return Option.some(project);
 });
 
