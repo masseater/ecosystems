@@ -2,7 +2,7 @@ import { Array as Arr, Function as Fn, Option, pipe } from "effect";
 import { IndexKind } from "tsrs/sync";
 import type { Checker, Type } from "tsrs/sync";
 
-import { SCHEMA_TYPE_PROPERTIES } from "./schema-type-properties.ts";
+import { schemaPropertyOf } from "./schema-type-properties.ts";
 import type { LiteralValue, Vocabulary } from "./vocabulary.ts";
 
 /** @hime5 repo-kit.values.minimum-set-size */
@@ -50,9 +50,10 @@ const elementTypeOf = (checker: Checker, type: Type): Option.Option<Type> => {
 export const schemaTypeOf =
   (checker: Checker) =>
   (type: Type): Option.Option<Type> =>
-    Arr.findFirst(SCHEMA_TYPE_PROPERTIES, (name) =>
-      Option.fromUndefinedOr(checker.getPropertyOfType(type, name)),
-    ).pipe(Option.map((property) => checker.getTypeOfSymbol(property)));
+    pipe(
+      schemaPropertyOf(checker)(type),
+      Option.map(({ type: propertyType }) => propertyType),
+    );
 
 export const finiteValuesOf =
   (checker: Checker) =>

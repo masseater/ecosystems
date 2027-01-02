@@ -6,6 +6,9 @@ import { expect } from "vite-plus/test";
 
 import { run } from "./run.ts";
 
+/** @hime5 node-repo.test.process.run.shown-command */
+const SHOWN_COMMAND = 'console.log("shown-out"); console.error("shown-err")';
+
 /** @hime5 node-repo.test.process.run.lingering-child */
 const LINGERING_CHILD = Arr.join(
   [
@@ -49,11 +52,25 @@ layer(nodeServices)("output of a command", (it) => {
     }),
   );
 
-  it.effect("a command whose output is shown still returns it", () =>
+  it.effect("a command whose output is shown writes it and still returns it", () =>
     Effect.gen(function* shown() {
-      const output = yield* node("process.stdout.write('')", { show: true });
+      const entry = new URL("./run.ts", import.meta.url).href;
+      const script = `
+        import { ManagedRuntime } from "effect";
+        import { layer as nodeServices } from "@effect/platform-node/NodeServices";
+        import { run } from "${entry}";
+        const runtime = ManagedRuntime.make(nodeServices);
+        const output = await runtime.runPromise(
+          run(process.execPath, ["-e", '${SHOWN_COMMAND}'], { show: true }),
+        );
+        console.log("RETURN=" + output);
+        await runtime.dispose();
+      `;
+      const output = yield* run(process.execPath, ["--input-type=module", "--eval", script], {
+        cwd: import.meta.dirname,
+      });
 
-      expect(output).toBe("");
+      expect(output).toBe("shown-out\nRETURN=shown-out");
     }),
   );
 

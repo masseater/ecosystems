@@ -1,8 +1,9 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Cause, Effect, Exit, Order } from "effect";
+import { Array as Arr, Cause, Effect, Exit, Layer, Option, Order } from "effect";
+import { ChildProcess } from "effect/process";
 import { expect } from "vite-plus/test";
 
-import { nodeRepositoryFiles } from "./node-repository-files.ts";
+import { nodeRepositoryFiles, nodeServicesLayer } from "./node-repository-files.ts";
 import { RepositoryFiles } from "./repository-files.ts";
 import {
   FixtureFiles,
@@ -81,6 +82,42 @@ const listsNothingWhenCwdOnlyHasGit = Effect.gen(function* listsNothingWhenCwdOn
   expect(listed).toStrictEqual([]);
 });
 
+const commitAt = Effect.fn(
+  function* commitAt(root: string, date: string) {
+    const handle = yield* ChildProcess.make(
+      "git",
+      ["-c", "user.name=msch", "-c", "user.email=msch@example.com", "commit", "-qm", "base"],
+      {
+        cwd: root,
+        stdin: "ignore",
+        env: { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
+        extendEnv: true,
+      },
+    );
+    yield* handle.exitCode;
+  },
+  Effect.scoped,
+  Effect.orDie,
+);
+
+/** @hime5 repo-kit.test.node-repository-files.committed-at-literal */
+const readsCommittedAtOfALiteralPath = Effect.gen(function* readsCommittedAtOfALiteralPath() {
+  const files = yield* RepositoryFiles;
+  const fixtures = yield* FixtureFiles;
+  const root = yield* gitRepositoryWith({ "a[1].txt": "1\n", "a1.txt": "1\n" });
+  yield* commitAt(root, "2020-01-01T00:00:00Z");
+  yield* fixtures.writeFile(files.join(root, "a1.txt"), "2\n");
+  yield* files.gitOutput(root, ["add", "-A"]);
+  yield* commitAt(root, "2020-01-02T00:00:00Z");
+  const literal = yield* files.committedAt(root, "a[1].txt");
+  const other = yield* files.committedAt(root, "a1.txt");
+
+  expect({ literal, other }).toStrictEqual({
+    literal: Option.some(Date.parse("2020-01-01T00:00:00Z")),
+    other: Option.some(Date.parse("2020-01-02T00:00:00Z")),
+  });
+}).pipe(Effect.scoped);
+
 /** @hime5 repo-kit.test.node-repository-files.commit-messages */
 const readsCommitMessages = Effect.gen(function* readsCommitMessages() {
   const fixtures = yield* FixtureFiles;
@@ -104,7 +141,7 @@ const readsCommitMessages = Effect.gen(function* readsCommitMessages() {
   expect(empty).toStrictEqual([]);
 });
 
-layer(fixtureLayer)("listed files", (listed) => {
+layer(fixtureLayer.pipe(Layer.provideMerge(nodeServicesLayer)))("listed files", (listed) => {
   listed.effect(
     "leaves out untracked node_modules when no .gitignore covers them",
     () => skipsUntrackedDependencies,
@@ -123,6 +160,11 @@ layer(fixtureLayer)("listed files", (listed) => {
   );
 
   listed.effect("reads commit messages without Git's record newlines", () => readsCommitMessages);
+
+  listed.effect(
+    "reads the commit time of a file whose name has a glob character",
+    () => readsCommittedAtOfALiteralPath,
+  );
 });
 
 /** @hime5 repo-kit.test.node-repository-files.names-ignored-paths */

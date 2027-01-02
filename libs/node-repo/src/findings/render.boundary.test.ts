@@ -45,6 +45,27 @@ layer(nodeServices)("renderFindings", (it) => {
   );
 });
 
+layer(nodeServices)("a finding after a wide character", (it) => {
+  it.effect("puts the underline at the display width", () =>
+    Effect.gen(function* wide() {
+      const fs = yield* FileSystem.FileSystem;
+      const root = yield* fs.makeTempDirectoryScoped();
+      yield* fs.writeFileString(`${root}/wide.ts`, "あb\n");
+      const output = yield* renderFindings(root, [
+        { ...FINDING, file: "wide.ts", line: 1, column: 2, length: 1 },
+      ]);
+
+      expect(Str.split(output, "\n")).toStrictEqual([
+        "  × name: Name it.",
+        "    ╭─[wide.ts:1:2]",
+        "  1 │ あb",
+        "    ·   ─",
+        "    ╰────",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+});
+
 layer(nodeServices)("a finding with an excerpt", (it) => {
   it.effect("shows the excerpt instead of the file on disk", () =>
     Effect.gen(function* excerpted() {

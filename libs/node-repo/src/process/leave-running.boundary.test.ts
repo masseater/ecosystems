@@ -1,7 +1,11 @@
+import { pathToFileURL } from "node:url";
+
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
 import { ConfigProvider, Effect, FileSystem, Path, Schedule, String as Str } from "effect";
 import { TestClock } from "effect/testing";
+
+import { LOG_EXTENSION, placeOf } from "#/local-state/index.ts";
 
 import { leaveRunning } from "./leave-running.ts";
 
@@ -85,5 +89,22 @@ layer(nodeServices)("leaveRunning", (it) => {
       expect({ isDone, written }).toStrictEqual({ isDone: false, written: "done" });
       expect(log).toContain("started");
     }).pipe(Effect.scoped, TestClock.withLive),
+  );
+});
+
+layer(nodeServices)("leaveRunning log name", (it) => {
+  it.effect("keeps the place of the script with the log extension", () =>
+    Effect.gen(function* named() {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const [root, entry] = yield* shortProgram;
+      const program = pathToFileURL(entry);
+      yield* leaveRunning(program, ["first"]).pipe(logsUnder(root));
+      const file = yield* path.fromFileUrl(program);
+      const log = yield* placeOf({ owner: LOGS, name: file }, LOG_EXTENSION).pipe(logsUnder(root));
+      const names = yield* fs.readDirectory(path.join(root, LOGS));
+
+      expect(names).toStrictEqual([path.basename(log)]);
+    }).pipe(Effect.scoped),
   );
 });

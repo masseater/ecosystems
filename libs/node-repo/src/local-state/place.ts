@@ -1,7 +1,7 @@
 import { homedir } from "node:os";
 
 import { sha256Of } from "@r_masseater/quinvaro";
-import { Array as Arr, Config, Effect, Path, String as Str, pipe } from "effect";
+import { Array as Arr, Config, Effect, Option, Path, String as Str, pipe } from "effect";
 
 /** @hime5 node-repo.local-state.place.cache-directory */
 const CACHE_DIRECTORY = ".cache";
@@ -21,6 +21,24 @@ const NAME_LENGTH = 180;
 /** @hime5 node-repo.local-state.place.mark-length */
 const MARK_LENGTH = 12;
 
+/** @hime5 node-repo.local-state.place.store-extension */
+export const STORE_EXTENSION = ".db";
+
+/** @hime5 node-repo.local-state.place.lock-extension */
+export const LOCK_EXTENSION = ".lock";
+
+/** @hime5 node-repo.local-state.place.log-extension */
+export const LOG_EXTENSION = ".log";
+
+/** @hime5 node-repo.local-state.place.reserved-extensions */
+const RESERVED_EXTENSIONS: readonly string[] = [STORE_EXTENSION, LOCK_EXTENSION, LOG_EXTENSION];
+
+/** @hime5 node-repo.local-state.place.generated-suffix */
+const GENERATED_SUFFIX = /-[0-9a-f]{12}(?:\.[^.]*)?$/u;
+
+/** @hime5 node-repo.local-state.place.reserved-name-marker */
+const RESERVED_NAME_MARKER = "\u0000";
+
 /**
  * @hime5 node-repo.local-state.place.place
  * @internal
@@ -36,16 +54,35 @@ const readableOf = (name: string): string =>
     Str.takeRight(NAME_LENGTH),
   );
 
+const hasReservedExtension = (name: string): boolean =>
+  pipe(
+    RESERVED_EXTENSIONS,
+    Arr.some((extension) => Str.endsWith(extension)(name)),
+  );
+
 const segmentOf = Effect.fn(function* segmentOf(
   name: string,
+  internalExtension: string,
 ): Effect.fn.Return<string, never, Path.Path> {
-  const readable = readableOf(name);
-  if (readable === name && !Arr.contains(UNUSABLE_NAMES, name)) {
-    return name;
+  const fullName = `${name}${internalExtension}`;
+  const readable = readableOf(fullName);
+  const reserved = Str.isEmpty(internalExtension) && hasReservedExtension(name);
+  if (
+    readable === fullName &&
+    !Arr.contains(UNUSABLE_NAMES, fullName) &&
+    !reserved &&
+    !GENERATED_SUFFIX.test(fullName)
+  ) {
+    return fullName;
   }
   const path = yield* Path.Path;
   const { name: stem, ext } = path.parse(readable);
-  const digest = yield* sha256Of(name);
+  const hashInput = pipe(
+    Option.liftPredicate(fullName, () => reserved),
+    Option.map((reservedName) => `${reservedName}${RESERVED_NAME_MARKER}`),
+    Option.getOrElse(() => fullName),
+  );
+  const digest = yield* sha256Of(hashInput);
   return `${stem}${REPLACEMENT}${Str.takeLeft(MARK_LENGTH)(digest)}${ext}`;
 });
 
@@ -60,13 +97,14 @@ const cacheRoot = Effect.gen(function* cacheRoot() {
 /** @internal */
 export const placeOf = Effect.fn(function* placeOf(
   place: Place,
+  internalExtension?: string,
 ): Effect.fn.Return<string, never, Path.Path> {
   const path = yield* Path.Path;
-  const name = yield* segmentOf(place.name);
+  const name = yield* segmentOf(place.name, internalExtension ?? "");
   if ("in" in place) {
     return path.join(place.in, name);
   }
   const root = yield* cacheRoot;
-  const owner = yield* segmentOf(place.owner);
+  const owner = yield* segmentOf(place.owner, "");
   return path.join(root, owner, name);
 });

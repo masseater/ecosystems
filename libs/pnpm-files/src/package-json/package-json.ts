@@ -6,30 +6,57 @@ const StringMap = Schema.Record(Schema.String, Schema.String);
 /** @hime5 pnpm-files.package-json.strings */
 const Strings = Schema.Array(Schema.String);
 
+/** @hime5 pnpm-files.package-json.unknown-fields */
+const UnknownFields = [Schema.Record(Schema.String, Schema.Unknown)] as const;
+
+/** @hime5 pnpm-files.package-json.bugs-fields */
+const BugsFields = Schema.Struct({
+  url: Schema.optional(Schema.String),
+  email: Schema.optional(Schema.String),
+});
+
+/** @hime5 pnpm-files.package-json.bugs */
+const Bugs = Schema.Union([Schema.String, Schema.StructWithRest(BugsFields, UnknownFields)]);
+
 /** @hime5 pnpm-files.package-json.peer-meta */
-const PeerMeta = Schema.Struct({ optional: Schema.optional(Schema.Boolean) });
+const PeerMeta = Schema.StructWithRest(
+  Schema.Struct({ optional: Schema.optional(Schema.Boolean) }),
+  UnknownFields,
+);
 
 /** @hime5 pnpm-files.package-json.bin */
 const Bin = Schema.Union([Schema.String, StringMap]);
 
+/** @hime5 pnpm-files.package-json.repository-fields */
+const RepositoryFields = Schema.Struct({
+  url: Schema.String,
+  directory: Schema.optional(Schema.String),
+});
+
 /** @hime5 pnpm-files.package-json.repository */
 const Repository = Schema.Union([
   Schema.String,
-  Schema.Struct({ url: Schema.String, directory: Schema.optional(Schema.String) }),
+  Schema.StructWithRest(RepositoryFields, UnknownFields),
 ]);
 
 /** @hime5 pnpm-files.package-json.native */
-const Native = Schema.Struct({
-  binary: Schema.String,
-  targets: Strings,
-  executable: Schema.optional(Schema.Boolean),
-});
+const Native = Schema.StructWithRest(
+  Schema.Struct({
+    binary: Schema.String,
+    targets: Strings,
+    executable: Schema.optional(Schema.Boolean),
+  }),
+  UnknownFields,
+);
 
 /** @hime5 pnpm-files.package-json.publish-config */
-const PublishConfig = Schema.Struct({
-  exports: Schema.optional(Schema.Unknown),
-  bin: Schema.optional(Bin),
-});
+const PublishConfig = Schema.StructWithRest(
+  Schema.Struct({
+    exports: Schema.optional(Schema.Unknown),
+    bin: Schema.optional(Bin),
+  }),
+  UnknownFields,
+);
 
 /** @hime5 pnpm-files.package-json.fields */
 const fields = {
@@ -39,6 +66,7 @@ const fields = {
   description: Schema.optional(Schema.String),
   keywords: Schema.optional(Strings),
   homepage: Schema.optional(Schema.String),
+  bugs: Schema.optional(Bugs),
   repository: Schema.optional(Repository),
   files: Schema.optional(Strings),
   main: Schema.optional(Schema.String),

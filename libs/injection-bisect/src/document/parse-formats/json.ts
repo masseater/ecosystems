@@ -1,11 +1,13 @@
 import { JSON_EXTENSION } from "@r_masseater/glossary";
-import { Array as Arr, String as Str, pipe } from "effect";
+import { Array as Arr, Match, String as Str, pipe } from "effect";
 import { parseTree, visit } from "jsonc-parser";
 import type { ParseError } from "jsonc-parser";
 
+import { decodedTextIn } from "#/document/decoded.ts";
 import type { Parser, Span, Unit } from "#/document/parser.ts";
 
-import { proseUnitsIn } from "./prose.ts";
+import { PROSE } from "./prose.ts";
+import { jsonReferencesIn, withDecoded } from "./references.ts";
 
 /** @hime5 injection-bisect.json.openings */
 const OPENINGS: readonly string[] = ["{", "["];
@@ -46,22 +48,37 @@ const commentSpan = (text: string, start: number, end: number): Span => {
   if (Str.startsWith("//", start)(text)) {
     return { start: start + COMMENT_MARK, end };
   }
-  return { start: start + COMMENT_MARK, end: end - BLOCK_END };
+  const raw = Str.slice(start, end)(text);
+  return {
+    start: start + COMMENT_MARK,
+    end: Match.value(Str.endsWith("*/")(raw)).pipe(
+      Match.when(true, () => end - BLOCK_END),
+      Match.when(false, () => end),
+      Match.exhaustive,
+    ),
+  };
 };
 
 const jsonUnitsOf = (text: string): readonly Unit[] => {
-  const spans: Span[] = [];
+  const units: Unit[] = [];
   visit(text, {
     onLiteralValue: (value: unknown, offset, length) => {
       if (typeof value === "string") {
-        spans.push({ start: offset + QUOTE, end: offset + length - QUOTE });
+        const span = { start: offset + QUOTE, end: offset + length - QUOTE };
+        const references = jsonReferencesIn(text, span);
+        if (PROSE.test(decodedTextIn(text, references)(span))) {
+          units.push(withDecoded({ kind: "prose", ...span }, references));
+        }
       }
     },
     onComment: (offset, length) => {
-      spans.push(commentSpan(text, offset, offset + length));
+      const span = commentSpan(text, offset, offset + length);
+      if (PROSE.test(Str.slice(span.start, span.end)(text))) {
+        units.push({ kind: "prose", ...span });
+      }
     },
   });
-  return proseUnitsIn(text)(spans);
+  return units;
 };
 
 /** @hime5 injection-bisect.json.parser */

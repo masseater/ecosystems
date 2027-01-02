@@ -3,13 +3,10 @@ import type { PlatformError, Scope } from "effect";
 import { ChildProcess } from "effect/process";
 import type { ChildProcessSpawner } from "effect/process";
 
-import { placeOf } from "#/local-state/index.ts";
+import { LOG_EXTENSION, placeOf } from "#/local-state/index.ts";
 
 /** @hime5 node-repo.process.leave-running.owner */
 const OWNER = "node-repo";
-
-/** @hime5 node-repo.process.leave-running.log-extension */
-const LOG_EXTENSION = ".log";
 
 /** @hime5 node-repo.process.leave-running.longest-log */
 const LONGEST_LOG = ByteSize.fromInputUnsafe("1 MiB");
@@ -18,7 +15,7 @@ const LONGEST_LOG = ByteSize.fromInputUnsafe("1 MiB");
 const OLDER_LOG_EXTENSION = ".1";
 
 const logOf = (file: string): Effect.Effect<string, never, Path.Path> =>
-  placeOf({ owner: OWNER, name: `${file}${LOG_EXTENSION}` });
+  placeOf({ owner: OWNER, name: file }, LOG_EXTENSION);
 
 const isFull = (
   log: string,

@@ -5,6 +5,7 @@ import { isModuleDeclaration, isVariableDeclaration } from "tsrs/ast/is";
 import type { Checker, Symbol as TypeSymbol, Type } from "tsrs/sync";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";
+import { schemaPropertyOf } from "#/schema-type-properties.ts";
 import {
   declarationsOf,
   isGenericDeclaration,
@@ -14,7 +15,7 @@ import {
   propertyNamesOf,
   resolvedSymbol,
 } from "#/syntax.ts";
-import { schemaTypeOf, vocabularyOf } from "#/values.ts";
+import { vocabularyOf } from "#/values.ts";
 import type { Vocabulary } from "#/vocabulary.ts";
 
 import { warmLevel } from "./library-warm.ts";
@@ -156,13 +157,15 @@ const schemaValueIndex = (walk: Walk, exported: Exported): LibraryIndex => {
     return EMPTY_INDEX;
   }
   const valueType = walk.checker.getTypeOfSymbolAtLocation(exported.symbol, declaration.value);
-  const located = {
-    specifier: walk.entry.specifier,
-    typeName: `(typeof ${exported.typeName})["Type"]`,
-  };
-  return Option.match(schemaTypeOf(walk.checker)(valueType), {
+  return Option.match(schemaPropertyOf(walk.checker)(valueType), {
     onNone: () => EMPTY_INDEX,
-    onSome: (schemaType) => schemaTypeIndex(walk, located)(declaration.value, schemaType),
+    onSome: ({ name, type: schemaType }) => {
+      const located = {
+        specifier: walk.entry.specifier,
+        typeName: `(typeof ${exported.typeName})["${name}"]`,
+      };
+      return schemaTypeIndex(walk, located)(declaration.value, schemaType);
+    },
   });
 };
 

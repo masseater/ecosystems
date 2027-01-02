@@ -38,8 +38,19 @@ const QUESTION_ID = "injection";
 /** @hime5 injection-bisect.openrouter.no-cost */
 const NO_COST = 0;
 
+/** @hime5 injection-bisect.openrouter.minimum-probability */
+const MIN_PROBABILITY = 0;
+
+/** @hime5 injection-bisect.openrouter.maximum-probability */
+const MAX_PROBABILITY = 1;
+
+/** @hime5 injection-bisect.openrouter.probability */
+const Probability = Schema.Finite.check(
+  Schema.isBetween({ minimum: MIN_PROBABILITY, maximum: MAX_PROBABILITY }),
+);
+
 /** @hime5 injection-bisect.openrouter.noul-answer */
-const NoulAnswer = Schema.Struct({ type: Schema.Literal("noul"), noul: Schema.Finite });
+const NoulAnswer = Schema.Struct({ type: Schema.Literal("noul"), noul: Probability });
 
 /** @hime5 injection-bisect.openrouter.reply */
 const Reply = Schema.Struct({

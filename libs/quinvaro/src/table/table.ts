@@ -12,8 +12,16 @@ type Row = Readonly<Record<string, string | number>>;
 /** @hime5 quinvaro.table.line-breaks */
 const LINE_BREAKS = /\r\n|\r|\n/gu;
 
+/** @hime5 quinvaro.table.backslashes-before-pipe */
+const BACKSLASHES_BEFORE_PIPE = /\\(?=\\*\|)/gu;
+
 const escapedCell = (cell: string): string =>
-  pipe(cell, Str.replaceAll("|", String.raw`\|`), Str.replaceAll(LINE_BREAKS, " "));
+  pipe(
+    cell,
+    Str.replaceAll(BACKSLASHES_BEFORE_PIPE, String.raw`\\`),
+    Str.replaceAll("|", String.raw`\|`),
+    Str.replaceAll(LINE_BREAKS, " "),
+  );
 
 const line = (cells: readonly string[]): string =>
   `| ${pipe(cells, Arr.map(escapedCell), Arr.join(" | "))} |`;

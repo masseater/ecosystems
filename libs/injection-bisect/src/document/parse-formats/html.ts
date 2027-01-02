@@ -2,11 +2,13 @@ import { Array as Arr, Match, Option, String as Str, pipe } from "effect";
 import { parse } from "parse5";
 import type { DefaultTreeAdapterMap } from "parse5";
 
-import type { Parser, Span } from "#/document/parser.ts";
+import { NO_DECODED } from "#/document/decoded.ts";
+import type { Parser, Span, Unit } from "#/document/parser.ts";
 
 import { PROSE } from "./prose.ts";
 import { QUOTE_MARKS } from "./quotes.ts";
-import { inSourceOrder, spansOf } from "./span-tree.ts";
+import { htmlAttributeReferencesIn, htmlTextReferencesIn, withDecoded } from "./references.ts";
+import { inSourceOrder } from "./span-tree.ts";
 
 type Node = DefaultTreeAdapterMap["node"];
 
@@ -16,10 +18,21 @@ type Element = DefaultTreeAdapterMap["element"];
 const COMMENT_OPEN = "<!--".length;
 
 /** @hime5 injection-bisect.html.comment-close */
-const COMMENT_CLOSE = "-->".length;
+const COMMENT_CLOSE = "-->";
 
 /** @hime5 injection-bisect.html.line-by-line */
 const LINE_BY_LINE = new Set(["script", "style"]);
+
+/** @hime5 injection-bisect.html.raw-text-tags */
+const RAW_TEXT_TAGS = new Set([
+  "script",
+  "style",
+  "xmp",
+  "iframe",
+  "noembed",
+  "noframes",
+  "plaintext",
+]);
 
 /** @hime5 injection-bisect.html.markup-attributes */
 const MARKUP_ATTRIBUTES = new Set([
@@ -35,8 +48,11 @@ const MARKUP_ATTRIBUTES = new Set([
 /** @hime5 injection-bisect.html.not-found */
 const NOT_FOUND = -1;
 
-/** @hime5 injection-bisect.html.no-spans */
-const NO_SPANS: readonly Span[] = [];
+/** @hime5 injection-bisect.html.start */
+const START = 0;
+
+/** @hime5 injection-bisect.html.no-units */
+const NO_UNITS: readonly Unit[] = [];
 
 const hasExplicitMarkup = (node: Node): boolean => {
   if (
@@ -91,7 +107,7 @@ const valueSpan = (text: string, { start, end }: Span): Span => {
   return { start: leading, end };
 };
 
-const attributeSpans = (text: string, element: Element): readonly Span[] =>
+const attributeUnits = (text: string, element: Element): readonly Unit[] =>
   pipe(
     element.attrs,
     Arr.flatMap(({ name, value }) =>
@@ -99,9 +115,10 @@ const attributeSpans = (text: string, element: Element): readonly Span[] =>
         Option.flatMapNullishOr((location) => location.attrs),
         Option.flatMapNullishOr((attrs) => attrs[name]),
         Option.filter(() => !MARKUP_ATTRIBUTES.has(name) && PROSE.test(value)),
-        Option.map(({ startOffset, endOffset }) =>
-          valueSpan(text, { start: startOffset, end: endOffset }),
-        ),
+        Option.map(({ startOffset, endOffset }): Unit => {
+          const span = valueSpan(text, { start: startOffset, end: endOffset });
+          return withDecoded({ kind: "prose", ...span }, htmlAttributeReferencesIn(text, span));
+        }),
         Option.toArray,
       ),
     ),
@@ -123,30 +140,67 @@ const parentTagOf = (node: Node): string =>
     Match.orElse(() => ""),
   );
 
-const ownSpans = (text: string, node: Node): readonly Span[] =>
+const commentData = (node: Node): string =>
   Match.value(node).pipe(
-    Match.when({ nodeName: "#comment" }, (comment) =>
-      Option.match(locationOf(comment), {
-        onNone: () => NO_SPANS,
-        onSome: ({ start, end }) => [{ start: start + COMMENT_OPEN, end: end - COMMENT_CLOSE }],
-      }),
-    ),
+    Match.when({ data: Match.string }, ({ data }) => data),
+    Match.orElse(() => ""),
+  );
+
+const commentUnit = (text: string, node: Node): readonly Unit[] => {
+  if (Str.isEmpty(commentData(node))) {
+    return NO_UNITS;
+  }
+  const bounded = Option.match(locationOf(node), {
+    onNone: () => ({ start: START, end: text.length }),
+    onSome: ({ start, end }) => ({ start, end: Math.min(end, text.length) }),
+  });
+  const raw = Str.slice(bounded.start, bounded.end)(text);
+  const contentEnd = Match.value(Str.endsWith(COMMENT_CLOSE)(raw)).pipe(
+    Match.when(true, () => bounded.end - COMMENT_CLOSE.length),
+    Match.when(false, () => bounded.end),
+    Match.exhaustive,
+  );
+  const contentStart = bounded.start + COMMENT_OPEN;
+  if (contentEnd <= contentStart) {
+    return NO_UNITS;
+  }
+  return [{ kind: "prose", start: contentStart, end: contentEnd }];
+};
+
+const textUnits = (
+  text: string,
+  textNode: DefaultTreeAdapterMap["textNode"],
+  span: Span,
+): readonly Unit[] => {
+  const parent = parentTagOf(textNode);
+  if (LINE_BY_LINE.has(parent)) {
+    return pipe(
+      linesIn(text, span),
+      Arr.map(({ start, end }): Unit => ({ kind: "prose", start, end })),
+    );
+  }
+  const decoded = Match.value(RAW_TEXT_TAGS.has(parent)).pipe(
+    Match.when(true, () => NO_DECODED),
+    Match.when(false, () => htmlTextReferencesIn(text, span)),
+    Match.exhaustive,
+  );
+  return [withDecoded({ kind: "prose", ...span }, decoded)];
+};
+
+const ownUnits = (text: string, node: Node): readonly Unit[] =>
+  Match.value(node).pipe(
+    Match.when({ nodeName: "#comment" }, (comment) => commentUnit(text, comment)),
     Match.when({ nodeName: "#text", value: Match.string }, (textNode) =>
       locationOf(textNode).pipe(
         Option.filter(() => Str.trim(textNode.value) !== ""),
         Option.match({
-          onNone: () => NO_SPANS,
-          onSome: (span) => {
-            if (LINE_BY_LINE.has(parentTagOf(textNode))) {
-              return linesIn(text, span);
-            }
-            return [span];
-          },
+          onNone: () => NO_UNITS,
+          onSome: (span) => textUnits(text, textNode, span),
         }),
       ),
     ),
-    Match.when({ attrs: Match.defined }, (element) => attributeSpans(text, element)),
-    Match.orElse(() => NO_SPANS),
+    Match.when({ attrs: Match.defined }, (element) => attributeUnits(text, element)),
+    Match.orElse(() => NO_UNITS),
   );
 
 const childrenOf = (node: Node): readonly Node[] =>
@@ -156,14 +210,20 @@ const childrenOf = (node: Node): readonly Node[] =>
     Match.orElse(() => []),
   );
 
-const spansIn = spansOf<Node>({ own: ownSpans, children: childrenOf });
+const unitsIn = (text: string, node: Node): readonly Unit[] => [
+  ...ownUnits(text, node),
+  ...pipe(
+    childrenOf(node),
+    Arr.flatMap((child) => unitsIn(text, child)),
+  ),
+];
 
-const htmlUnitsOf = (text: string): readonly Span[] => {
-  const spans = pipe(
-    spansIn(text, parse(text, { sourceCodeLocationInfo: true })),
+const htmlUnitsOf = (text: string): readonly Unit[] => {
+  const units = pipe(
+    unitsIn(text, parse(text, { sourceCodeLocationInfo: true })),
     Arr.filter(({ start, end }) => pipe(text, Str.slice(start, end), Str.trim) !== ""),
   );
-  return inSourceOrder(spans);
+  return inSourceOrder(units);
 };
 
 /** @hime5 injection-bisect.html.parser */
@@ -171,9 +231,5 @@ export const htmlParser: Parser = {
   format: "html",
   extensions: [".html", ".htm", ".xhtml", ".vue", ".svelte", ".astro"],
   accepts: looksLikeHtml,
-  unitsOf: (text) =>
-    pipe(
-      htmlUnitsOf(text),
-      Arr.map(({ start, end }) => ({ kind: "prose", start, end })),
-    ),
+  unitsOf: htmlUnitsOf,
 };

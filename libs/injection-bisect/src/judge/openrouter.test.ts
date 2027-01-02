@@ -10,6 +10,7 @@ import {
   Record as Rec,
   Schema,
   String as Str,
+  pipe,
 } from "effect";
 import { FetchHttpClient } from "effect/http";
 
@@ -61,6 +62,18 @@ const SECOND_PROBABLE = { type: "noul", noul: 0.35 };
 
 /** @hime5 injection-bisect.test.openrouter.input-tokens */
 const INPUT_TOKENS = 21;
+
+/** @hime5 injection-bisect.test.openrouter.below-zero */
+const BELOW_ZERO = -1;
+
+/** @hime5 injection-bisect.test.openrouter.above-one */
+const ABOVE_ONE = 2;
+
+/** @hime5 injection-bisect.test.openrouter.out-of-range */
+const OUT_OF_RANGE = [BELOW_ZERO, ABOVE_ONE] as const;
+
+/** @hime5 injection-bisect.test.openrouter.no-probability */
+const NO_PROBABILITY = `${MODEL} returned no probability`;
 
 /** @hime5 injection-bisect.test.openrouter.cost */
 const COST = 0.25;
@@ -177,6 +190,24 @@ const needsAProbability = Effect.fn(function* test() {
   deepStrictEqual(reason, `${MODEL} returned no probability`);
 });
 
+const rejectsOutOfRange = Effect.fn(function* test() {
+  const reasons = yield* Effect.forEach(
+    OUT_OF_RANGE,
+    (noul) => {
+      const reply = replying(OK, answering(MODEL, { type: "noul", noul }));
+      return Effect.flip(verdictFrom(reply)).pipe(Effect.map(({ reason }) => reason));
+    },
+    { concurrency: 1 },
+  );
+  deepStrictEqual(
+    reasons,
+    pipe(
+      OUT_OF_RANGE,
+      Arr.map(() => NO_PROBABILITY),
+    ),
+  );
+});
+
 layer(openRouter.pipe(Layer.provide(environment)))("openRouter", (it) => {
   it.effect("asks OpenRouter through AI Gateway with both keys", asksTheGateway);
 });
@@ -187,6 +218,8 @@ layer(ownAddress)("openRouterPerRequest", (it) => {
   it.effect("fails with the reason of a refusal", tellsWhyItWasRefused);
 
   it.effect("fails when the model answers with no probability", needsAProbability);
+
+  it.effect("fails when a probability is outside zero to one", rejectsOutOfRange);
 
   it.effect("sends each sentence question and maps every probability in order", answersEveryPart);
 

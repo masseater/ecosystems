@@ -76,12 +76,16 @@ const KV_SOLUTIONS = {
   quotesByHand: formatOf(({ key, start }) => ['"', { start, end: start + key.length }, '"']),
 };
 
-const built = Effect.fn(function* built(format: ReturnType<typeof defineFormat>) {
+const built = Effect.fn(function* built(
+  format: ReturnType<typeof defineFormat>,
+  source: string,
+  declarationPath: string,
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* Effect.flatMap(fs.makeTempDirectoryScoped(), fs.realPath);
-  yield* fs.writeFileString(path.join(root, "sample.kv"), SOURCE);
-  yield* fs.writeFileString(path.join(root, "entry.js"), 'export { default } from "./sample.kv";');
+  yield* fs.writeFileString(path.join(root, source), SOURCE);
+  yield* fs.writeFileString(path.join(root, "entry.js"), `export { default } from "./${source}";`);
   yield* Effect.promise(() =>
     build({
       root,
@@ -91,19 +95,46 @@ const built = Effect.fn(function* built(format: ReturnType<typeof defineFormat>)
       build: { lib: { entry: "entry.js", formats: ["es"], fileName: "entry" }, minify: false },
     }),
   );
-  const declaration = yield* fs.readFileString(path.join(root, "sample.d.kv.ts"));
+  const [declaration, files] = yield* Effect.all(
+    [fs.readFileString(path.join(root, declarationPath)), fs.readDirectory(root)],
+    { concurrency: 1 },
+  );
   const module = yield* path.toFileUrl(path.join(root, "dist", "entry.mjs"));
   const [values, { errors }] = yield* Effect.promise(
     (): Promise<readonly [unknown, { readonly errors: readonly unknown[] }]> =>
-      Promise.all([import(module.href), parse("sample.d.kv.ts", declaration)]),
+      Promise.all([import(module.href), parse(declarationPath, declaration)]),
   );
-  return { declaration, values, errors };
+  return { declaration, values, errors, files };
 }, Effect.scoped);
+
+/** @hime5 content-modules.test.import-custom-format.uppercase */
+const uppercase = Effect.gen(function* uppercase() {
+  const { declaration, values, errors, files } = yield* built(
+    KV_SOLUTIONS.correct,
+    "sample.KV",
+    "sample.d.KV.ts",
+  );
+  const declarationFiles = pipe(
+    files,
+    Arr.filter((name) => Str.endsWith(".ts")(name)),
+  );
+
+  expect(values).toMatchObject({ default: { 'say"hi': "hello", plain: "two" } });
+  expect(declaration).toBe(
+    'declare const kv: {\n  readonly "say\\"hi": string;\n  readonly "plain": string;\n};\nexport default kv;\n',
+  );
+  expect(errors).toStrictEqual([]);
+  expect(declarationFiles).toStrictEqual(["sample.d.KV.ts"]);
+});
 
 layer(nodeServices)("skill task: import-custom-format", (it) => {
   it.effect("the correct format gives the values and a declaration that names every key", () =>
     Effect.gen(function* correct() {
-      const { declaration, values, errors } = yield* built(KV_SOLUTIONS.correct);
+      const { declaration, values, errors } = yield* built(
+        KV_SOLUTIONS.correct,
+        "sample.kv",
+        "sample.d.kv.ts",
+      );
 
       expect(values).toMatchObject({ default: { 'say"hi': "hello", plain: "two" } });
       expect(declaration).toContain(String.raw`readonly "say\"hi": string;`);
@@ -128,9 +159,11 @@ layer(nodeServices)("skill task: import-custom-format", (it) => {
 
   it.effect("quotes by hand leave a declaration that does not parse", () =>
     Effect.gen(function* quotesByHand() {
-      const { errors } = yield* built(KV_SOLUTIONS.quotesByHand);
+      const { errors } = yield* built(KV_SOLUTIONS.quotesByHand, "sample.kv", "sample.d.kv.ts");
 
       expect(errors).not.toStrictEqual([]);
     }),
   );
+
+  it.effect("keeps the case of the source extension in the declaration name", () => uppercase);
 });

@@ -1,3 +1,4 @@
+import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Array as Arr, Effect, Option, pipe } from "effect";
 
 import { RepositoryFiles } from "./repository-files.ts";
@@ -6,7 +7,7 @@ import { RepositoryFiles } from "./repository-files.ts";
 const LOCKFILE = "pnpm-lock.yaml";
 
 /** @hime5 repo-kit.locked-packages.installed-lockfile */
-const INSTALLED_LOCKFILE = "node_modules/.pnpm/lock.yaml";
+const INSTALLED_LOCKFILE = `${NODE_MODULES_DIRECTORY}/.pnpm/lock.yaml`;
 
 /** @hime5 repo-kit.locked-packages.not-installed */
 const NOT_INSTALLED = "";

@@ -13,8 +13,8 @@ const BEARER_PREFIX = "bearer ";
 /** @hime5 quinvaro.http.data-prefix */
 const DATA_PREFIX = "data:";
 
-/** @hime5 quinvaro.http.line-break */
-const LINE_BREAK = "\n";
+/** @hime5 quinvaro.http.line-breaks */
+const LINE_BREAKS = /\r\n|\r|\n/u;
 
 export interface Answered<TextError> {
   readonly status: number;
@@ -75,7 +75,7 @@ export const bearerToken = (request: Request): Option.Option<string> =>
 
 export const sseData = (text: string): readonly string[] =>
   pipe(
-    Str.split(text, LINE_BREAK),
+    Str.split(text, LINE_BREAKS),
     Arr.map((line) =>
       pipe(
         Option.liftPredicate(line, Str.startsWith(DATA_PREFIX)),

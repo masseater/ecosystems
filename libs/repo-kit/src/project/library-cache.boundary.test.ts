@@ -344,6 +344,58 @@ const indexesInBatches = Effect.gen(function* indexesInBatches() {
   expect(indexing.requests).toBeLessThan(EXPORTS);
 });
 
+/** @hime5 repo-kit.test.library-cache.output-schema-name */
+const indexesOutputSchemaName = Effect.gen(function* indexesOutputSchemaName() {
+  const { root, config } = yield* declarationsFixture(
+    'export declare const Out: { readonly _output: "on" | "off" };\n',
+  );
+  const indexing = yield* indexedIn(root, config).pipe(Effect.scoped);
+
+  expect(indexing.library.vocabularies).toStrictEqual([
+    {
+      specifier: "dep",
+      typeName: '(typeof Out)["_output"]',
+      vocabulary: { values: ["off", "on"], admitsUnnamedValues: false },
+    },
+  ]);
+});
+
+/** @hime5 repo-kit.test.library-cache.option-set-count */
+const OPTION_SET_COUNT = 2;
+
+/** @hime5 repo-kit.test.library-cache.keys-by-options */
+const keysTheStoredIndexByOptions = Effect.gen(function* keysTheStoredIndexByOptions() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "pnpm-lock.yaml": "lockfileVersion: '9.0'\n",
+    "package.json": yield* stringifyUnknown({
+      name: "fixture",
+      dependencies: { dep: "1.0.0" },
+    }),
+    "tsconfig.strict.json": yield* stringifyUnknown({
+      compilerOptions: { strict: true, module: "nodenext", target: "esnext", noEmit: true },
+      include: ["src"],
+    }),
+    "tsconfig.loose.json": yield* stringifyUnknown({
+      compilerOptions: { strict: false, module: "nodenext", target: "esnext", noEmit: true },
+      include: ["src"],
+    }),
+    "src/main.ts": "export const main = 1;\n",
+    "node_modules/dep/package.json": yield* stringifyUnknown({
+      name: "dep",
+      version: "1.0.0",
+      types: "./index.d.ts",
+    }),
+    "node_modules/dep/index.d.ts": 'export type Mode = "alpha" | "beta";\n',
+  });
+  const workspace = yield* openWorkspace(root, MARKER);
+  yield* withIndexedProject(workspace)(files.join(root, "tsconfig.strict.json"))(() => Effect.void);
+  yield* withIndexedProject(workspace)(files.join(root, "tsconfig.loose.json"))(() => Effect.void);
+  const stored = yield* storedFilesIn(root);
+
+  expect(stored).toHaveLength(OPTION_SET_COUNT);
+}).pipe(Effect.scoped);
+
 /** @hime5 repo-kit.test.library-cache.reuses-stored-index */
 const reusesTheStoredIndex = Effect.gen(function* reusesTheStoredIndex() {
   const { root, config } = yield* fixtureConfig("lockfileVersion: '9.0'\n", IMPORTED_SOURCE);
@@ -441,6 +493,8 @@ layer(fixtureLayer)("library cache", (it) => {
 
   it.effect("stores one index per lockfile", () => keysTheStoredIndexByTheLockfile);
 
+  it.effect("stores one index per compiler option set", () => keysTheStoredIndexByOptions);
+
   it.effect(
     "indexes a dependency again after an install that changed it under the same lockfile",
     () => keysTheStoredIndexByTheInstalledPackages,
@@ -471,5 +525,10 @@ layer(fixtureLayer)("library cache shared declarations and shapes", (it) => {
   it.effect(
     "indexes the value of an export assignment namespace",
     () => indexesExportAssignmentNamespace,
+  );
+
+  it.effect(
+    "names a schema value after the _output property it matched",
+    () => indexesOutputSchemaName,
   );
 });

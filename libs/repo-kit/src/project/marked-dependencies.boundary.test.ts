@@ -1,5 +1,14 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Option, Schema, String as Str, pipe } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  Number as Num,
+  Option,
+  Ref,
+  Schema,
+  String as Str,
+  pipe,
+} from "effect";
 import { expect } from "vite-plus/test";
 
 import { RepositoryFiles } from "#/repository-files.ts";
@@ -108,6 +117,37 @@ const reusesStoredMarks = Effect.gen(function* reusesStoredMarks() {
   expect(stored).toHaveLength(INSTALLED_PACKAGES);
 });
 
+/** @hime5 repo-kit.test.marked-dependencies.no-declaration-reads */
+const NO_DECLARATION_READS = 0;
+
+/** @hime5 repo-kit.test.marked-dependencies.reuses-stored-marks-without-declaration-reads */
+const reusesStoredMarksWithoutDeclarationReads = Effect.gen(
+  function* reusesStoredMarksWithoutDeclarationReads() {
+    const { root, config } = yield* fixtureConfig();
+    const cold = yield* programPackagesIn(root, config).pipe(Effect.scoped);
+    const files = yield* RepositoryFiles;
+    const reads = yield* Ref.make(NO_DECLARATION_READS);
+    const counted = RepositoryFiles.of({
+      ...files,
+      readFile: (file) =>
+        Effect.when(
+          Ref.update(reads, Num.increment),
+          Effect.succeed(Str.endsWith("/index.d.ts")(file)),
+        ).pipe(Effect.andThen(files.readFile(file))),
+    });
+    const warm = yield* programPackagesIn(root, config).pipe(
+      Effect.scoped,
+      Effect.provideService(RepositoryFiles, counted),
+    );
+    const declarationReads = yield* Ref.get(reads);
+
+    expect({ warm, declarationReads }).toStrictEqual({
+      warm: cold,
+      declarationReads: NO_DECLARATION_READS,
+    });
+  },
+);
+
 /** @hime5 repo-kit.test.marked-dependencies.keeps-workspace-dependencies */
 const keepsWorkspaceDependencies = Effect.gen(function* keepsWorkspaceDependencies() {
   const { root, config } = yield* linkedConfig();
@@ -123,6 +163,11 @@ layer(fixtureLayer)("marked dependencies", (it) => {
   );
 
   it.effect("stores one mark per installed dependency and reuses it", () => reusesStoredMarks);
+
+  it.effect(
+    "reads no declaration files when the stored marks are reused",
+    () => reusesStoredMarksWithoutDeclarationReads,
+  );
 
   it.effect(
     "keeps the declarations of a workspace dependency without the marker in the program",

@@ -1,8 +1,9 @@
 import { Array as Arr, Match, Option, Order, String as Str, pipe } from "effect";
 
 import { AUTO } from "./auto.ts";
+import { NO_DECODED } from "./decoded.ts";
 import { DEFAULT_PARSERS } from "./parse-formats/index.ts";
-import type { Parser, Span } from "./parser.ts";
+import type { DecodedText, Parser, Span, Unit } from "./parser.ts";
 
 /** @hime5 injection-bisect.segment.whole-match */
 const WHOLE_MATCH = 0;
@@ -44,42 +45,103 @@ export const isNamed =
 
 const byStart = Order.mapInput(Order.Number, ({ start }: Span) => start);
 
+const byDecodedStart = Order.mapInput(Order.Number, ({ start }: DecodedText) => start);
+
+/** @hime5 injection-bisect.segment.segmented */
+interface Segmented {
+  readonly spans: readonly Span[];
+  readonly decoded: readonly DecodedText[];
+}
+
+const shiftSpan =
+  (offset: number) =>
+  ({ start, end }: Span): Span => ({
+    start: start + offset,
+    end: end + offset,
+  });
+
+const shiftDecoded =
+  (offset: number) =>
+  ({ start, end, text }: DecodedText): DecodedText => ({
+    start: start + offset,
+    end: end + offset,
+    text,
+  });
+
+const detectedParser = (parsers: readonly Parser[], text: string): Parser =>
+  Option.getOrElse(
+    Arr.findFirst(parsers, (parser) => parser.accepts(text)),
+    () => plainParser,
+  );
+
+const namedParser = (parsers: readonly Parser[], format: string, text: string): Parser =>
+  Option.getOrElse(Arr.findFirst([...parsers, plainParser], isNamed(format)), () =>
+    detectedParser(parsers, text),
+  );
+
+const chosenParser = (parsers: readonly Parser[], format: string, text: string): Parser =>
+  Match.value(format).pipe(
+    Match.when(AUTO, () => detectedParser(parsers, text)),
+    Match.orElse(() => namedParser(parsers, format, text)),
+  );
+
+const combineSegments = (pieces: readonly Segmented[]): Segmented => ({
+  spans: pipe(
+    pieces,
+    Arr.flatMap(({ spans }) => spans),
+  ),
+  decoded: Arr.sort(
+    pipe(
+      pieces,
+      Arr.flatMap(({ decoded }) => decoded),
+    ),
+    byDecodedStart,
+  ),
+});
+
+const parserSegmentsIn = (parsers: readonly Parser[], parser: Parser, text: string): Segmented => {
+  const unitSegmentsIn = (unit: Unit): Segmented => {
+    const inner = Str.slice(unit.start, unit.end)(text);
+    return Match.value(unit).pipe(
+      Match.when({ kind: "prose" }, (prose) => ({
+        spans: pipe(proseSentencesOf(inner), Arr.map(shiftSpan(prose.start))),
+        decoded: prose.decoded ?? NO_DECODED,
+      })),
+      Match.when({ kind: "whole" }, (whole) => ({
+        spans: pipe(spanOf(inner, START), Arr.map(shiftSpan(whole.start))),
+        decoded: whole.decoded ?? NO_DECODED,
+      })),
+      Match.when({ kind: "nested" }, ({ format, start }) => {
+        const child = parserSegmentsIn(parsers, namedParser(parsers, format, inner), inner);
+        return {
+          spans: pipe(child.spans, Arr.map(shiftSpan(start))),
+          decoded: pipe(child.decoded, Arr.map(shiftDecoded(start))),
+        };
+      }),
+      Match.exhaustive,
+    );
+  };
+  return combineSegments(pipe(parser.unitsOf(text), Arr.map(unitSegmentsIn)));
+};
+
+export const segmenterWithDecodedOf =
+  (
+    parsers: readonly Parser[],
+  ): ((document: Readonly<{ text: string; format?: string }>) => Segmented) =>
+  (document) => {
+    const { text, format = AUTO } = document;
+    const result = parserSegmentsIn(parsers, chosenParser(parsers, format, text), text);
+    return {
+      spans: Arr.sort(result.spans, byStart),
+      decoded: result.decoded,
+    };
+  };
+
 export const segmenterOf = (
   parsers: readonly Parser[],
 ): ((document: Readonly<{ text: string; format?: string }>) => readonly Span[]) => {
-  const detected = (text: string): Parser =>
-    Option.getOrElse(
-      Arr.findFirst(parsers, (parser) => parser.accepts(text)),
-      () => plainParser,
-    );
-  const named = (format: string, text: string): Parser =>
-    Option.getOrElse(Arr.findFirst([...parsers, plainParser], isNamed(format)), () =>
-      detected(text),
-    );
-  const segmentsOf = (parser: Parser, text: string): readonly Span[] =>
-    pipe(
-      parser.unitsOf(text),
-      Arr.flatMap((unit) => {
-        const inner = Str.slice(unit.start, unit.end)(text);
-        const spans = Match.value(unit).pipe(
-          Match.when({ kind: "prose" }, () => proseSentencesOf(inner)),
-          Match.when({ kind: "whole" }, () => spanOf(inner, START)),
-          Match.when({ kind: "nested" }, ({ format }) => segmentsOf(named(format, inner), inner)),
-          Match.exhaustive,
-        );
-        return pipe(
-          spans,
-          Arr.map(({ start, end }) => ({ start: start + unit.start, end: end + unit.start })),
-        );
-      }),
-    );
-  const chosen = (format: string, text: string): Parser => {
-    if (format === AUTO) {
-      return detected(text);
-    }
-    return named(format, text);
-  };
-  return ({ text, format = AUTO }) => Arr.sort(segmentsOf(chosen(format, text), text), byStart);
+  const segmenter = segmenterWithDecodedOf(parsers);
+  return (document) => segmenter(document).spans;
 };
 
 export const sentencesOf = segmenterOf(DEFAULT_PARSERS);

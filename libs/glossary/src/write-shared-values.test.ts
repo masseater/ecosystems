@@ -1,8 +1,8 @@
-import { Array as Arr, pipe } from "effect";
+import { Array as Arr, Record as Rec, pipe } from "effect";
 import { minimatch } from "minimatch";
 import { describe, expect, test } from "vite-plus/test";
 
-import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "./glossary.ts";
+import { SCRIPT_EXTENSION, SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "./glossary.ts";
 
 /** @hime5 glossary.test.write-shared-values.include-solutions */
 const INCLUDE_SOLUTIONS = {
@@ -14,7 +14,10 @@ const INCLUDE_SOLUTIONS = {
 };
 
 /** @hime5 glossary.test.write-shared-values.test-files */
-const TEST_FILES = ["src/a.test.ts", "src/ui/b.test.tsx", "src/c.test.mjs"];
+const TEST_FILES = pipe(
+  Rec.values(SCRIPT_EXTENSION),
+  Arr.map((extension) => `src/case${TEST_FILE_MARKER}${extension}`),
+);
 
 /** @hime5 glossary.test.write-shared-values.other-files */
 const OTHER_FILES = ["src/a.ts", "src/fixture.test.json"];

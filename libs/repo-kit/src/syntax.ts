@@ -1,4 +1,3 @@
-import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { SyntaxKind } from "tsrs/ast";
 import type {
@@ -29,8 +28,7 @@ import {
 } from "tsrs/ast/is";
 import type { Checker, Program, Symbol as TypeSymbol, Type } from "tsrs/sync";
 
-/** @hime5 repo-kit.syntax.node-modules-segment */
-const NODE_MODULES_SEGMENT = `/${NODE_MODULES_DIRECTORY}/`;
+import { INSTALLED_SEGMENT } from "./installed-segment.ts";
 
 /** @hime5 repo-kit.syntax.position-base */
 const POSITION_BASE = 1;
@@ -70,10 +68,10 @@ export const packageOf = (fileName: string): string => {
   const marked = `/${fileName}`;
   const afterModules = pipe(
     marked,
-    Str.lastIndexOf(NODE_MODULES_SEGMENT),
+    Str.lastIndexOf(INSTALLED_SEGMENT),
     Option.match({
       onNone: () => fileName,
-      onSome: (index) => Str.slice(index + NODE_MODULES_SEGMENT.length)(marked),
+      onSome: (index) => Str.slice(index + INSTALLED_SEGMENT.length)(marked),
     }),
   );
   const segments = Str.split("/")(afterModules);
@@ -93,7 +91,7 @@ const isExternalFile =
   (program: Program) =>
   (sourceFile: SourceFile): boolean =>
     !program.isSourceFileDefaultLibrary(sourceFile) &&
-    (Str.includes(NODE_MODULES_SEGMENT)(sourceFile.fileName) ||
+    (Str.includes(INSTALLED_SEGMENT)(sourceFile.fileName) ||
       program.isSourceFileFromExternalLibrary(sourceFile));
 
 export const isExternalDeclaration =

@@ -7,11 +7,8 @@ import { SqlError } from "effect/sql";
 import type { SqlClient } from "effect/sql";
 
 import { databaseAt } from "./database.ts";
-import { placeOf } from "./place.ts";
+import { placeOf, STORE_EXTENSION } from "./place.ts";
 import type { Place } from "./place.ts";
-
-/** @hime5 node-repo.local-state.store.extension */
-const STORE_EXTENSION = ".db";
 
 /**
  * @hime5 node-repo.local-state.store.local-store
@@ -42,8 +39,5 @@ export const storeAt = (file: string): Layer.Layer<LocalStore, SqlError.SqlError
 /** @stability experimental */
 export const localStore = (place: Place): Layer.Layer<LocalStore, SqlError.SqlError> =>
   Layer.unwrap(
-    placeOf({ ...place, name: `${place.name}${STORE_EXTENSION}` }).pipe(
-      Effect.map(storeAt),
-      Effect.provide([nodePath]),
-    ),
+    placeOf(place, STORE_EXTENSION).pipe(Effect.map(storeAt), Effect.provide([nodePath])),
   );

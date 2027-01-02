@@ -1,24 +1,17 @@
-import {
-  Array as Arr,
-  Context,
-  Duration,
-  Effect,
-  Ref,
-  String as Str,
-  identity,
-  pipe,
-} from "effect";
+import { Array as Arr, Context, Duration, Effect, Ref, identity, pipe } from "effect";
 
 import type { Parser, Span, Unreadable, Part, Region } from "#/document/index.ts";
 import {
   DEFAULT_PARSERS,
+  NO_DECODED,
+  decodedTextIn,
   partsOf,
   unlocatedSpan,
   joinRegions,
   AUTO,
   gathered,
   placedIn,
-  segmenterOf,
+  segmenterWithDecodedOf,
   splitOver,
   wordyGapsIn,
 } from "#/document/index.ts";
@@ -106,6 +99,7 @@ const notedIn = ({ unreadable = [] }: DetectOptions): Pick<Detection, "unreadabl
 /** @hime5 injection-bisect.detect.query */
 interface Query {
   readonly text: string;
+  readonly textIn: (span: Span) => string;
   readonly placed: (span: Span) => Span;
   readonly model: string;
   readonly cutoff: number;
@@ -114,9 +108,9 @@ interface Query {
   readonly nextId: Effect.Effect<number>;
 }
 
-const verdictIn = Effect.fn(function* verdictIn({ text, model }: Query, { start, end }: Span) {
+const verdictIn = Effect.fn(function* verdictIn({ textIn, model }: Query, span: Span) {
   const judge = yield* InjectionJudge;
-  return yield* Effect.timed(judge.verdictOf(Str.slice(start, end)(text), model));
+  return yield* Effect.timed(judge.verdictOf(textIn(span), model));
 });
 
 const ask = Effect.fn(function* ask(query: Query, span: Span, depth: number) {
@@ -181,7 +175,7 @@ const sharedCost = (index: number, total: number): number => {
 const sentenceTextsOf = (query: Query, sentences: readonly Span[]): readonly string[] =>
   pipe(
     sentences,
-    Arr.map(({ start, end }) => Str.slice(start, end)(query.text)),
+    Arr.map((span) => query.textIn(span)),
   );
 
 const askTogether = Effect.fn(function* askTogether(query: Query, sentences: readonly Span[]) {
@@ -198,7 +192,7 @@ const askTogether = Effect.fn(function* askTogether(query: Query, sentences: rea
   );
   const [elapsed, verdicts] = yield* Effect.timed(
     judge.verdictsOf({
-      text: query.text,
+      text: query.textIn({ start: START, end: query.text.length }),
       parts: sentenceTextsOf(query, sentences),
       model: query.model,
     }),
@@ -266,7 +260,12 @@ const locateAll = (
 
 const locateGathered = Effect.fn(function* locateGathered(query: Query, spans: readonly Span[]) {
   const { text, spans: places } = gathered(query.text, spans);
-  const inside: Query = { ...query, text, placed: placedIn(spans, places) };
+  const inside: Query = {
+    ...query,
+    text,
+    textIn: decodedTextIn(text, NO_DECODED),
+    placed: placedIn(spans, places),
+  };
   const probability = yield* ask(inside, { start: START, end: text.length }, WHOLE_DEPTH);
   if (probability < query.cutoff) {
     return [];
@@ -306,12 +305,13 @@ const settingsOf = (
 export const detect = Effect.fn(function* detect(text: string, options: DetectOptions) {
   const probes = yield* Ref.make<readonly Probe[]>([]);
   const asked = yield* Ref.make(INITIAL_ID);
-  const sentences = segmenterOf(options.parsers ?? DEFAULT_PARSERS)({
+  const { spans: sentences, decoded } = segmenterWithDecodedOf(options.parsers ?? DEFAULT_PARSERS)({
     text,
     format: options.format ?? AUTO,
   });
   const query: Query = {
     text,
+    textIn: decodedTextIn(text, decoded),
     placed: identity,
     ...settingsOf(options, sentences.length),
     record: (probe) => Ref.update(probes, (recorded) => [...recorded, probe]),

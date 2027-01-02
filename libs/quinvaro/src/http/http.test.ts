@@ -78,6 +78,15 @@ const BEARER = "Bearer ";
 /** @hime5 quinvaro.test.http.data-prefix */
 const DATA_PREFIX = "data:";
 
+/** @hime5 quinvaro.test.http.lf */
+const LF = "\n";
+
+/** @hime5 quinvaro.test.http.crlf */
+const CRLF = "\r\n";
+
+/** @hime5 quinvaro.test.http.cr */
+const CR = "\r";
+
 /** @hime5 quinvaro.test.http.ok-first */
 const OK_FIRST = 200;
 
@@ -114,6 +123,9 @@ const LINES: readonly string[] = [
   " data: y",
   "data:  z  ",
 ];
+
+/** @hime5 quinvaro.test.http.lines-arb */
+const LINES_ARB = array(constantFrom(...LINES), { maxLength: 6 });
 
 /** @hime5 quinvaro.test.http.outcome */
 interface Outcome {
@@ -423,13 +435,26 @@ oracleProperty({
     limits: "Evaluated on up to 6 lines from a fixed list of event stream lines.",
   },
   histories: {
-    arbitrary: array(constantFrom(...LINES), { maxLength: 6 }),
+    arbitrary: record({
+      lines: LINES_ARB,
+      separator: constantFrom(LF, CRLF, CR),
+    }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
+    fixed: [
+      {
+        name: "CR line endings",
+        history: { lines: ["data: {}", "data:x"], separator: CR },
+      },
+      {
+        name: "CRLF line endings with an empty line",
+        history: { lines: ["data: {}", "", "data:x"], separator: CRLF },
+      },
+    ],
   },
-  model: (plan) => sseSpec(plan),
-  driver: (plan, observe) => {
-    observe(RESULT_CHECKPOINT, sseData(Arr.join(plan, "\n")));
+  model: ({ lines }) => sseSpec(lines),
+  driver: ({ lines, separator }, observe) => {
+    observe(RESULT_CHECKPOINT, sseData(Arr.join(lines, separator)));
   },
   check: (_plan, observations, expected) =>
     differs(

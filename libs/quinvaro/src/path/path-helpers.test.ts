@@ -63,7 +63,23 @@ const SAME_PREFIX_LENGTH = 2;
 const PARENT_PREFIX_LENGTH = 3;
 
 /** @hime5 quinvaro.test.path-helpers.parts */
-const PARTS: readonly string[] = ["a", "b.ts", ".", "..", "", "x.test.ts", ".env", "c.d.md"];
+const PARTS: readonly string[] = [
+  "a",
+  "b.ts",
+  ".",
+  "..",
+  "",
+  "a.test.ts",
+  "b.test.tsx",
+  "c.test.mts",
+  "d.test.cts",
+  "e.test.js",
+  "f.test.jsx",
+  "g.test.mjs",
+  "h.test.cjs",
+  ".env",
+  "c.d.md",
+];
 
 /** @hime5 quinvaro.test.path-helpers.slash */
 const SLASH = "/";
