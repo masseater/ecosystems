@@ -184,14 +184,7 @@ describe("the end of a publish run", () => {
   });
 });
 
-describe("a publish run", () => {
-  test("may read whether its commit passed verify, in a private repository too", () => {
-    expect(jobNamed("publish.yml", "plan").permissions).toStrictEqual({
-      actions: "read",
-      contents: "read",
-    });
-  });
-
+describe("the addon jobs of a publish run", () => {
   test("builds an addon for the system of the runner, or for macOS on Linux with Zig", () => {
     const build = ["run", "--filter", "./libs/alpha", "native:release"];
     const { steps } = jobNamed("publish.yml", "native");
@@ -207,6 +200,24 @@ describe("a publish run", () => {
     expect(environmentOf("native", "native:release")["CROSS_TARGET"]).toBe(
       expression("steps.zigbuild.outcome == 'success' && matrix.platform.target || ''"),
     );
+  });
+
+  test("installs the linker that Cargo is set to use before it builds an addon on Linux", () => {
+    const { steps } = jobNamed("publish.yml", "native");
+    const setup = fieldsOf(steps.find(({ uses }) => String(uses).endsWith("/setup")));
+
+    expect(field(setup["with"], "toolchain")).toBe(
+      expression("runner.os == 'Linux' && 'tools' || 'none'"),
+    );
+  });
+});
+
+describe("a publish run", () => {
+  test("may read whether its commit passed verify, in a private repository too", () => {
+    expect(jobNamed("publish.yml", "plan").permissions).toStrictEqual({
+      actions: "read",
+      contents: "read",
+    });
   });
 
   test("builds and checks the files of a release from the commit that the plan names", () => {
