@@ -4,8 +4,8 @@ export const groupsOf =
   (pattern: RegExp) =>
   (text: string): Option.Option<Readonly<Partial<Record<string, string>>>> =>
     pipe(
-      text,
-      Str.match(pattern),
+      new RegExp(pattern.source, Str.replace("g", "")(pattern.flags)).exec(text),
+      Option.fromNullishOr,
       Option.flatMap((match) => Option.fromNullishOr(match.groups)),
     );
 

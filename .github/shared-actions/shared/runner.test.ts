@@ -13,6 +13,7 @@ import {
   brokerJsonWithRetry,
   env,
   field,
+  mask,
   oidcToken,
   optionalEnv,
   stringField,
@@ -166,6 +167,35 @@ const recordDelays = (): {
 
 test("a single-line value is written as name=value", () => {
   expect(written({ NAME: "value" })).toBe("NAME=value\n");
+});
+
+const masked = (value: string): readonly string[] => {
+  const lines: string[] = [];
+  const original = console.log;
+  console.log = (...parts: readonly unknown[]): void => {
+    lines.push(parts.map(String).join(" "));
+  };
+  try {
+    mask(value);
+    return lines;
+  } finally {
+    console.log = original;
+  }
+};
+
+test("mask prints a single-line value as a workflow command", () => {
+  expect(masked("secret")).toStrictEqual(["::add-mask::secret"]);
+});
+
+test("mask escapes percent and carriage return on each line and skips empty lines", () => {
+  expect(masked("first%0A\n\nsecond\rthird")).toStrictEqual([
+    "::add-mask::first%250A",
+    "::add-mask::second%0Dthird",
+  ]);
+});
+
+test("mask removes the carriage return of a CRLF line ending so the logged line is hidden", () => {
+  expect(masked("first\r\nsecond\r\n")).toStrictEqual(["::add-mask::first", "::add-mask::second"]);
 });
 
 test("a multi-line value is written with a delimiter so its lines stay in one variable", () => {

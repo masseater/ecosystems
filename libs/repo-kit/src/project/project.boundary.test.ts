@@ -1,5 +1,5 @@
 import { layer } from "@effect/vitest";
-import { Array as Arr, Effect, Record as Rec, Schema, Tracer, pipe } from "effect";
+import { Array as Arr, Effect, Option, Record as Rec, Schema, Tracer, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
 import { RepositoryFiles } from "#/repository-files.ts";
@@ -61,9 +61,71 @@ const measuresOnItsOwnSpan = Effect.gen(function* measuresOnItsOwnSpan() {
   expect(names).toStrictEqual(expect.arrayContaining([...LOAD_ATTRIBUTES]));
 }).pipe(Effect.scoped);
 
+/** @hime5 repo-kit.test.project.skips-only-real-no-check-directives */
+const skipsOnlyRealNoCheckDirectives = Effect.gen(function* skipsOnlyRealNoCheckDirectives() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({ name: "fixture" }),
+    "tsconfig.json": yield* stringifyUnknown({
+      compilerOptions: { module: "nodenext", noEmit: true },
+      include: ["src"],
+    }),
+    "src/plain.ts": 'export const bad: number = "s";\n',
+    "src/line.ts": '// @ts-nocheck\nexport const bad: number = "s";\n',
+    "src/reason.ts": '// @ts-nocheck: reason\nexport const bad: number = "s";\n',
+    "src/triple.ts": '/// @ts-nocheck\nexport const bad: number = "s";\n',
+    "src/nospace.ts": '//@ts-nocheck\nexport const bad: number = "s";\n',
+    "src/lookalike.ts": '// @ts-nocheck-me\nexport const bad: number = "s";\n',
+    "src/block.ts": '/* @ts-nocheck */\nexport const bad: number = "s";\n',
+  });
+  const config = files.join(root, "tsconfig.json");
+  const workspace = yield* openWorkspace(root, MARKER);
+  const found = yield* withProject(workspace)(config)((project) =>
+    Effect.succeed(
+      pipe(
+        project.sourceFiles,
+        Arr.map((file) => files.relative(root, file.fileName)),
+      ),
+    ),
+  );
+
+  expect(Option.getOrThrow(found)).toStrictEqual([
+    "src/block.ts",
+    "src/lookalike.ts",
+    "src/plain.ts",
+  ]);
+}).pipe(Effect.scoped);
+
+/** @hime5 repo-kit.test.project.no-project-without-files */
+const returnsNoProjectWithoutFiles = Effect.gen(function* returnsNoProjectWithoutFiles() {
+  const files = yield* RepositoryFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* stringifyUnknown({ name: "fixture" }),
+    "tsconfig.json": yield* stringifyUnknown({
+      compilerOptions: { module: "nodenext", noEmit: true },
+      include: ["missing"],
+    }),
+  });
+  const config = files.join(root, "tsconfig.json");
+  const workspace = yield* openWorkspace(root, MARKER);
+  const found = yield* withProject(workspace)(config)(() => Effect.succeed("worked"));
+
+  expect(found).toStrictEqual(Option.none());
+}).pipe(Effect.scoped);
+
 layer(fixtureLayer)("withProject", (it) => {
   it.effect(
     "records what loading a project cost on the span of the load",
     () => measuresOnItsOwnSpan,
+  );
+
+  it.effect(
+    "skips only files whose leading comment is a real @ts-nocheck directive",
+    () => skipsOnlyRealNoCheckDirectives,
+  );
+
+  it.effect(
+    "returns no project when the tsconfig includes no file",
+    () => returnsNoProjectWithoutFiles,
   );
 });

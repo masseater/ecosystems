@@ -1,12 +1,20 @@
 import { JSON_EXTENSION, MARKDOWN_EXTENSION, SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
-import { extensionOf } from "@r_masseater/quinvaro";
+import { baseName, extensionOf } from "@r_masseater/quinvaro";
 import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
 import { Array as Arr, Option, Predicate, String as Str, pipe } from "effect";
 
-import { isAuxiliary, isParticle, isPlainForm, isTopicMarker, isVerb } from "#/morphemes/index.ts";
+import {
+  isAuxiliary,
+  isNoun,
+  isParticle,
+  isPlainForm,
+  isTopicMarker,
+  isVerb,
+} from "#/morphemes/index.ts";
 import type { Morpheme } from "#/morphemes/index.ts";
 import {
+  UNKNOWN,
   blockSentences,
   isComma,
   isSpace,
@@ -47,9 +55,6 @@ const FILE_NAME_SYMBOLS: ReadonlySet<string> = new Set([".", "/", "-", "_", "@",
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.link-base */
 const LINK_BASE = "file:///";
-
-/** @hime5 textlint-rule-preset-ja.no-ni-aru-file.unknown */
-const UNKNOWN = "UNKNOWN";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.continuative-form */
 const CONTINUATIVE_FORM = "連用形";
@@ -93,11 +98,16 @@ const FILE: Unit = { kind: "file" };
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.other */
 const OTHER: Unit = { kind: "other" };
 
-const isFileName = (name: string): boolean =>
-  pipe(
-    extensionOf(name),
-    Option.exists((extension) => EXTENSIONS.has(Str.toLowerCase(extension))),
+const isFileName = (name: string): boolean => {
+  const lowercase = Str.toLowerCase(name);
+  return pipe(
+    extensionOf(lowercase),
+    Option.match({
+      onNone: () => EXTENSIONS.has(baseName(lowercase)),
+      onSome: (extension) => EXTENSIONS.has(extension),
+    }),
   );
+};
 
 const isFileLink = (url: string): boolean =>
   !URL.canParse(url) && isFileName(new URL(url, LINK_BASE).pathname);
@@ -112,12 +122,12 @@ const fileNodeOf =
       isFileName(node.value));
 
 const isNamePart = (morpheme: Morpheme): boolean =>
-  morpheme.word_type === UNKNOWN &&
-  (!isSymbol(morpheme) ||
-    pipe(
-      Str.split(morpheme.surface_form, ""),
-      Arr.every((char) => FILE_NAME_SYMBOLS.has(char)),
-    ));
+  isNoun(morpheme) ||
+  (morpheme.word_type === UNKNOWN && !isSymbol(morpheme)) ||
+  pipe(
+    Str.split(morpheme.surface_form, ""),
+    Arr.every((char) => FILE_NAME_SYMBOLS.has(char)),
+  );
 
 const isNamePartAt =
   (at: number) =>

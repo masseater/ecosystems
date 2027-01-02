@@ -1,3 +1,5 @@
+import { toJson } from "@r_masseater/quinvaro";
+import { Array as Arr, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
 import { declarationText, segmentsOf } from "./parts.ts";
@@ -34,4 +36,22 @@ test("the text joins generated code, copied spans and names in order", () => {
       declaration: ["<", { start: 1, end: 3 }, { name: "X", start: 4, end: 5 }, ">"],
     }),
   ).toBe('<12"X">');
+});
+
+test("escapes names that contain a line break or a backslash", () => {
+  const names = ["a\nb", "a\rb", String.raw`a\b`];
+
+  expect(
+    pipe(
+      names,
+      Arr.map((name) =>
+        segmentsOf({ content: name, declaration: [{ name, start: 0, end: name.length }] }),
+      ),
+    ),
+  ).toStrictEqual(
+    pipe(
+      names,
+      Arr.map((name) => [{ kind: "alias", text: toJson(name), start: 0, end: name.length }]),
+    ),
+  );
 });

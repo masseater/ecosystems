@@ -47,6 +47,7 @@ const PAGES: Readonly<Record<string, string>> = {
       '<a href="/moved">moved</a>',
       '<a href="/tab" target="_blank">tab</a>',
       '<details><summary>menu</summary><a href="/next">next</a><a href="/folded">folded</a></details>',
+      '<a href="/next" download>download</a>',
       '<a href="/next">next</a>',
       '<a href="/invisible" style="visibility: hidden">invisible</a>',
       "</html>",

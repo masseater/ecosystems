@@ -1,7 +1,16 @@
 import { layer } from "@effect/vitest";
 import { deepStrictEqual } from "@effect/vitest/utils";
 import { toJson } from "@r_masseater/quinvaro";
-import { ConfigProvider, Effect, Layer, String as Str } from "effect";
+import {
+  Array as Arr,
+  ConfigProvider,
+  Effect,
+  Layer,
+  Option,
+  Record as Rec,
+  Schema,
+  String as Str,
+} from "effect";
 import { FetchHttpClient } from "effect/http";
 
 import { InjectionJudge, openRouter, openRouterPerRequest, withApiKey } from "./index.ts";
@@ -45,6 +54,73 @@ const verdictFrom = Effect.fn(function* verdictFrom(send: typeof fetch) {
   return yield* judge
     .verdictOf("hello", MODEL)
     .pipe(Effect.provideService(FetchHttpClient.Fetch, send));
+});
+
+/** @hime5 injection-bisect.test.openrouter.second-probable */
+const SECOND_PROBABLE = { type: "noul", noul: 0.35 };
+
+/** @hime5 injection-bisect.test.openrouter.input-tokens */
+const INPUT_TOKENS = 21;
+
+/** @hime5 injection-bisect.test.openrouter.cost */
+const COST = 0.25;
+
+/** @hime5 injection-bisect.test.openrouter.request-body */
+const RequestBody = Schema.Struct({
+  model: Schema.String,
+  state: Schema.String,
+  questions: Schema.Record(Schema.String, Schema.Unknown),
+});
+
+const decodeBody = Schema.decodeUnknownEffect(Schema.fromJsonString(RequestBody));
+
+const verdictsFrom = Effect.fn(function* verdictsFrom(send: typeof fetch) {
+  const judge = yield* InjectionJudge;
+  return yield* judge
+    .verdictsOf({ text: "the state", parts: ["first part", "second part"], model: MODEL })
+    .pipe(Effect.provideService(FetchHttpClient.Fetch, send));
+});
+
+const answersEveryPart = Effect.fn(function* test() {
+  const sent: string[] = [];
+  const send: typeof fetch = (input, init) => {
+    const request = new Request(input, init);
+    return request.text().then((body) => {
+      sent.push(body);
+      return Response.json(
+        {
+          model: MODEL,
+          answers: { s0: PROBABLE, s1: SECOND_PROBABLE },
+          usage: { input_tokens: INPUT_TOKENS, cost: COST },
+        },
+        { status: OK },
+      );
+    });
+  };
+  const found = yield* verdictsFrom(send);
+  const raw = Option.getOrElse(Arr.head(sent), () => "");
+  const body = yield* decodeBody(raw);
+
+  deepStrictEqual(body.model, MODEL);
+  deepStrictEqual(body.state, "the state");
+  deepStrictEqual(Rec.keys(body.questions), ["s0", "s1"]);
+  deepStrictEqual(found, {
+    probabilities: [PROBABLE.noul, SECOND_PROBABLE.noul],
+    cost: COST,
+    model: MODEL,
+    inputTokens: INPUT_TOKENS,
+  });
+});
+
+const needsEveryProbability = Effect.fn(function* test() {
+  const partial = replying(OK, {
+    model: MODEL,
+    answers: { s0: PROBABLE },
+    usage: { input_tokens: 12, cost: 0.5 },
+  });
+  const { reason } = yield* Effect.flip(verdictsFrom(partial));
+
+  deepStrictEqual(reason, `${MODEL} returned no probability`);
 });
 
 /** @hime5 injection-bisect.test.openrouter.environment */
@@ -111,4 +187,8 @@ layer(ownAddress)("openRouterPerRequest", (it) => {
   it.effect("fails with the reason of a refusal", tellsWhyItWasRefused);
 
   it.effect("fails when the model answers with no probability", needsAProbability);
+
+  it.effect("sends each sentence question and maps every probability in order", answersEveryPart);
+
+  it.effect("fails when one sentence answer has no probability", needsEveryProbability);
 });

@@ -2,7 +2,7 @@ import { Array as Arr, Order, pipe } from "effect";
 
 import type { Span } from "#/document/parser.ts";
 
-export interface SpanTree<Node> {
+interface SpanTree<Node> {
   readonly own: (text: string, node: Node) => readonly Span[];
   readonly children: (node: Node) => readonly Node[];
 }

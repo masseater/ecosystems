@@ -5,6 +5,9 @@ import type { Span } from "./parser.ts";
 /** @hime5 injection-bisect.parts.one-sentence */
 const ONE_SENTENCE = 1;
 
+/** @hime5 injection-bisect.parts.no-parts */
+const NO_PARTS = 0;
+
 /** @hime5 injection-bisect.parts.missing-offset */
 const MISSING_OFFSET = 0;
 
@@ -32,6 +35,9 @@ export const partsOf =
   ({ sentences, branches }: Readonly<{ sentences: readonly Span[]; branches: number }>) =>
   ({ from, to }: Part): readonly Part[] => {
     const count = Math.min(branches, to - from);
+    if (count <= NO_PARTS) {
+      return [];
+    }
     return Arr.makeBy(count, (index) => {
       const range = {
         from: from + Math.floor(((to - from) * index) / count),

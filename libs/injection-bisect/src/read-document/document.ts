@@ -1,3 +1,4 @@
+import { baseName, toPosix } from "@r_masseater/quinvaro";
 import { Array as Arr, Effect, Number as Num, Option, String as Str, pipe } from "effect";
 import { fileTypeFromBuffer } from "file-type";
 
@@ -20,9 +21,6 @@ import { DEFAULT_READERS } from "./readers.ts";
 import { spending } from "./unpack.ts";
 import type { Spend } from "./unpack.ts";
 import { filesInZip, isZip } from "./zip.ts";
-
-/** @hime5 injection-bisect.document.not-found */
-const NOT_FOUND = -1;
 
 /** @hime5 injection-bisect.document.formats */
 export interface Formats {
@@ -73,15 +71,19 @@ const decoded = (bytes: Uint8Array, format: string): Document =>
     onSome: (text) => withUnreadable(binaryIn(text))({ text, format }),
   });
 
-const extensionOf = (name: string): string =>
-  pipe(
-    name,
+const fileNameOf = (name: string): string => pipe(name, toPosix, baseName, Str.toLowerCase);
+
+const extensionOf = (name: string): string => {
+  const fileName = fileNameOf(name);
+  return pipe(
+    fileName,
     Str.lastIndexOf("."),
     Option.match({
       onNone: () => "",
-      onSome: (dot) => pipe(name, Str.slice(dot), Str.toLowerCase),
+      onSome: (dot) => pipe(fileName, Str.slice(dot), Str.toLowerCase),
     }),
   );
+};
 
 const parsersOf = ({ parsers = DEFAULT_PARSERS }: Formats): readonly Parser[] => [
   ...parsers,
@@ -153,8 +155,7 @@ const detected = Effect.fn(function* detected(
   input: ReadInput,
 ): Effect.fn.Return<Document, ReadError> {
   const name = input.name ?? "";
-  const slash = Option.getOrElse(Str.lastIndexOf("/")(name), () => NOT_FOUND);
-  const fileName = pipe(name, Str.slice(slash + "/".length), Str.toLowerCase);
+  const fileName = fileNameOf(name);
   const candidates = [...readersOf(input), ...parsersOf(input)];
   const byName = Arr.findFirst(candidates, withExtension([extensionOf(name), fileName]));
   const signature = yield* sniffed(input.bytes);

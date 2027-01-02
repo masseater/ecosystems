@@ -29,6 +29,9 @@ const TYPES_SCOPE_SEPARATOR = "__";
 /** @hime5 repo-kit.package-dependencies.start */
 const START = 0;
 
+/** @hime5 repo-kit.package-dependencies.first-target-count */
+const FIRST_TARGET_COUNT = 1;
+
 export const readManifest = Effect.fn(function* readManifest(directory: string) {
   const files = yield* RepositoryFiles;
   const text = yield* files.readFile(files.join(directory, PACKAGE_JSON_FILE));
@@ -48,10 +51,9 @@ export const installedManifest = Effect.fn(function* installedManifest(name: str
 
 const targetPathsOf = (targets: EntryTargets): readonly string[] =>
   pipe(
-    Arr.getSomes([
-      Arr.findFirst(targets, ({ condition }) => condition === TYPES_CONDITION),
-      Arr.head(targets),
-    ]),
+    targets,
+    Arr.filter(({ conditions }) => Arr.contains(conditions, TYPES_CONDITION)),
+    (declarations) => Arr.appendAll(declarations, Arr.take(targets, FIRST_TARGET_COUNT)),
     Arr.map(({ file }) => file),
   );
 
@@ -211,10 +213,15 @@ const declaredDependencies = (manifest: PackageJson): readonly string[] =>
     ...manifest.dependencies,
     ...manifest.devDependencies,
     ...manifest.peerDependencies,
+    ...manifest.optionalDependencies,
   });
 
 export const workspaceDependencies = (manifest: PackageJson): readonly string[] =>
-  namesWhere(isWorkspaceRange, { ...manifest.dependencies, ...manifest.devDependencies });
+  namesWhere(isWorkspaceRange, {
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+    ...manifest.optionalDependencies,
+  });
 
 const entryOrder = Order.mapInput(Order.String, (entry: DependencyEntry) => entry.specifier);
 

@@ -64,9 +64,6 @@ const TRACKED_ARGS = ["--cached"];
 /** @hime5 repo-kit.node-repository-files.staged-args */
 const STAGED_ARGS = ["--stage"];
 
-/** @hime5 repo-kit.node-repository-files.unquoted-args */
-const UNQUOTED_ARGS = ["-c", "core.quotePath=false"];
-
 /** @hime5 repo-kit.node-repository-files.history-args */
 const HISTORY_ARGS = [
   "log",
@@ -82,6 +79,9 @@ const SYMLINK_MODE_PREFIX = "120000 ";
 /** @hime5 repo-kit.node-repository-files.tab */
 const TAB = "\t";
 
+/** @hime5 repo-kit.node-repository-files.record-separator-count */
+const RECORD_SEPARATOR_COUNT = 1;
+
 /** @hime5 repo-kit.node-repository-files.success */
 const SUCCESS = 0;
 
@@ -95,7 +95,11 @@ interface GitAnswer {
   readonly reason: string;
 }
 
-type GitRequest<Answer> = (root: string, args: readonly string[]) => Effect.Effect<Answer>;
+type GitRequest<Answer> = (
+  root: string,
+  args: readonly string[],
+  input?: string,
+) => Effect.Effect<Answer>;
 
 /** @hime5 repo-kit.node-repository-files.no-exit-code */
 const NO_EXIT_CODE = -1;
@@ -104,8 +108,14 @@ const NO_EXIT_CODE = -1;
 const gitAnswers = Effect.gen(function* gitAnswers() {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const gitAnswer: GitRequest<GitAnswer> = Effect.fn(
-    function* gitAnswer(root, args) {
-      const handle = yield* ChildProcess.make("git", args, { cwd: root, stdin: "ignore" });
+    function* gitAnswer(root, args, input) {
+      const handle = yield* ChildProcess.make("git", args, {
+        cwd: root,
+        stdin: Option.match(Option.fromUndefinedOr(input), {
+          onNone: (): "ignore" => "ignore",
+          onSome: (text) => Stream.make(new TextEncoder().encode(text)),
+        }),
+      });
       const [text, reason] = yield* Effect.all(
         [
           handle.stdout.pipe(Stream.decodeText(), Stream.mkString),
@@ -146,7 +156,10 @@ const gitListings = Effect.gen(function* gitListings() {
       return pathsIn(answer.text, "\0");
     }
     const directory = resolve(root);
-    const above = yield* Effect.filter([directory, ...ancestors(directory)], isRepository);
+    const above = yield* Effect.filter(
+      pipe([directory, ...ancestors(directory)], Arr.filter(Str.isNonEmpty)),
+      isRepository,
+    );
     if (Arr.isReadonlyArrayEmpty(above)) {
       return [];
     }
@@ -242,7 +255,13 @@ const gitHistory = (
       Effect.map(
         Option.match({
           onNone: (): readonly string[] => [],
-          onSome: (text) => Str.split(text, "\0"),
+          onSome: (text) =>
+            pipe(
+              text,
+              Str.replaceAll("\0\n", "\0"),
+              Str.split("\0"),
+              Arr.dropRight(RECORD_SEPARATOR_COUNT),
+            ),
         }),
       ),
     ),
@@ -307,8 +326,8 @@ const gitRepository = Effect.gen(function* gitRepository() {
       Effect.map(Arr.map((file) => join(root, file))),
     );
   const ignoredPaths: RepositoryFiles["Service"]["ignoredPaths"] = (root, paths) =>
-    gitAnswer(root, [...UNQUOTED_ARGS, "check-ignore", "--", ...paths]).pipe(
-      Effect.map(({ text }) => pathsIn(text, "\n")),
+    gitAnswer(root, ["check-ignore", "-z", "--stdin"], Arr.join(paths, "\0")).pipe(
+      Effect.map(({ text }) => pathsIn(text, "\0")),
     );
   return {
     generatedFiles,

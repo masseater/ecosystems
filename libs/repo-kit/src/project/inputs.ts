@@ -1,6 +1,5 @@
-import { findPackageJSON } from "node:module";
-
 import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
+import { packageJsonAbove } from "@r_masseater/pnpm-files/node";
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
 import { readManifest, workspaceDependencies } from "#/package-dependencies.ts";
@@ -17,10 +16,10 @@ const HIDDEN_PREFIX = ".";
 
 export const manifestDirectoryOf = Effect.fn(function* manifestDirectoryOf(file: string) {
   const files = yield* RepositoryFiles;
-  const manifest = yield* Effect.fromNullishOr(findPackageJSON(file, file)).pipe(
-    Effect.mapError(() => `no package.json above ${file}`),
-    Effect.orDie,
-  );
+  const manifest = yield* Option.match(packageJsonAbove(files.dirname(file)), {
+    onNone: () => Effect.die(`no package.json above ${file}`),
+    onSome: (found) => Effect.succeed(found),
+  });
   return files.dirname(manifest);
 });
 

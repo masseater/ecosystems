@@ -20,6 +20,15 @@ const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 /** @hime5 quinvaro.test.json.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
+/** @hime5 quinvaro.test.json.helper-authority */
+const HELPER_AUTHORITY = "libs/quinvaro/skills/reuse-portable-helpers/SKILL.md";
+
+/** @hime5 quinvaro.test.json.non-json-token */
+type NonJsonToken = "undefined" | "bigint" | "symbol" | "circular";
+
+/** @hime5 quinvaro.test.json.non-json-tokens */
+const NON_JSON_TOKENS: readonly NonJsonToken[] = ["undefined", "bigint", "symbol", "circular"];
+
 /** @hime5 quinvaro.test.json.result-checkpoint */
 const RESULT_CHECKPOINT = "result";
 
@@ -51,6 +60,50 @@ const stringsSpec = (value: unknown): readonly string[] => {
   }
   return found;
 };
+
+const circularValue = (): Record<string, unknown> => {
+  const value: Record<string, unknown> = {};
+  value["self"] = value;
+  return value;
+};
+
+const nonJsonValueOf = (token: NonJsonToken): unknown => {
+  if (token === "undefined") {
+    return Option.getOrUndefined(Option.none<unknown>());
+  }
+  if (token === "bigint") {
+    return BigInt(Number("1"));
+  }
+  if (token === "symbol") {
+    return Symbol("x");
+  }
+  return circularValue();
+};
+
+oracleProperty({
+  id: "quinvaro.to-json-non-json",
+  owns: ["src/json/json.ts#toJson"],
+  law: {
+    statement:
+      "toJson returns String(value) for a value that JSON cannot hold, such as undefined, a bigint, a symbol or an object that refers to itself.",
+    authority: HELPER_AUTHORITY,
+    limits: "Evaluated on undefined, 1n, Symbol('x') and a self-referencing object.",
+  },
+  histories: { enumerated: NON_JSON_TOKENS },
+  resolve: nonJsonValueOf,
+  label: (token) => token,
+  model: String,
+  driver: (value, observe) => {
+    observe(RESULT_CHECKPOINT, toJson(value));
+  },
+  check: (_plan, observations, expected) =>
+    differs(
+      RESULT_CHECKPOINT,
+      "toJson falls back to String",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
+});
 
 oracleProperty({
   id: "quinvaro.strings-in",

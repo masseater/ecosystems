@@ -9,11 +9,10 @@ import { gfm } from "micromark-extension-gfm";
 
 import type { Parser, Span, Unit } from "#/document/parser.ts";
 
+import { CODE_FENCES } from "./fences.ts";
+
 /** @hime5 injection-bisect.markdown.markup-start */
 const MARKUP_START = "<";
-
-/** @hime5 injection-bisect.markdown.fences */
-const FENCES: readonly string[] = ["```", "~~~"];
 
 /** @hime5 injection-bisect.markdown.newline */
 const NEWLINE = "\n";
@@ -27,7 +26,7 @@ const NO_NODES: readonly Nodes[] = [];
 const isFenced = (slice: string): boolean => {
   const trimmed = Str.trimStart(slice);
   return pipe(
-    FENCES,
+    CODE_FENCES,
     Arr.some((fence) => Str.startsWith(fence)(trimmed)),
   );
 };

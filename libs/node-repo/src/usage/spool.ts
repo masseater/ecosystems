@@ -19,11 +19,15 @@ import type { SqlError } from "effect/sql";
 import { TallyList } from "./tally.ts";
 import type { Tally } from "./tally.ts";
 
-/** @hime5 node-repo.usage.spool.seen */
-export interface Seen {
+/** @hime5 node-repo.usage.spool.declared */
+export interface Declared {
   readonly moduleUrl: string;
   readonly kind: string;
   readonly name: string;
+}
+
+/** @hime5 node-repo.usage.spool.seen */
+export interface Seen extends Declared {
   readonly calls: number;
 }
 

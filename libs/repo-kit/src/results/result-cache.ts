@@ -1,11 +1,10 @@
-import { arch, platform, version } from "node:process";
-
 import { JSON_EXTENSION } from "@r_masseater/glossary";
 import { Array as Arr, Clock, Effect, Option, Schema, pipe } from "effect";
 
 import { lockedPackages } from "#/locked-packages.ts";
 import { implementationFingerprint } from "#/project/index.ts";
 import { cacheDirectoryOf, RepositoryFiles } from "#/repository-files.ts";
+import { TOOL_NAME } from "#/tool-name.ts";
 
 import { changedDirectories, isBefore } from "./changed-directories.ts";
 import { contentIdsOf } from "./content-ids.ts";
@@ -13,9 +12,6 @@ import type { ContentId } from "./content-ids.ts";
 import { answerOf } from "./recorded-files.ts";
 import { ProbeSchema, probeKeyOf } from "./unit-inputs.ts";
 import type { Probe, UnitInputs } from "./unit-inputs.ts";
-
-/** @hime5 repo-kit.result-cache.tool-directory */
-const TOOL_DIRECTORY = "repo-kit";
 
 /** @hime5 repo-kit.result-cache.results-directory */
 const RESULTS_DIRECTORY = "results";
@@ -82,7 +78,7 @@ const entryFileOf = Effect.fn(function* entryFileOf<Result>(
   const name = yield* files.hash(unit);
   return files.join(
     store.root,
-    ...cacheDirectoryOf(TOOL_DIRECTORY),
+    ...cacheDirectoryOf(TOOL_NAME),
     RESULTS_DIRECTORY,
     store.tool,
     `${name}${JSON_EXTENSION}`,
@@ -95,7 +91,7 @@ const environmentOf = Effect.fn(function* environmentOf<Result>(
   const files = yield* RepositoryFiles;
   const packages = yield* lockedPackages(store.root);
   const kit = yield* implementationFingerprint(import.meta.filename);
-  const parts = [store.tool, ...store.salt, kit, version, platform, arch];
+  const parts = [store.tool, ...store.salt, kit, process.version, process.platform, process.arch];
   return yield* Option.match(packages, {
     onNone: () => Effect.succeedNone,
     onSome: (held) => files.hash(Arr.join([...parts, held], SEPARATOR)).pipe(Effect.asSome),

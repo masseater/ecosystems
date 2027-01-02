@@ -35,7 +35,7 @@ export const addScript = (directory: string, name: string, command: string) =>
 
 ### Pick the reader by what you need from package.json
 
-Each takes the directory that holds `package.json` and fails with `PackageJsonUnreadable` (`path`, `reason`) when the file is missing or a field has the wrong type. Two forms that published packages use are read as npm and Node.js read them: `keywords` in one text is split at its commas, and a `main` that is not a text is left out.
+Each takes the directory that holds `package.json` and fails with the `PackageJsonUnreadable` tag (`path`, `reason`) for `Effect.catchTag` when the file is missing or a field has the wrong type. Two forms that published packages use are read as npm and Node.js read them: `keywords` in one text is split at its commas, and a `main` that is not a text is left out.
 
 - `readPackageJson(directory)` returns `PackageJson`: only the fields the schema knows (`name`, `version`, `private`, `description`, `keywords`, `homepage`, `repository`, `files`, `main`, `types`, `bin`, `exports`, `imports`, `sideEffects`, `publishConfig`, `scripts`, `engines`, the four dependency sections, `peerDependenciesMeta`, `pnpm`, `overrides`, `resolutions` and a few more). Every other field, such as `type`, `packageManager` or `workspaces`, is left out.
 - `readVersionedPackageJson(directory)` also requires `name` and `version`.
@@ -67,7 +67,7 @@ export const summary = Effect.fn(function* summary(directory: string) {
 });
 ```
 
-- `publicEntriesOf(manifest)` returns one item per subpath of `exports`, whatever form the field takes: `subpath` (`"./npm"`), `specifier` (`"@r_masseater/pnpm-files/npm"`) and `targets`, each with the `file` relative to the package, the `conditions` that lead to it from the outermost in (`["import", "types"]`) and the innermost `condition` alone (`"default"` without conditions). A package without `exports` has one item for `main` and `types`, with their paths as written. Patterns with `*`, subpaths set to `null` and `./package.json` are left out.
+- `publicEntriesOf(manifest)` returns one item per subpath of `exports`, whatever form the field takes: `subpath` (`"./npm"`), `specifier` (`"@r_masseater/pnpm-files/npm"`) and `targets`, each with the `file` relative to the package, the `conditions` that lead to it from the outermost in (`["import", "types"]`) and the innermost `condition` alone (`"default"` without conditions). A package without `exports` has one item for `main` and `types`, with a leading `./` removed from their paths. Patterns with `*`, subpaths set to `null` and `./package.json` are left out.
 - `binEntriesOf(manifest)` reads both forms of `bin` as `[command, file]` pairs.
 - `runtimeDependencyNames` lists `dependencies`, `peerDependencies` and `optionalDependencies` once each, and `namesIn(manifest, sections)` lists the sections you name.
 - `unscopedNameOf("@scope/tool")` is `"tool"`, and `repositoryUrl` drops the `git+` and `.git` that npm adds to a repository URL.
@@ -99,7 +99,7 @@ export const pinAlpha = (root: string) =>
 - `readWorkspaceManifest(root)` returns `Option.none()` when there is no `pnpm-workspace.yaml`.
 - `updateWorkspaceManifest(root, fields)` replaces each given top-level key and also takes a function from the current manifest, like `updatePackageJson`. To keep the other `overrides`, pass `({ overrides }) => ({ overrides: { ...overrides, alpha: "1.0.0" } })`.
 - `findWorkspaceProjects(root, patterns)` returns pnpm's projects for the given `packages` patterns, each with `rootDir` and `manifest`.
-- All of them fail with `PnpmUnreadable` (`root`, `reason`).
+- All of them fail with the `PnpmUnreadable` tag (`root`, `reason`) for `Effect.catchTag`.
 
 ### Read the lockfile
 
@@ -140,7 +140,7 @@ export const addScript = Effect.fn(function* addScript(directory: string) {
 ## Completion
 
 - After a change, read the file again with `readRawPackageJson` and compare it with the expected object: every field you did not mean to change is still there.
-- If a reader fails with `PackageJsonUnreadable` or `PnpmUnreadable`, its `reason` holds the upstream error; a missing optional peer shows up as a failed import of `@npmcli/package-json` or `@pnpm/...` instead.
+- If a reader fails with the `PackageJsonUnreadable` or `PnpmUnreadable` tag, its `reason` holds the upstream error; a missing optional peer shows up as a failed import of `@npmcli/package-json` or `@pnpm/...` instead.
 
 ## 出典
 

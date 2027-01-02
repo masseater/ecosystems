@@ -1,13 +1,11 @@
 import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 
+import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
 import { entriesAnswer, sourcesAnswer } from "./source-listing.ts";
 import { PROBE_KIND, probeKeyOf } from "./unit-inputs.ts";
 import type { Probe, ProbeKind, UnitInputs } from "./unit-inputs.ts";
-
-/** @hime5 repo-kit.recorded-files.dependency-segment */
-const DEPENDENCY_SEGMENT = "/node_modules/";
 
 /** @hime5 repo-kit.recorded-files.virtual-prefixes */
 const VIRTUAL_PREFIXES = ["/proc/", "/sys/", "/dev/"] as const;
@@ -237,7 +235,7 @@ const isVirtual = (path: string): boolean =>
     Arr.some((prefix) => Str.startsWith(prefix)(path)),
   );
 
-const isDependencyPath = (path: string): boolean => Str.includes(DEPENDENCY_SEGMENT)(`${path}/`);
+const isDependencyPath = (path: string): boolean => Str.includes(INSTALLED_SEGMENT)(`${path}/`);
 
 const realDirectoriesOf = (
   files: RepositoryFiles["Service"],

@@ -20,12 +20,14 @@ export const PROBE_KINDS = Rec.values(PROBE_KIND);
 
 export type ProbeKind = (typeof PROBE_KINDS)[number];
 
-/** @hime5 repo-kit.unit-inputs.probe */
-export interface Probe {
-  readonly kind: ProbeKind;
-  readonly path: string;
-  readonly answer: string;
-}
+/** @hime5 repo-kit.unit-inputs.probe-schema */
+export const ProbeSchema = Schema.Struct({
+  kind: Schema.Literals(PROBE_KINDS),
+  path: Schema.String,
+  answer: Schema.String,
+});
+
+export type Probe = typeof ProbeSchema.Type;
 
 /** @hime5 repo-kit.unit-inputs.unit-inputs */
 export interface UnitInputs {
@@ -36,13 +38,6 @@ export interface UnitInputs {
 
 /** @hime5 repo-kit.unit-inputs.key-separator */
 const KEY_SEPARATOR = "\n";
-
-/** @hime5 repo-kit.unit-inputs.probe-schema */
-export const ProbeSchema = Schema.Struct({
-  kind: Schema.Literals(PROBE_KINDS),
-  path: Schema.String,
-  answer: Schema.String,
-});
 
 /** @hime5 repo-kit.unit-inputs.unit-inputs-json */
 export const UnitInputsJson = Schema.fromJsonString(

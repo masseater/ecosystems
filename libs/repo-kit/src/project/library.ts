@@ -1,6 +1,6 @@
-import { Array as Arr, Option, pipe } from "effect";
-import { InternalSymbolName } from "tsrs/ast";
-import type { Declaration, Node, SyntaxKind } from "tsrs/ast";
+import { Array as Arr, Option, Schema, pipe } from "effect";
+import { InternalSymbolName, SyntaxKind } from "tsrs/ast";
+import type { Declaration, Node } from "tsrs/ast";
 import { isModuleDeclaration, isVariableDeclaration } from "tsrs/ast/is";
 import type { Checker, Symbol as TypeSymbol, Type } from "tsrs/sync";
 
@@ -30,12 +30,14 @@ export interface LibraryVocabulary extends LibraryType {
   readonly vocabulary: Vocabulary;
 }
 
-/** @hime5 repo-kit.library.declaration-location */
-export interface DeclarationLocation {
-  readonly file: string;
-  readonly pos: number;
-  readonly kind: SyntaxKind;
-}
+/** @hime5 repo-kit.library.declaration-schema */
+export const DeclarationSchema = Schema.Struct({
+  file: Schema.String,
+  pos: Schema.Int,
+  kind: Schema.Enum(SyntaxKind),
+});
+
+export type DeclarationLocation = typeof DeclarationSchema.Type;
 
 /** @hime5 repo-kit.library.shape-form */
 export const SHAPE_FORM = { declared: "declared", schema: "schema" } as const;

@@ -4,6 +4,7 @@ export {
   ancestors,
   baseName,
   below,
+  decodedSegment,
   endsWithAny,
   extensionOf,
   hasExtension,

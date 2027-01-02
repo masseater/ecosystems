@@ -16,7 +16,7 @@ import type { Spend } from "./unpack.ts";
 import { filesInZip } from "./zip.ts";
 
 /** @hime5 injection-bisect.archive.entry */
-export interface Entry {
+interface Entry {
   readonly bytes: Uint8Array;
   readonly name: string;
 }
@@ -25,7 +25,7 @@ export interface Entry {
 type PackedEntry = Readonly<{ name: string; bytes: Effect.Effect<Uint8Array, ReadError> }>;
 
 /** @hime5 injection-bisect.archive.read-entry */
-export type ReadEntry = (entry: Entry) => Effect.Effect<Document, ReadError>;
+type ReadEntry = (entry: Entry) => Effect.Effect<Document, ReadError>;
 
 /** @hime5 injection-bisect.archive.fence */
 const FENCE = /`+/gu;
@@ -36,8 +36,17 @@ const SHORTEST_FENCE = 3;
 /** @hime5 injection-bisect.archive.longer */
 const LONGER = 1;
 
+/** @hime5 injection-bisect.archive.zip */
+const ZIP = "zip";
+
+/** @hime5 injection-bisect.archive.tar */
+const TAR = "tar";
+
+/** @hime5 injection-bisect.archive.gzip */
+const GZIP = "gzip";
+
 /** @hime5 injection-bisect.archive.formats */
-export const ARCHIVE_FORMATS = ["zip", "tar", "gzip"] as const;
+export const ARCHIVE_FORMATS = [ZIP, TAR, GZIP] as const;
 
 /** @hime5 injection-bisect.archive.start */
 const START = 0;
@@ -155,7 +164,7 @@ const untarred = (bytes: Uint8Array): Effect.Effect<readonly PackedEntry[], Read
 
 export const archiveReadersOf = (read: ReadEntry, spend: Spend): readonly Reader[] => [
   {
-    format: "zip",
+    format: ZIP,
     extensions: [".zip"],
     read: (bytes) =>
       filesInZip(bytes).pipe(
@@ -170,12 +179,12 @@ export const archiveReadersOf = (read: ReadEntry, spend: Spend): readonly Reader
       ),
   },
   {
-    format: "tar",
+    format: TAR,
     extensions: [".tar"],
     read: (bytes) => untarred(bytes).pipe(Effect.flatMap(sectionsOf(read))),
   },
   {
-    format: "gzip",
+    format: GZIP,
     extensions: [".gz", ".tgz", ".tar.gz"],
     read: (bytes) =>
       unpacked({ bytes, format: "gzip" }, spend).pipe(

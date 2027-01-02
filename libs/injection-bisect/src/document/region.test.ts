@@ -68,3 +68,24 @@ const coversAll = (text: string, picks: readonly Pick[]): void => {
 test("joined regions cover every character and keep the highest probability", () => {
   assert(property(TEXTS, PICKS, coversAll), PROPERTY_RUNS);
 });
+
+test("joins regions when only whitespace separates them", () => {
+  const joined = joinRegions("ab \ncd")([
+    { start: START, end: STEP + STEP, probability: 0.9 },
+    { start: 4, end: 6, probability: 0.97 },
+  ]);
+
+  expect(joined).toStrictEqual([{ start: START, end: 6, probability: 0.97 }]);
+});
+
+test("keeps regions apart when text separates them", () => {
+  const joined = joinRegions("abXcd")([
+    { start: START, end: STEP + STEP, probability: 0.9 },
+    { start: 3, end: 5, probability: 0.97 },
+  ]);
+
+  expect(joined).toStrictEqual([
+    { start: START, end: STEP + STEP, probability: 0.9 },
+    { start: 3, end: 5, probability: 0.97 },
+  ]);
+});

@@ -1,8 +1,8 @@
 import { SCRIPT_EXTENSIONS, TEST_FILE_MARKER } from "@r_masseater/glossary";
-import { Array as Arr, Number as Num, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Number as Num, Option, Schema, String as Str, pipe } from "effect";
 
 /** @hime5 quinvaro.path.separator */
-export const SEPARATOR = "/";
+const SEPARATOR = "/";
 
 /** @hime5 quinvaro.path.whole-trees */
 const WHOLE_TREES: readonly string[] = ["", "."];
@@ -26,7 +26,7 @@ const ROOT_LENGTH = 1;
 const LEADING_SEGMENTS = 1;
 
 /** @hime5 quinvaro.path.test-file-suffixes */
-export const TEST_FILE_SUFFIXES: readonly string[] = pipe(
+const TEST_FILE_SUFFIXES: readonly string[] = pipe(
   SCRIPT_EXTENSIONS,
   Arr.map((extension) => `${TEST_FILE_MARKER}${extension}`),
 );
@@ -49,6 +49,9 @@ export interface TestFileOptions {
 }
 
 export const toPosix = Str.replaceAll(BACKSLASH, SEPARATOR);
+
+export const decodedSegment = (segment: string): string =>
+  Option.getOrElse(Schema.decodeOption(Schema.StringFromUriComponent)(segment), () => segment);
 
 export const segments = (path: string): Arr.NonEmptyReadonlyArray<string> =>
   Str.split(path, SEPARATOR);

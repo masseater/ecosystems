@@ -40,7 +40,7 @@ const insideRoot = (root: string, file: string): boolean =>
 
 For an absolute path the topmost directory is `/`: `parent("/etc")` is `"/"`, `ancestors("/etc/ssl")` is `["/etc", "/", ""]`, and `parent("/")` is `""`, so a loop that climbs with `parent` ends at the empty string.
 
-`hasExtension([".ts", ".tsx"])(path)` tests the extension against a list, `isTestFile(path)` tests for `.test.ts` and the other `.test.*` suffixes in `TEST_FILE_SUFFIXES`, and `isTestFile(path, { suffixes })` takes your own list.
+`hasExtension([".ts", ".tsx"])(path)` tests the extension against a list, `isTestFile(path)` tests for the `.test` suffix before any script extension, and `isTestFile(path, { suffixes })` takes your own list.
 
 ### Relate a path to a directory
 
@@ -52,6 +52,7 @@ For an absolute path the topmost directory is `/`: `parent("/etc")` is `"/"`, `a
 ### Edit a path string
 
 - `toPosix(path)` replaces every backslash.
+- `decodedSegment(segment)` percent-decodes a path segment once and returns it unchanged when it contains a malformed `%`.
 - `join(directory)(name)` puts one `/` between the two and skips an empty one. `joinAll(parts)` puts `/` between all parts, empty ones too.
 - `withoutPrefix(prefix)(text)` and `withoutSuffix(suffix)(text)` remove an affix only when it is there; `afterPrefix(prefix)(text)` returns `Option` instead.
 - `trimSlashes({ leading, trailing })(path)` removes runs of `/` at the chosen ends.

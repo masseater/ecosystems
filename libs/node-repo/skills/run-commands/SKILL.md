@@ -1,6 +1,6 @@
 ---
 name: run-commands
-description: Use when Effect code in a Node.js tool, script, hook or CI step must run another program, such as git, a linter or a build command, and read what it printed, show its output while it runs, or tell a non-zero exit code from a success; or when a tool must start a Node.js script that goes on after the tool has ended, such as an index update after a hook. Covers run, CommandFailed and leaveRunning from @r_masseater/node-repo/process. For a server that later runs ask questions, use @r_masseater/local-rpc-server.
+description: Use when Effect code in a Node.js tool, script, hook or CI step must run another program, such as git, a linter or a build command, and read what it printed, show its output while it runs, or tell a non-zero exit code from a success; or when a tool must start a Node.js script that goes on after the tool has ended, such as an index update after a hook. Covers run and leaveRunning from @r_masseater/node-repo/process, and CommandFailed as the error tag that Effect.catchTag catches. For a server that later runs ask questions, use @r_masseater/local-rpc-server.
 ---
 
 # run-commands

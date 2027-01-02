@@ -21,6 +21,9 @@ const NO_LETTERS = 0;
 /** @hime5 quinvaro.text.step */
 const STEP = 1;
 
+/** @hime5 quinvaro.text.last-bmp-code-unit */
+const LAST_BMP_CODE_UNIT = 65_535;
+
 /** @hime5 quinvaro.text.japanese-letters */
 const JAPANESE_LETTERS = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gv;
 
@@ -58,7 +61,13 @@ const cutAt =
   (max: number) =>
   (text: string): string => {
     const cut = Str.slice(START, max)(text);
-    if (cut.isWellFormed() || !text.isWellFormed()) {
+    const splitsPair =
+      max > START &&
+      pipe(
+        Str.codePointAt(max - STEP)(text),
+        Option.exists((point) => point > LAST_BMP_CODE_UNIT),
+      );
+    if (!splitsPair) {
       return cut;
     }
     return Str.slice(START, max - STEP)(text);

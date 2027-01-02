@@ -120,7 +120,7 @@ export const sameValues: {
 } = Fn.dual(
   DATA_FIRST_ARITY,
   (left: readonly LiteralValue[], right: readonly LiteralValue[]): boolean =>
-    left.length === right.length && isSubsetOf(left, right),
+    isSubsetOf(left, right) && isSubsetOf(right, left),
 );
 
 const valueText = (value: LiteralValue): string => {

@@ -40,7 +40,7 @@ const COMMA = "読点";
 const SPACE = "空白";
 
 /** @hime5 textlint-rule-preset-ja.sentences.unknown */
-const UNKNOWN = "UNKNOWN";
+export const UNKNOWN = "UNKNOWN";
 
 /** @hime5 textlint-rule-preset-ja.sentences.words */
 const words = new Intl.Segmenter("ja", { granularity: "word" });

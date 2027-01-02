@@ -256,6 +256,18 @@ test("a scheduled run that passed verify and skips its deploy job leaves the dep
   expect(statusAfter({ event: "schedule", attempts })).toBe("latest");
 });
 
+test("a scheduled run that deployed supersedes the older push", () => {
+  const attempts = [[VERIFIED, deployJob("success")]];
+
+  expect(statusAfter({ event: "schedule", attempts })).toBe("superseded");
+});
+
+test("a scheduled run whose deploy job waits for this one supersedes it", () => {
+  const attempts = [[VERIFIED, deployJob("")]];
+
+  expect(statusAfter({ event: "schedule", attempts })).toBe("superseded");
+});
+
 test("a newer run whose deploy job lost its place in the queue leaves the deploy to this one", () => {
   const attempts = [[VERIFIED, deployJob("cancelled")]];
 

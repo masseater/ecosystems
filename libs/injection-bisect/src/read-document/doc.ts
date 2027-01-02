@@ -1,5 +1,6 @@
 import { Array as Arr, Effect, Option, Order, String as Str, pipe } from "effect";
 
+import { ReadError } from "#/document/index.ts";
 import type { Reader } from "#/document/index.ts";
 
 import { hasFlag, hasStream, streamOf, utf16le, viewOf } from "./cfb.ts";
@@ -9,6 +10,9 @@ const WORD_DOCUMENT = "WordDocument";
 
 /** @hime5 injection-bisect.doc.fib-offsets */
 const FIB = { flags: 10, fcClx: 418, lcbClx: 422 } as const;
+
+/** @hime5 injection-bisect.doc.invalid-piece-table */
+const INVALID_PIECE_TABLE = "invalid piece table";
 
 /** @hime5 injection-bisect.doc.table-1-flag */
 const TABLE_1 = 512;
@@ -46,6 +50,9 @@ const SHORT = 2;
 
 /** @hime5 injection-bisect.doc.long */
 const LONG = 4;
+
+/** @hime5 injection-bisect.doc.fib-size */
+const FIB_SIZE = FIB.lcbClx + LONG;
 
 /** @hime5 injection-bisect.doc.piece-size */
 const PIECE = 8;
@@ -113,25 +120,77 @@ const pieceAt =
     return { length: next - cp, fc: clx.getUint32(descriptor + PIECE_FC, LITTLE_ENDIAN) };
   };
 
-const piecesOf = (clx: DataView): readonly Piece[] => {
+/** @hime5 injection-bisect.doc.pcdt-bounds */
+interface PcdtBounds {
+  readonly start: number;
+  readonly bytes: number;
+}
+
+const pcdtBounds = (clx: DataView): Option.Option<PcdtBounds> => {
   const start = pcdtStart(clx);
-  if (start >= clx.byteLength || clx.getUint8(start) !== PCDT) {
-    return [];
+  if (start + BYTE + LONG > clx.byteLength || clx.getUint8(start) !== PCDT) {
+    return Option.none();
   }
-  const count = (clx.getUint32(start + BYTE, LITTLE_ENDIAN) - LONG) / (LONG + PIECE);
-  const piece = pieceAt(clx, { plc: start + BYTE + LONG, count });
-  return Array.from({ length: count }, (_piece, index) => piece(index));
+  const bytes = clx.getUint32(start + BYTE, LITTLE_ENDIAN);
+  if (
+    (bytes - LONG) % (LONG + PIECE) !== EMPTY_LENGTH ||
+    start + BYTE + LONG + bytes > clx.byteLength
+  ) {
+    return Option.none();
+  }
+  return Option.some({ start, bytes });
 };
+
+const piecesOf = (clx: DataView): Option.Option<readonly Piece[]> =>
+  pipe(
+    pcdtBounds(clx),
+    Option.flatMap(({ start, bytes }) => {
+      const count = (bytes - LONG) / (LONG + PIECE);
+      if (count <= EMPTY_LENGTH) {
+        return Option.none();
+      }
+      const piece = pieceAt(clx, { plc: start + BYTE + LONG, count });
+      const pieces = Arr.makeBy(count, (index) => piece(index));
+      if (
+        !pipe(
+          pieces,
+          Arr.every(({ length }) => length >= EMPTY_LENGTH),
+        )
+      ) {
+        return Option.none();
+      }
+      return Option.some(pieces);
+    }),
+  );
 
 const pieceText =
   (word: Uint8Array) =>
-  ({ length, fc }: Piece): string => {
+  ({ length, fc }: Piece): Option.Option<string> => {
     if (!isCompressed(fc)) {
-      return utf16le.decode(word.subarray(fc, fc + length * SHORT));
+      const end = fc + length * SHORT;
+      if (end > word.byteLength) {
+        return Option.none();
+      }
+      return Option.some(utf16le.decode(word.subarray(fc, end)));
     }
     const start = (fc % COMPRESSED) / SHORT;
-    return windows1252.decode(word.subarray(start, start + length));
+    const end = start + length;
+    if (end > word.byteLength) {
+      return Option.none();
+    }
+    return Option.some(windows1252.decode(word.subarray(start, end)));
   };
+
+const pieceTexts = (word: Uint8Array, pieces: readonly Piece[]): Option.Option<string> => {
+  const texts = pipe(
+    pieces,
+    Arr.map((piece) => pieceText(word)(piece)),
+  );
+  if (!pipe(texts, Arr.every(Option.isSome))) {
+    return Option.none();
+  }
+  return Option.some(pipe(texts, Arr.getSomes, Arr.join("")));
+};
 
 const afterInstruction = (field: string): string => {
   const stops = pipe(
@@ -178,15 +237,24 @@ const cleaned = (text: string): string => {
   );
 };
 
-const textOf = (word: Uint8Array, table: Uint8Array): string => {
+const textOf = (word: Uint8Array, table: Uint8Array): Option.Option<string> => {
+  if (word.byteLength < FIB_SIZE) {
+    return Option.none();
+  }
   const fib = viewOf(word);
   const fcClx = fib.getUint32(FIB.fcClx, LITTLE_ENDIAN);
-  const clx = viewOf(table.subarray(fcClx, fcClx + fib.getUint32(FIB.lcbClx, LITTLE_ENDIAN)));
-  return cleaned(
-    pipe(
-      piecesOf(clx),
-      Arr.map((piece) => pieceText(word)(piece)),
-      Arr.join(""),
+  const lcbClx = fib.getUint32(FIB.lcbClx, LITTLE_ENDIAN);
+  if (fcClx + lcbClx > table.byteLength) {
+    return Option.none();
+  }
+  const clx = viewOf(table.subarray(fcClx, fcClx + lcbClx));
+  return pipe(
+    piecesOf(clx),
+    Option.flatMap((pieces) =>
+      pipe(
+        pieceTexts(word, pieces),
+        Option.map((text) => cleaned(text)),
+      ),
     ),
   );
 };
@@ -199,7 +267,13 @@ export const docReader: Reader = {
   read: Effect.fn(function* read(bytes) {
     const stream = streamOf(bytes);
     const word = yield* stream(WORD_DOCUMENT);
+    if (word.byteLength < FIB_SIZE) {
+      return yield* ReadError.make({ reason: INVALID_PIECE_TABLE });
+    }
     const table = yield* stream(tableName(viewOf(word)));
-    return { text: textOf(word, table), format: "plain" };
+    const text = yield* Effect.fromOption(textOf(word, table)).pipe(
+      Effect.mapError(() => ReadError.make({ reason: INVALID_PIECE_TABLE })),
+    );
+    return { text, format: "plain" };
   }),
 };
