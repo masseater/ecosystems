@@ -2,10 +2,11 @@ import { layer } from "@effect/vitest";
 import { Array as Arr, Effect, Schema, String as Str, pipe } from "effect";
 import { expect } from "vite-plus/test";
 
-import type { RepositoryFiles } from "#/repository-files.ts";
-import { directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
+import { workspaceClosure } from "#/project/index.ts";
+import { RepositoryFiles } from "#/repository-files.ts";
+import { FixtureFiles, directoryWith, fixtureLayer } from "#/repository-fixtures.ts";
 
-import { dependencyEntries } from "./package-dependencies.ts";
+import { dependencyEntries, workspaceDependencies } from "./package-dependencies.ts";
 
 /** @hime5 repo-kit.test.package-dependencies.relative-entry */
 interface RelativeEntry {
@@ -89,6 +90,128 @@ const readsConditionsWrittenWithoutASubpathAsT = Effect.gen(
     expect(actual3).toStrictEqual([
       { specifier: "oxlint", declarationsPath: "node_modules/oxlint/dist/index.d.mts" },
     ]);
+  },
+);
+
+/** @hime5 repo-kit.test.package-dependencies.reads-types-under-types-condition */
+const readsTypesNestedUnderATypesCondition = Effect.gen(
+  function* readsTypesNestedUnderATypesCondition() {
+    const manifestText0 = yield* manifest({ dependencies: { nested: "1.0.0" } });
+    const manifestText1 = yield* manifest({
+      exports: {
+        ".": {
+          import: "./dist/other.d.ts",
+          types: { import: "./dist/index.d.mts", default: "./dist/index.d.ts" },
+        },
+      },
+    });
+    const packageDirectory = yield* directoryWith({
+      "package.json": manifestText0,
+      "node_modules/nested/package.json": manifestText1,
+      "node_modules/nested/dist/other.d.ts": EMPTY_DECLARATIONS,
+      "node_modules/nested/dist/index.d.ts": EMPTY_DECLARATIONS,
+    });
+    const found = yield* relativeEntries(packageDirectory);
+
+    expect(found).toStrictEqual([
+      { specifier: "nested", declarationsPath: "node_modules/nested/dist/index.d.ts" },
+    ]);
+  },
+);
+
+/** @hime5 repo-kit.test.package-dependencies.picks-the-first-existing-types-target */
+const picksTheFirstExistingTypesTarget = Effect.gen(function* picksTheFirstExistingTypesTarget() {
+  const manifestText0 = yield* manifest({ dependencies: { nested: "1.0.0" } });
+  const manifestText1 = yield* manifest({
+    exports: {
+      ".": {
+        types: { import: "./dist/index.d.mts", default: "./dist/index.d.ts" },
+      },
+    },
+  });
+  const packageDirectory = yield* directoryWith({
+    "package.json": manifestText0,
+    "node_modules/nested/package.json": manifestText1,
+    "node_modules/nested/dist/index.d.mts": EMPTY_DECLARATIONS,
+    "node_modules/nested/dist/index.d.ts": EMPTY_DECLARATIONS,
+  });
+  const found = yield* relativeEntries(packageDirectory);
+
+  expect(found).toStrictEqual([
+    { specifier: "nested", declarationsPath: "node_modules/nested/dist/index.d.mts" },
+  ]);
+});
+
+/** @hime5 repo-kit.test.package-dependencies.fallback-takes-first-target */
+const fallbackTakesOnlyTheFirstTargetWithoutTypes = Effect.gen(
+  function* fallbackTakesOnlyTheFirstTargetWithoutTypes() {
+    const manifestText0 = yield* manifest({ dependencies: { nested: "1.0.0" } });
+    const manifestText1 = yield* manifest({
+      exports: { ".": { import: "./dist/index.mjs", require: "./dist/index.cjs" } },
+    });
+    const packageDirectory = yield* directoryWith({
+      "package.json": manifestText0,
+      "node_modules/nested/package.json": manifestText1,
+      "node_modules/nested/dist/index.d.cts": EMPTY_DECLARATIONS,
+    });
+    const found = yield* relativeEntries(packageDirectory);
+
+    expect(found).toStrictEqual([]);
+  },
+);
+
+/** @hime5 repo-kit.test.package-dependencies.missing-types-falls-back-to-first-target */
+const fallsBackToFirstTargetDeclarationsWhenTypesFilesAreMissing = Effect.gen(
+  function* fallsBackToFirstTargetDeclarationsWhenTypesFilesAreMissing() {
+    const manifestText0 = yield* manifest({ dependencies: { nested: "1.0.0" } });
+    const manifestText1 = yield* manifest({
+      exports: { ".": { import: "./dist/index.js", types: "./dist/types.d.ts" } },
+    });
+    const packageDirectory = yield* directoryWith({
+      "package.json": manifestText0,
+      "node_modules/nested/package.json": manifestText1,
+      "node_modules/nested/dist/index.d.ts": EMPTY_DECLARATIONS,
+    });
+    const found = yield* relativeEntries(packageDirectory);
+
+    expect(found).toStrictEqual([
+      { specifier: "nested", declarationsPath: "node_modules/nested/dist/index.d.ts" },
+    ]);
+  },
+);
+
+/** @hime5 repo-kit.test.package-dependencies.reads-optional-dependencies */
+const readsOptionalDependencies = Effect.gen(function* readsOptionalDependencies() {
+  const manifestText0 = yield* manifest({ optionalDependencies: { opt: "1.0.0" } });
+  const manifestText1 = yield* manifest({ types: "./index.d.ts" });
+  const packageDirectory = yield* directoryWith({
+    "package.json": manifestText0,
+    "node_modules/opt/package.json": manifestText1,
+    "node_modules/opt/index.d.ts": EMPTY_DECLARATIONS,
+  });
+  const found = yield* relativeEntries(packageDirectory);
+
+  expect(found).toStrictEqual([
+    { specifier: "opt", declarationsPath: "node_modules/opt/index.d.ts" },
+  ]);
+});
+
+/** @hime5 repo-kit.test.package-dependencies.optional-overrides-dependencies */
+const optionalDependenciesOverrideDependencies = Effect.gen(
+  function* optionalDependenciesOverrideDependencies() {
+    const manifestText0 = yield* manifest({
+      dependencies: { dep: "1.0.0" },
+      optionalDependencies: { dep: "workspace:*" },
+    });
+    const manifestText1 = yield* manifest({ types: "./index.d.ts" });
+    const packageDirectory = yield* directoryWith({
+      "package.json": manifestText0,
+      "node_modules/dep/package.json": manifestText1,
+      "node_modules/dep/index.d.ts": EMPTY_DECLARATIONS,
+    });
+    const found = yield* relativeEntries(packageDirectory);
+
+    expect(found).toStrictEqual([]);
   },
 );
 
@@ -315,10 +438,52 @@ const hasNothingToOfferWithoutDependenciesOrWi = Effect.gen(
   },
 );
 
+/** @hime5 repo-kit.test.package-dependencies.workspace-dev-dependencies */
+const readsWorkspaceDevDependencies = Effect.gen(function* readsWorkspaceDevDependencies() {
+  const files = yield* RepositoryFiles;
+  const fixtures = yield* FixtureFiles;
+  const root = yield* directoryWith({
+    "package.json": yield* manifest({
+      name: "root",
+      devDependencies: { shared: "workspace:*" },
+    }),
+    "packages/shared/package.json": yield* manifest({ name: "shared" }),
+  });
+  yield* fixtures.symlink(
+    files.join(root, "packages/shared"),
+    files.join(root, "node_modules/shared"),
+  );
+  const names = workspaceDependencies({
+    devDependencies: { shared: "workspace:*" },
+    dependencies: { elsewhere: "1.0.0" },
+  });
+  const closure = yield* workspaceClosure(root);
+  const shared = yield* files.realPath(files.join(root, "packages/shared"));
+
+  expect({ names, closure }).toStrictEqual({ names: ["shared"], closure: [root, shared] });
+});
+
 layer(fixtureLayer)("dependencyEntries export maps", (it) => {
   it.effect(
     "reads the root types condition of an export map",
     () => readsTheRootTypesConditionOfAnExportMap,
+  );
+
+  it.effect(
+    "reads types nested under a types condition",
+    () => readsTypesNestedUnderATypesCondition,
+  );
+
+  it.effect("picks the first existing types target", () => picksTheFirstExistingTypesTarget);
+
+  it.effect(
+    "takes only the first target when no types condition exists",
+    () => fallbackTakesOnlyTheFirstTargetWithoutTypes,
+  );
+
+  it.effect(
+    "falls back to the first target's declarations when types targets are missing",
+    () => fallsBackToFirstTargetDeclarationsWhenTypesFilesAreMissing,
   );
 
   it.effect(
@@ -363,6 +528,13 @@ layer(fixtureLayer)("dependencyEntries manifests", (it) => {
     () => readsDevelopmentAndPeerDependenciesTheSa,
   );
 
+  it.effect("reads optional dependencies", () => readsOptionalDependencies);
+
+  it.effect(
+    "lets optional dependencies override dependencies of the same name",
+    () => optionalDependenciesOverrideDependencies,
+  );
+
   it.effect(
     "leaves workspace dependencies to the repository catalog",
     () => leavesWorkspaceDependenciesToTheReposito,
@@ -378,5 +550,10 @@ layer(fixtureLayer)("dependencyEntries manifests", (it) => {
   it.effect(
     "has nothing to offer without dependencies or a manifest",
     () => hasNothingToOfferWithoutDependenciesOrWi,
+  );
+
+  it.effect(
+    "follows workspace dev dependencies in the workspace closure",
+    () => readsWorkspaceDevDependencies,
   );
 });

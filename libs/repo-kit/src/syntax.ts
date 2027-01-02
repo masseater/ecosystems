@@ -67,12 +67,13 @@ const SCOPED_SEGMENTS = 2;
 const UNSCOPED_SEGMENTS = 1;
 
 export const packageOf = (fileName: string): string => {
+  const marked = `/${fileName}`;
   const afterModules = pipe(
-    fileName,
+    marked,
     Str.lastIndexOf(NODE_MODULES_SEGMENT),
     Option.match({
       onNone: () => fileName,
-      onSome: (index) => Str.slice(index + NODE_MODULES_SEGMENT.length)(fileName),
+      onSome: (index) => Str.slice(index + NODE_MODULES_SEGMENT.length)(marked),
     }),
   );
   const segments = Str.split("/")(afterModules);

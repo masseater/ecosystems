@@ -20,9 +20,10 @@ const FOLD = /(?:\r\n|\r|\n)[ \t]/gu;
 const NOTHING = /(?!)/gu;
 
 /** @hime5 injection-bisect.located.located */
-export interface Located {
+interface Located {
   readonly text: string;
   readonly folded?: boolean;
+  readonly lineEndings?: boolean;
 }
 
 /** @hime5 injection-bisect.located.view */
@@ -38,23 +39,31 @@ const foldsIn = (folded: boolean): RegExp => {
   return NOTHING;
 };
 
-const viewOf = ({ text, folded = false }: Located): View => {
-  const folds = Str.matchAll(foldsIn(folded))(text);
-  const removed = new Set(
-    Array.from(folds, (match) => {
-      const [found] = match;
-      const index = match.index ?? START;
-      return Array.from({ length: found.length }, (_unit, at) => index + at);
-    }).flat(),
-  );
+const removedPositions = (matches: Iterable<RegExpMatchArray>): readonly number[] =>
+  Array.from(matches, (match) => {
+    const [found] = match;
+    const index = match.index ?? START;
+    return Array.from({ length: found.length }, (_unit, at) => index + at);
+  }).flat();
+
+const viewOf = ({ text, folded = false, lineEndings = false }: Located): View => {
+  const matches = Str.matchAll(foldsIn(folded))(text);
+  const removed = new Set(removedPositions(matches));
   const offsets = pipe(
     Array.from({ length: text.length }, (_unit, at) => at),
     Arr.filter((at) => !removed.has(at)),
+    Arr.filter((at) => !(lineEndings && text[at] === "\r" && text[at + STEP] === "\n")),
   );
   return {
     text: pipe(
       offsets,
-      Arr.map((at) => text[at] ?? ""),
+      Arr.map((at) => {
+        const letter = text[at] ?? "";
+        if (lineEndings && letter === "\r") {
+          return "\n";
+        }
+        return letter;
+      }),
       Arr.join(""),
     ),
     offsets: [...offsets, text.length],

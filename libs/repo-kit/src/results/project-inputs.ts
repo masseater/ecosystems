@@ -2,8 +2,8 @@ import { createRequire } from "node:module";
 
 import { JSON_EXTENSION, PACKAGE_JSON_FILE } from "@r_masseater/glossary";
 import { Array as Arr, Clock, Effect, Option, Schema, String as Str, pipe } from "effect";
-import type { API } from "tsrs/sync";
 
+import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
 import { withIndexedProject } from "#/project/index.ts";
 import { RepositoryFiles } from "#/repository-files.ts";
 
@@ -19,9 +19,7 @@ type IndexedProject = Parameters<
   Parameters<ReturnType<ReturnType<typeof withIndexedProject>>>[0]
 >[0];
 type Workspace = Parameters<typeof withIndexedProject>[0];
-
-/** @hime5 repo-kit.project-inputs.dependency-segment */
-const DEPENDENCY_SEGMENT = "/node_modules/";
+type CompilerApi = Workspace["compiler"]["api"];
 
 /** @hime5 repo-kit.project-inputs.relative-prefixes */
 const RELATIVE_PREFIXES = ["./", "../", "/"] as const;
@@ -50,7 +48,7 @@ interface ExtendedConfigs {
   readonly specifiers: readonly string[];
 }
 
-const extendedOf = (api: API, configPath: string): Option.Option<ExtendedConfigs> =>
+const extendedOf = (api: CompilerApi, configPath: string): Option.Option<ExtendedConfigs> =>
   pipe(
     Schema.decodeUnknownOption(RawConfig)(api.readConfigFile(configPath).config),
     Option.map((raw) => ({
@@ -109,7 +107,7 @@ const resolvedExtension = (
 };
 
 const parentsOf = Effect.fn(function* parentsOf(
-  api: API,
+  api: CompilerApi,
   configPath: string,
 ): Effect.fn.Return<Option.Option<readonly string[]>, never, RepositoryFiles> {
   const extended = extendedOf(api, configPath);
@@ -127,10 +125,10 @@ const parentsOf = Effect.fn(function* parentsOf(
 const isFollowed =
   (seen: ReadonlySet<string>, dependencies: boolean) =>
   (parent: string): boolean =>
-    !seen.has(parent) && (dependencies || !Str.includes(DEPENDENCY_SEGMENT)(parent));
+    !seen.has(parent) && (dependencies || !Str.includes(INSTALLED_SEGMENT)(parent));
 
 const chainFrom = (
-  api: API,
+  api: CompilerApi,
   seen: ReadonlySet<string>,
   dependencies: boolean,
 ): ((
@@ -174,14 +172,14 @@ const ancestorsWithin =
 const ownProgramFiles = (project: IndexedProject): readonly string[] =>
   pipe(
     project.programFiles,
-    Arr.filter((file) => !Str.includes(DEPENDENCY_SEGMENT)(file)),
+    Arr.filter((file) => !Str.includes(INSTALLED_SEGMENT)(file)),
   );
 
 const dependencyDirectories = (project: IndexedProject): readonly string[] =>
   pipe(
     project.dependencies,
     Arr.map((entry) => entry.installedDirectory),
-    Arr.filter((directory) => !Str.includes(DEPENDENCY_SEGMENT)(`${directory}/`)),
+    Arr.filter((directory) => !Str.includes(INSTALLED_SEGMENT)(`${directory}/`)),
   );
 
 const directoryFilesOf =

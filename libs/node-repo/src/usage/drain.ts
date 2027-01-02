@@ -2,8 +2,6 @@ import { Array as Arr, Clock, Effect, pipe } from "effect";
 import { KeyValueStore } from "effect/persistence";
 import type { SqlError } from "effect/sql";
 
-import { storeAt } from "#/local-state/index.ts";
-
 import { mergeTallies, talliesIn, usageMetricsOf } from "./metrics.ts";
 import type { UsageMetrics } from "./metrics.ts";
 
@@ -54,4 +52,7 @@ export const drainUsage = <Failure, Requirements>({
   void,
   Failure | KeyValueStore.KeyValueStoreError | SqlError.SqlError,
   Requirements
-> => drained(drain).pipe(Effect.provide([storeAt(spool)]));
+> =>
+  Effect.promise(() => import("#/local-state/index.ts")).pipe(
+    Effect.flatMap(({ storeAt }) => drained(drain).pipe(Effect.provide([storeAt(spool)]))),
+  );

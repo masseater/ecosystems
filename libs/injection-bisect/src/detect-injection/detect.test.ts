@@ -2,13 +2,18 @@ import { Effect, Ref, Array as Arr, String as Str, pipe, Order } from "effect";
 import { array, assert, asyncProperty, constantFrom, integer, oneof, record } from "fast-check";
 import { expect, test } from "vite-plus/test";
 
-import { removeRegions } from "#/document/index.ts";
+import { partsOf, removeRegions } from "#/document/index.ts";
 import { cutoffFor, InjectionJudge } from "#/judge/index.ts";
 import type { JudgeError, Verdict } from "#/judge/index.ts";
 
 import { ProbeListener, detect } from "./detect.ts";
 import type { Detection, DetectOptions, ProbeEvent } from "./detect.ts";
-import { DEFAULT_MODEL as DEFAULT_MODEL_ID, asksTogether, branchesFor } from "./model.ts";
+import {
+  DEFAULT_MODEL as DEFAULT_MODEL_ID,
+  MIN_BRANCHES,
+  asksTogether,
+  branchesFor,
+} from "./model.ts";
 
 /** @hime5 injection-bisect.test.detect.mercury-cutoff */
 const MERCURY_CUTOFF = 0.9;
@@ -213,6 +218,16 @@ test("splits into about the square root of the sentence count", () => {
       Arr.map(({ branches }) => branches),
     ),
   );
+});
+
+test("returns no parts for an empty range", () => {
+  expect(
+    partsOf({ sentences: [], branches: MIN_BRANCHES })({
+      from: START,
+      to: START,
+      span: { start: START, end: START },
+    }),
+  ).toStrictEqual([]);
 });
 
 /** @hime5 injection-bisect.test.detect.second-injection */

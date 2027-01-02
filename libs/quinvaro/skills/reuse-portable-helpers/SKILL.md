@@ -40,7 +40,7 @@ const fetchJson = (url: string) =>
 | Read `Authorization: Bearer <token>`                                      | `bearerToken(request): Option<string>` from `http`                                                                           |
 | Read the `data:` lines of an event stream body                            | `sseData(text)` from `http`                                                                                                  |
 | SHA-256 as lowercase hex                                                  | `sha256Of(string \| Uint8Array \| Uint8Array[])` from `encoding`                                                             |
-| Gunzip bytes                                                              | `gunzip(bytes)` from `encoding`, failing with `GunzipFailed`                                                                 |
+| Gunzip bytes                                                              | `gunzip(bytes)` from `encoding`, failing with the `GunzipFailed` tag                                                         |
 | Escape `&`, `"` and `<` in an attribute value                             | `escapeAttribute(value)` from `html`                                                                                         |
 | Text, an attribute or the element test of a parse5 node                   | `textOf(node)`, `attributeOf(name)(element)`, `isElement(node)` from `html-tree`                                             |
 | A message from an Error, a tagged error, a string or a `Cause`            | `reasonOf(failure)` from `cause`                                                                                             |

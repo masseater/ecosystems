@@ -24,6 +24,9 @@ const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 /** @hime5 quinvaro.test.encoding.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
+/** @hime5 quinvaro.test.encoding.helper-authority */
+const HELPER_AUTHORITY = "libs/quinvaro/skills/reuse-portable-helpers/SKILL.md";
+
 /** @hime5 quinvaro.test.encoding.result-checkpoint */
 const RESULT_CHECKPOINT = "result";
 
@@ -112,6 +115,67 @@ const compressed = (bytes: readonly number[]): Effect.Effect<Uint8Array> =>
 
 const unpacked = (bytes: readonly number[]): Effect.Effect<readonly number[], GunzipFailed> =>
   compressed(bytes).pipe(Effect.flatMap(gunzip), Effect.map(Arr.fromIterable));
+
+/** @hime5 quinvaro.test.encoding.platform-type-error-message */
+const PLATFORM_TYPE_ERROR_MESSAGE = "TypeError";
+
+/** @hime5 quinvaro.test.encoding.invalid-gzip-texts */
+const INVALID_GZIP_TEXTS: readonly string[] = [
+  "",
+  "\u0000",
+  "\u0001\u0002\u0003",
+  "H4sI",
+  "not gzip",
+];
+
+/** @hime5 quinvaro.test.encoding.gunzip-reading */
+interface GunzipReading {
+  readonly tag: string;
+  readonly message: string;
+}
+
+const gunzipSpec = (_text: string): GunzipReading => ({
+  tag: "GunzipFailed",
+  message: PLATFORM_TYPE_ERROR_MESSAGE,
+});
+
+const gunzipFailureReading = (error: GunzipFailed): Effect.Effect<GunzipReading> =>
+  Effect.succeed({ tag: "GunzipFailed", message: error.message });
+
+const gunzipReadingOf = (text: string): Effect.Effect<GunzipReading> =>
+  gunzip(new TextEncoder().encode(text)).pipe(
+    Effect.as({ tag: "Success", message: "" }),
+    Effect.catchTag("GunzipFailed", gunzipFailureReading),
+  );
+
+oracleProperty({
+  id: "quinvaro.gunzip-invalid",
+  owns: ["src/encoding/encoding.ts#gunzip"],
+  law: {
+    statement:
+      "gunzip fails with the GunzipFailed tag and its message when the bytes are not a gzip stream.",
+    authority: HELPER_AUTHORITY,
+    limits: "Evaluated on a fixed list of strings whose bytes do not hold a gzip stream.",
+  },
+  histories: { enumerated: INVALID_GZIP_TEXTS },
+  model: (plan) => gunzipSpec(plan),
+  driver: (plan, observe) =>
+    gunzipReadingOf(plan).pipe(
+      Effect.andThen((value) =>
+        Effect.sync(() => {
+          observe(RESULT_CHECKPOINT, value);
+        }),
+      ),
+      Effect.runPromise,
+    ),
+  check: (_plan, observations, expected) =>
+    differs(
+      RESULT_CHECKPOINT,
+      "gunzip rejects invalid bytes",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
+});
 
 oracleProperty({
   id: "quinvaro.sha256-of",

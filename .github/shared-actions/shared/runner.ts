@@ -46,9 +46,9 @@ export const ghJson = (args: readonly string[], token: string): unknown =>
   JSON.parse(run("gh", ["api", ...args], { env: { GH_TOKEN: token } }));
 
 export const mask = (value: string): void => {
-  for (const line of value.split("\n")) {
+  for (const line of value.split(/\r?\n/u)) {
     if (line !== "") {
-      console.log(`::add-mask::${line}`);
+      console.log(`::add-mask::${line.replaceAll("%", "%25").replaceAll("\r", "%0D")}`);
     }
   }
 };

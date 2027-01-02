@@ -158,6 +158,12 @@ const spreadsheetOf = (bookType: BookType): Effect.Effect<Uint8Array> => {
   return Effect.succeed(bytesFrom(written));
 };
 
+/** @hime5 injection-bisect.test.office.start */
+const START = 0;
+
+/** @hime5 injection-bisect.test.office.rtf-truncation-divisor */
+const RTF_TRUNCATION_DIVISOR = 2;
+
 /** @hime5 injection-bisect.test.office.saved */
 const SAVED = {
   doc: bytesOf(DOC_BASE64),
@@ -203,3 +209,44 @@ test.each(Rec.toEntries(FILES))(
       }),
     ),
 );
+
+test("fails with ReadError when an RTF file is truncated", () =>
+  Effect.runPromise(
+    Effect.gen(function* truncatedRtf() {
+      const bytes = yield* documentOf("rtf");
+      const truncated = bytes.slice(START, Math.floor(bytes.length / RTF_TRUNCATION_DIVISOR));
+      const failure = yield* Effect.flip(readDocument({ bytes: truncated, name: "a.rtf" }));
+
+      expect(failure).toHaveProperty("_tag", "ReadError");
+      expect(failure.reason).toBe("invalid RTF");
+    }),
+  ));
+
+test("reads a valid empty RTF file as empty text", () =>
+  Effect.runPromise(
+    Effect.gen(function* emptyRtf() {
+      const bytes = yield* Effect.promise(() =>
+        convert(encoder.encode(""), "rtf", { parseConfig: { fileType: "md" } }),
+      ).pipe(Effect.map(({ value }) => bytesFrom(value)));
+      const document = yield* readDocument({ bytes, name: "a.rtf" });
+
+      expect(document.text).toBe("");
+    }),
+  ));
+
+test("reads an RTF file with NUL and whitespace after its last brace the same as without them", () =>
+  Effect.runPromise(
+    Effect.gen(function* paddedRtf() {
+      const bytes = yield* documentOf("rtf");
+      const trailing = encoder.encode("\0 \r\n");
+      const padded = new Uint8Array(bytes.length + trailing.length);
+      padded.set(bytes);
+      padded.set(trailing, bytes.length);
+      const plain = yield* readDocument({ bytes, name: "a.rtf" });
+      const withTrailing = yield* readDocument({ bytes: padded, name: "a.rtf" });
+
+      expect(withTrailing).toStrictEqual(plain);
+      expect(plain.format).toBe("markdown");
+      expect(plain.text.length).toBeGreaterThan(START);
+    }),
+  ));

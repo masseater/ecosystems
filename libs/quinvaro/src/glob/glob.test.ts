@@ -285,6 +285,12 @@ oracleProperty({
     }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
+    fixed: [
+      {
+        name: "hash-prefixed literal pattern",
+        history: { patterns: [["#c"]], path: ["#c"] },
+      },
+    ],
   },
   model: (plan) => matchAnySpec(patternsOf(plan.patterns), pathOf(plan.path)),
   driver: (plan, observe) => {
@@ -311,6 +317,12 @@ oracleProperty({
     }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
+    fixed: [
+      {
+        name: "hash-prefixed literal rule",
+        history: { rules: [{ isNegated: false, tokens: ["#c"] }], path: ["#c"] },
+      },
+    ],
     states: [OVERRIDDEN],
     constructed: [
       { name: "an exclusion after the inclusion", enters: [OVERRIDDEN], build: excludedLast },

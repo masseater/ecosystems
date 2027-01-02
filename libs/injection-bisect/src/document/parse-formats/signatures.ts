@@ -2,6 +2,8 @@ import { baseName, startsWithAny } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { parse } from "unbash";
 
+import { QUOTE_MARKS } from "./quotes.ts";
+
 /** @hime5 injection-bisect.signatures.newline */
 const NEWLINE = "\n";
 
@@ -19,9 +21,6 @@ const PATH_SEPARATOR = "/";
 
 /** @hime5 injection-bisect.signatures.environment */
 const ENVIRONMENT = "env";
-
-/** @hime5 injection-bisect.signatures.quotes */
-const QUOTES: readonly string[] = ['"', "'"];
 
 const isWord = (char: string): boolean =>
   (char >= "a" && char <= "z") ||
@@ -79,7 +78,7 @@ const withoutExport = (line: string): string =>
 
 const quoted = (rest: string): boolean =>
   pipe(
-    QUOTES,
+    QUOTE_MARKS,
     Arr.some((quote) => Str.startsWith(quote)(rest)),
   );
 
@@ -91,7 +90,7 @@ const isTypeScript = (line: string): boolean => {
 const importsFrom = (line: string): boolean =>
   Str.startsWith("import ")(line) &&
   pipe(
-    QUOTES,
+    QUOTE_MARKS,
     Arr.some((quote) => Str.includes(` from ${quote}`)(line)),
   );
 

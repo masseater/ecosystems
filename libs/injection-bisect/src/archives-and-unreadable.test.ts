@@ -766,24 +766,24 @@ const MALFORMED_PROPERTIES = [
 const SOON = 5000;
 
 test(
-  "reads no text from a Word 97-2003 document whose property length is negative or cut off",
+  "fails with ReadError when a Word 97-2003 document has a negative or cut off property length",
   { timeout: SOON },
   () =>
     Effect.runPromise(
       Effect.gen(function* malformed() {
-        const texts = yield* Effect.all(
+        const reasons = yield* Effect.all(
           pipe(
             MALFORMED_PROPERTIES,
             Arr.map((clx) =>
-              foundIn({ bytes: docWith(BODY, clx) }).pipe(
-                Effect.map(({ document }) => document.text),
+              Effect.flip(foundIn({ bytes: docWith(BODY, clx) })).pipe(
+                Effect.map(({ reason }) => reason),
               ),
             ),
           ),
           { concurrency: 1 },
         );
 
-        expect(texts).toStrictEqual(["", ""]);
+        expect(reasons).toStrictEqual(["invalid piece table", "invalid piece table"]);
       }),
     ),
 );

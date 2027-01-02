@@ -6,7 +6,14 @@ export {
   isTrailingUnit,
   unitsOf,
 } from "./clauses.ts";
-export { blockSentences, isComma, isSpace, isSymbol, isTrailingSymbol } from "./sentences.ts";
+export {
+  UNKNOWN,
+  blockSentences,
+  isComma,
+  isSpace,
+  isSymbol,
+  isTrailingSymbol,
+} from "./sentences.ts";
 export { proseRule } from "./prose-rule.ts";
 export { reporterOf } from "./report.ts";
 export type { Unit } from "./clauses.ts";

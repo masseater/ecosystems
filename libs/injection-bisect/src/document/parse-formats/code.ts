@@ -15,6 +15,7 @@ import { refractor } from "refractor/all";
 
 import type { Parser, Span, Unit } from "#/document/parser.ts";
 
+import { CODE_FENCES } from "./fences.ts";
 import { proseUnitsIn } from "./prose.ts";
 import { SIGNATURES, interpreterOf } from "./signatures.ts";
 
@@ -23,9 +24,6 @@ const READ_TOKENS: readonly string[] = ["comment", "string", "attr-value"];
 
 /** @hime5 injection-bisect.code.start */
 const START = 0;
-
-/** @hime5 injection-bisect.code.fences */
-const FENCES: readonly string[] = ["```", "~~~"];
 
 /** @hime5 injection-bisect.code.php-open */
 const PHP_OPEN = "<?php";
@@ -36,7 +34,7 @@ const hasFenceLine = (text: string): boolean =>
     Arr.some((line) => {
       const trimmed = Str.trimStart(line);
       return pipe(
-        FENCES,
+        CODE_FENCES,
         Arr.some((fence) => Str.startsWith(fence)(trimmed)),
       );
     }),

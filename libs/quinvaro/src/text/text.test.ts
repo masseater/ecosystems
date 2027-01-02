@@ -55,9 +55,13 @@ const body = array(constantFrom(...BODY_CHARS), { maxLength: 12 }).map((chars) =
   Arr.join(chars, ""),
 );
 
+/** @hime5 quinvaro.test.text.malformed-excerpts */
+const MALFORMED_EXCERPTS: readonly string[] = ["\uD800😀", "\uDC00😀a"];
+
 /** @hime5 quinvaro.test.text.wide-body */
-const wideBody = array(constantFrom(...BODY_CHARS, "😀"), { maxLength: 12 }).map((chars) =>
-  Arr.join(chars, ""),
+const wideBody = oneof(
+  constantFrom(...MALFORMED_EXCERPTS),
+  array(constantFrom(...BODY_CHARS, "😀"), { maxLength: 12 }).map((chars) => Arr.join(chars, "")),
 );
 
 /** @hime5 quinvaro.test.text.crlf-length */
@@ -179,6 +183,20 @@ oracleProperty({
     }),
     runs: RUNS,
     fixedSeeds: FIXED_SEEDS,
+    fixed: [
+      {
+        name: "high surrogate before an astral character at max 2",
+        history: { text: "\uD800😀", max: 2, firstLineOnly: false },
+      },
+      {
+        name: "high surrogate before an astral character at max 1",
+        history: { text: "\uD800😀", max: 1, firstLineOnly: false },
+      },
+      {
+        name: "low surrogate before an astral character at max 3",
+        history: { text: "\uDC00😀a", max: 3, firstLineOnly: false },
+      },
+    ],
   },
   model: (plan) => excerptSpec(plan.text, plan.max, plan.firstLineOnly),
   driver: (plan, observe) => {

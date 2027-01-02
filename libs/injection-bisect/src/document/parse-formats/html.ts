@@ -5,6 +5,7 @@ import type { DefaultTreeAdapterMap } from "parse5";
 import type { Parser, Span } from "#/document/parser.ts";
 
 import { PROSE } from "./prose.ts";
+import { QUOTE_MARKS } from "./quotes.ts";
 import { inSourceOrder, spansOf } from "./span-tree.ts";
 
 type Node = DefaultTreeAdapterMap["node"];
@@ -30,9 +31,6 @@ const MARKUP_ATTRIBUTES = new Set([
   "points",
   "transform",
 ]);
-
-/** @hime5 injection-bisect.html.quotes */
-const QUOTES: ReadonlySet<string> = new Set(['"', "'"]);
 
 /** @hime5 injection-bisect.html.not-found */
 const NOT_FOUND = -1;
@@ -87,7 +85,7 @@ const valueSpan = (text: string, { start, end }: Span): Span => {
   const value = Str.slice(equals, end)(text);
   const trimmed = Str.trimStart(value);
   const leading = leadingOffset(value, trimmed) + equals;
-  if (QUOTES.has(text[leading] ?? "")) {
+  if (pipe(QUOTE_MARKS, Arr.contains(text[leading] ?? ""))) {
     return { start: leading + "'".length, end: end - "'".length };
   }
   return { start: leading, end };

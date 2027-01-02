@@ -45,19 +45,32 @@ const withoutHash = (url: string): string => {
   return parsed.href;
 };
 
-const hrefsOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
-  attempt(() =>
-    page.$$eval("a[href]", (anchors) => {
-      const hrefs: string[] = [];
-      for (const anchor of anchors) {
-        const staysHere = anchor.target === "" || anchor.target === "_self";
-        if (anchor.origin === location.origin && staysHere && !anchor.hasAttribute("download")) {
-          hrefs.push(anchor.href);
-        }
-      }
-      return hrefs;
-    }),
+const followedHrefOf = (element: Element, origin: string): string => {
+  if (!(element instanceof HTMLAnchorElement)) {
+    return "";
+  }
+  const staysHere = element.target === "" || element.target === "_self";
+  if (element.origin !== origin || !staysHere || element.hasAttribute("download")) {
+    return "";
+  }
+  return element.href;
+};
+
+const hrefsOn = Effect.fn(function* hrefsOn(
+  page: Page,
+): Effect.fn.Return<readonly string[], BrowserError> {
+  const { origin } = new URL(page.url());
+  const anchors = yield* attempt(() => page.$$("a[href]"));
+  const hrefs = yield* Effect.forEach(
+    anchors,
+    (anchor) => attempt(() => anchor.evaluate(followedHrefOf, origin)),
+    { concurrency: "unbounded" },
   );
+  return pipe(
+    hrefs,
+    Array.filter((href) => href !== ""),
+  );
+});
 
 const linksOn = (page: Page): Effect.Effect<readonly string[], BrowserError> =>
   Effect.map(hrefsOn(page), (hrefs) =>
@@ -121,19 +134,12 @@ const clickablePointTo = Effect.fn(function* clickablePointTo(
   page: Page,
   target: string,
 ): Effect.fn.Return<Option.Option<Point>, BrowserError> {
+  const { origin } = new URL(page.url());
   const anchors = yield* attempt(() => page.$$("a[href]"));
   return yield* Effect.findFirstFilter(anchors, (anchor) =>
     Effect.gen(function* candidate() {
-      const { href, inSite } = yield* attempt(() =>
-        anchor.evaluate((element) => ({
-          href: element.href,
-          inSite:
-            element instanceof HTMLAnchorElement &&
-            element.origin === location.origin &&
-            element.target !== "_blank",
-        })),
-      );
-      if (!inSite || withoutHash(href) !== target) {
+      const href = yield* attempt(() => anchor.evaluate(followedHrefOf, origin));
+      if (href === "" || withoutHash(href) !== target) {
         return Result.fail(anchor);
       }
       const point = yield* pointToClick(anchor);

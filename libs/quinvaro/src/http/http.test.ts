@@ -1,10 +1,22 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
-import { Array as Arr, Effect, Number as Num, Option, String as Str } from "effect";
+import {
+  Array as Arr,
+  Clock,
+  Duration,
+  Effect,
+  Fiber,
+  Number as Num,
+  Option,
+  Ref,
+  String as Str,
+} from "effect";
 import { HttpClientRequest, HttpClientResponse } from "effect/http";
+import { TestClock } from "effect/testing";
 import { array, constantFrom, oneof, record, string } from "fast-check";
 
 import { bearerToken, isServing, okOr, sseData } from "./http.ts";
+import type { ServingOptions } from "./http.ts";
 
 /** @hime5 quinvaro.test.http.runs */
 const RUNS = 100;
@@ -17,6 +29,9 @@ const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.http.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
+
+/** @hime5 quinvaro.test.http.helper-authority */
+const HELPER_AUTHORITY = "libs/quinvaro/skills/reuse-portable-helpers/SKILL.md";
 
 /** @hime5 quinvaro.test.http.result-checkpoint */
 const RESULT_CHECKPOINT = "result";
@@ -38,6 +53,24 @@ const REPLY_TIMEOUT = "1 second";
 
 /** @hime5 quinvaro.test.http.start */
 const START = 0;
+
+/** @hime5 quinvaro.test.http.first-attempt */
+const FIRST_ATTEMPT = 1;
+
+/** @hime5 quinvaro.test.http.expected-attempts */
+const EXPECTED_ATTEMPTS = 2;
+
+/** @hime5 quinvaro.test.http.poll-millis */
+const POLL_MILLIS = 10;
+
+/** @hime5 quinvaro.test.http.timeout-millis */
+const TIMEOUT_MILLIS = 1000;
+
+/** @hime5 quinvaro.test.http.no-status */
+const NO_STATUS = 0;
+
+/** @hime5 quinvaro.test.http.no-poll */
+const NO_POLL = 0;
 
 /** @hime5 quinvaro.test.http.bearer */
 const BEARER = "Bearer ";
@@ -87,6 +120,21 @@ interface Outcome {
   readonly passed: boolean;
   readonly status: number;
   readonly body: string;
+}
+
+/** @hime5 quinvaro.test.http.serving-plan */
+interface ServingPlan {
+  readonly firstStatus: number;
+  readonly secondStatus: number;
+  readonly pollMillis: number;
+  readonly timeoutMillis: number;
+  readonly fails: boolean;
+}
+
+/** @hime5 quinvaro.test.http.serving-reading */
+interface ServingReading {
+  readonly served: boolean;
+  readonly attempts: number;
 }
 
 const isOk = (status: number): boolean =>
@@ -153,6 +201,128 @@ const sseSpec = (lines: readonly string[]): readonly string[] => {
   }
   return data;
 };
+
+const servingSpec = (plan: ServingPlan): ServingReading => {
+  if (plan.fails || plan.firstStatus === NO_STATUS) {
+    return { served: false, attempts: FIRST_ATTEMPT };
+  }
+  if (isOk(plan.firstStatus)) {
+    return { served: true, attempts: FIRST_ATTEMPT };
+  }
+  const retried =
+    plan.pollMillis > NO_POLL &&
+    plan.pollMillis < plan.timeoutMillis &&
+    plan.secondStatus !== NO_STATUS &&
+    isOk(plan.secondStatus);
+  if (retried) {
+    return { served: true, attempts: EXPECTED_ATTEMPTS };
+  }
+  return { served: false, attempts: FIRST_ATTEMPT };
+};
+
+const statusFor = (plan: ServingPlan, attempt: number): number => {
+  if (attempt === FIRST_ATTEMPT) {
+    return plan.firstStatus;
+  }
+  return plan.secondStatus;
+};
+
+const countedProbe = (
+  plan: ServingPlan,
+  attempts: Ref.Ref<number>,
+): Effect.Effect<{ readonly status: number }, string> =>
+  Ref.updateAndGet(attempts, Num.increment).pipe(
+    Effect.flatMap((attempt): Effect.Effect<{ readonly status: number }, string> => {
+      if (plan.fails) {
+        return Effect.fail("down");
+      }
+      const status = statusFor(plan, attempt);
+      if (status === NO_STATUS) {
+        return Effect.never;
+      }
+      return Effect.succeed({ status });
+    }),
+  );
+
+const servingOptionsOf = (plan: ServingPlan): ServingOptions => {
+  const timeout = Duration.millis(plan.timeoutMillis);
+  if (plan.pollMillis > NO_POLL) {
+    return { timeout, poll: Duration.millis(plan.pollMillis) };
+  }
+  return { timeout };
+};
+
+const servingAdvanceOf = (plan: ServingPlan): number => {
+  if (plan.pollMillis > NO_POLL) {
+    return plan.pollMillis;
+  }
+  return plan.timeoutMillis;
+};
+
+const readsServing = (
+  plan: ServingPlan,
+  observe: (checkpoint: string, value: unknown) => void,
+): Promise<void> =>
+  Effect.scoped(
+    Effect.gen(function* readsServingPlan() {
+      const clock = yield* TestClock.make();
+      const attempts = yield* Ref.make(START);
+      const polled = yield* isServing(countedProbe(plan, attempts), servingOptionsOf(plan)).pipe(
+        Effect.provideService(Clock.Clock, clock),
+        Effect.forkChild,
+      );
+      yield* clock.adjust(Duration.millis(servingAdvanceOf(plan)));
+      const served = yield* Fiber.join(polled);
+      const count = yield* Ref.get(attempts);
+      observe(RESULT_CHECKPOINT, { served, attempts: count });
+    }),
+  ).pipe(Effect.runPromise);
+
+oracleProperty({
+  id: "quinvaro.is-serving-retry",
+  owns: ["src/http/http.ts#isServing"],
+  law: {
+    statement:
+      "isServing with poll retries the probe at the poll interval until it answers with a 2xx status or the timeout elapses, returning true for a 2xx answer before the timeout and false for a timeout or a failed probe.",
+    authority: HELPER_AUTHORITY,
+    limits:
+      "Evaluated on fixed cases of a 503 then 200 probe at a 10ms poll with a 1 second timeout, a probe that never answers, and a failing probe, with time controlled by TestClock.",
+  },
+  histories: {
+    enumerated: [
+      {
+        firstStatus: UNAVAILABLE,
+        secondStatus: OK_FIRST,
+        pollMillis: POLL_MILLIS,
+        timeoutMillis: TIMEOUT_MILLIS,
+        fails: false,
+      },
+      {
+        firstStatus: NO_STATUS,
+        secondStatus: NO_STATUS,
+        pollMillis: NO_POLL,
+        timeoutMillis: TIMEOUT_MILLIS,
+        fails: false,
+      },
+      {
+        firstStatus: NO_STATUS,
+        secondStatus: NO_STATUS,
+        pollMillis: NO_POLL,
+        timeoutMillis: TIMEOUT_MILLIS,
+        fails: true,
+      },
+    ],
+  },
+  model: (plan) => servingSpec(plan),
+  driver: (plan, observe) => readsServing(plan, observe),
+  check: (_plan, observations, expected) =>
+    differs(
+      RESULT_CHECKPOINT,
+      "isServing retries and times out",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
+});
 
 oracleProperty({
   id: "quinvaro.ok-or",

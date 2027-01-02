@@ -1,10 +1,11 @@
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import type { Observation } from "@tanstack/oracles";
 import { Array as Arr, Option, String as Str } from "effect";
-import { array, boolean, constantFrom, record } from "fast-check";
+import { array, boolean, constantFrom, oneof, record } from "fast-check";
 
 import {
   afterFirstSegment,
+  decodedSegment,
   hasExtension,
   includesAny,
   isRelativeSpecifier,
@@ -202,6 +203,71 @@ const relativeSpec = (specifier: string): boolean =>
   specifier === ".." ||
   Str.slice(START, SAME_PREFIX_LENGTH)(specifier) === "./" ||
   Str.slice(START, PARENT_PREFIX_LENGTH)(specifier) === "../";
+
+/** @hime5 quinvaro.test.path-helpers.encoded-segment-parts */
+const ENCODED_SEGMENT_PARTS: readonly string[] = [
+  "a",
+  "%2F",
+  "%252F",
+  "%25252F",
+  "%20",
+  "%",
+  "%2",
+  "%GG",
+  "日",
+  "%E6%97%A5",
+];
+
+/** @hime5 quinvaro.test.path-helpers.decoded-segments */
+const DECODED_SEGMENTS: readonly string[] = ["%2F", "%25252F", "100%"];
+
+/** @hime5 quinvaro.test.path-helpers.encoded-segment-arb */
+const encodedSegmentArb = oneof(
+  constantFrom(...DECODED_SEGMENTS),
+  array(constantFrom(...ENCODED_SEGMENT_PARTS), {
+    maxLength: 4,
+  }).map((parts) => Arr.join(parts, "")),
+);
+
+const decodedSpec = (segment: string): string => {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+};
+
+oracleProperty({
+  id: "quinvaro.decoded-segment",
+  owns: ["src/path/path.ts#decodedSegment"],
+  law: {
+    statement:
+      "decodedSegment percent-decodes its input once, and returns the input unchanged when it holds malformed percent-encoding.",
+    authority: AUTHORITY,
+    limits: "Evaluated on short segments built from percent-encoded and malformed tokens.",
+  },
+  histories: {
+    arbitrary: record({ segment: encodedSegmentArb }),
+    runs: RUNS,
+    fixedSeeds: FIXED_SEEDS,
+    fixed: [
+      { name: "encoded slash", history: { segment: "%2F" } },
+      { name: "double encoded slash", history: { segment: "%25252F" } },
+      { name: "malformed percent", history: { segment: "100%" } },
+    ],
+  },
+  model: (plan) => decodedSpec(plan.segment),
+  driver: (plan, observe) => {
+    observe(RESULT_CHECKPOINT, decodedSegment(plan.segment));
+  },
+  check: (_plan, observations, expected) =>
+    differs(
+      RESULT_CHECKPOINT,
+      "decodedSegment decodes once",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
+});
 
 oracleProperty({
   id: "quinvaro.affixes",

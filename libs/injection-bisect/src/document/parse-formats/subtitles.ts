@@ -77,7 +77,7 @@ const notesOf = (text: string): readonly string[] => {
 };
 
 const subtitleUnitsOf = (text: string): readonly Unit[] =>
-  proseUnitsOf({ text })([...notesOf(text), ...cuesOf(text)]);
+  proseUnitsOf({ text, lineEndings: true })([...notesOf(text), ...cuesOf(text)]);
 
 const hasCues = (text: string): boolean => cuesOf(text).length > EMPTY_LENGTH;
 

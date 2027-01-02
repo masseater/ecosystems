@@ -1,3 +1,4 @@
+import { toPosix } from "@r_masseater/quinvaro";
 import { Effect, FileSystem, MutableHashSet, Path, pipe } from "effect";
 
 /**
@@ -12,6 +13,15 @@ export type LookedAt = Readonly<{
 
 /** @hime5 content-modules.looked-at.notes */
 type Notes = Readonly<Record<"file" | "directory" | "tree", (path: string) => Effect.Effect<void>>>;
+
+const resolvePath = (path: Path.Path, value: string): string => toPosix(path.resolve(value));
+
+const noteIn =
+  (path: Path.Path, noted: MutableHashSet.MutableHashSet<string>) =>
+  (looked: string): Effect.Effect<void> =>
+    Effect.sync(() => {
+      pipe(noted, MutableHashSet.add(resolvePath(path, looked)));
+    });
 
 const recorded = (fs: FileSystem.FileSystem, note: Notes): FileSystem.FileSystem =>
   FileSystem.make({
@@ -46,16 +56,14 @@ export const lookingAt = Effect.fn(function* lookingAt<Value, Failure>(
     MutableHashSet.empty<string>(),
     MutableHashSet.empty<string>(),
   ];
-  const noteIn =
-    (noted: MutableHashSet.MutableHashSet<string>) =>
-    (looked: string): Effect.Effect<void> =>
-      Effect.sync(() => {
-        pipe(noted, MutableHashSet.add(path.resolve(looked)));
-      });
-  const note = { file: noteIn(files), directory: noteIn(directories), tree: noteIn(trees) };
+  const note = {
+    file: noteIn(path, files),
+    directory: noteIn(path, directories),
+    tree: noteIn(path, trees),
+  };
   const recording = recorded(fs, note);
   const value = yield* reading.pipe(Effect.provideService(FileSystem.FileSystem, recording));
-  pipe(files, MutableHashSet.remove(path.resolve(source)));
+  pipe(files, MutableHashSet.remove(resolvePath(path, source)));
   const lookedAt: LookedAt = {
     files: new Set(files),
     directories: new Set(directories),

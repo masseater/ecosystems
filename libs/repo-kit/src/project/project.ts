@@ -115,18 +115,22 @@ const packageInfoOf = Effect.fn(function* packageInfoOf(configPath: string, root
   } satisfies PackageInfo;
 });
 
-/** @hime5 repo-kit.project.line-comment-prefix */
-const LINE_COMMENT_PREFIX = "//";
+/** @hime5 repo-kit.project.no-check-comment */
+const NO_CHECK_COMMENT = /^\/\/\/?\s*@(?<name>[^\s:]+)(?:(?:[^\S\r\n]|:).*)?$/u;
 
 /** @hime5 repo-kit.project.no-check-pragma */
-const NO_CHECK_PRAGMA = "@ts-nocheck";
+const NO_CHECK_PRAGMA = "ts-nocheck";
 
 /** @hime5 repo-kit.project.file-start */
 const FILE_START = 0;
 
 const isNoCheckComment = (comment: string): boolean =>
-  Str.startsWith(LINE_COMMENT_PREFIX)(comment) &&
-  Str.startsWith(NO_CHECK_PRAGMA)(Str.trimStart(Str.slice(LINE_COMMENT_PREFIX.length)(comment)));
+  pipe(
+    NO_CHECK_COMMENT.exec(comment),
+    Option.fromNullishOr,
+    Option.flatMap((match) => Option.fromNullishOr(match.groups)),
+    Option.exists((groups) => groups["name"] === NO_CHECK_PRAGMA),
+  );
 
 const skipsTypeChecking = (sourceFile: SourceFile): boolean =>
   pipe(

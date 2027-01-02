@@ -10,25 +10,20 @@ import {
   pipe,
 } from "effect";
 import type { Scope } from "effect";
-import { SyntaxKind } from "tsrs/ast";
 import type { Checker, ParsedCommandLine } from "tsrs/sync";
 
 import type { DependencyEntry } from "#/dependency-entry.ts";
+import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
 import { lockedPackages } from "#/locked-packages.ts";
 import { RepositoryFiles, cacheDirectoryOf } from "#/repository-files.ts";
+import { TOOL_NAME } from "#/tool-name.ts";
 
 import { implementationFingerprint } from "./implementation.ts";
-import { SHAPE_FORM, indexOfEntry, mergeIndexes } from "./library.ts";
+import { DeclarationSchema, SHAPE_FORM, indexOfEntry, mergeIndexes } from "./library.ts";
 import type { LibraryIndex } from "./library.ts";
-
-/** @hime5 repo-kit.library-cache.tool-name */
-const TOOL_NAME = "repo-kit";
 
 /** @hime5 repo-kit.library-cache.directory */
 const LIBRARY_DIRECTORY = "library";
-
-/** @hime5 repo-kit.library-cache.installed-segment */
-const INSTALLED_SEGMENT = "/node_modules/";
 
 /** @hime5 repo-kit.library-cache.separator */
 const SEPARATOR = "\n";
@@ -58,13 +53,6 @@ const VocabularySchema = Schema.Struct({
     values: Schema.Array(ValueSchema),
     admitsUnnamedValues: Schema.Boolean,
   }),
-});
-
-/** @hime5 repo-kit.library-cache.declaration-schema */
-const DeclarationSchema = Schema.Struct({
-  file: Schema.String,
-  pos: Schema.Int,
-  kind: Schema.Enum(SyntaxKind),
 });
 
 /** @hime5 repo-kit.library-cache.shape-schema */
@@ -189,11 +177,14 @@ export const fingerprintOf = (
 
 export const isInstalledPath = (path: string): boolean => Str.includes(INSTALLED_SEGMENT)(path);
 
+const entryKeyOf = (entry: DependencyEntry): string =>
+  pipe([entry.specifier, entry.declarationsPath], Arr.join(SEPARATOR));
+
 const memoryKeyOf = (scope: LibraryScope, entry: DependencyEntry): string =>
-  pipe([scope.root, scope.options, entry.declarationsPath], Arr.join(SEPARATOR));
+  pipe([scope.root, scope.options, entryKeyOf(entry)], Arr.join(SEPARATOR));
 
 const identityOf = (scope: LibraryScope, fingerprint: string, entry: DependencyEntry): string =>
-  pipe([fingerprint, scope.root, scope.options, entry.declarationsPath], Arr.join(SEPARATOR));
+  pipe([fingerprint, scope.root, scope.options, entryKeyOf(entry)], Arr.join(SEPARATOR));
 
 const persistedIdentityOf = (
   scope: LibraryScope,
@@ -314,15 +305,12 @@ const computedIndexes = (
   if (!Arr.isReadonlyArrayNonEmpty(missing)) {
     return Effect.succeed(new Map());
   }
-  const paths = pipe(
-    missing,
-    Arr.map((entry) => entry.declarationsPath),
-  );
+  const keys = pipe(missing, Arr.map(entryKeyOf));
   return checkerOf.pipe(
     Effect.flatMap((checker) =>
       Effect.forEach(missing, computedIndex(scope, checker), { concurrency: 1 }),
     ),
-    Effect.map((indexes) => new Map(Arr.zip(paths, indexes))),
+    Effect.map((indexes) => new Map(Arr.zip(keys, indexes))),
     Effect.scoped,
   );
 };
@@ -346,7 +334,7 @@ export const libraryIndexOf = Effect.fn(function* libraryIndexOf(
       Arr.zip(entries, held),
       Arr.flatMap(([entry, found]) =>
         found.pipe(
-          Option.orElse(() => Option.fromUndefinedOr(computed.get(entry.declarationsPath))),
+          Option.orElse(() => Option.fromUndefinedOr(computed.get(entryKeyOf(entry)))),
           Option.toArray,
         ),
       ),

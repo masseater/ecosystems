@@ -3,9 +3,10 @@ import type { FieldsData } from "@kenjiuno/msgreader";
 import { Effect, Option, Predicate, String as Str, Array as Arr, pipe } from "effect";
 import { escapeText } from "entities/escape";
 
-import type { Document, Reader } from "#/document/index.ts";
-import { ReadError, readErrorOf } from "#/document/index.ts";
+import type { Document, Reader, Unreadable } from "#/document/index.ts";
+import { ReadError, readErrorOf, withUnreadable } from "#/document/index.ts";
 
+import { attachmentUnreadablesOf } from "./attachments.ts";
 import { hasStream } from "./cfb.ts";
 
 /** @hime5 injection-bisect.outlook.property-stream */
@@ -48,12 +49,23 @@ const headersOf = (fields: FieldsData): readonly string[] => [
   ),
 ];
 
+const attachmentsOf = (fields: FieldsData): readonly Unreadable[] =>
+  attachmentUnreadablesOf(
+    pipe(
+      Option.fromNullishOr(fields.attachments),
+      Option.getOrElse(() => []),
+      Arr.map(({ fileName, fileNameShort, name, attachMimeTag }) => ({
+        names: [fileName, fileNameShort, name, attachMimeTag],
+      })),
+    ),
+  );
+
 const documentOf = (fields: FieldsData): Document => {
   const headers = pipe(
     headersOf(fields),
     Arr.filter((line) => !Str.endsWith(": ")(line)),
   );
-  return Option.match(Option.fromNullishOr(fields.bodyHtml), {
+  const document = Option.match(Option.fromNullishOr(fields.bodyHtml), {
     onSome: (html) => ({
       text: pipe(
         [
@@ -79,6 +91,7 @@ const documentOf = (fields: FieldsData): Document => {
       format: "plain",
     }),
   });
+  return withUnreadable(attachmentsOf(fields))(document);
 };
 
 /** @hime5 injection-bisect.outlook.reader */

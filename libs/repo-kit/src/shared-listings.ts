@@ -1,13 +1,11 @@
-import { NODE_MODULES_DIRECTORY } from "@r_masseater/glossary";
 import { Array as Arr, Deferred, Effect, String as Str } from "effect";
+
+import { INSTALLED_SEGMENT } from "#/installed-segment.ts";
 
 import { RepositoryFiles } from "./repository-files.ts";
 
 /** @hime5 repo-kit.shared-listings.key-separator */
 const KEY_SEPARATOR = "\0";
-
-/** @hime5 repo-kit.shared-listings.dependency-segment */
-const DEPENDENCY_SEGMENT = `/${NODE_MODULES_DIRECTORY}/`;
 
 /** @hime5 repo-kit.shared-listings.listings */
 interface Listings {
@@ -31,7 +29,7 @@ const listingsOf = (): Listings => {
         return Deferred.into(list, created).pipe(Effect.andThen(Deferred.await(created)));
       }),
     forget: (file): void => {
-      if (!Str.includes(DEPENDENCY_SEGMENT)(file)) {
+      if (!Str.includes(INSTALLED_SEGMENT)(file)) {
         held.clear();
       }
     },

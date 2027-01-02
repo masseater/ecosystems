@@ -14,7 +14,7 @@ import {
 } from "effect";
 
 import { spoolWritten } from "./spool.ts";
-import type { Seen } from "./spool.ts";
+import type { Declared, Seen } from "./spool.ts";
 import { NO_CALLS, SPOOL_ENV } from "./tally.ts";
 
 /** @hime5 node-repo.usage.meter.usage-meter */
@@ -34,13 +34,6 @@ interface UsageMeter {
 /** @hime5 node-repo.usage.meter.rule-plugin */
 interface RulePlugin {
   readonly rules?: Readonly<Record<string, unknown>> | undefined;
-}
-
-/** @hime5 node-repo.usage.meter.declared-type */
-interface Declared {
-  readonly moduleUrl: string;
-  readonly kind: string;
-  readonly name: string;
 }
 
 type Callable = typeof Function.prototype;

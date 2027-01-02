@@ -10,23 +10,23 @@ const Strings = Schema.Array(Schema.String);
 const PeerMeta = Schema.Struct({ optional: Schema.optional(Schema.Boolean) });
 
 /** @hime5 pnpm-files.package-json.bin */
-export const Bin = Schema.Union([Schema.String, StringMap]);
+const Bin = Schema.Union([Schema.String, StringMap]);
 
 /** @hime5 pnpm-files.package-json.repository */
-export const Repository = Schema.Union([
+const Repository = Schema.Union([
   Schema.String,
   Schema.Struct({ url: Schema.String, directory: Schema.optional(Schema.String) }),
 ]);
 
 /** @hime5 pnpm-files.package-json.native */
-export const Native = Schema.Struct({
+const Native = Schema.Struct({
   binary: Schema.String,
   targets: Strings,
   executable: Schema.optional(Schema.Boolean),
 });
 
 /** @hime5 pnpm-files.package-json.publish-config */
-export const PublishConfig = Schema.Struct({
+const PublishConfig = Schema.Struct({
   exports: Schema.optional(Schema.Unknown),
   bin: Schema.optional(Bin),
 });

@@ -1,5 +1,6 @@
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
 import { expect, layer } from "@effect/vitest";
+import { toPosix } from "@r_masseater/quinvaro";
 import { Effect, FileSystem, Path } from "effect";
 
 import { read } from "./read.ts";
@@ -37,11 +38,13 @@ layer(nodeServices)("reading a format", (it) => {
         { path: source, content: "" },
       );
 
+      const looked = (value: string): string => toPosix(path.resolve(value));
+
       expect(reading).toMatchObject({ code: "part false" });
       expect(lookedAt).toStrictEqual({
-        files: new Set([part, missing, listed]),
-        directories: new Set([root]),
-        trees: new Set([parts]),
+        files: new Set([looked(part), looked(missing), looked(listed)]),
+        directories: new Set([looked(root)]),
+        trees: new Set([looked(parts)]),
       });
     }).pipe(Effect.scoped),
   );

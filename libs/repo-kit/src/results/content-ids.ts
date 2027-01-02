@@ -2,9 +2,7 @@ import { Array as Arr, Clock, Effect, Option, Record as Rec, Schema, pipe } from
 
 import type { FileStamp } from "#/file-stamp.ts";
 import { cacheDirectoryOf, RepositoryFiles } from "#/repository-files.ts";
-
-/** @hime5 repo-kit.content-ids.tool-directory */
-const TOOL_DIRECTORY = "repo-kit";
+import { TOOL_NAME } from "#/tool-name.ts";
 
 /** @hime5 repo-kit.content-ids.stamps-file */
 const STAMPS_FILE = "stamps.json";
@@ -47,7 +45,7 @@ const stampKeyOf = (stamp: FileStamp): string =>
   pipe([String(stamp.modified), String(stamp.size), stamp.inode], Arr.join(STAMP_SEPARATOR));
 
 const stampsFileOf = (files: RepositoryFiles["Service"], root: string): string =>
-  files.join(root, ...cacheDirectoryOf(TOOL_DIRECTORY), STAMPS_FILE);
+  files.join(root, ...cacheDirectoryOf(TOOL_NAME), STAMPS_FILE);
 
 const storedStamps = Effect.fn(function* storedStamps(
   root: string,

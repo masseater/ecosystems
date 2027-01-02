@@ -2,8 +2,10 @@ import { Array as Arr, Effect, Option, String as Str, pipe } from "effect";
 import PostalMime from "postal-mime";
 import type { Address } from "postal-mime";
 
-import type { Document, Reader, Unreadable, ReadError } from "#/document/index.ts";
+import type { Document, Reader, ReadError, Unreadable } from "#/document/index.ts";
 import { readErrorOf, withUnreadable } from "#/document/index.ts";
+
+import { attachmentUnreadablesOf } from "./attachments.ts";
 
 type Email = Awaited<ReturnType<typeof PostalMime.parse>>;
 
@@ -25,9 +27,6 @@ const OTHER_HEADERS: readonly string[] = [
   "message-id:",
   "received:",
 ];
-
-/** @hime5 injection-bisect.email.not-read */
-const NOT_READ = "attachment is not read";
 
 /** @hime5 injection-bisect.email.latin1 */
 const latin1 = new TextDecoder("latin1");
@@ -72,15 +71,11 @@ const formatOf = (email: Email): string =>
   });
 
 const attachmentsOf = ({ attachments }: Email): readonly Unreadable[] =>
-  pipe(
-    attachments,
-    Arr.map(({ filename, mimeType }) => ({
-      name: Option.fromNullishOr(filename).pipe(
-        Option.filter(Str.isNonEmpty),
-        Option.getOrElse(() => mimeType),
-      ),
-      reason: NOT_READ,
-    })),
+  attachmentUnreadablesOf(
+    pipe(
+      attachments,
+      Arr.map(({ filename, mimeType }) => ({ names: [filename, mimeType] })),
+    ),
   );
 
 const documentOf = (email: Email): Document => {

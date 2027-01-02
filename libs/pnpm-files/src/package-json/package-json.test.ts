@@ -23,6 +23,32 @@ describe("PackageJson", () => {
     ).toBe(true);
   });
 
+  it("decodes peer metadata whose optional flag is omitted", () => {
+    expect(
+      decode({
+        peerDependenciesMeta: {
+          gamma: { optional: true },
+          alpha: { optional: false },
+          beta: {},
+        },
+      }),
+    ).toStrictEqual(
+      Option.some({
+        peerDependenciesMeta: {
+          gamma: { optional: true },
+          alpha: { optional: false },
+          beta: {},
+        },
+      }),
+    );
+  });
+
+  it("fails on peer metadata with a non-boolean optional flag", () => {
+    expect(Option.isNone(decode({ peerDependenciesMeta: { beta: { optional: "yes" } } }))).toBe(
+      true,
+    );
+  });
+
   it("fails on a field of the wrong type", () => {
     expect(Option.isNone(decode({ dependencies: "b" }))).toBe(true);
   });

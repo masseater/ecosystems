@@ -24,15 +24,27 @@ const VALUE_WIDTH = 9;
 /** @hime5 web-vitals-flow.metrics.halves */
 const HALVES = 2;
 
+/** @hime5 web-vitals-flow.metrics.lower-middle-offset */
+const LOWER_MIDDLE_OFFSET = 1;
+
+/** @hime5 web-vitals-flow.metrics.even-count-remainder */
+const EVEN_COUNT_REMAINDER = 0;
+
 const milliseconds = (value: number): string => `${Math.round(value).toString()}ms`;
 
 const unitless = (value: number): string => value.toFixed(SHIFT_DIGITS);
 
+/** @hime5 web-vitals-flow.metrics.lcp-audit */
+const LCP_AUDIT = "largest-contentful-paint";
+
+/** @hime5 web-vitals-flow.metrics.cls-audit */
+const CLS_AUDIT = "cumulative-layout-shift";
+
 /** @hime5 web-vitals-flow.metrics.metrics */
 const METRICS = [
-  { audit: "largest-contentful-paint", label: "LCP", core: true, format: milliseconds },
+  { audit: LCP_AUDIT, label: "LCP", core: true, format: milliseconds },
   { audit: "interaction-to-next-paint", label: "INP", core: true, format: milliseconds },
-  { audit: "cumulative-layout-shift", label: "CLS", core: true, format: unitless },
+  { audit: CLS_AUDIT, label: "CLS", core: true, format: unitless },
   { audit: "first-contentful-paint", label: "FCP", core: false, format: milliseconds },
   { audit: "server-response-time", label: "TTFB", core: false, format: milliseconds },
   { audit: "total-blocking-time", label: "TBT", core: false, format: milliseconds },
@@ -58,7 +70,7 @@ interface StepVitals {
 const NO_ERROR = "NO_ERROR";
 
 /** @hime5 web-vitals-flow.metrics.loading-metrics */
-const LOADING = ["largest-contentful-paint", "cumulative-layout-shift"] as const;
+const LOADING = [LCP_AUDIT, CLS_AUDIT] as const;
 
 const missingOf = (
   { name, lhr }: FlowResult.Step,
@@ -120,12 +132,26 @@ const vitalsOf = (flow: FlowResult): readonly StepVitals[] =>
     })),
   );
 
-const medianOf = (measurements: readonly Measurement[]): Option.Option<Measurement> =>
-  pipe(
-    measurements,
-    Array.sortWith((measurement) => measurement.value, Number.Order),
-    (sorted) => pipe(sorted, Array.get(Math.floor(sorted.length / HALVES))),
-  );
+const medianOf = (measurements: readonly Measurement[]): Option.Option<Measurement> => {
+  if (Array.isReadonlyArrayEmpty(measurements)) {
+    return Option.none();
+  }
+  const sorted = Array.sortWith(measurements, (measurement) => measurement.value, Number.Order);
+  const middle = Math.floor(sorted.length / HALVES);
+  if (sorted.length % HALVES === EVEN_COUNT_REMAINDER) {
+    return Option.all({
+      lower: Array.get(sorted, middle - LOWER_MIDDLE_OFFSET),
+      upper: Array.get(sorted, middle),
+    }).pipe(
+      Option.map(({ lower, upper }) => ({
+        metric: lower.metric,
+        value: (lower.value + upper.value) / HALVES,
+        score: (lower.score + upper.score) / HALVES,
+      })),
+    );
+  }
+  return Array.get(sorted, middle);
+};
 
 const medianStepOf = (name: string, measured: readonly StepVitals[]): StepVitals => ({
   name,

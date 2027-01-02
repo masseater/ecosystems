@@ -49,3 +49,88 @@ test("records a step inside a composite action", () => {
     { name: "Run setup", start: instant("01"), end: instant("21") },
   ]);
 });
+
+test("closes an action without an end line at the last time of the log", () => {
+  const log = [
+    stamped("01", "##[start-action display=Run%20setup;id=__self.__run]"),
+    stamped("07", "ordinary line"),
+  ].join("\n");
+
+  expect(spansOfLog("job", steps, log)).toStrictEqual([
+    {
+      key: "job/action/0/__self.__run",
+      parent: "job/step/0",
+      name: "Run setup",
+      start: instant("01"),
+      end: instant("07"),
+      attributes: { "github.action.id": "__self.__run" },
+      failed: false,
+    },
+  ]);
+});
+
+test("closes a task without an end line at the last time of the log", () => {
+  const log = [
+    stamped("05", "[app#check] ~/app$ vp check ○ cache miss: no previous cache entry, executing"),
+    stamped("09", "ordinary line"),
+  ].join("\n");
+
+  expect(spansOfLog("job", steps, log)).toStrictEqual([
+    {
+      key: "job/task/0/app#check",
+      parent: "job/step/0",
+      name: "app#check",
+      start: instant("05"),
+      end: instant("09"),
+      attributes: {
+        "vp.task.command": "vp check",
+        "vp.task.cache": "cache miss",
+        "vp.task.cache.reason": "no previous cache entry",
+      },
+      failed: false,
+    },
+  ]);
+});
+
+test("reads a cache status followed by the replaying progress", () => {
+  const log = [
+    stamped("05", "[app#check] ~/app$ vp check ◉ cache hit, replaying"),
+    stamped("35", "── [app#check] ──"),
+  ].join("\n");
+
+  expect(spansOfLog("job", steps, log)).toMatchObject([
+    {
+      name: "app#check",
+      attributes: { "vp.task.cache": "cache hit", "vp.task.cache.reason": "" },
+    },
+  ]);
+});
+
+test("reads a cache status with a reason and the executing progress after the skipped marker", () => {
+  const log = [
+    stamped("05", "[app#check] ~/app$ vp check ⊘ cache disabled: no cache, replaying"),
+    stamped("35", "── [app#check] ──"),
+  ].join("\n");
+
+  expect(spansOfLog("job", steps, log)).toMatchObject([
+    {
+      name: "app#check",
+      attributes: { "vp.task.cache": "cache disabled", "vp.task.cache.reason": "no cache" },
+    },
+  ]);
+});
+
+test("reads a line after a byte order mark and ignores a malformed timestamp", () => {
+  const log = [
+    `\uFEFF${stamped("01", "##[start-action display=Run%20setup;id=__self.__run]")}`,
+    "2026-11-28T02:59:10Z ##[end-action id=__self.__run;outcome=success;conclusion=failure;duration_ms=1]",
+    stamped(
+      "21",
+      "##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=1]",
+    ),
+  ].join("\n");
+
+  expect(spansOfLog("job", steps, log)).toMatchObject([
+    { name: "Run setup", start: instant("01"), end: instant("21"), failed: false },
+  ]);
+});

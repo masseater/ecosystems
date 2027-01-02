@@ -59,6 +59,51 @@ const listsNothingOutside = Effect.gen(function* listsNothingOutside() {
   expect(listed).toStrictEqual([]);
 });
 
+/** @hime5 repo-kit.test.node-repository-files.cwd-with-git */
+const listsNothingWhenCwdOnlyHasGit = Effect.gen(function* listsNothingWhenCwdOnlyHasGit() {
+  const fixtures = yield* FixtureFiles;
+  const files = yield* RepositoryFiles;
+  const cwd = yield* fixtures.makeTempDirectory;
+  yield* fixtures.writeFile(files.join(cwd, ".git", "keep"), "");
+  const previous = process.cwd();
+  yield* Effect.acquireRelease(
+    Effect.sync(() => {
+      process.chdir(cwd);
+    }),
+    () =>
+      Effect.sync(() => {
+        process.chdir(previous);
+      }),
+  );
+  const root = yield* directoryWith({ "package.json": "{}\n" });
+  const listed = yield* files.listedFiles(root);
+
+  expect(listed).toStrictEqual([]);
+});
+
+/** @hime5 repo-kit.test.node-repository-files.commit-messages */
+const readsCommitMessages = Effect.gen(function* readsCommitMessages() {
+  const fixtures = yield* FixtureFiles;
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({ "a.txt": "1\n" });
+  yield* fixtures.commit(root);
+  yield* Effect.forEach(
+    ["2\n", "3\n"],
+    (text) =>
+      Effect.gen(function* commitText() {
+        yield* fixtures.writeFile(files.join(root, "a.txt"), text);
+        yield* files.gitOutput(root, ["add", "-A"]);
+        yield* fixtures.commit(root);
+      }),
+    { concurrency: 1, discard: true },
+  );
+  const messages = yield* files.commitMessages(root, "HEAD~2");
+  const empty = yield* files.commitMessages(root, "HEAD");
+
+  expect(messages).toStrictEqual(["base\n", "base\n"]);
+  expect(empty).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("listed files", (listed) => {
   listed.effect(
     "leaves out untracked node_modules when no .gitignore covers them",
@@ -71,6 +116,13 @@ layer(fixtureLayer)("listed files", (listed) => {
   );
 
   listed.effect("lists nothing in a directory outside of a repository", () => listsNothingOutside);
+
+  listed.effect(
+    "lists nothing when only the current directory holds a .git directory",
+    () => listsNothingWhenCwdOnlyHasGit,
+  );
+
+  listed.effect("reads commit messages without Git's record newlines", () => readsCommitMessages);
 });
 
 /** @hime5 repo-kit.test.node-repository-files.names-ignored-paths */
@@ -82,8 +134,25 @@ const namesIgnoredPaths = Effect.gen(function* namesIgnoredPaths() {
   expect(ignored).toStrictEqual(["生成/一覧.json"]);
 });
 
+/** @hime5 repo-kit.test.node-repository-files.symbol-ignored-paths */
+const namesIgnoredPathsWithSymbols = Effect.gen(function* namesIgnoredPathsWithSymbols() {
+  const files = yield* RepositoryFiles;
+  const root = yield* gitRepositoryWith({ ".gitignore": "*.log\n" });
+  const asked = ["a\nb.log", 'quote"x.log', "tab\tx.log", "space x.log"];
+  const ignored = yield* files.ignoredPaths(root, asked);
+  const none = yield* files.ignoredPaths(root, []);
+
+  expect(ignored).toStrictEqual(asked);
+  expect(none).toStrictEqual([]);
+});
+
 layer(fixtureLayer)("ignored paths", (ignored) => {
   ignored.effect("come back as they were asked for, also in Japanese", () => namesIgnoredPaths);
+
+  ignored.effect(
+    "come back unquoted when they hold newlines, quotes, tabs and spaces",
+    () => namesIgnoredPathsWithSymbols,
+  );
 });
 
 layer(fixtureLayer)("tracked files", (tracked) => {

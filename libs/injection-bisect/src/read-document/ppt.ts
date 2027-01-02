@@ -1,8 +1,12 @@
 import { Effect, Option, Array as Arr, String as Str, pipe } from "effect";
 
+import { ReadError } from "#/document/index.ts";
 import type { Reader } from "#/document/index.ts";
 
 import { hasStream, streamOf, utf16le, viewOf } from "./cfb.ts";
+
+/** @hime5 injection-bisect.ppt.invalid-document */
+const INVALID_DOCUMENT = "invalid PowerPoint document";
 
 /** @hime5 injection-bisect.ppt.stream */
 const STREAM = "PowerPoint Document";
@@ -49,11 +53,14 @@ interface Atom {
 
 const atomAt =
   (stream: Uint8Array) =>
-  (position: number): Atom => {
+  (position: number): Option.Option<Atom> => {
     const view = viewOf(stream);
-    const version = view.getUint16(position, LITTLE_ENDIAN) % VERSIONS;
     const length = view.getUint32(position + LENGTH, LITTLE_ENDIAN);
     const body = position + HEADER;
+    if (body + length > stream.length) {
+      return Option.none();
+    }
+    const version = view.getUint16(position, LITTLE_ENDIAN) % VERSIONS;
     const text = Option.fromNullishOr(
       DECODERS.get(view.getUint16(position + TYPE, LITTLE_ENDIAN)),
     ).pipe(
@@ -61,21 +68,26 @@ const atomAt =
       Option.toArray,
     );
     if (version === CONTAINER) {
-      return { next: body, text };
+      return Option.some({ next: body, text });
     }
-    return { next: body + length, text };
+    return Option.some({ next: body + length, text });
   };
 
-const textsOf = (stream: Uint8Array): readonly string[] => {
+const textsOf = (stream: Uint8Array): Option.Option<readonly string[]> => {
   const atom = atomAt(stream);
   const texts: string[] = [];
   let position = START;
   while (position + HEADER <= stream.length) {
-    const { next, text } = atom(position);
-    texts.push(...text);
-    position = next;
+    const step = Option.flatMap(atom(position), (parsed) => {
+      texts.push(...parsed.text);
+      return Option.some(parsed.next);
+    });
+    if (Option.isNone(step)) {
+      return Option.none();
+    }
+    position = step.value;
   }
-  return texts;
+  return Option.some(texts);
 };
 
 const tidied = (text: string): string =>
@@ -88,14 +100,20 @@ export const pptReader: Reader = {
   accepts: hasStream((name) => name === STREAM),
   read: (bytes) =>
     streamOf(bytes)(STREAM).pipe(
-      Effect.map((document) => ({
-        text: pipe(
-          textsOf(document),
-          Arr.map((text) => tidied(text)),
-          Arr.filter((text) => text !== ""),
-          Arr.join("\n\n"),
-        ),
-        format: "plain",
-      })),
+      Effect.flatMap((document) =>
+        Option.match(textsOf(document), {
+          onNone: () => Effect.fail(ReadError.make({ reason: INVALID_DOCUMENT })),
+          onSome: (texts) =>
+            Effect.succeed({
+              text: pipe(
+                texts,
+                Arr.map((text) => tidied(text)),
+                Arr.filter((text) => text !== ""),
+                Arr.join("\n\n"),
+              ),
+              format: "plain",
+            }),
+        }),
+      ),
     ),
 };

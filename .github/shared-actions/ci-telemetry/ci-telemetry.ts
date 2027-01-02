@@ -50,6 +50,7 @@ interface State {
   readonly spans: readonly Span[];
   readonly actions: readonly Open[];
   readonly tasks: readonly Open[];
+  readonly last: bigint | undefined;
 }
 
 /** @hime5 ecosystems.ci-telemetry.line */
@@ -196,22 +197,40 @@ const afterLine =
       return state;
     }
     const { time, body } = stamped;
-    return applied(state, {
+    const next = applied(state, {
       job,
       time,
       body,
       parent: parentOf(state, stepKeyAt(job, steps, time)),
       sequence: String(state.spans.length + state.actions.length + state.tasks.length),
     });
+    return { ...next, last: time };
   };
+
+const closedAtEnd = (state: State): State => {
+  const end = state.last;
+  if (end === undefined) {
+    return state;
+  }
+  return {
+    ...state,
+    spans: [
+      ...state.spans,
+      ...state.actions.map((open) => closed(open, end, "")),
+      ...state.tasks.map((open) => closed(open, end, "")),
+    ],
+    actions: [],
+    tasks: [],
+  };
+};
 
 export const spansOfLog = (job: string, steps: readonly Step[], log: string): readonly Span[] => {
   const advance = afterLine(job, steps);
-  let state: State = { spans: [], actions: [], tasks: [] };
+  let state: State = { spans: [], actions: [], tasks: [], last: undefined };
   for (const text of log.split("\n")) {
     state = advance(state, text);
   }
-  return state.spans;
+  return closedAtEnd(state).spans;
 };
 
 /** @hime5 ecosystems.ci-telemetry.jobs-filter */

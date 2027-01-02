@@ -23,7 +23,7 @@ const decodeVersionedContent = Schema.decodeUnknownOption(VersionedPackageJsonSc
 /** @hime5 pnpm-files.read-npm.raw-package-json */
 const RawPackageJson = Schema.Record(Schema.String, Schema.Json);
 
-export type PackageJsonFields = typeof RawPackageJson.Type;
+type PackageJsonFields = typeof RawPackageJson.Type;
 
 /** @hime5 pnpm-files.read-npm.package-json-change */
 type PackageJsonChange = PackageJsonFields | ((current: PackageJson) => PackageJsonFields);
