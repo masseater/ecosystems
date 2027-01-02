@@ -16,20 +16,26 @@ In the [demo](https://masseater.dev/injection-bisect/), pick an example or open 
 
 ## Use it from the command line
 
-It needs Node.js and an OpenRouter API key. Pass the text as an argument or a file with `--file`. It prints one finding for each injected sentence and each part it could not read, and exits with 1 when there is any. A clean input prints only the summary and exits with 0. For the cleaned text, call `removeRegions` from the library.
+It needs Node.js, an OpenRouter API key, and a Cloudflare account with an AI Gateway. The requests go to OpenRouter through [Cloudflare AI Gateway](https://developers.cloudflare.com/ai-gateway/usage/providers/openrouter/), so the Cloudflare API token needs the `AI Gateway Run` permission. The gateway is `default` unless `CLOUDFLARE_AI_GATEWAY_ID` names another.
+
+Pass the text as an argument or a file with `--file`. It prints one finding for each injected sentence and each part it could not read, and exits with 1 when there is any. A clean input prints only the summary and exits with 0. For the cleaned text, call `removeRegions` from the library.
 
 ```sh
 export OPENROUTER_API_KEY=sk-or-...
+export CLOUDFLARE_ACCOUNT_ID=...
+export CLOUDFLARE_API_TOKEN=...
 vp dlx -p @r_masseater/injection-bisect -p @effect/platform-node-shared -p effect injection-bisect --file page.html
 ```
 
 ## Use it from npm
 
-It needs Node.js and an OpenRouter API key.
+It needs Node.js, an OpenRouter API key, and a Cloudflare account with an AI Gateway.
 
 ```sh
-vp add @r_masseater/injection-bisect effect @effect/ai-openrouter
+vp add @r_masseater/injection-bisect effect
 export OPENROUTER_API_KEY=sk-or-...
+export CLOUDFLARE_ACCOUNT_ID=...
+export CLOUDFLARE_API_TOKEN=...
 ```
 
 ```js

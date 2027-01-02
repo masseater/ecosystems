@@ -48,7 +48,6 @@ catalog:
   textlint: 16.2.4
   sentence-splitter: 5.1.2
   ts-content-mapper: 0.2.0
-  "@effect/ai-openrouter": 4.2.3
   "@jupyterlab/nbformat": 4.7.0
   "@kenjiuno/msgreader": 1.29.0
   "@plussub/srt-vtt-parser": 2.0.5
@@ -79,7 +78,7 @@ catalog:
   fast-check: 4.11.1
   "@r_masseater/workers-otel": 0.23.2
   "@r_masseater/wism-rules": 0.9.2
-  "@r_masseater/msch": 0.216.16
+  "@r_masseater/msch": 0.221.2
 catalogs:
   stack:
     "@effect/tsgo": 0.81.1

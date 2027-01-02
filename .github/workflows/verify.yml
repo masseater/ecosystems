@@ -69,7 +69,6 @@ jobs:
     name: compat-plan
     concurrency:
       group: compat-plan-${{ github.ref }}-${{ github.event_name }}
-      cancel-in-progress: true
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -80,9 +80,9 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
-    "@effect/ai-openrouter": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
+    "@effect/vitest": "catalog:",
     "@opentelemetry/exporter-trace-otlp-http": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
     "@r_masseater/node-repo": "workspace:*",
@@ -101,7 +101,6 @@
     "xlsx": "catalog:"
   },
   "peerDependencies": {
-    "@effect/ai-openrouter": "^4.2.0",
     "@effect/platform-node-shared": "^4.2.0",
     "@effect/sql-sqlite-node": ">=4.1.5",
     "@r_masseater/node-repo": "workspace:*",

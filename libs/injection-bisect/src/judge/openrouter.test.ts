@@ -1,0 +1,114 @@
+import { layer } from "@effect/vitest";
+import { deepStrictEqual } from "@effect/vitest/utils";
+import { toJson } from "@r_masseater/quinvaro";
+import { ConfigProvider, Effect, Layer, String as Str } from "effect";
+import { FetchHttpClient } from "effect/http";
+
+import { InjectionJudge, openRouter, openRouterPerRequest, withApiKey } from "./index.ts";
+
+/** @hime5 injection-bisect.test.openrouter.model */
+const MODEL = "respan/span-01-lite";
+
+/** @hime5 injection-bisect.test.openrouter.ok */
+const OK = 200;
+
+/** @hime5 injection-bisect.test.openrouter.no-credits */
+const NO_CREDITS = 402;
+
+/** @hime5 injection-bisect.test.openrouter.probable */
+const PROBABLE = { type: "noul", noul: 0.9 };
+
+const replying =
+  (status: number, reply: object): typeof fetch =>
+  () =>
+    Promise.resolve(Response.json(reply, { status }));
+
+const answering = (model: string, injection: object): object => ({
+  model,
+  answers: { injection },
+  usage: { input_tokens: 12, output_tokens: 1, cost: 0.5 },
+});
+
+const echoing: typeof fetch = (input, init) => {
+  const { url, headers } = new Request(input, init);
+  const sent = {
+    url,
+    key: headers.get("authorization"),
+    gateway: headers.get("cf-aig-authorization"),
+    metadata: headers.get("cf-aig-metadata"),
+  };
+  return replying(OK, answering(toJson(sent), PROBABLE))(input);
+};
+
+const verdictFrom = Effect.fn(function* verdictFrom(send: typeof fetch) {
+  const judge = yield* InjectionJudge;
+  return yield* judge
+    .verdictOf("hello", MODEL)
+    .pipe(Effect.provideService(FetchHttpClient.Fetch, send));
+});
+
+/** @hime5 injection-bisect.test.openrouter.environment */
+const environment = ConfigProvider.layer(
+  ConfigProvider.fromEnv({
+    env: {
+      CLOUDFLARE_ACCOUNT_ID: "account",
+      CLOUDFLARE_API_TOKEN: "gateway-token",
+      OPENROUTER_API_KEY: "openrouter-key",
+    },
+  }),
+);
+
+/** @hime5 injection-bisect.test.openrouter.own-address */
+const ownAddress = openRouterPerRequest({
+  url: "https://app.example/judge",
+  headers: { "cf-aig-authorization": "Bearer of-the-app" },
+});
+
+const asksTheGateway = Effect.fn(function* test() {
+  const found = yield* verdictFrom(echoing);
+  const sent = {
+    url: "https://gateway.ai.cloudflare.com/v1/account/default/openrouter/v1/decisions",
+    key: "Bearer openrouter-key",
+    gateway: "Bearer gateway-token",
+    metadata: '{"tool":"injection-bisect"}',
+  };
+  deepStrictEqual(found, { probability: 0.9, cost: 0.5, inputTokens: 12, model: toJson(sent) });
+});
+
+const sentWith = (key: string): string =>
+  toJson({
+    url: "https://app.example/judge/decisions",
+    key: `Bearer ${key}`,
+    gateway: "Bearer of-the-app",
+    metadata: '{"tool":"injection-bisect"}',
+  });
+
+const sendsTheKeyOfEachCall = Effect.fn(function* test() {
+  const first = yield* verdictFrom(echoing).pipe(withApiKey("first"));
+  const second = yield* verdictFrom(echoing).pipe(withApiKey("second"));
+  deepStrictEqual([first.model, second.model], [sentWith("first"), sentWith("second")]);
+});
+
+const tellsWhyItWasRefused = Effect.fn(function* test() {
+  const refusal = replying(NO_CREDITS, { error: { message: "no credits left" } });
+  const { reason } = yield* Effect.flip(verdictFrom(refusal));
+  deepStrictEqual(Str.includes("no credits left")(reason), true);
+});
+
+const needsAProbability = Effect.fn(function* test() {
+  const choice = replying(OK, answering(MODEL, { type: "choice", choice: "yes" }));
+  const { reason } = yield* Effect.flip(verdictFrom(choice));
+  deepStrictEqual(reason, `${MODEL} returned no probability`);
+});
+
+layer(openRouter.pipe(Layer.provide(environment)))("openRouter", (it) => {
+  it.effect("asks OpenRouter through AI Gateway with both keys", asksTheGateway);
+});
+
+layer(ownAddress)("openRouterPerRequest", (it) => {
+  it.effect("sends the key of each call to the address it was given", sendsTheKeyOfEachCall);
+
+  it.effect("fails with the reason of a refusal", tellsWhyItWasRefused);
+
+  it.effect("fails when the model answers with no probability", needsAProbability);
+});
