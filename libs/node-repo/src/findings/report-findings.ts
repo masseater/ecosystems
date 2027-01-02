@@ -55,39 +55,33 @@ const annotated = Effect.fn(function* annotated(root: string, findings: readonly
   yield* Effect.forEach(lines, (line) => Console.log(line), { concurrency: 1, discard: true });
 });
 
+const printed = Effect.fn(function* printed(inspection: Inspection) {
+  const path = yield* Path.Path;
+  const name = yield* CommandName;
+  const root = path.resolve(".");
+  const text = yield* renderFindings(root, inspection.findings);
+  yield* Console.log(
+    pipe([text, summaryOf(name, inspection)], Arr.filter(Str.isNonEmpty), Arr.join("\n\n")),
+  );
+  yield* Effect.when(annotated(root, inspection.findings), inActions);
+});
+
 /** @stability experimental */
-export const reportFindings = (
+export const reportFindings = Effect.fn(function* reportFindings(
   inspection: Inspection,
-): Effect.Effect<void, FindingsReported, FileSystem.FileSystem | Path.Path> => {
+): Effect.fn.Return<void, FindingsReported, FileSystem.FileSystem | Path.Path> {
   const findings = distinctInOrder(inspection.findings);
-  const rules = pipe(
-    findings,
-    Arr.map(({ rule }) => rule),
-    Arr.dedupe,
-  );
-  return Effect.gen(function* report() {
-    const path = yield* Path.Path;
-    const name = yield* CommandName;
-    const root = path.resolve(".");
-    const text = yield* renderFindings(root, findings);
-    yield* Console.log(
-      pipe(
-        [text, summaryOf(name, { ...inspection, findings })],
-        Arr.filter(Str.isNonEmpty),
-        Arr.join("\n\n"),
-      ),
-    );
-    yield* Effect.when(annotated(root, findings), inActions);
-    if (Arr.isReadonlyArrayNonEmpty(findings)) {
-      return yield* FindingsReported.make({ count: findings.length });
-    }
-    return yield* Effect.void;
-  }).pipe(
-    Effect.withSpan("reportFindings", {
-      attributes: {
-        "findings.count": findings.length,
-        "findings.rules": rules,
-      },
-    }),
-  );
-};
+  yield* Effect.annotateCurrentSpan({
+    "findings.count": findings.length,
+    "findings.rules": pipe(
+      findings,
+      Arr.map(({ rule }) => rule),
+      Arr.dedupe,
+    ),
+  });
+  yield* printed({ ...inspection, findings });
+  if (Arr.isReadonlyArrayNonEmpty(findings)) {
+    return yield* FindingsReported.make({ count: findings.length });
+  }
+  return yield* Effect.void;
+});

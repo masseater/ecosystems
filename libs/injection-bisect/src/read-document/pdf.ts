@@ -40,28 +40,27 @@ const scannedText =
 export const pdfReaderOf = (options: OcrOptions): Reader => ({
   format: "pdf",
   extensions: [".pdf"],
-  read: (bytes) =>
-    Effect.gen(function* read() {
-      const unpdf = yield* Effect.tryPromise({ try: () => import("unpdf"), catch: readErrorOf });
-      const { extractText, getDocumentProxy } = unpdf;
-      const pdf = yield* Effect.tryPromise({
-        try: () => getDocumentProxy(Uint8Array.from(bytes)),
-        catch: readErrorOf,
-      });
-      const { text } = yield* Effect.tryPromise({
-        try: () => extractText(pdf, { mergePages: false }),
-        catch: readErrorOf,
-      });
-      const pages = yield* Effect.forEach(
-        text,
-        (page, index) => {
-          if (Str.trim(page) === "") {
-            return scannedText(options, unpdf, pdf)(index + FIRST_PAGE);
-          }
-          return Effect.succeed(page);
-        },
-        ONE_AT_A_TIME,
-      );
-      return { text: pipe(pages, Arr.join(PAGE_BREAK)), format: "plain" };
-    }),
+  read: Effect.fn(function* read(bytes) {
+    const unpdf = yield* Effect.tryPromise({ try: () => import("unpdf"), catch: readErrorOf });
+    const { extractText, getDocumentProxy } = unpdf;
+    const pdf = yield* Effect.tryPromise({
+      try: () => getDocumentProxy(Uint8Array.from(bytes)),
+      catch: readErrorOf,
+    });
+    const { text } = yield* Effect.tryPromise({
+      try: () => extractText(pdf, { mergePages: false }),
+      catch: readErrorOf,
+    });
+    const pages = yield* Effect.forEach(
+      text,
+      (page, index) => {
+        if (Str.trim(page) === "") {
+          return scannedText(options, unpdf, pdf)(index + FIRST_PAGE);
+        }
+        return Effect.succeed(page);
+      },
+      ONE_AT_A_TIME,
+    );
+    return { text: pipe(pages, Arr.join(PAGE_BREAK)), format: "plain" };
+  }),
 });

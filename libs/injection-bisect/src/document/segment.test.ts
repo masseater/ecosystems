@@ -2,8 +2,8 @@ import { groupOf } from "@r_masseater/quinvaro";
 import { Array as Arr, Option, String as Str, pipe } from "effect";
 import { expect, test } from "vite-plus/test";
 
+import { DEFAULT_PARSERS } from "./parse-formats/index.ts";
 import type { Parser, Unit } from "./parser.ts";
-import { DEFAULT_PARSERS } from "./parsers.ts";
 import { plainParser, segmenterOf, sentencesOf } from "./segment.ts";
 
 const detectedFormatOf = (text: string): string =>
@@ -85,8 +85,8 @@ test("reads a script line by line", () => {
 /** @hime5 injection-bisect.test.segment.fence-pattern */
 const FENCE = /^```(?<language>\w*)\n(?<body>[\s\S]*?)^```$/gmu;
 
-/** @hime5 injection-bisect.test.segment.edge-pair */
-const PAIR = 2;
+/** @hime5 injection-bisect.test.segment.edges-per-span */
+const EDGES_PER_SPAN = 2;
 
 /** @hime5 injection-bisect.test.segment.text-start */
 const TEXT_START = 0;
@@ -120,7 +120,7 @@ const fenceParser: Parser = {
       text.length,
     ];
     const prose = pipe(
-      Arr.chunksOf(edges, PAIR),
+      Arr.chunksOf(edges, EDGES_PER_SPAN),
       Arr.map(([start, end = start]): Unit => ({
         kind: "prose",
         start,

@@ -68,48 +68,41 @@ const listFiles: Reading = (root, change) =>
     }),
   ).pipe(Effect.tap(() => change));
 
-const loadProgram: Reading = (root, change) =>
-  Effect.gen(function* load() {
+const loadProgram: Reading = Effect.fn(function* loadProgram(root, change) {
+  const files = yield* RepositoryFiles;
+  const workspace = yield* openWorkspace(root, "@marker");
+  const { value, inputs } = yield* withRecordedProject(workspace)(
+    files.join(root, "tsconfig.json"),
+  )(({ sourceFiles }) =>
+    Effect.succeed(
+      pipe(
+        sourceFiles,
+        Arr.map(({ fileName }) => files.relative(root, fileName)),
+        Arr.join(LINE),
+      ),
+    ).pipe(Effect.tap(() => change)),
+  );
+  return { value: Option.getOrElse(value, () => NOTHING), inputs };
+});
+
+const written = (name: string, text: string): Change =>
+  Effect.fn(function* write(root) {
     const files = yield* RepositoryFiles;
-    const workspace = yield* openWorkspace(root, "@marker");
-    const { value, inputs } = yield* withRecordedProject(workspace)(
-      files.join(root, "tsconfig.json"),
-    )(({ sourceFiles }) =>
-      Effect.succeed(
-        pipe(
-          sourceFiles,
-          Arr.map(({ fileName }) => files.relative(root, fileName)),
-          Arr.join(LINE),
-        ),
-      ).pipe(Effect.tap(() => change)),
-    );
-    return { value: Option.getOrElse(value, () => NOTHING), inputs };
+    const fixtures = yield* FixtureFiles;
+    yield* fixtures.writeFile(files.join(root, name), text);
   });
 
-const written =
-  (name: string, text: string): Change =>
-  (root) =>
-    Effect.gen(function* write() {
-      const files = yield* RepositoryFiles;
-      const fixtures = yield* FixtureFiles;
-      yield* fixtures.writeFile(files.join(root, name), text);
-    });
+const removed = (name: string): Change =>
+  Effect.fn(function* remove(root) {
+    const files = yield* RepositoryFiles;
+    yield* files.removeFile(files.join(root, name));
+  });
 
-const removed =
-  (name: string): Change =>
-  (root) =>
-    Effect.gen(function* remove() {
-      const files = yield* RepositoryFiles;
-      yield* files.removeFile(files.join(root, name));
-    });
-
-const moved =
-  (from: string, to: string): Change =>
-  (root) =>
-    Effect.gen(function* move() {
-      const files = yield* RepositoryFiles;
-      yield* files.gitOutput(root, ["mv", "--force", from, to]);
-    });
+const moved = (from: string, to: string): Change =>
+  Effect.fn(function* move(root) {
+    const files = yield* RepositoryFiles;
+    yield* files.gitOutput(root, ["mv", "--force", from, to]);
+  });
 
 const answered = (
   root: string,

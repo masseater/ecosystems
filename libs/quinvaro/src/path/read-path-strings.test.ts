@@ -8,28 +8,31 @@ import { below, toPosix } from "./path.ts";
 /** @hime5 quinvaro.test.path-skill-task.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.path-skill-task.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.path-skill-task.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.path-skill-task.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.path-skill-task.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.path-skill-task.step */
+const STEP = 1;
 
 /** @hime5 quinvaro.test.path-skill-task.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.path-skill-task.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.path-skill-task.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.path-skill-task.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.path-skill-task.names */
@@ -56,7 +59,7 @@ const insideSpec = (root: PathPlan, file: PathPlan): boolean => {
   if (file.names.length < root.names.length) {
     return false;
   }
-  for (let index = ZERO; index < root.names.length; index += ONE) {
+  for (let index = START; index < root.names.length; index += STEP) {
     if (root.names[index] !== file.names[index]) {
       return false;
     }
@@ -83,10 +86,15 @@ oracleProperty({
   driver: (plan, observe) => {
     const root = toPosix(written(plan.root));
     const file = toPosix(written(plan.file));
-    observe(RESULT, Option.isSome(below(root)(file)) || root === file);
+    observe(RESULT_CHECKPOINT, Option.isSome(below(root)(file)) || root === file);
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "insideRoot follows segments", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "insideRoot follows segments",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });
 
 oracleProperty({
@@ -105,8 +113,13 @@ oracleProperty({
   },
   model: () => true,
   driver: (plan, observe) => {
-    observe(RESULT, Str.startsWith(toPosix("libs/msch"))(toPosix(plan)));
+    observe(RESULT_CHECKPOINT, Str.startsWith(toPosix("libs/msch"))(toPosix(plan)));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "startsWith confuses siblings", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "startsWith confuses siblings",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

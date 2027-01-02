@@ -1,4 +1,12 @@
-import { Array as Arr, Function as Fn, Option, Record as Rec, pipe } from "effect";
+import {
+  Array as Arr,
+  Function as Fn,
+  MutableRef,
+  Option,
+  Predicate,
+  Record as Rec,
+  pipe,
+} from "effect";
 import type { Expression, Node } from "tsrs/ast";
 import { Checker, TypeFlags } from "tsrs/sync";
 import type { AnyAPIRequestGenerator, API, Type, UnionType } from "tsrs/sync";
@@ -7,8 +15,6 @@ import type { AnyAPIRequestGenerator, API, Type, UnionType } from "tsrs/sync";
 type Method = ((...args: readonly unknown[]) => unknown) & {
   readonly gen: (...args: readonly unknown[]) => AnyAPIRequestGenerator;
 };
-
-const isMethod = (value: unknown): value is Method => typeof value === "function";
 
 /** @hime5 repo-kit.memo-checker.memoized-methods */
 const MEMOIZED_METHODS: ReadonlyMap<string, (checker: Checker) => unknown> = new Map<
@@ -98,32 +104,28 @@ const PREFETCHES = new WeakMap<Checker, Prefetch>();
 const IDENTITIES = new WeakMap<object, number>();
 
 /** @hime5 repo-kit.memo-checker.identity-counter */
-const IDENTITY_COUNTER = { next: FIRST_IDENTITY };
+const IDENTITY_COUNTER = MutableRef.make(FIRST_IDENTITY);
 
 const identityOf = (value: object): number =>
-  IDENTITIES.getOrInsertComputed(value, () => {
-    const identity = IDENTITY_COUNTER.next;
-    IDENTITY_COUNTER.next += FIRST_IDENTITY;
-    return identity;
-  });
+  IDENTITIES.getOrInsertComputed(value, () => MutableRef.getAndIncrement(IDENTITY_COUNTER));
 
-const isTypeObject = (value: unknown): value is Type =>
-  typeof value === "object" &&
-  value !== null &&
-  "flags" in value &&
-  "isStringLiteralType" in value &&
-  "isNumberLiteralType" in value;
-
-const primitiveClassOf = (argument: unknown): Option.Option<string> => {
-  if (!isTypeObject(argument)) {
-    return Option.none();
-  }
-  return pipe(
-    PRIMITIVE_CLASSES,
-    Arr.findFirst(([, matches]) => matches(argument)),
+const primitiveClassOf = (argument: unknown): Option.Option<string> =>
+  pipe(
+    Option.liftPredicate(
+      argument,
+      (value): value is Type =>
+        Predicate.hasProperty(value, "flags") &&
+        Predicate.hasProperty(value, "isStringLiteralType") &&
+        Predicate.hasProperty(value, "isNumberLiteralType"),
+    ),
+    Option.flatMap((type) =>
+      pipe(
+        PRIMITIVE_CLASSES,
+        Arr.findFirst(([, matches]) => matches(type)),
+      ),
+    ),
     Option.map(([name]) => name),
   );
-};
 
 const partOf = (argument: unknown): string => {
   if (typeof argument === "object" && argument !== null) {
@@ -180,7 +182,7 @@ const memoOf = (name: string, original: Method): Memo => {
   };
 };
 
-const bulkCall = (memo: Memo, items: readonly object[]): readonly unknown[] => {
+const bulkCall = (memo: Memo, items: readonly unknown[]): readonly unknown[] => {
   const missing = pipe(
     items,
     Arr.filter((item) => !memo.has([item])),
@@ -200,13 +202,11 @@ const bulkCall = (memo: Memo, items: readonly object[]): readonly unknown[] => {
   );
 };
 
-const isObjects = (value: unknown): value is readonly object[] => Arr.isArray(value);
-
 const wrapperOf =
   (memo: Memo) =>
   (...args: readonly unknown[]): unknown => {
     const [first] = args;
-    if (BULK_METHODS.has(memo.name) && isObjects(first)) {
+    if (BULK_METHODS.has(memo.name) && Arr.isArray(first)) {
       return bulkCall(memo, first);
     }
     return memo.through(args);
@@ -225,19 +225,18 @@ const missingCalls = (
   return [...unique.values()];
 };
 
-const batchedCalls = (api: API, memo: Memo, argLists: readonly (readonly unknown[])[]): void => {
-  const missing = missingCalls(memo, argLists);
-  for (const chunk of Arr.chunksOf(missing, BATCH_SIZE)) {
-    const results: readonly unknown[] = api.batch(
-      ...pipe(
-        chunk,
-        Arr.map((args) => memo.original.gen(...args)),
-      ),
-    );
-    for (const [index, args] of chunk.entries()) {
-      memo.set(args, results[index]);
-    }
-  }
+const batchedCalls = (
+  api: API,
+  memo: Memo,
+  calls: readonly (readonly unknown[])[],
+): readonly (readonly [readonly unknown[], unknown])[] => {
+  const results: readonly unknown[] = api.batch(
+    ...pipe(
+      calls,
+      Arr.map((args) => memo.original.gen(...args)),
+    ),
+  );
+  return Arr.zip(calls, results);
 };
 
 const singles = (nodes: readonly Node[]): readonly (readonly unknown[])[] =>
@@ -251,11 +250,13 @@ const memosOf = (checker: Checker): ReadonlyMap<string, Memo> =>
     pipe(
       [...MEMOIZED_METHODS],
       Arr.flatMap(([name, accessor]) => {
-        const original = accessor(checker);
-        if (!isMethod(original)) {
-          return [];
-        }
-        return [[name, memoOf(name, original)] as const];
+        const original = Option.liftPredicate(accessor(checker), (value): value is Method =>
+          Predicate.isFunction(value),
+        );
+        return pipe(
+          Option.toArray(original),
+          Arr.map((method): readonly [string, Memo] => [name, memoOf(name, method)]),
+        );
       }),
     ),
   );
@@ -282,7 +283,11 @@ const unionMembersAhead =
 const prefetchOver = (api: API, memos: ReadonlyMap<string, Memo>, derived: Checker): Prefetch => {
   const ahead = (name: string, argLists: readonly (readonly unknown[])[]): void => {
     for (const memo of Option.toArray(Option.fromUndefinedOr(memos.get(name)))) {
-      batchedCalls(api, memo, argLists);
+      for (const chunk of Arr.chunksOf(missingCalls(memo, argLists), BATCH_SIZE)) {
+        for (const [args, result] of batchedCalls(api, memo, chunk)) {
+          memo.set(args, result);
+        }
+      }
     }
   };
   const batched =

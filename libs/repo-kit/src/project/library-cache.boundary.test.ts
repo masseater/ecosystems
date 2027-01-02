@@ -14,14 +14,17 @@ const stringifyUnknown = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknow
 /** @hime5 repo-kit.test.library-cache.exported-interfaces */
 const EXPORTED_INTERFACES = 30;
 
-/** @hime5 repo-kit.test.library-cache.one */
-const ONE = 1;
+/** @hime5 repo-kit.test.library-cache.step */
+const STEP = 1;
 
-/** @hime5 repo-kit.test.library-cache.two */
-const TWO = 2;
+/** @hime5 repo-kit.test.library-cache.single-length */
+const SINGLE_LENGTH = 1;
+
+/** @hime5 repo-kit.test.library-cache.lockfile-versions */
+const LOCKFILE_VERSIONS = 2;
 
 /** @hime5 repo-kit.test.library-cache.exports */
-const EXPORTS = EXPORTED_INTERFACES + ONE;
+const EXPORTS = EXPORTED_INTERFACES + STEP;
 
 /** @hime5 repo-kit.test.library-cache.stored-directory */
 const STORED_DIRECTORY = "node_modules/.cache/repo-kit/library";
@@ -124,7 +127,7 @@ const reusesTheStoredIndex = Effect.gen(function* reusesTheStoredIndex() {
 
   expect(warm.library).toStrictEqual(cold.library);
   expect(warm.requests).toBeLessThan(cold.requests);
-  expect(stored).toHaveLength(ONE);
+  expect(stored).toHaveLength(SINGLE_LENGTH);
 });
 
 /** @hime5 repo-kit.test.library-cache.recomputes-corrupt-file */
@@ -153,7 +156,7 @@ const keysTheStoredIndexByTheLockfile = Effect.gen(function* keysTheStoredIndexB
   yield* indexedIn(root, config).pipe(Effect.scoped);
   const stored = yield* storedFilesIn(root);
 
-  expect(stored).toHaveLength(TWO);
+  expect(stored).toHaveLength(LOCKFILE_VERSIONS);
 });
 
 /** @hime5 repo-kit.test.library-cache.keys-by-installed-packages */

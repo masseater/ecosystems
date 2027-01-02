@@ -13,22 +13,21 @@ type Protocol = (typeof RpcServer.Protocol)["Service"];
 type Watched = Readonly<{ protocol: Protocol; lastAsked: Ref.Ref<number> }>;
 
 /** @internal */
-export const watchedProtocol = (protocol: Protocol): Effect.Effect<Watched> =>
-  Effect.gen(function* watched() {
-    const started = yield* Clock.currentTimeMillis;
-    const lastAsked = yield* Ref.make(started);
-    const asked = Clock.currentTimeMillis.pipe(Effect.flatMap((now) => Ref.set(lastAsked, now)));
-    return {
-      lastAsked,
-      protocol: RpcServer.Protocol.of({
-        ...protocol,
-        run: (answer) =>
-          protocol.run((clientId, message) =>
-            asked.pipe(Effect.andThen(answer(clientId, message))),
-          ),
-      }),
-    };
-  });
+export const watchedProtocol = Effect.fn(function* watchedProtocol(
+  protocol: Protocol,
+): Effect.fn.Return<Watched> {
+  const started = yield* Clock.currentTimeMillis;
+  const lastAsked = yield* Ref.make(started);
+  const asked = Clock.currentTimeMillis.pipe(Effect.flatMap((now) => Ref.set(lastAsked, now)));
+  return {
+    lastAsked,
+    protocol: RpcServer.Protocol.of({
+      ...protocol,
+      run: (answer) =>
+        protocol.run((clientId, message) => asked.pipe(Effect.andThen(answer(clientId, message)))),
+    }),
+  };
+});
 
 /** @internal */
 export const untilIdle =

@@ -19,35 +19,47 @@ import {
 /** @hime5 quinvaro.test.path-helpers.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.path-helpers.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.path-helpers.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.path-helpers.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.path-helpers.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 quinvaro.test.path-helpers.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.path-helpers.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.test.path-helpers.leading-dot-length */
+const LEADING_DOT_LENGTH = 1;
+
+/** @hime5 quinvaro.test.path-helpers.leading-segments */
+const LEADING_SEGMENTS = 1;
 
 /** @hime5 quinvaro.test.path-helpers.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.path-helpers.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.path-helpers.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.path-helpers.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
-/** @hime5 quinvaro.test.path-helpers.two */
-const TWO = 2;
+/** @hime5 quinvaro.test.path-helpers.same-prefix-length */
+const SAME_PREFIX_LENGTH = 2;
 
-/** @hime5 quinvaro.test.path-helpers.three */
-const THREE = 3;
+/** @hime5 quinvaro.test.path-helpers.parent-prefix-length */
+const PARENT_PREFIX_LENGTH = 3;
 
 /** @hime5 quinvaro.test.path-helpers.parts */
 const PARTS: readonly string[] = ["a", "b.ts", ".", "..", "", "x.test.ts", ".env", "c.d.md"];
@@ -112,15 +124,15 @@ interface Affixed {
 }
 
 const affixSpec = ({ text, affix }: AffixPlan): Affixed => {
-  const head = Str.slice(ZERO, affix.length)(text);
+  const head = Str.slice(START, affix.length)(text);
   const tail = Str.slice(text.length - affix.length)(text);
   let prefix = text;
   let suffix = text;
   if (head === affix) {
     prefix = Str.slice(affix.length)(text);
   }
-  if (affix.length === ZERO || tail === affix) {
-    suffix = Str.slice(ZERO, text.length - affix.length)(text);
+  if (affix.length === EMPTY_LENGTH || tail === affix) {
+    suffix = Str.slice(START, text.length - affix.length)(text);
   }
   return { prefix, suffix, starts: head === affix, includes: Str.includes(affix)(text) };
 };
@@ -145,7 +157,7 @@ const trimSpec = ({ path, leading, trailing }: TrimPlan): string => {
 
 const nameOf = (path: string): string => {
   const names = Arr.filter(Str.split(path, SLASH), Str.isNonEmpty);
-  return names[names.length - ONE] ?? "";
+  return names[names.length - STEP] ?? "";
 };
 
 /** @hime5 quinvaro.test.path-helpers.extension-reading */
@@ -156,25 +168,25 @@ interface ExtensionReading {
 
 const extensionSpec = (path: string): ExtensionReading => {
   const name = nameOf(path);
-  let last = ZERO;
-  for (let index = ONE; index < name.length; index += ONE) {
-    if (Str.slice(index, index + ONE)(name) === ".") {
+  let last = START;
+  for (let index = LEADING_DOT_LENGTH; index < name.length; index += STEP) {
+    if (Str.slice(index, index + STEP)(name) === ".") {
       last = index;
     }
   }
-  if (last === ZERO || name === "..") {
+  if (last === START || name === "..") {
     return { without: path, has: false };
   }
   const extension = Str.slice(last)(name);
-  const start = Str.lastIndexOf(name)(path).pipe(Option.getOrElse(() => ZERO));
+  const start = Str.lastIndexOf(name)(path).pipe(Option.getOrElse(() => START));
   return {
-    without: `${Str.slice(ZERO, start + last)(path)}${Str.slice(start + name.length)(path)}`,
+    without: `${Str.slice(START, start + last)(path)}${Str.slice(start + name.length)(path)}`,
     has: Arr.contains(EXTENSIONS, extension),
   };
 };
 
 const firstDropped = (path: string): string =>
-  Arr.join(Arr.drop(Str.split(path, SLASH), ONE), SLASH);
+  Arr.join(Arr.drop(Str.split(path, SLASH), LEADING_SEGMENTS), SLASH);
 
 const testFileSpec = (path: string): boolean => {
   for (const suffix of TEST_SUFFIXES) {
@@ -188,8 +200,8 @@ const testFileSpec = (path: string): boolean => {
 const relativeSpec = (specifier: string): boolean =>
   specifier === "." ||
   specifier === ".." ||
-  Str.slice(ZERO, TWO)(specifier) === "./" ||
-  Str.slice(ZERO, THREE)(specifier) === "../";
+  Str.slice(START, SAME_PREFIX_LENGTH)(specifier) === "./" ||
+  Str.slice(START, PARENT_PREFIX_LENGTH)(specifier) === "../";
 
 oracleProperty({
   id: "quinvaro.affixes",
@@ -212,7 +224,7 @@ oracleProperty({
   },
   model: (plan) => affixSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, {
+    observe(RESULT_CHECKPOINT, {
       prefix: withoutPrefix(plan.affix)(plan.text),
       suffix: withoutSuffix(plan.affix)(plan.text),
       starts: startsWithAny([plan.affix])(plan.text),
@@ -220,7 +232,7 @@ oracleProperty({
     });
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "affix helpers", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "affix helpers", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -240,10 +252,10 @@ oracleProperty({
   model: (plan) => trimSpec(plan),
   driver: (plan, observe) => {
     const trim = trimSlashes({ leading: plan.leading, trailing: plan.trailing });
-    observe(RESULT, trim(plan.path));
+    observe(RESULT_CHECKPOINT, trim(plan.path));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "trimSlashes", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "trimSlashes", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -262,10 +274,13 @@ oracleProperty({
   },
   model: (plan) => extensionSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, { without: withoutExtension(plan), has: hasExtension(EXTENSIONS)(plan) });
+    observe(RESULT_CHECKPOINT, {
+      without: withoutExtension(plan),
+      has: hasExtension(EXTENSIONS)(plan),
+    });
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "extension helpers", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "extension helpers", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -284,10 +299,10 @@ oracleProperty({
   },
   model: (plan) => firstDropped(plan),
   driver: (plan, observe) => {
-    observe(RESULT, afterFirstSegment(plan));
+    observe(RESULT_CHECKPOINT, afterFirstSegment(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "afterFirstSegment", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "afterFirstSegment", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -305,10 +320,10 @@ oracleProperty({
   },
   model: (plan) => testFileSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, isTestFile(plan));
+    observe(RESULT_CHECKPOINT, isTestFile(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "isTestFile", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "isTestFile", observedResult(observations), expected) ?? pass,
 });
 
 oracleProperty({
@@ -327,8 +342,9 @@ oracleProperty({
   },
   model: (plan) => relativeSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, isRelativeSpecifier(plan));
+    observe(RESULT_CHECKPOINT, isRelativeSpecifier(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "isRelativeSpecifier", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "isRelativeSpecifier", observedResult(observations), expected) ??
+    pass,
 });

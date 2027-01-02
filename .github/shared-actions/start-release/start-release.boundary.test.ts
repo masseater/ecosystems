@@ -15,8 +15,8 @@ const EXECUTABLE = 0o755;
 /** @hime5 ecosystems.test.start-release-step.exit-success */
 const EXIT_SUCCESS = 0;
 
-/** @hime5 ecosystems.test.start-release-step.one */
-const ONE = 1;
+/** @hime5 ecosystems.test.start-release-step.step */
+const STEP = 1;
 
 /** @hime5 ecosystems.test.start-release-step.title */
 const TITLE = "publish libs/fu4";
@@ -67,7 +67,7 @@ const afterEarlierSuccesses = (count: number): Ended => {
 };
 
 test("starts the release workflow on main in the repository of the run", () => {
-  const { status, calls } = afterEarlierSuccesses(MAX_SUCCESSES - ONE);
+  const { status, calls } = afterEarlierSuccesses(MAX_SUCCESSES - STEP);
 
   expect(status).toBe(EXIT_SUCCESS);
   expect(calls).toContain("owner/name workflow run release.yml --ref main\n");

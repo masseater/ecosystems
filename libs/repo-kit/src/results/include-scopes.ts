@@ -157,29 +157,28 @@ const answered =
     );
   };
 
-export const includeProbes = (
+export const includeProbes = Effect.fn(function* includeProbes(
   api: API,
   leaf: string,
   configs: readonly string[],
-): Effect.Effect<Option.Option<IncludeScope>, never, RepositoryFiles> =>
-  Effect.gen(function* includeScopes() {
-    const files = yield* RepositoryFiles;
-    const each = pipe(configs, Arr.map(specsOf(api, files, leaf)));
-    const specs = Option.all(each);
-    if (Option.isNone(specs)) {
-      return Option.none();
-    }
-    const scoped = yield* Effect.forEach(askedFor(specs.value, files, leaf), answered(files), {
-      concurrency: ANSWER_CONCURRENCY,
-    });
-    return Option.some({
-      probes: pipe(
-        scoped,
-        Arr.map(({ probe }) => probe),
-      ),
-      directories: pipe(
-        scoped,
-        Arr.flatMap(({ directories }) => directories),
-      ),
-    });
+): Effect.fn.Return<Option.Option<IncludeScope>, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const each = pipe(configs, Arr.map(specsOf(api, files, leaf)));
+  const specs = Option.all(each);
+  if (Option.isNone(specs)) {
+    return Option.none();
+  }
+  const scoped = yield* Effect.forEach(askedFor(specs.value, files, leaf), answered(files), {
+    concurrency: ANSWER_CONCURRENCY,
   });
+  return Option.some({
+    probes: pipe(
+      scoped,
+      Arr.map(({ probe }) => probe),
+    ),
+    directories: pipe(
+      scoped,
+      Arr.flatMap(({ directories }) => directories),
+    ),
+  });
+});

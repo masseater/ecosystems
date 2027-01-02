@@ -18,15 +18,16 @@ const PATH_SEPARATOR = "/";
 /** @hime5 repo-kit.implementation.not-installed */
 const NOT_INSTALLED: readonly string[] = [];
 
-const walked = (directory: string): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-  Effect.gen(function* walkFrom() {
-    const files = yield* RepositoryFiles;
-    const found = yield* files.walkDirectory(directory);
-    return pipe(
-      found,
-      Arr.map((file) => files.join(directory, file)),
-    );
-  });
+const walked = Effect.fn(function* walked(
+  directory: string,
+): Effect.fn.Return<readonly string[], never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const found = yield* files.walkDirectory(directory);
+  return pipe(
+    found,
+    Arr.map((file) => files.join(directory, file)),
+  );
+});
 
 const sourceFiles = Effect.fn(function* sourceFiles(root: string, moduleDirectory: string) {
   const files = yield* RepositoryFiles;

@@ -46,24 +46,25 @@ const isSource = (name: string): boolean =>
     Arr.some((extension) => Str.endsWith(extension)(name)),
   );
 
-const entryOf =
-  (directory: string) =>
-  (name: string): Effect.Effect<Entry, never, RepositoryFiles> =>
-    Effect.gen(function* entry() {
-      if (isSource(name)) {
-        return { name, directory: false };
-      }
-      const files = yield* RepositoryFiles;
-      const found = yield* files.isDirectory(files.join(directory, name));
-      return { name, directory: Option.getOrElse(found, () => false) };
-    });
-
-const entriesOf = (directory: string): Effect.Effect<readonly Entry[], never, RepositoryFiles> =>
-  Effect.gen(function* entries() {
+const entryOf = (
+  directory: string,
+): ((name: string) => Effect.Effect<Entry, never, RepositoryFiles>) =>
+  Effect.fn(function* entry(name: string): Effect.fn.Return<Entry, never, RepositoryFiles> {
+    if (isSource(name)) {
+      return { name, directory: false };
+    }
     const files = yield* RepositoryFiles;
-    const names = yield* files.readDirectory(directory);
-    return yield* Effect.forEach(names, entryOf(directory), { concurrency: STAT_CONCURRENCY });
+    const found = yield* files.isDirectory(files.join(directory, name));
+    return { name, directory: Option.getOrElse(found, () => false) };
   });
+
+const entriesOf = Effect.fn(function* entriesOf(
+  directory: string,
+): Effect.fn.Return<readonly Entry[], never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const names = yield* files.readDirectory(directory);
+  return yield* Effect.forEach(names, entryOf(directory), { concurrency: STAT_CONCURRENCY });
+});
 
 const answerOf = (names: readonly string[]): string =>
   pipe(Arr.sort(names, Str.Order), Arr.join(ANSWER_SEPARATOR));
@@ -101,30 +102,29 @@ export const walkedSources = (
   directory: string,
 ): Effect.Effect<WalkedSources, never, RepositoryFiles> => {
   const seen = new Set<string>();
-  const walked = (
+  const walked = Effect.fn(function* walk(
     current: string,
     prefix: string,
-  ): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-    Effect.gen(function* walk() {
-      const files = yield* RepositoryFiles;
-      const real = yield* files.realPath(current);
-      if (seen.has(real)) {
-        return [];
-      }
-      seen.add(real);
-      const entries = yield* entriesOf(current);
-      const own = pipe(
-        entries,
-        Arr.filter((entry) => !entry.directory && isSource(entry.name)),
-        Arr.map(({ name }) => `${prefix}${name}`),
-      );
-      const nested = yield* Effect.forEach(
-        pipe(entries, Arr.filter(isWalked)),
-        ({ name }) => walked(files.join(current, name), `${prefix}${name}${DIRECTORY_MARK}`),
-        { concurrency: 1 },
-      );
-      return [...own, ...Arr.flatten(nested)];
-    });
+  ): Effect.fn.Return<readonly string[], never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    const real = yield* files.realPath(current);
+    if (seen.has(real)) {
+      return [];
+    }
+    seen.add(real);
+    const entries = yield* entriesOf(current);
+    const own = pipe(
+      entries,
+      Arr.filter((entry) => !entry.directory && isSource(entry.name)),
+      Arr.map(({ name }) => `${prefix}${name}`),
+    );
+    const nested = yield* Effect.forEach(
+      pipe(entries, Arr.filter(isWalked)),
+      ({ name }) => walked(files.join(current, name), `${prefix}${name}${DIRECTORY_MARK}`),
+      { concurrency: 1 },
+    );
+    return [...own, ...Arr.flatten(nested)];
+  });
   return walked(directory, "").pipe(
     Effect.map((names) => ({ answer: answerOf(names), directories: [...seen] })),
   );

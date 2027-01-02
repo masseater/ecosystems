@@ -88,20 +88,24 @@ export const libraryCheckerOf = (
       }),
   ).pipe(Effect.map((program) => memoizedChecker(api, program.getProject().checker)));
 
-export const checkedProgramOf =
-  ({ api, libraries, relay }: Compiler, { root, marker }: ProgramPlace) =>
-  (
+export const checkedProgramOf = (
+  { api, libraries, relay }: Compiler,
+  { root, marker }: ProgramPlace,
+): ((
+  parsed: ParsedCommandLine,
+  entries: readonly DependencyEntry[],
+) => Effect.Effect<CheckedProgram, never, RepositoryFiles>) =>
+  Effect.fn(function* checkedProgram(
     parsed: ParsedCommandLine,
     entries: readonly DependencyEntry[],
-  ): Effect.Effect<CheckedProgram, never, RepositoryFiles> =>
-    Effect.gen(function* checkedProgram() {
-      const roots = yield* markedEntries({ cache: libraries, root, marker }, entries);
-      const program = yield* Effect.sync(() =>
-        api.createProgram([...parsed.fileNames, ...declarationsOf(roots)], {
-          ...parsed.options,
-          noEmit: true,
-        }),
-      ).pipe(Effect.withSpan("createProgram"));
-      relay.drop();
-      return { program, checker: memoizedChecker(api, program.getProject().checker) };
-    });
+  ): Effect.fn.Return<CheckedProgram, never, RepositoryFiles> {
+    const roots = yield* markedEntries({ cache: libraries, root, marker }, entries);
+    const program = yield* Effect.sync(() =>
+      api.createProgram([...parsed.fileNames, ...declarationsOf(roots)], {
+        ...parsed.options,
+        noEmit: true,
+      }),
+    ).pipe(Effect.withSpan("createProgram"));
+    relay.drop();
+    return { program, checker: memoizedChecker(api, program.getProject().checker) };
+  });

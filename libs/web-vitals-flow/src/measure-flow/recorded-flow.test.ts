@@ -3,22 +3,21 @@ import { expect, test } from "vite-plus/test";
 
 import { recordedFlow } from "./recorded-flow.ts";
 
-const measureInTurn = (
+const measureInTurn = Effect.fn(function* measureInTurn(
   codes: readonly [string, ...string[]],
-): Effect.Effect<{ readonly kept: string; readonly unused: readonly string[] }> =>
-  Effect.gen(function* measured() {
-    const remaining = yield* Ref.make<readonly string[]>(codes);
-    const measure = remaining.pipe(
-      Ref.modify(([code = "NO_ERROR", ...unused]) => [code, unused]),
-      Effect.map((code) => ({
-        code,
-        result: { steps: [{ lhr: { runtimeError: { code, message: code } } }] },
-      })),
-    );
-    const { code: kept } = yield* recordedFlow(measure);
-    const unused = yield* Ref.get(remaining);
-    return { kept, unused };
-  });
+): Effect.fn.Return<{ readonly kept: string; readonly unused: readonly string[] }> {
+  const remaining = yield* Ref.make<readonly string[]>(codes);
+  const measure = remaining.pipe(
+    Ref.modify(([code = "NO_ERROR", ...unused]) => [code, unused]),
+    Effect.map((code) => ({
+      code,
+      result: { steps: [{ lhr: { runtimeError: { code, message: code } } }] },
+    })),
+  );
+  const { code: kept } = yield* recordedFlow(measure);
+  const unused = yield* Ref.get(remaining);
+  return { kept, unused };
+});
 
 test("a flow that Lighthouse failed to record is measured again", () =>
   Effect.gen(function* again() {

@@ -114,39 +114,62 @@ const unlessShown = (printed: string, show: boolean): string => {
   return printed;
 };
 
+/** @hime5 node-repo.process.run.request */
+interface Request {
+  readonly command: string;
+  readonly program: string;
+  readonly args: readonly string[];
+  readonly options: RunOptions;
+}
+
+const printedBy = (
+  { stdout, stderr, exitStatus }: ChildProcessSpawner.ChildProcessHandle,
+  show: boolean,
+): Effect.Effect<readonly [string, string, ExitStatus], PlatformError.PlatformError> => {
+  const shown = Option.liftPredicate(process, () => show);
+  const toStdout = pipe(shown, Option.map(Struct.get("stdout")));
+  const toStderr = pipe(shown, Option.map(Struct.get("stderr")));
+  return Effect.all([textOf(stdout, toStdout), textOf(stderr, toStderr), exitStatus], {
+    concurrency: "unbounded",
+  });
+};
+
+const ran = Effect.fn(function* ran({
+  command,
+  program,
+  args,
+  options: { show = false, cwd, env },
+}: Request) {
+  const handle = yield* ChildProcess.make(program, args, {
+    cwd,
+    env,
+    extendEnv: true,
+    stdin: "ignore",
+    detached: false,
+    forceKillAfter: FORCE_KILL_AFTER,
+  });
+  const [stdout, stderr, status] = yield* printedBy(handle, show);
+  const code = codeOf(status);
+  if (code === SUCCESS) {
+    return stdout;
+  }
+  const printed = pipe([stdout, stderr], Arr.filter(Str.isNonEmpty), Arr.join("\n"));
+  return yield* CommandFailed.make({
+    command,
+    code,
+    output: stdout,
+    message: failureMessage(command, code, unlessShown(printed, show)),
+  });
+}, Effect.scoped);
+
 /** @stability experimental */
 export const run = (
   program: string,
   args: readonly string[] = [],
-  { show = false, cwd, env }: RunOptions = {},
+  options: RunOptions = {},
 ): Effect.Effect<string, CommandFailed, ChildProcessSpawner.ChildProcessSpawner> => {
   const command = Arr.join([program, ...args], " ");
-  const shown = Option.liftPredicate(process, () => show);
-  const toStdout = pipe(shown, Option.map(Struct.get("stdout")));
-  const toStderr = pipe(shown, Option.map(Struct.get("stderr")));
-  return Effect.gen(function* running() {
-    const handle = yield* ChildProcess.make(program, args, {
-      cwd,
-      env,
-      extendEnv: true,
-      stdin: "ignore",
-      detached: false,
-      forceKillAfter: FORCE_KILL_AFTER,
-    });
-    const [stdout, stderr, status] = yield* Effect.all(
-      [textOf(handle.stdout, toStdout), textOf(handle.stderr, toStderr), handle.exitStatus],
-      { concurrency: "unbounded" },
-    );
-    const code = codeOf(status);
-    if (code === SUCCESS) {
-      return stdout;
-    }
-    const printed = pipe([stdout, stderr], Arr.filter(Str.isNonEmpty), Arr.join("\n"));
-    return yield* CommandFailed.make({
-      command,
-      code,
-      output: stdout,
-      message: failureMessage(command, code, unlessShown(printed, show)),
-    });
-  }).pipe(Effect.scoped, Effect.catchTag("PlatformError", unstarted(command)));
+  return ran({ command, program, args, options }).pipe(
+    Effect.catchTag("PlatformError", unstarted(command)),
+  );
 };

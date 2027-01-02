@@ -48,9 +48,6 @@ const words = new Intl.Segmenter("ja", { granularity: "word" });
 /** @hime5 textlint-rule-preset-ja.sentences.range */
 export type Range = readonly [number, number];
 
-/** @hime5 textlint-rule-preset-ja.sentences.pair */
-export type Pair = SentencePairMarkContext;
-
 /** @hime5 textlint-rule-preset-ja.sentences.inline */
 export interface Inline {
   readonly type: string;
@@ -74,7 +71,7 @@ type TextLeaf = Extract<Leaf, { readonly kind: "text" }>;
 /** @hime5 textlint-rule-preset-ja.sentences.sentence */
 export interface Sentence {
   readonly range: Range;
-  readonly pairs: readonly Pair[];
+  readonly pairs: readonly SentencePairMarkContext[];
   readonly leaves: readonly Leaf[];
 }
 
@@ -108,7 +105,7 @@ export const isSpace = (morpheme: Morpheme): boolean =>
 export const isTrailingSymbol = (morpheme: Morpheme): boolean =>
   isSymbol(morpheme) && !isComma(morpheme);
 
-export const encloses = (pair: Pair, at: number): boolean => {
+export const encloses = (pair: SentencePairMarkContext, at: number): boolean => {
   const [open, close] = pair.range;
   return open < at && at < close;
 };
@@ -163,7 +160,7 @@ const opened = (whole: ReadonlySet<string>, node: Inline): readonly TxtSentenceN
 
 const pairsOf =
   (whole: ReadonlySet<string>) =>
-  (sentence: TxtSentenceNode): readonly Pair[] => [
+  (sentence: TxtSentenceNode): readonly SentencePairMarkContext[] => [
     ...sentence.contexts,
     ...pipe(
       sentence.children,

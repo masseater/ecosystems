@@ -1,4 +1,4 @@
-import { SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
+import { JSON_EXTENSION, MARKDOWN_EXTENSION, SCRIPT_EXTENSIONS } from "@r_masseater/glossary";
 import { extensionOf } from "@r_masseater/quinvaro";
 import type { TxtParagraphNode } from "@textlint/ast-node-types";
 import type { TextlintRuleModule } from "@textlint/types";
@@ -18,10 +18,10 @@ import type { Inline, Search, Word } from "#/sentences/index.ts";
 
 /** @hime5 textlint-rule-preset-ja.no-ni-aru-file.extensions */
 const EXTENSIONS: ReadonlySet<string> = new Set([
-  ".md",
+  MARKDOWN_EXTENSION,
   ".mdx",
   ...SCRIPT_EXTENSIONS,
-  ".json",
+  JSON_EXTENSION,
   ".jsonc",
   ".yaml",
   ".yml",

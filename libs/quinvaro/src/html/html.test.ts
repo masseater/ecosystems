@@ -8,28 +8,31 @@ import { escapeAttribute } from "./html.ts";
 /** @hime5 quinvaro.test.html.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.html.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.html.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.html.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.html.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.html.step */
+const STEP = 1;
 
 /** @hime5 quinvaro.test.html.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.html.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.html.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.html.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.html.chars */
@@ -44,7 +47,7 @@ const REPLACEMENTS: ReadonlyMap<string, string> = new Map([
 
 const escapeSpec = (chars: readonly string[]): string => {
   let escaped = "";
-  for (let index = ZERO; index < chars.length; index += ONE) {
+  for (let index = START; index < chars.length; index += STEP) {
     const char = chars[index] ?? "";
     escaped += REPLACEMENTS.get(char) ?? char;
   }
@@ -67,8 +70,9 @@ oracleProperty({
   },
   model: (plan) => escapeSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, escapeAttribute(Arr.join(plan, "")));
+    observe(RESULT_CHECKPOINT, escapeAttribute(Arr.join(plan, "")));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "escapeAttribute escapes", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "escapeAttribute escapes", observedResult(observations), expected) ??
+    pass,
 });

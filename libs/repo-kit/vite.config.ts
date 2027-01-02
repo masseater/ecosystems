@@ -4,7 +4,9 @@ import { otlp } from "@r_masseater/workers-otel/vitest-otlp";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  msch: { publish: { installSize: "0 B" } },
+  presets: {
+    "published-library": { installSize: "0 B" },
+  },
   plugins: [otlp()],
   run: {
     tasks: {

@@ -44,17 +44,16 @@ export const connectOnce = <Rpcs extends Rpc.Any>(
   clientOf(rpcs, protocolLayer(url, { retryTransientErrors: false, openTimeout }));
 
 /** @stability experimental */
-export const connect = <Rpcs extends Rpc.Any, Failure, Requirements>(
+export const connect = Effect.fn(function* connect<Rpcs extends Rpc.Any, Failure, Requirements>(
   rpcs: RpcGroup.RpcGroup<Rpcs>,
   readEndpoint: (file: string) => Effect.Effect<string, Failure, Requirements>,
-): Effect.Effect<Client<Rpcs>, never, Requirements | Rpc.MiddlewareClient<Rpcs> | Scope.Scope> =>
-  Effect.gen(function* connecting() {
-    const services = yield* Effect.context<Requirements>();
-    const url = readEndpoint(ENDPOINT_FILE).pipe(
-      Effect.flatMap(urlIn),
-      Effect.retry({ schedule: Schedule.spaced(READ_INTERVAL) }),
-      Effect.orDie,
-      Effect.provideContext(services),
-    );
-    return yield* clientOf(rpcs, protocolLayer(url, { retryTransientErrors: true }));
-  });
+): Effect.fn.Return<Client<Rpcs>, never, Requirements | Rpc.MiddlewareClient<Rpcs> | Scope.Scope> {
+  const services = yield* Effect.context<Requirements>();
+  const url = readEndpoint(ENDPOINT_FILE).pipe(
+    Effect.flatMap(urlIn),
+    Effect.retry({ schedule: Schedule.spaced(READ_INTERVAL) }),
+    Effect.orDie,
+    Effect.provideContext(services),
+  );
+  return yield* clientOf(rpcs, protocolLayer(url, { retryTransientErrors: true }));
+});

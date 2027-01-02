@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Record as Rec, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Record as Rec, Schema, pipe } from "effect";
 
 import { CALLS_METRIC, NO_CALLS, TallyList } from "./tally.ts";
 import type { Tally } from "./tally.ts";
@@ -52,12 +52,12 @@ const SCOPE = "usage-meter";
 /** @hime5 node-repo.usage.metrics.call-unit */
 const CALL_UNIT = "{call}";
 
-const decodeTallies = Schema.decodeUnknownOption(Schema.fromJsonString(TallyList));
+const decodeTallies = Schema.decodeUnknownEffect(Schema.fromJsonString(TallyList));
 
-export const talliesIn = (text: string): readonly Tally[] =>
-  pipe(
-    decodeTallies(text),
-    Option.getOrElse((): readonly Tally[] => []),
+export const talliesIn = (text: string): Effect.Effect<readonly Tally[]> =>
+  decodeTallies(text).pipe(
+    Effect.tapError(({ message }) => Effect.logWarning(`usage counts were dropped: ${message}`)),
+    Effect.orElseSucceed((): readonly Tally[] => []),
   );
 
 const keyOf = ({ library, version, kind, name }: Tally): string =>

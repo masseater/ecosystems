@@ -32,8 +32,8 @@ const HUB_SECRETS = "secrets";
 /** @hime5 ecosystems.credentials.separator */
 const SEPARATOR = ",";
 
-/** @hime5 ecosystems.credentials.none */
-const NONE = 0;
+/** @hime5 ecosystems.credentials.empty-length */
+const EMPTY_LENGTH = 0;
 
 /** @hime5 ecosystems.credentials.secret-name */
 const SECRET_NAME = /^[A-Z][A-Z0-9_]*$/u;
@@ -85,7 +85,7 @@ const kindsOf = (only: string | undefined): readonly string[] => {
 };
 
 const queryOf = (kinds: readonly string[]): string => {
-  if (kinds.length === NONE) {
+  if (kinds.length === EMPTY_LENGTH) {
     return "";
   }
   return `?only=${kinds.join(SEPARATOR)}`;
@@ -105,10 +105,10 @@ const isComplete =
   (entries: Readonly<Record<string, string>>, hubSecrets: Readonly<Record<string, string>>) =>
   (kind: string): boolean => {
     if (kind === HUB_SECRETS) {
-      return Object.keys(hubSecrets).length > NONE;
+      return Object.keys(hubSecrets).length > EMPTY_LENGTH;
     }
     const grants = GRANTS.filter((grant) => grant.kind === kind);
-    return grants.length > NONE && grants.every(({ name }) => name in entries);
+    return grants.length > EMPTY_LENGTH && grants.every(({ name }) => name in entries);
   };
 
 const topLevelStrings = (response: unknown): readonly string[] => {
@@ -148,7 +148,7 @@ export const runCredentials = async ({
   for (const value of plan.masked) {
     maskValue(value);
   }
-  if (plan.missing.length > NONE) {
+  if (plan.missing.length > EMPTY_LENGTH) {
     throw new Error(`the credential broker grants this job no ${plan.missing.join(", ")}`);
   }
   writeEnv("GITHUB_ENV", plan.entries);

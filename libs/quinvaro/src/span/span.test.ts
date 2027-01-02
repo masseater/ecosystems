@@ -8,28 +8,37 @@ import { overlap, overlapLength } from "./span.ts";
 /** @hime5 quinvaro.test.span.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.span.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.span.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.span.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.span.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 quinvaro.test.span.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.span.step */
+const STEP = 1;
+
+/** @hime5 quinvaro.test.span.from-end */
+const FROM_END = 1;
 
 /** @hime5 quinvaro.test.span.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.span.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.span.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.span.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.span.span-arb */
@@ -49,17 +58,17 @@ const sharedSpec = (
   right: { readonly start: number; readonly end: number },
 ): Shared => {
   const points: number[] = [];
-  for (let point = left.start; point < left.end; point += ONE) {
+  for (let point = left.start; point < left.end; point += STEP) {
     if (point >= right.start && point < right.end) {
       points.push(point);
     }
   }
-  const first = points[ZERO];
-  const last = points.at(-ONE);
+  const first = points[START];
+  const last = points.at(-FROM_END);
   if (typeof first === "number" && typeof last === "number") {
-    return { spans: [{ start: first, end: last + ONE }], length: points.length };
+    return { spans: [{ start: first, end: last + STEP }], length: points.length };
   }
-  return { spans: [], length: ZERO };
+  return { spans: [], length: EMPTY_LENGTH };
 };
 
 oracleProperty({
@@ -78,11 +87,16 @@ oracleProperty({
   },
   model: (plan) => sharedSpec(plan.left, plan.right),
   driver: (plan, observe) => {
-    observe(RESULT, {
+    observe(RESULT_CHECKPOINT, {
       spans: Option.toArray(overlap(plan.left, plan.right)),
       length: overlapLength(plan.left, plan.right),
     });
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "overlap shares positions", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "overlap shares positions",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

@@ -206,14 +206,20 @@ const gzipOf = (bytes: Uint8Array): Effect.Effect<Uint8Array> =>
     ).bytes(),
   );
 
-/** @hime5 injection-bisect.test.compound.next-entry */
-const NEXT = 1;
+/** @hime5 injection-bisect.test.compound.step */
+const STEP = 1;
 
-/** @hime5 injection-bisect.test.compound.first-unit */
-const FIRST = 0;
+/** @hime5 injection-bisect.test.compound.start */
+const START = 0;
+
+/** @hime5 injection-bisect.test.compound.no-code-point */
+const NO_CODE_POINT = 0;
+
+/** @hime5 injection-bisect.test.compound.no-wraps */
+const NO_WRAPS = 0;
 
 const unitOf = (letter: string): number =>
-  Option.getOrElse(Str.codePointAt(FIRST)(letter), () => FIRST);
+  Option.getOrElse(Str.codePointAt(START)(letter), () => NO_CODE_POINT);
 
 const utf16Of = (text: string): Uint8Array =>
   new Uint8Array(Uint16Array.from(Str.split("")(text), (letter) => unitOf(letter)).buffer);
@@ -227,7 +233,7 @@ const compoundOf = (streams: Readonly<Record<string, Uint8Array>>): Uint8Array =
       length: 0,
       children: pipe(
         entries,
-        Arr.map((_entry, index) => index + NEXT),
+        Arr.map((_entry, index) => index + STEP),
       ),
     },
     ...pipe(
@@ -451,11 +457,11 @@ test("names an unreadable entry of a nested archive by its path", () =>
 const WRAPPINGS = 12;
 
 const wrapped = (inner: Uint8Array, times: number): Effect.Effect<Uint8Array> => {
-  if (times === FIRST) {
+  if (times === NO_WRAPS) {
     return Effect.succeed(inner);
   }
   return zipOf({ "inner.zip": inner }).pipe(
-    Effect.flatMap((outer) => wrapped(outer, times - NEXT)),
+    Effect.flatMap((outer) => wrapped(outer, times - STEP)),
   );
 };
 
@@ -625,9 +631,6 @@ test("reports clean and adds no field when every part was read", () =>
 
 /** @hime5 injection-bisect.test.compound.little-endian */
 const LITTLE_ENDIAN = true;
-
-/** @hime5 injection-bisect.test.compound.start */
-const START = 0;
 
 const concat = (parts: readonly Uint8Array[]): Uint8Array =>
   Uint8Array.from(
@@ -859,7 +862,7 @@ test("returns the whole judged text as the region when the document has no units
       expect(detection.probes).toHaveLength(ONE_REQUEST);
       expect(detection).toMatchObject({
         status: "injected",
-        regions: [{ start: FIRST, end: INJECTION.length }],
+        regions: [{ start: START, end: INJECTION.length }],
       });
     }),
   ));
@@ -883,7 +886,7 @@ test("returns the whole judged text, outside the units included, when no part is
       expect(detection.probes.length).toBeGreaterThan(ONE_REQUEST);
       expect(detection).toMatchObject({
         status: "injected",
-        regions: [{ start: FIRST, end: text.length }],
+        regions: [{ start: START, end: text.length }],
       });
     }),
   ));

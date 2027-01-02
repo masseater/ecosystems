@@ -43,44 +43,44 @@ const isDeclarationFile = (file: string): boolean =>
     Arr.some((suffix) => Str.endsWith(suffix)(file)),
   );
 
-const declaresMarker = (
+const declaresMarker = Effect.fn(function* declaresMarker(
   marker: string,
   directory: string,
-): Effect.Effect<boolean, never, RepositoryFiles> =>
-  Effect.gen(function* scanDeclarations() {
-    const files = yield* RepositoryFiles;
-    const walked = yield* files.walkDirectory(directory);
-    const mentions = Str.includes(marker);
-    return yield* Effect.findFirst(pipe(walked, Arr.filter(isDeclarationFile)), (file) =>
-      files.readFile(files.join(directory, file)).pipe(Effect.map(Option.exists(mentions))),
-    ).pipe(Effect.map(Option.isSome));
-  });
+): Effect.fn.Return<boolean, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const walked = yield* files.walkDirectory(directory);
+  const mentions = Str.includes(marker);
+  return yield* Effect.findFirst(pipe(walked, Arr.filter(isDeclarationFile)), (file) =>
+    files.readFile(files.join(directory, file)).pipe(Effect.map(Option.exists(mentions))),
+  ).pipe(Effect.map(Option.isSome));
+});
 
-const installedDirectoryOf =
-  (directory: string) =>
-  (name: string): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
-    Effect.gen(function* resolveInstalled() {
-      const files = yield* RepositoryFiles;
-      return yield* Option.match(installedPackageJson(name, directory), {
-        onNone: () => Effect.succeedNone,
-        onSome: (manifest) => files.realPath(files.dirname(manifest)).pipe(Effect.asSome),
-      });
-    });
-
-const dependedDirectoriesOf = (
+const installedDirectoryOf = (
   directory: string,
-): Effect.Effect<readonly string[], never, RepositoryFiles> =>
-  Effect.gen(function* dependedDirectories() {
-    const manifest = yield* readManifest(directory);
-    const names = Option.match(manifest, {
-      onNone: (): readonly string[] => [],
-      onSome: runtimeDependencyNames,
+): ((name: string) => Effect.Effect<Option.Option<string>, never, RepositoryFiles>) =>
+  Effect.fn(function* resolveInstalled(
+    name: string,
+  ): Effect.fn.Return<Option.Option<string>, never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    return yield* Option.match(installedPackageJson(name, directory), {
+      onNone: () => Effect.succeedNone,
+      onSome: (manifest) => files.realPath(files.dirname(manifest)).pipe(Effect.asSome),
     });
-    const resolved = yield* Effect.forEach(names, installedDirectoryOf(directory), {
-      concurrency: 1,
-    });
-    return Arr.getSomes(resolved);
   });
+
+const dependedDirectoriesOf = Effect.fn(function* dependedDirectoriesOf(
+  directory: string,
+): Effect.fn.Return<readonly string[], never, RepositoryFiles> {
+  const manifest = yield* readManifest(directory);
+  const names = Option.match(manifest, {
+    onNone: (): readonly string[] => [],
+    onSome: runtimeDependencyNames,
+  });
+  const resolved = yield* Effect.forEach(names, installedDirectoryOf(directory), {
+    concurrency: 1,
+  });
+  return Arr.getSomes(resolved);
+});
 
 const remembered =
   (scope: MarkScope, kind: string) =>
@@ -169,51 +169,49 @@ const reachedMarker = (
 ): Effect.Effect<boolean, never, RepositoryFiles> =>
   Effect.suspend(() => reachesFrom(scope, visitsFrom(directory))([directory]));
 
-const storedMark = (
+const storedMark = Effect.fn(function* storedMark(
   scope: MarkScope,
   directory: string,
-): Effect.Effect<boolean, never, RepositoryFiles> =>
-  Effect.gen(function* markDirectory() {
-    const persisted = yield* persistedIdentityOf(scope, directory);
-    if (Option.isNone(persisted)) {
-      return yield* reachedMarker(scope, directory);
-    }
-    const stored = yield* readStoredAs(markPlace(scope), StoredMarkJson)(persisted.value);
-    if (Option.isSome(stored)) {
-      return stored.value.marked;
-    }
-    const marked = yield* reachedMarker(scope, directory);
-    yield* writeStoredAs(markPlace(scope), StoredMarkJson)({ identity: persisted.value, marked });
-    return marked;
-  });
+): Effect.fn.Return<boolean, never, RepositoryFiles> {
+  const persisted = yield* persistedIdentityOf(scope, directory);
+  if (Option.isNone(persisted)) {
+    return yield* reachedMarker(scope, directory);
+  }
+  const stored = yield* readStoredAs(markPlace(scope), StoredMarkJson)(persisted.value);
+  if (Option.isSome(stored)) {
+    return stored.value.marked;
+  }
+  const marked = yield* reachedMarker(scope, directory);
+  yield* writeStoredAs(markPlace(scope), StoredMarkJson)({ identity: persisted.value, marked });
+  return marked;
+});
 
 const markedDirectory =
   (scope: MarkScope) =>
   (directory: string): Effect.Effect<boolean, never, RepositoryFiles> =>
     remembered(scope, REACH_KIND)(directory, storedMark(scope, directory));
 
-export const markedEntries = (
+export const markedEntries = Effect.fn(function* markedEntries(
   scope: MarkScope,
   entries: readonly DependencyEntry[],
-): Effect.Effect<readonly DependencyEntry[], never, RepositoryFiles> =>
-  Effect.gen(function* markEntries() {
-    const directories = uniqueByReference(
-      pipe(
-        entries,
-        Arr.map((entry) => entry.installedDirectory),
-        Arr.filter(isInstalledPath),
-      ),
-    );
-    const marks = yield* Effect.forEach(directories, markedDirectory(scope), { concurrency: 1 });
-    const unmarked = new Set(
-      pipe(
-        Arr.zip(directories, marks),
-        Arr.filter(([, isMarked]) => !isMarked),
-        Arr.map(([directory]) => directory),
-      ),
-    );
-    return pipe(
+): Effect.fn.Return<readonly DependencyEntry[], never, RepositoryFiles> {
+  const directories = uniqueByReference(
+    pipe(
       entries,
-      Arr.filter((entry) => !unmarked.has(entry.installedDirectory)),
-    );
-  });
+      Arr.map((entry) => entry.installedDirectory),
+      Arr.filter(isInstalledPath),
+    ),
+  );
+  const marks = yield* Effect.forEach(directories, markedDirectory(scope), { concurrency: 1 });
+  const unmarked = new Set(
+    pipe(
+      Arr.zip(directories, marks),
+      Arr.filter(([, isMarked]) => !isMarked),
+      Arr.map(([directory]) => directory),
+    ),
+  );
+  return pipe(
+    entries,
+    Arr.filter((entry) => !unmarked.has(entry.installedDirectory)),
+  );
+});

@@ -20,8 +20,8 @@ const FIRST_COLUMN = 1;
 /** @hime5 node-repo.findings.render.first-line */
 const FIRST_LINE = 1;
 
-/** @hime5 node-repo.findings.render.single */
-const SINGLE = 1;
+/** @hime5 node-repo.findings.render.min-underline */
+const MIN_UNDERLINE = 1;
 
 /** @hime5 node-repo.findings.render.minimum-number-width */
 const MINIMUM_NUMBER_WIDTH = 2;
@@ -72,7 +72,7 @@ const underlineOf = (finding: Finding, text: string, widthOf: Page["widthOf"]): 
     Option.fromUndefinedOr(finding.length),
     Option.map((length) => widthOf(Str.slice(NO_LINE, length)(rest))),
     Option.getOrElse(() => widthOf(rest)),
-    Num.max(SINGLE),
+    Num.max(MIN_UNDERLINE),
   );
   return `${Str.repeat(before)(" ")}${Str.repeat(span)("─")}`;
 };
@@ -123,46 +123,45 @@ const gutterOf = (findings: readonly Finding[]): number =>
     Num.sum(GUTTER_PADDING),
   );
 
-const readSources = (
+const readSources = Effect.fn(function* readSources(
   root: string,
   findings: readonly Finding[],
-): Effect.Effect<Page["sources"], never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* read() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const files = pipe(
-      findings,
-      Arr.filter(({ line, excerpt }) => Predicate.isNumber(line) && Predicate.isUndefined(excerpt)),
-      Arr.map(({ file }) => file),
-      Arr.dedupe,
-    );
-    const pairs = yield* Effect.forEach(
-      files,
-      (file) =>
-        fs.readFileString(path.resolve(root, file)).pipe(
-          Effect.map((text) => Option.some([file, Str.split(text, "\n")] as const)),
-          Effect.orElseSucceed(() => Option.none<readonly [string, readonly string[]]>()),
-        ),
-      { concurrency: "unbounded" },
-    );
-    return new Map(Arr.getSomes(pairs));
-  });
+): Effect.fn.Return<Page["sources"], never, FileSystem.FileSystem | Path.Path> {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const files = pipe(
+    findings,
+    Arr.filter(({ line, excerpt }) => Predicate.isNumber(line) && Predicate.isUndefined(excerpt)),
+    Arr.map(({ file }) => file),
+    Arr.dedupe,
+  );
+  const pairs = yield* Effect.forEach(
+    files,
+    (file) =>
+      fs.readFileString(path.resolve(root, file)).pipe(
+        Effect.map((text) => Option.some([file, Str.split(text, "\n")] as const)),
+        Effect.tapError(({ message }) => Effect.logDebug(message)),
+        Effect.orElseSucceed(() => Option.none<readonly [string, readonly string[]]>()),
+      ),
+    { concurrency: "unbounded" },
+  );
+  return new Map(Arr.getSomes(pairs));
+});
 
 /** @internal */
 export const distinctInOrder = (findings: readonly Finding[]): readonly Finding[] =>
   Arr.dedupeAdjacentWith(Arr.sort(findings, byPlaceAndWords), saysTheSame);
 
 /** @internal */
-export const renderFindings = (
+export const renderFindings = Effect.fn(function* renderFindings(
   root: string,
   findings: readonly Finding[],
-): Effect.Effect<string, never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* render() {
-    if (Arr.isReadonlyArrayEmpty(findings)) {
-      return "";
-    }
-    const { default: widthOf } = yield* Effect.promise(() => import("string-width"));
-    const sources = yield* readSources(root, findings);
-    const page: Page = { sources, gutter: gutterOf(findings), widthOf };
-    return pipe(findings, Arr.map(blockOf(page)), Arr.join("\n\n"));
-  });
+): Effect.fn.Return<string, never, FileSystem.FileSystem | Path.Path> {
+  if (Arr.isReadonlyArrayEmpty(findings)) {
+    return "";
+  }
+  const { default: widthOf } = yield* Effect.promise(() => import("string-width"));
+  const sources = yield* readSources(root, findings);
+  const page: Page = { sources, gutter: gutterOf(findings), widthOf };
+  return pipe(findings, Arr.map(blockOf(page)), Arr.join("\n\n"));
+});

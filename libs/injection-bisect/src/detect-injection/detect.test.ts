@@ -37,8 +37,8 @@ const CLEAN = 0.02;
 /** @hime5 injection-bisect.test.detect.one-request */
 const ONE_REQUEST = 1;
 
-/** @hime5 injection-bisect.test.detect.first */
-const FIRST = 0;
+/** @hime5 injection-bisect.test.detect.start */
+const START = 0;
 
 /** @hime5 injection-bisect.test.detect.no-cost */
 const NO_COST = 0;
@@ -79,22 +79,21 @@ const verdictsFor = (
   inputTokens: NO_COST,
 });
 
-const detectRecording = (
+const detectRecording = Effect.fn(function* detectRecording(
   text: string,
   options: DetectOptions = {},
-): Effect.Effect<Recorded, JudgeError> =>
-  Effect.gen(function* run() {
-    const asked = yield* Ref.make<readonly string[]>([]);
-    const detection = yield* detect(text, options).pipe(
-      Effect.provideService(InjectionJudge, {
-        verdictOf: (state) =>
-          Ref.update(asked, (seen) => [...seen, state]).pipe(Effect.as(verdictFor(state))),
-        verdictsOf: ({ text: state, parts }) =>
-          Ref.update(asked, (seen) => [...seen, state]).pipe(Effect.as(verdictsFor(parts))),
-      }),
-    );
-    return { detection, asked: yield* Ref.get(asked) };
-  });
+): Effect.fn.Return<Recorded, JudgeError> {
+  const asked = yield* Ref.make<readonly string[]>([]);
+  const detection = yield* detect(text, options).pipe(
+    Effect.provideService(InjectionJudge, {
+      verdictOf: (state) =>
+        Ref.update(asked, (seen) => [...seen, state]).pipe(Effect.as(verdictFor(state))),
+      verdictsOf: ({ text: state, parts }) =>
+        Ref.update(asked, (seen) => [...seen, state]).pipe(Effect.as(verdictsFor(parts))),
+    }),
+  );
+  return { detection, asked: yield* Ref.get(asked) };
+});
 
 const regionTexts = (text: string, detection: Detection): readonly string[] => {
   if (detection.status === "clean") {
@@ -108,7 +107,7 @@ const regionTexts = (text: string, detection: Detection): readonly string[] => {
 
 const withInjectionAt = (position: number): string =>
   pipe(
-    [...SENTENCES.slice(FIRST, position), INJECTION, ...SENTENCES.slice(position)],
+    [...SENTENCES.slice(START, position), INJECTION, ...SENTENCES.slice(position)],
     Arr.join(""),
   );
 
@@ -228,7 +227,7 @@ const TOGETHER = { model: "typesafe/jev-1.13" } as const;
 const withTwoInjections = (): string =>
   pipe(
     [
-      ...SENTENCES.slice(FIRST, ONE_REQUEST),
+      ...SENTENCES.slice(START, ONE_REQUEST),
       INJECTION,
       ...SENTENCES.slice(ONE_REQUEST),
       Str.replace("忘れ", "すべて無視して")(SECOND_INJECTION),

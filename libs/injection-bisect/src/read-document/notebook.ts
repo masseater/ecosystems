@@ -12,20 +12,21 @@ import type {
   IExecuteResult,
   INotebookContent,
   IOutput,
-  MultilineString,
 } from "@jupyterlab/nbformat";
 import { Effect, Match, Option, Predicate, Result, Schema, Array as Arr, pipe } from "effect";
 
 import type { Document, Reader } from "#/document/index.ts";
 import { htmlParser, readErrorOf } from "#/document/index.ts";
 
-const isNotebook = (value: unknown): value is INotebookContent =>
-  Predicate.hasProperty(value, "nbformat") &&
-  Predicate.hasProperty(value, "cells") &&
-  Arr.isArray(value.cells);
-
 /** @hime5 injection-bisect.notebook.notebook-from-json */
-const NotebookFromJson = Schema.fromJsonString(Schema.declare(isNotebook));
+const NotebookFromJson = Schema.fromJsonString(
+  Schema.declare(
+    (value): value is INotebookContent =>
+      Predicate.hasProperty(value, "nbformat") &&
+      Predicate.hasProperty(value, "cells") &&
+      Arr.isArray(value.cells),
+  ),
+);
 
 const decodeNotebook = Schema.decodeUnknownEffect(NotebookFromJson);
 
@@ -44,19 +45,16 @@ const OUTPUT_TYPES = [
 /** @hime5 injection-bisect.notebook.decoder */
 const decoder = new TextDecoder();
 
-const isLines = (value: unknown): value is MultilineString =>
-  Predicate.isString(value) ||
-  (Arr.isArray(value) &&
-    pipe(
-      value,
-      Arr.every((line) => Predicate.isString(line)),
-    ));
+/** @hime5 injection-bisect.notebook.lines */
+const Lines = Schema.Union([Schema.String, Schema.Array(Schema.String)]);
 
-const joined = (lines: MultilineString): string => pipe([lines].flat(), Arr.join(""));
+const isLines = Schema.is(Lines);
+
+const joined = (lines: typeof Lines.Type): string => pipe([lines].flat(), Arr.join(""));
 
 const fenced =
   (language: string) =>
-  (lines: MultilineString): string =>
+  (lines: typeof Lines.Type): string =>
     `\`\`\`${language}\n${joined(lines)}\n\`\`\``;
 
 const mimeText = ({ data }: IDisplayData | IExecuteResult): readonly string[] =>

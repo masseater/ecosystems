@@ -13,8 +13,8 @@ const SIZES = { small: 40, huge: 2_147_483_647 } as const;
 /** @hime5 injection-bisect.test.zip.step */
 const STEP = 1;
 
-/** @hime5 injection-bisect.test.zip.first */
-const FIRST = 0;
+/** @hime5 injection-bisect.test.zip.start */
+const START = 0;
 
 /** @hime5 injection-bisect.test.zip.chunk */
 const CHUNK = 1_048_576;
@@ -34,7 +34,7 @@ const declaring =
   (zip: Uint8Array): Uint8Array => {
     const copy = Uint8Array.from(zip);
     const view = new DataView(copy.buffer);
-    let at = FIRST;
+    let at = START;
     while (view.getUint32(at, true) !== LISTING.signature) {
       at += STEP;
     }

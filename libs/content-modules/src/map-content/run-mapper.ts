@@ -1,5 +1,8 @@
+import { Effect, flow } from "effect";
 import { runContentMapper } from "ts-content-mapper";
 import type { TransformResult } from "ts-content-mapper";
+
+import { runNow } from "#/run-now.ts";
 
 import type { Request } from "./map-content.ts";
 
@@ -9,11 +12,16 @@ type MappedFormat = Readonly<{
   transform: (request: Request) => Promise<TransformResult>;
 }>;
 
-/** @stability experimental */
-export const runMapper = ({ name, transform }: MappedFormat): void => {
-  runContentMapper({
-    diagnosticSource: name,
-    transform: ({ fileName, content }, { positionEncoding }) =>
-      transform({ fileName, content, positionEncoding }),
+const answering = ({ name, transform }: MappedFormat): Effect.Effect<void> =>
+  Effect.sync(() => {
+    runContentMapper({
+      diagnosticSource: name,
+      transform: ({ fileName, content }, { positionEncoding }) =>
+        transform({ fileName, content, positionEncoding }),
+    });
   });
-};
+
+/** @stability experimental */
+export const runMapper = flow(answering, (answers) => {
+  runNow(answers);
+});

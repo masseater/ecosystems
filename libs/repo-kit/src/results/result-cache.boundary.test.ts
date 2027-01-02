@@ -62,50 +62,50 @@ interface ToyRun {
   readonly computed: readonly string[];
 }
 
-const partOf =
-  (root: string) =>
-  (name: string): Effect.Effect<string, never, RepositoryFiles> =>
-    Effect.gen(function* part() {
-      const files = yield* RepositoryFiles;
-      const path = files.join(root, name);
-      const found = yield* files.exists(path);
-      if (!found) {
-        return MISSING_PART;
-      }
-      const text = yield* files.readFile(path);
-      return Option.getOrElse(text, () => MISSING_PART);
-    });
-
-const listedUnit = (root: string, unit: string): Effect.Effect<string, never, RepositoryFiles> =>
-  Effect.gen(function* listed() {
+const partOf = (root: string): ((name: string) => Effect.Effect<string, never, RepositoryFiles>) =>
+  Effect.fn(function* part(name: string): Effect.fn.Return<string, never, RepositoryFiles> {
     const files = yield* RepositoryFiles;
-    const directory = files.join(root, unit);
-    const list = yield* files.readFile(files.join(directory, LIST_FILE));
-    const names = pipe(
-      Option.getOrElse(list, () => ""),
-      Str.split(LINE),
-      Arr.filter(Str.isNonEmpty),
-    );
-    const parts = yield* Effect.forEach(names, partOf(root), { concurrency: 1 });
-    const entries = yield* files.readDirectory(directory);
-    return pipe([...parts, ...Arr.sort(entries, Str.Order)], Arr.join(LINE));
+    const path = files.join(root, name);
+    const found = yield* files.exists(path);
+    if (!found) {
+      return MISSING_PART;
+    }
+    const text = yield* files.readFile(path);
+    return Option.getOrElse(text, () => MISSING_PART);
   });
 
-const toyResult =
-  (root: string) =>
-  (unit: string): Effect.Effect<string, never, RepositoryFiles> =>
-    Effect.gen(function* toy() {
-      const files = yield* RepositoryFiles;
-      if (unit === SET_UNIT) {
-        const listed = yield* files.listedFiles(root);
-        return pipe(listed, Arr.join(LINE));
-      }
-      if (unit === HISTORY_UNIT) {
-        const history = yield* files.gitOutput(root, ["status", "--short"]);
-        return Option.getOrElse(history, () => "");
-      }
-      return yield* listedUnit(root, unit);
-    });
+const listedUnit = Effect.fn(function* listedUnit(
+  root: string,
+  unit: string,
+): Effect.fn.Return<string, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const directory = files.join(root, unit);
+  const list = yield* files.readFile(files.join(directory, LIST_FILE));
+  const names = pipe(
+    Option.getOrElse(list, () => ""),
+    Str.split(LINE),
+    Arr.filter(Str.isNonEmpty),
+  );
+  const parts = yield* Effect.forEach(names, partOf(root), { concurrency: 1 });
+  const entries = yield* files.readDirectory(directory);
+  return pipe([...parts, ...Arr.sort(entries, Str.Order)], Arr.join(LINE));
+});
+
+const toyResult = (
+  root: string,
+): ((unit: string) => Effect.Effect<string, never, RepositoryFiles>) =>
+  Effect.fn(function* toy(unit: string): Effect.fn.Return<string, never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    if (unit === SET_UNIT) {
+      const listed = yield* files.listedFiles(root);
+      return pipe(listed, Arr.join(LINE));
+    }
+    if (unit === HISTORY_UNIT) {
+      const history = yield* files.gitOutput(root, ["status", "--short"]);
+      return Option.getOrElse(history, () => "");
+    }
+    return yield* listedUnit(root, unit);
+  });
 
 const computedToy =
   (root: string) =>
@@ -124,16 +124,18 @@ const computedToys = (
     Effect.map((pairs) => new Map(pairs)),
   );
 
-const cachedRun = (root: string, salt: string): Effect.Effect<ToyRun, never, RepositoryFiles> =>
-  Effect.gen(function* cachedToy() {
-    const computed = yield* Ref.make<readonly string[]>([]);
-    const results = yield* cachedResults({ root, tool: TOOL, salt: [salt], codec: Schema.String })(
-      UNITS,
-      (missing) => Ref.set(computed, missing).pipe(Effect.andThen(computedToys(root, missing))),
-    );
-    const units = yield* Ref.get(computed);
-    return { results, computed: Arr.sort(units, Str.Order) };
-  });
+const cachedRun = Effect.fn(function* cachedRun(
+  root: string,
+  salt: string,
+): Effect.fn.Return<ToyRun, never, RepositoryFiles> {
+  const computed = yield* Ref.make<readonly string[]>([]);
+  const results = yield* cachedResults({ root, tool: TOOL, salt: [salt], codec: Schema.String })(
+    UNITS,
+    (missing) => Ref.set(computed, missing).pipe(Effect.andThen(computedToys(root, missing))),
+  );
+  const units = yield* Ref.get(computed);
+  return { results, computed: Arr.sort(units, Str.Order) };
+});
 
 const fullRun = (root: string): Effect.Effect<readonly string[], never, RepositoryFiles> =>
   Effect.forEach(UNITS, toyResult(root), { concurrency: 1 });
@@ -141,22 +143,23 @@ const fullRun = (root: string): Effect.Effect<readonly string[], never, Reposito
 /** @hime5 repo-kit.test.result-cache.settled */
 const settled = Effect.sleep(SETTLE_TIME);
 
-const rewritten =
-  (name: string, text: string) =>
-  (root: string): Effect.Effect<void, never, FixtureFiles | RepositoryFiles> =>
-    Effect.gen(function* rewrite() {
-      const fixtures = yield* FixtureFiles;
-      const files = yield* RepositoryFiles;
-      yield* fixtures.writeFile(files.join(root, name), text);
-    });
+const rewritten = (
+  name: string,
+  text: string,
+): ((root: string) => Effect.Effect<void, never, FixtureFiles | RepositoryFiles>) =>
+  Effect.fn(function* rewrite(
+    root: string,
+  ): Effect.fn.Return<void, never, FixtureFiles | RepositoryFiles> {
+    const fixtures = yield* FixtureFiles;
+    const files = yield* RepositoryFiles;
+    yield* fixtures.writeFile(files.join(root, name), text);
+  });
 
-const removed =
-  (name: string) =>
-  (root: string): Effect.Effect<void, never, RepositoryFiles> =>
-    Effect.gen(function* remove() {
-      const files = yield* RepositoryFiles;
-      yield* files.removeFile(files.join(root, name));
-    });
+const removed = (name: string): ((root: string) => Effect.Effect<void, never, RepositoryFiles>) =>
+  Effect.fn(function* remove(root: string): Effect.fn.Return<void, never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    yield* files.removeFile(files.join(root, name));
+  });
 
 const unchanged = (): Effect.Effect<void> => Effect.void;
 
@@ -167,20 +170,19 @@ interface ComparedRun {
   readonly computed: readonly string[];
 }
 
-const runAfter = (
+const runAfter = Effect.fn(function* runAfter(
   change: (root: string) => Effect.Effect<void, never, FixtureFiles | RepositoryFiles>,
   salt: string,
-): Effect.Effect<ComparedRun, never, FixtureFiles | RepositoryFiles | Scope.Scope> =>
-  Effect.gen(function* runAfterChange() {
-    const root = yield* gitRepositoryWith(FIXTURE);
-    yield* settled;
-    yield* cachedRun(root, SALT);
-    yield* change(root);
-    yield* settled;
-    const incremental = yield* cachedRun(root, salt);
-    const full = yield* fullRun(root);
-    return { incremental: incremental.results, full, computed: incremental.computed };
-  });
+): Effect.fn.Return<ComparedRun, never, FixtureFiles | RepositoryFiles | Scope.Scope> {
+  const root = yield* gitRepositoryWith(FIXTURE);
+  yield* settled;
+  yield* cachedRun(root, SALT);
+  yield* change(root);
+  yield* settled;
+  const incremental = yield* cachedRun(root, salt);
+  const full = yield* fullRun(root);
+  return { incremental: incremental.results, full, computed: incremental.computed };
+});
 
 const EVERYTHING = Arr.sort(UNITS, Str.Order);
 
@@ -256,15 +258,14 @@ const CASES: readonly ChangeCase[] = [
   },
 ];
 
-const checkedCase = (
+const checkedCase = Effect.fn(function* checkedCase(
   each: ChangeCase,
-): Effect.Effect<void, never, FixtureFiles | RepositoryFiles | Scope.Scope> =>
-  Effect.gen(function* checkCase() {
-    const run = yield* runAfter(each.change, each.salt);
+): Effect.fn.Return<void, never, FixtureFiles | RepositoryFiles | Scope.Scope> {
+  const run = yield* runAfter(each.change, each.salt);
 
-    expect(run.incremental).toStrictEqual(run.full);
-    expect(run.computed).toStrictEqual(each.computed);
-  });
+  expect(run.incremental).toStrictEqual(run.full);
+  expect(run.computed).toStrictEqual(each.computed);
+});
 
 layer(fixtureLayer, { excludeTestServices: true })("cached results", (it) => {
   for (const each of CASES) {

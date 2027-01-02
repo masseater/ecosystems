@@ -13,11 +13,10 @@ const bytesOf = (
   file: Option.Option<string>,
 ): Effect.Effect<Uint8Array, PlatformError, FileSystem.FileSystem> =>
   Option.match(file, {
-    onSome: (path) =>
-      Effect.gen(function* read() {
-        const fs = yield* FileSystem.FileSystem;
-        return yield* fs.readFile(path);
-      }),
+    onSome: Effect.fn(function* onSome(path) {
+      const fs = yield* FileSystem.FileSystem;
+      return yield* fs.readFile(path);
+    }),
     onNone: () => Effect.succeed(encoder.encode(Option.getOrElse(text, () => ""))),
   });
 

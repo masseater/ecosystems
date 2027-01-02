@@ -1,3 +1,5 @@
+import { it } from "@effect/vitest";
+import { Effect } from "effect";
 import { expect, test } from "vite-plus/test";
 
 import { mergeTallies, talliesIn, usageMetricsOf } from "./metrics.ts";
@@ -17,11 +19,15 @@ test("merging adds up the calls of the same exported name", () => {
   ]);
 });
 
-test("a spool file that is not a list of counters reads as nothing", () => {
-  expect(talliesIn("{")).toStrictEqual([]);
-  expect(talliesIn(`[${TALLY_TEXT},{"name":1}]`)).toStrictEqual([]);
-  expect(talliesIn(`[${TALLY_TEXT}]`)).toStrictEqual([TALLY]);
-});
+it.effect("a spool file that is not a list of counters reads as nothing", () =>
+  Effect.gen(function* readsTallies() {
+    const broken = yield* talliesIn("{");
+    const mixed = yield* talliesIn(`[${TALLY_TEXT},{"name":1}]`);
+    const whole = yield* talliesIn(`[${TALLY_TEXT}]`);
+
+    expect([broken, mixed, whole]).toStrictEqual([[], [], [TALLY]]);
+  }),
+);
 
 test("the metrics hold one delta data point per exported name", () => {
   const window = { resource: { "service.name": "msch" }, startNanos: 1n, endNanos: 2n };

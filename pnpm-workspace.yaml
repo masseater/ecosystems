@@ -15,8 +15,6 @@ catalog:
   "@pnpm/workspace.projects-reader": 1101.1.10
   "@pnpm/workspace.workspace-manifest-reader": 1100.3.4
   "@pnpm/workspace.workspace-manifest-writer": 1100.2.13
-  "@opentelemetry/sdk-node": 0.303.0
-  "@opentelemetry/exporter-trace-otlp-http": 0.303.0
   "@effect/sql-sqlite-node": 4.2.3
   srvx: 1.0.11
   "@npmcli/package-json": 8.0.1
@@ -24,8 +22,8 @@ catalog:
   "@textlint/ast-node-types": 16.2.6
   "@textlint/types": 16.2.6
   "@bufbuild/protobuf": 2.17.0
-  "@r_masseater/vpa": 0.10.3
-  "@r_masseater/vpa-attw": 0.5.5
+  "@r_masseater/vpa": 0.11.4
+  "@r_masseater/vpa-attw": 0.7.3
   "@effect/platform-node": 4.2.3
   "@effect/platform-node-shared": 4.2.3
   "@effect/vitest": 4.2.3
@@ -76,9 +74,9 @@ catalog:
   xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   "@tanstack/oracles": 0.0.11
   fast-check: 4.11.1
-  "@r_masseater/workers-otel": 0.23.2
-  "@r_masseater/wism-rules": 0.9.2
-  "@r_masseater/msch": 0.221.2
+  "@r_masseater/workers-otel": 0.25.2
+  "@r_masseater/wism-rules": 0.14.1
+  "@r_masseater/msch": 0.228.2
 catalogs:
   stack:
     "@effect/tsgo": 0.81.1
@@ -146,11 +144,15 @@ permissions:
     skills: true
   "@r_masseater/wism":
     skills: true
+  "@r_masseater/wism-rules":
+    skills: true
   "@r_masseater/workers-otel":
     skills: true
   "@r_masseater/y8":
     skills: true
   "@r_masseater/y8-rules":
+    skills: true
+  "@tanstack/oracles":
     skills: true
   fallow:
     skills: true
@@ -159,8 +161,8 @@ permissions:
 audit:
   ignorePrune: true
 patchedDependencies:
-  "@effect/tsgo@0.81.1": patches/@effect__tsgo@0.81.1.patch # exit: npm:@effect/tsgo@>0.81.1
-  "@tanstack/intent@0.5.7": patches/@tanstack__intent@0.5.7.patch # exit: npm:@tanstack/intent@>0.5.7
+  "@effect/tsgo@>=0.81.1 <1": patches/effect-tsgo.patch # exit: npm:@effect/tsgo@>0.81.1
+  "@tanstack/intent@>=0.5.7 <1": patches/@tanstack__intent.patch # exit: npm:@tanstack/intent@>0.5.7
   "effect@^4.2.2": patches/effect.patch # exit: npm:effect@>=4.3.0
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:

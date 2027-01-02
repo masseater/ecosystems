@@ -11,11 +11,11 @@ const PROPERTY_RUNS = { seed: 20_261_219, numRuns: 500 } as const;
 /** @hime5 injection-bisect.test.region.widest */
 const WIDEST = 24;
 
-/** @hime5 injection-bisect.test.region.first */
-const FIRST = 0;
+/** @hime5 injection-bisect.test.region.start */
+const START = 0;
 
-/** @hime5 injection-bisect.test.region.next */
-const NEXT = 1;
+/** @hime5 injection-bisect.test.region.step */
+const STEP = 1;
 
 /** @hime5 injection-bisect.test.region.pick */
 const PICK = record({ from: nat(WIDEST), length: nat(WIDEST), probability: nat(WIDEST) });
@@ -36,7 +36,7 @@ interface Pick {
 const regionIn =
   (text: string) =>
   ({ from, length, probability }: Pick): Region => {
-    const within = { minimum: FIRST, maximum: text.length };
+    const within = { minimum: START, maximum: text.length };
     return {
       start: Num.clamp(from, within),
       end: Num.clamp(from + length, within),
@@ -59,7 +59,7 @@ const coversAll = (text: string, picks: readonly Pick[]): void => {
   );
   const joined = joinRegions(text)(regions);
   for (const region of regions) {
-    for (let at = region.start; at < region.end; at += NEXT) {
+    for (let at = region.start; at < region.end; at += STEP) {
       expect(coveredAt(joined, region)(at)).toBe(true);
     }
   }

@@ -1,9 +1,10 @@
 import { Array as Arr, Option, Order, pipe } from "effect";
+import type { SentencePairMarkContext } from "sentence-splitter";
 
 import type { Morpheme } from "#/morphemes/index.ts";
 
 import { encloses, isComma, isSymbol, isTrailingSymbol } from "./sentences.ts";
-import type { Pair, TokenizedSentence, Word } from "./sentences.ts";
+import type { TokenizedSentence, Word } from "./sentences.ts";
 
 /** @hime5 textlint-rule-preset-ja.clauses.quotation-marks */
 const QUOTATION_MARKS: ReadonlySet<string> = new Set(["「", "『"]);
@@ -19,18 +20,20 @@ export type MorphemeTest = (morpheme: Morpheme) => boolean;
 
 const opensWith =
   (marks: ReadonlySet<string>) =>
-  (pair: Pair): boolean =>
+  (pair: SentencePairMarkContext): boolean =>
     marks.has(pair.pairMark.start);
 
 const insideAny =
-  (pairs: readonly Pair[]) =>
+  (pairs: readonly SentencePairMarkContext[]) =>
   (at: number): boolean =>
     pipe(
       pairs,
       Arr.some((pair) => encloses(pair, at)),
     );
 
-const outermost = (pairs: readonly Pair[]): readonly Pair[] => {
+const outermost = (
+  pairs: readonly SentencePairMarkContext[],
+): readonly SentencePairMarkContext[] => {
   const inside = insideAny(pairs);
   return pipe(
     pairs,
@@ -42,10 +45,13 @@ const isQuotation = opensWith(QUOTATION_MARKS);
 
 const isParenthesis = opensWith(PARENTHESIS_MARKS);
 
-const quotationsOf = ({ pairs }: TokenizedSentence): readonly Pair[] =>
+const quotationsOf = ({ pairs }: TokenizedSentence): readonly SentencePairMarkContext[] =>
   outermost(pipe(pairs, Arr.filter(isQuotation)));
 
-const quotationOf = ({ range: [open] }: Pair): Unit => ({ kind: "quotation", at: open });
+const quotationOf = ({ range: [open] }: SentencePairMarkContext): Unit => ({
+  kind: "quotation",
+  at: open,
+});
 
 export const unitsOf = (sentence: TokenizedSentence): readonly Unit[] => {
   const quotations = quotationsOf(sentence);
@@ -69,12 +75,12 @@ export const clausesOf = (sentence: TokenizedSentence): readonly (readonly Unit[
     Arr.filter(isParenthesis),
     Arr.filter(({ range: [open] }) => !quoted(open)),
   );
-  const innermost = (unit: Unit): Option.Option<Pair> =>
+  const innermost = (unit: Unit): Option.Option<SentencePairMarkContext> =>
     pipe(
       parentheses,
       Arr.findLast((pair) => encloses(pair, unit.at)),
     );
-  const within = (pair: Pair): readonly Unit[] =>
+  const within = (pair: SentencePairMarkContext): readonly Unit[] =>
     pipe(
       units,
       Arr.filter((unit) => Option.exists(innermost(unit), (found) => found === pair)),

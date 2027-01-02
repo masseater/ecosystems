@@ -1,6 +1,5 @@
 import { layerTest } from "@effect/platform-node/NodeHttpServer";
 import { layer as nodeServices } from "@effect/platform-node/NodeServices";
-import type { PlatformError } from "effect";
 import {
   Array,
   Context,
@@ -47,7 +46,6 @@ const PAGES: Readonly<Record<string, string>> = {
 /** @hime5 web-vitals-flow.skill-tasks.gate-arguments */
 type GateArguments = (url: string, reportDirectory: string) => readonly string[];
 
-/** @hime5 web-vitals-flow.skill-tasks.gate-in-container */
 const gateInContainer: GateArguments = (url, reportDirectory) => [
   "--runs",
   RUNS.toString(),
@@ -57,7 +55,6 @@ const gateInContainer: GateArguments = (url, reportDirectory) => [
   url,
 ];
 
-/** @hime5 web-vitals-flow.skill-tasks.gate-with-split-chrome-flags */
 const gateWithSplitChromeFlags: GateArguments = (url, reportDirectory) => [
   "--runs",
   RUNS.toString(),
@@ -68,7 +65,6 @@ const gateWithSplitChromeFlags: GateArguments = (url, reportDirectory) => [
   url,
 ];
 
-/** @hime5 web-vitals-flow.skill-tasks.gate-with-one-run */
 const gateWithOneRun: GateArguments = (url, reportDirectory) => [
   "--runs",
   "1",
@@ -104,40 +100,32 @@ interface Outcome {
   readonly reports: readonly string[];
 }
 
-const gate = (
-  gateArguments: GateArguments,
-  url: string,
-): Effect.Effect<
-  Outcome,
-  PlatformError.PlatformError,
-  ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
-> =>
-  Effect.gen(function* spawn() {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const reportDirectory = yield* fileSystem.makeTempDirectoryScoped();
-    const handle = yield* spawner.spawn(
-      ChildProcess.make(
-        process.execPath,
-        [
-          path.join(import.meta.dirname, "..", "bin", "web-vitals-flow.ts"),
-          ...gateArguments(url, reportDirectory),
-        ],
-        { extendEnv: true },
-      ),
-    );
-    const { output, errors, exitCode } = yield* Effect.all(
-      {
-        output: handle.stdout.pipe(Stream.decodeText, Stream.mkString),
-        errors: handle.stderr.pipe(Stream.decodeText, Stream.mkString),
-        exitCode: handle.exitCode,
-      },
-      { concurrency: "unbounded" },
-    );
-    const reports = yield* fileSystem.readDirectory(reportDirectory);
-    return { exitCode, output, errors, reports };
-  }).pipe(Effect.scoped);
+const gate = Effect.fn(function* gate(gateArguments: GateArguments, url: string) {
+  const fileSystem = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const reportDirectory = yield* fileSystem.makeTempDirectoryScoped();
+  const handle = yield* spawner.spawn(
+    ChildProcess.make(
+      process.execPath,
+      [
+        path.join(import.meta.dirname, "..", "bin", "web-vitals-flow.ts"),
+        ...gateArguments(url, reportDirectory),
+      ],
+      { extendEnv: true },
+    ),
+  );
+  const { output, errors, exitCode } = yield* Effect.all(
+    {
+      output: handle.stdout.pipe(Stream.decodeText, Stream.mkString),
+      errors: handle.stderr.pipe(Stream.decodeText, Stream.mkString),
+      exitCode: handle.exitCode,
+    },
+    { concurrency: "unbounded" },
+  );
+  const reports = yield* fileSystem.readDirectory(reportDirectory);
+  return { exitCode, output, errors, reports };
+}, Effect.scoped);
 
 /** @hime5 web-vitals-flow.skill-tasks.expected-reports */
 const expectedReports = pipe(
@@ -181,19 +169,12 @@ const problemsOfShifting = (origin: string, outcome: Outcome): readonly string[]
     ),
   ]);
 
-const grade = (
-  gateArguments: GateArguments,
-): Effect.Effect<
-  readonly string[],
-  PlatformError.PlatformError,
-  ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path
-> =>
-  Effect.gen(function* graded() {
-    const origin = yield* serveSite;
-    const stable = yield* gate(gateArguments, `${origin}/stable/`);
-    const shifting = yield* gate(gateArguments, `${origin}/shifting/`);
-    return [...problemsOfStable(origin, stable), ...problemsOfShifting(origin, shifting)];
-  }).pipe(Effect.scoped);
+const grade = Effect.fn(function* grade(gateArguments: GateArguments) {
+  const origin = yield* serveSite;
+  const stable = yield* gate(gateArguments, `${origin}/stable/`);
+  const shifting = yield* gate(gateArguments, `${origin}/shifting/`);
+  return [...problemsOfStable(origin, stable), ...problemsOfShifting(origin, shifting)];
+}, Effect.scoped);
 
 /** @hime5 web-vitals-flow.skill-tasks.measured-nothing */
 const MEASURED_NOTHING = [

@@ -3,8 +3,8 @@ import { Array as Arr, Function as Fn, Number as Num, Option, pipe } from "effec
 /** @hime5 quinvaro.vector.arity */
 const ARITY = 2;
 
-/** @hime5 quinvaro.vector.empty */
-const EMPTY = 0;
+/** @hime5 quinvaro.vector.empty-length */
+const EMPTY_LENGTH = 0;
 
 export const dot: {
   (right: readonly number[]): (left: readonly number[]) => number;
@@ -16,7 +16,7 @@ export const dot: {
 export const normalize = (vector: readonly number[]): readonly number[] =>
   pipe(
     Math.sqrt(dot(vector, vector)),
-    Option.liftPredicate((length) => length > EMPTY),
+    Option.liftPredicate((length) => length > EMPTY_LENGTH),
     Option.match({
       onNone: () => vector,
       onSome: (length) =>

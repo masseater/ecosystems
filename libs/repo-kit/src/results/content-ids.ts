@@ -49,49 +49,48 @@ const stampKeyOf = (stamp: FileStamp): string =>
 const stampsFileOf = (files: RepositoryFiles["Service"], root: string): string =>
   files.join(root, ...cacheDirectoryOf(TOOL_DIRECTORY), STAMPS_FILE);
 
-const storedStamps = (
+const storedStamps = Effect.fn(function* storedStamps(
   root: string,
-): Effect.Effect<Readonly<Record<string, readonly [string, string]>>, never, RepositoryFiles> =>
-  Effect.gen(function* readStamps() {
-    const files = yield* RepositoryFiles;
-    const text = yield* files.readFile(stampsFileOf(files, root));
-    return pipe(
-      text,
-      Option.flatMap(Schema.decodeUnknownOption(StampsJson)),
-      Option.getOrElse(() => ({})),
-    );
-  });
+): Effect.fn.Return<Readonly<Record<string, readonly [string, string]>>, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const text = yield* files.readFile(stampsFileOf(files, root));
+  return pipe(
+    text,
+    Option.flatMap(Schema.decodeUnknownOption(StampsJson)),
+    Option.getOrElse(() => ({})),
+  );
+});
 
-const hashedContent = (
+const hashedContent = Effect.fn(function* hashedContent(
   path: string,
   stamp: FileStamp,
-): Effect.Effect<ContentId, never, RepositoryFiles> =>
-  Effect.gen(function* hashContent() {
-    const files = yield* RepositoryFiles;
-    const hashed = yield* files.hashFile(path);
-    return { id: Option.getOrElse(hashed, () => MISSING_ID), modified: stamp.modified };
-  });
+): Effect.fn.Return<ContentId, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const hashed = yield* files.hashFile(path);
+  return { id: Option.getOrElse(hashed, () => MISSING_ID), modified: stamp.modified };
+});
 
-const stampedIdOf =
-  (stored: Readonly<Record<string, readonly [string, string]>>, now: number) =>
-  (path: string): Effect.Effect<StampedId, never, RepositoryFiles> =>
-    Effect.gen(function* stampedId() {
-      const files = yield* RepositoryFiles;
-      const stamp = yield* files.stamp(path);
-      if (Option.isNone(stamp)) {
-        return { path, stamp: MISSING_ID, content: MISSING_CONTENT, settled: false };
-      }
-      const key = stampKeyOf(stamp.value);
-      const known = pipe(
-        Rec.get(stored, path),
-        Option.filter(([held]) => held === key),
-      );
-      const content = yield* Option.match(known, {
-        onSome: ([, id]) => Effect.succeed({ id, modified: stamp.value.modified }),
-        onNone: () => hashedContent(path, stamp.value),
-      });
-      return { path, stamp: key, content, settled: now - stamp.value.modified > RACY_MILLISECONDS };
+const stampedIdOf = (
+  stored: Readonly<Record<string, readonly [string, string]>>,
+  now: number,
+): ((path: string) => Effect.Effect<StampedId, never, RepositoryFiles>) =>
+  Effect.fn(function* stampedId(path: string): Effect.fn.Return<StampedId, never, RepositoryFiles> {
+    const files = yield* RepositoryFiles;
+    const stamp = yield* files.stamp(path);
+    if (Option.isNone(stamp)) {
+      return { path, stamp: MISSING_ID, content: MISSING_CONTENT, settled: false };
+    }
+    const key = stampKeyOf(stamp.value);
+    const known = pipe(
+      Rec.get(stored, path),
+      Option.filter(([held]) => held === key),
+    );
+    const content = yield* Option.match(known, {
+      onSome: ([, id]) => Effect.succeed({ id, modified: stamp.value.modified }),
+      onNone: () => hashedContent(path, stamp.value),
     });
+    return { path, stamp: key, content, settled: now - stamp.value.modified > RACY_MILLISECONDS };
+  });
 
 const settledOf = (stamped: readonly StampedId[]): readonly StampedId[] =>
   pipe(
@@ -109,37 +108,35 @@ const isStale =
   (entry: StampedId): boolean =>
     !Option.exists(Rec.get(stored, entry.path), ([held]) => held === entry.stamp);
 
-const keptStamps = (
+const keptStamps = Effect.fn(function* keptStamps(
   root: string,
   stored: Readonly<Record<string, readonly [string, string]>>,
   stamped: readonly StampedId[],
-): Effect.Effect<void, never, RepositoryFiles> =>
-  Effect.gen(function* keepStamps() {
-    const files = yield* RepositoryFiles;
-    const settled = settledOf(stamped);
-    if (!pipe(settled, Arr.some(isStale(stored)))) {
-      return;
-    }
-    const kept = { ...stored, ...Rec.fromEntries(pipe(settled, Arr.map(entryOf))) };
-    const text = yield* Schema.encodeEffect(StampsJson)(kept).pipe(Effect.orDie);
-    yield* files.writeFile(stampsFileOf(files, root), text);
-  });
+): Effect.fn.Return<void, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const settled = settledOf(stamped);
+  if (!pipe(settled, Arr.some(isStale(stored)))) {
+    return;
+  }
+  const kept = { ...stored, ...Rec.fromEntries(pipe(settled, Arr.map(entryOf))) };
+  const text = yield* Schema.encodeEffect(StampsJson)(kept).pipe(Effect.orDie);
+  yield* files.writeFile(stampsFileOf(files, root), text);
+});
 
-export const contentIdsOf = (
+export const contentIdsOf = Effect.fn(function* contentIdsOf(
   root: string,
   paths: readonly string[],
-): Effect.Effect<ReadonlyMap<string, ContentId>, never, RepositoryFiles> =>
-  Effect.gen(function* contentIds() {
-    const stored = yield* storedStamps(root);
-    const now = yield* Clock.currentTimeMillis;
-    const stamped = yield* Effect.forEach(new Set(paths), stampedIdOf(stored, now), {
-      concurrency: STAMP_CONCURRENCY,
-    });
-    yield* keptStamps(root, stored, stamped);
-    return new Map(
-      pipe(
-        stamped,
-        Arr.map((entry) => [entry.path, entry.content] as const),
-      ),
-    );
+): Effect.fn.Return<ReadonlyMap<string, ContentId>, never, RepositoryFiles> {
+  const stored = yield* storedStamps(root);
+  const now = yield* Clock.currentTimeMillis;
+  const stamped = yield* Effect.forEach(new Set(paths), stampedIdOf(stored, now), {
+    concurrency: STAMP_CONCURRENCY,
   });
+  yield* keptStamps(root, stored, stamped);
+  return new Map(
+    pipe(
+      stamped,
+      Arr.map((entry) => [entry.path, entry.content] as const),
+    ),
+  );
+});

@@ -7,28 +7,37 @@ import { pathAt } from "./tree.ts";
 /** @hime5 quinvaro.test.tree.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.tree.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.tree.start */
+const START = 0;
 
-/** @hime5 quinvaro.test.tree.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.tree.empty-length */
+const EMPTY_LENGTH = 0;
+
+/** @hime5 quinvaro.test.tree.holder-index */
+const HOLDER_INDEX = 0;
+
+/** @hime5 quinvaro.test.tree.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.tree.leaf-width */
+const LEAF_WIDTH = 1;
 
 /** @hime5 quinvaro.test.tree.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.tree.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.tree.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.tree.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.tree.node */
@@ -56,11 +65,11 @@ const laidOut = (start: number, sizes: readonly Node[]): readonly Node[] => {
 };
 
 const sized = (children: readonly Node[]): Node => {
-  let width = ONE;
+  let width = LEAF_WIDTH;
   for (const child of children) {
     width += child.end - child.start;
   }
-  return { start: ZERO, end: width, children };
+  return { start: START, end: width, children };
 };
 
 const { tree: treeArb } = letrec<{ tree: Node }>((tie) => ({
@@ -86,9 +95,9 @@ const holderOf = (node: Node, offset: number): readonly Node[] => {
 const pathSpec = (root: Node, offset: number): readonly Node[] => {
   const path: Node[] = [root];
   let next = holderOf(root, offset);
-  while (next.length > ZERO) {
+  while (next.length > EMPTY_LENGTH) {
     path.push(...next);
-    next = holderOf(next[ZERO] ?? root, offset);
+    next = holderOf(next[HOLDER_INDEX] ?? root, offset);
   }
   return path;
 };
@@ -113,8 +122,8 @@ oracleProperty({
   model: (plan) => pathSpec(rooted(plan.tree), plan.offset),
   driver: (plan, observe) => {
     const walk = pathAt<Node>({ children: (node) => node.children, span: (node) => node });
-    observe(RESULT, walk(rooted(plan.tree), plan.offset));
+    observe(RESULT_CHECKPOINT, walk(rooted(plan.tree), plan.offset));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "pathAt descends", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "pathAt descends", observedResult(observations), expected) ?? pass,
 });

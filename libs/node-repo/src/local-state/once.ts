@@ -13,7 +13,7 @@ export const once = <Value, Failure, Requirements>(
   Failure | PlatformError.PlatformError,
   FileSystem.FileSystem | Path.Path | Requirements
 > =>
-  Effect.gen(function* locked() {
-    const claimed = yield* lockOf(place);
-    return yield* Effect.when(work, claimed);
-  }).pipe(Effect.scoped);
+  lockOf(place).pipe(
+    Effect.flatMap((claimed) => Effect.when(work, claimed)),
+    Effect.scoped,
+  );

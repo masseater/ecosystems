@@ -8,25 +8,25 @@ import { attributeOf, isElement, textOf } from "./html-tree.ts";
 /** @hime5 quinvaro.test.html-tree.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.html-tree.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.html-tree.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.html-tree.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.html-tree.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.html-tree.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.html-tree.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.html-tree.node */
@@ -145,8 +145,9 @@ oracleProperty({
   },
   model: (plan) => readingSpec(plan),
   driver: (plan, observe) => {
-    observe(RESULT, readingOf(plan));
+    observe(RESULT_CHECKPOINT, readingOf(plan));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "html-tree reads nodes", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "html-tree reads nodes", observedResult(observations), expected) ??
+    pass,
 });

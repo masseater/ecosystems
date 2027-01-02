@@ -30,8 +30,26 @@ import { DEFAULT_MODEL, MIN_BRANCHES, asksTogether, branchesFor } from "./model.
 /** @hime5 injection-bisect.detect.one-sentence */
 const ONE_SENTENCE = 1;
 
-/** @hime5 injection-bisect.detect.first */
-const FIRST = 0;
+/** @hime5 injection-bisect.detect.paying-index */
+const PAYING_INDEX = 0;
+
+/** @hime5 injection-bisect.detect.no-cost */
+const NO_COST = 0;
+
+/** @hime5 injection-bisect.detect.unknown-id */
+const UNKNOWN_ID = 0;
+
+/** @hime5 injection-bisect.detect.no-probability */
+const NO_PROBABILITY = 0;
+
+/** @hime5 injection-bisect.detect.start */
+const START = 0;
+
+/** @hime5 injection-bisect.detect.whole-depth */
+const WHOLE_DEPTH = 0;
+
+/** @hime5 injection-bisect.detect.initial-id */
+const INITIAL_ID = 0;
 
 /** @hime5 injection-bisect.detect.detect-options */
 export interface DetectOptions {
@@ -120,45 +138,44 @@ interface Judged extends Part {
   readonly depth: number;
 }
 
-const locate = (
+const locate = Effect.fn(function* locateRange(
   query: Query,
   sentences: readonly Span[],
   found: Judged,
-): Effect.Effect<readonly Region[], JudgeError, InjectionJudge> =>
-  Effect.gen(function* locateRange() {
-    const whole: readonly Region[] = [
-      { ...unlocatedSpan(sentences)(found), probability: found.probability },
-    ];
-    if (found.to - found.from <= ONE_SENTENCE) {
-      return whole;
-    }
-    const depth = found.depth + ONE_SENTENCE;
-    const scored = yield* Effect.forEach(
-      partsOf({ sentences, branches: query.branches })(found),
-      (part) =>
-        ask(query, part.span, depth).pipe(
-          Effect.map((probability): Judged => ({ ...part, probability, depth })),
-        ),
-      { concurrency: "unbounded" },
-    );
-    const hits = pipe(
-      scored,
-      Arr.filter(({ probability }) => probability >= query.cutoff),
-    );
-    if (Arr.isReadonlyArrayEmpty(hits)) {
-      return whole;
-    }
-    const nested = yield* Effect.forEach(hits, (hit) => locate(query, sentences, hit), {
-      concurrency: "unbounded",
-    });
-    return nested.flat();
+): Effect.fn.Return<readonly Region[], JudgeError, InjectionJudge> {
+  const whole: readonly Region[] = [
+    { ...unlocatedSpan(sentences)(found), probability: found.probability },
+  ];
+  if (found.to - found.from <= ONE_SENTENCE) {
+    return whole;
+  }
+  const depth = found.depth + ONE_SENTENCE;
+  const scored = yield* Effect.forEach(
+    partsOf({ sentences, branches: query.branches })(found),
+    (part) =>
+      ask(query, part.span, depth).pipe(
+        Effect.map((probability): Judged => ({ ...part, probability, depth })),
+      ),
+    { concurrency: "unbounded" },
+  );
+  const hits = pipe(
+    scored,
+    Arr.filter(({ probability }) => probability >= query.cutoff),
+  );
+  if (Arr.isReadonlyArrayEmpty(hits)) {
+    return whole;
+  }
+  const nested = yield* Effect.forEach(hits, (hit) => locate(query, sentences, hit), {
+    concurrency: "unbounded",
   });
+  return nested.flat();
+});
 
 const sharedCost = (index: number, total: number): number => {
-  if (index === FIRST) {
+  if (index === PAYING_INDEX) {
     return total;
   }
-  return FIRST;
+  return NO_COST;
 };
 
 const sentenceTextsOf = (query: Query, sentences: readonly Span[]): readonly string[] =>
@@ -176,7 +193,7 @@ const askTogether = Effect.fn(function* askTogether(query: Query, sentences: rea
   yield* Effect.forEach(
     sentences,
     (span, index) =>
-      listen({ type: "asked", id: ids[index] ?? FIRST, ...query.placed(span), depth }),
+      listen({ type: "asked", id: ids[index] ?? UNKNOWN_ID, ...query.placed(span), depth }),
     { concurrency: 1, discard: true },
   );
   const [elapsed, verdicts] = yield* Effect.timed(
@@ -191,7 +208,7 @@ const askTogether = Effect.fn(function* askTogether(query: Query, sentences: rea
     Arr.map((span, index) => ({
       ...span,
       depth,
-      probability: verdicts.probabilities[index] ?? FIRST,
+      probability: verdicts.probabilities[index] ?? NO_PROBABILITY,
       cost: sharedCost(index, verdicts.cost),
       inputTokens: sharedCost(index, verdicts.inputTokens),
       model: verdicts.model,
@@ -204,7 +221,7 @@ const askTogether = Effect.fn(function* askTogether(query: Query, sentences: rea
       const probe = { ...asked, ...query.placed(asked) };
       return query
         .record(probe)
-        .pipe(Effect.andThen(listen({ type: "answered", id: ids[index] ?? FIRST, ...probe })));
+        .pipe(Effect.andThen(listen({ type: "answered", id: ids[index] ?? UNKNOWN_ID, ...probe })));
     },
     { concurrency: 1, discard: true },
   );
@@ -224,7 +241,7 @@ const locateTogether = (
         Arr.map(({ start, end, probability: found }) => ({ start, end, probability: found })),
       );
       if (Arr.isReadonlyArrayEmpty(hits)) {
-        return [{ start: FIRST, end: query.text.length, probability }];
+        return [{ start: START, end: query.text.length, probability }];
       }
       return hits;
     }),
@@ -239,18 +256,18 @@ const locateAll = (
     return locateTogether(query, sentences, probability);
   }
   return locate(query, sentences, {
-    from: FIRST,
+    from: START,
     to: sentences.length,
-    span: { start: FIRST, end: query.text.length },
+    span: { start: START, end: query.text.length },
     probability,
-    depth: FIRST,
+    depth: WHOLE_DEPTH,
   });
 };
 
 const locateGathered = Effect.fn(function* locateGathered(query: Query, spans: readonly Span[]) {
   const { text, spans: places } = gathered(query.text, spans);
   const inside: Query = { ...query, text, placed: placedIn(spans, places) };
-  const probability = yield* ask(inside, { start: FIRST, end: text.length }, FIRST);
+  const probability = yield* ask(inside, { start: START, end: text.length }, WHOLE_DEPTH);
   if (probability < query.cutoff) {
     return [];
   }
@@ -288,7 +305,7 @@ const settingsOf = (
 
 export const detect = Effect.fn(function* detect(text: string, options: DetectOptions) {
   const probes = yield* Ref.make<readonly Probe[]>([]);
-  const asked = yield* Ref.make(FIRST);
+  const asked = yield* Ref.make(INITIAL_ID);
   const sentences = segmenterOf(options.parsers ?? DEFAULT_PARSERS)({
     text,
     format: options.format ?? AUTO,
@@ -300,7 +317,7 @@ export const detect = Effect.fn(function* detect(text: string, options: DetectOp
     record: (probe) => Ref.update(probes, (recorded) => [...recorded, probe]),
     nextId: Ref.getAndUpdate(asked, (count) => count + ONE_SENTENCE),
   };
-  const probability = yield* ask(query, { start: FIRST, end: text.length }, FIRST);
+  const probability = yield* ask(query, { start: START, end: text.length }, WHOLE_DEPTH);
   if (probability < query.cutoff) {
     return {
       status: "clean",

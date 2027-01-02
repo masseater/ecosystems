@@ -201,8 +201,8 @@ interface NewerRun {
   readonly attempts: readonly (readonly Job[])[];
 }
 
-/** @hime5 ecosystems.test.latest-verified.last */
-const LAST = -1;
+/** @hime5 ecosystems.test.latest-verified.latest-attempt */
+const LATEST_ATTEMPT = -1;
 
 /** @hime5 ecosystems.test.latest-verified.verified */
 const VERIFIED: Job = { name: "verify", conclusion: "success" };
@@ -213,7 +213,7 @@ const jobsListed = (attempts: NewerRun["attempts"], filter: string | null): unkn
   if (filter === "all") {
     return { jobs: attempts.flat() };
   }
-  return { jobs: attempts.at(LAST) };
+  return { jobs: attempts.at(LATEST_ATTEMPT) };
 };
 
 const github =

@@ -14,8 +14,14 @@ const EXECUTABLE = 0o755;
 /** @hime5 ecosystems.test.verify-steps.patient */
 const PATIENT = 30_000;
 
-/** @hime5 ecosystems.test.verify-steps.one */
-const ONE = 1;
+/** @hime5 ecosystems.test.verify-steps.step */
+const STEP = 1;
+
+/** @hime5 ecosystems.test.verify-steps.from-end */
+const FROM_END = 1;
+
+/** @hime5 ecosystems.test.verify-steps.commits-ahead */
+const COMMITS_AHEAD = 1;
 
 /** @hime5 ecosystems.test.verify-steps.messages */
 const MESSAGES: readonly string[] = ["judged", "cancelled", "replaced", "pushed"];
@@ -109,14 +115,14 @@ const answersOf = ({ newest }: Place, given: Given): Answers => {
   const [head = "", before = ""] = newest;
   const listed = newest.map((sha, index) => ({
     sha,
-    parents: newest.slice(index + ONE, index + ONE + ONE).map((parent) => ({ sha: parent })),
+    parents: newest.slice(index + STEP, index + STEP + STEP).map((parent) => ({ sha: parent })),
   }));
   return {
-    ...marksOf(newest.at(-ONE), given),
+    ...marksOf(newest.at(-FROM_END), given),
     [`repos/owner/name/commits?sha=${head}&per_page=100&page=1`]: listed,
     [`repos/owner/name/compare/${before}...${head}`]: {
       merge_base_commit: { sha: before },
-      total_commits: ONE,
+      total_commits: COMMITS_AHEAD,
     },
   };
 };

@@ -46,50 +46,47 @@ const packageJsonAbove = Option.liftThrowable((directory: string) =>
 const manifestIn = (file: string): Effect.Effect<Option.Option<Manifest>, never, Services> =>
   FileSystem.FileSystem.pipe(
     Effect.flatMap((fs) => fs.readFileString(file)),
+    Effect.tapError(({ message }) => Effect.logDebug(message)),
     Effect.option,
     Effect.map(Option.flatMap(decodeManifest)),
   );
 
-const manifestAbove = (
+const manifestAbove = Effect.fn(function* manifestAboveDirectory(
   directory: string,
-): Effect.Effect<Option.Option<Manifest>, never, Services> =>
-  Effect.gen(function* manifestAboveDirectory() {
-    const path = yield* Path.Path;
-    const file = Option.flatMap(packageJsonAbove(directory), Option.fromNullishOr);
-    if (Option.isNone(file)) {
-      return Option.none<Manifest>();
-    }
-    const found = yield* manifestIn(file.value);
-    const parent = path.dirname(path.dirname(file.value));
-    if (Option.isSome(found) || parent === path.dirname(file.value)) {
-      return found;
-    }
-    return yield* manifestAbove(parent);
-  });
+): Effect.fn.Return<Option.Option<Manifest>, never, Services> {
+  const path = yield* Path.Path;
+  const file = Option.flatMap(packageJsonAbove(directory), Option.fromNullishOr);
+  if (Option.isNone(file)) {
+    return Option.none<Manifest>();
+  }
+  const found = yield* manifestIn(file.value);
+  const parent = path.dirname(path.dirname(file.value));
+  if (Option.isSome(found) || parent === path.dirname(file.value)) {
+    return found;
+  }
+  return yield* manifestAbove(parent);
+});
 
-const tallyOf = ({
+const tallyOf = Effect.fn(function* tallyOf({
   moduleUrl,
   kind,
   name,
   calls,
-}: Seen): Effect.Effect<Option.Option<Tally>, never, Services> =>
-  Effect.gen(function* tallyOfSeen() {
-    const path = yield* Path.Path;
-    const file = yield* path.fromFileUrl(new URL(moduleUrl)).pipe(Effect.option);
-    if (Option.isNone(file)) {
-      return Option.none<Tally>();
-    }
-    const manifest = yield* manifestAbove(path.dirname(file.value));
-    return pipe(
-      manifest,
-      Option.map(({ name: library, version }): Tally => ({ library, version, kind, name, calls })),
-    );
-  });
+}: Seen): Effect.fn.Return<Option.Option<Tally>, never, Services> {
+  const path = yield* Path.Path;
+  const file = yield* path.fromFileUrl(new URL(moduleUrl)).pipe(Effect.option);
+  if (Option.isNone(file)) {
+    return Option.none<Tally>();
+  }
+  const manifest = yield* manifestAbove(path.dirname(file.value));
+  return pipe(
+    manifest,
+    Option.map(({ name: library, version }): Tally => ({ library, version, kind, name, calls })),
+  );
+});
 
-const written = (
-  seen: readonly Seen[],
-): Effect.Effect<void, never, Services | KeyValueStore.KeyValueStore> =>
-  Effect.gen(function* writeSpool() {
+const written = Effect.fn(
+  function* written(seen: readonly Seen[]) {
     const store = yield* KeyValueStore.KeyValueStore;
     const tallies = yield* Effect.forEach(seen, tallyOf, { concurrency: "unbounded" }).pipe(
       Effect.map(Arr.getSomes),
@@ -97,7 +94,9 @@ const written = (
     const text = yield* encodeTallies(tallies);
     const suffix = yield* Random.nextInt;
     yield* store.set(`${String(process.pid)}-${String(suffix)}`, text);
-  }).pipe(Effect.ignore);
+  },
+  Effect.ignore({ log: "Debug" }),
+);
 
 const taggedError = Schema.TaggedError;
 
@@ -138,5 +137,5 @@ export const spoolWritten =
         Effect.provideContext(written(seen), services),
       ),
       Effect.scoped,
-      Effect.ignore,
+      Effect.ignore({ log: "Debug" }),
     );

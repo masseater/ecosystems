@@ -5,8 +5,8 @@ import type { Span } from "./parser.ts";
 /** @hime5 injection-bisect.parts.one-sentence */
 const ONE_SENTENCE = 1;
 
-/** @hime5 injection-bisect.parts.first-offset */
-const FIRST = 0;
+/** @hime5 injection-bisect.parts.missing-offset */
+const MISSING_OFFSET = 0;
 
 /** @hime5 injection-bisect.parts.part */
 export interface Part {
@@ -19,11 +19,11 @@ type Range = Pick<Part, "from" | "to">;
 
 const spanOfRange = (sentences: readonly Span[], { from, to }: Range): Span => ({
   start: Option.match(Arr.get(sentences, from), {
-    onNone: () => FIRST,
+    onNone: () => MISSING_OFFSET,
     onSome: ({ start }) => start,
   }),
   end: Option.match(Arr.get(sentences, to - ONE_SENTENCE), {
-    onNone: () => FIRST,
+    onNone: () => MISSING_OFFSET,
     onSome: ({ end }) => end,
   }),
 });

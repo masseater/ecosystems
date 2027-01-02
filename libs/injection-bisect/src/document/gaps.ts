@@ -3,8 +3,8 @@ import { Array as Arr, Option, Order, String as Str, pipe } from "effect";
 import type { Span } from "./parser.ts";
 import type { Region } from "./region.ts";
 
-/** @hime5 injection-bisect.gaps.first */
-const FIRST = 0;
+/** @hime5 injection-bisect.gaps.start */
+const START = 0;
 
 /** @hime5 injection-bisect.gaps.piece */
 const PIECE = /[^<>"=\n{}[\]]+/gu;
@@ -25,7 +25,7 @@ const byStart = Order.mapInput(Order.Number, ({ start }: Span) => start);
 
 const between = (text: string, spans: readonly Span[]): readonly Span[] => {
   const gaps: Span[] = [];
-  let from = FIRST;
+  let from = START;
   for (const { start, end } of Arr.sort(spans, byStart)) {
     if (start > from) {
       gaps.push({ start: from, end: start });
@@ -43,7 +43,7 @@ const wordyIn =
       Arr.filter(([piece]) => WORDY.test(piece)),
       Arr.map((match) => {
         const [piece] = match;
-        const start = gap.start + (match.index ?? FIRST);
+        const start = gap.start + (match.index ?? START);
         return { start, end: start + piece.length };
       }),
     );
@@ -54,7 +54,7 @@ export const wordyGapsIn =
     pipe(between(text, spans), Arr.flatMap(wordyIn(text)));
 
 export const gathered = (text: string, spans: readonly Span[]): Gathered => {
-  const [, places] = Arr.mapAccum(spans, FIRST, (from, { start, end }) => {
+  const [, places] = Arr.mapAccum(spans, START, (from, { start, end }) => {
     const to = from + end - start;
     return [to + JOINT.length, { start: from, end: to }] as const;
   });

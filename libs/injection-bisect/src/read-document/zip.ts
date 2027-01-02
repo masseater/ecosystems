@@ -27,8 +27,8 @@ const LOCATOR = { size: 20, end: 8 } as const;
 /** @hime5 injection-bisect.zip.long-end */
 const LONG_END = { start: 48 } as const;
 
-/** @hime5 injection-bisect.zip.item-layout */
-const ITEM = {
+/** @hime5 injection-bisect.zip.central-header-offsets */
+const CENTRAL_HEADER_OFFSETS = {
   size: 46,
   flags: 8,
   method: 10,
@@ -49,8 +49,8 @@ const EXTRA = { long: 1, header: 4, length: 2, value: 8 } as const;
 /** @hime5 injection-bisect.zip.in-extra */
 const IN_EXTRA = 4_294_967_295;
 
-/** @hime5 injection-bisect.zip.flag */
-const FLAG = { encrypted: 1 } as const;
+/** @hime5 injection-bisect.zip.header-flag */
+const HEADER_FLAG = { encrypted: 1 } as const;
 
 /** @hime5 injection-bisect.zip.method */
 const METHOD = { stored: 0, deflated: 8 } as const;
@@ -58,8 +58,8 @@ const METHOD = { stored: 0, deflated: 8 } as const;
 /** @hime5 injection-bisect.zip.start */
 const START = 0;
 
-/** @hime5 injection-bisect.zip.next */
-const NEXT = 1;
+/** @hime5 injection-bisect.zip.step */
+const STEP = 1;
 
 /** @hime5 injection-bisect.zip.decoders */
 const DECODERS = {
@@ -89,7 +89,7 @@ const numbersIn = (bytes: Uint8Array): Numbers => {
 const endOf = (numbers: Numbers, length: number): Option.Option<number> => {
   const last = length - END.size;
   const first = Math.max(START, last - END.longestComment);
-  for (let at = last; at >= first; at -= NEXT) {
+  for (let at = last; at >= first; at -= STEP) {
     if (numbers.int(at) === SIGNATURE.end) {
       return Option.some(at);
     }
@@ -141,8 +141,8 @@ const nameIn = (bytes: Uint8Array): string =>
     () => DECODERS.latin1.decode(bytes),
   );
 
-/** @hime5 injection-bisect.zip.item */
-type Item = Readonly<{
+/** @hime5 injection-bisect.zip.central-header */
+type CentralHeader = Readonly<{
   name: string;
   flags: number;
   method: number;
@@ -152,31 +152,35 @@ type Item = Readonly<{
   next: number;
 }>;
 
-const itemAt = (bytes: Uint8Array, numbers: Numbers, at: number): Item => {
+const itemAt = (bytes: Uint8Array, numbers: Numbers, at: number): CentralHeader => {
   const { short, int } = numbers;
-  const name = at + ITEM.size;
-  const extra = name + short(at + ITEM.name);
-  const comment = extra + short(at + ITEM.extra);
+  const name = at + CENTRAL_HEADER_OFFSETS.size;
+  const extra = name + short(at + CENTRAL_HEADER_OFFSETS.name);
+  const comment = extra + short(at + CENTRAL_HEADER_OFFSETS.extra);
   const [size = START, packed = START, start = START] = widened(
     numbers,
-    [int(at + ITEM.unpacked), int(at + ITEM.packed), int(at + ITEM.start)],
+    [
+      int(at + CENTRAL_HEADER_OFFSETS.unpacked),
+      int(at + CENTRAL_HEADER_OFFSETS.packed),
+      int(at + CENTRAL_HEADER_OFFSETS.start),
+    ],
     longsAt(numbers, extra, comment),
   );
   return {
     name: nameIn(bytes.subarray(name, extra)),
-    flags: short(at + ITEM.flags),
-    method: short(at + ITEM.method),
+    flags: short(at + CENTRAL_HEADER_OFFSETS.flags),
+    method: short(at + CENTRAL_HEADER_OFFSETS.method),
     size,
     packed,
     start,
-    next: comment + short(at + ITEM.comment),
+    next: comment + short(at + CENTRAL_HEADER_OFFSETS.comment),
   };
 };
 
 const packedIn = (
   bytes: Uint8Array,
   { short, int }: Numbers,
-  { packed, start }: Pick<Item, "packed" | "start">,
+  { packed, start }: Pick<CentralHeader, "packed" | "start">,
 ): Option.Option<Uint8Array> =>
   pipe(
     Option.liftPredicate(start, (at) => int(at) === SIGNATURE.file),
@@ -190,7 +194,7 @@ const failed = (reason: string): Effect.Effect<never, ReadError> =>
 const fileOf = (
   bytes: Uint8Array,
   numbers: Numbers,
-  item: Item,
+  item: CentralHeader,
 ): Effect.Effect<Uint8Array, ReadError> =>
   Effect.try({ try: () => packedIn(bytes, numbers, item), catch: readErrorOf }).pipe(
     Effect.flatMap(
@@ -202,9 +206,9 @@ const fileOf = (
   );
 
 const plainOf =
-  ({ flags, method }: Item, spend: Spend) =>
+  ({ flags, method }: CentralHeader, spend: Spend) =>
   (packed: Uint8Array): Effect.Effect<Uint8Array, ReadError> => {
-    if (hasFlag(FLAG.encrypted)(flags)) {
+    if (hasFlag(HEADER_FLAG.encrypted)(flags)) {
       return failed("encrypted");
     }
     if (method === METHOD.stored) {

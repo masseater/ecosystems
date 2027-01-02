@@ -23,11 +23,20 @@ const PROBED_PROPERTY = "length";
 /** @hime5 repo-kit.test.memo-checker.marker */
 const MARKER = "@marker";
 
-/** @hime5 repo-kit.test.memo-checker.none */
-const NONE = 0;
+/** @hime5 repo-kit.test.memo-checker.no-requests */
+const NO_REQUESTS = 0;
 
-/** @hime5 repo-kit.test.memo-checker.one */
-const ONE = 1;
+/** @hime5 repo-kit.test.memo-checker.start */
+const START = 0;
+
+/** @hime5 repo-kit.test.memo-checker.single-node */
+const SINGLE_NODE = 1;
+
+/** @hime5 repo-kit.test.memo-checker.single-request */
+const SINGLE_REQUEST = 1;
+
+/** @hime5 repo-kit.test.memo-checker.step */
+const STEP = 1;
 
 const idOf = (type: Type | undefined): Option.Option<number> =>
   pipe(
@@ -86,8 +95,8 @@ const answersRepeatsFromMemory = Effect.gen(function* answersRepeatsFromMemory()
     }),
   ).pipe(Effect.map(Option.getOrThrow));
 
-  expect(outcome.first).toBeGreaterThan(NONE);
-  expect(outcome.repeated).toBe(NONE);
+  expect(outcome.first).toBeGreaterThan(NO_REQUESTS);
+  expect(outcome.repeated).toBe(NO_REQUESTS);
   expect(outcome.memoized).toStrictEqual(outcome.raw);
 }).pipe(Effect.scoped);
 
@@ -112,9 +121,9 @@ const prefetchesInOneRequest = Effect.gen(function* prefetchesInOneRequest() {
     }),
   ).pipe(Effect.map(Option.getOrThrow));
 
-  expect(outcome.nodes).toBeGreaterThan(ONE);
-  expect(outcome.prefetched).toBeLessThanOrEqual(ONE);
-  expect(outcome.afterwards).toBe(NONE);
+  expect(outcome.nodes).toBeGreaterThan(SINGLE_NODE);
+  expect(outcome.prefetched).toBeLessThanOrEqual(SINGLE_REQUEST);
+  expect(outcome.afterwards).toBe(NO_REQUESTS);
 }).pipe(Effect.scoped);
 
 /** @hime5 repo-kit.test.memo-checker.shares-primitive-answers */
@@ -142,10 +151,10 @@ const sharesAnswersAcrossLiteralsOfOneKind = Effect.gen(
       }),
     ).pipe(Effect.map(Option.getOrThrow));
 
-    expect(outcome.literals).toBeGreaterThan(ONE);
-    expect(outcome.requests.at(NONE)).toBeGreaterThan(NONE);
-    expect(Arr.drop(outcome.requests, ONE)).toStrictEqual(
-      Arr.makeBy(outcome.literals - ONE, () => NONE),
+    expect(outcome.literals).toBeGreaterThan(SINGLE_NODE);
+    expect(outcome.requests.at(START)).toBeGreaterThan(NO_REQUESTS);
+    expect(Arr.drop(outcome.requests, SINGLE_REQUEST)).toStrictEqual(
+      Arr.makeBy(outcome.literals - STEP, () => NO_REQUESTS),
     );
   },
 ).pipe(Effect.scoped);
@@ -178,9 +187,9 @@ const asksAheadInOneRequest = Effect.gen(function* asksAheadInOneRequest() {
     }),
   ).pipe(Effect.map(Option.getOrThrow));
 
-  expect(outcome.types).toBeGreaterThan(ONE);
-  expect(outcome.asked).toBeLessThanOrEqual(ONE);
-  expect(outcome.afterwards).toBe(NONE);
+  expect(outcome.types).toBeGreaterThan(SINGLE_NODE);
+  expect(outcome.asked).toBeLessThanOrEqual(SINGLE_REQUEST);
+  expect(outcome.afterwards).toBe(NO_REQUESTS);
 }).pipe(Effect.scoped);
 
 layer(fixtureLayer)("memoized checker", (it) => {

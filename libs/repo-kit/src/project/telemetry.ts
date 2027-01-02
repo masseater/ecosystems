@@ -26,18 +26,19 @@ const kibibytesOn = (line: string): Option.Option<string> => {
 const kibibytesIn = (status: string): Option.Option<string> =>
   pipe(Str.split("\n")(status), Arr.findFirst(kibibytesOn));
 
-const residentBytesOf = (pid: string): Effect.Effect<number, never, RepositoryFiles> =>
-  Effect.gen(function* residentBytes() {
-    const files = yield* RepositoryFiles;
-    const status = yield* files.readFile(`/proc/${pid}/status`);
-    return pipe(
-      status,
-      Option.flatMap(kibibytesIn),
-      Option.flatMap(Num.parse),
-      Option.map((kib) => kib * BYTES_PER_KIB),
-      Option.getOrElse(() => UNKNOWN_RSS),
-    );
-  });
+const residentBytesOf = Effect.fn(function* residentBytesOf(
+  pid: string,
+): Effect.fn.Return<number, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const status = yield* files.readFile(`/proc/${pid}/status`);
+  return pipe(
+    status,
+    Option.flatMap(kibibytesIn),
+    Option.flatMap(Num.parse),
+    Option.map((kib) => kib * BYTES_PER_KIB),
+    Option.getOrElse(() => UNKNOWN_RSS),
+  );
+});
 
 /** @hime5 repo-kit.telemetry.child-pids */
 const childPids = Effect.gen(function* childPids() {
@@ -64,13 +65,14 @@ const annotateMemory = Effect.gen(function* annotateMemory() {
   });
 });
 
-export const annotateResources = (api: API): Effect.Effect<void, never, RepositoryFiles> =>
-  Effect.gen(function* annotateCompiler() {
-    yield* annotateMemory;
-    const { totals } = api.getTimingInfo();
-    yield* Effect.annotateCurrentSpan({
-      "msch.compiler.requests": totals.requestCount,
-      "msch.compiler.round_trip_ms": totals.roundTripMs,
-      "msch.compiler.server_ms": totals.serverTimeMs,
-    });
+export const annotateResources = Effect.fn(function* annotateResources(
+  api: API,
+): Effect.fn.Return<void, never, RepositoryFiles> {
+  yield* annotateMemory;
+  const { totals } = api.getTimingInfo();
+  yield* Effect.annotateCurrentSpan({
+    "msch.compiler.requests": totals.requestCount,
+    "msch.compiler.round_trip_ms": totals.roundTripMs,
+    "msch.compiler.server_ms": totals.serverTimeMs,
   });
+});

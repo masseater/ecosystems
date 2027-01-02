@@ -20,14 +20,17 @@ const Pings = RpcGroup.make(Rpc.make("Ping", { success: Schema.String }));
 /** @hime5 local-rpc-server.test.app-server.handlers */
 const handlers = Pings.toLayer({ Ping: () => Effect.succeed("pong") });
 
-const addressIn = (
+const addressIn = Effect.fn(function* addressIn(
   directory: string,
-): Effect.Effect<Option.Option<string>, never, FileSystem.FileSystem | Path.Path> =>
-  Effect.gen(function* address() {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    return yield* fs.readFileString(path.join(directory, ENDPOINT_FILE)).pipe(Effect.option);
-  });
+): Effect.fn.Return<Option.Option<string>, never, FileSystem.FileSystem | Path.Path> {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  return yield* fs.readFileString(path.join(directory, ENDPOINT_FILE)).pipe(
+    Effect.asSome,
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeedNone),
+    Effect.orDie,
+  );
+});
 
 const sameAddress = Option.makeEquivalence<string>((left, right) => left === right);
 
@@ -54,23 +57,22 @@ const addressOtherThan = (
     }),
   );
 
-const restartedIn = (
+const restartedIn = Effect.fn(function* restartedIn(
   directory: string,
-): Effect.Effect<
+): Effect.fn.Return<
   Option.Option<string>,
   PlatformError.PlatformError,
   ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path | Scope.Scope
-> =>
-  Effect.gen(function* restarted() {
-    const app = yield* ChildProcess.make("sleep", ["60"]);
-    const old = yield* servingFor(directory, app.pid);
-    const first = yield* addressOtherThan(directory, Option.none());
-    yield* app.kill();
-    yield* servingFor(directory, globalThis.process.pid);
-    const second = yield* addressOtherThan(directory, first);
-    yield* Fiber.await(old);
-    return second;
-  });
+> {
+  const app = yield* ChildProcess.make("sleep", ["60"]);
+  const old = yield* servingFor(directory, app.pid);
+  const first = yield* addressOtherThan(directory, Option.none());
+  yield* app.kill();
+  yield* servingFor(directory, globalThis.process.pid);
+  const second = yield* addressOtherThan(directory, first);
+  yield* Fiber.await(old);
+  return second;
+});
 
 layer(nodeServices)("an app that restarts", (it) => {
   it.effect("keeps the address of its new server when the old one stops later", () =>

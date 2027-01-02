@@ -14,16 +14,15 @@ const NOT_INSTALLED = "";
 /** @hime5 repo-kit.locked-packages.separator */
 const SEPARATOR = "\n";
 
-export const lockedPackages = (
+export const lockedPackages = Effect.fn(function* lockedPackages(
   root: string,
-): Effect.Effect<Option.Option<string>, never, RepositoryFiles> =>
-  Effect.gen(function* readLockfiles() {
-    const files = yield* RepositoryFiles;
-    const locked = yield* files.hashFile(files.join(root, LOCKFILE));
-    const installed = yield* files.hashFile(files.join(root, INSTALLED_LOCKFILE));
-    const held = Option.getOrElse(installed, () => NOT_INSTALLED);
-    return pipe(
-      locked,
-      Option.map((wanted) => Arr.join([wanted, held], SEPARATOR)),
-    );
-  });
+): Effect.fn.Return<Option.Option<string>, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const locked = yield* files.hashFile(files.join(root, LOCKFILE));
+  const installed = yield* files.hashFile(files.join(root, INSTALLED_LOCKFILE));
+  const held = Option.getOrElse(installed, () => NOT_INSTALLED);
+  return pipe(
+    locked,
+    Option.map((wanted) => Arr.join([wanted, held], SEPARATOR)),
+  );
+});

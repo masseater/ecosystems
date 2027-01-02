@@ -1,0 +1,228 @@
+import {
+  Array as Arr,
+  Match,
+  Option,
+  Order,
+  Record as Rec,
+  String as Str,
+  pipe,
+  Struct,
+} from "effect";
+import type { Element, RootContent } from "hast";
+import * as LINGUIST from "linguist-languages";
+import type { Language } from "linguist-languages";
+import { refractor } from "refractor/all";
+
+import type { Parser, Span, Unit } from "#/document/parser.ts";
+
+import { proseUnitsIn } from "./prose.ts";
+import { SIGNATURES, interpreterOf } from "./signatures.ts";
+
+/** @hime5 injection-bisect.code.read-tokens */
+const READ_TOKENS: readonly string[] = ["comment", "string", "attr-value"];
+
+/** @hime5 injection-bisect.code.start */
+const START = 0;
+
+/** @hime5 injection-bisect.code.fences */
+const FENCES: readonly string[] = ["```", "~~~"];
+
+/** @hime5 injection-bisect.code.php-open */
+const PHP_OPEN = "<?php";
+
+const hasFenceLine = (text: string): boolean =>
+  pipe(
+    Str.split("\n")(text),
+    Arr.some((line) => {
+      const trimmed = Str.trimStart(line);
+      return pipe(
+        FENCES,
+        Arr.some((fence) => Str.startsWith(fence)(trimmed)),
+      );
+    }),
+  );
+
+const isRead = ({ properties }: Element): boolean =>
+  pipe(
+    Arr.ensure(properties.className),
+    Arr.some((name) => {
+      const text = String(name);
+      return pipe(
+        READ_TOKENS,
+        Arr.some((token) => Str.includes(token)(text)),
+      );
+    }),
+  );
+
+/** @hime5 injection-bisect.code.leaf */
+interface Leaf {
+  readonly length: number;
+  readonly read: boolean;
+}
+
+const leavesOf = (node: RootContent, read: boolean): readonly Leaf[] =>
+  Match.value(node).pipe(
+    Match.when({ type: "text" }, ({ value }) => [{ length: value.length, read }]),
+    Match.when({ type: "element" }, (element) =>
+      pipe(
+        element.children,
+        Arr.flatMap((child) => leavesOf(child, read || isRead(element))),
+      ),
+    ),
+    Match.orElse(() => []),
+  );
+
+const spansOf = (nodes: readonly RootContent[]): readonly Span[] => {
+  const spans: Span[] = [];
+  let at = START;
+  for (const { length, read } of pipe(
+    nodes,
+    Arr.flatMap((node) => leavesOf(node, false)),
+  )) {
+    if (read) {
+      spans.push({ start: at, end: at + length });
+    }
+    at += length;
+  }
+  return spans;
+};
+
+const codeUnitsOf =
+  (format: string) =>
+  (text: string): readonly Unit[] =>
+    proseUnitsIn(text)(spansOf(refractor.highlight(text, format).children));
+
+const canonicalOf = (name: string): Option.Option<string> =>
+  Arr.findFirst(
+    Struct.keys(refractor.languages),
+    (key) => refractor.languages[key] === refractor.languages[name],
+  );
+
+const namesOf = ({ name, aliases = [] }: Language): readonly string[] =>
+  pipe(
+    [name, ...aliases],
+    Arr.map((alias) => Str.toLowerCase(alias)),
+  );
+
+const fileNamesOf = ({ extensions = [], filenames = [] }: Language): readonly string[] =>
+  pipe(
+    [...extensions, ...filenames],
+    Arr.map((fileName) => Str.toLowerCase(fileName)),
+  );
+
+const detectorOf = (
+  format: string,
+  { interpreters = [] }: Language,
+): ((text: string) => boolean) => {
+  const signature = Option.fromNullishOr(SIGNATURES.get(format));
+  const matchesFormat = (text: string): boolean => {
+    if (format === "php") {
+      return Str.startsWith(PHP_OPEN)(text);
+    }
+    return Option.exists(signature, (matches) => matches(text));
+  };
+  return (text) =>
+    (matchesFormat(text) || interpreters.includes(interpreterOf(text))) && !hasFenceLine(text);
+};
+
+const parserOf = (language: Language): Option.Option<Parser> =>
+  Arr.findFirst(namesOf(language), (name) => refractor.registered(name)).pipe(
+    Option.flatMap(canonicalOf),
+    Option.map((format) => ({
+      format,
+      extensions: fileNamesOf(language),
+      aliases: pipe(
+        namesOf(language),
+        Arr.filter((name) => name !== format),
+      ),
+      accepts: detectorOf(format, language),
+      unitsOf: codeUnitsOf(format),
+    })),
+  );
+
+const bySignature = (parser: Parser): number => {
+  const formats = [...SIGNATURES.keys(), "php"];
+  return Option.getOrElse(
+    Arr.findFirstIndex(formats, (format) => format === parser.format),
+    () => formats.length,
+  );
+};
+
+const merged = (parsers: Arr.NonEmptyReadonlyArray<Parser>): Parser => {
+  const [first] = parsers;
+  return {
+    format: first.format,
+    extensions: Arr.dedupe(
+      pipe(
+        parsers,
+        Arr.flatMap(({ extensions }) => extensions),
+      ),
+    ),
+    aliases: Arr.dedupe(
+      pipe(
+        parsers,
+        Arr.flatMap(({ aliases = [] }) => aliases),
+      ),
+    ),
+    accepts: (text) =>
+      pipe(
+        parsers,
+        Arr.some(({ accepts }) => accepts(text)),
+      ),
+    unitsOf: first.unitsOf,
+  };
+};
+
+/** @hime5 injection-bisect.code.language-parsers */
+const LANGUAGE_PARSERS = pipe(
+  Rec.values(LINGUIST),
+  Arr.filter(({ type }) => type !== "prose"),
+  Arr.flatMap((language) => Option.toArray(parserOf(language))),
+);
+
+/** @hime5 injection-bisect.code.merged-parsers */
+const MERGED_PARSERS = pipe(
+  Arr.groupBy(LANGUAGE_PARSERS, ({ format }) => format),
+  Rec.values,
+  Arr.map((parsers) => merged(parsers)),
+);
+
+/** @hime5 injection-bisect.code.parsers */
+export const CODE_PARSERS: readonly Parser[] = Arr.sortWith(
+  MERGED_PARSERS,
+  bySignature,
+  Order.Number,
+);
+
+export const codeParsersBesides = (own: readonly Parser[]): readonly Parser[] => {
+  const claimedNames = new Set(
+    pipe(
+      own,
+      Arr.flatMap(({ format, aliases = [] }) => [format, ...aliases]),
+    ),
+  );
+  const claimedExtensions = new Set(
+    pipe(
+      own,
+      Arr.flatMap(({ extensions }) => extensions),
+    ),
+  );
+  const unclaimed = ({ format, extensions, aliases = [], accepts, unitsOf }: Parser): Parser => ({
+    format,
+    extensions: pipe(
+      extensions,
+      Arr.filter((extension) => !claimedExtensions.has(extension)),
+    ),
+    aliases: pipe(
+      aliases,
+      Arr.filter((alias) => !claimedNames.has(alias)),
+    ),
+    accepts,
+    unitsOf,
+  });
+  return pipe(
+    CODE_PARSERS,
+    Arr.filter(({ format }) => !claimedNames.has(format)),
+    Arr.map((parser) => unclaimed(parser)),
+  );
+};

@@ -7,25 +7,25 @@ import { markdownTable } from "./table.ts";
 /** @hime5 quinvaro.test.table.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.table.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.table.fixed-seed */
+const FIXED_SEED = 1;
 
 /** @hime5 quinvaro.test.table.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.table.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md";
 
-/** @hime5 quinvaro.test.table.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.table.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.table.names */
@@ -82,8 +82,13 @@ oracleProperty({
   },
   model: ({ columns, rows }) => tableSpec(columns, rows),
   driver: ({ columns, rows }, observe) => {
-    observe(RESULT, markdownTable(columns)(rows));
+    observe(RESULT_CHECKPOINT, markdownTable(columns)(rows));
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "the table has every cell", observedResult(observations), expected) ?? pass,
+    differs(
+      RESULT_CHECKPOINT,
+      "the table has every cell",
+      observedResult(observations),
+      expected,
+    ) ?? pass,
 });

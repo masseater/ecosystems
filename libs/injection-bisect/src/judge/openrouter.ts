@@ -103,7 +103,8 @@ const refused = (error: HttpClientError.HttpClientError): Effect.Effect<never, J
   Option.fromUndefinedOr(error.response).pipe(
     Option.match({
       onNone: () => Effect.succeed(""),
-      onSome: ({ text }) => text.pipe(Effect.orElseSucceed(() => "")),
+      onSome: ({ text }) =>
+        text.pipe(Effect.match({ onFailure: ({ message }) => message, onSuccess: (body) => body })),
     }),
     Effect.flatMap((body) =>
       Effect.fail(JudgeError.make({ reason: Str.trim(`${error.message} ${body}`) })),
@@ -135,7 +136,6 @@ const askThrough = (client: HttpClient.HttpClient, { url, headers = {} }: Gatewa
   });
 };
 
-/** @hime5 injection-bisect.openrouter.judge */
 const makeJudge = Effect.fn(function* makeJudge(gateway: Gateway) {
   const client = yield* HttpClient.HttpClient;
   const ask = askThrough(client, gateway);

@@ -8,8 +8,8 @@ const ITSELF = "";
 /** @hime5 injection-bisect.unreadable.nul */
 const NUL = "\0";
 
-/** @hime5 injection-bisect.unreadable.binary */
-export const BINARY = "binary data";
+/** @hime5 injection-bisect.unreadable.unreadable-binary */
+export const UNREADABLE_BINARY = "binary data";
 
 export const itself = (reason: string): Unreadable => ({ name: ITSELF, reason });
 

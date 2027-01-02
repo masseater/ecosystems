@@ -7,28 +7,37 @@ import { lehmer } from "./random.ts";
 /** @hime5 quinvaro.test.random.runs */
 const RUNS = 100;
 
-/** @hime5 quinvaro.test.random.zero */
-const ZERO = 0;
+/** @hime5 quinvaro.test.random.stuck-state */
+const STUCK_STATE = 0;
 
-/** @hime5 quinvaro.test.random.one */
-const ONE = 1;
+/** @hime5 quinvaro.test.random.start */
+const START = 0;
+
+/** @hime5 quinvaro.test.random.fixed-seed */
+const FIXED_SEED = 1;
+
+/** @hime5 quinvaro.test.random.fallback-state */
+const FALLBACK_STATE = 1;
+
+/** @hime5 quinvaro.test.random.step */
+const STEP = 1;
 
 /** @hime5 quinvaro.test.random.fixed-seeds */
-const FIXED_SEEDS: readonly number[] = [ONE];
+const FIXED_SEEDS: readonly number[] = [FIXED_SEED];
 
 /** @hime5 quinvaro.test.random.authority */
 const AUTHORITY = "libs/quinvaro/AGENTS.md and masseater/masseater.dev#2417";
 
-/** @hime5 quinvaro.test.random.result */
-const RESULT = "result";
+/** @hime5 quinvaro.test.random.result-checkpoint */
+const RESULT_CHECKPOINT = "result";
 
 const observedResult = (observations: readonly Observation[]): unknown => {
   for (const entry of observations) {
-    if (entry.checkpoint === RESULT) {
+    if (entry.checkpoint === RESULT_CHECKPOINT) {
       return entry.value;
     }
   }
-  return { missingCheckpoint: RESULT };
+  return { missingCheckpoint: RESULT_CHECKPOINT };
 };
 
 /** @hime5 quinvaro.test.random.modulus */
@@ -38,7 +47,7 @@ const MODULUS = 2_147_483_647n;
 const MULTIPLIER = 16_807n;
 
 /** @hime5 quinvaro.test.random.edge-seeds */
-const EDGE_SEEDS: readonly number[] = [ZERO, Number(MODULUS), -Number(MODULUS)];
+const EDGE_SEEDS: readonly number[] = [STUCK_STATE, Number(MODULUS), -Number(MODULUS)];
 
 /** @hime5 quinvaro.test.random.seed-arb */
 const seedArb = oneof(constantFrom(...EDGE_SEEDS), integer());
@@ -46,10 +55,10 @@ const seedArb = oneof(constantFrom(...EDGE_SEEDS), integer());
 const drawsSpec = (seed: number, count: number): readonly number[] => {
   const draws: number[] = [];
   let state = ((BigInt(seed) % MODULUS) + MODULUS) % MODULUS;
-  if (state === BigInt(ZERO)) {
-    state = BigInt(ONE);
+  if (state === BigInt(STUCK_STATE)) {
+    state = BigInt(FALLBACK_STATE);
   }
-  for (let index = ZERO; index < count; index += ONE) {
+  for (let index = START; index < count; index += STEP) {
     state = (state * MULTIPLIER) % MODULUS;
     draws.push(Number(state) / Number(MODULUS));
   }
@@ -77,11 +86,11 @@ oracleProperty({
   driver: (plan, observe) => {
     const draw = lehmer(plan.seed);
     const draws: number[] = [];
-    for (let index = ZERO; index < plan.count; index += ONE) {
+    for (let index = START; index < plan.count; index += STEP) {
       draws.push(draw());
     }
-    observe(RESULT, draws);
+    observe(RESULT_CHECKPOINT, draws);
   },
   check: (_plan, observations, expected) =>
-    differs(RESULT, "lehmer sequence", observedResult(observations), expected) ?? pass,
+    differs(RESULT_CHECKPOINT, "lehmer sequence", observedResult(observations), expected) ?? pass,
 });

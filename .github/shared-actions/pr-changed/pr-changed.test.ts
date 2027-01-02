@@ -9,8 +9,8 @@ import type { RunOptions } from "#shared/runner.ts";
 
 import { hasChangedFile, runPrChanged } from "./pr-changed.ts";
 
-/** @hime5 ecosystems.test.pr-changed.first */
-const FIRST = 0;
+/** @hime5 ecosystems.test.pr-changed.first-call */
+const FIRST_CALL = 0;
 
 /** @hime5 ecosystems.test.pr-changed.recorded-command */
 interface RecordedCommand {
@@ -81,7 +81,7 @@ test("runPrChanged queries pull request files via gh api and writes changed=true
 
   expect(outcome.changed).toBe(true);
   expect(outcome.written).toBe("changed=true\n");
-  expect(outcome.calls[FIRST]).toStrictEqual({
+  expect(outcome.calls[FIRST_CALL]).toStrictEqual({
     command: "gh",
     args: [
       "api",

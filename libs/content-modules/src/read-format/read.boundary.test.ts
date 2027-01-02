@@ -23,17 +23,16 @@ layer(nodeServices)("reading a format", (it) => {
           name: "my",
           extension: ".my",
           unreadable: "",
-          read: () =>
-            Effect.gen(function* readParts() {
-              const recorded = yield* FileSystem.FileSystem;
-              const code = yield* recorded.readFileString(part);
-              const isThere = yield* recorded.exists(missing);
-              yield* recorded.exists(source);
-              yield* recorded.stat(listed).pipe(Effect.option);
-              yield* recorded.readDirectory(root);
-              yield* recorded.readDirectory(parts, { recursive: true }).pipe(Effect.option);
-              return { code: `${code} ${String(isThere)}`, declaration: [] };
-            }).pipe(Effect.orDie),
+          read: Effect.fn(function* everyKindOfLook() {
+            const recorded = yield* FileSystem.FileSystem;
+            const code = yield* recorded.readFileString(part);
+            const isThere = yield* recorded.exists(missing);
+            yield* recorded.exists(source);
+            yield* recorded.stat(listed).pipe(Effect.flip);
+            yield* recorded.readDirectory(root);
+            yield* recorded.readDirectory(parts, { recursive: true }).pipe(Effect.flip);
+            return { code: `${code} ${String(isThere)}`, declaration: [] };
+          }, Effect.orDie),
         },
         { path: source, content: "" },
       );

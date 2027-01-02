@@ -18,11 +18,11 @@ import { localDirectory } from "./directory.ts";
 /** @hime5 node-repo.test.local-state.keep-local-state.place */
 const PLACE = { owner: "my-tool", name: "catalog-1.4.0" };
 
-/** @hime5 node-repo.test.local-state.keep-local-state.first */
-const FIRST = "first.txt";
+/** @hime5 node-repo.test.local-state.keep-local-state.earlier-file */
+const EARLIER_FILE = "first.txt";
 
-/** @hime5 node-repo.test.local-state.keep-local-state.second */
-const SECOND = "second.txt";
+/** @hime5 node-repo.test.local-state.keep-local-state.later-file */
+const LATER_FILE = "second.txt";
 
 /** @hime5 node-repo.test.local-state.keep-local-state.no-attempt */
 const NO_ATTEMPT = 0;
@@ -49,16 +49,15 @@ type Download = (into: string) => Kept<void>;
 /** @hime5 node-repo.test.local-state.keep-local-state.solutions */
 const CATALOG_SOLUTIONS = {
   correct: (download: Download): Kept<string> => localDirectory({ ...PLACE, fill: download }),
-  fillsLater: (download: Download): Kept<string> =>
-    Effect.gen(function* fillsLater() {
-      const fs = yield* FileSystem.FileSystem;
-      const directory = yield* localDirectory(PLACE);
-      const files = yield* fs.readDirectory(directory);
-      if (Arr.isReadonlyArrayEmpty(files)) {
-        yield* download(directory);
-      }
-      return directory;
-    }),
+  fillsLater: Effect.fn(function* fillsLater(download: Download) {
+    const fs = yield* FileSystem.FileSystem;
+    const directory = yield* localDirectory(PLACE);
+    const files = yield* fs.readDirectory(directory);
+    if (Arr.isReadonlyArrayEmpty(files)) {
+      yield* download(directory);
+    }
+    return directory;
+  }),
 };
 
 const keptBy = Effect.fn(function* keptBy(solution: (download: Download) => Kept<string>) {
@@ -68,16 +67,16 @@ const keptBy = Effect.fn(function* keptBy(solution: (download: Download) => Kept
   const catalog = solution((into) =>
     Effect.gen(function* download() {
       const attempt = yield* Ref.updateAndGet(attempts, Num.increment);
-      yield* fs.writeFileString(path.join(into, FIRST), "");
+      yield* fs.writeFileString(path.join(into, EARLIER_FILE), "");
       if (attempt === LOST_ATTEMPT) {
         return yield* ConnectionLost.make({});
       }
-      return yield* fs.writeFileString(path.join(into, SECOND), "");
+      return yield* fs.writeFileString(path.join(into, LATER_FILE), "");
     }),
   );
   const root = yield* fs.makeTempDirectoryScoped();
   const files = yield* catalog.pipe(
-    Effect.ignore,
+    Effect.catchTag("ConnectionLost", () => Effect.void),
     Effect.andThen(catalog),
     Effect.flatMap((directory) => fs.readDirectory(directory)),
     Effect.provideService(
@@ -93,7 +92,7 @@ layer(nodeServices)("skill task: keep-local-state", (it) => {
     Effect.gen(function* correct() {
       const files = yield* keptBy(CATALOG_SOLUTIONS.correct);
 
-      expect(files).toStrictEqual([FIRST, SECOND]);
+      expect(files).toStrictEqual([EARLIER_FILE, LATER_FILE]);
     }),
   );
 
@@ -101,7 +100,7 @@ layer(nodeServices)("skill task: keep-local-state", (it) => {
     Effect.gen(function* fillsLater() {
       const files = yield* keptBy(CATALOG_SOLUTIONS.fillsLater);
 
-      expect(files).toStrictEqual([FIRST]);
+      expect(files).toStrictEqual([EARLIER_FILE]);
     }),
   );
 });

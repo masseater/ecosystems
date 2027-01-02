@@ -8,7 +8,7 @@ import {
   ACTION_END,
   ACTION_START,
   commandOf,
-  FIRST,
+  START,
   NANOS_PER_MILLI,
   NOT_FOUND,
   stampedOf,
@@ -70,8 +70,8 @@ interface Transition {
 /** @hime5 ecosystems.ci-telemetry.step-start-slack */
 const STEP_START_SLACK = 1_000_000_000n;
 
-/** @hime5 ecosystems.ci-telemetry.last */
-const LAST = -1;
+/** @hime5 ecosystems.ci-telemetry.from-end */
+const FROM_END = -1;
 
 /** @hime5 ecosystems.ci-telemetry.action-id-attribute */
 const ACTION_ID = "github.action.id";
@@ -126,7 +126,7 @@ const actionEnded = (state: State, line: Line, found: Groups): State => {
   return {
     ...state,
     spans: [...state.spans, closed({ ...action, attributes }, line.time, conclusion)],
-    actions: state.actions.slice(FIRST, index),
+    actions: state.actions.slice(START, index),
   };
 };
 
@@ -171,7 +171,7 @@ const TRANSITIONS: readonly Transition[] = [
 ];
 
 const parentOf = (state: State, step: string): string => {
-  const enclosing = state.actions.at(LAST);
+  const enclosing = state.actions.at(FROM_END);
   if (enclosing === undefined) {
     return step;
   }
@@ -344,14 +344,38 @@ const resultOfRun = (spans: readonly Span[]): string => {
   return "success";
 };
 
-const valueOf = (value: string | number): unknown => {
+/** @hime5 ecosystems.github.shared-actions.ci-telemetry.ci-telemetry.exported-value */
+type ExportedValue = Readonly<{ intValue: string } | { stringValue: string }>;
+
+/** @hime5 ecosystems.github.shared-actions.ci-telemetry.ci-telemetry.exported-attribute */
+interface ExportedAttribute {
+  readonly key: string;
+  readonly value: ExportedValue;
+}
+
+/** @hime5 ecosystems.github.shared-actions.ci-telemetry.ci-telemetry.exported-span */
+interface ExportedSpan {
+  readonly traceId: string;
+  readonly spanId: string;
+  readonly parentSpanId?: string;
+  readonly name: string;
+  readonly kind: number;
+  readonly startTimeUnixNano: string;
+  readonly endTimeUnixNano: string;
+  readonly attributes: readonly ExportedAttribute[];
+  readonly status: Readonly<{ code: number }>;
+}
+
+const valueOf = (value: string | number): ExportedValue => {
   if (typeof value === "number") {
     return { intValue: String(value) };
   }
   return { stringValue: value };
 };
 
-const attributesOf = (attributes: Readonly<Record<string, string | number>>): readonly unknown[] =>
+const attributesOf = (
+  attributes: Readonly<Record<string, string | number>>,
+): readonly ExportedAttribute[] =>
   Object.entries(attributes).map(([key, value]) => ({ key, value: valueOf(value) }));
 
 const statusOf = (span: Span): number => {
@@ -361,7 +385,7 @@ const statusOf = (span: Span): number => {
   return STATUS_UNSET;
 };
 
-const exported = (context: RunContext, traceId: string, span: Span): unknown => {
+const exported = (context: RunContext, traceId: string, span: Span): ExportedSpan => {
   const body = {
     traceId,
     spanId: idOf(context, span.key, SPAN_ID_LENGTH),
@@ -422,7 +446,7 @@ if (import.meta.main) {
     parent: undefined,
     name: workflow,
     start: nanosOf(starts.at(ID_START) ?? ""),
-    end: nanosOf(ends.at(LAST) ?? ""),
+    end: nanosOf(ends.at(FROM_END) ?? ""),
     attributes: { "cicd.pipeline.result": result },
     failed: result === "failure",
   };

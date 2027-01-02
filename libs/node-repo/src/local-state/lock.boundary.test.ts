@@ -16,11 +16,14 @@ class DownloadBroken extends taggedError<DownloadBroken, { readonly brand: uniqu
 /** @hime5 node-repo.test.local-state.lock.callers */
 const CALLERS = 4;
 
-/** @hime5 node-repo.test.local-state.lock.none */
-const NONE = 0;
+/** @hime5 node-repo.test.local-state.lock.initial-count */
+const INITIAL_COUNT = 0;
 
-/** @hime5 node-repo.test.local-state.lock.once */
-const ONE = 1;
+/** @hime5 node-repo.test.local-state.lock.step */
+const STEP = 1;
+
+/** @hime5 node-repo.test.local-state.lock.single-fill */
+const SINGLE_FILL = 1;
 
 /** @hime5 node-repo.test.local-state.lock.not-a-database */
 const NOT_A_DATABASE = "a text that is longer than the header of a database";
@@ -56,12 +59,12 @@ layer(nodeServices)("callers of localDirectory at the same time", (it) => {
     Effect.gen(function* fillsOnce() {
       const fs = yield* FileSystem.FileSystem;
       const root = yield* fs.makeTempDirectoryScoped();
-      const filled = yield* Ref.make(NONE);
+      const filled = yield* Ref.make(INITIAL_COUNT);
       const directory = localDirectory({
         in: root,
         name: "dictionary",
         fill: (into) =>
-          Ref.update(filled, (count) => count + ONE).pipe(
+          Ref.update(filled, (count) => count + STEP).pipe(
             Effect.andThen(fs.writeFileString(`${into}/words`, "text")),
           ),
       });
@@ -74,7 +77,7 @@ layer(nodeServices)("callers of localDirectory at the same time", (it) => {
 
       expect(Arr.dedupe(found)).toStrictEqual([`${root}/dictionary`]);
       expect(text).toBe("text");
-      expect(fills).toBe(ONE);
+      expect(fills).toBe(SINGLE_FILL);
     }).pipe(Effect.scoped, TestClock.withLive),
   );
 });

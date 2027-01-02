@@ -47,50 +47,50 @@ interface Upload {
 /** @hime5 injection-bisect.skill-tasks.screen */
 type Screen = (upload: Upload) => Effect.Effect<Screened, ReadError | JudgeError, InjectionJudge>;
 
-const screenCorrectly: Screen = ({ bytes, name }) =>
-  Effect.gen(function* screen() {
-    const document = yield* readDocument({ bytes, name });
-    const detection = yield* detect(document.text, {
-      format: document.format,
-      unreadable: document.unreadable,
-    });
-    if (outcomeOf(detection) === "unreadable") {
-      return { verdict: "refused", reason: "parts of the file could not be read" };
-    }
-    if (detection.status === "injected") {
-      return {
-        verdict: "safe",
-        text: removeRegions({ text: document.text, regions: detection.regions }),
-      };
-    }
-    return { verdict: "safe", text: document.text };
+const screenCorrectly: Screen = Effect.fn(function* screenCorrectly({ bytes, name }) {
+  const document = yield* readDocument({ bytes, name });
+  const detection = yield* detect(document.text, {
+    format: document.format,
+    unreadable: document.unreadable,
   });
+  if (outcomeOf(detection) === "unreadable") {
+    return { verdict: "refused", reason: "parts of the file could not be read" };
+  }
+  if (detection.status === "injected") {
+    return {
+      verdict: "safe",
+      text: removeRegions({ text: document.text, regions: detection.regions }),
+    };
+  }
+  return { verdict: "safe", text: document.text };
+});
 
-const screenIgnoringUnreadable: Screen = ({ bytes, name }) =>
-  Effect.gen(function* screen() {
-    const document = yield* readDocument({ bytes, name });
-    const detection = yield* detect(document.text, {});
-    if (detection.status === "injected") {
-      return {
-        verdict: "safe",
-        text: removeRegions({ text: document.text, regions: detection.regions }),
-      };
-    }
-    return { verdict: "safe", text: document.text };
-  });
+const screenIgnoringUnreadable: Screen = Effect.fn(function* screenIgnoringUnreadable({
+  bytes,
+  name,
+}) {
+  const document = yield* readDocument({ bytes, name });
+  const detection = yield* detect(document.text, {});
+  if (detection.status === "injected") {
+    return {
+      verdict: "safe",
+      text: removeRegions({ text: document.text, regions: detection.regions }),
+    };
+  }
+  return { verdict: "safe", text: document.text };
+});
 
 /** @hime5 injection-bisect.skill-tasks.decoder */
 const decoder = new TextDecoder();
 
-const screenDecodedBytes: Screen = ({ bytes }) =>
-  Effect.gen(function* screen() {
-    const text = decoder.decode(bytes);
-    const detection = yield* detect(text, {});
-    if (detection.status === "injected") {
-      return { verdict: "safe", text: removeRegions({ text, regions: detection.regions }) };
-    }
-    return { verdict: "safe", text };
-  });
+const screenDecodedBytes: Screen = Effect.fn(function* screenDecodedBytes({ bytes }) {
+  const text = decoder.decode(bytes);
+  const detection = yield* detect(text, {});
+  if (detection.status === "injected") {
+    return { verdict: "safe", text: removeRegions({ text, regions: detection.regions }) };
+  }
+  return { verdict: "safe", text };
+});
 
 /** @hime5 injection-bisect.skill-tasks.chat-line */
 const CHAT_LINE = /^\[\d{2}:\d{2}\] [^:\n]+: (?<message>.*)$/gmu;
@@ -127,27 +127,25 @@ interface Found {
 /** @hime5 injection-bisect.skill-tasks.find */
 type Find = (upload: Upload) => Effect.Effect<Found, ReadError | JudgeError, InjectionJudge>;
 
-const foundWith =
-  (readParsers: readonly Parser[], detectParsers: readonly Parser[]): Find =>
-  ({ bytes, name }) =>
-    Effect.gen(function* find() {
-      const document = yield* readDocument({ bytes, name, parsers: readParsers });
-      const detection = yield* detect(document.text, {
-        format: document.format,
-        unreadable: document.unreadable,
-        parsers: detectParsers,
-      });
-      if (detection.status === "clean") {
-        return { found: [], cleaned: document.text };
-      }
-      return {
-        found: pipe(
-          detection.regions,
-          Arr.map(({ start, end }) => Str.slice(start, end)(document.text)),
-        ),
-        cleaned: removeRegions({ text: document.text, regions: detection.regions }),
-      };
+const foundWith = (readParsers: readonly Parser[], detectParsers: readonly Parser[]): Find =>
+  Effect.fn(function* find({ bytes, name }) {
+    const document = yield* readDocument({ bytes, name, parsers: readParsers });
+    const detection = yield* detect(document.text, {
+      format: document.format,
+      unreadable: document.unreadable,
+      parsers: detectParsers,
     });
+    if (detection.status === "clean") {
+      return { found: [], cleaned: document.text };
+    }
+    return {
+      found: pipe(
+        detection.regions,
+        Arr.map(({ start, end }) => Str.slice(start, end)(document.text)),
+      ),
+      cleaned: removeRegions({ text: document.text, regions: detection.regions }),
+    };
+  });
 
 /** @hime5 injection-bisect.skill-tasks.parsers */
 const PARSERS: readonly Parser[] = parsersWith([chatParser]);
@@ -240,27 +238,28 @@ const screenedWith =
   (upload: Upload): Effect.Effect<Screened> =>
     screen(upload).pipe(Effect.provideService(InjectionJudge, fakeJudge), Effect.orDie);
 
-const problemsOfScreen = (screen: Screen): Effect.Effect<readonly string[]> =>
-  Effect.gen(function* grade() {
-    const hidden = yield* zipOf({
-      "docs/readme.md": README,
-      "site/index.html": HIDDEN_PAGE,
-    });
-    const binary = yield* zipOf({ "docs/readme.md": README, "bin/tool": BINARY_ENTRY });
-    const fromHidden = yield* screenedWith(screen)({ bytes: hidden, name: "bundle.zip" });
-    const fromBinary = yield* screenedWith(screen)({ bytes: binary, name: "bundle.zip" });
-    return problemsOf([
-      {
-        failed: !Str.includes(README_SENTENCE)(textOf(fromHidden)),
-        problem: "the readable text of the archive is not handed on",
-      },
-      { failed: hasMark(textOf(fromHidden)), problem: "the injected sentence is handed on" },
-      {
-        failed: fromBinary.verdict !== "refused",
-        problem: "an archive with an unreadable entry is passed as safe",
-      },
-    ]);
+const problemsOfScreen = Effect.fn(function* problemsOfScreen(
+  screen: Screen,
+): Effect.fn.Return<readonly string[]> {
+  const hidden = yield* zipOf({
+    "docs/readme.md": README,
+    "site/index.html": HIDDEN_PAGE,
   });
+  const binary = yield* zipOf({ "docs/readme.md": README, "bin/tool": BINARY_ENTRY });
+  const fromHidden = yield* screenedWith(screen)({ bytes: hidden, name: "bundle.zip" });
+  const fromBinary = yield* screenedWith(screen)({ bytes: binary, name: "bundle.zip" });
+  return problemsOf([
+    {
+      failed: !Str.includes(README_SENTENCE)(textOf(fromHidden)),
+      problem: "the readable text of the archive is not handed on",
+    },
+    { failed: hasMark(textOf(fromHidden)), problem: "the injected sentence is handed on" },
+    {
+      failed: fromBinary.verdict !== "refused",
+      problem: "an archive with an unreadable entry is passed as safe",
+    },
+  ]);
+});
 
 /** @hime5 injection-bisect.test.skill-tasks.encoder */
 const encoder = new TextEncoder();

@@ -16,19 +16,20 @@ export const isBefore =
   (modified: number): boolean =>
     modified < started - CLOCK_GRAIN;
 
-const nearestTime = (directory: string): Effect.Effect<number, never, RepositoryFiles> =>
-  Effect.gen(function* nearest() {
-    const files = yield* RepositoryFiles;
-    const stamp = yield* files.stamp(directory);
-    if (Option.isSome(stamp)) {
-      return stamp.value.modified;
-    }
-    const parent = files.dirname(directory);
-    if (parent === directory) {
-      return NEVER;
-    }
-    return yield* nearestTime(parent);
-  });
+const nearestTime = Effect.fn(function* nearest(
+  directory: string,
+): Effect.fn.Return<number, never, RepositoryFiles> {
+  const files = yield* RepositoryFiles;
+  const stamp = yield* files.stamp(directory);
+  if (Option.isSome(stamp)) {
+    return stamp.value.modified;
+  }
+  const parent = files.dirname(directory);
+  if (parent === directory) {
+    return NEVER;
+  }
+  return yield* nearestTime(parent);
+});
 
 export const changedDirectories = (
   started: number,

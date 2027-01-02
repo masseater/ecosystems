@@ -25,20 +25,19 @@ const browserError = (cause: unknown): BrowserError =>
 const attempt = <Value>(evaluate: () => Promise<Value>): Effect.Effect<Value, BrowserError> =>
   Effect.tryPromise({ try: evaluate, catch: browserError });
 
-const openBrowser = (chromeFlags: readonly string[]): Effect.Effect<Browser, BrowserError> =>
-  Effect.gen(function* open() {
-    const installation = yield* Effect.try({
-      try: () => Launcher.getFirstInstallation(),
-      catch: browserError,
-    });
-    const executablePath = yield* Option.fromNullishOr(installation).pipe(
-      Effect.fromOption,
-      Effect.mapError(() =>
-        browserError("Chrome was not found. Set CHROME_PATH to its executable."),
-      ),
-    );
-    return yield* attempt(() => launch({ executablePath, args: [...chromeFlags] }));
+const openBrowser = Effect.fn(function* openBrowser(
+  chromeFlags: readonly string[],
+): Effect.fn.Return<Browser, BrowserError> {
+  const installation = yield* Effect.try({
+    try: () => Launcher.getFirstInstallation(),
+    catch: browserError,
   });
+  const executablePath = yield* Option.fromNullishOr(installation).pipe(
+    Effect.fromOption,
+    Effect.mapError(() => browserError("Chrome was not found. Set CHROME_PATH to its executable.")),
+  );
+  return yield* attempt(() => launch({ executablePath, args: [...chromeFlags] }));
+});
 
 const withoutHash = (url: string): string => {
   const parsed = new URL(url);
@@ -103,63 +102,61 @@ const isTopmostAt = (
     ),
   );
 
-const pointToClick = (
+const pointToClick = Effect.fn(function* pointToClick(
   anchor: ElementHandle<HTMLAnchorElement>,
-): Effect.Effect<Option.Option<Point>, BrowserError> =>
-  Effect.gen(function* point() {
-    yield* attempt(() => anchor.scrollIntoView());
-    const center = yield* Effect.option(attempt(() => anchor.clickablePoint()));
-    if (Option.isNone(center)) {
-      return center;
-    }
-    const topmost = yield* isTopmostAt(anchor, center.value);
-    if (!topmost) {
-      return Option.none<Point>();
-    }
+): Effect.fn.Return<Option.Option<Point>, BrowserError> {
+  yield* attempt(() => anchor.scrollIntoView());
+  const center = yield* Effect.option(attempt(() => anchor.clickablePoint()));
+  if (Option.isNone(center)) {
     return center;
-  });
+  }
+  const topmost = yield* isTopmostAt(anchor, center.value);
+  if (!topmost) {
+    return Option.none<Point>();
+  }
+  return center;
+});
 
-const clickablePointTo = (
+const clickablePointTo = Effect.fn(function* clickablePointTo(
   page: Page,
   target: string,
-): Effect.Effect<Option.Option<Point>, BrowserError> =>
-  Effect.gen(function* find() {
-    const anchors = yield* attempt(() => page.$$("a[href]"));
-    return yield* Effect.findFirstFilter(anchors, (anchor) =>
-      Effect.gen(function* candidate() {
-        const { href, inSite } = yield* attempt(() =>
-          anchor.evaluate((element) => ({
-            href: element.href,
-            inSite:
-              element instanceof HTMLAnchorElement &&
-              element.origin === location.origin &&
-              element.target !== "_blank",
-          })),
-        );
-        if (!inSite || withoutHash(href) !== target) {
-          return Result.fail(anchor);
-        }
-        const point = yield* pointToClick(anchor);
-        return Result.fromOption(point, () => anchor);
-      }),
-    );
-  });
-
-const waitForAnotherAddress = (page: Page, start: string): Promise<unknown> =>
-  page.waitForFunction(
-    (before) => {
-      const here = new URL(location.href);
-      here.hash = "";
-      return here.href !== before && document.readyState === "complete";
-    },
-    {},
-    start,
+): Effect.fn.Return<Option.Option<Point>, BrowserError> {
+  const anchors = yield* attempt(() => page.$$("a[href]"));
+  return yield* Effect.findFirstFilter(anchors, (anchor) =>
+    Effect.gen(function* candidate() {
+      const { href, inSite } = yield* attempt(() =>
+        anchor.evaluate((element) => ({
+          href: element.href,
+          inSite:
+            element instanceof HTMLAnchorElement &&
+            element.origin === location.origin &&
+            element.target !== "_blank",
+        })),
+      );
+      if (!inSite || withoutHash(href) !== target) {
+        return Result.fail(anchor);
+      }
+      const point = yield* pointToClick(anchor);
+      return Result.fromOption(point, () => anchor);
+    }),
   );
+});
 
 const clickAt = (page: Page, { x, y }: Readonly<Point>): Effect.Effect<boolean, BrowserError> => {
   const start = withoutHash(page.url());
   return attempt(() =>
-    Promise.all([waitForAnotherAddress(page, start), page.mouse.click(x, y)]),
+    Promise.all([
+      page.waitForFunction(
+        (before) => {
+          const here = new URL(location.href);
+          here.hash = "";
+          return here.href !== before && document.readyState === "complete";
+        },
+        {},
+        start,
+      ),
+      page.mouse.click(x, y),
+    ]),
   ).pipe(
     Effect.as(true),
     Effect.catchIf(
@@ -169,15 +166,20 @@ const clickAt = (page: Page, { x, y }: Readonly<Point>): Effect.Effect<boolean, 
   );
 };
 
-const measureTransition = (
-  { page, flow }: Session,
-  url: string,
-  link: string,
-): Effect.Effect<Option.Option<Gap>, BrowserError> =>
-  Effect.gen(function* transition() {
-    const name = `${url} -> ${link}`;
-    yield* attempt(() => page.goto(url, { waitUntil: "load" }));
-    const point = yield* clickablePointTo(page, link);
+/** @hime5 web-vitals-flow.flow.transition */
+interface Transition {
+  readonly from: string;
+  readonly to: string;
+}
+
+const measureTransition = Effect.fnUntraced(
+  function* measureTransition(
+    { page, flow }: Session,
+    { from, to }: Transition,
+  ): Effect.fn.Return<Option.Option<Gap>, BrowserError> {
+    const name = `${from} -> ${to}`;
+    yield* attempt(() => page.goto(from, { waitUntil: "load" }));
+    const point = yield* clickablePointTo(page, to);
     yield* Effect.annotateCurrentSpan("web_vitals.link.clickable", Option.isSome(point));
     if (Option.isNone(point)) {
       return Option.some({ transition: name, reason: UNCLICKABLE });
@@ -186,19 +188,28 @@ const measureTransition = (
     const moved = yield* clickAt(page, point.value);
     yield* attempt(() => flow.endTimespan());
     return Option.liftPredicate({ transition: name, reason: UNMOVED }, () => !moved);
-  }).pipe(Effect.withSpan("web-vitals.transition", { attributes: { from: url, to: link } }));
+  },
+  (measured, _session, { from, to }) =>
+    measured.pipe(Effect.withSpan("web-vitals.transition", { attributes: { from, to } })),
+);
 
-const measurePage = (session: Session, url: string): Effect.Effect<readonly Gap[], BrowserError> =>
-  Effect.gen(function* visit() {
-    yield* attempt(() => session.flow.navigate(url, { name: `load ${url}` })).pipe(
-      Effect.withSpan("web-vitals.load", { attributes: { url } }),
-    );
-    const links = yield* linksOn(session.page);
-    const skipped = yield* Effect.forEach(links, (link) => measureTransition(session, url, link), {
+const measurePage = Effect.fn(function* measurePage(
+  session: Session,
+  url: string,
+): Effect.fn.Return<readonly Gap[], BrowserError> {
+  yield* attempt(() => session.flow.navigate(url, { name: `load ${url}` })).pipe(
+    Effect.withSpan("web-vitals.load", { attributes: { url } }),
+  );
+  const links = yield* linksOn(session.page);
+  const skipped = yield* Effect.forEach(
+    links,
+    (link) => measureTransition(session, { from: url, to: link }),
+    {
       concurrency: 1,
-    });
-    return Array.getSomes(skipped);
-  });
+    },
+  );
+  return Array.getSomes(skipped);
+});
 
 export const measureFlow = Effect.fn(function* measureFlow(
   urls: readonly string[],

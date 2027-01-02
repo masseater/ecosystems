@@ -12,7 +12,6 @@ import {
   String as Str,
   pipe,
 } from "effect";
-import type { Scope } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import { createLinter, loadTextlintrc } from "textlint";
 import { describe, expect, it } from "vite-plus/test";
@@ -92,11 +91,13 @@ const failedWith =
   (cause: unknown): GradeError =>
     failed(`${message}: ${String(cause)}`);
 
-const readCandidate = (path: string): Effect.Effect<string, GradeError, FileSystem.FileSystem> =>
-  Effect.gen(function* read() {
+const readCandidate = Effect.fn(
+  function* readCandidate(path: string) {
     const fileSystem = yield* FileSystem.FileSystem;
     return yield* fileSystem.readFileString(path);
-  }).pipe(Effect.mapError(failedWith(`could not read ${path}`)));
+  },
+  (read, path) => read.pipe(Effect.mapError(failedWith(`could not read ${path}`))),
+);
 
 const gradeCandidate = (
   variable: string,
@@ -153,31 +154,34 @@ const expectFailureContaining = (
     runtime.runPromise,
   );
 
-const writeFile = (file: string, text: string): Effect.Effect<void, GradeError, Files> =>
-  Effect.gen(function* write() {
+const writeFile = Effect.fn(
+  function* writeFile(file: string, text: string) {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     yield* fileSystem.makeDirectory(path.dirname(file), { recursive: true });
     yield* fileSystem.writeFileString(file, text);
-  }).pipe(Effect.mapError(failedWith(`could not write ${file}`)));
+  },
+  (written, file) => written.pipe(Effect.mapError(failedWith(`could not write ${file}`))),
+);
 
-const temporary = (
-  prefix: string,
-): Effect.Effect<string, GradeError, FileSystem.FileSystem | Scope.Scope> =>
-  Effect.gen(function* makeFolder() {
+const temporary = Effect.fn(
+  function* temporary(prefix: string) {
     const fileSystem = yield* FileSystem.FileSystem;
     return yield* fileSystem.makeTempDirectoryScoped({ prefix });
-  }).pipe(Effect.mapError(failedWith("could not make a folder")));
+  },
+  Effect.mapError(failedWith("could not make a folder")),
+);
 
-const installedPreset = (root: string): Effect.Effect<string, GradeError, Files> =>
-  Effect.gen(function* install() {
-    const path = yield* Path.Path;
-    const modules = path.join(root, "node_modules");
-    const installed = path.join(modules, PACKAGE);
-    yield* writeFile(path.join(installed, "package.json"), SHIM_MANIFEST);
-    yield* writeFile(path.join(installed, "index.mjs"), SHIM_ENTRY);
-    return modules;
-  });
+const installedPreset = Effect.fn(function* installedPreset(
+  root: string,
+): Effect.fn.Return<string, GradeError, Files> {
+  const path = yield* Path.Path;
+  const modules = path.join(root, "node_modules");
+  const installed = path.join(modules, PACKAGE);
+  yield* writeFile(path.join(installed, "package.json"), SHIM_MANIFEST);
+  yield* writeFile(path.join(installed, "index.mjs"), SHIM_ENTRY);
+  return modules;
+});
 
 /** @hime5 textlint-rule-preset-ja.test.skill-tasks.lint-input */
 type LintInput = Readonly<{
@@ -187,45 +191,40 @@ type LintInput = Readonly<{
   text: string;
 }>;
 
-const lintedWith = ({
+const lintedWith = Effect.fn(function* lintedWith({
   configFilePath,
   node_modulesDir,
   file,
   text,
-}: LintInput): Effect.Effect<readonly TextlintMessage[], GradeError> =>
-  Effect.gen(function* lint() {
-    const descriptor = yield* Effect.tryPromise({
-      try: () => loadTextlintrc({ configFilePath, node_modulesDir }),
-      catch: failedWith("textlint could not load the config"),
-    });
-    const result = yield* Effect.tryPromise({
-      try: () => createLinter({ descriptor }).lintText(text, file),
-      catch: failedWith("textlint failed"),
-    });
-    return result.messages;
+}: LintInput): Effect.fn.Return<readonly TextlintMessage[], GradeError> {
+  const descriptor = yield* Effect.tryPromise({
+    try: () => loadTextlintrc({ configFilePath, node_modulesDir }),
+    catch: failedWith("textlint could not load the config"),
   });
+  const result = yield* Effect.tryPromise({
+    try: () => createLinter({ descriptor }).lintText(text, file),
+    catch: failedWith("textlint failed"),
+  });
+  return result.messages;
+});
 
-const findingsUnder = (
-  configText: string,
-  text: string,
-): Effect.Effect<readonly Finding[], GradeError, Files> =>
-  Effect.gen(function* lintWithConfig() {
-    const path = yield* Path.Path;
-    const root = yield* temporary("preset-ja-config-");
-    const modules = yield* installedPreset(root);
-    const configFilePath = path.join(root, ".textlintrc.json");
-    yield* writeFile(configFilePath, configText);
-    const messages = yield* lintedWith({
-      configFilePath,
-      node_modulesDir: modules,
-      file: path.join(root, "note.md"),
-      text,
-    });
-    return pipe(
-      messages,
-      Arr.map(({ ruleId, loc }): Finding => ({ ruleId, line: loc.start.line })),
-    );
-  }).pipe(Effect.scoped);
+const findingsUnder = Effect.fn(function* findingsUnder(configText: string, text: string) {
+  const path = yield* Path.Path;
+  const root = yield* temporary("preset-ja-config-");
+  const modules = yield* installedPreset(root);
+  const configFilePath = path.join(root, ".textlintrc.json");
+  yield* writeFile(configFilePath, configText);
+  const messages = yield* lintedWith({
+    configFilePath,
+    node_modulesDir: modules,
+    file: path.join(root, "note.md"),
+    text,
+  });
+  return pipe(
+    messages,
+    Arr.map(({ ruleId, loc }): Finding => ({ ruleId, line: loc.start.line })),
+  );
+}, Effect.scoped);
 
 const listed = (findings: readonly Finding[]): string =>
   pipe(
@@ -264,34 +263,35 @@ const gradeRewrite = (text: string): Effect.Effect<void, GradeError, Files> =>
     Effect.asVoid,
   );
 
-const linkedPackage = (project: string): Effect.Effect<void, GradeError, Files> =>
-  Effect.gen(function* link() {
+const linkedPackage = Effect.fn(
+  function* linkedPackage(project: string) {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const installed = path.join(project, "node_modules", PACKAGE);
     yield* fileSystem.makeDirectory(path.dirname(installed), { recursive: true });
     const target = yield* path.fromFileUrl(PACKAGE_ROOT);
     yield* fileSystem.symlink(target, installed);
-  }).pipe(Effect.mapError(failedWith("could not link the package")));
+  },
+  Effect.mapError(failedWith("could not link the package")),
+);
 
 const ruleRun = (hook: string, rule: string, cwd: string): ChildProcess.Command =>
   ChildProcess.make("node", ["--import", hook, rule, KUROMOJIN_SAMPLE], { cwd });
 
-const hookOutput = (hookSource: string): Effect.Effect<string, GradeError, Services> =>
-  Effect.gen(function* runRule() {
-    const path = yield* Path.Path;
-    const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-    const root = yield* temporary("preset-ja-hook-");
-    const project = path.join(root, "project");
-    const hook = path.join(project, "kuromojin-on-lindera.mjs");
-    const rule = path.join(root, "store", "kuromojin-rule", "index.cjs");
-    yield* linkedPackage(project);
-    yield* writeFile(hook, hookSource);
-    yield* writeFile(rule, KUROMOJIN_RULE);
-    return yield* spawner
-      .string(ruleRun(hook, rule, project), { includeStderr: true })
-      .pipe(Effect.mapError(failedWith("node did not run")));
-  }).pipe(Effect.scoped);
+const hookOutput = Effect.fn(function* hookOutput(hookSource: string) {
+  const path = yield* Path.Path;
+  const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const root = yield* temporary("preset-ja-hook-");
+  const project = path.join(root, "project");
+  const hook = path.join(project, "kuromojin-on-lindera.mjs");
+  const rule = path.join(root, "store", "kuromojin-rule", "index.cjs");
+  yield* linkedPackage(project);
+  yield* writeFile(hook, hookSource);
+  yield* writeFile(rule, KUROMOJIN_RULE);
+  return yield* spawner
+    .string(ruleRun(hook, rule, project), { includeStderr: true })
+    .pipe(Effect.mapError(failedWith("node did not run")));
+}, Effect.scoped);
 
 const gradeHook = (hookSource: string): Effect.Effect<void, GradeError, Services> =>
   hookOutput(hookSource).pipe(
